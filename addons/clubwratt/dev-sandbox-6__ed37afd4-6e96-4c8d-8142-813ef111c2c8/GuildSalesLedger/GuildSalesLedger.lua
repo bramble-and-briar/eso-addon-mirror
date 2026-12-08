@@ -3,13 +3,13 @@
 GuildSalesLedger = {
     name = "GuildSalesLedger",
     displayName = "Guild Sales Ledger",
-    version = "0.40.2",
+    version = "0.53.1",
     savedVarsName = "GuildSalesLedgerSavedVars",
     savedVarsVersion = 1,
     state = {
         ---@type GuildSalesLedgerSavedVars
         savedVars = {
-            -- The defaults a new install is given. Two are settings a player has. Every other
+            -- The defaults a new install is given. Three are settings a player has. Every other
             -- setting is fixed in the code (GSL.Fixed, below) and has no default: a key of one
             -- saved through 0.37.3 stays in the saved data, read by nothing.
             --
@@ -17,6 +17,9 @@ GuildSalesLedger = {
             -- the game's own 3D preview in the trader's scene, no screen opened over it (the
             -- design of 2026-12-06; off until seen on a console). The settings page's one switch.
             previewAtTrader = false,
+            -- Scan on arrival: talking to a guild trader of a guild the player is not in puts the
+            -- Market up and begins the trader's scan by itself (ScanActions, ArriveAtTrader). On.
+            autoScan = true,
             -- A listing begins at the Quick Sell (the lowest out there); off: at the Fair Price
             -- (what the item goes for). The third button on the Create Listing screen sets it.
             listQuick = false,
@@ -68,8 +71,19 @@ GSL.Fixed = {
     quickGoldK = 3,
     -- Days counted: the days the guilds' sales are counted over.
     tooltipDays = 7,
+    -- Where add-on memory is short: the add-on pool (every add-on's together) within 14 MB of the 90 the game switches
+    -- the add-ons off at. From here the collector's pacing takes its small margin and a pair of collections follows
+    -- heavy work whatever it made (QueryActions: a collection is a frame of 50 to 90 ms on the console, so under this
+    -- mark the pacing collects only for a real rise).
+    poolShortMb = 76,
     -- Percent under: how far under its base a listing starts.
     listPercent = 3,
+    -- The Create Listing screen's bumpers: a press moves the price this share of the listing's Fair Price, then to the
+    -- nearest price for one ending in 9 (ListingUtils.Bump: the next one that way where the share is too small to reach
+    -- another), for one item as for a stack. James, 2026-12-08 about 00:40: "When we are selling something and creating
+    -- a listing, the L1 and R1 buttons should only adjust by 1% at a time, and they should use the number 9 rounding
+    -- that we have, even if the item is not a stack." 5 through 0.50.1, as TSC Price Fetcher's own bumpers default to.
+    listBumpPercent = 1,
     -- Fetch back: how many days back a fetch of the guilds' history reaches at most.
     fetchDays = 7,
     -- Wide screen: the Market as a table across the screen (the narrow list of before stays as
@@ -175,9 +189,10 @@ function GSL.Log(fmt, ...)
 end
 
 ---The Detail log (every slice and request) reads off (the lean pass, 2026-12-07: never on in the
----owner's log; its switch left the page): this writes nothing. It stays, empty, until its last
----callers go: DailyActions' "daily pass: slice" and QueryActions' fold line, in files the lean pass
----did not hold. Through 0.37.3 it wrote "debug <line>" while the saved Detail log switch was on.
+---owner's log; its switch left the page): this writes nothing. It stays, empty, for its one caller,
+---DailyActions' "daily pass: slice", which the tests read by putting a function of their own here to
+---count the pass's slices (test/run.lua, the daily pass and the writ drop). Through 0.37.3 it wrote
+---"debug <line>" while the saved Detail log switch was on.
 function GSL.Debug()
 end
 

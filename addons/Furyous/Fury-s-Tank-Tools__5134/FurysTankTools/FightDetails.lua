@@ -8,6 +8,7 @@
 --   your sets' effects: the sets you wear are read from your gear, and any buff or debuff with
 --   that set's name is tracked (on the boss, on you, on your group); no list of sets to keep
 --   Major and Minor buffs on your group members
+--   1.0.51: times you were stunned or knocked down, times you broke free, and the synergies you took
 --   a graph of your health, stamina, magicka, damage taken and boss health over the fight
 -- The ideas come from Combat Metrics by Solinur; written from scratch.
 -- Collected only while fights are tracked (TT.FightTracking: the switch, Tank role, not in PvP).
@@ -21,6 +22,7 @@ local GRAPH_POINTS = 60        -- most points kept (a long fight is averaged dow
 local BIG_SHARE = 0.10         -- a hit of 10% of your max health or more goes in the big-hit list
 local KEEP_BIG = 30
 local TOP_ABILITIES, TOP_ENEMIES, TOP_HEALERS, TOP_CASTS, TOP_GROUP = 10, 8, 8, 12, 12
+local TOP_SYNERGIES = 8         -- 1.0.51
 
 local d                        -- the current (or last) fight's details
 local listening = false
@@ -41,6 +43,7 @@ local function NewDetails(now)
         accounts = {},         -- 1.0.21: [character name] = @account, for group members and you
         graph = { h = {}, s = {}, m = {}, dmg = {}, boss = {} }, graphDamage = 0,
         bossLast = nil, bossName = nil, result = nil,
+        cc = 0, breaks = 0, synergies = {},   -- 1.0.51
     }
 end
 d = NewDetails(0)
@@ -213,6 +216,8 @@ local function OnPower(_, unitTag, _, powerType, value)
         if change < 0 then power.spent = power.spent - change else power.gained = power.gained + change end
         if change < 0 and powerType == POWERTYPE_STAMINA and IsRollDodge(-change) then
             Count(d.casts, "Roll Dodge")
+        elseif change < 0 and powerType == POWERTYPE_STAMINA then
+            TT.DetailsStaminaDrop(-change)   -- 1.0.51: maybe a break free
         end
     end
     power.last = value
@@ -256,6 +261,207 @@ local function OnYourHit(_, result, isError, abilityName)
         outLabel[name] = label
     end
     if label then Count(d.casts, label) end
+end
+
+------------------------------------------------------------------------------
+-- 1.0.51: stuns and synergies
+-- Stunned or knocked down: the game says the player is stunned (EVENT_PLAYER_STUNNED_STATE_CHANGED),
+-- or a stun, knockback, fear, levitate or charm lands on you. Whatever comes within CC_MERGE_MS of
+-- the last one is the same crowd control, so one stun counts once.
+-- Broke free: your own Break Free (ability 16565), or a stamina drop while you are stunned (or just
+-- after: the stun ends as you break it). Nothing else of yours can spend stamina while you are stunned.
+-- Synergies taken: the game tells which synergy you are offered (GetCurrentSynergyInfo). For a short
+-- time after that, your own casts are compared with its name; a cast with that name is a synergy you
+-- took. No list of synergies is kept. Combat Metrics by Solinur counts synergies too; written from scratch.
+------------------------------------------------------------------------------
+local CC_RESULTS = { ACTION_RESULT_STUNNED, ACTION_RESULT_KNOCKBACK, ACTION_RESULT_FEARED,
+                     ACTION_RESULT_LEVITATED, ACTION_RESULT_CHARMED }
+local CC_MERGE_MS = 1000
+local BREAK_FREE_ID = 16565
+local BREAK_AFTER_MS = 400     -- a stamina drop this soon after a stun ended still counts as breaking it
+local BREAK_MIN_SHARE = 0.05   -- and it must be at least 5% of your max stamina (not a small drain)
+local SYNERGY_AFTER_MS = 3000  -- your casts are compared with the synergy's name until this long after it went away
+local SYNERGY_MERGE_MS = 3000  -- one synergy gives several hits or heals; they count once
+local lastCcAt, lastBreakAt, stunEndedAt = 0, 0, 0
+local stunned = false
+local offered                   -- the synergy you are offered now, or were a moment ago
+local synergyLast = {}          -- name -> when it was last counted
+local synergyWatching = false
+local seenNames                 -- /ftank ccdebug: your casts seen while a synergy was offered
+local ccDebug = false
+
+local function Debug(text)
+    if ccDebug then TT.Msg("[cc] " .. text) end
+end
+
+local function Counting()
+    return d.active and TT.FightTracking()
+end
+
+local function CountCc(how)
+    local now = GetFrameTimeMilliseconds()
+    local same = now - lastCcAt < CC_MERGE_MS
+    lastCcAt = now
+    if same then
+        Debug(how .. " (same stun, not counted again)")
+        return
+    end
+    if not Counting() then
+        Debug(how .. " (no fight tracked, not counted)")
+        return
+    end
+    d.cc = d.cc + 1
+    Debug(string.format("%s: stunned or knocked down #%d", how, d.cc))
+end
+
+local function CountBreak(how)
+    local now = GetFrameTimeMilliseconds()
+    if now - lastBreakAt < CC_MERGE_MS then return end
+    lastBreakAt = now
+    if not Counting() then
+        Debug(how .. ": broke free (no fight tracked, not counted)")
+        return
+    end
+    d.breaks = d.breaks + 1
+    Debug(string.format("%s: broke free #%d", how, d.breaks))
+end
+
+local function OnStunned(_, isStunned)
+    stunned = isStunned
+    if isStunned then
+        CountCc("Stunned (game state)")
+    else
+        stunEndedAt = GetFrameTimeMilliseconds()
+        Debug("Stun ended")
+    end
+end
+
+local CC_NAMES = {
+    [ACTION_RESULT_STUNNED] = "Stun", [ACTION_RESULT_KNOCKBACK] = "Knockback", [ACTION_RESULT_FEARED] = "Fear",
+    [ACTION_RESULT_LEVITATED] = "Levitate", [ACTION_RESULT_CHARMED] = "Charm",
+}
+local function OnCcHit(_, result, isError, abilityName)
+    if isError then return end
+    CountCc(string.format("%s from %s", CC_NAMES[result] or "Crowd control", Clean(abilityName)))
+end
+
+local function OnBreakFree(_, _, isError)
+    if isError then return end
+    CountBreak("Break Free cast")
+end
+
+function TT.DetailsStaminaDrop(drop)
+    if not stunned and GetFrameTimeMilliseconds() - stunEndedAt > BREAK_AFTER_MS then return end
+    local _, maxStamina = GetUnitPower("player", POWERTYPE_STAMINA)
+    if maxStamina <= 0 or drop < maxStamina * BREAK_MIN_SHARE then return end
+    CountBreak(string.format("Stamina drop of %s while stunned", ZO_CommaDelimitNumber(drop)))
+end
+
+local function OnYourCast(_, _, isError, abilityName)
+    if isError or not offered then return end
+    local name = Clean(abilityName)
+    if name ~= offered then
+        if seenNames and #seenNames < 12 and not seenNames[name] then
+            seenNames[name] = true
+            seenNames[#seenNames + 1] = name
+        end
+        return
+    end
+    local now = GetFrameTimeMilliseconds()
+    if now - (synergyLast[name] or -SYNERGY_MERGE_MS) < SYNERGY_MERGE_MS then return end
+    synergyLast[name] = now
+    if seenNames then seenNames.took = true end
+    if not Counting() then
+        Debug("Synergy taken: " .. name .. " (no fight tracked, not counted)")
+        return
+    end
+    Count(d.synergies, name)
+    Debug(string.format("Synergy taken: %s (#%d this fight)", name, d.synergies[name].n))
+end
+
+local function WatchCasts(on)
+    if on == synergyWatching then return end
+    synergyWatching = on
+    local name = NAME .. "Synergy"
+    if on then
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, OnYourCast)
+        EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT,
+            REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    else
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_COMBAT_EVENT)
+    end
+end
+
+local function StopWatching()
+    EVENT_MANAGER:UnregisterForUpdate(NAME .. "SynergyEnd")
+    WatchCasts(false)
+    if seenNames and offered and not seenNames.took then
+        Debug(string.format("Synergy %s went away, not taken. Your casts seen meanwhile: %s", offered,
+            #seenNames > 0 and table.concat(seenNames, ", ") or "none"))
+    end
+    offered, seenNames = nil, nil
+end
+
+local function OnSynergy()
+    local hasSynergy, synergyName = GetCurrentSynergyInfo()
+    if hasSynergy then
+        local name = Clean(synergyName)
+        EVENT_MANAGER:UnregisterForUpdate(NAME .. "SynergyEnd")
+        if name ~= offered then
+            offered = name
+            seenNames = ccDebug and {} or nil
+            Debug("Synergy offered: " .. name)
+        end
+        WatchCasts(true)
+    elseif offered then
+        -- Taking a synergy takes its prompt away, and its hit can come a moment later.
+        EVENT_MANAGER:RegisterForUpdate(NAME .. "SynergyEnd", SYNERGY_AFTER_MS, StopWatching)
+    end
+end
+
+local function ListenStunsAndSynergies(on)
+    if on then
+        EVENT_MANAGER:RegisterForEvent(NAME .. "Stunned", EVENT_PLAYER_STUNNED_STATE_CHANGED, OnStunned)
+        stunned = IsPlayerStunned()
+        for index, result in ipairs(CC_RESULTS) do
+            local name = NAME .. "Cc" .. index
+            EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, OnCcHit)
+            EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT,
+                REGISTER_FILTER_COMBAT_RESULT, result,
+                REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        end
+        EVENT_MANAGER:RegisterForEvent(NAME .. "BreakFree", EVENT_COMBAT_EVENT, OnBreakFree)
+        EVENT_MANAGER:AddFilterForEvent(NAME .. "BreakFree", EVENT_COMBAT_EVENT,
+            REGISTER_FILTER_ABILITY_ID, BREAK_FREE_ID,
+            REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        EVENT_MANAGER:RegisterForEvent(NAME .. "SynergyOffer", EVENT_SYNERGY_ABILITY_CHANGED, OnSynergy)
+        OnSynergy()
+    else
+        EVENT_MANAGER:UnregisterForEvent(NAME .. "Stunned", EVENT_PLAYER_STUNNED_STATE_CHANGED)
+        for index in ipairs(CC_RESULTS) do
+            EVENT_MANAGER:UnregisterForEvent(NAME .. "Cc" .. index, EVENT_COMBAT_EVENT)
+        end
+        EVENT_MANAGER:UnregisterForEvent(NAME .. "BreakFree", EVENT_COMBAT_EVENT)
+        EVENT_MANAGER:UnregisterForEvent(NAME .. "SynergyOffer", EVENT_SYNERGY_ABILITY_CHANGED)
+        StopWatching()
+        stunned = false
+    end
+end
+
+-- /ftank ccdebug: a chat line for each stun, break free and synergy (for testing).
+function TT.CcDebug()
+    ccDebug = not ccDebug
+    if ccDebug then
+        if TT.SV().fightOn then
+            TT.Msg("Stun and synergy debug on: each stun, knockdown, break free and synergy is printed to chat. Type /ftank ccdebug again to stop.")
+        else
+            TT.Msg("Stun and synergy debug on, but fight tracking is off, so nothing is watched. Turn on Tank Tools settings > Tank page and fights > Track fights for the page first.")
+        end
+        if offered then seenNames = {} end
+    else
+        seenNames = nil
+        TT.Msg("Stun and synergy debug off.")
+    end
 end
 
 local function Share(unit, powerType)
@@ -461,6 +667,10 @@ function TT.DetailsSnapshot(now)
         for index, entry in ipairs(list) do list[index] = ZO_ShallowTableCopy(entry) end
     end
     snap.big = ZO_DeepTableCopy(d.big)
+    -- 1.0.51: stuns, break frees and synergies (saved fights from before have none of these).
+    snap.cc, snap.breaks = d.cc, d.breaks
+    snap.synergies = Top(d.synergies, "n", TOP_SYNERGIES)
+    for index, entry in ipairs(snap.synergies) do snap.synergies[index] = ZO_ShallowTableCopy(entry) end
     snap.deaths = ZO_DeepTableCopy(d.deaths)
     snap.stamina = { spent = d.power[POWERTYPE_STAMINA].spent, gained = d.power[POWERTYPE_STAMINA].gained }
     snap.magicka = { spent = d.power[POWERTYPE_MAGICKA].spent, gained = d.power[POWERTYPE_MAGICKA].gained }
@@ -542,6 +752,7 @@ function TT.RefreshDetails()
                 REGISTER_FILTER_COMBAT_RESULT, result,
                 REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
         end
+        ListenStunsAndSynergies(true)   -- 1.0.51
         -- 1.0.28 (ESOUI best practice): the once-a-second read runs only while you are in combat.
         EVENT_MANAGER:RegisterForEvent(NAME .. "SampleGate", EVENT_PLAYER_COMBAT_STATE, SampleGate)
         SampleGate(nil, IsUnitInCombat("player"))
@@ -557,6 +768,7 @@ function TT.RefreshDetails()
         EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_UNIT_DEATH_STATE_CHANGED)
         EVENT_MANAGER:UnregisterForEvent(NAME .. "SampleGate", EVENT_PLAYER_COMBAT_STATE)
         SampleGate(nil, false)
+        ListenStunsAndSynergies(false)   -- 1.0.51
     end
 end
 

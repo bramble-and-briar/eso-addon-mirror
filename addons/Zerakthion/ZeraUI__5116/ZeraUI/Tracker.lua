@@ -9,7 +9,7 @@ T.__index = T
 local BUILTIN=ZeraUI.SkillRules
 local NW_ID,NW_DURATION=263461,12000
 local OFF_BALANCE={[39077]=true,[62988]=true}
-local NW_SIPHONS={[116445]=true,[118009]=true,[118764]=true,[115924]=true,[118008]=true,[118763]=true}
+local NW_SIPHONS={[116445]=true,[118009]=true,[118764]=true,[115924]=true,[118008]=true,[118763]=true,[238126]=true}
 local NW_COMBAT,NW_EFFECT="ZeraUINothingWastedCombat","ZeraUINothingWastedEffect"
 local POWER_LASH_COMBAT,POWER_LASH_ID="ZeraUIPowerLashCombat",34117
 -- Landslide and its mastery upgrade use the same observed stack effect.
@@ -101,7 +101,7 @@ local function siphonSlot(id,index,category)
     if name=="" and GetAbilityName then name=normalizedName(GetAbilityName(id)) end
     if name=="detonating siphon" or name=="shocking siphon" or name=="mystic siphon" then return true end
     if GetAbilityName and name~="" then
-        for _,known in ipairs({116445,118009,118764}) do if name==normalizedName(GetAbilityName(known)) then return true end end
+        for _,known in ipairs({115924,118008,118763,238126,116445,118009,118764}) do if name==normalizedName(GetAbilityName(known)) then return true end end
     end
     return false
 end
@@ -457,6 +457,7 @@ local VISUAL_ALIASES={
     ["a:123699"]="a:117624",["a:123704"]="a:117624", -- Venom Skull
     ["a:123718"]="a:117637",["a:123719"]="a:117637", -- Ricochet Skull
     ["a:61907"]="a:61902",["a:61930"]="a:61919",["a:61932"]="a:61927", -- Focus proc forms
+    ["a:137156"]="a:32632",["a:137164"]="a:39104",["a:137184"]="a:39105", -- Werewolf Pounce -> Carnage forms
 }
 function T.VisualKey(key) return VISUAL_ALIASES[key] or key end
 function T.IdentifyVisualSlot(index,category)
@@ -2086,11 +2087,13 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
                 ally=friendlyPlayer and not isSelfTargetEffect(effectId)
             end
             if groupIdentity and not debuff then ally=true end
+            local areaGround=((ABILITY_TYPE_AREAEFFECT and abilityType==ABILITY_TYPE_AREAEFFECT) or effectId==38791)
+                and not groupIdentity and unitTag~="player" and unitTag~="reticleover" or false
             if ABILITY_TYPE_AREAEFFECT and abilityType==ABILITY_TYPE_AREAEFFECT and not groupIdentity then ally=false end
             if ally and not groupIdentity and unitTag and unitTag~="" and IsUnitPlayer and DoesUnitExist and DoesUnitExist(unitTag) and not IsUnitPlayer(unitTag) then ally=false end
             if ally and unitTag and unitTag~="" and AreUnitsEqual and AreUnitsEqual("player",unitTag) then ally=false end
             if ally and selfName(unitName,cleanName) then ally=false end
-            local isTarget=((unitId and unitId>0) or groupIdentity~=nil) and unitTag~="player" and
+            local isTarget=not areaGround and ((unitId and unitId>0) or groupIdentity~=nil) and unitTag~="player" and
                 (ally or debuff or (not BUFF_EFFECT_TYPE_DEBUFF and unitTag=="reticleover")) or false
             if BUILTIN.singleTarget[effectId] and isTarget then
                 -- A transfer replaces the earlier target; a delayed fade of
@@ -2113,7 +2116,8 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
             r.effectSlot=effectSlot and effectSlot>0 and effectSlot or nil
             r.gainAt=GetFrameTimeMilliseconds()
             r.isTarget=isTarget
-            r.isDebuff=debuff or (not BUFF_EFFECT_TYPE_DEBUFF and unitTag=="reticleover")
+            r.isArea=areaGround
+            r.isDebuff=not areaGround and (debuff or (not BUFF_EFFECT_TYPE_DEBUFF and unitTag=="reticleover"))
             r.isGroup=(unitTag and unitTag:match("^group%d+$")~=nil) or (self.groupNames and self.groupNames[cleanName])
             r.groupName=groupName or cleanName
             bucket[key]=r
@@ -2124,7 +2128,7 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
             -- proves ownership and updates lastTarget immediately (so looking
             -- away within 100 ms or before a projectile lands still shows the
             -- last target's timer and stacks, matching Fancy Action Bar).
-            if self.followTarget and debuff and sourceType==COMBAT_UNIT_TYPE_PLAYER then
+            if self.followTarget and debuff and not areaGround and sourceType==COMBAT_UNIT_TYPE_PLAYER then
                 local hostile=isHostileReticle()
                 local onReticleHostile=unitTag=="reticleover" and hostile
                 local offReticleKeep=self.keepLastTarget~=false and not self.retHostile and unitTag~="player" and not hostile
@@ -3103,6 +3107,10 @@ function T:Sync(slots,categories,snapshot)
                 end
             end
             if s and self.targetsEnabled and s.targetEffect then wanted[s.targetEffect]=true; targetWanted[s.targetEffect]=true end
+            if s and s.groundTimer and not s.hasTrackerPrimary and not s.noNativeTimer and s.abilityId then
+                wanted[s.abilityId]=true
+                if s.bindingEffective and s.bindingEffective~=s.abilityId then wanted[s.bindingEffective]=true end
+            end
             if s and self.followTarget and s.abilityKey then
                 local learned=self.targetLearn[s.abilityKey]
                 if learned and (areaProbe(s) or (not (s.track and s.track[1]) and learned~=s.targetEffect)) then
@@ -3703,23 +3711,22 @@ function T:Get(slot,now,index)
             best=longest(self.real[rule.effect],now,nil,false,false,true)
             local own=self.scan[rule.effect] and self.scan[rule.effect].player
             if own and own.finish>now and (not best or own.finish>best.finish) then best=own end
-            if best then
-                c.kind="hit"; c.finish=best.finish; c.duration=best.duration; c.stacks=best.stacks; c.est=false
-                return best.finish-now,best.duration,best.stacks,false
+            if not best and rule.mode=="effect" then
+                c.kind="nil"; c.finish=nil; return nil
             end
-            c.kind="nil"; c.finish=nil; return nil
-        end
-        best=preferredReal(self.real[rule.effect],now,soonest)
-        if not best then
-            -- A scan can be stale relative to the actual per-target records.
-            best=longest(self.scan[rule.effect],now,nil,soonest)
-        end
-        if rule.followup then
-            best=longest(self.real[rule.followup],now,best,soonest)
-            best=longest(self.scan[rule.followup],now,best,soonest)
-        end
-        if not best and ext and self:ExternalEligible(slot,rule) then
-            best=longest(self.external[rule.effect],now,nil,soonest)
+        else
+            best=preferredReal(self.real[rule.effect],now,soonest)
+            if not best then
+                -- A scan can be stale relative to the actual per-target records.
+                best=longest(self.scan[rule.effect],now,nil,soonest)
+            end
+            if rule.followup then
+                best=longest(self.real[rule.followup],now,best,soonest)
+                best=longest(self.scan[rule.followup],now,best,soonest)
+            end
+            if not best and ext and self:ExternalEligible(slot,rule) then
+                best=longest(self.external[rule.effect],now,nil,soonest)
+            end
         end
     end
     if best then
@@ -3760,6 +3767,35 @@ function T:Get(slot,now,index)
     end
     if rule.nativeFallback and not self.effectSeen[rule.effect] then c.kind="nil"; c.finish=nil; return nil end
     c.kind="zero"; c.finish=nil; return 0,0,0,false
+end
+
+-- Fallback for ground-placed skills when the native action-slot timer reports 0
+-- (e.g. Wall of Elements / Unnerving or Avid Boneyard / ground AoEs whose
+-- ABILITY_TYPE_AREAEFFECT instance arrived via EVENT_EFFECT_CHANGED). Only
+-- accepts confirmed own ground-area records, never per-victim debuffs.
+function T:GroundAreaTimer(slot,now)
+    if not self.enabled or not slot.groundTimer then return 0,0 end
+    local best
+    local id=slot.abilityId
+    local b=id and self.real[id]
+    if b then
+        for k,r in pairs(b) do
+            if r.finish<=now then b[k]=nil
+            elseif r.isArea and (not best or r.finish>best.finish) then best=r end
+        end
+    end
+    local eff=slot.bindingEffective
+    if eff and eff~=id then
+        local be=self.real[eff]
+        if be then
+            for k,r in pairs(be) do
+                if r.finish<=now then be[k]=nil
+                elseif r.isArea and (not best or r.finish>best.finish) then best=r end
+            end
+        end
+    end
+    if best then return best.finish-now,best.duration end
+    return 0,0
 end
 
 function T:PhaseBadge(slot,now)

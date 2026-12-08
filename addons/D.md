@@ -67,7 +67,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Default Language Ninja - Language Selector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinntarou/Default-Language-Ninja---Language-Selector__2692) | Shinntarou | PC / Mac | 1.0.3 |
 | [DELET NEED](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SiameseCat/DELET-NEED__2926) | SiameseCat | PC / Mac | 0.0.1 |
 | [Delta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Delta__16d4e42f-4a91-4dbc-bdc4-31abcd5d5640) | FiNk3F13 | Console | — |
-| [DeltaScry](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/DeltaScry__4679) | sshogrin | PC / Mac | 1.1.0 |
+| [DeltaScry](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/DeltaScry__4679) | sshogrin | PC / Mac | 1.1.2 |
 | [DelugeBlame](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aeric_ESO/DelugeBlame__4988) | Aeric_ESO | PC / Mac | 1.0.0 |
 | [Deome's Settings Profiles Updated by BSKCorp](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BSKCorp/Deome-s-Settings-Profiles-Updated-by-BSKCorp__1942) | BSKCorp | PC / Mac | 1.11 |
 | [deprecated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EHansonn/deprecated__3638) | EHansonn | PC / Mac | 1.01 |

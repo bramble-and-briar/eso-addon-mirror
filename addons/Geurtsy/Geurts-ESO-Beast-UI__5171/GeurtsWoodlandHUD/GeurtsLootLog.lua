@@ -1,11 +1,15 @@
-GeurtsWoodlandLootLog = {}
-local log = GeurtsWoodlandLootLog
+local hud = GeurtsWoodlandHUD
+hud.lootLog = {}
+local log = hud.lootLog
 
 local NAME = "GeurtsWoodlandLootLog"
-local DEFAULT_LIMIT, MIN_LIMIT, MAX_LIMIT, LIMIT_STEP = 100, 10, 500, 10
+local DEFAULT_LIMIT, MIN_LIMIT, MAX_LIMIT, LIMIT_STEP = 500, 10, 500, 10
+log.defaultLimit = DEFAULT_LIMIT
 local WIDTH, INSET, LIST_TOP, ROW_HEIGHT, DEFAULT_ROWS = 346, 12, 34, 22, 7
 local MIN_DOCK_WIDTH = 275
-local FOOTER_HEIGHT, FOOTER_GAP = 29, 6
+local DIVIDER_INSET, DIVIDER_PADDING, DIVIDER_HEIGHT = 16, 5, 1
+local DIVIDER_SPACE = 2 * DIVIDER_PADDING + DIVIDER_HEIGHT
+local FOOTER_HEIGHT, FOOTER_GAP, EXPAND_WIDTH = 29, 6, 74
 local LIST_HEIGHT = ROW_HEIGHT * DEFAULT_ROWS
 local HEIGHT = LIST_TOP + LIST_HEIGHT + FOOTER_GAP + FOOTER_HEIGHT
 local MIN_HEIGHT = LIST_TOP + 3 * ROW_HEIGHT + FOOTER_GAP + FOOTER_HEIGHT
@@ -94,8 +98,22 @@ local function ShowEntryTooltip(control, entry, settings)
     end
 end
 
+local function CombatDividerSpace(entries, index)
+    local entry, previous = entries[index], entries[index - 1]
+    if entry and previous and (entry.combatSession or 0) ~= (previous.combatSession or 0) then
+        return DIVIDER_SPACE
+    end
+    return 0
+end
+
 function log:MaximumOffset()
-    return math.max(0, #self.viewEntries - self.visibleRows)
+    local height = 0
+    -- Find the first reward that fits on the final page, including the gaps between rewards.
+    for index = #self.viewEntries, 1, -1 do
+        height = height + ROW_HEIGHT + CombatDividerSpace(self.viewEntries, index + 1)
+        if height > self.listHeight + 1e-6 then return index end
+    end
+    return 0
 end
 
 function log:RebuildView()
@@ -185,8 +203,14 @@ function log:Render()
     self.empty:SetText(#self.entries == 0 and "No loot recorded yet" or "No matching rewards")
     self.empty:SetHidden(#self.viewEntries > 0)
     self.filterLabel:SetText(self.activeFilter.label .. (self.activeCharacterOnly and " *" or ""))
+    local rowBottom = 0
     for index, row in ipairs(self.rows) do
-        local entry = index <= self.visibleRows and self.viewEntries[self.offset + index] or nil
+        local viewIndex = self.offset + index
+        local dividerSpace = index > 1 and CombatDividerSpace(self.viewEntries, viewIndex) or 0
+        local rowTop = rowBottom + dividerSpace
+        rowBottom = rowTop + ROW_HEIGHT
+        local entry = rowBottom <= self.listHeight + 1e-6 and self.viewEntries[viewIndex] or nil
+        row.separator:SetHidden(not entry or dividerSpace == 0)
         if row.entry ~= entry then
             local hovered = ItemTooltip:GetOwner() == row.control or InformationTooltip:GetOwner() == row.control
             HideTooltip(row.control)
@@ -203,6 +227,11 @@ function log:Render()
             end
         end
         if entry then
+            local y = LIST_TOP + rowTop
+            if row.y ~= y then
+                self.style.Anchor(row.control, TOPLEFT, self.face, INSET, y)
+                row.y = y
+            end
             local showIcons = self.settings.showLootIcons
             row.icon:SetHidden(not showIcons or not entry.icon or entry.icon == "")
             if row.showIcons ~= showIcons then
@@ -265,7 +294,7 @@ function log:Record(kind, name, amount, icon, detail, link)
     local entry = {
         kind = kind, name = name, amount = amount, icon = icon, detail = detail, link = link,
         character = GetUnitName("player"), characterId = GetCurrentCharacterId(), zone = GetUnitZone("player"),
-        timestamp = GetTimeStamp(), time = GetTimeString(),
+        timestamp = GetTimeStamp(), time = GetTimeString(), combatSession = self.combatSession,
     }
     table.insert(self.entries, 1, entry)
     self:Trim()
@@ -284,16 +313,29 @@ function log:Record(kind, name, amount, icon, detail, link)
 end
 
 function log:RegisterEvents()
+    local function UpdateCombatState(_, inCombat)
+        -- Start a group on entry so rewards picked up after the fight stay with it.
+        if inCombat and not self.inCombat then self.combatSession = self.combatSession + 1 end
+        self.inCombat = inCombat
+    end
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_COMBAT_STATE, UpdateCombatState)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function()
+        UpdateCombatState(nil, IsUnitInCombat("player"))
+    end)
+    UpdateCombatState(nil, IsUnitInCombat("player"))
+
     -- Use ESO's loot-history acquisition event once for items, including stacked harvests in the craft bag.
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bag, slot, isNew, _, _, change)
-        if not isNew or change <= 0 or (bag ~= BAG_BACKPACK and bag ~= BAG_VIRTUAL) then return end
+    local function RecordItem(_, bag, slot, _, _, _, change)
+        if change <= 0 then return end
         local link = GetItemLink(bag, slot)
         if not link or link == "" then return end
         local detail = bag == BAG_VIRTUAL and "Craft Bag" or "Backpack"
         if IsItemStolen(bag, slot) then detail = detail .. "  ·  Stolen" end
         self:Record("Item", zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(link)), change,
             GetItemLinkInfo(link), detail, link)
-    end)
+    end
+    hud.RegisterInventoryEvent(NAME, BAG_BACKPACK, RecordItem, true)
+    hud.RegisterInventoryEvent(NAME, BAG_VIRTUAL, RecordItem, true)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_QUEST_TOOL_UPDATED, function(_, _, quest, change, icon, _, name)
         self:Record("Quest item", name, change, icon, quest)
     end)
@@ -340,12 +382,22 @@ function log:CreateRow(index)
     local style = self.style
     local colors = style.colors
     local width = self.width - 2 * INSET - 17
-    local control = style.Control(self.face, CT_CONTROL, width, ROW_HEIGHT, INSET, LIST_TOP + (index - 1) * ROW_HEIGHT)
+    local y = LIST_TOP + (index - 1) * ROW_HEIGHT
+    local control = style.Control(self.face, CT_CONTROL, width, ROW_HEIGHT, INSET, y)
     local background = style.Backdrop(control, width, ROW_HEIGHT - 1, 0, 0, colors.counterBackground, colors.counterBackground)
     local highlight = style.Backdrop(control, width, ROW_HEIGHT - 1, 0, 0, colors.green, colors.green)
     highlight:SetDrawLevel(1)
     highlight:SetAlpha(0)
-    local icon = style.Control(control, CT_TEXTURE, 17, 17, 4, 2)
+    local separator = style.Control(self.face, CT_TEXTURE, width - 2 * DIVIDER_INSET, DIVIDER_HEIGHT, 0, 0)
+    separator:ClearAnchors()
+    separator:SetAnchor(TOPLEFT, control, TOPLEFT, DIVIDER_INSET, -DIVIDER_PADDING - DIVIDER_HEIGHT)
+    separator:SetTexture("/GeurtsWoodlandHUD/MatrixPanel.dds")
+    separator:SetTextureCoords(0.20, 0.30, 0.40, 0.60)
+    style.Color(separator, colors.green)
+    separator:SetDrawLayer(DL_CONTROLS)
+    separator:SetAlpha(0.7)
+    separator:SetHidden(true)
+    local icon = style.Control(control, CT_TEXTURE, 17, 17, 4, 3)
     icon:SetDrawLayer(DL_CONTROLS)
     local name = style.Label(control, width - 100, ROW_HEIGHT, 28, 0, 12, colors.text, nil, false, true)
     local amount = style.Label(control, 66, ROW_HEIGHT, width - 72, 0, 12, colors.gold, TEXT_ALIGN_RIGHT, true, true)
@@ -354,7 +406,8 @@ function log:CreateRow(index)
     control:SetHidden(true)
     control:SetMouseEnabled(true)
     control:SetHandler("OnMouseWheel", self.onWheel)
-    local row = {control = control, icon = icon, name = name, amount = amount, highlight = highlight, background = background}
+    local row = {control = control, icon = icon, name = name, amount = amount,
+        highlight = highlight, background = background, separator = separator, y = y}
     BindTooltip(control, function(owner)
         if row.entry and self.settings.showLootTooltips then ShowEntryTooltip(owner, row.entry, self.settings) end
     end)
@@ -362,7 +415,12 @@ function log:CreateRow(index)
 end
 
 function log:LayoutWidth(width)
-    self.panel:SetWidth(width * (self.dock and 1 or self.style.pulseScale))
+    local docked = self.dock ~= nil
+    self.panel:SetWidth(width * (docked and 1 or self.style.pulseScale))
+    local expandSpace = docked and EXPAND_WIDTH + FOOTER_GAP or 0
+    local capacityWidth = width - 2 * INSET - 95 - expandSpace
+    self.limitTrack:SetWidth(capacityWidth)
+    self.capacity:SetWidth(capacityWidth)
     if width == self.width then return end
     self.width = width
     local panel = self.face
@@ -373,14 +431,12 @@ function log:LayoutWidth(width)
     anchor(self.clear, TOPLEFT, panel, width - INSET - 61, 8)
     anchor(self.scrollTrack, TOPLEFT, panel, width - INSET - 6, LIST_TOP + 2)
     anchor(self.scroll, TOPLEFT, panel, width - INSET - 11, LIST_TOP + 2)
-    local capacityWidth = width - 2 * INSET - 95
-    self.limitTrack:SetWidth(capacityWidth)
-    self.capacity:SetWidth(capacityWidth)
     local rowWidth = width - 2 * INSET - 17
     for _, row in ipairs(self.rows) do
         row.control:SetWidth(rowWidth)
         row.background:SetWidth(rowWidth)
         row.highlight:SetWidth(rowWidth)
+        row.separator:SetWidth(rowWidth - 2 * DIVIDER_INSET)
         row.name:SetWidth(rowWidth - 72 - (self.settings.showLootIcons and 28 or 5))
         anchor(row.amount, TOPLEFT, row.control, rowWidth - 72, 0)
     end
@@ -396,20 +452,25 @@ function log:MaximumHeight()
 end
 
 function log:LayoutHeight()
-    local requested = tonumber(self.settings.lootLogHeight) or HEIGHT
-    if requested ~= requested then requested = HEIGHT end
-    local height = math.max(MIN_HEIGHT, math.min(self:MaximumHeight(), requested))
+    local maximum = self:MaximumHeight()
+    local height = maximum
+    if not self.dock then
+        local requested = tonumber(self.settings.lootLogHeight) or HEIGHT
+        if requested ~= requested then requested = HEIGHT end
+        height = math.max(MIN_HEIGHT, math.min(maximum, requested))
+    end
     self.panel:SetHeight(height * (self.dock and 1 or self.style.pulseScale))
     if height == self.height then return end
     self.height = height
     local listHeight = height - LIST_TOP - FOOTER_GAP - FOOTER_HEIGHT
-    self.visibleRows = math.floor(listHeight / ROW_HEIGHT + 1e-6)
+    self.listHeight = listHeight
+    local rowCount = math.floor((listHeight + 1e-6) / ROW_HEIGHT)
 
     self.face:SetHeight(height)
     self.empty:SetHeight(listHeight)
     self.scrollTrack:SetHeight(listHeight - 4)
     self.scroll:SetHeight(listHeight - 4)
-    for index = #self.rows + 1, self.visibleRows do
+    for index = #self.rows + 1, rowCount do
         self.rows[index] = self:CreateRow(index)
     end
     self.offset = math.min(self.offset, self:MaximumOffset())
@@ -432,7 +493,7 @@ function log:Anchor()
     local panel, parent = self.panel, self.parent
     local position = self.settings.lootLogPosition
     local minimap = _G.GeurtsESOBeastMinimapWindow
-    local layout = GeurtsWoodlandPanelLayout
+    local layout = hud.panelLayout
     local scale = layout:Scale("loot") * layout:ModeScale()
     local dockWidth = self.dockWidth
     if dockWidth then scale = math.min(scale, dockWidth / MIN_DOCK_WIDTH, self.dockHeight / MIN_HEIGHT) end
@@ -441,7 +502,8 @@ function log:Anchor()
     self:LayoutHeight()
     panel:ClearAnchors()
     if self.dock then
-        panel:SetAnchor(TOPRIGHT, self.dock, BOTTOMRIGHT, 0, layout:PanelGap())
+        panel:SetAnchor(TOPRIGHT, self.dock, self.dockTop and TOPRIGHT or BOTTOMRIGHT,
+            self.dockInsetX or 0, self.dockTop or layout:PanelGap())
     elseif position then
         panel:SetAnchor(TOPLEFT, parent, TOPLEFT, position.x, position.y)
     elseif minimap then
@@ -451,22 +513,29 @@ function log:Anchor()
     end
 end
 
-function log:DockTo(minimap, width, height)
-    if minimap and self.dock == minimap and self.dockWidth == width and self.dockHeight == height then return end
-    if self.dock ~= minimap then
+function log:DockTo(anchor, width, height, expanded, insetX, top)
+    if anchor and self.dock == anchor and self.dockWidth == width and self.dockHeight == height
+        and self.dockExpanded == expanded and self.dockInsetX == insetX and self.dockTop == top then return end
+    if self.dock ~= anchor then
         self.face:SetScale(1)
-        self.panel:SetClampedToScreen(not minimap)
+        self.panel:SetClampedToScreen(not anchor)
     end
-    self.dock, self.dockWidth, self.dockHeight = minimap, width, height
+    self.dock, self.dockWidth, self.dockHeight, self.dockExpanded = anchor, width, height, expanded
+    self.dockInsetX, self.dockTop = insetX, top
+    self.expand:SetHidden(not anchor)
+    self.expand:SetEnabled(not expanded)
+    self.expandLabel:SetText(expanded and "Expanded" or "Expand")
     self:Anchor()
 end
 
-function log:Initialize(parent, settings, style)
+function log:Initialize(parent, settings, style, expand)
     self.settings, self.style, self.rows, self.offset = settings, style, {}, 0
-    self.width, self.visibleRows, self.height, self.viewEntries = WIDTH, DEFAULT_ROWS, nil, {}
+    self.width, self.listHeight, self.height, self.viewEntries = WIDTH, LIST_HEIGHT, nil, {}
     settings.lootLogLimit = NormalizeLimit(settings.lootLogLimit)
     if type(settings.lootLogEntries) ~= "table" then settings.lootLogEntries = {} end
     self.entries = settings.lootLogEntries
+    self.combatSession = self.entries[1] and self.entries[1].combatSession or 0
+    self.inCombat = false
     self:Trim()
     self:RebuildView()
 
@@ -548,6 +617,10 @@ function log:Initialize(parent, settings, style)
     AnchorFooter(self.limitLabel, INSET + 2, 0)
     self.limitLabel:SetText("Keep " .. settings.lootLogLimit)
     self.limitLabel:SetDrawLayer(DL_TEXT)
+    self.expand, self.expandLabel = style.Button(panel, EXPAND_WIDTH, 19, 0, 0, expand, {rounded = true})
+    self.expand:ClearAnchors()
+    self.expand:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, -INSET, 19 - FOOTER_HEIGHT)
+    self.expand:SetHidden(true)
     local sliderX = INSET + 95
     local sliderWidth = WIDTH - sliderX - INSET
     self.limitTrack = style.Backdrop(panel, sliderWidth, 2, 0, 0, colors.border, colors.border)

@@ -18,7 +18,7 @@
     "ShosCKResearchIcons"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5155/",
-  "fingerprint": "77a9146e478ddcfcc2b43a55812fedff11348038461569c15437fb520753b08d",
+  "fingerprint": "80b09b968675572e4448513b9188ef76fa257769f08349d949c020999cdb8b98",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "5155",
   "source_url": "https://www.esoui.com/downloads/info5155-ShosCKResearchIcons.html",
   "stats": {
-    "downloads": 2,
+    "downloads": 18,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 18
   },
   "title": "Sho's CKResearch Icons",
-  "updated_at": 1796332763000,
-  "version": "1.0.0"
+  "updated_at": 1796742059000,
+  "version": "1.0.1"
 }

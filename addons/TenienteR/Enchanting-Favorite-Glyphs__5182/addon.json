@@ -1,0 +1,45 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/TenienteR/Enchanting-Favorite-Glyphs__5182",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "TenienteR",
+  "canonical_id": "esoui:5182",
+  "category_id": "40",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5182",
+  "deleted": false,
+  "directories": [
+    "EnchantingFavoriteGlyphs"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5182/",
+  "fingerprint": "998308f91aee8dc6cf0debc6da5d15ae76aed9a244163bd03d48c3650d2f9e1a",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19186.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19187.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19188.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19189.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5182",
+  "source_url": "https://www.esoui.com/downloads/info5182-EnchantingFavoriteGlyphs.html",
+  "stats": {
+    "downloads": 6,
+    "favorites": 1,
+    "monthly_downloads": 0
+  },
+  "title": "Enchanting Favorite Glyphs",
+  "updated_at": 1796693704000,
+  "version": "1.0.0"
+}

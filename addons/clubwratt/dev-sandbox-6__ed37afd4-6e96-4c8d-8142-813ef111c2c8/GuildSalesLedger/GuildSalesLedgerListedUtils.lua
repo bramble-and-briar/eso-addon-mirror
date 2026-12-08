@@ -1,8 +1,11 @@
 -- GuildSalesLedgerListedUtils.lua: the player's own listings, guild by guild (pure).
 --
--- A listing is kept as "key;stack;price;expiry": the item's key (Item.KeyOfLink), the stack
--- size, the gold asked for the stack, and when it runs out in seconds since StoreUtils.EPOCH. A
--- guild holds 30 of them at most, so they are a short list of short strings.
+-- A listing is kept as "key;stack;price;expiry" or "key;stack;price;expiry;fair": the item's key
+-- (Item.KeyOfLink), the stack size, the gold asked for the stack, when it runs out in seconds since
+-- StoreUtils.EPOCH, and the Fair Price for one in tenths of gold when it was posted, where one was in
+-- hand (gsl-trades round 2, the plan's E6: its sale takes it into the journal). A row with no fifth
+-- field (one read off the game's list with no posting of it seen, or kept before the field) has none.
+-- A guild holds 30 of them at most, so they are a short list of short strings.
 local GSL = GuildSalesLedger
 local StoreUtils = GSL.StoreUtils
 local QueryUtils = GSL.QueryUtils
@@ -11,6 +14,9 @@ local ListedUtils = {}
 
 ListedUtils.DURATION_S = 30 * 86400     -- a listing runs 30 days
 local SOLD_SLACK_S = 120                -- a sale may be stamped a little before the listing's reckoned start
+-- A listing read off the game's list is the one posted when its expiry lies within this of the posted one's (the
+-- game says the time left in seconds at the moment it is read; a post's expiry is reckoned at the trader's answer).
+ListedUtils.SAME_POST_S = 600
 local MAX_NAME_LENGTH = 60
 
 local EPOCH = StoreUtils.EPOCH
@@ -19,9 +25,15 @@ local EPOCH = StoreUtils.EPOCH
 ---@param stack integer
 ---@param price integer gold for the stack
 ---@param expiry integer seconds since 1970
+---@param fair number|nil the Fair Price for one when it was posted; nil: none in hand
 ---@return string
-function ListedUtils.Row(key, stack, price, expiry)
-    return string.format("%s;%d;%d;%d", key, stack, price, expiry - EPOCH)
+function ListedUtils.Row(key, stack, price, expiry, fair)
+    local row = string.format("%s;%d;%d;%d", key, stack, price, expiry - EPOCH)
+    local tenths = fair and math.floor(fair * 10 + 0.5) or 0
+    if tenths > 0 then
+        row = row .. ";" .. string.format("%d", tenths)
+    end
+    return row
 end
 
 ---@param row any
@@ -29,15 +41,46 @@ end
 ---@return integer|nil stack
 ---@return integer|nil price
 ---@return integer|nil expiry seconds since 1970
+---@return number|nil fair the Fair Price for one it was posted with; nil where none is kept
 function ListedUtils.ReadRow(row)
     if type(row) ~= "string" then
         return nil
     end
-    local key, stack, price, expiry = string.match(row, "^([%-%d:]+);(%d+);(%d+);(%-?%d+)$")
+    local key, stack, price, expiry, tenths = string.match(row, "^([%-%d:]+);(%d+);(%d+);(%-?%d+);?(%d*)$")
     if not key then
         return nil
     end
-    return key, tonumber(stack), tonumber(price), tonumber(expiry) + EPOCH
+    tenths = tonumber(tenths)
+    return key, tonumber(stack), tonumber(price), tonumber(expiry) + EPOCH, tenths and tenths > 0 and tenths / 10 or nil
+end
+
+---The rows read off the game's list, each given the Fair Price of the row kept before for the same posting (the same
+---item, stack and price, its expiry within SAME_POST_S): the game's list says nothing of it, and it was taken as the
+---listing was posted. Each row kept gives its figure to one row read at most, the nearest by expiry.
+---@param kept string[] the rows held before the read
+---@param read string[] the rows read off the game's list: changed in place
+---@return integer carried
+function ListedUtils.CarryFair(kept, read)
+    local used, carried = {}, 0
+    for index, row in ipairs(read) do
+        local key, stack, price, expiry, fair = ListedUtils.ReadRow(row)
+        if key and not fair then
+            local best, bestGap, bestFair = nil, nil, nil
+            for at, old in ipairs(kept) do
+                local oldKey, oldStack, oldPrice, oldExpiry, oldFair = ListedUtils.ReadRow(old)
+                local gap = oldExpiry and math.abs(oldExpiry - expiry)
+                if oldFair and not used[at] and oldKey == key and oldStack == stack and oldPrice == price and gap <= ListedUtils.SAME_POST_S and (not bestGap or gap < bestGap) then
+                    best, bestGap, bestFair = at, gap, oldFair
+                end
+            end
+            if best then
+                used[best] = true
+                read[index] = ListedUtils.Row(key, stack, price, expiry, bestFair)
+                carried = carried + 1
+            end
+        end
+    end
+    return carried
 end
 
 ---@param name any
@@ -84,12 +127,14 @@ end
 ---@param price integer
 ---@param time integer when it sold
 ---@return boolean removed
+---@return integer|nil expiry the listing's, where one was taken out
+---@return number|nil fair the Fair Price for one it was posted with; nil where none was kept
 function ListedUtils.RemoveSold(rows, key, quantity, price, time)
     for index, row in ipairs(rows) do
-        local rowKey, stack, rowPrice, expiry = ListedUtils.ReadRow(row)
+        local rowKey, stack, rowPrice, expiry, fair = ListedUtils.ReadRow(row)
         if rowKey == key and stack == quantity and rowPrice == price and time >= expiry - ListedUtils.DURATION_S - SOLD_SLACK_S then
             table.remove(rows, index)
-            return true
+            return true, expiry, fair
         end
     end
     return false

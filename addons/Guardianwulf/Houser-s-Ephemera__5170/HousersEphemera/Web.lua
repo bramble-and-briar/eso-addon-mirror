@@ -573,10 +573,8 @@ local function draw()
 end
 
 ---------------------------------------------------------------- commands: /ephemera web ...
-local mainSlash = SLASH_COMMANDS["/ephemera"]
-SLASH_COMMANDS["/ephemera"] = function(arg)
-    local cmd, rest = zo_strtrim(arg or ""):match("^(%S*)%s*(.-)$")
-    if zo_strlower(cmd or "") ~= "web" then return mainSlash(arg) end
+HE.SUBCOMMANDS = HE.SUBCOMMANDS or {}
+HE.SUBCOMMANDS.web = function(rest)          -- /ephemera web ... (the main file registers /ephemera itself)
     rest = zo_strlower(rest or "")
     local keys = { mephala = "web", warning = "webwarning", dusty = "webdusty" }
     if keys[rest] then

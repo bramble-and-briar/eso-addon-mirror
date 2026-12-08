@@ -1,4 +1,4 @@
-Houser's Compendium 1.2.0
+Houser's Compendium 1.3.0
 by @Guardianwulf (with Claude)
 
 Adds three pages under Home Tours in the Group & Activity Finder:
@@ -49,6 +49,16 @@ Photos as an idea board (new in 1.2.0):
   Saved homes with a photo link get a painting icon. My Collections > Photos only shows just those,
   so you can browse the cobbles you saved. Right-click > Open photo in browser.
 
+Houser's Ephemera papers (new in 1.3.0):
+  With Houser's Ephemera installed too, homes where you've found papers get its parchment - like the
+  game's star on homes you've recommended. You'll see it on the game's own Home Tours tiles (next to
+  the visit dot) and in Name Search, My Collections and Contest Winners. Plain parchment = papers still
+  to find; gold = you've found them all. Your own homes with papers get a gold one.
+  Hover for "2 of 5 papers found". Search !papers (homes where you've found papers) or !unfinished
+  (papers still to find). Right-click > Reread this home's papers opens them in Ephemera's collection.
+  It's your own record only, and it only knows homes you've visited with Ephemera on (papers are read
+  from the house itself). /htf ephemera turns the marks off and on.
+
 Visit dots:  grey ring = not visited, red = visited, green = reworked since your visit.
              Also on the game's own Home Tours tiles (visited and reworked only).
              (Counted from the day you install - ESO keeps no history of earlier visits.)
@@ -76,6 +86,7 @@ Slash commands:
   /htf photoicons     Preview the photo icons; /htf photoicon 2 to switch
   /htf clean 6        Clean up homes not seen listed for 6 months (asks first)
   /htf new            Show the What's new message again
+  /htf ephemera       Houser's Ephemera parchment marks on or off
   /htf markers        Friend / guild markers on or off
   /htf icons          Preview the marker icons; /htf icon 2 to switch
 

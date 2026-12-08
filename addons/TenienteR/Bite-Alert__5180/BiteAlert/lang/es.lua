@@ -1,0 +1,25 @@
+-- Español
+BiteAlert = BiteAlert or {}
+BiteAlert.strings = BiteAlert.strings or {}
+
+BiteAlert.strings.BITE_ALERT_TEXT = "¡Pez! Recoge el sedal"
+BiteAlert.strings.MENU_SECTION_GENERAL = "General"
+BiteAlert.strings.MENU_SECTION_SOUND = "Sonido"
+BiteAlert.strings.MENU_SECTION_POSITION = "Posición del aviso"
+BiteAlert.strings.MENU_PREVIEW_INFO = "Las vistas previas solo se muestran mientras este panel está abierto."
+BiteAlert.strings.MENU_PREVIEW_ALERT = "Vista previa del aviso"
+BiteAlert.strings.MENU_PREVIEW_ALERT_TIP = "Muestra el aviso en pantalla para poder colocarlo."
+BiteAlert.strings.MENU_PREVIEW_REFERENCE = "Referencia del cuadro de pesca"
+BiteAlert.strings.MENU_PREVIEW_REFERENCE_TIP = "Muestra una copia del cuadro de pesca del juego, para colocar el aviso respecto a él."
+BiteAlert.strings.REFERENCE_HOLE_NAME = "Lugar de pesca de lago"
+BiteAlert.strings.MENU_ENABLED = "Mostrar el aviso"
+BiteAlert.strings.MENU_ENABLED_TIP = "Activa o desactiva el aviso de mordida."
+BiteAlert.strings.MENU_SOUND_INFO = "El juego no permite a los addons reproducir archivos de audio propios, solo sonidos existentes en el juego. Este solo se oye en la estación de cocina, así que es difícil confundirlo con otro sonido mientras pescas."
+BiteAlert.strings.MENU_SOUND = "Sonido de mordida"
+BiteAlert.strings.MENU_SOUND_TIP = "Reproduce un sonido cuando pica un pez."
+BiteAlert.strings.MENU_SOUND_PLAY = "Reproducir sonido"
+BiteAlert.strings.MENU_SOUND_PLAY_TIP = "Reproduce el sonido de la mordida para saber qué esperar."
+BiteAlert.strings.MENU_OFFSET_X = "Posición horizontal"
+BiteAlert.strings.MENU_OFFSET_X_TIP = "Desplazamiento respecto al centro de la pantalla. Los valores negativos mueven el aviso a la izquierda."
+BiteAlert.strings.MENU_OFFSET_Y = "Posición vertical"
+BiteAlert.strings.MENU_OFFSET_Y_TIP = "Desplazamiento respecto al centro de la pantalla. Los valores positivos bajan el aviso."

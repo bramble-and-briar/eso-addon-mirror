@@ -1,20 +1,17 @@
-BSY = BSY or {}
+BetaScry = BetaScry or {}
+DeltaScry = DeltaScry or {}
 
---BSY.name = 'BetaScry'
---BSY.displayname = 'BetaScry'
-BSY.version = GSY and GSY.version or "0.0.0"
---BSY.author = 'Latetide'
---BSY.init = false
-BSY.accountVariableVersion = 1
-BSY.characterVariableVersion = 1
-BSY.isDebug = false                      -- switch this on for debugging to the console, or use /bsydbg
-BSY.useCustomFilter = false
+BetaScry.version = DeltaScry and DeltaScry.version or "0.0.0"
+BetaScry.accountVariableVersion = 1
+BetaScry.characterVariableVersion = 1
+BetaScry.isDebug = false                      -- switch this on for debugging to the console, or use /bsydbg
+BetaScry.useCustomFilter = false
 
-BSY.ZO_SortFunction = nil
+BetaScry.ZO_SortFunction = nil
 
-BSY.sortingType = 1 -- should pick from the enum below
+BetaScry.sortingType = 1 -- should pick from the enum below
 
-BSY.sortingTypeEnum = { -- not used, but maybe in the future
+BetaScry.sortingTypeEnum = { -- not used, but maybe in the future
     "None", -- 1
     "Quality", -- 2
     "Type", -- 3
@@ -22,7 +19,7 @@ BSY.sortingTypeEnum = { -- not used, but maybe in the future
 }
 
 -- This stores the filtering settings, modified in the Dialog lua code
-BSY.scryFilter = {
+BetaScry.scryFilter = {
     showRequiresLead = true,
     showInProgress = true,
     minimumQuality = 1,
@@ -40,7 +37,7 @@ local RM = REWARDS_MANAGER -- to get the type of the lead
 --- Writes trace messages to the console
 -- fmt with %d, %s,
 local function trace(fmt, ...)
-	if BSY.isDebug then
+	if BetaScry.isDebug then
 		d(string.format(fmt, ...))
     end
 end
@@ -67,9 +64,9 @@ local function printTableKeys(tbl)
     return output
 end
 
-function BSY.ToggleDebug(extra)
-    BSY.isDebug = not BSY.isDebug
-    if BSY.isDebug then
+function BetaScry.ToggleDebug(extra)
+    BetaScry.isDebug = not BetaScry.isDebug
+    if BetaScry.isDebug then
         d("BetaScry: debug messages ON")
     else
         d("BetaScry: debug messages OFF")
@@ -78,13 +75,13 @@ end
 
 --------------------------------------------------------
 -- True if an antique is scryable
-function BSY.IsScryable(antiquityData)
+function BetaScry.IsScryable(antiquityData)
     return not antiquityData:HasAchievedAllGoals() and antiquityData:MeetsLeadRequirements() and antiquityData:MeetsScryingSkillRequirements() -- and antiquityData:MeetsAllScryingRequirements()
 end
 
 -------------------------------------------------------
 -- Returns the name of the quality (int -> string)
-function BSY.GetQualityString(Quality)
+function BetaScry.GetQualityString(Quality)
     local QUALITY = {
         [0]={"White"},
         [1]={"Green"},
@@ -99,14 +96,14 @@ end
 
 -----------------------------------------------------
 -- Lists all leads which are scryable
-function BSY.ListHints()
+function BetaScry.ListHints()
     for antiquityId, antiquityData in pairs (ADM.antiquities) do
 --        trace ("A: %s", ADM.antiquities [i].name)
         if antiquityData:HasDiscovered () then
-            if BSY.IsScryable(antiquityData) then
+            if BetaScry.IsScryable(antiquityData) then
                 local zoneName = GetZoneNameById(antiquityData.zoneId)
-                trace ("Id: %d - ZoneName: %s - Name: %s - Diff: %s", antiquityId, zoneName, antiquityData.name, BSY.GetQualityString (antiquityData:GetQuality()))
-               -- trace ("IsScryable: %s", tostring(BSY.IsScryable(antiquityData)))
+                trace ("Id: %d - ZoneName: %s - Name: %s - Diff: %s", antiquityId, zoneName, antiquityData.name, BetaScry.GetQualityString (antiquityData:GetQuality()))
+               -- trace ("IsScryable: %s", tostring(BetaScry.IsScryable(antiquityData)))
             end
             -- 
         end
@@ -119,13 +116,13 @@ end
 -- https://github.com/esoui/esoui/blob/master/esoui/ingame/rewards/ingame_rewards_manager.lua -> Lead type string
 
 -- gets the type of the lead from the Reward manager - uses Part if empty. "Part" *must* match with the code in the dialog code
-function getAType(antiquityData)
+local function getAType(antiquityData)
     return RM:GetRewardContextualTypeString(antiquityData.rewardId) or "Part"
 end
 
 -- not sure when this is used, but I decided to keep it up to date, just to be sure
-function BSY.FilterCore(antiquityData)
-    local scryFilter = BSY.scryFilter
+function BetaScry.FilterCore(antiquityData)
+    local scryFilter = BetaScry.scryFilter
 
     -- Requires lead filter
     if not scryFilter.showRequiresLead and antiquityData:RequiresLead() then return false end
@@ -151,11 +148,11 @@ end
 
 
 --- this function hijacks IsInCurrentPlayerZone and adds additional filters
-function BSY:CustomIsInCurrentPlayerZone()
+function BetaScry:CustomIsInCurrentPlayerZone()
     -- original condition
     if not self:IsInZone(ZO_ExplorationUtils_GetPlayerCurrentZoneId()) then return false end
 
-    local scryFilter = BSY.scryFilter
+    local scryFilter = BetaScry.scryFilter
 
     -- Requires lead filter
     if not scryFilter.showRequiresLead and self:RequiresLead() then return false end
@@ -173,11 +170,11 @@ function BSY:CustomIsInCurrentPlayerZone()
 end
 
 --- this function hijacks MeetsLeadRequirements and adds additional filters
-function BSY:CustomMeetsLeadRequirements()
+function BetaScry:CustomMeetsLeadRequirements()
     -- original condition
     if (not self:RequiresLead() or self:HasLead()) == false then return false end
 
-    local scryFilter = BSY.scryFilter
+    local scryFilter = BetaScry.scryFilter
 
     -- Requires lead filter
     if not scryFilter.showRequiresLead and self:RequiresLead() then return false end
@@ -192,8 +189,8 @@ function BSY:CustomMeetsLeadRequirements()
 end
 
 --- this function hijacks IsInProgress and adds additional filters
-function BSY:CustomIsInProgress() 
-    local scryFilter = BSY.scryFilter
+function BetaScry:CustomIsInProgress() 
+    local scryFilter = BetaScry.scryFilter
 
     -- Requires lead filter
     if not scryFilter.showRequiresLead and self:RequiresLead() then return false end
@@ -209,14 +206,14 @@ function BSY:CustomIsInProgress()
 end
 
 -- called when you accept the changes on the dialog or switch the apply button on
-function BSY.ApplyFilter()
-    trace ("BSY.ApplyFilter")
+function BetaScry.ApplyFilter()
+    trace ("BetaScry.ApplyFilter")
         
-    BSY.useCustomFilter = true
-    local filterfuncMR = BSY.CustomMeetsLeadRequirements
-    local filterfuncPZ = BSY.CustomIsInCurrentPlayerZone
-    local filterfuncIP = BSY.CustomIsInProgress
-    BSY.ToggleButton:SetState(BSTATE_PRESSED)
+    BetaScry.useCustomFilter = true
+    local filterfuncMR = BetaScry.CustomMeetsLeadRequirements
+    local filterfuncPZ = BetaScry.CustomIsInCurrentPlayerZone
+    local filterfuncIP = BetaScry.CustomIsInProgress
+    BetaScry.ToggleButton:SetState(BSTATE_PRESSED)
 
     local count = 0
 
@@ -237,71 +234,66 @@ function BSY.ApplyFilter()
 end
 
 
-function BSY.ClearFilter()
-    trace ("BSY.ClearFilter")
+function BetaScry.ClearFilter()
+    trace ("BetaScry.ClearFilter")
 
-    BSY.useCustomFilter = false
+    BetaScry.useCustomFilter = false
     local filterfuncPZ = ZO_Antiquity.IsInCurrentPlayerZone
     local filterfuncMR = ZO_Antiquity.MeetsLeadRequirements
     local filterfuncIP = ZO_Antiquity.IsInProgress
-    BSY.ToggleButton:SetState(BSTATE_NORMAL)
+    BetaScry.ToggleButton:SetState(BSTATE_NORMAL)
     
     for _, antiquityData in pairs (ADM.antiquities) do
         -- current zone
         antiquityData.IsInCurrentPlayerZone = filterfuncPZ
-
-        -- all zones
-        antiquityData.MeetsLeadRequirements = filterfuncMR
-        antiquityData.IsInProgress = filterfuncIP
     end 
 
     ADM:RefreshAll()
 end
 
-
-function BSY.ShowChangeFilterDialog() 
-    trace ("BSY.ShowChangeFilterDialog")
+function BetaScry.ShowChangeFilterDialog() 
+    trace ("BetaScry.ShowChangeFilterDialog")
     ZO_Dialogs_ShowDialog("BSY_CHANGE_FILTER_DIALOG", {})
 end
 
-function BSY.ToggleShowAll()
-    trace ("BSY.ToggleFilter")
-    BSY.useCustomFilter = not BSY.useCustomFilter
+function BetaScry.ToggleShowAll()
+    trace ("BetaScry.ToggleFilter")
+    BetaScry.useCustomFilter = not BetaScry.useCustomFilter
 
-    if BSY.useCustomFilter then
-        BSY.ApplyFilter()
+    if BetaScry.useCustomFilter then
+        BetaScry.ApplyFilter()
     else
-        BSY.ClearFilter()
+        BetaScry.ClearFilter()
     end
 end
 
-function BSY.InitButton()
+function BetaScry.InitButton()
     -- create button
     local cParent = WM:GetControlByName("ZO_AntiquityJournal_Keyboard_TopLevelContents")
     local cSearch = cParent:GetNamedChild("Search")
 
     -- toggle button
-    local cTB = WM:CreateControl('BSY_ToggleButton', cParent, CT_BUTTON)
+    local cTB = WM:CreateControl('BetaScry_ToggleButton', cParent, CT_BUTTON)
     cTB:SetAnchor(BOTTOMRIGHT, cSearch, TOPRIGHT, 0, 0)
     cTB:SetDimensions(25, 25)
     cTB:SetNormalTexture('esoui/art/inventory/inventory_tabicon_all_up.dds')
     cTB:SetPressedTexture('esoui/art/inventory/inventory_tabicon_all_down.dds')
     cTB:SetMouseOverTexture('esoui/art/inventory/inventory_tabicon_all_over.dds')
-    cTB:SetHandler('OnClicked',function() BSY.ToggleShowAll() end)
-    BSY.ToggleButton = cTB
+    cTB:SetHandler('OnClicked',function() BetaScry.ToggleShowAll() end)
+    BetaScry.ToggleButton = cTB
 
     -- change filter button
-    local cCF = WM:CreateControl('BSY_ChangeFilterButton', cParent, CT_BUTTON)
+    local cCF = WM:CreateControl('BetaScry_ChangeFilterButton', cParent, CT_BUTTON)
     cCF:SetAnchor(RIGHT, cTB, LEFT, -5, 0)
     cCF:SetDimensions(25, 25)
     cCF:SetNormalTexture('esoui/art/chatwindow/chat_options_up.dds')
     cCF:SetPressedTexture('esoui/art/chatwindow/chat_options_down.dds')
     cCF:SetMouseOverTexture('esoui/art/chatwindow/chat_options_over.dds')
-    cCF:SetHandler('OnClicked',function() BSY.ShowChangeFilterDialog() end)
+    cCF:SetHandler('OnClicked',function() BetaScry.ShowChangeFilterDialog() end)
 end
 
 
-function BSY:NewFunc()
+function BetaScry:NewFunc()
     trace("In NewFunc")
     self:OldFunc()
 end

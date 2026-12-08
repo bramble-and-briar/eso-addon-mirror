@@ -143,8 +143,9 @@ do
 			colorDef = ZO_ColorDef:New(colorString)
 		end
 		local r, g, b = colorDef:UnpackRGB()
+		-- Brightness ranges from 0 to 50; convert it to opacity ranging from 0.15 to 0.3
 		local brightness = tonumber(GetSetting(SETTING_TYPE_COMBAT, isFriendly and COMBAT_SETTING_MONSTER_TELLS_FRIENDLY_BRIGHTNESS or COMBAT_SETTING_MONSTER_TELLS_ENEMY_BRIGHTNESS))
-		return Public.PackRGBA(r, g, b, 0.4 * brightness / 50 + 0.2)
+		return Public.PackRGBA(r, g, b, 0.15 * zo_clamp(brightness / 50, 0, 1) + 0.15)
 	end
 end
 
@@ -312,9 +313,13 @@ end
 --------------------------------------------------------------------------------
 
 do
+	local ACTIVE_HOTBAR_ONLY = -100
+
 	local HOTBARS = {
 		[HOTBAR_CATEGORY_PRIMARY] = EQUIP_SLOT_MAIN_HAND,
 		[HOTBAR_CATEGORY_BACKUP] = EQUIP_SLOT_BACKUP_MAIN,
+		[HOTBAR_CATEGORY_WEREWOLF] = ACTIVE_HOTBAR_ONLY,
+		[HOTBAR_CATEGORY_TEMPORARY] = ACTIVE_HOTBAR_ONLY,
 	}
 
 	-- Taunt
@@ -332,9 +337,12 @@ do
 		[ 39114] = 0, -- Deafening Roar
 		[ 39475] = 0, -- Inner Fire
 		[ 42056] = 0, -- Inner Rage
+		[133119] = 0, -- Vicious Bite (Stone Garden)
 		[183165] = 0, -- Runic Jolt
 		[183430] = 0, -- Runic Sunder
 		[186531] = 0, -- Runic Embrace
+		[211871] = 0, -- Vicious Bite (Infinite Archive)
+		[230473] = 0, -- Vicious Bite (Battlegrounds)
 	}
 	local TAUNT_SCRIPT_ID = 12
 
@@ -370,16 +378,25 @@ do
 	local PURGE_SCRIPT_ID = 36
 
 	function Public.DoesPlayerHaveTauntSlotted( )
+		local hotbarCurrent = GetActiveHotbarCategory()
 		for hotbarCategory, equipSlot in pairs(HOTBARS) do
-			for i = 3, 7 do
-				local actionType = GetSlotType(i, hotbarCategory)
-				if (actionType == ACTION_TYPE_ABILITY) then
-					local weaponCheck = TAUNT_ABILITIES[GetSlotBoundId(i, hotbarCategory)]
-					if (weaponCheck == 0 or (weaponCheck == 1 and GetItemWeaponType(BAG_WORN, equipSlot) == WEAPONTYPE_FROST_STAFF)) then
-						return true
+			if (equipSlot ~= ACTIVE_HOTBAR_ONLY) then
+				for i = 3, 7 do
+					local actionType = GetSlotType(i, hotbarCategory)
+					if (actionType == ACTION_TYPE_ABILITY) then
+						local weaponCheck = TAUNT_ABILITIES[GetSlotBoundId(i, hotbarCategory)]
+						if (weaponCheck == 0 or (weaponCheck == 1 and GetItemWeaponType(BAG_WORN, equipSlot) == WEAPONTYPE_FROST_STAFF)) then
+							return true
+						end
+					elseif (actionType == ACTION_TYPE_CRAFTED_ABILITY) then
+						if (GetCraftedAbilityActiveScriptIds(GetSlotBoundId(i, hotbarCategory)) == TAUNT_SCRIPT_ID) then
+							return true
+						end
 					end
-				elseif (actionType == ACTION_TYPE_CRAFTED_ABILITY) then
-					if (GetCraftedAbilityActiveScriptIds(GetSlotBoundId(i, hotbarCategory)) == TAUNT_SCRIPT_ID) then
+				end
+			elseif (hotbarCategory == hotbarCurrent) then
+				for i = 3, 7 do
+					if (TAUNT_ABILITIES[GetSlotBoundId(i)] == 0) then
 						return true
 					end
 				end

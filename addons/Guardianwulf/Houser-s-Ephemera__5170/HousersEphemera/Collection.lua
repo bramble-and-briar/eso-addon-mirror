@@ -48,14 +48,15 @@ function C.CheckRankUp(before)
     if before and now > before then
         local name = C.RANKS[now].name
         say(string.format("|cffd27f%s|r You are now %s %s of ephemera!", "\226\156\166", (name:match("^[AEIOU]") and "an" or "a"), name))
-        pcall(PlaySound, SOUNDS and SOUNDS.ACHIEVEMENT_AWARDED)
+        PlaySound(SOUNDS.ACHIEVEMENT_AWARDED)
     end
 end
 
 local function homeName(key)
     local owner, house = key:match("^(.-)/(%d+)$")
-    local ok, name = pcall(function() return GetCollectibleName(GetCollectibleIdForHouse(tonumber(house))) end)
-    name = (ok and name and name ~= "") and zo_strformat("<<1>>", name) or ("home " .. tostring(house))
+    local id = tonumber(house) and GetCollectibleIdForHouse(tonumber(house))
+    local name = id and id ~= 0 and GetCollectibleName(id)
+    name = (name and name ~= "") and zo_strformat("<<1>>", name) or ("home " .. tostring(house))
     return name, owner
 end
 

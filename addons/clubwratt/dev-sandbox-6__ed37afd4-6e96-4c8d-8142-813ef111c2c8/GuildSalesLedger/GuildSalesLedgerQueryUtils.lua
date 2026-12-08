@@ -1716,6 +1716,22 @@ function QueryUtils.Span(seconds)
     return string.format("%d d", math.floor(seconds / 86400))
 end
 
+---A span of days with its hours beside them where it is two days or more ("3 d 4 h", "12 d"); Span's own words below
+---two days ("5 h", "40 min"). For how long a listing was up before it sold (gsl-trades round 2, the plan's E9; the
+---owner, 2026-12-07: "you might be able to piece together how long it took to sell, approximately"), where Span's
+---whole days alone would drop up to a day of it.
+---@param seconds number|nil
+---@return string
+function QueryUtils.SpanHours(seconds)
+    seconds = math.max(0, tonumber(seconds) or 0)
+    if seconds < 2 * 86400 then
+        return QueryUtils.Span(seconds)
+    end
+    local days = math.floor(seconds / 86400)
+    local hours = math.floor((seconds - days * 86400) / 3600)
+    return hours > 0 and string.format("%d d %d h", days, hours) or string.format("%d d", days)
+end
+
 ---@param seconds number
 ---@return string how long ago, in a line of words: "just now", "5 min ago", "3 h ago", "2 d ago"
 function QueryUtils.Ago(seconds)

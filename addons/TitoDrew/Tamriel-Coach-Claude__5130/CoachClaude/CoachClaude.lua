@@ -1,4 +1,4 @@
--- Coach Claude v1.7.2
+-- Coach Claude v1.7.4
 -- Task list written by the coach (Tasks.lua). Your actions are saved to CoachClaude_SV for the coach to read.
 -- Left-click task: done / undo. Buy tasks the store can act on cycle open -> approved -> done.
 -- Right-click task: menu (approve, done, one partial, skip, remove, reset).
@@ -28,7 +28,8 @@ CC.groups = groups
 local DEFAULT_SECTIONS = { "Crafting", "Buy", "Sell", "Listings", "Flip", "Intel" }
 local function sections() return (CoachClaude_Tasks and CoachClaude_Tasks.sections) or DEFAULT_SECTIONS end
 
--- state entry: nil (open) or { s = "done"|"partial"|"skip"|"remove", qty = n, have = n, t = ts }
+-- state entry: nil (open) or { s = "done"|"partial"|"skip"|"clear"|"remove", qty = n, have = n, t = ts }
+-- clear = hide for now (the coach may suggest it again); remove = never suggest again
 local function entry(id) return CC.sv.state[id] end
 -- a task the plan pre-approved (t.approved) counts as approved until you change it
 local function stateOf(t)
@@ -152,7 +153,7 @@ local function groupLines(g, here)
   local taskLines = {}
   for _, t in ipairs(g.tasks or {}) do
     local s = stateOf(t)
-    if s == "remove" then
+    if s == "remove" or s == "clear" then
       removed = removed + 1
     else
       gTotal = gTotal + 1
@@ -271,8 +272,26 @@ local function refreshTabs()
   end
 end
 
+-- A group with reset = "daily" is a routine (writs, dailies): its ticks clear at the daily reset.
+-- resetHourUTC defaults to 3 (EU megaserver; NA resets at 10).
+local function expireDaily()
+  local now = GetTimeStamp()
+  for _, g in ipairs(groups()) do
+    if g.reset == "daily" then
+      local h = (tonumber(g.resetHourUTC) or 3) * 3600
+      local last = math.floor((now - h) / 86400) * 86400 + h
+      for _, t in ipairs(g.tasks or {}) do
+        local e = t.id and CC.sv.state[t.id]
+        if e and (e.t or 0) < last then CC.sv.state[t.id] = nil end
+      end
+    end
+  end
+end
+CC.ExpireDaily = expireDaily
+
 function CC.Refresh()
   if not CC.win then return end
+  expireDaily()
   local lines, total, done, removed = buildLines()
   CC.lines = lines
   refreshTabs()
@@ -347,7 +366,8 @@ local function taskMenu(ctrl, t)
     end
   end
   AddMenuItem("Skip for now", function() setState(t, "skip") end)
-  AddMenuItem("Remove from list (don't suggest again)", function() setState(t, "remove") end)
+  AddMenuItem("Clear (hide for now)", function() setState(t, "clear") end)
+  AddMenuItem("Never suggest again", function() setState(t, "remove") end)
   if s ~= "open" then AddMenuItem("Reset to open", function() setState(t, "open") end) end
   ShowMenu(ctrl)
 end
@@ -534,17 +554,68 @@ local function sendToCoach(bag, slot)
   d("[Coach Claude] Sent to your coach: " .. name .. " - it will be in your next check.")
 end
 
+-- The inventory menu is only extended through LibCustomMenu. Adding entries to it with
+-- AddMenuItem/ShowMenu from addon code taints the whole menu, and the game's own
+-- "Destroy" entry then fails ("PickupInventoryItem from insecure code").
+-- Without the library, "/coach send" works on the item under the mouse instead.
 local function hookInventoryMenu()
-  if CC.menuHooked or not (ZO_PostHook and ZO_InventorySlot_ShowContextMenu and ZO_Inventory_GetBagAndIndex) then return end
-  ZO_PostHook("ZO_InventorySlot_ShowContextMenu", function(slotControl)
-    local bag, slot = ZO_Inventory_GetBagAndIndex(slotControl)
-    if not bag or not slot or not GetItemLink(bag, slot) or GetItemLink(bag, slot) == "" then return end
-    zo_callLater(function()
-      AddMenuItem("Send to Coach", function() sendToCoach(bag, slot) end)
-      ShowMenu(slotControl)
-    end, 0)
-  end)
+  if CC.menuHooked then return end
+  local LCM = LibCustomMenu
+  if not (LCM and LCM.RegisterContextMenu and AddCustomMenuItem and ZO_Inventory_GetBagAndIndex) then return end
+  LCM:RegisterContextMenu(function(inventorySlot)
+    local bag, slot = ZO_Inventory_GetBagAndIndex(inventorySlot)
+    if not bag or not slot then return end
+    local link = GetItemLink(bag, slot)
+    if not link or link == "" then return end
+    AddCustomMenuItem("Send to Coach", function() sendToCoach(bag, slot) end, MENU_ADD_OPTION_LABEL)
+  end, LCM.CATEGORY_LATE)
   CC.menuHooked = true
+end
+
+-- "/coach send": sends the inventory or bank item under the mouse pointer.
+local function sendHovered()
+  local ctrl = WINDOW_MANAGER and WINDOW_MANAGER:GetMouseOverControl()
+  for _ = 1, 4 do
+    if not ctrl then break end
+    if ctrl.dataEntry or ctrl.slotIndex then
+      local ok, bag, slot = pcall(ZO_Inventory_GetBagAndIndex, ctrl)
+      if ok and bag and slot and GetItemLink(bag, slot) ~= "" then sendToCoach(bag, slot); return end
+    end
+    ctrl = ctrl:GetParent()
+  end
+  d("[Coach Claude] Point at an item in your bags or bank, then type /coach send.")
+end
+
+-- Sticker book snapshot: which set pieces the account has collected, saved for the coach.
+-- Only sets with at least one collected piece are stored. Crafted sets are not collectable.
+local function snapshotSets(announce)
+  if not GetNextItemSetCollectionId then return end
+  local ok, err = pcall(function()
+    local list, count = {}, 0
+    local id = GetNextItemSetCollectionId()
+    while id do
+      local have = GetNumItemSetCollectionSlotsUnlocked(id) or 0
+      if have > 0 then
+        local pieces = {}
+        for i = 1, GetNumItemSetCollectionPieces(id) do
+          local pieceId = GetItemSetCollectionPieceInfo(id, i)
+          if pieceId and IsItemSetCollectionPieceUnlocked(pieceId) then
+            local link = GetItemSetCollectionPieceItemLink(pieceId, LINK_STYLE_DEFAULT, ITEM_TRAIT_TYPE_NONE)
+            pieces[#pieces + 1] = zo_strformat("<<1>>", GetItemLinkName(link))
+          end
+        end
+        list[zo_strformat("<<1>>", GetItemSetName(id))] = {
+          id = id, type = GetItemSetType(id), have = have,
+          of = GetNumItemSetCollectionPieces(id), pieces = pieces,
+        }
+        count = count + 1
+      end
+      id = GetNextItemSetCollectionId(id)
+    end
+    CC.sv.sets = { at = GetTimeStamp(), count = count, list = list }
+    if announce then d(("[Coach Claude] Sticker book saved: %d sets with collected pieces. /reloadui so your coach can read it."):format(count)) end
+  end)
+  if not ok and announce then d("[Coach Claude] Couldn't read the sticker book: " .. tostring(err)) end
 end
 
 local function slash(arg)
@@ -558,10 +629,14 @@ local function slash(arg)
   elseif arg == "dry" then
     CC.sv.rules.dry = not CC.sv.rules.dry; CC.Refresh()
     d("[Coach Claude] Dry run " .. (CC.sv.rules.dry and "ON - nothing will be bought." or "OFF - approved buys will spend gold."))
+  elseif arg == "send" then
+    sendHovered()
+  elseif arg == "sets" then
+    snapshotSets(true)
   elseif arg == "settings" then
     CC.ToggleSettings(); CC.Show(true)
   elseif arg == "help" then
-    d("[Coach Claude] /coach show/hide | /coach fold | /coach reset | /coach settings | /coach run (at a store) | /coach dry")
+    d("[Coach Claude] /coach show/hide | /coach fold | /coach reset | /coach settings | /coach run (at a store) | /coach dry | /coach send (item under the mouse) | /coach sets (save sticker book)")
     d("Left-click task = done. Right-click = partial / skip / remove. Click group header = fold. /reloadui saves for your coach.")
   else
     CC.Show(CC.win:IsHidden())
@@ -596,17 +671,35 @@ local function onLoaded(_, addon)
   end)
   EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_OPEN_BANK, function() CC.inv = nil; CC.Refresh() end)
   EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_CLOSE_TRADING_HOUSE, function() CC.atStore = false; CC.Refresh() end)
-  EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function()
-    CC.inv = nil
+  -- Worn gear changes durability on every hit, so ignore it; never refresh mid-fight.
+  local function queueRefresh()
     if CC.win and not CC.win:IsHidden() and not CC.pending then
       CC.pending = true
       zo_callLater(function() CC.pending = false; CC.Refresh() end, 500)
     end
+  end
+  EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bagId, _, _, _, reason)
+    if bagId == BAG_WORN or reason == INVENTORY_UPDATE_REASON_DURABILITY_CHANGE then return end
+    CC.inv = nil
+    if IsUnitInCombat and IsUnitInCombat("player") then CC.dirty = true; return end
+    queueRefresh()
   end)
+  if EVENT_PLAYER_COMBAT_STATE then
+    EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+      if not inCombat and CC.dirty then CC.dirty = false; queueRefresh() end
+    end)
+  end
   for _, ev in ipairs({ EVENT_PLAYER_ACTIVATED, EVENT_QUEST_ADDED, EVENT_QUEST_REMOVED, EVENT_QUEST_CONDITION_COUNTER_CHANGED }) do
     if ev then EVENT_MANAGER:RegisterForEvent(CC.name .. "Writs", ev, writsChanged) end
   end
   if CC.sv.visible then CC.Show(true) end
+  -- save the sticker book once per session, a few seconds after login
+  if EVENT_PLAYER_ACTIVATED then
+    EVENT_MANAGER:RegisterForEvent(CC.name .. "Sets", EVENT_PLAYER_ACTIVATED, function()
+      EVENT_MANAGER:UnregisterForEvent(CC.name .. "Sets", EVENT_PLAYER_ACTIVATED)
+      zo_callLater(function() snapshotSets(false) end, 5000)
+    end)
+  end
 end
 
 EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_ADD_ON_LOADED, onLoaded)

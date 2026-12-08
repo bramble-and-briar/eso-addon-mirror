@@ -1,7 +1,7 @@
 -- Uses ESO's quest-cycle action, normally D-pad quest-cycle button in gamepad mode.
 -- Does not change the player's saved key bindings.
 local NAME = "WWDpad"
-local VERSION = "0.7.6"
+local VERSION = "0.7.7"
 local RADIAL_ID = "wwdpad"
 local settings
 local hooked = false
@@ -110,8 +110,8 @@ local function NextSetup(directMode, suppliedPlan, automatic)
         swapGeneration = swapGeneration + 1
         local generation = swapGeneration
         lastSwap = now
-        WWDpadMonitor.Begin(plan, function(notice)
-            if swapPending and swapGeneration == generation then FinishPending(notice) end
+        WWDpadMonitor.Begin(plan, function(notice, success)
+            if swapPending and swapGeneration == generation then FinishPending(notice, success) end
         end, Say)
         zo_callLater(function()
             if not swapPending or swapGeneration ~= generation then return end
@@ -134,6 +134,7 @@ local function NextSetup(directMode, suppliedPlan, automatic)
     if not ok then
         WWDpadMonitor.Stop()
         if not submitted then
+            WWDpadRouting.Abort(pendingPlan)
             swapPending = false
             swapGeneration = swapGeneration + 1
             pendingPlan = nil
@@ -148,10 +149,10 @@ local function NextSetup(directMode, suppliedPlan, automatic)
     return ok and submitted
 end
 
-FinishPending = function(notice)
+FinishPending = function(notice, success)
     if not swapPending or swapUncertain then return end
     WWDpadMonitor.Stop()
-    if WWDpadRouting.IsCurrent(pendingPlan) and WizardsWardrobe.currentIndex == pendingPlan.index then
+    if success ~= false and WWDpadRouting.IsCurrent(pendingPlan) and WizardsWardrobe.currentIndex == pendingPlan.index then
         WWDpadRouting.Commit(pendingPlan)
     else
         WWDpadRouting.Abort(pendingPlan)
@@ -160,6 +161,7 @@ FinishPending = function(notice)
     swapPending = false
     swapGeneration = swapGeneration + 1
     lastSwap = GetFrameTimeMilliseconds()
+    if notice then Say(notice) end
     -- Routine completion is shown by WW's HUD, not repeated in the chat.
     DrainDeferred()
 end

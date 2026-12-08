@@ -1,5 +1,25 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.07.04
+- **Fix: "You can't use this collectible." when loading an Armory build.** The game won't let you use a collectible (such as putting your pet away) while you are still at the Armory. The build's look now goes back on as soon as you close the Armory.
+
+## 2026.12.07.03
+- **Fix: "You can't use this collectible." when a build saved with no pet was loaded while a pet was out.** Quality of Life asked the game to set pets back to "default", which pets don't have. It now puts the pet away the way the Collections window does.
+
+## 2026.12.07.02
+- **Armory style checks the random mount setting first.** A build saved with random favorite mounts now only turns that on when the game would take it, and says so in chat when it skips it.
+- **Armory style names what the game refused:** if the game still says "You can't use this collectible." while a build's look goes back on, a chat line says what Quality of Life had just asked for, or that it came from the game's own Armory or another addon.
+
+## 2026.12.07.01
+- **New version numbers:** from now on the version is the build date plus the build of that day (year.month.day.build).
+- **Fix: "You can't use this collectible." when loading an Armory build.** Putting back the build's saved look now asks the game first whether each collectible can be used, and quietly skips one it would refuse, instead of trying it and setting off the game's message. A chat line names the one it skipped.
+
+## 1.0.59
+- **Renamed:** "@names in the group window" is now "Group @names".
+
+## 1.0.58
+- **Renamed:** "Select all on the deconstruct screens" is now "Deconstruct select all".
+
 ## 1.0.57
 - **Looting while sneaking works the way Bandits does it:** the game's own Auto Loot Stolen setting is turned on only while you are hidden and off the moment you are not. Unlike Bandits, it is also turned off at every login and logout and when you turn the switch off, so it can't stay stuck on.
 

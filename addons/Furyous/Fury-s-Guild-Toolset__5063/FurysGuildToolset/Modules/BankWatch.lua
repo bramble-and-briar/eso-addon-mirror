@@ -872,7 +872,7 @@ function BankWatch:CaseItems(case)
     local g = self:G(case.guildId)
     local stillMember = U.IsPlayerInGuild(case.guildId) and U.IsMember(case.guildId, case.name)
     local handled = case.status == "kicked" or case.status == "blacklisted"
-    local items = GT.Report.ContactItems(case.name, { noRemove = true })
+    local items = GT.Report.ContactItems(case.name, { noRemove = true, guildId = case.guildId })
     local function Add(item) items[#items + 1] = item end
     if stillMember and not handled then
         if case.mailPending then

@@ -314,10 +314,14 @@ function S.SearchItem(t, cb)
     execSearch(hashes, function(rows, err)
       if not rows then return cb(nil, err) end
       local want, wantId = norm(name), t.link and GetItemLinkItemId(t.link)
+      -- the same name can come in several qualities (a gold glyph and a purple one); match the plan's
+      local quality = GetItemLinkFunctionalQuality or GetItemLinkQuality
+      local wantQ = t.quality or (t.link and quality and quality(t.link)) or nil
       local keep = {}
       for _, r in ipairs(rows) do
         local same
         if wantId and wantId > 0 then same = GetItemLinkItemId(r.link) == wantId else same = norm(r.name) == want end
+        if same and wantQ and quality then same = quality(r.link) == wantQ end
         if same then keep[#keep + 1] = r end
       end
       -- what the store had, for your coach (live prices beat a day-old price table)

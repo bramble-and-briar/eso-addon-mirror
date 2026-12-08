@@ -57,6 +57,7 @@ function log.For(addon, feature)
 end
 
 local diagnosticsStarted = false
+local ShowRecent
 
 local function StartDiagnostics(addon, savedVariable)
     local trace = log.For(addon, "Diagnostics")
@@ -112,15 +113,13 @@ local function StartDiagnostics(addon, savedVariable)
     EVENT_MANAGER:RegisterForEvent(namespace, EVENT_START_SOUL_GEM_RESURRECTION, function(_, durationMs)
         Capture("soul-gem-resurrection-started", "duration-ms", durationMs)
     end)
-    if EVENT_LUA_ERROR then
-        EVENT_MANAGER:RegisterForEvent(namespace, EVENT_LUA_ERROR, function(_, message, errorCode)
-            local origin = type(message) == "string" and message:match("user:/AddOns/([^/]+)/")
-            if origin ~= "GeurtsWoodlandHUD" and origin ~= "GeurtsESOBeastMinimap" and origin ~= "GeurtsBuildSnapshot" then
-                return
-            end
-            Capture("lua-error", "addon", origin, "code", errorCode, message:match("^[^\r\n]*"):sub(1, 240))
-        end)
-    end
+    EVENT_MANAGER:RegisterForEvent(namespace, EVENT_LUA_ERROR, function(_, message, errorCode)
+        local origin = type(message) == "string" and message:match("user:/AddOns/([^/]+)/")
+        if origin ~= "GeurtsWoodlandHUD" and origin ~= "GeurtsESOBeastMinimap" and origin ~= "GeurtsBuildSnapshot" then
+            return
+        end
+        Capture("lua-error", "addon", origin, "code", errorCode, message:match("^[^\r\n]*"):sub(1, 240))
+    end)
 
     -- The scene flag and activation state can change without a prepare-for-jump event.
     EVENT_MANAGER:RegisterForUpdate(namespace, 250, function()
@@ -157,6 +156,7 @@ function log.Attach(addon, savedVariable)
     end
     if not diagnosticsStarted then
         diagnosticsStarted = true
+        SLASH_COMMANDS["/esobeastlog"] = ShowRecent
         StartDiagnostics(addon, savedVariable)
     end
 end
@@ -184,7 +184,7 @@ local function IsNewer(left, right)
     return left.addon < right.addon
 end
 
-SLASH_COMMANDS["/esobeastlog"] = function(argument)
+ShowRecent = function(argument)
     local limit = math.max(1, math.min(50, math.floor(tonumber(argument) or displayLimit)))
     local cursors, recent = {}, {}
     for addon, history in pairs(histories) do

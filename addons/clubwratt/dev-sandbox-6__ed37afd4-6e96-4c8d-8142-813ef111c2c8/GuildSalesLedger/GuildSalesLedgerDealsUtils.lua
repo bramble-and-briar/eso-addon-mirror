@@ -282,6 +282,15 @@ function DealsUtils.KeepShare(probe, fee, cut)
     return (probe - fee - cut) / probe
 end
 
+---What a sale leaves its seller after the listing fee and the trader's cut: the one writer of that figure (gsl-trades,
+---card 2: a deal's margin and an own sale's net on the Trades tab are both it).
+---@param price number what the sale went for
+---@param keepShare number DEFAULT_KEEP_SHARE, or KeepShare's from the game's figures
+---@return integer
+function DealsUtils.Net(price, keepShare)
+    return math.floor(price * keepShare + EPSILON)
+end
+
 ---The gold left after buying a listing and selling it at an average, fee and cut paid.
 ---@param price integer the listing's price
 ---@param stack integer
@@ -289,7 +298,7 @@ end
 ---@param keepShare number
 ---@return integer negative where the listing costs more than it would bring
 function DealsUtils.Margin(price, stack, average, keepShare)
-    return math.floor(average * stack * keepShare + EPSILON) - price
+    return DealsUtils.Net(average * stack, keepShare) - price
 end
 
 ---A price's speed in words (gsl-flowbuild, 2026-12-07; QueryUtils.FlowSpeed), for a card and the listing screen.
@@ -612,17 +621,6 @@ end
 ---@return boolean
 function DealsUtils.IsDeal(margin, guildSales, tier, rule)
     return margin ~= nil and margin >= DealsUtils.Floor(guildSales, rule) and DealsUtils.Sells(tier or 0, rule)
-end
-
----The one profit line beside a Listings row: what the row's own Profit cell says, in the words of a tooltip
----(flowmkt, 2026-12-07; the values audit's V1 and V12; the owner's words at DealsUtils.Lines). The figure is the
----row's margin: sold again at the Fair Price after the cut (TableUtils.JudgeListings, DealsUtils.Margin). In the
----deals' gold where the row is a deal by the row's own verdict, never by a second threshold.
----@param margin integer the row's margin
----@param deal boolean whether the row is a deal (its % is in gold)
----@return string "Resell at Fair Price: +576 net"
-function DealsUtils.ProfitLine(margin, deal)
-    return string.format("Resell at Fair Price: %s%s%s net", deal and DEAL or GOLD, QueryUtils.SignedGold(margin), OFF)
 end
 
 ---Best first; among equals, the listing higher up the page.

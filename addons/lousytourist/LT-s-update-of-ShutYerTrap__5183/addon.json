@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/lousytourist/LT-s-update-of-ShutYerTrap__5183",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "lousytourist",
+  "canonical_id": "esoui:5183",
+  "category_id": "55",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5183",
+  "deleted": false,
+  "directories": [
+    "LT_ShutYerTrap"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5183/",
+  "fingerprint": "cc5dc90d78050d0e88f2db2c160de48d82b05c7bedcd2a467460f81a6e783220",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5183",
+  "source_url": "https://www.esoui.com/downloads/info5183-LTsupdateofShutYerTrap.html",
+  "stats": {
+    "downloads": 0,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "LT's update of ShutYerTrap",
+  "updated_at": 1796743510000,
+  "version": "26.12.8"
+}

@@ -922,6 +922,13 @@ end
 ------------------------------------------------------------------------------
 local NextStep
 
+local function KindWords(kindType)
+    for _, kind in ipairs(KINDS) do
+        if kind.type == kindType then return kind.words end
+    end
+    return "?"
+end
+
 local function Data(id)
     return ZO_COLLECTIBLE_DATA_MANAGER:GetCollectibleDataById(id)
 end
@@ -933,17 +940,59 @@ local function IsDone(step)
     return (GetActiveCollectibleByType(step.type, PLAYER) or 0) == step.id
 end
 
+-- What we asked the game for last, so a refusal can say what it was.
+local lastDid = nil
+local WATCH = QOL.name .. "ArmoryWatch"
+
+local function OnUseResult(_, result)
+    if result == COLLECTIBLE_USAGE_BLOCK_REASON_NOT_BLOCKED then return end
+    if lastDid then
+        QOL.Msg("Armory style: the game refused " .. lastDid .. ".")
+    else
+        QOL.Msg("Armory style: the game refused a collectible, but Quality of Life had not asked for one yet. It came from the game's own Armory or another addon.")
+    end
+end
+
+local function StopWatch()
+    EVENT_MANAGER:UnregisterForUpdate(WATCH)
+    EVENT_MANAGER:UnregisterForEvent(WATCH, EVENT_COLLECTIBLE_USE_RESULT)
+    lastDid = nil
+end
+
+local function Watch()
+    StopWatch()
+    EVENT_MANAGER:RegisterForEvent(WATCH, EVENT_COLLECTIBLE_USE_RESULT, OnUseResult)
+end
+
+local function CollectibleWords(id)
+    return ZO_CachedStrFormat(SI_COLLECTIBLE_NAME_FORMATTER, GetCollectibleName(id))
+end
+
+-- Random mount setting, only when the game would take it (favorites needs a favorite mount).
+local function SetRandom(randomType)
+    if GetRandomMountType(PLAYER) == randomType then return end
+    local data = ZO_RandomMountCollectibleData:New(randomType)
+    if randomType ~= RANDOM_MOUNT_TYPE_NONE and data:IsBlocked(PLAYER) then
+        QOL.Msg(string.format("Skipped the %s mount setting for this build: the game won't take it right now.", data:GetName()))
+        wantRandom = nil   -- don't try it again at the end
+        return
+    end
+    lastDid = "the random mount setting"
+    SetRandomMountType(randomType, PLAYER)
+end
+
 local function Finish()
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_COLLECTIBLE_UPDATED)
     -- using a single mount can switch random mounts off, so the random setting goes back last
-    if wantRandom ~= nil and GetRandomMountType(PLAYER) ~= wantRandom then
-        SetRandomMountType(wantRandom, PLAYER)
-    end
+    if wantRandom ~= nil then SetRandom(wantRandom) end
     wantRandom = nil
     if putBack > 0 then
         QOL.Msg(string.format("Put back %d collectible%s for this build.", putBack, putBack == 1 and "" or "s"))
     end
     putBack = 0
+    -- keep listening a few seconds for a late refusal, then stop
+    EVENT_MANAGER:UnregisterForUpdate(WATCH)
+    EVENT_MANAGER:RegisterForUpdate(WATCH, 5000, StopWatch)
 end
 
 local function Later(ms)
@@ -961,7 +1010,9 @@ NextStep = function()
         if IsDone(current) then putBack = putBack + 1 end
         current = nil
     end
-    if IsUnitInCombat("player") then
+    -- the game refuses collectibles while you are in a fight or still at the Armory (or any
+    -- other interaction), so the look goes back on once you step away
+    if IsUnitInCombat("player") or GetInteractionType() ~= INTERACTION_NONE then
         Later(1000)
         return
     end
@@ -975,12 +1026,24 @@ NextStep = function()
         -- no style on this skill: using the style that is on takes it off, as the game's own
         -- skill style window does
         local data = Data(GetActiveProgressionSkillAbilityFxOverrideCollectibleId(step.style) or 0)
-        if not data or data:IsBlocked(PLAYER) then
+        if not data or data:IsBlocked(PLAYER) or not data:IsUsable(PLAYER) then
             Later(GAP_MS)
             return
         end
+        lastDid = "taking off the skill style " .. data:GetFormattedName()
+        data:Use(PLAYER)
+    elseif step.id == 0 and (step.type == COLLECTIBLE_CATEGORY_TYPE_VANITY_PET or step.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
+        -- pets and mounts have no "default" to go back to: the game refuses that. A pet is put
+        -- away by using the one that is out, as the Collections window does. A mount stays.
+        local data = Data(GetActiveCollectibleByType(step.type, PLAYER) or 0)
+        if step.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT or not data or data:IsBlocked(PLAYER) or not data:IsUsable(PLAYER) then
+            Later(GAP_MS)
+            return
+        end
+        lastDid = "putting away your pet " .. data:GetFormattedName()
         data:Use(PLAYER)
     elseif step.id == 0 then
+        lastDid = "taking off your " .. KindWords(step.type)
         SetCollectibleCategoryTypeToDefault(step.type, PLAYER)
     else
         local data = Data(step.id)
@@ -998,6 +1061,13 @@ NextStep = function()
             Later(1000)
             return
         end
+        if not data:IsUsable(PLAYER) then
+            -- the game would refuse it ("You can't use this collectible."): skip it and say which
+            QOL.Msg(string.format("Skipped %s for this build: the game won't let you use it right now.", CollectibleWords(step.id)))
+            Later(GAP_MS)
+            return
+        end
+        lastDid = CollectibleWords(step.id) .. (step.style and " (skill style)" or "")
         data:Use(PLAYER)
     end
     current = step
@@ -1041,10 +1111,9 @@ local function OnRestored(_, result, buildIndex)
             queue[#queue + 1] = { style = progressionId, id = id }
         end
     end
+    Watch()
     wantRandom = look.randomMount
-    if look.randomMount ~= nil and GetRandomMountType(PLAYER) ~= look.randomMount then
-        SetRandomMountType(look.randomMount, PLAYER)
-    end
+    if look.randomMount ~= nil then SetRandom(look.randomMount) end
     if sv.armoryTitle and look.title ~= nil and TitleName() ~= look.title then SelectTitleByName(look.title) end
     if sv.armoryRole and look.role ~= nil and GetSelectedLFGRole() ~= look.role and CanUpdateSelectedLFGRole() then
         UpdateSelectedLFGRole(look.role)
@@ -1058,18 +1127,13 @@ local function OnPlayerActivated()
     if next(pending) == nil then return end
     for kindType, id in pairs(pending) do queue[#queue + 1] = { type = kindType, id = id } end
     pending = {}
+    Watch()
     Start()
 end
 
 ------------------------------------------------------------------------------
 -- Settings: what each build of this character saves
 ------------------------------------------------------------------------------
-local function KindWords(kindType)
-    for _, kind in ipairs(KINDS) do
-        if kind.type == kindType then return kind.words end
-    end
-    return "?"
-end
 
 function QOL.ShowArmoryLooks()
     local store = Store()

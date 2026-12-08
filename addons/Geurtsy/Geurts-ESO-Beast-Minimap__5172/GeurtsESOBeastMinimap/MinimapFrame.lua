@@ -1,5 +1,6 @@
-GeurtsESOBeastMinimapFrame = {}
-local frame = GeurtsESOBeastMinimapFrame
+local minimap = GeurtsESOBeastMinimap
+minimap.frame = {}
+local frame = minimap.frame
 local atlas = "/GeurtsESOBeastMinimap/MatrixPanel.dds"
 local cutouts = "/GeurtsESOBeastMinimap/MapCornerCutouts.dds"
 

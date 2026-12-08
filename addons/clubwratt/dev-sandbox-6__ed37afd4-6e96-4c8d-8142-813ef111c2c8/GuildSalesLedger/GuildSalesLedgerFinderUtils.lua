@@ -185,21 +185,6 @@ function FinderUtils.TickLabel(label, state)
     return label
 end
 
----The ticks a list holds of the names allowed, in the names' order.
----@param list any what the options hold
----@param names string[]
----@return string[]
-local function TicksOf(list, names)
-    local ticks = {}
-    for _, name in ipairs(names) do
-        local text = FinderUtils.TickText(name, FinderUtils.TickOf(type(list) == "table" and list or nil, name))
-        if text then
-            ticks[#ticks + 1] = text
-        end
-    end
-    return ticks
-end
-
 ---The names a list holds ticked in, of the names allowed, in the names' order: the ticks of boxes
 ---of two states. One ticked out is let go.
 ---@param list any what the options hold
@@ -923,7 +908,8 @@ FinderUtils.MIN_SOLD = 3            -- from this many known sales the price is a
 -- listings costs bounded work and memory. Its quarter mark is exact to four times this many
 -- listings; past that it is priced by the dearest kept, which is at or under its quarter mark.
 FinderUtils.LINE_MAX = 250
--- How a price with no average and one to four listings is marked where the index keeps how its prices were made (FinderUtils.MadeBy).
+-- How a price with no average and one to four listings is marked where the index keeps how its prices were made (FinderUtils.MadeBy);
+-- and, from 2026-12-07 (gsl-writconf), one of five or more with no average and fewer than MIN_SOLD known sales: listings alone (PriceOfLine).
 FinderUtils.FEW = "few"
 
 -- ---------------------------------------------------------------- sales first
@@ -1043,12 +1029,23 @@ end
 -- Otherwise it counts as before; an item TSC alone prices stays priced by TSC.
 FinderUtils.TSC_APART = 2
 
+---Whether an item's key tells it apart from other items of its id: a made potion's or poison's effects (its
+---instance field), a Master Writ's requirements (its fields past that) and reward (its instance field). Such a key
+---names its item alone, so neither TSC's figure of the id (TscGeneric) nor the guilds' sales of the id's other keys
+---are the item's (FinderActions' guild figures: gsl-writconf, 2026-12-07; the owner's Master Provisioning Writ read
+---52 sales in a week, every Master Provisioning Writ's, with none of its own).
 ---@param text string an item's text or key ("id:subtype:level:instance[:writ...];quality;name")
----@return boolean the key tells apart items TSC's key (id and quality) cannot
-function FinderUtils.TscGeneric(text)
+---@return boolean
+function FinderUtils.KeyTellsKind(text)
     local key = string.match(text, "^[^;]*")
     local instance, more = string.match(key, "^%-?%d+:%-?%d+:%-?%d+:(%-?%d+)(.*)$")
     return (instance ~= nil and instance ~= "0") or (more ~= nil and more ~= "")
+end
+
+---@param text string an item's text or key ("id:subtype:level:instance[:writ...];quality;name")
+---@return boolean the key tells apart items TSC's key (id and quality) cannot
+function FinderUtils.TscGeneric(text)
+    return FinderUtils.KeyTellsKind(text)
 end
 
 ---What TSC's figure is for an item: nil where it counts; "generic" or "apart" where it is set aside.
@@ -1205,6 +1202,44 @@ function FinderUtils.WeightAt(age, traffic, each, reference)
     return FinderUtils.WeightOf(age, traffic)
 end
 
+-- ---------------------------------------------------------------- listings left unsold
+--
+-- 2026-12-07 (gsl-writconf). James: "Interesting that writ sales kind of do imply a value for RITs. Feel like there
+-- will be exceptions to it, though, which is why I'm so hesitant to bake this case into our pricing system." And: "Yeah,
+-- the bug for counting sales on an item that never sold, based only on listings, should probably be low confidence."
+-- His Master Provisioning Writ had no sale and no TSC price, one listing at 10,000 put up hours before, four at 20,000
+-- and three at 25,000 unsold five to six days: the quarter mark of the eight read 20,000, a price nobody had paid.
+-- Where an item's price rests on its listings alone (FinderUtils.ListingsAlone: no average of its own, no TSC price
+-- and fewer than MIN_SOLD known sales of its own), a current listing that has stood unsold for days says only that the item goes for
+-- less: it is a ceiling, not evidence of value. It takes no part in the line, its count or its weight; the price is
+-- what the other listings say, no higher than the cheapest left unsold (UnderUnsold), and that cheapest where no other
+-- is current. "For days" is UNSOLD_S at a store of average traffic, sooner at a busier one: the listing's weight
+-- (WeightOf, age times traffic) reaches UNSOLD_WEIGHT. WeightOf rounds a weight to the nearest WEIGHT_STEP (1/64), so
+-- at average traffic a listing counts as unsold from about 2 days 1 hour (exactly two days weighs 1.28125, just under
+-- UNSOLD_WEIGHT's 1.2857). With an average known, age counts as before (WeightAt, AloneWeight).
+FinderUtils.UNSOLD_S = 2 * 86400
+FinderUtils.UNSOLD_WEIGHT = 1 + FinderUtils.UNSOLD_S / FinderUtils.AGE_UNIT_S
+
+---@param weight number a current listing's weight (WeightOf of its age and its trader's traffic)
+---@return boolean it has stood unsold for days: buyers have passed it by
+function FinderUtils.Unsold(weight)
+    return weight >= FinderUtils.UNSOLD_WEIGHT
+end
+
+---A price listings alone made, under the cheapest of its listings left unsold for days: no higher than that listing,
+---and that listing's where the others make none or a dearer one (then a FEW price, which marks nothing).
+---@param price number|nil what the other current listings say (PriceOfLine)
+---@param how string|nil how they made it
+---@param unsold number|nil the cheapest listing left unsold, for one; nil: none
+---@return number|nil price
+---@return string|nil how
+function FinderUtils.UnderUnsold(price, how, unsold)
+    if not unsold or (price and price <= unsold) then
+        return price, how
+    end
+    return unsold, FinderUtils.FEW
+end
+
 ---What a line with no average weighs (2026-12-06, sales-first): an old unsold listing says the
 ---price is under it, never at or above it, so a listing above the line's quarter mark by count
 ---weighs one and those at or under it their own weight. The quarter mark by weight then lies at
@@ -1279,9 +1314,9 @@ end
 ---@param steps table|nil filled, where given, with the rule's steps (read-only: gsl-explain, part B): q, atQuarter, first, second, third, far, branch, raw, capped, result, how; and (fair-price) sold, ceiling, bound
 ---@param sold integer|nil sales of it known: the guilds' in the Days counted and the listings gone that count as sales (the confidence's count); nil: none
 ---@return number|nil price nil: nothing is known
----@return string|nil how "listed": the listings made it; "average": the average stands; "few": no average and one to four listings; nil with no price
+---@return string|nil how "listed": the listings made it; "average": the average stands; "few": no average, the listings alone (ListingsAlone); nil with no price
 ---(The branches, named as an item's account in the log names them (ExplainUtils): `alone` the quarter
----mark of five or more with no average; `few` one to four and no average; `none` nothing; `third` the
+---mark of five or more with no average (a FEW price); `few` one to four and no average; `none` nothing; `third` the
 ---third cheapest; `quarter` the quarter mark past the third; `over` the quarter mark above the average;
 ---`two` the dearer of two; `average` the average stands. `raw` the listings' figure before the
 ---ceiling, `capped` whether the ceiling took it; `ceiling` the most the listings may lift the price
@@ -1309,8 +1344,17 @@ function FinderUtils.PriceOfLine(m, average, first, second, third, far, q, steps
         end
     end
     if not average then
+        -- (gsl-writconf, 2026-12-07: with no average, TSC's included, and fewer than MIN_SOLD known sales, the
+        -- listings alone made it, however many: a FEW price, which marks nothing, no deal, alert or scalp candidate
+        -- (FinderUtils.ListingsAlone). James: "the bug for counting sales on an item that never sold, based only on
+        -- listings, should probably be low confidence". Through 0.46.0 five or more such listings made a price the
+        -- Market marked deals by: the owner's Master Provisioning Writ, 10,000 against 20,000, 84%. Through the
+        -- chunk's review one sale made it such a price again: the review's case, the same listings and one sale at
+        -- 15,000, read 20,000, confidence 44 and an 84% deal. One or two sales make no average; three do, and three
+        -- known sales of its own are no listings alone where no average is made of them (gear: no sales anchor).)
         if m >= FinderUtils.MIN_ALONE then
-            price, how, branch = atQuarter or nil, atQuarter and "listed" or nil, "alone"
+            local alone = FinderUtils.ListingsAlone(nil, false, sold)
+            price, how, branch = atQuarter or nil, atQuarter and (alone and FinderUtils.FEW or "listed") or nil, "alone"
         elseif m >= 1 then
             price, how, branch = second or first, "few", "few"
         end
@@ -1443,6 +1487,117 @@ function FinderUtils.KeepLine(got, each, want, weights, weight)
     end
 end
 
+---Every key's line as KeepLine keeps it, in flat arrays for all of them (gsl-lean, 2026-12-08; James, 2026-12-08, on the
+---index building's memory: "it shouldn't be trying to target anything. It should just literally be trying to minimize
+---it as much as possible"): one linked list a key, the dearest first (`head`, `after`), with `price` and `weight` a
+---place and `size` a key, read out rising into one pair of lists for the readers of KeepLine's (Read). Through 0.51.0
+---the index's building held two tables a key, 10,758 at the owner's bench. test/lean_parts.lua holds it to KeepLine.
+---@return table lines { Begin(key), Keep(key, each, want, weight), Read(key), Drop(key) }
+function FinderUtils.NewLines()
+    local lines = { head = {}, size = {}, price = {}, weight = {}, after = {}, places = 0, got = {}, gw = {} }
+    ---A key met: from here it reads as a line, with or without a price kept (KeepLine's list made empty).
+    ---@param key integer
+    function lines.Begin(key)
+        lines.size[key] = lines.size[key] or 0
+    end
+    ---KeepLine into a begun key's list: one more price, rising, as many as are wanted and LINE_MAX at the most; an
+    ---equal price after those kept before it, and a full list's dearest (the last kept of the dearest) let go.
+    ---@param key integer
+    ---@param each number
+    ---@param want integer
+    ---@param weight number
+    function lines.Keep(key, each, want, weight)
+        local size = lines.size[key]
+        if want > FinderUtils.LINE_MAX then
+            want = FinderUtils.LINE_MAX
+        end
+        local place
+        if size >= want then
+            place = lines.head[key]
+            if each >= lines.price[place] then
+                return
+            end
+            lines.head[key], size = lines.after[place], size - 1
+        else
+            place = lines.places + 1
+            lines.places = place
+        end
+        local before, at = nil, lines.head[key]
+        while at and lines.price[at] > each do
+            before, at = at, lines.after[at]
+        end
+        lines.price[place], lines.weight[place], lines.after[place] = each, weight, at
+        if before then
+            lines.after[before] = place
+        else
+            lines.head[key] = place
+        end
+        lines.size[key] = size + 1
+    end
+    ---A key's list as KeepLine's readers take it: its prices rising and their weights, in the one pair of lists
+    ---(filled anew at each asking: a reader keeps neither).
+    ---@param key integer
+    ---@return number[]|nil got nil where the key was never begun
+    ---@return number[]|nil weights
+    function lines.Read(key)
+        local size = lines.size[key]
+        if not size then
+            return nil, nil
+        end
+        local got, gw, at = lines.got, lines.gw, lines.head[key]
+        for place = size, 1, -1 do
+            got[place], gw[place], at = lines.price[at], lines.weight[at], lines.after[at]
+        end
+        for place = #got, size + 1, -1 do
+            got[place], gw[place] = nil, nil
+        end
+        return got, gw
+    end
+    ---A key let go: it reads as none (its places stay unused in the arrays until they go).
+    ---@param key integer
+    function lines.Drop(key)
+        lines.size[key], lines.head[key] = nil, nil
+    end
+    return lines
+end
+
+---NewListed's counts of many deals, in flat arrays by a deal's number (gsl-lean, 2026-12-08): read into the one scratch
+---table of NewListed's shape for CountListed and SetAgainstOthers, and written back. Its lists hold CROWD (three) at
+---the most, the three places a deal the arrays keep. Through 0.51.0 the index's building held three tables a deal,
+---some 6,600 at the owner's bench. test/lean_parts.lua holds it to NewListed and CountListed.
+---@return table set { at = {} (free for the caller: [item] = its deal's number), Begin(j, average), Read(j), Write(j) }
+function FinderUtils.NewListedSet()
+    assert(FinderUtils.CROWD == 3)
+    local set = { at = {}, average = {}, count = {}, under = {}, lo = {}, loCount = {}, nextLo = {},
+        low1 = {}, low2 = {}, low3 = {}, band1 = {}, band2 = {}, band3 = {}, scratch = { low = {}, band = {} } }
+    local blank = FinderUtils.NewListed(0)
+    ---@param j integer
+    ---@return table NewListed's shape, the one scratch table, holding deal j's counts
+    function set.Read(j)
+        local one = set.scratch
+        one.average, one.count, one.under, one.lo, one.loCount, one.nextLo = set.average[j], set.count[j], set.under[j], set.lo[j], set.loCount[j], set.nextLo[j]
+        one.low[1], one.low[2], one.low[3] = set.low1[j], set.low2[j], set.low3[j]
+        one.band[1], one.band[2], one.band[3] = set.band1[j], set.band2[j], set.band3[j]
+        return one
+    end
+    ---The scratch table written back as deal j's counts.
+    ---@param j integer
+    function set.Write(j)
+        local one = set.scratch
+        set.average[j], set.count[j], set.under[j], set.lo[j], set.loCount[j], set.nextLo[j] = one.average, one.count, one.under, one.lo, one.loCount, one.nextLo
+        set.low1[j], set.low2[j], set.low3[j] = one.low[1], one.low[2], one.low[3]
+        set.band1[j], set.band2[j], set.band3[j] = one.band[1], one.band[2], one.band[3]
+    end
+    ---Deal j begun as NewListed begins one: nothing counted, its lists empty.
+    ---@param j integer
+    ---@param average number
+    function set.Begin(j, average)
+        set.average[j], set.count[j], set.under[j], set.lo[j], set.loCount[j], set.nextLo[j] = average, blank.count, blank.under, blank.lo, blank.loCount, blank.nextLo
+        set.low1[j], set.low2[j], set.low3[j], set.band1[j], set.band2[j], set.band3[j] = nil, nil, nil, nil, nil, nil
+    end
+    return set
+end
+
 ---How an item's price was made, from what the Market's index keeps beside it: the number that
 ---holds its basis (FinderUtils.PackBasis; the item's `traders`, a level's `rankBasis`) says how,
 ---and `avg` holds the average of an item whose listings made another figure.
@@ -1505,11 +1660,41 @@ FinderUtils.CONF_BANDS = { 40, 70, 90 }
 ---@param current number what the item's current listings weigh together (of gear: of the level); with every weight one, their count
 ---@param sales integer sales of it seen or inferred: the guilds' sales plus listings that probably sold
 ---@param hasTsc boolean|nil TSC has an average for it
+---@param average number|false|nil the item's average, of its own or TSC's (the price rule's); nil or false: none
 ---@return integer figure 1 to 99, for an item with a price
-function FinderUtils.Confidence(current, sales, hasTsc)
+function FinderUtils.Confidence(current, sales, hasTsc, average)
     local most = FinderUtils.CONF_MOST
     local figure = FinderUtils.CONF_EACH * (math.min(current, most) + math.min(sales, most)) + (hasTsc and FinderUtils.CONF_TSC or 0)
+    if FinderUtils.ListingsAlone(average, hasTsc, sales) then
+        figure = math.min(figure, FinderUtils.CONF_ALONE_MOST)
+    end
     return math.max(1, math.min(FinderUtils.CONF_CAP, math.floor(figure + 0.5)))
+end
+
+-- (gsl-writconf, 2026-12-07. James: "Yeah, the bug for counting sales on an item that never sold, based only on
+-- listings, should probably be low confidence." Listings say what sellers ask, never what a buyer paid: a price
+-- with no average of the item's own, no TSC average and fewer than MIN_SOLD known sales rests on listings alone, and
+-- its figure stays under the first band, however many listings there are; one or two sales add their part, 4 each,
+-- within it. Through 0.46.0 ten
+-- listings read 40, the first band's start; through the chunk's review one sale lifted the cap.)
+FinderUtils.CONF_ALONE_MOST = FinderUtils.CONF_BANDS[1] - 1
+
+---Whether what is known of an item's price is its listings alone: no average of its own (the guilds' from
+---MIN_GUILD_SALES sales, the gone figure from GoneUtils.MIN_SALES, the sales anchor from MIN_SOLD: one or two sales
+---make none), no TSC average that counts, and fewer than MIN_SOLD known sales of its own (SoldOf's count: the guilds'
+---and the listings gone that count). So an average of its own, or the sales to make one, takes three sales for every
+---kind of item, gear included, which has no sales anchor (Anchored). The one test of it: the confidence's cap (Confidence), the price rule's
+---FEW (PriceOfLine's branch with no average) and the listings left unsold for days (Unsold, UnderUnsold; the index's
+---and Finder.ReadItem's) all follow it. A sale of such an item still counts where the rules count one: the item's
+---sales, the confidence's sales part under the cap, and from two of them a sell rate.
+---(gsl-writconf's fix round, 2026-12-07: was "no sale seen or inferred", and one sale switched the rule off; then
+---"no average", and gear with four known sales, two of the guilds' and two gone, lost its listed price and deals.)
+---@param average number|false|nil the item's average, of its own or TSC's (the price rule's); nil or false: none
+---@param hasTsc boolean|nil TSC has an average of it that counts
+---@param ownSold integer|nil its known sales (FinderUtils.SoldOf: the guilds' in the Days counted and the listings gone that count); nil: none
+---@return boolean
+function FinderUtils.ListingsAlone(average, hasTsc, ownSold)
+    return not average and not hasTsc and (ownSold or 0) < FinderUtils.MIN_SOLD
 end
 
 ---@param figure integer|nil FinderUtils.Confidence's; nil where there is no price
@@ -2386,12 +2571,11 @@ function FinderUtils.ItemWords(row, info)
     -- tooltip has the low price."). The row's own cells (its price, Profit, %, Seen, the place) stay
     -- the listing that represents it, the most profitable. Where no cheapest is known, the row's
     -- listing as before: through 0.33.3 the line was always that listing's (RepOf).
-    local low, lowStack = row.rep, row.repStack
-    if row.lo then
-        low, lowStack = row.lo, row.loStack
-    end
-    local price = Gold(QueryUtils.Gold(low))     -- (the one formatter of gold, 2026-12-06, part D; QueryUtils.Each through part C)
-    price = QueryUtils.Stack(price, lowStack)      -- (gsl-close, 2026-12-07: the one writer of a stack, "500 (20)"; "500 x 20" through 0.40.0)
+    local low = row.lo or row.rep
+    -- (gsl-ux, 2026-12-08: the line is the Fair Price line's form, the price for one and what the tooltip's stack comes to
+    -- at it, TooltipUtils.PriceLine; James, 2026-12-08: "I want those to all use a similar format to the fair price".
+    -- Through 0.50.1 the brackets held the cheapest listing's own count, `loStack` or `repStack`, QueryUtils.Stack:
+    -- "500 (20)".)
     local fair = info.fair or row.est or nil
     -- The three price lines in the user's order and words: Fair Price, Low Price, TSC Price (the
     -- user, 2026-12-06, after 0.33.0: "On the tooltips, it should be fair price, then it should be
@@ -2400,7 +2584,7 @@ function FinderUtils.ItemWords(row, info)
     -- RepOf), its stack after it; the line was headed "Price:" through 0.33.0.
     local lines = {
         GSL.TooltipUtils.FairLine(fair, info.stack),
-        "Low Price: " .. price,
+        GSL.TooltipUtils.PriceLine("Low Price", low, info.stack),
     }
     -- TSC Price Fetcher's figure right under the Low Price line: Fair Price, Low Price, TSC (2026-12-06,
     -- part H; the user's words at TooltipUtils.TscLine: "so it's like fair price, low price, and
@@ -2411,7 +2595,7 @@ function FinderUtils.ItemWords(row, info)
     -- unknowingly pay attention to it, so it can be helpful to know what they'd see even if we don't use it
     -- for our own calculations". Where TSC itself runs, its own line stands beside it, unmarked.)
     if info.tsc and (fair or info.tscAside) then
-        lines[#lines + 1] = GSL.TooltipUtils.TscLine(info.tsc, info.tscAge, info.tscAside)
+        lines[#lines + 1] = GSL.TooltipUtils.TscLine(info.tsc, info.tscAside, info.stack)
     end
     if info.seen then
         lines[#lines + 1] = "Seen: " .. QueryUtils.Ago(math.max(0, info.now - info.seen))
@@ -2589,7 +2773,7 @@ function FinderUtils.MarketDetails(row, info)
     -- TSC Price Fetcher's figure under the line of prices (2026-12-06, part H: this old view has no
     -- Price line; TooltipUtils.TscLine has the user's words). Through part G a "TSC avg" line at the
     -- foot of the traders, which would now say it twice.
-    lines[#lines + 1] = GSL.TooltipUtils.TscLine(info.tsc, info.tscAge, info.tscAside)
+    lines[#lines + 1] = GSL.TooltipUtils.TscLine(info.tsc, info.tscAside)
     for index, trader in ipairs(info.traders) do
         if index > FinderUtils.MAX_TRADER_LINES then
             lines[#lines + 1] = string.format("and %d more trader(s)", #info.traders - FinderUtils.MAX_TRADER_LINES)
@@ -2666,7 +2850,7 @@ function FinderUtils.Details(row, info, now)
     -- the user's words), after the price for one where the listing is a stack, since TSC's figure
     -- is for one: "Price: 40K, TSC Price: 10K" would read as a bargain (headed "TSC Price:" from part E). Through part G a "TSC avg" line
     -- under the listing's age, which would now say it twice; the margin "Resell at TSC avg" stays.
-    lines[#lines + 1] = GSL.TooltipUtils.TscLine(info.tsc, info.tscAge, info.tscAside)
+    lines[#lines + 1] = GSL.TooltipUtils.TscLine(info.tsc, info.tscAside, row.stack)
     -- Where it is, as an item's lines say it: the place, and under it the guild, each a line of
     -- its own (0.32.0; the user, 2026-12-06: "Also, when we're rendering tooltips, the location
     -- still takes up 2 lines, so I'm thinking just format it with the location on one line and
@@ -2685,25 +2869,11 @@ function FinderUtils.Details(row, info, now)
     if info.guild then
         lines[#lines + 1] = string.format("Guild avg: %s (%s %s)", Gold(QueryUtils.Gold(info.guild)), QueryUtils.Number(info.guildSales or 0), info.guildSales == 1 and "sale" or "sales")
     end
-    -- The row's own profit, once (flowmkt, 2026-12-07; the values audit's V1. The owner, 2026-12-07: "there
-    -- should be a focus on consistency: pretty much looking for where values surface in different places, making
-    -- sure all the values are correct and the same everywhere."): what its Profit cell says, sold again at the
-    -- Fair Price after the cut; for a row no table judged, worked the same way from the Fair Price the first
-    -- line shows. Through 0.39.0 three lines stood here, the profit against TSC's average, the guilds' and the
-    -- sold average (DealsUtils.Lines), none of them the row's figure, each green by a threshold of its own
-    -- while the row's % stayed white. The guilds' average itself stays above, a figure and no profit.
-    if not info.mine then
-        local margin = row.margin
-        if margin == nil and fair then
-            margin = DealsUtils.Margin(row.price, math.max(1, row.stack), fair, DealsUtils.DEFAULT_KEEP_SHARE)
-        end
-        if margin then
-            -- (The row's verdict: a Listings row says it, `deal`; a row of a deals reading is listed as a deal
-            -- and its Profit and % are in the deals' gold, so its words are too: it has no `deal` and carries
-            -- the figure it was judged by, `average`. The review's should-fix.)
-            lines[#lines + 1] = DealsUtils.ProfitLine(margin, row.deal == true or (row.deal == nil and row.margin ~= nil and row.average ~= nil))
-        end
-    end
+    -- (No line of what the listing would bring sold on, gsl-ux2; James, 2026-12-08 about 02:20, of that line on a
+    -- trader's tooltip: "that doesn't need to be there at all. The user can see the price in the table, so it's kind of
+    -- irrelevant. I don't know if that same tooltip is shown in other views, but my hunch is that that information
+    -- probably is not needed." The row's Profit and % cells say it. Through 0.51.0 "Resell at Fair Price: +576 net" stood
+    -- here, the row's margin, in the deals' gold where the row was a deal; flowmkt, 2026-12-07, made it the row's own.)
     -- A deal knows the other listings of its item over every scan (FinderUtils.SetAgainstOthers).
     if row.others then
         if row.others == 0 then
@@ -2712,9 +2882,8 @@ function FinderUtils.Details(row, info, now)
             lines[#lines + 1] = string.format("%s other listing(s) of it in the scans, from %s%s", QueryUtils.Number(row.others), Gold(QueryUtils.Gold(row.otherLow or 0)),
                 row.othersUnder > 0 and string.format("; %s under the average", QueryUtils.Number(row.othersUnder)) or "")
         end
-        if row.fromListed then
-            lines[#lines + 1] = string.format("Goes for what its listings ask, %s: %s%s%s net", Gold(QueryUtils.Gold(row.average)), GOLD, QueryUtils.SignedGold(row.margin), OFF)
-        end
+        -- (Through 0.51.0, for a deal judged by what its listings ask: "Goes for what its listings ask, 40K: +16.8K net";
+        -- gone with the profit line above, gsl-ux2.)
     end
     if info.salesLines and #info.salesLines > 0 then
         lines[#lines + 1] = ""
@@ -2745,7 +2914,7 @@ end
 -- item's account reads it, and test/market_miss.lua sets it against a trader's results):
 FinderUtils.WHY_UNJUDGED = "unjudged"   -- a would-be deal the bound left unjudged
 FinderUtils.WHY_CHEAPER = "cheaper"     -- judged a deal, then no deal against the price its cheaper listings made (Going)
-FinderUtils.WHY_FEW = "few"             -- a price made of one to four listings and no average marks nothing
+FinderUtils.WHY_FEW = "few"             -- a price listings alone made marks nothing: any number of listings with no average and fewer than MIN_SOLD known sales (gsl-writconf)
 FinderUtils.WHY_WAIT = "wait"           -- a would-be deal whose judging waits for a view that shows its row (the lean-memory plan, P2; `wait[item]`)
 
 ---A pass's judgings, queued: the best first, by what each listing leaves (its sale's [7]), then by item.

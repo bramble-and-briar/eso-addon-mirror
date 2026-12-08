@@ -8,8 +8,8 @@
   "category_id": "22",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4924",
@@ -18,7 +18,7 @@
     "VoidBash"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4924/",
-  "fingerprint": "5f486d550e99b9e7d63d41370664dd9de11294d11e0e702fd37271a7fae84492",
+  "fingerprint": "2462ade1f5a570bca13adbf7437818044ae3c98337c7bb7c80983cc9092f7ee8",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17795.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "4924",
   "source_url": "https://www.esoui.com/downloads/info4924-VoidBash.html",
   "stats": {
-    "downloads": 8,
+    "downloads": 172,
     "favorites": 0,
-    "monthly_downloads": 7
+    "monthly_downloads": 69
   },
   "title": "Void Bash",
-  "updated_at": 1791384066000,
-  "version": "1.0"
+  "updated_at": 1796674131000,
+  "version": "1.2"
 }

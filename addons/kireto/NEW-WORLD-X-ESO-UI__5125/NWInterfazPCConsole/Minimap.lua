@@ -76,6 +76,9 @@ local WHITE = { 1, 1, 1, 1 }
 
 local st = { W = 0, targetW = 0, x = 0.5, y = 0.5, fade = 1 }
 local tiles, staticPins, dynPins, rimPins = {}, {}, {}, {}
+-- Cyrodiil: fortalezas y demás (avaPins), pergaminos que se mueven
+-- (avaObj) y caminos del transitus (avaLines)
+local avaPins, avaObj, avaLines = {}, {}, {}
 local questTasks, questPins = {}, {}
 
 local function S() return NWUI.sv.minimap end
@@ -88,7 +91,7 @@ local function PinSize() return math.floor(IconSize() * 1.5 + 0.5) end
 
 -- Iconos animados del juego (tiras de fotogramas, como su mapa): la
 -- animación la hace el propio juego, no se recalcula cada fotograma
-local function Animate(t, frames, fps)
+local function Animate(t, frames, fps, high)
     if not frames then
         if t.anim then t.anim:Stop(); t.animOn = nil end
         return
@@ -98,11 +101,12 @@ local function Animate(t, frames, fps)
         t.animTex = t.anim:InsertAnimation(ANIMATION_TEXTURE, t)
         t.anim:SetPlaybackType(ANIMATION_PLAYBACK_LOOP, LOOP_INDEFINITELY)
     end
-    if t.animOn ~= frames then
-        t.animTex:SetImageData(frames, 1)
+    local key = frames * 100 + (high or 1)
+    if t.animOn ~= key then
+        t.animTex:SetImageData(frames, high or 1)
         t.animTex:SetFramerate(fps)
         t.anim:PlayFromStart()
-        t.animOn = frames
+        t.animOn = key
     end
 end
 
@@ -168,10 +172,17 @@ local function LayoutTiles()
         end
     end
     MM.map:SetDimensions(W, W)
-    for _, p in ipairs(staticPins) do
-        if not p:IsHidden() and p.nx then
-            p:ClearAnchors()
-            p:SetAnchor(CENTER, MM.map, TOPLEFT, p.nx * W, p.ny * W)
+    for _, pool in ipairs({ staticPins, avaPins, avaObj }) do
+        for _, p in ipairs(pool) do
+            if not p:IsHidden() and p.nx then
+                p:ClearAnchors()
+                p:SetAnchor(CENTER, MM.map, TOPLEFT, p.nx * W, p.ny * W)
+            end
+        end
+    end
+    for _, l in ipairs(avaLines) do
+        if not l:IsHidden() and l.x1 then
+            ZO_Anchor_LineInContainer(l, MM.map, l.x1 * W, l.y1 * W, l.x2 * W, l.y2 * W)
         end
     end
 end
@@ -186,6 +197,202 @@ local function BuildTiles()
     end
     HideFrom(tiles, nh * nv + 1)
 end
+
+
+-- ---------------------------------------------------------------------
+-- Cyrodiil (y Ciudad Imperial): lo mismo que el mapa del juego
+--   fortalezas, puestos, pueblos y recursos con el color de su dueño,
+--   el destello de "bajo ataque", las peleas entre jugadores, los
+--   Pergaminos de los Ancianos, los campamentos avanzados y los caminos
+--   del transitus. No se dibuja nada propio: iconos, tamaños, colores,
+--   líneas y texturas son los del propio mapa del juego.
+--   Solo se redibuja cuando el juego avisa de un cambio (como mucho unas
+--   pocas veces por segundo); los iconos van pegados al mapa y se mueven
+--   con él sin cálculos. Fuera de Cyrodiil no se dibuja nada.
+-- ---------------------------------------------------------------------
+local AVA_CTX = BGQUERY_LOCAL
+-- Tamaños: los del propio mapa del juego (PIN_DATA.size), en la misma
+-- proporción respecto a un santuario (40 en el mapa del juego = el tamaño
+-- de un santuario en el minimapa)
+local GAME_POI_SIZE = 40
+local GAME_DEFAULT_SIZE = 20
+-- Capas: el orden del mapa del juego (destello 30 y candados 20 debajo de
+-- las fortalezas 50, recursos 60, peleas 70, pergaminos 105 y campamentos
+-- 110), dentro de las capas del minimapa
+local function AvaLevel(gameLevel)
+    return (type(gameLevel) == "number" and gameLevel < 50) and 4 or 5
+end
+local RESTRICTED_LINK_PIN = {
+    [ALLIANCE_ALDMERI_DOMINION] = MAP_PIN_TYPE_RESTRICTED_LINK_ALDMERI_DOMINION,
+    [ALLIANCE_EBONHEART_PACT] = MAP_PIN_TYPE_RESTRICTED_LINK_EBONHEART_PACT,
+    [ALLIANCE_DAGGERFALL_COVENANT] = MAP_PIN_TYPE_RESTRICTED_LINK_DAGGERFALL_COVENANT,
+}
+-- texturas de los caminos del transitus del mapa del juego
+local LINK_TEX = "EsoUI/Art/AvA/AvA_transitLine.dds"
+local LINK_COMBAT_TEX = "EsoUI/Art/AvA/AvA_transitLine_dashed.dds"
+
+-- icono del mapa del juego (textura, tamaño, capa, color y animación)
+local function GamePin(pinType, x, y)
+    if not pinType or pinType == MAP_PIN_TYPE_INVALID then return nil end
+    local d = ZO_MapPin.PIN_DATA[pinType]
+    if not d or type(d.texture) ~= "string" or d.texture == "" then
+        MM.avaNoIcon = (MM.avaNoIcon or 0) + 1
+        return nil
+    end
+    local gameSize = type(d.size) == "number" and d.size or GAME_DEFAULT_SIZE
+    local e = { tex = d.texture, x = x, y = y, level = AvaLevel(d.level),
+        size = math.floor(PinSize() * gameSize / GAME_POI_SIZE + 0.5) }
+    if d.isAnimated then
+        e.frames, e.high, e.fps = d.framesWide or 32, d.framesHigh or 1, d.framesPerSecond or 32
+    end
+    if type(d.tint) == "table" and d.tint.UnpackRGBA then e.tint = { d.tint:UnpackRGBA() } end
+    return e
+end
+
+local function AvaPin(pool, n, e)
+    local p = pool[n]
+    if not p then
+        p = NWUI.Tex(MM.map, nil, e.level)
+        p:SetPixelRoundingEnabled(false)
+        pool[n] = p
+    end
+    if p.cLevel ~= e.level then p.cLevel = e.level; p:SetDrawLevel(e.level) end
+    -- solo se cambia lo que cambió (así el destello no se reinicia)
+    if p.cTex ~= e.tex then
+        p.cTex = e.tex
+        p:SetTexture(e.tex)
+        Animate(p, nil)
+        p:SetTextureCoords(0, 1, 0, 1)
+        if e.frames then Animate(p, e.frames, e.fps, e.high) end
+    end
+    NWUI.SetColor(p, e.tint or WHITE)
+    if p.cSize ~= e.size then p.cSize = e.size; p:SetDimensions(e.size, e.size) end
+    if p.nx ~= e.x or p.ny ~= e.y or p.cW ~= st.W then
+        p.nx, p.ny, p.cW = e.x, e.y, st.W
+        p:ClearAnchors()
+        p:SetAnchor(CENTER, MM.map, TOPLEFT, e.x * st.W, e.y * st.W)
+    end
+    if p:IsHidden() then p:SetHidden(false) end
+end
+
+-- camino del transitus: la plantilla de línea del mapa del juego
+-- (ZO_MapKeepLink), su textura y su color
+local function AvaLine(n, x1, y1, x2, y2, tex, r, g, b, a)
+    local l = avaLines[n]
+    if not l then
+        l = WM:CreateControlFromVirtual(NWUI.UID("NWUIC_AvaLink"), MM.map, "ZO_MapKeepLink")
+        -- encima del mapa (en el juego el mapa va en otra ventana)
+        l:SetDrawLevel(2)
+        avaLines[n] = l
+    end
+    if l.cTex ~= tex then l.cTex = tex; l:SetTexture(tex) end
+    l:SetColor(r, g, b, a)
+    l.x1, l.y1, l.x2, l.y2 = x1, y1, x2, y2
+    ZO_Anchor_LineInContainer(l, MM.map, x1 * st.W, y1 * st.W, x2 * st.W, y2 * st.W)
+    if l:IsHidden() then l:SetHidden(false) end
+end
+
+local function HideAva(pool, from)
+    for i = from, #pool do
+        local p = pool[i]
+        if not p:IsHidden() then
+            if p.anim then Animate(p, nil) end
+            p.cTex = nil
+            p:SetHidden(true)
+        end
+    end
+end
+
+local function InAvA() return IsInAvAZone() end
+
+-- Pergaminos de los Ancianos y banderas: si alguien los lleva se mueven,
+-- así que se repasan cada medio segundo (solo mientras alguno se mueve)
+local function RefreshAvAObjectives()
+    local n, moving = 0, false
+    if InAvA() then
+        for i = 1, GetNumObjectives() do
+            local keepId, objectiveId, bgContext = GetObjectiveIdsForIndex(i)
+            if ZO_WorldMap_IsObjectiveShown(keepId, objectiveId, bgContext) then
+                local pinType, x, y, continuous = GetObjectivePinInfo(keepId, objectiveId, bgContext)
+                if x ~= 0 or y ~= 0 then
+                    local e = GamePin(pinType, x, y)
+                    if e then
+                        n = n + 1
+                        AvaPin(avaObj, n, e)
+                        if continuous then moving = true end
+                    end
+                end
+            end
+        end
+    end
+    HideAva(avaObj, n + 1)
+    MM.avaMoving = moving
+    MM.avaCount = MM.avaCount or {}
+    MM.avaCount.obj = n
+end
+
+local function RefreshAvA()
+    MM.avaNoIcon = 0
+    local count = { keeps = 0, attack = 0, kills = 0, camps = 0, links = 0 }
+    local n, ln = 0, 0
+    if InAvA() then
+        -- caminos del transitus, como los dibuja el mapa del juego: solo en
+        -- el mapa de Cyrodiil, con sus mismos filtros (caminos sí/no, solo
+        -- los de tu alianza), del color de su dueño, a trazos si hay pelea
+        -- y con el candado en el medio si solo una alianza puede usarlo
+        if GetMapFilterType() == MAP_FILTER_TYPE_AVA_CYRODIIL and GetMapType() == MAPTYPE_ZONE
+            and WORLD_MAP_MANAGER:GetFilterValue(MAP_FILTER_TRANSIT_LINES) ~= false then
+            local onlyMine = WORLD_MAP_MANAGER:GetFilterValue(MAP_FILTER_TRANSIT_LINES_ALLIANCE) == MAP_TRANSIT_LINE_ALLIANCE_MINE
+            local mine = GetUnitAlliance("player")
+            for i = 1, GetNumKeepTravelNetworkLinks(AVA_CTX) do
+                local linkType, owner, restricted, x1, y1, x2, y2 = GetKeepTravelNetworkLinkInfo(i, AVA_CTX)
+                if (not onlyMine or owner == mine)
+                    and (ZO_WorldMap_IsNormalizedPointInsideMapBounds(x1, y1) or ZO_WorldMap_IsNormalizedPointInsideMapBounds(x2, y2)) then
+                    local r, g, b = GetAllianceColor(owner):UnpackRGB()
+                    ln = ln + 1
+                    AvaLine(ln, x1, y1, x2, y2, linkType == FAST_TRAVEL_LINK_IN_COMBAT and LINK_COMBAT_TEX or LINK_TEX,
+                        r, g, b, ZO_KeepNetwork.ALLIANCE_OWNER_ALPHA[owner])
+                    count.links = count.links + 1
+                    if owner == ALLIANCE_NONE and restricted ~= ALLIANCE_NONE then
+                        local e = GamePin(RESTRICTED_LINK_PIN[restricted], (x1 + x2) / 2, (y1 + y2) / 2)
+                        if e then n = n + 1; AvaPin(avaPins, n, e) end
+                    end
+                end
+            end
+        end
+        -- fortalezas, puestos, pueblos, recursos... y su destello si las atacan
+        for i = 1, GetNumKeeps() do
+            local keepId, bgContext = GetKeepKeysByIndex(i)
+            local pinType, x, y = GetKeepPinInfo(keepId, bgContext)
+            if pinType ~= MAP_PIN_TYPE_INVALID and (x ~= 0 or y ~= 0) then
+                if GetKeepUnderAttack(keepId, bgContext) then
+                    local a = GamePin(ZO_WorldMap_GetUnderAttackPinForKeepPin(pinType), x, y)
+                    if a then n = n + 1; AvaPin(avaPins, n, a); count.attack = count.attack + 1 end
+                end
+                local e = GamePin(pinType, x, y)
+                if e then n = n + 1; AvaPin(avaPins, n, e); count.keeps = count.keeps + 1 end
+            end
+        end
+        -- peleas entre jugadores
+        for i = 1, GetNumKillLocations() do
+            local pinType, x, y = GetKillLocationPinInfo(i)
+            local e = GamePin(pinType, x, y)
+            if e then n = n + 1; AvaPin(avaPins, n, e); count.kills = count.kills + 1 end
+        end
+        -- campamentos avanzados (los de tu alianza, como en el mapa)
+        for i = 1, GetNumForwardCamps(AVA_CTX) do
+            local pinType, x, y = GetForwardCampPinInfo(AVA_CTX, i)
+            local e = GamePin(pinType, x, y)
+            if e then n = n + 1; AvaPin(avaPins, n, e); count.camps = count.camps + 1 end
+        end
+    end
+    HideAva(avaPins, n + 1)
+    for i = ln + 1, #avaLines do avaLines[i]:SetHidden(true) end
+    MM.avaCount = count
+    RefreshAvAObjectives()
+end
+MM.RefreshAvA = RefreshAvA
+MM.RefreshAvAObjectives = RefreshAvAObjectives
 
 -- Iconos fijos del mapa: santuarios, mazmorras, casas y lugares de interés
 local function RefreshStatic()
@@ -242,6 +449,7 @@ local function RefreshStatic()
     end
     HideFrom(staticPins, n + 1)
     MM.worldEvents = events
+    RefreshAvA()
     MM.dyn = MM.DynList and MM.DynList() or MM.dyn
     LayoutTiles()
     MM.staticDone = MM.staticStart
@@ -514,8 +722,22 @@ local function Rebuild()
     st.key = MapKey()
 end
 
+-- El mapa grande se considera abierto también mientras se está abriendo o
+-- cerrando, y mientras usas un santuario o un transitus de Cyrodiil: el
+-- juego elige el mapa del viaje justo antes de mostrarlo y, si el minimapa
+-- lo devolvía en ese instante al mapa donde estás (p. ej. el de un pueblo),
+-- el mapa del transitus quedaba atrapado ahí sin poder alejarse con clic
+-- derecho
+local MAP_SCENES = { "worldMap", "gamepad_worldMap" }
 local function WorldMapOpen()
-    return ZO_WorldMap_IsWorldMapShowing()
+    if ZO_WorldMap_IsWorldMapShowing() then return true end
+    local it = GetInteractionType()
+    if it == INTERACTION_FAST_TRAVEL or it == INTERACTION_FAST_TRAVEL_KEEP then return true end
+    for _, name in ipairs(MAP_SCENES) do
+        local scene = SCENE_MANAGER:GetScene(name)
+        if scene and scene:GetState() ~= SCENE_HIDDEN then return true end
+    end
+    return false
 end
 
 function MM.CheckMap(force)
@@ -551,6 +773,7 @@ local function SlowTick()
     end
     MM.slowAt = GetFrameTimeMilliseconds()
     MM.dyn = DynList()
+    if MM.avaMoving then RefreshAvAObjectives() end
     -- si el último dibujo de los iconos del mapa no terminó, se repite
     if MM.staticDone ~= MM.staticStart then RefreshStatic() end
 end
@@ -639,6 +862,9 @@ function MM.Diag()
     local now = GetFrameTimeMilliseconds()
     lines[#lines + 1] = string.format("en el borde: %d  redibujados=%d (último hace %.1f s)", rim, MM.rebuilds or 0,
         ((now - (MM.lastRebuild or 0)) / 1000))
+    local a = MM.avaCount or {}
+    lines[#lines + 1] = string.format("cyrodiil=%s fortalezas=%d atacadas=%d peleas=%d pergaminos=%d campamentos=%d caminos=%d sinIcono=%d",
+        tostring(IsInAvAZone()), a.keeps or 0, a.attack or 0, a.kills or 0, a.obj or 0, a.camps or 0, a.links or 0, MM.avaNoIcon or 0)
     lines[#lines + 1] = string.format("iconos del mapa: dibujados=%d empezado hace %.1f s terminado=%s  revisión hace %.1f s",
         MM.staticRuns or 0, (now - (MM.staticStart or 0)) / 1000, tostring(MM.staticDone == MM.staticStart),
         (now - (MM.slowAt or 0)) / 1000)
@@ -763,6 +989,18 @@ function MM.Init()
         "EVENT_WORLD_EVENT_ACTIVATED", "EVENT_WORLD_EVENT_DEACTIVATED", "EVENT_WORLD_EVENT_ACTIVE_LOCATION_CHANGED" }) do
         NWUI.On("NWUIC_MM_" .. ev, ev, Statics)
     end
+    -- Cyrodiil: el juego avisa de cada cambio; se junta todo y se redibuja
+    -- como mucho cada 0,3 s (en plena batalla llegan muchos avisos)
+    local function AvA()
+        if MM.paused then return end
+        NWUI.Throttle("NWUIC_MM_AvA", 300, RefreshAvA)
+    end
+    for _, ev in ipairs({ "EVENT_KEEPS_INITIALIZED", "EVENT_KEEP_INITIALIZED", "EVENT_KEEP_ALLIANCE_OWNER_CHANGED",
+        "EVENT_KEEP_UNDER_ATTACK_CHANGED", "EVENT_KEEP_GATE_STATE_CHANGED", "EVENT_FAST_TRAVEL_KEEP_NETWORK_UPDATED",
+        "EVENT_FAST_TRAVEL_KEEP_NETWORK_LINK_CHANGED", "EVENT_KILL_LOCATIONS_UPDATED", "EVENT_OBJECTIVES_UPDATED",
+        "EVENT_OBJECTIVE_CONTROL_STATE", "EVENT_FORWARD_CAMPS_UPDATED", "EVENT_CURRENT_CAMPAIGN_CHANGED" }) do
+        NWUI.On("NWUIC_MM_A_" .. ev, ev, AvA)
+    end
     local function Units() MM.dyn = DynList() end
     for _, ev in ipairs({ "EVENT_WORLD_EVENT_UNIT_CREATED", "EVENT_WORLD_EVENT_UNIT_DESTROYED",
         "EVENT_WORLD_EVENT_UNIT_CHANGED_PIN_TYPE", "EVENT_WORLD_EVENT_ACTIVATED", "EVENT_WORLD_EVENT_DEACTIVATED" }) do
@@ -771,8 +1009,11 @@ function MM.Init()
     NWUI.On("NWUIC_MM_EVENT_PLAYER_ACTIVATED", "EVENT_PLAYER_ACTIVATED", function() MM.CheckMap(true) end)
     NWUI.On("NWUIC_MM_EVENT_ZONE_CHANGED", "EVENT_ZONE_CHANGED", CheckSoon)
     -- si el juego (o el mapa al cerrarlo) cambia de mapa, se sigue
+    -- (un momento después, para no cruzarse con el juego mientras abre el mapa)
     CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", function()
-        if not MM.paused then MM.CheckMap() end
+        NWUI.Throttle("NWUIC_MM_MapChanged", 250, function()
+            if not MM.paused then MM.CheckMap() end
+        end)
     end)
 
     MM.Layout()

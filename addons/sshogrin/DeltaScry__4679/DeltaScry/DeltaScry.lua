@@ -1,4 +1,5 @@
-GSY = GSY or {}
+BetaScry = BetaScry or {}
+DeltaScry = DeltaScry or {}
 
 local ADDON_NAME = "DeltaScry"
 
@@ -19,15 +20,15 @@ local function GetFormattedAddOnVersion()
 end
 
 -- Addon related values
-GSY.name = ADDON_NAME
-GSY.displayname = 'DeltaScry'
-GSY.version = GetFormattedAddOnVersion()
-GSY.author = 'Latetide & |c2046e5sshogrin|r'
-GSY.init = false
-GSY.variableVersion = 1
-GSY.isDebug = false  -- switch this on for debugging to the console, or use /gsydbg
+DeltaScry.name = ADDON_NAME
+DeltaScry.displayname = 'DeltaScry'
+DeltaScry.version = GetFormattedAddOnVersion()
+DeltaScry.author = 'Latetide & |c2046e5sshogrin|r'
+DeltaScry.init = false
+DeltaScry.variableVersion = 1
+DeltaScry.isDebug = false  -- switch this on for debugging to the console, or use /gsydbg
 
-GSY.Default = {
+DeltaScry.Default = {
     OffsetX = 1000,
     OffsetY = 80,
     Group = 2,
@@ -37,13 +38,13 @@ GSY.Default = {
     Locked = false,
 }
 
-GSY.partName = "Part" -- TODO: localise
+DeltaScry.partName = "Part" -- TODO: localise
 
-GSY.hideComplete = false
-GSY.hideTreasure = false
+DeltaScry.hideComplete = false
+DeltaScry.hideTreasure = false
 
 -- Define the names for the difficulties, used in Diff grouping
-GSY.difficultyNames = { -- localise this?
+DeltaScry.difficultyNames = { -- localise this?
     "Green", 
     "Blue", 
     "Purple", 
@@ -51,10 +52,10 @@ GSY.difficultyNames = { -- localise this?
     "Orange", 
 }
 
-GSY.hiddenIDs = {}
+DeltaScry.hiddenIDs = {}
 
 -- Grouping definitions and translation
-GSY.groupingEnum = {
+DeltaScry.groupingEnum = {
     Original = 1, 
     HasLead = 2, 
     Type = 3, 
@@ -63,27 +64,27 @@ GSY.groupingEnum = {
     Zone = 6,
 }
 
-GSY.grouping = GSY.groupingEnum.HasLead -- from the enum above, used to pick the default selection in the combo
+DeltaScry.grouping = DeltaScry.groupingEnum.HasLead -- from the enum above, used to pick the default selection in the combo
 
 -- localise this
 -- Used to populate the groups dropdown
-GSY.groupNames = {}
+DeltaScry.groupNames = {}
 
-GSY.groupNames[GSY.groupingEnum.Original] = "Original"
-GSY.groupNames[GSY.groupingEnum.HasLead] = "Has Lead"
-GSY.groupNames[GSY.groupingEnum.Type] = "Type"
-GSY.groupNames[GSY.groupingEnum.DifficultyUp] = "Difficulty Up"
-GSY.groupNames[GSY.groupingEnum.DifficultyDown] = "Difficulty Down"
-GSY.groupNames[GSY.groupingEnum.Zone] = "Zone"
+DeltaScry.groupNames[DeltaScry.groupingEnum.Original] = "Original"
+DeltaScry.groupNames[DeltaScry.groupingEnum.HasLead] = "Has Lead"
+DeltaScry.groupNames[DeltaScry.groupingEnum.Type] = "Type"
+DeltaScry.groupNames[DeltaScry.groupingEnum.DifficultyUp] = "Difficulty Up"
+DeltaScry.groupNames[DeltaScry.groupingEnum.DifficultyDown] = "Difficulty Down"
+DeltaScry.groupNames[DeltaScry.groupingEnum.Zone] = "Zone"
 
 -- This one controls the order of groups in the dropdown. Simply iterating over them provides a random order, and dropdown sorting is alphabetical. 
 -- DON'T FORGET TO ADD NEW GROUP TYPES HERE
 -- alternative solution could be to rename the groups, e.g. "1. Original", "2. Has Lead" and enable dropdown sorting. I'm not particularly fond of that.
-GSY.groupOrder = {GSY.groupingEnum.Original, GSY.groupingEnum.HasLead, GSY.groupingEnum.Type, GSY.groupingEnum.DifficultyUp, GSY.groupingEnum.DifficultyDown, GSY.groupingEnum.Zone}
+DeltaScry.groupOrder = {DeltaScry.groupingEnum.Original, DeltaScry.groupingEnum.HasLead, DeltaScry.groupingEnum.Type, DeltaScry.groupingEnum.DifficultyUp, DeltaScry.groupingEnum.DifficultyDown, DeltaScry.groupingEnum.Zone}
 
 
 -- Sorting definitions and translations
-GSY.sortingEnum = { 
+DeltaScry.sortingEnum = { 
     Original = 1, 
     AlphaAZ = 2, 
     AlphaZA = 3, 
@@ -92,95 +93,96 @@ GSY.sortingEnum = {
     DiffDown = 6, 
 }
 
-GSY.sorting = GSY.sortingEnum.Expiry -- should pick from the enum above, used to pick default from the combo, only used after loading
+DeltaScry.sorting = DeltaScry.sortingEnum.Expiry -- should pick from the enum above, used to pick default from the combo, only used after loading
 
 -- localise this
 -- Used to populate the sorting dropdown
-GSY.sortNames = {}
+DeltaScry.sortNames = {}
 
-GSY.sortNames[GSY.sortingEnum.Original] = "Original"
-GSY.sortNames[GSY.sortingEnum.AlphaAZ] = "Alphabetical"
-GSY.sortNames[GSY.sortingEnum.AlphaZA] = "Reverse Alpha"
-GSY.sortNames[GSY.sortingEnum.Expiry] = "Expiry time"
-GSY.sortNames[GSY.sortingEnum.DiffUp] = "Difficulty Up"
-GSY.sortNames[GSY.sortingEnum.DiffDown] = "Difficulty Down"
-
+DeltaScry.sortNames[DeltaScry.sortingEnum.Original] = "Original"
+DeltaScry.sortNames[DeltaScry.sortingEnum.AlphaAZ] = "Alphabetical"
+DeltaScry.sortNames[DeltaScry.sortingEnum.AlphaZA] = "Reverse Alpha"
+DeltaScry.sortNames[DeltaScry.sortingEnum.Expiry] = "Expiry time"
+DeltaScry.sortNames[DeltaScry.sortingEnum.DiffUp] = "Difficulty Up"
+DeltaScry.sortNames[DeltaScry.sortingEnum.DiffDown] = "Difficulty Down"
 
 -- Association of the allowed sorting types for the each group types, modders need to extend this if adding new group or sort types above
-GSY.allowedSorting = {}
+DeltaScry.allowedSorting = {}
 
-GSY.allowedSorting[GSY.groupingEnum.Original] = {
-    GSY.sortingEnum.Original,
-    GSY.sortingEnum.Expiry
+DeltaScry.allowedSorting[DeltaScry.groupingEnum.Original] = {
+    DeltaScry.sortingEnum.Original,
+    DeltaScry.sortingEnum.Expiry
 }
 
-GSY.allowedSorting[GSY.groupingEnum.HasLead] = {
-    GSY.sortingEnum.Expiry,
-    GSY.sortingEnum.AlphaAZ,
-    GSY.sortingEnum.AlphaZA,
-    GSY.sortingEnum.DiffUp,
-    GSY.sortingEnum.DiffDown
+DeltaScry.allowedSorting[DeltaScry.groupingEnum.HasLead] = {
+    DeltaScry.sortingEnum.Expiry,
+    DeltaScry.sortingEnum.AlphaAZ,
+    DeltaScry.sortingEnum.AlphaZA,
+    DeltaScry.sortingEnum.DiffUp,
+    DeltaScry.sortingEnum.DiffDown
 }
 
-GSY.allowedSorting[GSY.groupingEnum.Type] = {
-    GSY.sortingEnum.AlphaAZ,
-    GSY.sortingEnum.AlphaZA,
-    GSY.sortingEnum.Expiry,
-    GSY.sortingEnum.DiffUp,
-    GSY.sortingEnum.DiffDown    
+DeltaScry.allowedSorting[DeltaScry.groupingEnum.Type] = {
+    DeltaScry.sortingEnum.AlphaAZ,
+    DeltaScry.sortingEnum.AlphaZA,
+    DeltaScry.sortingEnum.Expiry,
+    DeltaScry.sortingEnum.DiffUp,
+    DeltaScry.sortingEnum.DiffDown    
 }
 
-GSY.allowedSorting[GSY.groupingEnum.DifficultyUp] = {
-    GSY.sortingEnum.AlphaAZ,
-    GSY.sortingEnum.AlphaZA,
-    GSY.sortingEnum.Expiry    
+DeltaScry.allowedSorting[DeltaScry.groupingEnum.DifficultyUp] = {
+    DeltaScry.sortingEnum.AlphaAZ,
+    DeltaScry.sortingEnum.AlphaZA,
+    DeltaScry.sortingEnum.Expiry    
 }
 
-GSY.allowedSorting[GSY.groupingEnum.DifficultyDown] = {
-    GSY.sortingEnum.AlphaAZ,
-    GSY.sortingEnum.AlphaZA,
-    GSY.sortingEnum.Expiry    
+DeltaScry.allowedSorting[DeltaScry.groupingEnum.DifficultyDown] = {
+    DeltaScry.sortingEnum.AlphaAZ,
+    DeltaScry.sortingEnum.AlphaZA,
+    DeltaScry.sortingEnum.Expiry    
 }
 
-GSY.allowedSorting[GSY.groupingEnum.Zone] = {
-    GSY.sortingEnum.AlphaAZ,
-    GSY.sortingEnum.AlphaZA,
-    GSY.sortingEnum.Expiry,
-    GSY.sortingEnum.DiffUp,
-    GSY.sortingEnum.DiffDown        
+DeltaScry.allowedSorting[DeltaScry.groupingEnum.Zone] = {
+    DeltaScry.sortingEnum.AlphaAZ,
+    DeltaScry.sortingEnum.AlphaZA,
+    DeltaScry.sortingEnum.Expiry,
+    DeltaScry.sortingEnum.DiffUp,
+    DeltaScry.sortingEnum.DiffDown        
 }
-
 
 -- Sort functions. Controls the order inside the groups. True favours left, false favours right
--- don't put trace in here, there is a sorting testing function below, use GSY.sortingTest
-GSY.sortingFunctions = {}
+-- don't put trace in here, there is a sorting testing function below, use DeltaScry.sortingTest
+DeltaScry.sortingFunctions = {}
 
-GSY.sortingFunctions[GSY.sortingEnum.AlphaAZ] = function(leftAntiquityData, rightAntiquityData) 
+DeltaScry.sortingFunctions[DeltaScry.sortingEnum.AlphaAZ] = function(leftAntiquityData, rightAntiquityData) 
     return ZO_Antiquity.CompareNameTo(leftAntiquityData, rightAntiquityData)
 end
 
-GSY.sortingFunctions[GSY.sortingEnum.AlphaZA] = function(leftAntiquityData, rightAntiquityData) 
+DeltaScry.sortingFunctions[DeltaScry.sortingEnum.AlphaZA] = function(leftAntiquityData, rightAntiquityData) 
     return ZO_Antiquity.CompareNameTo(rightAntiquityData, leftAntiquityData)
 end
 
-GSY.sortingFunctions[GSY.sortingEnum.Expiry] = function(leftAntiquityData, rightAntiquityData)
-    local leftLeadFalse = (not leftAntiquityData.requiresLead or leftAntiquityData.leadExpirationTimeS <= 0)
-    local rightLeadFalse = (not rightAntiquityData.requiresLead or rightAntiquityData.leadExpirationTimeS <= 0)
+DeltaScry.sortingFunctions[DeltaScry.sortingEnum.Expiry] = function(leftAntiquityData, rightAntiquityData)
+    local leftTime = leftAntiquityData:GetLeadTimeRemainingS() or leftAntiquityData.leadExpirationTimeS or 0
+    local rightTime = rightAntiquityData:GetLeadTimeRemainingS() or rightAntiquityData.leadExpirationTimeS or 0
+
+    local leftLeadFalse = (not leftAntiquityData.requiresLead or leftTime <= 0)
+    local rightLeadFalse = (not rightAntiquityData.requiresLead or rightTime <= 0)
+
     if leftLeadFalse then
-        if rightLeadFalse then -- both are non expiring
+        if rightLeadFalse then
             return ZO_Antiquity.CompareNameTo(leftAntiquityData, rightAntiquityData)
         else
-            return false -- only right has expiry
+            return false
         end
     elseif rightLeadFalse then
-        return true -- only left has expiry
+        return true
     end
 
-    -- both have valid expiry
-    return leftAntiquityData.leadExpirationTimeS < rightAntiquityData.leadExpirationTimeS
+    return leftTime < rightTime
 end
 
-GSY.sortingFunctions[GSY.sortingEnum.DiffUp] = function(leftAntiquityData, rightAntiquityData) 
+DeltaScry.sortingFunctions[DeltaScry.sortingEnum.DiffUp] = function(leftAntiquityData, rightAntiquityData) 
     if leftAntiquityData:GetQuality() < rightAntiquityData:GetQuality() then
         return true
     elseif leftAntiquityData:GetQuality() > rightAntiquityData:GetQuality() then
@@ -189,7 +191,7 @@ GSY.sortingFunctions[GSY.sortingEnum.DiffUp] = function(leftAntiquityData, right
     return ZO_Antiquity.CompareNameTo(leftAntiquityData, rightAntiquityData)
 end
 
-GSY.sortingFunctions[GSY.sortingEnum.DiffDown] = function(leftAntiquityData, rightAntiquityData)
+DeltaScry.sortingFunctions[DeltaScry.sortingEnum.DiffDown] = function(leftAntiquityData, rightAntiquityData)
     if leftAntiquityData:GetQuality() > rightAntiquityData:GetQuality() then
         return true
     elseif leftAntiquityData:GetQuality() < rightAntiquityData:GetQuality() then
@@ -197,7 +199,6 @@ GSY.sortingFunctions[GSY.sortingEnum.DiffDown] = function(leftAntiquityData, rig
     end
     return ZO_Antiquity.CompareNameTo(leftAntiquityData, rightAntiquityData)
 end
-
 
 -- Shortcuts for ESO globals
 local EM, WM, SM = EVENT_MANAGER, WINDOW_MANAGER, SCENE_MANAGER
@@ -208,9 +209,9 @@ local RM = REWARDS_MANAGER -- to get the type of the lead
 
 
 -- To enable verbose messaging with /gsydbg
-function GSY.ToggleDebug() 
-    GSY.isDebug = not GSY.isDebug
-    if GSY.isDebug then
+function DeltaScry.ToggleDebug() 
+    DeltaScry.isDebug = not DeltaScry.isDebug
+    if DeltaScry.isDebug then
         d("DeltaScry: debug messages ON")
     else
         d("DeltaScry: debug messages OFF")
@@ -218,14 +219,12 @@ function GSY.ToggleDebug()
 
 end
 
-
 --- Writes trace messages to the console
 local function trace(fmt, ...)
-	if GSY.isDebug then
-		d("GSY: " .. string.format(fmt or "", ...))
+	if DeltaScry.isDebug then
+		d("DeltaScry: " .. string.format(fmt or "", ...))
     end
 end
-
 
 -- walks through the provided table and creates a formatted string to represent it, only used for debugging (returns the string so it can be saved)
 local function printTableKeys(tbl) 
@@ -245,15 +244,12 @@ local function printTableKeys(tbl)
             output = output .. k .. " -> " .. add .. "\n"
         end
     end
-    if debug then
-        trace(output)
-    end
+    trace(output)
     return output
 end
 
-
 -- used to add new antiquity types to a list and count the occurances, we use this for type grouping
-function GSY.addOrIncrease(type_array, ant_type) 
+function DeltaScry.addOrIncrease(type_array, ant_type) 
     if type_array[ant_type] == nil then
         type_array[ant_type] = 0
     end
@@ -263,12 +259,11 @@ function GSY.addOrIncrease(type_array, ant_type)
     return type_array
 end
 
-
 -- You can use this when adding a new sorting method. 
 -- Use /gsyins <name> first, it inspects the antiquities where their respective name starts with your string, e.g. "Stone"
 -- From the displayed information you can get the id. 
 -- Take two items, add your sort, and this will show you what it did. Check above to see how short functions work.
-function GSY.sortingTest(id1, id2, sortFunction) 
+function DeltaScry.sortingTest(id1, id2, sortFunction) 
     local item1 = ADM.antiquities[id1]
     local fail = false
 
@@ -295,9 +290,8 @@ function GSY.sortingTest(id1, id2, sortFunction)
     trace("Sort " .. item1.name .. " vs " .. item2.name .. ": " .. tostring(sortFunction(item1, item2)))
 end
 
-
 -- debug function to show details about one or more antiquities matching the name, e.g. /dsyins Stone
-function GSY.InspectAntiquity(name)
+function DeltaScry.InspectAntiquity(name)
     if not name then
         d("Please provide a name. Only works if Debug is on.")
         return
@@ -312,43 +306,37 @@ function GSY.InspectAntiquity(name)
     end
 end
 
-
--- gets the type of the lead from the Reward manager - uses GSY.partName if empty. 
-function getAType(antiquityData)
-    return RM:GetRewardContextualTypeString(antiquityData.rewardId) or GSY.partName
+-- gets the type of the lead from the Reward manager - uses DeltaScry.partName if empty. 
+local function getAType(antiquityData)
+    return RM:GetRewardContextualTypeString(antiquityData.rewardId) or DeltaScry.partName
 end
-
 
 -- Filter functions
 
 -- should match *everything* that can be displayed
 -- Extra filters can be added here
-function GSY.minimumFilter(antiquityData)
-    return (antiquityData:HasDiscovered() or (antiquityData:MeetsLeadRequirements() and not antiquityData:HasAchievedAllGoals())) and GSY.NotHidden(antiquityData)
+function DeltaScry.minimumFilter(antiquityData)
+    return (antiquityData:HasDiscovered() or (antiquityData:MeetsLeadRequirements() and not antiquityData:HasAchievedAllGoals())) and DeltaScry.NotHidden(antiquityData)
 end
 
-
-
 -- Fallback section for each grouping so that we don't accidentally filter out something important
-GSY.everythingElse = {
+DeltaScry.everythingElse = {
     sectionHeading = "Everything else", -- TODO: Localise
-    filterFunctions = { GSY.minimumFilter }, 
+    filterFunctions = { DeltaScry.minimumFilter }, 
     sortFunction = nil,
     sectionType = ZO_ANTIQUITY_SECTION_TYPE.AVAILABLE, -- something
     list = {}
 }
 
-
 -- returns the fallback block with the sorting function updated to the current selected one
-function GSY.getOthersBlock(sortingFunction) 
-    local others = GSY.everythingElse
+function DeltaScry.getOthersBlock(sortingFunction) 
+    local others = DeltaScry.everythingElse
     others.sortFunction = sortingFunction
     return others
 end
 
-
--- This method collects all the types from the leads. For leads without type it uses GSY.partName 
-function GSY.CollectTypes()
+-- This method collects all the types from the leads. For leads without type it uses DeltaScry.partName 
+function DeltaScry.CollectTypes()
     local types = {}
 
     -- collect all possible types in the antiquity list
@@ -363,9 +351,8 @@ function GSY.CollectTypes()
     return types 
 end
 
-
--- This method collects all the types from the leads. For leads without type it uses GSY.partName 
-function GSY.CollectZones()
+-- This method collects all the types from the leads. For leads without type it uses DeltaScry.partName 
+function DeltaScry.CollectZones()
     local zones = {}
     zones['Names'] = {} -- for alphabetically sorted names
     zones['IDs'] = {} -- for filtering
@@ -384,10 +371,9 @@ function GSY.CollectZones()
     return zones 
 end
 
-
 -- retrieves the specified sorting function or the default one
-function GSY.getSortingFunction(selectedSort)
-    local selectedSortFunction = GSY.sortingFunctions[selectedSort]
+function DeltaScry.getSortingFunction(selectedSort)
+    local selectedSortFunction = DeltaScry.sortingFunctions[selectedSort]
 
     if not selectedSortFunction then 
         selectedSortFunction = ZO_DefaultAntiquitySortComparison
@@ -397,47 +383,45 @@ function GSY.getSortingFunction(selectedSort)
     return selectedSortFunction
 end
 
-
-function GSY.NotHidden(antData) 
-    local treasure = GSY.hideTreasure and getAType(antData) == "Treasure" -- TODO: Only if relevant checkbox is checked
-    local idHidden = GSY.hiddenIDs[antData:GetId()] ~= nil -- TODO: Think of a way to hide stuff
-    local found3 = GSY.hideComplete and antData:GetNumUnlockedLoreEntries() >= 3  -- TODO: Add "Found 3" checkbox and hiding
+function DeltaScry.NotHidden(antData) 
+    local treasure = DeltaScry.hideTreasure and getAType(antData) == "Treasure" -- TODO: Only if relevant checkbox is checked
+    local idHidden = DeltaScry.hiddenIDs[antData:GetId()] ~= nil -- TODO: Think of a way to hide stuff
+    local found3 = DeltaScry.hideComplete and antData:GetNumUnlockedLoreEntries() >= 3  -- TODO: Add "Found 3" checkbox and hiding
 
     return not (treasure or idHidden or found3)
 end
 
 
-function GSY.IsInProgress(antData)
-    return ZO_Antiquity.IsInProgress(antData) and GSY.NotHidden(antData)
+function DeltaScry.IsInProgress(antData)
+    return ZO_Antiquity.IsInProgress(antData) and DeltaScry.NotHidden(antData)
 end
 
 
-function GSY.MeetsAllScryingRequirements(antData)
-    return ZO_Antiquity.MeetsAllScryingRequirements(antData) and GSY.NotHidden(antData)
+function DeltaScry.MeetsAllScryingRequirements(antData)
+    return ZO_Antiquity.MeetsAllScryingRequirements(antData) and DeltaScry.NotHidden(antData)
 end
 
 
-function GSY.RequiresLead(antiquityData)
-    return GSY.NotHidden(antiquityData) and antiquityData:IsInCurrentPlayerZone() and antiquityData:HasDiscovered() and not antiquityData:MeetsLeadRequirements() and (antiquityData:IsRepeatable() or not antiquityData:HasRecovered())
+function DeltaScry.RequiresLead(antiquityData)
+    return DeltaScry.NotHidden(antiquityData) and antiquityData:IsInCurrentPlayerZone() and antiquityData:HasDiscovered() and not antiquityData:MeetsLeadRequirements() and (antiquityData:IsRepeatable() or not antiquityData:HasRecovered())
 end
-
 
 -- defines the groups for Has Lead, this is actually the original grouping with updated sorting
-function GSY.createHasLeadAntiquityDisplayData(selectedGroup, selectedSort)
-    local selectedSortFunction = GSY.getSortingFunction(selectedSort)
+function DeltaScry.createHasLeadAntiquityDisplayData(selectedGroup, selectedSort)
+    local selectedSortFunction = DeltaScry.getSortingFunction(selectedSort)
 
     local antiquitySectionData =
     {
         {
             sectionHeading = GetString(SI_ANTIQUITY_SUBHEADING_IN_PROGRESS),
-            filterFunctions = { GSY.IsInProgress },
+            filterFunctions = { DeltaScry.IsInProgress },
             sortFunction = selectedSortFunction,
             sectionType = ZO_ANTIQUITY_SECTION_TYPE.IN_PROGRESS,
             list = {}
         },
         {
             sectionHeading = GetString(SI_ANTIQUITY_SUBHEADING_AVAILABLE),
-            filterFunctions = { GSY.MeetsAllScryingRequirements },
+            filterFunctions = { DeltaScry.MeetsAllScryingRequirements },
             sortFunction = selectedSortFunction,
             sectionType = ZO_ANTIQUITY_SECTION_TYPE.AVAILABLE,
             list = {}
@@ -446,7 +430,7 @@ function GSY.createHasLeadAntiquityDisplayData(selectedGroup, selectedSort)
             sectionHeading = GetString(SI_ANTIQUITY_SUBHEADING_REQUIRES_LEAD),
             filterFunctions =
             {
-                GSY.RequiresLead
+                DeltaScry.RequiresLead
             },
             sortFunction = selectedSortFunction,
             sectionType = ZO_ANTIQUITY_SECTION_TYPE.REQUIRES_LEAD,
@@ -464,7 +448,7 @@ function GSY.createHasLeadAntiquityDisplayData(selectedGroup, selectedSort)
             {
                 function(antiquityData)
                     local isMatch = antiquityData:IsInCurrentPlayerZone() and antiquityData:HasDiscovered() and not antiquityData:MeetsScryingSkillRequirements()
-                    return GSY.NotHidden(antiquityData) and isMatch and antiquityData:GetDifficulty() == antiquityDifficulty
+                    return DeltaScry.NotHidden(antiquityData) and isMatch and antiquityData:GetDifficulty() == antiquityDifficulty
                 end,
             },
             sortFunction = selectedSortFunction,
@@ -478,7 +462,7 @@ function GSY.createHasLeadAntiquityDisplayData(selectedGroup, selectedSort)
         sectionHeading = GetString(SI_ANTIQUITY_SUBHEADING_ACTIVE_LEADS),
         filterFunctions =
         {
-            GSY.minimumFilter
+            DeltaScry.minimumFilter
         },
         sortFunction = selectedSortFunction,
         sectionType = ZO_ANTIQUITY_SECTION_TYPE.ACTIVE_LEAD,
@@ -489,18 +473,17 @@ function GSY.createHasLeadAntiquityDisplayData(selectedGroup, selectedSort)
     return antiquitySectionData
 end
 
-
 -- Collects the types, set them as groups + add the sorting
-function GSY.createTypeAntiquityDisplayData(selectedGroup, selectedSort)
-    local selectedSortFunction = GSY.getSortingFunction(selectedSort)
+function DeltaScry.createTypeAntiquityDisplayData(selectedGroup, selectedSort)
+    local selectedSortFunction = DeltaScry.getSortingFunction(selectedSort)
 
-    local types = GSY.CollectTypes()
+    local types = DeltaScry.CollectTypes()
     local antiquitySectionData = {}
 
     for i, type in ipairs(types) do
         local heading = {
             sectionHeading = type,
-            filterFunctions = { function(antiquityData) return GSY.NotHidden(antiquityData) and getAType(antiquityData) == type end }, 
+            filterFunctions = { function(antiquityData) return DeltaScry.NotHidden(antiquityData) and getAType(antiquityData) == type end }, 
             sortFunction = selectedSortFunction,
             sectionType = ZO_ANTIQUITY_SECTION_TYPE.AVAILABLE, -- the type doesn't make sense here
             list = {}
@@ -508,22 +491,21 @@ function GSY.createTypeAntiquityDisplayData(selectedGroup, selectedSort)
         table.insert(antiquitySectionData, heading)        
     end
 
-    table.insert(antiquitySectionData, GSY.getOthersBlock(selectedSortFunction) ) -- fallback for anything not added above, should be empty
+    table.insert(antiquitySectionData, DeltaScry.getOthersBlock(selectedSortFunction) ) -- fallback for anything not added above, should be empty
 
     return antiquitySectionData
 end
 
-
 -- Difficulties from green to orange + custom sorting
-function GSY.createDiffUpAntiquityDisplayData(selectedGroup, selectedSort)
-    local selectedSortFunction = GSY.getSortingFunction(selectedSort)
+function DeltaScry.createDiffUpAntiquityDisplayData(selectedGroup, selectedSort)
+    local selectedSortFunction = DeltaScry.getSortingFunction(selectedSort)
     local antiquitySectionData = {}
 
-    --for ndx, name in ipairs(GSY.difficultyNames) do
+    --for ndx, name in ipairs(DeltaScry.difficultyNames) do
     for antiquityDifficulty = 1, ANTIQUITY_DIFFICULTY_MAX_VALUE do    
         local heading = {
-            sectionHeading = GSY.difficultyNames[antiquityDifficulty],
-            filterFunctions = { function(antiquityData) return GSY.NotHidden(antiquityData) and antiquityData:GetQuality() == antiquityDifficulty end },
+            sectionHeading = DeltaScry.difficultyNames[antiquityDifficulty],
+            filterFunctions = { function(antiquityData) return DeltaScry.NotHidden(antiquityData) and antiquityData:GetQuality() == antiquityDifficulty end },
             sortFunction = selectedSortFunction,
             sectionType = ZO_ANTIQUITY_SECTION_TYPE.REQUIRES_SKILL, 
             list = {}
@@ -531,21 +513,21 @@ function GSY.createDiffUpAntiquityDisplayData(selectedGroup, selectedSort)
         table.insert(antiquitySectionData, heading)               
     end
 
-    table.insert(antiquitySectionData, GSY.getOthersBlock(selectedSortFunction) ) -- fallback for anything not added above, should be empty
+    table.insert(antiquitySectionData, DeltaScry.getOthersBlock(selectedSortFunction) ) -- fallback for anything not added above, should be empty
 
     return antiquitySectionData
 end
 
 
 -- Difficulties from orange to green + custom sorting
-function GSY.createDiffDownAntiquityDisplayData(selectedGroup, selectedSort)
-    local selectedSortFunction = GSY.getSortingFunction(selectedSort)
+function DeltaScry.createDiffDownAntiquityDisplayData(selectedGroup, selectedSort)
+    local selectedSortFunction = DeltaScry.getSortingFunction(selectedSort)
     local antiquitySectionData = {}
 
     for antiquityDifficulty = 1, ANTIQUITY_DIFFICULTY_MAX_VALUE do    
         local heading = {
-            sectionHeading = GSY.difficultyNames[antiquityDifficulty],
-            filterFunctions = { function(antiquityData) return GSY.NotHidden(antiquityData) and antiquityData:GetQuality() == antiquityDifficulty end },
+            sectionHeading = DeltaScry.difficultyNames[antiquityDifficulty],
+            filterFunctions = { function(antiquityData) return DeltaScry.NotHidden(antiquityData) and antiquityData:GetQuality() == antiquityDifficulty end },
             sortFunction = selectedSortFunction,
             sectionType = ZO_ANTIQUITY_SECTION_TYPE.REQUIRES_SKILL, 
             list = {}
@@ -553,24 +535,24 @@ function GSY.createDiffDownAntiquityDisplayData(selectedGroup, selectedSort)
         table.insert(antiquitySectionData, 1, heading)               
     end
 
-    table.insert(antiquitySectionData, GSY.getOthersBlock(selectedSortFunction) ) -- fallback for anything not added above, should be empty
+    table.insert(antiquitySectionData, DeltaScry.getOthersBlock(selectedSortFunction) ) -- fallback for anything not added above, should be empty
 
     return antiquitySectionData
 end
 
 
 -- Groups are zones
-function GSY.createZoneAntiquityDisplayData(selectedGroup, selectedSort)
-    local selectedSortFunction = GSY.getSortingFunction(selectedSort)
+function DeltaScry.createZoneAntiquityDisplayData(selectedGroup, selectedSort)
+    local selectedSortFunction = DeltaScry.getSortingFunction(selectedSort)
     local antiquitySectionData = {}
     
-    local zones = GSY.CollectZones()
+    local zones = DeltaScry.CollectZones()
 
     for _, name in ipairs(zones['Names']) do
         local zoneID = zones['IDs'][name]
         local heading = {
             sectionHeading = name,
-            filterFunctions = { function(antiquityData) return GSY.NotHidden(antiquityData) and antiquityData:GetZoneId() == zoneID end },
+            filterFunctions = { function(antiquityData) return DeltaScry.NotHidden(antiquityData) and antiquityData:GetZoneId() == zoneID end },
             sortFunction = selectedSortFunction,
             sectionType = ZO_ANTIQUITY_SECTION_TYPE.AVAILABLE, 
             list = {}
@@ -578,7 +560,7 @@ function GSY.createZoneAntiquityDisplayData(selectedGroup, selectedSort)
         table.insert(antiquitySectionData, heading)             
     end
 
-    table.insert(antiquitySectionData, GSY.getOthersBlock(selectedSortFunction) ) -- fallback for anything not added above, should be empty
+    table.insert(antiquitySectionData, DeltaScry.getOthersBlock(selectedSortFunction) ) -- fallback for anything not added above, should be empty
 
     return antiquitySectionData
 end
@@ -586,22 +568,22 @@ end
 
 -- Here we define which function should be used for which group selection. 
 -- These could be local functions, but for testing purposes and clarity I added them as standalone
-GSY.antiquityDataFunctions = {}
+DeltaScry.antiquityDataFunctions = {}
 
-GSY.antiquityDataFunctions[GSY.groupingEnum.Original] = function(a, b) d("You messed up") end -- this should never be called, if it is, you messed something up.
-GSY.antiquityDataFunctions[GSY.groupingEnum.HasLead] = GSY.createHasLeadAntiquityDisplayData
-GSY.antiquityDataFunctions[GSY.groupingEnum.Type] = GSY.createTypeAntiquityDisplayData
-GSY.antiquityDataFunctions[GSY.groupingEnum.DifficultyUp] = GSY.createDiffUpAntiquityDisplayData
-GSY.antiquityDataFunctions[GSY.groupingEnum.DifficultyDown] = GSY.createDiffDownAntiquityDisplayData
-GSY.antiquityDataFunctions[GSY.groupingEnum.Zone] = GSY.createZoneAntiquityDisplayData
+DeltaScry.antiquityDataFunctions[DeltaScry.groupingEnum.Original] = function(a, b) d("You messed up") end -- this should never be called, if it is, you messed something up.
+DeltaScry.antiquityDataFunctions[DeltaScry.groupingEnum.HasLead] = DeltaScry.createHasLeadAntiquityDisplayData
+DeltaScry.antiquityDataFunctions[DeltaScry.groupingEnum.Type] = DeltaScry.createTypeAntiquityDisplayData
+DeltaScry.antiquityDataFunctions[DeltaScry.groupingEnum.DifficultyUp] = DeltaScry.createDiffUpAntiquityDisplayData
+DeltaScry.antiquityDataFunctions[DeltaScry.groupingEnum.DifficultyDown] = DeltaScry.createDiffDownAntiquityDisplayData
+DeltaScry.antiquityDataFunctions[DeltaScry.groupingEnum.Zone] = DeltaScry.createZoneAntiquityDisplayData
 
 
 -- locates the relevant function for creating AntiquityDisplayData, and returns the outcome is the function is valid
-function GSY.createAntiquityDisplayData(selectedGroup, selectedSort)
-    local adf = GSY.antiquityDataFunctions[selectedGroup]
+function DeltaScry.createAntiquityDisplayData(selectedGroup, selectedSort)
+    local adf = DeltaScry.antiquityDataFunctions[selectedGroup]
 
     if not adf then
-        trace("Function invalid for " .. GSY.groupNames[selectedGroup])
+        trace("Function invalid for " .. DeltaScry.groupNames[selectedGroup])
         return nil
     end
 
@@ -610,11 +592,11 @@ end
 
 
 -- sets the AntiquityData display according to the current settings
-function GSY.setADDisplay(group, sort)
-    if group == GSY.groupingEnum.Original then
+function DeltaScry.setADDisplay(group, sort)
+    if group == DeltaScry.groupingEnum.Original then
         AM.antiquitySectionData = nil
     else
-        local antiquitySectionData = GSY.createAntiquityDisplayData(group, sort)
+        local antiquitySectionData = DeltaScry.createAntiquityDisplayData(group, sort)
         AM.antiquitySectionData = antiquitySectionData
     end
     
@@ -623,125 +605,112 @@ function GSY.setADDisplay(group, sort)
     end
 end
 
-
--- Calls into the antiquity manager to update grouping and listing
-function GSY.sortComboSelection(_, entryText, entry) 
-    trace("Selection in Sort: " .. entryText .. " group: " .. GSY.groupNames[entry.group])
-    GSY.sorting = entry.value
-    if GSY.savedVariables then
-        GSY.savedVariables.Sort = entry.value
+function DeltaScry.sortComboSelection(_, entryText, entry)
+    DeltaScry.sorting = entry.value
+    if DeltaScry.savedVariables then
+        DeltaScry.savedVariables.Sort = entry.value
     end
-    GSY.setADDisplay(entry.group, entry.value)
-
+    DeltaScry.setADDisplay(entry.group, entry.value)
 end
 
--- Populates the sort dropdown based on the group selection and restores saved sort (or selects the first item)
-function GSY.SetupSortCombo(group)
-    trace("Setup Sort Combo")
+-- Populates the sort dropdown based on the selected group
+function DeltaScry.SetupSortCombo(selectedGroup)
+    local combo = DeltaScry.sortComboBox
+    if not combo then return end
 
-    local combo = GSY.sortComboBox
-    local sortSelection = GSY.allowedSorting[group]
-    local savedSort = GSY.savedVariables and GSY.savedVariables.Sort
+    combo:ClearItems()
 
+    local allowedSorts = DeltaScry.allowedSorting[selectedGroup] or DeltaScry.allowedSorting[DeltaScry.Default.Group]
+    local savedSort = (DeltaScry.savedVariables and DeltaScry.savedVariables.Sort) or DeltaScry.sorting or DeltaScry.Default.Sort
     local defaultEntry = nil
-    local savedEntry = nil
 
-    if sortSelection then
-        combo:ClearItems()
-        for _, value in pairs(sortSelection) do
-            local name = GSY.sortNames[value]
-            local sortEntry = combo:CreateItemEntry(name, GSY.sortComboSelection)  
-            sortEntry.value = value
-            sortEntry.group = group
-            combo:AddItem(sortEntry, ZO_COMBOBOX_SUPRESS_UPDATE)
+    for _, sortValue in ipairs(allowedSorts) do
+        local name = DeltaScry.sortNames[sortValue]
+        local sortEntry = combo:CreateItemEntry(name, DeltaScry.sortComboSelection)
+        sortEntry.value = sortValue
+        sortEntry.group = selectedGroup
+        combo:AddItem(sortEntry, ZO_COMBOBOX_SUPRESS_UPDATE)
 
-            if not defaultEntry then -- fallback to the first sorting function
-                defaultEntry = sortEntry
-            end
-
-            if savedSort and value == savedSort then
-                trace("* Saved sort entry found: " .. (name or "nil"))
-                savedEntry = sortEntry
-            end
+        if sortValue == savedSort or not defaultEntry then
+            defaultEntry = sortEntry
         end
     end
 
     combo:UpdateItems()
-    local selectedEntry = savedEntry or defaultEntry
-    if selectedEntry then
-        GSY.selectedSort = selectedEntry.value
-        combo:SelectItem(selectedEntry) -- Triggers GSY.sortComboSelection and refreshes display
-    end    
+    if defaultEntry then
+        DeltaScry.sorting = defaultEntry.value
+        combo:SelectItem(defaultEntry, false)
+    end
 end
 
 -- Called when an item is selected in the group combo - this doesn't check if we are re-selecting it, may be needed
-function GSY.groupComboSelection(_, entryText, entry) 
-    trace("Selection in Group: " .. entryText )
-    GSY.grouping = entry.value
-    if GSY.savedVariables then
-        GSY.savedVariables.Group = entry.value
-    GSY.SetupSortCombo(entry.value)
+function DeltaScry.groupComboSelection(_, entryText, entry) 
+    trace("Selection in Group: " .. entryText)
+    DeltaScry.grouping = entry.value
+    if DeltaScry.savedVariables then
+        DeltaScry.savedVariables.Group = entry.value
     end
+    DeltaScry.SetupSortCombo(entry.value)
 end
 
 -- Handles the checkbox event for "Hide Complete"
-function GSY.HideCompleteHandler(button, checked)
+function DeltaScry.HideCompleteHandler(button, checked)
     trace("Complete Button Checked: " .. tostring(checked))
-    GSY.hideComplete = checked
-    if GSY.savedVariables then
-        GSY.savedVariables.Complete = checked
+    DeltaScry.hideComplete = checked
+    if DeltaScry.savedVariables then
+        DeltaScry.savedVariables.Complete = checked
     end
-    GSY.setADDisplay(GSY.grouping, GSY.sorting)
+    DeltaScry.setADDisplay(DeltaScry.grouping, DeltaScry.sorting)
 end
 
 -- Handles the checkbox event for Hide Treasure
-function GSY.HideTreasureHandler(button, checked)
+function DeltaScry.HideTreasureHandler(button, checked)
     trace("Treasure Button Checked: " .. tostring(checked))
-    GSY.hideTreasure = checked
-    if GSY.savedVariables then
-        GSY.savedVariables.Treasure = checked
+    DeltaScry.hideTreasure = checked
+    if DeltaScry.savedVariables then
+        DeltaScry.savedVariables.Treasure = checked
     end
-    GSY.setADDisplay(GSY.grouping, GSY.sorting)
+    DeltaScry.setADDisplay(DeltaScry.grouping, DeltaScry.sorting)
 end
 
 -- creates the combo boxes and populates the group one - sorting is populated based on the group combo selection
-function GSY.SetupControls(control)
+function DeltaScry.SetupControls(control)
     trace("Setup group combo")
-    GSY.control = control
-    GSY.topLevelWindow = control -- Ensures GSY.topLevelWindow is always set
+    DeltaScry.control = control
+    DeltaScry.topLevelWindow = control -- Ensures DeltaScry.topLevelWindow is always set
 
     local comboBoxControl = control:GetNamedChild("GroupDropdown")
-    GSY.groupComboBox = ZO_ComboBox_ObjectFromContainer(comboBoxControl)
-    GSY.groupComboBox:SetSortsItems(false)
-    GSY.groupComboBox:SetSpacing(8)
+    DeltaScry.groupComboBox = ZO_ComboBox_ObjectFromContainer(comboBoxControl)
+    DeltaScry.groupComboBox:SetSortsItems(false)
+    DeltaScry.groupComboBox:SetSpacing(8)
 
     local sortComboControl = control:GetNamedChild("SortDropdown")
-    GSY.sortComboBox = ZO_ComboBox_ObjectFromContainer(sortComboControl)
-    GSY.sortComboBox:SetSortsItems(false)
-    GSY.sortComboBox:SetSpacing(8)
+    DeltaScry.sortComboBox = ZO_ComboBox_ObjectFromContainer(sortComboControl)
+    DeltaScry.sortComboBox:SetSortsItems(false)
+    DeltaScry.sortComboBox:SetSpacing(8)
 
     local hideTreasureCB = control:GetNamedChild("HideTreasure")
     local hideCompleteCB = control:GetNamedChild("HideComplete")
-    ZO_CheckButton_SetToggleFunction(hideTreasureCB, GSY.HideTreasureHandler)
-    ZO_CheckButton_SetToggleFunction(hideCompleteCB, GSY.HideCompleteHandler)
+    ZO_CheckButton_SetToggleFunction(hideTreasureCB, DeltaScry.HideTreasureHandler)
+    ZO_CheckButton_SetToggleFunction(hideCompleteCB, DeltaScry.HideCompleteHandler)
 
-    -- Restore saved group (fall back to GSY.grouping / GSY.Default.Group)
-    local savedGroup = (GSY.savedVariables and GSY.savedVariables.Group) or GSY.grouping or GSY.Default.Group
-    GSY.grouping = savedGroup
+    -- Restore saved group (fall back to DeltaScry.grouping / DeltaScry.Default.Group)
+    local savedGroup = (DeltaScry.savedVariables and DeltaScry.savedVariables.Group) or DeltaScry.grouping or DeltaScry.Default.Group
+    DeltaScry.grouping = savedGroup
     -- Restore saved checkbox states (both internal flags and visual checkmarks)
-    local savedTreasure = (GSY.savedVariables and GSY.savedVariables.Treasure) or false
-    local savedComplete = (GSY.savedVariables and GSY.savedVariables.Complete) or false
-    GSY.hideTreasure = savedTreasure
-    GSY.hideComplete = savedComplete
+    local savedTreasure = (DeltaScry.savedVariables and DeltaScry.savedVariables.Treasure) or false
+    local savedComplete = (DeltaScry.savedVariables and DeltaScry.savedVariables.Complete) or false
+    DeltaScry.hideTreasure = savedTreasure
+    DeltaScry.hideComplete = savedComplete
     ZO_CheckButton_SetCheckState(hideTreasureCB, savedTreasure)
     ZO_CheckButton_SetCheckState(hideCompleteCB, savedComplete)
 
-    local combo = GSY.groupComboBox
+    local combo = DeltaScry.groupComboBox
     local defaultEntry = nil
 
-    for _, value in pairs(GSY.groupOrder) do
-        local name = GSY.groupNames[value]
-        local groupEntry = combo:CreateItemEntry(name, GSY.groupComboSelection)  
+    for _, value in pairs(DeltaScry.groupOrder) do
+        local name = DeltaScry.groupNames[value]
+        local groupEntry = combo:CreateItemEntry(name, DeltaScry.groupComboSelection)  
         groupEntry.value = value
         combo:AddItem(groupEntry, ZO_COMBOBOX_SUPRESS_UPDATE)
         if value == savedGroup then
@@ -752,47 +721,29 @@ function GSY.SetupControls(control)
 
     combo:UpdateItems()
     if defaultEntry then
-        GSY.selectedGroup = defaultEntry.value
+        DeltaScry.selectedGroup = defaultEntry.value
         combo:SelectItem(defaultEntry, true)
-        GSY.SetupSortCombo(savedGroup)
+        DeltaScry.SetupSortCombo(savedGroup)
     end
 
     -- Apply saved lock state on startup
-    GSY.UpdateLockState()
+    DeltaScry.UpdateLockState()
 end    
- 
-local function GetSelectedGroup()
-    return GSY.savedVariables.Group
+
+function DeltaScry.SaveLoc()
+    DeltaScry.savedVariables.OffsetX = DeltaScry.topLevelWindow:GetLeft()
+    DeltaScry.savedVariables.OffsetY = DeltaScry.topLevelWindow:GetTop()
 end
 
-local function SetSelectedGroup(Group)
-    GSY.sortComboSelection:GetsetADDisplay()
-    savedVariables.Group = Group
-end
-
-local function GetSelectedSort()
-    return GSY.savedVariables.Sort
-end
-
-local function SetSelectedSort(Sort)
-    GSY.SetupSortCombo:GetAddItem()
-    savedVariables.Sort = Sort
-end
-
-function GSY.SaveLoc()
-    GSY.savedVariables.OffsetX = GSY.topLevelWindow:GetLeft()
-    GSY.savedVariables.OffsetY = GSY.topLevelWindow:GetTop()
-end
-
-function GSY.ShowLockTooltip(control)
+function DeltaScry.ShowLockTooltip(control)
     InitializeTooltip(InformationTooltip, control, BOTTOM, 0, -2)
-    local text = (GSY.savedVariables and GSY.savedVariables.Locked) and "Unlock Window" or "Lock Window"
+    local text = (DeltaScry.savedVariables and DeltaScry.savedVariables.Locked) and "Unlock Window" or "Lock Window"
     SetTooltipText(InformationTooltip, text)
 end
 
-function GSY.UpdateLockState()
-    local isLocked = GSY.savedVariables and GSY.savedVariables.Locked or false
-    local window = GSY.topLevelWindow
+function DeltaScry.UpdateLockState()
+    local isLocked = DeltaScry.savedVariables and DeltaScry.savedVariables.Locked or false
+    local window = DeltaScry.topLevelWindow
     if not window then return end
 
     local btn = window:GetNamedChild("LockButton")
@@ -811,50 +762,38 @@ function GSY.UpdateLockState()
     end
 end
 
-function GSY.ToggleLock()
-    if not GSY.savedVariables then return end
-    GSY.savedVariables.Locked = not GSY.savedVariables.Locked
-    GSY.UpdateLockState()
+function DeltaScry.ToggleLock()
+    if not DeltaScry.savedVariables then return end
+    DeltaScry.savedVariables.Locked = not DeltaScry.savedVariables.Locked
+    DeltaScry.UpdateLockState()
 
-    local btn = GSY.topLevelWindow and GSY.topLevelWindow:GetNamedChild("LockButton")
+    local btn = DeltaScry.topLevelWindow and DeltaScry.topLevelWindow:GetNamedChild("LockButton")
     if btn then
         ClearTooltip(InformationTooltip)
         InitializeTooltip(InformationTooltip, btn, BOTTOM, 0, -2)
-        SetTooltipText(InformationTooltip, GSY.savedVariables.Locked and "Unlock Window" or "Lock Window")
+        SetTooltipText(InformationTooltip, DeltaScry.savedVariables.Locked and "Unlock Window" or "Lock Window")
     end
 end
 
 -- Create the window, populate the dropdowns and attach handlers 
-function GSY.InitUI()
+function DeltaScry.InitUI()
     trace("UI Init")
     local cParent = WM:GetControlByName("ZO_AntiquityJournal_Keyboard_TopLevelContents")
 
-
     -- Add ChangeFilterDialogue
-    GSY.topLevelWindow = WINDOW_MANAGER:CreateControlFromVirtual("GammScry", cParent, "GSYHangingWindow") 
-    GSY.topLevelWindow:ClearAnchors()
-    GSY.topLevelWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, GSY.savedVariables.OffsetX, GSY.savedVariables.OffsetY)
-    GSY.topLevelWindow:SetHidden(false) 
+    DeltaScry.topLevelWindow = WINDOW_MANAGER:CreateControlFromVirtual("GammScry", cParent, "GSYHangingWindow") 
+    DeltaScry.topLevelWindow:ClearAnchors()
+    DeltaScry.topLevelWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, DeltaScry.savedVariables.OffsetX, DeltaScry.savedVariables.OffsetY)
+    DeltaScry.topLevelWindow:SetHidden(false) 
     
     trace("* Added Hanging Window")
 
-    GSY.SetupControls(GSY.topLevelWindow)
-
-   
-    --GSY.RestoreFilters()
-
-    -- These lines are here as an example for testing sorting
-    --GSY.sortingTest(660, 635, GSY.sortingFunctions[GSY.sortingEnum.Expiry]) -- false
-    --GSY.sortingTest(635, 660, GSY.sortingFunctions[GSY.sortingEnum.Expiry]) -- true
-    --GSY.sortingTest(635, 342, GSY.sortingFunctions[GSY.sortingEnum.Expiry]) -- true
-    --GSY.sortingTest(660, 342, GSY.sortingFunctions[GSY.sortingEnum.Expiry]) -- false        
+    DeltaScry.SetupControls(DeltaScry.topLevelWindow)
 end
 
 -- Attach a handler to new antiquities, create slash command, schedule UI creation
-function GSY.Initialize()
-    d("Init")
-
-    GSY.savedVariables = ZO_SavedVars:NewAccountWide("DeltaScryVars", GSY.variableVersion, nil, GSY.Default, GetWorldName())
+function DeltaScry.Initialize()
+    DeltaScry.savedVariables = ZO_SavedVars:NewAccountWide("DeltaScryVars", DeltaScry.variableVersion, nil, DeltaScry.Default, GetWorldName())
    
     local function OnAntiquityLeadAcquired(event, antiquityId)
         local antiquityData = ADM:GetAntiquityData(antiquityId)
@@ -865,34 +804,31 @@ function GSY.Initialize()
         d("|cFFAA33DeltaScry - new lead:|r ["..name.."]") -- TODO: make this clickable?
     end
     
-    SLASH_COMMANDS["/bsydbg"] = BSY.ToggleDebug
-	SLASH_COMMANDS["/gsydbg"] = GSY.ToggleDebug
-	SLASH_COMMANDS["/gsyins"] = GSY.InspectAntiquity
+    SLASH_COMMANDS["/bsydbg"] = BetaScry.ToggleDebug
+    SLASH_COMMANDS["/gsydbg"] = DeltaScry.ToggleDebug
+    SLASH_COMMANDS["/gsyins"] = DeltaScry.InspectAntiquity
     
- 
     EM:RegisterForEvent("DeltaScry", EVENT_ANTIQUITY_LEAD_ACQUIRED, OnAntiquityLeadAcquired)
 
-    BSY.ZO_SortFunction = ZO_DefaultAntiquitySortComparison
+    BetaScry.ZO_SortFunction = ZO_DefaultAntiquitySortComparison
 
     -- TODO: Add save & restore for selected group & sort
 
     -- initialize toggle button
-    zo_callLater(BSY.InitButton, 900)
-    BSY.init = true
+    zo_callLater(BetaScry.InitButton, 900)
+    BetaScry.init = true
 
-	zo_callLater(GSY.InitUI, 900)
-    GSY.init = true
+    zo_callLater(DeltaScry.InitUI, 900)
+    DeltaScry.init = true
 end
 
 -- Standard addon launch function
-function GSY.OnAddOnLoaded(event, addonName)
-  if addonName ~= GSY.name then return end
+function DeltaScry.OnAddOnLoaded(event, addonName)
+    if addonName ~= DeltaScry.name then return end
 
-  EM:UnregisterForEvent('GSY_LOADED',EVENT_ADD_ON_LOADED)
+    EM:UnregisterForEvent('DeltaScry_LOADED', EVENT_ADD_ON_LOADED)
   
-  GSY.Initialize()
+    DeltaScry.Initialize()
 end
 
-
-EM:RegisterForEvent('GSY_LOADED', EVENT_ADD_ON_LOADED, GSY.OnAddOnLoaded)
-
+EM:RegisterForEvent('DeltaScry_LOADED', EVENT_ADD_ON_LOADED, DeltaScry.OnAddOnLoaded)

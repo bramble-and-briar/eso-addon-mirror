@@ -18,26 +18,21 @@ DataCollection.nextSectionNumber = 1
 
 -- ESO SavedVariables persistence. Add `## SavedVariables: DataCollectionSavedVariables`
 -- to DataCollection.txt so this table is retained across /reloadui and relogs.
-DataCollectionSavedVariables = DataCollectionSavedVariables or {}
-local savedData = DataCollectionSavedVariables
-DataCollection.segments = savedData.segments or {}
-DataCollection.nextSectionNumber = savedData.nextSectionNumber or 1
+-- Saved variables are initialized with ESO's ZO_SavedVars API in
+-- OnAddonLoaded, following the same loading pattern as Riposte Tracker.
+-- Until that event fires, the addon uses empty in-memory tables.
+DataCollection.savedVariables = nil
 
 local function SavePersistentData()
-    -- Always write through the SavedVariables global itself. Reacquiring the
-    -- global here avoids retaining a stale table reference if ESO replaces it
-    -- during addon lifecycle transitions.
-    DataCollectionSavedVariables = DataCollectionSavedVariables or {}
-    savedData = DataCollectionSavedVariables
+    local savedData = DataCollection.savedVariables
+    if not savedData then return end
+
     savedData.segments = DataCollection.segments or {}
     savedData.nextSectionNumber = DataCollection.nextSectionNumber or 1
     savedData.currentSegment = DataCollection.currentSegment
 end
 
--- Snapshot the latest state when the player leaves the world (including
--- /reloadui). ESO serializes SavedVariables after the player-deactivated
--- lifecycle event; this is an additional final flush, not a replacement for
--- saving as recording events arrive.
+-- Final snapshot before ESO writes the SavedVariables file (including /reloadui).
 local function OnPlayerDeactivated()
     SavePersistentData()
 end
@@ -770,6 +765,81 @@ local DataCollectionPlayerAbilityBlacklist = {
         ["Hircine's Rage"] = true,
         ["Ulfsild's Contingency"] = true,
         ["Mender's Bond"] = true,
+        -- Additional names requested (alphabetical)
+        ["Arcane Engine Guardian"] = true,
+        ["Backstabber"] = true,
+        ["Battle Rush"] = true,
+        ["Bone Surge"] = true,
+        ["Bonus DMG"] = true,
+        ["Boon: The Thief"] = true,
+        ["Boon:The Thief"] = true,
+        ["Charged Lightning Cooldown"] = true,
+        ["Energy Orb"] = true,
+        ["Enlivening Overflow"] = true,
+        ["Exploitation"] = true,
+        ["Feeding Frenzy"] = true,
+        ["Fulminating Rune"] = true,
+        ["Gallop"] = true,
+        ["Grand Rejuvenation"] = true,
+        ["Grave Robber"] = true,
+        ["Healing Combustion"] = true,
+        ["Inner Beast"] = true,
+        ["Inner Rage"] = true,
+        ["Lava Foot Soup & Saltrice"] = true,
+        ["Light Attack (Energy Overload)"] = true,
+        ["Newlife Food: Reg S, Max S, So"] = true,
+        ["Ozezan's Plating"] = true,
+        ["Pearlescent Ward"] = true,
+        ["Practiced Incantation"] = true,
+        ["Radiate"] = true,
+        ["Recently Revived"] = true,
+        ["Revive (Death Dialog)"] = true,
+        ["Revive(Death Dialog)"] = true,
+        ["Robust Engine Guardian"] = true,
+        ["Robust Engine Guardian"] = true,
+        ["Roll Dodge Back"] = true,
+        ["Rune of Displacement"] = true,
+        ["Runebreak"] = true,
+        ["Synergy Cooldown"] = true,
+        ["Bannerman"] = true,
+        ["Bash"] = true,
+        ["Berserker"] = true,
+        ["Bound Armaments"] = true,
+        ["Break Free"] = true,
+        ["Calculated Defence"] = true,
+        ["Charging Banner"] = true,
+        ["Conduit"] = true,
+        ["Crowd Control Immunity"] = true,
+        ["Crystal Weaver"] = true,
+        ["Dodge Fatigue"] = true,
+        ["Font of Power"] = true,
+        ["Heavy Attack"] = true,
+        ["Heavy Attack Damage Bonus"] = true,
+        ["Heavy Weapons"] = true,
+        ["Hurricane Bonus Damage Stacks"] = true,
+        ["Hurricane Bonus Radius Stacks"] = true,
+        ["Immobilize Immunity"] = true,
+        ["Lucent Echoes"] = true,
+        ["Medium Armor Evasion"] = true,
+        ["Merciless Charge"] = true,
+        ["Minor Magickasteal"] = true,
+        ["Monolith 1 Recast Remover"] = true,
+        ["Monolith 2 Recast Remover"] = true,
+        ["Monolith 3 Recast Remover"] = true,
+        ["Monolith Linker 1"] = true,
+        ["Monolith Linker 2"] = true,
+        ["Monolith Linker 3"] = true,
+        ["Off Balance Immunity"] = true,
+        ["Off-Balance"] = true,
+        ["Player Pet Threat"] = true,
+        ["Powerful Assault"] = true,
+        ["Purify"] = true,
+        ["Reviving Barrier Heal"] = true,
+        ["Roaring Opportunist Cooldown"] = true,
+        ["Roll Dodge"] = true,
+        ["scaling off of the higher of your Weapon and SpellDamage"] = true,
+        ["Summon Charged Atronach"] = true,
+        ["Twin Blade and Blunt"] = true,
     }
 }
 
@@ -985,8 +1055,6 @@ local function OnCombatEvent(
     local segment = DataCollection.currentSegment
     if not segment then return end
     CaptureBossNames(segment, true)
-    -- Do not collect combat ability IDs when the target is a detected boss.
-    if targetName and segment.bossNames[targetName] then return end
     local part = GetCurrentPart(segment, abilityId, true)
     segment.totalCombatEvents = segment.totalCombatEvents + 1
     part.totalCombatEvents = part.totalCombatEvents + 1
@@ -1594,14 +1662,32 @@ local function OnAddonLoaded(eventCode, addonName)
     if addonName ~= DataCollection.name then return end
     EVENT_MANAGER:UnregisterForEvent(DataCollection.name, EVENT_ADD_ON_LOADED)
 
-    -- A /reloadui interrupts active event registration. Preserve the in-progress
-    -- section as a saved recording so its collected data remains printable.
+    -- Load persistent recordings using ESO's SavedVars API, as Riposte Tracker
+    -- does. The Journal reads DataCollection.segments, so restore that table
+    -- from the loaded SavedVariables before registering the Journal entry.
+    DataCollection.savedVariables = ZO_SavedVars:NewCharacterIdSettings(
+        "DataCollectionSavedVariables",
+        1,
+        "Recordings",
+        { segments = {}, nextSectionNumber = 1, currentSegment = nil },
+        GetUnitName("player")
+    )
+
+    local savedData = DataCollection.savedVariables
+    DataCollection.segments = savedData.segments or {}
+    DataCollection.nextSectionNumber = savedData.nextSectionNumber or 1
+
+    -- A reload can interrupt an active recording. Preserve its current data
+    -- as a completed section, then clear the active recording state.
     if savedData.currentSegment then
         DataCollection.segments[savedData.currentSegment.number] = savedData.currentSegment
         DataCollection.currentSegment = nil
         savedData.currentSegment = nil
-        savedData.segments = DataCollection.segments
+        SavePersistentData()
+    else
+        DataCollection.currentSegment = nil
     end
+
     DataCollection.active = false
     AddDataCollectionToJournal()
     PrintLine("Loaded. Type /dc start to begin recording Section 1.1 (up to 20 recordings; 100 unique combat IDs per part).")

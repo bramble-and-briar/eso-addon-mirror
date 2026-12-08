@@ -1,18 +1,29 @@
+CyrodiilMapLabelsAddon = CyrodiilMapLabelsAddon or {}
+local addon = CyrodiilMapLabelsAddon
+
+local _G = _G
+local GetString = GetString
+local LibAddonMenu2 = LibAddonMenu2
+local pairs = pairs
+local table_insert = table.insert
+local table_sort = table.sort
+
 -- Dynamically generate the alphabetized choices array cleanly outside the table
 local fontChoicesList = {}
-if CyrodiilMapLabelsFonts then
-    for displayName in pairs(CyrodiilMapLabelsFonts) do
-        table.insert(fontChoicesList, displayName)
+if addon.Fonts then
+    for displayName in pairs(addon.Fonts) do
+        table_insert(fontChoicesList, displayName)
     end
-    table.sort(fontChoicesList)
+    table_sort(fontChoicesList)
 else
     fontChoicesList = {"Standard Bold"}
 end
 
-function CyrodiilMapLabelsAddon.CreateSettingsMenu()
+function addon.CreateSettingsMenu()
     local lam = LibAddonMenu2
     if not lam then return end
-    local db = CyrodiilMapLabelsAddon.db
+    local db = addon.db
+    local defaults = addon.Defaults
 
     local prefix = "SI_CYRODIILMAPLABELS_"
 
@@ -21,7 +32,7 @@ function CyrodiilMapLabelsAddon.CreateSettingsMenu()
         name = "CyrodiilMapLabels",
         displayName = GetString(_G[prefix .. "title"]),
         author = "Neurowise & |c2046e5sshogrin|r",
-        version = CyrodiilMapLabelsAddon.version,
+        version = addon.version,
         registerForRefresh = true,
     }
 
@@ -37,10 +48,10 @@ function CyrodiilMapLabelsAddon.CreateSettingsMenu()
             end,
             setFunc = function(value) 
                 if value == GetString(_G[prefix .. "choiceShort"]) then db.datasetChoice = "Short Names" else db.datasetChoice = "Long Names" end
-                CyrodiilMapLabelsAddon.UpdateLabels() 
+                addon.UpdateLabels() 
             end,
             default = function()
-                if CyrodiilMapLabelsDefaults.datasetChoice == "Short Names" then return GetString(_G[prefix .. "choiceShort"]) end
+                if defaults.datasetChoice == "Short Names" then return GetString(_G[prefix .. "choiceShort"]) end
                 return GetString(_G[prefix .. "choiceLong"])
             end,
         },
@@ -49,25 +60,25 @@ function CyrodiilMapLabelsAddon.CreateSettingsMenu()
             name = GetString(_G[prefix .. "nameCheckbox"]),
             tooltip = GetString(_G[prefix .. "descCheckbox"]),
             getFunc = function() if db.useAllianceColors == nil then return true end return db.useAllianceColors end,
-            setFunc = function(value) db.useAllianceColors = value CyrodiilMapLabelsAddon.UpdateLabels() end,
-            default = CyrodiilMapLabelsDefaults.useAllianceColors,
+            setFunc = function(value) db.useAllianceColors = value addon.UpdateLabels() end,
+            default = defaults.useAllianceColors,
         },
-        [3] = {
+                [3] = {
             type = "colorpicker",
             name = GetString(_G[prefix .. "nameColor"]),
-            tooltip = Get_String and GetString(_G[prefix .. "descColor"]) or "Custom text color.",
+            tooltip = GetString(_G[prefix .. "descColor"]),
             getFunc = function() return db.fallbackR, db.fallbackG, db.fallbackB end,
-            setFunc = function(r, g, b) db.fallbackR, db.fallbackG, db.fallbackB = r, g, b CyrodiilMapLabelsAddon.UpdateLabels() end,
-            default = { r = CyrodiilMapLabelsDefaults.fallbackR, g = CyrodiilMapLabelsDefaults.fallbackG, b = CyrodiilMapLabelsDefaults.fallbackB },
+            setFunc = function(r, g, b) db.fallbackR, db.fallbackG, db.fallbackB = r, g, b addon.UpdateLabels() end,
+            default = { r = defaults.fallbackR, g = defaults.fallbackG, b = defaults.fallbackB },
         },
         [4] = {
             type = "slider",
             name = GetString(_G[prefix .. "nameSlider"]),
             tooltip = GetString(_G[prefix .. "descSlider"]),
             min = 0.5, max = 2.0, step = 0.1, decimals = 1,
-            getFunc = function() return db.fontScale or CyrodiilMapLabelsDefaults.fontScale end,
-            setFunc = function(value) db.fontScale = value CyrodiilMapLabelsAddon.UpdateLabels() end,
-            default = CyrodiilMapLabelsDefaults.fontScale,
+            getFunc = function() return db.fontScale or defaults.fontScale end,
+            setFunc = function(value) db.fontScale = value addon.UpdateLabels() end,
+            default = defaults.fontScale,
         },
         [5] = {
             type = "dropdown",
@@ -75,9 +86,9 @@ function CyrodiilMapLabelsAddon.CreateSettingsMenu()
             tooltip = "Choose the text style used for map labels.",
             choices = fontChoicesList,
             getFunc = function() 
-                if CyrodiilMapLabelsFonts then
-                    for displayName, internalName in pairs(CyrodiilMapLabelsFonts) do
-                        if internalName == (db.fontStyle or CyrodiilMapLabelsDefaults.fontStyle) then
+                if addon.Fonts then
+                    for displayName, internalName in pairs(addon.Fonts) do
+                        if internalName == (db.fontStyle or defaults.fontStyle) then
                             return displayName
                         end
                     end
@@ -85,12 +96,12 @@ function CyrodiilMapLabelsAddon.CreateSettingsMenu()
                 return "Standard Sans-Serif (BOLD)"
             end,
             setFunc = function(value) 
-                if CyrodiilMapLabelsFonts then
-                    db.fontStyle = CyrodiilMapLabelsFonts[value] or "EsoUI/Common/Fonts/Univers67.slug|14|soft-shadow-thick"
+                if addon.Fonts then
+                    db.fontStyle = addon.Fonts[value] or "EsoUI/Common/Fonts/Univers67.slug|14|soft-shadow-thick"
                 else
                     db.fontStyle = "EsoUI/Common/Fonts/Univers67.slug|14|soft-shadow-thick"
                 end
-                CyrodiilMapLabelsAddon.UpdateLabels() 
+                addon.UpdateLabels() 
             end,
             default = "Standard Sans-Serif (BOLD)",
         },

@@ -23,7 +23,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Tamriel Ambulance](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheInfiniti352/Tamriel-Ambulance__3124) | TheInfiniti352 | PC / Mac | 1.2.11 |
 | [Tamriel Calendar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/Tamriel-Calendar__4357) | Soul_Hagans | PC / Mac | 2.4.2 |
 | [Tamriel Chronos - Clock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gandalf/Tamriel-Chronos---Clock__3348) | Gandalf | PC / Mac | 20101 |
-| [Tamriel Coach Claude](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TitoDrew/Tamriel-Coach-Claude__5130) | TitoDrew | PC / Mac | 1.7.2 |
+| [Tamriel Coach Claude](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TitoDrew/Tamriel-Coach-Claude__5130) | TitoDrew | PC / Mac | 1.7.4 |
 | [Tamriel Collections - Archive Antiquities](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections---Archive-Antiquities__ce080e90-e198-4d6b-8b7e-19c933c02e6e) | MajesticMinxi | Console | — |
 | [Tamriel Collections - Archive Furnishing Plans](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections---Archive-Furnishing-Plans__8e8983cd-c304-4a89-b625-ec8c4560820d) | MajesticMinxi | Console | — |
 | [Tamriel Collections - Archive Lore Books](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections---Archive-Lore-Books__47c3cdf6-2b6c-4ace-99f9-f4c57bf852a3) | MajesticMinxi | Console | — |
@@ -195,6 +195,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Trade Skills](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Necis/Trade-Skills__6062f2e4-8b5a-48e5-9327-cf8de18eb5e5) | Necis | Console | — |
 | [Trade Skills](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thurderan/Trade-Skills__4232) | Thurderan | PC / Mac | 8.1 |
 | [TradeQR](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RereRongonui/TradeQR__46afefc4-e422-4c9f-a163-3b7ed6c11a84) | RereRongonui | Console | — |
+| [Trader Inquest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scribe_Rob/Trader-Inquest__076230ad-120d-4d3c-9186-28addeaad32c) | Scribe_Rob | Console | — |
 | [TraderFilter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wh0c4r35ab0utth15/TraderFilter__44df98e8-01a5-48d2-903d-41d3516f3289) | wh0c4r35ab0utth15 | Console | — |
 | [TradesMan](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Argusus/TradesMan__842) | Argusus | PC / Mac | 2.1b |
 | [Traduzione Italiana ESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Muflonebarbuto/Traduzione-Italiana-ESO__4271) | Muflonebarbuto | PC / Mac | 2.0.1 |
@@ -219,6 +220,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Traveller - Fast Travel Redesigned](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/patrick_smyth/Traveller---Fast-Travel-Redesigned__1744) | patrick_smyth | PC / Mac | 0.1.0 |
 | [Treasure Map Listings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FusionLord/Treasure-Map-Listings__3570) | FusionLord | PC / Mac | v4 |
 | [Trest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Trest__74e3cf1b-47f3-44c7-ac72-290efc19e8f3) | FiNk3F13 | Console | — |
+| [Trial Alerts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Trial-Alerts__33dade9d-fea9-47fc-a90d-9c52b2a21a1b) | codeWarrior82 | Console | — |
 | [Trial Completion Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Trial-Completion-Counter__3186) | MrPikPik | PC / Mac | 1.5 |
 | [Trial Recorder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BMGxSancho/Trial-Recorder__62be4a00-fcc8-465b-a269-616f2b5c1134) | BMGxSancho | Console | — |
 | [Trials & Arenas Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Trials-Arenas-Tracker__49b41fa8-a5b3-4249-ae8d-44d7381651f4) | Eldibabalo | Console | — |

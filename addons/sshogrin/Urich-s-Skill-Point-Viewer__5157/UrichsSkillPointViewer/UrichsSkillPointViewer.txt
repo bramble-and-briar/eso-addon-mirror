@@ -6,8 +6,8 @@
 
 ## Title: Urich's Skill Point Viewer
 ## APIVersion: 101051 101052
-## Version: 1.0.0
+## Version: 1.0.1
 ## Author: |c2046e5sshogrin|r
-## DependsOn: USPF
+## DependsOn: USPF>=70504
 ## OptionalDependsOn:
 ## Description: Standalone Windows desktop viewer for Urich's Skill Point Finder. Run UrichsSkillPointViewer.exe inside this folder.

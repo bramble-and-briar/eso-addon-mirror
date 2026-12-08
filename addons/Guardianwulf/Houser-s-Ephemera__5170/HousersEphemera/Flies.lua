@@ -300,15 +300,10 @@ local function draw()
 end
 
 ---------------------------------------------------------------- commands
-local mainSlash = SLASH_COMMANDS["/ephemera"]
-SLASH_COMMANDS["/ephemera"] = function(arg)
-    local cmd, rest = zo_strtrim(arg or ""):match("^(%S*)%s*(.-)$")
-    if zo_strlower(cmd or "") == "flies" then
-        forceScatter = true
-        say("Shoo!")
-        return
-    end
-    return mainSlash(arg)
+HE.SUBCOMMANDS = HE.SUBCOMMANDS or {}
+HE.SUBCOMMANDS.flies = function()             -- /ephemera flies (the main file registers /ephemera itself)
+    forceScatter = true
+    say("Shoo!")
 end
 
 EVENT_MANAGER:RegisterForEvent("HousersEphemeraFlies", EVENT_ADD_ON_LOADED, function(_, addon)

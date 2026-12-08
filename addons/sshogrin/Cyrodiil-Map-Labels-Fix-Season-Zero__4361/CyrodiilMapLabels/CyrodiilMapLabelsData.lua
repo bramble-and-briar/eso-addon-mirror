@@ -1,6 +1,9 @@
+CyrodiilMapLabelsAddon = CyrodiilMapLabelsAddon or {}
+local addon = CyrodiilMapLabelsAddon
+
 -- CyrodiilMapLabelsData.lua
 
-CyrodiilMapLabelsData = {
+addon.Data = {
     {name = "Fort Warden", x = 0.232, y = 0.180, keepId = 3},
     {name = "Fort Glademist", x = 0.275, y = 0.281, keepId = 5},
     {name = "Fort Rayles", x = 0.172, y = 0.330, keepId = 4},
@@ -36,7 +39,7 @@ CyrodiilMapLabelsData = {
     {name = "Gate of Mnem", x = 0.602, y = 0.814, keepId = 125},
 }
 
-CyrodiilMapLabelsDataShort = {
+addon.DataShort = {
     {name = "Warden", x = 0.232, y = 0.180, keepId = 3},
     {name = "Glademist", x = 0.275, y = 0.281, keepId = 5},
     {name = "Rayles", x = 0.172, y = 0.330, keepId = 4},

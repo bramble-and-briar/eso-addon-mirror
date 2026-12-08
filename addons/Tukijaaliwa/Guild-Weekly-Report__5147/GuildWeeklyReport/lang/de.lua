@@ -215,6 +215,15 @@ local strings = {
     BID_RULES = "Auswertung: höchstes Gebot zuerst, bei Gleichstand das früher abgegebene. Sobald ein Gebot erfolgreich ist, "
         .. "werden die übrigen nicht mehr ausgewertet (\"Nicht ausgewertet\" heißt: unbekannt, ob es gereicht hätte).",
 
+    -- trader bid dialog
+    KIOSK_INFO_TITLE = "Eure Gebote auf %s",
+    KIOSK_INFO_NOT_COLLECTED = "Für diese Gilde werden keine Daten gesammelt (siehe Einstellungen).",
+    KIOSK_INFO_NONE = "Diese Gilde hat noch nie auf diesen Händler geboten.",
+    KIOSK_INFO_LAST = "Letztes Gebot: %s am %s - %s",
+    KIOSK_INFO_MAX_LOST = "Höchstes überbotenes Gebot: %s",
+    KIOSK_INFO_WON_FOR = "Ersteigert für: %s",
+    KIOSK_INFO_COUNTS = "%d Gebote: %d erfolgreich, %d überboten, %d nicht ausgewertet",
+
     -- settings
     SETTINGS_GUILDS = "Gilden",
     SETTINGS_GUILDS_DESCRIPTION = "Automatisch = Gilden mit eigenem Händler-Privileg, in denen du die Nachricht des Tages ändern darfst. "

@@ -1,0 +1,101 @@
+<GuiXml>
+    <Controls>
+        <!-- Icono de runa junto a su nombre (mismo tamaño que los rasgos de la fila de reactivo de alquimia) -->
+        <Texture name="EnchantingFavoriteGlyphs_RuneIcon" virtual="true">
+            <Dimensions x="32" y="32" />
+        </Texture>
+
+        <!-- Etiqueta de una fila: recibe el ratón para poder mostrar el texto completo si está cortado,
+             y reenvía los eventos a la fila para que el resaltado y el clic sigan funcionando -->
+        <Label name="EnchantingFavoriteGlyphs_RowLabel" mouseEnabled="true" wrapMode="ELLIPSIS" maxLineCount="1" virtual="true">
+            <OnMouseEnter>
+                EnchantingFavoriteGlyphs.OnFavoriteRowMouseEnter(self:GetParent(), self)
+            </OnMouseEnter>
+
+            <OnMouseExit>
+                EnchantingFavoriteGlyphs.OnFavoriteRowMouseExit(self:GetParent())
+            </OnMouseExit>
+
+            <OnMouseUp>
+                EnchantingFavoriteGlyphs.OnFavoriteRowMouseUp(self:GetParent(), button, upInside)
+            </OnMouseUp>
+        </Label>
+
+        <!-- Etiqueta de runa con icono a la izquierda -->
+        <Label name="EnchantingFavoriteGlyphs_RuneLabel" inherits="EnchantingFavoriteGlyphs_RowLabel" font="ZoFontWinH4" virtual="true">
+            <Dimensions x="170" y="20" />
+
+            <OnInitialized>
+                self.icon = self:GetNamedChild("Icon")
+            </OnInitialized>
+
+            <Controls>
+                <Texture name="$(parent)Icon" inherits="EnchantingFavoriteGlyphs_RuneIcon">
+                    <Anchor point="RIGHT" relativePoint="LEFT" offsetX="-5" />
+                </Texture>
+            </Controls>
+        </Label>
+
+        <!-- Fila de glifo favorito: nombre arriba y las tres runas en una línea debajo
+             (potencia, esencia, aspecto: el orden de las ranuras) -->
+        <Control name="EnchantingFavoriteGlyphs_Row" mouseEnabled="true" virtual="true">
+            <Dimensions x="392" y="90" />
+
+            <OnInitialized>
+                self.highlight = self:GetNamedChild("Highlight")
+                self.icon = self:GetNamedChild("Icon")
+                self.name = self:GetNamedChild("Name")
+                self.runeLabels = {
+                    self:GetNamedChild("Rune1"),
+                    self:GetNamedChild("Rune2"),
+                    self:GetNamedChild("Rune3"),
+                }
+            </OnInitialized>
+
+            <OnMouseEnter>
+                EnchantingFavoriteGlyphs.OnFavoriteRowMouseEnter(self)
+            </OnMouseEnter>
+
+            <OnMouseExit>
+                EnchantingFavoriteGlyphs.OnFavoriteRowMouseExit(self)
+            </OnMouseExit>
+
+            <OnMouseUp>
+                EnchantingFavoriteGlyphs.OnFavoriteRowMouseUp(self, button, upInside)
+            </OnMouseUp>
+
+            <Controls>
+                <Texture name="$(parent)Highlight" textureFile="EsoUI/Art/Miscellaneous/listItem_selectedHighlight.dds" hidden="true">
+                    <AnchorFill />
+                    <TextureCoords left="0" right="1" top="0" bottom=".625" />
+                </Texture>
+
+                <Texture name="$(parent)Icon">
+                    <Dimensions x="40" y="40" />
+                    <Anchor point="CENTER" relativePoint="TOPLEFT" offsetX="70" offsetY="45" />
+                </Texture>
+
+                <Label name="$(parent)Name" inherits="EnchantingFavoriteGlyphs_RowLabel" font="ZoFontGameShadow">
+                    <Dimensions x="400" />
+                    <Anchor point="TOPLEFT" offsetX="110" offsetY="15" />
+                </Label>
+
+                <!-- Potencia (el icono queda a la izquierda de cada etiqueta) -->
+                <Label name="$(parent)Rune1" inherits="EnchantingFavoriteGlyphs_RuneLabel">
+                    <Dimensions x="100" y="20" />
+                    <Anchor point="TOPLEFT" offsetX="147" offsetY="54" />
+                </Label>
+                <!-- Esencia -->
+                <Label name="$(parent)Rune2" inherits="EnchantingFavoriteGlyphs_RuneLabel">
+                    <Dimensions x="100" y="20" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Rune1" relativePoint="RIGHT" offsetX="42" />
+                </Label>
+                <!-- Aspecto -->
+                <Label name="$(parent)Rune3" inherits="EnchantingFavoriteGlyphs_RuneLabel">
+                    <Dimensions x="100" y="20" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Rune2" relativePoint="RIGHT" offsetX="42" />
+                </Label>
+            </Controls>
+        </Control>
+    </Controls>
+</GuiXml>

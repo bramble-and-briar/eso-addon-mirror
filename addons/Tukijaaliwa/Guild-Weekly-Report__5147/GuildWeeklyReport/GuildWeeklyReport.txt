@@ -1,11 +1,11 @@
 ## Title: Guild Weekly Report
 ## Author: gboeer
-## Version: 1.1.0
-## AddOnVersion: 110
+## Version: 1.2.0
+## AddOnVersion: 120
 ## APIVersion: 101051 101052
 ## Description: Weekly statistics for trading guilds (sales, tax, donations, trader cost and bids, guild bank value) and a generator for the weekly guild message.
 ## SavedVariables: GuildWeeklyReport_SV
-## DependsOn: LibGuildWeekStats>=110 LibAddonMenu-2.0>=43
+## DependsOn: LibGuildWeekStats>=120 LibAddonMenu-2.0>=43
 
 lang/en.lua
 lang/$(language).lua
@@ -15,6 +15,7 @@ Main.lua
 Window.lua
 BidWindow.lua
 Export.lua
+KioskBidInfo.lua
 Settings.lua
 bindings.xml
 

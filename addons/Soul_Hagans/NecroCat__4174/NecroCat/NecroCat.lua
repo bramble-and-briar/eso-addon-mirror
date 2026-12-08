@@ -2530,7 +2530,7 @@ local function GetAccountWideCurrency(curtId, curt)
     if not sv then return 0 end
 
     -- 1. Чисто аккаунтные валюты (Архивные фортуны, Торговые слитки)
-    if curt == (CURT_TRADE_BARS or 9) or curt == (CURT_ARCHIVAL_FORTUNES or 12) or curt == (CURT_UNDAUNTED_EMBLEMS or 18) then
+    if curt == (CURT_TRADE_BARS or 9) or curt == (CURT_ARCHIVAL_FORTUNES or 12) or curt == CURT_UNDAUNTED_CRESTS then
         return GetCurrencyAmount(curt, CURRENCY_LOCATION_ACCOUNT or 3) or 0
     end
 
@@ -2649,7 +2649,7 @@ function NC.UpdateCurrencyTrackerUI()
     if not sv then return end
 
     NC.CurrencyTrackerFrame:SetMovable(sv.currencyTrackerUnlocked)
-    NC.CurrencyTrackerFrame:SetMouseEnabled(sv.currencyTrackerUnlocked)
+    NC.CurrencyTrackerFrame:SetMouseEnabled(true)
     if NC.CurrencyTrackerPreview then
         NC.CurrencyTrackerPreview:SetHidden(not sv.currencyTrackerUnlocked)
     end
@@ -2736,7 +2736,7 @@ function NC.UpdateCurrencyTracker()
         local defs = {
             { id = "gold",    curt = CURT_MONEY,                    opt = "currencyShowGold",    pvp = false, arc = false },
             { id = "bars",    curt = CURT_TRADE_BARS or 9,          opt = "currencyShowBars",    pvp = false, arc = false },
-            { id = "emblems", curt = CURT_UNDAUNTED_EMBLEMS or 18, opt = "currencyShowEmblems", pvp = false, arc = false },
+            { id = "emblems", curt = CURT_UNDAUNTED_CRESTS,         opt = "currencyShowEmblems", pvp = false, arc = false },
             { id = "ap",      curt = CURT_ALLIANCE_POINTS,          opt = "currencyShowAP",      pvp = true,  arc = false },
             { id = "telvar",  curt = CURT_TELVAR_STONES,            opt = "currencyShowTelVar",  pvp = true,  arc = false },
             { id = "archive", curt = CURT_ARCHIVAL_FORTUNES or 12,  opt = "currencyShowArchive", pvp = false, arc = true },
@@ -2851,7 +2851,15 @@ function NC.CreateCurrencyTrackerUI()
         frame:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
     end
     frame:SetMovable(sv and sv.currencyTrackerUnlocked)
-    frame:SetMouseEnabled(sv and sv.currencyTrackerUnlocked)
+    frame:SetMouseEnabled(true)
+
+    frame:SetHandler("OnMouseUp", function(_, button)
+        if button == MOUSE_BUTTON_INDEX_LEFT and NC.savedVars and not NC.savedVars.currencyTrackerUnlocked then
+            if NC.Finance and NC.Finance.ToggleWindow then
+                NC.Finance.ToggleWindow()
+            end
+        end
+    end)
     frame:SetClampedToScreen(true)
     frame:SetHidden(true)
 
@@ -3235,6 +3243,11 @@ function NC.UpdateSpeedrunHudUI()
     local sv = NC.savedVars
     if not sv then return end
 
+    if NC.SpeedrunBG then
+        local alpha = (sv.speedrunHudBgAlpha ~= nil and sv.speedrunHudBgAlpha or 55) / 100
+        NC.SpeedrunBG:SetCenterColor(0, 0, 0, alpha)
+    end
+
     local unlocked = sv.speedrunHudUnlocked
     NC.SpeedrunFrame:SetMovable(unlocked)
     NC.SpeedrunFrame:SetMouseEnabled(unlocked)
@@ -3347,6 +3360,7 @@ function NC.CreateSpeedrunHudUI()
     end)
 
     NC.SpeedrunFrame      = frame
+    NC.SpeedrunBG         = bg
     NC.SpeedrunTimerLabel = timerLabel
     NC.SpeedrunFragment   = ZO_SimpleSceneFragment:New(frame)
 
@@ -5124,6 +5138,7 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
         speedrunHudEnabled       = false,
         speedrunHudUnlocked      = false,
         speedrunHudVetOnly       = true,
+        speedrunHudBgAlpha       = 55,
         dungeonStartTimeStamp    = 0,
         dungeonStartZoneId       = 0,
 
@@ -5158,6 +5173,22 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
         currencyDailyDate           = "",
         currencyDailyStarts         = {},
         housePlacedCounts           = {},
+
+        -- Модуль: Таймеры отката боссов
+        bossTimersEnabled           = false,
+        bossTimersUnlocked          = false,
+        bossTimersBgAlpha           = 60,
+        activeBossTimers            = {},
+
+        -- Модуль: История группы
+        groupHistoryEnabled         = false,
+        groupHistory                = {},
+
+        -- Модуль: Бухгалтерия золота
+        financeTrackerEnabled       = false,
+        financeDailyDate            = 0,
+        financeToday                = {},
+        financeHistory              = {},
     }, GetWorldName())
 
     -- Бесшовная миграция старой настройки банка со слота на ID
@@ -5326,11 +5357,6 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
         end
     end)
 
-    EVENT_MANAGER:RegisterForEvent(NC.name .. "_GroupDungeonCombat", EVENT_UNIT_COMBAT_STATE_CHANGED, function(eventCode, unitTag, inCombat)
-        if inCombat and (unitTag == "player" or string.find(unitTag, "^group")) then
-            StartDungeonTimerIfReady(false)
-        end
-    end)
 
     -- 2. Старт по переходу в подзону (принудительный старт: Бастион, Ущелье Запаха Крови и т.д.)
     EVENT_MANAGER:RegisterForEvent(NC.name .. "_DungeonSubzone", EVENT_ZONE_CHANGED, function(eventCode, zoneName, subZoneName, newSubzone, zoneId, subZoneId)
@@ -5345,7 +5371,7 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
     EVENT_MANAGER:RegisterForEvent(NC.name .. "_UnhallowedGraveHook", EVENT_COMBAT_EVENT, function()
         StartDungeonTimerIfReady(true)
     end)
-    EVENT_MANAGER:AddFilterForEvent(NC.name .. "_UnhallowedGraveHook", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 131774, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_GAINED)
+    EVENT_MANAGER:AddFilterForEvent(NC.name .. "_UnhallowedGraveHook", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 131774)
 
     -- Сброс таймера только при выходе из данжа в другую зону
     EVENT_MANAGER:RegisterForEvent(NC.name .. "_DungeonZoneChange", EVENT_PLAYER_ACTIVATED, function()
@@ -5362,23 +5388,21 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
     end)
 
     -- Отслеживание изменений баффов и дебаффов игрока
-    EVENT_MANAGER:RegisterForEvent(NC.name .. "_BuffsChanged", EVENT_EFFECT_CHANGED, function()
+    local function OnPlayerBuffsChanged()
         if NC.UpdateLongBuffs then NC.UpdateLongBuffs() end
         if NC.UpdateShortBuffs then NC.UpdateShortBuffs() end
         if NC.UpdatePlayerDebuffs then NC.UpdatePlayerDebuffs() end
         if NC.UpdateFoodReminder then NC.UpdateFoodReminder() end
-    end)
-    EVENT_MANAGER:AddFilterForEvent(NC.name .. "_BuffsChanged", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    end
+    EVENT_MANAGER:RegisterForEvent(NC.name .. "_BuffsChanged", EVENT_EFFECT_CHANGED, OnPlayerBuffsChanged)
     EVENT_MANAGER:AddFilterForEvent(NC.name .. "_BuffsChanged", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
 
     -- Отслеживание наведения прицела и дебаффов на цели
     EVENT_MANAGER:RegisterForEvent(NC.name .. "_TargetChanged", EVENT_RETICLE_TARGET_CHANGED, function()
         if NC.UpdateTargetDebuffs then NC.UpdateTargetDebuffs() end
     end)
-    EVENT_MANAGER:RegisterForEvent(NC.name .. "_TargetBuffsChanged", EVENT_EFFECT_CHANGED, function(eventCode, changeType, effectSlot, effectName, unitTag)
-        if unitTag == "reticleover" and NC.UpdateTargetDebuffs then
-            NC.UpdateTargetDebuffs()
-        end
+    EVENT_MANAGER:RegisterForEvent(NC.name .. "_TargetBuffsChanged", EVENT_EFFECT_CHANGED, function()
+        if NC.UpdateTargetDebuffs then NC.UpdateTargetDebuffs() end
     end)
     EVENT_MANAGER:AddFilterForEvent(NC.name .. "_TargetBuffsChanged", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "reticleover")
 
@@ -6199,6 +6223,9 @@ function NC.RegisterSlashCommands()
         NC.InitHarvestMap()
         NC.InitGuildHome()
         NC.InitFrameBoss()
+        NC.InitBossTimers()
+        NC.InitGroupHistory()
+        NC.InitFinance()
         NC.InitFrameTarget()
         NC.InitCompanionFrames()
         NC.InitSettings()

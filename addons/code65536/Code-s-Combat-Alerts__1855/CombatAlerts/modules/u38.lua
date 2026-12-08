@@ -305,7 +305,7 @@ function Module:ProcessCombatEvents( result, isError, abilityName, abilityGraphi
 		})
 		CA1.Alert(nil, LCA.GetAbilityName(abilityId), 0xFF6600FF, SOUNDS.CHAMPION_POINTS_COMMITTED, 1500)
 	elseif (result == ACTION_RESULT_BEGIN and DATA.charge[abilityId]) then
-		if (DATA.charge[abilityId] == 1 and GetUnitName("boss1") ~= "") then
+		if (DATA.charge[abilityId] == 1 and DoesUnitExist("boss1")) then
 			local _, name = LCA.IdentifyGroupUnitIdWithRole(targetUnitId, true)
 			CA1.Alert(nil, string.format("%s (%s)", LCA.GetAbilityName(abilityId), name), 0xFF00FFFF, nil, 1500)
 		else

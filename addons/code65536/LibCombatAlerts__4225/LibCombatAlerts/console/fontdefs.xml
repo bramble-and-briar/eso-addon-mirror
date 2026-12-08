@@ -1,5 +1,6 @@
 <GuiXml>
-	<Font name="LcaFontTinyBold" font="$(GAMEPAD_BOLD_FONT)|$(GP_18)|soft-shadow-thin" />
+	<Font name="LcaFontTiny" font="$(MEDIUM_FONT)|$(KB_14)|thick-outline" />
+	<Font name="LcaFontTinyBold" font="$(BOLD_FONT)|$(KB_14)|thick-outline" />
 	<Font name="LcaFontSmall" font="$(GAMEPAD_MEDIUM_FONT)|$(GP_20)|thick-outline" />
 	<Font name="LcaFontSmallBold" font="$(GAMEPAD_BOLD_FONT)|$(GP_20)|thick-outline" />
 	<Font name="LcaFontMedium" font="$(GAMEPAD_MEDIUM_FONT)|$(GP_34)|thick-outline" />

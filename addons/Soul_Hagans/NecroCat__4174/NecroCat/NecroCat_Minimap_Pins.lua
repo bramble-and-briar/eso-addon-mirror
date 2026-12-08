@@ -1277,7 +1277,7 @@ function NC.InitMinimapPins()
         end
     end)
 
-    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function()
+    local function OnInventorySlotUpdate()
         EVENT_MANAGER:UnregisterForUpdate("NecroCat_Minimap_InvDebounce")
         EVENT_MANAGER:RegisterForUpdate("NecroCat_Minimap_InvDebounce", 250, function()
             EVENT_MANAGER:UnregisterForUpdate("NecroCat_Minimap_InvDebounce")
@@ -1289,17 +1289,14 @@ function NC.InitMinimapPins()
                 minimap.UpdatePlayerPosition(true)
             end
         end)
-    end)
+    end
+    EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnInventorySlotUpdate)
     EVENT_MANAGER:AddFilterForEvent("NecroCat_Minimap_InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
 
-    if WORLD_MAP_QUEST_BREADCRUMBS then
-        WORLD_MAP_QUEST_BREADCRUMBS:RegisterCallback("QuestAvailable", OnQuestStateChanged)
-        WORLD_MAP_QUEST_BREADCRUMBS:RegisterCallback("QuestRemoved", OnQuestStateChanged)
-    end
+    WORLD_MAP_QUEST_BREADCRUMBS:RegisterCallback("QuestAvailable", OnQuestStateChanged)
+    WORLD_MAP_QUEST_BREADCRUMBS:RegisterCallback("QuestRemoved", OnQuestStateChanged)
 
-    if FOCUSED_QUEST_TRACKER then
-        FOCUSED_QUEST_TRACKER:RegisterCallback("QuestTrackerAssistStateChanged", OnQuestStateChanged)
-    end
+    FOCUSED_QUEST_TRACKER:RegisterCallback("QuestTrackerAssistStateChanged", OnQuestStateChanged)
 
     EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_QuestAdv", EVENT_QUEST_ADVANCED, OnQuestStateChanged)
     EVENT_MANAGER:RegisterForEvent("NecroCat_Minimap_QuestCond", EVENT_QUEST_CONDITION_COUNTER_CHANGED, OnQuestStateChanged)

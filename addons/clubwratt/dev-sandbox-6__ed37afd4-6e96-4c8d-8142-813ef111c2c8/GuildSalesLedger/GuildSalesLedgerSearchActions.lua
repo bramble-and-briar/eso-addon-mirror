@@ -51,6 +51,7 @@ local LOG_SEARCHES = 100        -- pages of searches logged a UI load; a shoppin
 local state = "not set up yet"
 local visit = nil               -- the search whose pages are coming in (see Capture)
 local index = nil               -- the scan read against, its items and sellers by key and name: { record, items, sellers }
+local apartIndex = nil          -- the same of the scan stopped early that Resume Scan takes up (JudgeApart)
 local last = nil                -- what the search in hand has told so far, for Summary: { name, text, cover, noCover, stayed, gone, new, why, scanAt }
 local logged = 0
 
@@ -136,6 +137,21 @@ local function Capture(search, guildId, late)
     return created
 end
 
+---What the Browse tab's filters are set to now, before any search is made with them (ScanActions'
+---Scan Trader there: a scan is of the whole store, so it is made only where nothing is set).
+---@return string|nil the filters as words; nil where none is set; "filters not read" where they could not be read
+function Search.FiltersSet()
+    local search, guildId = TraderSearch(), Scan.TraderGuild()
+    if not search or not guildId then
+        return "filters not read"
+    end
+    local ok, created = pcall(Capture, search, guildId, false)
+    if not ok or type(created) ~= "table" then
+        return "filters not read"
+    end
+    return created.filtered and created.text or nil
+end
+
 ---The names the search text stands for: the game matched the text to item names and searches by those.
 ---@param search table
 local function ReadNames(search)
@@ -196,7 +212,7 @@ end
 ---@param record GuildSalesLedgerTrader
 ---@return table index the scan's items by key and sellers by name, made once a scan and kept in step as listings are added
 local function IndexOf(record)
-    -- (A scan the conversion replaced is another record: read again. ScanUtils.ItemCount, either form.)
+    -- (A scan replaced is another record: read again. ScanUtils.ItemCount, either form.)
     if index and index.record == record and index.count == GSL.ScanUtils.ItemCount(record) then
         return index
     end
@@ -208,9 +224,11 @@ end
 ---Whether an item of the scan passes the search's filters, asked once a search.
 ---@param record GuildSalesLedgerTrader
 ---@param item integer its place in the scan's item list
+---@param cache table|nil what is known of the scan's items so far; visit.pass, the scan kept's, where none is given
 ---@return boolean
-local function Passes(record, item)
-    local known = visit.pass[item]
+local function Passes(record, item, cache)
+    cache = cache or visit.pass
+    local known = cache[item]
     if known ~= nil then
         return known
     end
@@ -235,7 +253,7 @@ local function Passes(record, item)
             end
         end
     end
-    visit.pass[item] = passed
+    cache[item] = passed
     return passed
 end
 
@@ -268,6 +286,70 @@ local function SelfCheck(rows, items)
             end
         end
     end
+end
+
+---The results read so far against the scan of the trader stopped early that Resume Scan takes up
+---(Scan.StoppedApart), where it is not the scan kept: a listing of its pages the results lack
+---leaves it, or the scan taken up brings it back once it ends. The scan kept says nothing of a
+---listing posted since it was read, so Scan.Went cannot take that one out (the owner, 2026-12-07:
+---an Unidentified Jewelry Crafter Survey Report at 400, read by the scan stopped for the search,
+---was not among the search's results, and was in the Market again once Resume Scan had ended).
+---@param guildId integer
+---@param cover table|nil what the results cover (SearchUtils.Coverage)
+---@param now integer
+---@return integer|nil taken how many left it; nil where no such scan is held or nothing is judged
+local function JudgeApart(guildId, cover, now)
+    local apart = Scan.StoppedApart(guildId)
+    if not apart or not cover or visit.why then
+        return nil
+    end
+    if visit.apart ~= apart then
+        visit.apart, visit.passApart = apart, {}
+    end
+    if not apartIndex or apartIndex.record ~= apart or apartIndex.count ~= GSL.ScanUtils.ItemCount(apart) then
+        local items, sellers = Scan.IndexOf(apart)
+        apartIndex = { record = apart, items = items, sellers = sellers, count = GSL.ScanUtils.ItemCount(apart) }
+    end
+    -- Copies of the rows: the scan kept's judging marks the rows themselves (used, known).
+    local rowsByItem = {}
+    for _, entry in pairs(visit.pages) do
+        for _, row in ipairs(entry.rows) do
+            local item = apartIndex.items[row.key]
+            if item then
+                local sellers = apartIndex.sellers
+                local list_ = rowsByItem[item]
+                if not list_ then
+                    list_ = {}
+                    rowsByItem[item] = list_
+                end
+                list_[#list_ + 1] = { stack = row.stack, price = row.price, sellerName = row.sellerName,
+                    seller = row.sellerName and (sellers[row.sellerName] or sellers[GSL.ScanUtils.PackName(row.sellerName)] or -1) or 0 }
+            end
+        end
+    end
+    local gone = SearchUtils.Compare(apart.blocks, rowsByItem, cover, visit.spec, now, function(item)
+        return Passes(apart, item, visit.passApart)
+    end, GSL.ScanUtils.IsPacked(apart) and apart.t0 or nil)
+    -- Kept with the listings that went as the scan kept's are (TakePage): a cheaper listing of the
+    -- item among the results, or its seller's own in a listing this scan does not hold, says it
+    -- likely did not sell.
+    local taken = 0
+    for _, listing in ipairs(gone) do
+        local cheaper, reposted = false, false
+        local sellerName = GSL.ScanUtils.SellerName(apart, listing.seller)
+        for _, row in ipairs(rowsByItem[listing.item] or {}) do
+            if row.price / row.stack < listing.price / listing.stack then
+                cheaper = true
+            end
+            if not row.used and sellerName and row.sellerName and (row.sellerName == sellerName or GSL.ScanUtils.PackName(row.sellerName) == sellerName) then
+                reposted = true
+            end
+        end
+        if Scan.WentApart(guildId, listing, cheaper, reposted) then
+            taken = taken + 1
+        end
+    end
+    return taken
 end
 
 ---The page the results list has just taken in, read against the scan kept of the trader.
@@ -383,6 +465,7 @@ local function TakePage()
             went = went + 1
         end
     end
+    local apartWent = JudgeApart(guildId, cover, now)
     local added = Scan.Add(guildId, fresh, held_.items, held_.sellers)
     held_.count = GSL.ScanUtils.ItemCount(record)
     -- The listings of the scan this page showed again were seen now (Scan.Found; the new ones
@@ -408,7 +491,8 @@ local function TakePage()
         local spec = visit.spec
         GSL.Log("search at %s (%d): %s; page %d%s, %d row(s): %d of the scan's among the results so far, %d new added; %s; %s; %d item(s) asked about, %d ms%s%s%s", last.name, guildId, visit.text,
             pageNumber + 1, more and "" or " (the last)", #rows, stayed, added, SearchUtils.CoverText(cover, noCover),
-            visit.why and ("nothing called gone: " .. visit.why) or GSL.Fmt("%d gone (taken out of the scan of %s)", went, GSL.QueryUtils.Ago(now - (record.at or now))),
+            visit.why and ("nothing called gone: " .. visit.why) or (GSL.Fmt("%d gone (taken out of the scan of %s)", went, GSL.QueryUtils.Ago(now - (record.at or now)))
+                .. (apartWent and GSL.Fmt(", %d out of the scan stopped early", apartWent) or "")),
             visit.asked, GetGameTimeMilliseconds() - startedMs,
             spec.name and GSL.Fmt("; the text stands for %s name(s), the first \"%s\"", tostring(visit.nameCount), tostring(visit.nameSample)) or "",
             (spec.priceMin or spec.priceMax) and GSL.Fmt("; of the rows %d are inside the price range by the stack's price, %d by the price for one", visit.byStack or 0, visit.byOne or 0) or "",
@@ -479,7 +563,7 @@ local function OnState(searchState, outcome)
 end
 
 local function OnClose()
-    visit, index = nil, nil
+    visit, index, apartIndex = nil, nil, nil
 end
 
 ---Hear the trader's searches. Once, when the add-on is set up.

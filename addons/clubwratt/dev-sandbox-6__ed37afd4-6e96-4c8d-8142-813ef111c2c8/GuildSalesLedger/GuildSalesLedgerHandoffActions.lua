@@ -6,8 +6,13 @@
 -- for me to select an item. It searches the guild trader and shows me the guild trader listing
 -- so that I can buy the item."
 --
--- One button on a row of the Market table while it is up inside a trader's scene (the third face
--- button: Search Trader). The search is the game's own Search From Item, the button a trader's
+-- Through 0.49.0 one button on a row of the Market table while it was up inside a trader's scene (the third face
+-- button pressed: Search Trader; "At <guild>" on a row of another trader's listing). The button is gone (James,
+-- 2026-12-07, of 0.49.0: "I do think you should remove the regular triangle press because we're not going to need that
+-- anymore. Also, it sometimes shows the wrong trader name and stuff like that, like we're not even at the kiosk, so
+-- remove the regular triangle press for now."): the row's Buy (the same button held, BuyActions) begins this search
+-- itself for a listing whose id no page of the visit showed (Handoff.Begin with its onShown), and the shortlist begins
+-- it at the trader that holds a marked item. The search is the game's own Search From Item, the button a trader's
 -- results have themselves (tradinghouse_browseresults_gamepad.lua:385-399, tradinghouse_gamepad.lua
 -- :623-628): TRADING_HOUSE_SEARCH:LoadSearchItem(link), which puts the item's exact name into the
 -- trader's filters, then TRADING_HOUSE_GAMEPAD:EnterBrowseResults(), the Browse tab's own Search.
@@ -28,8 +33,6 @@
 --      (Deals asks IsFound as it sets a row up);
 --   5. Back on the trader's results returns to the Market on the row it left (Table.StepBack);
 --      a search that brings nothing, is refused or is not answered returns there at once.
--- Where the row's listing is another trader's, the button names that trader's guild instead, and
--- pressed says where it stands.
 --
 -- No scene is shown, pushed or swapped by any of it: at a trader that ends the visit
 -- (ARCHITECTURE.md, "Why the table over the trader failed").
@@ -40,7 +43,6 @@ local HandoffUtils = GSL.HandoffUtils
 
 local Handoff = {}
 
-Handoff.KEYBIND = "UI_SHORTCUT_TERTIARY"
 local WAIT_MS = 100             -- between two looks at whether the trader can take a search
 local MAX_WAIT_MS = 15000       -- a trader that cannot take one within this is left alone
 local ANSWER_MS = 20000         -- a search sent and not answered within this is given up
@@ -57,12 +59,12 @@ Handoff.BACK_NAME = "Back to Market"
 --   startedMs, sentMs, loaded (the item is in the trader's filters), found (the listing, as the
 --   results list holds it), gone (it is known to be no longer listed), verdict (what was said of
 --   a listing not found), onEnd (told once how it ended, and what would have been said),
---   onShown (told once the trader's results are up; who gives one says the words himself) }
+--   onShown (told once the trader's results are up; who gives one says the words himself),
+--   live (the scan's deals, Scan.Live, as the search was sent) }
 local run = nil
 local missing = nil     -- why the button is not offered, as last logged
 local listening = false -- Initialize heard the trader's search: without it a search would never be seen to end
 local tickDue = false   -- a look at the trader is due (one timer at a time, whatever began it)
-local atId, atName = nil, nil   -- the last "At <guild>" made for the button, kept so a move of the cursor makes no string
 local backEntry, backWas = nil, nil     -- the trader's results' own Back entry while it reads Back to Market, and its name of before
 local seekKey, seekTries = nil, 0       -- the item whose row the Market, up again, is to put its cursor on
 
@@ -151,12 +153,6 @@ function Handoff.ListingOf(screen)
         return entry.key, entry.name, row.trader, price / stack, stack, ok and seller ~= "" and seller or nil
     end
     return nil
-end
-
----@return integer|nil guildId the guild whose store is open
-local function StoreOpen()
-    local guildId = GSL.Scan.TraderGuild()
-    return guildId
 end
 
 ---@return boolean the game's own preview of a listing is up, or coming up: the trader's scene hides for it and comes back
@@ -283,13 +279,20 @@ local function Finish(outcome, back, said)
         if back then
             local ok, stepped, why = GSL.SafeCall("HandoffStepBack", GSL.Table.StepBack)
             returned = (ok and stepped) and "; the Market is back on its row" or GSL.Fmt("; the Market did NOT come back (%s)", tostring(ok and why or stepped))
-            -- The row's own listing bought, or found gone: the rows it held are of the scans as
-            -- they were. Read anew under the rows on show, as after a scan's end (the user,
-            -- 2026-12-06 about 22:58: "The deal was still there, so it didn't record me actually
-            -- buying it").
-            if ok and stepped and (ended.bought or ended.gone) then
+            -- The row's own listing bought, or found gone, or the scan's deals other than they were (a deal of the
+            -- scan stopped for it bought: Scan.Live): the rows it held are of the scans as they were. Read anew under
+            -- the rows on show, as after a scan's end (the user, 2026-12-06 about 22:58: "The deal was still there, so
+            -- it didn't record me actually buying it").
+            local dealsChanged = GSL.Scan.Live() ~= ended.live
+            if ok and stepped and (ended.bought or ended.gone or dealsChanged) then
                 local read = select(2, GSL.SafeCall("HandoffReread", GSL.Table.Reread))
-                returned = returned .. GSL.Fmt("; its listing was %s: the Market is %s", ended.bought and "bought" or "found gone", read and "read anew under its rows" or "NOT read anew")
+                returned = returned .. GSL.Fmt("; %s: the Market is %s", ended.bought and "its listing was bought" or (ended.gone and "its listing was found gone" or "the scan's deals changed"),
+                    read and "read anew under its rows" or "NOT read anew")
+            end
+            -- Back on the item's row, whatever moved the cursor while the trader was searched: the handoff holds its item by key.
+            if ok and stepped and (Handoff.ListingOf(GSL.Table.GetScreen())) ~= ended.key then
+                seekKey, seekTries = ended.key, 0
+                Handoff.Seek()
             end
         else
             -- The player has gone on at the trader's own screen: the table leaves it for good.
@@ -337,6 +340,7 @@ local function Send(current)
         end
     end
     current.phase, current.sentMs = "searching", GetGameTimeMilliseconds()
+    current.live = GSL.Scan.Live()     -- (the scan's deals as the Market had them: changed by Back, the Market is read anew)
     GSL.Count("handoffSearches")
     GSL.Log("handoff: searching the trader for %s (%s), %d ms after the press", current.name, current.key, current.sentMs - current.startedMs)
     local ok, err = pcall(trader.EnterBrowseResults, trader)
@@ -370,11 +374,11 @@ local function Wait(current)
         Finish("given up: the table was left before the trader could take the search", false)
         return
     end
-    -- Back returns to the row the cursor is on: it has to be the item's still.
-    if current.origin == "table" and (Handoff.ListingOf(GSL.Table.GetScreen())) ~= current.key then
-        Finish("given up: the cursor left the item's row before the trader could take the search", false)
-        return
-    end
+    -- (The handoff holds its item by its key, not by the row the cursor is on: the scan stopped for it ends, and the
+    -- Market is read anew under its rows meanwhile, which can move the cursor. James, 2026-12-07: "I clicked on the
+    -- triangle to search the trader, and then I don't know, the UI kind of broke"; his log: "handoff: ended: given up:
+    -- the cursor left the item's row before the trader could take the search, 309 ms after the press". Back returns to
+    -- the item's row: Finish.)
     -- One that is not the table's own never runs under the table.
     if current.origin ~= "table" and GSL.Table.IsOverTrader() then
         Finish("given up: the Market went up over the trader before the search was sent", false)
@@ -445,6 +449,11 @@ function Handoff.Begin(target, origin, onEnd, onShown)
     if not Handoff.Ready() then
         return false, missing
     end
+    -- (0.50.0: the Market up over the Sell tab is for looking; a search would bring results up under another tab.)
+    local looking = GSL.Table.OverTab and GSL.Table.LOOKING_TABS and GSL.Table.LOOKING_TABS[GSL.Table.OverTab() or ""]
+    if looking then
+        return false, "the Market is up over the trader's " .. looking .. " tab: the trader is searched from its Browse tab"
+    end
     local scanning, turning = GSL.Scan.IsScanning(), GSL.Deals.IsTurning()
     if origin ~= "table" and (scanning or turning) then
         return false, "the trader's pages are being turned (a scan, a reading or Find Deals)"
@@ -459,12 +468,13 @@ function Handoff.Begin(target, origin, onEnd, onShown)
     GSL.Log("handoff: begun from %s: %s (%s), listed at %s%s", tostring(origin), HandoffUtils.ListingWords(run.name, run.stack, run.each), run.key,
         tostring(GSL.Finder.TraderName(run.traderId)), run.seller and (" by " .. tostring(run.seller)) or "")
     -- A scan turning the trader's pages under the table: stopped first, as Back out of the table
-    -- stops it. The page it had asked for is awaited by the wait below, like any answer.
+    -- stops it, its deals kept (Scan.Live) and one short line said of it (Scan.Stop's `short`).
+    -- The page it had asked for is awaited by the wait below, like any answer.
     -- So is a reading of a search's pages, and any other turning of them (Find Deals).
     if scanning or turning then
         GSL.Log("handoff: the %s under the table is stopped first, where it stands%s", scanning and "scan" or "turning of the trader's pages",
             scanning and ": Resume Scan at the trader takes it up" or "")
-        GSL.SafeCall("HandoffStopsScan", GSL.Scan.Stop)
+        GSL.SafeCall("HandoffStopsScan", GSL.Scan.Stop, true)
         if GSL.Deals.IsTurning() then
             GSL.SafeCall("HandoffStopsTurning", GSL.Deals.StopTurning, "stopped")
         end
@@ -481,69 +491,6 @@ function Handoff.Begin(target, origin, onEnd, onShown)
     end
     Wait(run)
     return true, nil
-end
-
----The button on a row of the table at a trader, pressed.
----@param screen table
-function Handoff.Pressed(screen)
-    local key, name, traderId, each, stack, seller = Handoff.ListingOf(screen)
-    if not key or not GSL.Table.IsOverTrader() then
-        return
-    end
-    local here = StoreOpen()
-    if traderId ~= here then
-        -- Another trader's: where it stands.
-        local label = GSL.Finder.TraderLabel(traderId)
-        GSL.Count("handoffElsewhere")
-        GSL.Log("handoff: elsewhere: %s is listed at %s (%s), not at the trader open (%s)", tostring(key), tostring(label), tostring(traderId), tostring(here))
-        Alert(GSL.Fmt("Guild Sales Ledger: %s is listed at %s, not at this trader.%s", HandoffUtils.ListingWords(name, stack, each), tostring(label),
-            GSL.Shortlist and " Shortlist it and it is searched for when you open that trader." or ""))
-        return
-    end
-    local begun, why = Handoff.Begin({ key = key, name = name, each = each, stack = stack, seller = seller, traderId = traderId }, "table")
-    if not begun then
-        GSL.Log("handoff: not begun: %s", tostring(why))
-    end
-end
-
----The button's name on the row the cursor is on.
----@param screen table
----@return string
-function Handoff.ButtonName(screen)
-    local key, _name, traderId = Handoff.ListingOf(screen)
-    if key and traderId ~= StoreOpen() then
-        if atId ~= traderId then
-            atId, atName = traderId, "At " .. tostring(GSL.Finder.TraderName(traderId))
-        end
-        return atName
-    end
-    return "Search Trader"
-end
-
----@return boolean the button shows on the row the cursor is on
-local function Offered(screen)
-    return GSL.Table.IsOverTrader() and not GSL.Table.IsAside() and run == nil and (Handoff.ListingOf(screen)) ~= nil and Handoff.Ready()
-end
-
----The buttons the handoff has on a row of the table (TableActions puts them among the rows').
----@param screen table
----@return table[] descriptors
-function Handoff.RowButtons(screen)
-    return {
-        {
-            -- (Asked at every move of the cursor: neither makes a table or a closure.)
-            name = function()
-                local ok, name = pcall(Handoff.ButtonName, screen)
-                return ok and name or "Search Trader"
-            end,
-            keybind = Handoff.KEYBIND,
-            visible = function()
-                local ok, shown = pcall(Offered, screen)
-                return ok and shown == true
-            end,
-            callback = GSL.Guard("HandoffPressed", function() Handoff.Pressed(screen) end),
-        },
-    }
 end
 
 ---@param itemData table|nil a listing as the trader's results list holds it
@@ -754,6 +701,15 @@ end
 ---@return table|nil the handoff under way (tests, the shortlist)
 function Handoff.Phase()
     return run and run.phase or nil, run
+end
+
+---End the handoff under way as the player's Back from the trader's results ends it: the Market is back on the row it
+---left, read anew where its listing was bought or found gone (the buy from a row, once its purchase is done with).
+---@param why string
+function Handoff.Back(why)
+    if run and run.origin == "table" then
+        Finish(why, true)
+    end
 end
 
 ---End the handoff under way without a word (the shortlist, on the player's press for the next).

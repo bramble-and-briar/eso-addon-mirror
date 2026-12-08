@@ -1,4 +1,6 @@
+
 SERVER_INFO_DISPLAY = {}
+local SERVER_INFO_DISPLAY = SERVER_INFO_DISPLAY
 local ADDON_NAME = "ServerInfoDisplay"
 
 -- Read ## AddOnVersion (e.g., 10000) and split into "1.0.0"
@@ -20,7 +22,7 @@ end
 SERVER_INFO_DISPLAY.version = GetFormattedAddOnVersion()
 SERVER_INFO_DISPLAY.author = "|c2046e5sshogrin|r"
 SERVER_INFO_DISPLAY.name = ADDON_NAME
-SERVER_INFO_DISPLAY.variableVersion = 1
+SERVER_INFO_DISPLAY.variableVersion = 2
 
 
 SERVER_INFO_DISPLAY.defaults = {
@@ -28,10 +30,10 @@ SERVER_INFO_DISPLAY.defaults = {
     windowPosY = 0,
     isLocked = false,
     fontColor = {
-        R = 255,
-        G = 255,
+        R = 1,
+        G = 1,
         B = 0,
-        A = 255,
+        A = 1,
     },
     font = "BOLD_FONT",
     fontSize = 18
@@ -39,28 +41,25 @@ SERVER_INFO_DISPLAY.defaults = {
 
 -- Function to display server info
 function SERVER_INFO_DISPLAY:UpdateInfo()
-    local serverName = GetWorldName() -- Gets the current megaserver name (e.g., "NA", "EU")
-    local accountName = GetDisplayName()    --Gets the current Account and Character name
-    local latency = GetLatency()     -- Gets the current latency/ping in milliseconds
-    
+    local serverName = GetWorldName()
+    local accountName = GetDisplayName()
+    local latency = GetLatency()
     local coloredLatency
 
     if latency >= 500 then
-    -- Red: |cFF0000
-    coloredLatency = "|cFF0000" ..latency.. "ms|r"
+        coloredLatency = "|cFF0000" .. latency .. "ms|r"
     elseif latency >= 150 then
-    -- Yellow: |cFFFF00
-    coloredLatency = "|cFFFF00" ..latency.. "ms|r"
+        coloredLatency = "|cFFFF00" .. latency .. "ms|r"
     else
-    -- Green: |c00FF00
-    coloredLatency = "|c00FF00" ..latency.. "ms|r"
+        coloredLatency = "|c00FF00" .. latency .. "ms|r"
     end
-    
-    -- Format the message
-    local infoString = string.format("  Server: %s | Account: %s | Latency: %s", serverName, accountName, coloredLatency)
-    ServerInfoDisplayWindowLabel:SetText(infoString)
-    self.updateTimer = zo_callLater(function() self:UpdateInfo() end, 1000, true)
 
+    local infoString = string.format("  Server: %s | Account: %s | Latency: %s", serverName, accountName, coloredLatency)
+    local label = GetControl("ServerInfoDisplayWindowLabel")
+    if label then
+        label:SetText(infoString)
+    end
+    return infoString
 end
 
 -- Display the message in the chat window (a simple way to show info)   
@@ -76,15 +75,17 @@ function SERVER_INFO_DISPLAY:SaveLoc()
 end
 
 -- Restores Window Position
+-- Restores Window Position
 function SERVER_INFO_DISPLAY:RestoreWindowPosition()
-        local left = SERVER_INFO_DISPLAY.savedVariables.windowPosX
-        local top = SERVER_INFO_DISPLAY.savedVariables.windowPosY
+    local left = SERVER_INFO_DISPLAY.savedVariables.windowPosX
+    local top = SERVER_INFO_DISPLAY.savedVariables.windowPosY
+    local windowControl = GetControl("ServerInfoDisplayWindow")
 
-        if left and top then
-            ServerInfoDisplayWindow:ClearAnchors()
-            ServerInfoDisplayWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, left, top)
-        end
+    if windowControl and left and top then
+        windowControl:ClearAnchors()
+        windowControl:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, left, top)
     end
+end
 
 -- Sets lock state of window.
 function SERVER_INFO_DISPLAY:SetLockState(locked)
@@ -113,11 +114,14 @@ end
 
 -- Sets Font Color
 function SERVER_INFO_DISPLAY:SetFontColor(r, g, b, a)
-   ServerInfoDisplayWindowLabel:SetColor(r,g,b,a)
-   SERVER_INFO_DISPLAY.savedVariables.fontColor.R = r
-   SERVER_INFO_DISPLAY.savedVariables.fontColor.G = g
-   SERVER_INFO_DISPLAY.savedVariables.fontColor.B = b
-   SERVER_INFO_DISPLAY.savedVariables.fontColor.A = a
+    local label = GetControl("ServerInfoDisplayWindowLabel")
+    if label then
+        label:SetColor(r, g, b, a)
+    end
+    SERVER_INFO_DISPLAY.savedVariables.fontColor.R = r
+    SERVER_INFO_DISPLAY.savedVariables.fontColor.G = g
+    SERVER_INFO_DISPLAY.savedVariables.fontColor.B = b
+    SERVER_INFO_DISPLAY.savedVariables.fontColor.A = a
 end
 
 function SERVER_INFO_DISPLAY:GetFontSize()
@@ -125,46 +129,28 @@ function SERVER_INFO_DISPLAY:GetFontSize()
 end
 
 function SERVER_INFO_DISPLAY:SetFontSize(v)
-   local value = v
+    local value = v
+    if value == 38 then
+        value = 36
+    elseif value == 39 then
+        value = 40
+    elseif value > 26 and value % 2 ~= 0 then
+        value = value - 1
+    end
 
-   local case = {
-    [27] = function ()
-         value = 26
-    end,
-    [29] = function ()
-         value = 28
-    end,
-    [31] = function ()
-         value = 30
-    end,
-    [33] = function ()
-         value = 32
-    end,
-    [35] = function ()
-         value = 34
-    end,
-      [37] = function ()
-       value = 36
-    end,
-    [38] = function ()
-         value = 36
-    end,
-    [39] = function ()
-         value = 40
-    end,
-   }
-
-  if case[value] then
-     case[value]()
-  end
-
-   ServerInfoDisplayWindowLabel:SetFont("$(".. SERVER_INFO_DISPLAY.savedVariables.font .. ")|$(KB_" .. value .. ")|soft-shadow-thick")
-   SERVER_INFO_DISPLAY.savedVariables.fontSize = value
+    local label = GetControl("ServerInfoDisplayWindowLabel")
+    if label then
+        label:SetFont("$(" .. SERVER_INFO_DISPLAY.savedVariables.font .. ")|$(KB_" .. value .. ")|soft-shadow-thick")
+    end
+    SERVER_INFO_DISPLAY.savedVariables.fontSize = value
 end
 
 function SERVER_INFO_DISPLAY:SetFont(font)
-   ServerInfoDisplayWindowLabel:SetFont("$(".. font .. ")|$(KB_" .. SERVER_INFO_DISPLAY:GetFontSize() .. ")|soft-shadow-thick")
-   SERVER_INFO_DISPLAY.savedVariables.font = font
+    local label = GetControl("ServerInfoDisplayWindowLabel")
+    if label then
+        label:SetFont("$(" .. font .. ")|$(KB_" .. SERVER_INFO_DISPLAY:GetFontSize() .. ")|soft-shadow-thick")
+    end
+    SERVER_INFO_DISPLAY.savedVariables.font = font
 end
 
 function SERVER_INFO_DISPLAY:GetFont()
@@ -172,7 +158,7 @@ function SERVER_INFO_DISPLAY:GetFont()
 end
 
 -- Settings Panel
-function initializeServerInfoDisplayOptions()
+local function initializeServerInfoDisplayOptions()
 
     local panelName = "ServerInfoDisplayOptions"
 
@@ -236,32 +222,52 @@ function initializeServerInfoDisplayOptions()
 end
 
 -- Function called when the addon loads
+-- Function to display server info
+function SERVER_INFO_DISPLAY:UpdateInfo()
+    local serverName = GetWorldName()
+    local accountName = GetDisplayName()
+    local latency = GetLatency()
+    local coloredLatency
+
+    if latency >= 500 then
+        coloredLatency = "|cFF0000" .. latency .. "ms|r"
+    elseif latency >= 150 then
+        coloredLatency = "|cFFFF00" .. latency .. "ms|r"
+    else
+        coloredLatency = "|c00FF00" .. latency .. "ms|r"
+    end
+
+    local infoString = string.format("  Server: %s | Account: %s | Latency: %s", serverName, accountName, coloredLatency)
+    local label = GetControl("ServerInfoDisplayWindowLabel")
+    if label then
+        label:SetText(infoString)
+    end
+    return infoString
+end
+
+-- Function called when the addon loads
 function SERVER_INFO_DISPLAY:Initialize()
-    -- Register an event listener for when the player enters the world
-    EVENT_MANAGER:RegisterForEvent("ServerInfoDisplay", EVENT_PLAYER_ACTIVATED, function()
-        -- Update info once the player is fully loaded in
+    EVENT_MANAGER:RegisterForEvent(SERVER_INFO_DISPLAY.name, EVENT_PLAYER_ACTIVATED, function()
         SERVER_INFO_DISPLAY:UpdateInfo()
     end)
-    
-    -- Register for latency updates
-    EVENT_MANAGER:RegisterForEvent("ServerInfoDisplay", EVENT_LATENCY_UPDATED, function()
-        -- Update info every time the latency is updated
+
+    EVENT_MANAGER:RegisterForEvent(SERVER_INFO_DISPLAY.name, EVENT_LATENCY_UPDATED, function()
         SERVER_INFO_DISPLAY:UpdateInfo()
     end)
 
     SERVER_INFO_DISPLAY:RestoreWindowPosition()
     SERVER_INFO_DISPLAY:SetLockState(SERVER_INFO_DISPLAY.savedVariables.isLocked)
     SERVER_INFO_DISPLAY:SetFontColor(
-                        SERVER_INFO_DISPLAY.savedVariables.fontColor.R,
-                        SERVER_INFO_DISPLAY.savedVariables.fontColor.G,
-                        SERVER_INFO_DISPLAY.savedVariables.fontColor.B,
-                        SERVER_INFO_DISPLAY.savedVariables.fontColor.A
-                        )
+        SERVER_INFO_DISPLAY.savedVariables.fontColor.R,
+        SERVER_INFO_DISPLAY.savedVariables.fontColor.G,
+        SERVER_INFO_DISPLAY.savedVariables.fontColor.B,
+        SERVER_INFO_DISPLAY.savedVariables.fontColor.A
+    )
     SERVER_INFO_DISPLAY:SetFont(SERVER_INFO_DISPLAY.savedVariables.font)
     SERVER_INFO_DISPLAY:SetFontSize(SERVER_INFO_DISPLAY.savedVariables.fontSize)
-    -- You could also add a slash command for manual checks
+
     SLASH_COMMANDS["/serverinfo"] = function()
-        SERVER_INFO_DISPLAY:PrintToChat()
+        d(SERVER_INFO_DISPLAY:UpdateInfo())
     end
 end
 

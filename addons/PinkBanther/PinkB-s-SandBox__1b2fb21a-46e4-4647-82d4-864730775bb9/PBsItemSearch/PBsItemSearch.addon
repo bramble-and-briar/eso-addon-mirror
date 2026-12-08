@@ -1,0 +1,20 @@
+## Title: |cFF69B4PB's Item Search|r 0.1.0
+## Version: 0.1.0
+## Author: |cFF69B4PinkBanther|r
+## Description: Finds an item across all your characters' inventories and equipment, the bank, the craft bag and your house storage, and tells you where it is.
+## AddOnVersion: 1
+## APIVersion: 101050 101051
+## OptionalDependsOn: LibHarvensAddonSettings>=20106
+## SavedVariables: PBsItemSearch_Data
+
+Boot.lua
+lang/strings.lua
+lang/$(language).lua
+Core.lua
+Store.lua
+Search.lua
+Window.lua
+Settings.lua
+Main.lua
+
+## This Add-On is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls© and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

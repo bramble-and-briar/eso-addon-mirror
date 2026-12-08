@@ -3,7 +3,10 @@
 -- Scan Trader (the third face button on a trader's search results) reads the search the results
 -- list holds from its first page to its last and keeps every listing: the item, the stack, the
 -- price, when it runs out and who listed it. A search with nothing set is the whole store; the
--- player's own guilds or not makes no difference.
+-- player's own guilds or not makes no difference. Its pages are asked for newest first (NewestFirst),
+-- whatever order the player's search is in; his order is the search's again at the end, its results left on the page
+-- the scan last read (DealsActions, EndTurning); the bars are green over the listings new since the scan kept, gold on
+-- from the first listing seen before (Scan.Progress' green).
 --
 -- The pages are turned by DealsActions' page turning, which is the game's own paging with the
 -- game's cooldown: nothing here sends a request, and the results list shows each page as it
@@ -52,6 +55,15 @@ local FORGET_CONFIRM_S = 10
 local RESUME_S = 30 * 60        -- a scan stopped early is taken up again for this long; after it, a scan begins at the first page
 local STATUS_SCANS = 5          -- scans the Status row names; the scans' table has every one
 local STATUS_BUSIEST = 5        -- and the busiest traders it ranks (gsl-demand part 3)
+-- A scan reads the store newest first: the most time left first, a listing running 30 days
+-- (ListedUtils.DURATION_S), so the listings put up since the trader's last scan kept come first
+-- (the owner, 2026-12-07: "I think we want to scan based on the age of the listing so that we get
+-- the new listings first"). One pass to the last page in that order: what sold is found by
+-- comparing the whole store with the scan before, whatever the order. A scan read so is marked
+-- `order = ORDER_NEWEST` while it can be taken up again: one stopped early in the trader's own
+-- order (before this) is not taken up, since its pages would follow on in another order.
+local ORDER_NEWEST = "newest"
+local DURATION_S = GSL.ListedUtils.DURATION_S
 
 local state = "not set up yet"
 local run = nil                 -- the scan under way: { guildId, record, itemIndex, sellerIndex, nextPage, firstPage, skipped, each, collectedAt, expected, startedMs }
@@ -65,6 +77,9 @@ local stopped = nil             -- the scan of this UI load that stopped early: 
 -- owner, 2026-12-06: "We're definitely, at the end of this, going to need to make a pass to remove
 -- migration code and also remove superfluous console logs that we have.")
 local lastEnd = nil             -- how the last scan of this UI load ended, for the Status row: { text, at }
+local pauseFor = nil            -- a purchase waiting for the scan under way to stop between pages (Scan.Pause): fn(paused)
+local PAUSED = "paused for a purchase"
+local stopShort = false         -- the scan under way is stopped for a search at the trader from a row of the Market: one short line of it (Scan.Stop(true))
 local forgetArmedAt = nil
 -- Whoever keeps something worked out from the scans (FinderActions' readings) is told when they
 -- change: fn("changed") when the scans are forgotten or one taken up again grows where it lies,
@@ -74,9 +89,6 @@ local forgetArmedAt = nil
 -- fn("scanned", { guildId, name, kept, done }) when a scan has ended and its end has been told,
 -- fn("begun", { guildId }) when one has begun, and fn("page", { guildId, page }) when a scan under
 -- way has taken a page in (nothing kept changes by either).
--- fn("converted", { guildId, old, new, remap }) when the conversion wrote a scan in the packed form
--- (remap: the old item list's positions -> places of the one item list; the listings, their order
--- and their sellers' places are the same).
 -- fn("went", { guildId, item, key, stack, price, seller }) when a search found a listing of a scan
 -- gone and fn("added", { guildId, item, stack, price }) when one found a listing the scan lacked:
 -- one listing less or more, as with "bought".
@@ -220,11 +232,11 @@ local function FlushSellers()
     end
 end
 
----The scan of a trader that can be taken up again: the one stopped early in this UI load, else the one kept.
+---The scan of a trader stopped early lately: the one stopped early in this UI load, else the one kept.
 ---@param guildId integer
 ---@param now integer
 ---@return GuildSalesLedgerTrader|nil
-local function Resumable(guildId, now)
+local function StoppedEarly(guildId, now)
     local record = stopped and stopped.guildId == guildId and stopped.record or Store.Traders()[guildId]
     -- Only a scan in the packed form is taken up again: one stopped early in today's form (before
     -- the update) is not written into, and a scan of that store begins at the first page.
@@ -232,6 +244,35 @@ local function Resumable(guildId, now)
         return record
     end
     return nil
+end
+
+---The scan of a trader that can be taken up again: one stopped early lately, read newest first
+---(ORDER_NEWEST), so the pages that follow are asked for in the order the scan began with.
+---@param guildId integer
+---@param now integer
+---@return GuildSalesLedgerTrader|nil
+local function Resumable(guildId, now)
+    local record = StoppedEarly(guildId, now)
+    return record and record.order == ORDER_NEWEST and record or nil
+end
+
+---@return table|nil { field, ascending } the order a scan asks its pages in: the most time left first; nil where the game names no such order
+local function NewestFirst()
+    local field = rawget(_G, "TRADING_HOUSE_SORT_EXPIRY_TIME")
+    return field ~= nil and { field = field, ascending = false } or nil     -- (ascending false: ZO_SORT_ORDER_DOWN)
+end
+
+---Where a scan read newest first meets the first listing that is not new: one line, of how many
+---were, on how many pages and in how long (the owner, 2026-12-07: "for the new items being
+---scanned, the bar should be green, and then the bar should change to a gold color for the
+---remainder of the progress bar"; Scan.Progress' green).
+---@param record GuildSalesLedgerTrader the scan under way
+---@param onThisPage boolean a new listing of the page in hand came before it
+---@param now integer
+local function FreshEnded(record, onThisPage, now)
+    record.seen = true
+    GSL.Log("scan %s: %d new listing(s) on %d page(s) in %d s; from there on, listings up before the scan kept of %s", ScanUtils.Name(record, run.guildId), record.fresh or 0,
+        record.pages + (onThisPage and 1 or 0), math.floor((GetGameTimeMilliseconds() - (run.startedMs or GetGameTimeMilliseconds())) / 1000), QueryUtils.Ago(math.max(0, now - (record.since or now))))
 end
 
 ---@param record GuildSalesLedgerTrader
@@ -290,6 +331,36 @@ local function KeepLive(deals, now, page)
     end
 end
 
+---A listing bought, or found gone by a search (Scan.Went, Scan.WentApart), leaves the deals a scan passed, the scan's under
+---way or the one stopped early: a new list without it, so the Market's rows take them in afresh (TableActions' WeaveRows
+---reads a list that is another from its first). A deal that is no longer there is no deal, and Resume Scan carries none.
+---@param guildId integer
+---@param key string
+---@param stack integer
+---@param price integer
+---@param seller string the seller's name as the scan keeps it; "": not known
+---@return boolean dropped
+local function DropLive(guildId, key, stack, price, seller)
+    for _, holder in ipairs({ run or false, stopped or false }) do
+        local live = holder and holder.live
+        if live and live.guildId == guildId then
+            for at, one in ipairs(live.listings) do
+                if one.key == key and one.stack == stack and one.price == price and (seller == "" or (one.seller or "") == seller) then
+                    local listings = {}
+                    for index, other in ipairs(live.listings) do
+                        if index ~= at then
+                            listings[#listings + 1] = other
+                        end
+                    end
+                    holder.live = { guildId = live.guildId, record = live.record, listings = listings, more = live.more }
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
 -- Where each megabyte of one scan goes, for the log (0.31.2; the user, 2026-12-06: "after a scan,
 -- as I mentioned before, the memory usage is definitely going way, way up. Something is
 -- definitely not being released. It goes up by about, I don't know, maybe 10 or 15 MB. Even when
@@ -334,21 +405,24 @@ function Scan.Settle(name, poolBegun, pair)
         pacedOf[name] = nil     -- (its figures go with the line they were kept for: the review of the collector's pacing, F6)
         return
     end
-    local after, heapAfter, ms = pair and pair.poolAfter, pair and pair.heapAfter, pair and pair.ms
-    if not pair then
+    local after, heapAfter, ms, collections = pair and pair.poolAfter, pair and pair.heapAfter, pair and pair.ms, pair and pair.collections or 0
+    if not pair and GSL.Query.TidyWorth(poolBegun, pool) then
         local startedMs = GetGameTimeMilliseconds()
         -- Twice: the console's collector leaves much standing after one (Finder.NoRoom). Through
         -- the queue's Query.Collect, so the collector's pacing counts them.
         GSL.Query.Collect(2)
         GSL.Count("collections", 2)
-        after, heapAfter, ms = GSL.PoolMb() or pool, GSL.HeapMb(), GetGameTimeMilliseconds() - startedMs
+        after, heapAfter, ms, collections = GSL.PoolMb() or pool, GSL.HeapMb(), GetGameTimeMilliseconds() - startedMs, 2
     end
+    -- (No pair where the pool rose too little over the scan to be worth its two long frames: Query.TidyWorth.)
+    after, heapAfter, ms = after or pool, heapAfter or heap, ms or 0
     -- (The clause "since the scan began at" and what it measures stay as they were: the owner's logs are compared by it.
     -- The paced figures after it are its pages': read after each page, up to the last; the putting right after the scan has its own closing line. The review of the collector's pacing, F4.)
     local paced = pacedOf[name]
     pacedOf[name] = nil
-    GSL.Log("scan %s: settled: add-on pool %.2f MB, Lua heap %.1f MB; %.2f and %.1f after two collections of %d ms together; %+.2f MB since the scan began at %.2f%s",
-        name, pool, heap, after, heapAfter, ms, after - poolBegun, poolBegun, paced and ("; over its pages: " .. GSL.Query.PacedText(paced)) or "")
+    GSL.Log("scan %s: settled: add-on pool %.2f MB, Lua heap %.1f MB; %s; %+.2f MB since the scan began at %.2f%s",
+        name, pool, heap, collections > 0 and string.format("%.2f and %.1f after two collections of %d ms together", after, heapAfter, ms) or "no collection after it, the pool having risen little",
+        after - poolBegun, poolBegun, paced and ("; over its pages: " .. GSL.Query.PacedText(paced)) or "")
     if GSL.Finder and GSL.Finder.LogHeld then
         -- (Guarded, as beside the table's leaving: a throw in the count must not lose the line a minute on, asked for below.)
         GSL.SafeCall("ScanHeld", GSL.Finder.LogHeld)
@@ -356,6 +430,12 @@ function Scan.Settle(name, poolBegun, pair)
     zo_callLater(GSL.Guard("ScanSettled", function()
         GSL.Log("scan %s: a minute on: add-on pool %.2f MB, Lua heap %.1f MB, no collection between", name, GSL.PoolMb() or 0, GSL.HeapMb())
     end), SETTLED_LATER_MS)
+end
+
+---@param name string a seller's name
+---@return integer|nil its place among the sellers of the scan under way; nil where it has not met the name (GoneUtils.RunPage)
+local function SellerOf(name)
+    return run and run.sellerIndex[name] or nil
 end
 
 ---The reader's OnPage: keep the page the results list holds.
@@ -399,6 +479,15 @@ local function TakePage()
             local listing, expiry, item = Encode(itemData, now)
             if listing then
                 records[#records + 1], times[#times + 1] = listing, expiry
+                -- New: listed after the scan kept was taken (no scan kept: every listing is). Read
+                -- newest first, the first that is not new ends them (FreshEnded).
+                if not record.seen then
+                    if record.since == nil or now + math.floor(tonumber(itemData.timeRemaining) or 0) - DURATION_S > record.since then
+                        record.fresh = (record.fresh or 0) + 1
+                    else
+                        FreshEnded(record, #records > 1, now)
+                    end
+                end
                 if picked and bound(item, tonumber(itemData.stackCount) or 1, tonumber(itemData.purchasePrice) or 0) then
                     picked[itemData] = true
                     run.judged = (run.judged or 0) + 1
@@ -417,6 +506,11 @@ local function TakePage()
     FlushSellers()
     record.n = record.n + #records
     record.pages = record.pages + 1
+    -- What went from the scan before, as far as this page reads (gsl-livescan: GoneUtils.RunPage, provisional; the
+    -- comparison at the end, Gone.Compare, has the last word). Its own call: a throw there loses no page.
+    if run.gone and not GSL.SafeCall("ScanLiveGone", GoneUtils.RunPage, run.gone, records, record.t0, SellerOf) then
+        run.gone.broken = true      -- (once thrown, no further page is compared: the words say so, the end compares)
+    end
     local pool1 = GSL.PoolMb()
     -- A deal on this page, judged as a trader's rows are, is kept for the Market table up over the
     -- scan to take in as rows (the user, 2026-12-06: "every page, ultimately, if it has deals,
@@ -473,6 +567,10 @@ local function TakePage()
     if mem and mem.paced then
         GSL.Query.PaceCollector(mem.paced)
     end
+    -- A purchase waits (Scan.Pause): the scan stops here, its page taken and the next not yet asked for.
+    if pauseFor and search:HasNextPage() then
+        return PAUSED
+    end
     return nil
 end
 
@@ -492,6 +590,8 @@ end
 local function Finish(turning, outcome, _quiet, complete)
     local ended = run
     run = nil
+    local waiting = pauseFor
+    pauseFor = nil
     if not ended then
         return
     end
@@ -507,8 +607,24 @@ local function Finish(turning, outcome, _quiet, complete)
         record.at = now
     end
     record.done = complete == true
-    -- Stopped early with something read: it can be taken up again (Resumable).
-    stopped = (not record.done and record.pages > 0) and { guildId = guildId, record = record } or nil
+    if record.done then
+        -- (What a scan under way keeps of its order and its new listings serves a taking up again: a whole scan needs none of it.)
+        record.order, record.since, record.fresh, record.seen = nil, nil, nil, nil
+    end
+    -- Stopped early with something read: it can be taken up again (Resumable), the deals its pages held with it (Scan.Live).
+    stopped = (not record.done and record.pages > 0) and { guildId = guildId, record = record, live = ended.live } or nil
+    -- A stop for something done from a row of the Market puts one short line on screen at most, never the scan's long
+    -- word (James, 2026-12-07, of a purchase during a scan: "I immediately bought it and then just resumed"). A purchase
+    -- (Scan.Pause) takes the scan up again by itself: nothing of the stop, one line as it goes on (Scan.Resume). A search
+    -- at the trader (Scan.Stop(true)): one line of where Resume Scan takes it up.
+    local goingOn = outcome == PAUSED and stopped ~= nil
+    local short = stopShort and stopped ~= nil
+    stopShort = false
+    -- The purchase that waited for the scan (Scan.Pause), told as soon as it can be taken up again: whether it stopped
+    -- for the purchase, or ended otherwise.
+    if waiting then
+        GSL.SafeCall("ScanPaused", waiting, outcome == PAUSED and stopped ~= nil)
+    end
     local traders = Store.Traders()
     local old = traders[guildId]
     if not ScanUtils.Valid(old) then
@@ -544,6 +660,9 @@ local function Finish(turning, outcome, _quiet, complete)
         for _, otherId in ipairs(ScanUtils.Overflow(traders, guildId, OwnGuilds(), ScanUtils.MAX_BYTES, ScanUtils.Bytes)) do
             droppedNames[#droppedNames + 1] = ScanUtils.Name(traders[otherId], otherId)
             dropped[#dropped + 1] = { guildId = otherId, record = traders[otherId] }
+            -- Named in the log, a line each (field: James's scan of Five Finger Discounts went for room and no line named it).
+            GSL.Log("scan %s: dropped to make room: %s (%d), scanned %s", ScanUtils.Name(record, guildId), droppedNames[#droppedNames], otherId,
+                traders[otherId].at and QueryUtils.Ago(math.max(0, now - traders[otherId].at)) or "at a time not kept")
             -- When it was scanned stays known (the trader's footer: never `never` for a trader that was scanned).
             Store.SetScanDropped(otherId, traders[otherId].at)
             traders[otherId] = nil
@@ -588,11 +707,19 @@ local function Finish(turning, outcome, _quiet, complete)
     pacedOf[name] = ended.mem and ended.mem.paced     -- (for its settled line: Scan.Settle)
     -- An alert is gone in seconds: the Status row and /gsl status keep how the last scan ended.
     lastEnd = { text = text, at = now }
-    -- Told whoever stopped it: that the listings read are kept is the news.
-    if stopped then
-        text = text .. GSL.Fmt(" Resume Scan takes it up at page %d for the next %d minutes.", record.pages + 1, RESUME_S / 60)
+    -- Told whoever stopped it: that the listings read are kept is the news. A stop for a row of the Market: one short line at most.
+    if goingOn then
+        GSL.Log("scan %s: it goes on by itself once the purchase is answered: nothing said on screen of the stop", name)
+        lastEnd.text = text .. GSL.Fmt(" It goes on at page %d.", record.pages + 1)
+    elseif short then
+        lastEnd.text = text .. GSL.Fmt(" Resume Scan takes it up at page %d for the next %d minutes.", record.pages + 1, RESUME_S / 60)
+        Alert(GSL.Fmt("Guild Sales Ledger: scan stopped at page %d: Resume Scan takes it up.", record.pages + 1))
+    else
+        if stopped then
+            text = text .. GSL.Fmt(" Resume Scan takes it up at page %d for the next %d minutes.", record.pages + 1, RESUME_S / 60)
+        end
+        Alert("Guild Sales Ledger: " .. text)
     end
-    Alert("Guild Sales Ledger: " .. text)
     -- After the scan's own word: whoever has something to say of the store just read (its deals).
     local scanned = { guildId = guildId, name = name, kept = kept, done = record.done, poolBegun = ended.poolBegun }
     Tell("scanned", scanned)
@@ -633,15 +760,20 @@ local searchReader = {
 }
 
 ---The Scan Trader button: begin a scan of the search the results list holds; pressed during one, stop it.
-local function Toggle()
+---@param by string|nil what began it, for the log (the scan on arrival); anything else (a keybind's or a timer's own argument) is the button
+---@param goingOn boolean|nil (Scan.Resume) the scan stopped for something done from the Market goes on: one short line on screen
+local function Toggle(by, goingOn)
     -- With the Ledger button on the same face button held, the log is to say which of the two a
     -- press or a hold set off, and when (the user, 2026-12-05: "the triggering was not correct").
-    GSL.Log("scan: the Scan Trader button at %d ms (%s)", GetGameTimeMilliseconds(), (run or reading) and "stops it" or "begins")
+    -- The scan on arrival says it is that, not a button (plan.md chunk 3's open item: through 0.46.0 it said
+    -- "the Scan Trader button" though nothing was pressed, and a press of his read the same).
+    GSL.Log("scan: %s at %d ms (%s)", type(by) == "string" and by or "the Scan Trader button", GetGameTimeMilliseconds(), (run or reading) and "stops it" or "begins")
     if run or reading then
         Deals.StopTurning("stopped")
         return
     end
     if Deals.IsTurning() then
+        GSL.Log("scan: none begins: the add-on is turning the trader's pages already")
         return
     end
     local guildId, name = TraderGuild()
@@ -682,17 +814,32 @@ local function Toggle()
         Alert(GSL.Fmt("Guild Sales Ledger: add-on memory is at %d MB. Close the game and start it again before a scan: a UI reload leaves the memory standing.", math.floor(used)))
         return
     end
+    local order = NewestFirst()
+    local early = StoppedEarly(guildId, GetTimeStamp())
+    if early and early.order ~= ORDER_NEWEST then
+        GSL.Log("scan %s (%d): the scan stopped early at page %d was read in the trader's own order, not newest first: it is not taken up, and this scan begins at the first page",
+            ScanUtils.Name(early, guildId), guildId, early.pages + 1)
+    end
     local resumed = Resumable(guildId, GetTimeStamp())
     if resumed then
         local itemIndex, sellerIndex = IndexOf(resumed)
         resumed.by = nil        -- it grows again: what it takes is worked out anew when it ends
         resumed.seams = (resumed.seams or 0) + 1
         run = { guildId = guildId, record = resumed, itemIndex = itemIndex, sellerIndex = sellerIndex, newSellers = {}, nextPage = resumed.pages, firstPage = resumed.pages, skipped = 0,
-            expected = ScanUtils.Valid(resumed.base) and resumed.base.n or nil }
+            expected = ScanUtils.Valid(resumed.base) and resumed.base.n or nil, goneWhy = "resumed" }
+        -- The deals its pages held before it stopped go on with it (James, 2026-12-07: "I tried to go back to resume the
+        -- scan, and then the item was missing"; his log: taken up at page 11, the Market then held "1 row(s) of 1
+        -- deal(s) passed", the deals of pages 1-10 gone). Kept in memory with the scan stopped (Finish), never saved.
+        run.live = stopped and stopped.record == resumed and stopped.live or nil
         GSL.Count("traderScansResumed")
-        GSL.Log("scan %s (%d) taken up at page %d, %s read before; %s", ScanUtils.Name(resumed, guildId), guildId, resumed.pages + 1, ScanUtils.Size(resumed), GSL.MemText())
-        Alert(GSL.Fmt("Guild Sales Ledger: taking the scan of %s up at page %d (%s read before). Back stops it and keeps what was read.", ScanUtils.Name(resumed, guildId),
-            resumed.pages + 1, ScanUtils.Size(resumed)))
+        GSL.Log("scan %s (%d) taken up at page %d, %s read before, %d deal(s) of its pages carried; %s", ScanUtils.Name(resumed, guildId), guildId, resumed.pages + 1, ScanUtils.Size(resumed),
+            run.live and #run.live.listings or 0, GSL.MemText())
+        if goingOn == true then
+            Alert(GSL.Fmt("Guild Sales Ledger: the scan goes on at page %d.", resumed.pages + 1))
+        else
+            Alert(GSL.Fmt("Guild Sales Ledger: taking the scan of %s up at page %d (%s read before). Back stops it and keeps what was read.", ScanUtils.Name(resumed, guildId),
+                resumed.pages + 1, ScanUtils.Size(resumed)))
+        end
     else
         -- How big the store was when it was last read whole: what the progress bar goes by.
         local old = Store.Traders()[guildId]
@@ -701,12 +848,40 @@ local function Toggle()
             expected = old.done and old.n or (ScanUtils.Valid(old.base) and old.base.n or nil)
         end
         run = { guildId = guildId, record = ScanUtils.NewRecord(name, GetTimeStamp()), itemIndex = {}, sellerIndex = {}, newSellers = {}, nextPage = 0, firstPage = 0, skipped = 0, expected = expected }
+        -- What went from the scan before is worked out page by page as well (gsl-livescan; James, 2026-12-07: "It would
+        -- be cool to see sales within the guild, like inferred sales or cancellations"): against the scan Finish
+        -- compares with, the one kept or the one it carries; none kept, nothing to compare with.
+        -- Its one rule, ends falling page by page, holds only for a scan read newest first (livescan review S2):
+        -- read in another order, nothing is listed as gone until the end, and the row says why.
+        local before = ScanUtils.Valid(old) and (ScanUtils.Valid(old.base) and old.base or old) or nil
+        if before and order then
+            local ok, running, why = GSL.SafeCall("ScanLiveGoneBegin", GoneUtils.Running, before)
+            run.gone, run.goneWhy = ok and running or nil, ok and why or "broken"
+        else
+            run.goneWhy = before and "order" or "first"
+        end
+        -- Read newest first, and new against the scan kept: listed after it was taken (none kept: every listing is new).
+        run.record.order = order and ORDER_NEWEST or nil
+        -- ("Taken" is when that scan began, its t0: read newest first, a listing put up after its first page
+        -- went in ahead of it and was never seen. Its end, `at`, only where no beginning is known.)
+        run.record.since = ScanUtils.Valid(old) and ((old.t0 or 0) > 0 and old.t0 or (old.at or 0) > 0 and old.at) or nil
+        run.record.fresh = 0
         GSL.Count("traderScans")
         GSL.Log("scan %s (%d) begun; %s", ScanUtils.Name(run.record, guildId), guildId, GSL.MemText())
         Alert(GSL.Fmt("Guild Sales Ledger: scanning %s from the first page. Back stops it and keeps what was read.", ScanUtils.Name(run.record, guildId)))
     end
     run.startedMs = GetGameTimeMilliseconds()
     run.poolBegun = (GSL.PoolMb())
+    -- What the scan's listings are new against, said as it begins (field, 0.43.1: at Five Finger Discounts the
+    -- bar stayed green the whole scan, no scan of that trader being kept, and nothing said why).
+    local since = run.record.since
+    if since then
+        local kept = Store.Traders()[guildId]
+        local keptAt = ScanUtils.Valid(kept) and kept ~= run.record and kept.at or since
+        GSL.Log("scan %s: new against the scan kept of %s (began %s)", ScanUtils.Name(run.record, guildId), QueryUtils.Ago(math.max(0, GetTimeStamp() - keptAt)), ScanUtils.UtcText(since))
+    else
+        GSL.Log("scan %s: no scan of this trader kept: every listing is new, the bar all green", ScanUtils.Name(run.record, guildId))
+    end
     if not run.expected then
         -- No size to go by (a trader never read to its last page, and the game says no total):
         -- the bars creep by what the stores read whole usually hold, their median
@@ -735,7 +910,7 @@ local function Toggle()
     run.marketDue = marketDue
     run.mem = { pages = 0, judged = 0, read = 0, judge = 0, tell = 0, between = 0, most = 0, mostPage = 0, heap = GSL.HeapMb(), paced = { scan = true } }
     GSL.Query.PaceCollector(run.mem.paced)     -- (its beginning: the heap and the pool as the scan begins)
-    if not Deals.TurnPages(reader, run.firstPage) then
+    if not Deals.TurnPages(reader, run.firstPage, order) then
         run.mem.paced.ended = true     -- (no longer under way for the collector's pacing)
         run = nil
         Alert("Guild Sales Ledger: no search results to scan.")
@@ -784,13 +959,411 @@ local function Toggle()
     end
 end
 
----Stop the scan, or the reading of a search, under way: what was read is kept, as on Stop Scan at the trader.
----Called by Back out of the Market table at a trader (TableActions, Table.BackAtTrader; the table's own Stop Scan button through 0.31.0).
-function Scan.Stop()
+-- ---------------------------------------------------------------- Scan Trader with no search up
+-- On the trader's Browse tab (its filters, before any search): the owner, 2026-12-07, presses
+-- Scan Trader after "a blank search, which is just sorted by cheapest first"; the plan asks the
+-- scan to start whether or not he searched first. The button there makes that search itself, the
+-- Browse tab's own Search (EnterBrowseResults: his filters, his order), and the scan begins from
+-- its results once they are up, as a press on them would. Only with nothing set: a scan is of the
+-- whole store, and a search with filters is read with Read Search instead. The left stick: the
+-- third face button there is the game's Guild where the player has more than one store to pick
+-- (ZO_GamepadTradingHouse_BaseList:AddGuildChangeKeybindDescriptor), and the stick is free.
+local BROWSE_KEY = "UI_SHORTCUT_LEFT_STICK"
+local BROWSE_WAIT_MS = 30000    -- a search made for a scan that has not come by then begins none
+local browseAsked = nil         -- when Scan Trader on the Browse tab made its search (game ms); nil: none awaited
+local browseThen = nil          -- what follows that search: Toggle (a scan), or the Market alone (ArrivalMarket, below)
+local browseDue = nil           -- that search has come and what follows it is a moment away (OnBrowseSearch): its token; nil: nothing due
+
+---@return string|nil the filters set on the Browse tab, in words; nil: nothing set
+local function BrowseFilters()
+    if GSL.Search then
+        return GSL.Search.FiltersSet()
+    end
+    return "filters not read"
+end
+
+---The Browse tab's filters back to nothing set, by the tab's own Reset Search: the button the game puts on that tab
+---(ZO_GamepadTradingHouse_Browse:ResetSearch, tradinghouse_browse_gamepad.lua:103-109 and 375-384: every search
+---feature to its default, the tab's list rebuilt, the search's data reset and a request held back given up). Under
+---pcall; read again after.
+---@return boolean cleared nothing is set now
+---@return string|nil why not
+local function ClearBrowseFilters()
+    local browse = rawget(_G, "GAMEPAD_TRADING_HOUSE_BROWSE")
+    if type(browse) ~= "table" or type(browse.ResetSearch) ~= "function" then
+        return false, "the game's Browse tab is not there"
+    end
+    local ok, err = pcall(browse.ResetSearch, browse)
+    if not ok then
+        return false, "its Reset Search failed: " .. tostring(err)
+    end
+    local still = BrowseFilters()
+    if still then
+        return false, "they read as set still (" .. tostring(still) .. ")"
+    end
+    return true, nil
+end
+
+---Make the Browse tab's own Search (his filters, his order), and once its results are up, `thenWhat`.
+---@param thenWhat function
+---@param say fun(askedMs: integer) the log's line of it, said before the search is asked for
+---@return boolean asked
+local function BrowseSearch(thenWhat, say)
+    local tradingHouse = rawget(_G, "TRADING_HOUSE_GAMEPAD")
+    if type(tradingHouse) ~= "table" or type(tradingHouse.EnterBrowseResults) ~= "function" then
+        return false
+    end
+    browseAsked, browseThen = GetGameTimeMilliseconds(), thenWhat
+    say(browseAsked)
+    tradingHouse:EnterBrowseResults()
+    return true
+end
+
+local function ScanFromBrowse()
+    if run or reading or Deals.IsTurning() or browseAsked then
+        return
+    end
+    local filters = BrowseFilters()
+    if filters then
+        Alert(GSL.Fmt("Guild Sales Ledger: the Browse tab has filters set (%s): a scan is of the whole store. Reset Search for a scan, or Search and then Read Search.", filters))
+        return
+    end
+    BrowseSearch(Toggle, function(askedMs)
+        GSL.Log("scan: Scan Trader on the Browse tab at %d ms: your search with nothing set is made first, the scan begins from its results", askedMs)
+    end)
+end
+
+---The search's own "OnSearchStateChanged": the search Scan Trader made on the Browse tab has come.
+local function OnBrowseSearch(searchState, outcome)
+    if not browseAsked or searchState == TRADING_HOUSE_SEARCH_STATE_WAITING then
+        return
+    end
+    local asked, thenWhat = browseAsked, browseThen or Toggle
+    browseAsked, browseThen = nil, nil
+    if searchState ~= TRADING_HOUSE_SEARCH_STATE_COMPLETE or outcome ~= TRADING_HOUSE_SEARCH_OUTCOME_HAS_RESULTS or GetGameTimeMilliseconds() - asked > BROWSE_WAIT_MS then
+        GSL.Log("scan: the search Scan Trader made on the Browse tab came to nothing (state %s, outcome %s): no scan", tostring(searchState), tostring(outcome))
+        return
+    end
+    -- A moment on: the trader's screen puts its results up on the same word. This listener, tied to the search at the
+    -- add-on's load, runs before the game's own (tied at the first trader opened, tradinghouse_gamepad.lua:522), so
+    -- what follows waits until the results list has been filled.
+    -- (Dropped meanwhile, Scan.DropArrival or the trader left: the token is no longer this one, and nothing follows.)
+    local due = {}
+    browseDue = due
+    zo_callLater(GSL.Guard("ScanToggle", function()
+        if browseDue ~= due then
+            return
+        end
+        browseDue = nil
+        thenWhat()
+    end), 100)
+end
+
+-- The game makes the Browse tab's object at the first trader opened in a UI load, not as the UI loads
+-- (ZO_GamepadTradingHouse:OpenTradingHouse -> PerformDeferredInitialization -> InitializeLists,
+-- tradinghouse_gamepad.lua:484-499, 19-31); the search object is there from the start (tradinghouse_shared.lua:582).
+-- So the search's word is heard from the add-on's load, and Scan Trader goes on the Browse tab as the trader's screen
+-- first shows. (Field, 0.46.0: tied together and tried at load only, every load line said "no Browse tab to put Scan
+-- Trader on", and the scan on arrival's search came with nothing to hear it: James, 2026-12-07, "it seems like our
+-- addon is automatically submitting the empty search, which is good, but it's not actually starting the scan, and
+-- it's not actually opening up our market page either"; console.log 20437-20441.)
+local browseButton = nil        -- what became of Scan Trader on the Browse tab once tried with the tab there; nil: not yet
+
+---Scan Trader on the Browse tab's own keybind group, once, as on the results list (Deals.AddButtons).
+---@return string|nil what became of it; nil: the game has not made the Browse tab yet
+local function AddBrowseButton()
+    local browse = rawget(_G, "GAMEPAD_TRADING_HOUSE_BROWSE")
+    local group = type(browse) == "table" and browse.keybindStripDescriptor or nil
+    if type(group) ~= "table" then
+        return nil
+    end
+    for _, descriptor in ipairs(group) do
+        if descriptor.keybind == BROWSE_KEY then
+            return BROWSE_KEY .. " is taken on the Browse tab"
+        end
+    end
+    local onStrip = KEYBIND_STRIP.HasKeybindButtonGroup and KEYBIND_STRIP:HasKeybindButtonGroup(group)
+    if onStrip then
+        KEYBIND_STRIP:RemoveKeybindButtonGroup(group)
+    end
+    group[#group + 1] = { name = "Scan Trader", keybind = BROWSE_KEY, alignment = KEYBIND_STRIP_ALIGN_LEFT, callback = GSL.Guard("ScanFromBrowse", ScanFromBrowse),
+        visible = function() return browseAsked == nil and not (run or reading or Deals.IsTurning()) and not (GSL.Handoff ~= nil and GSL.Handoff.Returning()) end }
+    if onStrip then
+        KEYBIND_STRIP:AddKeybindButtonGroup(group)
+    end
+    return "Scan Trader put on the Browse tab (" .. BROWSE_KEY .. ")"
+end
+
+---Hear the search from the add-on's load; put Scan Trader on the Browse tab as the trader's screen shows, once the
+---game has made that tab.
+---@return string what became of it, for the state line
+local function InitializeBrowse()
+    local search, scene = Search(), rawget(_G, "TRADING_HOUSE_GAMEPAD_SCENE")
+    if not search then
+        return "no trader's search to hear: no Scan Trader on the Browse tab, no scan on arrival"
+    end
+    search:RegisterCallback("OnSearchStateChanged", GSL.Guard("ScanBrowseSearch", OnBrowseSearch))
+    browseButton = AddBrowseButton()
+    if browseButton then
+        return browseButton
+    end
+    if not (scene and scene.RegisterCallback) then
+        return "no trader's scene: no Scan Trader on the Browse tab"
+    end
+    scene:RegisterCallback("StateChange", GSL.Guard("ScanBrowseButton", function(_oldState, newState)
+        if newState == SCENE_SHOWING and not browseButton then
+            browseButton = AddBrowseButton()
+            if browseButton then
+                GSL.Log("scan: %s, its tab made by the game at the first trader opened", browseButton)
+            end
+        end
+    end))
+    return "Scan Trader on the Browse tab when the first trader opens"
+end
+
+-- ---------------------------------------------------------------- Scan on arrival
+-- James, 2026-12-07: "when I click on a trader, I think we want to open our own market and start a scan
+-- automatically"; "I think it's fine to rescan even if we scanned it recently, as long as it's clear that we
+-- already scanned it recently"; "Maybe, if it is our own guild, then we don't automatically start a scan for
+-- now." Talking to a trader of a guild he is not in makes the Browse tab's own Search (his filters, his order)
+-- and scans the store from its results, as Scan Trader on the Browse tab does: newest first, the Market up over
+-- it; the trader's footer says when it was last scanned (LAST SCANNED ..., scanning now), and the arrival's log
+-- line says it too. Back out of the Market stops the
+-- scan and leaves the trader's own results on the page the scan was reading, his order the search's again
+-- (Table.BackAtTrader, DealsActions' EndTurning). A guild he is a member of begins nothing: a banker's store lists his guilds' stores only, and a
+-- kiosk of his own guild is his; the game asks the same of the store open to say "not a guild member" on its
+-- Listings and Sell tabs (IsPlayerInGuild(GetSelectedTradingHouseGuildId()): tradinghouse_listings_gamepad.lua:
+-- 120-122, tradinghouse_sell_gamepad.lua:53-59). The setting Scan on arrival (on by default) turns it off.
+-- With add-on memory where Scan Trader begins no scan, none begins: the Market goes up over his search alone,
+-- and the log alone says why (nothing stands under the Market's strip of tabs: gsl-tidy). Filters left on the Browse tab are cleared first, as its Reset Search clears them, so the scan is of the whole
+-- store (gsl-ux, 2026-12-08; through 0.50.1 none began, an alert said why).
+-- When: the game's own listener of EVENT_OPEN_TRADING_HOUSE shows the trader's scene (tradinghouse_shared.lua:
+-- 84-91), and the store's guild is selected as it begins to show (tradinghouse_gamepad.lua:529-531). Whether
+-- that listener runs before this add-on's, and whether the scene is shown by then, is the game's to say: so the
+-- store's opening is followed until its scene is shown (SCENE_SHOWN), for ARRIVAL_SHOWN_MS at most, and the scan
+-- on arrival begins ARRIVAL_DELAY_MS on, the Browse tab up by then. One a visit: the scene shown again in the
+-- same visit (back from a screen over it) begins nothing.
+local ARRIVAL_SHOWN_MS = 3000
+local ARRIVAL_DELAY_MS = 250
+local ARRIVAL_POLL_MS = 100
+local openedMs = nil            -- when the guild store was opened, until its scene is shown (game ms); nil: no visit awaits it
+local visit = 0                 -- the guild store's openings, counted: a visit's own number, carried to its scan on arrival
+local visitOpen = false         -- a guild store is open (EVENT_OPEN_TRADING_HOUSE until EVENT_CLOSE_TRADING_HOUSE)
+
+---@return table when the trader was last scanned: { at (nil: never), early (it stopped before the last page), dropped (its scan is kept no longer) }
+local function LastScanned(guildId)
+    local record = Scan.Record(guildId)
+    if record and record.at then
+        return { at = record.at, early = not record.done }
+    end
+    local droppedAt = Store.ScanDroppedAt(guildId)
+    return { at = droppedAt, dropped = droppedAt ~= nil }
+end
+
+---@return string "Last scanned 12 min ago" (", stopped early"); with no scan kept, what the bar's green is then:
+---"Never scanned here: every listing is new", "Last scanned 3 d ago, no longer kept: every listing is new"
+local function LastScannedWords(last, now)
+    if not last.at then
+        return "Never scanned here: every listing is new"
+    end
+    local ago = "Last scanned " .. QueryUtils.Ago(math.max(0, now - last.at))
+    if last.dropped then
+        return ago .. ", no longer kept: every listing is new"
+    end
+    return ago .. (last.early and ", stopped early" or "")
+end
+
+---The Market alone over his search's results: no scan on arrival (add-on memory; the log says why).
+local function ArrivalMarket()
+    if not (GSL.Table and GSL.Table.OpenAtTrader) or GSL.Table.IsShowing() then
+        return
+    end
+    local ok, opened, why = GSL.SafeCall("ArrivalMarketOpen", GSL.Table.OpenAtTrader, nil)
+    if not (ok and opened) then
+        GSL.Log("scan on arrival: the Market did not go up: %s", tostring(ok and why or opened))
+    end
+end
+
+---The scan on arrival's own beginning, once his search's results are up: the Market first (up already over the
+---Browse tab since 0.50.0, ArriveAtTrader; else over the results now), then a scan under it as
+---Scan Trader's, said as the arrival's. (0.49.0. Through 0.48.0 the scan began first, read its first page, and the
+---Market went up a quarter of a second on, as after a press: the trader's own page of results stood there meanwhile,
+---console.log L22136-22140. James, 2026-12-07: "when I click on a trader, I think we want to open our own market and
+---start a scan automatically". No press began this, so there is none to let run out.)
+---It only begins: a scan already under way (his Scan Trader pressed in the moment since the results came) runs on,
+---where the switch would have stopped it (autostart review, nit 2).
+local function ArrivalScan()
     if run or reading then
+        GSL.Log("scan on arrival: a scan is under way already (begun by a press): it runs on")
+        return
+    end
+    if GSL.Fixed.scanMarket and GSL.Fixed.wideScreen then
+        ArrivalMarket()
+    end
+    Toggle("the scan on arrival, no button pressed,")
+end
+
+---The trader's scene is up on a visit's first showing: begin the scan on arrival, or say why none begins.
+---@param visitId integer the visit it is of: one closed meanwhile (or another begun) begins nothing
+local function ArriveAtTrader(visitId)
+    local scene = rawget(_G, "TRADING_HOUSE_GAMEPAD_SCENE")
+    if visitId ~= visit or not visitOpen or not (scene and scene:IsShowing()) then
+        GSL.Log("scan on arrival: the trader was left before its scan on arrival: no scan")
+        return
+    end
+    local guildId, name = TraderGuild()
+    if not guildId then
+        GSL.Log("scan on arrival: the game names no guild for this store: no scan by itself")
+        return
+    end
+    local label = GSL.Fmt("%s (%d)", name ~= "" and name or ("Guild " .. guildId), guildId)
+    local function No(why)
+        GSL.Log("scan on arrival: %s: no scan by itself: %s", label, why)
+    end
+    if GSL.state.savedVars.autoScan == false then
+        return No("Scan on arrival is off in the settings")
+    end
+    local count, inGuild = rawget(_G, "GetNumTradingHouseGuilds"), rawget(_G, "IsPlayerInGuild")
+    local stores = type(count) == "function" and count() or 0
+    local member = type(inGuild) == "function" and inGuild(guildId) or OwnGuilds()[guildId] == true
+    if member then
+        return No(GSL.Fmt("you are a member of this guild (%d guild store(s) here)", stores))
+    end
+    if run or reading or Deals.IsTurning() or browseAsked or (GSL.Handoff ~= nil and GSL.Handoff.Returning()) then
+        return No("a scan or a search of the add-on's is under way")
+    end
+    -- (He may have moved on in the moment since the screen came up: another tab, or a Search of his own.)
+    local tradingHouse, search = rawget(_G, "TRADING_HOUSE_GAMEPAD"), Search()
+    if type(tradingHouse) == "table" and type(tradingHouse.GetCurrentMode) == "function" and tradingHouse:GetCurrentMode() ~= ZO_TRADING_HOUSE_MODE_BROWSE then
+        return No("the Browse tab is not the one up")
+    end
+    local results = Results()
+    if (results and results:IsActive()) or (search and (search.waitingToSearch or search:GetSearchState() == TRADING_HOUSE_SEARCH_STATE_WAITING)) then
+        return No("a search is up already, or asked for")
+    end
+    -- Filters left on the Browse tab (a name, a category, a quality: the last visit's search, or one a Market row handed
+    -- over) are cleared before the scan, as the tab's own Reset Search clears them (gsl-ux; James, 2026-12-08 about
+    -- 00:40: "Also, if I open a trader and there's a search query already in it, it should clear that out before
+    -- starting the scan, because I sometimes get an error that there are already filters set and everything."; his log
+    -- of 0.50.0, console.log L24312, "no scan by itself: the Browse tab has filters set (name \"Jejota\", category
+    -- TradeMaterial3, Quality 3)"). Through 0.50.1 no scan began, and an alert said so.
+    local filters = BrowseFilters()
+    if filters then
+        local cleared, why = ClearBrowseFilters()
+        if not cleared then
+            Alert(GSL.Fmt("Guild Sales Ledger: no scan on arrival: the Browse tab has filters set (%s), and they could not be cleared. Reset Search, then Scan Trader.", filters))
+            return No(GSL.Fmt("the Browse tab has filters set (%s), not cleared: %s", filters, why))
+        end
+        GSL.Log("scan on arrival: %s: the Browse tab's filters (%s) cleared, as its Reset Search does, for a scan of the whole store", label, filters)
+    end
+    local last = LastScanned(guildId)
+    local waiting = Scan.WaitText()
+    -- The Market first, over the Browse tab, and the Browse tab's search made under it (0.50.0; James, 2026-12-07, of
+    -- 0.49.0: "when I talked to a trader, it still performed the preliminary search while I was looking at the trader
+    -- and not our market page."; through 0.49.0 the Market went up once that search's results had come). Where it
+    -- does not go up there, it goes up over the results as before (ArrivalMarket again, from ArrivalScan).
+    if GSL.Fixed.scanMarket and GSL.Fixed.wideScreen then
+        ArrivalMarket()
+    end
+    if waiting then
+        BrowseSearch(ArrivalMarket, function()
+            No(GSL.Fmt("add-on memory is at %d MB; your search is made, the Market up over it; %s", math.floor(GSL.PoolMb() or 0), waiting))
+        end)
+        return
+    end
+    GSL.Count("arrivalScans")
+    BrowseSearch(ArrivalScan, function()
+        GSL.Log("scan on arrival: %s is a trader of a guild you are not in (%d guild store(s) here): its scan begins by itself; %s", label, stores, LastScannedWords(last, GetTimeStamp()))
+    end)
+end
+
+---Follow the visit's store, opened at `openedAt`, until the trader's scene is shown, then begin the scan on arrival.
+local function AwaitScene(visitId, openedAt)
+    if visitId ~= visit or not visitOpen or openedMs ~= openedAt then
+        return          -- the store was closed, or opened again
+    end
+    local scene = rawget(_G, "TRADING_HOUSE_GAMEPAD_SCENE")
+    if scene and scene:GetState() == SCENE_SHOWN then
+        openedMs = nil
+        zo_callLater(GSL.Guard("ArriveAtTrader", function() ArriveAtTrader(visitId) end), ARRIVAL_DELAY_MS)
+    elseif GetGameTimeMilliseconds() - openedAt < ARRIVAL_SHOWN_MS then
+        zo_callLater(GSL.Guard("ArrivalAwait", function() AwaitScene(visitId, openedAt) end), ARRIVAL_POLL_MS)
+    else
+        openedMs = nil
+        GSL.Log("scan on arrival: the trader's screen was not up %d ms after the guild store opened: no scan by itself", ARRIVAL_SHOWN_MS)
+    end
+end
+
+local function InitializeArrival()
+    local opened, closed = rawget(_G, "EVENT_OPEN_TRADING_HOUSE"), rawget(_G, "EVENT_CLOSE_TRADING_HOUSE")
+    if not (rawget(_G, "TRADING_HOUSE_GAMEPAD_SCENE") and opened and closed) then
+        return "no scan on arrival: no trader's scene or store events"
+    end
+    EVENT_MANAGER:RegisterForEvent(GSL.name .. "_ArrivalOpen", opened, GSL.Guard("ArrivalOpen", function()
+        visit, visitOpen, openedMs = visit + 1, true, GetGameTimeMilliseconds()
+        AwaitScene(visit, openedMs)
+    end))
+    -- The visit over: nothing of it carries to the next, its search for a scan included (a search the Browse
+    -- tab's Scan Trader or the scan on arrival made, its results never come: the next store's Search is his own).
+    EVENT_MANAGER:RegisterForEvent(GSL.name .. "_ArrivalClose", closed, GSL.Guard("ArrivalClose", function()
+        visitOpen, openedMs, browseAsked, browseThen, browseDue = false, nil, nil, nil, nil
+    end))
+    return "scan on arrival"
+end
+
+---Back out of the Market while the search the scan on arrival made is still out, or in the moment between its answer
+---and the scan's beginning (TableActions, Table.BackAtTrader): nothing follows that search, whose results are his own
+---search's. As Back stops a scan under way.
+---@return boolean dropped a search was out for a scan, or its scan a moment away
+function Scan.DropArrival()
+    if not (browseAsked or browseDue) then
+        return false
+    end
+    GSL.Log(browseAsked and "scan on arrival: Back out of the Market before its search was answered: no scan follows it"
+        or "scan on arrival: Back out of the Market before its scan began: no scan follows")
+    browseAsked, browseThen, browseDue = nil, nil, nil
+    return true
+end
+
+---Stop the scan, or the reading of a search, under way: what was read is kept, as on Stop Scan at the trader.
+---Called by Back out of the Market table at a trader (TableActions, Table.BackAtTrader; the table's own Stop Scan button through 0.31.0),
+---and by a search at the trader from a row of the Market (HandoffActions): `short`, the stop is one short line on screen (Finish).
+---@param short boolean|nil one short line of the stop, not the scan's whole word
+function Scan.Stop(short)
+    if run or reading then
+        stopShort = short == true and run ~= nil
         GSL.Log("scan: stopped from the Market table at %d ms", GetGameTimeMilliseconds())
         Deals.StopTurning("stopped")
     end
+end
+
+---A purchase from the Market at the trader waits for the scan under way (BuyActions; James, 2026-12-07: "While the
+---scan was happening, I saw a deal that was incredibly good ... I immediately bought it and then just resumed"). The
+---scan stops after the page it is reading is taken, before the next is asked for, so no page request is out; it ends as
+---one stopped early does, what it read kept, and Scan.Resume takes it up at the page that was due. Its last page read,
+---it ends as ever. fn(paused) once it has ended: true where it stopped for this, false where it ended otherwise.
+---@param fn fun(paused: boolean)
+---@return boolean waiting false where no scan is under way (fn is not called)
+function Scan.Pause(fn)
+    if not run then
+        return false
+    end
+    pauseFor = fn
+    return true
+end
+
+---Take the scan stopped early at the trader open up again where it stopped, as Resume Scan does, where nothing turns
+---the trader's pages. The trader's results are to be up (Deals.TurnPages). Whoever calls this stopped it for something done
+---from the Market (a purchase, a search at the trader): its going on is one short line on screen.
+---@param by string what takes it up, for the log
+---@return boolean taken up
+function Scan.Resume(by)
+    local guildId = TraderGuild()
+    if run or reading or Deals.IsTurning() or not guildId or not Resumable(guildId, GetTimeStamp()) then
+        return false
+    end
+    Toggle(by, true)
+    return run ~= nil
 end
 
 local function CanScan()
@@ -873,6 +1446,18 @@ function Scan.TraderKeybinds()
     return { scan = "UI_SHORTCUT_TERTIARY", ledger = "UI_SHORTCUT_QUINARY" }
 end
 
+---When a trader was last scanned, the one fact its footer and its row on the Scans read (ScanUtils.LastScannedText): the
+---scan kept, else when its scan dropped for room had ended (Store.ScanDroppedAt), else never.
+---@param guildId integer
+---@param scanning boolean a scan of the trader is under way (", scanning now" after it)
+---@param now integer
+---@return string
+local function LastScannedText(guildId, scanning, now)
+    local record = Scan.Record(guildId)
+    local droppedAt = not (record and record.at) and Store.ScanDroppedAt(guildId) or nil
+    return ScanUtils.LastScannedText(record, droppedAt, scanning, now)
+end
+
 -- ---------------------------------------------------------------- when the trader open was last scanned
 -- Beside the game's own "GUILD <name>" in the corner of a trader's screen (the user, 2026-12-05:
 -- "When I open up a trader, I want to know when the last time I scanned it is. You could display
@@ -914,15 +1499,13 @@ local function RefreshFooter()
         footer.value:SetText("")
         return
     end
-    local record = Scan.Record(guildId)
     footer.header:SetText("LAST SCANNED")
     -- (A scan that stopped before the store's last page says so: the rest of the store is not in it.)
     -- (A trader whose scan was dropped for room says when it was scanned and that its scan is kept no
     -- longer: the user, 2026-12-06 about 21:52, met `never` at two traders he had scanned the day before.)
-    local droppedAt = not (record and record.at) and Store.ScanDroppedAt(guildId) or nil
-    footer.value:SetText(run and run.guildId == guildId and "now"
-        or (record and record.at) and (QueryUtils.Ago(math.max(0, GetTimeStamp() - record.at)) .. (record.done and "" or ", stopped early"))
-        or droppedAt and (QueryUtils.Ago(math.max(0, GetTimeStamp() - droppedAt)) .. ", no longer kept") or "never")
+    -- (While its scan runs: the scan kept, and "scanning now" after it. Through 0.46.0 it read "now"; James, 2026-12-07:
+    -- "The last scanned says "now" while the scan is running": the scan kept stands until the scan ends. gsl-livescan.)
+    footer.value:SetText(LastScannedText(guildId, run ~= nil and run.guildId == guildId, GetTimeStamp()))
 end
 
 ---@return string|nil what the trader's footer says of its last scan, for a look at it (tests)
@@ -968,8 +1551,32 @@ function Scan.Initialize()
         state = GSL.Fmt("no button: %s is taken already on the trader's search results", table.concat(skipped, ", "))
         return false
     end
-    state = GSL.Fmt("button %s on the trader's search results", table.concat(added, ", "))
+    state = GSL.Fmt("button %s on the trader's search results; %s; %s", table.concat(added, ", "), InitializeBrowse(), InitializeArrival())
     return true
+end
+
+---The scan of a trader stopped early in this UI load where it is not the scan kept (a fuller one
+---was kept in its place): Resume Scan takes it up with the pages it read, and when it ends it is
+---kept, so a listing that leaves the scan kept leaves this one too, or it comes back with it (the
+---owner, 2026-12-07: Columbine bought from the Market while the scan of The Unprecedented stood
+---stopped at page 5 for the search was in the Market again once the scan, taken up, had ended).
+---@param guildId integer
+---@param kept GuildSalesLedgerTrader|nil the scan kept of that trader
+---@return GuildSalesLedgerTrader|nil
+local function StoppedApart(guildId, kept)
+    local held = stopped and stopped.guildId == guildId and stopped.record or nil
+    if held and held ~= kept and ScanUtils.Valid(held) then
+        return held
+    end
+    return nil
+end
+
+---The scan of a trader stopped early in this UI load where it is not the scan kept (StoppedApart),
+---for a search to read its results against as well (SearchActions).
+---@param guildId integer
+---@return GuildSalesLedgerTrader|nil
+function Scan.StoppedApart(guildId)
+    return StoppedApart(guildId, Scan.Record(guildId))
 end
 
 ---The player bought a listing at the trader that is open: it is for sale no longer, so it leaves
@@ -978,8 +1585,13 @@ end
 ---the averages deals are judged by would sink with every one bought.
 ---It is kept with the listings that went (GoneActions), as the one whose cause is known.
 ---@param itemData table the listing as the results list held it
-function Scan.Bought(itemData)
+---@param boughtGuildId integer|nil the guild of the trader it was listed at, where not the trader open (a purchase from the Market, BuyActions: the trader may be left before it is booked)
+---@param boughtGuildName string|nil
+function Scan.Bought(itemData, boughtGuildId, boughtGuildName)
     local guildId, guildName = TraderGuild()
+    if boughtGuildId then
+        guildId, guildName = boughtGuildId, tostring(boughtGuildName or "")
+    end
     local record = guildId and Scan.Record(guildId) or nil
     local key = StoreUtils.KeyOfLink(itemData.itemLink)
     local stack, price = tonumber(itemData.stackCount), tonumber(itemData.purchasePrice)
@@ -1013,8 +1625,23 @@ function Scan.Bought(itemData)
             TakeOut(record.base)
         end
     end
+    -- And out of the scan stopped early that Resume Scan takes up (StoppedApart).
+    local apart = guildId and StoppedApart(guildId, record) or nil
+    if apart then
+        outcome = outcome .. (TakeOut(apart) and "; and out of the scan stopped early, to be taken up at page " or "; not in the scan stopped early, to be taken up at page ")
+            .. tostring((apart.pages or 0) + 1)
+    end
     if guildId and key and stack and price and stack >= 1 and not itemData.isGuildSpecificItem then
+        -- And out of the deals a scan passed there, under way or stopped early (Scan.Live): a deal bought is no deal.
+        if DropLive(guildId, key, math.floor(stack), math.floor(price), sellerName) then
+            outcome = outcome .. "; out of the scan's deals"
+        end
         Gone.Bought(guildId, guildName, key, math.floor(stack), math.floor(price), tonumber(itemData.timeRemaining))
+        -- And into the player's journal of his own trades, under the same conditions (TradesActions; keyed there
+        -- by Item.KeyOfLink, as his sales and listings are): the game keeps no history of what he bought.
+        if GSL.Trades then
+            GSL.SafeCall("TradesBought", GSL.Trades.Bought, guildId, guildName, itemData.itemLink, math.floor(stack), math.floor(price))
+        end
     end
     AskSave()
     GSL.Count("bought")
@@ -1036,6 +1663,8 @@ function Scan.Went(guildId, listing, cheaperStayed, reposted)
         return false
     end
     Tell("went", { guildId = guildId, item = listing.item, key = key, stack = listing.stack, price = listing.price, seller = listing.seller })
+    -- And out of the deals a scan passed there (Scan.Live), as a listing bought leaves them.
+    DropLive(guildId, key, listing.stack, listing.price, ScanUtils.SellerName(record, listing.seller) or "")
     local base = record.base
     if ScanUtils.Valid(base) then
         local seller = ScanUtils.SellerPlace(base, ScanUtils.SellerName(record, listing.seller))
@@ -1045,9 +1674,45 @@ function Scan.Went(guildId, listing, cheaperStayed, reposted)
             end
         end
     end
+    -- And out of the scan stopped early that Resume Scan takes up (StoppedApart).
+    local apart = StoppedApart(guildId, record)
+    if apart then
+        local seller = ScanUtils.SellerPlace(apart, ScanUtils.SellerName(record, listing.seller))
+        for _, item in ipairs(Scan.ItemPlaces(apart, key)) do
+            if ScanUtils.Remove(apart, item, listing.stack, listing.price, seller) then
+                break
+            end
+        end
+    end
     local now = GetTimeStamp()
     Gone.Went(guildId, record.name, key, listing.stack, listing.price, listing.expiry - now, now - (record.at or now), cheaperStayed, reposted)
     GSL.Count("goneBySearch")
+    AskSave()
+    return true
+end
+
+---A search found a listing gone that only the scan stopped early holds (StoppedApart; it was posted
+---after the scan kept was read, SearchActions JudgeApart): it leaves that scan, and is kept with the
+---listings that went as Scan.Went keeps one, over the window since the scan stopped early read it
+---(the owner, 2026-12-07, of a survey report at 400 gone this way: "probably [track it], at least
+---that it went missing").
+---@param guildId integer
+---@param listing table { item, stack, price, expiry, seller } as the scan stopped early holds it
+---@param cheaperStayed boolean a cheaper listing of the item is among the results
+---@param reposted boolean its seller has the item among the results in a listing that is new
+---@return boolean taken out
+function Scan.WentApart(guildId, listing, cheaperStayed, reposted)
+    local apart = StoppedApart(guildId, Scan.Record(guildId))
+    local key = apart and StoreUtils.KeyOfItem(ScanUtils.ItemsOf(apart)[listing.item])
+    local sellerName = ScanUtils.SellerName(apart, listing.seller) or ""
+    if not key or not ScanUtils.Remove(apart, listing.item, listing.stack, listing.price, listing.seller) then
+        return false
+    end
+    -- And out of the deals a scan passed there (Scan.Live), as a listing bought leaves them.
+    DropLive(guildId, key, listing.stack, listing.price, sellerName)
+    local now = GetTimeStamp()
+    Gone.Went(guildId, apart.name, key, listing.stack, listing.price, listing.expiry - now, now - (apart.at or now), cheaperStayed, reposted)
+    GSL.Count("goneBySearchApart")
     AskSave()
     return true
 end
@@ -1091,8 +1756,8 @@ function Scan.Add(guildId, rows, itemIndex, sellerIndex)
     end
     local records, times = {}, {}
     local now, me = GetTimeStamp(), GetDisplayName()
-    -- A scan in the packed form takes them in that form; one still in today's form (not yet
-    -- converted) in its own, so each record stays whole in one form.
+    -- A scan in the packed form takes them in that form; one in today's form (saved before 0.34.0,
+    -- never converted) in its own, so each record stays whole in one form.
     local packed, newSellers = ScanUtils.IsPacked(record), {}
     for _, row in ipairs(rows) do
         if row.sellerName ~= me then
@@ -1143,15 +1808,22 @@ function Scan.Add(guildId, rows, itemIndex, sellerIndex)
     return #records
 end
 
----@return table|nil how far the scan under way is: { name, read, expected (listings the store held when last read whole; nil: never), fraction (nil with no expected), shown (how far the bars are: the fraction, or ScanUtils.Creep with none), marketDue (the Market is about to go up over it), secondsLeft, text (ScanUtils.EstimateText) }
+---@return table|nil how far the scan under way is: { name, read, expected (listings the store held when last read whole; nil: never), fraction (nil with no expected), shown (how far the bars are: the fraction, or ScanUtils.Creep with none), green (how far of that is green: the listings new since the scan kept; shown itself until the first listing seen before), marketDue (the Market is about to go up over it), secondsLeft, text (ScanUtils.EstimateText) }
 function Scan.Progress()
     if not run then
         return nil
     end
     local record = run.record
     local fraction, secondsLeft = ScanUtils.Estimate(record.n, run.expected, record.pages - run.firstPage, GetGameTimeMilliseconds() - (run.startedMs or GetGameTimeMilliseconds()))
+    local shown = fraction or ScanUtils.Creep(record.n, run.typical or ScanUtils.TYPICAL_LISTINGS)
+    -- Green as far as the new listings reach (as far as the bar is, until the first listing seen before: FreshEnded).
+    local green = shown
+    if record.seen then
+        local fresh = record.fresh or 0
+        green = math.min(shown, ScanUtils.Estimate(fresh, run.expected, 0, 0) or ScanUtils.Creep(fresh, run.typical or ScanUtils.TYPICAL_LISTINGS))
+    end
     return { name = ScanUtils.Name(record, run.guildId), read = record.n, expected = run.expected, fraction = fraction, secondsLeft = secondsLeft,
-        shown = fraction or ScanUtils.Creep(record.n, run.typical or ScanUtils.TYPICAL_LISTINGS), marketDue = run.marketDue == true,
+        shown = shown, green = green, marketDue = run.marketDue == true,
         text = ScanUtils.EstimateText(run.expected, fraction, secondsLeft) }
 end
 
@@ -1164,12 +1836,45 @@ function Scan.RunText()
     return GSL.Fmt("%s: %s%s", ScanUtils.Name(run.record, run.guildId), ScanUtils.Size(run.record), estimate ~= "" and (", " .. estimate) or "")
 end
 
+---The deals a scan passed, as they stand now: a listing whose time ran out leaves them, as one bought or found gone does
+---(DropLive: a new list, so the Market's rows take them in afresh). (The r3 review's open question: a scan stopped on a
+---store's last pages, newest first, holds the listings that end soonest, and its deals were carried for 30 minutes
+---whether or not they had run out.)
+---@param holder table run or stopped
+---@param now integer
+---@return table live
+local function LiveNow(holder, now)
+    local live = holder.live
+    for _, one in ipairs(live.listings) do
+        if one.expiry < now then
+            local listings = {}
+            for _, other in ipairs(live.listings) do
+                if other.expiry >= now then
+                    listings[#listings + 1] = other
+                end
+            end
+            holder.live = { guildId = live.guildId, record = live.record, listings = listings, more = live.more }
+            return holder.live
+        end
+    end
+    return live
+end
+
 ---The deals the scan under way has passed so far, each as its page was judged (Deals.JudgePage):
 ---the Market table up over the scan shows them among its rows before the scan has ended and
----its listings are any scan's.
+---its listings are any scan's. A scan stopped early keeps them while it can be taken up again (Resumable), and at its
+---trader they stand for it as they stood for it running; taken up again, it goes on with them (Toggle). A listing whose
+---time ran out is no longer among them (LiveNow).
 ---@return table|nil { guildId, record (the scan's own, for its name and place), listings: { key, text (the item as the scan keeps it), stack, price, seller: string|nil, expiry, margin, tier, fast, at, page }[], more (deals past the number kept) }; nil where no scan runs or it has passed none
 function Scan.Live()
-    return run and run.live or nil
+    local now = GetTimeStamp()
+    if run then
+        return run.live and LiveNow(run, now)
+    end
+    if stopped and stopped.live and TraderGuild() == stopped.guildId and Resumable(stopped.guildId, now) == stopped.record then
+        return LiveNow(stopped, now)
+    end
+    return nil
 end
 
 ---@return boolean a scan is under way
@@ -1249,11 +1954,51 @@ function Scan.GuildIds()
     return ids
 end
 
----The scans kept as the scans' table shows them, the newest first.
+---What the scan under way has found gone from the scan before so far, page by page (gsl-livescan): provisional, the
+---scan's own, let go when it ends, when the comparison of the whole store (Gone.Compare) takes its place.
+---@return table|nil { guildId, list: GoneUtils.RunningList's, more (goings past those named), why (GoneUtils.RUN_WHY's key where none runs), words (GoneUtils.RunningWords) }; nil where no scan runs
+function Scan.LiveGone()
+    if not run then
+        return nil
+    end
+    local running = run.gone
+    local list = GoneUtils.RunningList(running)
+    return { guildId = run.guildId, list = list, more = running and running.more or 0, why = (not running and run.goneWhy) or (running.broken and "broken") or nil,
+        words = GoneUtils.RunningWords(running, run.goneWhy, list) }
+end
+
+---The scan under way's one row as the Scans show it (Scan.Rows' first): its own figures so far, the time of the scan
+---kept before it, what went so far (`live`), and when its trader was last scanned as the footer says it. Made alone at
+---each page of the scan (TableActions' Screen:RefreshLiveRow; livescan review S1: the whole Scans were read again).
 ---@param now integer
----@return table[] { guildId, name, record, own: a guild of the player's, resumePage: integer|nil, bytes, traffic: number|nil (Gone.Traffic: listings sold a day there), trafficWords: string|nil }
+---@param own table|nil OwnGuilds(), where the caller has it
+---@return table|nil the row (Scan.Rows' shape, `live` set); nil where no scan runs
+function Scan.LiveRow(now, own)
+    local live = run and Scan.LiveGone()
+    if not live then
+        return nil
+    end
+    own = own or OwnGuilds()
+    local kept = Scan.Record(run.guildId)
+    local record = ScanUtils.LiveRecord(run.record, kept and kept.at or nil)
+    local traffic, est, busy, rank, of = Gone.Traffic(run.guildId)
+    return { guildId = run.guildId, name = ScanUtils.Name(record, run.guildId) .. (own[run.guildId] and " (yours)" or ""), record = record,
+        where = GSL.Place.Of(run.guildId, record.name), own = own[run.guildId] == true, bytes = ScanUtils.Bytes(record), live = live,
+        -- (When it was last scanned, as its footer says it: the one fact, LastScannedText; livescan review N3.)
+        lastScanned = LastScannedText(run.guildId, false, now),
+        traffic = traffic, trafficWords = GoneUtils.TrafficWords(traffic, est, busy, rank, of) }
+end
+
+---The scans kept as the scans' table shows them, the newest first; the scan under way first of all, its trader's one
+---row (gsl-livescan; James, 2026-12-07: "when I tab over to scans, the current guild is not at the top, that's kind of
+---like a discrepancy"): its own figures so far, the time of the scan kept before it, and what went so far (`live`).
+---@param now integer
+---@return table[] { guildId, name, record, own: a guild of the player's, resumePage: integer|nil, bytes, traffic: number|nil (Gone.Traffic: listings sold a day there), trafficWords: string|nil, live: Scan.LiveGone's on the scan under way's row }
 function Scan.Rows(now)
     local own, traders, rows = OwnGuilds(), Store.Traders(), {}
+    local liveRow = Scan.LiveRow(now, own)
+    local live = liveRow and liveRow.live
+    rows[1] = liveRow
     for _, guildId in ipairs(Scan.GuildIds()) do
         local record = traders[guildId]
         rows[#rows + 1] = {
@@ -1269,8 +2014,14 @@ function Scan.Rows(now)
         }
         -- (gsl-demand part 3, 2026-12-07: the trader's traffic, Gone.Traffic: the figure for a column to sort by, and its words for the text beside the row.)
         local row = rows[#rows]
-        row.traffic = Gone.Traffic(guildId)
-        row.trafficWords = GoneUtils.TrafficWords(Gone.Traffic(guildId))
+        local traffic, est, busy, rank, of = Gone.Traffic(guildId)
+        row.traffic, row.trafficWords = traffic, GoneUtils.TrafficWords(traffic, est, busy, rank, of)
+    end
+    -- The scan under way stands for its trader: the row of the scan kept goes.
+    for index = #rows, 2, -1 do
+        if live and rows[index].guildId == live.guildId then
+            table.remove(rows, index)
+        end
     end
     return rows
 end
@@ -1348,27 +2099,6 @@ function Scan.ForgetPressed()
     end
     forgetArmedAt = now
     return string.format("Guild Sales Ledger: press Forget again within %d seconds to drop every trader scan.", FORGET_CONFIRM_S)
-end
-
----The conversion (ConvertActions) has written a scan kept in today's form again in the packed
----form, or dropped one that would not convert: the new record takes the old one's place, and
----whoever holds a listing by its item's place in the old one is told the new places (`remap`:
----the old list's positions -> places of the one item list; a seller keeps its place).
----@param guildId integer
----@param old GuildSalesLedgerTrader
----@param new GuildSalesLedgerTrader|nil nil: dropped
----@param remap table|nil
-function Scan.Replace(guildId, old, new, remap)
-    local traders = Store.Traders()
-    traders[guildId] = new
-    if stopped and stopped.record == old then
-        stopped = new and { guildId = guildId, record = new } or nil
-    end
-    if new then
-        Tell("converted", { guildId = guildId, old = old, new = new, remap = remap })
-    else
-        Tell("changed")
-    end
 end
 
 ---Be told when the scans change (see `listeners`).

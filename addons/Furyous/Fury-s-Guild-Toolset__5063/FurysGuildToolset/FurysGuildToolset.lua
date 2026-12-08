@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "1.34.87"
+GT.version = "2026.12.07.05"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -260,6 +260,12 @@ function GT.RegisterSlashCommands()
             GT.Raffle:Slash(raffleArgs)
             return
         end
+        -- 2026.12.07.01: /gt report @Name opens the Bank report (names keep their capitals).
+        local reportArgs = zo_strtrim(arg or ""):match("^[Rr][Ee][Pp][Oo][Rr][Tt]%s*(.*)$")
+        if reportArgs then
+            GT.BankReport:Open(reportArgs)
+            return
+        end
         arg = zo_strlower(zo_strtrim(arg or ""))
         if arg == "" or arg == "show" then
             GT.Report:Toggle()
@@ -312,6 +318,7 @@ function GT.RegisterSlashCommands()
             GT.Util.Print("/gt start  open the Start here guide: your guilds, your features and the first settings")
             -- No "|" here: ESO treats it as a text-formatting character and hides it.
             GT.Util.Print("/gt bank, /gt hoppers, /gt blacklist, /gt history, /gt space, /gt members, /gt inactive, /gt trader, /gt sales, /gt auto, /gt recruit, /gt events  open a specific tab")
+            GT.Util.Print("/gt report @name  the Bank report: everything they took from and put in a guild bank, ready to copy for a ZOS ticket or Discord")
             GT.Util.Print("/gt tour  start or stop the recruiting zone tour")
             GT.Util.Print("/gt congrats  put the next member anniversary congratulation in chat")
             GT.Util.Print("/gt raffle  open the Raffle tab;  /gt raffle add @name 3 (reason), /gt raffle remove @name 3 (reason)  change someone's tickets by hand;  /gt raffle rehearse  try the draw show with pretend winners")

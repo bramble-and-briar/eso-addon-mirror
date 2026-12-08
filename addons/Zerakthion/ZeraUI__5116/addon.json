@@ -18,7 +18,7 @@
     "ZeraUI"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5116/",
-  "fingerprint": "962c682ed31e24ae84ece2a7a8b5e84939bc47021d95fc09be546ebe34228eff",
+  "fingerprint": "c7529f6eb6c9749a8005ac60eb2e7656c316430944d55becfc3d87dca6fe4a9a",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18821.gif",
     "https://cdn-eso.mmoui.com/preview/pvw18816.png",
@@ -34,11 +34,11 @@
   "source_id": "5116",
   "source_url": "https://www.esoui.com/downloads/info5116-ZeraUI.html",
   "stats": {
-    "downloads": 308,
+    "downloads": 341,
     "favorites": 3,
-    "monthly_downloads": 292
+    "monthly_downloads": 325
   },
   "title": "ZeraUI",
-  "updated_at": 1796647090000,
-  "version": "1.2.0"
+  "updated_at": 1796730543000,
+  "version": "1.2.1-RP"
 }

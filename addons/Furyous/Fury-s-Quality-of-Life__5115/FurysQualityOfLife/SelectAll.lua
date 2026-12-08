@@ -1,4 +1,4 @@
--- Fury's Quality of Life - Select all on the deconstruct screens
+-- Fury's Quality of Life - Deconstruct select all
 -- A button next to the big item slot on every deconstruct screen of the keyboard interface:
 -- blacksmithing, clothing, woodworking and jewelry stations, the enchanting table (extraction)
 -- and the deconstruct-anything screen that assistants such as Giladil the Ragpicker open. One

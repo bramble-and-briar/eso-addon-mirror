@@ -52,6 +52,13 @@ local PIECE_FIELDS = ":364:50:0"
 -- of it had a key of its own). A ledger kept under another number is read again (StoreActions).
 StoreUtils.KEYS = 2
 
+-- What the key leaves out of the link (its enchantment, fields 4 to 6; its style and the rest), and what keeping it
+-- would cost, counted over three scans on the owner's console by 0.49.0 (console.log L23240, L23301, L23330; James,
+-- 2026-12-07: "we potentially are not tracking enchantments on items ... Maybe it makes sense to store those." and
+-- "I'm just worried if it would consume a lot more memory by doing that."): of 1,677 listings 1,189 items by this key,
+-- 1,190 with the enchantment, 1,193 by the whole link but its charge; of 900: 702, 702, 717; of 3,010: 2,036, 2,038,
+-- 2,065. The enchantment adds a thousandth to the items a scan keeps and the whole link under 2 in 100. (The count is
+-- gone from the scan; the saved form is as it was.)
 ---@param link string an item link as the game writes it
 ---@return string|nil key "id:subtype:level:instance", nil where this is no item link
 ---@return integer|nil itemId
@@ -296,7 +303,7 @@ function StoreUtils.EachSale(block, each, t0)
     end
     -- A block of the guilds' sales in the packed form (StoreUtils.EncodePackedSale) is known by
     -- its own last byte: today's text ends every sale with ";", a packed sale with its flag's
-    -- digit, "#" or "$". So a guild's record may hold blocks of both forms while it is converted.
+    -- digit, "#" or "$". So a guild's record may hold blocks of both forms (today's, saved before 0.34.0, never converted).
     if StoreUtils.IsPackedSales(block) then
         return EachPackedSale(block, each)
     end
@@ -995,6 +1002,56 @@ function StoreUtils.BytesOf(list)
         bytes = bytes + (type(text) == "string" and #text + 25 or 0) + 16
     end
     return bytes
+end
+
+-- ---------------------------------------------------------------- older forms: one rule
+-- A record saved in a form written before 0.34.0 (an "older form"): a trader's scan with an item list and a seller list
+-- of its own (no `v = 2`), or a scan of that form carried as the base of a packed one; a trader's gone listings without
+-- the mark `v = 2`, or the earlier ones a marked record carries beside it (`old`); a block of the guilds' sales as text.
+-- Nothing writes these forms for new data, and no code converts them any more (James, 2026-12-08 about 00:05: "Okay,
+-- yeah, feel free to remove conversion code."); his console converted all of them at 0.34.0 (console.log L11740) and
+-- has counted none since (L25357, 0.51.0: "older forms: 0 scan(s) ... 0 guild(s) of sales in 0 block(s)").
+-- The rule, for every kind (James, about 02:50: "might be worth a cleanup pass at the end for dead migration code and
+-- stuff"): such a record is never deleted and never pushes a current record out. Every prune by age (ScanUtils.Outdated,
+-- Gone.Prune, Store.Prune), every fit for room and every count of room (ScanUtils.Overflow, GoneUtils.Overflow) asks
+-- it here and passes it over; a packed scan that carries one as its base is passed over whole, since it cannot be
+-- dropped without it. It is counted at the arrival (Daily.OlderForms, through the same questions) and said in one log
+-- line a load only when there is any (StoreUtils.OlderLine). The readers read it in its own form, as before; the daily
+-- pass's sheds, folds and old-writ drop act on the current form alone, each asking the form of the record, part or
+-- block in hand (`v == 2`, ScanUtils.IsPacked, StoreUtils.IsPackedSales), so they pass an older one over unchanged.
+-- Two writers replace one as they replace any record: a rescan of the trader puts its new scan in the old one's place,
+-- and Forget, pressed twice, drops everything.
+
+---@param record any a trader's scan as the saved variables hold it
+---@return boolean it is a scan of an older form, or carries one as its base
+function StoreUtils.OlderScan(record)
+    local ScanUtils = GSL.ScanUtils
+    if not ScanUtils.Valid(record) then
+        return false
+    end
+    return record.v ~= 2 or (ScanUtils.Valid(record.base) and record.base.v ~= 2)
+end
+
+---@param record table a trader's gone listings (GoneUtils.Valid)
+---@return boolean its own records are of an older form (no `v = 2`); the earlier ones a marked record carries (`old`) are older whatever it is
+function StoreUtils.OlderGone(record)
+    return record.v ~= 2
+end
+
+---@param block string a block of a guild's sales
+---@return boolean it holds them as text
+function StoreUtils.OlderSales(block)
+    return not StoreUtils.IsPackedSales(block)
+end
+
+---@param n table Daily.OlderForms' count: { scans, bases, gone, goneOld, guilds, blocks }
+---@return string|nil the line that says it; nil where there is none of any kind
+function StoreUtils.OlderLine(n)
+    if n.scans + n.bases + n.gone + n.goneOld + n.guilds + n.blocks == 0 then
+        return nil
+    end
+    return string.format("older forms: %d scan(s) and %d scan(s) carried by a newer one, %d trader(s) of gone listings and %d with earlier ones beside, %d guild(s) of sales in %d block(s), kept in a form saved before 0.34.0: left in their form, read as before, never converted or dropped",
+        n.scans, n.bases, n.gone, n.goneOld, n.guilds, n.blocks)
 end
 
 GSL.StoreUtils = StoreUtils

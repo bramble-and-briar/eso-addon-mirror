@@ -8,15 +8,15 @@ Dialog to change filter settings
 local ADM = ANTIQUITY_DATA_MANAGER 
 local RM = REWARDS_MANAGER
 
--- namespace
-BSYCFD = {}
+BetaScry = BetaScry or {}
+BetaScry.ChangeFilterDialog = BetaScry.ChangeFilterDialog or {}
 
-BSYCFD.minimumQuality = 1
-BSYCFD.maximumQuality = 4
-BSYCFD.no_type = "--"
-BSYCFD.atype = nil
+BetaScry.ChangeFilterDialog.minimumQuality = 1
+BetaScry.ChangeFilterDialog.maximumQuality = 4
+BetaScry.ChangeFilterDialog.no_type = "--"
+BetaScry.ChangeFilterDialog.atype = nil
 
-function BSYCFD:Commit(control)
+function BetaScry.ChangeFilterDialog:Commit(control)
 
     local ctrlContent = GetControl(control, "Content")
 
@@ -25,22 +25,21 @@ function BSYCFD:Commit(control)
         return ZO_CheckButton_IsChecked(check)
     end
 
-
-	local scryFilter = BSY.scryFilter
+    local scryFilter = BetaScry.scryFilter
 
     scryFilter.showRequiresLead = getCheckState("ShowBasicLeadsCheck")
     scryFilter.showInProgress = getCheckState("ShowAllZonesCheck")
-    scryFilter.minimumQuality = BSYCFD.minimumQuality
-    scryFilter.maximumQuality = BSYCFD.maximumQuality
-    scryFilter.atype = BSYCFD.atype
-    	
-    BSY.ApplyFilter()
+    scryFilter.minimumQuality = BetaScry.ChangeFilterDialog.minimumQuality
+    scryFilter.maximumQuality = BetaScry.ChangeFilterDialog.maximumQuality
+    scryFilter.atype = BetaScry.ChangeFilterDialog.atype
+        
+    BetaScry.ApplyFilter()
 end
 
-function BSYCFD:Setup(control)
+function BetaScry.ChangeFilterDialog:Setup(control)
     local ctrlContent = GetControl(control, "Content")
 
-    local function setCheckState (name, checked)
+    local function setCheckState(name, checked)
         local check = GetControl(ctrlContent, name)
     
         if (checked) then
@@ -50,24 +49,22 @@ function BSYCFD:Setup(control)
         end    
     end
 
+    local scryFilter = BetaScry.scryFilter
 
-	local scryFilter = BSY.scryFilter
-
-    setCheckState ("ShowBasicLeadsCheck",scryFilter.showRequiresLead)
-    setCheckState ("ShowAllZonesCheck",scryFilter.showInProgress)
+    setCheckState("ShowBasicLeadsCheck", scryFilter.showRequiresLead)
+    setCheckState("ShowAllZonesCheck", scryFilter.showInProgress)
 
     local comboMinQuality = ZO_ComboBox_ObjectFromContainer(ctrlContent:GetNamedChild("MinQualityDropdown"))
-    BSYCFD.SetupMinQualityCombo(comboMinQuality, scryFilter.minimumQuality, false)
+    BetaScry.ChangeFilterDialog.SetupMinQualityCombo(comboMinQuality, scryFilter.minimumQuality, false)
 
     local comboMaxQuality = ZO_ComboBox_ObjectFromContainer(ctrlContent:GetNamedChild("MaxQualityDropdown"))
-    BSYCFD.SetupMinQualityCombo(comboMaxQuality, scryFilter.maximumQuality, true)
+    BetaScry.ChangeFilterDialog.SetupMinQualityCombo(comboMaxQuality, scryFilter.maximumQuality, true)
 
     local comboType = ZO_ComboBox_ObjectFromContainer(ctrlContent:GetNamedChild("TypeDropdown"))
-    BSYCFD.SetupTypeCombo(comboType, scryFilter.atype)
+    BetaScry.ChangeFilterDialog.SetupTypeCombo(comboType, scryFilter.atype)
 end
 
-
-function BSYCFD.SetupMinQualityCombo(dropdown, value, switchMinMax)
+function BetaScry.ChangeFilterDialog.SetupMinQualityCombo(dropdown, value, switchMinMax)
     local QUALITY_NAMES = {
         [0]={"Trash/Grey"},
         [1]={"Normal/Green"},
@@ -78,24 +75,22 @@ function BSYCFD.SetupMinQualityCombo(dropdown, value, switchMinMax)
         [6]={"Mythic"}
     }
 
-
     dropdown:ClearItems()
     dropdown:SetSortsItems(false)
 
     if not switchMinMax then 
-        BSYCFD.minimumQuality = value
+        BetaScry.ChangeFilterDialog.minimumQuality = value
     else 
-        BSYCFD.maximumQuality = value
+        BetaScry.ChangeFilterDialog.maximumQuality = value
     end
 
     local function OnMinQualityEntrySelected(_, _, entry)
-        BSYCFD.minimumQuality = entry.minQuality
+        BetaScry.ChangeFilterDialog.minimumQuality = entry.minQuality
     end
 
     local function OnMaxQualityEntrySelected(_, _, entry)
-        BSYCFD.maximumQuality = entry.maxQuality
+        BetaScry.ChangeFilterDialog.maximumQuality = entry.maxQuality
     end
-
 
     local defaultEntry
 
@@ -129,14 +124,14 @@ end
 -- This method collects all the types from the leads, and loads it into the treasure type dropdown. For leads without type it uses 'Part' - this is problematic with localisation
 -- "Part" *must* match with the one in the addon lua file.
 -- added by Latetide
-function BSYCFD.SetupTypeCombo(dropdown, typeValue)
+function BetaScry.ChangeFilterDialog.SetupTypeCombo(dropdown, typeValue)
     dropdown:ClearItems()
     dropdown:SetSortsItems(true)
 
     local types = {}
 
     local function OnTypeEntrySelected(_, _, entry)
-        BSYCFD.atype = entry.atype
+        BetaScry.ChangeFilterDialog.atype = entry.atype
     end
 
     local function addOrIncrease(type_array, ant_type) 
@@ -149,14 +144,14 @@ function BSYCFD.SetupTypeCombo(dropdown, typeValue)
         return type_array
     end
 
-    local entry = ZO_ComboBox:CreateItemEntry(BSYCFD.no_type, OnTypeEntrySelected)
+    local entry = ZO_ComboBox:CreateItemEntry(BetaScry.ChangeFilterDialog.no_type, OnTypeEntrySelected)
     entry.atype = nil
     local defaultEntry = entry
     
     dropdown:AddItem(entry, ZO_COMBOBOX_SUPRESS_UPDATE)
 
-    for _, antiquityData in pairs (ADM.antiquities) do
-        rewardContextualTypeString = RM:GetRewardContextualTypeString(antiquityData.rewardId) or "Part" -- unsure how to localise this
+    for _, antiquityData in pairs(ADM.antiquities) do
+        local rewardContextualTypeString = RM:GetRewardContextualTypeString(antiquityData.rewardId) or "Part" -- unsure how to localise this
         types = addOrIncrease(types, rewardContextualTypeString)
     end
 
@@ -174,34 +169,32 @@ function BSYCFD.SetupTypeCombo(dropdown, typeValue)
     dropdown:SelectItem(defaultEntry)
 end
 
-
-function BSYCFD.Initialize()
-	local control = BSYChangeFilterDialog
+function BetaScry.ChangeFilterDialog.Initialize()
+    local control = BSYChangeFilterDialog
 
     ZO_Dialogs_RegisterCustomDialog("BSY_CHANGE_FILTER_DIALOG", {
         customControl = control,
         title = { text = "Scryables Filter Properties" },
-		setup = function(self) BSYCFD:Setup(control) end,
+        setup = function(self) BetaScry.ChangeFilterDialog:Setup(control) end,
         buttons =
         {
             {
-                control =   GetControl(control, "Accept"),
-                text =      SI_DIALOG_ACCEPT,
-                keybind =   "DIALOG_PRIMARY",
-                callback =  function(dialog)
-                                BSYCFD:Commit(control)
-                            end,
+                control = GetControl(control, "Accept"),
+                text = SI_DIALOG_ACCEPT,
+                keybind = "DIALOG_PRIMARY",
+                callback = function(dialog)
+                    BetaScry.ChangeFilterDialog:Commit(control)
+                end,
             },  
             {
-                control =   GetControl(control, "Cancel"),
-                text =      SI_DIALOG_CANCEL,
-                keybind =   "DIALOG_NEGATIVE",
-                callback =  function(dialog)
-                            end,
+                control = GetControl(control, "Cancel"),
+                text = SI_DIALOG_CANCEL,
+                keybind = "DIALOG_NEGATIVE",
+                callback = function(dialog)
+                end,
             },
-		
         },
     })
 end
 
-BSYCFD.Initialize()
+BetaScry.ChangeFilterDialog.Initialize()

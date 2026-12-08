@@ -4,7 +4,7 @@ local WM = WINDOW_MANAGER
 local EM = EVENT_MANAGER
 
 NWUI.name = "NWInterfazPCConsole"
-NWUI.version = "1.4.12"
+NWUI.version = "1.4.14"
 NWUI.title = "NEW WORLD x ESO UI P/C"
 NWUI.movables = {}
 NWUI.unlocked = false

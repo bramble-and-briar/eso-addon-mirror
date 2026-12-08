@@ -274,21 +274,18 @@ function Module:ProcessCombatEvents( result, isError, abilityName, abilityGraphi
 		if (LCA.IsUnitIdValid(targetUnitId)) then
 			self.castSources[targetUnitId] = id
 		end
-	elseif (abilityId == DATA.spear) then
-		if (result == ACTION_RESULT_BEGIN) then
-			Vars.spearTarget = targetUnitId
-			if (targetType == COMBAT_UNIT_TYPE_PLAYER or LCA.IsUnitIdWithinDistance(targetUnitId, 4.2)) then
-				CA1.Alert(nil, LCA.GetAbilityName(abilityId), 0xFF6600FF, SOUNDS.CHAMPION_POINTS_COMMITTED, 1500)
-			end
-		elseif (result == ACTION_RESULT_EFFECT_GAINED) then
-			if (Vars.spearTarget and self:GetSetting("telegraphSpear")) then
-				local unitTag = LCA.IdentifyAllyUnitId(Vars.spearTarget)
+	elseif (result == ACTION_RESULT_BEGIN and abilityId == DATA.spear) then
+		if (targetType == COMBAT_UNIT_TYPE_PLAYER or LCA.IsUnitIdWithinDistance(targetUnitId, 4.2)) then
+			CA1.Alert(nil, LCA.GetAbilityName(abilityId), 0xFF6600FF, SOUNDS.CHAMPION_POINTS_COMMITTED, 1500)
+		end
+		if (self:GetSetting("telegraphSpear")) then
+			zo_callLater(function( )
+				local unitTag = LCA.IdentifyAllyUnitId(targetUnitId)
 				if (unitTag) then
 					local _, x, y, z = GetUnitRawWorldPosition(unitTag)
 					CA2.WorldGrowingCircularTelegraph({ x, y, z }, 400, 2000, false)
 				end
-			end
-			Vars.spearTarget = nil
+			end, hitValue)
 		end
 	elseif (result == ACTION_RESULT_BEGIN and abilityId == DATA.hailShield) then
 		CA1.Alert(nil, LCA.GetAbilityName(abilityId), 0xEEEEFFFF, SOUNDS.CHAMPION_POINTS_COMMITTED, hitValue)

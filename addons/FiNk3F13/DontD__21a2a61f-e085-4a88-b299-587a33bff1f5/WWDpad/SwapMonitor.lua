@@ -9,6 +9,48 @@ local unpackValues = unpack or table.unpack
 
 local function Pack(...) return {n = select("#", ...), ...} end
 
+local function Busy(task)
+    return type(task.callstack) ~= "table" or next(task.callstack) ~= nil or task.currentCallLaterId ~= nil
+end
+
+local function TargetMatches(plan)
+    local ww = WizardsWardrobe
+    local setup = plan.setupRef
+    if not WWDpadRouting.IsCurrent(plan) or ww.currentIndex ~= plan.index then return false end
+    if not setup or not ww.settings or not ww.settings.auto then return false end
+    local checked = false
+    if ww.settings.auto.gear then
+        if type(setup.gear) ~= "table" or type(ww.GEARSLOTS) ~= "table" then return false end
+        for _,slot in pairs(ww.GEARSLOTS) do
+            local gear = setup.gear[slot]
+            if gear and gear.id then
+                checked = true
+                if Id64ToString(GetItemUniqueId(BAG_WORN,slot)) ~= gear.id then return false end
+            elseif ww.settings.unequipEmpty then
+                checked = true
+                if GetItemId(BAG_WORN,slot) ~= 0 then return false end
+            end
+        end
+    end
+    if ww.settings.auto.skills then
+        if type(setup.skills) ~= "table" then return false end
+        for bar=0,1 do
+            if type(setup.skills[bar]) ~= "table" then return false end
+            local hotbar = ACTION_BAR_ASSIGNMENT_MANAGER:GetHotbar(bar)
+            for slot=3,8 do
+                local wanted = setup.skills[bar][slot]
+                if wanted and (wanted>0 or ww.settings.unequipEmpty) then
+                    checked = true
+                    local data = hotbar:GetSlotData(slot)
+                    local actual = data:IsEmpty() and 0 or data:GetEffectiveAbilityId()
+                    if actual ~= wanted then return false end
+                end
+            end
+        end
+    end
+    return checked
+end
+
 function M.Stop()
     active = nil
     EVENT_MANAGER:UnregisterForUpdate("WWDpadSwapWatch")
@@ -25,6 +67,7 @@ function M.Initialize(ww)
                 and task.name ~= ww.name .. "CPTask" then
                 tasks[task] = true
                 if active then
+                    active.watched[task] = true
                     if task.name == ww.name .. "SetupTask" then active.sawSetupTask = true end
                     active.idleSamples = 0
                 end
@@ -74,28 +117,42 @@ local function Inspect()
     state.elapsed = state.elapsed + delta
     local ww = WizardsWardrobe
     local idle = canObserveTasks and state.sawSetupTask
-    for task in pairs(tasks) do
-        if type(task.callstack) ~= "table" or next(task.callstack) or task.currentCallLaterId then idle = false end
-        if task.Error and task.Error ~= state.previousErrors[task] then idle = false end
+    for task in pairs(state.watched) do
+        if Busy(task) then idle = false end
+        if task.Error and task.Error ~= state.previousErrors[task] then
+            state.validationFailed = true
+            if not state.taskWarning then
+                state.taskWarning = true
+                state.warn("WW-Aufgabe fehlgeschlagen: " .. tostring(task.name) .. " – " .. tostring(task.Error))
+            end
+        end
     end
     if ww.queue then
         if ww.queue.queueRunning then idle = false end
         if type(ww.queue.Size) == "function" and ww.queue.Size() > 0 then idle = false end
     end
+    local verified = false
+    if idle and not state.nativeSuccess and not state.validationFailed then
+        local ok, matches = pcall(TargetMatches,state.plan)
+        verified = ok and matches
+    end
     local finishedWithoutSignal = (state.noValidationExpected and not state.validationSeen) or state.validationFailed
     -- Selection is UI state, not evidence of asynchronous work. Once WW has
     -- completed and its tasks/queue are idle, a changed page must not lock us.
-    if idle and (state.nativeSuccess or finishedWithoutSignal) then
+    if idle and (state.nativeSuccess or verified or finishedWithoutSignal) then
         if state.nativeSuccess then
             M.Stop()
-            state.finish()
+            state.finish(nil,true)
             return
         end
         state.idleSamples = state.idleSamples + 1
         if state.idleSamples >= 2 then
             M.Stop()
-            state.finish(state.validationFailed and "WW meldet fehlgeschlagenen Wechsel. Verarbeitung beendet; Ausruestung in WW pruefen."
-                or "WW-Verarbeitung beendet. Keine Abschlussmeldung vorgesehen; fehlende Ausruestung ggf. in WW pruefen.")
+            if verified then state.finish(nil,true)
+            else
+                state.finish(state.validationFailed and "WW meldet fehlgeschlagenen Wechsel. Verarbeitung beendet; Ausruestung in WW pruefen."
+                    or "WW-Verarbeitung beendet. Keine Abschlussmeldung vorgesehen; fehlende Ausruestung ggf. in WW pruefen.",false)
+            end
             return
         end
     else state.idleSamples = 0 end
@@ -130,9 +187,8 @@ end
 function M.Describe()
     if not active then return "Kein laufender WW-Auftrag in der Beobachtung." end
     local busy = {}
-    for task in pairs(tasks) do
-        if type(task.callstack) ~= "table" or next(task.callstack) or task.currentCallLaterId
-            or (task.Error and task.Error ~= active.previousErrors[task]) then
+    for task in pairs(active.watched) do
+        if Busy(task) then
             busy[#busy + 1] = tostring(task.name)
         end
     end
@@ -153,10 +209,14 @@ end
 function M.Begin(plan, finish, warn)
     M.Stop()
     local previousErrors = setmetatable({}, {__mode = "k"})
-    for task in pairs(tasks) do previousErrors[task] = task.Error end
+    local watched = setmetatable({}, {__mode = "k"})
+    for task in pairs(tasks) do
+        previousErrors[task] = task.Error
+        if Busy(task) then watched[task] = true end
+    end
     local ww = WizardsWardrobe
     active = {
-        plan = plan, finish = finish, warn = warn, previousErrors = previousErrors,
+        plan = plan, finish = finish, warn = warn, previousErrors = previousErrors, watched = watched,
         noValidationExpected = ww.settings and ww.settings.auto and ww.settings.auto.gear == false,
         lastCheck = GetFrameTimeMilliseconds(), elapsed = 0, idleSamples = 0,
     }

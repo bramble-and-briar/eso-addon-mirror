@@ -1,6 +1,7 @@
+local minimap = GeurtsESOBeastMinimap
 local trace = GeurtsESOBeastLog.For("Minimap", "QuestOffers")
-GeurtsESOBeastQuestOffers = {}
-local questOffers = GeurtsESOBeastQuestOffers
+minimap.questOffers = {}
+local questOffers = minimap.questOffers
 local worldMapPinName = "MAP_PIN_TYPE_GEURTS_ESOBEAST_QUEST_STARTER"
 local cachedTile, cachedRows, cachedRepeatTypes
 local worldMapPinType, worldMapRefreshQueued
@@ -198,7 +199,7 @@ function questOffers.InitializeWorldMap(enabled)
     if not LibQuestData or worldMapPinType then return end
     local pinManager = ZO_WorldMap_GetPinManager()
     if not pinManager then return end
-    local markers = GeurtsESOBeastQuestMarkers
+    local markers = minimap.questMarkers
     local tooltipMode = ZO_MAP_TOOLTIP_MODE.INFORMATION
     pinManager:AddCustomPin(worldMapPinName, LayoutWorldMapPins, nil, {
         level = 115, size = 18,

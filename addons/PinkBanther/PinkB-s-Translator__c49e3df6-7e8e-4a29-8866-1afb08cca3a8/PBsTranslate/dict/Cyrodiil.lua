@@ -416,6 +416,7 @@ chalman keep=チャルマン砦
 chal=チャルマン砦
 arrius=アリウス砦
 arrius keep=アリウス砦
+arri=アリウス砦
 kingscrest=キングクレスト砦
 kingscrest keep=キングクレスト砦
 kings=キングクレスト砦
@@ -425,6 +426,7 @@ cbb=ブラックブート砦
 farragut=ファラガット砦
 farragut keep=ファラガット砦
 farra=ファラガット砦
+farr=ファラガット砦
 blue road=ブルーロード砦
 blue road keep=ブルーロード砦
 blueroad=ブルーロード砦
@@ -444,8 +446,10 @@ fair=フェアユール砦
 roebeck=ローベック砦
 castle roebeck=ローベック砦
 roe=ローベック砦
+roeb=ローベック砦
 brindle=ブリンドル砦
 castle brindle=ブリンドル砦
+brind=ブリンドル砦
 black boot=ブラックブート砦
 castle black boot=ブラックブート砦
 blackboot=ブラックブート砦
@@ -458,14 +462,17 @@ fort warden=ウォーデン砦
 warden keep=ウォーデン砦
 rayles=レイレス砦
 fort rayles=レイレス砦
+ray=レイレス砦
 glademist=グレイドミスト砦
 fort glademist=グレイドミスト砦
 glade=グレイドミスト砦
+gladem=グレイドミスト砦
 fort ash=アッシュ砦
 ash=アッシュ砦
 aleswell=アレスウェル砦
 fort aleswell=アレスウェル砦
 ales=アレスウェル砦
+alesw=アレスウェル砦
 dragonclaw=ドラゴンクロー砦
 fort dragonclaw=ドラゴンクロー砦
 dragon=ドラゴンクロー砦
@@ -809,10 +816,27 @@ detect pot=隠密看破ポーション
 detect pots=隠密看破ポーション
 siege shield=攻城兵器シールド
 meatbags down=ミートバッグ・カタパルトを設置した
+emp flip=皇帝交代
+o tick=攻撃ティック
+off tick=攻撃ティック
+def tick=防衛ティック
+]])
+
+D("a", [[
+flagged=占領開始/na
 ]])
 
 -- Explicit short negative calls (no + action).
 D("x", [[
 no ult dump=アルティメットを一斉に使わないでください
 no ulti dump=アルティメットを一斉に使わないでください
+nice hold=ナイス防衛
+fair play=ナイスプレイ
+man the oils=油を使ってください
+man the siege=攻城兵器を操作してください
+man the rams=破城槌を操作してください
+oil is up=燃え盛る油が設置されました
+oils are up=燃え盛る油が設置されました
+oil up=燃え盛る油設置完了
+oils up=燃え盛る油設置完了
 ]])

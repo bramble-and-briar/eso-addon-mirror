@@ -1,10 +1,11 @@
 ## Title: |cE8C15ACoach Claude|r
 ## Author: @TitoDrew
-## Version: 1.7.2
-## AddOnVersion: 10
+## Version: 1.7.4
+## AddOnVersion: 12
 ## APIVersion: 101051 101052
 ## Description: Daily plan from your coach in chat, with approved buys made at the guild store inside your rules. Tick tasks in game; progress is read back on the next check.
 ## SavedVariables: CoachClaude_SV
+## OptionalDependsOn: LibCustomMenu
 
 Tasks.lua
 CoachClaude.lua

@@ -1,3 +1,4 @@
+local hud = GeurtsWoodlandHUD
 local trace = GeurtsESOBeastLog.For("HUD", "Quickslots")
 local CATEGORY = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
 local EMPTY_ICON = "EsoUI/Art/Quickslots/quickslot_emptySlot.dds"
@@ -397,8 +398,9 @@ end
 function picker:RegisterRefreshEvents()
     local function QueueRefresh() self:QueueInventoryRefresh() end
     EVENT_MANAGER:RegisterForEvent(PICKER_NAME, EVENT_INVENTORY_FULL_UPDATE, QueueRefresh)
-    EVENT_MANAGER:RegisterForEvent(PICKER_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bag)
-        if bag == BAG_BACKPACK or (bag == BAG_VENGEANCE and IsCurrentCampaignVengeanceRuleset()) then QueueRefresh() end
+    hud.RegisterInventoryEvent(PICKER_NAME, BAG_BACKPACK, QueueRefresh)
+    hud.RegisterInventoryEvent(PICKER_NAME, BAG_VENGEANCE, function()
+        if IsCurrentCampaignVengeanceRuleset() then QueueRefresh() end
     end)
     SHARED_INVENTORY:RegisterCallback("FullQuestUpdate", QueueRefresh)
     SHARED_INVENTORY:RegisterCallback("SingleQuestUpdate", QueueRefresh)
@@ -531,5 +533,5 @@ function picker:Initialize(parent, ui, settings)
     self:RegisterRefreshEvents()
 end
 
-GeurtsWoodlandQuickslotPicker = picker
-GeurtsWoodlandQuickslotDrag = drag
+hud.quickslotPicker = picker
+hud.quickslotDrag = drag

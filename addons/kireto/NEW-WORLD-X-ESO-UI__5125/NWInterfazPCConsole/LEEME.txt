@@ -1,4 +1,4 @@
-NEW WORLD x ESO UI P/C  v1.4.12  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
+NEW WORLD x ESO UI P/C  v1.4.14  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
 =====================================================================================
 
 NEW WORLD x ESO UI para teclado, mando y consola: el mismo HUD, inventario, vista de
@@ -71,6 +71,25 @@ CRÉDITOS
   Tipografía de los números de las barras: DejaVu Sans Condensed Bold
   (licencia libre, fonts/LICENSE_DejaVu.txt).
   Creado con ayuda de IA (Claude, de Anthropic).
+
+NOVEDADES 1.4.14
+  · Minimapa en Cyrodiil, igual que el mapa del juego y sin dibujos
+    propios: fortalezas, puestos, pueblos y recursos con su icono, tamaño
+    y color de alianza del juego; el destello de "bajo ataque" mientras
+    las asedian; las peleas entre jugadores; los Pergaminos de los
+    Ancianos (se mueven con quien los lleva); los campamentos avanzados de
+    tu alianza y los caminos del transitus con la línea, textura y color
+    del juego (a trazos si hay pelea y con candado si solo una alianza
+    puede usarlo). Respeta los filtros de caminos de tu mapa. Se actualiza
+    solo cuando el juego avisa de un cambio. Siempre activo en Cyrodiil y
+    desaparece al salir, como en el juego.
+
+NOVEDADES 1.4.13
+  · Corregido: al usar un transitus de Cyrodiil (o un santuario) con
+    teclado, el mapa del viaje podía quedarse en el mapa del pueblo y no
+    dejaba alejarlo con clic derecho. El minimapa ya no cambia el mapa
+    mientras el mapa grande se está abriendo o mientras usas un santuario
+    o un transitus.
 
 NOVEDADES 1.4.12
   · Mando y consola: corregido el error "Attempt to access a private

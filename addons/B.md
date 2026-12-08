@@ -101,6 +101,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [BindAll (Sticker Book Collector) - Update 45 Fallen Banners](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/masasumedx/BindAll-Sticker-Book-Collector---Update-45-Fallen-Banners__4063) | masasumedx | PC / Mac | 1.5.1 |
 | [Binder (Updated)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CaptainBlagbird/Binder-Updated__1195) | CaptainBlagbird | PC / Mac | 100026 |
 | [Binder - Updated for 1.6.5](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zombine/Binder---Updated-for-1.6.5__1148) | Zombine | PC / Mac | 1.11 |
+| [Bite Alert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Bite-Alert__5180) | TenienteR | PC / Mac | 1.0.0 |
 | [BiteTimers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cosh/BiteTimers__1353) | cosh | PC / Mac | 6.0.5 |
 | [BiteTrack](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PersistentMemory/BiteTrack__2820) | PersistentMemory | PC / Mac | 1.1.1 |
 | [Blacklist Sync - Guild Blacklist Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ZaiZah/Blacklist-Sync---Guild-Blacklist-Manager__4175) | ZaiZah | PC / Mac | 1.3.0 |

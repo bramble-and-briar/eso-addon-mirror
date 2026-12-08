@@ -2,7 +2,7 @@
 ErrorCatcher = {
     name = "ErrorCatcher",
     displayName = "Error Catcher",
-    version = "0.10.1",
+    version = "0.11.0",
     -- The parts that run inside other add-ons' code or run the collector: the watch on new globals, the
     -- event manager's registering functions replaced, the collections while a login lasts and at the game's
     -- warning. Off: on its first console run (0.10.0, 2026-12-05) the game went down at every login with this

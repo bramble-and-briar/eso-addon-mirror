@@ -60,6 +60,8 @@ function HE.GetPaperSpec(n, key)
     if lib and lib[n] then return lib[n], "library" end
     local mine = HE.sv.mine[key]
     if mine and mine[n] then return mine[n], "mine" end
+    local wk = HE.sv.walkinRead and HE.sv.walkinRead[key]      -- 1.1: words read from the owner's decor
+    if wk and wk[n] then return wk[n], "walkin" end
     local imp = HE.sv.imported[key]
     if imp and imp[n] then return imp[n], "imported" end
 end
@@ -177,6 +179,38 @@ function HE.Scan()
     local seen = {}
     for _, e in ipairs(HE.papers) do if HE.GetPaperSpec(e.n) then seen[e.n] = true end end
     if next(seen) then HE.sv.seen[houseKey()] = seen end
+    if HE.Walkin and canEdit() then HE.Walkin.Maintain() end     -- 1.1: owners keep the words in their decor
+    -- 1.1 walk-in papers: a visitor reads the words from the owner's decor once per visit (no code needed)
+    if not HE.walkinTried and not IsOwnerOfCurrentHouse() and #HE.papers > 0 and HE.Walkin then
+        HE.walkinTried = true
+        local papers, why = HE.Walkin.ReadHome()
+        HE.walkinWhy = why
+        if papers then
+            HE.sv.walkinRead = HE.sv.walkinRead or {}
+            HE.sv.walkinRead[houseKey()] = papers
+            seen = {}
+            for _, e in ipairs(HE.papers) do if HE.GetPaperSpec(e.n) then seen[e.n] = true end end
+            if next(seen) then HE.sv.seen[houseKey()] = seen end
+        end
+    end
+    -- a visitor in a home whose papers they don't have the words for yet: say so once per visit,
+    -- so it never looks like the addon is broken (walk-in reading found nothing: too long for the decor, or the owner
+    -- hasn't been home since installing 1.1)
+    if not HE.missingTold and not canEdit() then
+        local missing = 0
+        for _, e in ipairs(HE.papers) do if not HE.GetPaperSpec(e.n) then missing = missing + 1 end end
+        if missing > 0 then
+            HE.missingTold = true
+            local owner = GetCurrentHouseOwner() or "the owner"
+            if HE.walkinWhy == "newer" then
+                say(string.format("This home has %d paper%s for you, written with a newer Houser's Ephemera. Update the addon (Minion or ESOUI) to read %s.",
+                    missing, missing == 1 and "" or "s", missing == 1 and "it" or "them"))
+            else
+                say(string.format("This home has %d paper%s waiting for you, but %s words aren't in your game yet. Ask %s for their Ephemera code, then type /ephemera import (or use the parchment button).",
+                    missing, missing == 1 and "" or "s", missing == 1 and "its" or "their", owner))
+            end
+        end
+    end
 end
 
 local near     -- the paper you are standing next to
@@ -1239,19 +1273,21 @@ end
 local NEAR_LAYER = "HousersEphemeraNear"
 local layerOn, prompt = false, nil
 local function ensureEBound()
-    local ok, layer, cat, action = pcall(GetActionIndicesFromName, "HOUSERSEPHEMERA_NEAR_READ")
-    if not ok or not layer then return end
+    local layer, cat, action = GetActionIndicesFromName("HOUSERSEPHEMERA_NEAR_READ")
+    if not layer then return end
     local key = select(1, GetActionBindingInfo(layer, cat, action, 1))
     if key == nil or key == KEY_INVALID or key == 0 then
         -- give it E by default; players can still rebind it under Controls > Keybindings
+        -- (kept in pcall on purpose: if the player has E on something else, the default bind can be refused,
+        -- and then we try the direct bind instead; neither must stop the addon loading)
         if not pcall(CreateDefaultActionBind, "HOUSERSEPHEMERA_NEAR_READ", KEY_E) then
             pcall(BindKeyToAction, layer, cat, action, 1, KEY_E, 0, 0, 0, 0)
         end
     end
 end
 local function keyMarkup()
-    local ok, s = pcall(ZO_Keybindings_GetHighestPriorityBindingStringFromAction, "HOUSERSEPHEMERA_NEAR_READ", KEYBIND_TEXT_OPTIONS_FULL_NAME, KEYBIND_TEXTURE_OPTIONS_EMBED_MARKUP)
-    if ok and s and s ~= "" then return s end
+    local s = ZO_Keybindings_GetHighestPriorityBindingStringFromAction("HOUSERSEPHEMERA_NEAR_READ", KEYBIND_TEXT_OPTIONS_FULL_NAME, KEYBIND_TEXTURE_OPTIONS_EMBED_MARKUP)
+    if s and s ~= "" then return s end
     return "[E]"
 end
 local function showPrompt(on)
@@ -1273,7 +1309,7 @@ end
 local function setNearLayer(on)
     if on == layerOn then return end
     layerOn = on
-    if on then pcall(PushActionLayerByName, NEAR_LAYER) else pcall(RemoveActionLayerByName, NEAR_LAYER) end
+    if on then PushActionLayerByName(NEAR_LAYER) else RemoveActionLayerByName(NEAR_LAYER) end
     showPrompt(on)
 end
 HE.SetNearLayer = setNearLayer
@@ -1402,27 +1438,27 @@ end
 
 local function hookExamine()
     EVENT_MANAGER:RegisterForEvent(HE.name, EVENT_SHOW_BOOK, function(_, title) onGameBook(title, "event") end)
-    if LORE_READER and ZO_PostHook then
+    if LORE_READER then
         ZO_PostHook(LORE_READER, "Show", function(_, title) if not HE._ownShow then onGameBook(title, "reader") end end)
     end
     -- pressing E (interact) while looking at a marked book opens our paper
-    if FISHING_MANAGER and ZO_PreHook then
+    if FISHING_MANAGER then
         ZO_PreHook(FISHING_MANAGER, "StartInteraction", function()
             if HE.sv.debug then say("E pressed (interaction hook)") end
             return interactOnMarked()
         end)
     end
-    if FISHING_GAMEPAD and ZO_PreHook then
+    if FISHING_GAMEPAD then
         ZO_PreHook(FISHING_GAMEPAD, "StartInteraction", function() return interactOnMarked() end)
     end
     -- and say "Read" instead of "Examine" on marked books
-    if RETICLE and ZO_PostHook then
+    if RETICLE then
         ZO_PostHook(RETICLE, "TryHandlingInteraction", function(self, possible)
             if not possible then return end
             local _, name = GetGameCameraInteractableActionInfo()
             if name and markedBookNamed(name) then
                 HE.sv.examinable[zo_strformat("<<1>>", name)] = true
-                pcall(function() self.interactKeybindButton:SetText("Read") end)
+                if self.interactKeybindButton then self.interactKeybindButton:SetText("Read") end
             end
         end)
     end
@@ -1472,9 +1508,12 @@ local function help()
     say("/ephemera sample <name> - preview a sample page, /ephemera samples for the list")
 end
 
-SLASH_COMMANDS["/ephemera"] = function(arg)
+-- the extra glow files (Web, Planes, Flies, Crawlers) add their own words here: HE.SUBCOMMANDS["anchor"] = function(rest) ... end
+HE.SUBCOMMANDS = HE.SUBCOMMANDS or {}
+local function slashCommand(arg)
     local cmd, rest = zo_strtrim(arg or ""):match("^(%S*)%s*(.-)$")
     cmd = zo_strlower(cmd or "")
+    if HE.SUBCOMMANDS[cmd] then return HE.SUBCOMMANDS[cmd](rest or "") end
     if cmd == "write" or cmd == "edit" then HE.Editor.Open(rest ~= "" and rest or nil)
     elseif cmd == "export" or cmd == "share" then HE.Share.OpenExport()
     elseif cmd == "import" then HE.Share.OpenImport()
@@ -1520,6 +1559,8 @@ end
 ---------------------------------------------------------------- start up
 local function onActivated()
     announced = {}          -- a new visit: greet each paper once again
+    HE.missingTold = nil    -- and mention missing words once again
+    HE.walkinTried = nil    -- and read the decor again (the owner may have changed their papers)
     setNearLayer(false)
     HE.RefreshWorld()
     zo_callLater(HE.Scan, 1500)
@@ -1530,6 +1571,7 @@ EVENT_MANAGER:RegisterForEvent(HE.name, EVENT_ADD_ON_LOADED, function(_, addon)
     EVENT_MANAGER:UnregisterForEvent(HE.name, EVENT_ADD_ON_LOADED)
     HousersEphemera_SV = HousersEphemera_SV or {}
     HE.sv = HousersEphemera_SV
+    SLASH_COMMANDS["/ephemera"] = slashCommand
     HE.sv.debug = false
     -- test previews never outlive a session: a forgotten "/ephemera glow mimic" must not hide every paper's own glow
     HE.sv.glowPreview, HE.sv.flakeMode, HE.sv.festiveMode, HE.sv.greenMode, HE.sv.bloomMode = nil, nil, nil, nil, nil

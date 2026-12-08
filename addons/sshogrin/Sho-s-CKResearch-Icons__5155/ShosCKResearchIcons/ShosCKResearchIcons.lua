@@ -304,8 +304,9 @@ local function UpdateRowIcon(targetControl, itemLink)
     icon:SetHidden(false)
 end
 
--- 1. Hook ZO_Inventory_BindSlot (Backpack, Bank, Guild Bank, House Storage, Decon, Improvement)
+-- 1. Hook ZO_Inventory_BindSlot
 SecurePostHook("ZO_Inventory_BindSlot", function(slotControl, slotType, slotIndex, bagId)
+    if not slotControl then return end
     if slotType == SLOT_TYPE_SMITHING_RESEARCH then
         UpdateRowIcon(slotControl, nil)
         return
@@ -357,6 +358,7 @@ local function HookTradingHouse()
     if tradingHouseHooked or not TRADING_HOUSE then return end
     if TRADING_HOUSE.SetupSearchResult then
         tradingHouseHooked = true
+        EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_OPEN_TRADING_HOUSE)
         SecurePostHook(TRADING_HOUSE, "SetupSearchResult", function(_, rowControl, data)
             local link = data and data.slotIndex and GetTradingHouseSearchResultItemLink(data.slotIndex)
             UpdateRowIcon(rowControl, link)
@@ -727,15 +729,19 @@ local function CollapseDropdownLabel(dropdownRef)
     end
 end
 
-CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(createdPanel)
-    if createdPanel == _G[ADDON_NAME .. "Options"] then
-        CollapseDropdownLabel("ShoCKResearch_ResearchDropdown")
-        HookDropdownHover("ShoCKResearch_ResearchDropdown", "ShoCKResearch_ResearchPreview", function() return sv.iconChoice end)
+local function OnPanelControlsCreated(createdPanel)
+    if createdPanel ~= _G[ADDON_NAME .. "Options"] then return end
+    CALLBACK_MANAGER:UnregisterCallback("LAM-PanelControlsCreated", OnPanelControlsCreated)
 
-        CollapseDropdownLabel("ShoCKResearch_LearnableDropdown")
-        HookDropdownHover("ShoCKResearch_LearnableDropdown", "ShoCKResearch_LearnablePreview", function() return sv.learnableIconChoice end)
-    end
-end)
+    CollapseDropdownLabel("ShoCKResearch_ResearchDropdown")
+    HookDropdownHover("ShoCKResearch_ResearchDropdown", "ShoCKResearch_ResearchPreview", function() return sv.iconChoice end)
+
+    CollapseDropdownLabel("ShoCKResearch_LearnableDropdown")
+    HookDropdownHover("ShoCKResearch_LearnableDropdown", "ShoCKResearch_LearnablePreview", function() return sv.learnableIconChoice end)
+end
+
+-- Inside your existing InitSettings() function:
+-- CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", OnPanelControlsCreated)
 
 LCK.RegisterForCallback(ADDON_NAME, LCK.EVENT_INITIALIZED, function()
     isLCKReady = true
@@ -757,6 +763,10 @@ EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED, function(_, addo
     end
 
     HookTradingHouse()
+    if not tradingHouseHooked then
+        EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_OPEN_TRADING_HOUSE, HookTradingHouse)
+    end
+
     InitSettings()
 end)
 

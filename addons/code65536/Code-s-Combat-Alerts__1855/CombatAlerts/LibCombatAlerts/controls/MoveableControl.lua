@@ -13,6 +13,7 @@ local GUIDE_COLOR_HILITE = 0xFFFFFFFF
 local CENTER_SENSITIVITY = 12
 local CENTER_THRESHOLD = 2000 -- 2s
 local GAMEPAD_DEFAULT_TIMEOUT = 3000 -- 3s
+local STATUS_DETACHMENT_DELAY = 1500 -- 1.5s
 
 local DEFAULT_OPTIONS = {
 	color = 0xFFFFFFFF,
@@ -109,6 +110,62 @@ do
 	end
 end
 
+local Status = { }
+do
+	local DETACHMENT_EVENT_NAME = "LCA_MoveableControlStatusDetach"
+	local control, label, shown, delim
+
+	function Status.Attach( parent, offset )
+		if (not control) then
+			control = WINDOW_MANAGER:CreateControlFromVirtual("LCA_MoveableControlStatusControl", GuiRoot, "LCA_MoveableControlStatus")
+			label = control:GetNamedChild("Label")
+			local backdrop = control:GetNamedChild("Backdrop")
+			backdrop:SetEdgeColor(0, 0, 0, 0)
+			backdrop:SetCenterColor(0, 0, 0, 0.8)
+		else
+			EVENT_MANAGER:UnregisterForUpdate(DETACHMENT_EVENT_NAME)
+		end
+
+		label:SetAnchor(TOPLEFT, nil, nil, offset + 2, offset + 2)
+
+		-- Don't bother with status control init if the status is pending
+		-- detachment delay and is still attached to the control
+		shown = parent == control:GetParent()
+		if (not shown) then
+			local width, height = parent:GetDimensions()
+			delim = (width > 160 and height < 50) and ", " or " \n"
+			control:SetHidden(true)
+			control:SetParent(parent)
+			control:ClearAnchors()
+			control:SetAnchor(TOPLEFT)
+			control:SetWidth(1)
+			control:SetHeight(1)
+			control:SetResizeToFitConstrains(ANCHOR_CONSTRAINS_XY)
+		end
+	end
+
+	local function Detach( )
+		if (control) then
+			control:SetHidden(true)
+			control:SetParent(GuiRoot)
+		end
+	end
+
+	function Status.Detach( )
+		EVENT_MANAGER:RegisterForUpdate(DETACHMENT_EVENT_NAME, STATUS_DETACHMENT_DELAY, Detach, true)
+	end
+
+	function Status.Update( parent, pos )
+		if (control) then
+			label:SetText(table.concat(pos, delim or ", ") .. " ")
+			-- Show the status only if it can fit within the control and also never
+			-- on the very first frame because the size is inaccurate at that point
+			control:SetHidden(not shown or control:GetWidth() > parent:GetWidth() or control:GetHeight() > parent:GetHeight())
+			shown = true
+		end
+	end
+end
+
 local ScreenGuide
 local function GetScreenGuide( )
 	if (not ScreenGuide) then
@@ -187,9 +244,12 @@ function LCA_MoveableControl:UpdatePosition( pos )
 end
 
 function LCA_MoveableControl:GetPosition( bypassCache )
+	-- If bypassCache is a supplied table, save the position to it without modifying any internal states
+	local suppliedTable = (type(bypassCache) == "table") and bypassCache or nil
+
 	if (bypassCache or not self.pos) then
 		local control = self.control
-		local pos = self.pos or { }
+		local pos = suppliedTable or self.pos or { }
 		ZO_ClearTable(pos)
 
 		if (self.X == "C") then
@@ -206,6 +266,10 @@ function LCA_MoveableControl:GetPosition( bypassCache )
 			pos.bottom = control:GetBottom() - GuiRoot:GetBottom()
 		else
 			pos.top = control:GetTop()
+		end
+
+		if (suppliedTable) then
+			return suppliedTable
 		end
 
 		self.pos = pos
@@ -289,6 +353,7 @@ function LCA_MoveableControl:ToggleMovement( enable )
 		self.timeX = nil
 		self.timeY = nil
 		EVENT_MANAGER:RegisterForUpdate(self.ID, POLLING_INTERVAL, function() self:MovementPoll() end)
+		Status.Attach(self.control, self.options.size)
 		self:ToggleLines(true)
 		self:MovementPoll()
 		self:UpdateAnchorMarkers()
@@ -298,6 +363,7 @@ function LCA_MoveableControl:ToggleMovement( enable )
 		self.activeMovement = false
 		EVENT_MANAGER:UnregisterForUpdate(self.ID)
 		self:MovementPoll()
+		Status.Detach()
 		self:ToggleLines(false)
 		GetScreenGuide():SetHidden(true)
 		WINDOW_MANAGER:SetMouseCursor(MOUSE_CURSOR_DO_NOT_CARE)
@@ -313,6 +379,17 @@ function LCA_MoveableControl:ToggleCenterHighlight( direction, time )
 		self[key] = nil
 		self["guide" .. direction]:SetCenterColor(LCA.UnpackRGBA(GUIDE_COLOR_NORMAL))
 	end
+end
+
+function LCA_MoveableControl:UpdateStatus( )
+	Status.scratch = self:GetPosition(Status.scratch or { })
+	for name, data in pairs(POSITION_NAMES) do
+		if (Status.scratch[name]) then
+			Status.scratch[(data[1] == "X") and 1 or 2] = string.format("%s = %d", name, Status.scratch[name])
+			Status.scratch[name] = nil
+		end
+	end
+	Status.Update(self.control, Status.scratch)
 end
 
 function LCA_MoveableControl:MovementPoll( )
@@ -353,6 +430,8 @@ function LCA_MoveableControl:MovementPoll( )
 			self:UpdateAnchorMarkers()
 		end
 	end
+
+	self:UpdateStatus()
 end
 
 function LCA_MoveableControl:OnMoveStart( )
@@ -364,6 +443,7 @@ function LCA_MoveableControl:OnMoveStop( )
 	self:ToggleMovement(false)
 	local pos = SnapPosition(self:GetPosition(true), self.snap)
 	self:UpdatePosition(pos)
+	self:UpdateStatus()
 	self:FireCallback(EVENT_STOP, pos)
 end
 

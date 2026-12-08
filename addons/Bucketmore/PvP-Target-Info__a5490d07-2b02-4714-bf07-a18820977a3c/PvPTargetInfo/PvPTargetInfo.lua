@@ -302,6 +302,17 @@
 PvPTargetInfo = PvPTargetInfo or {}
 local PTI = PvPTargetInfo
 
+-- v2.7.1 変更点(PS5実機の報告への修正。検知ロジックは無変更):
+--   ・⑤のサンプル表示ボタンが反応しない件: 「設定画面を開いたか」の判定に頼らず、ボタンで直接ON/OFFできる状態にした。
+--     押すとチャットに現在の状態を出す。設定を開くと自動ON・閉じるとOFF。
+--   ・⑤の警告音の選択肢が出ない件: 選択肢を設定画面を作る時点で確定させた。試し鳴らしはチャットに音名を出す。
+--   ・④の「セットを選ぶ」も同じ方式に揃えた(選択肢の表そのものの中身を入れ替える)。
+-- v2.7.0 変更点(⑤ 脅威警告を追加。UI①②③④の検出・表示ロジックは無変更):
+--   ・新モジュール PvPTargetInfo_Threat.lua。石化(Petrify/Fossilize/Shattering Rocks)と腐食鎧(Corrosive Armor)を
+--     技名の一致で検知し、画面の警告表示+警告音で知らせる(Core of Flameは記録のみ)。
+--   ・独立した表示枠(sv.threatUI)と設定(sv.threat)。設定画面を開いている間は実際の位置にサンプルが出て、
+--     スライダーに合わせて動く。サンプル表示の切替ボタンあり。
+--   ・検知ログ(自分に入ったCC・検知の経路)を設定画面で確認できる。/pti threat log||clear||test
 -- v2.6.3 変更点(UI④ Proc CDの設定画面を簡素化。検出ロジック・UI①②③・並び順は無変更):
 --   ・手動登録・登録履歴・自動学習の操作を設定画面から削除(内部機能・チャットコマンド・既存の登録は残す)。
 --   ・設定画面は「装備中セットの状態一覧」「セットごとの表示ON/OFF」「表示設定」の3つだけにした。
@@ -378,7 +389,7 @@ local PTI = PvPTargetInfo
 --   ・設定画面を 基本/検知/表示の残し方/パネル/詳細設定 の順に整理(設定キーは変更なし)。
 --   ・決闘中の相手(GetDuelInfo)を敵として扱う(任意変更・PS5実機未検証)。
 PTI.name = "PvPTargetInfo"
-PTI.version = "2.6.3"
+PTI.version = "2.7.1"
 
 -- v2.5.1: 「プレビュー表示」判定の共通関数。手動のプレビュー表示(sv.previewMode)がONの間、
 -- または設定画面を開いている間(PTI.UI.settingsOpen。保存はしない一時フラグ)はtrue。
@@ -481,6 +492,20 @@ local defaults = {
         rowGap = 0,            -- 表示間隔(行と行の追加余白px)
         displayMode = "always", -- v2.4.0: "always"=常時表示 / "combat"=戦闘終了後は非表示
     },
+    -- v2.7.0で追加: ⑤ 脅威警告(石化・腐食鎧)
+    threatUI = {
+        enabled = true,
+        point = CENTER, relPoint = CENTER, x = 0, y = -250,
+        scale = 1.0,
+        fontSize = 28,
+    },
+    threat = {
+        petrify = true,        -- 石化(Petrify/Fossilize/Shattering Rocks)を警告する
+        corrosive = true,      -- 腐食鎧(Corrosive Armor)を警告する
+        sound = true,          -- 警告音
+        soundName = "",        -- 警告音の種類(空=最初に使えるもの)
+        petrifySec = 3,        -- 石化の警告を出しておく秒数
+    },
     cd = {
         showReady = true,      -- CD終了後に「READY」を表示する
         user = {},             -- ユーザーが実測登録したICD: [abilityId] = { cd=秒, name=表示名 }
@@ -557,6 +582,7 @@ local function PrintHelp()
     d("  /pti hold <秒>                                        - ターゲット解除後にパネルを保持する秒数")
     d("  /pti enemy                                           - 現在のターゲットの敵味方判定の診断表示")
     d("  /pti cd on||off||sets||text||icd||buffs||auto||hist||probe||combat||learn||alias||add||addev||del||list||reset - UI④の操作(/pti cd で詳細)")
+    d("  /pti threat log||clear||test                          - ⑤ 石化・腐食鎧の警告(検知ログ表示||消去||テスト表示)")
     d("  /pti linger <秒>                                      - 消えた効果の残像表示秒数(0〜10、0で残像なし)")
     d("  /pti learn proc                                       - Condition学習モードON/OFF(自分のバフ/デバフ)")
     d("  /pti learn target                                     - 敵バフ/デバフ学習モードON/OFF(重要リスト用)")
@@ -735,6 +761,9 @@ local function OnSlashCommand(args)
     elseif cmd == "enemy" then
         -- v2.0.6: 敵プレイヤー判定の診断(現在のターゲットの判定値と最終判定を表示)
         if PTI.Target and PTI.Target.PrintEnemyDiagnostics then PTI.Target.PrintEnemyDiagnostics() end
+    elseif cmd == "threat" then
+        -- v2.7.0: ⑤ 脅威警告。サブコマンドはThreat.luaのHandleCommand参照
+        if PTI.Threat and PTI.Threat.HandleCommand then PTI.Threat.HandleCommand(rest) end
     elseif cmd == "cd" then
         -- v2.1.0: UI④(Proc CD)。サブコマンドはProcCD.luaのHandleCommand参照
         if PTI.ProcCD and PTI.ProcCD.HandleCommand then PTI.ProcCD.HandleCommand(rest) end
@@ -930,6 +959,7 @@ function PTI.Initialize()
         { "Target",   PTI.Target },
         { "Procs",    PTI.Procs },
         { "ProcCD",   PTI.ProcCD },
+        { "Threat",   PTI.Threat },
         { "Settings", PTI.Settings },
     }
     for _, entry in ipairs(modules) do

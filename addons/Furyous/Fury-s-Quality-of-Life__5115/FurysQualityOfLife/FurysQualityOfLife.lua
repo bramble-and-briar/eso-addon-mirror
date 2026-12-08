@@ -32,7 +32,7 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "1.0.57"
+QOL.version = "2026.12.07.04"
 
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
@@ -246,7 +246,7 @@ local START_SECTIONS = {
           "Each setting has a hover tip that says what it does. The search box above the list finds a feature by any word in its text, settings or tips.",
           "The gear at the top right opens the same settings in the game's own settings page (Settings > Addons > Fury's Quality of Life). A change in one shows in the other.",
       } },
-    { box = "Select all on the deconstruct screens",
+    { box = "Deconstruct select all",
       lines = {
           "Adds a Select all button next to the big item slot on every deconstruct screen: blacksmithing, clothing, woodworking and jewelry stations, enchanting tables (extracting glyphs) and the deconstruct-anything screen of Giladil the Ragpicker. One switch turns it on everywhere.",
           "One click puts every item in the list you are looking at into the slot. It only selects: nothing is deconstructed until you press the game's own Deconstruct key, and the game still asks you to confirm.",
@@ -254,7 +254,7 @@ local START_SECTIONS = {
           "Select none, right under it, empties the slot again.",
           "Keep the slot filled (its own switch): after Select all, each deconstruct is followed by the next batch, so a full bag is only a few presses of the Deconstruct key. It stops when the list is empty, when you click Select none or when you leave the station.",
       } },
-    { box = "Select all on the deconstruct screens", title = "What Select all leaves alone",
+    { box = "Deconstruct select all", title = "What Select all leaves alone",
       lines = {
           "Always: items you locked in the game, and items FCO ItemSaver or Item Saver protect from deconstruction (if you use one of them).",
           "Unless you allow it in the settings: gear that belongs to a set, set pieces you have not collected yet, gear with a trait this character can still research, gear made by a player, gear saved in an Armory build, and anything better than the quality you choose (Superior, blue, to begin with).",
@@ -303,7 +303,7 @@ local START_SECTIONS = {
           "A LOG marker on screen (its own switch) shows while it records. /qol log and a key turn it on or off by hand.",
           "The file grows fast, hundreds of MB over an evening of trials. Delete old logs now and then.",
       } },
-    { box = "@names in the group window",
+    { box = "Group @names",
       lines = {
           "Shows @names instead of character names in the group window, the leaderboards and the Emperor list, one switch each. Hover a name to see the character name.",
       } },

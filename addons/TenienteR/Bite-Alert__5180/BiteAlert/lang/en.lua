@@ -1,0 +1,25 @@
+-- English
+BiteAlert = BiteAlert or {}
+BiteAlert.strings = BiteAlert.strings or {}
+
+BiteAlert.strings.BITE_ALERT_TEXT = "Fish on! Reel in"
+BiteAlert.strings.MENU_SECTION_GENERAL = "General"
+BiteAlert.strings.MENU_SECTION_SOUND = "Sound"
+BiteAlert.strings.MENU_SECTION_POSITION = "Alert position"
+BiteAlert.strings.MENU_PREVIEW_INFO = "The previews are only shown while this panel is open."
+BiteAlert.strings.MENU_PREVIEW_ALERT = "Alert preview"
+BiteAlert.strings.MENU_PREVIEW_ALERT_TIP = "Shows the alert on screen so you can place it."
+BiteAlert.strings.MENU_PREVIEW_REFERENCE = "Fishing prompt reference"
+BiteAlert.strings.MENU_PREVIEW_REFERENCE_TIP = "Shows a copy of the game fishing prompt, to place the alert relative to it."
+BiteAlert.strings.REFERENCE_HOLE_NAME = "Lake Fishing Hole"
+BiteAlert.strings.MENU_ENABLED = "Show alert"
+BiteAlert.strings.MENU_ENABLED_TIP = "Turns the bite alert on or off."
+BiteAlert.strings.MENU_SOUND_INFO = "The game does not let addons play their own audio files, only sounds that already exist in the game. This one is only heard at the cooking station, so it is unlikely to be mistaken for another sound while fishing."
+BiteAlert.strings.MENU_SOUND = "Bite sound"
+BiteAlert.strings.MENU_SOUND_TIP = "Plays a sound when a fish bites."
+BiteAlert.strings.MENU_SOUND_PLAY = "Play sound"
+BiteAlert.strings.MENU_SOUND_PLAY_TIP = "Plays the bite sound so you know what to expect."
+BiteAlert.strings.MENU_OFFSET_X = "Horizontal position"
+BiteAlert.strings.MENU_OFFSET_X_TIP = "Offset from the screen center. Negative values move the alert to the left."
+BiteAlert.strings.MENU_OFFSET_Y = "Vertical position"
+BiteAlert.strings.MENU_OFFSET_Y_TIP = "Offset from the screen center. Positive values move the alert down."

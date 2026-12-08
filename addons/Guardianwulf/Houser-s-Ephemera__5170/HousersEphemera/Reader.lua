@@ -135,7 +135,7 @@ local function watchGameArt()
     if not watcher then watcher = WINDOW_MANAGER:CreateControl("HousersEphemeraArtWatch", ZO_LoreReader, CT_CONTROL) end
     local stop = GetFrameTimeSeconds() + 1.2
     watcher:SetHandler("OnUpdate", function(self)
-        pcall(hideGameArt, ZO_LoreReader, 1)
+        hideGameArt(ZO_LoreReader, 1)
         if GetFrameTimeSeconds() > stop then self:SetHandler("OnUpdate", nil) end
     end)
 end
@@ -152,11 +152,11 @@ end
 -- put everything back the way the game had it
 function HE.Reset()
     stopWatching()
-    pcall(restoreGameArt)
+    restoreGameArt()
     local r = LORE_READER
-    pcall(function() r.mediumBg:SetColor(1, 1, 1, 1) end)
-    pcall(function() r.mediumBg:SetAlpha(1) end)
-    pcall(function() r.mediumBg:SetHidden(false) end)
+    r.mediumBg:SetColor(1, 1, 1, 1)
+    r.mediumBg:SetAlpha(1)
+    r.mediumBg:SetHidden(false)
     if HE._page then HE._page:SetHidden(true) end
     if HE._under then HE._under:SetHidden(true) end
     if HE._seal then HE._seal:SetHidden(true) end
@@ -164,7 +164,7 @@ function HE.Reset()
     if nav and not HE._turning then nav:SetHidden(true) end
     if not HE._turning and HE.HideGuildLine then HE.HideGuildLine() end
     if not HE._turning and HE.HideStoryLine then HE.HideStoryLine() end
-    pcall(hideOwn)
+    hideOwn()
 end
 
 -- Multi-page papers: a line with just --- in the text starts a new page. The title shows on the first page;
@@ -268,18 +268,10 @@ local function inGuild(id)
 end
 function HE.OpenGuildListing(id, name)
     if not id then return end
-    local link
-    if ZO_LinkHandler_CreateLinkWithoutBrackets and GUILD_LINK_TYPE then
-        link = ZO_LinkHandler_CreateLinkWithoutBrackets(name or "", nil, GUILD_LINK_TYPE, id)
-    else
-        link = string.format("|H1:guild:%d|h%s|h", id, name or "")
-    end
+    local link = ZO_LinkHandler_CreateLinkWithoutBrackets(name or "", nil, GUILD_LINK_TYPE, id)
     SCENE_MANAGER:ShowBaseScene()                       -- close the book first
     zo_callLater(function()
-        local ok = pcall(ZO_LinkHandler_OnLinkClicked, link, MOUSE_BUTTON_INDEX_LEFT)
-        if not ok and GUILD_BROWSER_GUILD_INFO_KEYBOARD and GUILD_BROWSER_GUILD_INFO_KEYBOARD.ShowWithGuild then
-            pcall(GUILD_BROWSER_GUILD_INFO_KEYBOARD.ShowWithGuild, GUILD_BROWSER_GUILD_INFO_KEYBOARD, id)
-        end
+        ZO_LinkHandler_OnLinkClicked(link, MOUSE_BUTTON_INDEX_LEFT)       -- exactly what clicking a guild link in chat does
     end, 250)
 end
 local function guildBar()
@@ -426,7 +418,7 @@ showOne = function(d)
     if d.page then
         r.mediumBg:SetAlpha(0)
         r.mediumBg:SetHidden(true)          -- hidden, not just clear: the game fades its alpha back in, which showed through see-through pages
-        pcall(hideGameArt, ZO_LoreReader, 1)
+        hideGameArt(ZO_LoreReader, 1)
         watchGameArt()
         pg:SetTexture(TEX .. d.page)
         local sc = d.pageScale or 1
@@ -462,7 +454,7 @@ showOne = function(d)
         title, bodies = t, { b }
     else
         stopWatching()
-        pcall(restoreGameArt)
+        restoreGameArt()
         r.mediumBg:SetAlpha(1)
         r.mediumBg:SetHidden(false)
         pg:SetHidden(true)
@@ -531,7 +523,7 @@ showOne = function(d)
         local w = d.sealWax or { 0.5, 0.5, 0.5 }
         for _, t in ipairs({ HE._emblemLit, HE._emblem }) do
             t:SetTexture(path); t:SetDimensions(es, es); t:ClearAnchors()
-            pcall(function() t:SetDesaturation(1) end)
+            t:SetDesaturation(1)
             t:SetHidden(false)
         end
         HE._emblemLit:SetAnchor(CENTER, book, CENTER, x + 1.5, y + 1.5)
@@ -583,8 +575,8 @@ showOne = function(d)
     -- on the game's own book styles the reader splits the text across its pages using ITS font, before we
     -- swap in ours; with a bigger font a line fell into the gap between the pages (text ran off the edge).
     -- So once our font is on, ask the reader to lay the pages out again (Dec 6 2026).
-    if not d.page and (d.bodyFont or d.titleFont) and r.LayoutText then
-        pcall(r.LayoutText, r)
+    if not d.page and (d.bodyFont or d.titleFont) then
+        r:LayoutText()
     end
     -- on our own pages, shrink the text until it fits above the page's bottom edge
     -- (notices with tear-away tabs stop above the tabs; other pages near the bottom of the paper)
@@ -636,9 +628,9 @@ end
 
 -- after any book closes, put everything back so the game's own books look normal
 function HE.HookReader()
-    if ZO_PostHookHandler and ZO_LoreReader then ZO_PostHookHandler(ZO_LoreReader, "OnHide", function()
+    ZO_PostHookHandler(ZO_LoreReader, "OnHide", function()
         if HE._turning then return end
         HE.Reset()
         if HE.OnReaderClosed then HE.OnReaderClosed() end   -- e.g. the page editor comes back after a Preview
-    end) end
+    end)
 end

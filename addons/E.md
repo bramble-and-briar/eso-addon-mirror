@@ -46,6 +46,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Enchant Maker+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fenixs/Enchant-Maker__2707) | Fenixs | PC / Mac | 1.1.7b-2 |
 | [Enchant+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Enchant__4800) | atharti | PC / Mac | 1.1 |
 | [Enchanted Quality](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Enchanted-Quality__1635) | Rhyono | PC / Mac | 1.35.1 |
+| [Enchanting Favorite Glyphs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Enchanting-Favorite-Glyphs__5182) | TenienteR | PC / Mac | 1.0.0 |
 | [Encounter Toggle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Turbo1/Encounter-Toggle__2842) | Turbo1 | PC / Mac | 1.1 |
 | [Endeavor Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AshTech/Endeavor-Assistant__3936) | AshTech | PC / Mac | 1.2 |
 | [Endeavor Chat Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Keldor/Endeavor-Chat-Tracker__3274) | Keldor | PC / Mac | 1.1.4 |
@@ -65,6 +66,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ESO Arabic](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lofand/ESO-Arabic__a46a8bd0-fa70-4d6a-817e-5f69d01e04ec) | Lofand | Console | — |
 | [ESO Arsenal - By TME](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/ESO-Arsenal---By-TME__cf4ee70f-addc-4c88-a504-1ea3aa8e56b7) | m1lkst3ak | Console | — |
 | [ESO Assistant by ESO-hub.com](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ESO-Hub/ESO-Assistant-by-ESO-hub.com__3b053cc9-5963-4eb9-96b7-de3d29a5fa8b) | ESO-Hub | Console | — |
+| [ESO Build Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/ESO-Build-Companion__5fd04a8a-63d6-40ce-bc42-fe09c6da3fee) | Hopthings | Console | — |
 | [ESO Build Tracker - Prototype](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ItsCraniBaby1/ESO-Build-Tracker---Prototype__23c4dbd3-8273-4fc3-8416-f6c79eeb76ab) | ItsCraniBaby1 | Console | — |
 | [ESO Calendar Reborn: RP Edition](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Priapia/ESO-Calendar-Reborn-RP-Edition__1685) | Priapia | PC / Mac | 1.0 |
 | [ESO Character Audit (ECA)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheMentor/ESO-Character-Audit-ECA__5132) | TheMentor | PC / Mac | 8.1.0 |

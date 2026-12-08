@@ -725,7 +725,7 @@ local function setStack(s,count)
     local value=(isCharge and cfg.showCharges or not isCharge and cfg.showStacks) and count>0 and tostring(count) or ""
     local visible=cfg.stackBadge and value~=""
     local ready=false
-    if visible and not isCharge and not noGlow then
+    if visible and not isCharge and (readyAt or not noGlow) then
         local threshold=readyAt
         if not threshold then syncSlotOptions(s); threshold=s.optLoopStacks end
         ready=count>=threshold
@@ -1112,9 +1112,11 @@ end
 -- Native no-target/requirement bits also cover ordinary offensive skills and
 -- can briefly describe the outgoing weapon when indexed by action slot.
 local CORPSE_REQUIRED={
-    [116445]=true,[118009]=true,[118764]=true, -- Shocking/Mystic/Detonating Siphon
-    [116450]=true,[118123]=true,[118071]=true, -- Restoring/Braided Tether, Mortal Coil
-    [115238]=true,[118623]=true,[118639]=true,[237565]=true, -- Bitter Harvest/Deaden Pain/Necrotic Potency (+Vengeance)
+    [115924]=true,[118008]=true,[118763]=true,[238126]=true, -- Shocking/Mystic/Detonating Siphon (+Vengeance)
+    [116445]=true,[118009]=true,[118764]=true, -- Siphon self-buff/secondary IDs
+    [115926]=true,[118070]=true,[118122]=true,[238277]=true, -- Restoring/Braided Tether, Mortal Coil (+Vengeance)
+    [116450]=true,[118071]=true,[118123]=true, -- Tether self-buff/secondary IDs
+    [115238]=true,[118623]=true,[118639]=true,[238141]=true,[237565]=true, -- Bitter Harvest/Deaden Pain/Necrotic Potency (+Vengeance)
     [26821]=true, -- Repentance
 }
 -- Use the game's target metadata, not a list of all hostile abilities.
@@ -1167,10 +1169,14 @@ local function reticleEnemy(sample)
     return valid
 end
 local function corpseUnavailable(slot,category)
-    -- Only called for corpse-consuming skills after the swap guard. Read the
-    -- native button as in 0.9.15, but never modify or refresh its state.
+    -- Only called for corpse-consuming skills on a verified active slot.
+    -- Native ActionButton:UpdateUseFailure reads ActionSlotHasNonCostStateFailure
+    -- directly from the engine, so corpse checks stay accurate even while
+    -- ZO_ActionBar1 is hidden and its button.usable cache is stale.
     if (ActionSlotHasRequirementFailure and ActionSlotHasRequirementFailure(slot,category)) or
-       (ActionSlotHasTargetFailure and ActionSlotHasTargetFailure(slot,category)) then return true end
+       (ActionSlotHasTargetFailure and ActionSlotHasTargetFailure(slot,category)) or
+       (not (ActionSlotHasWeaponSlotFailure and ActionSlotHasWeaponSlotFailure(slot,category)) and
+        ActionSlotHasNonCostStateFailure and ActionSlotHasNonCostStateFailure(slot,category)) then return true end
     local usable=nativeUsable(slot,category)
     if usable~=nil then return usable==false end
     -- Generic usability is a last resort for these skills only, and must not
@@ -1399,8 +1405,10 @@ function A:SlotUnavailable(slot,category,knownSlot,now,sample)
     end
     s.resourceBlocked=false
     s.requirementBlocked=false
+    local activeVerified=stable or (swapGuard and category==self.active and slotMatches(s,slot,category,sample) and
+        not (ActionSlotHasWeaponSlotFailure and ActionSlotHasWeaponSlotFailure(slot,category)))
     if self.settings.darkenCorpse and s.corpseRequired then
-        if stable then
+        if activeVerified then
             local blocked=corpseUnavailable(slot,category)
             if blocked~=nil then s.corpseBlocked=blocked end
         end
@@ -1439,8 +1447,6 @@ function A:SlotUnavailable(slot,category,knownSlot,now,sample)
             s.targetBlocked=nil; s.targetBlockReason=nil
         end
     else s.targetBlocked=nil; s.targetBlockReason=nil end
-    local activeVerified=stable or (swapGuard and category==self.active and slotMatches(s,slot,category,sample) and
-        not (ActionSlotHasWeaponSlotFailure and ActionSlotHasWeaponSlotFailure(slot,category)))
     if self.settings.darkenResource and activeVerified then
         local blocked,reported=confirmedCostFailure(self,slot,category,now)
         s.resourceBlocked=blocked
@@ -1626,8 +1632,9 @@ function A:RefreshSlot(s,i,category,force,settled,verifyOnly,raw)
         if s.corpseName~=name or s.corpseAbility~=s.abilityId then
             s.corpseName,s.corpseAbility=name,s.abilityId
             s.corpseRequired=s.abilityId and CORPSE_REQUIRED[s.abilityId] or false
-            local detonating=GetAbilityName and GetAbilityName(118764)
-            s.suppressFill=s.abilityId==118764 or name=="Detonating Siphon" or (detonating and detonating~="" and name==detonating)
+            local detonating=GetAbilityName and GetAbilityName(118763)
+            if (not detonating or detonating=="") and GetAbilityName then detonating=GetAbilityName(118764) end
+            s.suppressFill=s.abilityId==118763 or s.abilityId==118764 or s.abilityId==238126 or name=="Detonating Siphon" or (detonating and detonating~="" and name==detonating)
         end
         s.targetKind=not s.corpseRequired and targetKind(s.abilityId,s.bindingEffective,s.abilityKey and s.abilityKey:byte(1)==99,targetText) or nil
         self:PrepareSlotControls(s)
@@ -2034,7 +2041,7 @@ local function readNativeCached(self,s,slot,category,now,filterShort)
         end
         return 0,0
     end
-    if cached and cached.valid then
+    if cached and cached.valid and not (cached.finish<=now and s.lastCastEvent and now-s.lastCastEvent<=2000) then
         local rem=math.max(0,cached.finish-now)
         return rem,rem>0 and cached.duration or 0
     end
@@ -3253,7 +3260,13 @@ function A:UpdateSkillTimers(now,active)
                 nativeRead=remain==nil
                 if remain==nil and not s.flameSlot then
                     if exhaustingChannel then remain,duration=math.max(0,(self.castEnd or now)-now),self.castDuration or 0
-                    else remain,duration=self:ReadNativeTimer(s,slot,cat,now) end
+                    else
+                        remain,duration=self:ReadNativeTimer(s,slot,cat,now)
+                        if remain<=0 and s.groundTimer and not s.noNativeTimer then
+                            local gr,gd=tracker:GroundAreaTimer(s,now)
+                            if gr>0 then remain,duration,nativeRead=gr,gd,false end
+                        end
+                    end
                 end
                 if whipKind then remain,duration,estimated=whipLeft,whipDuration,whipEstimated end
             end
@@ -4814,9 +4827,11 @@ function A:SyncRuntimeEvents()
                                 -- Capture a verified positive timer without ever zeroing or
                                 -- shortening an existing countdown during the transition.
                                 local castAt=slot==8 and self.ultimate and self.ultimate.lastCastEvent or s.lastCastEvent
-                                if castAt and now-castAt<=600 and s.abilityId and not s.noNativeTimer and not self.preview
-                                    and s.boundRaw and GetSlotBoundId and GetSlotBoundId(slot,category)==s.boundRaw
-                                    and GetActionSlotEffectTimeRemaining then
+                                local castWindow=s.groundTimer and 2000 or 600
+                                local rawNow=s.boundRaw and GetSlotBoundId and GetSlotBoundId(slot,category) or nil
+                                local rawMatch=rawNow~=nil and (rawNow==s.boundRaw or (WALL_ICON_FAMILY[rawNow]~=nil and WALL_ICON_FAMILY[rawNow]==WALL_ICON_FAMILY[s.boundRaw]))
+                                if castAt and now-castAt<=castWindow and s.abilityId and not s.noNativeTimer and not self.preview
+                                    and rawMatch and GetActionSlotEffectTimeRemaining then
                                     local rem=GetActionSlotEffectTimeRemaining(slot,category) or 0
                                     if rem>0 then
                                         local dur=GetActionSlotEffectDuration and (GetActionSlotEffectDuration(slot,category) or 0) or 0

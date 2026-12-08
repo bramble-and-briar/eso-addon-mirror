@@ -1,4 +1,4 @@
-Houser's Ephemera  1.0.0
+Houser's Ephemera  1.1.0
 by Guardianwulf & Claude
 
 Leave stories in your home. Visitors find them, read them, and collect them.
@@ -6,9 +6,9 @@ Leave stories in your home. Visitors find them, read them, and collect them.
 Mark any book, letter, scroll, note or poster in your house as a "paper". Write
 what it says, pick the parchment, handwriting and ink, add a seal or a stain,
 and give it a glow so visitors know there's something to read. Anyone with the
-addon who visits (and has imported your code, see SHARING) sees the glow, walks
-up, presses E, and reads your page. Every paper they read goes into their
-collection.
+addon who visits sees the glow, walks up, presses E, and reads your page.
+No codes, no extra apps: the words travel with your house (see HOW VISITORS
+GET YOUR WORDS). Every paper they read goes into their collection.
 
 No library or other addon needed. Costs no furnishing slots.
 
@@ -60,6 +60,35 @@ time you enter the home. A piece picked up into your inventory and placed
 again is a new piece: mark it again.
 
 ------------------------------------------------------------
+HOW VISITORS GET YOUR WORDS (new in 1.1: no codes needed)
+------------------------------------------------------------
+The game can't store text in a house, so the addon hides your papers' words
+in your own decor: tiny tilts, under 1 degree, on small pieces like books,
+bottles, candles, plants and clutter. Far too small to see, but every
+visitor's game can read them back.
+
+You don't have to do anything. Whenever you're in your home (outside the
+housing editor), the addon checks that your decor carries your current
+papers, and updates it within a few seconds when you write, change or mark
+a paper, add or remove furniture, or turn a piece by hand. The editor shows
+"Visitors can read this home's papers without a code" when it's done.
+
+It never touches structures (walls, floors, platforms), large pieces, pieces
+on paths, mounts, pets or assistants, or the papers themselves. If a piece
+won't turn (for example one pushed to the edge of the house limits), the
+addon steps around it. A typical home has room for a few thousand
+characters of papers. If yours are too long to fit, the editor says so and
+visitors will need your code for that home (see SHARING).
+
+Don't want your decor touched at all? Type /ephemera walkin off. Every piece
+goes back exactly how it was, and visitors will need your code instead.
+/ephemera walkin on turns it back on.
+
+Visitors: walk in and read. If a home's papers aren't readable yet (the owner
+hasn't been home since updating to 1.1, or their papers are too long), the
+addon tells you in chat and suggests asking for their code.
+
+------------------------------------------------------------
 GLOWS
 ------------------------------------------------------------
 Gold, ghost, sinister, ooze, Mora (tentacles), frost (glistening flake),
@@ -87,8 +116,8 @@ anywhere. As your collection grows you rise through the ranks:
 ------------------------------------------------------------
 SHARING
 ------------------------------------------------------------
-The game has no way to store text in a house, so papers travel by code.
-Share gives you a code starting with EPH1. Paste it in Discord, a forum or
+Codes are now optional: a backup, and a way to share papers that are too
+long to hide in a home's decor. Share gives you a code starting with EPH1. Paste it in Discord, a forum or
 a whisper. Long papers are split into several EPH1P parts, so paste all of
 them. Visitors import the code once (button > Import a code), and next time
 they visit, your papers are there. Codes are scrambled, so nobody can read
@@ -131,12 +160,13 @@ SLASH COMMANDS (for those who like them)
 /ephemera button [reset]  show the button / put it back in the corner
 /ephemera glow            glows on or off (/ephemera for the full list)
 /ephemera explicit        show or hide story links rated Explicit
+/ephemera walkin [on|off] check walk-in papers here, or turn them on or off
 
 ------------------------------------------------------------
 NOTES
 ------------------------------------------------------------
-- Visitors need the addon (and your code) to see the glows and your pages.
-  Without it they just see your normal books and letters.
+- Visitors need the addon to see the glows and your pages. Without it they
+  just see your normal books and letters (the tiny tilts are invisible).
 - Back up your papers: post your share code somewhere safe (a Discord
   channel, a note to yourself). Papers you write live in one file,
   SavedVariables\HousersEphemera.lua; turning the addon off or reinstalling it
@@ -145,6 +175,8 @@ NOTES
   the house itself and are never lost.
 - PC only (NA and EU). "Apply to join" works for visitors on your guild's
   server.
+- Walk-in papers use a word list from wordfreq (github.com/rspeer/wordfreq)
+  to pack text small.
 - This addon's code was written by Claude, an AI by Anthropic, working with
   Guardianwulf, who designed and tested every feature in game. The art was
   made for the addon. Fonts are free open-licence fonts (licences in fonts\).

@@ -38,6 +38,7 @@ local keybindingsDirty = true
 local saved
 local guildChoices, guildValues = {"No preference"}, {0}
 local GUILD_DROPDOWN = ADDON_NAME .. "ExportGuild"
+local THEMED_GUILD_DROPDOWN = ADDON_NAME .. "ThemedExportGuild"
 local defaults = {
     captureOnLogin = true,
     captureOnChange = true,
@@ -483,10 +484,12 @@ local function UpdateGuildChoices()
         guildChoices[#guildChoices + 1] = "Previously selected guild (unavailable)"
         guildValues[#guildValues + 1] = selected
     end
-    local control = _G[GUILD_DROPDOWN]
-    if control then
-        control:UpdateChoices(guildChoices, guildValues)
-        control:UpdateValue()
+    for _, reference in ipairs({GUILD_DROPDOWN, THEMED_GUILD_DROPDOWN}) do
+        local control = _G[reference]
+        if control then
+            control:UpdateChoices(guildChoices, guildValues)
+            control:UpdateValue()
+        end
     end
 end
 
@@ -623,7 +626,7 @@ local function RegisterSettings()
     local function ChangeCaptureIsOff() return not saved.options.captureOnChange end
     local function SetupCaptureIsOff() return ChangeCaptureIsOff() or not saved.options.captureGearChanges end
     local function NoGuildCharacters() return not saved.options.includeGuildCharacters end
-    GeurtsSettingsMenu.Register(ADDON_NAME, {
+    local controls = {
         { type = "description", text = CaptureStatus },
         Checkbox("Capture when entering the world", "captureOnLogin",
             "Update the snapshot on login and after loading into a new area."),
@@ -648,7 +651,7 @@ local function RegisterSettings()
         Checkbox("Include character names in guild exports", "includeGuildCharacters",
             "Include character names and their enabled details alongside account names."),
         { type = "description", text = "ESO writes the roster to SavedVariables when you reload the UI or log out." },
-        { type = "submenu", name = "Advanced", controls = {
+        { type = "submenu", name = "Advanced", tooltip = "Choose what to capture, when to capture it, and what to include in roster exports.", controls = {
             { type = "header", name = "Snapshot contents" },
             Checkbox("Include the full skill tree", "includeSkillMenu",
                 "Include skill lines, progression and unlocks in future snapshots. Your equipped ability bars are always captured."),
@@ -656,14 +659,16 @@ local function RegisterSettings()
                 "Include keyboard and gamepad bindings in future snapshots."),
             Checkbox("Include equipment item links", "includeItemLinks",
                 "Store the ESO item links in addition to equipment names and traits."),
-            Checkbox("Include weapon poisons", "includeWeaponPoisons"),
-            Checkbox("Include the costume slot", "includeCostumeSlot"),
+            Checkbox("Include weapon poisons", "includeWeaponPoisons",
+                "Save the poisons equipped on your weapon bars in future build snapshots."),
+            Checkbox("Include the costume slot", "includeCostumeSlot",
+                "Include the equipped costume slot in future build snapshots."),
             { type = "header", name = "Automatic capture triggers" },
             Checkbox("Combat setup changes", "captureGearChanges",
                 "Enable automatic captures from the equipment, ability bar, and weapon swap triggers below.", ChangeCaptureIsOff),
-            Checkbox("Changes to worn equipment", "captureEquippedItems", nil, SetupCaptureIsOff),
-            Checkbox("Changes to slotted abilities", "captureActionBars", nil, SetupCaptureIsOff),
-            Checkbox("Weapon bar swaps", "captureWeaponSwaps", nil, SetupCaptureIsOff),
+            Checkbox("Changes to worn equipment", "captureEquippedItems", "Queue a snapshot when worn equipment changes and combat setup capture is enabled.", SetupCaptureIsOff),
+            Checkbox("Changes to slotted abilities", "captureActionBars", "Queue a snapshot when you change a slotted ability.", SetupCaptureIsOff),
+            Checkbox("Weapon bar swaps", "captureWeaponSwaps", "Queue a snapshot when you swap the active weapon bar.", SetupCaptureIsOff),
             Checkbox("Skill and progression changes", "captureSkillChanges",
                 "Capture when skills, attributes, character levels or Champion Points change.", ChangeCaptureIsOff),
             Checkbox("Keybinding changes", "captureBindingChanges",
@@ -676,12 +681,28 @@ local function RegisterSettings()
             { type = "header", name = "Manual capture and guild export" },
             Checkbox("Reload the UI after /geurtsbuild", "reloadAfterBuildCommand",
                 "Write the snapshot to SavedVariables immediately when using the slash command."),
-            Checkbox("Include guild member classes", "includeGuildClasses", nil, NoGuildCharacters),
-            Checkbox("Include guild member levels and Champion Points", "includeGuildProgress", nil, NoGuildCharacters),
+            Checkbox("Include guild member classes", "includeGuildClasses", "Include each member character's class when ESO reports it.", NoGuildCharacters),
+            Checkbox("Include guild member levels and Champion Points", "includeGuildProgress", "Include reported character levels and Champion Points in the roster export.", NoGuildCharacters),
             Checkbox("Reload the UI after guild export", "reloadAfterGuildExport",
                 "Write the guild roster to SavedVariables immediately after a successful export."),
         } },
-    })
+    }
+    GeurtsSettingsMenu.Register(ADDON_NAME, controls)
+    local function CopyForThemedSettings(source)
+        local themed = {}
+        for index, option in ipairs(source) do
+            local copy = {}
+            for key, value in pairs(option) do copy[key] = value end
+            copy.reference = option.reference == GUILD_DROPDOWN and THEMED_GUILD_DROPDOWN or nil
+            copy.refreshChoices = option.reference == GUILD_DROPDOWN or nil
+            if option.controls then copy.controls = CopyForThemedSettings(option.controls) end
+            themed[index] = copy
+        end
+        return themed
+    end
+    GeurtsBuildSnapshotSettings = {
+        GetControls = function() return CopyForThemedSettings(controls) end,
+    }
     if LibAddonMenu2 then
         CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(panel)
             local control = _G[GUILD_DROPDOWN]

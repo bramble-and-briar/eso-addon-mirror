@@ -5,7 +5,7 @@
 				<Down>RidinDirty.MountPlayer()</Down> 
 			</Action>
 			<Action name="TRAVEL_TO_PLAYER">
-				<Down>RidinDirty.TravelToPlayer()</Down>
+				<Down>RidinDirty.Teleport()</Down>
 			</Action>
 			<Action name="LEAVE_GROUP">
 				<Down>RidinDirty.GroupLeave()</Down>

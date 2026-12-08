@@ -215,6 +215,15 @@ local strings = {
     BID_RULES = "Évaluation : l'enchère la plus haute d'abord, en cas d'égalité la plus ancienne. Dès qu'une enchère est remportée, "
         .. "les autres ne sont plus évaluées (« Non évaluée » signifie : on ne sait pas si elle aurait suffi).",
 
+    -- trader bid dialog
+    KIOSK_INFO_TITLE = "Vos enchères sur %s",
+    KIOSK_INFO_NOT_COLLECTED = "Aucune donnée n'est collectée pour cette guilde (voir les paramètres).",
+    KIOSK_INFO_NONE = "Cette guilde n'a encore jamais enchéri sur ce marchand.",
+    KIOSK_INFO_LAST = "Dernière enchère : %s le %s - %s",
+    KIOSK_INFO_MAX_LOST = "Plus haute enchère surenchérie : %s",
+    KIOSK_INFO_WON_FOR = "Remporté pour : %s",
+    KIOSK_INFO_COUNTS = "%d enchères : %d remportées, %d surenchéries, %d non évaluées",
+
     -- settings
     SETTINGS_GUILDS = "Guildes",
     SETTINGS_GUILDS_DESCRIPTION = "Automatique = guildes disposant de leur propre privilège de marchand et dont vous pouvez modifier le message du jour. "

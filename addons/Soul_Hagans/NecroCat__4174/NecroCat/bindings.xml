@@ -1,6 +1,6 @@
 <Bindings>
     <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
-        <Category name="NecroCat">
+        <Category name="|c66f2ffNecroCat|r">
             <Action name="NECROCAT_MOUNT_UP">
                 <Down>NecroCat.MountRider()</Down>
             </Action>
@@ -54,6 +54,9 @@
             <Action name="NC_CLEAN_SCREEN_CAM_RIGHT">
                 <Down>NecroCat.CleanScreenCamStart('RIGHT')</Down>
                 <Up>NecroCat.CleanScreenCamStop('RIGHT')</Up>
+            </Action>
+            <Action name="NECROCAT_FINANCE_TOGGLE">
+                <Down>NecroCat.Finance.ToggleWindow()</Down>
             </Action>
         </Category>
     </Layer>

@@ -65,8 +65,8 @@ local function editbox(parent, name, x, y, w, h, multi, maxChars, onChange)
         multi and "ZO_DefaultEditMultiLineForBackdrop" or "ZO_DefaultEditForBackdrop")
     eb:SetMaxInputChars(maxChars)
     if multi then
-        pcall(function() eb:SetMultiLine(true) end)
-        pcall(function() eb:SetNewLineEnabled(true) end)
+        eb:SetMultiLine(true)
+        eb:SetNewLineEnabled(true)
     end
     eb:SetHandler("OnTextChanged", function(self) onChange(self:GetText()) end)
     return eb
@@ -210,7 +210,7 @@ end
 ---------------------------------------------------------------- build the window
 local function build()
     win = WINDOW_MANAGER:CreateTopLevelWindow("HousersEphemeraEditor")
-    win:SetDimensions(W, 930)
+    win:SetDimensions(W, 960)
     win:SetAnchor(LEFT, GuiRoot, LEFT, 60, 0)
     win:SetMovable(true)
     win:SetMouseEnabled(true)
@@ -287,19 +287,15 @@ local function build()
         E._loading = true; controls.story:SetText(""); E._loading = false
         E.spec.story = nil
         status("|cc06040Story link not saved: only Archive of Our Own story links work.|r")
-        if ZO_Dialogs_ShowDialog then
-            if not E._badLinkDialog then
-                E._badLinkDialog = true
-                ZO_Dialogs_RegisterCustomDialog("HOUSERS_EPHEMERA_BAD_LINK", {
-                    title = { text = "Story link not saved" },
-                    mainText = { text = "<<1>>" },
-                    buttons = { { text = "OK", keybind = "DIALOG_PRIMARY" } },
-                })
-            end
-            ZO_Dialogs_ShowDialog("HOUSERS_EPHEMERA_BAD_LINK", nil, { mainTextParams = { why } })
-        else
-            say(why)
+        if not E._badLinkDialog then
+            E._badLinkDialog = true
+            ZO_Dialogs_RegisterCustomDialog("HOUSERS_EPHEMERA_BAD_LINK", {
+                title = { text = "Story link not saved" },
+                mainText = { text = "<<1>>" },
+                buttons = { { text = "OK", keybind = "DIALOG_PRIMARY" } },
+            })
         end
+        ZO_Dialogs_ShowDialog("HOUSERS_EPHEMERA_BAD_LINK", nil, { mainTextParams = { why } })
     end
     controls.story:SetHandler("OnFocusLost", checkStoryBox)
     controls.story:SetHandler("OnEnter", function(self) self:LoseFocus() end)
@@ -311,6 +307,14 @@ local function build()
     button(win, "Share", 100, 348, y, function() if E.dirty then E.Save() end; win:SetHidden(true); HE.Share.OpenExport() end)
     button(win, "Close", 96, 454, y, E.Close)
     controls.status = label(win, "", 20, y + 40, W - 40, "ZoFontGameSmall")
+    -- 1.1: can visitors read these without a code? (updated every second while the window is open)
+    controls.walkin = label(win, "", 20, y + 66, W - 40, "ZoFontGameSmall")
+    local t = 0
+    win:SetHandler("OnUpdate", function(_, now)
+        if now - t < 1 then return end
+        t = now
+        if HE.Walkin then controls.walkin:SetText(HE.Walkin.StatusText()) end
+    end)
 end
 
 function E.Open(n)

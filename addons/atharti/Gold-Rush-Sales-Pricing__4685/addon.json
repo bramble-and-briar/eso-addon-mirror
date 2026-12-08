@@ -8,8 +8,8 @@
   "category_id": "94",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4685",
@@ -18,7 +18,7 @@
     "GoldRush"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4685/",
-  "fingerprint": "bd45e4352b702236fcfd8263570687092d0bf40df1b754ddc3fea4b1986357e9",
+  "fingerprint": "4f0c33cf174887a7fc6c4d27f99eeba30d61b060eeb8cd3d89f6f2ba761a905d",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16590.png",
     "https://cdn-eso.mmoui.com/preview/pvw16591.png"
@@ -29,11 +29,11 @@
   "source_id": "4685",
   "source_url": "https://www.esoui.com/downloads/info4685-GoldRushSalesPricing.html",
   "stats": {
-    "downloads": 1234,
+    "downloads": 1398,
     "favorites": 7,
-    "monthly_downloads": 449
+    "monthly_downloads": 138
   },
   "title": "Gold Rush \u2014 Sales & Pricing",
-  "updated_at": 1793902368000,
-  "version": "3.0"
+  "updated_at": 1796737044000,
+  "version": "3.1"
 }

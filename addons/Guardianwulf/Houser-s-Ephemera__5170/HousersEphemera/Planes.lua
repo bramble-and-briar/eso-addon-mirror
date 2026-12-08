@@ -465,15 +465,10 @@ local function draw()
 end
 
 ---------------------------------------------------------------- commands
-local mainSlash = SLASH_COMMANDS["/ephemera"]
-SLASH_COMMANDS["/ephemera"] = function(arg)
-    local cmd, rest = zo_strtrim(arg or ""):match("^(%S*)%s*(.-)$")
-    if zo_strlower(cmd or "") == "anchor" then
-        force = true
-        say("The anchor pulls...")
-        return
-    end
-    return mainSlash(arg)
+HE.SUBCOMMANDS = HE.SUBCOMMANDS or {}
+HE.SUBCOMMANDS.anchor = function()            -- /ephemera anchor (the main file registers /ephemera itself)
+    force = true
+    say("The anchor pulls...")
 end
 
 EVENT_MANAGER:RegisterForEvent("HousersEphemeraPlanes", EVENT_ADD_ON_LOADED, function(_, addon)

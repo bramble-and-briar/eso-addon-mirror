@@ -217,6 +217,15 @@ GuildWeeklyReport.L = {
     BID_RULES = "Evaluation: highest bid first, on a tie the earlier one. Once a bid succeeds, the remaining bids "
         .. "are not evaluated (\"Not evaluated\" means: unknown whether it would have been enough).",
 
+    -- trader bid dialog
+    KIOSK_INFO_TITLE = "Your bids on %s",
+    KIOSK_INFO_NOT_COLLECTED = "No data is collected for this guild (see the settings).",
+    KIOSK_INFO_NONE = "This guild has not bid on this trader yet.",
+    KIOSK_INFO_LAST = "Last bid: %s on %s - %s",
+    KIOSK_INFO_MAX_LOST = "Highest outbid bid: %s",
+    KIOSK_INFO_WON_FOR = "Won for: %s",
+    KIOSK_INFO_COUNTS = "%d bids: %d won, %d outbid, %d not evaluated",
+
     -- settings
     SETTINGS_GUILDS = "Guilds",
     SETTINGS_GUILDS_DESCRIPTION = "Automatic = guilds with their own trader privilege in which you may change the message of the day. "

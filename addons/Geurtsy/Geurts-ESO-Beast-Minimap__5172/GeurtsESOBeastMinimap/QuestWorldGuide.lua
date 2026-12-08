@@ -1,3 +1,4 @@
+local minimap = GeurtsESOBeastMinimap
 local sampleDistance = 1000 -- World coordinates are in centimeters.
 local guideHeight = 200
 local allowedPlayerOffset = 800
@@ -5,8 +6,8 @@ local renderDepth = 80 -- GUI render distance, independent of the distance to an
 local maxWorldCoordinate = 2147483647 -- The position conversion takes signed world-coordinate integers.
 local canProject = GetUnitRawWorldPosition and GetNormalizedWorldPosition and WorldPositionToGuiRender3DPosition
 
-GeurtsESOBeastWorldGuide = {}
-local worldGuide = GeurtsESOBeastWorldGuide
+minimap.worldGuide = {}
+local worldGuide = minimap.worldGuide
 
 local function IsFinite(value)
     return type(value) == "number" and value > -math.huge and value < math.huge

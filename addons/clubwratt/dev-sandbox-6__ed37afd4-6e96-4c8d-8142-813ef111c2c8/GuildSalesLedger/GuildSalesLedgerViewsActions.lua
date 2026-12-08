@@ -67,7 +67,7 @@ end
 ---@param given table|nil { tsc: number|nil TSC's figure for one, mine: number[]|nil the player's own prices (Views.Mine), name: string|nil the item's name,
 ---  all: table[]|nil every listing kept of the item where the caller has them in hand (the page of each listing's rows: { price, stack }), allTotal: integer|nil how many they are in all }
 ---@return table depth { failed: true|nil (Views.DepthOfLink: the making threw; no row), rows = { { name, low, n, units, busy, traders, oldest (seconds|nil), ahead (by traffic), wait (hours|nil), aheadWords, waitWords, marks (the cell's words), words (beside the row), title, dearer } },
----  step, listings (those the wait counts), listed (every listing kept of the item; nil where not in hand), traders, fair, now, near (true: `now` is the listings' own clear price, no sale behind it), tsc, where: string|nil (where a new listing at Fair Price would stand, in words) }
+---  step, listings (those the wait counts), listed (every listing kept of the item; nil where not in hand), traders, fair, now, near (true: `now` is the listings' own clear price, no sale behind it), tsc }
 function Views.Depth(flow, given)
     given = given or {}
     local MARK, QU = Views.MARK, GSL.QueryUtils
@@ -138,11 +138,9 @@ function Views.Depth(flow, given)
             marks = table.concat(cell, ", "), words = table.concat(words, "\n"), dearer = one.dearer,
         }
     end
-    if fair then
-        -- A line that says in words where a new listing would stand (a call made for the owner: the header's fourth line).
-        local waitWords, aheadWords = At(flow, fair)
-        depth.where = GSL.Fmt("at Fair Price: %s ahead, sells in %s", aheadWords, waitWords)
-    end
+    -- (Through 0.46.0 a line said in words where a new listing at the Fair Price would stand, `depth.where`, for the
+    -- header's fourth line alone; it went with every line under the strip of tabs, gsl-tidy, 2026-12-07. Each row's own
+    -- words say it of its step.)
     return depth
 end
 
@@ -276,6 +274,276 @@ function Views.GuildsRead(onJob, onProgress, onDone)
         end
     end
     Next()
+end
+
+-- ---------------------------------------------------------------- Trades (gsl-trades, card 3, 2026-12-07)
+-- The owner, 2026-12-07: "It would just be good to start tracking our data and to have a trade screen so we can see
+-- the stuff that we've sold in the past"; "I can see what I bought but haven't listed yet too"; and (round 2, card B2,
+-- the plan's E10) "see our own past purchases, too, like whether or not we resold something ... if all three are
+-- checked, then we would show all three of them in the same list." The Trades tab's rows: his purchases and his own
+-- sales from the journal (GSL.Trades) in one list, each with the matching's figures (GSL.MatchUtils: sales to purchases
+-- by item, oldest purchase first). A row is of one kind of three that do not overlap
+-- (TableUtils.TRADE_KINDS): a purchase (bought); an own sale a purchase covers wholly or in part (flip); an own sale no
+-- purchase covers (sold). With all three ticked a flip stands once and the purchase it came from as its own row.
+--   ONE JOB on the add-on's queue: the whole journal into the matching's columns (a place's item read once, from the
+--   journal's own list), one Match, then the rows of the kinds ticked, both columns
+--   walked newest first together, up to the cap. The matching is kept for the showing while the journal stands
+--   (`spec.held`, Trades.Stamp), so a tick or a word makes rows only; built, it took 4.59 MB and 48 ms at the
+--   journal's cap with the JIT off (the review's probe), gated by Views.TRADES_ROOM_MB.
+--   Nothing is asked of the game: names and qualities are the journal's, the keep share the ledger's one figure
+--   (DealsUtils.DEFAULT_KEEP_SHARE, as Finder uses it), the listings the saved `listed` rows. A row is a table only
+--   for the rows the page holds; its words beside it are made when the cursor comes to it (Views.TradeWords).
+--   Each row has its kind, its price for one (`each`: a sale's or a flip's net, a purchase's price paid), the Fair
+--   Price of its time and a sale's time put up as the journal holds them, and what the item goes for now (`fairNow`):
+--   the Market's index's (Finder.PriceAt, the figure the tooltip and the Create Listing screen read where it is in
+--   hand; asked once an item a reading, nothing asked of the game), none where the index is not in hand or holds no
+--   price of it (gsl-trades round 2, the plan's E3, E4: the index is never built for this page). Its `cost`, `profit`
+--   and `percent` are a flip's covered units' or a purchase's units resold (MatchUtils' resoldCost, resoldProfit).
+-- Offline tests only (test/trades_tab.lua, test/trades_ticks.lua); not seen on a console.
+
+-- The order a purchase's State goes in: TableUtils.STATE_ORDER.
+
+-- What building the matching takes at the journal's cap: 4.59 MB allocated and 48 ms in one step with luajit's JIT off
+-- (the review's probe, 12,000 a kind, 2,000 items), about 2 MB of it held while the table is up. Not begun within this
+-- of the 90 MB the game switches every add-on off at (Finder.NoRoom: two collections first); the page says so.
+Views.TRADES_ROOM_MB = 5
+
+---Read the Trades tab's rows: one job on the queue (Query.Enqueue), its Done answering the caller either way.
+---The matching over the whole journal is built once a showing and kept in `spec.held` (the caller's, let go as its page
+---hides) while the journal stands as it was (Trades.Stamp): a tick or a word then makes rows from it, and
+---the journal is not walked or matched again (the review of card 3, SF4: through its first commit every reading built
+---it anew, 4.59 MB a time at the cap). His listings are read with it, so a purchase's state is of the listings as they
+---stood when the page was first read in that showing.
+---@param spec table { kinds: string[]|nil (the kinds ticked, TableUtils.TRADE_KINDS'; none: every one), words: string[]|nil (the search box's), limit: integer|nil (the row cap), held: table|nil (the matching kept between readings) }
+---@param onProgress (fun(fraction: number))|nil
+---@param onDone fun(rows: table[], summary: table) rows newest first; summary { total (the records of the kinds ticked that match the words), held (the records the journal keeps), began (when the journal began; nil where unknown), failed: true|nil, noRoom: string|nil }
+---@return table job for Query.Cancel
+function Views.TradesRead(spec, onProgress, onDone)
+    local Trades, MatchUtils, DealsUtils, QueryUtils = GSL.Trades, GSL.MatchUtils, GSL.DealsUtils, GSL.QueryUtils
+    local job = { label = "trades" }
+    ---@return integer the records the journal keeps, of both kinds
+    local function Held()
+        return Trades.Count("bought") + Trades.Count("sold")
+    end
+    ---The matching over the whole journal, into `held`: each kind's columns oldest first (the journal is walked newest
+    ---first) with the record's item and guild places beside each index, each place's item and guild read once.
+    local function Build(held, now)
+        local items, guilds = {}, {}
+        local function ItemOf(place)
+            local item = items[place]
+            if not item then
+                local key, quality, name = Trades.ItemAt(place)
+                name = name or ""
+                item = { key = key, quality = quality or 1, name = name, lower = string.lower(name) }
+                items[place] = item
+            end
+            return item
+        end
+        local columns, places = {}, {}
+        for _, kind in ipairs({ "bought", "sold" }) do
+            -- (The Fair Price of its time and a sale's time put up beside each index, 0 where none is known: dense
+            -- arrays, 8 bytes a record a figure, 288 KB at the journal's cap for the three.)
+            local item, guild, units, price, time, fair, listed = {}, {}, {}, {}, {}, {}, {}
+            local sold = kind == "sold"
+            Trades.EachRecord(kind, nil, nil, function(i, g, u, p, t, _e, f, l)
+                local n = #item + 1
+                item[n], guild[n], units[n], price[n], time[n], fair[n] = i, g, u, p, t, f or 0
+                if sold then
+                    listed[n] = l or 0
+                end
+            end)
+            local cols, itemAt, guildAt, fairAt, listedAt = MatchUtils.NewColumns(), {}, {}, {}, sold and {} or nil
+            for n = #item, 1, -1 do
+                if MatchUtils.Add(cols, ItemOf(item[n]).key, units[n], price[n], time[n]) then
+                    itemAt[cols.n], guildAt[cols.n], fairAt[cols.n] = item[n], guild[n], fair[n]
+                    if listedAt then
+                        listedAt[cols.n] = listed[n]
+                    end
+                end
+            end
+            columns[kind], places[kind] = cols, { item = itemAt, guild = guildAt, fair = fairAt, listed = listedAt }
+        end
+        held.match = MatchUtils.Match(columns.bought, columns.sold, DealsUtils.DEFAULT_KEEP_SHARE, MatchUtils.Listings(GSL.Store.Listed().guilds, now))
+        held.columns, held.places, held.items, held.guilds, held.ItemOf = columns, places, items, guilds, ItemOf
+        held.stamp = Trades.Stamp()
+    end
+    job.Step = function()
+        local now = GetTimeStamp()
+        local held = spec.held or {}
+        if held.stamp ~= Trades.Stamp() or not held.match then
+            for field in pairs(held) do
+                held[field] = nil       -- the old matching let go before the new is built
+            end
+            local used = GSL.Finder.NoRoom(Views.TRADES_ROOM_MB)
+            if used then
+                job.rows = {}
+                job.summary = { total = 0, held = Held(), began = Trades.Began(),
+                    noRoom = GSL.Fmt("Add-on memory is at %d of the 90 MB the game switches every add-on off at, so your trades are not read. Close the game and start it again (a UI reload gives little back), then open Trades.", math.floor(used + 0.5)) }
+                return true
+            end
+            Build(held, now)
+        end
+        local words, limit = spec.words, spec.limit or math.huge
+        local match, ItemOf = held.match, held.ItemOf
+        -- (No totals: the line under the title that said them, spent, net and profit over everything the journal keeps
+        -- with the matching an estimate, went with every line under the strip of tabs (gsl-tidy; James, 2026-12-07: "We
+        -- have found, we have covers, we have totals, and we have matching up there, but I don't really want to see any
+        -- of that stuff"). MatchUtils.Totals over everything kept stood here through 0.46.0, for that line alone.)
+        local shown, guilds = {}, held.guilds
+        local rows, total = {}, 0
+        -- What each item goes for now, the Market's index's where it is in hand (Finder.PriceAt): once an item a reading.
+        local fairNow, PriceAt = {}, GSL.Finder and GSL.Finder.PriceAt
+        local function FairNow(itemPlace, item)
+            local fair = fairNow[itemPlace]
+            if fair == nil then
+                fair = PriceAt and item.key and PriceAt(GSL.StoreUtils.ItemText(item.key, item.quality, item.name)) or false
+                fairNow[itemPlace] = fair
+            end
+            return fair or nil
+        end
+        local function GuildOf(guildPlace)
+            local guild = guilds[guildPlace]
+            if not guild then
+                local _id, said = Trades.GuildAt(guildPlace)
+                guild = said or ""
+                guilds[guildPlace] = guild
+            end
+            return guild
+        end
+        local function Shown(itemPlace, item)
+            local show = shown[itemPlace]
+            if show == nil then
+                show = words == nil or QueryUtils.NameMatches(item.lower, words)
+                shown[itemPlace] = show
+            end
+            return show
+        end
+        ---One record a row: a purchase (`bought`), or an own sale, a flip where the matching gives it a cost.
+        local function Row(form, index, kind)
+            local cols, place = held.columns[form], held.places[form]
+            local itemPlace = place.item[index]
+            local item = ItemOf(itemPlace)
+            local fair = place.fair[index]
+            local row = { kind = kind, key = item.key, quality = item.quality, name = item.name, units = cols.units[index], price = cols.price[index], time = cols.time[index],
+                guild = GuildOf(place.guild[index]), fairNow = FairNow(itemPlace, item), fairThen = fair > 0 and fair or nil }
+            if form == "sold" then
+                local listed = place.listed[index]
+                row.listedAt = listed > 0 and listed or nil
+            end
+            -- (The matching's figures by their one writer, MatchUtils.Figures: an item's account in the log writes the
+            -- same, gsl-tradesdbg.)
+            return MatchUtils.Figures(row, form, index, match)
+        end
+        -- The kinds ticked (none: every one), both columns walked newest first together, a row a record of a kind
+        -- ticked whose item's name holds the words; row tables only under the cap.
+        local want = { bought = false, sold = false, flip = false }
+        for _, kind in ipairs(spec.kinds or {}) do
+            want[kind] = true
+        end
+        if not (want.bought or want.sold or want.flip) then
+            want.bought, want.sold, want.flip = true, true, true
+        end
+        local pCols, sCols = held.columns.bought, held.columns.sold
+        local p, s = pCols.n, sCols.n
+        while p >= 1 or s >= 1 do
+            local form, index
+            if s < 1 or (p >= 1 and pCols.time[p] > sCols.time[s]) then
+                form, index, p = "bought", p, p - 1
+            else
+                form, index, s = "sold", s, s - 1
+            end
+            local kind = MatchUtils.Kind(form, index, match)
+            if want[kind] and Shown(held.places[form].item[index], ItemOf(held.places[form].item[index])) then
+                total = total + 1
+                if #rows < limit then
+                    rows[#rows + 1] = Row(form, index, kind)
+                end
+            end
+        end
+        job.rows = rows
+        job.summary = { total = total, held = Held(), began = Trades.Began() }
+        if onProgress then
+            onProgress(1)
+        end
+        return true
+    end
+    job.Done = function(_job, failed)
+        if job.cancelled then
+            return
+        end
+        if failed or not job.rows then
+            if spec.held then
+                for field in pairs(spec.held) do
+                    spec.held[field] = nil      -- a matching half built by a step that threw is not kept
+                end
+            end
+            onDone({}, { total = 0, held = Held(), began = Trades.Began(), failed = true })
+            return
+        end
+        onDone(job.rows, job.summary)
+    end
+    return GSL.Query.Enqueue(job)
+end
+
+---The lines of the price of its time and now (gsl-trades round 2, the plan's E5 and E9; the owner, 2026-12-07: "I am
+---curious about the price at the time that we listed it, the current price, and how much under that price we listed it
+---for"): what it was listed at or paid for one, with the Fair Price for one when it was listed or bought and how far
+---under or over that it was (QueryUtils.Against) where the journal holds that figure; the Fair Price now where one is in
+---hand; a sale's time its listing was up where a listing was matched to it. A figure the record does not hold is left
+---out, never guessed.
+---@param form string "sold" or "bought"
+---@param row table
+---@param fairNow number|nil
+---A function of the one record alone (its `units`, `price`, `time`, `fairThen`, `listedAt`), for any page of trades.
+---@return string[] lines
+function Views.TradeTimeLines(form, row, fairNow)
+    local QU = GSL.QueryUtils
+    local lines = {}
+    local each = row.units > 0 and row.price / row.units or nil
+    if each then
+        local head = form == "sold" and "Listed at %s each" or "Paid %s each"
+        if row.fairThen then
+            lines[#lines + 1] = GSL.Fmt(head .. "; Fair Price when %s: %s (%s).", QU.Gold(each), form == "sold" and "listed" or "bought", QU.Gold(row.fairThen), QU.Against(each, row.fairThen))
+        elseif form == "sold" then
+            lines[#lines + 1] = GSL.Fmt(head .. ".", QU.Gold(each))
+        end
+    end
+    if fairNow then
+        lines[#lines + 1] = GSL.Fmt("Fair Price now: %s.", QU.Gold(fairNow))
+    end
+    if form == "sold" and row.listedAt then
+        -- (When it was put up is read off the listing's expiry, the last posting where it was taken down and put up
+        -- anew: "about".)
+        lines[#lines + 1] = GSL.Fmt("Listed about %s before it sold.", QU.SpanHours(math.max(0, row.time - row.listedAt)))
+    end
+    return lines
+end
+
+---The words beside a row of the Trades tab, under the item's own tooltip: made when the cursor comes to the row.
+---@param form string "sold" or "bought"
+---@param row table a row of Views.TradesRead's
+---@param now integer
+---@param fairNow number|nil what the item goes for now, as the tooltip reads it (Tooltip.FairPrice); nil: none in hand
+---@return string
+function Views.TradeWords(form, row, now, fairNow)
+    local QU = GSL.QueryUtils
+    local when = QU.Ago(math.max(0, now - row.time))
+    local times = table.concat(Views.TradeTimeLines(form, row, fairNow), "\n")
+    times = times ~= "" and ("\n" .. times) or ""
+    if form == "bought" then
+        local said = GSL.Fmt("Bought %s for %s (%s each) at %s, %s.", QU.Number(row.units), QU.Gold(row.price), QU.Gold(row.each or 0), row.guild ~= "" and (row.guild .. "'s trader") or "a guild trader", when) .. times
+        local state = GSL.MatchUtils.STATE_WORDS[row.state] or ""
+        if row.state == GSL.MatchUtils.STATE.SOLD then
+            return said .. "\nEvery unit of it sold, as the matching counts your sales of the item, oldest purchase first."
+        end
+        return GSL.Fmt("%s\n%s left: %s (%s of them in your listings).\nAn estimate: your sales of the item are matched to your purchases, oldest purchase first.", said, QU.Number(row.left or 0), state, QU.Number(row.listed or 0))
+    end
+    local said = GSL.Fmt("Sold %s for %s in %s, %s.\nAfter the guild's fees: %s.", QU.Number(row.units), QU.Gold(row.price), row.guild ~= "" and row.guild or "a guild of yours", when, QU.Gold(row.net or 0)) .. times
+    if not row.cost then
+        return said .. "\nNo purchase of yours before it covers it: no cost or profit is counted."
+    end
+    local of = row.covered < row.units and GSL.Fmt(" (%s of its %s)", QU.Number(row.covered), QU.Number(row.units)) or ""
+    return GSL.Fmt("%s\nBought before it%s for %s: profit %s on %s, %s.\nAn estimate: matched to your purchases of the item, oldest purchase first.", said, of, QU.Gold(row.cost), QU.SignedGold(row.profit), QU.Gold(row.coveredNet or row.net), QU.Percent(row.percent))
 end
 
 GSL.Views = Views

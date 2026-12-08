@@ -256,6 +256,7 @@ em:RegisterForEvent(
 )
 
 local filterText = ""
+local assignedOnly = false
 local function HookBuildMasterList()
 	local upperCache = {}
 	local function TextFilter(localizedActionName)
@@ -407,28 +408,26 @@ local function HookBuildMasterList()
 	function KEYBINDINGS_MANAGER.GetKeybindData(...)
 		local filtered = orgGetKeybindData(...)
 
-		if isBuildList and filterText ~= "" then
+		if isBuildList and (filterText ~= "" or assignedOnly) then
 			local searchResults = {}
 			for _, layerData in ipairs(filtered) do
 				local newLayer
 				for _, categoryData in ipairs(layerData.categories) do
-					if categoryData.categoryName ~= "" and TextFilter(categoryData.categoryName) then
-						newLayer = newLayer or createLayer(layerData)
-						table.insert(newLayer.categories, categoryData)
-					else
-						local newCategory
-						for _, action in ipairs(categoryData.actions) do
-							local actionData = action:GetDataSource()
-							if (actionData.localizedActionName ~= "" and TextFilter(actionData.localizedActionName)) or TextFilter(actionData.actionName) then
-								newLayer = newLayer or createLayer(layerData)
-								if not newCategory then
-									newCategory = ZO_ShallowTableCopy(categoryData)
-									newCategory.actions = {}
-									setmetatable(newCategory, getmetatable(categoryData))
-									table.insert(newLayer.categories, newCategory)
-								end
-								table.insert(newCategory.actions, action)
+					local categoryMatches = filterText ~= "" and categoryData.categoryName ~= "" and TextFilter(categoryData.categoryName)
+					local newCategory
+					for _, action in ipairs(categoryData.actions) do
+						local actionData = action:GetDataSource()
+						local passesBind = not assignedOnly or HasBinding(actionData)
+						local passesText = filterText == "" or categoryMatches or (actionData.localizedActionName ~= "" and TextFilter(actionData.localizedActionName)) or TextFilter(actionData.actionName)
+						if passesBind and passesText then
+							newLayer = newLayer or createLayer(layerData)
+							if not newCategory then
+								newCategory = ZO_ShallowTableCopy(categoryData)
+								newCategory.actions = {}
+								setmetatable(newCategory, getmetatable(categoryData))
+								table.insert(newLayer.categories, newCategory)
 							end
+							table.insert(newCategory.actions, action)
 						end
 					end
 				end
@@ -438,6 +437,7 @@ local function HookBuildMasterList()
 			end
 			filtered = searchResults
 		end
+
 
 		return filtered
 	end
@@ -795,6 +795,21 @@ local function SetupControl()
 	ZO_PreHookHandler(bagSearch, "OnFocusGained", LT_VotansKeybinderFocusGained)
 	ZO_PreHookHandler(bagSearch, "OnFocusLost", LT_VotansKeybinderFocusLost)
 	ZO_PreHookHandler(bagSearch, "OnTextChanged", LT_VotansKeybinderTextChanged)
+		local assignedCheck = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)LT_VotansKeybinderAssignedOnly", ZO_Keybindings, "ZO_CheckButton")
+	assignedCheck:ClearAnchors()
+	assignedCheck:SetAnchor(TOPLEFT, ZO_Keybindings, TOPLEFT, 240, 44)
+	local assignedLabel = WINDOW_MANAGER:CreateControl("$(parent)Label", assignedCheck, CT_LABEL)
+	assignedLabel:SetFont("ZoFontWinH4")
+	assignedLabel:SetColor(ZO_NORMAL_TEXT:UnpackRGBA())
+	assignedLabel:SetAnchor(LEFT, assignedCheck, RIGHT, 6, 0)
+	assignedLabel:SetText("Assigned only")
+	ZO_CheckButton_SetToggleFunction(assignedCheck, function(button, checked)
+		assignedOnly = checked
+		local mgr = KEYBOARD_KEYBINDING_MANAGER or KEYBINDING_MANAGER
+		mgr.list:BuildMasterList()
+		mgr.list:RefreshFilters()
+	end)
+
 end
 
 function addon:KeepBindButtonEnabled()

@@ -1,18 +1,18 @@
 local NAME = "AntiClankerAddonConsortiumUpdateChecker"
-local VERSION = 59
+local VERSION = 62
 
 if type(_G[NAME]) == "number" and _G[NAME] >= VERSION then return end
 _G[NAME] = VERSION
 
 local KNOWN_VERSIONS = {
     -- Kyzeragon
-    ["CrutchAlerts"]          = 22802,
+    ["CrutchAlerts"]          = 23000,
     ["KyzderpsDerps"]         = 1570,
 
     -- code65536
     ["CharacterKnowledge"]    = 301070,
     ["CollectiblesTracker"]   = 306060,
-    ["CombatAlerts"]          = 207030,
+    ["CombatAlerts"]          = 207040,
     ["GroupBuffPanels"]       = 203030,
     ["ItemBrowser"]           = 407030,
     ["LootLog"]               = 410080,

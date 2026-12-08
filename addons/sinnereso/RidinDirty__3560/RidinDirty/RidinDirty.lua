@@ -1,7 +1,7 @@
 RidinDirty = {
 	name = "RidinDirty",
 	author = "@sinnereso",
-	version = "2026.12.06",
+	version = "2026.12.07",
 	svName = "RidinDirtyVars",
 	svVersion = 1,
 }
@@ -22,8 +22,6 @@ local VETERANCY_ICON = " |t18:18:/esoui/art/notifications/notificationicon_veter
 local SEARCH_DELAY = 300
 -- Variables --
 local CUSTOM_WITHDRAW_SLOT
-local TP_PLAYER = nil
-local TP_HOUSE = nil
 local HAS_PASSENGER = false
 local PASSENGER_NAME = ""
 local CHAT_HOOK = false
@@ -35,7 +33,8 @@ local AVP_DATA = {
 	apGain = 0,
 	telvDiff = 0,
 	vetGain = 0,
-	}
+}
+local TELEPORT_TABLE = {}
 local TRADE_LINK_TABLE = {}
 local CRAFT_SEARCH_TABLE = {}
 local DPS_STATS = {}
@@ -48,7 +47,7 @@ local DPS_RESULTS = {
 	[ACTION_RESULT_DAMAGE_SHIELDED] = true,
 }
 -- Required Pre-declarations for Special Controls & Functions --
-local TravelToHome, TeleportZone, JunkMemoryWindow, WithdrawTake, ArmoryUnlock, RDBopTradeable, RDUnboundSets
+local JunkMemoryWindow, WithdrawTake, ArmoryUnlock, RDBopTradeable, RDUnboundSets, Teleport
 ---------------------------------------------
 --------- HELPER FUNCTIONS --
 ---------------------------------------------
@@ -132,7 +131,6 @@ local function GetLastDailyReset()
 	--df("Last Reset: " .. tostring(os.date("%Y-%m-%d %H:%M:%S", lastReset)) .. ", Stamp: " .. tostring(lastReset) .. ", Timezone: (" .. tostring(offset) .. ")")
 	return lastReset
 end
-
 --/script df(tostring(DistanceToUnit("group1")))--player--companion--reticleover--reticleovertarget--groupX--groupXcompanion--playerpetX
 local function DistanceToUnit(unitID)
 	local _, selfX, selfY, selfH = GetUnitWorldPosition("player")
@@ -142,17 +140,13 @@ local function DistanceToUnit(unitID)
 end
 
 local function GetPassengerName()
-	local displayNamePref
 	for iD = 1, GetGroupSize() do
 		local playerID = GetGroupUnitTagByIndex(iD)
-		local charName = GetUnitName(playerID)
 		local displayName = GetUnitDisplayName(playerID)
 		local mountedState, hasEnabledGroupMount, hasFreePassengerSlot = GetTargetMountedStateInfo(displayName)
 		if mountedState == MOUNTED_STATE_MOUNT_PASSENGER and DistanceToUnit(playerID) < 0.1 then
-			if not ZO_ShouldPreferUserId() then displayNamePref = charName else displayNamePref = displayName end
-			displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
-			PASSENGER_NAME = displayNamePref
-			return displayNamePref
+			PASSENGER_NAME = displayName
+			return displayName
 		end
 	end
 	return "UNKNOWN"
@@ -586,11 +580,10 @@ HourGlass:SetAnchor(CENTER, GuiRoot, TOP, 0, 300)
 HourGlass:SetDimensions(64,64)
 HourGlass.image = WINDOW_MANAGER:CreateControl("HourGlassImage", HourGlass, CT_TEXTURE)
 HourGlass.image:SetAnchorFill(HourGlass)
---HourGlass.image:SetTexture("/esoui/art/screens_app/load_ourosboros.dds")--original
-HourGlass.image:SetTexture("/esoui/art/login/credits_ourosboros.dds")
+HourGlass.image:SetTexture("/esoui/art/miscellaneous/wait_icon.dds")
 HourGlass.label = WINDOW_MANAGER:CreateControl("HourGlassLabel", HourGlass, CT_LABEL)
-HourGlass.label:SetAnchor(CENTER, HourGlass, CENTER, 0, -60)
-HourGlass.label:SetColor(128,128,0,0.8)
+HourGlass.label:SetAnchor(BOTTOM, HourGlass, TOP, 0, 0)
+HourGlass.label:SetColor(1,1,0.9,0.9)
 HourGlass.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 HourGlass.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 HourGlass.label:SetFont("ZoFontWinH2")
@@ -610,10 +603,26 @@ InCombat.image = WINDOW_MANAGER:CreateControl("InCombatImage", InCombat, CT_TEXT
 InCombat.image:SetAnchorFill(InCombat)
 InCombat.image:SetTexture("/esoui/art/mainmenu/menubar_map_up.dds")
 InCombat.image:SetTransformRotationZ(math.rad(45))
-InCombat.image:SetColor(128,0,0,1)
+InCombat.image:SetColor(1,0,0,0.9)
 --InCombat:SetTopmost()
 local combatFrag = ZO_SimpleSceneFragment:New(InCombat)
 InCombat:SetHidden(true)
+
+-- Taunt Timer Indicator --
+local TauntCounter = WINDOW_MANAGER:CreateTopLevelWindow("TauntCounter")
+--TauntCounter = WINDOW_MANAGER:CreateControl("TauntCounter", GuiRoot, CT_CONTROL)
+TauntCounter:SetAnchor(CENTER, GuiRoot, CENTER)
+TauntCounter:SetDimensions(32,32)
+TauntCounter.label = WINDOW_MANAGER:CreateControl("TauntCounterLabel", TauntCounter, CT_LABEL)
+TauntCounter.label:SetAnchor(CENTER, TauntCounter, CENTER, 0, 0)
+TauntCounter.label:SetColor(1,1,0.9,0.9)
+TauntCounter.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+TauntCounter.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+TauntCounter.label:SetFont("ZoFontWinH3")
+TauntCounter.label:SetText ("")
+--TauntCounter:SetTopmost()
+local tauntFrag = ZO_SimpleSceneFragment:New(TauntCounter)
+TauntCounter:SetHidden(true)
 
 -- DPS Meter Indicator --
 local DPSMeter = WINDOW_MANAGER:CreateTopLevelWindow("DPSMeter")
@@ -623,25 +632,16 @@ DPSMeter.label = WINDOW_MANAGER:CreateControl("DPSLabel", DPSMeter, CT_LABEL)
 DPSMeter.label:SetAnchorFill(DPSMeter)
 DPSMeter.label:SetFont("ZoFontWinH3")
 DPSMeter.label:SetText("")
-DPSMeter.label:SetColor(128,128,128,1)
+DPSMeter.label:SetColor(1,1,0.9,0.9)
 local dpsFrag = ZO_SimpleSceneFragment:New(DPSMeter)
 DPSMeter:SetHidden(true)
-
--- Taunt Timer Indicator --
-local TauntCounter = WINDOW_MANAGER:CreateTopLevelWindow("TauntCounter")
---TauntCounter = WINDOW_MANAGER:CreateControl("TauntCounter", GuiRoot, CT_CONTROL)
-TauntCounter:SetAnchor(CENTER, GuiRoot, CENTER)
-TauntCounter:SetDimensions(32,32)
-TauntCounter.label = WINDOW_MANAGER:CreateControl("TauntCounterLabel", TauntCounter, CT_LABEL)
-TauntCounter.label:SetAnchor(CENTER, TauntCounter, CENTER, 0, 0)
-TauntCounter.label:SetColor(128,128,128,1)
-TauntCounter.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-TauntCounter.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-TauntCounter.label:SetFont("ZoFontWinH3")
-TauntCounter.label:SetText ("")
---TauntCounter:SetTopmost()
-local tauntFrag = ZO_SimpleSceneFragment:New(TauntCounter)
-TauntCounter:SetHidden(true)
+-- for movable remove frags here and below and SetHidden false
+-- DPSMeter:SetMovable(true)
+-- DPSMeter:SetMouseEnabled(true)
+-- DPSMeter:SetHandler("OnMoveStop", function()
+	-- local offsetX = DPSMeter:GetLeft()
+	-- local offsetY = DPSMeter:GetTop()
+-- end)
 
 -- Trader Listing Count Indicator --
 --TraderListingCounter = WINDOW_MANAGER:CreateTopLevelWindow("TraderListingCounter")
@@ -651,7 +651,7 @@ TraderListingCounter:SetParent(ZO_TradingHouse)
 TraderListingCounter:SetDimensions(64,64)
 TraderListingCounter.label = WINDOW_MANAGER:CreateControl("TraderListingCounterLabel", TraderListingCounter, CT_LABEL)
 TraderListingCounter.label:SetAnchor(CENTER, TraderListingCounter, CENTER, 0, 0)
-TraderListingCounter.label:SetColor(128,128,128,1)
+TraderListingCounter.label:SetColor(1,1,0.9,1)
 TraderListingCounter.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 TraderListingCounter.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 TraderListingCounter.label:SetFont("ZoFontWinH2")
@@ -668,7 +668,7 @@ TraderSalesTotal:SetParent(ZO_TradingHouse)
 TraderSalesTotal:SetDimensions(64,64)
 TraderSalesTotal.label = WINDOW_MANAGER:CreateControl("TraderSalesTotalLabel", TraderSalesTotal, CT_LABEL)
 TraderSalesTotal.label:SetAnchor(CENTER, TraderSalesTotal, CENTER, 0, 0)
-TraderSalesTotal.label:SetColor(128,128,128,1)
+TraderSalesTotal.label:SetColor(1,1,0.9,1)
 TraderSalesTotal.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 TraderSalesTotal.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 TraderSalesTotal.label:SetFont("ZoFontWinH2")
@@ -725,20 +725,20 @@ CustomWithdrawBox:SetDrawTier(DT_HIGH)
 CustomWithdrawBox.label = WINDOW_MANAGER:CreateControl("CustomWithdrawBoxlabel", CustomWithdrawBox, CT_LABEL)
 CustomWithdrawBox.label:SetFont("ZoFontGameLarge")
 CustomWithdrawBox.label:SetText("- WITHDRAW -")
-CustomWithdrawBox.label:SetColor(1, 1, 1, 1)
+CustomWithdrawBox.label:SetColor(0.9,0.9,0.8,0.9)
 CustomWithdrawBox.label:SetAnchor(TOP, CustomWithdrawBox, TOP, 0, 6)
 CustomWithdrawBox.BG = WINDOW_MANAGER:CreateControl("CustomWithdrawBoxBG", CustomWithdrawBox, CT_BACKDROP)
 CustomWithdrawBox.BG:SetAnchorFill(CustomWithdrawBox)
-CustomWithdrawBox.BG:SetCenterColor(0.05, 0.05, 0.05, 0.9)
-CustomWithdrawBox.BG:SetEdgeColor(0.5, 0.5, 0.4, 1)
-CustomWithdrawBox.BG:SetEdgeTexture(nil, 2, 2, 2)
+CustomWithdrawBox.BG:SetCenterColor(0,0,0,1)
+CustomWithdrawBox.BG:SetEdgeColor(0.9,0.9,0.8,0.8)
+CustomWithdrawBox.BG:SetEdgeTexture(nil,2,2,2)
 CustomWithdrawBox.editbox = WINDOW_MANAGER:CreateControlFromVirtual("CustomWithdrawBoxEditBox", CustomWithdrawBox.BG, "ZO_DefaultEdit")
 CustomWithdrawBox.editbox:ClearAnchors()
 CustomWithdrawBox.editbox:SetAnchor(BOTTOM, CustomWithdrawBox, BOTTOM, 0, -8)
 CustomWithdrawBox.editbox:SetTextType(TEXT_TYPE_NUMERIC_UNSIGNED_INT)
 CustomWithdrawBox.editbox:SetMaxInputChars(4)
 CustomWithdrawBox.editbox:SetDimensions(36, 20)
-CustomWithdrawBox.editbox:SetDefaultText("Qty:")
+CustomWithdrawBox.editbox:SetDefaultText(" Qty:")
 CustomWithdrawBox.editbox:SetHandler("OnEnter", function(self)
 	local bagId, slotIndex = ZO_Inventory_GetBagAndIndex(CUSTOM_WITHDRAW_SLOT)
 	local stackCount = GetSlotStackSize(bagId, slotIndex)
@@ -829,19 +829,19 @@ end
 ---------------------------------------------
 function RD.MountPlayer()-->> Global Keybind
 	if IsUnitDeadOrReincarnating("player") then return end
-	local displayNamePref
+	--local displayNamePref
 	local isMountable = false
 	for iD = 1, GetGroupSize() do
 		local playerID = GetGroupUnitTagByIndex(iD)
-		local playerCharName = GetUnitName(playerID)
 		local playerDisplayName = GetUnitDisplayName(playerID)
+		--local playerCharName = GetUnitName(playerID)
 		local mountedState, hasEnabledGroupMount, hasFreePassengerSlot = GetTargetMountedStateInfo(playerDisplayName)
 		if mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount and hasFreePassengerSlot then isMountable = true else isMountable = false end
-		if not ZO_ShouldPreferUserId() then displayNamePref = playerCharName else displayNamePref = playerDisplayName end
-		displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
+		--if not ZO_ShouldPreferUserId() then displayNamePref = playerCharName else displayNamePref = playerDisplayName end
+		--displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
 		if playerDisplayName ~= GetUnitDisplayName("player") and IsUnitOnline(playerID) and IsUnitInGroupSupportRange(playerID) and isMountable and DistanceToUnit(playerID) < 5.0 then
 			if IsMounted() then CallSecureProtected("ToggleMount") end
-			CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", ("|cC99912Mounting " .. displayNamePref .. "|r"), nil, nil, nil, nil, nil, 5000, nil)
+			CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", ("|cC99912Mounting " .. playerDisplayName .. "|r"), nil, nil, nil, nil, nil, 5000, nil)
 			UseMountAsPassenger(playerDisplayName)
 			return
 		end
@@ -851,220 +851,39 @@ end
 ---------------------------------------------
 ------- TELEPORT FUNCTIONS --
 ---------------------------------------------
--- Teleport to Your Primary Home --
-local function QueueDeathState(eventCode, unitTag, isDead)
-	if isDead then
-		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
-		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
-		HourGlass:SetAlpha(0)
-		HourGlass.animation:Stop()
-	end
-end
-
-local function TeleportHomeQueue(eventCode, inCombat)
-	if inCombat == false then
-		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
-		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
-		HourGlass:SetAlpha(0)
-		HourGlass.animation:Stop()
-		TravelToHome()
-	end
-end
-
-local function TeleportHomeQueueOn()
-	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE, TeleportHomeQueue)
-	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED, QueueDeathState)
-	EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
-	PlaySound("GuildRoster_Added")
-	HourGlass.label:SetText (RD_LOGO .. "Travel Home Combat Queued")
-	HourGlass:SetAlpha(1)
-	HourGlass.animation:PlayForward()
-	if SCENE_MANAGER:GetCurrentScene() == HUD_SCENE and GetUnitGender("player") == GENDER_MALE then
-		if IsCollectibleUnlocked(9863) then DoCommand("/ritualcasting") end
-	else
-		if IsCollectibleUnlocked(9004) then DoCommand("/dayoflights") end
-	end
-end
-
-local function TeleportHomeQueueOff()
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
-	HourGlass:SetAlpha(0)
-	HourGlass.animation:Stop()
-end
-
-function TravelToHome()--> pre-declared local
-	if InPvpZone() then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You cannot travel from this location.")) return end
-	if IsUnitDeadOrReincarnating("player") then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You are dead and cannot travel.")) return end
-	local travelOutside = RD.acctVars.travelOutside
-	if IsUnitInCombat("player") then
-		if HourGlass:GetAlpha() == 1 then
-			TeleportHomeQueueOff()
-			return
-		else
-			TeleportHomeQueueOn()
-			return
-		end
-	else
-		if IsMounted() then CallSecureProtected("ToggleMount") end
-		if InAlphaList(GetUnitDisplayName("player")) then--<< TESTING
-			df(RD_LOGO .. "|cFF3399Headin To The LOOOVE SHACK BAEEEBY!!!|r")
-		else
-			df(RD_LOGO .. "Traveling to " .. tostring(GetCollectibleNickname(GetCollectibleIdForHouse(GetHousingPrimaryHouse()))))
-		end
-		RequestJumpToHouse(GetHousingPrimaryHouse(), travelOutside)
-		return
-	end
-end
--- Teleport to Saved Player or Same Zone --
-local function TeleportPlayerQueue(eventCode, inCombat)
-	if inCombat == false then
-		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
-		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
-		HourGlass:SetAlpha(0)
-		HourGlass.animation:Stop()
-		RD.TravelToPlayer()
-	end
-end
-
-local function TeleportPlayerQueueOn(playerName)
-	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE, TeleportPlayerQueue)
-	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED, QueueDeathState)
-	EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
-	PlaySound("GuildRoster_Added")
-	HourGlass.label:SetText (RD_LOGO .. "Travel To " .. playerName .. " Combat Queued")
-	HourGlass:SetAlpha(1)
-	HourGlass.animation:PlayForward()
-	if SCENE_MANAGER:GetCurrentScene() == HUD_SCENE and GetUnitGender("player") == GENDER_MALE then
-		if IsCollectibleUnlocked(9863) then DoCommand("/ritualcasting") end
-	else
-		if IsCollectibleUnlocked(9004) then DoCommand("/dayoflights") end
-	end
-end
-
-local function TeleportPlayerQueueOff()
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
-	HourGlass:SetAlpha(0)
-	HourGlass.animation:Stop()
-end
-
-local function spInGroup()
+local function SavedPlayerZone()
 	local savedPlayer = RD.acctVars.savedPlayer
 	for iD = 1, GetGroupSize() do
 		local playerID = GetGroupUnitTagByIndex(iD)
 		local playerDisplayName = GetUnitDisplayName(playerID)
 		if playerDisplayName ~= GetUnitDisplayName("player") and playerDisplayName == savedPlayer and IsUnitOnline(playerID) then
-			return true
+			return GetUnitZone(playerID)
 		end
 	end
 	return false
 end
 
-function RD.TravelToPlayer()-->> Global Keybind
-	if InPvpZone() then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You cannot travel from this location.")) return end
-	if IsUnitDeadOrReincarnating("player") then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You are dead and cannot travel.")) return end
-	local savedPlayer = RD.acctVars.savedPlayer
-	local displayNamePref
-	local spInGroup = spInGroup()
-	for iD = 1, GetGroupSize() do
-		local playerID = GetGroupUnitTagByIndex(iD)
-		local playerCharName = GetUnitName(playerID)
-		local playerDisplayName = GetUnitDisplayName(playerID)
-		local zoneName = GetUnitZone(playerID)
-		if not ZO_ShouldPreferUserId() then displayNamePref = playerCharName else displayNamePref = playerDisplayName end
-		displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
-		if playerDisplayName ~= GetUnitDisplayName("player") and (playerDisplayName == savedPlayer or (zoneName == GetUnitZone("player") and not spInGroup))and IsUnitOnline(playerID) then
-			if IsUnitInCombat("player") then
-				if HourGlass:GetAlpha() == 1 then
-					TeleportPlayerQueueOff()
-					return
-				else
-					TeleportPlayerQueueOn(displayNamePref)
-					return
-				end
-			else
-				if IsMounted() then CallSecureProtected("ToggleMount") end
-				local targetLocation = "zone"
-				if spInGroup then targetLocation = zoneName end
-				df(RD_LOGO .. "Traveling to " .. displayNamePref .. " in " .. targetLocation)
-				JumpToGroupMember(playerDisplayName)
-				return
-			end
-		end
-	end
-	for friendIndex = 1, GetNumFriends() do
-		local friendName, _, friendStatus = GetFriendInfo(friendIndex)
-		local _, friendCharName, friendZone = GetFriendCharacterInfo(friendIndex)
-		if not ZO_ShouldPreferUserId() then displayNamePref = friendCharName else displayNamePref = friendName end
-		displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
-		if friendZone == GetUnitZone("player") and friendStatus ~= PLAYER_STATUS_OFFLINE then
-			if IsUnitInCombat("player") then
-				if HourGlass:GetAlpha() == 1 then
-					TeleportPlayerQueueOff()
-					return
-				else
-					TeleportPlayerQueueOn(displayNamePref)
-					return
-				end
-			else
-				if IsMounted() then CallSecureProtected("ToggleMount") end
-				df(RD_LOGO .. "Traveling to " .. displayNamePref .. " in zone")
-				JumpToFriend(friendName)
-				return
-			end
-		end
-	end
-	for guildIndex = 1, GetNumGuilds() do
-		local guildId = GetGuildId(guildIndex)
-		local memberNumber = GetNumGuildMembers(guildId)
-		local myIndex = GetPlayerGuildMemberIndex(guildId)
-		for memberIndex = 1, memberNumber, 1 do
-			local memberName, _, _, memberStatus = GetGuildMemberInfo(guildId, memberIndex)
-			local _, memberCharName, memberZone = GetGuildMemberCharacterInfo(guildId, memberIndex)
-			if not ZO_ShouldPreferUserId() then displayNamePref = memberCharName else displayNamePref = memberName end
-			displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
-			if memberIndex ~= myIndex and memberName ~= GetUnitDisplayName("player") and memberZone == GetUnitZone("player") and memberStatus ~= PLAYER_STATUS_OFFLINE then
-				if IsUnitInCombat("player") then
-					if HourGlass:GetAlpha() == 1 then
-						TeleportPlayerQueueOff()
-						return
-					else
-						TeleportPlayerQueueOn(displayNamePref)
-						return
-					end
-				else
-					if IsMounted() then CallSecureProtected("ToggleMount") end
-					df(RD_LOGO .. "Traveling to " .. displayNamePref .. " in zone")
-					JumpToGuildMember(memberName)
-					return
-				end
-			end
-		end
-	end
-	ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", "No player found in zone.")
-end
--- Teleport to All Zones or Houses --
-local function TeleportZoneQueue(eventCode, inCombat)
-	if inCombat == false then
-		local value1 = TP_PLAYER
-		local value2 = TP_HOUSE
-		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
-		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
+local function TeleportQueueOff(eventCode, unitTag, deadOrToggle)
+	if deadOrToggle then
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_PLAYER_COMBAT_STATE)
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_UNIT_DEATH_STATE_CHANGED)
 		HourGlass:SetAlpha(0)
 		HourGlass.animation:Stop()
-		TeleportZone(value1, value2)
+	else
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_PLAYER_COMBAT_STATE)
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_UNIT_DEATH_STATE_CHANGED)
+		HourGlass:SetAlpha(0)
+		HourGlass.animation:Stop()
+		Teleport()
 	end
 end
 
-local function TeleportZoneQueueOn(value1, value2)
-	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE, TeleportZoneQueue)
-	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED, QueueDeathState)
-	EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
+local function TeleportQueueOn(isKeybind)
+	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_PLAYER_COMBAT_STATE, TeleportQueueOff)
+	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_UNIT_DEATH_STATE_CHANGED, TeleportQueueOff)
+	EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
 	PlaySound("GuildRoster_Added")
-	local teleportTarget = nil
-	if value2 == nil then teleportTarget = value1 else teleportTarget = GetHousingLink(GetHouseID(value2), value1) end
-	HourGlass.label:SetText (RD_LOGO .. "Travel To " .. teleportTarget .. " Combat Queued")
+	HourGlass.label:SetText("WAITING FOR COMBAT")
 	HourGlass:SetAlpha(1)
 	HourGlass.animation:PlayForward()
 	if SCENE_MANAGER:GetCurrentScene() == HUD_SCENE and GetUnitGender("player") == GENDER_MALE then
@@ -1074,148 +893,168 @@ local function TeleportZoneQueueOn(value1, value2)
 	end
 end
 
-local function TeleportZoneQueueOff()
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueState", EVENT_PLAYER_COMBAT_STATE)
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_QueueDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
-	HourGlass:SetAlpha(0)
-	HourGlass.animation:Stop()
-end
-
-function TeleportZone(value1, value2)--> pre-declared local
-	if InPvpZone() then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You cannot travel from this location.")) return end
-	if IsUnitDeadOrReincarnating("player") then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You are dead and cannot travel.")) return end
+function Teleport()--> pre-declared local
+	if InPvpZone() then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You can not teleport from this location.")) return end
+	if IsUnitDeadOrReincarnating("player") then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You are dead and can not teleport.")) return end
+	local isKeybind = (not TELEPORT_TABLE.isPrimaryHome and not TELEPORT_TABLE.isOtherHome and not TELEPORT_TABLE.isPlayerHome and not TELEPORT_TABLE.isZone)
+	local savedPlayer = RD.acctVars.savedPlayer
 	local travelOutside = RD.acctVars.travelOutside
-	local displayNamePref
-	if TP_PLAYER ~= nil then
-		value1 = TP_PLAYER
-		value2 = TP_HOUSE
-		TP_PLAYER = nil
-		TP_HOUSE = nil
-	end
-	if value2 ~= nil then
-		if string.lower(value1) == "home" then
-			if IsUnitInCombat("player") then
-				if HourGlass:GetAlpha() == 1 then
-					TeleportZoneQueueOff()
-					return
-				else
-					TP_PLAYER = value1
-					TP_HOUSE = value2
-					TeleportZoneQueueOn(value1, value2)
-					return
-				end
+	if TELEPORT_TABLE.isPrimaryHome then
+		if IsUnitInCombat("player") then
+			if HourGlass:GetAlpha() == 1 then
+				TeleportQueueOff(nil, nil, true)
+				return
 			else
-				if IsCollectibleUnlocked(GetCollectibleIdForHouse(GetHouseID(value2))) then
-					if IsMounted() then CallSecureProtected("ToggleMount") end
-					df(RD_LOGO .. "Traveling to your " .. GetHousingLink(GetHouseID(value2), ""))
-					RequestJumpToHouse(GetHouseID(value2), travelOutside)
-					return
-				else
-					if IsMounted() then CallSecureProtected("ToggleMount") end
-					df(RD_LOGO .. "Traveling to preview " .. GetHousingLink(GetHouseID(value2), ""))
-					RequestJumpToHouse(GetHouseID(value2), travelOutside)
-					return
-				end
+				TeleportQueueOn()
+				return
 			end
 		else
+			if IsMounted() then CallSecureProtected("ToggleMount") end
+			df(RD_LOGO .. "Teleporting to " .. GetCollectibleName(GetCollectibleIdForHouse(GetHousingPrimaryHouse())))
+			RequestJumpToHouse(GetHousingPrimaryHouse(), travelOutside)
+			return
+		end
+	elseif TELEPORT_TABLE.isOtherHome then
+		if IsUnitInCombat("player") then
+			if HourGlass:GetAlpha() == 1 then
+				TeleportQueueOff(nil, nil, true)
+				return
+			else
+				TeleportQueueOn()
+				return
+			end
+		else
+			if IsCollectibleUnlocked(GetCollectibleIdForHouse(GetHouseID(TELEPORT_TABLE.word2))) then
+				if IsMounted() then CallSecureProtected("ToggleMount") end
+				df(RD_LOGO .. "Teleporting to your " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TELEPORT_TABLE.word2))))
+				RequestJumpToHouse(GetHouseID(TELEPORT_TABLE.word2), travelOutside)
+				return
+			else
+				if IsMounted() then CallSecureProtected("ToggleMount") end
+				df(RD_LOGO .. "Teleporting to preview " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TELEPORT_TABLE.word2))))
+				RequestJumpToHouse(GetHouseID(TELEPORT_TABLE.word2), travelOutside)
+				return
+			end
+		end
+	elseif TELEPORT_TABLE.isPlayerHome then
+		if IsUnitInCombat("player") then
+			if HourGlass:GetAlpha() == 1 then
+				TeleportQueueOff(nil, nil, true)
+				return
+			else
+				TeleportQueueOn()
+				return
+			end
+		else
+			if IsMounted() then CallSecureProtected("ToggleMount") end
+			df(RD_LOGO .. "Teleporting to " .. (TELEPORT_TABLE.word1 .. "'s " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TELEPORT_TABLE.word2)))))
+			JumpToSpecificHouse(TELEPORT_TABLE.word1, GetHouseID(TELEPORT_TABLE.word2))
+			return
+		end
+	elseif TELEPORT_TABLE.isZone or isKeybind then
+		local spZone = SavedPlayerZone()
+		local targetZone
+		if isKeybind and spZone then
 			if IsUnitInCombat("player") then
 				if HourGlass:GetAlpha() == 1 then
-					TeleportZoneQueueOff()
+					TeleportQueueOff(nil, nil, true)
 					return
 				else
-					TP_PLAYER = value1
-					TP_HOUSE = value2
-					TeleportZoneQueueOn(value1, value2)
+					TELEPORT_TABLE.playerName = savedPlayer
+					TELEPORT_TABLE.zoneName = spZone
+					TeleportQueueOn(isKeybind)
 					return
 				end
 			else
 				if IsMounted() then CallSecureProtected("ToggleMount") end
-				df(RD_LOGO .. "Traveling to " .. GetHousingLink(GetHouseID(value2), value1))
-				JumpToSpecificHouse(value1, GetHouseID(value2))
+				df(RD_LOGO .. "Teleporting to " .. savedPlayer .. " in " .. spZone)
+				JumpToGroupMember(savedPlayer)
 				return
 			end
-		end
-		return
-	end
-	for iD = 1, GetGroupSize() do
-		local playerID = GetGroupUnitTagByIndex(iD)
-		local zoneIndex = GetUnitZoneIndex(playerID)
-		local zoneID = GetZoneId(zoneIndex)
-		local memberZone = GetUnitZone(playerID)
-		local memberName = GetUnitDisplayName(playerID)
-		local memberCharName = GetUnitName(playerID)
-		if not ZO_ShouldPreferUserId() then displayNamePref = memberCharName else displayNamePref = memberName end
-		displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
-		if memberName ~= GetUnitDisplayName("player") and string.find(string.lower(memberZone), string.lower(value1), 1, true) ~= nil and IsUnitOnline(playerID) and InZoneWhitelist(memberZone) then
-			if IsUnitInCombat("player") then
-				if HourGlass:GetAlpha() == 1 then
-					TeleportZoneQueueOff()
-					return
-				else
-					TP_PLAYER = value1
-					TeleportZoneQueueOn(displayNamePref)
-					return
-				end
-			else
-				if IsMounted() then CallSecureProtected("ToggleMount") end
-				df(RD_LOGO .. "Traveling to " .. displayNamePref .. " in " .. memberZone)
-				JumpToGroupMember(memberName)
-				return
-			end
-		end
-	end
-	for friendIndex = 1, GetNumFriends() do
-		local friendName, _, friendStatus = GetFriendInfo(friendIndex)
-		local _, friendCharName, friendZone, _, _, _, _, friendzoneID = GetFriendCharacterInfo(friendIndex)
-		if not ZO_ShouldPreferUserId() then displayNamePref = friendCharName else displayNamePref = friendName end
-		displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
-		if string.find(string.lower(friendZone), string.lower(value1), 1, true) ~= nil and friendStatus ~= PLAYER_STATUS_OFFLINE and InZoneWhitelist(friendZone) then
-			if IsUnitInCombat("player") then
-				if HourGlass:GetAlpha() == 1 then
-					TeleportZoneQueueOff()
-					return
-				else
-					TP_PLAYER = value1
-					TeleportZoneQueueOn(displayNamePref)
-					return
-				end
-			else
-				if IsMounted() then CallSecureProtected("ToggleMount") end
-				df(RD_LOGO .. "Traveling to " .. displayNamePref .. " in " .. friendZone)
-				JumpToFriend(friendName)
-				return
-			end
-		end
-	end
-	for guildIndex = 1, GetNumGuilds() do
-		local guildId = GetGuildId(guildIndex)
-		local memberNumber = GetNumGuildMembers(guildId)
-		local myIndex = GetPlayerGuildMemberIndex(guildId)
-		for memberIndex = 1, memberNumber, 1 do
-			local memberName, _, _, memberStatus = GetGuildMemberInfo(guildId, memberIndex)
-			local _, memberCharName, memberZone, _, _, _, _, memberzoneID = GetGuildMemberCharacterInfo(guildId, memberIndex)
-			if not ZO_ShouldPreferUserId() then displayNamePref = memberCharName else displayNamePref = memberName end
-			displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
-			if memberIndex ~= myIndex and string.find(string.lower(memberZone), string.lower(value1), 1, true) ~= nil and memberStatus ~= PLAYER_STATUS_OFFLINE and InZoneWhitelist(memberZone) then
-				if IsUnitInCombat("player") then
-					if HourGlass:GetAlpha() == 1 then
-						TeleportZoneQueueOff()
-						return
+		else
+			if isKeybind then targetZone = GetUnitZone("player") else targetZone = TELEPORT_TABLE.word1 end
+			for iD = 1, GetGroupSize() do
+				local playerID = GetGroupUnitTagByIndex(iD)
+				local zoneIndex = GetUnitZoneIndex(playerID)
+				local zoneID = GetZoneId(zoneIndex)
+				local memberZone = GetUnitZone(playerID)
+				local memberName = GetUnitDisplayName(playerID)
+				if IsUnitOnline(playerID) and memberName ~= GetUnitDisplayName("player") and string.find(string.lower(memberZone), string.lower(targetZone), 1, true) ~= nil and InZoneWhitelist(memberZone) then
+					if IsUnitInCombat("player") then
+						if HourGlass:GetAlpha() == 1 then
+							TeleportQueueOff(nil, nil, true)
+							return
+						else
+							TELEPORT_TABLE.playerName = memberName
+							TELEPORT_TABLE.zoneName = memberZone
+							TeleportQueueOn(isKeybind)
+							return
+						end
 					else
-						TP_PLAYER = value1
-						TeleportZoneQueueOn(displayNamePref)
+						if IsMounted() then CallSecureProtected("ToggleMount") end
+						df(RD_LOGO .. "Teleporting to " .. memberName .. " in " .. memberZone)
+						JumpToGroupMember(memberName)
 						return
 					end
-				else
-					if IsMounted() then CallSecureProtected("ToggleMount") end
-					df(RD_LOGO .. "Traveling to " .. displayNamePref .. " in " .. memberZone)
-					JumpToGuildMember(memberName)
-					return
 				end
 			end
+			for friendIndex = 1, GetNumFriends() do
+				local friendName, _, friendStatus = GetFriendInfo(friendIndex)
+				local _, friendCharName, friendZone, _, _, _, _, friendzoneID = GetFriendCharacterInfo(friendIndex)
+				if friendStatus ~= PLAYER_STATUS_OFFLINE and string.find(string.lower(friendZone), string.lower(targetZone), 1, true) ~= nil and InZoneWhitelist(friendZone) then
+					if IsUnitInCombat("player") then
+						if HourGlass:GetAlpha() == 1 then
+							TeleportQueueOff(nil, nil, true)
+							return
+						else
+							TELEPORT_TABLE.playerName = friendName
+							TELEPORT_TABLE.zoneName = friendZone
+							TeleportQueueOn(isKeybind)
+							return
+						end
+					else
+						if IsMounted() then CallSecureProtected("ToggleMount") end
+						df(RD_LOGO .. "Teleporting to " .. friendName .. " in " .. friendZone)
+						JumpToFriend(friendName)
+						return
+					end
+				end
+			end
+			for guildIndex = 1, GetNumGuilds() do
+				local guildId = GetGuildId(guildIndex)
+				local memberNumber = GetNumGuildMembers(guildId)
+				local myIndex = GetPlayerGuildMemberIndex(guildId)
+				for memberIndex = 1, memberNumber, 1 do
+					local memberName, _, _, memberStatus = GetGuildMemberInfo(guildId, memberIndex)
+					local _, memberCharName, memberZone, _, _, _, _, memberzoneID = GetGuildMemberCharacterInfo(guildId, memberIndex)
+					if memberStatus ~= PLAYER_STATUS_OFFLINE and memberIndex ~= myIndex and string.find(string.lower(memberZone), string.lower(targetZone), 1, true) ~= nil and InZoneWhitelist(memberZone) then
+						if IsUnitInCombat("player") then
+							if HourGlass:GetAlpha() == 1 then
+								TeleportQueueOff(nil, nil, true)
+								return
+							else
+								TELEPORT_TABLE.playerName = memberName
+								TELEPORT_TABLE.zoneName = memberZone
+								TeleportQueueOn(isKeybind)
+								return
+							end
+						else
+							if IsMounted() then CallSecureProtected("ToggleMount") end
+							df(RD_LOGO .. "Teleporting to " .. memberName .. " in " .. memberZone)
+							JumpToGuildMember(memberName)
+							return
+						end
+					end
+				end
+			end
+			ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("No player found anywhere matching: " .. targetZone .. "."))
 		end
 	end
-	ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("No player found anywhere matching: " .. value1 .. "."))
+end
+
+function RD.Teleport()-->> Global Keybind
+	TELEPORT_TABLE = {}
+	Teleport()
 end
 ---------------------------------------------
 ------ AUTO BANK & STORAGE STACKER --
@@ -2097,38 +1936,18 @@ local function PvpKillFeed(eventCode, killLoc, killDispName, killCharName, killA
 		if GetUnitDisplayName('player') == killDispName then RD.acctVars.pvpKills = (RD.acctVars.pvpKills + 1) end
 		PlaySound("Ability_Companion_Ultimate_Ready_Sound")
 		if GetSetting_Bool(SETTING_TYPE_UI, UI_SETTING_SHOW_PVP_KILL_FEED_NOTIFICATIONS) then return end
-		if not ZO_ShouldPreferUserId() then
-			vicCharName = zo_strformat("<<1>>", vicCharName)--<< Strip gemders
-			killCharName = zo_strformat("<<1>>", killCharName)--<< Strip gemders
-			if GetUnitDisplayName('player') == killDispName then
-				df(RD_LOGO .. " |cCC6600You killed " .. tostring(vicCharName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. " / " .. tostring(zo_round((RD.acctVars.pvpKills / math.max(1, RD.acctVars.pvpDeaths)) * 100)) .. "%%]|r")
-			else
-				df(RD_LOGO .. " |cCC6600" .. killCharName .. " killed " .. tostring(vicCharName) .. "|r")
-			end
+		if GetUnitDisplayName('player') == killDispName then
+			df(RD_LOGO .. " |cCC6600You killed " .. tostring(vicDispName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. " / " .. tostring(zo_round((RD.acctVars.pvpKills / math.max(1, RD.acctVars.pvpDeaths)) * 100)) .. "%%]|r")
 		else
-			if GetUnitDisplayName('player') == killDispName then
-				df(RD_LOGO .. " |cCC6600You killed " .. tostring(vicDispName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. " / " .. tostring(zo_round((RD.acctVars.pvpKills / math.max(1, RD.acctVars.pvpDeaths)) * 100)) .. "%%]|r")
-			else
-				df(RD_LOGO .. " |cCC6600" .. killDispName .. " killed " .. tostring(vicDispName) .. "|r")
-			end
+			df(RD_LOGO .. " |cCC6600" .. killDispName .. " killed " .. tostring(vicDispName) .. "|r")
 		end
 	elseif (GetUnitDisplayName('player') == vicDispName or IsPlayerInGroup(vicDispName)) and not isKillLoc then
 		if GetUnitDisplayName('player') == vicDispName then RD.acctVars.pvpDeaths = (RD.acctVars.pvpDeaths + 1) end
 		if GetSetting_Bool(SETTING_TYPE_UI, UI_SETTING_SHOW_PVP_KILL_FEED_NOTIFICATIONS) then return end
-		if not ZO_ShouldPreferUserId() then
-			killCharName = zo_strformat("<<1>>", killCharName)--<< Strip genders
-			vicCharName = zo_strformat("<<1>>", vicCharName)--<< Strip genders
-			if GetUnitDisplayName('player') == vicDispName then
-				df(RD_LOGO .. "|cCC6600Killed by " .. tostring(killCharName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. "]|r")
-			else
-				df(RD_LOGO .. "|cCC6600" .. vicCharName .. " killed by " .. tostring(killCharName) .. "|r")
-			end
+		if GetUnitDisplayName('player') == vicDispName then
+			df(RD_LOGO .. "|cCC6600Killed by " .. tostring(killDispName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. "]|r")
 		else
-			if GetUnitDisplayName('player') == vicDispName then
-				df(RD_LOGO .. "|cCC6600Killed by " .. tostring(killDispName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. "]|r")
-			else
-				df(RD_LOGO .. "|cCC6600" .. vicDispName .. " killed by " .. tostring(killDispName) .. "|r")
-			end
+			df(RD_LOGO .. "|cCC6600" .. vicDispName .. " killed by " .. tostring(killDispName) .. "|r")
 		end
 	end
 end
@@ -2423,7 +2242,7 @@ end
 local function PvPAutoQueue(eventCode, id, isGroup, state)
 	if state == CAMPAIGN_QUEUE_REQUEST_STATE_CONFIRMING then
 		PlaySound("GuildRoster_Added")
-		HourGlass.label:SetText (RD_LOGO .. "|cCCCC00Entering (" .. GetCampaignName(id) .. ")|r")
+		HourGlass.label:SetText ("ENTERING: " .. GetCampaignName(id))
 		HourGlass:SetAlpha(1)
 		HourGlass.animation:PlayForward()
 		ConfirmCampaignEntry(id, isGroup, true)
@@ -2530,7 +2349,7 @@ local function CombatReticle()
 			end
 		end
 		if immuneEnd ~= 0 then
-			TauntCounter.label:SetColor(128,0,0,1)
+			TauntCounter.label:SetColor(1,0,0,0.9)
 			TauntCounter.label:SetText("IMMUNE")
 			InCombat:SetAlpha(0)
 			TauntCounter:SetAlpha(1)
@@ -2539,12 +2358,12 @@ local function CombatReticle()
 			local timeLeft = zo_roundToNearest(tauntEnd - GetFrameTimeSeconds(), 1)
 			if playerTaunt then
 				if timeLeft <= 3 then
-					TauntCounter.label:SetColor(128,128,0,1)
+					TauntCounter.label:SetColor(1,1,0,0.9)
 				else
-					TauntCounter.label:SetColor(0,128,0,1)
+					TauntCounter.label:SetColor(0,1,0,0.9)
 				end
 			else
-				TauntCounter.label:SetColor(128,128,128,1)
+				TauntCounter.label:SetColor(1,1,0.9,0.9)
 			end
 			TauntCounter.label:SetText(timeLeft)
 			InCombat:SetAlpha(0)
@@ -2587,7 +2406,7 @@ local function CombatState(eventCode, inCombat)
 			EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_CombatReticle", 500, CombatReticle)
 			EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CombatReticle", EVENT_RETICLE_TARGET_CHANGED, CombatReticle)
 			DPSMeter.label:SetText("")
-			DPSMeter.label:SetColor(128,128,128,0.8)
+			DPSMeter.label:SetColor(1,1,0.9,0.9)
 			EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_DpsMeter", 1000, UpdateDPS)
 		else
 			InCombat:SetAlpha(1)
@@ -2598,7 +2417,7 @@ local function CombatState(eventCode, inCombat)
 			EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_DpsMeter")
 			if not IsUnitDead("player") and (DPS_STATS.damageDone or 0) > 0 then
 				DPSMeter.label:SetText("DPS: " .. tostring(ZO_LocalizeDecimalNumber(zo_roundToNearest(DPS_STATS.damageDone / ((DPS_STATS.endTime or DPS_STATS.startTime + 1000) - DPS_STATS.startTime), 0.1))) .. "K")
-				DPSMeter.label:SetColor(0,128,0,0.8)
+				DPSMeter.label:SetColor(0,1,0,0.9)
 				EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_DpsMeterOff", 8000, ShutDownDPS)
 			else
 				DPSMeter.label:SetText("")
@@ -2712,38 +2531,42 @@ end
 ------------- SLASH COMMANDS --
 ---------------------------------------------
 ---------------------------------------------
----------------- /tp --
+---------------- /tp  teleport --
 ---------------------------------------------
 local function TeleportInstructions()
 	df(RD_LOGO .. " /tp partialzonename => overland zones") df(RD_LOGO .. " /tp home => your primary home")
 	df(RD_LOGO .. " /tp home partialhousename => owned or preview home") df(RD_LOGO .. " /tp exact@name partialhousename => player houses")
 end
 
+
 SLASH_COMMANDS["/tp"] = function (options)
+	TELEPORT_TABLE = {}
 	local word = {}
 	for words in string.gmatch(options, "%S+") do
 		table.insert(word, words)
 		if #word == 2 then break end
 	end
-	local isHome = string.lower(word[1]) == "home"
-	local isUsername = string.find(word[1], "@", 1, true)
-	
-	if word[1] ~= nil then
-		if isHome and word[2] == nil then
-			TravelToHome()
-		elseif not isUsername and word[2] == nil then
-			TeleportZone(word[1])
-		elseif ((isUsername and word[1] ~= GetUnitDisplayName("player")) or isHome) and word[2] ~= nil and GetHouseID(word[2]) then
-			TeleportZone(word[1], word[2])
-		else
-			TeleportInstructions()
-		end
-	else
+	local isPrimaryHome = (string.lower(word[1]) == "home" and word[2] == nil)
+	local isOtherHome = (string.lower(word[1]) == "home" and word[2] ~= nil)
+	local isPlayerHome = (string.find(word[1], "@", 1, true) and word[2] ~= nil)
+	local isZone = (string.lower(word[1]) ~= "home" and word[2] == nil)
+	TELEPORT_TABLE = {
+		word1 = word[1],
+		word2 = word[2],
+		isPrimaryHome = (string.lower(word[1]) == "home" and word[2] == nil),
+		isOtherHome = (string.lower(word[1]) == "home" and word[2] ~= nil),
+		isPlayerHome = (string.find(word[1], "@", 1, true) and word[2] ~= nil),
+		isZone = (string.lower(word[1]) ~= "home" and word[2] == nil),
+	}
+	local isInvalid = (not TELEPORT_TABLE.isPrimaryHome and not TELEPORT_TABLE.isOtherHome and not TELEPORT_TABLE.isPlayerHome and not TELEPORT_TABLE.isZone)
+	if isInvalid then
 		TeleportInstructions()
+	else
+		Teleport()
 	end
 end
 ---------------------------------------------
----------------- /rdlink --
+--------- /rdlink Group Trade Links --
 ---------------------------------------------
 local function InTradeTable(itemLink)
 	for _, link in ipairs(TRADE_LINK_TABLE) do
@@ -2829,7 +2652,7 @@ SLASH_COMMANDS["/rdlink"] = function (option)
 	RDUnboundSets()
 end
 ---------------------------------------------
----------------- /rdpvp --
+------ /rdpvp Performance Mode Selector --
 ---------------------------------------------
 SLASH_COMMANDS["/rdpvp"] = function (option)
 	local addOnManager = GetAddOnManager()
@@ -2860,7 +2683,7 @@ SLASH_COMMANDS["/rdpvp"] = function (option)
 	zo_callLater(function() ReloadUI() end, 2000)
 end
 ---------------------------------------------
----------------- /rdfc --
+----------- /rdfc Forward Camp Timer--
 ---------------------------------------------
 SLASH_COMMANDS["/rdfc"] = function (option)
 	local secondsLeft = ((GetNextForwardCampRespawnTime() - GetGameTimeMilliseconds()) / 1000)
@@ -2872,7 +2695,7 @@ SLASH_COMMANDS["/rdfc"] = function (option)
 	end
 end
 ---------------------------------------------
----------------- /admin slash stuff --
+------------- /admin slash stuff --
 ---------------------------------------------
 if InAlphaList(GetUnitDisplayName("player")) then
 	SLASH_COMMANDS["/rdadmin"] = function (option)--<< ADMIN INVENTORY DATA FUNCTION
@@ -2896,7 +2719,7 @@ if InAlphaList(GetUnitDisplayName("player")) then
 	end
 end
 ---------------------------------------------
------- SETTINGS PANEL --
+----------- SETTINGS PANEL --
 ---------------------------------------------
 local function SettingsPanelCharacterList()
 	local charList = {}
@@ -3473,10 +3296,8 @@ local function InitializeSettingsPanel()
 		--if panel ~= RD.settingsPanel then return end
 		--UpdateSettingsSavedPlayer(RD.acctVars.savedPlayer)
 	--end)
-	---------------------------------------------
-	------ JUNK MEMORY SETTING PANEL WINDOW --
-	---------------------------------------------
-	-- JunkMemory Scroll Window --
+
+	-- JunkMemory Settings Scroll Window --
 	--JunkMemoryWindow = WINDOW_MANAGER:CreateTopLevelWindow("JunkMemoryWindow")
 	JunkMemoryWindow = WINDOW_MANAGER:CreateControl("JunkMemoryWindow", LAMAddonSettingsWindow, CT_CONTROL)-->> pre-declared local
 	JunkMemoryWindow:SetAnchor(LEFT, LAMAddonSettingsWindow, RIGHT, 0, 0)

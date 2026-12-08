@@ -129,7 +129,7 @@ function Module:Initialize( )
 end
 
 function Module:OnBossesChanged( )
-	if (GetUnitName("boss2") ~= "") then
+	if (DoesUnitExist("boss2")) then
 		CA2.StatusEnable({
 			ownerId = "u28multi",
 			rowLabels = GetString("SI_ATTRIBUTES", ATTRIBUTE_HEALTH),

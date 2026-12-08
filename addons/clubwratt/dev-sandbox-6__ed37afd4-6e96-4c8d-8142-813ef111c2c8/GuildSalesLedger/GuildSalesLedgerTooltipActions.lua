@@ -102,7 +102,6 @@ end
 ---copy of TSC's averages (TscActions; the lean-memory plan, P3): the Item Avg, else the quality's.
 ---@param itemLink string
 ---@return number|nil nil where there is no figure: TSC has none, or it is off and there is no copy
----@return integer|nil ageDays days since the copy the figure is of was taken; nil with TSC on (Tsc.AgeDays; TooltipUtils.TscLine says it from a day on)
 function Tooltip.TscShown(itemLink)
     if type(itemLink) ~= "string" then
         return nil
@@ -110,8 +109,7 @@ function Tooltip.TscShown(itemLink)
     local api = rawget(_G, "TSCPriceDataAPI")
     if not GSL.Tsc.Live() or type(api.GetItemData) ~= "function" then
         local exact, whole = GSL.Tsc.OfLink(itemLink)
-        local figure = whole or exact
-        return figure, figure and GSL.Tsc.AgeDays() or nil
+        return whole or exact
     end
     local ok, data = pcall(api.GetItemData, api, itemLink)
     if not ok or type(data) ~= "table" or data == api.LOADING then
@@ -119,7 +117,7 @@ function Tooltip.TscShown(itemLink)
     end
     for _, figure in ipairs({ data.legacyAvg or false, data.avgPrice or false }) do
         if type(figure) == "number" and figure > 0 then
-            return figure, GSL.Tsc.AgeDays()
+            return figure
         end
     end
     return nil
@@ -140,12 +138,43 @@ function Tooltip.SalesLines(itemLink)
     return TooltipUtils.Lines(figures, GetTimeStamp(), GSL.Fixed.tooltipDays)
 end
 
----How fast an item sells: when the second-newest sale known of it was (DealsUtils.Tier reads it).
----The Market's own pace where its index is in hand and holds the item, else the same reckoning over
----that one item's sales (Finder.ItemPrice, Finder.ReadItem), so its tooltip and its Sells column
----never part ways; the guilds' sales alone where the Market's code is not loaded.
+-- Two kinds of asker. What is drawn as the cursor moves (an item's tooltip, the words beside a row) asks the Market's
+-- index alone, in constant time: FairInHand, PaceInHand. Where the index is not built, or does not hold the item, there
+-- is no Fair Price to show and none is looked for. A button press (an item's card, a purchase kept, a listing posted)
+-- may read every scan kept for its one item: FairPrice, Confidence, Pace.
+-- (James, 2026-12-07, of 0.48.0 on his console: "There is definitely still stutter." Its log: each tooltip laid out
+-- with no index built took 28 to 36 ms in its frame for one item's read. The answer he was given the same evening:
+-- before the Market's first opening in a session, and for items no scanned trader lists, a tooltip shows TSC's price
+-- and how often it sells, with no Fair Price.)
+
+---What the Market's index says an item goes for; nothing is read.
 ---@param itemLink string
----@return integer|nil
+---@return number|nil fair nil where the index is not built, does not hold the item, or has no price for it
+---@return integer|nil conf its confidence figure, 1 to 99
+---@return number|nil pace how fast it sells as the Market's Sells column has it
+function Tooltip.FairInHand(itemLink)
+    local Finder = GSL.Finder
+    local text = Finder and Finder.TextOfLink(itemLink) or nil
+    if not text then
+        return nil, nil, nil
+    end
+    local fair, _how, conf, pace = Finder.PriceAt(text)
+    return fair, conf, pace
+end
+
+---How fast an item sells, for what is drawn as the cursor moves: the Market's own pace where its index holds the item,
+---else the guilds' sales alone (their totals, kept by item: Query.Pace). Nothing is read.
+---@param itemLink string
+---@return number|nil
+function Tooltip.PaceInHand(itemLink)
+    local _fair, _conf, pace = Tooltip.FairInHand(itemLink)
+    return pace or Query.Pace(itemLink)
+end
+
+---How fast an item sells, for a button press: the Market's own pace where its index holds the item, else the same
+---reckoning over that one item's sales and listings gone (Finder.ItemPrice: a read).
+---@param itemLink string
+---@return number|nil
 function Tooltip.Pace(itemLink)
     local Finder = GSL.Finder
     local text = Finder and Finder.ItemPrice and Finder.TextOfLink(itemLink) or nil
@@ -155,25 +184,19 @@ function Tooltip.Pace(itemLink)
     return Query.Pace(itemLink)
 end
 
----The one line of an item's tooltip that says how often it sells, in the Market's Sells column's
----word (2026-12-06, part D; the user, 2026-12-06: "It would also be nice if the tooltip has that
----sells data. Instead of "sales latest," "sales 7-day," "sales 30-day," just say how often it sells
----in one line."). It took the place of those three lines (Tooltip.SalesLines).
+---The one line that says how often an item sells, in the Market's Sells column's word, beside a row (the user,
+---2026-12-06: "Instead of "sales latest," "sales 7-day," "sales 30-day," just say how often it sells in one line.").
 ---@param itemLink string
 ---@return string "Sells: week", "Sells: not known"
 function Tooltip.SellsLine(itemLink)
-    return TooltipUtils.SellsLine(GSL.DealsUtils.Tier(Tooltip.Pace(itemLink), GetTimeStamp()))
+    return TooltipUtils.SellsLine(GSL.DealsUtils.Tier(Tooltip.PaceInHand(itemLink), GetTimeStamp()))
 end
 
----What an item goes for: THE price of the add-on (2026-12-06, part C; the user, 2026-12-06:
----"Everywhere throughout our add-on should definitely be using the same prices, whether it's the
----fair price or the lowest price"): the Market's index's where it is in hand, else one item's read
----of the scans kept, the same rule over the same listings with the same average (Finder.ItemPrice).
----TSC's average is in it as one of the three averages (the user, 2026-12-05: "Those TSC numbers
----should already be baked into our intelligent fair price estimate").
----(Through part B: the lower of TSC's average by the link, the guilds' from MIN_GUILD_SALES sales
----and the sold figure, the tooltip's own reckoning, AverageByLink below; it stands only where the
----Market's code is not loaded.)
+---What an item goes for, for a button press: THE price of the add-on (the user, 2026-12-06: "Everywhere throughout our
+---add-on should definitely be using the same prices, whether it's the fair price or the lowest price"): the Market's
+---index's where it holds the item, else one item's read of the scans kept, the same rule over the same listings
+---(Finder.ItemPrice). TSC's average is in it as one of the averages (the user, 2026-12-05: "Those TSC numbers should
+---already be baked into our intelligent fair price estimate").
 ---@param itemLink string
 ---@return number|nil nil where nothing is known
 function Tooltip.FairPrice(itemLink)
@@ -185,10 +208,8 @@ function Tooltip.FairPrice(itemLink)
     return Tooltip.AverageByLink(itemLink)
 end
 
----How sure an item's Fair Price is: the confidence figure the add-on already has for it, the one the
----Market's Confidence column shows (Finder.ItemPrice: the index's where it holds the item, else one item's
----read; FinderUtils.Confidence). The tooltip asks it here alone (extras, 2026-12-07), so a change to what the
----figure means needs no change in the tooltip.
+---How sure an item's Fair Price is, for a button press: the figure the Market's Confidence column shows
+---(Finder.ItemPrice; FinderUtils.Confidence).
 ---@param itemLink string
 ---@return integer|nil figure 1 to 99; nil where there is none (no price, or no listing of it in the scans kept)
 function Tooltip.Confidence(itemLink)
@@ -197,24 +218,9 @@ function Tooltip.Confidence(itemLink)
     return text and Finder.ItemPrice(text).conf or nil
 end
 
----A listing at a trader against the item's Fair Price: the line of its tooltip where the tooltip is of the
----listing under the cursor on the trader's search results (Deals.SelectedListing: the game's own data of the
----row, its price and stack; no read of the scans kept), else none (extras, 2026-12-07; the owner, 2026-12-07:
----"Feel free to also show how far its price is under or over the fair price."; TooltipUtils.AgainstFairLine).
----@param itemLink string
----@param fair number|nil the Fair Price for one the tooltip shows
----@return string|nil
-function Tooltip.AgainstFair(itemLink, fair)
-    local listing = fair and GSL.Deals and GSL.Deals.SelectedListing() or nil
-    if not listing or listing.itemLink ~= itemLink then
-        return nil
-    end
-    return TooltipUtils.AgainstFairLine(tonumber(listing.purchasePrice), tonumber(listing.stackCount), fair)
-end
-
----Whether TSC's figure is set aside for an item no scan lists (FinderUtils.TscPart, sales-first part 2):
----the one item's read's mark where the Market's code is there (Finder.ItemPrice: of any kind, or far from
----its sales); else of any kind by its key alone ("apart" needs sales to set it against). Live-price part 2.
+---Whether TSC's figure is set aside for an item, for a button press (FinderUtils.TscPart): the one item's read's mark
+---where the Market's code is there (Finder.ItemPrice: of any kind, or far from its sales); else of any kind by its key
+---alone ("apart" needs sales to set it against).
 ---@param itemLink string
 ---@param figure number|nil TSC's figure
 ---@return string|nil "generic", "apart"
@@ -301,115 +307,108 @@ function Tooltip.SetContext(itemLink, lines)
     context = (itemLink and lines and #lines > 0) and { link = itemLink, lines = lines } or nil
 end
 
----@param tooltip table the tooltip object whose title was just written
+---The ledger's lines for an item's tooltip, in the order they are written. Everything in them is in hand already: the
+---Market's index answers for the item in constant time (Tooltip.FairInHand, Finder.TooltipLines), the guilds' totals
+---are kept by item (Query.Pace), TSC's figure is one look-up. No scan is read and nothing is asked for later, so a
+---tooltip is written once, whole.
+---
+---Beside the wide screen's own row: the row's lines (Tooltip.SetContext). Anywhere else, where the index holds the item:
+---Fair Price, Low Price, TSC Price and Listings (James, 2026-12-07: "for an individual item, what we'd want to just see
+---is: fair price, low price, TSC price, the number of listings, how often it sells"). Where it does not, or is not built:
+---TSC's figure alone (James, 2026-12-07: "we want to see what others will see as the TSC price even if we know its
+---wrong."). Then how often it sells; and, while a guild store is open, which of the player's guilds list the item.
 ---@param itemLink string
----@param title string|nil the title the game wrote where it is not the item's bare name: with the count of a stack (TooltipUtils.TitleCount)
-local function OnItemTitle(tooltip, itemLink, title)
-    -- Composed before a section is acquired, so an error leaves none acquired and never added.
+---@param title string|nil the title the game wrote, where it carries a stack's count (TooltipUtils.TitleCount)
+---@param rowLines string[]|nil the wide screen's own lines for the row its cursor is on (Tooltip.SetContext)
+---@return string[] lines
+---@return boolean priced the ledger says what the item goes for, by its Fair Price or by TSC's figure in a line of the
+---  ledger's own: TSC Price Fetcher's own lines are left out (MarkForTsc)
+local function Lines(itemLink, title, rowLines)
     local lines = {}
-    local own = context and context.link == itemLink
-    -- TSC Price Fetcher's lines are left out only where the ledger says what the item goes for
-    -- (MarkForTsc): not for a word on the player's own listings or on a deal alone, nor where
-    -- the ledger has no Fair Price for it.
+    local Finder = GSL.Finder
+    local text = Finder and Finder.TextOfLink(itemLink) or nil
+    local fair, conf, pace = nil, nil, nil
+    if text then
+        local _how
+        fair, _how, conf, pace = Finder.PriceAt(text)
+    end
     local priced = false
-    local fair = nil      -- (the Fair Price for one of an item's tooltip anywhere: its listing at a trader is set against it below)
-    if own then
+    if rowLines then
         local unknown = TooltipUtils.FairLine(nil)
         priced = true
-        for _, line in ipairs(context.lines) do
+        for _, line in ipairs(rowLines) do
             lines[#lines + 1] = line
             if line == unknown then
                 priced = false
             end
         end
-    end
-    if not own then
-        -- Anywhere but beside the wide screen's own row (which says all this itself): what the
-        -- scans hold of the item and what it goes for, in the row's own words and order
-        -- (FinderUtils.ItemWords), whether or not the guilds ever sold it; where the scans list
-        -- none of it, or the Market was not opened since the last scan, its Fair Price alone.
-        fair = Tooltip.FairPrice(itemLink)
-        local stack = TooltipUtils.TitleCount(title)
-        local words = GSL.Finder and GSL.Finder.TooltipLines(itemLink, fair, stack) or nil
+    else
+        local words = text and Finder.TooltipLines(text, itemLink, TooltipUtils.TitleCount(title)) or nil
         if words then
-            -- (Priced where a Fair Price line is there: Finder.TooltipLines leaves it out where it has no figure,
-            -- tip 2026-12-07; until then the line said "not known" and that line unmarked it.)
             for _, line in ipairs(words) do
                 lines[#lines + 1] = line
-                if string.find(line, "^Fair Price: ") then
-                    priced = true
-                end
+                priced = priced or string.find(line, "^Fair Price: ") ~= nil or string.find(line, "^TSC Price: ") ~= nil
             end
-        elseif fair then
-            priced = true
-            lines[#lines + 1] = TooltipUtils.FairLine(fair, stack)
-            -- With no listing of it in hand there is no Price line: TSC's figure stands under the
-            -- Fair Price (2026-12-06, part H; TooltipUtils.TscLine).
-            -- (And whether it takes no part, as beside a row: "(any kind)", "(differs)". Live-price part 2: until
-            -- then this line, of an item no scan lists, carried no mark; the owner, 2026-12-06 about 22:42:
-            -- "sometimes the TSC data can be incorrect, so we'll need to account for that, surely.")
-            local figure, age = Tooltip.TscShown(itemLink)
-            lines[#lines + 1] = TooltipUtils.TscLine(figure, age, Tooltip.TscAsideByLink(itemLink, figure))    -- (the figure and its data's age)
+        else
+            -- The index does not answer: TSC's figure as TSC reports it, marked where it is known to be a mismatch: of
+            -- any kind of the item, or far from what the guilds sold it for (their average over three or more sales, the
+            -- tooltip's totals: a look-up; the index's own mark goes by the median of every sale known).
+            local figure = Tooltip.TscShown(itemLink)
+            local key = figure and GSL.StoreUtils.KeyOfLink(itemLink) or nil
+            local evidence = nil
+            if key and text then
+                local average, sales = Query.GuildAverage(itemLink)
+                evidence = (average and GSL.FinderUtils.Anchored(text, sales or 0)) and average or nil
+            end
+            local line = TooltipUtils.TscLine(figure, key and GSL.FinderUtils.TscPart(key, figure, evidence) or nil, TooltipUtils.TitleCount(title))
+            if line then
+                lines[#lines + 1] = line
+                priced = true
+            end
         end
     end
-    -- How sure the Fair Price is, right after it, in every tooltip that has a Fair Price line: the
-    -- Market's Confidence column's figure, form and colour (TooltipUtils.ConfMark; extras, 2026-12-07; the
-    -- owner, 2026-12-07: "Yeah, that's a good idea: to put the confidence score near the fair price. You
-    -- should color-code it too."). Beside the wide screen's own row too: the Listings page dropped that
-    -- column in 0.37.2, and its tooltip is where the figure went. Asked only where a Fair Price is written.
-    for index, line in ipairs(lines) do
-        if string.find(line, "^Fair Price: ") then
-            if priced then
-                lines[index] = line .. TooltipUtils.ConfMark(Tooltip.Confidence(itemLink))
+    -- How sure the Fair Price is, right after it: the Market's Confidence column's figure, form and colour.
+    if conf then
+        for index, line in ipairs(lines) do
+            if string.find(line, "^Fair Price: ") then
+                lines[index] = line .. TooltipUtils.ConfMark(conf)
+                break
             end
-            break
         end
     end
-    -- How often it sells last, where the guilds' sales stood as the user laid the lines out: one line
-    -- in the Sells column's word (2026-12-06, part D; the user, 2026-12-06: "It would also be nice if
-    -- the tooltip has that sells data. Instead of "sales latest," "sales 7-day," "sales 30-day," just
-    -- say how often it sells in one line."; through part C the three lines Sales Latest, Sales 7d and
-    -- Sales 30d). It stands wherever the ledger wrote lines of the item above, "not known" where no
-    -- pace is, and alone where a pace is known and nothing else is: an item the ledger knows nothing
-    -- of gets no line. (Through 0.37.3 with the Tooltips setting on, as the three were; the setting
-    -- is fixed on: the lean pass, 2026-12-07.)
-    -- (An item's tooltip has the line where a pace is known, and none rather than "Sells: not known": the
-    -- owner's five lines, each left out where there is no figure; the owner, 2026-12-07 02:40, at
-    -- Finder.TooltipLines: "for an individual item, what we'd want to just see is: fair price, low price,
-    -- TSC price, the number of listings, how often it sells." Through 0.37.1 "Sells: not known" stood under
-    -- any other line; beside the wide screen's own row it still does.)
+    -- How often it sells, in the Market's Sells column's word; left out where no pace is known.
     do
-        local pace = Tooltip.Pace(itemLink)
+        pace = pace or Query.Pace(itemLink)
         local now = GetTimeStamp()
         local line = TooltipUtils.SellsLine(GSL.DealsUtils.Tier(pace, now))
         -- (A pace kept of sales too old for any word says "not known" as no pace does: left out alike.)
-        local known = pace ~= nil and line ~= TooltipUtils.SellsLine(GSL.DealsUtils.Tier(nil, now))
-        -- (gsl-close, 2026-12-07: beside the wide screen's row too a pace not known leaves the line out, as every
-        -- other surface leaves an unknown out; through 0.40.0 "Sells: not known" stood there under any other line.)
-        if known then
+        if pace ~= nil and line ~= TooltipUtils.SellsLine(GSL.DealsUtils.Tier(nil, now)) then
             lines[#lines + 1] = line
         end
     end
-    -- On a trader's search results, the listing under the cursor against the Fair Price, right after the
-    -- item's own lines and before what it would bring sold on (extras, 2026-12-07; the owner, 2026-12-07:
-    -- "Feel free to also show how far its price is under or over the fair price."): "Price: 3.84K, 20% under
-    -- Fair Price". With a Fair Price written, as the lines above it.
-    if priced and fair and not own then
-        local against = Tooltip.AgainstFair(itemLink, fair)
-        if against then
-            lines[#lines + 1] = against
-        end
-    end
-    -- On a trader's search results: what the listing under the cursor would bring, sold on.
-    local dealLines = GSL.Deals and GSL.Deals.TooltipLines(itemLink)
-    for _, line in ipairs(dealLines or {}) do
-        lines[#lines + 1] = line
-    end
+    -- (No line of the listing under the cursor at a trader: its price against the Fair Price and what it would bring sold
+    -- on left the tooltip, gsl-ux2; James, 2026-12-08 about 02:20: "the last item on a tooltip where it says \"Price 3K,
+    -- which is 201% over fair price, resell at what its listing ask, -200K or whatever\": that doesn't need to be there at
+    -- all. The user can see the price in the table, so it's kind of irrelevant. I don't know if that same tooltip is shown
+    -- in other views, but my hunch is that that information probably is not needed." The verdict behind them still marks
+    -- the trader's rows, Deals.OnRow.)
     -- While a guild store is open: which of the player's guilds hold a listing of it, and which do not.
     local listedLines = GSL.Listed and GSL.Listed.TooltipLines(itemLink)
     for _, line in ipairs(listedLines or {}) do
         lines[#lines + 1] = line
     end
+    return lines, priced
+end
+
+---After the game writes an item's title into a tooltip: the ledger's lines, right under it, as one section, the way the
+---game adds its own body content.
+---@param tooltip table the tooltip object whose title was just written
+---@param itemLink string
+---@param title string|nil the title the game wrote where it is not the item's bare name
+local function OnItemTitle(tooltip, itemLink, title)
+    local rowLines = context and context.link == itemLink and context.lines or nil
+    -- Composed before a section is acquired, so an error leaves none acquired and never added.
+    local lines, priced = Lines(itemLink, title, rowLines)
     if #lines == 0 then
         GSL.SafeCall("TooltipTscMark", MarkForTsc, tooltip, false)
         return
@@ -425,6 +424,37 @@ local function OnItemTitle(tooltip, itemLink, title)
     GSL.SafeCall("TooltipTscMark", MarkForTsc, tooltip, priced)
 end
 
+-- A tooltip whose lines took over SLOW_MS to lay out is named in the log, with its scene (James, 2026-12-07 about
+-- 19:45: "the stutter had to do with navigating inventory, or when I was going to deposit stuff in my bank. It was just
+-- stuttering while I was navigating up and down, hovering over different items."). Nothing a tooltip does is meant to
+-- take that long (Lines): a line here names a fault. One line an item, not for the item the last such line named; at
+-- most SLOW_SAID a UI load, so the log's buffer, which every add-on shares, is not filled by a scroll.
+local SLOW_MS = 16          -- a frame at 60 frames a second
+local SLOW_SAID = 20
+local slowSaid, slowLast = 0, nil
+
+---The scene shown, by name, for the slow tooltip's line.
+---@return string
+local function SceneName()
+    local manager = rawget(_G, "SCENE_MANAGER")
+    local scene = manager and manager.GetCurrentScene and manager:GetCurrentScene()
+    return scene and scene.GetName and tostring(scene:GetName()) or "?"
+end
+
+---OnItemTitle, timed: a slow one is named in the log (SLOW_MS above).
+---@param tooltip table
+---@param itemLink string
+---@param title string|nil
+local function OnItemTitleTimed(tooltip, itemLink, title)
+    local startedMs = GetGameTimeMilliseconds()
+    OnItemTitle(tooltip, itemLink, title)
+    local ms = GetGameTimeMilliseconds() - startedMs
+    if ms > SLOW_MS and slowSaid < SLOW_SAID and itemLink ~= slowLast then
+        slowSaid, slowLast = slowSaid + 1, itemLink
+        GSL.Log("tooltip: %s took %d ms to lay out the ledger's lines (scene %s)", zo_strformat("<<1>>", GetItemLinkName(itemLink)), ms, SceneName())
+    end
+end
+
 ---Hook the tooltips, once.
 ---@return boolean hooked
 function Tooltip.Initialize()
@@ -433,12 +463,9 @@ function Tooltip.Initialize()
         state = "the gamepad tooltip class is not there: no ledger lines"
         return false
     end
-    local guarded = GSL.Guard("TooltipItemTitle", OnItemTitle)
-    if rawget(_G, "SecurePostHook") then
-        SecurePostHook(class, "AddItemTitle", guarded)
-    else
-        ZO_PostHook(class, "AddItemTitle", guarded)
-    end
+    local guarded = GSL.Guard("TooltipItemTitle", OnItemTitleTimed)
+    local hook = rawget(_G, "SecurePostHook") or ZO_PostHook
+    hook(class, "AddItemTitle", guarded)
     local alreadyInitialized = {}
     local tooltips = rawget(_G, "GAMEPAD_TOOLTIPS")
     for _, tooltipTypeName in ipairs(TOOLTIP_TYPES) do

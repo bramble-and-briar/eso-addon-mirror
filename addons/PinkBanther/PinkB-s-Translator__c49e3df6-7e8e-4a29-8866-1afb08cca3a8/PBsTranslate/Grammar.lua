@@ -307,7 +307,12 @@ local function Tag(tokens)
 									entry, inflection = candidate, firstInflection
 									base = table.concat(words, " ")
 								end
-							elseif not T.Exact(words[1]) then
+							elseif not T.Exact(words[1]) or (T.Exact(words[1]).pos == "n"
+								and not (items[#items] and items[#items].kind == "word"
+									and (({ my = true, your = true, our = true, his = true, her = true, their = true, its = true,
+										the = true, a = true, an = true, this = true, that = true, these = true, those = true,
+										all = true, some = true, any = true, no = true, many = true, more = true })[items[#items].w]
+										or (items[#items].entry and (items[#items].entry.pos == "det" or items[#items].entry.pos == "a"))))) then
 								-- Phrasal verbs whose head word is normally a noun ("spaced out", "tagged along",
 								-- "geared up", "queued up") still inflect as verbs in multi-word entries.
 								local w1 = words[1]
@@ -365,19 +370,19 @@ local function Tag(tokens)
 						end
 						-- A multi-word expression in the middle of a sentence is usually not that
 						-- expression: "help me" is one, "help me with this" is a sentence.
-						if entry and entry.pos == "x" then
+						if entry and entry.pos == "x" and not (T.userLexicon and T.userLexicon[key]) then
 							local following = tokens[i + length]
 							local thanksFor = following and following.kind == "word" and ExpressionTakesObject(entry.ja, following.w)
 							local afterInterjection = INTERJECTIONS[key] and following and following.kind == "word" and DETERMINERS_AFTER_INTERJECTION[following.w]
 							if following and following.kind == "word" and not CLAUSE_OPENERS[following.w] and not thanksFor and not afterInterjection then
-								-- not the expression; the same words may still be a verb or noun phrase
-								entry = entry.alts and (entry.alts.v or entry.alts.n) or nil
+								-- not the expression; the same words may still be a verb, noun, or adverb phrase
+								entry = entry.alts and (entry.alts.v or entry.alts.n or entry.alts.adv) or nil
 							end
 							local before = items[#items]
-							if entry and before and before.kind == "word" and not (before.entry and before.entry.pos == "x")
+							if entry and entry.pos == "x" and before and before.kind == "word" and not (before.entry and before.entry.pos == "x")
 								and not CONJUNCTIONS[before.w] and not CONJUNCTIONS[words[1]] and not BE[before.w] then
 								-- Preserve the conjugatable reading in "do not hard stack".
-								entry = entry.alts and (entry.alts.v or entry.alts.n) or nil
+								entry = entry.alts and (entry.alts.v or entry.alts.n or entry.alts.adv) or nil
 							end
 						end
 						if entry and entry.pos == "wh" and key == "what time" and tokens[i + length] and tokens[i + length].w == "zone" then
@@ -744,8 +749,18 @@ end
 
 T.Join = Join
 
+local NO_ATTR_ADJS = { ["全体"] = true, ["メイン"] = true, ["即時"] = true, ["現在"] = true, ["無料"] = true, ["二倍"] = true, ["3倍"] = true, ["一つ"] = true, ["近接"] = true, ["遠隔"] = true, ["初心者向け"] = true, ["ソロ向け"] = true, ["最小"] = true, ["最低"] = true, ["最大"] = true, ["お気に入り"] = true, ["最終"] = true, ["盗品"] = true }
 local function AttributiveAdjective(entry, inflection)
-	local word = entry.class == "na" and (entry.ja .. "な") or entry.ja
+	local word
+	if entry.ja == "同じ" then
+		word = "同じ"
+	elseif entry.class == "na" and NO_ATTR_ADJS[entry.ja] then
+		word = entry.ja .. "の"
+	elseif entry.class == "na" then
+		word = entry.ja .. "な"
+	else
+		word = entry.ja
+	end
 	if inflection == "comparative" then
 		return "もっと" .. word
 	elseif inflection == "superlative" then
@@ -1001,7 +1016,7 @@ function Clause:NounPhrase(i)
 				parts[#parts + 1] = "の"
 				info.head = nil
 			end
-			if item.infl == "adverb" or info.head then
+			if item.infl == "adverb" or info.head or w == "still" then
 				-- English adjectives come before their noun; one after it ("rss down")
 				-- belongs to the clause, not to this phrase.
 				break
@@ -1919,7 +1934,7 @@ function Clause:Translate(options)
 				if w == "to" or (w == "by" and form.mode == "passive") then
 					particle = "に"
 				end
-				if w == "at" and np.ja:match("^[0-9]+$") then
+				if w == "at" and np.ja:match("^[0-9]+$") and (tonumber(np.ja) or 99) <= 24 then
 					-- "at 9" -> 9時に
 					np = { ja = np.ja .. "時", head = { time = true } }
 					particle = "に"
@@ -1933,10 +1948,13 @@ function Clause:Translate(options)
 					particle = "に"
 				end
 				if w == "for" and np.head and np.head.time then
-					particle = "間"
+					particle = np.ja:sub(-3) == "間" and "" or "間"
 				elseif w == "for" and verbItem and (verbItem.entry.class == "na" or verbItem.entry.class == "i") then
 					-- "need 2 more for ic" -> インペリアルシティに
 					particle = "に"
+				end
+				if (particle == "で" or particle == "に") and np.ja:sub(-#particle) == particle then
+					particle = ""
 				end
 				if w == "with" and verbItem and verbItem.base == "help" and (#objects == 0 or objects[1].ja == "私") then
 					-- "help me with this" -> これを手伝う
@@ -2178,11 +2196,12 @@ function Clause:Translate(options)
 		for _, item in ipairs(items) do
 			if item.w == "only" or item.w == "too" or item.w == "also" or item.w == "alone" or item.w == "myself" then speakerEmphasis = true end
 		end
-		if subject.ja == "私" and #objects == 0 and not options.subordinate and not T.userLexicon.i and not T.userLexicon.too and not T.userLexicon.also then
-			for _, list in ipairs({adverbs, state.preAdverbs or {}}) do
-				for i = #list, 1, -1 do
-					if list[i] == "も" then table.remove(list, i); speakerAlso = true end
-				end
+	end
+	if subject and hasPredicate and #objects == 0 and not options.subordinate and not T.userLexicon.too and not T.userLexicon.also
+		and (subject.pronoun ~= "i" or (subject.ja == "私" and not T.userLexicon.i)) then
+		for _, list in ipairs({adverbs, state.preAdverbs or {}}) do
+			for i = #list, 1, -1 do
+				if list[i] == "も" then table.remove(list, i); speakerAlso = true end
 			end
 		end
 	end
@@ -2339,7 +2358,7 @@ if subject and subject.ja ~= "" and form.mode ~= "request" and not omitSpeaker t
 			and ({ me = true, us = true, you = true, him = true, her = true, them = true })[objects[1].pronoun] then
 			verbEntry = { ja = "置き去りにする", class = "s" }
 		end
-		if #objects == 0 and not embedded and subject and not PERSON_PRONOUNS[subject.pronoun or ""]
+		if #objects == 0 and not embedded and ((subject and not PERSON_PRONOUNS[subject.pronoun or ""]) or (not subject and wh == "what"))
 			and INTRANSITIVE[verbEntry.ja] and form.mode ~= "passive" then
 			-- "the event starts" -> 始まります, not 始めます
 			verbEntry = INTRANSITIVE[verbEntry.ja]
@@ -2690,7 +2709,11 @@ local function TranslateSegmentCore(items, stats, questionMark, keepSubject, isL
 				if text ~= "" then
 					local joined = text
 					if conj and #main > 0 then
-						main[#main] = main[#main] .. conj.join
+						local joinStr = conj.join
+						if joinStr == "ので、" and (main[#main]:sub(-12) == "ましょう" or main[#main]:sub(-12) == "ください") then
+							joinStr = "、そうすれば"
+						end
+						main[#main] = main[#main] .. joinStr
 					elseif conj and conj.join and #main == 0 and clause.conj ~= "and" then
 						-- "but I can't" at the start of a line
 						local lead = conj.join:gsub("^、", ""):gsub("、$", "")
@@ -2723,6 +2746,163 @@ TranslateSegment = function(items, stats, questionMark, keepSubject, isLast)
 end
 
 local END_MARK = { ["."] = "。", ["!"] = "！", ["?"] = "？" }
+
+local function SegHasUserWord(seg)
+	if not T.userLexicon or not next(T.userLexicon) then return false end
+	for _, it in ipairs(seg) do
+		if it.kind == "word" and (T.userLexicon[it.w] or (it.base and T.userLexicon[it.base])) then
+			return true
+		end
+	end
+	return false
+end
+
+local function IsComparativeItem(item)
+	if not item or item.kind ~= "word" then return false end
+	local w = item.w
+	if w == "more" or w == "less" or w == "fewer" or w == "better" or w == "worse" or w == "sooner" or w == "further" or w == "farther" then
+		return true
+	end
+	return item.infl == "comparative" and item.entry and item.entry.pos == "a"
+end
+
+-- Two-segment correlative clauses split by a comma:
+--   "the more you practice, the easier it gets"
+--   "not only is it strong, but it is also easy to use"
+--   "whether you like it or not, we need a healer"
+local function TranslateCorrelativePair(seg1, seg2, stats, questionMark, contrast)
+	if #seg1 < 3 or #seg2 < 2 then return nil end
+	if SegHasUserWord(seg1) or SegHasUserWord(seg2) then return nil end
+	local function SW(seg, idx)
+		local it = seg[idx]
+		return it and it.kind == "word" and it.w or nil
+	end
+	local function BecauseItem()
+		local e = T.Lookup("because")
+		return { kind = "word", w = "because", base = "because", orig = "because", entry = e }
+	end
+
+	-- 1. "whether <clause> or not, <main>"
+	if SW(seg1, 1) == "whether" and #seg1 >= 5 and SW(seg1, #seg1 - 1) == "or" and SW(seg1, #seg1) == "not" then
+		local sub1 = { { kind = "word", w = "whether or not", base = "whether or not", orig = "whether or not", entry = T.Lookup("whether or not") } }
+		for i = 2, #seg1 - 2 do sub1[#sub1 + 1] = seg1[i] end
+		local t1 = TranslateSegment(sub1, stats, false, contrast, false)
+		local t2, q2 = TranslateSegment(seg2, stats, questionMark, contrast, true)
+		if t1 and t1 ~= "" and t2 and t2 ~= "" then
+			return t1 .. "、" .. t2, q2
+		end
+	end
+
+	-- 2. "not only <clause1>, [but] <clause2>"
+	local notOnlyStart
+	if SW(seg1, 1) == "not only" and #seg1 >= 4 then
+		notOnlyStart = 2
+	elseif SW(seg1, 1) == "not" and SW(seg1, 2) == "only" and #seg1 >= 5 then
+		notOnlyStart = 3
+	end
+	if notOnlyStart then
+		local body1 = {}
+		for i = notOnlyStart, #seg1 do body1[#body1 + 1] = seg1[i] end
+		-- Undo subject-auxiliary inversion ("not only is it strong" -> "it is strong")
+		local b1 = SW(body1, 1)
+		local AUX_INV = { is = true, are = true, am = true, was = true, were = true,
+			can = true, could = true, will = true, would = true, should = true, must = true,
+			have = true, has = true, had = true }
+		if b1 and AUX_INV[b1] and #body1 >= 3 then
+			body1[1], body1[2] = body1[2], body1[1]
+		elseif (b1 == "do" or b1 == "does" or b1 == "did") and #body1 >= 3 then
+			table.remove(body1, 1)
+		end
+		local sub1 = { BecauseItem() }
+		for _, it in ipairs(body1) do sub1[#sub1 + 1] = it end
+		local t1 = TranslateSegment(sub1, stats, false, contrast, false)
+		if t1 and t1 ~= "" and t1:sub(-6) == "ので" then
+			local head1 = t1:sub(1, -7) .. "だけでなく"
+			local body2 = seg2
+			if SW(seg2, 1) == "but" and #seg2 >= 2 then
+				body2 = {}
+				for i = 2, #seg2 do body2[#body2 + 1] = seg2[i] end
+			end
+			local t2, q2 = TranslateSegment(body2, stats, questionMark, contrast, true)
+			if t2 and t2 ~= "" then
+				return head1 .. "、" .. t2, q2
+			end
+		end
+	end
+
+	-- 3. "the <comp1> <cl1>, the <comp2> <cl2>"
+	if SW(seg1, 1) == "the" and SW(seg2, 1) == "the" and IsComparativeItem(seg1[2]) and IsComparativeItem(seg2[2]) then
+		local c1, c2 = seg1[2], seg2[2]
+		local w1, w2 = c1.w, c2.w
+		local SUBJ_PRON = { i = true, you = true, we = true, they = true, he = true, she = true, it = true }
+		local sub1 = { BecauseItem() }
+		-- "the more/less/fewer <N> <Subj> <V...>" ("the more damage you do") -> "because <Subj> <V...> <comp1> <N>"
+		local movedObj1 = false
+		if (w1 == "more" or w1 == "less" or w1 == "fewer") and #seg1 >= 5 then
+			local subjPos
+			for idx = 4, #seg1 - 1 do
+				if SUBJ_PRON[SW(seg1, idx) or ""] then subjPos = idx break end
+			end
+			if subjPos then
+				for i = subjPos, #seg1 do sub1[#sub1 + 1] = seg1[i] end
+				sub1[#sub1 + 1] = c1
+				for i = 3, subjPos - 1 do sub1[#sub1 + 1] = seg1[i] end
+				movedObj1 = true
+			end
+		end
+		if not movedObj1 then
+			for i = 3, #seg1 do sub1[#sub1 + 1] = seg1[i] end
+			if w1 ~= "more" and w1 ~= "less" and w1 ~= "fewer" then
+				local advJa
+				if w1 == "better" then advJa = "うまく"
+				elseif w1 == "worse" then advJa = "悪く"
+				elseif w1 == "sooner" then advJa = "早く"
+				elseif c1.entry and T.Syntax and T.Syntax.AdverbOf then advJa = T.Syntax.AdverbOf(c1.entry) end
+				if advJa then
+					sub1[#sub1 + 1] = { kind = "word", w = w1, base = w1, orig = c1.orig, entry = { pos = "adv", ja = advJa } }
+				end
+			elseif w1 == "less" then
+				sub1[#sub1 + 1] = { kind = "word", w = "less", base = "less", orig = "less", entry = { pos = "adv", ja = "少なく" } }
+			end
+		end
+		local t1 = TranslateSegment(sub1, stats, false, contrast, false)
+		if t1 and t1 ~= "" and t1:sub(-6) == "ので" then
+			local head1 = t1:sub(1, -7) .. "ほど"
+			local sub2 = {}
+			local lastW2 = SW(seg2, #seg2)
+			local LINK_END = { get = true, gets = true, got = true, become = true, becomes = true, became = true,
+				is = true, are = true, am = true, was = true, were = true, feels = true, feel = true, looks = true, seems = true }
+			if lastW2 and LINK_END[lastW2] and #seg2 >= 4 then
+				-- "the easier it gets" -> "it gets easier"
+				for i = 3, #seg2 do sub2[#sub2 + 1] = seg2[i] end
+				sub2[#sub2 + 1] = c2
+			elseif w2 ~= "more" and w2 ~= "less" and w2 ~= "fewer" and #seg2 >= 4
+				and (SUBJ_PRON[SW(seg2, 3) or ""] or SW(seg2, 3) == "the" or SW(seg2, 3) == "this" or SW(seg2, 3) == "that") then
+				-- "the faster it dies", "the sooner we finish" -> "<Subj> <V> もっと<adv>"
+				local advJa
+				if w2 == "better" then advJa = "うまく"
+				elseif w2 == "worse" then advJa = "悪く"
+				elseif w2 == "sooner" then advJa = "早く"
+				elseif c2.entry and T.Syntax and T.Syntax.AdverbOf then advJa = T.Syntax.AdverbOf(c2.entry) end
+				if advJa then
+					for i = 3, #seg2 do sub2[#sub2 + 1] = seg2[i] end
+					sub2[#sub2 + 1] = { kind = "word", w = w2, base = w2, orig = c2.orig, entry = { pos = "adv", ja = "もっと" .. advJa } }
+				else
+					for i = 2, #seg2 do sub2[#sub2 + 1] = seg2[i] end
+				end
+			else
+				-- "the fewer adds spawn" -> "fewer adds spawn"
+				for i = 2, #seg2 do sub2[#sub2 + 1] = seg2[i] end
+			end
+			local t2, q2 = TranslateSegment(sub2, stats, questionMark, contrast, true)
+			if t2 and t2 ~= "" then
+				return head1 .. "、" .. t2, q2
+			end
+		end
+	end
+
+	return nil
+end
 
 -- Translate a whole chat line. Returns the Japanese text and { known, unknown }.
 function T.Translate(text)
@@ -2767,14 +2947,24 @@ function T.Translate(text)
 				if run[1] and run[1].kind == "word" and run[1].w == "but" and not run[1].phrase then hasBut = true end
 			end
 			local contrast = #segments > 1 and HasContrast(leads, hasBut)
-			for index, run in ipairs(segments) do
-				local ja, isQuestion = TranslateSegment(run, stats, mark == "?", contrast, index == #segments)
-				if ja ~= "" then
-					parts[#parts + 1] = ja
+			local ja
+			if #segments == 2 then
+				local pairJa, pairQ = TranslateCorrelativePair(segments[1], segments[2], stats, mark == "?", contrast)
+				if pairJa and pairJa ~= "" then
+					ja = pairJa
+					question = pairQ == true
 				end
-				question = question or isQuestion
 			end
-			local ja = table.concat(parts, "、")
+			if not ja then
+				for index, run in ipairs(segments) do
+					local segJa, isQuestion = TranslateSegment(run, stats, mark == "?", contrast, index == #segments)
+					if segJa ~= "" then
+						parts[#parts + 1] = segJa
+					end
+					question = question or isQuestion
+				end
+				ja = table.concat(parts, "、")
+			end
 			if ja ~= "" then
 				local ending = mark and END_MARK[mark] or ""
 				-- an expression that already ends in the mark ("ram on!" -> 破城槌に乗って！)
@@ -2806,6 +2996,7 @@ function T.Translate(text)
 			-- the way a comma would -- zone chat is typed without them.
 			local last = segment[#segment]
 			if last and last.kind == "word" and STATUS_WORDS[last.w] and item.kind == "word"
+				and item.w ~= "to"
 				and not (item.entry and (item.entry.pos == "prep" or item.entry.pos == "det" or item.entry.pos == "pn"))
 				and not ARTICLES[item.w] and not DEMONSTRATIVE_DET[item.w] and not CONJUNCTIONS[item.w] then
 				FinishSegment()

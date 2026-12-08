@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.0.0
+
+- Initial release.
+- Save the rune combination (potency, essence and aspect) on the enchanting table as a favorite glyph, and remove it with the same button.
+- New "Favorites" tab in the creation mode: click a glyph to place its three runes, right-click to remove it.
+- Favorites with missing runes, a potency rank that is too high or an aspect quality that is too high are dimmed, with the reason in the tooltip.
+- Order the favorites newest or oldest first, and filter them by "Weapons", "Armor" or "Jewelry" (the checkboxes exclude each other).
+- New `/efg` command (also `/enchantingfavoriteglyphs`): opens a window with your favorite glyphs from anywhere.
+- Click a glyph in the window and choose "Link in Chat" to write its runes in the chat box, with an optional "Add translations" checkbox.
+- New keybinds (Controls > Addons) to toggle the favorites tab and to open the `/efg` window.
+- Hints about the `/efg` command in the empty list, in the favorites tab tooltip and in a one-time chat message.

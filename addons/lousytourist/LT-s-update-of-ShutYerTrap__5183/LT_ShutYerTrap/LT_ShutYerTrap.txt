@@ -1,0 +1,16 @@
+## Title: LT_ShutYerTrap
+## Author: Lousy Tourist and remosito
+## Version: 39
+## APIVersion: 101050 101051
+## Description: Mute Selected NPCs, Players
+## DependsOn: LibAddonMenu-2.0>=41
+## OptionalDependsOn: pChat rchat
+## IsLibrary: false
+## SavedVariables: LT_SYTVars
+
+
+locale/en.lua
+locale/$(language).lua
+StartUp.lua
+Settings.lua
+LT_ShutYerTrap.lua

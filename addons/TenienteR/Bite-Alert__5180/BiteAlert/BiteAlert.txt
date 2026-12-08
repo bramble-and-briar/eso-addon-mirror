@@ -1,0 +1,15 @@
+## Title: |c37D5FABite Alert|r
+## Author: |c37FAC6Teniente.R|r
+## Version: 1.0.0
+## AddOnVersion: 1
+## APIVersion: 101051
+## SavedVariables: BiteAlert_SV
+## OptionalDependsOn: LibAddonMenu-2.0
+## Description: Shows an on-screen alert when a fish bites the bait.
+
+Settings.lua
+Localization.lua
+lang\$(language).lua
+Core.lua
+Reference.lua
+Menu.lua

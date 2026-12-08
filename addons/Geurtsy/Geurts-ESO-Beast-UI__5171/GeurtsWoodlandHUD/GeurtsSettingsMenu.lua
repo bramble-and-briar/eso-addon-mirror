@@ -14,7 +14,8 @@ local panel, pendingSection, controlsCreated
 local function SetSection(addonId, name, controls)
     local section = sections[addonId]
     if not section then
-        section = { type = "submenu", name = name, reference = PANEL_ID .. addonId }
+        section = { type = "submenu", name = name, reference = PANEL_ID .. addonId,
+            tooltip = "Open the settings and actions for " .. name .. "." }
         sections[addonId] = section
         options[#options + 1] = section
     end
@@ -48,6 +49,7 @@ local function AddResetOption(name, controls)
 
     controls[#controls + 1] = {
         type = "button", name = "Reset defaults", isDangerous = true,
+        tooltip = "Restore the default preferences for " .. name .. ".",
         warning = "Restore the default settings for " .. name .. "?",
         func = function()
             for _, option in ipairs(defaults) do option.setFunc(option.default) end

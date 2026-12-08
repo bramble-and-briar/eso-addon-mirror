@@ -1,0 +1,9 @@
+## Title: ! Geurts ESOBeast Performance
+## Description: Detailed video-setting tooltips with performance impact and explanations of available values.
+## Author: Geurtsy
+## APIVersion: 101051
+## Version: 1.0.0
+## AddOnVersion: 100
+
+VideoSettings.lua
+GeurtsESOBeastPerformance.lua

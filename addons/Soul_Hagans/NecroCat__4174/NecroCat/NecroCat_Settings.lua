@@ -1152,7 +1152,6 @@ RenderTabContent = function(tabId)
             end,
             currentY + 2
         )
-        
         -- -----------------------------------------------------
         -- ФИЛЬТР ИСТОРИИ ДОБЫЧИ (ЛУТА)
         -- -----------------------------------------------------
@@ -1332,6 +1331,7 @@ RenderTabContent = function(tabId)
             currentY
         )
 
+
         currentY = CreateButton(scrollChild, GetString(SI_NC_LAM_CUR_RESET),
             function()
                 if NC.savedVars and NC.CurrencyTrackerFrame then
@@ -1342,6 +1342,69 @@ RenderTabContent = function(tabId)
                 end
             end,
             currentY + 2
+        )
+        
+        currentY = CreateCheckbox(scrollChild, GetString(SI_NC_LAM_FINANCE_ENABLE),
+            function() return NC.savedVars and NC.savedVars.financeTrackerEnabled end,
+            function(v) 
+                if NC.savedVars then 
+                    NC.savedVars.financeTrackerEnabled = v 
+                    if v and NC.InitFinance then 
+                        NC.InitFinance() 
+                    end
+                end
+            end,
+            currentY
+        )
+        -- -----------------------------------------------------
+        -- Таймеры отката боссов
+        -- -----------------------------------------------------
+        currentY = CreateHeader(scrollChild, GetString(SI_NC_LAM_HDR_BOSS_TIMERS), currentY)
+
+        currentY = CreateCheckbox(scrollChild, GetString(SI_NC_LAM_BOSS_TIMERS_ENABLE),
+            function() return NC.savedVars and NC.savedVars.bossTimersEnabled end,
+            function(v) 
+                if NC.savedVars then 
+                    NC.savedVars.bossTimersEnabled = v 
+                    if NC.BossTimers and NC.BossTimers.UpdateUI then NC.BossTimers.UpdateUI() end
+                end
+            end,
+            currentY
+        )
+
+        currentY = CreateCheckbox(scrollChild, GetString(SI_NC_LAM_BOSS_TIMERS_UNLOCK),
+            function() return NC.savedVars and NC.savedVars.bossTimersUnlocked end,
+            function(v) 
+                if NC.savedVars then 
+                    NC.savedVars.bossTimersUnlocked = v 
+                    if NC.BossTimers and NC.BossTimers.UpdateUI then NC.BossTimers.UpdateUI() end
+                end
+            end,
+            currentY
+        )
+
+        currentY = CreateSlider(scrollChild, GetString(SI_NC_LAM_BOSS_TIMERS_BG_ALPHA), 0, 100, 5,
+            function() return (NC.savedVars and NC.savedVars.bossTimersBgAlpha) or 60 end,
+            function(v)
+                if NC.savedVars then
+                    NC.savedVars.bossTimersBgAlpha = v
+                    if NC.BossTimers and NC.BossTimers.UpdateUI then NC.BossTimers.UpdateUI() end
+                end
+            end,
+            currentY
+        )
+
+        currentY = CreateCheckbox(scrollChild, GetString(SI_NC_LAM_GROUP_HISTORY_ENABLE),
+            function() return NC.savedVars and NC.savedVars.groupHistoryEnabled end,
+            function(v) 
+                if NC.savedVars then 
+                    NC.savedVars.groupHistoryEnabled = v 
+                    if v and NC.InitGroupHistory then 
+                        NC.InitGroupHistory() 
+                    end
+                end
+            end,
+            currentY
         )
 
     elseif tabId == 6 then
@@ -1825,6 +1888,17 @@ RenderTabContent = function(tabId)
                 if NC.savedVars then 
                     NC.savedVars.speedrunHudVetOnly = v 
                     if NC.UpdateSpeedrunHud then NC.UpdateSpeedrunHud() end
+                end
+            end,
+            currentY
+        )
+
+        currentY = CreateSlider(scrollChild, GetString(SI_NC_LAM_SPEEDRUN_BG_ALPHA), 0, 100, 5,
+            function() return (NC.savedVars and NC.savedVars.speedrunHudBgAlpha) or 55 end,
+            function(v)
+                if NC.savedVars then
+                    NC.savedVars.speedrunHudBgAlpha = v
+                    if NC.UpdateSpeedrunHudUI then NC.UpdateSpeedrunHudUI() end
                 end
             end,
             currentY

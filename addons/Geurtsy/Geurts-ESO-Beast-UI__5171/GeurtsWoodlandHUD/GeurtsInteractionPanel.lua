@@ -1,6 +1,7 @@
+local hud = GeurtsWoodlandHUD
 local trace = GeurtsESOBeastLog.For("HUD", "Interaction")
-GeurtsWoodlandInteractionPanel = {}
-local panel = GeurtsWoodlandInteractionPanel
+hud.interactionPanel = {}
+local panel = hud.interactionPanel
 
 local TRAVEL_UPDATE = "GeurtsWoodlandHUDTravelPrompt"
 local TRAVEL_DIALOGS = {"FAST_TRAVEL_CONFIRM", "RECALL_CONFIRM", "TRAVEL_TO_HOUSE_CONFIRM"}
@@ -22,7 +23,7 @@ local function ReadLabel(label)
     end
 end
 
-local function AddOption(prompt, button, canClick)
+local function AddOption(prompt, button, canClick, slot)
     if not IsVisible(button) or not button.nameText or button.nameText == "" then return end
     local prefix = ReadLabel(button:GetNamedChild("ReviveText"))
     prompt.options[#prompt.options + 1] = {
@@ -32,31 +33,41 @@ local function AddOption(prompt, button, canClick)
         key = ReadLabel(button.keyLabel) or "",
         enabled = button:IsEnabled(),
         canClick = canClick,
+        slot = slot,
     }
     if canClick then prompt.originals[button] = true end
 end
 
-function panel:ReadHudPrompt()
-    if ZO_Dialogs_IsShowingDialog() then return end
-    local deathType = DEATH and DEATH.currentType and DEATH.types[DEATH.currentType]
-    if deathType and IsVisible(deathType.control) then
-        local prompt = {source = deathType.control, options = {}, originals = {}, title = "Respawn"}
-        for index = 1, 3 do AddOption(prompt, deathType.buttons[index], true) end
-        -- A waiting state may have only a timer or message. Leave that presentation with ESO.
-        if #prompt.options == 0 then return end
+function panel:ReadDeathPrompt(includeRecap)
+    local kind = DEATH and DEATH.currentType
+    local deathType = kind and DEATH.types[kind]
+    if not deathType or not IsVisible(deathType.control) then return end
+    local prompt = {source = deathType.control, kind = kind, options = {}, originals = {}, title = "Respawn"}
+    for index = 1, 3 do AddOption(prompt, deathType.buttons[index], true, index) end
+    if includeRecap and #prompt.options > 0 then
         AddOption(prompt, deathType.deathRecapToggleButton, true)
-        local message = deathType.control:GetNamedChild("Message")
-        local messageText = message and message.GetText and ReadLabel(message)
-        if messageText then
-            prompt.title = messageText
-            prompt.originals[message] = false
-        end
-        prompt.detail = ReadLabel(deathType.cyclicRespawnLabel)
-        if prompt.detail then prompt.originals[deathType.cyclicRespawnLabel] = false end
-        return prompt
+    end
+    local message = deathType.control:GetNamedChild("Message")
+    local messageText = message and message.GetText and ReadLabel(message)
+    if messageText then
+        prompt.title = messageText
+        prompt.originals[message] = false
+    end
+    prompt.detail = ReadLabel(deathType.cyclicRespawnLabel)
+    if prompt.detail then prompt.originals[deathType.cyclicRespawnLabel] = false end
+    return prompt
+end
+
+function panel:ReadHudPrompt()
+    if ZO_Dialogs_IsShowingDialog() or hud.deathRecap:OwnsRespawnPrompt() then return end
+    local death = self:ReadDeathPrompt(true)
+    if death then
+        -- Native waiting states can contain a message without any actions.
+        if self.settings.showHudRespawnPrompt and #death.options > 0 then return death end
+        return
     end
 
-    if not IsGameCameraActive() or IsGameCameraUIModeActive() or not RETICLE or not IsVisible(RETICLE.interact) then return end
+    if not self.settings.showWorldInteractionPrompt or not IsGameCameraActive() or IsGameCameraUIModeActive() or not RETICLE or not IsVisible(RETICLE.interact) then return end
     local prompt = {
         source = RETICLE.interact,
         title = ReadLabel(RETICLE.interactContext),
@@ -73,14 +84,14 @@ function panel:ReadHudPrompt()
     end
     if warning then
         prompt.detail = prompt.detail and (warning .. "  ·  " .. prompt.detail) or warning
-        prompt.warning = true
+        prompt.warning = warning
     end
     return prompt
 end
 
 function panel:ReadPlayerPrompt()
     local manager = PLAYER_TO_PLAYER
-    if not self.playerHooked or not self.playerEnabled or IsInGamepadPreferredMode()
+    if not self.playerHooked or not self.playerEnabled or not self.settings.showPlayerInteractionPrompt or IsInGamepadPreferredMode()
         or not IsGameCameraActive() or IsGameCameraUIModeActive() or ZO_Dialogs_IsShowingDialog()
         or IsUnitDead("player") or manager.isInteracting or manager.resurrectable or manager.showingResponsePrompt
         or SHARED_INFORMATION_AREA:IsSuppressed() or INTERACTIVE_WHEEL_MANAGER:IsInteracting()
@@ -154,9 +165,9 @@ function panel:CreatePromptView()
     return view
 end
 
-function panel:Initialize(parent, skillPanel, style)
+function panel:Initialize(parent, skillPanel, style, settings)
     trace.Event("initialize")
-    self.skillPanel = skillPanel
+    self.skillPanel, self.settings = skillPanel, settings
     self.style, self.suppressed, self.travelViews = style, {}, {}
     self.control = style.Control(parent, CT_CONTROL, 1, 1, 0, 0)
     self.control:SetHidden(true)
@@ -172,10 +183,12 @@ function panel:CreatePromptBackdrop(parent, grow)
     control:SetInheritAlpha(false)
     control:SetHidden(true)
     local function StartPulse()
+        if not self.settings.animateInteractionPrompts then return end
         local started = GetFrameTimeSeconds()
         style.Pulse(control, 0, 2, grow)
         control:SetHandler("OnUpdate", function(_, now)
-            if not style.Pulse(control, now - started, 2, grow) then
+            local elapsed = self.settings.animateInteractionPrompts and now - started or math.huge
+            if not style.Pulse(control, elapsed, 2, grow) then
                 control:SetHandler("OnUpdate", nil)
             end
         end)
@@ -202,6 +215,7 @@ function panel:CreateRow(view)
     EnableWrapping(key)
     EnableWrapping(name)
     local row = {button = button, key = key, name = name, keycap = keycap}
+    style.Hover(button, function() return row.clickable end)
     button:SetHandler("OnMouseEnter", function(control)
         if row.tooltip then ZO_Tooltips_ShowTextTooltip(control, TOP, row.tooltip) end
     end)
@@ -239,8 +253,10 @@ function panel:RenderPrompt(view, prompt)
     local style = self.style
     view.title:SetHidden(not prompt.title)
     view.title:SetText(prompt.title or "")
-    view.detail:SetHidden(not prompt.detail)
-    view.detail:SetText(prompt.detail or "")
+    local showDetail = prompt.kind or self.settings.showInteractionDetail
+    view.detailText = showDetail and prompt.detail or prompt.warning
+    view.detail:SetHidden(not view.detailText)
+    view.detail:SetText(view.detailText or "")
     style.Color(view.detail, prompt.warning and WARNING or style.colors.text)
     for index, option in ipairs(prompt.options) do
         local row = view.rows[index] or self:CreateRow(view)
@@ -249,9 +265,11 @@ function panel:RenderPrompt(view, prompt)
         row.tooltip = (prompt.title and prompt.title .. "\n" or "") .. option.tooltipName
             .. (prompt.detail and "\n" .. prompt.detail or "")
         row.button:SetHidden(false)
+        row.clickable = option.canClick and option.enabled or false
         row.button:SetMouseEnabled(option.canClick)
-        row.key:SetText(option.key)
-        row.keycap:SetHidden(option.key == "")
+        row.keyText = (prompt.kind or self.settings.showInteractionKeyBadges) and option.key or ""
+        row.key:SetText(row.keyText)
+        row.keycap:SetHidden(row.keyText == "")
         row.name:SetText(option.name)
         style.Color(row.key, option.enabled and style.colors.gold or style.colors.muted)
         style.Color(row.name, option.enabled and style.colors.text or style.colors.muted)
@@ -290,9 +308,9 @@ end
 
 function panel:LayoutPrompt(view, width, height, widthRatio, theme)
     local prompt = view.prompt
-    local texts = {prompt.title or "", prompt.detail or ""}
-    for _, option in ipairs(prompt.options) do
-        texts[#texts + 1] = option.key
+    local texts = {prompt.title or "", view.detailText or ""}
+    for index, option in ipairs(prompt.options) do
+        texts[#texts + 1] = view.rows[index].keyText
         texts[#texts + 1] = option.name
     end
     local textKey = table.concat(texts, "\0")
@@ -303,17 +321,17 @@ function panel:LayoutPrompt(view, width, height, widthRatio, theme)
 
     local style = self.style
     local count = #prompt.options
-    local lines = count + (prompt.title and 1 or 0) + (prompt.detail and 1 or 0)
+    local lines = count + (prompt.title and 1 or 0) + (view.detailText and 1 or 0)
     local preferredSize = math.min(MAX_FONT_SIZE, math.max(MIN_FONT_SIZE,
         math.floor((height - 2 * INSET_Y - (lines - 1) * GAP) / lines) - 3))
     local keySize = math.max(MIN_FONT_SIZE, preferredSize - 1)
     local contentWidth = width - 2 * INSET_X
     local keyWidth = 0
-    for index, option in ipairs(prompt.options) do
-        if option.key ~= "" then
-            local key = view.rows[index].key
-            style.SetLabelSize(key, keySize)
-            keyWidth = math.max(keyWidth, math.ceil((key:GetStringWidth(option.key) + 6) / widthRatio))
+    for index = 1, count do
+        local row = view.rows[index]
+        if row.keyText ~= "" then
+            style.SetLabelSize(row.key, keySize)
+            keyWidth = math.max(keyWidth, math.ceil((row.key:GetStringWidth(row.keyText) + 6) / widthRatio))
         end
     end
     if keyWidth > 0 then keyWidth = math.min(76, contentWidth * 0.3, math.max(24, keyWidth)) end
@@ -325,11 +343,11 @@ function panel:LayoutPrompt(view, width, height, widthRatio, theme)
         totalHeight = totalHeight + headerHeight[label] + GAP
     end
     if prompt.title then MeasureHeader(view.title) end
-    if prompt.detail then MeasureHeader(view.detail) end
-    for index, option in ipairs(prompt.options) do
+    if view.detailText then MeasureHeader(view.detail) end
+    for index = 1, count do
         local row = view.rows[index]
         local nameHeight = MeasureHudLabel(style, row.name, contentWidth - nameX, preferredSize)
-        local keyHeight = option.key ~= "" and MeasureHudLabel(style, row.key, keyWidth, keySize) or 0
+        local keyHeight = row.keyText ~= "" and MeasureHudLabel(style, row.key, keyWidth, keySize) or 0
         rowHeights[index] = math.max(nameHeight, keyHeight)
         row.key:SetHeight(keyHeight)
         row.name:SetHeight(rowHeights[index])
@@ -399,6 +417,7 @@ local function CollectPlayerActions(manager)
             end
         end,
     }
+    -- ESO owns this method and can change what it expects from the radial menu. On failure, use the native interaction.
     if pcall(manager.ShowPlayerInteractMenu, collector, PLAYER_UNIT_TAG) and #actions > 0 then return actions end
 end
 
@@ -460,7 +479,8 @@ function panel:CreatePlayerDialog()
             control:SetDimensions(width, cancelY + buttonHeight + inset)
         end,
         updateFn = function()
-            if not IsPlayerActivated() or IsUnitDead("player") or IsInGamepadPreferredMode()
+            if not self.settings.useHudPlayerActions or not self.settings.showPlayerInteractionPrompt
+                or not IsPlayerActivated() or IsUnitDead("player") or IsInGamepadPreferredMode()
                 or SCENE_MANAGER.isLoadingScreenShown then self:ClosePlayerDialog() end
         end,
         finishedCallback = function(control) control.data = nil end,
@@ -477,7 +497,8 @@ function panel:HookPlayerInteraction()
     local manager = PLAYER_TO_PLAYER
     if self.playerHooked or not manager or not manager.StartInteraction or not manager.ShowPlayerInteractMenu then return end
     ZO_PreHook(manager, "StartInteraction", function(owner)
-        if not IsPlayerActivated() or SCENE_MANAGER:IsInUIMode() or SCENE_MANAGER.isLoadingScreenShown then return end
+        if not self.settings.useHudPlayerActions or not IsPlayerActivated() or owner.targetUnitTag ~= PLAYER_UNIT_TAG
+            or SCENE_MANAGER:IsInUIMode() or SCENE_MANAGER.isLoadingScreenShown then return end
         local prompt = self:ReadPlayerPrompt()
         if not prompt then return end
         local actions = CollectPlayerActions(owner)
@@ -680,7 +701,7 @@ function panel:UpdateTravel()
         view.control:SetHidden(false)
     end
 
-    local quest = dialog.data.geurtsQuestName
+    local quest = self.settings.showTravelQuestName and dialog.data.geurtsQuestName
     local price, insufficient = ReadTravelCost(dialog)
     local cost = "Cost  " .. price .. (insufficient and "  ·  Insufficient funds" or "")
     quest = quest and quest ~= "" and "Quest  " .. quest or nil

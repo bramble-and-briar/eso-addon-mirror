@@ -14,7 +14,7 @@ Small comforts for everyday play in The Elder Scrolls Online. Type `/qol` for it
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
-## Select all on the deconstruct screens
+## Deconstruct select all
 
 Adds a **Select all** button next to the big item slot on every deconstruct screen:
 
@@ -83,7 +83,7 @@ One click puts the game's own lock on every piece of gear the character has on, 
 
 The game's own combat log (`/encounterlog`) writes every hit, heal and buff of a fight to `Documents\Elder Scrolls Online\live\Logs\Encounter.log`, for combat log websites. Pick the places (group dungeons, trials, arenas, the Endless Archive, houses, battlegrounds, Cyrodiil, Imperial City): the log turns on when you arrive and off again when you leave. Only a log this addon started is turned off; one you started yourself is left alone. Group dungeons, trials and arenas each have a **normal or veteran** choice: both, veteran only, or normal only. **When you arrive** picks Automatically or **Ask each time** (a small pop-up). A movable **LOG marker** shows while it records. `/qol log` and a key turn it on or off by hand. The file grows fast, hundreds of MB over an evening of trials, so delete old logs now and then. Every switch starts turned off.
 
-## @names in the group window
+## Group @names
 
 Shows @names instead of character names in the group window, the leaderboards and the Emperor list, one switch each. Hover a name to see the character name. All start turned off.
 

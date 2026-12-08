@@ -12,8 +12,8 @@ QOL.walkSwitches = {}
 -- in no list lands in the last group.
 QOL.GROUPS = {
     { name = "Combat", "Both bars", "Combat log", "Crux on skills", "Stack tracker", "Who pulled" },
-    { name = "Gear and bags", "Armory style", "Bind for the Set Collection", "Lock what I'm wearing", "Locked item confirmation", "Open all and Fillet all", "Select all on the deconstruct screens" },
-    { name = "Groups and dungeons", "@names in the group window", "Chest and heavy sack callout", "Dungeon Finder A to Z", "Large group notification", "Leave group notification", "Pets and companions away", "Queue alert", "Travel to group leader" },
+    { name = "Gear and bags", "Armory style", "Bind for the Set Collection", "Deconstruct select all", "Lock what I'm wearing", "Locked item confirmation", "Open all and Fillet all" },
+    { name = "Groups and dungeons", "Chest and heavy sack callout", "Dungeon Finder A to Z", "Group @names", "Large group notification", "Leave group notification", "Pets and companions away", "Queue alert", "Travel to group leader" },
     { name = "Upkeep", "Auto charge weapons", "Auto repair", "Food", "Research reminder", "Riding reminder" },
     { name = "World and game", "Close books", "Delete mail notification", "Fishing", "Friends notification", "Hidden game settings", "Looting while sneaking", "Wayshrine confirmation" },
 }
@@ -130,7 +130,7 @@ function QOL.InitSettings()
           tooltip = "Opens Quality of Life's main window (/qol): pick a feature on the left to see what it does, with its settings right under it. It changes the same settings as this page.",
           func = function() QOL.settingsWindow:Show() end },
 
-        { type = "header", name = "Select all on the deconstruct screens", state = On("selectAll") },
+        { type = "header", name = "Deconstruct select all", state = On("selectAll") },
         { type = "description",
           text = "Adds a Select all button next to the big item slot on every deconstruct screen. One click puts every item of the list you are " ..
                  "looking at into the slot, up to the 100 the game takes at a time. It only selects: nothing is " ..
@@ -269,7 +269,7 @@ function QOL.InitSettings()
           tooltip = "Turns the combat log on or off by hand. Also /qol log, and a key you can bind. A log you start this way is left on when you leave.",
           func = QOL.ToggleCombatLog },
 
-        { type = "header", name = "@names in the group window", state = On("groupNames", "boardNames", "emperorNames") },
+        { type = "header", name = "Group @names", state = On("groupNames", "boardNames", "emperorNames") },
         { type = "description",
           text = "Shows @names instead of character names. Hover a name to see the character name. These ignore the game's own name setting." },
         Switch("groupNames", "@names in the group window", "The group window (Group menu) shows each member's @name.", QOL.RefreshGroupNames),

@@ -1,7 +1,7 @@
+local hud = GeurtsWoodlandHUD
 local ADDON = "GeurtsWoodlandHUD"
 local DISPLAY_NAME = "Geurts ESO Beast UI"
 local HUD_CLICK_SOUND = SOUNDS.GAMEPAD_MENU_FORWARD or SOUNDS.DEFAULT_CLICK or "Click"
-local questTracker = GeurtsWoodlandQuestTracker
 local ATTRIBUTE_TEXTURE = "/GeurtsWoodlandHUD/AttributeBars.dds"
 local PLAYER = "player"
 local ESO_PLUS_BUFF = 63601
@@ -20,7 +20,7 @@ local QUICK_SLOTS = ACTION_BAR_UTILITY_BAR_SIZE
 local QUICK_GAP = 8
 local QUICKSLOT_BINDING_PREFIX = "GEURTS_WOODLAND_QUICKSLOT_"
 local BANDITS_QUICKSLOT_ORDER = {4, 3, 2, 1, 8, 7, 5, 6}
-local ACTIVE_SLOT_SIZE = 40
+local ACTIVE_SLOT_SIZE = 46
 local SKILL_SLOTS, SKILL_SLOT_GAP = 6, 5
 local SKILL_PANEL_PADDING = 8
 local SKILL_KEY_HEIGHT = 14
@@ -42,7 +42,7 @@ local RESOURCE_GAP = 8
 local PLAYER_INSET = 9
 local PLAYER_NAME_HEIGHT = 22
 local RESOURCE_PANEL_HEIGHT = 82
-local GROUP_CARD_WIDTH, GROUP_CARD_HEIGHT = 216, 75
+local GROUP_CARD_WIDTH, GROUP_CARD_HEIGHT = 216, 48
 local GROUP_COLUMN_GAP, GROUP_ROW_GAP = 6, 5
 local GROUP_HEADING_HEIGHT, GROUP_ROWS_PER_COLUMN = 24, 4
 local GROUP_WIDTH = 3 * GROUP_CARD_WIDTH + 2 * GROUP_COLUMN_GAP
@@ -60,6 +60,7 @@ local indicatorLayout = { width = 360, inset = 9, statusX = 93, matrixPaddingX =
 indicatorLayout.target = {
     unitTag = "reticleover", upkeepGap = 8, combatTop = 1, padding = 18,
     healthWidth = 142, percentWidth = 37, baseHeight = 50, detailHeight = 18,
+    friendlyHealthColor = {0.11, 0.48, 0.24, 1},
     reactions = {
         [UNIT_REACTION_FRIENDLY] = {"Friendly", "green"},
         [UNIT_REACTION_NPC_ALLY] = {"Friendly", "green"},
@@ -99,6 +100,7 @@ local COLORS = {
     text = {0.96, 0.92, 0.80, 1}, gold = {0.81, 0.69, 0.44, 1},
     muted = {0.75, 0.79, 0.65, 1}, border = {0.48, 0.44, 0.29, 1},
     panel = {0.065, 0.105, 0.085, 0.92},
+    partyLeaderPanel = {0.14, 0.18, 0.13, 0.92}, partyLeaderBorder = {0.74, 0.71, 0.48, 1},
     magicka = {0.39, 0.70, 0.74, 1}, stamina = {0.67, 0.54, 0.82, 1},
     green = {0.59, 0.76, 0.38, 1}, yellow = {0.88, 0.74, 0.30, 1}, red = {0.81, 0.34, 0.26, 1},
     shield = {0.86, 0.81, 0.66, 1}, xp = {0.79, 0.61, 0.29, 1}, mount = {0.53, 0.70, 0.48, 1},
@@ -120,6 +122,8 @@ local THEMES = {
     dark = {
         [COLORS.panel] = {0.017, 0.025, 0.022, 0.97},
         [COLORS.border] = {0.24, 0.31, 0.27, 1},
+        [COLORS.partyLeaderPanel] = {0.08, 0.12, 0.10, 0.97},
+        [COLORS.partyLeaderBorder] = {0.46, 0.58, 0.50, 1},
         [COLORS.text] = {0.92, 0.95, 0.90, 1},
         [COLORS.muted] = {0.68, 0.76, 0.70, 1},
         [COLORS.gold] = {0.80, 0.72, 0.54, 1},
@@ -130,6 +134,8 @@ local THEMES = {
     matrix = {
         [COLORS.panel] = {0.013, 0.042, 0.029, 0.95},
         [COLORS.border] = {0.17, 0.46, 0.29, 1},
+        [COLORS.partyLeaderPanel] = {0.06, 0.13, 0.089, 0.95},
+        [COLORS.partyLeaderBorder] = {0.38, 0.78, 0.54, 1},
         [COLORS.text] = {0.89, 1, 0.93, 1},
         [COLORS.muted] = {0.58, 0.76, 0.66, 1},
         [COLORS.gold] = {0.49, 1, 0.65, 1},
@@ -150,8 +156,41 @@ local THEMES = {
 
 local DEFAULTS = {
     hudTheme = "matrix",
-    enabled = true, geurtsyMode = false, lockHudLayout = false, autoArrangeHud = true, showPlayerName = false, showAttributes = true, showGroup = true, showBuffs = true,
-    geurtsyTransitionMs = 360, geurtsyScale = 100,
+    enabled = true, geurtsyMode = true, lockHudLayout = false, autoArrangeHud = true, showPlayerName = false, showAttributes = true, showGroup = true, showBuffs = true,
+    geurtsyTransitionMs = 360, geurtsyScale = 100, geurtsyChatHeightPercent = 150, geurtsyExpandedRightPanel = "loot",
+    geurtsyAbilityAttributeHeightPercent = 90, geurtsyQuickslotHeightPercent = 190, geurtsyBuffHeightPercent = 100,
+    geurtsyAbilityAttributeWidthPercent = 100, geurtsyQuickslotWidthPercent = 100, geurtsyBuffWidthPercent = 100,
+    geurtsyLayout = {
+        sizes = {
+            chatHeight = 0.2977413194,
+            columns = 0.156796875,
+            commandsHeight = 0.0715648148,
+            companionHeight = 0.0646666667,
+            compassHeight = 0.039212963,
+            lootHeight = 0.4248194444,
+            minimapHeight = 0.308462963,
+            targetHeight = 0.0643271032,
+            upkeepHeight = 0.055556297,
+        },
+        exploration = {
+            geurtsyAbilityAttributeHeightPercent = 103,
+            geurtsyAbilityAttributeWidthPercent = 77,
+            geurtsyBuffHeightPercent = 140,
+            geurtsyQuickslotHeightPercent = 200,
+            geurtsyQuickslotWidthPercent = 150,
+            quickslotHeight = 0.071478588,
+            quickslotWidth = 0.2678088379,
+        },
+        combat = {
+            abilityHeight = 110,
+            abilityWidth = 49,
+            attributeHeight = 73,
+            attributeWidth = 74,
+            geurtsyQuickslotHeightPercent = 172,
+            geurtsyQuickslotWidthPercent = 173,
+        },
+        hidden = {},
+    },
     buffsCombatVisibility = "always", quickslotsCombatVisibility = "always", upkeepCombatVisibility = "always",
     skillCombatVisibility = "always", skillExpiryCombatVisibility = "always",
     questCombatVisibility = "always", lootCombatVisibility = "always", cursorCombatVisibility = "always",
@@ -163,7 +202,7 @@ local DEFAULTS = {
     hideDefaultCompanion = true, hideDefaultAttributes = true, hideDefaultBuffs = true,
     hideDefaultSkills = true, hideDefaultQuickslot = true, replaceDefaultCompass = true,
     groupHealthAlerts = true, groupHealthAlertThreshold = 40, alertDefeatedGroupMembers = true,
-    groupHealthAlertGrowth = 15, groupHealthAlertFlashSpeed = 100,
+    groupHealthAlertFlashSpeed = 100,
     groupHealthAlertColor = {r = 1, g = 0.31, b = 0.23},
     playerHealthAlerts = true, playerHealthAlertThreshold = 40,
     playerHealthAlertGrowth = 15, playerHealthAlertFlashSpeed = 100,
@@ -173,12 +212,22 @@ local DEFAULTS = {
     primaryStat = "magicka",
     showSkills = true, bothSkills = true, showQuickslots = true,
     interactionPlacement = "standalone", showCursorHotkey = false,
-    showWayshrineQuestPicker = true, interactionOffsetX = 0, interactionOffsetY = 52,
-    showLootLog = true, recordLoot = true, lootLogLimit = 100, lootLogEntries = {},
+    showDeathRecap = true, deathRecapLookbackSeconds = hud.deathRecap.defaultLookbackSeconds,
+    deathRecapOpenAutomatically = true, deathRecapEventFilter = "all", deathRecapEventOrder = "newest",
+    deathRecapShowEquipment = true, deathRecapShowEquipmentPieces = true, deathRecapShowSoulGems = true,
+    deathRecapShowSource = true, deathRecapShowHealth = true, deathRecapShowShield = true, deathRecapShowIcons = true,
+    deathRecapShowTelVar = true, deathRecapShowRespawnKeys = true, deathRecapRememberLookback = true,
+    deathRecapUnlockCursor = true, deathRecapAnimate = true, deathRecapBackdropOpacity = 100, deathRecapViewportPercent = 88,
+    showWayshrineQuestPicker = true, showCustomTravelConfirmation = true, showTravelQuestName = true,
+    showWorldInteractionPrompt = true, showPlayerInteractionPrompt = true, showHudRespawnPrompt = true,
+    useHudPlayerActions = true, showInteractionDetail = true, showInteractionKeyBadges = true, animateInteractionPrompts = true,
+    showCursorSetupHint = true, showCursorHideButton = true, showCursorBindWhenBound = false,
+    interactionOffsetX = 0, interactionOffsetY = 52,
+    showLootLog = true, recordLoot = true, lootLogLimit = hud.lootLog.defaultLimit, lootLogEntries = {},
     recordLootItems = true, recordLootQuestItems = true, recordLootCurrency = true,
     recordLootPlayerXP = true, recordLootCompanionXP = true, recordLootLeads = true, recordLootCollectibles = true,
     lootLogPulse = true, lootLogHighlightSeconds = 12,
-    lootHistoryFilter = "all", lootHistoryOrder = "newest", lootHistoryCharacterOnly = false,
+    lootHistoryFilter = "items", lootHistoryOrder = "newest", lootHistoryCharacterOnly = true,
     lootFollowNewRewards = false, showLootHistoryFilter = true, showLootIcons = true,
     showLootTooltips = true, showLootTooltipContext = true, showLootTooltipTimestamp = true,
     showQuickslotWheel = true, showActiveQuickslot = true, allowQuickslotDrag = true, lockQuickslotAssignments = false,
@@ -186,7 +235,7 @@ local DEFAULTS = {
     quickslotCounterPriority = "cooldown",
     quickslotPickerCategory = "all", lastQuickslotFilter = "all", focusQuickslotSearch = false,
     quickslotPickerScale = 100, quickslotPickerSort = "ascending", rememberQuickslotSearch = false, keepQuickslotPickerOpen = false,
-    showPlayerShield = true, showXP = true, showXPProgress = true, showMountStamina = true, showGroupShield = true,
+    showPlayerShield = true, showXP = true, showMountStamina = true, showGroupShield = true,
     showPermanentBuffs = true, showBuffTimers = true, showBuffStacks = true,
     showPlayerBeneficialBuffs = true, showPlayerDebuffs = true, showLongPlayerBuffs = true,
     showMundusBuffs = true, showESOPlusBuff = true, showRecallBuff = true, showArtificialPlayerEffects = true,
@@ -210,14 +259,27 @@ local DEFAULTS = {
     buffTooltips = true, skillTooltips = true, quickslotTooltips = true, showBuffAbilityIds = false,
     attributeMax = false, attributePercent = false, groupMax = false, groupPercent = true,
     healthSectionWidth = 100,
-    showPerformanceMonitor = true, performanceMonitorExpanded = false,
+    showPerformanceMonitor = true, performanceMonitorExpanded = false, performanceCombatVisibility = "always",
+    performanceShowFps = true, performanceShowPing = true, performanceShowHistory = true, performanceExpandInGeurtsy = true,
+    performanceWarnFps = 0, performanceWarnPing = 0, hideDefaultPerformanceMeter = true,
+    performanceShowGraph = true, performanceShowPeakPing = true, performanceHistorySeconds = 30,
+    performanceGraphMetric = "frame", performanceFrameCeiling = 50, performanceLatencyCeiling = 300,
+    performanceReferenceFps = 60, performanceShowGuide = true, performanceShowPingUnits = true,
+    performanceShowHistoryButton = true, performanceUpdateMs = 300,
     showIndicators = true, showUpkeepFood = true, showUpkeepGear = true, showUpkeepBackpack = true, showUpkeepBank = true,
-    showTargetInfo = true,
+    showTargetInfo = true, targetInfoFilter = "all", targetInfoCombatVisibility = "always",
+    targetRememberLast = true, targetMemorySeconds = 0, targetShowEmpty = true, hideDefaultTargetFrame = true,
+    targetHealthReadout = "both", targetShowHealthBar = true, targetShowShield = true, targetUseReactionHealthColor = true,
+    targetShowLevel = true, targetShowMarker = true, targetShowReaction = true, targetShowDifficulty = true,
+    targetShowIdentity = true, targetShowTitle = true, targetShowTargetsTarget = true,
+    targetShowDebuffs = true, targetDebuffSource = "all", targetDebuffTimers = true, targetDebuffStacks = true,
+    targetDebuffTooltips = true, targetDebuffLimit = 9, targetDebuffOverflow = true,
+    targetWidthPercent = 100, targetCombatGrowth = 20,
     showFoodCountdown = true, foodExpiryWarningMinutes = 0, warnMissingFood = true, upkeepFoodTimerFormat = "clock",
     repairWarningPercent = 20, upkeepGearFormat = "theme",
     lowBagSpaceWarning = 0, lowBankSpaceWarning = 0, upkeepCapacityFormat = "used", showUpkeepDividers = true,
     showQuestTracker = true, hideStockQuestTracker = true, unlockQuestTracker = true,
-    questTrackerScale = 100, questTrackerView = "focused", questTrackerSort = "journal", questTrackerPageLimit = 0,
+    questTrackerScale = 100, questTrackerView = "all", questTrackerSort = "journal", questTrackerPageLimit = 0,
     showQuestLocation = true, showQuestObjectives = true, showQuestHoverDetails = true, hideEmptyQuestTracker = false,
     showQuestObjectiveProgress = true, questObjectiveLines = 2,
     showQuestTrackButton = true, showQuestPinsButton = true, showQuestDetailsButton = true,
@@ -233,9 +295,20 @@ local DEFAULTS = {
     showMatrixChat = true, showMatrixChatFont = true,
     chatSidePadding = 10, chatTopPadding = 12, chatBottomPadding = 10,
     chatOpacity = 91, chatFadeAmount = 20,
+    showCombatChatCards = true, combatChatReadSeconds = 5, combatChatFontSize = 14, combatChatOpacity = 100,
+    combatChatShowWhileMinimized = true, combatChatMaxCards = 8, combatChatMaxLines = 0,
+    combatChatWidthPercent = 100, combatChatHeightPercent = 100, combatChatUseHudGap = true, combatChatGap = 8,
+    combatChatFadeInMs = 180, combatChatFadeOutMs = 450,
     scale = 115, playerWidth = 150, playerHeight = 121, groupWidth = 150, groupHeight = 125, opacity = 100,
     playerBottom = 10, groupLeft = 21.65625, groupTop = 209.9375,
-    playerSectionGap = 12, panelScales = {upkeep = 1.5126275548},
+    playerSectionGap = 12, panelScales = {
+        attributes = 1,
+        chat = 0.7882489844,
+        compass = 1,
+        loot = 1.0907210141,
+        quickslots = 1,
+        upkeep = 1.5126275548,
+    },
     indicatorPosition = {x = 1239.34375, y = 115},
     playerSectionOrder = "quickslotsFirst",
     buffsOffsetX = -6.1141304515, buffsOffsetY = -9.2638340175, attributesOffsetX = 0, attributesOffsetY = 0,
@@ -259,21 +332,30 @@ local nativePanels = { controls = {}, unitFrames = {} }
 local controlLayout = {}
 local playerLayout = {
     trace = GeurtsESOBeastLog.For("HUD", "HUD"),
+    editor = hud.modeLayout,
     widthRatio = 1, controls = {},
-    interaction = GeurtsWoodlandInteractionPanel,
-    lootLog = GeurtsWoodlandLootLog,
-    panels = GeurtsWoodlandPanelLayout,
+    attributeHeightScale = 0.75,
+    interaction = hud.interactionPanel,
+    lootLog = hud.lootLog,
+    panels = hud.panelLayout,
     mode = {progress = 0, target = 0, updateName = ADDON .. "GeurtsyMode"},
     transition = {updateName = ADDON .. "ResumeAfterLoading", settleMs = 600},
     hotkeys = {
-        {id = "SETTINGS", name = "Open ESO Beast settings"},
-        {id = "TOGGLE_MODE", name = "Toggle Geurtsy Mode", key = "geurtsyMode"},
-        {id = "FREELOOK_FOV", name = "Minimum FreeLook FOV (hold)"},
-        {id = "LOCK_LAYOUT", name = "Toggle HUD layout lock", key = "lockHudLayout"},
-        {id = "LOOT_LOG", name = "Toggle Loot Log", key = "showLootLog"},
-        {id = "QUEST_TRACKER", name = "Toggle Quest Tracker", key = "showQuestTracker"},
-        {id = "UPKEEP", name = "Toggle Upkeep panel", key = "showIndicators"},
-        {id = "MINIMAP", name = "Toggle minimap and world guides"},
+        {id = "SETTINGS", name = "Open ESO Beast settings", tooltip = "Assign a key to open the themed settings menu."},
+        {id = "TOGGLE_MODE", name = "Toggle Geurtsy Mode", key = "geurtsyMode",
+            tooltip = "Assign a key to switch between the regular HUD and Geurtsy Mode."},
+        {id = "FREELOOK_FOV", name = "FreeLook and zoom (Alt)", action = "GAME_CAMERA_MOUSE_FREE_LOOK",
+            tooltip = "Assign ESO's Free Look key. Holding it also zooms the third-person camera in Geurtsy Mode."},
+        {id = "LOCK_LAYOUT", name = "Toggle HUD layout lock", key = "lockHudLayout",
+            tooltip = "Assign a key to lock or unlock moving and resizing the regular HUD panels."},
+        {id = "LOOT_LOG", name = "Toggle Loot Log", key = "showLootLog",
+            tooltip = "Assign a key to show or hide the reward history without changing recording preferences."},
+        {id = "QUEST_TRACKER", name = "Toggle Quest Tracker", key = "showQuestTracker",
+            tooltip = "Assign a key to show or hide the custom Quest Tracker."},
+        {id = "UPKEEP", name = "Toggle Upkeep panel", key = "showIndicators",
+            tooltip = "Assign a key to show or hide the Upkeep panel."},
+        {id = "MINIMAP", name = "Toggle minimap and world guides",
+            tooltip = "Assign a key to turn the minimap and its world guides on or off. Requires the separate Minimap add-on."},
     },
     sections = {
         buffs = { name = "Buffs and character name", x = "buffsOffsetX", y = "buffsOffsetY" },
@@ -284,7 +366,9 @@ local playerLayout = {
 }
 local groupLayout = {
     widthRatio = 1, controls = {}, size = 0, members = {},
-    explorationHeight = 178, combatHeight = 110,
+    explorationHeight = 178, combatHeight = 68, buffSize = 23,
+    commandInset = 12,
+    combatMetersTop = 29, combatMetersHeight = 32, companionMeterFadeStart = 0.6,
     roleOrder = { [LFG_ROLE_TANK] = 1, [LFG_ROLE_HEAL] = 2, [LFG_ROLE_DPS] = 3 },
     minimumHeight = GROUP_HEADING_HEIGHT + GROUP_ROWS_PER_COLUMN * (GROUP_CARD_HEIGHT + GROUP_ROW_GAP),
 }
@@ -299,7 +383,6 @@ local matrix = {
         halfSpan = 54, step = 5, headingWidth = 100, tickLabelWidth = 34,
         directions = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"},
     },
-    chat = { originalAlpha = {}, originalInheritance = {}, buffers = {}, labelFonts = {} },
     resourcePaddingX = 18, resourcePaddingY = 8,
     skillPaddingX = 18, skillPaddingY = 12,
     panelPulseScale = 1.045,
@@ -352,6 +435,10 @@ end
 
 function playerLayout:AbilitiesVisible()
     return self:IsMode() or settings.showSkills and self:ShowsForCombat(settings.skillCombatVisibility)
+end
+
+function playerLayout:PanelHidden(key)
+    return self:IsMode() and self.editor:IsHidden(key, self.mode.target == 1)
 end
 
 function playerLayout:BuffsVisible()
@@ -419,6 +506,7 @@ local function ApplyTheme()
         matrix.PaintPanel(backdrop, ThemeColor(colors.center), ThemeColor(colors.edge))
     end
     matrix.Apply()
+    hud.deathRecap:ApplyTheme()
 end
 
 local function AnchorControl(control, point, parent, x, y)
@@ -549,18 +637,28 @@ end
 
 function matrix.PaintPanel(panel, center, edge)
     local frame = matrix.frames[panel]
-    if not frame or activePalette ~= THEMES.matrix then
+    if not frame or (activePalette ~= THEMES.matrix and not frame.fillGradient) then
         panel:SetCenterColor(unpack(center))
         panel:SetEdgeColor(unpack(edge))
         return
     end
     panel:SetCenterColor(0, 0, 0, 0)
     panel:SetEdgeColor(0, 0, 0, 0)
-    for _, tile in ipairs(frame.fill) do tile:SetColor(unpack(center)) end
+    local accent = frame.fillGradient and skillMotion.BlendColor(center, edge, frame.fillGradient)
+    if accent then accent[4] = center[4] end
+    for index, tile in ipairs(frame.fill) do
+        local column = (index - 1) % 3
+        if accent and column == 1 then
+            tile:SetGradientColors(ORIENTATION_HORIZONTAL, accent[1], accent[2], accent[3], accent[4],
+                center[1], center[2], center[3], center[4])
+        else
+            tile:SetColor(unpack(accent and column == 0 and accent or center))
+        end
+    end
     for _, tile in ipairs(frame.edge) do tile:SetColor(edge[1], edge[2], edge[3], edge[4] * 0.76) end
 end
 
-function matrix.RoundPanel(panel, radius, bracketInset)
+function matrix.RoundPanel(panel, radius, bracketInset, fillGradient)
     -- The atlas has separate fill and outline masks with fixed-size corner slices.
     radius = radius or 8
     local points = {
@@ -570,13 +668,14 @@ function matrix.RoundPanel(panel, radius, bracketInset)
         {BOTTOMLEFT, BOTTOMLEFT, BOTTOMRIGHT, BOTTOMRIGHT},
     }
     local offsets, pixels = {0, radius, -radius, 0}, {8, 24, 40, 56}
-    local frame = { fill = {}, edge = {} }
+    local frame = { fill = {}, edge = {}, fillGradient = fillGradient }
     matrix.frames[panel] = frame
     for _, layer in ipairs({{tiles = frame.fill, shift = 0}, {tiles = frame.edge, shift = 64}}) do
         for y = 1, 3 do
             for x = 1, 3 do
                 if layer.shift == 0 or x ~= 2 or y ~= 2 then
-                    local tile = matrix.Decoration(WM:CreateControl(nil, panel, CT_TEXTURE))
+                    local tile = WM:CreateControl(nil, panel, CT_TEXTURE)
+                    if not fillGradient then matrix.Decoration(tile) end
                     tile:SetTexture(matrix.panelTexture)
                     tile:SetTextureCoords((pixels[x] + layer.shift) / 128, (pixels[x + 1] + layer.shift) / 128,
                         pixels[y] / 64, pixels[y + 1] / 64)
@@ -600,377 +699,83 @@ function matrix.SampleWhite(texture)
     texture:SetTextureCoords(0.20, 0.30, 0.40, 0.60)
 end
 
-function matrix.UpdateChatPadding(container)
-    local chat = matrix.chat
-    local window = container.control
-    local windowTop = window:GetTop()
-    local tabTop = windowTop - 24
-    for _, item in ipairs(container.windows or {}) do
-        local tab = item.tab
-        if tab and not tab:IsHidden() then tabTop = math.min(tabTop, tab:GetTop()) end
+function matrix.CreateButtonBackdrop(button, width, height, style)
+    local backdrop = Backdrop(button, width, height, 0, 0, COLORS.panel, style and style.border or COLORS.border)
+    if style and style.rounded then
+        matrix.RoundPanel(backdrop, 4, false)
+    else
+        local bevel = hud.settingsMenu.BevelButton(button, ADDON, true)
+        SetThemedColor(bevel, COLORS.bevel)
     end
-    local sides, top, bottom = settings.chatSidePadding, windowTop - tabTop + settings.chatTopPadding,
-        settings.chatBottomPadding
-    if sides == chat.sides and top == chat.top and bottom == chat.bottom then return end
-    chat.sides, chat.top, chat.bottom = sides, top, bottom
-
-    chat.body:ClearAnchors()
-    chat.body:SetAnchor(TOPLEFT, window, TOPLEFT, -sides, -top)
-    chat.body:SetAnchor(BOTTOMRIGHT, window, BOTTOMRIGHT, sides, bottom)
-    -- Clamp the expanded frame to the screen without replacing the saved chat anchors.
-    local leftInset, topInset, rightInset, bottomInset = unpack(chat.originalInsets)
-    window:SetClampedToScreenInsets(math.min(leftInset, -sides), math.min(topInset, -top),
-        math.max(rightInset, sides), math.max(bottomInset, bottom))
-end
-
-function matrix.UpdateChatOpacity(container)
-    local chat = matrix.chat
-    local maximum = settings.chatOpacity / 100
-    local visibleFraction = math.max(0.22, 1 - settings.chatFadeAmount / 100)
-    local minimum = maximum * visibleFraction
-    if chat.minimumAlpha == minimum and chat.maximumAlpha == maximum and chat.contentAlpha == visibleFraction then return end
-    chat.minimumAlpha, chat.maximumAlpha, chat.contentAlpha = minimum, maximum, visibleFraction
-    for _, animation in ipairs(chat.animations) do
-        animation:Stop()
-        animation:SetMinMaxAlpha(minimum, maximum)
-        animation:GetControl():SetAlpha(chat.focused and maximum or minimum)
+    if style and style.stretch then
+        backdrop:ClearAnchors()
+        backdrop:SetAnchorFill(button)
     end
-    container.fadeAnim = container.fadeAnim or ZO_AlphaAnimation:New(container.control)
-    container.fadeAnim:Stop()
-    container.fadeAnim:SetMinMaxAlpha(visibleFraction, 1)
-    container.control:SetAlpha(chat.focused and 1 or visibleFraction)
-end
-
-function matrix.PlayChatFade(container, focused, delay)
-    local chat = matrix.chat
-    chat.focused = focused
-    local method = focused and "FadeIn" or "FadeOut"
-    container.fadeAnim:SetMinMaxAlpha(chat.contentAlpha, 1)
-    container.fadeAnim[method](container.fadeAnim, delay, 350)
-    for _, animation in ipairs(chat.animations) do animation[method](animation, delay, 350) end
-end
-
-function matrix.MakeChatPartInheritAlpha(control, latestNativeValue)
-    if not control or not control.GetInheritsAlpha or not control.SetInheritAlpha then return end
-    local original = matrix.chat.originalInheritance
-    if latestNativeValue or original[control] == nil then original[control] = control:GetInheritsAlpha() end
-    control:SetInheritAlpha(true)
-end
-
-function matrix.KeepChatInputVisible(entry)
-    if entry.fadeAnim then entry.fadeAnim:Stop() end
-    entry:GetControl():SetAlpha(1)
-end
-
-function matrix.RestoreChatBuffer(system, container, buffer, state)
-    buffer:SetLineFade(state.fadeBegin, state.fadeDuration)
-    buffer:SetLinesInheritAlpha(system.platformSettings.linesInheritAlpha)
-    if state.fontSize then buffer:SetFont(container:GetChatFontFormatString(state.fontSize)) end
-end
-
-function matrix.UpdateChatText(system, container, forceFont)
-    local chat = matrix.chat
-    local fontEnabled = settings.showMatrixChatFont
-    local chatSize = system:GetFontSizeFromSetting()
-    local shownBuffers, shownLabels = {}, {}
-    local function StyleLabel(label)
-        if not label or not fontEnabled then return end
-        shownLabels[label] = true
-        if chat.labelFonts[label] then return end
-        local size = label:GetFontSize()
-        if size > 0 then
-            chat.labelFonts[label] = label:GetFont()
-            label:SetFont(string.format(matrix.font, size))
-            chat.tabLayoutDirty = true
-        end
-    end
-
-    for _, window in ipairs(container.windows or {}) do
-        local buffer = window.buffer
-        if buffer then
-            shownBuffers[buffer] = true
-            local state = chat.buffers[buffer]
-            if not state then
-                local fadeBegin, fadeDuration = buffer:GetLineFade()
-                state = { fadeBegin = fadeBegin, fadeDuration = fadeDuration }
-                chat.buffers[buffer] = state
-                buffer:SetLineFade(0, 0)
-                buffer:SetLinesInheritAlpha(true)
-                buffer:ShowFadedLines()
-            end
-            local size = window.fontSize or chatSize
-            if fontEnabled and (forceFont or state.fontSize ~= size) then
-                state.fontSize = size
-                buffer:SetFont(string.format(matrix.font, size))
-            elseif not fontEnabled and state.fontSize then
-                buffer:SetFont(container:GetChatFontFormatString(size))
-                state.fontSize = nil
-            end
-        end
-        if window.tab then StyleLabel(window.tab:GetNamedChild("Text")) end
-    end
-    for buffer, state in pairs(chat.buffers) do
-        if not shownBuffers[buffer] then
-            matrix.RestoreChatBuffer(system, container, buffer, state)
-            chat.buffers[buffer] = nil
-        end
-    end
-    StyleLabel(system.friendsLabel)
-    StyleLabel(system.mailLabel)
-    StyleLabel(system.notificationsLabel)
-    for label, font in pairs(chat.labelFonts) do
-        if not shownLabels[label] then
-            label:SetFont(font)
-            chat.labelFonts[label] = nil
-            chat.tabLayoutDirty = true
-        end
-    end
-    if chat.tabLayoutDirty and not container.isDragging and not container.resizing then
-        container:PerformLayout()
-        chat.tabLayoutDirty = false
-    end
-
-    if fontEnabled and (forceFont or chat.entryFontSize ~= chatSize) then
-        chat.entryFontSize = chatSize
-        system.textEntry:SetFont(string.format(matrix.font, chatSize))
-    elseif not fontEnabled and chat.entryFontSize then
-        system.textEntry:SetFont(system:GetTextEntryFontString(chatSize))
-        chat.entryFontSize = nil
-    end
-end
-
-function matrix.RestoreChatText(system, container)
-    local chat = matrix.chat
-    for buffer, state in pairs(chat.buffers) do
-        matrix.RestoreChatBuffer(system, container, buffer, state)
-        chat.buffers[buffer] = nil
-    end
-    local hadStyledLabels = next(chat.labelFonts) ~= nil
-    for label, font in pairs(chat.labelFonts) do
-        label:SetFont(font)
-        chat.labelFonts[label] = nil
-    end
-    if hadStyledLabels then container:PerformLayout() end
-    chat.tabLayoutDirty = false
-    if chat.entryFontSize then
-        system.textEntry:SetFont(system:GetTextEntryFontString(system:GetFontSizeFromSetting()))
-        chat.entryFontSize = nil
-    end
-    for control, inherits in pairs(chat.originalInheritance) do
-        control:SetInheritAlpha(inherits)
-        chat.originalInheritance[control] = nil
-    end
-end
-
-function matrix.CreateChatFrame(system, container, editBackdrop)
-    local chat = matrix.chat
-    local window = container.control
-    chat.divider = window:GetNamedChild("Divider")
-    chat.body = Backdrop(window, 1, 1, 0, 0, {0.016, 0.042, 0.031, 1}, {0.30, 0.70, 0.48, 1})
-    chat.body:SetInheritAlpha(false)
-    matrix.RoundPanel(chat.body)
-    local panels = playerLayout.panels
-    local target = {
-        control = window,
-        move = function(dx, dy)
-            local x, y = window:GetLeft() - GuiRoot:GetLeft() + dx, window:GetTop() - GuiRoot:GetTop() + dy
-            window:ClearAnchors()
-            window:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, y)
-            container:OnMoveStop()
-        end,
-        reset = function() system:ResetContainerPositionAndSize(container) end,
-    }
-    panels:EnableResize(target, "chat", function()
-        matrix.ApplyChatScale(window)
-    end)
-    panels:Bind(chat.body, target)
-    panels:AddCorners(chat.body)
-
-    chat.input = Backdrop(editBackdrop, 1, 1, 0, 0, {0.022, 0.088, 0.056, 0.93}, {0.37, 0.79, 0.55, 0.92})
-    chat.input:ClearAnchors()
-    chat.input:SetAnchorFill(editBackdrop)
-    chat.input:SetInheritAlpha(false)
-    matrix.RoundPanel(chat.input, 5, false)
-    chat.animations = {ZO_AlphaAnimation:New(chat.body), ZO_AlphaAnimation:New(chat.input)}
-
-    SecurePostHook(container, "FadeIn", function(_, delay)
-        if not chat.active then return end
-        matrix.PlayChatFade(container, true, delay or 0)
-    end)
-    SecurePostHook(container, "FadeOut", function(_, delay)
-        if not chat.active or container.fadeInReferences > 0 then return end
-        if system:IsTextEntryOpen() then
-            matrix.PlayChatFade(container, true, 0)
-        else
-            matrix.PlayChatFade(container, false, delay or 3000)
-        end
-    end)
-    for _, event in ipairs({"FadeIn", "FadeOut"}) do
-        SecurePostHook(system.textEntry, event, function(entry)
-            if chat.active then matrix.KeepChatInputVisible(entry) end
-        end)
-    end
-    SecurePostHook(system, "SetupNotifications", function()
-        if not chat.active then return end
-        matrix.MakeChatPartInheritAlpha(system.notificationsButton, true)
-        matrix.MakeChatPartInheritAlpha(system.notificationsLabel, true)
-    end)
-    SecurePostHook(system, "SetFontSize", function()
-        if chat.active then matrix.UpdateChatText(system, container, true) end
-    end)
-
-    chat.tabUnderline = matrix.Solid(chat.body, DL_CONTROLS, 0.40, 1, 0.64, 0.95)
-    chat.tabUnderline:SetHidden(true)
-    if chat.divider then
-        local rule = matrix.Solid(chat.body, DL_CONTROLS, 0.27, 0.54, 0.38, 0.82)
-        rule:SetAnchor(TOPLEFT, chat.divider, TOPLEFT, 0, 1)
-        rule:SetAnchor(BOTTOMRIGHT, chat.divider, TOPRIGHT, 0, 2)
-    end
-end
-
-function matrix.LockChatLayout(container, locked)
-    local chat = matrix.chat
-    local previous = chat.lockedContainer
-    if previous and (not locked or previous ~= container) then
-        previous.control:SetResizeHandleSize(chat.chatResizeHandle)
-        playerLayout:AnchorPanelAt(previous.control, GuiRoot, nil, chat)
-        chat.lockedContainer = nil
-    end
-    if not locked or not container or chat.lockedContainer == container then return end
-    local window = container.control
-    if not window or not window.SetResizeHandleSize then return end
-    if container.isDragging then container:StopDraggingTab() end
-    if container.resizing then window:StopMovingOrResizing() end
-    chat.chatResizeHandle = window.GetResizeHandleSize and window:GetResizeHandleSize() or 16
-    window:SetResizeHandleSize(0)
-    chat.lockedContainer = container
-    if not chat.hookedContainers then chat.hookedContainers = {} end
-    if not chat.hookedContainers[container] then
-        ZO_PreHook(container, "StartDraggingTab", function() return playerLayout:IsMode() end)
-        chat.hookedContainers[container] = true
-    end
-end
-
-function matrix.AnchorModeChat(system, container)
-    if not ticking or not playerLayout:IsMode() or not container
-        or system:IsMinimized() or container:IsMinimizingOrMaximizing() then return end
-    local window, chat = container.control, matrix.chat
-    local frame = chat.active and chat.container == container and chat.body or window
-    if not window or not frame or frame:IsControlHidden() or frame:GetWidth() <= 0 then return end
-    -- Align the outside of the styled frame, including its bottom and side padding.
-    playerLayout:AnchorPanelAt(window, GuiRoot, {
-        point = BOTTOMLEFT, x = window:GetLeft() - frame:GetLeft(), y = window:GetBottom() - frame:GetBottom(),
-    }, chat)
-end
-
-function matrix.ApplyChatScale(window)
-    if not window then return end
-    local chat, panels = matrix.chat, playerLayout.panels
-    local factor = (chat.active and panels:Scale("chat") or 1) * panels:ModeScale()
-    if not chat.defaultScale and factor == 1 then return end
-    local baseScale = chat.defaultScale or window:GetScale()
-    local scale = baseScale * factor
-    if window:GetScale() ~= scale then window:SetScale(scale) end
-    chat.defaultScale = factor ~= 1 and baseScale or nil
+    return backdrop
 end
 
 function matrix.VisibleChatFrame()
-    if ZO_ChatSystem_ShouldUseKeyboardChatSystem and not ZO_ChatSystem_ShouldUseKeyboardChatSystem() then return end
+    local chatBox = hud.chatBox
+    if chatBox.active then return chatBox.control end
+    if not ZO_ChatSystem_ShouldUseKeyboardChatSystem() then return end
     local system = KEYBOARD_CHAT_SYSTEM
     local container = system and system.primaryContainer
-    if not container or system:IsMinimized() then return end
-    local chat = matrix.chat.active and matrix.chat.container == container and matrix.chat.body or container.control
-    if chat and not chat:IsControlHidden() then return chat end
+    if container and not system:IsMinimized()
+        and (not container.control:IsControlHidden() or hud.combatChat:IsHiding(system)) then
+        return container.control
+    end
+end
+
+function matrix.UpdateCombatChat()
+    local mode, system = playerLayout.mode, KEYBOARD_CHAT_SYSTEM
+    local combatChat, chatBox = hud.combatChat, hud.chatBox
+    local combat = ticking and not playerLayout.editor.active and settings.showCombatChatCards and playerLayout:IsMode()
+        and not playerLayout:PanelHidden("chat") and (mode.target == 1 or mode.progress > 0)
+    local receiving = combat and mode.target == 1
+    local alpha = settings.opacity / 100 * (receiving and 1 or mode.progress)
+    local gap = playerLayout.panels:PanelGap()
+    if chatBox.active then
+        combatChat:SetStandaloneFrame(combat and chatBox.control or nil, receiving, alpha, gap)
+        chatBox:SetCombat(combat, combatChat.receiveStandalone, combatChat.clearStandalone)
+    else
+        chatBox:SetCombat(false)
+        local container = system and system.primaryContainer
+        if combat and container and ZO_ChatSystem_ShouldUseKeyboardChatSystem() then
+            local insetX, insetY = playerLayout.HudEdgeInset()
+            combatChat:SetState(system, container.control, receiving, alpha, gap, insetX, insetY)
+        else
+            combatChat:SetState(nil)
+        end
+    end
 end
 
 function matrix.UpdateChatFrame()
-    local chat = matrix.chat
     local system = KEYBOARD_CHAT_SYSTEM
-    local container = system and system.primaryContainer
-    matrix.LockChatLayout(container, playerLayout:IsMode())
-    local editBackdrop = system and system.textEntry and system.textEntry.editBg
-    local keyboard = not ZO_ChatSystem_ShouldUseKeyboardChatSystem or ZO_ChatSystem_ShouldUseKeyboardChatSystem()
-    local visible = settings.enabled and settings.showMatrixChat and activePalette == THEMES.matrix
-        and keyboard and container and editBackdrop
+    local visible = ticking and (playerLayout:IsMode() or settings.showMatrixChat and activePalette == THEMES.matrix)
+        and ZO_ChatSystem_ShouldUseKeyboardChatSystem() and system and system.primaryContainer ~= nil
+    local mode = playerLayout:IsMode()
     playerLayout.trace.Sample("matrix-chat", "visible", not not visible)
-    if not visible then
-        if not chat.active then
-            matrix.ApplyChatScale(container and container.control)
-            if keyboard then matrix.AnchorModeChat(system, container) end
-            return
-        end
-        chat.active = false
-        matrix.RestoreChatText(chat.system, chat.container)
-        if chat.focused then chat.container:FadeIn(0) else chat.container:FadeOut(0) end
-        local entry = chat.system.textEntry
-        if chat.system:IsTextEntryOpen() then entry:FadeIn() else entry:FadeOut() end
-        for control, alpha in pairs(chat.originalAlpha) do
-            control:SetAlpha(alpha)
-            chat.originalAlpha[control] = nil
-        end
-        chat.editBackdrop:SetCenterColor(unpack(chat.editCenter))
-        chat.editBackdrop:SetEdgeColor(unpack(chat.editEdge))
-        chat.window:SetClampedToScreenInsets(unpack(chat.originalInsets))
-        for _, animation in ipairs(chat.animations) do animation:Stop() end
-        chat.body:SetHidden(true)
-        chat.input:SetHidden(true)
-        matrix.ApplyChatScale(chat.window)
-        if keyboard then matrix.AnchorModeChat(system, container) end
-        return
-    end
+    hud.chatBox:SetEnabled(not not visible, system, mode)
 
-    if not chat.body then matrix.CreateChatFrame(system, container, editBackdrop) end
-    if not chat.active then
-        chat.system, chat.container = system, container
-        chat.window = container.control
-        chat.originalInsets = {chat.window:GetClampedToScreenInsets()}
-        chat.sides, chat.top, chat.bottom = nil, nil, nil
-        chat.minimumAlpha, chat.maximumAlpha = nil, nil
-        chat.focused = container.fadeInReferences > 0 or system:IsTextEntryOpen() or container:IsMouseInside()
-        chat.editBackdrop = editBackdrop
-        chat.editCenter = {editBackdrop:GetCenterColor()}
-        chat.editEdge = {editBackdrop:GetEdgeColor()}
-        -- The native edit box is a child of this backdrop. Keep the control visible and mute only its artwork.
-        editBackdrop:SetCenterColor(chat.editCenter[1], chat.editCenter[2], chat.editCenter[3], 0)
-        editBackdrop:SetEdgeColor(chat.editEdge[1], chat.editEdge[2], chat.editEdge[3], 0)
-        chat.body:SetHidden(false)
-        chat.input:SetHidden(false)
-        chat.active = true
-        matrix.KeepChatInputVisible(system.textEntry)
-        for _, key in ipairs({"friendsButton", "friendsLabel", "mailButton", "mailLabel",
-            "notificationsButton", "notificationsLabel", "mailGlow", "notificationsGlow"}) do
-            matrix.MakeChatPartInheritAlpha(system[key])
-        end
+    local native = ticking and mode and not visible and matrix.VisibleChatFrame() or nil
+    local dock = matrix.nativeChatDock
+    if dock and dock.control ~= native then
+        playerLayout:AnchorPanelAt(dock.control, root, nil, dock)
+        matrix.nativeChatDock, dock = nil, nil
     end
-    matrix.ApplyChatScale(chat.window)
-    matrix.UpdateChatPadding(container)
-    matrix.AnchorModeChat(system, container)
-    matrix.UpdateChatOpacity(container)
-    matrix.UpdateChatText(system, container)
-
-    local function MuteChrome(control)
-        if control and chat.originalAlpha[control] == nil then
-            chat.originalAlpha[control] = control:GetAlpha()
-            control:SetAlpha(0)
-        end
+    if native then
+        dock = dock or {control = native}
+        matrix.nativeChatDock = dock
+        local x, y = playerLayout.HudEdgeInset()
+        playerLayout:AnchorPanelAt(native, root, {point = BOTTOMLEFT, x = x, y = -y}, dock)
     end
-    MuteChrome(container.backdrop)
-    MuteChrome(chat.divider)
-    MuteChrome(BUI_Chat_Edge)
-
-    local selected = container.tabGroup and container.tabGroup:GetClickedButton()
-    if selected and selected ~= chat.selectedTab then
-        chat.tabUnderline:ClearAnchors()
-        chat.tabUnderline:SetAnchor(TOPLEFT, selected, BOTTOMLEFT, 5, -3)
-        chat.tabUnderline:SetAnchor(BOTTOMRIGHT, selected, BOTTOMRIGHT, -5, -1)
-    end
-    chat.selectedTab = selected
-    chat.tabUnderline:SetHidden(not selected or selected:IsHidden())
 end
 
 function playerLayout:AttributePadding()
-    if activePalette == THEMES.matrix then return matrix.resourcePaddingX, matrix.resourcePaddingY end
-    return 6, 2
+    if activePalette == THEMES.matrix then
+        return matrix.resourcePaddingX, matrix.resourcePaddingY * self.attributeHeightScale
+    end
+    return 6, 2 * self.attributeHeightScale
 end
 
 function matrix.Apply()
@@ -987,22 +792,76 @@ function matrix.Apply()
     if groupLayout.companion then matrix.PositionCompanion(groupLayout.companion) end
 end
 
+function matrix.AddButtonHover(control, canHighlight)
+    local handler = "GeurtsHudButtonHover"
+    local hoverAlpha = 0.24
+    local isButton = control:GetType() == CT_BUTTON
+    local highlight, animation, lit
+
+    local function ClearHighlight()
+        lit = false
+        if not animation then return end
+        animation:Stop()
+        highlight:SetAlpha(0)
+    end
+
+    local function RefreshHighlight()
+        local state = isButton and control:GetState()
+        local enabled = state ~= BSTATE_DISABLED and state ~= BSTATE_DISABLED_PRESSED
+            and (not canHighlight or canHighlight())
+        if enabled == lit then return end
+        if not enabled then
+            ClearHighlight()
+            return
+        end
+        if not highlight then
+            highlight = matrix.Solid(control, DL_CONTROLS, 1, 1, 1, 1)
+            highlight:SetAnchor(TOPLEFT, control, TOPLEFT, 2, 2)
+            highlight:SetAnchor(BOTTOMRIGHT, control, BOTTOMRIGHT, -2, -2)
+            highlight:SetDrawLevel(2)
+            highlight:SetMouseEnabled(false)
+            highlight:SetInheritAlpha(true)
+            highlight:SetAlpha(0)
+            animation = ZO_AlphaAnimation:New(highlight)
+            animation:SetMinMaxAlpha(0, hoverAlpha)
+        end
+        highlight:SetCenterColor(unpack(ThemeColor(COLORS.gold)))
+        lit = true
+        animation:FadeIn(0, 90)
+    end
+
+    control:SetHandler("OnMouseEnter", function()
+        RefreshHighlight()
+        if isButton or canHighlight then
+            -- A button can become unavailable while the cursor is still on it.
+            control:SetHandler("OnUpdate", RefreshHighlight, handler)
+        end
+    end, handler)
+    control:SetHandler("OnMouseExit", function()
+        control:SetHandler("OnUpdate", nil, handler)
+        lit = false
+        if highlight and highlight:GetAlpha() > 0 then
+            animation:FadeOut(0, 140 / hoverAlpha)
+        else
+            ClearHighlight()
+        end
+    end, handler)
+    control:SetHandler("OnEffectivelyHidden", function()
+        control:SetHandler("OnUpdate", nil, handler)
+        ClearHighlight()
+    end, handler)
+end
+
 local function CreateHudButton(parent, width, height, x, y, onClick, style)
     local button = Control(parent, CT_BUTTON, width, height, x, y)
     button:SetMouseEnabled(true)
     button:SetClickSound(HUD_CLICK_SOUND)
     button:EnableMouseButton(MOUSE_BUTTON_INDEX_LEFT, true)
-    local backdrop = Backdrop(button, width, height, 0, 0, COLORS.panel, style and style.border or COLORS.border)
-    if style and style.rounded then
-        matrix.RoundPanel(backdrop, 4, false)
-    else
-        local bevel = GeurtsSettingsMenu.BevelButton(button, ADDON, true)
-        SetThemedColor(bevel, COLORS.bevel)
-    end
-    local label = Label(button, width, height, 0, 0, 11, style and style.text or COLORS.text, TEXT_ALIGN_CENTER, true, true)
+    matrix.CreateButtonBackdrop(button, width, height, style)
+    if not (style and style.customHover) then matrix.AddButtonHover(button) end
+    local fontSize = style and style.fontSize or 11
+    local label = Label(button, width, height, 0, 0, fontSize, style and style.text or COLORS.text, TEXT_ALIGN_CENTER, true, true)
     if style and style.stretch then
-        backdrop:ClearAnchors()
-        backdrop:SetAnchorFill(button)
         label:ClearAnchors()
         label:SetAnchorFill(button)
     end
@@ -1026,7 +885,8 @@ function cursorHotkey:Anchor()
 end
 
 function cursorHotkey:Initialize(parent, anchor, onHide)
-    local expandedWidth, rowHeight = 246, 28
+    local expandedWidth, rowHeight = 264, 34
+    local hideWidth, bindWidth, buttonGap = 52, 62, 6
     local panel = Control(parent, CT_CONTROL, expandedWidth, rowHeight, 0, 0)
     panel:SetClampedToScreen(true)
     panel:SetHidden(true)
@@ -1042,12 +902,13 @@ function cursorHotkey:Initialize(parent, anchor, onHide)
     title:SetText("Cursor Key")
     local hotkey = Label(panel, 1, rowHeight, 91, 0, 13, COLORS.text, nil, true, true)
     local hint = Label(panel, expandedWidth - 20, 34, 10, rowHeight - 1, 12, COLORS.text)
-    local hide, hideLabel = CreateHudButton(panel, 44, 20, 0, 0, onHide, {rounded = true})
+    local hide, hideLabel = CreateHudButton(panel, hideWidth, 26, 0, 0, onHide, {rounded = true})
     AnchorControl(hide, TOPRIGHT, panel, -8, 4)
     hideLabel:SetText("Hide")
-    local bind, bindLabel = CreateHudButton(panel, 54, 20, 0, 0, function()
+    local bind, bindLabel = CreateHudButton(panel, bindWidth, 26, 0, 0, function()
         local layer, category, action = GetActionIndicesFromName(self.action)
         if not layer then return end
+        hud.chatBox:FinishRename(false)
         if KEYBOARD_CHAT_SYSTEM and KEYBOARD_CHAT_SYSTEM:IsTextEntryOpen() then
             KEYBOARD_CHAT_SYSTEM:CloseTextEntry(true)
         end
@@ -1056,31 +917,39 @@ function cursorHotkey:Initialize(parent, anchor, onHide)
             localizedActionName = GetString(_G["SI_BINDING_NAME_" .. self.action]),
         })
     end, { rounded = true })
-    AnchorControl(bind, TOPRIGHT, panel, -58, 4)
     bindLabel:SetText("Bind")
 
     local function RefreshBinding()
         local binding = ZO_Keybindings_GetHighestPriorityBindingStringFromAction(
             self.action, KEYBIND_TEXT_OPTIONS_FULL_NAME)
         local isBound = binding ~= nil and binding ~= ""
+        local showHint = not isBound and settings.showCursorSetupHint
+        local showHide = settings.showCursorHideButton
+        local showBind = not isBound or settings.showCursorBindWhenBound
+        hide:SetHidden(not showHide)
+        bind:SetHidden(not showBind)
+        AnchorControl(bind, TOPRIGHT, panel, showHide and -(8 + hideWidth + buttonGap) or -8, 4)
         hotkey:SetHidden(not isBound)
-        bind:SetHidden(isBound)
-        hint:SetHidden(isBound)
+        hint:SetHidden(not showHint)
+        local buttonWidth = (showHide and hideWidth + buttonGap or 0) + (showBind and bindWidth + buttonGap or 0)
         if isBound then
             local width = math.ceil(hotkey:GetStringWidth(binding)) + 4
             hotkey:SetWidth(width)
             hotkey:SetText(binding)
-            panel:SetDimensions(math.max(158, 149 + width), rowHeight)
-        else
+            panel:SetDimensions(math.max(158, 101 + buttonWidth + width), rowHeight)
+        elseif showHint then
             local chatKey = ZO_Keybindings_GetHighestPriorityBindingStringFromAction("START_CHAT_ENTER")
-            if chatKey and GetSetting_Bool(SETTING_TYPE_UI, UI_SETTING_RETURN_CURSOR_ON_CHAT_FOCUS) then
+            if chatKey and chatKey ~= "" and GetSetting_Bool(SETTING_TYPE_UI, UI_SETTING_RETURN_CURSOR_ON_CHAT_FOCUS) then
                 hint:SetText("Press " .. chatKey .. " to free the cursor,\nthen click Bind.")
             else
                 hint:SetText("To bind without a cursor,\nopen Esc > Controls.")
             end
             panel:SetDimensions(expandedWidth, rowHeight + 36)
+        else
+            panel:SetDimensions(math.max(108, 101 + buttonWidth), rowHeight)
         end
     end
+    self.RefreshBinding = RefreshBinding
     for _, callback in ipairs({"OnKeybindingSet", "OnKeybindingCleared", "OnKeybindingsLoaded", "OnInputLanguageChanged"}) do
         KEYBINDINGS_MANAGER:RegisterCallback(callback, RefreshBinding)
     end
@@ -1126,15 +995,15 @@ local function CreateCapsule(parent, width, height, x, y, fill)
     return capsule
 end
 
-local function CreateMeter(parent, width, height, x, y, matrixStyle, matrixHeight)
+local function CreateMeter(parent, width, height, x, y, matrixStyle, matrixHeight, gradientAllThemes)
     local frame = CreateCapsule(parent, width, height, x, y)
     local fill = CreateCapsule(frame.control, width - 2, height - 2, 1, 1, true)
     fill.track = frame
     fill.maxWidth = width - 2
     local bounds = controlLayout[fill.control]
     fill.widthRatio = bounds and bounds.layout.widthRatio or 1
-    if matrixStyle then
-        local flat = { gradient = matrixStyle == "gradient" }
+    if matrixStyle or gradientAllThemes then
+        local flat = { gradient = gradientAllThemes or matrixStyle == "gradient", allThemes = gradientAllThemes }
         flat.track = matrix.Solid(frame.control, DL_BACKGROUND, 0.09, 0.20, 0.14, 1)
         flat.track:SetHeight(matrixHeight or height)
         flat.track:SetAnchor(TOPLEFT, frame.control, TOPLEFT, 0, 0)
@@ -1151,6 +1020,7 @@ local function CreateMeter(parent, width, height, x, y, matrixStyle, matrixHeigh
 end
 
 local function SetMeter(meter, ratio, red, green, blue, alpha)
+    meter.fillRatio = ratio
     local bounds = controlLayout[meter.control]
     local widthRatio = bounds and bounds.layout.widthRatio or 1
     if widthRatio ~= meter.widthRatio then
@@ -1159,12 +1029,12 @@ local function SetMeter(meter, ratio, red, green, blue, alpha)
     end
     local flat = meter.flat
     if flat then
-        local isMatrix = activePalette == THEMES.matrix
-        flat.track:SetHidden(not isMatrix)
-        meter.track.left:SetHidden(isMatrix)
-        meter.track.middle:SetHidden(isMatrix)
-        meter.track.right:SetHidden(isMatrix)
-        if isMatrix then
+        local useFlat = flat.allThemes or activePalette == THEMES.matrix
+        flat.track:SetHidden(not useFlat)
+        meter.track.left:SetHidden(useFlat)
+        meter.track.middle:SetHidden(useFlat)
+        meter.track.right:SetHidden(useFlat)
+        if useFlat then
             meter.control:SetHidden(true)
             local width = math.max(0, (meter.maxWidth + 2) * widthRatio - 2)
             flat.fill:SetHidden(ratio <= 0)
@@ -1186,9 +1056,11 @@ local function SetMeter(meter, ratio, red, green, blue, alpha)
 end
 
 local function CreateResource(parent, name, x, y, width, primary, color, shortName)
-    local height = primary and 42 or 26
+    local heightScale = playerLayout.attributeHeightScale
+    local labelHeight = 14
+    local height = (primary and 42 or 26) * heightScale
     local control = Control(parent, CT_CONTROL, width, height, x, y)
-    local title = Label(control, width - 44, 16, 0, 0, primary and 14 or 12, COLORS.text, nil, true, true)
+    local title = Label(control, width - 44, labelHeight, 0, 0, primary and 14 or 12, COLORS.text, nil, true, true)
     if color then
         matrix.resourceTitles[title] = color
         if activePalette == THEMES.matrix then title:SetColor(unpack(ThemeColor(color))) end
@@ -1197,9 +1069,10 @@ local function CreateResource(parent, name, x, y, width, primary, color, shortNa
     return {
         control = control,
         title = title,
-        value = Label(control, 52, 16, width - 52, 0, primary and 13 or 12, COLORS.text, TEXT_ALIGN_RIGHT, false, true),
-        meter = CreateMeter(control, width, primary and 11 or 5, 0, 17, "gradient", not primary and 8 or nil),
-        detail = primary and Label(control, width, 14, 0, 28, 11, COLORS.muted, TEXT_ALIGN_RIGHT),
+        value = Label(control, 52, labelHeight, width - 52, 0, primary and 13 or 12, COLORS.text, TEXT_ALIGN_RIGHT, false, true),
+        meter = CreateMeter(control, width, (primary and 11 or 5) * heightScale, 0, labelHeight,
+            "gradient", not primary and 8 * heightScale or nil),
+        detail = primary and Label(control, width, 9, 0, 22.5, 9, COLORS.muted, TEXT_ALIGN_RIGHT),
     }
 end
 
@@ -1208,63 +1081,81 @@ function playerLayout.ResizeMeter(meter, width)
     local fillBounds = controlLayout[meter.control]
     if fillBounds then fillBounds.width = meter.maxWidth end
     local trackBounds = controlLayout[meter.track.control]
-    if trackBounds then
-        trackBounds.width = width
-        width = width * trackBounds.layout.widthRatio
+    local widthRatio = trackBounds and trackBounds.layout.widthRatio or 1
+    if trackBounds then trackBounds.width = width end
+    SetCapsuleWidth(meter.track, width * widthRatio)
+    local flat = meter.flat
+    if flat and not flat.track:IsHidden() then meter.track.middle:SetHidden(true) end
+    if meter.fillRatio then
+        SetCapsuleWidth(meter, math.max(1, meter.maxWidth * widthRatio * meter.fillRatio))
+        if flat then flat.fill:SetWidth(math.max(1, (width * widthRatio - 2) * meter.fillRatio)) end
     end
-    SetCapsuleWidth(meter.track, width)
 end
 
-local function ResizeResource(resource, width)
+local function ResizeResource(resource, width, titleReserve)
+    if controlLayout[resource.control].width == width then return end
+    local valueWidth = math.min(52, width / 2)
     SetLayoutWidth(resource.control, width)
-    SetLayoutWidth(resource.title, width - 44)
-    SetLayoutX(resource.value, width - 52)
+    SetLayoutWidth(resource.title, math.max(1, width - (titleReserve or 44)))
+    SetLayoutWidth(resource.value, valueWidth)
+    SetLayoutX(resource.value, width - valueWidth)
     if resource.detail then SetLayoutWidth(resource.detail, width) end
     playerLayout.ResizeMeter(resource.meter, width)
 end
 
-local function ResizeAttributeLayout(view, progress, skillWidth, skillHeight)
-    local healthWidth = HealthSectionWidth()
-    local layoutWidth = ResourceLayoutWidth(healthWidth)
-    local health, stamina = view.primary[2], view.primary[3]
-    if controlLayout[health.control].width ~= healthWidth then
-        ResizeResource(health, healthWidth)
-        ResizeResource(view.shield, healthWidth)
-        SetLayoutX(view.mount.control, RESOURCE_SIDE_WIDTH + healthWidth + 2 * RESOURCE_GAP)
-    end
+local function ResizeAttributeLayout(view, contentWidth, rowProgress, columnProgress, explorationHeight)
+    local healthWidth, sideWidth = HealthSectionWidth(), RESOURCE_SIDE_WIDTH
+    local defaultWidth = ResourceLayoutWidth(healthWidth)
+    local layoutWidth = contentWidth or defaultWidth
     local paddingX, paddingY = playerLayout:AttributePadding()
-    local staminaX, staminaY = RESOURCE_SIDE_WIDTH + healthWidth + 2 * RESOURCE_GAP, 0
-    local xpX, xpY = 0, 42
-    if progress then
+    local secondaryY = 42 * playerLayout.attributeHeightScale
+    local magicka, health, stamina = unpack(view.primary)
+    local staminaY, xpX, xpY = 0, 0, secondaryY
+
+    if contentWidth then
+        local columnScale = (layoutWidth - 2 * RESOURCE_GAP) / (defaultWidth - 2 * RESOURCE_GAP)
+        sideWidth, healthWidth = sideWidth * columnScale, healthWidth * columnScale
+    end
+    local healthX = sideWidth + RESOURCE_GAP
+    local mountX = healthX + healthWidth + RESOURCE_GAP
+    local staminaX, movementWidth = mountX, sideWidth
+    if contentWidth then
         local mix = playerLayout.mode.Mix
-        local explorationWidth = skillWidth - 2 * paddingX
-        local contentX = (explorationWidth - 2 * RESOURCE_SIDE_WIDTH - RESOURCE_GAP) / 2
-        local contentY = (skillHeight - 2 * paddingY - view.xp.control:GetHeight()) / 2
-        layoutWidth = mix(explorationWidth, layoutWidth, progress)
-        staminaX, staminaY = mix(contentX, staminaX, progress), mix(contentY, staminaY, progress)
-        xpX, xpY = mix(contentX + RESOURCE_SIDE_WIDTH + RESOURCE_GAP, xpX, progress), mix(contentY, xpY, progress)
+        local splitWidth = (layoutWidth - RESOURCE_GAP) / 2
+        local explorationY = (explorationHeight - 2 * paddingY - stamina.control:GetHeight()) / 2
+        movementWidth = mix(splitWidth, sideWidth, columnProgress)
+        staminaX = mix(0, staminaX, columnProgress)
+        xpX = mix(splitWidth + RESOURCE_GAP, 0, columnProgress)
+        staminaY = mix(explorationY, staminaY, rowProgress)
+        xpY = mix(explorationY, xpY, rowProgress)
     end
-    local staminaBounds = controlLayout[stamina.control]
-    if staminaBounds.x ~= staminaX or staminaBounds.y ~= staminaY then
-        AnchorControl(stamina.control, TOPLEFT, view.card, staminaX, staminaY)
+
+    ResizeResource(magicka, sideWidth)
+    ResizeResource(health, healthWidth)
+    ResizeResource(stamina, movementWidth, view.showingMount and 32 or 44)
+    ResizeResource(view.xp, movementWidth)
+    ResizeResource(view.shield, healthWidth)
+    ResizeResource(view.mount, sideWidth)
+    for _, section in ipairs({
+        {health, healthX, 0}, {stamina, staminaX, staminaY}, {view.xp, xpX, xpY},
+        {view.shield, healthX, secondaryY}, {view.mount, mountX, secondaryY},
+    }) do
+        local resource, x, y = unpack(section)
+        local bounds = controlLayout[resource.control]
+        if bounds.x ~= x or bounds.y ~= y then AnchorControl(resource.control, TOPLEFT, view.card, x, y) end
     end
-    local xpBounds = controlLayout[view.xp.control]
-    if xpBounds.x ~= xpX or xpBounds.y ~= xpY then
-        AnchorControl(view.xp.control, TOPLEFT, view.card, xpX, xpY)
-    end
-    if controlLayout[view.control].width ~= layoutWidth then
-        SetLayoutWidth(view.control, layoutWidth)
-        SetLayoutWidth(view.card, layoutWidth)
-    end
-    local backgroundWidth = layoutWidth + 2 * paddingX
-    local backgroundBounds = controlLayout[view.background]
-    if backgroundBounds.width ~= backgroundWidth then SetLayoutWidth(view.background, backgroundWidth) end
-    if backgroundBounds.x ~= -paddingX or backgroundBounds.y ~= -paddingY then
-        AnchorControl(view.background, TOPLEFT, view.card, -paddingX, -paddingY)
-    end
-    local xpProgressY = activePalette == THEMES.matrix and 27 or 23
-    if controlLayout[view.xp.progress].y ~= xpProgressY then
-        AnchorControl(view.xp.progress, TOPLEFT, view.xp.control, 0, xpProgressY)
+
+    if controlLayout[view.card].width ~= layoutWidth then SetLayoutWidth(view.card, layoutWidth) end
+    if not contentWidth then
+        if controlLayout[view.control].width ~= layoutWidth then SetLayoutWidth(view.control, layoutWidth) end
+        local cardBounds = controlLayout[view.card]
+        if cardBounds.y ~= 0 then AnchorControl(view.card, TOP, view.control, 0, 0) end
+        local backgroundWidth = layoutWidth + 2 * paddingX
+        local backgroundBounds = controlLayout[view.background]
+        if backgroundBounds.width ~= backgroundWidth then SetLayoutWidth(view.background, backgroundWidth) end
+        if backgroundBounds.x ~= -paddingX or backgroundBounds.y ~= -paddingY then
+            AnchorControl(view.background, TOPLEFT, view.card, -paddingX, -paddingY)
+        end
     end
     return layoutWidth
 end
@@ -1272,11 +1163,13 @@ end
 local function CreateAttributePanel(parent)
     local healthWidth = HealthSectionWidth()
     local width = ResourceLayoutWidth(healthWidth)
-    local control = Control(parent, CT_CONTROL, width, RESOURCE_PANEL_HEIGHT, 0, 0)
-    local card = Control(control, CT_CONTROL, width, RESOURCE_PANEL_HEIGHT, 0, 0)
+    local height = RESOURCE_PANEL_HEIGHT * playerLayout.attributeHeightScale
+    local secondaryY = 42 * playerLayout.attributeHeightScale
+    local control = Control(parent, CT_CONTROL, width, height, 0, 0)
+    local card = Control(control, CT_CONTROL, width, height, 0, 0)
     AnchorControl(card, TOP, control, 0, 0)
     local paddingX, paddingY = playerLayout:AttributePadding()
-    local background = Backdrop(card, width + 2 * paddingX, RESOURCE_PANEL_HEIGHT + 2 * paddingY,
+    local background = Backdrop(card, width + 2 * paddingX, height + 2 * paddingY,
         -paddingX, -paddingY, COLORS.panel, COLORS.border)
     matrix.RoundPanel(background)
     local healthX = RESOURCE_SIDE_WIDTH + RESOURCE_GAP
@@ -1286,20 +1179,18 @@ local function CreateAttributePanel(parent)
     local stamina = CreateResource(card, "Stamina", staminaX, 0, RESOURCE_SIDE_WIDTH, true, COLORS.stamina)
     for _, resource in ipairs({magicka, health}) do
         local line = matrix.Decoration(matrix.Solid(resource.control, DL_BACKGROUND, 0.17, 0.36, 0.24, 1))
-        line:SetDimensions(1, 29)
+        line:SetDimensions(1, 29 * playerLayout.attributeHeightScale)
         line:SetAnchor(TOPLEFT, resource.control, TOPRIGHT, 3, 0)
     end
     magicka.power, magicka.color = POWER_MAGICKA, COLORS.magicka
     health.power = POWER_HEALTH
     stamina.power, stamina.color = POWER_STAMINA, COLORS.stamina
-    local xp = CreateResource(card, "XP", 0, 42, RESOURCE_SIDE_WIDTH, false)
-    xp.control:SetHeight(40)
-    xp.progress = Label(xp.control, RESOURCE_SIDE_WIDTH, 15, 0, 23, 11, COLORS.muted, TEXT_ALIGN_RIGHT, false, true)
     return {
         control = control, card = card, background = background, primary = { magicka, health, stamina },
-        xp = xp, alertScale = 1, alertHeight = RESOURCE_PANEL_HEIGHT,
-        shield = CreateResource(card, "Shield", healthX, 42, healthWidth, false),
-        mount = CreateResource(card, "Mount Stamina", staminaX, 42, RESOURCE_SIDE_WIDTH, false, nil, "MOUNT"),
+        xp = CreateResource(card, "XP", 0, secondaryY, RESOURCE_SIDE_WIDTH, false),
+        alertScale = 1, alertHeight = height,
+        shield = CreateResource(card, "Shield", healthX, secondaryY, healthWidth, false),
+        mount = CreateResource(card, "Mount Stamina", staminaX, secondaryY, RESOURCE_SIDE_WIDTH, false, nil, "MOUNT"),
     }
 end
 
@@ -1346,12 +1237,13 @@ local function ReadFoodStatus()
     return name, latestEnd > now and latestEnd - now or nil
 end
 
-local function ReadEquipmentCondition()
+local function ReadEquipmentCondition(visitItem)
     local lowest
     for slot = 0, GetBagSize(BAG_WORN) - 1 do
         if DoesItemHaveDurability(BAG_WORN, slot) then
             local condition = GetItemCondition(BAG_WORN, slot)
             lowest = math.min(lowest or 100, condition)
+            if visitItem then visitItem(slot, condition) end
         end
     end
     return lowest
@@ -1431,10 +1323,14 @@ function indicatorLayout.UpdateGear(condition, repair)
     SetThemedColor(label, repair and COLORS.cooldownText or COLORS.text)
 end
 
+function playerLayout:ShowUpkeepPanel()
+    if self:PanelHidden("upkeep") then return false end
+    if self:IsMode() and self.editor.active then return true end
+    return self:UpkeepVisible() and (not self:IsMode() or self.mode.progress < 1)
+end
+
 local function UpdateIndicators(foodName, foodTime)
-    local visible = playerLayout:UpkeepVisible()
-    indicators.control:SetHidden(not visible or playerLayout:IsMode() and playerLayout.mode.progress == 1)
-    if not visible then return end
+    if not playerLayout:ShowUpkeepPanel() then return end
 
     local condition, repair
     if settings.showUpkeepFood then
@@ -1461,9 +1357,7 @@ end
 function matrix.PositionIndicators()
     local panel = indicators.control
     local heightScale = indicatorLayout.HeightScale()
-    local function Position(control, point, x, y)
-        AnchorControl(control, point, panel, x, y * heightScale)
-    end
+    local mode, editor = playerLayout:IsMode(), playerLayout.editor
     local isMatrix = activePalette == THEMES.matrix
     local showShortcuts, showReload = settings.showInventoryShortcuts, settings.showReloadButton
     local buttons = indicators.buttons
@@ -1471,11 +1365,31 @@ function matrix.PositionIndicators()
     for _, shortcut in ipairs(buttons.shortcuts) do
         if showShortcuts and settings[shortcut.key] then shortcutCount = shortcutCount + 1 end
     end
-    local showButtons = shortcutCount > 0 or showReload
+    local showButtons = shortcutCount > 0 or showReload or mode
     local paddingX = isMatrix and indicatorLayout.matrixPaddingX or 0
     local paddingY = isMatrix and indicatorLayout.matrixPaddingY or 0
     local inset, contentWidth = indicatorLayout.inset, indicatorLayout.width
     local width = contentWidth + 2 * paddingX
+    local preferredScale = playerLayout.panels:Scale("upkeep") * playerLayout.panels:ModeScale()
+    local showBag, showBank = settings.showUpkeepBackpack, settings.showUpkeepBank
+    local showSummary = settings.showUpkeepGear or showBag or showBank
+    local summaryHeight = isMatrix and (showSummary and 26 or 0)
+        or (settings.showUpkeepGear and 19 or 0) + ((showBag or showBank) and 22 or 0)
+    local naturalHeight = (5 + (settings.showUpkeepFood and (isMatrix and 24 or 19) or 0)
+        + summaryHeight + 2 * paddingY + (showButtons and 25 or 0) + (isMatrix and 0 or 1)) * heightScale
+    local physicalWidth, physicalHeight = width * preferredScale, naturalHeight * preferredScale
+    if mode then
+        physicalWidth = Clamp(editor:Get("upkeepWidth", true, physicalWidth), math.min(215, root:GetWidth() * 0.2), root:GetWidth() * 0.8)
+        physicalHeight = Clamp(editor:Get("upkeepHeight", false, physicalHeight), 32, math.max(32, root:GetHeight() * 0.25))
+    end
+    local scale = math.min(preferredScale, physicalHeight / naturalHeight, physicalWidth / 165)
+    local widthRatio = physicalWidth / (width * scale)
+    local yInset = (physicalHeight / scale - naturalHeight) / 2
+    indicators.layoutScale, indicators.preferredScale = scale, preferredScale
+    indicators.naturalWidth = width * preferredScale
+    local function Position(control, point, x, y)
+        AnchorControl(control, point, panel, x * widthRatio, y * heightScale + yInset)
+    end
     local y = 5
     local function PositionReadout(readout, enabled, titleX, valueX, rightX)
         readout.title:SetHidden(not enabled)
@@ -1483,8 +1397,8 @@ function matrix.PositionIndicators()
         if enabled then
             Position(readout.title, TOPLEFT, titleX + paddingX, y + paddingY)
             Position(readout.value, TOPLEFT, valueX + paddingX, y + paddingY)
-            readout.title:SetDimensions(valueX - titleX - 2, 17 * heightScale)
-            readout.value:SetDimensions(rightX - valueX, 17 * heightScale)
+            readout.title:SetDimensions((valueX - titleX - 2) * widthRatio, 17 * heightScale)
+            readout.value:SetDimensions((rightX - valueX) * widthRatio, 17 * heightScale)
         end
     end
 
@@ -1497,8 +1411,6 @@ function matrix.PositionIndicators()
     else
         indicators.foodTimer:SetHidden(true)
     end
-    local showBag, showBank = settings.showUpkeepBackpack, settings.showUpkeepBank
-    local showSummary = settings.showUpkeepGear or showBag or showBank
     local showDividers = isMatrix and settings.showUpkeepDividers
     local dividers = indicators.dividers
     dividers[1]:SetHidden(not (showDividers and settings.showUpkeepFood and showSummary))
@@ -1534,34 +1446,45 @@ function matrix.PositionIndicators()
         local dividerX = columns == 2 and 148 or (index == 1 and 94 or 213)
         Position(divider, TOPLEFT, dividerX + paddingX, (settings.showUpkeepFood and 31 or 7) + paddingY)
     end
-    local height = y + 2 * paddingY + (showButtons and 25 or 0) + (not isMatrix and 1 or 0)
-    indicators.width = width
-    panel:SetDimensions(width, height * heightScale)
-    indicators.background:SetDimensions(width, height * heightScale)
+    indicators.width = physicalWidth / scale
+    panel:SetDimensions(indicators.width, physicalHeight / scale)
+    indicators.background:SetDimensions(indicators.width, physicalHeight / scale)
+    for index = 1, 2 do dividers[index]:SetWidth((width - 2 * inset) * widthRatio) end
 
-    local shortcutWidth = shortcutCount * buttons.width + math.max(0, shortcutCount - 1) * buttons.gap
-    local reloadGap = shortcutCount > 0 and showReload and buttons.reloadGap or 0
-    local rowWidth = shortcutWidth + reloadGap + (showReload and buttons.reloadWidth or 0)
-    local left = (width - rowWidth) / 2
-    local x = left
-    y = y + paddingY
+    local row = {}
     for _, shortcut in ipairs(buttons.shortcuts) do
         local visible = showShortcuts and settings[shortcut.key]
         shortcut.control:SetHidden(not visible)
-        if visible then
-            shortcut.control:SetHeight(buttons.height * heightScale)
-            Position(shortcut.control, TOPLEFT, x, y)
-            x = x + buttons.width + buttons.gap
-        end
+        if visible then row[#row + 1] = {shortcut.control, buttons.width, buttons.gap} end
     end
     buttons.reload:SetHidden(not showReload)
-    buttons.reload:SetHeight(buttons.height * heightScale)
-    Position(buttons.reload, TOPLEFT, left + shortcutWidth + reloadGap, y)
+    if showReload then row[#row + 1] = {buttons.reload, buttons.reloadWidth, buttons.reloadGap} end
+    buttons.edit:SetHidden(not mode)
+    buttons.preview:SetHidden(not (mode and editor.active))
+    if mode then
+        buttons.editLabel:SetText(editor.active and "Done" or "Edit")
+        row[#row + 1] = {buttons.edit, 44, buttons.gap}
+        if editor.active then
+            buttons.previewLabel:SetText(editor.preview and "Explore" or "Combat")
+            row[#row + 1] = {buttons.preview, 80, buttons.gap}
+        end
+    end
+    local rowWidth = 0
+    for index, item in ipairs(row) do rowWidth = rowWidth + item[2] + (index > 1 and item[3] or 0) end
+    local fit = math.min(1, (width - 2 * inset) / math.max(1, rowWidth))
+    local x = (width - rowWidth * fit) / 2
+    for index, item in ipairs(row) do
+        local control, buttonWidth, gap = unpack(item)
+        if index > 1 then x = x + gap * fit end
+        control:SetDimensions(buttonWidth * fit * widthRatio, buttons.height * heightScale)
+        Position(control, TOPLEFT, x, y + paddingY)
+        x = x + buttonWidth * fit
+    end
 end
 
 local function AnchorIndicators()
     local panel = indicators.control
-    local scale = playerLayout.panels:Scale("upkeep") * playerLayout.panels:ModeScale()
+    local scale = indicators.layoutScale
     if panel:GetScale() ~= scale then
         panel:SetScale(scale)
         indicatorLayout.target:ApplyLayout()
@@ -1570,9 +1493,10 @@ local function AnchorIndicators()
     if playerLayout:IsMode() then
         local reference = compass.active and compass.panel or compass.available and ZO_CompassFrame
         if reference then
-            playerLayout:AnchorPanelAt(panel, reference, {point = TOP, relativePoint = BOTTOM, x = 0, y = playerLayout.panels:PanelGap()})
+            playerLayout:AnchorPanelAt(panel, reference, {point = TOP, relativePoint = BOTTOM, x = 0, y = select(2, playerLayout.HudEdgeInset())})
         else
-            playerLayout:AnchorPanelAt(panel, root, compass.modePosition)
+            local _, insetY = playerLayout.HudEdgeInset()
+            playerLayout:AnchorPanelAt(panel, root, {point = TOP, x = 0, y = insetY})
         end
         return
     end
@@ -1606,7 +1530,21 @@ function matrix.AnchorCompass()
         compass.defaultScale = nil
     end
     if pin then
-        position.y = compass.active and frame:GetTop() - compass.panel:GetTop() or 0
+        compass.nativeDimensions = compass.nativeDimensions or {frame:GetDimensions()}
+        local extra = compass.active and 26 or 0
+        local scale = frame:GetScale()
+        local width, height = unpack(compass.nativeDimensions)
+        local editor = playerLayout.editor
+        width = Clamp(editor:Get("compassWidth", true, (width + extra) * scale), math.min(220, root:GetWidth() * 0.2),
+            root:GetWidth() * 0.8) / scale - extra
+        height = Clamp(editor:Get("compassHeight", false, (height + extra) * scale), (16 + extra) * scale,
+            math.max((16 + extra) * scale, root:GetHeight() * 0.13)) / scale - extra
+        if frame:GetWidth() ~= width or frame:GetHeight() ~= height then frame:SetDimensions(width, height) end
+        local _, insetY = playerLayout.HudEdgeInset()
+        position.y = insetY + (compass.active and frame:GetTop() - compass.panel:GetTop() or 0)
+    elseif compass.nativeDimensions then
+        frame:SetDimensions(unpack(compass.nativeDimensions))
+        compass.nativeDimensions = nil
     end
     playerLayout:AnchorPanelAt(frame, GuiRoot, position, compass)
 end
@@ -1664,12 +1602,35 @@ function matrix.SetCompassChromeHidden(hidden)
     end
 end
 
+function matrix.UpdateCompassBossBar()
+    local compass, frame = matrix.compass, COMPASS_FRAME
+    if not frame or not frame.SetBossBarHiddenForReason then return false end
+
+    if compass.bossBarFrame ~= frame then
+        compass.bossBarFrame = frame
+        compass.bossBarSuppressed = false
+        -- Native HUD styles reapply their offsets when boss state or input mode changes.
+        SecurePostHook(frame, "ApplyStyle", function()
+            if playerLayout:IsMode() and compass.available then matrix.AnchorCompass() end
+        end)
+    end
+
+    local suppressed = playerLayout:IsMode()
+    if compass.bossBarSuppressed ~= suppressed then
+        compass.bossBarSuppressed = suppressed
+        frame:SetBossBarHiddenForReason(ADDON, suppressed)
+    end
+    return suppressed
+end
+
 function matrix.UpdateCompass(refreshLayout)
     local compass = matrix.compass
     local native = ZO_Compass
+    local bossBarSuppressed = matrix.UpdateCompassBossBar()
+    local bossBarShowing = not bossBarSuppressed and COMPASS_FRAME and COMPASS_FRAME:GetBossBarActive()
     local available = not not (ticking and native and ZO_CompassFrame
         and not native:IsControlHidden() and not ZO_CompassFrame:IsControlHidden()
-        and not (COMPASS_FRAME and COMPASS_FRAME:GetBossBarActive()))
+        and not bossBarShowing)
     local availabilityChanged = compass.available ~= available
     compass.available = available
     local active = available and settings.replaceDefaultCompass and activePalette == THEMES.matrix
@@ -1741,47 +1702,13 @@ function matrix.UpdateCompass(refreshLayout)
     end
 end
 
-function indicatorLayout.SelectInventoryFilter(filter)
-    local backpack = PLAYER_INVENTORY.inventories[INVENTORY_BACKPACK]
-    INVENTORY_MENU_BAR.modeBar:SelectFragment(SI_INVENTORY_MODE_ITEMS)
-    if backpack.currentContext == "playerInventoryTextSearch" and backpack.searchBox:GetText() ~= "" then
-        backpack.searchBox:SetText("")
-    end
-    ZO_MenuBar_SelectDescriptor(backpack.filterBar, ITEM_TYPE_DISPLAY_CATEGORY_CONSUMABLE, true)
-    ZO_MenuBar_SelectDescriptor(backpack.subFilterBar, filter, true)
-end
-
-function indicatorLayout.OnInventoryState(_, state)
-    if state == SCENE_SHOWN then
-        local request = indicatorLayout.inventoryRequest
-        indicatorLayout.inventoryRequest = nil
-        if request and GetFrameTimeSeconds() <= request.expires then
-            indicatorLayout.SelectInventoryFilter(request.filter)
-        end
-    elseif state == SCENE_HIDDEN then
-        indicatorLayout.inventoryRequest = nil
-    end
-end
-
-function indicatorLayout.OpenInventory(filter)
-    playerLayout.trace.Event("inventory-shortcut", filter)
-    local scene = SCENE_MANAGER:GetScene("inventory")
-    if not scene or not MAIN_MENU_KEYBOARD or not PLAYER_INVENTORY or not INVENTORY_MENU_BAR then return end
-    local state = scene:GetState()
-    if state == SCENE_SHOWN then
-        indicatorLayout.SelectInventoryFilter(filter)
-        return
-    end
-    if not indicatorLayout.watchingInventory then
-        scene:RegisterCallback("StateChange", indicatorLayout.OnInventoryState)
-        indicatorLayout.watchingInventory = true
-    end
-    indicatorLayout.inventoryRequest = { filter = filter, expires = GetFrameTimeSeconds() + 5 }
-    if state ~= SCENE_SHOWING then MAIN_MENU_KEYBOARD:ShowScene("inventory") end
+function indicatorLayout.CloseShortcuts()
+    hud.consumables:Close()
+    hud.equipmentRepair:Close()
 end
 
 function playerLayout:CreatePerformanceMonitor()
-    local width, height, detailHeight = 248, 30, 84
+    local width, height, detailHeight = 256, 30, 84
     local panel = Control(root, CT_CONTROL, width, height, 0, 0)
     panel:SetClampedToScreen(true)
     panel:SetHidden(true)
@@ -1794,62 +1721,71 @@ function playerLayout:CreatePerformanceMonitor()
     local pingTitle = Label(panel, 36, height, 102, 0, 13, COLORS.gold, nil, true, true)
     matrix.Caption(fpsTitle, "FPS")
     matrix.Caption(pingTitle, "Ping")
-    local divider = matrix.Decoration(matrix.Solid(panel, DL_BACKGROUND, 0.17, 0.36, 0.24, 1))
+    local divider = matrix.Solid(panel, DL_BACKGROUND, 0.17, 0.36, 0.24, 1)
     divider:SetDimensions(1, 14)
     AnchorControl(divider, TOPLEFT, panel, 91, 8)
+    local title = Label(panel, 136, height, 14, 0, 13, COLORS.gold, nil, true, true)
+    matrix.Caption(title, "Performance")
 
     local details = Control(panel, CT_CONTROL, width, detailHeight, 0, height)
     local monitor = {
         control = panel,
         fps = Label(panel, 42, height, 42, 0, 14, COLORS.text, TEXT_ALIGN_RIGHT, true, true),
         ping = Label(panel, 68, height, 134, 0, 14, COLORS.text, TEXT_ALIGN_RIGHT, true, true),
-        details = details, collapsedHeight = height, expandedHeight = height + detailHeight,
-        history = {}, bars = {}, graphHeight = 38, maxFrameMs = 50,
+        details = details, collapsedHeight = height, fullWidth = width,
+        fpsTitle = fpsTitle, pingTitle = pingTitle, title = title, divider = divider,
+        history = {}, bars = {}, graphHeight = 38,
     }
     self.performanceMonitor = monitor
 
-    local toggle, toggleLabel = CreateHudButton(panel, 22, 18, width - 34, 6, function()
-        if self:IsMode() then return end
+    local toggle, toggleLabel = CreateHudButton(panel, 30, 24, width - 42, 3, function()
+        if self:IsMode() or not settings.performanceShowHistoryButton or not settings.performanceShowHistory then return end
         settings.performanceMonitorExpanded = not settings.performanceMonitorExpanded
         self:ApplyPerformanceMonitorExpansion()
         self.panels:Arrange()
     end, {rounded = true, text = COLORS.gold})
     monitor.toggle, monitor.toggleLabel = toggle, toggleLabel
     toggle:SetHandler("OnMouseEnter", function(control)
-        local hint = settings.performanceMonitorExpanded and "Hide performance history" or "Show 30-second performance history"
+        local hint = settings.performanceMonitorExpanded and "Hide performance history"
+            or string.format("Show %d-second performance history", settings.performanceHistorySeconds)
         ZO_Tooltips_ShowTextTooltip(control, BOTTOM, hint)
     end)
     toggle:SetHandler("OnMouseExit", ZO_Tooltips_HideTextTooltip)
     toggle:SetHandler("OnEffectivelyHidden", ZO_Tooltips_HideTextTooltip)
 
     local rule = matrix.Solid(details, DL_BACKGROUND, 0.17, 0.36, 0.24, 1)
-    rule:SetDimensions(width - 28, 1)
-    AnchorControl(rule, TOPLEFT, details, 14, 0)
-    matrix.Caption(Label(details, 142, 16, 14, 4, 12, COLORS.gold, nil, true, true), "Frame time")
-    Label(details, 42, 16, width - 56, 4, 11, COLORS.muted, TEXT_ALIGN_RIGHT, false, true):SetText("30 s")
+    rule:SetHeight(1)
+    rule:SetAnchor(TOPLEFT, details, TOPLEFT, 14, 0)
+    rule:SetAnchor(TOPRIGHT, details, TOPRIGHT, -14, 0)
+    local graphView = Control(details, CT_CONTROL, width, 64, 0, 0)
+    monitor.graphView = graphView
+    monitor.graphTitle = Label(graphView, 142, 16, 14, 4, 12, COLORS.gold, nil, true, true)
+    monitor.graphDuration = Label(graphView, 42, 16, 0, 0, 11, COLORS.muted, TEXT_ALIGN_RIGHT, false, true)
+    AnchorControl(monitor.graphDuration, TOPRIGHT, graphView, -14, 4)
 
-    local bucketCount, barStep = 60, 3 -- One column per half-second over 30 seconds.
-    local graphWidth = bucketCount * barStep
-    local graph = Backdrop(details, graphWidth, monitor.graphHeight, 14, 24, COLORS.counterBackground, COLORS.border)
-    local guideY = monitor.graphHeight * (1 - (1000 / 60) / monitor.maxFrameMs)
-    local guide = matrix.Solid(graph, DL_BACKGROUND, 0.28, 0.48, 0.35, 0.65)
-    guide:SetDimensions(graphWidth, 1)
-    AnchorControl(guide, TOPLEFT, graph, 0, guideY)
-    Label(details, 40, 13, 200, 18, 10, COLORS.muted, nil, false, true):SetText("50+ ms")
-    Label(details, 40, 13, 200, 18 + guideY, 10, COLORS.muted, nil, false, true):SetText("16.7")
-    for index = 1, bucketCount do
+    local columns, graphWidth = 60, 180
+    local graph = Backdrop(graphView, graphWidth, monitor.graphHeight, 14, 24, COLORS.counterBackground, COLORS.border)
+    monitor.graph, monitor.graphWidth, monitor.graphInset = graph, graphWidth, width - graphWidth
+    monitor.guide = matrix.Solid(graph, DL_BACKGROUND, 0.28, 0.48, 0.35, 0.65)
+    monitor.guide:SetHeight(1)
+    monitor.ceilingLabel = Label(graphView, 48, 13, 0, 0, 10, COLORS.muted, nil, false, true)
+    AnchorControl(monitor.ceilingLabel, TOPRIGHT, graphView, 0, 18)
+    monitor.guideLabel = Label(graphView, 48, 13, 0, 0, 10, COLORS.muted, nil, false, true)
+    for index = 1, columns do
         local bar = matrix.Solid(graph, DL_CONTROLS, 0, 0, 0, 0)
-        bar:SetWidth(barStep - 1)
-        bar:SetAnchor(BOTTOMLEFT, graph, BOTTOMLEFT, (index - 1) * barStep, 0)
         bar:SetHidden(true)
         monitor.bars[index] = bar
-        monitor.history[index] = {frameMs = 0, ping = 0}
     end
-    matrix.Caption(Label(details, 110, 16, 14, 65, 12, COLORS.gold, nil, true, true), "Peak ping")
-    monitor.peakPing = Label(details, 78, 16, width - 92, 65, 13, COLORS.text, TEXT_ALIGN_RIGHT, true, true)
+    -- Retain two minutes of half-second samples. Changing the view does not discard history.
+    for index = 1, 240 do monitor.history[index] = {frameMs = 0, ping = 0} end
+    monitor.peakTitle = Label(details, 142, 16, 14, 65, 12, COLORS.gold, nil, true, true)
+    monitor.peakPing = Label(details, 78, 16, 0, 0, 13, COLORS.text, TEXT_ALIGN_RIGHT, true, true)
     self:ApplyPerformanceMonitorExpansion()
 
-    panel:SetHandler("OnUpdate", function(_, now) self:SamplePerformanceFrame(now) end)
+    panel:SetHandler("OnUpdate", function(_, now)
+        self:UpdatePerformanceMonitor(now)
+        self:SamplePerformanceFrame(now)
+    end)
     panel:SetHandler("OnEffectivelyHidden", function() monitor.hasPreviousFrame = false end)
 end
 
@@ -1865,30 +1801,53 @@ end
 function playerLayout:DrawPerformanceHistory(bucket)
     local monitor = self.performanceMonitor
     local history, peak = monitor.history, 0
+    local showGraph = settings.performanceShowGraph
+    local latency = settings.performanceGraphMetric == "ping"
+    local limit = latency and settings.performanceLatencyCeiling or settings.performanceFrameCeiling
+    local warning = latency and (settings.performanceWarnPing > 0 and settings.performanceWarnPing or 100) or 1000 / 30
+    local bucketCount = settings.performanceHistorySeconds * 2
+    local stride = math.ceil(bucketCount / #monitor.bars)
+    local columns = bucketCount / stride
+    local barStep = monitor.graphWidth / columns
     for index, bar in ipairs(monitor.bars) do
-        local columnBucket = bucket - #history + index
-        local sample = history[columnBucket % #history + 1]
-        local frameMs = sample.bucket == columnBucket and sample.frameMs or 0
-        bar:SetHidden(frameMs <= 0)
-        if frameMs > 0 then
-            bar:SetHeight(math.max(1, math.min(frameMs / monitor.maxFrameMs, 1) * monitor.graphHeight))
-            local color = frameMs >= monitor.maxFrameMs and COLORS.red or frameMs >= 1000 / 30 and COLORS.yellow or COLORS.green
+        local value = 0
+        if index <= columns then
+            local first = bucket - bucketCount + 1 + (index - 1) * stride
+            for current = first, first + stride - 1 do
+                local sample = history[current % #history + 1]
+                if sample.bucket == current then
+                    value = math.max(value, latency and sample.ping or sample.frameMs)
+                    peak = math.max(peak, sample.ping)
+                end
+            end
+        end
+        if monitor.graphColumns ~= columns and index <= columns then
+            bar:SetWidth(barStep - 1)
+            bar:SetAnchor(BOTTOMLEFT, monitor.graph, BOTTOMLEFT, (index - 1) * barStep, 0)
+        end
+        bar:SetHidden(not showGraph or value <= 0)
+        if showGraph and value > 0 then
+            bar:SetHeight(math.max(1, math.min(value / limit, 1) * monitor.graphHeight))
+            local color = value >= limit and COLORS.red or value >= warning and COLORS.yellow or COLORS.green
             bar:SetCenterColor(unpack(ThemeColor(color)))
         end
-        if sample.bucket == columnBucket then peak = math.max(peak, sample.ping) end
     end
     monitor.peakPing:SetText(peak > 0 and string.format("%.0f ms", peak) or "--")
-    monitor.lastDrawnBucket = bucket
+    monitor.graphColumns, monitor.lastDrawnBucket = columns, bucket
 end
 
 function playerLayout:SamplePerformanceFrame(now)
     local monitor = self.performanceMonitor
     local bucket = math.floor(now * 2)
-    if monitor.hasPreviousFrame then
-        local sample = self:GetPerformanceSample(bucket)
-        sample.frameMs = math.max(sample.frameMs, GetFrameDeltaTimeSeconds() * 1000)
+    if settings.performanceShowHistory and settings.performanceShowGraph then
+        if monitor.hasPreviousFrame then
+            local sample = self:GetPerformanceSample(bucket)
+            sample.frameMs = math.max(sample.frameMs, GetFrameDeltaTimeSeconds() * 1000)
+        end
+        monitor.hasPreviousFrame = true
+    else
+        monitor.hasPreviousFrame = false
     end
-    monitor.hasPreviousFrame = true
     if not monitor.details:IsHidden() and monitor.lastDrawnBucket ~= bucket then
         self:DrawPerformanceHistory(bucket)
     end
@@ -1897,33 +1856,148 @@ end
 function playerLayout:ApplyPerformanceMonitorExpansion()
     local monitor = self.performanceMonitor
     local mode = self:IsMode()
-    local expanded = mode or settings.performanceMonitorExpanded
-    monitor.control:SetHeight(expanded and monitor.expandedHeight or monitor.collapsedHeight)
+    local showGraph, showPeak = settings.performanceShowGraph, settings.performanceShowPeakPing
+    local history = settings.performanceShowHistory and (showGraph or showPeak)
+    local expanded = history and (mode and settings.performanceExpandInGeurtsy or not mode and settings.performanceMonitorExpanded)
+    local showToggle = history and not mode and settings.performanceShowHistoryButton
+    local showFps, showPing = settings.performanceShowFps, settings.performanceShowPing
+    local detailHeight = showGraph and (showPeak and 84 or 65) or 24
+    local width = monitor.fullWidth
+    if not expanded and (not showFps or not showPing) then
+        width = (showPing and 128 or 106) + (showToggle and 34 or 0)
+        if not showFps and not showPing then width = 168 end
+    end
+    monitor.presentationShown = showFps or showPing or expanded or showToggle
+    monitor.baseWidth, monitor.toggleShown = width, showToggle
+    monitor.naturalHeight = monitor.collapsedHeight + (expanded and detailHeight or 0)
+    monitor.control:SetHeight(monitor.naturalHeight)
+    monitor.fpsTitle:SetHidden(not showFps)
+    monitor.fps:SetHidden(not showFps)
+    monitor.pingTitle:SetHidden(not showPing)
+    monitor.ping:SetHidden(not showPing)
+    monitor.title:SetHidden(showFps or showPing)
+    monitor.divider:SetHidden(not (showFps and showPing and activePalette == THEMES.matrix))
+    AnchorControl(monitor.pingTitle, TOPLEFT, monitor.control, showFps and 102 or 14, 0)
+    AnchorControl(monitor.ping, TOPLEFT, monitor.control, showFps and 134 or 46, 0)
     monitor.details:SetHidden(not expanded)
-    monitor.toggle:SetHidden(mode)
+    monitor.graphView:SetHidden(not showGraph)
+    monitor.peakTitle:SetHidden(not showPeak)
+    monitor.peakPing:SetHidden(not showPeak)
+    local peakY = showGraph and 65 or 5
+    matrix.Caption(monitor.peakTitle, showGraph and "Peak ping" or string.format("Peak ping (%d s)", settings.performanceHistorySeconds))
+    AnchorControl(monitor.peakTitle, TOPLEFT, monitor.details, 14, peakY)
+    AnchorControl(monitor.peakPing, TOPRIGHT, monitor.details, -14, peakY)
+    monitor.toggle:SetHidden(not showToggle)
+    AnchorControl(monitor.toggle, TOPRIGHT, monitor.control, -12, 3)
+    monitor.title:SetWidth((monitor.layoutWidth or width) - 28 - (showToggle and 34 or 0))
     monitor.toggleLabel:SetText(expanded and "-" or "+")
-    if expanded then self:DrawPerformanceHistory(math.floor(GetFrameTimeSeconds() * 2)) end
+
+    local latency = settings.performanceGraphMetric == "ping"
+    local ceiling = latency and settings.performanceLatencyCeiling or settings.performanceFrameCeiling
+    local reference = latency and (settings.performanceWarnPing > 0 and settings.performanceWarnPing or 100)
+        or 1000 / settings.performanceReferenceFps
+    local showGuide = settings.performanceShowGuide and reference < ceiling
+    matrix.Caption(monitor.graphTitle, latency and "Latency" or "Frame time")
+    monitor.graphDuration:SetText(string.format("%d s", settings.performanceHistorySeconds))
+    monitor.ceilingLabel:SetText(string.format("%d+ ms", ceiling))
+    monitor.guide:SetHidden(not showGuide)
+    monitor.guideLabel:SetHidden(not showGuide)
+    if showGuide then
+        local guideY = monitor.graphHeight * (1 - reference / ceiling)
+        AnchorControl(monitor.guide, TOPLEFT, monitor.graph, 0, guideY)
+        monitor.guide:SetAnchor(TOPRIGHT, monitor.graph, TOPRIGHT, 0, guideY)
+        AnchorControl(monitor.guideLabel, TOPRIGHT, monitor.graphView, 0, 18 + guideY)
+        monitor.guideLabel:SetText(string.format(latency and "%.0f" or "%.1f", reference))
+    end
+    self:SizePerformanceMonitor()
+    local now = GetFrameTimeSeconds()
+    self:UpdatePerformanceMonitor(now, true)
+    if expanded then self:DrawPerformanceHistory(math.floor(now * 2)) end
+end
+
+function playerLayout.HudEdgeInset()
+    local left, top, right, bottom = GuiRoot:GetScreenRect()
+    local width, height = right - left, bottom - top
+    local pixels = 2
+    return width > 0 and pixels * GuiRoot:GetWidth() / width or pixels,
+        height > 0 and pixels * GuiRoot:GetHeight() / height or pixels
+end
+
+function playerLayout:SideColumnWidth()
+    local minimap = _G.GeurtsESOBeastMinimapWindow
+    local width = minimap and (minimap:GetRight() - minimap:GetLeft())
+    if self:IsMode() and self.editor.saved then
+        local viewport = root:GetWidth()
+        local fallback = self.editor.columnDefault or (width and width > 0 and width or viewport * 0.14)
+        if width and width > 0 then self.editor.columnDefault = fallback end
+        return Clamp(self.editor:Get("columns", true, fallback), math.min(150, viewport * 0.16), viewport * 0.32)
+    end
+    if width and width > 0 then return width end
+
+    local paddingX = groupLayout.FramePadding()
+    return (GROUP_CARD_WIDTH + 2 * paddingX) * (settings.groupWidth / settings.groupHeight) * groupLayout:ConfiguredScale()
+end
+
+function playerLayout:SizePerformanceMonitor()
+    local monitor = self.performanceMonitor
+    local scale = self.panels:Scale("performanceMonitor") * self.panels:ModeScale()
+    local width = monitor.baseWidth
+    if self:IsMode() then
+        local cardWidth = self:SideColumnWidth()
+        local height = Clamp(self.editor:Get("performanceHeight", false, monitor.naturalHeight * scale),
+            38, math.max(38, root:GetHeight() * 0.19))
+        scale = math.min(scale, cardWidth / width, height / monitor.naturalHeight)
+        width = cardWidth / scale
+        monitor.control:SetHeight(height / scale)
+    elseif monitor.naturalHeight then
+        monitor.control:SetHeight(monitor.naturalHeight)
+    end
+    if monitor.control:GetScale() ~= scale then monitor.control:SetScale(scale) end
+    if monitor.layoutWidth == width then return end
+
+    monitor.layoutWidth = width
+    monitor.control:SetWidth(width)
+    monitor.details:SetWidth(width)
+    monitor.graphView:SetWidth(width)
+    monitor.title:SetWidth(width - 28 - (monitor.toggleShown and 34 or 0))
+    monitor.graphWidth = width - monitor.graphInset
+    monitor.graph:SetWidth(monitor.graphWidth)
+    monitor.graphColumns, monitor.lastDrawnBucket = nil, nil
 end
 
 function playerLayout:PositionPerformanceMonitor()
     local panel = self.performanceMonitor.control
     local position = settings.performanceMonitorPosition
-    panel:SetScale(self.panels:Scale("performanceMonitor") * self.panels:ModeScale())
+    self:SizePerformanceMonitor()
     if self:IsMode() then
-        AnchorControl(panel, TOPLEFT, root, 0, 0)
+        local x, y = self.HudEdgeInset()
+        self:AnchorPanelAt(panel, root, {point = TOPLEFT, x = x, y = y})
     else
         AnchorControl(panel, TOPLEFT, root, position and position.x or 16, position and position.y or 24)
     end
 end
 
-function playerLayout:UpdatePerformanceMonitor()
+function playerLayout:UpdatePerformanceMonitor(now, force)
     local monitor = self.performanceMonitor
-    if monitor.control:IsHidden() then return end
-    local fps, ping = GetFramerate(), GetLatency()
-    monitor.fps:SetText(fps and fps > 0 and string.format("%.0f", fps) or "--")
-    monitor.ping:SetText(ping and ping > 0 and string.format("%.0f ms", ping) or "--")
-    if ping and ping > 0 then
-        local sample = self:GetPerformanceSample(math.floor(GetFrameTimeSeconds() * 2))
+    if monitor.control:IsHidden() or not force and monitor.nextRead and now < monitor.nextRead then return end
+    monitor.nextRead = now + settings.performanceUpdateMs / 1000
+    local fps = settings.performanceShowFps and GetFramerate()
+    local history = settings.performanceShowHistory and (settings.performanceShowGraph or settings.performanceShowPeakPing)
+    local ping = (settings.performanceShowPing or history) and GetLatency()
+    if settings.performanceShowFps then
+        local valid = fps and fps > 0
+        monitor.fps:SetText(valid and string.format("%.0f", fps) or "--")
+        local warning = valid and settings.performanceWarnFps > 0 and fps <= settings.performanceWarnFps
+        SetThemedColor(monitor.fps, warning and COLORS.cooldownText or COLORS.text)
+    end
+    if settings.performanceShowPing then
+        local valid = ping and ping > 0
+        monitor.ping:SetText(valid and string.format(settings.performanceShowPingUnits and "%.0f ms" or "%.0f", ping) or "--")
+        local warning = valid and settings.performanceWarnPing > 0 and ping >= settings.performanceWarnPing
+        SetThemedColor(monitor.ping, warning and COLORS.cooldownText or COLORS.text)
+    end
+    if history and ping and ping > 0 then
+        local sample = self:GetPerformanceSample(math.floor(now * 2))
         sample.ping = math.max(sample.ping, ping)
     end
 end
@@ -1934,6 +2008,7 @@ local function CreateIndicators()
     local background = Backdrop(panel, width, 1, 0, 0, COLORS.panel, COLORS.border)
     matrix.RoundPanel(background)
     panel:SetClampedToScreen(true)
+    panel:SetHandler("OnEffectivelyHidden", indicatorLayout.CloseShortcuts)
     local function CreateReadout(key, title, shortTitle)
         local caption = Label(panel, 1, 17, 0, 0, 12, COLORS.gold, nil, true, true)
         local value = Label(panel, 1, 17, 0, 0, 12, COLORS.text, TEXT_ALIGN_RIGHT, true, key ~= "showUpkeepFood")
@@ -1966,13 +2041,18 @@ local function CreateIndicators()
     local reloadWidth, reloadGap = 74, 14
     local shortcuts = {}
     for index, shortcut in ipairs({
-        { text = "Eat", filter = ITEM_TYPE_DISPLAY_CATEGORY_FOOD, key = "showEatShortcut" },
-        { text = "Drink", filter = ITEM_TYPE_DISPLAY_CATEGORY_DRINK, key = "showDrinkShortcut" },
-        { text = "Repair", filter = ITEM_TYPE_DISPLAY_CATEGORY_REPAIR_ITEM, key = "showRepairShortcut" },
+        { text = "Eat", consumable = "food", key = "showEatShortcut" },
+        { text = "Drink", consumable = "drink", key = "showDrinkShortcut" },
+        { text = "Repair", key = "showRepairShortcut" },
     }) do
-        local filter = shortcut.filter
         local button, label = CreateHudButton(panel, buttonWidth, buttonHeight, 0, 65, function()
-            indicatorLayout.OpenInventory(filter)
+            if shortcut.consumable then
+                hud.equipmentRepair:Close()
+                hud.consumables:Open(shortcut.consumable)
+            else
+                hud.consumables:Close()
+                hud.equipmentRepair:Toggle()
+            end
         end, buttonStyle)
         matrix.Caption(label, shortcut.text)
         shortcuts[index] = {control = button, key = shortcut.key}
@@ -1987,9 +2067,14 @@ local function CreateIndicators()
         ZO_Tooltips_ShowTextTooltip(control, BOTTOM, "Reload the ESO interface")
     end)
     reload:SetHandler("OnMouseExit", ZO_Tooltips_HideTextTooltip)
+    local edit, editLabel = CreateHudButton(panel, 44, buttonHeight, 0, 0,
+        function() playerLayout:EditGeurtsyLayout(false) end, buttonStyle)
+    local preview, previewLabel = CreateHudButton(panel, 80, buttonHeight, 0, 0,
+        function() playerLayout:EditGeurtsyLayout(true) end, buttonStyle)
     indicators.buttons = {
         shortcuts = shortcuts, reload = reload, width = buttonWidth, height = buttonHeight, gap = buttonGap,
-        reloadWidth = reloadWidth, reloadGap = reloadGap,
+        reloadWidth = reloadWidth, reloadGap = reloadGap, edit = edit, editLabel = editLabel,
+        preview = preview, previewLabel = previewLabel,
     }
     matrix.PositionIndicators()
 end
@@ -2009,6 +2094,8 @@ end
 local function AddBuffDetails(tooltip, slot, now)
     local effect = slot.effect
     if not effect then return end
+    if effect.boon then AddTooltipLine(tooltip, "Click to browse Mundus Boons") end
+    if effect.missingBoon then return end
     if effect.harmful then AddTooltipLine(tooltip, "Debuff") end
     if settings.showBuffDescriptions then
         local description
@@ -2057,7 +2144,8 @@ local function RefreshHoveredTooltip(now)
         return
     end
     local showTooltip = settings[slot.tooltipSetting] or slot.showInGeurtsyMode and playerLayout:IsMode()
-    if not showTooltip or not slot.frame.tooltip then
+    local tooltipText = showTooltip and (slot.getText and slot.getText() or slot.frame.tooltip)
+    if not tooltipText then
         CloseHoveredTooltip()
         return
     end
@@ -2080,14 +2168,14 @@ local function RefreshHoveredTooltip(now)
 
     if hasItem then
         tooltip:SetLink(link)
-        if ZO_ItemTooltip_ClearCondition then ZO_ItemTooltip_ClearCondition(tooltip) end
-        if ZO_ItemTooltip_ClearCharges then ZO_ItemTooltip_ClearCharges(tooltip) end
+        ZO_ItemTooltip_ClearCondition(tooltip)
+        ZO_ItemTooltip_ClearCharges(tooltip)
     elseif skillTooltip then
         actionData:SetKeyboardTooltip(tooltip)
     elseif actionTooltip then
         tooltip:SetAction(slot.actionSlot, slot.category)
     else
-        AddTooltipLine(tooltip, slot.frame.tooltip, true)
+        AddTooltipLine(tooltip, tooltipText, true)
     end
     AddBuffDetails(tooltip, slot, now)
     if slot.key then
@@ -2137,7 +2225,7 @@ local function CreateIcon(parent, size, x, y, border, customCounters)
     local icon = Control(art, CT_TEXTURE, size - 4, size - 4, 2, 2)
     icon:SetDrawLayer(DL_CONTROLS)
     icon:SetDrawLevel(1)
-    local bevel = GeurtsSettingsMenu.BevelButton(art, ADDON)
+    local bevel = hud.settingsMenu.BevelButton(art, ADDON)
     bevel:SetDrawLayer(DL_CONTROLS)
     bevel:SetDrawLevel(0)
     SetThemedColor(bevel, COLORS.bevel)
@@ -2163,7 +2251,16 @@ local function CreateBuffs(parent, columns, size, width, x, y, isPlayerStrip, ro
     local slots = {}
     for index = 1, columns * (rows or 1) do
         local slot = CreateIcon(control, size, 0, 0, COLORS.border)
-        slot.tooltipSetting = targetDebuffs and "showTargetInfo" or (isPlayerStrip and "buffTooltips" or "groupBuffTooltips")
+        slot.tooltipSetting = targetDebuffs and "targetDebuffTooltips" or (isPlayerStrip and "buffTooltips" or "groupBuffTooltips")
+        if isPlayerStrip then
+            slot.frame:SetHandler("OnMouseUp", function(_, button, upInside)
+                if button == MOUSE_BUTTON_INDEX_LEFT and upInside and slot.effect and slot.effect.boon then
+                    CloseHoveredTooltip()
+                    hoveredSlot = nil
+                    hud.boons.Open()
+                end
+            end)
+        end
         slot.stacks = Label(slot.frame, size - 5, 10, 2, 1, 9, COLORS.gold, TEXT_ALIGN_LEFT, true)
         slot.frame:SetHidden(true)
         slots[index] = slot
@@ -2173,6 +2270,7 @@ local function CreateBuffs(parent, columns, size, width, x, y, isPlayerStrip, ro
 end
 
 local function BuffOrder(left, right)
+    if left.boon ~= right.boon then return left.boon end
     if left.priority ~= right.priority then return left.priority < right.priority end
     if left.ends == right.ends then return left.index < right.index end
     return left.ends < right.ends
@@ -2190,6 +2288,7 @@ local function AddBuff(effects, count, name, started, ending, stacks, icon, prio
     effect.icon, effect.index, effect.priority = icon, count, priority
     effect.duration = not permanent and started and ending - started or nil
     effect.abilityId, effect.artificialId, effect.castByPlayer, effect.recallCooldown, effect.harmful = nil, nil, nil, nil, nil
+    effect.boon, effect.missingBoon = false, false
     effects[count] = effect
     return count
 end
@@ -2202,9 +2301,7 @@ local function ReadBuffs(effects, unit, now, isPlayerStrip, targetDebuffs)
     if isPlayerStrip then
         showPermanent = settings.showPermanentBuffs
         mundus = {}
-        if settings.showPlayerBeneficialBuffs then
-            for _, index in ipairs({GetUnitActiveMundusStoneBuffIndices(unit)}) do mundus[index] = true end
-        end
+        for _, index in ipairs({GetUnitActiveMundusStoneBuffIndices(unit)}) do mundus[index] = true end
         plusName = GetAbilityName(ESO_PLUS_BUFF, PLAYER)
         if not plusName or plusName == "" then plusName = "ESO Plus" end
         recallName = GetAbilityName(RECALL_BUFF, PLAYER)
@@ -2244,6 +2341,7 @@ local function ReadBuffs(effects, unit, now, isPlayerStrip, targetDebuffs)
                 local effect = effects[count]
                 effect.abilityId, effect.castByPlayer = abilityId, castByPlayer
                 effect.harmful = targetDebuffs or priority == 0
+                effect.boon = isPlayerStrip and mundus[index] == true or false
                 hasESOPlus = hasESOPlus or isESOPlus
                 if isRecall then recallIndex = count end
             end
@@ -2251,6 +2349,10 @@ local function ReadBuffs(effects, unit, now, isPlayerStrip, targetDebuffs)
     end
 
     if isPlayerStrip then
+        if settings.showPlayerBeneficialBuffs and settings.showMundusBuffs and IsPlayerActivated() and not next(mundus) then
+            count = AddBuff(effects, count, "No Mundus Boon", 0, 0, 0, hud.boons.warningIcon, 1, now, true)
+            effects[count].boon, effects[count].missingBoon = true, true
+        end
         if settings.showArtificialPlayerEffects then
             local effectId = GetNextActiveArtificialEffectId()
             while effectId do
@@ -2294,19 +2396,52 @@ local function ReadBuffs(effects, unit, now, isPlayerStrip, targetDebuffs)
     local order = isPlayerStrip and settings.playerBuffOrder
     if order == "expiry" then
         table.sort(effects, function(left, right)
-            if left.ends == right.ends then return BuffOrder(left, right) end
+            if left.boon ~= right.boon or left.ends == right.ends then return BuffOrder(left, right) end
             return left.ends < right.ends
         end)
     elseif order == "name" then
         for _, effect in ipairs(effects) do effect.sortName = zo_strlower(effect.name) end
         table.sort(effects, function(left, right)
-            if left.sortName == right.sortName then return BuffOrder(left, right) end
+            if left.boon ~= right.boon or left.sortName == right.sortName then return BuffOrder(left, right) end
             return left.sortName < right.sortName
         end)
     else
         table.sort(effects, BuffOrder)
     end
     return count
+end
+
+function playerLayout:GamePanelValue(key, combatKey)
+    local editor = self.editor
+    return self.mode.Mix(editor:ProfileValue(false, key), editor:ProfileValue(true, combatKey or key, key), self.mode.progress)
+end
+
+function playerLayout:BuffBarWidth(strip, columns, shown, alignment, step)
+    local intervals = math.min(shown, columns) - 1
+    if intervals < 0 then
+        strip.visibleWidth, strip.widthFit = strip.width, 1
+        return step, strip.width
+    end
+    local widthScale = self:IsMode() and self:GamePanelValue("geurtsyBuffWidthPercent") / 100 or 1
+    local requestedWidth = (strip.size + intervals * step) * widthScale
+    local horizontalStep = intervals > 0 and math.max(strip.size, (requestedWidth - strip.size) / intervals) or step
+    local rowWidth = strip.size + intervals * horizontalStep
+    local anchorWidth = math.max(strip.width, rowWidth)
+    strip.visibleWidth = alignment == "center" and rowWidth or anchorWidth
+    strip.widthFit = math.min(1, requestedWidth / rowWidth)
+    return horizontalStep, anchorWidth
+end
+
+function playerLayout:PositionBuffSlots(strip, shown, columns, alignment, step, horizontalStep, anchorWidth)
+    local stripOffset = (strip.width - anchorWidth) / 2
+    for index = 1, shown do
+        local row = math.floor((index - 1) / columns)
+        local inRow = math.min(columns, shown - row * columns)
+        local freeWidth = anchorWidth - strip.size - (inRow - 1) * horizontalStep
+        local firstX = alignment == "right" and freeWidth or (alignment == "center" and freeWidth / 2 or 0)
+        local x = stripOffset + firstX + ((index - 1) % columns) * horizontalStep
+        AnchorControl(strip.slots[index].cell, TOPLEFT, strip.control, x, row * step)
+    end
 end
 
 local function UpdateBuffs(strip, unit, now, visible, isPlayerStrip)
@@ -2336,10 +2471,37 @@ local function UpdateBuffs(strip, unit, now, visible, isPlayerStrip)
     local showOverflow = not isPlayerStrip or settings.showPlayerBuffOverflow
     local showTimers, showStacks = settings.showGroupBuffTimers, settings.showGroupBuffStacks
     if isPlayerStrip then showTimers, showStacks = settings.showBuffTimers, settings.showBuffStacks end
-    if targetDebuffs then showTimers, showStacks = true, true end
-    local shown = math.min(count, limit, #strip.slots)
     local step = strip.size + BUFF_GAP
+    if targetDebuffs then
+        columns = math.max(1, math.min(columns, math.floor((strip.width + BUFF_GAP) / step)))
+        limit = math.min(columns, settings.targetDebuffLimit)
+        showTimers, showStacks = settings.targetDebuffTimers, settings.targetDebuffStacks
+        showOverflow = settings.targetDebuffOverflow
+        if settings.targetDebuffSource == "mine" then
+            local personal = strip.personalEffects or {}
+            local size = 0
+            for _, effect in ipairs(effects) do
+                if effect.castByPlayer then
+                    size = size + 1
+                    personal[size] = effect
+                end
+            end
+            for index = #personal, size + 1, -1 do personal[index] = nil end
+            strip.personalEffects = personal
+            effects, count = personal, size
+        end
+    end
+    local shown = math.min(count, limit, #strip.slots)
     local height = shown > 0 and math.ceil(shown / columns) * step - BUFF_GAP or 0
+    local horizontalStep, anchorWidth = step, strip.width
+    if isPlayerStrip then
+        horizontalStep, anchorWidth = playerLayout:BuffBarWidth(strip, columns, shown, alignment, step)
+        local row = strip.rowLayout or {}
+        row.shown, row.columns, row.alignment, row.step = shown, columns, alignment, step
+        row.naturalStep, row.naturalWidth, row.expandedWidth = horizontalStep, anchorWidth, nil
+        strip.rowLayout = row
+    end
+    playerLayout:PositionBuffSlots(strip, shown, columns, alignment, step, horizontalStep, anchorWidth)
     if strip.height ~= height then strip.control:SetHeight(math.max(1, height)) end
     strip.height = height
     local hasEffects = shown > 0
@@ -2353,12 +2515,7 @@ local function UpdateBuffs(strip, unit, now, visible, isPlayerStrip)
         slot.frame.tooltip = effect and effect.name or nil
         slot.effect = effect
         if effect then
-            local row = math.floor((index - 1) / columns)
-            local inRow = math.min(columns, shown - row * columns)
-            local freeWidth = strip.width - inRow * step + BUFF_GAP
-            local firstX = alignment == "right" and freeWidth or (alignment == "center" and freeWidth / 2 or 0)
-            AnchorControl(slot.cell, TOPLEFT, strip.control, firstX + ((index - 1) % columns) * step, row * step)
-            local overflow = showOverflow and index == shown and count > shown or false
+            local overflow = showOverflow and index == shown and count > shown and not effect.boon or false
             if slot.overflow ~= overflow then slot.icon:SetHidden(overflow) end
             slot.overflow = overflow
             local text, color, fontSize = "", COLORS.text, strip.size < 29 and 10 or 12
@@ -2388,6 +2545,7 @@ local function UpdateBuffs(strip, unit, now, visible, isPlayerStrip)
                     end
                     if isPlayerStrip and remaining <= settings.playerBuffExpiryWarning then color = COLORS.cooldownText end
                 end
+                if effect.missingBoon then border = COLORS.gold end
                 if effect.harmful then border = COLORS.red end
                 slot.stacks:SetText(hasTimer and stacks or "")
             end
@@ -2662,17 +2820,27 @@ function skillMotion.PositionTiles(row)
     local squareScale = math.min(1, widthRatio)
     local yPadding = math.max(0, size * (squareScale * maxScale - 1) / 2)
     local x = 0
+    local firstCenter, step
+    if row.frameContentWidth then
+        local firstScale = controlLayout[row.slots[1].frame].motionScale or 1
+        local lastScale = controlLayout[row.slots[SKILL_SLOTS].frame].motionScale or 1
+        local iconWidth = size * squareScale / widthRatio
+        firstCenter = iconWidth * firstScale / 2
+        local lastCenter = row.frameContentWidth - iconWidth * lastScale / 2
+        step = (lastCenter - firstCenter) / (SKILL_SLOTS - 1)
+    end
     for index, slot in ipairs(row.slots) do
         if index == SKILL_SLOTS then x = x + SKILL_SLOT_GAP end
         local scale = controlLayout[slot.frame].motionScale or 1
         local xPadding = math.max(0, size * (squareScale * scale / widthRatio - 1) / 2)
-        AnchorControl(slot.cell, TOPLEFT, row.control, x + xPadding, yPadding)
-        AnchorControl(slot.key, TOPLEFT, row.control, x + xPadding - 2, size + 2 * yPadding)
+        local slotX = firstCenter and firstCenter + (index - 1) * step - size / 2 or x + xPadding
+        AnchorControl(slot.cell, TOPLEFT, row.control, slotX, yPadding)
+        AnchorControl(slot.key, TOPLEFT, row.control, slotX - 2, size + 2 * yPadding)
         x = x + size + 2 * xPadding + gap
     end
     row.width = x - gap
     row.height = size + row.keyHeight + 2 * yPadding
-    SetLayoutWidth(row.control, row.width)
+    SetLayoutWidth(row.control, row.frameContentWidth or row.width)
     row.control:SetHeight(row.height)
     row.layoutKeyHeight, row.layoutWidthRatio, row.layoutMatrix = row.keyHeight, widthRatio, isMatrix
 end
@@ -2785,7 +2953,7 @@ function skillMotion.CreateFloat()
     local background = Backdrop(frame, floats.width, floats.height, 0, 0, COLORS.panel, COLORS.border)
     local art = Control(frame, CT_CONTROL, 34, 34, 7, 8)
     local icon = Control(art, CT_TEXTURE, 32, 32, 1, 1)
-    SetThemedColor(GeurtsSettingsMenu.BevelButton(art, ADDON), COLORS.bevel)
+    SetThemedColor(hud.settingsMenu.BevelButton(art, ADDON), COLORS.bevel)
     local keyBadge = Backdrop(frame, 76, 27, floats.width - 83, 4, COLORS.floatHotkeyBackground, COLORS.border)
     keyBadge:SetDrawLayer(DL_CONTROLS)
     local key = Label(keyBadge, 62, 27, 7, 0, 22, COLORS.floatHotkey, TEXT_ALIGN_CENTER, true)
@@ -2900,7 +3068,16 @@ function skillMotion.FloatExpiry(category, actionSlot, state, now, activeBar)
     if not playerLayout:ShowsForCombat(settings.skillExpiryCombatVisibility) then return end
     local floats = skillMotion.floats
     local source = floats.sources[state.actionId]
+    local duration = state.duration
     if source and GetSlotBoundId(source.slot, source.category) == state.actionId then
+        local castSlots = skillMotion.states[source.category]
+        local castState = castSlots and castSlots[source.slot]
+        if castState and castState.active and castState.actionId == state.actionId then
+            -- An ability on both bars can report different timers. Follow the bar that cast it.
+            if (source.category ~= category or source.slot ~= actionSlot)
+                and (GetActionSlotEffectTimeRemaining(source.slot, source.category) or 0) > 0 then return end
+            duration = castState.duration or duration
+        end
         category, actionSlot = source.category, source.slot
     end
     local active = category == activeBar
@@ -2921,7 +3098,7 @@ function skillMotion.FloatExpiry(category, actionSlot, state, now, activeBar)
     floats.pending[#floats.pending + 1] = {
         abilityId = state.actionId, endedAt = now, active = active, category = category,
         name = name and name ~= "" and name or "Ability", key = key and key ~= "" and key or "Unbound",
-        bar = bar, duration = state.duration, icon = GetSlotTexture(actionSlot, category),
+        bar = bar, duration = duration, icon = GetSlotTexture(actionSlot, category),
     }
     skillMotion.AdvanceFloats()
     if not floats.running then
@@ -3030,14 +3207,14 @@ local function UpdateSkillRow(row, category, activeBar, keyHeight, now)
     skillMotion.AdvanceRow(row, now)
 end
 
-function GeurtsWoodlandHUD_SelectQuickslot(index)
+function hud.SelectQuickslot(index)
     if not ticking or not (settings.showQuickslots or playerLayout:IsMode())
         or not IsSlotUsed(index, QUICKSLOT_CATEGORY) then return end
     if GetCurrentQuickslot() ~= index then SetCurrentQuickslot(index) end
 end
 
 local function CreateQuickslots(parent)
-    local smallSize, activeSize, gap = 34, 48, 4
+    local smallSize, activeSize, gap = 40, 54, 4
     local quickWidth = QUICK_SLOTS * smallSize + (QUICK_SLOTS - 1) * gap
     local width = quickWidth + QUICK_GAP + activeSize
     local control = Control(parent, CT_CONTROL, width, activeSize, 0, 0)
@@ -3053,6 +3230,9 @@ local function CreateQuickslots(parent)
         keyBackground:SetDrawLayer(DL_CONTROLS)
         slot.key:SetDrawLayer(DL_TEXT)
         slot.keyBackground = keyBackground
+        matrix.AddButtonHover(slot.frame, function()
+            return not settings.lockQuickslotAssignments or IsSlotUsed(index, QUICKSLOT_CATEGORY)
+        end)
         slot.frame.geurtsHandlesRightClick = true
         slot.frame:SetHandler("OnMouseDown", function(_, button)
             if button == MOUSE_BUTTON_INDEX_LEFT then slot.quickslotClick = true end
@@ -3070,21 +3250,26 @@ local function CreateQuickslots(parent)
                 if settings.lockQuickslotAssignments then return end
                 CloseHoveredTooltip()
                 hoveredSlot = nil
-                GeurtsWoodlandQuickslotPicker:Open(wheelSlot, QUICKSLOT_BINDING_PREFIX .. wheelSlot)
+                hud.quickslotPicker:Open(wheelSlot, QUICKSLOT_BINDING_PREFIX .. wheelSlot)
             elseif button == MOUSE_BUTTON_INDEX_LEFT then
-                GeurtsWoodlandHUD_SelectQuickslot(wheelSlot)
+                hud.SelectQuickslot(wheelSlot)
             end
         end)
         slots[index] = slot
     end
-    GeurtsWoodlandQuickslotDrag:Attach(control, slots, function()
+    hud.quickslotDrag:Attach(control, slots, function()
         CloseHoveredTooltip()
         hoveredSlot = nil
-        GeurtsWoodlandQuickslotPicker:Close()
+        hud.quickslotPicker:Close()
     end, function() return not settings.lockQuickslotAssignments and settings.allowQuickslotDrag end)
     local active = CreateIcon(control, activeSize, quickWidth + QUICK_GAP, 0, COLORS.gold)
     active.tooltipSetting = "quickslotTooltips"
     active.key = Label(active.frame, activeSize - 5, 17, 3, 1, 14, COLORS.text, nil, true, true)
+    active.key:SetDrawLayer(DL_TEXT)
+    matrix.AddButtonHover(active.frame, function()
+        local wheelSlot = GetCurrentQuickslot()
+        return not settings.lockQuickslotAssignments and wheelSlot and wheelSlot > 0 or false
+    end)
     active.frame.geurtsHandlesRightClick = true
     active.frame:SetHandler("OnMouseUp", function(_, button, upInside)
         local wheelSlot = GetCurrentQuickslot()
@@ -3092,7 +3277,7 @@ local function CreateQuickslots(parent)
             (button == MOUSE_BUTTON_INDEX_LEFT and not IsSlotUsed(wheelSlot, QUICKSLOT_CATEGORY))) then
             CloseHoveredTooltip()
             hoveredSlot = nil
-            GeurtsWoodlandQuickslotPicker:Open(wheelSlot, QUICKSLOT_BINDING_PREFIX .. wheelSlot)
+            hud.quickslotPicker:Open(wheelSlot, QUICKSLOT_BINDING_PREFIX .. wheelSlot)
         end
     end)
     return { control = control, slots = slots, active = active, height = activeSize, wheelWidth = quickWidth }
@@ -3114,9 +3299,9 @@ local function RefreshQuickslotBindings()
     playerLayout.trace.Sample("quickslot-bindings", "bandits-order", useBanditsOrder, "show-hotkeys", settings.showQuickslotHotkeys)
     for index, slot in ipairs(quickslots.slots) do
         local wheelSlot = useBanditsOrder and BANDITS_QUICKSLOT_ORDER[index] or index
-        local binding, full = GeurtsWoodlandQuickslotPicker:GetTileBinding(QUICKSLOT_BINDING_PREFIX .. wheelSlot)
+        local binding, full = hud.quickslotPicker:GetTileBinding(QUICKSLOT_BINDING_PREFIX .. wheelSlot)
         if not binding and banditsBindings[index] then
-            binding, full = GeurtsWoodlandQuickslotPicker:GetTileBinding("BUI_QUICKSLOT_" .. index)
+            binding, full = hud.quickslotPicker:GetTileBinding("BUI_QUICKSLOT_" .. index)
         end
         slot.wheelSlot = wheelSlot
         slot.binding = full
@@ -3211,9 +3396,14 @@ local function ReadPower(unit, power)
     return current or 0, effective and effective > 0 and effective or (maximum or 0)
 end
 
+function playerLayout.ReadShieldValues(unit)
+    local amount, maximum = GetUnitAttributeVisualizerEffectInfo(unit, ATTRIBUTE_VISUAL_POWER_SHIELDING,
+        STAT_MITIGATION, ATTRIBUTE_HEALTH, POWER_HEALTH)
+    return amount or 0, maximum or 0
+end
+
 local function ReadShield(unit)
-    return GetUnitAttributeVisualizerEffectInfo(unit, ATTRIBUTE_VISUAL_POWER_SHIELDING,
-        STAT_MITIGATION, ATTRIBUTE_HEALTH, POWER_HEALTH) or 0
+    return (playerLayout.ReadShieldValues(unit))
 end
 
 local function SetShield(display, amount, maximum)
@@ -3233,6 +3423,20 @@ local function Experience(level)
         return GetPlayerChampionXP(), GetNumChampionXPInChampionPoint(points), string.format("CP %d XP", points)
     end
     return GetUnitXP(PLAYER), GetNumExperiencePointsInLevel(level), string.format("Lv. %d XP", level)
+end
+
+function playerLayout.AttributeTooltip()
+    local lines = {"Attributes", "Current / Maximum"}
+    local function AddReadout(name, current, maximum)
+        lines[#lines + 1] = name .. "  " .. NumberText(current) .. " / " .. NumberText(maximum)
+    end
+    AddReadout("Health", ReadPower(PLAYER, POWER_HEALTH))
+    AddReadout("Magicka", ReadPower(PLAYER, POWER_MAGICKA))
+    AddReadout("Stamina", ReadPower(PLAYER, POWER_STAMINA))
+    AddReadout("Shield", playerLayout.ReadShieldValues(PLAYER))
+    AddReadout("XP", Experience(GetUnitLevel(PLAYER)))
+    if IsMounted() then AddReadout("Mount Stamina", ReadPower(PLAYER, POWER_MOUNT)) end
+    return table.concat(lines, "\n")
 end
 
 function alertResize.DrawResource(resource, ratio)
@@ -3304,7 +3508,6 @@ local function UpdateAttributes(view, level, now, previewHealth)
     local mounted = mode and playerLayout.mode.target == 0 and IsMounted()
     local showShield = mode or settings.showPlayerShield
     local showXP = mode or settings.showXP
-    local showProgress = mode or settings.showXPProgress
     local showMount = not mode and settings.showMountStamina
     if not mode then
         view.shield.control:SetHidden(not showShield)
@@ -3322,7 +3525,8 @@ local function UpdateAttributes(view, level, now, previewHealth)
         local caption = mounted and "Mount Stamina" or "Stamina"
         local title = view.primary[3].title
         matrix.Caption(title, caption)
-        SetLayoutWidth(title, RESOURCE_SIDE_WIDTH - (mounted and 32 or 44))
+        local width = controlLayout[view.primary[3].control].width
+        SetLayoutWidth(title, math.max(1, width - (mounted and 32 or 44)))
         view.showingMount = mounted
     end
     local healthRatio, magickaRatio, staminaRatio
@@ -3336,10 +3540,11 @@ local function UpdateAttributes(view, level, now, previewHealth)
             current, maximum = ReadPower(PLAYER, power)
         end
         local ratio = Ratio(current, maximum)
-        resource.value:SetText(NumberText(current))
+        local isStamina = resource.power == POWER_STAMINA
+        resource.value:SetText(isStamina and (maximum > 0 and PercentText(ratio) or "–") or NumberText(current))
         local detail = ""
         if settings.attributeMax then detail = "Max " .. NumberText(maximum) end
-        if settings.attributePercent then
+        if settings.attributePercent and not isStamina then
             detail = detail == "" and PercentText(ratio) or detail .. "  ·  " .. PercentText(ratio)
         end
         resource.detail:SetText(detail)
@@ -3370,8 +3575,6 @@ local function UpdateAttributes(view, level, now, previewHealth)
         local hasGoal = maximum and maximum > 0
         view.xp.title:SetText(activePalette == THEMES.matrix and title:upper() or title)
         view.xp.value:SetText(hasGoal and PercentText(xpRatio) or "–")
-        view.xp.progress:SetHidden(not showProgress)
-        view.xp.progress:SetText(hasGoal and (NumberText(experience) .. " / " .. NumberText(maximum)) or "")
         SetMeter(view.xp.meter, xpRatio, unpack(ThemeColor(COLORS.xp)))
     end
 
@@ -3387,12 +3590,12 @@ local function UpdateAttributes(view, level, now, previewHealth)
         SetMeter(view.mount.meter, mountRatio, unpack(ThemeColor(COLORS.mount)))
     end
     local height = 42
-    if showXP and showProgress then
+    if showXP then
         height = RESOURCE_PANEL_HEIGHT + (activePalette == THEMES.matrix and 5 or 0)
     elseif showShield or showXP or showMount then
         height = activePalette == THEMES.matrix and 71 or 68
     end
-    return height, healthRatio, magickaRatio, staminaRatio
+    return height * playerLayout.attributeHeightScale, healthRatio, magickaRatio, staminaRatio
 end
 
 function groupActions.RemovalMode()
@@ -3465,13 +3668,13 @@ end
 
 function groupActions.Create(details)
     local action = {}
-    action.button, action.label = CreateHudButton(details, 84, 18, 116, 14, function()
+    action.button, action.label = CreateHudButton(details, 90, 24, 110, 14, function()
         groupActions.Activate(action)
     end)
     action.button:SetHidden(true)
 
     local travelLabel
-    action.travelButton, travelLabel = CreateHudButton(details, 58, 18, 142, 14, function()
+    action.travelButton, travelLabel = CreateHudButton(details, 64, 24, 136, 14, function()
         if playerLayout:IsMode() and playerLayout.mode.target == 1 then return end
         local target = groupActions.TravelTarget(action.tag, GetLocalPlayerGroupUnitTag())
         if target and target == action.travelTarget then
@@ -3501,9 +3704,9 @@ function groupActions.Update(row, tag, mode, ownTag, character, account)
     action.label:SetText(mode or "")
     action.travelButton:SetHidden(not travelTarget)
 
-    local roleWidth = mode and 112 or 200
+    local roleWidth = mode and 106 or 200
     if travelTarget then
-        local travelX = mode and 54 or 142
+        local travelX = mode and 42 or 136
         AnchorControl(action.travelButton, TOPLEFT, row.details, travelX, 14)
         roleWidth = travelX - 4
     end
@@ -3514,19 +3717,25 @@ function groupLayout.ShieldSpace()
     return settings.showGroupShield and 22 or 0
 end
 
-function groupLayout.CardHeight(action)
-    if action and playerLayout:IsMode() then
+function groupLayout.CardHeight(mode)
+    if mode then
         return playerLayout.mode.Mix(groupLayout.explorationHeight, groupLayout.combatHeight, playerLayout.mode.progress)
     end
-    local showRoleRow = settings.showGroupRoles or action and (action.mode or action.travelTarget)
-    return GROUP_CARD_HEIGHT + groupLayout.ShieldSpace() + (showRoleRow and 16 or 0)
+    local showActions = settings.showGroupTravel or settings.showGroupManagement
+    local detailSpace = showActions and 24 or (settings.showGroupRoles and 16 or 0)
+    local partyHeight = GROUP_CARD_HEIGHT + groupLayout.ShieldSpace() + detailSpace
+    return math.max(partyHeight, settings.showCompanion and settings.showCompanionShield and 74 or 52)
 end
 
-function groupLayout.PositionBuffStrip(strip, card, below)
-    if strip.height == 0 then return 0 end
-    local y = below or 22
-    if controlLayout[strip.control].y ~= y then AnchorControl(strip.control, TOPLEFT, card, 8, y) end
-    return below and strip.height + 6 or 0
+function groupLayout.PositionBuffStrip(strip, card, top, showBuffs)
+    if controlLayout[strip.control].y ~= top then
+        AnchorControl(strip.control, TOPLEFT, card, 8, top)
+    end
+    return showBuffs and groupLayout.buffSize + 6 or 0
+end
+
+function groupLayout.ShowPartyBuffRow()
+    return settings.showGroupBuffs or settings.showCompanion and settings.showCompanionBuffs
 end
 
 function groupLayout.FramePadding()
@@ -3542,21 +3751,29 @@ function groupLayout.PadFrame(background, card)
     if bounds.x ~= -x or bounds.y ~= -y then AnchorControl(background, TOPLEFT, card, -x, -y) end
 end
 
+function groupLayout.CreateMeter(parent, height, x, y, isShield, width)
+    local meter = CreateMeter(parent, width or 200, height, x, y, nil, nil, true)
+    if isShield then meter.flat.track:SetCenterColor(0.14, 0.22, 0.32, 1) end
+    return meter
+end
+
+function groupLayout.SetHealth(meter, ratio)
+    SetMeter(meter, ratio, unpack(ThemeColor(COLORS.green)))
+end
+
 function groupLayout.CreateCombatMeters(card)
-    local control = Control(card, CT_CONTROL, 200, 47, 8, 58)
-    local shield = CreateMeter(control, 200, 10, 0, 37, "gradient")
-    shield.flat.track:SetCenterColor(0.14, 0.22, 0.32, 1)
-    local healthTitle = Label(control, 70, 13, 0, 0, 12, COLORS.green, nil, true)
-    healthTitle:SetText("Health")
-    local shieldTitle = Label(control, 70, 13, 0, 24, 12, COLORS.shield, nil, true)
-    shieldTitle:SetText("Shield")
-    local healthValue = Label(control, 126, 13, 74, 0, 12, COLORS.text, TEXT_ALIGN_RIGHT, true)
-    local shieldValue = Label(control, 126, 13, 74, 24, 12, COLORS.text, TEXT_ALIGN_RIGHT, true)
+    local width, readoutWidth, gap = 200, 56, 5
+    local healthHeight, shieldHeight, shieldY = 14, 12, 20
+    local meterWidth = width - readoutWidth - gap
+    local readoutX = width - readoutWidth
+    local control = Control(card, CT_CONTROL, width, groupLayout.combatMetersHeight, 8, groupLayout.combatMetersTop)
     control:SetHidden(true)
     return {
-        control = control, healthValue = healthValue,
-        health = CreateMeter(control, 200, 11, 0, 13, "gradient"),
-        shield = {value = shieldValue, meter = shield},
+        control = control,
+        health = groupLayout.CreateMeter(control, healthHeight, 0, 0, false, meterWidth),
+        shield = groupLayout.CreateMeter(control, shieldHeight, 0, shieldY, true, meterWidth),
+        healthValue = Label(control, readoutWidth, healthHeight, readoutX, 0, 12, COLORS.text, TEXT_ALIGN_RIGHT, true, true),
+        shieldValue = Label(control, readoutWidth, shieldHeight, readoutX, shieldY, 12, COLORS.text, TEXT_ALIGN_RIGHT, true, true),
     }
 end
 
@@ -3586,33 +3803,31 @@ end
 function groupLayout.FadeModeContent(row)
     if not row or not row.combatMeters then return end
     local progress = playerLayout.mode.progress
-    local combatStart = row.playerDetails and 0.45 or 0.6
+    local detailAlpha = 1 - alertResize.Ease(Clamp(progress / 0.45, 0, 1))
+    local combatStart = row.playerDetails and 0.45 or groupLayout.companionMeterFadeStart
     local combatAlpha = alertResize.Ease(Clamp((progress - combatStart) / (1 - combatStart), 0, 1))
     local meters = row.combatMeters.control
     meters:SetHidden(combatAlpha == 0)
     meters:SetAlpha(combatAlpha)
-    if not row.playerDetails and combatAlpha > 0 then
-        local metersY = row.contentHeight - 52
-        if controlLayout[meters].y ~= metersY then AnchorControl(meters, TOPLEFT, row.control, 8, metersY) end
+    if row.label then
+        row.label:SetHidden(detailAlpha == 0)
+        row.label:SetAlpha(detailAlpha)
+        local nameTop = playerLayout.mode.Mix(activePalette == THEMES.matrix and 17 or 4, 6, progress)
+        if controlLayout[row.name].y ~= nameTop then AnchorControl(row.name, TOPLEFT, row.control, 8, nameTop) end
     end
     if row.playerDetails then
-        local detailAlpha = 1 - alertResize.Ease(Clamp(progress / 0.45, 0, 1))
         local details = row.playerDetails.control
         details:SetHidden(detailAlpha == 0)
         details:SetAlpha(detailAlpha)
-        row.className:SetHidden(combatAlpha == 0)
-        row.className:SetAlpha(combatAlpha)
-        row.roleName:SetHidden(combatAlpha == 0)
-        row.roleName:SetAlpha(combatAlpha)
 
         local action = row.action
         local actionY = row.contentHeight - (row.detailsAt or 25) - 24
-        local travelX = action.mode and 54 or 142
+        local travelX = action.mode and 42 or 136
         local travelBounds, buttonBounds = controlLayout[action.travelButton], controlLayout[action.button]
         if travelBounds.x ~= travelX or travelBounds.y ~= actionY then
             AnchorControl(action.travelButton, TOPLEFT, row.details, travelX, actionY)
         end
-        if buttonBounds.y ~= actionY then AnchorControl(action.button, TOPLEFT, row.details, 116, actionY) end
+        if buttonBounds.y ~= actionY then AnchorControl(action.button, TOPLEFT, row.details, 110, actionY) end
         action.button:SetAlpha(detailAlpha)
         action.travelButton:SetAlpha(detailAlpha)
         action.button:SetHidden(detailAlpha == 0 or not action.mode)
@@ -3620,14 +3835,15 @@ function groupLayout.FadeModeContent(row)
     end
 end
 
-function groupLayout.UpdateCombatMeters(row, unit, current, maximum, status)
+function groupLayout.UpdateCombatMeters(row, unit, current, maximum)
     local meters = row.combatMeters
-    local ratio = Ratio(current, maximum)
-    local percent = NumberText(math.floor(ratio * 100 + 0.5)) .. " percent"
-    meters.healthValue:SetText(unit and (NumberText(current) .. "  " .. percent) or status)
-    SetMeter(meters.health, ratio, HealthColor(ratio))
-    SetShield(meters.shield, unit and ReadShield(unit) or nil, maximum)
-    if not unit then meters.shield.value:SetText("Unavailable") end
+    local available = unit and maximum and maximum > 0
+    local healthRatio = Ratio(current, maximum)
+    local shieldAmount = available and ReadShield(unit)
+    groupLayout.SetHealth(meters.health, healthRatio)
+    SetMeter(meters.shield, Ratio(shieldAmount, maximum), unpack(COLORS.shield))
+    meters.healthValue:SetText(available and PercentText(healthRatio) or "–")
+    meters.shieldValue:SetText(available and NumberText(shieldAmount) or "–")
     groupLayout.FadeModeContent(row)
 end
 
@@ -3638,6 +3854,7 @@ function groupLayout.SetRowMode(row, mode)
     row.health.track.control:SetHidden(mode)
     row.shield.control:SetHidden(mode or not settings.showGroupShield)
     row.maximum:SetHidden(mode)
+    row.className:SetHidden(mode)
     SetLayoutWidth(row.name, mode and 200 or 147)
     SetLayoutWidth(row.className, mode and 200 or 114)
     AnchorControl(row.name, TOPLEFT, row.card, 8, mode and 6 or 4)
@@ -3655,17 +3872,14 @@ function groupLayout.SetRowMode(row, mode)
     elseif not mode and row.combatMeters then
         row.combatMeters.control:SetHidden(true)
         row.playerDetails.control:SetHidden(true)
-        row.className:SetHidden(false)
-        row.className:SetAlpha(1)
-        row.roleName:SetAlpha(1)
     end
     if not mode and action then
         action.button:SetAlpha(1)
         action.travelButton:SetAlpha(1)
         action.button:SetHidden(not action.mode)
         action.travelButton:SetHidden(not action.travelTarget)
-        local travelX = action.mode and 54 or 142
-        AnchorControl(action.button, TOPLEFT, row.details, 116, 14)
+        local travelX = action.mode and 42 or 136
+        AnchorControl(action.button, TOPLEFT, row.details, 110, 14)
         AnchorControl(action.travelButton, TOPLEFT, row.details, travelX, 14)
         SetLayoutWidth(row.roleName, action.travelTarget and travelX - 4 or (action.mode and 112 or 200))
     end
@@ -3680,17 +3894,17 @@ local function CreateGroupRow(parent)
     local name = Label(card, 147, 17, 8, 4, 13, COLORS.text, nil, true)
     AttachHudTooltip({ frame = name, tooltipSetting = "showGroupRoles", showInGeurtsyMode = true })
     local percent = Label(card, 54, 17, 154, 4, 11, COLORS.text, TEXT_ALIGN_RIGHT)
-    local buffs = CreateBuffs(card, 7, 23, 200, 8, 22)
-    local health = CreateMeter(card, 200, 7, 8, 49)
-    local shieldControl = Control(card, CT_CONTROL, 200, 21, 8, 58)
+    local buffs = CreateBuffs(card, 7, groupLayout.buffSize, 200, 8, height)
+    local health = groupLayout.CreateMeter(card, 7, 8, 22)
+    local shieldControl = Control(card, CT_CONTROL, 200, 21, 8, 31)
     local shieldTitle = Label(shieldControl, 38, 14, 0, 6, 10, COLORS.muted)
     shieldTitle:SetText("Shield")
     local shield = {
         control = shieldControl,
         value = Label(shieldControl, 54, 14, 146, 6, 11, COLORS.text, TEXT_ALIGN_RIGHT),
-        meter = CreateMeter(shieldControl, 200, 5, 0, 0),
+        meter = groupLayout.CreateMeter(shieldControl, 5, 0, 0, true),
     }
-    local detailsY = 57 + groupLayout.ShieldSpace()
+    local detailsY = 30 + groupLayout.ShieldSpace()
     local details = Control(card, CT_CONTROL, 200, height - detailsY, 8, detailsY)
     local className = Label(details, 114, 14, 0, 0, 11, COLORS.gold, TEXT_ALIGN_LEFT, true)
     local maximum = Label(details, 82, 14, 118, 0, 11, COLORS.muted, TEXT_ALIGN_RIGHT)
@@ -3722,7 +3936,7 @@ function indicatorLayout.target:Create()
     local background = Backdrop(panel, width, height, 0, 0, COLORS.panel, COLORS.border)
     background:ClearAnchors()
     background:SetAnchorFill(panel)
-    matrix.RoundPanel(background)
+    matrix.RoundPanel(background, nil, nil, 0.20)
 
     self.control, self.width = panel, width
     self.name = Label(panel, contentWidth - healthWidth - 12, 20, padding, 8, 14, COLORS.text, nil, true, true)
@@ -3730,7 +3944,7 @@ function indicatorLayout.target:Create()
     AnchorControl(self.health, TOPRIGHT, panel, -padding, 8)
     self.percent = Label(panel, self.percentWidth, 16, 0, 0, 12, COLORS.text, TEXT_ALIGN_RIGHT, true, true)
     AnchorControl(self.percent, TOPRIGHT, panel, -padding, 28)
-    self.meter = CreateMeter(panel, contentWidth - self.percentWidth - 6, 8, padding, 32, "flat")
+    self.meter = CreateMeter(panel, contentWidth - self.percentWidth - 6, 8, padding, 32, nil, nil, true)
     local track = self.meter.track.control
     self.shield = matrix.Solid(track, DL_OVERLAY, unpack(COLORS.shield))
     self.shield:SetAnchor(TOPLEFT, track, TOPLEFT, 1, 1)
@@ -3753,19 +3967,47 @@ function indicatorLayout.target:ApplyLayout()
     local panel, upkeep = self.control, indicators.control
     local mode = playerLayout:IsMode()
     local combatProgress = mode and playerLayout.mode.progress or (playerLayout.inCombat and 1 or 0)
-    local combatTop = mode and 0 or self.combatTop
-    local upkeepGap = mode and playerLayout.panels:PanelGap() or self.upkeepGap
-    local scale = upkeep:GetScale() * (1 + 0.20 * combatProgress)
+    local _, insetY = playerLayout.HudEdgeInset()
+    local combatTop = mode and insetY or self.combatTop
+    local upkeepGap = mode and insetY or self.upkeepGap
+    local growth = 1 + settings.targetCombatGrowth / 100 * combatProgress
+    local scale = (mode and indicators.preferredScale or upkeep:GetScale()) * growth
+    local width = math.max(190, math.floor(indicators.width * settings.targetWidthPercent / 100 + 0.5))
+    if mode then
+        local editor = playerLayout.editor
+        local baseHeight = self.naturalHeight or self.baseHeight * indicatorLayout.HeightScale()
+        local defaultWidth = indicators.naturalWidth * settings.targetWidthPercent / 100 * growth
+        local desiredWidth = Clamp(editor:Get("targetWidth", true, defaultWidth),
+            math.min(200, root:GetWidth() * 0.2), root:GetWidth() * 0.8)
+        local desiredHeight = Clamp(editor:Get("targetHeight", false, baseHeight * scale), 28,
+            math.max(28, root:GetHeight() * 0.25))
+        scale = math.min(scale, desiredHeight / baseHeight, desiredWidth / 190)
+        width = desiredWidth / scale
+        self.dockedHeight = desiredHeight / scale
+        panel:SetHeight(self.dockedHeight)
+    else
+        self.dockedHeight = nil
+    end
     if panel:GetScale() ~= scale then panel:SetScale(scale) end
-
-    local width = indicators.width
-    if self.width ~= width then
-        self.width = width
+    local showNumbers = settings.targetHealthReadout == "numbers" or settings.targetHealthReadout == "both"
+    local showPercent = settings.targetHealthReadout == "percent" or settings.targetHealthReadout == "both"
+    local layoutChanged = not self.displayHealthWidth or self.width ~= width or self.showNumbers ~= showNumbers
+        or self.showPercent ~= showPercent or self.showMeter ~= settings.targetShowHealthBar
+    if layoutChanged then
+        self.width, self.showNumbers, self.showPercent, self.showMeter = width, showNumbers, showPercent, settings.targetShowHealthBar
         local contentWidth = width - 2 * self.padding
-        local meterWidth = contentWidth - self.percentWidth - 6
+        self.displayHealthWidth = math.min(self.healthWidth, math.floor(contentWidth * 0.48))
+        local meterWidth = contentWidth - (showPercent and self.percentWidth + 6 or 0)
         panel:SetWidth(width)
-        self.name:SetWidth(contentWidth - self.healthWidth - 12)
+        self.name:SetWidth(contentWidth - (showNumbers and self.displayHealthWidth + 12 or 0))
+        self.health:SetWidth(self.displayHealthWidth)
+        self.shieldValue:SetWidth(self.displayHealthWidth)
+        self.health:SetHidden(not showNumbers)
+        self.percent:SetHidden(not showPercent)
+        self.meter.track.control:SetHidden(not self.showMeter)
         playerLayout.ResizeMeter(self.meter, meterWidth)
+        self.headerHeight = (self.showMeter or showPercent) and self.baseHeight or self.baseHeight - 17
+        self.heightScale = nil
         self.debuffs.width = contentWidth
         self.debuffs.control:SetWidth(contentWidth)
         self.lastTargetLabel:SetWidth(contentWidth)
@@ -3773,7 +4015,7 @@ function indicatorLayout.target:ApplyLayout()
     end
 
     local parent, relativePoint, x, y = root, TOP, 0, combatTop
-    if combatProgress == 0 then
+    if combatProgress == 0 or playerLayout.editor.active then
         parent, relativePoint, y = upkeep, BOTTOM, upkeepGap
     elseif combatProgress < 1 then
         local top = upkeep:GetBottom() - root:GetTop() + upkeepGap
@@ -3786,12 +4028,28 @@ function indicatorLayout.target:ApplyLayout()
     end
 end
 
+function indicatorLayout.target:Accepts(reaction, isPlayer)
+    local filter = settings.targetInfoFilter
+    return filter == "all"
+        or filter == "hostile" and reaction == UNIT_REACTION_HOSTILE
+        or filter == "threats" and (reaction == UNIT_REACTION_HOSTILE or reaction == UNIT_REACTION_NEUTRAL)
+        or filter == "players" and isPlayer
+        or filter == "npcs" and not isPlayer
+end
+
+function indicatorLayout.target:Forget()
+    self.hasLiveTarget = false
+    if not self.lastTarget then return end
+    self.lastTarget, self.detailsWidth = nil, nil
+    if self.debuffs then self.debuffs.effects, self.debuffs.personalEffects = {}, nil end
+end
+
 function indicatorLayout.target:ReadDetails(target)
     local unit = self.unitTag
     local reaction = GetUnitReaction(unit)
     local enemy = reaction == UNIT_REACTION_HOSTILE or reaction == UNIT_REACTION_NEUTRAL
     local isPlayer = IsUnitPlayer(unit)
-    target.reaction = reaction
+    target.reaction, target.isPlayer = reaction, isPlayer
     target.difficulty = enemy and not isPlayer and self.difficulties[GetUnitDifficulty(unit)] or nil
     target.identity, target.title, target.targetName = "", "", ""
     if isPlayer then
@@ -3813,7 +4071,7 @@ end
 
 function indicatorLayout.target:UpdateDetails(hasTarget, now, refreshDebuffs)
     local target = self.lastTarget
-    local shield = target and target.shield or 0
+    local shield = settings.targetShowShield and target and target.shield or 0
     local heightScale = indicatorLayout.HeightScale()
     local heightChanged = self.heightScale ~= heightScale
     if not refreshDebuffs and not heightChanged and self.hasTarget == hasTarget and self.shieldAmount == shield
@@ -3833,21 +4091,23 @@ function indicatorLayout.target:UpdateDetails(hasTarget, now, refreshDebuffs)
         AnchorControl(self.health, TOPRIGHT, panel, -self.padding, 8 * heightScale)
         AnchorControl(self.percent, TOPRIGHT, panel, -self.padding, 28 * heightScale)
         AnchorControl(self.meter.track.control, TOPLEFT, panel, self.padding, 32 * heightScale)
-        AnchorControl(self.reaction, TOPLEFT, panel, self.padding, (self.baseHeight - 4) * heightScale)
-        AnchorControl(self.shieldValue, TOPRIGHT, panel, -self.padding, (self.baseHeight - 4) * heightScale)
+        AnchorControl(self.reaction, TOPLEFT, panel, self.padding, (self.headerHeight - 4) * heightScale)
+        AnchorControl(self.shieldValue, TOPRIGHT, panel, -self.padding, (self.headerHeight - 4) * heightScale)
         self.debuffs.control:SetScale(heightScale)
     end
     local disposition = target and self.reactions[target.reaction]
-    local reactionText = disposition and disposition[1] or ""
-    if target and target.difficulty then reactionText = reactionText .. "  ·  " .. target.difficulty end
+    local reactionText = settings.targetShowReaction and disposition and disposition[1] or ""
+    if settings.targetShowDifficulty and target and target.difficulty then
+        reactionText = reactionText ~= "" and (reactionText .. "  ·  " .. target.difficulty) or target.difficulty
+    end
     local shieldText = shield > 0 and ("Shield " .. NumberText(shield)) or ""
     local width = self.width - 2 * self.padding
-    self.reaction:SetWidth(shield > 0 and width - self.healthWidth - 8 or width)
+    self.reaction:SetWidth(shield > 0 and width - self.displayHealthWidth - 8 or width)
     SetThemedColor(self.reaction, disposition and COLORS[disposition[2]] or COLORS.muted)
     self.reaction:SetText(reactionText)
     self.shieldValue:SetText(shieldText)
 
-    local y = self.baseHeight - 4
+    local y = self.headerHeight - 4
     if reactionText ~= "" or shieldText ~= "" then y = y + self.detailHeight end
     local showLastTarget = target ~= nil and not hasTarget
     self.lastTargetLabel:SetHidden(not showLastTarget)
@@ -3855,7 +4115,11 @@ function indicatorLayout.target:UpdateDetails(hasTarget, now, refreshDebuffs)
         AnchorControl(self.lastTargetLabel, TOPLEFT, panel, self.padding, y * heightScale)
         y = y + self.detailHeight
     end
-    local details = target and {target.identity, target.title, target.targetName} or {"", "", ""}
+    local details = {
+        settings.targetShowIdentity and target and target.identity or "",
+        settings.targetShowTitle and target and target.title or "",
+        settings.targetShowTargetsTarget and target and target.targetName or "",
+    }
     for index, label in ipairs(self.detailLines) do
         local value = details[index]
         label:SetText(value)
@@ -3866,31 +4130,52 @@ function indicatorLayout.target:UpdateDetails(hasTarget, now, refreshDebuffs)
         end
     end
 
-    if refreshDebuffs then UpdateBuffs(self.debuffs, hasTarget and self.unitTag or nil, now, target ~= nil, false) end
+    if refreshDebuffs then
+        UpdateBuffs(self.debuffs, hasTarget and self.unitTag or nil, now, target ~= nil and settings.targetShowDebuffs, false)
+    end
     if self.debuffs.height > 0 then
         AnchorControl(self.debuffs.control, TOPLEFT, panel, self.padding, (y + 3) * heightScale)
         y = y + self.debuffs.height + 7
     end
-    local height = math.max(self.baseHeight, y + 4) * heightScale
+    self.naturalHeight = math.max(self.headerHeight, y + 4) * heightScale
+    local height = self.dockedHeight or self.naturalHeight
     if panel:GetHeight() ~= height then panel:SetHeight(height) end
 end
 
 function indicatorLayout.target:Refresh(now, refreshDebuffs)
     local unit = self.unitTag
-    if not ticking or not settings.showTargetInfo then
+    if not ticking or not settings.showTargetInfo or playerLayout:PanelHidden("target")
+        or not playerLayout:ShowsForCombat(settings.targetInfoCombatVisibility) then
+        self.hasLiveTarget = false
+        if not settings.showTargetInfo then self:Forget() end
         self.control:SetHidden(true)
         return
     end
 
     local name = DoesUnitExist(unit) and UnitName(unit) or ""
-    local hasTarget = name ~= ""
+    local hasUnit = name ~= ""
+    local hasTarget = hasUnit and (settings.targetInfoFilter == "all" or self:Accepts(GetUnitReaction(unit), IsUnitPlayer(unit)))
     local target = self.lastTarget
+    local timeout = settings.targetMemorySeconds
+    local discard = not hasTarget and target and (hasUnit or not settings.targetRememberLast
+        or not self:Accepts(target.reaction, target.isPlayer) or timeout > 0 and now - target.seen >= timeout)
+    if discard then
+        self:Forget()
+        target = nil
+        refreshDebuffs = true
+    end
+    self.hasLiveTarget = hasTarget
+    if not hasTarget and (hasUnit or not target and not settings.targetShowEmpty) then
+        self.hasTarget = false
+        self.control:SetHidden(true)
+        return
+    end
     refreshDebuffs = refreshDebuffs or self.hasTarget ~= hasTarget
     if hasTarget then
         target = target or {}
         self.lastTarget = target
         refreshDebuffs = refreshDebuffs or target.rawName ~= name
-        target.rawName = name
+        target.rawName, target.seen = name, now
         local level = UnitLevelText(unit)
         target.health, target.maximum = ReadPower(unit, POWER_HEALTH)
         target.shield = math.max(0, ReadShield(unit))
@@ -3899,18 +4184,29 @@ function indicatorLayout.target:Refresh(now, refreshDebuffs)
             local icon = ZO_GetPlatformTargetMarkerIcon(marker)
             if icon and icon ~= "" then name = zo_iconFormat(icon, 16, 16) .. " " .. name end
         end
-        target.name = level and (level .. "  " .. name) or name
+        target.markerName, target.level = name, level
         if refreshDebuffs then self:ReadDetails(target) end
     end
     local health, maximum, shield = 0, 0, 0
     if target then health, maximum, shield = target.health, target.maximum, target.shield end
-    self.name:SetText(target and target.name or "No target")
-    self.health:SetText(maximum > 0 and (NumberText(health) .. " / " .. NumberText(maximum)) or "")
+    local displayName = "No target"
+    if target then
+        local baseName = settings.targetShowMarker and target.markerName or target.rawName
+        displayName = settings.targetShowLevel and target.level and (target.level .. "  " .. baseName) or baseName
+    end
+    self.name:SetText(displayName)
+    self.health:SetText(self.showNumbers and maximum > 0 and (NumberText(health) .. " / " .. NumberText(maximum)) or "")
     local ratio = Ratio(health, maximum)
-    self.percent:SetText(maximum > 0 and PercentText(ratio) or "")
-    SetMeter(self.meter, ratio, unpack(ThemeColor(COLORS.red)))
-    self.shield:SetHidden(shield <= 0 or maximum <= 0)
-    if shield > 0 and maximum > 0 then self.shield:SetWidth(math.max(1, self.meter.maxWidth * Ratio(shield, maximum))) end
+    self.percent:SetText(self.showPercent and maximum > 0 and PercentText(ratio) or "")
+    local disposition = target and self.reactions[target.reaction]
+    if self.showMeter then
+        local color = settings.targetUseReactionHealthColor and disposition and disposition[2] or "red"
+        local fill = color == "green" and self.friendlyHealthColor or ThemeColor(COLORS[color])
+        SetMeter(self.meter, ratio, unpack(fill))
+    end
+    local showShield = settings.targetShowShield and self.showMeter and shield > 0 and maximum > 0
+    self.shield:SetHidden(not showShield)
+    if showShield then self.shield:SetWidth(math.max(1, self.meter.maxWidth * Ratio(shield, maximum))) end
     self:UpdateDetails(hasTarget, now, refreshDebuffs)
     self.control:SetHidden(false)
 end
@@ -3934,7 +4230,7 @@ local function SetGroupMemberName(row, name, role, levelText, mode)
         end
     end
     row.roleName:SetText(roleText)
-    row.roleName:SetHidden(not mode and not settings.showGroupRoles)
+    row.roleName:SetHidden(mode or not settings.showGroupRoles)
     row.name:SetText(name)
 end
 
@@ -3973,21 +4269,23 @@ function alertResize.UpdatePanel(view, active, now, growth, flashSpeed, color, i
             {color.r, color.g, color.b, 0.45 + 0.55 * pulse})
     elseif view.alertStarted then
         view.alertStarted = nil
-        matrix.PaintPanel(view.background, ThemeColor(COLORS.panel), ThemeColor(COLORS.border))
+        local colors = themedBackdrops[view.background]
+        matrix.PaintPanel(view.background, ThemeColor(colors.center), ThemeColor(colors.edge))
     end
     return scale
 end
 
-function groupLayout.SizePlayerCard(row, mode, scaleChanged)
-    local contentHeight = groupLayout.CardHeight(row.action)
-    local height = contentHeight + groupLayout.PositionBuffStrip(row.buffs, row.card, mode and contentHeight)
+function groupLayout.SizePlayerCard(row, mode)
+    local contentHeight = groupLayout.CardHeight(mode)
+    local height = contentHeight + groupLayout.PositionBuffStrip(row.buffs, row.card, contentHeight,
+        groupLayout.ShowPartyBuffRow())
     local contentChanged = contentHeight ~= row.contentHeight
     row.contentHeight = contentHeight
     local heightChanged = height ~= row.cardHeight
     local _, paddingY = groupLayout.FramePadding()
     groupLayout.PadFrame(row.background, row.card)
     row.background:SetHeight(height + 2 * paddingY)
-    local detailsY = mode and 25 or 57 + groupLayout.ShieldSpace()
+    local detailsY = mode and 25 or 30 + groupLayout.ShieldSpace()
     if heightChanged then
         row.cardHeight = height
         row.card:SetHeight(height)
@@ -3997,18 +4295,13 @@ function groupLayout.SizePlayerCard(row, mode, scaleChanged)
         row.details:SetHeight(contentHeight - detailsY)
         AnchorControl(row.details, TOPLEFT, row.card, 8, detailsY)
     end
-    if heightChanged or scaleChanged then row.control:SetHeight(height * row.alertScale) end
+    if heightChanged then row.control:SetHeight(height) end
 end
 
 local function UpdateGroupHealthAlert(row, lowHealth, now, instant)
-    local previousScale = row.alertScale
     local mode = row.action and playerLayout:IsMode()
-    local scale = alertResize.UpdatePanel(row, lowHealth, now,
-        mode and 0 or settings.groupHealthAlertGrowth, settings.groupHealthAlertFlashSpeed, settings.groupHealthAlertColor, instant)
-    local scaleChanged = scale ~= previousScale
-    groupLayout.SizePlayerCard(row, mode, scaleChanged)
-    if scaleChanged then SetLayoutWidth(row.control, GROUP_CARD_WIDTH * scale) end
-    return scale
+    alertResize.UpdatePanel(row, lowHealth, now, 0, settings.groupHealthAlertFlashSpeed, settings.groupHealthAlertColor, instant)
+    groupLayout.SizePlayerCard(row, mode)
 end
 
 local function UpdatePlayerAttributeAlert(view, power, now, height, instant)
@@ -4259,19 +4552,18 @@ local function UpdateGroupPreview()
     row.maximum:SetText(settings.groupMax and "Max " .. NumberText(30000) or "")
     row.shield.control:SetHidden(not settings.showGroupShield)
     if settings.showGroupShield then SetShield(row.shield, 0, 30000) end
-    SetMeter(row.health, ratio, HealthColor(ratio))
+    groupLayout.SetHealth(row.health, ratio)
 
-    local alertScale = UpdateGroupHealthAlert(row, lowHealth, now)
+    UpdateGroupHealthAlert(row, lowHealth, now)
     local paddingX, paddingY = groupLayout.FramePadding()
     local cardWidth = (GROUP_CARD_WIDTH + 2 * paddingX) * groupLayout.widthRatio
-    local alertWidth = cardWidth * (1 + settings.groupHealthAlertGrowth / 100)
     local groupScale = settings.scale * settings.groupHeight / 10000
-    local previewScale = math.min(groupScale, math.max(1, preview.container:GetWidth() - 8) / alertWidth)
-    local height = (row.cardHeight + 2 * paddingY) * alertScale
-    AnchorControl(row.control, TOPLEFT, groupPreviewWindow, paddingX * alertScale, paddingY * alertScale)
+    local previewScale = math.min(groupScale, math.max(1, preview.container:GetWidth() - 8) / cardWidth)
+    local height = row.cardHeight + 2 * paddingY
+    AnchorControl(row.control, TOPLEFT, groupPreviewWindow, paddingX, paddingY)
     groupPreviewWindow:SetScale(previewScale)
     groupPreviewWindow:SetAlpha(settings.opacity / 100)
-    groupPreviewWindow:SetDimensions(cardWidth * alertScale, height)
+    groupPreviewWindow:SetDimensions(cardWidth, height)
     preview.container:SetHeight(height * previewScale + 8)
 end
 
@@ -4299,7 +4591,8 @@ local function StopPlayerAlertPreview()
     if not playerAlertPreview or not playerAlertPreview.started then return end
     EVENT_MANAGER:UnregisterForUpdate(PLAYER_ALERT_PREVIEW_UPDATE)
     playerAlertPreview.started = nil
-    UpdatePlayerAttributeAlert(playerAlertPreview.view, nil, GetFrameTimeSeconds(), RESOURCE_PANEL_HEIGHT, true)
+    UpdatePlayerAttributeAlert(playerAlertPreview.view, nil, GetFrameTimeSeconds(),
+        RESOURCE_PANEL_HEIGHT * playerLayout.attributeHeightScale, true)
     playerAlertPreviewWindow:SetHidden(true)
     playerAlertPreview.container:SetHeight(0)
     SetSettingsButtonText(PLAYER_ALERT_PREVIEW_BUTTON, "Preview player alert")
@@ -4347,7 +4640,8 @@ end
 local function CreatePlayerAlertPreview(container)
     local paddingX, paddingY = playerLayout:AttributePadding()
     local width = ResourceLayoutWidth(HealthSectionWidth()) + 2 * paddingX
-    playerAlertPreviewWindow = CreatePreviewWindow(container, width, RESOURCE_PANEL_HEIGHT + 2 * paddingY, StopPlayerAlertPreview)
+    local height = RESOURCE_PANEL_HEIGHT * playerLayout.attributeHeightScale + 2 * paddingY
+    playerAlertPreviewWindow = CreatePreviewWindow(container, width, height, StopPlayerAlertPreview)
     playerAlertPreview = { container = container, view = CreateAttributePanel(playerAlertPreviewWindow) }
 end
 
@@ -4366,6 +4660,9 @@ end
 function groupLayout.CreateCompanionRow()
     local height = 52
     local control = Control(groupWindow, CT_CONTROL, GROUP_CARD_WIDTH, height, 0, 0)
+    local layout, bounds = {widthRatio = groupLayout.widthRatio, controls = {}}, controlLayout[control]
+    groupLayout.controls[control] = nil
+    bounds.layout, layout.controls[control] = layout, bounds
     local background = Backdrop(control, GROUP_CARD_WIDTH, height, 0, 0, COLORS.panel, COLORS.border)
     matrix.RoundPanel(background)
     local label = Label(control, 114, 14, 8, 34, 11, COLORS.gold, TEXT_ALIGN_LEFT, true, true)
@@ -4376,16 +4673,16 @@ function groupLayout.CreateCompanionRow()
     shieldControl:SetHidden(true)
     local shield = {
         control = shieldControl,
-        meter = CreateMeter(shieldControl, 200, 5, 0, 0),
+        meter = groupLayout.CreateMeter(shieldControl, 5, 0, 0, true),
         value = Label(shieldControl, 70, 14, 130, 5, 11, COLORS.text, TEXT_ALIGN_RIGHT),
     }
     local row = {
-        control = control, background = background, cardHeight = height, alertScale = 1, label = label, shield = shield,
+        control = control, background = background, cardHeight = height, label = label, shield = shield, layout = layout,
         name = Label(control, 147, 17, 8, 4, 13, COLORS.text, nil, true),
         percent = Label(control, 54, 17, 154, 4, 11, COLORS.text, TEXT_ALIGN_RIGHT, false, true),
-        health = CreateMeter(control, 200, 7, 8, 24, "flat"),
+        health = groupLayout.CreateMeter(control, 7, 8, 24),
         maximum = Label(control, 82, 14, 126, 34, 11, COLORS.muted, TEXT_ALIGN_RIGHT, false, true),
-        buffs = CreateBuffs(control, 7, 23, 200, 8, height),
+        buffs = CreateBuffs(control, 7, groupLayout.buffSize, 200, 8, height),
     }
     matrix.PositionCompanion(row)
     local panels = playerLayout.panels
@@ -4394,8 +4691,11 @@ function groupLayout.CreateCompanionRow()
         Redraw, groupWindow, groupLayout)
     panels:EnableResize(target, "companion", Redraw)
     target.related = groupLayout.dragTarget
-    panels:Bind(background, target)
-    panels:Bind(control, target)
+    local function MoveTarget()
+        return groupLayout.size > 0 and groupLayout.dragTarget or target
+    end
+    panels:Bind(background, MoveTarget)
+    panels:Bind(control, MoveTarget)
     panels:AddCorners(background)
     return row
 end
@@ -4404,8 +4704,27 @@ function groupLayout:SizeCompanion(row)
     local mode = playerLayout:IsMode()
     local progress = mode and playerLayout.mode.progress or 0
     local regularHeight = not mode and settings.showCompanionShield and 74 or 52
-    local contentHeight = playerLayout.mode.Mix(regularHeight, 110, progress)
-    local height = contentHeight + self.PositionBuffStrip(row.buffs, row.control, contentHeight)
+    local inParty = not mode and self.size > 0
+    local contentHeight = inParty and self.CardHeight(mode)
+        or playerLayout.mode.Mix(regularHeight, self.combatHeight, progress)
+    local showBuffs = inParty and self.ShowPartyBuffRow() or (not inParty and settings.showCompanionBuffs)
+    local buffTop = contentHeight
+    if showBuffs then
+        local labelBottom = controlLayout[row.label].y + row.label:GetHeight()
+        if mode then
+            local nameTop = activePalette == THEMES.matrix and 17 or 4
+            local textBottom = math.max(labelBottom, nameTop + row.name:GetHeight())
+            local metersBottom = self.combatMetersTop + self.combatMetersHeight
+            -- Clear the bars before they fade in, and keep the row below them until they fade out.
+            local metersProgress = Clamp(progress / self.companionMeterFadeStart, 0, 1)
+            buffTop = playerLayout.mode.Mix(textBottom, metersBottom, metersProgress) + 2
+        else
+            local meter = settings.showCompanionShield and row.shield.control or row.health.track.control
+            buffTop = math.max(labelBottom, controlLayout[meter].y + meter:GetHeight()) + 2
+        end
+    end
+    local frameContentHeight = inParty and contentHeight or buffTop
+    local height = frameContentHeight + self.PositionBuffStrip(row.buffs, row.control, buffTop, showBuffs)
     row.contentHeight = contentHeight
     if height == row.cardHeight then return end
     row.cardHeight = height
@@ -4439,7 +4758,15 @@ function groupLayout:UpdateCompanion(ownTag, now, refreshBuffs)
     if not self.companion then self.companion = self.CreateCompanionRow() end
     local row = self.companion
     local mode = playerLayout:IsMode()
-    local inCombat = mode and playerLayout.mode.target == 1
+    if row.modeLayout ~= mode then
+        row.modeLayout = mode
+        SetLayoutWidth(row.name, mode and 200 or 147)
+        if not mode then
+            matrix.PositionCompanion(row)
+            row.label:SetAlpha(1)
+            row.label:SetHidden(false)
+        end
+    end
     local buffUnit = settings.showCompanionBuffs and maximum > 0 and unit or nil
     if refreshBuffs or row.buffUnit ~= buffUnit then
         UpdateBuffs(row.buffs, buffUnit, now, buffUnit ~= nil)
@@ -4460,24 +4787,221 @@ function groupLayout:UpdateCompanion(ownTag, now, refreshBuffs)
     row.maximum:SetText(settings.showCompanionMaxHealth and maximum > 0 and "Max " .. NumberText(maximum) or "")
     row.maximum:SetHidden(mode)
     row.percent:SetHidden(mode)
-    row.label:SetHidden(inCombat)
     row.health.track.control:SetHidden(mode)
     if mode then
         if not row.combatMeters then row.combatMeters = self.CreateCombatMeters(row.control) end
-        self.UpdateCombatMeters(row, maximum > 0 and unit, current, maximum, "Away")
+        self.UpdateCombatMeters(row, maximum > 0 and unit, current, maximum)
     else
         if row.combatMeters then row.combatMeters.control:SetHidden(true) end
-        SetMeter(row.health, ratio, HealthColor(ratio))
+        self.SetHealth(row.health, ratio)
         if settings.showCompanionShield then
             SetShield(row.shield, maximum > 0 and ReadShield(unit) or nil, maximum)
         end
     end
 end
 
+function groupLayout.QueueRandomNormalDungeon()
+    local status = GetActivityFinderStatus()
+    if IsCurrentlySearchingForGroup() or status == ACTIVITY_FINDER_STATUS_QUEUED
+        or status == ACTIVITY_FINDER_STATUS_READY_CHECK or status == ACTIVITY_FINDER_STATUS_FORMING_GROUP then
+        ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, "You already have an Activity Finder request in progress.")
+        return
+    end
+    if not IsUnitSoloOrGroupLeader(PLAYER) then
+        ZO_AlertEvent(EVENT_ACTIVITY_QUEUE_RESULT, ACTIVITY_QUEUE_RESULT_NOT_GROUP_LEADER)
+        return
+    end
+
+    local randomSet
+    for index = 1, GetNumActivitySetsByType(LFG_ACTIVITY_DUNGEON) do
+        local setId = GetActivitySetIdByTypeAndIndex(LFG_ACTIVITY_DUNGEON, index)
+        if setId > 0 and GetNumActivitySetActivities(setId) > 0 then
+            randomSet = randomSet or setId
+            if DoesActivitySetHaveRewardData(setId) then
+                randomSet = setId
+                break
+            end
+        end
+    end
+    if not randomSet then
+        ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, "Random Normal Dungeon is unavailable.")
+        return
+    end
+
+    ClearActivityFinderSearch()
+    AddActivityFinderSetSearchEntry(randomSet)
+    local result = StartActivityFinderSearch()
+    if result ~= ACTIVITY_QUEUE_RESULT_SUCCESS then ZO_AlertEvent(EVENT_ACTIVITY_QUEUE_RESULT, result) end
+end
+
+function groupLayout:ActivateQueueCommand()
+    if self.dungeonReadyCheck then
+        self:RespondToDungeonReadyCheck(true)
+        return
+    end
+    if self.waitingForQueue then
+        if GetActivityFinderStatus() == ACTIVITY_FINDER_STATUS_QUEUED and IsUnitSoloOrGroupLeader(PLAYER) then
+            ZO_Dialogs_ShowPlatformDialog("LFG_LEAVE_QUEUE_CONFIRMATION")
+        end
+        return
+    end
+    self.QueueRandomNormalDungeon()
+end
+
+function groupLayout.DungeonReadyCheckTime()
+    if not HasLFGReadyCheckNotification() or HasAcceptedLFGReadyCheck() then return end
+    local activityType, _, seconds = GetLFGReadyCheckNotificationInfo()
+    if activityType == LFG_ACTIVITY_DUNGEON or activityType == LFG_ACTIVITY_MASTER_DUNGEON then return seconds end
+end
+
+function groupLayout:RespondToDungeonReadyCheck(accept)
+    local seconds = self.DungeonReadyCheckTime()
+    local now = GetFrameTimeMilliseconds()
+    if not self.dungeonReadyCheck or not seconds or seconds <= 0 or now < (self.readyResponseUntil or 0) then return end
+    self.readyResponseUntil = now + 1000
+    if accept then
+        AcceptLFGReadyCheckNotification()
+    else
+        DeclineLFGReadyCheckNotification()
+    end
+    self:UpdateQueueCommand()
+end
+
+function groupLayout:UpdateQueueCommand()
+    local status = GetActivityFinderStatus()
+    local seconds = self.DungeonReadyCheckTime()
+    local dungeonReady = seconds ~= nil
+    local waiting = not dungeonReady and status == ACTIVITY_FINDER_STATUS_QUEUED
+    local ready = status == ACTIVITY_FINDER_STATUS_READY_CHECK
+    local forming = status == ACTIVITY_FINDER_STATUS_FORMING_GROUP
+    local text, enabled, timer
+    if dungeonReady then
+        text = "Accept"
+        enabled = seconds > 0 and GetFrameTimeMilliseconds() >= (self.readyResponseUntil or 0)
+        timer = string.format("%ds left", math.max(0, seconds))
+    elseif waiting then
+        text, enabled = "Leave Queue", IsUnitSoloOrGroupLeader(PLAYER)
+        local startMs = GetLFGSearchTimes()
+        local elapsed = startMs and startMs > 0 and math.max(0, GetFrameTimeMilliseconds() - startMs) or 0
+        timer = "Wait " .. ZO_FormatTimeMilliseconds(elapsed, TIME_FORMAT_STYLE_COLONS, TIME_FORMAT_PRECISION_TWELVE_HOUR)
+    elseif ready then
+        text, enabled = HasAcceptedLFGReadyCheck() and "Accepted" or "Ready Check", false
+    else
+        text, enabled = forming and "Forming Group" or "Queue Random Normal Dungeon", not forming
+    end
+    if self.commandLabel:GetText() ~= text then self.commandLabel:SetText(text) end
+    self.commandButton:SetEnabled(enabled)
+    self.commandDecline:SetEnabled(dungeonReady and enabled)
+    if self.dungeonReadyCheck ~= dungeonReady then
+        self.commandDecline:SetHidden(not dungeonReady)
+        self.commandWait:ClearAnchors()
+        self.commandWait:SetAnchor(LEFT, dungeonReady and self.commandDecline or self.commandButton, RIGHT, self.commandGap, 0)
+    end
+    self.dungeonReadyCheck = dungeonReady
+    self.waitingForQueue = waiting
+    if not dungeonReady then self.readyResponseUntil = nil end
+    self.commandWait:SetHidden(timer == nil)
+    if timer and self.commandWait:GetText() ~= timer then self.commandWait:SetText(timer) end
+end
+
+function groupLayout.ShareTrackedQuest()
+    if not IsUnitGrouped(PLAYER) then
+        ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, "Join a group to share a quest.")
+        return
+    end
+    local questIndex = QUEST_JOURNAL_MANAGER:GetFocusedQuestIndex()
+    if not questIndex or not IsValidQuestIndex(questIndex) then
+        ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, "Track a quest to share it with your group.")
+        return
+    end
+    if not GetIsQuestSharable(questIndex) then
+        ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, "Your tracked quest can't be shared.")
+        return
+    end
+    QUEST_JOURNAL_MANAGER:ShareQuest(questIndex)
+end
+
+function groupLayout:CreateCommands()
+    local paddingY, spacing = 10, 6
+    local titleHeight, buttonHeight = 15, 21
+    local buttonY = paddingY + titleHeight + spacing
+    self.commandGap = 10
+    self.commandsHeight = buttonY + buttonHeight * 2 + spacing + paddingY
+    local panel = Backdrop(groupWindow, GROUP_CARD_WIDTH, self.commandsHeight, 0, 0, COLORS.panel, COLORS.border)
+    matrix.RoundPanel(panel)
+    -- Keep the insets and button clear of the group grid's horizontal scaling.
+    local content = WM:CreateControl(nil, panel, CT_CONTROL)
+    content:SetAnchorFill(panel)
+    local title = Label(content, 200, titleHeight, self.commandInset, paddingY, 12, COLORS.gold, nil, true, true)
+    matrix.Caption(title, "Group Commands")
+    local button, label = CreateHudButton(content, 208, buttonHeight, self.commandInset, buttonY,
+        function() self:ActivateQueueCommand() end, {stretch = true})
+    label:SetText("Queue Random Normal Dungeon")
+    local decline, declineLabel = CreateHudButton(content, 70, buttonHeight, 0, 0,
+        function() self:RespondToDungeonReadyCheck(false) end, {stretch = true, border = COLORS.red})
+    declineLabel:SetText("Decline")
+    decline:ClearAnchors()
+    decline:SetAnchor(LEFT, button, RIGHT, self.commandGap, 0)
+    decline:SetHidden(true)
+    local wait = Label(content, 100, buttonHeight, 0, 0, 11, COLORS.text, nil, true, true)
+    wait:SetHidden(true)
+    local share, shareLabel = CreateHudButton(content, 150, buttonHeight, self.commandInset, buttonY + buttonHeight + spacing,
+        self.ShareTrackedQuest, {stretch = true})
+    shareLabel:SetText("Share Tracked Quest")
+    self.commands, self.commandContent, self.commandTitle, self.commandButton, self.commandLabel = panel, content, title, button, label
+    self.commandWait, self.commandDecline = wait, decline
+    self.commandShare, self.commandShareLabel = share, shareLabel
+    self.groupBounds = WM:CreateControl(nil, groupWindow, CT_CONTROL)
+    self.groupBounds:SetHidden(true)
+end
+
+function groupLayout:LayoutCommands(width, height)
+    local buttonWidth = math.ceil(self.commandLabel:GetTextWidth()) + 20
+    local shareWidth = math.ceil(self.commandShareLabel:GetTextWidth()) + 20
+    local showTimer = self.waitingForQueue or self.dungeonReadyCheck
+    local waitWidth = showTimer and (math.ceil(self.commandWait:GetTextWidth()) + 2) or 0
+    local rowWidth = buttonWidth + (showTimer and self.commandGap + waitWidth or 0)
+    if self.dungeonReadyCheck then rowWidth = rowWidth + self.commandGap + self.commandDecline:GetWidth() end
+    local scale = math.min(1, height / self.commandsHeight, width / (math.max(rowWidth, shareWidth) + self.commandInset * 2))
+    self.commandContent:SetScale(scale)
+    self.commandTitle:SetWidth(width / scale - self.commandInset * 2)
+    self.commandButton:SetWidth(buttonWidth)
+    self.commandShare:SetWidth(shareWidth)
+    if showTimer then self.commandWait:SetWidth(waitWidth) end
+end
+
+function groupLayout:TopOffset()
+    if not playerLayout:IsMode() then return settings.groupTop end
+    local _, insetY = playerLayout.HudEdgeInset()
+    local monitor = playerLayout.performanceMonitor.control
+    if not monitor:IsHidden() then
+        local height = monitor:GetBottom() - monitor:GetTop()
+        if height <= 0 then height = monitor:GetHeight() * monitor:GetScale() end
+        return insetY + height + insetY
+    end
+    return insetY
+end
+
+function groupLayout:ChatHeightLimit()
+    local _, insetY = playerLayout.HudEdgeInset()
+    local _, paddingY = self.FramePadding()
+    local commandsHeight = Clamp(playerLayout.editor:Get("commandsHeight", false, self.commandsHeight * self:ConfiguredScale()),
+        28, math.max(28, root:GetHeight() * 0.15))
+    local groupSpace = commandsHeight + GROUP_HEADING_HEIGHT + GROUP_CARD_HEIGHT + 2 * paddingY
+        + (GROUP_ROWS_PER_COLUMN + 2) * insetY
+    return math.max(1, root:GetHeight() - self:TopOffset() - groupSpace - insetY)
+end
+
 function groupLayout:AnchorWindow()
-    groupWindow:ClearAnchors()
-    local left = playerLayout:IsMode() and 0 or settings.groupLeft
-    groupWindow:SetAnchor(TOPLEFT, root, TOPLEFT, left, settings.groupTop)
+    if playerLayout:IsMode() then
+        -- Both panels use viewport coordinates so hiding or resizing Performance cannot invalidate the Group anchor.
+        playerLayout:PositionPerformanceMonitor()
+        local x, top = playerLayout.HudEdgeInset(), self:TopOffset()
+        playerLayout:AnchorPanelAt(groupWindow, root, {point = TOPLEFT, x = x, y = top})
+        return top
+    else
+        playerLayout:AnchorPanelAt(groupWindow, root, {point = TOPLEFT, x = settings.groupLeft, y = settings.groupTop})
+    end
 end
 
 function groupLayout:ConfiguredScale()
@@ -4485,65 +5009,148 @@ function groupLayout:ConfiguredScale()
     return settings.scale * settings.groupHeight / 10000 * panels:ModeScale() * panels:Scale("group")
 end
 
-function groupLayout:FitAboveChat(scale, left, right, bottom)
-    local chat = playerLayout:IsMode() and matrix.VisibleChatFrame()
-    if not chat then return scale end
+function groupLayout:SetWidthRatio(widthRatio)
+    if self.widthRatio == widthRatio then return end
+    self.widthRatio = widthRatio
+    for control, bounds in pairs(self.controls) do ResizeControlWidth(control, bounds) end
+end
 
-    local groupLeft, groupTop = groupWindow:GetLeft(), groupWindow:GetTop()
-    if groupLeft + right * scale <= chat:GetLeft() or groupLeft + left * scale >= chat:GetRight() then return scale end
-    local available = chat:GetTop() - groupTop - playerLayout.panels:PanelGap()
-    if available <= 0 or bottom <= 0 then return scale end
-    return math.min(scale, available / bottom)
+function groupLayout:PositionDockedFrames()
+    local editor = playerLayout.editor
+    local width, top = playerLayout:SideColumnWidth(), self:AnchorWindow()
+    local _, gap = playerLayout.HudEdgeInset()
+    local paddingX, paddingY = self.FramePadding()
+    local baseWidth = GROUP_CARD_WIDTH + 2 * paddingX
+    local scale = self:ConfiguredScale()
+    local chat = not playerLayout:PanelHidden("chat") and matrix.VisibleChatFrame()
+    local chatTop = chat and (chat:GetTop() - root:GetTop()) or root:GetHeight() - gap
+    local available = math.max(1, chatTop - top - gap)
+    local commandsHeight = Clamp(editor:Get("commandsHeight", false, self.commandsHeight * scale), 28,
+        math.max(28, math.min(available, root:GetHeight() * 0.15)))
+    groupWindow:SetHidden(false)
+    groupWindow:SetScale(1)
+    self.commands:SetHidden(playerLayout:PanelHidden("commands"))
+    self.commands:SetHeight(commandsHeight)
+    self:LayoutCommands(width, commandsHeight)
+
+    local y = commandsHeight
+    if self.companionVisible then
+        local row = self.companion
+        local baseHeight = row.cardHeight + 2 * paddingY
+        local height = Clamp(editor:Get("companionHeight", false, baseHeight * scale), 24,
+            math.max(24, math.min(root:GetHeight() * 0.2, available - y - gap - (self.size > 0 and 36 or 0))))
+        local companionScale = height / baseHeight
+        self.SetWidthRatio(row.layout, width / (baseWidth * companionScale))
+        row.control:SetScale(companionScale)
+        row.control:SetHidden(playerLayout:PanelHidden("companion"))
+        y = y + gap
+        AnchorControl(row.control, TOPLEFT, groupWindow, paddingX * companionScale, y + paddingY * companionScale)
+        row.x, row.y = nil, nil
+        y = y + height
+    end
+
+    local heading = self.size > 0 and settings.showGroupHeading
+        and GROUP_HEADING_HEIGHT * (1 - playerLayout.mode.progress) or 0
+    local naturalHeight = heading
+    for index = 1, self.size do naturalHeight = naturalHeight + groupRows[index].cardHeight + 2 * paddingY end
+    local room = math.min(available - y - gap, editor:Get("groupHeight", false, available))
+    local showGroup = self.size > 0 and not playerLayout:PanelHidden("group") and room > (self.size - 1) * gap
+    groupHeading:SetHidden(not showGroup or heading == 0)
+    groupHeading:SetAlpha(heading / GROUP_HEADING_HEIGHT)
+    self.groupBounds:SetHidden(not showGroup)
+    if showGroup then
+        scale = math.min(scale, (room - (self.size - 1) * gap) / naturalHeight)
+        y = y + gap
+        self.groupBounds:SetDimensions(width, naturalHeight * scale + (self.size - 1) * gap)
+        AnchorControl(self.groupBounds, TOPLEFT, groupWindow, 0, y)
+        self:SetWidthRatio(width / (baseWidth * scale))
+        groupHeading:SetScale(scale)
+        AnchorControl(groupHeading, TOPLEFT, groupWindow, 0, y)
+        y = y + heading * scale
+        for index = 1, self.size do
+            local row = groupRows[index]
+            row.control:SetHidden(false)
+            row.control:SetScale(scale)
+            AnchorControl(row.control, TOPLEFT, groupWindow, paddingX * scale, y + paddingY * scale)
+            row.x, row.y = nil, nil
+            y = y + (row.cardHeight + 2 * paddingY) * scale + (index < self.size and gap or 0)
+        end
+    else
+        self:SetWidthRatio(width / baseWidth)
+        for index = 1, self.size do groupRows[index].control:SetHidden(true) end
+    end
+    local commandWidth = width / self.widthRatio
+    if controlLayout[self.commands].width ~= commandWidth then SetLayoutWidth(self.commands, commandWidth) end
+    groupWindow:SetDimensions(width, y)
 end
 
 function groupLayout:PositionFrames()
-    local firstY = self.size > 0 and settings.showGroupHeading and GROUP_HEADING_HEIGHT or 0
-    local columnX, columnWidth, rowY, totalHeight = 0, 0, firstY, self.minimumHeight
+    if playerLayout:IsMode() then self:PositionDockedFrames(); return end
+    self.groupBounds:SetHidden(true)
+    self.commands:SetHeight(self.commandsHeight)
+    groupHeading:SetScale(1)
+    local headingHeight = self.size > 0 and settings.showGroupHeading and GROUP_HEADING_HEIGHT or 0
+    groupHeading:SetHidden(headingHeight == 0)
+    groupHeading:SetAlpha(headingHeight / GROUP_HEADING_HEIGHT)
     local rowCount = self.size + (self.companionVisible and 1 or 0)
+    if rowCount == 0 and not (self.waitingForQueue or self.dungeonReadyCheck) then
+        groupWindow:SetHidden(true)
+        return
+    end
     local companionFirst = self.companionVisible and settings.companionPlacement ~= "last"
     local companionIndex = self.companionVisible and (companionFirst and 1 or rowCount)
     local rowsPerColumn = settings.groupRowsPerColumn
     local paddingX, paddingY = self.FramePadding()
+    local baseWidth = GROUP_CARD_WIDTH + 2 * paddingX
     local scale = self:ConfiguredScale()
-    local rowGap = playerLayout.panels:PanelGap() / scale
-    local columnGap = rowGap / self.widthRatio
-    local visibleLeft, visibleRight, visibleBottom = 0, firstY > 0 and GROUP_CARD_WIDTH * self.widthRatio or 0, firstY
+    local gap = playerLayout.panels:PanelGap()
+    local freeCompanion = self.size == 0 and self.companionVisible
+    local soloScale = freeCompanion and playerLayout.panels:Scale("companion") or 1
+    local soloOffsetY = freeCompanion and math.max(0, settings.companionOffsetY) or 0
+    local contentTop = self.commandsHeight + headingHeight
+
+    local function RowAt(index)
+        if index == companionIndex then return self.companion, soloScale end
+        return groupRows[index - (companionFirst and 1 or 0)], 1
+    end
+
+    groupWindow:SetHidden(false)
+    local widthRatio = settings.groupWidth / settings.groupHeight
+    self:SetWidthRatio(widthRatio)
+    if self.companionVisible then self.SetWidthRatio(self.companion.layout, widthRatio) end
+    if groupWindow:GetScale() ~= scale then groupWindow:SetScale(scale) end
+
+    local rowGap = gap / scale
+    local firstY = contentTop + rowGap
+    local columnGap = rowGap / widthRatio
+    local headingY = self.commandsHeight + rowGap
+    local columnX, columnWidth, rowY, totalHeight = 0, 0, firstY, contentTop
     for index = 1, rowCount do
         if (index - 1) % rowsPerColumn == 0 then
             columnX = columnX + columnWidth
             columnWidth, rowY = 0, firstY
         end
-        local partyIndex = index - (companionFirst and 1 or 0)
-        local row = index == companionIndex and self.companion or groupRows[partyIndex]
-        local rowScale = row.alertScale
-        if row == self.companion then
-            local companionScale = playerLayout.panels:Scale("companion")
-            row.control:SetScale(companionScale)
-            rowScale = rowScale * companionScale
-        end
+        local row, rowScale = RowAt(index)
+        if row.control:GetScale() ~= rowScale then row.control:SetScale(rowScale) end
         local rowX, cardY = columnX + paddingX * rowScale, rowY + paddingY * rowScale
-        if row == self.companion then
+        if freeCompanion then
             rowX = rowX + settings.companionOffsetX
-            cardY = cardY + settings.companionOffsetY
+            cardY = cardY + soloOffsetY
         end
         if row.x ~= rowX or row.y ~= cardY then
             AnchorControl(row.control, TOPLEFT, groupWindow, rowX, cardY)
             row.x, row.y = rowX, cardY
         end
-        local frameWidth = (GROUP_CARD_WIDTH + 2 * paddingX) * rowScale
-        local frameHeight = (row.cardHeight + 2 * paddingY) * rowScale
-        local frameLeft = rowX - paddingX * rowScale
-        visibleLeft = math.min(visibleLeft, frameLeft * self.widthRatio)
-        visibleRight = math.max(visibleRight, (frameLeft + frameWidth) * self.widthRatio)
-        visibleBottom = math.max(visibleBottom, cardY + (row.cardHeight + paddingY) * rowScale)
-        rowY = rowY + frameHeight + rowGap
-        columnWidth = math.max(columnWidth, frameWidth + columnGap)
-        totalHeight = math.max(totalHeight, rowY)
+        rowY = rowY + (row.cardHeight + 2 * paddingY) * rowScale + rowGap
+        columnWidth = math.max(columnWidth, baseWidth * rowScale + columnGap)
+        totalHeight = math.max(totalHeight, rowY + soloOffsetY - rowGap)
     end
-    groupWindow:SetWidth(math.max(1, columnX + columnWidth - columnGap) * self.widthRatio)
+    if controlLayout[groupHeading].y ~= headingY then AnchorControl(groupHeading, TOPLEFT, groupWindow, 0, headingY) end
+    local width = rowCount > 0 and math.max(1, columnX + columnWidth - columnGap) or baseWidth
+    if controlLayout[self.commands].width ~= width then SetLayoutWidth(self.commands, width) end
+    self:LayoutCommands(width * widthRatio, self.commandsHeight)
+    groupWindow:SetWidth(width * widthRatio)
     groupWindow:SetHeight(totalHeight)
-    local fittedScale = self:FitAboveChat(scale, visibleLeft, visibleRight, visibleBottom)
-    if groupWindow:GetScale() ~= fittedScale then groupWindow:SetScale(fittedScale) end
 end
 
 function groupLayout:ReadMembers(rosterSize, ownTag)
@@ -4556,25 +5163,25 @@ function groupLayout:ReadMembers(rosterSize, ownTag)
         local tag = GetGroupUnitTagByIndex(index)
         if tag and tag ~= "" then
             local isLocal = tag == ownTag
+            local leader = IsUnitGroupLeader(tag) == true
             local online = isLocal or IsUnitOnline(tag)
             local visible = visibility == "all" or online
                 and (visibility ~= "area" or isLocal or IsGroupMemberInSameWorldAsPlayer(tag))
-            if visible and (settings.showOwnGroupCard or not isLocal) then
+            if leader or (visible and (settings.showOwnGroupCard or not isLocal)) then
                 local unit = isLocal and PLAYER or tag
                 local account = GetUnitDisplayName(tag) or ""
                 local name = settings.groupNameFormat == "account" and account ~= "" and account or UnitName(unit)
                 members[#members + 1] = {
                     tag = tag, unit = unit, index = index, name = name, account = account,
-                    leader = IsUnitGroupLeader(tag) == true, role = GetGroupMemberSelectedRole(tag),
+                    leader = leader, role = GetGroupMemberSelectedRole(tag),
                     sortName = sort == "name" and zo_strlower(name) or nil,
                 }
             end
         end
     end
-    if sort == "eso" then return end
     local rank = self.roleOrder
     table.sort(members, function(left, right)
-        if sort == "leader" and left.leader ~= right.leader then return left.leader end
+        if left.leader ~= right.leader then return left.leader end
         if sort == "role" then
             local leftRank, rightRank = rank[left.role] or 4, rank[right.role] or 4
             if leftRank ~= rightRank then return leftRank < rightRank end
@@ -4663,11 +5270,14 @@ local function UpdateGroup(now, refreshBuffs)
     end
     groupLayout.size = size
     groupLayout:UpdateCompanion(ownTag, now, refreshBuffs)
+    groupLayout:UpdateQueueCommand()
     playerLayout.trace.Sample("group-frames", "size", size, "companion-visible", groupLayout.companionVisible == true)
-    local visible = size > 0 or groupLayout.companionVisible
-    groupWindow:SetHidden(not visible)
-    if not visible then return end
-    groupHeading:SetHidden(size == 0 or not settings.showGroupHeading)
+    local visible = mode or size > 0 or groupLayout.companionVisible or groupLayout.waitingForQueue or groupLayout.dungeonReadyCheck
+    if not visible then
+        groupLayout.noDockRoom = nil
+        groupWindow:SetHidden(true)
+        return
+    end
     local countFormat = mode and "GROUP   %d OF %d" or "GROUP   %d / %d"
     groupHeading:SetText(size < rosterSize and string.format(countFormat, size, rosterSize) or string.format("GROUP   %d", size))
     local removalMode = size > 0 and ownTag and groupActions.RemovalMode()
@@ -4684,6 +5294,8 @@ local function UpdateGroup(now, refreshBuffs)
         local account = GetUnitDisplayName(tag) or ""
         local changedMember = row.unit ~= unit or row.account ~= account or row.character ~= character
         if changedMember and row.unit then UpdateGroupHealthAlert(row, false, now, true) end
+        skillMotion.SetBackdropColors(row.background, member.leader and COLORS.partyLeaderPanel or COLORS.panel,
+            member.leader and COLORS.partyLeaderBorder or COLORS.border)
         row.control:SetHidden(false)
         groupLayout.SetRowMode(row, mode)
         local actionMode = removalMode
@@ -4700,7 +5312,10 @@ local function UpdateGroup(now, refreshBuffs)
         local lowHealth = (not mode or inCombat) and settings.groupHealthAlerts and hasHealth and ratio < alertThreshold
             and (current > 0 or settings.alertDefeatedGroupMembers)
         local name = settings.groupNameFormat == "account" and account ~= "" and account or UnitName(unit)
-        if mode then
+        if inCombat then
+            local characterName = GetUnitName(unit)
+            name = zo_strformat(SI_UNIT_NAME, characterName and characterName ~= "" and characterName or character)
+        elseif mode then
             name = groupLayout.PlainAccountName(name)
         elseif settings.showGroupLeaderMark and member.leader then
             name = "◆ " .. name
@@ -4720,13 +5335,14 @@ local function UpdateGroup(now, refreshBuffs)
             if (not inCombat or playerLayout.mode.progress < 0.45) and updateDetails then
                 groupLayout.UpdatePlayerDetails(row, member, account, online, nearby, className)
             end
-            if not inCombat then row.name.tooltip = row.detailsTooltip end
-            groupLayout.UpdateCombatMeters(row, hasHealth and unit, current, maximum, online and "Away" or "Offline")
+            row.name.tooltip = not inCombat and row.detailsTooltip or nil
+            if inCombat and hoveredSlot and hoveredSlot.frame == row.name then CloseHoveredTooltip() end
+            groupLayout.UpdateCombatMeters(row, hasHealth and unit, current, maximum)
         else
             row.percent:SetHidden(false)
             row.percent:SetText(hasHealth and (settings.groupPercent and PercentText(ratio) or "") or (online and "Away" or "Offline"))
             row.maximum:SetText(settings.groupMax and hasHealth and "Max " .. NumberText(maximum) or "")
-            SetMeter(row.health, ratio, HealthColor(ratio))
+            groupLayout.SetHealth(row.health, ratio)
             row.shield.control:SetHidden(not settings.showGroupShield)
             if settings.showGroupShield then SetShield(row.shield, hasHealth and ReadShield(unit) or nil, maximum) end
         end
@@ -4801,7 +5417,7 @@ function playerLayout:InactiveSkillBar(activeBar, hasBackup)
     return activeBar == HOTBAR_CATEGORY_PRIMARY and HOTBAR_CATEGORY_BACKUP or HOTBAR_CATEGORY_PRIMARY
 end
 
-function playerLayout:SkillPanelMetrics()
+function playerLayout:SkillPanelMetrics(measureOnly)
     local isMatrix = activePalette == THEMES.matrix
     local paddingX = isMatrix and matrix.skillPaddingX or SKILL_PANEL_PADDING
     local paddingY = isMatrix and matrix.skillPaddingY or SKILL_PANEL_PADDING
@@ -4816,12 +5432,20 @@ function playerLayout:SkillPanelMetrics()
     end
     width = width + 2 * paddingX
     local height = activeY + skillBars.active.height + paddingY
-    if controlLayout[skillPanel].width ~= width then SetLayoutWidth(skillPanel, width) end
-    skillPanel:SetHeight(height)
-    return width, height, activeY, paddingY
+    if not measureOnly then
+        if controlLayout[skillPanel].width ~= width then SetLayoutWidth(skillPanel, width) end
+        skillPanel:SetHeight(height)
+    end
+    return width, height, activeY, paddingY, paddingX
 end
 
-function playerLayout:PlaceSkillPanel(x, top, scale, activeY, paddingY)
+function playerLayout:PlaceSkillPanel(x, top, scale, activeY, paddingY, contentWidth)
+    for _, row in ipairs({skillBars.active, skillBars.back}) do
+        if row.frameContentWidth ~= contentWidth then
+            row.frameContentWidth = contentWidth
+            if row.keyHeight then skillMotion.PositionTiles(row) end
+        end
+    end
     skillPanel:SetScale(scale)
     skillBars.active.control:SetScale(scale)
     skillBars.back.control:SetScale(scale)
@@ -4852,8 +5476,9 @@ function playerLayout:QuickslotMetrics()
     return width, height, paddingY, gutter
 end
 
-function playerLayout:PlaceQuickslots(x, top, scale, paddingY, gutter)
-    quickslots.background:SetScale(scale)
+function playerLayout:PlaceQuickslots(x, top, scale, paddingY, gutter, frameScale, frameHeight)
+    quickslots.background:SetScale(frameScale or scale)
+    if frameHeight then quickslots.background:SetHeight(frameHeight / frameScale) end
     quickslots.control:SetScale(scale)
     AnchorControl(quickslots.background, TOP, playerWindow, x, top)
     AnchorControl(quickslots.control, TOP, playerWindow, x + gutter * scale / 2, top + paddingY * scale)
@@ -4865,66 +5490,172 @@ function playerLayout:AnchorPlayerWindow(bottomOffset)
     AnchorControl(playerWindow, BOTTOM, root, 0, bottomOffset)
 end
 
+function playerLayout:GamePanelWidth(key, combatKey, defaultWidth, viewportScale)
+    local editor, mode = self.editor, self.mode
+    local viewportWidth = defaultWidth * viewportScale
+    local exploration = editor:ProfileDimension(false, key, true, viewportWidth)
+    local combat = editor:ProfileDimension(true, combatKey or key, true, viewportWidth)
+    return mode.Mix(exploration, combat, mode.progress) / viewportScale
+end
+
 function playerLayout:PositionModePanels()
     local progress, mix = self.mode.progress, self.mode.Mix
     local baseScale = settings.scale * settings.playerHeight / 10000 * self.panels:ModeScale()
-    local gap = self.panels:PanelGap() / baseScale
-    local gapX = gap / self.widthRatio
-    local skillWidth, skillHeight, activeY, skillPadding = self:SkillPanelMetrics()
+    local insetX, insetY = self.HudEdgeInset()
+    local widthToViewport = baseScale * self.widthRatio
+    local gapX, gapY = insetX / widthToViewport, insetY / baseScale
+
+    -- Match the compact exploration guide and the taller red combat guide.
+    local centerWidth = (root:GetWidth() - 2 * (self:SideColumnWidth() + 2 * insetX)) / (baseScale * self.widthRatio)
+    local widthLimit = math.min(centerWidth, root:GetWidth() * mix(0.366, 0.367, progress) / (baseScale * self.widthRatio))
+    local heightLimit = (root:GetHeight() * mix(0.105, 0.275, progress) - insetY) / baseScale
+    if widthLimit <= gapX or heightLimit <= 3 * gapY then return end
+    local skillWidth, skillHeight, activeY, skillPadding, skillPaddingX = self:SkillPanelMetrics(true)
     local paddingX, paddingY = self:AttributePadding()
-    local explorationSkillHeight = skillBars.active.height + 2 * skillPadding
-    local attributesWidth = ResizeAttributeLayout(resources, progress, skillWidth, explorationSkillHeight)
-    local meterHeight = mix(explorationSkillHeight - 2 * paddingY, resources.alertHeight, progress)
-    resources.card:SetHeight(meterHeight)
-    resources.control:SetHeight(meterHeight)
-    resources.background:SetHeight(meterHeight + 2 * paddingY)
-    local restoredAlpha = alertResize.Ease(Clamp((progress - 0.25) / 0.75, 0, 1))
+    local explorationHeight = (skillBars.active.height + 2 * skillPadding) * self.attributeHeightScale
+    local attributeWidth = mix(skillWidth, ResourceLayoutWidth(HealthSectionWidth()) + 2 * paddingX, progress)
+    -- Separate the two rows before Stamina and XP move across each other.
+    local rowProgress = alertResize.Ease(Clamp(progress / 0.5, 0, 1))
+    local columnProgress = alertResize.Ease(Clamp((progress - 0.5) / 0.35, 0, 1))
+    local attributeHeight = mix(explorationHeight, resources.alertHeight + 2 * paddingY, rowProgress)
+
+    -- Lift Attributes clear of Abilities before moving both frames to the center.
+    local stack = alertResize.Ease(Clamp(progress / 0.6, 0, 1))
+    local center = alertResize.Ease(Clamp((progress - 0.6) / 0.4, 0, 1))
+    local skillPreferred = self.panels:Scale("abilities") * mix(0.94, 0.94 * 1.22, progress)
+    local attributePreferred = mix(skillPreferred, self.panels:Scale("attributes") * 1.24, progress)
+    local explorationWidth = math.min(skillWidth * skillPreferred, (widthLimit - gapX) / 2)
+    local referenceFrameWidth = math.min(mix(explorationWidth, widthLimit, center),
+        (widthLimit - (1 - center) * gapX) / (2 - center))
+    local maximumWidth = (centerWidth - (1 - center) * gapX) / (2 - center)
+    local minimumWidth = math.min(maximumWidth, 96 / widthToViewport)
+    local skillDefault = referenceFrameWidth * self:GamePanelValue("geurtsyAbilityAttributeWidthPercent", "abilityWidth") / 100
+    local attributeDefault = referenceFrameWidth * self:GamePanelValue("geurtsyAbilityAttributeWidthPercent", "attributeWidth") / 100
+    local skillFrameWidth = Clamp(self:GamePanelWidth("explorationRowWidth", "abilityRowWidth", skillDefault, widthToViewport),
+        minimumWidth, maximumWidth)
+    local attributeFrameWidth = Clamp(self:GamePanelWidth("explorationRowWidth", "attributeRowWidth", attributeDefault, widthToViewport),
+        minimumWidth, maximumWidth)
+
+    local quickWidth, quickHeight, quickPadding, gutter = self:QuickslotMetrics()
+    local preferredQuickScale = math.min(self.panels:Scale("quickslots"), 0.85 * referenceFrameWidth / quickWidth)
+    local nameHeight = settings.showPlayerName and PLAYER_NAME_HEIGHT or 0
+    local buffWidth = controlLayout[playerBuffs.control].width
+    if nameHeight > 0 then buffWidth = math.max(buffWidth, controlLayout[playerName].width) end
+    local buffStripHeight = playerBuffs.height > 0 and playerBuffs.height or (self.editor.active and playerBuffs.size or 0)
+    local buffContentHeight = nameHeight + buffStripHeight
+    local gaps = (1 + stack + (buffContentHeight > 0 and 1 or 0)) * gapY
+    local buffScale = math.min(self.panels:Scale("buffs"), widthLimit / buffWidth)
+    if buffContentHeight > 0 then
+        buffScale = math.min(buffScale, (heightLimit - gaps) / (2 * buffContentHeight))
+    end
+    local available = heightLimit - gaps - buffContentHeight * buffScale
+    local rows = 1 + stack
+    -- Quick Slots can use up to 60% of a main row's height. Use the bound for the
+    -- case that runs out of room first, whether that is its width or its height.
+    local maximumFrameHeight = math.max((available - quickHeight * preferredQuickScale) / rows, available / (rows + 0.6))
+    local preferredFrameHeight = math.max(skillHeight * skillPreferred, attributeHeight * attributePreferred)
+    local referenceFrameHeight = mix(math.min(preferredFrameHeight, maximumFrameHeight), maximumFrameHeight, progress)
+    local referenceQuickScale = math.min(preferredQuickScale, 0.6 * referenceFrameHeight / quickHeight)
+    local skillHeightScale = self:GamePanelValue("geurtsyAbilityAttributeHeightPercent", "abilityHeight") / 100
+    local attributeHeightScale = self:GamePanelValue("geurtsyAbilityAttributeHeightPercent", "attributeHeight") / 100
+    local skillFrameHeight, attributeFrameHeight = referenceFrameHeight * skillHeightScale,
+        referenceFrameHeight * attributeHeightScale
+    local smallerHeight = math.min(skillFrameHeight, attributeFrameHeight)
+    local editor = self.editor
+    local quickDefaultWidth = quickWidth * referenceQuickScale * self:GamePanelValue("geurtsyQuickslotWidthPercent") / 100
+    local heightDefault = math.min(quickHeight * referenceQuickScale * self:GamePanelValue("geurtsyQuickslotHeightPercent") / 100,
+        smallerHeight - math.min(gapY, smallerHeight / 2))
+    local quickFrameWidth = Clamp(self:GamePanelWidth("quickslotWidth", nil, quickDefaultWidth, widthToViewport),
+        math.min(centerWidth, 96 / widthToViewport), centerWidth)
+    local height = mix(editor:ProfileDimension(false, "quickslotHeight", false, heightDefault * baseScale),
+        editor:ProfileDimension(true, "quickslotHeight", false, heightDefault * baseScale), progress) / baseScale
+    local maximumQuickHeight = math.max(heightDefault, math.min(root:GetHeight() * 0.12 / baseScale, smallerHeight * 1.5))
+    local quickFrameScale = quickFrameWidth / quickWidth
+    local quickFrameHeight = Clamp(height, math.min(maximumQuickHeight, 20 / baseScale), maximumQuickHeight)
+    local quickScale = math.min(quickFrameScale, quickFrameHeight / quickHeight)
+    local quickInset = (quickFrameHeight / quickScale - quickHeight) / 2
+    local skillScale = math.min(skillPreferred * skillHeightScale, skillFrameWidth / skillWidth, skillFrameHeight / skillHeight)
+    local attributeScale = math.min(attributePreferred * attributeHeightScale, attributeFrameWidth / attributeWidth,
+        attributeFrameHeight / attributeHeight)
+
+    local nameScale = buffScale
+    local nameFrameHeight = nameHeight * nameScale
+    local visibleBuffWidth = playerBuffs.visibleWidth or buffWidth
+    local buffWidthLimit = math.min(centerWidth, widthLimit * math.max(1, self:GamePanelValue("geurtsyBuffWidthPercent") / 100))
+    buffScale = math.min(buffScale * self:GamePanelValue("geurtsyBuffHeightPercent") / 100 * (playerBuffs.widthFit or 1),
+        buffWidthLimit / visibleBuffWidth)
+    local buffFrameWidth = Clamp(self:GamePanelWidth("buffWidth", nil, visibleBuffWidth * buffScale, widthToViewport),
+        math.min(centerWidth, 42 / widthToViewport), centerWidth)
+    buffScale = math.min(buffScale, buffFrameWidth / visibleBuffWidth)
+    local buffHeight = buffStripHeight * buffScale + nameFrameHeight
+
+    local attributesBottom = (skillFrameHeight + gapY) * stack
+    local quickBottom = math.max(skillFrameHeight, attributesBottom + attributeFrameHeight) + gapY
+    local quickTop = quickBottom + quickFrameHeight
+    local totalHeight = quickTop + (buffHeight > 0 and gapY + buffHeight or 0)
+    local frameX = ((skillFrameWidth + attributeFrameWidth) / 2 + gapX) * (1 - center) / 2
+    local dockWidth = math.max(skillFrameWidth, attributeFrameWidth) + 2 * frameX
+
+    self:AnchorPlayerWindow(-insetY)
+    if playerWindow:GetScale() ~= baseScale then playerWindow:SetScale(baseScale) end
+    local accessoryWidth = math.max(buffWidth * nameScale, buffFrameWidth, quickFrameWidth)
+    playerWindow:SetWidth(math.max(dockWidth, accessoryWidth) * self.widthRatio)
+    playerWindow:SetHeight(totalHeight)
+
+    local skillLocalWidth = skillFrameWidth / skillScale
+    if controlLayout[skillPanel].width ~= skillLocalWidth then SetLayoutWidth(skillPanel, skillLocalWidth) end
+    skillPanel:SetHeight(skillFrameHeight / skillScale)
+    local skillInset = (skillFrameHeight / skillScale - skillHeight) / 2
+    self:PlaceSkillPanel(-frameX, totalHeight - skillFrameHeight, skillScale, activeY + skillInset,
+        skillPadding + skillInset, skillLocalWidth - 2 * skillPaddingX)
+
+    attributeFrameWidth = attributeFrameWidth / attributeScale
+    local attributeTop = totalHeight - attributesBottom - attributeFrameHeight
+    attributeFrameHeight = attributeFrameHeight / attributeScale
+    ResizeAttributeLayout(resources, attributeFrameWidth - 2 * paddingX, rowProgress, columnProgress, explorationHeight)
+    if controlLayout[resources.control].width ~= attributeFrameWidth then SetLayoutWidth(resources.control, attributeFrameWidth) end
+    if controlLayout[resources.background].width ~= attributeFrameWidth then SetLayoutWidth(resources.background, attributeFrameWidth) end
+    resources.control:SetHeight(attributeFrameHeight)
+    resources.background:SetHeight(attributeFrameHeight)
+    resources.card:SetHeight(attributeHeight - 2 * paddingY)
+    resources.control:SetScale(attributeScale)
+    AnchorControl(resources.control, TOP, playerWindow, frameX, attributeTop)
+    AnchorControl(resources.background, TOP, resources.control, 0, 0)
+    AnchorControl(resources.card, TOP, resources.control, 0, paddingY + (attributeFrameHeight - attributeHeight) / 2)
+
+    local restoredAlpha = alertResize.Ease(Clamp((progress - 0.85) / 0.15, 0, 1))
     for _, resource in ipairs({resources.primary[1], resources.primary[2], resources.shield}) do
         resource.control:SetAlpha(restoredAlpha)
         resource.control:SetHidden(restoredAlpha == 0)
     end
 
-    local skillScale = self.panels:Scale("abilities") * 0.94
-    local attributeScale = self.panels:Scale("attributes")
-    local viewportWidth = (root:GetWidth() - 24) / (self.widthRatio * baseScale)
-    local explorationWidth = 2 * skillWidth * skillScale + gapX
-    local fit = math.min(1, viewportWidth / explorationWidth)
-    local explorationScale = skillScale * fit
-    local explorationOffset = (skillWidth * skillScale + gapX) * fit / 2
-    local battleAttributeScale = math.min(attributeScale * 1.24, viewportWidth / (ResourceLayoutWidth(HealthSectionWidth()) + 2 * paddingX))
-    local battleSkillScale = math.min(skillScale * 1.22, viewportWidth / skillWidth)
-    local abilityScale = mix(explorationScale, battleSkillScale, progress)
-    local meterScale = mix(explorationScale, battleAttributeScale, progress)
-    local abilityX = -explorationOffset * (1 - progress)
-    local meterX = explorationOffset * (1 - progress)
-    local abilityHeight = skillHeight * abilityScale
-    local attributeHeight = (meterHeight + 2 * paddingY) * meterScale
-    local meterBottom = (abilityHeight + gap) * progress
-    local dockHeight = math.max(abilityHeight, meterBottom + attributeHeight)
-
-    local quickWidth, quickHeight, quickPadding, gutter = self:QuickslotMetrics()
-    local quickScale = math.min(self.panels:Scale("quickslots"), viewportWidth / quickWidth)
-    local buffWidth = controlLayout[playerBuffs.control].width
-    local buffScale = math.min(self.panels:Scale("buffs"), viewportWidth / buffWidth)
-    local nameHeight = settings.showPlayerName and PLAYER_NAME_HEIGHT or 0
-    local buffHeight = (nameHeight + playerBuffs.height) * buffScale
-    local quickTop = dockHeight + gap + quickHeight * quickScale
-    local accessoriesHeight = buffHeight > 0 and gap + buffHeight or 0
-    local bottom = quickTop + accessoriesHeight
-    self:AnchorPlayerWindow(0)
-    if playerWindow:GetScale() ~= baseScale then playerWindow:SetScale(baseScale) end
-    local dockWidth = math.max(explorationWidth * fit, (attributesWidth + 2 * paddingX) * meterScale, skillWidth * abilityScale)
-    playerWindow:SetWidth(math.max(dockWidth, quickWidth * quickScale, buffWidth * buffScale) * self.widthRatio)
-    playerWindow:SetHeight(bottom)
-    self:PlaceSkillPanel(abilityX, bottom - abilityHeight, abilityScale, activeY, skillPadding)
-    resources.control:SetScale(meterScale)
-    AnchorControl(resources.control, TOP, playerWindow, meterX, bottom - meterBottom - attributeHeight + paddingY * meterScale)
-
-    self:PlaceQuickslots(0, bottom - quickTop, quickScale, quickPadding, gutter)
-    playerName:SetScale(buffScale)
+    self:PlaceQuickslots(0, totalHeight - quickTop, quickScale, quickPadding + quickInset, gutter,
+        quickFrameScale, quickFrameHeight)
+    playerName:SetScale(nameScale)
     playerBuffs.control:SetScale(buffScale)
     AnchorControl(playerName, TOP, playerWindow, 0, 0)
-    AnchorControl(playerBuffs.control, TOP, playerWindow, 0, nameHeight * buffScale)
+    AnchorControl(playerBuffs.control, TOP, playerWindow, 0, nameFrameHeight)
+    local buffRow = playerBuffs.visible and playerBuffs.rowLayout
+    if buffRow then
+        local expandedWidth = buffFrameWidth > visibleBuffWidth * buffScale + 0.1 and buffFrameWidth / buffScale or nil
+        if expandedWidth ~= buffRow.expandedWidth then
+            local intervals = math.min(buffRow.shown, buffRow.columns) - 1
+            local step = expandedWidth and intervals > 0 and (expandedWidth - playerBuffs.size) / intervals or buffRow.naturalStep
+            self:PositionBuffSlots(playerBuffs, buffRow.shown, buffRow.columns, buffRow.alignment,
+                buffRow.step, step, expandedWidth or buffRow.naturalWidth)
+            buffRow.expandedWidth = expandedWidth
+        end
+    end
+    local buffBounds = self.editor.buffBounds
+    if buffBounds then
+        local showBounds = self.editor.active and not self:PanelHidden("buffs")
+        buffBounds:SetHidden(not showBounds)
+        if showBounds then
+            buffBounds:SetDimensions(buffFrameWidth * self.widthRatio, buffStripHeight * buffScale)
+            AnchorControl(buffBounds, TOP, playerWindow, 0, nameFrameHeight)
+            self.editor.buffTitle:SetHidden(playerBuffs.height > 0)
+        end
+    end
     if self.interaction.active then self:PositionStandaloneInteraction() end
 end
 
@@ -5009,9 +5740,9 @@ end
 
 local function UpdatePlayer(now, refreshDetails)
     local mode = playerLayout:IsMode()
-    local nameVisible = settings.showPlayerName
-    local attributesVisible = mode or settings.showAttributes
-    local skillsVisible = playerLayout:AbilitiesVisible()
+    local nameVisible = settings.showPlayerName and not playerLayout:PanelHidden("buffs")
+    local attributesVisible = (mode or settings.showAttributes) and not playerLayout:PanelHidden("attributes")
+    local skillsVisible = playerLayout:AbilitiesVisible() and not playerLayout:PanelHidden("abilities")
     local placement = playerLayout:InteractionPlacement()
     local standalone = placement == "standalone"
     local interactionTargetVisible = standalone or (placement == "attributes" and attributesVisible)
@@ -5025,9 +5756,10 @@ local function UpdatePlayer(now, refreshDetails)
     end
     local showingInteraction = interaction:UpdateHud(interactionTargetVisible)
     local hideAbilities = not skillsVisible or (showingInteraction and placement == "abilities")
-    local buffsVisible = playerLayout:BuffsVisible()
-    local quickslotsVisible = playerLayout:QuickslotsVisible()
-    playerWindow:SetHidden(not (nameVisible or attributesVisible or skillsVisible or buffsVisible or quickslotsVisible))
+    local buffsVisible = playerLayout:BuffsVisible() and not playerLayout:PanelHidden("buffs")
+    local quickslotsVisible = playerLayout:QuickslotsVisible() and not playerLayout:PanelHidden("quickslots")
+    playerWindow:SetHidden(not (nameVisible or attributesVisible or skillsVisible or buffsVisible or quickslotsVisible
+        or mode and playerLayout.editor.active and not playerLayout:PanelHidden("buffs")))
     playerName:SetHidden(not nameVisible)
     if nameVisible then playerName:SetText(UnitName(PLAYER)) end
     local level = GetUnitLevel(PLAYER)
@@ -5063,7 +5795,7 @@ local function UpdatePlayer(now, refreshDetails)
     if quickslotsVisible then
         UpdateQuickslots(refreshDetails)
     else
-        GeurtsWoodlandQuickslotPicker:Close()
+        hud.quickslotPicker:Close()
     end
     skillPanel:SetHidden(hideAbilities)
     if shownBackup then
@@ -5101,9 +5833,6 @@ function alertResize.HasPending()
     for _, resource in ipairs(resources.primary) do
         if resource.tweenStarted or resource.damageFlashStarted then return true end
     end
-    for index = 1, groupLayout.size do
-        if groupRows[index].alertScaleStarted then return true end
-    end
     return false
 end
 
@@ -5123,17 +5852,8 @@ function alertResize.Advance()
     end
     if skillBars.active.animating and skillMotion.AdvanceRow(skillBars.active, now) then playerResized = true end
     if skillBars.back.animating and skillMotion.AdvanceRow(skillBars.back, now) then playerResized = true end
-    if playerResized then playerLayout:PositionPanels() end
-    local groupResized = false
-    for index = 1, groupLayout.size do
-        local row = groupRows[index]
-        if row.alertScaleStarted then
-            UpdateGroupHealthAlert(row, row.alertStarted ~= nil, now)
-            groupResized = true
-        end
-    end
-    if groupResized then groupLayout:PositionFrames() end
-    if playerResized or groupResized then
+    if playerResized then
+        playerLayout:PositionPanels()
         local panels = playerLayout.panels
         panels:Arrange(panels.drag and panels.drag.target)
     end
@@ -5146,8 +5866,8 @@ function alertResize.Start()
     EVENT_MANAGER:RegisterForUpdate(alertResize.updateName, 0, alertResize.Advance)
 end
 
-function alertResize.OnPowerUpdate(_, unit, _, power, current, maximum, effective)
-    if unit ~= PLAYER or not ticking or not (settings.showAttributes or playerLayout:IsMode()) then return end
+function alertResize.OnPowerUpdate(_, _, _, power, current, maximum, effective)
+    if not ticking or not (settings.showAttributes or playerLayout:IsMode()) then return end
     if power == POWER_MOUNT and resources.showingMount then power = POWER_STAMINA
     elseif power == POWER_STAMINA and resources.showingMount then return end
     for _, resource in ipairs(resources.primary) do
@@ -5198,14 +5918,16 @@ function nativePanels:Update()
         end
 
         if ZO_UnitFrames_GetUnitFrame then
-            if settings.showTargetInfo then add(unitFrames, ZO_UnitFrames_GetUnitFrame(indicatorLayout.target.unitTag)) end
-            if (mode or settings.hideDefaultGroup) and settings.showGroup then
+            if settings.hideDefaultTargetFrame and indicatorLayout.target.hasLiveTarget then
+                add(unitFrames, ZO_UnitFrames_GetUnitFrame(indicatorLayout.target.unitTag))
+            end
+            if (mode or settings.hideDefaultGroup) and settings.showGroup and not groupLayout.noDockRoom then
                 for index = 1, GetGroupSize() do
                     local tag = GetGroupUnitTagByIndex(index)
                     if tag then add(unitFrames, ZO_UnitFrames_GetUnitFrame(tag)) end
                 end
             end
-            if settings.hideDefaultCompanion and groupLayout.companionVisible then
+            if settings.hideDefaultCompanion and groupLayout.companionVisible and not groupLayout.noDockRoom then
                 add(unitFrames, ZO_UnitFrames_GetUnitFrame("companion"))
                 local ownTag = GetLocalPlayerGroupUnitTag()
                 local companionTag = ownTag and ownTag ~= "" and GetCompanionUnitTagByGroupUnitTag(ownTag)
@@ -5250,6 +5972,7 @@ local function Refresh()
     if refreshDetails then
         nextDetailRefresh = now + 0.30
         matrix.UpdateChatFrame()
+        matrix.UpdateCombatChat()
         if settings.warnMissingFood or settings.showUpkeepFood and playerLayout:UpkeepVisible() then
             foodName, foodTime = ReadFoodStatus()
         end
@@ -5269,8 +5992,8 @@ local function Refresh()
             AnchorIndicators()
             playerLayout:LayoutMinimapStack()
         end
-        playerLayout:UpdatePerformanceMonitor()
         RefreshHoveredTooltip(now)
+        playerLayout.editor:UpdateHandles()
     end
     alertResize.Start()
 end
@@ -5289,29 +6012,55 @@ local function ResizeWindow(window, layout, baseWidth, scale, width, height)
     end
 end
 
+function playerLayout:ExpandRightPanel(panel)
+    if not self:IsMode() then return end
+    settings.geurtsyExpandedRightPanel = panel
+    self.editor.saved.sizes.lootHeight = nil
+    self.editor:Save()
+    self:LayoutMinimapStack()
+end
+
 function playerLayout:LayoutMinimapStack()
-    local minimap = self:IsMode() and _G.GeurtsESOBeastMinimapWindow
-    local width = minimap and (minimap:GetRight() - minimap:GetLeft())
+    local minimap = _G.GeurtsESOBeastMinimapWindow
     local lootLog = self.lootLog
-    local gap = self.panels:PanelGap()
-    local available = width and root:GetBottom() - minimap:GetBottom() - 2 * gap
-    if not width or width <= 0 or available <= 0 then
+    if not self:IsMode() then
+        if minimap and minimap.SetGeurtsyDock then minimap:SetGeurtsyDock() end
         lootLog:DockTo()
-        questTracker:DockTo()
+        hud.questTracker:DockTo()
         return
     end
-
-    local questReserve = math.min(available / 2, questTracker:MinimumDockHeight(width))
-    lootLog:DockTo(minimap, width, available - questReserve)
-    local lootHeight = lootLog.panel:GetBottom() - lootLog.panel:GetTop()
-    questTracker:DockTo(lootLog.panel, width, available - lootHeight)
+    local insetX, insetY = self.HudEdgeInset()
+    local width = self:SideColumnWidth()
+    local editor = self.editor
+    local available = root:GetHeight() - (minimap and 4 or 3) * insetY
+    if available <= 0 then return end
+    local expanded = settings.geurtsyExpandedRightPanel
+    local logHeight, journalHeight, mapHeight
+    if minimap then
+        editor.mapDefault = editor.mapDefault or math.max(90, minimap:GetBottom() - minimap:GetTop())
+        logHeight, journalHeight, mapHeight = editor:RightHeights(available, editor.mapDefault, expanded)
+        if minimap.SetGeurtsyDock then
+            minimap:SetGeurtsyDock(width, mapHeight, insetX, insetY)
+        else
+            self:AnchorPanelAt(minimap, GuiRoot, {point = BOTTOMRIGHT, x = -insetX, y = -insetY})
+        end
+    else
+        local minimum = math.min(90, available / 2)
+        local defaultLogHeight = available * (expanded == "journal" and 0.25 or 0.75)
+        logHeight = Clamp(editor:Get("lootHeight", false, defaultLogHeight), minimum, available - minimum)
+        journalHeight = available - logHeight
+    end
+    lootLog:DockTo(root, width, logHeight, expanded ~= "journal", -insetX, insetY)
+    hud.questTracker:DockTo(lootLog.panel, width, journalHeight, expanded == "journal", insetY)
+    self:SizePerformanceMonitor()
 end
 
 local function ApplySettings()
     playerLayout.trace.Event("apply-settings", "enabled", settings.enabled, "scale", settings.scale, "opacity", settings.opacity)
+    hud.deathRecap:Configure(settings)
     ApplyTheme()
-    if not playerLayout:QuickslotsVisible() then GeurtsWoodlandQuickslotPicker:Close() end
-    GeurtsWoodlandQuickslotPicker:ApplySettings()
+    if not playerLayout:QuickslotsVisible() then hud.quickslotPicker:Close() end
+    hud.quickslotPicker:ApplySettings()
     if not settings.showSkillExpiryAlerts then skillMotion.StopFloats() end
     skillMotion.PositionFloatLane()
     resources.background:SetHidden(not resources.alertStarted and activePalette == THEMES.woodland)
@@ -5331,17 +6080,18 @@ local function ApplySettings()
     if not playerLayout:IsMode() then playerLayout:AnchorPlayerWindow(-settings.playerBottom) end
     ResizeWindow(groupWindow, groupLayout, GROUP_WIDTH, scale * playerLayout.panels:Scale("group"), settings.groupWidth, settings.groupHeight)
     groupWindow:SetAlpha(opacity)
-    groupLayout:AnchorWindow()
     cursorHotkey.control:SetAlpha(opacity)
+    cursorHotkey.RefreshBinding()
     indicatorLayout.target.control:SetAlpha(opacity)
     matrix.PositionIndicators()
     AnchorIndicators()
     playerLayout:ApplyPerformanceMonitorExpansion()
-    playerLayout:PositionPerformanceMonitor()
+    if not playerLayout:IsMode() then playerLayout:PositionPerformanceMonitor() end
+    groupLayout:AnchorWindow()
     matrix.UpdateCompass(true)
     matrix.UpdateChatFrame()
     playerLayout:LayoutMinimapStack()
-    questTracker:Refresh()
+    hud.questTracker:Refresh()
     playerLayout.lootLog:ApplyAppearance()
     cursorHotkey:Anchor()
     nextDetailRefresh = 0
@@ -5352,9 +6102,8 @@ end
 function playerLayout:FadeModeCompass()
     local mode, frame = self.mode, ZO_CompassFrame
     if not frame then return end
-    local progress = ticking and self:IsMode() and mode.progress or 0
-    -- ESO swaps the compass for its boss health bar during boss encounters.
-    if COMPASS_FRAME and COMPASS_FRAME:GetBossBarActive() then progress = 0 end
+    local progress = ticking and self:IsMode() and not self.editor.active and mode.progress or 0
+    if self:PanelHidden("compass") then progress = 1 end
     if progress > 0 then
         mode.compassAlpha = mode.compassAlpha or frame:GetAlpha()
         frame:SetAlpha(mode.compassAlpha * (1 - progress))
@@ -5368,46 +6117,54 @@ function playerLayout:ApplyModeVisibility()
     local mode, locked = self.mode, self:IsMode()
     local progress = locked and mode.progress or 0
     indicatorLayout.target:ApplyLayout()
-    local exploration = 1 - progress
+    local editing = locked and self.editor.active
+    local exploration = editing and 1 or 1 - progress
     local opacity = settings.opacity / 100
     indicators.control:SetAlpha(opacity * exploration)
-    indicators.control:SetHidden(not ticking or not self:UpkeepVisible() or exploration == 0)
+    indicators.control:SetHidden(not ticking or not self:ShowUpkeepPanel())
     local monitor = self.performanceMonitor
-    local replacesNative = settings.enabled and settings.showPerformanceMonitor
+    local visible = settings.enabled and settings.showPerformanceMonitor and monitor.presentationShown
+        and not self:PanelHidden("performance") and self:ShowsForCombat(settings.performanceCombatVisibility)
+    local replacesNative = not not (settings.hideDefaultPerformanceMeter and visible)
     if PERFORMANCE_METER_FRAGMENT and monitor.replacesNative ~= replacesNative then
         PERFORMANCE_METER_FRAGMENT:SetHiddenForReason(ADDON, replacesNative, 0, 0)
         monitor.replacesNative = replacesNative
     end
     local wasHidden = monitor.control:IsHidden()
+    local hidden = not ticking or not visible
     monitor.control:SetAlpha(opacity)
-    monitor.control:SetHidden(not ticking or not replacesNative)
-    if wasHidden then self:UpdatePerformanceMonitor() end
+    monitor.control:SetHidden(hidden)
+    if wasHidden and not hidden then self:UpdatePerformanceMonitor(GetFrameTimeSeconds(), true) end
+    if locked and ticking and wasHidden ~= hidden then groupLayout:PositionFrames() end
     cursorHotkey.control:SetHidden(not ticking or not settings.showCursorHotkey or IsInGamepadPreferredMode()
         or not self:ShowsForCombat(settings.cursorCombatVisibility))
-    questTracker:SetModeFade(exploration)
+    hud.questTracker:SetModeFade(self:PanelHidden("journal") and 0 or exploration)
     local lootFade = 0
-    if settings.showLootLog then
-        if locked then
-            lootFade = exploration
-        elseif self:ShowsForCombat(settings.lootCombatVisibility) then
-            lootFade = 1
-        end
+    if locked then
+        lootFade = exploration
+    elseif settings.showLootLog and self:ShowsForCombat(settings.lootCombatVisibility) then
+        lootFade = 1
     end
+    if self:PanelHidden("loot") then lootFade = 0 end
     self.lootLog.panel:SetAlpha(opacity * lootFade)
     self.lootLog:SetVisible(ticking and lootFade > 0)
     self:FadeModeCompass()
+    matrix.UpdateCombatChat()
 
     local modeScale = self.panels:ModeScale()
-    if locked ~= self.panels.geurtsyMode or progress ~= self.panels.geurtsyProgress or modeScale ~= self.panels.geurtsyScale then
-        self.panels.geurtsyMode, self.panels.geurtsyProgress, self.panels.geurtsyScale = locked, progress, modeScale
-        CALLBACK_MANAGER:FireCallbacks("GeurtsESOBeastModeChanged", locked, progress, modeScale)
+    local mapProgress = self:PanelHidden("minimap") and 1 or editing and 0 or progress
+    if locked ~= self.panels.geurtsyMode or mapProgress ~= self.panels.geurtsyProgress or modeScale ~= self.panels.geurtsyScale then
+        self.panels.geurtsyMode, self.panels.geurtsyProgress, self.panels.geurtsyScale = locked, mapProgress, modeScale
+        CALLBACK_MANAGER:FireCallbacks("GeurtsESOBeastModeChanged", locked, mapProgress, modeScale)
     end
+    self.editor:UpdateHandles()
 end
 
 function playerLayout:SyncMode(animate, inCombat)
     local mode = self.mode
     local active = self:IsMode() and ticking
     if inCombat == nil and active then inCombat = IsUnitInCombat(PLAYER) end
+    if self.editor.active then inCombat = self.editor.preview else inCombat = inCombat or mode.debugCombat end
     local target = active and inCombat and 1 or 0
     if animate and target == mode.target then return end
     EVENT_MANAGER:UnregisterForUpdate(mode.updateName)
@@ -5434,10 +6191,55 @@ function playerLayout:SyncMode(animate, inCombat)
             groupLayout:SizeCompanion(groupLayout.companion)
             groupLayout.FadeModeContent(groupLayout.companion)
         end
-        if groupLayout.size > 0 or groupLayout.companionVisible then groupLayout:PositionFrames() end
+        groupLayout:PositionFrames()
         self:ApplyModeVisibility()
         if fraction == 1 then EVENT_MANAGER:UnregisterForUpdate(mode.updateName) end
     end)
+end
+
+function playerLayout:RefreshFreeLookBinding(migrate)
+    local layer, category, action = GetActionIndicesFromName("GAME_CAMERA_MOUSE_FREE_LOOK")
+    self.freeLookBoundToAlt = false
+    if not layer then return end
+
+    local boundCategory, boundAction, boundSlot = GetBindingIndicesFromKeys(layer, KEY_ALT,
+        KEY_INVALID, KEY_INVALID, KEY_INVALID, KEY_INVALID)
+    self.freeLookBoundToAlt = boundCategory == category and boundAction == action
+    if self.freeLookBoundToAlt or not migrate or not boundSlot or not self:IsMode() then return end
+
+    -- Move the existing Alt shortcut to the native camera action without replacing another FreeLook key.
+    local oldLayer, oldCategory, oldAction = GetActionIndicesFromName("GEURTS_WOODLAND_FREELOOK_FOV")
+    if layer ~= oldLayer or boundCategory ~= oldCategory or boundAction ~= oldAction then return end
+    for slot = 1, GetMaxBindingsPerAction() do
+        if GetActionBindingInfo(layer, category, action, slot) == KEY_INVALID then
+            local moved = CallSecureProtected("UnbindKeyFromAction", oldLayer, oldCategory, oldAction, boundSlot)
+            if not moved or GetActionBindingInfo(oldLayer, oldCategory, oldAction, boundSlot) == KEY_ALT then return end
+            CallSecureProtected("BindKeyToAction", layer, category, action, slot, KEY_ALT,
+                KEY_INVALID, KEY_INVALID, KEY_INVALID, KEY_INVALID)
+            self.freeLookBoundToAlt = GetActionBindingInfo(layer, category, action, slot) == KEY_ALT
+            if not self.freeLookBoundToAlt then
+                CallSecureProtected("BindKeyToAction", oldLayer, oldCategory, oldAction, boundSlot, KEY_ALT,
+                    KEY_INVALID, KEY_INVALID, KEY_INVALID, KEY_INVALID)
+            end
+            return
+        end
+    end
+end
+
+function playerLayout:UpdateFreeLookAlt()
+    local held = self.freeLookBoundToAlt and ticking and self:IsMode() and DoesGameHaveFocus()
+        and IsAltKeyDown() and IsGameCameraActive() and not IsGameCameraUIModeActive()
+        and not hud.chatBox:IsEditing()
+        and not (KEYBOARD_CHAT_SYSTEM and KEYBOARD_CHAT_SYSTEM:IsTextEntryOpen())
+    held = not not held
+    if held == self.freeLookAltHeld then return end
+    self.freeLookAltHeld = held
+    self:SetFreeLookFov(held or self.freeLookShortcutHeld)
+end
+
+function playerLayout:ReleaseFreeLookFov()
+    self.freeLookAltHeld, self.freeLookShortcutHeld = false, false
+    self:SetFreeLookFov(false)
 end
 
 function playerLayout:SetFreeLookFov(held)
@@ -5463,12 +6265,16 @@ end
 
 local function UpdateRunning()
     local shouldTick = settings.enabled and activeCharacter and sceneShowing
-    if not shouldTick or not playerLayout:IsMode() then playerLayout:SetFreeLookFov(false) end
+    if not shouldTick or not playerLayout:IsMode() then
+        if playerLayout.editor.active then playerLayout.editor:SetActive(false) end
+        playerLayout:ReleaseFreeLookFov()
+    end
     playerLayout.interaction:ConfigureTravel(settings.enabled and activeCharacter and (settings.showSkills or playerLayout:IsMode())
-        and settings.showWayshrineQuestPicker and settings.interactionPlacement ~= "off")
-    questTracker:SetHUDState(activeCharacter, shouldTick and (playerLayout:IsMode() or playerLayout:ShowsForCombat(settings.questCombatVisibility)))
+        and settings.showCustomTravelConfirmation and settings.interactionPlacement ~= "off")
+    hud.questTracker:SetHUDState(activeCharacter, shouldTick and (playerLayout:IsMode() or playerLayout:ShowsForCombat(settings.questCombatVisibility)))
     local changed = shouldTick ~= ticking
     ticking = shouldTick
+    matrix.UpdateChatFrame()
     playerLayout:SyncMode(false)
     if not changed then return end
     playerLayout.trace.Event("renderer", ticking == true)
@@ -5478,7 +6284,7 @@ local function UpdateRunning()
         EVENT_MANAGER:RegisterForUpdate(ADDON, 125, Refresh)
     else
         EVENT_MANAGER:UnregisterForUpdate(ADDON)
-        GeurtsWoodlandQuickslotPicker:Close()
+        hud.quickslotPicker:Close()
         playerLayout.interaction:UpdateHud(false)
         nativePanels:Update()
         matrix.UpdateCompass()
@@ -5500,10 +6306,11 @@ function playerLayout.SuspendForTransition(event)
     playerLayout.trace.Event("transition-suspend", event)
     EVENT_MANAGER:UnregisterForUpdate(playerLayout.transition.updateName)
     activeCharacter = false
+    playerLayout.mode.debugCombat = nil
     playerLayout.interaction:ClosePlayerDialog()
-    GeurtsWoodlandQuestTravel.Suspend()
+    indicatorLayout.target:Forget()
+    hud.questTravel.Suspend()
     UpdateRunning()
-    indicatorLayout.inventoryRequest = nil
     StopGroupPreview()
     StopSkillPreview()
     StopPlayerAlertPreview()
@@ -5524,6 +6331,7 @@ function playerLayout.ResumeAfterTransition()
         if now < resumeAt then return end
         EVENT_MANAGER:UnregisterForUpdate(transition.updateName)
         activeCharacter = true
+        playerLayout:RefreshFreeLookBinding(true)
         playerLayout.inCombat = IsUnitInCombat(PLAYER)
         playerLayout.trace.Event("transition-resumed")
         UpdateRunning()
@@ -5593,12 +6401,16 @@ function playerLayout:BindPanelPositions()
         function() groupLayout:AnchorWindow() end)
     panels:EnableResize(group, "group", function() groupLayout:PositionFrames() end)
     group.measure = function()
-        local rows = {}
+        local rows = {groupLayout.commands}
         for index = 1, groupLayout.size do rows[#rows + 1] = groupRows[index].background end
+        if groupLayout.size > 0 and groupLayout.companionVisible then
+            rows[#rows + 1] = groupLayout.companion.background
+        end
         return panels.MeasureControls(rows)
     end
     groupLayout.dragTarget = group
     panels:Bind(groupWindow, group)
+    panels:Bind(groupLayout.commands, group)
     panels:AddCorners(groupWindow)
 
     local upkeep = panels:PositionTarget(indicators.control, "indicatorPosition", AnchorIndicators)
@@ -5612,18 +6424,19 @@ function playerLayout:BindPanelPositions()
     panels:Bind(cursorHotkey.control, cursor)
     panels:AddCorners(cursorHotkey.control)
 
-    local tracker = panels:PositionTarget(questTracker.panel, "questTrackerPosition",
-        function() questTracker:Anchor() end, function(position) questTracker:SetPosition(position) end)
+    local tracker = panels:PositionTarget(hud.questTracker.panel, "questTrackerPosition",
+        function() hud.questTracker:Anchor() end, function(position) hud.questTracker:SetPosition(position) end)
     tracker.resetSize = function()
         settings.questTrackerDimensions = self.CopyDefault(DEFAULTS.questTrackerDimensions)
-        questTracker:Refresh()
+        hud.questTracker:Refresh()
     end
-    questTracker.layoutTarget = tracker
-    panels:Bind(questTracker.panel, tracker)
+    hud.questTracker.layoutTarget = tracker
+    panels:Bind(hud.questTracker.panel, tracker)
 
     local monitor = self.performanceMonitor.control
     local function AnchorMonitor() self:PositionPerformanceMonitor() end
     local performance = panels:PositionTarget(monitor, "performanceMonitorPosition", AnchorMonitor)
+    self.performanceMonitor.layoutTarget = performance
     panels:EnableResize(performance, "performanceMonitor", AnchorMonitor)
     panels:Bind(monitor, performance)
     panels:AddCorners(monitor)
@@ -5631,6 +6444,124 @@ function playerLayout:BindPanelPositions()
     local function LayoutMinimapStack() self:LayoutMinimapStack() end
     CALLBACK_MANAGER:RegisterCallback("GeurtsESOBeastMinimapAvailable", LayoutMinimapStack)
     CALLBACK_MANAGER:RegisterCallback("GeurtsESOBeastMinimapLayoutChanged", LayoutMinimapStack)
+end
+
+function playerLayout:EditGeurtsyLayout(preview)
+    if not self:IsMode() or not ticking then return end
+    if preview then
+        if not self.editor.active then return end
+        self.editor:SwitchPreview()
+    else
+        self.editor:SetActive(not self.editor.active, self.mode.target == 1)
+    end
+    hud.quickslotPicker:Close()
+    self:SyncMode(false)
+    ApplySettings()
+    self.editor:UpdateHandles()
+end
+
+function playerLayout:CreateLayoutEditor()
+    local editor = self.editor
+    editor:Initialize(root, settings, CreateHudButton, function()
+        matrix.PositionIndicators()
+        matrix.AnchorCompass()
+        AnchorIndicators()
+        indicatorLayout.target:ApplyLayout()
+        self:LayoutMinimapStack()
+        self:ApplyModeVisibility()
+        nextDetailRefresh = 0
+        Refresh()
+    end)
+    editor:CreateToolbar(function() self:EditGeurtsyLayout() end, function() self:EditGeurtsyLayout(true) end)
+    local function PanelSize(target, point, axis, direction, key, label, centered)
+        editor:Bind(target, point, axis, direction, label, nil,
+            function(size) editor:Set(key, axis, size) end, centered)
+    end
+    local function ReadMap() return not self:PanelHidden("minimap") and _G.GeurtsESOBeastMinimapWindow end
+    local function ReadLoot() return self.lootLog.panel end
+    local function ReadJournal() return hud.questTracker.panel end
+    local function ReadCommands() return groupLayout.commands end
+    local function ReadPerformance() return not self:PanelHidden("performance") and self.performanceMonitor.control end
+    local function ReadCompanion()
+        return groupLayout.companionVisible and not self:PanelHidden("companion") and groupLayout.companion.background
+    end
+    local function ReadChat() return not self:PanelHidden("chat") and matrix.VisibleChatFrame() end
+    local function ReadCompass()
+        if self:PanelHidden("compass") then return end
+        return matrix.compass.active and matrix.compass.panel or matrix.compass.available and ZO_CompassFrame
+    end
+    local function ReadUpkeep() return indicators.control end
+    local function ReadTarget() return indicatorLayout.target.control end
+    local function ReadGroup() return groupLayout.groupBounds end
+    for _, target in ipairs({ReadPerformance, ReadCommands, ReadCompanion, ReadGroup, ReadChat}) do
+        PanelSize(target, RIGHT, true, 1, "columns", "Resize both columns")
+    end
+    for _, target in ipairs({ReadLoot, ReadJournal, ReadMap}) do
+        PanelSize(target, LEFT, true, -1, "columns", "Resize both columns")
+    end
+    PanelSize(ReadPerformance, BOTTOM, false, 1, "performanceHeight", "Performance height")
+    PanelSize(ReadCommands, BOTTOM, false, 1, "commandsHeight", "Group Commands height")
+    PanelSize(ReadCompanion, BOTTOM, false, 1, "companionHeight", "Companion height")
+    PanelSize(ReadGroup, BOTTOM, false, 1, "groupHeight", "Maximum group height")
+    PanelSize(ReadChat, TOP, false, -1, "chatHeight", "Chat height")
+    PanelSize(ReadLoot, BOTTOM, false, 1, "lootHeight", "Resize Loot Log against Journal")
+    PanelSize(ReadMap, TOP, false, -1, "minimapHeight", "Resize Minimap against Journal")
+    editor:Bind(ReadJournal, BOTTOMRIGHT, false, 1, "Resize Journal against Minimap", function()
+        return editor:PanelExtent(_G.GeurtsESOBeastMinimapWindow or ReadLoot(), false)
+    end, function(size, neighborHeight, journalHeight)
+        editor:Set(_G.GeurtsESOBeastMinimapWindow and "minimapHeight" or "lootHeight", false, neighborHeight + journalHeight - size)
+    end, false, -30)
+    for _, item in ipairs({{ReadCompass, "compass", "Compass"}, {ReadUpkeep, "upkeep", "Upkeep"},
+            {ReadTarget, "target", "Target"}}) do
+        PanelSize(item[1], RIGHT, true, 1, item[2] .. "Width", item[3] .. " width", true)
+        PanelSize(item[1], BOTTOM, false, 1, item[2] .. "Height", item[3] .. " height")
+    end
+
+    local buffBounds = Backdrop(playerWindow, 1, 1, 0, 0, COLORS.panel, COLORS.border)
+    matrix.RoundPanel(buffBounds)
+    buffBounds:SetHidden(true)
+    local buffTitle = Label(buffBounds, 60, 17, 0, 0, 12, COLORS.gold, TEXT_ALIGN_CENTER, true, true)
+    buffTitle:SetAnchorFill(buffBounds)
+    buffTitle:SetText("Buffs")
+    editor.buffBounds, editor.buffTitle = buffBounds, buffTitle
+    local function ProfileSize(target, point, axis, direction, key, combatKey, title, centered, maximum)
+        local function ReadKey() return editor.preview and combatKey or key end
+        editor:Bind(target, point, axis, direction, title, function()
+            return editor:ProfileValue(editor.preview, ReadKey(), key)
+        end, function(size, value, start)
+            editor:SetProfileValue(editor.preview, ReadKey(), Clamp(math.floor(value * size / start + 0.5), 35, maximum or 200))
+        end, centered)
+    end
+    local function BindWidth(target, point, direction, key, combatKey, label, centered)
+        editor:Bind(target, point, true, direction, label, nil, function(size)
+            editor:SetProfileDimension(editor.preview, editor.preview and combatKey or key, true, size)
+        end, centered)
+    end
+    local function InCombatPreview() return editor.preview end
+    local function ReadAbilities() return skillPanel end
+    local function ReadAttributes() return not self:PanelHidden("attributes") and resources.background end
+    local function ReadQuickslots() return quickslots.background end
+    local function ReadBuffs() return buffBounds end
+    BindWidth(ReadAbilities, LEFT, -1, "explorationRowWidth", "abilityRowWidth", "Ability width", InCombatPreview)
+    BindWidth(ReadAttributes, RIGHT, 1, "explorationRowWidth", "attributeRowWidth", "Attributes width", InCombatPreview)
+    ProfileSize(ReadAbilities, TOP, false, -1, "geurtsyAbilityAttributeHeightPercent", "abilityHeight", "Ability height")
+    ProfileSize(ReadAttributes, TOP, false, -1, "geurtsyAbilityAttributeHeightPercent", "attributeHeight", "Attributes height")
+    BindWidth(ReadQuickslots, RIGHT, 1, "quickslotWidth", "quickslotWidth", "Quick Slot width", true)
+    editor:Bind(ReadQuickslots, TOP, false, -1, "Quick Slot height", nil, function(size)
+        editor:SetProfileDimension(editor.preview, "quickslotHeight", false, size)
+    end)
+    BindWidth(ReadBuffs, RIGHT, 1, "buffWidth", "buffWidth", "Buff width", true)
+    ProfileSize(ReadBuffs, TOP, false, -1, "geurtsyBuffHeightPercent", "geurtsyBuffHeightPercent", "Buff height")
+    for _, panel in ipairs({
+        {"performance", "Performance", ReadPerformance}, {"commands", "Group Commands", ReadCommands},
+        {"companion", "Companion", ReadCompanion}, {"group", "Group", ReadGroup}, {"chat", "Chat", ReadChat},
+        {"loot", "Loot Log", ReadLoot}, {"journal", "Journal", ReadJournal}, {"minimap", "Minimap", ReadMap},
+        {"compass", "Compass", ReadCompass}, {"upkeep", "Upkeep", ReadUpkeep}, {"target", "Target", ReadTarget},
+        {"buffs", "Buffs", ReadBuffs}, {"quickslots", "Quick Slots", ReadQuickslots},
+        {"abilities", "Abilities", ReadAbilities}, {"attributes", "Attributes", ReadAttributes},
+    }) do
+        editor:RegisterPanel(unpack(panel))
+    end
 end
 
 local function CreateUI()
@@ -5652,6 +6583,8 @@ local function CreateUI()
     local buffWidth = 420
     playerBuffs = CreateBuffs(playerWindow, 12, 28, buffWidth, 0, PLAYER_NAME_HEIGHT, true, 2)
     resources = CreateAttributePanel(playerWindow)
+    AttachHudTooltip({frame = resources.control, tooltipSetting = "enabled", getText = playerLayout.AttributeTooltip})
+    AttachHudTooltip({frame = resources.background, tooltipSetting = "enabled", getText = playerLayout.AttributeTooltip})
     playerLayout.resourceWarning:Create()
     local health = resources.primary[2]
     local track = health.meter.track
@@ -5666,30 +6599,42 @@ local function CreateUI()
     matrix.RoundPanel(skillPanel)
     skillPanel:SetMouseEnabled(false)
     skillPanel:SetHidden(true)
-    skillBars = { back = CreateSkillRow(playerWindow, 32), active = CreateSkillRow(playerWindow, ACTIVE_SLOT_SIZE) }
-    playerLayout.interaction:Initialize(playerWindow, skillPanel, {
+    skillBars = { back = CreateSkillRow(playerWindow, 38), active = CreateSkillRow(playerWindow, ACTIVE_SLOT_SIZE) }
+    local panelStyle = {
         Control = Control, Backdrop = Backdrop, Label = Label, Width = SetLayoutWidth,
-        Color = SetThemedColor, Anchor = AnchorControl, Button = CreateHudButton,
+        Color = SetThemedColor, Anchor = AnchorControl, Button = CreateHudButton, Hover = matrix.AddButtonHover,
         RoundPanel = matrix.RoundPanel, SetLabelSize = matrix.SetLabelSize,
+        ThemeColor = ThemeColor, Caption = matrix.Caption,
         Pulse = matrix.PulsePanel, pulseScale = matrix.panelPulseScale, colors = COLORS,
-    })
-    GeurtsWoodlandQuestTravel.Initialize(playerLayout.interaction.style, function() return settings.enabled end)
+    }
+    playerLayout.interaction:Initialize(playerWindow, skillPanel, panelStyle, settings)
+    hud.deathRecap:Initialize(panelStyle, ReadShield, ReadEquipmentCondition)
+    hud.boons.Initialize(panelStyle)
+    hud.questTravel.Initialize(panelStyle, function()
+        return settings.enabled and settings.showWayshrineQuestPicker
+    end)
     quickslots = CreateQuickslots(playerWindow)
-    GeurtsWoodlandQuickslotPicker:Initialize(root, {
+    hud.quickslotPicker:Initialize(root, {
         Control = Control, Backdrop = Backdrop, Label = Label, Button = CreateHudButton,
         RoundPanel = matrix.RoundPanel, SetLabelSize = matrix.SetLabelSize, colors = COLORS,
     }, settings)
+    hud.consumables:Initialize(root, panelStyle)
+    hud.equipmentRepair:Initialize(root, panelStyle, ReadEquipmentCondition)
     HUD_UI_SCENE:RegisterCallback("StateChange", function(_, newState)
-        if newState == SCENE_HIDING then GeurtsWoodlandQuickslotPicker:Close() end
+        if newState == SCENE_HIDING then
+            hud.quickslotPicker:Close()
+            indicatorLayout.CloseShortcuts()
+        end
     end)
     for _, callback in ipairs({"OnKeybindingSet", "OnKeybindingCleared", "OnKeybindingsLoaded", "OnInputLanguageChanged"}) do
         KEYBINDINGS_MANAGER:RegisterCallback(callback, function()
+            playerLayout:RefreshFreeLookBinding(false)
             RefreshQuickslotBindings()
-            GeurtsWoodlandQuickslotPicker:UpdateBinding()
+            hud.quickslotPicker:UpdateBinding()
             for _, refresh in pairs(playerLayout.refreshHotkeyLabels or {}) do refresh() end
         end)
     end
-    local moveWidth, moveHeight, moveInset = 48, 28, 8
+    local moveWidth, moveHeight, moveInset = 56, 34, 8
     quickslots.moveGutter = moveWidth + moveInset
     quickslots.background = Backdrop(playerWindow, dockWidth, quickslots.height + 10, 0, 0, COLORS.panel, COLORS.border)
     matrix.RoundPanel(quickslots.background)
@@ -5714,6 +6659,7 @@ local function CreateUI()
     groupWindow = Control(root, CT_CONTROL, GROUP_WIDTH, groupLayout.minimumHeight, 0, 0)
     groupWindow:SetHidden(true)
     groupHeading = Label(groupWindow, GROUP_CARD_WIDTH, 20, 0, 0, 15, COLORS.gold, nil, true)
+    groupLayout:CreateCommands()
     CreateIndicators()
     indicatorLayout.target:Create()
     playerLayout:CreatePerformanceMonitor()
@@ -5721,10 +6667,10 @@ local function CreateUI()
         settings.showCursorHotkey = false
         UpdateRunning()
     end)
-    questTracker:Initialize(root, settings, {
+    hud.questTracker:Initialize(root, settings, {
         Control = Control, Backdrop = Backdrop, Label = Label, Button = CreateHudButton,
         RoundPanel = matrix.RoundPanel, Color = SetThemedColor, Anchor = AnchorControl, colors = COLORS,
-    })
+    }, function() playerLayout:ExpandRightPanel("journal") end)
     playerLayout.panels:Initialize(root, settings, {
         Backdrop = Backdrop, Button = CreateHudButton, RoundPanel = matrix.RoundPanel, colors = COLORS,
     }, DEFAULTS)
@@ -5732,9 +6678,27 @@ local function CreateUI()
         Control = Control, Backdrop = Backdrop, Label = Label, Button = CreateHudButton,
         RoundPanel = matrix.RoundPanel, Color = SetThemedColor, Anchor = AnchorControl, colors = COLORS,
         Pulse = matrix.PulsePanel, pulseScale = matrix.panelPulseScale,
+    }, function() playerLayout:ExpandRightPanel("loot") end)
+    hud.chatBox:Initialize(root, settings, {
+        Control = Control, Backdrop = Backdrop, Button = CreateHudButton, Label = Label, Color = SetThemedColor,
+        Hover = matrix.AddButtonHover,
+        Anchor = AnchorControl, RoundPanel = matrix.RoundPanel, colors = COLORS, font = matrix.font,
+        panels = playerLayout.panels, Inset = playerLayout.HudEdgeInset,
+        DockWidth = function() return playerLayout:SideColumnWidth() end,
+        IsLayoutHidden = function() return playerLayout:PanelHidden("chat") end,
+        DockHeight = function(height) return math.max(65, playerLayout.editor:Get("chatHeight", false, height)) end,
+        DockHeightLimit = function() return groupLayout:ChatHeightLimit() end,
     })
+    hud.combatChat:Initialize(root, settings, {
+        Control = Control, Backdrop = Backdrop, Label = Label, Anchor = AnchorControl,
+        RoundPanel = matrix.RoundPanel, SetLabelSize = matrix.SetLabelSize, Ease = alertResize.Ease, colors = COLORS,
+    })
+    playerLayout:CreateLayoutEditor()
     playerLayout:BindPanelPositions()
-    root:SetHandler("OnUpdate", function() matrix.UpdateCompass() end)
+    root:SetHandler("OnUpdate", function()
+        matrix.UpdateCompass()
+        playerLayout:UpdateFreeLookAlt()
+    end)
     skillMotion.CreateFloatLane()
     local fragment = ZO_HUDFadeSceneFragment:New(root)
     fragment:RegisterCallback("StateChange", function(_, newState)
@@ -5748,6 +6712,17 @@ end
 local function SetOption(key, value)
     playerLayout.trace.Event("setting", key, value)
     settings[key] = value
+    if key == "geurtsyChatHeightPercent" then
+        playerLayout.editor.saved.sizes.chatHeight = nil
+        playerLayout.editor:Save()
+    end
+    if key == "geurtsyMode" or key == "enabled" then
+        if not playerLayout:IsMode() then
+            playerLayout.mode.debugCombat = nil
+            if playerLayout.editor.active then playerLayout.editor:SetActive(false, false) end
+        end
+        playerLayout:RefreshFreeLookBinding(true)
+    end
     if key == "skillExpiryAlertScope" or key == "skillExpiryCombatVisibility"
         or key == "showSkillAlertHotkey" or key == "showSkillAlertElapsed" then
         skillMotion.StopFloats()
@@ -5755,7 +6730,7 @@ local function SetOption(key, value)
     if (key == "lockHudLayout" and value) or (key == "geurtsyMode" or key == "enabled") and playerLayout:IsMode() then
         playerLayout.panels:FinishDrag(false)
         playerLayout.panels:CloseMenu()
-        questTracker:FinishResize(false)
+        hud.questTracker:FinishResize(false)
     end
     UpdateRunning()
     ApplySettings()
@@ -5764,9 +6739,10 @@ local function SetOption(key, value)
     UpdatePlayerAlertPreview()
 end
 
-function GeurtsWoodlandHUD_RunHotkey(id, held)
+function hud.RunHotkey(id, held)
     if id == "FREELOOK_FOV" then
-        playerLayout:SetFreeLookFov(held)
+        playerLayout.freeLookShortcutHeld = held and ticking and playerLayout:IsMode()
+        playerLayout:SetFreeLookFov(playerLayout.freeLookShortcutHeld or playerLayout.freeLookAltHeld)
         return
     end
     if not settings or not activeCharacter then return end
@@ -5808,6 +6784,152 @@ function playerLayout:OpenSettings()
     return true
 end
 
+function playerLayout:ReadCompanionAddons()
+    local addons = {
+        {name = "Geurts Tools", title = "Geurts Build Snapshot", id = "GeurtsBuildSnapshot", bundled = true,
+            openStandalone = SLASH_COMMANDS["/geurtsbuild"] and function()
+                hud.settingsMenu.Open("GeurtsBuildSnapshot")
+            end},
+        {name = "Minimap", title = "Geurts ESOBeast Minimap", id = "GeurtsESOBeastMinimap", bundled = true,
+            openStandalone = SLASH_COMMANDS["/beastmapsettings"]},
+        {name = "Video Performance", title = "Geurts ESOBeast Performance", id = "GeurtsESOBeastPerformance",
+            settingsLocation = "Open ESO Settings > Video and hover a video option to read its performance details."},
+    }
+    local known = {}
+    for _, addon in ipairs(addons) do known[addon.id] = addon end
+
+    local registered = GeurtsESOBeastSettingsProviders or {}
+    for id, details in pairs(registered) do
+        if type(id) == "string" and id ~= ADDON and not known[id]
+            and type(details) == "table" and type(details.title) == "string" then
+            local addon = {id = id, title = details.title, name = details.name or details.title,
+                description = details.description}
+            known[id] = addon
+            addons[#addons + 1] = addon
+        end
+    end
+
+    local manager = GetAddOnManager()
+    for index = 1, manager:GetNumAddOns() do
+        local id, title, _, description, enabled, state = manager:GetAddOnInfo(index)
+        if type(id) == "string" and id ~= ADDON then
+            title = (title or id):gsub("|[cC]%x%x%x%x%x%x", ""):gsub("|[rR]", ""):gsub("^%s*!?%s*", "")
+            if title == "" then title = id end
+            local provider = registered[id]
+            local addon = known[id]
+            if not addon and (provider or id == "GeurtsXPChat"
+                or id:match("^GeurtsESOBeast") or title:match("^Geurts%s+ESO%s*Beast")) then
+                local shortName = title:gsub("^Geurts%s+ESO%s*Beast%s*", "")
+                if shortName == "" then shortName = title end
+                addon = {id = id, name = shortName, title = title}
+                known[id] = addon
+                addons[#addons + 1] = addon
+            end
+            if addon then
+                addon.installed, addon.enabled, addon.state = true, enabled, state
+                addon.description = description or addon.description
+                if id == "GeurtsXPChat" then
+                    addon.openStandalone = function() hud.settingsMenu.Open(id) end
+                end
+                provider = type(provider) == "table" and provider or _G[id .. "Settings"]
+                if type(provider) == "table" and enabled ~= false then
+                    addon.provider = provider
+                    if type(provider.name) == "string" then addon.name = provider.name end
+                    if type(provider.OpenStandalone) == "function" then addon.openStandalone = provider.OpenStandalone end
+                    if type(provider.settingsLocation) == "string" then addon.settingsLocation = provider.settingsLocation end
+                end
+            end
+        end
+    end
+    table.sort(addons, function(left, right)
+        if left.name == right.name then return left.id < right.id end
+        return left.name < right.name
+    end)
+    return addons
+end
+
+function playerLayout:BuildCompanionSettings(addon)
+    local name, title = addon.name, addon.title
+    local category = {name = name, controls = {
+        { type = "description",
+            text = name .. " requires the separate " .. title .. " add-on. Install and enable it to use these features." },
+    }}
+    local controls, provider = category.controls, addon.provider
+    if type(addon.description) == "string" and addon.description:match("%S") then
+        controls[#controls + 1] = {type = "description", text = addon.description}
+    end
+    local ok, options
+    if provider and type(provider.GetControls) == "function" then
+        ok, options = pcall(provider.GetControls)
+        if not ok then self.trace.Event("companion-settings", addon.id, tostring(options)) end
+    end
+    if ok and type(options) == "table" and #options > 0 then
+        local function AppendControls(destination, settings)
+            for _, option in ipairs(settings) do
+                if option.type == "submenu" then
+                    destination[#destination + 1] = {type = "header", name = option.name}
+                    AppendControls(destination, option.controls)
+                else
+                    destination[#destination + 1] = option
+                end
+            end
+        end
+        category.status = "Settings available here."
+        local advanced
+        for _, option in ipairs(options) do
+            if option.type == "submenu" and option.name == "Advanced" then
+                advanced = advanced or {name = name, controls = {}}
+                AppendControls(advanced.controls, option.controls)
+            elseif option.type == "submenu" then
+                controls[#controls + 1] = {type = "header", name = option.name}
+                AppendControls(controls, option.controls)
+            else
+                controls[#controls + 1] = option
+            end
+        end
+        return category, advanced
+    end
+
+    local status, guidance, openStandalone
+    if not addon.installed then
+        status = "Install required."
+        guidance = "Install " .. title .. " separately, enable it in ESO's Add-Ons menu, and reload the UI."
+        if addon.bundled then
+            guidance = "Run the ESO Beast installer or extract the " .. addon.id
+                .. " ZIP into your AddOns folder. Enable ! " .. title .. " in ESO and reload the UI."
+        end
+    elseif addon.enabled == false then
+        status = "Installed, disabled."
+        guidance = "Enable " .. title .. " in ESO's Add-Ons menu and reload the UI."
+    elseif addon.state and ADDON_STATE_ENABLED and addon.state ~= ADDON_STATE_ENABLED then
+        status = "Installed, needs attention."
+        guidance = "Check " .. title .. " in ESO's Add-Ons menu for compatibility or dependency messages, then reload the UI."
+    elseif addon.openStandalone then
+        status = "Standalone settings available."
+        guidance = "This version exposes its settings in a standalone panel."
+        openStandalone = addon.openStandalone
+    elseif addon.settingsLocation then
+        status = "Uses ESO settings."
+        guidance = addon.settingsLocation
+    else
+        status = "Installed."
+        guidance = "This add-on has no settings available to display in the themed menu."
+    end
+    category.status = status
+    controls[#controls + 1] = {type = "description", text = guidance}
+    if openStandalone then
+        controls[#controls + 1] = {type = "button", name = "Open standalone settings",
+            tooltip = "Open this add-on's own settings panel for the version already installed.", func = openStandalone}
+    end
+    if RequestOpenUnsafeURL and addon.bundled then
+        controls[#controls + 1] = {type = "button", name = "Open add-on downloads",
+            tooltip = "Open the ESO Beast release page to get the installer or a separate add-on ZIP.", func = function()
+            RequestOpenUnsafeURL("https://github.com/Geurtsy/GeurtsESOBeastUI/releases/latest")
+        end}
+    end
+    return category
+end
+
 function playerLayout:RegisterSettingsWindow(menu, quickSettings, features, advancedGroups)
     local name = "|c62FFA6Geurts|r ESO Beast"
     local id = KEYBOARD_OPTIONS.currentPanelId
@@ -5822,7 +6944,12 @@ function playerLayout:RegisterSettingsWindow(menu, quickSettings, features, adva
         local panel = activeCategory and activeCategory.panel
         if not panel or menu.util.GetTopPanel(changed) ~= panel then return end
         for _, control in ipairs(panel.controlsToRefresh) do
-            if control ~= changed and control.UpdateValue then control:UpdateValue() end
+            if control ~= changed then
+                if control.data and control.data.refreshChoices then
+                    control:UpdateChoices(control.data.choices, control.data.choicesValues)
+                end
+                if control.UpdateValue then control:UpdateValue() end
+            end
             if control.UpdateDisabled then control:UpdateDisabled() end
             if control.UpdateWarning then control:UpdateWarning() end
         end
@@ -5864,7 +6991,11 @@ function playerLayout:RegisterSettingsWindow(menu, quickSettings, features, adva
             else
                 control = LAMCreateControl[option.type](panel, option)
                 if option.type == "button" and control.button then
-                    control.button:SetClickSound(HUD_CLICK_SOUND)
+                    local button = control.button
+                    local buttonWidth, buttonHeight = button:GetDimensions()
+                    button:SetDimensions(option.icon and buttonWidth + 6 or buttonWidth * 1.2, buttonHeight + 6)
+                    control:SetHeight(math.max(control:GetHeight() + 6, buttonHeight + 6))
+                    button:SetClickSound(HUD_CLICK_SOUND)
                 end
             end
             AnchorSetting(control, previous)
@@ -5927,13 +7058,31 @@ function playerLayout:RegisterSettingsWindow(menu, quickSettings, features, adva
             RefreshControls(panel)
         end
 
+        local addons = {name = "Add-ons", controls = {
+            {type = "button", name = DISPLAY_NAME,
+                tooltip = "Open Quick Settings for the main ESO Beast HUD.",
+                func = function() SelectCategory(quickSettings) end},
+        }}
+        table.insert(features, 1, addons)
+        for index, addon in ipairs(self:ReadCompanionAddons()) do
+            local category, advancedSettings = self:BuildCompanionSettings(addon)
+            table.insert(features, index + 1, category)
+            if advancedSettings then advancedGroups[#advancedGroups + 1] = advancedSettings end
+            addons.controls[#addons.controls + 1] = {
+                type = "button", name = addon.title,
+                tooltip = category.status .. " Open the " .. category.name .. " page.",
+                func = function() SelectCategory(category) end,
+            }
+        end
+
         local search = WM:CreateControlFromVirtual(ADDON .. "SettingsSearch", window, "ZO_DefaultEdit")
-        local searchWidth = width - contentX - inset - 90
+        local clearWidth = 92
+        local searchWidth = width - contentX - inset - clearWidth - 12
         local searchBackdrop = Backdrop(window, searchWidth, 32, contentX, 23, COLORS.panel, COLORS.border)
         search:SetAnchor(LEFT, searchBackdrop, LEFT, 9, 0)
         search:SetDimensions(searchWidth - 18, 30)
         search:SetFont("ZoFontEdit20NoShadow")
-        search:SetDefaultText("Search HUD settings")
+        search:SetDefaultText("Search ESO Beast settings")
 
         local results = {name = "Search results", controls = {}}
         local previousCategory, emptyLabel
@@ -5943,7 +7092,8 @@ function playerLayout:RegisterSettingsWindow(menu, quickSettings, features, adva
             for _, option in ipairs(category.controls) do
                 local key = option.settingKey or option
                 if option.getFunc and option.setFunc and type(option.name) == "string" and not indexed[key] then
-                    local text = heading .. " " .. option.name .. " " .. (option.tooltip or "")
+                    local tooltip = menu.util.GetStringFromValue(option.tooltip)
+                    local text = heading .. " " .. option.name .. " " .. (tooltip or "")
                     entries[#entries + 1] = {option = option, heading = heading, text = zo_strlower(text)}
                     indexed[key] = true
                 end
@@ -5961,7 +7111,7 @@ function playerLayout:RegisterSettingsWindow(menu, quickSettings, features, adva
             if activeCategory == results then SelectCategory(previousCategory or quickSettings) end
         end
         local clearLabel
-        clear, clearLabel = CreateHudButton(window, 78, 32, width - inset - 78, 23, ClearSearch, {rounded = true})
+        clear, clearLabel = CreateHudButton(window, clearWidth, 38, width - inset - clearWidth, 20, ClearSearch, {rounded = true})
         clearLabel:SetText("Clear")
         clear:SetHidden(true)
 
@@ -6037,62 +7187,58 @@ function playerLayout:RegisterSettingsWindow(menu, quickSettings, features, adva
             group.nav = advanced
             table.insert(group.controls, 1, {
                 type = "button", name = "Back to Advanced",
+                tooltip = "Return to the list of advanced settings categories.",
                 func = function() SelectCategory(advanced) end,
             })
             advanced.controls[#advanced.controls + 1] = {
                 type = "button", name = group.name,
+                tooltip = "Open detailed settings for " .. group.name .. ".",
                 func = function() SelectCategory(group) end,
             }
         end
 
+        local navigation = WM:CreateControlFromVirtual(ADDON .. "SettingsNavigation", window, "ZO_ScrollContainer")
+        navigation:SetDimensions(sidebarWidth + 12, height - contentY - inset)
+        navigation:SetAnchor(TOPLEFT, window, TOPLEFT, inset, contentY)
+        ZO_Scroll_SetUseFadeGradient(navigation, false)
+        local navigationContents = navigation:GetNamedChild("ScrollChild")
+        navigationContents:SetResizeToFitPadding(0, 8)
+        local sidebarButtonHeight, sidebarStep = 38, 44
         local function AddSidebarButton(category, y)
-            local button = Control(window, CT_BUTTON, sidebarWidth, 32, inset, y)
+            local button = Control(navigationContents, CT_BUTTON, sidebarWidth - 4, sidebarButtonHeight, 0, y)
             button:SetMouseEnabled(true)
             button:SetClickSound(HUD_CLICK_SOUND)
             button:EnableMouseButton(MOUSE_BUTTON_INDEX_LEFT, true)
+            matrix.AddButtonHover(button)
             category.highlight = matrix.Solid(button, DL_BACKGROUND, 0.08, 0.24, 0.15, 0.98)
             category.highlight:SetAnchorFill(button)
             category.highlight:SetHidden(true)
             local accent = matrix.Solid(category.highlight, DL_CONTROLS, 0.38, 1, 0.65, 1)
-            accent:SetDimensions(2, 26)
+            accent:SetDimensions(2, sidebarButtonHeight - 6)
             accent:SetAnchor(LEFT, category.highlight, LEFT, 0, 0)
-            category.label = Label(button, sidebarWidth - 22, 32, 13, 0, 15, COLORS.muted, nil, true)
+            category.label = Label(button, sidebarWidth - 18, sidebarButtonHeight, 13, 0, 15, COLORS.muted, nil, true)
             category.label:SetText(category.name)
             category.label:SetMouseEnabled(false)
             button:SetHandler("OnClicked", function(_, mouseButton)
                 if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT then return end
                 if activeCategory == results then ClearSearch() end
-                if category.action then
-                    category.action()
-                else
-                    SelectCategory(category)
-                end
+                SelectCategory(category)
             end)
         end
-        AddSidebarButton(quickSettings, contentY)
-        local quickDivider = matrix.Solid(window, DL_BACKGROUND, 0.20, 0.50, 0.33, 0.85)
-        quickDivider:SetDimensions(sidebarWidth - 16, 1)
-        quickDivider:SetAnchor(TOPLEFT, window, TOPLEFT, inset + 8, contentY + 42)
-        local featureLabel = Label(window, sidebarWidth - 16, 20, inset + 8, contentY + 52, 12, COLORS.muted, nil, true)
+        AddSidebarButton(quickSettings, 0)
+        local quickDivider = matrix.Solid(navigationContents, DL_BACKGROUND, 0.20, 0.50, 0.33, 0.85)
+        quickDivider:SetDimensions(sidebarWidth - 24, 1)
+        quickDivider:SetAnchor(TOPLEFT, navigationContents, TOPLEFT, 8, 46)
+        local featureLabel = Label(navigationContents, sidebarWidth - 16, 20, 8, 56, 12, COLORS.muted, nil, true)
         featureLabel:SetText("FEATURES")
         for index, category in ipairs(features) do
-            AddSidebarButton(category, contentY + 76 + (index - 1) * 38)
+            AddSidebarButton(category, 80 + (index - 1) * sidebarStep)
         end
-        local advancedY = contentY + 76 + #features * 38 + 12
-        local advancedDivider = matrix.Solid(window, DL_BACKGROUND, 0.20, 0.50, 0.33, 0.85)
-        advancedDivider:SetDimensions(sidebarWidth - 16, 1)
-        advancedDivider:SetAnchor(TOPLEFT, window, TOPLEFT, inset + 8, advancedY - 9)
+        local advancedY = 80 + #features * sidebarStep + 12
+        local advancedDivider = matrix.Solid(navigationContents, DL_BACKGROUND, 0.20, 0.50, 0.33, 0.85)
+        advancedDivider:SetDimensions(sidebarWidth - 24, 1)
+        advancedDivider:SetAnchor(TOPLEFT, navigationContents, TOPLEFT, 8, advancedY - 9)
         AddSidebarButton(advanced, advancedY)
-        local nextY = advancedY + 38
-        if SLASH_COMMANDS["/beastmapsettings"] then
-            AddSidebarButton({name = "Minimap Settings", action = SLASH_COMMANDS["/beastmapsettings"]}, nextY)
-            nextY = nextY + 38
-        end
-        if SLASH_COMMANDS["/geurtsbuild"] then
-            AddSidebarButton({name = "Build Snapshot Settings", action = function()
-                GeurtsSettingsMenu.Open("GeurtsBuildSnapshot")
-            end}, nextY)
-        end
         CALLBACK_MANAGER:RegisterCallback("LAM-RefreshPanel", RefreshControls)
         SelectCategory(quickSettings)
         fragment = ZO_FadeSceneFragment:New(window, true, 100)
@@ -6131,6 +7277,37 @@ local function RegisterSettings()
             getFunc = function() return settings[key] end,
             setFunc = function(value) SetOption(key, value) end }
     end
+    local function GamePanelSlider(name, key, minimum, maximum, tooltip, step)
+        local slider = Slider(name, key, minimum, maximum, tooltip, step)
+        slider.getFunc = function()
+            return playerLayout.editor:ProfileValue(playerLayout.mode.target == 1, key)
+        end
+        slider.setFunc = function(value)
+            local combat, editor = playerLayout.mode.target == 1, playerLayout.editor
+            editor:SetProfileValue(combat, key, value)
+            if key == "geurtsyAbilityAttributeWidthPercent" then
+                if combat then
+                    editor:SetProfileValue(true, "abilityWidth", value)
+                    editor:SetProfileValue(true, "attributeWidth", value)
+                    editor:SetProfileValue(true, "abilityRowWidth", nil)
+                    editor:SetProfileValue(true, "attributeRowWidth", nil)
+                else
+                    editor:SetProfileValue(false, "explorationRowWidth", nil)
+                end
+            elseif combat and key == "geurtsyAbilityAttributeHeightPercent" then
+                editor:SetProfileValue(true, "abilityHeight", value)
+                editor:SetProfileValue(true, "attributeHeight", value)
+            elseif key == "geurtsyQuickslotWidthPercent" then
+                editor:SetProfileValue(combat, "quickslotWidth", nil)
+            elseif key == "geurtsyQuickslotHeightPercent" then
+                editor:SetProfileValue(combat, "quickslotHeight", nil)
+            elseif key == "geurtsyBuffWidthPercent" then
+                editor:SetProfileValue(combat, "buffWidth", nil)
+            end
+            ApplySettings()
+        end
+        return slider
+    end
     local function ColorPicker(name, key, tooltip, disabled)
         return {
             type = "colorpicker", name = name, tooltip = tooltip, default = DEFAULTS[key], disabled = disabled, settingKey = key,
@@ -6145,9 +7322,12 @@ local function RegisterSettings()
             end,
         }
     end
-    local enabled = Checkbox("Enable Geurts ESO Beast UI", "enabled")
-    local scale = Slider("HUD scale (%)", "scale", 65, 115)
-    local opacity = Slider("HUD opacity (%)", "opacity", 35, 100)
+    local enabled = Checkbox("Enable Geurts ESO Beast UI", "enabled",
+        "Turn the ESO Beast HUD on or off. Your layout and preferences are kept.")
+    local scale = Slider("HUD scale (%)", "scale", 65, 115,
+        "Resize the regular HUD as a whole. Geurtsy Mode has its own scale.")
+    local opacity = Slider("HUD opacity (%)", "opacity", 35, 100,
+        "Set how transparent the HUD panels and their contents appear.")
     local spacing = Slider("Panel spacing", "playerSectionGap", 4, 48,
         "Sets the minimum gap between visible HUD panels and sections.")
     spacing.disabled = ModeLocksLayout
@@ -6155,7 +7335,7 @@ local function RegisterSettings()
         type = "dropdown", name = "Interaction panel", default = DEFAULTS.interactionPlacement,
         choices = {"Off", "Replace ability bars", "Replace attributes bar", "Near the crosshair"},
         choicesValues = {"off", "abilities", "attributes", "standalone"},
-        tooltip = "Choose where interaction and respawn prompts appear on the player HUD.",
+        tooltip = "Choose where interaction prompts appear on the player HUD. The full-screen death recap handles respawn prompts when enabled.",
         getFunc = function() return settings.interactionPlacement end,
         setFunc = function(value) SetOption("interactionPlacement", value) end,
     }
@@ -6174,18 +7354,24 @@ local function RegisterSettings()
             "Keep HUD panels apart when the layout changes or you drag a panel."),
         { type = "header", name = "Show on HUD" },
         interaction, cursorKey,
-        Checkbox("Player attributes", "showAttributes"),
-        Checkbox("Player buffs", "showBuffs"),
-        Checkbox("Ability bars", "showSkills"),
-        Checkbox("Potions and quickslots", "showQuickslots"),
-        Checkbox("Party frames", "showGroup"),
-        Checkbox("Companion frame", "showCompanion", nil, true),
-        Checkbox("Upkeep panel", "showIndicators"),
+        Checkbox("Player attributes", "showAttributes",
+            "Show the Health, Magicka and Stamina panel and any enabled secondary meters."),
+        Checkbox("Player buffs", "showBuffs",
+            "Show your player effect icons and use the filters in Player Buffs to choose which effects appear."),
+        Checkbox("Ability bars", "showSkills",
+            "Show the custom weapon ability bars. Geurtsy Mode keeps its ability bars visible."),
+        Checkbox("Potions and quickslots", "showQuickslots",
+            "Show the QuickSlot wheel shortcuts and the selected QuickSlot. Each has its own visibility switch."),
+        Checkbox("Party frames", "showGroup", "Show cards for your party members. Your companion has a separate switch."),
+        Checkbox("Companion frame", "showCompanion", "Show your companion's card independently of the party.", true),
+        Checkbox("Upkeep panel", "showIndicators",
+            "Show food status, equipment condition, storage capacity and the enabled shortcuts."),
         Checkbox("Target information", "showTargetInfo",
-            "Show target details below Upkeep and keep the last target visible when you look away. Moves to the top in combat."),
-        Checkbox("FPS and Ping monitor", "showPerformanceMonitor", "Show frame rate and server latency in place of ESO's performance meters. Geurtsy Mode keeps the stats expanded."),
-        Checkbox("Quest tracker", "showQuestTracker"),
-        Checkbox("Loot Log panel", "showLootLog"),
+            "Show the Target Info panel. It moves to the top in combat."),
+        Checkbox("FPS and Ping monitor", "showPerformanceMonitor", "Show the FPS and Ping monitor on the HUD."),
+        Checkbox("Quest tracker", "showQuestTracker", "Show journal quests and quest actions on the HUD."),
+        Checkbox("Loot Log panel", "showLootLog",
+            "Show the reward history panel. Recording can continue while the panel is hidden."),
     }}
     local nativeUI = {name = "Native ESO UI", controls = {
         Checkbox("Hide ESO resource bars", "hideDefaultAttributes",
@@ -6196,6 +7382,10 @@ local function RegisterSettings()
             "Hide ESO's weapon ability slots while the ESO Beast ability bars are enabled."),
         Checkbox("Hide ESO quickslot", "hideDefaultQuickslot",
             "Hide ESO's active quickslot button while the ESO Beast quickslot display is enabled."),
+        Checkbox("Hide ESO's FPS and Ping meters", "hideDefaultPerformanceMeter",
+            "Hide the native meters while ESO Beast's performance monitor is visible."),
+        Checkbox("Hide ESO target frame", "hideDefaultTargetFrame",
+            "Hide ESO's target frame while Target Info shows the current target."),
         Checkbox("Hide ESO group frames", "hideDefaultGroup",
             "Hide ESO's party member frames while ESO Beast shows the party."),
         Checkbox("Hide ESO companion frame", "hideDefaultCompanion",
@@ -6223,31 +7413,42 @@ local function RegisterSettings()
             "Choose when the Loot Log is visible outside Geurtsy Mode. Geurtsy Mode fades it out in combat. Rewards can still be recorded while hidden."),
         CombatVisibility("Quest Tracker visibility", "questCombatVisibility",
             "Choose when the custom tracker is visible. Quest map filters and Native ESO UI preferences still apply."),
-        CombatVisibility("Upkeep panel visibility", "upkeepCombatVisibility"),
-        CombatVisibility("Player buff visibility", "buffsCombatVisibility"),
+        CombatVisibility("Upkeep panel visibility", "upkeepCombatVisibility",
+            "Choose when to show Upkeep outside Geurtsy Mode. Geurtsy Mode fades it out in combat."),
+        CombatVisibility("Player buff visibility", "buffsCombatVisibility",
+            "Choose when to show the player effect bar outside Geurtsy Mode."),
         CombatVisibility("QuickSlot bar visibility", "quickslotsCombatVisibility",
             "Choose when the bar is visible. QuickSlot keybindings still work when the bar is hidden."),
-        CombatVisibility("Cursor Key visibility", "cursorCombatVisibility"),
+        CombatVisibility("Cursor Key visibility", "cursorCombatVisibility",
+            "Choose when to show the Cursor Key widget. Your keybinding still works while it is hidden."),
     }}
     local hotkeys = {name = "Hotkeys", controls = {
         {type = "description", text = "Select a key button to assign a shortcut. Existing QuickSlot bindings are in ESO's Controls menu."},
     }}
     for _, shortcut in ipairs(playerLayout.hotkeys) do
-        local actionName = "GEURTS_WOODLAND_" .. shortcut.id
+        local actionName = shortcut.action or ("GEURTS_WOODLAND_" .. shortcut.id)
         hotkeys.controls[#hotkeys.controls + 1] = {
-            type = "custom", minHeight = 30, maxHeight = 30,
+            type = "custom", minHeight = 36, maxHeight = 36, tooltip = shortcut.tooltip,
             createFunc = function(control)
                 local width = control:GetWidth()
-                local label = Label(control, width - 155, 30, 0, 0, 15, COLORS.text, nil, true, true)
+                local label = Label(control, width - 179, 36, 0, 0, 15, COLORS.text, nil, true, true)
                 label:SetText(shortcut.name)
-                local button, valueLabel = CreateHudButton(control, 144, 28, width - 144, 0, function()
+                local button, valueLabel = CreateHudButton(control, 168, 34, width - 168, 0, function()
                     local layer, category, action = GetActionIndicesFromName(actionName)
                     if not layer then return end
                     ZO_Dialogs_ShowDialog("BINDINGS", {
                         layerIndex = layer, categoryIndex = category, actionIndex = action, bindingIndex = 1,
-                        localizedActionName = GetString(_G["SI_BINDING_NAME_" .. actionName]),
+                        localizedActionName = shortcut.name,
                     })
                 end, {rounded = true})
+                label:SetMouseEnabled(true)
+                for _, target in ipairs({label, button}) do
+                    target:SetHandler("OnMouseEnter", function(hovered)
+                        ZO_Tooltips_ShowTextTooltip(hovered, BOTTOM, shortcut.tooltip)
+                    end, "GeurtsSettingsTooltip")
+                    target:SetHandler("OnMouseExit", ZO_Tooltips_HideTextTooltip, "GeurtsSettingsTooltip")
+                    target:SetHandler("OnEffectivelyHidden", ZO_Tooltips_HideTextTooltip, "GeurtsSettingsTooltip")
+                end
                 local function RefreshBinding()
                     local available = shortcut.id ~= "MINIMAP" or GeurtsESOBeastMinimap_ToggleVisibility ~= nil
                     button:SetEnabled(available)
@@ -6272,17 +7473,37 @@ local function RegisterSettings()
             setFunc = function(value) SetOption(key, value) end,
         }
     end
-    local pickerChoices, pickerValues = GeurtsWoodlandQuickslotPicker.FilterChoices()
+    local pickerChoices, pickerValues = hud.quickslotPicker.FilterChoices()
     local lootChoices, lootValues = playerLayout.lootLog.HistoryChoices()
+    local function CombatCardsDisabled() return not settings.showCombatChatCards end
     local features = {
         combatDisplay, hotkeys, nativeUI,
+        { name = "Game Panel", controls = {
+            GamePanelSlider("Abilities and Attributes height (%)", "geurtsyAbilityAttributeHeightPercent", 50, 150,
+                "Sets the shared height of the Ability Bar and Attributes Panel in Geurtsy Mode.", 5),
+            GamePanelSlider("Abilities and Attributes width (%)", "geurtsyAbilityAttributeWidthPercent", 50, 150,
+                "Sets the shared width of the Ability Bar and Attributes Panel in Geurtsy Mode.", 5),
+            GamePanelSlider("Quick Slot Bar height (%)", "geurtsyQuickslotHeightPercent", 50, 200,
+                "Sets the Quick Slot Bar height in Geurtsy Mode. It stays shorter than Abilities and Attributes.", 5),
+            GamePanelSlider("Quick Slot Bar width (%)", "geurtsyQuickslotWidthPercent", 50, 150,
+                "Sets the Quick Slot Bar width in Geurtsy Mode. It stays narrower than Abilities and Attributes.", 5),
+            GamePanelSlider("Buff Bar height (%)", "geurtsyBuffHeightPercent", 50, 150,
+                "Changes the height of player buff icons in Geurtsy Mode. Icons stay within the Game Panel width.", 5),
+            GamePanelSlider("Buff Bar width (%)", "geurtsyBuffWidthPercent", 50, 150,
+                "Spreads player buffs across a wider or narrower row. Icons stay square and resize if needed to fit.", 5),
+        } },
         { name = "Player Attributes", controls = {
             Checkbox("Player attributes", "showAttributes", "Magicka, Health, Stamina, and their secondary meters."),
             { type = "header", name = "Resource values" },
-            Checkbox("Maximum attribute values", "attributeMax"), Checkbox("Attribute percentages", "attributePercent"),
+            Checkbox("Maximum attribute values", "attributeMax",
+                "Show the maximum value alongside each current resource value."),
+            Checkbox("Attribute percentages", "attributePercent",
+                "Show each resource as a percentage of its maximum."),
             { type = "header", name = "Secondary meters" },
-            Checkbox("Player shield bar", "showPlayerShield"), Checkbox("XP bar", "showXP"),
-            Checkbox("XP current / required", "showXPProgress"), Checkbox("Mount stamina bar", "showMountStamina"),
+            Checkbox("Player shield bar", "showPlayerShield", "Show the absorption shield meter when you have a shield."),
+            Checkbox("XP bar", "showXP",
+                "Show the experience or Champion Point progress meter."),
+            Checkbox("Mount stamina bar", "showMountStamina", "Show your mount's stamina meter while mounted."),
             { type = "header", name = "Low health" },
             Checkbox("Player low health alerts", "playerHealthAlerts", "Show a Warning Panel alert when Health is low. The standard HUD also pulses the player attributes."),
             Slider("Player low health threshold (%)", "playerHealthAlertThreshold", 1, 100,
@@ -6303,27 +7524,37 @@ local function RegisterSettings()
             { type = "custom", minHeight = 0, maxHeight = 250, createFunc = CreatePlayerAlertPreview },
         } },
         { name = "Player Buffs", controls = {
-            Checkbox("Character name", "showPlayerName"),
-            Checkbox("Player effect bar", "showBuffs"),
+            Checkbox("Character name", "showPlayerName", "Show your character's name near the player HUD."),
+            Checkbox("Player effect bar", "showBuffs",
+                "Show your player effect icons and use the filters in Player Buffs to choose which effects appear."),
             { type = "header", name = "Effects on screen" },
-            Checkbox("Beneficial effects", "showPlayerBeneficialBuffs"),
+            Checkbox("Beneficial effects", "showPlayerBeneficialBuffs",
+                "Include helpful effects in the player buff bar. Permanent and long-duration buffs also have their own filters."),
             Checkbox("Debuffs", "showPlayerDebuffs", "Show harmful effects with red borders."),
             Checkbox("Permanent effects", "showPermanentBuffs", "Include effects without an expiry timer, such as Mundus boons."),
             Checkbox("Recall cooldown", "showRecallBuff", "Show when your wayshrine recall cost will return to normal."),
             SettingsChoice("Player effect order", "playerBuffOrder",
-                {"Debuffs and utility first", "Soonest expiry first", "Name A–Z"}, {"priority", "expiry", "name"}),
+                {"Debuffs and utility first", "Soonest expiry first", "Name A–Z"}, {"priority", "expiry", "name"},
+                "Change the order of player effects without changing which effects are included."),
             { type = "header", name = "Effect readouts" },
-            Checkbox("Buff countdowns", "showBuffTimers"), Checkbox("Buff stack counts", "showBuffStacks"),
-            Checkbox("Buff hover tooltips", "buffTooltips"),
+            Checkbox("Buff countdowns", "showBuffTimers",
+                "Show the time left on timed player effects. Permanent effects have no countdown."),
+            Checkbox("Buff stack counts", "showBuffStacks",
+                "Show a stack number on effects that can accumulate."),
+            Checkbox("Buff hover tooltips", "buffTooltips",
+                "Hover a player effect to read its name and available effect details."),
         } },
         { name = "Ability Bars", controls = {
-            Checkbox("Ability bars", "showSkills"),
+            Checkbox("Ability bars", "showSkills",
+                "Show the custom weapon ability bars. Geurtsy Mode keeps its ability bars visible."),
             CombatVisibility("Ability bar visibility", "skillCombatVisibility",
                 "Choose when the custom ability bars appear. Geurtsy Mode keeps its ability bars visible."),
             { type = "header", name = "Bars and keys" },
-            Checkbox("Show both skill bars", "bothSkills"),
-            Checkbox("Ability hotkeys", "showSkillHotkeys"),
-            Checkbox("Back bar hotkeys", "showBackBarHotkeys"),
+            Checkbox("Show both skill bars", "bothSkills",
+                "Show the inactive weapon bar as well as the active bar outside Geurtsy Mode."),
+            Checkbox("Ability hotkeys", "showSkillHotkeys", "Show the assigned keys below ability icons."),
+            Checkbox("Back bar hotkeys", "showBackBarHotkeys",
+                "Show the bindings on the inactive weapon bar when ability hotkeys are enabled."),
             { type = "header", name = "Effect timers" },
             Checkbox("Ability duration countdowns", "showSkillDurations", "Shows seconds remaining on each active ability effect."),
             Checkbox("Ability duration bars", "showSkillDurationBars", "Shows a vertical bar for time remaining on an active ability effect."),
@@ -6344,24 +7575,61 @@ local function RegisterSettings()
                 func = ToggleSkillPreview,
             },
             { type = "custom", minHeight = 0, maxHeight = 80, createFunc = CreateSkillPreview },
-            Checkbox("Ability cooldown counters", "showSkillCooldowns"), Checkbox("Ability hover tooltips", "skillTooltips"),
+            Checkbox("Ability cooldown counters", "showSkillCooldowns", "Show the time until an ability can be used again."),
+            Checkbox("Ability hover tooltips", "skillTooltips",
+                "Hover a slotted ability to read its tooltip."),
         } },
         { name = "Interaction & Cursor", controls = {
-            interaction, cursorKey,
-            Checkbox("Wayshrine quest picker", "showWayshrineQuestPicker",
-                "Offer quest destinations on the travel screen when the interaction panel and ability bars are enabled."),
-            { type = "button", name = "Reset interaction panel position", disabled = ModeLocksLayout,
+            interaction,
+            Checkbox("World interaction prompts", "showWorldInteractionPrompt",
+                "Show the HUD prompt for objects and NPCs. When off, ESO shows its own prompt."),
+            Checkbox("Player interaction prompts", "showPlayerInteractionPrompt",
+                "Show the HUD prompt when targeting another player. When off, ESO handles the prompt and menu."),
+            { type = "button", name = "Reset interaction panel position",
+                tooltip = "Restore the custom interaction panel's default location.", disabled = ModeLocksLayout,
                 func = function() SetOption("interactionPosition", nil) end },
-            { type = "button", name = "Reset Cursor Key position", disabled = ModeLocksLayout,
+            { type = "header", name = "Travel" },
+            Checkbox("Wayshrine quest picker", "showWayshrineQuestPicker",
+                "Offer quest destinations when you activate a wayshrine. When off, the normal map opens."),
+            Checkbox("HUD travel confirmation", "showCustomTravelConfirmation",
+                "Use the HUD-styled travel confirmation when the interaction panel and ability bars are enabled."),
+            { type = "header", name = "Cursor" },
+            cursorKey,
+            { type = "button", name = "Reset Cursor Key position",
+                tooltip = "Restore the Cursor Key widget to its default location.", disabled = ModeLocksLayout,
                 func = function() SetOption("cursorKeyPosition", nil) end },
         } },
+        { name = "Death Recap", controls = {
+            Checkbox("Full-screen death recap", "showDeathRecap",
+                "Show combat stats, respawn actions, and revive offers. Use ESO's death recap key to hide or reopen the screen."),
+            Checkbox("Open the recap automatically on death", "deathRecapOpenAutomatically",
+                "Turn off to open the recap manually using ESO's death recap key or button."),
+            Slider("Combat history to show (seconds)", "deathRecapLookbackSeconds",
+                hud.deathRecap.minimumLookbackSeconds, hud.deathRecap.maximumLookbackSeconds,
+                    "Choose how far back the recap looks before your defeat."),
+            SettingsChoice("Combat events to show", "deathRecapEventFilter",
+                {"All events", "Damage taken", "Healing and absorption"}, {"all", "damage", "recovery"},
+                "Filter the combat event list. The summary totals still cover the full time range."),
+            Checkbox("Show equipment damage", "deathRecapShowEquipment",
+                "Include equipment condition and repair information in the Death Recap."),
+            Checkbox("Show Soul Gem preference buttons", "deathRecapShowSoulGems",
+                "Hide these buttons to use your normal Soul Gem preference when reviving."),
+        } },
         { name = "QuickSlots & Potions", controls = {
-            Checkbox("Potions and quickslots", "showQuickslots"),
+            Checkbox("Potions and quickslots", "showQuickslots",
+                "Show the QuickSlot wheel shortcuts and the selected QuickSlot. Each has its own visibility switch."),
             { type = "header", name = "Slots on screen" },
-            Checkbox("QuickSlot wheel shortcuts", "showQuickslotWheel"),
-            Checkbox("Selected potion or QuickSlot", "showActiveQuickslot"),
-            Checkbox("QuickSlot hotkeys", "showQuickslotHotkeys"), Checkbox("QuickSlot item counts", "showQuickslotCount"),
-            Checkbox("QuickSlot cooldowns", "showQuickslotCooldowns"), Checkbox("QuickSlot hover tooltips", "quickslotTooltips"),
+            Checkbox("QuickSlot wheel shortcuts", "showQuickslotWheel",
+                "Show the QuickSlot slots you can select from the HUD, including empty slots."),
+            Checkbox("Selected potion or QuickSlot", "showActiveQuickslot",
+                "Show the item or action currently selected for the QuickSlot key."),
+            Checkbox("QuickSlot hotkeys", "showQuickslotHotkeys", "Show bindings on the QuickSlot wheel shortcuts."),
+            Checkbox("QuickSlot item counts", "showQuickslotCount",
+                "Show the remaining quantity of slotted consumables."),
+            Checkbox("QuickSlot cooldowns", "showQuickslotCooldowns",
+                "Show the time before a QuickSlotted item can be used again."),
+            Checkbox("QuickSlot hover tooltips", "quickslotTooltips",
+                "Hover a filled QuickSlot to see the assigned item or action."),
             Slider("Low QuickSlot item count", "quickslotLowCountWarning", 0, 50,
                 "Highlight visible item counts at or below this amount. Zero disables the warning.",
                 nil, nil, function() return not settings.showQuickslotCount end),
@@ -6370,7 +7638,8 @@ local function RegisterSettings()
                 "Prevent the HUD picker and dragging from changing assignments. You can still select and use filled slots."),
             SettingsChoice("Opening picker category", "quickslotPickerCategory", pickerChoices, pickerValues,
                 "Choose where the assignment picker starts.", function() return settings.lockQuickslotAssignments end),
-            { type = "button", name = "Reset QuickSlot bar layout", disabled = ModeLocksLayout,
+            { type = "button", name = "Reset QuickSlot bar layout",
+                tooltip = "Restore the QuickSlot bar's default position and size.", disabled = ModeLocksLayout,
                 func = function()
                     local panels = playerLayout.panels
                     panels:ResetTarget(panels.targets[quickslots.background])
@@ -6378,35 +7647,44 @@ local function RegisterSettings()
         } },
         { name = "Party & Companion", controls = {
             { type = "header", name = "Party cards" },
-            Checkbox("Party frames", "showGroup"),
+            Checkbox("Party frames", "showGroup", "Show cards for your party members. Your companion has a separate switch."),
             SettingsChoice("Party members to show", "groupMemberVisibility",
                 {"Everyone", "Online only", "Same area or instance"}, {"all", "online", "area"},
-                "Filter the HUD party cards while keeping your ESO group membership."),
-            Checkbox("Show my own party card", "showOwnGroupCard"),
-            SettingsChoice("Party card order", "groupMemberSort", {"ESO order", "Leader first", "Tank, healer, damage", "Name A–Z"},
-                {"eso", "leader", "role", "name"}, "Name order follows the name format you select."),
-            SettingsChoice("Party member names", "groupNameFormat", {"Character names", "Account names"}, {"character", "account"}),
-            Checkbox("Group member classes", "showGroupClasses"),
+                "Filter party cards. The party leader always appears."),
+            Checkbox("Show my own party card", "showOwnGroupCard", "Your card always appears when you lead the party."),
+            SettingsChoice("Party card order", "groupMemberSort", {"ESO order", "Tank, healer, damage", "Name A–Z"},
+                {"eso", "role", "name"}, "The party leader comes first. This sets the order for the other members."),
+            SettingsChoice("Party member names", "groupNameFormat", {"Character names", "Account names"}, {"character", "account"},
+                "Choose whether each party card identifies its member by character name or ESO account name."),
+            Checkbox("Group member classes", "showGroupClasses", "Show each member's character class when ESO reports it."),
             Checkbox("Group member roles", "showGroupRoles", "Shows the name and icon of the role selected in ESO for each group member."),
-            Checkbox("Group buffs reported by ESO", "showGroupBuffs"),
-            Checkbox("Group shield bars", "showGroupShield"),
-            Checkbox("Maximum group health", "groupMax"), Checkbox("Group health percentages", "groupPercent"),
+            Checkbox("Group buffs reported by ESO", "showGroupBuffs",
+                "Show the party member effects reported by ESO. Displayed effects can be limited by the game."),
+            Checkbox("Group shield bars", "showGroupShield",
+                "Show each party member's active absorption shield on their card."),
+            Checkbox("Maximum group health", "groupMax",
+                "Include a party member's maximum health alongside their current value."),
+            Checkbox("Group health percentages", "groupPercent",
+                "Include a party member's remaining health as a percentage."),
             { type = "header", name = "Party card actions" },
-            Checkbox("Show group travel buttons", "showGroupTravel"),
+            Checkbox("Show group travel buttons", "showGroupTravel",
+                "Show the shortcut to travel to a party member when travel is available."),
             Checkbox("Show Leave, Kick and Vote Kick buttons", "showGroupManagement",
                 "Control the group-management shortcuts on the party cards. ESO's group menu still offers the available actions."),
             { type = "header", name = "Companion card" },
             Checkbox("Companion frame", "showCompanion", "Show your companion independently of the party frames.", true),
-            Checkbox("Companion buffs reported by ESO", "showCompanionBuffs"),
-            Checkbox("Companion health percentage", "showCompanionPercent", nil, true),
-            Checkbox("Companion maximum health", "showCompanionMaxHealth", nil, false),
+            Checkbox("Companion buffs reported by ESO", "showCompanionBuffs",
+                "Show effects that ESO reports for your active companion."),
+            Checkbox("Companion health percentage", "showCompanionPercent", "Include your companion's remaining health as a percentage.", true),
+            Checkbox("Companion maximum health", "showCompanionMaxHealth", "Include your companion's maximum health alongside their current health.", false),
             Checkbox("Show companion while away", "showAwayCompanion", "Keep the companion card visible while your companion is unavailable."),
             Checkbox("Companion shield bar", "showCompanionShield",
                 "Show shields on the regular companion card. Geurtsy Mode keeps its combat shield meter."),
             { type = "header", name = "Party low health alerts" },
-            Checkbox("Low health alerts", "groupHealthAlerts", "Enlarge and pulse group frames below the health threshold."),
+            Checkbox("Low health alerts", "groupHealthAlerts",
+                "Pulse party cards when a member's health falls below the selected threshold."),
             Slider("Low health alert threshold (%)", "groupHealthAlertThreshold", 1, 100,
-                "Group frames grow and pulse when the member's health falls below this percentage."),
+                "Group frames pulse when the member's health falls below this percentage."),
             {
                 type = "button", name = "Preview alert", reference = GROUP_PREVIEW_BUTTON,
                 tooltip = "Watch a sample party member drop below the chosen health threshold.",
@@ -6415,15 +7693,68 @@ local function RegisterSettings()
             },
             { type = "custom", minHeight = 0, maxHeight = 250, createFunc = CreateGroupPreview },
         } },
+        { name = "FPS and Ping", controls = {
+            Checkbox("FPS and Ping monitor", "showPerformanceMonitor",
+                "Show the HUD performance monitor with its enabled FPS, latency and history readouts."),
+            CombatVisibility("FPS and Ping visibility", "performanceCombatVisibility",
+                "Choose whether the custom performance monitor appears in combat, out of combat or at all times."),
+            Checkbox("Show live FPS", "performanceShowFps", "Show the current frame rate in frames per second."),
+            Checkbox("Show live ping", "performanceShowPing", "Show live server latency in the performance monitor."),
+            Slider("Low FPS warning", "performanceWarnFps", 0, 120, "Highlight FPS at or below this value. Zero disables the warning.",
+                nil, nil, function() return not settings.performanceShowFps end),
+            Slider("High ping warning (ms)", "performanceWarnPing", 0, 500, "Highlight ping at or above this value. Zero disables the warning.",
+                5, nil, function() return not settings.performanceShowPing end),
+            { type = "header", name = "History" },
+            Checkbox("Performance history", "performanceShowHistory",
+                "Collect recent performance samples and make their chart or peak ping available."),
+            Checkbox("Expand history in Geurtsy Mode", "performanceExpandInGeurtsy",
+                "Open the history display automatically while Geurtsy Mode is active."),
+            Checkbox("Expand history outside Geurtsy Mode", "performanceMonitorExpanded",
+                "Keep the history display open on the regular HUD."),
+            SettingsChoice("History chart", "performanceGraphMetric", {"Frame time", "Latency"}, {"frame", "ping"},
+                "Graph frame duration or server latency using the recent samples."),
+            { type = "button", name = "Reset FPS and Ping layout",
+                tooltip = "Restore the performance monitor's default position and size.", disabled = ModeLocksLayout,
+                func = function()
+                    playerLayout.panels:ResetTarget(playerLayout.performanceMonitor.layoutTarget)
+                end },
+        } },
+        { name = "Target Info", controls = {
+            Checkbox("Target information", "showTargetInfo",
+                "Show name, health and other enabled information about the crosshair target."),
+            SettingsChoice("Targets to show", "targetInfoFilter",
+                {"All targets", "Hostile only", "Hostile and neutral", "Players only", "NPCs only"},
+                {"all", "hostile", "threats", "players", "npcs"},
+                "Limit which units qualify for Target Info based on reaction or whether they are a player."),
+            CombatVisibility("Target Info visibility", "targetInfoCombatVisibility",
+                "Choose when Target Info can appear. The target filter still applies."),
+            Checkbox("Keep the last target when looking away", "targetRememberLast",
+                "Keep the last eligible target visible after you move the crosshair away."),
+            { type = "header", name = "Health and effects" },
+            SettingsChoice("Target health numbers", "targetHealthReadout",
+                {"Current / maximum and percentage", "Current / maximum", "Percentage", "Hidden"},
+                {"both", "numbers", "percent", "none"}, "Choose absolute health values, a percentage, both, or neither."),
+            Checkbox("Target health bar", "targetShowHealthBar",
+                "Draw the target's remaining health as a bar behind its readout."),
+            Checkbox("Target shield", "targetShowShield",
+                "Display the target's active absorption shield when ESO reports it."),
+            Checkbox("Target debuffs", "targetShowDebuffs", "Show harmful effects currently applied to the target."),
+            SettingsChoice("Target debuffs to show", "targetDebuffSource",
+                {"Everyone's debuffs", "My debuffs only"}, {"all", "mine"}, "Choose whether to show your own debuffs or also those applied by others.",
+                function() return not settings.targetShowDebuffs end),
+        } },
         { name = "Upkeep Panel", controls = {
             Checkbox("Upkeep panel", "showIndicators", "Food, equipment condition, inventory space and shortcuts."),
             { type = "header", name = "Status readouts" },
-            Checkbox("Food and drink status", "showUpkeepFood"),
-            Checkbox("Equipment condition", "showUpkeepGear"),
-            Checkbox("Backpack capacity", "showUpkeepBackpack"),
-            Checkbox("Bank capacity", "showUpkeepBank"),
+            Checkbox("Food and drink status", "showUpkeepFood",
+                "Show your active food or drink buff status, including when you have no buff."),
+            Checkbox("Equipment condition", "showUpkeepGear",
+                "Show the condition of worn equipment and any durability warning."),
+            Checkbox("Backpack capacity", "showUpkeepBackpack",
+                "Show backpack capacity so you can see when it is nearly full."),
+            Checkbox("Bank capacity", "showUpkeepBank", "Show how much bank storage is in use."),
             { type = "header", name = "Countdown and warnings" },
-            Checkbox("Food and drink countdown", "showFoodCountdown", nil, nil, UpkeepReadoutDisabled("showUpkeepFood")),
+            Checkbox("Food and drink countdown", "showFoodCountdown", "Show the time remaining on your active food or drink buff.", nil, UpkeepReadoutDisabled("showUpkeepFood")),
             Slider("Food and drink warning (minutes left)", "foodExpiryWarningMinutes", 0, 15,
                 "Highlight the current buff when it is about to expire. Zero disables the early warning.",
                 nil, nil, UpkeepReadoutDisabled("showUpkeepFood")),
@@ -6434,10 +7765,12 @@ local function RegisterSettings()
                 "Highlight backpack capacity when free slots reach this number. Zero disables the warning.",
                 nil, nil, UpkeepReadoutDisabled("showUpkeepBackpack")),
             { type = "header", name = "Shortcuts" },
-            Checkbox("Eat, Drink and Repair buttons", "showInventoryShortcuts"),
-            Checkbox("Reload UI button", "showReloadButton"),
+            Checkbox("Eat, Drink and Repair buttons", "showInventoryShortcuts",
+                "Enable the Upkeep shortcuts for food, drinks and equipment repairs."),
+            Checkbox("Reload UI button", "showReloadButton", "Show a shortcut on the Upkeep panel to reload ESO's interface."),
             {
-                type = "button", name = "Reset indicator position", disabled = ModeLocksLayout,
+                type = "button", name = "Reset indicator position",
+                    tooltip = "Restore the Upkeep panel's default position.", disabled = ModeLocksLayout,
                 func = function()
                     local panels = playerLayout.panels
                     panels:ResetTarget(panels.targets[indicators.control], true)
@@ -6449,19 +7782,23 @@ local function RegisterSettings()
             SettingsChoice("Quests to show", "questTrackerView",
                 {"Focused quest", "Tracked quests", "Ready to turn in", "All quests"}, {"focused", "tracked", "ending", "all"},
                 "Focused quest uses the first tracked quest when no quest has focus. This setting only changes the HUD list."),
-            Checkbox("Hide the tracker when this view is empty", "hideEmptyQuestTracker"),
+            Checkbox("Hide the tracker when this view is empty", "hideEmptyQuestTracker",
+                "Hide the whole tracker when no quests match the selected view."),
             { type = "header", name = "Quest rows" },
-            Checkbox("Show quest objectives", "showQuestObjectives"),
+            Checkbox("Show quest objectives", "showQuestObjectives",
+                "Display objective text below each quest name in the tracker."),
             Checkbox("Show quest locations", "showQuestLocation",
                 "Show the area or point of interest for each quest."),
-            Checkbox("Quest details on hover", "showQuestHoverDetails"),
-            Checkbox("Show Travel to Quest buttons", "showQuestTravelButton"),
+            Checkbox("Quest details on hover", "showQuestHoverDetails", "Show extra quest information when you hover a row."),
+            Checkbox("Show Travel to Quest buttons", "showQuestTravelButton",
+                "Show travel shortcuts for eligible quests with a known destination."),
             Slider("Quest tracker size (%)", "questTrackerScale", 75, 175,
                 "Resize the quest tracker and its text independently of the rest of the HUD.", 5),
             {
-                type = "button", name = "Reset quest tracker layout", disabled = ModeLocksLayout,
+                type = "button", name = "Reset quest tracker layout",
+                    tooltip = "Restore the tracker to its default size and position.", disabled = ModeLocksLayout,
                 func = function()
-                    playerLayout.panels:ResetTarget(questTracker.layoutTarget)
+                    playerLayout.panels:ResetTarget(hud.questTracker.layoutTarget)
                 end,
             },
             { type = "header", name = "Navigation markers" },
@@ -6469,7 +7806,8 @@ local function RegisterSettings()
                 "Filter compass and world map quest markers. Focused quests, turn-ins and explicit Show choices stay visible."),
         } },
         { name = "Loot Log", controls = {
-            Checkbox("Show Loot Log panel", "showLootLog"),
+            Checkbox("Show Loot Log panel", "showLootLog",
+                "Show the reward history panel. Recording can continue while the panel is hidden."),
             { type = "header", name = "History view" },
             { type = "dropdown", name = "Show saved rewards", settingKey = "lootHistoryFilter", default = DEFAULTS.lootHistoryFilter,
                 choices = lootChoices, choicesValues = lootValues,
@@ -6482,26 +7820,38 @@ local function RegisterSettings()
             { type = "header", name = "Recording" },
             Checkbox("Record new rewards", "recordLoot", "Pause recording without clearing your history. Recording can continue while the panel is hidden."),
             { type = "header", name = "Record these rewards" },
-            Checkbox("Items", "recordLootItems"),
-            Checkbox("Quest items", "recordLootQuestItems"),
-            Checkbox("Currency", "recordLootCurrency"),
-            Checkbox("Player XP", "recordLootPlayerXP"),
-            Checkbox("Companion XP", "recordLootCompanionXP"),
-            Checkbox("Antiquity leads", "recordLootLeads"),
-            Checkbox("Collectibles", "recordLootCollectibles"),
-            { type = "button", name = "Reset Loot Log layout", disabled = ModeLocksLayout, func = ResetLootLayout },
+            Checkbox("Items", "recordLootItems", "Record ordinary item rewards in Loot Log history."),
+            Checkbox("Quest items", "recordLootQuestItems", "Record quest-item pickups in Loot Log history."),
+            Checkbox("Currency", "recordLootCurrency", "Record gold and other currency gains reported by ESO."),
+            Checkbox("Player XP", "recordLootPlayerXP", "Record experience gained by your character."),
+            Checkbox("Companion XP", "recordLootCompanionXP", "Record experience gained by your active companion."),
+            Checkbox("Antiquity leads", "recordLootLeads", "Record new leads found for the Antiquities system."),
+            Checkbox("Collectibles", "recordLootCollectibles", "Record collectible unlocks reported by ESO."),
+            { type = "button", name = "Reset Loot Log layout",
+                tooltip = "Restore the Loot Log panel's default size and position.", disabled = ModeLocksLayout, func = ResetLootLayout },
         } },
         { name = "Chat", controls = {
+            { type = "header", name = "Combat chat cards" },
+            Checkbox("Use combat chat cards", "showCombatChatCards",
+                "Show recent messages from the active keyboard chat tab as cards during Geurtsy Mode combat. Turn this off to keep the chat window."),
+            Slider("Reading time (seconds)", "combatChatReadSeconds", 1, 20, "Time each card stays fully visible.",
+                nil, nil, CombatCardsDisabled),
+            Slider("Message text size", "combatChatFontSize", 10, 24, "Set the lettering size inside combat chat cards.", nil, nil, CombatCardsDisabled),
+            Slider("Combat card opacity (%)", "combatChatOpacity", 20, 100, "Set how transparent combat cards are while displayed.", nil, nil, CombatCardsDisabled),
             { type = "header", name = "Chat window appearance" },
-            Checkbox("Matrix chat frame", "showMatrixChat", "Restyles the keyboard chat frame, input box, and active tab when Matrix is selected."),
+            Checkbox("Beast ChatBox", "showMatrixChat", "Uses the Beast ChatBox in the Matrix HUD. Geurtsy Mode keeps the Beast ChatBox docked."),
+            Slider("Geurtsy Mode ChatBox height (%)", "geurtsyChatHeightPercent", 50, 150,
+                "150% is the default height. The ChatBox stays anchored at the bottom and reserves room for the Group panel.",
+                5, nil, function() return not playerLayout:IsMode() end),
             Checkbox("Matrix chat font", "showMatrixChatFont", "Uses the resource panel's monospace typeface at your chosen chat text size."),
-            Slider("Frame opacity (%)", "chatOpacity", 0, 100, "Sets the opacity of the active Matrix frame and input border."),
+            Slider("Frame opacity (%)", "chatOpacity", 0, 100, "Sets the opacity of the Beast ChatBox frame."),
             Slider("Idle fade amount (%)", "chatFadeAmount", 0, 100,
                 "Dims the Matrix frame, messages, and buttons together when idle. A minimum brightness keeps them visible."),
         } },
         { name = "Appearance", controls = {
             {
-                type = "dropdown", name = "HUD theme", default = DEFAULTS.hudTheme,
+                type = "dropdown", name = "HUD theme",
+                    tooltip = "Choose the colours and styling used across the ESO Beast HUD.", default = DEFAULTS.hudTheme,
                 choices = {"Matrix", "Woodland", "Dark Woodland"}, choicesValues = {"matrix", "woodland", "dark"},
                 getFunc = function() return settings.hudTheme end,
                 setFunc = function(value) SetOption("hudTheme", value) end,
@@ -6509,7 +7859,8 @@ local function RegisterSettings()
             enabled, scale, opacity,
             { type = "header", name = "Defaults" },
             {
-                type = "button", name = "Reset ESO Beast UI settings", isDangerous = true,
+                type = "button", name = "Reset ESO Beast UI settings",
+                    tooltip = "Restore the HUD defaults and custom panel positions. Your recorded rewards are kept.", isDangerous = true,
                 warning = "Restore the default ESO Beast UI settings and positions?",
                 func = function()
                     for key, value in pairs(DEFAULTS) do
@@ -6517,10 +7868,11 @@ local function RegisterSettings()
                             settings[key] = playerLayout.CopyDefault(value)
                         end
                     end
+                    playerLayout.editor.saved = settings.geurtsyLayout
                     ResetLootLayout()
                     settings.showCompanion, settings.showCompanionPercent, settings.showCompanionMaxHealth = true, true, false
                     settings.interactionPosition, settings.cursorKeyPosition, settings.compassPosition = nil, nil, nil
-                    questTracker:Anchor()
+                    hud.questTracker:Anchor()
                     SetOption("enabled", DEFAULTS.enabled)
                 end,
             },
@@ -6530,15 +7882,16 @@ local function RegisterSettings()
     local panelScales = {}
     for _, panel in ipairs({
         {"Player attributes", "attributes"}, {"Player buffs", "buffs"}, {"Ability bars", "abilities"},
-        {"QuickSlots", "quickslots"}, {"Party frames", "group"}, {"Companion frame", "companion"},
-        {"Upkeep panel", "upkeep"}, {"Interaction panel", "interaction"}, {"Cursor Key", "cursor"},
+        {"QuickSlots", "quickslots"}, {"Party frames", "group"}, {"Solo companion frame", "companion"},
+        {"Upkeep panel", "upkeep"}, {"FPS and Ping monitor", "performanceMonitor"}, {"Interaction panel", "interaction"}, {"Cursor Key", "cursor"},
         {"Loot Log", "loot"}, {"Chat frame", "chat"}, {"Compass", "compass"},
     }) do
         local label, key = unpack(panel)
         panelScales[#panelScales + 1] = {
             type = "slider", name = label .. " scale (%)", min = 65, max = 175, step = 1,
             default = math.floor((DEFAULTS.panelScales[key] or 1) * 100 + 0.5),
-            tooltip = "Set this panel's size independently of its neighbours.",
+            tooltip = key == "companion" and "Sets the companion frame size when it appears by itself."
+                or "Set this panel's size independently of its neighbours.",
             disabled = ModeLocksLayout,
             getFunc = function() return math.floor(playerLayout.panels:Scale(key) * 100 + 0.5) end,
             setFunc = function(value)
@@ -6548,7 +7901,8 @@ local function RegisterSettings()
         }
     end
     panelScales[#panelScales + 1] = {
-        type = "button", name = "Reset individual panel scales", disabled = ModeLocksLayout,
+        type = "button", name = "Reset individual panel scales",
+            tooltip = "Restore the default sizes for panels with individual scale settings.", disabled = ModeLocksLayout,
         func = function()
             settings.panelScales = playerLayout.CopyDefault(DEFAULTS.panelScales)
             ApplySettings()
@@ -6580,15 +7934,17 @@ local function RegisterSettings()
         { name = "Player Buffs", controls = {
             { type = "header", name = "Effect categories" },
             Checkbox("Long-duration buffs", "showLongPlayerBuffs", "Include temporary buffs that last at least 15 minutes."),
-            Checkbox("Mundus boons", "showMundusBuffs"),
-            Checkbox("ESO Plus membership effect", "showESOPlusBuff"),
+            Checkbox("Mundus boons", "showMundusBuffs", "Include the active Mundus Stone boon among your player effects."),
+            Checkbox("ESO Plus membership effect", "showESOPlusBuff", "Show the membership effect while ESO Plus is active."),
             Checkbox("Other effects reported by ESO", "showArtificialPlayerEffects",
                 "Include extra effects from ESO's artificial-effect list. Recall and active ESO Plus membership have their own switches."),
             { type = "header", name = "Bar layout and timers" },
-            Slider("Player buff icons per row", "playerBuffColumns", 4, 12),
-            Slider("Maximum player buff rows", "playerBuffRows", 1, 2),
+            Slider("Player buff icons per row", "playerBuffColumns", 4, 12,
+                "Set how many player effect icons fit across one row."),
+            Slider("Maximum player buff rows", "playerBuffRows", 1, 2,
+                "Limit the number of rows the player effect bar can use."),
             SettingsChoice("Player buff row alignment", "playerBuffAlignment", {"Left", "Centered", "Right"},
-                {"left", "center", "right"}),
+                {"left", "center", "right"}, "Choose where shorter rows align within the width of the player buff bar."),
             Checkbox("Show hidden-effect count", "showPlayerBuffOverflow",
                 "Use the final tile to show how many additional effects are off the bar. Hover that tile for their names."),
             SettingsChoice("Player buff countdown format", "playerBuffTimeFormat", {"Compact", "Minutes and seconds"},
@@ -6601,18 +7957,20 @@ local function RegisterSettings()
             Checkbox("Show effect descriptions", "showBuffDescriptions", "Applies to player and party tooltips."),
             Checkbox("Show effect timing details", "showBuffTooltipTiming", "Applies to player and party tooltips."),
             Checkbox("Show when you applied an effect", "showBuffTooltipSource", "Applies to player and party tooltips."),
-            Checkbox("Buff ability IDs in tooltips", "showBuffAbilityIds"),
+            Checkbox("Buff ability IDs in tooltips", "showBuffAbilityIds",
+                "Include ESO's numeric effect identifier when inspecting a buff or debuff."),
         } },
         { name = "Ability Bars", controls = {
             { type = "header", name = "Counters and tiles" },
-            Checkbox("Show tenths of a second below 3 seconds", "skillTimerTenths", nil, nil,
+            Checkbox("Show tenths of a second below 3 seconds", "skillTimerTenths", "Show one decimal place during the final three seconds of an ability countdown.", nil,
                 function() return not (settings.showSkillDurations or settings.showSkillCooldowns) end),
-            Checkbox("Include global ability cooldowns", "showGlobalSkillCooldown", nil, nil,
+            Checkbox("Include global ability cooldowns", "showGlobalSkillCooldown", "Include ESO's shared cooldown in the ability cooldown readouts.", nil,
                 function() return not settings.showSkillCooldowns end),
-            Checkbox("Keep timed abilities bright on the inactive bar", "keepTimedBackBarBright"),
-            Slider("Active effect icon size (%)", "skillActiveIconScale", 60, 100, nil, 5, nil,
+            Checkbox("Keep timed abilities bright on the inactive bar", "keepTimedBackBarBright",
+                "Keep inactive-bar icons at full brightness while their effects are still running."),
+            Slider("Active effect icon size (%)", "skillActiveIconScale", 60, 100, "Set how small an ability icon becomes while its timed effect runs.", 5, nil,
                 function() return not settings.animateSkillTiles end),
-            Slider("Expiry pulse icon size (%)", "skillExpiryIconScale", 100, 175, nil, 5, nil,
+            Slider("Expiry pulse icon size (%)", "skillExpiryIconScale", 100, 175, "Set the largest size an ability icon reaches during the expiry pulse.", 5, nil,
                 function() return not settings.animateSkillTiles end),
             Slider("Ability duration bar thickness", "skillDurationBarWidth", 3, 9,
                 "Changes the width of the vertical duration bars and the preview."),
@@ -6623,21 +7981,26 @@ local function RegisterSettings()
             Slider("Inactive skill bar opacity (%)", "backBarOpacity", 25, 100,
                 "Sets the opacity of inactive ability icons and hotkeys. Counters use the HUD opacity setting."),
             { type = "header", name = "Floating expiry alerts" },
-            CombatVisibility("Expiry alert combat visibility", "skillExpiryCombatVisibility"),
+            CombatVisibility("Expiry alert combat visibility", "skillExpiryCombatVisibility",
+                "Choose when floating ability expiry alerts can appear."),
             SettingsChoice("Floating alert position", "skillExpiryAlertPosition",
-                {"Above player HUD", "Top of screen"}, {"hud", "top"}),
+                {"Above player HUD", "Top of screen"}, {"hud", "top"},
+                    "Place floating expiry alerts above the player HUD or along the top edge."),
             Slider("Floating ability alert size (%)", "skillExpiryAlertSize", 75, 200,
                 "Scales the whole floating alert, including its icon, text and hotkey."),
-            Slider("Floating alert display time (seconds)", "skillExpiryAlertSeconds", 0.5, 5, nil, 0.5, 1),
-            Slider("Maximum visible expiry alerts", "skillExpiryAlertLimit", 1, 6),
-            Checkbox("Show the ability hotkey on alerts", "showSkillAlertHotkey"),
-            Checkbox("Show the expired effect's duration", "showSkillAlertElapsed"),
+            Slider("Floating alert display time (seconds)", "skillExpiryAlertSeconds", 0.5, 5, "Set how long each floating expiry alert remains on screen, including its fades.", 0.5, 1),
+            Slider("Maximum visible expiry alerts", "skillExpiryAlertLimit", 1, 6,
+                "Limit how many floating expiry alerts can be shown at once."),
+            Checkbox("Show the ability hotkey on alerts", "showSkillAlertHotkey",
+                "Show the ability's assigned key on the floating expiry alert."),
+            Checkbox("Show the expired effect's duration", "showSkillAlertElapsed",
+                "Include the length of the effect that just ended on the alert."),
         } },
         { name = "QuickSlots", controls = {
             { type = "header", name = "Bar details" },
-            Checkbox("Highlight the selected slot on the wheel", "highlightSelectedQuickslot", nil, nil,
+            Checkbox("Highlight the selected slot on the wheel", "highlightSelectedQuickslot", "Mark the wheel slot assigned to the active QuickSlot key.", nil,
                 function() return not settings.showQuickslotWheel end),
-            Checkbox("Show a plus on empty QuickSlots", "showEmptyQuickslotHint", nil, nil,
+            Checkbox("Show a plus on empty QuickSlots", "showEmptyQuickslotHint", "Mark unassigned wheel slots with a plus sign so you can find a slot to fill.", nil,
                 function() return settings.lockQuickslotAssignments end),
             SettingsChoice("QuickSlot counter priority", "quickslotCounterPriority",
                 {"Cooldown first", "Item count first"}, {"cooldown", "count"},
@@ -6650,7 +8013,8 @@ local function RegisterSettings()
             Slider("QuickSlot picker size (%)", "quickslotPickerScale", 75, 125,
                 "Resize the picker. It shrinks to fit smaller screens.", 5),
             SettingsChoice("QuickSlot picker sort order", "quickslotPickerSort",
-                {"Name A–Z", "Name Z–A", "Largest item stacks first"}, {"ascending", "descending", "stack"}),
+                {"Name A–Z", "Name Z–A", "Largest item stacks first"}, {"ascending", "descending", "stack"},
+                    "Choose the alphabetical order of items and actions listed in the picker."),
             Checkbox("Focus search when the picker opens", "focusQuickslotSearch",
                 "Start typing a search as soon as the picker opens."),
             Checkbox("Keep the last picker search for this session", "rememberQuickslotSearch",
@@ -6661,25 +8025,95 @@ local function RegisterSettings()
         { name = "Party & Companion", controls = {
             { type = "header", name = "Party layout and labels" },
             Slider("Party cards per column", "groupRowsPerColumn", 3, 12,
-                "Choose how many cards stack before starting the next column. A companion in the stack uses one row."),
-            Checkbox("Show the party count heading", "showGroupHeading"),
-            Checkbox("Show player levels and Champion Points", "showGroupLevels"),
-            Checkbox("Mark the party leader", "showGroupLeaderMark"),
+                "Choose how many cards stack before starting the next column outside Geurtsy Mode.", nil, nil, ModeLocksLayout),
+            Checkbox("Show the party count heading", "showGroupHeading",
+                "Show the party heading and member count above the standard party cards."),
+            Checkbox("Show player levels and Champion Points", "showGroupLevels",
+                "Add character level or Champion Points to the party member labels."),
+            Checkbox("Mark the party leader", "showGroupLeaderMark",
+                "Mark the leader's card so it is easy to identify in the party list."),
             SettingsChoice("Companion position in the stack", "companionPlacement", {"Before party cards", "After party cards"},
-                {"first", "last"}, nil, function() return not settings.showCompanion end),
+                {"first", "last"}, "Choose the companion's position outside Geurtsy Mode.",
+                function() return ModeLocksLayout() or not settings.showCompanion end),
             { type = "header", name = "Alert details" },
-            Checkbox("Alert for defeated party members", "alertDefeatedGroupMembers", nil, nil,
+            Checkbox("Alert for defeated party members", "alertDefeatedGroupMembers", "Keep defeated party members highlighted even when they do not meet an ordinary low-health condition.", nil,
                 function() return not settings.groupHealthAlerts end),
-            Slider("Low health frame growth (%)", "groupHealthAlertGrowth", 0, 50,
-                "Increases the frame's width and height by this percentage during an alert."),
             Slider("Low health flash speed (%)", "groupHealthAlertFlashSpeed", 0, 200,
                 "Higher values pulse faster. Zero keeps the highlight steady."),
             ColorPicker("Low health flash colour", "groupHealthAlertColor", "Sets the border colour and background tint during a low health alert."),
             { type = "header", name = "Party and companion buffs" },
-            Checkbox("Include permanent buffs on party and companion cards", "showGroupPermanentBuffs"),
-            Checkbox("Show buff countdowns on party and companion cards", "showGroupBuffTimers"),
-            Checkbox("Show buff stack counts on party and companion cards", "showGroupBuffStacks"),
-            Checkbox("Show buff hover tooltips on party and companion cards", "groupBuffTooltips"),
+            Checkbox("Include permanent buffs on party and companion cards", "showGroupPermanentBuffs",
+                "Include party and companion effects with no expiry time."),
+            Checkbox("Show buff countdowns on party and companion cards", "showGroupBuffTimers",
+                "Show the remaining time on temporary party and companion effects."),
+            Checkbox("Show buff stack counts on party and companion cards", "showGroupBuffStacks",
+                "Display stack numbers on party and companion effects that accumulate."),
+            Checkbox("Show buff hover tooltips on party and companion cards", "groupBuffTooltips",
+                "Hover party or companion buff icons to see their available details."),
+        } },
+        { name = "FPS and Ping", controls = {
+            { type = "header", name = "Performance history" },
+            SettingsChoice("History time window", "performanceHistorySeconds",
+                {"15 seconds", "30 seconds", "1 minute", "2 minutes"}, {15, 30, 60, 120},
+                "Longer windows group more samples into each column."),
+            Checkbox("Show the history chart", "performanceShowGraph",
+                "Draw the selected metric in the expanded history display."),
+            Checkbox("Show peak ping in history", "performanceShowPeakPing",
+                "Show the highest server latency observed in the selected history window."),
+            Checkbox("Show the history expand button", "performanceShowHistoryButton",
+                "Show the expand and collapse button outside Geurtsy Mode."),
+            { type = "header", name = "Chart details" },
+            Checkbox("Show the chart reference line", "performanceShowGuide",
+                "Draw a reference line on the chart for your target FPS or latency threshold."),
+            Slider("Frame time chart ceiling (ms)", "performanceFrameCeiling", 25, 100, "Set the highest frame duration the chart can draw. Higher readings fill the column.", 5, nil,
+                function() return settings.performanceGraphMetric ~= "frame" end),
+            Slider("Latency chart ceiling (ms)", "performanceLatencyCeiling", 100, 750, "Set the highest server latency the chart can draw. Higher readings fill the column.", 25, nil,
+                function() return settings.performanceGraphMetric ~= "ping" end),
+            SettingsChoice("Frame chart reference FPS", "performanceReferenceFps",
+                {"30 FPS", "60 FPS", "120 FPS"}, {30, 60, 120}, "Choose the frame rate represented by the horizontal guide on the frame-time chart.",
+                function() return not settings.performanceShowGuide or settings.performanceGraphMetric ~= "frame" end),
+            { type = "header", name = "Live numbers" },
+            Slider("Live reading refresh interval (ms)", "performanceUpdateMs", 100, 2000,
+                "Choose how often FPS and ping numbers are read. Frame time still samples each frame.", 50),
+            Checkbox("Show milliseconds beside live ping", "performanceShowPingUnits", "Append ms to the live ping number."),
+        } },
+        { name = "Target Info", controls = {
+            { type = "header", name = "Details" },
+            Checkbox("Show the target's level or Champion Points", "targetShowLevel",
+                "Display the target's character level or Champion Points when available."),
+            Checkbox("Show the target's marker icon", "targetShowMarker", "Show the ESO target marker assigned to the unit."),
+            Checkbox("Show friendly, neutral or hostile status", "targetShowReaction",
+                "Label the target as friendly, neutral or hostile when ESO can identify its reaction."),
+            Checkbox("Show NPC difficulty", "targetShowDifficulty",
+                "Show a creature's difficulty classification when ESO provides one."),
+            Checkbox("Show account, alliance or NPC caption", "targetShowIdentity",
+                "Show the target's extra identity line, such as an account name, alliance or NPC caption."),
+            Checkbox("Show player titles", "targetShowTitle", "Include a player target's equipped title."),
+            Checkbox("Show who the enemy is targeting", "targetShowTargetsTarget",
+                "Show the unit the enemy is currently targeting when ESO reports it."),
+            { type = "header", name = "Layout and memory" },
+            Checkbox("Show a No target card", "targetShowEmpty",
+                "Keep an empty card visible when you are looking at nothing and have no remembered target."),
+            Slider("Keep the last target for (seconds)", "targetMemorySeconds", 0, 60,
+                "Zero keeps the preview until the next target or area change.",
+                nil, nil, function() return not settings.targetRememberLast end),
+            Slider("Target width relative to Upkeep (%)", "targetWidthPercent", 75, 125,
+                "Size Target Info as a percentage of the Upkeep panel's width."),
+            Slider("Target size increase in combat (%)", "targetCombatGrowth", 0, 50,
+                "Enlarge Target Info by this amount during combat."),
+            Checkbox("Colour the health bar by target reaction", "targetUseReactionHealthColor",
+                "Tint the target health bar according to whether the target is friendly, neutral or hostile."),
+            { type = "header", name = "Debuff readouts" },
+            Checkbox("Show target debuff countdowns", "targetDebuffTimers",
+                "Put remaining-effect times on the target's debuff icons."),
+            Checkbox("Show target debuff stack counts", "targetDebuffStacks",
+                "Display the number of stacks on target debuffs that accumulate."),
+            Checkbox("Show target debuff hover tooltips", "targetDebuffTooltips",
+                "Hover debuff icons on Target Info to inspect their effect details."),
+            Slider("Maximum target debuffs per row", "targetDebuffLimit", 3, 9,
+                "Limit how many debuff icons can fit on the target's row."),
+            Checkbox("Show hidden target debuff count", "targetDebuffOverflow",
+                "Show how many additional debuffs were left off the row."),
         } },
         { name = "Upkeep panel", controls = {
             { type = "header", name = "Readout formats" },
@@ -6695,7 +8129,7 @@ local function RegisterSettings()
                 "Choose how both capacity readouts show space.", function()
                     return not settings.showIndicators or not (settings.showUpkeepBackpack or settings.showUpkeepBank)
                 end),
-            Checkbox("Show Matrix readout dividers", "showUpkeepDividers", nil, nil, function()
+            Checkbox("Show Matrix readout dividers", "showUpkeepDividers", "Add separators between status readouts in the Matrix Upkeep panel.", nil, function()
                 return not settings.showIndicators or activePalette ~= THEMES.matrix
             end),
             { type = "header", name = "Warnings" },
@@ -6705,9 +8139,9 @@ local function RegisterSettings()
                 "Highlight bank capacity when free slots reach this number. Zero disables the warning.",
                 nil, nil, UpkeepReadoutDisabled("showUpkeepBank")),
             { type = "header", name = "Inventory shortcut buttons" },
-            Checkbox("Show Eat button", "showEatShortcut", nil, nil, UpkeepReadoutDisabled("showInventoryShortcuts")),
-            Checkbox("Show Drink button", "showDrinkShortcut", nil, nil, UpkeepReadoutDisabled("showInventoryShortcuts")),
-            Checkbox("Show Repair button", "showRepairShortcut", nil, nil, UpkeepReadoutDisabled("showInventoryShortcuts")),
+            Checkbox("Show Eat button", "showEatShortcut", "Show the button for choosing and consuming food from Upkeep.", nil, UpkeepReadoutDisabled("showInventoryShortcuts")),
+            Checkbox("Show Drink button", "showDrinkShortcut", "Show the button for choosing and consuming a drink from Upkeep.", nil, UpkeepReadoutDisabled("showInventoryShortcuts")),
+            Checkbox("Show Repair button", "showRepairShortcut", "Show the equipment repair shortcut in the Upkeep panel.", nil, UpkeepReadoutDisabled("showInventoryShortcuts")),
         } },
         { name = "Quest Tracker", controls = {
             { type = "header", name = "List and objectives" },
@@ -6721,60 +8155,141 @@ local function RegisterSettings()
             Checkbox("Append objective progress counts", "showQuestObjectiveProgress",
                 "Add counts such as 2/5 to objectives with multiple targets.", nil, function() return not settings.showQuestObjectives end),
             { type = "header", name = "Quest row buttons" },
-            Checkbox("Show Track and Untrack buttons", "showQuestTrackButton"),
-            Checkbox("Show per-quest marker buttons", "showQuestPinsButton"),
-            Checkbox("Show journal Details buttons", "showQuestDetailsButton"),
-            Checkbox("Show Abandon buttons", "showQuestAbandonButton"),
+            Checkbox("Show Track and Untrack buttons", "showQuestTrackButton",
+                "Let you track or untrack a quest directly from its tracker row."),
+            Checkbox("Show per-quest marker buttons", "showQuestPinsButton",
+                "Let you change the marker visibility for each quest from its row."),
+            Checkbox("Show journal Details buttons", "showQuestDetailsButton",
+                "Show a shortcut from each quest row to its entry in the journal."),
+            Checkbox("Show Abandon buttons", "showQuestAbandonButton",
+                "Show a shortcut to abandon eligible quests from the tracker."),
             { type = "header", name = "Tracker footer" },
-            Checkbox("Show unfinished quest marker toggle", "showQuestMarkerFilterButton"),
-            Checkbox("Show quest view toggle", "showQuestViewButton"),
+            Checkbox("Show unfinished quest marker toggle", "showQuestMarkerFilterButton",
+                "Show a tracker shortcut to toggle markers for unfinished quests."),
+            Checkbox("Show quest view toggle", "showQuestViewButton",
+                "Show a tracker shortcut for cycling between quest views."),
         } },
         { name = "Quest marker colours", controls = {
             ColorPicker("Tracked quest marker colour", "trackedQuestMarkerColor",
-                "Changes tracked quest colours when the ESOBeast Minimap is disabled.", questTracker.UsesFixedQuestReticles),
+                "Changes tracked quest colours when the ESOBeast Minimap is disabled.", hud.questTracker.UsesFixedQuestReticles),
             ColorPicker("Untracked quest marker colour", "untrackedQuestMarkerColor",
-                "Changes untracked turn-in colours when the ESOBeast Minimap is disabled.", questTracker.UsesFixedQuestReticles),
+                "Changes untracked turn-in colours when the ESOBeast Minimap is disabled.", hud.questTracker.UsesFixedQuestReticles),
             ColorPicker("Unfinished quest marker colour", "unfinishedQuestMarkerColor",
-                "Changes untracked objective colours when the ESOBeast Minimap is disabled.", questTracker.UsesFixedQuestReticles),
+                "Changes untracked objective colours when the ESOBeast Minimap is disabled.", hud.questTracker.UsesFixedQuestReticles),
         } },
-        { name = "Interaction panel", controls = {
+        { name = "Interaction & Cursor", controls = {
+            { type = "header", name = "Prompt details" },
+            Checkbox("Use the HUD player actions menu", "useHudPlayerActions",
+                "With player prompts enabled, open a button list. Turn off to keep ESO's radial menu."),
+            Checkbox("Use HUD respawn prompts", "showHudRespawnPrompt",
+                "Show respawn options in the interaction panel when the full-screen death recap is closed."),
+            Checkbox("Show interaction key badges", "showInteractionKeyBadges",
+                "Display the assigned input next to supported interaction prompts."),
+            Checkbox("Show extra interaction text", "showInteractionDetail",
+                "Ownership, criminal action, and unavailable warnings stay visible."),
+            Checkbox("Animate new interactions", "animateInteractionPrompts",
+                "Animate prompts as you look at a new object or player."),
+            Checkbox("Show the quest name in travel confirmations", "showTravelQuestName",
+                "Identify the quest that prompted travel in the custom confirmation dialog."),
+            { type = "header", name = "Cursor Key panel" },
+            Checkbox("Show setup help when the cursor key is unbound", "showCursorSetupHint",
+                "Explain how to bind Cursor Key while no key is assigned."),
+            Checkbox("Show the Hide button on Cursor Key", "showCursorHideButton",
+                "Show a button that hides the Cursor Key widget."),
+            Checkbox("Show the Bind button when a cursor key is set", "showCursorBindWhenBound",
+                "Keep the Bind button available so you can change an existing Cursor Key binding."),
+            { type = "header", name = "Crosshair position" },
             Slider("Crosshair horizontal offset", "interactionOffsetX", -300, 300,
                 "Shifts the default Near the crosshair position. Reset the interaction panel position to clear a dragged position."),
             Slider("Crosshair vertical offset", "interactionOffsetY", -300, 300,
                 "Shifts the default Near the crosshair position. Reset the interaction panel position to clear a dragged position."),
         } },
-        { name = "Chat frame padding", controls = {
+        { name = "Death Recap", controls = {
+            { type = "header", name = "Combat history" },
+            SettingsChoice("Combat event order", "deathRecapEventOrder",
+                {"Most recent first", "Oldest first", "Largest amount first"}, {"newest", "oldest", "largest"},
+                    "Sort recap events by recency, chronological order or effect amount."),
+            Checkbox("Remember changes made with the recap's time slider", "deathRecapRememberLookback",
+                "Turn off to use the chosen time range again on the next death."),
+            Checkbox("Show combat event icons", "deathRecapShowIcons",
+                "Add icons beside combat events when the ability has one."),
+            Checkbox("Show combat event source details", "deathRecapShowSource",
+                "Identify who or what caused each recorded combat event."),
+            Checkbox("Show the current health column", "deathRecapShowHealth",
+                "Show your health at the time of each recorded combat event when available."),
+            Checkbox("Show the current shield column", "deathRecapShowShield",
+                "Show your available shield at the time of each recorded combat event."),
+            { type = "header", name = "Respawn and equipment" },
+            Checkbox("Show durability for individual pieces", "deathRecapShowEquipmentPieces", "List the durability of each worn piece when equipment details are enabled.", nil,
+                function() return not settings.deathRecapShowEquipment end),
+            Checkbox("Show Tel Var Stones lost", "deathRecapShowTelVar",
+                "Show the number of Tel Var Stones lost on defeat, when applicable."),
+            Checkbox("Show respawn key labels", "deathRecapShowRespawnKeys",
+                "Show the current bindings on the available respawn choices."),
+            { type = "header", name = "Screen and cursor" },
+            Checkbox("Free the cursor when the recap opens", "deathRecapUnlockCursor",
+                "Allow pointing and clicking as soon as the Death Recap opens."),
+            Checkbox("Fade the recap in and out", "deathRecapAnimate", "Fade the Death Recap as it opens and closes."),
+            Slider("Death Recap screen size (%)", "deathRecapViewportPercent", 65, 95,
+                "Control how much of the screen the main recap can occupy."),
+            Slider("Death Recap backdrop opacity (%)", "deathRecapBackdropOpacity", 0, 100,
+                "Set how strongly the backdrop dims the world behind the recap."),
+        } },
+        { name = "Chat", controls = {
+            { type = "header", name = "Combat card layout" },
+            Checkbox("Show cards with chat minimized", "combatChatShowWhileMinimized", "Allow combat chat cards to appear when the chat window is minimized.", nil, CombatCardsDisabled),
+            Slider("Maximum visible messages", "combatChatMaxCards", 1, 12,
+                "The oldest cards make room when the limit or available space is reached.", nil, nil, CombatCardsDisabled),
+            Slider("Maximum lines per message", "combatChatMaxLines", 0, 10,
+                "Zero fits as many lines as the available space allows.", nil, nil, CombatCardsDisabled),
+            Slider("Width (% of the chat window)", "combatChatWidthPercent", 50, 100, "Set card width relative to the chat window, with the left edge fixed.", 5, nil, CombatCardsDisabled),
+            Slider("Stack height (% of the chat window)", "combatChatHeightPercent", 50, 100, "Limit how much of the chat window's height the card stack can occupy.", 5, nil, CombatCardsDisabled),
+            Checkbox("Use HUD panel spacing", "combatChatUseHudGap", "Match the space between cards to your HUD panel spacing.", nil, CombatCardsDisabled),
+            Slider("Spacing between cards", "combatChatGap", 0, 24, "Set the gap between cards when HUD panel spacing is turned off.", nil, nil,
+                function() return CombatCardsDisabled() or settings.combatChatUseHudGap end),
+            { type = "header", name = "Combat card animation" },
+            Slider("Fade-in time (ms)", "combatChatFadeInMs", 0, 1000, "Zero shows cards immediately.", 10, nil, CombatCardsDisabled),
+            Slider("Fade-out time (ms)", "combatChatFadeOutMs", 0, 2000, "Zero removes cards immediately.", 10, nil, CombatCardsDisabled),
+            { type = "header", name = "Chat frame padding" },
             Slider("Top padding", "chatTopPadding", 0, 32, "Adds room above the chat tabs."),
             Slider("Side padding", "chatSidePadding", 0, 32, "Adds room at the left and right edges."),
             Slider("Bottom padding", "chatBottomPadding", 0, 32, "Adds room below the chat input."),
         } },
         { name = "Loot Log", controls = {
-            { type = "dropdown", name = "History sort order", settingKey = "lootHistoryOrder", default = DEFAULTS.lootHistoryOrder,
+            { type = "dropdown", name = "History sort order",
+                tooltip = "Choose whether matching rewards are listed from newest to oldest or oldest to newest.", settingKey = "lootHistoryOrder", default = DEFAULTS.lootHistoryOrder,
                 choices = {"Newest first", "Oldest first"}, choicesValues = {"newest", "oldest"},
                 getFunc = function() return settings.lootHistoryOrder end,
                 setFunc = function(value) SetOption("lootHistoryOrder", value) end },
             Checkbox("Jump to new matching rewards", "lootFollowNewRewards",
                 "Scroll to each newly recorded reward that matches the current view."),
-            Checkbox("Show filter button on Loot Log", "showLootHistoryFilter"),
-            Checkbox("Show reward icons", "showLootIcons"),
-            Checkbox("Show reward tooltips", "showLootTooltips"),
-            Checkbox("Show character and zone in reward tooltips", "showLootTooltipContext", nil, nil,
+            Checkbox("Show filter button on Loot Log", "showLootHistoryFilter",
+                "Show a button in the log for changing which recorded rewards are shown."),
+            Checkbox("Show reward icons", "showLootIcons", "Show item and reward icons alongside the log entries."),
+            Checkbox("Show reward tooltips", "showLootTooltips", "Hover an entry to inspect its item or reward details."),
+            Checkbox("Show character and zone in reward tooltips", "showLootTooltipContext", "Add the character and zone recorded for that reward to its tooltip.", nil,
                 function() return not settings.showLootTooltips end),
-            Checkbox("Show date and time in reward tooltips", "showLootTooltipTimestamp", nil, nil,
+            Checkbox("Show date and time in reward tooltips", "showLootTooltipTimestamp", "Add the reward's recorded date and time to its tooltip.", nil,
                 function() return not settings.showLootTooltips end),
             { type = "header", name = "New rewards" },
-            Checkbox("Pulse on new rewards", "lootLogPulse"),
+            Checkbox("Pulse on new rewards", "lootLogPulse", "Briefly pulse the visible Loot Log when it receives a reward."),
             Slider("Highlight new rewards (seconds)", "lootLogHighlightSeconds", 0, 60,
                 "Zero disables the recent reward highlight."),
         } },
         { name = "Panel layout", controls = {
-            Slider("Player HUD width (%)", "playerWidth", 100, 150),
-            Slider("Player HUD height (%)", "playerHeight", 100, 150),
-            Slider("Group frame width (%)", "groupWidth", 100, 150),
-            Slider("Group frame height (%)", "groupHeight", 100, 150),
+            Slider("Player HUD width (%)", "playerWidth", 100, 150,
+                "Stretch the regular player HUD horizontally without changing its height."),
+            Slider("Player HUD height (%)", "playerHeight", 100, 150,
+                "Resize the regular player HUD vertically without changing its width."),
+            Slider("Group frame width (%)", "groupWidth", 100, 150,
+                "Stretch party cards horizontally without changing their height."),
+            Slider("Group frame height (%)", "groupHeight", 100, 150,
+                "Resize party cards vertically without changing their width."),
             { type = "header", name = "HUD placement" },
-            Slider("Player distance from bottom", "playerBottom", DEFAULTS.playerBottom, 380),
-            Slider("Group distance from left", "groupLeft", 0, 550), Slider("Group distance from top", "groupTop", 35, 360),
+            Slider("Player distance from bottom", "playerBottom", DEFAULTS.playerBottom, 380,
+                "Raise the regular player HUD by increasing its distance from the bottom edge."),
+            Slider("Group distance from left", "groupLeft", 0, 550, "Applies when Geurtsy Mode is off."),
+            Slider("Group distance from top", "groupTop", 35, 360, "Applies when Geurtsy Mode is off."),
             spacing,
             { type = "header", name = "Section offsets" },
             {
@@ -6786,14 +8301,17 @@ local function RegisterSettings()
     local layoutControls = advancedGroups[#advancedGroups].controls
     for _, id in ipairs({"buffs", "attributes", "quickslots", "abilities"}) do
         local section = playerLayout.sections[id]
-        layoutControls[#layoutControls + 1] = Slider(section.name .. " horizontal", section.x, -1400, 1400)
-        layoutControls[#layoutControls + 1] = Slider(section.name .. " vertical", section.y, -900, 900)
+        layoutControls[#layoutControls + 1] = Slider(section.name .. " horizontal", section.x, -1400, 1400,
+            "Move this section left or right from its default position. Positive values move it right.")
+        layoutControls[#layoutControls + 1] = Slider(section.name .. " vertical", section.y, -900, 900,
+            "Move this section up or down from its default position. Positive values move it down.")
     end
     for _, control in ipairs(layoutControls) do
         if control.type == "slider" then control.disabled = ModeLocksLayout end
     end
     layoutControls[#layoutControls + 1] = {
-        type = "button", name = "Reset section positions", disabled = ModeLocksLayout,
+        type = "button", name = "Reset section positions",
+            tooltip = "Restore the order and offsets of the stacked player HUD sections.", disabled = ModeLocksLayout,
         func = function()
             settings.playerSectionOrder = DEFAULTS.playerSectionOrder
             for _, section in pairs(playerLayout.sections) do
@@ -6805,6 +8323,7 @@ local function RegisterSettings()
     playerLayout:RegisterSettingsWindow(menu, quickSettings, features, advancedGroups)
     local shortcut = {
         type = "button", name = "Open ESO Beast UI settings",
+        tooltip = "Open the themed menu for the HUD, Minimap and Geurts Tools.",
         func = function() playerLayout:OpenSettings() end,
     }
     local panelName = ADDON .. "Settings"
@@ -6813,25 +8332,41 @@ local function RegisterSettings()
         keywords = "Geurts ESO Beast UI Matrix Woodland HUD settings",
     })
     menu:RegisterOptionControls(panelName, {shortcut})
-    GeurtsSettingsMenu.Register(ADDON, {{
-        type = shortcut.type, name = shortcut.name, func = shortcut.func,
+    hud.settingsMenu.Register(ADDON, {{
+        type = shortcut.type, name = shortcut.name, tooltip = shortcut.tooltip, func = shortcut.func,
     }})
 end
 
 local function OnSlashCommand(arguments)
-    local command = (arguments or ""):match("^%s*(%S*)"):lower()
+    local command, option = (arguments or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     if command == "on" or command == "off" then
         SetOption("enabled", command == "on")
         d(DISPLAY_NAME .. (settings.enabled and " enabled." or " disabled."))
     elseif command == "geurtsy" then
         SetOption("geurtsyMode", not settings.geurtsyMode)
         d("Geurtsy Mode " .. (settings.geurtsyMode and "enabled." or "disabled."))
+    elseif command == "edit" then
+        playerLayout:EditGeurtsyLayout()
+    elseif command == "debugcombat" then
+        if option ~= "" and option ~= "on" and option ~= "off" then
+            d("Usage: /esobeast debugcombat [on|off]")
+            return
+        end
+        local preview = option ~= "off"
+        if preview and not playerLayout:IsMode() then
+            d("Enable Geurtsy Mode with /esobeast geurtsy before previewing the combat layout.")
+            return
+        end
+        playerLayout.mode.debugCombat = preview or nil
+        playerLayout:SyncMode(true)
+        d(preview and "Geurtsy combat HUD preview enabled. Use /esobeast debugcombat off to exit."
+            or "Geurtsy combat HUD now follows actual combat.")
     elseif THEMES[command] then
         SetOption("hudTheme", command)
         local names = { matrix = "Matrix", woodland = "Woodland", dark = "Dark Woodland" }
         d(DISPLAY_NAME .. " theme: " .. names[command])
     elseif not playerLayout:OpenSettings() then
-        d(DISPLAY_NAME .. " commands: /esobeast on, off, geurtsy, matrix, woodland, dark. LibAddonMenu is required for the settings panel.")
+        d(DISPLAY_NAME .. " commands: /esobeast on, off, geurtsy, edit, debugcombat [on|off], matrix, woodland, dark. LibAddonMenu is required for the settings panel.")
     end
 end
 
@@ -6856,15 +8391,43 @@ local function OnLoaded(_, addonName)
     local defaults = playerLayout.CopyDefault(DEFAULTS)
     defaults.interactionPlacement = nil -- Let existing profiles migrate their legacy toggle first.
     defaults.questTrackerView = nil
+    defaults.geurtsyLayout = nil
+    defaults.showCustomTravelConfirmation = nil
     defaults.playerSectionOrder = nil
     local partyBuffSettings = {
         showGroupPermanentBuffs = "showPermanentBuffs", showGroupBuffTimers = "showBuffTimers",
         showGroupBuffStacks = "showBuffStacks", groupBuffTooltips = "buffTooltips",
     }
     for key in pairs(partyBuffSettings) do defaults[key] = nil end
+    -- Layout and display preferences are shared deliberately across megaservers.
+    -- Loot history is account-wide by design and uses character IDs for character filtering.
     settings = ZO_SavedVars:NewAccountWide("GeurtsWoodlandHUDSavedVariables", 1, nil, defaults)
+    -- The editor owns the whole table so existing layouts keep their own sizes and profiles.
+    settings.geurtsyLayout = settings.geurtsyLayout or playerLayout.CopyDefault(DEFAULTS.geurtsyLayout)
+    if settings.groupMemberSort == "leader" then settings.groupMemberSort = "eso" end
+    if not settings.geurtsyQuickslotHeightDefaultMigrated then
+        if settings.geurtsyQuickslotHeightPercent == 100 then
+            settings.geurtsyQuickslotHeightPercent = DEFAULTS.geurtsyQuickslotHeightPercent
+        elseif settings.geurtsyQuickslotHeightPercent == 150 then
+            settings.geurtsyQuickslotHeightPercent = 190
+        end
+        settings.geurtsyQuickslotHeightDefaultMigrated = true
+    end
+    if not settings.geurtsyChatHeightDefaultMigrated then
+        if settings.geurtsyChatHeightPercent == 100 then
+            settings.geurtsyChatHeightPercent = DEFAULTS.geurtsyChatHeightPercent
+        end
+        settings.geurtsyChatHeightDefaultMigrated = true
+    end
+    if not settings.targetHealthReactionMigrated then
+        settings.targetUseReactionHealthColor = DEFAULTS.targetUseReactionHealthColor
+        settings.targetHealthReactionMigrated = true
+    end
     playerLayout.MigrateSectionOrder()
-    questTracker.MigrateView(settings)
+    hud.questTracker.MigrateView(settings, DEFAULTS.questTrackerView)
+    if settings.showCustomTravelConfirmation == nil then
+        settings.showCustomTravelConfirmation = settings.showWayshrineQuestPicker
+    end
     for key, previousKey in pairs(partyBuffSettings) do
         if settings[key] == nil then settings[key] = settings[previousKey] end
     end
@@ -6908,10 +8471,10 @@ local function OnLoaded(_, addonName)
     end)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, UpdateRunning)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_GAME_FOCUS_CHANGED, function(_, hasFocus)
-        if not hasFocus then playerLayout:SetFreeLookFov(false) end
+        if not hasFocus then playerLayout:ReleaseFreeLookFov() end
     end)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_GAME_CAMERA_UI_MODE_CHANGED, function()
-        if IsGameCameraUIModeActive() then playerLayout:SetFreeLookFov(false) end
+        if IsGameCameraUIModeActive() then playerLayout:ReleaseFreeLookFov() end
     end)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
         playerLayout.inCombat = inCombat
@@ -6923,8 +8486,12 @@ local function OnLoaded(_, addonName)
             if ticking then Refresh() end
         end
     end)
-    EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_POWER_UPDATE, alertResize.OnPowerUpdate)
-    EVENT_MANAGER:AddFilterForEvent(ADDON, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, PLAYER)
+    for _, power in ipairs({POWER_HEALTH, POWER_MAGICKA, POWER_STAMINA, POWER_MOUNT}) do
+        local namespace = ADDON .. "Power" .. power
+        EVENT_MANAGER:RegisterForEvent(namespace, EVENT_POWER_UPDATE, alertResize.OnPowerUpdate)
+        EVENT_MANAGER:AddFilterForEvent(namespace, EVENT_POWER_UPDATE,
+            REGISTER_FILTER_UNIT_TAG, PLAYER, REGISTER_FILTER_POWER_TYPE, power)
+    end
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_RETICLE_TARGET_CHANGED, function()
         indicatorLayout.target:Refresh(GetFrameTimeSeconds(), true)
     end)
@@ -6933,6 +8500,12 @@ local function OnLoaded(_, addonName)
     end)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_MOUNTED_STATE_CHANGED, function()
         if ticking and playerLayout:IsMode() then Refresh() end
+    end)
+    EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_SCREEN_RESIZED, function()
+        if not playerLayout:IsMode() then return end
+        groupLayout:AnchorWindow()
+        nextDetailRefresh = 0
+        if ticking then Refresh() end
     end)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_PLAYER_ACTIVATED, playerLayout.ResumeAfterTransition)
     EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_PLAYER_DEACTIVATED, playerLayout.SuspendForTransition)
@@ -6949,7 +8522,8 @@ for index = 1, QUICK_SLOTS do
 end
 function playerLayout:RegisterShortcutNames()
     for _, shortcut in ipairs(self.hotkeys) do
-        ZO_CreateStringId("SI_BINDING_NAME_GEURTS_WOODLAND_" .. shortcut.id, shortcut.name)
+        local name = shortcut.action and "Minimum FOV only (hold)" or shortcut.name
+        ZO_CreateStringId("SI_BINDING_NAME_GEURTS_WOODLAND_" .. shortcut.id, name)
     end
 end
 playerLayout:RegisterShortcutNames()

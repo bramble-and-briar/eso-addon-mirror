@@ -3,8 +3,48 @@
 		<!-- LCA_MoveableControl -->
 
 		<TopLevelControl name="LCA_MoveableControl" mouseEnabled="true" movable="true" clampedToScreen="true" resizeToFitDescendents="true" virtual="true" />
-		<Backdrop name="LCA_MoveableControlLine" layer="OVERLAY" hidden="true" virtual="true" />
 
+		<Backdrop name="LCA_MoveableControlLine" tier="HIGH" layer="OVERLAY" hidden="true" virtual="true" />
+
+		<Control name="LCA_MoveableControlStatus" resizeToFitDescendents="true" hidden="true" virtual="true">
+			<Controls>
+				<Backdrop name="$(parent)Backdrop" layer="OVERLAY">
+					<AnchorFill />
+				</Backdrop>
+				<Label name="$(parent)Label" layer="OVERLAY" font="LcaFontTiny" wrapMode="TRUNCATE" />
+			</Controls>
+		</Control>
+
+		<!-- LCA_TablePanel -->
+
+		<TopLevelControl name="LCA_TablePanel" hidden="true" virtual="true" inherits="LCA_MoveableControl" />
+
+		<Control name="LCA_TablePanel_Header" hidden="true" virtual="true">
+			<Controls>
+				<Texture name="$(parent)Icon">
+					<Anchor point="TOPLEFT" />
+					<Dimensions x="24" y="24" />
+				</Texture>
+				<Label name="$(parent)Header" font="LcaFontSmallBold" verticalAlignment="CENTER" wrapMode="ELLIPSIS" />
+			</Controls>
+		</Control>
+
+		<Control name="LCA_TablePanel_Pane" hidden="true" virtual="true">
+			<Controls>
+				<Backdrop name="$(parent)Backdrop">
+					<AnchorFill />
+				</Backdrop>
+				<Texture name="$(parent)Icon" />
+				<Label name="$(parent)Name" font="LcaFontTablePanelCell" wrapMode="ELLIPSIS" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+					<Anchor point="LEFT" relativePoint="RIGHT" relativeTo="$(parent)Icon" offsetX="2" />
+					<Dimensions y="24" />
+				</Label>
+				<Label name="$(parent)Stat" font="LcaFontTablePanelCell" wrapMode="TRUNCATE" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+					<Anchor point="RIGHT" offsetX="-4" />
+					<Dimensions y="24" />
+				</Label>
+			</Controls>
+		</Control>
 
 		<!-- LCA_GroupPanel -->
 

@@ -23,6 +23,10 @@ ExplainUtils.MAX_LINES = 40     -- a block's lines at the most
 ExplainUtils.FULL = 30          -- the cheapest listings written in full; the rest by band
 ExplainUtils.NEWEST = 20        -- the newest sales, and listings gone, written in full
 ExplainUtils.PER_STEP = 8       -- lines written a frame (the add-on's queue)
+-- The player's own trades of the item, after its market account (gsl-tradesdbg, 2026-12-07; James: "When I do hard
+-- searches for items like that, you might also include trade data about it"): their own bound, apart from MAX_LINES.
+ExplainUtils.TRADE_LINES = 16   -- the trade lines at the most
+ExplainUtils.TRADES_FULL = 24   -- of each list (purchases, own sales, listings, rows, pairings), the newest written in full
 ExplainUtils.BANDS = { 0, 0.5, 1, 1.5, 2 }  -- where the bands of the rest begin, as shares of the Fair Price
 
 ---A figure as it is written: whole gold as a whole number, else up to four decimals; `-` for none.

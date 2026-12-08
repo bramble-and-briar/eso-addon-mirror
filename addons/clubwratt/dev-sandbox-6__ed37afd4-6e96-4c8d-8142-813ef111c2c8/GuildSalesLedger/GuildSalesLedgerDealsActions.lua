@@ -34,6 +34,15 @@
 --   OnStopped()         optional: after an outcome of its own OnPage ended the turning
 --   OnEnd(turning, outcome, quiet, complete)  every end; quiet: the player's own doing;
 --                                             complete: the last page was reached
+-- A turning may be given an order of its own (Deals.TurnPages' `order`: the trader scan's, newest
+-- first): every page is asked for in it, and the player's own order is the search's again at the
+-- turning's end, for his next page or Search. The trader's results stay on the page the turning
+-- last read, whether it was stopped or reached the last page (gsl-ux; James, 2026-12-08 about 00:40:
+-- "When we abort a scan from the market page and go back to the guild trader, we don't need to
+-- restore the first page that it was at. You can just leave it at whatever the scan finished at."
+-- and "When we abort the scan, just leave it on whatever the last page that it was scanning was.
+-- It's fine."). Through 0.50.1 his page was asked for once more, in his order (GiveBack): a
+-- request of its own after every scan, under the trader's cooldown.
 local GSL = GuildSalesLedger
 local Query = GSL.Query
 local QueryUtils = GSL.QueryUtils
@@ -67,13 +76,21 @@ local pageBefore = nil
 local SAME_WORD_MS = 500        -- the list's rebuilding and the ledger's hearing are one call; this is generous
 -- While pages are being turned: { reader, pages, listings, fromPage (as the footer numbers it), startedMs,
 --   wanted (the page asked for, the first being 0), askedMs (since when; nil once it is taken),
---   asks (requests made, late ones told apart by it), tries (of the page wanted), settles }
+--   asks (requests made, late ones told apart by it), tries (of the page wanted), settles,
+--   order (the turning's own: { field, ascending }; nil: the search's), theirs (the player's order
+--   as the turning began, where it has an order of its own: { field, ascending }) }
 local turning = nil
+-- The player's order, kept aside while the trader's results show the page an ordered turning ended on, in the turning's
+-- order (EndTurning): the search's again at his next search of his own, the next turning, or the trader left (Finish);
+-- his next and previous page go on in the order on show. { theirs = { field, ascending }, order = the turning's,
+-- held = the page it asked for last is still held back by the cooldown }
+local finishing = nil
 -- The ledger's own table is up inside the trader's scene (TableActions, while a scan runs or on
 -- the item of a row): the trader's results list is out of sight and not active, and pages turn
 -- on all the same. `returning`: the table was taken off and the trader's results are being made
 -- active again; until they are, the turning does not ask for it either (it ends with the turning).
 local away, returning = false, false
+local cameAway = false          -- while away, the game went to make the trader's results active (a search's results came): Deals.ResultsCame
 
 ---@return boolean pages may turn though the results list is not up
 local function Loose()
@@ -93,6 +110,29 @@ end
 local function Search()
     local search = rawget(_G, "TRADING_HOUSE_SEARCH")
     return type(search) == "table" and search or nil
+end
+
+---The order the trader's results are in, set in the one place both readers of it look: the search, whose next and
+---previous page are sent in it (sortField/sortOrder, tradinghouse_shared.lua:440-454, 537), and the results' column
+---header, which shows it (gsl-ux2, 2026-12-08; James: "When backing out of a scan, on the page that it's on, the content
+---seems right, but the table column headers where it should be sorted by time do not seem right."). The header is set
+---from the search only once, as the list is made (SetupSort with GetSortOptions, tradinghouse_browseresults_gamepad.lua:43),
+---and after that only by a header pressed (ZO_SortFilterList:OnSortHeaderClicked, zo_sortfilterlist.lua:211-215, its
+---RefreshSort the search's ChangeSort, tradinghouse_browseresults_gamepad.lua:432-436), so an order the add-on sets on
+---the search alone left it naming the order before. It is selected with its callbacks held back
+---(ZO_SortHeaderGroup:SelectHeaderByKey, zo_sortheadergroup.lua:159-200), so no search is asked for by it.
+---@param search table TRADING_HOUSE_SEARCH
+---@param field integer a TRADING_HOUSE_SORT_* type
+---@param ascending boolean ZO_SORT_ORDER_UP or ZO_SORT_ORDER_DOWN
+local function SetOrder(search, field, ascending)
+    search.sortField, search.sortOrder = field, ascending
+    local results = Results()
+    local group = results and results.sortHeaderGroup
+    if type(group) == "table" and type(group.SelectHeaderByKey) == "function" then
+        local SUPPRESS_CALLBACKS = true
+        group:SelectHeaderByKey(field, SUPPRESS_CALLBACKS, nil, ascending)
+        results.currentSortKey, results.currentSortOrder = field, ascending
+    end
 end
 
 local function Alert(text)
@@ -475,6 +515,22 @@ local function SearchText()
         tostring(atTrader), tostring(ResultsUp()))
 end
 
+---The player's order is the search's again (EndTurning kept it aside); where `dropped`, a page held back at the
+---turning's end will not come as it was asked (the search given up, another asked for), and its page number and "same
+---filters" go with it, so the search sent is his own.
+---@param dropped boolean
+local function Finish(dropped)
+    local search = Search()
+    if finishing and search then
+        SetOrder(search, finishing.theirs.field, finishing.theirs.ascending)
+        if dropped then
+            search.targetPage = nil
+            search.useLastExecutedSearchFilters = false
+        end
+    end
+    finishing = nil
+end
+
 ---@param outcome string what ended it, for the player
 ---@param quiet boolean|nil the player's own doing
 ---@param complete boolean|nil the last page was reached
@@ -490,12 +546,36 @@ local function EndTurning(outcome, quiet, complete)
     -- on with its results left by Back.)
     returning = false
     EVENT_MANAGER:UnregisterForUpdate(WATCH_NAME)
-    -- A page asked for and not yet sent (the cooldown held it back) leaves its page number and
-    -- "same filters" in the search, where the player's next search would pick them up.
+    -- A page asked for and not yet sent (the cooldown held it back: the game's search sends it by itself once the
+    -- cooldown is over, ZO_TradingHouseSearch:DoSearchWhenReady, tradinghouse_shared.lua:466-479) goes out as it was
+    -- asked, its page in the turning's order with the same filters, so the trader's results end on the page the turning
+    -- was reading (gsl-ux, 2026-12-08; James: "When we abort the scan, just leave it on whatever the last page that it
+    -- was scanning was. It's fine."). Asking for a page clears the list it shows at once (DoSearch's ResetPageData,
+    -- :490-491, and the results' RefreshData on the WAITING state, tradinghouse_browseresults_gamepad.lua:199-219), so
+    -- a page held back is the only page there is to leave the list on. While that page is up, the search keeps the
+    -- turning's order, so his next and previous page (SearchNextPage/SearchPreviousPage: the page beside it, sent in the
+    -- search's sortField/sortOrder, tradinghouse_shared.lua:440-454, 537) go on in the order on show, and the results'
+    -- sort header (the search's own, GetSortOptions :436-438) names it; his order is kept aside and is the search's again
+    -- at his next search of his own (OnSearchRequested, below), the next turning, or the trader left (Finish). (Through
+    -- 0.50.1 the page held back was turned into his search's first page: its page number and "same filters" cleared
+    -- here, the order his at once.)
     local search = Search()
-    if search and search.targetPage ~= nil then
+    local theirs = ended.theirs
+    local held = search and search.targetPage ~= nil and search.waitingToSearch
+    if search and search.targetPage ~= nil and not held then
+        -- (Held back no more: the game gave it up, CancelPendingSearch. Its page number and "same filters" go, or the
+        -- player's next search would pick them up.)
         search.targetPage = nil
         search.useLastExecutedSearchFilters = false
+    end
+    if search and theirs then
+        local state = search:GetSearchState()
+        if held or state == TRADING_HOUSE_SEARCH_STATE_COMPLETE or state == TRADING_HOUSE_SEARCH_STATE_WAITING then
+            finishing = { theirs = theirs, order = ended.order, held = held }
+        else
+            -- (No page of the turning's on show nor to come: his order at once.)
+            SetOrder(search, theirs.field, theirs.ascending)
+        end
     end
     GSL.SafeCall("TurningEnd", ended.reader.OnEnd, ended, outcome, quiet == true, complete == true)
     if ended.reader.plain and ResultsUp() then
@@ -523,6 +603,9 @@ local function Ask(pageIndex)
     turning.settles = 0
     search.targetPage = pageIndex
     search.useLastExecutedSearchFilters = true
+    if turning.order then
+        SetOrder(search, turning.order.field, turning.order.ascending)
+    end
     search:DoSearch()
 end
 
@@ -739,6 +822,11 @@ end
 
 ---The search's own "OnSearchStateChanged".
 local function OnSearchState(searchState, searchOutcome)
+    if finishing and searchState == TRADING_HOUSE_SEARCH_STATE_NONE then
+        Finish(true)        -- (the search given up: the page held back, if any, will not come, and none is on show)
+    elseif finishing and searchState ~= TRADING_HOUSE_SEARCH_STATE_WAITING then
+        finishing.held = false
+    end
     if not turning then
         return
     end
@@ -788,7 +876,7 @@ end
 ---@param on boolean
 function Deals.SetAway(on)
     if on then
-        away, returning = true, false
+        away, returning, cameAway = true, false, false
         local trader = rawget(_G, "TRADING_HOUSE_GAMEPAD")
         if type(trader) == "table" and trader.lockedForInput and type(trader.UnlockForInput) == "function" then
             GSL.SafeCall("DealsUnlock", trader.UnlockForInput, trader)
@@ -802,6 +890,13 @@ end
 ---@return boolean the ledger's table is over the trader's screen
 function Deals.IsAway()
     return away
+end
+
+---@return boolean since the table last went up over the trader's screen, a search's results came under it: the game
+---went to make its results list active (ZO_GamepadTradingHouse:ActivateBrowseResults, held off while the table is up).
+---The table, gone up over the Browse tab before any search, gives the results back from then on (TableActions).
+function Deals.ResultsCame()
+    return cameAway
 end
 
 ---The deals of a page of listings, as the trader's rows are judged (the page's own judging is
@@ -835,15 +930,27 @@ end
 
 ---Turn the pages of the search the results list holds, for a reader. One reader at a time.
 ---@param reader table see the head of this file
----@param fromPage integer|nil a page (the first is 0): from that page on, the page in hand included where it is that one; nil: from the page after the one in hand
+---@param fromPage integer|nil a page (the first is 0): from that page on, the page in hand included where it is that one (and in the order asked for); nil: from the page after the one in hand
+---@param order table|nil { field, ascending }: every page is asked for in this order, and the player's is put back at the end; nil: the search's own
 ---@return boolean started
-function Deals.TurnPages(reader, fromPage)
+function Deals.TurnPages(reader, fromPage, order)
     local search = Search()
-    if turning or not search or not ResultsUp() then
+    -- (The results list up, or the Market up over it (Loose): the scan on arrival begins under the Market, 0.49.0.)
+    if turning or not search or not (ResultsUp() or Loose()) then
         return false
     end
+    -- The page in hand is in the order the search holds (a new order is asked for at once: ZO_TradingHouseSearch:ChangeSort).
+    -- (A page an ordered turning ended on is in that turning's order while his own is kept aside: Finish.)
+    local inHand = finishing and finishing.order or { field = search.sortField, ascending = search.sortOrder }
+    local wanted = order or (finishing and finishing.theirs) or inHand
+    local inOrder = inHand.field == wanted.field and inHand.ascending == wanted.ascending
     local function Begin(first)
-        turning = { reader = reader, pages = 0, listings = 0, fromPage = first + 1, startedMs = GetGameTimeMilliseconds(), wanted = first, asks = 0, tries = 0, settles = 0 }
+        Finish(true)        -- (a page held back at the last turning's end: this turning asks for its own)
+        turning = { reader = reader, pages = 0, listings = 0, fromPage = first + 1, startedMs = GetGameTimeMilliseconds(), wanted = first, asks = 0, tries = 0, settles = 0, order = order }
+        if order then
+            turning.theirs = { field = search.sortField, ascending = search.sortOrder }
+            SetOrder(search, order.field, order.ascending)
+        end
         EVENT_MANAGER:RegisterForUpdate(WATCH_NAME, WATCH_MS, GSL.Guard("DealsWatch", Watch))
     end
     if not fromPage then
@@ -858,7 +965,7 @@ function Deals.TurnPages(reader, fromPage)
         return false
     end
     Begin(fromPage)
-    if search:GetPage() == fromPage then
+    if search:GetPage() == fromPage and inOrder then
         AfterPage()
     else
         Ask(fromPage)
@@ -938,6 +1045,7 @@ end
 ---The trader was left: nothing of it is kept.
 local function OnClose()
     EndTurning("stopped: the trader was left", true)
+    Finish(true)            -- (his order the search's again for the next trader: the search is the session's one)
     page = { deals = {}, bySlot = {}, listings = 0 }
     onPage, pageBefore = {}, nil
     away, returning = false, false
@@ -1033,6 +1141,28 @@ function Deals.Initialize()
     -- Deactivate is a parent class's (every gamepad list of that kind): the hook looks at the results list only.
     SecurePostHook(deactivateOwner, "Deactivate", GSL.Guard("DealsDeactivated", OnDeactivated))
     search:RegisterCallback("OnSearchStateChanged", GSL.Guard("DealsSearchState", OnSearchState))
+    -- A search asked for while his order is kept aside (EndTurning), in DoSearch before it is sent
+    -- (tradinghouse_shared.lua:489-495): a sort he chose (ChangeSort sets it first, :456-458) stands, his order let go;
+    -- his next or previous page (the same filters, :440-454) goes on in the order on show; any other search of his own
+    -- (his Search, a search a Market row hands over, another search over a page still held back) is sent in his order,
+    -- a page held back given up (Finish).
+    search:RegisterCallback("OnSearchRequested", GSL.Guard("DealsSearchRequested", function()
+        if not finishing or turning then
+            return
+        end
+        local order = finishing.order
+        local sorted = order and (search.sortField ~= order.field or search.sortOrder ~= order.ascending)
+        if sorted then
+            if finishing.held and search.waitingToSearch then
+                search.targetPage = nil
+            end
+            finishing = nil
+        elseif search.useLastExecutedSearchFilters and not (finishing.held and search.waitingToSearch) then
+            return
+        else
+            Finish(true)
+        end
+    end))
     search:RegisterCallback("OnResponseTimeout", GSL.Guard("DealsTimeout", function() Again("was not answered by the trader") end))
     search:RegisterCallback("OnResponseReceived", GSL.Guard("DealsResponse", OnResponse))
     if rawget(_G, "EVENT_TRADING_HOUSE_ERROR") then
@@ -1049,6 +1179,7 @@ function Deals.Initialize()
     end
     if type(trader) == "table" and type(trader.ActivateBrowseResults) == "function" then
         ZO_PreHook(trader, "ActivateBrowseResults", function()
+            cameAway = cameAway or away
             return away
         end)
     end

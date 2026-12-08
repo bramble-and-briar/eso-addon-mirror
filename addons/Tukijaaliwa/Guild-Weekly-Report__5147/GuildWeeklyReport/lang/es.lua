@@ -215,6 +215,15 @@ local strings = {
     BID_RULES = "Evaluación: primero la puja más alta, en caso de empate la más antigua. En cuanto una puja gana, "
         .. "las demás ya no se evalúan («No evaluada» significa: no se sabe si habría bastado).",
 
+    -- trader bid dialog
+    KIOSK_INFO_TITLE = "Vuestras pujas por %s",
+    KIOSK_INFO_NOT_COLLECTED = "No se recopilan datos de este gremio (consulta los ajustes).",
+    KIOSK_INFO_NONE = "Este gremio aún no ha pujado por este comerciante.",
+    KIOSK_INFO_LAST = "Última puja: %s el %s - %s",
+    KIOSK_INFO_MAX_LOST = "Puja superada más alta: %s",
+    KIOSK_INFO_WON_FOR = "Ganado por: %s",
+    KIOSK_INFO_COUNTS = "%d pujas: %d ganadas, %d superadas, %d no evaluadas",
+
     -- settings
     SETTINGS_GUILDS = "Gremios",
     SETTINGS_GUILDS_DESCRIPTION = "Automático = gremios con privilegio de comerciante propio en los que puedes cambiar el mensaje del día. "

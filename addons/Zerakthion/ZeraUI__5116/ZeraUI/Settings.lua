@@ -31,7 +31,7 @@ function ZeraUI.RegisterSettings(A)
     local name="ZeraUISettingsPanel"
     local panel=A.settingsPanel or LAM:RegisterAddonPanel(name,{
         type="panel",name="Zera UI",displayName="|cE9C46AZera|r |cFFF4DCUI|r",
-        author="|cE9C46AZerakthion|r",version="1.2.0",slashCommand="/zeraset",
+        author="|cE9C46AZerakthion|r",version="1.2.1",slashCommand="/zeraset",
         registerForRefresh=true,registerForDefaults=true,
         resetFunc=function() if A.ResetEffectGridDefaults then A:ResetEffectGridDefaults() end end,
     })
@@ -585,7 +585,7 @@ function ZeraUI.RegisterSettings(A)
     end
     ordered[#ordered+1]={type="divider"}
     ordered[#ordered+1]={type="description",vabFooter=true,
-        text="Zera UI 1.2.0  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
+        text="Zera UI 1.2.1  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
     ordered[#ordered+1]={type="button",name="Reload UI",func=function() ReloadUI() end,width="half"}
     local options=ordered
 

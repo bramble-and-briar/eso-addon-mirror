@@ -35,6 +35,10 @@ local MAX_TRIES = 5
 local SCAN_DELAY_MS = 1500  -- a big guild bank says "ready" a few times while it loads
 local FREE_SLOTS = 2
 
+local function Plural(n, one, many)
+    return string.format("%d %s", n, n == 1 and one or many)
+end
+
 ZO_CreateStringId("SI_BINDING_NAME_FURYGMT_RESTACK", "Guild bank: restack part stacks")
 
 Restack.defaults = {
@@ -84,6 +88,7 @@ function Restack:OnClose()
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_TRANSFER_ERROR)
     EVENT_MANAGER:UnregisterForUpdate(NAME .. "Scan")
     if self.keys and KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keys) end
+    if self.win then self.win:SetHidden(true) end
     self.list = nil
 end
 
@@ -169,7 +174,9 @@ function Restack:BuildKeys()
             -- 1.34.87 (Albert: show it at the guild bank like Roomba does): the button is always
             -- there while the bank is open, greyed out when there is nothing to restack.
             visible = function() return self.run ~= nil or self.allowed ~= false end,
-            enabled = function() return self.run ~= nil or (self.list ~= nil and #self.list > 0) end,
+            -- 1.34.89 (Albert): with nothing to restack it is a Rescan button, so it is only
+            -- greyed out while the bank is being checked.
+            enabled = function() return self.run ~= nil or self.list ~= nil end,
         },
     }
 end
@@ -178,7 +185,7 @@ function Restack:KeyText()
     if self.run then return self.run.stopping and "Stopping restack" or "Stop restack" end
     if not self.list then return "Restack: checking the bank" end
     local n = #self.list
-    if n == 0 then return "Restack: nothing to restack" end
+    if n == 0 then return "Nothing to restack: rescan" end
     return string.format("Restack %d %s (%d stacks)", n, n == 1 and "item" or "items", self.stacks or 0)
 end
 
@@ -196,8 +203,22 @@ function Restack.KeyPressed()
     if not (self.sv and self.sv.enabled) or not IsGuildBankOpen() then return end
     if self.run then
         self:Stop()
+    elseif self.list and #self.list == 0 then
+        self:Rescan()
     else
         self:Ask()
+    end
+end
+
+-- Looks through the bank again (1.34.89) and says what it found.
+function Restack:Rescan()
+    self:Scan()
+    self:UpdateKeys()
+    local n = #self.list
+    if n == 0 then
+        GT.Theme.Alert("Nothing to restack", "good", 1800, "Every item in this guild bank is already in as few stacks as it can be.")
+    else
+        GT.Theme.Alert(string.format("%s to restack", Plural(n, "item", "items")), "info", 1800, string.format("%d stacks can become %d", self.stacks, self.after))
     end
 end
 
@@ -248,8 +269,10 @@ local function ItemName(group)
     return zo_strformat("<<1>>", GetItemLinkName(group.link))
 end
 
-local function Plural(n, one, many)
-    return string.format("%d %s", n, n == 1 and one or many)
+-- Free slots in the open guild bank, and its size (1.34.88: for the summary).
+local function BankFree()
+    local size = GetBagSize(BAG_GUILDBANK)
+    return size - GetNumBagUsedSlots(BAG_GUILDBANK), size
 end
 
 -- How many of this item you have in your bag and craft bag together.
@@ -279,6 +302,7 @@ function Restack:Start(list, guildId, quiet)
     self.run = {
         list = list, guildId = guildId, quiet = quiet, index = 0,
         stacksBefore = 0, stacksAfter = 0, done = 0,
+        freeBefore = BankFree(),
     }
     if not quiet then self:ShowWindow() end
     self:UpdateKeys()
@@ -536,6 +560,7 @@ function Restack:Finish()
     else
         U.Print("Restack done. %s", self:Summary(run))
     end
+    if not run.quiet then self:ShowSummary(run) end
 end
 
 -- Ends at once (bank closed, another guild picked, the bank didn't answer). Anything from the
@@ -605,11 +630,52 @@ function Restack:BuildWindow()
         "Stops after the item in hand is put back, so nothing from the bank stays in your bag.")
     stop:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
 
+    -- 1.34.88 (Albert): the summary when it ends, in two columns, with a Close button.
+    local names = WINDOW_MANAGER:CreateControl("$(parent)SumNames", win, CT_LABEL)
+    names:SetFont(T.FONT_BODY)
+    names:SetColor(T.SUB:UnpackRGBA())
+    names:SetAnchor(TOPLEFT, win, TOPLEFT, 18, 54)
+    local values = WINDOW_MANAGER:CreateControl("$(parent)SumValues", win, CT_LABEL)
+    values:SetFont(T.FONT_BODY)
+    values:SetColor(T.TEXT:UnpackRGBA())
+    values:SetAnchor(TOPLEFT, win, TOPLEFT, 190, 54)
+    local close = T.Button("$(parent)Close", win, "Close", function() win:SetHidden(true) end, "Closes this summary.")
+    close:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
+
     self.win, self.winTitle, self.winText, self.winFill, self.winPct, self.winStop = win, title, text, fill, pct, stop
+    self.winTrack, self.winNames, self.winValues, self.winClose = track, names, values, close
+end
+
+-- Progress (summary false) or summary (true): which parts of the window show.
+function Restack:WindowMode(summary)
+    for _, c in ipairs({ self.winText, self.winTrack, self.winFill, self.winPct, self.winStop }) do c:SetHidden(summary) end
+    for _, c in ipairs({ self.winNames, self.winValues, self.winClose }) do c:SetHidden(not summary) end
+    self.win:SetHeight(summary and 228 or 176)
+end
+
+-- The summary: items, stacks joined, the bank's free slots before and after, slots freed. The
+-- bank's own count is read a moment after the last deposit, so it has caught up. Only while the
+-- bank is open (closing the bank closes it too).
+function Restack:ShowSummary(run)
+    if not IsGuildBankOpen() then return end
+    zo_callLater(function()
+        if not IsGuildBankOpen() or self.run then return end
+        local freeAfter, size = BankFree()
+        local freed = run.stacksBefore - run.stacksAfter
+        self.winTitle:SetText(run.reason and string.format("Restack stopped (%s)", run.reason)
+            or string.format("Restack done: %s guild bank", U.GuildName(run.guildId)))
+        self.winNames:SetText("Items restacked\nStacks joined\nBank free slots\nSlots freed")
+        self.winValues:SetText(string.format("%d\n%d into %d\n%d before, %d after (of %d)\n%d",
+            run.done, run.stacksBefore, run.stacksAfter, run.freeBefore or 0, freeAfter, size, freed))
+        self:WindowMode(true)
+        self.win:SetHidden(false)
+        GT.Theme.OnTop(self.win)
+    end, 1000)
 end
 
 function Restack:ShowWindow()
     if not self.win then self:BuildWindow() end
+    self:WindowMode(false)
     self.winTitle:SetText("Restacking " .. U.GuildName(self.run.guildId) .. " guild bank")
     self:UpdateWindow()
     self.win:SetHidden(false)

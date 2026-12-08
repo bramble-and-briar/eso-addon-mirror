@@ -11,8 +11,8 @@ BrowseUtils.DAYS = { 1, 3, 7, 14, 30, 90, 0 }  -- the stretches on offer; 0 is e
 BrowseUtils.VIEWS = { "items", "sales", "deals", "listings", "market" }
 -- "scans" is the wide screen's alone (TableUtils.VIEWS): the trader scans themselves, a row a trader.
 -- "trade" too: the market as one table, an item a row (TableUtils.VIEW.trade). Beside it the old market is the one by price band.
-BrowseUtils.VIEW_LABELS = { items = "Items", sales = "Sales", deals = "Deals", listings = "Listings", market = "Market", scans = "Scans", trade = "Market" }
-BrowseUtils.WIDE_ONLY = { scans = true, trade = true }
+BrowseUtils.VIEW_LABELS = { items = "Items", sales = "Sales", deals = "Deals", listings = "Listings", market = "Market", scans = "Scans", trade = "Market", trades = "Trades" }
+BrowseUtils.WIDE_ONLY = { scans = true, trade = true, trades = true }      -- (trades: the Trades tab, gsl-trades card 3, 2026-12-07)
 -- What sold is two views, what the scans hold three: the view button goes round its own.
 local OTHER_VIEW = { items = "sales", sales = "items", deals = "listings", listings = "market", market = "deals" }
 local SCAN_VIEWS = { deals = true, market = true, listings = true }
@@ -84,6 +84,7 @@ function BrowseUtils.Normalize(saved)
         band = saved.band,
         bands = saved.bands,
         kinds = saved.kinds,
+        tradeKinds = saved.tradeKinds,     -- (the Trades tab's ticks, gsl-trades round 2, card B2: TableUtils.Normalize keeps the known ones)
         prices = saved.prices,
         listingSort = saved.listingSort,
         category = saved.category,

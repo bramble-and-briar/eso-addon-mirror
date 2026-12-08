@@ -18,7 +18,7 @@
     "UrichsSkillPointViewer"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5157/",
-  "fingerprint": "bb169cf158100042fc6652a90f2ed1a83634e12f8289dd17e23f0f665696f2ed",
+  "fingerprint": "ce6a5f63781c84a10829605a702f912f094b93f9e96c5d0a51bc8638f4384518",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19055.png",
     "https://cdn-eso.mmoui.com/preview/pvw19056.png",
@@ -30,11 +30,11 @@
   "source_id": "5157",
   "source_url": "https://www.esoui.com/downloads/info5157-UrichsSkillPointViewer.html",
   "stats": {
-    "downloads": 23,
+    "downloads": 101,
     "favorites": 1,
-    "monthly_downloads": 17
+    "monthly_downloads": 95
   },
   "title": "Urich's Skill Point Viewer",
-  "updated_at": 1796334042000,
-  "version": "1.0.0"
+  "updated_at": 1796679314000,
+  "version": "1.0.1"
 }

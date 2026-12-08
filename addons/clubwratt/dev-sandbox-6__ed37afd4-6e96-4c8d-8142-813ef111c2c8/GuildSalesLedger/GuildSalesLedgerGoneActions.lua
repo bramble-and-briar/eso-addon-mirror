@@ -14,9 +14,9 @@
 --
 -- From the storage rework every going is written in the packed form (GoneUtils.Encode: the item by
 -- its place in the one item list, 18 bytes), and a trader's record carries v = 2. A record saved
--- before (today's form) is read as it is; where such a trader takes a new going, its earlier
--- records are kept beside the new ones as `old` until the conversion writes them again
--- (ConvertActions' stage of the gone listings).
+-- before (today's form, before 0.34.0) is read as it is and never converted (DailyActions counts
+-- it at each load); where such a trader takes a new going, its earlier records are kept as they
+-- are beside the new ones, as `old`.
 local GSL = GuildSalesLedger
 local StoreUtils = GSL.StoreUtils
 local Store = GSL.Store
@@ -55,7 +55,7 @@ local function RecordOf(guildId, name)
         record.v = 2
         traders[guildId] = record
     elseif record.v ~= 2 then
-        -- Kept in today's form: its records stay as they are, beside the new ones, until converted.
+        -- Kept in today's form: its records stay as they are, beside the new ones.
         record.old = { blocks = record.blocks, bn = record.bn, bo = record.bo, n = record.n or 0 }
         record.blocks, record.bn, record.bo, record.n, record.v = {}, {}, {}, 0, 2
     end
@@ -504,7 +504,7 @@ function Gone.SoldCount(key, now, prices)
     for _, traderId in ipairs(Gone.GuildIds()) do
         GoneUtils.EachBlockDo(not own[traderId] and Gone.Record(traderId) or nil, keyOf, Block)
     end
-    Gone.EachLine(function(lineKey, _goings, sales, middle, from, to)
+    Gone.EachLineOf(places, function(lineKey, _goings, sales, middle, from, to)     -- (its own blocks of lines alone)
         if lineKey == key then
             local taken = GoneUtils.LineCountsAsSales(since, sales, middle, GoneUtils.LineTime(from, to, now))
             -- (Sales-first: a folded line's likely sales each at its middle price, as the index's gathering
@@ -549,7 +549,7 @@ function Gone.FlowSales(key, now, single, line)
     for _, traderId in ipairs(Gone.GuildIds()) do
         GoneUtils.EachBlockDo(not own[traderId] and Gone.Record(traderId) or nil, keyOf, Block)
     end
-    Gone.EachLine(function(lineKey, _goings, sales, middle, from, to, span)
+    Gone.EachLineOf(places, function(lineKey, _goings, sales, middle, from, to, span)     -- (its own blocks of lines alone)
         if lineKey == key and sales > 0 and middle > 0 then
             line(sales, middle, math.max(0, (now - GoneUtils.LineTime(from, to, now)) / 3600), span)
         end
@@ -592,22 +592,18 @@ function Gone.Prune(cutoff)
     for guildId, record in pairs(Traders()) do
         if not GoneUtils.Valid(record) then
             Traders()[guildId] = nil
-        else
-            -- Both forms: a trader's earlier records in today's form (`old`), then its own.
-            for _, part in ipairs({ record.old or false, record }) do
-                for k = part and #part.blocks or 0, 1, -1 do
-                    if (part.bn[k] or 0) < cutoff then
-                        local count = Gone.CountOf(record, part, part.blocks[k])
-                        table.remove(part.blocks, k)
-                        table.remove(part.bn, k)
-                        table.remove(part.bo, k)
-                        part.n = math.max(0, (part.n or 0) - count)
-                        dropped = dropped + count
-                    end
+        elseif not StoreUtils.OlderGone(record) then
+            -- Its own records alone: the earlier ones a marked record carries (`old`), and a record without
+            -- the mark, are passed over (StoreUtils, "older forms").
+            for k = #record.blocks, 1, -1 do
+                if (record.bn[k] or 0) < cutoff then
+                    local count = Gone.CountOf(record, record, record.blocks[k])
+                    table.remove(record.blocks, k)
+                    table.remove(record.bn, k)
+                    table.remove(record.bo, k)
+                    record.n = math.max(0, (record.n or 0) - count)
+                    dropped = dropped + count
                 end
-            end
-            if record.old and #record.old.blocks == 0 then
-                record.old = nil
             end
         end
     end
@@ -629,7 +625,7 @@ function Gone.CountOf(record, part, block)
 end
 
 ---Keep within GoneUtils.MAX_BYTES, counted in true bytes (GoneUtils.RecordBytes): the oldest
----blocks go, whichever trader's and whichever form.
+---blocks go, whichever trader's, of the packed form alone (GoneUtils.Overflow).
 ---@return integer records dropped
 function Gone.Fit()
     local traders = Traders()
@@ -1269,6 +1265,38 @@ function Gone.EachLine(each, keyOf)
     end)
 end
 
+---Gone.EachLine for a few items' own read (an item's tooltip, card or account): only the blocks of lines that hold one
+---of `places` (GoneUtils.PlaceDigits') are taken apart, as a record's blocks are searched (GoneUtils.Holds); none
+---where there is no place. Each line is still taken by its own place through `keyOf` (GoneUtils.KeysOnly's, holding
+---these places alone), so digits met elsewhere than at a line's start only have a block read.
+---(gsl-hitch, 2026-12-07: every line of every span was read for every tooltip. James, 2026-12-07 about 19:45: "It was
+---just stuttering while I was navigating up and down, hovering over different items.")
+---@param places string[] GoneUtils.PlaceDigits of each place
+---@param each function as Gone.EachLine's
+---@param keyOf table place -> key, for these places
+function Gone.EachLineOf(places, each, keyOf)
+    if #places == 0 then
+        return
+    end
+    local now, find = GetTimeStamp(), string.find
+    GoneUtils.EachSpan(Gone.Lines(), function(span, number, blocks)
+        local from, to = Gone.LineSpan(span, number, now)
+        for _, block in ipairs(blocks) do
+            for _, digits in ipairs(places) do
+                if find(block, digits, 1, true) then
+                    GoneUtils.EachLine(block, function(place, goings, sales, middle)
+                        local key = keyOf[place]
+                        if key then
+                            each(key, goings, sales, middle, from, to, span, place)
+                        end
+                    end)
+                    break
+                end
+            end
+        end
+    end)
+end
+
 ---Mark every place a line names (Gone.Names).
 ---@param named table<integer, boolean>
 function Gone.MarkLinePlaces(named)
@@ -1295,7 +1323,7 @@ end
 -- again in its place with what stays (its newest and oldest by GoneUtils.PackRun, the packer of a
 -- run); a span's lines that held any are written again whole (StoreUtils.NewBlockWriter, as the
 -- folds write lines); every other block as it was. A trader's records in today's form (`old`) are
--- left: none stands once the conversion has ended, which the daily pass waits for.
+-- left as they are (an older form is never converted nor dropped: DailyActions).
 
 ---A trader's single gone listings of the places named dropped, its count put right.
 ---@param guildId integer
@@ -1379,141 +1407,6 @@ function Gone.DropLineBlock(span, number, index)
     end
     generation = generation + 1
     return math.floor(#block / GoneUtils.LINE_SIZE)
-end
-
--- ---------------------------------------------------------------- the conversion's stage
--- What was saved in today's form is written again in the packed form, a bounded batch a step
--- (ConvertActions runs it, after the scans' stage, on its gate). A step takes the next BATCH_BLOCKS
--- of today's blocks of the lowest trader that has any, writes their records as a fresh writing
--- would (single, whatever their age: folding is the daily pass's), checks what it wrote against
--- what it read, and only then puts them in and takes the old blocks out, in that one step: a save
--- or a crash part-way leaves each trader sound, its records partly in each form, and the next load
--- carries on. A trader whose batch does not check is dropped alone (its records in today's form;
--- what it holds in the packed form and its comparisons stay) and logged.
-local BATCH_BLOCKS = 20         -- of today's blocks, some 43 records each: about 860 records a step (under 1 MB made at a full gone store)
-
----@return table|nil part the trader's records still in today's form: the record itself (not yet marked) or its `old`
-local function TodaysPart(record)
-    if not GoneUtils.Valid(record) then
-        return nil
-    end
-    if record.v ~= 2 then
-        return record
-    end
-    local old = record.old
-    return (type(old) == "table" and type(old.blocks) == "table") and old or nil
-end
-
----@return integer the batches still in today's form, every trader together
-function Gone.ConvertLeft()
-    local left = 0
-    for _, record in pairs(Traders()) do
-        local part = TodaysPart(record)
-        if part then
-            left = left + math.max(1, math.ceil(#part.blocks / BATCH_BLOCKS))
-        end
-    end
-    return left
-end
-
----Convert one batch (the conversion's step).
----@return string|nil line for the log
----@return boolean|nil dropped the trader's records in today's form were dropped, not converted
-function Gone.ConvertStep()
-    local guildId = nil
-    for id, record in pairs(Traders()) do
-        if TodaysPart(record) and (not guildId or id < guildId) then
-            guildId = id
-        end
-    end
-    if not guildId then
-        return nil
-    end
-    local record = Traders()[guildId]
-    if record.v ~= 2 then
-        record.old = { blocks = record.blocks, bn = record.bn, bo = record.bo, n = record.n or 0 }
-        record.blocks, record.bn, record.bo, record.n, record.v = {}, {}, {}, 0, 2
-    end
-    local old = record.old
-    local take = math.min(BATCH_BLOCKS, #old.blocks)
-    local records, times, added = {}, {}, {}
-    local expected, read, why, clamped = 0, 0, nil, 0
-    local want = { 0, 0, 0, 0, 0, 0 }     -- stack, price, hours, kind, window, left, added up
-    local keyOfPlace = {}
-    for k = 1, take do
-        local block = old.blocks[k]
-        expected = expected + StoreUtils.CountSales(block)
-        GoneUtils.Each(block, function(key, stack, price, goneAt, kind, windowHours, leftHours)
-            read = read + 1
-            local itemId = StoreUtils.ItemNumbers(key)
-            local place = itemId and Store.PlaceOfKey(key, itemId)
-            if itemId and not place then
-                place = Store.Place(StoreUtils.ItemText(key, 0, ""), itemId)
-                added[#added + 1] = place
-            end
-            local text, said = GoneUtils.Encode(place or 0, stack, price, goneAt, kind, windowHours, leftHours)
-            if not text then
-                why = why or GSL.Fmt("a record of %s refused (%s)", tostring(key), tostring(said))
-                return
-            end
-            if said then
-                clamped = clamped + 1
-            end
-            keyOfPlace[place] = key
-            records[#records + 1], times[#times + 1] = text, goneAt
-            GoneUtils.EachPacked(text, function(_place, s, p, at, kd, w, l)
-                want[1], want[2], want[3], want[4], want[5], want[6] = want[1] + s, want[2] + p, want[3] + at, want[4] + kd, want[5] + w, want[6] + l
-            end)
-        end)
-    end
-    if not why and read ~= expected then
-        why = GSL.Fmt("%d record(s) read of the %d its blocks hold", read, expected)
-    end
-    if not why then
-        -- Read back: every record written, its item's key that of the record it was made from.
-        local got, count, keyOf = { 0, 0, 0, 0, 0, 0 }, 0, GoneUtils.KeyCache()
-        for _, text in ipairs(records) do
-            GoneUtils.EachPacked(text, function(place, s, p, at, kd, w, l)
-                count = count + 1
-                got[1], got[2], got[3], got[4], got[5], got[6] = got[1] + s, got[2] + p, got[3] + at, got[4] + kd, got[5] + w, got[6] + l
-                if keyOf[place] ~= keyOfPlace[place] then
-                    why = why or GSL.Fmt("place %d reads back as %s, not %s", place, tostring(keyOf[place]), tostring(keyOfPlace[place]))
-                end
-            end)
-        end
-        for index = 1, 6 do
-            if got[index] ~= want[index] then
-                why = why or "what was written does not read back as what was read"
-            end
-        end
-        if count ~= read then
-            why = why or GSL.Fmt("%d record(s) written of the %d read", count, read)
-        end
-    end
-    local name = tostring(record.name or guildId)
-    if why then
-        for index = #added, 1, -1 do
-            Store.FreePlace(added[index])
-        end
-        local lost = old.n or 0
-        record.old = nil
-        generation = generation + 1
-        ToldChanged("a store's gone listings dropped")
-        return GSL.Fmt("the gone listings of %s (%d) could not be converted (%s): its %d record(s) in today's form dropped alone, the others go on", name, guildId, why, lost), true
-    end
-    StoreUtils.Pack(record.blocks, record.bn, record.bo, records, times)
-    record.n = (record.n or 0) + #records
-    local blocks, bn, bo = {}, {}, {}
-    for k = take + 1, #old.blocks do
-        blocks[#blocks + 1], bn[#bn + 1], bo[#bo + 1] = old.blocks[k], old.bn[k], old.bo[k]
-    end
-    old.blocks, old.bn, old.bo, old.n = blocks, bn, bo, math.max(0, (old.n or 0) - read)
-    if #blocks == 0 then
-        record.old = nil
-    end
-    generation = generation + 1
-    return GSL.Fmt("the gone listings of %s (%d): %d record(s) in the packed form (%d block(s) of today's), %d block(s) left in today's form%s", name, guildId, #records, take, #blocks,
-        clamped > 0 and GSL.Fmt(", %d kept at a field's limit", clamped) or "")
 end
 
 GSL.Gone = Gone

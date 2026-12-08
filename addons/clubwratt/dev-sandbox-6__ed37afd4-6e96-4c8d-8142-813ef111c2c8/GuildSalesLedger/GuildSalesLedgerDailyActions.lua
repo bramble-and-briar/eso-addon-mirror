@@ -16,19 +16,30 @@
 --   4. the sales folded alike (coder-sales' order): Store.SalesCapTimes and SalesFoldDue, a slice
 --      a guild's single sales (FoldSalesSingles, again while more), SalesFoldDue again, a slice a
 --      guild's day (FoldSalesDay), a slice a guild's week (DropSalesWeek) past 90 days;
---   5. the one item list tidied (Daily.TidyItems), and the day written (passDay).
+--   5. the journal of the player's own trades (gsl-trades, 2026-12-07): past 180 days, then the oldest past 12,000 a
+--      kind, dropped in one slice (Trades.Prune), between the sales and the drop of old writs;
+--   6. the drop of old writs until done once, its line every pass; the master writs kept without what they ask for
+--      counted (Daily.CountStep), a line every pass;
+--   7. the one item list tidied (Daily.TidyItems), and the day written (passDay).
 -- The user, 2026-12-06 15:44: "if it's older than 3 days or there are already 100 listings, we
 -- can drop the rest and archive them" (the folds' 3 days and 100); 15:20: "I think 90d, 30d, 2w,
 -- week, and 3 days make sense for tallies" (the lines' reach of 90 days).
 --
--- When (the design study, and the plan's D6): at the first UI load of a day, begun when the
--- conversion of what was saved before has finished (Convert.OnFinished: 30 s after the world was
--- entered at the soonest), since the first folding and shedding follow it. Each slice is enqueued
--- only while the gate is open (Daily.Gate: the conversion has nothing left, 30 s after arrival,
--- no trader's screen, no scan, the Market's index not being built, the add-on pool clear of the
--- mark where a scan stops by the pass's own cost), so a closed gate never holds the queue; a pass
--- held back goes on when it opens. A player who stays logged in past midnight gets the pass at
--- the next UI load, not in the middle of play.
+-- When (the design study, and the plan's D6): at the first UI load of a day, 30 s after the world
+-- was entered at the soonest (Daily.Arrived). Each slice is enqueued only while the gate is open
+-- (Daily.Gate: 30 s after arrival, no trader's screen, no scan, the Market's index not being built,
+-- the add-on pool clear of the mark where a scan stops by the pass's own cost), so a closed gate
+-- never holds the queue; a pass held back goes on when it opens. A player who stays logged in past
+-- midnight gets the pass at the next UI load, not in the middle of play.
+--
+-- Records in a form saved before 0.34.0 (a scan with an item list of its own, gone listings or
+-- sales as text) are kept in their form: no code converts them any more (James, 2026-12-08 about
+-- 00:05: "Okay, yeah, feel free to remove conversion code."; on his console everything was converted
+-- at 0.34.0, console.log L11740, and no load since found anything to convert). One rule for every
+-- kind, asked in one place (StoreUtils, "older forms"): passed over by every prune, fit and count of
+-- room, counted at the arrival (Daily.OlderForms) and said in one line a load only when there is any,
+-- read as before by the readers of both forms. (Writers that touch one keep it in its form:
+-- ARCHITECTURE.md, "Older forms".)
 local GSL = GuildSalesLedger
 local StoreUtils = GSL.StoreUtils
 local Store = GSL.Store
@@ -168,6 +179,14 @@ end
 --   sales  a slice a guild that holds a sale of one, single or in a day's or week's line
 --          (Store.DropSalesOf; its count of sales held put right);
 -- then `done`, and the pass writes the marker; the tidy that follows frees the places.
+-- When it runs: as a step of the daily pass, so first at the first UI load of a console day after the version
+-- that brought it. A version that comes in after that day's pass has run waits for the next day. So it was on the
+-- owner's console: the drop came with 0.37.2 on 2026-12-07, that day's pass had run under 0.35.0 (console.log
+-- L12390-12391, day 20794), and every later load of that log is the same day (0.50.0's, L24128). An old writ
+-- stayed in the Market (L17697: 153738:6:1:816000, a Master Jewelry Crafter Writ), its tooltip handed the link
+-- of its four numbers, 0 in fields 7 to 12, with nothing to say. The owner, 2026-12-08 about 00:05: "I
+-- noticed there were still some writs in my index that didn't have a description in the tooltip. I assumed that
+-- those were from old scans and just never got dropped."
 local WRIT_ASKS = 100       -- item ids asked of the game a slice at most (a first question costs pool no collection returns)
 local WRIT_LOOKS = 2000     -- entries of the item lists looked at a slice at most
 -- The saved answers' categories no master writ is filed under (FinderActions' AskCategory: by type
@@ -393,10 +412,9 @@ function Daily.WritStep(w)
     return "old writs: done"
 end
 
----The drop's one line, where it dropped anything (nil where nothing): the places freed by the tidy
----after it are counted with their texts.
+---The drop's one line, zero included: the places freed by the tidy after it are counted with their texts.
 ---@param w table
----@return string|nil
+---@return string
 function Daily.WritsLine(w)
     local places, texts = 0, 0
     for _, text in pairs(w.places) do
@@ -406,11 +424,224 @@ function Daily.WritsLine(w)
     for _ in pairs(w.items) do
         items = items + 1
     end
-    if w.listings + w.gone + w.goneLines + w.sales + w.salesLines == 0 then
-        return nil
-    end
+    -- (Said at zero too: the owner, 2026-12-08 about 00:05, "I don't think the writ drop pass ever happened". Through
+    -- 0.50.1 a drop that dropped nothing wrote no line, so a log could not tell it from a drop never run.)
     return GSL.Fmt("daily pass: master writs saved before 0.34.0 (what they asked for never saved) dropped: %d place(s) of the item list and %d item(s) of the sales' list; %d listing(s) in %d scan(s); %d gone listing(s) of %d trader(s) and %d gone line(s); %d sale(s) of %d guild(s), %d line(s) of them; about %d byte(s) freed; %d item id(s) asked of the game",
         places, items, w.listings, w.scans, w.gone, w.goneTraders, w.goneLines, w.sales, w.guilds, w.salesLines, w.bytes + texts, w.calls)
+end
+
+-- ---------------------------------------------------------------- CLEANUP PASS: the master writs kept without what they ask for, counted
+-- (Cleanup-pass material, with the drop of old writs above: removed with it before the add-on is published to others.)
+-- The owner, 2026-12-08 about 00:05: "I noticed there were still some writs in my index that didn't have a description in
+-- the tooltip." Agreed with him: the drop says its count, zero included, one line counts the writs kept without what they
+-- ask for, by where they are kept, and nothing more is dropped until he has seen them. A step of every daily pass, after
+-- the drop (done or not), counting only: nothing is written.
+-- A record is counted where its item's key has four numbers alone and its item id is a master writ's. An id is known as a
+-- writ's where either item list holds a key of it with ten numbers: only a master writ's link has fields 7 to 12 set
+-- (StoreUtils.KeyOfLink). Wider than the drop's rule (StoreUtils.IsOldWrit): no question to the game, and the fourth
+-- number (the reward) not looked at. Narrower in one way: a writ id kept only with four numbers is not known as one.
+-- Its steps, each a slice: `ids` and `mark` (each list looked at WRIT_LOOKS entries a slice), then a trader's scan, a
+-- trader's gone listings or a span of gone lines, a guild's sales; a store in an older form is not read.
+
+---@param text string an entry of an item list
+---@return integer colons in its key (3: four numbers; 9: a master writ's ten)
+local function KeyColons(text)
+    local colons = 0
+    for position = 1, #text do
+        local b = string.byte(text, position)
+        if b == 59 then
+            break
+        end
+        if b == 58 then
+            colons = colons + 1
+        end
+    end
+    return colons
+end
+
+---@return integer records of `size` bytes in `blocks` whose item (their first three digits) `set` names
+local function CountNamed(blocks, size, set)
+    local R, n = StoreUtils.ReadDigits, 0
+    for _, block in ipairs(blocks or {}) do
+        for p = 1, #block - size + 1, size do
+            if set[R(block, p, 3)] then
+                n = n + 1
+            end
+        end
+    end
+    return n
+end
+
+---@return table a count's state, held by the pass between its slices
+function Daily.NewWritCount()
+    return { step = "ids", list = 1, at = 0, ids = {}, writIds = 0, places = {}, items = {}, entries = 0,
+        listings = 0, scans = 0, gone = 0, goneTraders = 0, goneLines = 0, sales = 0, guilds = 0, salesLines = 0 }
+end
+
+---Walk the two item lists, WRIT_LOOKS entries a slice, calling `each(text, list, at)`.
+---@return boolean the walk has ended
+local function WalkLists(c, each)
+    local lists = { Store.Dict(), Store.Items() }
+    local looks = 0
+    while c.list <= 2 and looks < WRIT_LOOKS do
+        local text = lists[c.list][c.at + 1]
+        if text == nil then
+            c.list, c.at = c.list + 1, 0
+        else
+            if text ~= "" then
+                each(text, c.list, c.at + 1)
+            end
+            looks, c.at = looks + 1, c.at + 1
+        end
+    end
+    if c.list <= 2 then
+        return false
+    end
+    c.list, c.at = 1, 0
+    return true
+end
+
+---One slice of the count.
+---@param c table Daily.NewWritCount's
+---@return string what the slice did
+function Daily.CountStep(c)
+    if c.step == "ids" then
+        local ended = WalkLists(c, function(text)
+            if KeyColons(text) == 9 then
+                local itemId = StoreUtils.ItemNumbers(text)
+                if itemId and not c.ids[itemId] then
+                    c.ids[itemId], c.writIds = true, c.writIds + 1
+                end
+            end
+        end)
+        if not ended then
+            return "old writs kept: item lists looked at for writ ids"
+        end
+        c.step = c.writIds > 0 and "mark" or "done"
+        return GSL.Fmt("old writs kept: %d writ id(s) known", c.writIds)
+    end
+    if c.step == "mark" then
+        local ended = WalkLists(c, function(text, list, at)
+            if KeyColons(text) == 3 then
+                local itemId = StoreUtils.ItemNumbers(text)
+                if itemId and c.ids[itemId] then
+                    local set = list == 1 and c.places or c.items
+                    set[at], c.entries = text, c.entries + 1
+                end
+            end
+        end)
+        if not ended then
+            return "old writs kept: item lists looked at for four numbers"
+        end
+        c.ids = nil
+        c.due, c.dueAt = {}, 0
+        if c.entries > 0 then
+            local ids = {}
+            for guildId in pairs(Store.Traders()) do
+                ids[#ids + 1] = guildId
+            end
+            table.sort(ids)
+            for _, guildId in ipairs(ids) do
+                c.due[#c.due + 1] = { "scan", guildId }
+            end
+            ids = {}
+            for guildId in pairs(Store.Gone().traders or {}) do
+                ids[#ids + 1] = guildId
+            end
+            table.sort(ids)
+            for _, guildId in ipairs(ids) do
+                c.due[#c.due + 1] = { "gone", guildId }
+            end
+            GoneUtils.EachSpan(GSL.Gone.Lines(), function(span, number)
+                c.due[#c.due + 1] = { "lines", span, number }
+            end)
+            for _, guildId in ipairs(Store.GuildIds()) do
+                c.due[#c.due + 1] = { "sales", guildId }
+            end
+        end
+        c.step = "stores"
+        return GSL.Fmt("old writs kept: %d entr(ies) of four numbers of a writ id", c.entries)
+    end
+    if c.step == "stores" then
+        c.dueAt = c.dueAt + 1
+        local entry = c.due[c.dueAt]
+        if c.dueAt >= #c.due then
+            c.step, c.due = "done", nil
+        end
+        if not entry then
+            return "old writs kept: no store to look at"
+        end
+        -- (A list renumbered between two slices: its positions found again by their texts.)
+        if entry[1] == "scan" then
+            c.places = Settle(c.places, Store.Dict())
+            local record = Store.Traders()[entry[2]]
+            local n = 0
+            if ScanUtils.Valid(record) and ScanUtils.IsPacked(record) then
+                n = CountNamed(record.blocks, 15, c.places)
+                local base = record.base
+                if ScanUtils.Valid(base) and ScanUtils.IsPacked(base) then
+                    n = n + CountNamed(base.blocks, 15, c.places)
+                end
+            end
+            if n > 0 then
+                c.listings, c.scans = c.listings + n, c.scans + 1
+            end
+            return GSL.Fmt("old writs kept: scan of %d: %d", entry[2], n)
+        end
+        if entry[1] == "gone" then
+            c.places = Settle(c.places, Store.Dict())
+            local record = (Store.Gone().traders or {})[entry[2]]
+            local n = 0
+            if GoneUtils.Valid(record) and record.v == 2 then
+                n = CountNamed(record.blocks, GoneUtils.SIZE, c.places)
+            end
+            if n > 0 then
+                c.gone, c.goneTraders = c.gone + n, c.goneTraders + 1
+            end
+            return GSL.Fmt("old writs kept: gone of %d: %d", entry[2], n)
+        end
+        if entry[1] == "lines" then
+            c.places = Settle(c.places, Store.Dict())
+            local n = 0
+            GoneUtils.EachSpan(GSL.Gone.Lines(), function(span, number, blocks)
+                if span == entry[2] and number == entry[3] then
+                    n = n + CountNamed(blocks, GoneUtils.LINE_SIZE, c.places)
+                end
+            end)
+            c.goneLines = c.goneLines + n
+            return GSL.Fmt("old writs kept: gone lines of %s %d: %d", entry[2], entry[3], n)
+        end
+        c.items = Settle(c.items, Store.Items())
+        local record = Store.Record(entry[2])
+        if type(record) ~= "table" then
+            -- (A guild gone between two slices, Forget pressed meanwhile: passed over. The review of gsl-cleanup, S1.)
+            return GSL.Fmt("old writs kept: guild %d: gone", entry[2])
+        end
+        -- (Blocks of today's text, saved before 0.34.0, are not read: an older form is left alone.)
+        local packed = {}
+        for _, block in ipairs(record.blocks or {}) do
+            if StoreUtils.IsPackedSales(block) then
+                packed[#packed + 1] = block
+            end
+        end
+        local singles, lines = CountNamed(packed, StoreUtils.SALE_SIZE, c.items), 0
+        Store.EachLineSpan(record, function(_span, _number, blocks)
+            lines = lines + CountNamed(blocks, StoreUtils.LINE_SIZE, c.items)
+        end)
+        if singles + lines > 0 then
+            c.sales, c.salesLines, c.guilds = c.sales + singles, c.salesLines + lines, c.guilds + 1
+        end
+        return GSL.Fmt("old writs kept: guild %d: %d and %d in lines", entry[2], singles, lines)
+    end
+    return "old writs kept: done"
+end
+
+---The count's one line, every daily pass.
+---@param c table
+---@return string
+function Daily.KeptLine(c)
+    return GSL.Fmt("daily pass: master writs kept without what they ask for (a key of four numbers, of an item id kept elsewhere with a writ's ten): %d listing(s) in %d scan(s); %d gone listing(s) of %d trader(s) and %d gone line(s); %d sale(s) of %d guild(s) and %d sales line(s); %d writ id(s) known, %d entr(ies) of the item lists of four numbers of them",
+        c.listings, c.scans, c.gone, c.goneTraders, c.goneLines, c.sales, c.guilds, c.salesLines, c.writIds, c.entries)
 end
 
 -- ---------------------------------------------------------------- the pass, a slice a job
@@ -437,13 +668,39 @@ function Daily.Today(now)
     return math.floor((now - since) / 86400 + 0.5)
 end
 
+local WAIT_AFTER_ARRIVAL_MS = 30000     -- the arrival is the pool's peak: every add-on works then
+local arrivedMs = nil                   -- GetGameTimeMilliseconds() when the world was entered (Main's arrival)
+
+---The quiet moment the pass's slices, the fold of sales read late (QueryActions' FoldKick) and the
+---copy of TSC's averages wait for: 30 s after the world was entered, no trader's screen, no scan,
+---the Market's index not being built or put right (they read the scans' blocks by position).
+---@return boolean open
+---@return string why it is closed
+function Daily.Quiet()
+    if not arrivedMs then
+        return false, "the world was not entered yet"
+    end
+    if GetGameTimeMilliseconds() - arrivedMs < WAIT_AFTER_ARRIVAL_MS then
+        return false, "less than 30 s since the world was entered"
+    end
+    -- The game's own test of a trader's screen (ZO_TradingHouseSearch:IsAtTradingHouse, tradinghouse_shared.lua).
+    local interaction = rawget(_G, "GetInteractionType")
+    if type(interaction) == "function" and interaction() == rawget(_G, "INTERACTION_TRADINGHOUSE") then
+        return false, "a trader's screen is up"
+    end
+    if Scan.IsScanning() or (GSL.Deals and GSL.Deals.IsTurning()) then
+        return false, "a scan runs"
+    end
+    if GSL.Finder and GSL.Finder.Busy and GSL.Finder.Busy() then
+        return false, "the Market's index is being built or put right"
+    end
+    return true, ""
+end
+
 ---@return boolean open
 ---@return string why it is closed
 function Daily.Gate()
-    if not (GSL.Convert and GSL.Convert.Finished()) then
-        return false, "the conversion of what was saved before has something left"
-    end
-    local open, why = GSL.Convert.Quiet()
+    local open, why = Daily.Quiet()
     if not open then
         return false, why
     end
@@ -454,9 +711,66 @@ function Daily.Gate()
     return true, ""
 end
 
----What the add-on holds by its own count (the conversion's figure: sales, scans, the item list, gone listings).
+---What the add-on holds by its own count (Lua 5.1's sizes): the sales, the scans, the one item list, the listings that went.
+---@return number MB
 local function HeldMb()
-    return GSL.Convert and GSL.Convert.HeldMb and GSL.Convert.HeldMb() or 0
+    local _, _, sales = Store.Totals()
+    local _, _, scans = Scan.Totals()
+    local dict = Store.DictBytes()
+    local gone = GSL.Gone and select(2, GSL.Gone.Totals()) or 0
+    return (sales + scans + dict + (tonumber(gone) or 0)) / (1024 * 1024)
+end
+
+---The records kept in a form saved before 0.34.0, counted (above: left as they are).
+---@return table { scans, bases, gone, goneOld, guilds, blocks }
+function Daily.OlderForms()
+    local n = { scans = 0, bases = 0, gone = 0, goneOld = 0, guilds = 0, blocks = 0 }
+    for _, record in pairs(Store.Traders()) do
+        if StoreUtils.OlderScan(record) then
+            if record.v ~= 2 then
+                n.scans = n.scans + 1
+            else
+                n.bases = n.bases + 1
+            end
+        end
+    end
+    for _, record in pairs(Store.Gone().traders or {}) do
+        if GoneUtils.Valid(record) then
+            if StoreUtils.OlderGone(record) then
+                n.gone = n.gone + 1
+            elseif type(record.old) == "table" then
+                n.goneOld = n.goneOld + 1
+            end
+        end
+    end
+    for _, guildId in ipairs(Store.GuildIds()) do
+        local blocks = 0
+        for _, block in ipairs(Store.Record(guildId).blocks or {}) do
+            if StoreUtils.OlderSales(block) then
+                blocks = blocks + 1
+            end
+        end
+        if blocks > 0 then
+            n.guilds, n.blocks = n.guilds + 1, n.blocks + blocks
+        end
+    end
+    return n
+end
+
+---Main's arrival (the first entry into the world of a UI load): the records of an older form
+---counted and said where there is any (StoreUtils.OlderLine), and the pass looked at 30 s from here.
+function Daily.Arrived()
+    if arrivedMs then
+        return
+    end
+    arrivedMs = GetGameTimeMilliseconds()
+    -- (The pass scheduled first, so a count that threw would not keep it from its day. Daily.Kick is below: read at the call.)
+    zo_callLater(GSL.Guard("DailyAfterArrival", function() Daily.Kick() end), WAIT_AFTER_ARRIVAL_MS)
+    -- (Through 0.53.0 the line was said at every load, zeros included; his console said zeros, console.log L25357.)
+    local line = StoreUtils.OlderLine(Daily.OlderForms())
+    if line then
+        GSL.Log("%s", line)
+    end
 end
 
 local function Begin(now)
@@ -480,17 +794,18 @@ local function Begin(now)
     local gone = GSL.Gone.Totals()
     local _, places = Store.DictBytes()
     pass = { day = Daily.Today(now), now = now, phase = "drop", slices = 0, workMs = 0, begunMs = GetGameTimeMilliseconds(), heldBefore = HeldMb(),
-        dropped = 0, shedScans = 0, shedListings = 0, salesFolded = 0, goneFolded = 0, linesMoved = 0, linesDropped = 0, freed = 0 }
-    GSL.Log("daily pass: begun for day %d: %d scan(s) kept, %d past 30 days to drop, %d past 3 days to look at; %d sale(s) and %d gone listing(s) kept; %d place(s) in the item list; the add-on holds %.2f MB by its own count; %s",
-        pass.day, scans, past30, past3, sales, gone, places, pass.heldBefore, GSL.MemText())
+        dropped = 0, shedScans = 0, shedListings = 0, salesFolded = 0, goneFolded = 0, linesMoved = 0, linesDropped = 0, freed = 0, tradesBought = 0, tradesSold = 0 }
+    local Trades = GSL.Trades
+    GSL.Log("daily pass: begun for day %d: %d scan(s) kept, %d past 30 days to drop, %d past 3 days to look at; %d sale(s) and %d gone listing(s) kept; %d place(s) in the item list; %d purchase(s) and %d own sale(s) in the trades journal; the add-on holds %.2f MB by its own count; %s",
+        pass.day, scans, past30, past3, sales, gone, places, Trades and Trades.Count("bought") or 0, Trades and Trades.Count("sold") or 0, pass.heldBefore, GSL.MemText())
 end
 
 local function Finish()
     local p = pass
     Store.SetPassDay(p.day)
     Store.ReleaseLookup()     -- (the lookup the pass tidied the item list through: not held on, Store.ReleaseLookup)
-    GSL.Log("daily pass: finished for day %d: %d scan(s) dropped, %d scan(s) shed of %d listing(s), %d sale(s) and %d gone listing(s) folded, %d line(s) moved into their weeks and %d dropped, %d place(s) of the item list freed; %d slice(s), %d ms of work over %d s; the add-on holds %.2f MB by its own count, %.2f before; %s",
-        p.day, p.dropped, p.shedScans, p.shedListings, p.salesFolded, p.goneFolded, p.linesMoved, p.linesDropped, p.freed, p.slices, p.workMs, math.floor((GetGameTimeMilliseconds() - p.begunMs) / 1000),
+    GSL.Log("daily pass: finished for day %d: %d scan(s) dropped, %d scan(s) shed of %d listing(s), %d sale(s) and %d gone listing(s) folded, %d line(s) moved into their weeks and %d dropped, %d place(s) of the item list freed, %d purchase(s) and %d own sale(s) of the trades journal dropped; %d slice(s), %d ms of work over %d s; the add-on holds %.2f MB by its own count, %.2f before; %s",
+        p.day, p.dropped, p.shedScans, p.shedListings, p.salesFolded, p.goneFolded, p.linesMoved, p.linesDropped, p.freed, p.tradesBought, p.tradesSold, p.slices, p.workMs, math.floor((GetGameTimeMilliseconds() - p.begunMs) / 1000),
         HeldMb(), p.heldBefore, GSL.MemText())
     p.phase = "done"
 end
@@ -592,7 +907,7 @@ local function RunSlice()
         p.salesLineAt = p.salesLineAt + 1
         local entry = p.salesLines[p.salesLineAt]
         if p.salesLineAt >= #p.salesLines then
-            p.phase = "writs"
+            p.phase = "trades"
         end
         if not entry then
             return "sales lines: none due"
@@ -604,24 +919,44 @@ local function RunSlice()
         end
         return GSL.Fmt("sales lines of guild %d, %s %d", entry[2], entry[1], entry[3])
     end
+    -- The journal of the player's own trades (TradesActions): what is past 180 days, then the oldest past 12,000 a
+    -- kind, dropped, and the places no record names freed. One slice; it logs its counts.
+    if p.phase == "trades" then
+        p.phase = "writs"
+        if not GSL.Trades then
+            return "trades journal: its file did not load"
+        end
+        local dropped = GSL.Trades.Prune(now)
+        p.tradesBought, p.tradesSold = dropped.bought, dropped.sold
+        return GSL.Fmt("trades journal: %d purchase(s) and %d own sale(s) dropped", dropped.bought, dropped.sold)
+    end
     -- CLEANUP PASS: master writs saved before 0.34.0 dropped (above), until it has ended once: on a
-    -- later day one look at its marker, and the tidy runs in this same slice.
+    -- later day one look at its marker and its line, and the count follows in this same slice.
     if p.phase == "writs" then
         if Store.WritsDropped() then
-            p.phase = "tidy"
+            -- (Every pass says where the drop stands: done already, on its day.)
+            GSL.Log("daily pass: master writs saved before 0.34.0: dropped already, on day %d; not looked for again", Store.WritsDropped())
+            p.phase = "writsKept"
         else
             p.writs = p.writs or Daily.NewWritDrop()
             local what = Daily.WritStep(p.writs)
             if p.writs.step == "done" then
-                local line = Daily.WritsLine(p.writs)
-                if line then
-                    GSL.Log("%s", line)
-                end
+                GSL.Log("%s", Daily.WritsLine(p.writs))
                 Store.SetWritsDropped(p.day)
-                p.writs, p.phase = nil, "tidy"     -- (nothing of it held after: its places are freed by the tidy next)
+                p.writs, p.phase = nil, "writsKept"     -- (nothing of it held after: its places are freed by the tidy next)
             end
             return what
         end
+    end
+    -- The master writs kept without what they ask for, counted (above): every pass, a slice a step, its one line.
+    if p.phase == "writsKept" then
+        p.kept = p.kept or Daily.NewWritCount()
+        local what = Daily.CountStep(p.kept)
+        if p.kept.step == "done" then
+            GSL.Log("%s", Daily.KeptLine(p.kept))
+            p.kept, p.phase = nil, "tidy"
+        end
+        return what
     end
     -- The last: the item list tidied, and the day written.
     p.freed = Daily.TidyItems()
@@ -720,7 +1055,7 @@ Kick = function()
     })
 end
 
----The conversion has finished (or had nothing to convert): the pass begins where it is due today.
+---Look at the gate now: the pass begins where it is due today (30 s after the arrival, Daily.Arrived).
 function Daily.Kick()
     Kick()
 end
@@ -730,11 +1065,5 @@ function Daily.Pass()
     return pass
 end
 
--- The pass follows the conversion: queued when it has finished (at once where nothing was left).
-if GSL.Convert and GSL.Convert.OnFinished then
-    GSL.Convert.OnFinished(function()
-        Kick()
-    end)
-end
 
 GSL.Daily = Daily

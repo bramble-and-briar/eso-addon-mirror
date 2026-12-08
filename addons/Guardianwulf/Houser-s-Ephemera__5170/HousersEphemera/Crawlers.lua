@@ -417,25 +417,19 @@ local function draw()
 end
 
 ---------------------------------------------------------------- commands
-local mainSlash = SLASH_COMMANDS["/ephemera"]
-SLASH_COMMANDS["/ephemera"] = function(arg)
-    local cmd = zo_strtrim(arg or ""):match("^(%S*)")
-    if zo_strlower(cmd or "") == "explicit" then                  -- show/hide story links rated Explicit on AO3
-        HE.sv.showExplicit = not HE.sv.showExplicit
-        say(HE.sv.showExplicit and "Story links rated Explicit will now show." or "Story links rated Explicit are hidden again.")
-        return
-    end
-    if zo_strlower(cmd or "") == "fitdebug" then                  -- report how big the text came out on our pages
-        HE.sv.fitDebug = not HE.sv.fitDebug
-        say("Text-size report " .. (HE.sv.fitDebug and "on: open a paper to see the size it chose." or "off."))
-        return
-    end
-    if zo_strlower(cmd or "") == "crawl" then
-        forceStartle = true
-        say("Something stirs...")
-        return
-    end
-    return mainSlash(arg)
+-- (the main file registers /ephemera itself; these add words to it)
+HE.SUBCOMMANDS = HE.SUBCOMMANDS or {}
+HE.SUBCOMMANDS.explicit = function()          -- show/hide story links rated Explicit on AO3
+    HE.sv.showExplicit = not HE.sv.showExplicit
+    say(HE.sv.showExplicit and "Story links rated Explicit will now show." or "Story links rated Explicit are hidden again.")
+end
+HE.SUBCOMMANDS.fitdebug = function()          -- report how big the text came out on our pages
+    HE.sv.fitDebug = not HE.sv.fitDebug
+    say("Text-size report " .. (HE.sv.fitDebug and "on: open a paper to see the size it chose." or "off."))
+end
+HE.SUBCOMMANDS.crawl = function()
+    forceStartle = true
+    say("Something stirs...")
 end
 
 EVENT_MANAGER:RegisterForEvent("HousersEphemeraCrawlers", EVENT_ADD_ON_LOADED, function(_, addon)

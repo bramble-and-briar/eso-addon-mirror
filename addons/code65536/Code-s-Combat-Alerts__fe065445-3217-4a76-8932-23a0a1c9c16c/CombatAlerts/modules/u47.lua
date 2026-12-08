@@ -190,7 +190,7 @@ function Module:ProcessCombatEvents( result, isError, abilityName, abilityGraphi
 		elseif (result == ACTION_RESULT_EFFECT_FADED) then
 			CA2.ScreenBorderDisable(id)
 		end
-	elseif (LCA.isVet and result == ACTION_RESULT_BEGIN and abilityId == DATA.possession and GetUnitName("boss1") ~= "") then
+	elseif (LCA.isVet and result == ACTION_RESULT_BEGIN and abilityId == DATA.possession and DoesUnitExist("boss1")) then
 		if (Vars.achState == 0 and not IsAchievementComplete(4319)) then
 			CA2.ChatMessage(string.format("|cCC0000%s|r |H1:achievement:4319:0:0|h|h", zo_iconFormatInheritColor(LCA.GetTexture("misc-x"), "100%", "100%")), true)
 		end

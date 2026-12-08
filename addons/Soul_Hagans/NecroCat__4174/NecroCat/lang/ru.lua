@@ -324,6 +324,62 @@ ZO_CreateStringId("SI_NC_LAM_CUR_ARCHIVE",           "Осколки Архив�
 ZO_CreateStringId("SI_NC_LAM_CUR_XP",                "Опыт за день (Daily XP)")
 ZO_CreateStringId("SI_NC_LAM_CUR_EMBLEMS", "Эмблемы Неустрашимых")
 ZO_CreateStringId("SI_NC_LAM_CUR_RESET",             "Сбросить позицию строки")
+ZO_CreateStringId("SI_NC_LAM_FINANCE_ENABLE", "Включить бухгалтерию золота (учет расходов и доходов)")
+
+-- Бухгалтерия
+ZO_CreateStringId("SI_NC_FINANCE_TITLE", "Бухгалтерия NecroCat")
+ZO_CreateStringId("SI_NC_FINANCE_TAB_TODAY", "Сегодня")
+ZO_CreateStringId("SI_NC_FINANCE_TAB_WEEK", "Текущая неделя")
+ZO_CreateStringId("SI_NC_FINANCE_TAB_MONTH", "Месяц")
+
+ZO_CreateStringId("SI_NC_FINANCE_INC_HEADER", "ДОХОДЫ ДНЯ")
+ZO_CreateStringId("SI_NC_FINANCE_INC_LOOT", "Трофеи и лут:")
+ZO_CreateStringId("SI_NC_FINANCE_INC_QUEST", "Награды за квесты:")
+ZO_CreateStringId("SI_NC_FINANCE_INC_TRADE", "Торговля / Продажи:")
+ZO_CreateStringId("SI_NC_FINANCE_INC_OTHER", "Прочие поступления:")
+ZO_CreateStringId("SI_NC_FINANCE_INC_TOTAL", "Всего доход:")
+
+ZO_CreateStringId("SI_NC_FINANCE_EXP_HEADER", "РАСХОДЫ ДНЯ")
+ZO_CreateStringId("SI_NC_FINANCE_EXP_VENDOR", "Покупки у торговцев:")
+ZO_CreateStringId("SI_NC_FINANCE_EXP_REPAIR", "Ремонт снаряжения:")
+ZO_CreateStringId("SI_NC_FINANCE_EXP_TRAVEL", "Телепорты (святилища):")
+ZO_CreateStringId("SI_NC_FINANCE_EXP_MAIL", "Почтовые сборы / налоги:")
+ZO_CreateStringId("SI_NC_FINANCE_EXP_GUILD", "Вклады в гильд-банк:")
+ZO_CreateStringId("SI_NC_FINANCE_EXP_OTHER", "Прочие траты:")
+ZO_CreateStringId("SI_NC_FINANCE_EXP_TOTAL", "Всего расход:")
+
+ZO_CreateStringId("SI_NC_FINANCE_NET_TODAY", "ЧИСТЫЙ ИТОГ ДНЯ:")
+ZO_CreateStringId("SI_NC_FINANCE_WEEK_HEADER", "ИТОГИ ТЕКУЩЕЙ НЕДЕЛИ (ПН — ВС)")
+ZO_CreateStringId("SI_NC_FINANCE_WEEK_COLS", "День       Дата                     Доход               Расход                 Итог")
+ZO_CreateStringId("SI_NC_FINANCE_WEEK_TOTAL", "ИТОГО ЗА НЕДЕЛЮ:")
+ZO_CreateStringId("SI_NC_FINANCE_TAG_TODAY", "(Сегодня)")
+
+ZO_CreateStringId("SI_NC_DAY_1", "Пн")
+ZO_CreateStringId("SI_NC_DAY_2", "Вт")
+ZO_CreateStringId("SI_NC_DAY_3", "Ср")
+ZO_CreateStringId("SI_NC_DAY_4", "Чт")
+ZO_CreateStringId("SI_NC_DAY_5", "Пт")
+ZO_CreateStringId("SI_NC_DAY_6", "Сб")
+ZO_CreateStringId("SI_NC_DAY_7", "Вс")
+
+ZO_CreateStringId("SI_NC_FINANCE_MONTH_HEADER", "КАЛЕНДАРНЫЙ МЕСЯЦ (С 1 ЧИСЛА)")
+ZO_CreateStringId("SI_NC_FINANCE_MONTH_TOTAL", "ЧИСТЫЙ БАЛАНС МЕСЯЦА:")
+ZO_CreateStringId("SI_NC_FINANCE_MONTH_WEEK_FMT", "%d–%d числа: %s (Доход: %s, Расход: %s)")
+ZO_CreateStringId("SI_NC_FINANCE_COL_DAY", "День")
+ZO_CreateStringId("SI_NC_FINANCE_COL_DATE", "Дата")
+ZO_CreateStringId("SI_NC_FINANCE_COL_INC", "Доход")
+ZO_CreateStringId("SI_NC_FINANCE_COL_EXP", "Расход")
+ZO_CreateStringId("SI_NC_FINANCE_COL_NET", "Итог")
+ZO_CreateStringId("SI_NC_FINANCE_BANK_GOLD", "В банке:")
+ZO_CreateStringId("SI_BINDING_NAME_NECROCAT_FINANCE_TOGGLE", "Бухгалтерия (Открыть / Закрыть)")
+
+ZO_CreateStringId("SI_NC_BOSS_READY", "Готов!")
+ZO_CreateStringId("SI_NC_LAM_HDR_BOSS_TIMERS", "Таймеры отката боссов")
+ZO_CreateStringId("SI_NC_LAM_BOSS_TIMERS_ENABLE", "Включить таймер боссов (логова, паблики, мир)")
+ZO_CreateStringId("SI_NC_LAM_BOSS_TIMERS_UNLOCK", "Разблокировать панель (перемещение)")
+ZO_CreateStringId("SI_NC_LAM_BOSS_TIMERS_BG_ALPHA", "Прозрачность фона панели боссов (%)")
+ZO_CreateStringId("SI_NC_GROUP_HISTORY_TITLE", "История группы")
+ZO_CreateStringId("SI_NC_LAM_GROUP_HISTORY_ENABLE", "Включить историю группы (меню 'P') [требуется /reloadui]")
 
 -- ВКЛАДКА 6: Авто-зарядка и починка
 ZO_CreateStringId("SI_NC_LAM_SUB6",                  "|c66f2ff6. Авто-зарядка и Починка|r")
@@ -390,6 +446,7 @@ ZO_CreateStringId("SI_NC_LAM_SPEEDRUN_VET_ONLY",     "Показывать то�
 ZO_CreateStringId("SI_NC_LAM_HDR_LOGS",              "Авто-логи боя (Encounter Log)")
 ZO_CreateStringId("SI_NC_LAM_LOG_ENABLE",            "Включить авто-запись логов")
 ZO_CreateStringId("SI_NC_LAM_LOG_VET_ONLY",          "Записывать только на ветеране")
+ZO_CreateStringId("SI_NC_LAM_SPEEDRUN_BG_ALPHA",     "Прозрачность фона (%)")
 
 -- ВКЛАДКА 9: Фреймы игрока и осадки
 ZO_CreateStringId("SI_NC_LAM_FRAMES_SUB",            "|c66f2ffФреймы (Полосы ресурсов)|r")

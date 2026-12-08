@@ -1,3 +1,9 @@
+Version 0.10.0 (2026/12/08)
+* Added a live display of the current coordinates during movement to
+  LCA.MoveableControl
+* Adjusted the conversion of brightness to opacity for GetTelegraphColor
+* Improved DoesPlayerHaveTauntSlotted's handling of werewolves
+
 Version 0.9.2 (2026/11/24)
 * Added support for Update 52 taunt changes
 

@@ -1,8 +1,9 @@
 -- GuildSalesLedgerExplainActions.lua: an item's account in the log (gsl-explain, part B, 2026-12-06).
 --
 -- Once each time the player opens one item's Listings view or Sales view in the table (from any
--- view, or View Listings at a trader), that item's figures go to the log as a block of `explain`
--- lines (ExplainUtils): what its Fair Price, confidence, pace and deal verdicts were made of, so a
+-- view, Trades too, or View Listings at a trader), that item's figures go to the log as a block of `explain`
+-- lines (ExplainUtils): what its Fair Price, confidence, pace and deal verdicts were made of, and his
+-- own trades of it (Explain.TradeLines, gsl-tradesdbg: his journal of it and its Trades rows), so a
 -- fault the owner reports can be replayed off his exported log (test/replay_explain.lua). Read
 -- through the add-on's own readers: the Market's row of it (Finder.ItemRow), its price as every
 -- surface takes it (Finder.ItemPrice), one item's read of the scans with the rule's steps
@@ -23,6 +24,8 @@ local Num, Fixed, Bit, Line, Pairs, Packed = ExplainUtils.Num, ExplainUtils.Fixe
 local Explain = {}
 
 local lastKey, lastStamp = nil, nil     -- the item last explained and its stamp: "unchanged" the next time
+local lastTrades = nil                  -- and the journal's stamp then (Trades.Stamp): a trade kept since writes it anew
+local lastListed = nil                  -- and his listings of it then (ListedOf): one put up or gone since writes it anew
 
 ---What the item's figures rest on: the index's moment, the guilds' totals' revision, the scans kept.
 ---@return string
@@ -39,6 +42,26 @@ local function StampOf()
         sum = (sum + (record and (record.at or 0) + (record.n or 0) or 0)) % 2147483648
     end
     return string.format("%s.%s.%d.%d", held and not held.updating and tostring(held.at) or "none", tostring(GSL.Query.Revision()), scans, sum)
+end
+
+---His listings of the item as they stand (each guild's rows of its key, as kept): a listing put up, sold or taken down
+---changes it, so the account's O, M and X lines are written anew (the tradesdbg review's N1: "unchanged" went by the
+---index's stamp and the journal's, which a change to his listings moves neither).
+---@param key string
+---@return string
+local function ListedOf(key)
+    local ListedUtils, parts = GSL.ListedUtils, {}
+    for guildId, record in pairs(GSL.Store.Listed().guilds or {}) do
+        if ListedUtils.Valid(record) then
+            for _, row in ipairs(record.rows) do
+                if ListedUtils.ReadRow(row) == key then
+                    parts[#parts + 1] = tostring(guildId) .. ":" .. row
+                end
+            end
+        end
+    end
+    table.sort(parts)
+    return table.concat(parts, "|")
 end
 
 ---The listings of the item that went between scans, at the traders of other guilds than the
@@ -147,6 +170,119 @@ local function VerdictLine(key, of, listing, row, itemLink, name, quality, now)
     return Line(key, "verdict", Pairs(pairs_))
 end
 
+---The player's own trades of the item, as lines of its account (gsl-tradesdbg, 2026-12-07). James: "There's definitely
+---some sort of issue with the trades ... You might need to add some debugging in order for me to show you the data";
+---"When I do hard searches for items like that, you might also include trade data about it." His journal of the item
+---(Trades.RecordsOf: each purchase and own sale, salvaged, caught live or the history's), his listings of it held now
+---(MatchUtils.Listings), the matching over them (MatchUtils.Match: per item, so the same figures the Trades tab's
+---matching over the whole journal gives the item) with the pairings, and the item's rows as the Trades tab shows them
+---(MatchUtils.Kind, MatchUtils.Figures: their one writer). Lines, each `explain <key>: <kind> `:
+---  trades  bought, sold, listings (counts), units (bought, sold, listed), began (the journal's start: its salvage),
+---          backfilled, shown (of each list, how many are written: the newest TRADES_FULL)
+---  P  a purchase, oldest first: b<n>, units, price, the trader's guild id, its minute, the history's event id (0: none),
+---     the Fair Price for one when bought, where it came from (h the history's event, s salvaged: on its hour and before
+---     the journal began, l caught live)
+---  Q  an own sale, oldest first: s<n>, units, price, guild id, minute, event id, the Fair Price its listing was posted
+---     with, when that listing was put up, where it came from (h the history's, s salvaged from a single sale)
+---  O  a listing held now, oldest put up first: l<n>, units, price, guild id, when it was put up
+---  M  a row of the Trades tab, newest first: its record, kind, units, price for one, state, units left, units listed,
+---     cost, profit, units covered
+---  X  a pairing: the sale or listing, then each purchase it took units of and how many (s1<b1:3; l3<b4:1+b5:1)
+---At most TRADE_LINES lines. Asked of the game: nothing.
+---@param key string
+---@param now integer
+---@return string[]
+function Explain.TradeLines(key, now)
+    local Trades, MatchUtils = GSL.Trades, GSL.MatchUtils
+    if not (Trades and Trades.Ready() and MatchUtils) then
+        return { Line(key, "trades", "bought=- sold=- (the journal is not set up)") }
+    end
+    local records = Trades.RecordsOf(key)
+    local bought, sold = records.bought, records.sold
+    local purchases, sales = MatchUtils.NewColumns(), MatchUtils.NewColumns()
+    for _, r in ipairs(bought) do MatchUtils.Add(purchases, key, r.units, r.price, r.time) end
+    for _, r in ipairs(sold) do MatchUtils.Add(sales, key, r.units, r.price, r.time) end
+    -- His listings of the item, oldest put up first (the order Match gives them in).
+    local all, order = MatchUtils.Listings(GSL.Store.Listed().guilds, now), {}
+    for index = 1, all.n do
+        if all.key[index] == key then order[#order + 1] = index end
+    end
+    table.sort(order, function(a, b)
+        if all.time[a] ~= all.time[b] then return all.time[a] < all.time[b] end
+        return a < b
+    end)
+    local listings = MatchUtils.NewColumns()
+    listings.guild = {}
+    for _, index in ipairs(order) do
+        MatchUtils.Add(listings, key, all.units[index], all.price[index], all.time[index])
+        listings.guild[listings.n] = all.guild[index]
+    end
+    local paired = {}
+    local match = MatchUtils.Match(purchases, sales, GSL.DealsUtils.DEFAULT_KEEP_SHARE, listings, paired)
+    local FULL = ExplainUtils.TRADES_FULL
+    local began, EPOCH = Trades.Began() or 0, GSL.StoreUtils.EPOCH
+    local unitsBought, unitsSold, unitsListed = 0, 0, 0
+    local P, Q, O, M, X = {}, {}, {}, {}, {}
+    for n, r in ipairs(bought) do
+        unitsBought = unitsBought + r.units
+        if n > #bought - FULL then
+            local from = r.eventId > 0 and "h" or ((r.time <= began and (r.time - EPOCH) % 3600 == 0) and "s" or "l")
+            P[#P + 1] = table.concat({ "b" .. n, Num(r.units), Num(r.price), Num(r.guildId), Num(r.time), Num(r.eventId), Num(r.fair), from }, ",")
+        end
+    end
+    for n, r in ipairs(sold) do
+        unitsSold = unitsSold + r.units
+        if n > #sold - FULL then
+            Q[#Q + 1] = table.concat({ "s" .. n, Num(r.units), Num(r.price), Num(r.guildId), Num(r.time), Num(r.eventId), Num(r.fair), Num(r.listedAt), r.eventId > 0 and "h" or "s" }, ",")
+        end
+    end
+    for n = 1, listings.n do
+        unitsListed = unitsListed + listings.units[n]
+        if n > listings.n - FULL then
+            O[#O + 1] = table.concat({ "l" .. n, Num(listings.units[n]), Num(listings.price[n]), Num(listings.guild[n]), Num(listings.time[n]) }, ",")
+        end
+    end
+    -- The rows newest first, as Views.TradesRead walks the two kinds together (a purchase first only where newer).
+    local p, s = purchases.n, sales.n
+    while (p >= 1 or s >= 1) and #M < FULL do
+        local form, index, ref
+        if s < 1 or (p >= 1 and purchases.time[p] > sales.time[s]) then
+            form, index, ref, p = "bought", p, "b" .. p, p - 1
+        else
+            form, index, ref, s = "sold", s, "s" .. s, s - 1
+        end
+        local cols = form == "bought" and purchases or sales
+        local row = MatchUtils.Figures({ units = cols.units[index], price = cols.price[index] }, form, index, match)
+        M[#M + 1] = table.concat({ ref, MatchUtils.Kind(form, index, match), Num(row.units), Num(row.each), row.state or "-", Num(row.left), Num(row.listed),
+            Num(row.cost), Num(row.profit), Num(row.covered) }, ",")
+    end
+    for n = math.max(1, #paired - FULL + 1), #paired do
+        local pair, took = paired[n], {}
+        for at = 1, #pair, 2 do
+            took[#took + 1] = "b" .. pair[at] .. ":" .. Num(pair[at + 1])
+        end
+        X[#X + 1] = (pair.sale and ("s" .. pair.sale) or ("l" .. pair.listing)) .. "<" .. table.concat(took, "+")
+    end
+    local lines = { Line(key, "trades", Pairs({ { "bought", Num(#bought) }, { "sold", Num(#sold) }, { "listings", Num(listings.n) },
+        { "units", Num(unitsBought) .. "," .. Num(unitsSold) .. "," .. Num(unitsListed) }, { "began", Num(Trades.Began()) }, { "backfilled", Num(Trades.Backfilled()) },
+        { "shown", Num(#P) .. "," .. Num(#Q) .. "," .. Num(#O) .. "," .. Num(#M) .. "," .. Num(#X) } })) }
+    Packed(lines, key, "P", P)
+    Packed(lines, key, "Q", Q)
+    Packed(lines, key, "O", O)
+    Packed(lines, key, "M", M)
+    Packed(lines, key, "X", X)
+    -- At most TRADE_LINES: the last lines go first (X, then M), and the head says how many went (`cut=`; the tradesdbg
+    -- review's N2: its `shown=` counts what was made, so a cut said nothing).
+    local cut = #lines - ExplainUtils.TRADE_LINES
+    if cut > 0 then
+        for _ = 1, cut do
+            table.remove(lines)
+        end
+        lines[1] = lines[1] .. " cut=" .. cut
+    end
+    return lines
+end
+
 ---The account of one item, as lines.
 ---@param target table { key, quality, name, gear }
 ---@param sales table[] the guilds' sales of it in the Days counted, newest first (GuildSalesLedgerSale)
@@ -194,7 +330,10 @@ function Explain.Lines(target, sales, now, stamp)
         { "sold", Num(rule.sold) }, { "ceiling", Num(rule.ceiling) }, { "bound", rule.bound or "-" },
         -- (2026-12-06, sales-first: the median of the known sales the price was anchored on, where it was.)
         { "anchor", Num(rule.anchor) },
-        { "branch", rule.branch or "-" }, { "raw", Num(rule.raw) }, { "capped", Bit(rule.capped) }, { "result", Num(rule.result) }, { "how", rule.how or "-" } }))
+        { "branch", rule.branch or "-" }, { "raw", Num(rule.raw) }, { "capped", Bit(rule.capped) }, { "result", Num(rule.result) }, { "how", rule.how or "-" },
+        -- (gsl-writconf, 2026-12-07: the cheapest listing left unsold for days of an item its listings alone price, the
+        -- most it goes for; such listings are no part of the line: FinderUtils, "listings left unsold".)
+        { "unsold", Num(rule.unsold) } }))
     -- (c) the listings: their traders, the cheapest FULL in full (and the row's own), the rest by band
     local traders, order = {}, {}
     for _, one in ipairs(listings) do
@@ -327,8 +466,11 @@ function Explain.Lines(target, sales, now, stamp)
     -- (f) the confidence and its parts
     local most, each_ = FinderUtils.CONF_MOST, FinderUtils.CONF_EACH
     local weight, sold = steps.weight or 0, average.sold or 0
+    -- (`alone`: the price rests on listings alone, no average of its own, no TSC average and fewer than MIN_SOLD known
+    -- sales, and the figure is held under FinderUtils.CONF_ALONE_MOST: gsl-writconf, 2026-12-07.)
     lines[#lines + 1] = Line(key, "conf", Pairs({ { "shown", Num(shown.conf) }, { "read", Num(read.conf) }, { "listW", Num(weight) }, { "sales", Num(sold) }, { "tsc", Bit(average.hasTsc) },
         { "parts", Num(each_ * math.min(weight, most)) .. "," .. Num(each_ * math.min(sold, most)) .. "," .. Num(average.hasTsc and FinderUtils.CONF_TSC or 0) },
+        { "alone", Bit(FinderUtils.ListingsAlone(average.goes, average.hasTsc, sold)) },
         { "idxSales", Num(row and row.sales or nil) }, { "idxGone", Num(row and row.gone or nil) } }))
     -- (g) the verdicts, of the row's listing and of the cheapest
     if itemLink then
@@ -347,6 +489,10 @@ function Explain.Lines(target, sales, now, stamp)
     while #lines > ExplainUtils.MAX_LINES - 1 do
         table.remove(lines, #lines - 3 - flowLines)
     end
+    -- (i) his own trades of it (gsl-tradesdbg), after the cut: their own bound, TRADE_LINES.
+    for _, line in ipairs(Explain.TradeLines(key, now)) do
+        lines[#lines + 1] = line
+    end
     lines[#lines + 1] = Line(key, "end", "lines=" .. (#lines + 1))
     return lines
 end
@@ -360,11 +506,13 @@ function Explain.Opened(target)
     end
     local key = target.key
     local stamp = StampOf()
-    if key == lastKey and stamp == lastStamp then
+    local trades = GSL.Trades and GSL.Trades.Stamp() or 0
+    local listed = ListedOf(key)
+    if key == lastKey and stamp == lastStamp and trades == lastTrades and listed == lastListed then
         GSL.Log("explain %s: unchanged since its account above (stamp %s)", key, stamp)
         return
     end
-    lastKey, lastStamp = key, stamp
+    lastKey, lastStamp, lastTrades, lastListed = key, stamp, trades, listed
     local now = GetTimeStamp()
     local wanted = { key = key, quality = target.quality, name = target.name, gear = target.gear }
     local function Write(sales)
@@ -403,7 +551,7 @@ function Explain.Opened(target)
 end
 
 function Explain.Reset()
-    lastKey, lastStamp = nil, nil
+    lastKey, lastStamp, lastTrades = nil, nil, nil
 end
 
 GSL.Explain = Explain

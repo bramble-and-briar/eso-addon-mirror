@@ -173,13 +173,19 @@ end
 -- note = blacklist note to start with, onDone = after a kick, noRemove = leave them out
 -- (tabs that have their own Kick items).
 function Report.ContactItems(displayName, opts)
-    if not displayName or displayName == "" or displayName == GetDisplayName() then return {} end
+    if not displayName or displayName == "" then return {} end
+    -- 2026.12.07.02 (Albert): your own name gets the items that work on yourself (Copy, Bank
+    -- report). Whisper, mail, travel, kick and blacklist can't be done to yourself.
+    if displayName == GetDisplayName() then
+        return { Report.CopyItem(displayName), GT.BankReport.MenuItem(displayName, opts and opts.guildId) }
+    end
     local items = {
         { label = "Whisper " .. displayName, tip = "Starts a whisper to them in the chat box.", fn = function() GT.Actions.Warn(displayName, "", "", "whisper") end },
         { label = "Mail " .. displayName, tip = "Opens an empty mail to them.", fn = function() GT.Actions.Warn(displayName, "", "", "mail") end },
         Report.CopyItem(displayName),
         Report.TravelItem(displayName),
         Report.HouseItem(displayName),
+        GT.BankReport.MenuItem(displayName, opts and opts.guildId),   -- 2026.12.07.01
     }
     if not (opts and opts.noRemove) then
         items[#items + 1] = { expand = function() return Report.RemoveItems(displayName, opts) end }
@@ -1434,6 +1440,21 @@ function Report:ShowExport(tabLines)
     self.exportTitle = nil
     self.exportTitles = nil
     self.exportHint = nil
+    GT.Util.ShowOnTop(FurysGuildToolset_Export)
+    self:ShowExportPart(0)
+end
+
+-- 2026.12.07.01: a copy window for text made elsewhere (the Bank report), already cut into parts.
+-- Each part is shown with " | " where its text has tabs, and copied with the tabs.
+function Report:ShowTextParts(copyParts, title, hint)
+    local parts = {}
+    for i, text in ipairs(copyParts) do parts[i] = ShownLine(text) end
+    self.exportParts = parts
+    self.exportCopy = { parts = parts, copy = copyParts }
+    self.exportIndex = 1
+    self.exportTitle = title
+    self.exportTitles = nil
+    self.exportHint = hint
     GT.Util.ShowOnTop(FurysGuildToolset_Export)
     self:ShowExportPart(0)
 end

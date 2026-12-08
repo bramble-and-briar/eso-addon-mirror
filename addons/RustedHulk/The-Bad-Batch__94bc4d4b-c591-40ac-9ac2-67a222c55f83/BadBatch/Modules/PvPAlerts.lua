@@ -31,7 +31,7 @@ local PA = PvPAlerts
 
 PA.name        = ADDON_NAME
 PA.displayName = "PvP Alerts"
-PA.version     = "0.5.0"
+PA.version     = "0.5.2"
 
 local SV_VERSION = 1
 
@@ -466,34 +466,74 @@ end
 ---------------------------------------------------------------------------
 
 -- GUESS: the game has no "is this food" flag, so a food/drink buff is taken to
--- be a timed buff you cast on yourself lasting between 20 minutes and ~2 hours,
--- skipping experience and skill-line scrolls. Use "List my timed buffs" in the
--- settings to check what it sees.
-local FOOD_MIN_SECONDS = 20 * 60
-local FOOD_MAX_SECONDS = 2 * 60 * 60 + 300
-local NOT_FOOD_WORDS = { "experience", "skill line", "alliance", "scroll", "pelinal", "battle spirit" }
+-- be a timed buff lasting between 15 minutes and 3 hours, skipping experience
+-- scrolls and similar. Use "List my timed buffs" in the settings to check
+-- what it sees.
+--
+-- 0.5.1 (false EAT FOOD with Bewitched Sugar Skulls, a 2-hour event food):
+--   * No longer requires the game to say you cast the buff yourself. Event
+--     and Crown foods may not be flagged that way.
+--   * Uses the longer of "total length" and "time left". After a login or
+--     load screen the game can restart a buff's start time, which made a
+--     food with time left look too short.
+--   * Remembers every buff it has recognised as food (saved per account),
+--     so that food still counts later even if the game stops sending a
+--     timer for it.
+--   * Needs two misses in a row before it says EAT FOOD, so a buff list
+--     that is still loading doesn't trigger it.
+local FOOD_MIN_SECONDS = 15 * 60
+local FOOD_MAX_SECONDS = 3 * 60 * 60
+local FOOD_IDS_MAX = 200
+local NOT_FOOD_WORDS = { "experience", "skill line", "alliance", "scroll", "pelinal", "battle spirit",
+                         "boon", "ambrosia", "mundus", "vampir", "lycanthrop", "werewolf" }
 
-local function GetTimedBuffs()
+-- All buffs on the player. "timed" is false when the game sends no timer.
+local function GetPlayerBuffs()
     local list = {}
     for i = 1, GetNumBuffs("player") do
         local name, started, ending, _, _, _, _, _, _, _, abilityId, _, castByPlayer = GetUnitBuffInfo("player", i)
-        if ending and started and ending > started then
-            list[#list + 1] = { name = name, started = started, ending = ending, id = abilityId, castByPlayer = castByPlayer }
-        end
+        local timed = (ending and started and ending > started) and true or false
+        list[#list + 1] = { name = name, started = started or 0, ending = ending or 0, id = abilityId,
+                            castByPlayer = castByPlayer, timed = timed }
     end
     return list
 end
 
+function PA:KnownFoodIds()
+    self.sv.foodIds = self.sv.foodIds or {}
+    return self.sv.foodIds
+end
+
+function PA:RememberFood(abilityId)
+    if not abilityId or abilityId == 0 then return end
+    local ids = self:KnownFoodIds()
+    if ids[abilityId] then return end
+    local count = 0
+    for _ in pairs(ids) do count = count + 1 end
+    if count >= FOOD_IDS_MAX then return end
+    ids[abilityId] = true
+end
+
+-- Returns the food buff, or nil. A buff found only by its remembered id and
+-- with no timer is returned with timed = false (time left unknown).
 function PA:FindFoodBuff()
-    for _, buff in ipairs(GetTimedBuffs()) do
-        local total = buff.ending - buff.started
-        if buff.castByPlayer ~= false
-           and total >= FOOD_MIN_SECONDS and total <= FOOD_MAX_SECONDS
-           and not NameMatches(buff.name, NOT_FOOD_WORDS) then
-            return buff
+    local t = Now()
+    local ids = self:KnownFoodIds()
+    local byId
+    for _, buff in ipairs(GetPlayerBuffs()) do
+        if not NameMatches(buff.name, NOT_FOOD_WORDS) then
+            if buff.timed then
+                local length = math.max(buff.ending - buff.started, buff.ending - t)
+                if (length >= FOOD_MIN_SECONDS and length <= FOOD_MAX_SECONDS) or ids[buff.id] then
+                    self:RememberFood(buff.id)
+                    return buff
+                end
+            elseif ids[buff.id] and not byId then
+                byId = buff
+            end
         end
     end
-    return nil
+    return byId
 end
 
 function PA:CheckFood()
@@ -506,12 +546,18 @@ function PA:CheckFood()
     if not buff then
         -- Don't nag mid-fight; eating has a short animation lock.
         if IsUnitInCombat("player") then return end
+        -- 0.5.1: two misses in a row (5 seconds apart) before warning.
+        self.foodMisses = (self.foodMisses or 0) + 1
+        if self.foodMisses < 2 then return end
+        self.foodMisses = 0
         self.foodNextAt = t + self.sv.foodRepeat
         self:Show("food", "EAT FOOD", AlertColor("colFood"), 5)
         PlayAlertSound("NEGATIVE_CLICK")
         return
     end
 
+    self.foodMisses = 0
+    if not buff.timed then return end -- known food, but the game sent no timer: stay quiet
     local left = buff.ending - t
     -- Early warning: rebuff when the time left reaches the player's setting (default 5 min).
     if left <= self.sv.foodWarnMinutes * 60 then
@@ -527,10 +573,18 @@ end
 
 function PA:ListTimedBuffs()
     local t = Now()
-    d("[PvP Alerts] Timed buffs on you:")
-    for _, buff in ipairs(GetTimedBuffs()) do
-        d(string.format("  %s (id %s) %d min total, %d min left", tostring(buff.name), tostring(buff.id),
-            zo_floor((buff.ending - buff.started) / 60), zo_floor((buff.ending - t) / 60)))
+    d("[PvP Alerts] Buffs on you:")
+    for _, buff in ipairs(GetPlayerBuffs()) do
+        local timing
+        if buff.timed then
+            timing = string.format("%d min total, %d min left",
+                zo_floor((buff.ending - buff.started) / 60), zo_floor((buff.ending - t) / 60))
+        else
+            timing = "no timer"
+        end
+        d(string.format("  %s (id %s) %s%s%s", tostring(buff.name), tostring(buff.id), timing,
+            buff.castByPlayer == false and ", not cast by you" or "",
+            self:KnownFoodIds()[buff.id] and ", known food" or ""))
     end
     local food = self:FindFoodBuff()
     d("  Counted as food: " .. (food and tostring(food.name) or "none"))
@@ -635,6 +689,7 @@ function PA:RegisterEvents()
     em:RegisterForEvent(ADDON_NAME .. "_Activated", EVENT_PLAYER_ACTIVATED, function()
         self:UpdateZone()
         self.foodNextAt = Now() + 10 -- give buffs a moment to load after a zone change
+        self.foodMisses = 0
     end)
 
     -- Light 4x-per-second tick for expiring lines; potion/food checks are cheap.

@@ -6,9 +6,12 @@
 --   the whole list    whenever the game has fetched it (the Listings tab) or shortened it (a
 --                     listing cancelled): read off the game's own list a moment later;
 --   a listing made    the game's request to post names the item, the stack and the price; it is
---                     kept once the trader confirms;
+--                     kept once the trader confirms, with the item's Fair Price for one as the
+--                     Create Listing screen read it (Tooltip.FairPrice), which a read of the game's
+--                     list after keeps (ListedUtils.CarryFair);
 --   a listing sold    the guild's history says the player sold that item, stack and price there:
---                     the listing is taken out and the sale remembered.
+--                     the listing is taken out and the sale remembered, and its Fair Price and
+--                     when it was put up go to the journal with the sale (Listed.OnOwnSale).
 -- Nothing is requested: a guild whose Listings tab was never opened is "not read".
 --
 -- While a guild store is open, an item's tooltip says which of the player's guilds hold a
@@ -76,7 +79,7 @@ local function Rekey()
                 local link = key and StoreUtils.LinkOfKey(key)
                 local keyNow = link and Item.KeyOfLink(link)
                 if keyNow and keyNow ~= key then
-                    record.rows[index] = ListedUtils.Row(keyNow, stack, price, expiry)
+                    record.rows[index] = ListedUtils.Row(keyNow, stack, price, expiry, (select(5, ListedUtils.ReadRow(row))))
                     changed = changed + 1
                 end
             end
@@ -148,6 +151,8 @@ local function ReadList()
         end
     end
     local record = Record(guildId, true)
+    -- (The Fair Price each was posted with is not on the game's list: kept from the rows held for the same posting.)
+    ListedUtils.CarryFair(record.rows, rows)
     record.name, record.at, record.rows = GuildName(guildId), now, rows
     GSL.Count("listingsRead")
     GSL.Log("own listings in %s (%d): %d read off the game's list%s", record.name, guildId, #rows, unread > 0 and GSL.Fmt(", %d could not be read", unread) or "")
@@ -160,11 +165,20 @@ local function QueueRead()
     end
 end
 
----After the game's RequestPostItemOnTradingHouse(bag, slot, quantity, price): what is being listed.
+---After the game's RequestPostItemOnTradingHouse(bag, slot, quantity, price): what is being listed, and the item's Fair
+---Price for one now: the tooltip's, which the Create Listing screen shows (Tooltip.FairPrice: the Market's index where it
+---is in hand, else one item's read of the scans kept), for its sale to carry into the journal (the plan's E6). None where
+---it cannot be read; the listing is kept either way.
 local function OnPostRequested(bag, slot, quantity, price)
-    local key = Item.KeyOfLink(GetItemLink(bag, slot))
+    local link = GetItemLink(bag, slot)
+    local key = Item.KeyOfLink(link)
     quantity, price = tonumber(quantity), tonumber(price)
     pendingPost = key and quantity and price and { key = key, stack = math.floor(quantity), price = math.floor(price) } or nil
+    local Tooltip = GSL.Tooltip
+    if pendingPost and Tooltip and Tooltip.FairPrice then
+        local ok, fair = pcall(Tooltip.FairPrice, link)
+        pendingPost.fair = ok and tonumber(fair) or nil
+    end
 end
 
 local function HookPost()
@@ -193,7 +207,7 @@ local function OnResponse(_event, responseType, result)
         local guildId = succeeded and posted and GSL.Market.OpenGuild()
         if guildId then
             local record = Record(guildId, true)
-            record.rows[#record.rows + 1] = ListedUtils.Row(posted.key, posted.stack, posted.price, GetTimeStamp() + ListedUtils.DURATION_S)
+            record.rows[#record.rows + 1] = ListedUtils.Row(posted.key, posted.stack, posted.price, GetTimeStamp() + ListedUtils.DURATION_S, posted.fair)
             GSL.Count("listingsPosted")
         end
     elseif succeeded and (responseType == rawget(_G, "TRADING_HOUSE_RESULT_LISTINGS_PENDING") or responseType == rawget(_G, "TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING")) then
@@ -208,14 +222,22 @@ end
 ---@param quantity integer
 ---@param price integer gold for the stack
 ---@param time integer
+---@return integer|nil listedAt when the listing it was out of was put up (FinderUtils.ListedAt of its expiry: the last
+---posting, where it was taken down and put up anew); nil where no listing kept was matched
+---@return number|nil fair the Fair Price for one that listing was posted with; nil where none was kept
 function Listed.OnOwnSale(guildId, key, quantity, price, time)
     Rekey()
     local world = Store.Listed()
     local record = Record(guildId, false)
+    local listedAt, fair = nil, nil
     -- A sale from before the game's list was last read is not in that list: it takes nothing out
     -- (a second listing of the same item, stack and price would go otherwise).
-    if record and time >= record.at and ListedUtils.RemoveSold(record.rows, key, quantity, price, time) then
-        GSL.Count("listingsSold")
+    if record and time >= record.at then
+        local removed, expiry, posted = ListedUtils.RemoveSold(record.rows, key, quantity, price, time)
+        if removed then
+            GSL.Count("listingsSold")
+            listedAt, fair = GSL.FinderUtils.ListedAt(expiry), posted
+        end
     end
     local sold = world.sold[guildId]
     if type(sold) ~= "table" then
@@ -226,6 +248,7 @@ function Listed.OnOwnSale(guildId, key, quantity, price, time)
     if not last or time > last then
         sold[key] = ListedUtils.SoldText(time, quantity, price)
     end
+    return listedAt, fair
 end
 
 ---An item's standing in each guild the player may sell in.

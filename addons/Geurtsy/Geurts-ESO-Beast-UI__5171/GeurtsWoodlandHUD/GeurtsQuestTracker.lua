@@ -1,6 +1,7 @@
+local hud = GeurtsWoodlandHUD
 local trace = GeurtsESOBeastLog.For("HUD", "QuestTracker")
-GeurtsWoodlandQuestTracker = {}
-local tracker = GeurtsWoodlandQuestTracker
+hud.questTracker = {}
+local tracker = hud.questTracker
 local NAME = "GeurtsWoodlandHUDQuestTracker"
 local ABANDON_DIALOG = NAME .. "Abandon"
 local DEFAULT_WIDTH, MIN_WIDTH, INSET = 340, 280, 20
@@ -134,7 +135,7 @@ function tracker:SyncAcceptedPins(quests, enabled, global, rebuildVisible)
             if previouslyHidden ~= quest.index or self.rebuiltAll or self.rebuiltQuest[quest.index] then
                 -- The native compass uses these pins. World map breadcrumbs have their own controls.
                 RemoveMapQuestPins(quest.index)
-                if COMPASS and COMPASS.RemoveAreaPinsByQuest then COMPASS:RemoveAreaPinsByQuest(quest.index) end
+                COMPASS:RemoveAreaPinsByQuest(quest.index)
             end
             applied[quest.id] = quest.index
         elseif previouslyHidden or rebuildVisible then
@@ -313,7 +314,7 @@ function tracker:Anchor(position)
     position = position or self.settings.questTrackerPosition
     panel:ClearAnchors()
     if self.dock then
-        panel:SetAnchor(TOPRIGHT, self.dock, BOTTOMRIGHT, 0, GeurtsWoodlandPanelLayout:PanelGap())
+        panel:SetAnchor(TOPRIGHT, self.dock, BOTTOMRIGHT, 0, self.dockGap or hud.panelLayout:PanelGap())
     elseif position then
         panel:SetAnchor(TOPLEFT, self.parent, TOPLEFT, position.x, position.y)
     else
@@ -354,7 +355,7 @@ function tracker:UpdateResize()
     self:Render(self.quests, true, self.filterWorldMap)
     self:Anchor(drag.position)
     if self.layoutTarget then
-        GeurtsWoodlandPanelLayout:Arrange(self.layoutTarget)
+        hud.panelLayout:Arrange(self.layoutTarget)
         drag.position = {x = self.panel:GetLeft() - self.parent:GetLeft(), y = self.panel:GetTop() - self.parent:GetTop()}
     end
 end
@@ -383,7 +384,7 @@ end
 
 function tracker:StartResize(horizontal, vertical)
     trace.Event("resize-started", horizontal, vertical)
-    if GeurtsWoodlandPanelLayout:IsLocked() or self.resizeDrag then return end
+    if hud.panelLayout:IsLocked() or self.resizeDrag then return end
     local left, top, right, bottom = self.panel:GetScreenRect()
     local parentLeft, parentTop, parentRight, parentBottom = self.parent:GetScreenRect()
     local parentWidth, parentHeight = self.parent:GetWidth(), self.parent:GetHeight()
@@ -511,7 +512,7 @@ function tracker:TravelToQuest(quest)
     local index = FindQuest(quest.id)
     if not index then return end
     self:HideQuestTooltip()
-    GeurtsWoodlandQuestTravel.Open(index, quest.id)
+    hud.questTravel.Open(index, quest.id)
 end
 
 local function HookJournalLocation()
@@ -537,9 +538,14 @@ local function HookJournalLocation()
     end)
 end
 
-function tracker.MigrateView(settings)
+function tracker.MigrateView(settings, defaultView)
     if not EMPTY_MESSAGE[settings.questTrackerView] then
-        settings.questTrackerView = settings.questTrackerTrackedOnly == false and "all" or "focused"
+        local trackedOnly = settings.questTrackerTrackedOnly
+        if trackedOnly == nil then
+            settings.questTrackerView = defaultView
+        else
+            settings.questTrackerView = trackedOnly == false and "all" or "focused"
+        end
     end
     settings.questTrackerTrackedOnly = nil
 end
@@ -586,26 +592,25 @@ local function ReadLayout(settings)
     return layout
 end
 
-local function FooterHeight(markerToggle, viewToggle, hasPages)
-    local controls = (markerToggle and 1 or 0) + (viewToggle and 1 or 0) + (hasPages and 1 or 0)
-    return (markerToggle and FOOTER_BUTTON_HEIGHT or 0) + (viewToggle and FOOTER_BUTTON_HEIGHT or 0)
-        + (hasPages and NAV_HEIGHT or 0) + math.max(0, controls - 1) * FOOTER_GAP
+local function FooterHeight(markerToggle, viewToggle, hasPages, showExpand)
+    local buttons = (markerToggle and 1 or 0) + (viewToggle and 1 or 0) + (showExpand and 1 or 0)
+    local controls = buttons + (hasPages and 1 or 0)
+    return buttons * FOOTER_BUTTON_HEIGHT + (hasPages and NAV_HEIGHT or 0) + math.max(0, controls - 1) * FOOTER_GAP
 end
 
 function tracker:DockScale(width)
-    local scale = self.settings.questTrackerScale / 100 * GeurtsWoodlandPanelLayout:ModeScale()
+    local scale = self.settings.questTrackerScale / 100 * hud.panelLayout:ModeScale()
     return width and math.min(scale, width / MIN_WIDTH) or scale
 end
 
-function tracker:MinimumDockHeight(width)
-    local settings = self.settings
-    local footer = FooterHeight(settings.showQuestMarkerFilterButton, settings.showQuestViewButton, true)
-    return (2 * INSET + ReadLayout(settings).rowHeight + footer) * self:DockScale(width)
-end
-
-function tracker:DockTo(anchor, width, height)
-    if self.dock == anchor and self.dockWidth == width and self.dockHeight == height then return end
-    self.dock, self.dockWidth, self.dockHeight = anchor, width, height
+function tracker:DockTo(anchor, width, height, expanded, gap)
+    if self.dock == anchor and self.dockWidth == width and self.dockHeight == height
+        and self.dockExpanded == expanded and self.dockGap == gap then return end
+    self.dock, self.dockWidth, self.dockHeight, self.dockExpanded = anchor, width, height, expanded
+    self.dockGap = gap
+    self.expand:SetHidden(not anchor)
+    self.expand:SetEnabled(not expanded)
+    self.expandLabel:SetText(expanded and "Expanded" or "Expand")
     self.panel:SetClampedToScreen(not anchor)
     self:Anchor()
     if self.hasCharacter and self.quests then self:Render(self.quests, self.renderVisible, self.filterWorldMap) end
@@ -718,8 +723,8 @@ function tracker:Render(quests, visible, global)
 
     local layout = ReadLayout(settings)
     local markerToggle, viewToggle = settings.showQuestMarkerFilterButton, settings.showQuestViewButton
-    local simpleFooter = FooterHeight(markerToggle, viewToggle, false)
-    local pagedFooter = FooterHeight(markerToggle, viewToggle, true)
+    local simpleFooter = FooterHeight(markerToggle, viewToggle, false, self.dock)
+    local pagedFooter = FooterHeight(markerToggle, viewToggle, true, self.dock)
     local minimumContentHeight = showEmpty and EMPTY_HEIGHT or layout.rowHeight
     self.minimumHeight = 2 * INSET + minimumContentHeight + (questCount > 1 and pagedFooter or simpleFooter)
     local dockWidth = self.dockWidth
@@ -820,7 +825,7 @@ function tracker:Render(quests, visible, global)
     self.renderVisible = visible
     visible = visible and self.modeFade ~= 0
     panel:SetAlpha(settings.opacity / 100 * (self.modeFade or 1))
-    for _, grip in ipairs(self.resizeGrips) do grip:SetHidden(not visible or GeurtsWoodlandPanelLayout:IsLocked()) end
+    for _, grip in ipairs(self.resizeGrips) do grip:SetHidden(not visible or hud.panelLayout:IsLocked()) end
     panel:SetHidden(not visible)
     if tooltipRow and self.tooltipRow == tooltipRow then
         if settings.showQuestHoverDetails and visible and tooltipRow.quest and tooltipRow.quest.id == tooltipQuestId
@@ -879,10 +884,8 @@ function tracker:Refresh()
     self:SyncCompassMarkerColors(quests)
     self:SyncWorldMap()
     self:Render(quests, (enabled or mode) and self.hudVisible, global)
-    if FOCUSED_QUEST_TRACKER_FRAGMENT then
-        FOCUSED_QUEST_TRACKER_FRAGMENT:SetHiddenForReason(NAME,
-            mode or enabled and #quests > 0 and self.settings.hideStockQuestTracker, 0, 0)
-    end
+    FOCUSED_QUEST_TRACKER_FRAGMENT:SetHiddenForReason(NAME,
+        mode or enabled and #quests > 0 and self.settings.hideStockQuestTracker, 0, 0)
 end
 
 function tracker:SetHUDState(hasCharacter, visible)
@@ -924,13 +927,14 @@ function tracker:RegisterEvents()
         self:QueueRefresh()
     end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_INTERFACE_SETTING_CHANGED, function(_, settingType, settingId)
-        if not self.hasCharacter or not self.settings.enabled or settingType ~= SETTING_TYPE_UI then return end
+        if not self.hasCharacter or not self.settings.enabled then return end
         local questModeChanged = settingId == UI_SETTING_COMPASS_ACTIVE_QUESTS
             and tonumber(GetSetting(SETTING_TYPE_UI, UI_SETTING_COMPASS_ACTIVE_QUESTS)) ~= COMPASS_ACTIVE_QUESTS_CHOICE_ON
         local offersReenabled = settingId == UI_SETTING_COMPASS_QUEST_GIVERS and self.filterWorldMap
             and GetSetting_Bool(settingType, settingId)
         if questModeChanged or offersReenabled then self:QueueRefresh() end
     end)
+    EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_INTERFACE_SETTING_CHANGED, REGISTER_FILTER_SETTING_SYSTEM_TYPE, SETTING_TYPE_UI)
     FOCUSED_QUEST_TRACKER:RegisterCallback("QuestTrackerAssistStateChanged", function() self:QueueRefresh() end)
     FOCUSED_QUEST_TRACKER:RegisterCallback("QuestTrackerTrackingStateChanged", function() self:QueueRefresh() end)
     C_MAP_HANDLERS:RegisterCallback("RefreshedSingleQuestPins", function(index)
@@ -953,15 +957,11 @@ function tracker:RegisterEvents()
         local pinType, tag = pin:GetPinTypeAndTag()
         self:SyncWorldMapPinVisibility(pin, pinType, tag)
     end)
-    if WORLD_MAP_QUEST_BREADCRUMBS then
-        WORLD_MAP_QUEST_BREADCRUMBS:RegisterCallback("QuestAvailable", function() self:QueueRefresh() end)
-    end
-    if WORLD_MAP_MANAGER then
-        SecurePostHook(WORLD_MAP_MANAGER, "RefreshSuggestionPins", function() self:SyncWorldMap() end)
-    end
+    WORLD_MAP_QUEST_BREADCRUMBS:RegisterCallback("QuestAvailable", function() self:QueueRefresh() end)
+    SecurePostHook(WORLD_MAP_MANAGER, "RefreshSuggestionPins", function() self:SyncWorldMap() end)
 end
 
-function tracker:Initialize(parent, settings, style)
+function tracker:Initialize(parent, settings, style, expand)
     self.parent, self.settings, self.style = parent, settings, style
     self.hasCharacter, self.hudVisible = false, false
     self.page, self.overrides, self.hiddenQuests, self.hiddenMapPins = 1, {}, {}, {}
@@ -1022,6 +1022,10 @@ function tracker:Initialize(parent, settings, style)
         settings.questTrackerView = settings.questTrackerView == "all" and (self.previousQuestView or "focused") or "all"
         self:Refresh()
     end, {rounded = true, stretch = true})
+    self.expand, self.expandLabel = style.Button(panel, 74, FOOTER_BUTTON_HEIGHT, 0, 0, expand, {rounded = true})
+    self.expand:ClearAnchors()
+    self.expand:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, -INSET, -INSET)
+    self.expand:SetHidden(true)
     self.resizeGrips = {
         self:CreateResizeGrip(TOPLEFT, -1, -1), self:CreateResizeGrip(TOPRIGHT, 1, -1),
         self:CreateResizeGrip(BOTTOMLEFT, -1, 1), self:CreateResizeGrip(BOTTOMRIGHT, 1, 1),

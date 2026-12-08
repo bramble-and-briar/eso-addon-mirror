@@ -6,7 +6,7 @@ if _G[LIB_NAME] then return end
 
 local lib = {
     name = LIB_NAME,
-    version = 110,
+    version = 120,
 }
 _G[LIB_NAME] = lib
 

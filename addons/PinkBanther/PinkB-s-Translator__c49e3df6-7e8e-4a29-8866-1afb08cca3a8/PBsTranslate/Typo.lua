@@ -44,7 +44,8 @@ local DIRECT_TYPOS = {
 	taht = "that", htat = "that", waht = "what", whta = "what", hwta = "what",
 	wiht = "with", wtih = "with", form = nil, -- never override real word "form"
 	tnak = "tank", takn = "tank", tamk = "tank",
-	helar = "healer", healre = "healer", haeler = "healer", heler = "healer", hesler = "healer",
+	helar = "healer", healre = "healer", haeler = "healer", heler = "healer", hesler = "healer", heeler = "healer",
+	bos = "boss", geer = "gear", delya = "delay", repiar = "repair", wiat = "wait",
 	sory = "sorry", srry = "sorry", sorrry = "sorry",
 	thnaks = "thanks", thnks = "thanks", tahnks = "thanks", thankss = "thanks",
 	plase = "please", plese = "please", pelaes = "please", pleae = "please",

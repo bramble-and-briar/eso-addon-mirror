@@ -78,7 +78,7 @@
     "CombatAlerts"
   ],
   "download_url": "https://www.esoui.com/downloads/dl1855/",
-  "fingerprint": "c5355978faa3cdff9a97fa38823b12b76268b00fa19892a07a93c97a6397cafa",
+  "fingerprint": "6a97ed4405c9c3017f76527660b7c1899786ac0650c5a373835b5b20bf0af19f",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw7044.png",
     "https://cdn-eso.mmoui.com/preview/pvw7048.png",
@@ -93,11 +93,11 @@
   "source_id": "1855",
   "source_url": "https://www.esoui.com/downloads/info1855-CodesCombatAlerts.html",
   "stats": {
-    "downloads": 4769829,
-    "favorites": 719,
-    "monthly_downloads": 63266
+    "downloads": 4783558,
+    "favorites": 721,
+    "monthly_downloads": 56173
   },
   "title": "Code's Combat Alerts",
-  "updated_at": 1795533403000,
-  "version": "2.7.3"
+  "updated_at": 1796738467000,
+  "version": "2.7.4"
 }

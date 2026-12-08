@@ -1000,6 +1000,28 @@ local function DrawDetails(dd)
         end
     end
 
+    -- 1.0.51: stuns, break frees and synergies (saved fights from before 1.0.51 have none).
+    if dd.cc ~= nil then
+        local function PerMinute(n) return { string.format("%.1f", n / (seconds / 60)), T.SUB } end
+        Sub("Stuns and synergies", "How often you were stunned or knocked down, how often you broke free, and the synergies you took. A stun that lands several times in the same second counts once.")
+        Heads("Count", "A minute", nil)
+        Row("Stunned or knocked down", { tostring(dd.cc), T.TEXT }, PerMinute(dd.cc), nil,
+            "Stuns, knockbacks and knockdowns, fears, levitates and charms on you, each counted once.")
+        Row("Broke free", { tostring(dd.breaks), T.TEXT }, PerMinute(dd.breaks), nil,
+            "Your Break Free presses (also the ones that got you out just as the stun ended).")
+        local sat = dd.cc - dd.breaks
+        if sat > 0 then
+            Note(string.format("%d you didn't break: waited it out, were immune, or it could not be broken.", sat))
+        end
+        local total = 0
+        for _, entry in ipairs(dd.synergies) do total = total + entry.n end
+        Row("Synergies taken", { tostring(total), T.TEXT }, PerMinute(total), nil,
+            "Synergies you took, by the game's name for each. A synergy that hits or heals several times counts once.")
+        for _, entry in ipairs(dd.synergies) do
+            Row("    " .. entry.name, { tostring(entry.n), T.TEXT }, PerMinute(entry.n))
+        end
+    end
+
     if #dd.sets > 0 then
         Sub("Your sets", "The sets you wore, read from your gear. Each buff or debuff with the set's name is tracked: on the boss (or the enemy under your crosshair), on you, and on your group.")
         Heads("On target", "On you", "On group")

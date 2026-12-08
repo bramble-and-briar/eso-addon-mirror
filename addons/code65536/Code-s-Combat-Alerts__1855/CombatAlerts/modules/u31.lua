@@ -76,7 +76,7 @@ function Module:ProcessCombatEvents( result, isError, abilityName, abilityGraphi
 	elseif (result == ACTION_RESULT_BEGIN and abilityId == DATA.gaze and hitValue < 2000) then
 		local _, name = LCA.IdentifyGroupUnitIdWithRole(targetUnitId, true)
 		CA1.Alert(LCA.GetAbilityName(abilityId), name, 0x6633FFFF, SOUNDS.CHAMPION_POINTS_COMMITTED, 1500)
-	elseif (result == ACTION_RESULT_BEGIN and abilityId == DATA.mending and hitValue < 2000 and GetUnitName("boss1") ~= "") then
+	elseif (result == ACTION_RESULT_BEGIN and abilityId == DATA.mending and hitValue < 2000 and DoesUnitExist("boss1")) then
 		CA1.Alert(GetString(SI_BINDING_NAME_SPECIAL_MOVE_INTERRUPT), LCA.GetAbilityName(abilityId), 0x00CC00FF, SOUNDS.CHAMPION_POINTS_COMMITTED, 1500)
 	elseif (targetType == COMBAT_UNIT_TYPE_PLAYER and DATA.stacks[abilityId] and LCA.isVet) then
 		local stacks

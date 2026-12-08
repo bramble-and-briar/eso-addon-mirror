@@ -63,7 +63,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [SencheGuild](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Somatariel/SencheGuild__3710) | Somatariel | PC / Mac | 1.0 |
 | [Separate Guild Trader Name Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/maximoz/Separate-Guild-Trader-Name-Display__2944) | maximoz | PC / Mac | 1.3 |
 | [Servant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zelenin/Servant__3200) | zelenin | PC / Mac | 0.2.3 |
-| [Server Info Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Server-Info-Display__4295) | sshogrin | PC / Mac | 1.2.2 |
+| [Server Info Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Server-Info-Display__4295) | sshogrin | PC / Mac | 1.2.3 |
 | [Session Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Session-Timer__2259) | Rhyono | PC / Mac | 1.11 |
 | [Set Collection Marker (Sticker Book)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/Set-Collection-Marker-Sticker-Book__2804) | Kyzeragon | PC / Mac | 3.0.0 |
 | [Set Container Collector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FirewoodDoge/Set-Container-Collector__4652) | FirewoodDoge | PC / Mac | 1.0.1 |
@@ -105,7 +105,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Shissu's LUA Memory](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shissu/Shissu-s-LUA-Memory__883) | Shissu | PC / Mac | 2.0.1.9 |
 | [Shissu's Teleporter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shissu/Shissu-s-Teleporter__2832) | Shissu | PC / Mac | 1.6.2 |
 | [Sho's Build Exporter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Sho-s-Build-Exporter__5113) | sshogrin | PC / Mac | 1.0.2 |
-| [Sho's CKResearch Icons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Sho-s-CKResearch-Icons__5155) | sshogrin | PC / Mac | 1.0.0 |
+| [Sho's CKResearch Icons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Sho-s-CKResearch-Icons__5155) | sshogrin | PC / Mac | 1.0.1 |
 | [Sho's PvP Banker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Sho-s-PvP-Banker__4809) | sshogrin | PC / Mac | 1.0.1 |
 | [ShogrinUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/ShogrinUI__8e6dc008-7b2f-4d55-8a1b-3ee825b1de0f) | sshogrin | Console | — |
 | [ShogrinUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/ShogrinUI__3527) | sshogrin | PC / Mac | 1.1.7 |
@@ -249,7 +249,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [SmartGear - Intelligent Gear Advisor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Negifis/SmartGear---Intelligent-Gear-Advisor__4478) | Negifis | PC / Mac | 1.1.1 |
 | [SmartPickpocket](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VotMyID/SmartPickpocket__4895) | VotMyID | PC / Mac | 0.2.0 |
 | [SmartPricer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LimPack/SmartPricer__4562) | LimPack | PC / Mac | 1.1 |
-| [SMC Guild Halls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/SMC-Guild-Halls__3587) | sshogrin | PC / Mac | 1.0.4 |
+| [SMC Guild Halls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/SMC-Guild-Halls__3587) | sshogrin | PC / Mac | 1.0.5 |
 | [Snake](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tmp/Snake__4038) | tmp | PC / Mac | 1.2 |
 | [Snake Icons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ZweiFass4/Snake-Icons__4343) | ZweiFass4 | PC / Mac | 1.0 |
 | [SnapShot](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ObserverTim/SnapShot__2254) | ObserverTim | PC / Mac | 3.3.5 |

@@ -314,7 +314,7 @@ function HopperWatch:GetRecordRow(record)
             GT.Report:RefreshIfShown()
         end }
     end
-    for _, item in ipairs(GT.Report.ContactItems(record.name, { noRemove = true })) do actions[#actions + 1] = item end
+    for _, item in ipairs(GT.Report.ContactItems(record.name, { noRemove = true, guildId = record.guildId })) do actions[#actions + 1] = item end
     return GT.Report.AddMenu({
         cells = cells,
         sortKeys = { [4] = record.leaveTs - record.joinTs, [5] = -record.leaveTs },

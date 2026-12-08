@@ -179,7 +179,7 @@ HE.SEALS = {
 local function allianceIcon(alliance)
     for _, fn in ipairs({ "GetLargeAllianceSymbolIcon", "GetAllianceSymbolIcon", "ZO_GetAllianceSymbolIcon" }) do
         local f = _G[fn]
-        if f then local ok, path = pcall(f, alliance); if ok and path and path ~= "" then return path end end
+        if f then local path = f(alliance); if path and path ~= "" then return path end end
     end
 end
 local PIN = "EsoUI/Art/Icons/ServiceMapPins/servicePin_"

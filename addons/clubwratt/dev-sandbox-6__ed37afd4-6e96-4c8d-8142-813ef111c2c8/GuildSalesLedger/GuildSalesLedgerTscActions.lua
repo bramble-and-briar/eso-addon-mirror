@@ -255,25 +255,6 @@ function Tsc.OfLink(itemLink, quality)
     return exact, whole, fromCopy
 end
 
----The one date of TSC's figures the Ledger knows: when its copy was taken, where the figures are the
----copy's. TSC says no date of its data that holds (LiveDate), and the game's catalog, which has its
----release dates, is private on the console: so with TSC on there is none. (The owner, 2026-12-07 01:34:
----"All the TSC price tooltips say (348 d) btw". Through 0.37.1 this was TSC's referenceDate while it
----was on, else the copy's, which held the same referenceDate: every line said "(348 d)".)
----@return number|nil
-function Tsc.DataDate()
-    if LiveTable() then
-        return nil
-    end
-    local held = Tsc.Copy()
-    return held and held.at > 0 and held.at or nil
-end
-
----@return integer|nil days since the copy the figures are of was taken (the tooltip's TSC Price line); nil with TSC on
-function Tsc.AgeDays()
-    return TscUtils.AgeDays(Tsc.DataDate(), GetTimeStamp())
-end
-
 -- ---------------------------------------------------------------- copying, a slice a job
 
 ---@return integer the day a stamp falls on (the daily pass's day)
@@ -365,13 +346,10 @@ local function Later(ms)
     end
 end
 
----@return boolean open, string why  the daily pass's gate (DailyActions), or the conversion's quiet moment where that file is not loaded
+---@return boolean open, string why  the daily pass's gate (DailyActions)
 local function Gate()
     if GSL.Daily and GSL.Daily.Gate then
         return GSL.Daily.Gate()
-    end
-    if GSL.Convert and GSL.Convert.Quiet then
-        return GSL.Convert.Quiet()
     end
     return false, "the gate is not loaded"
 end

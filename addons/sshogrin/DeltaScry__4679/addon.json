@@ -18,7 +18,7 @@
     "DeltaScry"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4679/",
-  "fingerprint": "bb6ccfd3ce5a4326a5f8ecaaa9669d74ebc4d16c4219ca1b94732d62315f919b",
+  "fingerprint": "8a618e4cd9a747ce7b4b9a89e6bce1ce410d3cd0fdfd5883c66f8a85e27a5fbc",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16556.png",
     "https://cdn-eso.mmoui.com/preview/pvw16555.png",
@@ -32,11 +32,11 @@
   "source_id": "4679",
   "source_url": "https://www.esoui.com/downloads/info4679-DeltaScry.html",
   "stats": {
-    "downloads": 187,
+    "downloads": 222,
     "favorites": 2,
-    "monthly_downloads": 24
+    "monthly_downloads": 53
   },
   "title": "DeltaScry",
-  "updated_at": 1796331046000,
-  "version": "1.1.0"
+  "updated_at": 1796741690000,
+  "version": "1.1.2"
 }

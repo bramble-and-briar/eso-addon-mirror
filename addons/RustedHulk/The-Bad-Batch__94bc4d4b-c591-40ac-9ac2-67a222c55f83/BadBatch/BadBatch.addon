@@ -1,8 +1,8 @@
 ## Title: The Bad Batch
 ## Description: Cyrodiil PvP tools for console: Alerts (break free, dodge roll, enemy Negate and Corrosive, potion and food reminders), Crown Beam (a beam or large crown on your group leader) and K:D Counter (your group's kills, deaths and ratio), with its own menu under Campaigns.
 ## Author: RustedHulk
-## Version: 0.5.0
-## AddOnVersion: 500
+## Version: 0.5.2
+## AddOnVersion: 502
 ## APIVersion: 101051 101052
 ## OptionalDependsOn: LibHarvensAddonSettings LibVotans
 ## SavedVariables: BadBatch_SV PvPAlerts_SV CrownBeam_SV KDCounter_SV

@@ -6,11 +6,11 @@
 
 ## Title: |c2046e5Sho's CKResearch Icons|r
 ## Author: |c2046e5sshogrin|r
-## Version: 1.0.0
-## AddOnVersion: 10000
+## Version: 1.0.1
+## AddOnVersion: 10001
 ## APIVersion: 101051 101052
-## DependsOn: LibCharacterKnowledge>=301000
-## OptionalDependsOn: LibAddonMenu-2.0>=43 LibMultiAccountCollectibles
+## DependsOn: LibCharacterKnowledge>=301000 LibAddonMenu-2.0>=43
+## OptionalDependsOn: LibMultiAccountCollectibles
 ## SavedVariables: ShosCKResearchIconsVars
 
 ShosCKResearchIcons.lua

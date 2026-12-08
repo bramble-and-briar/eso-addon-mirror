@@ -2,8 +2,8 @@
 --
 -- Typing a slash command on a console means opening the chat keyboard, so everything a command
 -- does has a row here: open the Market and the scans, read history now, export the log, forget.
--- The Status row also says which trader scans are kept. One setting is left on it, Preview at a
--- trader: every other is fixed in the code (GSL.Fixed).
+-- The Status row also says which trader scans are kept. Two settings are left on it, Preview at a
+-- trader and Scan on arrival (ScanActions): every other is fixed in the code (GSL.Fixed).
 local GSL = GuildSalesLedger
 local Store = GSL.Store
 local Query = GSL.Query
@@ -170,6 +170,12 @@ function Settings.Initialize()
     -- Preview at a trader (the design of 2026-12-06): off by default, so that with it off the
     -- Market at a trader is as it was through 0.33.0, with no Preview there. The owner turned it on.
     Check("Preview at a trader", "previewAtTrader", "With the Market table up inside a guild trader's screen, Preview (the left stick's click, as elsewhere) on a row the game can show in 3D shows it there, in the trader's own scene: no screen is opened over the trader, so the visit goes on. Back returns to the table on the same row. Not while a scan turns the trader's pages. Needs Preview Anywhere, as Preview does everywhere. Off: no Preview at a trader.")
+    -- Scan on arrival (ScanActions, ArriveAtTrader; the plan of 2026-12-07, chunk 3): on by default. James,
+    -- 2026-12-07: "when I click on a trader, I think we want to open our own market and start a scan automatically".
+    Add({ type = LAS.ST_CHECKBOX, label = "Scan on arrival",
+        tooltip = "On: talking to a guild trader of a guild you are not in puts the Market up over the trader and scans the store by itself, newest first, the Market saying when that trader was last scanned (Never scanned, Last scanned 12 min ago). Back leaves the Market and the scan for the trader's own screen, on the page the scan was reading. Filters left on the Browse tab are cleared first, as its Reset Search does. Not at a banker, nor at a trader of your own guilds; and where add-on memory is too full for a scan, the Market says so instead. Off: a scan begins only on Scan Trader.",
+        getFunction = function() return S().autoScan ~= false end,
+        setFunction = function(value) S().autoScan = value and true or false end })
     Button("FORGET TRADER SCANS", "Forget", "Drop every trader scan of this megaserver. Press twice.", function() Alert(Scan.ForgetPressed()) end)
     Button("EXPORT LOG", "Export", "Send the buffered log to the LibConsoleLogger receiver.", function() GSL.Export() end)
     Button("FORGET ALL SALES", "Forget", "Drop every sale and item of this megaserver from the ledger, and every listing seen to go from a trader. Press twice.", ForgetPressed)

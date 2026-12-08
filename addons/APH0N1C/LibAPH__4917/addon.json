@@ -8,8 +8,8 @@
   "category_id": "53",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4917",
@@ -18,7 +18,7 @@
     "LibAPH"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4917/",
-  "fingerprint": "22431e78a573e16340ac2bef48f433df9565f402a21ce592647b63e400df4f25",
+  "fingerprint": "2bd160dfb2bcb29d0fb5d225a609e6c3e7bee1fadf1245c2757f7d035c5794f6",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,9 +26,9 @@
   "source_id": "4917",
   "source_url": "https://www.esoui.com/downloads/info4917-LibAPH.html",
   "stats": {
-    "downloads": 424,
-    "favorites": 3,
-    "monthly_downloads": 390
+    "downloads": 1186,
+    "favorites": 4,
+    "monthly_downloads": 343
   },
   "title": "LibAPH",
   "updated_at": 1792259369000,

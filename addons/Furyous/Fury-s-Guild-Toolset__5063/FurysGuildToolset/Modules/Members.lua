@@ -549,7 +549,10 @@ function Members:GetMemberRow(m)
     }, "\n")
     -- Offline members are drawn a bit faded so the ones online now stand out.
     local row = { cells = cells, tooltip = tooltip, faded = not m.online }
-    if m.name == GetDisplayName() then return row end
+    -- 2026.12.07.02 (Albert): your own row gets the items that work on yourself (Copy, Bank report).
+    if m.name == GetDisplayName() then
+        return GT.Report.AddMenu(row, GT.Report.ContactItems(m.name, { guildId = m.guildId }))
+    end
     return GT.Report.AddMenu(row, self:MemberItems(m, false))
 end
 
@@ -700,7 +703,7 @@ function Members:MemberItems(m, inactive)
         Add(GT.Report.TravelItem(m.name))
         Add(GT.Report.HouseItem(m.name))
     else
-        for _, item in ipairs(GT.Report.ContactItems(m.name, { noRemove = true })) do Add(item) end
+        for _, item in ipairs(GT.Report.ContactItems(m.name, { noRemove = true, guildId = m.guildId })) do Add(item) end
         Add({ label = "Whisper the contact text", fn = function() A.Warn(m.name, subject, text, "whisper") end })
         Add({ label = "Mail the contact text", fn = function() A.Warn(m.name, subject, text, "mail") end })
         if #GT.Raffle:GiftRaffles() > 0 then

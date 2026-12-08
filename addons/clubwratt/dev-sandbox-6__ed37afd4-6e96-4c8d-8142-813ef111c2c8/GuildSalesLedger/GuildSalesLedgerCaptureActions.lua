@@ -132,6 +132,11 @@ local function ReadSlice(guildId)
         if key and me ~= "" and buyer ~= nil and CaptureUtils.Account(buyer) == me then
             GSL.Count("ownPurchasesLeftOut")
             key = nil
+            -- Still no sale in the ledger; but his purchase, into his journal of his own trades (gsl-trades, card 4): by its
+            -- event id, so one read again is taken once, and one caught live at the trader is that one (TradesActions).
+            if GSL.Trades and (quantity or 0) > 0 and (price or 0) > 0 and (time or 0) >= GetTimeStamp() - GSL.TradesUtils.KEEP_DAYS * 86400 then
+                GSL.SafeCall("TradesOwnPurchase", GSL.Trades.HistoryPurchase, guildId, eventId, link, quantity, price, time)
+            end
         end
         if key and (quantity or 0) > 0 and (price or 0) > 0 and (time or 0) >= cutoff then
             -- An item the ledger holds under the link's own key is that item, and the game is not
@@ -145,9 +150,21 @@ local function ReadSlice(guildId)
                 item = Store.AddItem(key, GetItemLinkDisplayQuality(link) or 0, Item.NameOfLink(link))
             end
             local flag = (me ~= "" and CaptureUtils.Account(seller) == me) and 1 or 0
+            local listedAt, fair = nil, nil
             if flag == 1 and GSL.Listed then
-                -- The player's own sale: the listing it was is gone from that guild's store.
-                GSL.SafeCall("ListedOwnSale", GSL.Listed.OnOwnSale, guildId, key, quantity, price, time)
+                -- The player's own sale: the listing it was is gone from that guild's store. When that listing was put
+                -- up and the Fair Price it was posted with, where it was one kept, go with the sale into the journal.
+                local ok
+                ok, listedAt, fair = GSL.SafeCall("ListedOwnSale", GSL.Listed.OnOwnSale, guildId, key, quantity, price, time)
+                if not ok then
+                    listedAt, fair = nil, nil       -- (SafeCall answers false and the error: no figure of it)
+                end
+            end
+            if flag == 1 and GSL.Trades then
+                -- And into his journal of his own trades, by its event id: a sale read again is taken once there.
+                -- Named from the ledger's item list (no lookup by link).
+                local _key, quality, name = Store.Item(item)
+                GSL.SafeCall("TradesOwnSale", GSL.Trades.OwnSale, guildId, eventId, key, quantity, price, time, quality, name, fair, listedAt)
             end
             -- Written in the packed form (the storage rework), and counted as it reads back.
             local record, said = StoreUtils.EncodePackedSale(item, quantity, price, time, flag)
@@ -230,6 +247,7 @@ local function Step()
     if not guildId then
         EVENT_MANAGER:UnregisterForUpdate(UPDATE_NAME)
         stepping = false
+        Capture.WentIdle()
         return
     end
     local used = GSL.PoolMb()
@@ -350,6 +368,7 @@ FetchNext = function()
     local guildId = table.remove(fetch.queue, 1)
     if not guildId then
         fetch.state = "last fetch finished"
+        Capture.WentIdle()
         return
     end
     local now = GetTimeStamp()
@@ -428,6 +447,18 @@ end
 local function OnPlayerActivated()
     readyAtMs = NowMs() + SETTLE_MS
     zo_callLater(GSL.Guard("CaptureSettled", OnSettled), SETTLE_MS)
+end
+
+---@return boolean idle the arrival has settled, no guild's history waits to be read and no fetch is under way
+function Capture.Idle()
+    return settledOnce and readyAtMs ~= nil and NowMs() >= readyAtMs and next(dirty) == nil and fetch.current == nil and #fetch.queue == 0
+end
+
+---Nothing is left to read or fetch: the journal's backfill (BackfillActions), which walks only then, is told.
+function Capture.WentIdle()
+    if GSL.Backfill and Capture.Idle() then
+        GSL.SafeCall("BackfillKick", GSL.Backfill.Kick)
+    end
 end
 
 ---Read what the game holds now and, where an add-on may, ask it for more (the settings button).

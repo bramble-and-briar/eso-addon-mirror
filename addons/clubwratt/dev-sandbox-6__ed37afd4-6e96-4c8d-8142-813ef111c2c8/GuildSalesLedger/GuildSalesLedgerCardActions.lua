@@ -305,6 +305,113 @@ function Card.OfTraderRow()
     end
 end
 
+---The Market from the item under the cursor on a trader's Sell tab (0.50.0; James, 2026-12-07: "when I'm going to list
+---items via my trader, I want to be able to search our market listings and past sales and stuff ... Right now, if I
+---hold square, it searches the trader for that item, but if the trader doesn't have that item, then I have nothing to
+---anchor on and actually search our market from. ... Straight from the item that I'm hovered over and I'm planning on
+---selling, I want to be able to do that, regardless of whether or not the trader has an item that I can launch our
+---market off of."): the item's listings over every scan, in the table inside the trader's screen, up over the Sell tab
+---(Table.OpenAtTrader's OwnList). Back from the item is the Market, Back from there the Sell tab with the cursor where
+---it was. Where the table cannot go up there, the item's card in a dialog.
+function Card.OfSellItem()
+    local sell = rawget(_G, "GAMEPAD_TRADING_HOUSE_SELL")
+    local data = type(sell) == "table" and type(sell.itemList) == "table" and sell.itemList:GetTargetData() or nil
+    local link = nil
+    if data then
+        local bag, index = ZO_Inventory_GetBagAndIndex(data)
+        link = bag and index and GetItemLink(bag, index) or nil
+    end
+    Card.OnOwnItem(link, "Sell")
+end
+
+---The Market on one item of his, from a tab of the trader's that is his own (Sell: his bag; Listings: his listings up),
+---the same for both: the item's listings over every scan in the table up over the tab (Table.OpenAtTrader's OwnList),
+---Back from the item the Market, Back from there the tab with the cursor where it was; where the table cannot go up
+---there, the item's card in a dialog.
+---@param link string|nil
+---@param tab string "Sell", "Listings": for the log
+function Card.OnOwnItem(link, tab)
+    local key = type(link) == "string" and link ~= "" and StoreUtils.KeyOfLink(link) or nil
+    GSL.Log("where listed: the button on the %s tab at %d ms, on %s", tab, GetGameTimeMilliseconds(), key and tostring(link) or "no item")
+    if not key then
+        return
+    end
+    GSL.Count(tab == "Sell" and "sellLookups" or "listingsLookups")
+    if GSL.Fixed.wideScreen and GSL.Table and GSL.Table.OpenAtTrader then
+        local opened, why = GSL.Table.OpenAtTrader({ key = key, quality = GetItemLinkDisplayQuality(link) or 1, name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(link)),
+            gear = GSL.Finder and GSL.Finder.GearOfLink(link) or nil })
+        if opened then
+            return
+        end
+        GSL.Log("where listed: the table did not go up over the %s tab (%s): the item's card instead", tab, tostring(why))
+    end
+    Card.Show(link)
+end
+
+---The Market from his own listing under the cursor on a trader's Listings tab (gsl-ux2; James, 2026-12-08 about 02:45:
+---"When I'm looking at my current listings on a trader, like the ones that I'm actually selling, I want you to put the
+---hold triangle button so that I can access the market (the same as when I'm trying to sell things from my inventory,
+---and I can just pop it open). If I'm browsing the current listings that I have in some trader, it should have the same
+---options without me needing to search the store and then do it."): the listing's item, as from the Sell tab. The
+---list's entries are the posted items' data, their link in `itemLink` (tradinghouse_listings_gamepad.lua:91-119, the
+---game's own Search From Item reads it so, :159-169).
+function Card.OfListingItem()
+    local tab = rawget(_G, "GAMEPAD_TRADING_HOUSE_LISTINGS")
+    local data = type(tab) == "table" and type(tab.itemList) == "table" and tab.itemList:GetTargetData() or nil
+    Card.OnOwnItem(type(data) == "table" and data.itemLink or nil, "Listings")
+end
+
+---The button on a tab of his own (the Sell tab's, 0.50.0; the Listings tab's, gsl-ux2), on that tab's own keybind group,
+---once, as Scan Trader goes on the Browse tab's (ScanActions): the game makes the tabs at the first trader opened, so this
+---is tried at load and again as a trader's screen shows. Market on the hold of the third button
+---(Scan.TraderKeybinds().ledger, UI_SHORTCUT_QUINARY): the game's own buttons on those tabs are Create Listing and
+---Search From Item on the Sell tab (tradinghouse_sell_gamepad.lua:160-203), Remove, Search From Item, the sort and, with
+---more than one trading guild, Guild on the third button pressed on the Listings tab (tradinghouse_listings_gamepad.lua:
+---139-189, tradinghouse_templates_gamepad.lua:44-56); none holds it.
+---@param global string the tab object's global name
+---@param words string the tab, for the log
+---@param callback function
+---@return string|nil what became of it; nil: the game has not made the tab yet
+local function AddTabButton(global, words, callback)
+    local tab = rawget(_G, global)
+    local group = type(tab) == "table" and tab.keybindStripDescriptor or nil
+    if type(group) ~= "table" or type(tab.itemList) ~= "table" then
+        return nil
+    end
+    local keybind = GSL.Scan.TraderKeybinds().ledger
+    for _, descriptor in ipairs(group) do
+        if descriptor.keybind == keybind then
+            return keybind .. " is taken on the " .. words .. " tab"
+        end
+    end
+    local onStrip = KEYBIND_STRIP.HasKeybindButtonGroup and KEYBIND_STRIP:HasKeybindButtonGroup(group)
+    if onStrip then
+        KEYBIND_STRIP:RemoveKeybindButtonGroup(group)
+    end
+    group[#group + 1] = { name = "Market", keybind = keybind, alignment = KEYBIND_STRIP_ALIGN_LEFT, callback = callback,
+        visible = function() return tab.itemList:GetTargetData() ~= nil end }
+    if onStrip then
+        KEYBIND_STRIP:AddKeybindButtonGroup(group)
+    end
+    return "Market put on the " .. words .. " tab (" .. keybind .. ")"
+end
+local tabButtons = {}       -- global -> what became of its button, once there is a tab
+local TABS = {
+    { "GAMEPAD_TRADING_HOUSE_SELL", "Sell", function() return GSL.Guard("CardOfSellItem", Card.OfSellItem) end },
+    { "GAMEPAD_TRADING_HOUSE_LISTINGS", "Listings", function() return GSL.Guard("CardOfListingItem", Card.OfListingItem) end },
+}
+---@return string[] what became of each button newly put on
+local function AddTabButtons()
+    local said = {}
+    for _, one in ipairs(TABS) do
+        if not tabButtons[one[1]] then
+            tabButtons[one[1]] = AddTabButton(one[1], one[2], one[3]())
+            said[#said + 1] = tabButtons[one[1]]
+        end
+    end
+    return said
+end
+
 function Card.Initialize()
     if not (rawget(_G, "ZO_Dialogs_RegisterCustomDialog") and rawget(_G, "GAMEPAD_DIALOGS")) then
         return
@@ -338,6 +445,21 @@ function Card.Initialize()
     })
     if not (added and #added > 0) then
         GSL.Log("where listed: the button at a trader: not added (taken already, or the results are not hooked)")
+    end
+    -- On the Sell and Listings tabs: the Market from the item about to be listed (OfSellItem) or listed (OfListingItem).
+    local said = AddTabButtons()
+    local scene = rawget(_G, "TRADING_HOUSE_GAMEPAD_SCENE")
+    if #said < #TABS and scene and scene.RegisterCallback then
+        scene:RegisterCallback("StateChange", GSL.Guard("CardTabButtons", function(_oldState, newState)
+            if newState == SCENE_SHOWING then
+                for _, words in ipairs(AddTabButtons()) do
+                    GSL.Log("where listed: %s, its tab made by the game at the first trader opened", words)
+                end
+            end
+        end))
+    end
+    for _, words in ipairs(said) do
+        GSL.Log("where listed: %s", words)
     end
 end
 

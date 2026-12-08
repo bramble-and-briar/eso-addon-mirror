@@ -18,7 +18,7 @@
     "GuildWeeklyReport"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5147/",
-  "fingerprint": "04a777ed7d2fb985eb0d7270f086a402e0c7c565c2077c24665f642bb9be2d67",
+  "fingerprint": "47624d0f6dd06d683664332e20f72f586a7f0206e441cd7e197938ac975f0067",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18981.png",
     "https://cdn-eso.mmoui.com/preview/pvw18982.png",
@@ -31,11 +31,11 @@
   "source_id": "5147",
   "source_url": "https://www.esoui.com/downloads/info5147-GuildWeeklyReport.html",
   "stats": {
-    "downloads": 10,
-    "favorites": 0,
-    "monthly_downloads": 7
+    "downloads": 37,
+    "favorites": 1,
+    "monthly_downloads": 37
   },
   "title": "Guild Weekly Report",
-  "updated_at": 1796138595000,
-  "version": "1.1.0"
+  "updated_at": 1796719340000,
+  "version": "1.2.0"
 }

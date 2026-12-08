@@ -3,6 +3,9 @@
 -- Mobitor forced me to do this..
 -- Creds to @Geldis and @Mobitor
 -----------------------------------------------------
+AnimatedActionBarPlus = AnimatedActionBarPlus or {}
+local AABP = AnimatedActionBarPlus
+
 local ADDON_NAME = "AnimatedActionBarPlus"
 local EM         = EVENT_MANAGER
 local WM         = WINDOW_MANAGER
@@ -20,7 +23,7 @@ local AAB_COLORS = {
     trace    = "9a7fd6",  -- violett für /aab track
 }
 
-local ADDON_VERSION = "2.5.0"
+AABP.version = "2.5.0"
 
 -- werte dürfen auch negativ sein, die engine mag das aber nicht überall.
 -- deshalb erst beim benutzen abfangen
@@ -298,7 +301,7 @@ function KbLook.ApplyBarLayout()
         if comp.SetShowBindingText then comp:SetShowBindingText(true) end
     end
 
-    local qs = ZO_ActionBar_GetButton(GetCurrentQuickslot and GetCurrentQuickslot() or QUICKSLOT_INDEX, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
+    local qs = ZO_ActionBar_GetButton(GetCurrentQuickslot(), HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
     if qs and qs.slot then
         qs.slot:ClearAnchors()
         local hasComp = comp and DoesUnitExist("companion") and HasActiveCompanion()
@@ -366,17 +369,17 @@ function KbLook.Refresh()
     for slotNum = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, ULT_SLOT_INDEX do
         local isUlt = slotNum == ULT_SLOT_INDEX
         local btn = ZO_ActionBar_GetButton(slotNum, active)
-        if btn and btn.ApplyStyle then
+        if btn then
             btn:ApplyStyle(ZO_GetPlatformTemplate(isUlt and "ZO_UltimateActionButton" or "ZO_ActionButton"))
-            if isUlt and btn.UpdateUltimateMeter then btn:UpdateUltimateMeter() end
+            if isUlt then btn:UpdateUltimateMeter() end
         end
         local bb = ZO_ActionBar_GetButton(slotNum, back)
-        if bb and bb.ApplyStyle then
+        if bb then
             bb:ApplyStyle(ZO_GetPlatformTemplate(isUlt and "ZO_ActionBarTimer_BackBarSlot_Ultimate" or "ZO_ActionBarTimer_BackBarSlot"))
         end
     end
-    local qs = ZO_ActionBar_GetButton(GetCurrentQuickslot and GetCurrentQuickslot() or QUICKSLOT_INDEX, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
-    if qs and qs.ApplyStyle then qs:ApplyStyle(ZO_GetPlatformTemplate("ZO_ActionButton")) end
+    local qs = ZO_ActionBar_GetButton(GetCurrentQuickslot(), HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
+    if qs then qs:ApplyStyle(ZO_GetPlatformTemplate("ZO_ActionButton")) end
     if KbLook.FabLoaded() then KbLook.RefreshFab() else KbLook.ApplyBarLayout() end
 end
 
@@ -414,9 +417,9 @@ local function RestoreVanillaUltShimmer()
     if not btn or not btn.slot then return end
     for _, name in ipairs(ULT_SHIMMER_CHILDREN) do
         local c = btn.slot:GetNamedChild(name)
-        if c and c.SetHidden then c:SetHidden(false) end
+        if c then c:SetHidden(false) end
     end
-    if btn.ApplyStyle then btn:ApplyStyle() end
+    btn:ApplyStyle()
 end
 
 local defaults = {
@@ -594,12 +597,7 @@ local function IsUltSlot(slotNum) return slotNum == ULT_SLOT_INDEX end
 
 -- ohne mechanik-flag kommt bei neueren clients 0 zurück
 local function GetUltCost()
-    local cost = 0
-    if COMBAT_MECHANIC_FLAGS_ULTIMATE then
-        cost = GetSlotAbilityCost(ULT_SLOT_INDEX, COMBAT_MECHANIC_FLAGS_ULTIMATE, GetActiveHotbarCategory()) or 0
-    end
-    if cost <= 0 then cost = GetSlotAbilityCost(ULT_SLOT_INDEX) or 0 end
-    return cost
+    return GetSlotAbilityCost(ULT_SLOT_INDEX, COMBAT_MECHANIC_FLAGS_ULTIMATE, GetActiveHotbarCategory()) or 0
 end
 
 local HideUltBorder
@@ -670,9 +668,7 @@ local function InstallBounceHook()
 
     -- damit sauber von der mitte aus skaliert/gedreht wird statt aus der ecke
     local function SetCenterOrigin(c)
-        if c and c.SetTransformNormalizedOriginPoint then
-            c:SetTransformNormalizedOriginPoint(0.5, 0.5, 0)
-        end
+        if c then c:SetTransformNormalizedOriginPoint(0.5, 0.5, 0) end
     end
 
     local function BuildBounce(flip, tl, button, p)
@@ -758,9 +754,7 @@ local function InstallBounceHook()
                 flip:SetTransformRotationZ(angle)
             end
             -- rahmen drehen
-            if backdrop and backdrop.SetTransformRotationZ then
-                backdrop:SetTransformRotationZ(angle)
-            end
+            if backdrop then backdrop:SetTransformRotationZ(angle) end
         end)
     end
 
@@ -800,12 +794,8 @@ local function InstallBounceHook()
             local i = 1
             local a = tl:GetAnimation(i)
             while a do
-                if a.GetDuration and a.SetDuration then
-                    a:SetDuration(math.max(1, math.floor(a:GetDuration() * scale)))
-                end
-                if a.GetAnimationOffset and a.SetAnimationOffset then
-                    a:SetAnimationOffset(math.floor((a:GetAnimationOffset() or 0) * scale))
-                end
+                a:SetDuration(math.max(1, math.floor(a:GetDuration() * scale)))
+                tl:SetAnimationOffset(a, math.floor(tl:GetAnimationOffset(a) * scale))
                 i = i + 1
                 a = tl:GetAnimation(i)
             end
@@ -848,7 +838,7 @@ local function InstallBounceHook()
                 local oldest = table.remove(order, 1)
                 if oldest ~= cacheKey then
                     local victim = perButton[oldest]
-                    if victim and victim.Stop then victim:Stop() end
+                    if victim then victim:Stop() end
                     perButton[oldest] = nil
                 end
             end
@@ -927,7 +917,7 @@ local function InstallBounceHook()
 
         local tl = GetOrBuildTimeline(btn)
         if not tl then return end
-        if tl.IsPlaying and tl:IsPlaying() then tl:Stop() end
+        if tl:IsPlaying() then tl:Stop() end
         tl:PlayFromStart()
     end
 
@@ -936,7 +926,7 @@ local function InstallBounceHook()
         if not adapter then return end
         local tl = GetOrBuildTimeline(adapter, style, variant, scale)
         if not tl then return end
-        if tl.IsPlaying and tl:IsPlaying() then tl:Stop() end
+        if tl:IsPlaying() then tl:Stop() end
         tl:PlayFromStart()
     end
 
@@ -944,7 +934,7 @@ local function InstallBounceHook()
     InvalidateAnimTimelines = function()
         for _, perButton in pairs(timelines) do
             for _, tl in pairs(perButton) do
-                if tl and tl.Stop then tl:Stop() end
+                tl:Stop()
             end
         end
         for k in pairs(timelines) do timelines[k] = nil end
@@ -1224,7 +1214,7 @@ end
 local function PlayProcBounce(slotNum, btn)
     if not sv.bounceOnProc or not BounceEnabledFor(slotNum) then return end
     btn = btn or GetActionSlotControl(slotNum)
-    if btn and btn.PlayAbilityUsedBounce then btn:PlayAbilityUsedBounce() end
+    if btn then btn:PlayAbilityUsedBounce() end
 end
 
 local function UpdateProcStateRaw(slotNum, btn)
@@ -1391,8 +1381,7 @@ end
 
 local function PlayOBShine(v)
     if not v or not v.on or not sv.obShine then return end
-    local a = v.shineTL:GetAnimation(1)
-    if a and a.SetFramerate then a:SetFramerate(OBShineFramerate()) end
+    v.shineTL:GetAnimation(1):SetFramerate(OBShineFramerate())
     v.shine:SetHidden(false)
     v.shineTL:PlayFromStart()
 end
@@ -1436,8 +1425,7 @@ local function ShowOBVis(v, k)
         v.border:SetAnchor(TOPLEFT,     parent, TOPLEFT,     -pad, -pad)
         v.border:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT,  pad,  pad)
         v.border:SetColor(c[1], c[2], c[3], Alpha01(c[4] or 1))
-        local a = v.borderTL:GetAnimation(1)
-        if a and a.SetFramerate then a:SetFramerate(OBBorderFramerate()) end
+        v.borderTL:GetAnimation(1):SetFramerate(OBBorderFramerate())
         v.border:SetHidden(false)
         v.borderTL:PlayFromStart()
     else
@@ -1715,10 +1703,7 @@ end
 local QS = {}
 
 function QS.GetSlot()
-    if GetCurrentQuickslot then
-        return GetCurrentQuickslot() or QUICKSLOT_INDEX
-    end
-    return QUICKSLOT_INDEX
+    return GetCurrentQuickslot() or QUICKSLOT_INDEX
 end
 
 -- alles unter 1.5s ist gcd
@@ -2449,8 +2434,7 @@ CheckUltimateReady = function()
     end
 end
 
-local function OnPowerUpdate(_, unitTag, powerIndex, powerType)
-    if unitTag ~= "player" or powerType ~= POWERTYPE_ULTIMATE then return end
+local function OnPowerUpdate()
     SuppressVanillaUltGlow()
     if sv.ultGpFrameEnabled then GpUlt.Paint() end
     if sv.ultBorderStyle == "controller" then
@@ -2922,9 +2906,7 @@ local function RegisterEvents()
     EM:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED,          RefreshAllProcs)
 
     EM:RegisterForEvent(ADDON_NAME, EVENT_ACTION_UPDATE_COOLDOWNS,   QS.OnCooldowns)
-    if EVENT_ACTIVE_QUICKSLOT_CHANGED then
-        EM:RegisterForEvent(ADDON_NAME .. "Quickslot", EVENT_ACTIVE_QUICKSLOT_CHANGED, QS.Sync)
-    end
+    EM:RegisterForEvent(ADDON_NAME .. "Quickslot", EVENT_ACTIVE_QUICKSLOT_CHANGED, QS.Sync)
     EM:RegisterForEvent(ADDON_NAME .. "Quickslot", EVENT_PLAYER_ACTIVATED, QS.Sync)
 
     EM:RegisterForEvent(ADDON_NAME, EVENT_POWER_UPDATE,              OnPowerUpdate)
@@ -2932,7 +2914,7 @@ local function RegisterEvents()
         REGISTER_FILTER_UNIT_TAG,    "player",
         REGISTER_FILTER_POWER_TYPE,  POWERTYPE_ULTIMATE)
     EM:RegisterForEvent(ADDON_NAME, EVENT_ACTION_SLOTS_FULL_UPDATE,  OnSlotsUpdated)
-    EM:RegisterForEvent(ADDON_NAME, EVENT_ACTIVE_HOTBAR_UPDATED,     OnSlotsUpdated)
+    EM:RegisterForEvent(ADDON_NAME, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED,     OnSlotsUpdated)
 
     -- nach jedem laden/zonenwechsel baut ZOS die bar neu, dann die eigene border neu aufsetzen
     EM:RegisterForEvent(ADDON_NAME .. "UltFrame", EVENT_PLAYER_ACTIVATED, function()
@@ -2952,25 +2934,21 @@ local function RegisterEvents()
         zo_callLater(KbLook.Refresh, 200)
         zo_callLater(GpUlt.Refresh, 350)
     end)
-    EM:RegisterForEvent(ADDON_NAME .. "KbLook", EVENT_ACTIVE_HOTBAR_UPDATED, function() KbLook.Queue(650) end)
+    EM:RegisterForEvent(ADDON_NAME .. "KbLook", EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, function() KbLook.Queue(650) end)
     EM:RegisterForEvent(ADDON_NAME .. "KbLook", EVENT_ACTION_SLOTS_FULL_UPDATE, function() KbLook.Queue(100) end)
-    if EVENT_ACTIVE_COMPANION_STATE_CHANGED then
-        EM:RegisterForEvent(ADDON_NAME .. "KbLook", EVENT_ACTIVE_COMPANION_STATE_CHANGED, function() KbLook.Queue(100) end)
-    end
+    EM:RegisterForEvent(ADDON_NAME .. "KbLook", EVENT_ACTIVE_COMPANION_STATE_CHANGED, function() KbLook.Queue(100) end)
 
     -- slot-lookup: nur als veraltet markieren, gebaut wird beim nächsten effekt
     local ns = ADDON_NAME .. "SlotMap"
     EM:RegisterForEvent(ns, EVENT_ACTION_SLOT_UPDATED,       MarkSlotLookupDirty)
     EM:RegisterForEvent(ns, EVENT_ACTION_SLOTS_FULL_UPDATE,  MarkSlotLookupDirty)
-    EM:RegisterForEvent(ns, EVENT_ACTIVE_HOTBAR_UPDATED,     MarkSlotLookupDirty)
+    EM:RegisterForEvent(ns, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED,     MarkSlotLookupDirty)
     EM:RegisterForEvent(ns, EVENT_ABILITY_LIST_CHANGED,      MarkSlotLookupDirty)
     -- skill umgeslottet bzw. armory-wechsel
     if EVENT_HOTBAR_SLOT_UPDATED then
         EM:RegisterForEvent(ns, EVENT_HOTBAR_SLOT_UPDATED, MarkSlotLookupDirty)
     end
-    if EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED then
-        EM:RegisterForEvent(ns, EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, MarkSlotLookupDirty)
-    end
+    EM:RegisterForEvent(ns, EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, MarkSlotLookupDirty)
     EM:RegisterForEvent(ns, EVENT_PLAYER_ACTIVATED, function()
         MarkSlotLookupDirty()
         ZO_ClearTable(cleanNameCache)
@@ -3103,7 +3081,6 @@ local function BuildInfoDialog()
     body:SetVerticalAlignment(TEXT_ALIGN_TOP)
     body:SetDimensionConstraints(W - 2 * PAD, 0, W - 2 * PAD, 0)
     body:SetAnchor(TOPLEFT, win, TOPLEFT, PAD, BODY_TOP)
-    body:SetWrapMode(TEXT_WRAP_MODE_WORD_WRAP)
     body:SetText(GetString(SI_AAB_DLG_BODY))
 
     -- jetzt steht der umbrochene text fest -> fenster + button danach ausrichten.
@@ -3264,7 +3241,7 @@ local function PrintConflicts()
         { id = "QuickHudToggle",    label = "Quick HUD" },
     }
 
-    local mgr = GetAddOnManager and GetAddOnManager() or nil
+    local mgr = GetAddOnManager()
     local found = {}
     if mgr then
         local count = mgr:GetNumAddOns()
@@ -3303,10 +3280,10 @@ local function PrintConflicts()
         .. (haveGlowTpl and (good .. GetString(SI_AAB_CONF_OK) .. e) or (warn .. GetString(SI_AAB_CONF_MISSING) .. e)))
 
     -- 3) ulti-slot: hat jemand anderes den ulti-frame wiederhergestellt?
-    local ultBtn = ZO_ActionBar_GetButton and ZO_ActionBar_GetButton(ULT_SLOT_INDEX, GetActiveHotbarCategory())
+    local ultBtn = ZO_ActionBar_GetButton(ULT_SLOT_INDEX, GetActiveHotbarCategory())
     if ultBtn and ultBtn.slot then
         local frame = ultBtn.slot:GetNamedChild("Frame")
-        local frameVisible = frame and frame.GetAlpha and frame:GetAlpha() > 0
+        local frameVisible = frame and frame:GetAlpha() > 0
         d("  " .. key .. GetString(SI_AAB_CONF_ULTFRAME) .. ": " .. e
             .. (frameVisible and (warn .. GetString(SI_AAB_CONF_VISIBLE) .. e) or (good .. GetString(SI_AAB_CONF_SUPPRESSED) .. e)))
     end
@@ -3372,8 +3349,7 @@ local function ApplyPreset(name)
 end
 
 local function OpenStudio(page)
-    local studio = AnimatedActionBarPlus and AnimatedActionBarPlus.Studio
-    if studio and studio.Open then studio.Open(page) end
+    AABP.Studio.Open(page)
 end
 
 -- geslottete skills beider leisten fürs dropdown, doppelte nur einmal
@@ -3401,9 +3377,9 @@ local function RefreshExpirePick()
         if id == expirePickId then found = true; break end
     end
     if not found then expirePickId = values[1] end
-    if ctrl and ctrl.UpdateChoices then
+    if ctrl then
         ctrl:UpdateChoices(names, values)
-        if ctrl.UpdateValue then ctrl:UpdateValue() end
+        ctrl:UpdateValue()
     end
 end
 
@@ -3417,7 +3393,7 @@ local function BuildMenu()
         name                = "AnimatedActionBar+",
         displayName         = C_TITLE .. "Animated" .. C_RESET .. "ActionBar" .. C_TITLE .. "+" .. C_RESET,
         author              = "haze068",
-        version             = ADDON_VERSION,
+        version             = AABP.version,
         slashCommand        = "/aabplus",
         registerForRefresh  = true,
         registerForDefaults = true,
@@ -4805,9 +4781,8 @@ end
 
 -- intern fürs studio
 local function ExposeStudioApi()
-    AnimatedActionBarPlus = AnimatedActionBarPlus or {}
-    AnimatedActionBarPlus._studioApi = {
-        version         = ADDON_VERSION,
+    AABP._studioApi = {
+        version         = AABP.version,
         colors          = AAB_COLORS,
         edgeTextures    = EDGE_TEXTURES,
         ultEdgeTextures = ULT_EDGE_TEX,
@@ -4861,30 +4836,26 @@ local function OnAddOnLoaded(_, addonName)
 
     -- server-abhängiger scope (EU/NA/PTS getrennt) via GetWorldName()
     local worldName = GetWorldName()
+    -- alte daten ohne server-trennung, direkt aus der SV-tabelle
+    local legacy = AnimatedActionBarPlusSV and AnimatedActionBarPlusSV.Default
+    legacy = legacy and legacy[GetDisplayName()]
+    legacy = legacy and legacy["$AccountWide"]
+    local fresh = type(legacy) == "table" and type(legacy[worldName]) ~= "table"
     sv = ZO_SavedVars:NewAccountWide("AnimatedActionBarPlusSV", 1, worldName, defaults)
 
-    -- one-time-migration der alten, server-unabhängigen einstellungen in den neuen scope
-    if not sv.__serverMigrated then
-        local old = ZO_SavedVars:NewAccountWide("AnimatedActionBarPlusSV", 1, nil, {})
-        if old then
-            for k, v in pairs(old) do
-                -- interne ZO_SavedVars-felder und schon vorhandene werte nicht überschreiben
-                if k ~= "version" and k ~= "_internal" and k ~= "__serverMigrated" and sv[k] == nil then
-                    sv[k] = v
-                end
-            end
-        end
-        sv.__serverMigrated = true
-
-        -- alte strukturen leeren, damit die SV-datei nicht unnötig wächst
-        if old then
-            for k in pairs(old) do
-                if k ~= "version" and k ~= "_internal" then
-                    old[k] = nil
-                end
+    -- erster start auf dem server: alte werte rüberholen. die bleiben
+    -- liegen, der zweite server will sie ja auch
+    if fresh then
+        for k, v in pairs(legacy) do
+            -- version & co. sowie die server-blöcke selbst überspringen
+            local meta = k == "version" or k == "$LastCharacterName" or k == "__serverMigrated"
+                or (type(v) == "table" and v.version ~= nil)
+            if not meta then
+                sv[k] = type(v) == "table" and ZO_DeepTableCopy(v) or v
             end
         end
     end
+    sv.__serverMigrated = nil
 
     if type(sv.expireDisabled) ~= "table" then sv.expireDisabled = {} end
 
@@ -5047,8 +5018,7 @@ local function OnAddOnLoaded(_, addonName)
         elseif cmd == "conflicts" then
             PrintConflicts()
         elseif cmd == "xyz" then
-            local studio = AnimatedActionBarPlus and AnimatedActionBarPlus.Studio
-            if studio and studio.ToggleForcedGamepad then studio.ToggleForcedGamepad() end
+            AABP.Studio.ToggleForcedGamepad()
         elseif cmd == "dialog" then
             -- versteckter test-befehl: hinweis-dialog erzwingen, auch wenn
             -- er schon bestätigt wurde. bewusst nicht in der hilfe gelistet
@@ -5065,16 +5035,14 @@ local function OnAddOnLoaded(_, addonName)
 
     -- öffentliche api, damit andere addons (oder /script) die befehle direkt
     -- aufrufen können statt über den chat-parser
-    AnimatedActionBarPlus = AnimatedActionBarPlus or {}
-    AnimatedActionBarPlus.OpenPanel        = OpenPanel
-    AnimatedActionBarPlus.OpenInfo         = OpenInfo
-    AnimatedActionBarPlus.OpenStudio       = OpenStudio
-    AnimatedActionBarPlus.PrintSlottedIds  = PrintSlottedIds
-    AnimatedActionBarPlus.SetExpireLength  = SetExpireOverride  -- (idStr, "ms"|"auto")
-    AnimatedActionBarPlus.PrintDebug       = PrintDebugDump
-    AnimatedActionBarPlus.PrintCommands    = PrintCommandHelp
-    AnimatedActionBarPlus.RunCommand       = Dispatch           -- roher "id", "setend", ...
-    AnimatedActionBarPlus.version          = ADDON_VERSION
+    AABP.OpenPanel        = OpenPanel
+    AABP.OpenInfo         = OpenInfo
+    AABP.OpenStudio       = OpenStudio
+    AABP.PrintSlottedIds  = PrintSlottedIds
+    AABP.SetExpireLength  = SetExpireOverride  -- (idStr, "ms"|"auto")
+    AABP.PrintDebug       = PrintDebugDump
+    AABP.PrintCommands    = PrintCommandHelp
+    AABP.RunCommand       = Dispatch           -- roher "id", "setend", ...
 
     -- kurze aliase fürs chat-tab-complete
     SLASH_COMMANDS["/aabids"]   = function() PrintSlottedIds() end

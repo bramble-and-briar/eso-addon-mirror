@@ -18,19 +18,21 @@
     "LT-VotansKeybinder"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5118/",
-  "fingerprint": "d74558a8e6761e0deec7a97ce5648c07cb05188eb22d6a02d652cf0d3c3025b0",
-  "images": [],
+  "fingerprint": "b92e0b43ae7aa21fc45ea55d2e666ef0db6495a3481111d2a6859dbeca694584",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19194.png"
+  ],
   "platform": "pc",
   "published": true,
   "source": "esoui",
   "source_id": "5118",
   "source_url": "https://www.esoui.com/downloads/info5118-LTssortingversionofVotanskeybinder.html",
   "stats": {
-    "downloads": 108,
+    "downloads": 177,
     "favorites": 1,
-    "monthly_downloads": 98
+    "monthly_downloads": 173
   },
   "title": "LT's sorting version of Votans keybinder",
-  "updated_at": 1795882122000,
-  "version": "26.1.28"
+  "updated_at": 1796738688000,
+  "version": "26.12.8"
 }

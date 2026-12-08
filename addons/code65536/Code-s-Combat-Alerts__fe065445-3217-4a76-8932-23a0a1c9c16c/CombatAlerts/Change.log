@@ -1,3 +1,6 @@
+Version 2.7.4 (2026/12/08)
+* Improved the accuracy of the Exploding Spear telegraph in Kyne's Aegis
+
 Version 2.7.3 (2026/11/24)
 * Added an option to disable the teleport position counter in Dreadsail Reef
 * Addressed a formatting issue where settings labels that are indented on PC
@@ -18,7 +21,7 @@ Version 2.7.0 (2026/11/12)
   Instability in Kyne's Aegis
 * The Shrapnel status in Sanity's Edge will now always include the cooldown
   timer (for groups that push pre-execute thresholds faster than the cooldown)
-* Added a counter to the Chaining Lightning timer in Sanity's Edge
+* Added a counter to the Chained Lightning timer in Sanity's Edge
 * Added settings to change the highlight colors of the Caustic Carrion and
   Biting Blaze panel in Ossein Cage, to better accommodate players with color
   vision deficiency

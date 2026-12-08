@@ -1,0 +1,12 @@
+## Title: LFGrimFocus
+## Author: @flyingparchment
+## License: 0BSD
+## Copyright: 2026 flyingparchment
+## Version: 0.6.2
+## AddOnVersion: 9
+## APIVersion: 101051
+## Description: Grim Focus stacks beside the reticle.
+## OptionalDependsOn: LibAddonMenu-2.0
+## SavedVariables: LFGrimFocusSavedVariables
+
+LFGrimFocus.lua

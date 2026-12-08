@@ -27,7 +27,8 @@ local NORMALIZE = {
 	-- Basic chat spellings use existing words so verbs and modifiers still compose.
 	w8 = "wait", gr8 = "great", rly = "really", prolly = "probably",
 	plox = "please", srs = "serious", m8 = "mate",
-	im = "i am", ive = "i have", youre = "you are", theyre = "they are",
+	im = "i am", ive = "i have", youre = "you are", theyre = "they are", hes = "he is", shes = "she is",
+	eziest = "easiest", ezier = "easier",
 	dont = "do not", doesnt = "does not", didnt = "did not", isnt = "is not", arent = "are not",
 	wasnt = "was not", werent = "were not", cant = "can not", cannot = "can not",
 	wont = "will not", couldnt = "could not", shouldnt = "should not", wouldnt = "would not",
@@ -41,7 +42,7 @@ local NORMALIZE = {
 	lemme = "let me", gimme = "give me", yall = "you all", kinda = "kind of", sorta = "sort of",
 	u = "you", ur = "your", r = "are", ya = "you", yu = "you", pls = "please", plz = "please",
 	pl0x = "please", cuz = "because", coz = "because", bc = "because", cos = "because",
-	tho = "though", thru = "through", abt = "about", w = "with", bout = "about",
+	tho = "though", thru = "through", til = "until", abt = "about", w = "with", bout = "about",
 	b4 = "before", b = "be", shud = "should", cud = "could", wud = "would", ["2day"] = "today", tmrw = "tomorrow", tmr = "tomorrow", tonite = "tonight",
 	rn = "right now", atm = "at the moment", n = "and", nd = "and", k = "ok", kk = "ok",
 	okay = "ok", yea = "yes", yeah = "yes", yep = "yes", yup = "yes", nope = "no", nah = "no",
@@ -188,6 +189,23 @@ function T.Tokenize(text)
 					i = i + 1
 				end
 			end
+		elseif c == "@" and text:match("^@[A-Za-z0-9]", i) then
+			-- Protect ESO @AccountID mentions from being split and translated word-by-word.
+			local handle = text:match("^@[A-Za-z0-9_.%-]+", i)
+			while handle and #handle > 2 and handle:sub(-1) == "." do
+				handle = handle:sub(1, -2)
+			end
+			tokens[#tokens + 1] = { kind = "raw", v = handle }
+			i = i + #handle
+		elseif (c == "h" or c == "H" or c == "w" or c == "W")
+			and (text:match("^[Hh][Tt][Tt][Pp][Ss]?://[^%s]+", i) or text:match("^[Ww][Ww][Ww]%.[^%s]+", i)) then
+			-- Protect URLs (https://..., http://..., www....) from being split and translated.
+			local url = text:match("^[Hh][Tt][Tt][Pp][Ss]?://[^%s]+", i) or text:match("^[Ww][Ww][Ww]%.[^%s]+", i)
+			while url and #url > 4 and url:sub(-1):match("[.,!?;:)%]]") do
+				url = url:sub(1, -2)
+			end
+			tokens[#tokens + 1] = { kind = "raw", v = url }
+			i = i + #url
 		elseif c:match("[ \t\r\n]") then
 			i = i + 1
 		elseif c:match("[A-Za-z]") then
@@ -245,6 +263,9 @@ function T.Tokenize(text)
 			i = i + 3
 		elseif c == "-" and text:sub(i - 1, i - 1):match("%s") and text:sub(i + 1, i + 1):match("%s") then
 			tokens[#tokens + 1] = { kind = "punct", v = ";" }
+			i = i + 1
+		elseif c == "&" and i > 1 and text:sub(i - 1, i - 1):match("%s") and text:sub(i + 1, i + 1):match("%s") then
+			tokens[#tokens + 1] = { kind = "word", w = "and", orig = "&" }
 			i = i + 1
 		elseif c == "-" and #tokens > 0 and tokens[#tokens].kind == "word" and text:sub(i + 1, i + 1):match("[A-Za-z]") then
 			-- well-known, re-roll: read as two words.

@@ -16,7 +16,7 @@ local TT = FurysTankTools
 
 TT.name    = "FurysTankTools"
 TT.title   = "Fury's Tank Tools"
-TT.version = "1.0.50"
+TT.version = "1.0.51"
 
 -- Everything a new install starts with. Every feature is off.
 local defaults = {
@@ -371,7 +371,7 @@ local START_SECTIONS = {
           "With \"Track fights for the page\" on in the settings: the uptime of the debuffs on your target (Breach, Vulnerability, Maim, Off Balance and more; read from the boss, or the enemy under your crosshair when there is no boss) and everything about your last fight: every number the Battle Box can show (also the lines you turned off or with the Battle Box off), the missed blocks, and for each mob you taunted how much of the time your taunt was up, how often it dropped and how often it went immune. Keep your screen clear and come here for the details.",
           "Pin (top right of the page): the page stays on screen while you play, like the meter, so you can move and look around; press the mouse-cursor key to click or scroll it; the X or /ftank closes it. Unpin to make it open like a menu again.",
           "\"Only track fights when my role is Tank\": fights are tracked only while the role you picked in the group finder is Tank, so fights you play as damage or healer don't replace your last tank fight on the page and in the Battle Box.",
-          "Fight details (with \"Track fights for the page\" on), under Your last fight: a graph of your health, stamina, magicka, the boss's health and the damage you took; your hits split into normal, critical, blocked, over time and shielded; damage by attack (how many of each you blocked) and by enemy; the big hits; your deaths and the last hit before each; who healed you; stamina and magicka spent and got back; taunts a minute and the skills you cast; whether the boss died or it was a wipe; your sets' own effects (read from your gear) on the boss, on you and on your group; and the Major and Minor buffs on your group.",
+          "Fight details (with \"Track fights for the page\" on), under Your last fight: a graph of your health, stamina, magicka, the boss's health and the damage you took; your hits split into normal, critical, blocked, over time and shielded; damage by attack (how many of each you blocked) and by enemy; the big hits; your deaths and the last hit before each; who healed you; stamina and magicka spent and got back; taunts a minute and the skills you cast; how often you were stunned or knocked down and broke free, and the synergies you took; whether the boss died or it was a wipe; your sets' own effects (read from your gear) on the boss, on you and on your group; and the Major and Minor buffs on your group.",
           "Name gives a saved fight a name. Post puts a short summary in your chat box (group chat in a group); nothing is sent until you press Enter.",
           "Saving fights: under Your last fight, Save keeps the fight for good (up to 50; they stay until you delete them). Older and Newer step through your fights; each shows the boss, zone, date and every number of that fight. Delete removes one (it asks first).",
           "With \"Hold my last boss fight\" on, your last boss fight is held for you until the next boss fight takes its place. With \"Keep my last fights\" on, your last few fights (boss fights only, or all) are kept too, the oldest dropping off. Save keeps any of them for good.",
@@ -449,6 +449,7 @@ local function Help()
     Say("/ftank debug  print regen changes to chat (for testing)")
     Say("/ftank missdebug  print every big hit on you, and whether it counted as a missed block (for testing)")
     Say("/ftank cpinfo  print the defensive champion stars the page counts, with the game's text")
+    Say("/ftank ccdebug  print a line for each stun, break free and synergy (for testing)")
     Say("/ftank tauntdebug  print a line each time one of your taunts ends, and whether the list called it died or lost")
     Say("/ftank pageinfo  print what the tank page is doing (pinned or not), for bug reports")
     Say("/ftank help  this list")
@@ -482,6 +483,8 @@ local function Slash(args)
         TT.CloseBoxes()
     elseif cmd == "debug" then
         TT.MeterDebug()
+    elseif cmd == "ccdebug" then
+        TT.CcDebug()
     elseif cmd == "tauntdebug" then
         TT.TauntDebug()
     elseif cmd == "missdebug" then

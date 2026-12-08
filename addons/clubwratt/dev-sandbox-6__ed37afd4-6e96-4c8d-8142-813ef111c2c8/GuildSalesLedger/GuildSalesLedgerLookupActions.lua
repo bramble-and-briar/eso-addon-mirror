@@ -73,6 +73,7 @@ local objectToType = setmetatable({}, { __mode = "k" })     -- a tooltip object 
 local hooked = false
 local classHooked = false   -- the two class hooks are placed once, whatever becomes of the rest
 local sceneHeard = false
+local pressedMs = nil       -- when the last lookup was pressed (game ms): the save's lines are written for SAVE_WINDOW_MS after
 local directly = setmetatable({}, { __mode = "k" })         -- the tooltips made before the add-on, hooked on themselves
 local added = false         -- the button is on the strip
 local skipScene = nil       -- the scene in which another button holds the keybind
@@ -270,8 +271,21 @@ local function OpenMarket(name, key)
     return true
 end
 
+-- What a lookup that opens the Market has cost the add-on pool for a moment on his console: the highest of the 9 rises
+-- measured at a lookup pressed in the inventory, 7.8 to 8.6 MB with the Lua heap flat (P4 of the lookup-memory
+-- diagnosis, reports/lookup-memory/report.md section 2; at console.log L24050-24055 one took the pool from 81.91 to
+-- 89.81 MB and the game reloaded the UI). Its cause is not shown yet (the diagnosis's inference: the inventory's
+-- profile save, asked for inside the press); this bounds it.
+Lookup.COST_MB = 8.6
+
 ---The button, pressed.
 function Lookup.Pressed()
+    do
+        -- (A memory line first, before anything of the press runs: Lookup.MemMark, above.)
+        local current = SCENE_MANAGER and SCENE_MANAGER:GetCurrentScene()
+        Lookup.MemMark("pressed in " .. tostring(current and current:GetName() or "no scene"), true)
+        pressedMs = GetGameTimeMilliseconds()
+    end
     if not Ready() then
         return
     end
@@ -289,6 +303,16 @@ function Lookup.Pressed()
     local own = SCENES[sceneName] == true and interaction == INTERACTION_NONE and type(scene.GetInteractionInfo) ~= "function"
     local wide = GSL.Fixed.wideScreen and GSL.Table ~= nil and type(GSL.Table.OpenWith) == "function"
     GSL.Count("lookups")
+    -- The bound (gsl-ux2, 2026-12-08): where the pool and a lookup's cost together reach the add-on's one line of "no
+    -- room" (Finder.NoRoom: 90 MB, POOL_OFF_MB, after two collections; the line every reading of the Market is refused
+    -- at), the Market is not opened: its card instead, in place, and the line says why, with the pool.
+    local noRoom = own and wide and GSL.Finder and GSL.Finder.NoRoom and GSL.Finder.NoRoom(Lookup.COST_MB) or nil
+    if noRoom then
+        GSL.Count("lookupsNoRoom")
+        GSL.Log("lookup: pressed in %s: %s (%s): no room for the Market: the add-on pool at %.2f MB and a lookup's %.1f MB reach the 90 MB line; %s",
+            sceneName, name, key, noRoom, Lookup.COST_MB, GSL.MemText())
+        own = false
+    end
     if own and wide then
         local opened = OpenMarket(name, key)
         GSL.Log("lookup: pressed in %s: %s (%s): the Market %s, on its name", sceneName, name, key, opened and "opened" or "did NOT open")
@@ -299,7 +323,7 @@ function Lookup.Pressed()
     -- In place: the item's card (a dialog; no scene).
     local shown = GSL.Card ~= nil and GSL.Card.Show(link) == true
     GSL.Log("lookup: pressed in %s: %s (%s): its card, in place (%s): %s", sceneName, name, key,
-        own and "the Market's table is not there or did not open" or GSL.Fmt("interaction %s", tostring(interaction)), shown and "shown" or "could NOT be shown")
+        noRoom and "no room for the Market" or own and "the Market's table is not there or did not open" or GSL.Fmt("interaction %s", tostring(interaction)), shown and "shown" or "could NOT be shown")
 end
 
 -- ---------------------------------------------------------------- the hooks
@@ -350,7 +374,62 @@ local function OnClearLines(tip)
     end
 end
 
+-- Memory lines round a lookup (gsl-ux, 2026-12-08; logging only). The parent's ask, after James's console log of
+-- 0.50.0 (console.log L24053-24055): the add-on pool rose about 8 MB at a lookup from the inventory, 81.91 to 89.81 MB,
+-- the Lua heap nearly flat, and the game reloaded the UI; whose rise it is, the inventory's or the press's, no line
+-- said. These readings say it: the inventory shown and hidden, the lookup's press, the Market's "table showing" (its
+-- own line, as ever), its first rows up and about 2 s after. Each is GSL.MemText (the add-on pool and the Lua heap;
+-- collectgarbage("count") only, no collection forced). A line is written at a press, or where the pool or the heap
+-- differs by MEM_STEP_MB or more from the reading before it (written or not), so an evening in the inventory moving
+-- over items does not fill the log.
+local MEM_STEP_MB = 0.5
+local saveHeard = false     -- the profile save and the save-data events are listened to (Initialize)
+local memBefore = nil      -- the reading before: { pool, heap }
+
+---Take a reading; write its line where it is a press's or has moved MEM_STEP_MB from the reading before.
+---@param where string what is happening, for the line
+---@param always boolean|nil write it whatever the figures (a press)
+---@param kept boolean|nil take the reading only: the caller writes a line of its own ("table showing")
+function Lookup.MemMark(where, always, kept)
+    local pool = GSL.PoolMb()
+    local heap = GSL.HeapMb()
+    local before = memBefore
+    memBefore = { pool = pool, heap = heap }
+    if kept then
+        return
+    end
+    local moved = before == nil or math.abs(heap - before.heap) >= MEM_STEP_MB
+        or (pool ~= nil and (before.pool == nil or math.abs(pool - before.pool) >= MEM_STEP_MB))
+    if always or moved then
+        GSL.Log("lookup memory: %s: %s", where, GSL.MemText())
+    end
+end
+
+-- (gsl-ux2, 2026-12-08, logging only.) The diagnosis of the ~8 MB rise at a lookup from the inventory
+-- (reports/lookup-memory, candidate 1) infers it is the game's profile save, which the inventory asks for as it hides
+-- (gamepadinventory.lua:214, :316: ZO_SavePlayerConsoleProfile, zo_platformutils.lua:57-61) inside the press. These
+-- readings settle it on his console: one after every profile save asked for, and at the game's save-data writes
+-- (EVENT_SAVE_DATA_START / EVENT_SAVE_DATA_COMPLETE, the events the game's autosave spinner listens to,
+-- common/console/autosaving_console.lua:24-25). A line is written within SAVE_WINDOW_MS of a lookup's press, or where
+-- the reading moved MEM_STEP_MB from the reading before; nothing on screen changes.
+local SAVE_WINDOW_MS = 10000
+
+---@param where string
+local function SaveMark(where)
+    local near = pressedMs ~= nil and GetGameTimeMilliseconds() - pressedMs <= SAVE_WINDOW_MS
+    Lookup.MemMark(where, near)
+end
+
+local function OnProfileSave()
+    local scene = SCENE_MANAGER and SCENE_MANAGER:GetCurrentScene()
+    SaveMark("the game's profile save asked for in " .. tostring(scene and scene:GetName() or "no scene"))
+end
+
 local function OnSceneState(scene, _oldState, newState)
+    local sceneName = scene and scene:GetName()
+    if sceneName == "gamepad_inventory_root" and (newState == SCENE_SHOWN or newState == SCENE_HIDDEN) then
+        Lookup.MemMark(newState == SCENE_SHOWN and "inventory shown" or "inventory hidden")
+    end
     if newState == SCENE_HIDING or newState == SCENE_HIDDEN then
         Remove()
         if newState == SCENE_HIDDEN then
@@ -442,6 +521,21 @@ function Lookup.Initialize()
     if not sceneHeard then
         sceneHeard = true
         manager:RegisterCallback("SceneStateChanged", GSL.Guard("LookupSceneState", OnSceneState))
+    end
+    if not saveHeard then
+        saveHeard = true
+        -- A post-hook on the global the game calls by name, with SecurePostHook only (review S3): the game's own call
+        -- runs first and stays its own, the reading follows it. ZO_PostHook would wrap the game's save in the add-on's
+        -- code, so where a client lacks SecurePostHook there is no hook and no line (logging only).
+        local secure = rawget(_G, "SecurePostHook")
+        if type(secure) == "function" and type(rawget(_G, "ZO_SavePlayerConsoleProfile")) == "function" then
+            secure(_G, "ZO_SavePlayerConsoleProfile", GSL.Guard("LookupProfileSave", OnProfileSave))
+        end
+        local events = rawget(_G, "EVENT_MANAGER")
+        if events and rawget(_G, "EVENT_SAVE_DATA_START") and rawget(_G, "EVENT_SAVE_DATA_COMPLETE") then
+            events:RegisterForEvent(GSL.name .. "_LookupSaveStart", EVENT_SAVE_DATA_START, GSL.Guard("LookupSaveStart", function() SaveMark("save data write began") end))
+            events:RegisterForEvent(GSL.name .. "_LookupSaveDone", EVENT_SAVE_DATA_COMPLETE, GSL.Guard("LookupSaveDone", function() SaveMark("save data write completed") end))
+        end
     end
     hooked = true
     return true

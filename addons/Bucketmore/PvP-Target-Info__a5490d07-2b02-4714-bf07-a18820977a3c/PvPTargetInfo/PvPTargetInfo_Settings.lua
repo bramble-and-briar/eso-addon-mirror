@@ -80,12 +80,30 @@ function PTI.Settings.RefreshCdUI()
         local found = false
         for _, v in ipairs(values) do if v == form.toggleKey then found = true break end end
         if not found then form.toggleKey = values[1] or "" end
+        -- v2.7.1: PS5ではUpdateChoicesだけでは一覧が更新されないため、設定画面に渡した表そのものの
+        -- 中身を入れ替える(同じ表を参照しているので、後から作られるコントロールにも反映される)
+        local tl, tv = PTI.Settings.cdToggleLabels, PTI.Settings.cdToggleValues
+        if tl and tv then
+            for i = #tl, 1, -1 do tl[i] = nil end
+            for i = #tv, 1, -1 do tv[i] = nil end
+            for i, l in ipairs(labels) do tl[i] = l end
+            for i, v in ipairs(values) do tv[i] = v end
+        end
         if dd and dd.UpdateChoices then pcall(function() dd:UpdateChoices(labels, values) end) end
     end
     for _, ref in ipairs({ "PTI_CD_SetStatus", "PTI_CD_ToggleDd", "PTI_CD_ToggleCb" }) do
         local c = _G[ref]
         if c and c.UpdateValue then pcall(function() c:UpdateValue() end) end
     end
+end
+
+-- v2.7.0: ⑤ 脅威警告の設定表示(検知ログ・警告音の選択肢)を最新にする
+function PTI.Settings.RefreshThreatUI()
+    local TH = PTI.Threat
+    if not TH then return end
+    -- v2.7.1: 警告音の選択肢は設定画面を作る時点で確定させるため、ここでは検知ログだけ更新する
+    local c = _G["PTI_TH_Log"]
+    if c and c.UpdateValue then pcall(function() c:UpdateValue() end) end
 end
 
 function PTI.Settings.RefreshWatchPendingDropdowns()
@@ -293,6 +311,7 @@ function PTI.Settings.Initialize()
             -- v2.6.3: 開いた直後に装備中セットの一覧・選択肢を最新にする(ボタン操作を不要にする)
             zo_callLater(function()
                 if PTI.Settings.RefreshCdUI then PTI.Settings.RefreshCdUI() end
+                if PTI.Settings.RefreshThreatUI then PTI.Settings.RefreshThreatUI() end
             end, 300)
         end)
         CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
@@ -307,7 +326,7 @@ function PTI.Settings.Initialize()
         { type = "header", name = "基本設定" },
         {
             type = "description",
-            text = "①敵のバフ ②敵のデバフ ③自分のCondition ④自分のProc CD の4つのパネルを表示します。",
+            text = "①敵のバフ ②敵のデバフ ③自分のCondition ④自分のProc CD の4つのパネルと、⑤石化・腐食鎧の警告を表示します。",
         },
         {
             type = "checkbox",
@@ -606,14 +625,18 @@ function PTI.Settings.Initialize()
         width = "full",
     })
 
+    -- v2.7.1: 選択肢の表は設定画面を作る時点で中身を入れておき、以後は中身だけ入れ替える
+    -- (読み込み直後は装備情報が未確定の場合があるため、ここでは仮の1件だけ入れ、設定画面を開いた時に入れ替える)
+    PTI.Settings.cdToggleLabels = { "(装備中のセットがありません)" }
+    PTI.Settings.cdToggleValues = { "" }
     table.insert(cdControls, { type = "header", name = "② セットごとの表示ON/OFF" })
     table.insert(cdControls, {
         type = "dropdown",
         name = "セットを選ぶ",
         tooltip = "装備中のセットが並びます。OFFにしているセットには(OFF)が付きます。装備を変えた後は、上の「一覧を更新」を押してください。",
         reference = "PTI_CD_ToggleDd",
-        choices = { "(装備中のセットがありません)" },
-        choicesValues = { "" },
+        choices = PTI.Settings.cdToggleLabels,
+        choicesValues = PTI.Settings.cdToggleValues,
         getFunc = function() return form.toggleKey or "" end,
         setFunc = function(value)
             form.toggleKey = value
@@ -676,6 +699,199 @@ function PTI.Settings.Initialize()
         type = "submenu",
         name = "④ 自分のProc CDパネル",
         controls = cdControls,
+    })
+
+    ----------------------------------------------------------------------
+    -- ⑤ 脅威警告(石化・腐食鎧)v2.7.0
+    --   UI①〜④とは独立した表示枠。設定を開いている間は実際の位置にサンプルが出る。
+    ----------------------------------------------------------------------
+    local thControls = {}
+    local function TH() return PTI.Threat end
+    local function thRefresh() if PTI.Settings.RefreshThreatUI then PTI.Settings.RefreshThreatUI() end end
+    local function thApply()
+        if TH() and TH().RefreshVisibility then TH().RefreshVisibility() end
+    end
+
+    table.insert(thControls, {
+        type = "description",
+        text = "石化(Petrify/ファシライズ)と腐食鎧(Corrosive Armor)を、技名の一致で検知して警告します。「撃たれる前」ではなく、自分に効果やダメージが入った時点の警告です。名前は英語表記で照合します。",
+    })
+    table.insert(thControls, {
+        type = "checkbox",
+        name = "脅威警告を有効にする",
+        tooltip = "OFFにすると、検知も表示も止まります(負荷もゼロになります)。",
+        getFunc = function() return PTI.sv.threatUI.enabled ~= false end,
+        setFunc = function(value)
+            PTI.sv.threatUI.enabled = value
+            if TH() and TH().Sync then TH().Sync() end
+        end,
+    })
+    table.insert(thControls, {
+        type = "checkbox",
+        name = "石化を警告する(石化/ファシライズ)",
+        tooltip = "自分に石化の効果が付いた時に、大きな表示と警告音で知らせます。効果までの猶予が短いと、警告が間に合わないことがあります。",
+        getFunc = function() return PTI.sv.threat.petrify ~= false end,
+        setFunc = function(value) PTI.sv.threat.petrify = value end,
+    })
+    table.insert(thControls, {
+        type = "checkbox",
+        name = "腐食鎧を警告する",
+        tooltip = "自分にオーラのダメージが入った時(範囲内)と、照準を合わせた敵が使用中になった時に知らせます。表示は約10秒のカウントダウンです。",
+        getFunc = function() return PTI.sv.threat.corrosive ~= false end,
+        setFunc = function(value) PTI.sv.threat.corrosive = value end,
+    })
+    table.insert(thControls, {
+        type = "slider",
+        name = "石化の警告を出しておく秒数",
+        min = 1, max = 6, step = 1,
+        getFunc = function() return PTI.sv.threat.petrifySec or 3 end,
+        setFunc = function(value) PTI.sv.threat.petrifySec = value end,
+        width = "full",
+    })
+
+    -- v2.7.1: 警告音の選択肢は、この時点で確定させる(後から更新する方式はPS5で反映されなかった)
+    local thSoundLabels, thSoundValues = { "(使える警告音がありません)" }, { "" }
+    if TH() and TH().GetSoundChoices then
+        local ok, labels, values = pcall(TH().GetSoundChoices)
+        if ok and type(labels) == "table" and #labels > 0 then thSoundLabels, thSoundValues = labels, values end
+    end
+    table.insert(thControls, { type = "header", name = "警告音" })
+    table.insert(thControls, {
+        type = "checkbox",
+        name = "警告音を鳴らす",
+        getFunc = function() return PTI.sv.threat.sound ~= false end,
+        setFunc = function(value) PTI.sv.threat.sound = value end,
+    })
+    table.insert(thControls, {
+        type = "dropdown",
+        name = "警告音の種類",
+        tooltip = string.format("使える警告音は%d種類です。PS5で実際に聞こえるかは未検証です。下の「警告音を試し鳴らし」で確認してください。", #thSoundValues),
+        choices = thSoundLabels,
+        choicesValues = thSoundValues,
+        getFunc = function()
+            local v = PTI.sv.threat.soundName
+            if type(v) ~= "string" or v == "" then v = thSoundValues[1] end
+            return v
+        end,
+        setFunc = function(value) PTI.sv.threat.soundName = value end,
+        width = "full",
+    })
+    table.insert(thControls, {
+        type = "button",
+        name = "警告音を試し鳴らし",
+        func = function() if TH() and TH().TestSound then TH().TestSound() end end,
+        width = "full",
+    })
+
+    table.insert(thControls, { type = "header", name = "表示位置・大きさ" })
+    table.insert(thControls, {
+        type = "description",
+        text = "設定画面を開くとサンプルが実際の表示位置に出ます。見えない時は下のボタンで切り替え、画面の裏に隠れている時は横位置(X)を右へ動かしてください。",
+    })
+    table.insert(thControls, {
+        type = "button",
+        name = "サンプル表示 ON/OFF",
+        tooltip = "押すたびに、画面のサンプル表示を出したり隠したりします。押すとチャットに現在の状態が出ます。設定画面を開くと自動でONになり、閉じるとOFFに戻ります。",
+        func = function() if TH() and TH().ToggleSample then TH().ToggleSample() end end,
+        width = "full",
+    })
+    table.insert(thControls, {
+        type = "slider",
+        name = "横位置 (X)",
+        tooltip = "マイナスで画面左へ、プラスで画面右へ動きます。",
+        min = -800, max = 800, step = 5,
+        getFunc = function() return PTI.sv.threatUI.x or 0 end,
+        setFunc = function(value)
+            PTI.sv.threatUI.x = value
+            if TH() and TH().ApplyPosition then TH().ApplyPosition() end
+        end,
+        width = "full",
+    })
+    table.insert(thControls, {
+        type = "slider",
+        name = "縦位置 (Y)",
+        tooltip = "マイナスで画面上へ、プラスで画面下へ動きます。",
+        min = -800, max = 800, step = 5,
+        getFunc = function() return PTI.sv.threatUI.y or -250 end,
+        setFunc = function(value)
+            PTI.sv.threatUI.y = value
+            if TH() and TH().ApplyPosition then TH().ApplyPosition() end
+        end,
+        width = "full",
+    })
+    table.insert(thControls, {
+        type = "slider",
+        name = "大きさ (%)",
+        min = 50, max = 200, step = 5,
+        getFunc = function() return zo_round((PTI.sv.threatUI.scale or 1.0) * 100) end,
+        setFunc = function(value)
+            PTI.sv.threatUI.scale = value / 100
+            if TH() and TH().ApplyPosition then TH().ApplyPosition() end
+        end,
+        width = "full",
+    })
+    table.insert(thControls, {
+        type = "slider",
+        name = "文字サイズ",
+        min = 14, max = 48, step = 1,
+        getFunc = function() return PTI.sv.threatUI.fontSize or 28 end,
+        setFunc = function(value)
+            PTI.sv.threatUI.fontSize = value
+            if TH() and TH().ApplyFontSize then TH().ApplyFontSize() end
+        end,
+        width = "full",
+    })
+    table.insert(thControls, {
+        type = "button",
+        name = "位置・大きさをリセット",
+        func = function()
+            local sv = PTI.sv.threatUI
+            sv.point, sv.relPoint, sv.x, sv.y, sv.scale, sv.fontSize = CENTER, CENTER, 0, -250, 1.0, 28
+            if TH() then
+                if TH().ApplyPosition then TH().ApplyPosition() end
+                if TH().ApplyFontSize then TH().ApplyFontSize() end
+            end
+            thApply()
+        end,
+        width = "full",
+    })
+
+    table.insert(thControls, { type = "header", name = "検知ログ(診断)" })
+    table.insert(thControls, {
+        type = "description",
+        text = "警告が出ない時の原因確認用です。自分に入ったCC(スタン等)の技名とID、検知した経路が残ります。名前が合わない場合は、ここに出る名前を確認してください。",
+    })
+    table.insert(thControls, {
+        type = "button",
+        name = "ログを更新",
+        func = function() thRefresh() end,
+        width = "half",
+    })
+    table.insert(thControls, {
+        type = "button",
+        name = "ログを消去",
+        func = function()
+            if TH() and TH().ClearLog then TH().ClearLog() end
+            thRefresh()
+        end,
+        width = "half",
+    })
+    table.insert(thControls, {
+        type = "editbox",
+        name = "検知ログ(新しい順・最大12件)",
+        reference = "PTI_TH_Log",
+        isMultiline = true,
+        isExtraWide = true,
+        readOnly = true,
+        getFunc = function() return TH() and TH().FormatLog and TH().FormatLog() or "" end,
+        setFunc = function() end,
+        width = "full",
+    })
+
+    table.insert(optionsTable, {
+        type = "submenu",
+        name = "⑤ 脅威警告(石化・腐食鎧)",
+        controls = thControls,
     })
 
     ----------------------------------------------------------------------

@@ -1,7 +1,7 @@
 ## Title: LibGuildWeekStats
 ## Author: gboeer
-## Version: 1.1.0
-## AddOnVersion: 110
+## Version: 1.2.0
+## AddOnVersion: 120
 ## APIVersion: 101051 101052
 ## IsLibrary: true
 ## Description: Collects weekly trading guild statistics (sales, tax, donations, trader bids, guild bank value) via LibHistoire and prices items with Master Merchant.

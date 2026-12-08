@@ -43,8 +43,8 @@ local MAX_NAME_LENGTH = 60
 -- Its listings name an item by its place in the one item list (Store.Dict) and keep no list of
 -- their own, nor any place where the store stood (the user, 2026-12-06 15:50: "we shouldn't be
 -- storing the city that we found a listing in"). A scan in today's form (items and sellers as
--- lists of their own) is read as it always was until the conversion (ConvertActions) has
--- replaced it; nothing writes that form any more.
+-- lists of their own, saved before 0.34.0) is read as it always was and never converted; nothing
+-- writes that form any more.
 
 ---@param record any
 ---@return boolean the record is in the packed form
@@ -486,10 +486,11 @@ end
 ---@param traders table<integer, GuildSalesLedgerTrader>
 ---@param now integer seconds since 1970
 ---@return integer[] the traders whose scan is too old to hold a listing still for sale, or is no scan
+---(A scan that is or carries an older form is passed over: StoreUtils, "older forms".)
 function ScanUtils.Outdated(traders, now)
     local ids = {}
     for guildId, record in pairs(traders) do
-        if not ScanUtils.Valid(record) or now - record.at > ScanUtils.MAX_AGE_S then
+        if not ScanUtils.Valid(record) or (not StoreUtils.OlderScan(record) and now - record.at > ScanUtils.MAX_AGE_S) then
             ids[#ids + 1] = guildId
         end
     end
@@ -506,8 +507,10 @@ end
 function ScanUtils.Overflow(traders, keepId, own, maxBytes, bytesOf)
     own = own or {}
     local others, owns = {}, {}
-    for guildId in pairs(traders) do
-        if guildId ~= keepId then
+    for guildId, record in pairs(traders) do
+        -- (A scan that is or carries an older form is passed over, neither dropped nor counted for room: StoreUtils,
+        -- "older forms".)
+        if guildId ~= keepId and not StoreUtils.OlderScan(record) then
             local list = own[guildId] and owns or others
             list[#list + 1] = guildId
         end
@@ -524,7 +527,9 @@ function ScanUtils.Overflow(traders, keepId, own, maxBytes, bytesOf)
     local bytes = 0
     if maxBytes and bytesOf then
         for _, record in pairs(traders) do
-            bytes = bytes + bytesOf(record)
+            if not StoreUtils.OlderScan(record) then
+                bytes = bytes + bytesOf(record)
+            end
         end
     end
     local function tooMany()
@@ -557,12 +562,56 @@ end
 ---@param resumePage integer|nil the page it would be taken up at now
 ---@return string "whole store", "resume at page 38", "stopped at page 38"
 function ScanUtils.StateText(record, resumePage)
-    if record.done then
+    if record.live then
+        -- (gsl-livescan: the scan under way, ScanUtils.LiveRecord's, and the page it is on.)
+        return string.format("scanning, page %d", (record.pages or 0) + 1)
+    elseif record.done then
         return "whole store"
     elseif resumePage then
         return string.format("resume at page %d", resumePage)
     end
     return string.format("stopped at page %d", (record.pages or 0) + 1)
+end
+
+-- ---------------------------------------------------------------- the scan under way, on the Scans (gsl-livescan)
+-- James, 2026-12-07: "The last scanned says "now" while the scan is running, and when I tab over to scans, the current
+-- guild is not at the top, that's kind of like a discrepancy". A scan under way is its trader's one row of the Scans,
+-- the first whatever their order, marked scanning; its Scanned is the scan kept before it, which stands until it ends.
+
+---The scan under way as the Scans show it: its own figures (listings, items, sellers, pages read so far), the time of
+---the scan kept before it (`at`, nil where none is kept), and `live`, which StateText reads. A copy of its fields: the
+---scan's record itself is left as it is.
+---@param record GuildSalesLedgerTrader the scan under way
+---@param keptAt integer|nil when the scan kept of its trader was taken
+---@return table
+function ScanUtils.LiveRecord(record, keptAt)
+    return { v = record.v, name = record.name, at = keptAt, t0 = record.t0, pages = record.pages, n = record.n, ended = record.ended, done = false, ni = record.ni, ns = record.ns,
+        items = record.items, sellers = record.sellers, blocks = record.blocks, bn = record.bn, bo = record.bo, live = true }
+end
+
+---The scan under way's row first among the rows shown, whatever their order (the rest keep theirs).
+---@param entries table[] the table's entries, `entry.row` a row of Scan.Rows; changed in place
+function ScanUtils.LiveFirst(entries)
+    for index, entry in ipairs(entries) do
+        if type(entry.row) == "table" and entry.row.live then
+            table.remove(entries, index)
+            table.insert(entries, 1, entry)
+            return
+        end
+    end
+end
+
+---When a trader was last scanned, for the footer of its screen: the scan kept, and while one runs "scanning now"
+---after it (never "now" alone, as if a scan had ended).
+---@param record GuildSalesLedgerTrader|nil the scan kept of the trader
+---@param droppedAt integer|nil when its scan, dropped for room, was taken
+---@param scanning boolean a scan of the trader is under way
+---@param now integer
+---@return string "3 h ago", "3 h ago, stopped early", "3 d ago, no longer kept", "never"; "3 h ago, scanning now"
+function ScanUtils.LastScannedText(record, droppedAt, scanning, now)
+    local text = (record and (record.at or 0) > 0) and (QueryUtils.Ago(math.max(0, now - record.at)) .. (record.done and "" or ", stopped early"))
+        or droppedAt and (QueryUtils.Ago(math.max(0, now - droppedAt)) .. ", no longer kept") or "never"
+    return scanning and (text .. ", scanning now") or text
 end
 
 ---What the scans' table says beside a trader's row.
@@ -571,6 +620,20 @@ end
 ---@return string
 function ScanUtils.Details(row, now)
     local record = row.record
+    if row.live then
+        -- (gsl-livescan, 2026-12-07.) The trader being scanned: how far the scan is, the scan kept before it, and what
+        -- has gone from that one so far, page by page (GoneUtils.RunningWords, provisional until the scan's end).
+        -- When it was last scanned: the footer's own words (row.lastScanned, Scan.Rows: LastScannedText).
+        local last = row.lastScanned or ((record.at or 0) > 0 and QueryUtils.Ago(math.max(0, now - record.at)) or "never")
+        local before = (record.at or 0) > 0
+        return table.concat({
+            string.format("Scanning now: %s so far%s", ScanUtils.Size(record), row.where and (" in " .. row.where) or ""),
+            last == "never" and "Never scanned before."
+                or string.format(before and "Last scanned %s: that scan stands until this one ends." or "Last scanned %s.", last),
+            "",
+            row.live.words or "",
+        }, "\n")
+    end
     local lines = {
         string.format("Scanned %s%s", QueryUtils.Ago(now - (record.at or now)), row.where and (" in " .. row.where) or ""),
         string.format("%s listing(s) on %s page(s)", QueryUtils.Number(ScanUtils.ReadCount(record)), QueryUtils.Number(record.pages or 0)),
@@ -613,6 +676,25 @@ function ScanUtils.WaitText(usedMb, stopMb)
         return nil
     end
     return string.format("A scan does not begin while add-on memory is at %d MB or more, and it is at %d: close the game and start it again (a UI reload leaves the memory standing).", stopMb, math.floor(usedMb))
+end
+
+---A time stamp as a date and clock in UTC, for the log (the game gives an add-on no time zone to write a stamp in).
+---@param stamp integer seconds since 1970-01-01 UTC
+---@return string "2026-12-07 16:04 UTC"
+function ScanUtils.UtcText(stamp)
+    local seconds = math.floor(tonumber(stamp) or 0)
+    local days, inDay = math.floor(seconds / 86400), seconds % 86400
+    -- Days to a civil date (Howard Hinnant's days_from_civil, inverted).
+    local z = days + 719468
+    local era = math.floor(z / 146097)
+    local doe = z - era * 146097
+    local yoe = math.floor((doe - math.floor(doe / 1460) + math.floor(doe / 36524) - math.floor(doe / 146096)) / 365)
+    local doy = doe - (365 * yoe + math.floor(yoe / 4) - math.floor(yoe / 100))
+    local mp = math.floor((5 * doy + 2) / 153)
+    local day = doy - math.floor((153 * mp + 2) / 5) + 1
+    local month = mp < 10 and mp + 3 or mp - 9
+    local year = yoe + era * 400 + (month <= 2 and 1 or 0)
+    return string.format("%04d-%02d-%02d %02d:%02d UTC", year, month, day, math.floor(inDay / 3600), math.floor(inDay % 3600 / 60))
 end
 
 ---@param record GuildSalesLedgerTrader
@@ -747,79 +829,6 @@ end
 function ScanUtils.Seal(record)
     record.by = nil
     record.by = ScanUtils.Bytes(record)
-end
-
----A scan in today's form written again in the packed form: what a fresh writing of the same
----listings would write (an item's place as its first listing meets it, the sellers in their
----order, each end to the minute), with its base where it carries one, and no place where it
----stood (a `where` saved before is dropped).
----@param old GuildSalesLedgerTrader a scan in today's form
----@param placeOf fun(text: string): integer|nil an item text's place in the one item list (added where new)
----@return GuildSalesLedgerTrader|nil new nil where a listing names no item of its list (the store does not convert)
----@return table remap the scan's own item positions -> places
----@return table read what was read from it: { n, stack, price, seller, ends, said (fields past their limit) }
-function ScanUtils.Convert(old, placeOf)
-    local t0 = nil
-    for k = 1, #old.bo do
-        local ending = old.bo[k]
-        if type(ending) == "number" and (not t0 or ending < t0) then
-            t0 = ending
-        end
-    end
-    t0 = t0 or old.at or 0
-    local new = ScanUtils.NewRecord(old.name, t0)
-    new.at, new.pages, new.done, new.seams = old.at, old.pages, old.done, old.seams
-    new.foundAt, new.foundLo = old.foundAt, old.foundLo
-    new.ni, new.ns = #old.items, #old.sellers
-    new.sellers = ScanUtils.PackNames(old.sellers)
-    local remap, read = {}, { n = 0, stack = 0, price = 0, seller = 0, ends = 0, said = 0 }
-    local records, times, count, sound = {}, {}, 0, true
-    local items, EncodeListing = old.items, StoreUtils.EncodeListing
-    t0 = new.t0
-    local function Take(item, stack, price, expiry, seller)
-        local place = remap[item]
-        if place == nil then
-            local text = items[item]
-            place = type(text) == "string" and placeOf(text) or false
-            remap[item] = place
-        end
-        read.n, read.stack, read.price, read.seller = read.n + 1, read.stack + stack, read.price + price, read.seller + seller
-        local record, ending, said = nil, nil, nil
-        if place then
-            record, ending, said = EncodeListing(place, stack, price, expiry, seller, t0)
-        end
-        if not record then
-            sound = false
-            return
-        end
-        if said then
-            read.said = read.said + 1
-        end
-        read.ends = read.ends + ending
-        count = count + 1
-        records[count], times[count] = record, ending
-    end
-    for _, block in ipairs(old.blocks) do
-        StoreUtils.EachSale(block, Take)
-        if count >= 120 then
-            StoreUtils.Pack(new.blocks, new.bn, new.bo, records, times)
-            records, times, count = {}, {}, 0
-        end
-    end
-    StoreUtils.Pack(new.blocks, new.bn, new.bo, records, times)
-    if not sound then
-        return nil, remap, read
-    end
-    local listings = 0
-    for _, block in ipairs(new.blocks) do
-        listings = listings + StoreUtils.CountRecords(block, 15)
-    end
-    new.n = listings
-    if ScanUtils.Valid(old.base) then
-        new.base = old.base.v == 2 and old.base or ScanUtils.Convert(old.base, placeOf)
-    end
-    ScanUtils.Seal(new)
-    return new, remap, read
 end
 
 -- Listings a page of search results holds.

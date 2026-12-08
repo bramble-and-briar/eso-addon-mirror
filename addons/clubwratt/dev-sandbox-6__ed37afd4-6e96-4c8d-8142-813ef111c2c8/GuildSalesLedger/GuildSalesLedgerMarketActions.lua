@@ -96,8 +96,9 @@ end
 ---A listing the player bought: it is no price to beat any longer. Before 0.20.1 it stayed one
 ---for two hours, so the start price for selling it on was 3% under what was just paid for it.
 ---@param itemData table the listing as the results list held it
-function Market.Bought(itemData)
-    local guildId = OpenGuild()
+---@param boughtGuildId integer|nil the guild of the trader it was listed at, where not the trader open (a purchase from the Market, BuyActions: the trader may be left before it is booked)
+function Market.Bought(itemData, boughtGuildId)
+    local guildId = boughtGuildId or OpenGuild()
     local key = type(itemData) == "table" and Item.KeyOfLink(itemData.itemLink) or nil
     local entry = guildId and key and seen[guildId] and seen[guildId][key] or nil
     if not entry then

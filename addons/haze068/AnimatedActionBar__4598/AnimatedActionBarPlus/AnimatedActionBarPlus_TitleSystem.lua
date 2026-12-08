@@ -1,8 +1,11 @@
 -----------------------------------------------------
 -- AnimatedActionBar+ Spezial-Titel
--- titel, symbole und chatfarbe aus AnimatedActionBarPlus_Titles.lua,
+-- titel, symbole und chatfarbe aus AnimatedActionBarPlus_Titles.lua (AABP.Titles),
 -- dazu /haze (nur @haze068)
 -----------------------------------------------------
+AnimatedActionBarPlus = AnimatedActionBarPlus or {}
+local AABP = AnimatedActionBarPlus
+
 local WM = WINDOW_MANAGER
 local EM = EVENT_MANAGER
 
@@ -19,32 +22,31 @@ local TITLE_RANKS = {
 local function TitleKey(name)
     if type(name) ~= "string" then return nil end
     -- "target" = wer gerade unterm fadenkreuz ist, spart tippfehler
-    if name:lower() == "target" and GetUnitDisplayName then
+    if name:lower() == "target" then
         name = GetUnitDisplayName("reticleover")
         if type(name) ~= "string" or name == "" then return nil end
     end
     -- zo_strlower kann auch Ü/Ä, string.lower nur ascii
     name = name:gsub("^%s+", ""):gsub("%s+$", "")
-    name = (zo_strlower or string.lower)(name)
+    name = zo_strlower(name)
     if name == "" then return nil end
     if name:sub(1, 1) ~= "@" then name = "@" .. name end
     return name
 end
 
 local function IsTitleOwner()
-    local me = GetDisplayName and GetDisplayName()
-    return TitleKey(me) == TITLE_OWNER
+    return TitleKey(GetDisplayName()) == TITLE_OWNER
 end
 
 local function TitleTable()
-    AnimatedActionBarPlus_Titles = AnimatedActionBarPlus_Titles or {}
-    return AnimatedActionBarPlus_Titles
+    AABP.Titles = AABP.Titles or {}
+    return AABP.Titles
 end
 
 -- AABPlus hat vorrang: spieler aus der eigenen liste werden bei FancyTitles
 -- rausgenommen, sonst färben beide addons denselben titel und chat
 local function MuteFancyTitles()
-    local own = AnimatedActionBarPlus_Titles
+    local own = AABP.Titles
     if type(own) ~= "table" then return end
     local function strip(list)
         if type(list) ~= "table" then return end
@@ -335,7 +337,11 @@ local function ParseSymbols(spec)
 end
 
 -- spieltitel und eigener titel zusammen: "Godslayer - ♥ Supreme Leader"
-local GameTitle = function() return "" end
+local origGetUnitTitle
+
+local function GameTitle(unitTag)
+    return origGetUnitTitle and origGetUnitTitle(unitTag) or ""
+end
 
 local function JoinTitles(game, custom)
     if type(game) ~= "string" or game == "" then return custom end
@@ -349,9 +355,9 @@ function InstallTitleHooks()
         MuteFancyTitles()
         ClearTitleCache()
     end)
-    if type(GetUnitTitle) == "function" and GetUnitDisplayName then
+    do
         local original = GetUnitTitle
-        GameTitle = function(unitTag) return original(unitTag) or "" end
+        origGetUnitTitle = original
         GetUnitTitle = function(unitTag, ...)
             local game = original(unitTag, ...)
             if not unitTag then return game end
@@ -365,7 +371,7 @@ function InstallTitleHooks()
             return JoinTitles(game, t)
         end
     end
-    if CHAT_ROUTER and type(CHAT_ROUTER.FormatAndAddChatMessage) == "function" then
+    do
         local original = CHAT_ROUTER.FormatAndAddChatMessage
         CHAT_ROUTER.FormatAndAddChatMessage = function(self, eventCode, channelType, fromName, text, isCustomerService, fromDisplayName, ...)
             if eventCode == EVENT_CHAT_MESSAGE_CHANNEL and type(text) == "string" then
@@ -415,9 +421,9 @@ local function UnitInfo(key, fallbackName)
     local tag = FindUnit(key)
     if tag then
         info.display = GetUnitDisplayName(tag) or key
-        info.name = (GetUnitName and GetUnitName(tag)) or info.name
+        info.name = GetUnitName(tag) or info.name
         info.game = GameTitle(tag)
-        if GetUnitChampionPoints then info.cp = GetUnitChampionPoints(tag) or info.cp end
+        info.cp = GetUnitChampionPoints(tag) or info.cp
         local mech = COMBAT_MECHANIC_FLAGS_HEALTH or POWERTYPE_HEALTH
         if mech and GetUnitPower then
             local cur, max = GetUnitPower(tag, mech)
@@ -464,7 +470,7 @@ local function PvPanel(parent, w, h)
 end
 
 local function PvCaption(parent, text)
-    local l = PvLabel(parent, "$(MEDIUM_FONT)|17|soft-shadow-thick", zo_strformat and zo_strformat("<<Z:1>>", text) or text:upper())
+    local l = PvLabel(parent, "$(MEDIUM_FONT)|17|soft-shadow-thick", zo_strformat("<<Z:1>>", text))
     l:SetColor(PV_COL.accent[1], PV_COL.accent[2], PV_COL.accent[3], 1)
     l:SetDrawLevel(6)
     return l
@@ -641,7 +647,7 @@ local function BuildTitlePreview()
         t:SetAnchor(TOPLEFT, win, TOPLEFT, 2, 2)
         t:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -2, -2)
         if d.add then t:SetBlendMode(TEX_BLEND_MODE_ADD) end
-        if d.tile and t.SetAddressMode and TEX_MODE_WRAP then t:SetAddressMode(TEX_MODE_WRAP) end
+        if d.tile then t:SetAddressMode(TEX_MODE_WRAP) end
         t:SetAlpha(d.alpha or 1)
         win.layers[i] = { ctrl = t, def = d }
     end
@@ -699,7 +705,7 @@ local function BuildTitlePreview()
 
     local scene = ZO_Scene:New("AABPlusTitlePreview", SCENE_MANAGER)
     scene:AddFragment(ZO_FadeSceneFragment:New(win, nil, 120))
-    if FRAGMENT_GROUP and FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW then scene:AddFragmentGroup(FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW) end
+    scene:AddFragmentGroup(FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW)
     scene:RegisterCallback("StateChange", function(_, state)
         if state == SCENE_SHOWING then
             EM:RegisterForUpdate(PV_UPDATE, 33, function() PaintPreviewBg(win, GetFrameTimeMilliseconds()) end)

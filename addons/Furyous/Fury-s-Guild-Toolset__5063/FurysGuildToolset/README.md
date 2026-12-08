@@ -24,7 +24,7 @@
 
 **Download:** [ESOUI](https://www.esoui.com/downloads/info5063.html) or Minion, or [FurysGuildToolset-1.34.37.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolset-1.34.37.zip) from GitHub. To install by hand, copy the `FurysGuildToolset` folder to `Documents/Elder Scrolls Online/live/AddOns/`.
 
-**Contents:** [Getting started](#getting-started) · [Set up LibHistoire](#set-up-libhistoire) · [Finding your way around](#finding-your-way-around) · [Bank alerts](#bank-alerts) · [Auto-demote and the Auto tab](#auto-demote-and-the-auto-tab) · [Members and Inactive](#members-and-inactive) · [Kick and blacklist mails](#kick-and-blacklist-mails) · [Bank hoppers and watchlist](#bank-hoppers-and-watchlist) · [History](#history) · [Bank space](#bank-space) · [Guild bank restack](#guild-bank-restack) · [Trader and Member sales](#trader-and-member-sales) · [Guild Crier](#guild-crier) · [Recruiting](#recruiting) · [Raffle](#raffle) · [Events](#events) · [Questions](#questions)
+**Contents:** [Getting started](#getting-started) · [Set up LibHistoire](#set-up-libhistoire) · [Finding your way around](#finding-your-way-around) · [Bank alerts](#bank-alerts) · [Auto-demote and the Auto tab](#auto-demote-and-the-auto-tab) · [Members and Inactive](#members-and-inactive) · [Kick and blacklist mails](#kick-and-blacklist-mails) · [Bank hoppers and watchlist](#bank-hoppers-and-watchlist) · [Bank report](#bank-report) · [History](#history) · [Bank space](#bank-space) · [Guild bank restack](#guild-bank-restack) · [Trader and Member sales](#trader-and-member-sales) · [Guild Crier](#guild-crier) · [Recruiting](#recruiting) · [Raffle](#raffle) · [Events](#events) · [Questions](#questions)
 
 ## Getting started
 
@@ -94,6 +94,7 @@
 - `/fury` (with the optional [Fury's Command Center](https://www.esoui.com/downloads/info5131.html)): opens the Command Center window, with a card for each Fury addon. `/fury strip` shows or hides its strip of counts, `/fury settings` opens its settings.
 - `/crier`: the Guild Crier menu. `/crier next` posts the next message, `/crier reset` restarts the rotation.
 - `/gt status`: how much history has loaded per guild, and the biggest withdrawers. `/gt guilds`: which guilds have alerts on.
+- `/gt report @name`: open the Bank report for that member.
 - `/gt reset`: rebuild the alerts from the logged history with your current settings (what you already did is kept). `/gt reset full`: wipe the log and trader totals and download the look-back period again (settings and watchlist are kept; it asks first, because it reloads the UI).
 
 ### Keybinds
@@ -209,6 +210,27 @@ Spot people who join, empty the bank and leave.
 - The **Bank hoppers** tab (`/gt hoppers`) lists people who joined and left within your time limit. Right-click to blacklist, watch, whisper, mail or dismiss them.
 - The **Blacklist** tab (`/gt blacklist`, called Watchlist before 1.34.25) lists everyone on your guilds' blacklists with their blacklist notes, plus your own watchlist, which is shared by all your guilds. You get an alert when anyone on it joins one of your guilds. Click a column header to sort, and right-click someone to add them to your watchlist, whisper, mail, kick or blacklist them in another guild.
 
+## Bank report
+
+After a guild bank robbery: everything one member took from and put in the bank, in one window, ready to post in Discord, send to another guild leader or attach to a ZOS ticket.
+
+### Use it
+
+- Right-click a member in any tab > **Bank report for @name**, or type `/gt report @name`. Nothing to turn on: the window only does something while it is open.
+- The top shows when they joined and who invited them (or accepted their application), when they left or were kicked and by whom, how long they were in the guild, and their rank.
+- Four boxes add it up: items taken, put back, gold taken and what they deposited, then the time span ("All taken between 2:41 AM and 3:49 AM (1 h 8 min). Left the guild 3 min later.").
+- The list shows every event with whether each withdrawal was put back. **View: by item** adds up what they took by item. Scroll it with the mouse wheel; hover a row for more.
+- **Covers** starts at "since they joined". Also: the last 7, 30 or 90 days, everything there is, or dates you pick.
+- **Copy report**: the whole report for a ZOS ticket, another guild leader or a spreadsheet. Every time is in your time and in UTC, numbers are plain, and the columns are split by tabs (shown as | on screen).
+- **Copy for Discord**: a short post with the items added up and the times as Discord time codes, so every reader sees their own time. Each part is one Discord message, under 2,000 characters.
+- **Kick or blacklist...** (**Blacklist...** once they left) opens the usual window that asks first.
+
+### Good to know
+
+- It reads the History log. With the log off, it reads LibHistoire for that guild when you open the report. Either way only the guilds ticked under **Guilds to get alerts from** have history.
+- If they used the bank in more than one of your guilds, a guild button picks which one.
+- Your own account name is never in the copied text. With Stealth mode hiding gold, the copies are turned off.
+
 ## History
 
 The guild history of your ticked guilds in one place, laid out like the game's own guild history, with search, dates and the put back matching added.
@@ -258,8 +280,8 @@ Put part stacks of the same item back together, so a guild bank holds 1 full sta
 
 ### Use it
 
-- Open a guild bank. A **Restack** button shows on the key strip at the bottom, with how many items and stacks can be put together (greyed out when there is nothing to restack). Click it (or give it a key in Controls > Keybindings > Fury's Guild Toolset).
-- It asks first (turn **Ask before starting** off to skip that), then works one item at a time with a small progress window. **Stop** finishes the item in hand, so nothing from the bank stays in your bag.
+- Open a guild bank. A **Restack** button shows on the key strip at the bottom, with how many items and stacks can be put together (when there is nothing to restack it reads "Nothing to restack: rescan", and a click checks the bank again). Click it (or give it a key in Controls > Keybindings > Fury's Guild Toolset).
+- It asks first (turn **Ask before starting** off to skip that), then works one item at a time with a small progress window. When it ends, the window shows a summary: items restacked, stacks joined, the bank's free slots before and after, and slots freed. **Stop** finishes the item in hand, so nothing from the bank stays in your bag.
 - **Lite mode** (off to start): after you put an item in yourself, its part stacks are put together right away.
 
 ### Good to know

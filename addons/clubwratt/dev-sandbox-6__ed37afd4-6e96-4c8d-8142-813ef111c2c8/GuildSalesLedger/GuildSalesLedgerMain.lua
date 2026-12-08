@@ -86,13 +86,16 @@ local function Initialize()
     else
         table.insert(d.initErrors, "savedVars: " .. tostring(savedVars))
     end
-    for _, moduleName in ipairs({ "StoreUtils", "AnswersUtils", "Answers", "Item", "Store", "QueryUtils", "Query", "CaptureUtils", "Capture", "TooltipUtils", "Tooltip", "BrowseUtils", "Browse", "ListingUtils", "Listing", "DealsUtils", "Deals", "ScanUtils", "GoneUtils", "Gone", "SearchUtils", "Scan", "Search", "Progress", "MarketUtils", "Market", "ListedUtils", "Listed", "FinderUtils", "TscUtils", "Tsc", "Finder", "Settings", "Convert", "Daily" }) do
+    for _, moduleName in ipairs({ "StoreUtils", "AnswersUtils", "Answers", "Item", "Store", "TradesUtils", "Trades", "QueryUtils", "Query", "CaptureUtils", "Capture", "Backfill", "TooltipUtils", "Tooltip", "BrowseUtils", "Browse", "ListingUtils", "Listing", "DealsUtils", "Deals", "ScanUtils", "GoneUtils", "Gone", "SearchUtils", "Scan", "Search", "Progress", "MarketUtils", "Market", "ListedUtils", "MatchUtils", "Listed", "FinderUtils", "TscUtils", "Tsc", "Finder", "Settings", "Daily" }) do
         if not GSL[moduleName] then
             table.insert(d.initErrors, "module missing: " .. moduleName)
         end
     end
     if #d.initErrors == 0 then
         GSL.SafeCall("StoreInitialize", GSL.Store.Initialize)
+        -- The journal of the player's own trades, begun (and salvaged into) where there is none: before the capture,
+        -- since a single sale folded loses the flag that says it was his (TradesActions).
+        GSL.SafeCall("TradesInitialize", GSL.Trades.Initialize)
         GSL.SafeCall("CaptureInitialize", GSL.Capture.Initialize)
         GSL.SafeCall("TooltipInitialize", GSL.Tooltip.Initialize)
         GSL.SafeCall("ListingInitialize", GSL.Listing.Initialize)
@@ -104,12 +107,10 @@ local function Initialize()
         GSL.SafeCall("ProgressInitialize", GSL.Progress.Initialize)
         GSL.SafeCall("ListedInitialize", GSL.Listed.Initialize)
         GSL.SafeCall("SettingsInitialize", GSL.Settings.Initialize)
-        -- The packed-text check that lets the conversion of what was saved before begin (ConvertActions).
-        GSL.SafeCall("ConvertInitialize", GSL.Convert.Initialize)
         -- The ways into the Market from the game's own screens (2026-12-06), each a module of its
         -- own and none of them needed by the rest: one that did not load is said in the log, and
         -- the add-on runs on without it.
-        for _, part in ipairs({ { "Menu", "market menu" }, { "Handoff", "handoff" }, { "Lookup", "lookup" }, { "Shortlist", "shortlist" } }) do
+        for _, part in ipairs({ { "Menu", "market menu" }, { "Handoff", "handoff" }, { "Lookup", "lookup" }, { "Shortlist", "shortlist" }, { "Buy", "buy" } }) do
             local module = GSL[part[1]]
             if type(module) == "table" and type(module.Initialize) == "function" then
                 GSL.SafeCall(part[1] .. "Initialize", module.Initialize)
@@ -153,9 +154,9 @@ end
 if rawget(_G, "EVENT_PLAYER_ACTIVATED") then
     EVENT_MANAGER:RegisterForEvent(GSL.name .. "_Arrival", EVENT_PLAYER_ACTIVATED, GSL.Guard("Arrival", function()
         EVENT_MANAGER:UnregisterForEvent(GSL.name .. "_Arrival", EVENT_PLAYER_ACTIVATED)
-        -- The conversion of what was saved before waits 30 s from here (ConvertActions).
-        if GSL.Convert then
-            GSL.SafeCall("ConvertArrived", GSL.Convert.Arrived)
+        -- The records of a form saved before 0.34.0 counted and said, and the daily pass looked at 30 s from here (DailyActions).
+        if GSL.Daily then
+            GSL.SafeCall("DailyArrived", GSL.Daily.Arrived)
         end
         -- The copy of TSC's averages is looked at 30 s from here (TscActions).
         if GSL.Tsc then
@@ -193,6 +194,11 @@ local function UiGoes()
             Query.marketPoolHighestMb and string.format("%.2f MB", Query.marketPoolHighestMb) or "none read", Query.LabelsText())
     end
     GSL.Log("the UI goes (player deactivated): %s, scene %s; %s", GSL.MemText(), sceneName, opening)
+    -- (And what the add-on's own jobs changed the pool by inside their steps over this UI load: gsl-memfirst.)
+    local own = Query and Query.OwnPoolText and Query.OwnPoolText()
+    if own then
+        GSL.Log("memory as the UI goes: the add-on's jobs inside their own steps since the UI loaded: %s", own)
+    end
 end
 if rawget(_G, "EVENT_PLAYER_DEACTIVATED") then
     EVENT_MANAGER:RegisterForEvent(GSL.name .. "_UiGoes", EVENT_PLAYER_DEACTIVATED, GSL.Guard("UiGoes", UiGoes))

@@ -439,8 +439,26 @@ local function Candidates(word, suffix, endings)
 			if #stem >= 3 and stem:sub(-2, -2) == last then
 				out[#out + 1] = stem:sub(1, -2)
 			end
+		elseif suffix == "es" and ending == "" then
+			-- English "-es" without a silent "e" only attaches after s, x, z, o, ch, sh
+			-- ("boxes", "classes", "dishes", "heroes"), never after t/k/d ("hates" != "hat"+"es").
+			local last1 = stem:sub(-1)
+			local last2 = stem:sub(-2)
+			if last1 == "s" or last1 == "x" or last1 == "z" or last1 == "o" or last2 == "ch" or last2 == "sh" then
+				out[#out + 1] = stem
+			end
 		else
 			out[#out + 1] = stem .. ending
+		end
+	end
+	-- When "-es" yields both a bare noun stem ending in "s" (e.g. acronym "los") and a verb
+	-- ending in "-e" ("lose"), try the "-e" verb candidate first so "loses" reads as "lose".
+	if suffix == "es" and #out == 2 and out[1] == stem and out[2] == stem .. "e" and stem:sub(-1) == "s" then
+		local bare = Exact(out[1])
+		local withE = Exact(out[2])
+		if withE and (withE.pos == "v" or (withE.alts and withE.alts.v))
+			and (not bare or (bare.pos ~= "v" and not (bare.alts and bare.alts.v))) then
+			out[1], out[2] = out[2], out[1]
 		end
 	end
 	return out

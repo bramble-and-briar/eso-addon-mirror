@@ -1,0 +1,3 @@
+kynesAegis = {}
+
+trialAlerts = trialAlerts or {}

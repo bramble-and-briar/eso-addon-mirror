@@ -1,0 +1,13 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Enchanting Favorite Glyphs">
+            <Action name="ENCHANTING_FAVORITE_GLYPHS_TOGGLE">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown("ENCHANTING_FAVORITE_GLYPHS_TOGGLE")</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp("ENCHANTING_FAVORITE_GLYPHS_TOGGLE")</Up>
+            </Action>
+            <Action name="ENCHANTING_FAVORITE_GLYPHS_OPEN_WINDOW">
+                <Down>if EnchantingFavoriteGlyphs and EnchantingFavoriteGlyphs.ToggleWindow then EnchantingFavoriteGlyphs.ToggleWindow() end</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

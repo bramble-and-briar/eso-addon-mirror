@@ -1,5 +1,8 @@
-GeurtsESOBeastQuestMarkers = {}
-local markers = GeurtsESOBeastQuestMarkers
+local minimap = GeurtsESOBeastMinimap
+minimap.questMarkers = {}
+-- Earlier HUD versions use this flag to select the correct native quest-pin styling.
+GeurtsESOBeastQuestMarkers = minimap.questMarkers
+local markers = minimap.questMarkers
 local trace = GeurtsESOBeastLog.For("Minimap", "QuestMarkers")
 local assetRoot = "/GeurtsESOBeastMinimap/"
 local compassMarkerSize = 32
@@ -224,6 +227,25 @@ function markers.ApplyNativeStyles()
     ApplyCompassStyles()
 end
 
+function markers.DestinationZoneName(zoneIndex, zoneName, playerZoneIndex)
+    if not zoneIndex or zoneIndex <= 0 or zoneIndex == playerZoneIndex
+        or not playerZoneIndex or playerZoneIndex <= 0 then return end
+    local zoneId, playerZoneId = GetZoneId(zoneIndex), GetZoneId(playerZoneIndex)
+    if not zoneId or zoneId <= 0 or not playerZoneId or playerZoneId <= 0 then return end
+
+    local parentId, playerParentId = GetParentZoneId(zoneId), GetParentZoneId(playerZoneId)
+    local regionId = parentId > 0 and parentId or zoneId
+    local playerRegionId = playerParentId > 0 and playerParentId or playerZoneId
+    if regionId == playerRegionId then return end
+
+    local name = GetZoneNameById(regionId)
+    if not name or name == "" then
+        name = zoneName and zoneName ~= "" and zoneName or GetZoneNameByIndex(zoneIndex)
+    end
+    name = zo_strformat(SI_UNIT_NAME, name or "")
+    if name ~= "" then return name end
+end
+
 local function GetMapTargetQuest()
     local ping = ZO_WorldMap_GetQuestPingData()
     if ping and IsValidQuestIndex(ping.questIndex) then return ping.questIndex, ping end
@@ -258,12 +280,139 @@ end
 
 local function InitializeWorldMapQuestOverlays()
     local updateName = "GeurtsESOBeastWorldMapQuestLine"
-    local line, lastPlayer, lastTarget
-    local questPins, areaReticles = {}, {}
-    local visibleAreaCount = 0
+    local routes = minimap.walkingRoutes
+    local route, routeArrow, directLine, destinationLabel, lastPlayer, lastTarget
+    local lastPath, lastWidth, lastHeight, lastDX, lastDY
+    local questPins, areaReticles, routeDashes = {}, {}, {}
+    local visibleAreaCount, visibleDashCount = 0, 0
 
-    local function HideLine()
-        if line then line:SetHidden(true) end
+    local function HideRoute()
+        if route then route:SetHidden(true) end
+    end
+
+    local function UpdateDestinationLabel(target, questIndex)
+        local destination
+        local pin = questIndex and target and ZO_MapPin.GetMapPinForControl(target)
+        local breadcrumbs = WORLD_MAP_QUEST_BREADCRUMBS
+        if pin and breadcrumbs then
+            local _, stepIndex, conditionIndex = pin:GetQuestData()
+            local position = breadcrumbs:GetQuestConditionPosition(questIndex, stepIndex, conditionIndex)
+            if position and (position.isBreadcrumb or position.symbolicState == QUEST_PIN_STATE_IS_SYMBOLIC_POSITION) then
+                local zoneName, _, zoneIndex = GetJournalQuestLocationInfo(questIndex)
+                destination = markers.DestinationZoneName(zoneIndex, zoneName, GetUnitZoneIndex("player"))
+            end
+        end
+        if destination then
+            if not destinationLabel then
+                destinationLabel = WINDOW_MANAGER:CreateControl(nil, ZO_WorldMapContainer, CT_LABEL)
+                destinationLabel:SetFont("$(BOLD_FONT)|18|soft-shadow-thick")
+                destinationLabel:SetDrawTier(DT_HIGH)
+                destinationLabel:SetMouseEnabled(false)
+            end
+            if destinationLabel.target ~= target then
+                destinationLabel:ClearAnchors()
+                destinationLabel:SetAnchor(BOTTOM, target, TOP, 0, -3)
+                destinationLabel.target = target
+            end
+            if destinationLabel:GetText() ~= destination then destinationLabel:SetText(destination) end
+        end
+        if destinationLabel then destinationLabel:SetHidden(destination == nil) end
+    end
+
+    local function DrawRoute(player, target)
+        local px, py = player:GetCenter()
+        local tx, ty = target:GetCenter()
+        if not px or not py or not tx or not ty then HideRoute() return end
+        local dx, dy = tx - px, ty - py
+        local length = math.sqrt(dx * dx + dy * dy)
+        if length <= 14 then HideRoute() return end
+
+        if not route then
+            route = WINDOW_MANAGER:CreateControl(nil, ZO_WorldMapContainer, CT_CONTROL)
+            route:SetAnchorFill(ZO_WorldMapContainer)
+            route:SetMouseEnabled(false)
+            directLine = WINDOW_MANAGER:CreateControl(nil, route, CT_LINE)
+            directLine:SetColor(unpack(routes.color))
+            directLine:SetThickness(1.5)
+            directLine:SetDrawLayer(DL_CONTROLS)
+            directLine:SetMouseEnabled(false)
+            routeArrow = WINDOW_MANAGER:CreateControl(nil, route, CT_TEXTURE)
+            routeArrow:SetTexture(assetRoot .. "PlayerChevron.dds")
+            routeArrow:SetDimensions(18, 18)
+            routeArrow:SetColor(unpack(routes.color))
+            routeArrow:SetDrawLayer(DL_CONTROLS)
+            routeArrow:SetDrawLevel(1)
+            routeArrow:SetMouseEnabled(false)
+        end
+        route:SetHidden(false)
+        if player ~= lastPlayer or target ~= lastTarget then
+            directLine:ClearAnchors()
+            directLine:SetAnchor(TOPLEFT, player, CENTER)
+            directLine:SetAnchor(BOTTOMRIGHT, target, CENTER)
+            lastPlayer, lastTarget = player, target
+            lastDX, lastDY = nil, nil
+        end
+        local nativePin = ZO_MapPin.GetMapPinForControl(target)
+        local path, goalX, goalY
+        if nativePin then
+            goalX, goalY = nativePin:GetNormalizedPosition()
+            path = routes.Find(GetCurrentMapId(), goalX, goalY)
+        end
+        local width, height = ZO_WorldMapContainer:GetDimensions()
+        if path == lastPath and width == lastWidth and height == lastHeight
+            and dx == lastDX and dy == lastDY then return end
+        lastPath, lastWidth, lastHeight, lastDX, lastDY = path, width, height, dx, dy
+
+        local function AnchorArrow(parent, point, x, y, directionX, directionY)
+            routeArrow:ClearAnchors()
+            routeArrow:SetAnchor(CENTER, parent, point, x, y)
+            routeArrow:SetTextureRotation(math.atan2(-directionX, -directionY))
+        end
+        local count = 0
+        local function DrawDash(x1, y1, x2, y2)
+            count = count + 1
+            local dash = routeDashes[count]
+            if not dash then
+                dash = WINDOW_MANAGER:CreateControl(nil, route, CT_LINE)
+                dash:SetThickness(3.5)
+                dash:SetColor(unpack(routes.color))
+                dash:SetDrawLayer(DL_CONTROLS)
+                dash:SetDrawLevel(1)
+                dash:SetMouseEnabled(false)
+                routeDashes[count] = dash
+            end
+            dash:ClearAnchors()
+            dash:SetAnchor(TOPLEFT, ZO_WorldMapContainer, TOPLEFT, x1, y1)
+            dash:SetAnchor(BOTTOMRIGHT, ZO_WorldMapContainer, TOPLEFT, x2, y2)
+            if count > visibleDashCount then dash:SetHidden(false) end
+        end
+        if path then
+            local points, distance = {}, 0
+            for index, point in ipairs(path) do
+                local x, y = point.x * width, point.y * height
+                points[index] = {x = x, y = y}
+                local previous = points[index - 1]
+                if previous then distance = distance + math.sqrt((x - previous.x)^2 + (y - previous.y)^2) end
+            end
+            routes.DrawDashes(points, math.max(11, distance / 240), DrawDash)
+            local last, previous = points[#points], points[#points - 1]
+            local aimX, aimY = goalX * width - last.x, goalY * height - last.y
+            local distanceToPin = math.sqrt(aimX * aimX + aimY * aimY)
+            if distanceToPin > 18 then
+                AnchorArrow(ZO_WorldMapContainer, TOPLEFT, last.x, last.y, aimX, aimY)
+            else
+                if distanceToPin < 1 then aimX, aimY = last.x - previous.x, last.y - previous.y end
+                local approach = math.sqrt(aimX * aimX + aimY * aimY)
+                if approach > 0 then
+                    AnchorArrow(target, CENTER, -18 * aimX / approach, -18 * aimY / approach, aimX, aimY)
+                end
+            end
+        else
+            local inset = math.min(26, length / 2)
+            AnchorArrow(target, CENTER, -dx / length * inset, -dy / length * inset, dx, dy)
+        end
+        for index = count + 1, visibleDashCount do routeDashes[index]:SetHidden(true) end
+        visibleDashCount = count
     end
 
     local function HideUnusedAreaReticles(count)
@@ -306,40 +455,33 @@ local function InitializeWorldMapQuestOverlays()
         HideUnusedAreaReticles(count)
     end
 
-    local function UpdateLine(pinManager)
+    local function UpdateRoute(pinManager)
         local playerPin = pinManager:GetPlayerPin()
         local player = playerPin and playerPin:GetControl()
-        if not player or player:IsHidden() then HideLine() return end
+        if not player or player:IsHidden() then
+            HideRoute()
+            UpdateDestinationLabel()
+            return
+        end
 
-        local offers = GeurtsESOBeastQuestOffers
+        local offers = minimap.questOffers
         local target = offers and offers.GetSelectedWorldMapControl()
+        local questIndex
         if not target then
-            local questIndex, ping = GetMapTargetQuest()
-            if not questIndex then HideLine() return end
-            local playerX, playerY = playerPin:GetNormalizedPosition()
-            target = FindMapTargetControl(pinManager, questPins, questIndex, ping, playerX, playerY)
+            local ping
+            questIndex, ping = GetMapTargetQuest()
+            if questIndex then
+                local playerX, playerY = playerPin:GetNormalizedPosition()
+                target = FindMapTargetControl(pinManager, questPins, questIndex, ping, playerX, playerY)
+            end
         end
-        if not target then HideLine() return end
-
-        if not line then
-            line = WINDOW_MANAGER:CreateControl(updateName, ZO_WorldMapContainer, CT_LINE)
-            line:SetDrawLayer(DL_CONTROLS)
-            line:SetMouseEnabled(false)
-            line:SetThickness(3)
-            line:SetColor(unpack(focusedStyle.color))
-        end
-        if player ~= lastPlayer or target ~= lastTarget then
-            -- The native pins already move and scale with the map.
-            line:ClearAnchors()
-            line:SetAnchor(TOPLEFT, player, CENTER)
-            line:SetAnchor(BOTTOMRIGHT, target, CENTER)
-            lastPlayer, lastTarget = player, target
-        end
-        line:SetHidden(false)
+        UpdateDestinationLabel(target, questIndex)
+        if target then DrawRoute(player, target) else HideRoute() end
     end
 
     local function HideOverlays()
-        HideLine()
+        HideRoute()
+        if destinationLabel then destinationLabel:SetHidden(true) end
         HideUnusedAreaReticles(0)
     end
 
@@ -347,7 +489,7 @@ local function InitializeWorldMapQuestOverlays()
         local pinManager = ZO_WorldMap_GetPinManager()
         if not pinManager then HideOverlays() return end
         UpdateAreaReticles(pinManager)
-        UpdateLine(pinManager)
+        UpdateRoute(pinManager)
     end
 
     local function OnSceneStateChanged(_, newState)

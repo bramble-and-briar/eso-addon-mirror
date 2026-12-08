@@ -18,7 +18,7 @@
     "ServerInfoDisplay"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4295/",
-  "fingerprint": "9aa851085b71c66b00e4ae534f1c5df7afbd08937f4ee408f4d3e448eb9e3c10",
+  "fingerprint": "29e0710943d85392a84e3369b26ac6b1ba83221b6fa98ca5dd6d91387d4daf23",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw14758.png",
     "https://cdn-eso.mmoui.com/preview/pvw14759.png",
@@ -37,11 +37,11 @@
   "source_id": "4295",
   "source_url": "https://www.esoui.com/downloads/info4295-ServerInfoDisplay.html",
   "stats": {
-    "downloads": 448,
+    "downloads": 465,
     "favorites": 1,
-    "monthly_downloads": 27
+    "monthly_downloads": 43
   },
   "title": "Server Info Display",
-  "updated_at": 1796332864000,
-  "version": "1.2.2"
+  "updated_at": 1796741952000,
+  "version": "1.2.3"
 }

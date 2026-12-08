@@ -316,7 +316,7 @@ function Module:ProcessCombatEvents( result, isError, abilityName, abilityGraphi
 			CA2.ChatMessage(string.format("|cCC0000%s|r |H1:achievement:4138:0:0|h|h", zo_iconFormatInheritColor(LCA.GetTexture("misc-x"), "100%", "100%")), true)
 		end
 		Vars.achState = 1
-	elseif (abilityId == DATA.molting and LCA.DAMAGE_EVENTS[result] and GetUnitName("boss1") ~= "") then
+	elseif (abilityId == DATA.molting and LCA.DAMAGE_EVENTS[result] and DoesUnitExist("boss1")) then
 		if (Vars.achState == 0 and not IsAchievementComplete(4252)) then
 			CA2.ChatMessage(string.format("|cCC0000%s|r |H1:achievement:4252:0:0|h|h", zo_iconFormatInheritColor(LCA.GetTexture("misc-x"), "100%", "100%")), true)
 		end

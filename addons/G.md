@@ -39,9 +39,10 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [GearTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/GearTracker__fa5da270-ccfe-454b-ba19-4599992e272a) | thewizadt | Console | — |
 | [GeldisBarsRestyle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geldis/GeldisBarsRestyle__3968) | Geldis | PC / Mac | 1.04 |
 | [GeodeOpener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Deividgp/GeodeOpener__2922) | Deividgp | PC / Mac | 0.9.3 |
-| [Geurts Build Snapshot](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-Build-Snapshot__5173) | Geurtsy | PC / Mac | 1.3.8 |
-| [Geurts ESO Beast Minimap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-ESO-Beast-Minimap__5172) | Geurtsy | PC / Mac | 1.5.57 |
-| [Geurts ESO Beast UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-ESO-Beast-UI__5171) | Geurtsy | PC / Mac | 1.0.162 |
+| [Geurts Build Snapshot](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-Build-Snapshot__5173) | Geurtsy | PC / Mac | 1.3.11 |
+| [Geurts ESO Beast Minimap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-ESO-Beast-Minimap__5172) | Geurtsy | PC / Mac | 1.5.63 |
+| [Geurts ESO Beast UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-ESO-Beast-UI__5171) | Geurtsy | PC / Mac | 1.0.248 |
+| [Geurts ESOBeast Performance](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-ESOBeast-Performance__5178) | Geurtsy | PC / Mac | 1.0.0 |
 | [GF Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/juancar02/GF-Tracker__5128) | juancar02 | PC / Mac | 0.1.0 |
 | [ggChatEmojis](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Harven/ggChatEmojis__496) | Harven | PC / Mac | v1.18 |
 | [ggFrames iSeeDeadPeople Fix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Agade/ggFrames-iSeeDeadPeople-Fix__1016) | Agade | PC / Mac | 0.27 |
@@ -63,7 +64,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Go Fast Don't Die](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drezzek/Go-Fast-Don-t-Die__3332) | Drezzek | PC / Mac | 1.4 |
 | [Go Home](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Go-Home__1604) | static_recharge | PC / Mac | 8.0.0 |
 | [GoA_DolgubonsLazyWritCreatorUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_DolgubonsLazyWritCreatorUAPatch__4703) | Iriya_Altmer | PC / Mac | 1.7 |
-| [GoA_ESO_UA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_ESO_UA__4702) | Iriya_Altmer | PC / Mac | 1.48.19 |
+| [GoA_ESO_UA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_ESO_UA__4702) | Iriya_Altmer | PC / Mac | 1.48.22 |
 | [GoA_FCOLockpickerUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_FCOLockpickerUAPatch__4733) | Iriya_Altmer | PC / Mac | 1.0 |
 | [GoA_HarvestMapUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_HarvestMapUAPatch__4707) | Iriya_Altmer | PC / Mac | 1.1 |
 | [GoA_TamrielTradeCentreUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_TamrielTradeCentreUAPatch__4705) | Iriya_Altmer | PC / Mac | 1.2 |
@@ -79,7 +80,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Gold Ledger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/P5ych3/Gold-Ledger__3566) | P5ych3 | PC / Mac | 2.3.1 |
 | [Gold Nation](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SvlphvryVoid/Gold-Nation__a168ff84-818b-4e00-9168-0c0c80a6d5af) | SvlphvryVoid | Console | — |
 | [Gold Per Hour](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/satchmo1991/Gold-Per-Hour__2604) | satchmo1991 | PC / Mac | 1.2 |
-| [Gold Rush — Sales & Pricing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Gold-Rush-Sales-Pricing__4685) | atharti | PC / Mac | 3.0 |
+| [Gold Rush — Sales & Pricing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Gold-Rush-Sales-Pricing__4685) | atharti | PC / Mac | 3.1 |
 | [Gold Standard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/Gold-Standard__07abcedb-fa80-4064-afa8-408641a6e79e) | m1lkst3ak | Console | — |
 | [Gold!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheSpyridon/Gold__1551) | TheSpyridon | PC / Mac | Alpha 0.6.3 |
 | [Golden Light Guild Hall Portal](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lerozain/Golden-Light-Guild-Hall-Portal__3389) | Lerozain | PC / Mac | 1.1 |
@@ -202,7 +203,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Guild Tools By Fen](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fenweldryn/Guild-Tools-By-Fen__2939) | Fenweldryn | PC / Mac | 0.9.1 |
 | [Guild Trader Activity (GTA)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/Guild-Trader-Activity-GTA__4590) | sinnereso | PC / Mac | 2026.12.01 |
 | [Guild Trader Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ReliktKoala/Guild-Trader-Tracker__f2495833-84b0-4142-8a25-f2063d0f0a23) | ReliktKoala | Console | — |
-| [Guild Weekly Report](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tukijaaliwa/Guild-Weekly-Report__5147) | Tukijaaliwa | PC / Mac | 1.1.0 |
+| [Guild Weekly Report](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tukijaaliwa/Guild-Weekly-Report__5147) | Tukijaaliwa | PC / Mac | 1.2.0 |
 | [GuildActivity](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Coorbin/GuildActivity__2190) | Coorbin | PC / Mac | 1.1.1 |
 | [GuildBankLedger - 3.x - Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/myristican/GuildBankLedger---3.x---Updated__2858) | myristican | PC / Mac | 3.55 |
 | [GuildBankMule](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Xorzoo/GuildBankMule__3271) | Xorzoo | PC / Mac | 0.1.1 |

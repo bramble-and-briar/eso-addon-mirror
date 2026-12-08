@@ -1,0 +1,43 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/TenienteR/Bite-Alert__5180",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "TenienteR",
+  "canonical_id": "esoui:5180",
+  "category_id": "27",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5180",
+  "deleted": false,
+  "directories": [
+    "BiteAlert"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5180/",
+  "fingerprint": "9a264cc7f003ad9c2b603e1e573adb7b243c97dd40123bbd17e335b138375d1d",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19184.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19185.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5180",
+  "source_url": "https://www.esoui.com/downloads/info5180-BiteAlert.html",
+  "stats": {
+    "downloads": 10,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Bite Alert",
+  "updated_at": 1796692560000,
+  "version": "1.0.0"
+}

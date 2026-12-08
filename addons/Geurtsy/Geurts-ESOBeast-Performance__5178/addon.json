@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Geurtsy/Geurts-ESOBeast-Performance__5178",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Geurtsy",
+  "canonical_id": "esoui:5178",
+  "category_id": "98",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5178",
+  "deleted": false,
+  "directories": [
+    "GeurtsESOBeastPerformance"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5178/",
+  "fingerprint": "46b17114a8fa84d38d4785909d5e295af3864395f475ae8483e5f3455bb4d35a",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5178",
+  "source_url": "https://www.esoui.com/downloads/info5178-GeurtsESOBeastPerformance.html",
+  "stats": {
+    "downloads": 4,
+    "favorites": 1,
+    "monthly_downloads": 0
+  },
+  "title": "Geurts ESOBeast Performance",
+  "updated_at": 1796683817000,
+  "version": "1.0.0"
+}

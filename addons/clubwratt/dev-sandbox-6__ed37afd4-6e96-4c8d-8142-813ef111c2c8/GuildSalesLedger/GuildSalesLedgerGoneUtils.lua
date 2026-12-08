@@ -34,7 +34,7 @@
 -- gone listing names is never freed nor given to another item while it is named (Gone.Names, which
 -- Store.FreePlace asks). A trader's record in this form carries v = 2; one saved before carries no
 -- mark and is read as it is, and where such a trader takes a new going its earlier records are
--- kept beside the new ones as `old` (today's form) until the conversion writes them again. The
+-- kept as they are beside the new ones as `old` (today's form), never converted. The
 -- time of a going is kept to the hour it lies in (never later than it was seen). A value past its
 -- field's limit is kept at the limit, or the record refused, and said: never wrapped.
 local GSL = GuildSalesLedger
@@ -264,7 +264,7 @@ function GoneUtils.RowWords(row, traderName)
     return table.concat(lines, "\n")
 end
 
----A record as 0.32.0 wrote it (today's form): what was saved before, for the conversion's checks.
+---A record as 0.32.0 wrote it (today's form): Compare's without a place to name items by, and the checks'.
 ---@param key string "id:subtype:level:instance"
 ---@param stack integer
 ---@param price integer gold for the stack
@@ -1265,16 +1265,22 @@ end
 ---@return integer bytes
 function GoneUtils.RecordBytes(record)
     local bytes = StoreUtils.BytesOf(record.blocks) + 32 * #record.blocks + StoreUtils.BytesOf(record.cmp or {}) + 5 * 64
+    return bytes + GoneUtils.OldBytes(record)
+end
+
+---@param record table
+---@return integer bytes of the earlier ones it carries beside it (`old`, an older form); 0 where none
+function GoneUtils.OldBytes(record)
     local old = record.old
     if type(old) == "table" and type(old.blocks) == "table" then
-        bytes = bytes + StoreUtils.BytesOf(old.blocks) + 32 * #old.blocks + 4 * 64
+        return StoreUtils.BytesOf(old.blocks) + 32 * #old.blocks + 4 * 64
     end
-    return bytes
+    return 0
 end
 
 local NO_KEYS = {}      -- Overflow reads no record: the key lookup is not made
 
----The blocks to drop so that what is kept fits: the oldest first, whichever trader's and whichever form.
+---The blocks to drop so that what is kept fits: the oldest first, whichever trader's, of the packed form alone.
 ---@param records table<integer, table> the traders' records
 ---@param maxBytes integer
 ---@param lines table|nil the lines of the gone listings folded (Store.Gone(): days, weeks), counted and dropped as blocks too
@@ -1282,9 +1288,15 @@ local NO_KEYS = {}      -- Overflow reads no record: the key lookup is not made
 function GoneUtils.Overflow(records, maxBytes, lines)
     local bytes, blocks = 0, {}
     for guildId, record in pairs(records) do
-        bytes = bytes + GoneUtils.RecordBytes(record)
-        for block, _keys, newest, _oldest, part, number in GoneUtils.EachBlock(record, NO_KEYS) do
-            blocks[#blocks + 1] = { guildId = guildId, part = part, block = number, newest = newest or 0, bytes = #block + 25 + 16 + 32 }
+        -- (An unmarked record, and the earlier ones a marked record carries beside it as `old`, are passed over: neither
+        -- counted for room nor dropped for it. StoreUtils, "older forms".)
+        if not StoreUtils.OlderGone(record) then
+            bytes = bytes + GoneUtils.RecordBytes(record) - GoneUtils.OldBytes(record)
+            for block, _keys, newest, _oldest, part, number in GoneUtils.EachBlock(record, NO_KEYS) do
+                if part ~= "old" then
+                    blocks[#blocks + 1] = { guildId = guildId, part = part, block = number, newest = newest or 0, bytes = #block + 25 + 16 + 32 }
+                end
+            end
         end
     end
     if lines and GoneUtils.EachSpan then
@@ -1322,6 +1334,284 @@ function GoneUtils.Overflow(records, maxBytes, lines)
         drop[#drop + 1] = entry
     end
     return drop
+end
+
+-- ---------------------------------------------------------------- the scan under way, page by page (provisional)
+-- (gsl-livescan, 2026-12-07.) James, 2026-12-07: "while a scan is completing and we're literally just filtering and
+-- inferring sales from a trader, the scans tab could potentially show the one we're scanning at the top? By clicking on
+-- it, we might be able to see the inferred sales as they come in", and "It would be cool to see sales within the
+-- guild, like inferred sales or cancellations or whatever."
+-- A scan reads the store newest first: the most time left first, so the ends of the listings read fall page by page.
+-- A listing of the scan before whose end lies TOLERANCE_S or more past the point the scan has read would have been
+-- met by now if it still stood (two readings of one end agree to within TOLERANCE_S, as Compare matches them); not
+-- met, it went. So the comparison runs as the pages come (RunPage), on the same rule as Compare's: the same item,
+-- stack, price and seller, the closest end within TOLERANCE_S. What it finds is provisional: what was seen of a
+-- going (a cheaper like that stayed, its seller's listing put up anew) is of the pages read so far, the ends are
+-- always gone by (Compare drops them where most do not agree), and it is let go when the scan ends: Gone.Compare,
+-- over the whole store, is the word of record.
+-- Held while the scan runs, never saved: the scan before's listings as one number each, in the order of their ends
+-- (`order`: the end's minutes, its block and its place there); the listings read whose end lies within two
+-- TOLERANCE_S of the point read (`win`, by item key: stack, price, seller, end, four a listing, the end negative once
+-- matched); by item key the lowest price for one that stayed (`cheapest`); the item and seller of the listings read
+-- that nothing matched (`unmatched`, RUN_UNMATCHED at most); and the goings, RUN_KEPT at most, the rest counted.
+GoneUtils.RUN_KEPT = 300            -- goings named; the rest are counted (`more`)
+GoneUtils.RUN_MOST = 30000          -- a scan before of more listings is compared at the end alone
+local RUN_UNMATCHED = 2000          -- listings read that nothing matched, kept to tell a listing put up anew
+local RUN_SLOT = 128                -- a block holds 120 listings at most (1,800 bytes of 15): its place in `order`
+local RUN_BLOCK = RUN_SLOT * 131072 -- the block's number under that (2^17 blocks), the end's minutes over it
+local LISTING_SIZE = 15
+
+-- Why a scan under way has no provisional list: the words for it.
+GoneUtils.RUN_WHY = {
+    first = "This is the first scan of this store: nothing to compare with yet. The next scan says what went from it.",
+    resumed = "Taken up again mid-store: what went is worked out when the scan ends.",
+    form = "The scan before is in an older form: what went is worked out when this scan ends.",
+    large = "The scan before is too large to compare page by page: what went is worked out when this scan ends.",
+    broken = "A listing left the scan before while this one ran: what went is worked out when this scan ends.",
+    order = "This scan does not read the store newest first: what went is worked out when it ends.",
+}
+
+---A comparison to run page by page against the scan before, as a scan reads its pages newest first.
+---@param old GuildSalesLedgerTrader the scan before: the one Gone.Compare compares with at the end (packed)
+---@return table|nil running nil where none can run
+---@return string|nil why RUN_WHY's key where none can run
+function GoneUtils.Running(old)
+    if type(old) ~= "table" or old.v ~= 2 or type(old.t0) ~= "number" or type(old.blocks) ~= "table" then
+        return nil, "form"
+    end
+    if (old.n or 0) > GoneUtils.RUN_MOST then
+        return nil, "large"
+    end
+    local t0, order, lens = old.t0, {}, {}
+    for k, block in ipairs(old.blocks) do
+        lens[k] = #block
+        local p = 0
+        StoreUtils.EachSale(block, function(_item, _stack, _price, ending)
+            order[#order + 1] = math.max(0, floor((ending - t0) / 60 + 0.5)) * RUN_BLOCK + k * RUN_SLOT + p
+            p = p + 1
+        end, t0)
+    end
+    table.sort(order)       -- the latest end last: walked from there
+    local names = {}
+    GSL.ScanUtils.EachSeller(old, function(place, name)
+        names[place] = GSL.ScanUtils.PackName(name)
+    end)
+    return { old = old, order = order, next = #order, lens = lens, names = names, sellers = {}, win = {}, cheapest = {}, unmatched = {}, unmatchedN = 0,
+        list = {}, more = 0, went = 0, stayed = 0, pages = 0, readTo = nil, keyOf = GoneUtils.KeyCache() }
+end
+
+---A listing read that nothing matched, by its item and seller: what tells a listing of the scan before put up anew.
+local function Unmatch(running, key, seller)
+    if seller > 0 and running.unmatchedN < RUN_UNMATCHED then
+        local id = key .. "|" .. seller
+        if not running.unmatched[id] then
+            running.unmatched[id] = true
+            running.unmatchedN = running.unmatchedN + 1
+        end
+    end
+end
+
+---A page of the scan under way read: its listings join those read, and the listings of the scan before whose end
+---now lies past the point read are matched, or are gone.
+---@param running table GoneUtils.Running's
+---@param listings string[] the page's listings as the scan keeps them (the packed form, 15 bytes each)
+---@param t0 integer the scan under way's t0
+---@param placeOf fun(name: string): integer|nil the scan under way's place of a seller's name (nil: not met yet)
+function GoneUtils.RunPage(running, listings, t0, placeOf)
+    if running.broken then
+        return
+    end
+    local keyOf, win, low = running.keyOf, running.win, running.readTo
+    local function take(item, stack, price, ending, seller)
+        local key = keyOf[item]
+        if key then
+            local list = win[key]
+            if not list then
+                list = {}
+                win[key] = list
+            end
+            local n = #list
+            list[n + 1], list[n + 2], list[n + 3], list[n + 4] = stack, price, seller, ending
+        end
+        if not low or ending < low then
+            low = ending
+        end
+    end
+    for _, listing in ipairs(listings) do
+        StoreUtils.EachSale(listing, take, t0)
+    end
+    running.pages = running.pages + 1
+    if not low then
+        return
+    end
+    running.readTo = low
+    local tolerance = GoneUtils.TOLERANCE_S
+    local old, order, names, sellers, cheapest = running.old, running.order, running.names, running.sellers, running.cheapest
+    local oldT0 = old.t0
+    local function judge(item, stack, price, ending, seller)
+        local key = keyOf[item]
+        if not key or stack < 1 then
+            return
+        end
+        local sellerNew = 0
+        if seller > 0 then
+            sellerNew = sellers[seller]
+            if not sellerNew then
+                sellerNew = placeOf(names[seller] or "") or -1
+                if sellerNew > 0 then
+                    sellers[seller] = sellerNew     -- (one not met yet may be met on a later page: asked again)
+                end
+            end
+        end
+        local list = win[key]
+        local best, bestApart = nil, nil
+        if list and sellerNew >= 0 then
+            for at = 1, #list, 4 do
+                local other = list[at + 3]
+                if other > 0 and list[at] == stack and list[at + 1] == price and list[at + 2] == sellerNew then
+                    local apart = math.abs(other - ending)
+                    if apart <= tolerance and (not bestApart or apart < bestApart) then
+                        best, bestApart = at, apart
+                    end
+                end
+            end
+        end
+        if best then
+            list[best + 3] = -list[best + 3]
+            running.stayed = running.stayed + 1
+            local forOne = price / stack
+            if not cheapest[key] or forOne < cheapest[key] then
+                cheapest[key] = forOne
+            end
+            return
+        end
+        running.went = running.went + 1
+        local gone = running.list
+        if #gone < GoneUtils.RUN_KEPT then
+            gone[#gone + 1] = { item = item, key = key, stack = stack, price = price, ending = ending, seller = sellerNew, page = running.pages }
+        else
+            running.more = running.more + 1
+        end
+    end
+    -- The scan before's listings whose end now lies past the point read, the latest first.
+    local due, at = low + tolerance, running.next
+    while at >= 1 do
+        local code = order[at]
+        if oldT0 + floor(code / RUN_BLOCK) * 60 <= due then
+            break
+        end
+        at = at - 1
+        local slot = code % RUN_BLOCK
+        local k, p = floor(slot / RUN_SLOT), slot % RUN_SLOT
+        local block = old.blocks[k]
+        if not block or #block ~= running.lens[k] then
+            -- (A listing left the scan before meanwhile, bought or found gone by a search: its places moved.)
+            running.broken = true
+            break
+        end
+        StoreUtils.EachSale(string.sub(block, p * LISTING_SIZE + 1, (p + 1) * LISTING_SIZE), judge, oldT0)
+    end
+    running.next = at
+    -- The listings read that no listing of the scan before can match any more: let go, those matched by none noted.
+    local keep = low + 2 * tolerance
+    for key, list in pairs(win) do
+        local kept = 0
+        for i = 1, #list, 4 do
+            local ending = list[i + 3]
+            if math.abs(ending) > keep then
+                if ending > 0 then
+                    Unmatch(running, key, list[i + 2])
+                end
+            else
+                list[kept + 1], list[kept + 2], list[kept + 3], list[kept + 4] = list[i], list[i + 1], list[i + 2], ending
+                kept = kept + 4
+            end
+        end
+        for i = #list, kept + 1, -1 do
+            list[i] = nil
+        end
+        if kept == 0 then
+            win[key] = nil
+        end
+    end
+end
+
+---@return boolean the seller has a listing of the item among those read that nothing matched
+local function RunReposted(running, key, seller)
+    if seller <= 0 then
+        return false
+    end
+    if running.unmatched[key .. "|" .. seller] then
+        return true
+    end
+    local list = running.win[key]
+    for at = 1, list and #list or 0, 4 do
+        if list[at + 3] > 0 and list[at + 2] == seller then
+            return true
+        end
+    end
+    return false
+end
+
+---The goings found so far, each with what is seen of it as far as the scan has read (KIND).
+---@param running table|nil
+---@return table[] { item (its place in the one item list), key, name, stack, price, ending, kind }, in the order found
+function GoneUtils.RunningList(running)
+    local out = {}
+    if not running then
+        return out
+    end
+    local items = GSL.ScanUtils.ItemsOf(running.old)
+    for index, one in ipairs(running.list) do
+        local cheaper = running.cheapest[one.key]
+        local kind = GoneUtils.Kind(cheaper ~= nil and cheaper < one.price / one.stack, RunReposted(running, one.key, one.seller))
+        local _key, _quality, name = StoreUtils.ReadItem(items[one.item] or "")
+        out[index] = { item = one.item, key = one.key, name = name ~= "" and name or one.key, stack = one.stack, price = one.price, ending = one.ending, kind = kind, page = one.page }
+    end
+    return out
+end
+
+-- The goings named in the words at most, the latest found first.
+GoneUtils.RUN_LINES = 12
+
+---What the scan under way has found gone so far, in words, for its row on the Scans.
+---@param running table|nil
+---@param why string|nil RUN_WHY's key where no comparison runs
+---@param list table[]|nil RunningList's, where in hand
+---@return string
+function GoneUtils.RunningWords(running, why, list)
+    if not running then
+        return GoneUtils.RUN_WHY[why or "first"] or GoneUtils.RUN_WHY.first
+    end
+    if running.broken then
+        return GoneUtils.RUN_WHY.broken
+    end
+    list = list or GoneUtils.RunningList(running)
+    local Number = QueryUtils.Number
+    local likely = 0
+    for _, one in ipairs(list) do
+        if GoneUtils.LikelySale(one.kind) then
+            likely = likely + 1
+        end
+    end
+    local lines = {}
+    if running.went == 0 then
+        lines[1] = "Nothing of the scan before has gone so far (provisional: the scan's end compares the whole store and has the last word)."
+        return lines[1]
+    end
+    lines[1] = string.format("%s listing(s) gone with time left so far, %s%d likely sold (provisional: the scan's end compares the whole store and has the last word).",
+        Number(running.went), running.more > 0 and string.format("of the %d named ", #list) or "", likely)
+    for index = #list, math.max(1, #list - GoneUtils.RUN_LINES + 1), -1 do
+        local one = list[index]
+        local _bought, cheaperStayed, reposted = GoneUtils.ReadKind(one.kind)
+        lines[#lines + 1] = string.format("%s%s, %s: %s", one.name, one.stack > 1 and (" x" .. one.stack) or "", QueryUtils.Gold(one.price),
+            reposted and "relisted (likely taken down)" or cheaperStayed and "a cheaper one stayed (maybe taken down)" or "likely sold")
+    end
+    local unnamed = running.went - math.min(#list, GoneUtils.RUN_LINES)
+    if unnamed > 0 then
+        lines[#lines + 1] = string.format("and %s more.", Number(unnamed))
+    end
+    return table.concat(lines, "\n")
 end
 
 GSL.GoneUtils = GoneUtils

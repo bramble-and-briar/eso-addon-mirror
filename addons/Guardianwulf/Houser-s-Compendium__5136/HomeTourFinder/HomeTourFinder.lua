@@ -8,7 +8,7 @@
 HomeTourFinder = HomeTourFinder or {}   -- the awards file (loaded first) may have created it
 local HTF = HomeTourFinder
 local NAME = "HomeTourFinder"
-local VERSION = "1.2.0"
+local VERSION = "1.3.0"
 local GOLD = ZO_ColorDef:New("C8A050")
 local LISTING_TYPES = { 0, 1, 2 } -- 0 recommended, 1 browse, 2 favorite (confirmed in-game)
 local FAVORITE_TYPE = 2
@@ -235,6 +235,124 @@ local function rosterTooltipLines(owner)
     return lines
 end
 
+------------------------------------------------------------------------
+-- 1.3.0: Houser's Ephemera marks. With Ephemera installed, homes where YOU found papers (and your own
+-- homes with papers) get its parchment, like the game's star on homes you've recommended:
+-- plain while papers are still to find, gold once you've found them all (your own homes are always gold).
+-- Read from Ephemera's own saved data (HousersEphemera.sv): your record only, nothing is shared.
+--   found["@owner/houseId"][n] = paper you found, seen[...] = papers that home has, mine[...] = papers you wrote
+-- Ephemera's keys have no server; the same @name on NA and EU would share a mark (rare).
+------------------------------------------------------------------------
+HTF.EPH_GOLD = "FFD27F"
+local ephIdx, ephBuilt = nil, -100000
+local ephHouseIds = {}     -- collectible id -> house id
+
+function HTF.EphemeraOn()
+    return type(HousersEphemera) == "table" and type(HousersEphemera.sv) == "table" and not (root and root.ephOff)
+end
+
+function HTF.EphemeraIcon()
+    local base = (type(HousersEphemera) == "table" and type(HousersEphemera.TEX) == "string") and HousersEphemera.TEX
+        or "HousersEphemera/textures/"
+    return base .. "icon_paper.dds"
+end
+
+local function ephCount(t)
+    local n = 0
+    if type(t) == "table" then for _ in pairs(t) do n = n + 1 end end
+    return n
+end
+
+function HTF.BuildEphemeraIndex()
+    ephIdx = {}
+    ephBuilt = (GetFrameTimeMilliseconds and GetFrameTimeMilliseconds()) or 0
+    if not HTF.EphemeraOn() then return end
+    local esv = HousersEphemera.sv
+    local me = normOwner(GetDisplayName())
+    local function put(key, found, total, own)
+        local o, h = tostring(key):match("^(.-)/(%d+)$")
+        if not o or o == "" or o == "?" then return end
+        local k = normOwner(o) .. "/" .. h
+        local e = ephIdx[k] or { found = 0, total = 0 }
+        if found > e.found then e.found = found; e.key = key end
+        if total > e.total then e.total = total end
+        if own then e.own = true end
+        e.key = e.key or key
+        ephIdx[k] = e
+    end
+    for key, f in pairs(esv.found or {}) do
+        local n = ephCount(f)
+        if n > 0 then put(key, n, ephCount(esv.seen and esv.seen[key]), false) end
+    end
+    for key, m in pairs(esv.mine or {}) do
+        local n = ephCount(m)
+        local o = tostring(key):match("^(.-)/%d+$")
+        if n > 0 and o and normOwner(o) == me then put(key, 0, n, true) end
+    end
+end
+
+-- { found, total, own, key } for an owner + house collectible, or nil
+function HTF.EphemeraInfo(o, c)
+    if not o or not c or not HTF.EphemeraOn() then return nil end
+    local now = (GetFrameTimeMilliseconds and GetFrameTimeMilliseconds()) or 0
+    if not ephIdx or now - ephBuilt > 5000 or now < ephBuilt then HTF.BuildEphemeraIndex() end
+    local houseId = ephHouseIds[c]
+    if houseId == nil then
+        houseId = safe(GetCollectibleReferenceId, c) or 0
+        ephHouseIds[c] = houseId
+    end
+    if houseId == 0 then return nil end
+    return ephIdx[normOwner(o) .. "/" .. tostring(houseId)]
+end
+
+function HTF.EphemeraDone(e)
+    return e ~= nil and (e.own or (e.total > 0 and e.found >= e.total))
+end
+
+-- inline icon for our own lists ("" when there's nothing to show)
+function HTF.EphemeraMarkup(o, c, size)
+    local e = HTF.EphemeraInfo(o, c)
+    if not e then return "" end
+    size = size or 18
+    if HTF.EphemeraDone(e) then
+        return string.format("|c%s|t%d:%d:%s:inheritcolor|t|r ", HTF.EPH_GOLD, size, size, HTF.EphemeraIcon())
+    end
+    return string.format("|t%d:%d:%s|t ", size, size, HTF.EphemeraIcon())
+end
+
+function HTF.EphemeraTooltipLines(o, c)
+    local e = HTF.EphemeraInfo(o, c)
+    if not e then return {} end
+    local head = string.format("|t18:18:%s|t |c%sHouser's Ephemera:|r ", HTF.EphemeraIcon(), HTF.EPH_GOLD)
+    if e.own then
+        return { head .. string.format("your home has %d paper%s", e.total, e.total == 1 and "" or "s") }
+    elseif e.total > 0 and e.found >= e.total then
+        return { head .. string.format("|c%sall %d paper%s found|r", HTF.EPH_GOLD, e.total, e.total == 1 and "" or "s") }
+    elseif e.total > 0 then
+        return { head .. string.format("%d of %d papers found - more to find!", e.found, e.total) }
+    end
+    return { head .. string.format("%d paper%s found", e.found, e.found == 1 and "" or "s") }
+end
+
+-- right-click: open this home's papers in Ephemera's collection (homes where you've found some)
+function HTF.AddEphemeraMenuItem(o, c)
+    local e = HTF.EphemeraInfo(o, c)
+    local C = type(HousersEphemera) == "table" and HousersEphemera.Collection
+    if not e or e.own or e.found == 0 or not e.key or type(C) ~= "table" or type(C.OpenHome) ~= "function" then return end
+    AddMenuItem("Reread this home's papers", function() pcall(C.OpenHome, e.key) end)
+end
+
+function HTF.RefreshEphemeraMarks()
+    HTF.BuildEphemeraIndex()
+    pcall(function()
+        local r = HOUSE_TOURS_SEARCH_RESULTS_KEYBOARD
+        if r and r.gridList and not r.control:IsHidden() then r:RefreshGridList() end
+    end)
+    pcall(function() if HTF.RefreshSearch then HTF.RefreshSearch() end end)
+    pcall(function() if HTF.RefreshCollections then HTF.RefreshCollections() end end)
+    pcall(function() if HTF.RefreshAwards then HTF.RefreshAwards() end end)
+end
+
 -- Markers on the game's own Home Tours tiles (Recommended / Browse / Favorites).
 -- Each tile gets a row of small houses under the favorite heart: one per shared guild
 -- (tinted with that guild's chat colour, guild number on it), plus the person silhouette
@@ -348,6 +466,32 @@ function HTF.DecorateTileStatus(tile, data, used, size)
         control:SetAlpha(1)
         control.htfDimmed = nil
     end
+    pcall(HTF.DecorateTileEphemera, control, o, c, used, size, (dot and not dot:IsHidden()) and dot:GetWidth() or 0)
+end
+
+-- 1.3.0: the Ephemera parchment, left of the visit dot (or in its place), under the favorite heart
+function HTF.DecorateTileEphemera(control, o, c, used, size, dotW)
+    local e = (o and c) and HTF.EphemeraInfo(o, c) or nil
+    local tex = control.htfEph
+    if not e then
+        if tex then tex:SetHidden(true) end
+        return
+    end
+    if not tex then
+        tex = WINDOW_MANAGER:CreateControl(control:GetName() .. "HTFEph", control, CT_TEXTURE)
+        tex:SetDrawLevel(12)
+        control.htfEph = tex
+    end
+    local sz = size or TILE_MARK_SIZE
+    local s = 24
+    local inRow = math.min(3, used or 0)
+    local x = -10 - inRow * (sz + 2) - ((dotW or 0) > 0 and (dotW + 4) or 0)
+    tex:SetDimensions(s, s)
+    tex:ClearAnchors()
+    tex:SetAnchor(TOPRIGHT, control, TOPRIGHT, x, 46 + math.floor((sz - s) / 2))
+    tex:SetTexture(HTF.EphemeraIcon())
+    if HTF.EphemeraDone(e) then tex:SetColor(1, 0.82, 0.5, 1) else tex:SetColor(1, 1, 1, 1) end
+    tex:SetHidden(false)
 end
 
 local function tileTooltipExtra(tile)
@@ -363,6 +507,9 @@ local function tileTooltipExtra(tile)
         for _, l in ipairs(HTF.VisitTooltipLines(CURRENT_WORLD, o, c)) do
             if l ~= "Not visited yet" then lines[#lines + 1] = l end
         end
+    end
+    if c and o then
+        for _, l in ipairs(HTF.EphemeraTooltipLines(o, c)) do lines[#lines + 1] = l end
     end
     if markersOn() then
         for _, l in ipairs(rosterTooltipLines(o)) do lines[#lines + 1] = l end
@@ -394,6 +541,7 @@ local function hookTiles()
                     zo_callLater(function() HTF.PickFolderAndAdd(anchor, { o = o, c = c, w = CURRENT_WORLD, n = n }) end, 50)
                 end)
                 local tile = self
+                HTF.AddEphemeraMenuItem(o, c)
                 HTF.AddSkipMenuItem(CURRENT_WORLD, o, c, n, function() pcall(decorateTile, tile, tile.listingData) end)
                 ShowMenu(anchor)
             end)
@@ -1915,6 +2063,7 @@ local function showHomeTooltip(row, home)
         lines[#lines + 1] = t
     end
     for _, l in ipairs(visitTooltipLines(home.w or CURRENT_WORLD, home.o, home.c)) do lines[#lines + 1] = l end
+    for _, l in ipairs(HTF.EphemeraTooltipLines(home.o, home.c)) do lines[#lines + 1] = l end
     if not isHere(home) then
         lines[#lines + 1] = "On the " .. shortWorld(home.w) .. " server - log in there to visit."
     end
@@ -2193,7 +2342,7 @@ local function searchRowSetup(row, data)
     local e = data.entry
     local shown = (e.n and e.n ~= "") and e.n or ("(" .. houseNameFor(e.c) .. ")")
     -- markers go in front of the name, so long names that end in "..." can't hide them
-    shown = statusDot(CURRENT_WORLD, e.o, e.c) .. awardIcon(CURRENT_WORLD, e.o, e.c) .. rosterMarkup(e.o, 16) .. shown
+    shown = statusDot(CURRENT_WORLD, e.o, e.c) .. HTF.EphemeraMarkup(e.o, e.c, 16) .. awardIcon(CURRENT_WORLD, e.o, e.c) .. rosterMarkup(e.o, 16) .. shown
     shown = shown .. badges(e)
     fillRow(row, shown, houseNameFor(e.c), e.o, e.f, 0, false)
     row.data = data
@@ -2203,6 +2352,7 @@ local function searchRowSetup(row, data)
             ZO_ScrollList_MouseEnter(searchList, self)
             local en = self.data.entry
             local extra = visitTooltipLines(CURRENT_WORLD, en.o, en.c)
+            for _, l in ipairs(HTF.EphemeraTooltipLines(en.o, en.c)) do extra[#extra + 1] = l end
             for _, l in ipairs(rosterTooltipLines(en.o)) do extra[#extra + 1] = l end
             local aw = { HTF.TitleLine(en.o, en.c, en.n) }
             for _, t in ipairs(awardsFor(CURRENT_WORLD, en.o, en.c) or {}) do aw[#aw + 1] = t end
@@ -2240,6 +2390,7 @@ local function searchRowSetup(row, data)
                         clearMyAwards(CURRENT_WORLD, entry.o, entry.c); HTF.RefreshSearch(); HTF.RefreshCollections()
                     end)
                 end
+                HTF.AddEphemeraMenuItem(entry.o, entry.c)
                 HTF.AddSkipMenuItem(CURRENT_WORLD, entry.o, entry.c, entry.n)
                 ShowMenu(self)
             end
@@ -2289,6 +2440,7 @@ function HTF.RefreshSearch()
     local query = string.lower(searchEdit and searchEdit:GetText() or "")
     local words, onlyAwards, onlyNew, onlyUpdated, onlyVisited, onlyUnvisited, onlyRevisit = {}, false, false, false, false, false, false
     local maxTier, contestWord, onlyFriends, onlyGuild, onlySkipped
+    local onlyPapers, onlyUnfinished = false, false
     for w in query:gmatch("%S+") do
         if w == "!award" or w == "!awards" or w == "!winner" or w == "!winners" then
             onlyAwards = true
@@ -2310,6 +2462,10 @@ function HTF.RefreshSearch()
             onlyRevisit = true
         elseif w == "!friend" or w == "!friends" then
             onlyFriends = true
+        elseif w == "!papers" or w == "!paper" or w == "!ephemera" then
+            onlyPapers = true
+        elseif w == "!unfinished" or w == "!morepapers" then
+            onlyUnfinished = true
         elseif w == "!skipped" or w == "!skip" then
             onlySkipped = true
         elseif w == "!guild" or w == "!guilds" then
@@ -2351,7 +2507,9 @@ function HTF.RefreshSearch()
             or (onlyVisited and not visitInfo(CURRENT_WORLD, e.o, e.c))
             or (onlyUnvisited and visitInfo(CURRENT_WORLD, e.o, e.c))
             or (onlyRevisit and visitStatus(CURRENT_WORLD, e.o, e.c) ~= "changed")
-            or ((onlyFriends or onlyGuild) and not rosterMatch(e.o, onlyFriends, onlyGuild)) then
+            or ((onlyFriends or onlyGuild) and not rosterMatch(e.o, onlyFriends, onlyGuild))
+            or (onlyPapers and not HTF.EphemeraInfo(e.o, e.c))
+            or (onlyUnfinished and HTF.EphemeraDone(HTF.EphemeraInfo(e.o, e.c) or { found = 1, total = 1 })) then
             if nick ~= "" then named = named + 1 end
         else
             named = named + 1
@@ -2477,7 +2635,7 @@ local function buildSearchPanel()
     growBtn:SetAnchor(LEFT, copyBtn, RIGHT, 10, 0)
 
     local hint = makeLabel("HTF_SearchHint", searchPanel,
-        "Dots: empty = not visited, red = visited, green = reworked. Houses = your guilds, person = friend. Search: @owner !award !gold !podium !houseborn !new !updated !visited !unvisited !revisit !friends !guild !guild2 !skipped",
+        "Dots: empty = not visited, red = visited, green = reworked. Houses = your guilds, person = friend. Search: @owner !award !gold !podium !houseborn !new !updated !visited !unvisited !revisit !friends !guild !guild2 !skipped !papers !unfinished",
         "ZoFontGameSmall", 0, 0)
     hint:ClearAnchors()
     hint:SetAnchor(BOTTOMLEFT, searchPanel, BOTTOMLEFT, 0, -2)
@@ -2542,7 +2700,7 @@ local function collRowSetup(row, data)
     else
         local h = data.home
         local nick = homeName(h)
-        nick = statusDot(h.w or CURRENT_WORLD, h.o, h.c) .. awardIcon(h.w or CURRENT_WORLD, h.o, h.c) .. rosterMarkup(h.o, 16) .. HTF.PhotoMarkup(h) .. nick
+        nick = statusDot(h.w or CURRENT_WORLD, h.o, h.c) .. HTF.EphemeraMarkup(h.o, h.c, 16) .. awardIcon(h.w or CURRENT_WORLD, h.o, h.c) .. rosterMarkup(h.o, 16) .. HTF.PhotoMarkup(h) .. nick
         if isHere(h) then
             local e = sv.catalog[keyFor(h.o, h.c)]
             if e and isUpdated(e) then nick = nick .. badges({ f = e.f, pf = e.pf, fu = e.fu }) end
@@ -2692,6 +2850,7 @@ function homeRowMenu(row)
         col.folders[folderId].homes[key] = nil
         HTF.RefreshCollections()
     end)
+    HTF.AddEphemeraMenuItem(h.o, h.c)
     HTF.AddSkipMenuItem(h.w or CURRENT_WORLD, h.o, h.c, h.n)
     ShowMenu(row)
 end
@@ -2998,6 +3157,7 @@ local function awardRowMenu(row)
             AddMenuItem("Add to collection...", function()
                 zo_callLater(function() showFolderPicker(row, function(id) addHomeToFolder(id, winnerAsHome(e)) end) end, 50)
             end)
+            HTF.AddEphemeraMenuItem(e.o, c)
             HTF.AddSkipMenuItem(e.w, e.o, c, e.t)
         else
             AddMenuItem("(no house number for this entry - can't visit)", function() end)
@@ -3072,6 +3232,7 @@ local function awardRowSetup(row, data)
         local c = winnerC(e)
         -- markers in front, as in the other lists: status dot, friend/guild markers, then the ribbon
         if e.w == CURRENT_WORLD then name = rosterMarkup(e.o, 16) .. name end
+        if c then name = HTF.EphemeraMarkup(e.o, c, 16) .. name end
         if c then name = statusDot(e.w, e.o, c):gsub(" $", "") .. name end
         fillRow(row, name, winnerHouse(e), e.o, shortWorld(e.w), 1, e.w ~= CURRENT_WORLD, false)
         local g = awardCols()
@@ -3107,6 +3268,7 @@ local function awardRowSetup(row, data)
                 local head = string.format('%s - "%s"\n%s, %s', e.r and (ordinal(e.r) .. " place") or e.m, e.t or "", e.o, winnerHouse(e))
                 local lines = { head }
                 if c then for _, l in ipairs(visitTooltipLines(e.w, e.o, c)) do lines[#lines + 1] = l end end
+                if c then for _, l in ipairs(HTF.EphemeraTooltipLines(e.o, c)) do lines[#lines + 1] = l end end
                 if e.w == CURRENT_WORLD then for _, l in ipairs(rosterTooltipLines(e.o)) do lines[#lines + 1] = l end end
                 if d.e.w ~= CURRENT_WORLD then lines[#lines + 1] = "On the " .. shortWorld(d.e.w) .. " server - log in there to visit." end
                 if not c then lines[#lines + 1] = "No house number known for this entry." end
@@ -3695,12 +3857,8 @@ end
 -- /htf new shows it again.
 ------------------------------------------------------------------------
 HTF.WHATS_NEW = {
-    "|cFFD24ANew:|r |cFFFFFFSkip this home (private)|r - right-click any home to keep it out of your searches. Only you can see it; type !skipped to see your list, right-click > Unskip to undo.",
-    "|cFFD24ANew:|r |cFFFFFFvisit dots on the game's own Home Tours tiles|r - red = visited, green = reworked since your visit.",
-    "|cFFD24ANew:|r |cFFFFFFphoto icon|r on saved homes with a photo link, and a |cFFFFFFPhotos only|r button in My Collections to browse them as an idea board.",
-    "|cFFD24ANew:|r Contest Winners: |cFFFFFFHosted by|r guild(s), friend/guild markers, and |cFFFFFFImport Results|r now reads plain winner announcements too.",
-    "|cFFD24ANew:|r |cFFFFFFSend a sweetroll on the F5 housing bar|r while visiting - set its key in Controls > Keybindings > Houser's Compendium.",
-    "Also: sweetroll tiers (Extra Frosting, Baker's Dozen, Jarl's Platter), gentle scan pace (/htf pace), Open photo in browser, award lines in Copy info.",
+    "|cFFD24ANew:|r with |cFFFFFFHouser's Ephemera|r installed, homes where you've found papers get its parchment on Home Tours tiles and in every list (gold = all found).",
+    "Search |cFFFFFF!papers|r or |cFFFFFF!unfinished|r; right-click > Reread this home's papers. /htf ephemera turns the marks off.",
 }
 
 function HTF.ShowWhatsNew(fresh)
@@ -3760,6 +3918,7 @@ local function onPlayerActivated()
                 if newState == SCENE_SHOWING then
                     pcall(anchorPanelsToMenu)
                     pcall(HTF.RebuildRoster)     -- rosters can load late; also picks up chat colour changes
+                    pcall(HTF.BuildEphemeraIndex)    -- 1.3.0: papers found since last time
                 end
             end)
         end
@@ -3923,6 +4082,14 @@ local function slash(arg)
             HTF.RefreshAfterSkip()
         else
             msg(string.format("there are %d skip icons - /htf skipicons shows them.", #HTF.SKIP_ICONS))
+        end
+    elseif arg == "ephemera" or arg == "papers" then
+        if not (type(HousersEphemera) == "table" and type(HousersEphemera.sv) == "table") then
+            msg("Houser's Ephemera isn't installed or turned on - its parchment marks need it.")
+        else
+            root.ephOff = not root.ephOff or nil
+            msg(root.ephOff and "Ephemera parchment marks are off." or "Ephemera parchment marks are on.")
+            HTF.RefreshEphemeraMarks()
         end
     elseif arg == "markers" then
         root.markersOff = not root.markersOff

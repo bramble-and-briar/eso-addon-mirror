@@ -18,7 +18,7 @@
     "SMCGuildHalls"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3587/",
-  "fingerprint": "98ab2c54943a413d78cab9469743672e54b5abd3d50734be7ca29865cc1b7f72",
+  "fingerprint": "964d0af0e12b7f5981100c35e1003d08bba1383bed92e53f13e4576070e8595d",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "3587",
   "source_url": "https://www.esoui.com/downloads/info3587-SMCGuildHalls.html",
   "stats": {
-    "downloads": 1947,
+    "downloads": 1957,
     "favorites": 1,
-    "monthly_downloads": 10
+    "monthly_downloads": 18
   },
   "title": "SMC Guild Halls",
-  "updated_at": 1796410360000,
-  "version": "1.0.4"
+  "updated_at": 1796741843000,
+  "version": "1.0.5"
 }

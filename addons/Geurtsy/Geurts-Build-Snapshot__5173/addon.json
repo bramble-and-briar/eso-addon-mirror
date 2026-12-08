@@ -18,7 +18,7 @@
     "GeurtsBuildSnapshot"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5173/",
-  "fingerprint": "718bf333f557023fc74ee5c003bf41e727a8a96ec8ceb40e2958684b84485458",
+  "fingerprint": "2ba0cc79ed5f8103cc50c9c04492c5f15fae546424271449e71b2b9a41d7ceeb",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "5173",
   "source_url": "https://www.esoui.com/downloads/info5173-GeurtsBuildSnapshot.html",
   "stats": {
-    "downloads": 0,
-    "favorites": 0,
-    "monthly_downloads": 0
+    "downloads": 8,
+    "favorites": 1,
+    "monthly_downloads": 7
   },
   "title": "Geurts Build Snapshot",
-  "updated_at": 1796615095000,
-  "version": "1.3.8"
+  "updated_at": 1796686295000,
+  "version": "1.3.11"
 }

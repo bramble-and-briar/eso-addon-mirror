@@ -806,6 +806,21 @@ function GR.CleanGuildData()
 	end
 end
 
+function GoldRush.GetPrice(itemLink)
+	if type(itemLink) ~= "string" then return nil end
+
+	if GR.IsDummyItemLink(itemLink) then
+		return GR.FindPriceByItemId(GR.GetItemIdFromLink(itemLink))
+	end
+
+	local normLink = GR.NormalizeItemLink(itemLink)
+	if normLink then
+		return GR.avgPriceCache[normLink]
+	end
+
+	return nil
+end
+
 -- ============================================
 -- Init
 -- ============================================

@@ -1,6 +1,9 @@
+local hud = GeurtsWoodlandHUD
 local trace = GeurtsESOBeastLog.For("HUD", "Layout")
-GeurtsWoodlandPanelLayout = {}
-local layout = GeurtsWoodlandPanelLayout
+hud.panelLayout = {}
+-- Older separately installed Minimap releases still read this export.
+GeurtsWoodlandPanelLayout = hud.panelLayout
+local layout = hud.panelLayout
 local NAME = "GeurtsWoodlandPanelLayout"
 
 function layout:Bind(control, target)

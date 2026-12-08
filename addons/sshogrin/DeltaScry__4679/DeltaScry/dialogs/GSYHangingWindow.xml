@@ -1,12 +1,12 @@
 <GuiXml>
 		
 	<Controls>
-		<Backdrop name="GSYHangingWindow" clampedToScreen="True" movable="true" mouseEnabled="true" inherits="ZO_DefaultBackdrop" tier="HIGH" virtual="true">
+		<Backdrop name="GSYHangingWindow" clampedToScreen="true" movable="true" mouseEnabled="true" inherits="ZO_DefaultBackdrop" tier="HIGH" virtual="true">
 			<Dimensions x="500" y="90" />
 			<Anchor point="CENTER" relativeTo="ZO_AntiquityJournal_Keyboard_TopLevelContents" relativePoint="CENTER" offsetY="20" />
 
 			<OnMoveStop>
-            	GSY.SaveLoc()
+            	DeltaScry.SaveLoc()
        		</OnMoveStop>
 
 			<Controls>
@@ -32,10 +32,10 @@
 						pressed="EsoUI/Art/Miscellaneous/unlocked_down.dds"
 						mouseOver="EsoUI/Art/Miscellaneous/unlocked_over.dds" />
 					<OnClicked>
-						GSY.ToggleLock()
+						DeltaScry.ToggleLock()
 					</OnClicked>
 					<OnMouseEnter>
-						GSY.ShowLockTooltip(self)
+						DeltaScry.ShowLockTooltip(self)
 					</OnMouseEnter>
 
 					<OnMouseExit>

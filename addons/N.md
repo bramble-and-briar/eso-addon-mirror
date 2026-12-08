@@ -18,8 +18,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Near's Script Tooltips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/notnear/Near-s-Script-Tooltips__3895) | notnear | PC / Mac | 1.0.1 |
 | [Neat Experience Info](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/qhil/Neat-Experience-Info__1581) | qhil | PC / Mac | 1.15.1 |
 | [Necro Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Necro-Tracker__4cd1ecbb-8d25-48e5-a67e-28b408761f77) | codeWarrior82 | Console | — |
-| [NecroCat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/NecroCat__4174) | Soul_Hagans | PC / Mac | 3.1.1 |
-| [NecroCatIcons  (Iconpack for OdySupportIcons)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/NecroCatIcons-Iconpack-for-OdySupportIcons__4835) | Soul_Hagans | PC / Mac | 1.5.5 |
+| [NecroCat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/NecroCat__4174) | Soul_Hagans | PC / Mac | 3.2.0 |
+| [NecroCatIcons  (Iconpack for OdySupportIcons)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/NecroCatIcons-Iconpack-for-OdySupportIcons__4835) | Soul_Hagans | PC / Mac | 1.5.6 |
 | [NecromancerTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PersistentMemory/NecromancerTracker__2795) | PersistentMemory | PC / Mac | 1.3.3.1 |
 | [Ned's Group Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ned919x/Ned-s-Group-Manager__4f86b7c8-8fb6-432c-a1b9-2004263244ab) | Ned919x | Console | — |
 | [Neli's Misfits Guild Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kylecwhite1/Neli-s-Misfits-Guild-Hub__3215) | kylecwhite1 | PC / Mac | 9.0 |
@@ -36,7 +36,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [New motifs and fixes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/pesakm/New-motifs-and-fixes__3380) | pesakm | PC / Mac | 11.5.04 |
 | [new test ps5](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lofand/new-test-ps5__2b60cc83-ca16-4441-ac8d-8aeabbf9bf14) | Lofand | Console | — |
 | [New World UI - NWUI · Discontinued](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wrynch/New-World-UI---NWUI-Discontinued__4587) | Wrynch | PC / Mac | 1.1.0 |
-| [NEW WORLD X ESO UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kireto/NEW-WORLD-X-ESO-UI__5125) | kireto | PC / Mac | 1.4.12 |
+| [NEW WORLD X ESO UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kireto/NEW-WORLD-X-ESO-UI__5125) | kireto | PC / Mac | 1.4.14 |
 | [Next Boss Stage(Custom Boss Frame)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/awfuldead/Next-Boss-Stage-Custom-Boss-Frame__2889) | awfuldead | PC / Mac | 2.0.6 |
 | [NextQuest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dicen9/NextQuest__dfed21f9-988b-44b9-a054-89bfcce20639) | dicen9 | Console | — |
 | [NextTry StatusTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/R0ctan/NextTry-StatusTracker__4589) | R0ctan | PC / Mac | 1.2.0 |

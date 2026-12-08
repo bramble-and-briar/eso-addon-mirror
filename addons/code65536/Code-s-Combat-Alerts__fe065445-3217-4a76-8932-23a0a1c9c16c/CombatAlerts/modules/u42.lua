@@ -516,7 +516,7 @@ function Module:Initialize( )
 		else
 			-- Crystal health
 			local alpha = 0
-			if (not Vars.platformHealth and GetUnitName("boss2") ~= "") then
+			if (not Vars.platformHealth and DoesUnitExist("boss2")) then
 				Vars.platformHealth = select(2, GetUnitPower("boss2", COMBAT_MECHANIC_FLAGS_HEALTH))
 			end
 			if (Vars.platformHealth) then
@@ -778,7 +778,7 @@ function Module:ProcessCombatEvents( result, isError, abilityName, abilityGraphi
 		LCA.PlaySounds("DUEL_BOUNDARY_WARNING", 2, 100, "DUEL_BOUNDARY_WARNING", 4)
 
 	-- Boss 1
-	elseif (result == ACTION_RESULT_BEGIN and DATA.boss1Abilities[abilityId] and GetUnitName("boss2") ~= "") then
+	elseif (result == ACTION_RESULT_BEGIN and DATA.boss1Abilities[abilityId] and DoesUnitExist("boss2")) then
 		CA2.StatusEnable({
 			ownerId = "u42b1",
 			rowLabels = { GetString("SI_ATTRIBUTES", ATTRIBUTE_HEALTH), self:GetString("majVuln") },

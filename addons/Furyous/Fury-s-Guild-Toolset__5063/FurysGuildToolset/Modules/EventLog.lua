@@ -9,6 +9,7 @@ local GT = FurysGuildToolset
 local U = GT.Util
 
 local EventLog = GT:RegisterModule("log", {})
+GT.EventLog = EventLog   -- 2026.12.07.01: the Bank report uses EventLog.ToEntry
 
 EventLog.defaults = {
     enabled = false,   -- every feature starts turned off on a new install (Albert, 1.3.0)
@@ -285,34 +286,41 @@ local function RosterTypes()
     return ROSTER_TYPES
 end
 
-function EventLog:OnHistoryEvent(guildId, category, info)
-    local key = SeenKey(guildId, GroupOfCategory(category), info.eventId)
-    if self.seen[key] then return end
-
+-- One history event as a log entry ({ g, id, ts, t, who, ... }), or nil for events the log
+-- doesn't keep. Also used by the Bank report (Modules/BankReport.lua) when the log is off.
+function EventLog.ToEntry(guildId, category, info)
     local e = { g = guildId, id = info.eventId, ts = info.timestampS }
     if category == GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM then
         e.t = (info.eventType == GUILD_HISTORY_BANKED_ITEM_EVENT_REMOVED) and "item_out" or "item_in"
         e.who, e.link, e.qty = info.displayName, info.itemLink, info.quantity
     elseif category == GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY then
-        if info.currencyType ~= CURT_MONEY then return end
+        if info.currencyType ~= CURT_MONEY then return nil end
         if info.eventType == GUILD_HISTORY_BANKED_CURRENCY_EVENT_WITHDRAWN then
             e.t = "gold_out"
         elseif info.eventType == GUILD_HISTORY_BANKED_CURRENCY_EVENT_DEPOSITED then
             e.t = "gold_in"
         else
-            return -- kiosk bids, heraldry: not member activity
+            return nil -- kiosk bids, heraldry: not member activity
         end
         e.who, e.amount = info.displayName, info.amount
     elseif category == GUILD_HISTORY_EVENT_CATEGORY_ROSTER then
         e.t = RosterTypes()[info.eventType]
-        if not e.t then return end
+        if not e.t then return nil end
         e.who, e.target, e.rank = info.actingDisplayName, info.targetDisplayName, info.rankName
         if e.target == "" then e.target = nil end
     else
-        return
+        return nil
     end
-
     if e.who == nil then e.who = "" end
+    return e
+end
+
+function EventLog:OnHistoryEvent(guildId, category, info)
+    local key = SeenKey(guildId, GroupOfCategory(category), info.eventId)
+    if self.seen[key] then return end
+
+    local e = EventLog.ToEntry(guildId, category, info)
+    if not e then return end
     self.seen[key] = true
     table.insert(self.entries, e)
     table.insert(self.sv.packed, Pack(e))

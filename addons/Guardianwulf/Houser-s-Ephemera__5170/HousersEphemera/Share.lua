@@ -101,6 +101,8 @@ local function validKey(field, key)
     return nil                            -- unknown choice (e.g. from a newer version): fall back to the default
 end
 
+S.ValidKey = validKey      -- walk-in papers (Walkin.lua) check choices the same way
+
 function S.Decode(code)
     code = (code or ""):gsub("%s", "")                 -- Discord or chat may add line breaks; they're not part of the code
     local packed, sum = code:match("^EPH1:([%w%+/=]+):(%x%x%x%x%x%x%x%x)$")
@@ -158,8 +160,9 @@ function S.Accept(text)
 end
 
 local function homeName(houseId)
-    local ok, name = pcall(function() return GetCollectibleName(GetCollectibleIdForHouse(houseId)) end)
-    if ok and name and name ~= "" then return zo_strformat("<<1>>", name) end
+    local id = tonumber(houseId) and GetCollectibleIdForHouse(tonumber(houseId))
+    local name = id and id ~= 0 and GetCollectibleName(id)
+    if name and name ~= "" then return zo_strformat("<<1>>", name) end
     return "home " .. tostring(houseId)
 end
 
@@ -193,7 +196,7 @@ local function build()
     ebg:SetDimensions(580, 250); ebg:SetAnchor(TOPLEFT, win, TOPLEFT, 20, 100)
     win.box = WINDOW_MANAGER:CreateControlFromVirtual("HousersEphemeraShareBox", ebg, "ZO_DefaultEditMultiLineForBackdrop")
     win.box:SetMaxInputChars(PART_SIZE + 200)
-    pcall(function() win.box:SetMultiLine(true) end)
+    win.box:SetMultiLine(true)
     win.status = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
     win.status:SetFont("ZoFontGameSmall"); win.status:SetAnchor(TOPLEFT, win, TOPLEFT, 20, 356); win.status:SetWidth(580)
     local function btn(name, text, x, fn)

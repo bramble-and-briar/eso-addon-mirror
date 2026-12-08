@@ -1,0 +1,15 @@
+## License: BSD Zero Clause License
+## Copyright: 2026 flyingparchment
+## Title: LFRuneCrafter
+## Description: Browse and craft glyphs and enchanting furniture, and extract glyphs in batches.
+## Author: @flyingparchment
+## Version: 0.1.13
+## AddOnVersion: 14
+## APIVersion: 101051
+## SavedVariables: LFRuneCrafterSavedVariables LFRuneCrafterCatalogueCapture
+## OptionalDependsOn: FCOItemSaver
+
+Catalogue.lua
+CatalogueCapture.lua
+LFRuneCrafter.xml
+LFRuneCrafter.lua

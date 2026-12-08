@@ -33,8 +33,12 @@ TableUtils.OLD_VIEWS = { "items", "sales", "deals", "listings", "market", "scans
 -- that": the Market and the scans are what the shoulders step through; what the guilds sold as
 -- views of its own (items, sales) is with the old views, behind the same setting. One item's
 -- sales are opened from its row as before.)
-TableUtils.NEW_VIEWS = { "trade", "scans" }
-TableUtils.NEW_VIEW = { trade = true, scans = true }
+TableUtils.NEW_VIEWS = { "trade", "scans", "trades" }
+TableUtils.NEW_VIEW = { trade = true, scans = true, trades = true }
+-- (gsl-trades, 2026-12-07, card 3: the third tab, Trades, the player's own sales and purchases, to the right of the
+-- Scans. The owner, 2026-12-07: "I definitely agree that having a trades screen makes the most sense", which supersedes
+-- his ruling of 2026-12-06 that there are only two screens. Through 0.40.3 the tabs were the Market and the Scans. It is
+-- no view of the Old views setting's ring, and not in TableUtils.VIEWS: nothing of it is saved.)
 TableUtils.OLD_VIEW = { deals = true, listings = true, market = true }
 
 local function Lower(text)
@@ -290,6 +294,8 @@ local function ProfitCell(cost, profit)
     end
     return entry .. " " .. signed
 end
+
+TableUtils.PriceCell, TableUtils.ProfitCell = PriceCell, ProfitCell
 
 local function ItemFigure(mode)
     return function(position, ctx)
@@ -663,7 +669,8 @@ TableUtils.VIEW.itemListings = {
 -- relevant. Try to keep the layouts kind of consistent.").
 -- Of the Market's columns: Age, Price, Profit and % are one item's Listings' own (the same column tables); Sells is the
 -- Market's, since every row here is another item, with a pace of its own. Left out: the Market's count of listings and
--- its confidence (his words), and Seen, the time of the one scan every row is of (the line under the title says it).
+-- its confidence (his words), and Seen, the time of the one scan every row is of (its row on the Scans says it, and each
+-- row's words beside it; through 0.46.0 the line under the title did too).
 -- The Guild column of one item's Listings is left out too, every row being at the one trader the page is of (named in
 -- the dropdown at the top and in each row's words); the item's name takes its room (a call made for him: the
 -- alternative is the Guild column at 204, the name 297). Each listing is set against its own item's fair price and pace
@@ -740,6 +747,8 @@ end
 ---Put what the options hold of the table's orders back to a default where it is unknown.
 ---@param options table changed in place: options.tableSort[view] = { column, down }
 function TableUtils.Normalize(options)
+    -- The Trades tab's ticks (gsl-trades round 2, card B2): the kinds known, in their order; all three where none is saved.
+    options.tradeKinds = TableUtils.TradeKinds(options.tradeKinds)
     local saved = type(options.tableSort) == "table" and options.tableSort or {}
     -- The one table had eight columns through 0.25.0 (Goes For and Oldest among them) and six from
     -- 0.27.0 (COLUMNS_VERSION 2): the column a saved order names is found among the seven, once.
@@ -818,9 +827,9 @@ end
 -- they were read to cover the word in the search box too; that reading is superseded: the words are of one opening
 -- (TableActions, SetWords, with the owner's words of 2026-12-07 and his log's "nowhere").)
 
--- The tabs over the table's title: where the table is, in white capitals, and beside it the views
--- a button goes to, each after its button (the user, 2026-12-06: "the tabs should be clear at the
--- top somehow").
+-- The Old views setting's line of tabs over the table's title: where the table is, in capitals, and beside it the
+-- views a button goes to, each after its button (the user, 2026-12-06: "the tabs should be clear at the top
+-- somehow"). The one table's tabs are the strip (TableUtils.Strip, below) from gsl-trades round 2.
 -- (The view on show in the colour of the game's titles and column names, 0.30.0; the user,
 -- 2026-12-06: "Where it does say market at the top of the screen ... It's just plain white. It'd
 -- be good if it's that same beige color title that's used". The title's own place has the filters.)
@@ -842,44 +851,74 @@ function TableUtils.TabsText(tabs)
     return table.concat(words, TAB_GAP)
 end
 
----The Market and the scans as the two tabs they are (0.30.0; the user, 2026-12-06: "the very top
----bar ... is only supposed to show what tab you're on ... there are only two screens: L1 and R1 to
----tab between scans and market. You should only show those buttons if they can actually tab
----there, and they should be on the proper side. L1 should be on the left side of whatever is on
----the left. R1 should be to the right side of whatever text is to the right. I believe market
----should be the first tab, and scan should be the right tab"). A tab left of where the table is
----has the left shoulder before its name, one right of it the right shoulder after; the ends do
----not join. One item's listings or sales are a view over a tab, not a tab: opened from a row of
----the Market the Market is the tab still. Opened from a row of a trader's own results the table
----is on neither, and each shoulder goes to its end.
----@param view string|nil the tab on show; nil (or no tab's name): the table is on neither
----@param labels table<string, string>
----@param keys table { left, right } the shoulders' markup or names
----@return table[] TableUtils.TabsText's
-function TableUtils.TwoTabs(view, labels, keys)
-    local views = TableUtils.NEW_VIEWS
-    local at = nil
+-- The strip of tabs: the table's one title, on every tab (gsl-trades round 2, card A, 2026-12-07; the plan's E1 and E2).
+-- The owner, 2026-12-07, on 0.41.0: "the tabs at the top should be the only real title on the page, and whatever is in
+-- the center should be the current page that we're on"; "L1/R1 should just show at the end of what the edges are ... it
+-- should pretty much slide over to show what the current page is ... when I tab over to one, it should become the
+-- center title on the page by just sliding that top strip over." The look is the game's own gamepad tab bar (every
+-- name in capitals, the one on show bright, the others dim: zo_gamepadtemplatescommon.xml, ZO_GamepadTabBarTemplate;
+-- the shoulders' icons at the divider's two ends: genericheaders.xml, ZO_GamepadHeaderHorizontalDividerWithTabs).
+-- This supersedes the tabs' text of 0.30.0 to 0.41.1 (TabsText over TwoTabs: every name in one line, a shoulder's mark
+-- beside each neighbour, the one on show in capitals), which the Old views setting's ring keeps (ViewTabs).
+TableUtils.STRIP_LIT = { 0xC5 / 255, 0xC2 / 255, 0x9E / 255, 1 }     -- the colour of the game's titles (TAB_ON)
+TableUtils.STRIP_DIM = { 0x9A / 255, 0x9A / 255, 0x9A / 255, 1 }     -- (TAB_OFF)
+TableUtils.STRIP_GAP = 60           -- between two names
+TableUtils.STRIP_MARK_GAP = 24      -- between a shoulder's mark and the nearest name
+
+---What the strip says: every tab's name, which one stands in the centre and is lit, and which marks stand.
+---@param over string|nil the tab the page on show stands over (a tab itself, or one a view was opened over); nil: none
+---@param under string|nil the tab the shoulders step from (Screen:TabUnder; nil or no tab's name: each goes to its end)
+---@param labels table<string, string> a tab's name on the screen
+---@param views string[]|nil the tabs in order (TableUtils.NEW_VIEWS by default)
+---@return table { names (in capitals, in order), centre (an index: over's, else the middle one), lit (over's index or nil), left, right (a shoulder goes somewhere) }
+function TableUtils.Strip(over, under, labels, views)
+    views = views or TableUtils.NEW_VIEWS
+    local at, from = nil, nil
+    local names = {}
     for index, name in ipairs(views) do
-        if name == view then
+        names[index] = string.upper(labels[name] or name)
+        if name == over then
             at = index
         end
-    end
-    local tabs = {}
-    for index, name in ipairs(views) do
-        local key, after = nil, index > 1
-        if not at then
-            key = (index == 1 and keys.left) or (index == #views and keys.right) or nil
-        elseif index == at - 1 then
-            key, after = keys.left, false
-        elseif index == at + 1 then
-            key, after = keys.right, true
+        if name == under then
+            from = index
         end
-        tabs[#tabs + 1] = { label = labels[name], on = index == at, key = key, after = after }
     end
-    return tabs
+    return { names = names, centre = at or math.floor((#views + 1) / 2), lit = at, left = from == nil or from > 1, right = from == nil or from < #views }
 end
 
----The tab a shoulder goes to from one of the two; the ends do not join.
+---Where each name of the strip stands: the centre one in the middle (moved by `offset` while the strip slides), the
+---others out from it in order, a gap apart. A name stands only where the whole of it fits between the marks (or the
+---ends where no mark stands): off the edge it is left out, never overlapped or squeezed. Pure: any number of tabs.
+---@param widths number[] each name's width, in order
+---@param centre integer the name in the centre
+---@param width number the strip's width
+---@param marks table { left, right } each mark's width; nil where that mark is away
+---@param offset number|nil how far the strip is moved from its rest, to the right (a slide); 0 at rest
+---@return table { tabs = { { x (left edge from the strip's left), width, shown } }, lo, hi (the room for names), left, right ({ x, width } of each mark standing) }
+function TableUtils.StripLayout(widths, centre, width, marks, offset)
+    local gap = TableUtils.STRIP_GAP
+    local lo = marks.left and (marks.left + TableUtils.STRIP_MARK_GAP) or 0
+    local hi = width - (marks.right and (marks.right + TableUtils.STRIP_MARK_GAP) or 0)
+    local xs = { [centre] = (width - widths[centre]) / 2 + (offset or 0) }
+    for index = centre + 1, #widths do
+        xs[index] = xs[index - 1] + widths[index - 1] + gap
+    end
+    for index = centre - 1, 1, -1 do
+        xs[index] = xs[index + 1] - gap - widths[index]
+    end
+    local tabs = {}
+    for index, w in ipairs(widths) do
+        tabs[index] = { x = xs[index], width = w, shown = xs[index] >= lo and xs[index] + w <= hi }
+    end
+    return {
+        tabs = tabs, lo = lo, hi = hi,
+        left = marks.left and { x = 0, width = marks.left } or nil,
+        right = marks.right and { x = width - marks.right, width = marks.right } or nil,
+    }
+end
+
+---The tab a shoulder goes to from one of the tabs (TableUtils.NEW_VIEWS, any number); the ends do not join.
 ---@param view string|nil the tab on show; nil (or no tab's name): the table is on neither, and each shoulder goes to its end
 ---@param step integer -1 the left shoulder, 1 the right
 ---@return string|nil nil where that shoulder has nowhere to go
@@ -1162,6 +1201,120 @@ TableUtils.VIEW.guilds = {
         { label = "Gold/Day", width = 110, down = true, value = function(row) return row.gold and row.gold / row.days or nil end, text = TableUtils.Gold },
         { label = "Sales Kept", width = 110, down = true, value = function(row) return row.salesKept end, text = function(value) return value and Count(math.floor(value + 0.5)) or "" end },
         { label = "Gold Kept", width = 110, down = true, value = function(row) return row.goldKept end, text = TableUtils.Gold },
+    },
+}
+
+-- ---------------------------------------------------------------- gsl-trades (2026-12-07, card 3): the Trades tab
+-- The player's own purchases and sales in one list (kind "trades"), a row a record of the journal, newest first
+-- (Views.TradesRead makes the rows with the matching's figures). The owner, 2026-12-07: "It would just be good to start
+-- tracking our data and to have a trade screen so we can see the stuff that we've sold in the past." From gsl-trades
+-- round 2, card B2 (the plan's E10; the owner, 2026-12-07: "Maybe you could have that toggle between purchases, sales,
+-- and flips ... if all three are checked, then we would show all three of them in the same list"): a row is of one
+-- kind of three that do not overlap, each a tick of the filter row's dropdown (TRADE_KINDS):
+--   bought  a purchase record
+--   flip    an own sale a purchase covers wholly or in part (the matching gives it a cost)
+--   sold    an own sale no purchase covers
+-- One set of columns for every kind: Kind, Price, Profit, %, State, When, Guild. Price is the Market's own cell
+-- (PriceCell): the price for one (a sale's or a flip's net, a purchase's price paid), the quantity in brackets, over
+-- what the item goes for now where the Market's index has it in hand (Views.TradesRead's `fairNow`); ordered by the
+-- price for one. Profit is the Market's (ProfitCell): a flip's cost then its profit; a purchase's cost of its units
+-- resold then the profit they made so far (MatchUtils' resoldCost, resoldProfit), blank where none is resold; a sale's
+-- blank (nil: the order puts such a row last either way, TableUtils.Sort). State: a purchase's Sold, Listed, Part
+-- Listed or Not Listed, its units left in brackets where some are; a flip covered in part "10 of 15"; else blank. Guild:
+-- the trader bought at, the guild sold in. The figures of their time and how far under them are the row's tooltip's
+-- (Views.TradeTimeLines), not columns. Widths: the name 250, the row's 1,150 with the 14 between columns. Through card
+-- B the tab had two forms on its second button, Sold (Price, Profit, %, Sold, Guild) and Bought (Price, Left, State,
+-- Bought, Trader; kind "tradesBought"), and a period on its dropdown. Offline tests only (test/trades_tab.lua,
+-- test/trades_columns.lua, test/trades_ticks.lua); not seen on a console.
+
+-- The kinds, in the order of their ticks and of the Kind column: the ticks are saved in the browse options as the
+-- Market's are (options.tradeKinds; all three at first, none ticked is every one: TableUtils.TradeKinds).
+TableUtils.TRADE_KINDS = { "bought", "sold", "flip" }
+TableUtils.TRADE_KIND_TICKS = { bought = "Purchases", sold = "Sales", flip = "Flips" }
+TableUtils.TRADE_KIND_WORDS = { bought = "Bought", sold = "Sold", flip = "Flip" }
+local TRADE_KIND_ORDER = { bought = 1, sold = 2, flip = 3 }
+-- The tab a page belongs to where its kind is not the tab's own name (none now; the Bought form through card B).
+TableUtils.TAB_OF = { trades = "trades" }
+-- A purchase's State in the order of what is still to be done: not listed, part listed, listed, sold; then a flip
+-- covered in part.
+TableUtils.STATE_ORDER = { unlisted = 1, part = 2, listed = 3, sold = 4 }
+local FLIP_PART_ORDER = 5
+
+---The kinds ticked, as saved (options.tradeKinds), in the kinds' own order with anything unknown let go; all three
+---where nothing is saved yet. An empty list stays empty: none ticked shows every kind.
+---@param saved any
+---@return string[]
+function TableUtils.TradeKinds(saved)
+    if type(saved) ~= "table" then
+        return { "bought", "sold", "flip" }
+    end
+    local ticked = {}
+    for _, kind in ipairs(TableUtils.TRADE_KINDS) do
+        for _, one in ipairs(saved) do
+            if one == kind then
+                ticked[#ticked + 1] = kind
+                break
+            end
+        end
+    end
+    return ticked
+end
+
+---A trade's Price cell, of the one record (any kind): its price for one (`each`), its units in brackets, over what it
+---goes for now (`fairNow`), by the Market's PriceCell.
+---@param row table a row of Views.TradesRead's
+---@return string
+function TableUtils.TradePriceCell(row)
+    return PriceCell(row.each, row.units, row.fairNow)
+end
+
+---A trade's Profit cell, of the one record: what its matched units cost, then what they left, by the Market's
+---ProfitCell (a flip's covered units; a purchase's units resold); "" where none is matched (no cost).
+---@param row table
+---@return string
+function TableUtils.TradeProfitCell(row)
+    return ProfitCell(row.cost, row.profit)
+end
+
+---A trade's State cell: a purchase's state with its units left in brackets where some are ("Part Listed (5)"); a flip
+---covered in part, its units covered of its units ("10 of 15"); else "".
+---@param row table
+---@return string
+function TableUtils.TradeStateCell(row)
+    if row.kind == "bought" then
+        local word = GSL.MatchUtils.STATE_WORDS[row.state] or ""
+        if (row.left or 0) > 0 then
+            return GSL.Fmt("%s (%s)", word, QueryUtils.Number(row.left))     -- (one left says so too: not QueryUtils.Stack's)
+        end
+        return word
+    elseif row.kind == "flip" and (row.covered or 0) < (row.units or 0) then
+        return GSL.Fmt("%s of %s", QueryUtils.Number(row.covered), QueryUtils.Number(row.units))
+    end
+    return ""
+end
+
+---@param row table
+---@return integer|nil the State column's order value
+local function TradeStateOrder(row)
+    if row.kind == "bought" then
+        return TableUtils.STATE_ORDER[row.state]
+    elseif row.kind == "flip" and (row.covered or 0) < (row.units or 0) then
+        return FLIP_PART_ORDER
+    end
+    return nil
+end
+
+TableUtils.VIEW.trades = {
+    noun = "trade", name = 250, column = 6, down = true,
+    columns = {
+        { label = "Kind", width = 74, down = false, value = function(row) return TRADE_KIND_ORDER[row.kind] end,
+            shown = function(row) return TableUtils.TRADE_KIND_WORDS[row.kind] or "" end, text = Text },
+        { label = "Price", width = 190, down = true, value = function(row) return row.each end, text = function(_value, row) return TableUtils.TradePriceCell(row) end },
+        { label = "Profit", width = 130, down = true, value = function(row) return row.profit end, text = function(_value, row) return TableUtils.TradeProfitCell(row) end },
+        { label = "%", width = 56, down = true, value = function(row) return row.percent end, text = Percent },
+        { label = "State", width = 150, down = false, value = TradeStateOrder, shown = function(row) return TableUtils.TradeStateCell(row) end, text = Text },
+        { label = "When", width = 70, down = true, value = function(row) return row.time end, text = Ago },
+        { label = "Guild", width = 132, down = false, value = function(row) return Lower(row.guild) end, shown = function(row) return row.guild end, text = Text },
     },
 }
 

@@ -1,20 +1,22 @@
 -----------------------------------------------------
 -- AnimatedActionBar+ Studio
 -----------------------------------------------------
+AnimatedActionBarPlus = AnimatedActionBarPlus or {}
+local AABP = AnimatedActionBarPlus
+
 local WM    = WINDOW_MANAGER
 local EM    = EVENT_MANAGER
 local MEDIA = "AnimatedActionBarPlus/media/"
 
-AnimatedActionBarPlus = AnimatedActionBarPlus or {}
 local Studio = {}
-AnimatedActionBarPlus.Studio = Studio
+AABP.Studio = Studio
 
 local api, sv, defaults
 
 -- api gibts erst nach ADD_ON_LOADED
 local function Api()
     if not api then
-        api = AnimatedActionBarPlus._studioApi
+        api = AABP._studioApi
         if api then
             sv       = api.GetSV()
             defaults = api.GetDefaults()
@@ -272,9 +274,7 @@ end
 
 -- große texturen merken, beim schließen wieder freigeben
 local function Heavy(w, ctrl, file)
-    if ctrl.SetTextureReleaseOption and RELEASE_TEXTURE_AT_ZERO_REFERENCES then
-        ctrl:SetTextureReleaseOption(RELEASE_TEXTURE_AT_ZERO_REFERENCES)
-    end
+    ctrl:SetTextureReleaseOption(RELEASE_TEXTURE_AT_ZERO_REFERENCES)
     ctrl:SetTexture(file)
     w.heavy[#w.heavy + 1] = { ctrl, file }
 end
@@ -304,7 +304,7 @@ local function Tween(ctrl, dur, fn, done)
     ctrl:SetHandler("OnUpdate", function()
         local p = (GetFrameTimeMilliseconds() - t0) / dur
         if p >= 1 then p = 1 end
-        fn(ZO_EaseOutQuadratic and ZO_EaseOutQuadratic(p) or p)
+        fn(ZO_EaseOutQuadratic(p))
         if p >= 1 then
             ctrl:SetHandler("OnUpdate", nil)
             if done then done() end
@@ -879,10 +879,7 @@ local function RefreshPreviewIcons(w)
         local t = SlotIcon(slotNum, HOTBAR_CATEGORY_PRIMARY) or SlotIcon(slotNum, HOTBAR_CATEGORY_BACKUP)
         p.icon:SetTexture(t or FALLBACK_ICON)
     end
-    local q
-    if GetCurrentQuickslot then
-        q = SlotIcon(GetCurrentQuickslot(), HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
-    end
+    local q = SlotIcon(GetCurrentQuickslot(), HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
     pv.quick.icon:SetTexture(q or "EsoUI/Art/Icons/consumable_potion_001_type_005.dds")
 end
 
@@ -1757,8 +1754,7 @@ end
 
 local function OpenColorPicker(def, title)
     local c = GetVal(def) or { 1, 1, 1, 1 }
-    local picker = (SYSTEMS and SYSTEMS.GetObject and SYSTEMS:GetObject("colorPicker")) or COLOR_PICKER
-    if not picker or not picker.Show then return end
+    local picker = SYSTEMS:GetObject("colorPicker")
     picker:Show(function(r, g, b, a)
         SetVal(def, { r, g, b, a or 1 })
     end, c[1], c[2], c[3], c[4] or 1, title)
@@ -1884,7 +1880,6 @@ local function BuildDesc(w, parent, def)
     row.ctrl = c
     local lbl = Lbl(c, L.fDesc, COL.dim)
     lbl:SetVerticalAlignment(TEXT_ALIGN_TOP)
-    lbl:SetWrapMode(TEXT_WRAP_MODE_WORD_WRAP)
     local tw = w.rowW - 28
     lbl:SetDimensionConstraints(tw, 0, tw, 0)
     lbl:SetAnchor(TOPLEFT, c, TOPLEFT, 14, 8)
@@ -1963,12 +1958,8 @@ local function SetFocus(w, idx)
     local txt = row.def.tip and S(row.def.tip) or (row.def.name and S(row.def.name)) or ""
     if row.def.reload then txt = txt .. "\n|cd69a4f" .. S(SI_AAB_RELOAD_NOTE) .. "|r" end
     w.hint:SetText(txt)
-    if ZO_Scroll_ScrollControlIntoCentralView then
-        ZO_Scroll_ScrollControlIntoCentralView(page.scroll, row.ctrl)
-    elseif ZO_Scroll_ScrollControlIntoView then
-        ZO_Scroll_ScrollControlIntoView(page.scroll, row.ctrl)
-    end
-    if w.keybinds and KEYBIND_STRIP then KEYBIND_STRIP:UpdateKeybindButtonGroup(w.keybinds) end
+    ZO_Scroll_ScrollControlIntoCentralView(page.scroll, row.ctrl)
+    if w.keybinds then KEYBIND_STRIP:UpdateKeybindButtonGroup(w.keybinds) end
 end
 
 local function SelectPage(w, index, silent)
@@ -2236,7 +2227,6 @@ local function BuildPreview(w)
     note:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, -L.pad, -L.pad)
     local nlbl = Lbl(note, L.fSmall, COL.value, S(SI_AAB_UI_NEG_SHORT))
     nlbl:SetVerticalAlignment(TEXT_ALIGN_TOP)
-    nlbl:SetWrapMode(TEXT_WRAP_MODE_WORD_WRAP)
     nlbl:SetDimensionConstraints(inner - 24, 0, inner - 24, 0)
     nlbl:SetAnchor(TOPLEFT, note, TOPLEFT, 12, 10)
     local nh = math.max(nlbl:GetTextHeight() or 0, EstimateTextHeight(L.fSmall, S(SI_AAB_UI_NEG_SHORT), inner - 24))
@@ -2313,7 +2303,7 @@ local function BuildBackground(w)
         t:SetAnchor(TOPLEFT, win, TOPLEFT, 2, 2)
         t:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -2, -2)
         if d.add then t:SetBlendMode(TEX_BLEND_MODE_ADD) end
-        if d.tile and t.SetAddressMode and TEX_MODE_WRAP then t:SetAddressMode(TEX_MODE_WRAP) end
+        if d.tile then t:SetAddressMode(TEX_MODE_WRAP) end
         SetCol(t, d.color or { 1, 1, 1, 1 }, d.alpha)
         if d.file then Heavy(w, t, MEDIA .. d.file) end
         if d.vx or d.vy then w.moving = true end
@@ -2737,11 +2727,7 @@ local function BuildKeybinds(w)
             callback = function() w.Select(w.pageIndex + 1) end,
         },
     }
-    if KEYBIND_STRIP and KEYBIND_STRIP.GenerateGamepadBackButtonDescriptor then
-        kb[#kb + 1] = KEYBIND_STRIP:GenerateGamepadBackButtonDescriptor(function() Studio.Close() end)
-    else
-        kb[#kb + 1] = { name = function() return S(SI_AAB_UI_KB_CLOSE) end, keybind = "UI_SHORTCUT_NEGATIVE", callback = function() Studio.Close() end }
-    end
+    kb[#kb + 1] = KEYBIND_STRIP:GenerateGamepadBackButtonDescriptor(function() Studio.Close() end)
     w.keybinds = kb
 end
 
@@ -2765,7 +2751,7 @@ local function OnShowing(w)
     end
     if w.mode == "gamepad" then
         if not w.keybinds then BuildKeybinds(w) end
-        if KEYBIND_STRIP then KEYBIND_STRIP:AddKeybindButtonGroup(w.keybinds) end
+        KEYBIND_STRIP:AddKeybindButtonGroup(w.keybinds)
         SetFocus(w, 1)
     end
 end
@@ -2779,7 +2765,7 @@ local function OnHidden(w)
     if current then StopPreview(w) end
     if w.mode == "gamepad" then
         if current then StopRepeat() end
-        if KEYBIND_STRIP and w.keybinds then KEYBIND_STRIP:RemoveKeybindButtonGroup(w.keybinds) end
+        if w.keybinds then KEYBIND_STRIP:RemoveKeybindButtonGroup(w.keybinds) end
     end
     LoadHeavy(w, false)
     if active == w then active = nil end
@@ -2792,11 +2778,8 @@ local function EnsureScene(mode, theme)
     wins[key] = w
     local scene = ZO_Scene:New(SceneName(mode, theme), SCENE_MANAGER)
     scene:AddFragment(ZO_FadeSceneFragment:New(w.win, nil, 150))
-    if FRAGMENT_GROUP then
-        local grp = (mode == "gamepad") and FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW or FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW
-        if grp then scene:AddFragmentGroup(grp) end
-    end
-    if UNIFORM_BLUR_FRAGMENT then scene:AddFragment(UNIFORM_BLUR_FRAGMENT) end
+    scene:AddFragmentGroup((mode == "gamepad") and FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW or FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW)
+    scene:AddFragment(UNIFORM_BLUR_FRAGMENT)
     scene:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_SHOWING then
             OnShowing(w)
@@ -2867,32 +2850,16 @@ end
 function Studio.ToggleForcedGamepad()
     if not Api() then return end
     local setting = GAMEPAD_SETTING_INPUT_PREFERRED_MODE
-    if setting and INPUT_PREFERRED_MODE_ALWAYS_GAMEPAD then
-        if sv.xyzPrevMode ~= nil then
-            SetSetting(SETTING_TYPE_GAMEPAD, setting, tostring(sv.xyzPrevMode))
-            sv.xyzPrevMode = nil
-            Msg(SI_AAB_UI_XYZ_RESTORE)
-        else
-            sv.xyzPrevMode = GetSetting(SETTING_TYPE_GAMEPAD, setting)
-            local toGamepad = not IsInGamepadPreferredMode()
-            local target = toGamepad and INPUT_PREFERRED_MODE_ALWAYS_GAMEPAD or INPUT_PREFERRED_MODE_ALWAYS_KEYBOARD
-            SetSetting(SETTING_TYPE_GAMEPAD, setting, tostring(target))
-            Msg(toGamepad and SI_AAB_UI_XYZ_GP or SI_AAB_UI_XYZ_KB)
-        end
-    elseif GAMEPAD_SETTING_GAMEPAD_PREFERRED then
-        -- alte clients
-        if sv.xyzPrevMode ~= nil then
-            SetSetting(SETTING_TYPE_GAMEPAD, GAMEPAD_SETTING_GAMEPAD_PREFERRED, tostring(sv.xyzPrevMode))
-            sv.xyzPrevMode = nil
-            Msg(SI_AAB_UI_XYZ_RESTORE)
-        else
-            sv.xyzPrevMode = GetSetting(SETTING_TYPE_GAMEPAD, GAMEPAD_SETTING_GAMEPAD_PREFERRED)
-            local toGamepad = not IsInGamepadPreferredMode()
-            SetSetting(SETTING_TYPE_GAMEPAD, GAMEPAD_SETTING_GAMEPAD_PREFERRED, toGamepad and "true" or "false")
-            Msg(toGamepad and SI_AAB_UI_XYZ_GP or SI_AAB_UI_XYZ_KB)
-        end
+    if sv.xyzPrevMode ~= nil then
+        SetSetting(SETTING_TYPE_GAMEPAD, setting, tostring(sv.xyzPrevMode))
+        sv.xyzPrevMode = nil
+        Msg(SI_AAB_UI_XYZ_RESTORE)
     else
-        return
+        sv.xyzPrevMode = GetSetting(SETTING_TYPE_GAMEPAD, setting)
+        local toGamepad = not IsInGamepadPreferredMode()
+        local target = toGamepad and INPUT_PREFERRED_MODE_ALWAYS_GAMEPAD or INPUT_PREFERRED_MODE_ALWAYS_KEYBOARD
+        SetSetting(SETTING_TYPE_GAMEPAD, setting, tostring(target))
+        Msg(toGamepad and SI_AAB_UI_XYZ_GP or SI_AAB_UI_XYZ_KB)
     end
     Studio.pendingOpen = true
     zo_callLater(function()
@@ -2904,7 +2871,7 @@ function Studio.ToggleForcedGamepad()
 end
 
 -- moduswechsel: studio im anderen layout neu öffnen
-EM:RegisterForEvent("AnimatedActionBarPlusStudio", EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function()
+local function OnPreferredModeChanged()
     if not Api() then return end
     local wasOpen = active ~= nil
     if wasOpen then Studio.Close() end
@@ -2912,4 +2879,10 @@ EM:RegisterForEvent("AnimatedActionBarPlusStudio", EVENT_GAMEPAD_PREFERRED_MODE_
         Studio.pendingOpen = false
         zo_callLater(function() Studio.Open() end, 250)
     end
+end
+
+EM:RegisterForEvent("AnimatedActionBarPlusStudio", EVENT_ADD_ON_LOADED, function(_, name)
+    if name ~= "AnimatedActionBarPlus" then return end
+    EM:UnregisterForEvent("AnimatedActionBarPlusStudio", EVENT_ADD_ON_LOADED)
+    EM:RegisterForEvent("AnimatedActionBarPlusStudio", EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, OnPreferredModeChanged)
 end)

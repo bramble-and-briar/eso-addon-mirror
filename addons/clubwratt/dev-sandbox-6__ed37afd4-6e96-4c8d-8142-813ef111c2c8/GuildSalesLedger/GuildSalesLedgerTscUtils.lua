@@ -28,7 +28,6 @@ TscUtils.SAVED_MOST = 1800      -- the longest block a sound copy has (a saved s
 -- TSC Price Fetcher 2's public listing (the add-on whose data file and API the Ledger reads).
 TscUtils.ADDON_NAME = "TSCPriceFetcher2"
 TscUtils.PAGE_URL = "https://mods.bethesda.net/en/elderscrollsonline/details/2a88cc14-8e8c-4b73-9605-2e1d7c764e23"
-TscUtils.SEARCH_TEXT = "TSC Price Fetcher"
 
 local ENCODE, DECODE = StoreUtils.ENCODE, StoreUtils.DECODE
 local byte, char, floor = string.byte, string.char, math.floor
@@ -376,24 +375,6 @@ function TscUtils.AgeDays(since, now)
         return nil
     end
     return math.max(0, floor((now - since) / 86400))
-end
-
----@param days integer|nil the age of TSC's data
----@return string " (6 d)" for the tooltip's TSC Price line; "" on the day itself and where it is not known
-function TscUtils.AgeSuffix(days)
-    local age = TscUtils.AgeText(days)
-    return age and (" (" .. age .. ")") or ""
-end
-
----The age alone, for a line that says more in its brackets (TooltipUtils.TscLine: "(6 d, any kind)";
----the merge of 0.35.0 into sales-first).
----@param days any
----@return string|nil "6 d"; nil under a day or where it is not known
-function TscUtils.AgeText(days)
-    if type(days) ~= "number" or days < 1 then
-        return nil
-    end
-    return string.format("%d d", days)
 end
 
 ---@param title any a catalog listing's title, or an add-on's name

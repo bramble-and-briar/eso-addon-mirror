@@ -286,25 +286,25 @@ function Module:Initialize( )
 end
 
 function Module:OnBossesChanged( )
-	if (GetUnitName("boss3") ~= "") then
+	if (DoesUnitExist("boss3")) then
 		-- Triplets initialization is handled by the start of combat
-	elseif (GetUnitName("boss2") ~= "") then
+	elseif (DoesUnitExist("boss2")) then
 		self.StatusStart_B1()
-	elseif (GetUnitName("boss1") == "") then
+	elseif (not DoesUnitExist("boss1")) then
 		-- Workaround for stuck-in-combat issues
 		self:StopListening()
 	end
 end
 
 function Module:PreStartListening( )
-	if (GetUnitName("boss3") ~= "") then
+	if (DoesUnitExist("boss3")) then
 		CA2.StatusEnable({
 			ownerId = "u14b4",
 			rowLabels = { GetUnitName("boss1"), GetUnitName("boss2"), GetUnitName("boss3"), LCA.GetAbilityName(DATA.limbs), self:GetString("swap") },
 			pollingFunction = self.StatusPoll_B4,
 			initFunction = self.StatusInit_B4,
 		})
-	elseif (GetUnitName("boss2") ~= "") then
+	elseif (DoesUnitExist("boss2")) then
 		self.StatusStart_B1()
 	end
 end

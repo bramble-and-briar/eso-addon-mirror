@@ -67,23 +67,64 @@ end
 -- 2 MB over the job none ran at all. Twice, as Finder.NoRoom does: the console's
 -- collector leaves much standing after one (the game's own debugutils.lua collects twice in a
 -- row). Kept with the pacing: the scan's settled line is measured after these two, once a scan.
+---(gsl-hitch, 2026-12-07: the pair runs one collection a frame, each in a frame of its own after the job's last step
+---and its Done: TidyOne, then TidyEnd for the line. Through 0.46.0 the pair ran in the frame of the job's last step,
+---Done and paced collection with it: 164 to 177 ms of collections in one frame on his console, L19910, L20027.)
 ---@param job GuildSalesLedgerJob
-local function Tidy(job)
-    local used = GSL.PoolMb()
-    if job.tidy ~= true or not (used and job.poolMb) then
+---@return boolean due the job is tidy: its pair is to run (TidyOne twice)
+local TidyDue
+-- A tidy job's pair of collections as it ends runs where the pool rose this much over the job, or stands where memory
+-- is short (GSL.Fixed.poolShortMb): through 0.48.0 it ran whatever the pool did, 150 to 176 ms of collections after every scan for
+-- 0 to 1.7 MB given back (console.log L22116, L22176, L22231, L22282).
+local TIDY_MIN_MB = 2
+function TidyDue(job)
+    return job.tidy == true and job.poolMb and Query.TidyWorth(job.poolMb, GSL.PoolMb()) or false
+end
+
+---Whether a pair of collections is worth its two long frames after a piece of work: the pool rose TIDY_MIN_MB over it,
+---or stands where memory is short. The one rule of every pair after work (a tidy job's, a scan's settling).
+---@param poolBefore number|nil the add-on pool as the work began
+---@param poolNow number|nil
+---@return boolean
+function Query.TidyWorth(poolBefore, poolNow)
+    if not (poolBefore and poolNow) then
+        return false
+    end
+    return poolNow - poolBefore >= TIDY_MIN_MB or poolNow >= GSL.Fixed.poolShortMb
+end
+
+---One collection of a tidy job's pair, in a frame of its own; the figures before the first are kept for its line.
+---@param job GuildSalesLedgerJob
+local function TidyOne(job)
+    local from = job.tidyFrom
+    if not from then
+        from = { used = GSL.PoolMb(), heap = GSL.HeapMb(), ms = 0 }
+        job.tidyFrom = from
+    end
+    local startedMs = GetGameTimeMilliseconds()
+    Query.Collect(1)
+    from.ms = from.ms + (GetGameTimeMilliseconds() - startedMs)
+    from.first = from.first or GSL.PoolMb()     -- (the pool after the first of the pair: what the second gives back is on the line)
+    GSL.Count("collections", 1)
+end
+
+---The pair has run: its line, and the figures to whoever settles by them (Tidied).
+---@param job GuildSalesLedgerJob
+local function TidyEnd(job)
+    local from = job.tidyFrom
+    if not from then
         return
     end
-    local startedMs, heap = GetGameTimeMilliseconds(), GSL.HeapMb()
-    Query.Collect(2)
+    job.tidyFrom = nil
+    local used = from.used or job.poolMb
     local after = GSL.PoolMb() or used
-    GSL.Count("collections", 2)
-    GSL.Log("memory: after \"%s\" the add-on pool was at %.2f MB (%.2f before it); %.2f after two collections of %d ms together; the Lua heap %.1f MB before, %.1f after", tostring(job.label), used, job.poolMb, after,
-        GetGameTimeMilliseconds() - startedMs, heap, GSL.HeapMb())
+    GSL.Log("memory: after \"%s\" the add-on pool was at %.2f MB (%.2f before it); %.2f after two collections of %d ms together (%.2f after the first); the Lua heap %.1f MB before, %.1f after", tostring(job.label), used, job.poolMb, after,
+        from.ms, from.first or after, from.heap, GSL.HeapMb())
     job.poolMb = after
     if job.Tidied then
         -- (Whoever would collect after this job otherwise has the figures instead: Scan.Settle, at most one pair of collections after one scan.
         -- Of the pair at the job's end only: a paced collection while it ran is not the scan's settling. The review of the memory changes, F4.)
-        GSL.SafeCall("JobTidied " .. tostring(job.label), job.Tidied, job, { pool = used, heap = heap, poolAfter = after, heapAfter = GSL.HeapMb(), ms = GetGameTimeMilliseconds() - startedMs })
+        GSL.SafeCall("JobTidied " .. tostring(job.label), job.Tidied, job, { pool = used, heap = from.heap, poolAfter = after, heapAfter = GSL.HeapMb(), ms = from.ms, collections = 2 })
     end
 end
 
@@ -119,10 +160,18 @@ end
 --   after its last reading. The baseline also follows the heap down (F1).
 -- The collector's own settings are left as the game has them: no pause or step multiplier is
 -- changed for the whole UI.
-local PACE_MARGIN_MB = 2
+-- * The margin (0.49.0): a full collection is a frame of 50 to 90 ms on the console with the heap at 110 to 145 MB,
+--   whatever frame it is given, and the player feels each one (James, 2026-12-07, of 0.48.0: "There is definitely still
+--   stutter."; its log: 18 in the first Market's building, 5 in the index put right after one scan, a pair after
+--   every scan). At 2 MB a trader visit's small jobs each crossed the margin once or twice. The pool's highest stand
+--   is what is live plus the margin, so the margin is PACE_MARGIN_MB while the pool stands under GSL.Fixed.poolShortMb
+--   (14 MB or more of room to the 90 the game switches the add-ons off at), and PACE_MARGIN_NEAR_MB, as through
+--   0.48.0, from there on: memory first where it is short.
+local PACE_MARGIN_MB = 6
+local PACE_MARGIN_NEAR_MB = 2
 local PACE_GAP_MS = 500
 local PACE_FRESH_MS = 10000      -- a scan whose last page was read longer ago than this is no longer under way
-local WORK_FRESH_MS = 10000      -- work in several jobs (the conversion, the daily pass) whose last slice was enqueued or ended longer ago than this is no longer under way
+local WORK_FRESH_MS = 10000      -- work in several jobs (the daily pass) whose last slice was enqueued or ended longer ago than this is no longer under way
 local FREED_NOTHING_MB = 0.1     -- a collection that took less than this off the heap freed nothing (the log's own figure is to 0.1 MB)
 local pace = { baseMb = 0, lastMs = nil, idle = true, scan = nil, scanMs = nil, collections = 0, errorSaid = false }
 -- The jobs whose closing line is written whatever they did: the Market's two, whose every
@@ -131,6 +180,30 @@ local pace = { baseMb = 0, lastMs = nil, idle = true, scan = nil, scanMs = nil, 
 -- gone listings have their own line with the memory figures), so a small job during play does
 -- not fill the log's buffer, which every add-on shares.
 local SAID_ALWAYS = { ["the market's index"] = true, ["the market's table"] = true }
+
+-- What a job costs the frames it runs in (gsl-busy-bar; James, 2026-12-07: "while I'm walking around,
+-- the game is kind of chopping up a little bit. I assume it's because of our [background] building").
+-- A job that ran BUSY_LINE_MS or longer, from its first step to its end, writes one line as it ends:
+-- how long it ran, over how many frames, the add-on's own milliseconds in those frames (its steps,
+-- the pacing's collections after them, its Done and its Tidy) in all and in the longest of them, and
+-- each collection Query.Collect made while it was in hand (the pacing's, a tidy job's pair, the ones
+-- FinderActions makes inside its steps), each with its milliseconds. Numbers on the job itself and at
+-- most BUSY_COLLECTIONS_SAID collections' ms in a list of its own: nothing kept grows with the jobs or
+-- the frames. The same frame also has the bar along the top edge follow the queue (ProgressActions,
+-- Progress.FollowJobs): the job in hand, how long it has run, how far it says it is (Query.Progress).
+local BUSY_LINE_MS = 1000
+local BUSY_COLLECTIONS_SAID = 8
+local stepping = nil        -- the job whose frame runs now (Tick): Query.Collect and Query.Progress write to it
+
+-- Whose pool it is (gsl-memfirst, 2026-12-07). A job's closing line gave the pool's change over the
+-- job's whole stretch, which holds whatever ran between its steps: the game's screens, other
+-- add-ons, the rest of this add-on. His log of 0.41.x: the first Market's building said +22 MB of
+-- pool over its stretch where 0.40.3's said +11.5, while the harness builds the same index from the
+-- same scans to the kilobyte on both. Nothing else runs inside one step of a job, so the pool read
+-- right before and right after each step is the job's own: summed over its steps (`own` on its
+-- tally) and, by label, over the UI load (ownByLabel), and both written beside the stretch's figure.
+-- Two readings of the pool a frame, numbers only: nothing is made per step.
+local ownByLabel = {}       -- label -> { pool = MB its steps changed the pool by, steps = count }; the labels are the add-on's own, a dozen or so
 
 -- DIAGNOSTIC (crash-0227), to remove once the cause is settled. The forced UI reload of
 -- 2026-12-07 02:27 came in the second the Market's own scene was pushed over the inventory, and
@@ -168,19 +241,43 @@ end
 function Query.Collect(times)
     local startedMs, ok, why = GetGameTimeMilliseconds(), true, nil
     for _ = 1, times do
+        local oneMs = GetGameTimeMilliseconds()
         local done, err = pcall(collectgarbage, "collect")
         if not done and ok then
             ok, why = false, tostring(err)
+        end
+        if stepping then
+            -- (Each collection's own ms, for the busy line of the job in hand: SayBusy.)
+            local ms, forced = GetGameTimeMilliseconds() - oneMs, stepping.forced
+            if not forced then
+                forced = { n = 0, ms = 0, longest = 0 }
+                stepping.forced = forced
+            end
+            forced.n, forced.ms, forced.longest = forced.n + 1, forced.ms + ms, math.max(forced.longest, ms)
+            if forced.n <= BUSY_COLLECTIONS_SAID then
+                forced[forced.n] = ms
+            end
         end
     end
     pace.baseMb, pace.lastMs, pace.collections = GSL.HeapMb(), startedMs, pace.collections + times
     return ok, why
 end
 
+-- Every collection the add-on makes is a full one, "collect", a frame of 40 to 95 ms on the console. What the console's
+-- collector says of the other way, asked by 0.49.0's probe (console.log L23177-23179, 2026-12-07; the probe is gone, its
+-- answer kept here for whoever paces by steps): collectgarbage("step", n) is taken, and answers false, for n of 0, 1,
+-- 10, 100 and 1000 alike in under 1 ms a call; 300 calls of step 1000, one a frame, took 2 ms together, gave 2.5 MB
+-- of a 114 MB heap back and did not end a cycle. So a call does one small piece of work whatever its n, as Lua 5.1's
+-- does once the collector owes nothing, and a cycle by steps is thousands of calls: many a frame within a budget of
+-- time, not one a frame.
+
 ---Read the heap for one piece of paced work, and collect where it stands past the margin.
 ---The first call on a tally begins it (the heap and the pool as the work begins; nothing collected).
 ---@param tally table the work's own figures (a job's `paced`, a scan's), filled in here
-function Query.PaceCollector(tally)
+---@param defer boolean|nil a job's (Tick): where a collection is due it is not run here; true is returned, and the queue
+---  runs it in the next frame with nothing else of its jobs (Query.PacedCollect). A scan's pages collect here.
+---@return boolean|nil due
+function Query.PaceCollector(tally, defer)
     local now, heap, pool = GetGameTimeMilliseconds(), GSL.HeapMb(), GSL.PoolMb()
     if heap <= 0 then
         -- A reading that failed (GSL.HeapMb's 0: the client did not say) is no reading: the
@@ -223,18 +320,39 @@ function Query.PaceCollector(tally)
         -- Fallen since this work's last reading with no collection of the add-on's between: the game's own collector.
         tally.falls, tally.fellMb = tally.falls + 1, tally.fellMb + (tally.last - heap)
     end
-    if heap > pace.baseMb + PACE_MARGIN_MB and (not pace.lastMs or now - pace.lastMs >= PACE_GAP_MS) then
-        local ok, why = Query.Collect(1)
-        local after = GSL.HeapMb()
-        tally.collections, tally.ms = tally.collections + 1, tally.ms + (GetGameTimeMilliseconds() - now)
-        if not ok then
-            tally.failed, tally.error = tally.failed + 1, tally.error or tostring(why)
-        elseif heap - after < FREED_NOTHING_MB then
-            tally.freedNothing = tally.freedNothing + 1
+    local margin = (pool and pool >= GSL.Fixed.poolShortMb) and PACE_MARGIN_NEAR_MB or PACE_MARGIN_MB
+    if heap > pace.baseMb + margin and (not pace.lastMs or now - pace.lastMs >= PACE_GAP_MS) then
+        if defer then
+            -- (A job's: the queue runs it in the next frame, alone: Query.PacedCollect. The gap counts from now.)
+            pace.lastMs, tally.last, tally.seen, tally.dueMs = now, heap, pace.collections, now
+            return true
         end
-        tally.afterMb, heap = after, after
+        heap = Query.PacedCollect(tally, heap)
     end
     tally.last, tally.seen = heap, pace.collections
+end
+
+---The pacing's collection for a tally: one full collection, counted on it.
+---@param tally table Query.PaceCollector's
+---@param heap number|nil the heap before it (read here where nil)
+---@return number after the heap after it
+function Query.PacedCollect(tally, heap)
+    local now = GetGameTimeMilliseconds()
+    heap = heap or GSL.HeapMb()
+    local ok, why = Query.Collect(1)
+    local after = GSL.HeapMb()
+    tally.collections, tally.ms = tally.collections + 1, tally.ms + (GetGameTimeMilliseconds() - now)
+    if not ok then
+        tally.failed, tally.error = tally.failed + 1, tally.error or tostring(why)
+    elseif heap - after < FREED_NOTHING_MB then
+        tally.freedNothing = tally.freedNothing + 1
+    end
+    tally.afterMb, tally.last, tally.seen = after, after, pace.collections
+    if tally.dueMs then
+        -- (Deferred a frame: the gap to the next counts from when it fell due, as it did when it ran there.)
+        pace.lastMs, tally.dueMs = tally.dueMs, nil
+    end
+    return after
 end
 
 local function Mb(value, format)
@@ -258,20 +376,161 @@ function Query.PacedText(tally)
         tally.unread and string.format("; %d reading(s) of the heap failed", tally.unread) or "")
 end
 
+---A job's own share of the pool's change over its stretch (ownByLabel), or nil where its steps read no pool.
+---@param tally table a job's `paced`
+---@return string|nil
+local function OwnShareText(tally)
+    local poolEnd = GSL.PoolMb()
+    if not (tally.own and tally.poolStart and poolEnd) then
+        return nil
+    end
+    if math.abs(poolEnd - tally.poolStart) < 0.5 and math.abs(tally.own) < 0.5 then
+        return nil      -- (a reading that moved the pool by less than half a megabyte either way: no line of its own)
+    end
+    return string.format("of the pool's %+.2f MB over it, %+.2f inside its own %d step(s) and %+.2f between them (the game's screens, other add-ons, the rest of this one, the collections)",
+        poolEnd - tally.poolStart, tally.own, tally.steps or 0, poolEnd - tally.poolStart - tally.own)
+end
+
+---What this add-on's jobs changed the pool by inside their own steps since the UI loaded, by label,
+---the largest first; nil where no step has read the pool. For the line beside a heavy job's
+---closing line and the line as the UI goes.
+---@return string|nil
+function Query.OwnPoolText()
+    local labels = {}
+    for label in pairs(ownByLabel) do
+        labels[#labels + 1] = label
+    end
+    if #labels == 0 then
+        return nil
+    end
+    table.sort(labels, function(a, b)
+        return ownByLabel[a].pool > ownByLabel[b].pool
+    end)
+    local parts, total, still = {}, 0, 0
+    for _, label in ipairs(labels) do
+        local own = ownByLabel[label]
+        total = total + own.pool
+        if math.abs(own.pool) >= 0.01 then
+            parts[#parts + 1] = string.format("%s %+.2f (%d step(s))", label, own.pool, own.steps)
+        else
+            still = still + 1
+        end
+    end
+    if still > 0 then
+        parts[#parts + 1] = string.format("%d more that moved it under 0.01", still)
+    end
+    return string.format("%+.2f MB in all: %s", total, table.concat(parts, ", "))
+end
+
 ---A job has ended: its closing line, where it is one of the heavy ones or the pacing had something to do in it.
 ---@param job GuildSalesLedgerJob
 local function SayPaced(job)
     local tally = job.paced
-    if tally and tally.heapStart and (SAID_ALWAYS[job.label] or tally.collections > 0 or tally.highest - tally.heapStart >= PACE_MARGIN_MB) then
+    if tally and tally.heapStart and (SAID_ALWAYS[job.label] or tally.collections > 0 or tally.highest - tally.heapStart >= PACE_MARGIN_NEAR_MB) then
         GSL.Log("memory: after \"%s\": %s", tostring(job.label), Query.PacedText(tally))
+        -- (Whose pool it is, for the Market's two jobs: ownByLabel. One more line, of their own.)
+        local share = SAID_ALWAYS[job.label] and OwnShareText(tally)
+        if share then
+            local byLabel = job.label == "the market's index" and Query.OwnPoolText()
+            GSL.Log("memory: \"%s\" %s%s", tostring(job.label), share,
+                byLabel and ("; the add-on's jobs inside their own steps since the UI loaded: " .. byLabel) or "")
+        end
+    end
+end
+
+---A job of BUSY_LINE_MS or longer has ended: its busy line (above, BUSY_LINE_MS).
+---@param job GuildSalesLedgerJob
+local function SayBusy(job)
+    local ranMs = GetGameTimeMilliseconds() - job.startedMs
+    if ranMs < BUSY_LINE_MS then
+        return
+    end
+    local forced, forcedText = job.forced, "no forced collection"
+    if forced then
+        local each = {}
+        for index = 1, math.min(forced.n, BUSY_COLLECTIONS_SAID) do
+            each[index] = tostring(forced[index])
+        end
+        forcedText = string.format("forced collection(s) %s ms%s, %d ms together%s", table.concat(each, ", "),
+            forced.n > BUSY_COLLECTIONS_SAID and string.format(" and %d more", forced.n - BUSY_COLLECTIONS_SAID) or "", forced.ms,
+            forced.n > BUSY_COLLECTIONS_SAID and string.format(", the longest %d ms", forced.longest) or "")
+    end
+    GSL.Log("busy: \"%s\" ran %.1f s over %d frame(s): the add-on's own %d ms in all, %d ms in its longest frame; %s",
+        tostring(job.label), ranMs / 1000, job.frames, job.ownMs, job.longestMs, forcedText)
+end
+
+---The bar along the top edge follows the queue, once a frame (ProgressActions). Under pcall
+---without a table made each frame; an error is kept as any other (GSL.SafeCall).
+local function FollowJobs()
+    local follow = GSL.Progress and GSL.Progress.FollowJobs
+    if follow then
+        local ok, err = pcall(follow)
+        if not ok then
+            GSL.SafeCall("ProgressJobs", error, err, 0)
+        end
+    end
+end
+
+-- A collection is a frame of its own (gsl-hitch, 2026-12-07). A full collection took 46 to 87 ms on the owner's console
+-- (his log of 0.46.0, L20429), many times a frame's budget; through 0.46.0 the pacing's ran in the frame of the step
+-- before it, and a tidy job's pair in the frame of its last step and its Done, so a frame ran a step, a collection and
+-- the pair together: "241 ms in its longest frame" (L20429), against a budget of 4 ms. James, 2026-12-07: "while I'm
+-- walking around, the game is kind of chopping up a little bit." Now each collection a job calls for waits for the
+-- next frame and runs there alone: `job.due` lists them ("paced", "tidy"), one a frame, before its next step; a job
+-- whose steps are over waits in `ending` (out of the queue, as before, when its Done runs) until its own have run, and
+-- then writes its closing lines. The job's total time grows by those frames; no frame holds more than one.
+local ending = nil
+
+---A frame's own ms counted to the job: its frames, all its ms, its longest.
+---@param job GuildSalesLedgerJob
+---@param frameMs integer
+local function CountFrame(job, frameMs)
+    if job.startedMs then
+        local spent = GetGameTimeMilliseconds() - frameMs
+        job.frames, job.ownMs, job.longestMs = job.frames + 1, job.ownMs + spent, math.max(job.longestMs, spent)
+    end
+end
+
+---One collection the job called for, in this frame, alone.
+---@param job GuildSalesLedgerJob
+local function CollectDue(job)
+    local kind = table.remove(job.due, 1)
+    if #job.due == 0 then
+        job.due = nil
+    end
+    if kind == "tidy" then
+        TidyOne(job)
+    elseif job.paced and job.paced.heapStart then
+        Query.PacedCollect(job.paced)
+    else
+        Query.Collect(1)
     end
 end
 
 local function Tick()
-    local job = queue[1]
+    stepping = nil      -- (a frame before that threw after its step left it set: no collection is charged to that job)
+    local job = ending or queue[1]
     if not job then
         EVENT_MANAGER:UnregisterForUpdate(UPDATE_NAME)
         ticking = false
+        FollowJobs()
+        return
+    end
+    local frameMs = GetGameTimeMilliseconds()
+    stepping = job
+    if job.due then
+        CollectDue(job)
+        stepping = nil
+        CountFrame(job, frameMs)
+        if job == ending and not job.due then
+            ending = nil
+            TidyEnd(job)
+            SayPaced(job)
+            if job.startedMs then
+                SayBusy(job)
+            end
+        end
+        FollowJobs()
         return
     end
     local finished, failed = true, false
@@ -279,6 +538,7 @@ local function Tick()
         if job.poolMb == nil then
             job.poolMb = GSL.PoolMb() or false
             job.paced = {}
+            job.startedMs, job.frames, job.ownMs, job.longestMs = frameMs, 0, 0, 0
             Query.PaceCollector(job.paced)
         end
         local budget = FRAME_BUDGET_MS
@@ -288,25 +548,79 @@ local function Tick()
                 break
             end
         end
+        local poolBefore = GSL.PoolMb()
         local ok, result = GSL.SafeCall("Job " .. tostring(job.label), job.Step, job, GetGameTimeMilliseconds() + budget)
+        local poolAfter = GSL.PoolMb()
+        if poolBefore and poolAfter then
+            -- (The step's own share of the pool, before the pacing's collection below: see ownByLabel.)
+            local tally, own, label = job.paced, poolAfter - poolBefore, tostring(job.label)
+            tally.own, tally.steps = (tally.own or 0) + own, (tally.steps or 0) + 1
+            local byLabel = ownByLabel[label]
+            if not byLabel then
+                byLabel = { pool = 0, steps = 0 }
+                ownByLabel[label] = byLabel
+            end
+            byLabel.pool, byLabel.steps = byLabel.pool + own, byLabel.steps + 1
+        end
         finished, failed = (not ok) or result == true, not ok
         if not ok then
             job.error = tostring(result)    -- (what threw, for its Done: the Market's reading lets go of what it built, FinderActions)
         end
-        -- After the slice: the heap read, and a collection where it stands past the margin.
-        Query.PaceCollector(job.paced)
+        -- After the slice: the heap read; a collection where it stands past the margin waits for the next frame (above).
+        if Query.PaceCollector(job.paced, true) then
+            job.due = { "paced" }
+        end
     end
     if finished then
-        table.remove(queue, 1)
+        for at = 1, #queue do
+            if queue[at] == job then
+                table.remove(queue, at)
+                break
+            end
+        end
         if job.continues ~= nil then
             pace.workMs = GetGameTimeMilliseconds()     -- (a slice of work in several jobs ended: Query.Enqueue)
         end
         if job.Done then
             GSL.SafeCall("JobDone " .. tostring(job.label), job.Done, job, failed or job.cancelled == true)
         end
-        Tidy(job)
-        SayPaced(job)
+        if TidyDue(job) then
+            job.due = job.due or {}
+            job.due[#job.due + 1] = "tidy"
+            job.due[#job.due + 1] = "tidy"
+        elseif job.tidy == true and job.Tidied then
+            -- (No pair: the pool rose too little over the job to be worth its two long frames, TidyWorth. Whoever settles by
+            -- the pair's figures has the figures as they stand, and runs none of its own.)
+            local pool, heap = GSL.PoolMb(), GSL.HeapMb()
+            GSL.SafeCall("JobTidied " .. tostring(job.label), job.Tidied, job, { pool = pool, heap = heap, poolAfter = pool, heapAfter = heap, ms = 0, collections = 0 })
+        end
+        if job.due then
+            ending = job        -- (its collections, a frame each, then its closing lines)
+        else
+            SayPaced(job)
+        end
     end
+    stepping = nil
+    CountFrame(job, frameMs)
+    if finished and not job.due and job.startedMs then
+        SayBusy(job)
+    end
+    FollowJobs()
+end
+
+---The job in its step says how far it is, 0 to 1, for the bar along the top edge (ProgressActions):
+---for a callback that does not hold the job (the index's building, carried from one job to the next).
+---Outside a job's step it does nothing.
+---@param fraction number
+function Query.Progress(fraction)
+    if stepping and type(fraction) == "number" then
+        stepping.fraction = fraction
+    end
+end
+
+---@return GuildSalesLedgerJob|nil the job at the head of the queue (in hand, or next to be), nil where the queue stands empty
+function Query.Running()
+    return queue[1]
 end
 
 ---Put a job at the end of the queue.
@@ -350,9 +664,9 @@ function Query.Cancel(job)
     end
 end
 
----@return integer jobs waiting or running
+---@return integer jobs waiting or running, and one whose steps are over and whose collections are still to run
 function Query.Pending()
-    return #queue
+    return #queue + (ending and 1 or 0)
 end
 
 ---Walk blocks until the frame's share is used up.
@@ -556,6 +870,11 @@ function Query.OnSaleAdded(item, quantity, price, time)
     -- comes in every few minutes, and the deals were read anew, ten seconds and more, at every
     -- opening: the user's logs, 2026-12-05). Query.SalesAdded says that some have come.
     salesAdded = salesAdded + 1
+    -- (And the Market's index puts the item right in place at its next reading, rather than being built
+    -- anew from nothing an hour on: Finder.OnSaleAdded.)
+    if GSL.Finder and GSL.Finder.OnSaleAdded then
+        GSL.Finder.OnSaleAdded(item)
+    end
     if statsJob then
         statsStale = true
     elseif stats then
@@ -749,7 +1068,7 @@ end
 -- A sale older than 3 days when it is read (history read after a gap; 30 days of it on a first
 -- run) is folded into its line soon after, not left single until the next daily pass (tens of
 -- thousands of single sales would stand there a day): a slice a job, one guild's 20 blocks at
--- most (Store.FoldSalesSingles), at the conversion's quiet moment (Convert.Quiet: 30 s after the
+-- most (Store.FoldSalesSingles), at the daily pass's quiet moment (Daily.Quiet: 30 s after the
 -- world was entered, no trader's screen, no scan), each job enqueued only then, so it never holds
 -- the queue. It lands in the very line the daily pass would have put it in: a line is sums.
 local FOLD_GAP_MS = 2000
@@ -769,7 +1088,7 @@ FoldKick = function()
     if foldQueued then
         return
     end
-    local quiet = not (GSL.Convert and GSL.Convert.Quiet) or GSL.Convert.Quiet()
+    local quiet = not (GSL.Daily and GSL.Daily.Quiet) or GSL.Daily.Quiet()
     if not quiet then
         FoldLater(5000)
         return
@@ -784,7 +1103,7 @@ FoldKick = function()
         label = "fold sales",
         Step = function()
             -- (The gate again, as the queue reaches the job: the review of the storage release, S2. Closed: Done asks again.)
-            if GSL.Convert and GSL.Convert.Quiet and not GSL.Convert.Quiet() then
+            if GSL.Daily and GSL.Daily.Quiet and not GSL.Daily.Quiet() then
                 return true
             end
             local folded = Store.FoldSalesSingles(guildId, now, caps)     -- (its Detail log line went: the lean pass's hand-off 5, taken by gsl-same, 2026-12-07)

@@ -18,7 +18,7 @@
     "HomeTourFinder"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5136/",
-  "fingerprint": "86193cae874ca45b97ea83fe3725a1ee7c1f1321403b40a10cf73d34d84f2b8b",
+  "fingerprint": "90319b247127922a1ea7a5712d1a51884fa76023bb6a050777b19b5c58b06d26",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18942.png",
     "https://cdn-eso.mmoui.com/preview/pvw18941.png",
@@ -36,11 +36,11 @@
   "source_id": "5136",
   "source_url": "https://www.esoui.com/downloads/info5136-HousersCompendium.html",
   "stats": {
-    "downloads": 68,
-    "favorites": 1,
-    "monthly_downloads": 64
+    "downloads": 127,
+    "favorites": 2,
+    "monthly_downloads": 116
   },
   "title": "Houser's Compendium",
-  "updated_at": 1796245603000,
-  "version": "1.2.0"
+  "updated_at": 1796684264000,
+  "version": "1.3.0"
 }

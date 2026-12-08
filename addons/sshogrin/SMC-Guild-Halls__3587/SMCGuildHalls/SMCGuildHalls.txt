@@ -1,0 +1,14 @@
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls® and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+## Title: |c2046e5SMCGuildHalls|r
+## Author: |c2046e5sshogrin|r
+## Version: 1.0.5
+## AddOnVersion: 10005
+## APIVersion: 101051 101052
+## Description: Adds Guild Hall buttons to chat window for porting to Guild Halls.
+
+SMCGuildHalls.lua

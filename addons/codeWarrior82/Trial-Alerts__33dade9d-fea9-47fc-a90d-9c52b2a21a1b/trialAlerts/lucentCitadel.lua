@@ -1,0 +1,3 @@
+lucentCitadel = {}
+
+trialAlerts = trialAlerts or {}

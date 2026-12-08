@@ -4,7 +4,6 @@
 ---A setting that is fixed (GSL.Fixed, GuildSalesLedger.lua) has no field here: a key of one saved
 ---through 0.37.3 stays in the saved data and is read by nothing.
 ---@class GuildSalesLedgerSavedVars
----@field packChecked table|nil the packed-text check (ConvertActions): { ok, at, strings, chars, differ? }; ok false keeps the conversion from beginning
 ---@field previewAtTrader boolean    Preview on a row of the Market table inside a trader's screen: the game's 3D preview in the trader's own scene
 ---@field listQuick boolean     a listing begins at the Quick Sell; off: at the Fair Price (set by the Create Listing screen's third button)
 ---(The seven keys of fixed settings that stood here, tooltip, tooltipDays, wideScreen, oldViews, scanMarket, log and
@@ -27,7 +26,7 @@
 
 ---One trader's listings as a scan read them (ScanUtils). Text only, in pieces under 2000 bytes.
 ---@class GuildSalesLedgerTrader
----@field v integer|nil      2: the packed form (the storage rework; ScanUtils.NewRecord); nil: today's form, read until the conversion (ConvertActions) has written it again
+---@field v integer|nil      2: the packed form (the storage rework; ScanUtils.NewRecord); nil: today's form (saved before 0.34.0), read as it is and never converted
 ---@field t0 integer|nil     the packed form: a whole minute at or before the scan's start; a listing's end is kept in minutes after it
 ---@field ni integer|nil     the packed form: items named (listings name them by place in the world's one item list, `dict`)
 ---@field ns integer|nil     the packed form: sellers named
@@ -39,8 +38,12 @@
 ---@field done boolean      the scan ran to the search's last page
 ---@field by integer|nil    what the scan takes in Lua memory, roughly, worked out when it ended
 ---@field seams integer|nil times the scan was taken up again mid-store
----@field where string|nil  through 0.32.0, where the player stood when the scan began ("Mournhold, Deshaan"; at a banker, the banker's city): from now on neither written nor read, a trader's place being Smart Trader's, asked when shown (GSL.Place); a later conversion drops it
+---@field where string|nil  through 0.32.0, where the player stood when the scan began ("Mournhold, Deshaan"; at a banker, the banker's city): from now on neither written nor read, a trader's place being Smart Trader's, asked when shown (GSL.Place); one saved before is left as it is
 ---@field base GuildSalesLedgerTrader|nil  on a scan that stopped early: the scan it took the place of, kept until this one is whole and can be compared with it
+---@field order string|nil   on a scan not yet whole: "newest", read newest first (ScanActions), so Resume Scan goes on in that order; nil: read in the trader's own order, not taken up
+---@field since integer|nil  on a scan not yet whole: when the trader's scan kept before it began (its t0, else its at); a listing listed after it is new (nil: none was kept, every listing is)
+---@field fresh integer|nil  on a scan not yet whole: the new listings read so far, the first of them
+---@field seen boolean|nil   on a scan not yet whole: the first listing that is not new has been read (the bars' green stops there)
 ---@field foundAt table<string, integer>|nil  by item key: when a search here last showed a listing of it, after the scan (Scan.Found)
 ---@field foundLo table<string, number>|nil   by item key: the lowest price for one that search showed of it
 ---@field items string[]|nil    today's form only: every distinct item listed, as "id:subtype:level:instance;quality;name" (the key is the link's own: a set piece's every trait apart); a listing names one by position
@@ -52,8 +55,8 @@
 ---One guild's sales. Text only, in pieces under 2000 bytes (a longer saved string fails the console's save).
 ---@class GuildSalesLedgerGuild
 ---@field name string
----@field v integer|nil     2: every block of it in the packed form (StoreUtils.EncodePackedSale, 15 bytes, 120 a block; the storage rework, step 4); nil: blocks of today's text may be among them, read by each block's own last byte until the conversion's stage "sales" has written them again
----@field blocks string[]  single sales (3 days old or newer and among their item's newest 100), packed; until converted also today's "item,quantity,price,time[,flag];" one after another, about 80 to a block
+---@field v integer|nil     2: every block of it in the packed form (StoreUtils.EncodePackedSale, 15 bytes, 120 a block; the storage rework, step 4); nil: blocks of today's text may be among them, read by each block's own last byte, as they are, never converted
+---@field blocks string[]  single sales (3 days old or newer and among their item's newest 100), packed; beside them, where saved before 0.34.0, today's "item,quantity,price,time[,flag];" one after another, about 80 to a block
 ---@field days table<integer, string[]>|nil   lines of the sales folded, a day's (since StoreUtils.EPOCH): item 3, sales 2, units 3, gold 6, 128 a block in the order of the items, to 14 days (StoreActions' fold)
 ---@field weeks table<integer, string[]>|nil  the same a week's, past 14 days, dropped once the week is wholly past 90 days
 ---@field bn integer[]     per block, the time of its newest sale (seconds since 1970)
@@ -109,6 +112,7 @@
 ---@field dealSort string     a member of FinderUtils.DEAL_SORTS
 ---@field listingSort string  a member of FinderUtils.LISTING_SORTS
 ---@field categories string[]  the wide screen's deals: the categories ticked; none ticked shows every one
+---@field tradeKinds string[]  the Trades tab's ticks, of TableUtils.TRADE_KINDS ("bought", "sold", "flip"): all three at first; none ticked shows every kind
 ---@field marketSort string   a member of FinderUtils.MARKET_SORTS
 ---@field band string         a member of FinderUtils.BANDS: the market's price band
 ---@field category string     a member of FinderUtils.CATEGORIES
@@ -127,12 +131,29 @@
 ---@class GuildSalesLedgerListed
 ---@field name string
 ---@field at integer           when the game's whole list was last read; 0 where it never was
----@field rows string[]        "key;stack;price;expiry" each (ListedUtils.Row; the key is Item.KeyOfLink's)
+---@field rows string[]        "key;stack;price;expiry" or "key;stack;price;expiry;fair" each (ListedUtils.Row; the key is Item.KeyOfLink's; fair: the Fair Price for one as posted, in tenths)
 
 ---@class GuildSalesLedgerListedWorld
 ---@field keys integer|nil  what the rows' item keys are (StoreUtils.KEYS); rows under another number are keyed anew
 ---@field guilds table<integer, GuildSalesLedgerListed>
 ---@field sold table<integer, table<string, string>>  guild id -> item key -> the last own sale there, "time;quantity;price"
+
+---A run of the journal's records of one kind, in time order, oldest first (TradesUtils).
+---@class GuildSalesLedgerTradesRun
+---@field blocks string[]  records of a fixed width in the 90 digits, 1,800 bytes at most a block
+---@field bn integer[]      each block's newest record's minute (seconds since 1970)
+---@field bo integer[]      each block's oldest record's minute
+---@field n integer         records held
+
+---The journal of the player's own purchases and own sales, one a megaserver (TradesActions; `worlds[<megaserver>].trades`).
+---@class GuildSalesLedgerTrades
+---@field v integer                  the form's number (TradesUtils.VERSION)
+---@field keys integer               what the items' keys are (StoreUtils.KEYS); items under another number are keyed anew
+---@field salvaged integer|nil       when what the ledger held of both was taken in (once)
+---@field items string[]             "key;quality;name" by place ("" a free place); a record names its item by place here
+---@field guilds string[]            "id;name" by place ("" a free place)
+---@field bought GuildSalesLedgerTradesRun  purchases: item 3, guild 2, units 2, price 5, minute 4 (16 bytes)
+---@field sold GuildSalesLedgerTradesRun    own sales: the same and the history's event id 9 (25 bytes)
 
 ---What an item is listed for by other sellers, as far as the ledger has seen (Market.For).
 ---@class GuildSalesLedgerMarket

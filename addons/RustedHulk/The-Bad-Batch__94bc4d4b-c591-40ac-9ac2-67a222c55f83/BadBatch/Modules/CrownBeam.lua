@@ -32,7 +32,7 @@ local CB = CrownBeam
 
 CB.name        = ADDON_NAME
 CB.displayName = "Crown Beam"
-CB.version     = "0.5.0"
+CB.version     = "0.5.2"
 
 local SV_VERSION = 1
 
@@ -280,11 +280,36 @@ function CB:RegisterEvents()
     local function Update() self:UpdateActive() end
     if BadBatch and BadBatch.OnEnabledChanged then BadBatch:OnEnabledChanged(Update) end
     local em = EVENT_MANAGER
-    em:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED, Update)
+
+    -- 0.5.1: on a fresh login (not /reloadui) the group, the leader and the
+    -- zone are often not known yet when EVENT_PLAYER_ACTIVATED fires, and the
+    -- events that come later weren't all listened to, so the marker never
+    -- switched on. Now it re-checks after loading, listens to more group
+    -- events, and has a slow safety check every 2 seconds.
+    em:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED, function()
+        -- Re-anchor the 3D space after every load screen.
+        if self.tlw then self.tlw:Set3DRenderSpaceOrigin(0, 0, 0) end
+        Update()
+        zo_callLater(Update, 1000)
+        zo_callLater(Update, 3000)
+        zo_callLater(Update, 8000)
+    end)
     em:RegisterForEvent(ADDON_NAME, EVENT_GROUP_MEMBER_JOINED, Update)
     em:RegisterForEvent(ADDON_NAME .. "_Left", EVENT_GROUP_MEMBER_LEFT, Update)
     em:RegisterForEvent(ADDON_NAME, EVENT_GROUP_UPDATE, Update)
     em:RegisterForEvent(ADDON_NAME, EVENT_LEADER_UPDATE, Update)
+    if EVENT_GROUP_MEMBER_CONNECTED_STATUS then
+        em:RegisterForEvent(ADDON_NAME, EVENT_GROUP_MEMBER_CONNECTED_STATUS, Update)
+    end
+    if EVENT_UNIT_CREATED then
+        em:RegisterForEvent(ADDON_NAME .. "_UnitCreated", EVENT_UNIT_CREATED, Update)
+        em:AddFilterForEvent(ADDON_NAME .. "_UnitCreated", EVENT_UNIT_CREATED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+    end
+    if EVENT_ZONE_CHANGED then
+        em:RegisterForEvent(ADDON_NAME, EVENT_ZONE_CHANGED, Update)
+    end
+    -- Safety net: a cheap check every 2 seconds catches anything the events miss.
+    em:RegisterForUpdate(ADDON_NAME .. "_Watch", 2000, Update)
 end
 
 ---------------------------------------------------------------------------

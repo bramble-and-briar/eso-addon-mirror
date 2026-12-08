@@ -1,4 +1,6 @@
-AnimatedActionBarPlus_Titles = {
+AnimatedActionBarPlus = AnimatedActionBarPlus or {}
+
+AnimatedActionBarPlus.Titles = {
     ["@haze068"]    = { rank = "creator", title = "Healthy", icon = 7, iconAfter = 7, color = "FFFFFF", titleColor = "A00000, 000000" },
     ["@bi0skill3r"] = { rank = "special", title = "Supreme Leader",             icon = 2, iconAfter = 2, color = "", titleColor = "" },
     ["@itsneiro"]   = { rank = "special", title = "Dior",                       icon = 2, iconAfter = 2, color = "", titleColor = "" },

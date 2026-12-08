@@ -1,0 +1,12 @@
+## Title: Trial Alerts
+## Author: CodeWarrior82
+## Description: Gives players a range of notifications about mechanics.
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=42 LibChatMessage
+## OptionalDependsOn: LibNotify
+## SavedVariables: trialAlertsAddonVars
+
+trialAlerts.xml
+trialAlerts.lua
+lucentCitadel.lua
+kynesAegis.lua

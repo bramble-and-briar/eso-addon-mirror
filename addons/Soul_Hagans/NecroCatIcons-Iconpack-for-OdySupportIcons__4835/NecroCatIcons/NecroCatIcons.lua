@@ -40,6 +40,7 @@ local ICONS = {
     ["CrainDex"]           = "NecroCatIcons/imgs/CrainDex.dds",
     ["AvisWhite"]           = "NecroCatIcons/imgs/Avis.dds",
     ["andyvalua"]           = "NecroCatIcons/imgs/andyvalua.dds",
+    ["oriOrihara"]           = "NecroCatIcons/imgs/oriOrihara.dds",
 }
 
 -- 2. Привязка иконок к аккаунтам по умолчанию
@@ -69,6 +70,7 @@ local DEFAULT_USERS = {
     ["@normton"]          = ICONS["CrainDex"],
     ["@AvisWhite"]          = ICONS["AvisWhite"],
     ["@AndyValua25"]          = ICONS["andyvalua"],
+    ["@oriOrihara"]          = ICONS["oriOrihara"],
 }
 
 -- 3. Регистрация в OSI

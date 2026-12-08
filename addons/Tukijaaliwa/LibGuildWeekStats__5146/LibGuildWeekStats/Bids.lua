@@ -241,12 +241,15 @@ local function NewTraderStats(name)
     local npc, place = lib:SplitKioskName(name)
     local location = lib:GetKioskLocation(name)
     return {
+        key = internal.NormalizeKey(npc or name),
         name = npc or name,
         fullName = name,
         location = location or place,
         bids = 0, won = 0, lost = 0, notEvaluated = 0, open = 0, unknown = 0,
         -- only bids with a known result say something about the price
         minWon = nil, maxWon = nil, maxLost = nil,
+        -- the newest bid with a known result: { amount, status, time, weekStart }
+        lastResult = nil,
         lastBidTime = 0,
     }
 end
@@ -304,6 +307,12 @@ function lib:GetBidAnalysis(guildId)
                 else
                     stats.unknown = stats.unknown + 1
                 end
+                if bid.status == lib.BID_STATUS_WON or bid.status == lib.BID_STATUS_LOST
+                    or bid.status == lib.BID_STATUS_NOT_EVALUATED then
+                    if not stats.lastResult or bid.time > stats.lastResult.time then
+                        stats.lastResult = { amount = bid.amount, status = bid.status, time = bid.time, weekStart = week.startTime }
+                    end
+                end
             end
         end
     end
@@ -316,4 +325,15 @@ function lib:GetBidAnalysis(guildId)
     local oldest = result.weeks[#result.weeks]
     result.firstWeekStart = oldest and oldest.startTime or nil
     return result
+end
+
+--- Bid statistics of a guild for one trader (see GetBidAnalysis, traders), or nil if the guild never bid on it.
+--- kioskName may be the full name ("Tar-Shehs in Stormhold") or only the NPC name.
+function lib:GetTraderBidStats(guildId, kioskName)
+    local key = internal.NormalizeKey((lib:SplitKioskName(kioskName)))
+    if not key then return nil end
+    for _, stats in ipairs(lib:GetBidAnalysis(guildId).traders) do
+        if stats.key == key then return stats end
+    end
+    return nil
 end

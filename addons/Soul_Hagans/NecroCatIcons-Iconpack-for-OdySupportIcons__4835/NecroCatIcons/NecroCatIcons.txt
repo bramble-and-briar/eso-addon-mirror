@@ -1,8 +1,8 @@
 ## Title: |c66f2ffCastle|r of Necro Cat Icons
 ## Author: |cff6401Soul_Hagans|r
 ## APIVersion: 101051 101052
-## Version: 1.5.5
-## AddOnVersion: 10505
+## Version: 1.5.6
+## AddOnVersion: 10506
 ## SavedVariables: NecroCatIconsVars
 ## Description: Добавляет кастоманые иконки для членов гильдии Castle of Necro-Cat
 ## DependsOn: OdySupportIcons

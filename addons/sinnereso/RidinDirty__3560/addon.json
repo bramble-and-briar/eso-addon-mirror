@@ -18,7 +18,7 @@
     "RidinDirty"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3560/",
-  "fingerprint": "3b7338f6fb1f51c1a99a1eef5fd0767594fe8db6e00b47cdbb49a8c5afeca3fc",
+  "fingerprint": "41e8783dfc27a05c7590e7f02b62bb0eddbae8c6765f8d6d8460a965242dee6e",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17749.jpg"
   ],
@@ -28,11 +28,11 @@
   "source_id": "3560",
   "source_url": "https://www.esoui.com/downloads/info3560-RidinDirty.html",
   "stats": {
-    "downloads": 56038,
+    "downloads": 56079,
     "favorites": 22,
-    "monthly_downloads": 640
+    "monthly_downloads": 636
   },
   "title": "RidinDirty",
-  "updated_at": 1796578300000,
-  "version": "2026.12.06"
+  "updated_at": 1796686142000,
+  "version": "2026.12.07"
 }

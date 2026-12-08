@@ -6,7 +6,8 @@
 --   a start price, set as the listing begins: so many percent under the cheapest listing of
 --     another seller the ledger has seen (pages of search results, trader scans), or, where it
 --     has seen none that is a guide, under the lower of TSC's average and the guilds' own;
---   buttons: the price for one a gold down or up, and back to the start price.
+--   buttons: the price for one a gold down or up, to the other of the two start prices, and (0.50.0) the bumpers: the
+--     price a share of the Fair Price down or up, where TSC Price Fetcher's own bumpers are not there.
 --
 -- The screen ends in a sale, so nothing here wraps a game function: the hooks are
 -- SecurePostHook (the game's calls stay on its own stack), and the buttons are appended to the
@@ -33,10 +34,42 @@ local Listing = {}
 
 local ROW_TEMPLATE = "ZO_TradingHouse_CreateListing_PriceTemplate"   -- the game's own rows (Listing Fee, Profit)
 -- (gsl-flowbuild, 2026-12-07: `wait`, `ahead`, `trend` and `now` are the item's flow at the price shown, Finder.FlowRows,
--- after the rows of before, which stay where they were. NOT SEEN ON A CONSOLE: with every row shown there are nine of 50
--- under Profit, and whether the last of them clear the screen's foot is not known.)
-local ROW_NAMES = { "mode", "each", "listed", "tsc", "guild", "wait", "ahead", "trend", "now" }
-local ROW_GAP = 25
+-- after the rows of before, which stay where they were. Through 0.50.1, with every row shown, the last of them lay below
+-- the panel's foot, cut off: James, 2026-12-08, "I can't even read the stuff at the bottom right now". From gsl-ux every
+-- row stands at ROW_PITCH, below.)
+-- (gsl-ux2, 2026-12-08: `flip`, what he paid for what is listed and the flip it would make, after the price for one.)
+local ROW_NAMES = { "mode", "each", "flip", "listed", "tsc", "guild", "wait", "ahead", "trend", "now" }
+Listing.ROW_NAMES = ROW_NAMES
+-- Every row of the screen, the game's four (Total Price, Listing Fee, House Cut, Profit) and the add-on's under them, one
+-- pitch apart from the top of the panel (gsl-ux; James, 2026-12-08 about 00:40: "Above total price, there's a whole bunch
+-- of space, so I think everything should be raised up. There's random spacing throughout the whole thing. I think all
+-- the rows on the create listing page should have equal spacing, pretty much." and "I can't even read the stuff at the
+-- bottom right now, and I have no way of scrolling down there on the left."). The game's XML
+-- (tradinghouse_createlisting_gamepad.xml:29-67) puts Total Price 150 under the panel's top and 110 high, Listing Fee 35
+-- under it, House Cut on it, its rail 60 under House Cut's top and Profit 35 under House Cut: row tops 150, 295, 345,
+-- 430, the add-on's from 505, 50 apart; with nine of them the last ended at 955 of a panel about 625 high (the first
+-- quadrant, 54 to 955 of 1080, less the header's 276: common/gamepad/gamepadquadrants.xml:139-143,
+-- libraries/zo_gamepad/zo_gamepadlayoutconstants.lua:61-64, common/gamepad/genericheaders/genericheaders.lua:92-133), its Mask a Scroll that cuts off what lies below. Here: 4 + 9 rows from ROW_TOP at
+-- ROW_PITCH, the last ending inside 625 (the figures below, ROW_PITCH). ROW_PITCH is under the template's 50 (each row is
+-- 50 high, its words in its middle: ZO_TradingHouse_CreateListing_PriceTemplate, :3-13), so the boxes overlap by 6,
+-- the words do not.
+-- While a price is typed the game shows its price selector in Total Price's place (FocusPriceSelector,
+-- tradinghouse_createlisting_gamepad.lua:233-241): its frame, the gold spinner's Highlight, reaches 60 above and below it
+-- (gamepadtemplates.xml:343-348) and its digits' arrows 19 (currencyselector_gamepad.xml:23-38); the game's own layout
+-- left it that room. Here the frame is drawn SELECTOR_FRAME_OUT round it, just round the arrows, its top at the panel's
+-- top (ROW_TOP - SELECTOR_FRAME_OUT = 0), and while the selector is up the rows under it stand TYPING_ROOM lower, clear
+-- of the frame (the selector at 20, its frame to 90, Listing Fee from 90): the last row then ends inside 625 too. (gsl-ux review R2: in this branch's first cut, rows from 10 at 46 apart, the frame lay over Listing Fee and House Cut.)
+local ROW_HEIGHT_TEMPLATE = 50     -- the game's row template's (ZO_TradingHouse_CreateListing_PriceTemplate, :3-13)
+-- (gsl-ux2, 2026-12-08: with the flip row, 4 + 10 rows at most. ROW_PITCH 40, so the last of 14 ends at 20 + 13 x 40 + 50
+-- = 590 of 625; typing, Listing Fee at the frame's foot, 90, and the last at 90 + 12 x 40 + 50 = 620. The rows' boxes
+-- now overlap by 10, their words centred in 50. Through 0.51.0 ROW_PITCH was 44 (13 rows, 598), and TYPING_ROOM was
+-- reckoned as 2 x 20 + 50 - 44 = 46, which put Listing Fee 20 under the frame's foot while typing: 13 rows would have
+-- ended at 644.)
+local ROW_TOP = 20
+local ROW_PITCH = 40
+local SELECTOR_FRAME_OUT = 20
+local TYPING_ROOM = ROW_HEIGHT_TEMPLATE + SELECTOR_FRAME_OUT - ROW_PITCH     -- 30: Listing Fee's top at the frame's foot (ROW_TOP + 50 + 20)
+local ROW_HEIGHT = ROW_HEIGHT_TEMPLATE
 local TSC_SETTLE_MS = 1000    -- TSC sets its price 200 ms after a listing begins
 
 local state = "not set up yet"
@@ -66,6 +99,11 @@ end
 local function UseMode(listing, mode)
     local of = listing[mode]
     listing.mode, listing.start, listing.base, listing.skipped = mode, of.start, of.base, of.skipped
+end
+
+---@return boolean the listing's two start prices come to the same: its Quick Sell is no lower than its Fair Price
+local function StartsSame()
+    return current ~= nil and current.fair.start ~= nil and current.fair.start == current.quick.start
 end
 
 ---What is being listed, its averages and the price it starts at.
@@ -138,8 +176,9 @@ function Listing.Describe(link, stack)
         lowest = beat or all and all.prices[1] or nil
     end
     local spread = market and #market.prices >= market.listings and GSL.MarketUtils.Spread(market.prices) or nil
+    -- (0.50.0: from 100 for one a start price ends in 9, ListingUtils.Nine.)
     local function Start(figure)
-        return figure and ListingUtils.Total(ListingUtils.StartEach(figure, percent), stack) or nil
+        return figure and ListingUtils.Total(ListingUtils.Nine(ListingUtils.StartEach(figure, percent)), stack) or nil
     end
     local described = {
         link = link,
@@ -185,6 +224,39 @@ local function Describe(screen)
     return Listing.Describe(link, stack)
 end
 
+---What he paid for the units about to be listed, from his trades journal, by the journal's own matching (MatchUtils.Next:
+---his own sales and running listings of the item take the oldest purchases' units first, and this listing comes after
+---them), read once as a listing begins: a button press, reading his records of the one item (Trades.RecordsOf decodes
+---only its records). None where the journal holds no purchase of it with units left.
+---@param link string
+---@param stack integer
+---@return table|nil { units: the units covered, cost: what they cost }
+function Listing.FlipBasis(link, stack)
+    local Trades, MatchUtils = GSL.Trades, GSL.MatchUtils
+    local key = GSL.Item and GSL.Item.KeyOfLink(link) or nil
+    if not (key and Trades and Trades.Ready() and MatchUtils) then
+        return nil
+    end
+    local records = Trades.RecordsOf(key)
+    if #records.bought == 0 then
+        return nil
+    end
+    local now = GetTimeStamp()
+    local purchases, sales, listings = MatchUtils.NewColumns(), MatchUtils.NewColumns(), MatchUtils.NewColumns()
+    for _, r in ipairs(records.bought) do MatchUtils.Add(purchases, key, r.units, r.price, r.time) end
+    for _, r in ipairs(records.sold) do MatchUtils.Add(sales, key, r.units, r.price, r.time) end
+    local listed = GSL.Store and GSL.Store.Listed and GSL.Store.Listed() or nil
+    local all = MatchUtils.Listings(listed and listed.guilds or nil, now)
+    for index = 1, all.n do
+        if all.key[index] == key then MatchUtils.Add(listings, key, all.units[index], all.price[index], all.time[index]) end
+    end
+    local took, spent = MatchUtils.Next(purchases, sales, listings, key, stack, now, GSL.DealsUtils.DEFAULT_KEEP_SHARE)
+    if took <= 0 then
+        return nil
+    end
+    return { units = took, cost = QueryUtils.Round(spent) }
+end
+
 ---Three rows of the game's own template, 390 wide: a label on the left, a figure on the right.
 ---The texts are kept short so the two never meet.
 ---@param screen table
@@ -202,7 +274,67 @@ local function MakeRows(screen)
     return made
 end
 
----Show the rows that have something to say, stacked under Profit without gaps.
+---The game's own rows at the one pitch from the panel's top (above, ROW_PITCH), once, as the add-on's rows are made:
+---Total Price made one row's height with its figure in the middle as the others have it (its XML: 110 high, the figure
+---30 from its top, :33-45), the price selector (shown in its place while a price is typed, FocusPriceSelector) on it,
+---Listing Fee, House Cut and Profit under it, the rail midway between House Cut and Profit.
+---@param screen table
+local laidOut = false     -- LayOutGame has run
+local function LayOutGame(screen)
+    local price, fee, cut, profit = screen.listingPriceControl, screen.listingFeeControl, screen.listingHouseCutControl, screen.listingProfitControl
+    local container = profit:GetParent()
+    price:ClearAnchors()
+    price:SetAnchor(TOP, container, TOP, 0, ROW_TOP)
+    price:SetHeight(ROW_HEIGHT)
+    local amount = screen.listingPriceAmountLabel
+    amount:ClearAnchors()
+    amount:SetAnchor(RIGHT, price, RIGHT, 0, 0)
+    local selector = screen.priceSelectorControl
+    if selector then
+        selector:ClearAnchors()
+        selector:SetAnchor(TOP, price, TOP, 0, 0)
+        local highlight = selector:GetNamedChild("Highlight")
+        if highlight then
+            -- (The anchor points as the game numbers them, TOPLEFT 3 and BOTTOMRIGHT 12.)
+            local topLeft, bottomRight = rawget(_G, "TOPLEFT") or 3, rawget(_G, "BOTTOMRIGHT") or 12
+            highlight:ClearAnchors()
+            highlight:SetAnchor(topLeft, selector, topLeft, 0, -SELECTOR_FRAME_OUT)
+            highlight:SetAnchor(bottomRight, selector, bottomRight, 0, SELECTOR_FRAME_OUT)
+        end
+    end
+    local above = price
+    for _, row in ipairs({ fee, cut, profit }) do
+        row:ClearAnchors()
+        row:SetAnchor(TOP, above, TOP, 0, ROW_PITCH)
+        above = row
+    end
+    -- The rail above Profit is hidden (gsl-ux2; James, 2026-12-08 about 02:20: "I want you to remove the bar above
+    -- profit"). It is the XML's divider (tradinghouse_createlisting_gamepad.xml:57-60), no row: the pitch is unchanged.
+    local rail = container:GetNamedChild("Rail")
+    if rail then
+        rail:SetHidden(true)
+    end
+    laidOut = true
+    local height = container:GetHeight()
+    GSL.Log("listing: rows laid out %d apart from %d under the header; the panel is %s high, %d rows at most end at %d (%d while a price is typed)",
+        ROW_PITCH, ROW_TOP, type(height) == "number" and string.format("%.0f", height) or "?", 4 + #ROW_NAMES,
+        ROW_TOP + (3 + #ROW_NAMES) * ROW_PITCH + ROW_HEIGHT, ROW_TOP + (3 + #ROW_NAMES) * ROW_PITCH + ROW_HEIGHT + TYPING_ROOM)
+end
+
+---The rows under the price selector stand clear of its frame while it is up (above: TYPING_ROOM), at the one pitch
+---again once it is away: Listing Fee, which the rest hang from, moved.
+---@param screen table
+---@param typing boolean
+local function MakeRoom(screen, typing)
+    if not laidOut then
+        return
+    end
+    local fee = screen.listingFeeControl
+    fee:ClearAnchors()
+    fee:SetAnchor(TOP, screen.listingPriceControl, TOP, 0, ROW_PITCH + (typing and TYPING_ROOM or 0))
+end
+
+---Show the rows that have something to say, under Profit at the one pitch (ROW_PITCH).
 ---@param screen table
 ---@param texts table name -> { descriptor, amount } for the rows to show
 local function ShowRows(screen, texts)
@@ -219,15 +351,42 @@ local function ShowRows(screen, texts)
     local pattern = table.concat(shown, ",")
     if pattern ~= rowsShown then
         rowsShown = pattern
-        local above, gap = screen.listingProfitControl, ROW_GAP
+        local above = screen.listingProfitControl
         for _, name in ipairs(shown) do
             local control = rows[name].control
             control:ClearAnchors()
-            control:SetAnchor(TOP, above, BOTTOM, 0, gap)
-            above, gap = control, 0
+            control:SetAnchor(TOP, above, TOP, 0, ROW_PITCH)
+            above = control
         end
     end
 end
+
+---A tone of ListingUtils' palette as the game's colour: cost the game's error red (ZO_ERROR_COLOR, an interface colour,
+---libraries/globals/defaultcolordefs.lua:306), gain the deals' gold the Market's Profit column paints a gain in
+---(DealsUtils.DEAL_COLOR), ahead the green of the game's item qualities the tables use (TableUtils.ACCENT_COLOR).
+---@param tone string|nil
+---@return number[]|nil { r, g, b }
+local function ToneColor(tone)
+    if tone == ListingUtils.TONES.cost then
+        local red = rawget(_G, "ZO_ERROR_COLOR")
+        if type(red) == "table" and type(red.UnpackRGB) == "function" then
+            return { red:UnpackRGB() }
+        end
+        return { 1, 0.25, 0.25 }
+    elseif tone == ListingUtils.TONES.gain then
+        return GSL.DealsUtils.DEAL_COLOR
+    elseif tone == ListingUtils.TONES.ahead then
+        return GSL.TableUtils.ACCENT_COLOR.green
+    end
+    return nil
+end
+
+---Text in a tone's colour, as inline markup (the trend's arrows are coloured so too); as it is with no tone.
+local function Toned(text, tone)
+    local color = ToneColor(tone)
+    return color and GSL.TableUtils.Paint(text, color) or text
+end
+Listing.Toned = Toned
 
 ---@param screen table
 ---@param price number the price shown, a typed one not yet accepted included
@@ -246,21 +405,42 @@ local function RefreshRows(screen, price)
             state = "the rows could not be made: buttons and start price only"
             return
         end
+        GSL.SafeCall("ListingLayout", LayOutGame, screen)
     end
     local texts = {}
     if on then
         local each = ListingUtils.Each(price, current.stack)
         if current.start then
-            -- Which of the two start prices this listing began at, and what that is under.
-            texts.mode = { ListingUtils.MODE_LABELS[current.mode], ListingUtils.StartLabel(current.percent, current.base) }
+            -- Which of the two start prices this listing is on, and what that is under; once the price shown is another
+            -- (a bumper, a step, a typed price), how it lies against the Fair Price instead.
+            local under = ListingUtils.UnderLabel(current.mode, current.percent, current.base, StartsSame())
+            if price ~= current.start and current.fairEach then
+                under = ListingUtils.AgainstFair(each, current.fairEach)
+            end
+            texts.mode = { ListingUtils.MODE_LABELS[current.mode], under }
         end
         if current.stack > 1 then
             texts.each = { "Price for one", ListingUtils.EachText(price, current.stack) }
         end
+        if current.flip then
+            -- What he paid and the flip (gsl-ux2; James, 2026-12-08 about 02:20: "I'm also thinking it could be useful to
+            -- show the price that we bought it at (if applicable) so that you can display the flip profit as well if
+            -- that's possible."): what the listing brings after the fee and the cut (the game's own reckoning,
+            -- GetTradingHousePostPriceInfo, as its Profit row), its share for the units a purchase covers, less what they
+            -- cost; the price for one he paid, and for the units covered where more than one. Every price shown.
+            local flip = current.flip
+            local _fee, _cut, brings = GetTradingHousePostPriceInfo(price)
+            local share = flip.units >= current.stack and brings or QueryUtils.Round(brings * flip.units / current.stack)
+            local paid = "bought " .. QueryUtils.Each(flip.cost / flip.units) .. (flip.units > 1 and (" (" .. QueryUtils.Gold(flip.cost) .. ")") or "")
+            local text, tone = ListingUtils.Signed(share - flip.cost)
+            texts.flip = { (flip.units < current.stack and string.format("Flip on %d of %d, ", flip.units, current.stack) or "Flip, ") .. paid, Toned(text, tone) }
+        end
         if current.listed then
             -- (The one lowest price, with when it was seen: 2026-12-06, part C.)
             local when = current.lowestSeen and (" " .. QueryUtils.Ago(math.max(0, GetTimeStamp() - current.lowestSeen))) or ""
-            texts.listed = { "Low Price " .. QueryUtils.Each(current.listed) .. when, ListingUtils.Against(each, current.listed) }
+            -- (gsl-ux2: green where his price for one stands first in line, at or under it: the palette's `ahead`.)
+            local against = ListingUtils.Against(each, current.listed)
+            texts.listed = { "Low Price " .. QueryUtils.Each(current.listed) .. when, against and Toned(against, each <= current.listed and ListingUtils.TONES.ahead or nil) }
         end
         if current.tsc then
             -- (gsl-close, 2026-12-07, the values audit's V8 and V4: the rows are headed as every other surface names the
@@ -280,6 +460,30 @@ local function RefreshRows(screen, price)
         end
     end
     ShowRows(screen, texts)
+end
+
+---The game's Listing Fee, House Cut and Profit with their signs and colours, written over the figures the game has just
+---written (its SetListingPrice, every price shown, a typed one included: tradinghouse_createlisting_gamepad.lua:267-286):
+---the fee and the cut as costs, the profit as a gain, each by the one writer of signed gold and then the game's gold icon
+---as its own currency labels end (ZO_CurrencyControl_FormatCurrencyAndAppendIcon, currency.lua:204-219). (gsl-ux2;
+---James, 2026-12-08 about 02:20: "Listing fee should be a negative red number, house cut should be a negative red number,
+---and profit should be a plus gold number.") A price the game refuses (validPrice false: the fee is more than the
+---character carries) keeps the game's own figures in its error colour, which is the warning.
+---@param screen table
+local function SignGame(screen)
+    if screen.validPrice == false or type(screen.listingFee) ~= "number" then
+        return
+    end
+    local iconOf = rawget(_G, "ZO_Currency_GetGamepadFormattedCurrencyIcon")
+    local icon = iconOf and rawget(_G, "CURT_MONEY") ~= nil and iconOf(CURT_MONEY) or ""
+    for _, one in ipairs({ { screen.listingFeeAmountLabel, -screen.listingFee }, { screen.listingHouseCutAmountLabel, -(screen.tradingHouseCut or 0) },
+        { screen.listingProfitAmountLabel, screen.profit or 0 } }) do
+        local label = one[1]
+        if label then
+            local text, tone = ListingUtils.Signed(one[2])
+            label:SetText(Toned(text, tone) .. (icon ~= "" and (" " .. icon) or ""))
+        end
+    end
 end
 
 ---Set the listing's price as this add-on's doing.
@@ -308,6 +512,10 @@ local function OnBegin(_selectedData, _bag, _index, gamePrice)
         return
     end
     current = Describe(screen)
+    if current then
+        local ok, basis = GSL.SafeCall("ListingFlip", Listing.FlipBasis, current.link, current.stack)
+        current.flip = ok and basis or nil
+    end
     -- (gsl-flowbuild, 2026-12-07: the item's flow, read once as its listing begins; its rows follow every price shown.)
     local begun = current
     if begun and GSL.Finder and GSL.Finder.FlowOfLink then
@@ -362,6 +570,7 @@ local function OnPrice(screen, price, isPreview)
             return
         end
     end
+    GSL.SafeCall("ListingSigns", SignGame, screen)
     RefreshRows(screen, price)
 end
 
@@ -369,8 +578,9 @@ local function CanStep()
     return current ~= nil and current.stack > 1
 end
 
+---@return boolean the listing has a start price, the one it is on or the other: the third button leads to it
 local function HasStart()
-    return current ~= nil and current.start ~= nil
+    return current ~= nil and (current.start ~= nil or current[ListingUtils.OtherMode(current.mode)].start ~= nil)
 end
 
 ---@param direction integer -1 or 1
@@ -383,39 +593,66 @@ local function Step(direction)
     Apply(screen, ListingUtils.Step(tonumber(screen.listingPrice) or 0, current.stack, direction))
 end
 
----@return boolean the two start prices differ: the third button goes from the one to the other
-local function ModesDiffer()
-    return current ~= nil and current.fair.start ~= nil and current.quick.start ~= nil and current.fair.start ~= current.quick.start
+---@return boolean the bumpers are this add-on's: a listing is being made, and TSC Price Fetcher, whose own bumpers sit
+---on the same two buttons where it is on, is not
+local function CanBump()
+    return current ~= nil and rawget(_G, "TSCPriceFetcher_BumpUp") == nil
 end
 
----The third button's name: the other start price where there is one ("Quick Sell 4,924", the
----price for one), else what the start price is under ("3% Under TSC": back to it).
+---A bumper: the price a share of the listing's Fair Price down or up (ListingUtils.Bump); with no Fair Price, of the
+---price to beat, else of the price shown.
+---@param direction integer -1 or 1
+local function Bump(direction)
+    local screen = Screen()
+    if not screen or not CanBump() then
+        return
+    end
+    current.tscAuto = nil
+    local price = tonumber(screen.listingPrice) or 0
+    local bumped = ListingUtils.Bump(price, current.stack, direction, current.fairEach or current.quickEach, GSL.Fixed.listBumpPercent)
+    GSL.Count("listingBumps")
+    Apply(screen, bumped)
+end
+
+---The third button's name: the other start price with what it comes to for one ("Quick Sell 4,924",
+---then "Fair Price 5,419"); where the other has no price, what this one is under ("3% Under TSC": back to it).
+---(2026-12-07; the owner: "when I list an item and I toggle between 3% under fair price and quick sell, it
+---doesn't ever go back, I don't think. The second time I try to list and I click the triangle, it does nothing,
+---and I can't tell which one I'm on. I think it's like I'm stuck on 3% under fair price, and that there is no
+---quick sell." Through 0.40.6 the button went to the other start price only where the two differed. Where
+---nothing was listed under the Fair Price, 20 of the 77 items his log has a listing of, the Quick Sell came to
+---the same price and the button read what the start was under, "3% Under Fair Price", and led back to it: a
+---press changed nothing on screen, and the first row kept the pick of the listing before, "Quick Sell" beside
+---"3% Under Fair Price". Now a press always goes to the other of the two and the first row says which one the
+---listing is on; a Quick Sell that is no lower says "Same As Fair Price".)
 ---@return string
 local function StartButtonName()
     if not current then
         return ListingUtils.StartLabel(0, "guild")
     end
-    if ModesDiffer() then
-        local other = ListingUtils.OtherMode(current.mode)
-        return GSL.Fmt("%s %s", ListingUtils.MODE_LABELS[other], QueryUtils.Each(ListingUtils.Each(current[other].start, current.stack)))
+    local mode = ListingUtils.OtherMode(current.mode)
+    local other = current[mode]
+    if other.start then
+        return GSL.Fmt("%s %s", ListingUtils.MODE_LABELS[mode], QueryUtils.Each(ListingUtils.Each(other.start, current.stack)))
     end
     return ListingUtils.StartLabel(current.percent, current.base)
 end
 
 ---The third button: to the other start price, which is the one the next listing begins at
----too; with one start price, back to it.
+---too; where the other has no price, back to this one.
 local function ToStart()
     local screen = Screen()
     if not screen or not HasStart() then
         return
     end
-    if ModesDiffer() then
-        local mode = ListingUtils.OtherMode(current.mode)
+    local mode = ListingUtils.OtherMode(current.mode)
+    if current[mode].start then
         S().listQuick = mode == "quick"
         UseMode(current, mode)
         GSL.Count("listingModeSwitched")
-        GSL.Log("listing: %s picked: %d, %s for one (%s%% under %s)", ListingUtils.MODE_LABELS[mode], current.start, ListingUtils.EachText(current.start, current.stack), tostring(current.percent),
-            ListingUtils.BaseText(current.base))
+        GSL.Log("listing: %s picked: %d, %s for one (%s)", ListingUtils.MODE_LABELS[mode], current.start, ListingUtils.EachText(current.start, current.stack),
+            mode == "quick" and StartsSame() and "the same as the Fair Price"
+                or GSL.Fmt("%s%% under %s", tostring(current.percent), ListingUtils.BaseText(current.base)))
     end
     current.tscAuto = nil
     Apply(screen, current.start)
@@ -438,6 +675,14 @@ local function AppendButtons(screen)
         { name = "+1 Each", keybind = "UI_SHORTCUT_RIGHT_STICK", visible = CanStep, callback = GSL.Guard("ListingUp", function() Step(1) end) },
         { name = StartButtonName, keybind = "UI_SHORTCUT_TERTIARY", visible = HasStart, callback = GSL.Guard("ListingStart", ToStart) },
     }
+    -- (0.50.0) The bumpers, where TSC Price Fetcher's own are not: it puts its bumpers on the same two buttons in a
+    -- group of its own, and two buttons on one key, shown or not, are a duplicate the strip reports each time the
+    -- screen shows and may drop one of (zo_keybindstrip.lua:322-345; the gate review of 0.50.0, N1). Every add-on has
+    -- loaded by the screen's first showing, when this runs. The names are made once: the share is fixed.
+    if rawget(_G, "TSCPriceFetcher_BumpUp") == nil then
+        buttons[#buttons + 1] = { name = GSL.Fmt("-%d%%", GSL.Fixed.listBumpPercent), keybind = "UI_SHORTCUT_LEFT_SHOULDER", visible = CanBump, callback = GSL.Guard("ListingBumpDown", function() Bump(-1) end) }
+        buttons[#buttons + 1] = { name = GSL.Fmt("+%d%%", GSL.Fixed.listBumpPercent), keybind = "UI_SHORTCUT_RIGHT_SHOULDER", visible = CanBump, callback = GSL.Guard("ListingBumpUp", function() Bump(1) end) }
+    end
     local taken, added, skipped = {}, {}, {}
     for _, descriptor in ipairs(group) do
         if descriptor.keybind then
@@ -481,6 +726,10 @@ function Listing.Initialize()
     SecurePostHook(_G, "ZO_TradingHouse_CreateListing_Gamepad_BeginCreateListing", GSL.Guard("ListingBegin", OnBegin))
     SecurePostHook(class, "SetListingPrice", GSL.Guard("ListingPrice", OnPrice))
     SecurePostHook(class, "InitializeKeybindStripDescriptors", GSL.Guard("ListingButtons", AppendButtons))
+    if type(class.FocusPriceSelector) == "function" and type(class.UnfocusPriceSelector) == "function" then
+        SecurePostHook(class, "FocusPriceSelector", GSL.Guard("ListingTyping", function(screen) MakeRoom(screen, true) end))
+        SecurePostHook(class, "UnfocusPriceSelector", GSL.Guard("ListingTyped", function(screen) MakeRoom(screen, false) end))
+    end
     state = "waiting for the Create Listing screen's first showing"
     local screen = Screen()
     if screen and screen.isInitialized then

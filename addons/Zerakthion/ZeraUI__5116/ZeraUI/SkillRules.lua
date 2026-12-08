@@ -10,7 +10,8 @@ ZeraUI.SkillRules=R
 -- than Ground in the tooltip. Triggered traps/runes are intentionally absent.
 R.groundTimers={}
 for _,id in ipairs({28858,28807,28854,28849,39052,39053,39073,39067,39011,39012,39018,39028,
-    33376,40242,40255,23182,23205,23200,26188,26858,26869,21752,21755,21758,38689,117850}) do R.groundTimers[id]=true end
+    33376,40242,40255,23182,23205,23200,26188,26858,26869,21752,21755,21758,
+    28876,38689,38695,38788,117805,117850,117854}) do R.groundTimers[id]=true end
 local function effect(ability,id,placement)
     R.duration["a:"..ability]={{effect=id,mode="effect",duration=0,nativeFallback=true,placement=placement}}
 end
@@ -68,7 +69,7 @@ effect(40465,40468,40465)
 -- Additional exact skill/effect identities.
 -- Shared Major/Minor buffs and script-affix IDs are intentionally omitted.
 effects({[38910]=126667,[28719]=28720,[38405]=38407,[38452]=80625,[38705]=38707,
-    [32632]=137156,[39105]=137184,[39104]=137164,
+    [32632]=137156,[137156]=137156,[39105]=137184,[137184]=137184,[39104]=137164,[137164]=137164,
     [58317]=137206,[128709]=128712,[137861]=137865,[138097]=138098,
     [31642]=48131,[40445]=48136,[103488]=104050,[104059]=104078,
     [61489]=61498,[61519]=61522,[61524]=61526,[24371]=24559,[24578]=24581,
@@ -149,7 +150,7 @@ stacks(256798,{23806,256798})
 stacks(172418,{132141}); stacks(134166,{134160}); stacks(172648,{135841})
 stacks(106208,{32986}); stacks(106209,{38963}); stacks(49247,{38965})
 stacks(215672,{36908}); stacks(103879,{103483,103571,103623,103503,103706,103710})
-stacks(40062,{40060,99781}); stacks(125749,{118226,125750})
+stacks(40062,{40060,99781})
 stacks(38802,{38802}); stacks(100306,{46340,46348,46356}); stacks(100474,{28591,38891,38861})
 stacks(117625,{117624,123699,123704}); stacks(117638,{117637,123718,123719}) -- Venom / Ricochet Skull
 stacks(122658,{20805}); stacks(38747,{38745}) -- Molten Whip (Seething Fury) / Carve
@@ -167,7 +168,7 @@ end
 stacks(184220,{183261,198282,186189,198288,186191,198292,183537,198309,186193,198330,186200,198537,
     183447,198563,186207,198564,186209,198567,183241,184362,185901,185823,238174,238249,238482,
     185794,188658,185803,188787,182977,188780,185805,193331,183122,193397,186366,193398})
-stacks(267744,{58405,58742,58864,58798}); stacks(137189,{137184,39105})
+stacks(267744,{58405,58742,58864,58798}); stacks(137184,{39105,137184})
 
 -- Single-target identities: target transfer replaces the previous instance.
 for _,id in ipairs({28025,28308,28311,24326,24330,24328}) do
@@ -257,9 +258,10 @@ R.noStackGlow={}
 for _,id in ipairs({23234,23236,23277}) do R.noStackGlow[id]=true end
 for _,id in ipairs({58405,58798,58742,58864,61902,61907,61919,61930,61927,61932,
     185794,188658,185803,188787,182977,188780}) do R.noStackGlow[id]=true end
--- Explicit golden-loop thresholds; Focus's cast-readiness threshold is
--- deliberately independent from its full ten-stack visual notification.
-R.stackReadyAt={[24165]=4,[61919]=10,[61930]=10,[61927]=10,[61932]=10}
+-- Explicit golden-loop thresholds; Focus variants light up whenever their
+-- spectral bow proc can be fired (4 stacks for Relentless Focus, 5 for
+-- Grim Focus and Merciless Resolve).
+R.stackReadyAt={[24165]=4,[61902]=5,[61907]=5,[61919]=5,[61930]=5,[61927]=4,[61932]=4}
 R.focusRequired={[61902]=5,[61907]=5,[61919]=5,[61930]=5,[61927]=4,[61932]=4}
 -- All Focus variants fire their spectral bow at an enemy once ready.
 R.focusTarget={[61902]=true,[61907]=true,[61919]=true,[61930]=true,[61927]=true,[61932]=true}

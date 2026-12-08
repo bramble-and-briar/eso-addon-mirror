@@ -1,6 +1,12 @@
 SMCGuildHalls = SMCGuildHalls or {}
 
 local ADDON_NAME = "SMCGuildHalls"
+local WM = WINDOW_MANAGER
+local EM = EVENT_MANAGER
+local ChatWindow = ZO_ChatWindow
+local ChatNotifications = ZO_ChatWindowNotifications
+local InfoTooltip = InformationTooltip
+local MyDisplayName = GetDisplayName()
 
 -- Read ## AddOnVersion (e.g., 10108) and split into "1.1.8"
 local function GetFormattedAddOnVersion()
@@ -23,7 +29,7 @@ SMCGuildHalls.author = "|c2046e5sshogrin|r"
 SMCGuildHalls.version = GetFormattedAddOnVersion()
 
 local function TeleportToAccountHouse(targetAccount)
-    if string.lower(targetAccount) == string.lower(GetDisplayName()) then
+    if string.lower(targetAccount) == string.lower(MyDisplayName) then
         local primaryHouseId = GetHousingPrimaryHouse()
         if primaryHouseId and primaryHouseId > 0 then
             RequestJumpToHouse(primaryHouseId)
@@ -35,36 +41,36 @@ local function TeleportToAccountHouse(targetAccount)
     end
 end
 
-function SMCGuildHalls_Initialize(eventCode, addOnName)
+local function SMCGuildHalls_Initialize(eventCode, addOnName)
     if addOnName ~= ADDON_NAME then return end
 
-    EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED)
+    EM:UnregisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED)
 
-    local button1 = WINDOW_MANAGER:CreateControl("SMCGuildHalls1", ZO_ChatWindow, CT_BUTTON)
+    local button1 = WM:CreateControl("SMCGuildHalls1", ChatWindow, CT_BUTTON)
     button1:SetDimensions(32, 32)
-    button1:SetAnchor(TOPLEFT, ZO_ChatWindowNotifications, TOPRIGHT, 20, -2)
+    button1:SetAnchor(TOPLEFT, ChatNotifications, TOPRIGHT, 20, -2)
     -- Button sshogrin
     button1:SetHandler("OnMouseEnter", function(control)
-        InitializeTooltip(InformationTooltip, control)
-        SetTooltipText(InformationTooltip, "sshogrin")
+        InitializeTooltip(InfoTooltip, control)
+        SetTooltipText(InfoTooltip, "sshogrin")
     end)
     button1:SetHandler("OnMouseExit", function()
-        ClearTooltip(InformationTooltip)
+        ClearTooltip(InfoTooltip)
     end)
     button1:SetNormalTexture("SMCGuildHalls/imgs/sshogrinUp.dds")
     button1:SetPressedTexture("SMCGuildHalls/imgs/teleport.dds")
     button1:SetMouseOverTexture("SMCGuildHalls/imgs/sshogrinOver.dds")
 
-    local button2 = WINDOW_MANAGER:CreateControl("SMCGuildHalls2", ZO_ChatWindow, CT_BUTTON)
+    local button2 = WM:CreateControl("SMCGuildHalls2", ChatWindow, CT_BUTTON)
     button2:SetDimensions(30, 30)
-    button2:SetAnchor(TOPLEFT, ZO_ChatWindowNotifications, TOPRIGHT, 55, 0)
+    button2:SetAnchor(TOPLEFT, ChatNotifications, TOPRIGHT, 55, 0)
     -- Button barcabeagle
     button2:SetHandler("OnMouseEnter", function(control)
-        InitializeTooltip(InformationTooltip, control)
-        SetTooltipText(InformationTooltip, "barcabeagle")
+        InitializeTooltip(InfoTooltip, control)
+        SetTooltipText(InfoTooltip, "barcabeagle")
     end)
     button2:SetHandler("OnMouseExit", function()
-        ClearTooltip(InformationTooltip)
+        ClearTooltip(InfoTooltip)
     end)
     button2:SetNormalTexture("SMCGuildHalls/imgs/barcaUp.dds")
     button2:SetPressedTexture("SMCGuildHalls/imgs/teleport.dds")
@@ -79,4 +85,4 @@ function SMCGuildHalls_Initialize(eventCode, addOnName)
     end)
 end
 
-EVENT_MANAGER:RegisterForEvent("SMCGuildHallsLoaded", EVENT_ADD_ON_LOADED, SMCGuildHalls_Initialize)
+EM:RegisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED, SMCGuildHalls_Initialize)

@@ -115,7 +115,7 @@ end
 
 ---Let the lookup of the one item list go (item id -> its places, and the free places): a writer
 ---makes it anew at its first need (Store.Place: a scan's first listing), a reader walks the list.
----Called where the conversion and the daily pass end: both write through it away from a trader,
+---Called where the daily pass ends: it writes through it away from a trader,
 ---and a UI load in which no trader is scanned then holds none (about half a megabyte at 14,000
 ---items by LuaJIT's count, 0.8 to 0.9 at Lua 5.1's sizes; the review of the storage release, the
 ---harness question. The owner, 2026-12-06: "the focus for development right now is just on
@@ -123,11 +123,6 @@ end
 ---trader would put its half megabyte of building where the pool stands highest.
 function Store.ReleaseLookup()
     dictById, dictNext, dictFree = nil, nil, nil
-end
-
----@return boolean held the lookup of the one item list is made and held (tests, the log)
-function Store.LookupHeld()
-    return dictById ~= nil
 end
 
 ---Every place of the one item list holding an item of a key (one key may be held under several texts).
@@ -138,7 +133,7 @@ function Store.PlacesOfKey(key, itemId)
     local IsKeyOf = StoreUtils.IsKeyOf
     if not dictById then
         -- A reader (an item's tooltip, its Sales view) builds no lookup: that is made by the first
-        -- writer of a UI load (a scan, the conversion) and kept, about half a megabyte at 14,000
+        -- writer of a UI load (a scan, a sale, a gone listing) and kept, about half a megabyte at 14,000
         -- items. The list is walked instead, a comparison of bytes a place and no string made.
         local places, dict = {}, Store.Dict()
         for place = 1, #dict do
@@ -630,6 +625,16 @@ function Store.Listed()
     return listed
 end
 
+---@return table|nil this megaserver's journal of the player's own purchases and sales (TradesActions keeps it, TradesUtils says what it is); nil before the first
+function Store.Trades()
+    return world.trades
+end
+
+---@param journal table|nil the journal that takes the place of the one held, whole
+function Store.SetTrades(journal)
+    world.trades = journal
+end
+
 ---@return integer a number that changes whenever an item or a sale is added or dropped
 function Store.Generation()
     return generation
@@ -657,7 +662,8 @@ function Store.Prune(cutoff)
     local dropped = 0
     for _, record in pairs(world.guilds) do
         for k = #record.blocks, 1, -1 do
-            if (record.bn[k] or 0) < cutoff then
+            -- (A block of text sales is passed over: StoreUtils, "older forms".)
+            if (record.bn[k] or 0) < cutoff and not StoreUtils.OlderSales(record.blocks[k]) then
                 local sales = StoreUtils.CountSales(record.blocks[k])
                 table.remove(record.blocks, k)
                 table.remove(record.bn, k)
@@ -770,13 +776,6 @@ function Store.EachLineSpan(record, each)
             end
         end
     end
-end
-
----@param guildId integer
----@return boolean the guild has sales kept, single or in lines
-function Store.HasSales(guildId)
-    local record = world.guilds[guildId]
-    return record ~= nil and (#record.blocks > 0 or (type(record.days) == "table" and next(record.days) ~= nil) or (type(record.weeks) == "table" and next(record.weeks) ~= nil))
 end
 
 ---The stretch a span's lines hold at `now`: a day's, less what of it is still single (the last 3
@@ -1191,120 +1190,6 @@ function Store.FoldSales(now)
         Store.DropSalesWeek(entry[1], entry[2], now)
     end
     return folded
-end
-
--- ---------------------------------------------------------------- the conversion's stage of the sales
--- The guilds' sales saved in today's text, written again in the packed form, a bounded batch a
--- step (the design study measured 60 of today's blocks a step: 9 steps for 36,000 sales, 0.33 MB
--- a step): the lowest guild first, its oldest blocks of today's text first, replaced in one step
--- by what a fresh writing of the same sales writes. Folding by age follows, as the daily pass's
--- work. A guild's sales that do not read back as they were read are dropped alone and logged; its
--- history is read again from the game, as on a first run.
-local CONVERT_BLOCKS = 60
-
----@param record table
----@return integer blocks of today's text the guild holds
-local function TodaysBlocks(record)
-    local count = 0
-    for _, block in ipairs(type(record) == "table" and type(record.blocks) == "table" and record.blocks or {}) do
-        if not StoreUtils.IsPackedSales(block) then
-            count = count + 1
-        end
-    end
-    return count
-end
-
----@return integer batches of today's blocks left to convert, every guild together
-function Store.SalesConvertLeft()
-    local left = 0
-    for _, record in pairs(world.guilds) do
-        left = left + math.ceil(TodaysBlocks(record) / CONVERT_BLOCKS)
-    end
-    return left
-end
-
----One batch: the lowest guild with blocks of today's text, its first CONVERT_BLOCKS of them.
----@return string|nil line for the log
----@return boolean|nil dropped the guild's sales were dropped, not converted
-function Store.SalesConvertStep()
-    local guildId = nil
-    for _, id in ipairs(Store.GuildIds()) do
-        if TodaysBlocks(world.guilds[id]) > 0 then
-            guildId = id
-            break
-        end
-    end
-    if not guildId then
-        return nil
-    end
-    local record = world.guilds[guildId]
-    local keepBlocks, keepBn, keepBo, taken = {}, {}, {}, {}
-    for k, block in ipairs(record.blocks) do
-        if #taken < CONVERT_BLOCKS and not StoreUtils.IsPackedSales(block) then
-            taken[#taken + 1] = block
-        else
-            keepBlocks[#keepBlocks + 1], keepBn[#keepBn + 1], keepBo[#keepBo + 1] = block, record.bn[k], record.bo[k]
-        end
-    end
-    -- (One callback for every sale and one for every record read back: no closure, no table a sale.)
-    local records, expected, read, refused, said = {}, 0, 0, 0, 0
-    local sums, backSums = { 0, 0, 0, 0 }, { 0, 0, 0, 0 }
-    local function Add(into, i, q, p, t)
-        into[1], into[2], into[3], into[4] = into[1] + i, into[2] + q, into[3] + p, into[4] + (t - StoreUtils.EPOCH) / 60
-    end
-    local function Take(item, quantity, price, time, flag)
-        read = read + 1
-        local packed, why = StoreUtils.EncodePackedSale(item, quantity, price, time, flag)
-        if not packed then
-            refused = refused + 1
-            return
-        end
-        if why then
-            said = said + 1
-        end
-        records[#records + 1] = packed
-        -- What it should read back as: the clamped fields, the time to the minute.
-        local back = math.min(quantity, StoreUtils.SALE_LIMITS.quantity)
-        Add(sums, item, back, math.min(price, StoreUtils.SALE_LIMITS.price), StoreUtils.SaleMinute(math.max(time, StoreUtils.EPOCH)))
-    end
-    for _, block in ipairs(taken) do
-        expected = expected + StoreUtils.CountSales(block)
-        StoreUtils.EachSale(block, Take)
-    end
-    -- Read back what was written: the same sales, item for item, to the minute.
-    local all = table.concat(records)
-    records = nil
-    local back = 0
-    StoreUtils.EachSale(all, function(i, q, p, t)
-        back = back + 1
-        Add(backSums, i, q, p, t)
-    end)
-    local name = record.name ~= "" and record.name or tostring(guildId)
-    if read ~= expected or back ~= read - refused or backSums[1] ~= sums[1] or backSums[2] ~= sums[2] or backSums[3] ~= sums[3] or backSums[4] ~= sums[4] then
-        world.guilds[guildId] = nil
-        ranges[guildId] = nil
-        generation = generation + 1
-        return GSL.Fmt("the sales of %s (%d) could not be converted (%d of %d sale(s) read back): dropped alone, the others go on; its history is read again from the game", name, guildId,
-            back, expected), true
-    end
-    record.blocks, record.bn, record.bo = keepBlocks, keepBn, keepBo
-    record.n = math.max(0, (record.n or 0) - refused)
-    if #all > 0 then
-        -- Appended as a fresh writing appends (StoreUtils.Pack): the last block filled up where it is
-        -- packed and not full, then blocks of 120; read off the run, no string a sale.
-        local last = record.blocks[#record.blocks]
-        if last and StoreUtils.IsPackedSales(last) and #last < StoreUtils.SALE_SIZE * StoreUtils.SALES_PER_BLOCK then
-            all = last .. all
-            record.blocks[#record.blocks], record.bn[#record.bn], record.bo[#record.bo] = nil, nil, nil
-        end
-        StoreUtils.PackSalesRun(record.blocks, record.bn, record.bo, all)
-    end
-    if TodaysBlocks(record) == 0 then
-        record.v = 2
-    end
-    generation = generation + 1
-    return GSL.Fmt("the sales of %s (%d) in the packed form: %d of today's block(s), %d sale(s)%s%s", name, guildId, #taken, back,
-        refused > 0 and GSL.Fmt(", %d refused (an item past the list)", refused) or "", said > 0 and GSL.Fmt(", %d kept at a field's limit", said) or "")
 end
 
 GSL.Store = Store

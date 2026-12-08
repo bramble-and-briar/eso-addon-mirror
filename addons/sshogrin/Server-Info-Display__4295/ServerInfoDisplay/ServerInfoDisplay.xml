@@ -1,16 +1,16 @@
 <GuiXml>
 	<Controls>
-		<TopLevelControl name="ServerInfoDisplayWindow" movable="true" mouseEnabled="true" clampedToScreen="true">
-			<Dimensions x="32" y="64"/>
+		<TopLevelControl name="ServerInfoDisplayWindow" tier="HIGH" movable="true" mouseEnabled="true" clampedToScreen="true" resizeToFitDescendents="true">
+			<Dimensions x="200" y="32"/>
 			<Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="0" offsetY="10"/>
 
 			<OnMoveStop>
-            SERVER_INFO_DISPLAY.SaveLoc()
-       		</OnMoveStop>
+				SERVER_INFO_DISPLAY:SaveLoc()
+			</OnMoveStop>
 
 			<Controls>
-				<Label name="$(parent)Label" font="" inheritAlpha="true" horizontalAlignment="LEFT" verticalAlignment="TOP" color="FFFF00" parent="GuiRoot" resizeToFitText="true">
-				    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOP" />
+				<Label name="$(parent)Label" font="$(BOLD_FONT)|$(KB_18)|soft-shadow-thick" inheritAlpha="true" horizontalAlignment="LEFT" verticalAlignment="CENTER" color="FFFF00">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
 				</Label>
 			</Controls>
 		</TopLevelControl>

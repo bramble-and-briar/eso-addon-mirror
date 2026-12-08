@@ -565,6 +565,8 @@ function PTI.UI.RefreshVisibility()
     for key in pairs(PTI.UI.windows) do
         PTI.UI.SetWindowVisible(key)
     end
+    -- v2.7.0: ⑤ 脅威警告(独立した表示枠)の表示も合わせて更新する
+    if PTI.Threat and PTI.Threat.RefreshVisibility then PTI.Threat.RefreshVisibility() end
 end
 
 -- STEP5で追加: EVENT_PLAYER_COMBAT_STATEのハンドラ。ESO本体が戦闘に入った/

@@ -1,6 +1,9 @@
+local hud = GeurtsWoodlandHUD
 local trace = GeurtsESOBeastLog.For("HUD", "QuestTravel")
-GeurtsWoodlandQuestTravel = {}
-local travel = GeurtsWoodlandQuestTravel
+hud.questTravel = {}
+-- Older separately installed Minimap releases still read this export.
+GeurtsWoodlandQuestTravel = hud.questTravel
+local travel = hud.questTravel
 
 local LOOKUP_TIMEOUT_MS, LOOKUP_INTERVAL_MS = 3000, 100
 local NAME = "GeurtsWoodlandQuestTravel"
@@ -90,7 +93,7 @@ local function FindNearestWayshrine(mapId, x, y)
         return
     end
     if originalFloor and originalFloor > 0 and GetMapFloorInfo() ~= originalFloor then SetMapFloor(originalFloor) end
-    return closest, name
+    return closest, name, distance
 end
 
 local function ActiveWayshrine()
@@ -124,6 +127,71 @@ local function ConfirmTravel(node, name, questName, origin, session)
     ZO_Dialogs_ShowPlatformDialog(dialogName,
         {nodeIndex = node, geurtsQuestName = questName, geurtsShrineSession = session}, {mainTextParams = {name}})
     return ZO_Dialogs_FindDialog(dialogName) ~= nil
+end
+
+local function FindWorldMapWaypointWayshrine(mapId, x, y)
+    local left, top, width, height = ReadMapBounds(mapId)
+    if not left then return FindNearestWayshrine(mapId, x, y) end
+    local worldX, worldY = left + x * width, top + y * height
+    local closest, name, distance = FindNearestWayshrine(mapId, x, y)
+    -- The world map can hide local wayshrines, even when the waypoint is inside their zone.
+    for index = 1, GetNumMaps() do
+        local zoneMap = GetMapIdByIndex(index)
+        if zoneMap and zoneMap > 0 and zoneMap ~= mapId then
+            local zx, zy, zw, zh = ReadMapBounds(zoneMap)
+            if zx and worldX >= zx and worldX <= zx + zw and worldY >= zy and worldY <= zy + zh
+                and SetMapToMapId(zoneMap) ~= SET_MAP_RESULT_FAILED then
+                local zoneX, zoneY = GetMapPlayerWaypoint()
+                if IsMapPoint(zoneX, zoneY) and (zoneX ~= 0 or zoneY ~= 0) then
+                    local node, nodeName, nodeDistance = FindNearestWayshrine(zoneMap, zoneX, zoneY)
+                    if node and (not closest or nodeDistance < distance) then
+                        closest, name, distance = node, nodeName, nodeDistance
+                    end
+                end
+            end
+        end
+    end
+    return closest, name
+end
+
+function travel.OpenWaypoint(point)
+    if ZO_Dialogs_IsShowingDialog() then return end
+    if not CanTravel() or not WORLD_MAP_MANAGER:IsMapChangingAllowed() then
+        Alert("You cannot travel to a wayshrine right now.")
+        return
+    end
+    local previousMap, previousFloor = GetCurrentMapId(), GetMapFloorInfo()
+    local mapId, x, y
+    if point then SetMapToMapId(point.mapId) end
+    -- A waypoint set before a UI reload may only be visible on an enclosing map.
+    for _ = 1, 4 do
+        local waypointX, waypointY = GetMapPlayerWaypoint()
+        if IsMapPoint(waypointX, waypointY) and (waypointX ~= 0 or waypointY ~= 0) then
+            mapId, x, y = GetCurrentMapId(), waypointX, waypointY
+            break
+        end
+        if GetMapType() == MAPTYPE_WORLD or MapZoomOut() ~= SET_MAP_RESULT_MAP_CHANGED then break end
+    end
+    local node, name
+    if mapId then
+        if GetMapType() == MAPTYPE_WORLD then
+            node, name = FindWorldMapWaypointWayshrine(mapId, x, y)
+        else
+            node, name = FindNearestWayshrine(mapId, x, y)
+        end
+    end
+    if GetCurrentMapId() ~= previousMap and SetMapToMapId(previousMap) == SET_MAP_RESULT_FAILED then
+        CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged")
+        return
+    end
+    if previousFloor and previousFloor > 0 and GetMapFloorInfo() ~= previousFloor then SetMapFloor(previousFloor) end
+    if node then
+        ConfirmTravel(node, name, nil, ActiveWayshrine())
+    elseif mapId then
+        Alert("No unlocked wayshrine was found near that waypoint.")
+    else
+        Alert("Set a map waypoint first.")
+    end
 end
 
 local function ClearLookup()
@@ -220,8 +288,8 @@ function travel.IsLookingUpShrineQuest()
 end
 
 local function ShowPicker(session)
-    if shrineSession ~= session or ActiveWayshrine() ~= session.origin or not CanTravel()
-        or ZO_Dialogs_IsShowingDialog() then return end
+    if not travel.IsPickerEnabled() or shrineSession ~= session or ActiveWayshrine() ~= session.origin
+        or not CanTravel() or ZO_Dialogs_IsShowingDialog() then return end
     session.mode = "picker"
     return ZO_Dialogs_ShowDialog(PICKER_DIALOG, session) ~= nil
 end
@@ -430,7 +498,8 @@ local function RegisterPicker(style)
         rows[index] = row
         local button, text = style.Button(control, travelWidth, 34, rowWidth - travelWidth - 6, 6, function()
             local quest, session = row.quest, window.data
-            if quest and session and shrineSession == session and ZO_Dialogs_ReleaseDialogOnButtonPress(PICKER_DIALOG) then
+            if travel.IsPickerEnabled() and quest and session and shrineSession == session
+                and ZO_Dialogs_ReleaseDialogOnButtonPress(PICKER_DIALOG) then
                 session.mode = "lookup"
                 travel.Open(quest.index, quest.id, session)
             end
@@ -466,10 +535,11 @@ local function RegisterPicker(style)
     })
 end
 
-function travel.Initialize(style, enabled)
+function travel.Initialize(style, pickerEnabled)
+    travel.IsPickerEnabled = pickerEnabled
     RegisterPicker(style)
     ZO_PreHook("ZO_WorldMap_ShowWorldMap", function()
-        if not enabled() or IsInGamepadPreferredMode() or shrineSession or not CanTravel()
+        if not pickerEnabled() or IsInGamepadPreferredMode() or shrineSession or not CanTravel()
             or ZO_WorldMap_IsWorldMapShowing() then return end
         local origin = ActiveWayshrine()
         if not origin then return end

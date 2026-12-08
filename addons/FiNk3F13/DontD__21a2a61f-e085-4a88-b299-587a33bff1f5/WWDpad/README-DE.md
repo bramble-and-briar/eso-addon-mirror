@@ -1,3 +1,16 @@
+# WW D-Pad — Version 0.7.7
+
+Version 0.7.7 behebt nachgestellte Dauersperren der Wechselüberwachung.
+Fehlt die WW-Abschlussmeldung, wird der Auftrag nach zwei ruhigen Prüfungen
+freigegeben, sobald die angelegten Teile und Skills mit dem Zielsetup
+übereinstimmen. Wartende Championpunkte halten diese Freigabe weiterhin frei.
+Ein gespeicherter Fehler einer bereits beendeten Aufgabe sperrt die Eingabe
+nicht dauerhaft. Fehlgeschlagene Wechsel zeigen ihre Meldung an und werden
+nicht als erfolgreicher Fortschritt in der Setup-Reihenfolge verbucht.
+
+Die Abläufe sind mit simulierten WW-/LibAsync-Aufgaben geprüft.
+Ein Test im laufenden Raid bzw. auf der PS5 steht aus.
+Bei erneutem Stillstand liefert /wwdpad status den beobachteten Aufgabenstatus.
 # WW D-Pad — Version 0.7.6
 
 Autor: FiNk3--F13--

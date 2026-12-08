@@ -1,0 +1,22 @@
+## Title: |c37D5FAEnchanting Favorite Glyphs|r
+## Author: |c37FAC6Teniente.R|r
+## Description: Save your favorite glyph rune combinations at the enchanting station and prepare them in one click. Type /efg to browse them anywhere.
+## Version: 1.0.0
+## AddOnVersion: 1
+## APIVersion: 101051
+## SavedVariables: EnchantingFavoriteGlyphs_SV
+
+Localization.lua
+lang/en.lua
+lang/$(language).lua
+Settings.lua
+Utils.lua
+Favorites.lua
+Core.lua
+EnchantingFavoriteGlyphs.xml
+Hooks.lua
+SlotButton.lua
+OrderToggle.lua
+KindFilters.lua
+Window.lua
+Bindings.xml

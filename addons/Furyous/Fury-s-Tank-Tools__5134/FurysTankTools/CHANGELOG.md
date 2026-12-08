@@ -1,5 +1,10 @@
 # Fury's Tank Tools changelog
 
+## 1.0.51
+- **Stuns and synergies in fight details:** a new part under Taunts and skills counts how often you were stunned or knocked down, how often you broke free (and how many you didn't break), and the synergies you took, by name. A stun that lands several times in the same second counts once. Saved fights keep these numbers; fights saved before 1.0.51 don't show the part.
+- **/ftank ccdebug** prints a chat line for each stun, break free and synergy, to check the counts.
+- **Nothing new is turned on.** It needs "Track fights for the page", like the rest of fight details. No setting changed.
+
 ## 1.0.50
 - **Test window says what the card shows:** a new "What it shows" part says the test is for veteran trials only (hard modes and trifectas need far more than one test can show) and what Basic, Advanced and Expert say about you.
 - **Fixed on the test window:** the Turn it on button sat over the Encounter log line and ran out of the window; it now sits at the right end of that line. Long lines (Not alone: ...) wrap instead of being cut.

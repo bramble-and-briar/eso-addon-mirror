@@ -23,7 +23,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Tamriel Ambulance](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheInfiniti352/Tamriel-Ambulance__3124) | TheInfiniti352 | PC / Mac | 1.2.11 |
 | [Tamriel Calendar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/Tamriel-Calendar__4357) | Soul_Hagans | PC / Mac | 2.4.2 |
 | [Tamriel Chronos - Clock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gandalf/Tamriel-Chronos---Clock__3348) | Gandalf | PC / Mac | 20101 |
-| [Tamriel Coach Claude](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TitoDrew/Tamriel-Coach-Claude__5130) | TitoDrew | PC / Mac | 1.7.4 |
+| [Tamriel Coach Claude](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TitoDrew/Tamriel-Coach-Claude__5130) | TitoDrew | PC / Mac | 1.7.5 |
 | [Tamriel Collections - Archive Antiquities](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections---Archive-Antiquities__ce080e90-e198-4d6b-8b7e-19c933c02e6e) | MajesticMinxi | Console | — |
 | [Tamriel Collections - Archive Furnishing Plans](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections---Archive-Furnishing-Plans__8e8983cd-c304-4a89-b625-ec8c4560820d) | MajesticMinxi | Console | — |
 | [Tamriel Collections - Archive Lore Books](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections---Archive-Lore-Books__47c3cdf6-2b6c-4ace-99f9-f4c57bf852a3) | MajesticMinxi | Console | — |
@@ -31,7 +31,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Tamriel Collections - Archive Style Pages](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections---Archive-Style-Pages__c8ff27a5-4393-43c9-a816-b912384fdb2d) | MajesticMinxi | Console | — |
 | [Tamriel Collections – Guild Market Scanner](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections-Guild-Market-Scanner__f419b0e2-e53c-4875-bcf2-5bf0e372218b) | MajesticMinxi | Console | — |
 | [Tamriel Hello](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wildskiller/Tamriel-Hello__a3daf4c1-aa98-4c59-9eca-7832fa036029) | wildskiller | Console | — |
-| [Tamriel Map Filters](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dr_Z/Tamriel-Map-Filters__5160) | Dr_Z | PC / Mac | 1.0.0 |
+| [Tamriel Map Filters](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dr_Z/Tamriel-Map-Filters__5160) | Dr_Z | PC / Mac | 1.0.1 |
 | [Tamriel Master Ledger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xPricee/Tamriel-Master-Ledger__1e746db5-8418-4a6f-9f17-4449e0d7e3f0) | xPricee | Console | — |
 | [Tamriel Master Ledger - DEV](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xPricee/Tamriel-Master-Ledger---DEV__89ecfc27-e76b-48ae-8d40-e76bbf0c5c13) | xPricee | Console | — |
 | [Tamriel Navigator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/Tamriel-Navigator__7f606012-a484-44be-8f9d-065486e2419e) | m1lkst3ak | Console | — |
@@ -41,7 +41,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Tamriel Text Studio](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Animosiityy/Tamriel-Text-Studio__a847021b-2ae6-4d43-81a4-9a8f3985f8b8) | Animosiityy | Console | — |
 | [Tamriel Tomes Map Pins](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/runcarsnowpen/Tamriel-Tomes-Map-Pins__4591) | runcarsnowpen | PC / Mac | 1.2.3 |
 | [Tamriel Tourist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/aausten/Tamriel-Tourist__5007) | aausten | PC / Mac | 1.0.1 |
-| [Tamriel Trade Center, HarvestMap & ESO-Hub Auto-Updater (Linux, macOS, SteamDeck, & Windows)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/Tamriel-Trade-Center-HarvestMap-ESO-Hub-Auto-Updater-Linux-macOS-SteamDeck-Windo__3249) | APH0N1C | PC / Mac | 2026.10.04.19.22 |
+| [Tamriel Trade Center, HarvestMap & ESO-Hub Auto-Updater (Linux, macOS, SteamDeck, & Windows)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/Tamriel-Trade-Center-HarvestMap-ESO-Hub-Auto-Updater-Linux-macOS-SteamDeck-Windo__3249) | APH0N1C | PC / Mac | 2026.11.17.06.11 |
 | [Tamriel Trade Centre](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cyxui/Tamriel-Trade-Centre__1245) | cyxui | PC / Mac | 4.27.281.39281 |
 | [Tamriel Trade Centre - Patch Italiana](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dusty82/Tamriel-Trade-Centre---Patch-Italiana__3033) | Dusty82 | PC / Mac | 4.10.146.18293 |
 | [Tamriel Trade Centre Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/Tamriel-Trade-Centre-Companion__3509) | Sharlikran | PC / Mac | 1.11 |
@@ -66,6 +66,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TargetColor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ckau/TargetColor__1556) | Ckau | PC / Mac | 1.8.2 |
 | [TargetInfo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/TargetInfo__a8908085-8223-4986-ac34-5932bc2c5172) | SugaComa | Console | — |
 | [Targets](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/slimwaffle/Targets__2946) | slimwaffle | PC / Mac | 2.0 |
+| [TAT - Tiny Achievement Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alinayan/TAT---Tiny-Achievement-Tracker__5191) | alinayan | PC / Mac | 0.1.10 |
 | [TaterTotal](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Evolynne/TaterTotal__2617) | Evolynne | PC / Mac | 1.0 |
 | [Taunt Assist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cozy_Radish/Taunt-Assist__443e6038-7baa-4e81-84fb-afe6cd3f92d6) | Cozy_Radish | Console | — |
 | [Taunt Indicator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Marnu/Taunt-Indicator__4429) | Marnu | PC / Mac | 0.9 |
@@ -83,7 +84,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TeilzeitLegende's Restock Style Materials and Auto Repair (Fixed)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jakki/TeilzeitLegende-s-Restock-Style-Materials-and-Auto-Repair-Fixed__3125) | Jakki | PC / Mac | 0.8.6.1 |
 | [Tel Var Counter (TelVar Logger)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mladen90/Tel-Var-Counter-TelVar-Logger__2737) | Mladen90 | PC / Mac | 1.1.0 |
 | [Tel Var Saver](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EHansonn/Tel-Var-Saver__3664) | EHansonn | PC / Mac | 1.9 |
-| [Teleport - general purpose teleporting tool](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Teleport---general-purpose-teleporting-tool__2781) | Schrodi | PC / Mac | 1.5.1 |
+| [Teleport - general purpose teleporting tool](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Teleport---general-purpose-teleporting-tool__2781) | Schrodi | PC / Mac | 1.6.0 |
 | [Teleport Tool](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/deagl0r/Teleport-Tool__1333) | deagl0r | PC / Mac | 1.24.0.0 |
 | [TemplarMastery](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/its_wifey/TemplarMastery__4827) | its_wifey | PC / Mac | 1.7 |
 | [TESO Ingame Messenger - TIM (for Update 6)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Migoda/TESO-Ingame-Messenger---TIM-for-Update-6__944) | Migoda | PC / Mac | 5.52 |
@@ -176,7 +177,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TOM - Tamriel Online Messenger - Reborn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/P5ych3/TOM---Tamriel-Online-Messenger---Reborn__3428) | P5ych3 | PC / Mac | 6.5.0 |
 | [TOM Guild's Addon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Splat/TOM-Guild-s-Addon__3703) | Splat | PC / Mac | 2.70 |
 | [Tome Point Collector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wildskiller/Tome-Point-Collector__07107f66-2817-46b8-9e15-cca10cc5b68d) | wildskiller | Console | — |
-| [Tomes Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Tomes-Tracker__4488) | atharti | PC / Mac | 3.4 |
+| [Tomes Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Tomes-Tracker__4488) | atharti | PC / Mac | 3.5 |
 | [TomesGuard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alezhu/TomesGuard__5055) | alezhu | PC / Mac | 1.0.2 |
 | [Tooltip Resizer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ifridius/Tooltip-Resizer__4409) | ifridius | PC / Mac | 2.2 |
 | [Tooltipruhe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Torfason/Tooltipruhe__4865) | Torfason | PC / Mac | 2.0.0 |
@@ -238,6 +239,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [True Exploration](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinni42/True-Exploration__a095f0da-9f45-4dde-a150-2c9b09ba7317) | Shinni42 | Console | — |
 | [True Flag Capture Mover](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-Flag-Capture-Mover__4c1cca0d-7e48-40ed-bd8f-1c87ac158341) | Toudidef | Console | — |
 | [True Options Pannel Mover](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-Options-Pannel-Mover__e432e963-6c1d-4e4c-b9b9-491f51ff8d07) | Toudidef | Console | — |
+| [True PvP Alert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-PvP-Alert__b350c4f1-bcd0-475f-9e3e-2e12732fa9fc) | Toudidef | Console | — |
 | [True PvP Ratio](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-PvP-Ratio__309e8628-9a7c-45a6-8a1d-c87738ff8757) | Toudidef | Console | — |
 | [True Ressource Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-Ressource-Bars__047a332e-1f48-4610-ac9c-72fc6b0fabc7) | Toudidef | Console | — |
 | [True Reticle 2.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-Reticle-2.0__2e985373-cd04-4a3e-855f-4f8a4ada4d76) | Toudidef | Console | — |

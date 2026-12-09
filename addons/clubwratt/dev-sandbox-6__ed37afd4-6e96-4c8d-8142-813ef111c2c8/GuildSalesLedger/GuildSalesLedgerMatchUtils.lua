@@ -18,9 +18,10 @@ local ListedUtils = GSL.ListedUtils
 local MatchUtils = {}
 
 -- A purchase's state, from its units left and the units of his current listings of its key given to it.
-MatchUtils.STATE = { SOLD = "sold", LISTED = "listed", PART = "part", UNLISTED = "unlisted" }
-local SOLD, LISTED, PART, UNLISTED = "sold", "listed", "part", "unlisted"
-MatchUtils.STATE_WORDS = { sold = "Sold", listed = "Listed", part = "Part Listed", unlisted = "Not Listed" }
+-- Gone: every unit not sold left his hands by a road the journal never sees (Match's `held`, gsl-trades2).
+MatchUtils.STATE = { SOLD = "sold", LISTED = "listed", PART = "part", UNLISTED = "unlisted", GONE = "gone" }
+local SOLD, LISTED, PART, UNLISTED, GONE = "sold", "listed", "part", "unlisted", "gone"
+MatchUtils.STATE_WORDS = { sold = "Sold", listed = "Listed", part = "Part Listed", unlisted = "Not Listed", gone = "Gone" }
 
 local Round = QueryUtils.Round
 local min, sort = math.min, table.sort
@@ -104,10 +105,15 @@ end
 ---(both are kept to the minute); a sale takes units oldest purchase first, as many as it sold and the purchases have
 ---left. A sale's cost is what it took at each purchase's price for one, its covered net the share of its net that its
 ---covered units are, its profit the covered net less the cost. A sale nothing covers has no cost, covered net or
----covered net or profit (nil): it is never a loss or a gain. Then his listings of a key are given to its open purchases
----oldest first, each at most its units left not given yet, by the same rule the sales take units by: a listing is given
----only units of purchases bought at or before it was put up (gsl-tradesdbg, 2026-12-07; James: "The reconciliation of
----where they appear in the trade screen, showing as listed or flipped ... is definitely incorrect"). Through 0.46.0 a
+---covered net or profit (nil): it is never a loss or a gain. Then his listings of a key, in the order put up, are each
+---given first the units of the newest open purchase whose units not yet given are the listing's units exactly (a stack
+---bought and listed whole; gsl-trades2, James 2026-12-08, the comment in the loop), and otherwise the units of its
+---open purchases oldest first, each at most its units left not given yet, by the same rule the sales take units by: a
+---listing is given only units of purchases bought at or before it was put up (gsl-tradesdbg, 2026-12-07; James: "The
+---reconciliation of where they appear in the trade screen, showing as listed or flipped ... is definitely incorrect").
+---Either way a listing is given the same number of units; only which purchase gives them differs. Sales keep oldest
+---first alone: the exact preference for them would move flips' costs in the suite's worked cases (trades_match M7, M10).
+---Through 0.46.0 a
 ---listing put up before a purchase was given its units, so a purchase still in the bag read Listed. One form of
 ---listings, with when each was put up: nothing gives a listing units of a purchase bought after it.
 ---Where `paired` is handed in, each sale and listing given units appends one entry to it: its purchases and the
@@ -121,17 +127,28 @@ end
 ---@param sales table NewColumns'
 ---@param keep number the share of a price a sale leaves after fees
 ---@param listed table|nil his running listings (Listings'); nil: none
+---Where `held` is handed in (gsl-trades2), it says how many units of an item he holds now, all his stores together
+---(nil: not known): after the sales and the listings, the units of a key the journal has bought and neither sold nor
+---listed, beyond what he holds, are written off his purchases oldest first (`gone`): they left his hands by a road the
+---journal never sees (used, mailed, deconstructed, a sale it missed). A purchase whose units not sold are all written
+---off reads Gone (Resold where some were sold). A listing's units are never written off; a listing given units oldest
+---first can still be given a unit that is gone, while the unit it stands for is written off in its place.
+---James, 2026-12-08 about 16:45: "I'm not sure that I have any more Wolf Totem shards ... What I do know is that an
+---issue like this shouldn't perpetuate. It shouldn't perpetuate into the future." Worked out at each reading; nothing
+---saved changes. A sale still takes units oldest first: one made after a unit left can take that unit, the journal not
+---knowing when it left, and the write-off then falls on the next oldest unit not sold.
 ---@param paired table|nil where handed in, the pairings appended to it (the item's account in the log)
----@return table { left, listed, state, resoldCost, resoldProfit: by purchase; covered, net, coveredNet, cost, profit: by sale }, each indexed as its input
-function MatchUtils.Match(purchases, sales, keep, listed, paired)
+---@param held (fun(key: string): integer|nil)|nil the units of an item he holds now; nil or a nil answer: not known
+---@return table { left, listed, gone, state, resoldCost, resoldProfit: by purchase; covered, net, coveredNet, cost, profit: by sale }, each indexed as its input
+function MatchUtils.Match(purchases, sales, keep, listed, paired, held)
     local pKey, pUnits, pPrice, pTime, pN = purchases.key, purchases.units, purchases.price, purchases.time, purchases.n
     local sKey, sUnits, sPrice, sTime, sN = sales.key, sales.units, sales.price, sales.time, sales.n
-    local left, given, state = {}, {}, {}
+    local left, given, gone, state = {}, {}, {}, {}
     local covered, net, coveredNet, cost, profit = {}, {}, {}, {}, {}
     local spentOn, madeOn = {}, {}      -- by purchase: the cost of its units resold and their share of the sales' nets, unrounded
     for index = 1, pN do
         left[index] = pUnits[index] > 0 and pUnits[index] or 0
-        given[index] = 0
+        given[index], gone[index] = 0, 0
     end
     for index = 1, sN do
         net[index] = DealsUtils.Net(sPrice[index], keep)
@@ -189,7 +206,7 @@ function MatchUtils.Match(purchases, sales, keep, listed, paired)
     end
     if listed then
         -- His listings, by the sales' rule: each, in the order put up, given the units left of the purchases of its
-        -- key bought at or before it was put up, oldest first.
+        -- key bought at or before it was put up: a purchase of its units exactly first, else oldest first.
         local lKey, lUnits, lTime, lN = listed.key, listed.units, listed.time, listed.n
         local lOrder = Order(listed)
         p = 1
@@ -208,9 +225,28 @@ function MatchUtils.Match(purchases, sales, keep, listed, paired)
                 end
                 local want = lUnits[listing] > 0 and lUnits[listing] or 0
                 local pair = paired and {} or nil
+                -- First the newest purchase open to it whose units not yet given are the listing's units exactly
+                -- (James, 2026-12-08 about 16:35: "the 10 Wolf totem shards, it says \"part listed,\" but I believe
+                -- that the full amount it was of, 10, was purchased and relisted. I think it should say \"listed
+                -- 10,\" not \"part listed 10.\""): a stack bought and listed whole is that stack. Only where none is
+                -- does the listing take units oldest first below; a purchase given whole here is passed over there
+                -- (its units given are its units left), so no unit is given twice.
+                local at = open - 1
+                while want > 0 and at >= head do
+                    local purchase = pOrder[at]
+                    if left[purchase] - gone[purchase] - given[purchase] == want then
+                        given[purchase] = left[purchase] - gone[purchase]
+                        if pair then
+                            pair[#pair + 1] = purchase
+                            pair[#pair + 1] = want
+                        end
+                        want = 0
+                    end
+                    at = at - 1
+                end
                 while want > 0 and head < open do
                     local purchase = pOrder[head]
-                    local give = min(want, left[purchase] - given[purchase])
+                    local give = min(want, left[purchase] - gone[purchase] - given[purchase])
                     if give > 0 then
                         given[purchase], want = given[purchase] + give, want - give
                         if pair then
@@ -218,7 +254,7 @@ function MatchUtils.Match(purchases, sales, keep, listed, paired)
                             pair[#pair + 1] = give
                         end
                     end
-                    if given[purchase] >= left[purchase] then
+                    if given[purchase] + gone[purchase] >= left[purchase] then
                         head = head + 1
                     end
                 end
@@ -231,10 +267,37 @@ function MatchUtils.Match(purchases, sales, keep, listed, paired)
             p = open
         end
     end
+    if held then
+        -- The units not sold that no listing was given, beyond what he holds now, written off oldest first (above).
+        -- After the listings (the review's R1): a stack listed whole keeps its listing whatever unit left his hands.
+        local at = 1
+        while at <= pN do
+            local key, last, spare = pKey[pOrder[at]], at, 0
+            while last <= pN and pKey[pOrder[last]] == key do
+                spare, last = spare + left[pOrder[last]] - given[pOrder[last]], last + 1
+            end
+            local have = spare > 0 and held(key) or nil
+            if type(have) == "number" then
+                local surplus = spare - math.max(0, have)
+                local index = at
+                while surplus > 0 and index < last do
+                    local purchase = pOrder[index]
+                    local off = min(surplus, left[purchase] - given[purchase])
+                    if off > 0 then
+                        gone[purchase], surplus = off, surplus - off
+                    end
+                    index = index + 1
+                end
+            end
+            at = last
+        end
+    end
     for purchase = 1, pN do
-        local units, give = left[purchase], given[purchase]
-        if units <= 0 then
+        local units, give = left[purchase] - gone[purchase], given[purchase]
+        if left[purchase] <= 0 then
             state[purchase] = SOLD
+        elseif units <= 0 then
+            state[purchase] = left[purchase] < pUnits[purchase] and SOLD or GONE    -- (some resold, the rest gone: Resold)
         elseif give >= units then
             state[purchase] = LISTED
         elseif give > 0 then
@@ -248,12 +311,13 @@ function MatchUtils.Match(purchases, sales, keep, listed, paired)
         resoldCost[purchase] = Round(part)
         resoldProfit[purchase] = Round(madeOn[purchase]) - resoldCost[purchase]
     end
-    return { left = left, listed = given, state = state, resoldCost = resoldCost, resoldProfit = resoldProfit,
+    return { left = left, listed = given, gone = gone, state = state, resoldCost = resoldCost, resoldProfit = resoldProfit,
         covered = covered, net = net, coveredNet = coveredNet, cost = cost, profit = profit }
 end
 
 ---What a listing about to be posted would be matched to, by the matching's own rule (Match: his sales, then his running
----listings, in the order put up, take the units of the oldest purchase bought by then that has units left): the
+---listings, in the order put up, take the units of the newest purchase bought by then whose units not yet given are
+---theirs exactly, else of the oldest purchase bought by then that has units left): the
 ---listing is put after his running ones, at `time`, and the units it is given and what they cost are read off its
 ---pairing. So the purchase that stands for an item about to be listed is the one the Trades tab will pair its sale
 ---with (gsl-ux2; James, 2026-12-08 about 02:20: "it could be useful to show the price that we bought it at (if
@@ -265,14 +329,20 @@ end
 ---@param units integer the units about to be listed
 ---@param time integer now
 ---@param keep number the share of a price a sale leaves after fees (Match's; the sales' nets only)
+---@param held (fun(key: string): integer|nil)|nil Match's: what he holds now, the units about to be listed among them
 ---@return integer took the units of the new listing a purchase covers; 0: none
 ---@return number spent what those units cost, unrounded
-function MatchUtils.Next(purchases, sales, listings, key, units, time, keep)
+function MatchUtils.Next(purchases, sales, listings, key, units, time, keep, held)
     if not MatchUtils.Add(listings, key, units, 0, time) then
         return 0, 0
     end
     local paired = {}
-    MatchUtils.Match(purchases, sales, keep, listings, paired)
+    -- (The units about to be listed are still in his bags and already among the listings: counted once.)
+    local heldNow = held and function(of)
+        local count = held(of)
+        return count and math.max(0, count - (of == key and units or 0)) or nil
+    end or nil
+    MatchUtils.Match(purchases, sales, keep, listings, paired, heldNow)
     for _, pair in ipairs(paired) do
         if pair.listing == listings.n then
             local took, spent = 0, 0
@@ -316,6 +386,7 @@ function MatchUtils.Figures(row, form, index, match)
     else
         row.each = row.units > 0 and row.price / row.units or nil
         row.left, row.listed, row.state = match.left[index], match.listed[index], match.state[index]
+        row.gone = match.gone and match.gone[index] or 0        -- (units not sold that left his hands unseen: Match's `held`)
         -- (A purchase's cost and profit are those of its units resold, resoldCost and resoldProfit: the Profit cell's,
         -- card B2. Nil where none is resold.)
         row.cost, row.profit = match.resoldCost[index], match.resoldProfit[index]
@@ -363,3 +434,8 @@ function MatchUtils.Totals(purchases, sales, match, since, upTo)
 end
 
 GSL.MatchUtils = MatchUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("MatchUtils")
+end

@@ -32,8 +32,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ScapegoatIconPack - icon pack for OdySupport Icons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/JimBoSS/ScapegoatIconPack---icon-pack-for-OdySupport-Icons__3800) | JimBoSS | PC / Mac | 0.25 |
 | [Schlosswerk](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Torfason/Schlosswerk__4863) | Torfason | PC / Mac | 2.0.0 |
 | [Scholar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/WidgetInteractive/Scholar__1670) | WidgetInteractive | PC / Mac | 1.7.0 |
-| [Schrodi's Battleground Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Schrodi-s-Battleground-Tools__5101) | Schrodi | PC / Mac | 2.0.1 |
-| [Schrodi's Housing Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Schrodi-s-Housing-Tools__5093) | Schrodi | PC / Mac | 2.1.1 |
+| [Schrodi's Battleground Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Schrodi-s-Battleground-Tools__5101) | Schrodi | PC / Mac | 2.3.0 |
+| [Schrodi's Housing Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Schrodi-s-Housing-Tools__5093) | Schrodi | PC / Mac | 2.2.0 |
 | [Scoreboard Fix Xbox BETA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RUSKlI/Scoreboard-Fix-Xbox-BETA__0e9f8669-fa46-49bb-a578-54569ddb865b) | RUSKlI | Console | — |
 | [Scoreboard Remastered \[BETA\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Scoreboard-Remastered-BETA__0798cfcd-e028-41a6-a40d-fb1654087be8) | Vixen_Hunny | Console | — |
 | [SCQ - Share contributable quests](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ek1/SCQ---Share-contributable-quests__2453) | Ek1 | PC / Mac | 1.3.200324 |
@@ -63,7 +63,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [SencheGuild](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Somatariel/SencheGuild__3710) | Somatariel | PC / Mac | 1.0 |
 | [Separate Guild Trader Name Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/maximoz/Separate-Guild-Trader-Name-Display__2944) | maximoz | PC / Mac | 1.3 |
 | [Servant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zelenin/Servant__3200) | zelenin | PC / Mac | 0.2.3 |
-| [Server Info Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Server-Info-Display__4295) | sshogrin | PC / Mac | 1.2.3 |
+| [Server Info Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Server-Info-Display__4295) | sshogrin | PC / Mac | 1.2.4 |
 | [Session Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Session-Timer__2259) | Rhyono | PC / Mac | 1.11 |
 | [Set Collection Marker (Sticker Book)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/Set-Collection-Marker-Sticker-Book__2804) | Kyzeragon | PC / Mac | 3.0.0 |
 | [Set Container Collector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FirewoodDoge/Set-Container-Collector__4652) | FirewoodDoge | PC / Mac | 1.0.1 |
@@ -72,7 +72,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Set Hunter - Gear Finder & XP Guide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brianmit/Set-Hunter---Gear-Finder-XP-Guide__4882) | brianmit | PC / Mac | 1.1.0 |
 | [Set Junker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HerrPulaRau/Set-Junker__2572) | HerrPulaRau | PC / Mac | 1.3.1 |
 | [Set Master](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BoltActionBalrog/Set-Master__3192) | BoltActionBalrog | PC / Mac | 1.3.1 |
-| [Set Name in Inventory (Two Line)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/nerondarkiuss/Set-Name-in-Inventory-Two-Line__5167) | nerondarkiuss | PC / Mac | 1 |
+| [Set Name in Inventory (Two Line)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/nerondarkiuss/Set-Name-in-Inventory-Two-Line__5167) | nerondarkiuss | PC / Mac | 2 |
 | [Set Perk Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Set-Perk-Tracker__9e3a7462-c06e-4ee2-a7da-ac5279f979c8) | SugaComa | Console | — |
 | [Set Tracker updated 2025 01](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinntarou/Set-Tracker-updated-2025-01__4019) | Shinntarou | PC / Mac | 3.2.0 |
 | [SetCollectionColoredLibrary](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/SetCollectionColoredLibrary__3237) | tim99 | PC / Mac | 1 |
@@ -92,6 +92,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Shai-hulud Guild Hall](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manukikon/Shai-hulud-Guild-Hall__2550) | manukikon | PC / Mac | 1.0.0 |
 | [Shalk Tracker (Warden Subterranean Assault Tracker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ownedbynico/Shalk-Tracker-Warden-Subterranean-Assault-Tracker__2897) | ownedbynico | PC / Mac | 1.0 |
 | [ShardVolley Alert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Matt_Eweroun/ShardVolley-Alert__4866) | Matt_Eweroun | PC / Mac | 1.0 |
+| [ShareWaypoint](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Deepwater/ShareWaypoint__5192) | Deepwater | PC / Mac | 0.6.2 |
 | [Sheath Weapon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kelnoreem/Sheath-Weapon__901) | Kelnoreem | PC / Mac | 3.24 |
 | [ShibUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shibui/ShibUI__4171) | Shibui | PC / Mac | 1.10.48 |
 | [Shields](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Shields__2621) | MrPikPik | PC / Mac | 2.2.2 |

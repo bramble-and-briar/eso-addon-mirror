@@ -1,3 +1,7 @@
+### 1.6.0
+- survey/treasure maps: your houses are no longer used as travel spots (added in 1.5.0). They did more harm than good: Teleport is back to players, then wayshrines
+- quests: no more "closer than any wayshrine" for a quest in your zone. The game often points a quest at a nearby spot that turns out to be the wrong place, so Teleport now jumps you into the zone (a player there) or to the closest wayshrine instead. At the wayshrine closest to the quest it still just tells you so
+
 ### 1.5.1
 - `/tp` without arguments shows a one-line usage (what you can type) and points to `/tp --help`
 - code cleanup for the ESOUI upload rules

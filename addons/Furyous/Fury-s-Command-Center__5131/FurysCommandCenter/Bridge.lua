@@ -285,6 +285,21 @@ local function Label(name, parent, font, color, text)
     return label
 end
 
+-- A row's one-line text with a smaller one-line note under it; left and right are the insets.
+local function TextAndSub(row, left, right)
+    local text = Label("$(parent)Text", row, T.FONT_BODY, T.TEXT)
+    text:SetAnchor(TOPLEFT, row, TOPLEFT, left, 2)
+    text:SetAnchor(TOPRIGHT, row, TOPRIGHT, right, 2)
+    text:SetMaxLineCount(1)
+    text:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    local sub = Label("$(parent)Sub", row, T.FONT_SMALL, T.MUTED)
+    sub:SetAnchor(TOPLEFT, text, BOTTOMLEFT, 0, -2)
+    sub:SetAnchor(TOPRIGHT, text, BOTTOMRIGHT, 0, -2)
+    sub:SetMaxLineCount(1)
+    sub:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    return text, sub
+end
+
 local function Set(label, text)
     if label.furyText ~= text then
         label.furyText = text
@@ -350,16 +365,7 @@ local function NeedRow(i)
     button:SetHandler("OnClicked", NeedClicked)
     button:SetHandler("OnMouseEnter", ButtonEntered)
     button:SetHandler("OnMouseExit", T.HideTip)
-    local text = Label("$(parent)Text", row, T.FONT_BODY, T.TEXT)
-    text:SetAnchor(TOPLEFT, row, TOPLEFT, 76, 2)
-    text:SetAnchor(TOPRIGHT, row, TOPRIGHT, -80, 2)   -- 80: the button and a gap
-    text:SetMaxLineCount(1)
-    text:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    local sub = Label("$(parent)Sub", row, T.FONT_SMALL, T.MUTED)
-    sub:SetAnchor(TOPLEFT, text, BOTTOMLEFT, 0, -2)
-    sub:SetAnchor(TOPRIGHT, text, BOTTOMRIGHT, 0, -2)
-    sub:SetMaxLineCount(1)
-    sub:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    local text, sub = TextAndSub(row, 76, -80)   -- 80: the button and a gap
     local line = T.Rect("$(parent)Line", row, T.EDGE, DL_BACKGROUND, 2)
     line:SetAnchor(BOTTOMLEFT, row, BOTTOMLEFT, 0, 0)
     line:SetAnchor(BOTTOMRIGHT, row, BOTTOMRIGHT, 0, 0)
@@ -391,16 +397,7 @@ local function UpRow(i)
     when:SetAnchor(TOPLEFT, row, TOPLEFT, 0, 4)
     when:SetWidth(96)
     when:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-    local text = Label("$(parent)Text", row, T.FONT_BODY, T.TEXT)
-    text:SetAnchor(TOPLEFT, row, TOPLEFT, 106, 2)
-    text:SetAnchor(TOPRIGHT, row, TOPRIGHT, 0, 2)
-    text:SetMaxLineCount(1)
-    text:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    local sub = Label("$(parent)Sub", row, T.FONT_SMALL, T.MUTED)
-    sub:SetAnchor(TOPLEFT, text, BOTTOMLEFT, 0, -2)
-    sub:SetAnchor(TOPRIGHT, text, BOTTOMRIGHT, 0, -2)
-    sub:SetMaxLineCount(1)
-    sub:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    local text, sub = TextAndSub(row, 106, 0)
     row.furyWhen, row.furyTextLabel, row.furySub = when, text, sub
     row:SetHandler("OnClicked", UpClicked)
     row:SetHandler("OnMouseEnter", UpEntered)

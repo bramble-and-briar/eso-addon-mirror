@@ -10,7 +10,7 @@
 FurysAccountSync = {
     name        = "FurysAccountSync",
     title       = "Fury's Account Sync",
-    version     = "1.0.17",
+    version     = "2026.12.08.03",
     toolUrl     = "https://github.com/AlbertHoffpauir/FurysAccountSync",
     SCENE       = "FurysAccountSync_Scene",
 }
@@ -1374,8 +1374,7 @@ local function OnLoaded(_, addonName)
         if SV.autoSnapshot and AS.IsMain() then AS.TakeSnapshot(true, true) end
     end)
 
-    SLASH_COMMANDS["/fas"] = Slash
-    SLASH_COMMANDS["/furysync"] = Slash
+    AS.Theme.Slash(Slash, "/furysync", "/fas")   -- 2026.12.08.01: /fas only when it is free
 end
 
 EVENT_MANAGER:RegisterForEvent(AS.name, EVENT_ADD_ON_LOADED, OnLoaded)

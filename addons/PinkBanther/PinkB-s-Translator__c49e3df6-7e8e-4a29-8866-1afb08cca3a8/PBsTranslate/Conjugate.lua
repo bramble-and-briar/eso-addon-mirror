@@ -198,7 +198,12 @@ function T.Copula(word, kind, form)
 	if form.mode == "imperative" and kind ~= "rel" then
 		if kind == "i" then
 			local stem = (word == "いい" and "よい" or word):sub(1, -4)
-			return stem .. (form.negative and "くならないでください" or "くなってください")
+			-- be nice -> 優しくしてください (くなってください is "become")
+			return stem .. (form.negative and "くしないでください" or "くしてください")
+		end
+		if kind == "na" then
+			-- be quiet -> 静かにしてください
+			return word .. (form.negative and "にしないでください" or "にしてください")
 		end
 		return word .. (form.negative and "でいないでください" or "でいてください")
 	end
@@ -228,6 +233,9 @@ function T.Copula(word, kind, form)
 			else
 				result = hazuBase .. (form.negative and "はずではありません" or "はずです")
 			end
+		elseif form.negative and (kind == "i" or kind == "na") then
+			-- 1.9.0: "you don't need to be good" -> よくなくてもいいです
+			result = stem .. (isI and "くなくてもいいです" or "でなくてもいいです")
 		else
 			result = plain .. (form.negative and "必要はありません" or "必要があります")
 		end
@@ -304,6 +312,8 @@ end
 -- polite predicate and swap the ending: 来ています -> 来ている.
 local PLAIN_ENDINGS = {
 	{ "なくてもいいです", "なくてもいい" },
+	{ "なければなりませんでした", "なければならなかった" },
+	{ "なければなりません", "なければならない" },
 	{ "ではありませんでした", "ではなかった" },
 	{ "ではありません", "ではない" },
 	{ "つもりはありませんでした", "つもりはなかった" },
@@ -345,6 +355,15 @@ local PLAIN_ENDINGS = {
 	{ "撃ちました", "撃った" },
 	{ "ました", "た" },
 	{ "ません", "ない" },
+	{ "と話します", "と話す" },
+	{ "を話します", "を話す" },
+	{ "返します", "返す" },
+	{ "倒します", "倒す" },
+	{ "直します", "直す" },
+	{ "消します", "消す" },
+	{ "押します", "押す" },
+	{ "探します", "探す" },
+	{ "渡します", "渡す" },
 	{ "します", "する" },
 	{ "びます", "ぶ" },
 	{ "進みます", "進む" },
@@ -358,6 +377,9 @@ local PLAIN_ENDINGS = {
 	{ "住みます", "住む" },
 	{ "にます", "ぬ" },
 	{ "過ぎます", "過ぎる" },
+	{ "すぎます", "すぎる" },
+	{ "すぎました", "すぎた" },
+	{ "すぎません", "すぎない" },
 	{ "ぎます", "ぐ" },
 	{ "行きます", "行く" },
 	{ "書きます", "書く" },
@@ -402,7 +424,6 @@ local PLAIN_ENDINGS = {
 	{ "たかったです", "たかった" },
 	{ "たくないです", "たくない" },
 	{ "たいです", "たい" },
-	{ "なければなりません", "なければならない" },
 	{ "かもしれません", "かもしれない" },
 	{ "必要があります", "必要がある" },
 	{ "くないです", "くない" },
@@ -520,6 +541,12 @@ function T.Predicate(entry, form)
 		return word .. (negative and "つもりはありません" or "つもりです")
 	elseif mode == "maybe" then
 		return T.PlainPredicate(entry, {past = past, negative = negative}) .. "かもしれません"
+	elseif mode == "could_perfect_you" then
+		return TeForm(word, class) .. "くれてもよかったのに"
+	elseif mode == "could_perfect" and not negative and ({ ["死ぬ"] = true, ["全滅する"] = true, ["負ける"] = true, ["落ちる"] = true,
+		["倒れる"] = true, ["失う"] = true, ["奪われる"] = true, ["回線落ちする"] = true })[word] then
+		-- 1.9.2: "i could have died": what might have happened (死んでいたかもしれません), not an ability
+		return TeForm(word, class) .. "いたかもしれません"
 	elseif mode == "could_perfect" then
 		return ToPlain(Masu(PotentialStem(word, class), true, false))
 			.. (negative and "はずがありません" or "かもしれません")

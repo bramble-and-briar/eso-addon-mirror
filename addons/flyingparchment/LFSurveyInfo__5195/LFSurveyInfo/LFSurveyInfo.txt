@@ -1,0 +1,9 @@
+## Title: LFSurveyInfo
+## Description: Recommends the next zone for the crafting surveys and treasure maps in your backpack.
+## Author: @flyingparchment
+## Version: 0.1.2
+## AddOnVersion: 3
+## APIVersion: 101051
+## DependsOn: LibTreasure>=24
+
+LFSurveyInfo.lua

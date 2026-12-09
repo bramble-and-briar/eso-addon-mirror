@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/APH0NlC/APH-Stats__e0ac0303-b41c-439c-9f20-8dc5ad789f3d",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "APH0NlC",
+  "canonical_id": "bethesda:e0ac0303-b41c-439c-9f20-8dc5ad789f3d",
+  "content_id": "e0ac0303-b41c-439c-9f20-8dc5ad789f3d",
+  "deleted": false,
+  "fingerprint": "ed40faf58ec2fe09ee45f2b0b785aea426ce84d0553e89a1f6a8052fd74e12da",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "e0ac0303-b41c-439c-9f20-8dc5ad789f3d",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/e0ac0303-b41c-439c-9f20-8dc5ad789f3d",
+  "title": "APH Stats"
+}

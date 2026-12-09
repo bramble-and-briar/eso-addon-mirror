@@ -1,0 +1,13 @@
+## Title: dev sandbox 7
+## Author: clubwratt
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051 101052
+## Description: Dev Sandbox 7
+## SavedVariables: GuildMarketSavedVars
+## DevId: 982ca695-d9e5-4825-84f3-5ff2f5de785a
+## ConsoleDependsOn: LibHarvensAddonSettings
+## OptionalDependsOn: LibConsoleLogger TSCPriceFetcher2 SmartTrader
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+

@@ -25,7 +25,7 @@ local CC = FurysCommandCenter
 
 CC.name = "FurysCommandCenter"
 CC.title = "Fury's Command Center"
-CC.version = "1.0.33"
+CC.version = "2026.12.08.03"
 
 ------------------------------------------------------------------------------
 -- What is registered
@@ -307,21 +307,6 @@ function CC.SetLauncherOn(entry, on)
 end
 
 ------------------------------------------------------------------------------
--- Fury addons that still register only with Fury's Addons Menu (until they are updated) get a
--- card and a button here too, from that library's list.
-------------------------------------------------------------------------------
-local function TakeOverMenuList()
-    local menu = FurysAddonMenu
-    if type(menu) ~= "table" or type(menu.entries) ~= "table" then return end
-    for name, entry in pairs(menu.entries) do
-        if not addons[name] then
-            addons[name] = { name = name, glyph = entry.glyph, open = entry.open, settings = entry.settings, fromMenu = true }
-        end
-    end
-    ListsChanged()
-end
-
-------------------------------------------------------------------------------
 -- The other Fury addons in a window's title bar, the same call and options as Fury's Addons
 -- Menu's TitleIcons, so the shared LibFury can use either: a row of small icons between the
 -- window's name and its version, built the first time the window shows.
@@ -452,7 +437,6 @@ ZO_CreateStringId("SI_BINDING_NAME_FURYSCOMMANDCENTER_STRIP", "Show or hide the 
 
 local function OnActivated()
     EVENT_MANAGER:UnregisterForEvent(CC.name, EVENT_PLAYER_ACTIVATED)
-    TakeOverMenuList()
     CC.RegisterBuiltin()
     CC.PruneInbox()
     CC.InitSettings()
@@ -463,8 +447,6 @@ local function OnActivated()
         CC.Rebuild()
         if CC.RefreshView then CC.RefreshView() end
     end)
-    -- /fury is the Command Center's from now on, even with Fury's Addons Menu still installed.
-    SLASH_COMMANDS["/fury"] = Slash
     CC.StartStrip()
     -- 1.0.31: on a new install the Start here walkthrough opens with the window the first time.
     if CC.saved.welcomed ~= true then CC.saved.walkthroughPending = true end
@@ -485,6 +467,11 @@ local function OnLoaded(_, name)
     EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_PLAYER_ACTIVATED, OnActivated)
 end
 
-SLASH_COMMANDS["/fury"] = Slash
+-- 2026.12.08.01: /furycc is the addon's own command; /fury is only taken when no other addon has it.
 SLASH_COMMANDS["/furycc"] = Slash
+if SLASH_COMMANDS["/fury"] == nil then SLASH_COMMANDS["/fury"] = Slash end
 EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_ADD_ON_LOADED, OnLoaded)
+
+-- 2026.12.08.01: the Command Center hands itself to LibFury as the addon that lists the others
+-- (CC:Register, CC:TitleIcons, CC.Clock24). LibFury no longer looks for it by name.
+LibFury:SetHost(CC)

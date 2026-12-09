@@ -1,29 +1,12 @@
 
---[[
-LoreLibraryData[zoneId] is a string encoding every book in that zone.
-Each book is 8 bytes: 2 bytes worldX, 2 bytes worldY, 2 bytes worldZ, 4 bytes bookId.
-Coordinates are stored as (highByte * 256 + lowByte) * 0.2, i.e. in meters with 0.2m resolution.
-bookId is stored unscaled.
-]]--
+-- LoreLibraryData[zoneId] is a string with 10 bytes per book.
+-- 2 bytes each for worldX, worldY, worldZ in units of 0.2m, then 4 bytes bookId.
 
 local Serialization = {}
 LoreLibrary:RegisterModule("serialization", Serialization)
 
 function Serialization:Initialize()
-	--[[
-	self.childZoneIds = {}
-	local parentZoneId, list
-	for zoneId, data in pairs(LoreLibraryData) do
-		parentZoneId = GetParentZoneId(zoneId)
-		if parentZoneId ~= 0 then
-			if not self.childZoneIds[parentZoneId] then
-				self.childZoneIds[parentZoneId] = {}
-			end
-			list = self.childZoneIds[parentZoneId]
-			list[#list + 1] = zoneId
-		end
-	end
-	]]--
+	-- nothing to initialize :)
 end
 
 function Serialization:LoadZoneToCache(zoneCache)
@@ -32,7 +15,7 @@ function Serialization:LoadZoneToCache(zoneCache)
 		return 0
 	end
 
-	assert(#data % 10 == 0, "corrupt LoreLibraryData entry: length is not a multiple of 10")
+	assert(#data % 10 == 0, "corrupt LoreLibraryData entry. length is not a multiple of 10")
 
 	local numAddedNodes = 0
 	local x1, x2, y1, y2, z1, z2, b1, b2, b3, b4
@@ -55,14 +38,9 @@ function Serialization:LoadZoneToCache(zoneCache)
 	return numAddedNodes
 end
 
--- returns an array of {zoneId, worldX, worldY, worldZ} for every zone whose
--- encoded data contains searchedBookId (one entry per zone, using the first
--- matching record), without deserializing/caching the zones involved.
--- Searches for the raw 4-byte encoding of the bookId via string.find (a
--- C-side substring search) rather than manually walking every 10-byte record
--- in Lua, then discards any coincidental match that isn't aligned to a
--- record's bookId field.
 function Serialization:FindBookLocations(searchedBookId)
+    -- rather than scanning the string myself for the correct bytes, i'm using string.find
+    -- because that's implemented on C-level and faster
 	local bookId = searchedBookId
 	local b4 = bookId % 256
 	bookId = (bookId - b4) / 256

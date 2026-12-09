@@ -4,7 +4,7 @@
 local ADDON_NAME			= "TamrielMapFilters"
 local ADDON_AUTHOR			= "|c4DA6FF@Dr_Z|r"
 local ADDON_DISPLAY_NAME		= "|c4DA6FFTamriel Map Filters|r"
-local ADDON_VERSION			= "1.0.0"
+local ADDON_VERSION			= "1.0.1"
 local SAVED_VARIABLES_NAME		= "TAMRIEL_MAP_FILTER_VARS"
 local AURBIS_MAX_ZOOM			= 3.3
 local TAMRIEL_MAP_ID			= 27
@@ -77,6 +77,7 @@ local PRIMARY_HOME_DRAW_LEVEL		= 200
 local OWNED_HOUSE_DRAW_LEVEL		= 109
 local UNOWNED_HOUSE_DRAW_LEVEL		= 106
 local defaults = {
+	lastMapTab = SI_MAP_INFO_MODE_FILTERS,
 	showTamrielFavoriteHouses = false,
 	showZoneFavoriteHouses = false,
 	showAurbisFavoriteHouses = false,
@@ -2763,10 +2764,21 @@ local function OnPlayerActivated()
 
 	CreatePrimaryHouseLink()
 	CreateGuildHallControls()
-	-- Open the Filters tab and update house links when the map opens.
+	WORLD_MAP_INFO:SelectTab(state.savedVariables.lastMapTab)
+	-- Remember the map tab when closing or reloading the UI.
+	local function SaveMapTab()
+		local selectedTab = WORLD_MAP_INFO.modeBar:GetLastFragment()
+		if selectedTab then
+			state.savedVariables.lastMapTab = selectedTab
+		end
+	end
+	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "MapTab", EVENT_PLAYER_DEACTIVATED, SaveMapTab)
+	-- Restore the saved tab, using Filters until the user chooses another tab.
 	WORLD_MAP_SCENE:RegisterCallback("StateChange", function(_, newState)
 		if newState == SCENE_SHOWING then
-			WORLD_MAP_INFO:SelectTab(SI_MAP_INFO_MODE_FILTERS)
+			WORLD_MAP_INFO:SelectTab(state.savedVariables.lastMapTab)
+		elseif newState == SCENE_HIDING then
+			SaveMapTab()
 		end
 		UpdatePrimaryHouseLink()
 		UpdateGuildHallLink()

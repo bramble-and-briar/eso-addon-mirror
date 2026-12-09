@@ -16,9 +16,19 @@
 - **You stay in control.** Nothing is done to a member without your click, unless you turn on auto-demote or automatic invites yourself. It never kicks or posts in chat on its own: chat text waits in the chat box for your Enter, and mails open for your Send unless you set that mail to send automatically.
 - **Easy on the server.** Guild history comes through **LibHistoire**, the way the ESO addon community asks. No polling. It reads history only in the guilds you tick, so LibHistoire has less to download.
 
+**Guided setup: Start here.** You don't need to read this whole page to get going. On a new install, the Start here guide opens with the report window the first time and takes you through setup in 7 short steps, one at a time. You can go Back, Next or Skip at any point.
+
+- The switches in the guide are the real ones. What you set there is set.
+- Nothing turns on by itself. A few switches are tagged (suggested) as a good first setup for an officer, but each one is your own click.
+- The steps: tick the guilds you look after, pick your features, set up one guild (days offline per rank, bank warn and demote limits), the Guild rules page, LibHistoire, and how to use the report window.
+- The last step lists what you turned on and what still needs a reload, with a Reload button.
+- Already using it? Click **Start here** next to the window title, or type `/gt start`.
+
+**Keyboard and mouse:** made for the keyboard and mouse interface. It is not built or tested for gamepad mode.
+
 **Requires:** **LibHistoire** (AddOn version 1112 or newer) and **LibAddonMenu-2.0** (version 43 or newer). Both are separate downloads: search for them in Minion (Minion 3 does not install libraries for you) or get them from ESOUI.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) by votan (version 7.3.0 or newer), for the right-click menus. In Minion, search for LibFury and LibCustomMenu (Minion 3 does not install libraries for you). Without them, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.08.01 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) by votan (version 7.3.0 or newer), for the right-click menus. In Minion, search for LibFury and LibCustomMenu (Minion 3 does not install libraries for you). Without them, this addon will not load.
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window: pending applications, new bank alerts and warn or demote due (on at install), and inactive members, watched players who joined, the raffle, anniversaries waiting and trader sales this week and today (turn them on in the Command Center's settings). With the Command Center's inbox turned on, this addon's alerts (bank alerts, automatic demotions and their mails, watched players joining, hoppers, a full guild bank, the raffle's end) also leave a line there, so you can catch up on what happened while you weren't looking.
 
@@ -254,6 +264,7 @@ The guild history of your ticked guilds in one place, laid out like the game's o
 - **Bank items** matches every withdrawal with what the same member put back within the guild's put back time: "returned after 4m", "returned 3 of 5" or "not returned".
 - The top line always says what you are looking at and how far back the log goes. **Export / copy** gives you exactly the rows shown.
 - Roster, bank items and bank gold deposits and withdrawals come from the Toolset's own log, so they go back further than the game keeps them. **Trader**, **Unlocks**, **Customization**, **Alliance War** and hired trader bids and heraldry are read from LibHistoire's saved history when you pick that category and are not copied into your saved file (trader sales alone can be thousands a week). If LibHistoire hasn't downloaded a category for a guild yet, the top line says so; **More > Reload from LibHistoire** reads it again.
+- **Gap check**: when LibHistoire loses its place in a guild's history and starts over, it can skip a stretch of events. After login, and then every ten minutes, the Toolset compares its log with the game's own saved guild history (no server requests) and adds anything missing, then works out bank alerts and hoppers again. An alert this makes for today pops up as usual; nothing automatic happens for these events. Alerts and hoppers it finds from history more than 7 days old come in already seen or dismissed, and are not added to the watchlist. A chat line says how many were added. The raffle does the same for bank gold deposits in its guild.
 - The log is saved as one line per event, so even a full log keeps your saved file small. If you update from a version before 1.28.0, your log is moved over at your first login, every event is checked, and the old copy stays as a backup for 7 days (**History log and export > Remove old log backup** removes it sooner).
 
 ## Bank space
@@ -494,17 +505,9 @@ The menus do what the game lets your rank do. If your rank can't demote, kick or
 
 All free on ESOUI and in Minion.
 
-## Credits
+## License
 
-- Guild history is read through **LibHistoire** by sirinsidiator (Artistic License 2.0).
-- Settings pages use **LibAddonMenu-2.0** by Seerah and sirinsidiator.
-- Right-click menus use **LibCustomMenu** by votan.
-- Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
-- Thanks to Dack for code review feedback on how guild history should be read.
-- The zone tour (Recruit tab) is built from the idea of **AutoRecruit** by peniku8 and SirNightstorm. The code is my own; thank you for the idea.
-- Guild bank restack is built from the idea of **Roomba** by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes ([ESOUI](https://www.esoui.com/downloads/info402-Roomba.html)). The code is my own; thank you for the idea.
-- The Guild Crier started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset.
-- License: free to use and share for noncommercial purposes under the **PolyForm Noncommercial License 1.0.0** (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.
+License: free to use and share for noncommercial purposes under the **PolyForm Noncommercial License 1.0.0** (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.
 
 Bug reports and ideas are welcome in the comments on ESOUI.
 

@@ -1,0 +1,18 @@
+## Title: |cC9A55AImperial UI Suite|r
+## Description: All Imperial add-ons in one: bars, minimap, world boss timer, skill timer & DPS meter, chat, prices (TTC), group frames and a settings menu. Command: /imperial
+## Author: Azzaxtor
+## Version: 1.0.0
+## AddOnVersion: 1
+## APIVersion: 101051 101052
+## SavedVariables: ImperialUI_Modules ImperialBars_SV ImperialBossTimer_SV ImperialMinimap_SV ImperialSkillTimer_SV ImperialChat_SV ImperialPrice_SV ImperialGroupFrames_SV
+## OptionalDependsOn: LibAddonMenu-2.0>=40 TamrielTradeCentre
+
+core.lua
+modules/ImperialBars.lua
+modules/ImperialBossTimer.lua
+modules/ImperialMinimap.lua
+modules/ImperialSkillTimer.lua
+modules/ImperialChat.lua
+modules/ImperialPrice.lua
+modules/ImperialGroupFrames.lua
+modules/ImperialSettings.lua

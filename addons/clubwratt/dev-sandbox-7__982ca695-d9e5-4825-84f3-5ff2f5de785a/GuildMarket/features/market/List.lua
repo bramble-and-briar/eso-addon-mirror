@@ -1,0 +1,119 @@
+-- MarketList: the Market's rows while its Buy List tick is on: one row for each listing the player put on the
+-- Buy List, the newest first. A row is the listing's place in the list with a minus sign, so it is never taken
+-- for a Market row (an item's number). Its figures are read as the row is worded: the item's from Figures.Of, the
+-- listing's own from Figures.Listing where the facts still hold it standing; nothing is kept for a row.
+--
+--   List.Read(rows, words) -> n   hands the table the list's rows through its handle; with words, only the
+--                                 listings whose item's name holds every word (Names.Match)
+--   List.Holds(item)              true where a row handed over at the last Read is of that item
+--   List.Of(row, now) -> L        one row's record, the same table at every call, good until the next:
+--                                   place, item, kind, guild (the guild's id as the list keeps it), trader (the
+--                                   facts' number of that guild's trader; 0 where none is on record), stack,
+--                                   total, each, quality
+--                                   held    1 where the facts hold the item (else the name is all there is)
+--                                   count   the item's standing listings
+--                                   price, conf, tier   the Fair Price of the listing's own level, its
+--                                           confidence and its Sells tier
+--                                   stands  1 where the listing still stands in the facts; then ends, seller (its
+--                                           place among the trader's sellers), margin, percent are its own
+--                                   seen    when its trader was last read (0: never)
+--                                 Asked twice for one row in one frame it answers from what the first made
+--   List.Name(row)                the item's name as the list keeps it, a new text
+--   List.GuildName(row)           the guild's name as the list keeps it, a new text
+local GM = GuildMarket
+local Clock = GM.Clock
+local Items = GM.Items
+local Names = GM.Names
+local Traders = GM.Traders
+local BuyList = GM.BuyList
+local Figures = GM.Figures
+
+local List = {}
+
+local held = {}                 -- by item: true where a row of the last Read is of it
+local matched, isMatch = {}, {} -- scratch of a Read with words
+local L = { row = 0, ms = -1, place = 0, item = 0, kind = 0, guild = 0, trader = 0, stack = 0, total = 0, each = 0,
+  quality = 0,
+  held = 0, count = 0, price = 0, conf = 0, tier = 0, stands = 0, ends = 0, seller = 0, margin = 0, percent = 0,
+  seen = 0 }
+
+function List.Read(rows, words)
+  for item in pairs(held) do
+    held[item] = nil
+  end
+  for item in pairs(isMatch) do
+    isMatch[item] = nil
+  end
+  local filtered = words ~= nil and words ~= ""
+  if filtered then
+    for i = 1, Names.Match(words, matched) do
+      isMatch[matched[i]] = true
+    end
+  end
+  local n = 0
+  for place = 1, BuyList.Count() do
+    local item = BuyList.Read(place)
+    if item and (not filtered or isMatch[item]) then
+      held[item] = true
+      rows:Add(-place)
+      -- A place holds another listing after a change of the list: the row's words are made anew.
+      rows:Changed(-place)
+      n = n + 1
+    end
+  end
+  return n
+end
+
+function List.Holds(item)
+  return held[item] == true
+end
+
+function List.Name(row)
+  return BuyList.Name(-row) or ""
+end
+
+function List.GuildName(row)
+  return BuyList.Guild(-row) or ""
+end
+
+-- The item's figures and the listing's own, where the facts hold them.
+local function Fill(item, kind, trader, stack, total, now)
+  if item < 1 or item > Items.Count() or Items.Sort(item) == Items.FOLDED or kind > Items.Kinds(item) then
+    return
+  end
+  local _, _, _, quality = Items.Kind(kind)
+  local F = Figures.Of(item, now)
+  L.held, L.count, L.quality = 1, F.count, quality
+  local price, conf, _, tier = Figures.Level(Figures.Kind(kind))
+  L.price, L.conf, L.tier = price, conf, tier
+  local i = Figures.Find(kind, trader, stack, total)
+  if i then
+    local _, _, _, _, _, ends, seller, margin, percent = Figures.Listing(i)
+    L.stands, L.ends, L.seller, L.margin, L.percent = 1, ends, seller, margin, percent
+  end
+end
+
+function List.Of(row, now)
+  local ms = Clock.Ms()
+  if L.row == row and L.ms == ms then
+    return L
+  end
+  local item, kind, guildId, total, stack, each = BuyList.Read(-row)
+  local trader = guildId and Traders.Number(guildId) or 0
+  L.row, L.ms, L.place = row, ms, -row
+  L.item, L.kind, L.guild, L.trader = item or 0, kind or 0, guildId or 0, trader
+  L.total, L.stack, L.each = total or 0, stack or 0, each or 0
+  L.held, L.count, L.quality, L.price, L.conf, L.tier = 0, 0, 0, 0, 0, 0
+  L.stands, L.ends, L.seller, L.margin, L.percent, L.seen = 0, 0, 0, 0, 0, 0
+  if not item then
+    return L
+  end
+  Fill(item, kind, trader, stack, total, now)
+  if trader >= 1 then
+    local _, read = Traders.Info(trader)
+    L.seen = read or 0
+  end
+  return L
+end
+
+GM.MarketList = List

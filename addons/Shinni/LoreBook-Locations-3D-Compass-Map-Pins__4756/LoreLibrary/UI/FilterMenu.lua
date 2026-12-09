@@ -2,33 +2,16 @@
 local FilterMenu = {}
 LoreLibrary:RegisterModule("filterMenu", FilterMenu)
 
---[[
-Adds a checkbox for each pin type (Lore Books / Eidetic Memory) to the world
-map's "Filter" menu, for both the keyboard and gamepad UIs, so the player can
-turn either kind of pin on/off. LoreLibrary.settings holds the actual on/off
-state; these checkboxes just read/write it.
-]]--
+-- Adds a checkbox per pin type to the world map filter menu (keyboard and gamepad).
 
 local PIN_TYPE_LABELS = LoreLibrary.pinTypeLabels
 
--- returns "|t<size>:<size>:<texture>:inheritcolor|t" wrapped in the pin's
--- tint color, i.e. the inline icon markup shown before each label, colored to
--- match that pin type's map/compass/world icon (same technique HarvestMap's
--- filter menu uses)
-local function GetColoredIcon(pinTypeId, size)
-	local layout = LoreLibrary.mapPinLayout[pinTypeId]
-	local tint = layout.tint or ZO_ColorDef:New(1, 1, 1)
-	return tint:Colorize(zo_iconFormatInheritColor(layout.texture, size, size))
-end
-
--- ZO_CheckButton recolors its label on hover by calling label:SetColor(r, g,
--- b, a), which would otherwise wipe out our icon markup (SetText isn't
--- called again). Overriding SetColor on the label instance lets us rebuild
--- "icon (fixed tint) + label text (hover color)" every time it's recolored.
+-- ZO_CheckButton recolors the label on hover via SetColor, which would drop the icon.
+-- This override rebuilds icon and text instead.
 local function SetLabelColorWithIcon(label, r, g, b, a)
 	local coloredText = string.format("|c%.2x%.2x%.2x%s|r", zo_round(r * 255), zo_round(g * 255), zo_round(b * 255), label.loreLabelText)
 	local size = 20 -- keyboard size
-	label:SetText(GetColoredIcon(label.lorePinTypeId, size) .. " " .. coloredText)
+	label:SetText(LoreLibrary.GetColoredPinIcon(label.lorePinTypeId, size) .. " " .. coloredText)
 end
 
 function FilterMenu:Initialize()
@@ -36,10 +19,7 @@ function FilterMenu:Initialize()
 	self:InitializeGamepad()
 end
 
--- the keyboard filter panel builds its checkboxes once and never rebuilds the
--- list, so we can just append our own checkboxes to it a single time.
--- Keyboard-only: WORLD_MAP_FILTERS doesn't exist when the keyboard UI isn't
--- loaded (i.e. on console); ZO_IsConsoleOrGameCoreUI() is true there.
+-- The keyboard panel is built once, so the checkboxes are added once. Not available on console.
 function FilterMenu:InitializeKeyboard()
 	if ZO_IsConsoleOrGameCoreUI() then return end
 
@@ -85,9 +65,7 @@ function FilterMenu:RefreshKeyboardCheckBoxes()
 	end
 end
 
--- the gamepad filter panel rebuilds its entire list every time it's shown or
--- a toggle changes, so hook PostBuildControls (right before it commits the
--- list) to re-add our entries on every rebuild
+-- The gamepad panel rebuilds its list on every show or toggle, so add the entries in PostBuildControls.
 function FilterMenu:InitializeGamepad()
 	local panel = GAMEPAD_WORLD_MAP_FILTERS and GAMEPAD_WORLD_MAP_FILTERS.pvePanel
 	if not panel then return end
@@ -120,7 +98,7 @@ function FilterMenu:AddGamepadCheckBox(panel, pinTypeId)
 	checkBox:SetDataSource(info)
 	checkBox.currentValue = LoreLibrary.settings:IsPinTypeEnabled(pinTypeId)
 	local size = 40 -- gamepad size
-	checkBox:SetText(GetColoredIcon(pinTypeId, size) .. " " .. PIN_TYPE_LABELS[pinTypeId])
+	checkBox:SetText(LoreLibrary.GetColoredPinIcon(pinTypeId, size) .. " " .. PIN_TYPE_LABELS[pinTypeId])
 
 	panel.list:AddEntry("ZO_GamepadWorldMapFilterCheckboxOptionTemplate", checkBox)
 end

@@ -8,8 +8,8 @@
   "category_id": "159",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4962",
@@ -18,7 +18,7 @@
     "APH-FPSGraph"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4962/",
-  "fingerprint": "70a30d5e32eaa0e2ea32e4c788fcfe721da86ac37468c04f0af1eae69220539b",
+  "fingerprint": "59f5dd86f96a460f9489f8653473d4fb2aea7c75ddfef5d79643f79781bc26e1",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18042.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "4962",
   "source_url": "https://www.esoui.com/downloads/info4962-APHFPSGraph.html",
   "stats": {
-    "downloads": 5,
-    "favorites": 0,
-    "monthly_downloads": 4
+    "downloads": 109,
+    "favorites": 1,
+    "monthly_downloads": 59
   },
   "title": "APH FPS Graph",
-  "updated_at": 1792262050000,
-  "version": "2026.10.18.01.41"
+  "updated_at": 1796753334000,
+  "version": "2026.12.09.01.04"
 }

@@ -2,13 +2,13 @@
 ; Inspired by addon "PermAlmalexia" by @mouton
 
 ## Title: |c9CD04CPermanent Memento|r
-## AddOnVersion: 26101801
-## Version: 2026.10.18.01.41
+## AddOnVersion: 26120901
+## Version: 2026.12.09.01.04
 ## Author: |ca500f3A|r|cb400e6P|r|cc300daH|r|cd200cdO|r|ce100c1NlC|r
 ## APIVersion: 101051 101052
 ## SavedVariables: PermMemento
-## DependsOn: LibAPH>=26101801
-## OptionalDependsOn: LibAddonMenu-2.0 LibHarvensAddonSettings LibGroupBroadcast
+## DependsOn: LibAPH>=26120901
+## OptionalDependsOn: LibAddonMenu-2.0 LibHarvensAddonSettings LibGroupBroadcast BeamMeUp
 ## Description: |cfa9c1bAuto-loop mementos.|r |cCCFF00Usage: /pmem |r
 
 CORE/PM_Core.lua
@@ -21,9 +21,9 @@ MODULE/PM_Migration.lua
 MODULE/PM_UI.lua
 MODULE/PM_Wizard.lua
 MODULE/PM_Menu.lua
-Console/PM_UI_Console.lua
 PC/PM_Sync.lua
 MAIN/PermMemento.lua
+BuildHash.lua
 
 ; This Add-on is not created by, affiliated with or sponsored by ZeniMax
 ; Media Inc. or its affiliates. The Elder Scrolls® and related logos are

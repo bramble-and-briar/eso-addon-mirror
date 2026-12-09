@@ -181,9 +181,9 @@ local function OwnCheck(guildId, name, result, oldAt)
         end
     end)
     local seen = matched[1] + matched[2] + matched[3]
-    GSL.Log("own check %s (%d): window %d h; gone with time left %d: likely %d (%d matched to a sale), cheaper stayed %d (%d), put up anew %d (%d); the guild's sales in the window %d: %d seen gone, %d not seen (put up and sold between the two scans); the scan before it %s; the guild's newest sale kept %s before this scan",
-        tostring(name), guildId, result.windowHours, went[1] + went[2] + went[3], went[1], matched[1], went[2], matched[2], went[3], matched[3], sold, seen, sold - seen,
-        result.oldPartial and "stopped early" or "whole", newest > 0 and GSL.Fmt("%d h", math.max(0, math.floor((to - newest) / 3600))) or "none")
+    GSL.Log("own check %s (%d): window %s; gone with time left %d: likely %d (%d matched to a sale), cheaper stayed %d (%d), put up anew %d (%d); the guild's sales in the window %d: %d seen gone, %d not seen (put up and sold between the two scans); the scan before it %s; the guild's newest sale kept %s before this scan",
+        tostring(name), guildId, GSL.QueryUtils.Span(result.windowHours * 3600), went[1] + went[2] + went[3], went[1], matched[1], went[2], matched[2], went[3], matched[3], sold, seen, sold - seen,
+        result.oldPartial and "stopped early" or "whole", newest > 0 and GSL.QueryUtils.Span(to - newest) or "none")
 end
 
 -- DIAGNOSTIC (share check; gsl-flowbuild, 2026-12-07; the flow design's build plan, part 2): to remove once it has answered.
@@ -199,7 +199,7 @@ end
 -- nothing is said. Behind the Log setting: with it off nothing is read. It keeps nothing.
 local function ShareCheck(guildId, name, old, result)
     local Finder = GSL.Finder
-    if not GSL.Fixed.log or result.v ~= 2 or not (Finder and Finder.PriceAt and Finder.IndexHeld and Finder.IndexHeld()) then
+    if not GSL.Fixed.log or result.v ~= 2 or not (Finder and Finder.PriceAt and Finder.Readable and Finder.Readable()) then
         return
     end
     local items, fairOf, stood = GSL.ScanUtils.ItemsOf(old), {}, 0
@@ -230,9 +230,9 @@ local function ShareCheck(guildId, name, old, result)
         end
     end)
     local traffic, busy = Gone.Traffic(guildId), Gone.Demand().busy
-    GSL.Log("share check %s (%d): traffic %s a day, %s of the busy line %s (a listing here counts %.2f); window %d h; at or under its item's Fair Price: %d listing(s) stood at the scan before, %d of them went and count as sold",
+    GSL.Log("share check %s (%d): traffic %s a day, %s of the busy line %s (a listing here counts %.2f); window %s; at or under its item's Fair Price: %d listing(s) stood at the scan before, %d of them went and count as sold",
         tostring(name), guildId, traffic and string.format("%.1f", traffic) or "not known", (traffic and busy and busy > 0) and string.format("%.2f", traffic / busy) or "no share",
-        busy and string.format("%.1f", busy) or "(none)", GSL.QueryUtils.FlowShare(traffic, busy), result.windowHours, stood, sold)
+        busy and string.format("%.1f", busy) or "(none)", GSL.QueryUtils.FlowShare(traffic, busy), GSL.QueryUtils.Span(result.windowHours * 3600), stood, sold)
 end
 
 ---A whole scan of a store has taken the place of an earlier one: keep what it no longer holds.
@@ -274,8 +274,8 @@ function Gone.Compare(guildId, old, new)
     GSL.Count("goneComparisons")
     -- The first comparisons on a console say whether a listing's end reads the same twice (apart, the widest) and what the records take.
     local events, bytes = Gone.Totals()
-    GSL.Log("gone %s (%d): %d h after the scan before, of %d listing(s) %d stayed, %d went with time left, %d ran out, %d new; flags %d; ends agree to %d s, %d alike but for the end%s; %d ms; kept %d record(s), about %.2f of %d MB%s; %s",
-        tostring(record.name), guildId, result.windowHours, result.before, result.stayed, result.went, result.lapsed, result.new, result.flags, result.drift, result.apart,
+    GSL.Log("gone %s (%d): %s after the scan before, of %d listing(s) %d stayed, %d went with time left, %d ran out, %d new; flags %d; ends agree to %d s, %d alike but for the end%s; %d ms; kept %d record(s), about %.2f of %d MB%s; %s",
+        tostring(record.name), guildId, GSL.QueryUtils.Span(result.windowHours * 3600), result.before, result.stayed, result.went, result.lapsed, result.new, result.flags, result.drift, result.apart,
         result.timesOff and " (the ends are not gone by: matched without them)" or "", GetGameTimeMilliseconds() - startedMs, events, bytes / (1024 * 1024),
         GoneUtils.MAX_BYTES / (1024 * 1024), dropped > 0 and GSL.Fmt(", %d of the oldest dropped to fit", dropped) or "", GSL.MemText())
     return result
@@ -452,8 +452,8 @@ local function ReadFigures()
                     count = count + 1
                 end
                 GSL.Count("goneFiguresRead")
-                GSL.Log("gone: what the listings that probably sold went for: %d item(s) with %d or more of them in %d day(s), of %d record(s) read in %d block(s); %d ms from first to last", count,
-                    GoneUtils.MIN_SALES, GoneUtils.SALE_DAYS, job.read, #job.blocks, GetGameTimeMilliseconds() - job.startedMs)
+                GSL.Log("gone: what the listings that probably sold went for: %d item(s) with %d or more of them in %s, of %d record(s) read in %d block(s); %d ms from first to last", count,
+                    GoneUtils.MIN_SALES, GSL.QueryUtils.Span(GoneUtils.SALE_DAYS * 86400), job.read, #job.blocks, GetGameTimeMilliseconds() - job.startedMs)
                 return
             end
             job.at = job.at + 1
@@ -700,16 +700,18 @@ end
 ---@return integer lines the lines a day or a week they were folded into
 function Gone.Totals()
     local records, comparisons, traders = 0, 0, 0
-    local bytes, lines = GoneUtils.LinesBytes(Gone.Lines())
+    local bytes, lines, strings = GoneUtils.LinesBytes(Gone.Lines())
     for _, record in pairs(Traders()) do
         if GoneUtils.Valid(record) then
             traders = traders + 1
             records = records + (record.n or 0) + (type(record.old) == "table" and (record.old.n or 0) or 0)
             comparisons = comparisons + #record.cmp
             bytes = bytes + GoneUtils.RecordBytes(record)
+            strings = strings + #record.blocks + #record.cmp
+                + (type(record.old) == "table" and type(record.old.blocks) == "table" and #record.old.blocks or 0)
         end
     end
-    return records, bytes, comparisons, traders, lines
+    return records, bytes, comparisons, traders, lines, strings
 end
 
 ---Whether a gone listing names a place of the one item list (Store.FreePlace asks before it frees
@@ -1409,4 +1411,111 @@ function Gone.DropLineBlock(span, number, index)
     return math.floor(#block / GoneUtils.LINE_SIZE)
 end
 
+-- ONE-TIME REPAIR (gsl-judge, 2026-12-09; James, 2026-12-09: "feel free to make the patch for dropping those sales"):
+-- on 2026-12-08 about 16:12 PST a 2-page scan of Harbingers of Light was kept as whole (the fault fixed in 0.56.0: a
+-- scan is whole only on positive evidence) and compared with the 5,528-listing scan before it, so 5,447 listings
+-- looked gone in 3 h and 5,305 counted as sold (console.log L33849-33850). That comparison's goings, the comparison
+-- itself (the trader's traffic rested on it: 4,192 a day) and the broken kept scan are dropped, once. Its goings are
+-- told by what they hold: that trader, found gone in that comparison's hour, its window, a kind a comparison writes
+-- (2 to 5: not his purchases, not a search's). A going already folded into a day's line (after 3 days) is of every
+-- trader together and stays; the line says how many. "Once" is the comparison line itself: dropped with them, so a
+-- later load finds nothing to do (no saved mark, 0 bytes). To remove with the rewrite.
+Gone.BROKEN = { guildId = 1074411731, at = 1796776344 }
+
+---Drop the goings one comparison wrote, the comparison, and the trader's kept scan where it is the broken one.
+---@param guildId integer
+---@param at integer the comparison's time (seconds since 1970)
+---@return integer|nil dropped the goings dropped; nil where that comparison is not kept (nothing to do)
+function Gone.RepairBroken(guildId, at)
+    local record = Traders()[guildId]
+    if not (GoneUtils.Valid(record) and record.v == 2) then
+        return nil
+    end
+    local index, one = nil, nil
+    for k = #record.cmp, 1, -1 do
+        if GoneUtils.ComparisonNumbers(record.cmp[k]) == at then     -- (no table a line: this runs at every load)
+            index, one = k, GoneUtils.ReadComparison(record.cmp[k])
+            break
+        end
+    end
+    if not index then
+        return nil
+    end
+    local trafficBefore = Gone.Traffic(guildId)
+    local R, D, EPOCH, size = StoreUtils.ReadDigits, StoreUtils.DECODE, StoreUtils.EPOCH, GoneUtils.SIZE
+    local hour = EPOCH + math.floor((at - EPOCH) / HOUR_S) * HOUR_S
+    local hourDigits = (hour - EPOCH) / HOUR_S
+    local dropped, sold, stay = 0, 0, {}
+    for k = #record.blocks, 1, -1 do
+        local block = record.blocks[k]
+        -- (A block's newest and oldest are the times written, to the second, or the hours a rewrite read: either way
+        -- a block holding a going of that comparison has its oldest at or before `at` and its newest at or after the hour.)
+        if (record.bo[k] or 0) <= at and (record.bn[k] or 0) >= hour then
+            local here, runFrom = 0, nil
+            for p = 1, #block - size + 1, size do
+                local kind = D[string.byte(block, p + 13)]
+                if R(block, p + 10, 3) == hourDigits and R(block, p + 14, 2) == one.windowHours and kind >= 2 and kind <= 5 then
+                    if runFrom then
+                        stay[#stay + 1] = string.sub(block, runFrom, p - 1)
+                        runFrom = nil
+                    end
+                    here = here + 1
+                    if GoneUtils.LikelySale(kind) then
+                        sold = sold + 1
+                    end
+                elseif not runFrom then
+                    runFrom = p
+                end
+            end
+            if here > 0 then
+                if runFrom then
+                    stay[#stay + 1] = string.sub(block, runFrom)
+                end
+                local kept = table.concat(stay)
+                if kept == "" then
+                    table.remove(record.blocks, k)
+                    table.remove(record.bn, k)
+                    table.remove(record.bo, k)
+                else
+                    local blocks, bn, bo = {}, {}, {}
+                    GoneUtils.PackRun(blocks, bn, bo, kept)
+                    record.blocks[k], record.bn[k], record.bo[k] = blocks[1], bn[1], bo[1]
+                end
+                dropped = dropped + here
+            end
+            for j = #stay, 1, -1 do
+                stay[j] = nil
+            end
+        end
+    end
+    record.n = math.max(0, (record.n or 0) - dropped)
+    table.remove(record.cmp, index)
+    local scans = Store.Traders()
+    local scan = scans[guildId]
+    local scanWords = "its kept scan is another (left as it is)"
+    if type(scan) == "table" and scan.at == at and scan.done == true and (tonumber(scan.n) or 0) == 0 then
+        scans[guildId] = nil
+        scanWords = GSL.Fmt("its kept scan (%s page(s), no listings) dropped", tostring(scan.pages))
+    end
+    ToldChanged("one broken comparison's goings dropped")
+    Gone.DemandStale()
+    local trafficAfter = Gone.Traffic(guildId)
+    local unfound = math.max(0, one.went - dropped)
+    GSL.Log("repair: %s (%d), the comparison at %d (window %s, went %d, likely %s) dropped once: %d of its going(s), %d of them counted as sold%s; %s; traffic %s a day -> %s",
+        tostring(record.name), guildId, at, GSL.QueryUtils.Span(one.windowHours * 3600), one.went, tostring(one.likely), dropped, sold,
+        unfound > 0 and GSL.Fmt("; %d no longer single (folded into day lines or dropped): they stay", unfound) or "", scanWords,
+        trafficBefore and string.format("%.1f", trafficBefore) or "none", trafficAfter and string.format("%.1f", trafficAfter) or "none")
+    return dropped
+end
+
+---At load (the UI load's guarded handler): the repair of Gone.BROKEN, under its own guard, so nothing of it throws.
+function Gone.RepairOnLoad()
+    GSL.SafeCall("repair", Gone.RepairBroken, Gone.BROKEN.guildId, Gone.BROKEN.at)
+end
+
 GSL.Gone = Gone
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("GoneActions")
+end

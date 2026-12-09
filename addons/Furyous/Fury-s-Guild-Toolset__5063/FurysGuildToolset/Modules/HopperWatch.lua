@@ -28,6 +28,13 @@ HopperWatch.defaults = {
 -- Settings each guild has its own copy of (see GT:GuildSettings).
 HopperWatch.guildKeys = { "maxHours", "countKicks", "autoWatchlist", "alertOnWatchlistJoin", "blacklistNote" }
 
+-- 2026.12.09.04: an officer kicking someone and inviting them back within this time (fixing a
+-- rank, for example) is not a new member, so leaving soon after doesn't make them a hopper.
+local REJOIN_S = 10 * 60
+-- 2026.12.09.04: hoppers found when the log is worked out again (gap check, Rescan) that left
+-- longer ago than this come in dismissed and are not added to the watchlist.
+local OLD_FIND_S = 7 * 86400
+
 function HopperWatch:G(guildId)
     return GT:GuildSettings(self, guildId)
 end
@@ -37,10 +44,34 @@ function HopperWatch:Initialize(sv)
     sv.autoBlacklist = nil -- v0.2.3: removed, report only
     self.sessionStart = GetTimeStamp()
     self.returnedWhileAway = {}
+    sv.rejoins = sv.rejoins or {}
+    self:UndoOldWatchlistAdds()
     self:Prune()
     self:RegisterTabs()
 
     self:UpdateEventRegistration()
+end
+
+function HopperWatch:OnPlayerActivated()
+    -- 2026.12.09.04, once: the gap check in 2026.12.09.01-.03 rebuilt the hopper report and every
+    -- record came back "open". One on the guild's blacklist is blacklisted again; one found from
+    -- weeks-old history (made more than 7 days after the leave) is dismissed.
+    if self.sv.hopperFix ~= 1 then
+        self.sv.hopperFix = 1
+        for _, record in ipairs(self.sv.records) do
+            if record.status == "open" and record.createdAt and record.leaveTs then
+                if U.IsPlayerInGuild(record.guildId) and self:IsOnGuildBlacklist(record.guildId, record.name) then
+                    record.status = "blacklisted"
+                elseif record.createdAt - record.leaveTs > OLD_FIND_S then
+                    record.status = "dismissed"
+                end
+            end
+        end
+    end
+    if self.watchFixNote then
+        U.Print("%s", self.watchFixNote)
+        self.watchFixNote = nil
+    end
 end
 
 -- The watchlist join alert only listens while the hopper report is turned on.
@@ -142,10 +173,17 @@ end
 
 -- History -------------------------------------------------------------------
 
+local function RejoinKey(guildId, name)
+    return tostring(guildId) .. ":" .. zo_strlower(name)
+end
+
 function HopperWatch:RecordJoin(guildId, name, ts, isLive)
     local joins = self.sv.joins
     joins[guildId] = joins[guildId] or {}
     if (joins[guildId][name] or 0) < ts then joins[guildId][name] = ts end
+    local key = RejoinKey(guildId, name)
+    local kickedAt = self.kickedAt and self.kickedAt[key]
+    if kickedAt and ts >= kickedAt and ts - kickedAt <= REJOIN_S then self.sv.rejoins[key] = ts end
     -- Live joins are announced by EVENT_GUILD_MEMBER_ADDED; collect the ones we missed while offline.
     if not isLive and not GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_ROSTER, guildId) and (self:GetWatch(name) or #self:GetBlacklistedIn(name, guildId) > 0) then
         self.returnedWhileAway[#self.returnedWhileAway + 1] = { guildId = guildId, name = name }
@@ -156,7 +194,15 @@ function HopperWatch:RecordLeave(guildId, name, ts, eventId, kicked)
     local joins = self.sv.joins[guildId]
     local joinTs = joins and joins[name]
     if joins then joins[name] = nil end
+    local key = RejoinKey(guildId, name)
+    if kicked then
+        self.kickedAt = self.kickedAt or {}
+        self.kickedAt[key] = ts
+    end
+    local rejoined = self.sv.rejoins[key]
+    self.sv.rejoins[key] = nil
     if not joinTs or ts < joinTs then return end
+    if rejoined and rejoined == joinTs then return end   -- kicked and invited back by an officer
     local g = self:G(guildId)
     if kicked and not g.countKicks then return end
     if ts - joinTs > g.maxHours * 3600 then return end
@@ -165,9 +211,10 @@ function HopperWatch:RecordLeave(guildId, name, ts, eventId, kicked)
     for _, record in ipairs(self.sv.records) do
         if record.id == id then return end
     end
+    local oldFind = self.rebuilding and GetTimeStamp() - ts > OLD_FIND_S
     local record = {
         id = id, guildId = guildId, guildName = U.GuildName(guildId), name = name,
-        joinTs = joinTs, leaveTs = ts, kicked = kicked, status = "open", createdAt = GetTimeStamp(),
+        joinTs = joinTs, leaveTs = ts, kicked = kicked, status = oldFind and "dismissed" or "open", createdAt = GetTimeStamp(),
     }
     table.insert(self.sv.records, record)
 
@@ -176,7 +223,7 @@ function HopperWatch:RecordLeave(guildId, name, ts, eventId, kicked)
     if live then
         U.Alert(zo_strformat("Hopper: <<1>> left <<2>> <<3>> after joining.", name, record.guildName, stay), { tab = "hoppers", level = "warn" })
     end
-    if g.autoWatchlist and not self:GetWatch(name) then
+    if g.autoWatchlist and not oldFind and not self:GetWatch(name) then
         local reason = zo_strformat("left <<1>> after <<2>> (<<3>>)", record.guildName, stay, os.date("%Y-%m-%d", ts))
         self:AddWatch(name, reason)
         GT.AutoLog:RecordWatchlist(guildId, name, zo_strformat("joined <<1>>, left <<2>> later on <<3>> (limit <<4>>h)",
@@ -223,7 +270,9 @@ function HopperWatch:RebuildFromLog(entries)
         if e.t == "join" or e.t == "app_ok" or e.t == "leave" or e.t == "kick" then list[#list + 1] = e end
     end
     table.sort(list, function(a, b) if a.ts ~= b.ts then return a.ts < b.ts end return a.id < b.id end)
-    self.sv.records, self.sv.joins = {}, {}
+    local oldRecords = {}
+    for _, record in ipairs(self.sv.records) do oldRecords[record.id] = record end
+    self.sv.records, self.sv.joins, self.sv.rejoins, self.kickedAt = {}, {}, {}, {}
     self.rebuilding = true
     for _, e in ipairs(list) do
         if self.sv.enabled and GT:IsAlertGuild(e.g) then
@@ -234,7 +283,46 @@ function HopperWatch:RebuildFromLog(entries)
         end
     end
     self.rebuilding = false
+    -- 2026.12.09.04: what you already did with a hopper (blacklisted, dismissed) is kept.
+    for _, record in ipairs(self.sv.records) do
+        local old = oldRecords[record.id]
+        if old then record.status, record.createdAt = old.status, old.createdAt end
+    end
     return self:CountOpen()
+end
+
+-- 2026.12.09.04, once: the gap check in 2026.12.09.01-.03 worked the hoppers out again from
+-- months of history and added everyone who had ever left quickly to the watchlist (and the Auto
+-- tab) with today's date. An automatic entry whose leave date is more than two days before the
+-- day it was added came from that, not from a live leave, so it is taken off again.
+local AUTO_REASON = "^left .- after .- %((%d%d%d%d%-%d%d%-%d%d)%)$"
+local AUTOLOG_REASON = "left .- later on (%d%d%d%d%-%d%d%-%d%d)"
+
+function HopperWatch:UndoOldWatchlistAdds()
+    local sv = self.sv
+    if sv.watchFix then return end
+    sv.watchFix = 1
+    local function Stale(leftDate, addedTs)
+        return leftDate ~= nil and addedTs ~= nil and leftDate < os.date("%Y-%m-%d", addedTs - 2 * 86400)
+    end
+    local removed = 0
+    for key, entry in pairs(sv.watchlist) do
+        if Stale((entry.reason or ""):match(AUTO_REASON), entry.ts) then
+            sv.watchlist[key] = nil
+            removed = removed + 1
+        end
+    end
+    local autoLog = GT.sv.modules.auto
+    if autoLog and autoLog.entries then
+        for i = #autoLog.entries, 1, -1 do
+            local e = autoLog.entries[i]
+            if e.kind == "watchlist" and Stale((e.reason or ""):match(AUTOLOG_REASON), e.ts) then table.remove(autoLog.entries, i) end
+        end
+    end
+    if removed > 0 then
+        self.watchFixNote = string.format("Watchlist: removed %d %s the History gap check had added from old history.", removed,
+            removed == 1 and "person" or "people")
+    end
 end
 
 -- Blacklist helpers ----------------------------------------------------------

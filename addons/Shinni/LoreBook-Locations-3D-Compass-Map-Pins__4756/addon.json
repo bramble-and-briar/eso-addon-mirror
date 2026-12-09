@@ -22,7 +22,7 @@
     "LoreLibrary"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4756/",
-  "fingerprint": "5029ffcc2a4e18ea2ca6c5898d7acb47f8403fd71af239ef16a1f7be1fa14f5d",
+  "fingerprint": "1f4479692bfebf3db874e1d444da644bee6bb816099145cecdb5cc80fa13af32",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16926.png",
     "https://cdn-eso.mmoui.com/preview/pvw16928.png",
@@ -34,11 +34,11 @@
   "source_id": "4756",
   "source_url": "https://www.esoui.com/downloads/info4756-LoreBookLocations3DCompassMapPins.html",
   "stats": {
-    "downloads": 10500,
-    "favorites": 21,
-    "monthly_downloads": 2585
+    "downloads": 10817,
+    "favorites": 23,
+    "monthly_downloads": 2437
   },
   "title": "LoreBook Locations (3D, Compass, Map Pins)",
-  "updated_at": 1796360402000,
-  "version": "1.0.131"
+  "updated_at": 1796792402000,
+  "version": "1.0.136"
 }

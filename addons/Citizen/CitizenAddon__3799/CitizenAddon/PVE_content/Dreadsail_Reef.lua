@@ -49,7 +49,7 @@ local function BrewMasterPotionOSI(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, 
     if targetUnitId ~= nil then
         local _, x, y ,z = GetUnitRawWorldPosition(CitizenAddon.group.unitIdToUnitTag[targetUnitId])
 
-        CitizenNotifier.WroldPositionIcon(x, y, z, CitizenMarker.iconData[71], CitizenAddon.PVEcontent.DSR.trash.brewMasterPotionOsiIconSize, {0.5,0,1}, -1, nil, 10000)
+        CitizenNotifier.WroldPositionIcon(x, y, z, CitizenMarker.iconData[72], CitizenAddon.PVEcontent.DSR.trash.brewMasterPotionOsiIconSize, {0.5,0,1}, -1, nil, {10000})
     end
 end
 ---CitizenDSR.name .."ReefGuardianAcidReflux", EVENT_COMBAT_EVENT

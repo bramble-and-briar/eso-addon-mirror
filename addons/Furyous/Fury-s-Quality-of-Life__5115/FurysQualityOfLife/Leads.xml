@@ -1,0 +1,122 @@
+<GuiXml>
+    <Controls>
+        <!-- 2026.12.08.23: one row of the Leads window -->
+        <Control name="FurysQualityOfLifeLeadRow" mouseEnabled="true" virtual="true">
+            <Dimensions y="28" />
+            <OnMouseEnter>FurysQualityOfLife.LeadRowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLife.LeadRowExit(self)</OnMouseExit>
+            <Controls>
+                <Label name="$(parent)Lead" font="$(ANTIQUE_FONT)|17|soft-shadow-thin" wrapMode="ELLIPSIS">
+                    <Dimensions x="240" y="24" />
+                    <Anchor point="LEFT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)Zone" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
+                    <Dimensions x="140" y="24" />
+                    <Anchor point="LEFT" offsetX="252" />
+                </Label>
+                <Label name="$(parent)Where" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="ECEAF8" wrapMode="ELLIPSIS">
+                    <Dimensions x="300" y="24" />
+                    <Anchor point="LEFT" offsetX="398" />
+                </Label>
+                <Label name="$(parent)Lore" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="ECEAF8" horizontalAlignment="RIGHT">
+                    <Dimensions x="50" y="24" />
+                    <Anchor point="LEFT" offsetX="702" />
+                </Label>
+                <Label name="$(parent)Dug" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="ECEAF8" horizontalAlignment="RIGHT">
+                    <Dimensions x="40" y="24" />
+                    <Anchor point="LEFT" offsetX="758" />
+                </Label>
+                <Label name="$(parent)Type" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
+                    <Dimensions x="170" y="24" />
+                    <Anchor point="LEFT" offsetX="814" />
+                </Label>
+                <Label name="$(parent)Expires" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="ECEAF8" horizontalAlignment="RIGHT">
+                    <Dimensions x="80" y="24" />
+                    <Anchor point="LEFT" offsetX="988" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!-- Column heading: click to sort -->
+        <Button name="FurysQualityOfLifeLeadHead" font="$(ANTIQUE_FONT)|17|soft-shadow-thick" virtual="true">
+            <Dimensions y="24" />
+            <OnMouseExit>FurysQualityOfLife.LeadsHideTip()</OnMouseExit>
+        </Button>
+
+        <TopLevelControl name="FurysQualityOfLifeLeads" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="1100" y="640" />
+            <Anchor point="CENTER" />
+            <OnMoveStop>FurysQualityOfLife.LeadsMoved()</OnMoveStop>
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 1)</OnInitialized>
+                </Backdrop>
+
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="Leads">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
+                </Label>
+
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>FurysQualityOfLife.ToggleLeads()</OnClicked>
+                </Button>
+
+                <!-- Row 1: what to show, which zone, which types to hide -->
+                <Control name="$(parent)Show" inherits="ZO_ComboBox">
+                    <Dimensions x="220" y="28" />
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="60" />
+                </Control>
+                <Control name="$(parent)Zone" inherits="ZO_ComboBox">
+                    <Dimensions x="220" y="28" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Show" relativePoint="TOPRIGHT" offsetX="8" />
+                </Control>
+                <Control name="$(parent)Types" inherits="ZO_ComboBox">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Zone" relativePoint="TOPRIGHT" offsetX="8" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="88" />
+                </Control>
+
+                <!-- Row 2: the three hide switches -->
+                <Button name="$(parent)Obvious" inherits="ZO_CheckButton">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="104" />
+                </Button>
+                <Label name="$(parent)ObviousLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="Hide treasure" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)Obvious" relativePoint="RIGHT" offsetX="6" />
+                    <OnMouseUp>if upInside then FurysQualityOfLife.LeadsToggleBox("Obvious") end</OnMouseUp>
+                </Label>
+                <Button name="$(parent)Lore" inherits="ZO_CheckButton">
+                    <Anchor point="LEFT" relativeTo="$(parent)ObviousLabel" relativePoint="RIGHT" offsetX="24" />
+                </Button>
+                <Label name="$(parent)LoreLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="Hide finished lore" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)Lore" relativePoint="RIGHT" offsetX="6" />
+                    <OnMouseUp>if upInside then FurysQualityOfLife.LeadsToggleBox("Lore") end</OnMouseUp>
+                </Label>
+                <Button name="$(parent)Once" inherits="ZO_CheckButton">
+                    <Anchor point="LEFT" relativeTo="$(parent)LoreLabel" relativePoint="RIGHT" offsetX="24" />
+                </Button>
+                <Label name="$(parent)OnceLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="Hide one-time leads already dug" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)Once" relativePoint="RIGHT" offsetX="6" />
+                    <OnMouseUp>if upInside then FurysQualityOfLife.LeadsToggleBox("Once") end</OnMouseUp>
+                </Label>
+
+                <!-- Column headings (made in Leads.lua) -->
+                <Control name="$(parent)Heads">
+                    <Dimensions y="24" />
+                    <Anchor point="TOPLEFT" offsetX="12" offsetY="134" />
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="134" />
+                </Control>
+
+                <Control name="$(parent)List" inherits="ZO_ScrollList">
+                    <Anchor point="TOPLEFT" offsetX="12" offsetY="162" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-12" offsetY="-38" />
+                </Control>
+
+                <Label name="$(parent)Footer" font="$(ANTIQUE_FONT)|15|soft-shadow-thin" color="8A86B0" wrapMode="ELLIPSIS">
+                    <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-12" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-12" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

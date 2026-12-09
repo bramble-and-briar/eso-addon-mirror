@@ -510,6 +510,8 @@ Curved	Dikey kavis
 Curved layout	Dikey kavis düzeni
 Arc size	Yay boyutu
 Space between arcs	Yaylar arası mesafe
+Swap Magicka & Stamina (Magicka on top)	Magicka ve Stamina'yı yer değiştir (Magicka üstte)
+Curved arcs: places Magicka on the upper right arc and Stamina (with regeneration, dodge and mount markers) on the lower right arc.	Kavisli yaylar: Magicka'yı üst sağ yaya, Stamina'yı (yenilenme, dodge ve binek göstergeleriyle birlikte) alt sağ yaya alır.
 Arc percentage size	Yay yüzde boyutu
 Arc value size	Yay değer boyutu
 Shield opacity	Kalkan opaklığı
@@ -524,7 +526,9 @@ Native	Orijinal
 HUD font	HUD yazı tipi
 HUD outline	HUD konturu
 thick-outline	Kalın kontur
+thick-outline-shadow	Kalın kontur + gölge
 outline	Kontur
+outline-shadow	Kontur + gölge
 thin-outline	İnce kontur
 normal	Normal
 shadow	Gölge
@@ -1094,7 +1098,7 @@ Show sample timers, stacks, buffs, sets and meters while configuring Zera UI.	Ze
 Global default HUD font. Widgets set to 'HUD font' inherit this choice.	Genel varsayılan HUD yazı tipi. 'HUD yazı tipi' seçili bileşenler bunu kullanır.
 Global default text outline. Widgets set to 'HUD outline' inherit this choice.	Genel varsayılan yazı konturu. 'HUD konturu' seçili bileşenler bunu kullanır.
 Restore HUD colors, sizes, positioning and animations. Custom skill tracking rules remain intact.	HUD renklerini, boyutlarını, konumlarını ve animasyonlarını varsayılana döndürür. Özel yetenek takip kuralları korunur.
-Zera UI 1.2.1  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD.	Zera UI 1.2.1  ·  /zera  ·  /zeraset  ·  Görsel boyut, yazı tipi ve renkler HUD Düzenleyici'dedir.
+Zera UI 1.2.15  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD.	Zera UI 1.2.15  ·  /zera  ·  /zeraset  ·  Görsel boyut, yazı tipi ve renkler HUD Düzenleyici'dedir.
 Darken skills whose Magicka or Stamina cost exceeds your current resource.	Magicka veya Stamina maliyeti mevcut kaynağını aşan yetenekleri karartır.
 Darken Blastbones/corpse consumers when ESO reports a corpse is required and none is available.	ESO ceset gerektiğini bildirdiğinde ve uygun ceset olmadığında Blastbones ve ceset tüketen yetenekleri karartır.
 Darken enemy-targeted skills when you have no valid attackable target or are out of range.	Saldırılabilir geçerli bir hedefin olmadığında veya menzil dışındayken düşman hedefli yetenekleri karartır.
@@ -1111,6 +1115,8 @@ Channel bar direction	Kanal çubuğu yönü
 Drain (Right to left)	Boşalan (Sağdan sola)
 Fill (Left to right)	Dolan (Soldan sağa)
 Choose whether channeled abilities (such as Fatecarver) drain down from right to left or fill up from left to right like cast-time skills.	Kanallı yeteneklerin (Fatecarver gibi) sağdan sola boşalmasını veya cast süreli yetenekler gibi soldan sağa dolmasını seç.
+Siphon corpse golden loop	Siphon ceset altın ışığı
+Shows the golden loop on Detonating Siphon whenever a corpse is available (and on Mystic/Shocking Siphon when expired or near expiration). While Detonating Siphon is slotted, Venom/Ricochet Skull never shows a golden loop; with Mystic/Shocking Siphon, Skull is suppressed only while Siphon has corpse priority. Bridges off-bar summon corpses and unconsumed active-bar corpses across bar swaps.	Yerde ceset varken Detonating Siphon'da her zaman (Mystic/Shocking Siphon'da ise süre bittiğinde veya bitime yaklaştığında) dönen altın ışığı gösterir. Detonating Siphon takılıyken Venom/Ricochet Skull hiçbir şekilde altın ışık çıkarmaz; Mystic/Shocking Siphon'da ise yalnızca Siphon öncelikliyken Skull bastırılır. Arka bar çağrı cesetlerini ve tüketilmemiş aktif bar cesetlerini bar değişiminde korur.
 ]=])
 local fragments={
     {"Combat HUD  /  Appearance  /  Tracking",TR["Combat HUD  /  Appearance  /  Tracking"]},

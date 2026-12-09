@@ -155,7 +155,7 @@ local FEATURES = {
     {
         id = "restack", name = "Guild bank restack",
         text = "A Restack button at the guild bank puts part stacks of the same item back together, to free bank slots.",
-        tip = "Each move shows in guild history as a withdrawal and a deposit by you; Bank alerts count a stack put back whole as returned. Items you carry stay yours.\nThe idea comes from Roomba by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes. The code is my own.",
+        tip = "Each move shows in guild history as a withdrawal and a deposit by you; Bank alerts count a stack put back whole as returned. Items you carry stay yours.",
         get = function() return Module("restack").sv.enabled end,
         set = function(on) Module("restack").sv.enabled = on; Module("restack"):Listen() end,
         settings = function() GT.Settings:Open() end,
@@ -514,7 +514,6 @@ function Setup:StepDone()
           tooltip = "Opens the video tutorial in your web browser. The game asks first.",
           func = function() RequestOpenUnsafeURL(VIDEO_URL) end },
         { type = "description", text = "Start here, in the report window's title bar, brings this guide back at any time (also /gt start)." },
-        { type = "description", title = "Thanks", text = "The zone tour (Recruiting) is built from the idea of AutoRecruit by peniku8 and SirNightstorm. The code is my own." },
     }
     return { title = "You're set", note = NOTE_LAST, controls = controls }
 end

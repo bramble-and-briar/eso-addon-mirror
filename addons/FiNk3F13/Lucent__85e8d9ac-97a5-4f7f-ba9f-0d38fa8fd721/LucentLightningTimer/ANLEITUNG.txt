@@ -1,0 +1,71 @@
+Lucent Lightning Timer 0.3.4
+Autor: FiNk3--F13--
+
+EINSTELLUNGEN UEBER LIBHARVENSADDONSETTINGS
+Einstellungen > Erweiterungen (Add-ons) > Lucent Lightning Timer
+Das vorherige eigene Einstellungsfenster und der eigene Eintrag direkt im
+normalen Einstellungsmenue wurden entfernt. Nach dem Update UI neu laden.
+Es wird kein eigenes Einstellungs-HUD und keine eigene Menue-Szene erstellt.
+
+Die Bibliothek LibHarvensAddonSettings muss installiert und aktiviert sein.
+Auf Konsole wird dieselbe Bibliothek im Bethesda-Katalog auch als LibVotans
+angeboten; fuer den Upload gegebenenfalls diese Katalog-Abhaengigkeit waehlen.
+Im ESO-Manifest bleibt der Name LibHarvensAddonSettings bestehen.
+CrutchAlerts, Lucent Citadel Helper und OdySupportIcons sind nicht erforderlich.
+Die Bibliothek ist nicht in diesem Ordner enthalten.
+
+MENUEOPTIONEN
+Anzeige aktivieren: Ein/Aus.
+Groesse von Kreis und Zahl: 50 bis 250 Prozent, Schritte zu 10 Prozent.
+Vorschau starten: 15 Sekunden Kopf-Anzeige beim eigenen Charakter, nur in der
+Zitadelle mit eingeschalteter Anzeige und ohne laufende Mechanik. Bei Erfolg
+kehrt das Spiel aus dem Menue zurueck, damit die Kopf-Anzeige sichtbar ist.
+Standardwerte wiederherstellen: Anzeige Ein und Groesse 100 Prozent.
+Die Werte bleiben kontoweit gespeichert; vorhandene Einstellungen werden uebernommen.
+
+BLITZ-MECHANIK
+Leuchtende Zitadelle (Gebiet 1478), Fluctuating Current (Effekt 214597).
+Transparenter Ring aus ESOs eigener Kreisgrafik mit grosser Zahl exakt in der Mitte.
+Die gesamte Anzeige steht hoeher ueber dem Kopf. Bei groesserer Einstellung wird
+die Position mit angehoben, damit der Ring nicht in den Kopf hineinragt.
+Die Zahl zeigt die Tragezeit: 0, 1, 2 ... Ab 12 Sekunden blinkt sie rot/weiss,
+und der Kreis pulsiert rot. Die Anzeige zaehlt bei weiter aktivem Effekt auch
+ueber 15 Sekunden hinaus; sie ist keine garantierte Restlebenszeit.
+Beim gemeldeten Abnehmen wird die Anzeige des alten Traegers sofort entfernt.
+Der neue Traeger bekommt eine eigene Tragezeit ab seinem Effektbeginn.
+Ein 250-ms-Buffabgleich bereinigt verpasste Verlustmeldungen nach einer kurzen
+Schonzeit von 0,5 Sekunden. Veraltete Buffdaten nach einer gemeldeten Abnahme
+duerfen die alte Anzeige nicht neu erzeugen. Doppelte Meldungen starten nicht neu.
+Overloaded Current (214745) startet keinen Timer. Tod, Porten und Gruppenwechsel
+bereinigen die Markierungen. Die Anzeige ist von den gelieferten Effektdaten abhaengig.
+
+OPTIONALE ALTE CHATBEFEHLE
+/lclight on      Einschalten
+/lclight off     Ausschalten
+/lclight test    Kopf-Vorschau
+/lclight         Zeigt den Pfad zum normalen LibHarvens-Einstellungsmenue an.
+Alle Aktionen stehen auch im LibHarvens-Menue zur Verfuegung.
+
+UPDATE
+Den normalen Ordner LucentLightningTimer auf dem Desktop verwenden.
+Alle Lua-Dateien und das Manifest uebernehmen; Gross-/Kleinschreibung beachten.
+Die alte Datei assets/ring.dds wird nicht mehr verwendet; der Ring ist eine ESO-Grafik.
+PS5: Das offizielle Konsolen-Upload-Verfahren verwenden und die Bibliothek als
+Abhaengigkeit angeben. Ein Upload oder eine Installation auf PS5 wurde nicht vorgenommen.
+Nach Installation des Updates UI neu laden, damit der alte eigene Menue-Eintrag
+nicht mehr in der laufenden Sitzung angezeigt wird.
+
+PRUEFSTATUS
+81 automatisierte Pruefungen bestanden: Timer, eigenstaendiger Kopf-Renderer und
+simulierte ESO-/LibHarvens-API. Geprueft werden unter anderem Uebergaben,
+veraltete Meldungen, Porten, Speichern, Groessenregler, Ein/Aus, Vorschau,
+Standardwerte sowie das Fehlen eigener Menue-Szenen und Hauptmenue-Kategorien.
+Noch kein echter ESO-/PS5-Test. Vor Freigabe den LibHarvens-Menuepfad,
+Lesbarkeit, Kamerabewegung, Groessenregler und echte Blitz-Uebergaben pruefen.
+
+REFERENZEN
+https://www.esoui.com/downloads/info584-LibHarvensAddonsSettings.html
+https://www.esoui.com/downloads/info3897.html
+https://github.com/esoui/esoui
+0.3.3: Ziffern bei gleicher Kreisgroesse von Schriftgroesse 45 auf 60 vergroessert; Fettschrift mit dicker Kontur.
+0.3.4: Zahl direkt am Ring verankert und zur optischen Zentrierung um 6 lokale UI-Einheiten nach unten versetzt. Der Versatz skaliert mit der Groesseneinstellung.

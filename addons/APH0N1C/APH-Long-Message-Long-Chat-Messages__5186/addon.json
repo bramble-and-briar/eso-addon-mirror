@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/APH0N1C/APH-Long-Message-Long-Chat-Messages__5186",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "APH0N1C",
+  "canonical_id": "esoui:5186",
+  "category_id": "55",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5186",
+  "deleted": false,
+  "directories": [
+    "APH-LongMessage"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5186/",
+  "fingerprint": "e996f4db0365f48ab158f67638beddfb2a30661cd50a0e451bcc11104cba4db3",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5186",
+  "source_url": "https://www.esoui.com/downloads/info5186-APHLongMessageLongChatMessages.html",
+  "stats": {
+    "downloads": 1,
+    "favorites": 0,
+    "monthly_downloads": 1
+  },
+  "title": "APH Long Message (Long Chat Messages)",
+  "updated_at": 1796753428000,
+  "version": "2026.12.09.01.04"
+}

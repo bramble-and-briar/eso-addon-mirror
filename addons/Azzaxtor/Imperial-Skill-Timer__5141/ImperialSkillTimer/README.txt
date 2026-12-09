@@ -12,8 +12,10 @@ INSTALLATION
 
 WHAT IT DOES
 ------------
-* When you cast a skill, a bold gold number appears above its slot on the action bar,
-  counting down how long the skill still lasts.
+* When you cast a skill, a bold gold number appears in the middle of its icon on the
+  action bar, counting down how long the skill still lasts (the icon dims slightly so
+  the number is easy to read). Nothing sticks out above the buttons, so the numbers
+  don't overlap your bars. Prefer the old style (number above the slot)? /ist pos above
 * Below 10 seconds it also shows tenths (e.g. 7.4).
 * In the last 3 seconds the number and bar turn a muted orange and pulse softly
   (no harsh blinking).
@@ -70,6 +72,8 @@ Window size (0.5 to 3, saved):
 COMMANDS
 --------
 /ist test             test timers on all slots (to see the look and position)
+/ist pos inside        number on the skill icon, back bar number small above the slot
+/ist pos above         old style: numbers above the slot
 /ist size 20          number size
 /ist offset 10        moves the numbers up (positive) or down (negative)
 /ist back on | off    small number for back bar skills

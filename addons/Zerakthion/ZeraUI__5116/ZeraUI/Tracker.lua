@@ -783,6 +783,7 @@ function T:Bind(slot,index,category,reuse,lockMode,sampledRaw)
     slot.phaseBadge=BUILTIN.phaseBadge[id] or false
     slot.topRightTimer=BUILTIN.topRightTimer[id] or false
     slot.noStackGlow=BUILTIN.noStackGlow[id] or false
+    slot.noStackLoop=BUILTIN.noStackLoop and BUILTIN.noStackLoop[id] or false
     slot.stackReadyAt=BUILTIN.stackReadyAt[id]
     slot.fragProc=BUILTIN.fragProc[id] or false
     slot.noExpiryGlow=BUILTIN.noExpiryGlow[targetEffect] or (targetEffect and self:IsOffBalance(targetEffect,targetEffect==id and abilityName or GetAbilityName and GetAbilityName(targetEffect))) or false
@@ -803,6 +804,9 @@ function T:Bind(slot,index,category,reuse,lockMode,sampledRaw)
     slot.shieldCharges=BUILTIN.shieldCharges[id] and id or nil
     slot.combatTimer=BUILTIN.combatTimers[id] and id or nil
     slot.nwSlot=id and siphonSlot(id,index,category)
+    slot.skullSlot=id and BUILTIN.skullSlots and BUILTIN.skullSlots[id] or false
+    slot.corpseSummon=id and BUILTIN.corpseSummons and BUILTIN.corpseSummons[id] or nil
+    slot.corpseSummonCombatOnly=id and BUILTIN.corpseSummonCombatOnly and BUILTIN.corpseSummonCombatOnly[id] or false
     slot.landslideSlot=WHIPS[id]
     slot.flameSlot=FLAME_WHIPS[id]
     slot.externalCountEffect=EXTERNAL_COUNTS[id]
@@ -816,8 +820,10 @@ function T:Bind(slot,index,category,reuse,lockMode,sampledRaw)
         or slot.deviceParent~=nil or slot.combatTimer~=nil or slot.chargeId==46331 or primary~=nil)
     slot.canProc=slot.readyEffects~=nil or slot.procEffect~=nil or (slot.chain~=nil and slot.chain.trigger=="contingency")
     local customPrimary=slot.customTimer and primary~=nil
+    local knifeUnique=primary~=nil and KNIFE_EFFECTS[primary.effect]==true
     slot.followTargetEligible=id~=nil and not (slot.chain or slot.toggleGroup or slot.deviceParent or slot.combatTimer
         or slot.chargeId or slot.phaseStack or slot.groupBuffCount or slot.sharedEffect or slot.noNativeTimer or slot.focusRequired)
+        and not knifeUnique
         and not (primary and primary.mode=="cast")
         and (slot.timerTargetScope~="self" or customPrimary)
         and (not slot.groundTimer or customPrimary)
@@ -1000,8 +1006,6 @@ function T:OnReticleEffect(_,change,effectSlot,name,_,beginTime,endTime,stackCou
         local game=GetGameTimeSeconds()
         if (type(endTime)=="number" and endTime>0 and old.gameEnd and endTime<old.gameEnd-.05)
             or (old.gameBegin and type(beginTime)=="number" and beginTime>0 and beginTime<old.gameBegin-.05) then return end
-        if KNIFE_EFFECTS[old.id] and old.finish and old.finish>now+300
-            and unitHasEffect("reticleover",old.id,game) then return end
         -- Zero-clock replacement FADED on recast while our debuff is still live
         -- on the reticle: resync from the live snapshot instead of zeroing.
         if isZeroClockRecastFade(old,beginTime,endTime,"reticleover",old.id,now,game,true) then
@@ -1162,40 +1166,17 @@ function T:RefreshReticle(snapshot)
     -- keeps a record (TargetTimer copies the numbers it needs).
     local count,info=GetNumBuffs,GetUnitBuffInfo
     if snapshot then count,info=snapshot:Readers(tag) end
-    local retClean
     for i=1,count(tag) or 0 do
         local name,start,finish,effectSlot,stacks,_,_,kind,abilityType,_,id,_,mine=info(tag,i)
-        -- Traveling Knife debuffs (217358/217353) are unique per target: if
-        -- another player overwrote our active copy and we sweep the reticle
-        -- back onto that same target, preserve our remaining own countdown
-        -- without adopting another player's duration or bleeding onto another enemy.
-        local knifeOwn
-        if not mine and KNIFE_EFFECTS[id] and type(finish)=="number" and finish>game then
-            local realBucket=self.real[id]
-            if realBucket then
-                if retClean==nil then retClean=GetUnitName and unitNameKey(GetUnitName(tag)) or "" end
-                if retClean~="" then
-                    for _,rec in pairs(realBucket) do
-                        if rec.finish>frame and rec.groupName==retClean and (not knifeOwn or rec.finish>knifeOwn.finish) then knifeOwn=rec end
-                    end
-                end
-            end
-        end
         -- A known buff is not a hostile debuff even when cast by us.
-        if (mine or knifeOwn) and (not BUFF_EFFECT_TYPE_BUFF or kind~=BUFF_EFFECT_TYPE_BUFF) and type(finish)=="number" and finish>game and type(id)=="number" then
+        if mine and (not BUFF_EFFECT_TYPE_BUFF or kind~=BUFF_EFFECT_TYPE_BUFF) and type(finish)=="number" and finish>game and type(id)=="number" then
             local r
             if freeN>0 then r=free[freeN]; free[freeN]=nil; freeN=freeN-1 else r={} end
             local lname=reticleName(name)
             r.id=id
-            if knifeOwn then
-                r.finish=knifeOwn.finish; r.duration=knifeOwn.duration
-                r.stacks=knifeOwn.stacks or 0
-                r.gameEnd=knifeOwn.gameEnd; r.gameBegin=knifeOwn.gameBegin; r.gainAt=knifeOwn.gainAt
-            else
-                r.finish=frame+(finish-game)*1000; r.duration=(finish-(tonumber(start) or game))*1000
-                r.stacks=tonumber(stacks) or 0
-                r.gameEnd=finish; r.gameBegin=type(start)=="number" and start>0 and start or nil; r.gainAt=nil
-            end
+            r.finish=frame+(finish-game)*1000; r.duration=(finish-(tonumber(start) or game))*1000
+            r.stacks=tonumber(stacks) or 0
+            r.gameEnd=finish; r.gameBegin=type(start)=="number" and start>0 and start or nil; r.gainAt=nil
             r.damage=ABILITY_TYPE_DAMAGE~=nil and abilityType==ABILITY_TYPE_DAMAGE
             r.lname=lname
             m.bySlot[effectSlot and effectSlot>0 and effectSlot or -i]=r
@@ -1274,7 +1255,7 @@ function T:CanFollowTarget(slot,probe)
     local p=self:Policy(slot)
     if p and (p.timer=="first" or p.timer=="last") then return false end
     local primary=slot.track and slot.track[1]
-    if primary and primary.mode=="cast" then return false end
+    if primary and (primary.mode=="cast" or KNIFE_EFFECTS[primary.effect]) then return false end
     if slot.timerTargetScope=="self" and not (slot.customTimer and primary and primary.mode~="off") then return false end
     if groundTimer(slot) and not (slot.customTimer and primary and primary.mode~="off") then return false end
     if areaProbe(slot) then return probe==true or self.targetLearn[slot.abilityKey]~=nil end
@@ -1569,16 +1550,26 @@ function T:TargetCount(slot,now)
     return cacheTargetCount(self,slot,gen,key,targetId,follow,sharedId,n,minExpiry)
 end
 
-function T:ClearEstimate(effectId)
+function T:ClearEstimate(effectId,fadeNow,fadedGainAt,fadedBegin)
     if not next(self.fallback) then return end
     for key,bucket in pairs(self.fallback) do
-        if bucket[effectId]~=nil then
+        local rec=bucket[effectId]
+        if rec~=nil then
             local entries=self.bindings[key]
             if entries then
                 for _,rule in ipairs(entries) do
                     if rule.effect==effectId and rule.mode=="auto" then
-                        bucket[effectId]=nil
-                        bumpRev(self.fallbackRev,key)
+                        -- A fade from an earlier target/application or within a
+                        -- fresh cast's flight window must not erase a newly cast estimate.
+                        local keep=fadeNow and rec.castAt and (
+                            (fadedGainAt and fadedGainAt<rec.castAt)
+                            or (fadedBegin and fadedBegin>0 and rec.gameCast and fadedBegin<rec.gameCast-.05)
+                            or fadeNow-rec.castAt<1000
+                        )
+                        if not keep then
+                            bucket[effectId]=nil
+                            bumpRev(self.fallbackRev,key)
+                        end
                         break
                     end
                 end
@@ -1986,6 +1977,10 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
     -- Ignore delayed or cross-slot replacement fades for a refreshed effect
     -- before touching its stacks or timer record.
     if change==EFFECT_RESULT_FADED and prior then
+        -- Stampede's sundered ground (38791) is reported by ESO as a debuff on
+        -- the struck unit; target death or recast must not erase the remaining
+        -- ground AoE countdown before its observed expiration.
+        if effectId==38791 and prior.finish and prior.finish>GetFrameTimeMilliseconds() then return end
         if prior.effectSlot and effectSlot and effectSlot>0 and effectSlot~=prior.effectSlot then return end
         if (endTime and endTime~=0 and endTime<prior.gameEnd-.05)
             or (prior.gameBegin and type(beginTime)=="number" and beginTime>0 and beginTime<prior.gameBegin-.05) then return end
@@ -2087,8 +2082,12 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
                 ally=friendlyPlayer and not isSelfTargetEffect(effectId)
             end
             if groupIdentity and not debuff then ally=true end
-            local areaGround=((ABILITY_TYPE_AREAEFFECT and abilityType==ABILITY_TYPE_AREAEFFECT) or effectId==38791)
-                and not groupIdentity and unitTag~="player" and unitTag~="reticleover" or false
+            -- Stampede's sundered ground (38791) is cast directly onto the
+            -- reticle target and flagged as a debuff rather than AREAEFFECT;
+            -- own player-sourced 38791 is always the placed ground AoE.
+            local areaGround=((ABILITY_TYPE_AREAEFFECT and abilityType==ABILITY_TYPE_AREAEFFECT and unitTag~="player" and unitTag~="reticleover")
+                or effectId==38791)
+                and not groupIdentity or false
             if ABILITY_TYPE_AREAEFFECT and abilityType==ABILITY_TYPE_AREAEFFECT and not groupIdentity then ally=false end
             if ally and not groupIdentity and unitTag and unitTag~="" and IsUnitPlayer and DoesUnitExist and DoesUnitExist(unitTag) and not IsUnitPlayer(unitTag) then ally=false end
             if ally and unitTag and unitTag~="" and AreUnitsEqual and AreUnitsEqual("player",unitTag) then ally=false end
@@ -2190,8 +2189,9 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
         end
         if mutated then self.targetRev=(self.targetRev or 0)+1 end
         if mutated or not wasSeen then bumpRev(self.effectRev,effectId) end
-        -- If no matching observed gain, still stop an estimate for a known fade.
-        self:ClearEstimate(effectId)
+        -- If no matching observed gain, still stop an estimate for a known fade,
+        -- unless the fade belongs to an older application or arrives during a fresh cast.
+        self:ClearEstimate(effectId,GetFrameTimeMilliseconds(),prior and prior.gainAt or nil,type(beginTime)=="number" and beginTime or nil)
     end
 end
 
@@ -3100,7 +3100,7 @@ function T:Sync(slots,categories,snapshot)
             -- area damage still needs the duration/name proof from MatchReticle.
             if s and s.abilityKey and not areaProbe(s) then
                 local primary=s.track and s.track[1]
-                if primary and primary.mode~="cast" and primary.mode~="off" and not primary.shared then
+                if primary and primary.mode~="cast" and primary.mode~="off" and not primary.shared and not KNIFE_EFFECTS[primary.effect] then
                     bindFollowEffect(followExact,followListFree,primary.effect,s); bindFollowEffect(followExact,followListFree,primary.followup,s)
                 elseif not primary and (s.timerTargetScope=="enemy" or s.targetEffect~=s.abilityId) then
                     bindFollowEffect(followExact,followListFree,s.targetEffect,s)
@@ -3556,20 +3556,26 @@ function T:OnCast(slot,now)
     if not self.enabled or not entries then return end
     local bucket
     local scan=false
+    local gameNow
     for index,rule in ipairs(entries) do
         local duration=rule.duration*1000
         if rule.castDurationAPI and GetAbilityDuration then duration=positive(GetAbilityDuration(slot.abilityId,nil,"player")) or 0 end
+        local at=rule.mode~="cast" and rule.mode~="off" and self.effectAt and self.effectAt[rule.effect] or nil
+        local recentEffect=at~=nil and now-at>=0 and now-at<=150
         -- Only explicit fixed-duration own casts; observed effect endpoints
         -- already include game-side modifiers and must not be multiplied.
-        if rule.mode~="effect" and rule.mode~="off" and duration>0 then
+        -- Skip creating an auto estimate if our own effect gain already arrived
+        -- just before the slot-use event.
+        if rule.mode~="effect" and rule.mode~="off" and duration>0 and not (rule.mode=="auto" and recentEffect) then
             if not bucket then
                 bucket=self.fallback[key]
                 if not bucket then bucket={}; self.fallback[key]=bucket end
             end
+            if not gameNow then gameNow=GetGameTimeSeconds() end
             local fk=fallbackKey(rule,index)
             local rec=bucket[fk]
-            if rec then rec.finish=now+duration; rec.duration=duration; rec.stacks=0
-            else bucket[fk]={finish=now+duration,duration=duration,stacks=0} end
+            if rec then rec.finish=now+duration; rec.duration=duration; rec.stacks=0; rec.castAt=now; rec.gameCast=gameNow
+            else bucket[fk]={finish=now+duration,duration=duration,stacks=0,castAt=now,gameCast=gameNow} end
             bumpRev(self.fallbackRev,key)
         end
         if rule.placement then
@@ -3582,8 +3588,7 @@ function T:OnCast(slot,now)
         if rule.mode~="cast" and rule.mode~="off" and (not rule.nativeFallback or (not self.effectSeen[rule.effect] and not (ARENA_NATIVE_FALLBACK[rule.effect] and self.nativeFallbackScanned and self.nativeFallbackScanned[rule.effect]))) then
             -- Expect this effect unless our own copy of it was just handled
             -- (the effect event can come just before the slot-use event).
-            local at=self.effectAt and self.effectAt[rule.effect]
-            if not (at and now-at>=0 and now-at<=150) then
+            if not recentEffect then
                 self.recoveryPending=self.recoveryPending or {}
                 self.recoveryPending[rule.effect]=true
                 scan=true
@@ -3729,15 +3734,27 @@ function T:Get(slot,now,index)
             end
         end
     end
+    local bucket=self.fallback[key]
+    local fk=bucket and fallbackKey(rule,idx) or nil
+    local estimated=rule.mode~="effect" and bucket and bucket[fk] or nil
+    if estimated and estimated.finish<=now then
+        bucket[fk]=nil
+        bumpRev(self.fallbackRev,key)
+        c.r4=self.fallbackRev[key] or 0
+        estimated=nil
+    end
     if best then
-        if rule.mode=="auto" then
-            local bucket=self.fallback[key]
-            local fk=bucket and fallbackKey(rule,idx) or nil
-            if bucket and bucket[fk]~=nil then
-                bucket[fk]=nil
-                bumpRev(self.fallbackRev,key)
-                c.r4=self.fallbackRev[key] or 0
-            end
+        local priorReal=estimated~=nil and estimated.castAt~=nil
+            and ((best.gainAt and best.gainAt+150<estimated.castAt)
+                or (not best.gainAt and best.gameBegin and estimated.gameCast and best.gameBegin<estimated.gameCast-.15))
+        if rule.mode=="auto" and KNIFE_EFFECTS[rule.effect] and priorReal and estimated.finish>best.finish then
+            c.kind="hit"; c.finish=estimated.finish; c.duration=estimated.duration; c.stacks=0; c.est=true
+            return estimated.finish-now,estimated.duration,0,true
+        end
+        if rule.mode=="auto" and estimated~=nil and not (priorReal and estimated.finish>best.finish) then
+            bucket[fk]=nil
+            bumpRev(self.fallbackRev,key)
+            c.r4=self.fallbackRev[key] or 0
         end
         c.kind="hit"; c.finish=best.finish; c.duration=best.duration; c.stacks=best.stacks; c.est=false
         return best.finish-now,best.duration,best.stacks,false
@@ -3752,18 +3769,10 @@ function T:Get(slot,now,index)
         -- The engine can report the placed trap before the DOT is applied.
         if rule.nativeFallback then c.kind="nil"; c.finish=nil; return nil end
     end
-    local bucket=self.fallback[key]
-    local fk=bucket and fallbackKey(rule,idx) or nil
-    local estimated=rule.mode~="effect" and bucket and bucket[fk]
-    if estimated and estimated.finish>now then
+    if estimated then
         local isEst=rule.mode~="cast"
         c.kind="hit"; c.finish=estimated.finish; c.duration=estimated.duration; c.stacks=0; c.est=isEst
         return estimated.finish-now,estimated.duration,0,isEst
-    end
-    if bucket and bucket[fk]~=nil then
-        bucket[fk]=nil
-        bumpRev(self.fallbackRev,key)
-        c.r4=self.fallbackRev[key] or 0
     end
     if rule.nativeFallback and not self.effectSeen[rule.effect] then c.kind="nil"; c.finish=nil; return nil end
     c.kind="zero"; c.finish=nil; return 0,0,0,false

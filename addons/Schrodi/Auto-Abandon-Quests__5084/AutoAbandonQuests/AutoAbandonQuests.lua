@@ -197,11 +197,31 @@ end
 
 -- ─── Core logic ───────────────────────────────────────────────────────────────
 
+-- When a quest was last accepted automatically (OnQuestOffered), in frame time ms.
+local lastAutoAcceptMs = -math.huge
+-- Until when the quest conversation should be ended on its next update (see EndConversation).
+local endConversationUntilMs = -math.huge
+local AUTO_ACCEPT_WINDOW_MS = 5000
+local END_WINDOW_MS = 3000
+
+-- The giver only offers another quest on the next interaction, so after an automatically
+-- accepted quest gets abandoned the conversation is ended, like Goodbye (the same call
+-- Lazy Writ Crafter uses after accepting writs). The giver's answer to accepting can still
+-- be on its way and would reopen the conversation, so it's ended again on that update
+-- (HandleChatterOptions) until the conversation is over (OnChatterEnd) or the window runs out.
+local function EndConversation()
+    endConversationUntilMs = GetFrameTimeMilliseconds() + END_WINDOW_MS
+    EndInteraction(INTERACTION_CONVERSATION)
+end
+
 local function Abandon(journalIndex, questName, reason)
     -- Another addon may have removed it already; never abandon whatever sits there now.
     if GetJournalQuestName(journalIndex) ~= questName then return end
     AbandonQuest(journalIndex)
     Print("|cFF5555Abandoned|r " .. Quest(questName) .. (reason and (" - " .. reason) or ""))
+    if GetFrameTimeMilliseconds() - lastAutoAcceptMs < AUTO_ACCEPT_WINDOW_MS then
+        EndConversation()
+    end
 end
 
 -- A wanted quest is announced only with "Show accepted quests" on. An unwanted one that
@@ -345,18 +365,22 @@ local function PickOption(i, optionText)
 end
 
 -- NPCs show a chatter menu first. Turn in a finished quest if there is one (skip dialogue
--- zones only), otherwise ask for a new quest. Each option is picked once per conversation,
--- so a dialog the player has to answer (or backed out of) never loops.
+-- zones and the automatic quest givers), otherwise ask for a new quest. Each option is picked
+-- once per conversation, so a dialog the player has to answer (or backed out of) never loops.
 local function HandleChatterOptions(optionCount)
+    if GetFrameTimeMilliseconds() <= endConversationUntilMs then
+        EndInteraction(INTERACTION_CONVERSATION)
+        return
+    end
     local mode = GetAutoAcceptMode()
-    local skipZone = not IsShiftKeyDown() and IsSkipDialogueZone()
-    if not mode and not skipZone then return end
+    local turnIn = not IsShiftKeyDown() and (IsSkipDialogueZone() or mode ~= nil)
+    if not mode and not turnIn then return end
 
     local bestowal, bestowalText
     for i = 1, optionCount do
         local optionText, optionType = GetChatterOption(i)
         if not pickedOptions[optionText] then
-            if skipZone and optionType == CHATTER_START_COMPLETE_QUEST then
+            if turnIn and optionType == CHATTER_START_COMPLETE_QUEST then
                 PickOption(i, optionText)
                 return
             elseif mode and optionType == CHATTER_START_NEW_QUEST_BESTOWAL and not bestowal then
@@ -382,6 +406,7 @@ local function OnQuestOffered()
     -- Grand Warlords: leave anything that isn't an Elder Scroll mission to the player.
     if mode == "scroll" and not (GetOfferedQuestInfo() or ""):find("Elder Scroll") then return end
     autoAccepts = autoAccepts + 1
+    lastAutoAcceptMs = GetFrameTimeMilliseconds()
     AcceptOfferedQuest()
 end
 
@@ -395,9 +420,15 @@ local function WouldRewardExceedCap(journalIndex)
     return false
 end
 
--- Turn-in window: finish repeatable quests (dailies) right away in skip dialogue zones.
+-- Turn-in window: finish repeatable quests (dailies) right away in skip dialogue zones and at
+-- the automatic quest givers (at the Grand Warlords only Elder Scroll missions).
 local function OnQuestCompleteDialog(_, journalIndex)
-    if IsShiftKeyDown() or not IsSkipDialogueZone() then return end
+    if IsShiftKeyDown() then return end
+    if not IsSkipDialogueZone() then
+        local mode = GetAutoAcceptMode()
+        if not mode then return end
+        if mode == "scroll" and not GetJournalQuestName(journalIndex):find(SCROLL_QUEST_PATTERN) then return end
+    end
     if GetJournalQuestRepeatType(journalIndex) == QUEST_REPEAT_NOT_REPEATABLE then return end
     if WouldRewardExceedCap(journalIndex) then
         Print("Not turning in " .. Quest(GetJournalQuestName(journalIndex)) .. " automatically - a reward would go over your currency cap.")
@@ -408,6 +439,7 @@ end
 
 local function OnChatterEnd()
     autoAccepts = 0
+    endConversationUntilMs = -math.huge
     pickedOptions = {}
 end
 
@@ -454,7 +486,7 @@ local function BuildSettingsPanel()
         name = TITLE,
         displayName = TITLE,
         author = "Schrodi",
-        version = "1.5",
+        version = "1.5.1",
         registerForRefresh = true,
     })
 
@@ -485,7 +517,8 @@ local function BuildSettingsPanel()
             tooltip = "Accepts the quest as soon as you open the Marked for Death ledger, talk to Battlemaster "
                 .. "Rivyn, or use the Bounty / Conquest Missions board, so you only press the interact key. "
                 .. "With Elder Scroll Missions on, the same goes for Elder Scroll missions from your Grand Warlord "
-                .. "(his other quests are left to you).\n\n"
+                .. "(his other quests are left to you). Finished daily quests are turned in there the same way, "
+                .. "unless a reward would go over a currency cap.\n\n"
                 .. "Unwanted quests are still abandoned right after; interact again to get another one. "
                 .. "Hold |cFFCC44Shift|r while interacting to read the offer and decide yourself.",
             default = defaults.autoAccept,

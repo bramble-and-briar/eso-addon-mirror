@@ -1,0 +1,10 @@
+## Title: TAT - Tiny Achievement Tracker
+## Description: Tiny, movable tracker for up to 10 achievements with a translucent HUD.
+## Author: alinayan
+## Version: 0.1.10
+## APIVersion: 101050 101051
+## OptionalDependsOn: LibAddonMenu-2.0
+## SavedVariables: TAT_SavedVariables TAT_AccountSavedVariables
+Localization\en.lua
+Localization\$(language).lua
+TAT.lua

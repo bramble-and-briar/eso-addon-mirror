@@ -1,11 +1,13 @@
 ## Title: |c9CD04CCharacter Bound Item Hider|r
-## AddOnVersion: 26101801
-## Version: 2026.10.18.01.41
+## AddOnVersion: 26120901
+## Version: 2026.12.09.01.04
 ## Author: |ca500f3A|r|cb400e6P|r|cc300daH|r|cd200cdO|r|ce100c1NlC|r
 ## APIVersion: 101051 101052
 ## Description: |cfa9c1bHides character-bound items on the Deposit tab of the bank and house storage chests, where they can never go. Works with keyboard and console.|r
+## OptionalDependsOn: LibAPH
 
 CharacterBoundItemHider.lua
+BuildHash.lua
 
 ; This Add-on is not created by, affiliated with or sponsored by ZeniMax
 ; Media Inc. or its affiliates. The Elder Scrolls® and related logos are

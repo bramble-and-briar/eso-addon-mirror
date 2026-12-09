@@ -2,11 +2,21 @@
 
 This addon's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game on my own characters before it goes up, and I maintain it. Please report any problem in the comments.
 
+**Keyboard and mouse:** made for the keyboard and mouse interface. It is not built or tested for gamepad mode. The Major and Minor buff lines of fight details and the set cooldowns of the Qualification test read English names, so they need the English game client.
+
 Requires: LibAddonMenu-2.0. In Minion, search for LibAddonMenu-2.0 (Minion 3 does not install libraries for you).
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.08.01 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
 
 **Video tutorial:** new to Tank Tools? See how everything works in my video. [Watch it on YouTube](https://youtube.com/live/JoKIYP2f_t8).
+
+**Guided setup: Start here.** You don't need to read this whole page to get going. On a new install, the Start here guide opens with the tank page the first time and takes you through setup in 6 short steps, one at a time. You can go Back, Next or Skip at any point.
+
+- The switches in the guide are the real ones. What you set there is set.
+- Nothing turns on by itself. A few switches are tagged (suggested) as a good first setup, but each one is your own click.
+- The steps: the crosshair warning, the taunt list, the tank meter (with a Move them switch to place things on screen), the fight numbers and the Battle Box, and what your screen is telling you.
+- The last step lists what you turned on and links the video tutorial. Move them turns itself off when the guide closes.
+- Already using it? Click **Start here** on the tank page, or type `/ftank start`.
 
 Tools for tanks. Everything starts turned off.
 
@@ -24,8 +34,6 @@ Tools for tanks. Everything starts turned off.
 
 Type /ftank in game for the tank page. The first time, a short Start here guide opens with it and walks you through the first setup with the real switches in it; /ftank start brings it back, and /ftank guide opens the page on what each feature does.
 
-## Credits
-
-The ideas come from these addons, with thanks to their authors: Branddi's Taunt Helper by Branddi, Dryzler's Taunt Helper by dryzler, Meterskull by bibik92 and Resist-O-Meter by Complicative, and Combat Metrics by Solinur (saving your fights, the fight details, and counting roll dodges from your stamina the way its LibCombat does). Tank Tools is written from scratch: no code, art or data was copied from them.
+## License
 
 License: PolyForm Noncommercial 1.0.0.

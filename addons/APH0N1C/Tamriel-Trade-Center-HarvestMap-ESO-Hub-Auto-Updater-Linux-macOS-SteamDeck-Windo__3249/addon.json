@@ -8,8 +8,8 @@
   "category_id": "159",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:3249",
@@ -21,7 +21,7 @@
     " ESOUI Auto-Updater"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3249/",
-  "fingerprint": "d68cb906a80397c4d3f6671c85bfb0ad8fec08a175a0850c6d3809a503772dc2",
+  "fingerprint": "8f6fa60404af4af9cd0111767e58960a6801f3f63047f0d258d07dada1ebe2e4",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw15289.png",
     "https://cdn-eso.mmoui.com/preview/pvw17670.png",
@@ -51,11 +51,11 @@
   "source_id": "3249",
   "source_url": "https://www.esoui.com/downloads/info3249-TamrielTradeCenterHarvestMapESO-HubAuto-UpdaterLinuxmacOSSteamDeckWindows.html",
   "stats": {
-    "downloads": 37159,
-    "favorites": 45,
-    "monthly_downloads": 845
+    "downloads": 39563,
+    "favorites": 48,
+    "monthly_downloads": 1050
   },
   "title": "Tamriel Trade Center, HarvestMap & ESO-Hub Auto-Updater (Linux, macOS, SteamDeck, & Windows)",
-  "updated_at": 1791116833000,
-  "version": "2026.10.04.19.22"
+  "updated_at": 1796755208000,
+  "version": "2026.11.17.06.11"
 }

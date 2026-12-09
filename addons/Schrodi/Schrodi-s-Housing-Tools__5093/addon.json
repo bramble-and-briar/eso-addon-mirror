@@ -22,7 +22,7 @@
     "SchrodisHousingTools"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5093/",
-  "fingerprint": "32e0af8c82d562ba630a241ce747336c6105dd89dc00b1b5cf97e08e45dc836e",
+  "fingerprint": "9f9fdbab5e2e9dd4d379a0cb99372d1bba8bdfb86f1cbfbaf2adf094e07ac558",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18685.png",
     "https://cdn-eso.mmoui.com/preview/pvw18686.png"
@@ -33,11 +33,11 @@
   "source_id": "5093",
   "source_url": "https://www.esoui.com/downloads/info5093-SchrodisHousingTools.html",
   "stats": {
-    "downloads": 35,
+    "downloads": 66,
     "favorites": 0,
-    "monthly_downloads": 25
+    "monthly_downloads": 64
   },
   "title": "Schrodi's Housing Tools",
-  "updated_at": 1795476095000,
-  "version": "2.1.1"
+  "updated_at": 1796832051000,
+  "version": "2.2.0"
 }

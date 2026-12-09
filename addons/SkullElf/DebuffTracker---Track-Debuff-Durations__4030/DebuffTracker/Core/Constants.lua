@@ -416,6 +416,7 @@ C.CONDITION_PROPS = {
     { "shield", L("Damage shield on the unit (health bars)"), "number" },
     { "trauma", L("Trauma on the unit (health bars)"), "number" },
     { "noHeal", L("Can't be healed (health bars)"), "bool" },
+    { "invulnerable", L("Invulnerable (health bars)"), "bool" },
     { "inCombat", L("I'm in combat"), "bool" },
     { "unitName", L("Unit name contains"), "text" },
     { "name", L("Effect name contains"), "text" },

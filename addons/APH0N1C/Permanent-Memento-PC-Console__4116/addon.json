@@ -8,8 +8,8 @@
   "category_id": "27",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4116",
@@ -18,7 +18,7 @@
     "PermMemento"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4116/",
-  "fingerprint": "2bd0989769667d97ad6b388735b1705a72ea0dfc277975d8d9c812162ed1e09a",
+  "fingerprint": "743de85304de331cca171445b67401fa1fee492038b08a35cc2b4c52acaeeef1",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17750.png",
     "https://cdn-eso.mmoui.com/preview/pvw17751.png",
@@ -36,11 +36,11 @@
   "source_id": "4116",
   "source_url": "https://www.esoui.com/downloads/info4116-PermanentMementoPCConsole.html",
   "stats": {
-    "downloads": 4573,
-    "favorites": 9,
-    "monthly_downloads": 202
+    "downloads": 4828,
+    "favorites": 10,
+    "monthly_downloads": 120
   },
   "title": "Permanent Memento (PC & Console)",
-  "updated_at": 1792261030000,
-  "version": "2026.10.18.01.41"
+  "updated_at": 1796754465000,
+  "version": "2026.12.09.01.04"
 }

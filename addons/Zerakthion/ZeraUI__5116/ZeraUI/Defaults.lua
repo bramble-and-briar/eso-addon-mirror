@@ -41,7 +41,7 @@ function ZeraUI.AttachDefaults(A,UI)
         scale=1,x=0,y=-70,skillSize=64,gapX=4,gapY=7,gridX=0,gridY=-17,
         inactiveDesaturation=.9,inactiveAlpha=1,showArrow=true,arrowStyle="Classic",activeBarPosition="Default",hideInactiveIdle=false,showFill=true,swapFade=true,
         showUnavailable=true,darkenResource=true,darkenCorpse=true,darkenTarget=true,unavailableTint=.35,unavailableAlpha=.9,
-        timerSize=30,stackSize=19,stackBadge=true,extraSize=16,extraLeftSize=15,extraRightSize=15,cornerBadgeSize=16,keySize=14,fontStyle="thick-outline",fontFace="Rajdhani Bold",
+        timerSize=30,stackSize=19,stackBadge=true,extraSize=16,extraLeftSize=15,extraRightSize=15,cornerBadgeSize=16,keySize=14,fontStyle="thick-outline-shadow",fontFace="Rajdhani Bold",
         extraLeftX=-5,extraLeftY=0,extraRightX=4,extraRightY=0,
         warningColors=true,soonSeconds=3,lastSeconds=1,decimalSeconds=3,
         normalColor={1,1,1,1},soonColor={1,.68,.12,1},lastColor={1,.16,.12,1},
@@ -65,12 +65,12 @@ function ZeraUI.AttachDefaults(A,UI)
         toggleGlow=true,toggleGlowStrength=1,overloadStyle="Classic",
         togglePulse=true,togglePulsePeriod=1000,togglePulseColor={.30,.78,1,1},
         expiryLoop=true,stackLoop=true,loopSeconds=1,loopAfterSeconds=1,loopStacks=3,loopPeriod=1150,loopInactive=true,
-        showNothingWasted=true,nwWarning=true,nwWarnSeconds=2,
+        showNothingWasted=true,nwWarning=true,nwWarnSeconds=2,siphonCorpseLoop=true,
         showVampirePassive=true,arcanistPassiveMode="Fatecarver",
         attrEnabled=true,attrMode="Custom",attrTrauma=true,attrNoHealing=true,attrUpdateRate="Every change",attrLayout="Pyramid",attrCustomSkin=true,attrSplit=false,attrWidth=237,attrScale=1,attrGap=2,attrCleanGlow=true,
-        attrTextSize=20,attrTextOffsetY=0,attrFont="HUD font",attrOutline="thick-outline",attrFormat="Short",attrPercent=true,attrLowWarning=true,attrShieldValue=true,
+        attrTextSize=20,attrTextOffsetY=0,attrFont="HUD font",attrOutline="thick-outline-shadow",attrFormat="Short",attrPercent=true,attrLowWarning=true,attrShieldValue=true,
         attrX=0,attrY=264,attrHealthX=0,attrHealthY=0,attrMagickaX=0,attrMagickaY=0,attrStaminaX=0,attrStaminaY=0,
-        curvedX=0,curvedY=0,curvedScale=1,curvedGap=400,curvedPercentSize=15,curvedValueSize=11,curvedShieldAlpha=.95,
+        curvedX=0,curvedY=0,curvedScale=1,curvedGap=400,curvedSwapResources=false,curvedPercentSize=15,curvedValueSize=11,curvedShieldAlpha=.95,
         moveTogether=false,editSnap=5,editShowGrid=false,editAxis="Free",playerInteractionX=0,playerInteractionY=0,instanceKickX=0,instanceKickY=0,reticleInteractX=0,reticleInteractY=0,tutorialTipX=0,tutorialTipY=0,interactWindowX=0,interactWindowY=0,passiveX=0,passiveY=0,passiveTimerSize=0,
     }
     -- Each unit uses one scan, but has two independently configured widgets.
@@ -86,7 +86,7 @@ function ZeraUI.AttachDefaults(A,UI)
 
     -- Defaults for the settings menu's per-control reset. Appearance defaults
     -- take priority over the original saved-variable seed values.
-    local BASE_SETTINGS={enabled=true,replaceNative=true,animations=true,expiryGlow=true,scale=1,x=0,y=-70,timerSize=30,fontStyle="thick-outline",warningColors=true,showHotkeys=true,showStacks=true,showQuickslot=true,showSynergy=true,showGCD=true}
+    local BASE_SETTINGS={enabled=true,replaceNative=true,animations=true,expiryGlow=true,scale=1,x=0,y=-70,timerSize=30,fontStyle="thick-outline-shadow",warningColors=true,showHotkeys=true,showStacks=true,showQuickslot=true,showSynergy=true,showGCD=true}
     -- The set filter and per-set settings are saved choices, not visuals.
     local RESET_KEEPS={setCooldownFilterMode=true,setCooldownFilter=true,setCooldownOverrides=true}
     -- Widget offsets from TOPRIGHT were authored in a 1920 x 1080 GuiRoot.

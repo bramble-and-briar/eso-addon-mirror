@@ -1707,6 +1707,26 @@ group invite=グループ招待
 group invites=グループ招待
 random vet dungeons=ランダムベテランダンジョン
 random normal dungeons=ランダムノーマルダンジョン
+vet clear=ベテランクリア
+vet clears=ベテランクリア
+normal clear=ノーマルクリア
+hm clear=ハードモードクリア
+hard mode clear=ハードモードクリア
+ad on=アドオン
+ad ons=アドオン
+dawnprism=ドーンプリズム
+dawnprisms=ドーンプリズム
+dawnprism key=ドーンプリズムの鍵
+silver shards=銀の矢
+silver bolts=銀の矢
+weapon dmg=武器ダメージ
+spell dmg=呪文ダメージ
+stacking glitch=重ねがけ不具合
+stacking glitch thing=重ねがけ不具合
+naj=ナジ・カルディーシュ
+naj caldeesh=ナジ・カルディーシュ
+nnaj=ノーマル・ナジ・カルディーシュ
+vnaj=ベテラン・ナジ・カルディーシュ
 ]])
 
 D("x", [[

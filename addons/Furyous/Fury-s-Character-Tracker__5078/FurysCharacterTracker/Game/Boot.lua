@@ -179,7 +179,7 @@ local function OnAddOnLoaded(_, addonName)
         end
     end)
     CT.Settings:Build()
-    SLASH_COMMANDS["/fct"] = Slash
+    CT.Theme.Slash(Slash, "/furyct", "/fct")   -- 2026.12.08.01: /fct only when it is free
 end
 
 local function OnPlayerActivated()

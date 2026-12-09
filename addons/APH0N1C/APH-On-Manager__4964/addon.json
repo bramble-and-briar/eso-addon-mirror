@@ -8,8 +8,8 @@
   "category_id": "159",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4964",
@@ -18,18 +18,18 @@
     "APH-OnManager"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4964/",
-  "fingerprint": "b8d992bb09db6f59b1940570ce568dea49d54a7986dc143bc24668fbc0e746c2",
+  "fingerprint": "26df67d63b7ca7dbfec609aa18c5d83c28e5f37b927a5ed322f6a678f8511c4b",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18049.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18050.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18051.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18052.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18053.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18054.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18055.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18056.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18057.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18058.png"
+    "https://cdn-eso.mmoui.com/preview/pvw18073.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18066.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18072.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18071.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18070.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18069.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18068.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18067.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18065.png",
+    "https://cdn-eso.mmoui.com/preview/pvw18064.png"
   ],
   "platform": "pc",
   "published": true,
@@ -37,11 +37,11 @@
   "source_id": "4964",
   "source_url": "https://www.esoui.com/downloads/info4964-APH-OnManager.html",
   "stats": {
-    "downloads": 15,
-    "favorites": 0,
-    "monthly_downloads": 6
+    "downloads": 183,
+    "favorites": 1,
+    "monthly_downloads": 75
   },
   "title": "APH-On Manager",
-  "updated_at": 1792264228000,
-  "version": "2026.10.18.01.41"
+  "updated_at": 1796753527000,
+  "version": "2026.12.09.01.04"
 }

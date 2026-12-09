@@ -6,10 +6,12 @@
 -- names, so it works in every game language. Random dungeon entries stay at the top, as they
 -- are now. With the switch off again, the game's own order comes back.
 -- A second switch shows dungeons that come with a DLC or chapter in gold.
+-- A third (2026.12.08.15) adds "(daily)" after today's three pledges (Pledges.lua).
 
 local QOL = FurysQualityOfLife
 
 local GOLD = "|cF2C94C"
+local DAILY = "|c66B2FF"   -- light blue; the word "(daily)" carries it, not the color
 local ACTIVITY_TYPES = { LFG_ACTIVITY_DUNGEON, LFG_ACTIVITY_MASTER_DUNGEON }
 
 local gameOrder = {}     -- activityType -> the game's own list order, kept to put it back
@@ -66,9 +68,19 @@ local function WrapRows()
     local gameSetup = info.setupFunction
     info.setupFunction = function(node, control, data, open)
         gameSetup(node, control, data, open)
-        if QOL.SV().dungeonDlcGold and data.IsLocked and not data:IsLocked() and IsDlc(data) then
-            control.text:SetText(GOLD .. data:GetNameKeyboard() .. "|r")
+        if not data.IsLocked then return end
+        local sv = QOL.SV()
+        local text = data:GetNameKeyboard()
+        local changed = false
+        if sv.dungeonDlcGold and not data:IsLocked() and IsDlc(data) then
+            text = GOLD .. text .. "|r"
+            changed = true
         end
+        if sv.dungeonDaily and data.GetZoneId and QOL.IsTodaysPledge(data) then
+            text = text .. " " .. DAILY .. "(daily)|r"
+            changed = true
+        end
+        if changed then control.text:SetText(text) end
     end
 end
 
@@ -81,12 +93,12 @@ end
 function QOL.RefreshDungeons()
     local sv = QOL.SV()
     if sv.dungeonSort or next(gameOrder) then ApplyOrder() end
-    if sv.dungeonDlcGold then WrapRows() end
+    if sv.dungeonDlcGold or sv.dungeonDaily then WrapRows() end
     RefreshView()
 end
 
 function QOL.InitDungeons()
     local sv = QOL.SV()
     if sv.dungeonSort then ApplyOrder() end
-    if sv.dungeonDlcGold then WrapRows() end
+    if sv.dungeonDlcGold or sv.dungeonDaily then WrapRows() end
 end

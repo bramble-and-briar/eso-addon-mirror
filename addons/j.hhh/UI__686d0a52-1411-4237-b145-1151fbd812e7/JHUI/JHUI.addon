@@ -1,0 +1,46 @@
+## Title: JH UI
+## Description: Combat reticle, HUD editor and attribute bars
+## Author: Satuve, j.hhh
+## Version: 1.0.14
+## SavedVariables: MyUIReticleVars MyUIMoverVars OffBalanceTrackerVariables AltBossBarSavedVariables AltGroupFramesSavedVariables PenTest_Save
+## OptionalDependsOn: LibAddonMenu-2.0 LibStub LibGamepad CrutchAlerts
+## APIVersion: 101050 101051
+
+; My UI is a modified adaptation of Bandits User Interface.
+;
+; Permission is hereby granted, free of charge, to any person obtaining a copy
+; of this software and associated documentation files (the "Software"), to deal
+; in the Software without restriction, including without limitation the rights
+; to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+; copies of the Software, and to permit persons to whom the Software is
+; furnished to do so, subject to the following conditions:
+;
+; The above copyright notice and this permission notice shall be included in
+; all copies or substantial portions of the Software.
+;
+; THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+Bootstrap.lua
+Editor.lua
+AttributeWidth.lua
+CompassWidth.lua
+ChatLayout.lua
+NPCInteraction.lua
+TargetWidth.lua
+Values.lua
+OBT_Global.lua
+OBT_Menu.lua
+OBT_Display.lua
+OBT_Functions.lua
+OBT_Initialize.lua
+AltGroupFrames.lua
+AltGroupFramesSettings.lua
+AltGroupFramesBuffs.lua
+AltGroupFrames.xml
+MOR_AltBossBar.lua
+MOR_AltBossBar.xml
+PenTest_en.lua
+PenTest.lua
+PenTest.xml
+Initialize.lua
+JHUI.lua

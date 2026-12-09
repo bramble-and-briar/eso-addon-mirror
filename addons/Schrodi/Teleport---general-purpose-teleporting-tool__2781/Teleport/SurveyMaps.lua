@@ -96,9 +96,9 @@ end
 -------------------------------------------------------------------------------
 -- Map positions (LibTreasure)
 
--- Best wayshrine / house / walking option for the maps of one zone. Nil if
+-- Best wayshrine / walking option for the maps of one zone. Nil if
 -- LibTreasure doesn't know where any of them are.
-local function planForZone(zone, includeHouses)
+local function planForZone(zone)
     local byMapId = {}
     for _, map in ipairs(zone.maps) do
         if map.data then
@@ -112,7 +112,7 @@ local function planForZone(zone, includeHouses)
     Teleport.Helpers:pushMap()
     for mapId, targets in pairs(byMapId) do
         if SetMapToMapId(mapId) ~= SET_MAP_RESULT_FAILED then
-            table.insert(plans, Teleport.Nodes:planOnCurrentMap(targets, includeHouses))
+            table.insert(plans, Teleport.Nodes:planOnCurrentMap(targets))
         end
     end
     Teleport.Helpers:popMap()
@@ -121,20 +121,12 @@ local function planForZone(zone, includeHouses)
 end
 
 local function walkMessage(plan, atWayshrine)
-    local spot = Teleport.Nodes:bestSpot(plan)
-    local suffix
-    if atWayshrine and not (spot and spot.isHouse) then
-        suffix = " - this is the closest wayshrine."
-    elseif plan.house then
-        suffix = " - closer than any wayshrine or house of yours."
-    else
-        suffix = " - closer than any wayshrine."
-    end
+    local suffix = atWayshrine and " - this is the closest wayshrine." or " - closer than any wayshrine."
     info(plan.walkTarget.map.link .. " is " .. Teleport.Helpers:formatMeters(plan.walkDistance) .. " away" .. suffix)
 end
 
-local function travelToSpot(zone, spot, target)
-    return Teleport.Nodes:travelToSpot(spot, " " .. describeZone(zone, target.map))
+local function travelToWayshrine(zone, plan)
+    return Teleport.Nodes:travelTo(plan.node.index, " " .. describeZone(zone, plan.nodeTarget.map))
 end
 
 local function jumpToPlayer(zone, player)
@@ -168,17 +160,13 @@ local function travel(mode)
         canPay = false
     end
 
-    -- jumping outside your own house is free, so a house near a map is as good
-    -- as a wayshrine you're standing at (needs LibTreasure to know what's near)
-    local useHouses = LibTreasure ~= nil and CanJumpToHouseFromCurrentLocation()
-
     local currentZoneId = Teleport.Zones:getPlayerZoneId()
     local zones = groupByZone(maps, currentZoneId) -- current zone first
 
     local plans = {}
     local function getPlan(zone)
         if plans[zone] == nil then
-            plans[zone] = planForZone(zone, useHouses) or false
+            plans[zone] = planForZone(zone) or false
         end
         return plans[zone] or nil
     end
@@ -191,12 +179,12 @@ local function travel(mode)
         end
     end
 
-    -- paid only / at a wayshrine: the closest wayshrine or house, current zone first
+    -- paid only / at a wayshrine: the closest wayshrine, current zone first
     if mode == MODE_PAID then
         for _, zone in ipairs(zones) do
-            local spot, target = Teleport.Nodes:bestSpot(getPlan(zone))
-            if spot then
-                return travelToSpot(zone, spot, target)
+            local plan = getPlan(zone)
+            if plan and plan.node then
+                return travelToWayshrine(zone, plan)
             end
             info("Skipping " .. describeZone(zone) .. ": " .. (getPlan(zone) and "No known wayshrines in that zone." or "Unknown map location."))
         end
@@ -216,34 +204,22 @@ local function travel(mode)
         end
     end
 
-    -- 2. still free: outside of a house of yours near a map, current zone first
-    if useHouses then
-        for _, zone in ipairs(zones) do
-            local plan = getPlan(zone)
-            -- a house that's farther than running there from where you stand isn't worth it
-            if plan and plan.house and not (plan.walkDistance
-                and plan.walkDistance <= plan.houseDistance + Teleport.Nodes.WALK_MARGIN_METERS) then
-                return travelToSpot(zone, plan.house, plan.houseTarget)
-            end
-        end
-    end
-
     local names = {}
     for _, zone in ipairs(zones) do
         table.insert(names, color(GetZoneNameById(zone.zoneId), C.SURVEY))
     end
-    local msg = "No players" .. (useHouses and " or houses of yours near maps" or "") .. " in the following zones: " .. table.concat(names, ", ")
+    local msg = "No players in the following zones: " .. table.concat(names, ", ")
     if not canPay then
         info(msg)
         return
     end
     info(msg .. ". Falling back to paid teleport.")
 
-    -- 3. paid: wayshrines, current zone first
+    -- 2. paid: wayshrines, current zone first
     for _, zone in ipairs(zones) do
         local plan = getPlan(zone)
         if plan and plan.node then
-            return travelToSpot(zone, plan.node, plan.nodeTarget)
+            return travelToWayshrine(zone, plan)
         end
         info("Skipping " .. describeZone(zone) .. ": " .. (plan and "No known wayshrines in that zone." or "Unknown map location."))
     end

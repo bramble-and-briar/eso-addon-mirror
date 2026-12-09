@@ -638,6 +638,30 @@ function Trades.ItemAt(place)
     return StoreUtils.ReadItem(store and store.items[place])
 end
 
+---How many units of an item he holds now, all the stores the game counts together (GetItemLinkStacks: backpack, bank,
+---craft bag, house banks, furniture vault, vengeance bag; ESOUIDocumentation's signature, as the game's own tooltip
+---reads it, itemtooltips.lua:219), for MatchUtils.Match's `held` (gsl-trades2). Only for a stackable item
+---(IsItemLinkStackable) whose key names it whole (the link made from it gives the key back): a set piece's key stands
+---for every trait and level, so its count would be some of them; nil there and wherever the game cannot say, and the
+---matching then writes nothing off. Asked only for an item with units bought and not sold, once a reading.
+---@param key string
+---@return integer|nil
+function Trades.HeldOf(key)
+    if type(key) ~= "string" or type(GetItemLinkStacks) ~= "function" or type(IsItemLinkStackable) ~= "function" then
+        return nil
+    end
+    local link = StoreUtils.LinkOfKey(key)
+    if not link or StoreUtils.KeyOfLink(link) ~= key or not IsItemLinkStackable(link) then
+        return nil
+    end
+    local backpack, bank, craftBag, houseBanks, vault, vengeance = GetItemLinkStacks(link)
+    if tonumber(backpack) == nil then
+        return nil
+    end
+    return (tonumber(backpack) or 0) + (tonumber(bank) or 0) + (tonumber(craftBag) or 0) + (tonumber(houseBanks) or 0)
+        + (tonumber(vault) or 0) + (tonumber(vengeance) or 0)
+end
+
 ---@param place integer
 ---@return integer|nil guildId
 ---@return string name
@@ -767,8 +791,8 @@ function Trades.Prune(now)
     if dropped.bought + dropped.sold > 0 then
         Changed()
     end
-    GSL.Log("trades: daily pass: %d purchase(s) and %d own sale(s) past %d days, %d purchase(s) and %d own sale(s) past the %d kept a kind dropped; %d item place(s) and %d guild place(s) freed; %d block(s) packed anew; %d purchase(s) and %d own sale(s) kept",
-        aged.bought, aged.sold, TradesUtils.KEEP_DAYS, capped.bought, capped.sold, TradesUtils.MAX_RECORDS, itemsFreed, guildsFreed, packed, store.bought.n, store.sold.n)
+    GSL.Log("trades: daily pass: %d purchase(s) and %d own sale(s) past %s, %d purchase(s) and %d own sale(s) past the %d kept a kind dropped; %d item place(s) and %d guild place(s) freed; %d block(s) packed anew; %d purchase(s) and %d own sale(s) kept",
+        aged.bought, aged.sold, GSL.QueryUtils.Span(TradesUtils.KEEP_DAYS * 86400), capped.bought, capped.sold, TradesUtils.MAX_RECORDS, itemsFreed, guildsFreed, packed, store.bought.n, store.sold.n)
     return dropped
 end
 
@@ -781,3 +805,8 @@ function Trades.StateText()
 end
 
 GSL.Trades = Trades
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("TradesActions")
+end

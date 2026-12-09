@@ -268,8 +268,10 @@ end
 ---@param item integer
 ---@param now integer
 ---@param tscAverage number|nil
+---@param aside string|nil TooltipUtils.MISMATCH where TSC's figure is no price of this item (a companion's piece's Item Avg,
+---Tooltip.TscShown): the line says "(mismatch)" in place of how the guilds' average stands against it (gsl-tsc)
 ---@return string
-function TooltipUtils.ItemDetails(totals, item, now, tscAverage)
+function TooltipUtils.ItemDetails(totals, item, now, tscAverage, aside)
     local count, units, gold = totals.count[item] or 0, totals.units[item] or 0, totals.gold[item] or 0
     local average = QueryUtils.Average(totals, item)
     local lines = {
@@ -290,7 +292,8 @@ function TooltipUtils.ItemDetails(totals, item, now, tscAverage)
     if type(tscAverage) == "number" and tscAverage > 0 then
         -- (Headed "TSC Price" like every line of TSC's figure: flowmkt, 2026-12-07, the values audit's V4; "TSC average" through 0.39.0.)
         -- (gsl-ux review N1: by the one writer of the price lines, PriceLine; of one item, its brackets the comparison.)
-        lines[#lines + 1] = TooltipUtils.PriceLine("TSC Price", tscAverage, nil, " (" .. (TooltipUtils.AgainstTsc(average, tscAverage) or "") .. ")")
+        local note = aside == TooltipUtils.MISMATCH and " (mismatch)" or (" (" .. (TooltipUtils.AgainstTsc(average, tscAverage) or "") .. ")")
+        lines[#lines + 1] = TooltipUtils.PriceLine("TSC Price", tscAverage, nil, note)
     end
     return table.concat(lines, "\n")
 end
@@ -316,3 +319,8 @@ function TooltipUtils.SaleDetails(sale, guildName, now)
 end
 
 GSL.TooltipUtils = TooltipUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("TooltipUtils")
+end

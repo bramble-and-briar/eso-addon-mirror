@@ -50,6 +50,25 @@ end
 
 History.CopyEventInfo = CopyEventInfo   -- also used by Modules/HistoryTab.lua
 
+-- 2026.12.09.01 gap check: reads the game's own saved guild history (no server requests) for
+-- one guild and category, from `seconds` ago up to now, newest first. skip(eventId) says which
+-- events to pass over without copying them; handle(info) gets the rest (redacted ones left out).
+-- Used by the History log (Modules/EventLog.lua) and the raffle (Modules/Raffle.lua), because
+-- a LibHistoire reset can leave a stretch of history its readers never get.
+function History.ForEachGameEvent(guildId, category, seconds, skip, handle)
+    local categoryData = GUILD_HISTORY_MANAGER:GetGuildData(guildId):GetEventCategoryData(category)
+    if not categoryData then return end
+    local now = GetTimeStamp()
+    local newestIndex, oldestIndex = GetGuildHistoryEventIndicesForTimeRange(guildId, category, now, now - seconds)
+    if not newestIndex then return end
+    for i = newestIndex, oldestIndex do
+        if not skip(GetGuildHistoryEventId(guildId, category, i)) then
+            local info = CopyEventInfo(categoryData:GetEvent(i))
+            if not info.isRedacted then handle(info) end
+        end
+    end
+end
+
 -- Returns a list of { reader =, category =, stream = } and the modules per stream.
 local function CollectStreams()
     local wanted, subscribers = {}, {}
@@ -246,7 +265,9 @@ function History:StartProcessor(lib, guildId, def)
         stats.received = stats.received + 1
         stats.oldest = math.min(stats.oldest or info.timestampS, info.timestampS)
         stats.newest = math.max(stats.newest or info.timestampS, info.timestampS)
-        local replayed = oldCursor and info.eventId <= oldCursor
+        -- 2026.12.09.01: an event already in the History log (the gap check found it in the game's
+        -- own history first) is not counted again by Bank alerts or hoppers; their rebuild has it.
+        local replayed = (oldCursor and info.eventId <= oldCursor) or GT.EventLog:Has(guildId, category, info.eventId)
         for _, module in ipairs(subs) do
             if not (replayed and module.rebuildsFromLog) then
                 module:OnHistoryEvent(guildId, category, info, isLive)

@@ -27,13 +27,15 @@ The dropdown is created by the game's own housing editor code, so the options an
 
 ## Assistants from your quickslots
 
-Put an assistant collectible (banker, merchant, armory assistant, deconstruction assistant, smuggler) or the **Aetherial Well** in your quickslots and use it inside a house:
+Put an assistant collectible (banker, merchant, armory assistant, deconstruction assistant, smuggler) in your quickslots and use it inside a house:
 
 - If that type of assistant is already placed in the house, it is **moved in front of you**. Use it again to **send it back** to where it was.
 - If there isn't one and it's your own house, it is **placed** in front of you, and removed again on the next use.
 - In someone else's house without one placed, the game summons the assistant as usual.
 
 So you can keep assistants tucked away in a corner and still have them at hand.
+
+The **Aetherial Well** works the same way (moved in front of you and back, never placed), brought by **Antiquarian's Eye** from your quickslots. You can choose another collectible in the settings.
 
 ![A banker brought in front of the player from the quickslot](../_screenshots/SchrodisHousingTools/SchrodisHousingTools-assistant.png)
 
@@ -47,7 +49,11 @@ Moving or placing furniture needs **decorating permission** in the house: you ha
 
 ## Settings
 
-There is no settings menu. The two checkboxes in the housing editor and the sort order are saved account-wide.
+*Settings → Addons → Schrodi's Housing Tools* or `/sht` (needs [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html)):
+
+- **Aetherial Well collectible** (default Antiquarian's Eye): the collectible that brings the Aetherial Well. The list shows the collectibles on your quickslot wheel, except assistants, which already bring their own placed assistant.
+
+The two checkboxes in the housing editor and the sort order are saved account-wide.
 
 ## Upgrading from HousingRetrieveSort / FurnitureVaultFilters
 

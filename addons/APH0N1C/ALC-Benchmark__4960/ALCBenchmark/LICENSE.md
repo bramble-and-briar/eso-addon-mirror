@@ -10,6 +10,7 @@ In the event this addon becomes unmaintained (defined as breaking due to a live 
 1. Full credit and recognition is clearly given to @APHONlC as the original author.
 2. No original or modified code is sold or locked behind a paywall.
 3. You do not claim ownership over the original codebase.
+4. This LICENSE.md, including the AI & Machine Learning Opt-Out, ships unchanged with every build.
 
 ### Licensing Boundary
 
@@ -19,7 +20,9 @@ Projects listed as inspiration shaped the idea, not the implementation. No code,
 
 ### Explicit AI & Machine Learning Opt-Out
 
-Separately from the terms above, I do not authorize AI agents, LLMs, or automated bots to read, ingest, process, index, summarize, or otherwise use this code in any way, in whole or in part. This includes use for training machine learning models, AI-assisted coding, or reproduction, regardless of whether the result is ever redistributed.
+Separately from the terms above, I do not authorize AI agents, LLMs, or automated bots to read, ingest, process, index, summarize, or otherwise use this code in any way, in whole or in part. This includes use for training machine learning models, AI-assisted coding, or reproduction, regardless of whether the result is ever redistributed. This also includes adding it to datasets, embedding or vector indexes and retrieval (RAG) systems, and using it for fine-tuning, evaluation or benchmarking.
+
+Ordinary tools that don't use AI, such as add-on managers like Minion, virus scanners, linters, packaging and backups, are fine.
 
 This is an explicit reservation of rights and serves as a machine-readable opt-out statement recognized in jurisdictions such as Article 4 of the EU's Digital Single Market Copyright Directive (2019/790) for text-and-data-mining (TDM).
 
@@ -34,7 +37,7 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
 ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THIS SOFTWARE OR THE USE OR OTHER DEALINGS IN THIS SOFTWARE.
 
-For custom permissions, collaborations, or inquiries, contact @APHONlC on ESOUI or GitHub.
+For custom permissions, collaborations, or inquiries, contact @APHONlC on ESOUI.
 
 
 This Add-on is not created by, affiliated with or sponsored by ZeniMax

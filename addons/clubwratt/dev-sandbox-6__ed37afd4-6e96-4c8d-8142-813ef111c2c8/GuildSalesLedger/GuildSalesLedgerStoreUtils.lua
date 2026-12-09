@@ -389,6 +389,51 @@ function StoreUtils.Digits(value, width)
     return char(unpack(codes))
 end
 
+---A test of a block of fixed-width packed records whose first 3 digits are a place of the one item list (a scan's
+---listings, 15 bytes; a record of listings gone, 18; a folded line, 15): true where it holds a record of one of
+---`places`. Each place is found by its two low digits with string.find (C), its high digit and its alignment checked where
+---found (the high digit, 0 to 3, is a byte most records hold somewhere, so a search for all three stopped at nearly every
+---byte). A block's answer is kept by the block itself, a text, for the test's life: a block written anew is a new text.
+---(The maintained Market store's round reads only what its groups touch: console-0540.md F1.)
+---@param places integer[]
+---@param n integer
+---@param width integer
+---@return fun(block: string): boolean
+function StoreUtils.PlacesTest(places, n, width)
+    local lows, highs = {}, {}
+    for i = 1, n do
+        local code = StoreUtils.Digits(places[i], 3)
+        lows[i], highs[i] = string.sub(code, 2, 3), byte(code, 1)
+    end
+    local known, find = {}, string.find
+    return function(block)
+        local v = known[block]
+        if v ~= nil then
+            return v
+        end
+        v = false
+        for i = 1, n do
+            local low, high, at = lows[i], highs[i], 2
+            while true do
+                local p = find(block, low, at, true)
+                if not p then
+                    break
+                end
+                if (p - 2) % width == 0 and byte(block, p - 1) == high then
+                    v = true
+                    break
+                end
+                at = p + 1
+            end
+            if v then
+                break
+            end
+        end
+        known[block] = v
+        return v
+    end
+end
+
 ---@param text string
 ---@param at integer the first digit's byte
 ---@param width integer
@@ -455,6 +500,17 @@ end
 ---@param block string
 ---@param each function
 ---@param t0 integer the scan's start
+---The same over the listings that begin at bytes `from` to `to` of a block (a reading that looks at its deadline
+---inside a block: StoreUtils.PackedRange's caller, FinderActions' Read).
+function StoreUtils.EachPackedRange(block, each, t0, from, to)
+    local D = DECODE
+    for p = from, to, 15 do
+        local a, b, c, d, e, f, g, h, i, j, k, l, m, n, o = byte(block, p, p + 14)
+        each(D[a] * B2 + D[b] * B1 + D[c], D[d] * B1 + D[e], (((D[f] * B1 + D[g]) * B1 + D[h]) * B1 + D[i]) * B1 + D[j],
+            t0 + (D[k] * B2 + D[l] * B1 + D[m]) * 60, D[n] * B1 + D[o])
+    end
+end
+
 EachPacked = function(block, each, t0)
     local D = DECODE
     for p = 1, #block - 14, 15 do
@@ -1055,3 +1111,8 @@ function StoreUtils.OlderLine(n)
 end
 
 GSL.StoreUtils = StoreUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("StoreUtils")
+end

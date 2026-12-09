@@ -259,7 +259,7 @@ end
 ---@param guildId integer|nil the store the listing goes into (the open one where nil)
 ---@return table|nil { here, elsewhere, all }, each a GuildSalesLedgerMarket or nil; nil for no item
 local function Read(itemLink, guildId)
-    local key, _itemId, piece = Item.KeyOfLink(itemLink)
+    local key, _itemId, piece = Item.HeldKeyOfLink(itemLink)     -- (the item resolver's: a craft bag's link names the entry the scans hold)
     if not key then
         return nil
     end
@@ -352,3 +352,8 @@ function Market.Reset()
 end
 
 GSL.Market = Market
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("MarketActions")
+end

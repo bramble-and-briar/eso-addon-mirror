@@ -18,7 +18,7 @@
     "ImperialSkillTimer"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5141/",
-  "fingerprint": "394380bf93b767880e1d0a3195cbaed0e24857e60b27284b79202ef500b88feb",
+  "fingerprint": "32368505998b1fdee4ce52a55036d9f96fc45f2aad5883e199b2956666b82ade",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18976.jpg"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5141",
   "source_url": "https://www.esoui.com/downloads/info5141-ImperialSkillTimer.html",
   "stats": {
-    "downloads": 15,
+    "downloads": 74,
     "favorites": 0,
-    "monthly_downloads": 10
+    "monthly_downloads": 68
   },
   "title": "Imperial Skill Timer",
-  "updated_at": 1796052267000,
-  "version": "1.2.6"
+  "updated_at": 1796748492000,
+  "version": "1.3.0"
 }

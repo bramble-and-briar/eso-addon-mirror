@@ -101,11 +101,6 @@ local function AnsuulHealth()
     end
 end
 
---Archers true shot
-local function TrueshotTracker(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _)
-    CitizenNotifier.Alert("|cfa9c1bTrueShot|r", 1500, SOUNDS.DUEL_START)
-end
-
 --Chimera crystal numbers OSI
 local function ChimeraCrystalNumbersOSI()
     local _, maxBosstHP, _ = GetUnitPower('boss1', POWERTYPE_HEALTH)
@@ -131,7 +126,9 @@ function CitizenSE.CombatState(_, inCombat)
         if DoesUnitExist('boss1') then
             if GetUnitName('boss1') == "Exarchanic Yaseyla" then
                 if CitizenAddon.PVEcontent.SE.yaseyla.archerTrueShot then
-                    EVENT_MANAGER:RegisterForEvent(CitizenSE.name .."TrueShot", EVENT_COMBAT_EVENT, TrueshotTracker)--FILTERS
+                    EVENT_MANAGER:RegisterForEvent(CitizenSE.name .."TrueShot", EVENT_COMBAT_EVENT, function ()
+                        CitizenNotifier.Alert("|cfa9c1bTrueShot|r", 1500, SOUNDS.DUEL_START)
+                    end)--FILTERS
                         EVENT_MANAGER:AddFilterForEvent(CitizenSE.name .."TrueShot", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN)
                         EVENT_MANAGER:AddFilterForEvent(CitizenSE.name .."TrueShot", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 184802)
                     --

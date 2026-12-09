@@ -1,0 +1,242 @@
+-- Questions: what the game is asked about items, and when. Items marks a link its own fields cannot settle as an
+-- item of its own and says "item unknown" (item, item id); this asks the game about that id once in the life of
+-- the saved data, keeps the answer (facts/Answers) and hands it to Items, which settles the item or folds it into
+-- the item its id or its name already is.
+--
+--   Questions.MOST_A_SESSION   2,500: ids asked at most in one session (each costs about 0.8 KB of the pool until
+--                              the game restarts: 2 MB). What is left waits for the next session
+--   Questions.A_STEP           4: ids asked at most in one step of the job
+--   Questions.Asked()          how many ids were asked this session
+--   Questions.CATEGORIES_A_SESSION   300: categories asked for at most in one session
+--   Questions.Category(item)   a screen wants the category of an item its link settled (a material, a writ:
+--                              nothing was asked, so it has none): the item is queued and asked like the rest.
+--                              True where it was queued; false where its id has an answer, failed this session
+--                              or waits already, where the item waits for its first answer anyway, or where
+--                              CATEGORIES_A_SESSION were queued. Once the answer is kept the item is touched,
+--                              so what was derived from it is made anew
+--   Questions.Wanting(on)      whether a screen wants categories now (a category filter is set on the Market on
+--                              show). While none does, a queued category is let go unasked as its turn comes,
+--                              and counts for nothing
+--   Questions.CategoriesLeft() how many more this session may queue
+--
+-- When: never before "settled" (the first seconds after arrival belong to every add-on), as a BACKGROUND job a
+-- few ids a step, and never when Room refuses the room a question takes. An id with an answer already kept (on
+-- this megaserver or another) is settled at once with nothing asked.
+-- What: only an id no answer is kept for. A failed or empty answer (the game holds no item of the id, a question
+-- that throws) is kept as nothing: the id is passed over for the rest of the session and asked again in the next.
+-- At "settled" the items still waiting from earlier sessions are found by one walk of the items, in steps.
+-- Folds that answers queue are done by a BACKGROUND job (Items.FoldStep), which waits while a whole read is open.
+--
+-- The log: as the asking job ends, one "mem:" line says how many ids it asked, how many this session, and the pool
+-- before and after them.
+local GM = GuildMarket
+local Clock = GM.Clock
+local Log = GM.Log
+local Signal = GM.Signal
+local Work = GM.Work
+local Room = GM.Room
+local Loop = GM.Loop
+local ItemInfo = GM.ItemInfo
+local Saved = GM.Saved
+local Items = GM.Items
+local Answers = GM.Answers
+
+local Questions = {}
+
+Questions.MOST_A_SESSION = 2500
+Questions.CATEGORIES_A_SESSION = 300
+Questions.A_STEP = 4
+local ROOM_MB = 1              -- what a step of questions may take of the pool, at most
+local SWEEP_A_STEP = 2000      -- items a step of the walk looks at
+
+local SORT = { plain = Items.PLAIN, gear = Items.GEAR, apart = Items.APART }
+local CODE = {}
+for code, name in ipairs(Answers.CATEGORIES) do
+  CODE[name] = code
+end
+
+local waitItem, waitId, head, tail = {}, {}, 1, 0     -- the items waiting, by position
+local failed = {}              -- ids the game gave no answer for this session
+local wanted = {}              -- ids queued for their category though their items are settled
+local categories, wanting = 0, false   -- how many of those this session; whether a screen wants them now
+local asked, settled = 0, false
+local asking, folding, sweeping = nil, nil, nil       -- the jobs under way
+local jobAsked, poolBefore = 0, nil
+
+function Questions.Asked()
+  return asked
+end
+
+local function Push(item, itemId)
+  tail = tail + 1
+  waitItem[tail], waitId[tail] = item, itemId
+end
+
+-- The game's answer, kept, settles the item: it is that sort, or folds into the item already of its id or name.
+-- One settled as itself is touched: what was derived from it before the answer is made anew.
+local function Settle(item, itemId)
+  local sort = Answers.Of(itemId)
+  if Items.Settle(item, sort) == item then
+    Saved.Touch(item)
+  end
+end
+
+local function FoldStep(_, deadlineMs)
+  return Items.FoldStep(deadlineMs)
+end
+
+local function FoldsDone()
+  folding = nil
+end
+
+local function Folds()
+  if not folding and Items.Folding() then
+    folding = Work.Add({ name = "folds", rank = Work.BACKGROUND, step = FoldStep, done = FoldsDone })
+  end
+end
+
+-- Asks the game about one id by its item's link, keeps a whole answer, and settles the item with it.
+local function Ask(item, itemId)
+  local link = Items.Link(item, 1)
+  local sort, category, own, companion, piece = ItemInfo.Ask(link)
+  asked, jobAsked = asked + 1, jobAsked + 1
+  if not (sort and Answers.Put(itemId, SORT[sort], CODE[category], own, companion, piece)) then
+    failed[itemId] = true
+    return
+  end
+  if sort == "gear" then
+    Items.Kinds(item)
+    local _, subtype, level = Items.Kind(1)
+    local rank = ItemInfo.Rank(link)
+    if rank then
+      Answers.PutRank(subtype * 51 + level, rank)
+    end
+  end
+  Settle(item, itemId)
+end
+
+-- One item off the queue: settled from a kept answer, passed over, or asked about. Returns whether a question
+-- was asked.
+local function Next()
+  local item, itemId = waitItem[head], waitId[head]
+  head = head + 1
+  if wanted[itemId] and not wanting then
+    wanted[itemId], categories = nil, categories - 1
+    return false
+  end
+  if (Items.Sort(item) ~= Items.UNKNOWN and not wanted[itemId]) or failed[itemId] then
+    return false
+  end
+  if Answers.Has(itemId) then
+    Settle(item, itemId)
+    return false
+  end
+  Ask(item, itemId)
+  return true
+end
+
+-- Whether asking must stop for this session's most or for want of room (the job then ends; the queue stays).
+local function Barred()
+  if asked >= Questions.MOST_A_SESSION then
+    Log.Once("answers: the most asked", "capture", "answers: %s ids asked this session, the most; %s items wait for the next",
+      asked, tail - head + 1)
+    return true
+  end
+  return not Room.For(ROOM_MB)
+end
+
+local function AskStep(_, deadlineMs)
+  local questions, barred = 0, false
+  while head <= tail and questions < Questions.A_STEP and Clock.Ms() < deadlineMs do
+    barred = Barred()
+    if barred then
+      break
+    end
+    if Next() then
+      questions = questions + 1
+    end
+  end
+  Saved.Flush()
+  Folds()
+  return head > tail or barred
+end
+
+local function AskDone()
+  asking = nil
+  if jobAsked > 0 then
+    Log.Add("mem", "answers: %s ids asked of the game (%s this session, at most %s); the pool %s to %s MB",
+      jobAsked, asked, Questions.MOST_A_SESSION, poolBefore or "unread", Room.Pool() or "unread")
+  end
+  jobAsked = 0
+  if head > tail then
+    head, tail = 1, 0
+  end
+end
+
+local function Start()
+  if settled and not asking and head <= tail then
+    poolBefore = Room.Pool()
+    asking = Work.Add({ name = "answers", rank = Work.BACKGROUND, step = AskStep, done = AskDone })
+  end
+end
+
+function Questions.Wanting(on)
+  wanting = on == true
+end
+
+function Questions.CategoriesLeft()
+  return Questions.CATEGORIES_A_SESSION - categories
+end
+
+function Questions.Category(item)
+  if categories >= Questions.CATEGORIES_A_SESSION or Items.Sort(item) == Items.UNKNOWN or Items.Kinds(item) < 1 then
+    return false
+  end
+  local itemId = Items.Kind(1)
+  if Answers.Has(itemId) or failed[itemId] or wanted[itemId] then
+    return false
+  end
+  wanted[itemId], categories = true, categories + 1
+  Push(item, itemId)
+  Start()
+  return true
+end
+
+-- The walk at "settled": every item still waiting for an answer, from earlier sessions, is queued.
+local function SweepStep(job)
+  local count = Items.Count()
+  local last = job.at + SWEEP_A_STEP - 1
+  if last > count then
+    last = count
+  end
+  for item = job.at, last do
+    if Items.Sort(item) == Items.UNKNOWN then
+      Items.Kinds(item)
+      Push(item, (Items.Kind(1)))
+    end
+  end
+  job.at = last + 1
+  return job.at > count
+end
+
+local function SweepDone()
+  sweeping = nil
+  Start()
+end
+
+Signal.On("item unknown", function(item, itemId)
+  if Answers.Has(itemId) then
+    Settle(item, itemId)
+    Folds()
+    return
+  end
+  Push(item, itemId)
+  Start()
+end)
+
+Signal.On(Loop.SETTLED, function()
+  settled = true
+  sweeping = Work.Add({ name = "answers waiting", rank = Work.BACKGROUND, step = SweepStep, done = SweepDone, at = 1 })
+end)
+
+GM.Questions = Questions

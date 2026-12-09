@@ -1,0 +1,13 @@
+SafeAddString(SI_NCI_WINDOW_TITLE, "NecroCatIcons — Иконки", 1)
+SafeAddString(SI_NCI_SEARCH_PLACEHOLDER, "Поиск по @аккаунту...", 1)
+SafeAddString(SI_NCI_FILTER_HIDDEN, "Только скрытые", 1)
+SafeAddString(SI_NCI_BTN_HIDE, "Скрыть", 1)
+SafeAddString(SI_NCI_BTN_SHOW, "Вернуть", 1)
+SafeAddString(SI_NCI_BTN_RESET_ALL, "Вернуть всех", 1)
+SafeAddString(SI_NCI_BTN_HIDE_ALL, "Скрыть всех", 1)
+SafeAddString(SI_NCI_EMPTY_LIST, "Никого не найдено", 1)
+SafeAddString(SI_NCI_COUNT_FMT, "Показано: %d / %d (скрыто: %d)", 1)
+
+SafeAddString(SI_NCI_MENU_HIDE, "Скрыть иконку NecroCatIcons", 1)
+SafeAddString(SI_NCI_MENU_SHOW, "Показать иконку NecroCatIcons", 1)
+SafeAddString(SI_NCI_MENU_OPEN, "Список иконок NecroCatIcons", 1)

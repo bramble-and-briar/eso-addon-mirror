@@ -72,7 +72,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Channel Skill Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/rockingdice/Channel-Skill-Helper__1829) | rockingdice | PC / Mac | 1.01 |
 | [Chaotic Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kanori/Chaotic-Tools__3686) | kanori | PC / Mac | 2.171 |
 | [Character Achievements](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/silvereyes/Character-Achievements__3322) | silvereyes | PC / Mac | 1.0.2 |
-| [Character Bound Item Hider](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/Character-Bound-Item-Hider__4922) | APH0N1C | PC / Mac | 2026.10.18.01.41 |
+| [Character Bound Item Hider](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/Character-Bound-Item-Hider__4922) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
 | [Character Bound Item Hider](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/Character-Bound-Item-Hider__49e5c9da-dc0d-4bf5-b60c-6e6e53784107) | APH0NlC | Console | — |
 | [Character Homes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/g0thicicecream/Character-Homes__4654) | g0thicicecream | PC / Mac | 1.5.0 |
 | [Character Knowledge (Research, Motif, Recipe, Furnishing Plan and Scribing Tracker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Character-Knowledge-Research-Motif-Recipe-Furnishing-Plan-and-Scribing-Tracker__2938) | code65536 | PC / Mac | 3.1.7.2 |
@@ -124,7 +124,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Circular Votan's Mini Map](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinni/Circular-Votan-s-Mini-Map__1703) | Shinni | PC / Mac | 2.0.1 |
 | [Circular Votan's Mini Map](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/votan73/Circular-Votan-s-Mini-Map__f5b8ee78-0ef3-4ee5-803c-79785f34173d) | votan73 | Console | — |
 | [CircularMiniMap's Covers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/t.vicson/CircularMiniMap-s-Covers__3697) | t.vicson | PC / Mac | 1.0.0 |
-| [CitizenAddon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Citizen/CitizenAddon__3799) | Citizen | PC / Mac | 1.1.04 |
+| [CitizenAddon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Citizen/CitizenAddon__3799) | Citizen | PC / Mac | 1.1.05 |
 | [City Lights - Easy to Spot Towns](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/JuneSky/City-Lights---Easy-to-Spot-Towns__5031) | JuneSky | PC / Mac | 1.1.1 |
 | [CKS Custom Kill Sound - Killblow PvP Sound Effect](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/fonillius/CKS-Custom-Kill-Sound---Killblow-PvP-Sound-Effect__4547) | fonillius | PC / Mac | 5.0 |
 | [Clan Cercone Addon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Josh-cr/Clan-Cercone-Addon__3735) | Josh-cr | PC / Mac | 4.4.0 |
@@ -182,6 +182,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Combat Recap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheGreyWolf98/Combat-Recap__989b1df5-3c15-479c-b13d-a42ed8b45214) | TheGreyWolf98 | Console | — |
 | [Combat Reticle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aetheron/Combat-Reticle__660) | Aetheron | PC / Mac | 2.1.1 |
 | [Combat Reticle (by Aetheron, calia1120) - fix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/skawiaw/Combat-Reticle-by-Aetheron-calia1120---fix__3203) | skawiaw | PC / Mac | 2.1.1.1 |
+| [Combat Stat Monitor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bucketmore/Combat-Stat-Monitor__a0ab5fa7-1bf9-45fa-9722-72d1292ebcbf) | Bucketmore | Console | — |
 | [Combat Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/yaasshaa/Combat-Tracker__4571) | yaasshaa | PC / Mac | 0.7 |
 | [CombatBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bucketmore/CombatBar__b220ad35-e9d5-4e43-89b9-7461571a5bef) | Bucketmore | Console | — |
 | [CombatInsights](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/necco889/CombatInsights__3730) | necco889 | PC / Mac | 1.2.2 |

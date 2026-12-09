@@ -750,13 +750,14 @@ function Screen:RefreshTarget()
     elseif data.sale then
         text = TooltipUtils.SaleDetails(data.sale, GuildName(data.sale[6]), now)
     else
-        local tscAverage = nil
+        local tscAverage, tscWide = nil, nil
         local key = Store.Item(data.item)
         local link = key and StoreUtils.LinkOfKey(key)
         if link and GSL.Tooltip then
-            tscAverage = (GSL.Tooltip.TscShown(link))     -- (gsl-close, 2026-12-07, the values audit's V4: the figure every line headed TSC shows, as Tooltip.TscAverage read it since flowmkt; the merge had left Tooltip.TscPrice here, the link's own quality first)
+            -- (tscWide: a companion's piece's item-wide figure, said "(mismatch)": gsl-tsc, the review's S2.)
+            tscAverage, tscWide = GSL.Tooltip.TscShown(link)     -- (gsl-close, 2026-12-07, the values audit's V4: the figure every line headed TSC shows, as Tooltip.TscAverage read it since flowmkt; the merge had left Tooltip.TscPrice here, the link's own quality first)
         end
-        text = TooltipUtils.ItemDetails(result.totals, data.item, now, tscAverage)
+        text = TooltipUtils.ItemDetails(result.totals, data.item, now, tscAverage, tscWide and TooltipUtils.MISMATCH or nil)
     end
     GAMEPAD_TOOLTIPS:LayoutTitleAndDescriptionTooltip(GAMEPAD_RIGHT_TOOLTIP, data.itemName, text)
 end
@@ -935,7 +936,7 @@ end
 
 ---Open the ledger screen.
 ---@param fromMenu boolean|nil opened from a menu: Back returns to that menu
----@param view string|nil "deals" or "listings": on that list of the trader scans; nil: on what sold, the list last shown of it
+---@param view string|nil a tab or list named by the opener; nil: the wide screen's tab and row left (TableActions, Landed), the narrow list's last list of what sold
 ---@return boolean opened
 function Browse.Open(fromMenu, view)
     if not IsInGamepadPreferredMode() then
@@ -990,3 +991,8 @@ function Browse.GetScreen()
 end
 
 GSL.Browse = Browse
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("BrowseActions")
+end

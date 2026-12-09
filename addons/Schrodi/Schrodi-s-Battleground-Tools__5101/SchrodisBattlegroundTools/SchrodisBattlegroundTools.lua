@@ -2,13 +2,34 @@ SchrodisBattlegroundTools = {}
 local sbt = SchrodisBattlegroundTools
 sbt.name = "SchrodisBattlegroundTools"
 sbt.title = "Schrodi's Battleground Tools"
-sbt.version = "2.0.1"
+sbt.version = "2.3.0"
 sbt.queues = {}
 sbt.rows = {}
 sbt.vars = {}
 
 -- "Auto requeue": deliberately not saved, off after every /reloadui or relog.
 sbt.requeueAutomatically = false
+
+-- Better Scoreboard (M0R) and its fork Miracle's Better Scoreboard rebuild the battlegrounds
+-- scoreboard themselves. With either one enabled, this addon doesn't touch the scoreboard at
+-- all (no hooks installed, its scoreboard settings greyed out) and keeps everything else.
+-- Checked once at load: the add-on list's enabled flags are known by then.
+local SBT_SCOREBOARD_ADDON_NAMES = { BetterScoreboard = true, MiraclesBetterScoreboard = true }
+
+local function sbt_findScoreboardAddon()
+	local manager = GetAddOnManager()
+	for i = 1, manager:GetNumAddOns() do
+		local name, title, _, _, enabled = manager:GetAddOnInfo(i)
+		if enabled and name ~= sbt.name then
+			local plainTitle = zo_strgsub(zo_strgsub(title or "", "|c%x%x%x%x%x%x", ""), "|r", "")
+			if SBT_SCOREBOARD_ADDON_NAMES[name] or zo_plainstrfind(zo_strlower(plainTitle), "better scoreboard") then
+				return plainTitle ~= "" and plainTitle or name
+			end
+		end
+	end
+end
+
+sbt.scoreboardAddon = sbt_findScoreboardAddon() -- title of the add-on in charge of the scoreboard, or nil
 
 local SBT_DEFAULTS = {
 	selectedQueues = {},
@@ -22,30 +43,28 @@ local defaultAccountSettings = {
 	showQuickQueueButtons = true,
 	replaceBattlegroundsPanel = true,
 	queueTimerInTracker = true,
+	veterancyScrollToUnclaimed = true,
+	bankCurrencyByZone = true,
+	showMaxHealth = false,
+	statsDisplay = "columns", -- damage / healing / damage taken: "off", "legacy", "legacyStaggered" or "columns"
+	showDamageTaken = true,
 	competitiveColor = { r = 0xC5 / 255, g = 0x96 / 255, b = 0x15 / 255, a = 1 },
 	standardColor = { r = 0x00 / 255, g = 0xAA / 255, b = 0x00 / 255, a = 1 },
+	eventColor = { r = 0xA9 / 255, g = 0x70 / 255, b = 0xFF / 255, a = 1 },
 	healColor = { r = 1, g = 0.85, b = 0, a = 1 },
 	damageColor = { r = 1, g = 1, b = 1, a = 1 },
+	damageTakenColor = { r = 1, g = 0.45, b = 0.45, a = 1 },
+	maxHealthColor = { r = 0.5, g = 0.9, b = 0.5, a = 1 },
 }
 
 -------------------------------------------------------------------------------------------------
---  Scoreboard layout: drop the base game's own Damage/Heals/game-type columns, fit big lobbies  --
+--  Scoreboard layout: fit big lobbies  --
 -------------------------------------------------------------------------------------------------
--- Since 12.1.5 the base game has its own Damage, Heals and a game-type score column (flags
--- captured / flag carry time / damage taken, shown under a battlegrounds icon) at the right end of
--- every row. Damage/heal are already shown by this addon right next to Score, so all three are
--- hidden (header + row cells) and the window is narrowed back to its pre-12.1.5 width.
---
 -- Height: the base game caps the team list at ZO_BATTLEGROUND_SCOREBOARD_PANEL_CONTAINER_MAX_HEIGHT
 -- (3 x 4-player panels), which is too short for 9v9 or 6v6v6 (18 rows at 40px each) and leaves a
 -- scrollbar. Instead the cap follows the screen height (never below the base cap), and if the
 -- lobby still doesn't fit with the normal row spacing, the gap between rows (and the panel's top
 -- padding) shrinks just enough for everyone to fit.
-
--- Base 12.1.5 widened the header by 150 for its 3 new columns, and each row by 3 x (column + pad).
-local SBT_REMOVED_WINDOW_WIDTH = 150
-local SBT_REMOVED_ROW_WIDTH = ZO_BATTLEGROUND_SCOREBOARD_HEADER_DAMAGE_WIDTH + ZO_BATTLEGROUND_SCOREBOARD_HEADER_HEALS_WIDTH + ZO_BATTLEGROUND_SCOREBOARD_HEADER_GAME_TYPE_WIDTH + 3 * ZO_BATTLEGROUND_SCOREBOARD_HEADER_DOUBLE_PADDING
-local SBT_REMOVED_COLUMN_NAMES = { "Damage", "Heals", "GameTypeScore" }
 
 -- Room left for everything around the team list (header 90 + padding 60, the keyboard background's
 -- decorative overhang 186, keybind strip): with this, a 1080-high GuiRoot gives exactly the base
@@ -119,6 +138,8 @@ end
 -- Team panel height / row anchoring with sbt.rowLayout applied. GetPanelHeight is a plain function
 -- (called as ZO_Battleground_Scoreboard_Team_Panel_Object.GetPanelHeight(teamSize) and as
 -- self.GetPanelHeight(teamSize)), so it's replaced on the class rather than hooked.
+-- None of the scoreboard hooks below are installed when another add-on runs the scoreboard.
+if not sbt.scoreboardAddon then
 local baseGetPanelHeight = ZO_Battleground_Scoreboard_Team_Panel_Object.GetPanelHeight
 ZO_Battleground_Scoreboard_Team_Panel_Object.GetPanelHeight = function(teamSize)
 	local layout = sbt.rowLayout
@@ -147,31 +168,6 @@ function ZO_Battleground_Scoreboard_Team_Panel_Object:UpdateAnchors()
 		previousControl = control
 	end
 end
-
--- Narrower window (no Damage/Heals/game-type columns). Re-applied after every UpdateAll, which the
--- base game also runs at the end of every platform-style (keyboard/gamepad) switch, so templates
--- re-applied there can't undo it.
-local function sbt_applyScoreboardWidth(fragment)
-	local headers = fragment.headers
-	headers:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_HEADER_WIDTH - SBT_REMOVED_WINDOW_WIDTH)
-	local divider = headers:GetNamedChild("Divider")
-	if divider and ZO_BATTLEGROUND_SCOREBOARD_HEADER_DIVIDER_WIDTH then
-		divider:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_HEADER_DIVIDER_WIDTH - SBT_REMOVED_WINDOW_WIDTH)
-	end
-	for _, columnName in ipairs(SBT_REMOVED_COLUMN_NAMES) do
-		local header = headers:GetNamedChild(columnName)
-		if header then header:SetHidden(true) end
-	end
-
-	fragment.backgroundsContainer:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_BACKGROUND_WIDTH - SBT_REMOVED_WINDOW_WIDTH)
-	fragment.keyboardBackground:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_BACKGROUND_WIDTH_KEYBOARD - SBT_REMOVED_WINDOW_WIDTH)
-	fragment.panelContainer:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_PANEL_CONTAINER_WIDTH - SBT_REMOVED_WINDOW_WIDTH)
-
-	local teamBgWidth = IsInGamepadPreferredMode() and ZO_BATTLEGROUND_SCOREBOARD_TEAM_WIDTH_GAMEPAD or ZO_BATTLEGROUND_SCOREBOARD_TEAM_WIDTH_KEYBOARD
-	for _, teamPanel in pairs(fragment.teamPanels) do
-		teamPanel.control:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_PANEL_WIDTH - SBT_REMOVED_WINDOW_WIDTH)
-		teamPanel.bgControl:SetWidth(teamBgWidth - SBT_REMOVED_WINDOW_WIDTH)
-	end
 end
 
 -- Mirrors the container/background sizing at the top of the base UpdateAll, but with
@@ -207,16 +203,20 @@ local function sbt_applyScoreboardHeight(fragment)
 	fragment.backgroundsContainer:SetAnchor(CENTER, nil, CENTER, offsetX, offsetY)
 end
 
-ZO_PreHook(BATTLEGROUND_SCOREBOARD_FRAGMENT, "UpdateAll", function(self)
-	sbt_computeRowLayout(self)
-end)
+if not sbt.scoreboardAddon then
+	ZO_PreHook(BATTLEGROUND_SCOREBOARD_FRAGMENT, "UpdateAll", function(self)
+		sbt_computeRowLayout(self)
+	end)
+end
 
 -------------------------------------------------------------------------------------------------
---  Scoreboard rows: class icon, damage and healing, one name  --
+--  Scoreboard rows: class icon, damage, healing, damage taken, one name  --
 -------------------------------------------------------------------------------------------------
--- Every player row gets a class icon left of the name and, right of the medal score, damage done
--- (top) and healing done (bottom). The controls are created once per row control (the game pools
--- them) and refreshed whenever the game refreshes the row itself: the scoreboard redraws every
+-- Every player row gets a class icon left of the name, and damage done, healing done and damage
+-- taken in the game's own three columns after Assists (since 12.1.5 the game has Damage, Heals
+-- and a game-type score: flags captured / flag carry time / damage taken). Damage shields granted
+-- would have fit too, but the server leaves that score at 0 in battlegrounds. The class icon is
+-- created once per row control (the game pools them) and refreshed whenever the game refreshes the row itself: the scoreboard redraws every
 -- row after each update, and each row knows its own scoreboard entry, so nothing has to be
 -- matched up by name.
 
@@ -239,9 +239,47 @@ local function sbt_formatThousands(value)
 	return zo_floor((value or 0) / 1000) .. "k"
 end
 
--- Damage and healing for the round the scoreboard is showing, or the whole match when it shows
--- the totals (same choice the game makes for its own score columns).
-local function sbt_getDamageAndHealing(entryIndex)
+-- Max health of a player in the match. The scoreboard doesn't have it, so: your team is your
+-- group in a battleground, and the game always knows a group member's health. An enemy's is
+-- only known while they're under your reticle; the last value seen then is kept until the next
+-- loading screen. Returns the value and whether it's current.
+local sbt_enemyMaxHealth = {}
+
+local function sbt_rememberReticleHealth()
+	if not (sbt.accountVars.showMaxHealth and IsActiveWorldBattleground() and IsUnitPlayer("reticleover")) then return end
+	local _, maxHealth = GetUnitPower("reticleover", COMBAT_MECHANIC_FLAGS_HEALTH)
+	local displayName = GetUnitDisplayName("reticleover")
+	if displayName and displayName ~= "" and maxHealth and maxHealth > 0 then
+		sbt_enemyMaxHealth[displayName] = maxHealth
+	end
+end
+
+local function sbt_getMaxHealth(displayName)
+	local unitTag
+	if displayName == GetDisplayName() then
+		unitTag = "player"
+	else
+		for i = 1, GetGroupSize() do
+			local groupTag = GetGroupUnitTagByIndex(i)
+			if groupTag and GetUnitDisplayName(groupTag) == displayName then
+				unitTag = groupTag
+				break
+			end
+		end
+	end
+	if unitTag then
+		local _, maxHealth = GetUnitPower(unitTag, COMBAT_MECHANIC_FLAGS_HEALTH)
+		if maxHealth and maxHealth > 0 then return maxHealth, true end
+	end
+	return sbt_enemyMaxHealth[displayName], false
+end
+
+local SBT_STALE_HEALTH_ALPHA = 0.55 -- an enemy's value from the last time they were targeted
+
+-- Damage done, healing done and damage taken for the round the
+-- scoreboard is showing, or the whole match when it shows the totals (same choice the game makes
+-- for its own score columns).
+local function sbt_getStats(entryIndex)
 	local scoreboard = BATTLEGROUND_SCOREBOARD_FRAGMENT
 	local getScore, roundIndex
 	if scoreboard:ShouldShowAggregateScores() then
@@ -249,45 +287,153 @@ local function sbt_getDamageAndHealing(entryIndex)
 	else
 		getScore, roundIndex = GetScoreboardEntryScoreByType, scoreboard.viewedRound
 	end
-	return getScore(entryIndex, SCORE_TRACKER_TYPE_DAMAGE_DONE, roundIndex), getScore(entryIndex, SCORE_TRACKER_TYPE_HEALING_DONE, roundIndex)
-end
-
--- Damage/healing sit as a pair next to the medal score; compact rows (big lobbies, see
--- sbt.rowLayout) get a smaller font and a tighter pair so they don't run into the next row.
--- Both labels stay anchored at the row's vertical center and are only shifted when drawn
--- (transform offset): an anchor offset would push them past the row's edges, and the row grows
--- to fit its children -- every row taller, a full lobby with a scrollbar.
-local SBT_STATS_OFFSET_X = 15
-local SBT_STATS_NORMAL = { font = "ZoFontGame", damageY = -5, healY = 15 }
-local SBT_STATS_COMPACT = { font = "ZoFontGameSmall", damageY = -8, healY = 8 }
-
-local function sbt_layoutStats(stats)
-	local style = sbt_isCompactRowLayout() and SBT_STATS_COMPACT or SBT_STATS_NORMAL
-	if stats.style == style then return end
-	stats.style = style
-	for key, offsetY in pairs({ damage = style.damageY, heal = style.healY }) do
-		stats[key]:SetFont(style.font)
-		stats[key]:SetTransformOffsetY(offsetY)
-	end
+	return getScore(entryIndex, SCORE_TRACKER_TYPE_DAMAGE_DONE, roundIndex), getScore(entryIndex, SCORE_TRACKER_TYPE_HEALING_DONE, roundIndex),
+		getScore(entryIndex, SCORE_TRACKER_TYPE_DAMAGE_TAKEN, roundIndex)
 end
 
 local function sbt_setColor(control, color)
 	control:SetColor(color.r, color.g, color.b, color.a)
 end
 
+-- Damage done / healing done / damage taken ("Damage, healing and damage taken" setting, applied
+-- after a reload so nothing has to be put back mid-session):
+-- - "columns": in the game's own Damage, Heals and game-type columns after Assists (the
+--   game-type one shows flags or flag carry time in the game, damage taken here).
+-- - "legacy": damage, healing and damage taken stacked, smaller, right of the medal score
+--   (where this addon showed damage and healing before 2.2.0). The game's three columns are cut
+--   from the window.
+-- - "legacyStaggered": damage above healing (as before 2.2.0) and damage taken right of the
+--   pair, between their lines.
+-- - "off": the game's own three columns, untouched.
+-- Either way the numbers are this addon's own labels: the game's cells use the big K/D/A font
+-- and reset it themselves, so they're hidden instead. Compact rows (big lobbies, see
+-- sbt.rowLayout) use a smaller font.
+local SBT_STATS_FONT = "ZoFontGame"
+local SBT_STATS_FONT_COMPACT = "ZoFontGameSmall"
 local SBT_HIDDEN_BASE_CELLS = { "damageLabel", "healsLabel", "gameTypeScoreLabel" }
+-- Legacy layouts per row style (rows are 30 high with 10 between them; compact rows have less,
+-- down to none): font, offset from the medal score's right edge (its 80 wide cell centers the
+-- number, so a 4-digit score ends about 18 before it), and each number's vertical offset.
+-- Stacked: three lines, small. Staggered: the pre-2.2.0 pair, a size smaller and moved left, and
+-- damage taken at a fixed spot (takenX from where the pair starts) right of it, so it lines up
+-- from row to row; room for 5-character numbers ("1166k") in the pair and before Kills.
+local SBT_LEGACY_LAYOUTS = {
+	legacy = {
+		normal = { font = "ZoFontGameSmall", offsetX = 15, damageY = -11, healY = 1, takenY = 13, pairDamageY = -5, pairHealY = 7 },
+		compact = { font = "$(BOLD_FONT)|11|soft-shadow-thin", offsetX = 15, damageY = -8, healY = 1, takenY = 10, pairDamageY = -4, pairHealY = 5 },
+	},
+	legacyStaggered = {
+		normal = { font = "$(MEDIUM_FONT)|16|soft-shadow-thin", offsetX = -9, damageY = -9, healY = 9, takenY = 0, takenX = 38 },
+		compact = { font = "ZoFontGameSmall", offsetX = -9, damageY = -8, healY = 8, takenY = 0, takenX = 33 },
+	},
+}
+-- Legacy window: without the game's Damage, Heals and game-type columns (the header got 50
+-- wider for each of the last two in 12.1.5; each row loses the columns plus their padding).
+local SBT_LEGACY_REMOVED_WINDOW_WIDTH = 150
+-- Separate columns: the medal score column is narrower, so Kills isn't so far from the score
+-- (the game leaves about 110 between a 4-digit score and K, 60 between K and D). The header
+-- loses it on its right; rows give half to the name (it stays centered under the header) and
+-- the rest comes off the gap before Kills.
+local SBT_COLUMNS_REMOVED_MEDAL_WIDTH = 50
+local SBT_LEGACY_REMOVED_ROW_WIDTH = ZO_BATTLEGROUND_SCOREBOARD_HEADER_DAMAGE_WIDTH + ZO_BATTLEGROUND_SCOREBOARD_HEADER_HEALS_WIDTH
+	+ ZO_BATTLEGROUND_SCOREBOARD_HEADER_GAME_TYPE_WIDTH + 3 * ZO_BATTLEGROUND_SCOREBOARD_HEADER_DOUBLE_PADDING
+
+-- The mode for this session (see sbt_onLoaded), "columns" until the settings are loaded.
+local function sbt_getStatsMode()
+	return sbt.statsMode or "columns"
+end
+
+local function sbt_isLegacyMode(mode)
+	return mode == "legacy" or mode == "legacyStaggered"
+end
+
+-- "Show damage taken" for this session (see sbt_onLoaded), on until the settings are loaded.
+-- Off: no damage taken anywhere; in the columns layout the game gets its game-type column back
+-- (flags), and stacked legacy centers the remaining two lines.
+local function sbt_showsDamageTaken()
+	return sbt.showDamageTaken ~= false
+end
+
+local function sbt_layoutStats(rowObject, stats)
+	local mode = sbt_getStatsMode()
+	local compact = sbt_isCompactRowLayout()
+	local key = mode .. (compact and "/compact" or "")
+	if stats.layoutKey == key then return end
+	stats.layoutKey = key
+
+	local font = compact and SBT_STATS_FONT_COMPACT or SBT_STATS_FONT
+	for _, name in ipairs({ "damage", "heal", "taken", "health" }) do
+		stats[name]:SetFont(font)
+	end
+	local showTaken = sbt_showsDamageTaken()
+	for _, name in ipairs({ "damage", "heal", "taken" }) do
+		stats[name]:SetHidden(mode == "off" or (name == "taken" and not showTaken))
+		stats[name]:ClearAnchors()
+		stats[name]:SetTransformOffsetY(0)
+	end
+	if mode == "columns" then
+		-- Narrower medal score column (see SBT_COLUMNS_REMOVED_MEDAL_WIDTH): the medal score is
+		-- anchored after the name, Kills after the medal score.
+		local half = SBT_COLUMNS_REMOVED_MEDAL_WIDTH / 2
+		rowObject.nameLabel:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_PLAYER_ROW_USER_ID_WIDTH - half)
+		rowObject.killsLabel:ClearAnchors()
+		rowObject.killsLabel:SetAnchor(LEFT, rowObject.medalScoreLabel, RIGHT, ZO_BATTLEGROUND_SCOREBOARD_PLAYER_ROW_MEDALS_OFFSET_X - half, 0)
+		-- Same columns as the game's cells: after Assists, each its width, centered.
+		local previous = rowObject.assistsLabel
+		for _, column in ipairs({
+			{ "damage", ZO_BATTLEGROUND_SCOREBOARD_HEADER_DAMAGE_WIDTH },
+			{ "heal", ZO_BATTLEGROUND_SCOREBOARD_HEADER_HEALS_WIDTH },
+			{ "taken", ZO_BATTLEGROUND_SCOREBOARD_HEADER_GAME_TYPE_WIDTH },
+		}) do
+			local label = stats[column[1]]
+			label:SetWidth(column[2])
+			label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+			label:SetAnchor(LEFT, previous, RIGHT, ZO_BATTLEGROUND_SCOREBOARD_HEADER_DOUBLE_PADDING, 0)
+			previous = label
+		end
+	elseif sbt_isLegacyMode(mode) then
+		local style = SBT_LEGACY_LAYOUTS[mode][compact and "compact" or "normal"]
+		local offsetsY = { damage = style.damageY, heal = style.healY, taken = style.takenY }
+		if not showTaken and style.pairDamageY then
+			offsetsY.damage, offsetsY.heal = style.pairDamageY, style.pairHealY
+		end
+		for name, offsetY in pairs(offsetsY) do
+			local label = stats[name]
+			label:SetFont(style.font)
+			label:SetDimensions(0, 0) -- size to the text
+			label:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+			local offsetX = style.offsetX + (name == "taken" and style.takenX or 0)
+			label:SetAnchor(LEFT, rowObject.medalScoreLabel, RIGHT, offsetX, 0)
+			-- A transform offset, not an anchor offset: the row sizes itself to its children, and
+			-- anchor offsets made rows taller.
+			label:SetTransformOffsetY(offsetY)
+		end
+	end
+end
 
 local function sbt_refreshRow(rowObject)
 	local stats = rowObject.sbtStats
 	if not stats then return end
 
-	-- The game shows its own Damage/Heals/game-type cells again on every refresh.
-	for _, key in ipairs(SBT_HIDDEN_BASE_CELLS) do
-		local cell = rowObject[key]
-		if cell then cell:SetHidden(true) end
+	local mode = sbt_getStatsMode()
+	if mode ~= "off" then
+		-- The game shows its own cells again on every refresh. Without damage taken, the columns
+		-- layout leaves the game its game-type cell.
+		local keepGameType = mode == "columns" and not sbt_showsDamageTaken()
+		for _, key in ipairs(SBT_HIDDEN_BASE_CELLS) do
+			if not (keepGameType and key == "gameTypeScoreLabel") then
+				rowObject[key]:SetHidden(true)
+			end
+		end
 	end
-
-	sbt_layoutStats(stats)
+	if sbt_isLegacyMode(mode) then
+		rowObject.control:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_PLAYER_ROW_WIDTH - SBT_LEGACY_REMOVED_ROW_WIDTH)
+	elseif mode == "columns" then
+		rowObject.control:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_PLAYER_ROW_WIDTH - SBT_COLUMNS_REMOVED_MEDAL_WIDTH)
+	end
+	sbt_layoutStats(rowObject, stats)
+	local showHealth = sbt.accountVars.showMaxHealth
+	stats.health:SetHidden(not showHealth)
 
 	local data = rowObject.data
 	if not data or data.isPlaceholderEntry then -- empty slot in a battleground that isn't full yet
@@ -295,6 +441,8 @@ local function sbt_refreshRow(rowObject)
 		stats.classIcon:SetHidden(true)
 		stats.damage:SetText("")
 		stats.heal:SetText("")
+		stats.taken:SetText("")
+		stats.health:SetText("")
 		return
 	end
 
@@ -304,50 +452,251 @@ local function sbt_refreshRow(rowObject)
 	stats.classIcon:SetTexture(classIcon or "")
 	stats.classIcon:SetHidden(classIcon == nil)
 
-	local damage, healing = sbt_getDamageAndHealing(data.entryIndex)
-	stats.damage:SetText(sbt_formatThousands(damage))
-	stats.heal:SetText(sbt_formatThousands(healing))
-	-- Colors come from the settings, so they're set on every refresh to follow changes live.
-	sbt_setColor(stats.damage, sbt.accountVars.damageColor)
-	sbt_setColor(stats.heal, sbt.accountVars.healColor)
+	if mode ~= "off" then
+		local damage, healing, taken = sbt_getStats(data.entryIndex)
+		stats.damage:SetText(sbt_formatThousands(damage))
+		stats.heal:SetText(sbt_formatThousands(healing))
+		stats.taken:SetText(sbt_formatThousands(taken))
+		-- Colors come from the settings, so they're set on every refresh to follow changes live.
+		sbt_setColor(stats.damage, sbt.accountVars.damageColor)
+		sbt_setColor(stats.heal, sbt.accountVars.healColor)
+		sbt_setColor(stats.taken, sbt.accountVars.damageTakenColor)
+	end
+
+	if showHealth then
+		local maxHealth, isCurrent = sbt_getMaxHealth(data.displayName)
+		stats.health:SetText(maxHealth and sbt_formatThousands(maxHealth) or "")
+		local c = sbt.accountVars.maxHealthColor
+		stats.health:SetColor(c.r, c.g, c.b, isCurrent and c.a or c.a * SBT_STALE_HEALTH_ALPHA)
+	end
 end
 
 local SBT_CLASS_ICON_SIZE = 24
+local SBT_CLASS_ICON_GAP = 2 -- class icon to name
+local SBT_HEALTH_WIDTH = 40
+local SBT_HEALTH_GAP = 4 -- max health to class icon
 
 local function sbt_addRowControls(rowObject, control)
-	-- The row's own height before anything is added: the extra controls are taller than a row and
-	-- would otherwise make every row (and a full lobby) taller.
+	-- The row's own height before anything is added: the extra controls are taller than a compact
+	-- row and would otherwise make every row (and a full lobby) taller.
 	local rowHeight = control:GetHeight()
 	local name = control:GetName()
 
+	-- Placed by sbt_layoutStats, once the stats mode is known.
 	local stats = {}
 	stats.damage = CreateControl(name .. "SbtDamage", control, CT_LABEL)
 	stats.heal = CreateControl(name .. "SbtHealing", control, CT_LABEL)
-	for _, label in ipairs({ stats.damage, stats.heal }) do
-		label:SetAnchor(LEFT, rowObject.medalScoreLabel, RIGHT, SBT_STATS_OFFSET_X, 0)
-	end
+	stats.taken = CreateControl(name .. "SbtDamageTaken", control, CT_LABEL)
 	stats.classIcon = CreateControl(name .. "SbtClass", control, CT_TEXTURE)
 	stats.classIcon:SetDimensions(SBT_CLASS_ICON_SIZE, SBT_CLASS_ICON_SIZE)
-	stats.classIcon:SetAnchor(RIGHT, rowObject.nameLabel, LEFT, -2, 0)
+	stats.classIcon:SetAnchor(RIGHT, rowObject.nameLabel, LEFT, -SBT_CLASS_ICON_GAP, 0)
 	stats.classIcon:SetDrawLevel(6)
+	-- Max Health sits in the free space left of the class icon, between the team's score and
+	-- the player's name, right-aligned against the icon.
+	stats.health = CreateControl(name .. "SbtMaxHealth", control, CT_LABEL)
+	stats.health:SetWidth(SBT_HEALTH_WIDTH)
+	stats.health:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+	stats.health:SetAnchor(RIGHT, stats.classIcon, LEFT, -SBT_HEALTH_GAP, 0)
 	rowObject.sbtStats = stats
 
+	-- Exact numbers on hover (the row shows them rounded to thousands).
+	local highlight = control:GetNamedChild("Highlight")
+	ZO_PostHookHandler(highlight, "OnMouseEnter", function()
+		local data = rowObject.data
+		if not data or data.isPlaceholderEntry then return end
+		local damage, healing, taken = sbt_getStats(data.entryIndex)
+		local text = string.format("%s: %s\n%s: %s",
+			GetString(SI_BATTLEGROUND_SCOREBOARD_HEADER_DAMAGE_NARRATION), ZO_CommaDelimitNumber(damage or 0),
+			GetString(SI_BATTLEGROUND_SCOREBOARD_HEADER_HEALS_NARRATION), ZO_CommaDelimitNumber(healing or 0))
+		if sbt_showsDamageTaken() then
+			text = string.format("%s\n%s: %s", text,
+				GetString(SI_BATTLEGROUND_SCOREBOARD_HEADER_DAMAGE_TAKEN_NARRATION), ZO_CommaDelimitNumber(taken or 0))
+		end
+		if sbt.accountVars.showMaxHealth then
+			local maxHealth, isCurrent = sbt_getMaxHealth(data.displayName)
+			text = text .. "\nMax Health: " .. (maxHealth and (ZO_CommaDelimitNumber(maxHealth) .. (isCurrent and "" or " (last seen under your reticle)")) or "not seen yet")
+		end
+		ZO_Tooltips_ShowTextTooltip(control, RIGHT, text)
+	end)
+	ZO_PostHookHandler(highlight, "OnMouseExit", ZO_Tooltips_HideTextTooltip)
+
 	if rowHeight and rowHeight > 0 then control:SetHeight(rowHeight) end
-	-- Without the game's Damage/Heals/game-type cells the row is narrower too.
-	control:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_PLAYER_ROW_WIDTH - SBT_REMOVED_ROW_WIDTH)
 end
 
-ZO_PostHook(ZO_Battleground_Scoreboard_Player_Row_Object, "Initialize", sbt_addRowControls)
-ZO_PostHook(ZO_Battleground_Scoreboard_Player_Row_Object, "UpdateRow", sbt_refreshRow)
-
--- Window size: after the game's UpdateAll (which also runs after a keyboard/gamepad switch, when
--- the game re-applies its own templates). While hidden, UpdateAll only marks itself dirty.
-ZO_PostHook(BATTLEGROUND_SCOREBOARD_FRAGMENT, "UpdateAll", function(scoreboard)
-	sbt_applyScoreboardWidth(scoreboard)
-	if scoreboard:IsShowing() then
-		sbt_applyScoreboardHeight(scoreboard)
+-- Window width without `removed` (see SBT_LEGACY_REMOVED_* and SBT_COLUMNS_REMOVED_*).
+-- Re-applied after every UpdateAll, which the game also runs after a keyboard/gamepad switch,
+-- when it re-applies its own widths.
+local function sbt_applyWindowWidth(fragment, removed)
+	fragment.headers:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_HEADER_WIDTH - removed)
+	local divider = fragment.headers:GetNamedChild("Divider")
+	if divider then
+		divider:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_HEADER_DIVIDER_WIDTH - removed)
 	end
-end)
+	fragment.backgroundsContainer:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_BACKGROUND_WIDTH - removed)
+	fragment.keyboardBackground:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_BACKGROUND_WIDTH_KEYBOARD - removed)
+	fragment.panelContainer:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_PANEL_CONTAINER_WIDTH - removed)
+	local teamBgWidth = IsInGamepadPreferredMode() and ZO_BATTLEGROUND_SCOREBOARD_TEAM_WIDTH_GAMEPAD or ZO_BATTLEGROUND_SCOREBOARD_TEAM_WIDTH_KEYBOARD
+	for _, teamPanel in pairs(fragment.teamPanels) do
+		teamPanel.control:SetWidth(ZO_BATTLEGROUND_SCOREBOARD_PANEL_WIDTH - removed)
+		teamPanel.bgControl:SetWidth(teamBgWidth - removed)
+	end
+end
+
+-- Column headers. "columns": the game's own Damage/Heals icons (LFG role icons) and the tank's
+-- shield over damage taken in place of the game-type icon, tinted like their numbers, a bit
+-- smaller than the game's and centered on the K/D/A text line. Legacy: the three headers are
+-- hidden and the medal score's tooltip says what the stack next to it is. Every header, K/D/A
+-- included, shows its full name on hover (the game's own, translated, strings). "off" leaves the
+-- game's three headers alone.
+local SBT_HEADER_ICON_TAKEN = "EsoUI/Art/LFG/LFG_tank_down_64.dds"
+local SBT_HEALTH_TOOLTIP = "Max Health\n\nThe player's maximum health. Your team's is always current. An enemy's only refreshes "
+	.. "while they're under your reticle; until then it shows the value from the last time (dimmed), or nothing."
+local SBT_HEADER_ICON_SIZE = 24 -- the game's are 32, a bit much over the smaller numbers
+-- Centered on the text line they sat 2px below its baseline (measured on a screenshot); this
+-- lines their bottoms up with K/D/A.
+local SBT_HEADER_ICON_OFFSET_Y = -2
+local SBT_HEADER_TOOLTIPS = {
+	{ "Kills", SI_BATTLEGROUND_SCOREBOARD_HEADER_KILLS_NARRATION },
+	{ "Deaths", SI_BATTLEGROUND_SCOREBOARD_HEADER_DEATHS_NARRATION },
+	{ "Assists", SI_BATTLEGROUND_SCOREBOARD_HEADER_ASSISTS_NARRATION },
+}
+local SBT_HEADER_TOOLTIPS_BY_MODE = {
+	columns = {
+		{ "Damage", SI_BATTLEGROUND_SCOREBOARD_HEADER_DAMAGE_NARRATION },
+		{ "Heals", SI_BATTLEGROUND_SCOREBOARD_HEADER_HEALS_NARRATION },
+		{ "GameTypeScore", SI_BATTLEGROUND_SCOREBOARD_HEADER_DAMAGE_TAKEN_NARRATION },
+	},
+	legacy = {
+		{ "MedalScore", function()
+			local function line(stringId, color)
+				return ZO_ColorDef:New(color.r, color.g, color.b):Colorize(GetString(stringId))
+			end
+			local vars = sbt.accountVars
+			local showTaken = sbt_showsDamageTaken()
+			local lines = {
+				(showTaken and sbt_getStatsMode() == "legacyStaggered") and "Next to the medal score, the first two one above the other, the third right of them:"
+					or "Next to the medal score, top to bottom:",
+				line(SI_BATTLEGROUND_SCOREBOARD_HEADER_DAMAGE_NARRATION, vars.damageColor),
+				line(SI_BATTLEGROUND_SCOREBOARD_HEADER_HEALS_NARRATION, vars.healColor),
+			}
+			if showTaken then
+				table.insert(lines, line(SI_BATTLEGROUND_SCOREBOARD_HEADER_DAMAGE_TAKEN_NARRATION, vars.damageTakenColor))
+			end
+			return table.concat(lines, "\n")
+		end },
+	},
+	off = {},
+}
+SBT_HEADER_TOOLTIPS_BY_MODE.legacyStaggered = SBT_HEADER_TOOLTIPS_BY_MODE.legacy
+
+-- text: a string, or a function returning one (for colors from the settings).
+local function sbt_setHeaderTooltip(control, text)
+	control:SetMouseEnabled(true)
+	control:SetHandler("OnMouseEnter", function(self)
+		ZO_Tooltips_ShowTextTooltip(self, TOP, type(text) == "function" and text() or text)
+	end)
+	control:SetHandler("OnMouseExit", ZO_Tooltips_HideTextTooltip)
+end
+
+local function sbt_initializeHeaderTooltips(headers)
+	local entries = {}
+	ZO_CombineNumericallyIndexedTables(entries, SBT_HEADER_TOOLTIPS, SBT_HEADER_TOOLTIPS_BY_MODE[sbt_getStatsMode()])
+	for _, entry in ipairs(entries) do
+		-- Without damage taken the game-type header is the game's again (the game's own tooltip-less one).
+		if entry[1] == "GameTypeScore" and not sbt_showsDamageTaken() then break end
+		local header = headers:GetNamedChild(entry[1])
+		local text = entry[2]
+		text = type(text) == "number" and GetString(text) or text
+		local icon = header:GetNamedChild("Icon")
+		if icon then
+			-- Damage/Heals/game-type headers are containers with the icon inside, and the icon
+			-- itself didn't get the mouse. An invisible spot over it does: a direct child of the
+			-- headers, like K/D/A, created after the game's headers so it's on top, column-wide,
+			-- and anchored to the icon, so it follows it wherever the icon is moved to.
+			local spot = CreateControl("SBT_HeaderTooltip" .. entry[1], headers, CT_CONTROL)
+			spot:SetDimensions(header:GetWidth(), SBT_HEADER_ICON_SIZE)
+			spot:SetAnchor(CENTER, icon, CENTER, 0, 0)
+			spot:SetDrawLevel(icon:GetDrawLevel() + 1)
+			sbt_setHeaderTooltip(spot, text)
+		else
+			sbt_setHeaderTooltip(header, text)
+		end
+	end
+end
+
+-- The Max Health header: "HP" like K/D/A, over the column left of the names (the header's
+-- UserId sits right above the rows' names, so the same offsets line it up).
+local function sbt_createHealthHeader(headers)
+	local header = CreateControl("SBT_HeaderMaxHealth", headers, CT_LABEL)
+	header:SetText("HP")
+	header:SetWidth(SBT_HEALTH_WIDTH)
+	header:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+	header:SetAnchor(RIGHT, headers:GetNamedChild("UserId"), LEFT, -(SBT_CLASS_ICON_GAP + SBT_CLASS_ICON_SIZE + SBT_HEALTH_GAP), 0)
+	sbt_setHeaderTooltip(header, SBT_HEALTH_TOOLTIP)
+	sbt.healthHeader = header
+end
+
+-- Smaller than the game's, centered on the K/D/A text line (the game pins them to the top).
+local function sbt_styleHeaderIcon(headers, icon, color)
+	icon:SetDimensions(SBT_HEADER_ICON_SIZE, SBT_HEADER_ICON_SIZE)
+	icon:ClearAnchors()
+	icon:SetAnchor(CENTER, icon:GetParent(), CENTER, 0, 0, ANCHOR_CONSTRAINS_X)
+	icon:SetAnchor(CENTER, headers:GetNamedChild("Assists"), CENTER, 0, SBT_HEADER_ICON_OFFSET_Y, ANCHOR_CONSTRAINS_Y)
+	sbt_setColor(icon, color)
+end
+
+local function sbt_applyStatHeaders(fragment)
+	-- The game can update the scoreboard during login, before this addon has its saved settings
+	-- (and the colors); the next update (at the latest when the scoreboard opens) does it.
+	if not sbt.accountVars then return end
+	local headers = fragment.headers
+	if not sbt.headerTooltipsAdded then
+		sbt_initializeHeaderTooltips(headers)
+		sbt_createHealthHeader(headers)
+		sbt.headerTooltipsAdded = true
+	end
+	sbt.healthHeader:SetHidden(not sbt.accountVars.showMaxHealth)
+	-- Same look as K/D/A, which the game sets per keyboard/gamepad style.
+	local kills = headers:GetNamedChild("Kills")
+	sbt.healthHeader:SetFont(kills:GetFont())
+	sbt.healthHeader:SetColor(kills:GetColor())
+
+	local mode = sbt_getStatsMode()
+	local damageIcon = headers:GetNamedChild("Damage"):GetNamedChild("Icon")
+	local healIcon = headers:GetNamedChild("Heals"):GetNamedChild("Icon")
+	local takenIcon = headers:GetNamedChild("GameTypeScore"):GetNamedChild("Icon")
+	-- The game sets its own icons and sizes again whenever it re-applies its header templates.
+	if mode == "columns" then
+		headers:GetNamedChild("MedalScore"):SetWidth(ZO_BATTLEGROUND_SCOREBOARD_HEADER_MEDALS_WIDTH - SBT_COLUMNS_REMOVED_MEDAL_WIDTH)
+		sbt_applyWindowWidth(fragment, SBT_COLUMNS_REMOVED_MEDAL_WIDTH)
+		sbt_styleHeaderIcon(headers, damageIcon, sbt.accountVars.damageColor)
+		sbt_styleHeaderIcon(headers, healIcon, sbt.accountVars.healColor)
+		if sbt_showsDamageTaken() then
+			takenIcon:SetTexture(SBT_HEADER_ICON_TAKEN)
+			sbt_styleHeaderIcon(headers, takenIcon, sbt.accountVars.damageTakenColor)
+		end
+	elseif sbt_isLegacyMode(mode) then
+		headers:GetNamedChild("Damage"):SetHidden(true)
+		headers:GetNamedChild("Heals"):SetHidden(true)
+		headers:GetNamedChild("GameTypeScore"):SetHidden(true)
+		sbt_applyWindowWidth(fragment, SBT_LEGACY_REMOVED_WINDOW_WIDTH)
+	end
+end
+
+if not sbt.scoreboardAddon then
+	ZO_PostHook(ZO_Battleground_Scoreboard_Player_Row_Object, "Initialize", sbt_addRowControls)
+	ZO_PostHook(ZO_Battleground_Scoreboard_Player_Row_Object, "UpdateRow", sbt_refreshRow)
+
+	-- Headers and window size: after the game's UpdateAll (which also runs after a
+	-- keyboard/gamepad switch, when the game re-applies its own templates). While hidden, UpdateAll
+	-- only marks itself dirty.
+	ZO_PostHook(BATTLEGROUND_SCOREBOARD_FRAGMENT, "UpdateAll", function(scoreboard)
+		sbt_applyStatHeaders(scoreboard)
+		if scoreboard:IsShowing() then
+			sbt_applyScoreboardHeight(scoreboard)
+		end
+	end)
+end
 
 -------------------------------------------------------------------------------------------------
 --  Built-in Battlegrounds screen: remember the selected mode  --
@@ -417,29 +766,6 @@ end
 
 local SBT_ROW_HEIGHT = 30
 
--- Colors the qualifier part of a queue's display name, matching how these read in-game (gold for
--- Competitive, green for Standard/Weekly/Weekend, both configurable via the LAM2 panel) --
--- everything else (the team-size prefix, the "- Solo"/"- Group" suffix) is left at the row
--- label's own default color. Weekly/Weekend are matched case-insensitively (their exact in-game
--- capitalization isn't confirmed yet) while keeping whatever casing the game actually uses in the
--- displayed text (the "%0" replacement is the whole match, not a fixed-case literal).
-local function sbt_floatToHex(r, g, b)
-	return string.format("%02X%02X%02X", math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5))
-end
-
-local function sbt_colorizeLocationName(rawName)
-	local c = sbt.accountVars.competitiveColor
-	local s = sbt.accountVars.standardColor
-	local competitiveHex = sbt_floatToHex(c.r, c.g, c.b)
-	local standardHex = sbt_floatToHex(s.r, s.g, s.b)
-
-	local colored = rawName:gsub("Competitive", "|c" .. competitiveHex .. "Competitive|r")
-	colored = colored:gsub("Standard", "|c" .. standardHex .. "Standard|r")
-	colored = colored:gsub("[Ww][Ee][Ee][Kk][Ll][Yy]", "|c" .. standardHex .. "%0|r")
-	colored = colored:gsub("[Ww][Ee][Ee][Kk][Ee][Nn][Dd]", "|c" .. standardHex .. "%0|r")
-	return colored
-end
-
 -- Quick-queue grouping key: the queue's own name with the words "Solo"/"Group" (and whatever
 -- separator/brackets they leave behind) taken out, e.g. "4v4 Competitive - Solo" and "4v4
 -- Competitive - Group" -> "4v4 Competitive", "Big Team Battles (Solo)" -> "Big Team Battles".
@@ -460,6 +786,29 @@ local function sbt_getQuickQueueKey(rawName)
 	return key
 end
 
+-- Colors the qualifier part of a queue's display name (all three colors configurable in the
+-- settings): "Competitive" gold, "Standard" green, matching how these read in-game. Any other
+-- queue is an event one (weekly/weekend formats, holiday queues), whose name has no such word:
+-- its name is purple, except a leading team size ("8v8") and the Solo/Group part, which stay in
+-- the row label's own color like they do for the other queues.
+local function sbt_colorHex(c)
+	return string.format("%02X%02X%02X", math.floor(c.r * 255 + 0.5), math.floor(c.g * 255 + 0.5), math.floor(c.b * 255 + 0.5))
+end
+
+local function sbt_colorizeLocationName(rawName)
+	if rawName:find("Competitive", 1, true) then
+		return (rawName:gsub("Competitive", "|c" .. sbt_colorHex(sbt.accountVars.competitiveColor) .. "Competitive|r"))
+	end
+	if rawName:find("Standard", 1, true) then
+		return (rawName:gsub("Standard", "|c" .. sbt_colorHex(sbt.accountVars.standardColor) .. "Standard|r"))
+	end
+	local eventHex = sbt_colorHex(sbt.accountVars.eventColor)
+	local name = sbt_getQuickQueueKey(rawName):gsub("^%d+v%d+[v%d]*%s+", "")
+	local first, last = rawName:find(name, 1, true)
+	if not first then return "|c" .. eventHex .. rawName .. "|r" end
+	return rawName:sub(1, first - 1) .. "|c" .. eventHex .. name .. "|r" .. rawName:sub(last + 1)
+end
+
 -- Created on demand, reused across rebuilds (named controls can't be destroyed), so this only
 -- grows to the most buttons ever needed in one session.
 sbt.quickQueueButtons = {}
@@ -468,7 +817,10 @@ local SBT_QUICK_QUEUE_PER_ROW = 2
 local SBT_QUICK_QUEUE_MIN_WIDTH = 200 -- same as Join Queue / View Veterancy
 local SBT_QUICK_QUEUE_TEXT_PADDING = 40
 local SBT_QUICK_QUEUE_GAP_X = 30 -- same gap as Join Queue / View Veterancy
+local SBT_QUICK_QUEUE_MIN_GAP_X = 10 -- a wider button may eat into the gap down to this
 local SBT_QUICK_QUEUE_GAP_Y = 10
+-- Centers of Join Queue / View Veterancy, from the middle of the button row below.
+local SBT_QUICK_QUEUE_COLUMN_X = (SBT_QUICK_QUEUE_MIN_WIDTH + SBT_QUICK_QUEUE_GAP_X) / 2
 
 -- Just the enabled/disabled visual state of the checklist checkboxes -- never touches selections,
 -- so unlike sbt.refreshVisibleState's full resync, this is safe to call from broad status-change
@@ -498,6 +850,59 @@ function sbt.applySelections()
 			ZO_ACTIVITY_FINDER_ROOT_MANAGER:SetLocationSelected(location, true)
 		end
 	end
+end
+
+-- Why none of these queues can be picked right now (the game's own lock reason, e.g. "You can't
+-- queue while carrying more than 50 Tel Var Stones" in Imperial City), or nil when at least one of
+-- them can. Used to grey out the queue buttons with that reason as their tooltip, instead of
+-- letting them through to the game's unhelpful "select at least one queue" error.
+local function sbt_getLocationLockReason(location, groupSize)
+	local lockReason = location:IsLocked() and location:GetLockReasonText() or ""
+	-- The game's Tel Var reason says "You cannot queue here while holding ..."; on our buttons
+	-- "here" reads as if it were about the button, so it goes (English client only, the other
+	-- languages keep the game's text as is).
+	lockReason = lockReason:gsub("^You cannot queue here ", "You cannot queue ")
+	if lockReason ~= "" then
+		return lockReason
+	elseif groupSize > location.maxGroupSize then
+		return GetString(SI_LFG_LOCK_REASON_GROUP_TOO_LARGE)
+	end
+end
+
+local function sbt_getUnavailableReason(quickQueueKey)
+	local groupSize = GetGroupSize()
+	local reason
+	for _, data in ipairs(sbt.rows) do
+		local location = data.location
+		if not quickQueueKey or sbt_getQuickQueueKey(location.rawName) == quickQueueKey then
+			if sbt_isSelectable(location, groupSize) then
+				return nil
+			end
+			reason = reason or sbt_getLocationLockReason(location, groupSize)
+		end
+	end
+	return reason or GetString(SI_ACTIVITY_FINDER_ACTIVITY_DISABLED)
+end
+
+function sbt.showDisabledReasonTooltip(control)
+	local reason = control.sbtDisabledReason
+	if reason and reason ~= "" then
+		InitializeTooltip(InformationTooltip, control, BOTTOM, 0, -5)
+		SetTooltipText(InformationTooltip, reason)
+	end
+end
+
+-- Queue rows: the lock reason for a queue that can't be picked, like the built-in list shows.
+function sbt.showRowTooltip(row)
+	local location = row.sbtLocation
+	if not location then return end
+	local groupSize = GetGroupSize()
+	row.sbtDisabledReason = not sbt_isSelectable(location, groupSize) and sbt_getLocationLockReason(location, groupSize) or nil
+	sbt.showDisabledReasonTooltip(row)
+end
+
+function sbt.hideDisabledReasonTooltip()
+	ClearTooltip(InformationTooltip)
 end
 
 local function sbt_isAnyQueueTicked()
@@ -543,10 +948,17 @@ function sbt.refreshQueueButtonState()
 	local isCurrentlyInQueue = ZO_ACTIVITY_FINDER_ROOT_MANAGER:GetIsCurrentlyInQueue()
 	local isGroupFinderInUse = ZO_GroupFinder_IsGroupFinderInUse()
 
+	-- A quick-queue button also greys out when none of its own queues can be picked (e.g. all
+	-- locked in Imperial City while carrying Tel Var), with the reason as its tooltip.
 	local isQuickQueueEnabled = not (isCooldownActive or isCurrentlyInQueue or isGroupFinderInUse)
 	for _, button in ipairs(sbt.quickQueueButtons) do
-		button:SetEnabled(isQuickQueueEnabled)
+		local reason = button.quickQueueKey and sbt_getUnavailableReason(button.quickQueueKey)
+		button.sbtDisabledReason = reason
+		button:SetEnabled(isQuickQueueEnabled and not reason)
 	end
+
+	-- Join Queue: a tooltip only when no queue at all can be picked; "nothing ticked" needs no explanation.
+	SBT_QueueButton.sbtDisabledReason = sbt_getUnavailableReason(nil)
 
 	if isCooldownActive then
 		SBT_QueueButton:SetEnabled(false)
@@ -590,6 +1002,7 @@ function sbt.rebuildRows()
 		row:GetNamedChild("Name"):SetText(sbt_colorizeLocationName(location.rawName))
 
 		sbt.rows[i] = { control = row, location = location }
+		row.sbtLocation = location
 
 		row:SetAnchor(TOPLEFT, last, i == 1 and TOPLEFT or BOTTOMLEFT, 0, 0)
 		last = row
@@ -626,10 +1039,11 @@ end
 -- sbt.queues, same live data sbt.rebuildRows uses -- one button per quick-queue key (see
 -- sbt_getQuickQueueKey), in the order the queues are listed, so whatever the game offers right now
 -- (e.g. "4v4 Competitive" + "Big Team Battles", plus any event queue) gets a button without a
--- /reloadui. Laid out SBT_QUICK_QUEUE_PER_ROW per row, each row centered, extra rows stacking
--- upward from Join Queue (the container is anchored by its BOTTOM). Each button is as wide as
--- Join Queue, so a full row lines up exactly with Join Queue / View Veterancy below it; only a
--- label too long for that (e.g. a long event queue name) makes its button wider.
+-- /reloadui. Laid out SBT_QUICK_QUEUE_PER_ROW per row, extra rows stacking upward from Join
+-- Queue. Each button is centered over Join Queue or View Veterancy (a lone button in the last
+-- row over the middle). A label too long for the usual width (e.g. a long event queue name)
+-- makes its button wider on both sides, so it stays centered over its column; only if a row's
+-- two buttons would then get too close are both moved apart, by the same amount.
 local function sbt_getQuickQueueButton(index)
 	local button = sbt.quickQueueButtons[index]
 	if not button then
@@ -672,30 +1086,31 @@ function sbt.rebuildQuickQueueButtons()
 	end
 
 	local rows = {}
-	local maxRowWidth = 0
 	for i, button in ipairs(buttons) do
 		local rowIndex = zo_floor((i - 1) / SBT_QUICK_QUEUE_PER_ROW) + 1
-		local row = rows[rowIndex]
-		if not row then
-			row = { buttons = {}, width = -SBT_QUICK_QUEUE_GAP_X }
-			rows[rowIndex] = row
-		end
-		row.buttons[#row.buttons + 1] = button
-		row.width = row.width + SBT_QUICK_QUEUE_GAP_X + button:GetWidth()
-		maxRowWidth = zo_max(maxRowWidth, row.width)
+		rows[rowIndex] = rows[rowIndex] or {}
+		table.insert(rows[rowIndex], button)
 	end
 
-	local y = 0
-	for _, row in ipairs(rows) do
-		local x = zo_floor((maxRowWidth - row.width) / 2)
+	-- Anchored to the Join Queue / View Veterancy row itself, so the centers line up with it.
+	local bottomY = -SBT_QUICK_QUEUE_GAP_Y
+	for rowIndex = #rows, 1, -1 do
+		local row = rows[rowIndex]
 		local rowHeight = 0
-		for _, button in ipairs(row.buttons) do
-			button:ClearAnchors()
-			button:SetAnchor(TOPLEFT, SBT_PanelQuickQueueContainer, TOPLEFT, x, y)
-			x = x + button:GetWidth() + SBT_QUICK_QUEUE_GAP_X
-			rowHeight = zo_max(rowHeight, button:GetHeight())
+		if #row == 1 then
+			row[1]:ClearAnchors()
+			row[1]:SetAnchor(BOTTOM, SBT_PanelButtonContainer, TOP, 0, bottomY)
+			rowHeight = row[1]:GetHeight()
+		else
+			local left, right = row[1], row[2]
+			local columnX = zo_max(SBT_QUICK_QUEUE_COLUMN_X, (left:GetWidth() + right:GetWidth()) / 4 + SBT_QUICK_QUEUE_MIN_GAP_X / 2)
+			left:ClearAnchors()
+			left:SetAnchor(BOTTOM, SBT_PanelButtonContainer, TOP, -columnX, bottomY)
+			right:ClearAnchors()
+			right:SetAnchor(BOTTOM, SBT_PanelButtonContainer, TOP, columnX, bottomY)
+			rowHeight = zo_max(left:GetHeight(), right:GetHeight())
 		end
-		y = y + rowHeight + SBT_QUICK_QUEUE_GAP_Y
+		bottomY = bottomY - rowHeight - SBT_QUICK_QUEUE_GAP_Y
 	end
 end
 
@@ -730,6 +1145,8 @@ function sbt.createPanel()
 		sbt.veterancyRankObject:Refresh()
 	end)
 
+	SBT_PanelOpenSettings:SetHidden(sbt.settingsPanel == nil)
+
 	sbt.rowPool = ZO_ControlPool:New("SBT_Row", SBT_PanelList, "SBT_Row")
 	sbt.rebuildRows()
 
@@ -753,7 +1170,16 @@ function sbt.createPanel()
 	end
 	local bonusHeader = BonusLabel("SBT_PanelBonusHeader", "ZoFontWinH4")
 	local bonusRewards = BonusLabel("SBT_PanelBonusRewards", "ZoFontGame", bonusHeader)
-	BonusLabel("SBT_PanelBonusSolo", "ZoFontGame", bonusRewards)
+
+	-- With Better Scoreboard (or a fork) running the scoreboard, a note on why this addon's
+	-- scoreboard features are missing.
+	if sbt.scoreboardAddon then
+		local notice = BonusLabel("SBT_PanelScoreboardNotice", "ZoFontGameSmall", bonusRewards)
+		notice:ClearAnchors()
+		notice:SetAnchor(TOPLEFT, bonusRewards, BOTTOMLEFT, 0, 16)
+		notice:SetColor(ZO_DISABLED_TEXT:UnpackRGBA())
+		notice:SetText(sbt.scoreboardAddon .. " is enabled and runs the battlegrounds scoreboard, so " .. sbt.title .. " leaves the scoreboard to it.")
+	end
 
 	fragment:RegisterCallback("StateChange", function(oldState, newState)
 		if newState == SCENE_SHOWING then
@@ -785,6 +1211,7 @@ end
 function sbt.joinQueue()
 	if sbt.queueCooldownEndMs then return end -- can't requeue during the post-ready-check-decline/timeout cooldown
 	if IsCurrentlySearchingForGroup() then return end
+	if not sbt_isAnyQueueTicked() then return end -- e.g. a quick-queue whose queues are all locked
 
 	sbt.applySelections()
 	ZO_ACTIVITY_FINDER_ROOT_MANAGER:StartSearch()
@@ -799,14 +1226,13 @@ end
 -- Bonus rewards under the queue list. The daily bonus belongs to the activity (all
 -- battlegrounds of your level bracket share it), not to one queue, so it's one line for the
 -- whole list, worded like the built-in Battlegrounds screen's reward header. Below it, what the
--- reward is (same data the built-in screen lists), and the solo bonus if any Group queue offers
--- it (the built-in screen shows that for Group queues you join alone).
+-- reward is (same data the built-in screen lists). The built-in screen's solo bonus (more AP and
+-- XP for joining a Group queue alone) isn't shown: it's about Group queues only.
 local SBT_BONUS_AVAILABLE_COLOR = "C59615"
 local SBT_BONUS_NONE_COLOR = "8F8F8F"
-local SBT_SOLO_BONUS_ICON = "EsoUI/Art/LFG/LFG_solo_bonus.dds"
 
 function sbt.refreshBonusInfo()
-	local rewardLocation, eligible, soloBonus = nil, false, false
+	local rewardLocation, eligible = nil, false
 	for _, location in ipairs(sbt.queues) do
 		if location:HasRewardData() then
 			if location:IsEligibleForDailyReward() then
@@ -815,7 +1241,6 @@ function sbt.refreshBonusInfo()
 			end
 			rewardLocation = rewardLocation or location
 		end
-		if location:HasSoloBonus() then soloBonus = true end
 	end
 
 	if not rewardLocation then
@@ -843,13 +1268,6 @@ function sbt.refreshBonusInfo()
 		end
 		local prefix = eligible and "Bonus reward: " or "Standard reward: "
 		SBT_PanelBonusRewards:SetText(#parts > 0 and (prefix .. table.concat(parts, ", ")) or "")
-	end
-
-	if soloBonus then
-		SBT_PanelBonusSolo:SetText(zo_iconFormat(SBT_SOLO_BONUS_ICON, 24, 24) .. " "
-			.. zo_strformat("<<1>>: <<2>>", GetString(SI_ACTIVITY_FINDER_BATTLEGROUND_SOLO_BONUS_HEADER), GetString(SI_ACTIVITY_FINDER_BATTLEGROUND_SOLO_BONUS)))
-	else
-		SBT_PanelBonusSolo:SetText("")
 	end
 end
 
@@ -1148,6 +1566,77 @@ end
 sbt.hookActivityTracker = sbt_hookActivityTracker
 
 -------------------------------------------------------------------------------------------------
+--  Veterancy: open on the first unclaimed rank  --
+-------------------------------------------------------------------------------------------------
+-- The game opens the Veterancy screen on its first page (ranks 1-10), or on the page last viewed
+-- this session, and the ranks that matter are pages to the right. With the option on, every open
+-- lands on the page with the first rank whose rewards aren't claimed yet: a claimable one, or else
+-- the next rank to earn. With everything claimed (max rank), the last page.
+
+local function sbt_getVeterancyTargetRank()
+	local numRanks = ZO_VETERANCY_MANAGER:GetNumRanks()
+	for rankIndex = 1, numRanks do
+		if not ZO_VETERANCY_MANAGER:GetRankDataByIndex(rankIndex):IsClaimed() then
+			return rankIndex
+		end
+	end
+	return numRanks
+end
+
+-- UpdatePageNavigation only runs from the screen's OnShowing, right after it has picked its page.
+local function sbt_hookVeterancy()
+	SecurePostHook(VETERANCY_KEYBOARD, "UpdatePageNavigation", function(self)
+		if not sbt.accountVars.veterancyScrollToUnclaimed then return end
+		local numPages = self.GetNumRewardPages()
+		if numPages == 0 then return end
+
+		local page = zo_clamp(zo_ceil(sbt_getVeterancyTargetRank() / ZO_VETERANCY_RANKS_PER_PAGE), 1, numPages)
+		if page ~= self.pageNavigation:GetCurrentPage() then
+			-- Jump the rank list there first, without the slide across every page in between;
+			-- the page navigator's own PageChanged then finds it already selected.
+			local ALLOW_EVEN_IF_DISABLED = true
+			local WITHOUT_ANIMATION = true
+			self.scrollList:SetSelectedIndex(1 - page, ALLOW_EVEN_IF_DISABLED, WITHOUT_ANIMATION)
+			local SUPPRESS_SOUND = true
+			self.pageNavigation:SelectPage(page, SUPPRESS_SOUND)
+		end
+	end)
+end
+
+-------------------------------------------------------------------------------------------------
+--  Bank: currency for the zone you're in  --
+-------------------------------------------------------------------------------------------------
+-- The bank's Withdraw / Deposit Currency dialog (keyboard) opens on the currency picked last, and
+-- on gold again after every reload. With the option on it opens on the one that matters where you are: Tel Var Stones in
+-- Imperial City (sewers included), Alliance Points in Cyrodiil, gold everywhere else.
+
+local function sbt_getZoneBankCurrency()
+	if IsInImperialCity() then return CURT_TELVAR_STONES end
+	if IsInCyrodiil() then return CURT_ALLIANCE_POINTS end
+	return CURT_MONEY
+end
+
+-- Runs after the dialog's own setup has filled its currency dropdown. The entry's own callback
+-- switches the dialog the same way picking it by hand does (and does nothing if it's already
+-- the current one).
+local function sbt_selectZoneBankCurrency()
+	if not sbt.accountVars.bankCurrencyByZone then return end
+	local comboBox = ZO_ComboBox_ObjectFromContainer(BANKCurrencyTransferDialogContainerAmountsComboBox)
+	local wanted = sbt_getZoneBankCurrency()
+	for _, item in ipairs(comboBox:GetItems()) do
+		if item.currencyType == wanted then
+			item.callback(comboBox, item.name, item, true, comboBox:GetSelectedItemData())
+			return
+		end
+	end
+end
+
+local function sbt_hookBankCurrencyDialog()
+	ZO_PostHook(ESO_Dialogs.BANK_WITHDRAW_GOLD, "setup", sbt_selectZoneBankCurrency)
+	ZO_PostHook(ESO_Dialogs.BANK_DEPOSIT_GOLD, "setup", sbt_selectZoneBankCurrency)
+end
+
+-------------------------------------------------------------------------------------------------
 --  LibAddonMenu-2.0 settings panel  --
 -------------------------------------------------------------------------------------------------
 -- Optional: without LibAddonMenu-2.0 there is no panel, and every setting keeps whatever's in
@@ -1167,24 +1656,11 @@ function sbt.registerSettingsPanel()
 		registerForDefaults = true,
 	}
 
+	-- Scoreboard settings are greyed out while Better Scoreboard (or a fork) runs the scoreboard.
+	local function sbt_isScoreboardTaken() return sbt.scoreboardAddon ~= nil end
+	local scoreboardWarning = sbt.scoreboardAddon and (sbt.scoreboardAddon .. " is enabled and runs the scoreboard, so this addon leaves it alone.") or nil
+
 	local optionsTable = {
-		{
-			type = "dropdown",
-			name = "Player name display",
-			tooltip = "How player names are shown on the battlegrounds scoreboard.",
-			choices = {
-				"Default (respect game settings)",
-				"@UserID",
-				"Character Name",
-				"@UserID (Character Name)",
-				"Character Name (@UserID)",
-			},
-			choicesValues = { "default", "userid", "charname", "userid_charname", "charname_userid" },
-			getFunc = function() return sbt.accountVars.nameDisplayMode end,
-			setFunc = function(value) sbt.accountVars.nameDisplayMode = value end,
-			default = "default",
-			width = "full",
-		},
 		{
 			type = "checkbox",
 			name = "Replace the Battlegrounds panel",
@@ -1218,6 +1694,24 @@ function sbt.registerSettingsPanel()
 		},
 		{
 			type = "checkbox",
+			name = "Veterancy: open on the first unclaimed reward",
+			tooltip = "The Veterancy screen opens on the page with the first rank whose rewards you haven't claimed yet (or the next rank to earn) instead of ranks 1-10. With everything claimed, it opens on the last page.",
+			getFunc = function() return sbt.accountVars.veterancyScrollToUnclaimed end,
+			setFunc = function(value) sbt.accountVars.veterancyScrollToUnclaimed = value end,
+			default = true,
+			width = "full",
+		},
+		{
+			type = "checkbox",
+			name = "Bank: currency for the zone you're in",
+			tooltip = "The bank's Withdraw / Deposit Currency window opens on Tel Var Stones in Imperial City (sewers included), Alliance Points in Cyrodiil and gold everywhere else. Without it, the game remembers the currency you picked last only until the next reload.",
+			getFunc = function() return sbt.accountVars.bankCurrencyByZone end,
+			setFunc = function(value) sbt.accountVars.bankCurrencyByZone = value end,
+			default = true,
+			width = "full",
+		},
+		{
+			type = "checkbox",
 			name = "Show quick queue buttons",
 			tooltip = "Show the \"Queue ...\" shortcut buttons on the multi-queue panel -- one per battleground queue on offer, each queueing its Solo and Group variants together.",
 			getFunc = function() return sbt.accountVars.showQuickQueueButtons end,
@@ -1227,6 +1721,10 @@ function sbt.registerSettingsPanel()
 			end,
 			default = true,
 			width = "full",
+		},
+		{
+			type = "header",
+			name = "Queue colors (Group & Activity Finder)",
 		},
 		{
 			type = "colorpicker",
@@ -1248,7 +1746,7 @@ function sbt.registerSettingsPanel()
 		{
 			type = "colorpicker",
 			name = "Standard queue color",
-			tooltip = "Color used for \"Standard\", \"Weekly\", and \"Weekend\" in queue names.",
+			tooltip = "Color used for \"Standard\" in queue names.",
 			getFunc = function()
 				local c = sbt.accountVars.standardColor
 				return c.r, c.g, c.b, c.a
@@ -1262,17 +1760,85 @@ function sbt.registerSettingsPanel()
 		},
 		{
 			type = "colorpicker",
-			name = "Healing Done color",
-			tooltip = "Color of the Healing Done number on the battlegrounds scoreboard.",
+			name = "Event queue color",
+			tooltip = "Color used for the names of all other queues (weekly and weekend formats, holiday events).",
 			getFunc = function()
-				local c = sbt.accountVars.healColor
+				local c = sbt.accountVars.eventColor
 				return c.r, c.g, c.b, c.a
 			end,
 			setFunc = function(r, g, b, a)
-				sbt.accountVars.healColor = { r = r, g = g, b = b, a = a or 1 }
+				sbt.accountVars.eventColor = { r = r, g = g, b = b, a = a or 1 }
+				if sbt.rowPool then sbt.rebuildRows() end
 			end,
-			default = { r = 1, g = 0.85, b = 0, a = 1 },
+			default = { r = 0xA9 / 255, g = 0x70 / 255, b = 0xFF / 255, a = 1 },
 			width = "half",
+		},
+		{
+			type = "header",
+			name = "Scoreboard",
+		},
+		{
+			type = "dropdown",
+			name = "Player name display",
+			tooltip = "How player names are shown on the battlegrounds scoreboard.",
+			choices = {
+				"Default (respect game settings)",
+				"@UserID",
+				"Character Name",
+				"@UserID (Character Name)",
+				"Character Name (@UserID)",
+			},
+			choicesValues = { "default", "userid", "charname", "userid_charname", "charname_userid" },
+			getFunc = function() return sbt.accountVars.nameDisplayMode end,
+			setFunc = function(value) sbt.accountVars.nameDisplayMode = value end,
+			disabled = sbt_isScoreboardTaken,
+			warning = scoreboardWarning,
+			default = "default",
+			width = "full",
+		},
+		{
+			type = "dropdown",
+			name = "Damage, healing and damage taken",
+			tooltip = "Separate columns: damage done, healing done and damage taken in the game's own three columns after Assists.\n\nLegacy: all three in a smaller font right of the medal score (where damage and healing were before 2.2.0), stacked, or staggered: damage above healing and damage taken right of them. The window is narrower.\n\nOff: the game's own columns, as the game shows them.",
+			choices = { "Separate columns", "Legacy (stacked next to the score)", "Legacy, staggered", "Off (game's own columns)" },
+			choicesValues = { "columns", "legacy", "legacyStaggered", "off" },
+			getFunc = function() return sbt.accountVars.statsDisplay end,
+			setFunc = function(value) sbt.accountVars.statsDisplay = value end,
+			requiresReload = true,
+			disabled = sbt_isScoreboardTaken,
+			warning = scoreboardWarning,
+			default = "columns",
+			width = "full",
+		},
+		{
+			type = "checkbox",
+			name = "Show damage taken",
+			tooltip = "Damage taken next to damage done and healing done. Without it, the separate-columns layout gives the third column back to the game (flags in capture-the-flag modes). Takes effect after a reload.",
+			getFunc = function() return sbt.accountVars.showDamageTaken end,
+			setFunc = function(value) sbt.accountVars.showDamageTaken = value end,
+			requiresReload = true,
+			disabled = function() return sbt_isScoreboardTaken() or sbt.accountVars.statsDisplay == "off" end,
+			warning = scoreboardWarning,
+			default = true,
+			width = "full",
+		},
+		{
+			type = "checkbox",
+			name = "Max Health column",
+			tooltip = "An \"HP\" column left of the player names with each player's maximum health. Your team's is always current; an enemy's only refreshes while they're under your reticle (until then it shows the last value seen, dimmed).",
+			getFunc = function() return sbt.accountVars.showMaxHealth end,
+			setFunc = function(value)
+				sbt.accountVars.showMaxHealth = value
+				BATTLEGROUND_SCOREBOARD_FRAGMENT:UpdateAll()
+			end,
+			disabled = sbt_isScoreboardTaken,
+			warning = scoreboardWarning,
+			default = false,
+			width = "full",
+		},
+		{
+			type = "header",
+			name = "Scoreboard colors",
 		},
 		{
 			type = "colorpicker",
@@ -1285,10 +1851,74 @@ function sbt.registerSettingsPanel()
 			setFunc = function(r, g, b, a)
 				sbt.accountVars.damageColor = { r = r, g = g, b = b, a = a or 1 }
 			end,
+			disabled = sbt_isScoreboardTaken,
+			warning = scoreboardWarning,
 			default = { r = 1, g = 1, b = 1, a = 1 },
 			width = "half",
 		},
+		{
+			type = "colorpicker",
+			name = "Healing Done color",
+			tooltip = "Color of the Healing Done number on the battlegrounds scoreboard.",
+			getFunc = function()
+				local c = sbt.accountVars.healColor
+				return c.r, c.g, c.b, c.a
+			end,
+			setFunc = function(r, g, b, a)
+				sbt.accountVars.healColor = { r = r, g = g, b = b, a = a or 1 }
+			end,
+			disabled = sbt_isScoreboardTaken,
+			warning = scoreboardWarning,
+			default = { r = 1, g = 0.85, b = 0, a = 1 },
+			width = "half",
+		},
+		{
+			type = "colorpicker",
+			name = "Damage Taken color",
+			tooltip = "Color of the Damage Taken number on the battlegrounds scoreboard.",
+			getFunc = function()
+				local c = sbt.accountVars.damageTakenColor
+				return c.r, c.g, c.b, c.a
+			end,
+			setFunc = function(r, g, b, a)
+				sbt.accountVars.damageTakenColor = { r = r, g = g, b = b, a = a or 1 }
+			end,
+			disabled = function() return sbt_isScoreboardTaken() or not sbt.accountVars.showDamageTaken end,
+			warning = scoreboardWarning,
+			default = { r = 1, g = 0.45, b = 0.45, a = 1 },
+			width = "half",
+		},
+		{
+			type = "colorpicker",
+			name = "Max Health color",
+			tooltip = "Color of the Max Health number on the battlegrounds scoreboard (dimmed for an enemy's last seen value).",
+			getFunc = function()
+				local c = sbt.accountVars.maxHealthColor
+				return c.r, c.g, c.b, c.a
+			end,
+			setFunc = function(r, g, b, a)
+				sbt.accountVars.maxHealthColor = { r = r, g = g, b = b, a = a or 1 }
+			end,
+			disabled = sbt_isScoreboardTaken,
+			warning = scoreboardWarning,
+			default = { r = 0.5, g = 0.9, b = 0.5, a = 1 },
+			width = "half",
+		},
 	}
+
+	if sbt.scoreboardAddon then
+		-- Right under the "Scoreboard" header.
+		for index, option in ipairs(optionsTable) do
+			if option.type == "header" and option.name == "Scoreboard" then
+				table.insert(optionsTable, index + 1, {
+					type = "description",
+					text = "|cFFAA33" .. scoreboardWarning .. " Disable it to use these settings.|r",
+					width = "full",
+				})
+				break
+			end
+		end
+	end
 
 	sbt.settingsPanel = LAM:RegisterAddonPanel(sbt.name .. "Options", panelData)
 	LAM:RegisterOptionControls(sbt.name .. "Options", optionsTable)
@@ -1321,19 +1951,36 @@ function sbt.refreshQueues()
 	if not SBT_Panel:IsHidden() then sbt.refreshBonusInfo() end
 end
 
+-- /sbt and the panel's "Open settings" button.
+function sbt.openSettings()
+	if sbt.settingsPanel then
+		LibAddonMenu2:OpenToPanel(sbt.settingsPanel)
+	else
+		CHAT_ROUTER:AddSystemMessage(sbt.title .. ": the settings need LibAddonMenu-2.0.")
+	end
+end
+
 local function sbt_onLoaded()
 
 	sbt.vars = ZO_SavedVars:NewCharacterIdSettings("SchrodisBattlegroundTools_SV", 1, nil, SBT_DEFAULTS)
 	sbt.accountVars = ZO_SavedVars:NewAccountWide("SchrodisBattlegroundTools_SV", 1, "Settings", defaultAccountSettings)
+	-- Fixed for the session: changing it takes a reload (see sbt_layoutStats).
+	local statsDisplay = sbt.accountVars.statsDisplay
+	sbt.statsMode = (statsDisplay == "off" or sbt_isLegacyMode(statsDisplay)) and statsDisplay or "columns"
+	sbt.showDamageTaken = sbt.accountVars.showDamageTaken ~= false
 	sbt.registerSettingsPanel()
-	SLASH_COMMANDS["/sbt"] = function()
-		if sbt.settingsPanel then
-			LibAddonMenu2:OpenToPanel(sbt.settingsPanel)
-		else
-			CHAT_ROUTER:AddSystemMessage(sbt.title .. ": the settings need LibAddonMenu-2.0.")
-		end
-	end
+	sbt_hookVeterancy()
+	SLASH_COMMANDS["/sbt"] = sbt.openSettings
 	ZO_ACTIVITY_FINDER_ROOT_MANAGER:RegisterCallback("OnUpdateLocationData", sbt.onFirstLocationData)
+
+	-- Max Health column: enemies' values as seen under the reticle, forgotten on a loading screen.
+	if not sbt.scoreboardAddon then
+		local healthEvents = sbt.name .. "MaxHealth"
+		EVENT_MANAGER:RegisterForEvent(healthEvents, EVENT_RETICLE_TARGET_CHANGED, sbt_rememberReticleHealth)
+		EVENT_MANAGER:RegisterForEvent(healthEvents, EVENT_POWER_UPDATE, sbt_rememberReticleHealth)
+		EVENT_MANAGER:AddFilterForEvent(healthEvents, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "reticleover", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
+		EVENT_MANAGER:RegisterForEvent(healthEvents, EVENT_PLAYER_ACTIVATED, function() ZO_ClearTable(sbt_enemyMaxHealth) end)
+	end
 
 	-- BATTLEGROUND_FINDER_KEYBOARD, ACTIVITY_TRACKER and the Finder's status block only exist once
 	-- the in-game UI is up.
@@ -1341,6 +1988,7 @@ local function sbt_onLoaded()
 		sbt_rememberBattlegroundMode()
 		sbt.attachPanel()
 		sbt_hookActivityTracker()
+		sbt_hookBankCurrencyDialog()
 		sbt.refreshAutoRequeueLabel()
 		EVENT_MANAGER:UnregisterForEvent(sbt.name, EVENT_PLAYER_ACTIVATED)
 	end)

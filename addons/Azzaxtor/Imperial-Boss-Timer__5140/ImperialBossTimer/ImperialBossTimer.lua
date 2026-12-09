@@ -720,37 +720,31 @@ local function OnPlayerActivated()
     IBT.RefreshPins()
 end
 
-IBT.initErrors = {}
-
-local function Step(name, fn)
-    local ok, err = pcall(fn)
-    if not ok then
-        table.insert(IBT.initErrors, name .. ": " .. tostring(err))
-        Print("|cFF6060Error while starting (" .. name .. "):|r " .. tostring(err))
-    end
-end
-
 local function Initialize()
     -- komanda se registruje prva, da radi i ako nesto drugo pukne
     SLASH_COMMANDS["/wbt"] = HandleSlash
 
-    IBT.sv = ZO_SavedVars:NewAccountWide("ImperialBossTimer_SV", 1, nil, defaults)
+    -- posebna podesavanja za svaki server (EU / NA); stara se jednom kopiraju
+    local world = GetWorldName()
+    if ImperialBossTimer_SV and ImperialBossTimer_SV.Default and not ImperialBossTimer_SV[world] then
+        ImperialBossTimer_SV[world] = ZO_DeepTableCopy(ImperialBossTimer_SV.Default)
+    end
+    IBT.sv = ZO_SavedVars:NewAccountWide("ImperialBossTimer_SV", 1, nil, defaults, world)
     IBT.sv.timers = IBT.sv.timers or {}
     IBT.sv.zoneRespawn = IBT.sv.zoneRespawn or {}
 
-    Step("tick", function() EM:RegisterForUpdate(IBT.name .. "_Tick", 1000, IBT.Tick) end)
-    Step("panel", IBT.CreatePanel)
-    Step("pins", IBT.RegisterPins)
-    Step("zone", function() EM:RegisterForEvent(IBT.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated) end)
-    Step("bossbar", function()
-        EM:RegisterForEvent(IBT.name .. "_BossHP", EVENT_POWER_UPDATE, OnBossHealth)
-        EM:AddFilterForEvent(IBT.name .. "_BossHP", EVENT_POWER_UPDATE,
-            REGISTER_FILTER_UNIT_TAG_PREFIX, "boss",
-            REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
-        EM:RegisterForEvent(IBT.name .. "_BossDeath", EVENT_UNIT_DEATH_STATE_CHANGED, OnDeathState)
-        EM:AddFilterForEvent(IBT.name .. "_BossDeath", EVENT_UNIT_DEATH_STATE_CHANGED,
-            REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
-    end)
+    EM:RegisterForUpdate(IBT.name .. "_Tick", 1000, IBT.Tick)
+    IBT.CreatePanel()
+    IBT.RegisterPins()
+    EM:RegisterForEvent(IBT.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
+
+    EM:RegisterForEvent(IBT.name .. "_BossHP", EVENT_POWER_UPDATE, OnBossHealth)
+    EM:AddFilterForEvent(IBT.name .. "_BossHP", EVENT_POWER_UPDATE,
+        REGISTER_FILTER_UNIT_TAG_PREFIX, "boss",
+        REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
+    EM:RegisterForEvent(IBT.name .. "_BossDeath", EVENT_UNIT_DEATH_STATE_CHANGED, OnDeathState)
+    EM:AddFilterForEvent(IBT.name .. "_BossDeath", EVENT_UNIT_DEATH_STATE_CHANGED,
+        REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
 end
 
 local function OnAddOnLoaded(_, addonName)

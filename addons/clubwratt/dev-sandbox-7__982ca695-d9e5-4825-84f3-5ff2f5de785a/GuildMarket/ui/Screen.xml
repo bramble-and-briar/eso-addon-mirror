@@ -1,0 +1,288 @@
+<GuiXml>
+    <Controls>
+        <!-- One row of the table (ui/Table.lua): ten cells, left to right. Which cells a view uses, how wide and
+             how aligned, is set from Lua for each view; a cell a view does not use is hidden. -->
+        <Control name="GuildMarket_Row" virtual="true">
+            <Dimensions x="1230" y="52"/>
+            <Controls>
+                <Label name="$(parent)Cell1" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" offsetX="10"/>
+                </Label>
+                <Label name="$(parent)Cell2" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)Cell1" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)Cell3" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)Cell2" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)Cell4" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)Cell3" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)Cell5" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)Cell4" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)Cell6" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)Cell5" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)Cell7" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)Cell6" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)Cell8" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)Cell7" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)Cell9" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)Cell8" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <Label name="$(parent)Cell10" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)Cell9" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
+                <!-- The item's icon of a view's icon column: anchored from Lua to that column's cell. -->
+                <Texture name="$(parent)Icon" hidden="true">
+                    <Dimensions x="40" y="40"/>
+                    <Anchor point="LEFT" offsetX="10"/>
+                </Texture>
+                <!-- A heading row's words, across the row in place of the cells. -->
+                <Label name="$(parent)Heading" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="1210"/>
+                    <Anchor point="LEFT" offsetX="10"/>
+                </Label>
+                <!-- A row's frame (the gold of a deal): the game's outline, as the cursor's, 4 inside the row so the
+                     cursor's outline shows round it; its colour is set from Lua by the frame's name. -->
+                <Backdrop name="$(parent)Frame" inherits="ZO_GamepadWhiteOutlineHighlight" hidden="true">
+                    <Anchor point="TOPLEFT" offsetX="4" offsetY="4"/>
+                    <Anchor point="BOTTOMRIGHT" offsetX="-4" offsetY="-4"/>
+                </Backdrop>
+            </Controls>
+        </Control>
+
+        <!-- The screen (ui/Shell.lua): tabs, the bar, the filters, the headers, the rows, the text of an empty
+             table. Anchored to the game's backdrop across quadrants 1 to 3; the item's tooltip is the game's own,
+             in the fourth. Shown as the add-on's own scene or inside the trader's (game/Scenes.lua). -->
+        <TopLevelControl name="GuildMarket_Screen" inherits="ZO_AnchoredToQuadrant_1_2_3_Background" hidden="true">
+            <Controls>
+                <Label name="$(parent)Tabs" font="ZoFontGamepadBold34">
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="70"/>
+                </Label>
+                <Control name="$(parent)Bar" hidden="true">
+                    <Dimensions x="1230" y="6"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="120"/>
+                    <Controls>
+                        <Texture name="$(parent)Track">
+                            <AnchorFill/>
+                        </Texture>
+                        <Texture name="$(parent)Fill" level="2">
+                            <Dimensions x="0" y="6"/>
+                            <Anchor point="TOPLEFT"/>
+                        </Texture>
+                        <Label name="$(parent)Label" font="ZoFontGamepad22">
+                            <Anchor point="BOTTOMRIGHT" relativePoint="TOPRIGHT" offsetY="-4"/>
+                        </Label>
+                    </Controls>
+                </Control>
+                <Control name="$(parent)Filters">
+                    <Dimensions x="1230" y="48"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="134"/>
+                    <Controls>
+                        <Label name="$(parent)F1" font="ZoFontGamepad27" hidden="true">
+                            <Anchor point="LEFT" offsetX="10"/>
+                        </Label>
+                        <Label name="$(parent)F2" font="ZoFontGamepad27" hidden="true">
+                            <Anchor point="LEFT" relativeTo="$(parent)F1" relativePoint="RIGHT" offsetX="40"/>
+                        </Label>
+                        <Label name="$(parent)F3" font="ZoFontGamepad27" hidden="true">
+                            <Anchor point="LEFT" relativeTo="$(parent)F2" relativePoint="RIGHT" offsetX="40"/>
+                        </Label>
+                        <Label name="$(parent)F4" font="ZoFontGamepad27" hidden="true">
+                            <Anchor point="LEFT" relativeTo="$(parent)F3" relativePoint="RIGHT" offsetX="40"/>
+                        </Label>
+                        <Label name="$(parent)F5" font="ZoFontGamepad27" hidden="true">
+                            <Anchor point="LEFT" relativeTo="$(parent)F4" relativePoint="RIGHT" offsetX="40"/>
+                        </Label>
+                        <Label name="$(parent)F6" font="ZoFontGamepad27" hidden="true">
+                            <Anchor point="LEFT" relativeTo="$(parent)F5" relativePoint="RIGHT" offsetX="40"/>
+                        </Label>
+                        <Label name="$(parent)F7" font="ZoFontGamepad27" hidden="true">
+                            <Anchor point="LEFT" relativeTo="$(parent)F6" relativePoint="RIGHT" offsetX="40"/>
+                        </Label>
+                        <Label name="$(parent)F8" font="ZoFontGamepad27" hidden="true">
+                            <Anchor point="LEFT" relativeTo="$(parent)F7" relativePoint="RIGHT" offsetX="40"/>
+                        </Label>
+                        <EditBox name="$(parent)Words" font="ZoFontGamepad27" mouseEnabled="true" maxInputCharacters="60" hidden="true">
+                            <Dimensions x="300" y="40"/>
+                            <Anchor point="RIGHT" offsetX="-10"/>
+                        </EditBox>
+                        <Backdrop name="$(parent)Cursor" inherits="ZO_GamepadWhiteOutlineHighlight" hidden="true"/>
+                    </Controls>
+                </Control>
+                <Control name="$(parent)Headers">
+                    <Dimensions x="1230" y="48"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="186"/>
+                    <Controls>
+                        <Label name="$(parent)H1" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Dimensions x="100" y="48"/>
+                            <Anchor point="LEFT" offsetX="10"/>
+                        </Label>
+                        <Label name="$(parent)H2" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Dimensions x="100" y="48"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)H1" relativePoint="RIGHT" offsetX="14"/>
+                        </Label>
+                        <Label name="$(parent)H3" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Dimensions x="100" y="48"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)H2" relativePoint="RIGHT" offsetX="14"/>
+                        </Label>
+                        <Label name="$(parent)H4" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Dimensions x="100" y="48"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)H3" relativePoint="RIGHT" offsetX="14"/>
+                        </Label>
+                        <Label name="$(parent)H5" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Dimensions x="100" y="48"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)H4" relativePoint="RIGHT" offsetX="14"/>
+                        </Label>
+                        <Label name="$(parent)H6" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Dimensions x="100" y="48"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)H5" relativePoint="RIGHT" offsetX="14"/>
+                        </Label>
+                        <Label name="$(parent)H7" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Dimensions x="100" y="48"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)H6" relativePoint="RIGHT" offsetX="14"/>
+                        </Label>
+                        <Label name="$(parent)H8" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Dimensions x="100" y="48"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)H7" relativePoint="RIGHT" offsetX="14"/>
+                        </Label>
+                        <Label name="$(parent)H9" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Dimensions x="100" y="48"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)H8" relativePoint="RIGHT" offsetX="14"/>
+                        </Label>
+                        <Label name="$(parent)H10" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Dimensions x="100" y="48"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)H9" relativePoint="RIGHT" offsetX="14"/>
+                        </Label>
+                        <Backdrop name="$(parent)Cursor" inherits="ZO_GamepadWhiteOutlineHighlight" hidden="true"/>
+                    </Controls>
+                </Control>
+                <Control name="$(parent)Rows">
+                    <Dimensions x="1230" y="624"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="238"/>
+                    <Controls>
+                        <Backdrop name="$(parent)Cursor" inherits="ZO_GamepadWhiteOutlineHighlight" hidden="true"/>
+                    </Controls>
+                </Control>
+                <Label name="$(parent)Empty" font="ZoFontGamepad34" horizontalAlignment="CENTER" hidden="true">
+                    <Dimensions x="1230"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="330"/>
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- The bar along the top edge (ui/Bar.lua), in sight while work shows and no screen of the add-on's is
+             up. Its width is the screen's, set from Lua. -->
+        <TopLevelControl name="GuildMarket_Edge" tier="HIGH" layer="OVERLAY" hidden="true">
+            <Dimensions y="6"/>
+            <Anchor point="TOPLEFT" relativeTo="GuiRoot"/>
+            <Anchor point="TOPRIGHT" relativeTo="GuiRoot"/>
+            <Controls>
+                <Texture name="$(parent)Track">
+                    <AnchorFill/>
+                </Texture>
+                <Texture name="$(parent)Fill" level="2">
+                    <Dimensions x="0" y="6"/>
+                    <Anchor point="TOPLEFT"/>
+                </Texture>
+                <Texture name="$(parent)Back" level="1">
+                    <Dimensions x="420" y="34"/>
+                    <Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT"/>
+                </Texture>
+                <Label name="$(parent)Label" font="ZoFontGamepad22" horizontalAlignment="RIGHT" level="2">
+                    <Dimensions x="400"/>
+                    <Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT" offsetX="-10" offsetY="4"/>
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- The panel over a screen (ui/Panel.lua): the question box of ui/Confirm.lua and the card of
+             ui/Card.lua. The add-on's own control with its own buttons; no dialog of the game's is asked for. -->
+        <TopLevelControl name="GuildMarket_Panel" tier="HIGH" hidden="true">
+            <Dimensions x="840" y="640"/>
+            <Anchor point="CENTER" relativeTo="GuiRoot"/>
+            <Controls>
+                <Texture name="$(parent)Back">
+                    <AnchorFill/>
+                </Texture>
+                <Label name="$(parent)Title" font="ZoFontGamepadBold34" level="2">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="36"/>
+                </Label>
+                <Label name="$(parent)Text" font="ZoFontGamepad27" level="2">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetY="18"/>
+                </Label>
+                <Label name="$(parent)L1" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Text" relativePoint="BOTTOMLEFT" offsetY="24"/>
+                </Label>
+                <Label name="$(parent)L2" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L1" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+                <Label name="$(parent)L3" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L2" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+                <Label name="$(parent)L4" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L3" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+                <Label name="$(parent)L5" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L4" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+                <Label name="$(parent)L6" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L5" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+                <Label name="$(parent)L7" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L6" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+                <Label name="$(parent)L8" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L7" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+                <Label name="$(parent)L9" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L8" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+                <Label name="$(parent)L10" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L9" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+                <Label name="$(parent)L11" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L10" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+                <Label name="$(parent)L12" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L11" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+                <Label name="$(parent)L13" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L12" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+                <Label name="$(parent)L14" font="ZoFontGamepad27" hidden="true">
+                    <Dimensions x="760"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L13" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

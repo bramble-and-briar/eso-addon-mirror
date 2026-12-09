@@ -45,79 +45,79 @@ local function newWave()
         if round == 1 then
             if wave == 1 then
             elseif wave == 2 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(105750, 61100, 68050, "/esoui/art/icons/progression_tabicon_avaleadership_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(105750, 61100, 68050, "/esoui/art/icons/progression_tabicon_avaleadership_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             elseif wave == 3 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(105750, 61100, 67600, "/esoui/art/icons/progression_tabicon_1handed_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(105750, 61100, 67600, "/esoui/art/icons/progression_tabicon_1handed_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             end
         elseif round == 2 then
             if wave == 1 then
             elseif wave == 2 then --Trigger, one add left
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61100, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61100, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(105750, 61100, 68000, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(105750, 61100, 67600, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61100, 70750, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 70750, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61100, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61100, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(105750, 61100, 68000, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(105750, 61100, 67600, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61100, 70750, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 70750, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
             elseif wave == 3 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(105750, 61100, 68000, "/esoui/art/icons/progression_tabicon_1handed_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(105750, 61100, 68000, "/esoui/art/icons/progression_tabicon_1handed_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             end
         elseif round == 3 then
             if wave == 1 then
             elseif wave == 2 then --Trigger, one add left
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61100, 66150, "/esoui/art/icons/progression_tabicon_damagestaff_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61100, 66150, "/esoui/art/icons/progression_tabicon_damagestaff_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61100, 70750, "/esoui/art/icons/progression_tabicon_avaleadership_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61100, 70750, "/esoui/art/icons/progression_tabicon_avaleadership_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             elseif wave == 3 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(105750, 61100, 68000, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(105750, 61100, 68000, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_damagestaff_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_damagestaff_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(105750, 61100, 67600, "/esoui/art/icons/progression_tabicon_1handed_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(105750, 61100, 67600, "/esoui/art/icons/progression_tabicon_1handed_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             end
         elseif round == 4 then
             if wave == 1 then
             elseif wave == 2 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61100, 66150, "/esoui/art/icons/progression_tabicon_damagestaff_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61100, 70750, "/esoui/art/icons/progression_tabicon_damagestaff_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61100, 66150, "/esoui/art/icons/progression_tabicon_damagestaff_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61100, 70750, "/esoui/art/icons/progression_tabicon_damagestaff_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(105750, 61100, 68000, "/esoui/art/icons/progression_tabicon_avaleadership_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(105750, 61100, 68000, "/esoui/art/icons/progression_tabicon_avaleadership_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             elseif wave == 3 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_1handed_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61100, 70750, "/esoui/art/icons/progression_tabicon_1handed_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 66150, "/esoui/art/icons/progression_tabicon_1handed_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61100, 70750, "/esoui/art/icons/progression_tabicon_1handed_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(105750, 61100, 67600, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(105750, 61100, 67600, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61100, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
             end
         elseif round == 5 then
@@ -138,68 +138,68 @@ local function newWave()
         if round == 1 then
             if wave == 1 then
             elseif wave == 2 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 63800, "/CitizenAddon/Textures/hoarvor_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/hoarvor_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 63800, "/CitizenAddon/Textures/hoarvor_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/hoarvor_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 62750, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 62750, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
             elseif wave == 3 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/esoui/art/charactercreate/charactercreate_argonianicon_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/esoui/art/charactercreate/charactercreate_argonianicon_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             end
         elseif round == 2 then
             if wave == 1 then
             elseif wave == 2 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 62750, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 62750, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/pet_hajmota_slateback_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/pet_hajmota_slateback_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             elseif wave == 3 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 63800, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 62750, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64000, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 63800, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 62750, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64000, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(89800, 57150, 61200, "/esoui/art/charactercreate/charactercreate_argonianicon_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(89800, 57150, 61200, "/esoui/art/charactercreate/charactercreate_argonianicon_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             end
         elseif round == 3 then
             if wave == 1 then
             elseif wave == 2 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/cartoklept_map_damaged_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/cartoklept_map_damaged_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             elseif wave == 3 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 62750, "/CitizenAddon/Textures/cartoklept_map_damaged_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 62750, "/CitizenAddon/Textures/cartoklept_map_damaged_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/esoui/art/charactercreate/charactercreate_argonianicon_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/esoui/art/charactercreate/charactercreate_argonianicon_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             end
         elseif round == 4 then
             if wave == 1 then
             elseif wave == 2 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 63800, "/esoui/art/charactercreate/charactercreate_argonianicon_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64000, "/esoui/art/charactercreate/charactercreate_argonianicon_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 63800, "/esoui/art/charactercreate/charactercreate_argonianicon_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64000, "/esoui/art/charactercreate/charactercreate_argonianicon_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             elseif wave == 3 then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(89800, 57150, 61200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(89800, 57150, 61200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/pet_wamasuhatchling_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/pet_wamasuhatchling_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             end
         elseif round == 5 then
@@ -283,8 +283,8 @@ local function newWave()
 
     zo_callLater(
         function()
-            if CitizenBRP.waveIcons then
-                for _, IconObject in pairs(CitizenBRP.waveIcons) do
+            if CitizenMarker.mechanicIcons then
+                for _, IconObject in pairs(CitizenMarker.mechanicIcons) do
                     OSI.DiscardPositionIcon(IconObject)
                 end
             end
@@ -328,109 +328,109 @@ function CitizenBRP.CombatState(_, inCombat)
     if not inCombat then
         --STAGE 1 ROUND 1 WAVE 1
         if stage==0 and round==0 and wave==0 then
-            table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61050, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-            table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61050, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-            table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61050, 70750, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+            table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61050, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+            table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61050, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+            table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61050, 70750, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-            table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61050, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-            table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-            table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+            table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61050, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+            table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+            table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
         elseif stage == 1 then
             --STAGE 1 ROUND 1 WAVE 1
             if (round==1 and CitizenAddon.group.deadMembers>=CitizenAddon.group.size) then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61050, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61050, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61050, 70750, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61050, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61050, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61050, 70750, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61050, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61050, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
             --STAGE 1 ROUND 2 WAVE 1
             elseif (round==1 and wave==3 and CitizenAddon.group.deadMembers<=CitizenAddon.group.size) or (round==2 and CitizenAddon.group.deadMembers>=CitizenAddon.group.size) then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61050, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61050, 70750, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61050, 66150, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61050, 70750, "/esoui/art/icons/progression_tabicon_armorlight_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61050, 70750, "/esoui/art/icons/progression_tabicon_damagestaff_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61050, 70750, "/esoui/art/icons/progression_tabicon_damagestaff_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(105750, 61050, 67600, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(105750, 61050, 67600, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
             --STAGE 1 ROUND 3 WAVE 1
             elseif (round==2 and wave==3 and CitizenAddon.group.deadMembers<=CitizenAddon.group.size) or (round==3 and CitizenAddon.group.deadMembers>=CitizenAddon.group.size) then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61050, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61050, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(104100, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(102700, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61050, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61050, 66150, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(104100, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(102700, 61050, 70750, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(105750, 61050, 67600, "/esoui/art/icons/progression_tabicon_avaleadership_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(105750, 61050, 67600, "/esoui/art/icons/progression_tabicon_avaleadership_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             --STAGE 1 ROUND 4 WAVE 1
             elseif (round==3 and wave==3 and CitizenAddon.group.deadMembers<=CitizenAddon.group.size) or (round==4 and CitizenAddon.group.deadMembers>=CitizenAddon.group.size) then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61050, 66150, "/esoui/art/icons/progression_tabicon_avaleadership_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103000, 61050, 70750, "/esoui/art/icons/progression_tabicon_avaleadership_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61050, 66150, "/esoui/art/icons/progression_tabicon_avaleadership_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103000, 61050, 70750, "/esoui/art/icons/progression_tabicon_avaleadership_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(105750, 61050, 68000, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(105750, 61050, 68000, "/esoui/art/icons/progression_tabicon_bow_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
             --STAGE 1 ROUND 5 BOSS
             elseif (round==4 and wave==3 and CitizenAddon.group.deadMembers<=CitizenAddon.group.size) or (round==5 and CitizenAddon.group.deadMembers>=CitizenAddon.group.size) then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(103720, 60950, 68500, "/OdySupportIcons/icons/squares/squaretwo_red.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize-48, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(103720, 60950, 68500, "/OdySupportIcons/icons/squares/squaretwo_red.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize-48, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             --STAGE 2 ROUND 1 WAVE 1
             elseif (round==5 and CitizenAddon.group.deadMembers<=CitizenAddon.group.size) then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88350, 57150, 62750, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88350, 57150, 62750, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
             end
 
         elseif stage == 2 then
             --STAGE 2 ROUND 1 WAVE 1
             if (round==1 and CitizenAddon.group.deadMembers>=CitizenAddon.group.size) then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88350, 57150, 62750, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88350, 57150, 62750, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
             --STAGE 2 ROUND 2 WAVE 1
             elseif (round==1 and wave==3 and CitizenAddon.group.deadMembers<=CitizenAddon.group.size) or (round==2 and CitizenAddon.group.deadMembers>=CitizenAddon.group.size) then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 62750, "/CitizenAddon/Textures/hoarvor_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(89800, 57150, 61200, "/CitizenAddon/Textures/hoarvor_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/CitizenAddon/Textures/hoarvor_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 62750, "/CitizenAddon/Textures/hoarvor_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(89800, 57150, 61200, "/CitizenAddon/Textures/hoarvor_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/CitizenAddon/Textures/hoarvor_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64000, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 63800, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64000, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 63800, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
             --STAGE 2 ROUND 3 WAVE 1
             elseif (round==2 and wave==3 and CitizenAddon.group.deadMembers<=CitizenAddon.group.size) or (round==3 and CitizenAddon.group.deadMembers>=CitizenAddon.group.size) then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 63800, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64000, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 63800, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64000, "/esoui/art/icons/progression_tabicon_dragonaspect_down.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(89800, 57150, 61200, "/CitizenAddon/Textures/cartoklept_map_damaged_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(89800, 57150, 61200, "/CitizenAddon/Textures/cartoklept_map_damaged_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize+38, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             --STAGE 2 ROUND 4 WAVE 1
             elseif (round==3 and wave==3 and CitizenAddon.group.deadMembers<=CitizenAddon.group.size) or (round==4 and CitizenAddon.group.deadMembers>=CitizenAddon.group.size) then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 62750, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 62750, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 62900, "/CitizenAddon/Textures/crocodile_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(89800, 57150, 61200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(88400, 57150, 64200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(92800, 57150, 64450, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(90150, 57150, 61200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(89800, 57150, 61200, "/CitizenAddon/Textures/pet_spidermephala_white_glow.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize, nil, nil, nil))
 
             --STAGE 2 ROUND 5 BOSS
             elseif (round==4 and wave==3 and CitizenAddon.group.deadMembers<=CitizenAddon.group.size) or (round==5 and CitizenAddon.group.deadMembers>=CitizenAddon.group.size) then
-                table.insert(CitizenBRP.waveIcons, OSI.CreatePositionIcon(90090, 57145, 63415, "/OdySupportIcons/icons/squares/squaretwo_red.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize-48, nil, nil, CitizenNotifier.OSI.callback.bounce))
+                table.insert(CitizenMarker.mechanicIcons, OSI.CreatePositionIcon(90090, 57145, 63415, "/OdySupportIcons/icons/squares/squaretwo_red.dds", CitizenAddon.PVEcontent.BRP.waveIcons.OsiIconSize-48, nil, nil, CitizenNotifier.OSI.callback.bounce))
 
             end
 
@@ -448,8 +448,8 @@ function CitizenBRP.CombatState(_, inCombat)
     elseif inCombat then
         zo_callLater(
             function()
-                if CitizenBRP.waveIcons then
-                    for _, IconObject in pairs(CitizenBRP.waveIcons) do
+                if CitizenMarker.mechanicIcons then
+                    for _, IconObject in pairs(CitizenMarker.mechanicIcons) do
                         OSI.DiscardPositionIcon(IconObject)
                     end
                 end

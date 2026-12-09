@@ -32,9 +32,57 @@ TscUtils.PAGE_URL = "https://mods.bethesda.net/en/elderscrollsonline/details/2a8
 local ENCODE, DECODE = StoreUtils.ENCODE, StoreUtils.DECODE
 local byte, char, floor = string.byte, string.char, math.floor
 
+-- Which of an entry's five triples is an item's quality's: the quality's own number, white (1) in the 1st to
+-- legendary (5) in the 5th, for every item. TSC's own collector (TSCDataHub v127, extractSalesDetails and
+-- encodeFlags) sends each sale with the game's functional quality, 1 to 5 ("1=Normal, 2=Fine, 3=Superior, 4=Epic,
+-- 5=Legendary"; trash sent as 1): five qualities for five triples. TSC Price Fetcher's own reader (v120 API.lua,
+-- GetPrice and GetItemData) takes the triple at quality + 1 under its comment "0-4", one too high (TscReaderIndex).
+-- The data agrees: the green Companion's Ring 176995 has its one per-quality figure, 2,237, in the 2nd triple, the
+-- purple Companion's Helm 177061 its 349,227 in the 4th, the purple Mace of Shared Pain 210659 its 4,153 in the 4th;
+-- 168 ids fill the 1st triple, which under quality + 1 would be trash the collector never sends (v120, PlayStation
+-- NA; reports/tsc and reports/tscline, 2026-12-08). Through 0.56.3 only companion gear was read so.
 ---@param quality integer|nil an item's quality as a scan keeps it (0 to 5)
----@return integer index its triple's place in TSC's entry, 1 to 5 (as TSC's own GetPrice and FinderUtils.TscExact count it)
+---@return integer index its triple's place in TSC's entry, 1 to 5 (trash, 0, reads the 1st: TSC keeps none of its own)
 function TscUtils.QualityIndex(quality)
+    return math.max(1, math.min(5, tonumber(quality) or 0))
+end
+
+---THE choice of TSC's figure for an item, for every reader: the tooltip's TSC line, the Market's row, the price and a
+---deal's bound, "Others see TSC". James, 2026-12-08 about 16:50: "if we know that TSC matches the gear the same way
+---that we do, then we show the price. But if it does not match the same qualifiers that we have, then it should show
+---mismatch on the tooltips." And about 23:15: "If TSC is a mismatch with item, you just ... need to show me that it's a
+---mismatch."
+---  TSC's figure of the item's own quality (QualityIndex) is of this item: it is the figure.
+---  Where TSC keeps figures by quality for the id but none of this quality, its figure over every quality is of other
+---    items (the id in other qualities): it is shown marked, and prices nothing (the Mara's Balm Ring: a white one).
+---  Where TSC keeps the id as one item (the figure over every quality alone: a material, a style page, a potion), that
+---    figure is the item's own price: shown unmarked (James, 2026-12-08 about 02:45, of Scrib Jelly and a style page:
+---    an item TSC prices directly never says "(mismatch)").
+---  Except an item known to go for its own quality (`own`: companion gear, by the 0.54.2 rule, and other gear the
+---    ledger knows so where the asker has it): its figure over every quality is never its own.
+---Makes no table and no string.
+---@param exact number|nil TSC's figure of the item's own quality
+---@param whole number|nil TSC's figure of the id over every quality (its "Item Avg")
+---@param byQuality boolean|nil TSC keeps a figure for some quality of the id
+---@param own boolean|nil the item goes for its own quality
+---@return number|nil figure nil where TSC has none
+---@return boolean mismatch the figure is no figure of this item: shown "(mismatch)", priced by no reader
+function TscUtils.Pick(exact, whole, byQuality, own)
+    if exact then
+        return exact, false
+    end
+    if whole then
+        return whole, (byQuality or own) and true or false
+    end
+    return nil, false
+end
+
+---The triple TSC Price Fetcher's own reader takes for a quality (v120 API.lua, GetPrice and GetItemData): the
+---functional quality + 1, whatever the item. The price TSC's Auto List Average sets is read by it (Tsc.AsTscPrices),
+---whatever the Ledger reads as the item's own figure (QualityIndex). (The release gate's review of gsl-tsc, R1.)
+---@param quality integer|nil
+---@return integer index 1 to 5
+function TscUtils.TscReaderIndex(quality)
     return math.max(1, math.min(5, (tonumber(quality) or 0) + 1))
 end
 
@@ -158,7 +206,7 @@ end
 ---A take of TSC's table under way: what the copying adds to, slice by slice.
 ---@return table
 function TscUtils.NewTake()
-    return { blocks = {}, buf = {}, parts = {}, n = 0, prev = 0, items = 0 }
+    return { blocks = {}, buf = {}, parts = {}, n = 0, prev = 0, items = 0, byq = 0 }     -- (byq: ids with figures by quality, TscUtils.Pick)
 end
 
 ---Add one of TSC's entries. Ids come in item id order (fail fast where one does not).
@@ -181,6 +229,9 @@ function TscUtils.Add(take, itemId, entry)
         n = PutRecord(take.buf, 0, itemId, q1, q2, q3, q4, q5, whole)
     end
     take.n, take.prev, take.items = n, itemId, take.items + 1
+    if q1 or q2 or q3 or q4 or q5 then
+        take.byq = take.byq + 1
+    end
     return true
 end
 
@@ -235,7 +286,7 @@ end
 ---@param block string
 ---@param itemId integer
 ---@param index integer the quality's place, 1 to 5
----@return number|nil exact, number|nil whole
+---@return number|nil exact, number|nil whole, boolean byQuality TSC holds a figure for some quality of the id (an entry with the Item Avg alone has none)
 function TscUtils.InBlock(block, itemId, index)
     local at, id, length = 1, 0, #block
     while at <= length do
@@ -261,7 +312,7 @@ function TscUtils.InBlock(block, itemId, index)
                     end
                 end
             end
-            return exact, whole
+            return exact, whole, mask % 32 > 0
         end
         for _ = 1, FIGURES[mask] do
             at = (find(block, "[#-O]", at) or length) + 1      -- (a number ends at its first digit under 45: bytes 35 to 79)
@@ -397,3 +448,8 @@ function TscUtils.Ago(days)
 end
 
 GSL.TscUtils = TscUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("TscUtils")
+end

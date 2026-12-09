@@ -15,6 +15,6 @@ BattleScrolls.langOverlayTexts = {
     ["Raw Clothier Materials"] = "Råmaterial för skrädderi",
     ["Raw Enchanter Materials"] = "Råmaterial för förtrollning",
     ["Raw Provisioner Materials"] = "Råvaror för matlagning",
-    ["Raw Woodworker Materials"] = "Råmaterial för träsnideri",
-    ["Woodworking Station"] = "Träsnideristation",
+    ["Raw Woodworker Materials"] = "Råmaterial för snickeri",
+    ["Woodworking Station"] = "Snickeristation",
 }

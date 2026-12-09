@@ -18,7 +18,7 @@
     "VoidBash"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4924/",
-  "fingerprint": "2462ade1f5a570bca13adbf7437818044ae3c98337c7bb7c80983cc9092f7ee8",
+  "fingerprint": "e49e5ad6f3ae5536a13352647b90750d304ae53aa0ecad16b765fa0d64be34df",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17795.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "4924",
   "source_url": "https://www.esoui.com/downloads/info4924-VoidBash.html",
   "stats": {
-    "downloads": 172,
+    "downloads": 182,
     "favorites": 0,
-    "monthly_downloads": 69
+    "monthly_downloads": 84
   },
   "title": "Void Bash",
-  "updated_at": 1796674131000,
-  "version": "1.2"
+  "updated_at": 1796752059000,
+  "version": "1.3"
 }

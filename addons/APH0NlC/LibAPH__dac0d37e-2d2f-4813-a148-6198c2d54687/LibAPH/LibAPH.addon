@@ -1,25 +1,31 @@
 ## Title: LibAPH
 ## Description: Helper library for my addons.
 ## IsLibrary: true
-## AddOnVersion: 26101801
-## Version: 2026.10.18.01.41
+## AddOnVersion: 26120901
+## Version: 2026.12.09.01.04
 ## Author: |ca500f3A|r|cb400e6P|r|cc300daH|r|cd200cdO|r|ce100c1NlC|r
 ## APIVersion: 101051 101052
+## OptionalDependsOn: LibAddonMenu-2.0 LibHarvensAddonSettings
+## SavedVariables: LibAPH_SV
 
 ; Library
 CORE/LibAPH.lua
+CORE/Calls.lua
 lang/default.lua
 lang/$(language).lua
+UTILS/Builds.lua
 DATA/PackedTable.lua
 UI/StatusIcons.lua
 UI/Theme.lua
 UI/KeyHints.lua
 UI/Window.lua
+UI/QRWindow.lua
 UI/FitText.lua
 UI/StatusLine.lua
 UI/MemoryDisplay.lua
 UI/Graph.lua
 UI/ContextMenu.lua
+UI/InventoryMenu.lua
 UI/SettingsMenu.lua
 UI/Templates.xml
 UI/Bindings.xml
@@ -28,9 +34,15 @@ UI/PadFocus.lua
 UI/Position.lua
 UI/UndoRedo.lua
 UI/GamepadDialogs.lua
+UI/GamepadSettings.lua
+UI/ConsoleSettings.lua
+UI/KeyboardSettings.lua
 UI/SearchBar.lua
+UI/Flash.lua
 UTILS/Platform.lua
 UTILS/Scheduler.lua
+UI/LibrarySettings.lua
+UTILS/Links.lua
 HELPERS/Messaging.lua
 MODULES/ModuleManager.lua
 UTILS/Format.lua
@@ -38,6 +50,7 @@ UTILS/SavedRecords.lua
 UTILS/LibraryVersion.lua
 HELPERS/Settings.lua
 HELPERS/ErrorCapture.lua
+UTILS/QRCode.lua
 UTILS/BugReport.lua
 UTILS/DependencyRegistry.lua
 MODULES/Wizard.lua
@@ -48,12 +61,18 @@ UTILS/MemoryCleanup.lua
 UTILS/LowMemoryRescue.lua
 UTILS/GameSettings.lua
 UTILS/HouseTravel.lua
+UTILS/MapMarks.lua
+UTILS/FastTravel.lua
+UTILS/SkillJump.lua
+UTILS/QuestGivers.lua
 UTILS/CrashCopy.lua
+UTILS/KeptBinds.lua
 HELPERS/ActivityTriggers.lua
 HELPERS/AddonManager.lua
 UTILS/ProfileStore.lua
 HELPERS/SavedVariables.lua
 UTILS/SelfVersion.lua
+BuildHash.lua
 
 ; This Add-on is not created by, affiliated with or sponsored by ZeniMax
 ; Media Inc. or its affiliates. The Elder Scrolls® and related logos are

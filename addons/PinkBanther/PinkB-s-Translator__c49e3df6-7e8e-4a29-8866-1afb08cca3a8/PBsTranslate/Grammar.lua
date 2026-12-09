@@ -83,6 +83,9 @@ local function IsAnimate(entry)
 	if not entry or not entry.ja then
 		return false
 	end
+	if entry.animate then
+		return true
+	end
 	for _, word in ipairs(NOT_PEOPLE) do
 		if entry.ja:sub(-#word) == word then
 			return false
@@ -187,6 +190,12 @@ local INTRANSITIVE = {
 
 T.INTRANSITIVE = INTRANSITIVE
 
+-- Words after "add on" that make it "add" + "on": the add on the left, the add on me.
+local PHRASE_NOT_BEFORE = {
+	the = true, a = true, my = true, your = true, me = true, you = true, him = true, her = true, us = true,
+	them = true, top = true, left = true, right = true, ["this"] = true, that = true, tank = true, healer = true,
+}
+
 local REQUEST_SUBJECTS = { you = true, someone = true, somebody = true, anyone = true, anybody = true }
 
 -- Chaining verbs: "want to X", "need to X".
@@ -264,6 +273,9 @@ local CLAUSE_OPENERS = {
 	is = true, are = true, am = true, please = true, pls = true, ["let's"] = true,
 	lol = true, guys = true, everyone = true, all = true, ["and"] = true, but = true, so = true,
 	["then"] = true,
+	-- 1.9.2: a name for the listener after a fixed phrase ("on my way bro", "sure thing boss", "gg ad")
+	bro = true, dude = true, mate = true, fam = true, homie = true, dawg = true, boss = true, man = true,
+	lmao = true, tho = true, though = true, thanks = true, thx = true, ty = true,
 }
 -- Interjections that a noun phrase may follow: "sorry my internet is lagging".
 local INTERJECTIONS = { sorry = true, thanks = true, hi = true, hello = true, hey = true, oops = true, thx = true, ty = true }
@@ -374,7 +386,11 @@ local function Tag(tokens)
 							local following = tokens[i + length]
 							local thanksFor = following and following.kind == "word" and ExpressionTakesObject(entry.ja, following.w)
 							local afterInterjection = INTERJECTIONS[key] and following and following.kind == "word" and DETERMINERS_AFTER_INTERJECTION[following.w]
-							if following and following.kind == "word" and not CLAUSE_OPENERS[following.w] and not thanksFor and not afterInterjection then
+							-- 1.9.0: "still learning how to tank": a how-to object belongs to the words
+							local afterFollowing = tokens[i + length + 1]
+							local howTo = following and following.kind == "word" and following.w == "how"
+								and afterFollowing and afterFollowing.kind == "word" and afterFollowing.w == "to"
+							if following and following.kind == "word" and (not CLAUSE_OPENERS[following.w] or howTo) and not thanksFor and not afterInterjection then
 								-- not the expression; the same words may still be a verb, noun, or adverb phrase
 								entry = entry.alts and (entry.alts.v or entry.alts.n or entry.alts.adv) or nil
 							end
@@ -387,6 +403,11 @@ local function Tag(tokens)
 						end
 						if entry and entry.pos == "wh" and key == "what time" and tokens[i + length] and tokens[i + length].w == "zone" then
 							entry = nil
+						end
+						-- 1.9.0: "the add on the left" is an add standing on the left, not an add-on
+						if entry and key == "add on" then
+							local following = tokens[i + length]
+							if following and following.kind == "word" and PHRASE_NOT_BEFORE[following.w] then entry = nil end
 						end
 						if entry then
 							items[#items + 1] = {
@@ -1738,6 +1759,10 @@ function Clause:Translate(options)
 	end
 
 	if question and form.mode == "could_perfect" then form.mode = "can" end
+	-- 1.9.2: "you could have told me": a reproach (教えてくれてもよかったのに), not a guess
+	if not question and form.mode == "could_perfect" and not form.negative and subject and subject.pronoun == "you" then
+		form.mode = "could_perfect_you"
+	end
 
 	-- can you / could you / will you  -> ～てもらえますか
 	if question and not state.modalPerfect and subject and verbItem and REQUEST_SUBJECTS[subject.pronoun or ""]
@@ -2705,6 +2730,17 @@ local function TranslateSegmentCore(items, stats, questionMark, keepSubject, isL
 					subordinate[#subordinate + 1] = (conj.before or "") .. text .. conj.after
 				end
 			else
+				-- 1.9.0: a main clause no PvP reader claimed goes to the structural reader on its
+				-- own, even when another clause of the line was a PvP call ("I'm free tonight if
+				-- anyone needs a tank").
+				if not text and T.Syntax and T.Syntax.enabled and not conj and #clauses > 1 then
+					local synStats = { known = 0, unknown = 0 }
+					local synText, synQ = T.Syntax.Translate(clause.items, synStats, questionMark, keepSubject or contrast, isLast)
+					if synText then
+						text, parser.question = synText, synQ
+						for _, item in ipairs(clause.items) do parser:Count(item) end
+					end
+				end
 				text = text or parser:Translate({ questionMark = questionMark, keepSubject = keepSubject or contrast })
 				if text ~= "" then
 					local joined = text
@@ -2958,6 +2994,18 @@ function T.Translate(text)
 			if not ja then
 				for index, run in ipairs(segments) do
 					local segJa, isQuestion = TranslateSegment(run, stats, mark == "?", contrast, index == #segments)
+					-- 1.9.2: "ep pushing chal rn": a report of what is going on is 今, not 今すぐ (that is for requests)
+					if segJa:find("今すぐ", 1, true) then
+						local pieces = {}
+						for piece in (segJa .. "、"):gmatch("(.-)、") do
+							if piece:find("今すぐ", 1, true) and (piece:sub(-12) == "ています" or piece:sub(-12) == "でいます"
+								or piece:sub(-15) == "ていますか" or piece:sub(-15) == "でいますか") then
+								piece = piece:gsub("今すぐ", "今", 1)
+							end
+							pieces[#pieces + 1] = piece
+						end
+						segJa = table.concat(pieces, "、")
+					end
 					if segJa ~= "" then
 						parts[#parts + 1] = segJa
 					end

@@ -40,6 +40,7 @@ Table.CONTROL_NAME = "GuildSalesLedger_TableTopLevel"
 local ROW_TEMPLATE = "GuildSalesLedger_TableRow"
 local ROW_HEIGHT = 52           -- as the template's
 local ROW_TYPE = 1
+local HEAD_TYPE = 2             -- a heading over the Scans' small table Here and over the Scans below it: the cursor passes over it (gsl-scansview)
 local NAME_KEY = "name"
 
 local READING_TEXT = "Reading the ledger."
@@ -66,6 +67,12 @@ local sceneWatched = false      -- the trader's scene is watched (Table.WatchTra
 -- The table left with a trader's scene while it stood aside for a search at the trader's own screen (LeaveTrader): put
 -- up again in the same visit by the way back, it keeps the words in its search box (Table.OpenAtTrader; gsl-ux, Y1).
 local keepWords = false
+-- Where he left the table (gsl-reopen): the page and the row under the cursor as it last closed for good, which the next
+-- opening not on an item comes back to (Opening). The tab is also the saved `options.view`; the row is of the session
+-- only. One table, made once and filled in place (Screen:Leave): { kind, key (the row's item), trader (a Scans row's),
+-- here (a pinned Scans row) }; kind nil: nothing left yet this session.
+local left = { kind = nil, key = nil, trader = nil, here = false }
+local TAB_NAMES = { trade = "the Market", scans = "the Scans", trades = "Trades" }
 local TRADER_UP_MS = 1000       -- after a trader's scene has shown: its state is written, a piece left out of sight is mended
 local LeaveTrader       -- defined with the scene, below
 
@@ -141,6 +148,10 @@ local function AccentColor(name)
     if not color then
         color = TableUtils.ACCENT_COLOR[name]
         local quality = TableUtils.ACCENT_QUALITY[name]
+        local red = name == "red" and rawget(_G, "ZO_ERROR_COLOR")
+        if type(red) == "table" and type(red.UnpackRGB) == "function" then
+            color = { red:UnpackRGB() }       -- (the game's error red, defaultcolordefs.lua:306: an old scan, gsl-scansview)
+        end
         if quality then
             local ok, r, g, b = pcall(GetInterfaceColor, INTERFACE_COLOR_TYPE_ITEM_QUALITY_COLORS, quality)
             if ok and type(r) == "number" and type(g) == "number" and type(b) == "number" then
@@ -199,7 +210,7 @@ local function DefineScreen()
         -- starts the next scene's showing. An instant fragment has none: the game's own (the
         -- background's) finish the transition.
         local fragment = ZO_SimpleSceneFragment:New(control)
-        fragment:RegisterCallback("StateChange", function(_oldState, newState)
+        fragment:RegisterCallback("StateChange", GSL.Metered("TableFragment", function(_oldState, newState)
             if newState == SCENE_FRAGMENT_SHOWING then
                 self:OnShowing()
             elseif newState == SCENE_FRAGMENT_SHOWN then
@@ -228,7 +239,7 @@ local function DefineScreen()
             elseif newState == SCENE_FRAGMENT_HIDDEN then
                 self:OnHidden()
             end
-        end)
+        end))
         self.listFragment = fragment
     end
 
@@ -237,6 +248,13 @@ local function DefineScreen()
         ZO_ScrollList_AddDataType(self.list, ROW_TYPE, ROW_TEMPLATE, ROW_HEIGHT, function(control, entry)
             GSL.SafeCall("TableRow", self.SetupRow, self, control, entry)
         end)
+        -- (gsl-scansview.) The headings of the Scans' two tables: rows of the same template, the cursor's list passing
+        -- over them as the game's list passes over a type it is told is not selectable (scrolltemplates.lua:1201, and its
+        -- CanSelectData in ZO_ScrollList_SelectNextData, SelectPreviousData, AtTopOfList, AutoSelectData).
+        ZO_ScrollList_AddDataType(self.list, HEAD_TYPE, ROW_TEMPLATE, ROW_HEIGHT, function(control, heading)
+            GSL.SafeCall("TableHeading", self.SetupHeading, self, control, heading)
+        end)
+        ZO_ScrollList_SetTypeSelectable(self.list, HEAD_TYPE, false)
     end
 
     ---The deals' dropdown: the game's dropdown of checkboxes, in the place of the one dropdown the
@@ -329,23 +347,28 @@ local function DefineScreen()
         end
         self.categoryFilter = Make("CategoryFilter", true, first)
         self.seenFilter = Make("SeenFilter", false, self.categoryFilter.control)
-        GSL.Log("table: the Market's two dropdowns more made")
+        -- The Trades tab's one more, how far back (gsl-trades2, TableUtils.TRADES_WITHIN), beside its ticks: shown on
+        -- Trades alone, as the two above on the Market alone, so left and right step list, how far back, search.
+        self.tradesWhenFilter = Make("TradesWhenFilter", false, first)
+        GSL.Log("table: the Market's two dropdowns more made, and Trades' one")
     end
 
     ---The dropdowns' widths: three and the search box across the header in the Market; the
     ---list's own alone, as wide as the game makes it, in every other view.
     function Screen:LayoutFilters()
         local trade = self:Kind() == "trade" and self.seenFilter ~= nil
+        local trades = self.tradesWhenFilter ~= nil and self:OnTrades()
         local width = FILTER_W_MAX
-        if trade then
+        if trade or trades then
             local across = self.contentHeader:GetWidth()
             width = type(across) == "number" and across > 0 and math.floor((across - FILTER_SEARCH_W - 2 * FILTER_GAP) / 3) or FILTER_W_UNKNOWN
             width = math.max(FILTER_W_MIN, math.min(FILTER_W_MAX, width))
         end
         for _, filter in ipairs(self.more or {}) do
-            filter.control:SetHidden(not trade)
+            local show = filter == self.tradesWhenFilter and trades or (filter ~= self.tradesWhenFilter and trade)
+            filter.control:SetHidden(not show)
             -- The cursor left on one that is going out of sight (a shoulder pressed at the top) goes to the first.
-            if not trade and self.filterSwitcher:GetFocusItem() == filter.entry then
+            if not show and self.filterSwitcher:GetFocusItem() == filter.entry then
                 self.filterSwitcher:SetFocusByIndex(1)
             end
         end
@@ -361,6 +384,10 @@ local function DefineScreen()
     ---The categories' ticks and the choices of when last seen, as the options have them.
     function Screen:RefreshMoreFilters()
         self:LayoutFilters()
+        if self.tradesWhenFilter and self:OnTrades() then
+            self:RefreshTradesWhen()
+            return
+        end
         if not (self:Kind() == "trade" and self.seenFilter) then
             return
         end
@@ -420,6 +447,17 @@ local function DefineScreen()
     function Screen:OnMoreFilterClosed(filter)
         local pending = filter.pending
         filter.pending = nil
+        if pending and filter == self.tradesWhenFilter then
+            -- How far back on Trades (gsl-trades2): saved with the tab's options, the rows read again where it changed.
+            if self:OnTrades() and self.options.tradesWithin ~= pending.within then
+                GSL.SafeCall("TableTradesWithin", function()
+                    self.options.tradesWithin = TableUtils.TradesWithin(pending.within)
+                    GSL.Count("tableTradesWithin")
+                    self:Read()
+                end)
+            end
+            return
+        end
         if not pending or self:Kind() ~= "trade" then
             return
         end
@@ -574,7 +612,8 @@ local function DefineScreen()
         -- go back to the Scans page, as Back from an item's Listings or Sales returns to the Market, and did not object.
         -- Through 0.37.2 Back there left the table, and stopped a scan under it at a trader.)
         -- Its descriptor is the game's default made with that callback (keybindstrip.lua:142-152, 230); the hiding of
-        -- the scene does not sit behind the way back: where that throws, the scene is hidden as before.
+        -- the scene does not sit behind the way back: where that throws, the scene is hidden as before. Where Back leaves
+        -- the screen, the descriptor holds the game's own callback instead (PlaceBack).
         self.rowsBack = KEYBIND_STRIP:GenerateGamepadBackButtonDescriptor(function()
             local ok, went = GSL.SafeCall("TableBackToScans", self.BackToScans, self)
             if not (ok and went) then
@@ -676,6 +715,17 @@ local function DefineScreen()
         for index = before + 1, #self.rootKeybinds do
             self.itemKeybinds[#self.itemKeybinds + 1] = self.rootKeybinds[index]
         end
+        -- Every Back that can leave the screen, with the add-on's own step it holds where Back stays inside (PlaceBack):
+        -- the rows' and the base's on the headers and the search box's row (zo_interactivesortfilterlist_gamepad.lua:317, 338).
+        self.backs = { { self.rowsBack, self.rowsBack.callback } }
+        for _, area in ipairs({ self.filtersFocalArea or false, self.headersFocalArea or false }) do
+            for _, descriptor in ipairs(area and area.keybindDescriptor or {}) do
+                if descriptor.keybind == "UI_SHORTCUT_NEGATIVE" then
+                    self.backs[#self.backs + 1] = { descriptor, descriptor.callback }
+                end
+            end
+        end
+        self:PlaceBack()
 
 
         -- At the top (the dropdown and the search box, the headers) the second button steps the
@@ -852,9 +902,23 @@ local function DefineScreen()
         end)
     end
 
+    ---Back that leaves the screen is the game's own: the callback of its default Back, made at the game's load
+    ---(keybindstrip.lua:230-233), so the screen under is shown by the game's code and not under the add-on's (on a
+    ---console that showing would run untrusted: reports/taint/report.md, B1). Back that stays inside the screen (an
+    ---item's page, a trader's Listings opened from the Scans, the table at a trader) is the add-on's own step. Set on
+    ---each change of those (SetRowKeybinds, ApplyView, OnShowing); the strip reads the callback as Back is pressed.
+    function Screen:PlaceBack()
+        local inside = self:Drilled() or atTrader ~= nil or (self.fromScans ~= nil and self.options ~= nil and self.options.view == "listings")
+        local default = KEYBIND_STRIP:GetDefaultGamepadBackButtonDescriptor()
+        for _, back in ipairs(self.backs or {}) do
+            back[1].callback = (inside or not default) and back[2] or default.callback
+        end
+    end
+
     ---The rows' buttons: a view's, or one item's sales'.
     ---@param group table
     function Screen:SetRowKeybinds(group)
+        self:PlaceBack()
         -- One item's listings or sales opened (OpenListed, OpenItem, or View Listings at a trader):
         -- its account to the log (gsl-explain, part B; ExplainActions).
         if group == self.itemKeybinds and GSL.Explain then GSL.SafeCall("Explain", GSL.Explain.Opened, self.listed or self.sold) end
@@ -1000,6 +1064,14 @@ local function DefineScreen()
             return sort[1], sort[2]
         end
         local sort = self.options.tableSort[kind == "itemSales" and "sales" or kind]
+        if kind == "scans" then
+            -- (The gate's S2: saved by the column's label; one gone since opens on the page's own order.)
+            local column, down = TableUtils.SortColumn(kind, sort)
+            if not column then
+                return TableUtils.VIEW.scans.column, TableUtils.VIEW.scans.down
+            end
+            return column, down
+        end
         return sort[1], sort[2]
     end
 
@@ -1047,7 +1119,8 @@ local function DefineScreen()
     ---@return integer|nil the trader of the row the cursor is on, on the scans' table
     function Screen:TargetTrader()
         local entry = self:GetSelectedData()
-        if entry and not self:Drilled() and self.kind == "scans" then
+        -- (A row of the small table Here with no scan kept has no Listings to view: gsl-scansview.)
+        if entry and not self:Drilled() and self.kind == "scans" and entry.row.record ~= nil then
             return entry.row.guildId
         end
         return nil
@@ -1079,7 +1152,9 @@ local function DefineScreen()
         end
         self.options.traderId = traderId
         self.options.view = "listings"
-        self.fromScans = { traderId = traderId }      -- Back returns to the Scans, on this row (BackToScans)
+        -- Back returns to the Scans, on this row (BackToScans): of the small table Here or of the Scans below, as it was (gsl-scansview).
+        local entry = self:GetSelectedData()
+        self.fromScans = { traderId = traderId, here = entry ~= nil and entry.here == true }
         self.root = nil
         self:ApplyView()
         self:Read()
@@ -1103,14 +1178,7 @@ local function DefineScreen()
         self.root = nil
         self:ApplyView()
         self:Read()
-        for _, dataEntry in ipairs(ZO_ScrollList_GetDataList(self.list)) do
-            local row = dataEntry.data and dataEntry.data.row
-            if type(row) == "table" and row.guildId == from.traderId then
-                local ANIMATE_INSTANTLY = true
-                ZO_ScrollList_SelectDataAndScrollIntoView(self.list, dataEntry.data, nil, ANIMATE_INSTANTLY)
-                break
-            end
-        end
+        self:SeekRow({ trader = from.traderId, here = from.here })     -- (its row in the table it was left in: gsl-scansview)
         GSL.Count("tableBackToScans")
         return true
     end
@@ -1337,7 +1405,7 @@ local function DefineScreen()
             return
         end
         local job
-        job = GSL.Finder.Trade({ kinds = {}, prices = {}, words = words, sort = "count", down = true, limit = 1 }, nil, GSL.Guard("TableUnticked", function(_rows, counted)
+        job = GSL.Finder.Trade({ kinds = {}, prices = {}, words = words, sort = "count", down = true, limit = 1, count = true }, nil, GSL.Guard("TableUnticked", function(_rows, counted)
             if self.countJob ~= job then
                 return
             end
@@ -1368,8 +1436,34 @@ local function DefineScreen()
                 -- scan under way stands first whatever the order, ScanUtils.LiveFirst.)
                 GSL.ScanUtils.LiveFirst(shown)
             end
+            -- The small table Here above the Scans (gsl-scansview; James, 2026-12-08: "Potentially, above the table that we
+            -- have now, it could just be a smaller table above that or something."): its heading, its rows in their own
+            -- order, then the Scans' heading and the Scans' rows as ever. One list, so the cursor goes from the one table
+            -- to the other; the headings are passed over (HEAD_TYPE). Not drawn where none is on record where he stands.
+            -- (gsl-scans2, James, 2026-12-08 about 17:36: "if we have a scan in progress, that one is also at the very top":
+            -- the scan under way's row above the heading; the pinned rows are made as the rows below are, TableUtils.Entry.)
+            local here = self.kind == "scans" and self.result and self.result.hereEntries or nil
+            local at = 0
+            if here then
+                if here.live then
+                    at = at + 1
+                    scrollData[at] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, here.live)
+                end
+                if here.heading then
+                    at = at + 1
+                    scrollData[at] = ZO_ScrollList_CreateDataEntry(HEAD_TYPE, here.heading)
+                    for _, entry in ipairs(here.rows) do
+                        at = at + 1
+                        scrollData[at] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, entry)
+                    end
+                end
+                if #shown > 0 then
+                    at = at + 1
+                    scrollData[at] = ZO_ScrollList_CreateDataEntry(HEAD_TYPE, here.below)
+                end
+            end
             for index, entry in ipairs(shown) do
-                scrollData[index] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, entry)
+                scrollData[at + index] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, entry)
             end
             self.shown, self.matched = #shown, matched
         end
@@ -1754,6 +1848,11 @@ local function DefineScreen()
     ---work that names itself for the bar along the top edge (`busy`: the Market's price list built or put right,
     ---FinderActions' "Building prices", "Updating prices"), and not this table's own reading; nil otherwise
     function Screen:Work()
+        -- (the Market's own reading tells how far it is, the store's making it waits on included: Finder.Trade's share of
+        -- the bar for it; the round's own figure would run the bar past the reading's)
+        if self.job and self:Kind() == "trade" then
+            return nil
+        end
         local head = GSL.Query.Running()
         if head and type(head.busy) == "string" and not head.cancelled and head ~= self.job and head ~= self.quiet then
             return head
@@ -1788,7 +1887,8 @@ local function DefineScreen()
         local work = self:Work()
         self.working = work ~= nil
         local scan = GSL.Scan.Progress()
-        if work or self.job or self.quiet then
+        local held = scan ~= nil and not self.job and GSL.Buy ~= nil and GSL.Buy.HoldsScanBar ~= nil and GSL.Buy.HoldsScanBar(work ~= nil or self.quiet ~= nil)     -- (a purchase's re-reading under a scan's bar: the scan's bar stands, gate S2)
+        if self.job or ((work or self.quiet) and not held) then
             if not self.barRead then
                 self.barRead = { AccentColor("blue") }      -- made once: a reading says how far it is a frame at a time
             end
@@ -1869,6 +1969,7 @@ local function DefineScreen()
 
     ---The headers of the view on show: names, widths, which the table is ordered by.
     function Screen:ApplyView()
+        self:PlaceBack()      -- (a trader's Listings opened from the Scans, or left: Back's way changes with the view)
         local kind = self:Kind()
         local spec = TableUtils.VIEW[kind]
         local group = self.sortHeaderGroup
@@ -1939,13 +2040,15 @@ local function DefineScreen()
             self.tradesSort = self.tradesSort or {}
             self.tradesSort[kind] = { column, down }        -- (gsl-trades: never saved)
         else
-            self.options.tableSort[kind == "itemSales" and "sales" or kind] = { column, down }
+            self.options.tableSort[kind == "itemSales" and "sales" or kind] = { kind == "scans" and TableUtils.ScansLabel(column) or column, down }
         end
         local changed = self:TakeReadSort(kind, column, down) or kind == "trade"
         -- Rows that are not all in hand are read again in the new order, where the reading has it
         -- (the one table's reading has every column's).
         local result = self.result
         local partial = self.job ~= nil or not self:InHand() or (result.total or 0) > #result.rows or (result.summary and result.summary.unasked or 0) > 0
+            -- (release (b): a reading by a kept order stops at its rows, and more may match further on)
+            or (result.summary and result.summary.more == true)
         if changed and partial then
             self.keepFocus = true
             self:Read()
@@ -1988,7 +2091,7 @@ local function DefineScreen()
                     kindTicked[one] = true
                 end
                 for _, one in ipairs(FinderUtils.KINDS) do
-                    offered[#offered + 1] = { kind = one, label = FinderUtils.KIND_LABELS[one] }
+                    offered[#offered + 1] = { kind = one, label = one == "buylist" and GSL.Fmt("Buy List (%d)", GSL.Shortlist.Count()) or FinderUtils.KIND_LABELS[one] }
                 end
             end
             if kind == "market" and checkboxes then
@@ -2460,8 +2563,17 @@ local function DefineScreen()
         for name, value in pairs(TableUtils.Entry("scans", row, entry.index, self.ctx)) do
             entry[name] = value
         end
+        -- (Its pinned row at the very top too, made the same way: gsl-scans2.)
+        local pinned = self.result and self.result.hereEntries and self.result.hereEntries.live
+        if pinned then
+            for name, value in pairs(TableUtils.Entry("scans", row, pinned.index, self.ctx)) do
+                pinned[name] = value
+            end
+            pinned.here = true
+        end
         ZO_ScrollList_RefreshVisible(self.list)
-        if self:GetSelectedData() == entry then
+        local selected = self:GetSelectedData()
+        if selected == entry or (pinned and selected == pinned) then
             GSL.SafeCall("TableTooltip", self.UpdateTooltip, self)
         end
         GSL.SafeCall("TableBar", self.RefreshBar, self)
@@ -2502,6 +2614,12 @@ local function DefineScreen()
         end
         local startedMs = GetGameTimeMilliseconds()
         self:TakeRows(result)
+        if result.kind == "trade" then
+            self:WorkStore()
+        end
+        if GSL.Lookup and GSL.Lookup.RowsTaken then
+            GSL.Lookup.RowsTaken()      -- (the lookup's seek: the held item's row, once the scene is on show too)
+        end
         -- One frame's work, with the table waited on: said where it is long enough to be seen.
         local took = GetGameTimeMilliseconds() - startedMs
         if took >= 50 then
@@ -2552,6 +2670,30 @@ local function DefineScreen()
             end
         end
         self.entries = entries
+        if result.kind == "scans" and result.here and (#result.here.rows > 0 or result.here.live) then
+            -- The pinned rows (gsl-scansview; gsl-scans2): each made as its row below is made, by TableUtils.Entry, one
+            -- shape of row (James, 2026-12-08 about 17:36: "Pretty much, the rows should be identical to the regular scans
+            -- that we have at the bottom."), marked `here` only for the cursor's way back to it (SeekRow). The scan under
+            -- way first, then the traders of his city as a queue (Scan.ReadHere, ScanUtils.QueueOrder).
+            local pinned = {}
+            for index, row in ipairs(result.here.rows) do
+                pinned[index] = TableUtils.Entry("scans", row, index, self.ctx)
+                pinned[index].here = true
+            end
+            local liveEntry = nil
+            if result.here.live then
+                liveEntry = TableUtils.Entry("scans", result.here.live, 0, self.ctx)
+                liveEntry.here = true
+            end
+            local heading = result.here.heading
+            result.hereEntries = {
+                live = liveEntry,
+                rows = pinned,
+                -- (What it counts, ScanActions' ReadHere: the traders of his city counted, his own guilds' left out unless scanned today.)
+                heading = heading and { heading = true, name = heading, text = heading } or nil,
+                below = { heading = true, name = "All traders", text = "All traders" },
+            }
+        end
         self.woven = nil
         if live and result.kind == "trade" then
             self:WeaveRows(live)    -- the Market's rows, with the deals the scan under the table has passed
@@ -2685,6 +2827,40 @@ local function DefineScreen()
             intoView(self.list, at, nil, ANIMATE_INSTANTLY)
         end
         GSL.Log("table: the Market read anew under the rows on show: %d row(s), %d of them the rows there were; %d ms", #entries, kept, GetGameTimeMilliseconds() - startedMs)
+        self:WorkStore()
+    end
+
+    ---The Market on screen while groups of the store are marked (P3, release (b)): their round starts at once, and as it
+    ---ends the Market is read again under its rows. The wait rides on `self.quiet` as a quiet reading's does (a job of its
+    ---own behind the round on the queue: dropping it lets the round run on), so whatever ends a quiet reading ends it.
+    function Screen:WorkStore()
+        local MS = GSL.MarketStore
+        if self.quiet or self.job or not (self.kind == "trade" and self:Kind() == "trade" and self:IsShowing()) then
+            return
+        end
+        local before = MS and MS.Written and MS.Written()
+        if not (before and MS.WorkShown()) then
+            return
+        end
+        local job
+        job = Query.Enqueue({
+            label = "the Market's rows after the store's round",
+            quiet = true,
+            Step = function()
+                return true
+            end,
+            Done = GSL.Guard("TableStoreWorked", function(_job, dropped)
+                if self.quiet ~= job then
+                    return
+                end
+                self.quiet = nil
+                if not dropped and MS.Written() ~= before and self.kind == "trade" and self:Kind() == "trade" and self:IsShowing() and self:InHand() then
+                    self.keepFocus = not self:IsPanelFocused()
+                    self:ReadQuietly()
+                end
+            end),
+        })
+        self.quiet = job
     end
 
     ---Read the view on show afresh.
@@ -2693,9 +2869,11 @@ local function DefineScreen()
         Query.Cancel(self.quiet)
         Query.Cancel(self.countJob)     -- (what the words alone find, counted for an empty Market's text: CountUnticked)
         self.quiet, self.countJob, self.unticked = nil, nil, nil
+        local wasKind = self.kind       -- (gsl-scansview: the Scans opened, not read again under themselves, write their line)
         self.depthAsk = nil     -- (gsl-views: an item's flow asked for the page by price answers to no other reading)
         self.guildsAsk = nil    -- (and Your Guilds' readings to none)
         self.tradesAsk = nil    -- (and the Trades tab's to none: gsl-trades)
+        self.hereWait = nil     -- (and the Scans' wait for the traders here's memos to none: gsl-scansview)
         local options = self.options
         local now = GetTimeStamp()
         local since = BrowseUtils.Since(now, self:Days())     -- (one item's Sales: the item's own period, everything kept until stepped; gsl-ux, U3)
@@ -2708,9 +2886,60 @@ local function DefineScreen()
         end)
         local kind = self:Kind()
         if kind == "scans" then
-            -- Nothing to read: the scans kept are in hand.
+            -- Nothing to read: the scans kept are in hand. And the traders here: where he stands, read from the game now
+            -- (gsl-scansview: Scan.ReadHere, the small table above them), its line in the log as the Scans open.
+            -- The first of a load waits a few frames for the memos the traders here are read by, made in steps on the
+            -- queue (Place.Warm; the release gate's S1: made in this frame they cost about 20 ms on the console).
             self.job = nil
-            self:TakeResult({ kind = kind, rows = GSL.Scan.Rows(now) })
+            local say = wasKind ~= "scans"
+            local function Take()
+                self.job = nil
+                local at = GetTimeStamp()
+                local rows = GSL.Scan.Rows(at)
+                local ok, here = GSL.SafeCall("ScansHere", GSL.Scan.ReadHere, at, rows, say)
+                -- (The list below: every scan kept and every trader on record this week, gsl-scans2; the scans kept
+                -- alone where the reading of where he stands threw.)
+                local result = { kind = kind, rows = ok and here and here.below or rows, here = ok and here or nil }
+                -- The scans kept checked as the Scans open, a scan whose figures cannot be true together written out
+                -- whole, in the add-on's steps after this frame (ScanCheckActions; gsl-scanfault).
+                if say and GSL.ScanCheck then
+                    GSL.SafeCall("ScanCheck", GSL.ScanCheck.Run, "the Scans opened")
+                end
+                if #result.rows <= TableUtils.SCANS_ONE_FRAME_ROWS then
+                    self:TakeResult(result)
+                    return
+                end
+                -- A long list (every trader on record this week, about 270: part 7) is laid out in the next frame: its
+                -- rows read in this one, their entries made and ordered in that (scans2_bench: about 0.9 ms and 0.5 ms
+                -- on the Mac, 12 and 7 console-ms; in one frame about 17).
+                local token = {}
+                self.hereWait, self.job = token, token
+                zo_callLater(GSL.Guard("ScansLayOut", function()
+                    if self.hereWait == token and not token.cancelled and self:Kind() == "scans" then
+                        self.hereWait = nil
+                        self:TakeResult(result)
+                    end
+                end), 0)
+            end
+            if GSL.Place.Warm() then
+                Take()
+                return
+            end
+            local token = {}
+            self.hereWait = token
+            local _, job = GSL.Place.Warm(GSL.Guard("ScansHereReady", function()
+                if self.hereWait == token and self:Kind() == "scans" then
+                    self.hereWait = nil
+                    Take()
+                end
+            end))
+            self.job = job      -- (the page's reading under way, as any other's, until Take)
+            return
+        end
+        if kind == "trade" and GSL.FinderUtils.TickOf(options.kinds, "buylist") == "in" then
+            local rows = GSL.Shortlist.Rows()       -- (the Buy List tick: the list's listings, ShortlistActions)
+            self.job, self.tradeSpec = nil, nil
+            self:TakeResult({ kind = kind, rows = rows, summary = { total = #rows }, total = #rows })
             return
         end
         if kind == "trade" then
@@ -2927,7 +3156,7 @@ local function DefineScreen()
             if #options.kinds == 1 then
                 for index, one in ipairs(kinds) do
                     if one == options.kinds[1] then
-                        following = kinds[index + 1]
+                        following = kinds[index + 1] ~= "buylist" and kinds[index + 1] or nil      -- (the Buy List is the dropdown's tick alone)
                     end
                 end
             elseif #options.kinds > 1 then
@@ -3104,6 +3333,40 @@ local function DefineScreen()
     -- tab's own period on its dropdown (`self.tradesDays`).
     -- Offline tests only (test/trades_tab.lua, test/trades_ticks.lua); not seen on a console.
 
+    ---How far back on Trades, its choices as the options have it (TableUtils.TRADES_WITHIN), the one chosen saying how
+    ---many rows are shown of how many of the kinds ticked and the words (Views.TradesRead's `total` and `all`): made
+    ---again as a reading ends and as the filters are shown, never as the cursor moves.
+    function Screen:RefreshTradesWhen()
+        local filter = self.tradesWhenFilter
+        if not (filter and self:OnTrades()) then
+            return
+        end
+        local within = self.options.tradesWithin
+        local result = self:InHand() and self.result or nil
+        local summary = result and result.kind == "trades" and not self.tradesAsk and result.summary or nil
+        local dropdown = filter.dropdown
+        dropdown:ClearItems()
+        local selected = 1
+        local function Add(choice, index)
+            local label = TableUtils.TradesWithinLabel(choice)
+            if choice == within and summary and summary.all then
+                label = GSL.Fmt("%s (%d of %d)", label, summary.total or 0, summary.all)
+            end
+            dropdown:AddItem(dropdown:CreateItemEntry(label, function()
+                filter.pending = { within = choice }
+            end))
+            if choice == within then
+                selected = index
+            end
+        end
+        Add(nil, 1)
+        for index, choice in ipairs(TableUtils.TRADES_WITHIN) do
+            Add(choice, index + 1)
+        end
+        local IGNORE_CALLBACK = true
+        dropdown:SelectItemByIndex(selected, IGNORE_CALLBACK)
+    end
+
     ---The kinds ticked on Trades, saved: read again where they changed.
     ---@param ticked string[] of TableUtils.TRADE_KINDS
     function Screen:SetTradeKinds(ticked)
@@ -3125,7 +3388,9 @@ local function DefineScreen()
         self.tradesAsk = ask
         -- (The matching kept for the showing, `self.tradesHeld`: a tick or a word makes rows from it.)
         self.tradesHeld = self.tradesHeld or {}
-        local spec = { kinds = self.options.tradeKinds, words = self.searchWords, limit = TableUtils.MAX_ROWS, held = self.tradesHeld }
+        local within = self.options.tradesWithin
+        local spec = { kinds = self.options.tradeKinds, words = self.searchWords, limit = TableUtils.MAX_ROWS, held = self.tradesHeld,
+            since = within and GetTimeStamp() - within or nil }
         local job = GSL.Views.TradesRead(spec, onProgress, GSL.Guard("TableTrades", function(rows, summary)
             if self.tradesAsk ~= ask then
                 return
@@ -3139,6 +3404,7 @@ local function DefineScreen()
             if not GSL.SafeCall("TableTradesRows", self.TakeResult, self, { kind = kind, rows = rows, summary = summary, total = summary.total }) then
                 self:TakeResult({ kind = kind, rows = {}, summary = { total = 0, failed = true }, total = 0 })
             end
+            GSL.SafeCall("TableTradesWhen", self.RefreshTradesWhen, self)       -- (its count: shown of all)
         end))
         self.job = self.tradesAsk == ask and job or nil       -- (the reading under way: Read cancels it, OnHiding too)
         self:RefreshFilters()       -- until the reading ends the page is empty and says so
@@ -3210,7 +3476,8 @@ local function DefineScreen()
     function Screen:Kept()
         local kind, entry = self:Kind(), self:GetSelectedData()
         local row = entry and entry.row
-        local kept = { kind = kind, entry = entry, key = entry and entry.key or nil, trader = kind == "scans" and type(row) == "table" and row.guildId or nil }
+        local kept = { kind = kind, entry = entry, key = entry and entry.key or nil, trader = kind == "scans" and type(row) == "table" and row.guildId or nil,
+            here = entry ~= nil and entry.here == true }
         -- The Scans are in hand with no reading (Read): only the row is kept.
         if kind ~= "scans" and self:InHand() then
             kept.result, kept.entries, kept.ctx = self.result, self.entries, self.ctx
@@ -3242,13 +3509,18 @@ local function DefineScreen()
     ---@param seek table { kind, key | trader }
     ---@return boolean found
     function Screen:SeekRow(seek)
-        for _, dataEntry in ipairs(ZO_ScrollList_GetDataList(self.list)) do
-            local data = dataEntry.data
-            local row = data and data.row
-            if data and ((seek.key ~= nil and data.key == seek.key) or (seek.trader ~= nil and type(row) == "table" and row.guildId == seek.trader)) then
-                local ANIMATE_INSTANTLY = true
-                ZO_ScrollList_SelectDataAndScrollIntoView(self.list, data, nil, ANIMATE_INSTANTLY)
-                return true
+        -- A trader's row on the Scans: the one of the table it was left in, the small table Here or the Scans below
+        -- (`seek.here`, gsl-scansview); where that table no longer holds it, its row in the other.
+        for pass = 1, 2 do
+            for _, dataEntry in ipairs(ZO_ScrollList_GetDataList(self.list)) do
+                local data = dataEntry.data
+                local row = data and data.row
+                if data and ((seek.key ~= nil and data.key == seek.key)
+                    or (seek.trader ~= nil and type(row) == "table" and row.guildId == seek.trader and (pass == 2 or (data.here == true) == (seek.here == true)))) then
+                    local ANIMATE_INSTANTLY = true
+                    ZO_ScrollList_SelectDataAndScrollIntoView(self.list, data, nil, ANIMATE_INSTANTLY)
+                    return true
+                end
             end
         end
         return false
@@ -3265,7 +3537,7 @@ local function DefineScreen()
         -- (Stale rows are put back only where they can be read anew under the rows on show: the Market's. An old
         -- view's are read, as through 0.37.3, where its kept rows were let go when the scans changed.)
         if not (kept.entries and (kept.readBy == nil or kept.readBy == self:ReadBy()) and (kind == "trade" or not kept.stale)) then
-            self.seek = (kept.key ~= nil or kept.trader ~= nil) and { kind = kind, key = kept.key, trader = kept.trader } or nil
+            self.seek = (kept.key ~= nil or kept.trader ~= nil) and { kind = kind, key = kept.key, trader = kept.trader, here = kept.here } or nil
             self:Read()
             return
         end
@@ -3664,6 +3936,32 @@ local function DefineScreen()
         self:UpdateKeybinds()
     end
 
+    ---A heading of the Scans' two tables comes into sight (gsl-scansview): its words across the row, nothing else. A control
+    ---of its own type's pool in the game (ZO_ScrollList_AddDataType), so no row's setting is left on it; each is set anyway.
+    ---@param control any
+    ---@param heading table { heading = true, name, text }
+    function Screen:SetupHeading(control, heading)
+        local cells = control.gslCells
+        if not cells then
+            cells = { icon = control:GetNamedChild("Icon"), name = control:GetNamedChild("Name") }
+            for number = 1, TableUtils.MAX_COLUMNS do
+                cells[number] = control:GetNamedChild("C" .. number)
+            end
+            control.gslCells = cells
+        end
+        local frame = control:GetNamedChild("Deal")
+        if frame then
+            frame:SetHidden(true)
+        end
+        cells.icon:SetHidden(true)
+        cells.name:SetWidth(TableUtils.ROW_WIDTH - 64)
+        cells.name:SetText(heading.text or heading.name or "")
+        cells.name:SetColor(unpack(TableUtils.STRIP_DIM))
+        for number = 1, TableUtils.MAX_COLUMNS do
+            cells[number]:SetHidden(true)
+        end
+    end
+
     ---A row comes into sight.
     function Screen:SetupRow(control, entry)
         ZO_GamepadInteractiveSortFilterList.SetupRow(self, control, entry)
@@ -3710,7 +4008,16 @@ local function DefineScreen()
         -- (A row marked to buy later has the shortlist's mark before its name: ShortlistActions.)
         local shortlist = GSL.Shortlist
         cells.name:SetText(shortlist and shortlist.RowName(kind, entry) or entry.name)
-        cells.name:SetColor(GetInterfaceColor(INTERFACE_COLOR_TYPE_ITEM_QUALITY_COLORS, entry.quality))
+        -- A scan's row: its name in the colour of its whole scan's age (TableUtils.SCAN_TONES, made once a row: entry.tone;
+        -- gsl-scansview); white for a scan of today, as any row's name of the first quality.
+        local nameTint = kind == "scans" and entry.tone and TableUtils.SCAN_TONES[entry.tone] or nil
+        if nameTint == "warn" then
+            cells.name:SetColor(unpack(TableUtils.WARN_COLOR))
+        elseif nameTint then
+            cells.name:SetColor(AccentColor(nameTint))
+        else
+            cells.name:SetColor(GetInterfaceColor(INTERFACE_COLOR_TYPE_ITEM_QUALITY_COLORS, entry.quality))
+        end
         for number = 1, TableUtils.MAX_COLUMNS do
             local label, column = cells[number], spec.columns[number]
             label:SetHidden(column == nil)
@@ -3718,7 +4025,8 @@ local function DefineScreen()
                 label:SetWidth(column.width)
                 label:SetText(TableUtils.Cell(kind, entry, number, ctx))
                 -- (The colour of the cell as a whole: TableUtils.CellTint, 2026-12-06, part E. A
-                -- figure of its own colour inside the text carries that colour in its markup over it.)
+                -- figure of its own colour inside the text carries that colour in its markup over it. A row of the small
+                -- table Here: TableUtils.HereTint, its Scanned cell's age alone.)
                 local tint = TableUtils.CellTint(column, entry.row, entry.v[number], ctx)
                 if tint == "gold" then
                     label:SetColor(unpack(GSL.DealsUtils.DEAL_COLOR))
@@ -3763,7 +4071,7 @@ local function DefineScreen()
             text = GSL.ScanUtils.Details(row, GetTimeStamp())
         elseif (kind == "itemSales" or kind == "sales") and type(row) == "table" and row.gone then
             -- A listing that went between scans, among an item's sales: what was seen of it.
-            text = GSL.GoneUtils.RowWords(row, row.traderName or "a trader")
+            text = GSL.GoneUtils.RowWords(row, row.traderName or "a trader", GetTimeStamp())
         elseif TableUtils.TAB_OF[kind] == "trades" then
             -- (gsl-trades, card 3: the sale or purchase and the matching's figures, in words, under the item's own tooltip;
             -- round 2, E5: with the Fair Price now as the item's tooltip has it, the Market's index's alone, Tooltip.FairInHand.)
@@ -3807,6 +4115,7 @@ local function DefineScreen()
     end
 
     function Screen:OnShowing()
+        self:PlaceBack()      -- (at a trader or not: set before this showing)
         -- The bar follows the price list's work a frame at a time while the table shows (FollowWork, RefreshBar).
         if not self.followWork then
             self.followWork = function()
@@ -3850,6 +4159,11 @@ local function DefineScreen()
         GSL.SafeCall("TableShowing", function()
             local options = self.options
             self.root, self.tabs, self.seek = nil, nil, nil
+            -- (gsl-reopen) Come back to where he left: the cursor to the row left once the rows hold it (TakeRows), as
+            -- the way back to a tab seeks it (ComeBack). `left` itself is the seek: nothing is made for it.
+            if type(landing) == "table" then
+                self.seek = landing
+            end
             if options.guildId and not Store.Record(options.guildId) then
                 options.guildId = nil
             end
@@ -3868,21 +4182,6 @@ local function DefineScreen()
             self:ApplyView()
             self:Read()
         end)
-        -- (gsl-ux, U1.) An opening with no item in hand puts the cursor on the Market's search box; one on an
-        -- item or a row keeps its row. The owner, 2026-12-07: "I think the cursor should probably focus the search
-        -- box if I just straight up open the market or whatever." Through 0.37.3 every opening stood on the column
-        -- headers while the Market was read and dropped to the first row when it came. After the view is applied,
-        -- so the filters are laid out and say which of them can take the cursor (LayoutFilters); on its own, after
-        -- the list was made active above: where it throws, the cursor is where the game's Activate put it and Back
-        -- is on the strip. The rows that arrive leave the cursor in the box (TakeRows). The lines of the game's
-        -- source this stands on are at FocusSearch.
-        if landing == "search" then
-            GSL.SafeCall("TableLandOnSearch", function()
-                if self:Kind() == "trade" and self:FocusSearch() then
-                    GSL.Count("tableOpenedOnSearch")
-                end
-            end)
-        end
     end
 
     ---The game's, which closes the list's own dropdown where it is open; the two the Market has
@@ -3902,11 +4201,54 @@ local function DefineScreen()
         return ZO_GamepadInteractiveSortFilterList.Deactivate(self, ...)
     end
 
+    ---Where he left, for the next opening (gsl-reopen, Landed): the row under the cursor (under an item's page, the row it
+    ---was opened from) into `left`; after an opening on an item, the tab before it put back instead.
+    function Screen:Leave()
+        local before, onItem = self.tabBefore, self.openedOnItem
+        self.tabBefore, self.openedOnItem = nil, nil
+        if onItem then
+            if before then
+                self.options.view = before
+            end
+            return
+        end
+        -- A trader's Listings opened from the Scans is a page of the Scans: the tab left is the Scans and the row that
+        -- trader's, as Back from it goes (BackToScans). (The release gate of gsl-reopen, R1: the saved tab "listings" was
+        -- read by the next opening as no tab left, the Market and "first opening".)
+        local from = self.fromScans
+        if from and self.options.view == "listings" then
+            self.options.view = "scans"
+            left.kind, left.key, left.trader, left.here = "scans", nil, from.traderId, from.here == true
+            return
+        end
+        if self:Drilled() then
+            local root = self.root
+            left.kind, left.key, left.trader, left.here = root and root.kind or nil, root and root.key or nil, root and root.trader or nil, root ~= nil and root.here == true
+            return
+        end
+        local kind, entry = self:Kind(), self:GetSelectedData()
+        if entry == nil and self.seek == left then
+            return      -- closed before the rows came: the row left before is still the one to come back to
+        end
+        local row = entry and entry.row
+        left.kind, left.key = kind, entry and entry.key or nil
+        left.trader = kind == "scans" and type(row) == "table" and row.guildId or nil
+        left.here = entry ~= nil and entry.here == true
+    end
+
     function Screen:OnHiding()
         -- A preview at a trader still up under a table that leaves (the trader closing by its
         -- own event): it goes first, its fragments with it.
         if self.previewing then
             GSL.SafeCall("TablePreviewTableLeft", self.EndPreviewAtTrader, self, "the table left under it")
+        end
+        -- Left for a preview (Preview was pressed this moment): the rows are held for the way back, below.
+        -- (Never inside a trader: there is no Preview there.)
+        local forPreview = self.away and not atTrader and GetGameTimeMilliseconds() - (self.awayMs or 0) <= AWAY_MS
+        -- Left for good: where he left, kept for the next opening (gsl-reopen), before the list is made inactive (the
+        -- game's OnHiding lets the cursor's row go) and on its own, so the letting go below runs whatever it does.
+        if not forPreview then
+            GSL.SafeCall("TableLeave", self.Leave, self)
         end
         GSL.SafeCall("TableDeactivate", function() ZO_GamepadInteractiveSortFilterList.OnHiding(self) end)
         -- The strip's slide stops with the table, and the next showing lays the strip out anew (gsl-trades round 2, A).
@@ -3924,9 +4266,7 @@ local function DefineScreen()
             KEYBIND_STRIP:RemoveKeybindButtonGroup(self.rescued)
             self.rescued = nil
         end
-        -- Left for a preview (Preview was pressed this moment): the rows are held for the way back.
-        -- (Never inside a trader: there is no Preview there.)
-        if self.away and not atTrader and GetGameTimeMilliseconds() - (self.awayMs or 0) <= AWAY_MS then
+        if forPreview then
             GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
             return
         end
@@ -4312,7 +4652,8 @@ local function CreateScreen()
             end
             local entry = screen:GetSelectedData()
             local row = entry and entry.row
-            screen.seek = type(row) == "table" and row.guildId and { kind = "scans", trader = row.guildId } or nil
+            -- (Its row in the table it is in, Here or below: SeekRow's `here`; gsl-scansview review R1.)
+            screen.seek = type(row) == "table" and row.guildId and { kind = "scans", trader = row.guildId, here = entry.here == true } or nil
             screen.keepFocus = not screen:IsPanelFocused()
             screen:Read()
             return
@@ -4386,6 +4727,34 @@ local function SetWords(text)
     end
 end
 
+---Which tab an opening shows and where its cursor goes (gsl-reopen; James, 2026-12-08 about 22:35: "When we reopen the
+---market at any time, really, except for when we're directly looking up an item, it should open to the same page that it
+---was at previously."): on an item, the Market on it, a detour Screen:Leave undoes; a tab named, that tab; else the tab
+---left (the saved `options.view`) with the cursor sought on the row left. No opening lights the search box. One line.
+---@param options table the screen's options, `view` set to the tab this opening shows
+---@param why string "restored", "first opening", "named by the opener", "lookup" or "an item's listings"
+---@param before string|nil the tab before this opening (put back after an opening on an item)
+---@return table|string landing where the cursor goes as the rows come: `left` (the row left), or "row"
+local function Landed(options, why, before)
+    local onItem = why == "lookup" or why == "an item's listings"
+    screen.openedOnItem = onItem or nil
+    screen.tabBefore = onItem and before or nil
+    local landing, said = "row", why
+    if why == "restored" then
+        if left.kind and (left.key ~= nil or left.trader ~= nil) then
+            landing, said = left, "restored (the tab left; the cursor to the row left where it is still there)"
+        else
+            said = "restored (the tab left; no row left this session: the cursor where the rows put it)"
+        end
+    elseif onItem then
+        said = GSL.Fmt("%s (on the item; the tab left, %s, stays the one a next opening shows)", why, TAB_NAMES[before] or "none yet")
+    elseif why == "first opening" then
+        said = "first opening (no tab left yet)"
+    end
+    GSL.Log("table: opened on %s: %s", TAB_NAMES[options.view] or tostring(options.view), said)
+    return landing
+end
+
 ---Open the wide screen in its own scene: the one way in for Table.Open and Table.OpenWith.
 ---@param fromMenu boolean|nil opened from a menu: Back returns to that menu
 ---@param view string|nil as Table.Open's
@@ -4401,16 +4770,13 @@ local function OpenScene(fromMenu, view, words)
     screen.away = nil       -- opened, not come back to from a preview: read afresh
     keepWords = false
     SetWords(words or "")
-    -- Where the cursor lands (gsl-ux, U1): on the search box where the player opened the Market with no item in
-    -- hand (the main menu, the settings page, /gsl); on a row where it was opened on an item (Screen:OnShowing).
-    screen.landing = words and "row" or "search"
     screen.options = SavedOptions()
     local options = screen.options
+    -- The tab is Landed's rule (below): the opener's where it names one; else the tab left (`options.view` as saved).
+    local before = options.view
     if view == "deals" or view == "market" or view == "listings" or view == "scans" or view == "trade" or view == "trades" then
         options.view = view
-    elseif not OldViews() then
-        options.view = "trade"      -- opened with no view named: the Market
-    elseif BrowseUtils.IsScanView(options.view) or options.view == "scans" or options.view == "trade" then
+    elseif OldViews() and (BrowseUtils.IsScanView(options.view) or options.view == "scans" or options.view == "trade" or options.view == "trades") then
         options.view = "items"
     end
     -- The three views the one table took the place of open as it, with the ticks as they were
@@ -4431,8 +4797,10 @@ local function OpenScene(fromMenu, view, words)
         options.view = "trade"
     end
     if not OldViews() and not TableUtils.NEW_VIEW[options.view] then
-        options.view = "trade"      -- a view saved from before the Market and the scans were the two
+        options.view = "trade"      -- a view saved from before the Market and the scans were the two, or none yet
     end
+    local why = words and "lookup" or view and "named by the opener" or (not OldViews() and TableUtils.NEW_VIEW[before]) and "restored" or "first opening"
+    screen.landing = Landed(options, why, before)
     -- DIAGNOSTIC (crash-0227), to remove once the cause is settled: a Market opening outside a
     -- trader begins here, for the line written as the UI goes (QueryActions, Query.marketOpenedMs;
     -- the user, 2026-12-07: "it looks like it crashed when I tried to open the market from the
@@ -4489,6 +4857,19 @@ end
 ---@return boolean the wide screen is up, in its own scene or inside a guild trader's
 function Table.IsShowing()
     return screen ~= nil and (SCENE_MANAGER:IsShowing(Table.SCENE_NAME) or atTrader ~= nil)
+end
+
+---The store's one-second look, with groups marked (MarketStore's Tick, P3): where the Market is on screen with its rows in
+---hand, their round starts now and the Market is read again under them as it ends (Screen:WorkStore).
+---@return boolean the Market on screen took it (its round under way, or its own reading still running)
+function Table.WorkStoreShown()
+    if not (screen and Table.IsShowing() and screen:IsShowing() and screen:Kind() == "trade") then
+        return false
+    end
+    if not (screen.job or screen.quiet) then
+        screen:WorkStore()
+    end
+    return (screen.job or screen.quiet) ~= nil
 end
 
 ---@return boolean the table is up inside a guild trader's scene
@@ -4599,9 +4980,16 @@ function Table.OpenAtTrader(listed)
         if not sameMarket then
             SetWords("")
         end
-        screen.landing = "row"      -- (U1) the first row, or the item's listings: an opening at a trader is on a row
+        -- The tab left, or the Market on the item it was opened on (Landed's rule, as every opening's).
         screen.options = SavedOptions()
-        screen.options.view = OldViews() and "deals" or "trade"
+        local options = screen.options
+        local before = options.view
+        if OldViews() then
+            options.view = "deals"
+        elseif listed or not TableUtils.NEW_VIEW[before] then
+            options.view = "trade"
+        end
+        screen.landing = Landed(options, listed and "an item's listings" or (not OldViews() and TableUtils.NEW_VIEW[before]) and "restored" or "first opening", before)
         GSL.Count("tableAtTrader")
         GSL.Log("table: into the trader's scene, on %s, over %s; a scan under it: %s; %d of the trader's pieces out of sight, its tabs %s; before: %s; %s", listed and tostring(listed.key) or "the Market",
             tab == "browse" and "its Browse tab, no search's results up" or tab == "sell" and "its Sell tab" or tab == "listings" and "its Listings tab" or "its results", tostring(GSL.Scan.RunText()), #state.hid, state.header and "off the strip" or "left as they were", before, GSL.MemText())
@@ -4647,12 +5035,8 @@ function Table.WatchTrader()
     sceneWatched = true
     local NO_ARGUMENT, FIRST = nil, 1
     scene:RegisterCallback("StateChange", GSL.Guard("TableTraderScene", function(_oldState, newState)
-        if newState == SCENE_SHOWN then
-            -- A visit to a trader begins (or goes on, back from the game's preview or Create
-            -- Listing): the safeguard measures what a visit with the Market's index kept costs,
-            -- from here to the leaving below (FinderActions, Finder.TraderOpened; 2026-12-06).
-            GSL.SafeCall("TableVisit", GSL.Finder.TraderOpened)
-        end
+        -- (Release (b): no index is held, so the trader-exit safeguard that let it go at 88 MB, and the visit it measured
+        -- from here, are gone: the store is saved data, read where it lies.)
         -- The scene hiding under a preview at the trader: the preview is switched off first, as
         -- the game's own trader preview switches off as its scene goes (tradinghouse_
         -- browseresults_gamepad.lua:509), then the table leaves as ever.
@@ -4670,33 +5054,6 @@ function Table.WatchTrader()
                     MendTrader("a trader's screen is up")
                 end
             end), TRADER_UP_MS)
-        elseif newState == SCENE_HIDDEN then
-            -- The trader is left (Back, walking off, the trader closing): each takes its scene to
-            -- hidden (zo_scene.lua:136-160, 262-285). The safeguard: the Market's index is let go
-            -- only where add-on memory and what a visit with it kept has cost would reach 88 MB
-            -- (FinderActions; the user, 2026-12-06 20:00: "it's fine to have safeguards in the code
-            -- against hitting the limit"; through the router's call of 2026-12-06 it was let go at
-            -- every leaving at 80 MB or more, after the user, 2026-12-06: "Even when I exit the
-            -- trader, it's not going back down again"). Here and not in LeaveTrader,
-            -- which also runs when the table is closed over a trader still open.
-            -- Not left: a scene of the trader's own interaction pushed over it, the game's
-            -- preview of a listing and Create Listing (tradinghouse_browseresults_gamepad.lua:378,
-            -- 494; tradinghouse_createlisting_gamepad.lua:36, 309). The trader is still open, by
-            -- the game's own test (interactscene.lua:36, 46-81: the interaction is not ended for
-            -- a next scene of the same interaction), so the index stays whatever the pool (the
-            -- user, 2026-12-05: "just keep a cached version until we make a new scan"): nothing
-            -- is written and nothing collected. The scene that follows is still set here
-            -- (interactscene.lua:99-107 reads it before zo_scene.lua:151 calls this listener; the
-            -- scene manager takes it up after, :152). This replaces 0.31.2's first form, which
-            -- counted the preview and Create Listing as leaving (the review of the memory
-            -- changes, F1). A known, mild gap: the trader closing while Create Listing is up
-            -- pops both scenes (tradinghouse_gamepad.lua:503-504) and this scene, hidden since
-            -- the push, does not hide again: the valve does not see that leaving and the index
-            -- is kept until the next one.
-            local following, mine = SCENE_MANAGER:GetNextScene(), scene.GetInteractionInfo and scene:GetInteractionInfo()
-            if not (mine ~= nil and following and following.GetInteractionInfo and following:GetInteractionInfo() == mine) then
-                GSL.SafeCall("TableValve", GSL.Finder.LetGoUnderPressure)
-            end
         end
     end), NO_ARGUMENT, FIRST)
 end
@@ -4848,7 +5205,7 @@ function Table.BackAtTrader()
     end
     GSL.SafeCall("TableBackDropsArrival", GSL.Scan.DropArrival)
     GSL.SafeCall("TableBackStopsScan", function()
-        if GSL.Scan.IsScanning() then
+        if GSL.Scan.IsScanning() or (GSL.Scan.IsPaused and GSL.Scan.IsPaused()) then     -- (paused for a purchase too: gate S1)
             GSL.Count("tableBackStops")
             GSL.Log("table: Back out of the table at a trader: the scan under it is stopped where it stands")
             GSL.Scan.Stop()
@@ -4873,3 +5230,8 @@ function Table.GetScreen()
 end
 
 GSL.Table = Table
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("TableActions")
+end

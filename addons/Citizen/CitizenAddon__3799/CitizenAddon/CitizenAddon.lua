@@ -61,6 +61,7 @@ CitizenAddon = {
             range = 20,
             DdOnly = false,
         },
+        respawnTimer = false,
     },
 
     PVEcontent = {
@@ -150,38 +151,41 @@ CitizenAddon = {
                 banishTracker = false,
             },
         },
+        OC = {
+            shaperOfFlesh = {
+                trueShot = false,
+                trueShotAny = false,
+            },
+            jynAndSkor = {
+                staffStrike = false,
+                titanicLeap = false,
+            },
+        },
     },
 }
 CitizenFunctions = {} --For general public functions so they don't get saved in SavedVariables
 local fragments = {}
 local oldZoneId = nil
 
+local eventTable = {}
+local filterTable = {}
+local function Registor()
+    for _, data in pairs(eventTable) do
+        EVENT_MANAGER:RegisterForEvent(CitizenAddon.name.. data[1], data[2], data[3])
+    end
+    for _, data in pairs(filterTable) do
+        EVENT_MANAGER:AddFilterForEvent(CitizenAddon.name.. data[1], data[2], data[3], data[4])
+    end
+end
 local function Unregistor()
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."InCombatInCR", EVENT_PLAYER_COMBAT_STATE)
+    for _, data in pairs(eventTable) do
+        EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name.. data[1], data[2])
+    end
 
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."BrpPortalSpawned", EVENT_COMBAT_EVENT)
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."BrpAnnouncement", EVENT_DISPLAY_ANNOUNCEMENT)
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."InCombatInBRP", EVENT_PLAYER_COMBAT_STATE)
-
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."InCombatInSS", EVENT_PLAYER_COMBAT_STATE)
-
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."InCombatInRG", EVENT_PLAYER_COMBAT_STATE)
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."BossChangedInRG", EVENT_BOSSES_CHANGED)
-
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."InCombatInCA", EVENT_PLAYER_COMBAT_STATE)
-
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."InCombatInSWR", EVENT_PLAYER_COMBAT_STATE)
-
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."InCombatInDSR", EVENT_PLAYER_COMBAT_STATE)
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."BossChangedInDSR", EVENT_BOSSES_CHANGED)
-
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."InCombatInSE", EVENT_PLAYER_COMBAT_STATE)
-    EVENT_MANAGER:UnregisterForEvent(CitizenAddon.name .."BossChangedInSE", EVENT_BOSSES_CHANGED)
+    eventTable = {}
+    filterTable = {}
 
     for _, IconObject in pairs(CitizenMarker.mechanicIcons) do
-        OSI.DiscardPositionIcon(IconObject)
-    end
-    for _, IconObject in pairs(CitizenBRP.waveIcons) do
         OSI.DiscardPositionIcon(IconObject)
     end
 end
@@ -189,6 +193,20 @@ end
 ---CitizenAddon.name .."PlayerAlive", EVENT_PLAYER_ALIVE
 local function PlayerResurrect()
     CitizenAddon.group.deadMembers = CitizenAddon.group.deadMembers - 1
+
+    if CitizenAddon.combatOptions.respawnTimer then
+        if IsUnitReincarnating("player") then
+            local deadTime = (GetGameTimeMilliseconds()/1000) + 14
+            EVENT_MANAGER:RegisterForUpdate(CitizenAddon.name .."DeadTimer", 100, function ()
+                local timeLeft = deadTime - (GetGameTimeMilliseconds()/1000)
+                CitizenNotifier.SetBanner(string.format("%.1f", timeLeft) .."s")
+                if timeLeft <=0 then
+                    CitizenNotifier.RemoveBanner()
+                    EVENT_MANAGER:UnregisterForUpdate(CitizenAddon.name .."DeadTimer")
+                end
+            end)
+        end
+    end
 end
 ---CitizenAddon.name .."PlayerDead", EVENT_PLAYER_DEAD
 local function PlayerDied()
@@ -303,7 +321,7 @@ local function GroupUpdate()
             EVENT_MANAGER:RegisterForUpdate(CitizenAddon.name .."NearbyMembers", 350, CitizenNearbyMembers.Refresh)
         end
 
-        CitizenAddonMenu.UpdateTheOption(CITIZEN_RG_BAHSEI_OFF_TANK_ID, CitizenAddon.group.unitDisplayName)
+        -- CitizenAddonMenu.UpdateTheOption(CITIZEN_RG_BAHSEI_OFF_TANK_ID, CitizenAddon.group.unitDisplayName)
     end
 end
 
@@ -323,18 +341,18 @@ local function OnPlayerActivated(_, _)
             if zoneId == 1051 then --Cloudrest
                 if CitizenAddon.PVEcontent.CR.siroriaFlareOsi or
                 CitizenAddon.PVEcontent.CR.galenweHoarfrostOsi then
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."InCombatInCR", EVENT_PLAYER_COMBAT_STATE, CitizenCR.CombatState)
+                    table.insert(eventTable, {"InCombatInCR", EVENT_PLAYER_COMBAT_STATE, CitizenCR.CombatState})
                 end
 
             elseif zoneId == 1082 then --Blackrose Prison
                 if CitizenAddon.PVEcontent.BRP.waveIcons.active then
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."BrpPortalSpawned", EVENT_COMBAT_EVENT, CitizenBRP.PortalSpawned)--FILTERS
-                        EVENT_MANAGER:AddFilterForEvent(CitizenAddon.name .."BrpPortalSpawned", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_GAINED)
-                        EVENT_MANAGER:AddFilterForEvent(CitizenAddon.name .."BrpPortalSpawned", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 114578)
+                    table.insert(eventTable, {"BrpPortalSpawned", EVENT_COMBAT_EVENT, CitizenBRP.PortalSpawned})--FILTERS
+                        table.insert(filterTable, {"BrpPortalSpawned", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_GAINED})
+                        table.insert(filterTable, {"BrpPortalSpawned", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 114578})
                     --
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."BrpAnnouncement", EVENT_DISPLAY_ANNOUNCEMENT, CitizenBRP.Announcement)
+                    table.insert(eventTable, {"BrpAnnouncement", EVENT_DISPLAY_ANNOUNCEMENT, CitizenBRP.Announcement})
                     CitizenBRP.CombatState(nil, false)
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."InCombatInBRP", EVENT_PLAYER_COMBAT_STATE, CitizenBRP.CombatState)
+                    table.insert(eventTable, {"InCombatInBRP", EVENT_PLAYER_COMBAT_STATE, CitizenBRP.CombatState})
                 end
 
             elseif zoneId == 1121 then --Sunspire
@@ -345,7 +363,7 @@ local function OnPlayerActivated(_, _)
                 CitizenAddon.PVEcontent.SS.nahvi.portalInterrupt or
                 CitizenAddon.PVEcontent.SS.nahvi.portalWipeTimer or
                 CitizenAddon.PVEcontent.SS.nahvi.statueStoneFist then
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."InCombatInSS", EVENT_PLAYER_COMBAT_STATE, CitizenSS.CombatState)
+                    table.insert(eventTable, {"InCombatInSS", EVENT_PLAYER_COMBAT_STATE, CitizenSS.CombatState})
                 end
 
             elseif zoneId == 1263 then --Rockgrove
@@ -353,15 +371,15 @@ local function OnPlayerActivated(_, _)
                 CitizenAddon.PVEcontent.RG.bahsei.bleedOsi or
                 CitizenAddon.PVEcontent.RG.bahsei.bleedTracker or
                 CitizenAddon.PVEcontent.RG.bahsei.deathTouchOsi then
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."InCombatInRG", EVENT_PLAYER_COMBAT_STATE, CitizenRG.CombatState)
+                    table.insert(eventTable, {"InCombatInRG", EVENT_PLAYER_COMBAT_STATE, CitizenRG.CombatState})
                 end
                 if CitizenAddon.PVEcontent.RG.bahsei.moulderingTaint then
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."BossChangedInRG", EVENT_BOSSES_CHANGED, CitizenRG.BossChanged)
+                    table.insert(eventTable, {"BossChangedInRG", EVENT_BOSSES_CHANGED, CitizenRG.BossChanged})
                 end
 
             elseif zoneId == 1301 then --Coral Aerie
                 if CitizenAddon.PVEcontent.CA.varallion.mindLinkOsi then
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."InCombatInCA", EVENT_PLAYER_COMBAT_STATE, CitizenCA.CombatState)
+                    table.insert(eventTable, {"InCombatInCA", EVENT_PLAYER_COMBAT_STATE, CitizenCA.CombatState})
                 end
 
             -- elseif zoneId == 1302 then --Shipwright's Regret
@@ -374,35 +392,43 @@ local function OnPlayerActivated(_, _)
                 CitizenAddon.PVEcontent.DSR.taleria.behemothHack or
                 CitizenAddon.PVEcontent.DSR.taleria.seaBoilerAspectOfTerror or
                 CitizenAddon.PVEcontent.DSR.taleria.sirenLureOfTheSea then
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."InCombatInDSR", EVENT_PLAYER_COMBAT_STATE, CitizenDSR.CombatState)
+                    table.insert(eventTable, {"InCombatInDSR", EVENT_PLAYER_COMBAT_STATE, CitizenDSR.CombatState})
                 end
                 if CitizenAddon.PVEcontent.DSR.taleria.clockNumbersOsi then
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."BossChangedInDSR", EVENT_BOSSES_CHANGED, CitizenDSR.BossChanged)
+                    table.insert(eventTable, {"BossChangedInDSR", EVENT_BOSSES_CHANGED, CitizenDSR.BossChanged})
                 end
 
             elseif zoneId == 1427 then --Sanity's Edge
                 if CitizenAddon.PVEcontent.SE.yaseyla.archerTrueShot or
                 CitizenAddon.PVEcontent.SE.ansuul.banishTracker then
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."InCombatInSE", EVENT_PLAYER_COMBAT_STATE, CitizenSE.CombatState)
+                    table.insert(eventTable, {"InCombatInSE", EVENT_PLAYER_COMBAT_STATE, CitizenSE.CombatState})
                 end
                 if CitizenAddon.PVEcontent.SE.archAndChimera.crystalNumbersOSI then
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."BossChangedInSE", EVENT_BOSSES_CHANGED, CitizenSE.BossChanged)
+                    table.insert(eventTable, {"BossChangedInSE", EVENT_BOSSES_CHANGED, CitizenSE.BossChanged})
+                end
+
+            elseif zoneId == 1548 then --Ossein Cage
+                if CitizenAddon.PVEcontent.OC.shaperOfFlesh.trueShot or
+                CitizenAddon.PVEcontent.OC.jynAndSkor.titanicLeap or
+                CitizenAddon.PVEcontent.OC.jynAndSkor.staffStrike then
+                    table.insert(eventTable, {"InCombatInOC", EVENT_PLAYER_COMBAT_STATE, CitizenOC.CombatState})
                 end
             end
 
         else --DUNGEON_DIFFICULTY_NORMAL
             if zoneId == 1082 then --Blackrose Prison
                 if CitizenAddon.PVEcontent.BRP.waveIcons.active then
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."BrpPortalSpawned", EVENT_COMBAT_EVENT, CitizenBRP.PortalSpawned)--FILTERS
-                        EVENT_MANAGER:AddFilterForEvent(CitizenAddon.name .."BrpPortalSpawned", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_GAINED)
-                        EVENT_MANAGER:AddFilterForEvent(CitizenAddon.name .."BrpPortalSpawned", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 114578)
+                    table.insert(eventTable, {"BrpPortalSpawned", EVENT_COMBAT_EVENT, CitizenBRP.PortalSpawned})--FILTERS
+                        table.insert(filterTable, {"BrpPortalSpawned", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_GAINED})
+                        table.insert(filterTable, {"BrpPortalSpawned", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 114578})
                     --
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."BrpAnnouncement", EVENT_DISPLAY_ANNOUNCEMENT, CitizenBRP.Announcement)
+                    table.insert(eventTable, {"BrpAnnouncement", EVENT_DISPLAY_ANNOUNCEMENT, CitizenBRP.Announcement})
                     CitizenBRP.CombatState(nil, false)
-                    EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."InCombatInBRP", EVENT_PLAYER_COMBAT_STATE, CitizenBRP.CombatState)
+                    table.insert(eventTable, {"InCombatInBRP", EVENT_PLAYER_COMBAT_STATE, CitizenBRP.CombatState})
                 end
             end
         end
+        Registor()
     end
 end
 
@@ -424,7 +450,7 @@ local function MigrateOldSettings()
     CitizenAddon.PVEcontent.DSR = oldVars.DSR
     CitizenAddon.PVEcontent.SE = oldVars.SE
     CitizenAddon = ZO_SavedVars:NewAccountWide("CitizenAddonSavedVariables", 2, nil, CitizenAddon, nil)
-    CitizenAddon.log = "Migrated saved vars version 1 to 2"
+    CitizenAddon.log = (CitizenAddon.log or "").."Migrated saved vars version 1 to 2".." | \n"
 end
 
 --Initialize addon
@@ -473,8 +499,8 @@ local function Initialize()
     end
 
     CitizenAddon.player.classId = GetUnitClassId('player')
-
     CitizenAddon.player.displayName = GetUnitDisplayName('player')
+
     GroupUpdate()
     DeathUpdate()
     EVENT_MANAGER:RegisterForEvent(CitizenAddon.name .."GroupUpdated", EVENT_GROUP_UPDATE, GroupUpdate)
@@ -503,6 +529,10 @@ local function CommandHandler(args)
         d("|cffffff[CITI]|r Your position: |cffffffx|r:".. x ..", |cffffffz|r:".. z ..", |cffffffh|r:".. h ..", |cffffffisShown|r:".. tostring(isShown))
     elseif args == "gp" then
         d("|cffffff[CITI]|r Group Size: ".. CitizenAddon.group.size ..", Amount of dead members: ".. CitizenAddon.group.deadMembers)
+
+    elseif args == "test" then
+        local _, x, y ,z = GetUnitRawWorldPosition('player')
+        CitizenNotifier.WroldPositionIcon(x, y, z, CitizenMarker.iconData[44], 128, nil, nil, nil, {5000, true})
 
     else
         d("|cffffff[CITI]|r Command list:")

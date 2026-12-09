@@ -25,6 +25,12 @@
             <Action name="FURYSQUALITYOFLIFE_LEAVE_GROUP">
                 <Down>FurysQualityOfLife.LeaveGroupKey()</Down>
             </Action>
+            <Action name="FURYSQUALITYOFLIFE_SURVEYS">
+                <Down>FurysQualityOfLife.ToggleSurveys()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_LEADS">
+                <Down>FurysQualityOfLife.ToggleLeads()</Down>
+            </Action>
             <Action name="FURYSQUALITYOFLIFE_GUIDE">
                 <Down>FurysQualityOfLife.ToggleStart()</Down>
             </Action>

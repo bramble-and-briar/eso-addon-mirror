@@ -8,9 +8,19 @@ Every character on your account, on one board: skill and class lines, crafting, 
 weekly leaderboards, skill points still to earn, wallet, worn gear, companions and progress over time, read straight from
 the game. A brag card, copy for Discord, export to Excel.
 
+**Guided setup: Start here.** You don't need to read this whole page to get going. On a new install, the Start here guide opens with the board the first time and takes you through setup in 5 short steps, one at a time. You can go Back, Next or Skip at any point.
+
+- The switches in the guide are the real ones. What you set there is set.
+- Nothing turns on by itself. The research and riding alerts and the login summary are tagged (suggested) as a good first try, but each one is your own click.
+- The steps: alerts while you play, what happens when you log in, how to read the board, and the optional Windows tools (offline viewer, export to Excel).
+- The last step lists what you turned on, and has **How the board works**, one page on the colors and the tabs.
+- Already using it? Click **Start here** on the board, or type `/fct start`.
+
+**Keyboard and mouse:** made for the keyboard and mouse interface. It is not built or tested for gamepad mode.
+
 **Requires:** LibAddonMenu-2.0 (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.08.01 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window: writs open today and daily endeavors left (on at install), and Ready for you (turn it on in the Command Center's settings): characters with a free research slot, riding lessons ready, daily rewards waiting on the character you are on, characters with skill points to spend, and weeklies left, one number with the list when you hover it. With the Command Center's inbox turned on, the research and riding alerts while you play also leave a line there.
 
@@ -178,9 +188,3 @@ Mac or no tools: the export rows are in the saved data file (texts starting `FCT
 - [Fury's Quality of Life](https://www.esoui.com/downloads/info5115.html): small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.
 
 All free on ESOUI and in Minion.
-
-## Credits
-
-- Settings page uses **LibAddonMenu-2.0** by Seerah and sirinsidiator.
-- Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
-- The offline viewer in the Windows Tools includes **Fengari** (fengari.io), a Lua engine in JavaScript by Benoit Giannangeli and Daurnimator, MIT license.

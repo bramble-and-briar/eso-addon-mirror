@@ -1,8 +1,8 @@
 ## Title: |cC9A55AImperial Group Frames|r
 ## Description: Imperial-style group frames: role, name, leader, health with numbers, dead / far away / offline / in combat. Command: /igroup
-## Author: ImperialGroupFrames
-## Version: 1.0.0
-## AddOnVersion: 1
+## Author: Azzaxtor
+## Version: 1.0.1
+## AddOnVersion: 2
 ## APIVersion: 101051 101052
 ## SavedVariables: ImperialGroupFrames_SV
 

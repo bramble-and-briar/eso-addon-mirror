@@ -563,6 +563,10 @@ local function BuildTriggerTab(panel, w)
     panel:Add(W.Dropdown(panel.content, w, L("Effect type"), C.EFFECT_TYPES, function() return TR().effectType end, function(v) TR().effectType = v end), 30, isEffect)
     panel:Add(W.Dropdown(panel.content, w, L("Show"), C.MODES, function() return TR().mode end, function(v) TR().mode = v end,
         L("While active: only present effects. While missing: only units/abilities without it. Always: both (lit vs grey). Cycle: one entry per unit showing the first listed ability that's active, else 'ready'.")), 30, isEffect)
+    panel:Add(W.Slider(panel.content, w, L("Show it again when this much is left"), 0, 30, 0.5, function() return TR().showBefore end,
+        function(v) TR().showBefore = v end, function(v) return v == 0 and L("Only when it's off") or string.format("%.1fs", v) end,
+        L("E.g. 2: the icon comes back 2 s before the effect runs out, with its time left, so you can reapply it in time. Rules see that time (\"Time remaining <= 2\": a colour), and 0 once it's off.")), 44,
+        function() return isEffect() and TR().mode == "missing" end)
     panel:Add(W.Note(panel.content, w, L("Cycle: one entry per unit. It shows the first ability in your list that's active on that unit (e.g. Off Balance, then Off Balance Immunity) and \"ready\" when none is. Use the \"Cycle step\" rule to colour each step."), 34), 34,
         function() return isEffect() and TR().mode == "cycle" end)
     -- BuffTheGroup: the cycle's cooldown step, "only DPS", the % of the group

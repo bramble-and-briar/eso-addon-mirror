@@ -1,0 +1,170 @@
+<GuiXml>
+    <Controls>
+        <!-- One row of the inventory window's list: icon, name, where it is, count. -->
+        <Control name="FurysInventoryLedgerBrowserRow" mouseEnabled="true" virtual="true">
+            <Dimensions y="46" />
+            <OnMouseEnter>FurysInventoryLedger.BrowserRowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysInventoryLedger.BrowserRowExit(self)</OnMouseExit>
+            <OnMouseUp>FurysInventoryLedger.BrowserRowClick(self, button, upInside)</OnMouseUp>
+            <OnMouseDoubleClick>FurysInventoryLedger.BrowserRowDoubleClick(self, button)</OnMouseDoubleClick>
+            <Controls>
+                <Texture name="$(parent)Icon">
+                    <Dimensions x="36" y="36" />
+                    <Anchor point="LEFT" offsetX="4" />
+                </Texture>
+                <Label name="$(parent)Count" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="ECEAF8" horizontalAlignment="RIGHT">
+                    <Dimensions x="70" y="24" />
+                    <Anchor point="RIGHT" offsetX="-8" />
+                </Label>
+                <!-- 2026.12.08.07: both anchors on the top edge with a fixed height (a bare RIGHT anchor
+                     centred the label in the row, so name and where line sat on top of each other) -->
+                <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|17|soft-shadow-thin" wrapMode="ELLIPSIS">
+                    <Dimensions y="22" />
+                    <Anchor point="TOPLEFT" offsetX="48" offsetY="2" />
+                    <Anchor point="TOPRIGHT" offsetX="-84" offsetY="2" />
+                </Label>
+                <Label name="$(parent)Where" font="$(ANTIQUE_FONT)|14|soft-shadow-thin" color="8A86B0" wrapMode="ELLIPSIS">
+                    <Dimensions y="18" />
+                    <Anchor point="TOPLEFT" offsetX="48" offsetY="25" />
+                    <Anchor point="TOPRIGHT" offsetX="-84" offsetY="25" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <TopLevelControl name="FurysInventoryLedgerBrowser" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="560" y="780" />
+            <Anchor point="CENTER" />
+            <OnMoveStop>FurysInventoryLedger.BrowserMoved()</OnMoveStop>
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 1)</OnInitialized>
+                </Backdrop>
+
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="Fury's Inventory Ledger">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
+                </Label>
+
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>FurysInventoryLedger.CloseBrowser()</OnClicked>
+                </Button>
+
+                <Button name="$(parent)Settings">
+                    <Dimensions x="32" y="32" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)Close" relativePoint="LEFT" offsetX="-6" />
+                    <Textures normal="/esoui/art/chatwindow/chat_options_up.dds" pressed="/esoui/art/chatwindow/chat_options_down.dds" mouseOver="/esoui/art/chatwindow/chat_options_over.dds" />
+                    <OnClicked>FurysInventoryLedger.OpenSettings()</OnClicked>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Settings (also /ledger settings)")</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
+                </Button>
+
+                <!-- Row 1: gold and bag space pop-ups, account and place pickers -->
+                <Button name="$(parent)Gold">
+                    <Dimensions x="30" y="30" />
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="58" />
+                    <Textures normal="EsoUI/Art/Bank/bank_tabIcon_gold_up.dds" pressed="EsoUI/Art/Bank/bank_tabIcon_gold_down.dds" mouseOver="EsoUI/Art/Bank/bank_tabIcon_gold_over.dds" />
+                </Button>
+                <Button name="$(parent)Space">
+                    <Dimensions x="26" y="26" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Gold" relativePoint="RIGHT" offsetX="6" />
+                    <Textures normal="EsoUI/Art/Tooltips/icon_bag.dds" mouseOver="EsoUI/Art/Tooltips/icon_bag.dds" />
+                </Button>
+                <Control name="$(parent)Account" inherits="ZO_ComboBox">
+                    <Dimensions x="210" y="28" />
+                    <Anchor point="TOPLEFT" offsetX="86" offsetY="59" />
+                </Control>
+                <Control name="$(parent)Place" inherits="ZO_ComboBox">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Account" relativePoint="TOPRIGHT" offsetX="8" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="87" />
+                </Control>
+
+                <!-- Row 2: item type buttons (made in Browser.lua) -->
+                <Control name="$(parent)Types">
+                    <Dimensions x="528" y="40" />
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="96" />
+                </Control>
+
+                <!-- Row 3: slot, weight, quality and trait pickers -->
+                <Control name="$(parent)Slot" inherits="ZO_ComboBox">
+                    <Dimensions x="127" y="28" />
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="144" />
+                </Control>
+                <Control name="$(parent)Weight" inherits="ZO_ComboBox">
+                    <Dimensions x="127" y="28" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Slot" relativePoint="TOPRIGHT" offsetX="6" />
+                </Control>
+                <Control name="$(parent)Quality" inherits="ZO_ComboBox">
+                    <Dimensions x="127" y="28" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Weight" relativePoint="TOPRIGHT" offsetX="6" />
+                </Control>
+                <Control name="$(parent)Trait" inherits="ZO_ComboBox">
+                    <Dimensions x="127" y="28" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Quality" relativePoint="TOPRIGHT" offsetX="6" />
+                </Control>
+
+                <!-- Row 4: what is on, in words, and Clear -->
+                <Button name="$(parent)Clear" inherits="ZO_DefaultButton" text="Clear">
+                    <Dimensions x="80" y="26" />
+                    <Anchor point="TOPRIGHT" offsetX="-16" offsetY="180" />
+                    <OnClicked>FurysInventoryLedger.ClearBrowserFilters()</OnClicked>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Takes every filter off, the Find box too.")</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
+                </Button>
+                <Label name="$(parent)Showing" font="$(ANTIQUE_FONT)|15|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="183" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)Clear" relativePoint="LEFT" offsetX="-8" />
+                    <OnMouseEnter>FurysInventoryLedger.ShowingTip(self)</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
+                </Label>
+
+                <!-- Row 5: Find box and Set names only -->
+                <Backdrop name="$(parent)FindBg" inherits="ZO_EditBackdrop">
+                    <Dimensions x="360" y="28" />
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="216" />
+                    <Controls>
+                        <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="60">
+                            <OnTextChanged>FurysInventoryLedger.OnBrowserFind(self)</OnTextChanged>
+                            <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Type part of an item or set name. Every account read so far is searched.")</OnMouseEnter>
+                            <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
+                        </EditBox>
+                    </Controls>
+                </Backdrop>
+                <Button name="$(parent)SetOnly" inherits="ZO_CheckButton">
+                    <Anchor point="LEFT" relativeTo="$(parent)FindBg" relativePoint="RIGHT" offsetX="14" />
+                </Button>
+                <Label name="$(parent)SetOnlyLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="Set names only" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)SetOnly" relativePoint="RIGHT" offsetX="6" />
+                    <OnMouseUp>if upInside then FurysInventoryLedger.ToggleSetOnly() end</OnMouseUp>
+                </Label>
+
+                <!-- Column headings: click to sort -->
+                <Button name="$(parent)SortName" font="$(ANTIQUE_FONT)|17|soft-shadow-thick" horizontalAlignment="LEFT">
+                    <Dimensions x="300" y="24" />
+                    <Anchor point="TOPLEFT" offsetX="64" offsetY="252" />
+                    <OnClicked>FurysInventoryLedger.SortBrowser("name")</OnClicked>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Sort by name. Click again to turn the order around.")</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
+                </Button>
+                <Button name="$(parent)SortCount" font="$(ANTIQUE_FONT)|17|soft-shadow-thick" horizontalAlignment="RIGHT">
+                    <Dimensions x="140" y="24" />
+                    <Anchor point="TOPRIGHT" offsetX="-30" offsetY="252" />
+                    <OnClicked>FurysInventoryLedger.SortBrowser("count")</OnClicked>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Sort by how many you own. Click again to turn the order around.")</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
+                </Button>
+
+                <Control name="$(parent)List" inherits="ZO_ScrollList">
+                    <Anchor point="TOPLEFT" offsetX="12" offsetY="280" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-12" offsetY="-38" />
+                </Control>
+
+                <Label name="$(parent)Footer" font="$(ANTIQUE_FONT)|15|soft-shadow-thin" color="8A86B0" wrapMode="ELLIPSIS">
+                    <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-12" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-12" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

@@ -1522,7 +1522,8 @@ function Recruit:TabRows()
         local here = self:CurrentZoneId()
         for _, zone in ipairs(self:Zones()) do
             local zoneId = zone.id
-            local status, left = nil, self:CooldownLeft(zoneId)
+            local status
+            local left = self:CooldownLeft(zoneId)
             if self.sv.skipZones[zoneId] then
                 status = "|c8A86B0skipped|r"
             elseif left > 0 then

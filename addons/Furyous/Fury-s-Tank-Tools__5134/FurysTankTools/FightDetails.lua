@@ -245,17 +245,21 @@ end
 -- Your hits on enemies: light attacks, heavy attacks and bashes, one count per hit that landed.
 local OUT_RESULTS = { ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_BLOCKED_DAMAGE }
 local outLabel = {}            -- 1.0.17: ability name -> its line, or false; worked out once per name
-local function OnYourHit(_, result, isError, abilityName)
+-- 2026.12.08.01: light and heavy attacks are also known by the kind of attack the game reports
+-- with each hit, and a bash by the game's own name for it, so these lines fill in on every game
+-- language. The English names stay as a second way to know them.
+local BASH_NAME = Clean(GetAbilityName(21970))
+local function OnYourHit(_, result, isError, abilityName, _, slotType)
     if isError or not d.active or not TT.FightTracking() then return end
     local name = Clean(abilityName)
     local label = outLabel[name]
     if label == nil then
         label = false
-        if string.find(name, "^Light Attack") then
+        if slotType == ACTION_SLOT_TYPE_LIGHT_ATTACK or string.find(name, "^Light Attack") then
             label = "Light attacks"
-        elseif string.find(name, "^Heavy Attack") then
+        elseif slotType == ACTION_SLOT_TYPE_HEAVY_ATTACK or string.find(name, "^Heavy Attack") then
             label = "Heavy attacks (landed)"   -- 1.0.33: heavies that hit, also ones let go early
-        elseif name == "Bash" then
+        elseif name == "Bash" or (BASH_NAME ~= "" and name == BASH_NAME) then
             label = "Bash (landed)"   -- 1.0.32: bashes that hit; ESO Logs counts every press
         end
         outLabel[name] = label

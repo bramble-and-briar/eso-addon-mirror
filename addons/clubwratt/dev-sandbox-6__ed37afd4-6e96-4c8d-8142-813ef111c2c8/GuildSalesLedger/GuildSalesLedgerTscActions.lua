@@ -56,6 +56,7 @@ local arrived = false
 local arrivedMs = 0             -- the game clock when the world was entered (Tsc.Arrived)
 local WAIT_AFTER_ARRIVAL_MS = 30000     -- nothing is copied or said sooner: every add-on works on arrival, and TSC reads its own table then
 local saidStale = false         -- the alert of an old copy, once a UI load
+local saidRule = false          -- the TSC line's rule and its counts, said in the log once a UI load (Kick)
 local refused = false           -- a copy taken was refused this UI load (Finish): none is begun again until the next
 local installed = nil           -- { version, enabled } of TSC Price Fetcher 2, read once a UI load
 local last = nil                -- the link last asked its two averages, and the answer (Tsc.OfLink)
@@ -182,15 +183,17 @@ local function BlockOk(held, k)
     return true
 end
 
+local NO_QUALITY = "^%-,%-,%-,%-,%-,%-,%-,%-,%-,%-,%-,%-,%-,%-,%-,"     -- an entry with no quality's figure: 15 "-" fields first
+
 ---@param itemId integer
 ---@param quality integer
----@return number|nil exact, number|nil whole  from TSC's own table
+---@return number|nil exact, number|nil whole, boolean byQuality  from TSC's own table
 local function LiveAverages(data, itemId, quality)
     local ok, entry = pcall(Index, data, itemId)
     if not ok or type(entry) ~= "string" then
-        return nil, nil
+        return nil, nil, false
     end
-    return FinderUtils.TscExact(entry, quality), FinderUtils.TscWhole(entry)
+    return FinderUtils.TscExact(entry, quality), FinderUtils.TscWhole(entry), string.find(entry, NO_QUALITY) == nil
 end
 
 ---TSC's two averages for an item in a quality: from TSC's own table while it is on and read,
@@ -198,8 +201,10 @@ end
 ---@param itemId integer
 ---@param quality integer the item's quality as a scan keeps it
 ---@param place integer|nil|false the item's place in the one item list, where the asker has it: no longer read (the copy is by item id since the full copy, the owner's of 2026-12-07: its callers are as they were); false: not looked for in the copy
----@return number|nil exact the average of that quality
+---@return number|nil exact the average of that quality (its own triple, for every item: TscUtils.QualityIndex)
 ---@return number|nil whole the average of the item over every quality
+---@return boolean byQuality TSC holds a figure for some quality of the id
+---(Which of them an item's figure is, and whether it is a mismatch: TscUtils.Pick, every reader's one rule.)
 function Tsc.Averages(itemId, quality, place)
     local data = LiveTable()
     if data and not Tsc.Loading() then
@@ -207,15 +212,16 @@ function Tsc.Averages(itemId, quality, place)
     end
     local held = Tsc.Copy()
     if not held or place == false or type(itemId) ~= "number" then
-        return nil, nil
+        return nil, nil, false
     end
     -- Its block by a binary search over the blocks' first ids, then a walk of that block: no table and
     -- no string made. An id TSC did not hold has no figure.
     local k = TscUtils.BlockOf(held.blocks, itemId)
     if not k or not BlockOk(held, k) then
-        return nil, nil
+        return nil, nil, false
     end
-    return TscUtils.InBlock(held.blocks[k], itemId, TscUtils.QualityIndex(quality))
+    local exact, whole, byQuality = TscUtils.InBlock(held.blocks[k], itemId, TscUtils.QualityIndex(quality))
+    return exact, whole, byQuality == true
 end
 
 ---A link's two averages, by the quality TSC itself goes by (the link's functional quality): for a
@@ -233,26 +239,59 @@ function Tsc.OfLink(itemLink, quality)
     local held = (not live) and Tsc.Copy() or nil
     local asked = quality
     if held and last and last.link == itemLink and last.quality == asked and last.live == live and last.copy == held and not Tsc.Loading() == not last.loading then
-        return last.exact, last.whole, last.fromCopy
+        return last.exact, last.whole, last.fromCopy, last.byQuality
     end
     local _key, itemId = StoreUtils.KeyOfLink(itemLink)
     if not itemId then
-        return nil, nil, false
+        return nil, nil, false, false
     end
     local ok = true
     if type(quality) ~= "number" then
         -- (A question to the game about the link, as TSC's own API asks it; a listing judged at a trader
         -- has its quality in hand and asks none: with TSC off that was the one first question left a listing.)
+        -- (The game's function itself under pcall: a closure made a call was 150 bytes of garbage a tooltip with TSC on,
+        -- the review of gsl-tsc, S1.)
         local getQuality = rawget(_G, "GetItemLinkFunctionalQuality") or rawget(_G, "GetItemLinkDisplayQuality")
-        ok, quality = pcall(function() return type(getQuality) == "function" and getQuality(itemLink) or 0 end)
+        if type(getQuality) == "function" then
+            ok, quality = pcall(getQuality, itemLink)
+        else
+            ok, quality = true, 0
+        end
     end
-    local exact, whole = Tsc.Averages(itemId, ok and tonumber(quality) or 0, nil)
+    -- (Every item at its own quality's triple, TscUtils.QualityIndex; gsl-tscline. Through 0.56.3 companion gear alone,
+    -- the game asked here whether it was.)
+    local exact, whole, byQuality = Tsc.Averages(itemId, ok and tonumber(quality) or 0, nil)
     local fromCopy = not live and (exact ~= nil or whole ~= nil)
     if ok and held then
         -- (Only of the copy: TSC's own table, where it answers, is a lookup and no walk.)
-        last = { link = itemLink, quality = asked, live = live, loading = Tsc.Loading(), copy = held, exact = exact, whole = whole, fromCopy = fromCopy }
+        last = { link = itemLink, quality = asked, live = live, loading = Tsc.Loading(), copy = held, exact = exact, whole = whole, fromCopy = fromCopy, byQuality = byQuality }
     end
-    return exact, whole, fromCopy
+    return exact, whole, fromCopy, byQuality
+end
+
+---The price TSC Price Fetcher's own GetPrice gives a link, read off the Ledger's copy: the triple TSC's own reader
+---takes (TscUtils.TscReaderIndex), else the Item Avg; for every item alike, companion gear included. For the Create
+---Listing screen with TSC off or still reading its table (Tooltip.TscAutoPrice; the release gate's review of gsl-tsc,
+---R1). Asks the game the link's quality, as TSC's GetPrice does.
+---@param itemLink string
+---@return number|nil
+function Tsc.AsTscPrices(itemLink)
+    local held = Tsc.Copy()
+    local _key, itemId = StoreUtils.KeyOfLink(itemLink)
+    if not held or not itemId then
+        return nil
+    end
+    local k = TscUtils.BlockOf(held.blocks, itemId)
+    if not k or not BlockOk(held, k) then
+        return nil
+    end
+    local getQuality = rawget(_G, "GetItemLinkFunctionalQuality") or rawget(_G, "GetItemLinkDisplayQuality")
+    local ok, quality = true, 0
+    if type(getQuality) == "function" then
+        ok, quality = pcall(getQuality, itemLink)
+    end
+    local exact, whole = TscUtils.InBlock(held.blocks[k], itemId, TscUtils.TscReaderIndex(ok and tonumber(quality) or 0))
+    return exact or whole
 end
 
 -- ---------------------------------------------------------------- copying, a slice a job
@@ -280,7 +319,8 @@ end
 local function Finish()
     local r = run
     local blocks, items = TscUtils.Close(r.take)
-    local taken = { v = TscUtils.VERSION, items = items, blocks = blocks, date = r.date, version = r.version, at = GetTimeStamp() }
+    -- (byq: how many ids TSC keeps figures by quality for, said in the log's TSC line rule, Kick; one number saved.)
+    local taken = { v = TscUtils.VERSION, items = items, blocks = blocks, byq = r.take.byq, date = r.date, version = r.version, at = GetTimeStamp() }
     run = nil
     -- (The review of 0.35.0, B1, restated for ids.) A take from an empty TSC table, or one with figures for
     -- under half the ids of the copy held, is refused: the copy held stays, no alert says TSC may go, and none
@@ -364,6 +404,17 @@ Kick = function()
     if waited < WAIT_AFTER_ARRIVAL_MS then
         Later(WAIT_AFTER_ARRIVAL_MS - waited)
         return
+    end
+    if not saidRule then
+        -- The rule every TSC figure is chosen by (TscUtils.Pick), once a UI load, so an export says which build's rule
+        -- the tooltips showed, with the copy's counts. (gsl-tscline: James, 2026-12-08 about 23:15, "If TSC is a
+        -- mismatch with item, you just ... need to show me that it's a mismatch.")
+        saidRule = true
+        local held = Tsc.Copy()
+        local counts = (held and held.byq) and GSL.Fmt("of the copy's %d ids (reference date %s), %d keep figures by quality, %d one figure for every quality",
+            held.items, TscUtils.DateText(held.date), held.byq, held.items - held.byq) or "the copy's counts come with its next taking"
+        GSL.Log("TSC line: each item's own quality's figure (the quality's own triple); where TSC keeps figures by quality for an item but none of its quality, the figure over every quality, marked (mismatch) and pricing nothing; an item TSC keeps as one (a material, a style page, a potion), its one figure unmarked; companion gear's figure over every quality always (mismatch); TSC %s; %s",
+            Tsc.Live() and "on" or "off", counts)
     end
     local now = GetTimeStamp()
     local open = Gate()
@@ -538,9 +589,14 @@ end
 
 ---Look at everything anew, as a UI load does (tests).
 function Tsc.Reset()
-    copy, sound, run, queued, due, arrived, saidStale, installed, last = nil, {}, nil, nil, false, false, false, nil, nil
+    copy, sound, run, queued, due, arrived, saidStale, installed, last, saidRule = nil, {}, nil, nil, false, false, false, nil, nil, false
     arrivedMs = 0
     refused = false
 end
 
 GSL.Tsc = Tsc
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("TscActions")
+end

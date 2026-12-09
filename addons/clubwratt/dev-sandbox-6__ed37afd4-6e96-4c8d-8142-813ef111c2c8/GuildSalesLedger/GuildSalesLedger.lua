@@ -3,13 +3,13 @@
 GuildSalesLedger = {
     name = "GuildSalesLedger",
     displayName = "Guild Sales Ledger",
-    version = "0.53.1",
+    version = "0.56.8",
     savedVarsName = "GuildSalesLedgerSavedVars",
     savedVarsVersion = 1,
     state = {
         ---@type GuildSalesLedgerSavedVars
         savedVars = {
-            -- The defaults a new install is given. Three are settings a player has. Every other
+            -- The defaults a new install is given. Five are settings a player has. Every other
             -- setting is fixed in the code (GSL.Fixed, below) and has no default: a key of one
             -- saved through 0.37.3 stays in the saved data, read by nothing.
             --
@@ -23,6 +23,14 @@ GuildSalesLedger = {
             -- A listing begins at the Quick Sell (the lowest out there); off: at the Fair Price
             -- (what the item goes for). The third button on the Create Listing screen sets it.
             listQuick = false,
+            -- The gold frame (DealsUtils.GoldFrame; gsl-settings, 2026-12-08): a row of the Market framed in gold, beyond
+            -- being a deal of confidence 70+ that sells within a week, leaves at least this many thousand gold and at least
+            -- this percent of its price. James, 2026-12-08 about 22:35: "I need the ability in settings to set the threshold
+            -- for the profit amount and percent for when we determine that it's a super deal and it's outlined in gold".
+            -- 3 (GSL.Fixed.quickGoldK, below: the smallest margin any deal has, a fast seller's) and 0 frame every row
+            -- framed before them and no other. Set within their ranges where written: the row, and the load (Settings).
+            frameGoldK = 3,
+            framePercent = 0,
             -- (The fixed settings have no default here: every reader reads GSL.Fixed. The last
             -- five, tooltip, oldViews, scanMarket, log and debug, left this table with their last
             -- readers of the saved data, TableActions and GoneActions: gsl-close, 2026-12-07;
@@ -212,16 +220,102 @@ local function RecordError(label, err)
     end
     GSL.Log("ERROR %s", msg)
 end
+GSL.RecordError = RecordError       -- (the maintained Market store's own guard records through it: MarketStore.SetAside)
+
+-- Whose memory it is: the meter (gsl-mem, 2026-12-08). James, 2026-12-08: "I'm also curious if you can explain to me
+-- where the memory is going: how do we have that many megabytes?" and "I don't understand how it's possible that the
+-- add-on can just keep growing in size like that". His log of 0.55.0 could not say: the pool rose 8 MB in 20 s on the
+-- HUD with no job of the add-on's on record (console.log L31122-31126), and a job's line covers its own steps only.
+-- Nothing else runs while this add-on's code runs, so the add-on pool and the Lua heap read as its code is entered from
+-- the game (an event, a callback, a hook, a frame's update: GSL.Guard, GSL.SafeCall and GSL.Metered are those doors)
+-- and read again as it returns are that entry's own, whatever it called on the way: the game's functions and the base
+-- UI's code it ran included. Summed by the door's label, and written by MemoryActions' trace beside what the pool did
+-- over the same stretch: the difference is what came from outside this add-on's code.
+-- * Only the outermost door counts: a door entered inside another (a callback the game makes while this add-on's code
+--   calls it) is that entry's.
+-- * A forced collection is counted to a label of its own and taken off the entry it ran in (GSL.MeterAside), so an
+--   entry's figure is what its code made, not what a collection inside it freed.
+-- * Numbers in tables keyed by the labels, which are the code's own (a few hundred at most): nothing is made per call.
+-- * A client with no pool figure counts nothing.
+local meter = {
+    depth = 0,
+    atPool = nil, atHeap = 0, atMs = 0,             -- read as the outermost door was entered
+    asidePool = 0, asideHeap = 0, asideMs = 0,      -- what GSL.MeterAside counted inside it
+    pool = {}, heap = {}, ms = {}, calls = {},      -- by label, since the trace last folded them (MemoryActions)
+}
+GSL.meter = meter
+
+---@return number|nil the add-on pool, MB; nil where the client has none. Nothing made.
+local function PoolNow()
+    local read = rawget(_G, "GetTotalUserAddOnMemoryPoolUsageMB")
+    if type(read) ~= "function" then
+        return nil
+    end
+    local ok, used = pcall(read)
+    return ok and tonumber(used) or nil
+end
+
+---Count to a label: MB of pool, MB of heap, ms, one call.
+local function MeterAdd(label, pool, heap, ms)
+    meter.pool[label] = (meter.pool[label] or 0) + pool
+    meter.heap[label] = (meter.heap[label] or 0) + heap
+    meter.ms[label] = (meter.ms[label] or 0) + ms
+    meter.calls[label] = (meter.calls[label] or 0) + 1
+end
+
+---This add-on's code is entered. Every MeterEnter has its MeterLeave, whatever the code between them does.
+function GSL.MeterEnter()
+    local depth = meter.depth + 1
+    meter.depth = depth
+    if depth == 1 then
+        meter.atPool, meter.atHeap, meter.atMs = PoolNow(), GSL.HeapMb(), GetGameTimeMilliseconds()
+        meter.asidePool, meter.asideHeap, meter.asideMs = 0, 0, 0
+    end
+end
+
+---This add-on's code returns: the outermost door counts what the pool, the heap and the clock did since its MeterEnter.
+---@param label string the door's label
+function GSL.MeterLeave(label)
+    local depth = meter.depth - 1
+    meter.depth = depth > 0 and depth or 0
+    if depth > 0 then
+        return
+    end
+    local atPool = meter.atPool
+    local pool = atPool and PoolNow()
+    if pool then
+        MeterAdd(label, pool - atPool - meter.asidePool, GSL.HeapMb() - meter.atHeap - meter.asideHeap, GetGameTimeMilliseconds() - meter.atMs - meter.asideMs)
+    end
+end
+
+---Count something measured by its caller to a label of its own, and take it off the entry it ran in (a forced
+---collection, the collector's steps: QueryActions).
+---@param label string
+---@param pool number MB the add-on pool changed by
+---@param heap number MB the Lua heap changed by
+---@param ms number
+function GSL.MeterAside(label, pool, heap, ms)
+    MeterAdd(label, pool, heap, ms)
+    if meter.depth > 0 then
+        meter.asidePool, meter.asideHeap, meter.asideMs = meter.asidePool + pool, meter.asideHeap + heap, meter.asideMs + ms
+    end
+end
+
+---SafeCall's return: the door left, an error recorded, and pcall's results passed on as they are (no table made).
+local function SafeReturn(label, ok, ...)
+    GSL.MeterLeave(label)
+    if not ok then
+        RecordError(label, (...))
+    end
+    return ok, ...
+end
 
 ---Run fn under pcall; log and remember any error. Returns ok plus fn's results.
 ---@param label string
 ---@param fn function
 function GSL.SafeCall(label, fn, ...)
-    local results = { pcall(fn, ...) }
-    if not results[1] then
-        RecordError(label, results[2])
-    end
-    return unpack(results)
+    GSL.MeterEnter()
+    return SafeReturn(label, pcall(fn, ...))
 end
 
 ---Wrap a callback so an error in this add-on can never abort the game's own call chain
@@ -231,10 +325,45 @@ end
 ---@return function
 function GSL.Guard(label, fn)
     return function(...)
+        GSL.MeterEnter()
         local ok, err = pcall(fn, ...)
+        GSL.MeterLeave(label)
         if not ok then
             RecordError(label, err)
         end
+    end
+end
+
+---Wrap a function the game calls that is registered as it is, with no guard of its own (a frame's update whose parts
+---guard themselves): the meter's door around it, and an error of its own passed on to the game as before.
+---@param label string
+---@param fn function
+---@return function
+function GSL.Metered(label, fn)
+    return function(...)
+        GSL.MeterEnter()
+        local ok, err = pcall(fn, ...)
+        GSL.MeterLeave(label)
+        if not ok then
+            error(err, 0)
+        end
+    end
+end
+
+-- What this add-on's code costs to hold (gsl-mem, 2026-12-08): the pool read as each of its files ends, for one line at
+-- load (MemoryActions). Its files run one after another with nothing between them, so the pool's change from one
+-- file's end to the next is that file's functions and what it makes at file scope. 0.55.0's log has two readings, 59
+-- files apart, and other add-ons' files between them.
+local fileMarks = { names = {}, pool = {}, heap = {}, first = PoolNow(), firstHeap = GSL.HeapMb() }
+GSL.fileMarks = fileMarks
+
+---A file of the add-on's has run to its end (its last line).
+---@param name string the file's name without the add-on's
+function GSL.FileRan(name)
+    local marks = GSL.fileMarks
+    if marks then
+        local at = #marks.names + 1
+        marks.names[at], marks.pool[at], marks.heap[at] = name, PoolNow() or 0, GSL.HeapMb()
     end
 end
 
@@ -248,3 +377,5 @@ function GSL.Export()
     local ok, reason = lib:Export()
     GSL.Chat(Fmt("export %s%s", ok and "started" or "FAILED", reason and (": " .. tostring(reason)) or ""))
 end
+
+GSL.FileRan("Root")

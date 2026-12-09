@@ -818,7 +818,7 @@ function TraderWeek:TopTenParts(guildId)
     local header = "Top sellers " .. self:SelectedPeriodText() .. ": "
     local closing = " Congratulations, and thank you all for keeping our trader busy!"
     local parts, line = {}, header
-    for i, entry in ipairs(entries) do
+    for _, entry in ipairs(entries) do
         local sep = (line == header or line == "") and "" or ", "
         if #line + #sep + #entry > MAX_CHAT then
             parts[#parts + 1] = line .. ","

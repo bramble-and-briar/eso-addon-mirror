@@ -56,6 +56,16 @@ YOUR DoTs ON THE TARGET
   are next to the target bar.
 
 
+COMPANION
+---------
+* When your companion is summoned, a small Imperial bar shows its name and exact
+  health (e.g. 18,400 / 21,000).
+* When the companion goes down, "down" appears in red next to the name.
+* Without a companion the bar is hidden (except while unlocked, so you can place it).
+* Moving it: /ibars companion unlock, press . (period), drag the bar,
+  then /ibars companion lock.
+
+
 RED CROSSHAIR IN COMBAT
 -----------------------
 * When you enter combat, the crosshair in the middle of the screen turns red
@@ -115,6 +125,11 @@ COMMANDS
 /ibars dots size 30      icon size (16-64)
 /ibars dots max 8        max icons in a row (1-16)
 /ibars shield on | off   damage shield over the health bar
+/ibars companion on | off   companion bar (name and health)
+/ibars companion unlock      unlock the companion bar (visible even without a companion)
+/ibars companion lock        lock the companion bar
+/ibars companion 240         companion bar width (120-600)
+/ibars companion reset       reset the companion bar position
 /ibars reticle on | off  crosshair turns red in combat
 /ibars merchant on | off "Merchant" tag next to vendor names
 /ibars taunt on | off    taunt on you: icon with countdown next to the target name

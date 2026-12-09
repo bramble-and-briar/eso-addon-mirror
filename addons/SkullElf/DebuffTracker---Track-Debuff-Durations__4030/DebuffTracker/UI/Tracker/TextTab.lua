@@ -41,6 +41,11 @@ local function ColorsSection(panel, w)
     panel:Add(W.Color(panel.content, w, L("Damage shield (health bars)"), function() return DS().shieldColor end, function(v) DS().shieldColor = v end), 30, healthBars)
     panel:Add(W.Color(panel.content, w, L("Trauma (health bars)"), function() return DS().traumaColor end, function(v) DS().traumaColor = v end), 30, healthBars)
     panel:Add(W.Color(panel.content, w, L("Can't be healed (health bars)"), function() return DS().noHealColor end, function(v) DS().noHealColor = v end), 30, healthBars)
+    panel:Add(W.Checkbox(panel.content, w, L("Another bar colour while invulnerable"), function() return DS().invulnerableOn end,
+        function(v) DS().invulnerableOn = v end,
+        L("While the unit can't be damaged (a boss between phases, behind a shield mechanic) -- what the game's own bar shows with its \"unwavering\" overlay. A rule's colour still wins (rule: Invulnerable (health bars)).")), 26, healthBars)
+    panel:Add(W.Color(panel.content, w, L("Invulnerable (health bars)"), function() return DS().invulnerableColor end, function(v) DS().invulnerableColor = v end), 30,
+        function() return healthBars() and DS().invulnerableOn end)
     panel:Add(W.Checkbox(panel.content, w, L("Grey icon while on cooldown"), function() return DS().cooldownDesaturate end,
         function(v) DS().cooldownDesaturate = v end), 26, hasCooldown)
     panel:Add(W.Color(panel.content, w, L("Window background (the box around them all)"), function() return DS().background end, function(v) DS().background = v end))
@@ -52,15 +57,15 @@ local function ColorsSection(panel, w)
         function() return DS().type ~= "alert" and not D_NO_WINDOW[DS().type] end)
     -- the square behind each icon (named apart from the window's background)
     panel:Add(W.Color(panel.content, w, L("Icon background (behind each icon)"), function() return DS().iconBg end,
-        function(v) DS().iconBg = v end), 30, function() return DS().type == "icons" end)
+        function(v) DS().iconBg = v end), 30, function() return DS().type == "icons" or DS().type == "heads" end)
     -- the dark strip behind each bar (Clean / Compact; Classic has none)
     panel:Add(W.Color(panel.content, w, L("Bar background (behind each bar)"), function() return DS().trackColor end,
         function(v) DS().trackColor = v end), 30, function() return DS().type == "bars" and DT.Style.Look(DS()).track end)
     panel:Add(W.Checkbox(panel.content, w, L("Border around every entry"), function() return DS().rowBorder end, function(v) DS().rowBorder = v end,
         L("One clean border around each bar / icon, as thick as \"Border thickness\" (Display tab). The target highlight and rules still colour it.")),
-        26, function() return DS().type == "bars" or DS().type == "icons" or DS().type == "meter" end)
+        26, function() return DS().type == "bars" or DS().type == "icons" or DS().type == "heads" or DS().type == "meter" end)
     panel:Add(W.Color(panel.content, w, L("Border color"), function() return DS().borderColor end, function(v) DS().borderColor = v end), 30,
-        function() return DS().rowBorder and (DS().type == "bars" or DS().type == "icons" or DS().type == "meter") end)
+        function() return DS().rowBorder and (DS().type == "bars" or DS().type == "icons" or DS().type == "heads" or DS().type == "meter") end)
     panel:Add(W.Color(panel.content, w, L("Caption"), function() return DS().meterCaptionColor end, function(v) DS().meterCaptionColor = v end), 30,
         function() return DS().type == "meter" end)
 end
@@ -134,7 +139,7 @@ local function BuildTextTab(panel, w)
     -- with the other text settings
     panel:Add(W.Slider(panel.content, w, L("Stack count size"), 0, 48, 1, function() return DS().iconStackSize end, function(v) DS().iconStackSize = v end,
         function(v) return v == 0 and L("Auto") or tostring(v) end, L("The stack number in the icon's corner (its place: Display tab).")), 44,
-        function() return DS().type == "icons" end)
+        function() return DS().type == "icons" or DS().type == "heads" end)
 
     ColorsSection(panel, w)
     ProcColorsSection(panel, w)

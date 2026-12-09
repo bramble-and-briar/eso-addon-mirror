@@ -7,9 +7,19 @@
 Make your other accounts on this PC match your main one: game settings, keybinds, chat look, addon settings
 and window layout, plus character builds you can load onto any character on any account.
 
+**Guided setup: Start here.** You don't need to read this whole page to get going. On a new install, the Start here guide opens with the /fas window the first time and takes you through setup in 6 short steps, one at a time. You can go Back, Next or Skip at any point.
+
+- The settings in the guide are the real ones. What you set there is set.
+- Nothing changes on any account until you say so there. The automatic snapshot is tagged (suggested), and only the safe part of what to copy is ticked to begin with: the game settings pages, keybinds and chat look.
+- The steps: pick your main account, what your other accounts copy, which addons, how to use it, and the optional Windows tool.
+- The last step tells you what to do next on that account and lists what is ticked to copy.
+- Already using it? Click **Start here** on the window, or type `/fas start`.
+
+**Keyboard and mouse:** made for the keyboard and mouse interface. It is not built or tested for gamepad mode.
+
 **Requires:** LibAddonMenu-2.0 (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.08.01 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
@@ -110,10 +120,3 @@ A keybind to open the window is under Controls > Keybindings > Fury's Account Sy
 - [Fury's Quality of Life](https://www.esoui.com/downloads/info5115.html): small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.
 
 All free on ESOUI and in Minion.
-
-## Credits
-
-By Furyous.
-
-- Account Sync is built from the idea of **Synced Account Settings** by Jodynn, kept alive by Masteroshi430. The code is my own; thank you for the idea.
-- **Wizard's Wardrobe** by STUDLETON, ownedbynico and JN_Slevin showed which game functions do the job.

@@ -22,8 +22,11 @@
 -- of the array again when its setting, Market in the main menu, was switched off; the setting is
 -- fixed on and that went: the lean pass, 2026-12-07.)
 --
--- Pressed, it opens the Market as the settings page's Market > Open does (Browse.Open, pushed, so
--- Back returns to the main menu): the one way in, with its gate, its index and the filters as left.
+-- Pressed, it opens the Market window (Browse.Open, pushed, so Back returns to the main menu): the one way in, with its
+-- gate, its index and the filters as left. It names no tab: the window shows the tab and the row he left (TableActions,
+-- Landed; James, 2026-12-08: "I guess I'm mostly talking about opening it from the menu, right below inventory. ... When
+-- you click it, I believe it's always opening the market rather than the previous screen."). Through 0.56.2 it named
+-- the Market, and every press opened the Market.
 local GSL = GuildSalesLedger
 
 local Menu = {}
@@ -74,7 +77,7 @@ local function InventoryPlace(entries)
 end
 
 local function Pressed()
-    local ok, opened = GSL.SafeCall("MenuOpen", GSL.Browse.Open, true, "market")
+    local ok, opened = GSL.SafeCall("MenuOpen", GSL.Browse.Open, true, nil)
     GSL.Count("menuOpens")
     GSL.Log("market menu: pressed: the Market %s; %s", (ok and opened) and "opened" or "did NOT open", GSL.MemText())
 end
@@ -143,3 +146,8 @@ function Menu.StateText()
 end
 
 GSL.Menu = Menu
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("MenuActions")
+end

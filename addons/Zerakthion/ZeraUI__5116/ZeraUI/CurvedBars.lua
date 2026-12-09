@@ -91,7 +91,7 @@ function ZeraUI.AttachCurvedBars(A,UI)
         -- Edit Mode moves the widget; a spacing/size change also relayouts.
         if A.BindWidgetDrag then A:BindWidgetDrag(w,"curved",function()
             local s=A.settings
-            if C.active and C.layoutKey~=(s.curvedGap or 400)*1000+(s.curvedScale or 1) then syncCurved(true,true) else C.position() end
+            if C.active and C.layoutKey~=(s.curvedGap or 400)*1000+(s.curvedScale or 1)+(s.curvedSwapResources and 10000000 or 0) then syncCurved(true,true) else C.position() end
         end) end
     end
 
@@ -112,10 +112,11 @@ function ZeraUI.AttachCurvedBars(A,UI)
     end
     function C.layout()
         local s=A.settings; local k=s.curvedScale or 1; local gap=s.curvedGap or 400
+        local swap=s.curvedSwapResources==true
         -- The shield is drawn over the health fill; a lower alpha keeps the
         -- health visible under it. Set here, never per frame.
         C.bars.health.shield:SetColor(1,1,1,math.max(.1,math.min(1,s.curvedShieldAlpha or .95)))
-        C.k=k; C.layoutKey=gap*1000+k
+        C.k=k; C.swapped=swap; C.layoutKey=gap*1000+k+(swap and 10000000 or 0)
         C.window:SetScale(A:HUDCanvasScale())
         local W=(gap/2+XMID+EXTENT)*2*k
         C.window:SetDimensions(W,FH*k)
@@ -124,29 +125,31 @@ function ZeraUI.AttachCurvedBars(A,UI)
         local right=W/2+(gap/2+XMID)*k-FW*k      -- right frame, mirrored
         C.left,C.right=left,right
         local h,st,mg=C.bars.health,C.bars.stamina,C.bars.magicka
+        local v0,v1=swap and 1 or 0,swap and 0 or 1
         place(h.track,left,0,FW*k,FH*k); h.track:SetTextureCoords(0,1,0,1)
         place(h.fill,left,FH*k,nil,nil,BOTTOMLEFT); h.fill:SetWidth(FW*k)
         place(h.shield,left,FH*k,nil,nil,BOTTOMLEFT); h.shield:SetWidth(FW*k)
         h.trauma:SetWidth(FW*k)
-        place(st.track,right,0,FW*k,FH*k); st.track:SetTextureCoords(1,0,0,1)
-        place(st.fill,right,STAM_END*k,nil,nil,BOTTOMLEFT); st.fill:SetWidth(FW*k)
-        place(mg.track,right,0,FW*k,FH*k); mg.track:SetTextureCoords(1,0,0,1)
-        place(mg.fill,right,MAG_START*k); mg.fill:SetWidth(FW*k)
-        place(C.thinTrack,right,0,FW*k,FH*k); C.thinTrack:SetTextureCoords(1,0,0,1)
-        place(C.thinFill,right,THIN_END*k,nil,nil,BOTTOMLEFT); C.thinFill:SetWidth(FW*k)
-        place(C.regenTrack,right,0,FW*k,FH*k); C.regenTrack:SetTextureCoords(1,0,0,1)
-        place(C.regenFill,right,STAM_END*k,nil,nil,BOTTOMLEFT); C.regenFill:SetWidth(FW*k)
-        -- Badge just under the outer arc's lower end, centred on it.
+        place(st.track,right,0,FW*k,FH*k); st.track:SetTextureCoords(1,0,v0,v1)
+        place(st.fill,right,(swap and MAG_START or STAM_END)*k,nil,nil,swap and TOPLEFT or BOTTOMLEFT); st.fill:SetWidth(FW*k)
+        place(mg.track,right,0,FW*k,FH*k); mg.track:SetTextureCoords(1,0,v0,v1)
+        place(mg.fill,right,(swap and STAM_END or MAG_START)*k,nil,nil,swap and BOTTOMLEFT or TOPLEFT); mg.fill:SetWidth(FW*k)
+        place(C.thinTrack,right,0,FW*k,FH*k); C.thinTrack:SetTextureCoords(1,0,v0,v1)
+        place(C.thinFill,right,(swap and (FH-THIN_END) or THIN_END)*k,nil,nil,swap and TOPLEFT or BOTTOMLEFT); C.thinFill:SetWidth(FW*k)
+        place(C.regenTrack,right,0,FW*k,FH*k); C.regenTrack:SetTextureCoords(1,0,v0,v1)
+        place(C.regenFill,right,(swap and MAG_START or STAM_END)*k,nil,nil,swap and TOPLEFT or BOTTOMLEFT); C.regenFill:SetWidth(FW*k)
+        -- Badge just beside the outer arc's inner end, centred on it.
         local size=BADGE*k
         local row=THIN_END+2+BADGE/2
-        place(C.badge,right+(FW-thinX(row))*k-size/2,(THIN_END+2)*k,size,size)
+        local badgeY=(swap and (FH-THIN_END-2-BADGE) or (THIN_END+2))*k
+        place(C.badge,right+(FW-thinX(row))*k-size/2,badgeY,size,size)
         C.badgeFrame:ClearAnchors(); C.badgeFrame:SetAnchor(TOPLEFT,C.badge,TOPLEFT,0,0); C.badgeFrame:SetDimensions(size,size)
         C.badgeIcon:ClearAnchors(); C.badgeIcon:SetAnchor(TOPLEFT,C.badge,TOPLEFT,2*k,2*k); C.badgeIcon:SetDimensions(size-4*k,size-4*k)
         C.badgeCount:ClearAnchors(); C.badgeCount:SetAnchor(BOTTOMRIGHT,C.badge,BOTTOMRIGHT,2*k,3*k); C.badgeCount:SetDimensions(size,size)
         C.dodgeLine:SetDimensions((BAND+2*OUTLINE)*k,2*k)
         -- Texts on the inner side of the arcs.
         local face=A:ResolveFont(s.attrFont=="HUD font" and s.fontFace or s.attrFont)
-        local style=s.attrOutline or "thick-outline"
+        local style=s.attrOutline or "thick-outline-shadow"
         -- Fonts are resized with the arcs (never stretched), and kept readable.
         local ps=math.max(8,math.floor((s.curvedPercentSize or 15)*k+.5))
         local vs=math.max(8,math.floor((s.curvedValueSize or 11)*k+.5))
@@ -160,10 +163,11 @@ function ZeraUI.AttachCurvedBars(A,UI)
         end
         text(h.percent,hx,(MID-10)*k,ps,TEXT_ALIGN_LEFT)
         text(h.value,hx,(MID+8)*k,vs,TEXT_ALIGN_LEFT)
-        text(st.percent,rx2,(MID-32)*k,ps,TEXT_ALIGN_RIGHT)
-        text(st.value,rx2,(MID-14)*k,vs,TEXT_ALIGN_RIGHT)
-        text(mg.value,rx2,(MID+14)*k,vs,TEXT_ALIGN_RIGHT)
-        text(mg.percent,rx2,(MID+32)*k,ps,TEXT_ALIGN_RIGHT)
+        local topBar,botBar=swap and mg or st,swap and st or mg
+        text(topBar.percent,rx2,(MID-32)*k,ps,TEXT_ALIGN_RIGHT)
+        text(topBar.value,rx2,(MID-14)*k,vs,TEXT_ALIGN_RIGHT)
+        text(botBar.value,rx2,(MID+14)*k,vs,TEXT_ALIGN_RIGHT)
+        text(botBar.percent,rx2,(MID+32)*k,ps,TEXT_ALIGN_RIGHT)
         for _,b in pairs(C.bars) do b.fillKey,b.shieldKey,b.shownValue,b.shownPercent=nil,nil,nil,nil end
         h.traumaKey,h.tinted=nil,nil
         C.dodgeKey,C.thinKey,C.regenKey=nil,nil,nil
@@ -196,7 +200,8 @@ function ZeraUI.AttachCurvedBars(A,UI)
         end
         c:SetHeight((bottom-top)*k)
         local mirrored=name~="Health"
-        c:SetTextureCoords(mirrored and 1 or 0,mirrored and 0 or 1,top/FH,bottom/FH)
+        local vFlip=mirrored and C.swapped
+        c:SetTextureCoords(mirrored and 1 or 0,mirrored and 0 or 1,(vFlip and bottom or top)/FH,(vFlip and top or bottom)/FH)
         if c.vabFillHidden~=false then c.vabFillHidden=false; c:SetHidden(false) end
     end
     local function blink(c,on)
@@ -352,7 +357,7 @@ function ZeraUI.AttachCurvedBars(A,UI)
         end
         local short=st.cur<cost
         local frac=math.min(1,(short and cost or st.cur-cost)/st.max)
-        local row=STAM_END-frac*HALF_SPAN
+        local row=C.swapped and (MAG_START+frac*HALF_SPAN) or (STAM_END-frac*HALF_SPAN)
         local key=math.floor(row*C.k*2+.5)*2+(short and 1 or 0)
         if C.dodgeKey==key then return end
         C.dodgeKey=key

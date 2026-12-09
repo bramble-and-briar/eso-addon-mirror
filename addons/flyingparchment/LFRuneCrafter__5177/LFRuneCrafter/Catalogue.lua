@@ -55,6 +55,7 @@ catalogue.qualities = {
 }
 
 catalogue.runeLabels = { "Potency", "Essence", "Aspect" }
+local runePrompts = { "Choose a Potency rune", "Choose an Essence rune", "Choose an Aspect rune" }
 local runeSlots = {
     [ITEMTYPE_ENCHANTING_RUNE_POTENCY] = 1,
     [ITEMTYPE_ENCHANTING_RUNE_ESSENCE] = 2,
@@ -157,10 +158,16 @@ local function IsExtractionLocked(bag, slot, link)
         or IsEnchantingLocked(bag, slot, "IsEnchantingExtractionLocked")
 end
 
-local function Sort(entries, ownedFirst)
+local function Sort(entries, ownedFirst, runeSort)
     table.sort(entries, function(a, b)
         if ownedFirst and (a.owned > 0) ~= (b.owned > 0) then
             return a.owned > 0
+        end
+        if runeSort == "level" and a.levelIndex ~= b.levelIndex then
+            -- Inventory can contain a potency rune whose tier is not yet catalogued.
+            return (a.levelIndex or math.huge) < (b.levelIndex or math.huge)
+        elseif runeSort == "quality" and a.quality ~= b.quality then
+            return (a.quality or 0) > (b.quality or 0)
         end
         if a.name == b.name then
             return a.key < b.key
@@ -291,12 +298,12 @@ local function RuneRequirement(slot, rank, potencyRank, aspectRank, location)
     end
 end
 
-function catalogue.Runes(inventory, wanted)
+function catalogue.Runes(inventory, wanted, potencySort, aspectSort)
     local lists, byId = { {}, {}, {} }, {}
     local potencyRank = GetNonCombatBonus(NON_COMBAT_BONUS_ENCHANTING_LEVEL)
     local aspectRank = GetNonCombatBonus(NON_COMBAT_BONUS_ENCHANTING_RARITY_LEVEL)
 
-    local function Add(id, slot, rank, quality, description)
+    local function Add(id, slot, rank, quality, description, levelIndex)
         if wanted and not wanted[id] then
             return
         end
@@ -306,6 +313,7 @@ function catalogue.Runes(inventory, wanted)
         end
         local known, translation = GetItemLinkEnchantingRuneName(rune.link)
         rune.id, rune.runeSlot, rune.key = id, slot, "rune:" .. id
+        rune.levelIndex = levelIndex
         rune.known = known == true
         rune.discoveryText = rune.known and "Discovered" or "Undiscovered"
         rune.effect = rune.known and translation or nil
@@ -319,9 +327,9 @@ function catalogue.Runes(inventory, wanted)
         byId[id] = rune
     end
 
-    for _, level in ipairs(catalogue.levels) do
-        Add(level[2], 1, level[4], nil, level[1] .. " · Additive")
-        Add(level[3], 1, level[4], nil, level[1] .. " · Subtractive")
+    for index, level in ipairs(catalogue.levels) do
+        Add(level[2], 1, level[4], nil, level[1] .. " · Additive", index)
+        Add(level[3], 1, level[4], nil, level[1] .. " · Subtractive", index)
     end
     for _, pair in ipairs(glyphPairs) do
         Add(pair[1], 2, 0)
@@ -335,19 +343,19 @@ function catalogue.Runes(inventory, wanted)
             Add(id, location.runeSlot, 0)
         end
     end
-    for _, list in ipairs(lists) do
-        Sort(list, true)
-    end
+    Sort(lists[1], true, potencySort)
+    Sort(lists[2], true)
+    Sort(lists[3], true, aspectSort)
     return lists, byId
 end
 
 function catalogue.RuneCombination(picks, byId, inventory)
     local entry = {
-        name = "Rune combination", subtitle = "Choose a Potency, Essence and Aspect rune.",
+        name = "Rune combination", subtitle = "Choose one rune of each type.",
         materials = {}, roles = catalogue.runeLabels, limits = {}, maximum = 0,
     }
     local complete = true
-    for slot, label in ipairs(catalogue.runeLabels) do
+    for slot, prompt in ipairs(runePrompts) do
         local rune = byId[picks[slot]]
         if rune then
             entry.materials[slot] = rune
@@ -358,7 +366,7 @@ function catalogue.RuneCombination(picks, byId, inventory)
                 entry.limits[#entry.limits + 1] = rune.requirement
             end
         else
-            entry.materials[slot] = { name = "Choose a " .. label .. " rune", placeholder = true }
+            entry.materials[slot] = { name = prompt, placeholder = true }
             complete = false
         end
     end

@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/APH0N1C/APH-Broker-Guild-Trader-Auto-List__5184",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "APH0N1C",
+  "canonical_id": "esoui:5184",
+  "category_id": "94",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5184",
+  "deleted": false,
+  "directories": [
+    "APH-Broker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5184/",
+  "fingerprint": "983b205ed8ca005ee0c3ae01688e9ca69d4ebcd9b1de161824f10a514f4865c9",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5184",
+  "source_url": "https://www.esoui.com/downloads/info5184-APHBrokerGuildTraderAutoList.html",
+  "stats": {
+    "downloads": 6,
+    "favorites": 0,
+    "monthly_downloads": 3
+  },
+  "title": "APH Broker (Guild Trader Auto List)",
+  "updated_at": 1796751356000,
+  "version": "2026.12.09.01.04"
+}

@@ -2,7 +2,7 @@
     <Layer name="SI_KEYBINDINGS_CATEGORY_GENERAL">
         <Category name="Zone Achievements">
             <Action name="TOGGLE_ZONEACH_WINDOW">
-                <Down>ZoneAchievements_ToggleWindow()</Down>
+                <Down>ZoneAchievements:ToggleWindow()</Down>
             </Action>
         </Category>
     </Layer>

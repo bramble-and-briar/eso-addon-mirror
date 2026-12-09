@@ -25,4 +25,17 @@
             </Action>
         </Category>
     </Layer>
+    <Layer name="APH-On Manager Benchmark">
+        <Category name="Benchmark">
+            <Action name="AOM_BENCH_TARGET">
+                <Down>if (LibAPH.IsDialogOnScreen or ZO_Dialogs_IsShowingDialog)() then return false end return LibAPH.HandleKeybindButtonKey("AOM_BENCH_TARGET")</Down>
+            </Action>
+            <Action name="AOM_BENCH_TOP">
+                <Down>if (LibAPH.IsDialogOnScreen or ZO_Dialogs_IsShowingDialog)() then return false end return LibAPH.HandleKeybindButtonKey("AOM_BENCH_TOP")</Down>
+            </Action>
+            <Action name="AOM_BENCH_MEASURE">
+                <Down>if (LibAPH.IsDialogOnScreen or ZO_Dialogs_IsShowingDialog)() then return false end return LibAPH.HandleKeybindButtonKey("AOM_BENCH_MEASURE")</Down>
+            </Action>
+        </Category>
+    </Layer>
 </Bindings>

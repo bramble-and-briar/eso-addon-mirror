@@ -21,6 +21,26 @@ local U = DT.Util
 local NS = "DebuffTracker5_CB"
 
 Cb.timers = {}          -- [trackerId] = { [key] = timer }
+-- A proc that buffs several players (Roaring Opportunist: one event per player it reaches): [trackerId] = { [unitId] =
+-- the proc that reached them }. Kept across procs, so a player buffed by the previous proc still counts while that
+-- proc's buff runs (TingleTony: 6 from the first heavy attack + 5 from the next = 11, not the latest 5).
+Cb.holders = {}
+local function Reach(trackerId, t, unitId)
+    if not unitId or unitId == 0 then return end
+    local h = Cb.holders[trackerId]
+    if not h then h = {}; Cb.holders[trackerId] = h end
+    h[unitId] = t
+end
+-- players a burst proc's buff is still on (each until the end of the proc that reached them)
+function Cb.Holders(trackerId, now)
+    local h = Cb.holders[trackerId]
+    if not h then return 0 end
+    local n = 0
+    for unitId, t in pairs(h) do
+        if (t.expire or 0) > now then n = n + 1 else h[unitId] = nil end
+    end
+    return n
+end
 Cb.readyAt = {}         -- [trackerId] = when its last timer finished (for "just became ready")
 local registered = {}   -- [namespace] = event
 local configs = {}      -- [trackerId] = trigger table (live reference)
@@ -128,6 +148,7 @@ local function Start(trackerId, result, abilityName, sourceName, targetName, tar
                     t.seen[id] = true
                     t.reached = (t.reached or 0) + 1
                 end
+                Reach(trackerId, t, id)
                 DT.Engine.RequestUpdate()
             end
             return
@@ -152,6 +173,7 @@ local function Start(trackerId, result, abilityName, sourceName, targetName, tar
         t2.burst = 1
         t2.reached = 1                       -- players this proc reached (you included)
         t2.seen = { [targetUnitId or 0] = true }
+        Reach(trackerId, t2, targetUnitId)
     end
     t2.started = true
     -- "until it fades" (Bloodlord's Embrace): on, with no timer, until it fades from the enemy it went on
@@ -226,6 +248,13 @@ local function EffectHandler(trackerId)
 end
 
 -- An event announcing the cooldown: its hit value is the cooldown in milliseconds.
+-- A proc that reaches several players (t.seen): a fade on a player the RUNNING proc didn't reach belongs to an earlier
+-- proc (TingleTony: the first heavy attack's Slayer / 22 s cooldown fading from him ended the second proc's timer
+-- ~3 s early -- the second one can't reach him again for 22 s)
+local function EarlierProcs(t, unitId)
+    return t.seen ~= nil and unitId ~= nil and unitId ~= 0 and not t.seen[unitId]
+end
+
 local function CooldownHandler(trackerId)
     return function(_, result, isError, abilityName, _, _, _, _, _, _, hitValue, _, _, _, _, targetUnitId, abilityId)
         if isError then return end
@@ -236,6 +265,7 @@ local function CooldownHandler(trackerId)
         local t = list[0]
 
         if result == ACTION_RESULT_EFFECT_FADED then
+            if t and EarlierProcs(t, targetUnitId) then return end
             if t and (t.cdEnd or 0) > now then t.cdEnd = now; DT.Engine.RequestUpdate() end
             return
         end
@@ -265,6 +295,7 @@ local function ReachHandler(trackerId)
         t.seen = t.seen or {}
         t.seen[id] = true
         t.reached = (t.reached or 0) + 1
+        Reach(trackerId, t, id)
         DT.Engine.RequestUpdate()
     end
 end
@@ -276,10 +307,11 @@ end
 -- frame as the old one fading).
 local FADE_GRACE = 0.25
 local function FadeHandler(trackerId)
-    return function(_, result, isError)
+    return function(_, result, isError, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
         if isError or result ~= ACTION_RESULT_EFFECT_FADED then return end
         local t = Cb.timers[trackerId] and Cb.timers[trackerId][0]
         local now = U.Now()
+        if t and EarlierProcs(t, targetUnitId) then return end
         if t and t.started and (t.expire or 0) > now and now - t.start >= FADE_GRACE then
             t.expire = now
             t.faded = true
@@ -390,7 +422,7 @@ function Cb.SetRequirements(trackers)
         end
     end
     for id in pairs(Cb.timers) do
-        if not configs[id] then Cb.timers[id] = nil end
+        if not configs[id] then Cb.timers[id] = nil; Cb.holders[id] = nil end
     end
 end
 

@@ -3,11 +3,11 @@
 ## Title: LFRuneCrafter
 ## Description: Browse and craft glyphs and enchanting furniture, and extract glyphs in batches.
 ## Author: @flyingparchment
-## Version: 0.1.13
-## AddOnVersion: 14
+## Version: 0.1.14
+## AddOnVersion: 15
 ## APIVersion: 101051
 ## SavedVariables: LFRuneCrafterSavedVariables LFRuneCrafterCatalogueCapture
-## OptionalDependsOn: FCOItemSaver
+## OptionalDependsOn: FCOItemSaver LibAddonMenu-2.0
 
 Catalogue.lua
 CatalogueCapture.lua

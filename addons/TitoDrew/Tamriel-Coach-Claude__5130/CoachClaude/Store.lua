@@ -337,11 +337,9 @@ end
 -- While Coach is buying (inside rules you set, or a row you clicked) that box is skipped;
 -- your own manual purchases still get it.
 local function hooks()
-  if S.hooked or not ZO_PreHook then return end
-  if TRADING_HOUSE then
-    -- skip the box while Coach confirms the purchase itself
-    ZO_PreHook(TRADING_HOUSE, "ConfirmPendingPurchase", function() return S.buying == "quiet" end)
-  end
+  if S.hooked then return end
+  -- skip the box while Coach confirms the purchase itself
+  ZO_PreHook(TRADING_HOUSE, "ConfirmPendingPurchase", function() return S.buying == "quiet" end)
   -- you pressed Cancel on the box Coach asked you to confirm
   ZO_PreHook("ClearPendingItemPurchase", function()
     if S.buying == "ask" and S.awaiting == TRADING_HOUSE_RESULT_PURCHASE_PENDING then
@@ -358,7 +356,7 @@ local function buyRow(r, cb, ask)
   if not CC.atStore then return cb(false, "store closed") end
   if S.awaiting then return zo_callLater(function() buyRow(r, cb, ask) end, 300) end
   hooks()
-  if ask and IsInGamepadPreferredMode and IsInGamepadPreferredMode() then
+  if ask and IsInGamepadPreferredMode() then
     return cb(false, "confirm-each needs keyboard mode")
   end
   S.buying = ask and "ask" or "quiet"
@@ -395,8 +393,8 @@ end
 -- the visit: queue approved tasks, auto-buy inside rules, collect decisions
 ---------------------------------------------------------------------------
 function S.Begin()
-  local ok, _, name = pcall(GetCurrentTradingHouseGuildDetails)
-  name = ok and name or nil
+  local _, name = GetCurrentTradingHouseGuildDetails()
+  if name == "" then name = nil end
   local gn = norm(name)
   if S.run.guildNorm ~= gn then
     S.run = { guild = name, guildNorm = gn, lines = {}, decisions = {}, spent = 0, dryBought = {}, started = false }

@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/mawneer/Alchemy-Trainer__5194",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "mawneer",
+  "canonical_id": "esoui:5194",
+  "category_id": "40",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5194",
+  "deleted": false,
+  "directories": [
+    "AlchemyTrainer"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5194/",
+  "fingerprint": "65422656d1114d59dc40cc05d45dea63014f39f53ca2b3fe91526fb2bb2d2764",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5194",
+  "source_url": "https://www.esoui.com/downloads/info5194-AlchemyTrainer.html",
+  "stats": {
+    "downloads": 2,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Alchemy Trainer",
+  "updated_at": 1796804500000,
+  "version": "0.1.0"
+}

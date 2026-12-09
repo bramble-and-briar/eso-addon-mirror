@@ -4,7 +4,7 @@
 
 *Auto-loops your active memento of choice.*
 
-![Version](https://img.shields.io/badge/version-2026.10.18.01.41-9CD04C?style=flat-square)
+![Version](https://img.shields.io/badge/version-2026.12.09.01.04-9CD04C?style=flat-square)
 ![ESO API](https://img.shields.io/badge/ESO%20API-101051%20%7C%20101052-00FFFF?style=flat-square)
 ![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-fa9c1b?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-PC%20%7C%20Xbox%20%7C%20PlayStation-FF69B4?style=flat-square)
@@ -13,12 +13,13 @@
 
 ## Dependencies
 
-Requires **LibAPH** (shared helper library, hard dependency).
+Requires **[LibAPH](https://www.esoui.com/downloads/info4917-LibAPH.html)** (shared helper library, hard dependency).
 
 Optionals for additional features:
-- **LibAddonMenu-2.0:** required for the PC Settings Menu.
-- **LibHarvensAddonSettings:** required for the Console Settings Menu.
+- **[LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu-2.0.html):** required for the PC Settings Menu.
+- **[LibHarvensAddonSettings](https://www.esoui.com/downloads/info584-LibHarvensAddonSettings.html):** required for the Console Settings Menu.
 - **LibGroupBroadcast:** required for Group Sync.
+- **[BeamMeUp](https://www.esoui.com/downloads/info2143.html):** the memento waits while its teleport animation plays.
 
 Without the optional dependencies, the addon still runs entirely independently and can be controlled via built-in slash commands as a standalone utility.
 
@@ -26,7 +27,9 @@ Without the optional dependencies, the addon still runs entirely independently a
 
 Opened so many crates had so many cool mementos but you don't even use them? well Mementos go on a short cooldown after each use, and most players don't have time to go through menus or have extra quickslot to re-activate them manually or just forget they even exist. Permanent Memento watches your chosen memento's cooldown and re-triggers it the instant it's ready again. Set it once and forget it.
 
-It also watches for various things where you don't want a memento to be used, like moving, attacking, blocking, casting, swimming, sneaking, mounting up, being dead, teleporting, or opening a menu, and re-triggers after a short configurable grace delay for each, instead of forcing itself to activate even tho you can't (there's already one active or you are dead or swimming) or shouldn't (you are in combat and dont want to summon your cake and eat it infront of the enemy while it slaps you in the face). So you can focus on other things.
+It waits while you're moving, attacking, blocking, casting, swimming, sneaking, mounting up, knocked back or stunned, dead, teleporting or in a menu, then tries again after a short grace delay you can set for each.
+
+It never forces a memento when you can't use one (one is already active, or you're dead or swimming) or shouldn't (you're in combat and don't want to eat your cake in front of the enemy while it slaps you in the face).
 
 ## Features
 
@@ -177,6 +180,15 @@ I would like to thank the following, for providing resources and their awesome p
 - [Auto Lua Memory Cleaner](https://www.esoui.com/downloads/fileinfo.php?id=4388#info)
 - [Permanent Memento](https://www.esoui.com/downloads/fileinfo.php?id=4116#info)
 - [Tamriel Trade Center, HarvestMap, ESO-Hub, ESOUI Auto-Updater](https://www.esoui.com/downloads/fileinfo.php?id=3249#info) <sub>*(Linux, macOS, SteamDeck, & Windows)*</sub>
+- [APH Search](https://www.esoui.com/downloads/fileinfo.php?id=4965#info)
+- [APH-On Manager](https://www.esoui.com/downloads/fileinfo.php?id=4964#info)
+- [APH Profiler](https://www.esoui.com/downloads/fileinfo.php?id=4963#info)
+- [APH FPS Graph](https://www.esoui.com/downloads/fileinfo.php?id=4962#info)
+- [APH CodeRunner](https://www.esoui.com/downloads/fileinfo.php?id=4961#info)
+- [Character Bound Item Hider](https://www.esoui.com/downloads/fileinfo.php?id=4922#info)
+- [One APH a Time](https://www.esoui.com/downloads/fileinfo.php?id=4923#info)
+- [ALC Benchmark](https://www.esoui.com/downloads/fileinfo.php?id=4960#info)
+- [LibAPH](https://www.esoui.com/downloads/fileinfo.php?id=4917#info)
 
 If you like the addon and are considering donating, here's a link. Thank you!
 
@@ -184,4 +196,6 @@ If you like the addon and are considering donating, here's a link. Thank you!
 
 ### Bug Reports
 
-If you encounter any issues, please submit a report here
+If you encounter any issues, please submit a report [here](https://www.esoui.com/portal.php?id=360&a=listbugs)
+
+For feature requests, please submit them [here](https://www.esoui.com/portal.php?id=360&a=listfeatures)

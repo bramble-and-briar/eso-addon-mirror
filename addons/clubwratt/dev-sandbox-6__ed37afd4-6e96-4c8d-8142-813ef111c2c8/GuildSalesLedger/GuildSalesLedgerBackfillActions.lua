@@ -121,8 +121,8 @@ local function FinishGuild(guildId, numEvents, unreadableAt)
     elseif numEvents == 0 then
         walk.short[#walk.short + 1] = GSL.Fmt("%s: no event held", GuildName(guildId))
     end
-    GSL.Log("trades: backfill %s: %d event(s) held, walked back %.1f day(s); %d own sale(s) and %d purchase(s) of his", GuildName(guildId), numEvents,
-        g.oldest and (GetTimeStamp() - g.oldest) / DAY or 0, g.sold, g.bought)
+    GSL.Log("trades: backfill %s: %d event(s) held, walked back %s; %d own sale(s) and %d purchase(s) of his", GuildName(guildId), numEvents,
+        GSL.QueryUtils.Span(g.oldest and (GetTimeStamp() - g.oldest) or 0), g.sold, g.bought)
     walk.guild, walk.lastId, walk.at = nil, nil, walk.at + 1
 end
 
@@ -323,3 +323,8 @@ function Backfill.StateText()
 end
 
 GSL.Backfill = Backfill
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("BackfillActions")
+end

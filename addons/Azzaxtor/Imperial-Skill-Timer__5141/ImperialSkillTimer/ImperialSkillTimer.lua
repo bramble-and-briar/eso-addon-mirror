@@ -19,7 +19,8 @@ local BACKC = { 0.83, 0.73, 0.51 }
 local BAR_GOLD = { 0.84, 0.71, 0.38 }
 
 local defaults = {
-    fontSize = 20,
+    fontSize = 22,
+    pos      = "inside", -- glavni broj: "inside" = na ikonici, "above" = iznad slota
     backBar  = true,   -- mali broj za skillove sa drugog bara
     dim      = true,   -- slot malo potamni dok skill traje
     progress = true,   -- zlatna traka koja se prazni
@@ -195,7 +196,7 @@ local function CreateSlotUI(slot)
     local ui = { btn = btn }
 
     ui.dim = WM:CreateControl(nil, btn, CT_TEXTURE)
-    ui.dim:SetColor(0, 0, 0, 0.42)
+    ui.dim:SetColor(0, 0, 0, 0.55)
     ui.dim:SetDrawLayer(DL_OVERLAY)
     ui.dim:SetDrawTier(DT_HIGH)
     ui.dim:SetAnchor(TOPLEFT, btn, TOPLEFT, 2, 2)
@@ -227,6 +228,7 @@ local function CreateSlotUI(slot)
     ui.label:SetDrawTier(DT_HIGH)
     ui.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     ui.label:SetColor(GOLD[1], GOLD[2], GOLD[3], 1)
+    ui.label:SetDrawLevel(5)
 
     -- mali broj za drugi bar
     ui.back = WM:CreateControl(nil, btn, CT_LABEL)
@@ -234,6 +236,7 @@ local function CreateSlotUI(slot)
     ui.back:SetDrawTier(DT_HIGH)
     ui.back:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     ui.back:SetColor(BACKC[1], BACKC[2], BACKC[3], 1)
+    ui.back:SetDrawLevel(5)
     return ui
 end
 
@@ -243,9 +246,16 @@ function IST.Layout()
         ui.label:SetFont(string.format("$(BOLD_FONT)|%d|thick-outline", sv.fontSize))
         ui.back:SetFont(string.format("$(BOLD_FONT)|%d|soft-shadow-thick", math.max(10, math.floor(sv.fontSize * 0.65))))
         ui.label:ClearAnchors()
-        ui.label:SetAnchor(BOTTOM, ui.btn, TOP, 0, -2 + sv.offsetY)
         ui.back:ClearAnchors()
-        ui.back:SetAnchor(BOTTOM, ui.label, TOP, 0, 2)
+        if sv.pos == "above" then
+            -- stari nacin: oba broja iznad slota
+            ui.label:SetAnchor(BOTTOM, ui.btn, TOP, 0, -2 + sv.offsetY)
+            ui.back:SetAnchor(BOTTOM, ui.label, TOP, 0, 2)
+        else
+            -- glavni broj na sredini ikonice, broj drugog bara mali iznad slota
+            ui.label:SetAnchor(CENTER, ui.btn, CENTER, 0, sv.offsetY)
+            ui.back:SetAnchor(BOTTOM, ui.btn, TOP, 0, -1)
+        end
     end
 end
 
@@ -442,6 +452,14 @@ function IST.CreateDpsPanel()
     IST.dpsInfo = DpsLabel(w, "$(MEDIUM_FONT)|14|soft-shadow-thin", { 0.95, 0.87, 0.65 })
     IST.dpsInfo:SetAnchor(TOPLEFT, w, TOPLEFT, 12, 66)
 
+    -- zeleni okvir dok je prozor otkljucan
+    IST.dpsUnlockHint = WM:CreateControl(nil, w, CT_BACKDROP)
+    IST.dpsUnlockHint:SetAnchorFill(w)
+    IST.dpsUnlockHint:SetCenterColor(0, 0, 0, 0)
+    IST.dpsUnlockHint:SetEdgeColor(0.45, 0.85, 0.40, 1)
+    IST.dpsUnlockHint:SetEdgeTexture("", 2, 2, 2)
+    IST.dpsUnlockHint:SetHidden(true)
+
     local fragment = ZO_HUDFadeSceneFragment:New(w)
     IST.dpsFragment = fragment
     IST.ApplyDps()
@@ -455,6 +473,9 @@ function IST.ApplyDps()
     w:SetScale(sv.dpsScale)
     w:SetMovable(not sv.dpsLocked)
     w:SetMouseEnabled(not sv.dpsLocked)
+    -- kad je otkljucan, prozor ide iznad ostalih da bi mogao da se uhvati misem
+    w:SetDrawTier(sv.dpsLocked and DT_LOW or DT_HIGH)
+    if IST.dpsUnlockHint then IST.dpsUnlockHint:SetHidden(sv.dpsLocked) end
     if sv.dps then
         HUD_SCENE:AddFragment(IST.dpsFragment)
         HUD_UI_SCENE:AddFragment(IST.dpsFragment)
@@ -507,6 +528,7 @@ end
 local function PrintHelp()
     Print("Commands:")
     d("  /ist size 20          - number size")
+    d("  /ist pos inside | above - number on the skill icon or above the slot")
     d("  /ist offset 0         - move the numbers up (+) or down (-)")
     d("  /ist back on | off    - small number for back bar skills")
     d("  /ist dim on | off     - dim the slot while the skill is active")
@@ -540,6 +562,10 @@ local function HandleSlash(args)
         sv.dim = (val == "on")
     elseif cmd == "bar" and (val == "on" or val == "off") then
         sv.progress = (val == "on")
+    elseif cmd == "pos" and (val == "inside" or val == "above") then
+        sv.pos = val
+        IST.Layout()
+        Print(val == "inside" and "Number is on the skill icon, back bar above the slot." or "Numbers are above the slot.")
     elseif cmd == "soon" and num then
         sv.soonSec = zo_clamp(num, 0, 30)
     elseif cmd == "dps" then
@@ -557,11 +583,10 @@ local function HandleSlash(args)
             Print("DPS window moved to the screen center.")
         elseif sub == "" then
             local w = IST.dpsWin
-            Print("Version 1.2.6 | DPS meter: " .. (sv.dps and "on" or "off")
+            Print("Version 1.3.0 | DPS meter: " .. (sv.dps and "on" or "off")
                 .. " | window: " .. (w and (w:IsHidden() and "hidden" or "visible") or "NOT CREATED"))
             d("  hits this fight: " .. fight.hits .. " | total: " .. math.floor(fight.total)
                 .. " | in combat: " .. tostring(fight.active))
-            if IST.dpsError then d("  error: " .. IST.dpsError) end
         else
             local scale = tonumber(sub)
             if scale then sv.dpsScale = zo_clamp(scale, 0.5, 3) end
@@ -619,11 +644,7 @@ local function Initialize()
 
     EM:RegisterForUpdate(IST.name .. "_Update", 100, IST.Update)
 
-    local ok, err = pcall(IST.InitDps)
-    if not ok then
-        IST.dpsError = tostring(err)
-        Print("Error starting the DPS meter: " .. IST.dpsError)
-    end
+    IST.InitDps()
 end
 
 local function OnAddOnLoaded(_, addonName)

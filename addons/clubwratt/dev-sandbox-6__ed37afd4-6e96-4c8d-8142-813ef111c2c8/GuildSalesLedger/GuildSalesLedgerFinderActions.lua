@@ -94,6 +94,7 @@ local gearNames, gearNamesKept = {}, 0
 local gearNamesUnasked = {}     -- the names among them not asked about for want of room: each its own for the UI load
 local GEAR_NAMES_KEPT = 10000
 local GEAR_ASK_ROOM_MB = 1      -- the add-on pool's room left before a building's stop under which no name is asked about
+local POOL_STOP_MB = 87     -- a building under way is let go of here
 local MAX_ROUNDS = 3
 local byItemType, byFilterType = nil, nil
 
@@ -313,7 +314,7 @@ function Finder.LastScanDeals(now)
     return string.format("Deals at the last store scanned, %s: %s", QueryUtils.Ago(now - scanDeals.at), scanDeals.text)
 end
 
-local QueueUpdate, IndexHeld    -- below, with the index
+local IndexHeld    -- below, with the index
 
 ---The index and a building of it are let go; the next building collects first.
 local function DropIndex()
@@ -443,9 +444,19 @@ local function KeyLeftToAsk(held, item)
     return key and not KnownToJudge(key) and key or nil
 end
 
----@return integer how many items of the index held have a judging that waits for a view (tests, the log)
+---@return integer how many items of the index held, or groups of the store (release (b)), have a judging that waits for a
+---view (tests, the log; the store's walk reads every record's `wait`)
 function Finder.Waiting()
     local held, n = index, 0
+    if not held then
+        local v = Finder.Readable()
+        for g = 1, v and v.isStore and v.n or 0 do
+            if v.wait[g] ~= nil then
+                n = n + 1
+            end
+        end
+        return n
+    end
     for _ in pairs(held and held.wait or {}) do
         n = n + 1
     end
@@ -565,7 +576,9 @@ local function ForgetReadingsOf(key)
     end
 end
 
----The scans changed: what was read from them is let go or put right. A listing bought: it leaves the rows kept.
+---The scans changed: what was read from them is let go. A listing bought: it leaves the rows kept. (Release (b): no
+---index is held on any path; the maintained Market store marks what each event touches and its rounds re-work it:
+---MarketStoreActions' OnScans, the design's 3. Through 0.54.1 the index was put right here, or let go.)
 ---@param event string Scan.Listen's
 ---@param data table|nil
 local function OnScans(event, data)
@@ -574,166 +587,28 @@ local function OnScans(event, data)
     end
     readKept = nil      -- (one item's read is of the scans as they were: 2026-12-06, part C)
     if event == "added" then
-        -- A search found a listing a scan lacked: one more of the item in the index, and its
-        -- lowest price where it is the cheapest. What the item goes for, whether the listing
-        -- is a deal, and an item the index has not met wait for the index to be put right,
-        -- which the Market's next reading does first (`left`; found in review, 2026-12-06: a
-        -- listing added can change what the item goes for, and nothing read it until a scan
-        -- ended).
-        local held, record = index, data and Scan.Record(data.guildId)
-        if data and data.own then
-            -- The player's own: no listing of the index's, as a building leaves them out (the
-            -- user, 2026-12-06: "We shouldnt be counting our own listings when it comes to last
-            -- seen"; until 0.30.0 one a search added was counted, and could be an item's lowest
-            -- price, its place and its Seen, until the index was put right). The readings of
-            -- listings kept have it as a row, so they go.
-            ForgetReadingsOf(nil)
-            return
-        end
-        if held then
-            held.left = true
-            ForgetReadingsOf(nil)
-        end
-        local item = held and record and held.byText[Scan.ItemsOf(record)[data.item] or ""]
-        local itemText = record and Scan.ItemsOf(record)[data.item] or ""
-        if held and not item then
-            -- A kind the index has not met may be gear of a name it has (FinderUtils.GearName):
-            -- that item is the one to put right, or the new kind's listing would be left out of
-            -- it (found in review, 2026-12-05). Known gear takes the listing in at once.
-            local gearKey = GearKeyOf(itemText)
-            local named = gearKey and held.byName[gearKey] or nil
-            if named and held.kinds[named] then
-                held.byText[itemText], item = named, named
-            elseif named then
-                Adjusted(held, named)
-            end
-        end
-        if item then
-            held.count[item], held.units[item], held.total[item] = held.count[item] + 1, held.units[item] + data.stack, held.total[item] + data.price
-            local each = data.price / math.max(1, data.stack)
-            if not held.lo[item] or each < held.lo[item] then
-                -- The cheapest of the item now (and of an item no scan listed any more, whose
-                -- tooltip said "One: 0"): its lowest price is this, here. A reading kept that
-                -- holds the item has the old one.
-                -- (And the cheapest until now may be the one that leaves more, its rival: 0.32.0.
-                -- Gear of several kinds keeps the rival it has until the index is put right:
-                -- its listings are set each against its own level's figure there.)
-                if not held.kinds[item] then
-                    FinderUtils.Undercut(held, item, data.stack, held)
-                end
-                held.lo[item], held.loAt[item] = each, data.guildId
-                held.loStack[item] = data.stack
-                held.loEnds[item] = data.expiry
-            elseif not held.kinds[item] and data.stack > (held.loStack[item] or data.stack) then
-                -- No cheaper and of more: it may be the listing that leaves the most, the one
-                -- that represents the item's row (0.32.0, FinderUtils.Rival): taken in at once,
-                -- as its lowest price is, and set against what the item goes for when a row or a
-                -- tooltip is made of it.
-                FinderUtils.Rival(held, item, each, data.price, data.stack, data.guildId, data.expiry)
-            end
-            Adjusted(held, item)
-        else
-            if held then
-                -- An item the index has not met: its listing lies in a scan the index has not read for it, so one
-                -- item's read (Finder.ItemPrice) walks the scans for it until the index is put right. Only for such
-                -- items: a tooltip of any other item the index does not hold walks none (gsl-hitch).
-                held.met = held.met or {}
-                held.met[itemText] = true
-            end
-            if pendingUpdate then
-                pendingUpdate.restart = true    -- an item the index has not met: the putting right meets it
-            end
-        end
+        -- A search found a listing a scan lacked (the player's own included: the readings of listings kept have it as a
+        -- row): every Market reading kept is of the scans as they were.
+        ForgetReadingsOf(nil)
         return
     end
     if event == "scanned" then
         if data then
-            -- With the index held, the store's deals are read off it once it is put right; else the store's scan is read for them.
-            if pendingUpdate and pendingUpdate.guildId == data.guildId then
-                -- (And the scan is settled when the putting right has ended, by its two collections: Scan.Settle.)
-                pendingUpdate.tell, data.settles = data, true
-            else
-                TellScanDeals(data)
-            end
-        end
-        return
-    end
-    if event == "replaced" and data then
-        -- A scan ended and took its place among the scans kept. The readings kept are of the
-        -- scans as they were; the index is put right for the items of the scans that left and
-        -- came (before 0.24.0 it was let go, and built anew from every scan: 12 to 15 s, twice
-        -- a scan with the Market up, the user's logs of 2026-12-05).
-        local held = IndexHeld()
-        if #kept > 0 then
-            GSL.Log("finder: %d reading(s) kept let go: a scan ended", #kept)
-        end
-        kept = {}
-        if held and not building and not pendingUpdate then
-            QueueUpdate(held, data)
-        elseif building and not index and not pendingUpdate and not building.ended then
-            -- A building under way runs to its end, and is then put right for this scan as a
-            -- finished index is (Finder.Trade, as it ends; the router's decision of 2026-12-06,
-            -- after the owner's log of that day: a building let go at 77.16 MB as a scan ended,
-            -- then built again from the first listing). Through 0.32.x it was let go here. Its
-            -- listings read so far of this trader's new scan lie on items of the old one, which the
-            -- putting right reads again with the new scan's.
-            building.ended = data
-            GSL.Log("finder: a scan ended while the index was built: it is put right for that scan once built")
-        elseif index or building then
-            -- A second scan ending on a building or on a putting right is rare: from the first listing again.
-            GSL.Log("finder: the index let go: a scan ended while %s", building and "it was built" or "it was put right")
-            DropIndex()
+            TellScanDeals(data)     -- (the trader's deal marks told from the scan at its end: the design's 4.5)
         end
         return
     end
     if (event ~= "bought" and event ~= "went") or not data then
-        if #kept > 0 or index then
-            GSL.Log("finder: %d reading(s) kept%s let go: the scans changed", #kept, index and " and the index" or "")
+        if #kept > 0 then
+            GSL.Log("finder: %d reading(s) kept let go: %s", #kept, event == "replaced" and "a scan ended" or "the scans changed")
         end
         kept = {}
-        DropIndex()
         return
     end
-    -- The index: one listing less of the item; where it was the item's deal, that is gone. Its
-    -- lowest price and oldest listing stand as they were until the index is put right.
-    local held, record = index, Scan.Record(data.guildId)
-    local item = held and record and held.byText[Scan.ItemsOf(record)[data.item] or ""]
-    if item then
-        held.count[item], held.units[item], held.total[item] = math.max(0, held.count[item] - 1), math.max(0, held.units[item] - data.stack), math.max(0, held.total[item] - data.price)
-        local deal = held.deal[item]
-        if deal and deal.trader == data.guildId and deal.item == data.item and deal.stack == data.stack and deal.price == data.price and deal.seller == data.seller then
-            held.deal[item] = nil
-            held.deals = math.max(0, (held.deals or 1) - 1)
-        end
-        if held.loAt[item] == data.guildId and held.lo[item] == data.price / math.max(1, data.stack) then
-            -- It may have been the cheapest: where that is and when it was seen is not known
-            -- until the index is put right (the tooltip leaves Seen and Location out).
-            held.loAt[item] = nil
-            held.loStack[item] = nil
-            held.loEnds[item] = nil
-        end
-        if held.rivalAt[item] == data.guildId and held.rival[item] == data.price and held.rivalStack[item] == data.stack then
-            -- It may have been the listing that leaves the most, the one that represents the
-            -- item's row (0.32.0): the next most profitable takes its place when the index is
-            -- put right, with its own Seen (the user's rule of 2026-12-06 for the lowest: "the
-            -- next lowest-price item, whatever its last seen time is"). Until then the
-            -- cheapest stands for the item.
-            FinderUtils.NoRival(held, item)
-        end
-        Adjusted(held, item)
-        -- With a listing gone, the item's lowest price, its traders and when it was last seen
-        -- may be another's: the Market's next reading has the index put right first (the user,
-        -- 2026-12-05: "I see some that say seen just now, but when I click on where it's
-        -- listed, I'm not seeing the trader that's right in front of me that I just scanned").
-        held.left = true
-    end
-    if item then
-        ForgetReadingsOf(nil)   -- every Market reading kept: the next one has the index put right first
-    else
-        ForgetReadingsOf(data.key or "")
-    end
-    for index = #kept, 1, -1 do
-        local entry = kept[index]
+    -- A listing bought or found gone: the Market readings kept of its item go, and the listing leaves the other rows kept.
+    ForgetReadingsOf(data.key or "")
+    for position = #kept, 1, -1 do
+        local entry = kept[position]
         if entry.kind ~= "market" then
             for at, row in ipairs(entry.rows) do
                 if row.trader == data.guildId and row.item == data.item and row.stack == data.stack and row.price == data.price and row.seller == data.seller then
@@ -911,7 +786,12 @@ end
 ---@param quality integer
 ---@return number|nil
 local function TscLowestOf(itemId, quality)
-    local exact, whole = Tsc.Averages(itemId, quality, nil)
+    -- (gsl-tscline: the quality's own triple, and a figure the TSC line marks "(mismatch)" takes no part, TscUtils.Pick.
+    -- Through 0.56.3 a white Mara's Balm Ring's kind took the next quality up's, green's 4,848.)
+    local exact, whole, byQuality = Tsc.Averages(itemId, quality, nil)
+    if select(2, GSL.TscUtils.Pick(exact, whole, byQuality, false)) then
+        whole = nil     -- (the TSC line's "(mismatch)": prices nothing)
+    end
     if exact and whole then
         return math.min(exact, whole)
     end
@@ -1177,7 +1057,29 @@ end
 ---one item), which is then what it goes for, and the upper bound is no lower than it; and a
 ---thirteenth, whether TSC's figure is set aside (FinderUtils.TscPart). At the merge of 0.35.0 the
 ---eleventh stays the lean-memory build's, the lower of TSC's two averages, and the two move after it.)
-local function Estimator(record, pieceNames, pieceSignatures, found, fastSales, wantGoes, gonePrices)
+---Whether a piece the Estimator meets is a companion's, asked of the game for the index building alone (the release
+---gate's review of gsl-tsc, S1): a first question about an item costs add-on memory no collection gives back, so, as
+---the gear names' (GearVerdict), none with the pool within GEAR_ASK_ROOM_MB of a building's stop, and each counted
+---(companionAsked, companionNotAsked; and on the job's `found`, which its closing line names). The answer is saved an
+---item id (Item.IsCompanions), so an item is asked about once.
+---@param text string the item's text
+---@param found table the job's counts (Estimator's): `asked`, `notAsked` added to
+---@return boolean|nil companion nil where the game was not asked
+local function AskCompanion(text, found)
+    local used = GSL.PoolMb()
+    if used and used >= POOL_STOP_MB - GEAR_ASK_ROOM_MB then
+        GSL.Count("companionNotAsked")
+        found.notAsked = (found.notAsked or 0) + 1
+        return nil
+    end
+    GSL.Count("companionAsked")
+    found.asked = (found.asked or 0) + 1
+    return GSL.Item.IsCompanions(StoreUtils.LinkOfKey(string.match(text, "^[^;]*")) or "") == true
+end
+
+---(`ask`, an eighth: the index building's and the deals' readings', the game may be asked whether a piece is a
+---companion's, AskCompanion.)
+local function Estimator(record, pieceNames, pieceSignatures, found, fastSales, wantGoes, gonePrices, ask)
     SeedOwn()
     local totals = Query.Stats()
     -- (In the packed form a listing's item is a place of the one item list: the copy of TSC's averages is read where it lies.)
@@ -1194,9 +1096,28 @@ local function Estimator(record, pieceNames, pieceSignatures, found, fastSales, 
         end
         -- TSC's average of the quality, and of the item over every quality (Tsc.Averages). The estimate
         -- takes the quality's alone for gear known to go for its own quality, else the higher of the two.
-        local exact, whole = Tsc.Averages(itemId, quality, packed and position or nil)
+        -- A companion's piece is read at its own quality's triple (TscUtils.QualityIndex), and its Item Avg, one figure
+        -- over every piece of its name in every trait and quality, is no price of it (gsl-tsc; James, 2026-12-08 about
+        -- 14:20: "A green companion ring with that trait definitely does not sell for 124k."). The game's answer is
+        -- saved an item id; where none is, the index building (`ask`) asks the game about this one item alone when the
+        -- Item Avg would otherwise stand for it: under level 2 (as companion gear is), not known to go for its own
+        -- quality, and TSC keeping figures by quality for the id (an entry with the Item Avg alone, a material's or a
+        -- motif's, asks nothing); gated and counted (AskCompanion; the deals' readings ask too). A scan's page bound and one item's read (the row
+        -- or tooltip under the cursor) ask nothing and read the saved answer: unknown reads as no, as through 0.54.0.
+        local companion = Answers.Companion(itemId)
+        local exact, whole, byQuality = Tsc.Averages(itemId, quality, packed and position or nil)
+        if ask and companion == nil and whole and byQuality and level < MIN_GEAR_LEVEL and not ownQuality[itemId] then
+            companion = AskCompanion(text, found)
+        end
+        local own = ownQuality[itemId] or companion == true
+        -- A figure the TSC line marks "(mismatch)" (TscUtils.Pick: TSC keeps figures by quality for the id, none of this
+        -- quality) prices, bounds and judges nothing. (gsl-tscline; James, 2026-12-08 about 16:50: "if we know that TSC
+        -- matches the gear the same way that we do, then we show the price".)
+        if select(2, GSL.TscUtils.Pick(exact, whole, byQuality, companion == true)) then     -- (as the line marks it, Tooltip.TscShown)
+            whole = nil
+        end
         local tsc = exact
-        if not ownQuality[itemId] and whole and (not exact or whole > exact) then
+        if not own and whole and (not exact or whole > exact) then
             tsc = whole
         end
         local guild, certain, piece = nil, true, false
@@ -1247,7 +1168,7 @@ local function Estimator(record, pieceNames, pieceSignatures, found, fastSales, 
                 tscGoes = whole or exact
             elseif exact then
                 tscGoes = exact
-            elseif level < MIN_GEAR_LEVEL and not ownQuality[itemId] then
+            elseif level < MIN_GEAR_LEVEL and not own then
                 tscGoes = whole
             end
             -- The guilds' part counts from MIN_GUILD_SALES sales, as in the judging.
@@ -1283,7 +1204,14 @@ local function Estimator(record, pieceNames, pieceSignatures, found, fastSales, 
         -- (And an eleventh, the lower of TSC's two averages: what a kind of gear adds to what the gear goes for;
         -- none where TSC's figure is set aside, which counts for nothing: the merge of 0.35.0 into sales-first.)
         -- (A twelfth and thirteenth: the anchor and whether TSC's figure is set aside. Sales-first.)
-        local low = (not tscAside) and ((exact and whole) and math.min(exact, whole) or exact or whole) or nil
+        local low = nil
+        if tscAside then
+            low = nil
+        elseif companion == true then
+            low = exact     -- (a companion's piece: its own quality's figure alone, gsl-tsc)
+        else
+            low = (exact and whole) and math.min(exact, whole) or exact or whole
+        end
         return estimate, fast, sales, second, newest, goes, guildGoes, went, tscGoes ~= nil and not tscAside, tscGoes, low, anchor, tscAside
     end
     if wantGoes then
@@ -1330,7 +1258,8 @@ function Finder.PageBound(record)
         -- (2026-12-06, part C: an upper bound still, now that a trader's results judge by the
         -- index's price, which may lie above the averages: the larger of the two where the index
         -- stands and has a price of the item that is no "few" one, which judges nothing.)
-        local held = index
+        -- (release (b): the store's view, as every reader reads it)
+        local held = Finder.Readable()      -- (defined below this function: read through Finder at the call)
         local text = held and not held.updating and Scan.ItemsOf(record)[position] or nil
         local item = text and held.byText[text] or nil
         if item and held.count[item] > 0 then
@@ -1383,9 +1312,12 @@ local function TscJudged(row, link)
     end
     -- (The place is the one item list's where the listing's scan is in the packed form: the copy is read where it lies.)
     local record = row.trader and row.item and Scan.Record(row.trader) or nil
-    local exact, whole = Tsc.Averages(itemId, row.quality or 0, record and ScanUtils.IsPacked(record) and row.item or nil)
+    local exact, whole, byQuality = Tsc.Averages(itemId, row.quality or 0, record and ScanUtils.IsPacked(record) and row.item or nil)
     if not (exact or whole) then
         return nil
+    end
+    if select(2, GSL.TscUtils.Pick(exact, whole, byQuality, false)) then
+        return nil      -- the TSC line's "(mismatch)": no figure of this item judges it (gsl-tscline)
     end
     local piece = GSL.Item.IsPiece(link)
     if piece and whole then
@@ -1502,7 +1434,15 @@ function Finder.Deals(spec, onProgress, onDone)
                         return true
                     end
                     if traderId ~= current then
-                        current, listedAt = traderId, {}
+                        -- (one memo for the job, emptied in place at each trader: its room is reused, not remade)
+                        if listedAt then
+                            for position in pairs(listedAt) do
+                                listedAt[position] = nil
+                            end
+                        else
+                            listedAt = {}
+                        end
+                        current = traderId
                         listedSkip = Scan.SellerPlace(Scan.Record(traderId), me)
                     end
                     FinderUtils.AddListed(listedByText, listedAt, block, Scan.ItemsOf(Scan.Record(traderId)), now, listedSkip, countCursor.t0)
@@ -1532,7 +1472,7 @@ function Finder.Deals(spec, onProgress, onDone)
                     if traderId ~= current then
                         local record = Scan.Record(traderId)
                         current = traderId
-                        local estimateOf = Estimator(record, pieceNames, pieceSignatures, found, rule.fastSales)
+                        local estimateOf = Estimator(record, pieceNames, pieceSignatures, found, rule.fastSales, nil, nil, true)
                         local items = Scan.ItemsOf(record)
                         if rule.minTier > 0 then
                             -- An item not known to sell as fast as asked for takes no place among the
@@ -1625,12 +1565,12 @@ function Finder.Deals(spec, onProgress, onDone)
                 end
             end
             local summary = { scans = #ids, listings = listings, candidates = #candidates, over = over, tsc = found.tsc, guild = found.guild, rounds = round, crowded = crowded, fast = fast }
-            GSL.Log("finder: %d deal(s) of %d gold or more%s%s in %d listing(s) of %d scan(s)%s; %d would-be deal(s) judged%s%s; %d no deal against %d or more cheaper listings of the item; averages for %d item(s) from TSC's table, %d from the guilds; %d item(s) known to go for their own quality; %d ms; %s",
+            GSL.Log("finder: %d deal(s) of %d gold or more%s%s in %d listing(s) of %d scan(s)%s; %d would-be deal(s) judged%s%s; %d no deal against %d or more cheaper listings of the item; averages for %d item(s) from TSC's table, %d from the guilds; %d item(s) known to go for their own quality; the game asked about %d piece(s) whether a companion's (%d not, for want of room); %d ms; %s",
                 #rows, rule.threshold, rule.fastSales > 0 and GSL.Fmt(" (%d of them on fast sellers, sold %d times or more, from %d gold)", fast, rule.fastSales, rule.quick) or "",
                 rule.minTier > 0 and GSL.Fmt(", on items with %s", DealsUtils.TIER_WORDS[rule.minTier]) or "",
                 listings, #ids, spec.traderId and " (one trader's)" or "", #candidates, over > 0 and GSL.Fmt(", %d more left out", over) or "", round > 1 and GSL.Fmt(", in %d readings", round) or "",
                 crowded, FinderUtils.CROWD,
-                found.tsc, found.guild, ownQualityKept, GetGameTimeMilliseconds() - startedMs, GSL.MemText())
+                found.tsc, found.guild, ownQualityKept, found.asked or 0, found.notAsked or 0, GetGameTimeMilliseconds() - startedMs, GSL.MemText())
             -- One trader's deals are a scan's end's to tell, not the screen's to show: not kept.
             if not spec.traderId then
                 Finder.Keep("deals", spec, rows, summary)
@@ -1694,7 +1634,6 @@ end
 -- the perf review's records, and 89.72 in the user's logs of 2026-12-05). A reading that would
 -- come near it is not begun: no table is better than no add-ons.
 local POOL_OFF_MB = 90
-local POOL_STOP_MB = 87     -- a building under way is let go of here
 local INDEX_ROOM_MB = 8     -- what building the index has taken at most (6 to 9 MB over 24 scans, the same logs)
 local ROWS_ROOM_MB = 2      -- what a table of rows from the index takes
 
@@ -1723,13 +1662,25 @@ local ROWS_ROOM_MB = 2      -- what a table of rows from the index takes
 -- the index kept throughout (none built on it); VISIT_COST_MB stands for it until one is
 -- measured. 88 stands clear of the 90 the game switches the add-ons off at, the same for
 -- every player and not tuned to one console.
-local LET_GO_MARK_MB = 88
-local VISIT_COST_MB = 3.5
 -- The visit under way and what visits cost (module fields, outside the index's closures):
 -- opened { atMb, token } from the trader's opening to its leaving; costMb the largest measured.
-Finder.visits = { opened = nil, costMb = nil }
 -- The Market's readings in the queue (Finder.Trade's jobs, until their Done, dropped ones too): each holds the index it began on.
 local tradeJobs = {}
+
+---@return boolean a reading of the Market is on the queue, not dropped (the maintained Market store's round ends at its batch boundary for it)
+function Finder.ReadingWaits()
+    for job in pairs(tradeJobs) do
+        if not job.cancelled then
+            return true
+        end
+    end
+    return false
+end
+
+---The next building of the index collects twice first (a store's round has just ended under a reading that builds).
+function Finder.CollectBeforeBuilding()
+    collectDue = true
+end
 
 ---@return boolean the index is being built (a job dropped mid-way leaves the building for the next)
 function Finder.IsBuilding()
@@ -1742,11 +1693,16 @@ function Finder.Busy()
 end
 
 ---@param needMb number
+---@param noCollect boolean|nil true: the pool as it stands, nothing collected (a caller that collects one a frame itself:
+---  the maintained Market store's round; two collections in one frame were its 128-134 ms frames, console-0540.md F1)
 ---@return number|nil used the pool, in MB, where it has no room for that much more; nil where it has (or the client has no pool)
-function Finder.NoRoom(needMb)
+function Finder.NoRoom(needMb, noCollect)
     local used = GSL.PoolMb()
     if not used or used + needMb < POOL_OFF_MB then
         return nil
+    end
+    if noCollect then
+        return used
     end
     -- Twice: the console's collector leaves much standing after one.
     GSL.Query.Collect(2)
@@ -1780,115 +1736,13 @@ local function StillNoRoom(state, used)
     return nil
 end
 
----A trader's screen came up (TableActions): a visit begins, unless one is under way (the
----trader's screen back from the game's preview or Create Listing is the same visit). The pool
----and the index in hand are noted, by its token: holding the index itself would keep it from
----the collections of a let-go.
-function Finder.TraderOpened()
-    if Finder.visits.opened then
-        return
-    end
-    Finder.visits.opened = { atMb = GSL.PoolMb(), token = index and index.token or nil }
-end
 
----A trader was left (its scene is hidden with no scene of the trader's own interaction to
----follow: TableActions): the safeguard. The visit that ends is measured where the index was
----kept through it. Where an index is held, one log line says what was done with it and by
----which figures. It looks once, now: with a scan, a building, a putting right or a reading of
----the Market still to run, or a reading dropped that still sits in the queue, the index is
----kept, and the safeguard does not come back for it later.
----@param markMb number|nil the mark the pool and a visit's cost are held against; nil: LET_GO_MARK_MB
----@return string|nil done "let go", "kept" (under the mark) or "busy" (something that reads the index still runs); nil where no index is held (nothing is written)
-function Finder.LetGoUnderPressure(markMb)
-    markMb = markMb or LET_GO_MARK_MB
-    local visits, used = Finder.visits, GSL.PoolMb()
-    local opened = visits.opened
-    visits.opened = nil
-    if used and opened and opened.atMb and opened.token and index and index.token == opened.token then
-        -- A visit with the index kept throughout: the largest rise of this UI load is what one costs.
-        local rise = math.max(0, used - opened.atMb)
-        if not visits.costMb or rise > visits.costMb then
-            visits.costMb = rise
-        end
-    end
-    if not (index and used) then
-        return nil
-    end
-    -- (Its count and no more: a local that held the index itself would keep it from the two collections below.)
-    local items = index.n
-    local busy = (Scan.IsScanning() and "a scan still runs") or (pendingUpdate and "the index is being put right") or (building and "the index is being built") or nil
-    -- Any reading still in the queue counts, dropped or not: a dropped one reads nothing more,
-    -- but it holds the index it began on until the queue reaches it (QueryActions' Tick takes a
-    -- cancelled job out at its turn, a later frame), so the two collections below would free
-    -- nothing of the index while the line said "let go" (the review of the memory changes, F3).
-    for job in pairs(busy and {} or tradeJobs) do
-        if not job.cancelled then
-            busy = "the Market is being read"
-        elseif not busy then
-            busy = "a reading of the Market, dropped, still waits its turn"
-        end
-    end
-    if busy then
-        GSL.Log("finder: the trader was left with the add-on pool at %.2f MB: the Market's index kept, %d item(s): %s", used, items, busy)
-        return "busy"
-    end
-    local cost = visits.costMb or VISIT_COST_MB
-    local figures = GSL.Fmt("finder: the trader was left with the add-on pool at %.2f MB; a visit with the index kept costs at most %.2f MB (%s); %.2f together %s the %d MB mark",
-        used, cost, visits.costMb and "measured" or "none measured yet", used + cost, used + cost < markMb and "stay under" or "reach", markMb)
-    if used + cost < markMb then
-        GSL.Log("%s: the Market's index kept, %d item(s)", figures, items)
-        return "kept"
-    end
-    local startedMs, heap = GetGameTimeMilliseconds(), GSL.HeapMb()
-    DropIndex()
-    -- Twice: the console's collector leaves much standing after one (Finder.NoRoom).
-    GSL.Query.Collect(2)
-    GSL.Count("indexLetGoAtTrader")
-    GSL.Log("%s: the Market's index let go, %d item(s); %.2f MB after two collections of %d ms together; the Lua heap %.1f MB before, %.1f after",
-        figures, items, GSL.PoolMb() or used, GetGameTimeMilliseconds() - startedMs, heap, GSL.HeapMb())
-    -- And a minute on, whether what was let go came back (the router's decision of 2026-12-06: in
-    -- his logs the heap fell at a let-go while the pool held, and came back only at the next
-    -- opening's collections).
-    zo_callLater(GSL.Guard("FinderLetGoMinute", function()
-        GSL.Log("finder: a minute after the Market's index was let go: the add-on pool at %s MB, the Lua heap %.1f MB",
-            GSL.PoolMb() and string.format("%.2f", GSL.PoolMb()) or "?", GSL.HeapMb())
-    end), 60000)
-    return "let go"
-end
 
----The index in hand. It is kept until a newer one takes its place: every surface that reads a
----price (the trader's results, a tooltip, an item's account, its listings) has the latest one
----built, however old, and never falls back to the averages for want of one (the owner,
----2026-12-07: "we should be keeping the latest version, no matter what. Whenever it's rebuilt,
----that just replaces what the older copy was"). Through 0.40.3 every caller let it go once a sale
----had come in and it was an hour old (JUDGED_FRESH_S, a rule of the old Deals readings carried
----over with 0.17.0), so a tooltip read a moment after a sale left the trader's results judging
----by the averages alone: Cultivated Cryptpods gold in the Market at +5.28K, no deal mark at the
----trader (his log of 2026-12-07; the same as his report of 2026-12-06 19:40 on 0.32.0).
----Only the Market's reading (Finder.Trade) asks whether it is out of date, with `forReading`:
----a newer deal rule, or six hours old. Then it is let go there and built anew at once, the old
----one dropped before the new one is built so the two never stand in the add-on pool together (the
----memory the owner keeps first). A sale come in is no reason to build anew: its item is put right
----in place at the Market's next reading (Finder.OnSaleAdded). Through 0.43 a sale come in an hour
----after the building let the whole index go at the next reading and built it from nothing, about
----10 MB of the add-on pool a time, one to two times a session (the review of 2026-12-07's
----afternoon, its finding 1); the items no sale came to keep their figures until the six hours.
----@param forReading boolean|nil the Market's reading: let an out-of-date index go so it is built anew
+---Tests only: the index a test built or set (Finder.BuildIndexForTests, Finder.SetIndexForTests). Release (b) holds no
+---index on any path of the add-on's own: nothing else sets it, so every reader reads the store (Readable).
 ---@return table|nil the index
-IndexHeld = function(forReading)
-    local held = index
-    if not held then
-        return nil
-    end
-    if not forReading then
-        return held
-    end
-    local age = GetTimeStamp() - held.at
-    if held.signature ~= IndexSignature(Deals.Rule()) or age > KEPT_MAX_AGE_S then
-        index, pendingUpdate, collectDue = nil, nil, true
-        return nil
-    end
-    return held
+IndexHeld = function()
+    return index
 end
 
 ---Whether the items of a name are gear, so that every kind of it is one item (FinderUtils.GearName).
@@ -1955,6 +1809,12 @@ local function IndexBuilder(rule, onProgress, update)
     local startedMs = GetGameTimeMilliseconds()
     local totalBlocks = math.max(1, TotalBlocks(ids))
     local cursor = QueryUtils.NewCursor(ids, now)
+    -- (`update.only`: the maintained Market store's round hands its batch's places as a test of a scan's block, so its
+    -- putting right reads only the blocks that hold one of them: every other listing is of another group, which the
+    -- scratch's sentinel passes over anyway. Through 0.54.0 a round of one group read every scan, 1.4 s of the add-on's
+    -- own work on his console: console-0540.md F1, console.log L26300-26305.)
+    local only = update and update.only or nil
+    cursor.only = only
     local me = GetDisplayName()
     local floorKeep = math.min(rule.threshold, rule.quick)
     local built = update and update.held or { n = 0, byText = {}, text = {}, est = {}, sales = {}, count = {}, units = {}, total = {}, lo = {}, soonest = {}, traders = {}, deal = {}, gone = {},
@@ -2037,8 +1897,17 @@ local function IndexBuilder(rule, onProgress, update)
         built.soonest, built.traders
     -- Putting right: the items it is for, emptied; `met` says which of them a listing was found of.
     local touched, met, touchedCount = update and update.touched or nil, update and {} or nil, 0
-    if touched then
-        for item in pairs(touched) do
+    -- (Emptied in steps, the first of the putting right's own, a look at the deadline every 100 items: a store round's
+    -- batch of 1,000 emptied as the builder was made was a step of 20 console ms on the bench: console-0540.md F1.)
+    local emptyKey, emptyDone = nil, touched == nil
+    local function EmptyTouched(deadlineMs)
+        local n = 0
+        while true do
+            local item = next(touched, emptyKey)
+            if item == nil then
+                break
+            end
+            emptyKey = item
             touchedCount = touchedCount + 1
             -- What its listings said it goes for is theirs: its average is back until they are read again.
             -- (Or it has none: a price its listings alone made is theirs as well.) Read before its
@@ -2056,6 +1925,13 @@ local function IndexBuilder(rule, onProgress, update)
             FinderUtils.NoRival(built, item)
             -- Gear is read as a building reads it: one kind's until a second is met.
             kinds[item], tscLow[item] = nil, nil
+            n = n + 1
+            if n >= 100 then
+                n = 0
+                if GetGameTimeMilliseconds() >= deadlineMs then
+                    return false
+                end
+            end
         end
         -- And its levels' figures (a few thousand slots in all, walked once a putting right).
         for _, slots in ipairs({ built.rankEst, built.rankTsc, built.rankBasis }) do
@@ -2065,6 +1941,8 @@ local function IndexBuilder(rule, onProgress, update)
                 end
             end
         end
+        emptyDone = true
+        return true
     end
     local fresh = {}    -- the items a deal was found for in this building: set against the other listings at its end
     local lastTrader = {}   -- while building: the trader an item was last seen at
@@ -2138,14 +2016,51 @@ local function IndexBuilder(rule, onProgress, update)
     -- reading every key (`built.goneAll`, once).
     local onlyKeys, goneAll = nil, built.goneAll
     built.goneAll = nil
-    if touched and update.sameScans and not goneAll and GSL.Gone and GSL.Gone.FiguresFresh and GSL.Gone.FiguresFresh() then
-        onlyKeys = {}
-        for itemText, item in pairs(byText) do
+    -- (A store round's putting right with only its keys' gone listings to read (`onlyKeys`) reads only the blocks of gone
+    -- records and folded lines that hold a place of those keys: every other gone listing is of another key, passed over
+    -- anyway. Made only where the item list's lookup is held, so finding a key's places walks nothing. console-0540.md F1.)
+    local goneOnly18, goneOnly15 = nil, nil
+    local goneKeyOf = nil   -- the gone walk's lookup of a place's key (below)
+    -- (Both made in steps after the items are emptied, a look at the deadline every 100 texts: a batch of 1,000 groups'
+    -- keys taken as the builder was made was a step of 17 console ms on the bench: console-0540.md F1.)
+    local keysWanted = touched and update.sameScans and not goneAll and GSL.Gone and GSL.Gone.FiguresFresh and GSL.Gone.FiguresFresh()
+    local keysDone, keysAt, keysMade = not keysWanted, nil, nil
+    local function MakeOnlyKeys(deadlineMs)
+        keysMade = keysMade or {}
+        local n = 0
+        while true do
+            local itemText, item = next(byText, keysAt)
+            if itemText == nil then
+                break
+            end
+            keysAt = itemText
             if touched[item] then
-                onlyKeys[string.match(itemText, "^[^;]*")] = true
+                keysMade[string.match(itemText, "^[^;]*")] = true
+            end
+            n = n + 1
+            if n >= 100 then
+                n = 0
+                if GetGameTimeMilliseconds() >= deadlineMs then
+                    return false
+                end
             end
         end
+        onlyKeys = keysMade
         built.cur.onlyKeys = onlyKeys
+        if GSL.Store.LookupHeld() then
+            -- (The gone walk's lookup becomes one of these keys' places alone: every other place answers false and
+            -- no key text is made for it. The walk begins after this, so the closures read this lookup.)
+            local places, m, keyOf = only and {} or nil, 0, GSL.GoneUtils.KeysOnly()
+            for key in pairs(onlyKeys) do
+                m = GSL.Store.KeyPlacesInto(key, tonumber(string.match(key, "^(%d+)")) or 0, keyOf, places, m)
+            end
+            if places then
+                goneOnly18, goneOnly15 = StoreUtils.PlacesTest(places, m, 18), StoreUtils.PlacesTest(places, m, 15)
+            end
+            goneKeyOf = keyOf
+        end
+        keysDone = true
+        return true
     end
     local scanKept = {}
     for _, traderId in ipairs(ids) do
@@ -2164,8 +2079,9 @@ local function IndexBuilder(rule, onProgress, update)
     local demand = GSL.Gone and GSL.Gone.Demand() or nil
     built.cur.watched = demand and demand.others or {}
     local since = now - GSL.GoneUtils.SALE_DAYS * 86400     -- (the goings the sold figure counts: GoneUtils.NewFigures')
-    -- (A going in the packed form names its item by place: its key is looked up once a place.)
-    local goneKeyOf = GSL.GoneUtils.KeyCache()
+    -- (A going in the packed form names its item by place: its key is looked up once a place. MakeOnlyKeys, above,
+    -- puts a lookup of its keys' places alone in its stead where it reads for those keys by the held lookup.)
+    goneKeyOf = GSL.GoneUtils.KeyCache()
     -- The listings gone are read a block at a time, the step's deadline read after each (tell.Gone, below: the
     -- building's first phase). Through 0.46.0 every trader's record and every folded line were read here, in the
     -- step that began the building: 19,400 of them at the owner's scale, about 50 ms on the Mac and 180 to 260 ms
@@ -2257,7 +2173,9 @@ local function IndexBuilder(rule, onProgress, update)
             if goneWalk.next then
                 local block, goneKeys = goneWalk.next()
                 if block then
-                    G.Each(block, TakeGone, goneKeys)
+                    if not (goneKeys and goneOnly18 and not goneOnly18(block)) then
+                        G.Each(block, TakeGone, goneKeys)
+                    end
                     if GetGameTimeMilliseconds() >= deadlineMs then
                         return false
                     end
@@ -2293,7 +2211,9 @@ local function IndexBuilder(rule, onProgress, update)
                 if goneWalk.block == 1 then
                     goneWalk.from, goneWalk.to = GSL.Gone.LineSpan(entry[1], entry[2], now)
                 end
-                G.EachLine(block, TakeLine)
+                if not (goneOnly15 and not goneOnly15(block)) then
+                    G.EachLine(block, TakeLine)
+                end
                 if GetGameTimeMilliseconds() >= deadlineMs then
                     return false
                 end
@@ -2317,12 +2237,30 @@ local function IndexBuilder(rule, onProgress, update)
         end
         if GSL.Gone and not onlyKeys then
             -- (GoneUtils.EndFigures' figures, by key: the middle of each key's prices, of every key with one.)
-            local figures = {}
-            for key, k in pairs(gk.no) do
+            -- (Fifty keys between two looks at the deadline: every key's in one step was 35 console ms on the bench, the
+            -- longest step of a store round that reads every scan's figures anew: console-0540.md F1.)
+            local figures = goneWalk.figures or {}
+            goneWalk.figures = figures
+            local key, n = goneWalk.figKey, 0
+            while true do
+                local k
+                key, k = next(gk.no, key)
+                if key == nil then
+                    break
+                end
                 if gk.head[k] then
                     figures[key] = G.Middle(ListOf(k))
                 end
+                n = n + 1
+                if n >= 50 then
+                    n = 0
+                    if GetGameTimeMilliseconds() >= deadlineMs then
+                        goneWalk.figKey = key
+                        return false
+                    end
+                end
             end
+            goneWalk.figures, goneWalk.figKey = nil, nil
             GSL.Gone.SetFigures(figures)
         end
         -- (2026-12-06, sales-first: and the prices themselves, by key, for the median of each item's known
@@ -2542,12 +2480,18 @@ local function IndexBuilder(rule, onProgress, update)
     local listedOf = FinderUtils.NewListedSet()
     local listedSkip = 0    -- the player's place among the sellers of the scan being counted
 
+    -- (built.cur.readRest, .readRestAt: a block read in part when the step's deadline came, and where its rest begins;
+    -- on `cur`, not two upvalues more: Read holds 57 of Lua 5.1's 60)
     local function Read(deadlineMs)
         if not pieceNames then
             pieceNames, pieceSignatures = PieceNames()
         end
         for _ = 1, BLOCKS_PER_FRAME do
-            local traderId, block = QueryUtils.NextBlock(cursor, Scan.Record)
+            -- (a block begun in the step before: the rest of it, the scan in hand unchanged)
+            local traderId, block = current, built.cur.readRest
+            if not block then
+                traderId, block = QueryUtils.NextBlock(cursor, Scan.Record)
+            end
             if not traderId then
                 return true
             end
@@ -2558,7 +2502,7 @@ local function IndexBuilder(rule, onProgress, update)
                 for position in pairs(itemOfShared) do
                     itemOfShared[position] = nil
                 end
-                state = { items = Scan.ItemsOf(record), estimateOf = Estimator(record, pieceNames, pieceSignatures, found, rule.fastSales, true, built.cur.goneP), skip = Scan.SellerPlace(record, me),
+                state = { items = Scan.ItemsOf(record), estimateOf = Estimator(record, pieceNames, pieceSignatures, found, rule.fastSales, true, built.cur.goneP, true), skip = Scan.SellerPlace(record, me),
                     itemOf = itemOfShared, at = record.at or 0, traffic = built.cur.traffic[traderId] }
             end
             -- One function a building for every block's sales, not one a block: it reads the scan in
@@ -2759,7 +2703,24 @@ local function IndexBuilder(rule, onProgress, update)
               end
               built.cur.readSale = readSale
             end
-            StoreUtils.EachSale(block, readSale, cursor.t0)
+            if update and cursor.t0 then
+                -- A putting right (the Market's, a store round's batch) looks at its deadline every 12 listings: a block of
+                -- 120 listings each met first in a batch (its estimate, its gear) was 20 to 35 console ms in one step on
+                -- the bench, the add-on's step budget 12 (console-0540.md F1). The rest of the block is read next step.
+                local at, last = built.cur.readRestAt or 1, #block - 14
+                while at <= last do
+                    local to = math.min(last, at + 11 * 15)
+                    StoreUtils.EachPackedRange(block, readSale, cursor.t0, at, to)
+                    at = to + 15
+                    if at <= last and GetGameTimeMilliseconds() >= deadlineMs then
+                        built.cur.readRest, built.cur.readRestAt = block, at
+                        return false
+                    end
+                end
+                built.cur.readRest, built.cur.readRestAt = nil, nil
+            else
+                StoreUtils.EachSale(block, readSale, cursor.t0)
+            end
             if GetGameTimeMilliseconds() >= deadlineMs then
                 break
             end
@@ -3148,7 +3109,7 @@ local function IndexBuilder(rule, onProgress, update)
             local pool = GSL.PoolMb()
             spent[part .. "Mb"], spent.pool = (pool and spent.pool) and pool - spent.pool or 0, pool or spent.pool
             if part == "count" then
-                GSL.Log("finder: index: its time: the scans read in %d ms, %d would-be deal(s) judged in %d ms, %s%s; the add-on pool %+.2f MB while the scans were read and %d name(s) asked about, %+.2f MB while %d would-be deal(s) were judged, %+.2f MB while the scans were read once more",
+                GSL.Log((update and "store: batch" or "finder: index") .. ": its time: the scans read in %d ms, %d would-be deal(s) judged in %d ms, %s%s; the add-on pool %+.2f MB while the scans were read and %d name(s) asked about, %+.2f MB while %d would-be deal(s) were judged, %+.2f MB while the scans were read once more",
                     spent.read or 0, judged, spent.judge or 0, tell.skipped and "the scans not read once more: nothing to count" or GSL.Fmt("the scans read once more for what the listings ask in %d ms", spent.count - (tell.rankMs or 0)),
                     (tell.ranked and GSL.Fmt("; and once more for the listing that leaves the most of %d item(s) (gear of several kinds, more than two listings under a price%s), in %d of %d scan(s), in %d ms", tell.ranked,
                         (tell.widened or 0) > 0 and GSL.Fmt("; %d for a deal mark by a price their listings made", tell.widened) or "", tell.rankScans or 0, #ids, tell.rankMs) or "")
@@ -3470,6 +3431,7 @@ local function IndexBuilder(rule, onProgress, update)
                 Crowded(item, nil)
             end
             countCursor, current = QueryUtils.NewCursor(ids, now), nil
+            countCursor.only = only
             phase = "count"
         end
         ---A deal found now, against the other listings of its item counted over every scan (a pass over `fresh`).
@@ -3613,6 +3575,7 @@ local function IndexBuilder(rule, onProgress, update)
                     local traderId = ids[pick.trader]
                     if not traderId then
                         rank.cursor, tell.rankScans, rank.pick = QueryUtils.NewCursor(pick.ids, now), #pick.ids, nil
+                        rank.cursor.only = only
                         break
                     end
                     local record = Scan.Record(traderId)
@@ -3625,6 +3588,11 @@ local function IndexBuilder(rule, onProgress, update)
                         local at = pick.at
                         if packed then
                             local block = record.blocks[math.floor((at - 1) / 120) + 1]
+                            if only and block and (at - 1) % 120 == 0 and not only(block) then
+                                -- (a block holding none of the round's places: passed over whole, `update.only` above)
+                                pick.at = math.min(count, pick.at + 119)
+                                block = nil
+                            end
                             at = block and StoreUtils.ReadDigits(block, (at - 1) % 120 * 15 + 1, 3) or 0
                         end
                         local item = byText[items[at] or ""]
@@ -3761,6 +3729,16 @@ local function IndexBuilder(rule, onProgress, update)
 
     tell.Gone = goneWalk.Run
     return function(deadlineMs)
+        if not emptyDone then
+            if not EmptyTouched(deadlineMs) then
+                return false
+            end
+        end
+        if not keysDone then
+            if not MakeOnlyKeys(deadlineMs) then
+                return false
+            end
+        end
         if phase == "gone" then
             if tell.Gone(deadlineMs) then
                 phase = "read"
@@ -3796,7 +3774,11 @@ local function IndexBuilder(rule, onProgress, update)
             return false
         elseif phase == "count" then
             for _ = 1, BLOCKS_PER_FRAME do
-                local traderId, block = QueryUtils.NextBlock(countCursor, Scan.Record)
+                -- (a block begun in the step before: the rest of it, the scan in hand unchanged)
+                local traderId, block = current, countCursor.rest
+                if not block then
+                    traderId, block = QueryUtils.NextBlock(countCursor, Scan.Record)
+                end
                 if not traderId then
                     -- (How many others there are, for the words beside a deal; Going has the last word on what it leaves.)
                     tell.ToTheEnd({ { over = fresh, list = true, each = tell.AgainstOthers } })
@@ -3847,7 +3829,25 @@ local function IndexBuilder(rule, onProgress, update)
                   end
                   built.cur.countSale = countSale
                 end
-                StoreUtils.EachSale(block, countSale, countCursor.t0)
+                if update and countCursor.t0 then
+                    -- A putting right (a store round's batch) looks at its deadline every 12 listings, as Read does: a
+                    -- block of 120 counted whole was a step of 14 to 16 console ms in a round of 6,000 groups on the bench
+                    -- (review-1 R6). The rest of the block is counted next step.
+                    local at, last = countCursor.restAt or 1, #block - 14
+                    while at <= last do
+                        local to = math.min(last, at + 11 * 15)
+                        StoreUtils.EachPackedRange(block, countSale, countCursor.t0, at, to)
+                        at = to + 15
+                        if at <= last and GetGameTimeMilliseconds() >= deadlineMs then
+                            countCursor.rest, countCursor.restAt = block, at
+                            tell.CountFar()
+                            return false
+                        end
+                    end
+                    countCursor.rest, countCursor.restAt = nil, nil
+                else
+                    StoreUtils.EachSale(block, countSale, countCursor.t0)
+                end
                 if GetGameTimeMilliseconds() >= deadlineMs then
                     break
                 end
@@ -3868,7 +3868,10 @@ local function IndexBuilder(rule, onProgress, update)
         if update then
             -- The figures of the whole, counted from the items: the items put right had theirs emptied.
             local all, dealsHeld = 0, 0
-            for item = 1, built.n do
+            -- (A store round's scratch holds a batch's groups of all of them: its whole's figures are nobody's, and the
+            -- walk of every item of it, through the scratch's zero-count stand-in, was a step of 40 console ms a batch:
+            -- console-0540.md F1.)
+            for item = 1, update.noTotals and 0 or built.n do
                 all = all + count[item]
             end
             for _ in pairs(built.deal) do
@@ -3876,7 +3879,7 @@ local function IndexBuilder(rule, onProgress, update)
             end
             built.listings, built.deals, built.scans, built.adjusted, built.left, built.met = all, dealsHeld, #ids, nil, nil, nil
             GSL.Count("indexUpdated")
-            GSL.Log("finder: index put right: %d of %d item(s), the items of the scans that left and came, read from %d scan(s): %d listing(s) of theirs; %d deal(s) among them (%d would-be judged, %d spared by what is known, %d not reached, %d no deal against %d or more cheaper listings), %d deal(s) in all; %d of them go for what their current listings ask, not their average; %d ms; %s; %d judging(s) wait for a view",
+            GSL.Log("store: batch worked: %d of %d item(s) of its scratch, the marked groups' items, read from %d scan(s): %d listing(s) of theirs; %d deal(s) among them (%d would-be judged, %d spared by what is known, %d not reached, %d no deal against %d or more cheaper listings), %d deal(s) in all; %d of them go for what their current listings ask, not their average; %d ms; %s; %d judging(s) wait for a view",
                 touchedCount, built.n, #ids, listings, deals - crowded, judged, at - judged + (tell.late or 0), built.unjudged, crowded, FinderUtils.CROWD, built.deals, lowered, GetGameTimeMilliseconds() - startedMs, GSL.MemText(), waiting)
             return true
         end
@@ -3895,8 +3898,8 @@ local function IndexBuilder(rule, onProgress, update)
             for _ in pairs(unbound) do
                 unjudged = unjudged + 1
             end
-            GSL.Log("finder: index: gear: %d name(s) hold %d kind(s) of theirs as one item each; the game was asked about %d name(s) for it; %d item(s) with no average had their cheapest listing kept for a kind met later; %s",
-                names, together, (GSL.diagnostics.counters.gearNamesAsked or 0) - asked, unjudged, GSL.MemText())
+            GSL.Log("finder: index: gear: %d name(s) hold %d kind(s) of theirs as one item each; the game was asked about %d name(s) for it, and about %d piece(s) whether a companion's (%d not, for want of room); %d item(s) with no average had their cheapest listing kept for a kind met later; %s",
+                names, together, (GSL.diagnostics.counters.gearNamesAsked or 0) - asked, found.asked or 0, found.notAsked or 0, unjudged, GSL.MemText())
         end
         return true
     end
@@ -3937,189 +3940,7 @@ local function TellIndexDeals(held, data)
     scanDeals = { text = text or (tostring(data.name) .. ": no deals."), at = now }
 end
 
----A scan ended and was kept: the index is put right for the items of the scans that left and
----came, as a job on the queue. Whatever asks the index after it (the table's reading) waits its
----turn behind it. A listing bought or found gone meanwhile has it begin again; a second scan
----ending, the scans forgotten or the add-on pool near its end have the index let go.
----@param held table the index
----@param data table Scan.Listen's "replaced": { guildId, old, dropped }
-QueueUpdate = function(held, data)
-    local state = { held = held, guildId = data.guildId, touched = {} }
-    -- The records that left are held until the job has read their item lists; and the scan the
-    -- new one was compared with (GoneActions), where that is another: its items are the ones
-    -- whose listings were just found gone.
-    local leaving = {}
-    if data.old then
-        leaving[#leaving + 1] = data.old
-    end
-    if data.base and data.base ~= data.old then
-        leaving[#leaving + 1] = data.base
-    end
-    for _, one in ipairs(data.dropped or {}) do
-        leaving[#leaving + 1] = one.record
-    end
-    pendingUpdate = state
-    GSL.Count("indexUpdatesQueued")
-    Query.Enqueue({
-        label = "the market's index",
-        busy = "Updating prices",       -- (the bar along the top edge's word: ProgressActions)
-        -- A scan's end began it (and not a listing bought or found: Finder.Trade): two
-        -- collections when it ends, always (QueryActions' Tidy; the user, 2026-12-06: "after
-        -- a scan ... the memory usage is definitely going way, way up. Something is definitely
-        -- not being released").
-        tidy = data.guildId ~= nil,
-        -- Those two collections are the scan's settling: their figures go on its line, and it runs none of its own.
-        Tidied = function(_job, pair)
-            if state.tell then
-                Scan.Settle(state.tell.name, state.tell.poolBegun, pair)
-            end
-        end,
-        Step = function(_job, deadlineMs)
-            if index ~= held or pendingUpdate ~= state then
-                return true     -- let go meanwhile
-            end
-            if state.restart or not state.step then
-                -- The items of the scans that left and of the one that came, and those a listing
-                -- was bought or found of since the index was last right. Begun again, the items
-                -- emptied before stay in.
-                local touched = state.touched
-                local function Take(record)
-                    -- (Either form: ScanUtils.EachItem reads a packed scan's items off its listings.)
-                    local texts = {}
-                    if record then
-                        ScanUtils.EachItem(record, function(_, itemText) texts[#texts + 1] = itemText end)
-                    end
-                    for _, itemText in ipairs(texts) do
-                        local item = held.byText[itemText]
-                        if not item then
-                            -- A kind the index has not met may be gear of a name it has: that item is read again with it.
-                            local gearKey = GearKeyOf(itemText)
-                            item = gearKey and held.byName[gearKey] or nil
-                        end
-                        if item then
-                            touched[item] = true
-                        end
-                    end
-                end
-                for _, record in ipairs(leaving) do
-                    Take(record)
-                end
-                Take(Scan.Record(state.guildId))
-                for item in pairs(held.adjusted or {}) do
-                    touched[item] = true
-                end
-                if state.restart then
-                    GSL.Count("indexUpdatesBegunAgain")
-                end
-                state.restart = false
-                -- (The items it is for stand half read until it ends; every other stands as it was, and an item's
-                -- price is read off it meanwhile: Finder.ItemPrice, Finder.TooltipLines. gsl-hitch.)
-                held.updating, held.touching = true, touched
-                -- (A table's reading that waits behind this job hands its progress over: Finder.Trade.)
-                state.step = IndexBuilder(Deals.Rule(), function(fraction)
-                    Query.Progress(fraction)    -- (for the bar along the top edge: ProgressActions)
-                    if state.onProgress then
-                        state.onProgress(fraction)
-                    end
-                end, { held = held, touched = touched,
-                    -- (No scan came or left: the scans are those the index was read from. p4-garbage, IndexBuilder's gone listings.)
-                    sameScans = state.guildId == nil and #leaving == 0,
-                    -- (With the Market during a scan on, the scanned store's would-be deals are judged now, for
-                    -- the end of the scan to tell them: P2. Gated by the alert of a scan's deals through 0.35.2; gsl-quiet.)
-                    askTrader = state.guildId and GSL.Fixed.scanMarket and state.guildId or nil })
-            end
-            local used = GSL.PoolMb()
-            used = used and used >= POOL_STOP_MB and StillNoRoom(state, used) or nil
-            if used then
-                GSL.Log("finder: the index let go while it was put right: the add-on pool is at %.1f MB", used)
-                DropIndex()
-                GSL.Query.Collect(1)
-                return true
-            end
-            return state.step(deadlineMs)
-        end,
-        Done = function(_job, dropped)
-            held.updating, held.touching = nil, nil
-            local whole = index == held and pendingUpdate == state and not dropped
-            if pendingUpdate == state then
-                pendingUpdate = nil
-            end
-            if not whole and index == held then
-                -- Stopped mid-way, its items stand half read: no index is better than a wrong one.
-                GSL.Log("finder: the index let go: its putting right did not end")
-                DropIndex()
-            end
-            if whole then
-                -- A trader's results judged while it was put right are judged by it now (review R1
-                -- of 0.33.0, blocker 2: their marks were lost until a new page came).
-                GSL.SafeCall("DealsJudgeAgain", Deals.JudgeAgain)
-            end
-            if state.tell then
-                if whole then
-                    TellIndexDeals(held, state.tell)
-                else
-                    TellScanDeals(state.tell)
-                end
-            end
-        end,
-    })
-end
 
----A building of the index the Market's reading began, whose screen closed before it ended (the
----Market backed out of, the trader left for the next one), is carried to its end on the queue,
----between frames, while the player walks: the owner, 2026-12-07, "during that scan, while the
----market is being rebuilt, I think I should be able to walk around and stuff like that. Hopefully
----it's not being canceled because I closed the screen". Through 0.40.4 it stood half built until
----the Market was opened again, and from 0.40.4 the index it was to replace had been let go as it
----began (IndexHeld(true)), so a trader's results judged by the averages meanwhile. The same work
----and the same limits as in the Market's reading: the pool's stop, a scan ending under it put
----right once built, the trader's results judged again. A reading of the Market opened meanwhile
----waits behind it on the queue and finds the index built; one that takes the building on
----itself (`mine.owner`) leaves this job nothing to do.
----@param mine table the building (`building`), as the Market's reading held it
-function Finder.FinishBuilding(mine)
-    if building ~= mine or type(mine.step) ~= "function" then
-        return
-    end
-    local state = {}
-    mine.owner = state
-    GSL.Count("indexBuildingsFinishedAway")
-    GSL.Log("finder: the Market was closed while the index was built: it is built to its end meanwhile")
-    Query.Enqueue({
-        label = "the market's index",
-        busy = "Building prices",       -- (the bar along the top edge's word: ProgressActions)
-        tidy = true,    -- (the heaviest job there is: two collections when it ends, as Finder.Trade's)
-        Step = function(_job, deadlineMs)
-            if building ~= mine or mine.owner ~= state then
-                return true     -- let go meanwhile, or a reading of the Market carries it on
-            end
-            local used = GSL.PoolMb()
-            used = used and used >= POOL_STOP_MB and StillNoRoom(mine, used) or nil
-            if used then
-                GSL.Log("finder: the index let go while it was built with the Market closed: the add-on pool is at %.1f MB", used)
-                DropIndex()
-                GSL.Query.Collect(1)
-                return true
-            end
-            if not mine.step(deadlineMs) then
-                return false
-            end
-            state.built = true
-            return true
-        end,
-        Done = function(_job, _dropped)
-            if not state.built or building ~= mine then
-                return
-            end
-            building = nil
-            if mine.ended and index then
-                -- A scan ended under it: put right for that scan, as Finder.Trade does at a building's end.
-                QueueUpdate(index, mine.ended)
-            end
-            GSL.SafeCall("DealsJudgeAgain", Deals.JudgeAgain)
-        end,
-    })
-end
 
 ---The listing that represents an item of the index on its row of the Market, the one that
 ---leaves the most (FinderUtils.Represent), and whether the deal rule calls it a deal.
@@ -4292,6 +4113,14 @@ local function TradeRow(held, item, rule, now)
     if gold and not deal then
         -- (Another listing than the one the index judged, and a deal by the same rule: RepOf.)
         deal = { margin = margin, price = price, stack = stack, trader = trader }
+    elseif deal and held.isStore then
+        -- (The store's view hands every reader one deal table, decoded again for the next group read (MarketStore.View):
+        -- a row keeps its own copy. Found in step 7: every row's gold was the last row read's.)
+        local own = {}
+        for k, v in pairs(deal) do
+            own[k] = v
+        end
+        deal = own
     end
     return { index = item, key = key, quality = quality, name = name, level = gearKey and RankOf(kind) or nil, profit = margin, percent = margin and DealsUtils.Return(margin, price) or nil, kinds = held.kinds[item], gear = held.kinds[item] and gearKey or nil,
         rep = each, repStack = stack, repAt = trader, loAt = held.loAt[item], loStack = held.loStack and held.loStack[item] or nil, count = held.count[item], units = held.units[item], total = held.total[item], lo = held.lo[item],
@@ -4310,7 +4139,7 @@ end
 ---@param itemText string an item's text in its scan
 ---@return table|nil row
 function Finder.ItemRow(itemText)
-    local held = index
+    local held = Finder.Readable()      -- (release (b): the store's view)
     local item = held and not held.updating and held.byText[itemText] or nil
     if not item or held.count[item] < 1 then
         return nil
@@ -4325,98 +4154,68 @@ function Finder.ItemRow(itemText)
     return row
 end
 
----The one table: the items listed in the scans kept, cut by kind, price, category and name, the
----best by an order. Read from the index, which is built first where it is not held.
----@param spec table { kinds: string[], prices: string[], categories: table<string, boolean>|nil, words: string[]|nil, seenWithin: integer|nil (seconds: only what was seen for sale that lately), sort: string (a member of TRADE_SORTS), down: boolean, limit: integer }
+---The one table: the items listed in the scans kept, cut by kind, price, category and name, the best by an order.
+---Release (b) (the design's 5.2): read from the maintained Market store (MarketStoreActions), whose records are kept by
+---its rounds item by item; today's index is no longer built. By the store's kept orders (MarketOrdersActions) where they
+---are checked and have no move waiting: the order walked from the end the reading asks, a few dozen groups a look at the
+---deadline, until `limit` rows are in. Else every record walked in steps, the best kept as the index's reading kept them.
+---James, 2026-12-08 about 02:52: "it's fine if the screen we're looking at while a scan is happening is updated lazily.
+---It's fine if data is slightly outdated." And of what he meant: "When I'd said lazy is ok I intended that each item can
+---lazily be determined rather than the entire scan". So a row's figures are its record's as its round last left them,
+---and the rows asked about for their judging are re-worked first (MarketStore.Rework), before the reading is made again.
+---(An index stands only where a test set one, Finder.SetIndexForTests: the readings are held to it there.)
+---@param spec table { kinds: string[], prices: string[], categories: table<string, boolean>|nil, words: string[]|nil, seenWithin: integer|nil (seconds: only what was seen for sale that lately), sort: string (a member of TRADE_SORTS), down: boolean, limit: integer, count: boolean|nil (every record walked, so `total` counts every match) }
 ---@param onProgress fun(fraction: number)|nil
----@param onDone fun(rows: table[], summary: table) summary: { scans, items, total (items that match), deals, built: boolean }
+---@param onDone fun(rows: table[], summary: table) summary: { scans, items, total (items that match among those walked), more (a kept order's walk stopped at its rows: more may match), deals, token }
 ---@return GuildSalesLedgerJob
 ---(`again`: the reading is one made again after the rows shown were asked about for their judging: P2.)
+local firstReading = nil    -- the first reading of the store this UI load: its pool figures, for its one line
 function Finder.Trade(spec, onProgress, onDone, again)
     local rule = Deals.Rule()
     local now = GetTimeStamp()
-    local held = IndexHeld(true)
-    -- The index is built in the job's first step, not here: the guilds' totals are read first
-    -- where there are none yet (their job is put ahead of this one), so the index is built
-    -- once, on them. Built at once after a UI load it was built twice, without them and then
-    -- with them, and the second building took the add-on pool to 89.7 of 100 MB, where the
-    -- game switched every add-on off (the user's logs, 2026-12-05).
-    local needIndex = held == nil
-    -- Built while TSC Price Fetcher's table was still read, and the table is ready now: every item
-    -- is taken in as a listing bought takes its item in, and put right by the same job (the price
-    -- rework's open item 5, 2026-12-06: before this, such an index kept prices made without TSC's
-    -- figure until it was built anew, though TSC was on).
-    local tscReady = held and held.tscLoading and not TscLoading()
-    if tscReady then
-        held.tscLoading, held.left = nil, true
-        for item = 1, held.n do
-            Adjusted(held, item)
+    local MS, MO = GSL.MarketStore, GSL.MarketOrders
+    local fromIndex = index ~= nil
+    if not fromIndex and not again and MS then
+        -- (the design's 4.4: the rows shown at once from the records as they stand; every group re-worked by the pass.
+        -- Guarded as every call into the store is: a throw sets it aside, MarketStore.Call)
+        local okDue, due = pcall(MS.PassDue, now)
+        if not okDue then
+            MS.SetAside("PassDue", due)
+        elseif due then
+            MS.Call("WholePass", MS.WholePass, MS.Accepted() and GSL.Fmt("the Market's first reading %s after the last pass", QueryUtils.Span(now - (MS.Saved().at or 0)))
+                or "the deal rule or the averages differ from the records'")
         end
     end
-    if held and held.left and not pendingUpdate and not building then
-        -- A listing left a scan or came into one since the index was last right (bought, or a
-        -- search no longer found it, or found one more): the items touched since are read
-        -- again first, as a job ahead of this one.
-        GSL.Log("finder: the index is put right before the Market is read: %s", tscReady and "TSC Price Fetcher's table was still loading when it was built"
-            or again and GSL.Fmt("%d row(s) to show waited for their judging and the game was asked about them (reading %d of at most %d)", again.asked, again.round, JUDGE.rounds + 1)
-            or "a listing left a scan or came into one, or a sale came in, since")
-        QueueUpdate(held, {})
-    end
-    -- Where the index is being put right ahead of this reading, how far that is is how far this is.
-    -- (Handed back when this reading is dropped: the putting right runs on, and would tell a
-    -- screen that has moved on how far it is, a frame at a time.)
-    -- (And how far this reading has said it is never falls: a putting right begun again, or an
-    -- index let go under a reading that waited on it, starts from nothing, and the bar would
-    -- run back from a half to an eighth. It stands until the second catches up. Found in
-    -- review, 2026-12-06.)
-    local waited, waitedOn = false, nil
     local job
     local told = again and again.told or 0     -- (a reading made again goes on from how far the one before said it was)
-    local buildProgress = onProgress and function(fraction)
-        if not (job and job.cancelled) then
-            told = math.max(told, SHARE_BUILD * fraction)
-            onProgress(told)
-        end
-    end or nil
-    if pendingUpdate and onProgress then
-        waited, waitedOn = true, pendingUpdate
-        pendingUpdate.onProgress = buildProgress
-    end
-    local builder, builtNow, blocked = nil, false, nil
-    local mine = nil    -- the building this job carries on: let go meanwhile, what it built is of the scans as they were
-    if needIndex then
-        Query.RefreshStatsIfOld("the market")
-    end
+    -- When the screen asked, and how long its reading stood in the queue before its first step (review-9 F1, W4: a
+    -- reading behind another job waited, and no line said so: a job's busy line counts from its first step). Carried
+    -- through every reading this one is carried on by.
+    local timing = again and again.timing or { askedMs = GetGameTimeMilliseconds(), waitedMs = nil }
     local ask = TradeAsk(spec, rule)
     local wanted, anyKind, minTier, prices = ask.wanted, ask.anyKind, ask.minTier, ask.prices
     local categories, notCategories, patterns = ask.categories, ask.notCategories, ask.patterns
-    local valueOf = TRADE_VALUE[spec.sort] or TRADE_VALUE.margin
+    local sortName = TRADE_VALUE[spec.sort] and spec.sort or "margin"
+    local valueOf = TRADE_VALUE[sortName]
     local down = spec.down ~= false
     local limit = spec.limit or 1000
     local at, total = 0, 0
-    -- (A reading made again takes the lists of the one before it, emptied, rather than make its own:
-    -- two tables of up to `want` items a round, p4-garbage 2026-12-06.)
-    local ids, scores, floor = again and again.ids or {}, again and again.scores or {}, nil
-    -- With categories ticked, an item's category is asked of the game only where the item would be
-    -- among the rows (the owner, 2026-12-06 19:00: "Whenever I turn off all the filters, it tends to
-    -- consume a ton of memory, so there needs to be some way of handling that and cases like it").
-    -- Until then every item that came as far as the categories was asked: with no kind ticked that
-    -- was every item, a first question each of 14,000 that cost about 11 MB of add-on pool no
-    -- collection gives back (his log, 0.31.0 and 0.31.1: +11.7 and +11.4 MB). The pass picks the best
-    -- `want` of the items whose category is in or not yet known; the best of them are asked in order
-    -- until `limit` are in; where the pick was full and too few were in, it is made again, four
-    -- times as wide. The rows are the same rows in the same order; an item never asked is counted
-    -- apart (`unasked`), and the screen says how many.
-    -- One reading asks at most ASKS_MOST categories (about 1.2 MB of pool at 0.8 KB each, inside the
-    -- 2 MB a reading checks there is room for, ROWS_ROOM_MB, with the rows' own 0.75): a narrow
-    -- category ticked in (gear, one item in twenty) asked about 6,000 to find its 300, about 4.8 MB.
-    -- Past it the rows are those found so far, still the first of the full rows in order, and the
-    -- rest are counted apart like any item never asked; the next reading asks on from there.
+    local ids, scores, floor = {}, {}, nil
+    -- With categories ticked, an item's category is asked of the game only where the item would be among the rows (the
+    -- owner, 2026-12-06 19:00: "Whenever I turn off all the filters, it tends to consume a ton of memory, so there needs
+    -- to be some way of handling that and cases like it"): a first question about an item costs add-on pool no
+    -- collection gives back. One reading asks at most ASKS_MOST; past it the rows are those found so far, still the
+    -- first of the full rows in order, and the rest are counted apart (`unasked`). The answers are kept by group number
+    -- on the store's view (`held.category`) until a renumbering, as the index kept them on itself.
     local cut = categories ~= nil or notCategories ~= nil
     local ASKS_MOST = 1500
+    -- Items between two looks at the deadline. A record's figures are decoded as they are read, a store item about
+    -- 0.6 console ms (hitch_bench, est.): at 25 a look, 388 of a reading's 413 steps ran past their 12 ms.
+    local LOOK = fromIndex and 200 or 8
     local want, unasked, walked, asked = limit, 0, 0, 0
-    local unjudged, letGo = 0, false     -- items let through whose judging waits for a view; the reading this one was made again for was dropped
-    -- The better of two items in the order asked for; an item with no figure comes after every one with.
+    local unjudged, letGo, more = 0, false, false
+    local held, nextG, blocked, gateTries = nil, nil, nil, 0
+    local numbering = nil       -- the store's numbering the reading's groups are of (MarketStore.Token)
     local function Better(a, b)
         local va, vb = scores[a], scores[b]
         if va ~= vb then
@@ -4439,12 +4238,11 @@ function Finder.Trade(spec, onProgress, onDone, again)
         floor = #ids >= want and ids[#ids] or nil
     end
     ---@return boolean|nil whether the item's category is let through; nil where it is not known and not to be asked
-    local function CategoryIn(item, ask)
-        -- Asked of the game, an item at a time, and kept on the index for its next reading.
+    local function CategoryIn(item, askIt)
         held.category = held.category or {}
         local category = held.category[item]
         if not category then
-            if not ask then
+            if not askIt then
                 return nil
             end
             local link = StoreUtils.LinkOfKey((StoreUtils.ReadItem(held.text[item])))
@@ -4453,8 +4251,8 @@ function Finder.Trade(spec, onProgress, onDone, again)
         end
         return not ((categories and not categories[category]) or (notCategories and notCategories[category]))
     end
-    -- The pass is over. With categories ticked, the best picked are asked in order until `limit`
-    -- are in (a few a frame); true where the rows are known, false where it goes on.
+    -- The walk of every record is over. With categories ticked, the best picked are asked in order until `limit` are in
+    -- (a few a frame); true where the rows are known, false where it goes on.
     local function Ended(deadlineMs)
         if not cut then
             return true
@@ -4511,9 +4309,7 @@ function Finder.Trade(spec, onProgress, onDone, again)
         local estimate, sold = held.est[item], held.sales[item]
         if anyKind then
             -- A deal on something not known to sell as fast as asked for (the Deals: sells at least setting) is none.
-            -- Before 0.24.0 an item of any kind ticked was let through; now it is of every kind ticked in.
             -- (Or a would-be deal whose judging waits for a view: let through, and judged where its row is shown. P2.)
-            -- (And one the bound left unjudged: judged where its row is shown, as a waiting one. The merge of 0.33.7.)
             if wanted.deal and not ((DealOf(held, item) ~= nil or FinderUtils.Unjudged(held, item)) and (minTier == 0 or DealsUtils.Tier(held.pace and held.pace[item], now) >= minTier)) then
                 return false
             end
@@ -4531,13 +4327,21 @@ function Finder.Trade(spec, onProgress, onDone, again)
                 return false
             end
         end
-        -- (The categories are not here: CategoryIn, asked of the items that would be among the rows.)
         return true
+    end
+    local function Told(fraction)
+        if onProgress then
+            told = math.max(told, fraction)
+            onProgress(told)
+        end
     end
     job = Query.Enqueue({
         label = "the market's table",
         urgent = onProgress ~= nil,     -- the screen waits on it (QueryActions)
         Step = function(_job, deadlineMs)
+            if not timing.waitedMs then
+                timing.waitedMs = GetGameTimeMilliseconds() - timing.askedMs
+            end
             if again and again.root.cancelled then
                 letGo = true    -- the reading this one carries on was dropped by its screen
                 return true
@@ -4546,88 +4350,138 @@ function Finder.Trade(spec, onProgress, onDone, again)
                 _job.unbuilt = true     -- its reading threw twice in a row: nothing is tried until a scan changes (Finder.BuildThrew)
                 return true
             end
-            if not builder and not blocked and (needIndex or at == 0) then
-                -- Room in the add-on pool first: for the index where it is to be built, else for the rows.
-                -- The index in hand is asked for again: a job ahead of this one may have let it go.
-                held = IndexHeld(true)
-                needIndex = held == nil
-                if needIndex and collectDue and not building then
-                    -- An index was let go and the collector has not come for it: before another is built on top.
-                    local before, startedMs, heapBefore = GSL.PoolMb(), GetGameTimeMilliseconds(), GSL.HeapMb()
-                    GSL.Query.Collect(2)
-                    collectDue = false
-                    GSL.Count("collectionsBeforeIndex")
-                    -- (And the Lua heap before and after: the router's decision of 2026-12-06.)
-                    GSL.Log("finder: an index was let go before this one: the add-on pool was at %s MB, %s after two collections of %d ms together; the Lua heap %.1f MB before, %.1f after", before and string.format("%.2f", before) or "?",
-                        GSL.PoolMb() and string.format("%.2f", GSL.PoolMb()) or "?", GetGameTimeMilliseconds() - startedMs, heapBefore, GSL.HeapMb())
-                end
-                blocked = Finder.NoRoom(needIndex and INDEX_ROOM_MB or ROWS_ROOM_MB)
-                if not blocked and needIndex then
-                    local signature = IndexSignature(rule)
-                    if not (building and building.signature == signature) then
-                        building = { signature = signature }
-                        building.step = IndexBuilder(rule, function(fraction)
-                            Query.Progress(fraction)    -- (whichever job steps it: this reading, or Finder.FinishBuilding's)
-                            if building and building.onProgress then
-                                building.onProgress(fraction)
-                            end
-                        end)
-                    else
-                        GSL.Count("indexBuildingCarriedOn")
+            if held == nil then
+                if not fromIndex then
+                    -- (the store's entry guarded, as the readers' is: a throw sets it aside for the UI load in one line)
+                    local okR, readable = pcall(MS and MS.Readable or function() return false end)
+                    if not okR then
+                        MS.SetAside("the Market's reading", readable)
+                        readable = false
                     end
-                    building.onProgress = buildProgress
-                    builder, builtNow, mine = building.step, true, building
-                    _job.busy = "Building prices"     -- (the bar along the top edge's word: ProgressActions)
-                    building.owner = _job       -- (a building carried to its end with the Market closed leaves it to this reading: Finder.FinishBuilding)
+                    if not readable then
+                        -- No record while scans are kept: the store is made from them now, the reading made again when
+                        -- that round ends (as the first reading built the index through 0.54.0); else the screen says why.
+                        local root = again and again.root or job
+                        if not (again and again.made) and MS and MS.MakeNow(function()
+                            if not root.cancelled then
+                                Finder.Trade(spec, onProgress, onDone, { root = root, round = again and again.round or 1, asked = 0, told = told, made = true, timing = timing })
+                            end
+                        end, onProgress and function(fraction)
+                            if not root.cancelled then
+                                Told(SHARE_BUILD * fraction)     -- (the making, as the index's building had, the most of the bar)
+                            end
+                        end) then
+                            letGo = true
+                            return true
+                        end
+                        held = false        -- no records (being made, or the store set aside)
+                        return true
+                    end
                 end
-            end
-            if blocked then
-                return true
-            end
-            if builder then
-                local used = GSL.PoolMb()
-                used = used and used >= POOL_STOP_MB and StillNoRoom(building or {}, used) or nil
-                if used then
-                    -- The building took more than was reckoned with: let go of it rather than of every add-on.
-                    builder, blocked = nil, used
-                    DropIndex()
+                -- Room in the add-on pool for the rows first: one collection a step at most before a refusal (never two
+                -- in one frame: console-0540.md F1).
+                blocked = Finder.NoRoom(ROWS_ROOM_MB, true)
+                if blocked and gateTries < 2 then
+                    gateTries, blocked = gateTries + 1, nil
                     GSL.Query.Collect(1)
-                    return true
-                end
-                if not builder(deadlineMs) then
                     return false
                 end
-                -- The builder has made what it built the index. Where the building was let go
-                -- while it ran (a scan ended: its job is stepped on unless the screen drops it),
-                -- that index lacks the scan that came and must not stand: these rows are read
-                -- from it, and the next asking builds anew. (Found in review, 2026-12-05: with
-                -- scans put right in place, such an index would have stood for hours.)
-                builder, held, needIndex = nil, index, false
-                -- The heaviest job there is has ended in this one: the queue collects twice when this
-                -- reading ends (Query's Tidy), so what the building made since the pacing's last
-                -- collection, up to its 2 MB margin, does not stand under the table (the lean-memory work).
-                _job.tidy = true
-                if building == mine then
-                    building = nil
-                    if mine.ended and index == held then
-                        -- A scan ended under it: put right for that scan, behind this reading in the queue (OnScans).
-                        QueueUpdate(held, mine.ended)
-                    end
-                    -- A trader's results judged while there was no index are judged by it now (Deals.JudgeAgain).
-                    GSL.SafeCall("DealsJudgeAgain", Deals.JudgeAgain)
+                if blocked then
+                    return true
+                end
+                if fromIndex then
+                    held = index
                 else
-                    GSL.Count("indexBuiltStale")
-                    GSL.Log("finder: the index just built is let go: a scan ended while it was built")
-                    if index == held then
-                        index, collectDue = nil, true
+                    local okV, v = pcall(MS.ViewOf)
+                    if not okV then
+                        MS.SetAside("the Market's reading", v)
+                        held = false
+                        return true
+                    end
+                    held = v
+                    held.scans = #Finder.TraderIds()
+                    numbering = MS.Token()
+                    local O = not spec.count and MO and MO.Usable() or nil
+                    nextG = O and MO.Cursor(O, sortName, down) or nil
+                    if not firstReading then
+                        firstReading = { before = GSL.PoolMb(), root = again and again.root or job }
                     end
                 end
             end
-            for _ = 1, TRADE_PER_FRAME do
+            -- (the first reading's highest pool, over every reading it is carried on by: made again after a judging at
+            -- view, or after the store was made for it)
+            if firstReading and not firstReading.said and firstReading.root == (again and again.root or job) then
+                local pool = GSL.PoolMb()
+                if pool and (not firstReading.most or pool > firstReading.most) then
+                    firstReading.most = pool
+                end
+            end
+            if numbering and MS.Token() ~= numbering then
+                -- The groups were numbered again, or every scan forgotten, between two steps of this reading (an event's
+                -- own frame, outside the queue): its group numbers mean nothing in the store as it stands now, so it is
+                -- made again from the first record (review-7b W4: its rows were labelled with the new numbering's token).
+                GSL.Count("marketReadAgainRenumbered")
+                want, at, total, unasked, walked, asked, unjudged, more = limit, 0, 0, 0, 0, 0, 0, false
+                ids, scores, floor = {}, {}, nil
+                held, nextG, numbering = nil, nil, nil
+                return false
+            end
+            if nextG then
+                -- By the kept order: the groups come in the reading's order, so the first `limit` let through are the rows.
+                local k = 0
+                while #ids < limit do
+                    local g, gone = nextG()
+                    if g == nil then
+                        if gone then
+                            -- The kept orders were moved or dropped under this reading (review-7b C2): what it has
+                            -- gathered is let go and every record walked instead, as a reading with no order to walk.
+                            GSL.Count("marketOrdersGoneMidReading")
+                            want, at, total, unasked, walked, unjudged = limit, 0, 0, 0, 0, 0
+                            ids, scores, floor = {}, {}, nil
+                            nextG = nil
+                            return false
+                        end
+                        return true
+                    end
+                    k = k + 1
+                    if g then
+                        walked = walked + 1
+                    end
+                    -- (g false: a run of equal figures still being gathered, Orders.Cursor: no group yet, the deadline looked at)
+                    if g and Matches(g) then
+                        local inCut = true
+                        if cut then
+                            local known = held.category and held.category[g] ~= nil
+                            if known or asked < ASKS_MOST then
+                                inCut = CategoryIn(g, true)
+                                asked = asked + (known and 0 or 1)
+                            else
+                                inCut = nil
+                                unasked = unasked + 1
+                            end
+                        end
+                        if inCut then
+                            total = total + 1
+                            ids[#ids + 1] = g
+                            if FinderUtils.Unjudged(held, g) then
+                                unjudged = unjudged + 1
+                            end
+                        end
+                    end
+                    if (g == false or k % LOOK == 0) and GetGameTimeMilliseconds() >= deadlineMs then
+                        Told(math.min(0.99, #ids / math.max(1, limit)))
+                        return false
+                    end
+                end
+                more = true     -- stopped at its rows: more may match further on
+                return true
+            end
+            local k = 0
+            while true do
                 if at >= held.n then
                     return Ended(deadlineMs)
                 end
-                at = at + 1
+                at, k = at + 1, k + 1
                 local inCut = Matches(at) and (not cut or CategoryIn(at, false))
                 if inCut ~= false then
                     if inCut then
@@ -4648,125 +4502,200 @@ function Finder.Trade(spec, onProgress, onDone, again)
                         scores[at] = nil
                     end
                 end
-                if at % 200 == 0 then
-                    if GetGameTimeMilliseconds() >= deadlineMs then
-                        if onProgress then
-                            local cut = at / math.max(1, held.n)
-                            told = math.max(told, (builtNow or waited) and SHARE_BUILD + (1 - SHARE_BUILD) * cut or cut)
-                            onProgress(told)
-                        end
-                        break
-                    end
-                    -- With a category ticked every item that came that far is asked of the game,
-                    -- and a first question about an item costs add-on memory no collection gives
-                    -- back: twenty thousand of them are megabytes. Stopped short of the end.
-                    -- (Through 0.32.0's 2026-12-06 change; the pass now asks nothing and the walk
-                    -- at its end asks at most ASKS_MOST. The stop stands as it was.)
-                    local used = (categories or notCategories) and GSL.PoolMb() or nil
-                    if used and used >= POOL_STOP_MB then
-                        blocked = used
-                        return true
-                    end
+                if k % LOOK == 0 and GetGameTimeMilliseconds() >= deadlineMs then
+                    Told((again and again.made and SHARE_BUILD or 0) + (1 - (again and again.made and SHARE_BUILD or 0)) * at / math.max(1, held.n))
+                    return false
                 end
             end
-            return at >= held.n and Ended(deadlineMs)
         end,
         Done = function(_job, dropped)
             tradeJobs[job] = nil
             if (dropped and _job.error and not _job.cancelled and not letGo) or _job.unbuilt then
-                -- A step threw (or threw twice before: Finder.BuildThrew): what it built is let go whole and
-                -- the reading made once more from the first item, or the table told in one line.
+                -- A step threw (or threw twice before: Finder.BuildThrew): the reading made once more from the first
+                -- item, or the table told in one line.
                 local text = _job.unbuilt and Finder.Unbuilt() or Finder.BuildThrew(_job.error)
                 if text then
                     onDone({}, { scans = #Finder.TraderIds(), items = 0, total = 0, deals = 0, listings = 0, unbuilt = text })
                 else
-                    Finder.Trade(spec, onProgress, onDone, { root = again and again.root or job, round = again and again.round or 1, asked = 0, told = told })
+                    Finder.Trade(spec, onProgress, onDone, { root = again and again.root or job, round = again and again.round or 1, asked = 0, told = told, timing = timing })
                 end
                 return
             end
             if dropped or letGo then
-                if waitedOn and waitedOn.onProgress == buildProgress then
-                    waitedOn.onProgress = nil
-                end
-                if mine and mine.onProgress == buildProgress then
-                    mine.onProgress = nil
-                end
-                -- Its screen closed with the index half built by this reading: built to its end meanwhile.
-                if builder and mine and mine.owner == _job then
-                    Finder.FinishBuilding(mine)
-                end
                 return
             end
             if blocked then
                 GSL.Count("marketNoRoom")
-                GSL.Log("finder: market: not read: the add-on pool is at %.1f MB, and %s needs about %d MB under the %d the game switches every add-on off at; %s", blocked,
-                    needIndex and "reading the scans" or "a table of rows", needIndex and INDEX_ROOM_MB or ROWS_ROOM_MB, POOL_OFF_MB, GSL.MemText())
+                GSL.Log("finder: market: not read: the add-on pool is at %.1f MB, and a table of rows needs about %d MB under the %d the game switches every add-on off at; %s", blocked,
+                    ROWS_ROOM_MB, POOL_OFF_MB, GSL.MemText())
                 onDone({}, { scans = #Finder.TraderIds(), items = 0, total = 0, deals = 0, listings = 0, noRoom = FinderUtils.NoRoomText(blocked, POOL_OFF_MB) })
                 return
             end
+            if held == false then
+                -- No record to read: the store is being made from the scans by its rounds (MarketStore.MakeWanted), or it
+                -- was set aside for this UI load after a fault; the screen says so rather than show an empty Market.
+                local refusedMb = MS and not MS.Aside() and MS.MakeWanted() and MS.RefusedMb()
+                if refusedMb then
+                    -- (its round was refused room in the add-on pool: the screen says so, as the index's building did)
+                    GSL.Count("marketNoRoom")
+                    GSL.Log("finder: market: not read: the add-on pool is at %.1f MB, and making the store's records from the scans needs about 13 MB under the %d the game switches every add-on off at; %s", refusedMb, POOL_OFF_MB, GSL.MemText())
+                    onDone({}, { scans = #Finder.TraderIds(), items = 0, total = 0, deals = 0, listings = 0, noRoom = FinderUtils.NoRoomText(refusedMb, POOL_OFF_MB) })
+                    return
+                end
+                local why = MS and not MS.Aside() and MS.MakeWanted()
+                GSL.Log("finder: market: not read: %s", why and ("the store's records are being made (" .. why .. ")")
+                    or (MS and MS.Aside() and ("the store was put out of use after a fault (" .. tostring(MS.Aside()) .. ") and is not read this session; it is made again from the scans at the next login"))
+                    or "the store holds no records")
+                onDone({}, { scans = #Finder.TraderIds(), items = 0, total = 0, deals = 0, listings = 0,
+                    unbuilt = (why and "Prices are being worked out from your scans; the Market shows them in a minute or two.")
+                        or (MS and MS.Aside() and "Prices can't be read this session after a fault (it is in the log); they are worked out again at your next login.") or nil })
+                return
+            end
             Finder.failed = nil     -- (a reading that ended: the throws are no longer in a row)
-            local doneMs = GetGameTimeMilliseconds()
-            Settle()
-            -- The rows shown whose judging waits for a view (P2, at JUDGE): the game is asked about
-            -- them now, they are put right ahead of the reading made again (their judgings ask
-            -- nothing then), and this reading hands no rows on. Past JUDGE.rounds the rows stand as
-            -- they are and the count says how many wait.
+            if not nextG then
+                Settle()
+            end
+            -- The rows shown whose judging waits for a view (P2, at JUDGE): the game is asked about them now, their groups
+            -- re-worked by the store first (their judgings ask nothing then), and this reading hands no rows on. Past
+            -- JUDGE.rounds the rows stand as they are and the count says how many wait.
             local round = again and again.round or 1
-            if unjudged > 0 and round <= JUDGE.rounds then
-                local askedNow = 0
+            -- (release (b): a row whose group an event marked is re-worked before it is shown, with those waiting for their
+            -- judging: "what is on screen is re-worked first, the rest in small background pieces" (James's "each item can
+            -- lazily be determined rather than the entire scan", 2026-12-08))
+            local marked = 0
+            -- (a whole pass marks every group: its marks are no event's, and the rows stand as they are while it runs, the
+            -- design's 4.4; re-working every row of every reading meanwhile was review-7b W3. The groups an event marked
+            -- since the pass began are still told apart, MarketStore.IsMarked, and re-worked first: review-9 F2, a
+            -- listing bought or found gone during the pass kept its row and its deal.)
+            local eventMarks = not fromIndex
+            if eventMarks then
                 for _, item in ipairs(ids) do
-                    -- (An item the bound left unjudged has no listing's key noted: its putting right
-                    -- judges it, or notes it as waiting where that would ask. The merge of 0.33.7.)
+                    if MS.IsMarked(item) then
+                        marked = marked + 1
+                    end
+                end
+            end
+            if (unjudged > 0 or marked > 0) and round <= JUDGE.rounds then
+                local askedNow, groups = 0, {}
+                for _, item in ipairs(ids) do
                     local key = held.wait[item]
-                    if askedNow < JUDGE.asks and FinderUtils.Unjudged(held, item) then
+                    if askedNow < JUDGE.asks and eventMarks and MS.IsMarked(item) and not FinderUtils.Unjudged(held, item) then
+                        groups[item] = true
+                        askedNow = askedNow + 1
+                    elseif askedNow < JUDGE.asks and FinderUtils.Unjudged(held, item) then
                         key = key or KeyLeftToAsk(held, item)
                         if key then
                             AskToJudge(key)
                         end
-                        Adjusted(held, item)
+                        if fromIndex then
+                            Adjusted(held, item)
+                        else
+                            groups[item] = true
+                        end
                         askedNow = askedNow + 1
                     end
                 end
                 if askedNow > 0 then
-                    held.left = true
                     GSL.Count("marketJudgedAgain")
-                    for position = #ids, 1, -1 do
-                        ids[position] = nil
+                    local nextOne = { root = again and again.root or job, round = round + 1, asked = askedNow, told = told, timing = timing }
+                    if fromIndex then
+                        held.left = true
+                        Finder.Trade(spec, onProgress, onDone, nextOne)
+                    else
+                        GSL.Log("finder: market: %d row(s) to show wait for their judging or an event marked them: their records re-worked first (reading %d of at most %d)", askedNow, round, JUDGE.rounds + 1)
+                        MS.Rework(groups, function()
+                            if not (nextOne.root and nextOne.root.cancelled) then
+                                Finder.Trade(spec, onProgress, onDone, nextOne)
+                            end
+                        end)
                     end
-                    for item in pairs(scores) do
-                        scores[item] = nil
-                    end
-                    Finder.Trade(spec, onProgress, onDone, { root = again and again.root or job, round = round + 1, asked = askedNow, told = told, ids = ids, scores = scores })
                     return
                 end
             end
-            local rows = {}
-            for position, item in ipairs(ids) do
-                rows[position] = TradeRow(held, item, rule, now)
-            end
-            GSL.Log("finder: market: %d of %d item(s) shown (%d match%s) by %s%s%s%s; the index %s", #rows, held.n, total, unasked > 0 and GSL.Fmt(", %d more not asked their category", unasked) or "", tostring(spec.sort),
-                anyKind and (", " .. FinderUtils.KindsLabel(spec.kinds)) or "", spec.words and (" for \"" .. table.concat(spec.words, " ") .. "\"") or "",
-                (categories or notCategories) and ", of categories ticked" or "", builtNow and "was built for it" or GSL.Fmt("is %d s old", GetTimeStamp() - held.at))
-            if asked >= ASKS_MOST then
-                GSL.Log("finder: market: %d categories asked, the most one reading asks; %d item(s) wait for a narrower reading or another order", asked, unasked)
-            end
-            -- One frame's work, with the table waited on: said where it is long enough to be seen.
-            if GetGameTimeMilliseconds() - doneMs >= 50 then
-                GSL.Log("finder: market: its %d row(s) were ordered and made in %d ms, in one frame", #rows, GetGameTimeMilliseconds() - doneMs)
-            end
-            -- (`unjudged`: one figure, the would-be deals among the items this reading let through not
-            -- judged yet, those whose judging waits for a view and those the bound left (FinderUtils.Unjudged),
-            -- after the reading's own rounds. 0.33.7 handed on `held.unjudged`, the bound's alone over the
-            -- whole index; the merge of 0.34.0 into the lean-memory work, 0.35.0, made them one, since both are
-            -- let through the Deals tick and judged where a view shows their row. The Market's header says it
-            -- in 0.34.0's own words; the lean-memory work's Found-line words for it are left out, as they only
-            -- repeated it. The owner, 2026-12-06 about 23:20: "I don't really want any information up there.
-            -- You could put that information on the scans page", which a change after this merge does.)
-            onDone(rows, { scans = held.scans, items = held.n, total = total, unasked = unasked, unjudged = unjudged, deals = held.deals, listings = held.listings, token = held.token })
+            -- The rows are made in steps of a job of their own (release (b): a row's figures are decoded from its record as
+            -- they are read, about 0.4 console ms a row by hitch_bench, an estimate; made here in the reading's last
+            -- frame, 300 rows were a frame of about 120 ms at every sort and tick, where the index's rows took about 36).
+            local root = again and again.root or job
+            local rows, made, stale = {}, 0, false
+            local rowsJob
+            rowsJob = Query.Enqueue({
+                label = "the market's rows",
+                urgent = onProgress ~= nil,     -- the screen waits on it (QueryActions)
+                next = true,                    -- (ahead of whatever was queued behind the reading: QueryActions' Enqueue)
+                Step = function(_rowsJob, deadlineMs)
+                    if root.cancelled then
+                        return true
+                    end
+                    if numbering and MS.Token() ~= numbering then
+                        stale = true    -- (numbered again or emptied since the walk: its groups mean nothing now)
+                        return true
+                    end
+                    while made < #ids do
+                        made = made + 1
+                        rows[made] = TradeRow(held, ids[made], rule, now)
+                        if made % 8 == 0 and GetGameTimeMilliseconds() >= deadlineMs then
+                            return false
+                        end
+                    end
+                    return true
+                end,
+                Done = function(_rowsJob, dropped)
+                    tradeJobs[rowsJob] = nil
+                    if root.cancelled then
+                        return
+                    end
+                    if stale or (dropped and _rowsJob.error) then
+                        -- (a step threw, as the reading's own may: once more from the first item, or the table told)
+                        local text = (not stale) and Finder.BuildThrew(_rowsJob.error) or nil
+                        if text then
+                            onDone({}, { scans = #Finder.TraderIds(), items = 0, total = 0, deals = 0, listings = 0, unbuilt = text })
+                        else
+                            Finder.Trade(spec, onProgress, onDone, { root = root, round = again and again.round or 1, asked = 0, told = told, timing = timing })
+                        end
+                        return
+                    end
+                    if dropped then
+                        return
+                    end
+                    GSL.Log("finder: market: %d of %d item(s) shown (%d match%s%s) by %s%s%s%s; %s; shown %d ms after the screen asked, %d of them waiting in the queue behind other jobs, in reading %d", #rows, held.n, total, more and " so far" or "", unasked > 0 and GSL.Fmt(", %d more not asked their category", unasked) or "", tostring(spec.sort),
+                        anyKind and (", " .. FinderUtils.KindsLabel(spec.kinds)) or "", spec.words and (" for \"" .. table.concat(spec.words, " ") .. "\"") or "",
+                        (categories or notCategories) and ", of categories ticked" or "",
+                        fromIndex and GSL.Fmt("the index is %d s old", GetTimeStamp() - held.at)
+                            or GSL.Fmt("the store's records, %d walked %s", walked + at, nextG and ("by its kept order " .. sortName) or "one by one (no kept order to walk)"),
+                        GetGameTimeMilliseconds() - timing.askedMs, timing.waitedMs or 0, again and again.round or 1)
+                    if asked >= ASKS_MOST then
+                        GSL.Log("finder: market: %d categories asked, the most one reading asks; %d item(s) wait for a narrower reading or another order", asked, unasked)
+                    end
+                    if firstReading and firstReading.root == root and not firstReading.said then
+                        Finder.FirstReadingLine(firstReading.most)
+                    end
+                    onDone(rows, { scans = held.scans, items = held.n, total = total, more = more or nil, unasked = unasked, unjudged = unjudged, deals = held.deals, listings = held.listings,
+                        token = fromIndex and held.token or MS.Token() })
+                end,
+            })
+            tradeJobs[rowsJob] = true       -- (Finder.ReadingWaits: a store round ends at its batch boundary meanwhile)
         end,
     })
-    tradeJobs[job] = true       -- until its Done: the valve keeps the index a reading waits on (Finder.LetGoUnderPressure)
+    tradeJobs[job] = true       -- until its Done (Finder.ReadingWaits: a store round ends at its batch boundary meanwhile)
     return job
+end
+
+---The line after the first reading of the Market this UI load, to be set beside 0.54.0's on James's console (about 33 MB
+---at load, 54 to 55 at its highest, about 50 after: console-0540.md, 2026-12-08), and a minute on, the pool again. James,
+---2026-12-08: "Will our next release reduce memory by deleting the old data?"
+---@param most number|nil the highest pool the reading's steps read
+function Finder.FirstReadingLine(most)
+    firstReading.said = true
+    local MS = GSL.MarketStore
+    local load, now = MS and MS.PoolAtLoad(), GSL.PoolMb()
+    local function mb(v)
+        return v and string.format("%.2f", v) or "?"
+    end
+    GSL.Log("store: the Market's first reading this session, from the store: the add-on pool %s MB at this add-on's load event, %s as it began, %s at its highest during it, %s as its rows were shown (0.54.0 built its index here: about 33, 54-55 at its highest, about 50 after)",
+        mb(load), mb(firstReading.before), mb(most and now and math.max(most, now) or most or now), mb(now))
+    zo_callLater(GSL.Guard("FinderFirstReadingMinute", function()
+        GSL.Log("store: a minute after the Market's first reading: the add-on pool %s MB, the Lua heap %.1f MB", mb(GSL.PoolMb()), GSL.HeapMb())
+    end), 60000)
 end
 
 ---When the listing that represents a row of the Market runs out, whence its Age (after 0.33.3; the user,
@@ -4778,7 +4707,7 @@ end
 ---@param row table Finder.Trade's
 ---@return integer|nil expiry nil where not known
 function Finder.RepExpiry(row)
-    local held = index
+    local held = Finder.Readable()      -- (release (b): the store's view, as the row was read)
     if not (held and row.index and row.rep) then
         return nil
     end
@@ -4794,12 +4723,49 @@ end
 ---point B: "TSC Price: 1.2K (6 d, any kind)").
 ---@param item integer|nil the item's place in the index
 ---@return string|nil "generic", "apart"
-local function TscAsideAt(item)
-    local held = index
+local function TscAsideAt(item, held)
+    held = held or index
     if not (item and held and not held.updating and held.traders[item]) then
         return nil
     end
     return (select(6, FinderUtils.Basis(held.traders[item])))
+end
+
+---What the readers drawn as the cursor moves read: the index where one is held, else the maintained Market store's view
+---where it holds records (release (a'), the design's 5.1.2: tooltips and the trader's deal marks read the store only
+---while no index is held; James, 2026-12-08, of the two-step order: "Yea that sounds like a good plan"). An item the
+---store holds no record of counts no listing there, and its reader takes today's path with no index.
+---The store's entry is guarded (the second release gate's RC-A): a throw in MarketStore.Readable or MarketStore.ViewOf
+---sets the store aside for the UI load (one line) and the reader takes today's path with no index. pcall of a named
+---function makes nothing, so a read stays allocation-free; with an index held it is not reached.
+---@return table|nil
+local function StoreView(store)
+    return store.Readable() and store.ViewOf() or nil
+end
+local function Readable()
+    if index then
+        return index
+    end
+    local store = GSL.MarketStore
+    if not store then
+        return nil
+    end
+    local ok, v = pcall(StoreView, store)
+    if ok then
+        return v
+    end
+    store.SetAside("Readable", v)
+    return nil
+end
+
+-- Each reader that reads the store's view runs its body under pcall (the release gate's RC2): a fault the check at load
+-- did not catch sets the store aside for the UI load (MarketStore.SetAside: one line) and the reader answers by today's
+-- path with no index. With an index held nothing changes: the body runs as it stands, no pcall. pcall of a named
+-- function makes nothing, so a tooltip's read stays constant time and allocation-free.
+---@param label string
+---@param err any
+local function StoreFailed(label, err)
+    GSL.MarketStore.SetAside(label, err)
 end
 
 ---Whether TSC's figure is set aside for an item, for whoever judges a listing of it outside the Market
@@ -4807,13 +4773,29 @@ end
 ---by its key alone, which needs no sales (FinderUtils.TscGeneric). The merge of 0.35.0 into sales-first, point A.
 ---@param itemText string Finder.TextOfRow's
 ---@return string|nil "generic", "apart"
-function Finder.TscAsideOf(itemText)
-    local held = index
+---Whether TSC's figure is set aside for a scan's listing's item (Finder.Details), off the store's view as every reader reads it.
+local function TscAsideOfListing(record, row)
+    local held = Readable()
+    return TscAsideAt(held and record and row.item and held.byText[Scan.ItemsOf(record)[row.item] or ""] or nil, held)
+end
+local function TscAsideIn(held, itemText)
     local item = held and not held.updating and held.byText[itemText] or nil
-    if item then
-        return TscAsideAt(item)
+    if item and (not held.isStore or held.count[item] > 0) then
+        return TscAsideAt(item, held)
     end
     return FinderUtils.TscGeneric(itemText) and "generic" or nil
+end
+function Finder.TscAsideOf(itemText)
+    local held = Readable()
+    if held and held.isStore then
+        local ok, aside = pcall(TscAsideIn, held, itemText)
+        if ok then
+            return aside
+        end
+        StoreFailed("TscAsideOf", aside)
+        held = nil
+    end
+    return TscAsideIn(held, itemText)
 end
 
 ---What the screen says beside an item of the one table.
@@ -4833,11 +4815,16 @@ function Finder.TradeDetails(row, bare)
     -- below the fair price should be all lowest price, the seen time for that lowest price", "all the rest of
     -- the data should also be correct, like the trader and the location for the most profitable one", "the
     -- location on one line and the guild name on the next line"), which stand quoted there.
+    local tsc, tscWide = nil, nil
+    if link then
+        tsc, tscWide = GSL.Tooltip.TscShown(link)     -- (tscWide: a companion's piece's item-wide figure, said "(mismatch)": gsl-tsc)
+    end
     return FinderUtils.TradeDetails(row, {
         now = GetTimeStamp(),
         stack = row.repStack,   -- what as many as that listing is of go for, after what one does
-        tsc = link and GSL.Tooltip.TscShown(link) or nil,     -- (TSC's figure under the Price line: 2026-12-06, part H)
-        tscAside = TscAsideAt(row.index),     -- (and whether it takes no part: sales-first part 2)
+        tsc = tsc,     -- (TSC's figure under the Price line: 2026-12-06, part H)
+        -- (and whether it takes no part: sales-first part 2; release (b): off the store's view, as the tooltip reads it)
+        tscAside = (tscWide and GSL.TooltipUtils.MISMATCH) or TscAsideAt(row.index, Readable()),
         salesLines = (not bare) and link and { GSL.Tooltip.SellsLine(link) } or nil,     -- (one line, how often it sells: 2026-12-06, part D)
         bare = bare == true,
     })
@@ -4935,7 +4922,8 @@ function Finder.LiveRows(spec, live, from, token)
     if Finder.IndexToken() ~= token then
         return nil
     end
-    local held = token and index or nil
+    -- (release (b): the store's view, read as the Market's rows were: Readable)
+    local held = token and Readable() or nil
     local rows, rowOf, textOf = {}, {}, {}
     -- The item each listing is of; rows are made only of the items a listing after `from` is of
     -- (a page's worth, not every deal of the scan so far, a page at a time).
@@ -5091,16 +5079,70 @@ function Finder.LiveListings(target, live, rows, summary)
     return out, summaryNow
 end
 
----An item of the index goes by the text a scan keeps of it: its key, quality and name as a
----trader's row shows it (ScanActions' ItemName), made here the same way from a link.
+---How many listings the index holds of an item's text (0: none, or not held).
+local function HeldCount(held, text)
+    local item = held.byText[text]
+    return item and held.count[item] or 0
+end
+
+---THE ITEM RESOLVER's by-id half (Finder.TextOfLink): an item whose id alone says what it is and whose own text the
+---index holds no listing of is the entry held under that id with the same quality and name, whatever subtype and level
+---its link carries (the craft bag hands `id:0:0:0` for what the scans file under `id:31:1:0` or `id:308:50:0`: console.log
+---L32465-32474). Of several such entries, the one with the most listings kept: the scans file a listing under the text
+---of its own link, so that is the entry most of the item's figures stand under (Query.Positions sums every form's sales;
+---a price is one entry's). Nothing is made; a few comparisons in the id's places.
+---@return string text the held entry's text, or the item's own where none is held
+local function ByIdText(held, itemLink, text, keyLength, itemId)
+    if HeldCount(held, text) > 0 then
+        return text
+    end
+    -- (The id's places first: an item no scan holds under another form asks the game nothing, and leaves no answer.)
+    local place = Store.PlaceOfId(itemId, text, keyLength, nil)
+    if not place or not GSL.Item.IdSaysItem(itemLink) then
+        return text
+    end
+    local dict, best, most = Store.Dict(), text, 0
+    while place do
+        local other = dict[place]
+        local count = HeldCount(held, other)
+        if count > most then
+            best, most = other, count
+        end
+        place = Store.PlaceOfId(itemId, text, keyLength, place)
+    end
+    return best
+end
+
+---THE ITEM RESOLVER: the text of the item the ledger holds for a link, which every reader that turns a link into the
+---held item asks (a tooltip's lines and figures, a button press's Fair Price, the item's card, Create Listing, the
+---lookup's press and its seek). An item of the index goes by the text a scan keeps of it: its key, quality and name as a
+---trader's row shows it (ScanActions' ItemName), made here the same way from a link: the exact text first; where the
+---index holds no listing of it and the item's id alone says what it is (materials, reagents, furnishings, motifs, food:
+---Item.IdSaysItem), the entry held under that id with the same quality and name (ByIdText). An item whose identity needs
+---more than its id (a potion's effects, gear's trait and quality, a writ's task) is never matched by id.
+---Cost: on an exact hit one look in the index (the item list's few places of the id); on a miss one more, the game asked
+---the item's type (IdSaysItem), and for such an item the id's places compared by bytes. Nothing is made on either.
 ---@param itemLink string
 ---@return string|nil
 function Finder.TextOfLink(itemLink)
-    local key = StoreUtils.KeyOfLink(itemLink)
+    local key, itemId = StoreUtils.KeyOfLink(itemLink)
     if not key then
         return nil
     end
-    return StoreUtils.ItemText(key, GetItemLinkDisplayQuality(itemLink), zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(itemLink)))
+    local text = StoreUtils.ItemText(key, GetItemLinkDisplayQuality(itemLink), zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(itemLink)))
+    local held = Readable()
+    if not held then
+        return text
+    end
+    if held.isStore then
+        local ok, resolved = pcall(ByIdText, held, itemLink, text, #key, itemId)
+        if ok then
+            return resolved
+        end
+        StoreFailed("TextOfLink", resolved)
+        return text
+    end
+    return ByIdText(held, itemLink, text, #key, itemId)
 end
 
 ---The same text of a row of a trader's results, off the row itself: its quality and its name are
@@ -5123,7 +5165,7 @@ end
 ---@param itemLink string
 ---@return string|nil gear FinderUtils.GearKey's
 function Finder.GearOfLink(itemLink)
-    local held = IndexHeld()
+    local held = Readable()
     local text = held and Finder.TextOfLink(itemLink) or nil
     local gearKey = text and GearKeyOf(text) or nil
     local item = gearKey and held.byName[gearKey] or nil
@@ -5138,8 +5180,7 @@ end
 ---@param itemText string Finder.TextOfLink's
 ---@return number|nil goes nil where the item's own averages are the Market's figure too, or it has none
 ---@return string|nil whose "listed" or "gear"
-function Finder.GoesFor(itemText)
-    local held = index
+local function GoesForIn(held, itemText)
     local item = held and not held.updating and held.byText[itemText] or nil
     local goes, how = nil, nil
     if item and held.count[item] > 0 then
@@ -5160,6 +5201,18 @@ function Finder.GoesFor(itemText)
     -- The user, 2026-12-06: "Everywhere throughout our add-on should definitely be using the same
     -- prices". Through part B nothing was handed over here.)
     return goes, "average"
+end
+function Finder.GoesFor(itemText)
+    local held = Readable()
+    if held and held.isStore then
+        local ok, goes, how = pcall(GoesForIn, held, itemText)
+        if ok then
+            return goes, how
+        end
+        StoreFailed("GoesFor", goes)
+        held = nil
+    end
+    return GoesForIn(held, itemText)
 end
 
 ---The item of the index an item's text names, where its figures stand: always, but while the index is put right
@@ -5184,8 +5237,7 @@ end
 ---@param itemText string Finder.TextOfLink's
 ---@return table|nil held the index
 ---@return integer|nil item
-local function HeldItem(itemText)
-    local held = index
+local function HeldItem(held, itemText)
     if not held then
         return nil, nil
     end
@@ -5212,13 +5264,26 @@ end
 ---@return string|nil how "average", "listed" or "few"
 ---@return integer|nil figure the confidence figure, 1 to 99
 ---@return number|nil pace how fast it sells, as the Market's Sells column has it (DealsUtils.Tier reads it)
-function Finder.PriceAt(itemText)
-    local held, item = HeldItem(itemText)
+local function PriceAtIn(held, itemText)
+    local item
+    held, item = HeldItem(held, itemText)
     if not item then
         return nil, nil, nil, nil
     end
     local goes, how, figure = PriceAt(held, item, itemText)
     return goes, how, figure, held.pace and held.pace[item] or nil
+end
+function Finder.PriceAt(itemText)
+    local held = Readable()
+    if held and held.isStore then
+        local ok, goes, how, figure, pace = pcall(PriceAtIn, held, itemText)
+        if ok then
+            return goes, how, figure, pace
+        end
+        StoreFailed("PriceAt", goes)
+        held = nil
+    end
+    return PriceAtIn(held, itemText)
 end
 
 ---How fast an item sells as the Market has it (review R1 of 0.33.0, blocker 1): when its
@@ -5228,39 +5293,37 @@ end
 ---@param itemText string Finder.TextOfLink's, or an item's text in its scan
 ---@return integer|nil pace nil where the index holds no pace of it
 ---@return boolean inHand the index is in hand and not being put right
-function Finder.PaceOf(itemText)
-    local held = index
+local function PaceOfIn(held, itemText)
     if not held or held.updating then
         return nil, false
     end
     local item = held.byText[itemText]
+    if held.isStore and not (item and held.count[item] > 0) then
+        -- An item the Market store holds no record of takes today's path with no index (verify-4, FOR THE BUILDER 11;
+        -- review-2, R1): not in hand, so its caller reads the listings gone between scans as today.
+        return nil, false
+    end
     return item and held.pace[item] or nil, true
 end
+function Finder.PaceOf(itemText)
+    local held = Readable()
+    if held and held.isStore then
+        local ok, pace, inHand = pcall(PaceOfIn, held, itemText)
+        if ok then
+            return pace, inHand
+        end
+        StoreFailed("PaceOf", pace)
+        held = nil
+    end
+    return PaceOfIn(held, itemText)
+end
 
----A sale added to the ledger (Query.OnSaleAdded): the index's item of it is put
----right in place at the Market's next reading (Adjusted: Finder.Trade's putting right of the items touched
----since), so its figures take the sale in without the index being built anew from nothing (IndexHeld).
----Nothing is made: a look-up by its text, and a mark.
+---A sale added to the ledger (Query.OnSaleAdded): the maintained Market store marks the item's group, re-worked by its
+---next round (release (b): no index is put right; the design's 3). Nothing is made: a look-up by its text, and a mark.
 ---@param ledgerItem integer the item's place in the ledger's item list
 function Finder.OnSaleAdded(ledgerItem)
-    local held = index
-    if not held then
-        return
-    end
-    local text = Store.Items()[ledgerItem]
-    if not text then
-        return
-    end
-    local item = held.byText[text]
-    if not item then
-        -- (A kind the index holds under its gear name, as QueueUpdate takes a listing's.)
-        local gearKey = GearKeyOf(text)
-        item = gearKey and held.byName[gearKey] or nil
-    end
-    if item then
-        GSL.Count("indexSalesPutRight")
-        Adjusted(held, item)
-        held.left = true
+    if GSL.MarketStore then
+        GSL.MarketStore.Call("SaleAdded", GSL.MarketStore.SaleAdded, ledgerItem)
     end
 end
 
@@ -5269,10 +5332,21 @@ end
 ---as on the Market (merge-0373, fix 2; the owner, 2026-12-07: "Just try to make it more consistent.").
 ---@param itemText string an item's text in its scan
 ---@return integer|nil sales nil where the index is not in hand or lists none of it
-function Finder.SalesOf(itemText)
-    local held = index
+local function SalesOfIn(held, itemText)
     local item = held and not held.updating and held.byText[itemText] or nil
     return item and held.sales[item] or nil
+end
+function Finder.SalesOf(itemText)
+    local held = Readable()
+    if held and held.isStore then
+        local ok, sales = pcall(SalesOfIn, held, itemText)
+        if ok then
+            return sales
+        end
+        StoreFailed("SalesOf", sales)
+        held = nil
+    end
+    return SalesOfIn(held, itemText)
 end
 
 ---How busy a trader is (2026-12-06, part G): FinderUtils.Traffic over the comparisons the gone
@@ -5715,8 +5789,7 @@ end
 ---@return table { price, how, conf, average, lo, loAt, loSeen, fromIndex } price nil where nothing is known
 ---(For a button press: where the index does not answer, every scan kept is read in the caller's frame. What is drawn as
 ---the cursor moves asks the index alone: Finder.PriceAt.)
-function Finder.ItemPrice(itemText)
-    local held = IndexHeld()
+local function ItemPriceIn(held, itemText)
     local item = held and StandingItem(held, itemText) or nil
     if item and held.count[item] > 0 then
         local price, how, figure = PriceAt(held, item, itemText)
@@ -5726,7 +5799,10 @@ function Finder.ItemPrice(itemText)
         -- (And whether the price is anchored on its known sales: Create Listing names its base "Sales". The merge of 0.35.0 into sales-first, gap 2.)
         local _traders, _figure, _how, _hasTsc, anchored, tscAside = FinderUtils.Basis(held.traders[item])
         return { price = price, how = how, conf = figure, average = average, anchored = anchored or nil, tscAside = tscAside, lo = held.lo[item], loStack = held.loStack[item], loAt = loAt, loSeen = record and record.at or nil, fromIndex = true, clock = held.at,
-            pace = held.pace and held.pace[item] or nil }
+            pace = held.pace and held.pace[item] or nil,
+            -- (its count of listings too, as the walk of every scan gives it, so a button press and a tooltip's Listings line
+            -- say the same: release (b), where an item the store holds is answered from it)
+            count = held.count[item] }
     end
     local now, nowMs = GetTimeStamp(), GetGameTimeMilliseconds()
     -- (Kept for the same item while nothing it rests on has changed: the scans (OnScans lets it go),
@@ -5747,6 +5823,11 @@ function Finder.ItemPrice(itemText)
     -- a frame of 100 ms and more on his console for each item hovered in his bank. James, 2026-12-07 about 19:45: "It was
     -- just stuttering while I was navigating up and down, hovering over different items.")
     local stands = held and not held.updating and not item and not (held.met and held.met[itemText])
+    -- (Release (b): the store's view stands for every listing kept only where its item lookup is made, so a text it does
+    -- not find is no text of the item list's, and no round waits on a text marked: MarketStore.TextWaits.)
+    if stands and held.isStore then
+        stands = GSL.Store.LookupHeld() and not GSL.MarketStore.TextWaits(itemText)
+    end
     local gearKey = stands and GearKeyOf(itemText)
     local noListings = stands and not (gearKey and held.byName[gearKey] and held.kinds[held.byName[gearKey]]) or false
     local result = Settled(Finder.ReadItem(itemText, now, noListings))
@@ -5754,6 +5835,18 @@ function Finder.ItemPrice(itemText)
     GSL.Count("itemReadMs", GetGameTimeMilliseconds() - startedMs)
     readKept = { text = itemText, atMs = nowMs, revision = revision, scans = scans, result = result }
     return result
+end
+function Finder.ItemPrice(itemText)
+    local held = Readable()
+    if held and held.isStore then
+        local ok, result = pcall(ItemPriceIn, held, itemText)
+        if ok then
+            return result
+        end
+        StoreFailed("ItemPrice", result)
+        held = nil
+    end
+    return ItemPriceIn(held, itemText)
 end
 
 -- ---------------------------------------------------------------- one item's flow, on demand
@@ -5978,16 +6071,18 @@ end
 ---@param onDone fun(flow: table) Finder.Flow's
 ---@return boolean asked
 function Finder.FlowOfLink(itemLink, onDone)
-    local text, key = Finder.TextOfLink(itemLink), StoreUtils.KeyOfLink(itemLink)
+    local text, key = Finder.TextOfLink(itemLink), GSL.Item.HeldKeyOfLink(itemLink, true)
     if not (text and key) then
         return false
     end
     local askedMs = GetGameTimeMilliseconds()
     Finder.FlowAsk({ key = key }, text, function(flow)
-        local Num = GSL.ExplainUtils.Num
-        GSL.Log("flow: %s: Fair Price %s, a listing there waits %s h behind %s by traffic (%s cheaper, %s tied) of %s listed; goes for now %s; speed %s %% a day; oldest unsold at or under it at a busy trader %s; %d ms after it was asked for",
-            tostring(key), Num(flow.fair), Num(flow.wait), Num(flow.ahead), Num(flow.cheaper), Num(flow.tied), Num(flow.line.n), Num(flow.now), Num(flow.speed),
-            flow.stood and (Num(flow.stood[1]) .. " h at " .. Num(flow.stood[2])) or "-", GetGameTimeMilliseconds() - askedMs)
+        local Num, Span = GSL.ExplainUtils.Num, QueryUtils.Span
+        -- (Spans compact, as every span a player or the log reads: through 0.56.3 this wrote raw hours, "waits
+        -- 93.2489h behind", "40.5h at 700". The wait and the oldest's age are hours; Span takes seconds.)
+        GSL.Log("flow: %s: Fair Price %s, a listing there waits %s behind %s by traffic (%s cheaper, %s tied) of %s listed; goes for now %s; speed %s %% a day; oldest unsold at or under it at a busy trader %s; %d ms after it was asked for",
+            tostring(key), Num(flow.fair), flow.wait and Span(flow.wait * 3600) or "-", Num(flow.ahead), Num(flow.cheaper), Num(flow.tied), Num(flow.line.n), Num(flow.now), Num(flow.speed),
+            flow.stood and (Span(flow.stood[1] * 3600) .. " at " .. Num(flow.stood[2])) or "-", GetGameTimeMilliseconds() - askedMs)
         onDone(flow)
     end)
     return true
@@ -6115,8 +6210,9 @@ end
 ---@param itemLink string
 ---@param stack integer|nil how many the tooltip is of
 ---@return string[]|nil FinderUtils.ItemWords'
-function Finder.TooltipLines(itemText, itemLink, stack)
-    local held, item = HeldItem(itemText)
+local function TooltipLinesIn(held, itemText, itemLink, stack)
+    local item
+    held, item = HeldItem(held, itemText)
     if not item then
         GSL.Count("tooltipNotInScans")
         return nil
@@ -6126,17 +6222,30 @@ function Finder.TooltipLines(itemText, itemLink, stack)
     -- tooltip's kind's own level's, PriceAt. Low Price: the item's cheapest listing, `lo` and `loStack`.)
     local each, repStack = RepOf(held, item)
     local fair = PriceAt(held, item, itemText)
+    local tsc, tscWide = GSL.Tooltip.TscShown(itemLink)     -- (tscWide: a companion's piece's item-wide figure, said "(mismatch)": gsl-tsc)
     local words = FinderUtils.ItemWords({ count = held.count[item], rep = each, repStack = repStack, lo = held.lo[item], loStack = held.loStack[item] }, {
         now = GetTimeStamp(),
         stack = stack,
         fair = fair,
-        tsc = GSL.Tooltip.TscShown(itemLink),
-        tscAside = select(6, FinderUtils.Basis(held.traders[item])),     -- (whether TSC's figure takes no part in the price)
+        tsc = tsc,
+        tscAside = (tscWide and GSL.TooltipUtils.MISMATCH) or select(6, FinderUtils.Basis(held.traders[item])),     -- (whether TSC's figure takes no part in the price)
     })
     if not fair then
         table.remove(words, 1)      -- ("Fair Price: not known": no figure, no line)
     end
     return words
+end
+function Finder.TooltipLines(itemText, itemLink, stack)
+    local held = Readable()
+    if held and held.isStore then
+        local ok, words = pcall(TooltipLinesIn, held, itemText, itemLink, stack)
+        if ok then
+            return words
+        end
+        StoreFailed("TooltipLines", words)
+        held = nil
+    end
+    return TooltipLinesIn(held, itemText, itemLink, stack)
 end
 
 ---A count of everything the add-on holds, for the log (0.31.2): after a scan has settled and as
@@ -6152,8 +6261,15 @@ function Finder.LogHeld()
         rows = rows + #entry.rows
     end
     local live = Scan.Live()
-    GSL.Log("held: index %d item(s), %d deal row(s); %d scan(s), %.2f MB; gone %d record(s); sold figures %d item(s); averages %d link(s); pieces known %d; categories %d; gear names %d; own quality %d; pages seen %d item(s); readings kept %d with %d row(s); live deals %d; table rows %d",
-        index and index.n or 0, index and index.deals or 0, scans, bytes / (1024 * 1024), GSL.Gone and (GSL.Gone.Totals()) or 0, GSL.Gone and GSL.Gone.FiguresKept() or 0, Deals.AveragesKept(), GSL.Item.Kept(),
+    -- (Release (b): the store in the index's place: its groups, those with a record, and the size of its saved strings with
+    -- the kept orders; "index 0" while none is held, which on the add-on's own paths is always.)
+    local MS = GSL.MarketStore
+    local groups, records, storeBytes = 0, 0, 0
+    if MS and MS.Saved() then
+        groups, records, storeBytes = MS.Held()
+    end
+    GSL.Log("held: store %d group(s), %d with a record, %.2f MB with its kept orders; index %d item(s), %d deal row(s); %d scan(s), %.2f MB; gone %d record(s); sold figures %d item(s); averages %d link(s); pieces known %d; categories %d; gear names %d; own quality %d; pages seen %d item(s); readings kept %d with %d row(s); live deals %d; table rows %d",
+        groups, records, storeBytes / (1024 * 1024), index and index.n or 0, index and index.deals or 0, scans, bytes / (1024 * 1024), GSL.Gone and (GSL.Gone.Totals()) or 0, GSL.Gone and GSL.Gone.FiguresKept() or 0, Deals.AveragesKept(), GSL.Item.Kept(),
         categoriesKept, gearNamesKept, ownQualityKept, GSL.Market and GSL.Market.SeenItems() or 0, #kept, rows, live and #live.listings or 0, GSL.Table and GSL.Table.RowsHeld() or 0)
 end
 
@@ -6162,13 +6278,62 @@ function Finder.IndexHeld()
     return IndexHeld()
 end
 
+---Tests only: today's index built from nothing, as the Market's reading built it through 0.54.0 (the guilds' totals read
+---first where old, the maintained store told as the building began and ended, a trader's results judged again), the
+---reference the store's records are held to (store_golden.lua, index_lean.lua). Release (b) builds it on no path of the
+---add-on's own: nothing but a test calls this. A job on the queue: step frames until the queue is empty.
+---@return table job
+function Finder.BuildIndexForTests(quiet)
+    index, pendingUpdate, building = nil, nil, nil
+    Query.RefreshStatsIfOld("the market")
+    local step = nil
+    GSL.Count("indexBuildsForTests")
+    local builtBefore = GSL.diagnostics.counters.indexBuilt
+    return Query.Enqueue({
+        label = "the market's index (tests)",
+        Step = function(_job, deadlineMs)
+            if not step then
+                if GSL.MarketStore and not quiet then
+                    GSL.MarketStore.Call("BuildBegan", GSL.MarketStore.BuildBegan)
+                end
+                building = { signature = IndexSignature(Deals.Rule()) }
+                step = IndexBuilder(Deals.Rule(), nil)
+                building.step = step
+            end
+            return step(deadlineMs)
+        end,
+        Done = function(_job, dropped)
+            building = nil
+            -- (a test's reference build is no build of the add-on's own: the counter that says none was built stays as it was)
+            GSL.diagnostics.counters.indexBuilt = builtBefore
+            if not dropped and index and GSL.MarketStore and not quiet then
+                GSL.MarketStore.Call("IndexBuilt", GSL.MarketStore.IndexBuilt, index)
+            end
+            if not dropped and not quiet then
+                GSL.SafeCall("DealsJudgeAgain", Deals.JudgeAgain)
+            end
+        end,
+    })
+end
+
+---Tests: the index in hand set (nil: none), with no building or putting right under way.
+---@param held table|nil
+function Finder.SetIndexForTests(held)
+    index, pendingUpdate, building = held, nil, nil
+end
+
 ---What tells one building of the index from another: a reading's rows name their items by their
 ---place in the index it was read off (row.index), which means nothing in another building. It is
 ---a reading's summary.token. (A thing of its own and not the index: what keeps it keeps no index.)
 ---@return table|nil nil where no index stands, or it is being put right
 function Finder.IndexToken()
     local held = IndexHeld()
-    return held and not held.updating and held.token or nil
+    if held then
+        return not held.updating and held.token or nil
+    end
+    -- Release (b): the store's numbering (MarketStore.Token: a renumbering or another store makes another).
+    local MS = GSL.MarketStore
+    return MS and MS.Readable() and MS.Token() or nil
 end
 
 ---A listing row's item text: its scan's own entry for it (RowOf's `item` is its place there).
@@ -6290,7 +6455,7 @@ function Finder.Listings(spec, onProgress, onDone)
                     -- of the level asked for (spec.key's). The listings of that level are set
                     -- against it; those of another level each against their own level's figure
                     -- as the index has it, and against none where it has none.
-                    local held = IndexHeld()
+                    local held = Readable()
                     local item = held and held.byName[spec.gear]
                     local own = RankOf(spec.key)
                     local low = item and held.rankTsc and held.rankTsc[item * RANK_SPAN + own] or nil
@@ -6480,11 +6645,16 @@ function Finder.MarketDetails(row, bare)
         return a.name < b.name
     end)
     local link = StoreUtils.LinkOfKey(row.key)
+    local tsc, tscWide = nil, nil
+    if link then
+        tsc, tscWide = GSL.Tooltip.TscShown(link)     -- (tscWide: a companion's piece's item-wide figure, said "(mismatch)": gsl-tsc)
+    end
     return FinderUtils.MarketDetails(row, {
         traders = traders,
         scans = (Finder.Summary(nil)),
-        tsc = link and GSL.Tooltip.TscShown(link) or nil,     -- (the figure TSC's own tooltip leads with, 2026-12-06, part H; Tooltip.TscPrice through part G)
-        tscAside = TscAsideAt(row.index),     -- (and whether it takes no part: sales-first part 2)
+        tsc = tsc,     -- (the figure TSC's own tooltip leads with, 2026-12-06, part H; Tooltip.TscPrice through part G)
+        -- (and whether it takes no part: sales-first part 2; release (b): off the store's view, as the tooltip reads it)
+        tscAside = (tscWide and GSL.TooltipUtils.MISMATCH) or TscAsideAt(row.index, Readable()),
         salesLines = (not bare) and link and { GSL.Tooltip.SellsLine(link) } or nil,     -- (one line, how often it sells: 2026-12-06, part D)
         bare = bare == true,
     })
@@ -6503,6 +6673,10 @@ function Finder.Details(row, now, bare)
     -- no longer handed over: the words say the row's own profit, FinderUtils.Details.)
     local _margin, _marginTsc, _marginGuild, _tsc, guild, guildSales = Judge(row)
     local link = StoreUtils.LinkOfKey(row.key)
+    local tsc, tscWide = nil, nil
+    if link then
+        tsc, tscWide = GSL.Tooltip.TscShown(link)     -- (tscWide: a companion's piece's item-wide figure, said "(mismatch)": gsl-tsc)
+    end
     return FinderUtils.Details(row, {
         traderName = Finder.TraderName(row.trader),
         traderWhere = Finder.TraderWhere(row.trader),
@@ -6512,9 +6686,9 @@ function Finder.Details(row, now, bare)
         fair = link and GSL.Tooltip.FairInHand(link) or nil,     -- (the index's alone: the words are drawn as the cursor moves)
         -- (The line's figure is the one TSC's own tooltip leads with, 2026-12-06, part H; through part G
         -- the judging's own, `tsc` above, which the margin "Resell at TSC avg" is still worked out by.)
-        tsc = link and GSL.Tooltip.TscShown(link) or nil,
+        tsc = tsc,
         -- (And whether it takes no part, sales-first part 2: the listing's item as the index holds it.)
-        tscAside = TscAsideAt(index and record and row.item and index.byText[Scan.ItemsOf(record)[row.item] or ""] or nil),
+        tscAside = (tscWide and GSL.TooltipUtils.MISMATCH) or TscAsideOfListing(record, row),     -- (release (b): the store's view, as every reader reads it)
         guild = guild,
         guildSales = guildSales,
         salesLines = (not bare) and link and { GSL.Tooltip.SellsLine(link) } or nil,     -- (one line, how often it sells: 2026-12-06, part D)
@@ -6559,12 +6733,19 @@ function Finder.GoneSales(target, since, onDone)
     -- Gear of one name: every kind the index has met of it (a walk over the index's items, in
     -- the job's first step and not in the button's press).
     local function GearKeys()
-        local held = IndexHeld()
+        local held = Readable()
         local item = held and target.gear and held.byName[target.gear] or nil
         if item and held.kinds[item] then
-            for itemText, of in pairs(held.byText) do
-                if of == item then
+            if held.isStore then
+                -- (the store's view is no table of texts: the group's places, found in its place map)
+                for _, itemText in ipairs(GSL.MarketStore.TextsOfGroup(item)) do
                     keys[string.match(itemText, "^[^;]*")] = true
+                end
+            else
+                for itemText, of in pairs(held.byText) do
+                    if of == item then
+                        keys[string.match(itemText, "^[^;]*")] = true
+                    end
                 end
             end
         end
@@ -6653,6 +6834,10 @@ end
 ---items sell are of what was there before.
 ---@param why string for the log
 function Finder.GoneChanged(why)
+    -- (Gone's figures of every item may be others: every record of the maintained Market store is marked.)
+    if GSL.MarketStore then
+        GSL.MarketStore.Call("MarkAll", GSL.MarketStore.MarkAll, "the listings gone between scans changed: " .. tostring(why))
+    end
     if index or building then
         GSL.Log("finder: the index let go: the listings gone between scans changed (%s)", tostring(why))
         DropIndex()
@@ -6673,6 +6858,31 @@ function Finder.Reset(keepSaved)
     gearNames, gearNamesKept, gearNamesUnasked = {}, 0, {}
     kept, index, building, pendingUpdate, collectDue = {}, nil, nil, nil, false
     readKept = nil
+    firstReading = nil
+    -- (tests: what the Market reads is made anew from the scans at the next reading, as the index was built anew through
+    -- step 6; the store is derived data)
+    local MS = GSL.MarketStore
+    if MS and MS.Saved() then
+        MS.Release()
+        GSL.Store.SetMarketStore(nil)
+        MS.Begin()
+    end
 end
 
+-- What the maintained Market store (MarketStoreActions) works with: today's builder in its putting-right mode over a
+-- scratch of the store's own (its round), the rule of what one item is (a gear name and its kinds), the index's signature,
+-- and whether TSC's table is still being read.
+Finder.Builder, Finder.GearKeyOf, Finder.GearVerdict, Finder.PieceNames, Finder.IndexSignature, Finder.TscLoading =
+    IndexBuilder, GearKeyOf, GearVerdict, PieceNames, IndexSignature, TscLoading
+-- And what a reading of the Market asks of an item and shows of it, for the store's kept orders and their walk
+-- (MarketOrdersActions; release (b)).
+Finder.Readable = Readable
+Finder.TradeValue, Finder.TradeAsk, Finder.TradeRow, Finder.RepOf, Finder.DealOf, Finder.SeenOf =
+    TRADE_VALUE, TradeAsk, TradeRow, RepOf, DealOf, SeenOf
+
 GSL.Finder = Finder
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("FinderActions")
+end

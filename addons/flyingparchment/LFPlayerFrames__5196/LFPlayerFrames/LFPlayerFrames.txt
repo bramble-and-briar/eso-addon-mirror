@@ -1,0 +1,15 @@
+## Title: LFPlayerFrames
+## Author: @flyingparchment
+## License: 0BSD
+## Copyright: 2026 flyingparchment
+## Version: 0.2.10
+## AddOnVersion: 12
+## APIVersion: 101051
+## Description: Curved and straight player resource frames.
+## DependsOn: LibAddonMenu-2.0>=43
+## OptionalDependsOn: LuiMedia
+## SavedVariables: LFPlayerFramesSavedVariables
+
+HUD.lua
+Bars.lua
+LFPlayerFrames.lua

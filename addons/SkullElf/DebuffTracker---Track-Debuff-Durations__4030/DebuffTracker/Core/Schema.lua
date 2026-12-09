@@ -36,6 +36,7 @@ S.TRACKER_DEFAULTS = {
         variants = {},          -- the player's own variants per listed ability: [ID as text / lowercase name] = { ability IDs that count as it }
         noCopies = {},          -- listed IDs whose built-in variants are switched off (set of ID as text): only `variants` count
         unitRoles = {},         -- group: only members with these roles (set; empty = everyone) -- BuffTheGroup's "only DPS"
+        showBefore = 0,         -- "Only while off": also show it when this many s or less are left (0 = off)
         cooldownAfter = 0,      -- cycle: after the effect, a cooldown of this many s (from when it started) before "ready"
         cooldownAfterId = 0,    -- ...or as long as this ability lasts in the game (GetAbilityDuration), BuffTheGroup's Pillager's Profit
         idleEntry = false,      -- nothing to show: keep one entry (the first ability; "ready" for a cycle)
@@ -152,6 +153,8 @@ S.TRACKER_DEFAULTS = {
         maxShown = 10,          -- above heads: per person
         sort = "expiry",
         headSelf = false,       -- above heads: also above your own head
+        headOffsetX = 0,        -- above heads: this tracker's icons moved right (px) from the place Settings > Above heads gives
+        headOffsetY = 0,        -- ...and down (px; negative = up). Non-zero: placed on their own, not stacked
 
         showHeader = true,
         title = "",
@@ -229,6 +232,8 @@ S.TRACKER_DEFAULTS = {
         shieldColor = { 0.92, 0.92, 1, 0.55 },      -- health bars: damage shield (from the empty end)
         traumaColor = { 0.58, 0.16, 0.70, 0.95 },   -- health bars: trauma (health that needs healing first)
         noHealColor = { 0.10, 0.10, 0.12, 0.55 },   -- health bars: can't be healed (over the health left)
+        invulnerableOn = false,                     -- health bars: another bar colour while the unit is invulnerable
+        invulnerableColor = { 0.55, 0.55, 0.60, 1 },
         cooldownDesaturate = true,  -- ...and the icon goes grey
         -- Meter (number tiles: character stats, a value from a rule...): one tile per entry
         meterWidth = 118,
@@ -487,6 +492,7 @@ local function NormalizeTrigger(tr)
     end
     tr.variants = variants
     tr.noCopies = BoolSet(tr.noCopies)
+    tr.showBefore = Num(tr.showBefore, 0, 0, 60)
     tr.cooldownAfter = Num(tr.cooldownAfter, 0, 0, 600)
     tr.cooldownAfterId = math.floor(Num(tr.cooldownAfterId, 0, 0, 9999999))
     tr.summary = tr.summary == true
@@ -716,11 +722,15 @@ local function NormalizeDisplay(t, D)
     ds.shieldColor = Color(ds.shieldColor, dd.shieldColor)
     ds.traumaColor = Color(ds.traumaColor, dd.traumaColor)
     ds.noHealColor = Color(ds.noHealColor, dd.noHealColor)
+    ds.invulnerableOn = ds.invulnerableOn == true
+    ds.invulnerableColor = Color(ds.invulnerableColor, dd.invulnerableColor)
     ds.cooldownDesaturate = ds.cooldownDesaturate ~= false
     ds.blinkThreshold = Num(ds.blinkThreshold, dd.blinkThreshold, 0, 60)
     ds.borderSize = math.floor(Num(ds.borderSize, dd.borderSize, 0, 12))
     ds.iconBg = Color(ds.iconBg, dd.iconBg)
     ds.iconPadding = math.floor(Num(ds.iconPadding, dd.iconPadding, 0, 12))
+    ds.headOffsetX = math.floor(Num(ds.headOffsetX, 0, -300, 300))
+    ds.headOffsetY = math.floor(Num(ds.headOffsetY, 0, -300, 300))
     -- (the older iconCrop field: only a value someone set carries over)
     if (ds.iconTrim == nil or ds.iconTrim <= 0) and tonumber(ds.iconCrop) and tonumber(ds.iconCrop) > 0 then ds.iconTrim = ds.iconCrop end
     ds.iconCrop = nil

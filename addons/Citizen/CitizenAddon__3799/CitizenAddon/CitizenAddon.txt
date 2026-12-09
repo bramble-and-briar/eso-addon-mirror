@@ -1,7 +1,7 @@
 ## Title: CitizenAddon
 ## APIVersion: 101048
-## Version: 1.1.04
-## AddOnVersion: 1104
+## Version: 1.1.05
+## AddOnVersion: 1105
 ## Author: |cfa9c1b@CitizenGame|r (PC/EU)
 ## IsLibrary: False
 ## SavedVariables: CitizenAddonSavedVariables CitizenMarkerSavedVariables
@@ -21,7 +21,7 @@
 ; "ResistanceMeter" copy-paste of Armorskull: Resistance Meter from taugrim
 ; "Active addon counter" copy-paste of an option in Addon Selector from Baertram
 ; "Real Time Clock" inspired of MiniClock from hatsune681
-; A shoutout thank to Odylon and Codes for their Add-ons and functions
+; A shoutout thank to Odylon and Codes for their Add-ons and Functions
 ; contanct me at DiscordID: @citizengame or ESOGameID: @CitizenGame
 
 
@@ -47,3 +47,4 @@ PVE_content/Rockgrove.lua
 PVE_content/Coral_Aerie.lua
 PVE_content/Dreadsail_Reef.lua
 PVE_content/Sanity_s_Edge.lua
+PVE_content/Ossein_Cage.lua

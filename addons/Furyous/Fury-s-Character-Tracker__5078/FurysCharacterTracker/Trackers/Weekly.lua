@@ -315,7 +315,6 @@ CT.Track({
         for _, def in ipairs(BOARDS) do
             local text = StateText(Board(e.c, def.id, now), def)
             if text ~= "-" then
-                local account = AccountBoard(def.id, now)
                 local name = Title(def)
                 items[#items + 1] = { name, text, done = text == "Done" }
             end

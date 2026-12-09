@@ -222,36 +222,12 @@ local function initializeServerInfoDisplayOptions()
 end
 
 -- Function called when the addon loads
--- Function to display server info
-function SERVER_INFO_DISPLAY:UpdateInfo()
-    local serverName = GetWorldName()
-    local accountName = GetDisplayName()
-    local latency = GetLatency()
-    local coloredLatency
-
-    if latency >= 500 then
-        coloredLatency = "|cFF0000" .. latency .. "ms|r"
-    elseif latency >= 150 then
-        coloredLatency = "|cFFFF00" .. latency .. "ms|r"
-    else
-        coloredLatency = "|c00FF00" .. latency .. "ms|r"
-    end
-
-    local infoString = string.format("  Server: %s | Account: %s | Latency: %s", serverName, accountName, coloredLatency)
-    local label = GetControl("ServerInfoDisplayWindowLabel")
-    if label then
-        label:SetText(infoString)
-    end
-    return infoString
-end
-
--- Function called when the addon loads
 function SERVER_INFO_DISPLAY:Initialize()
     EVENT_MANAGER:RegisterForEvent(SERVER_INFO_DISPLAY.name, EVENT_PLAYER_ACTIVATED, function()
         SERVER_INFO_DISPLAY:UpdateInfo()
     end)
 
-    EVENT_MANAGER:RegisterForEvent(SERVER_INFO_DISPLAY.name, EVENT_LATENCY_UPDATED, function()
+    EVENT_MANAGER:RegisterForUpdate(SERVER_INFO_DISPLAY.name .. "_LatencyPoll", 1000, function()
         SERVER_INFO_DISPLAY:UpdateInfo()
     end)
 
@@ -264,11 +240,7 @@ function SERVER_INFO_DISPLAY:Initialize()
         SERVER_INFO_DISPLAY.savedVariables.fontColor.A
     )
     SERVER_INFO_DISPLAY:SetFont(SERVER_INFO_DISPLAY.savedVariables.font)
-    SERVER_INFO_DISPLAY:SetFontSize(SERVER_INFO_DISPLAY.savedVariables.fontSize)
-
-    SLASH_COMMANDS["/serverinfo"] = function()
-        d(SERVER_INFO_DISPLAY:UpdateInfo())
-    end
+    SERVER_INFO_DISPLAY:UpdateInfo()
 end
 
 -- Initialize the addon
@@ -281,7 +253,6 @@ function SERVER_INFO_DISPLAY.OnAddOnLoaded(_, addonName)
 
     initializeServerInfoDisplayOptions()
     SERVER_INFO_DISPLAY:Initialize()
-
 end
 
 EVENT_MANAGER:RegisterForEvent(SERVER_INFO_DISPLAY.name, EVENT_ADD_ON_LOADED, SERVER_INFO_DISPLAY.OnAddOnLoaded)

@@ -1,10 +1,10 @@
 ## Title: |c9CD04CAPH-FPSGraph|r
-## AddOnVersion: 26101514
-## Version: 2026.10.15.14.36
+## AddOnVersion: 26120901
+## Version: 2026.12.09.01.04
 ## Author: |ca500f3A|r|cb400e6P|r|cc300daH|r|cd200cdO|r|ce100c1NlC|r
 ## APIVersion: 101051 101052
 ## SavedVariables: APHFPSGraph
-## DependsOn: LibAPH>=26100607
+## DependsOn: LibAPH>=26120901
 ## OptionalDependsOn: LibAddonMenu-2.0 LibHarvensAddonSettings
 ## Description: |cfa9c1bA frame-rate graph that times every frame: average, 1% and 0.1% lows, frame time, stutters and ping, with the window, graph and text each at their own transparency.|r |cCCFF00Usage: /fpsgraph|r
 
@@ -21,6 +21,7 @@ UI/Menu.lua
 UTILS/Settings.lua
 
 Bindings.xml
+BuildHash.lua
 
 ; This Add-on is not created by, affiliated with or sponsored by ZeniMax
 ; Media Inc. or its affiliates. The Elder Scrolls® and related logos are

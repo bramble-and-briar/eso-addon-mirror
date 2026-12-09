@@ -1,10 +1,10 @@
 ## Title: |cC9A55AImperial Settings|r
 ## Description: One settings menu for all Imperial add-ons (Settings > Add-ons > Imperial Addons). Command: /imperial
-## Author: ImperialSettings
-## Version: 1.0.0
-## AddOnVersion: 1
+## Author: Azzaxtor
+## Version: 1.0.1
+## AddOnVersion: 2
 ## APIVersion: 101051 101052
-## DependsOn: LibAddonMenu-2.0
-## OptionalDependsOn: ImperialBars ImperialMinimap ImperialBossTimer ImperialSkillTimer ImperialChat ImperialPrice ImperialLoot ImperialGroupFrames
+## DependsOn: LibAddonMenu-2.0>=40
+## OptionalDependsOn: ImperialBars ImperialMinimap ImperialBossTimer ImperialSkillTimer ImperialChat ImperialPrice ImperialGroupFrames
 
 ImperialSettings.lua

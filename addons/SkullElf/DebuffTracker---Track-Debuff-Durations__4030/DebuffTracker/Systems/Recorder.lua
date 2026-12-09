@@ -34,7 +34,8 @@ local resultNames
 function Rec.ResultName(result)
     if not resultNames then
         resultNames = {}
-        for k, v in pairs(_G) do
+        -- zo_insecurePairs: pairs(_G) errors on the game's private functions (CreateCrownCrateSpecificParticleEffect)
+        for k, v in zo_insecurePairs(_G) do
             if type(k) == "string" and type(v) == "number" and k:sub(1, 14) == "ACTION_RESULT_" then
                 resultNames[v] = k:sub(15):gsub("_", " "):lower()
             end

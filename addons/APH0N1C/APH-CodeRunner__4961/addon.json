@@ -8,8 +8,8 @@
   "category_id": "159",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4961",
@@ -18,9 +18,15 @@
     "APH-CodeRunner"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4961/",
-  "fingerprint": "c64968d6ce9355792449bb5330907d804ba601e1b5ea3829947b2feb881b1077",
+  "fingerprint": "b945b4a664fc1110905bc955e2b83400e0d214ff96fcd7a049caa5949cd732b3",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18041.png"
+    "https://cdn-eso.mmoui.com/preview/pvw18041.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19205.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19206.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19207.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19208.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19209.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19210.png"
   ],
   "platform": "pc",
   "published": true,
@@ -28,11 +34,11 @@
   "source_id": "4961",
   "source_url": "https://www.esoui.com/downloads/info4961-APHCodeRunner.html",
   "stats": {
-    "downloads": 8,
-    "favorites": 0,
-    "monthly_downloads": 4
+    "downloads": 129,
+    "favorites": 1,
+    "monthly_downloads": 65
   },
   "title": "APH CodeRunner",
-  "updated_at": 1792261387000,
-  "version": "2026.10.18.01.41"
+  "updated_at": 1796753044000,
+  "version": "2026.12.09.01.04"
 }

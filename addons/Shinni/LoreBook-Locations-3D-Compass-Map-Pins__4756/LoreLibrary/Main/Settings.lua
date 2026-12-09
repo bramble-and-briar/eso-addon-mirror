@@ -3,32 +3,56 @@ local Settings = {}
 zo_mixin(Settings, ZO_CallbackObject)
 LoreLibrary:RegisterModule("settings", Settings)
 
---[[
-All persisted addon settings, backed by account-wide saved variables:
-- IsPinTypeEnabled/SetPinTypeEnabled: whether each pin type
-  (LoreLibrary.LOREBOOK / LoreLibrary.EIDETICBOOK) is shown. Fires
-  "FilterChanged" (pinTypeId, enabled).
-- Get/Set: everything else, e.g. the on/off + range for the 3D world and
-  compass pin systems ("worldPinsEnabled", "worldPinsDistance", etc). Fires
-  "SettingChanged" (key, value).
-Pin modules listen for whichever of these applies, so they can react
-immediately instead of waiting for their next periodic tick.
-]]--
+-- Account wide saved variables.
+-- SetPinTypeEnabled fires "FilterChanged" (pinTypeId, enabled).
+-- SetPinMode fires "PinModeChanged" (system, pinTypeId, mode).
+-- Set fires "SettingChanged" (key, value).
 
-local DEFAULTS = {
+-- pin systems with their own display mode per pin type
+Settings.COMPASS = "compass"
+Settings.WORLD = "world"
+
+-- display modes, MODE_MAP follows the map filter
+Settings.MODE_MAP = "map"
+Settings.MODE_ON = "on"
+Settings.MODE_OFF = "off"
+
+Settings.DEFAULTS = {
 	enabled = {
 		[LoreLibrary.LOREBOOK] = true,
 		[LoreLibrary.EIDETICBOOK] = false,
 		[LoreLibrary.MARKER] = true,
 	},
-	worldPinsEnabled = true,
+	pinModes = {
+		[Settings.COMPASS] = {
+			[LoreLibrary.LOREBOOK] = Settings.MODE_MAP,
+			[LoreLibrary.EIDETICBOOK] = Settings.MODE_MAP,
+		},
+		[Settings.WORLD] = {
+			[LoreLibrary.LOREBOOK] = Settings.MODE_MAP,
+			[LoreLibrary.EIDETICBOOK] = Settings.MODE_MAP,
+		},
+	},
 	worldPinsDistance = 250,
-	compassPinsEnabled = true,
 	compassPinsDistance = 300,
 }
 
 function Settings:Initialize()
-	self.savedVars = ZO_SavedVars:NewAccountWide("LoreLibrarySavedVariables", 1, "Settings", DEFAULTS)
+	self.savedVars = ZO_SavedVars:NewAccountWide("LoreLibrarySavedVariables", 1, "Settings", Settings.DEFAULTS)
+
+	-- the old global on/off settings become MODE_OFF for every pin type
+	local oldKeys = {
+		[Settings.COMPASS] = "compassPinsEnabled",
+		[Settings.WORLD] = "worldPinsEnabled",
+	}
+	for system, key in pairs(oldKeys) do
+		if self.savedVars[key] == false then
+			for pinTypeId in pairs(self.savedVars.pinModes[system]) do
+				self.savedVars.pinModes[system][pinTypeId] = Settings.MODE_OFF
+			end
+		end
+		self.savedVars[key] = nil
+	end
 end
 
 function Settings:IsPinTypeEnabled(pinTypeId)
@@ -40,6 +64,24 @@ function Settings:SetPinTypeEnabled(pinTypeId, enabled)
 	if self.savedVars.enabled[pinTypeId] == enabled then return end
 	self.savedVars.enabled[pinTypeId] = enabled
 	self:FireCallbacks("FilterChanged", pinTypeId, enabled)
+end
+
+function Settings:GetPinMode(system, pinTypeId)
+	return self.savedVars.pinModes[system][pinTypeId]
+end
+
+function Settings:SetPinMode(system, pinTypeId, mode)
+	if self:GetPinMode(system, pinTypeId) == mode then return end
+	self.savedVars.pinModes[system][pinTypeId] = mode
+	self:FireCallbacks("PinModeChanged", system, pinTypeId, mode)
+end
+
+-- whether the given pin system shows pinTypeId. MARKER has no mode and follows its filter.
+function Settings:IsPinTypeShown(system, pinTypeId)
+	local mode = self:GetPinMode(system, pinTypeId)
+	if mode == Settings.MODE_ON then return true end
+	if mode == Settings.MODE_OFF then return false end
+	return self:IsPinTypeEnabled(pinTypeId)
 end
 
 function Settings:Get(key)

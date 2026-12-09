@@ -592,7 +592,6 @@ local function DrawBuffs(sv, s, now)
 end
 
 local function DrawTarget(sv, now)
-    local T = TT.Theme
     Section("Debuffs on your target", "Uptime: how much of the fight each debuff was on the boss (or, with no boss, on the enemy under your crosshair). Read every half second while you fight. Green 90% or more, yellow 50% or more.")
     if not sv.fightOn then
         Note("Turn on \"Track fights for the page\" in the settings to see this.")

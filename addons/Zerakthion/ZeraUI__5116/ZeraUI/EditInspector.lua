@@ -6,8 +6,8 @@ function ZeraUI.AttachEditInspector(A,UI)
     local WM=WINDOW_MANAGER
     local function tr(text) return A.settings and A.settings.menuLanguage=="tr" and translate(text) or text end
 
-    local OUTLINES={"thick-outline","outline","thin-outline","normal","shadow","soft-shadow-thin","soft-shadow-thick"}
-    local INHERIT_OUTLINES={"HUD outline","thick-outline","outline","thin-outline","normal","shadow","soft-shadow-thin","soft-shadow-thick"}
+    local OUTLINES={"thick-outline","thick-outline-shadow","outline","outline-shadow","thin-outline","normal","shadow","soft-shadow-thin","soft-shadow-thick"}
+    local INHERIT_OUTLINES={"HUD outline","thick-outline","thick-outline-shadow","outline","outline-shadow","thin-outline","normal","shadow","soft-shadow-thin","soft-shadow-thick"}
 
     local function hudFonts()
         return A:FontChoices()
@@ -203,6 +203,7 @@ function ZeraUI.AttachEditInspector(A,UI)
             sld("Space between arcs","curvedGap",250,800,5,"attributes",nil,function(v)
                 if A.SetCurvedGap then A:SetCurvedGap(v) else A.settings.curvedGap=v; queueApply("attributes") end
             end),
+            chk("Swap Magicka & Stamina (Magicka on top)","curvedSwapResources","attributes"),
             hdr("Typography & shield"),
             drp("Attribute font","attrFont",inheritFonts,"attributes"),
             drp("Attribute text outline","attrOutline",OUTLINES,"attributes"),

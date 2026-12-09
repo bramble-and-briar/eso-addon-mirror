@@ -82,17 +82,64 @@ DealsUtils.WEEK_TIER = 3    -- a wait within a week; through 0.37.2 two sales in
 --               the one over it (FinderUtils.ConfidenceBand; the table paints them blue and purple)
 --   FRAME_TIER  "sell that frequently": two sales known inside a week or faster (WEEK_TIER)
 --   "the profit number is pretty large, and the percent is also pretty large": the deal rule's own
---               floors, which the row's `deal` already holds (the profit floor, the share of the
---               price, "Deals: sells at least"); no floor of the frame's own.
+--               floors, which the row's `deal` already holds, and on top of them the two figures the
+--               settings page sets (gsl-settings, 2026-12-08; James, 2026-12-08 about 22:35: "I need the
+--               ability in settings to set the threshold for the profit amount and percent for when we
+--               determine that it's a super deal and it's outlined in gold"): the saved frameGoldK, the
+--               thousands of gold the deal leaves at least, and framePercent, the percent of its price it
+--               leaves at least, by Return, the one writer of the % the row shows. Their defaults, 3
+--               (a fast seller's deal floor, GSL.Fixed.quickGoldK: the smallest margin any deal has) and
+--               0, frame every row framed before them and no other.
 DealsUtils.FRAME_CONF = 70
 DealsUtils.FRAME_TIER = DealsUtils.WEEK_TIER
+-- The two figures' ranges, the settings page's sliders': 1K to 100K, 0 to 100%.
+DealsUtils.FRAME_GOLD_K_MIN, DealsUtils.FRAME_GOLD_K_MAX = 1, 100
+DealsUtils.FRAME_PERCENT_MAX = 100
+
+---A figure of Gold frame: profit at least as it is saved: whole thousands within the range. Called where it is
+---written (the row, the load), never where it is read.
+---@param value any
+---@return integer
+function DealsUtils.FrameGoldK(value)
+    local k = math.floor((tonumber(value) or GSL.Fixed.quickGoldK) + 0.5)
+    return math.max(DealsUtils.FRAME_GOLD_K_MIN, math.min(DealsUtils.FRAME_GOLD_K_MAX, k))
+end
+
+---A figure of Gold frame: percent at least as it is saved: a whole percent within the range. Where it is written.
+---@param value any
+---@return integer
+function DealsUtils.FramePercent(value)
+    local percent = math.floor((tonumber(value) or 0) + 0.5)
+    return math.max(0, math.min(DealsUtils.FRAME_PERCENT_MAX, percent))
+end
 
 ---Whether a row of the Market is framed in gold: its listing is a deal, on a price of FRAME_CONF or
----more, of an item that sells at FRAME_TIER's pace or faster.
+---more, of an item that sells at FRAME_TIER's pace or faster, and the deal leaves at least the saved
+---frameGoldK thousand gold and framePercent percent of its price. Arithmetic on the row and the saved
+---data alone: nothing made, as it runs for every row drawn.
 ---@param row table Finder.Trade's or Finder.LiveRows' { deal: table|nil, conf: integer|nil, tier: integer|nil }
 ---@return boolean
 function DealsUtils.GoldFrame(row)
-    return row.deal ~= nil and (row.conf or 0) >= DealsUtils.FRAME_CONF and (row.tier or 0) >= DealsUtils.FRAME_TIER
+    local deal = row.deal
+    if deal == nil or (row.conf or 0) < DealsUtils.FRAME_CONF or (row.tier or 0) < DealsUtils.FRAME_TIER then
+        return false
+    end
+    local saved = GSL.state.savedVars
+    if deal.margin < saved.frameGoldK * 1000 then
+        return false
+    end
+    local least = saved.framePercent
+    return least <= 0 or (DealsUtils.Return(deal.margin, deal.price) or 0) >= least
+end
+
+---The frame's rule in force, in a line of the log: its two figures and its fixed parts.
+---@param goldK integer
+---@param percent integer
+---@return string "profit 3K+ and 0%+, confidence 70+, sells within a week or faster, on a deal (5K+, 3K+ on a fast seller)"
+function DealsUtils.FrameText(goldK, percent)
+    local fixed = GSL.Fixed
+    return string.format("profit %s+ and %d%%+, confidence %d+, sells within a %s or faster, on a deal (%s+, %s+ on a fast seller)", QueryUtils.Gold(goldK * 1000), percent,
+        DealsUtils.FRAME_CONF, DealsUtils.TIER_LABELS[DealsUtils.FRAME_TIER], QueryUtils.Gold(fixed.dealGoldK * 1000), QueryUtils.Gold(fixed.quickGoldK * 1000))
 end
 -- A deal is one only on an item that sells at least this fast (GSL.Fixed.dealPace, 1: through 0.37.3 the
 -- Deals: sells at least setting; 0: on any). The user, 2026-12-05: "filtered by whether or not those things actually
@@ -150,11 +197,11 @@ end
 ---A span of hours in words: "40 min", "5 h", "3 d".
 local function SpanWords(hours)
     if hours < 1 then
-        return string.format("%d min", math.max(1, math.floor(hours * 60 + 0.5)))
+        return string.format("%dm", math.max(1, math.floor(hours * 60 + 0.5)))
     elseif hours < 48 then
-        return string.format("%d h", math.floor(hours + 0.5))
+        return string.format("%dh", math.floor(hours + 0.5))
     end
-    return string.format("%d d", math.floor(hours / 24 + 0.5))
+    return string.format("%dd", math.floor(hours / 24 + 0.5))
 end
 
 ---The longer words of an item's rate, for its card: the wait, and what it is made of.
@@ -428,9 +475,9 @@ function DealsUtils.FlowCard(at)
     local step = QueryUtils.FlowStep(at.speed)
     local recentN, olderN, days = at.recentSide and at.recentSide.n or 0, at.olderSide and at.olderSide.n or 0, FLOW.RECENT_H / 24
     if step == nil then
-        lines[#lines + 1] = string.format("Price trend: %s (%d sales in %d days, %d before; %d a side are needed)", DealsUtils.PACE_UNKNOWN, recentN, days, olderN, FLOW.MIN_SALES)
+        lines[#lines + 1] = string.format("Price trend: %s (%d sales in %s, %d before; %d a side are needed)", DealsUtils.PACE_UNKNOWN, recentN, QueryUtils.Span(days * 86400), olderN, FLOW.MIN_SALES)
     else
-        lines[#lines + 1] = string.format("Price trend: %s%s (%d sales in %d days against %d before)", step ~= 0 and (DealsUtils.SpeedArrow(step) .. " ") or "", DealsUtils.SpeedWords(at.speed), recentN, days, olderN)
+        lines[#lines + 1] = string.format("Price trend: %s%s (%d sales in %s against %d before)", step ~= 0 and (DealsUtils.SpeedArrow(step) .. " ") or "", DealsUtils.SpeedWords(at.speed), recentN, QueryUtils.Span(days * 86400), olderN)
     end
     lines[#lines + 1] = DealsUtils.TscGap(at.tsc, at.now or at.fair, (at.now and not at.recent) and "listed" or nil)
     return lines
@@ -649,3 +696,8 @@ function DealsUtils.NextPosition(count, current)
 end
 
 GSL.DealsUtils = DealsUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("DealsUtils")
+end

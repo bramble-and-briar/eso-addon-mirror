@@ -328,6 +328,19 @@ same to you=あなたも
 have a nice day=よい一日を
 have a good day=よい一日を
 have a good night=おやすみなさい
+have a great day=よい一日を
+have a great night=よい夜を
+have a nice night=よい夜を
+have a good evening=よい夜を
+have a great weekend=よい週末を
+have a good weekend=よい週末を
+have a nice weekend=よい週末を
+have a great time=楽しんで
+have a good time=楽しんで
+have a safe trip=気をつけて
+everyone ready=みんな、準備はいいですか
+everybody ready=みんな、準備はいいですか
+all ready=みんな、準備はいいですか
 sleep well=よく寝てね
 sweet dreams=いい夢を
 good to see you=会えて嬉しいです
@@ -1845,3 +1858,11 @@ see you in game=ゲーム内でまた会いましょう
 nice meeting you=お会いできて嬉しいです
 nice to meet you all=皆さん、はじめまして
 ]])
+
+-- 1.9.0: wishes that also take a place or an object mid-sentence ("have fun in the trial")
+local DA = PBsTranslate.DefineAlt
+if DA then
+	DA("v", [[
+have fun=楽しむ/5
+]])
+end

@@ -10,7 +10,7 @@ local VERSION = "EPH1"
 local PART_SIZE = 1800                    -- leaves room under Discord's 2,000-character limit
 -- the fields a paper may carry, in a fixed order (title and body are free text; the rest are list keys)
 local FIELDS = { "title", "body", "paper", "voice", "size", "ink", "overlay", "spot", "seal", "corner", "glow", "glowMode",
-                 "guild", "guildName", "story", "storyRating" }   -- guild: the Guild Finder listing an "Apply to join" line opens (Dec 6 2026)
+                 "guild", "guildName", "story", "storyRating", "overlay2" }   -- overlay2 (Dec 8 2026) goes last: older versions just ignore it   -- guild: the Guild Finder listing an "Apply to join" line opens (Dec 6 2026)
 
 local function say(msg) d("|c9fd6ff[Ephemera]|r " .. msg) end
 

@@ -78,7 +78,7 @@ L.REPORT = {
 	doubt = true, expect = true, imagine = true, assume = true, learn = true, find = true,
 	agree = true, insist = true, suggest = true, warn = true, promise = true, show = true,
 	see = true, ask = true, check = true, decide = true, worry = true, bet2 = true, ["make sure"] = true,
-	["figure out"] = true, ["find out"] = true, ["look into"] = true, care = true,
+	["figure out"] = true, ["find out"] = true, ["look into"] = true, care = true, teach = true,
 }
 -- Verbs that can take a person object AND a that-clause ("tell me [that] you're ready").
 -- Other REPORT verbs ("remember", "find", "forget") do not take NP + that-clause, so "the set he recommended" is a relative clause.
@@ -414,14 +414,15 @@ function S.Readings(item)
 			end
 		end
 		-- "buying", "selling": exact -ing verb entries stored as state ("買っている") also have a gerund/participle reading
-		if item.infl == nil and not item.phrase and entry.pos == "v" and #w > 4 and w:sub(-3) == "ing" then
+		-- 1.9.0: also -ing nouns of a verb ("cooking" = 料理, "fishing"): I am cooking dinner
+		if item.infl == nil and not item.phrase and (entry.pos == "v" or entry.pos == "n" and S.afterBe or entry.pos == "a" and S.afterBe and S.detAfter) and #w > 4 and w:sub(-3) == "ing" then
 			local stem = w:sub(1, -4)
 			local cands = { stem, stem .. "e" }
 			if #stem >= 3 and stem:sub(-1) == stem:sub(-2, -2) then cands[#cands + 1] = stem:sub(1, -2) end
 			for _, candidate in ipairs(cands) do
 				local baseVerb = T.As(T.Exact(candidate), "v")
 				if baseVerb then
-					out[#out + 1] = Reading("V", item, { entry = baseVerb, infl = "ing", base = candidate, pref = 2 })
+					out[#out + 1] = Reading("V", item, { entry = baseVerb, infl = "ing", base = candidate, pref = entry.pos == "v" and 2 or 1 })
 					break
 				end
 			end
@@ -490,8 +491,16 @@ S.P = P
 function S.NewParser(items)
 	local parser = setmetatable({ items = items, n = #items, R = {}, memo = {} }, P)
 	for i, item in ipairs(items) do
+		-- 1.9.0: an -ing noun ("cooking") reads as a verb only right after a form of be
+		local before = items[i - 1]
+		S.afterBe = before and before.kind == "word" and L.BE[before.w] and true or false
+		-- "who is leading the raid": an -ing adjective with a determiner after it is a verb
+		local after = items[i + 1]
+		S.detAfter = after and after.kind == "word" and ({ the = true, a = true, an = true, my = true, your = true, our = true, their = true, this = true, that = true })[after.w] or false
 		parser.R[i] = S.Readings(item)
 	end
+	S.afterBe = false
+	S.detAfter = false
 	return parser
 end
 
@@ -925,8 +934,18 @@ function P:BuildNP(info, head)
 			parts[#parts + 1] = info.quant
 		end
 	end
+	-- 1.9.2: "our whole raid": レイド全体 (not 全体のレイド); "a full tank build": フルタンクビルド (not いっぱいな)
+	local wholeAfter = ""
 	for _, adj in ipairs(info.adjs) do
-		parts[#parts + 1] = AttributiveAdjective(adj.entry, adj.infl, adj.degree)
+		if adj.entry.ja == "全体" and not adj.degree and not adj.infl then
+			wholeAfter = "全体"
+		elseif adj.entry.ja == "いっぱい" and not adj.degree and not adj.infl
+			and not ({ bag = true, bags = true, inventory = true, bank = true, house = true, server = true, zone = true,
+				room = true, glass = true, cup = true, box = true, chest = true })[head.w or ""] then
+			parts[#parts + 1] = "フル"
+		else
+			parts[#parts + 1] = AttributiveAdjective(adj.entry, adj.infl, adj.degree)
+		end
 	end
 	local last = head.last
 	local suffix = ""
@@ -957,8 +976,14 @@ function P:BuildNP(info, head)
 			local hasUnit = info.number:find("万", 1, true) or info.number:find("億", 1, true) or info.number:match("[kKmM]$")
 			ja = info.number .. (hasUnit and "" or (animate and "人" or "つ")) .. info.numSuffix .. "の" .. ja
 			if head.w == "people" or head.w == "person" then ja = info.number .. "人" .. info.numSuffix end
+		elseif animate and (head.w == "people" or head.w == "person" or head.w == "ppl") then
+			-- 1.9.2: "5 people": 5人 (not 人々5人)
+			ja = info.number .. "人"
 		elseif animate then
 			suffix = info.number .. "人"
+		elseif head.ja == "周回" or head.ja == "周" then
+			-- 1.9.0: "after 50 runs": 50周
+			ja = info.number .. "周"
 		else
 			suffix = "×" .. info.number
 		end
@@ -970,7 +995,7 @@ function P:BuildNP(info, head)
 		info.number = "1"
 	end
 	if info.ordLead then moreLead = info.ordLead .. moreLead end
-	parts[#parts + 1] = ja .. suffix
+	parts[#parts + 1] = ja .. wholeAfter .. suffix
 	local text = moreLead
 	for _, p in ipairs(parts) do text = text .. p end
 	if info.neither then text = text .. "も" end
@@ -1781,6 +1806,20 @@ local function Emit(res, st, verb, stop, bonus)
 end
 
 -- Is word k a V reading with this inflection ("" = base form)?
+-- 1.9.0: participles that look like the base form: "has come out", "have become", "have run"
+local SAME_PP = { come = true, become = true, run = true, overcome = true }
+local function SamePP(r)
+	if r.cat ~= "V" or r.infl ~= nil then return false end
+	local first = (r.base or r.w or ""):match("^(%S+)")
+	return first and SAME_PP[first] or false
+end
+function P:SamePPAt(k)
+	for _, r in ipairs(self.R[k] or {}) do
+		if SamePP(r) then return r end
+	end
+	return nil
+end
+
 function P:VerbAt(k, infl)
 	-- a phrase such as "looking for" can be read as a verb form of two entries
 	for _, r in ipairs(self.R[k] or {}) do
@@ -1865,7 +1904,7 @@ function P:VGStep(k, st, res)
 		local nextVerbPast, nextBeen = false, false
 		local m2 = k + 1
 		while self:Has(m2, "NEG") or (self:Has(m2, "ADV") and (L.ASPECT_ADV[self:W(m2) or ""])) do m2 = m2 + 1 end
-		if self:VerbAt(m2, "past") or (self:Has(m2, "BE") and self:W(m2) == "been") then
+		if self:VerbAt(m2, "past") or self:SamePPAt(m2) or (self:Has(m2, "BE") and self:W(m2) == "been") then
 			local s = CopyState(st)
 			s.perfect = true
 			s.bonus = (s.bonus or 0) + 2.2
@@ -1922,7 +1961,7 @@ function P:VGStep(k, st, res)
 		if bareNeeded then
 			ok = infl == nil
 		elseif st.perfect then
-			ok = infl == "past"
+			ok = infl == "past" or SamePP(v)
 		else
 			ok = infl == nil or infl == "third" or infl == "past"
 		end
@@ -2204,7 +2243,10 @@ function P:ExtendComps(idx, st, states, ctx)
 		end
 	end
 	-- a bare verb after its object: "let you know", "help me find", "make him wait"
-	if noClause and base and L.CAUSE_BARE[base] and st.nnp == 1 and st.comps[#st.comps] and st.comps[#st.comps].kind == "np" then
+	-- 1.9.0: "have you eaten", "have you finished": a perfect question, not "have you do it"
+	local lastNP = st.comps[#st.comps] and st.comps[#st.comps].kind == "np" and st.comps[#st.comps].node
+	local haveYou = base == "have" and lastNP and (lastNP.pron == "you" or lastNP.pron == "they" or lastNP.pron == "we" or lastNP.w == "you" or lastNP.w == "they" or lastNP.w == "we")
+	if noClause and base and L.CAUSE_BARE[base] and st.nnp == 1 and st.comps[#st.comps] and st.comps[#st.comps].kind == "np" and not haveYou then
 		local group = NewResults()
 		self:VGStep(idx, { advs = {}, inf = true }, group)
 		for _, vg in ipairs(group) do
@@ -2217,7 +2259,7 @@ function P:ExtendComps(idx, st, states, ctx)
 		end
 	end
 	-- "get my gear repaired", "had his account hacked": get/have + NP + past participle
-	if noClause and (base == "get" or base == "have") and st.nnp == 1 then
+	if noClause and (base == "get" or base == "have") and st.nnp == 1 and not haveYou then
 		local pp = self:VerbAt(idx, "past")
 		if pp and not pp.extraPast then
 			Push(states, idx + 1, st, pp, "objPP", 1.3)
@@ -2570,7 +2612,7 @@ function P:ClauseYesNo(i, res)
 end
 
 L.WH_NP = { who = true, whom = true, what = true, which = true, whose = true, ["what else"] = true, ["who else"] = true, ["which one"] = true }
-L.VOCATIVE = { everyone = true, everybody = true, guys = true }
+L.VOCATIVE = { everyone = true, everybody = true, guys = true, someone = true, somebody = true }
 -- "any of the markers", "one of the keeps", "all of them"
 L.PARTITIVE = {
 	any = "", some = "いくつかの", all = "すべての", most = "ほとんどの", many = "多くの", each = "それぞれの", both = "両方の",

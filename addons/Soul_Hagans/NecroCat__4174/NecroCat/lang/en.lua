@@ -160,6 +160,7 @@ ZO_CreateStringId("SI_NC_TAB_12",                    "12. Group & Raid Frames")
 ZO_CreateStringId("SI_NC_TAB_13",                    "13. Companion Frames")
 ZO_CreateStringId("SI_NC_TAB_14",                    "14. Minimap")
 ZO_CreateStringId("SI_NC_TAB_15",                    "15. Camera")
+ZO_CreateStringId("SI_NC_TAB_16",                    "16. Taunt timer")
 
 -- =========================================================
 -- SUBMENU SETTINGS (1..15)
@@ -777,3 +778,16 @@ ZO_CreateStringId("SI_BINDING_NAME_NC_CLEAN_SCREEN_CAM_RIGHT",  "Camera: Right (
 -- Chat Notifications
 ZO_CreateStringId("SI_NC_CLEAN_SCREEN_ON",           "Photo mode enabled")
 ZO_CreateStringId("SI_NC_CLEAN_SCREEN_OFF",          "Photo mode disabled")
+
+-- Taunt Timer
+ZO_CreateStringId("SI_NC_LAM_HDR_TAUNT", "Taunt Timer (Crosshair)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_ENABLE", "Enable Taunt Timer [requires /reloadui]")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_SIZE", "Font Size")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_OFF_X", "Horizontal Offset (X)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_OFF_Y", "Vertical Offset (Y)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_C_MINE_SAFE", "My Taunt (> 5s)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_C_MINE_WARN", "My Taunt (<= 5s)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_C_MINE_CRIT", "My Taunt (<= 2s)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_C_OTHER_SAFE", "Other's Taunt (> 5s)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_C_OTHER_WARN", "Other's Taunt (<= 5s)")
+ZO_CreateStringId("SI_NC_TAUNT_IMMUNE", "IMMUNE")

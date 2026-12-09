@@ -1,4 +1,10 @@
-local ADDON_NAME = "NecroCatIcons"
+NecroCatIcons = NecroCatIcons or {}
+local NCI = NecroCatIcons
+
+NCI.name = "NecroCatIcons"
+
+local OSI = OSI
+local string_lower = string.lower
 
 -- 1. Список всех путей к текстурам
 local ICONS = {
@@ -75,31 +81,104 @@ local DEFAULT_USERS = {
 
 -- 3. Регистрация в OSI
 local function ApplyIconsToOSI()
-    if not OSI or not OSI.AddUniqueIconPack or not OSI.AddCustomIconPack then return end
+    local activeUsers = {}
+    for account, path in pairs(DEFAULT_USERS) do
+        if not NCI.sv.hidden[string_lower(account)] then
+            activeUsers[account] = path
+        end
+    end
+    OSI.AddUniqueIconPack(activeUsers)
 
-    -- Передаём дефолтные иконки для игроков
-    OSI.AddUniqueIconPack(DEFAULT_USERS)
-
-    -- Передаём весь набор иконок в общий список OSI (чтобы их можно было выбирать вручную)
     local customIcons = {}
     for _, path in pairs(ICONS) do
         table.insert(customIcons, path)
     end
     OSI.AddCustomIconPack(customIcons)
 
-    if OSI.RefreshAllIcons then
-        OSI.RefreshAllIcons()
+    OSI.RefreshData()
+end
+
+function NCI.IsKnownAccount(accountName)
+    if not accountName or accountName == "" then return false end
+    return NCI.lowerToAccount[string_lower(accountName)] ~= nil
+end
+
+function NCI.IsHidden(accountName)
+    if not accountName or accountName == "" then return false end
+    return NCI.sv.hidden[string_lower(accountName)] == true
+end
+
+function NCI.SetHidden(accountName, isHidden)
+    if not accountName or accountName == "" then return end
+    local lower = string_lower(accountName)
+    local canonical = NCI.lowerToAccount[lower]
+    if not canonical then return end
+
+    if isHidden then
+        NCI.sv.hidden[lower] = true
+        OSI.AddUniqueIconPack({ [canonical] = false })
+    else
+        NCI.sv.hidden[lower] = nil
+        OSI.AddUniqueIconPack({ [canonical] = DEFAULT_USERS[canonical] })
+    end
+
+    OSI.RefreshData()
+
+    if NCI.RefreshUI then
+        NCI.RefreshUI()
+    end
+end
+
+function NCI.ToggleHidden(accountName)
+    NCI.SetHidden(accountName, not NCI.IsHidden(accountName))
+end
+
+function NCI.ResetAllHidden()
+    NCI.sv.hidden = {}
+    OSI.AddUniqueIconPack(DEFAULT_USERS)
+    OSI.RefreshData()
+
+    if NCI.RefreshUI then
+        NCI.RefreshUI()
+    end
+end
+
+function NCI.HideAll()
+    local hiddenPack = {}
+    for account in pairs(DEFAULT_USERS) do
+        NCI.sv.hidden[string_lower(account)] = true
+        hiddenPack[account] = false
+    end
+    OSI.AddUniqueIconPack(hiddenPack)
+    OSI.RefreshData()
+
+    if NCI.RefreshUI then
+        NCI.RefreshUI()
     end
 end
 
 -- 4. Запуск при загрузке
 local function OnAddOnLoaded(event, addonName)
-    if addonName ~= ADDON_NAME then return end
+    if addonName ~= NCI.name then return end
+
+    EVENT_MANAGER:UnregisterForEvent(NCI.name, EVENT_ADD_ON_LOADED)
+
+    NCI.defaults = DEFAULT_USERS
+    NCI.lowerToAccount = {}
+    for account in pairs(DEFAULT_USERS) do
+        NCI.lowerToAccount[string_lower(account)] = account
+    end
+
+    NCI.sv = ZO_SavedVars:NewAccountWide("NecroCatIconsVars", 1, nil, { hidden = {}, windowHeight = 540 }, GetWorldName())
 
     ApplyIconsToOSI()
 
-    -- Отключаем слушатель, так как аддон уже загрузился и больше слушать это событие не нужно
-    EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED)
+    NCI.InitUI()
+    NCI.InitContextMenu()
+
+    SLASH_COMMANDS["/ncicons"] = function()
+        NCI.ToggleUI()
+    end
 end
 
-EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED, OnAddOnLoaded)
+EVENT_MANAGER:RegisterForEvent(NCI.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)

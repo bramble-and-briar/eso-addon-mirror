@@ -1,0 +1,374 @@
+-- Shell: shows a place of Nav on the add-on's one screen, either as the add-on's own scene (from the main menu,
+-- the inventory, anywhere a scene may be shown) or as a fragment inside a scene of the game's that must stay on
+-- show (a guild trader's: any scene shown over it ends the visit on the console). It holds the places open now
+-- (a press opens one more, Back returns), the tabs, where he was, and everything the screen takes from the game.
+--
+--   Shell.Home(host)               an ordinary opening: the tab he left, the cursor on the row he left there
+--   Shell.Open(name, given, options)   opens the place of that name with what it is given (its reading finds it
+--                                  in ask.given; given.words fills the search box). With no screen up it
+--                                  shows the screen on that place: a tab place becomes the tab he is on; any
+--                                  other is a detour, and the tab and row he left are kept for the next Home.
+--                                  With the screen up it opens over the place on show, and Back returns.
+--                                  options.host names a host (below): the screen opens inside it, or not at
+--                                  all where its scene is not on show. With no host named it opens inside
+--                                  whichever declared host's scene is on show, else as the add-on's own scene.
+--                                  options.cursor is a word for the reading (ask.cursor). False where it
+--                                  could not open
+--   Shell.Host(name, { scene = sceneName, cover = function(take) end })   declares a game scene the screen may
+--                                  sit inside. cover puts the scene's own controls out of sight and records
+--                                  what puts each back with take(undo, value); the shell runs those as the
+--                                  screen goes, before the scene's own fragments begin to hide
+--   Shell.Back()                   one place back; from the first place inside a host, closes the screen
+--   Shell.Close()                  inside a host: takes the screen off, and the host's own screen is back
+--   Shell.Place()                  the opening on show ({ name, view, given, host }); nil with no screen up
+--   Shell.Row()                    the row under the cursor; nil with none
+--   Shell.Again()                  asks the reading of the place on show again
+--
+-- Giving back. From the screen's showing to its hiding one flow, "screen", is running, and everything taken is
+-- recorded on it with Flow.Took: the bar, the pad, the host's cover, and for the place on show its buttons, its
+-- filters' handlers and its reading. A change of place gives the place's things back early (Flow.Give) and takes
+-- the next place's. The flow ends at the HIDING of the scene on show (the add-on's own scene, the host's, or the
+-- fragment's own when the screen is closed inside a host), and Flow runs every undo still held, newest first,
+-- each guarded. So no path out, and no throw, leaves anything held.
+--
+-- Leaving. Where Back leaves the scene (the first place, in the add-on's own scene) the button on the strip is
+-- the game's own default Back, and the game's code shows the scene under. The shell shows only its own scene
+-- (the Push in Shell.Open) and never hides one. Inside a host, Back at the first place takes the fragment off: no scene
+-- changes. Where the showing itself throws, everything is given back and the game's Back is left on the strip.
+local GM = GuildMarket
+local Guard = GM.Guard
+local Signal = GM.Signal
+local Flow = GM.Flow
+local Loop = GM.Loop
+local Controls = GM.Controls
+local Scenes = GM.Scenes
+local Input = GM.Input
+local Choices = GM.Choices
+local Nav = GM.Nav
+local Views = GM.Views
+local Bar = GM.Bar
+local Page = GM.Page
+
+local Shell = {}
+
+local SCREEN = "GuildMarket_Screen"
+local SCENE = "GuildMarketScreen"
+local HIDING = "screen hiding"
+local UP_MS = 600000            -- the wait of the flow's last step; it waits again each time this runs out
+local ON, OFF = "|cFFFFFF", "|c8A8A8A"
+
+local hosts = {}                -- by name: { name, scene, cover }
+local left = {}                 -- by tab place: the row under the cursor when he left it, this session
+local stack, depth = {}, 0      -- the openings, the first place first
+local host = nil                -- the host the screen sits inside now; nil in the add-on's own scene
+local flow = nil                -- the flow of the showing under way
+local handles, held = {}, 0     -- what the place on show took, as handles of the flow
+local fragment, tabsLabel = nil, nil
+local offInside = nil           -- takes the fragment off the host's scene
+local rescue = nil              -- takes the game's Back off again, after a showing that threw
+
+local EnterPlace
+
+local function TakeForPlace(undo, value)
+  if undo then
+    held = held + 1
+    handles[held] = Flow.Took(flow, undo, value)
+  end
+end
+
+local function LeavePlace()
+  stack[depth].seek = Page.Under()
+  for i = held, 1, -1 do
+    Flow.Give(flow, handles[i])
+    handles[i] = nil
+  end
+  held = 0
+end
+
+local function Push(entry)
+  LeavePlace()
+  depth = depth + 1
+  stack[depth] = entry
+  EnterPlace()
+end
+
+local function Pressed(row)
+  local from = stack[depth]
+  local place = Nav.Place(from.name)
+  local press = place.press
+  local opened = Nav.Place(press.open)
+  local landOnRow = press.cursor == "row"
+  Push({ name = opened.name, view = opened.view, host = from.host,
+    given = Nav.Filter(press, row, Views.Get(place.view), from.given),
+    cursor = not landOnRow and press.cursor or nil, seek = landOnRow and row or nil })
+end
+
+local function Tab(n)
+  local tabs = Nav.Tabs()
+  local at = 1
+  for i = 1, #tabs do
+    if tabs[i] == stack[1].name then
+      at = i
+    end
+  end
+  local name = tabs[(at - 1 + n) % #tabs + 1]
+  LeavePlace()
+  left[stack[1].name] = stack[1].seek
+  stack[1] = { name = name, view = Nav.Place(name).view, host = stack[1].host, seek = left[name] }
+  Choices.Set("shell", "tab", name)
+  EnterPlace()
+end
+
+local BACK = { { button = "back", run = function() Shell.Back() end } }
+local TABS = {
+  { button = "left shoulder", silent = true, run = function() Tab(-1) end },
+  { button = "right shoulder", silent = true, run = function() Tab(1) end },
+}
+
+-- The line above the table: the tabs with the one he is on lit, or the title of a place that is no tab.
+local function DrawTabs(place)
+  local text = ""
+  if depth == 1 and place.tab then
+    local tabs = Nav.Tabs()
+    for i = 1, #tabs do
+      local tab = Nav.Place(tabs[i])
+      text = text .. (i > 1 and "    " or "") .. (tab == place and ON or OFF) .. tostring(tab.tab) .. "|r"
+    end
+  else
+    text = place.title or ""
+  end
+  tabsLabel:SetText(text)
+end
+
+function EnterPlace()
+  local entry = stack[depth]
+  local place = Nav.Place(entry.name)
+  DrawTabs(place)
+  if depth > 1 or host then
+    TakeForPlace((Input.Buttons("shell", BACK)))
+  else
+    TakeForPlace(Input.BackLeaves())
+  end
+  if depth == 1 and place.tab and #Nav.Tabs() > 1 then
+    TakeForPlace((Input.Buttons("shell tabs", TABS)))
+  end
+  Guard.Call("the place " .. entry.name, Page.Enter, place, entry, TakeForPlace, Pressed)
+end
+
+local function OnHiding()
+  if rescue then
+    rescue()
+    rescue = nil
+  end
+  local was = flow
+  if not was then
+    return
+  end
+  stack[depth].seek = Page.Under()
+  if Nav.Place(stack[1].name).tab then
+    left[stack[1].name] = stack[1].seek
+  end
+  flow, held = nil, 0
+  Signal.Emit(HIDING)
+  if not was.ended then
+    Flow.Cancel(was, "hidden")
+  end
+  host = nil
+  if offInside then
+    local off = offInside
+    offInside = nil
+    off()
+  end
+end
+
+-- The first step of the flow: everything the screen takes as it comes up.
+local function TakeStep(started)
+  flow = started
+  Bar.Screen(SCREEN .. "Bar")
+  Flow.Took(started, Bar.Screen, nil)
+  local screen = Controls.Named(SCREEN)
+  Flow.Took(started, Input.Pad(screen, "vertical", "the screen",
+    function() return Page.Vertical(1) end, function() return Page.Vertical(-1) end))
+  Flow.Took(started, Input.Pad(screen, "horizontal", "the screen",
+    function() return Page.Side(1) end, function() return Page.Side(-1) end))
+  if host then
+    local unwatch = Scenes.Watch(host.scene, "the host's scene", function(state)
+      if state == "hiding" then
+        OnHiding()
+      end
+    end)
+    if unwatch then
+      Flow.Took(started, unwatch)
+    end
+    host.cover(function(undo, value)
+      Flow.Took(started, undo, value)
+    end)
+  end
+  EnterPlace()
+  return Flow.NEXT
+end
+
+-- The last step: up until the hiding is told.
+local function UpStep(_, _, signal)
+  if signal == HIDING then
+    return Flow.NEXT
+  end
+  return Flow.Wait(UP_MS, HIDING)
+end
+
+local function OnShowing()
+  if flow or depth == 0 then
+    return
+  end
+  held = 0
+  local started = Flow.Start("screen", stack)
+  if started and not started.ended then
+    return
+  end
+  -- The showing threw: Flow has given everything back. The player still needs a way out.
+  flow, held = nil, 0
+  if host then
+    host = nil
+  else
+    rescue = Input.BackLeaves()
+  end
+end
+
+local function OnFragment(state)
+  if state == "showing" then
+    OnShowing()
+  elseif state == "hiding" then
+    OnHiding()
+  end
+end
+
+local function OnScene(state)
+  if state == "hiding" then
+    OnHiding()
+  end
+end
+
+-- The host whose scene is on show: the one named, or with none named any that was declared. So a place opened
+-- while a host's scene is up goes inside it whoever asked, and never over it as a scene.
+local function HostOnShow(name)
+  if name then
+    local named = hosts[name]
+    return named and Scenes.Showing(named.scene) and named or nil
+  end
+  for _, declared in pairs(hosts) do
+    if Scenes.Showing(declared.scene) then
+      return declared
+    end
+  end
+  return nil
+end
+
+function Shell.Host(name, description)
+  if type(description) ~= "table" or type(description.scene) ~= "string" or type(description.cover) ~= "function" then
+    error("Shell.Host takes a name and { scene = text, cover = function(take) }", 2)
+  end
+  hosts[name] = { name = name, scene = description.scene, cover = description.cover }
+end
+
+function Shell.Open(name, given, options)
+  local place = Nav.Place(name)
+  if not place then
+    error("Shell.Open: \"" .. tostring(name) .. "\" is no place of Nav", 2)
+  end
+  local entry = { name = name, view = place.view, given = given, cursor = options and options.cursor or nil }
+  if flow then
+    entry.host = stack[depth].host
+    Push(entry)
+    return true
+  end
+  local wanted = HostOnShow(options and options.host)
+  if options and options.host and not wanted then
+    return false
+  end
+  for i = depth, 2, -1 do
+    stack[i] = nil
+  end
+  stack[1], depth, host = entry, 1, wanted
+  entry.host = wanted and wanted.name or nil
+  if place.tab then
+    Choices.Set("shell", "tab", name)
+    entry.seek = left[name]
+  end
+  if not host then
+    -- Pushed, so the game's Back returns to the menu it was opened over; over the world the game's manager
+    -- keeps nothing under it.
+    SCENE_MANAGER:Push(SCENE)
+    return true
+  end
+  -- Inside a host the fragment shows at once, within this call; a showing that threw has given everything back.
+  local off = Scenes.Inside(fragment)
+  if flow then
+    offInside = off
+    return true
+  end
+  off()
+  return false
+end
+
+function Shell.Home(hostName)
+  local tabs = Nav.Tabs()
+  local tab = Choices.Get("shell", "tab", tabs[1])
+  local place = Nav.Place(tab)
+  if not (place and place.tab) then
+    tab = tabs[1]
+  end
+  if not tab then
+    return false
+  end
+  return Shell.Open(tab, nil, { host = hostName })
+end
+
+function Shell.Back()
+  if not flow then
+    return
+  end
+  if depth > 1 then
+    LeavePlace()
+    stack[depth] = nil
+    depth = depth - 1
+    EnterPlace()
+  elseif host then
+    Shell.Close()
+  end
+end
+
+function Shell.Close()
+  if flow and host and offInside then
+    local off = offInside
+    offInside = nil
+    off()
+  end
+end
+
+function Shell.Place()
+  return flow and stack[depth] or nil
+end
+
+function Shell.Row()
+  return flow and Page.Row() or nil
+end
+
+function Shell.Again()
+  if flow then
+    Page.Again()
+  end
+end
+
+Signal.Declare(HIDING)
+Flow.Step("screen: take", TakeStep)
+Flow.Step("screen: up", UpStep)
+Flow.Define("screen", { "screen: take", "screen: up" }, { whileRunning = "replace" })
+
+Signal.On(Loop.LOADED, function()
+  Page.Start(SCREEN)
+  tabsLabel = Controls.Named(SCREEN .. "Tabs")
+  fragment = Scenes.Fragment(Controls.Named(SCREEN), "the screen", OnFragment)
+  Scenes.Scene(SCENE, fragment, "the screen's scene", OnScene)
+end)
+
+GM.Shell = Shell

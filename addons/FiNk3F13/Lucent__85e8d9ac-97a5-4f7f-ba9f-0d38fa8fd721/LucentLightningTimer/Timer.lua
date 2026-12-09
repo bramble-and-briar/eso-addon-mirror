@@ -1,0 +1,28 @@
+-- Original implementation by FiNk3--F13--.
+LucentLightningTimerLogic = {}
+local T = LucentLightningTimerLogic
+
+function T.Apply(records, tag, owner, started, ending, now)
+    if type(started) ~= "number" or type(ending) ~= "number"
+        or started ~= started or ending ~= ending
+        or started < 0 or started > now + 0.5 or ending <= now or ending <= started then
+        return nil, false
+    end
+    local old = records[tag]
+    if old and old.owner == owner and math.abs(old.started - started) < 0.05 then
+        old.ending = ending
+        old.deadline = math.min(old.started + 15, ending)
+        return old, false
+    end
+    local record = {
+        owner = owner, started = started, ending = ending,
+        deadline = math.min(started + 15, ending), observed = now,
+    }
+    records[tag] = record
+    return record, true
+end
+
+function T.Text(record, now)
+    local elapsed = math.max(0, now - record.started)
+    return tostring(math.floor(elapsed)), elapsed >= 12
+end

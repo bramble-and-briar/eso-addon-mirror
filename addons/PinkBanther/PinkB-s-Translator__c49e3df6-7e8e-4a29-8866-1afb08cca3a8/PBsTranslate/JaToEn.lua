@@ -617,6 +617,47 @@ local EXPRESSIONS = {
 	["グループリーダーは誰ですか？グループ招待ください、x"] = "who has crown? can I get a group invite please, x",
 	["ブリーカーズがドミニオンに占領開始されました、防衛者急募"] = "bleakers flagged by yellow, need defenders asap",
 	["みんなお疲れ様でした、シロディール楽しかった、また明日！"] = "gg everyone, fun night in cyro, see you tomorrow!",
+	-- Wave 47 (Wave 51 blind-test hardening): embedded or-questions, take <NP>, mid-pull & clap
+	["フェアユールが攻撃中かドミニオンが全滅したか誰か知ってますか"] = "anyone know if fare is still lit or did yellow wipe?",
+	["コアチームでvSS HMをクリアするのにどのくらいかかりましたか"] = "how long did it take your core team to clear vSS HM?",
+	["ごめん、Ping999+でプル中に追い出されました！"] = "sorry my ping jumped to 999+ and I got booted mid pull!",
+	["試練が難しすぎるわけじゃない、もっと練習が必要なだけです"] = "it's not that the trial is too hard, we just need more practice",
+	["彼は神話アイテムなしでパクト勢3人をボコボコにしました"] = "he isn't even running a mythic and still clapped three reds",
+	["アッシュ農場でこんなに多くのボマーを見たのは初めてです"] = "never seen so many bombers at ash farm before",
+	-- Wave 48 (Wave 52 / v1.8.1): running <dur> late, way <adj>, work tomorrow morning, hitting CP/k & channel
+	["ごめん10分遅れています、今日渋滞がひどくて"] = "sorry I'm running ten minutes late, traffic was terrible",
+	["5分遅れます、先にはじめていてください"] = "I'm running 5 mins late, start without me",
+	["その家具の設計図は高すぎます、イベント終了まで待って"] = "that furnishing blueprint is way overpriced, wait until the event ends",
+	["今夜は切り上げます、明日の朝仕事があるので、また後で！"] = "gonna call it a night, work tomorrow morning, catch you guys later!",
+	["CP 160到達おめでとう！これでエンド装備を集められますね"] = "congrats on hitting CP 160! now you can farm endgame gear",
+	["詠唱が終わる前にキャスター雑魚を妨害するのを忘れずに"] = "don't forget to bash the caster add before it finishes its channel",
+	-- Wave 49 (Wave 53 PS5 Live Feedback #3): Cyrodiil shorthand & everyday live chat
+	["ファラガット砦は大丈夫です"] = "farr g",
+	["カーマラ基地の正門2分、ごめん"] = "car fd 2 mins mb",
+	["学院を救ってくれてありがとう"] = "thanks for saving the academy",
+	["チケットを提出することこそが正解です"] = "submitting tickets is the way",
+	["バーストタイミングを合わせることがすべてです"] = "all about timing burst windows",
+	["どうやってキルを確認しますか"] = "how u check kills",
+	["いっそそうしよう"] = "might as well",
+	["全力全開"] = "all gas",
+	["それでもね"] = "still though",
+	["ドーンプリズムの鍵を送ってください、ありがとう"] = "send me dawnprism key thanks",
+	["実はうん、たぶんログアウトします"] = "actually yeah prolly will get off",
+	-- Wave 50 (Wave 54 PS5 Live Feedback #4): idioms, ESO skills & everyday live chat
+	["疲れているようですね"] = "you sound tired",
+	["良い面を見ましょう"] = "look on the bright side",
+	["一本取られましたね"] = "got me there",
+	["うまいね、兄弟"] = "good one bro",
+	["敬礼、相棒"] = "o7 dawg",
+	["寝る時間"] = "bedtime",
+	["銀の矢はどうなっているんですか"] = "what is up with silver shards?",
+	["それは33k超えでした"] = "it was over 33k",
+	["無限の武器ダメージスタック"] = "infinite weapon dmg stack",
+	-- Wave 51 (Wave 55 PS5 Live Feedback #5): Group Finder, 100% adverb & 1-shotting
+	["ナジ・カルディーシュのセット周回、グループ検索にて"] = "naj farming set gf",
+	["グループ検索を確認してください"] = "check gf",
+	["昨日彼は間違いなくそうでした"] = "he 100% was yesterday",
+	["彼はムチで一撃で倒していました"] = "he was 1 shotting with whip",
 }
 
 -- Everyday chat the dictionary does not read well on its own.
@@ -961,6 +1002,10 @@ local function Score(english, entry, bias)
 	if last and english:find(" ", 1, true) and ({ ["for"] = 1, ["to"] = 1, ["of"] = 1, ["at"] = 1, ["on"] = 1,
 		["in"] = 1, ["with"] = 1, ["about"] = 1, ["from"] = 1 })[last] then
 		score = score + 5e6
+	end
+	-- "be late": an English-side phrase built on be loses to the plain word (遅れる -> late)
+	if english:sub(1, 3) == "be " then
+		score = score + 8e6
 	end
 	-- "bblr", "thx": chat shorthand only when no word says it
 	if not english:find("[aeiouy]") then

@@ -375,7 +375,7 @@ function FinderUtils.TscEstimate(entry, quality)
     if type(entry) ~= "string" then
         return nil
     end
-    local index = math.max(1, math.min(5, (tonumber(quality) or 0) + 1))
+    local index = GSL.TscUtils.QualityIndex(quality)     -- (its quality's own triple, every item: gsl-tscline)
     local exact = NumberField(entry, (index - 1) * 3 + 1)
     local whole = NumberField(entry, 16)
     local best = nil
@@ -397,7 +397,7 @@ function FinderUtils.TscExact(entry, quality)
     if type(entry) ~= "string" then
         return nil
     end
-    local index = math.max(1, math.min(5, (tonumber(quality) or 0) + 1))
+    local index = GSL.TscUtils.QualityIndex(quality)     -- (its quality's own triple, every item: gsl-tscline)
     local exact = NumberField(entry, (index - 1) * 3 + 1)
     return exact and exact > 0 and exact or nil
 end
@@ -2464,8 +2464,10 @@ function FinderUtils.SeenLabel(within)
     return label and ("Seen in " .. label) or FinderUtils.SEEN_ANY_LABEL
 end
 
-FinderUtils.KINDS = { "deal", "fast", "scalp" }
-FinderUtils.KIND_LABELS = { deal = "Deals", fast = "Fast Sellers", scalp = "Scalp Candidates" }
+-- ("buylist": the Market's rows are the buy list's listings, ShortlistActions' Rows; read by TableActions, never by the
+-- index. James, 2026-12-08: "Having a check in the deals/fast sell/scalp filter is perfect".)
+FinderUtils.KINDS = { "deal", "fast", "scalp", "buylist" }
+FinderUtils.KIND_LABELS = { deal = "Deals", fast = "Fast Sellers", scalp = "Scalp Candidates", buylist = "Buy List" }
 FinderUtils.EVERY_KIND_LABEL = "Everything Listed"
 -- A scalp candidate. All three are first figures, not measured.
 FinderUtils.SCALP_MAX_LISTED = 5        -- listings of it over every scan kept: more cannot all be bought up
@@ -2972,3 +2974,8 @@ function FinderUtils.CountUnjudged(why)
 end
 
 GSL.FinderUtils = FinderUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("FinderUtils")
+end

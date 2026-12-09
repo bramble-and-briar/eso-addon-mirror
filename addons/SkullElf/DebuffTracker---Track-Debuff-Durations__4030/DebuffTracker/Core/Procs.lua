@@ -419,6 +419,22 @@ function P.SetTargetWatching(on)
     SetAllyWatching(on)
 end
 
+-- Group members (you included) who have one of `ids` from you right now, read from their buff lists -- what the
+-- group frames show. The effect events alone missed players (TingleTony: 10 had his Roaring Opportunist's Slayer
+-- from two procs, 6 + 4; the card said 4).
+function P.GroupCount(ids, now)
+    local want = {}
+    for _, id in ipairs(ids) do want[id] = true end
+    local tags = DT.Units.GroupTags(true)
+    local n = 0
+    for _, tag in ipairs(tags) do
+        for _, x in ipairs(DT.Effects.Scan(tag, now)) do
+            if x.mine and (want[x.abilityId] or want[x.baseId]) and x.finish > now then n = n + 1; break end
+        end
+    end
+    return n
+end
+
 function P.TargetCount(ids, now)
     local seen, n = {}, 0
     for _, id in ipairs(ids) do

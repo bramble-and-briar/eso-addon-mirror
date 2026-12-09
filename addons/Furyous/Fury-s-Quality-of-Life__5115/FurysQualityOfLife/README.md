@@ -8,9 +8,19 @@ Small comforts for everyday play in The Elder Scrolls Online. Type `/qol` for it
 
 **Everything starts turned off.** The addon does nothing until you turn a feature on.
 
+**Guided setup: Start here.** You don't need to read this whole page to get going. On a new install, the Start here guide opens the first time you type /qol and takes you through setup in 8 short steps, one at a time. You can go Back, Next or Skip at any point.
+
+- The switches in the guide are the real ones. What you set there is set.
+- Nothing turns on by itself. A few switches are tagged (suggested) as a good first setup, but each one is your own click.
+- The steps: the features in five small groups (Gear and bags, Groups and dungeons, Combat, Upkeep, World and game), then four things worth knowing.
+- The last step lists which features you turned on.
+- Already using it? Click **Start here** in the main window's title bar, or type `/qol start`.
+
+**Keyboard and mouse:** made for the keyboard and mouse interface. It is not built or tested for gamepad mode.
+
 **Requires:** [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibFoodDrinkBuff](https://www.esoui.com/downloads/info1902-LibFoodDrinkBuff.html) by Scootworks and Baertram (version 19 or newer), so the food features know every food and drink. In Minion, search for LibFury and LibFoodDrinkBuff (Minion 3 does not install libraries for you). Without them, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.08.01 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibFoodDrinkBuff](https://www.esoui.com/downloads/info1902-LibFoodDrinkBuff.html) by Scootworks and Baertram (version 19 or newer), so the food features know every food and drink. In Minion, search for LibFury and LibFoodDrinkBuff (Minion 3 does not install libraries for you). Without them, this addon will not load.
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
@@ -77,7 +87,15 @@ One click puts the game's own lock on every piece of gear the character has on, 
 
 ## Dungeon Finder A to Z
 
-**Dungeons in A to Z order** puts the normal and veteran dungeon lists of the Dungeon Finder in A to Z order, by the game's own names, so it works in every language. Random dungeon stays at the top. **DLC dungeons in gold** makes dungeons that come with a DLC or chapter stand out. Both start turned off.
+**Dungeons in A to Z order** puts the normal and veteran dungeon lists of the Dungeon Finder in A to Z order, by the game's own names, so it works in every language. Random dungeon stays at the top. **DLC dungeons in gold** makes dungeons that come with a DLC or chapter stand out. **Mark today's pledges** adds "(daily)" after today's three Undaunted pledges, so you can see them before you pick them up (`/qol pledges` says today's and tomorrow's in chat). The pledges follow a fixed order; the order comes from the [Undaunted Pledges page on UESP](https://en.uesp.net/wiki/Online:Undaunted_Pledges) (CC BY-SA 2.5). English dungeon names. All three start turned off.
+
+## Stickerbook queue
+
+A **Stickerbook queue** drop-down beside the filter of the Dungeon Finder's dungeon list (Specific Dungeon). Pick one or more lists and the dungeons they cover get ticked: missing set pieces (normal), missing monster helms (veteran), dungeon quests not done (normal or veteran), or today's pledges (normal or veteran). You press Join yourself. It reads the game's own Set Collection, your finished quests, so new dungeons count without an update. Today's pledges come from the pledge calendar (Mark today's pledges). `/qol stickerdebug` shows what it finds for each dungeon. Only the group leader, or you alone, can pick dungeons. Starts turned off.
+
+## Cloudrest bar swap
+
+In Cloudrest, Voltaic Overload hurts you each time you swap bars while it lasts. When it lands, swap once to your less important bar. After that one swap, the bar swap is locked until Voltaic Overload ends, so a second swap by habit can't happen. The game's swap button shows it locked. It only listens inside Cloudrest. Starts turned off.
 
 ## Combat log
 
@@ -117,7 +135,7 @@ The game's Armory saves your gear, skills and champion points, but not your look
 
 ## Bind for the Set Collection
 
-Gear that binds when equipped only goes into your Set Collection once it is bound. One click (a button in the settings, a key, or `/qol bind`) binds every such piece in your bag you haven't collected yet, after a pop-up that says how many. Locked and stolen items are left alone, and so are items looted in a group that can still be traded, unless you turn on "Also bind group loot you could still trade" (starts turned off). Of the same piece only one is bound, the lowest quality, and nothing better than the quality you pick (Epic at first). Bound items can't be traded or sold to other players any more. "Bind when looted" (its own switch) does it as new pieces land in your bag, without asking. Starts turned off.
+Gear that binds when equipped only goes into your Set Collection once it is bound. One click (a button in the settings, a key, or `/qol bind`) binds every such piece in your bag you haven't collected yet, after a pop-up that says how many. Locked and stolen items are left alone, and so are items looted in a group that can still be traded, unless you turn on "Also bind group loot you could still trade" (starts turned off). Of the same piece only one is bound, the lowest quality, and nothing better than the quality you pick (Epic at first). Bound items can't be traded or sold to other players any more. "Bind when looted" (its own switch) does it as new pieces land in your bag, without asking, and looks through the bag once more after Open all. "Bind when a vendor opens" (its own switch) looks through the bag each time you open a merchant, so pieces that were already in your bag get bound too. Both start turned off.
 
 ## Food
 
@@ -125,15 +143,15 @@ Gear that binds when equipped only goes into your Set Collection once it is boun
 
 **No food warning:** when you arrive in one of those places without a food or drink buff, "No food buff!" flashes for a second with a sound, and a chat line says so. It comes back every 3 minutes (you pick 1 to 15, or 0 for only once) until you eat or leave, but never in a fight: then it waits until the fight is over.
 
-It knows nearly every food and drink from the first bite, through LibFoodDrinkBuff. Each starts turned off. If you use Wizard's Wardrobe, turn off its own food option so only one of them eats.
+It knows nearly every food and drink from the first bite, through LibFoodDrinkBuff. Each starts turned off. If another addon of yours eats food for you, turn that off so they don't conflict.
 
 ## Auto repair
 
-When a piece of gear you have on drops to 25% durability (you pick 1 to 99), it is repaired with a repair kit from your bag: of the ordinary kits, the cheapest one that brings it back to 100%. A Crown Repair Kit (from the Crown Store) repairs everything you have on at once: "Crown Repair Kits first" uses them before the ordinary kits, otherwise only when the ordinary kits are gone. Group repair kits are never used. It waits while you are in combat or dead. "Gear in your bag too" also repairs damaged gear in your backpack with ordinary kits. "Repair at merchants" (works on its own) repairs everything, worn and in your bag, for gold when you talk to a merchant who repairs, with a chat line of the cost. "Where to repair" picks instances only or everywhere. "Out of kits warning" flashes "Out of repair kits!" for a second with a sound, plus a chat line, when gear needs a repair and you have no kits, or when you arrive in an instance with none. Each starts turned off. If you use Wizard's Wardrobe or PersonalAssistant, turn off their own repair-kit option so only one of them repairs.
+When a piece of gear you have on drops to 25% durability (you pick 1 to 99), it is repaired with a repair kit from your bag: of the ordinary kits, the cheapest one that brings it back to 100%. A Crown Repair Kit (from the Crown Store) repairs everything you have on at once: "Crown Repair Kits first" uses them before the ordinary kits, otherwise only when the ordinary kits are gone. Group repair kits are never used. It waits while you are in combat or dead. "Gear in your bag too" also repairs damaged gear in your backpack with ordinary kits. "Repair at merchants" (works on its own) repairs everything, worn and in your bag, for gold when you talk to a merchant who repairs, with a chat line of the cost. "Where to repair" picks instances only or everywhere. "Out of kits warning" flashes "Out of repair kits!" for a second with a sound, plus a chat line, when gear needs a repair and you have no kits, or when you arrive in an instance with none. Each starts turned off. If another addon of yours repairs with kits, turn that off so they don't conflict.
 
 ## Auto charge weapons
 
-When an enchanted weapon you have on, front bar or back bar, drops to 20% charge (you pick 1 to 99), it is charged with a filled soul gem from your bag: of the ordinary filled soul gems, the smallest one that fills it. "Crown soul gems first" uses Crown soul gems (from the Crown Store, crown crates and rewards) before the ordinary ones, otherwise only when the ordinary ones are gone. It waits while you are in combat or dead, and charges as soon as the fight is over. A chat line says what was charged and how many soul gems are left. "Where to charge" picks instances only (to begin with) or everywhere. `/qol chargedebug` lists your weapons' charge and your soul gems, and says why it did or didn't charge. "Out of soul gems warning" flashes "Out of soul gems!" for a second with a sound, plus a chat line, when a weapon needs a charge and you have no filled soul gems, or when you arrive in an instance with enchanted weapons and none. Each starts turned off. If you use Auto Recharge or PersonalAssistant, turn off their own recharge option so only one of them charges.
+When an enchanted weapon you have on, front bar or back bar, drops to 20% charge (you pick 1 to 99), it is charged with a filled soul gem from your bag: of the ordinary filled soul gems, the smallest one that fills it. "Crown soul gems first" uses Crown soul gems (from the Crown Store, crown crates and rewards) before the ordinary ones, otherwise only when the ordinary ones are gone. It waits while you are in combat or dead, and charges as soon as the fight is over. A chat line says what was charged and how many soul gems are left. "Where to charge" picks instances only (to begin with) or everywhere. `/qol chargedebug` lists your weapons' charge and your soul gems, and says why it did or didn't charge. "Out of soul gems warning" flashes "Out of soul gems!" for a second with a sound, plus a chat line, when a weapon needs a charge and you have no filled soul gems, or when you arrive in an instance with enchanted weapons and none. Each starts turned off. If another addon of yours charges weapons, turn that off so they don't conflict.
 
 ## Research reminder
 
@@ -187,6 +205,14 @@ Books, notes and letters you open in the world close at once. You still learn th
 
 Two buttons on the inventory screen, under your weapons: Open all opens every container in your bag, one after another, and takes what is inside. Fillet all fillets every fish. The number on each says how many are in your bag. Press again to stop. They stop by themselves in combat, when your bag has 5 free slots or fewer (you pick the number), or when an item doesn't open. Locked items are skipped. One chat line at the end says what was done. Also /qol openall, /qol fillet and keys you can bind. Auto fillet (its own switch) fillets each fish as it lands in your bag, no button needed, once you stop fishing and are out of combat. If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
 
+## Leads
+
+A window with every antiquity lead: zone, codex entries still missing, times dug, type, and when the leads you hold run out (Quality of Life settings > Leads, starts turned off). Show what you can still find, the leads you hold, never dug, missing lore or all; one zone, the zone you are in, or all; tick the types you want to see (none ticked shows all), or a whole group at the top: Antique maps, Furniture, Lighting, Looks, Motifs, Mounts, Mythics, Pets, Treasure. **Hide treasure** hides every Treasure lead (furnishings and motif chapters stay), **Hide finished lore** hides leads whose codex is complete, and **Hide one-time leads already dug** hides what can't drop again. The window remembers your picks. A **Where to find the lead** column says where each lead drops (from the UESP wiki, English). Click a heading to sort; hover a row for its details. A lead that gives an item, such as a mythic, shows the game's own tooltip for it (what the mythic does). `/qol leads` or a key opens it. Everything comes from the game, so it works in any language.
+
+## Survey maps
+
+A small list on screen of every zone you hold survey reports or treasure maps for: kinds of survey - survey reports / treasure maps, in your own line format. Your bag to begin with; **Count the bank too** and **Count my other characters too** are switches of their own, and each zone then says where they are (other characters show up after you play them once with that switch on). The zone you are in first, two sorts, filters for surveys and maps, shown with the world map too, move and lock, `/qol surveys` and a key. At a survey spot: a node counter (of 6), how many reports for that spot are left, and an alert on your last one (on screen and/or a sound, on the first or the last node). Needs the game in English. Starts turned off.
+
 ## Hidden game settings
 
 A few of the game's own settings that its menus don't show: the frame rate limit (takes full effect after logging out to character select), skipping the logos at start-up, detail texture maps and the game language (asks first, then reloads the UI). They are saved by the game for every character and stay as you set them even without this addon. The settings page shows what the game has now; nothing changes until you change it.
@@ -208,12 +234,16 @@ A few of the game's own settings that its menus don't show: the frame rate limit
 | `/qol styles` | List the look saved with each armory build |
 | `/qol fooddebug` | List your food buff and what each food in your bag gives |
 | `/qol chargedebug` | List your weapons' charge and your soul gems, and say why Auto charge did or didn't charge |
+| `/qol surveys` | Show or hide the Survey maps list |
+| `/qol leads` | Open or close the Leads window |
+| `/qol pledges` | Today's and tomorrow's Undaunted pledges in chat |
+| `/qol stickerdebug` | List what the Stickerbook queue finds for each dungeon |
 | `/qol armorycheck` | Say why each armory build does or doesn't match what you have on |
 | `/qol help` | List the commands |
 
 `/furyqol` does the same, in case another addon uses `/qol`.
 
-Under Controls > Keybindings > Fury's Quality of Life you can give the main window, Select all, Lock, Unlock, the combat log, Bind for the Set Collection, Open all, Fillet all and Leave group their own keys.
+Under Controls > Keybindings > Fury's Quality of Life you can give the main window, Select all, Lock, Unlock, the combat log, Bind for the Set Collection, Open all, Fillet all, Leave group and the Survey maps list their own keys.
 
 The Select all buttons are part of the keyboard and mouse interface. In gamepad mode they are not added.
 
@@ -228,25 +258,6 @@ The Select all buttons are part of the keyboard and mouse interface. In gamepad 
 
 All free on ESOUI and in Minion.
 
-## Credits
+## License
 
-- Written by Furyous.
-- Settings page uses LibAddonMenu-2.0 by Seerah and sirinsidiator.
-- The food features use LibFoodDrinkBuff by Scootworks and Baertram (required since 1.0.40).
-- Works alongside FCO ItemSaver by Baertram and Item Saver by Randactyl: what they protect is left alone.
-- Ideas from these addons, with thanks to their authors (our code is written from scratch):
-  - [DungeonOrder](https://www.esoui.com/downloads/info3701-DungeonOrder-AlphabeticalorderforDungeons.html) by KrykiZZ (Dungeon Finder A to Z)
-  - [Easy Stalking](https://www.esoui.com/downloads/info2332-EasyStalking-Encounterlog.html) by muh (combat log)
-  - [Group User ID](https://www.esoui.com/downloads/info2589-GroupUserID.html) by @Jarva and @Masteroshi430 (@names in groups)
-  - [Lockpick Notifier](https://www.esoui.com/downloads/info3085-LockpickNotifier.html) by Rednas (chest callout)
-  - Who Pulled by @Duesentrieb (who pulled)
-  - [Fancy Action Bar+](https://www.esoui.com/downloads/info3938-FancyActionBar.html) by Incanus, dack_janiels, nogetrandom and andy.s (both bars and crux on skills)
-  - [Combat Metronome](https://www.esoui.com/downloads/info3987-CombatMetronomeGCDTrackerbeta.html) by Darianopolis and barny (stack tracker)
-  - [Armory Style Manager](https://www.esoui.com/downloads/info3949-ArmoryStyleManagerforUpdate44.html) by @CyberOnEso, @Dekakaruk and loosej (armory style, saved-look icons and build lock)
-  - [AutoBind](https://www.esoui.com/downloads/info3217-AutoBind.html) by ShinyBones (bind for the Set Collection)
-  - [Advanced Game Settings](https://www.esoui.com/downloads/info3173-AdvancedGameSettings.html) by @code65536 (hidden game settings)
-  - [Bandits User Interface](https://www.esoui.com/downloads/info1643-BanditsUserInterface.html) by secretrob and Hoft (accept the ready check; delete mail, leave group, large group, travel to leader, friends, wayshrine and locked item notifications, looting while sneaking, close books, open all and fillet all)
-  - [Wizard's Wardrobe](https://www.esoui.com/downloads/info3170-WizardsWardrobe.html) by STUDLETON, ownedbynico and JN_Slevin (auto eat, auto repair with kits and at merchants)
-  - [Auto Recharge (and repair)](https://www.esoui.com/downloads/info1091-AutoRecharge.html) by XanDDemoX and Baertram (auto charge weapons)
-- Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
-- License: PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.
+PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.

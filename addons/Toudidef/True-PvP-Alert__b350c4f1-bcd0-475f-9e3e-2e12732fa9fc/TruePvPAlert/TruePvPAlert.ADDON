@@ -1,0 +1,9 @@
+## Title: TruePvPAlert
+## Description: |cff5900Description|r                          Various alerts for PvP.
+## Author: |cff5900To|cb16754ud|c6374a8id|c1581fcef|r
+## Version: 1.0
+## APIVersion: 101051
+## SavedVariables: TruePvPAlertSV
+## OptionalDependsOn: LibAddonMenu-2.0
+
+TruePvPAlert.lua

@@ -1,0 +1,419 @@
+-- Buy: buying the listing of a row at the trader that is open, through the add-on's own question box. One flow,
+-- "buy", is the only list of steps that holds capture's step "purchase: send", and that step stands right after
+-- the box: the game's buy call is reached only from the Buy of a box that shows the listing sent.
+--
+-- The action "buy" (the quinary button) on a row. A row is read only through its view's get(row, name), by the
+-- names every view answers: `what`, `item`, `kind`, `trader`, `guild`, `stack`, `total`, `seller`. A row can be
+-- bought where `what` is "listing" or "item" and it answers a guild and a total. After a purchase from a row
+-- whose `what` is "item" (it stands for its item, not for one listing) the item's next listing at this trader is
+-- offered; a row of one listing is bought alone.
+-- Its label by the row: "Buy" where the listing stands at the trader that is open and the screen is up inside the
+-- trader's scene; "Buy: Awaiting Last Answer" there while a purchase sent earlier has had no answer (a press then
+-- only says so); anywhere else the label, the showing and the press of the action "buyList" (the Buy List's
+-- feature), where one is declared. Not shown on a row with no listing, nor while a flow "findDeals" runs.
+--
+-- The flow "buy". Another feature starts it by name:
+--   Flow.Start("buy", { seek = { item, kind, guildId, stack, price, seller }, byItself = true, quietMiss = true })
+--     seek        the listing wanted: the trader's guild, the price of the whole stack, the seller's name or nil
+--     byItself    the box is raised by the add-on, not at a press of his: its Buy works HOLD_MS after it is up
+--     quietMiss   the starter words a listing not found itself (context.verdict says why, as Handoff gives it)
+-- Its steps: capture's "search: keep the Browse filters" (his name, category and price range come back as the
+-- flow ends), "buy: hold the scan" (Flow.Hold of the scan, released however the flow ends), "handoff: look on the
+-- page", "buy: at hand" (the listing is on the page the results hold: to the box; else, where the search in hand
+-- is the player's own, nothing is searched: verdict "his search"), "handoff: wait for the trader", "handoff:
+-- search", "handoff: look on the page", "buy: confirm" (the box: title, the listing found on the page and its
+-- price; Buy goes on, Back ends), "purchase: send", "buy: sent", "purchase: await the booking", "buy: show it
+-- bought" (told from capture's booking alone; from a row that stands for its item, the next cheapest for one at
+-- this trader is then looked for and offered by itself, where its price for one is at or under the one just
+-- paid). The steps "handoff: ..." are the hand-off feature's and
+-- "purchase: ..." capture's, borrowed by name: without the hand-off's folder this list loses those three names.
+--
+-- It ends once, as one of: "done" (bought), "back" (the box's Back), "not found" (context.verdict: the listing
+-- is not on the trader's page, or the trader could not be searched), "refused" (the game refused the purchase),
+-- "no answer" (none in Purchases.ANSWER_MS), "not sent" (the trader stayed busy, or the game took no pending
+-- purchase), "left" (the trader was left), "dropped" (the scene went from under the box), "no press" (the box
+-- stood BOX_MS), "no box" (no screen to ask on), "failed". Each end is one line under "buy" and, where it ends
+-- something he pressed, one alert. A box still up when the flow ends is closed.
+-- A purchase sent whose flow ended before the game answered (no answer, the trader left) is owed its answer:
+-- when capture books it, or the game refuses it, that is told then, whatever ended the flow. Until the answer
+-- comes, the game gives it up (its own time-out) or the trader is left, no other purchase is sent.
+--
+-- Where the flow's own search stopped a scan under way, the flow "buy: scan again" takes the scan up once the
+-- purchase has ended (Scan.Start, tried for AGAIN_MS), and says so where it could not.
+--
+--   Buy.FLOW, Buy.BOX     "buy", and the question's name
+--   Buy.HOLD_MS           1000
+--   Buy.Late()            true while a purchase sent at this visit has had no answer
+local GM = GuildMarket
+local Clock = GM.Clock
+local Log = GM.Log
+local Text = GM.Text
+local Signal = GM.Signal
+local Flow = GM.Flow
+local TradingHouse = GM.TradingHouse
+local Items = GM.Items
+local Listings = GM.Listings
+local Traders = GM.Traders
+local Sellers = GM.Sellers
+local Reads = GM.Reads
+local Scan = GM.Scan
+local Purchases = GM.Purchases
+local Views = GM.Views
+local Actions = GM.Actions
+local Panel = GM.Panel
+local Confirm = GM.Confirm
+
+local Buy = {}
+
+Buy.FLOW = "buy"
+Buy.BOX = "buy"
+Buy.HOLD_MS = 1000
+
+local AGAIN = "buy: scan again"
+local BOX_MS = 300000
+local AGAIN_WAIT_MS = 250
+local AGAIN_MS = 10000
+local PREFIX = "Guild Market: "
+
+local boxUp = false     -- the flow's box is up
+local late = nil        -- the purchase sent and not answered: { id, words, blocks (until the trader is left or the
+                        -- game gives it up) }
+local givenUp = nil     -- the id of the purchase the game gave up last
+
+function Buy.Late()
+  return late ~= nil and late.blocks
+end
+
+local function Tell(text)
+  Log.Add("buy", "told: %s", text)
+  local alert = rawget(_G, "ZO_Alert")
+  if alert then
+    alert(UI_ALERT_CATEGORY_ALERT, nil, PREFIX .. text)
+  end
+end
+
+-- "Rosin at 450 (200) from @Seller"
+local function Words(name, stack, price, seller)
+  local each = Text.Gold(stack > 0 and price / stack or price)
+  return tostring(name) .. " at " .. each .. (stack > 1 and (" (" .. Text.Whole(stack) .. ")") or "")
+    .. (seller and (" from " .. tostring(seller)) or "")
+end
+
+local function SeekWords(seek)
+  return Words(Items.Name(seek.item), seek.stack, seek.price, seek.seller)
+end
+
+local function ListingWords(listing)
+  return Words(listing.name, listing.stack, listing.price, listing.seller)
+end
+
+local function SellerName(trader, place)
+  if place and place > 0 and place <= Sellers.Open(trader) then
+    return Sellers.Name(Sellers.At(place))
+  end
+  return nil
+end
+
+-- Of an item's standing listings at a trader: how many, and the cheapest for one.
+local function Cheapest(item, trader, now)
+  local count, best, bestEach = 0, 0, nil
+  for i = 1, Listings.Open(item) do
+    local _, at, stack, price, ends = Listings.Read(i)
+    if at == trader and ends > now then
+      count = count + 1
+      if not bestEach or price / stack < bestEach then
+        best, bestEach = i, price / stack
+      end
+    end
+  end
+  if count == 0 then
+    return 0
+  end
+  local kind, _, stack, price, _, seller = Listings.Read(best)
+  return count, kind, stack, price, seller
+end
+
+-- The view's get for a row that is a listing or stands for one; nothing for any other row.
+local function Getter(row, place)
+  local view = row ~= nil and Views.Get(place.view) or nil
+  local get = view and view.get
+  local what = get and get(row, "what")
+  if (what == "listing" or what == "item") and get(row, "guild") and get(row, "total") then
+    return get
+  end
+  return nil
+end
+
+-- Whether the row's listing can be bought where the player stands.
+local function Here(row, place)
+  local get = Getter(row, place)
+  local open = TradingHouse.Open()
+  return get ~= nil and open ~= nil and place.host ~= nil and get(row, "guild") == open and not Flow.Running("findDeals")
+end
+
+local function Pressed(row, place)
+  if Buy.Late() then
+    Tell("Nothing was bought: the last purchase's answer has not come yet.")
+    return
+  end
+  local get = Getter(row, place)
+  local seek = { item = get(row, "item"), kind = get(row, "kind"), guildId = get(row, "guild"), stack = get(row, "stack"),
+    price = get(row, "total"), seller = get(row, "seller") }
+  local trader = get(row, "trader")
+  local run = get(row, "what") == "item" and trader ~= nil and not Flow.Running(Scan.FLOW)
+    and Cheapest(seek.item, trader, Clock.Seconds()) > 1
+  Flow.Start(Buy.FLOW, { seek = seek, run = run })
+end
+
+Actions.Declare({
+  id = "buy",
+  button = "quinary",
+  label = function(row, place)
+    if row == nil or Here(row, place) then
+      return Buy.Late() and "Buy: Awaiting Last Answer" or "Buy"
+    end
+    local list = Actions.Get("buyList")
+    return list and list.label(row, place) or "Buy"
+  end,
+  shows = function(row, place)
+    if Here(row, place) then
+      return true
+    end
+    local list = Actions.Get("buyList")
+    return list ~= nil and list.shows(row, place) == true
+  end,
+  run = function(row, place)
+    if Here(row, place) then
+      return Pressed(row, place)
+    end
+    local list = Actions.Get("buyList")
+    if list then
+      list.run(row, place)
+    end
+  end,
+})
+
+Flow.Step("buy: hold the scan", function(flow, context)
+  Flow.Hold(Scan.FLOW)
+  Flow.Took(flow, Flow.Release, Scan.FLOW)
+  context.missed, context.bought, context.offered = "buy: confirm", 0, 0
+  return Flow.NEXT
+end)
+
+Flow.Step("buy: at hand", function(flow, context)
+  if context.listing then
+    return Flow.To("buy: confirm")
+  end
+  local _, kind = TradingHouse.Search()
+  if kind == TradingHouse.OTHER and TradingHouse.Searched() > 0 then
+    context.verdict = "his search"
+    return Flow.To("buy: confirm")
+  end
+  context.verdict = nil
+  return Flow.NEXT
+end)
+
+local function BoxText(listing, guildName)
+  local price = "Price: " .. Text.Count(listing.price) .. " gold"
+  if listing.stack > 1 then
+    price = price .. " (" .. Text.Gold(listing.price / listing.stack) .. " each)"
+  end
+  return "Item: " .. tostring(listing.name) .. "\nStack: " .. Text.Count(listing.stack) .. "\n" .. price
+    .. "\nSeller: " .. tostring(listing.seller) .. "\nTrader: " .. tostring(guildName)
+end
+
+local function CloseBox()
+  if boxUp then
+    Panel.Close("dropped")
+  end
+end
+
+Flow.Step("buy: confirm", function(flow, context, signal, name, result)
+  local open, guildName = TradingHouse.Open()
+  if open ~= context.seek.guildId then
+    return Flow.End("left")
+  elseif signal == nil then
+    if not context.listing then
+      return Flow.End("not found")
+    end
+    context.offered = context.offered + 1
+    if not Confirm.Ask({ name = Buy.BOX, title = "Buy This Listing?", text = BoxText(context.listing, guildName),
+        yes = "Buy", holdMs = context.byItself and Buy.HOLD_MS or nil }) then
+      return Flow.End("no box")
+    end
+    boxUp = true
+    Flow.Took(flow, CloseBox)
+    Log.Add("buy", "the box is up%s: %s", context.byItself and " by itself" or "", ListingWords(context.listing))
+    return Flow.Wait(BOX_MS, Confirm.ANSWERED)
+  elseif signal == Flow.TIMEOUT then
+    return Flow.End("no press")
+  elseif signal ~= Confirm.ANSWERED or name ~= Buy.BOX then
+    return Flow.Wait(BOX_MS, Confirm.ANSWERED)
+  elseif result == "yes" then
+    return Flow.NEXT
+  end
+  return Flow.End(result == "no" and "back" or "dropped")
+end)
+
+-- (The game keeps one purchase awaiting its answer, the latest: an answer owed from before is this one's now.)
+Flow.Step("buy: sent", function(flow, context)
+  context.sent = context.listing
+  late = nil
+  return Flow.NEXT
+end)
+
+Flow.Step("buy: show it bought", function(flow, context)
+  if not context.booked then
+    error("the step after the booking was reached with nothing booked")
+  end
+  context.booked, context.sendWaited, context.sent = nil, nil, nil
+  context.bought = context.bought + 1
+  Tell("Bought " .. ListingWords(context.listing) .. ".")
+  local seek = context.seek
+  local trader = Traders.Number(seek.guildId)
+  if context.run and trader then
+    local count, kind, stack, price, seller = Cheapest(seek.item, trader, Clock.Seconds())
+    if count > 0 and price * context.listing.stack <= context.listing.price * stack then
+      seek.kind, seek.stack, seek.price, seek.seller = kind, stack, price, SellerName(trader, seller)
+      context.listing, context.verdict, context.byItself = nil, nil, true
+      return Flow.To("handoff: look on the page")
+    end
+  end
+  return Flow.NEXT
+end)
+
+Flow.Define(Buy.FLOW, { "search: keep the Browse filters", "buy: hold the scan", "handoff: look on the page", "buy: at hand", "handoff: wait for the trader",
+  "handoff: search", "handoff: look on the page", "buy: confirm", "purchase: send", "buy: sent",
+  "purchase: await the booking", "buy: show it bought" })
+
+Flow.Step(AGAIN, function(flow, context, signal)
+  if TradingHouse.Open() ~= context.guildId then
+    return Flow.End("left")
+  elseif Flow.Running(Scan.FLOW) then
+    return Flow.NEXT
+  end
+  if not Reads.Open() and TradingHouse.Free() then
+    local started, why = Scan.Start(true)
+    if started or why == "running" then
+      return Flow.NEXT
+    elseif why ~= "a read is open" then
+      Tell("The scan stopped for the purchase: Resume Scan at the trader takes the scan up.")
+      return Flow.End("not taken up")
+    end
+  end
+  context.giveUpAt = context.giveUpAt or Clock.Ms() + AGAIN_MS
+  if Clock.Ms() >= context.giveUpAt then
+    Tell("The trader stayed busy: Resume Scan at the trader takes the scan up.")
+    return Flow.End("busy")
+  end
+  return Flow.Wait(AGAIN_WAIT_MS)
+end)
+
+Flow.Define(AGAIN, { AGAIN }, { whileRunning = "replace" })
+
+local MISSED = "Nothing was bought: the trader cannot be searched now."
+-- A refused purchase in words, by the game's reason (capture's "purchase refused").
+local REFUSED = {
+  ["already gone"] = "Nothing was bought: the listing is no longer there (bought or taken down).",
+  ["not enough gold"] = "Nothing was bought: not enough gold.",
+}
+local REFUSED_OTHER = "Nothing was bought: the trader refused it."
+
+-- What he is told as the flow ends, by its reason; nothing for an end that needs no word.
+local function EndWords(reason, context)
+  if reason == "refused" then
+    if context.quietMiss and context.why == "already gone" then
+      return nil
+    end
+    return REFUSED[context.why] or REFUSED_OTHER
+  elseif reason == "no answer" then
+    return "No word from the trader in " .. Text.Whole(Purchases.ANSWER_MS / 1000)
+      .. " seconds. Check your inventory and mail before buying it again."
+  elseif reason == "not sent" then
+    if late and late.blocks then
+      return "Nothing was bought: the last purchase's answer has not come yet."
+    elseif (context.sendWaited or 0) > Purchases.SEND_WAIT_MS then
+      return "Nothing was bought: the trader stayed busy with a search."
+    end
+    return "Nothing was bought: the game would not take the purchase from the add-on."
+  elseif reason == "not found" and not context.quietMiss then
+    local verdict = context.verdict
+    if verdict == "his search" or verdict == "gone" or verdict == "ranged" or verdict == "not on this page" then
+      return "Nothing was bought: " .. SeekWords(context.seek) .. " is not on the trader's page."
+    end
+    return MISSED
+  end
+  return nil
+end
+
+Signal.On("flow ended", function(name, reason, context)
+  if name ~= Buy.FLOW then
+    return
+  end
+  local seek = type(context) == "table" and context.seek or nil
+  if not seek then
+    return
+  end
+  local words = EndWords(reason, context)
+  if context.sent and reason ~= "refused" then
+    late = { id = context.sent.id, words = ListingWords(context.sent), blocks = context.sent.id ~= givenUp }
+  end
+  if words then
+    Tell(words)
+  end
+  if context.run and (context.offered or 0) > 1 and reason ~= "left" then
+    local trader = Traders.Number(seek.guildId)
+    Tell(Items.Name(seek.item) .. ": " .. Text.Whole(context.bought) .. " bought, "
+      .. Text.Whole(trader and (Cheapest(seek.item, trader, Clock.Seconds())) or 0) .. " left here.")
+  end
+  Log.Add("buy", "the purchase's flow ended as \"%s\"%s: %s bought, %s", reason,
+    context.verdict and (" (" .. context.verdict .. ")") or "", Text.Whole(context.bought or 0), SeekWords(seek))
+  if context.scanStopped and reason ~= "left" and TradingHouse.Open() == seek.guildId then
+    Flow.Start(AGAIN, { guildId = seek.guildId })
+  end
+  Actions.Refresh()
+end)
+
+Signal.On(Confirm.ANSWERED, function(name)
+  if name == Buy.BOX then
+    boxUp = false
+  end
+end)
+
+-- An answer that comes after its flow gave up: capture books it, and it is told here as what it is.
+Signal.On("purchase booked", function(_, _, _, _, _, _, id)
+  if late and late.id == id then
+    Tell("Bought " .. late.words .. ".")
+    late = nil
+    Actions.Refresh()
+  end
+end)
+
+Signal.On("purchase refused", function(_, id, why)
+  if late and late.id == id then
+    Tell(REFUSED[why] or REFUSED_OTHER)
+    late = nil
+    Actions.Refresh()
+  end
+end)
+
+Signal.On("purchase given up", function(id)
+  givenUp = id
+  if late and late.id == id then
+    late.blocks = false
+    Actions.Refresh()
+  end
+end)
+
+Signal.On("trader left", function()
+  local flow = Flow.Running(Buy.FLOW)
+  if flow then
+    Flow.Cancel(flow, "left")
+  end
+  if late then
+    late.blocks = false
+  end
+  Actions.Refresh()
+end)
+
+GM.Buy = Buy

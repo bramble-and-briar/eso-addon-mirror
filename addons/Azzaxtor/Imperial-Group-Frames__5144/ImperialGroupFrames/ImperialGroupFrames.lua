@@ -407,11 +407,8 @@ local function OnAddOnLoaded(_, addonName)
     SLASH_COMMANDS["/igroup"] = HandleSlash
     IG.sv = ZO_SavedVars:NewAccountWide("ImperialGroupFrames_SV", 1, nil, defaults)
 
-    local ok, err = pcall(function()
-        IG.Create()
-        IG.Apply()
-    end)
-    if not ok then Print("Error creating the window: " .. tostring(err)) return end
+    IG.Create()
+    IG.Apply()
 
     local function refresh() IG.Refresh() end
     for i, ev in ipairs({ EVENT_GROUP_UPDATE, EVENT_GROUP_MEMBER_JOINED, EVENT_GROUP_MEMBER_LEFT,
@@ -423,11 +420,7 @@ local function OnAddOnLoaded(_, addonName)
     -- health, smrt, domet i borba se osvezavaju 4 puta u sekundi
     EM:RegisterForUpdate(IG.name .. "_Tick", 250, function()
         if IG.win and not IG.win:IsHidden() then
-            local ok2, err2 = pcall(IG.Refresh)
-            if not ok2 and not IG.errShown then
-                IG.errShown = true
-                Print("Error: " .. tostring(err2))
-            end
+            IG.Refresh()
         end
     end)
 end

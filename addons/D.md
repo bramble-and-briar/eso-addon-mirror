@@ -11,7 +11,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Daily Alchemy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Marify/Daily-Alchemy__1899) | Marify | PC / Mac | 1.5.2 |
 | [Daily Crabs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/A5ha/Daily-Crabs__4350) | A5ha | PC / Mac | 3 |
 | [Daily Craft Status](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/czerepx/Daily-Craft-Status__2510) | czerepx | PC / Mac | 0.2.16 |
-| [Daily Deeds — Currency Trackers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Daily-Deeds-Currency-Trackers__4504) | atharti | PC / Mac | 1.9 |
+| [Daily Deeds — Currency Trackers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Daily-Deeds-Currency-Trackers__4504) | atharti | PC / Mac | 2.0 |
 | [Daily Mail](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hyborem/Daily-Mail__4406) | Hyborem | PC / Mac | v.1.1.2 |
 | [Daily Pledge Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DerpyNoodle/Daily-Pledge-Manager__4336) | DerpyNoodle | PC / Mac | 1.2.9 |
 | [Daily Provisioning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Marify/Daily-Provisioning__1901) | Marify | PC / Mac | 1.5.3 |
@@ -50,7 +50,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [DeBluedIcons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/DeBluedIcons__5006) | DakJaniels | PC / Mac | 1 |
 | [DebuffMe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Floliroy/DebuffMe__2260) | Floliroy | PC / Mac | 1.7 |
 | [DebuffMe - Stonethorn Update](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bitrock/DebuffMe---Stonethorn-Update__2777) | bitrock | PC / Mac | 1.7.1 |
-| [DebuffTracker - Track Debuff Durations!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SkullElf/DebuffTracker---Track-Debuff-Durations__4030) | SkullElf | PC / Mac | 5.26.5 |
+| [DebuffTracker - Track Debuff Durations!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SkullElf/DebuffTracker---Track-Debuff-Durations__4030) | SkullElf | PC / Mac | 5.26.13 |
 | [DebugLogViewer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/DebugLogViewer__2389) | sirinsidiator | PC / Mac | 1.2.0 |
 | [Decluttered Scrying Leads](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Decluttered-Scrying-Leads__3009) | kawamonkey | PC / Mac | 1.0.1 |
 | [Decluttered Scrying Leads](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Decluttered-Scrying-Leads__5088) | Schrodi | PC / Mac | 2.0.1 |
@@ -96,6 +96,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [dev sandbox 4](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-4__f16394fb-891b-4101-b0ac-d3611ec1b527) | clubwratt | Console | — |
 | [dev sandbox 5](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-5__a981c79d-3b39-400d-94d1-e164bdd88393) | clubwratt | Console | — |
 | [dev sandbox 6](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-6__ed37afd4-6e96-4c8d-8142-813ef111c2c8) | clubwratt | Console | — |
+| [dev sandbox 7](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-7__982ca695-d9e5-4825-84f3-5ff2f5de785a) | clubwratt | Console | — |
 | [Diablo Frames Action Bar Console](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RagePhoenix96/Diablo-Frames-Action-Bar-Console__da37ddee-0a3a-403e-aee9-d45c9af8a488) | RagePhoenix96 | Console | — |
 | [DiabloFrames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/buldezir/DiabloFrames__3051) | buldezir | PC / Mac | 1.0.9 |
 | [DiabloOrbs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/s1by0z/DiabloOrbs__4474) | s1by0z | PC / Mac | 2.1.1 |

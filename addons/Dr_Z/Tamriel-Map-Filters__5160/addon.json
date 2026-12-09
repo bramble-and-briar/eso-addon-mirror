@@ -22,7 +22,7 @@
     "TamrielMapFilters"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5160/",
-  "fingerprint": "c6e3b274ca3551b4668e1b8c17ba54dfc6a202497d38724f369c26b6fc25cdf5",
+  "fingerprint": "364107aaf6650dfeed97e44e8a19cbedbc0d3e220b8cdaa2e345a7e5cfa9a7f2",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19113.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19114.jpg",
@@ -39,11 +39,11 @@
   "source_id": "5160",
   "source_url": "https://www.esoui.com/downloads/info5160-TamrielMapFilters.html",
   "stats": {
-    "downloads": 1,
-    "favorites": 0,
-    "monthly_downloads": 0
+    "downloads": 115,
+    "favorites": 1,
+    "monthly_downloads": 98
   },
   "title": "Tamriel Map Filters",
-  "updated_at": 1796452468000,
-  "version": "1.0.0"
+  "updated_at": 1796785514000,
+  "version": "1.0.1"
 }

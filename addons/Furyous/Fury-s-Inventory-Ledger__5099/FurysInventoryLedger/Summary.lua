@@ -619,12 +619,12 @@ local function Draw()
         end
     end
     addSpace("Bank", acct.shared.bank)
-    local coffers = {}
+    local cofferSpace = {}
     for key, cont in pairs(acct.shared) do
-        if key:sub(1, 10) == "housebank_" then coffers[#coffers + 1] = cont end
+        if key:sub(1, 10) == "housebank_" then cofferSpace[#cofferSpace + 1] = cont end
     end
-    table.sort(coffers, function(a, b) return a.container < b.container end)
-    for _, cont in ipairs(coffers) do addSpace(cont.container, cont) end
+    table.sort(cofferSpace, function(a, b) return a.container < b.container end)
+    for _, cont in ipairs(cofferSpace) do addSpace(cont.container, cont) end
     addSpace("Furniture Vault", acct.shared.vault)
     Section("Space left", "Coffers and the Furniture Vault update when opened")
     if #spaceRows == 0 then

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026.12.08.03
+- **Tidy, nothing changes in the game:** removed two leftover names a code checker (luacheck) pointed out that nothing used (Companions, Weekly).
+
+## 2026.12.08.02
+- **Guided setup on the addon page:** the ESOUI page and the README now have a "Guided setup: Start here" part near the top: what the Start here guide walks you through, and how to open it again. Nothing changes in the game.
+
+## 2026.12.08.01
+- **One window texture for all Fury addons:** the worn window texture now comes from LibFury, so this addon no longer carries its own 1 MB copy. Needs LibFury 2026.12.08.01; in Minion, update LibFury too.
+- **Slash commands:** /furyct is this addon's own command and always works. /fct still works as before, unless another addon already uses it; then that addon keeps it.
+- **Tidy:** the retired Fury's Addons Menu is no longer looked for.
+- **Version numbers are now the date:** this build is 2026.12.08.01 (year, month, day, build of that day). Nothing else changes about updates.
+
 ## 1.9.28
 - **Opens in front:** a window you open, the Start here guide included, now comes up in front of every other Fury window that is already open, whichever addon it belongs to. Clicking a window brings it to the front too. Before, it could open behind another one.
 - **Fixed in the Start here guides:** a long switch name with a (suggested) tag ran into the row under it. The row now grows to fit.

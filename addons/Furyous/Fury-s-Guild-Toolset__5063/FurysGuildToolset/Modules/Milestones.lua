@@ -48,7 +48,14 @@ function Milestones:Initialize(sv)
     if not sv.enabled then return end
     EVENT_MANAGER:RegisterForUpdate("FurysGuildToolset_Milestones", CHECK_MS, function() self:Check() end)
     EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Milestones", EVENT_GUILD_MEMBER_PLAYER_STATUS_CHANGED, function(_, guildId, name, _, newStatus)
-        if newStatus ~= PLAYER_STATUS_OFFLINE then zo_callLater(function() self:Offer(guildId, name) end, 5000) end
+        if newStatus == PLAYER_STATUS_OFFLINE then return end
+        -- 2026.12.08.01: only for a member whose congratulations are waiting. Status changes come in
+        -- all day in a big guild, and each one used to start a 5 second timer of its own.
+        local waiting = false
+        for _, entry in pairs(self.sv.waiting) do
+            if entry.guildId == guildId and entry.name == name then waiting = true break end
+        end
+        if waiting then zo_callLater(function() self:Offer(guildId, name) end, 5000) end
     end)
 end
 

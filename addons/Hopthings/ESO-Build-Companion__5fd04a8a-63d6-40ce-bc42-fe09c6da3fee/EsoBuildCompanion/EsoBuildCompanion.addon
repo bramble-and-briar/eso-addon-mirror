@@ -1,8 +1,8 @@
 ## Title: ESO Build Companion Export
-## Description: Shows your character, bars, skills, gear, the gear in your bag and your Armoury builds as QR codes on the main menu, for scanning into a companion app.
+## Description: Shows your character, bars, skills, gear, the gear in your bag, your Armoury builds and your companions as QR codes on the main menu, for scanning into a companion app.
 ## Author: Hopthings
-## Version: 0.4.1
-## AddOnVersion: 5
+## Version: 0.6.0
+## AddOnVersion: 8
 ## APIVersion: 101047 101051
 
 ; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
@@ -12,4 +12,5 @@
 
 Owner.lua
 lib/qrencode.lua
+Pack.lua
 EsoBuildCompanion.lua

@@ -22,13 +22,12 @@ local DUNGEON_TEXTURE_NAMES = {
 
 Teleport.Nodes.wayshrinesByZoneIndexPoiIndex = {}
 local dungeons, sortedDungeons, houses, sortedHouses, wayshrines, sortedWayshrines, wayshrinesByZoneIndexPoiIndex
-local wayshrineNodeIndices, houseNodeIndices
+local wayshrineNodeIndices
 function Teleport.Nodes:initialize()
     dungeons = {}
     houses = {}
     wayshrines = {}
     wayshrineNodeIndices = {}
-    houseNodeIndices = {}
     wayshrinesByZoneIndexPoiIndex = {}
     for nodeIndex = 1, GetNumFastTravelNodes() do
         local _, nodeName, _, _, _, textureName, poiType = GetFastTravelNodeInfo(nodeIndex)
@@ -45,7 +44,6 @@ function Teleport.Nodes:initialize()
                 wayshrinesByZoneIndexPoiIndex[zoneIndex][poiIndex] = nodeIndex
             elseif poiType == POI_TYPE_HOUSE then
                 houses[nodeName] = nodeIndex
-                table.insert(houseNodeIndices, nodeIndex)
             else
                 if DUNGEON_TEXTURE_NAMES[textureName] then
                     if Teleport.Helpers:startsWith(nodeName, 'Dungeon: ') then
@@ -155,45 +153,20 @@ function Teleport.Nodes:getKnownWayshrinesOnCurrentMap()
     return result
 end
 
--- Houses you own that are drawn on the currently set map. Jumping outside
--- of them is free from anywhere, so they're as good as a wayshrine you're
--- standing at.
-function Teleport.Nodes:getOwnedHousesOnCurrentMap()
-    local result = {}
-    local mapZoneIndex = GetCurrentMapZoneIndex()
-
-    for _, nodeIndex in ipairs(houseNodeIndices) do
-        local _, name, x, y, _, _, _, isShownInCurrentMap = GetFastTravelNodeInfo(nodeIndex)
-        if Teleport.Helpers:isOnMap(x, y) then
-            local zoneIndex = GetFastTravelNodePOIIndicies(nodeIndex)
-            local houseId = GetFastTravelNodeHouseId(nodeIndex)
-            local collectibleId = houseId and houseId ~= 0 and GetCollectibleIdForHouse(houseId)
-            if (isShownInCurrentMap or zoneIndex == mapZoneIndex)
-                and collectibleId and collectibleId ~= 0 and IsCollectibleUnlocked(collectibleId) then
-                table.insert(result, { index = nodeIndex, name = name, x = x, y = y, houseId = houseId, isHouse = true })
-            end
-        end
-    end
-
-    return result
-end
-
 -------------------------------------------------------------------------------
 -- Picking the cheapest way to reach one of several targets on a map.
 --
--- A plan holds the best wayshrine (closest to any of the targets), the best
--- owned house (only with includeHouses) and, if the player is on that map,
--- the closest target to the player. All distances are in meters so plans
+-- A plan holds the best wayshrine (closest to any of the targets) and, if the
+-- player is on that map, the closest target to the player. All distances are in meters so plans
 -- from different maps can be compared.
 
 -- don't bother with a loading screen if it saves less than this much running
 Teleport.Nodes.WALK_MARGIN_METERS = 150
 
 -- targets: list of { x = , y = , radius = (optional, normalized), ... }
-function Teleport.Nodes:planOnCurrentMap(targets, includeHouses)
+function Teleport.Nodes:planOnCurrentMap(targets)
     local plan = {}
     local nodes = self:getKnownWayshrinesOnCurrentMap()
-    local houses = includeHouses and self:getOwnedHousesOnCurrentMap() or {}
     local px, py, _, isPlayerShown = GetMapPlayerPosition("player")
     plan.playerOnMap = isPlayerShown and Teleport.Helpers:isOnMap(px, py) or false
 
@@ -207,13 +180,6 @@ function Teleport.Nodes:planOnCurrentMap(targets, includeHouses)
             local distance = math.max(0, Teleport.Helpers:mapDistance(node.x, node.y, target.x, target.y) - radius)
             if not plan.nodeDistance or distance < plan.nodeDistance then
                 plan.node, plan.nodeTarget, plan.nodeDistance = node, target, distance
-            end
-        end
-
-        for _, house in ipairs(houses) do
-            local distance = math.max(0, Teleport.Helpers:mapDistance(house.x, house.y, target.x, target.y) - radius)
-            if not plan.houseDistance or distance < plan.houseDistance then
-                plan.house, plan.houseTarget, plan.houseDistance = house, target, distance
             end
         end
 
@@ -235,9 +201,6 @@ function Teleport.Nodes:mergePlans(plans)
         if plan.nodeDistance and (not merged.nodeDistance or plan.nodeDistance < merged.nodeDistance) then
             merged.node, merged.nodeTarget, merged.nodeDistance = plan.node, plan.nodeTarget, plan.nodeDistance
         end
-        if plan.houseDistance and (not merged.houseDistance or plan.houseDistance < merged.houseDistance) then
-            merged.house, merged.houseTarget, merged.houseDistance = plan.house, plan.houseTarget, plan.houseDistance
-        end
         if plan.walkDistance and (not merged.walkDistance or plan.walkDistance < merged.walkDistance) then
             merged.walkTarget, merged.walkDistance = plan.walkTarget, plan.walkDistance
         end
@@ -245,39 +208,11 @@ function Teleport.Nodes:mergePlans(plans)
     return merged
 end
 
--- closest place to teleport to: wayshrine or owned house, or nil
--- returns spot, target, distance
-function Teleport.Nodes:bestSpot(plan)
-    if not plan then return nil end
-    if plan.houseDistance and (not plan.nodeDistance or plan.houseDistance <= plan.nodeDistance) then
-        return plan.house, plan.houseTarget, plan.houseDistance
-    end
-    if plan.nodeDistance then
-        return plan.node, plan.nodeTarget, plan.nodeDistance
-    end
-    return nil
-end
-
--- true when running there yourself is at least as good as any wayshrine / house
+-- true when running there yourself is at least as good as any wayshrine
 function Teleport.Nodes:shouldWalk(plan)
     if not plan or not plan.walkDistance then return false end
-    local _, _, distance = self:bestSpot(plan)
-    if not distance then return true end
-    return plan.walkDistance <= distance + self.WALK_MARGIN_METERS
-end
-
-function Teleport.Nodes:travelOutsideHouse(house, suffix)
-    info("Teleporting outside " .. color(house.name, C.HOUSE) .. (suffix or ""))
-    RequestJumpToHouse(house.houseId, true)
-    return true
-end
-
--- wayshrine or house, whichever spot it is
-function Teleport.Nodes:travelToSpot(spot, suffix)
-    if spot.isHouse then
-        return self:travelOutsideHouse(spot, suffix)
-    end
-    return self:travelTo(spot.index, suffix)
+    if not plan.nodeDistance then return true end
+    return plan.walkDistance <= plan.nodeDistance + self.WALK_MARGIN_METERS
 end
 
 function Teleport.Nodes:travelTo(nodeIndex, suffix)

@@ -1,0 +1,116 @@
+-- Log: the one writer of log lines. A line is its area, a colon and its text ("work: ..."), so a reader of an
+-- export finds every line of one kind by its first word.
+--
+--   Log.Add(area, text, ...)   writes one line; the values fill the text as Text.Format fills a format
+--   Log.Once(key, area, text, ...)   Log.Add the first time `key` is met since the add-on loaded; nothing after:
+--                              a refusal that can come again and again is written once
+--   Log.To(sink)               sets where lines go: sink(line, area). Lines written before wait, at most
+--                              200 of them (the oldest go first), and are handed to the first sink set
+--   Log.Strict(on)             on (as the file loads): an area the list below does not hold is an error, so a
+--                              test finds it. The add-on's start switches it off for play: the line is then
+--                              written under "log" with the area it named, and nothing is thrown
+--   Log.AREAS                  the list of areas
+--
+-- A whole number in a line is written with "%.0f" or Text.Whole: "%d" stops at 31 bits on the console.
+local GM = GuildMarket
+local Text = GM.Text
+
+local Log = {}
+
+-- Every area a line may be written under. A new kind of line adds its area here.
+Log.AREAS = {
+  "error",    -- a throw caught by Guard
+  "log",      -- the log's own: lines that went unwritten, an area not listed
+  "work",     -- what a job took where it took a second or more; a step that overran
+  "flow",     -- a flow that ended another way than done; a wait that timed out
+  "mem",      -- the pool and the heap; work refused for want of room
+  "reading",  -- how long from an ask to the first rows
+  "scan",     -- what a scan read and changed
+  "saved",    -- what the saved tree weighs by part
+  "start",    -- the add-on's start: the saved tree opened or refused
+  "facts",    -- a fact refused or a store's upkeep
+  "item",     -- every input of one item's price, when its pages open
+  "engine",   -- the index and the readings: what was stale, what was made
+  "capture",  -- what was read from the game outside a scan: history, own listings, answers, the outside table
+  "buy",      -- a purchase, step by step
+  "ui",       -- a screen shown, hidden, or one that gave back late
+  "code",     -- what the add-on's code took of the pool as its files ran
+  "status",   -- the status the player asked for: what is kept, the last reads, the outside table
+  "sell",     -- the Create Listing screen: a listing's start price, the buttons added to the screen
+  "trader",   -- the add-on on the trader's own screen: its buttons and marks placed, an alert told there
+}
+
+local WAITING_MOST = 200
+
+local known = {}
+for i = 1, #Log.AREAS do
+  known[Log.AREAS[i]] = true
+end
+
+local strict = true
+local sink = nil
+-- The lines that wait for a sink: a ring of WAITING_MOST places. `oldest` is the place of the oldest line kept,
+-- `waiting` how many are kept, `gone` how many were written over.
+local lines, areas = {}, {}
+local oldest, waiting, gone = 1, 0, 0
+
+local function Keep(line, area)
+  local at = (oldest + waiting - 1) % WAITING_MOST + 1
+  if waiting == WAITING_MOST then
+    oldest = oldest % WAITING_MOST + 1
+    gone = gone + 1
+  else
+    waiting = waiting + 1
+  end
+  lines[at], areas[at] = line, area
+end
+
+-- A sink that throws loses its line and nothing else.
+local function Hand(line, area)
+  pcall(sink, line, area)
+end
+
+function Log.Add(area, text, ...)
+  if not known[area] then
+    if strict then
+      error("Log.Add: \"" .. tostring(area) .. "\" is no area of Log.AREAS", 2)
+    end
+    text = "(area \"" .. tostring(area) .. "\" is not listed) " .. tostring(text)
+    area = "log"
+  end
+  local line = area .. ": " .. Text.Format(text, ...)
+  if sink then
+    Hand(line, area)
+  else
+    Keep(line, area)
+  end
+end
+
+local once = {}                -- the keys Log.Once has written for
+
+function Log.Once(key, area, text, ...)
+  if not once[key] then
+    once[key] = true
+    Log.Add(area, text, ...)
+  end
+end
+
+function Log.To(fn)
+  sink = fn
+  if gone > 0 then
+    Hand("log: " .. Text.Whole(gone) .. " earlier line(s) went unwritten: more than " ..
+      Text.Whole(WAITING_MOST) .. " waited", "log")
+  end
+  for i = 0, waiting - 1 do
+    local at = (oldest + i - 1) % WAITING_MOST + 1
+    Hand(lines[at], areas[at])
+    lines[at], areas[at] = nil, nil
+  end
+  oldest, waiting, gone = 1, 0, 0
+end
+
+function Log.Strict(on)
+  strict = on and true or false
+end
+
+GM.Log = Log

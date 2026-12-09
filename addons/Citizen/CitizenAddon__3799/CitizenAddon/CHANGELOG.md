@@ -1,6 +1,29 @@
+# 1.1.05 (08/12/2026) (ESOUI UPDATE)
+## General
+- Changed some hand writing EVENTS to tables and functions, if everything works fine, Ill change all of them later
+- Fixed some spelling mistakes
+## General options
+### Marker
+- Updated to full sync with Elm's Markers version 3.1.0
+## PVE Content
+### RG
+- Changed offtank ID finder from slider to manual edit box
+### OC
+#### Shaper of flesh
+- Added True shot alert with option to choose alert only when its on you, or when it is on anyone, for Off-Tanks.
+#### Jynorah and Skorkhif
+- Added Staff Strike alert
+- Added Titanic Leap alert
+## Combat Options
+- Added Reincarnation timer
+### NearbyMemebers
+- Added Reincarnation checker to exclude in the number
+
+---
+
 # 1.1.04 (10/12/2025) (ESOUI UPDATE)
 ## Notifier
-- Apperantly I have made Banner and Alert UI not movable and the show button useless somewhen somehow... Fixed
+- Apparently I have made Banner and Alert UI not movable and the show button useless somewhen somehow... Fixed
 ## PVE Content
 ### RG
 #### Bahsei
@@ -11,12 +34,14 @@
 ---
 
 # 1.1.03 (12/11/2025) (ESOUI UPDATE)
+## General
 - Fixed the issue that was caused by saved vars migration function for people who didnt had my addon before
 - Fixed API and LAM2.0 version
 
 ---
 
 # 1.1.02 (12/11/2025) (ESOUI UPDATE)
+## General
 - Just removed some folders, removed some codes and etc to clean up for ESOUI release
 
 ---
@@ -33,9 +58,9 @@
 
 # 1.1.00 (19/9/2025)
 ## General
-- Moved varibles that were not in sub table, to sub tables, well... this made savedVariables from old versions useless;
-    There for savedVaariables are now Version 2;
-    Added a saved vars migration funcion to sync v1 to v2
+- Moved variables that were not in sub table, to sub tables, well... this made savedVariables from old versions useless;
+    Therefore savedVaariables are now Version 2;
+    Added a saved vars migration function to sync v1 to v2
 ## Menu
 - Removed Refresh group lists button
 ## Ability options
@@ -73,9 +98,9 @@
 ## General
 - Changed all of the manual Event Registors and Unregistors to automatic tables;
     Possibly Fxxked entire addon, let see
-- Changed Floating Icons with timer, now they can show timer inside of the icon, and stay after if needed untill they get removed
+- Changed Floating Icons with timer, now they can show timer inside of the icon, and stay after if needed until they get removed
 ## CR
-- Removed timer for Galenwe Hoarfrost OSI, it will despear when carrier drops it
+- Removed timer for Galenwe Hoarfrost OSI, it will disappear when carrier drops it
 
 ---
 
@@ -100,7 +125,7 @@
 ## Combat options
 ### Nearby Members
 - Removed isUnitInSupportRange() checker;
-    Becasue apperantly "Support Range" is only 30m?!
+    Because apparently "Support Range" is only 30m?!
     Added IsGroupMemberInSameLayerAsPlayer() instead to avoid unnecessary calculations
 - Moved DD Only option checker to before distance calculations, this will add more repeated code lines but it will avoid unnecessary calculations
 
@@ -108,14 +133,14 @@
 
 # 1.0.03b (14/5/2024)
 ## General
-- Changed the positions of addon's options initializations to before the lines about Group managers options;
+- Changed the positions of addon's options initialization to before the lines about Group managers options;
     This will fix the issue caused by the new changed on fragments, because it was trying to add a fragment that was not initialized yet;
     Strangely it was only happening after a reload UI while player is in group, but not on game start up while is in group;
 ## Blackrose Prison
 - Added Stage 2 spawn points to OSI spawn locations
 - Changed OSI spawn locations to Beta3
 - Changed time difference requested between waves portal spawns to be counted as a new wave to 700ms from 2000ms;
-    Because there is a skip in Round 2 than can cause 2 waves to be spawn at same time, hopfuly 700ms is low enough, might need adjusment later
+    Because there is a skip in Round 2 than can cause 2 waves to be spawn at same time, hopefully 700ms is low enough, might need adjustment later
 - Added OSI spawn locations option to normal difficulty options too
 
 ---
@@ -136,9 +161,9 @@
     Added another range UI checker inside the main Initialize function to fix the disappearance on game startup or after a reload UI
 - Fix the problem that number was stuck at 12 if range was set to 36m
 - Changed it to exclude dead members;
-    Added a notificion about it in the menu tooltip
+    Added a notification about it in the menu tooltip
 - Changed refresh rate to 350 from 300
-- Changed it to be deactive if Player is not in the group
+- Changed it to be deactivate if Player is not in the group
 
 ---
 
@@ -162,7 +187,7 @@
 - Changed all the options to be deactive by default, except: BRP.waveIcons and CA.varallion.mindLinkOsi
 - Removed CitizenNotifier.OSI.icons to use CitizenMaker.iconData instead
 - Removed CitizenAddon.playerDisplayName and CitizenAddon.playerGroupUnitTag and made an CitizenAddon.player table with displayName and groupUnitTag in it
-- Edited CitizenAddon.group.unitDisplayName to make indexs be match with group unit tag indexs;
+- Edited CitizenAddon.group.unitDisplayName to make indexes be match with group unit tag indexes;
     Moved inside of "If IsUnitPlayer" statement
 ## DSR
 ### Trash Fight
@@ -176,26 +201,26 @@
 # 1.0.02b (29/1/2024)
 ## General
 - Moved all the options and EVENTs behind If statements and added Request Reload UI warning to all the options;
-    This means if you enter a zone with at least one active option related to the zone, you do not need reload UI for activing
-    or deactiving other options related to that zone, but if enter the zone with no active option related to the zone, you will need
-    reload UI for activing or deactiving options;
-    due to complex of the scenario, added Request Reload UI warning to all the options to avoid any inconveniency
+    This means if you enter a zone with at least one active option related to the zone, you do not need reload UI for activating
+    or deactivating other options related to that zone, but if enter the zone with no active option related to the zone, you will need
+    reload UI for activating or deactivating options;
+    due to complex of the scenario, added Request Reload UI warning to all the options to avoid any inconvenience
 ## General Options
 ### Real Time Clock
 - Changed Real Time Clock tick rate from 2500 to 750;
     added a switch to change to 60000 tick rate at exact beginning of a minute;
     added another switch to go back to 750 tick rate in case of getting desynced for more then 2s to make it sync again
 ### Marker
-- Added some icons that was in OSI but not in my list or Elm'sMarker list
-- Incrased the size of visibleRows in menu to 6 from 5
+- Added some icons that was in OSI but not in my list or Elm's Marker list
+- Increased the size of visibleRows in menu to 6 from 5
 ## Sunspire
 - HOPE-FXXKING-FULLY SXXTS WORK FINE NOW
 - Removed all the SS options out of BETA
 - Changed Fly Tracker to show from 15% instead of 12%;
     so Nahvi Portal Spawn Tracker (New feature) will be shown 5% before hand instead of 2%;
-    with this change there is no need for additinal EVENTs and Code Lines for Nahvi Portal Spwan tracker
+    with this change there is no need for additional EVENTs and Code Lines for Nahvi Portal Spawn tracker
 ### Nahvi
-- Trimed Eternal Servent interrupt
+- Trimed Eternal Servant interrupt
 - Added portal spawn tracker with-in Boss Fly Tracker for this boss
 ## RG
 ### Bahsei
@@ -208,17 +233,17 @@
 - Lots of changed in death tracker and group tracker
 - Added a CitizenAddon.playerGroupUnitTag for player's group unit tag
 ## Sunspire
-- Fixed Flying tracker (1.0.02b update; apperantly not fixed yet)
+- Fixed Flying tracker (1.0.02b update; apparently not fixed yet)
 ### Lokke
-- Added Laser beam timer (1.0.02b update; apperantly not working)
-- Added Laser beam OSI locations (1.0.02b update; apperantly not working)
+- Added Laser beam timer (1.0.02b update; apparently not working)
+- Added Laser beam OSI locations (1.0.02b update; apparently not working)
 ### Nahvi
-- Fixed Portal Wipre timer
+- Fixed Portal Wipe timer
 ## Blackrose Prison
 - Changed OSI spawn locations to Beta2
 - Changed OSI spawn locations to be pre-spawn rather then on-spawn
-- Chnaged big adds OSI size from +48 to +24, added small adds icon size a -24
-- Chnaged spawn locations icon duration defualt to start counting after wave spawns, changed defualt value from 7s to 3s
+- Changed big adds OSI size from +48 to +24, added small adds icon size a -24
+- Changed spawn locations icon duration default to start counting after wave spawns, changed default value from 7s to 3s
 
 ---
 
@@ -228,7 +253,7 @@
 - Added a general death tracker
 ## BRP
 - Added adds spawn locations OSI Beta1 version
-- Changed defualt OSI spawn location duration to 7s
+- Changed default OSI spawn location duration to 7s
 
 ---
 
@@ -240,8 +265,8 @@
 - Removed CitizenNotifier.OSI.color to not using table
 ## General options
 ### Real Time Clock
-- Added Real Time Clock cretids in .txt
-- Chaned Real Time Clock update rate from 2000 to 2500
+- Added Real Time Clock credits in .txt
+- Changed Real Time Clock update rate from 2000 to 2500
 ## DSR
 ### Taleria
 - Added Behemoth Crush attack CombatAlert progress bar and Sound alert
@@ -267,7 +292,7 @@
 - Added statue StoneFist CombatAlert progress bar
 - Added portal Wipe Timer
 - Added portal Entrance Timer
-- Added portal Eternal servent Interrupt CombatAlert progress bar
+- Added portal Eternal servant Interrupt CombatAlert progress bar
 ## DSR
 ### Reef
 - Added acid reflux CombatAlert progress bar

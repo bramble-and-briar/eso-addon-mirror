@@ -1595,3 +1595,83 @@ EVENT_MANAGER:RegisterForEvent(HE.name, EVENT_ADD_ON_LOADED, function(_, addon)
     EVENT_MANAGER:RegisterForUpdate(HE.name .. "Sparkle", 0, drawSparkles)
     EVENT_MANAGER:RegisterForUpdate(HE.name .. "Rescan", 5000, function() if GetCurrentZoneHouseId() ~= 0 then HE.Scan() end end)
 end)
+
+---------------------------------------------------------------- finder (Dec 8 2026)
+-- /ephemera find <part of a name>: a tall glowing beacon over every placed piece whose name matches, seen
+-- through walls and floors, plus a chat line with how far away and how high or low it is. For lost pieces
+-- (user, Dec 8 18:42: clutter missing from the church, "maybe under ground?"). /ephemera find off clears it.
+do
+    local fworld, beams, hits, untilT = nil, {}, {}, 0
+    local SEG = 7
+    local function beam(i)
+        if beams[i] then return beams[i] end
+        if not fworld then
+            fworld = WINDOW_MANAGER:CreateTopLevelWindow("HousersEphemeraFinder")
+            fworld:SetHidden(false); fworld:SetDimensions(1, 1); fworld:SetMouseEnabled(false)
+            fworld:SetClampedToScreen(false); fworld:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, -10, -10)
+            fworld:Create3DRenderSpace(); fworld:SetDrawLayer(DL_BACKGROUND); fworld:SetDrawTier(DT_LOW)
+        end
+        local b = {}
+        for k = 0, SEG do
+            local t = WINDOW_MANAGER:CreateControl("HousersEphemeraFind" .. i .. "_" .. k, fworld, CT_TEXTURE)
+            t:SetTexture(HE.TEX .. "glow.dds"); t:SetAnchor(CENTER, fworld, CENTER, 0, 0)
+            t:SetAddressMode(TEX_MODE_CLAMP); t:SetHidden(true)
+            t:Create3DRenderSpace(); t:Set3DRenderSpaceUsesDepthBuffer(false); t:SetBlendMode(TEX_BLEND_MODE_ADD)
+            local s = (k == 0) and 1.2 or 0.6
+            t:Set3DLocalDimensions(s, s)
+            b[k] = t
+        end
+        beams[i] = b
+        return b
+    end
+    local function hideAll()
+        for _, b in pairs(beams) do for k = 0, SEG do b[k]:SetHidden(true) end end
+        hits = {}
+        EVENT_MANAGER:UnregisterForUpdate("HousersEphemeraFinder")
+    end
+    local function update()
+        local now = GetFrameTimeSeconds()
+        if now > untilT or not GetCurrentZoneHouseId or GetCurrentZoneHouseId() == 0 then hideAll(); return end
+        local heading = GetPlayerCameraHeading()
+        for i, h in ipairs(hits) do
+            local b = beam(i)
+            for k = 0, SEG do
+                local t = b[k]
+                t:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(h.x, h.y + k * 45, h.z))
+                t:Set3DRenderSpaceOrientation(0, heading + math.pi, 0)
+                local a = (k == 0) and (0.75 + 0.25 * math.sin(now * 5)) or (0.55 - k * 0.06)
+                t:SetColor(1.0, 0.25, 0.85, a)   -- magenta: no furnishing glows this colour (a blue beacon got mistaken for a brazier, Dec 8)
+                t:SetHidden(false)
+            end
+        end
+    end
+    HE.SUBCOMMANDS["find"] = function(rest)
+        local q = zo_strlower(zo_strtrim(rest or ""))
+        local function say(m) d("|c9fd6ff[Ephemera]|r " .. m) end
+        if q == "" or q == "off" then hideAll(); if q == "" then say("Type /ephemera find <part of a name>, e.g. /ephemera find skull. /ephemera find off clears the beacons.") end; return end
+        hideAll()
+        local _, px, py, pz = GetUnitRawWorldPosition("player")
+        local found = 0
+        local id = GetNextPlacedHousingFurnitureId()
+        while id do
+            local name = GetPlacedHousingFurnitureInfo(id)
+            if name and zo_strlower(name):find(q, 1, true) then
+                local x, y, z = HousingEditorGetFurnitureWorldPosition(id)
+                if x then
+                    found = found + 1
+                    if found <= 12 then hits[#hits + 1] = { x = x, y = y, z = z } end
+                    local dist = zo_sqrt((x - px) ^ 2 + (z - pz) ^ 2) / 100
+                    local dy = (y - py) / 100
+                    local hv = math.abs(dy) < 0.3 and "at your feet's level" or string.format("%.1f m %s you", math.abs(dy), dy > 0 and "above" or "below")
+                    say(string.format("%s: %.1f m away, %s", zo_strformat("<<1>>", name), dist, hv))
+                end
+            end
+            id = GetNextPlacedHousingFurnitureId(id)
+        end
+        if found == 0 then say("Nothing placed here with \"" .. q .. "\" in its name.") return end
+        if found > 12 then say(found .. " found; beacons on the first 12. Try a longer name.") end
+        say("Look for the pink beacons (they shine through walls and floors) for the next 2 minutes. /ephemera find off clears them.")
+        untilT = GetFrameTimeSeconds() + 120
+        EVENT_MANAGER:RegisterForUpdate("HousersEphemeraFinder", 0, update)
+    end
+end

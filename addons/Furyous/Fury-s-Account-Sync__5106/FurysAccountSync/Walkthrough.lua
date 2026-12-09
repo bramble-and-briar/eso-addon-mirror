@@ -151,7 +151,6 @@ local function StepDone()
               tooltip = "One page on how it works: the main account, snapshots, copying, builds and undo.\n(also /fas guide)",
               func = function() walk:Hide() AS.ShowStart() end },
             { type = "description", text = "Start here, in the window's title bar, brings this guide back at any time (also /fas start)." },
-            { type = "description", title = "Thanks", text = "Account Sync is built from the idea of Synced Account Settings by Jodynn, kept alive by Masteroshi430. The code is my own. Wizard's Wardrobe by STUDLETON, ownedbynico and JN_Slevin showed which game functions do the job." },
         } }
 end
 

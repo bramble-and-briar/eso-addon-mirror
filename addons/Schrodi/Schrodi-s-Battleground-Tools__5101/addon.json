@@ -22,11 +22,12 @@
     "SchrodisBattlegroundTools"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5101/",
-  "fingerprint": "9e90d9bf60d8345dd766b388c6d13d1e410cc8783daa8527f1106a001a5c4b63",
+  "fingerprint": "c7abb6789af4a262ed08d1627104f499f13ac7dfeb452432dc55a8d8918658d8",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18722.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18723.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18724.png"
+    "https://cdn-eso.mmoui.com/preview/pvw18724.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19236.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19235.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19237.png"
   ],
   "platform": "pc",
   "published": true,
@@ -34,11 +35,11 @@
   "source_id": "5101",
   "source_url": "https://www.esoui.com/downloads/info5101-SchrodisBattlegroundTools.html",
   "stats": {
-    "downloads": 8,
+    "downloads": 72,
     "favorites": 0,
-    "monthly_downloads": 4
+    "monthly_downloads": 69
   },
   "title": "Schrodi's Battleground Tools",
-  "updated_at": 1795475689000,
-  "version": "2.0.1"
+  "updated_at": 1796831927000,
+  "version": "2.3.0"
 }

@@ -5,6 +5,7 @@
 --
 -- The export is text, one line per section, cut into pieces that are shown one after another:
 --   C|name|race id|class id|level|champion points|skill points|attribute points|skyshards
+--   V|version                   this add-on's version
 --   F|five skills;ultimate      front bar, by name (a morph's own name), empty where unslotted
 --   B|...                       back bar
 --   S|name:rank;...             bought active skills and ultimates
@@ -17,18 +18,35 @@
 --   AN|count                    how many Armoury builds follow, each with the lines below
 --   A|build|name|skill points spent|magicka|health|stamina|mundus|second mundus|curse|CP tree:points;...
 --   AF|build|five skills;ultimate   the build's front bar, and AB its back bar
+--   AD|build|F:ids;B:ids        only when both bars came back empty: what the game answered for
+--                               slots 1 to 9 of each bar ("n" for nothing), to look into a misread
 --   AG|build|slot=where;...     the build's gear: w<slot> is the worn item in that slot, b<n> the
 --                               n-th I line, "!" an item that no longer exists, "?" one out of reach
 --   AK|build|slot|set|...       a piece of the build listed nowhere else (in the bank, say), as on a G line
+--   KR|name:unlocked;...        every companion in the collection, 1 where it is unlocked
+--   KA|name|level|experience|rapport|slots   the companion that is out, with how many of its
+--                               five ability slots its level has opened; then, for that companion:
+--   KF|five abilities;ultimate  its bar, in priority order
+--   KL|line:rank;...            its skill lines
+--   KU|ability;...              the abilities it can slot now
+--   KG|slot|...                 what it wears, as on a G line
+--   KN|count                    how many KI lines follow
+--   KI|kind|...                 companion gear in the backpack, as on an I line (it is left out
+--                               of the I lines: a companion's gear is no use to the player)
 --   E|section                   a section the game would not give
--- Each piece is "ESOB2|<id of the whole text>|<piece>|<pieces>|<part of the text>".
+-- The text is then packed (Pack.lua: compressed, and written in base 45) and cut into pieces:
+-- each is "ESOB3:<sum of the text>:<piece>:<pieces>:<part of the packed text>".
+-- Up to version 0.4.2 the pieces were the text itself, as "ESOB2|<sum>|<piece>|<pieces>|<part>".
 
 local NAME = "EsoBuildCompanion"
-local FORMAT = "ESOB2"
-local PIECE_BYTES = 320 -- text per code
+local VERSION = "0.6.0" -- the same as in the .addon file (a test checks it)
+local FORMAT = "ESOB3"
+-- Packed text per code. With the piece's heading that fills a code of 81 modules a side, the
+-- largest that still draws at the module size the first versions used.
+local PIECE_CHARS = 636
 local SIDE = 540 -- the most room a code takes, in UI units
 local QUIET = 4 -- quiet zone, in modules
-local CYCLE_MS = 700 -- how long each code stays up
+local CYCLE_MS = 400 -- how long each code stays up
 local EC_MEDIUM = 2
 
 local addon = { textures = {}, pieces = {}, drawn = {}, at = 0 }
@@ -225,12 +243,20 @@ local EQUIP_KIND = {
 	EQUIP_TYPE_OFF_HAND = "off",
 }
 
+-- Companion gear is its own kind of item, of no use to the player.
+local function forCompanion(link)
+	return GetItemLinkActorCategory ~= nil
+		and GAMEPLAY_ACTOR_CATEGORY_COMPANION ~= nil
+		and GetItemLinkActorCategory(link) == GAMEPLAY_ACTOR_CATEGORY_COMPANION
+end
+
 -- Gear in the backpack, without what is marked as junk: { slot, kind, link } in backpack order.
-local function bagGear()
+-- The player's own gear, or with `companion` the gear made for companions.
+local function bagGear(companion)
 	local found = {}
 	for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
 		local link = GetItemLink(BAG_BACKPACK, slot)
-		if link and link ~= "" then
+		if link and link ~= "" and forCompanion(link) == (companion == true) then
 			local kind = word(EQUIP_KIND, GetItemLinkEquipType(link))
 			if kind ~= "" and not (IsItemJunk and IsItemJunk(BAG_BACKPACK, slot)) then
 				found[#found + 1] = { slot = slot, kind = kind, link = link }
@@ -334,12 +360,28 @@ local function armouryLines()
 			word(CURSE, GetArmoryBuildCurseType(build)),
 			table.concat(champion, ";"),
 		}, "|")
+		local slotted = false
 		for _, bar in ipairs({ { "AF", HOTBAR_CATEGORY_PRIMARY }, { "AB", HOTBAR_CATEGORY_BACKUP } }) do
 			local names = {}
 			for slot = 3, 8 do
 				names[#names + 1] = armourySlotName(build, slot, bar[2])
 			end
 			lines[#lines + 1] = bar[1] .. "|" .. build .. "|" .. table.concat(names, ";")
+			for _, name in ipairs(names) do
+				slotted = slotted or name ~= ""
+			end
+		end
+		if not slotted then
+			local raw = {}
+			for _, bar in ipairs({ { "F", HOTBAR_CATEGORY_PRIMARY }, { "B", HOTBAR_CATEGORY_BACKUP } }) do
+				local ids = {}
+				for slot = 1, 9 do
+					local ok, id = pcall(GetArmoryBuildSlotBoundId, build, slot, bar[2])
+					ids[#ids + 1] = not ok and "x" or id == nil and "n" or tostring(id)
+				end
+				raw[#raw + 1] = bar[1] .. ":" .. table.concat(ids, ",")
+			end
+			lines[#lines + 1] = "AD|" .. build .. "|" .. table.concat(raw, ";")
 		end
 		local where, elsewhere = {}, {}
 		for _, slot in ipairs(GEAR_SLOTS) do
@@ -373,10 +415,71 @@ local function armouryLines()
 	return lines
 end
 
+-- Companions. The game tells which are unlocked, and everything about the one that is out:
+-- level, rapport, bar, skill lines, the abilities it has reached and what it wears. For the
+-- others it tells nothing more, so each has to be out for one scan.
+local function companionLines()
+	local roster = {}
+	for i = 1, GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_COMPANION) do
+		local id = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_COMPANION, i)
+		roster[#roster + 1] = clean(GetCollectibleName(id)) .. ":" .. (IsCollectibleUnlocked(id) and 1 or 0)
+	end
+	local lines = { "KR|" .. table.concat(roster, ";") }
+	if HasActiveCompanion() then
+		local level, experience = GetActiveCompanionLevelInfo()
+		lines[#lines + 1] = table.concat({
+			"KA",
+			clean(GetCompanionName(GetActiveCompanionDefId())),
+			level or 0,
+			experience or 0,
+			GetActiveCompanionRapport() or 0,
+			GetCompanionNumSlotsUnlockedForLevel(level or 1) or 0,
+		}, "|")
+		local bar = {}
+		for slot = 3, 8 do
+			bar[#bar + 1] = slotName(slot, HOTBAR_CATEGORY_COMPANION)
+		end
+		lines[#lines + 1] = "KF|" .. table.concat(bar, ";")
+		local ranks, abilities = {}, {}
+		for _, constant in ipairs({ "SKILL_TYPE_CLASS", "SKILL_TYPE_WEAPON", "SKILL_TYPE_ARMOR", "SKILL_TYPE_GUILD", "SKILL_TYPE_RACIAL" }) do
+			local skillType = _G[constant]
+			for i = 1, skillType ~= nil and GetNumCompanionSkillLines(skillType) or 0 do
+				local line = GetCompanionSkillLineId(skillType, i)
+				local rank, _, discovered = GetCompanionSkillLineDynamicInfo(line)
+				if discovered then
+					ranks[#ranks + 1] = clean(GetCompanionSkillLineNameById(line)) .. ":" .. (rank or 1)
+					for a = 1, GetNumAbilitiesInCompanionSkillLine(line) do
+						local ability = GetCompanionAbilityId(line, a)
+						if IsCompanionAbilityUnlocked(ability) and not (IsAbilityPassive and IsAbilityPassive(ability)) then
+							abilities[#abilities + 1] = clean(GetAbilityName(ability))
+						end
+					end
+				end
+			end
+		end
+		lines[#lines + 1] = "KL|" .. table.concat(ranks, ";")
+		lines[#lines + 1] = "KU|" .. table.concat(abilities, ";")
+		for _, slot in ipairs(GEAR_SLOTS) do
+			local index = _G[slot[1]]
+			-- A companion has one set of weapons: no back bar.
+			local link = index ~= nil and not slot[2]:find("^back_") and GetItemLink(BAG_COMPANION_WORN, index) or ""
+			if link ~= "" then
+				lines[#lines + 1] = itemLine("KG", slot[2], link)
+			end
+		end
+	end
+	local spare = bagGear(true)
+	lines[#lines + 1] = "KN|" .. #spare
+	for _, piece in ipairs(spare) do
+		lines[#lines + 1] = itemLine("KI", piece.kind, piece.link)
+	end
+	return lines
+end
+
 -- The whole export. A section the game refuses is named on an E line and the rest still goes.
 function addon.BuildText()
-	local lines = { characterLine() }
-	for _, section in ipairs({ { "bars", barLines }, { "skills", skillLines }, { "gear", gearLines }, { "bag", bagLines }, { "armoury", armouryLines } }) do
+	local lines = { characterLine(), "V|" .. VERSION }
+	for _, section in ipairs({ { "bars", barLines }, { "skills", skillLines }, { "gear", gearLines }, { "bag", bagLines }, { "armoury", armouryLines }, { "companions", companionLines } }) do
 		local ok, found = pcall(section[2])
 		if ok then
 			for _, line in ipairs(found) do
@@ -397,25 +500,17 @@ local function checksum(text)
 	return h % 100000
 end
 
--- The text cut into pieces of at most PIECE_BYTES, never in the middle of a UTF-8 character.
+-- The text packed and cut into pieces of at most PIECE_CHARS, each headed with the sum of the
+-- text, its place and how many there are. Every character is one a QR code holds compactly.
 function addon.Pieces(text)
+	local packed = EsoBuildCompanionPack.Base45(EsoBuildCompanionPack.Deflate(text))
 	local parts = {}
-	local from = 1
-	while from <= #text do
-		local to = math.min(#text, from + PIECE_BYTES - 1)
-		while to < #text and to > from do
-			local nextByte = text:byte(to + 1)
-			if nextByte < 128 or nextByte >= 192 then
-				break
-			end
-			to = to - 1
-		end
-		parts[#parts + 1] = text:sub(from, to)
-		from = to + 1
+	for from = 1, math.max(#packed, 1), PIECE_CHARS do
+		parts[#parts + 1] = packed:sub(from, from + PIECE_CHARS - 1)
 	end
 	local id = checksum(text)
 	for i, part in ipairs(parts) do
-		parts[i] = table.concat({ FORMAT, id, i, #parts, part }, "|")
+		parts[i] = table.concat({ FORMAT, id, i, #parts, part }, ":")
 	end
 	return parts
 end

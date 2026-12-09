@@ -16,7 +16,7 @@ local TT = FurysTankTools
 
 TT.name    = "FurysTankTools"
 TT.title   = "Fury's Tank Tools"
-TT.version = "1.0.51"
+TT.version = "2026.12.08.04"
 
 -- Everything a new install starts with. Every feature is off.
 local defaults = {
@@ -388,12 +388,6 @@ local START_SECTIONS = {
           "/ftank opens the tank page. /ftank start opens this page. /ftank settings opens the settings. /ftank test opens the Qualification test, /ftank card your last card, /ftank verify CODE @account checks someone's card. /ftank move unlocks or locks the icon and the meter. /ftank close puts the meter and the Battle Box away after a fight. /ftank help lists the commands. /furytank does the same if another addon uses /ftank.",
           "Under Controls > Keybindings > Fury's Tank Tools you can give the tank page, this page, Move and putting the boxes away after a fight their own keys.",
       } },
-    { title = "10. Thanks",
-      lines = {
-          "Fury's Tank Tools takes its ideas from these addons. Thank you to their authors:",
-          "Branddi's Taunt Helper by Branddi (the taunt list, taunt counter and immunity), Dryzler's Taunt Helper by dryzler (the crosshair warning), Meterskull by bibik92 and Resist-O-Meter by Complicative (the tank meter and the resistance cap colors), Combat Metrics by Solinur (saving your fights and the fight details).",
-          "Tank Tools is written from scratch: no code, art or data was copied from them.",
-      } },
 }
 
 local startReady = false
@@ -555,8 +549,7 @@ local function OnAddOnLoaded(_, name)
     TT.InitSettings()
     TT.WatchAfterFight()
 
-    SLASH_COMMANDS["/ftank"] = Slash
-    SLASH_COMMANDS["/furytank"] = Slash
+    TT.Theme.Slash(Slash, "/furytank", "/ftank")   -- 2026.12.08.01: /ftank only when it is free
     EVENT_MANAGER:RegisterForEvent(TT.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
 end
 

@@ -1,0 +1,36 @@
+## Title: |c9CD04CAPH-ccessibility|r
+## AddOnVersion: 26120901
+## Version: 2026.12.09.01.04
+## Author: |ca500f3A|r|cb400e6P|r|cc300daH|r|cd200cdO|r|ce100c1NlC|r
+## APIVersion: 101051 101052
+## SavedVariables: APHccessibility_SV
+## DependsOn: LibAPH>=26120901
+## OptionalDependsOn: LibAddonMenu-2.0 LibHarvensAddonSettings LibAPH-ccessibilityFonts LibQuestData
+## Description: |cfa9c1bAccessibility helpers: chat shown as subtitles, a no-chat mode, hidden players, a focus panel for quests and your own list, a frame rate cap and a key binding keeper.|r |cCCFF00Usage: /aphccessibility|r
+
+lang/default.lua
+lang/$(language).lua
+CORE/APH-ccessibility.lua
+UI/Subtitles.lua
+UI/Focus.lua
+UI/Objective.lua
+UTILS/Chat.lua
+UTILS/Quiet.lua
+UTILS/Quests.lua
+UTILS/Todo.lua
+UTILS/KeyBinds.lua
+UTILS/Adaptive.lua
+UTILS/Settings.lua
+
+Bindings.xml
+BuildHash.lua
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls® and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.
+;
+; You can read the full terms at:
+; https://account.elderscrollsonline.com/add-on-terms
+
+; License: All Rights Reserved. See LICENSE.md for maintenance exceptions & AI opt-out.

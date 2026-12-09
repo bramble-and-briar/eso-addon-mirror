@@ -1,0 +1,48 @@
+## Title: |c9CD04CAPH-Stats|r
+## Author: |ca500f3A|r|cb400e6P|r|cc300daH|r|cd200cdO|r|ce100c1NlC|r
+## APIVersion: 101051 101052
+## AddOnVersion: 26120901
+## Version: 2026.12.09.01.04
+## Description: |cfa9c1bCharacter, currencies, cosmetics, crafting and more in one window of icon buttons.|r |cCCFF00Usage: /aphstats|r
+## DependsOn: LibAPH>=26120901
+## OptionalDependsOn: LibAddonMenu-2.0 LibHarvensAddonSettings LibQuestData
+## SavedVariables: APHStats_SV APHStats_SectionOrder
+
+lang/default.lua
+lang/$(language).lua
+Bindings.xml
+CORE/APH-Stats.lua
+UTILS/Rows.lua
+UTILS/Travel.lua
+UTILS/Alts.lua
+UTILS/Passives.lua
+UTILS/HirelingMail.lua
+UTILS/DailyData.lua
+UTILS/Activities.lua
+UTILS/Dailies.lua
+UTILS/Events.lua
+UTILS/Bonuses.lua
+UTILS/ViewsCharacter.lua
+UTILS/ViewsProgress.lua
+UTILS/ViewsWorld.lua
+UTILS/Settings.lua
+UI/Bars.lua
+UI/SectionDrag.lua
+UI/Window.lua
+UI/ChampionJump.lua
+UI/SkillLineJump.lua
+UI/SidePanels.lua
+UI/GamepadPanel.lua
+UI/NativeStats.lua
+UI/CharacterSheet.lua
+BuildHash.lua
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls® and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.
+;
+; You can read the full terms at:
+; https://account.elderscrollsonline.com/add-on-terms
+
+; License: All Rights Reserved. See LICENSE.md for maintenance exceptions & AI opt-out.

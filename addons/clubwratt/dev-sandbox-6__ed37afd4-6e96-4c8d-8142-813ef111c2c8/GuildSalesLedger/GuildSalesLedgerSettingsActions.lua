@@ -1,15 +1,19 @@
 -- GuildSalesLedgerSettingsActions.lua: the add-on's page in the Add-Ons menu (LibHarvensAddonSettings).
 --
--- Typing a slash command on a console means opening the chat keyboard, so everything a command
--- does has a row here: open the Market and the scans, read history now, export the log, forget.
--- The Status row also says which trader scans are kept. Two settings are left on it, Preview at a
--- trader and Scan on arrival (ScanActions): every other is fixed in the code (GSL.Fixed).
+-- Typing a slash command on a console means opening the chat keyboard, so what a command does
+-- beyond opening a view has a row here: read history now, export the log, forget. The Market and
+-- the scans open from the main menu alone (James, 2026-12-08 about 22:35: "we don't even need to
+-- open the market, scans, or trades from the actual add-on settings. The user will just open it
+-- from the main menu, no matter what."). The Status row also says which trader scans are kept.
+-- Four settings are on it, Preview at a trader, Scan on arrival (ScanActions) and the gold frame's
+-- two figures (DealsUtils.GoldFrame): every other is fixed in the code (GSL.Fixed).
 local GSL = GuildSalesLedger
 local Store = GSL.Store
 local Query = GSL.Query
 local QueryUtils = GSL.QueryUtils
 local Capture = GSL.Capture
 local Scan = GSL.Scan
+local DealsUtils = GSL.DealsUtils
 
 local Settings = {}
 
@@ -68,25 +72,8 @@ function Settings.StatusText()
     return table.concat(lines, "\n")
 end
 
----A row's words with how many scans there are to read under them, and where add-on memory keeps one from being made.
----@param words string
----@return fun(): string
-local function WithScans(words)
-    return function()
-        local scans, listings = Scan.Totals()
-        local parts = { words }
-        if scans == 0 then
-            parts[#parts + 1] = Head("No trader scan is kept yet.") .. " At a guild trader: Search with nothing set, then Scan Trader."
-        else
-            parts[#parts + 1] = Head(string.format("%d trader scan(s) kept", scans)) .. string.format(", %s listing(s). Scans > Open lists them.", QueryUtils.Number(listings))
-        end
-        local waiting = Scan.WaitText()
-        if waiting then
-            parts[#parts + 1] = waiting
-        end
-        return table.concat(parts, "\n\n")
-    end
-end
+-- (WithScans, the words of the Market and Scans rows with the count of scans kept, went with the rows: gsl-settings,
+-- 2026-12-08. The Status row says what scans are kept.)
 
 ---Forget every sale, on the second press within a few seconds.
 local function ForgetPressed()
@@ -107,7 +94,21 @@ end
 
 ---Add the page, once the saved variables are loaded.
 ---@return boolean added
+---The gold frame's two figures, set within their ranges in the saved data as it loads (a row sets them within as it
+---writes), so the frame reads them as they stand; one line of the log says the rule in force.
+function Settings.LoadFrame()
+    local saved = S()
+    local goldK, percent = saved.frameGoldK, saved.framePercent
+    saved.frameGoldK, saved.framePercent = DealsUtils.FrameGoldK(goldK), DealsUtils.FramePercent(percent)
+    local moved = ""
+    if saved.frameGoldK ~= goldK or saved.framePercent ~= percent then
+        moved = string.format("; saved %sK and %s%% were out of range", tostring(goldK), tostring(percent))
+    end
+    GSL.Log("gold frame: %s%s", DealsUtils.FrameText(saved.frameGoldK, saved.framePercent), moved)
+end
+
 function Settings.Initialize()
+    Settings.LoadFrame()
     local LAS = rawget(_G, "LibHarvensAddonSettings")
     if type(LAS) ~= "table" or not LAS.AddAddon then
         state = "LibHarvensAddonSettings not installed: no page (/gsl opens the Market)"
@@ -129,6 +130,12 @@ function Settings.Initialize()
     local function Button(label, buttonText, tooltip, onClick)
         Add({ type = LAS.ST_BUTTON, label = label, buttonText = buttonText, tooltip = tooltip, clickHandler = GSL.Guard("Settings " .. label, onClick) })
     end
+    -- A figure on a slider, whole numbers; `clamp` sets what it writes within the range, so a reader takes it as it stands.
+    local function Slider(label, key, min, max, step, unit, clamp, tooltip)
+        Add({ type = LAS.ST_SLIDER, label = label, tooltip = tooltip, min = min, max = max, step = step, format = "%d", unit = unit,
+            getFunction = function() return S()[key] end,
+            setFunction = function(value) S()[key] = clamp(value) end })
+    end
 
     -- The page (the lean pass, 2026-12-07): its buttons, and the one setting the owner turned. The
     -- owner, 2026-12-07: "There are also tons of settings that I don't even mess with. I think we
@@ -143,13 +150,9 @@ function Settings.Initialize()
     -- 0.27.0: Ledger, Deals, Market, Listings and Scans. (From gsl-ux, 2026-12-07, the word in the
     -- search box is no longer among those filters: every opening has an empty box; ARCHITECTURE.md,
     -- "The Market's views, one rule", has the words that supersede.)
-    local Fixed = GSL.Fixed
-    Button("MARKET", "Open", WithScans(string.format("Every item in your trader scans, a row an item: how many are listed, the price of its most profitable listing over what it goes for, the profit and %% of buying that listing and selling it on, how fast it sells and when it was last seen. It opens with the ticks, prices, categories and order you left it with. The ticks at the top narrow it to Deals, Fast Sellers and Scalp Candidates; the search box finds an item by name. On a row: where the item is listed, and its sales. It reads the scans kept, as old as each scan (Scan Trader, at a guild trader or in your own guild's store at a banker); nothing is sent to a trader. A deal is a listing that would leave %s gold or more, bought and sold on, after the listing fee and the trader's cut: %s on a fast seller, an item your guilds sold %d times or more in %d days.",
-        -- (The one formatter of gold, as the Market it describes writes the same margins: gsl-same, 2026-12-07; through 0.39.0 "5,000 gold", "3,000".)
-        QueryUtils.Gold(Fixed.dealGoldK * 1000), QueryUtils.Gold(Fixed.quickGoldK * 1000), Fixed.fastSales, Fixed.tooltipDays)),
-        function() GSL.Browse.Open(true, "market") end)
-    Button("SCANS", "Open", WithScans("The trader scans themselves, a row a trader: how many listings, pages, items and sellers, when it was scanned, whether it holds the whole store or stopped early (and at which page Resume Scan would take it up), and what it takes of add-on memory. Ordered by any column; View Listings shows what a scan holds."),
-        function() GSL.Browse.Open(true, "scans") end)
+    -- (The rows MARKET > Open and SCANS > Open stood here through 0.56.2, with the views' words; they left the page with
+    -- gsl-settings, 2026-12-08: James, 2026-12-08 about 22:35, "Those can be removed from settings". There never was a
+    -- Trades row. The main menu opens the Market, and its shoulders the Scans and the Trades.)
     Button("STATUS", "Read Now", Settings.StatusText, function()
         Capture.Now()
         Alert("Guild Sales Ledger: reading your guilds' trader history.")
@@ -176,6 +179,18 @@ function Settings.Initialize()
         tooltip = "On: talking to a guild trader of a guild you are not in puts the Market up over the trader and scans the store by itself, newest first, the Market saying when that trader was last scanned (Never scanned, Last scanned 12 min ago). Back leaves the Market and the scan for the trader's own screen, on the page the scan was reading. Filters left on the Browse tab are cleared first, as its Reset Search does. Not at a banker, nor at a trader of your own guilds; and where add-on memory is too full for a scan, the Market says so instead. Off: a scan begins only on Scan Trader.",
         getFunction = function() return S().autoScan ~= false end,
         setFunction = function(value) S().autoScan = value and true or false end })
+    -- The gold frame's two figures (DealsUtils.GoldFrame; gsl-settings, 2026-12-08). James, 2026-12-08 about 22:35: "I need
+    -- the ability in settings to set the threshold for the profit amount and percent for when we determine that it's a super
+    -- deal and it's outlined in gold ... They're mostly confident deals". Confidence and pace stay fixed; what is a deal
+    -- (green) does not change.
+    local fixed, QU = GSL.Fixed, QueryUtils
+    local frame = string.format("A row of the Market is framed in gold, a super deal, where its listing is a deal (green: it leaves %s or more bought and sold on, after the listing fee and the trader's cut, %s on a fast seller), its price is of confidence %d or more, the item sells within a %s or faster, and",
+        QU.Gold(fixed.dealGoldK * 1000), QU.Gold(fixed.quickGoldK * 1000), DealsUtils.FRAME_CONF, DealsUtils.TIER_LABELS[DealsUtils.FRAME_TIER])
+    Slider("Gold frame: profit at least", "frameGoldK", DealsUtils.FRAME_GOLD_K_MIN, DealsUtils.FRAME_GOLD_K_MAX, 1, "K", DealsUtils.FrameGoldK,
+        string.format("%s the profit is at least this, in thousands of gold, the Profit the row shows. At %s every such deal is framed; above it, a deal that leaves less stays green without the frame.",
+            frame, QU.Gold(fixed.quickGoldK * 1000)))
+    Slider("Gold frame: percent at least", "framePercent", 0, DealsUtils.FRAME_PERCENT_MAX, 5, "%", DealsUtils.FramePercent,
+        frame .. " the profit is at least this share of the listing's price, the % the row shows beside the Profit. 0: any share.")
     Button("FORGET TRADER SCANS", "Forget", "Drop every trader scan of this megaserver. Press twice.", function() Alert(Scan.ForgetPressed()) end)
     Button("EXPORT LOG", "Export", "Send the buffered log to the LibConsoleLogger receiver.", function() GSL.Export() end)
     Button("FORGET ALL SALES", "Forget", "Drop every sale and item of this megaserver from the ledger, and every listing seen to go from a trader. Press twice.", ForgetPressed)
@@ -190,3 +205,8 @@ function Settings.StateText()
 end
 
 GSL.Settings = Settings
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("SettingsActions")
+end

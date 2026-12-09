@@ -1,5 +1,94 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.08.28
+- **Leads:** Where to find the lead now covers Apocrypha and the Infinite Archive too (43 more leads; that page was missed).
+
+## 2026.12.08.27
+- **Leads:** Show types starts with groups, A to Z: Antique maps, Furniture, Lighting, Looks, Motifs, Mounts, Mythics, Pets and Treasure. Tick a group to see all its leads; groups and single types can be ticked together. Antique maps are found by their English names; in other languages they sit under Furniture.
+- Tidy: the sort order switch is written more plainly (no change in what it does).
+
+## 2026.12.08.26
+- **Leads:** new column, Where to find the lead: where each lead drops, from the UESP wiki (English). Hover a row for the whole text. The window is wider to fit it.
+
+## 2026.12.08.25
+- **Leads:** Hide types is now Show types: tick the types you want to see; none ticked shows every type.
+
+## 2026.12.08.24
+- **Leads:** hover a lead that gives an item (a mythic, a furnishing, a motif chapter) and you see the game's own tooltip for that item, such as what the mythic does, with the lead's details under it.
+
+## 2026.12.08.23
+- **New: Leads** (World and game, starts turned off). A window with every antiquity lead: zone, codex entries still missing, times dug, type and when your leads run out. Show Can still find, Leads I hold, Never dug, Missing lore or All; one zone, the current zone or all; show only the types you pick; hide treasure, finished lore and one-time leads already dug; click a heading to sort. `/qol leads` and a key.
+
+## 2026.12.08.22
+- **Survey maps:** the red X in front of the spot line in the list is gone too.
+
+## 2026.12.08.21
+- **Survey maps:** no more red X by the node name under your crosshair (setting removed). The node counter still works.
+
+## 2026.12.08.20
+- **New: Survey maps** (World and game, starts turned off), moved here from Fury's Inventory Ledger: a small list on screen of every zone you hold survey reports or treasure maps for, with a where note (bag, bank, other characters), sorts and filters, and at a survey spot a big red X on its nodes, a node counter and an alert on your last report. /qol surveys and a key.
+- README: the Credits part is gone; credits live on the addon page only.
+
+## 2026.12.08.19
+- **Credits live on the addon page only:** thanks to the addons that gave this one its ideas are no longer shown in the game: the Credits part at the end of the settings and the Thanks line at the end of Start here are gone. The Food box and the Mark today's pledges tip no longer name another addon or site either. Nothing else changes.
+
+## 2026.12.08.18
+- **Stickerbook queue:** The veteran list is back to "Dungeon quests not done (veteran)", per character. Veteran Conqueror achievements are shared by the whole account, so a new character showed nothing.
+
+## 2026.12.08.17
+- **Stickerbook queue:** Seven dungeon quests that the game files with no place, or under the wrong dungeon (Darkshade Caverns II, Oathsworn Pit, Bedlam Veil, Exiled Redoubt, Lep Seclusa, Black Gem Foundry, Naj-Caldeesh), are now matched by quest name, so finished ones are no longer ticked.
+
+## 2026.12.08.16
+- **Stickerbook queue:** finished dungeon quests name their place "Dungeon: Fungal Grotto I", so that label is now left out when matching, and "The" too. Base game dungeons in two parts now find their sets (the Set Collection files them as "Fungal Grotto", not "Fungal Grotto I").
+
+## 2026.12.08.15
+- New switch **Mark today's pledges** (Dungeon Finder A to Z box, starts turned off): "(daily)" after today's three Undaunted pledges in the dungeon lists, from a pledge calendar (order from UESP's Undaunted Pledges page), so no quest is needed. `/qol pledges` says today's and tomorrow's. The Stickerbook queue's "Today's pledges" lists use the same calendar instead of your quest journal.
+
+## 2026.12.08.14
+- **Stickerbook queue:** The veteran quest list is now "Not cleared on veteran (veteran)": it skips every dungeon whose veteran Conqueror achievement you have (English game text). `/qol stickerdebug` shows the veteran clear for each dungeon.
+
+## 2026.12.08.13
+- **Stickerbook queue:** "Dungeon quests not done" ticked every dungeon. It now also checks the place each finished quest names, which is the dungeon itself. New list "Dungeon quests not done (veteran)". `/qol stickerdebug` now lists your finished dungeon quests too.
+
+## 2026.12.08.12
+- **Stickerbook queue:** the drop-down now takes several lists at once (it stays open; click each list you want, click again to drop it). The veteran list is now monster helms only: "Missing monster helms (veteran)".
+
+## 2026.12.08.11
+- **New: Stickerbook queue** (Groups and dungeons, starts turned off). A drop-down beside the filter of the Dungeon Finder's dungeon list. Pick a list and the dungeons it covers get ticked: missing set pieces (normal), missing set pieces and monster helms (veteran), dungeon quests not done (normal), or today's pledges (normal or veteran). You press Join yourself. Read from the game's own Set Collection, finished quests and quest journal. `/qol stickerdebug` shows what it finds. Idea from Dungeon Queue 4 Stickerbook by tim99, votan and Antisenil.
+- **New: Cloudrest bar swap** (Groups and dungeons, starts turned off). In Cloudrest, after your first bar swap while Voltaic Overload is on you, the swap is locked until it ends. Idea from Lock Weapon Swap by andy.s and Immortalized007.
+
+## 2026.12.08.10
+- **Bind when a vendor opens now binds while the merchant window is open,** not when you close it.
+
+## 2026.12.08.09
+- **Fix: Bind when a vendor opens didn't bind anything,** and other binds could wait forever. Binding waited until the game said you were done with every interaction, and on some characters the game kept reporting one long after the merchant closed. Binds now wait only for an open loot window, and the vendor check binds when you close the merchant.
+
+## 2026.12.08.08
+- **New: /qol binddebug.** Lists your bind switches and every set piece in your bag, with the reason it would or wouldn't be bound. To find out why a piece isn't bound.
+
+## 2026.12.08.07
+- **Credits reworded:** the credits in the settings, on the Start here page, in the README and on the ESOUI page now say why Quality of Life exists: the addons it took ideas from are great, but running many of them with settings spread over many places got out of hand. Every addon and author is still named. Nothing changes in the game.
+
+## 2026.12.08.06
+- **New: Bind when a vendor opens** (Bind for the Set Collection box, starts turned off). Each time you open a merchant, Quality of Life looks through your bag and binds the uncollected set pieces the button would bind, without asking. This catches pieces that were already in your bag. They are bound as you close the merchant.
+
+## 2026.12.08.05
+- **Fix: Bind when looted sometimes missed a piece.** A set piece that landed in the bag while a loot window was still open (opening a box, for example) could be refused by the game without a word. Binding now waits until the loot window is closed, checks that each bind took, and tries again up to 3 times. If it still can't, the chat says which piece. After Open all, the bag is checked once more, so a piece the loot event missed is still bound.
+
+## 2026.12.08.04
+- **Fix: Open all stopped after the first container.** Right after a container's loot window closes, the game can ignore the next use for a moment, so the run stopped and you had to press the button again. It now pauses a second after each container and tries again if one didn't open.
+
+## 2026.12.08.03
+- **Tidy, nothing changes in the game:** removed one leftover value in the Armory code that a code checker (luacheck) pointed out was set and never read.
+
+## 2026.12.08.02
+- **Guided setup on the addon page:** the ESOUI page and the README now have a "Guided setup: Start here" part near the top: what the Start here guide walks you through, and how to open it again. Nothing changes in the game.
+
+## 2026.12.08.01
+- **One window texture for all Fury addons:** the worn window texture now comes from LibFury, so this addon no longer carries its own 1 MB copy. Needs LibFury 2026.12.08.01; in Minion, update LibFury too.
+- **Slash commands:** /furyqol is this addon's own command and always works. /qol still works as before, unless another addon already uses it; then that addon keeps it.
+- **Tidy:** the retired Fury's Addons Menu is no longer looked for.
+
 ## 2026.12.07.04
 - **Fix: "You can't use this collectible." when loading an Armory build.** The game won't let you use a collectible (such as putting your pet away) while you are still at the Armory. The build's look now goes back on as soon as you close the Armory.
 

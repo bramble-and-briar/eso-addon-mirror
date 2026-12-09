@@ -1825,7 +1825,7 @@ function Events:AccountMatches(text, person)
         if #plain >= 2 then Pass(function(_, entry) return entry.norm:find(plain, 1, true) ~= nil end) end
         if #found < MAX_SUGGESTIONS and #typed >= 3 then
             local byLower = {}
-            for key, entry in pairs(list) do byLower[key] = key end
+            for key in pairs(list) do byLower[key] = key end
             for _, key in ipairs(GetTopMatchesByLevenshteinSubStringScore(byLower, "@" .. typed, 1, MAX_SUGGESTIONS) or {}) do Take(list[key]) end
         end
     end

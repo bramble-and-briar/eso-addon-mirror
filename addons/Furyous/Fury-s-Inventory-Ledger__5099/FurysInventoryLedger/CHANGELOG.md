@@ -1,5 +1,82 @@
 # Changelog
 
+## 2026.12.08.22
+- **No hitch on the first item tooltip:** with the item tooltip line on, the list behind "You own" is now made ahead about 30 seconds after login, a little each frame and never in combat. Before, the first item tooltip after a login or reload froze the game for about 0.15 s while it was made.
+
+## 2026.12.08.21
+- **Inventory window opens faster:** the "where" text on each row is now made when the row first comes on screen, not for every item at once. With about 5,500 items the first open drops from about 270 ms to about 210 ms.
+
+## 2026.12.08.20
+- **Survey maps moved to Fury's Quality of Life** (Quality of Life settings > Survey maps). The Ledger no longer has it.
+
+## 2026.12.08.19
+- Credits to other addons now live only on the ESOUI page and README, not in the game.
+
+## 2026.12.08.18
+- **Survey maps:** the list is now only as wide as its longest line. A big red X in place of the craft icon on survey nodes (setting renamed "Red X on survey nodes").
+
+## 2026.12.08.17
+- **New: Survey maps** (starts turned off: Inventory Ledger settings > Survey maps). A small list on screen of every zone you hold survey reports or treasure maps for: kinds of survey, survey reports and treasure maps, in your own line format. Your bag to begin with; the bank and your other characters are switches of their own, and each zone then says where they are. The zone you are in first, two sorts, filters for surveys and maps, shown with the world map too, move and lock, `/ledger surveys` and a key. At a survey spot: a craft icon on the nodes, a node counter, how many reports for the spot are left, and an alert on your last one (on screen and/or a sound, on the first or the last node). Needs the game in English. Idea from Survey Zone List by bulton-fr.
+
+## 2026.12.08.16
+- **Trait list stays open:** like the other lists in the inventory window, it now stays open after a pick, so you can pick several in a row. It closed because it was filled again after every pick.
+
+## 2026.12.08.15
+- **Guild banks on item tooltips:** with Read guild banks on (and the tooltip line on), each guild bank that holds the item gets its own entry, such as "nUber (guild bank) 12". They are not added to "You own"; an item only in a guild bank says "In guild banks". With Read guild banks off, tooltips are as before.
+
+## 2026.12.08.14
+- **Guild banks in the inventory window** (starts turned off): Inventory Ledger settings > Inventory window > Read guild banks. Each guild bank is read when you open it, and again as items go in or out while it is open. The Place list then has Guild banks, and rows show "Guild name (guild bank)". A guild bank is the same on every account, so the newest read is kept once, without an @name, and it shows whichever accounts you pick.
+- **Kept apart from what you own:** the summary, Find and the Excel file leave guild banks out.
+
+## 2026.12.08.13
+- **Trait list without doubles:** companion gear has its own traits with the same names as yours, so the inventory window's Trait list showed most traits twice. Each trait name is listed once now, and picking it finds both.
+
+## 2026.12.08.12
+- **Account list A to Z, for real:** @Name now comes before @Name02. The game compares text without spaces, so the server name in brackets pushed it down; the list now sorts by the @name alone.
+
+## 2026.12.08.11
+- **Account list A to Z:** the inventory window's Account list is sorted by name, capitals or not, with numbers in number order (@Name2 before @Name10).
+
+## 2026.12.08.10
+- **The inventory window moves and resizes:** drag it by the title to move it, and by its edges or corners to resize it. Beside the bag and on its own, each keeps its own place and size. Inventory Ledger settings > Inventory window > Reset place and size puts it back.
+
+## 2026.12.08.09
+- **The coin shows every currency:** hover or click the coin at the top left of the inventory window for every currency on all accounts together (gold first), then gold per account. Stealth mode still hides gold.
+
+## 2026.12.08.08
+- **Shorter house names:** furniture placed in a house now shows the game's name for the house, such as "Grand Gallery of Tamriel (placed)", without the nickname you gave it. This is in the inventory window, the tooltip and Find; the Excel file is unchanged.
+
+## 2026.12.08.07
+- **Fixed: rows in the inventory window overlapped.** The item name and the line under it (where it is) were drawn on top of each other. The name now sits on top and the where line under it.
+- **Settings show the right state when opened:** a switch changed in Start here or by a command now shows correctly (and is no longer grayed out by mistake) the moment the settings page opens.
+
+## 2026.12.08.06
+- **Fixed: the inventory window opened empty** (no items, and the Account list had nothing in it). It checked whether it was visible a moment before the game showed it, so it never filled itself.
+
+## 2026.12.08.05
+- **Fixed in Inventory Ledger settings:** "One line per place" stayed grayed out after you turned on "Show what I own on item tooltips", and the Item tooltips box still said off. The page now updates the moment you change a switch.
+- **Button name:** "Open the inventory window" was cut off in the settings; it is now "Open the window".
+
+## 2026.12.08.04
+- **New: inventory window,** a list of everything you own on every account, beside the bag, bank, guild bank or house storage (each starts turned off: Inventory Ledger settings > Inventory window), or on its own with `/ledger window` or a key you bind.
+- **Filters with several picks:** Account, Place, type buttons (Ctrl+click adds one), Slot, Weight, Quality and Trait. Picks in one filter mean "any of these", filters together mean "all of these". A "Showing:" line and a Clear button. Find by name or by set name only.
+- **Rows:** hover for the item and where it is, double-click to link it in chat, right-click to link it, show only that item or that set. Gold and bag buttons show gold and space on every account.
+- **Item tooltips, one line per place** (starts off): each place on its own line with a symbol, up to 10 places.
+- **Credit:** Inventory Ledger's inventory window and tooltip are modeled on Inventory Insight by manavortex, AssemblerManiac and Sharlikran. Inventory Insight is a perfect addon, only lacking the multi-account support I needed, and one of my top three favorite addons. I recreated these parts only for that support. All code is my own.
+
+## 2026.12.08.03
+- **Tidy, nothing changes in the game:** the Summary code used the same name for two different lists in one function, which a code checker (luacheck) pointed out. The second list has its own name now.
+
+## 2026.12.08.02
+- **Guided setup on the addon page:** the ESOUI page and the README now have a "Guided setup: Start here" part near the top: what the Start here guide walks you through, and how to open it again. Nothing changes in the game.
+
+## 2026.12.08.01
+- **Changes are read five minutes after the first one:** what you gained or lost was only read on the way out of the game. Leaving by Alt+F4 or losing the connection skipped that, and that session's changes were missing until the character logged in again. Now they are also read five minutes after the first change, out of combat.
+- **One window texture for all Fury addons:** the worn window texture now comes from LibFury, so this addon no longer carries its own 1 MB copy. Needs LibFury 2026.12.08.01; in Minion, update LibFury too.
+- **Slash commands:** /furyledger is this addon's own command and always works. /ledger still works as before, unless another addon already uses it; then that addon keeps it.
+- **Tidy:** the retired Fury's Addons Menu is no longer looked for.
+- **Version numbers are now the date:** this build is 2026.12.08.01 (year, month, day, build of that day). Nothing else changes about updates.
+
 ## 1.8.24
 - **Opens in front:** a window you open, the Start here guide included, now comes up in front of every other Fury window that is already open, whichever addon it belongs to. Clicking a window brings it to the front too. Before, it could open behind another one.
 - **Fixed in the Start here guides:** a long switch name with a (suggested) tag ran into the row under it. The row now grows to fit.

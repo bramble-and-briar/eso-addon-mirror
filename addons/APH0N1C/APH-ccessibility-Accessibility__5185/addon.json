@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/APH0N1C/APH-ccessibility-Accessibility__5185",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "APH0N1C",
+  "canonical_id": "esoui:5185",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5185",
+  "deleted": false,
+  "directories": [
+    "APH-ccessibility"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5185/",
+  "fingerprint": "b995fa2b4004e9081d678630387a6c532beee56b007ac61c66b21b569ac7b532",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5185",
+  "source_url": "https://www.esoui.com/downloads/info5185-APH-ccessibilityAccessibility.html",
+  "stats": {
+    "downloads": 1,
+    "favorites": 0,
+    "monthly_downloads": 1
+  },
+  "title": "APH-ccessibility (Accessibility)",
+  "updated_at": 1796753030000,
+  "version": "2026.12.09.01.04"
+}

@@ -594,3 +594,8 @@ function TradesUtils.EachPlace(run, size, each)
 end
 
 GSL.TradesUtils = TradesUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("TradesUtils")
+end

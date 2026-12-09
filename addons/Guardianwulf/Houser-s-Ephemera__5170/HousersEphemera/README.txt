@@ -1,4 +1,4 @@
-Houser's Ephemera  1.1.0
+Houser's Ephemera  1.2.0
 by Guardianwulf & Claude
 
 Leave stories in your home. Visitors find them, read them, and collect them.
@@ -7,8 +7,9 @@ Mark any book, letter, scroll, note or poster in your house as a "paper". Write
 what it says, pick the parchment, handwriting and ink, add a seal or a stain,
 and give it a glow so visitors know there's something to read. Anyone with the
 addon who visits sees the glow, walks up, presses E, and reads your page.
-No codes, no extra apps: the words travel with your house (see HOW VISITORS
-GET YOUR WORDS). Every paper they read goes into their collection.
+With walk-in papers on, there are no codes and no extra apps: the words
+travel with your house (see WALK-IN PAPERS). Every paper they read goes into
+their collection.
 
 No library or other addon needed. Costs no furnishing slots.
 
@@ -35,12 +36,15 @@ WRITING A PAPER
 1. Click Write a paper (or type /ephemera write).
 2. Give it a title and the text (up to 4,000 characters).
    Tip: a line with just --- on it starts a new page.
-3. Choose the paper (61 to pick from: parchment, letters, wanted posters,
+3. Choose the paper (68 to pick from: parchment, letters, wanted posters,
    a bounty notice, scouting reports, a stretched hide, illuminated
    manuscript pages, Dibella's page, Vows of Mara, Hircine's hunt,
-   playbills...), the voice (handwriting), text size and ink, plus an
-   optional overlay and seal. Seals include all three alliances, the
-   Mages and Fighters Guilds and the Undaunted.
+   playbills, a brass plate, a Summerset gryphon paper, a Dragonguard
+   banner, festival cards for Hanukkah, Diwali, Kwanzaa and Lunar New
+   Year...), the voice (handwriting), text size and ink, plus up to two
+   overlays (burns, blood, mold, water stains, margin notes...) and a seal.
+   Seals include all three alliances, the Mages and Fighters Guilds, the
+   Undaunted, the Dragonguard and a Summerset gryphon.
    Long text shrinks to fit the page; if you want it bigger, split it into
    pages with ---.
 4. Pick a glow (see below).
@@ -60,33 +64,47 @@ time you enter the home. A piece picked up into your inventory and placed
 again is a new piece: mark it again.
 
 ------------------------------------------------------------
-HOW VISITORS GET YOUR WORDS (new in 1.1: no codes needed)
+WALK-IN PAPERS (no codes needed; you choose)
 ------------------------------------------------------------
-The game can't store text in a house, so the addon hides your papers' words
-in your own decor: tiny tilts, under 1 degree, on small pieces like books,
-bottles, candles, plants and clutter. Far too small to see, but every
-visitor's game can read them back.
+The game can't store text in a house, so the addon can hide your papers'
+words in your own decor instead: a tiny tilt on each of many pieces. Every
+visitor's game can read the tilts back, so visitors with the addon just walk
+in and read. No codes.
 
-You don't have to do anything. Whenever you're in your home (outside the
-housing editor), the addon checks that your decor carries your current
-papers, and updates it within a few seconds when you write, change or mark
-a paper, add or remove furniture, or turn a piece by hand. The editor shows
-"Visitors can read this home's papers without a code" when it's done.
+It's your choice. The first time you save a paper, the addon asks whether to
+hide your papers in your decor. Say no and nothing in your home is ever
+touched; visitors read your papers with your share code instead (see
+SHARING). Change your mind any time with /ephemera walkin on or off.
 
-It never touches structures (walls, floors, platforms), large pieces, pieces
-on paths, mounts, pets or assistants, or the papers themselves. If a piece
-won't turn (for example one pushed to the edge of the house limits), the
-addon steps around it. A typical home has room for a few thousand
-characters of papers. If yours are too long to fit, the editor says so and
-visitors will need your code for that home (see SHARING).
+WHAT IT TOUCHES (full disclosure)
+- It only ever changes a piece's angle, never its position. It never picks
+  up, moves, hides or deletes anything.
+- Each tilt moves the far edge of a piece by a few millimetres at most
+  (half a centimetre where the papers fit that way, up to 2 cm if your
+  papers are long). Up close, a small piece on a table may sit a hair off
+  level, and a big piece used in a tight cobble may show a hairline gap at a
+  seam. EHT may show a rotation like 90.03 instead of 90.
+- Never touched: structures (walls, floors, platforms), flat pieces (rugs,
+  carpets, paintings, plates, papers), pieces on paths, mounts, pets,
+  assistants, and the marked papers themselves.
+- Don't want a particular piece used? Aim at it in the housing editor and
+  type /ephemera walkin leave. (/ephemera walkin use puts it back in play.)
+- /ephemera walkin off puts every piece back exactly how it was.
 
-Don't want your decor touched at all? Type /ephemera walkin off. Every piece
-goes back exactly how it was, and visitors will need your code instead.
-/ephemera walkin on turns it back on.
+While it's on, you don't have to do anything. Whenever you're in your home
+(outside the housing editor), the addon checks that your decor carries your
+current papers, and updates it within a few seconds when you write, change
+or mark a paper, add or remove furniture, or turn a piece by hand. If you
+turn a piece by hand, your new angle becomes its true angle.
+
+HOW MUCH ROOM? New in 1.2, pieces of every size can carry words, so homes
+built from big pieces have far more room than in 1.1 (often 5 to 9 times as
+much). The editor shows "Room for about N more characters here". If your
+papers are too long for a home, it says so and visitors will need your code.
 
 Visitors: walk in and read. If a home's papers aren't readable yet (the owner
-hasn't been home since updating to 1.1, or their papers are too long), the
-addon tells you in chat and suggests asking for their code.
+hasn't been home since updating, has walk-in papers off, or their papers are
+too long), the addon tells you in chat and suggests asking for their code.
 
 ------------------------------------------------------------
 GLOWS
@@ -100,6 +118,8 @@ webs (Mephala's spiders, a green spider that leaps at you, a dusty cobweb),
 Molag Bal's Dark Anchor, the Aedra (an orrery of 8 or 9 planets),
 Sheogorath's butterflies, Mara's rings, flies (or flies and maggots),
 a centipede, Worm Cult grave worms, and a heart, still beating.
+New in 1.2, for the holidays: a Hanukkah menorah, a Kwanzaa kinara, Diwali
+diyas and Lunar New Year lanterns, each with real little flames.
 
 ------------------------------------------------------------
 READING AND COLLECTING
@@ -161,12 +181,15 @@ SLASH COMMANDS (for those who like them)
 /ephemera glow            glows on or off (/ephemera for the full list)
 /ephemera explicit        show or hide story links rated Explicit
 /ephemera walkin [on|off] check walk-in papers here, or turn them on or off
+/ephemera walkin leave    (in the housing editor) never use the aimed piece
+/ephemera find <name>     lost a piece? a beacon shows every placed piece with
+                          that name, through walls and floors
 
 ------------------------------------------------------------
 NOTES
 ------------------------------------------------------------
 - Visitors need the addon to see the glows and your pages. Without it they
-  just see your normal books and letters (the tiny tilts are invisible).
+  just see your normal books and letters.
 - Back up your papers: post your share code somewhere safe (a Discord
   channel, a note to yourself). Papers you write live in one file,
   SavedVariables\HousersEphemera.lua; turning the addon off or reinstalling it

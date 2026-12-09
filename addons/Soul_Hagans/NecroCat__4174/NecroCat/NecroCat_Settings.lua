@@ -22,6 +22,7 @@ local TABS = {
     { id = 13, strId = SI_NC_TAB_13 },
     { id = 14, strId = SI_NC_TAB_14 },
     { id = 15, strId = SI_NC_TAB_15 },
+    { id = 16, strId = SI_NC_TAB_16 },
 }
 
 local function GetTabName(tabData)
@@ -479,7 +480,6 @@ RenderTabContent = function(tabId)
                     if NC.savedVars then
                         NC.savedVars.customGuildOrder = NC.savedVars.customGuildOrder or {}
                         NC.savedVars.customGuildOrder[slot] = v
-                        GUILD_SHARED_INFO:UpdateGuildSelector()
                         if NC.UpdateGuildBankButtons then NC.UpdateGuildBankButtons() end
                     end
                 end,
@@ -4403,6 +4403,112 @@ elseif tabId == 9 then
             2
         )
 
+    elseif tabId == 16 then
+        -- -----------------------------------------------------
+        -- Таймер таунта
+        -- -----------------------------------------------------
+        currentY = CreateHeader(scrollChild, GetString(SI_NC_LAM_HDR_TAUNT), currentY)
+
+        currentY = CreateCheckbox(scrollChild, GetString(SI_NC_LAM_TAUNT_ENABLE),
+            function() return NC.savedVars and NC.savedVars.tauntTimerEnabled end,
+            function(v)
+                if NC.savedVars then
+                    NC.savedVars.tauntTimerEnabled = v
+                    if v and NC.InitTauntTimer then NC.InitTauntTimer() end
+                end
+            end,
+            currentY
+        )
+
+        currentY = CreateSlider(scrollChild, GetString(SI_NC_LAM_TAUNT_SIZE), 16, 44, 2,
+            function() return (NC.savedVars and NC.savedVars.tauntTimerSize) or 24 end,
+            function(v)
+                if NC.savedVars then
+                    NC.savedVars.tauntTimerSize = v
+                    if NC.TauntTimer and NC.TauntTimer.ApplySettings then NC.TauntTimer.ApplySettings() end
+                end
+            end,
+            currentY
+        )
+
+        currentY = CreateSlider(scrollChild, GetString(SI_NC_LAM_TAUNT_OFF_X), -100, 100, 2,
+            function() return (NC.savedVars and NC.savedVars.tauntTimerOffsetX) or 0 end,
+            function(v)
+                if NC.savedVars then
+                    NC.savedVars.tauntTimerOffsetX = v
+                    if NC.TauntTimer and NC.TauntTimer.ApplySettings then NC.TauntTimer.ApplySettings() end
+                end
+            end,
+            currentY
+        )
+
+        currentY = CreateSlider(scrollChild, GetString(SI_NC_LAM_TAUNT_OFF_Y), -100, 100, 2,
+            function() return (NC.savedVars and NC.savedVars.tauntTimerOffsetY) or 0 end,
+            function(v)
+                if NC.savedVars then
+                    NC.savedVars.tauntTimerOffsetY = v
+                    if NC.TauntTimer and NC.TauntTimer.ApplySettings then NC.TauntTimer.ApplySettings() end
+                end
+            end,
+            currentY
+        )
+
+        -- Палитра цветов своего таунта
+        currentY = CreateColorpicker(scrollChild, GetString(SI_NC_LAM_TAUNT_C_MINE_SAFE),
+            function()
+                local c = (NC.savedVars and NC.savedVars.tauntColorMineSafe) or { 0, 1, 0, 1 }
+                return c[1], c[2], c[3], c[4] or 1
+            end,
+            function(r, g, b, a)
+                if NC.savedVars then NC.savedVars.tauntColorMineSafe = { r, g, b, a } end
+            end,
+            currentY
+        )
+
+        currentY = CreateColorpicker(scrollChild, GetString(SI_NC_LAM_TAUNT_C_MINE_WARN),
+            function()
+                local c = (NC.savedVars and NC.savedVars.tauntColorMineWarn) or { 1, 0.6, 0, 1 }
+                return c[1], c[2], c[3], c[4] or 1
+            end,
+            function(r, g, b, a)
+                if NC.savedVars then NC.savedVars.tauntColorMineWarn = { r, g, b, a } end
+            end,
+            currentY
+        )
+
+        currentY = CreateColorpicker(scrollChild, GetString(SI_NC_LAM_TAUNT_C_MINE_CRIT),
+            function()
+                local c = (NC.savedVars and NC.savedVars.tauntColorMineCrit) or { 1, 0.2, 0.2, 1 }
+                return c[1], c[2], c[3], c[4] or 1
+            end,
+            function(r, g, b, a)
+                if NC.savedVars then NC.savedVars.tauntColorMineCrit = { r, g, b, a } end
+            end,
+            currentY
+        )
+
+        -- Палитра цветов чужого таунта
+        currentY = CreateColorpicker(scrollChild, GetString(SI_NC_LAM_TAUNT_C_OTHER_SAFE),
+            function()
+                local c = (NC.savedVars and NC.savedVars.tauntColorOtherSafe) or { 0.2, 0.6, 1, 1 }
+                return c[1], c[2], c[3], c[4] or 1
+            end,
+            function(r, g, b, a)
+                if NC.savedVars then NC.savedVars.tauntColorOtherSafe = { r, g, b, a } end
+            end,
+            currentY
+        )
+
+        currentY = CreateColorpicker(scrollChild, GetString(SI_NC_LAM_TAUNT_C_OTHER_WARN),
+            function()
+                local c = (NC.savedVars and NC.savedVars.tauntColorOtherWarn) or { 1, 0.4, 0.8, 1 }
+                return c[1], c[2], c[3], c[4] or 1
+            end,
+            function(r, g, b, a)
+                if NC.savedVars then NC.savedVars.tauntColorOtherWarn = { r, g, b, a } end
+            end,
+            currentY
+        )
     else
         local placeholder = _G["NecroCat_PlaceholderLbl"] or wm:CreateControl("NecroCat_PlaceholderLbl", scrollChild, CT_LABEL)
         placeholder:ClearAnchors()
@@ -4509,6 +4615,7 @@ function SettingsUI.ToggleMasterOverlay()
             playerDebuffs    = sv.playerDebuffsUnlocked,
             targetDebuffs    = sv.targetDebuffsUnlocked,
             speedrunHud      = sv.speedrunHudUnlocked,
+            bossTimers       = sv.bossTimersUnlocked,
             whisperLocked    = sv.whisperLocked,
             friendLocked     = sv.friendNotificationLocked,
 
@@ -4537,6 +4644,7 @@ function SettingsUI.ToggleMasterOverlay()
         if sv.playerDebuffsEnabled then sv.playerDebuffsUnlocked = true end
         if sv.targetDebuffsEnabled then sv.targetDebuffsUnlocked = true end
         if sv.speedrunHudEnabled then sv.speedrunHudUnlocked = true end
+        if sv.bossTimersEnabled then sv.bossTimersUnlocked = true end
         if sv.whisperAlert then sv.whisperLocked = false end
         sv.friendNotificationLocked = false
 
@@ -4575,6 +4683,7 @@ function SettingsUI.ToggleMasterOverlay()
             sv.playerDebuffsUnlocked    = s.playerDebuffs
             sv.targetDebuffsUnlocked    = s.targetDebuffs
             sv.speedrunHudUnlocked      = s.speedrunHud
+            sv.bossTimersUnlocked       = s.bossTimers
             sv.whisperLocked            = s.whisperLocked
             sv.friendNotificationLocked = s.friendLocked
 
@@ -4610,6 +4719,7 @@ function SettingsUI.ToggleMasterOverlay()
     if NC.UpdatePlayerDebuffsUI then NC.UpdatePlayerDebuffsUI() end
     if NC.UpdateTargetDebuffsUI then NC.UpdateTargetDebuffsUI() end
     if NC.UpdateSpeedrunHudUI then NC.UpdateSpeedrunHudUI() end
+    if NC.BossTimers and NC.BossTimers.UpdateUI then NC.BossTimers.UpdateUI() end
     if NC.UpdateWhisperUI then NC.UpdateWhisperUI() end
     if NC.UpdateFriendUI then NC.UpdateFriendUI() end
 

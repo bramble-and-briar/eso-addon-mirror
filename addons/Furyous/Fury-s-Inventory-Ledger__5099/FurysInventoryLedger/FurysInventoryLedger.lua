@@ -7,7 +7,7 @@ local FIL = FurysInventoryLedger
 
 FIL.name    = "FurysInventoryLedger"
 FIL.title   = "Fury's Inventory Ledger"
-FIL.version = "1.8.24"
+FIL.version = "2026.12.08.22"
 -- The Windows tools (Excel export) can't ship in the ESOUI zip; this page has the download.
 FIL.toolsUrl = "https://github.com/AlbertHoffpauir/FurysInventoryLedger#downloads"
 FIL.COPY_SCENE    = "FurysInventoryLedgerCopy"
@@ -16,6 +16,7 @@ FIL.SUMMARY_SCENE = "FurysInventoryLedgerSummary"
 -- Controls > Addon Keybinds (actions in Bindings.xml)
 ZO_CreateStringId("SI_BINDING_NAME_FURYSINVENTORYLEDGER_SUMMARY", "Open/close the summary")
 ZO_CreateStringId("SI_BINDING_NAME_FURYSINVENTORYLEDGER_COPY", "Open/close the copy window")
+ZO_CreateStringId("SI_BINDING_NAME_FURYSINVENTORYLEDGER_BROWSER", "Open/close the inventory window")
 
 local ACCOUNT_OWNER = "(Account)"
 local ROW_MARKER    = "FIL|"     -- prefix on each saved export row, so the PowerShell exporter can find them
@@ -236,6 +237,80 @@ local function ScanBank()
     Store(acct.shared, "bank", c)
 end
 
+-- 2026.12.08.14: guild banks (opt-in, Inventory Ledger settings > Inventory window). Read when you
+-- open one, kept in acct.guild by guild id, apart from what you own: the summary, Find, tooltips
+-- and the Excel file never see them, only the inventory window does. A guild bank is the same for
+-- every member, so a read on one account replaces the copy another account on this server made.
+local function ScanGuildBank()
+    local guildId = GetSelectedGuildBankId()
+    if not guildId or guildId == 0 then return end
+    local c = NewContainer(ACCOUNT_OWNER, "Guild Bank", zo_strformat("<<1>>", GetGuildName(guildId)))
+    local index = {}
+    local slot = GetNextGuildBankSlotId(nil)
+    while slot do
+        local link = GetItemLink(BAG_GUILDBANK, slot, LINK_STYLE_DEFAULT)
+        if link ~= "" then AddItem(c, index, link, GetSlotStackSize(BAG_GUILDBANK, slot)) end
+        slot = GetNextGuildBankSlotId(slot)
+    end
+    -- Same rule as house storage: never replace a saved copy with an empty read (not loaded yet).
+    if #c.items == 0 then return end
+    c.guildId = guildId
+    Seal(c)
+    local world = GetWorldName()
+    for key, a in pairs(SV.accounts) do
+        if a ~= acct and a.guild and key:find("(" .. world .. ")", 1, true) then a.guild[guildId] = nil end
+    end
+    acct.guild = acct.guild or {}
+    acct.guild[guildId] = c
+    if FIL.RefreshBrowser then FIL.RefreshBrowser() end
+end
+
+local GUILD_BANK_EVENTS = { EVENT_GUILD_BANK_ITEMS_READY, EVENT_GUILD_BANK_ITEM_ADDED,
+                            EVENT_GUILD_BANK_ITEM_REMOVED, EVENT_GUILD_BANK_UPDATED_QUANTITY }
+local GUILD_BANK_NAME = FIL.name .. "GuildBank"
+
+-- Items moving in and out while it is open: one read half a second after the last change.
+local function OnGuildBankChanged()
+    EVENT_MANAGER:UnregisterForUpdate(GUILD_BANK_NAME)
+    EVENT_MANAGER:RegisterForUpdate(GUILD_BANK_NAME, 500, function()
+        EVENT_MANAGER:UnregisterForUpdate(GUILD_BANK_NAME)
+        ScanGuildBank()
+    end)
+end
+
+local function OnOpenGuildBank()
+    for _, event in ipairs(GUILD_BANK_EVENTS) do
+        EVENT_MANAGER:RegisterForEvent(GUILD_BANK_NAME, event, OnGuildBankChanged)
+    end
+    OnGuildBankChanged()   -- in case the game already has this guild's bank loaded
+end
+
+local function OnCloseGuildBank()
+    for _, event in ipairs(GUILD_BANK_EVENTS) do EVENT_MANAGER:UnregisterForEvent(GUILD_BANK_NAME, event) end
+    EVENT_MANAGER:UnregisterForUpdate(GUILD_BANK_NAME)
+end
+
+-- Off means off: nothing is listened to until the switch is turned on.
+local function ApplyGuildBanks()
+    if SV.settings.guildBanks then
+        EVENT_MANAGER:RegisterForEvent(GUILD_BANK_NAME .. "Open", EVENT_OPEN_GUILD_BANK, OnOpenGuildBank)
+        EVENT_MANAGER:RegisterForEvent(GUILD_BANK_NAME .. "Close", EVENT_CLOSE_GUILD_BANK, OnCloseGuildBank)
+    else
+        EVENT_MANAGER:UnregisterForEvent(GUILD_BANK_NAME .. "Open", EVENT_OPEN_GUILD_BANK)
+        EVENT_MANAGER:UnregisterForEvent(GUILD_BANK_NAME .. "Close", EVENT_CLOSE_GUILD_BANK)
+        OnCloseGuildBank()
+    end
+end
+
+function FIL.SetGuildBanks(value)
+    SV.settings.guildBanks = value or nil
+    ApplyGuildBanks()
+    FIL.dataRev = (FIL.dataRev or 0) + 1
+    if FIL.RefreshBrowser then FIL.RefreshBrowser() end
+end
+
+function FIL.GuildBanksOn() return SV.settings.guildBanks == true end
+
 local function ScanCraftBag()
     local c = NewContainer(ACCOUNT_OWNER, "Craft Bag", "Craft Bag")
     ReadBag(c, BAG_VIRTUAL)
@@ -409,9 +484,26 @@ local function ReadInParts()
     end)
 end
 
--- Notes that something needs reading again. No timer and no reading here.
+-- Notes that something needs reading again. No reading here.
+-- 2026.12.08.01: what changed is also read five minutes after the first change, out of combat,
+-- not only on the way out of the game. Leaving by Alt+F4 or losing the connection never runs the
+-- way-out step, and the changes of that session were then missing until that character logged in
+-- again. One timer, armed by a change, gone again once it has run.
+local QUIET_READ_MS = 5 * 60 * 1000
+local quietArmed = false
+local function QuietRead()
+    if IsUnitInCombat("player") then return end   -- the timer stays and tries again in five minutes
+    EVENT_MANAGER:UnregisterForUpdate(FIL.name .. "Quiet")
+    quietArmed = false
+    FlushPending()
+end
+
 local function Mark(what)
     pending[what] = true
+    if not quietArmed then
+        quietArmed = true
+        EVENT_MANAGER:RegisterForUpdate(FIL.name .. "Quiet", QUIET_READ_MS, QuietRead)
+    end
 end
 
 -- Placed furniture can only be read while you are in the house, so it still gets a short timer.
@@ -468,6 +560,12 @@ local function OnPlayerActivated()
         ReadInParts()
         -- 1.8.18: the Summary's rows are made ahead, a few per frame, once the login reading is done.
         zo_callLater(FIL.WarmSummary, WARM_DELAY_MS)
+        -- 2026.12.08.04: the inventory window joins the game screens its switches name (nothing is
+        -- built when they are all off), and its list is made ahead 25 seconds later.
+        FIL.ApplyBrowserDock()
+        zo_callLater(FIL.WarmBrowser, WARM_DELAY_MS + 5000)
+        -- 2026.12.08.22: the item tooltip line's index is made ahead too (only with that line on)
+        zo_callLater(FIL.WarmOwned, WARM_DELAY_MS + 10000)
         -- 1.6.2: one line on a new install, like every Fury addon.
         if FIL.newInstall then
             FIL.Theme.Welcome(SV, "welcomeShown", "Welcome! Type /ledger for the summary of everything you own. A short Start here guide opens with it the first time. Everything starts turned off.")
@@ -914,6 +1012,12 @@ end
 ------------------------------------------------------------------------------
 local settingsPanel
 
+function FIL.SetBrowserDock(key, value)
+    SV.settings.browserDock = SV.settings.browserDock or {}
+    SV.settings.browserDock[key] = value or nil
+    FIL.ApplyBrowserDock()
+end
+
 function FIL.SetAutoExport(value)
     SV.settings.autoExport = value
     if value then dirty = true; exportDirty = true end
@@ -935,6 +1039,7 @@ local function BuildSettings()
         version = FIL.version,
         website = "https://www.esoui.com/downloads/info5099.html",
         slashCommand = "/ledgersettings",
+        registerForRefresh = true,   -- 2026.12.08.05: switches that depend on another one, and box on/off names, update at once
     })
     local options = {
         { type = "description",
@@ -963,6 +1068,48 @@ local function BuildSettings()
           tooltip = "Adds one line to item tooltips, for example: You own 412: Bank 200, Craft Bag 212. It counts every character and account the addon has read. Starts turned off.",
           getFunc = function() return SV.settings.tooltip end,
           setFunc = function(value) SV.settings.tooltip = value; FIL.HookTooltips() end },
+        { type = "checkbox", name = "One line per place",
+          tooltip = "Instead of one line, the tooltip lists each place on its own line, with a small icon for the kind of place (bag, worn, bank, craft bag, house) and its account. Up to 10 places. Starts turned off.",
+          disabled = function() return not SV.settings.tooltip end,
+          getFunc = function() return SV.settings.tooltipLines end,
+          setFunc = function(value) SV.settings.tooltipLines = value end },
+
+        -- 2026.12.08.04: the inventory window (Browser.lua), modeled on Inventory Insight.
+        { type = "header", name = "Inventory window", tip = "Every item on every account, beside the bag, with filters.",
+          state = function()
+              for _, on in pairs(SV.settings.browserDock or {}) do if on then return true end end
+              return false
+          end },
+        { type = "description",
+          text = "A window with every item you own on every account read so far. Filter by account, place, item type, slot, weight, quality and trait. " ..
+                 "Each filter takes several picks at once: Head and Shoulders, Heavy, Legendary shows heavy helms and shoulders of gold quality. " ..
+                 "Hover a row for the item, double-click to link it in chat, right-click for more. /ledger window opens it on its own, or bind a key under Controls > Addon Keybinds." },
+        { type = "checkbox", name = "Show beside the bag",
+          tooltip = "The window opens on the left of your inventory. Starts turned off.",
+          getFunc = function() return (SV.settings.browserDock or {}).bag end,
+          setFunc = function(value) FIL.SetBrowserDock("bag", value) end },
+        { type = "checkbox", name = "Show beside the bank",
+          tooltip = "The window opens on the left of the bank. Starts turned off.",
+          getFunc = function() return (SV.settings.browserDock or {}).bank end,
+          setFunc = function(value) FIL.SetBrowserDock("bank", value) end },
+        { type = "checkbox", name = "Show beside the guild bank",
+          tooltip = "The window opens on the left of the guild bank. Starts turned off.",
+          getFunc = function() return (SV.settings.browserDock or {}).guildBank end,
+          setFunc = function(value) FIL.SetBrowserDock("guildBank", value) end },
+        { type = "checkbox", name = "Show beside house storage",
+          tooltip = "The window opens on the left of a storage coffer in your house. Starts turned off.",
+          getFunc = function() return (SV.settings.browserDock or {}).houseBank end,
+          setFunc = function(value) FIL.SetBrowserDock("houseBank", value) end },
+        { type = "checkbox", name = "Read guild banks",
+          tooltip = "Adds Guild banks to the window's Place list. A guild bank is read each time you open it (and again as items go in or out while it is open), so open each guild's bank once. Guild bank items stay apart from what you own: they get their own lines on item tooltips (when those are on), and the summary, Find and the Excel file leave them out. Starts turned off.",
+          getFunc = function() return SV.settings.guildBanks end,
+          setFunc = function(value) FIL.SetGuildBanks(value) end },
+        { type = "button", name = "Open the window",
+          tooltip = "Opens the window on its own. /ledger window does the same.",
+          func = function() FIL.ToggleBrowser() end },
+        { type = "button", name = "Reset place and size",
+          tooltip = "Drag the window by its title to move it, and by its edges or corners to resize it, beside the bag and on its own alike. This puts it back beside the bag panel, and in the middle of the screen when open on its own, at the first size.",
+          func = function() FIL.ResetBrowserSpot() end },
 
         { type = "header", name = "Scanning", tip = "Reading this character and your storage again." },
         { type = "button", name = "Rescan now",
@@ -1000,6 +1147,10 @@ local function BuildSettings()
     FIL.Theme.MoreOptions(options)   -- 1.6.3: the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysInventoryLedgerSettings", options)
     FIL.Theme.StylePanel(settingsPanel)   -- 1.8.7: glyph and Prose Antique title
+    -- 2026.12.08.07: switches changed elsewhere (Start here, /ledger commands) show right when the page opens
+    CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(opened)
+        if opened == settingsPanel then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", settingsPanel) end
+    end)
 end
 
 -- The gear on the copy window, /ledger settings and /ledgersettings all land here.
@@ -1059,11 +1210,15 @@ local START = {
         "Totals with the change since yesterday, every currency, where your things are, gold over time, space left, sets, split stacks and your most owned items.",
         "Type part of an item or set name in the Find box (top right) to see how many you own and where, on every character and account.",
     } },
-    { title = "3. Get it out of the game", lines = {
+    { title = "3. The inventory window", lines = {
+        "A list of everything you own on every account, beside the bag or bank (turn it on in Inventory Ledger settings > Inventory window), or on its own with /ledger window or a key you bind.",
+        "Filters take several picks at once: Ctrl+click type buttons, and tick more than one slot, weight, quality or trait. Hover a row for the item and where it is; double-click links it in chat; right-click for more.",
+    } },
+    { title = "4. Get it out of the game", lines = {
         "Export / Copy opens the whole list as text: Select All, Ctrl+C, paste into Excel, Google Sheets or anywhere else.",
         "For the full file, use Prepare the Excel file on the summary or in the settings (or /ledger export) and the free Windows tools (/ledger tools).",
     } },
-    { title = "4. Settings", lines = {
+    { title = "5. Settings", lines = {
         "The gear at the top right opens the settings. Everything that can be turned off starts turned off, such as the line on item tooltips and keeping the Excel file ready.",
         "Type /ledger help any time for every command.",
     } },
@@ -1126,6 +1281,7 @@ local function StepUse()
         "2. Totals by item type, quality and place, your most owned items and every character. The Find box (top right) tells you how many of an item you own and where.",
         "3. Currencies show what changed since yesterday and over the last 7 days.",
         "4. Export / Copy opens the whole list as text: Select All, Ctrl+C, paste into Excel.",
+        "5. The inventory window lists everything on every account with filters you can combine, beside the bag or on its own (/ledger window). Turn it on in Inventory Ledger settings > Inventory window.",
     }
     local controls = {}
     for _, line in ipairs(lines) do controls[#controls + 1] = { type = "description", text = line } end
@@ -1194,6 +1350,8 @@ local function Slash(args)
         FIL.OpenSummary()
     elseif cmd == "copy" then
         FIL.OpenWindow()
+    elseif cmd == "window" or cmd == "inv" then
+        FIL.ToggleBrowser()
     elseif cmd == "export" or cmd == "excel" then
         FIL.PrepareExport()
     elseif cmd == "find" then
@@ -1228,6 +1386,7 @@ local function Slash(args)
         Help("/ledger start  the Start here guide: the first setup, one step at a time")
         Help("/ledger guide  how the ledger works, in one page")
         Help("/ledger find WORDS  where an item or set is, across every character and account")
+        Help("/ledger window  the inventory window: every item on every account, with filters")
         Help("/ledger copy  open the copy window (Excel-ready)")
         Help("/ledger export  prepare the full Excel file for the Windows tools (asks before it reloads)")
         Help("/ledger scan  rescan everything readable right now")
@@ -1320,6 +1479,7 @@ local function OnLoaded(_, addonName)
     EVENT_MANAGER:RegisterForEvent(FIL.name, EVENT_CURRENCY_UPDATE, function() Mark("cur") end)
     EVENT_MANAGER:RegisterForEvent(FIL.name, EVENT_OPEN_BANK, OnOpenBank)
     EVENT_MANAGER:RegisterForEvent(FIL.name, EVENT_CLOSE_BANK, OnCloseBank)
+    ApplyGuildBanks()   -- 2026.12.08.14: only when Read guild banks is on
     EVENT_MANAGER:RegisterForEvent(FIL.name, EVENT_HOUSING_FURNITURE_PLACED, OnFurnitureChanged)
     EVENT_MANAGER:RegisterForEvent(FIL.name, EVENT_HOUSING_FURNITURE_REMOVED, OnFurnitureChanged)
     -- Daily totals, and the saved Excel list when it is wanted, but only if something changed.
@@ -1370,7 +1530,7 @@ local function OnLoaded(_, addonName)
     FIL.HookTooltips()
     FurysInventoryLedgerSummary:GetNamedChild("FindBg"):GetNamedChild("Edit"):SetDefaultText("Find an item or set")
 
-    SLASH_COMMANDS["/ledger"] = Slash
+    FIL.Theme.Slash(Slash, "/furyledger", "/ledger")   -- 2026.12.08.01: /ledger only when it is free
     BuildSettings()
     FIL.newInstall = newInstall
 end

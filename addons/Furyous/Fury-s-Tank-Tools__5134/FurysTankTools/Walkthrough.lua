@@ -131,7 +131,6 @@ local function StepDone()
               tooltip = "Opens the video tutorial on YouTube in your web browser. The game asks first.",
               func = function() RequestOpenUnsafeURL(TT.videoUrl) end },
             { type = "description", text = "Start here, in the tank page's title bar, brings this guide back at any time (also /ftank start)." },
-            { type = "description", title = "Thanks", text = "Tank Tools takes its ideas from Branddi's Taunt Helper by Branddi, Dryzler's Taunt Helper by dryzler, Meterskull by bibik92, Resist-O-Meter by Complicative and Combat Metrics by Solinur. It is written from scratch: no code, art or data was copied from them." },
         } }
 end
 

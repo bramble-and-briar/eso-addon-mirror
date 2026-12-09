@@ -1,5 +1,8 @@
 ## Title: Set Name in Inventory (Two Line)
-## Version: 1.0.0
-## APIVersion: 101051
+## Author: Nerondarkius
+## APIVersion: 101051 101052
+## AddonVersion: 1
+## IsLibrary: false
 ## Description: Shows item names with their set names on a smaller second line.
+
 SetNameInInventoryTwoLine.lua

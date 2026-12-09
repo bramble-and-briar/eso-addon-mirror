@@ -2,8 +2,8 @@
 ## Description: Shows Improved Death Recap's data (every hit, heal and shield, with sources and timing) in the game's own death recap window instead of a separate one. Requires Improved Death Recap.
 ## APIVersion: 101051 101052
 ## Author: Schrodi
-## Version: 3.1.1
-## AddOnVersion: 311
+## Version: 3.1.2
+## AddOnVersion: 312
 ## DependsOn: ImprovedDeathRecap>=10002 LibAddonMenu-2.0>=43
 ## SavedVariables: ImprovedDeathRecapVanillaUI_SV
 

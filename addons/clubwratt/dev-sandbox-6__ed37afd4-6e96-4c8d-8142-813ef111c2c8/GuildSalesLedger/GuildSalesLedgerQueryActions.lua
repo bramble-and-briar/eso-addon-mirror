@@ -179,7 +179,7 @@ local pace = { baseMb = 0, lastMs = nil, idle = true, scan = nil, scanMs = nil, 
 -- pacing collected or the heap rose by the margin over it (the tooltip totals and an item's
 -- gone listings have their own line with the memory figures), so a small job during play does
 -- not fill the log's buffer, which every add-on shares.
-local SAID_ALWAYS = { ["the market's index"] = true, ["the market's table"] = true }
+local SAID_ALWAYS = { ["the market's index"] = true, ["the market's table"] = true, ["the market store's fill"] = true, ["the market store's round"] = true }
 
 -- What a job costs the frames it runs in (gsl-busy-bar; James, 2026-12-07: "while I'm walking around,
 -- the game is kind of chopping up a little bit. I assume it's because of our [background] building").
@@ -240,6 +240,7 @@ end
 ---@return string|nil why the first error's text
 function Query.Collect(times)
     local startedMs, ok, why = GetGameTimeMilliseconds(), true, nil
+    local poolBefore, heapBefore = GSL.PoolMb(), GSL.HeapMb()
     for _ = 1, times do
         local oneMs = GetGameTimeMilliseconds()
         local done, err = pcall(collectgarbage, "collect")
@@ -260,7 +261,112 @@ function Query.Collect(times)
         end
     end
     pace.baseMb, pace.lastMs, pace.collections = GSL.HeapMb(), startedMs, pace.collections + times
+    -- (Whose memory it is: a collection's own figures, off the entry it ran in. GSL.MeterAside.)
+    local poolAfter = GSL.PoolMb()
+    if poolBefore and poolAfter then
+        GSL.MeterAside("forced collections", poolAfter - poolBefore, pace.baseMb - heapBefore, GetGameTimeMilliseconds() - startedMs)
+    end
     return ok, why
+end
+
+-- The collector stepped (gsl-mem, 2026-12-08; an experiment his next log settles). James, 2026-12-08: "have you
+-- determined if any mechanics work for freeing the memory for garbage collection?" What his console has shown: a full
+-- collection works and is a frame of 40 to 95 ms, so the pacing below waits for 6 MB of rise before it runs one, and
+-- the pool keeps part of every such peak (0.55.0's login round: 33.44 -> 41.84 at most -> 36.73, L31113); and 300
+-- calls of collectgarbage("step", 1000) took 2 ms together and gave 2.5 MB of the heap back (L23177-23179), which no
+-- build has used since. So, where the heap stands STEP_FROM_MB over the pacing's baseline as a paced reading is taken
+-- (after every slice of a job, after every page of a scan), the collector is stepped for one to two milliseconds:
+-- calls of "step" until the game's clock has moved STEP_CLOCK_TICKS (it reads whole ms), a cycle has ended, the heap
+-- is back within STEP_DOWN_TO_MB of the baseline, or STEP_MAX_CALLS. If steps free what the work makes as it makes it, the heap never reaches the margin, no full
+-- collection runs, and the pool has no peak to keep; the margin and its full collection stay as they are behind it.
+-- The figures are on every job's closing line and on the line as the UI goes (Query.SteppedText), and by them this
+-- stays, is tuned or goes:
+-- * calls and ms: what a call costs under load (the probe's were made with the collector owing nothing);
+-- * the heap down over them: what they freed; cycles ended: whether "step" ever answers true here;
+-- * forced collections on the same line: whether the margin was still reached.
+-- A tally whose steps have freed next to nothing after STEP_GIVE_UP_CALLS is stepped no more (said on its line; a
+-- cycle that "ended" on the way changes nothing of that), and
+-- a "step" the client refuses under pcall ends stepping for the UI load (said once).
+local STEP_FROM_MB = 1
+local STEP_ARG = 1000
+local STEP_MAX_CALLS = 400
+local STEP_CLOCK_TICKS = 2
+local STEP_CHECK_EVERY = 16
+local STEP_DOWN_TO_MB = 0.25    -- steps stop for a reading with the heap this near the baseline
+local STEP_GIVE_UP_CALLS = 4000
+local STEP_GIVE_UP_MB = 0.5
+local stepped = { calls = 0, ms = 0, cycles = 0, readings = 0, freedMb = 0, gaveUp = 0, refused = nil }
+
+---Step the collector for one paced reading (above).
+---@param tally table Query.PaceCollector's
+---@param heap number the heap as read, MB
+---@return number heap the heap after the steps
+function Query.StepCollector(tally, heap)
+    if stepped.refused or tally.stepOff then
+        return heap
+    end
+    local startedMs, poolBefore = GetGameTimeMilliseconds(), GSL.PoolMb()
+    local calls, ended = 0, 0
+    while calls < STEP_MAX_CALLS do
+        local ok, done = pcall(collectgarbage, "step", STEP_ARG)
+        if not ok then
+            stepped.refused = tostring(done)
+            GSL.Log("memory: the collector's steps are refused on this client (%s): none is made again this UI load", stepped.refused)
+            break
+        end
+        calls = calls + 1
+        if done == true then
+            ended = 1       -- (a cycle ended: what was garbage as it began is freed; the next reading begins the next)
+            break
+        end
+        -- (The clock after every call: what a call costs with the collector in debt is not known yet, and one call is
+        -- then the most a reading overruns by. The heap every STEP_CHECK_EVERY calls: back near the baseline, the
+        -- steps have nothing left to free that the pacing counts.)
+        if GetGameTimeMilliseconds() - startedMs >= STEP_CLOCK_TICKS then
+            break
+        end
+        if calls % STEP_CHECK_EVERY == 0 then
+            local at = GSL.HeapMb()
+            if at > 0 and at <= pace.baseMb + STEP_DOWN_TO_MB then
+                break
+            end
+        end
+    end
+    local after, ms, poolAfter = GSL.HeapMb(), GetGameTimeMilliseconds() - startedMs, GSL.PoolMb()
+    if after <= 0 then
+        after = heap    -- (a reading that failed is no reading: PaceCollector's rule)
+    end
+    local freed = heap - after
+    tally.stepCalls, tally.stepMs, tally.stepCycles = (tally.stepCalls or 0) + calls, (tally.stepMs or 0) + ms, (tally.stepCycles or 0) + ended
+    tally.stepReadings, tally.stepFreed = (tally.stepReadings or 0) + 1, (tally.stepFreed or 0) + freed
+    stepped.calls, stepped.ms, stepped.cycles = stepped.calls + calls, stepped.ms + ms, stepped.cycles + ended
+    stepped.readings, stepped.freedMb = stepped.readings + 1, stepped.freedMb + freed
+    if tally.stepCalls >= STEP_GIVE_UP_CALLS and tally.stepFreed < STEP_GIVE_UP_MB then
+        tally.stepOff, stepped.gaveUp = true, stepped.gaveUp + 1
+    end
+    if ended > 0 and freed >= STEP_DOWN_TO_MB then
+        -- (As after a full collection: what stands is what is live, and what the cycle's own time made. Only where
+        -- the steps freed something: a client whose step answers true and frees next to nothing would otherwise have
+        -- the baseline follow the heap up at every reading, and the margin's full collection would never run: the
+        -- review of gsl-mem, S1, whose probe had 30 MB of garbage stand with no collection.)
+        pace.baseMb = after
+    elseif after < pace.baseMb then
+        pace.baseMb = after
+    end
+    if poolBefore and poolAfter then
+        GSL.MeterAside("the collector stepped", poolAfter - poolBefore, -freed, ms)
+    end
+    return after
+end
+
+---The collector's steps over this UI load, for the line as the UI goes (MemoryActions); nil where none was made.
+---@return string|nil
+function Query.SteppedText()
+    if stepped.readings == 0 then
+        return stepped.refused and ("the collector's steps were refused: " .. stepped.refused) or nil
+    end
+    return string.format("the collector stepped at %d paced reading(s): %d call(s) in %d ms, %d cycle(s) ended, the Lua heap %.1f MB down over them; %d piece(s) of work gave stepping up; %d full collection(s) by the add-on",
+        stepped.readings, stepped.calls, stepped.ms, stepped.cycles, stepped.freedMb, stepped.gaveUp, pace.collections)
 end
 
 -- Every collection the add-on makes is a full one, "collect", a frame of 40 to 95 ms on the console. What the console's
@@ -279,6 +385,11 @@ end
 ---@return boolean|nil due
 function Query.PaceCollector(tally, defer)
     local now, heap, pool = GetGameTimeMilliseconds(), GSL.HeapMb(), GSL.PoolMb()
+    -- (The session's highest pool, for the maintained Market store's rise line: every job's step and every scan's page
+    -- read the pool here. Numbers and the label in hand: nothing made.)
+    if pool and GSL.MarketStore then
+        GSL.MarketStore.Call("SeePool", GSL.MarketStore.SeePool, pool, tally.scan and "a scan" or (stepping and stepping.label) or nil)
+    end
     if heap <= 0 then
         -- A reading that failed (GSL.HeapMb's 0: the client did not say) is no reading: the
         -- tally and the baseline stay as they were, nothing is collected, and the closing line
@@ -319,6 +430,10 @@ function Query.PaceCollector(tally, defer)
     if heap < tally.last and tally.seen == pace.collections then
         -- Fallen since this work's last reading with no collection of the add-on's between: the game's own collector.
         tally.falls, tally.fellMb = tally.falls + 1, tally.fellMb + (tally.last - heap)
+    end
+    if heap > pace.baseMb + STEP_FROM_MB then
+        -- (The collector stepped for a millisecond or two before the margin is looked at: Query.StepCollector.)
+        heap = Query.StepCollector(tally, heap)
     end
     local margin = (pool and pool >= GSL.Fixed.poolShortMb) and PACE_MARGIN_NEAR_MB or PACE_MARGIN_MB
     if heap > pace.baseMb + margin and (not pace.lastMs or now - pace.lastMs >= PACE_GAP_MS) then
@@ -374,6 +489,8 @@ function Query.PacedText(tally)
         tally.heapStart, tally.highest, tally.readings, tally.afterMb and string.format("%.1f after its last collection", tally.afterMb) or "no collection",
         Mb(tally.poolStart, "%.2f"), Mb(tally.poolHighest, "%.2f"), Mb(GSL.PoolMb(), "%.2f"), tally.collections, tally.ms, tally.failed, failedText, tally.freedNothing, tally.falls, tally.fellMb,
         tally.unread and string.format("; %d reading(s) of the heap failed", tally.unread) or "")
+        .. (tally.stepReadings and string.format("; the collector stepped at %d reading(s): %d call(s) in %d ms, %d cycle(s) ended, the heap %.1f MB down over them%s",
+            tally.stepReadings, tally.stepCalls, tally.stepMs, tally.stepCycles, tally.stepFreed, tally.stepOff and ", then given up (they freed next to nothing)" or "") or "")
 end
 
 ---A job's own share of the pool's change over its stretch (ownByLabel), or nil where its steps read no pool.
@@ -507,9 +624,17 @@ local function CollectDue(job)
     end
 end
 
-local function Tick()
+local tickLabel = nil      -- the meter's label for the frame under way: the job in hand (TickBody sets it)
+
+local function TickBody()
     stepping = nil      -- (a frame before that threw after its step left it set: no collection is charged to that job)
     local job = ending or queue[1]
+    if job then
+        if job.meterFor ~= job.label then
+            job.meterFor, job.meterLabel = job.label, "job: " .. tostring(job.label)
+        end
+        tickLabel = job.meterLabel
+    end
     if not job then
         EVENT_MANAGER:UnregisterForUpdate(UPDATE_NAME)
         ticking = false
@@ -608,6 +733,18 @@ local function Tick()
     FollowJobs()
 end
 
+---A frame of the queue: the meter's door around it (GSL.MeterEnter: whose memory it is), counted to the job in hand.
+---An error of the frame's own is passed on to the game as it was before the door.
+local function Tick()
+    GSL.MeterEnter()
+    tickLabel = nil
+    local ok, err = pcall(TickBody)
+    GSL.MeterLeave(tickLabel or "the jobs' queue")
+    if not ok then
+        error(err, 0)
+    end
+end
+
 ---The job in its step says how far it is, 0 to 1, for the bar along the top edge (ProgressActions):
 ---for a callback that does not hold the job (the index's building, carried from one job to the next).
 ---Outside a job's step it does nothing.
@@ -639,8 +776,15 @@ end
 ---screen's reading between two steps began a baseline anew, and what the steps before had made
 ---was forgiven: with one after every step, no collection at all). The work's first slice
 ---(`continues` false, not nil) begins a baseline of its own.
+---A job marked `next` goes to the head of the queue instead: the second half of the job whose Done enqueues it (the
+---Market's rows after its reading: a store round queued behind the reading ran its first steps between the walk and
+---the rows, review-9 W5). For a Done alone: the job in hand has left the queue by then, so none is overtaken mid-way.
 function Query.Enqueue(job)
-    queue[#queue + 1] = job
+    if job.next then
+        table.insert(queue, 1, job)
+    else
+        queue[#queue + 1] = job
+    end
     local now = GetGameTimeMilliseconds()
     local workOn = pace.workMs ~= nil and now - pace.workMs <= WORK_FRESH_MS
     if job.continues ~= nil then
@@ -799,6 +943,11 @@ end
 ---Read the tooltip's totals afresh (the stretch moved, sales were dropped, the setting changed).
 ---@param reason string
 function Query.RebuildStats(reason)
+    -- The sales renumbered or forgotten: the averages of every item are others now, and the maintained Market store's
+    -- signature says so (its averages' stamp moves) until its records are filled again from an index built anew.
+    if (reason == "renumbered" or reason == "forgotten") and GSL.MarketStore then
+        GSL.MarketStore.Call("AveragesMoved", GSL.MarketStore.AveragesMoved, reason)
+    end
     if statsJob then
         statsStale = true
         return
@@ -818,7 +967,7 @@ function Query.RebuildStats(reason)
     wideReady = false
     for index = 2, #windows do
         reading[index - 1] = QueryUtils.NewWide(reading[index - 1], windows[index], now - windows[index] * 86400, #Store.Items())
-        wideDays[#wideDays + 1] = tostring(windows[index])
+        wideDays[#wideDays + 1] = QueryUtils.Span(windows[index] * 86400)
     end
     for index = #reading, #windows, -1 do
         reading[index] = nil
@@ -845,8 +994,8 @@ function Query.RebuildStats(reason)
                 if reason ~= HOUR_OLD and reason ~= CHANGED_WHILE_READING then
                     revision = revision + 1
                 end
-                GSL.Log("tooltip totals read (%s): %.0f sale(s) in %d day(s)%s, %d block(s), %d frame(s), %d ms; %d item id(s) held in several forms; %s", reason, counted, windows[1],
-                    #wideDays > 0 and (", wider stretches of " .. table.concat(wideDays, " and ") .. " days") or "", cursor.read, frames,
+                GSL.Log("tooltip totals read (%s): %.0f sale(s) in %s%s, %d block(s), %d frame(s), %d ms; %d item id(s) held in several forms; %s", reason, counted, QueryUtils.Span(windows[1] * 86400),
+                    #wideDays > 0 and (", wider stretches of " .. table.concat(wideDays, " and ")) or "", cursor.read, frames,
                     GetGameTimeMilliseconds() - startedMs, Store.IdsInSeveralForms(), GSL.MemText())
             else
                 -- The reading failed: the totals count as old, so the next look for old ones reads again
@@ -974,12 +1123,12 @@ local function EnqueuePrune()
                 lines = lines + Store.DropSalesWeek(entry[1], entry[2], now)
             end
             if dropped > 0 or lines > 0 then
-                GSL.Log("dropped %d sale(s) and %d line(s) older than %d day(s)", dropped, lines, keepDays)
+                GSL.Log("dropped %d sale(s) and %d line(s) older than %s", dropped, lines, QueryUtils.Span(keepDays * 86400))
             end
             -- The listings that went are kept as long as sales are (their own lines go by their fold).
             local gone = GSL.Gone.Prune(Now() - keepDays * 86400)
             if gone > 0 then
-                GSL.Log("dropped %d gone listing(s) older than %d day(s)", gone, keepDays)
+                GSL.Log("dropped %d gone listing(s) older than %s", gone, QueryUtils.Span(keepDays * 86400))
             end
             return true
         end,
@@ -1129,3 +1278,8 @@ function Query.Upkeep()
 end
 
 GSL.Query = Query
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("QueryActions")
+end

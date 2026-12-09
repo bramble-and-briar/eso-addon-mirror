@@ -258,6 +258,7 @@ function Items.frames.Animate(it, display, now, nowMs)
     local color
     if look and look.color then color = look.color
     elseif s.dead or s.online == false then color = Style.INACTIVE
+    elseif s.invulnerable and ds.invulnerableOn then color = ds.invulnerableColor
     else color = D.FrameColor(ds, s, frac) end
     it.bar:SetColor(color[1], color[2], color[3], color[4] or 1)
     if ds.showTimer then

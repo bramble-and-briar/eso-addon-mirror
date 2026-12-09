@@ -8,8 +8,8 @@
   "category_id": "33",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4960",
@@ -18,7 +18,7 @@
     "ALCBenchmark"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4960/",
-  "fingerprint": "f60f249c13920bad2dfc1ab8c5c57c0f99ec4dc26f41cf101a7e1da4b8a7bf9e",
+  "fingerprint": "38fba4ccce0425de7029fe1d55a93d9ac9c93770591a6741b184d952b8f36d39",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18037.png",
     "https://cdn-eso.mmoui.com/preview/pvw18038.png",
@@ -30,11 +30,11 @@
   "source_id": "4960",
   "source_url": "https://www.esoui.com/downloads/info4960-ALCBenchmark.html",
   "stats": {
-    "downloads": 6,
-    "favorites": 1,
-    "monthly_downloads": 5
+    "downloads": 85,
+    "favorites": 2,
+    "monthly_downloads": 45
   },
   "title": "ALC Benchmark",
-  "updated_at": 1792260230000,
-  "version": "2026.10.18.01.41"
+  "updated_at": 1796751350000,
+  "version": "2026.12.09.01.04"
 }

@@ -198,6 +198,11 @@ end
 local RUN_NAME = EVENT_NAME .. "Run"
 local STEP_MS = 250
 local GIVE_UP_MS = 4000
+-- 2026.12.08.04: after a container's loot window closes, the game quietly ignores the next use
+-- for a moment, so the run stopped after the first container. Now it pauses after each item and
+-- uses an item again if it hasn't opened yet.
+local SETTLE_MS = 1000
+local RETRY_MS = 1500
 
 local CONTAINER_TYPES = {
     [ITEMTYPE_CONTAINER] = true,
@@ -205,7 +210,7 @@ local CONTAINER_TYPES = {
     [ITEMTYPE_CONTAINER_STACKABLE] = true,
 }
 
-local run   -- { kind, done, slot, count, startedAt, quiet }
+local run   -- { kind, done, slot, count, startedAt, usedAt, readyAt, quiet }
 
 local function Wanted(kind, slot)
     if IsItemPlayerLocked(BAG_BACKPACK, slot) then return false end
@@ -241,6 +246,7 @@ local function Stop(reason)
     if reason then text = text .. " Stopped: " .. reason end
     -- Auto fillet stays quiet unless something stopped it
     if not run.quiet or reason then QOL.Msg(text) end
+    if run.kind == "open" and run.done > 0 then QOL.BindAfterOpenAll() end
     run = nil
     QOL.RefreshOpenAllButtons()
     QOL.RefreshAutoFillet()
@@ -264,18 +270,22 @@ local function Step()
         if left < run.count then
             run.done = run.done + run.count - left
             run.slot = nil
-            return   -- the next one on the next step, once the game has caught up
+            run.readyAt = GetGameTimeMilliseconds() + SETTLE_MS   -- let the game catch up
         elseif waited > GIVE_UP_MS then
             Stop(zo_strformat("<<1>> didn't open.", GetItemName(BAG_BACKPACK, run.slot)))
-            return
+        elseif GetGameTimeMilliseconds() - run.usedAt > RETRY_MS then
+            run.usedAt = GetGameTimeMilliseconds()
+            CallSecureProtected("UseItem", BAG_BACKPACK, run.slot)   -- the game ignored it: once more
         end
         return
     end
+    if run.readyAt and GetGameTimeMilliseconds() < run.readyAt then return end
     if IsUnitInCombat("player") or IsUnitDead("player") then Stop("you are in combat.") return end
     if GetNumBagFreeSlots(BAG_BACKPACK) <= QOL.SV().openAllSlots then Stop("your bag is nearly full.") return end
     local slot = NextSlot(run.kind)
     if not slot then Stop() return end
     run.slot, run.count, run.startedAt = slot, GetSlotStackSize(BAG_BACKPACK, slot), GetGameTimeMilliseconds()
+    run.usedAt = run.startedAt
     if not CallSecureProtected("UseItem", BAG_BACKPACK, slot) then
         Stop(zo_strformat("the game didn't let me use <<1>>.", GetItemName(BAG_BACKPACK, slot)))
     end

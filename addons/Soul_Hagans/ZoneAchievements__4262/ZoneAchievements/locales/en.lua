@@ -39,6 +39,25 @@ local enStrings = {
     menuSetMisfortune2 = "Tag as: [2 Misfortunes]",
     menuSetMisfortune3 = "Tag as: [3 Misfortunes]",
     menuClearTag = "Remove special tag",
+    -- New UI and Options
+    btnOptions = "Options",
+    searchPlaceholder = "Search achievements...",
+    filterAll = "All",
+    filterIncomplete = "Active",
+    filterCompleted = "Done",
+    zoneProgressFmt = "Completed: %d / %d (%d%%)",
+    emptyZone = "No achievements found for this zone or filter",
+    emptyHistory = "No recent achievement activity (24h)",
+    optTitle = "ZoneAchievements — Options",
+    optShowToast = "Popup notifications (Toast)",
+    optToastTestShow = "Show test",
+    optToastTestHide = "Hide test",
+    optToastResetPos = "Reset position",
+    optToastDuration = "Toast duration (sec):",
+    optRecentDuration = "[NEW] tag duration (min):",
+    optSecUnit = "%d s",
+    optMinUnit = "%d m",
+    optClose = "Close",
 }
 
 for k, v in pairs(enStrings) do

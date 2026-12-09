@@ -212,8 +212,12 @@ function ScanUtils.SellerPlace(record, name)
         end
         return 0
     end
-    local needle, base = ScanUtils.PackName(name) .. ";", 0
-    for _, block in ipairs(record.sellers) do
+    -- (The name found first, by string.find alone; the names before it counted only where it is found. Through 0.54.0
+    -- every block's names were counted on the way, one find a name: a scan's 2,000 to 3,000 names walked in Lua each
+    -- time a reading came to a trader, which the maintained Market store's round does for every trader it reads:
+    -- console-0540.md F1.)
+    local needle = ScanUtils.PackName(name) .. ";"
+    for b, block in ipairs(record.sellers) do
         local from = 1
         while true do
             local first = string.find(block, needle, from, true)
@@ -221,11 +225,14 @@ function ScanUtils.SellerPlace(record, name)
                 break
             end
             if first == 1 or string.byte(block, first - 1) == 59 then
+                local base = 0
+                for k = 1, b - 1 do
+                    base = base + NamesIn(record.sellers[k])
+                end
                 return base + NamesIn(string.sub(block, 1, first - 1)) + 1
             end
             from = first + 1
         end
-        base = base + NamesIn(block)
     end
     return 0
 end
@@ -557,20 +564,53 @@ function ScanUtils.Overflow(traders, keepId, own, maxBytes, bytesOf)
     return drop
 end
 
----How a scan stands, in a word or two, for the scans' table.
----@param record GuildSalesLedgerTrader
+---A scan's Full cell: when the store was last read whole, and, the State column gone (gsl-scans2), how a scan stands
+---where it is no whole scan: a scan stopped early says so after its age, "resume" where a press at its trader takes it
+---up at its page, "stopped" where Scan Trader reads it afresh; the scan under way says "scanning"; none kept,
+---"never". James, 2026-12-08 about 17:36: "the state column, we might be able to remove that ... if we have a scan in
+---progress, that one is also at the very top. That one on the tooltip is where you might render the progress status,
+---like what page it's on and how many listings and stuff like that." The pages are in the tooltip (ScanUtils.Details).
+---(Through 0.54.4 a State column: "scanning, p. 12", "resume at p. 38", "stopped at p. 38", blank for a whole scan.)
+---@param record GuildSalesLedgerTrader|nil the scan kept (a row of no scan: nil)
 ---@param resumePage integer|nil the page it would be taken up at now
----@return string "whole store", "resume at page 38", "stopped at page 38"
-function ScanUtils.StateText(record, resumePage)
-    if record.live then
-        -- (gsl-livescan: the scan under way, ScanUtils.LiveRecord's, and the page it is on.)
-        return string.format("scanning, page %d", (record.pages or 0) + 1)
-    elseif record.done then
-        return "whole store"
-    elseif resumePage then
-        return string.format("resume at page %d", resumePage)
+---@param now integer
+---@return string "4 h", "4 h, resume", "4 h, stopped", "2 d, scanning" ("scanning" where none was kept before), "never"
+function ScanUtils.FullText(record, resumePage, now)
+    if type(record) ~= "table" then
+        return "never"
     end
-    return string.format("stopped at page %d", (record.pages or 0) + 1)
+    local age = (record.at or 0) > 0 and QueryUtils.Span(math.max(0, now - record.at)) or nil
+    if record.live then
+        -- (Its age is the scan kept before it, which stands until this one ends: never "just now" while it runs, gsl-livescan.)
+        return age and (age .. ", scanning") or "scanning"
+    elseif record.done then
+        return age or "never"
+    end
+    local word = resumePage and "resume" or "stopped"
+    return age and (age .. ", " .. word) or word
+end
+
+---When a trader's new listings were last read: the later of the scan kept's own time and its last top-up. James,
+---2026-12-08 about 17:51: "a full scan implies that a top up happened at that time as well, so the top up should never
+---be blank, pretty much, if there's a full scan." (The Top-Up column through 0.54.4: the top-up alone, blank where none
+---was or where it was older than the scan kept.) The scan under way's row reads the scan kept before it (`kept`).
+---@param record GuildSalesLedgerTrader|nil the scan kept; nil: none
+---@return integer|nil nil only where no scan is kept
+function ScanUtils.NewAt(record)
+    if type(record) ~= "table" or (record.at or 0) <= 0 then
+        return nil
+    end
+    return math.max(record.at, ScanUtils.TopAt(record) or 0)
+end
+
+---@param record GuildSalesLedgerTrader|nil
+---@return integer|nil when the scan kept was last topped up, where that is after its own time (`topAt`); nil otherwise
+function ScanUtils.TopAt(record)
+    local topAt = type(record) == "table" and type(record.topAt) == "number" and record.topAt or nil
+    if not topAt or topAt <= (record.at or 0) then
+        return nil
+    end
+    return topAt
 end
 
 -- ---------------------------------------------------------------- the scan under way, on the Scans (gsl-livescan)
@@ -601,6 +641,26 @@ function ScanUtils.LiveFirst(entries)
     end
 end
 
+-- ---------------------------------------------------------------- a scan's top-up (gsl-topup)
+-- James, 2026-12-08 about 13:15: "Just sent you more logs of a guild that I scanned (ctrl alt defeated), where I only
+-- scanned for new listings while the gold bar was up. As soon as it started showing green, I just canceled out of it.
+-- When I checked our scans, there was no record of that partial scan happening." A scan read newest first and stopped
+-- early, not kept in the place of the scan kept (that one holds more listings: ScanUtils.Keeps), adds to the scan kept
+-- every listing it read that the scan kept does not hold (ScanActions' top-up). The scan kept's own time (`at`) stays:
+-- it is still when the store was last read whole. When it was topped up is kept beside it, `topAt` (seconds since 1970;
+-- absent on every scan before 0.55: read as no top-up), and said after its time: "14 h ago, new listings 2 min ago".
+
+---@param record GuildSalesLedgerTrader
+---@param now integer
+---@return string ", new listings 2 min ago" where the scan was topped up after it was taken; "" otherwise
+function ScanUtils.TopUpText(record, now)
+    local topAt = type(record.topAt) == "number" and record.topAt or nil
+    if not topAt or topAt <= (record.at or 0) then
+        return ""
+    end
+    return ", new listings " .. QueryUtils.Ago(math.max(0, now - topAt))
+end
+
 ---When a trader was last scanned, for the footer of its screen: the scan kept, and while one runs "scanning now"
 ---after it (never "now" alone, as if a scan had ended).
 ---@param record GuildSalesLedgerTrader|nil the scan kept of the trader
@@ -609,9 +669,162 @@ end
 ---@param now integer
 ---@return string "3 h ago", "3 h ago, stopped early", "3 d ago, no longer kept", "never"; "3 h ago, scanning now"
 function ScanUtils.LastScannedText(record, droppedAt, scanning, now)
-    local text = (record and (record.at or 0) > 0) and (QueryUtils.Ago(math.max(0, now - record.at)) .. (record.done and "" or ", stopped early"))
+    local text = (record and (record.at or 0) > 0) and (QueryUtils.Ago(math.max(0, now - record.at)) .. (record.done and "" or ", stopped early") .. ScanUtils.TopUpText(record, now))
         or droppedAt and (QueryUtils.Ago(math.max(0, now - droppedAt)) .. ", no longer kept") or "never"
     return scanning and (text .. ", scanning now") or text
+end
+
+-- ---------------------------------------------------------------- the age of a whole scan, and the traders here (gsl-scansview)
+-- James, 2026-12-08: "I think it would also be good if the rows were colored to show the last time a full scan happened,
+-- so that we know how outdated it might be. I think just color coding of the rows could be useful there." The steps
+-- follow how he works: a round of whole scans of the major traders once a day, quick visits between. A scan of this
+-- round (under 6 h) is fresh; one of today (under a day: what the line counts as scanned today) is plain; one of a day
+-- to 3 days is older, due again; past 3 days (where a scan begins to shed its run-out listings, Daily) it is old. The
+-- age is the scan kept's own time (`at`: the store last read whole); a top-up (`topAt`) does not make it fresh.
+-- (Not ScanUtils.FRESH_S, the price rule's 3 days a scan is read whole: these are the colours' alone.)
+ScanUtils.TONE_FRESH_S, ScanUtils.TONE_TODAY_S, ScanUtils.TONE_OLDER_S = 6 * 3600, 86400, 3 * 86400
+
+---@param at integer|nil the scan kept's own time; nil where none is kept
+---@param now integer
+---@return string "fresh", "today", "older", "old" or "never"
+function ScanUtils.ScanTone(at, now)
+    if type(at) ~= "number" or at <= 0 then
+        return "never"
+    end
+    local age = now - at
+    if age < ScanUtils.TONE_FRESH_S then
+        return "fresh"
+    elseif age < ScanUtils.TONE_TODAY_S then
+        return "today"
+    elseif age < ScanUtils.TONE_OLDER_S then
+        return "older"
+    end
+    return "old"
+end
+
+---The pinned traders as a queue, the one most in need of a scan first (James, 2026-12-08 about 17:36: "I like your idea
+---of treating it like a queue, where the ones most in need of a top-up or full scan are at the top."): never scanned
+---whole first (none kept before a scan stopped early, each the oldest first), then the oldest whole scan first; among
+---those scanned whole within the day, the one whose last scan or top-up is oldest first; his own guilds' traders not
+---counted (ScanUtils.HereCounted) last. Alike, by name, then by id: strict.
+---@param rows table[] { guildId, name, record|nil, counted: boolean|nil (nil: counted) }; sorted in place
+---@param now integer
+function ScanUtils.QueueOrder(rows, now)
+    local function rank(row)
+        local record = row.record
+        if type(record) ~= "table" then
+            return 1, 0
+        elseif not record.done then
+            return 2, record.at or 0
+        elseif now - (record.at or 0) >= ScanUtils.TONE_TODAY_S then
+            return 3, record.at or 0
+        end
+        return 4, ScanUtils.NewAt(record) or 0
+    end
+    table.sort(rows, function(a, b)
+        local aOut, bOut = a.counted == false, b.counted == false
+        if aOut ~= bOut then
+            return bOut
+        end
+        local aGroup, aAt = rank(a)
+        local bGroup, bAt = rank(b)
+        if aGroup ~= bGroup then
+            return aGroup < bGroup
+        end
+        if aAt ~= bAt then
+            return aAt < bAt
+        end
+        if a.name ~= b.name then
+            return a.name < b.name
+        end
+        return a.guildId < b.guildId
+    end)
+end
+
+---@param record GuildSalesLedgerTrader|nil
+---@param now integer
+---@return boolean the scan kept read the store whole under a day ago (what the count of the traders here counts)
+function ScanUtils.WholeToday(record, now)
+    return type(record) == "table" and record.done == true and (record.at or 0) > 0 and now - record.at < ScanUtils.TONE_TODAY_S
+end
+
+---Whether a trader here is counted (the release gate's R1): the add-on never scans a guild of his by itself (a scan on
+---arrival refuses a guild he is a member of), so a trader of his own guild counts only where he has scanned it whole
+---under a day ago himself; any other trader always counts.
+---@param own boolean a guild of the player's
+---@param at integer|nil the scan kept's own time
+---@param now integer
+---@return boolean
+function ScanUtils.HereCounted(own, at, now)
+    return not own or (at ~= nil and now - at < ScanUtils.TONE_TODAY_S)
+end
+
+---@param row table a row of the Scans (Scan.Rows' or a trader of no scan)
+---@param now integer
+---@return boolean counted
+function ScanUtils.RowCounted(row, now)
+    return not row.own or ScanUtils.WholeToday(row.record, now)
+end
+
+---The line at a scan's end and in the trader's footer (James, 2026-12-08: "I need to know which of the traders around
+---me are not full-scanned"), of the traders of the city he stands in (gsl-scans2): how many of those counted
+---(ScanUtils.RowCounted: a guild of his own only where he scanned it whole today) were scanned whole today, and Next,
+---the queue's first he can scan (not the one being scanned, never a guild of his own not counted), by its guild's name
+---(no kiosk keeper's: James, 2026-12-08 about 17:36, "I don't need to know the name of the actual kiosk"), then its
+---zone and its city.
+---@param city string|nil the city he stands in
+---@param rows table[] the traders here in the queue's order (ScanUtils.QueueOrder), the scan under way among them
+---@param now integer
+---@return string|nil "Mournhold: 2 of 5 scanned today (yours not counted). Next: Never Guild, Deshaan, Mournhold"; nil where none is here
+---@return integer today how many counted were scanned whole under a day ago
+---@return integer counted how many are counted
+---@return string aside " (yours not counted)" where a trader of his own guilds was left out; "" otherwise
+function ScanUtils.HereLine(city, rows, now)
+    local today, counted, aside, nextRow = 0, 0, "", nil
+    for index = 1, #rows do
+        local row = rows[index]
+        if not ScanUtils.RowCounted(row, now) then
+            aside = " (yours not counted)"
+        else
+            counted = counted + 1
+            local record = row.live and row.kept or row.record
+            if ScanUtils.WholeToday(record, now) then
+                today = today + 1
+            elseif not nextRow and not row.live and not row.unnamed then
+                nextRow = row       -- (the gate's S1: never a guild whose name is not known; the next it can name)
+            end
+        end
+    end
+    if not rows[1] then
+        return nil, 0, 0, ""
+    end
+    local place = city or ""
+    if counted == 0 then
+        return string.format("%s: only your own guilds' traders here, none scanned whole today.", place), 0, 0, aside
+    end
+    local line = string.format("%s: %d of %d scanned today%s.", place, today, counted, aside)
+    if nextRow then
+        -- The guild, its zone, its district or city, and nothing else (James, 2026-12-08 about 17:49: "it needs to say the
+        -- actual guild, just the guild, the zone, and the district, because I only see the guild names because of Smart
+        -- Trader. I don't see the name of the actual kiosk").
+        line = line .. " Next: " .. nextRow.name .. (nextRow.zone and (", " .. nextRow.zone) or "") .. (nextRow.city and nextRow.city ~= nextRow.zone and (", " .. nextRow.city) or "")
+    end
+    return line, today, counted, aside
+end
+
+---@param city string|nil
+---@param zone string|nil
+---@return string the name a trader of a guild whose name is not known is shown by (the gate's S1): its place
+function ScanUtils.PlaceName(city, zone)
+    local place = city or zone
+    return place and ("Trader in " .. place) or "Trader, place not known"
+end
+
+---@param guildId integer
+---@param standWords string|nil
+---@return string the tooltip of such a trader's row: never scanned, where it stands, its guild's id (made once a reading)
+function ScanUtils.UnnamedWords(guildId, standWords)
+    return "Never scanned whole: no scan of this trader is kept.\n\n" .. (standWords or "") .. "\n\nIts guild's name is not known: guild id " .. tostring(guildId) .. "."
 end
 
 ---What the scans' table says beside a trader's row.
@@ -620,22 +833,49 @@ end
 ---@return string
 function ScanUtils.Details(row, now)
     local record = row.record
+    -- (gsl-scans2, 2026-12-08: where its trader stood in the weeks before this one, after this week's line: one guild's
+    -- entry read as the tooltip is laid out, Place.Before. James's words are at PastUtils.)
+    local weeksBefore = row.guildId and GSL.Place and GSL.Place.Before(row.guildId, now) or nil
+    if not record then
+        -- (gsl-scansview: a trader of the small table Here that no scan is kept of: its words made once, Scan.ReadHere.)
+        if weeksBefore then
+            local stand = (row.standWords and (row.standWords .. "\n") or "") .. weeksBefore
+            return row.unnamed and ScanUtils.UnnamedWords(row.guildId, stand) or ("Never scanned whole: no scan of this trader is kept.\n\n" .. stand)
+        end
+        return row.neverWords or ("Never scanned whole: no scan of this trader is kept.\n\n" .. (row.standWords or ""))
+    end
     if row.live then
         -- (gsl-livescan, 2026-12-07.) The trader being scanned: how far the scan is, the scan kept before it, and what
         -- has gone from that one so far, page by page (GoneUtils.RunningWords, provisional until the scan's end).
         -- When it was last scanned: the footer's own words (row.lastScanned, Scan.Rows: LastScannedText).
         local last = row.lastScanned or ((record.at or 0) > 0 and QueryUtils.Ago(math.max(0, now - record.at)) or "never")
         local before = (record.at or 0) > 0
-        return table.concat({
-            string.format("Scanning now: %s so far%s", ScanUtils.Size(record), row.where and (" in " .. row.where) or ""),
+        -- (gsl-scans2: its progress first, where the State column said "scanning, p. 12" through 0.54.4. James, 2026-12-08
+        -- about 17:36: "That one on the tooltip is where you might render the progress status, like what page it's on and
+        -- how many listings and stuff like that.")
+        local progress = row.progress or {}
+        local said = {
+            string.format("Scanning now: page %d%s, %s listings read, %s new so far; %s.", progress.page or ((record.pages or 0) + 1),
+                progress.ofPages and string.format(" of about %d", progress.ofPages) or "", QueryUtils.Number(progress.read or record.n or 0),
+                QueryUtils.Number(progress.fresh or 0), progress.resumed and "a whole scan, taken up where it stopped"
+                or progress.topUp and "a whole scan; stopped early, the listings it read update the scan kept" or "a whole scan"),
+            string.format("%s so far%s", ScanUtils.Size(record), row.where and (" in " .. row.where) or ""),
             last == "never" and "Never scanned before."
                 or string.format(before and "Last scanned %s: that scan stands until this one ends." or "Last scanned %s.", last),
             "",
             row.live.words or "",
-        }, "\n")
+        }
+        if row.standWords or weeksBefore then
+            said[#said + 1] = ""
+        end
+        said[#said + 1] = row.standWords
+        said[#said + 1] = weeksBefore
+        return table.concat(said, "\n")
     end
+    local topped = ScanUtils.TopUpText(record, now)
     local lines = {
-        string.format("Scanned %s%s", QueryUtils.Ago(now - (record.at or now)), row.where and (" in " .. row.where) or ""),
+        string.format("Scanned %s%s%s", QueryUtils.Ago(now - (record.at or now)), row.where and (" in " .. row.where) or "",
+            topped ~= "" and ("; new listings added " .. QueryUtils.Ago(math.max(0, now - record.topAt))) or ""),
         string.format("%s listing(s) on %s page(s)", QueryUtils.Number(ScanUtils.ReadCount(record)), QueryUtils.Number(record.pages or 0)),
         string.format("%s item(s), %s seller(s)", QueryUtils.Number(ScanUtils.ItemCount(record)), QueryUtils.Number(ScanUtils.SellerCount(record))),
         string.format("About %.2f MB of add-on memory", row.bytes / (1024 * 1024)),
@@ -663,8 +903,22 @@ function ScanUtils.Details(row, now)
     if row.trafficWords then
         lines[#lines + 1] = row.trafficWords
     end
+    if topped ~= "" then
+        -- (What a top-up cannot know: the pages it did not read, so nothing is found gone by it.)
+        lines[#lines + 1] = string.format("A scan stopped early %s added the listings it read that this scan lacked. What has gone since %s waits for a scan of the whole store.",
+            QueryUtils.Ago(math.max(0, now - record.topAt)), QueryUtils.Ago(now - (record.at or now)))
+    end
     lines[#lines + 1] = ""
     lines[#lines + 1] = "View Listings shows what the scan holds."
+    -- Where its trader stands this trader week, where that is on record (Scan.Rows' `standWords`, Place.StandWords; gsl-scansview,
+    -- James, 2026-12-08: "if I hover it, maybe the tooltip can say where it currently is if we know"). The row's own place
+    -- above (`where`, Smart Trader's answer as the Scans were read) stands as it was.
+    if row.standWords then
+        lines[#lines + 1] = row.standWords
+    end
+    if weeksBefore then
+        lines[#lines + 1] = weeksBefore
+    end
     return table.concat(lines, "\n")
 end
 
@@ -716,9 +970,10 @@ end
 ---One line about a scan kept, for the Status row.
 ---@param record GuildSalesLedgerTrader
 ---@param now integer
----@return string "12,340 listing(s) on 124 page(s), 3 h ago" and ", stopped early" where it did not reach the last page
+---@return string "12,340 listing(s) on 124 page(s), 3 h ago" and ", stopped early" where it did not reach the last page, and
+---", new listings 2 min ago" where it was topped up since (ScanUtils.TopUpText)
 function ScanUtils.Summary(record, now)
-    return string.format("%s, %s%s", ScanUtils.Size(record), QueryUtils.Ago(now - (record.at or now)), record.done and "" or ", stopped early")
+    return string.format("%s, %s%s%s", ScanUtils.Size(record), QueryUtils.Ago(now - (record.at or now)), record.done and "" or ", stopped early", ScanUtils.TopUpText(record, now))
 end
 
 ---What a scan's end tells the player after the outcome: what is kept.
@@ -726,15 +981,17 @@ end
 ---@param old GuildSalesLedgerTrader|nil the scan kept for the trader until now
 ---@param kept boolean ScanUtils.Keeps' answer
 ---@param now integer
+---@param topUp boolean|nil what it read that the scan kept lacks is added to that one (ScanActions' top-up)
 ---@return string
-function ScanUtils.KeptText(new, old, kept, now)
+function ScanUtils.KeptText(new, old, kept, now, topUp)
     if (new.n or 0) <= 0 then
         return "nothing was read"
     end
     if kept then
         return ScanUtils.Size(new) .. " kept"
     end
-    return string.format("%s read; the scan of %s with %s is kept", ScanUtils.Size(new), QueryUtils.Ago(now - (old.at or now)), ScanUtils.Size(old))
+    return string.format("%s read; the scan of %s with %s is kept%s", ScanUtils.Size(new), QueryUtils.Ago(now - (old.at or now)), ScanUtils.Size(old),
+        topUp and ", and the listings read that it lacks are added to it" or "")
 end
 
 ---Take one listing out of a scan: the one of an item, a stack, a price and a seller (the time it
@@ -890,8 +1147,8 @@ function ScanUtils.EstimateText(expected, fraction, secondsLeft)
     end
     local left = ""
     if secondsLeft then
-        left = secondsLeft >= 90 and string.format(", about %d min left", math.floor(secondsLeft / 60 + 0.5))
-            or secondsLeft >= 10 and string.format(", about %d s left", math.floor(secondsLeft / 10 + 0.5) * 10) or ", nearly done"
+        left = secondsLeft >= 90 and (", about " .. QueryUtils.Left(secondsLeft))
+            or secondsLeft >= 10 and string.format(", about %ds left", math.floor(secondsLeft / 10 + 0.5) * 10) or ", nearly done"
     end
     return string.format("of about %s, %d%%%s", QueryUtils.Number(expected), math.floor(fraction * 100), left)
 end
@@ -906,3 +1163,8 @@ function ScanUtils.ProgressText(name, record, estimate)
 end
 
 GSL.ScanUtils = ScanUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("ScanUtils")
+end

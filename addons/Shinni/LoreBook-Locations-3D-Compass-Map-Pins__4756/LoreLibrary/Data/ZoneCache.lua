@@ -1,22 +1,8 @@
 
---[[
-Each ZoneCache stores the deserialized book nodes for one zone (LoreLibraryData[zoneId]).
-
-Books can arrive in any order (however they happen to be encoded in
-LoreLibraryData), but AddBook always inserts each node right at the end of
-its own pin type's block, keeping every pin type's nodeIds contiguous without
-a separate sort pass. Making room is a cascade: whatever already occupied the
-insertion slot is carried forward to the end of the next pin type's block,
-displacing whatever was there in turn, and so on, until a genuinely free slot
-is reached (guaranteed by the time the last pin type is processed, since that
-slot is the newly created one). Once the carried node lands, every pin type
-after it still has its end bumped up to match (even though nothing physically
-moves there) - otherwise a pin type that stayed empty while an earlier one
-grew past it would fall behind, and a later insertion straight into it would
-compute a stale, wrong position. That's O(#PINTYPES) work, trivial since
-there are only 2 pin types. A node's pin type can then be found with a
-threshold comparison instead of a nodeId -> pinTypeId lookup table.
---]]
+-- Deserialized book nodes of one zone.
+-- The nodes of each pin type form a contiguous block of nodeIds, in PINTYPES order.
+-- AddBook appends to the end of a block and moves one node of each later block forward,
+-- so the pin type of a node follows from comparing with the block ends.
 local ZoneCache = ZO_Object:Subclass()
 LoreLibrary.ZoneCache = ZoneCache
 
@@ -37,8 +23,7 @@ function ZoneCache:Initialize(zoneId)
 	self.worldY = {}
 	self.worldZ = {}
 
-	-- pinTypeId -> nodeId of the last node in that pin type's contiguous
-	-- block; a block spans (previous pin type's end + 1) .. this end
+	-- pinTypeId to the last nodeId of its block
 	self.pinTypeEnd = {}
 	for _, pinTypeId in ipairs(LoreLibrary.PINTYPES) do
 		self.pinTypeEnd[pinTypeId] = 0
@@ -71,14 +56,7 @@ function ZoneCache:Dispose()
 	self.pinTypeEnd = nil
 end
 
------------------------------------------------------------
--- Methods to add and query data in the cache
------------------------------------------------------------
-
--- returns nil without adding a node if the bookId does not belong to a lore
--- category we display pins for. Otherwise inserts it at the end of
--- pinTypeId's block, cascading any displaced node forward (see file header)
--- to keep every pin type's nodeIds contiguous.
+-- Returns nil if the book is not displayed, otherwise the new nodeId
 function ZoneCache:AddBook(bookId, worldX, worldY, worldZ)
 	local pinTypeId = LoreLibrary.GetPinTypeForBookId(bookId)
 	if not pinTypeId then
@@ -119,11 +97,7 @@ function ZoneCache:AddBook(bookId, worldX, worldY, worldZ)
 					carrying = false
 				end
 			else
-				-- nothing left to carry, but this pin type's end must still
-				-- keep pace with the type(s) before it (it may have been
-				-- lagging behind if it had zero nodes while an earlier type
-				-- just grew past it), or a future insertion directly into
-				-- this type would compute the wrong position
+				-- keep empty blocks in step with the earlier ones
 				self.pinTypeEnd[otherPinTypeId] = self.lastNodeId
 			end
 		end
@@ -132,20 +106,14 @@ function ZoneCache:AddBook(bookId, worldX, worldY, worldZ)
 	return insertNodeId
 end
 
--- returns the inclusive [firstNodeId, lastNodeId] range for pinTypeId; the
--- range may contain holes (nil bookId) for nodes removed via RemoveNodeId.
--- previousPinTypeId is the pin type immediately before this one in
--- LoreLibrary.PINTYPES order (nil if pinTypeId is the first one) - callers
--- already iterate LoreLibrary.PINTYPES in order, so they can track it
--- themselves instead of having this function re-scan PINTYPES every time.
+-- Inclusive nodeId range of pinTypeId, possibly with holes from removed nodes.
+-- previousPinTypeId is the pin type before it in PINTYPES, or nil.
 function ZoneCache:GetNodeIdRange(pinTypeId, previousPinTypeId)
 	local firstNodeId = previousPinTypeId and (self.pinTypeEnd[previousPinTypeId] + 1) or 1
 	return firstNodeId, self.pinTypeEnd[pinTypeId]
 end
 
--- returns an array of every nodeId in this cache whose book is
--- searchedBookId - usually one, but the same book can be findable more than
--- once within a single zone
+-- a book can occur more than once in a zone
 function ZoneCache:GetNodeIdsForBookId(searchedBookId)
 	local nodeIds = {}
 	for nodeId, bookId in pairs(self.bookId) do

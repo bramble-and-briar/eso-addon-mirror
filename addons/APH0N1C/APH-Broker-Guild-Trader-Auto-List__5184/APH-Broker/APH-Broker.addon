@@ -1,0 +1,29 @@
+## Title: |c9CD04CAPH-Broker|r
+## AddOnVersion: 26120901
+## Version: 2026.12.09.01.04
+## Author: |ca500f3A|r|cb400e6P|r|cc300daH|r|cd200cdO|r|ce100c1NlC|r
+## APIVersion: 101051 101052
+## SavedVariables: APHBroker_SV
+## DependsOn: LibAPH>=26120901
+## PCDependsOn: LibPrice>=70550
+## ConsoleDependsOn: LibPrice>=70460
+## OptionalDependsOn: LibAddonMenu-2.0 LibHarvensAddonSettings TamrielTradeCentre LibEsoHubPrices TSCPriceFetcher2 LibHistoire
+## Description: |cfa9c1bLists Items from your backpack at a guild trader for you, priced from your price add-on/library. You see every stack, price and fee first, and nothing is listed until you say yes.|r |cCCFF00Usage: /aphbroker|r
+
+lang/default.lua
+lang/$(language).lua
+CORE/APH-Broker.lua
+UTILS/GuildSales.lua
+UTILS/AutoList.lua
+UTILS/Settings.lua
+BuildHash.lua
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls® and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.
+;
+; You can read the full terms at:
+; https://account.elderscrollsonline.com/add-on-terms
+
+; License: All Rights Reserved. See LICENSE.md for maintenance exceptions & AI opt-out.

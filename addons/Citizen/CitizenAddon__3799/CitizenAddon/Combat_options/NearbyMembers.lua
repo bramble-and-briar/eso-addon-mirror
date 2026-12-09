@@ -12,7 +12,7 @@ function CitizenNearbyMembers.Refresh()
     for i=1, GetGroupSize(), 1 do
         local tag = GetGroupUnitTagByIndex(i)
 
-        if IsGroupMemberInSameLayerAsPlayer(tag) and (not IsUnitDead(tag)) then
+        if IsGroupMemberInSameLayerAsPlayer(tag) and (not IsUnitDead(tag)) and (not IsUnitReincarnating(tag)) then
             if CitizenAddon.combatOptions.nearbyMembers.DdOnly then
                 if GetGroupMemberSelectedRole(tag) == LFG_ROLE_DPS then
                     local _, x2, y2, z2 = GetUnitWorldPosition(tag)

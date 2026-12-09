@@ -398,7 +398,7 @@ function GF.SetupBackgroundColors()
 	GF.bg:SetCenterColor(0, 0, 0, 0.5)
 	GF.bg:SetEdgeColor(0, 0, 0, 0.5)
 	GF.bg:SetEdgeTexture("GroupFinderPlus/Textures/centerscreen_floating_edge.dds", 256, 256, 8)
-	GF.bg:SetCenterTexture("GroupFinderPlus/Textures/centerscreen_floating_center.dds")
+	GF.bg:SetCenterTexture("esoui/art/miscellaneous/centerscreen_floating_center.dds")
 end
 
 function GF.GetNextEnabledCategoryIndex()

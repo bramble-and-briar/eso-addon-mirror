@@ -110,7 +110,8 @@ local function refresh()
         elseif p.field == "glow" then item = HE.FindGlowChoice(E.spec.glow, E.spec.glowMode)
         else item = HE.FindChoice(HE.CHOICE_LISTS[p.field], E.spec[p.field]) end
         -- a spot or corner means nothing without its overlay or seal
-        local off = (p.field == "spot" and (E.spec.overlay == "none" or HE.FindChoice(HE.OVERLAYS, E.spec.overlay).full)) or (p.field == "corner" and E.spec.seal == "none")
+        local function isSpot(k) return k and k ~= "none" and not HE.FindChoice(HE.OVERLAYS, k).full end
+        local off = (p.field == "spot" and not isSpot(E.spec.overlay) and not isSpot(E.spec.overlay2)) or (p.field == "corner" and E.spec.seal == "none")
         p.value:SetText(off and "|c888888—|r" or item.label)
     end
     controls.count:SetText(E.CountText(E.spec.body or ""))
@@ -155,7 +156,13 @@ local function step(field, dir)
     else
         local list = HE.CHOICE_LISTS[field]
         local _, i = HE.FindChoice(list, E.spec[field])
-        E.spec[field] = list[(i - 1 + dir) % #list + 1].key
+        local P = HE.FindChoice(HE.PAPERS, E.spec.paper)
+        for _ = 1, #list do      -- posters with their own big picture take edge effects only (no stains or stamps on the art)
+            i = (i - 1 + dir) % #list + 1
+            local item = list[i]
+            if not ((field == "overlay" or field == "overlay2") and P.noSpot and item.tex and not item.full) then break end
+        end
+        E.spec[field] = list[i].key
     end
     changed()
     refresh()
@@ -192,6 +199,7 @@ function E.Save()
     controls.save:SetText("Save")
     status("Saved paper " .. E.n .. ". Now aim at its book in the housing editor and press Mark.")
     HE.Scan()
+    if HE.Walkin and HE.Walkin.AskOptIn then HE.Walkin.AskOptIn() end   -- once: hide papers in the decor? (Dec 8 2026)
 end
 
 function E.Mark()
@@ -210,7 +218,7 @@ end
 ---------------------------------------------------------------- build the window
 local function build()
     win = WINDOW_MANAGER:CreateTopLevelWindow("HousersEphemeraEditor")
-    win:SetDimensions(W, 960)
+    win:SetDimensions(W, 1037)
     win:SetAnchor(LEFT, GuiRoot, LEFT, 60, 0)
     win:SetMovable(true)
     win:SetMouseEnabled(true)
@@ -245,6 +253,7 @@ local function build()
     PICKERS = {
         { field = "paper", text = "Paper" }, { field = "voice", text = "Voice (font)" }, { field = "size", text = "Text size" },
         { field = "ink", text = "Ink" }, { field = "overlay", text = "Overlay" }, { field = "spot", text = "Overlay spot" },
+        { field = "overlay2", text = "Overlay 2" },
         { field = "seal", text = "Seal" }, { field = "corner", text = "Seal corner" }, { field = "glow", text = "Glow on the book" },
         { field = "guild", text = "Apply to join" }, { field = "storyRating", text = "Story rating" },
     }
@@ -259,7 +268,7 @@ local function build()
             arrow(win, "X", 30, 466, y, function() E.spec.guild, E.spec.guildName = nil, nil; changed(); refresh() end)
             p.value:SetWidth(262)
         end
-        if p.field == "overlay" or p.field == "seal" then   -- one click back to None
+        if p.field == "overlay" or p.field == "overlay2" or p.field == "seal" then   -- one click back to None
             arrow(win, "X", 30, 466, y, function() E.spec[p.field] = "none"; changed(); refresh() end)
             p.value:SetWidth(262)
         end
@@ -276,6 +285,8 @@ local function build()
         else E.spec.story = nil; status("|cc06040Only Archive of Our Own links work (archiveofourown.org/works/...).|r") end
         changed()
     end)
+    -- grey hint inside the empty box, so nobody has to read the notes first (user, Dec 8 2026)
+    controls.story:SetDefaultText("(AO3 story links only: archiveofourown.org)")
     -- a bad link gets a proper pop-up once you leave the box (not on every keystroke), and the box is cleared,
     -- so nobody publishes a "Continue the story" line that can't work (user, Dec 6 18:51)
     local function checkStoryBox()

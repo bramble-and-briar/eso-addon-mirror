@@ -103,7 +103,13 @@ function G.Form(cl, o)
 		if mode == "can" and not modal then
 			-- "I haven't been able to heal": can't, not couldn't
 			form.past = vg.haveWord == "had" or nil
-		elseif modal == "could" then mode = vg.passive and "maybe" or "could_perfect"
+		elseif modal == "could" then
+			mode = vg.passive and "maybe" or "could_perfect"
+			-- 1.9.2: "you could have told me": a reproach (教えてくれてもよかったのに), not a guess
+			if mode == "could_perfect" and not vg.neg and cl.subj and cl.subj.pron == "you" and cl.kind ~= "ynq" and cl.kind ~= "whq"
+				and not cl.ynq and not cl.wh and vg.verb then
+				mode = "could_perfect_you"
+			end
 		elseif modal == "must" or (modal == "can" and vg.neg) then mode = "deduction"
 		elseif modal == "would" then mode = "counterfactual"
 		elseif modal == "should" then mode = "should"
@@ -137,14 +143,28 @@ function G.Form(cl, o)
 	elseif vg.passive then
 		if mode and mode ~= "passive" then form.aspect = "passive" else mode = mode or "passive" end
 	end
+	-- 1.9.2: "we used to hold chal every night": a past habit (守っていました)
+	if vg.usedto and not vg.neg and not mode and vg.verb and not vg.passive then
+		mode = "progressive"
+		form.past = true
+	end
 	form.mode = mode
 	return form
 end
+
+-- 1.9.2: verbs that say what happened to the subject themselves: "we got wiped" is 全滅しました,
+-- "I'm getting desynced" is 同期ズレしています (never 全滅されました / 同期ズレされています).
+local NO_PASSIVE = { ["全滅する"] = true, ["同期ズレする"] = true }
 
 -- The Japanese predicate for a verb entry in a form, polite or plain.
 local function Predicate(entry, form, style)
 	local f = {}
 	for k, v in pairs(form) do f[k] = v end
+	if NO_PASSIVE[entry.ja or ""] then
+		if f.mode == "passive" then f.mode = f.passiveProgressive and "progressive" or nil end
+		if f.aspect == "passive" then f.aspect = nil end
+		f.passiveProgressive = nil
+	end
 	if style == "plain" or style == "attr" or style == "quote" or style == "rel" then
 		f.plain = true
 	elseif style == "cond" then
@@ -301,7 +321,7 @@ function G.IsTime(np)
 	return ja:match("曜日$") ~= nil or ja:match("^[0-9]+月$") ~= nil
 end
 
-local TIME_ADV_STARTS = { "今", "昨", "明", "来", "先", "去", "毎", "最近", "さっき", "後で", "もうすぐ", "すぐ", "以前", "そのうち", "late", "ついさっき" }
+local TIME_ADV_STARTS = { "今", "昨", "明", "来", "先", "去", "毎", "最近", "さっき", "後で", "もうすぐ", "すぐ", "以前", "そのうち", "late", "ついさっき", "時間があるときに", "たいてい" }
 function G.IsTimeAdv(adv)
 	if L.TIME_ADV[adv.w or ""] or (adv.entry and adv.entry.time) then return true end
 	local ja = adv.ja or ""
@@ -328,6 +348,24 @@ function G.PPText(pp, ctx)
 	local particle = e.ja or "に"
 
 	if w == "than" then return ja .. "より", "other" end
+	-- 1.9.2: "cast it over the wall", "they are over the wall": on the other side (の向こうに)
+	if w == "over" and ({ wall = true, walls = true, door = true, gate = true, bridge = true, river = true, hill = true, rock = true,
+		rocks = true, cliff = true, ledge = true, ["back wall"] = true, ["outer wall"] = true })[np.w or ""] then
+		return ja .. "の向こうに", "place"
+	end
+	-- 1.9.2: "stack on me / crown at the flag": 私のところに / 旗で
+	do
+		local vBase = ctx.cl and ctx.cl.vg and ctx.cl.vg.verb and (ctx.cl.vg.verb.base or ctx.cl.vg.verb.w)
+		if vBase == "stack" then
+			if w == "on" and np.pron and ({ me = true, him = true, her = true, us = true, them = true })[np.pron] then
+				return ja .. "のところに", "place"
+			end
+			if w == "at" then return ja .. "で", "place" end
+			if w == "in" and ((np.w or ""):find("aoe", 1, true) or ({ circle = true, fire = true, red = true, puddle = true, pool = true })[np.w or ""]) then
+				return ja .. "の中で", "place"
+			end
+		end
+	end
 	if w == "in" or w == "at" or w == "on" then
 		if w == "in" and np.w == "combat" and not (T.userLexicon and T.userLexicon.combat) then
 			local neg = ctx.cl and ctx.cl.vg and ctx.cl.vg.neg
@@ -343,6 +381,13 @@ function G.PPText(pp, ctx)
 			return ja .. "に", "time"
 		end
 		local goes = ctx.existence or ctx.motion or ctx.placing or ctx.verbParticle == "に"
+		-- 1.9.2: "in big fights", "in pvp": the situation something happens in (で), never a destination
+		local vEntry = ctx.cl and ctx.cl.vg and ctx.cl.vg.verb and ctx.cl.vg.verb.entry
+		if w == "in" and vEntry and (vEntry.ja or ""):find("周回", 1, true) then goes = false end
+		if w == "in" and ({ fight = true, fights = true, pvp = true, pve = true, battle = true, battles = true, trial = true, trials = true,
+			bg = true, bgs = true, raid = true, raids = true, duel = true, duels = true, ["big fights"] = true, zerg = true })[np.w or ""] then
+			goes = false
+		end
 		local p = goes and "に" or "で"
 		if ja:sub(-#p) == p then return ja, "place" end
 		return ja .. p, "place"
@@ -369,10 +414,23 @@ function G.PPText(pp, ctx)
 	if w == "for" and L.PRICE_NOUN[np.w or ""] then return ja .. "で", "other" end
 	if w == "until" or w == "till" then return ja .. "まで", "time" end
 	if w == "for" and ctx.adjective and (np.pron or Animate(np)) and not np.time then return ja .. "には", "other" end
+	-- 1.9.0: "you need gold for repairs" -> 修理にはゴールドが必要です
+	if w == "for" and not np.pron and not Animate(np) and not np.time then
+		local vBase = ctx.cl and ctx.cl.vg and ctx.cl.vg.verb and (ctx.cl.vg.verb.base or ctx.cl.vg.verb.w)
+		if vBase == "need" then return ja .. "には", "other" end
+	end
 	if w == "by" and np.time then return ja .. "までに", "time" end
 	if w == "by" then return ja .. (ctx.passive and "に" or "で"), "other" end
 	if w == "to" or w == "into" or w == "onto" or w == "towards" or w == "toward" then
-		if w == "to" then return ja .. "に", "place" end
+		if w == "to" then
+			-- 1.9.2: "coming to you", "port me to him": a person is a place to go to (のところに)
+			if np.pron and ({ you = true, me = true, him = true, her = true, us = true, them = true })[np.pron] and (ctx.motion
+				or ({ come = true, go = true, port = true, run = true, head = true, walk = true, ride = true, travel = true, jump = true,
+					teleport = true, move = true, rush = true })[(ctx.cl and ctx.cl.vg and ctx.cl.vg.verb and (ctx.cl.vg.verb.base or ctx.cl.vg.verb.w)) or ""]) then
+				return ja .. "のところに", "place"
+			end
+			return ja .. "に", "place"
+		end
 		if w == "into" then
 			local vBase = ctx.cl and ctx.cl.vg and ctx.cl.vg.verb and (ctx.cl.vg.verb.base or ctx.cl.vg.verb.w)
 			if vBase == "turn" or vBase == "change" or vBase == "convert" or vBase == "split" or vBase == "divide" then
@@ -384,7 +442,7 @@ function G.PPText(pp, ctx)
 	if w == "from" then return ja .. "から", "place" end
 	if w == "with" then
 		local vBase = ctx.cl and ctx.cl.vg and ctx.cl.vg.verb and (ctx.cl.vg.verb.base or ctx.cl.vg.verb.w)
-		if vBase == "combine" or vBase == "compare" or vBase == "mix" then return ja .. "と", "other" end
+		if vBase == "combine" or vBase == "compare" or vBase == "mix" or vBase == "stack" then return ja .. "と", "other" end
 		if vBase == "replace" then return ja .. "に", "other" end
 		if Animate(np) then return ja .. "と", "other" end
 		return ja .. "で", "other"
@@ -571,7 +629,7 @@ L.THAT_FRAMES = {
 -- "know where ...": the question verb.
 L.WH_FRAMES = {
 	know = { "知っている", "1" }, wonder = { "気になる", "5" }, ask = { "聞く", "5" }, tell = { "教える", "1" },
-	show = { "教える", "1" }, see = { "確認する", "s" }, check = { "確認する", "s" }, understand = { "理解する", "s" },
+	show = { "教える", "1" }, teach = { "教える", "1" }, see = { "確認する", "s" }, check = { "確認する", "s" }, understand = { "理解する", "s" },
 	remember = { "覚えている", "1" }, forget = { "忘れる", "1" }, decide = { "決める", "1" }, explain = { "説明する", "s" },
 	find = { "探す", "5" }, learn = { "学ぶ", "5" }, realize = { "気づく", "5" }, realise = { "気づく", "5" },
 	think = { "考える", "1" }, guess = { "推測する", "s" }, imagine = { "想像する", "s" }, worry = { "心配する", "s" },
@@ -597,7 +655,7 @@ L.GER_FRAMES = {
 	recommend = { "ことをお勧めする", "s" }, practice = { "練習をする", "s" }, consider = { "ことを考える", "1" }, suggest = { "ことを提案する", "s" },
 	mind = { "のを気にする", "s" }, miss = { "ことを惜しむ", "5" }, imagine = { "ことを想像する", "s" },
 	like = { "のが好き", "na" }, love = { "のが大好き", "na" }, hate = { "のが嫌い", "na" },
-	remember = { "のを覚えている", "1" }, forget = { "のを忘れる", "1" }, try = { "ことを試す", "5" },
+	remember = { "のを覚えている", "1" }, forget = { "のを忘れる", "1" }, try = { "みる", "1", te = true },
 	["end up"] = { "ことになる", "5" },
 }
 
@@ -621,6 +679,18 @@ function G.VerbEntry(cl, c, form, o)
 	local entry = verb.entry
 	local base = verb.base or verb.w
 	if T.userLexicon and T.userLexicon[base] then return entry end
+	-- 1.9.2: "i am coming to you", "we are going to the keep": on the way (向かっている), not 来ている / 行っている
+	if (base == "come" or base == "go") and vg.prog and not vg.passive and not vg.neg and not vg.perfect then
+		local dest = false
+		for _, pp in ipairs(c.pps or {}) do
+			if pp.prep == "to" or pp.prep == "towards" or pp.prep == "toward" then dest = true end
+		end
+		if dest then return { ja = "向かう", class = "5" } end
+	end
+	-- 1.9.2: "he is dying": 死にかけている (死んでいる would be "he is dead"); "the server is dying" too
+	if base == "die" and vg.prog and not vg.passive and entry and entry.ja == "死ぬ" then
+		return { ja = "死にかける", class = "1" }
+	end
 	-- Colloquial "u got food?" / "got any pots?" / "anyone got merchant?": possession, not "received".
 	if base == "get" and vg.past and not vg.doSupport and not vg.passive and #c.objs == 1
 		and #c.times == 0 and #c.timeAdvs == 0 and o and o.isQuestion then
@@ -630,7 +700,8 @@ function G.VerbEntry(cl, c, form, o)
 	-- Semantic ontology verb disambiguation ("run oakensoul", "what set do you run", "drop quest", "pop ult", "pull boss", "swap bar")
 	if T.Context and T.Context.ResolveVerbByObject then
 		local semanticVerb = T.Context.ResolveVerbByObject(base, c.objs[1] or (not cl.whSubject and cl.wh and cl.wh.np), cl.subj or (cl.whSubject and cl.wh and cl.wh.np))
-		if semanticVerb then return semanticVerb end
+		-- "the keep got flipped": the passive of 奪う already says it; the intransitive 奪われる is for "chal flipped"
+		if semanticVerb and not (vg.passive and semanticVerb.ergative) then return semanticVerb end
 	end
 	-- "run to <place>" (intransitive motion): 走る (not 周回する)
 	if base == "run" and #c.objs == 0 and not T.userLexicon.run then
@@ -696,9 +767,14 @@ function G.VerbEntry(cl, c, form, o)
 	end
 	-- "the event starts": 始まる, not 始める
 	local subj = cl.subj
-	if #c.objs == 0 and not c.that and not c.wh and not vg.passive and subj and not subj.animate and not subj.pron
+	if #c.objs == 0 and not c.that and not c.wh and not vg.passive and subj and not subj.animate
+		and (not subj.pron or subj.pron == "it")
 		and T.INTRANSITIVE and T.INTRANSITIVE[entry.ja] and not cl.actor then
 		return T.INTRANSITIVE[entry.ja]
+	end
+	-- 1.9.0: "move the boss to the wall": 動かす, not 動く
+	if #c.objs >= 1 and not vg.passive and entry.ja == "動く" and Animate(c.objs[1]) then
+		return { ja = "動かす", class = "5", particle = "を" }
 	end
 	return entry
 end
@@ -825,7 +901,14 @@ local function AdverbText(adv, cl, form)
 	local ja = adv.ja
 	local w = adv.w
 	if w == "just" then
+		if adv.justOnly then return "ただ" end
+		-- 1.9.2: "if you cant hold it just leave": とりあえず (ちょっと出て would be "step out for a bit")
+		local vb = cl.vg and cl.vg.verb and (cl.vg.verb.base or cl.vg.verb.w)
+		if cl.kind == "imp" and ({ leave = true, go = true, run = true, log = true, port = true, retreat = true, ["fall back"] = true,
+			reset = true, ["log off"] = true, quit = true, ignore = true, ["back off"] = true })[vb or ""] then return "とりあえず" end
 		if cl.kind == "imp" then return "ちょっと" end
+		-- 1.9.0: "let's just go": とりあえず
+		if cl.kind == "lets" then return "とりあえず" end
 		if form.past and not form.mode and not (cl.vg and cl.vg.perfect) then return "さっき" end
 		return "ちょうど"
 	end
@@ -869,6 +952,46 @@ function G.ClauseCore(cl, o)
 	local vg = cl.vg
 	local kind = cl.kind
 	local c = G.Classify(cl)
+	-- 1.9.2: "we are pushing glade at 5", "who is tanking vma tonight": a progressive with a time ahead is a plan (攻めます)
+	if vg.prog and not vg.past and not vg.passive and not vg.perfect and not vg.modal and vg.verb and not cl.subordinate then
+		local ahead = false
+		local AHEAD = { tonight = true, tomorrow = true, later = true, soon = true, ["next week"] = true, ["this weekend"] = true,
+			["tomorrow night"] = true, ["later tonight"] = true, ["next time"] = true, ["next campaign"] = true }
+		-- only a person's plan: "this lag is driving me crazy tonight" stays as it is now
+		local subj = cl.subj
+		local person = (subj and (subj.pron and ({ i = true, we = true, you = true, they = true, he = true, she = true })[subj.pron]
+			or Animate(subj) or ({ who = true, anyone = true, anybody = true, someone = true, somebody = true, everyone = true })[subj.w or ""]))
+			or cl.whSubject
+		local base = vg.verb.base or vg.verb.w
+		if not person or ({ make = true, take = true, drive = true, lag = true, get = true, have = true, feel = true, keep = true })[base or ""] then
+			AHEAD = {}
+		end
+		for _, t in ipairs(c.times) do if AHEAD[t.w or ""] then ahead = true end end
+		for _, t in ipairs(c.timeAdvs) do if AHEAD[t.w or ""] or (t.w == "at_hour" and person) then ahead = true end end
+		for _, pp in ipairs(c.pps) do
+			local npw = pp.np and pp.np.w or ""
+			if person and pp.prep == "at" and pp.np and (tonumber(npw) or (pp.np.count and not pp.np.time and tonumber(pp.np.count))) then
+				local h = tonumber(npw) or tonumber(pp.np.count)
+				if h and h <= 24 then ahead = true end
+			end
+			if person and pp.prep == "in" and pp.np and G.IsTime(pp.np) and pp.np.count then ahead = true end
+		end
+		-- "if he dies again im leaving": the writer's own leaving is a decision (出ます), not 出ています
+		local leaveBase = vg.verb.base or vg.verb.w
+		if cl.subj and (cl.subj.pron == "i" or cl.subj.pron == "we") and ({ leave = true, quit = true, ["log off"] = true, log = true })[leaveBase or ""]
+			and #c.objs <= 1 then
+			ahead = true
+		end
+		if ahead then
+			local nvg = {}
+			for k, v in pairs(vg) do nvg[k] = v end
+			nvg.prog = false
+			local ncl = {}
+			for k, v in pairs(cl) do ncl[k] = v end
+			ncl.vg = nvg
+			cl, vg = ncl, nvg
+		end
+	end
 	local copular = vg.be and not vg.verb
 	local form = G.Form(cl, o)
 	if cl.formOverride then
@@ -984,6 +1107,10 @@ function G.ClauseCore(cl, o)
 			if adv.w == "just" then
 				if kind == "imp" and (cl.let or ({ tell = true, ask = true, message = true, whisper = true, pm = true })[base or ""]) then
 					frontPhrases[#frontPhrases + 1] = "気軽に"
+				elseif kind == "imp" and ({ leave = true, go = true, run = true, log = true, port = true, retreat = true, reset = true,
+					quit = true, ignore = true, ["fall back"] = true, ["log off"] = true, ["back off"] = true })[base or ""] then
+					-- 1.9.2: "just leave": とりあえず出てください
+					frontPhrases[#frontPhrases + 1] = "とりあえず"
 				else
 					frontPhrases[#frontPhrases + 1] = "ちょっと"
 				end
@@ -1010,6 +1137,9 @@ function G.ClauseCore(cl, o)
 			copy.ja = "今までで" .. copy.ja
 			copy.everDone = true
 			c.compNP = copy
+		elseif adv.w == "right now" and kind ~= "imp" and form.mode ~= "request" and form.mode ~= "imperative" then
+			-- 1.9.0: "where are you right now?": 今, not 今すぐ
+			timePhrases[#timePhrases + 1] = "今"
 		else
 			timePhrases[#timePhrases + 1] = adv.ja
 		end
@@ -1046,9 +1176,17 @@ function G.ClauseCore(cl, o)
 	for _, adv in ipairs(vg.advs or {}) do advWords[#advWords + 1] = adv end
 	for _, adv in ipairs(c.advs) do advWords[#advWords + 1] = adv end
 	local filtered = {}
+	-- (named apart from the clause's own "question": shadowing it dropped the か from "who has the emp")
+	local asksYet = kind == "ynq" or kind == "whq" or cl.ynq or cl.wh
 	for _, adv in ipairs(advWords) do
 		if adv.ja == "も" and (adv.w == "too" or adv.w == "also") then
 			alsoSubject = true
+		elseif adv.w == "yet" and asksYet and not form.negative then
+			-- 1.9.0: "did they fix it yet?" asks もう, not まだ
+			local copy = {}
+			for k, v in pairs(adv) do copy[k] = v end
+			copy.ja = "もう"
+			filtered[#filtered + 1] = copy
 		else
 			filtered[#filtered + 1] = adv
 		end
@@ -1219,12 +1357,61 @@ function G.ClauseCore(cl, o)
 			end
 		end
 	end
+	-- 1.9.2: "they are not even fighting": 戦ってすらいません (no object to carry すら)
+	local suraOnVerb = false
+	if form.negative and #objectPhrases == 0 and predicate and (predicate:find("ていません", 1, true) or predicate:find("でいません", 1, true)
+		or predicate:find("ていない", 1, true) or predicate:find("でいない", 1, true)) then
+		for index = #aspectAdv, 1, -1 do
+			if aspectAdv[index].w == "even" then
+				table.remove(aspectAdv, index)
+				suraOnVerb = true
+				break
+			end
+		end
+	end
+	if suraOnVerb then
+		predicate = predicate:gsub("([てで])いな", "%1すらいな", 1):gsub("([てで])いませ", "%1すらいませ", 1)
+	elseif form.negative and #objectPhrases == 0 and predicate and not form.mode and predicate:find("ません", 1, true) then
+		-- "he did not even try": 試しさえしませんでした
+		for index = #aspectAdv, 1, -1 do
+			if aspectAdv[index].w == "even" then
+				local stem, rest = predicate:match("^(.-)ません(.*)$")
+				if stem and stem ~= "" then
+					if entry and entry.class == "s" and stem:sub(-3) == "し" then stem = stem:sub(1, -4) end
+					predicate = stem .. "さえしません" .. rest
+					table.remove(aspectAdv, index)
+				end
+				break
+			end
+		end
+	end
+	-- 1.9.2: "they are just hiding in the tower": ただ隠れているだけです (just = only, not ちょうど)
+	if vg.prog and not form.past and not form.negative and not question and kind ~= "imp" and predicate
+		and not ({ leave = true, go = true, come = true, head = true, log = true, start = true, finish = true, get = true,
+			arrive = true, ["return"] = true, join = true, port = true, wake = true })[base or ""]
+		and (predicate:sub(-12) == "ています" or predicate:sub(-12) == "でいます") then
+		for _, adv in ipairs(aspectAdv) do
+			if adv.w == "just" then
+				adv.justOnly = true
+				predicate = predicate:sub(1, -10) .. "いるだけです"
+				break
+			end
+		end
+	end
 	if attachSura then
 		local lastObj = objectPhrases[#objectPhrases]
 		if lastObj:sub(-3) == "を" or lastObj:sub(-3) == "が" then
 			objectPhrases[#objectPhrases] = lastObj:sub(1, -4) .. "すら"
 		else
 			objectPhrases[#objectPhrases] = lastObj .. "すら"
+		end
+	end
+	-- 1.9.2: "I never said that": 一度も言いませんでした; "pc players never deal with this lag": 決して対処しません
+	if vg.never and not vg.perfect and not vg.modal and not form.mode and kind == "decl" and not o.subordinate and not o.relative then
+		if not form.past then
+			parts[#parts + 1] = "決して"
+		elseif #c.times == 0 and #c.timeAdvs == 0 then
+			parts[#parts + 1] = "一度も"
 		end
 	end
 	for _, adv in ipairs(aspectAdv) do
@@ -1303,6 +1490,18 @@ function G.Copular(ctx, a)
 			elseif category == "place" then a.placePhrases[#a.placePhrases + 1] = text
 			else a.otherPhrases[#a.otherPhrases + 1] = text end
 		end
+	end
+
+	-- 1.9.2: "ic is dead tonight", "zone chat is dead": a place or channel with nobody in it (ガラガラ), not 死んでいる
+	if adj and adj.w == "dead" and not compNP and subj and not Animate(subj) and not (T.userLexicon and T.userLexicon.dead)
+		and ({ ic = true, ["imperial city"] = true, cyro = true, cyrodiil = true, server = true, servers = true, zone = true,
+			chat = true, ["zone chat"] = true, guild = true, campaign = true, camp = true, map = true, pvp = true, bg = true, bgs = true,
+			game = true, eso = true, trader = true, market = true, discord = true, region = true, hub = true, town = true, city = true })[subj.w or ""] then
+		local copy = {}
+		for key, value in pairs(adj) do copy[key] = value end
+		copy.entry = { pos = "a", ja = "ガラガラ", class = "na" }
+		adj = copy
+		c.adj = copy
 	end
 
 	-- "I am free on Saturday": animate subject + "free" means available (空いている), not free of charge (無料)
@@ -1576,8 +1775,10 @@ function G.AdjPredicate(adj, form, style, c, ctx, a)
 	if c.than then
 		than = (ctx and ctx.NPT or function(n) return G.NPText(n, "pp", {}) end)(c.than, "pp") .. "より"
 	end
-	if adj.infl == "comparative" and than == "" then head = "もっと"
+	if adj.infl == "comparative" and than == "" and prefix == "" then head = "もっと"
 	elseif adj.infl == "superlative" then head = "一番" end
+	-- 1.9.0: "a lot better", "way better": ずっといい, not たくさんもっといい
+	if adj.infl == "comparative" and (prefix == "たくさん" or prefix == "たくさんの" or prefix == "はるかに" or prefix == "とても") then prefix = "ずっと" end
 	if adj.fromVerb and entry.stateVerb and not adj.too and not c.inf then
 		return than .. prefix .. head .. G.Pred(entry.stateVerb, form, style)
 	end
@@ -1814,6 +2015,24 @@ function G.MergeChain(cl, o)
 			return { cat = "CL", kind = "imp", vg = innerVG, merged = true, comps = Without({ [gerIndex] = true }, inner.comps),
 				frontAdv = cl.frontAdv, frontPP = cl.frontPP, formOverride = { negative = true, mode = "imperative" } }
 		end
+		-- 1.9.0: "try restarting the game" -> 再起動してみる
+		if frame.te and inner.vg.verb and not inner.vg.neg and not inner.vg.be and not inner.vg.passive then
+			local ie = inner.vg.verb.entry
+			if T.Context and T.Context.ResolveVerbByObject then
+				local innerObj
+				for _, ic in ipairs(inner.comps or {}) do
+					if ic.kind == "np" then innerObj = ic.node break end
+				end
+				ie = T.Context.ResolveVerbByObject(inner.vg.verb.base or inner.vg.verb.w, innerObj, cl.subj) or ie
+			end
+			if ie and ie.class ~= "i" and ie.class ~= "na" then
+				local ja = T.TeForm(ie.ja, ie.class) .. frame[1]
+				return { cat = "CL", kind = cl.kind, subj = cl.subj, vg = Synthetic(ja, frame[2]), merged = true,
+					comps = Without({ [gerIndex] = true }, inner.comps), frontAdv = cl.frontAdv, frontPP = cl.frontPP, implied = cl.implied,
+					wh = cl.wh, whSubject = cl.whSubject, ynq = cl.ynq, causee = cl.causee, let = cl.let, sharedSubject = cl.sharedSubject }
+			end
+		end
+		if frame.te then frame = { "ことを試す", "5" } end
 		if frame.stem then
 			local ie = inner.vg.verb.entry
 			local innerBase = inner.vg.verb.base or inner.vg.verb.w
@@ -1926,6 +2145,7 @@ function G.MergeChain(cl, o)
 				return merged
 			end
 			if ie.class == "i" or ie.class == "na" or inner.vg.neg or inner.vg.be then return nil end
+			if innerBase == "think" and #inner.comps == 0 then ie = { ja = "考える", class = "1" } end
 			local stem = G.CausativeStem(ie.ja, ie.class)
 			if not stem then return nil end
 			local transitive = false
@@ -1935,6 +2155,8 @@ function G.MergeChain(cl, o)
 			copy.verb = { cat = "V", w = base, base = base, entry = { ja = stem .. "る", class = "1", particle = transitive and "を" or "を" }, pref = 0 }
 			local merged = Merged(copy, nil, inner.comps)
 			merged.actorParticle = transitive and "に" or "を"
+			-- 1.9.0: "let me check": 確認させてください, the speaker is understood
+			if base == "let" and cl.kind == "imp" and (controlled.pron == "me" or controlled.pron == "us") then merged.actorDrop = true end
 			return merged
 		elseif base == "have" and bareKind then
 			local ie = inner.vg.verb.entry
@@ -2041,7 +2263,44 @@ function G.MergeChain(cl, o)
 		for _, adv in ipairs(vg.advs or {}) do adverbs[#adverbs + 1] = adv end
 		for _, adv in ipairs(innerVG.advs or {}) do adverbs[#adverbs + 1] = adv end
 		innerVG.advs = adverbs
-		if innerVG.be and not innerVG.verb and mode ~= "want" then return nil end
+		-- 1.9.0: "you need to be careful" -> 慎重にする必要があります, "be faster" -> もっと速くする
+		if innerVG.be and not innerVG.verb and (mode == "need" or mode == "have_to") and not innerVG.neg and not innerVG.modal
+			and #inner.comps == 1 and inner.comps[1].kind == "adj" then
+			local adj = inner.comps[1].node
+			local ae = adj and adj.entry
+			if ae and not adj.list and not adj.too and not adj.enough and (ae.class == "i" or ae.class == "na") and ae.ja then
+				local adv
+				if ae.class == "i" and ae.ja:sub(-3) == "い" then adv = ae.ja:sub(1, -4) .. "く"
+				elseif ae.class == "na" then adv = ae.ja .. "に" end
+				if adv and ae.ja ~= "いい" then
+					local head = (adj.degree or "") .. (adj.infl == "comparative" and "もっと" or "")
+					local syn = Synthetic(head .. adv .. (mode == "need" and "する必要がある" or "しなければならない"), mode == "need" and "5" or "i")
+					return { cat = "CL", kind = cl.kind, subj = cl.subj, vg = syn, merged = true,
+						comps = Without({ [infIndex] = true }), frontAdv = cl.frontAdv, frontPP = cl.frontPP, implied = cl.implied,
+						wh = cl.wh, whSubject = cl.whSubject, ynq = cl.ynq, sharedSubject = cl.sharedSubject }
+				end
+			end
+		end
+		if innerVG.be and not innerVG.verb and mode ~= "want" and mode ~= "need" then return nil end
+		if innerVG.be and not innerVG.verb and mode == "need" then
+			-- "need to be an expert to join us": the relative infinitive would be lost
+			-- "need to be level 50 to do this": これをするには、レベル50である必要があります
+			local otherInf
+			for index, oc in ipairs(comps) do if oc.kind == "inf" and index ~= infIndex then otherInf = index end end
+			for _, ic in ipairs(inner.comps or {}) do
+				if ic.kind == "np" and ic.node and ic.node.rel then return nil end
+			end
+			if otherInf then
+				local purpose = G.InfText(comps[otherInf].node, { style = "plain", subordinate = true, noSubject = true })
+				if not purpose or purpose == "" then return nil end
+				local fAdv = { { ja = purpose .. "には、", aspect = true } }
+				for _, fa in ipairs(cl.frontAdv or {}) do fAdv[#fAdv + 1] = fa end
+				return { cat = "CL", kind = cl.kind, subj = cl.subj, vg = innerVG, merged = true,
+					comps = Without({ [infIndex] = true, [otherInf] = true }, inner.comps), frontAdv = fAdv, frontPP = cl.frontPP,
+					implied = cl.implied, wh = cl.wh, whSubject = cl.whSubject, ynq = cl.ynq, sharedSubject = cl.sharedSubject,
+					formOverride = { mode = "need", past = outerForm.past, negative = outerForm.negative or inner.vg.neg } }
+			end
+		end
 		if (mode == "need" or mode == "have_to") and innerVG.passive and not innerVG.modal and not innerVG.prog and inner.vg.verb then
 			local text = G.InfText(inner, { style = "quote", subordinate = true, noSubject = true })
 			local syn = Synthetic(text .. (mode == "need" and "必要がある" or "なければならない"), mode == "need" and "5" or "i")
@@ -2052,7 +2311,7 @@ function G.MergeChain(cl, o)
 		if (innerVG.modal or innerVG.perfect or innerVG.prog or innerVG.passive) and mode ~= "want" then return nil end
 		local override = { mode = mode, past = outerForm.past, negative = outerForm.negative or inner.vg.neg }
 		if vg.prog and base == "try" then override.mode = "try_progressive" end
-		if innerVG.be and not innerVG.verb then override.mode = "become" end
+		if innerVG.be and not innerVG.verb and mode ~= "need" then override.mode = "become" end
 		if (innerVG.modal or innerVG.passive or innerVG.prog) then return nil end
 		return { cat = "CL", kind = cl.kind, subj = cl.subj, vg = innerVG, merged = true, comps = Without({ [infIndex] = true }, inner.comps),
 			frontAdv = cl.frontAdv, frontPP = cl.frontPP, implied = cl.implied, wh = cl.wh, whSubject = cl.whSubject, ynq = cl.ynq,
@@ -2160,6 +2419,11 @@ function G.HowTo(inf, ctx)
 		ja = "やり"
 	elseif entry.class == "i" or entry.class == "na" then
 		Fail("how to be adjective")
+	elseif entry.class == "s" and #entry.ja > 6 and entry.ja:sub(-6) == "する" then
+		-- 1.9.0: 回復し方 -> 回復の仕方, タンクをし方 -> タンクの仕方
+		local noun = entry.ja:sub(1, -7)
+		if noun:sub(-3) == "を" then noun = noun:sub(1, -4) end
+		ja = noun .. "の仕"
 	else
 		ja = T.Stem(entry.ja, entry.class)
 	end
@@ -2190,6 +2454,11 @@ function G.Verbal(ctx, a)
 	if (base == "tell" or base == "show") and (c.wh or (#objs >= 1 and c.that == nil)) and not (T.userLexicon and T.userLexicon.tell) then
 		entry = { ja = "教える", class = "1", particle = "を" }
 		objectParticle = "を"
+		-- 1.9.2: "you could have told me": the person told takes に (私に教える)
+		if #objs == 1 and not c.wh and objs[1].pron and ({ me = true, us = true, him = true, her = true, them = true, you = true })[objs[1].pron] then
+			entry = { ja = "教える", class = "1", particle = "に" }
+			objectParticle = "に"
+		end
 	end
 
 	-- give me X: Xをください (including time nouns: "give me 30 seconds" -> 30秒ください)
@@ -2260,7 +2529,7 @@ function G.Verbal(ctx, a)
 		and not form.mode and not cl.actor then
 		local subj = cl.subj
 		local takePron = objs[1] and objs[1].pron
-		if objs[1] and not (takePron == "me" or takePron == "us" or takePron == "you" or takePron == "him" or takePron == "her" or takePron == "them") then Fail("take with a person") end
+		if objs[1] and takePron and not (takePron == "me" or takePron == "us" or takePron == "you" or takePron == "him" or takePron == "her" or takePron == "them") then Fail("take with a person") end
 		if subj and not (subj.pron == "it" or (not subj.pron and not Animate(subj))) then Fail("take with a person subject") end
 		local duration = c.takeTime
 		local inf = c.inf
@@ -2274,7 +2543,8 @@ function G.Verbal(ctx, a)
 		end
 		if takePron == "him" then a.otherPhrases[#a.otherPhrases + 1] = "彼には"
 		elseif takePron == "her" then a.otherPhrases[#a.otherPhrases + 1] = "彼女には"
-		elseif takePron == "them" then a.otherPhrases[#a.otherPhrases + 1] = "彼らには" end
+		elseif takePron == "them" then a.otherPhrases[#a.otherPhrases + 1] = "彼らには"
+		elseif objs[1] and not takePron then a.otherPhrases[#a.otherPhrases + 1] = NPT(objs[1]) .. "には" end
 		if inf then
 			a.objectPhrases[#a.objectPhrases + 1] = G.InfText(inf, { style = "attr", subordinate = true, noSubject = true }) .. "のに"
 		end
@@ -2795,6 +3065,23 @@ function G.Utterance(best, opts)
 			local form = G.SUB_FORMS[p.conj]
 			if not form then Fail("subordinator " .. tostring(p.conj)) end
 			local cl = p.clause
+			-- 1.9.2: "start pushing when the wall drops", "when we take the keep we go to ale": one event after
+			-- another, said ahead of a request or a plan, is たら (落ちたら), not とき
+			local habitual = false
+			for _, comp in ipairs(mainClause and mainClause.comps or {}) do
+				if comp.kind == "adv" and comp.node and ({ usually = true, always = true, normally = true, often = true, sometimes = true,
+					never = true, generally = true, typically = true })[comp.node.w or ""] then habitual = true end
+			end
+			for _, adv in ipairs(mainClause and mainClause.vg and mainClause.vg.advs or {}) do
+				if ({ usually = true, always = true, normally = true, often = true, sometimes = true, never = true })[adv.w or ""] then habitual = true end
+			end
+			if p.conj == "when" and not habitual and mainClause and cl.vg and cl.vg.verb and not cl.vg.past and not cl.vg.prog and not cl.vg.neg
+				and not cl.vg.modal and not cl.vg.be and not cl.vg.perfect and not cl.vg.passive
+				and (mainClause.kind == "imp" or mainClause.kind == "lets"
+					or (mainClause.kind == "decl" and mainClause.vg and not mainClause.vg.past and not mainClause.vg.prog
+						and mainClause.subj and (mainClause.subj.pron == "we" or mainClause.subj.pron == "i"))) then
+				form = { style = "cond", after = "、" }
+			end
 			local lead = cl.subj and cl.subj.pron
 			local speakerGroup = { i = true, we = true }
 			local same = (lead ~= nil and (lead == mainPron or (speakerGroup[lead] and speakerGroup[mainPron or ""])))
@@ -2909,7 +3196,12 @@ function G.Utterance(best, opts)
 		if isLast then
 			question = asked or askedBeforeSo
 			if opts.questionMark and not asked and not askedBeforeSo then
-				text = text .. "か"
+				-- "someone res her?": a command asked as a question is a request
+				if text:sub(-15) == "てください" or text:sub(-15) == "でください" then
+					text = text:sub(1, -13) .. "もらえますか"
+				else
+					text = text .. "か"
+				end
 				question = true
 			end
 		end
@@ -2949,6 +3241,10 @@ end
 local function UsesCyrodiilCall(items)
 	local cyro = T.cyrodiilLexicon
 	if not cyro then return false end
+	local wordCount = 0
+	for _, item in ipairs(items) do
+		if item.kind == "word" then wordCount = wordCount + 1 end
+	end
 	for idx, item in ipairs(items) do
 		if item.kind == "word" and item.entry then
 			local nextW = items[idx + 1] and items[idx + 1].kind == "word" and items[idx + 1].w
@@ -2957,13 +3253,17 @@ local function UsesCyrodiilCall(items)
 			else
 			local c = cyro[item.w] or (item.base and cyro[item.base])
 			if c then
-				local function Call(e) return e and (e.pos == "v" or e.pos == "a" or e.pos == "x" or e.pos == "adv") end
+				-- 1.9.2: a Cyrodiil verb ("take", "lose", "camp", "repair") conjugates like any verb, so the
+				-- structural reader takes the line with the Cyrodiil meaning; fixed calls and states stay with the old engine.
+				local function Call(e) return e and (e.pos == "a" or e.pos == "x" or e.pos == "adv" or (e.pos == "v" and wordCount < 4)) end
 				if item.entry == c and Call(c) then return true end
 				for _, alt in pairs(item.entry.alts or {}) do
 					if alt == c and Call(c) then return true end
 				end
 				-- the same word is also in the general dictionary: the Cyrodiil meaning wins only with priority
-				if T.cyrodiilPriority and Call(c) then return true end
+				-- (a fixed call like "flipped" = 奪われました that the line does not use as the call no longer
+				-- keeps a whole sentence away from the structural reader)
+				if T.cyrodiilPriority and Call(c) and not (c.pos == "x" and wordCount >= 4) then return true end
 			end
 			end
 		end
@@ -2998,7 +3298,15 @@ end
 
 -- "thank you so much for helping me": ありがとう with what it is for, said the way a person says it.
 local THANKS_NP = { help = "助けてくれて", hand = "手伝ってくれて", support = "サポートしてくれて", patience = "待ってくれて" }
-local THANKS_INTENSIFIER = { { "so", "much" }, { "a", "lot" }, { "very", "much" }, { "again" }, { "all" } }
+local THANKS_INTENSIFIER = { { "so", "much" }, { "a", "lot" }, { "very", "much" }, { "all" } }
+-- Words that make "it is ..." impersonal: it's late, it's almost midnight, it's raining
+local IMPERSONAL_IT = {
+	late = true, early = true, midnight = true, morning = true, night = true, noon = true, evening = true,
+	afternoon = true, dark = true, cold = true, hot = true, warm = true, sunny = true, raining = true,
+	snowing = true, weekend = true, monday = true, tuesday = true, wednesday = true, thursday = true,
+	friday = true, saturday = true, sunday = true, bedtime = true, ["3am"] = true, ["4am"] = true,
+}
+
 local function ThanksFor(prefix, rest)
 	if #prefix ~= 1 or not prefix[1]:find("ありがとう", 1, true) then return nil end
 	local k, strong = 1, false
@@ -3021,9 +3329,19 @@ local function ThanksFor(prefix, rest)
 		strong = true
 		k = k + matched
 	end
+	-- 1.9.0: "thanks again for ..." -> 改めて; "... the help earlier" -> さっきの
+	local again = false
+	if rest[k] and rest[k].kind == "word" and rest[k].w == "again" then again = true; k = k + 1 end
 	if not (rest[k] and rest[k].kind == "word" and rest[k].w == "for") or not rest[k + 1] then return nil end
 	local remainder = {}
 	for index = k + 1, #rest do remainder[#remainder + 1] = rest[index] end
+	local when = ""
+	local lastItem = remainder[#remainder]
+	local WHEN_BEFORE = { earlier = "さっきの", today = "今日の", yesterday = "昨日の", tonight = "今夜の", ["last night"] = "昨夜の" }
+	if #remainder >= 2 and lastItem.kind == "word" and WHEN_BEFORE[lastItem.w] then
+		when = WHEN_BEFORE[lastItem.w]
+		remainder[#remainder] = nil
+	end
 	local parser = S.NewParser(remainder)
 	local body
 	for _, g in ipairs(parser:Gerund(1)) do
@@ -3050,7 +3368,18 @@ local function ThanksFor(prefix, rest)
 		end
 	end
 	if not body or body == "" then return nil end
-	return (strong and "本当に" or "") .. body .. thanks
+	if when ~= "" and body:sub(-9) == "くれて" then
+		-- さっきは助けてくれて (a clause), さっきの周回 (a noun)
+		when = when:sub(1, -4) .. "は"
+	end
+	local lead = (strong and "本当に" or "") .. (again and "改めて" or "")
+	-- "thanks everyone for the run": 皆さん、周回ありがとう
+	for _, who in ipairs({ "皆さん", "みんな" }) do
+		if thanks:sub(1, #who) == who then
+			return who .. "、" .. lead .. when .. body .. thanks:sub(#who + 1)
+		end
+	end
+	return lead .. when .. body .. thanks
 end
 
 -- "sorry for pulling the boss early": 早くボスを釣ってごめんなさい
@@ -3116,6 +3445,54 @@ function S.Translate(items, stats, questionMark, keepSubject, isLast)
 			end
 		end
 		rest = kept
+	end
+	-- 1.9.0: "what level do you need to be for vet dungeons": "need to be for" is "need for"
+	do
+		local kept, index = {}, 1
+		while index <= #rest do
+			local item = rest[index]
+			local a, b, c = rest[index + 1], rest[index + 2], rest[index + 3]
+			kept[#kept + 1] = item
+			if item.kind == "word" and (item.base == "need" or item.w == "need") and a and a.kind == "word" and a.w == "to"
+				and b and b.kind == "word" and b.w == "be" and c and c.kind == "word" and c.w == "for" then
+				index = index + 3
+			else
+				index = index + 1
+			end
+		end
+		rest = kept
+	end
+	-- 1.9.0: "how much are you selling it for?": the price, いくらで
+	local priceFor = false
+	if rest[1] and rest[1].kind == "word" and rest[1].w == "how much" and #rest >= 4 and rest[#rest].kind == "word" and rest[#rest].w == "for" then
+		local kept = {}
+		for index = 1, #rest - 1 do kept[#kept + 1] = rest[index] end
+		rest = kept
+		priceFor = true
+	end
+	-- 1.9.0: "which zone should I go to next?": the stranded preposition goes in front of the
+	-- question phrase ("to which zone should I go next"), which the reader already knows.
+	do
+		local first, second = rest[1], rest[2]
+		if first and first.kind == "word" and (first.w == "which" or first.w == "what") and second and second.kind == "word"
+			and second.entry and second.entry.pos == "n" and #rest >= 5 then
+			local last = #rest
+			local TRAIL = { next = true, now = true, today = true, first = true, tonight = true, later = true, tomorrow = true }
+			while last > 3 and rest[last].kind == "word" and TRAIL[rest[last].w] do last = last - 1 end
+			local prep = rest[last]
+			local STRANDED = { to = true, into = true, from = true, with = true, at = true, ["in"] = true }
+			local BE = { am = true, is = true, are = true, was = true, were = true }
+			local third = rest[3]
+			-- "which guild are you in?": be + place, the older reading says いますか
+			local beOnly = third and third.kind == "word" and BE[third.w] and last <= 5
+			if prep and prep.kind == "word" and STRANDED[prep.w] and not beOnly then
+				local moved = { prep }
+				for index = 1, #rest do
+					if index ~= last then moved[#moved + 1] = rest[index] end
+				end
+				rest = moved
+			end
+		end
 	end
 	-- "fifty thousand", "twenty five": one number
 	do
@@ -3215,6 +3592,52 @@ function S.Translate(items, stats, questionMark, keepSubject, isLast)
 	pieces[#pieces + 1] = text
 	if #suffix > 0 then pieces[#pieces + 1] = table.concat(suffix, "、") end
 	local joined = T.Join(pieces, "、")
+	-- 1.9.0: "it's almost midnight here", "it is late": the dummy it says nothing
+	if rest[1] and rest[1].kind == "word" and rest[1].w == "it" and rest[2] and rest[2].kind == "word" and L.BE[rest[2].w] then
+		local key
+		for k = 3, #rest do
+			if rest[k].kind == "word" and IMPERSONAL_IT[rest[k].w] then key = rest[k].w break end
+		end
+		if key and joined:find("それは", 1, true) then
+			joined = joined:gsub("それは", "", 1):gsub("ほとんど", "もうすぐ", 1)
+		end
+	end
+	-- "can't wait for the update": 待ちきれません, not 待てません
+	for _, item in ipairs(rest) do
+		if item.kind == "word" and (item.w == "wait for" or item.w == "wait") then
+			joined = joined:gsub("を待てません", "が待ちきれません")
+			break
+		end
+	end
+	-- "what does X mean": Xはどういう意味ですか, not 何を意味しますか
+	joined = joined:gsub("何を意味しますか", "どういう意味ですか"):gsub("何を意味していますか", "どういう意味ですか")
+	-- 1.9.0: "I'll heal then": じゃあ, not それから
+	if rest[#rest] and rest[#rest].kind == "word" and rest[#rest].w == "then" and #rest >= 3 and joined:sub(1, 12) == "それから" then
+		joined = "じゃあ" .. joined:sub(13)
+	end
+	-- "a lot better", "a bit better": one degree word is enough
+	joined = joined:gsub("たくさんもっと", "ずっと"):gsub("少しもっと", "少し"):gsub("ちょっともっと", "ちょっと")
+	if priceFor then
+		joined = joined:gsub("いくらを", "いくらで", 1)
+		if joined:sub(1, 9) == "いくら" and joined:sub(10, 12) ~= "で" then joined = "いくらで" .. joined:sub(10) end
+	end
+	-- 1.9.0: "that boss hits really hard": the hits hurt, nobody works hard
+	if joined:find("すごく強く叩", 1, true) then
+		joined = joined:gsub("すごく強く叩きます", "攻撃がすごく痛いです"):gsub("すごく強く叩いています", "攻撃がすごく痛いです")
+			:gsub("すごく強く叩きました", "攻撃がすごく痛かったです")
+	end
+	-- "trying so hard", "try harder": 頑張る
+	if joined:find("強く試し", 1, true) or joined:find("一生懸命試し", 1, true) then
+		local TRY = { { "試しています", "頑張っています" }, { "試しました", "頑張りました" }, { "試します", "頑張ります" },
+			{ "試してください", "頑張ってください" } }
+		for _, pair in ipairs(TRY) do
+			joined = joined:gsub("すごく強く" .. pair[1], "すごく" .. pair[2]):gsub("一生懸命" .. pair[1], pair[2])
+		end
+	end
+	if joined:find("一生懸命叩", 1, true) then
+		joined = joined:gsub("一生懸命叩きます", "攻撃が痛いです"):gsub("一生懸命叩いています", "攻撃が痛いです")
+			:gsub("一生懸命叩きました", "攻撃が痛かったです")
+	end
 	CountWords(items, stats)
 	return joined, result.question
 end

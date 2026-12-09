@@ -414,6 +414,93 @@ function EventLog:OnHistoryCaughtUp()
         self.dirty = false
         GT.Report:RefreshIfShown()
     end
+    self:StartGapCheck()
+end
+
+-- True when the log already holds this event (Core/History.lua: an event the gap check added
+-- earlier isn't counted a second time by Bank alerts or hoppers when LibHistoire sends it later).
+function EventLog:Has(guildId, category, eventId)
+    if category ~= GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM and category ~= GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY
+        and category ~= GUILD_HISTORY_EVENT_CATEGORY_ROSTER then return false end
+    return self.seen ~= nil and self.seen[SeenKey(guildId, GroupOfCategory(category), eventId)] == true
+end
+
+-- Gap check (2026.12.09.01, Albert) --------------------------------------------
+
+-- When LibHistoire resets a category ("Could not find managed range"), it starts again from the
+-- newest piece of history and never hands over the piece before it, so those events never reach
+-- the log (Dec 8: 52 minutes of bank withdrawals). The game itself still has them. This reads
+-- the game's own saved guild history (no server requests) for the guilds that get alerts and
+-- adds what the log is missing: the whole keep period once every category is caught up after
+-- login, then the last two days every ten minutes.
+local GAP_CHECK_MS = 10 * 60 * 1000
+local GAP_RECENT_S = 2 * 86400
+
+function EventLog:StartGapCheck()
+    if self.gapCheckStarted then return end
+    for _, category in ipairs(self:GetHistoryCategories()) do
+        if not GT.History:IsCaughtUp(category) then return end
+    end
+    self.gapCheckStarted = true
+    self.gapSkip = {}   -- this session: events the log doesn't keep (kiosk bids...), so they aren't looked at again
+    zo_callLater(function() self:GapCheck(self.sv.keepDays * 86400) end, 2000)
+    -- (GapCheck never reads further back than the oldest event the log still keeps once it is
+    -- full, so events the size limit dropped don't come back at every login.)
+    EVENT_MANAGER:RegisterForUpdate(GT.name .. "_GapCheck", GAP_CHECK_MS, function() self:GapCheck(GAP_RECENT_S) end)
+end
+
+-- Adds the events of one guild and category from `seconds` ago up to now that the log lacks.
+function EventLog:FillFromGame(guildId, category, seconds)
+    local group, added = GroupOfCategory(category), 0
+    local function Skip(eventId)
+        local key = SeenKey(guildId, group, eventId)
+        return self.seen[key] or self.gapSkip[key]
+    end
+    GT.History.ForEachGameEvent(guildId, category, seconds, Skip, function(info)
+        local before = #self.entries
+        self:OnHistoryEvent(guildId, category, info)
+        if #self.entries > before then
+            added = added + 1
+        else
+            self.gapSkip[SeenKey(guildId, group, info.eventId)] = true
+        end
+    end)
+    return added
+end
+
+function EventLog:GapCheck(seconds)
+    -- 2026.12.09.06: a full log (maxEntries) drops its oldest events; reading those back from the
+    -- game would add them again at every login.
+    if #self.entries >= self.sv.maxEntries then
+        local oldest
+        for _, e in ipairs(self.entries) do
+            if not oldest or e.ts < oldest then oldest = e.ts end
+        end
+        if oldest then seconds = math.min(seconds, GetTimeStamp() - oldest) end
+    end
+    local added = 0
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        if GT:IsAlertGuild(guildId) then
+            for _, category in ipairs(self:GetHistoryCategories()) do
+                added = added + self:FillFromGame(guildId, category, seconds)
+            end
+        end
+    end
+    if added == 0 then return end
+    self.dirty = false
+    -- Bank alerts and hoppers are worked out again from the log, as Rescan does: actions you
+    -- already took are kept, and nothing automatic happens for these older events. An alert they
+    -- make for the current period pops up as usual (2026.12.09.03).
+    local bank, hoppers = GT:GetModule("bank"), GT:GetModule("hoppers")
+    if bank and bank.sv then
+        local oldCases = bank.sv.cases
+        bank:RebuildFromLog(self.entries)
+        if bank.sv.enabled then bank:AlertUncovered(oldCases) end   -- 2026.12.09.03: today's new alerts pop up
+    end
+    if hoppers and hoppers.sv then hoppers:RebuildFromLog(self.entries) end
+    U.Print("History gap check: %d %s LibHistoire skipped %s added from the game's own guild history.", added,
+        added == 1 and "event" or "events", added == 1 and "was" or "were")
+    GT.Report:RefreshIfShown()
 end
 
 -- Report tab -----------------------------------------------------------------

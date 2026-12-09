@@ -71,19 +71,22 @@ end
 -- GetAllUnitAttributeVisualizerEffectInfo(tag) = groups of six: visual, stat, attribute, power type, value, max) --
 -- read the way LuiExtended's unit frames do (UnitAttributeVisuals/PowerShield.lua: ATTRIBUTE_VISUAL_POWER_SHIELDING,
 -- ATTRIBUTE_VISUAL_TRAUMA, ATTRIBUTE_VISUAL_NO_HEALING on STAT_MITIGATION / ATTRIBUTE_HEALTH /
--- COMBAT_MECHANIC_FLAGS_HEALTH). Returns shield, trauma (amounts of health) and whether healing is blocked.
+-- COMBAT_MECHANIC_FLAGS_HEALTH). Returns shield, trauma (amounts of health), whether healing is blocked and whether the
+-- unit is invulnerable: ATTRIBUTE_VISUAL_UNWAVERING_POWER on its health, what the game's own bars show as the
+-- "unwavering" overlay (esoui ingame/unitattributevisualizer/modules/unwavering.lua, same stat / attribute / power type).
 function R.HealthVisuals(tag)
     local r = { GetAllUnitAttributeVisualizerEffectInfo(tag) }
-    local shield, trauma, noHeal = 0, 0, false
+    local shield, trauma, noHeal, invulnerable = 0, 0, false, false
     for i = 1, #r - 5, 6 do
         if r[i + 1] == STAT_MITIGATION and r[i + 2] == ATTRIBUTE_HEALTH and r[i + 3] == COMBAT_MECHANIC_FLAGS_HEALTH then
             local visual, value = r[i], tonumber(r[i + 4]) or 0
             if visual == ATTRIBUTE_VISUAL_POWER_SHIELDING then shield = shield + math.max(0, value)
             elseif visual == ATTRIBUTE_VISUAL_TRAUMA then trauma = trauma + math.max(0, value)
-            elseif visual == ATTRIBUTE_VISUAL_NO_HEALING then noHeal = noHeal or value > 0 end
+            elseif visual == ATTRIBUTE_VISUAL_NO_HEALING then noHeal = noHeal or value > 0
+            elseif visual == ATTRIBUTE_VISUAL_UNWAVERING_POWER then invulnerable = invulnerable or value > 0 end
         end
     end
-    return shield, trauma, noHeal
+    return shield, trauma, noHeal, invulnerable
 end
 
 -- The changes are listened to only while a health bar shows them (Engine.Rebuild): an update right away instead of at

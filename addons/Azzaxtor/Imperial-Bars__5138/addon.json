@@ -18,8 +18,9 @@
     "ImperialBars"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5138/",
-  "fingerprint": "0bf4b9025577e62c7fbdabbbef11bce2a9070b733de6e5e25046f366990fd97d",
+  "fingerprint": "8019f007683e6a84f416c7f97df7c41e4124fb9647ab9396e45e1267a3e71ccc",
   "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19195.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw18973.jpg"
   ],
   "platform": "pc",
@@ -28,11 +29,11 @@
   "source_id": "5138",
   "source_url": "https://www.esoui.com/downloads/info5138-ImperialBars.html",
   "stats": {
-    "downloads": 32,
+    "downloads": 73,
     "favorites": 0,
-    "monthly_downloads": 12
+    "monthly_downloads": 71
   },
   "title": "Imperial Bars",
-  "updated_at": 1796051861000,
-  "version": "1.5.3"
+  "updated_at": 1796748479000,
+  "version": "1.6.0"
 }

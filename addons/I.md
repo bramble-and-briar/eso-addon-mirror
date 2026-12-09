@@ -33,19 +33,20 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Immersive Rumors](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fadosch/Immersive-Rumors__4901) | Fadosch | PC / Mac | 1.0.1 |
 | [immersiveMusic](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Edricson/immersiveMusic__4948) | Edricson | PC / Mac | 2.0.1 |
 | [Immersives Reiten](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Torfason/Immersives-Reiten__4843) | Torfason | PC / Mac | 2.0.0 |
-| [Imperial Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Bars__5138) | Azzaxtor | PC / Mac | 1.5.3 |
-| [Imperial Boss Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Boss-Timer__5140) | Azzaxtor | PC / Mac | 1.1.1 |
-| [Imperial Chat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Chat__5142) | Azzaxtor | PC / Mac | 1.0.0 |
+| [Imperial Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Bars__5138) | Azzaxtor | PC / Mac | 1.6.0 |
+| [Imperial Boss Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Boss-Timer__5140) | Azzaxtor | PC / Mac | 1.1.2 |
+| [Imperial Chat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Chat__5142) | Azzaxtor | PC / Mac | 1.0.1 |
 | [Imperial City Boss Timers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ParanoidGaming/Imperial-City-Boss-Timers__6684c311-afc5-48de-8ced-f86edbe863f1) | ParanoidGaming | Console | — |
 | [Imperial City Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Imperial-City-Helper__3306) | kawamonkey | PC / Mac | 1.1.1 |
 | [Imperial City Hunter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drako-Ei/Imperial-City-Hunter__2320) | Drako-Ei | PC / Mac | 1.4 |
 | [Imperial City Next Boss](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/laurj787/Imperial-City-Next-Boss__3641) | laurj787 | PC / Mac | 1.4 |
 | [Imperial City Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/quentinlamamy/Imperial-City-Tracker__1467) | quentinlamamy | PC / Mac | 1.0 |
-| [Imperial Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Group-Frames__5144) | Azzaxtor | PC / Mac | 1.0.0 |
-| [Imperial Minimap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Minimap__5139) | Azzaxtor | PC / Mac | 1.4.2 |
-| [Imperial Price](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Price__5143) | Azzaxtor | PC / Mac | 1.0.0 |
-| [Imperial Settings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Settings__5145) | Azzaxtor | PC / Mac | 1.0.0 |
-| [Imperial Skill Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Skill-Timer__5141) | Azzaxtor | PC / Mac | 1.2.6 |
+| [Imperial Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Group-Frames__5144) | Azzaxtor | PC / Mac | 1.0.1 |
+| [Imperial Minimap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Minimap__5139) | Azzaxtor | PC / Mac | 1.4.3 |
+| [Imperial Price](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Price__5143) | Azzaxtor | PC / Mac | 1.0.1 |
+| [Imperial Settings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Settings__5145) | Azzaxtor | PC / Mac | 1.0.1 |
+| [Imperial Skill Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-Skill-Timer__5141) | Azzaxtor | PC / Mac | 1.3.0 |
+| [Imperial UI Suite](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Azzaxtor/Imperial-UI-Suite__5190) | Azzaxtor | PC / Mac | 1.0.0 |
 | [ImperialCartographer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/imPDA/ImperialCartographer__4112) | imPDA | PC / Mac | v22 |
 | [Imperialization](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Randactyl/Imperialization__550) | Randactyl | PC / Mac | 2.5.1.0 |
 | [Impified UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/imPDA/Impified-UI__4141) | imPDA | PC / Mac | 2 |
@@ -57,7 +58,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Improved Attribute Bars and Target Frame](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Improved-Attribute-Bars-and-Target-Frame__4884) | code65536 | PC / Mac | 1.3.0 |
 | [Improved Companion Rapport Information](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Improved-Companion-Rapport-Information__3103) | code65536 | PC / Mac | 1.0.0 |
 | [Improved Death Recap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Solinur/Improved-Death-Recap__1319) | Solinur | PC / Mac | 1.0.2 |
-| [Improved Death Recap: Vanilla UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Improved-Death-Recap-Vanilla-UI__5097) | Schrodi | PC / Mac | 3.1.1 |
+| [Improved Death Recap: Vanilla UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Improved-Death-Recap-Vanilla-UI__5097) | Schrodi | PC / Mac | 3.1.2 |
 | [Improved Golden Pursuit Filters](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Improved-Golden-Pursuit-Filters__4005) | MrPikPik | PC / Mac | 1.6.0 |
 | [Improved Item Set Collection Filters](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Improved-Item-Set-Collection-Filters__3402) | MrPikPik | PC / Mac | 1.1.1 |
 | [Improved Night Market HUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Improved-Night-Market-HUD__b344faa0-0b93-431e-ae22-befcaaa36333) | code65536 | Console | — |

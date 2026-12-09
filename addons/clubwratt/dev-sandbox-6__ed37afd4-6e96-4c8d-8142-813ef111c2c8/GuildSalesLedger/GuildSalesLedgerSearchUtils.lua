@@ -252,14 +252,36 @@ end
 ---@param now integer seconds since 1970
 ---@param passes (fun(item: integer): boolean)|nil whether an item of the scan passes the search's other filters; nil: nothing is called gone
 ---@param t0 integer|nil the scan's t0 where it is in the packed form (StoreUtils.EachSale)
+---@param endSlack integer|nil where given, a row answers a listing only if their ends lie within this many seconds of each
+---other (`row.expiry`): a scan's top-up (ScanActions), whose rows are a scan's own listings, each with its end, so a new
+---stack of a seller's alike in all but its end to an older one is told apart from it (GoneUtils.TOLERANCE_S, the hour
+---the comparison of two scans allows). nil: the end is not asked, as for a search
 ---@return table[] gone { item, stack, price, expiry, seller } of the listings that should be among the results and are not
 ---@return integer stayed listings of the scan that are among the results
-function SearchUtils.Compare(blocks, rowsByItem, cover, spec, now, passes, t0)
+function SearchUtils.Compare(blocks, rowsByItem, cover, spec, now, passes, t0, endSlack)
     local gone, stayed = {}, 0
     local judging = cover ~= nil and passes ~= nil
     local function Each(item, stack, price, expiry, seller)
         local rows = rowsByItem[item]
-        if rows then
+        if rows and endSlack then
+            -- The row nearest its end, as the comparison of two scans takes it (GoneUtils.Compare; review N1: the first
+            -- within the slack could take a listing alike but for its end).
+            local best, bestApart = nil, nil
+            for index = 1, #rows do
+                local row = rows[index]
+                if not row.used and row.stack == stack and row.price == price and row.seller == seller then
+                    local apart = math.abs((row.expiry or 0) - expiry)
+                    if apart <= endSlack and (not bestApart or apart < bestApart) then
+                        best, bestApart = row, apart
+                    end
+                end
+            end
+            if best then
+                best.used, best.known = true, true
+                stayed = stayed + 1
+                return
+            end
+        elseif rows then
             for index = 1, #rows do
                 local row = rows[index]
                 if not row.used and row.stack == stack and row.price == price and row.seller == seller then
@@ -280,3 +302,8 @@ function SearchUtils.Compare(blocks, rowsByItem, cover, spec, now, passes, t0)
 end
 
 GSL.SearchUtils = SearchUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("SearchUtils")
+end

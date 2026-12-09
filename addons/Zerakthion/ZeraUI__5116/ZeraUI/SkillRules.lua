@@ -253,11 +253,23 @@ R.ultPassives={
 
 -- Explicit rendering semantics are independent of the global stack threshold.
 R.noStackGlow={}
--- Bolt Escape / Streak / Ball of Lightning: their stacks are a cost penalty,
--- nothing to proc, so three or more never light the golden loop.
-for _,id in ipairs({23234,23236,23277}) do R.noStackGlow[id]=true end
+-- Cost penalties (Bolt Escape / Mist Form), toggle ramps (Blood Frenzy),
+-- Blood Hunger, Crux generators (Runeblades / Runemend), healer Crux beam
+-- (Remedy Cascade), Leeching Strikes, and Chaotic Whirlwind never light the
+-- stack golden loop or turn their stack badge gold.
+for _,id in ipairs({23234,23236,23277,32986,38963}) do R.noStackGlow[id]=true end
 for _,id in ipairs({58405,58798,58742,58864,61902,61907,61919,61930,61927,61932,
-    185794,188658,185803,188787,182977,188780}) do R.noStackGlow[id]=true end
+    132141,134160,135841,36908,28591,38891,38861,
+    185794,188658,185803,188787,182977,188780,
+    183261,198282,186189,198288,186191,198292,
+    183537,198309,186193,198330,186200,198537,238482}) do R.noStackGlow[id]=true end
+-- Timed DoTs, buffs, HoTs and shields whose stacks are duration/recovery/passive
+-- counters rather than a "fire now!" proc: suppress stack golden loop & gold
+-- badge, while KEEPING the normal expiry golden loop near expiration.
+R.noStackLoop={}
+for _,id in ipairs({38745,39105,137184,38965,38802,40060,99781,
+    103483,103571,103623,103503,103706,103710,
+    183447,198563,186207,198564,186209,198567}) do R.noStackLoop[id]=true end
 -- Explicit golden-loop thresholds; Focus variants light up whenever their
 -- spectral bow proc can be fired (4 stacks for Relentless Focus, 5 for
 -- Grim Focus and Merciless Resolve).
@@ -311,3 +323,20 @@ end
 -- Actual Blood Hunger meter; no native counter from a different skill.
 effects({[58405]=267744,[58798]=267744})
 effect(117805,117805)
+
+-- Necromancer Siphon corpse golden loop & off-bar summon corpse bridge.
+-- Corpse lifetimes match ESO Update 5.3.4+ (6 s Blastbones/Sacrifice, 10 s Skeletal/Spirit).
+R.skullSlots={[117624]=true,[123699]=true,[123704]=true,[117637]=true,[123718]=true,[123719]=true}
+R.skullCorpseCast={[123704]=true,[123719]=true}
+R.corpseSummons={
+    [114860]=6000,[117330]=6000,[117690]=6000,[117693]=6000, -- Sacrificial Bones / Blighted Blastbones
+    [114317]=10000,[118680]=10000,[118726]=10000, -- Skeletal Mage / Archer / Arcanist
+    [115710]=10000,[118912]=10000,[118840]=10000, -- Spirit Mender / Guardian / Intensive Mender
+}
+R.corpseSummonCombatOnly={[114860]=true,[117330]=true,[115710]=true,[118912]=true,[118840]=true}
+R.boneArmorCorpse={[115206]=true,[118237]=true,[118244]=true} -- Living Corpse on cast in combat (10 s CD)
+R.corpseConsumers={
+    [115252]=true,[117805]=true,[117850]=true,[117854]=true, -- Boneyard / Unnerving / Avid
+    [115315]=true,[118017]=true,[118809]=true, -- Life amid Death / Renewing / Enduring Undeath
+    [115410]=true,[118367]=true,[118379]=true, -- Reanimate / Renewing Animation / Animate Blastbones
+}

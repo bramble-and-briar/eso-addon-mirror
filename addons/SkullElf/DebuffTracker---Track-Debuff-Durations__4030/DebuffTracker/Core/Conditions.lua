@@ -60,6 +60,7 @@ local function Prop(prop, s, now, ctx)
     elseif prop == "shield" then return s.shield or 0
     elseif prop == "trauma" then return s.trauma or 0
     elseif prop == "noHeal" then return s.noHeal == true
+    elseif prop == "invulnerable" then return s.invulnerable == true
     elseif prop == "inCombat" then
         -- a combat-state entry knows it exactly (no grace); otherwise the tracker's combat state
         if s.inCombat ~= nil then return s.inCombat end

@@ -92,7 +92,16 @@ local function Initialize()
         end
     end
     if #d.initErrors == 0 then
+        -- Where the add-on pool goes (MemoryActions): the trace begun, the code line written. A module of its own that
+        -- nothing else needs: without its file the add-on runs on.
+        if GSL.Memory then
+            GSL.SafeCall("MemoryInitialize", GSL.Memory.Initialize)
+        end
         GSL.SafeCall("StoreInitialize", GSL.Store.Initialize)
+        -- The maintained Market store, read from the saved variables and its line written (MarketStoreActions).
+        if GSL.MarketStore then
+            GSL.MarketStore.Call("Initialize", GSL.MarketStore.Initialize)
+        end
         -- The journal of the player's own trades, begun (and salvaged into) where there is none: before the capture,
         -- since a single sale folded loses the flag that says it was his (TradesActions).
         GSL.SafeCall("TradesInitialize", GSL.Trades.Initialize)
@@ -110,7 +119,7 @@ local function Initialize()
         -- The ways into the Market from the game's own screens (2026-12-06), each a module of its
         -- own and none of them needed by the rest: one that did not load is said in the log, and
         -- the add-on runs on without it.
-        for _, part in ipairs({ { "Menu", "market menu" }, { "Handoff", "handoff" }, { "Lookup", "lookup" }, { "Shortlist", "shortlist" }, { "Buy", "buy" } }) do
+        for _, part in ipairs({ { "Menu", "market menu" }, { "Handoff", "handoff" }, { "Lookup", "lookup" }, { "Shortlist", "shortlist" }, { "Buy", "buy" }, { "Dialogs", "dialogs" } }) do
             local module = GSL[part[1]]
             if type(module) == "table" and type(module.Initialize) == "function" then
                 GSL.SafeCall(part[1] .. "Initialize", module.Initialize)
@@ -118,11 +127,27 @@ local function Initialize()
                 GSL.Log("%s: not set up: its file did not load", part[2])
             end
         end
-        local sales, items, bytes = GSL.Store.Totals()
-        local scans, listings, scanBytes = GSL.Scan.Totals()
+        local sales, items, bytes, blocks = GSL.Store.Totals()
+        local scans, listings, scanBytes, scanStrings = GSL.Scan.Totals()
         GSL.Log("loaded v%s on %s: %d sale(s) of %d item(s) kept, about %.2f MB; %d trader scan(s) with %d listing(s), about %.2f MB; %s; listing: %s; deals: %s; scan: %s; %s; %s", GSL.version,
             GSL.Store.WorldName(), sales, items, bytes / (1024 * 1024), scans, listings, scanBytes / (1024 * 1024),
             GSL.Tooltip.StateText(), GSL.Listing.StateText(), GSL.Deals.StateText(), GSL.Scan.StateText(), GSL.Listed.StateText(), GSL.MemText())
+        -- The saved figures for the save line (gsl-save A3; LookupActions, Lookup.SavedAtLoad): these, the Market store's
+        -- (its load line's) and the gone records' (Gone.Totals), read once here; the add-on manager's disk figures.
+        if GSL.Lookup and type(GSL.Lookup.SavedAtLoad) == "function" then
+            GSL.SafeCall("LookupSavedAtLoad", function()
+                local _records, goneBytes, _cmp, _traders, _lines, goneStrings = GSL.Gone.Totals()
+                local store = GSL.MarketStore and GSL.MarketStore.loadedText
+                local getManager = rawget(_G, "GetAddOnManager")
+                local okManager, manager = pcall(getManager or tostring)
+                GSL.Lookup.SavedAtLoad({
+                    sales = { bytes, items + (blocks or 0) },
+                    scans = { scanBytes, scanStrings },
+                    store = type(store) == "table" and { store.bytes, store.strings } or nil,
+                    gone = { goneBytes, goneStrings },
+                }, type(getManager) == "function" and okManager and manager or nil)
+            end)
+        end
         -- What the game said of items in earlier UI loads (AnswersActions): looked at here once, so a store
         -- of another version, of the form or of the game, is dropped at load and said.
         GSL.SafeCall("AnswersState", function() GSL.Log("answers: %s", GSL.Answers.StateText()) end)
@@ -194,19 +219,32 @@ local function UiGoes()
             Query.marketPoolHighestMb and string.format("%.2f MB", Query.marketPoolHighestMb) or "none read", Query.LabelsText())
     end
     GSL.Log("the UI goes (player deactivated): %s, scene %s; %s", GSL.MemText(), sceneName, opening)
+    -- (The maintained Market store's marks saved as the game writes the saved variables, and the session's rise.)
+    if GSL.MarketStore then
+        GSL.MarketStore.Call("UiGoes", GSL.MarketStore.UiGoes)
+    end
     -- (And what the add-on's own jobs changed the pool by inside their steps over this UI load: gsl-memfirst.)
     local own = Query and Query.OwnPoolText and Query.OwnPoolText()
     if own then
         GSL.Log("memory as the UI goes: the add-on's jobs inside their own steps since the UI loaded: %s", own)
+    end
+    -- (And the trace's last stretch and the UI load by door: MemoryActions.)
+    if GSL.Memory then
+        GSL.SafeCall("MemoryUiGoes", GSL.Memory.UiGoes)
     end
 end
 if rawget(_G, "EVENT_PLAYER_DEACTIVATED") then
     EVENT_MANAGER:RegisterForEvent(GSL.name .. "_UiGoes", EVENT_PLAYER_DEACTIVATED, GSL.Guard("UiGoes", UiGoes))
 end
 
-EVENT_MANAGER:RegisterForEvent(GSL.name .. "_Loaded", EVENT_ADD_ON_LOADED, function(_event, addonName)
+EVENT_MANAGER:RegisterForEvent(GSL.name .. "_Loaded", EVENT_ADD_ON_LOADED, GSL.Metered("Loaded", function(_event, addonName)
     if addonName == GSL.name then
         EVENT_MANAGER:UnregisterForEvent(GSL.name .. "_Loaded", EVENT_ADD_ON_LOADED)
         Initialize()
     end
-end)
+end))
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("Main")
+end

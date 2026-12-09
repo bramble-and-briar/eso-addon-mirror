@@ -1,0 +1,40 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/flyingparchment/LFTamrielMap-ColourWash__5193",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "flyingparchment",
+  "canonical_id": "esoui:5193",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5193",
+  "deleted": false,
+  "directories": [
+    "LFTamrielMap-ColourWash"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5193/",
+  "fingerprint": "e2f6d008e95e780f5c4ddc4a970c5dc6879c0e5717a1b5306da66502bdf9d3ee",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19220.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19222.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19221.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5193",
+  "source_url": "https://www.esoui.com/downloads/info5193-LFTamrielMap-ColourWash.html",
+  "stats": {
+    "downloads": 4,
+    "favorites": 1,
+    "monthly_downloads": 0
+  },
+  "title": "LFTamrielMap-ColourWash",
+  "updated_at": 1796801027000,
+  "version": "0.1.8"
+}

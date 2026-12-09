@@ -160,9 +160,10 @@ ZO_CreateStringId("SI_NC_TAB_12",                    "12. Фреймы груп�
 ZO_CreateStringId("SI_NC_TAB_13",                    "13. Спутники (Компаньоны)")
 ZO_CreateStringId("SI_NC_TAB_14",                    "14. Миникарта")
 ZO_CreateStringId("SI_NC_TAB_15",                    "15. Камера")
+ZO_CreateStringId("SI_NC_TAB_16",                    "16. Таунт таймер")
 
 -- =========================================================
--- НАСТРОЙКИ ПО ВКЛАДКАМ (1..15)
+-- НАСТРОЙКИ ПО ВКЛАДКАМ (1..16)
 -- =========================================================
 
 -- ВКЛАДКА 1: Группа и FollowMe
@@ -779,3 +780,15 @@ ZO_CreateStringId("SI_BINDING_NAME_NC_CLEAN_SCREEN_CAM_RIGHT",  "Камера: �
 ZO_CreateStringId("SI_NC_CLEAN_SCREEN_ON",           "Режим скриншота включен")
 ZO_CreateStringId("SI_NC_CLEAN_SCREEN_OFF",          "Режим скриншота выключен")
 
+-- Таймер таунта
+ZO_CreateStringId("SI_NC_LAM_HDR_TAUNT", "Таймер таунта (у прицела)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_ENABLE", "Включить таймер таунта [требуется /reloadui]")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_SIZE", "Размер цифры")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_OFF_X", "Смещение по горизонтали (X)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_OFF_Y", "Смещение по вертикали (Y)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_C_MINE_SAFE", "Свой таунт (> 5 сек)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_C_MINE_WARN", "Свой таунт (<= 5 сек)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_C_MINE_CRIT", "Свой таунт (<= 2 сек)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_C_OTHER_SAFE", "Чужой таунт (> 5 сек)")
+ZO_CreateStringId("SI_NC_LAM_TAUNT_C_OTHER_WARN", "Чужой таунт (<= 5 сек)")
+ZO_CreateStringId("SI_NC_TAUNT_IMMUNE", "ИММУН")

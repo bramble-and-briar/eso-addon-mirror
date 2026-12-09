@@ -20,10 +20,18 @@ local QOL = FurysQualityOfLife
 
 local EVENT_NAME = QOL.name .. "Bind"
 local STEP = QOL.name .. "BindStep"
-local GAP_MS = 150        -- pause between two binds
+local GAP_MS = 500        -- pause between two binds, and before checking that a bind took
+local WAIT_MS = 500       -- check again this often while a loot window is open
+local TRIES = 3           -- binds of the same piece before giving up
+
+-- 2026.12.08.05 (Albert: a staff from a box didn't bind on one character): a piece that lands in
+-- the bag while a loot window is still open can be refused by the game without a word. Binding
+-- now waits until the loot window is closed, checks that each bind took,
+-- and tries again (up to 3 times) when it didn't.
 
 local queue = {}
 local bound = 0
+local last   -- { slot, tries } of the bind we are waiting on
 
 -- Can this item be bound for the collection? Returns its item id, or nil.
 local function Wanted(bag, slot)
@@ -68,6 +76,25 @@ end
 
 local function NextBind()
     EVENT_MANAGER:UnregisterForUpdate(STEP)
+    -- 2026.12.08.09: wait only while a loot window is open. Waiting for every interaction to end
+    -- never finished for Albert (the game still reported one long after the merchant closed).
+    if IsLooting() then
+        EVENT_MANAGER:RegisterForUpdate(STEP, WAIT_MS, NextBind)   -- the game may refuse binds now
+        return
+    end
+    if last then
+        if IsItemBound(BAG_BACKPACK, last.slot) then
+            bound = bound + 1
+        elseif last.tries < TRIES and Wanted(BAG_BACKPACK, last.slot) then
+            last.tries = last.tries + 1
+            BindItem(BAG_BACKPACK, last.slot)
+            EVENT_MANAGER:RegisterForUpdate(STEP, GAP_MS, NextBind)
+            return
+        elseif Wanted(BAG_BACKPACK, last.slot) then
+            QOL.Msg(zo_strformat("Couldn't bind <<1>> for your Set Collection. Try again with /qol bind.", GetItemLink(BAG_BACKPACK, last.slot)))
+        end
+        last = nil
+    end
     local slot = table.remove(queue, 1)
     while slot and not Wanted(BAG_BACKPACK, slot) do slot = table.remove(queue, 1) end
     if not slot then
@@ -76,7 +103,7 @@ local function NextBind()
         return
     end
     BindItem(BAG_BACKPACK, slot)
-    bound = bound + 1
+    last = { slot = slot, tries = 1 }
     EVENT_MANAGER:RegisterForUpdate(STEP, GAP_MS, NextBind)
 end
 
@@ -101,6 +128,14 @@ function QOL.BindForCollection()
         "Bind", function() BindSlots(Find()) end)
 end
 
+-- After Open all (2026.12.08.05): with Bind when looted on, one more look through the bag, so a
+-- piece the loot event missed is still bound. No pop-up, like Bind when looted itself.
+function QOL.BindAfterOpenAll()
+    if not QOL.SV().bindOnLoot then return end
+    local slots = Find()
+    if #slots > 0 then BindSlots(slots) end
+end
+
 -- Bind when looted: a new item in the bag.
 local function OnSlotUpdate(_, bag, slot, isNewItem)
     if not isNewItem then return end
@@ -117,8 +152,54 @@ local function OnSlotUpdate(_, bag, slot, isNewItem)
     BindSlots({ pick })
 end
 
+-- Bind when a vendor opens (2026.12.08.06, Albert's ask): one look through the bag as the
+-- merchant opens; the pieces bind while the window is open (2026.12.08.10, Albert's ask).
+local function OnOpenStore()
+    local slots = Find()
+    if #slots > 0 then BindSlots(slots) end
+end
+
+-- /qol binddebug (2026.12.08.08, Albert: the vendor check didn't bind): the switches, and every
+-- set piece in the bag with the reason it would or wouldn't be bound.
+local vendorWatch = false
+
+local function Why(bag, slot)
+    if IsItemBoPAndTradeable(bag, slot) then
+        if not QOL.SV().bindTradeable then return "group loot you could still trade" end
+    elseif GetItemBindType(bag, slot) ~= BIND_TYPE_ON_EQUIP then
+        return "doesn't bind on equip (bind type " .. GetItemBindType(bag, slot) .. ")"
+    end
+    if IsItemBound(bag, slot) then return "already bound" end
+    if IsItemPlayerLocked(bag, slot) then return "locked" end
+    if IsItemStolen(bag, slot) then return "stolen" end
+    if GetItemFunctionalQuality(bag, slot) > QOL.SV().bindQuality then return "better than your best quality to bind" end
+    if IsItemSetCollectionPieceUnlocked(GetItemLinkItemId(GetItemLink(bag, slot))) then return "already in your Set Collection" end
+    return "WOULD BIND"
+end
+
+function QOL.BindDebug()
+    local sv = QOL.SV()
+    QOL.Msg("Bind when looted " .. (sv.bindOnLoot and "on" or "off") .. ", Bind when a vendor opens " .. (sv.bindAtVendor and "on" or "off") ..
+        " (listening: " .. (vendorWatch and "yes" or "no") .. "), group loot " .. (sv.bindTradeable and "on" or "off") ..
+        ", waiting binds " .. #queue .. ", interaction " .. GetInteractionType() .. ".")
+    local n = 0
+    for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+        local link = GetItemLink(BAG_BACKPACK, slot)
+        if link ~= "" and IsItemLinkSetCollectionPiece(link) then
+            n = n + 1
+            QOL.Msg(link .. ": " .. Why(BAG_BACKPACK, slot))
+        end
+    end
+    if n == 0 then QOL.Msg("No set pieces in your bag.") end
+end
+
 function QOL.RefreshBind()
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_OPEN_STORE)
+    if QOL.SV().bindAtVendor then
+        EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_OPEN_STORE, OnOpenStore)
+    end
+    vendorWatch = QOL.SV().bindAtVendor == true
     if QOL.SV().bindOnLoot then
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnSlotUpdate)
         EVENT_MANAGER:AddFilterForEvent(EVENT_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)

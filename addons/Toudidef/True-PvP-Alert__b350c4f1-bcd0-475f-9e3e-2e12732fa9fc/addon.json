@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Toudidef/True-PvP-Alert__b350c4f1-bcd0-475f-9e3e-2e12732fa9fc",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Toudidef",
+  "canonical_id": "bethesda:b350c4f1-bcd0-475f-9e3e-2e12732fa9fc",
+  "content_id": "b350c4f1-bcd0-475f-9e3e-2e12732fa9fc",
+  "deleted": false,
+  "fingerprint": "9670d5a407a1cec9a514dba52e547c840028bc6c3dab007c250c9853a5ea01b3",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "b350c4f1-bcd0-475f-9e3e-2e12732fa9fc",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/b350c4f1-bcd0-475f-9e3e-2e12732fa9fc",
+  "title": "True PvP Alert"
+}

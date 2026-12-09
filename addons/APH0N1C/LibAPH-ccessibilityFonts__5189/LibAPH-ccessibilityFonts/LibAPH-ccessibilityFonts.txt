@@ -1,0 +1,34 @@
+## Title: LibAPH-ccessibilityFonts
+## Description: Free fonts any add-on can use, and a whole-UI font switch: readable, serif, handwritten, pixel, blackletter and monospace faces, plus CJK fonts, one of them covering every language the game has and Korean. All converted to the .slug format the game loads.
+## IsLibrary: true
+## AddOnVersion: 26120901
+## Version: 2026.12.09.01.04
+## Author: |ca500f3A|r|cb400e6P|r|cc300daH|r|cd200cdO|r|ce100c1NlC|r
+## APIVersion: 101051 101052
+## SavedVariables: LibAPHccessibilityFonts_SV
+## OptionalDependsOn: LibAddonMenu-2.0 LibAPH
+
+; Strings
+lang/default.lua
+lang/$(language).lua
+
+; Loader
+LibAPH-ccessibilityFonts.lua
+TextFormat.lua
+EditFit.lua
+Preview.lua
+Settings.lua
+BuildHash.lua
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls® and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.
+;
+; You can read the full terms at:
+; https://account.elderscrollsonline.com/add-on-terms
+;
+; The bundled font files are third-party works under their own licenses, the
+; SIL OFL 1.1, the Apache License 2.0 and CC BY 4.0; see LICENSE.md for them.
+
+; License: All Rights Reserved. See LICENSE.md for maintenance exceptions & AI opt-out.

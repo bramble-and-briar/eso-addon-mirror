@@ -8,9 +8,9 @@ LibAddonMenu-2.0 >= 41
 OdySupportIcons (Hopefully soon switching to LibFloatingIcons)
 CombatAlerts
 
+List is not shown properly inside of Minion or ESOLL, for proper list please visit ESOUI
 
 List of the current options:
-(List is not shown properly inside of Minion for some reasons, for proper list please "Visit Website" ESOUI)
 [LIST]
 [*][B][COLOR=#add8e6]General options[/COLOR]:[/B]
     [LIST=1]
@@ -29,11 +29,12 @@ List of the current options:
     [LIST=1]
     [*][B]Am I Blocking:[/B] Similar to [COLOR=#ffff00]Am I Blocking?[/COLOR], only different is a small change in performance and instead of showing a text "Blocking!" it will show a Shield icon.
     [*][B]Resistance Meter:[/B] Absolute copy-paste of [COLOR=#ffff00]Armorskull: Resistance Meter[/COLOR].
-    [*][B]Nearby Members:[/B] Showing the amount of group memebers in the chosen range (Dead members are excluded).
+    [*][B]Nearby Members:[/B] Showing the amount of group members in the chosen range (Dead members are excluded).
         [LIST]
         [*][B]ONLY DD tracker:[/B] Change the option to show only the amount of DDs in the chosen range.
         [/LIST]
     [/LIST]
+    [*][B]Respawn Timer:[/B] Show a count down for reincarnation time (ghost form).
 [/LIST]
 
 [LIST]
@@ -61,7 +62,7 @@ List of the current options:
             [*][B]Statue Stone Fist alert:[/B] Shows a [COLOR=#ffff00]CombatAlerts[/COLOR] progress bar for it.
             [*][B]Portal entrance timer:[/B] Show a count down for duration of time shift portal.
             [*][B]Portal wipe timer:[/B] Shows how long left till portal wipe.
-            [*][B]Eternal servant Interrupt alert:[/B] Plays a sound alert andShows a [COLOR=#ffff00]CombatAlerts[/COLOR] progress bar for it.
+            [*][B]Eternal servant Interrupt alert:[/B] Plays a sound alert and Shows a [COLOR=#ffff00]CombatAlerts[/COLOR] progress bar for it.
             [/LIST]
         [/LIST]
     [*][B]Rockgrove:[/B]
@@ -73,7 +74,7 @@ List of the current options:
         [*][B]Bahsei:[/B]
             [LIST=1]
             [*][B]Death touch OSI:[/B] Shows a light blue arrow with countdown above the person who have the Death touch debuff.
-            [*][B]Bleed OSI:[/B] Shows a red arrow with countdowns for Beeld DoTs above the person who have it.
+            [*][B]Bleed OSI:[/B] Shows a red arrow with countdowns for Bleed DoTs above the person who have it.
             [*][B]Bleed tracker:[/B] Show a count down for all the Bleeds.
                 [LIST]
                 [*][B]ONLY off tank tracker:[/B] Change the count downs to only track the Bleeds on off tank.
@@ -124,6 +125,18 @@ List of the current options:
         [*][B]Ansuul:[/B]
             [LIST=1]
             [*][B]Banish tracker:[/B] Shows how much HP left to next banish for pre-execute and a timer for next banish for execute phase. Pretty useless now cause [COLOR=#ffa500]@code65536[/COLOR] added the same option in [COLOR=#ffff00]CombatAlerts[/COLOR] in recent updates.
+            [/LIST]
+        [/LIST]
+    [*][B]Ossein Cage:[/B]
+        [LIST]
+        [*][B]Shaper of flesh:[/B]
+            [LIST=1]
+            [*][B]True shot alert:[/B] Sound alert and shows a [COLOR=#ffff00]CombatAlerts[/COLOR] progress bar for it with option to choose alert only when its on you, or when it is on anyone, for Off-Tanks.
+            [/LIST]
+        [*][B]Jynorah and Skorkhif:[/B]
+            [LIST=1]
+            [*][B]Staff Strike alert:[/B] Sound alert and shows a [COLOR=#ffff00]CombatAlerts[/COLOR] progress bar for it.
+            [*][B]Titanic Leap alert:[/B] Sound and alert.
             [/LIST]
         [/LIST]
     [/LIST]

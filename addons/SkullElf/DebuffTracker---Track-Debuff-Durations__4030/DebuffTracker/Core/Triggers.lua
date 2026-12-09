@@ -401,6 +401,14 @@ end
 
 -- One unit's entries (a tagged unit's buff list, or the locked tab target's stored effects). keyTag keeps
 -- the keys the same either way, so the row doesn't jump when you look back at your tab target.
+-- "Only while off" + "Show it again when this much is left": an effect about to run out counts as off already
+-- (shown with its time left, so rules can colour it), e.g. to reapply a buff before it ends
+local function SoonOff(tr, e, now)
+    local n = tr.showBefore or 0
+    return n > 0 and e.finish > e.begin and e.finish - now <= n
+end
+T.SoonOff = SoonOff
+
 local function UnitStates(tr, c, now, out, keyTag, list, unitName, isTarget, isBoss)
     local tag = keyTag
     if tr.mode == "cycle" then
@@ -411,7 +419,7 @@ local function UnitStates(tr, c, now, out, keyTag, list, unitName, isTarget, isB
             -- one row per listed ability: its variants are the same row (the one with the most time left)
             for _, e in ipairs(BestPerAbility(list, function(x) return MatchesGroup(g, x) and PassesFilters(tr, x) end, function() return gi end)) do
                 found = true
-                if tr.mode ~= "missing" then
+                if tr.mode ~= "missing" or SoonOff(tr, e, now) then
                     out[#out + 1] = StateFromEntry(tag .. ":" .. gi, e, unitName, isTarget, isBoss)
                 end
             end
@@ -421,14 +429,22 @@ local function UnitStates(tr, c, now, out, keyTag, list, unitName, isTarget, isB
             end
         end
     else
-        local found = false
+        -- "Only while off" + "Show it again": the unit is off soon only when EVERY matching effect on it is (one
+        -- ability's 1 s left doesn't count while another one with the same name has 15 s); then the one lasting longest
+        local found, soon = false, nil
         for _, e in ipairs(BestPerAbility(list, function(x) return Matches(c, x) and PassesFilters(tr, x) end, function(x) return RowKey(c, x) end)) do
-            found = true
             if tr.mode ~= "missing" then
+                found = true
                 out[#out + 1] = StateFromEntry(tag .. ":" .. RowKey(c, e), e, unitName, isTarget, isBoss)
+            elseif SoonOff(tr, e, now) then
+                if not soon or e.finish > soon.finish then soon = e end
+            else
+                found = true
             end
         end
-        if not found and tr.mode ~= "present" then
+        if not found and soon then
+            out[#out + 1] = StateFromEntry(tag .. ":soon", soon, unitName, isTarget, isBoss)
+        elseif not found and tr.mode ~= "present" then
             out[#out + 1] = MissingState(tag .. ":missing", c.missingName, c.icon, unitName, isTarget, isBoss)
         end
     end
@@ -522,6 +538,7 @@ local function EffectStatesEnemies(tracker, c, now, out)
     local wantMissing = tr.mode ~= "present"
     local allowed = DifficultyFilter(tr)
     local foundOn = wantMissing and {} or nil     -- [unitId] = true, or { [groupIndex] = true } per ability
+    local soonOn = {}                              -- [unitId] = { [groupIndex or 0] = the entry that's off soon }
     for unitId, effects in pairs(E.store) do
       if (not allowed or allowed(unitId)) and Fought(unitId) then
         local unitName = Units.nameOf[unitId] or "?"
@@ -530,7 +547,20 @@ local function EffectStatesEnemies(tracker, c, now, out)
         for baseId, e0 in pairs(effects) do
             local e = ForSource(tr, e0)
             if Matches(c, e) and PassesFilters(tr, e) and not (e.finish > e.begin and e.finish <= now) then
-                if wantMissing then
+                local soon = tr.mode == "missing" and SoonOff(tr, e, now)
+                if soon then
+                    -- off soon: shown (below) only if nothing else covers the unit / that listed ability
+                    local so = soonOn[unitId]
+                    if not so then so = {}; soonOn[unitId] = so end
+                    if tr.perAbility then
+                        for gi, g in ipairs(c.groups) do
+                            if MatchesGroup(g, e) and (not so[gi] or e.finish > so[gi].finish) then so[gi] = e end
+                        end
+                    elseif not so[0] or e.finish > so[0].finish then
+                        so[0] = e
+                    end
+                    so.name, so.target, so.boss = unitName, isTarget, isBoss
+                elseif wantMissing then
                     if tr.perAbility then
                         local f = foundOn[unitId]
                         if type(f) ~= "table" then f = {}; foundOn[unitId] = f end
@@ -558,17 +588,42 @@ local function EffectStatesEnemies(tracker, c, now, out)
             local unitName = Units.nameOf[unitId] or "?"
             local isTarget, isBoss = Units.IsTarget(unitId), Units.IsBoss(unitId)
             local f = foundOn[unitId]
+            local so = soonOn[unitId]
+            soonOn[unitId] = nil
             if tr.perAbility then
                 for gi, g in ipairs(c.groups) do
                     if not (type(f) == "table" and f[gi]) then
-                        out[#out + 1] = MissingState(unitId .. ":" .. gi .. ":missing", g.label, g.icon, unitName, isTarget, isBoss)
+                        local e = so and so[gi]
+                        if e then
+                            out[#out + 1] = StateFromEntry(unitId .. ":" .. gi .. ":soon", e, unitName, isTarget, isBoss)
+                            out[#out].unitId = unitId
+                        else
+                            out[#out + 1] = MissingState(unitId .. ":" .. gi .. ":missing", g.label, g.icon, unitName, isTarget, isBoss)
+                        end
                         out[#out].slot = gi
                     end
                 end
             elseif not f then
-                out[#out + 1] = MissingState(unitId .. ":missing", c.missingName, c.icon, unitName, isTarget, isBoss)
+                if so and so[0] then
+                    out[#out + 1] = StateFromEntry(unitId .. ":soon", so[0], unitName, isTarget, isBoss)
+                    out[#out].unitId = unitId
+                else
+                    out[#out + 1] = MissingState(unitId .. ":missing", c.missingName, c.icon, unitName, isTarget, isBoss)
+                end
             end
           end
+        end
+        -- off soon on an enemy we fight that isn't in the engaged list (a boss, our target): shown too
+        for unitId, so in pairs(soonOn) do
+            local f = foundOn[unitId]
+            for gi, e in pairs(so) do
+                if type(gi) == "number" and not (f == true or (type(f) == "table" and f[gi])) then
+                    local st = StateFromEntry(unitId .. ":" .. (gi > 0 and gi .. ":" or "") .. "soon", e, so.name, so.target, so.boss)
+                    st.unitId = unitId
+                    if gi > 0 then st.slot = gi end
+                    out[#out + 1] = st
+                end
+            end
         end
     end
 end
@@ -799,16 +854,21 @@ local function ProcStates(tracker, c, now, out)
                 if e.targets or e.burst then
                     -- players who have the buff from you right now, you included (effect events); while the
                     -- proc's buff runs, at least the players its events reached
-                    local n = e.targets and Procs.TargetCount(e.targets, now) or 0
-                    -- the players it reached stay shown until YOUR cooldown is over -- they carry the
-                    -- same 22 s cooldown (ExoY counts those 135924 events for 22 s), not only while Slayer runs
-                    if e.burst and (s.phase == 1 or s.phase == 2) and t and t.reached and t.reached > n then n = t.reached end
-                    s.allies = n > 0 and n or nil
+                    -- (their buff lists, as the group frames read them, or the effect events -- whichever saw more)
+                    local n = e.targets and math.max(Procs.TargetCount(e.targets, now), Procs.GroupCount(e.targets, now)) or 0
+                    -- ...the players the running proc reached, while its buff runs. Once it has run out on everyone the
+                    -- count is 0 -- also during the 22 s cooldown, and with "Timer counts down to: ready" (one timer for
+                    -- both parts)
+                    if e.burst and s.phase == 1 and t and t.reached and t.reached > n then n = t.reached end
+                    -- ...and everyone the earlier procs reached whose buff still runs (the proc's own events, per player)
+                    if e.burst then n = math.max(n, DT.Combat.Holders(proxy.id, now)) end
+                    -- (0 too: the count stays in its corner -- TingleTony -- white while nobody has it)
+                    s.allies, s.alliesZero = n, true
                     -- colour: green when it reached everyone it could (you + 5, or your whole smaller group),
                     -- gold when fewer (RoaringOpportunist turns yellow under half the group)
                     local g = math.max(1, GetGroupSize() or 0)
                     local possible = math.min(g, e.reachMax or 6)
-                    s.alliesLow = s.allies and s.allies < possible or nil
+                    s.alliesLow = s.allies and s.allies > 0 and s.allies < possible or nil
                     s.alliesFull = s.allies and s.allies >= possible or nil
                 end
                 -- Spaulder of Ruin: while it's on, the allies who get the aura from you (Cooldowns' number on the icon)
@@ -865,7 +925,7 @@ local function ResourceStates(tracker, c, now, out)
                 isBoss = tag:sub(1, 4) == "boss", mine = tag == "player", order = 0,
             }
             if tr.powerType == "health" and tr.healthVisuals then
-                s.shield, s.trauma, s.noHeal = DT.Resources.HealthVisuals(tag)
+                s.shield, s.trauma, s.noHeal, s.invulnerable = DT.Resources.HealthVisuals(tag)
                 s.healthVisuals = true
             end
             if tr.calc ~= "none" then

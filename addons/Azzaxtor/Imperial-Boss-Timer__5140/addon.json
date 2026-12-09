@@ -18,7 +18,7 @@
     "ImperialBossTimer"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5140/",
-  "fingerprint": "adb94e6fb0a9cd692559fbc22b48a26505f26ed6f7577a84c89de0c1e9194043",
+  "fingerprint": "9f0d3c36f32fa554c0ed7fd6b955275f466bcc72680603bf038353db932386f3",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18975.jpg"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5140",
   "source_url": "https://www.esoui.com/downloads/info5140-ImperialBossTimer.html",
   "stats": {
-    "downloads": 33,
+    "downloads": 92,
     "favorites": 0,
-    "monthly_downloads": 23
+    "monthly_downloads": 88
   },
   "title": "Imperial Boss Timer",
-  "updated_at": 1796052189000,
-  "version": "1.1.1"
+  "updated_at": 1796748488000,
+  "version": "1.1.2"
 }

@@ -71,8 +71,22 @@ function QueryUtils.NextBlock(cursor, recordOf)
             -- (StoreUtils.EachSale's third argument), a guild's sales and today's scans none.
             cursor.t0 = record.v == 2 and record.t0 or nil
             cursor.span = nil
+            -- (`cursor.only`, where set: a block of a scan in the packed form that holds none of the places a reading is
+            -- for is passed over unread: the maintained Market store's round reads what its groups touch, no more:
+            -- MarketStoreActions, console-0540.md F1)
             if (record.bn[k] or 0) >= cursor.since then
-                return guildId, record.blocks[k], k
+                if not (cursor.only and record.v == 2 and not cursor.only(record.blocks[k])) then
+                    cursor.passed, cursor.lastId = 0, guildId
+                    return guildId, record.blocks[k], k
+                end
+                -- (every third block passed over is handed out as an empty one, so a caller's own look at its deadline
+                -- between blocks still comes: the tests of a long run of blocks are no one frame's work. It is handed
+                -- out as the last trader's whose block was read, so a caller sets up no trader it reads nothing of.)
+                cursor.passed = (cursor.passed or 0) + 1
+                if cursor.passed >= 3 then
+                    cursor.passed = 0
+                    return cursor.lastId or guildId, "", k
+                end
             end
         end
     end
@@ -1699,7 +1713,9 @@ function QueryUtils.Against(price, base)
     return QueryUtils.Number(whole) .. "% " .. (percent > 0 and "over" or "under")
 end
 
----A span of time as a table's cell has it: Ago's own steps with no " ago" ("just now", "5 min", "3 h", "2 d").
+---A span of time as a table's cell has it: the figure and its unit's letter together, no space and no word ("now",
+---"5m", "3h", "2d"). James, 2026-12-08 about 17:53: "The format for that stuff should always be like 2d and 1h no
+---space and no words typed out". (Through 0.54.4: "just now", "5 min", "3 h", "2 d".)
 ---Every span the add-on writes is cut here: under a minute "just now", minutes to an hour, hours to two days, then
 ---days. (Through 0.39.0 each cell cut " ago" off Ago's words itself, in eight places.)
 ---@param seconds number|nil
@@ -1707,13 +1723,13 @@ end
 function QueryUtils.Span(seconds)
     seconds = math.max(0, tonumber(seconds) or 0)
     if seconds < 60 then
-        return "just now"
+        return "now"
     elseif seconds < 3600 then
-        return string.format("%d min", math.floor(seconds / 60))
+        return string.format("%dm", math.floor(seconds / 60))
     elseif seconds < 2 * 86400 then
-        return string.format("%d h", math.floor(seconds / 3600))
+        return string.format("%dh", math.floor(seconds / 3600))
     end
-    return string.format("%d d", math.floor(seconds / 86400))
+    return string.format("%dd", math.floor(seconds / 86400))
 end
 
 ---A span of days with its hours beside them where it is two days or more ("3 d 4 h", "12 d"); Span's own words below
@@ -1729,15 +1745,15 @@ function QueryUtils.SpanHours(seconds)
     end
     local days = math.floor(seconds / 86400)
     local hours = math.floor((seconds - days * 86400) / 3600)
-    return hours > 0 and string.format("%d d %d h", days, hours) or string.format("%d d", days)
+    return hours > 0 and string.format("%dd %dh", days, hours) or string.format("%dd", days)
 end
 
 ---@param seconds number
 ---@return string how long ago, in a line of words: "just now", "5 min ago", "3 h ago", "2 d ago"
 function QueryUtils.Ago(seconds)
     local span = QueryUtils.Span(seconds)
-    if span == "just now" then
-        return span
+    if span == "now" then
+        return "just now"       -- (a line of words keeps its words; a cell says "now")
     end
     return span .. " ago"
 end
@@ -1751,7 +1767,7 @@ function QueryUtils.Left(seconds)
     if seconds <= 0 then
         return "none left"
     elseif seconds < 60 then
-        return "under 1 min left"
+        return "under 1m left"
     end
     return QueryUtils.Span(seconds) .. " left"
 end
@@ -1796,3 +1812,8 @@ function QueryUtils.SpanWords(from, to, now)
 end
 
 GSL.QueryUtils = QueryUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("QueryUtils")
+end

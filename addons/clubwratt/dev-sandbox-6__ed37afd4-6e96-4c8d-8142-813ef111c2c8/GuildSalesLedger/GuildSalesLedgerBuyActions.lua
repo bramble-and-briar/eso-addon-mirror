@@ -53,6 +53,11 @@ Buy.MAX_KEPT = 10000            -- listings' ids kept of the trader open (a stor
 local ANSWER_WAIT_MS = 10000    -- from the confirmation to giving up on an answer; and on the trader's search coming free
 local FREE_LOOK_MS = 250        -- how often the trader's search is looked at while a purchase or the scan's going on waits for it
 local BOOK_AFTER_MS = 200       -- from the answer to the booking: the trader screen's own path has run by then
+-- A box the add-on puts up by itself (the next listing of a row's run, each box of the arrival round) takes Buy only this
+-- long after it is shown: a second press meant for the box before it (a double tap) or for the trader's screen would
+-- otherwise buy a listing never read, since the game's gamepad dialog has no input delay of its own (release gate R1:
+-- the next box was up 140 ms after Buy). Back works at once; a box he raised by holding the button takes Buy at once.
+local BY_ITSELF_HOLD_MS = 500
 local SLOTS = 5                 -- a listing kept: its stack, price, seller, unique id and when it runs out, in a row of five
 
 -- The trader's answers (ESOUIDocumentation.txt, TradingHouseResult), read each by its name.
@@ -86,11 +91,32 @@ local holding = nil     -- the listing pressed for while the scan under way stop
 local confirming = nil  -- the listing the confirmation shows, until its Buy or Cancel
 local carry = false     -- the scan stopped for a purchase: taken up again once the purchase is done with (Carry)
 local fetched = nil     -- the listing the trader is searched for because no id of it is kept (Fetch), until its purchase is done with: Handoff.Begin's target
+-- From the confirmation of a purchase made with a scan paused for it to the scan's going on: what of the Market changed
+-- under it, for one line a purchase (Carry). { changed (the scans' "changed" heard), index (Finder.IndexToken then),
+-- rows (the Market's rows' reading token then) }; nil: none watched. (gsl-buyscan: each is to read 0, the pause ending
+-- the page turning only.)
+local watch = nil
+-- The scan's bar stands through a purchase's answer and the quiet re-reading of the Market after it (gate S2; James,
+-- 2026-12-08: "If I buy something, it should pause the scan, should let me buy it, and then the progress bar should just
+-- continue"): when the answer of success came with a scan's bar showing (a scan under way or paused), until the
+-- readings that follow it have ended and the scan has gone on (Buy.HoldsScanBar, asked by the Market's bar). Game ms of
+-- that answer; nil: no bar held.
+local barHeld = nil
+local BAR_HOLD_MS = 30000
 local wholeDue = false  -- that search was made with a scan paused for it: the whole store is searched for again before the scan goes on (Carry)
 local saidWhy = nil     -- why Buy is not offered on the row under the cursor, as last logged (Offered)
 local saidCount = 0     -- such lines this trader visit, at most WHY_SAID
 local WHY_SAID = 10
 local resultNames = nil
+-- How the purchase last done with ended, for Settle's word to whoever waits on it: "bought", "back" (Cancel or closed),
+-- "gold" (not enough), "gone" (the listing no longer there), else nil.
+local ended = nil
+-- Who waits on the purchase under way being done with (Buy.Offer: the buy list at a trader's opening), called once with
+-- `ended`'s word.
+local onDone = nil
+-- A row of the Market standing for several listings of its item at the trader open, bought one after another (Buy.Pressed):
+-- { key, name, bought }, until he stops, the gold runs out or none is left; nil with none.
+local rowRun = nil
 
 local function Alert(text)
     local alert = rawget(_G, "ZO_Alert")
@@ -244,6 +270,11 @@ end
 ---@param event string
 ---@param data table|nil { guildId, key, stack, price, seller (its place in the scan) }
 local function OnScans(event, data)
+    if watch and event == "changed" then
+        watch.changed = watch.changed + 1
+    elseif watch and event == "bought" then
+        watch.bought = watch.bought + 1      -- (its item's group is marked in the Market store: the one mark a purchase makes)
+    end
     if (event ~= "bought" and event ~= "went") or type(data) ~= "table" or not here or data.guildId ~= here.guildId then
         return
     end
@@ -396,12 +427,21 @@ local function Carry()
         if not carry or attempt or holding or confirming or fetched then
             return      -- (another purchase began meanwhile: its end carries the scan on)
         end
+        -- Ended meanwhile (Back out of the Market, the trader left, a search of his own at the trader's screen, gate S1):
+        -- nothing is held to go on, and a scan stopped early is taken up only by Resume Scan.
+        if not (GSL.Scan.IsPaused and GSL.Scan.IsPaused()) then
+            carry, wholeDue, watch = false, false, nil
+            GSL.Log("buy: the scan paused for the purchase ended meanwhile: nothing is taken up (Resume Scan at the trader takes it up)")
+            return
+        end
         local Table = GSL.Table
         local guildId = GSL.Scan.TraderGuild()
         if GSL.Scan.IsScanning() or (GSL.Deals.IsTurning and GSL.Deals.IsTurning()) or guildId == nil or Table.IsAside() then
             local said = wholeDue and guildId ~= nil and not GSL.Scan.IsScanning()
-            carry, wholeDue = false, false
+            carry, wholeDue, watch = false, false, nil
             GSL.Log("buy: the scan paused for the purchase is not taken up here: %s", guildId == nil and "the trader was left" or "the trader's pages are someone else's now")
+            -- (Paused, it will not go on: ended as a stop, what it read kept. Silent: the trader left, or said below.)
+            GSL.SafeCall("BuyEndPaused", GSL.Scan.EndPaused, guildId == nil and "the trader was left" or "the trader's pages are someone else's now", true)
             if said then
                 Alert("The scan stopped for the purchase: Reset Search and Search at the trader, then Resume Scan.")
             end
@@ -413,8 +453,9 @@ local function Carry()
                 zo_callLater(GSL.Guard("BuyCarry", Go), FREE_LOOK_MS)
                 return
             end
-            carry, wholeDue = false, false
+            carry, wholeDue, watch = false, false, nil
             GSL.Log("buy: the scan paused for the purchase is not taken up: the trader's search stayed busy %d s", ANSWER_WAIT_MS / 1000)
+            GSL.SafeCall("BuyEndPaused", GSL.Scan.EndPaused, "the trader's search stayed busy", true)
             Alert("The trader stayed busy: Resume Scan at the trader takes the scan up.")
             return
         end
@@ -428,8 +469,9 @@ local function Carry()
                 zo_callLater(GSL.Guard("BuyCarry", Go), FREE_LOOK_MS)
                 return
             end
-            carry, wholeDue = false, false
+            carry, wholeDue, watch = false, false, nil
             GSL.Log("buy: the scan paused for the purchase is not taken up: the trader's search is the item's still (Reset Search and Search at the trader, then Resume Scan)")
+            GSL.SafeCall("BuyEndPaused", GSL.Scan.EndPaused, "the trader's search is the item's", true)
             Alert("The scan stopped for the purchase: Reset Search and Search at the trader, then Resume Scan.")
             return
         end
@@ -440,6 +482,23 @@ local function Carry()
             GSL.SafeCall("BuyCarryBack", Table.StepBack)
         end
         GSL.Log("buy: the scan paused for the purchase %s", begun and "goes on" or "was not taken up (Resume Scan at the trader takes it up)")
+        local watched = watch
+        watch = nil
+        if begun and watched then
+            -- His next export says whether anything of the Market moved under the purchase, as 0.55.0 works (gate S3): the
+            -- scans' "changed", the Market store's groups marked (pending, and written by its rounds), the quiet readings of
+            -- the Market's rows, and their laying out afresh (TakeQuietly does it where the rows' token moved). Each should
+            -- read 0 but the bought item's own group (where it was in the scan kept) and the purchase's one quiet reading.
+            local screen = Table.GetScreen and Table.GetScreen() or nil
+            local rows = screen and screen.result and screen.result.summary and screen.result.summary.token or nil
+            local MS = GSL.MarketStore
+            local marked = ((MS and MS.Marks and MS.Marks() or 0) - watched.marks) + ((MS and MS.Written and MS.Written() or 0) - watched.written)
+            GSL.Log("buy: between the confirmation and the scan's going on: %d \"changed\" heard, %d group(s) of the store marked beyond the bought item's own (%d of its own), %d quiet reading(s) of the Market's rows, %d re-layout(s) of the Market's rows",
+                watched.changed, math.max(0, marked - watched.bought), math.min(marked, watched.bought), (GSL.diagnostics.counters.tableReadQuietly or 0) - watched.quiet,
+                (watched.rows ~= nil and rows ~= watched.rows) and 1 or 0)
+        elseif not begun then
+            GSL.SafeCall("BuyEndPaused", GSL.Scan.EndPaused, "it could not go on", true)
+        end
     end
     zo_callLater(GSL.Guard("BuyCarry", Go), FREE_LOOK_MS)
 end
@@ -447,13 +506,23 @@ end
 ---A purchase is done with (bought, refused, unanswered, cancelled or never asked): where the trader was searched for
 ---its listing (Fetch) and its results are still up for it, they give way to the Market again, on the row it left
 ---(Handoff.Back); and a scan paused for the purchase goes on (Carry).
+local Confirm, NextOfRow
+
 local function Settle()
     local target = fetched
     fetched = nil
     if target and GSL.Handoff.Returning() then
         GSL.SafeCall("BuyBackToMarket", GSL.Handoff.Back, "the purchase is done with")
     end
+    local word, waiter = ended, onDone
+    ended, onDone = nil, nil
+    if rowRun and NextOfRow(word) then
+        return
+    end
     Carry()
+    if waiter then
+        GSL.SafeCall("BuyDone", waiter, word)
+    end
 end
 
 -- ---------------------------------------------------------------- the purchase and the game's answer
@@ -486,6 +555,8 @@ end
 ---A moment after the answer of success: booked by the trader screen's own path, or here.
 local function Book(current, answer)
     local listing = current.listing
+    -- (Before the purchase is booked: its "bought" marks the item's group, and the Market on screen begins that round.)
+    barHeld = GSL.Scan.Progress and GSL.Scan.Progress() ~= nil and GetGameTimeMilliseconds() or nil
     local booked
     if (GSL.diagnostics.counters.bought or 0) > current.countBefore then
         booked = "booked by the trader screen's own path"
@@ -502,6 +573,7 @@ local function Book(current, answer)
         Forget(listing.key, listing.stack, listing.price, listing.seller)
     end
     GSL.Count("buyBought")
+    ended = "bought"
     attempt = current
     local viaResults = fetched ~= nil      -- (bought over the trader's results: the way back to the Market reads it anew, HandoffActions' Finish)
     End(answer .. "; " .. booked, false, GSL.Fmt("Bought %s.", ListingWords(listing)))
@@ -513,6 +585,23 @@ end
 
 ---@param how string the answer, in the log's words
 ---@param value any the answer's value
+---Whether the Market's bar shows the scan's own bar over a quiet reading under way (TableActions' Screen:RefreshBar): yes
+---from a purchase's answer of success with a scan's bar showing, while the readings after it run or the scan has not
+---yet gone on; let go at the first ask with neither, or after BAR_HOLD_MS. A full reading of the Market's, or one begun
+---otherwise, keeps its blue bar (asked only with no full reading under way).
+---@param busy boolean a quiet reading or the price list's work is under way
+---@return boolean
+function Buy.HoldsScanBar(busy)
+    if not barHeld then
+        return false
+    end
+    if GetGameTimeMilliseconds() - barHeld > BAR_HOLD_MS or not (busy or carry or attempt) then
+        barHeld = nil
+        return false
+    end
+    return true
+end
+
 local function Refused(how, value)
     -- A listing the game no longer finds: its id names nothing any longer.
     local listing = attempt.listing
@@ -520,6 +609,7 @@ local function Refused(how, value)
         Forget(listing.key, listing.stack, listing.price, listing.seller)
     end
     GSL.Count("buyRefused")
+    ended = (NameKey(value) == "TRADING_HOUSE_RESULT_CANT_AFFORD_BUYPRICE" and "gold") or (NameKey(value) == "TRADING_HOUSE_RESULT_ITEM_NOT_FOUND" and "gone") or nil
     End(how .. "; the pending purchase cleared", true, GSL.Fmt("Nothing was bought: %s.", PlainOf(value)))
 end
 
@@ -653,6 +743,7 @@ local function Send(current, waited)
             -- left, a new purchase is held (`late`: Run and Buy.Pressed refuse while it stands): the game's answer names no listing, so that late one would be heard as
             -- the new purchase's (the buy review's should-fix 2). Set before End, whose RefreshButtons shows the hold.
             late = current
+            ended = "late"      -- (a row's run and the arrival round end on it: nothing more is offered this visit)
             End(GSL.Fmt("no answer in %d s; the pending purchase cleared", ANSWER_WAIT_MS / 1000), true,
                 GSL.Fmt("No word from the trader in %d seconds. Check your inventory and mail before buying it again.", ANSWER_WAIT_MS / 1000))
             current.late = true
@@ -687,9 +778,28 @@ end
 
 -- ---------------------------------------------------------------- the button and the confirmation
 
+---Whether the confirmation's Buy takes a press now (its `enabled`, asked by the game's strip at each press,
+---zo_keybindstrip.lua:668-673): a box up by itself only once BY_ITSELF_HOLD_MS have passed since it was shown.
+---@param dialog table|nil
+---@return boolean
+local function Armed(dialog)
+    local at = dialog and dialog.data and dialog.data.armAt
+    return at == nil or GetGameTimeMilliseconds() >= at
+end
+
+---The strip of the box up asked again once its Buy takes a press, so it shows lit (one function, no closure a box).
+local RefreshArmed = GSL.Guard("BuyArmed", function()
+    local find, refresh = rawget(_G, "ZO_Dialogs_FindDialog"), rawget(_G, "ZO_GenericGamepadDialog_RefreshKeybinds")
+    local dialog = type(find) == "function" and find(Buy.CONFIRM) or nil
+    if dialog and type(refresh) == "function" then
+        refresh(dialog)
+    end
+end)
+
 ---The confirmation of a listing: a dialog, never a scene.
 ---@param listing table
-local function Confirm(listing)
+---@param byItself boolean|nil put up by the add-on, not by a press of his (its Buy held a moment: BY_ITSELF_HOLD_MS)
+function Confirm(listing, byItself)
     local guildId, guildName = listing.guildId, listing.guildName
     local lines = {
         GSL.Fmt("Item: %s", listing.name),
@@ -699,8 +809,18 @@ local function Confirm(listing)
         GSL.Fmt("Trader: %s", TraderWords(guildId, guildName)),
     }
     confirming = listing
-    ZO_Dialogs_ShowGamepadDialog(Buy.CONFIRM, { listing = listing, text = table.concat(lines, "\n") })
-    GSL.Log("buy confirmation: %s at %s (%s)", ListingWords(listing), TraderWords(guildId, guildName), tostring(guildId))
+    if not watch and GSL.Scan.IsPaused and GSL.Scan.IsPaused() then
+        local screen = GSL.Table.GetScreen and GSL.Table.GetScreen() or nil
+        local MS = GSL.MarketStore
+        watch = { changed = 0, bought = 0, marks = MS and MS.Marks and MS.Marks() or 0, written = MS and MS.Written and MS.Written() or 0,
+            quiet = GSL.diagnostics.counters.tableReadQuietly or 0, rows = screen and screen.result and screen.result.summary and screen.result.summary.token or nil }
+    end
+    ZO_Dialogs_ShowGamepadDialog(Buy.CONFIRM, { listing = listing, text = table.concat(lines, "\n"), armAt = byItself and (GetGameTimeMilliseconds() + BY_ITSELF_HOLD_MS) or nil })
+    if byItself then
+        zo_callLater(RefreshArmed, BY_ITSELF_HOLD_MS)
+    end
+    GSL.Log("buy confirmation: %s at %s (%s)%s", ListingWords(listing), TraderWords(guildId, guildName), tostring(guildId),
+        byItself and GSL.Fmt(", up by itself: Buy takes a press after %d ms", BY_ITSELF_HOLD_MS) or "")
 end
 
 local Fetch
@@ -813,6 +933,87 @@ function Fetch(target)
     RefreshButtons()
 end
 
+---@param key string
+---@return integer how many listings of the item the ids kept hold at the trader open
+---@return integer|nil at the place of the cheapest for one among them
+local function KeptOfItem(key)
+    local list = here and here.byKey[key]
+    if not list then
+        return 0, nil
+    end
+    local best, bestEach = nil, nil
+    for at = 1, #list, SLOTS do
+        local each = list[at + 1] / list[at]
+        if not bestEach or each < bestEach then
+            best, bestEach = at, each
+        end
+    end
+    return #list / SLOTS, best
+end
+
+---@param key string
+---@param traderId integer the trader open
+---@return integer how many listings of the item the scan kept of that trader lists (0: none kept). Asked once a press,
+---on a row that counts more than one listing over all traders: one walk of that trader's scan, one closure.
+local function ListedHere(key, traderId)
+    local record = traderId and GSL.Scan.Record(traderId)
+    if not record then
+        return 0
+    end
+    local places, n = GSL.Scan.ItemPlaces(record, key), 0
+    ScanUtils.EachListing(record, function(item)
+        for index = 1, #places do
+            if places[index] == item then
+                n = n + 1
+                return
+            end
+        end
+    end)
+    return n
+end
+
+---A purchase of a row's run done with (Settle): the next listing of its item at the trader open, its confirmation up at
+---once, where the last was bought or found gone; else the run's end, said in one line and one alert (James, 2026-12-08:
+---"If I decide not to, if I cancel out of it, the row should be updated to reflect how many are left there"; the row's
+---count is the Market's own, read anew after each purchase, Book).
+---@param word string|nil how the purchase ended (`ended`)
+---@return boolean the next one's confirmation is up
+function NextOfRow(word)
+    local run = rowRun
+    if word == "bought" then
+        run.bought = run.bought + 1
+    end
+    local left, at = KeptOfItem(run.key)
+    if (word == "bought" or word == "gone") and at and not late and DialogReady() and here and GSL.Scan.TraderGuild() == here.guildId then
+        Confirm(ListingAt(run.key, run.name, here.byKey[run.key], at), true)
+        return true
+    end
+    rowRun = nil
+    local why = (word == "back" and "Back") or (word == "gold" and "not enough gold") or (word == "bought" and "none left") or (word == "late" and "no answer from the trader to the purchase") or "the purchase did not go through"
+    GSL.Log("buy: %s: %d bought, %d left at this trader (%s)", run.name, run.bought, left, why)
+    Alert(GSL.Fmt("%s: %d bought, %d left here.", run.name, run.bought, left))
+    return false
+end
+
+---A listing of the buy list found on the trader's page as the trader opens (ShortlistActions): its confirmation, and
+---`done` told once how it ended ("bought", "back", "gold", "gone", "late" (no answer), or nil).
+---@param target table a listing of the buy list { key, name, trader, each, stack }
+---@param done fun(word: string|nil)
+---@return boolean shown
+function Buy.Offer(target, done)
+    if attempt or confirming or holding or fetched or late or not DialogReady() then
+        return false
+    end
+    Capture()
+    local list, at = Kept(target.key, target.trader, target.each, target.stack, nil)
+    if not list then
+        return false
+    end
+    onDone = done
+    Confirm(ListingAt(target.key, target.name, list, at), true)
+    return true
+end
+
 ---The button pressed: the confirmation of the row's listing. With a scan turning the trader's pages, the scan stops
 ---first between two pages (Scan.Pause), and the confirmation shows once it has: a purchase never goes out among the
 ---scan's page requests. James, 2026-12-07: "While the scan was happening, I saw a deal that was incredibly good ...
@@ -827,11 +1028,26 @@ function Buy.Pressed(screen)
     end
     local key, name, traderId, each, stack, seller = GSL.Handoff.ListingOf(screen)
     local list, at = Kept(key, traderId, each, stack, seller)
-    if not list then
+    -- A row of the Market stands for its item: where this trader's scan lists more than one listing of it, each of them
+    -- here is offered in turn after a purchase (NextOfRow). Where fewer of its ids are kept than this trader lists, the
+    -- trader is searched for the item first (Fetch), whose page leaves the id of every listing of it here. (The row's own
+    -- count is of every trader's listings: read as this trader's, a row also listed elsewhere was searched for first with
+    -- every id kept. Release gate S1.)
+    local data = screen.kind == "trade" and screen:GetSelectedData() or nil
+    -- A row of the Buy List tick is the one listing on the list (`single`, Shortlist.Rows): bought alone, no run
+    -- (release gate S2: the item's other listings at the trader were offered after it).
+    local listed = data and type(data.row) == "table" and not data.row.single and (tonumber(data.row.count) or 0) > 1 and ListedHere(key, traderId) or 0
+    -- (Not with a scan under way or paused for a purchase: the scan's own going on after one purchase stays as it was.)
+    local scanIdle = PagesFree() and not carry and not (GSL.Scan.IsPaused and GSL.Scan.IsPaused())
+    rowRun = (listed > 1 and scanIdle) and { key = key, name = tostring(name or ""), bought = 0 } or nil
+    if rowRun then
+        GSL.Log("buy: %s: %d listed at this trader in its scan: each offered in turn", rowRun.name, listed)
+    end
+    if not list or (rowRun and (KeptOfItem(key)) < listed) then
         local target = { key = key, name = name, each = each, stack = stack, seller = seller, traderId = traderId, fetch = true }
         if GSL.Scan.IsScanning() then
             holding = target
-            if GSL.Scan.Pause(function(paused) OnPaused(paused) end) then
+            if GSL.Scan.Pause(function(paused) OnPaused(paused) end, "a purchase of " .. HandoffUtils.ListingWords(name, stack, each)) then
                 GSL.Log("buy: %s pressed during a scan, no id of it kept: the scan stops after the page it is reading, then the trader is searched for it",
                     HandoffUtils.ListingWords(name, stack, each))
                 RefreshButtons()
@@ -845,7 +1061,7 @@ function Buy.Pressed(screen)
     local listing = ListingAt(key, name, list, at)
     if GSL.Scan.IsScanning() then
         holding = listing
-        if GSL.Scan.Pause(function(paused) OnPaused(paused) end) then
+        if GSL.Scan.Pause(function(paused) OnPaused(paused) end, "a purchase of " .. ListingWords(listing)) then
             GSL.Log("buy: %s pressed during a scan: the scan stops after the page it is reading", ListingWords(listing))
             RefreshButtons()
             return
@@ -857,6 +1073,26 @@ function Buy.Pressed(screen)
     end
 end
 
+---What the button does on the row under the cursor: "buy" (its listing is at the trader open, Offered), "add" or
+---"remove" (its listing is at another trader, or no trader is open: on or off the buy list, ShortlistActions), nil.
+---@param screen table
+---@return string|nil
+local function ModeOf(screen)
+    local ok, offered = pcall(Offered, screen)
+    if ok and offered then
+        return "buy"
+    end
+    local Shortlist = GSL.Shortlist
+    local listed, on = false, nil
+    if Shortlist and Shortlist.OnList then
+        listed, on = pcall(Shortlist.OnList, screen)
+    end
+    if listed and on ~= nil then
+        return on and "remove" or "add"
+    end
+    return nil
+end
+
 ---The buttons the buy has on a row of the table (TableActions puts them among the rows').
 ---Made once a screen; asked at every move of the cursor, they make no table and no closure.
 ---@param screen table
@@ -865,17 +1101,34 @@ function Buy.RowButtons(screen)
     return {
         {
             -- The third face button held (James, 2026-12-07: "I think we might need to mess with some of the keybinds a
-            -- little bit"): pressed it does nothing on a row (Search Trader through 0.49.0); X, hold Square, D-pad Left and
-            -- the shoulders keep what they do. A hold is hard to make by accident, and the dialog asks before any purchase.
-            -- While the purchase before may still be answered late, the button stays, says so, and is not enabled (Run).
-            name = function() return late and "Buy: Awaiting Last Answer" or "Buy" end,
+            -- little bit"): pressed it does nothing on a row (Search Trader through 0.49.0); X, hold Square and the
+            -- shoulders keep what they do. A hold is hard to make by accident, and the dialog asks before any purchase.
+            -- While the purchase before may still be answered late, Buy stays, says so, and is not enabled (Run).
+            -- On a row whose listing is at another trader it puts the listing on the buy list or takes it off, with no
+            -- dialog (James, 2026-12-08: "There doesn't really need to be a confirmation for toggling whether something
+            -- is on your buy list").
+            name = function()
+                local mode = ModeOf(screen)
+                if mode == "add" then
+                    return "Add to Buy List"
+                elseif mode == "remove" then
+                    return "Remove from Buy List"
+                end
+                return late and "Buy: Awaiting Last Answer" or "Buy"
+            end,
             keybind = Buy.KEYBIND,
             visible = function()
-                local ok, shown = pcall(Offered, screen)
-                return ok and shown == true
+                return ModeOf(screen) ~= nil
             end,
-            enabled = function() return late == nil end,
-            callback = GSL.Guard("BuyPressed", function() Buy.Pressed(screen) end),
+            enabled = function() return late == nil or ModeOf(screen) ~= "buy" end,
+            callback = GSL.Guard("BuyPressed", function()
+                local mode = ModeOf(screen)
+                if mode == "buy" then
+                    Buy.Pressed(screen)
+                elseif mode then
+                    GSL.Shortlist.Toggle(screen)
+                end
+            end),
         },
     }
 end
@@ -892,6 +1145,7 @@ end
 ---@param how string how it closed, for the log
 local function Dismissed(data, how)
     confirming = nil
+    ended = "back"
     local listing = data and data.listing
     GSL.Log("buy confirmation: %s, nothing asked of the game: %s", how, listing and ListingWords(listing) or "?")
     RefreshButtons()
@@ -912,7 +1166,13 @@ function Buy.Initialize()
         title = { text = "Buy This Listing?" },
         mainText = { text = DialogText },
         buttons = {
-            { keybind = "DIALOG_PRIMARY", text = "Buy", callback = GSL.Guard("BuyRun", function(dialog) Run(dialog.data.listing) end) },
+            { keybind = "DIALOG_PRIMARY", text = "Buy", enabled = Armed, callback = GSL.Guard("BuyRun", function(dialog)
+                if Armed(dialog) then
+                    Run(dialog.data.listing)
+                else        -- (the strip holds such a press back; one that came through all the same buys nothing)
+                    Dismissed(dialog.data, "Buy pressed before the box took a press")
+                end
+            end) },
             { keybind = "DIALOG_NEGATIVE", text = SI_DIALOG_CANCEL or SI_DIALOG_CLOSE, callback = GSL.Guard("BuyCancel", function(dialog) Dismissed(dialog and dialog.data, "cancelled") end) },
         },
         noChoiceCallback = GSL.Guard("BuyNoChoice", function(dialog) Dismissed(dialog and dialog.data, "closed without a choice") end),
@@ -933,7 +1193,8 @@ function Buy.Initialize()
         EVENT_MANAGER:RegisterForEvent(name, EVENT_TRADING_HOUSE_AWAITING_RESPONSE, GSL.Guard("BuyAwaiting", OnAwaiting))
     end
     EVENT_MANAGER:RegisterForEvent(name, EVENT_CLOSE_TRADING_HOUSE, GSL.Guard("BuyClose", function()
-        late, here, holding, confirming, carry, fetched, wholeDue, saidWhy, saidCount = nil, nil, nil, nil, false, nil, false, nil, 0
+        late, here, holding, confirming, carry, fetched, wholeDue, saidWhy, saidCount, watch = nil, nil, nil, nil, false, nil, false, nil, 0, nil
+        rowRun, onDone = nil, nil
         -- (An answer of success being booked is booked all the same: under the listing's own guild.)
         if attempt and attempt.phase ~= "booking" then
             End(attempt.phase == "waiting" and "the trader was left before it was sent" or "the trader was left before the game answered; the pending purchase cleared",
@@ -943,4 +1204,10 @@ function Buy.Initialize()
     return true
 end
 
+Buy.BY_ITSELF_HOLD_MS = BY_ITSELF_HOLD_MS
 GSL.Buy = Buy
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("BuyActions")
+end

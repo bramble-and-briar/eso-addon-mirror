@@ -1,7 +1,7 @@
 ## Title: |c66f2ffZoneAchievements|r
 ## APIVersion: 101051 101052
-## Version: 2.1.0
-## AddOnVersion: 20100
+## Version: 2.2.0
+## AddOnVersion: 20200
 ## Author: |cff6401Soul_Hagans|r
 ## Description: Shows achievements for current zone
 ## SavedVariables: ZoneAchievements_SavedVars
@@ -10,4 +10,7 @@ locales/en.lua
 locales/ru.lua
 ZA_Data.lua
 ZoneAchievements.lua
+Toast.lua
+MainUI.lua
+OptionsUI.lua
 Bindings.xml

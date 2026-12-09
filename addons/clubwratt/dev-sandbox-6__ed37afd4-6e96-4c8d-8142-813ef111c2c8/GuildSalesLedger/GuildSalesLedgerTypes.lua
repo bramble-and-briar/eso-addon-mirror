@@ -183,3 +183,8 @@
 ---@field start integer|nil    the stack's start price; nil without a base
 ---@field beganMs integer      game time the listing began
 ---@field tscAuto number|nil   the price TSC's Auto List Average would set, while it is still watched for
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("Types")
+end

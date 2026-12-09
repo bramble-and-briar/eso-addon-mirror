@@ -33,16 +33,23 @@ local active = { 0.24, 0.18, 0.11, 1 }
 local idle = { 0.11, 0.10, 0.08, 1 }
 local transparent = { 0, 0, 0, 0 }
 
-local view, settings
+local view, settings, accountSettings
 local mode, glyphType = "glyphs", 0
 local selected, checked, visibleEntries = {}, {}, {}
 local byMode, runes, furniture = {}
 local runeSlot, runePicks, runesById, undiscoveredOnly = 1, {}, {}, false
+local runeSortOptions = {
+    [1] = { setting = "potencySort", default = "level", label = "Level" },
+    [3] = { setting = "aspectSort", default = "quality", label = "Quality" },
+}
 local limit, refreshPending = 0, false
 local review, pendingAction
 local favouritesOnly, availableOnly, includeCrafted = false, false, false
 local stockControls, stockKeybinds
-local removedRightPanel = false
+local useDefaultUI = false
+local runeNamePlayer
+local removedFragments = {}
+local removedRecipePanel = false
 
 local function Place(control, parent, x, y, width, height)
     control:SetAnchor(TOPLEFT, parent, TOPLEFT, x, y)
@@ -432,6 +439,13 @@ local function RefreshList(resetScroll, resetExtractionQuantity)
             WriteQuantity(#batch == 1 and total or 1)
         end
     elseif choosingRunes then
+        local option = runeSortOptions[runeSlot]
+        view.runeSort:SetHidden(option == nil)
+        if option then
+            view.sortByTier.label:SetText(option.label)
+            SetButton(view.sortByTier, settings[option.setting] == option.default)
+            SetButton(view.sortByName, settings[option.setting] == "name")
+        end
         selected.runes = catalogue.RuneCombination(runePicks, runesById, runes)
     else
         selected[mode] = newSelection or visibleEntries[1]
@@ -456,7 +470,7 @@ local function EnsureCatalogue()
     if mode == "glyphs" and not byMode.glyphs then
         byMode.glyphs = catalogue.Glyphs(settings.level, settings.quality, runes)
     elseif mode == "runes" and not byMode.runes then
-        byMode.runes, runesById = catalogue.Runes(runes)
+        byMode.runes, runesById = catalogue.Runes(runes, nil, settings.potencySort, settings.aspectSort)
     elseif mode == "extract" and not byMode.extract then
         byMode.extract = catalogue.ExtractionGlyphs()
     elseif mode == "furniture" and not byMode.furniture then
@@ -699,19 +713,44 @@ local function FinishAction(message)
     end
 end
 
-local function RunestoneSound(bag, slot)
-    if bag ~= nil then
-        return GetRunestoneSoundInfo(bag, slot)
-    end
-    return SOUNDS.NONE, 0
+local function CanShowKeyboardStation()
+    return not IsInGamepadPreferredMode() and (not CraftStoreFixed_Rune or CraftStoreFixed_Rune:IsHidden())
 end
 
-local function BeginAction(pBag, pSlot, eBag, eSlot, aBag, aSlot)
-    -- ESO's results UI reads these fields when the stock enchanting scene is in creation mode,
-    -- even when its controls are hidden and the request is for extraction or furniture.
-    ENCHANTING.potencySound, ENCHANTING.potencyLength = RunestoneSound(pBag, pSlot)
-    ENCHANTING.essenceSound, ENCHANTING.essenceLength = RunestoneSound(eBag, eSlot)
-    ENCHANTING.aspectSound, ENCHANTING.aspectLength = RunestoneSound(aBag, aSlot)
+local function SuppressStationRuneVoices()
+    -- Writ addons can start crafting before the deferred ShowAddon runs.
+    return GetCraftingInteractionType() == CRAFTING_TYPE_ENCHANTING
+        and not useDefaultUI and CanShowKeyboardStation()
+end
+
+local function PlayRuneNames(pBag, pSlot, eBag, eSlot, aBag, aSlot)
+    if not accountSettings.playRuneNameSounds then return end
+    runeNamePlayer:PlaySound(GetRunestoneSoundInfo(pBag, pSlot))
+    runeNamePlayer:PlaySound(GetRunestoneSoundInfo(eBag, eSlot))
+    runeNamePlayer:PlaySound(GetRunestoneSoundInfo(aBag, aSlot))
+end
+
+-- Lazy Writ Crafter registers separate LibLazyCrafting requesters for these glyph queues.
+local writGlyphRequesters = {
+    DolgubonsLazyWritCreator = true,
+    DolgubonsLazyWritCreatorMaster = true,
+    DolgubonsLazyWritCreatorMultiplicator = true,
+}
+
+local function OnWritGlyphSubmitted(pBag, pSlot, eBag, eSlot, aBag, aSlot)
+    if not accountSettings.playWritRuneNameSounds or not LibLazyCrafting
+        or not SuppressStationRuneVoices() then return end
+    local active, kind, requester = LibLazyCrafting:IsPerformingCraftProcess()
+    if active and kind == "enchanting" and writGlyphRequesters[requester] then
+        PlayRuneNames(pBag, pSlot, eBag, eSlot, aBag, aSlot)
+    end
+end
+
+local function BeginAction()
+    -- The stock results UI can take over before ESO reports that the craft started.
+    ENCHANTING.potencySound, ENCHANTING.potencyLength = SOUNDS.NONE, 0
+    ENCHANTING.essenceSound, ENCHANTING.essenceLength = SOUNDS.NONE, 0
+    ENCHANTING.aspectSound, ENCHANTING.aspectLength = SOUNDS.NONE, 0
 
     local action = { mode = mode }
     pendingAction = action
@@ -817,16 +856,35 @@ local function PerformAction()
         CraftProvisionerItem(entry.recipeList, entry.recipeIndex, count)
     else
         local pBag, pSlot, eBag, eSlot, aBag, aSlot = unpack(entry.runeArguments)
-        BeginAction(pBag, pSlot, eBag, eSlot, aBag, aSlot)
+        BeginAction()
+        PlayRuneNames(pBag, pSlot, eBag, eSlot, aBag, aSlot)
         CraftEnchantingItem(pBag, pSlot, eBag, eSlot, aBag, aSlot, count)
     end
 end
 
-local function RestoreRightPanel()
-    if removedRightPanel then
-        ENCHANTING_SCENE:AddFragment(RIGHT_PANEL_BG_FRAGMENT)
-        removedRightPanel = false
+local function HideStockFragments()
+    for _, fragment in ipairs({ ENCHANTING_FRAGMENT, RIGHT_PANEL_BG_FRAGMENT }) do
+        if ENCHANTING_SCENE:HasFragment(fragment) then
+            removedFragments[fragment] = true
+            ENCHANTING_SCENE:RemoveFragment(fragment)
+        end
     end
+    -- ESO embeds the provisioner temporarily when the stock recipe tab is selected.
+    if ENCHANTING_SCENE:HasFragment(PROVISIONER_FRAGMENT) then
+        ENCHANTING_SCENE:RemoveTemporaryFragment(PROVISIONER_FRAGMENT)
+        removedRecipePanel = not ENCHANTING_SCENE:HasFragment(PROVISIONER_FRAGMENT)
+    end
+end
+
+local function RestoreStockFragments(whileAtStation)
+    for fragment in pairs(removedFragments) do
+        removedFragments[fragment] = nil
+        ENCHANTING_SCENE:AddFragment(fragment)
+    end
+    if whileAtStation and removedRecipePanel then
+        ENCHANTING_SCENE:AddTemporaryFragment(PROVISIONER_FRAGMENT)
+    end
+    removedRecipePanel = false
 end
 
 local function ScheduleRefresh()
@@ -873,13 +931,15 @@ local function WatchInventory(enable)
 end
 
 local function RestoreStock(whileAtStation)
+    useDefaultUI = whileAtStation
+    runeNamePlayer:ForceStop()
     view.root:SetHidden(true)
     view.returnButton:SetHidden(not whileAtStation)
     if not stockControls then
         return
     end
     if whileAtStation then
-        RestoreRightPanel()
+        RestoreStockFragments(true)
         for _, control in ipairs(stockControls) do
             control:SetHidden(false)
         end
@@ -924,14 +984,19 @@ local function SaveWindowPosition(root)
 end
 
 local function ShowAddon()
-    if stockControls or IsInGamepadPreferredMode() or not ENCHANTING_SCENE:IsShowing()
-        or GetCraftingInteractionType() ~= CRAFTING_TYPE_ENCHANTING then
+    if stockControls or not ENCHANTING_SCENE:IsShowing() then
+        return
+    end
+    if IsInGamepadPreferredMode() or GetCraftingInteractionType() ~= CRAFTING_TYPE_ENCHANTING then
+        RestoreStockFragments(true)
         return
     end
     if CraftStoreFixed_Rune and not CraftStoreFixed_Rune:IsHidden() then
+        RestoreStockFragments(true)
         d("LFRuneCrafter: Turn off ‘Use CraftStoreRune’ in CraftStore’s settings to open LFRuneCrafter.")
         return
     end
+    HideStockFragments()
     local controls, keybinds = {}, {}
     for _, system in ipairs({ ENCHANTING, PROVISIONER }) do
         local control, group = system.control, system.keybindStripDescriptor
@@ -952,11 +1017,8 @@ local function ShowAddon()
     for _, group in ipairs(keybinds) do
         KEYBIND_STRIP:RemoveKeybindButtonGroup(group)
     end
-    if RIGHT_PANEL_BG_FRAGMENT and ENCHANTING_SCENE:HasFragment(RIGHT_PANEL_BG_FRAGMENT) then
-        ENCHANTING_SCENE:RemoveFragment(RIGHT_PANEL_BG_FRAGMENT)
-        removedRightPanel = true
-    end
     stockControls, stockKeybinds = controls, keybinds
+    useDefaultUI = false
     WatchInventory(true)
     view.returnButton:SetHidden(true)
     view.root:SetHidden(false)
@@ -1081,6 +1143,24 @@ local function CreateView()
         ClearReview()
         RefreshList(true)
     end)
+    local function SelectRuneSort(order)
+        local setting = runeSortOptions[runeSlot].setting
+        if settings[setting] == order then return end
+        settings[setting] = order
+        byMode.runes = nil
+        EnsureCatalogue()
+        RefreshList(true)
+    end
+    view.runeSort = Place(wm:CreateControl(nil, view.runeFilters, CT_CONTROL), view.runeFilters, 195, 39, 211, 23)
+    local sortLabel = Label(view.runeSort, 0, 0, 64, 23, "Sort by")
+    sortLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    view.sortByTier = Button(view.runeSort, 70, 0, 74, 23, "", function()
+        SelectRuneSort(runeSortOptions[runeSlot].default)
+    end)
+    -- Share one border pixel so the two choices have a single divider.
+    view.sortByName = Button(view.runeSort, 143, 0, 68, 23, "Name", function()
+        SelectRuneSort("name")
+    end)
 
     view.craftFilters = Place(wm:CreateControl(nil, root, CT_CONTROL), root, 24, GLYPH_OPTIONS_Y, FILTER_WIDTH, 23)
     local favouriteFilter = Button(view.craftFilters, 0, 0, 104, 23, "Favourites", function(button)
@@ -1187,6 +1267,38 @@ local function CreateView()
     WriteQuantity(1)
 end
 
+local function RegisterSettings()
+    local menu = LibAddonMenu2
+    if not menu then return end
+
+    local panelName = NAME .. "Settings"
+    menu:RegisterAddonPanel(panelName, {
+        type = "panel", name = NAME, registerForDefaults = true, registerForRefresh = true,
+    })
+    menu:RegisterOptionControls(panelName, {
+        {
+            type = "checkbox",
+            name = "Play rune name sounds",
+            tooltip = "Speak rune names when crafting glyphs. Turn this off to mute rune names for all your characters, including Lazy Writ Crafter writs.",
+            default = true,
+            getFunc = function() return accountSettings.playRuneNameSounds end,
+            setFunc = function(value)
+                accountSettings.playRuneNameSounds = value
+                if not value then runeNamePlayer:ForceStop() end
+            end,
+        },
+        {
+            type = "checkbox",
+            name = "Play rune names for Lazy Writ Crafter",
+            tooltip = "Also speak rune names when Lazy Writ Crafter crafts glyphs for you.",
+            default = false,
+            disabled = function() return not accountSettings.playRuneNameSounds end,
+            getFunc = function() return accountSettings.playWritRuneNameSounds end,
+            setFunc = function(value) accountSettings.playWritRuneNameSounds = value end,
+        },
+    })
+end
+
 EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addon)
     if addon ~= NAME then
         return
@@ -1202,14 +1314,39 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addon)
     if not catalogue.qualities[settings.quality] then
         settings.quality = defaults.quality
     end
+    for _, option in pairs(runeSortOptions) do
+        if settings[option.setting] ~= "name" and settings[option.setting] ~= option.default then
+            settings[option.setting] = option.default
+        end
+    end
+    accountSettings = ZO_SavedVars:NewAccountWide(NAME .. "SavedVariables", 1, nil, {})
+    if accountSettings.playRuneNameSounds == nil then
+        -- The first character to load carries their preference into the shared setting.
+        accountSettings.playRuneNameSounds = settings.playRuneNameSounds ~= false
+    elseif type(accountSettings.playRuneNameSounds) ~= "boolean" then
+        accountSettings.playRuneNameSounds = true
+    end
+    settings.playRuneNameSounds = nil
+    if type(accountSettings.playWritRuneNameSounds) ~= "boolean" then
+        accountSettings.playWritRuneNameSounds = false
+    end
+    runeNamePlayer = ZO_QueuedSoundPlayer:New()
+    ZO_PreHook(CRAFTING_RESULTS.enchantSoundPlayer, "PlaySound", SuppressStationRuneVoices)
+    SecurePostHook("CraftEnchantingItem", OnWritGlyphSubmitted)
+    RegisterSettings()
     CreateView()
     ENCHANTING_SCENE:RegisterCallback("StateChange", function(_, newState)
-        if newState == SCENE_SHOWN then
-            zo_callLater(ShowAddon, 0)
+        if newState == SCENE_SHOWING and CanShowKeyboardStation() then
+            -- ESO refreshes the scene's fragments after the showing callbacks return.
+            HideStockFragments()
+        elseif newState == SCENE_SHOWN then
+            zo_callLater(function()
+                if not useDefaultUI then ShowAddon() end
+            end, 0)
         elseif newState == SCENE_HIDING then
             RestoreStock(false)
         elseif newState == SCENE_HIDDEN then
-            RestoreRightPanel()
+            RestoreStockFragments(false)
         end
     end)
     SLASH_COMMANDS["/lfrunecrafter"] = function()

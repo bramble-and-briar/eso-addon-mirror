@@ -635,7 +635,7 @@ function TT.CreateUI()
 	end
 
 	TT_PanelBG:SetEdgeTexture("TomesTracker/Textures/centerscreen_floating_edge.dds", 256, 256, 30)
-	TT_PanelBG:SetCenterTexture("TomesTracker/Textures/centerscreen_floating_center.dds")
+	TT_PanelBG:SetCenterTexture("esoui/art/miscellaneous/centerscreen_floating_center.dds")
 	TT_PanelBG:SetInsets(30, 30, -30, -30)
 	TT_PanelBG:SetIntegralWrapping(true)
 	TT_PanelBG:SetCenterColor(0, 0, 0, 1)

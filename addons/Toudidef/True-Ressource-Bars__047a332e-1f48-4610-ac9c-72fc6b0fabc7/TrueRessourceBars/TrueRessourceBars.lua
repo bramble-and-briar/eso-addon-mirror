@@ -5,7 +5,7 @@
 -- Initialisation de l'addon
 local TrueRessourceBars = {
     name = "TrueRessourceBars",
-    version = "3.5",
+    version = "1.5",
     updateInterval = 50,
     previewMode = false,
     auraStyleVersion = 1,
@@ -26,7 +26,6 @@ local TrueRessourceBars = {
 
 -- Raccourcis locaux pour limiter les recherches globales dans la boucle
 local math_floor = math.floor
-local math_ceil = math.ceil
 local math_min = math.min
 local math_max = math.max
 local math_abs = math.abs
@@ -39,12 +38,13 @@ local MECHANIC_MAGICKA = COMBAT_MECHANIC_FLAGS_MAGICKA or 2
 local MECHANIC_STAMINA = COMBAT_MECHANIC_FLAGS_STAMINA or 4
 local BORDER_SIZE = 3
 
--- Tables réutilisables (zéro allocation en régime permanent)
+-- État interne et tables réutilisables (zéro allocation en régime permanent)
+local isInCombat = false
 local suppressedControls = {}
 local reusableBuffList = {}
 local reusableDebuffList = {}
 local auraEntryPool = {}
-local timeStrCache = { [0] = "" }
+local timeStrCache = { [0] = "0s" }
 local stackStrCache = {}
 
 -- Mapping des polices Gamepad & Natives
@@ -120,7 +120,8 @@ local auraOrientationChoices = {
 local defaults = {
     bars = {
         health = {
-            enabled = "Yes", x = 0, y = 340, width = 360, height = 28,
+            enabled = "Yes", hideOutOfCombat = false,
+            x = 0, y = 340, width = 360, height = 28,
             color = { r = 0.85, g = 0.15, b = 0.15, a = 1 },
             shieldColor = { r = 0.75, g = 0.25, b = 0.95, a = 0.75 },
             shieldValuePos = "Top Right",
@@ -131,7 +132,8 @@ local defaults = {
             warningEnabled = true, warningThreshold = 35, warningPulseSpeed = 120,
         },
         magicka = {
-            enabled = "Yes", x = -220, y = 380, width = 260, height = 24,
+            enabled = "Yes", hideOutOfCombat = false,
+            x = -220, y = 380, width = 260, height = 24,
             color = { r = 0.15, g = 0.45, b = 0.95, a = 1 },
             font = "Gamepad Bold", fontSize = 16, fontStyle = "Outline",
             textColor = { r = 1, g = 1, b = 1, a = 1 },
@@ -140,7 +142,8 @@ local defaults = {
             warningEnabled = false, warningThreshold = 25, warningPulseSpeed = 120,
         },
         stamina = {
-            enabled = "Yes", x = 220, y = 380, width = 260, height = 24,
+            enabled = "Yes", hideOutOfCombat = false,
+            x = 220, y = 380, width = 260, height = 24,
             color = { r = 0.15, g = 0.85, b = 0.25, a = 1 },
             font = "Gamepad Bold", fontSize = 16, fontStyle = "Outline",
             textColor = { r = 1, g = 1, b = 1, a = 1 },
@@ -149,7 +152,8 @@ local defaults = {
             warningEnabled = false, warningThreshold = 25, warningPulseSpeed = 120,
         },
         target = {
-            enabled = "Yes", x = 0, y = -340, width = 460, height = 32,
+            enabled = "Yes", hideOutOfCombat = false,
+            x = 0, y = -340, width = 460, height = 32,
             color = { r = 0.85, g = 0.15, b = 0.15, a = 1 },
             shieldColor = { r = 0.75, g = 0.25, b = 0.95, a = 0.75 },
             shieldValuePos = "Top Right",
@@ -163,6 +167,7 @@ local defaults = {
     },
     targetAuras = {
         buffsEnabled = "Yes", debuffsEnabled = "Yes",
+        hideBuffsOutOfCombat = false, hideDebuffsOutOfCombat = false,
         buffX = 5, buffY = -295, debuffX = 5, debuffY = -385,
         buffDir = "Horizontal (Centered)", debuffDir = "Horizontal (Centered)",
         buffEnableGrid = false, buffMaxPerRow = 8, buffRowDirection = "Below",
@@ -231,9 +236,12 @@ local function FormatNumber(value)
     return tostring(math_floor(value))
 end
 
--- Formatage du temps en entiers (secondes, minutes ou heures) avec cache borné
+-- Formatage du temps en entiers avec cache borné (sans décimales, affiche 0s sur la dernière seconde)
 local function GetFormattedTimeAndKey(seconds)
-    if seconds <= 0 then return 0, "" end
+    if seconds <= 0 then
+        return 0, timeStrCache[0]
+    end
+
     local key
     if seconds >= 3600 then
         local h = math_floor(seconds / 3600)
@@ -251,12 +259,12 @@ local function GetFormattedTimeAndKey(seconds)
             timeStrCache[key] = string_format("%dm", m)
         end
     else
-        -- Arrondi à la seconde supérieure pour éviter d'afficher "0s" avant expiration
-        key = math_ceil(seconds)
+        key = math_floor(seconds)
         if not timeStrCache[key] then
             timeStrCache[key] = string_format("%ds", key)
         end
     end
+
     return key, timeStrCache[key]
 end
 
@@ -707,7 +715,8 @@ local function UpdateSingleBar(barKey, unitTag, mechanicType)
     local cfg = TrueRessourceBars.savedVars.bars[barKey]
     if not ui or not cfg then return end
 
-    if cfg.enabled == "No" then
+    -- Masquage si désactivée ou hors combat (ignoré en mode aperçu)
+    if cfg.enabled == "No" or (not TrueRessourceBars.previewMode and cfg.hideOutOfCombat and not isInCombat) then
         SetHiddenIfChanged(ui.container, true)
         return
     end
@@ -890,10 +899,13 @@ local function UpdateTargetAuras()
     local unitTag = "reticleover"
     local hasTarget = DoesUnitExist(unitTag) and not IsReticleHidden()
     local settings = TrueRessourceBars.savedVars.targetAuras
-    local showBuffs = (settings.buffsEnabled ~= "No")
-    local showDebuffs = (settings.debuffsEnabled ~= "No")
+    local isPreview = TrueRessourceBars.previewMode
 
-    if (not hasTarget and not TrueRessourceBars.previewMode) or (not showBuffs and not showDebuffs) then
+    -- Gestion individuelle du masquage hors combat (ignoré en mode aperçu)
+    local showBuffs = (settings.buffsEnabled ~= "No") and (isPreview or not settings.hideBuffsOutOfCombat or isInCombat)
+    local showDebuffs = (settings.debuffsEnabled ~= "No") and (isPreview or not settings.hideDebuffsOutOfCombat or isInCombat)
+
+    if (not hasTarget and not isPreview) or (not showBuffs and not showDebuffs) then
         SetHiddenIfChanged(TrueRessourceBars.targetBuffFrame, true)
         SetHiddenIfChanged(TrueRessourceBars.targetDebuffFrame, true)
         return
@@ -904,7 +916,7 @@ local function UpdateTargetAuras()
 
     local buffCount, debuffCount, poolIdx = 0, 0, 0
 
-    if TrueRessourceBars.previewMode and not hasTarget then
+    if isPreview and not hasTarget then
         if showBuffs then
             for i, item in ipairs(dummyBuffData) do
                 poolIdx = poolIdx + 1
@@ -1085,6 +1097,12 @@ local function MasterUpdateLoop()
     UpdateTargetAuras()
 end
 
+-- Mise à jour immédiate lors du changement d'état de combat
+local function OnCombatStateChanged(_, inCombat)
+    isInCombat = inCombat
+    MasterUpdateLoop()
+end
+
 local function UpdateAuraPositions()
     local cfg = TrueRessourceBars.savedVars.targetAuras
     TrueRessourceBars.targetBuffFrame:ClearAnchors()
@@ -1118,6 +1136,16 @@ local function BuildSettingsMenu()
                 choices = { "Yes", "No" },
                 getFunc = function() return TrueRessourceBars.savedVars.bars[barKey].enabled or "Yes" end,
                 setFunc = function(v) TrueRessourceBars.savedVars.bars[barKey].enabled = v; ApplyBarVisuals(barKey) end,
+            },
+            {
+                type = "checkbox", name = "Hide Out of Combat",
+                tooltip = "Hides this bar whenever you are not in combat.",
+                disabled = function() return TrueRessourceBars.savedVars.bars[barKey].enabled == "No" end,
+                getFunc = function() return TrueRessourceBars.savedVars.bars[barKey].hideOutOfCombat or false end,
+                setFunc = function(v)
+                    TrueRessourceBars.savedVars.bars[barKey].hideOutOfCombat = v
+                    MasterUpdateLoop()
+                end,
             },
             {
                 type = "slider", name = "Position X", min = -1500, max = 1500, step = 5,
@@ -1230,11 +1258,11 @@ local function BuildSettingsMenu()
     end
 
     -- Factorisation des sous-menus Buffs / Débuffs de la cible
-    local function CreateAuraSubmenu(title, labelPrefix, enabledKey, xKey, yKey, dirKey, gridKey, maxKey, rowDirKey, frameRefName)
+    local function CreateAuraSubmenu(title, labelPrefix, enabledKey, hideOocKey, xKey, yKey, dirKey, gridKey, maxKey, rowDirKey, frameRefName)
         return {
             type = "submenu",
             name = title,
-            tooltip = string_format("Positions, orientation, and multiple row/column settings for target %s.", string.lower(labelPrefix)),
+            tooltip = string_format("Positions, visibility, orientation, and multiple row/column settings for target %s.", string.lower(labelPrefix)),
             controls = {
                 {
                     type = "dropdown", name = "Active", choices = { "Yes", "No" },
@@ -1243,6 +1271,16 @@ local function BuildSettingsMenu()
                     setFunc = function(v)
                         TrueRessourceBars.savedVars.targetAuras[enabledKey] = v
                         if v == "No" then SetHiddenIfChanged(TrueRessourceBars[frameRefName], true) end
+                    end,
+                },
+                {
+                    type = "checkbox", name = "Hide " .. labelPrefix .. " Out of Combat",
+                    tooltip = string_format("Hides the target %s bar whenever you are not in combat.", string.lower(labelPrefix)),
+                    disabled = function() return TrueRessourceBars.savedVars.targetAuras[enabledKey] == "No" end,
+                    getFunc = function() return TrueRessourceBars.savedVars.targetAuras[hideOocKey] or false end,
+                    setFunc = function(v)
+                        TrueRessourceBars.savedVars.targetAuras[hideOocKey] = v
+                        MasterUpdateLoop()
                     end,
                 },
                 {
@@ -1319,8 +1357,8 @@ local function BuildSettingsMenu()
                 },
             }
         },
-        CreateAuraSubmenu("Target Buffs Bar Configuration", "Buffs", "buffsEnabled", "buffX", "buffY", "buffDir", "buffEnableGrid", "buffMaxPerRow", "buffRowDirection", "targetBuffFrame"),
-        CreateAuraSubmenu("Target Debuffs Bar Configuration", "Debuffs", "debuffsEnabled", "debuffX", "debuffY", "debuffDir", "debuffEnableGrid", "debuffMaxPerRow", "debuffRowDirection", "targetDebuffFrame"),
+        CreateAuraSubmenu("Target Buffs Bar Configuration", "Buffs", "buffsEnabled", "hideBuffsOutOfCombat", "buffX", "buffY", "buffDir", "buffEnableGrid", "buffMaxPerRow", "buffRowDirection", "targetBuffFrame"),
+        CreateAuraSubmenu("Target Debuffs Bar Configuration", "Debuffs", "debuffsEnabled", "hideDebuffsOutOfCombat", "debuffX", "debuffY", "debuffDir", "debuffEnableGrid", "debuffMaxPerRow", "debuffRowDirection", "targetDebuffFrame"),
         {
             type = "submenu",
             name = "Target Auras Appearance & Sizing",
@@ -1409,6 +1447,7 @@ end
 
 -- Resynchronisation lors du chargement de zone
 local function OnPlayerActivated()
+    isInCombat = IsUnitInCombat("player")
     RefreshUnitShieldCache("player")
     OnReticleTargetChanged()
     CleanGamepadUI()
@@ -1421,6 +1460,7 @@ local function OnAddOnLoaded(eventCode, addonName)
 
     -- Maintien strict de la version 9 des SavedVariables
     TrueRessourceBars.savedVars = ZO_SavedVars:NewAccountWide("TrueRessourceBarsSV", 9, nil, defaults)
+    isInCombat = IsUnitInCombat("player")
 
     local wm = WINDOW_MANAGER
     TrueRessourceBars.root = wm:CreateTopLevelWindow("TrueRessourceBarsRoot")
@@ -1460,6 +1500,7 @@ local function OnAddOnLoaded(eventCode, addonName)
     EVENT_MANAGER:RegisterForEvent(TrueRessourceBars.name, EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, OnVisualUpdated)
     EVENT_MANAGER:RegisterForEvent(TrueRessourceBars.name, EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnVisualRemoved)
     EVENT_MANAGER:RegisterForEvent(TrueRessourceBars.name, EVENT_RETICLE_TARGET_CHANGED, OnReticleTargetChanged)
+    EVENT_MANAGER:RegisterForEvent(TrueRessourceBars.name, EVENT_PLAYER_COMBAT_STATE, OnCombatStateChanged)
     EVENT_MANAGER:RegisterForEvent(TrueRessourceBars.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
     EVENT_MANAGER:RegisterForUpdate(TrueRessourceBars.name .. "Loop", TrueRessourceBars.updateInterval, MasterUpdateLoop)
 end

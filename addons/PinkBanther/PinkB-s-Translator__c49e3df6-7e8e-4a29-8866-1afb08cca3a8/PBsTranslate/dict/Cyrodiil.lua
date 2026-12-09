@@ -74,9 +74,9 @@ the lumber mill=製材所
 lumbermill=製材所
 lumber mill=製材所
 mill=製材所
--- siege
-siege=包囲攻撃
-sieges=包囲攻撃
+-- siege (the noun is the engines: "need siege", "no one on siege")
+siege=攻城兵器
+sieges=攻城兵器
 ua=奇襲/join=に
 ram=破城槌
 rams=破城槌
@@ -400,6 +400,7 @@ tv stones=テルヴァーストーン
 -- keep nicknames from the same glossaries
 blk=侵入者の基地
 carm=カーマラ基地
+car=カーマラ基地
 brin=ブリンドル砦
 brind=ブリンドル砦
 dclaw=ドラゴンクロー砦
@@ -742,6 +743,8 @@ burn their siege=敵の攻城兵器を燃やす/5
 hold block=防御し続ける/1
 push together=一緒に突撃する/s
 push as one=足並みを揃えて突撃する/s
+switch alliance=同盟を変更する/s
+run the map=マップを支配する/s
 ]])
 
 -- Community chat expansion (2026-09-16). Sources and scope: SLANG_SOURCES.md [pvp].
@@ -820,6 +823,11 @@ emp flip=皇帝交代
 o tick=攻撃ティック
 off tick=攻撃ティック
 def tick=防衛ティック
+tic=APティック
+tics=APティック
+blu=カバナント勢
+camp reset=キャンペーンリセット
+campaign reset=キャンペーンリセット
 ]])
 
 D("a", [[
@@ -839,4 +847,9 @@ oil is up=燃え盛る油が設置されました
 oils are up=燃え盛る油が設置されました
 oil up=燃え盛る油設置完了
 oils up=燃え盛る油設置完了
+]])
+
+-- 1.9.2 (wave 59): more short forms seen in zone chat
+D("n", [[
+ale=アレッシア砦
 ]])

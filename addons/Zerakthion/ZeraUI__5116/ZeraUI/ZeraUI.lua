@@ -423,7 +423,7 @@ local function makeSlot(parent,x,y)
     s.timer = text(p,A.settings.timerSize,SIZE,SIZE,0,1,15)
     s.stackBadge=texture(p,PATH.."stackbadge.dds",26,24,SIZE-28,2,17)
     s.stackBadge:SetHidden(true); s.stackBadgeHidden=true
-    s.stack = text(p,A.settings.stackSize,26,24,SIZE-28,1,19)
+    s.stack = text(p,A.settings.stackSize,26,48,SIZE-28,-10,19)
     color(s.stack,.44,.82,1)
     s.target=text(p,16,20,20,1,1,9)
     s.estimate = text(p,16,20,20,22,1)
@@ -710,7 +710,7 @@ local function setStack(s,count)
     local preview=A.preview==true
     if not preview and s.suppressStack then count=0 end
     local isCharge=s.isCharge==true
-    local noGlow=s.noStackGlow==true
+    local noGlow=(s.noStackGlow or s.noStackLoop)==true
     local readyAt=s.stackReadyAt
     local gen,fontGen=A.hudVisualGen,A.fontGeneration
     local nw=s.nwSlot==true
@@ -746,11 +746,13 @@ local function setStack(s,count)
     _,width=A:FitCounterText(s.stack,A.effectiveFont or A:ResolveFont(cfg.fontFace),cfg.fontStyle,true,value,size or cfg.stackSize,width,60,true)
     if s.stackBadgeWidth~=width or s.stackBadgeHeight~=height then
         s.stackBadgeWidth,s.stackBadgeHeight=width,height
-        -- Grow around the original counter center, not the outer corner.
-        -- Otherwise increasing the font moves the number toward the icon.
-        local x,y=49-width/2,13-height/2
-        s.stackBadge:SetDimensions(width,height); reposition(s.stackBadge,s.container,x,y+1)
-        s.stack:SetDimensions(width,height); reposition(s.stack,s.container,x,y)
+        -- Grow around the original counter center while keeping the badge
+        -- inside the icon and giving the label vertical room so ESO's
+        -- TEXT_ALIGN_CENTER never top-clamps taller fonts/sizes.
+        local x=math.max(1,math.min(SIZE-width-2,49-width/2))
+        local by=math.max(1,math.min(SIZE-height-1,14-height/2))
+        s.stackBadge:SetDimensions(width,height); reposition(s.stackBadge,s.container,x,by)
+        s.stack:SetDimensions(width,height+24); reposition(s.stack,s.container,x,by-12)
     end
     if s.stackReady~=ready or s.stackCharge~=isCharge then
         s.stackReady=ready
@@ -1077,8 +1079,8 @@ function A:ResetExpiryState()
     if not self.preview and not self.settings.hideInactiveIdle then self:SyncInactiveSlotBoxes() end
 end
 function A:ResetCorpseState()
-    for _,row in ipairs(self.slots) do for _,slot in ipairs(row) do slot.corpseBlocked=nil; slot.targetBlocked=nil; slot.targetBlockReason=nil; slot.resourceBlocked=nil; slot.requirementBlocked=nil; slot.slotCooldownEnd=nil; slot.appearanceHasStack=nil; slot.appearanceFocusReady=nil; slot.appearanceDirty=true end end
-    self.resourcePools=nil
+    for _,row in ipairs(self.slots) do for _,slot in ipairs(row) do slot.corpseBlocked=nil; slot.siphonCorpseReady=nil; slot.lastSacrificeCorpseAt=nil; slot.targetBlocked=nil; slot.targetBlockReason=nil; slot.resourceBlocked=nil; slot.requirementBlocked=nil; slot.slotCooldownEnd=nil; slot.appearanceHasStack=nil; slot.appearanceFocusReady=nil; slot.appearanceDirty=true end end
+    self.resourcePools=nil; self.summonCorpseUntil=nil; self.observedCorpseUntil=nil; self.boneArmorCorpseCd=nil; self.skullCorpseCd=nil
 end
 function A:ResetReticleSkillState()
     for rowIndex,row in ipairs(self.slots) do for _,s in ipairs(row) do
@@ -1382,7 +1384,23 @@ function A:SlotUnavailable(slot,category,knownSlot,now,sample)
     elseif category~=self.active then
         s.slotCooldownEnd=nil
     end
-    if not self.settings.showUnavailable then return false end
+    if not self.settings.showUnavailable then
+        if self.settings.siphonCorpseLoop and s.nwSlot then
+            local activeVerified=stable or (swapGuard and category==self.active and slotMatches(s,slot,category,sample) and
+                not (ActionSlotHasWeaponSlotFailure and ActionSlotHasWeaponSlotFailure(slot,category)))
+            if activeVerified then
+                local blocked=corpseUnavailable(slot,category)
+                if blocked~=nil then
+                    s.siphonCorpseReady=not blocked
+                    if blocked then self.summonCorpseUntil=nil; self.observedCorpseUntil=nil
+                    else self.observedCorpseUntil=now+6000 end
+                end
+            end
+        else
+            s.siphonCorpseReady=nil
+        end
+        return false
+    end
     if self:WrongWeapon(s,category) then return true,"WEAPON" end
     if s.focusRequired then
         local count=self.tracker:GetStack(s,now) or 0
@@ -1407,12 +1425,26 @@ function A:SlotUnavailable(slot,category,knownSlot,now,sample)
     s.requirementBlocked=false
     local activeVerified=stable or (swapGuard and category==self.active and slotMatches(s,slot,category,sample) and
         not (ActionSlotHasWeaponSlotFailure and ActionSlotHasWeaponSlotFailure(slot,category)))
-    if self.settings.darkenCorpse and s.corpseRequired then
+    local wantDarkenCorpse=self.settings.darkenCorpse and s.corpseRequired
+    local wantSiphonCorpse=self.settings.siphonCorpseLoop and s.nwSlot
+    if wantDarkenCorpse or wantSiphonCorpse then
         if activeVerified then
             local blocked=corpseUnavailable(slot,category)
-            if blocked~=nil then s.corpseBlocked=blocked end
+            if blocked~=nil then
+                if wantDarkenCorpse then s.corpseBlocked=blocked end
+                if wantSiphonCorpse then
+                    s.siphonCorpseReady=not blocked
+                    if blocked then self.summonCorpseUntil=nil; self.observedCorpseUntil=nil
+                    else self.observedCorpseUntil=now+6000 end
+                end
+            end
         end
-    else s.corpseBlocked=nil end
+        if not wantDarkenCorpse then s.corpseBlocked=nil end
+        if not wantSiphonCorpse then s.siphonCorpseReady=nil end
+    else
+        s.corpseBlocked=nil
+        s.siphonCorpseReady=nil
+    end
     if category==self.active and self.settings.darkenTarget and s.targetKind and not s.corpseRequired then
         -- Only the active bar darkens on reticle/target state; the inactive bar
         -- keeps a fixed look and never reads reticle units for target darkening.
@@ -1624,7 +1656,7 @@ function A:RefreshSlot(s,i,category,force,settled,verifyOnly,raw)
             s.nativeTimer=nil
         end
         if not s.abilityId then clearEmptySlot(self,s) end
-        if oldKey~=s.abilityKey or oldCategory~=category then s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil; s.slotCooldownEnd=nil end
+        if oldKey~=s.abilityKey or oldCategory~=category then s.corpseBlocked=nil; s.siphonCorpseReady=nil; s.lastSacrificeCorpseAt=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil; s.slotCooldownEnd=nil end
         s.boundCategory=category
         s.boundRaw=raw
         s.weaponFamily=self:SkillWeaponFamily(s,i+2,category,raw)
@@ -1634,7 +1666,8 @@ function A:RefreshSlot(s,i,category,force,settled,verifyOnly,raw)
             s.corpseRequired=s.abilityId and CORPSE_REQUIRED[s.abilityId] or false
             local detonating=GetAbilityName and GetAbilityName(118763)
             if (not detonating or detonating=="") and GetAbilityName then detonating=GetAbilityName(118764) end
-            s.suppressFill=s.abilityId==118763 or s.abilityId==118764 or s.abilityId==238126 or name=="Detonating Siphon" or (detonating and detonating~="" and name==detonating)
+            s.detonatingSiphon=s.abilityId==118763 or s.abilityId==118764 or s.abilityId==238126 or name=="Detonating Siphon" or (detonating and detonating~="" and name==detonating)
+            s.suppressFill=s.detonatingSiphon
         end
         s.targetKind=not s.corpseRequired and targetKind(s.abilityId,s.bindingEffective,s.abilityKey and s.abilityKey:byte(1)==99,targetText) or nil
         self:PrepareSlotControls(s)
@@ -2208,12 +2241,36 @@ function A:OnCast(slot)
         self:CacheSkillDuration(trackingSlot)
         self.tracker:OnCast(trackingSlot,now)
     end
+    if abilityId then
+        local rules=ZeraUI.SkillRules
+        if CORPSE_REQUIRED[abilityId] or (rules and rules.corpseConsumers and rules.corpseConsumers[abilityId]) then
+            self.summonCorpseUntil=nil; self.observedCorpseUntil=nil
+        elseif self.settings.siphonCorpseLoop and rules then
+            if rules.boneArmorCorpse and rules.boneArmorCorpse[abilityId]
+                and (not IsUnitInCombat or IsUnitInCombat("player"))
+                and (not self.boneArmorCorpseCd or now>=self.boneArmorCorpseCd) then
+                self.boneArmorCorpseCd=now+10000
+                local untilTime=now+10000
+                if not self.summonCorpseUntil or untilTime>self.summonCorpseUntil then self.summonCorpseUntil=untilTime end
+            elseif rules.skullCorpseCast and rules.skullCorpseCast[abilityId]
+                and (abilityId~=123704 or not self.skullCorpseCd or now>=self.skullCorpseCd) then
+                if abilityId==123704 then self.skullCorpseCd=now+3000 end
+                local untilTime=now+6000
+                if not self.summonCorpseUntil or untilTime>self.summonCorpseUntil then self.summonCorpseUntil=untilTime end
+            end
+        end
+    end
     -- Consuming an instant-cast Crystal Fragments proc, stack-ready bow/dagger
-    -- skill (Merciless Resolve / Relentless Focus / Bound Armaments), or a
-    -- cast-consumed stack skill (Molten Whip spending Seething Fury) exits the
-    -- golden loop immediately at 0 ms with the giant 2.22x outward ring shockwave.
+    -- skill (Merciless Resolve / Relentless Focus / Bound Armaments), cast-consumed
+    -- stack skill (Molten Whip spending Seething Fury), Siphon corpse cast, or
+    -- Power Lash charge cast exits the golden loop immediately at 0 ms with the
+    -- giant 2.22x outward ring shockwave, then cleanly re-ignites after 340 ms if
+    -- another corpse or charge remains.
     local consumedGoldLoop=slot<8 and trackingSlot.abilityKey==abilityKey and self.loopSlots[target]~=nil
-        and (trackingSlot.fragProc or trackingSlot.stackReadyAt~=nil or (ZeraUI.SkillRules and ZeraUI.SkillRules.consumeStackOnCast[abilityId]~=nil))
+        and (trackingSlot.fragProc or trackingSlot.stackReadyAt~=nil
+            or (ZeraUI.SkillRules and ZeraUI.SkillRules.consumeStackOnCast[abilityId]~=nil)
+            or (self.settings.siphonCorpseLoop and trackingSlot.nwSlot)
+            or (trackingSlot.flameSlot and (abilityId==20824 or trackingSlot.whipTimerKind=="charges")))
     if consumedGoldLoop then
         if self.procSlots[target] and not self.tracker:ProcActive(trackingSlot,now) then self:SetProc(target,false) end
         self:SetGoldLoop(target,false,true)
@@ -2444,7 +2501,7 @@ function A:SkillLoopReady(s,stack,loopT,nw,whipKind,cat,active,procReady)
     end
     if s.noStackGlow and stack>0 then return false end
     return (not s.focusRequired and s.optExpiryLoop and loopT>0 and loopT<=s.optLoopSeconds) or
-        (not nw and not s.isCharge and not s.noStackGlow and s.optStackLoop and stack>=s.optLoopStacks)
+        (not nw and not s.isCharge and not s.noStackGlow and not s.noStackLoop and s.optStackLoop and stack>=s.optLoopStacks)
 end
 function A:SetToggle(slot,active)
     active=not not active
@@ -2727,7 +2784,7 @@ function A:EnsurePassiveBadge(slot,index)
     local badge=slot.passiveBadges[index]
     if not badge then
         badge={back=texture(slot.container,PATH.."stackbadge-ready.dds",32,17,0,47,17),
-            label=text(slot.container,12,32,17,0,46,20)}
+            label=text(slot.container,12,32,41,0,35,20)}
         slot.passiveBadges[index]=badge
         self:ApplyNativeFont(badge.label,self.effectiveFont or self:ResolveFont(self.settings.fontFace),self.settings.cornerBadgeSize or 16,self.settings.fontStyle,true)
         badge.back:SetHidden(true); labelHidden(badge.label,true)
@@ -2783,9 +2840,9 @@ function A:ShowPassiveBadges(slot,left,duration,second,secondDuration,kind)
                 used=corner
                 if badge.corner~=corner or badge.w~=w or badge.h~=badgeH then
                     local x,y=passivePosition(corner,w,badgeH)
-                    badge.back:SetDimensions(w,badgeH); badge.label:SetDimensions(w,badgeH)
+                    badge.back:SetDimensions(w,badgeH); badge.label:SetDimensions(w,badgeH+24)
                     reposition(badge.back,slot.container,x,y)
-                    reposition(badge.label,slot.container,x,y-1)
+                    reposition(badge.label,slot.container,x,y-12)
                     badge.corner,badge.w,badge.h=corner,w,badgeH
                 end
                 local tint=kind=="arcanist" and (index==1 and "abyss" or "fate") or "vampire"
@@ -2809,7 +2866,7 @@ function A:EnsureLandslide(slot)
         -- Reuse the existing beveled metallic badge, with an emerald tint.
         slot.landslideBadge=texture(slot.container,PATH.."stackbadge-ready.dds",18,17,1,SIZE-18,17)
         color(slot.landslideBadge,.48,1,.67)
-        slot.landslideLabel=text(slot.container,self.settings.cornerBadgeSize or 16,18,17,1,SIZE-19,19)
+        slot.landslideLabel=text(slot.container,self.settings.cornerBadgeSize or 16,18,41,1,SIZE-30,19)
         local size=self.landslideFontLimit or self.settings.cornerBadgeSize or 16
         self:FitCounterText(slot.landslideLabel,self.effectiveFont or self:ResolveFont(self.settings.fontFace),self.settings.fontStyle,true,"9",size,stackBadgeSize(self.settings.cornerBadgeSize or 16,"9"),36,true)
         color(slot.landslideLabel,.63,1,.80)
@@ -2877,13 +2934,13 @@ function A:PrepareRecipientBadge(slot)
     local width,height=recipientBadgeSize(targetSize,group)
     if slot.recipientW~=width or slot.recipientH~=height or slot.recipientGeometryGroup~=group then
         slot.recipientW,slot.recipientH,slot.recipientGeometryGroup=width,height,group
-        slot.target:SetDimensions(width,height)
-        local x=(group and 16 or 15)-width/2
-        local y=(group and 55 or 11)-height/2
-        reposition(slot.target,slot.container,x,y)
+        local x=math.max(1,math.min(SIZE-width-1,(group and 16 or 15)-width/2))
+        local by=math.max(1,math.min(SIZE-height-1,(group and 56 or 12)-height/2))
+        slot.target:SetDimensions(width,height+24)
+        reposition(slot.target,slot.container,x,by-12)
         if slot.recipientBadge then
             slot.recipientBadge:SetDimensions(width,height)
-            reposition(slot.recipientBadge,slot.container,x,y+1)
+            reposition(slot.recipientBadge,slot.container,x,by)
         end
     end
     local font=self.effectiveFont or self:ResolveFont(cfg.fontFace)
@@ -2905,8 +2962,10 @@ function A:ShowTargetCount(slot,value)
                 local _,w=self:FitCounterText(label,font,self.settings.fontStyle,true,value,size,base,32,true,#value<=2 and "99" or nil)
                 if w~=slot.recipientW then
                     local h=slot.recipientH or 18
-                    slot.recipientW=w; label:SetDimensions(w,h); reposition(label,slot.container,16-w/2,55-h/2)
-                    if slot.recipientBadge then slot.recipientBadge:SetDimensions(w,h); reposition(slot.recipientBadge,slot.container,16-w/2,55-h/2+1) end
+                    local rx=math.max(1,math.min(SIZE-w-1,16-w/2))
+                    local rby=math.max(1,math.min(SIZE-h-1,56-h/2))
+                    slot.recipientW=w; label:SetDimensions(w,h+24); reposition(label,slot.container,rx,rby-12)
+                    if slot.recipientBadge then slot.recipientBadge:SetDimensions(w,h); reposition(slot.recipientBadge,slot.container,rx,rby) end
                 end
             else
                 local room=slot.recipientW or 30
@@ -2944,8 +3003,9 @@ function A:AuxiliaryCount(slot,value)
         end
         if slot.landslideWidth~=width or slot.landslideHeight~=height then
             slot.landslideWidth,slot.landslideHeight=width,height
-            slot.landslideBadge:SetDimensions(width,height); reposition(slot.landslideBadge,slot.container,1,SIZE-height+2)
-            slot.landslideLabel:SetDimensions(width,height); reposition(slot.landslideLabel,slot.container,1,SIZE-height+1)
+            local lby=math.max(1,math.min(SIZE-height-1,SIZE-height+2))
+            slot.landslideBadge:SetDimensions(width,height); reposition(slot.landslideBadge,slot.container,1,lby)
+            slot.landslideLabel:SetDimensions(width,height+24); reposition(slot.landslideLabel,slot.container,1,lby-12)
         end
         local badgeHidden=not visible or not self.settings.stackBadge
         if slot.landslideBadgeHidden~=badgeHidden then slot.landslideBadgeHidden=badgeHidden; slot.landslideBadge:SetHidden(badgeHidden) end
@@ -3176,6 +3236,81 @@ function A:Tick()
     if self:SynergyDue(now) then self:RefreshSynergy() end
 end
 
+local function syncHideIdle(self,s,cat,active,hasDisplay)
+    s.hasActiveDisplay=hasDisplay
+    if cat~=active then
+        if hasDisplay then
+            s.hideWhenAnimDone=nil
+            if s.slotBoxHidden then self:SetSlotBoxHidden(s,false) end
+        elseif (self.animated[s]~=nil and s.flashExpiry==true) or self.loopExits[s]~=nil then
+            s.hideWhenAnimDone=true
+            if s.slotBoxHidden then self:SetSlotBoxHidden(s,false) end
+        else
+            s.hideWhenAnimDone=nil
+            if not s.slotBoxHidden then self:SetSlotBoxHidden(s,true) end
+        end
+    else
+        s.hideWhenAnimDone=nil
+        if s.slotBoxHidden then self:SetSlotBoxHidden(s,false) end
+    end
+end
+function A:ResolveSiphonSkullLoops(now,active,hideIdle,hasSiphon,hasSkull)
+    local cfg=self.settings
+    local siphonHasPriority,hasDetonatingSiphon=false,false
+    if hasSiphon then
+        for row=1,2 do
+            local cat=self.categories[row]
+            if cat then for i=1,5 do
+                local s=self.slots[row][i]
+                if s.abilityId and s.nwSlot then
+                    if s.detonatingSiphon then hasDetonatingSiphon=true end
+                    syncSlotOptions(s)
+                    local corpseReady=(cat==active and s.siphonCorpseReady==true)
+                        or (cat~=active and ((self.summonCorpseUntil~=nil and now<self.summonCorpseUntil)
+                            or (self.observedCorpseUntil~=nil and now<self.observedCorpseUntil)))
+                    local canAnim=cfg.animations and not s.siphonLoopToggled and not s.iconHidden
+                        and not (s.unavailable and (s.unavailableReason=="WEAPON" or s.unavailableReason=="STACKS"))
+                        and (cat==active or s.optLoopInactive)
+                    local readyByMorph=s.detonatingSiphon or s.siphonLoopT<=(s.optExpiryLoop and s.optLoopSeconds or 0)
+                    local corpsePriority=canAnim and corpseReady and readyByMorph or false
+                    if corpsePriority then siphonHasPriority=true end
+                    local finalLoop=corpsePriority or s.siphonLoopNwWarn or false
+                    if finalLoop and self.loopExits[s] and s.lastCastEvent and now-s.lastCastEvent<=340 then finalLoop=false end
+                    if finalLoop or self.loopSlots[s] then
+                        local exitAnim=not finalLoop and self.loopSlots[s]~=nil and not self.preview and self.updating and cfg.animations
+                            and not s.iconHidden and cat==active
+                            and (s.lastCastEvent and now-s.lastCastEvent<=750) or false
+                        self:SetGoldLoop(s,finalLoop,exitAnim)
+                    end
+                    if hideIdle then
+                        syncHideIdle(self,s,cat,active,(s.deferredBaseDisplay or finalLoop or self.loopSlots[s]~=nil) and true or false)
+                    end
+                end
+            end end
+        end
+    end
+    if hasSkull then
+        for row=1,2 do
+            local cat=self.categories[row]
+            if cat then for i=1,5 do
+                local s=self.slots[row][i]
+                if s.abilityId and s.skullSlot then
+                    local finalLoop=(not hasDetonatingSiphon and not siphonHasPriority) and s.skullBaseLoop or false
+                    if finalLoop and self.loopExits[s] and s.lastCastEvent and now-s.lastCastEvent<=340 then finalLoop=false end
+                    if finalLoop or self.loopSlots[s] then
+                        local exitAnim=not finalLoop and self.loopSlots[s]~=nil and not self.preview and self.updating and cfg.animations
+                            and not s.iconHidden and cat==active
+                            and (s.lastCastEvent and now-s.lastCastEvent<=750) or false
+                        self:SetGoldLoop(s,finalLoop,exitAnim)
+                    end
+                    if hideIdle then
+                        syncHideIdle(self,s,cat,active,(s.deferredBaseDisplay or finalLoop or self.loopSlots[s]~=nil) and true or false)
+                    end
+                end
+            end end
+        end
+    end
+end
 -- A single synchronous read context for both skill rows. No change to the
 -- 100 ms cadence, event ordering, or independent visual channels.
 function A:UpdateSkillTimers(now,active)
@@ -3190,6 +3325,7 @@ function A:UpdateSkillTimers(now,active)
     local numTildeInt,numTildeDec=numStr and numStr.TILDE_INT,numStr and numStr.TILDE_DEC
     local studioTest=self.studioTest
     local hideIdle=cfg.hideInactiveIdle and not self.preview and self.categories[2]~=nil
+    local hasSiphon,hasSkull=false,false
     for row=1,2 do
         local cat=self.categories[row]
         if cat then for i=1,5 do
@@ -3218,7 +3354,7 @@ function A:UpdateSkillTimers(now,active)
                 or (s.slotCooldownEnd and now>=s.slotCooldownEnd)
                 or (cat==active and s.focusRequired and s.appearanceFocusReady and s.focusTarget and cfg.showUnavailable and (not s.appearanceCheckAt or now>=s.appearanceCheckAt))
                 or cat==active and not s.focusRequired and
-                    (not s.appearanceCheckAt or cfg.showUnavailable and
+                    (not s.appearanceCheckAt or (cfg.showUnavailable or (cfg.siphonCorpseLoop and s.nwSlot)) and
                         (now>=s.appearanceCheckAt or s.resourceCheck and s.appearancePowerRevision~=self.appearancePowerRevision)) then
                 self:UpdateSlotAppearance(s,slot,cat,now,sample)
             end
@@ -3362,6 +3498,23 @@ function A:UpdateSkillTimers(now,active)
                 and ZeraUI.SkillRules and ZeraUI.SkillRules.consumeStackOnCast[s.abilityId] then s.expiryActive[1]=nil end
             local expired=s.expiryActive[1] and remain<=0 and not toggled
             s.expiryActive[1]=remain>0 and not toggled
+            if cfg.siphonCorpseLoop then
+                if s.corpseSummon and expired and self.updating and not self.preview
+                    and not (s.lastCastEvent and now-s.lastCastEvent<=1000)
+                    and (not s.corpseSummonCombatOnly or not IsUnitInCombat or IsUnitInCombat("player")) then
+                    local untilTime=now+s.corpseSummon
+                    if not self.summonCorpseUntil or untilTime>self.summonCorpseUntil then self.summonCorpseUntil=untilTime end
+                elseif s.combatTimer==117749 and tracker.specialCombatState then
+                    local st=tracker.specialCombatState[117749]
+                    if st and st.gained and st.gained~=s.lastSacrificeCorpseAt then
+                        s.lastSacrificeCorpseAt=st.gained
+                        if self.updating and not self.preview and (not IsUnitInCombat or IsUnitInCombat("player")) then
+                            local untilTime=st.gained+6000
+                            if not self.summonCorpseUntil or untilTime>self.summonCorpseUntil then self.summonCorpseUntil=untilTime end
+                        end
+                    end
+                end
+            end
             if toggled or s.toggled~=false then self:SetToggle(s,toggled) end
             local showEstimate=estimated and remain>0 or false
             if s.estimatedShown~=showEstimate then labelHidden(s.estimate,not showEstimate); s.estimatedShown=showEstimate end
@@ -3435,7 +3588,7 @@ function A:UpdateSkillTimers(now,active)
                 syncSlotOptions(s)
                 -- Stacked skills with an active stack loop keep only that loop;
                 -- noStackGlow, charge/target-stack, NW and stackLoop=off skills keep expiry loop.
-                local hasStackLoop=(s.stackEffect~=nil or s.targetStackEffect~=nil) and not nw and not s.isCharge and not s.noStackGlow and s.optStackLoop
+                local hasStackLoop=(s.stackEffect~=nil or s.targetStackEffect~=nil) and not nw and not s.isCharge and not s.noStackGlow and not s.noStackLoop and s.optStackLoop
                 local after=(not hasStackLoop and s.optExpiryLoop) and (s.optLoopAfter or 0) or 0
                 if after>0 then s.loopExpireUntil=now+after*1000 end
             elseif s.loopExpireUntil and now>=s.loopExpireUntil then
@@ -3451,13 +3604,25 @@ function A:UpdateSkillTimers(now,active)
             end
             local nwWarn=nw and cfg.animations and cfg.nwWarning and not s.iconHidden and nwLeft>0 and nwLeft<=cfg.nwWarnSeconds*1000
             local showLoop=loop or nwWarn
-            if showLoop and self.loopExits[s] and s.lastCastEvent and now-s.lastCastEvent<=340 then showLoop=false end
-            if showLoop or self.loopSlots[s] then
-                local exitAnim=not showLoop and self.loopSlots[s]~=nil and not self.preview and self.updating and cfg.animations
-                    -- Only on the bar you are on: a loop ending late after a swap just disappears.
-                    and not s.iconHidden and cat==active
-                    and (s.lastCastEvent and now-s.lastCastEvent<=750) or false
-                self:SetGoldLoop(s,showLoop,exitAnim)
+            local deferLoop=cfg.siphonCorpseLoop and (s.nwSlot or s.skullSlot)
+            if deferLoop then
+                if s.nwSlot then
+                    hasSiphon=true
+                    s.siphonLoopT=loopT; s.siphonLoopNwWarn=nwWarn; s.siphonLoopToggled=toggled
+                end
+                if s.skullSlot then
+                    hasSkull=true
+                    s.skullBaseLoop=showLoop
+                end
+            else
+                if showLoop and self.loopExits[s] and s.lastCastEvent and now-s.lastCastEvent<=340 then showLoop=false end
+                if showLoop or self.loopSlots[s] then
+                    local exitAnim=not showLoop and self.loopSlots[s]~=nil and not self.preview and self.updating and cfg.animations
+                        -- Only on the bar you are on: a loop ending late after a swap just disappears.
+                        and not s.iconHidden and cat==active
+                        and (s.lastCastEvent and now-s.lastCastEvent<=750) or false
+                    self:SetGoldLoop(s,showLoop,exitAnim)
+                end
             end
             local extraVisible=false
             for index=2,3 do
@@ -3546,26 +3711,18 @@ function A:UpdateSkillTimers(now,active)
             if expired and self.updating and not s.unavailable and not self.loopExits[s] and s.toggleGroup~="banner" and not s.noExpiryGlow and whipKind~="balance" and whipKind~="immune" and whipKind~="cooldown" and not s.focusRequired and not s.stackReadyAt then flash(s,true) end
             if hideIdle then
                 local stackVisible=stack>0 and (s.isCharge and cfg.showCharges or not s.isCharge and cfg.showStacks) or false
-                local hasDisplay=(remain>0 or extraVisible or stackVisible or toggled or showProc or showLoop or self.loopSlots[s]~=nil or targetVal>0 or auxVisible or passiveVisible or testing or (cat~=active and s.lastCastEvent~=nil and now-s.lastCastEvent<=150)) and true or false
-                s.hasActiveDisplay=hasDisplay
-                if cat~=active then
-                    if hasDisplay then
-                        s.hideWhenAnimDone=nil
-                        if s.slotBoxHidden then self:SetSlotBoxHidden(s,false) end
-                    elseif (self.animated[s]~=nil and s.flashExpiry==true) or self.loopExits[s]~=nil then
-                        s.hideWhenAnimDone=true
-                        if s.slotBoxHidden then self:SetSlotBoxHidden(s,false) end
-                    else
-                        s.hideWhenAnimDone=nil
-                        if not s.slotBoxHidden then self:SetSlotBoxHidden(s,true) end
-                    end
+                local baseDisplay=(remain>0 or extraVisible or stackVisible or toggled or showProc or targetVal>0 or auxVisible or passiveVisible or testing or (cat~=active and s.lastCastEvent~=nil and now-s.lastCastEvent<=150)) and true or false
+                if deferLoop then
+                    s.deferredBaseDisplay=baseDisplay
                 else
-                    s.hideWhenAnimDone=nil
-                    if s.slotBoxHidden then self:SetSlotBoxHidden(s,false) end
+                    syncHideIdle(self,s,cat,active,(baseDisplay or showLoop or self.loopSlots[s]~=nil) and true or false)
                 end
             end
             end
         end end
+    end
+    if hasSiphon or hasSkull then
+        self:ResolveSiphonSkullLoops(now,active,hideIdle,hasSiphon,hasSkull)
     end
 end
 
@@ -4367,9 +4524,6 @@ function A:ApplyLayout()
         self.fontStatus="Selected: "..tostring(s.fontFace).." | Using Univers 67 (font unavailable). Install the .slug and reselect the font."
     else
         self.fontStatus="Active font: "..tostring(s.fontFace)
-        if resolved:lower():sub(-5)==".slug" and not resolved:lower():find("^esoui/") then
-            self.fontStatus=self.fontStatus.." | Optional .slug: verify in Preview; ESO may silently substitute a missing face."
-        end
     end
     firstTimer.timerTint=nil
     self.effectiveFont=resolved
@@ -4470,13 +4624,13 @@ function A:ApplyLayout()
     reposition(self.cast,self.root,left+width/2-CAST.w*s.castScale/2+s.castX,top-55+s.castY)
     -- Keep the global font choice, but never embolden the cast foreground.
     -- At small sizes extra white copies crowd the counters and black outline.
-    local castStyle=s.fontStyle=="thick-outline" and "outline" or s.fontStyle
-    local compactOutline=s.fontStyle=="thick-outline"
+    local castStyle=s.fontStyle=="thick-outline" and "outline" or s.fontStyle=="thick-outline-shadow" and "outline-shadow" or s.fontStyle
+    local compactOutline=s.fontStyle=="thick-outline" or s.fontStyle=="thick-outline-shadow"
     self:ApplyNativeFont(self.castName,resolved,s.castFontSize,castStyle,compactOutline)
     self:ApplyNativeFont(self.castTime,resolved,s.castTimeSize,castStyle,compactOutline)
     local castY=s.castTextOffsetY or 0
-    self.castName:ClearAnchors(); self.castName:SetAnchor(LEFT,self.cast,LEFT,37,castY-math.floor((self.castName.vabNudge or 0)*.5))
-    self.castTime:ClearAnchors(); self.castTime:SetAnchor(RIGHT,self.cast,RIGHT,-9,castY-math.floor((self.castTime.vabNudge or 0)*.5))
+    self.castName:ClearAnchors(); self.castName:SetAnchor(LEFT,self.cast,LEFT,37,castY)
+    self.castTime:ClearAnchors(); self.castTime:SetAnchor(RIGHT,self.cast,RIGHT,-9,castY)
     color(self.castName,1,1,1,1); color(self.castTime,1,1,1,1)
     paint(self.castFill,s.castColor); self.castTint=nil
     self.synergy.container:SetScale(s.synergyScale)

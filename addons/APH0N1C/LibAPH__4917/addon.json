@@ -18,7 +18,7 @@
     "LibAPH"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4917/",
-  "fingerprint": "2bd160dfb2bcb29d0fb5d225a609e6c3e7bee1fadf1245c2757f7d035c5794f6",
+  "fingerprint": "7e3a2e25e49571e784d964132a04d823a0874e0d80ac22a9cba024031216a443",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "4917",
   "source_url": "https://www.esoui.com/downloads/info4917-LibAPH.html",
   "stats": {
-    "downloads": 1186,
+    "downloads": 1316,
     "favorites": 4,
-    "monthly_downloads": 343
+    "monthly_downloads": 399
   },
   "title": "LibAPH",
-  "updated_at": 1792259369000,
-  "version": "2026.10.18.01.41"
+  "updated_at": 1796751032000,
+  "version": "2026.12.09.01.04"
 }

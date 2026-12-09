@@ -7,8 +7,8 @@
 ## Title: Auto Abandon Quests
 ## Description: Abandons unwanted repeatable quests (Dark Brotherhood contracts, Battleground and Cyrodiil dailies) right after you accept them.
 ## Author: Schrodi
-## Version: 1.5
-## AddOnVersion: 6
+## Version: 1.5.1
+## AddOnVersion: 7
 ## APIVersion: 101051 101052
 ## SavedVariables: AutoAbandonQuests_SV
 ## DependsOn: LibAddonMenu-2.0>=43

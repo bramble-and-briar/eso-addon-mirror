@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Bucketmore/Combat-Stat-Monitor__a0ab5fa7-1bf9-45fa-9722-72d1292ebcbf",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Bucketmore",
+  "canonical_id": "bethesda:a0ab5fa7-1bf9-45fa-9722-72d1292ebcbf",
+  "content_id": "a0ab5fa7-1bf9-45fa-9722-72d1292ebcbf",
+  "deleted": false,
+  "fingerprint": "abbdbe91332f625d4993e52aaae16c6b16c0e368742bf1c3b6e7ec73ab879bbe",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "a0ab5fa7-1bf9-45fa-9722-72d1292ebcbf",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/a0ab5fa7-1bf9-45fa-9722-72d1292ebcbf",
+  "title": "Combat Stat Monitor"
+}

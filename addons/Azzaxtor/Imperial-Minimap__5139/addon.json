@@ -18,7 +18,7 @@
     "ImperialMinimap"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5139/",
-  "fingerprint": "407363190db840c899f661db022675f6e4064676de4c26829efad617f2c4554a",
+  "fingerprint": "afd3d9197e33835ad9f242921684912ec96dfeaf14f501314c0054acddf39d0f",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18974.jpg"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5139",
   "source_url": "https://www.esoui.com/downloads/info5139-ImperialMinimap.html",
   "stats": {
-    "downloads": 33,
+    "downloads": 154,
     "favorites": 0,
-    "monthly_downloads": 26
+    "monthly_downloads": 133
   },
   "title": "Imperial Minimap",
-  "updated_at": 1796052125000,
-  "version": "1.4.2"
+  "updated_at": 1796748484000,
+  "version": "1.4.3"
 }

@@ -177,13 +177,19 @@ function Raffle:Initialize(sv)
     end
 end
 
-function Raffle:Prune()
-    local sv = self.sv
+-- Deposits older than this are dropped (KEEP_DAYS, or the start of a raffle that began earlier).
+function Raffle:KeepFrom()
     local cutoff = GetTimeStamp() - KEEP_DAYS * 86400
-    for _, r in ipairs(sv.raffles) do
+    for _, r in ipairs(self.sv.raffles) do
         local start = self:StartTime(r)
         if start and start < cutoff then cutoff = start end
     end
+    return cutoff
+end
+
+function Raffle:Prune()
+    local sv = self.sv
+    local cutoff = self:KeepFrom()
     local kept = {}
     for _, d in ipairs(sv.deposits) do
         if d.ts >= cutoff then kept[#kept + 1] = d else self.seen[Raffle.SeenKey(d)] = nil end
@@ -287,6 +293,55 @@ function Raffle:OnHistoryEvent(guildId, category, info, isLive)
 end
 
 function Raffle:OnHistoryCaughtUp()
+    self:Dirty()
+    self:ConfirmSoon()
+    GT.Report:RefreshIfShown()
+    self:StartGapCheck()
+end
+
+-- 2026.12.09.01 gap check (Albert): a LibHistoire reset can leave a stretch of bank gold
+-- history the raffle's reader never gets (see Modules/EventLog.lua). Once the raffle's reader
+-- has caught up, this reads the game's own saved history (no server requests) of each guild a
+-- raffle takes bank deposits in, back to the oldest deposit kept, then the last two days every
+-- ten minutes, and adds the deposits it is missing.
+local GAP_CHECK_MS = 10 * 60 * 1000
+local GAP_RECENT_S = 2 * 86400
+
+function Raffle:StartGapCheck()
+    if self.gapCheckStarted or not GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY, nil, self.historyReader) then return end
+    self.gapCheckStarted = true
+    self.gapSkip = {}   -- this session: gold events that aren't deposits, so they aren't looked at again
+    zo_callLater(function() self:GapCheck(GetTimeStamp() - self:KeepFrom()) end, 3000)
+    EVENT_MANAGER:RegisterForUpdate(GT.name .. "_RaffleGapCheck", GAP_CHECK_MS, function() self:GapCheck(GAP_RECENT_S) end)
+end
+
+function Raffle:GapCheck(seconds)
+    seconds = math.min(seconds, GetTimeStamp() - self:KeepFrom())
+    local added, category = 0, GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        if self:WantsHistoryGuild(guildId) then
+            local function Skip(eventId)
+                local key = guildId .. ":" .. tostring(eventId)
+                return self.seen[key] or self.gapSkip[key]
+            end
+            GT.History.ForEachGameEvent(guildId, category, seconds, Skip, function(info)
+                local key = guildId .. ":" .. tostring(info.eventId)
+                -- 2026.12.09.06: only a deposit a raffle that is still selling (or closed, not yet
+                -- drawn) could take. One for no raffle changes nothing; one for a raffle already
+                -- drawn would change its ticket numbers after the draw.
+                local candidates = self:Candidates({ g = guildId, ts = info.timestampS, who = info.displayName })
+                local open = #candidates > 0
+                for _, r in ipairs(candidates) do
+                    if not self:CanConfirm(r) then open = false end
+                end
+                if open then self:OnHistoryEvent(guildId, category, info, false) end
+                if self.seen[key] then added = added + 1 else self.gapSkip[key] = true end
+            end)
+        end
+    end
+    if added == 0 then return end
+    U.Print("Raffle gap check: %d bank %s LibHistoire skipped %s added from the game's own guild history.", added,
+        added == 1 and "deposit" or "deposits", added == 1 and "was" or "were")
     self:Dirty()
     self:ConfirmSoon()
     GT.Report:RefreshIfShown()
@@ -761,7 +816,7 @@ function Raffle:GetTally(r)
         end
         gold = gold + b.gold
     end
-    if r.numbering == "time" then total = self:NumberByTime(r, byName, price) end
+    if r.numbering == "time" then self:NumberByTime(r, byName, price) end
     total = self:KeepNumbers(r, list, byName, price)
     local tally = { list = list, byName = byName, total = total, gold = gold, passed = passed }
     self.tallies[r.id] = tally

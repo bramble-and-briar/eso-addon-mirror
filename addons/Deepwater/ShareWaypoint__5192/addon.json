@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Deepwater/ShareWaypoint__5192",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Deepwater",
+  "canonical_id": "esoui:5192",
+  "category_id": "27",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5192",
+  "deleted": false,
+  "directories": [
+    "ShareWaypoint"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5192/",
+  "fingerprint": "55d9b00a7e8a14aaf50ae976b67e343c33b63b676ea08cbdd0672f9bf94802e7",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19217.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5192",
+  "source_url": "https://www.esoui.com/downloads/info5192-ShareWaypoint.html",
+  "stats": {
+    "downloads": 3,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "ShareWaypoint",
+  "updated_at": 1796774378000,
+  "version": "0.6.2"
+}

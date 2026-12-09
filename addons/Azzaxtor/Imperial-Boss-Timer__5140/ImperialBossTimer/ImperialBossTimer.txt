@@ -1,8 +1,8 @@
 ## Title: |cC9A55AImperial Boss Timer|r
 ## Description: Counts down world boss respawns in every zone and shows them as gold circles on the map. Command: /wbt
-## Author: ImperialBossTimer
-## Version: 1.1.1
-## AddOnVersion: 7
+## Author: Azzaxtor
+## Version: 1.1.2
+## AddOnVersion: 8
 ## APIVersion: 101051 101052
 ## SavedVariables: ImperialBossTimer_SV
 

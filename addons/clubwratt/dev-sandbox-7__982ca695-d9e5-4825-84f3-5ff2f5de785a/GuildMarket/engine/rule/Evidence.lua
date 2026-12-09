@@ -1,0 +1,195 @@
+-- Evidence: one item's facts as plain numbers, and the one record of the figures the rules make of them.
+--
+-- This file is the contract between the item function (which fills `In` from the facts) and the rules under
+-- engine/rule (which read `In` and write `Out`). Both tables are made once and reused for every item: a rule makes no
+-- table, and what it wrote is good until the next item is begun.
+--
+-- HOW AN ITEM IS RUN
+--   Evidence.Begin(now)                    empties the counts; the arrays keep their room
+--   Evidence.Listing(...) / Sale(...) / Going(...) / Outside(...)   one call a fact, in any order
+--   Price.Of(In, Out)                      the Fair Price of every group, the weight of every listing and going
+--   Pace.Of(In, Out)                       how fast every group sells
+--   Deal.Of(In, Out)                       the row's figures, the listing that represents the item, the deal
+--   Depth.Of(In, Out, each)                on demand: those ahead and the wait at a price, the trend
+--   Depth.Steps(In, Out)                   on demand: the By Price rows
+--   Sell.Of(In, Out, stack, level, quality)   on demand: the Create Listing figures for the kind held
+--   Sell.At(In, Out, total, stack)         on demand: what a price in the box brings, and its wait
+--
+-- GROUPS. Evidence is pooled only over what sells alike. A group is the listings, sales and goings of one level
+-- (and, where `In.byQuality` is 1, of one quality). A plain item gives every fact level 0 and has one group; a gear
+-- name has a group for each level it is seen at. Each group has its own price, confidence and pace, in `Out.by`;
+-- the group shown as the item's own (its figures copied to `Out.price`, `Out.conf` ...) is the head: the group of the
+-- listing that represents the item.
+--
+-- UNITS. Gold is for one unit unless a name says total. A time is the game's timestamp in seconds; a span is
+-- seconds unless a name says hours or days. A share is 0 to 1. A flag is 1 or 0. "None" is 0, never nil.
+--
+-- IN: what the item function fills
+--   now                 the clock, seconds
+--   SETTINGS (they stay between items; the item function writes them when the settings change)
+--   keep                the share of a sale's price the seller keeps after the trader's fee and cut (0.92)
+--   dealGold            the least profit that makes a deal, gold (5,000)
+--   quickGold           the same for a fast seller, gold (3,000)
+--   fastSales           sales seen in the days counted that make a fast seller; 0 switches it off (20)
+--   minTier             the least Sells tier of a deal, 0 to 6 (1)
+--   frameGold           the least profit of a gold frame, gold (3,000)
+--   framePercent        the least return of a gold frame, percent; 0 for any (0)
+--   daysCounted         the days the sales figures of a row count (7)
+--   listPercent         how far under its base a start price is put, percent (3)
+--   bumpPercent         how far one press moves a start price, percent of its base (1)
+--   byQuality           1 where the item's quality sets its price (gear outside sets, glyphs, companion gear)
+--   THE TRADERS (arrays by trader number, owned by the traders' table and only referenced here; a trader with no
+--   figure yet holds nil in rank and turn)
+--   traderRank[t]       its traffic as a share of the traders it is at or above, 0 to 1 (the busiest 1)
+--   traderTurn[t]       the share of its listings that turn over in a day (went and new, halved, over those held)
+--   traderPlace[t]      the number of the district it stands in this week; 0 where it stands alone or is not known
+--   traderWatch3[t]     the hours it was under watch in the last 72, each weighed by e^(-age / 48 h)
+--   traderWatch28[t]    the hours it was under watch in the last 28 days
+--   traderOwn[t]        1 for a trader of one of the player's own guilds
+--   turnMid             the turnover of the median trader, a day
+--   watched             traders of other guilds with a watch figure
+--   recent              those of them watched in the last 72 hours
+--   ownGuilds           the player's guilds (1 at the least)
+--   STANDING LISTINGS of other sellers, not past their end (listings = how many)
+--   listingEach[i]      asked for one, gold
+--   listingStack[i]     units
+--   listingLevel[i]     its kind's level (0 for an item with no levels; a gear's rank)
+--   listingQuality[i]   its kind's quality, 1 to 5
+--   listingTrader[i]    its trader's number
+--   listingEnds[i]      when it runs out
+--   listingAge[i]       the age it had when it was last seen standing, seconds
+--   SALES the guilds saw, the player's own purchases left out (sales = how many records)
+--   saleEach[i]         paid for one, gold (a day's sum: its gold over its units)
+--   saleUnits[i]        units sold
+--   saleCount[i]        sales the record holds: 1, or the sales of a day's sum
+--   saleTime[i]         when (a day's sum: the middle of its day)
+--   saleGuild[i]        the guild's number
+--   saleLevel[i], saleQuality[i]   its kind
+--   GOINGS: listings found gone between two reads (goings = how many)
+--   goingEach[i]        asked for one, gold
+--   goingStack[i]       units
+--   goingTime[i]        when it was found gone
+--   goingWindow[i]      how long before that it was last seen standing, seconds
+--   goingHow[i]         how it went: one of the WENT codes below
+--   goingClear[i]       0 to 9, written when it was found gone: how clear it stood of cheaper copies, as nine
+--                       times the chance that a shopper met none worth the walk: 9 / (1 + C) rounded, where C adds
+--                       up the cheaper listings of its kind then standing at other traders, each counting its
+--                       trader's rank (0.5 where it has none; 1 where that trader stands in the going's own
+--                       district) times how much cheaper it was, as a share of the going's price. 9 where nothing
+--                       cheaper stood elsewhere.
+--   goingTrader[i]      its trader's number
+--   goingLevel[i], goingQuality[i]   its kind
+--   THE OUTSIDE FIGURES, one for each kind it is known for (outsides = how many)
+--   outsideEach[i]      the figure for one, gold
+--   outsideFits[i]      1 where it is of this item and this quality; 0 where it is of another quality or of a mixed
+--                       population (it is then shown and prices nothing)
+--   outsideLevel[i], outsideQuality[i]   the kind it is for
+--
+-- OUT: what the rules write (the file of each rule lists its own fields)
+--   groups, group       how many groups; the head group (0 with none)
+--   by.<name>[g]        every figure of a group; Evidence.Head(g) copies each to Out.<name>
+--   listingGroup[i], listingWeight[i], saleGroup[i], saleWeight[i], goingGroup[i], goingChance[i], goingWeight[i]
+--                       by position, beside In's arrays
+--   and the item's own figures that Deal, Depth and Sell write, each a plain field or an array by row
+local GM = GuildMarket
+
+local Evidence = {}
+
+-- A listing runs this long from when it is put up (the game's own term), so `ends` tells when it was put up.
+Evidence.LISTING_S = 30 * 86400
+
+-- How a listing went.
+Evidence.WENT_BOUGHT = 1    -- the player bought it: no sale to anyone else
+Evidence.WENT_FREE = 2      -- gone, and nothing cheaper of it was left at its trader
+Evidence.WENT_UNDERCUT = 3  -- gone while a cheaper one stayed at its trader
+Evidence.WENT_REPOSTED = 4  -- its seller put it up again
+Evidence.WENT_BOTH = 5      -- a cheaper one stayed and it was put up again
+
+local In = {
+  now = 0,
+  keep = 0.92, dealGold = 5000, quickGold = 3000, fastSales = 20, minTier = 1, frameGold = 3000, framePercent = 0,
+  daysCounted = 7, listPercent = 3, bumpPercent = 1, byQuality = 0,
+  traderRank = {}, traderTurn = {}, traderPlace = {}, traderWatch3 = {}, traderWatch28 = {}, traderOwn = {},
+  turnMid = 0.08, watched = 0, recent = 0, ownGuilds = 1,
+  listings = 0, listingEach = {}, listingStack = {}, listingLevel = {}, listingQuality = {}, listingTrader = {},
+  listingEnds = {}, listingAge = {},
+  sales = 0, saleEach = {}, saleUnits = {}, saleCount = {}, saleTime = {}, saleGuild = {}, saleLevel = {},
+  saleQuality = {},
+  goings = 0, goingEach = {}, goingStack = {}, goingTime = {}, goingWindow = {}, goingHow = {}, goingClear = {},
+  goingTrader = {}, goingLevel = {}, goingQuality = {},
+  outsides = 0, outsideEach = {}, outsideFits = {}, outsideLevel = {}, outsideQuality = {},
+}
+
+local Out = {
+  groups = 0, group = 0,
+  by = {},
+  listingGroup = {}, listingWeight = {}, saleGroup = {}, saleWeight = {},
+  goingGroup = {}, goingChance = {}, goingWeight = {},
+  -- Deal
+  count = 0, units = 0, total = 0, traders = 0, low = 0, soonest = 0, rep = 0, margin = 0, percent = 0, floor = 0,
+  deal = 0, why = 0, frame = 0, scalp = 0, age = 0, seenAt = 0, sortSales = 0,
+  -- Depth
+  ahead = 0, cheaper = 0, tied = 0, waitAt = 0, tierAt = 0, trend = 0, trendKnown = 0, trendStep = 0,
+  steps = 0, stepWidth = 0, stepDearer = 0,
+  stepLow = {}, stepCount = {}, stepUnits = {}, stepTraders = {}, stepOldest = {}, stepAhead = {}, stepWait = {},
+  -- Sell
+  sellFair = 0, sellFairTotal = 0, sellQuick = 0, sellQuickTotal = 0, sellBeat = 0, sellEach = 0, sellBrings = 0,
+}
+
+Evidence.In, Evidence.Out = In, Out
+
+-- Every figure a group has. A rule writes Out.by.<name>[g]; Head copies the head group's to Out.<name>.
+local BY = {
+  -- Price
+  "level", "quality", "price", "conf", "how", "bound", "voices", "spread", "markLow", "markHigh",
+  "weightListings", "weightSeen", "weightGuessed", "weightOutside", "outside", "outsideFits",
+  -- Pace
+  "rate", "proven", "sold", "wait", "tier", "days", "offer", "known", "seen", "seenEach", "fast",
+}
+for i = 1, #BY do
+  Out.by[BY[i]] = {}
+  Out[BY[i]] = 0
+end
+
+function Evidence.Begin(now)
+  In.now = now
+  In.listings, In.sales, In.goings, In.outsides = 0, 0, 0, 0
+end
+
+function Evidence.Listing(each, stack, level, quality, trader, ends, age)
+  local i = In.listings + 1
+  In.listings = i
+  In.listingEach[i], In.listingStack[i], In.listingLevel[i], In.listingQuality[i] = each, stack, level, quality
+  In.listingTrader[i], In.listingEnds[i], In.listingAge[i] = trader, ends, age
+end
+
+function Evidence.Sale(each, units, count, time, guild, level, quality)
+  local i = In.sales + 1
+  In.sales = i
+  In.saleEach[i], In.saleUnits[i], In.saleCount[i], In.saleTime[i] = each, units, count, time
+  In.saleGuild[i], In.saleLevel[i], In.saleQuality[i] = guild, level, quality
+end
+
+function Evidence.Going(each, stack, time, window, how, clear, trader, level, quality)
+  local i = In.goings + 1
+  In.goings = i
+  In.goingEach[i], In.goingStack[i], In.goingTime[i], In.goingWindow[i] = each, stack, time, window
+  In.goingHow[i], In.goingClear[i], In.goingTrader[i] = how, clear, trader
+  In.goingLevel[i], In.goingQuality[i] = level, quality
+end
+
+function Evidence.Outside(each, fits, level, quality)
+  local i = In.outsides + 1
+  In.outsides = i
+  In.outsideEach[i], In.outsideFits[i], In.outsideLevel[i], In.outsideQuality[i] = each, fits, level, quality
+end
+
+-- Shows group g as the item's own: each of its figures is copied to Out.<name>. With g = 0 every one reads 0.
+function Evidence.Head(g)
+  Out.group = g
+  for name, values in pairs(Out.by) do
+    Out[name] = g > 0 and values[g] or 0
+  end
+end
+
+GM.Evidence = Evidence

@@ -204,7 +204,7 @@ function SetCard(it, display, s, look, target)
         else fc = CARD.frame end
         it.gameFrame:SetColor(fc[1], fc[2], fc[3], fc[4] or 1)
     end
-    local allies = on and (s.allies or 0) > 0
+    local allies = on and ((s.allies or 0) > 0 or (s.alliesZero and s.allies == 0))
     it.alliesIcon:SetHidden(not allies or ds.procAlliesIcon == false)
     it.allies:SetHidden(not allies)
     if allies then
@@ -421,8 +421,8 @@ function Items.icons.Animate(it, display, now, nowMs)
     local timed = s.active and (s.duration or 0) > 0 and (s.expire or 0) > 0
     local covered = 0
     if s.pct and s.max and not s.text then covered = 1 - frac elseif timed then covered = 1 - frac end
-    if ds.iconTimer == "none" and display.kind ~= "heads" then covered = 0 end     -- no sweep, no shrinking
-    local shrink = (ds.iconTimer == "shrinkV" or ds.iconTimer == "shrinkH") and display.kind ~= "heads"
+    if ds.iconTimer == "none" then covered = 0 end     -- no sweep, no shrinking
+    local shrink = ds.iconTimer == "shrinkV" or ds.iconTimer == "shrinkH"
     local pad, cr = ds.iconPadding or 2, IconTrim(ds)
     if shrink or it.shrunk then
         -- the icon itself empties (cropped, not squashed); a faded copy shows what's gone
@@ -491,6 +491,8 @@ function Items.heads.Create(display)
 end
 
 function Items.heads.Configure(it, display)
+    -- the icon's own look as on "Icons": Icon padding, Trim the icon's own edge, Border thickness
+    Items.icons.Configure(it, display)
     it.size, it.timeFont, it.stackFont = nil, nil, nil
     it.name:SetHidden(true)
     it.configured = display.configVersion
@@ -500,8 +502,10 @@ function Items.heads.Set(it, display, s, now)
     Items.icons.Set(it, display, s, now)
     -- Above heads, a "missing" icon IS the alert (e.g. "this ally has no Major Courage"): full colour.
     -- Only in "Always" mode, where lit and missing icons sit side by side, does missing go grey.
+    -- A rule's "Grey icon" still greys it (e.g. "I'm in combat = no").
     local tr = display.tracker and display.tracker.trigger
-    if not s.active and not s.expired and not (tr and tr.mode == "always" and display.ds.desaturateInactive) then
+    if not s.active and not s.expired and not (s.look and s.look.grey)
+        and not (tr and tr.mode == "always" and display.ds.desaturateInactive) then
         it.icon:SetDesaturation(0)
         it.icon:SetAlpha(1)
     end
@@ -520,7 +524,12 @@ function D.SizeHeadItem(it, display, size)
     it.size = size
     it.control:SetDimensions(size, size)
     local ds = display.ds
-    local tf, sf = Style.Font(ds, size, 0.38, 10, 32), Style.Font(ds, size, 0.3, 9, 24)
+    local tf = Style.Font(ds, size, 0.38, 10, 32)
+    -- Stack count size (Text & colors) as on "Icons"; Auto follows the icon's size
+    local sf = (ds.iconStackSize or 0) > 0 and Style.FontAt(ds, ds.iconStackSize) or Style.Font(ds, size, 0.3, 9, 24)
     if tf ~= it.timeFont then it.time:SetFont(tf); it.timeFont = tf end
     if sf ~= it.stackFont then it.stack:SetFont(sf); it.stackFont = sf end
+    -- "Timer text: move right / left / down / up" as on "Icons"
+    it.time:ClearAnchors()
+    it.time:SetAnchor(CENTER, it.control, CENTER, ds.timerOffsetX or 0, ds.timerOffsetY or 0)
 end

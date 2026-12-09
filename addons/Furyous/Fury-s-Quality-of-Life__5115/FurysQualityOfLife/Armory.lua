@@ -518,11 +518,7 @@ RefreshEntry = function(control)
         fit = math.floor((room + ICON_GAP) / (size + ICON_GAP))
     end
     local shown = #list
-    local moreWidth = 0
-    if fit < #list then
-        shown = math.max(fit - 1, 0)
-        moreWidth = size + ICON_GAP
-    end
+    if fit < #list then shown = math.max(fit - 1, 0) end
 
     local nextTo   -- the control the next icon (going left) sits against
     if shown < #list then

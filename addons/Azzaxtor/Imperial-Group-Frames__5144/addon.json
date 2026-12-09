@@ -18,7 +18,7 @@
     "ImperialGroupFrames"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5144/",
-  "fingerprint": "e678a457f15c773f2a3bf0af087137fd20dab4f2d29e0990b5674161f710c43f",
+  "fingerprint": "3553afd5e2afa08d1007d24d378f3827f41e4aa46ecb113527e5cef6ad81453b",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18979.jpg"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5144",
   "source_url": "https://www.esoui.com/downloads/info5144-ImperialGroupFrames.html",
   "stats": {
-    "downloads": 16,
+    "downloads": 64,
     "favorites": 0,
-    "monthly_downloads": 10
+    "monthly_downloads": 62
   },
   "title": "Imperial Group Frames",
-  "updated_at": 1796052630000,
-  "version": "1.0.0"
+  "updated_at": 1796748518000,
+  "version": "1.0.1"
 }

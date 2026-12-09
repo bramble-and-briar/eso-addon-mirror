@@ -626,6 +626,14 @@ out of stock=在庫切れ
 mid raid=レイド中に
 mid-raid=レイド中に
 mid dungeon=ダンジョン中に
+mid pull=プル中に
+mid-pull=プル中に
+mid combat=戦闘中に
+mid-combat=戦闘中に
+mid boss=ボス戦中に
+mid execute=処刑フェーズ中に
+mid parse=火力測定中に
+mid cast=詠唱中に
 ever since=それ以来ずっと
 backward=後ろへ
 backwards=後ろへ
@@ -703,6 +711,9 @@ ty for inv=招待ありがとう
 thx for inv=招待ありがとう
 thanks for inv=招待ありがとう
 work tomorrow=明日仕事があります
+work tomorrow morning=明日の朝仕事があります
+work early tomorrow=明日早くから仕事があります
+work in the morning=朝仕事があります
 load screen forever=ロード画面がずっと終わりません
 stuck in load screen=ロード画面で固まっています
 fine with me=私は大丈夫です
@@ -2204,4 +2215,303 @@ echo=エコーがかかる/5
 dye=染色する/s/を
 line of sight=射線を切る/5/の
 stack tight=ぴったり密集する/s
+]])
+
+-- ---------------------------------------------------------------------------------------
+-- 1.9.0: everyday gaps found by comparing the add-on with hand translation
+-- ---------------------------------------------------------------------------------------
+DM("a", [[
+negotiable=交渉可能/na
+seasoned=熟練の/na
+]])
+DM("n", [[
+siege camp=前線キャンプ
+rally point=集合地点
+dead end=行き止まり
+enemy ram=敵の破城槌
+enemy rams=敵の破城槌
+enemy siege=敵の攻城兵器
+power outage=停電
+icon=アイコン
+icons=アイコン
+guild house=ギルドハウス
+vet run=ベテラン周回
+vet runs=ベテラン周回
+normal run=ノーマル周回
+hm run=ハードモード周回
+world event=ワールドイベント
+main story=メインストーリー
+fixed price=固定価格
+trailer=トレーラー
+a bit more time=もう少しの時間
+a little more time=もう少しの時間
+a little bit more time=もう少しの時間
+veteran dungeon=ベテランダンジョン
+veteran dungeons=ベテランダンジョン
+nemesis=宿敵
+ego=プライド
+homie=仲間
+homies=仲間
+hommie=仲間
+old days=昔
+the old days=昔
+fake me=偽物の私
+bedtime=寝る時間
+dawg=相棒
+nuke=超火力
+nukes=超火力
+killer=キラー
+killers=キラー
+glitch thing=不具合
+]])
+DM("v", [[
+knock over=倒す/5/を
+get past=突破する/s/を
+stay close to=近くにいる/1/の
+stay near=近くにいる/1/の
+stalk=付け狙う/5/を
+run in=突っ込む/5
+go for a walk=散歩に行く/5
+go around=回り込む/5
+get out=出る/1
+log out and back in=ログアウトして再ログインする/s
+log out and log back in=ログアウトして再ログインする/s
+save up for=貯金する/s/のために
+lead the way=案内する/s
+come out=出る/1
+find another one=他を探す/5
+find another=他を探す/5
+]])
+DM("adv", [[
+halfway=途中で
+at the back=後ろで
+every weekend=毎週末
+a bit more=もう少し
+a little more=もう少し
+a little bit more=もう少し
+most weekends=たいてい週末に
+most nights=たいてい夜に
+most days=たいてい
+most evenings=たいてい夜に
+when you get a chance=時間があるときに
+when you get the chance=時間があるときに
+whenever you get a chance=時間があるときに
+when you have a chance=時間があるときに
+when you have time=時間があるときに
+over yonder=あっちの方に
+]])
+DA("adv", [[
+halfway through=途中で
+]])
+DM("x", [[
+i am out=抜けます
+nice playing with you=一緒に遊べて楽しかったです
+it was nice playing with you=一緒に遊べて楽しかったです
+it was fun playing with you=一緒に遊べて楽しかったです
+fun playing with you=一緒に遊べて楽しかったです
+good playing with you=一緒に遊べて楽しかったです
+nice playing with you guys=みんなと遊べて楽しかったです
+it was nice playing with you guys=みんなと遊べて楽しかったです
+nice running with you=一緒に周回できて楽しかったです
+it was nice running with you=一緒に周回できて楽しかったです
+much better=ずっといいです
+way better=ずっといいです
+a lot better=ずっといいです
+do what you want=好きにしてください
+do whatever you want=好きにしてください
+play what you want=好きなものを遊んでください
+play what you like=好きなものを遊んでください
+play what you enjoy=楽しめるものを遊んでください
+just play what you enjoy=楽しめるものを遊べばいいですよ
+just play what you like=好きなものを遊べばいいですよ
+just play what you want=好きなものを遊べばいいですよ
+play whatever you like=好きなものを遊んでください
+play whatever you want=好きなものを遊んでください
+it is a deal=決まりですね
+see you all=みんな、またね
+thanks again=改めてありがとう
+thank you again=改めてありがとうございます
+ty again=改めてありがとう
+not much=特に何も
+pretty good=まあまあです
+it was pretty good=なかなか良かったです
+it is pretty good=なかなかいいです
+that is what i thought=やっぱりそうですよね
+that is what i meant=そういう意味です
+that is what i said=そう言いました
+long day at work=仕事で長い一日でした
+long day=長い一日でした
+i am not sure what you mean=どういう意味か分かりません
+not sure what you mean=どういう意味か分かりません
+i do not know what you mean=どういう意味か分かりません
+how is your day going=今日はどうですか
+how is your day going so far=今日はどうですか
+how is your day=今日はどうですか
+sounds like fun=楽しそうですね
+that sounds like fun=楽しそうですね
+sounds like a lot of fun=とても楽しそうですね
+that sounds like a lot of fun=とても楽しそうですね
+sounds like a plan=いいですね
+i am not feeling well=体調がよくありません
+not feeling well=体調がよくありません
+everyone starts somewhere=誰でも最初は初心者です
+good to see you=会えて嬉しいです
+good to see you again=また会えて嬉しいです
+nice to see you again=また会えて嬉しいです
+great to see you=会えて嬉しいです
+see you all tomorrow=みんな、また明日
+see you all later=みんな、また後で
+see you all tonight=みんな、また今夜
+sorry for your loss=お悔やみ申し上げます
+i am sorry for your loss=お悔やみ申し上げます
+what time is it for you=そちらは今何時ですか
+you are doing great=よくやっています
+you are doing good=よくやっています
+you are doing well=よくやっています
+power went out=停電しました
+my power went out=停電しました
+all gas=全力全開
+still though=それでもね
+look on the bright side=良い面を見ましょう
+good one=うまいね
+got me there=一本取られましたね
+you got me there=一本取られましたね
+o7=敬礼
+]])
+DA("n", [[
+split=分かれ道
+offer=オファー
+exploit=バグ悪用
+rent=家賃
+]])
+DA("adv", [[
+solo=ソロで
+]])
+
+-- ---------------------------------------------------------------------------------------
+-- 1.9.2: PS5-style Cyrodiil and group chat (Wave 56-60)
+-- ---------------------------------------------------------------------------------------
+DM("n", [[
+caltrops=まきびし
+caltrop=まきびし
+razor caltrops=レイザーまきびし
+back wall=裏の壁
+inner keep=砦の内門
+the inner keep=砦の内門
+]])
+DM("v", [[
+run around=走り回る/5
+]])
+DM("adv", [[
+every fight=戦闘のたびに
+every single fight=戦闘のたびに
+every pull=プルのたびに
+every time i die=死ぬたびに
+]])
+DM("x", [[
+no one on siege=誰も攻城兵器についていません
+nobody on siege=誰も攻城兵器についていません
+no one is on siege=誰も攻城兵器についていません
+nobody is on siege=誰も攻城兵器についていません
+get on siege=攻城兵器についてください
+everyone on siege=全員、攻城兵器についてください
+all on siege=全員、攻城兵器についてください
+]])
+DM("x", [[
+nah im good=いいえ、大丈夫です
+nah i am good=いいえ、大丈夫です
+no im good=いいえ、大丈夫です
+no i am good=いいえ、大丈夫です
+im good thanks=大丈夫です、ありがとう
+i am good thanks=大丈夫です、ありがとう
+thanks tho=でもありがとう
+thanks though=でもありがとう
+thx tho=でもありがとう
+ty tho=でもありがとう
+sure thing=了解です
+my bad guys=ごめん、みんな
+you got me=やられました
+you got us=やられました
+they got us=やられました
+they got me=やられました
+he got me=やられました
+she got me=やられました
+that hurt=痛かったです
+that hurts=痛いです
+true true=確かに
+already there=もう着いています
+im already there=もう着いています
+facts=その通り
+thats cap=それは嘘です
+that is cap=それは嘘です
+cheers mate=ありがとう、相棒
+u good=大丈夫ですか
+you good=大丈夫ですか
+u ok=大丈夫ですか
+you ok=大丈夫ですか
+ah well=まあ仕方ないです
+look who is back=おかえりなさい
+going in=突入します
+im going in=突入します
+]])
+DM("adv", [[
+this campaign=このキャンペーンでは
+last campaign=前回のキャンペーンでは
+]])
+DA("v", [[
+crown=クラウンをやる/5
+]])
+DM("x", [[
+man down=味方がやられました
+ok so=じゃあ
+okay so=じゃあ
+alright so=じゃあ
+]])
+DM("n", [[
+scaling=スケーリング
+max health=最大体力
+max hp=最大体力
+max stam=最大スタミナ
+max stamina=最大スタミナ
+max mag=最大マジカ
+max magicka=最大マジカ
+max resources=最大リソース
+ram aoe=破城槌の範囲攻撃
+siege aoe=攻城兵器の範囲攻撃
+]])
+DM("v", [[
+scale with=応じて強くなる/5/に
+outheal=回復量で上回る/5/を
+]])
+DA("v", [[
+cloak=透明化する/s
+]])
+DM("x", [[
+thanks for the res=蘇生ありがとう
+thank you for the res=蘇生ありがとう
+ty for the res=蘇生ありがとう
+thx for the res=蘇生ありがとう
+thanks for the rez=蘇生ありがとう
+ty for the rez=蘇生ありがとう
+thx for the rez=蘇生ありがとう
+]])
+DM("x", [[
+then im done=それで終わりです
+then i am done=それで終わりです
+then im out=それで抜けます
+then i am out=それで抜けます
+]])
+DM("n", [[
+tank build=タンクビルド
+healer build=ヒーラービルド
+heal build=ヒーラービルド
+dps build=DPSビルド
+pvp build=PvPビルド
+pve build=PvEビルド
+stam build=スタミナビルド
+mag build=マジカビルド
+]])
+DM("x", [[
+let us know=教えてください
+let me know=教えてください
 ]])

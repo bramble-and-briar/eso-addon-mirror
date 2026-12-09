@@ -212,7 +212,7 @@ end
 local function PickNext()
     local round = Round()
     local slots = Sequence()
-    for pass = 1, 2 do
+    for _ = 1, 2 do
         local seen, fallback = {}, nil
         for _, slot in ipairs(slots) do
             local text = slot.m.text
@@ -763,7 +763,7 @@ function module:OnPlayerActivated()
     GC.active = true
     EVENT_MANAGER:RegisterForEvent(GC.name, EVENT_GUILD_MEMBER_ADDED, OnMemberAdded)
     EVENT_MANAGER:RegisterForEvent(GC.name, EVENT_CHAT_MESSAGE_CHANNEL, GC.OnChatMessage)
-    SLASH_COMMANDS["/crier"] = Slash
+    GT.Theme.Slash(Slash, "/furycrier", "/crier")   -- 2026.12.08.01: /crier only when it is free
     GC.InitSettings()
     GC.StartTimer()
 end

@@ -4,9 +4,19 @@
 
 One place for all of **Fury's addons** in The Elder Scrolls Online.
 
+**Guided setup: Start here.** You don't need to read this whole page to get going. On a new install, the Start here guide opens with the window the first time and takes you through setup in 5 short steps, one at a time. You can go Back, Next or Skip at any point.
+
+- The switches in the guide are the real ones. What you set there is set.
+- The strip and its most useful tiles are already on, so nothing is tagged (suggested). The guide shows you how to shape them.
+- The steps: the strip (where and when it shows), the tiles and the inbox, Stealth mode for streams and screen sharing, and how to use it.
+- The last step tells you what is on. Nothing in it needs a reload.
+- Already using it? Click **Start here** in the window's title bar, or type `/fury start`.
+
+**Keyboard and mouse:** made for the keyboard and mouse interface. It is not built or tested for gamepad mode.
+
 **Requires:** [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.08.01 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
 
 - **The strip.** A small bar you can drag anywhere, as a row or a column: your Fury addons A to Z, each one as its tiles (a number for the things that need you) or, when it has no tile on the strip, a plain button. Icons only; hover one to see what it is. Left-click opens the addon right where the tile points, right-click opens that addon's settings, Shift+click gives a menu (the tile's extra choices, take it off the strip, the strip's options). It hides in combat.
 - **One icon per addon (optional).** Settings > Addons > Fury's Command Center > The strip > "One icon per addon" swaps the tiles for one icon per Fury addon, with the number of its lines that need you. An addon with something urgent gets a ring and a "!". Hover an icon for that addon's lines, each with its own button. The Command Center keeps one icon, the first: it counts its own built-in lines too and opens the window. "Name the top item in words" writes the most urgent line at the end of the row. Both start turned off.
@@ -92,11 +102,6 @@ Fury's own addons do this from their shared Theme.lua, with the same two calls t
 - `FurysCommandCenter:TitleIcons(window, { skip, label, version, rightOf, reserve, start })` puts the other registered addons' icons in a window's title bar the first time it shows.
 
 Tiles are counted every few seconds while the strip or the window shows (not while the strip is hidden, such as in combat), at most once per frame, and at once when you call `Changed`. Keep `count` cheap. Without the Command Center installed, these calls are simply not made (check `FurysCommandCenter` before calling them, since it is optional).
-
-## Credits
-
-- Written by Furyous.
-- Settings page uses LibAddonMenu-2.0 by Seerah and sirinsidiator.
 
 ## License
 

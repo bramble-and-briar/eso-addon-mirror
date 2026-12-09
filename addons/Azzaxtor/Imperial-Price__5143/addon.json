@@ -18,7 +18,7 @@
     "ImperialPrice"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5143/",
-  "fingerprint": "b9ac081ef69af0449538262fcc48606dfb4535e5e7506f603d6154ad778a7d54",
+  "fingerprint": "134d7d19314c075a90a96e65c4997e8a3684ef480c8a2d1aa981752ec6717148",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18978.jpg"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5143",
   "source_url": "https://www.esoui.com/downloads/info5143-ImperialPrice.html",
   "stats": {
-    "downloads": 18,
+    "downloads": 44,
     "favorites": 0,
-    "monthly_downloads": 10
+    "monthly_downloads": 41
   },
   "title": "Imperial Price",
-  "updated_at": 1796052509000,
-  "version": "1.0.0"
+  "updated_at": 1796748515000,
+  "version": "1.0.1"
 }

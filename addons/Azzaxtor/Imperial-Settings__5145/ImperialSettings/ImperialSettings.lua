@@ -3,8 +3,7 @@
 -- Menja ista podesavanja kao komande i odmah ih primenjuje. Deo za addon koji nije
 -- ukljucen se ne prikazuje.
 
-ImperialSettings = ImperialSettings or {}
-local IS = ImperialSettings
+local IS = {}
 IS.name = "ImperialSettings"
 
 local EM = EVENT_MANAGER
@@ -13,17 +12,15 @@ local function Print(msg)
     d("|cC9A55A[Imperial Settings]|r " .. msg)
 end
 
--- pozovi funkciju addona, a da greska ne pokvari meni
-local function Safe(fn, ...)
-    if type(fn) ~= "function" then return end
-    local ok, err = pcall(fn, ...)
-    if not ok then Print("Error: " .. tostring(err)) end
+-- pozovi funkciju ako postoji
+local function Call(fn, ...)
+    if fn then return fn(...) end
 end
 
 -- pokreni komandu addona (npr. "/ibars", "reset")
 local function Slash(cmd, args)
     local f = SLASH_COMMANDS and SLASH_COMMANDS[cmd]
-    if f then Safe(f, args or "") end
+    if f then Call(f, args or "") end
 end
 
 local function Loaded(addon)
@@ -37,7 +34,7 @@ local function Check(name, addon, key, apply, tooltip, needsReload)
     return {
         type = "checkbox", name = name, tooltip = tooltip,
         getFunc = function() return addon.sv[key] == true end,
-        setFunc = function(v) addon.sv[key] = v; Safe(apply, v) end,
+        setFunc = function(v) addon.sv[key] = v; Call(apply, v) end,
         requiresReload = needsReload,
     }
 end
@@ -47,7 +44,7 @@ local function Slider(name, addon, key, min, max, step, apply, tooltip, decimals
         type = "slider", name = name, tooltip = tooltip, min = min, max = max, step = step or 1,
         decimals = decimals or 0,
         getFunc = function() return addon.sv[key] end,
-        setFunc = function(v) addon.sv[key] = v; Safe(apply, v) end,
+        setFunc = function(v) addon.sv[key] = v; Call(apply, v) end,
     }
 end
 
@@ -56,7 +53,7 @@ local function Alpha(name, addon, key, apply)
     return {
         type = "slider", name = name, min = 0, max = 100, step = 5,
         getFunc = function() return math.floor((addon.sv[key] or 0) * 100 + 0.5) end,
-        setFunc = function(v) addon.sv[key] = v / 100; Safe(apply) end,
+        setFunc = function(v) addon.sv[key] = v / 100; Call(apply) end,
     }
 end
 
@@ -64,7 +61,7 @@ local function Drop(name, addon, key, choices, values, apply, tooltip)
     return {
         type = "dropdown", name = name, tooltip = tooltip, choices = choices, choicesValues = values,
         getFunc = function() return addon.sv[key] end,
-        setFunc = function(v) addon.sv[key] = v; Safe(apply, v) end,
+        setFunc = function(v) addon.sv[key] = v; Call(apply, v) end,
     }
 end
 
@@ -109,6 +106,13 @@ local function BarsSection(IB)
             Check("Hide the default target frame", IB, "targetHideDefault", nil, "Applies after /reloadui.", "UI"),
             Button("Reset the target bar", function() Slash("/ibars", "target reset") end),
 
+            Header("Companion"),
+            Check("Show the companion bar (name and health)", IB, "companion", function() IB.LayoutCompanion() end),
+            Slider("Companion bar width", IB, "compWidth", 120, 600, 10, function() IB.LayoutCompanion() end),
+            Check("Companion bar locked", IB, "compLocked", function() IB.LayoutCompanion() end,
+                "When unlocked, the bar is shown even without a companion so you can place it."),
+            Button("Reset the companion bar", function() Slash("/ibars", "companion reset") end),
+
             Header("DoTs, taunt and merchants"),
             Check("Show your DoTs", IB, "dots", function() IB.UpdateDots() end),
             Drop("DoT icon position", IB, "dotPos", { "Below the target bar", "Above the target name" }, { "below", "above" }, function() IB.UpdateDots() end),
@@ -130,7 +134,7 @@ local function MinimapSection(IM)
                 type = "slider", name = "Zoom (for your current place)", min = 0.3, max = 6, step = 0.05, decimals = 2,
                 tooltip = "Zoom is saved separately for overland, city, delve, public and group dungeon.",
                 getFunc = function() return IM.GetZoom() end,
-                setFunc = function(v) IM.SetZoom(v); Safe(draw) end,
+                setFunc = function(v) IM.SetZoom(v); Call(draw) end,
             },
             Check("Map rotates", IM, "rotate", draw),
             Drop("Map follows", IM, "follow", { "Camera (mouse)", "Character" }, { "camera", "player" }, draw),
@@ -155,7 +159,7 @@ local function BossSection(IBT)
             {
                 type = "checkbox", name = "Show the window",
                 getFunc = function() return not IBT.sv.hidden end,
-                setFunc = function(v) Safe(IBT.SetShown, v) end,
+                setFunc = function(v) Call(IBT.SetShown, v) end,
             },
             Slider("Respawn time (seconds)", IBT, "respawn", 30, 900, 1, nil, "Default 306 (5:06)."),
             Check("Alerts before a respawn", IBT, "alerts"),
@@ -175,11 +179,13 @@ local function SkillSection(IST)
         type = "submenu", name = "|cC9A55ASkill Timer & DPS Meter|r",
         controls = {
             Header("Skill timer"),
+            Drop("Number position", IST, "pos", { "On the skill icon", "Above the slot" }, { "inside", "above" }, layout,
+                "On the icon: the number sits in the middle of the icon, the back bar number small above the slot."),
             Slider("Number size", IST, "fontSize", 10, 48, 1, layout),
             {
                 type = "slider", name = "Number height (up +, down -)", min = -100, max = 100, step = 1,
                 getFunc = function() return -(IST.sv.offsetY or 0) end,
-                setFunc = function(v) IST.sv.offsetY = -v; Safe(layout) end,
+                setFunc = function(v) IST.sv.offsetY = -v; Call(layout) end,
             },
             Check("Small number for the back bar", IST, "backBar"),
             Check("Dim the slot while active", IST, "dim"),
@@ -263,11 +269,36 @@ end
 ------------------------------------------------------------
 -- Pravljenje menija
 ------------------------------------------------------------
+-- Imperial UI Suite (svi delovi u jednom addonu): ukljuci / iskljuci pojedine delove
+local function ModulesSection(UI)
+    local controls = {
+        Text("Turn off the parts you don't use. Takes effect after /reloadui."),
+    }
+    for _, m in ipairs(UI.modules) do
+        local name, label = m[1], m[2]
+        if UI.standalone[name] then
+            table.insert(controls, Text("|c888888" .. label .. ": the separate add-on is used: " .. name .. ".|r"))
+        else
+            table.insert(controls, {
+                type = "checkbox", name = label,
+                getFunc = function() return UI.IsOn(name) end,
+                setFunc = function(v) UI.SetOn(name, v) end,
+                requiresReload = true,
+            })
+        end
+    end
+    table.insert(controls, { type = "button", name = "Apply (/reloadui)", func = function() ReloadUI() end, width = "half" })
+    return { type = "submenu", name = "|cC9A55AImperial UI Suite parts|r", controls = controls }
+end
+
 function IS.BuildOptions()
     local options = {
         Text("Settings for all Imperial add-ons in one place. Changes apply instantly. "
             .. "To move a window, turn off \"Locked\", close the menu, press . (period) and drag the window."),
     }
+    if type(ImperialUI) == "table" and ImperialUI.modules then
+        table.insert(options, ModulesSection(ImperialUI))
+    end
     local sections = {
         { ImperialBars, BarsSection },
         { ImperialMinimap, MinimapSection },
@@ -282,13 +313,8 @@ function IS.BuildOptions()
     for _, s in ipairs(sections) do
         local addon, make = s[1], s[2]
         if Loaded(addon) then
-            local ok, section = pcall(make, addon)
-            if ok then
-                table.insert(options, section)
-                count = count + 1
-            else
-                Print("Menu section not created: " .. tostring(section))
-            end
+            table.insert(options, make(addon))
+            count = count + 1
         end
     end
     if count == 0 then
@@ -307,8 +333,8 @@ local function Register()
         type = "panel",
         name = "Imperial Addons",
         displayName = "|cC9A55AImperial|r Addons",
-        author = "Imperial",
-        version = "1.0.0",
+        author = "Azzaxtor",
+        version = "1.0.1",
         registerForRefresh = true,
     }
     IS.panel = LAM:RegisterAddonPanel("ImperialSettingsPanel", panel)
@@ -318,8 +344,7 @@ end
 
 local function OnPlayerActivated()
     EM:UnregisterForEvent(IS.name, EVENT_PLAYER_ACTIVATED)
-    local ok, err = pcall(Register)
-    if not ok then Print("Error creating the menu: " .. tostring(err)) end
+    Register()
 end
 
 local function OnAddOnLoaded(_, addonName)

@@ -1,11 +1,41 @@
 <Bindings>
-    <Layer name="LibAPH_Search">
+    <Layer name="LibAPH_GamepadList">
         <Category>
-            <Action name="LIBAPH_SEARCH_PREVIOUS" hideAction="true" inheritsBindFrom="UI_SHORTCUT_LEFT_SHOULDER">
-                <Down>if (LibAPH.IsDialogOnScreen or ZO_Dialogs_IsShowingDialog)() then return false end return LibAPH.StepActiveSearch(-1)</Down>
+            <Action name="LIBAPH_LIST_PAGE_UP" hideAction="true" inheritsBindFrom="UI_SHORTCUT_LEFT_TRIGGER">
+                <Down>return LibAPH.GamepadListPress("page_up")</Down>
+                <Up>return LibAPH.GamepadListRelease("page_up")</Up>
             </Action>
-            <Action name="LIBAPH_SEARCH_NEXT" hideAction="true" inheritsBindFrom="UI_SHORTCUT_RIGHT_SHOULDER">
-                <Down>if (LibAPH.IsDialogOnScreen or ZO_Dialogs_IsShowingDialog)() then return false end return LibAPH.StepActiveSearch(1)</Down>
+            <Action name="LIBAPH_LIST_PAGE_DOWN" hideAction="true" inheritsBindFrom="UI_SHORTCUT_RIGHT_TRIGGER">
+                <Down>return LibAPH.GamepadListPress("page_down")</Down>
+                <Up>return LibAPH.GamepadListRelease("page_down")</Up>
+            </Action>
+            <Action name="LIBAPH_LIST_UP" hideAction="true" inheritsBindFrom="UI_SHORTCUT_INPUT_UP">
+                <Down>return LibAPH.GamepadListPress("up")</Down>
+                <Up>return LibAPH.GamepadListRelease("up")</Up>
+            </Action>
+            <Action name="LIBAPH_LIST_DOWN" hideAction="true" inheritsBindFrom="UI_SHORTCUT_INPUT_DOWN">
+                <Down>return LibAPH.GamepadListPress("down")</Down>
+                <Up>return LibAPH.GamepadListRelease("down")</Up>
+            </Action>
+        </Category>
+    </Layer>
+    <Layer name="LibAPH_SettingsPage">
+        <Category>
+            <Action name="LIBAPH_SETTINGS_PAGE_UP" hideAction="true" inheritsBindFrom="UI_SHORTCUT_LEFT_TRIGGER">
+                <Down>if (LibAPH.IsDialogOnScreen or ZO_Dialogs_IsShowingDialog)() then return false end return LibAPH.SettingsListPress("page_up")</Down>
+                <Up>return LibAPH.GamepadListRelease("page_up")</Up>
+            </Action>
+            <Action name="LIBAPH_SETTINGS_PAGE_DOWN" hideAction="true" inheritsBindFrom="UI_SHORTCUT_RIGHT_TRIGGER">
+                <Down>if (LibAPH.IsDialogOnScreen or ZO_Dialogs_IsShowingDialog)() then return false end return LibAPH.SettingsListPress("page_down")</Down>
+                <Up>return LibAPH.GamepadListRelease("page_down")</Up>
+            </Action>
+        </Category>
+    </Layer>
+    <Layer name="LibAPH_TextEntry">
+        <Category>
+            <Action name="LIBAPH_ACCEPT_SUGGESTION" hideAction="true" inheritsBindFrom="UI_SHORTCUT_RIGHT_TRIGGER">
+                <Down>return LibAPH.AcceptSuggestionPress()</Down>
+                <Up>return LibAPH.AcceptSuggestionRelease()</Up>
             </Action>
         </Category>
     </Layer>

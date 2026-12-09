@@ -30,7 +30,7 @@ local lastListed = nil                  -- and his listings of it then (ListedOf
 ---What the item's figures rest on: the index's moment, the guilds' totals' revision, the scans kept.
 ---@return string
 local function StampOf()
-    local held = GSL.Finder.IndexHeld()
+    local held = GSL.Finder.Readable()      -- (release (b): the store's view: its clock is its last whole pass)
     local scans, sum = 0, 0
     for _, traderId in ipairs(GSL.Finder.TraderIds()) do
         local record = GSL.Scan.Record(traderId)
@@ -218,7 +218,7 @@ function Explain.TradeLines(key, now)
         listings.guild[listings.n] = all.guild[index]
     end
     local paired = {}
-    local match = MatchUtils.Match(purchases, sales, GSL.DealsUtils.DEFAULT_KEEP_SHARE, listings, paired)
+    local match = MatchUtils.Match(purchases, sales, GSL.DealsUtils.DEFAULT_KEEP_SHARE, listings, paired, Trades.HeldOf)     -- (the Trades tab's write-off too, gsl-trades2)
     local FULL = ExplainUtils.TRADES_FULL
     local began, EPOCH = Trades.Began() or 0, GSL.StoreUtils.EPOCH
     local unitsBought, unitsSold, unitsListed = 0, 0, 0
@@ -294,7 +294,7 @@ function Explain.Lines(target, sales, now, stamp)
     local key = target.key
     local text = StoreUtils.ItemText(key, target.quality or 1, target.name or "")
     local itemLink = StoreUtils.LinkOfKey(key)
-    local held = Finder.IndexHeld()
+    local held = Finder.Readable()      -- (release (b): the store's view, as every surface reads it)
     local inHand = held and not held.updating
     local clock = inHand and held.at or now
     local shown = Finder.ItemPrice(text)
@@ -555,3 +555,8 @@ function Explain.Reset()
 end
 
 GSL.Explain = Explain
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("ExplainActions")
+end

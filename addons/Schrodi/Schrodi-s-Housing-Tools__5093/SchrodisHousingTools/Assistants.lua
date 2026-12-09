@@ -1,17 +1,19 @@
 -- Assistants from your quickslots (formerly part of EssentialSnugpodTools).
 --
--- Using an assistant collectible (banker, merchant, deconstruction, smuggler, armory) or the
--- Aetherial Well from the quickslot wheel inside a house brings the placed one in front of
--- you; using it again sends it back. In your own house, if none is placed, it is placed in
--- front of you and removed again on the next use.
+-- Using an assistant collectible (banker, merchant, deconstruction, smuggler, armory) from the
+-- quickslot wheel inside a house brings the placed one in front of you; using it again sends
+-- it back. In your own house, if none is placed, it is placed in front of you and removed
+-- again on the next use. The Aetherial Well is brought the same way by a collectible chosen
+-- in the settings (Antiquarian's Eye by default).
 --
 -- Essential Housing Tools has its own version of this, so the module is not loaded when EHT
 -- is enabled.
 
 local SHT = SchrodisHousingTools
 
-local AETHERIAL_WELL_ID = 8006
-local AETHERIAL_WELL_NAME = "Aetherial Well" -- fallback match, see FindAetherialWell
+local AETHERIAL_WELL_NAME = "Aetherial Well"
+local CATEGORY = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
+local NUM_SLOTS = ACTION_BAR_UTILITY_BAR_SIZE
 local SUMMON_DISTANCE = 200
 local QUICKSLOT_COOLDOWN_S = 2
 
@@ -64,8 +66,6 @@ local function FindFurnitureForCategory(category)
 end
 
 local function FindAetherialWell()
-    local fid = FindFurnitureForCollectible(AETHERIAL_WELL_ID)
-    if fid then return fid end
     for placedId in PlacedFurnitureIterator() do
         if GetPlacedHousingFurnitureInfo(placedId) == AETHERIAL_WELL_NAME then
             return placedId
@@ -193,14 +193,15 @@ local function OnQuickslotRelease(button)
     local collectibleId = GetCollectibleIdFromLink(link)
     if not collectibleId then return false end
 
+    local isWell = collectibleId == SHT.sv.wellCollectibleId
     local category = ASSISTANT_CATEGORIES[collectibleId]
-    if collectibleId ~= AETHERIAL_WELL_ID and not category then return false end
+    if not isWell and not category then return false end
 
     local now = GetFrameTimeSeconds()
     if now < cooldownUntil then return true end
 
     local handled = true
-    if collectibleId == AETHERIAL_WELL_ID then
+    if isWell then
         ToggleAetherialWell()
     elseif summoned[category] then
         DismissAssistant(category, summoned[category])
@@ -213,8 +214,70 @@ local function OnQuickslotRelease(button)
     return handled
 end
 
+-- Collectibles on the quickslot wheel right now (assistants have their own job), plus the
+-- chosen one even when it isn't on the wheel, so the dropdown always shows it.
+local function WellChoices()
+    local names, ids, seen = {}, {}, {}
+    local function Add(collectibleId)
+        if seen[collectibleId] then return end
+        seen[collectibleId] = true
+        names[#names + 1] = zo_strformat(SI_COLLECTIBLE_NAME_FORMATTER, GetCollectibleName(collectibleId))
+        ids[#ids + 1] = collectibleId
+    end
+    for slot = 1, NUM_SLOTS do
+        if GetSlotType(slot, CATEGORY) == ACTION_TYPE_COLLECTIBLE then
+            local collectibleId = GetSlotBoundId(slot, CATEGORY)
+            if not ASSISTANT_CATEGORIES[collectibleId] then Add(collectibleId) end
+        end
+    end
+    Add(SHT.sv.wellCollectibleId)
+    return names, ids
+end
+
+local function InitializeSettings()
+    local LAM = LibAddonMenu2
+    if not LAM then return end
+    local panelName = SHT.ADDON_NAME .. "Options"
+    local panel = LAM:RegisterAddonPanel(panelName, {
+        type = "panel",
+        name = "Schrodi's Housing Tools",
+        displayName = "Schrodi's Housing Tools",
+        author = "Schrodi",
+        version = "2.2.0",
+        slashCommand = "/sht",
+    })
+    local names, ids = WellChoices()
+    LAM:RegisterOptionControls(panelName, {
+        {
+            type = "dropdown",
+            name = "Aetherial Well collectible",
+            tooltip = "Using this collectible from the quickslot wheel inside a house brings the Aetherial Well in front of you, and sends it back on the next use. The list shows the collectibles on your quickslot wheel.",
+            choices = names,
+            choicesValues = ids,
+            getFunc = function() return SHT.sv.wellCollectibleId end,
+            setFunc = function(collectibleId) SHT.sv.wellCollectibleId = collectibleId end,
+            default = SHT.DEFAULT_WELL_COLLECTIBLE_ID,
+            reference = "SchrodisHousingToolsWellDropdown",
+        },
+        {
+            type = "description",
+            text = "Assistants (banker, merchant, armory, deconstruction, smuggler) aren't on the list: using them from the quickslots already brings their own placed assistant.",
+        },
+    })
+    -- The wheel may have changed since the panel was built.
+    CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(openedPanel)
+        if openedPanel ~= panel then return end
+        local dropdown = SchrodisHousingToolsWellDropdown
+        if dropdown then
+            dropdown:UpdateChoices(WellChoices())
+            dropdown:UpdateValue()
+        end
+    end)
+end
+
 function SHT.InitializeAssistants()
     ZO_PreHook(QuickslotActionButton, "OnRelease", OnQuickslotRelease)
+    InitializeSettings()
     -- Positions are only valid in the house they were saved in.
     EVENT_MANAGER:RegisterForEvent(SHT.ADDON_NAME .. "Assistants", EVENT_PLAYER_ACTIVATED, function()
         ZO_ClearTable(summoned)

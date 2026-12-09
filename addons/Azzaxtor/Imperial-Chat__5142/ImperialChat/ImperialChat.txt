@@ -1,8 +1,8 @@
 ## Title: |cC9A55AImperial Chat|r
 ## Description: Imperial-style chat window: gold frame, dark crimson background, gold line under the tabs and a framed text entry. Command: /ichat
-## Author: ImperialChat
-## Version: 1.0.0
-## AddOnVersion: 1
+## Author: Azzaxtor
+## Version: 1.0.1
+## AddOnVersion: 2
 ## APIVersion: 101051 101052
 ## SavedVariables: ImperialChat_SV
 

@@ -22,7 +22,7 @@
     "Teleport"
   ],
   "download_url": "https://www.esoui.com/downloads/dl2781/",
-  "fingerprint": "e43c3da169ed9712a8db52cb5f543ac52d38d0de5eaa26aff18256c6c805c478",
+  "fingerprint": "1d04b5a44530d928aad67882c2a4b536a47ebf138647a0c243cd22bb5447a802",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "2781",
   "source_url": "https://www.esoui.com/downloads/info2781-Teleport-generalpurposeteleportingtool.html",
   "stats": {
-    "downloads": 9076,
+    "downloads": 9131,
     "favorites": 4,
-    "monthly_downloads": 71
+    "monthly_downloads": 110
   },
   "title": "Teleport - general purpose teleporting tool",
-  "updated_at": 1795475769000,
-  "version": "1.5.1"
+  "updated_at": 1796831966000,
+  "version": "1.6.0"
 }

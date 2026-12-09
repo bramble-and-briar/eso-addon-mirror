@@ -448,6 +448,7 @@ function Items.bars.Animate(it, display, now, nowMs)
     local color
     -- a rule colour wins even on missing/ready entries (e.g. "ready" in green)
     if look and look.color then color = look.color
+    elseif s.invulnerable and ds.invulnerableOn then color = ds.invulnerableColor
     elseif s.expired then color = Style.EXPIRED
     elseif s.cooldown then color = ds.cooldownColor
     elseif not s.active then color = Style.INACTIVE

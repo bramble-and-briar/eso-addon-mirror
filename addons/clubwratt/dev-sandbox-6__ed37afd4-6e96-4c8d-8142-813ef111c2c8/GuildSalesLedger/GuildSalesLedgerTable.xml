@@ -53,6 +53,11 @@
                     <Dimensions x="100"/>
                     <Anchor point="LEFT" relativeTo="$(parent)C7" relativePoint="RIGHT" offsetX="14"/>
                 </Label>
+                <!-- (gsl-scansview: a ninth figure cell, the Scans' Top-Up beside Full.) -->
+                <Label name="$(parent)C9" inherits="ZO_GamepadInteractiveSortFilterListRowLabel" font="ZoFontGamepad27" horizontalAlignment="RIGHT">
+                    <Dimensions x="100"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)C8" relativePoint="RIGHT" offsetX="14"/>
+                </Label>
                 <!-- A really good deal's frame (after 0.33.3; the user, 2026-12-06, about 21:25: "it should be a highlighted row
                      (with a gold border on that row's item)"): the game's outline, the one a trader's own results frame a deal
                      in (GuildSalesLedgerDealsActions.lua, Frame) and the cursor draws in white, a border and no fill, 4 inside
@@ -133,6 +138,13 @@
                                     <Anchor point="TOPLEFT" relativeTo="$(parent)C7" relativePoint="TOPRIGHT" offsetX="-1"/>
                                     <OnInitialized>
                                         ZO_GamepadInteractiveSortFilterHeader_Initialize(self, "", "c8", TEXT_ALIGN_RIGHT)
+                                    </OnInitialized>
+                                </Control>
+                                <Control name="$(parent)C9" inherits="ZO_GamepadInteractiveFilterHeader">
+                                    <Dimensions x="100" y="56"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)C8" relativePoint="TOPRIGHT" offsetX="-1"/>
+                                    <OnInitialized>
+                                        ZO_GamepadInteractiveSortFilterHeader_Initialize(self, "", "c9", TEXT_ALIGN_RIGHT)
                                     </OnInitialized>
                                 </Control>
                             </Controls>

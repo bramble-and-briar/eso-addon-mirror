@@ -31,8 +31,8 @@ local function MindLinkOSI(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUn
 
         zo_callLater(
             function()
-                CitizenNotifier.Icon(varallion.link1, CitizenMarker.iconData[71], CitizenAddon.PVEcontent.CA.varallion.mindLinkOsiIconSize-28, {0.5,0,1}, nil, nil, {25000,true})
-                CitizenNotifier.Icon(targetUnitDisplayName, CitizenMarker.iconData[71], CitizenAddon.PVEcontent.CA.varallion.mindLinkOsiIconSize-28, {0.5,0,1}, nil, nil, {25000,true})
+                CitizenNotifier.Icon(varallion.link1, CitizenMarker.iconData[72], CitizenAddon.PVEcontent.CA.varallion.mindLinkOsiIconSize-28, {0.5,0,1}, nil, nil, {25000,true})
+                CitizenNotifier.Icon(targetUnitDisplayName, CitizenMarker.iconData[72], CitizenAddon.PVEcontent.CA.varallion.mindLinkOsiIconSize-28, {0.5,0,1}, nil, nil, {25000,true})
             end,
             4000
         )

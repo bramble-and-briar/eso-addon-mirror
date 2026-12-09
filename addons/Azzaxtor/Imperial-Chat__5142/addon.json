@@ -18,7 +18,7 @@
     "ImperialChat"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5142/",
-  "fingerprint": "292ecd51a171549ad2f837ecea3691106bfbe0af2fb8573d22773a441b4db119",
+  "fingerprint": "160106b52ab90f0b13b3aca0700754f3eb48194774b5e8579892c7e4b41cb0e1",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18977.jpg"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5142",
   "source_url": "https://www.esoui.com/downloads/info5142-ImperialChat.html",
   "stats": {
-    "downloads": 18,
+    "downloads": 66,
     "favorites": 0,
-    "monthly_downloads": 12
+    "monthly_downloads": 63
   },
   "title": "Imperial Chat",
-  "updated_at": 1796052322000,
-  "version": "1.0.0"
+  "updated_at": 1796748496000,
+  "version": "1.0.1"
 }

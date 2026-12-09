@@ -1,0 +1,238 @@
+-- TraderMarks: which listings of the trader's own results page are deals, by the engine's record, and their marks
+-- on the rows: the gold outline, the margin and return after the name, both prices in the deal colour.
+--
+-- One verdict. A listing of the page is judged by the function every surface reads: Figures.Of for its item, the
+-- listing found in that record (Figures.Find by its kind, the trader, its stack and its price), and of it the
+-- margin, the return and the rule's verdict as Figures.Listing gives them. The gold outline is the record's frame
+-- (Figures' `frame`, the deal's stricter gate), which the record gives for the listing that stands for its item
+-- (`rep`) alone: that listing's row is outlined where the frame is 1, and no other row is. Nothing is worked out
+-- here. A listing
+-- the facts do not hold (the player's own, a guild's special item, a page no read took in) has no record and no
+-- mark.
+--
+-- When. A page is judged as a job of small steps (a page of a hundred is a hundred items' figures), started:
+--   as the read that takes a page in says the page is written ("scan page", "search read") or ended ("read
+--     ended"). "page came" lets go what was known of the page before, and where no read's word follows within
+--     UNREAD_MS (capture passes a page over while it is busy with the one before) the page is judged as it is
+--   as "item touched" names an item of the page while no read is open (a sale read from a guild's history, a
+--     purchase booked)
+--   as the add-on's screen goes from over the trader ("screen hiding") and as a scan ends ("scan ended"), where
+--     a page came or changed meanwhile: under the screen nothing of the results is in sight, and a scan's pages
+--     pass at one every few seconds with a hundred items' figures each, so neither is judged while it lasts
+-- Nothing is judged where the game's trader screen is not as expected (TraderStock not attached).
+-- As the job ends "trader page judged" (deals) is told, the rows in sight are set up again by the game and marked
+-- as each passes Stock's row hook, and the results' buttons ask their names again. A row is worded there, when it
+-- comes into sight, from the numbers kept by slot; a row whose listing is not the one judged in its slot (a page
+-- that came this frame) gets no mark.
+--
+--   Marks.Deals() -> n            the deals on the page in hand, as last judged
+--   Marks.Of(slot) -> margin, percent, deal   the record's figures for the listing in a slot (deal true or false);
+--                                 nothing where the slot was not judged or the facts hold no such listing
+--   Marks.Next(slot) -> slot      the next deal down the page after `slot` (from the top with none), round
+--   Marks.Best() -> slot, margin  the deal that leaves the most
+--   Marks.JUDGED                  "trader page judged"
+local GM = GuildMarket
+local Clock = GM.Clock
+local Text = GM.Text
+local Signal = GM.Signal
+local Work = GM.Work
+local Events = GM.Events
+local TradingHouse = GM.TradingHouse
+local Items = GM.Items
+local Traders = GM.Traders
+local Reads = GM.Reads
+local Scan = GM.Scan
+local Figures = GM.Figures
+local Stock = GM.TraderStock
+
+local Marks = {}
+
+Marks.JUDGED = "trader page judged"
+
+Signal.Declare(Marks.JUDGED)
+
+-- The page as last judged, by slot: the listing judged there (its link, stack and price) and the record's figures.
+local sLink, sStack, sPrice, sMargin, sPercent, sDeal, sFrame = {}, {}, {}, {}, {}, {}, {}
+local slots, deals = 0, 0
+local onPage = {}               -- the items of the page, by item number
+local stale = false             -- a page came or changed while the add-on's screen was over the trader
+local job = nil
+local later = nil               -- what calls off the judging that waits (for a read's word, or for the screen to go)
+
+local UNREAD_MS = 1000
+
+local function Clear()
+  for slot = 1, slots do
+    sLink[slot], sDeal[slot] = nil, nil
+  end
+  for item in pairs(onPage) do
+    onPage[item] = nil
+  end
+  slots, deals = 0, 0
+end
+
+-- One slot: its listing noted, and the record's verdict where the facts hold it.
+local function Judge(slot, trader, now)
+  local link, stack, price = TradingHouse.Listing(slot)
+  sLink[slot], sStack[slot], sPrice[slot], sDeal[slot] = link, stack, price, nil
+  local item, kind = nil, nil
+  if link then
+    item, kind = Items.Find(link)
+  end
+  if not item or not kind or not trader then
+    return
+  end
+  onPage[item] = true
+  local F = Figures.Of(item, now)
+  local at = Figures.Find(kind, trader, stack, price)
+  if at then
+    local _, _, _, _, _, _, _, margin, percent, deal = Figures.Listing(at)
+    sMargin[slot], sPercent[slot], sDeal[slot] = margin, percent, deal
+    sFrame[slot] = at == F.rep and F.frame == 1
+    if deal == 1 then
+      deals = deals + 1
+    end
+  end
+end
+
+local function Step(self, deadlineMs)
+  local now = Clock.Seconds()
+  while self.at < self.slots do
+    self.at = self.at + 1
+    Judge(self.at, self.trader, now)
+    if Clock.Ms() >= deadlineMs then
+      return false
+    end
+  end
+  return true
+end
+
+local function Done(self, reason)
+  if job == self then
+    job = nil
+  end
+  if reason ~= "done" then
+    return
+  end
+  Signal.Emit(Marks.JUDGED, deals)
+  Stock.Redraw()
+  Stock.Refresh()
+end
+
+local function NotLater()
+  if later then
+    later()
+    later = nil
+  end
+end
+
+-- Judges the page the results list holds, from its first slot; a judging under way is let go.
+local function Start()
+  NotLater()
+  if job then
+    Work.Cancel(job)
+  end
+  local guildId = TradingHouse.Open()
+  if not guildId or not Stock.Attach() then
+    return Clear()
+  end
+  if Stock.Covered() or Scan.Running() then
+    stale = true
+    return
+  end
+  Clear()
+  stale = false
+  slots = TradingHouse.Slots()
+  job = Work.Add({ name = "trader: the page judged", rank = Work.SCREEN, step = Step, done = Done, at = 0, slots = slots,
+    trader = Traders.Number(guildId) })
+end
+
+local function Later(ms)
+  NotLater()
+  later = Events.Later("trader: the page judged later", ms, Start)
+end
+
+Signal.On("page came", function()
+  if job then
+    Work.Cancel(job)
+  end
+  Clear()
+  if Stock.Covered() or Scan.Running() then
+    stale = true
+  else
+    Later(UNREAD_MS)
+  end
+end)
+
+Signal.On("scan page", Start)
+Signal.On("search read", Start)
+Signal.On("read ended", Start)
+
+Signal.On("item touched", function(item)
+  if onPage[item] and not job and not Reads.Open() then
+    Start()
+  end
+end)
+
+local function Due()
+  if stale then
+    Later(0)
+  end
+end
+
+Signal.On("screen hiding", Due)
+Signal.On("scan ended", Due)
+
+Signal.On("trader left", function()
+  NotLater()
+  if job then
+    Work.Cancel(job)
+  end
+  Clear()
+  stale = false
+end)
+
+Stock.Rows(function(control, slot, link, stack, price)
+  local deal = sDeal[slot] == 1 and sLink[slot] == link and sStack[slot] == stack and sPrice[slot] == price
+  Stock.Frame(control, deal and sFrame[slot])
+  if deal then
+    Stock.Mark(control, Stock.DEAL .. Text.SignedGold(sMargin[slot]) .. " " .. Text.Percent(sPercent[slot]) .. "|r")
+  end
+end)
+
+function Marks.Deals()
+  return deals
+end
+
+function Marks.Of(slot)
+  if sDeal[slot] == nil then
+    return nil
+  end
+  return sMargin[slot], sPercent[slot], sDeal[slot] == 1
+end
+
+function Marks.Next(slot)
+  local from = slot or 0
+  for step = 1, slots do
+    local at = (from + step - 1) % slots + 1
+    if sDeal[at] == 1 then
+      return at
+    end
+  end
+  return nil
+end
+
+function Marks.Best()
+  local best = nil
+  for slot = 1, slots do
+    if sDeal[slot] == 1 and (not best or sMargin[slot] > sMargin[best]) then
+      best = slot
+    end
+  end
+  if best then
+    return best, sMargin[best]
+  end
+  return nil
+end
+
+GM.TraderMarks = Marks

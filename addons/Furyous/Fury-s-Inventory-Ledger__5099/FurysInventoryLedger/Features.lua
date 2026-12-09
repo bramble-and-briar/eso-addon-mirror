@@ -8,7 +8,11 @@ local WALLETS = { ["Wallet"] = true, ["Bank Wallet"] = true, ["Account Wallet"] 
 -- Short name for the place a container is: "Bank", "Vexating", "Vexating (worn)", a coffer or house name.
 local function PlaceLabel(cont)
     if cont.owner == FIL.ACCOUNT_OWNER then
-        if cont.location == "Placed in House" then return cont.container .. " (placed)" end
+        if cont.location == "Guild Bank" then return cont.container .. " (guild bank)" end
+        if cont.location == "Placed in House" then
+            -- 2026.12.08.08: the game's own house name only; the saved "Nickname (House)" is too long to read
+            return (cont.container:match("%(([^()]+)%)$") or cont.container) .. " (placed)"
+        end
         return cont.container
     end
     if cont.container == "Backpack" or cont.container == "Wallet" then return cont.owner end
@@ -17,8 +21,26 @@ local function PlaceLabel(cont)
 end
 FIL.PlaceLabel = PlaceLabel
 
+-- 2026.12.08.04: what kind of place a container is, for the inventory window's Place filter and the
+-- tooltip's one-line-per-place option. nil for wallets (currencies, never items).
+local function PlaceKind(cont)
+    local loc, name = cont.location, cont.container
+    if WALLETS[name] then return nil end
+    if loc == "Character" then return name == "Equipped" and "worn" or "bag" end
+    if loc == "Companion" then return "companion" end
+    if loc == "Bank" then return "bank" end
+    if loc == "Craft Bag" then return "craft" end
+    if loc == "House Storage" then return "storage" end
+    if loc == "Furniture Vault" then return "vault" end
+    if loc == "Placed in House" then return "placed" end
+    if loc == "Guild Bank" then return "guildbank" end
+    return nil
+end
+FIL.PlaceKind = PlaceKind
+
 -- Calls fn(cont, accountKey) for every saved container; this account only unless allAccounts.
-local function EachContainer(fn, allAccounts)
+-- 2026.12.08.14: withGuild adds the guild banks read on each account (only the inventory window asks).
+local function EachContainer(fn, allAccounts, withGuild)
     -- 1.8.1: changes are only noted while you play; read them now, before anything is shown.
     if FIL.HasPending() then FIL.FlushPending() end
     for acctKey, a in pairs(FIL.GetAllAccounts()) do
@@ -28,6 +50,9 @@ local function EachContainer(fn, allAccounts)
                 for _, cont in pairs(ch.containers) do fn(cont, acctKey) end
             end
             for _, cont in pairs(a.shared) do fn(cont, acctKey) end
+            if withGuild then
+                for _, cont in pairs(a.guild or {}) do fn(cont, acctKey) end
+            end
         end
     end
 end
@@ -38,13 +63,14 @@ local function AccountPrefix(acctKey)
     if acctKey == FIL.accountKey then return "" end
     return (acctKey:match("^(%S+)") or acctKey) .. ": "
 end
+FIL.AccountPrefix = AccountPrefix
 
 -- Adds qty at a place to an entry that keeps its places in first-seen order.
-local function AddPlace(entry, label, qty)
+local function AddPlace(entry, label, qty, kind, acctKey)
     entry.qty = entry.qty + qty
     local p = entry.byLabel[label]
     if not p then
-        p = { label = label, qty = 0 }
+        p = { label = label, qty = 0, kind = kind, acct = acctKey }
         entry.byLabel[label] = p
         entry.places[#entry.places + 1] = p
     end
@@ -208,6 +234,32 @@ local function ItemIdOf(link)
     return link and link:match("^|H%d:item:(%d+)")
 end
 
+-- One container's items into an index keyed by item ID (OwnedIndex and FIL.WarmOwned).
+local function AddToIndex(index, cont, acctKey)
+    local label
+    local kind = PlaceKind(cont)
+    for _, it in ipairs(FIL.Items(cont)) do
+        local id = ItemIdOf(it.l)
+        if id then
+            local entry = index[id]
+            if not entry then
+                entry = NewEntry("", "")
+                index[id] = entry
+            end
+            if kind == "guildbank" then
+                -- 2026.12.08.15: guild banks (with Read guild banks on) get their own line, no
+                -- @name, and stay out of "You own"
+                label = label or PlaceLabel(cont)
+                AddPlace(entry, label, it.q, kind, nil)
+                entry.qty = entry.qty - it.q
+            else
+                label = label or (AccountPrefix(acctKey) .. PlaceLabel(cont))
+                AddPlace(entry, label, it.q, kind, acctKey)
+            end
+        end
+    end
+end
+
 local function OwnedIndex()
     -- 1.8.6: read what changed since the last look first (loot, a sale, a deposit). Before, the
     -- line kept showing the old count until the summary was opened or you logged out. Nothing is
@@ -215,23 +267,58 @@ local function OwnedIndex()
     if FIL.HasPending() then FIL.FlushPending() end
     if owned and ownedRev == FIL.dataRev then return owned end
     owned, ownedRev = {}, FIL.dataRev
-    EachContainer(function(cont, acctKey)
-        local label
-        for _, it in ipairs(FIL.Items(cont)) do
-            local id = ItemIdOf(it.l)
-            if id then
-                local entry = owned[id]
-                if not entry then
-                    entry = NewEntry("", "")
-                    owned[id] = entry
-                end
-                label = label or (AccountPrefix(acctKey) .. PlaceLabel(cont))
-                AddPlace(entry, label, it.q)
-            end
-        end
-    end, true)
+    EachContainer(function(cont, acctKey) AddToIndex(owned, cont, acctKey) end, true, FIL.GuildBanksOn())
     return owned
 end
+
+-- 2026.12.08.22: the index is made ahead after login, two containers a frame and never in
+-- combat, so the first item tooltip doesn't freeze the game while it is made (about 0.1 s with
+-- ten accounts). Only with the tooltip line turned on. If anything changes while it is being
+-- made, it stops and the first tooltip makes it as before.
+local WARM_OWNED = "FurysInventoryLedgerWarmOwned"
+local WARM_OWNED_PER_FRAME = 2
+function FIL.WarmOwned()
+    if not FIL.TooltipWanted() then return end
+    if FIL.HasPending() then FIL.FlushPending() end
+    if owned and ownedRev == FIL.dataRev then return end
+    local todo = {}
+    EachContainer(function(cont, acctKey) todo[#todo + 1] = { cont, acctKey } end, true, FIL.GuildBanksOn())
+    local index, rev, i = {}, FIL.dataRev, 0
+    EVENT_MANAGER:RegisterForUpdate(WARM_OWNED, 0, function()
+        if IsUnitInCombat("player") then return end
+        if FIL.dataRev ~= rev then
+            EVENT_MANAGER:UnregisterForUpdate(WARM_OWNED)
+            return
+        end
+        for _ = 1, WARM_OWNED_PER_FRAME do
+            i = i + 1
+            local job = todo[i]
+            if not job then
+                owned, ownedRev = index, rev
+                EVENT_MANAGER:UnregisterForUpdate(WARM_OWNED)
+                return
+            end
+            AddToIndex(index, job[1], job[2])
+        end
+    end)
+end
+
+-- 2026.12.08.04: a small game icon in front of each place on the one-line-per-place tooltip, so
+-- the kind of place shows by its picture and its name, never by color alone.
+local KIND_ICON = {
+    bag       = "EsoUI/Art/Tooltips/icon_bag.dds",
+    worn      = "EsoUI/Art/Inventory/inventory_tabIcon_armor_up.dds",
+    companion = "EsoUI/Art/Inventory/inventory_tabIcon_companion_up.dds",
+    bank      = "EsoUI/Art/Bank/bank_tabIcon_withdraw_up.dds",
+    craft     = "EsoUI/Art/Inventory/inventory_tabIcon_Craftbag_up.dds",
+    storage   = "EsoUI/Art/Icons/mapKey/mapKey_housing.dds",
+    vault     = "EsoUI/Art/Icons/mapKey/mapKey_housing.dds",
+    placed    = "EsoUI/Art/Icons/mapKey/mapKey_housing.dds",
+    guildbank = "EsoUI/Art/Guild/History/guildHistory_bankItem_up.dds",
+}
+FIL.KIND_ICON = KIND_ICON
+local TIP_FONT = "$(ANTIQUE_FONT)|16|soft-shadow-thin"
+local TIP_MAX_PLACES = 10
 
 local function AddOwnedLine(tooltip, link)
     if not FIL.TooltipWanted() then return end
@@ -239,8 +326,34 @@ local function AddOwnedLine(tooltip, link)
     local entry = id and OwnedIndex()[id]
     if not entry then return end
     local r, g, b = FIL.Theme.VIOLET:UnpackRGB()
-    tooltip:AddLine(zo_strformat("You own <<1>>: <<2>>", ZO_CommaDelimitNumber(entry.qty), PlacesText(entry, 6)),
-        "$(ANTIQUE_FONT)|16|soft-shadow-thin", r, g, b)
+    if not FIL.GetSettings().tooltipLines then
+        if entry.qty > 0 then
+            tooltip:AddLine(zo_strformat("You own <<1>>: <<2>>", ZO_CommaDelimitNumber(entry.qty), PlacesText(entry, 6)), TIP_FONT, r, g, b)
+        else
+            tooltip:AddLine("In guild banks: " .. PlacesText(entry, 6), TIP_FONT, r, g, b)
+        end
+        return
+    end
+    -- One line per place, biggest first (PlacesText sorts entry.places).
+    PlacesText(entry)
+    local accounts, n = {}, 0
+    for _, p in ipairs(entry.places) do
+        if p.acct and not accounts[p.acct] then accounts[p.acct] = true; n = n + 1 end
+    end
+    local head = n > 1 and zo_strformat("You own <<1>> on <<2>> accounts", ZO_CommaDelimitNumber(entry.qty), n)
+        or zo_strformat("You own <<1>>", ZO_CommaDelimitNumber(entry.qty))
+    if entry.qty == 0 then head = "In guild banks" end
+    tooltip:AddLine(head, TIP_FONT, r, g, b)
+    for i, p in ipairs(entry.places) do
+        if i > TIP_MAX_PLACES then
+            tooltip:AddLine(zo_strformat("and <<1>> more places", #entry.places - TIP_MAX_PLACES), TIP_FONT, r, g, b)
+            break
+        end
+        local icon = KIND_ICON[p.kind]
+        local text = p.label .. " x " .. ZO_CommaDelimitNumber(p.qty)
+        if icon then text = zo_iconFormat(icon, 20, 20) .. " " .. text end
+        tooltip:AddLine(text, TIP_FONT, r, g, b)
+    end
 end
 
 -- 1.8.15: hooked the first time the tooltip line is turned on, not at every login. A hook

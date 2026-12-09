@@ -304,7 +304,7 @@ function HT:SortBy(key)
     local f = self.filter
     local current = f.sortKey or DEFAULT_SORT[self:View()]
     if current == key then
-        f.sortDesc = not (f.sortDesc ~= false)
+        f.sortDesc = f.sortDesc == false
     else
         f.sortKey = key
         f.sortDesc = (key ~= "member" and key ~= "guild" and key ~= "what" and key ~= "item")
@@ -1179,14 +1179,6 @@ local function Menu(button, entries, current, onPick)
         AddCustomMenuItem((entry.id == current) and (COLOR_PICK .. entry.label .. "|r") or entry.label, function() onPick(entry) end)
     end
     ShowMenu(button)
-end
-
-local function Button(name, parent, width, tip, onClick)
-    local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_DefaultButton"))
-    button:SetDimensions(width, 28)
-    button:SetHandler("OnClicked", onClick)
-    GT.Report.SetTip(button, tip)
-    return button
 end
 
 -- 1.34.22 (Albert: every other tab has its menus at the bottom): the category row sits just

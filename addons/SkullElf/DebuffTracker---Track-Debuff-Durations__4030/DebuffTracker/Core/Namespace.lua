@@ -8,7 +8,7 @@
 DebuffTracker = {
     name = "DebuffTracker",
     displayName = "DebuffTracker",
-    version = "5.26.5",
+    version = "5.26.13",
     author = "SkullElf",
 
     Util = {},

@@ -1,8 +1,8 @@
 ## Title: |cC9A55AImperial Skill Timer|r
 ## Description: Imperial-style countdowns above your action bar slots for every active skill, plus a DPS meter. Command: /ist
-## Author: ImperialSkillTimer
-## Version: 1.2.6
-## AddOnVersion: 9
+## Author: Azzaxtor
+## Version: 1.3.0
+## AddOnVersion: 10
 ## APIVersion: 101051 101052
 ## SavedVariables: ImperialSkillTimer_SV
 

@@ -247,11 +247,7 @@ end
 ------------------------------------------------------------
 local function OnPlayerActivated()
     EM:UnregisterForEvent(IC.name, EVENT_PLAYER_ACTIVATED)
-    local ok, err = pcall(IC.Build)
-    if not ok then
-        Print("Error creating the frame: " .. tostring(err))
-        return
-    end
+    IC.Build()
     EM:RegisterForUpdate(IC.name .. "_Fade", 100, IC.UpdateFade)
 end
 

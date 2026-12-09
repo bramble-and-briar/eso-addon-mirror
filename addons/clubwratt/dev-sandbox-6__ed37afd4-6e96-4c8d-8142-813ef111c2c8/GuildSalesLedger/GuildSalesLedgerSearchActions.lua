@@ -134,6 +134,8 @@ local function Capture(search, guildId, late)
     created.text = SearchUtils.Describe(created.spec)
     -- Only what was read for certain makes a search a filtered one (ScanActions asks before a scan).
     created.filtered = SearchUtils.IsFiltered(created.spec)
+    -- The whole store only on positive evidence (ScanActions' rule, the re-check's F3): every filter read, none set.
+    created.whole = not created.filtered and created.why == nil
     return created
 end
 
@@ -593,6 +595,20 @@ end
 
 ---@param guildId integer the trader whose store is open
 ---@return string|nil the filters of the search in hand, in words, where it has any; nil where it is the whole store (or was not read)
+---@param guildId integer
+---@return boolean the search in hand at that guild's store was read, as it was asked for, as the whole store: its filters
+---read, none set, the listings not the guild's own items (ScanActions' rule: positive evidence, the re-check's F3)
+---@return string|nil why not
+function Search.Whole(guildId)
+    if not (visit and visit.guildId == guildId) then
+        return false, "no search of this store was read"
+    end
+    if visit.whole then
+        return true, nil
+    end
+    return false, visit.filtered and ("filters set: " .. tostring(visit.text)) or tostring(visit.why or "its filters were not read")
+end
+
 function Search.Filtered(guildId)
     if visit and visit.guildId == guildId and visit.filtered then
         return visit.text
@@ -618,3 +634,8 @@ function Search.StateText()
 end
 
 GSL.Search = Search
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("SearchActions")
+end

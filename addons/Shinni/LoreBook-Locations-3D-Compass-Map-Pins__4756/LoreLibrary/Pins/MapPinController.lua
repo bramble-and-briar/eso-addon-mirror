@@ -2,20 +2,10 @@
 local PinController = {}
 LoreLibrary:RegisterModule("pinController", PinController)
 
---[[
-This file handles creation and maintenance of texture controls, i.e., map pins.
-It also handles compatibility between different kind of maps, such as
-main map or the various minimap addons.
-Adapted from HarvestMap Console's Pins/MapPinController.lua.
-
-The map can show pins from more than one ZoneCache at once (the viewed map's
-zone and the player's zone - see MapPins.lua), so each pin type gets one
-PinTypeManager (and one composite control) per "cache slot" instead of just
-one. A cache slot is an arbitrary caller-chosen key (MapPins.lua uses
-"viewed"/"player") identifying which ZoneCache a PinTypeManager is currently
-bound to; PinController itself doesn't care what the key means.
-self.pinTypeManagers is therefore keyed [pinTypeId][cacheSlot].
-]]--
+-- Draws map pins on the world map and on supported minimaps.
+-- Adapted from HarvestMap Console.
+-- The map can show more than one ZoneCache (see MapPins.lua), so each pin type
+-- has one PinTypeManager per cache slot in pinTypeManagers[pinTypeId][cacheSlot].
 
 local NO_MAP_MODE, MAIN_MAP_MODE, VOTAN_MODE, FYR_MODE, AUI_MODE, LUIE_MODE
 
@@ -67,18 +57,8 @@ function PinController:Initialize()
 	--self:InitializeGamepadMagnetism()
 end
 
---[[
-Calls func(self, pinTypeId, cacheSlot, pinTypeManager, ...) for every
-registered PinTypeManager, forwarding any extra arguments given here.
-
-func must be a predefined (module-level local) function, never an anonymous
-function created at the call site: some callers (the mouse-hover poll, the
-AUI minimap hook) run this every frame or several times a second, and a
-`function(...) ... end` literal at the call site allocates a brand new
-closure on every single call. Passing state through as extra arguments (or,
-where a running "best match" needs to be accumulated across iterations,
-through fields on self) avoids that allocation entirely.
-]]--
+-- Calls func(self, pinTypeId, cacheSlot, pinTypeManager, ...) for every manager.
+-- Some callers run every frame, so pass a module level function instead of a closure.
 function PinController:ForEachPinTypeManager(func, ...)
 	for pinTypeId, managers in pairs(self.pinTypeManagers) do
 		for cacheSlot, pinTypeManager in pairs(managers) do
@@ -146,7 +126,7 @@ function PinController:SetClickHandlers(handlers)
 	self.onClickHandlers = handlers
 end
 
--- returns the title of the book drawn at pinIndex within the (pinTypeId, cacheSlot) pin type manager, or nil if it can't be resolved
+-- returns nil if the title can't be resolved
 function PinController:GetBookTitle(pinTypeId, cacheSlot, pinIndex)
 	local pinTypeManager = self.pinTypeManagers[pinTypeId][cacheSlot]
 	local zoneCache = pinTypeManager.zoneCache
@@ -172,8 +152,7 @@ function PinController:ShowSelectionControl(pinIndex, pinTypeId, cacheSlot)
 	self.mouseOverPin.pinIndex = pinIndex
 end
 
--- accumulates the closest match so far into self.min* - see
--- PinController:ForEachPinTypeManager for why this isn't an inline closure
+-- stores the closest pin in self.min*
 local function AccumulateClosestMouseOverPin(self, pinTypeId, cacheSlot, pinTypeManager, x, y)
 	local pinIndex, pinDist = pinTypeManager:GetMouseOverPinAndDistance(x, y)
 	if pinDist and pinDist < self.minPinDistance then
@@ -194,29 +173,10 @@ function PinController:GetMouseOverPinIndexAndType()
 	return self.minPinIndex, self.minPinTypeId, self.minCacheSlot
 end
 
---[[
-Gamepad/console equivalent of the mouse-hover handling above: in gamepad
-mode, ZO_WorldMapPins_Manager:BuildMouseOverPinLists (mappin_manager.lua)
-re-checks proximity to the fixed reticle (ZO_WorldMapScroll's center) every
-time it runs, drives the native "sticky pin" magnetism (panning the map onto
-whatever's nearest) and feeds the gamepad info tooltip - but only for real
-ZO_MapPin objects registered with the pin manager, which our composite-based
-pins aren't. Rather than duck-typing a full ZO_MapPin (a large, fragile
-surface used every frame for every pin on the map), we hook that same
-function to additionally run our own equivalent proximity check afterward,
-using the exact cursor position it already computed, and drive the same two
-public effects (pan to it, show its title in the gamepad tooltip) ourselves.
-If a real pin already won magnetism this frame, we defer to it.
-]]--
+-- Gamepad magnetism for our composite pins, which the native sticky pin logic ignores.
+-- Hooks BuildMouseOverPinLists to pan to the nearest of our pins and show its title.
 
--- like GetMouseOverPinIndexAndType above, but takes container-relative
--- coordinates directly instead of always reading the mouse position, has no
--- small icon-radius gate (uses GetNearestPinAndDistance, not
--- GetMouseOverPinAndDistance), and also returns the winning (squared,
--- screen-pixel) distance - so callers can apply their own, much larger,
--- magnetism threshold and compare against the native sticky pin's candidate
--- accumulates the closest match so far into self.min* - see
--- PinController:ForEachPinTypeManager for why this isn't an inline closure
+-- stores the nearest pin in self.min*, without the icon radius limit
 local function AccumulateNearestPin(self, pinTypeId, cacheSlot, pinTypeManager, x, y)
 	local pinIndex, pinDist = pinTypeManager:GetNearestPinAndDistance(x, y)
 	if pinDist and pinDist < self.minPinDistance then
@@ -234,24 +194,8 @@ function PinController:FindNearestPinAt(x, y)
 	return self.minPinIndex, self.minPinTypeId, self.minCacheSlot, self.minPinDistance
 end
 
---[[
-A time-based cooldown on its own only delays the chain, it doesn't stop it:
-BuildMouseOverPinLists recomputes the native sticky candidate every ~0.3s
-using the CURRENT (screen-fixed) reticle position, so once we've panned onto
-one of our own book pins, a real pin that happens to sit close to it on the
-map will legitimately become the new nearest-candidate a tick or two later -
-and after any fixed cooldown expires, GamepadMap:UpdateDirectionalInput's own
-idle loop will snap onto it via MoveToStickyPin, same as it always does once
-idle+settled. That data point (a real pin near where WE just parked the view)
-only exists because of our own pan, not because the player asked to go there.
-
-So instead of a timer, track *who currently holds gamepad map focus* - "ours"
-or "native" - and simply don't let the other side contest it. Once the player
-actually moves the stick, native's own ClearStickyPin call (hooked below)
-naturally releases "native"; our own re-evaluation naturally releases "ours"
-once nothing of ours is within range any more (see ClearGamepadFocus). Only
-when nobody currently holds focus can either side claim it.
-]]--
+-- Tracks which side holds gamepad focus ("ours" or "native") so neither steals it from the other.
+-- Native focus ends in ClearStickyPin, ours in ClearGamepadFocus.
 function PinController:InitializeGamepadMagnetism()
 	ZO_PostHook(ZO_WorldMapPins_Manager, "BuildMouseOverPinLists", function(mgr, cursorPositionX, cursorPositionY)
 		self:OnGamepadMouseOverPinsBuilt(cursorPositionX, cursorPositionY)
@@ -262,7 +206,7 @@ function PinController:InitializeGamepadMagnetism()
 	local originalMoveToStickyPin = stickyPin.MoveToStickyPin
 	stickyPin.MoveToStickyPin = function(pinSelf, ...)
 		if self.gamepadFocusOwner == "ours" then
-			return -- we're still holding focus on one of our own pins; don't let native steal it back
+			return -- we hold focus
 		end
 		self.gamepadFocusOwner = "native"
 		return originalMoveToStickyPin(pinSelf, ...)
@@ -280,7 +224,7 @@ end
 function PinController:OnGamepadMouseOverPinsBuilt(cursorPositionX, cursorPositionY)
 	if not IsInGamepadPreferredMode() then return end
 	if not self.zoom:ReachedTargetOffset() then return end
-	if self.gamepadFocusOwner == "native" then return end -- native currently holds focus; don't contest it
+	if self.gamepadFocusOwner == "native" then return end -- native holds focus
 
 	local x = cursorPositionX - ZO_WorldMapContainer:GetLeft()
 	local y = cursorPositionY - ZO_WorldMapContainer:GetTop()
@@ -288,15 +232,12 @@ function PinController:OnGamepadMouseOverPinsBuilt(cursorPositionX, cursorPositi
 
 	local stickyPin = ZO_WorldMap_GetStickyPin()
 	if pinIndex and pinDistance > stickyPin.thresholdDistanceSq then
-		-- outside the native magnetism radius (the same one real pins use,
-		-- which already scales with zoom) - too far to count as "nearby"
+		-- outside the native magnetism radius
 		pinIndex = nil
 	end
 
 	if pinIndex then
-		-- at most zoom levels some real pin (a zone label, POI, wayshrine...)
-		-- is within the native sticky-pin radius almost all the time, so only
-		-- defer to it if it's actually closer to the reticle than ours is
+		-- prefer a closer native pin
 		if stickyPin:GetStickyPin() and stickyPin.nearestCandidateDistanceSq < pinDistance then
 			pinIndex = nil
 		end
@@ -311,15 +252,13 @@ function PinController:OnGamepadMouseOverPinsBuilt(cursorPositionX, cursorPositi
 	local nodeId = pinTypeManager.nodeId[pinIndex]
 	local zoneCache = pinTypeManager.zoneCache
 	if self.gamepadFocusedZoneCache == zoneCache and self.gamepadFocusedNodeId == nodeId then
-		return -- already focused on this one; don't keep re-panning/re-showing every tick
+		return -- already focused
 	end
 	self.gamepadFocusedZoneCache = zoneCache
 	self.gamepadFocusedNodeId = nodeId
 	self.gamepadFocusOwner = "ours"
 
-	-- reuse the same mouseOverPin highlight control the keyboard hover uses
-	-- (created in InitializeMouseHandling regardless of ZO_IsConsoleOrGameCoreUI), so the
-	-- currently-focused pin is visibly highlighted in gamepad mode too
+	-- highlight the focused pin
 	self:ShowSelectionControl(pinIndex, pinTypeId, cacheSlot)
 	self.mouseOverPin:SetScale(1.3)
 
@@ -328,14 +267,7 @@ function PinController:OnGamepadMouseOverPinsBuilt(cursorPositionX, cursorPositi
 
 	local title = self:GetBookTitle(pinTypeId, cacheSlot, pinIndex)
 	if title then
-		-- ZO_WorldMap_ShowGamepadTooltip returns ZO_MapLocationTooltip_Gamepad,
-		-- which lays out content as sections (AcquireSection/AddSection) via
-		-- its .tooltip sub-object and ZO_MapInformationTooltip_Gamepad_Mixin,
-		-- not a plain AddLine - mirrors maptooltips.lua's AppendSkyshardHint.
-		-- It only clears its own previous content the first time it's shown
-		-- (or after being fully hidden), so hopping from one of our pins
-		-- straight to another needs an explicit ClearLines or the new title
-		-- just gets appended below the old one.
+		-- The gamepad tooltip uses sections instead of AddLine and must be cleared when switching pins.
 		local mapTooltip = ZO_WorldMap_ShowGamepadTooltip(true)
 		if mapTooltip and mapTooltip.tooltip then
 			local RESET_SCROLL = true
@@ -375,7 +307,6 @@ function PinController:InitializeFyr()
 	end
 end
 
--- see PinController:ForEachPinTypeManager for why this isn't an inline closure
 local function UpdateAllPinLocationsOfManager(self, pinTypeId, cacheSlot, pinManager)
 	for pinIndex, nodeId in pairs(pinManager.nodeId) do
 		pinManager:UpdateLocationOfPinWithIndex(pinIndex)
@@ -436,7 +367,6 @@ function PinController:CheckMapMode()
 	self:SetMode(mode)
 end
 
--- see PinController:ForEachPinTypeManager for why this isn't an inline closure
 local function UpdateManagerSizeAndPinLocations(self, pinTypeId, cacheSlot, pinManager)
 	pinManager:UpdateSize()
 	for pinIndex, nodeId in pairs(pinManager.nodeId) do
@@ -459,7 +389,6 @@ function PinController:OnMapSizeChange(width, height)
 	end
 end
 
--- see PinController:ForEachPinTypeManager for why these aren't inline closures
 local function RemoveAllPinsOfManager(self, pinTypeId, cacheSlot, pinTypeManager)
 	pinTypeManager:RemoveAllPins()
 end
@@ -485,7 +414,6 @@ function PinController:CreatePinForNodeId(pinTypeId, cacheSlot, nodeId)
 	self.pinTypeManagers[pinTypeId][cacheSlot]:GetNewPinForNodeId(nodeId)
 end
 
--- see PinController:ForEachPinTypeManager for why this isn't an inline closure
 local function SetZoneCacheOfMatchingSlot(self, pinTypeId, managerCacheSlot, pinTypeManager, cacheSlot, zoneCache)
 	if managerCacheSlot == cacheSlot then
 		pinTypeManager:SetZoneCache(zoneCache)
@@ -589,10 +517,7 @@ function PinTypeManager:GetMouseOverPinAndDistance(x, y)
 	end
 end
 
--- like GetMouseOverPinAndDistance, but returns the nearest pin and its
--- distance unconditionally, without gating on the (small, precise-mouse-
--- hover-sized) icon radius - for callers that want to apply their own,
--- possibly much larger, threshold instead (see PinController:FindNearestPinAt)
+-- like GetMouseOverPinAndDistance, but without the icon radius limit
 function PinTypeManager:GetNearestPinAndDistance(x, y)
 	local minDist = math.huge
 	local minPinIndex = nil

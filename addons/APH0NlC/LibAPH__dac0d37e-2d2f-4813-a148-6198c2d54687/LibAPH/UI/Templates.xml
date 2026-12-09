@@ -1,6 +1,7 @@
 <GuiXml>
     <Controls>
         <Control name="LibAPH_ScrollListTextRow" virtual="true" mouseEnabled="true"/>
+        <Control name="LibAPH_GamepadSettingsRow" inherits="ZO_GamepadFullWidthLeftLabelEntryTemplate" virtual="true"/>
         <Control name="LibAPH_ContextMenuRow" virtual="true" mouseEnabled="true">
             <Dimensions y="28"/>
             <Controls>

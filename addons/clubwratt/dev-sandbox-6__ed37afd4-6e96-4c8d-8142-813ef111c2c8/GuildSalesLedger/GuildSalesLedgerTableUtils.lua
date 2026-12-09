@@ -12,7 +12,8 @@ local DealsUtils = GSL.DealsUtils
 
 local TableUtils = {}
 
-TableUtils.MAX_COLUMNS = 8      -- figure columns the screen's row has; a view uses some of them
+TableUtils.SCANS_ONE_FRAME_ROWS = 120   -- the Scans' rows laid out in the frame they are read in, at most; more, a frame later (gsl-scans2: TableActions' Screen:Read)
+TableUtils.MAX_COLUMNS = 9      -- figure columns the screen's row has; a view uses some of them (9 from the Scans' Top-Up, gsl-scansview; 8 before)
 -- Rows the table holds at once. The table draws only the rows in sight, so this bounds the
 -- entries held while the screen is open, not what a frame costs.
 TableUtils.MAX_ROWS = 1000
@@ -163,6 +164,15 @@ function TableUtils.CellTint(column, row, value, ctx)
     end
     return column.accent and column.accent(row, value, ctx) or nil
 end
+
+-- ---------------------------------------------------------------- the Scans' colours of age, and the small table Here (gsl-scansview)
+-- James, 2026-12-08: "I think it would also be good if the rows were colored to show the last time a full scan happened,
+-- so that we know how outdated it might be. I think just color coding of the rows could be useful there." A scan's age
+-- (ScanUtils.ScanTone) in the table's own palette (ARCHITECTURE.md, the screen's palette): fresh in the tables' green, a
+-- scan of today in the row's white, older in the orange the table warns in, old in the game's error red, never in the
+-- dim grey of what counts for less. The row's name and its Scanned cell carry it; the other cells keep their own colours.
+TableUtils.SCAN_TONES = { fresh = "green", today = nil, older = "warn", old = "red", never = "dim" }
+TableUtils.ACCENT_COLOR.red = { 1, 0.25, 0.25 }     -- (where the game's ZO_ERROR_COLOR is not had: TableActions' AccentColor asks it first)
 
 ---A figure in a colour of its own inside a cell's text: the game's colour markup, `|cRRGGBB...|r`,
 ---as FROM_TSC and the game's own ZO_ColorDef:Colorize write it (esoui/libraries/utility/zo_colordef.lua:
@@ -337,11 +347,19 @@ TableUtils.VIEW = {
         -- "99.9M (200)", 109.5 at the row's font (the Market's 187.4 less "/ 99.9M"'s 77.9, reports/ui-0331/measure27.out)
         -- and 12: 122. The name has the rest: 592. Nothing is dropped: N is Price's brackets. Its order by N goes: the
         -- reading's "quantity" order stays for the narrow list.
-        noun = "sale", name = 592, column = 3, down = true,
+        noun = "sale", name = 552, column = 3, down = true,
         columns = {
             { label = "Price", width = 122, down = false, value = function(sale) return sale[3] / math.max(1, sale[2]) end, text = function(value, sale) return PriceCell(value, sale[2], nil) end },
             { label = "Total", width = 67, down = true, value = function(sale) return sale[3] end, text = TableUtils.Gold },
-            { label = "Sold", width = 83, down = true, value = function(sale) return sale[4] end, text = Ago },
+            -- A listing found gone says the window it went in, made once a row as the page is read (`shown`), and orders by
+            -- when it was found gone as before; his purchase and his guilds' sales say their moment (GoneUtils.WhenCell;
+            -- gsl-scansview, James, 2026-12-08: "the history for it on the sale said that it had happened 51 minutes
+            -- ago. I don't know how we would have known that"). Its room, 40 more for "51 min-12 h", from the name's.
+            {
+                label = "Sold", width = 123, down = true, value = function(sale) return sale[4] end,
+                shown = function(sale, ctx) return GSL.GoneUtils.WhenCell(sale, ctx.now) end,
+                text = function(value, sale, ctx, shown) return shown or Ago(value, sale, ctx) end,
+            },
             -- A listing that went between scans is a row here too (Finder.GoneSales): its trader
             -- in the guild's place, and what was seen of its going (GoneUtils.Word).
             {
@@ -418,24 +436,34 @@ TableUtils.VIEW = {
             },
         },
     },
-    -- The trader scans kept: a row is { guildId, name, record, own, resumePage, bytes } (Scan.Rows).
+    -- The trader scans kept and the traders on record this week of no scan kept: a row is { guildId, name, record (nil:
+    -- no scan kept), own, resumePage, bytes, where } (Scan.Rows, Scan.ReadHere). One shape for every row, pinned or not
+    -- (gsl-scans2; James, 2026-12-08 about 17:36: "Pretty much, the rows should be identical to the regular scans that
+    -- we have at the bottom."): a row of no scan has its figures blank and "never" under Full.
     scans = {
         -- (Widths after 0.33.0 by TableUtils.PAD; through 0.33.0 the name 270, then 90 195 80 80 100 190 70.)
         noun = "trader", name = 262, column = 5, down = true,
         columns = {
-            { label = "Listings", width = 88, down = true, value = function(row) return GSL.ScanUtils.ReadCount(row.record) end, text = Count },
+            { label = "Listings", width = 88, down = true, value = function(row) return row.record and GSL.ScanUtils.ReadCount(row.record) or nil end, text = Count },
             -- Where the trader stands this week, as Smart Trader answers (Scan.Rows; a guild's store moves with the week's bids). Pages are in the tooltip.
-            { label = "Where", width = 195, down = false, value = function(row) return Lower(row.where) end, shown = function(row) return row.where or "" end, text = Text },
-            { label = "Items", width = 63, down = true, value = function(row) return GSL.ScanUtils.ItemCount(row.record) end, text = Count },
-            { label = "Sellers", width = 81, down = true, value = function(row) return GSL.ScanUtils.SellerCount(row.record) end, text = Count },
-            { label = "Scanned", width = 110, down = true, value = function(row) return row.record.at end, text = Ago },
-            {
-                label = "State", width = 190, down = false,
-                value = function(row) return Lower(GSL.ScanUtils.StateText(row.record, row.resumePage)) end,
-                shown = function(row) return GSL.ScanUtils.StateText(row.record, row.resumePage) end,
-                text = Text,
-                warn = function(row) return not row.record.done end,
-            },
+            { label = "Where", width = 195, down = false, value = function(row) return row.where and Lower(row.where) or nil end, shown = function(row) return row.where or "" end, text = Text },
+            { label = "Items", width = 63, down = true, value = function(row) return row.record and GSL.ScanUtils.ItemCount(row.record) or nil end, text = Count },
+            { label = "Sellers", width = 81, down = true, value = function(row) return row.record and GSL.ScanUtils.SellerCount(row.record) or nil end, text = Count },
+            -- (gsl-scansview: in the colour of its age, ScanUtils.ScanTone by TableUtils.SCAN_TONES, as the row's name.)
+            -- Full: when the store was last read whole, the scan kept's own time; Top-Up: when a scan stopped early last
+            -- added its new listings to it, blank where none did or where that is older than the scan kept. James,
+            -- 2026-12-08 about 16:25: "If we topped it up a few times, probably just need to have a column for "Last Full
+            -- Scan" and a column for "Last Top Up" or something like that." (Through 0.54.1 one column, Scanned.)
+            -- (gsl-scans2: the State column gone, a scan stopped early or under way is told by its Full cell,
+            -- ScanUtils.FullText: "4 h, stopped", "4 h, resume", "scanning"; a row of no scan "never", ordered as the
+            -- oldest of all. Its words are made once a row as the Scans are read, not as a row comes into sight.)
+            { label = "Full", width = 110, down = true, value = function(row) return row.record and row.record.at or 0 end,
+                shown = function(row, ctx) return GSL.ScanUtils.FullText(row.record, row.resumePage, ctx and ctx.now or 0) end, text = Text,
+                accent = function(_row, value, ctx) return TableUtils.SCAN_TONES[GSL.ScanUtils.ScanTone(value, ctx and ctx.now or 0)] end },
+            -- Updated (Top-Up through 0.54.4; James, 2026-12-08 about 18:01: "Instead of "top up," I would prefer that we
+            -- use the word "updated" throughout everything."): when its new listings were last read, the later of the whole scan and the last top-up
+            -- (ScanUtils.NewAt; James, 2026-12-08 about 17:51); blank only where no scan is kept. White: Full carries the age's colour.
+            { label = "Updated", width = 83, down = true, value = function(row) return GSL.ScanUtils.NewAt(row.live and row.kept or row.record) end, text = Ago },
             { label = "MB", width = 63, down = true, value = function(row) return row.bytes end, text = function(value) return value and string.format("%.2f", value / (1024 * 1024)) or "" end },
         },
     },
@@ -744,11 +772,54 @@ function TableUtils.DefaultSort(view)
     return spec.column, spec.down
 end
 
+-- The Scans' saved order (the release gate's S2, gsl-scans2): 0.55.0 and before saved it by the column's number among
+-- these nine; gsl-scans2 took State away and headed Top-Up Updated, so a number names the column it named then, carried
+-- to the column of the same label now (State, gone, to the page's own order). From gsl-scans2 the order is saved by the
+-- column's label (the same slot, a string for a number: no saved data added), so a column added or taken away later
+-- leaves it on its column. A number is only ever 0.55.0's: it is carried once, and saved by its label after.
+TableUtils.SCANS_LABELS_0550 = { "Listings", "Where", "Items", "Sellers", "Full", "Updated", "State", "MB", "Sold/Day" }   -- (6th: "Top-Up" then)
+
+---@param column integer
+---@return string the Scans column's label as its order is saved ("name" for the name column)
+function TableUtils.ScansLabel(column)
+    if column == TableUtils.NAME then
+        return "name"
+    end
+    local spec = TableUtils.VIEW.scans.columns[column]
+    return spec and spec.label or "name"
+end
+
+---@param view string
+---@param sort table the order as saved, { column (a number; the Scans: its label, or 0.55.0's number), down }
+---@return integer|nil column the column's number now, nil where it is gone
+---@return boolean|nil down
+function TableUtils.SortColumn(view, sort)
+    local key = sort[1]
+    if view ~= "scans" then
+        return tonumber(key), sort[2]
+    end
+    if type(key) == "number" then
+        key = key == TableUtils.NAME and "name" or TableUtils.SCANS_LABELS_0550[key]
+    end
+    if key == "name" then
+        return TableUtils.NAME, sort[2]
+    end
+    local columns = TableUtils.VIEW.scans.columns
+    for number = 1, #columns do
+        if columns[number].label == key then
+            return number, sort[2]
+        end
+    end
+    return nil, nil
+end
+
 ---Put what the options hold of the table's orders back to a default where it is unknown.
 ---@param options table changed in place: options.tableSort[view] = { column, down }
 function TableUtils.Normalize(options)
     -- The Trades tab's ticks (gsl-trades round 2, card B2): the kinds known, in their order; all three where none is saved.
     options.tradeKinds = TableUtils.TradeKinds(options.tradeKinds)
+    -- How far back it shows (gsl-trades2): one of its choices, else Any Time (nil).
+    options.tradesWithin = TableUtils.TradesWithin(options.tradesWithin)
     local saved = type(options.tableSort) == "table" and options.tableSort or {}
     -- The one table had eight columns through 0.25.0 (Goes For and Oldest among them) and six from
     -- 0.27.0 (COLUMNS_VERSION 2): the column a saved order names is found among the seven, once.
@@ -808,11 +879,17 @@ function TableUtils.Normalize(options)
     local sorts = {}
     for _, view in ipairs(TableUtils.VIEWS) do
         local spec, sort = TableUtils.VIEW[view], saved[view]
-        local column = type(sort) == "table" and tonumber(sort[1]) or nil
-        if column and column == math.floor(column) and column >= TableUtils.NAME and column <= #spec.columns and type(sort[2]) == "boolean" then
-            sorts[view] = { column, sort[2] }
+        if view == "scans" then
+            -- (The gate's S2: the Scans' order is saved by its column's label, below.)
+            local column = type(sort) == "table" and type(sort[2]) == "boolean" and TableUtils.SortColumn(view, sort) or nil
+            sorts[view] = column and { TableUtils.ScansLabel(column), sort[2] } or { TableUtils.ScansLabel(spec.column), spec.down }
         else
-            sorts[view] = { spec.column, spec.down }
+            local column = type(sort) == "table" and tonumber(sort[1]) or nil
+            if column and column == math.floor(column) and column >= TableUtils.NAME and column <= #spec.columns and type(sort[2]) == "boolean" then
+                sorts[view] = { column, sort[2] }
+            else
+                sorts[view] = { spec.column, spec.down }
+            end
         end
     end
     options.tableSort = sorts
@@ -975,6 +1052,9 @@ end
 ---@return table entry { row, index, name, lower, quality, key, v = values by column, shown = words by column }
 function TableUtils.Entry(view, row, index, ctx)
     local spec = TableUtils.VIEW[view]
+    -- (gsl-scansview: a scan's row carries the age of its whole scan, `tone`, for its name's colour: Screen:SetupRow; a
+    -- trader of no scan kept, the never tone: gsl-scans2.)
+    local tone = view == "scans" and type(row) == "table" and GSL.ScanUtils.ScanTone(type(row.record) == "table" and row.record.at or nil, ctx.now or 0) or nil
     local key, quality, name
     if view == "items" then
         key, quality, name = ctx.item(row)
@@ -986,7 +1066,7 @@ function TableUtils.Entry(view, row, index, ctx)
         key, quality, name = row.key, row.quality, row.name
     end
     name = tostring(name or "")
-    local entry = { row = row, index = index, name = name, lower = string.lower(name), quality = quality or 1, key = key, v = {}, shown = nil }
+    local entry = { row = row, index = index, name = name, lower = string.lower(name), quality = quality or 1, key = key, v = {}, shown = nil, tone = tone }
     for number, column in ipairs(spec.columns) do
         entry.v[number] = column.value(row, ctx)
         if column.shown then
@@ -1058,7 +1138,11 @@ end
 ---@param entries table[] changed in place
 ---@param column integer TableUtils.NAME or a figure column
 ---@param down boolean highest first
-function TableUtils.Sort(entries, column, down)
+---@param blanksLowest boolean|nil a row with nothing in the column is the lowest (first ascending, last descending)
+---rather than last either way: the Scans (gsl-scansview's list of every trader this week; James, 2026-12-08 about
+---18:10: "I would still want the sort to work from zero upward. Even though we have a ton, we'll have a ton of blank
+---kiosks in there.")
+function TableUtils.Sort(entries, column, down, blanksLowest)
     table.sort(entries, function(a, b)
         local x, y
         if column == TableUtils.NAME then
@@ -1068,9 +1152,9 @@ function TableUtils.Sort(entries, column, down)
         end
         if x ~= y then
             if x == nil then
-                return false
+                return blanksLowest == true and not down
             elseif y == nil then
-                return true
+                return not (blanksLowest == true and not down)
             elseif down then
                 return x > y
             end
@@ -1099,7 +1183,7 @@ function TableUtils.Show(view, entries, cut, column, down, limit)
             matched[#matched + 1] = entry
         end
     end
-    TableUtils.Sort(matched, column, down)
+    TableUtils.Sort(matched, column, down, view == "scans")
     local total = #matched
     for index = total, limit + 1, -1 do
         matched[index] = nil
@@ -1167,17 +1251,34 @@ TableUtils.VIEW.itemDepth = {
 do
     local scans = TableUtils.VIEW.scans
     local columns = scans.columns
-    scans.name = 220
-    columns[2].width, columns[5].width, columns[6].width = 165, 95, 175
+    -- (gsl-scansview, the Top-Up column: its 83 and 14 from the name, 220 to 191; Where, 165 to 130; Full, Scanned's 95
+    -- to 83, the widest it shows being "just now" (70.8 at the row's font) and its heading shorter; and State, 175 to
+    -- 154, whose words no longer hold "whole store" and spell a page "p.". Estimated from the widths measured for
+    -- 0.33.1 (reports/ui-0331/measure27.out), not measured again; not seen on a console.)
+    -- (gsl-scans2: the State column gone, its 154 and the 14 before it given back: 52 to Full, whose words now say a scan
+    -- stopped early, "30 min, stopped" (estimated near 125 at the row's font from the 0.33.1 measures: "just now" 70.8),
+    -- 58 to the name, 191 to 249, and 58 to Where, 130 to 188. Not measured; not seen on a console.)
+    -- (And Updated, headed so from 18:01 that day, 83 to 100 from the name, 249 to 232. Measured afterwards as PAD says,
+    -- Futura Condensed Medium 27 by AppKit: "Updated" 71, "Top-Up" 57; Full's widest, "30m, stopped", 117 (since 0.54.6's
+    -- compact spans); "Mournhold" 93, "Mournhold Outlaws Refuge" 231: each within its column less PAD but the last,
+    -- which Where's 188 cuts. Not seen on a console.)
+    scans.name = 232
+    columns[2].width, columns[5].width, columns[6].width = 188, 135, 100
     columns[#columns + 1] = {
         label = "Sold/Day", width = 88, down = true,
         value = function(row) return row.traffic end,
         shown = function(row)
+            if not row.record then
+                return ""      -- (a trader of no scan kept: no traffic is had of it)
+            end
             local perDay, est = GSL.Gone.Traffic(row.guildId)
             return perDay and ((est and "~" or "") .. GSL.GoneUtils.TrafficNumber(perDay)) or ""
         end,
         text = Text,
         goldIf = function(row)
+            if not row.record then
+                return false
+            end
             local perDay, _est, busy = GSL.Gone.Traffic(row.guildId)
             return perDay ~= nil and busy == true
         end,
@@ -1214,31 +1315,55 @@ TableUtils.VIEW.guilds = {
 --   bought  a purchase record
 --   flip    an own sale a purchase covers wholly or in part (the matching gives it a cost)
 --   sold    an own sale no purchase covers
--- One set of columns for every kind: Kind, Price, Profit, %, State, When, Guild. Price is the Market's own cell
+-- One set of columns for every kind: State (the kind and its state in one phrase, gsl-trades2), Price, Profit, %, When, Guild. Price is the Market's own cell
 -- (PriceCell): the price for one (a sale's or a flip's net, a purchase's price paid), the quantity in brackets, over
 -- what the item goes for now where the Market's index has it in hand (Views.TradesRead's `fairNow`); ordered by the
 -- price for one. Profit is the Market's (ProfitCell): a flip's cost then its profit; a purchase's cost of its units
--- resold then the profit they made so far (MatchUtils' resoldCost, resoldProfit), blank where none is resold; a sale's
--- blank (nil: the order puts such a row last either way, TableUtils.Sort). State: a purchase's Sold, Listed, Part
--- Listed or Not Listed, its units left in brackets where some are; a flip covered in part "10 of 15"; else blank. Guild:
+-- resold then the profit they made so far (MatchUtils' resoldCost, resoldProfit), blank where none is resold; a plain
+-- sale's one + and its net, in the deals' gold, and 100% (TradeProfitCell, TradePercent). State: a purchase's Sold,
+-- Listed, Part Listed or Not Listed, its units left in brackets where some are; a plain sale's Sold; a flip's Flipped
+-- with its units flipped, "Flipped (15)", or of those sold where a purchase covers only some, "Flipped (10 of 15)". Guild:
 -- the trader bought at, the guild sold in. The figures of their time and how far under them are the row's tooltip's
--- (Views.TradeTimeLines), not columns. Widths: the name 250, the row's 1,150 with the 14 between columns. Through card
+-- (Views.TradeTimeLines), not columns. Widths: at VIEW.trades. Through card
 -- B the tab had two forms on its second button, Sold (Price, Profit, %, Sold, Guild) and Bought (Price, Left, State,
 -- Bought, Trader; kind "tradesBought"), and a period on its dropdown. Offline tests only (test/trades_tab.lua,
 -- test/trades_columns.lua, test/trades_ticks.lua); not seen on a console.
 
--- The kinds, in the order of their ticks and of the Kind column: the ticks are saved in the browse options as the
+-- The kinds, in the order of their ticks: the ticks are saved in the browse options as the
 -- Market's are (options.tradeKinds; all three at first, none ticked is every one: TableUtils.TradeKinds).
 TableUtils.TRADE_KINDS = { "bought", "sold", "flip" }
 TableUtils.TRADE_KIND_TICKS = { bought = "Purchases", sold = "Sales", flip = "Flips" }
-TableUtils.TRADE_KIND_WORDS = { bought = "Bought", sold = "Sold", flip = "Flip" }
-local TRADE_KIND_ORDER = { bought = 1, sold = 2, flip = 3 }
 -- The tab a page belongs to where its kind is not the tab's own name (none now; the Bought form through card B).
 TableUtils.TAB_OF = { trades = "trades" }
--- A purchase's State in the order of what is still to be done: not listed, part listed, listed, sold; then a flip
--- covered in part.
-TableUtils.STATE_ORDER = { unlisted = 1, part = 2, listed = 3, sold = 4 }
-local FLIP_PART_ORDER = 5
+-- A purchase's State in the order of what is still to be done: not listed, part listed, listed, resold; then a plain
+-- sale (PLAIN_SALE_ORDER) and a flip, whole or in part (FLIP_ORDER).
+TableUtils.STATE_ORDER = { unlisted = 1, part = 2, listed = 3, sold = 4, gone = 5 }
+local FLIP_ORDER = 7
+
+-- How far back the Trades tab shows (gsl-trades2; James, 2026-12-08 about 16:40: "The trades tab needs to have a
+-- filter at the top for \"within the last amount of time,\" kind of similar to the market, so that I can see the last
+-- few days or whatever and sort from those"): a dropdown beside its ticks, saved as options.tradesWithin (seconds; nil,
+-- Any Time, at first). The Market's own choice of when last seen runs from 30 minutes to a week; a journal of his own
+-- trades runs 180 days and is read by the day, so: a day, three days, a week, thirty days. A row shows where its own
+-- time (the purchase's, the sale's; a flip's is its sale's) falls inside the span (Views.TradesRead's `since`).
+TableUtils.TRADES_WITHIN = { 86400, 259200, 604800, 2592000 }
+TableUtils.TRADES_WITHIN_LABELS = { [86400] = "Last 24 Hours", [259200] = "Last 3 Days", [604800] = "Last 7 Days", [2592000] = "Last 30 Days" }
+TableUtils.TRADES_ANY_TIME = "Any Time"
+
+---@param saved any
+---@return integer|nil one of TRADES_WITHIN, else nil (Any Time)
+function TableUtils.TradesWithin(saved)
+    if type(saved) == "number" and TableUtils.TRADES_WITHIN_LABELS[saved] then
+        return saved
+    end
+    return nil
+end
+
+---@param within integer|nil
+---@return string the choice as its dropdown says it
+function TableUtils.TradesWithinLabel(within)
+    return within and TableUtils.TRADES_WITHIN_LABELS[within] or TableUtils.TRADES_ANY_TIME
+end
 
 ---The kinds ticked, as saved (options.tradeKinds), in the kinds' own order with anything unknown let go; all three
 ---where nothing is saved yet. An empty list stays empty: none ticked shows every kind.
@@ -1268,51 +1393,112 @@ function TableUtils.TradePriceCell(row)
     return PriceCell(row.each, row.units, row.fairNow)
 end
 
+-- A plain sale (kind "sold": no purchase covers it) on the Profit, % and State columns (gsl-ux4; James, 2026-12-08
+-- about 14:10: "on the trades screen, when I sell something that wasn't a flip, it was just a regular sale. The profit
+-- column should show ++ and however much I sold it for, and then the percent should be like 100% profit. Also, the
+-- state should say sold. Same with the ones that are kind of flipped: the state should be flipped, and the number that
+-- were flipped."; about 14:12: "Sorry, I had a little bit of a typo there, but the profit should just show one + and
+-- then the amount that it sold for, not two pluses"). The gold is the sale's net, what it left him after the trader's
+-- cut and the listing fee (MatchUtils.Figures' `net`, the Price cell's figure for one): nothing was paid for it, so all
+-- of it is gain. Through 0.54.0 a plain sale's three cells were blank and a whole flip's State too.
+local PLAIN_SALE_PERCENT = 100
+
 ---A trade's Profit cell, of the one record: what its matched units cost, then what they left, by the Market's
----ProfitCell (a flip's covered units; a purchase's units resold); "" where none is matched (no cost).
+---ProfitCell (a flip's covered units; a purchase's units resold); a plain sale's net with its sign, in the deals' gold
+---as a gain is ("+4.6K"); "" where none is matched (no cost).
 ---@param row table
 ---@return string
 function TableUtils.TradeProfitCell(row)
+    if row.kind == "sold" and row.net then
+        local signed = QueryUtils.SignedGold(row.net)
+        return string.sub(signed, 1, 1) == "+" and TableUtils.Paint(signed, DealsUtils.DEAL_COLOR) or signed
+    end
     return ProfitCell(row.cost, row.profit)
 end
 
----A trade's State cell: a purchase's state with its units left in brackets where some are ("Part Listed (5)"); a flip
----covered in part, its units covered of its units ("10 of 15"); else "".
+---@param row table
+---@return number|nil the Profit column's order value: what its cell shows (a plain sale's net)
+local function TradeProfitOrder(row)
+    if row.kind == "sold" then
+        return row.net
+    end
+    return row.profit
+end
+
+---@param row table
+---@return number|nil the % column's value: a plain sale's 100, else the row's percent
+local function TradePercent(row)
+    if row.kind == "sold" and row.net then
+        return PLAIN_SALE_PERCENT
+    end
+    return row.percent
+end
+
+-- The one State column says what the row is and how it stands (gsl-trades2; James, 2026-12-08 about 16:30: "On that
+-- trades tab, the percentage column is sometimes cut off because it could be in the thousands or even possibly the ten
+-- thousands. I'm thinking that you might be able to combine the kind column with the state column, and that you could
+-- be a little bit more concise about it, potentially."). Each word belongs to one kind, so the kind needs no column:
+--   a purchase   Not listed 4 (its units left)   Listed 9/10 (listed of left)   Listed 10 (all left listed)   Resold
+--                Gone (every unit not sold left his hands by a road the journal never sees: MatchUtils.Match's `held`)
+--   a sale       Sold (no purchase covers it)    Flipped 15 (all covered)       Flipped 10/15 (covered of sold)
+-- Through 0.54.1 a Kind column (Bought, Sold, Flip) stood beside a State of Not Listed (4), Part Listed (10),
+-- Listed (10), Sold, Flipped (15), Flipped (10 of 15); a purchase all resold read Sold there, beside Kind Bought.
+TableUtils.TRADE_STATE_WORDS = { unlisted = "Not listed", part = "Listed", listed = "Listed", sold = "Resold", gone = "Gone" }
+
+---A trade's State cell: what the row is and how it stands, in one short phrase (above).
 ---@param row table
 ---@return string
 function TableUtils.TradeStateCell(row)
+    local Number = QueryUtils.Number
     if row.kind == "bought" then
-        local word = GSL.MatchUtils.STATE_WORDS[row.state] or ""
-        if (row.left or 0) > 0 then
-            return GSL.Fmt("%s (%s)", word, QueryUtils.Number(row.left))     -- (one left says so too: not QueryUtils.Stack's)
+        -- (Its units left are those not sold and not gone from his hands unseen: MatchUtils.Match's `held`.)
+        local word, left = TableUtils.TRADE_STATE_WORDS[row.state] or "", (row.left or 0) - (row.gone or 0)
+        if row.state == "part" then
+            return GSL.Fmt("%s %s/%s", word, Number(row.listed or 0), Number(left))
+        elseif left > 0 then
+            return GSL.Fmt("%s %s", word, Number(left))     -- (one left says so too: not QueryUtils.Stack's)
         end
         return word
-    elseif row.kind == "flip" and (row.covered or 0) < (row.units or 0) then
-        return GSL.Fmt("%s of %s", QueryUtils.Number(row.covered), QueryUtils.Number(row.units))
+    elseif row.kind == "flip" then
+        local covered, units = row.covered or 0, row.units or 0
+        if covered < units then
+            return GSL.Fmt("Flipped %s/%s", Number(covered), Number(units))
+        end
+        return GSL.Fmt("Flipped %s", Number(covered))
+    elseif row.kind == "sold" then
+        return GSL.MatchUtils.STATE_WORDS[GSL.MatchUtils.STATE.SOLD]
     end
     return ""
 end
+
+-- The State column's order: like with like, in the order of what is still to be done: a purchase not listed, part
+-- listed, listed, resold, gone; a plain sale; every flip together.
+local PLAIN_SALE_ORDER = 6
 
 ---@param row table
 ---@return integer|nil the State column's order value
 local function TradeStateOrder(row)
     if row.kind == "bought" then
         return TableUtils.STATE_ORDER[row.state]
-    elseif row.kind == "flip" and (row.covered or 0) < (row.units or 0) then
-        return FLIP_PART_ORDER
+    elseif row.kind == "flip" then
+        return FLIP_ORDER
+    elseif row.kind == "sold" then
+        return PLAIN_SALE_ORDER
     end
     return nil
 end
 
+-- Widths (gsl-trades2): the % column holds "+99,999%" (88.3 at the row's font) and PAD, the State column "Flipped
+-- 199/200" (145.2) and PAD, a stack being 200 at most; the name has the rest. Measured with the Mac's stand-in font
+-- (TableUtils.PAD's note): an estimate. Through 0.54.1: Kind 74, Price 190, Profit 130, % 56, State 150, When 70,
+-- Guild 132, the name 250; "12,740%" did not fit 56.
 TableUtils.VIEW.trades = {
-    noun = "trade", name = 250, column = 6, down = true,
+    noun = "trade", name = 285, column = 5, down = true,
     columns = {
-        { label = "Kind", width = 74, down = false, value = function(row) return TRADE_KIND_ORDER[row.kind] end,
-            shown = function(row) return TableUtils.TRADE_KIND_WORDS[row.kind] or "" end, text = Text },
+        { label = "State", width = 158, down = false, value = TradeStateOrder, shown = function(row) return TableUtils.TradeStateCell(row) end, text = Text },
         { label = "Price", width = 190, down = true, value = function(row) return row.each end, text = function(_value, row) return TableUtils.TradePriceCell(row) end },
-        { label = "Profit", width = 130, down = true, value = function(row) return row.profit end, text = function(_value, row) return TableUtils.TradeProfitCell(row) end },
-        { label = "%", width = 56, down = true, value = function(row) return row.percent end, text = Percent },
-        { label = "State", width = 150, down = false, value = TradeStateOrder, shown = function(row) return TableUtils.TradeStateCell(row) end, text = Text },
+        { label = "Profit", width = 130, down = true, value = TradeProfitOrder, text = function(_value, row) return TableUtils.TradeProfitCell(row) end },
+        { label = "%", width = 101, down = true, value = TradePercent, text = Percent },
         { label = "When", width = 70, down = true, value = function(row) return row.time end, text = Ago },
         { label = "Guild", width = 132, down = false, value = function(row) return Lower(row.guild) end, shown = function(row) return row.guild end, text = Text },
     },
@@ -1332,3 +1518,8 @@ function TableUtils.Lines(text)
 end
 
 GSL.TableUtils = TableUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("TableUtils")
+end

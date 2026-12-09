@@ -86,6 +86,57 @@ function Store.PlaceOf(text, itemId)
     return nil
 end
 
+local byte = string.byte
+
+---Whether two texts of the one item list end alike from a key's end on: the same quality and name (";q;name").
+---Compared byte by byte from the end: nothing is made.
+---@param other string
+---@param text string
+---@param tailLength integer the length of text's part after its key, its leading ";" included
+---@return boolean
+local function SameTail(other, text, tailLength)
+    local n, m = #other, #text
+    if n <= tailLength or byte(other, n - tailLength + 1) ~= 59 then
+        return false
+    end
+    for back = 0, tailLength - 1 do
+        if byte(other, n - back) ~= byte(text, m - back) then
+            return false
+        end
+    end
+    return true
+end
+
+---The places of an item's id whose text is the same item but for its key's other fields: the same quality and name
+---under another subtype, level or last field (the item resolver's, Finder.TextOfLink, for an item whose id alone says
+---what it is: Item.IdSaysItem). Walked one at a time, in the id's order (the lowest place first): pass the place
+---returned to have the next. Constant time in the id's few places, and nothing made.
+---@param itemId integer
+---@param text string the item's own text, "key;quality;name"
+---@param keyLength integer the length of its key
+---@param after integer|nil the place last returned; nil for the first
+---@return integer|nil place nil where none is left, or no lookup is held (a reader builds none)
+function Store.PlaceOfId(itemId, text, keyLength, after)
+    if not dictById then
+        return nil
+    end
+    local dict, tailLength = world.dict, #text - keyLength
+    local place
+    if after then
+        place = dictNext[after]
+    else
+        place = dictById[itemId]
+    end
+    while place and place > 0 do
+        local other = dict[place]
+        if other ~= text and type(other) == "string" and SameTail(other, text, tailLength) then
+            return place
+        end
+        place = dictNext[place]
+    end
+    return nil
+end
+
 ---@param key string an item's key
 ---@param itemId integer
 ---@return integer|nil place a place of the one item list that holds an item of that key: the lowest where no lookup is held or it was just made, the newest made since where one is held (a writer's use: any place of the key will do; a reader asks Store.PlacesOfKey for them all)
@@ -125,6 +176,61 @@ function Store.ReleaseLookup()
     dictById, dictNext, dictFree = nil, nil, nil
 end
 
+---The lookup of the one item list made in steps (the maintained Market store's readers, at their first need: the design's
+---2.5). Call until it returns true; a lookup made meanwhile by a writer (Store.Place) is kept and this one dropped.
+---@return fun(deadlineMs: integer): boolean step
+function Store.LookupSteps()
+    local byIdNew, nextNew, freeNew = {}, {}, {}
+    local dict = Store.Dict()
+    local n = #dict
+    local at, phase = 1, 1
+    return function(deadlineMs)
+        if dictById then
+            return true
+        end
+        while true do
+            for _ = 1, 500 do
+                if phase == 1 then
+                    if at > n then
+                        phase, at = 2, n
+                        break
+                    end
+                    nextNew[at] = 0
+                    at = at + 1
+                else
+                    if at < 1 then
+                        if #dict ~= n then
+                            -- (the list changed meanwhile: walked again from the first place)
+                            byIdNew, nextNew, freeNew, n, at, phase = {}, {}, {}, #dict, 1, 1
+                            return false
+                        end
+                        dictById, dictNext, dictFree = byIdNew, nextNew, freeNew
+                        return true
+                    end
+                    local text = dict[at]
+                    local id = type(text) == "string" and StoreUtils.ItemNumbers(text) or nil
+                    if id then
+                        nextNew[at] = byIdNew[id] or 0
+                        byIdNew[id] = at
+                    else
+                        freeNew[#freeNew + 1] = at
+                    end
+                    at = at - 1
+                end
+            end
+            if GetGameTimeMilliseconds() >= deadlineMs then
+                return false
+            end
+        end
+    end
+end
+
+---@return boolean held the lookup of the one item list is made and held (the maintained Market store's readers answer
+---only where it is: MarketStoreActions' view)
+function Store.LookupHeld()
+    return dictById ~= nil
+end
+
 ---Every place of the one item list holding an item of a key (one key may be held under several texts).
 ---@param key string
 ---@param itemId integer
@@ -152,6 +258,30 @@ function Store.PlacesOfKey(key, itemId)
         place = dictNext[place]
     end
     return places
+end
+
+---Every place of a key set in a lookup (`keyOf[place] = key`) and, where `places` is given, added to it after its
+---`m` first: PlacesOfKey's walk of the held lookup, with nothing made. Asked only where Store.LookupHeld().
+---@param key string
+---@param itemId integer
+---@param keyOf table<integer, string|false>
+---@param places integer[]|nil
+---@param m integer places' count so far
+---@return integer m
+function Store.KeyPlacesInto(key, itemId, keyOf, places, m)
+    local IsKeyOf, dict = StoreUtils.IsKeyOf, world.dict
+    local place = DictIndex()[itemId]
+    while place and place > 0 do
+        if IsKeyOf(key, dict[place]) then
+            keyOf[place] = key
+            if places then
+                m = m + 1
+                places[m] = place
+            end
+        end
+        place = dictNext[place]
+    end
+    return m
 end
 
 ---The place of an item's text in the one item list, added where it is new (in a free place first).
@@ -198,6 +328,10 @@ function Store.FreePlace(place)
         end
     end
     dictNext[place] = 0
+    -- (The maintained Market store lets go of the place too: it is given to the next new item.)
+    if GSL.MarketStore then
+        GSL.MarketStore.Call("PlacesFreed", GSL.MarketStore.PlacesFreed, { place })
+    end
     if place == #dict then
         dict[place] = nil       -- the last: the list is shorter, no free place is left behind
         dictNext[place] = nil
@@ -217,9 +351,11 @@ end
 ---@return integer freed
 function Store.FreeUnnamed(named)
     local dict, freed = Store.Dict(), 0
+    local freedPlaces = {}
     for place = 1, #dict do
         local text = dict[place]
         if text ~= "" and not named[place] then
+            freedPlaces[#freedPlaces + 1] = place
             if dictById then
                 local id = StoreUtils.ItemNumbers(text)
                 local at = id and dictById[id]
@@ -253,6 +389,10 @@ function Store.FreeUnnamed(named)
                 dictFree[#dictFree + 1] = place
             end
         end
+    end
+    -- (The maintained Market store lets go of the places freed too: each is given to the next new item.)
+    if GSL.MarketStore and #freedPlaces > 0 then
+        GSL.MarketStore.Call("PlacesFreed", GSL.MarketStore.PlacesFreed, freedPlaces)
     end
     return freed
 end
@@ -300,9 +440,25 @@ function Store.Stands(make)
     return stands
 end
 
----Forget every stand (the player's Forget of every trader scan: they are scan data).
+---Forget every stand (the player's Forget of every trader scan: they are scan data), and the record of earlier weeks
+---with them (world.pastStands: his word for the button is to forget, and the record is scan data too; it names its
+---places through a list of its own, so nothing here has to drop it for its numbers to stay true).
 function Store.ForgetStands()
     world.stands = nil
+    world.pastStands = nil
+end
+
+---Where each guild's trader stood in the trader weeks before this one (world.pastStands, self-contained: its own list of
+---places and each guild's weeks as numbers into it; PastUtils packs it,
+---PlaceActions writes and reads it: Place.PastBegin/PastStep, Place.Before). Returned as saved, whatever its shape.
+---@return any
+function Store.Past()
+    return world.pastStands
+end
+
+---@param record table|nil
+function Store.SetPast(record)
+    world.pastStands = record
 end
 
 ---@return integer|nil the day the daily pass last ended (DailyActions: Daily.Today's), written last
@@ -628,6 +784,16 @@ end
 ---@return table|nil this megaserver's journal of the player's own purchases and sales (TradesActions keeps it, TradesUtils says what it is); nil before the first
 function Store.Trades()
     return world.trades
+end
+
+---@return table|nil this megaserver's maintained Market store (MarketStoreActions keeps it, MarketStoreUtils says what its text is); nil before the first
+function Store.MarketStore()
+    return world.marketStore
+end
+
+---@param store table|nil the store that takes the place of the one held, whole
+function Store.SetMarketStore(store)
+    world.marketStore = store
 end
 
 ---@param journal table|nil the journal that takes the place of the one held, whole
@@ -1193,3 +1359,8 @@ function Store.FoldSales(now)
 end
 
 GSL.Store = Store
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("StoreActions")
+end

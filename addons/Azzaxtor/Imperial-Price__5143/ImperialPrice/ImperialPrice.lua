@@ -151,8 +151,8 @@ local function AddTooltipLine(tooltip, itemLink, stack)
 end
 
 local function HookTooltips()
-    if not ItemTooltip or not SecurePostHook then return end
-    SecurePostHook(ItemTooltip, "SetBagItem", function(tooltip, bagId, slotIndex)
+    -- ItemTooltip je kontrola igre (userdata), pa ide ZO_PostHook, a ne SecurePostHook
+    ZO_PostHook(ItemTooltip, "SetBagItem", function(tooltip, bagId, slotIndex)
         local link = GetItemLink(bagId, slotIndex)
         if link and link ~= "" then
             local _, stack = GetItemInfo(bagId, slotIndex)
@@ -230,10 +230,14 @@ local function OnAddOnLoaded(_, addonName)
     if addonName ~= IP.name then return end
     EM:UnregisterForEvent(IP.name, EVENT_ADD_ON_LOADED)
     SLASH_COMMANDS["/ipc"] = HandleSlash
-    IP.sv = ZO_SavedVars:NewAccountWide("ImperialPrice_SV", 1, nil, defaults)
+    -- posebna podesavanja za svaki server (EU / NA); stara se jednom kopiraju
+    local world = GetWorldName()
+    if ImperialPrice_SV and ImperialPrice_SV.Default and not ImperialPrice_SV[world] then
+        ImperialPrice_SV[world] = ZO_DeepTableCopy(ImperialPrice_SV.Default)
+    end
+    IP.sv = ZO_SavedVars:NewAccountWide("ImperialPrice_SV", 1, nil, defaults, world)
     EM:RegisterForEvent(IP.name, EVENT_TRADING_HOUSE_PENDING_ITEM_UPDATE, OnPendingItem)
-    local ok, err = pcall(HookTooltips)
-    if not ok then Print("Item tooltip not extended: " .. tostring(err)) end
+    HookTooltips()
 end
 
 EM:RegisterForEvent(IP.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)

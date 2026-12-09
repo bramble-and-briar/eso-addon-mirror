@@ -2,7 +2,7 @@ CitizenAddonMenu = {
     name = "CitizenAddonMenu",
 }
 
---Refresh specefic option
+-- Refresh specefic option
 function CitizenAddonMenu.UpdateTheOption(key, list)
     if key==nil or list==nil then
         return
@@ -17,7 +17,7 @@ function CitizenAddonMenu.AddonMenu()
         name = CitizenAddon.name,
         displayName = CitizenAddon.name,
         author = "|cfa9c1bCitizen|r",
-        version = "1.1.04",
+        version = "1.1.05",
         slashCommand = "/citim",
         registerForRefresh = true,
         registerForDefaults = false,
@@ -102,8 +102,8 @@ function CitizenAddonMenu.AddonMenu()
                 {--ElmsMarkers's icons list
                     type = "iconpicker",
                     name = "ElmsMarkers Icons",
-                    choices = CitizenFunctions.TableSpliter(CitizenMarker.iconData, 1, 70),
-                    tooltip = "This icons |c00ff00ARE|r capble to share by Import/Export String to other people who have |cffff00ElmsMarkers v1.1.0|r",
+                    choices = CitizenFunctions.TableSpliter(CitizenMarker.iconData, 1, 71),
+                    tooltip = "This icons |c00ff00ARE|r capble to share by Import/Export String to other people who have |cffff00ElmsMarkers v3.1.0|r",
                     sort = "name-up",
                     maxColumns = 5,
                     visibleRows = 6,
@@ -120,7 +120,7 @@ function CitizenAddonMenu.AddonMenu()
                 {--Citizen's icons list
                     type = "iconpicker",
                     name = "Citizen Icons",
-                    choices = CitizenFunctions.TableSpliter(CitizenMarker.iconData, 71, #CitizenMarker.iconData),
+                    choices = CitizenFunctions.TableSpliter(CitizenMarker.iconData, 72, #CitizenMarker.iconData),
                     tooltip = "This icons will |cff0000NOT|r be shared by Import/Export String to other people who have |cffff00ElmsMarkers|r Addon, |c00ff00ONLY|r the people who have |cffff00CitizenAdddon|r will recive them",
                     sort = "name-up",
                     maxColumns = 5,
@@ -376,6 +376,23 @@ function CitizenAddonMenu.AddonMenu()
                 function()
                     return not CitizenAddon.combatOptions.nearbyMembers.active
                 end,
+        },
+        {------
+            type = "divider",
+        },
+        {--Respawn Timer
+            type = "checkbox",
+            name = "Respawn Timer",
+            tooltip = "Shows timer for coming out of ghost form",
+            getFunc =
+                function()
+                    return CitizenAddon.combatOptions.respawnTimer
+                end,
+            setFunc =
+                function(value)
+                    CitizenAddon.combatOptions.respawnTimer = value
+                end,
+            warning = "|cff0000Request reload UI|r",
         },
         {--Trials/Dungeons
             type = "header",
@@ -715,7 +732,7 @@ function CitizenAddonMenu.AddonMenu()
                                 end,
                             disabled =
                                 function()
-                                    return not CitizenAddon.PVEcontent.RG.oax.poisonOsiIconSize
+                                    return not CitizenAddon.PVEcontent.RG.oax.poisonOsi
                                 end,
                         },
                     }
@@ -814,6 +831,7 @@ function CitizenAddonMenu.AddonMenu()
                         {--ONLY off tank tracker
                             type = "checkbox",
                             name = "ONLY track Off-Tank",
+                            warning = "Bleed OSI will not be off-tank only",
                             getFunc =
                                 function()
                                     return CitizenAddon.PVEcontent.RG.bahsei.offTankOnly
@@ -822,17 +840,18 @@ function CitizenAddonMenu.AddonMenu()
                                 function(value)
                                     CitizenAddon.PVEcontent.RG.bahsei.offTankOnly = value
                                 end,
-                            warning = "Bleed OSI will not be off-tank only",
                             disabled =
                                 function()
                                     return not CitizenAddon.PVEcontent.RG.bahsei.bleedTracker
                                 end,
                         },
-                        {--Off Tank ID
-                            type = "dropdown",
+                        {--Off Tank ID EDIT BOX MODE
+                            type = "editbox",
                             name = "ID of Off-Tank",
-                            choices = CitizenAddon.group.unitDisplayName,
-                            scrollable = true,
+                            isMultiline = false,
+                            -- isExtraWide = false,
+                            -- width = "half",
+                            tooltip = "Write in-game ID of ff-tank with @ at beginning",
                             getFunc =
                                 function()
                                     return CitizenAddon.PVEcontent.RG.bahsei.offTankDisplayName
@@ -849,7 +868,6 @@ function CitizenAddonMenu.AddonMenu()
                                         return true
                                     end
                                 end,
-                            reference = "CITIZEN_RG_BAHSEI_OFF_TANK_ID",
                         },
                         {------
                             type = "divider",
@@ -1089,8 +1107,8 @@ function CitizenAddonMenu.AddonMenu()
                         },
                         {--Siren Lure Of The Sea
                             type = "checkbox",
-                            name = "Siren Lure Of The Sea progress bar and sound alert",
-                            tooltip = "uses CombatAlerts progress bar",
+                            name = "Siren Lure Of The Sea progress bar and",
+                            tooltip = "Sound alert and uses CombatAlerts progress bar",
                             warning = "|cff0000Request reload UI|r",
                             getFunc =
                                 function()
@@ -1103,8 +1121,8 @@ function CitizenAddonMenu.AddonMenu()
                         },
                         {--Sea Boiler Aspect Of Terror
                             type = "checkbox",
-                            name = "Sea Boiler Aspect Of Terror progress bar and sound alert",
-                            tooltip = "uses CombatAlerts progress bar",
+                            name = "Sea Boiler Aspect Of Terror progress bar",
+                            tooltip = "Sound alert and uses CombatAlerts progress bar",
                             warning = "|cff0000Request reload UI|r",
                             getFunc =
                                 function()
@@ -1131,6 +1149,7 @@ function CitizenAddonMenu.AddonMenu()
                             type = "checkbox",
                             name = "Archers TrueShot alert",
                             tooltip = "Play sound and give an alert when an archer is charging TrueShot",
+                            warning = "|cff0000Request reload UI|r",
                             getFunc =
                                 function()
                                     return CitizenAddon.PVEcontent.SE.yaseyla.archerTrueShot
@@ -1202,6 +1221,84 @@ function CitizenAddonMenu.AddonMenu()
                 },
             },
         },
+        {--Ossein Cage
+            type = "submenu",
+            name = "Ossein Cage",
+            controls = {
+                {--Shaper of Flesh
+                    type = "submenu",
+                    name = CitizenFunctions.AddIconToString("Shaper of Flesh", "/esoui/art/icons/achievement_u46_vtrial_b1_hardmode.dds"),
+                    controls = {
+                        {--TrueShot
+                            type = "checkbox",
+                            name = "TrueShot alert",
+                            tooltip = "Play sound and give an alert when an archer is charging TrueShot and CombatAlert if its on you",
+                            warning = "|cff0000Request reload UI|r",
+                            getFunc =
+                                function()
+                                    return CitizenAddon.PVEcontent.OC.shaperOfFlesh.trueShot
+                                end,
+                            setFunc =
+                                function(newValue)
+                                    CitizenAddon.PVEcontent.OC.shaperOfFlesh.trueShot = newValue
+                                end,
+                        },
+                        {--TrueShot on ANYONE
+                            type = "checkbox",
+                            name = "TrueShot alert when its on ANYONE",
+                            tooltip = "Show timer and sound alert if it is on ANYONE",
+                            warning = "|cff0000Request reload UI|r",
+                            getFunc =
+                                function()
+                                    return CitizenAddon.PVEcontent.OC.shaperOfFlesh.trueShotAny
+                                end,
+                            setFunc =
+                                function(newValue)
+                                    CitizenAddon.PVEcontent.OC.shaperOfFlesh.trueShotAny = newValue
+                                end,
+                            disabled =
+                                function()
+                                    return not CitizenAddon.PVEcontent.OC.shaperOfFlesh.trueShot
+                                end,
+                        },
+                    },
+                },
+                {--Jynorah and Skorkhif
+                    type = "submenu",
+                    name = CitizenFunctions.AddIconToString("Jynorah and Skorkhif", "/esoui/art/icons/achievement_u46_vtrial_b2_hardmode.dds"),
+                    controls = {
+                        {--Jynorah and Skorkhif Staff Strike
+                            type = "checkbox",
+                            name = "Jynorah and Skorkhif Staff Strike alert",
+                            tooltip = "Sound alert and uses CombatAlerts progress bar",
+                            warning = "|cff0000Request reload UI|r",
+                            getFunc =
+                                function()
+                                    return CitizenAddon.PVEcontent.OC.jynAndSkor.staffStrike
+                                end,
+                            setFunc =
+                                function(value)
+                                    CitizenAddon.PVEcontent.OC.jynAndSkor.staffStrike = value
+                                end
+                        },
+                        {--Titanic Leap
+                            type = "checkbox",
+                            name = "Titanic Leap",
+                            tooltip = "Timer and notification",
+                            warning = "|cff0000Request reload UI|r",
+                            getFunc =
+                                function()
+                                    return CitizenAddon.PVEcontent.OC.jynAndSkor.titanicLeap
+                                end,
+                            setFunc =
+                                function(value)
+                                    CitizenAddon.PVEcontent.OC.jynAndSkor.titanicLeap = value
+                                end
+                        },
+                    },
+                },
+            },
+        },
         {--Footer
             type = "header",
             name = "|cbfffffInformations|r",
@@ -1233,17 +1330,12 @@ function CitizenAddonMenu.AddonMenu()
                 function()
                     return CitizenAddon.log
                 end,
-            setFunc =
-                function(value)
-                    CitizenAddon.log = value
-                end,
         },
 }
 
     CitizenAddonMenu.PanelID = LibAddonMenu2:RegisterAddonPanel(CitizenAddonMenu.name .."Options", menuOptions)
 	LibAddonMenu2:RegisterOptionControls(CitizenAddonMenu.name .."Options", dataTable)
 end
-
 
 -------------------------------------------------------------------- |cffffff|||r
 ----SE /esoui/art/icons/achievement_u38_vtrial_meta.dds
@@ -1286,3 +1378,35 @@ end
 --B1 /esoui/art/icons/achievement_els_sunspire_flavor_2.dds
 --B2 /esoui/art/icons/achievement_els_sunspire_flavor_1.dds
 --B3 /esoui/art/icons/achievement_els_sunspire_flavor_3.dds
+--------------------------------------------------------------------
+----OC /esoui/art/icons/achievement_u46_trial_flavor_8.dds or /esoui/art/icons/achievement_u46_vtrial_perfect.dds
+--TR /esoui/art/icons/achievement_u46_vtrialkillmonstersa.dds
+--B1 /esoui/art/icons/achievement_u46_vtrial_b1_hardmode.dds or /esoui/art/icons/achievement_u46_trial_flavor_1.dds
+--B2 /esoui/art/icons/achievement_u46_vtrial_b2_hardmode.dds
+--B3 /esoui/art/icons/achievement_u46_vtrial_all_hardmode.dds
+
+
+--OLD Options
+-- {--Off Tank ID LIST MODE
+    -- type = "dropdown",
+    -- name = "ID of Off-Tank",
+    -- choices = CitizenAddon.group.unitDisplayName,
+    -- scrollable = true,
+    -- getFunc =
+    --     function()
+    --         return CitizenAddon.PVEcontent.RG.bahsei.offTankDisplayName
+    --     end,
+    -- setFunc =
+    --     function(value)
+    --         CitizenAddon.PVEcontent.RG.bahsei.offTankDisplayName = value
+    --     end,
+    -- disabled =
+    --     function()
+    --         if CitizenAddon.PVEcontent.RG.bahsei.bleedTracker and CitizenAddon.PVEcontent.RG.bahsei.offTankOnly then
+    --             return false
+    --         else
+    --             return true
+    --         end
+    --     end,
+    -- reference = "CITIZEN_RG_BAHSEI_OFF_TANK_ID",
+-- },

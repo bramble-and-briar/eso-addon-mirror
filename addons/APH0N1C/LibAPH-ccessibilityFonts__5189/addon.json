@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/APH0N1C/LibAPH-ccessibilityFonts__5189",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "APH0N1C",
+  "canonical_id": "esoui:5189",
+  "category_id": "53",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5189",
+  "deleted": false,
+  "directories": [
+    "LibAPH-ccessibilityFonts"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5189/",
+  "fingerprint": "aabf58d4983ac94aaf8625774ae7f3fc97b2a9608980378bb187bd818b2d9511",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5189",
+  "source_url": "https://www.esoui.com/downloads/info5189-LibAPH-ccessibilityFonts.html",
+  "stats": {
+    "downloads": 22,
+    "favorites": 0,
+    "monthly_downloads": 2
+  },
+  "title": "LibAPH-ccessibilityFonts",
+  "updated_at": 1796754400000,
+  "version": "2026.12.09.01.04"
+}

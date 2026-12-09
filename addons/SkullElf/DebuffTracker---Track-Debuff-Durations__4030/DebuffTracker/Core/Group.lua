@@ -125,7 +125,7 @@ function Grp.State(u, tr)
         groupIndex = u.index,
     }
     if tr.healthVisuals and online and not dead then
-        s.shield, s.trauma, s.noHeal = DT.Resources.HealthVisuals(tag)
+        s.shield, s.trauma, s.noHeal, s.invulnerable = DT.Resources.HealthVisuals(tag)
         s.healthVisuals = true
     else
         s.shield, s.trauma, s.noHeal = 0, 0, false

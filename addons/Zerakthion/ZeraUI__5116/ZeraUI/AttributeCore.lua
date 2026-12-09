@@ -392,7 +392,7 @@ function ZeraUI.AttachAttributeCore(A,UI)
         local sample=(s.attrFormat=="Full / Max" and "88888 / 88888") or (s.attrFormat=="Full" and "88888") or "88.8k"
         if s.attrShieldValue~=false then sample=sample.." (88.8k)" end
         if s.attrPercent then sample=sample.." 100%" end
-        local style=s.attrOutline or "thick-outline"
+        local style=s.attrOutline or "thick-outline-shadow"
         local pad=style:find("thick%-outline") and 4 or style:find("outline") and 2 or 0
         local numberSize=ts
         local function measured()

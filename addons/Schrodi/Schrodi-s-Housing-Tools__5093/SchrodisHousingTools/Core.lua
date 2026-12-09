@@ -4,6 +4,7 @@ local SHT = SchrodisHousingTools
 SHT.ADDON_NAME = "SchrodisHousingTools"
 SHT.SORT_KEY_NAME = "name"
 SHT.SORT_KEY_DISTANCE = "distance"
+SHT.DEFAULT_WELL_COLLECTIBLE_ID = 8006 -- Antiquarian's Eye: brings the Aetherial Well (see Assistants.lua)
 
 local defaults =
 {
@@ -11,6 +12,7 @@ local defaults =
     sortOrder = ZO_SORT_ORDER_UP, -- UP = ascending (A->Z, nearest first)
     rightClickStore = false,
     boundToVault = false,
+    wellCollectibleId = SHT.DEFAULT_WELL_COLLECTIBLE_ID,
 }
 
 -- The two addons this one replaces. If either is still enabled, its part is skipped here,

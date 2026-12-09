@@ -22,7 +22,7 @@
     "AddCustomBackdrops"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5165/",
-  "fingerprint": "81f9680d1c6f69d463e63a229851b5014a095c4f0cf6ef630a1b065cb4658c44",
+  "fingerprint": "391770ad8b890850bac3c8555d7c6bd9f24b5c4e03a95d3e2e2134e168f0dd96",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19135.png",
     "https://cdn-eso.mmoui.com/preview/pvw19134.png"
@@ -33,11 +33,11 @@
   "source_id": "5165",
   "source_url": "https://www.esoui.com/downloads/info5165-AddCustomBackdrops.html",
   "stats": {
-    "downloads": 0,
+    "downloads": 13,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 11
   },
   "title": "Add Custom Backdrops",
-  "updated_at": 1796551416000,
-  "version": "1.0.1"
+  "updated_at": 1796746057000,
+  "version": "1.0.2"
 }

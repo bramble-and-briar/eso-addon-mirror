@@ -1,5 +1,22 @@
 # Fury's Tank Tools changelog
 
+## 2026.12.08.04
+- **Credits live on the addon page only:** thanks to the addons that gave this one its ideas are no longer shown in the game: the Thanks page in the feature guide (/ftank start) and the Thanks line at the end of Start here are gone. Nothing else changes.
+
+## 2026.12.08.03
+- **Tidy, nothing changes in the game:** removed one leftover name on the Tank page that a code checker (luacheck) pointed out nothing used.
+
+## 2026.12.08.02
+- **Guided setup on the addon page:** the ESOUI page and the README now have a "Guided setup: Start here" part near the top: what the Start here guide walks you through, and how to open it again. Nothing changes in the game.
+
+## 2026.12.08.01
+- **Light attacks, heavy attacks and bashes count on every game language:** fight details knew them by their English names. They are now also known by the kind of attack the game reports and by the game's own name for a bash. Not yet tested on a non-English client.
+- **Still English only:** the Major and Minor buff lines and the set cooldowns of the Qualification test read English names. The page now says so.
+- **One window texture for all Fury addons:** the worn window texture now comes from LibFury, so this addon no longer carries its own 1 MB copy. Needs LibFury 2026.12.08.01; in Minion, update LibFury too.
+- **Slash commands:** /furytank is this addon's own command and always works. /ftank still works as before, unless another addon already uses it; then that addon keeps it.
+- **Tidy:** the retired Fury's Addons Menu is no longer looked for.
+- **Version numbers are now the date:** this build is 2026.12.08.01 (year, month, day, build of that day). Nothing else changes about updates.
+
 ## 1.0.51
 - **Stuns and synergies in fight details:** a new part under Taunts and skills counts how often you were stunned or knocked down, how often you broke free (and how many you didn't break), and the synergies you took, by name. A stun that lands several times in the same second counts once. Saved fights keep these numbers; fights saved before 1.0.51 don't show the part.
 - **/ftank ccdebug** prints a chat line for each stun, break free and synergy, to check the counts.

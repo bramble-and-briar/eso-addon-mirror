@@ -2723,7 +2723,7 @@ function NC.UpdateCurrencyTracker()
         local keyIcon = GetItemLinkIcon(keyLink) or "EsoUI/Art/Icons/icon_missing.dds"
 
         activeItems = {
-            { icon = GetCurrencyKeyboardIcon(CURT_MONEY), delta = 17188 },
+            { icon = "NecroCat/imgs/stuffs/coin.dds", delta = 17188 },
             { icon = GetCurrencyKeyboardIcon(CURT_ALLIANCE_POINTS), delta = 123998 },
             { icon = GetCurrencyKeyboardIcon(CURT_TELVAR_STONES), delta = -4000 },
             { icon = keyIcon, delta = 12 },
@@ -2734,7 +2734,7 @@ function NC.UpdateCurrencyTracker()
     else
         -- 2. Реальный боевой расчет
         local defs = {
-            { id = "gold",    curt = CURT_MONEY,                    opt = "currencyShowGold",    pvp = false, arc = false },
+            { id = "gold",    curt = CURT_MONEY,                    opt = "currencyShowGold",    pvp = false, arc = false, customIcon = "NecroCat/imgs/stuffs/coin.dds" },
             { id = "bars",    curt = CURT_TRADE_BARS or 9,          opt = "currencyShowBars",    pvp = false, arc = false },
             { id = "emblems", curt = CURT_UNDAUNTED_CRESTS,         opt = "currencyShowEmblems", pvp = false, arc = false },
             { id = "ap",      curt = CURT_ALLIANCE_POINTS,          opt = "currencyShowAP",      pvp = true,  arc = false },
@@ -2756,7 +2756,7 @@ function NC.UpdateCurrencyTracker()
                         sv.currencyDailyStarts[d.id] = currentAmount
                     end
                     local delta = currentAmount - (sv.currencyDailyStarts[d.id] or currentAmount)
-                    local curIcon = GetCurrencyKeyboardIcon(d.curt)
+                    local curIcon = d.customIcon or GetCurrencyKeyboardIcon(d.curt)
                     table.insert(activeItems, { icon = curIcon, delta = delta })
                 end
             end
@@ -5189,6 +5189,17 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
         financeDailyDate            = 0,
         financeToday                = {},
         financeHistory              = {},
+
+        -- Модуль: Таймер таунта у прицела
+        tauntTimerEnabled       = false,
+        tauntTimerOffsetX       = 0,
+        tauntTimerOffsetY       = 4,
+        tauntTimerSize          = 24,
+        tauntColorMineSafe      = { 0, 1, 0, 1 },     -- Зеленый (>5с)
+        tauntColorMineWarn      = { 1, 0.6, 0, 1 },   -- Оранжевый (<=5с)
+        tauntColorMineCrit      = { 1, 0.2, 0.2, 1 }, -- Красный (<=2с)
+        tauntColorOtherSafe     = { 0.2, 0.6, 1, 1 }, -- Синий (>5с)
+        tauntColorOtherWarn     = { 1, 0.4, 0.8, 1 }, -- Розовый (<=5с)
     }, GetWorldName())
 
     -- Бесшовная миграция старой настройки банка со слота на ID
@@ -6226,6 +6237,7 @@ function NC.RegisterSlashCommands()
         NC.InitBossTimers()
         NC.InitGroupHistory()
         NC.InitFinance()
+        NC.InitTauntTimer()
         NC.InitFrameTarget()
         NC.InitCompanionFrames()
         NC.InitSettings()

@@ -8,8 +8,8 @@
   "category_id": "20",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4922",
@@ -18,7 +18,7 @@
     "CharacterBoundItemHider"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4922/",
-  "fingerprint": "8a60d4f6309c1daf04bd90aeaefd9fa1b2ba56208efdfd2d14e3cd6eacbd9f27",
+  "fingerprint": "f6b376aad11704c18cc572c5ab4a973bde2dfc3f1da99e0dfbd6db636b70227e",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17789.png",
     "https://cdn-eso.mmoui.com/preview/pvw17788.png",
@@ -36,11 +36,11 @@
   "source_id": "4922",
   "source_url": "https://www.esoui.com/downloads/info4922-CharacterBoundItemHider.html",
   "stats": {
-    "downloads": 43,
+    "downloads": 158,
     "favorites": 1,
-    "monthly_downloads": 41
+    "monthly_downloads": 64
   },
   "title": "Character Bound Item Hider",
-  "updated_at": 1792260822000,
-  "version": "2026.10.18.01.41"
+  "updated_at": 1796753997000,
+  "version": "2026.12.09.01.04"
 }

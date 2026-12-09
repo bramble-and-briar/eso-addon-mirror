@@ -164,16 +164,16 @@ function CitizenNotifier.Icon(displayName, texture, size, color, offset, callbac
             if icon then
                 if stackable then
                     icon.CitiEndTimes = icon.CitiEndTimes or {}
-                    table.insert(icon.CitiEndTimes, (GetFrameTimeMilliseconds()+timer) / 1000)
+                    table.insert(icon.CitiEndTimes, (GetGameTimeMilliseconds()+timer) / 1000)
                 else
-                    icon.CitiEndTime = (GetFrameTimeMilliseconds()+timer) / 1000
+                    icon.CitiEndTime = (GetGameTimeMilliseconds()+timer) / 1000
                 end
 
                 if not icon.CitiLabel then
                     icon.CitiLabel = icon.ctrl:CreateControl(icon.ctrl:GetName() .."Label", CT_LABEL)
                     icon.CitiLabel:SetAnchor(CENTER, icon.ctrl, CENTER, 0, 0)
                     icon.CitiLabel:SetFont("$(BOLD_FONT)|$(KB_54)|outline")
-                    icon.CitiLabel:SetScale(icon.ctrl:GetScale()+0.3)
+                    icon.CitiLabel:SetScale(icon.ctrl:GetScale()+0.4)
                     icon.CitiLabel:SetDrawLayer(DL_BACKGROUND)
                     icon.CitiLabel:SetDrawTier(DT_LOW)
                     icon.CitiLabel:SetColor(0.9, 0.9, 0.9, 0.85)
@@ -186,7 +186,7 @@ function CitizenNotifier.Icon(displayName, texture, size, color, offset, callbac
 
             EVENT_MANAGER:RegisterForUpdate(CitizenNotifier.name .."IconFor".. displayName, 500,
                 function ()
-                    local currentTime = GetFrameTimeMilliseconds()/1000
+                    local currentTime = GetGameTimeMilliseconds()/1000
 
                     if stackable then
                         if currentTime >= icon.CitiEndTimes[1] then
@@ -241,7 +241,7 @@ function CitizenNotifier.Icon(displayName, texture, size, color, offset, callbac
         end
     end
 end
---Remove a icon of a player
+--Removes icon of a player
 function CitizenNotifier.RemoveIcon(displayName)
     local icon = OSI.GetIconForPlayer(displayName)
     if icon and icon.CitiLabel then
@@ -250,19 +250,77 @@ function CitizenNotifier.RemoveIcon(displayName)
     end
     OSI.RemoveMechanicIconForUnit(displayName)
 end
---Set a world position icon (can have refreshable timer)
+
+--Sets a icon for player (if its non-showTimer it can be refreshed)
+---@param x number
+---@param y number
+---@param z number
+---@param texture string
+---@param size number|nil
+---@param color table|nil {R number, G number, B number, A number|nil}
+---@param offset number|nil
+---@param callback function|nil
+---@param time table|nil {timer number, showTimer boolean|nil, stayAfter boolean|nil}
 function CitizenNotifier.WroldPositionIcon(x, y, z, texture, size, color, offset, callback, time)
     local groundIcon = OSI.CreatePositionIcon(x, y, z, texture, size, color, offset, callback)
 
-    if time ~= nil then --(Using EVENT_MANAGER:RegisterForUpdate instead of zo_callLater makes it refreshable)
-        EVENT_MANAGER:RegisterForUpdate(CitizenNotifier.name .."IconFor".. x..":"..y..":"..z, time,
-            function ()
-                EVENT_MANAGER:UnregisterForUpdate(CitizenNotifier.name .."IconFor".. x..":"..y..":"..z)
-                OSI.DiscardPositionIcon(groundIcon)
-                groundIcon = nil
+    if time ~= nil then
+        local timer, showTimer, stayAfter = time[1], time[2], time[3]
+
+        if showTimer then
+            if groundIcon then
+                groundIcon.CitiEndTime = (GetGameTimeMilliseconds()+timer) / 1000
+
+                if not groundIcon.CitiLabel then
+                    groundIcon.CitiLabel = groundIcon.ctrl:CreateControl(groundIcon.ctrl:GetName() .."Label", CT_LABEL)
+                    groundIcon.CitiLabel:SetAnchor(CENTER, groundIcon.ctrl, CENTER, 0, 0)
+                    groundIcon.CitiLabel:SetFont("$(BOLD_FONT)|$(KB_54)|outline")
+                    groundIcon.CitiLabel:SetScale(groundIcon.ctrl:GetScale()+0.6)
+                    groundIcon.CitiLabel:SetDrawLayer(DL_BACKGROUND)
+                    groundIcon.CitiLabel:SetDrawTier(DT_LOW)
+                    groundIcon.CitiLabel:SetColor(0.9, 0.9, 0.9, 0.85)
+                    groundIcon.CitiLabel:SetDrawLevel(groundIcon.ctrl:GetDrawLevel()+1)
+                end
+            else
+                return
             end
-        )
+            groundIcon.CitiLabel:SetHidden(false)
+
+            EVENT_MANAGER:RegisterForUpdate(CitizenNotifier.name .."IconFor".. x..":"..y..":"..z, 500,
+                function ()
+                    local timeLeft = groundIcon.CitiEndTime - GetGameTimeMilliseconds()/1000
+                    groundIcon.CitiLabel:SetText(tostring(zo_floor(timeLeft)))
+
+                    if timeLeft <= 0 then
+                        EVENT_MANAGER:UnregisterForUpdate(CitizenNotifier.name .."IconFor".. x..":"..y..":"..z)
+
+                        if stayAfter then
+                            groundIcon.CitiLabel:SetText("Over")
+                        else
+                            CitizenNotifier.RemoveWroldPositionIcon(groundIcon)
+                        end
+                    end
+                end
+            )
+
+        else --(Using EVENT_MANAGER:RegisterForUpdate instead of zo_callLater makes it refreshable)
+            EVENT_MANAGER:RegisterForUpdate(CitizenNotifier.name .."IconFor".. x..":"..y..":"..z, timer,
+                function ()
+                    EVENT_MANAGER:UnregisterForUpdate(CitizenNotifier.name .."IconFor".. x..":"..y..":"..z)
+                    CitizenNotifier.RemoveWroldPositionIcon(groundIcon)
+                end
+            )
+        end
     end
+    return groundIcon
+end
+-- Removes world position icon
+function CitizenNotifier.RemoveWroldPositionIcon(groundIcon)
+    if groundIcon and groundIcon.CitiLabel then
+        groundIcon.CitiLabel:SetHidden(true)
+        groundIcon.CitiLabel:SetText("")
+    end
+    OSI.DiscardPositionIcon(groundIcon)
 end
 
 

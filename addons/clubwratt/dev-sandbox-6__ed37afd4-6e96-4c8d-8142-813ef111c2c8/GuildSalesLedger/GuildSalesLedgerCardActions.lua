@@ -163,7 +163,7 @@ end
 ---@param bought table|nil { each, stack } the listing it was asked from: judged by flow among the card's flow lines (gsl-flowbuild, 2026-12-07)
 ---@return boolean shown
 function Card.Show(itemLink, here, bought)
-    local key = type(itemLink) == "string" and StoreUtils.KeyOfLink(itemLink) or nil
+    local key = type(itemLink) == "string" and GSL.Item.HeldKeyOfLink(itemLink, true) or nil     -- (the item resolver's: a craft bag's link names the entry the scans hold)
     if not key or not Card.Ready() then
         return false
     end
@@ -464,3 +464,8 @@ function Card.Initialize()
 end
 
 GSL.Card = Card
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("CardActions")
+end

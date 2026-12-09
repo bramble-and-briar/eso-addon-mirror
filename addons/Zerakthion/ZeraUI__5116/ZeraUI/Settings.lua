@@ -31,7 +31,7 @@ function ZeraUI.RegisterSettings(A)
     local name="ZeraUISettingsPanel"
     local panel=A.settingsPanel or LAM:RegisterAddonPanel(name,{
         type="panel",name="Zera UI",displayName="|cE9C46AZera|r |cFFF4DCUI|r",
-        author="|cE9C46AZerakthion|r",version="1.2.1",slashCommand="/zeraset",
+        author="|cE9C46AZerakthion|r",version="1.2.15",slashCommand="/zeraset",
         registerForRefresh=true,registerForDefaults=true,
         resetFunc=function() if A.ResetEffectGridDefaults then A:ResetEffectGridDefaults() end end,
     })
@@ -60,6 +60,7 @@ function ZeraUI.RegisterSettings(A)
             setFunc=function(v) A:SetHudSize(key,v); applyHUD() end}
     end
     local function attrCustom() return A.settings.attrMode=="Custom" end
+    local function attrCurved() return A.settings.attrMode=="Custom" and A.settings.attrLayout=="Curved" end
     local function only(o,fn) o.disabled=function() return not fn() end; return o end
     local function header(label) return {type="header",name=label} end
     local function sub(title,controls) return {type="submenu",name=title,controls=controls} end
@@ -307,6 +308,7 @@ function ZeraUI.RegisterSettings(A)
                     getFunc=function() return A.settings.attrMode end,
                     setFunc=function(v) A:SetAttributeMode(v); updateAttributeLayoutChoices() end},
                 attributeLayoutOption,
+                only(toggle("Swap Magicka & Stamina (Magicka on top)","curvedSwapResources","Curved arcs: places Magicka on the upper right arc and Stamina (with regeneration, dodge and mount markers) on the lower right arc."),attrCurved),
                 header("Shield, warnings & performance"),
                 toggle("Show damage shield value","attrShieldValue","Shows the remaining shield in blue beside health, e.g. 19.7k (8.4k) 100%."),
                 only(toggle("Show trauma","attrTrauma","Custom bars: damage that must be healed before health rises again, as a purple mark on the health bar."),attrCustom),
@@ -375,6 +377,7 @@ function ZeraUI.RegisterSettings(A)
                 toggle("Show Nothing Wasted timer","showNothingWasted","Shows the observed or inferred Nothing Wasted countdown on Necromancer tether and corpse skills."),
                 toggle("Nothing Wasted decay warning","nwWarning","Gold loop before the passive decays, even on the inactive bar."),
                 slider("Nothing Wasted warning seconds","nwWarnSeconds",1,5,.5),
+                toggle("Siphon corpse golden loop","siphonCorpseLoop","Shows the golden loop on Detonating Siphon whenever a corpse is available (and on Mystic/Shocking Siphon when expired or near expiration). While Detonating Siphon is slotted, Venom/Ricochet Skull never shows a golden loop; with Mystic/Shocking Siphon, Skull is suppressed only while Siphon has corpse priority. Bridges off-bar summon corpses and unconsumed active-bar corpses across bar swaps."),
                 header("Dragonknight"),
                 toggle("Landslide / Inexorable Descent on Whip","showLandslide","L: shows the actual player buff stack independently of Seething Fury and Whip charges. Hidden when inactive."),
                 header("All classes"),
@@ -568,7 +571,7 @@ function ZeraUI.RegisterSettings(A)
             getFunc=function() return A.settings.fontFace end,
             setFunc=function(v) A.settings.fontFace=v; A:ApplySettings(); refresh() end},
         {type="dropdown",name="Duration outline",vabKey="fontStyle",
-            choices={"thick-outline","outline","thin-outline","normal","shadow","soft-shadow-thin","soft-shadow-thick"},
+            choices={"thick-outline","thick-outline-shadow","outline","outline-shadow","thin-outline","normal","shadow","soft-shadow-thin","soft-shadow-thick"},
             tooltip="Global default text outline. Widgets set to 'HUD outline' inherit this choice.",
             getFunc=function() return A.settings.fontStyle end,
             setFunc=function(v) A.settings.fontStyle=v; A:ApplySettings() end},
@@ -585,7 +588,7 @@ function ZeraUI.RegisterSettings(A)
     end
     ordered[#ordered+1]={type="divider"}
     ordered[#ordered+1]={type="description",vabFooter=true,
-        text="Zera UI 1.2.1  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
+        text="Zera UI 1.2.15  ·  /zera  ·  /zeraset  ·  Visual sizing, fonts & colors live in Edit HUD."}
     ordered[#ordered+1]={type="button",name="Reload UI",func=function() ReloadUI() end,width="half"}
     local options=ordered
 

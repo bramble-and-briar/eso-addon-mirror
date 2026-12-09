@@ -390,6 +390,20 @@ local function Wait(current)
         Finish("given up: the trader's Browse tab was left before the search was sent", false)
         return
     end
+    -- One of the buy list's begun over the trader's results (the box before it was over them): Back on them before the
+    -- search goes out ends it, and the buy list's round with it (`leftResults`, ShortlistActions' OnEnd), as Back on a
+    -- box does (release gate S3: the search went out all the same).
+    if current.origin ~= "table" then
+        local _s, _t, results = Parts()
+        local active = results ~= nil and results:IsActive() == true
+        if current.overResults == nil then
+            current.overResults = active
+        elseif current.overResults and not active then
+            current.leftResults = true
+            Finish("given up: Back on the trader's results before the search was sent", false)
+            return
+        end
+    end
     -- Never over a scan or a page turning that began meanwhile (the player's own Scan Trader).
     if GSL.Scan.IsScanning() or GSL.Deals.IsTurning() then
         Finish("given up: a scan began before the search was sent", false)
@@ -778,3 +792,8 @@ function Handoff.Initialize()
 end
 
 GSL.Handoff = Handoff
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("HandoffActions")
+end

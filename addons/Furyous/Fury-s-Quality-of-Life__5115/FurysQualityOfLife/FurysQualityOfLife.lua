@@ -25,14 +25,15 @@
 --   Reminders.lua  research and riding reminders for this character (1.0.54)
 --   Automation.lua fewer pop-ups (mail, leave group, large group, travel to leader, wayshrine, locked items),
 --                  friend chat lines, looting while sneaking, close books, Open all and Fillet all
---   Credits.lua    the addons we took ideas from, with their authors
+--   Stickerbook.lua  Stickerbook queue: tick the dungeons with missing set pieces, quests or pledges (2026.12.08.11)
+--   CloudrestSwap.lua  Cloudrest bar swap: one swap during Voltaic Overload, then locked (2026.12.08.11)
 
 FurysQualityOfLife = {}
 local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "2026.12.07.04"
+QOL.version = "2026.12.08.28"
 
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
@@ -71,6 +72,7 @@ local defaults = {
     -- Dungeon Finder
     dungeonSort = false,       -- A to Z order
     dungeonDlcGold = false,    -- DLC and chapter dungeons in gold
+    dungeonDaily = false,      -- 2026.12.08.15: "(daily)" after today's three pledges
 
     -- Combat log: the places it turns the log on in
     logDungeons = false,
@@ -160,6 +162,7 @@ local defaults = {
 
     -- Bind for the Set Collection
     bindOnLoot = false,        -- bind new pieces as they are looted
+    bindAtVendor = false,      -- 2026.12.08.06: look through the bag when a vendor opens
     bindTradeable = false,     -- also bind group loot that can still be traded
     bindQuality = ITEM_FUNCTIONAL_QUALITY_ARTIFACT,   -- nothing better than this is bound
 
@@ -217,6 +220,19 @@ local defaults = {
     researchPopup = true,      -- 1.0.54: as a pop-up (unticked: a chat line)
     ridingRemind = false,      -- 1.0.54: riding lesson ready
     ridingPopup = true,
+    stickerQueue = false,      -- 2026.12.08.11: Stickerbook queue drop-down in the Dungeon Finder
+    cloudrestSwap = false,     -- 2026.12.08.11: lock the bar swap after one swap during Voltaic Overload
+    -- 2026.12.08.20: Survey maps (Surveys.lua), moved here from Inventory Ledger
+    surveys = false, surveysShown = true, surveysMove = false, surveysWorldMap = false,
+    surveysShowSurveys = true, surveysShowMaps = true, surveysHereFirst = true,
+    surveysSortBy = "name", surveysThenBy = "surveys", surveysFormat = "<<1>>: <<2>> - <<3>> / <<4>>",
+    surveysBank = false, surveysAlts = false,
+    surveysCounter = true,
+    surveysAlertWhen = "last", surveysAlertScreen = false, surveysAlertSound = false,
+    surveysSound = "NEW_NOTIFICATION", surveysX = 0, surveysY = -200,
+    -- 2026.12.08.23: Leads window (Leads.lua); the window's own picks are remembered as you make them
+    leads = false, leadsShow = "find", leadsZone = "", leadsObvious = false, leadsLore = false, leadsOnce = false,
+    leadsSort = "name", leadsSortUp = true,
 }
 
 local sv
@@ -260,6 +276,17 @@ local START_SECTIONS = {
           "Unless you allow it in the settings: gear that belongs to a set, set pieces you have not collected yet, gear with a trait this character can still research, gear made by a player, gear saved in an Armory build, and anything better than the quality you choose (Superior, blue, to begin with).",
           "After each click a chat line says how many items were selected and why the others were left out. You can still add any of them by hand.",
       } },
+    { box = "Leads",
+      lines = {
+          "A window with every antiquity lead: zone, where to find the lead, codex entries still missing, times dug, type, and when the leads you hold run out. Show what you can still find, what you hold, never dug or missing lore; one zone or all; show only the types you pick; hide treasure, finished lore and one-time leads you already dug. Click a heading to sort.",
+          "/qol leads or a key opens it.",
+      } },
+    { box = "Survey maps",
+      lines = {
+          "A small list on screen of every zone you hold survey reports or treasure maps for (kinds of survey - survey reports / treasure maps), in your own line format. Your bag to begin with; the bank and your other characters are switches of their own.",
+          "At a survey spot: a node counter (of 6), how many reports for that spot are left, and an alert on your last one. /qol surveys or a key hides and shows it.",
+          "Needs the game in English.",
+      } },
     { box = "Fishing", title = "Bite alert",
       lines = {
           "Plays a sound and flashes \"Fish on the line!\" across the screen the moment a fish bites, so you can look away while you wait. Press your interact key to reel in as usual; the addon never reels in for you.",
@@ -294,6 +321,19 @@ local START_SECTIONS = {
       lines = {
           "Puts the normal and veteran dungeon lists of the Dungeon Finder in A to Z order, by the game's own names, so it works in every language. Random dungeon stays at the top.",
           "Its own switch shows dungeons that come with a DLC or chapter in gold.",
+          "Another switch adds \"(daily)\" after today's three Undaunted pledges, so you can see them before you pick them up. /qol pledges says today's and tomorrow's in chat.",
+      } },
+    { box = "Stickerbook queue",
+      lines = {
+          "Adds a Stickerbook queue drop-down beside the filter of the Dungeon Finder's dungeon list (Group menu > Dungeon Finder > Specific Dungeon). Pick one or more lists and the dungeons they cover get ticked. You press Join yourself.",
+          "The lists: missing set pieces (normal), missing monster helms (veteran), dungeon quests not done (normal or veteran), and today's pledges, normal or veteran.",
+          "It reads the game's own Set Collection, finished quests, so new dungeons count without an update; today's pledges come from the pledge calendar. /qol stickerdebug shows what it finds for each dungeon.",
+          "Only the group leader, or you alone, can pick dungeons.",
+      } },
+    { box = "Cloudrest bar swap",
+      lines = {
+          "In Cloudrest, Voltaic Overload hurts you each time you swap bars while it lasts. When it lands, swap once to your less important bar. After that one swap, the bar swap is locked until Voltaic Overload ends, so a second swap by habit can't happen. The game's swap button shows it locked.",
+          "It only listens inside Cloudrest. Everywhere else it does nothing.",
       } },
     { box = "Combat log",
       lines = {
@@ -358,7 +398,7 @@ local START_SECTIONS = {
     { box = "Food",
       lines = {
           "Auto eat: when your food or drink buff has 5 minutes or less left (you pick how many), the same food is eaten again for you. With no buff at all, it eats the food this character ate last.",
-          "It finds the food in your bag that gives the buff you have, like Wizard's Wardrobe does, so there is nothing to set up. A chat line says what it ate, or that the food ran out. /qol fooddebug lists your food buff and what each food in your bag gives. Experience drinks such as Psijic Ambrosia are never counted as food: Auto eat leaves them alone.",
+          "It finds the food in your bag that gives the buff you have, so there is nothing to set up. A chat line says what it ate, or that the food ran out. /qol fooddebug lists your food buff and what each food in your bag gives. Experience drinks such as Psijic Ambrosia are never counted as food: Auto eat leaves them alone.",
           "Addons can only use items outside combat, so it never eats in a fight or while dead: it eats as soon as the fight is over.",
           "\"Where\" picks group dungeons, trials, arenas, the Endless Archive and battlegrounds only, or everywhere.",
           "No food warning: when you arrive in a dungeon, trial, arena, the Endless Archive or a battleground without a food or drink buff, \"No food buff!\" flashes for a second with a sound, and a chat line says so. It comes back every 3 minutes (you pick how often, or only once) until you eat or leave, never in a fight.",
@@ -509,6 +549,7 @@ local function Help()
     Say("/qol unlock  unlock everything you are wearing")
     Say("/qol log  turn the combat log on or off")
     Say("/qol bind  bind your uncollected set pieces (asks first)")
+    Say("/qol binddebug  your bind switches, and why each set piece in your bag would or wouldn't be bound")
     Say("/qol openall  open every container in your bag")
     Say("/qol fillet  fillet every fish in your bag")
     Say("/qol styles  the look saved with each armory build")
@@ -516,6 +557,10 @@ local function Help()
     Say("/qol fooddebug  your food buff and what each food in your bag gives")
     Say("/qol chargedebug  your weapons' charge, your soul gems and why Auto charge did or didn't charge")
     Say("/qol sackdebug  show each step of the heavy sack callout in chat")
+    Say("/qol surveys  show or hide the Survey maps list")
+    Say("/qol leads  open or close the Leads window")
+    Say("/qol pledges  today's and tomorrow's Undaunted pledges")
+    Say("/qol stickerdebug  what the Stickerbook queue finds for each dungeon")
     Say("/qol help  this list")
 end
 
@@ -543,6 +588,8 @@ local function Slash(args)
         QOL.FilletAll()
     elseif cmd == "bind" then
         QOL.BindForCollection()
+    elseif cmd == "binddebug" then
+        QOL.BindDebug()
     elseif cmd == "styles" then
         QOL.ShowArmoryLooks()
     elseif cmd == "armorycheck" then
@@ -553,6 +600,14 @@ local function Slash(args)
         QOL.FoodDebug()
     elseif cmd == "sackdebug" then
         QOL.SackDebug()
+    elseif cmd == "leads" then
+        QOL.ToggleLeads()
+    elseif cmd == "surveys" then
+        QOL.ToggleSurveys()
+    elseif cmd == "pledges" then
+        QOL.PledgesChat()
+    elseif cmd == "stickerdebug" then
+        QOL.StickerbookDebug()
     elseif cmd == "fishdebug" then
         QOL.FishDebug()
     else
@@ -589,6 +644,8 @@ local function OnAddOnLoaded(_, name)
     ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_OPEN_ALL", "Open all containers")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_FILLET_ALL", "Fillet all fish")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEAVE_GROUP", "Leave group")
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_SURVEYS", "Show/hide the Survey maps list")
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEADS", "Open/close the Leads window")
 
     QOL.InitSelectAll()
     QOL.InitFishing()
@@ -611,10 +668,12 @@ local function OnAddOnLoaded(_, name)
     QOL.InitPets()
     QOL.InitAutomation()
     QOL.InitReminders()
+    QOL.InitStickerbook()
+    QOL.InitCloudrestSwap()
+    QOL.InitSurveys()
     QOL.InitSettings()
 
-    SLASH_COMMANDS["/qol"] = Slash
-    SLASH_COMMANDS["/furyqol"] = Slash
+    QOL.Theme.Slash(Slash, "/furyqol", "/qol")   -- 2026.12.08.01: /qol only when it is free
     EVENT_MANAGER:RegisterForEvent(QOL.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
 end
 

@@ -73,7 +73,9 @@ end
 function BrowseUtils.Normalize(saved)
     saved = type(saved) == "table" and saved or {}
     return {
-        view = (Has(BrowseUtils.VIEWS, saved.view) or saved.view == "trade") and saved.view or "items",
+        -- (The wide screen's tabs too, gsl-reopen: the tab he left is the one the next opening shows, after a reload as well;
+        -- through 0.56.2 the Scans and Trades were read back as "items" here, and every opening named the Market anyway.)
+        view = (Has(BrowseUtils.VIEWS, saved.view) or BrowseUtils.WIDE_ONLY[saved.view]) and saved.view or "items",
         itemSort = Has(QueryUtils.ITEM_SORTS, saved.itemSort) and saved.itemSort or "units",
         saleSort = Has(QueryUtils.SALE_SORTS, saved.saleSort) and saved.saleSort or "newest",
         days = Has(BrowseUtils.DAYS, saved.days) and saved.days or 7,
@@ -85,6 +87,7 @@ function BrowseUtils.Normalize(saved)
         bands = saved.bands,
         kinds = saved.kinds,
         tradeKinds = saved.tradeKinds,     -- (the Trades tab's ticks, gsl-trades round 2, card B2: TableUtils.Normalize keeps the known ones)
+        tradesWithin = saved.tradesWithin,     -- (how far back the Trades tab shows, gsl-trades2: TableUtils.Normalize keeps a known choice)
         prices = saved.prices,
         listingSort = saved.listingSort,
         category = saved.category,
@@ -218,3 +221,8 @@ function BrowseUtils.CountText(shown, matched, noun)
 end
 
 GSL.BrowseUtils = BrowseUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("BrowseUtils")
+end

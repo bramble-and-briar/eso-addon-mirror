@@ -1,0 +1,13 @@
+## Title: Lucent Lightning Timer
+## Author: FiNk3--F13--
+## Version: 0.3.4
+## AddOnVersion: 8
+## APIVersion: 101051 101052
+## Description: Kopf-Timer fuer Xoryns Fluctuating Current.
+## DependsOn: LibHarvensAddonSettings>=20201
+## SavedVariables: LucentLightningTimerSavedVariables
+
+Timer.lua
+Renderer.lua
+Settings.lua
+LucentLightningTimer.lua

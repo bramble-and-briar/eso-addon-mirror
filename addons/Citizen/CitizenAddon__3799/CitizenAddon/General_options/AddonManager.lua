@@ -58,8 +58,7 @@ function CitizenAddonManager.CheckRequiredLibraries()
         if value == 1 then
             if key == "LibStub" then
                 d("|cffffff[CITI]|r |cffdd99LibStub|r helps to improve lots of addons, reguardless of the fact that it is not a current dependency, we suggest that do not turn it off because some of the addons functions may not work properly")
-            elseif key == "LibCharacterKnowledge" then
-                d("|cffffff[CITI]|r |cffdd99LibCharacterKnowledge|r is not a current dependency, but it adds some functions to AutoCategory if you have it")
+            -- LibCharacterKnowledge for AutoCategory ||  LibCombat2 LibCustomNames LibCustomIcons LibRadialMenu for HodorReflex
             else
                 d("|cffffff[CITI]|r |cffdd99".. key .."|r is not a dependency to any active addon")
             end

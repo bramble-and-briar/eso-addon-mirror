@@ -210,7 +210,7 @@ local TAGS = {
 	["markyn ring"] = "gear", ["death dealer's fete"] = "gear", ["death dealer 's fete"] = "gear",
 	["gaze of sithis"] = "gear", ["velothi ur-mage's amulet"] = "gear", ["velothi ur mage 's amulet"] = "gear", ["velothi your mage 's amulet"] = "gear",
 	["ring of the pale order"] = "gear", ["oakensoul ring"] = "gear", zaan = "gear", slimecraw = "gear", selene = "gear", balorgh = "gear",
-	oakensorc = "gear", build = "gear", builds = "gear", setup = "gear", setups = "gear",
+	oakensorc = "gear", build = "gear", builds = "gear", setup = "gear", setups = "gear", meta = "gear", metas = "gear",
 	divines = "gear", infused = "gear", nirnhoned = "gear", charged = "gear", sharpened = "gear",
 	precise = "gear", bloodthirsty = "gear", swift = "gear", sturdy = "gear", reinforced = "gear",
 	impenetrable = "gear", training = "gear", decisive = "gear", defending = "gear", powered = "gear",
@@ -303,6 +303,74 @@ function Ctx.ResolveVerbByObject(base, objNP, subjNP)
 	local subjW = subjNP and subjNP.w or nil
 	local subjTag = Ctx.TagOf(subjW)
 
+	-- 1.9.2: "if you pass the gate we lose", "we lost because nobody healed": losing a fight (負ける), not losing a thing
+	if base == "lose" and not objNP then
+		return { ja = "負ける", class = "1" }
+	end
+	-- 1.9.2: "pass the scroll to me", "pass crown": handing over (渡す); a gate or a bridge is still passed through (通る)
+	if base == "pass" and objNP and ({ scroll = true, scrolls = true, emp = true, crown = true, lead = true, leader = true, it = true,
+		pots = true, potions = true, food = true, gold = true, item = true, items = true, ball = true, flag = true, ["the scroll"] = true,
+		["elder scroll"] = true, salt = true, mats = true, materials = true })[objW or ""] then
+		return { ja = "渡す", class = "5", particle = "を" }
+	end
+	-- 1.9.2: "burn the healer first": bringing a target down fast (一気に削る), not setting it on fire
+	if base == "burn" and objNP and (objNP.animate or objTag == "class" or objTag == "role" or (objNP.pron and objNP.pron ~= "it")
+		or ({ healer = true, healers = true, tank = true, tanks = true, boss = true, add = true, adds = true, target = true, nb = true,
+			sorc = true, dk = true, templar = true, necro = true, warden = true, arcanist = true, him = true, her = true, them = true,
+			bomber = true, bombers = true, crown = true, ["the healer"] = true })[objW or ""]) then
+		return { ja = "一気に削る", class = "5", particle = "を" }
+	end
+	-- 1.9.2: "we want to keep the scroll", "keep the bridge": holding on to it (守る), not saving it for later
+	if base == "keep" and objNP and T.cyrodiilPriority and ({ scroll = true, scrolls = true, emp = true, flag = true, flags = true,
+		bridge = true, keep = true, keeps = true, res = true, resource = true, resources = true, outpost = true, town = true,
+		district = true, districts = true, gate = true, door = true, ic = true, mile = true })[objW or ""] then
+		return { ja = "守る", class = "5", particle = "を" }
+	end
+	-- 1.9.2: "you should have told me", "tell him": the person told takes に (私に教える)
+	if base == "tell" and objNP and objNP.pron and ({ me = true, us = true, him = true, her = true, them = true, you = true })[objNP.pron] then
+		return { ja = "教える", class = "1", particle = "に" }
+	end
+	-- 1.9.2: "i used to play nb", "play healer", "play pvp": a class, a role or a mode of the game is played (プレイする)
+	if base == "play" and objNP and (objTag == "class" or objTag == "role" or ({ pvp = true, pve = true, cyro = true, cyrodiil = true,
+		eso = true, game = true, bgs = true, bg = true, ranked = true, tank = true, healer = true, dps = true, nb = true, sorc = true,
+		dk = true, templar = true, warden = true, necro = true, arcanist = true, stamplar = true, magplar = true, stamden = true,
+		magden = true, magsorc = true, stamsorc = true, magblade = true, stamblade = true })[objW or ""]) then
+		return { ja = "プレイする", class = "s", particle = "を" }
+	end
+	-- 1.9.2: "my weapon damage stacks with major brutality": a buff or a number stacks (重複する), people stack up (固まる)
+	if base == "stack" and not objNP and subjNP and not subjNP.pron and not subjNP.animate
+		and (subjTag == "skill" or subjTag == "gear" or subjTag == "resource"
+			or ({ damage = true, ["weapon damage"] = true, ["spell damage"] = true, crit = true, ["crit damage"] = true, penetration = true,
+				pen = true, it = true, this = true, that = true, ["major brutality"] = true, ["minor brutality"] = true, dot = true, dots = true,
+				effect = true, effects = true, bonus = true, bonuses = true, ["set bonus"] = true, proc = true, procs = true })[subjW or ""]) then
+		return { ja = "重複する", class = "s" }
+	end
+	-- 1.9.2: "the wall drops": a wall or a door falls (落ちる); "the keep dropped to 50 percent": a bar goes down (下がる)
+	if base == "drop" and not objNP and subjNP and ({ wall = true, walls = true, door = true, gate = true, fd = true, bd = true,
+		outer = true, inner = true, ["outer wall"] = true, ["inner wall"] = true, ["back door"] = true, ["front door"] = true })[subjW or ""] then
+		return { ja = "落ちる", class = "1" }
+	end
+	if base == "drop" and not objNP and subjNP and ({ keep = true, shield = true, ram = true, health = true, hp = true })[subjW or ""] then
+		return { ja = "下がる", class = "5" }
+	end
+	-- 1.9.2: "the ball group rolled our raid", "they rolled us": 蹂躙する (not 転がす)
+	if base == "roll" and objNP and (objTag == "group" or objW == "raid" or objW == "raids" or objW == "zerg" or objW == "pug" or objW == "pugs"
+		or objW == "team" or objW == "everyone" or objW == "ball group" or objW == "bg"
+		or (objNP.pron and ({ us = true, them = true, him = true, her = true, me = true, you = true, everyone = true })[objNP.pron])) then
+		return { ja = "蹂躙する", class = "s", particle = "を" }
+	end
+	-- 1.9.2: "that nb been camping the bridge all night": a place camped is 張り付く (not キャンプする)
+	if base == "camp" and objNP and objTag ~= "siege" and objTag ~= "enemy"
+		and (objNP.place or ({ bridge = true, bridges = true, door = true, gate = true, res = true, resource = true, keep = true,
+			spawn = true, wayshrine = true, flag = true, flags = true, outpost = true, road = true, milegate = true, transit = true })[objW or ""]
+			or (objNP.ja and (objNP.ja:sub(-3) == "砦" or objNP.ja:sub(-6) == "基地" or objNP.ja:sub(-3) == "橋" or objNP.ja:sub(-3) == "門"))) then
+		return { ja = "張り付く", class = "5", particle = "に" }
+	end
+	-- 1.9.2: "who is leading the raid": 率いる (not リードする)
+	if base == "lead" and objNP and (objTag == "group" or objW == "raid" or objW == "raids" or objW == "zerg" or objW == "team"
+		or objW == "guild" or objW == "pug" or objW == "army" or objW == "push" or objW == "charge") then
+		return { ja = "率いる", class = "1", particle = "を" }
+	end
 	-- "run <set/gear/skill/consumable>": 使う; "run <role>": 編成する (not 周回する)
 	if base == "run" and (objTag == "gear" or objTag == "skill" or objTag == "consumable") then
 		return { ja = "使う", class = "5", particle = "を" }
@@ -653,7 +721,14 @@ function Ctx.ResolveVerbByObject(base, objNP, subjNP)
 	end
 	-- intransitive "flip" ("flag is flipping"): 切り替わる; "flip <motif/item/gear>": 転売する (not 奪う)
 	if base == "flip" and not objNP then
-		return { ja = "切り替わる", class = "5" }
+		-- 1.9.2: "chal flipped" / "keep got flipped": a keep is taken (奪われる), it does not switch
+		local sj = subjNP and (subjNP.ja or (subjNP.head and subjNP.head.ja)) or ""
+		local keepLike = subjW == "keep" or subjW == "keeps" or subjW == "it" or subjW == "res" or subjW == "resource"
+			or sj:sub(-3) == "砦" or sj:sub(-6) == "基地" or sj:sub(-9) == "前哨地" or sj:sub(-3) == "街"
+		if not keepLike then
+			return { ja = "切り替わる", class = "5" }
+		end
+		return { ja = "奪われる", class = "1", ergative = true }
 	end
 	if base == "flip" and objNP and (objW == "motif" or objW == "motifs" or objW == "item" or objW == "items" or objTag == "gear" or objTag == "item" or (objNP.ja and objNP.ja:find("スタイル", 1, true))) then
 		return { ja = "転売する", class = "s", particle = "を" }
@@ -686,8 +761,10 @@ function Ctx.ResolveVerbByObject(base, objNP, subjNP)
 	if base == "carry" and objW and (objW == "arcane knot" or objW == "knot" or objW == "orb" or objW == "relic" or objW == "scroll" or objW == "crystal") then
 		return { ja = "運ぶ", class = "5", particle = "を" }
 	end
-	-- "save <run/raid/pull/group/day>": 救う (not 保存する)
-	if base == "save" and objW and (objW == "run" or objW == "raid" or objW == "pull" or objW == "group" or objW == "day" or objW == "trial" or objW == "dungeon" or objW == "fight" or objW == "party") then
+	-- "save <run/raid/pull/group/day/academy/keep/city/scroll/person>": 救う (not 保存する)
+	if base == "save" and objW and (objW == "run" or objW == "raid" or objW == "pull" or objW == "group" or objW == "day" or objW == "trial" or objW == "dungeon" or objW == "fight" or objW == "party"
+		or objW == "academy" or objW == "keep" or objW == "keeps" or objW == "city" or objW == "town" or objW == "village" or objW == "outpost" or objW == "scroll" or objW == "world"
+		or objW == "everyone" or objW == "us" or objW == "me" or objW == "him" or objW == "her" or objW == "them") then
 		return { ja = "救う", class = "5", particle = "を" }
 	end
 	-- intransitive "change" with dps subject ("his dps changed a lot"): 変わる
@@ -697,6 +774,12 @@ function Ctx.ResolveVerbByObject(base, objNP, subjNP)
 	-- intransitive "jump" with dps/price/ping subject ("my dps jumped", "my ping jumped"): 跳ね上がる
 	if base == "jump" and not objNP and (subjW == "dps" or subjW == "price" or subjW == "prices" or subjW == "ping" or subjW == "latency") then
 		return { ja = "跳ね上がる", class = "5" }
+	end
+	-- 1.9.2: in Cyrodiil, "they ran again" with nobody/nothing run is running away (逃げる)
+	if base == "run" and not objNP and T.cyrodiilPriority and subjNP
+		and (subjNP.pron and ({ they = true, he = true, she = true, we = true, you = true, i = true })[subjNP.pron]
+			or subjW == "zerg" or subjW == "group" or subjW == "ad" or subjW == "dc" or subjW == "ep" or subjW == "nb" or subjNP.animate) then
+		return { ja = "逃げる", class = "1" }
 	end
 	-- intransitive "run" with system/game subject ("my game runs smoother"): 動作する
 	if base == "run" and not objNP and subjW and (subjW == "game" or subjW == "client" or subjW == "eso" or subjW == "pc" or subjW == "server" or subjW == "addon") then
@@ -752,6 +835,21 @@ function Ctx.ResolveVerbByObject(base, objNP, subjNP)
 	-- intransitive "<scroll/relic/flag> dropped": 落とされる (not 置く)
 	if base == "drop" and not objNP and subjW and (subjW == "scroll" or subjW == "elder scroll" or subjW == "relic" or subjW == "flag") then
 		return { ja = "落とされる", class = "1" }
+	end
+	-- "clap <enemy/faction/player>": ボコボコにする (active PvP slang, not 拍手する)
+	if base == "clap" and objNP and (objTag == "enemy" or objNP.animate
+		or (objW and ({ reds = true, blues = true, yellows = true, red = true, blue = true, yellow = true,
+			ep = true, dc = true, ad = true, him = true, her = true, them = true, me = true, you = true,
+			guy = true, guys = true, player = true, players = true, group = true, zerg = true, bomber = true, bombers = true, ganker = true, gankers = true })[objW])) then
+		return { ja = "ボコボコにする", class = "s", particle = "を" }
+	end
+	-- "get <kills>": 獲得する (not もらう)
+	if base == "get" and objW and (objW == "kills" or objW == "kills_n" or objW == "kill") then
+		return { ja = "獲得する", class = "s", particle = "を" }
+	end
+	-- "get <fans>": できる (ファンができました, not もらう)
+	if base == "get" and objW and (objW == "fan" or objW == "fans") then
+		return { ja = "できる", class = "1", particle = "が" }
 	end
 	return nil
 end

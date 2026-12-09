@@ -114,7 +114,7 @@ local function OaxPoison(_, changeType, _, _, unitTag, _, _, _, _, _, _, _, _, _
 end
 
 local function MoulderingTaintTracker(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _)
-    local MTTtime = (GetGameTimeMilliseconds()/1000) + 3.5 --Its a changable number between 2.506s and 3.12s based on something I could not find accorind to Logs, so I played it safe
+    local MTTtime = (GetGameTimeMilliseconds()/1000) + 3.5 --Its a changable number between 2.506s and 3.12s based on something I could not find according to Logs, so I played it safe
     bahsei.MTTstack = bahsei.MTTstack + 1
 
     CitizenMTT_Stack:SetText(bahsei.MTTstack)

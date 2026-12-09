@@ -404,7 +404,7 @@ function Capture.StartFetch(reason)
     fetch.lastStartedS = GetTimeStamp()
     Store.SetFetchedAt(fetch.lastStartedS)
     fetch.queue = CurrentGuilds()
-    GSL.Log("fetch started (%s): %d guild(s), %d day(s) back at most", reason, #fetch.queue, GSL.Fixed.fetchDays)
+    GSL.Log("fetch started (%s): %d guild(s), %s back at most", reason, #fetch.queue, GSL.QueryUtils.Span(GSL.Fixed.fetchDays * 86400))
     FetchNext()
     return true
 end
@@ -440,7 +440,7 @@ local function OnSettled()
     if sinceS >= FETCH_EVERY_S then
         Capture.StartFetch("entered the world")
     else
-        GSL.Log("no fetch on entering the world: the last one was %d min ago, the next is due %d h after it", math.floor(sinceS / 60), FETCH_EVERY_S / 3600)
+        GSL.Log("no fetch on entering the world: the last one was %s, the next is due %s after it", GSL.QueryUtils.Ago(sinceS), GSL.QueryUtils.Span(FETCH_EVERY_S))
     end
 end
 
@@ -496,3 +496,8 @@ function Capture.Initialize()
 end
 
 GSL.Capture = Capture
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("CaptureActions")
+end

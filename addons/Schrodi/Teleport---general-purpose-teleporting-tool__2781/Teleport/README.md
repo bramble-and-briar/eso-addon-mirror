@@ -111,19 +111,19 @@ Feel free to visit `/tp @@schrodingerscatgirl snugpod`.
 
 ```
 /tp maps           free if possible, paid otherwise
-/tp maps free      only free options: players, then your houses
-/tp maps paid      the closest wayshrine or house of yours
+/tp maps free      only free options: a player in the zone
+/tp maps paid      the closest wayshrine
 ```
 
 Teleport looks through your bags and takes you to your next map:
 
 - Maps in your current zone come first, so you don't sit through a zone-to-zone loading screen while there's still something to dig up nearby.
 - Then the zone you have the most maps for.
-- Free options win over paying for a wayshrine. First a jump to a player in any of those zones. If there's nobody, the outside of a house you own close to a map (jumping outside your own house is free from anywhere). Only then a paid wayshrine.
-- At a wayshrine, travel is free anyway, so it takes whichever wayshrine or house of yours is closest to a map.
-- If you're already closer to a map than any wayshrine or house of yours is (by at least ~150 m), you won't be teleported; Teleport tells you how far away the map is instead.
+- Free options win over paying for a wayshrine: a jump to a player in any of those zones first, a paid wayshrine only if there's nobody.
+- At a wayshrine, travel is free anyway, so it takes whichever wayshrine is closest to a map.
+- If you're already closer to a map than any wayshrine is (by at least ~150 m), you won't be teleported; Teleport tells you how far away the map is instead.
 
-Wayshrines and houses need **LibTreasure** to know where the maps are. Tip: make an alias, e.g. `/tp --add s maps`, then just `/tp s`.
+Wayshrines need **LibTreasure** to know where the maps are. Tip: make an alias, e.g. `/tp --add s maps`, then just `/tp s`.
 
 ## Tracked quest
 
@@ -133,7 +133,9 @@ Wayshrines and houses need **LibTreasure** to know where the maps are. Tip: make
 /tp quest paid
 ```
 
-Same rules as maps, for the quest you're tracking. All of its open objective markers are considered (quests with several markers, "talk to A or B", delves, quest endings), and you end up at the wayshrine closest to any of them. The world map is never opened.
+Same rules as maps, for the quest you're tracking. All of its open objective markers are considered (quests with several markers, "talk to A or B", delves, quest endings), and a paid trip ends at the wayshrine closest to any of them. The world map is never opened.
+
+One difference: a quest nearby is never a reason to stay put. The game often marks a spot close by that turns out to be the wrong place, so Teleport still jumps you into the zone (or to the closest wayshrine). Only if you're standing at the wayshrine closest to the quest, it says so instead of travelling.
 
 ## Aliases
 

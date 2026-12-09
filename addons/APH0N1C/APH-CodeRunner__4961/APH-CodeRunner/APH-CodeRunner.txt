@@ -1,19 +1,27 @@
 ## Title: |c9CD04CAPH-CodeRunner|r
 ## Author: |ca500f3A|r|cb400e6P|r|cc300daH|r|cd200cdO|r|ce100c1NlC|r
 ## APIVersion: 101051 101052
-## AddOnVersion: 26101514
-## Version: 2026.10.15.14.36
+## AddOnVersion: 26120901
+## Version: 2026.12.09.01.04
 ## Description: |cfa9c1bAn in-game Lua code editor and runner.|r |cCCFF00Usage: /coderunner|r
-## DependsOn: LibAPH>=26100607
+## DependsOn: LibAPH>=26120901
+## OptionalDependsOn: LibCompression
 ## SavedVariables: APHCodeRunner_SV
 
 CORE/APH-CodeRunner.lua
+UTILS/Compression.lua
 UTILS/Sandbox.lua
+UTILS/Output.lua
 UI/Widgets.lua
 UI/Viewer.lua
+UI/Stack.lua
 UI/Errors.lua
 UTILS/Autocomplete.lua
+UTILS/Checks.lua
+UI/Problems.lua
+UI/Debug.lua
 UI/Window.lua
+BuildHash.lua
 
 ; This Add-on is not created by, affiliated with or sponsored by ZeniMax
 ; Media Inc. or its affiliates. The Elder Scrolls® and related logos are

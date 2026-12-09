@@ -11,8 +11,6 @@
 local CT = FurysCharacterTracker
 local U = CT.Util
 
-local NOT_READ = "Not read yet: log in on this character once."
-
 -- Level and rapport of one companion on the account being viewed, or nil.
 local function Level(name, data)
     local text = (((data or CT.Data()).account or {}).companions or {})[name]

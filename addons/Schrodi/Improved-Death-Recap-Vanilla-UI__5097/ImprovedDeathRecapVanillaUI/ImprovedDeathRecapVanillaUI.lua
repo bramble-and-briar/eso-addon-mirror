@@ -357,6 +357,39 @@ end)
 
 DEATH_RECAP.attackPool:SetCustomFactoryBehavior(function() end)
 
+-- Building a row (vanilla's ZO_DeathRecapAttack plus the timeline and icons above) is the
+-- expensive part of the recap, and the pool only builds rows when they're first needed: after
+-- a login or /reloadui, the first recap built all of them (IDR keeps up to 30 events) in a
+-- single frame, a visible hitch right as it opened. Instead they're built ahead, a few at a
+-- time once the player is in the world, then released for the recap to reuse. Same idea as
+-- Alternate Death Recap's prefetch.
+local PREFETCH_ROWS = 32
+local PREFETCH_PER_STEP = 2
+local PREFETCH_INTERVAL_MS = 100
+local PREFETCH_UPDATE_NAME = "ImprovedDeathRecapVanillaUIPrefetch"
+local nextPrefetchKey = 1
+
+local function PrefetchRows()
+	local pool = DEATH_RECAP.attackPool
+	for _ = 1, PREFETCH_PER_STEP do
+		if nextPrefetchKey > PREFETCH_ROWS then
+			EVENT_MANAGER:UnregisterForUpdate(PREFETCH_UPDATE_NAME)
+			return
+		end
+		-- A row the recap is showing right now already exists.
+		if not pool:GetActiveObject(nextPrefetchKey) then
+			pool:AcquireObject(nextPrefetchKey)
+			pool:ReleaseObject(nextPrefetchKey)
+		end
+		nextPrefetchKey = nextPrefetchKey + 1
+	end
+end
+
+EVENT_MANAGER:RegisterForEvent(PREFETCH_UPDATE_NAME, EVENT_PLAYER_ACTIVATED, function()
+	EVENT_MANAGER:UnregisterForEvent(PREFETCH_UPDATE_NAME, EVENT_PLAYER_ACTIVATED)
+	EVENT_MANAGER:RegisterForUpdate(PREFETCH_UPDATE_NAME, PREFETCH_INTERVAL_MS, PrefetchRows)
+end)
+
 --
 
 -- Vanilla staggers each row's reveal one after another (see the reference
@@ -1037,7 +1070,7 @@ EVENT_MANAGER:RegisterForEvent("ImprovedDeathRecapVanillaUI", EVENT_ADD_ON_LOADE
 		name = "Improved Death Recap: Vanilla UI",
 		displayName = "Improved Death Recap: Vanilla UI",
 		author = "Schrodi",
-		version = "3.1.1",
+		version = "3.1.2",
 		registerForRefresh = true,
 		registerForDefaults = true,
 	}

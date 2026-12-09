@@ -120,7 +120,7 @@ function Listing.Describe(link, stack)
     local market = GSL.Market.For(link)
     local all = GSL.Market.Everywhere(link)
     -- And what listings of it at other traders probably sold for (0.31.0, GoneActions).
-    local key = GSL.StoreUtils.KeyOfLink(link)
+    local key = GSL.Item.HeldKeyOfLink(link, true)     -- (the item resolver's: a craft bag's link names the entry the scans hold)
     local went = key and GSL.Gone and GSL.Gone.Figure(key) or nil
     -- (2026-12-06, part C; the user, 2026-12-06: "Everywhere throughout our add-on should definitely be
     -- using the same prices, whether it's the fair price or the lowest price".) The Fair Price is THE
@@ -250,7 +250,7 @@ function Listing.FlipBasis(link, stack)
     for index = 1, all.n do
         if all.key[index] == key then MatchUtils.Add(listings, key, all.units[index], all.price[index], all.time[index]) end
     end
-    local took, spent = MatchUtils.Next(purchases, sales, listings, key, stack, now, GSL.DealsUtils.DEFAULT_KEEP_SHARE)
+    local took, spent = MatchUtils.Next(purchases, sales, listings, key, stack, now, GSL.DealsUtils.DEFAULT_KEEP_SHARE, Trades.HeldOf)
     if took <= 0 then
         return nil
     end
@@ -544,8 +544,9 @@ local function OnBegin(_selectedData, _bag, _index, gamePrice)
                 tostring(current[ListingUtils.OtherMode(current.mode)].start)) or "no start price set")
     end
     if starts then
-        -- TSC's own price for this listing, should it come: its average times the stack.
-        local tscOwn = GSL.Tooltip.TscOwnPrice(current.link)
+        -- TSC's own price for this listing, should it come: what TSC's own GetPrice gives, times the stack (asked of
+        -- TSC itself, never the Ledger's reading of the item: the release gate's review of gsl-tsc, R1).
+        local tscOwn = GSL.Tooltip.TscAutoPrice(current.link)
         current.tscAuto = tscOwn and tscOwn * current.stack or nil
         Apply(screen, current.start)
     elseif screen.isInitialized and SceneShowing() then
@@ -750,3 +751,8 @@ function Listing.StateText()
 end
 
 GSL.Listing = Listing
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("ListingActions")
+end

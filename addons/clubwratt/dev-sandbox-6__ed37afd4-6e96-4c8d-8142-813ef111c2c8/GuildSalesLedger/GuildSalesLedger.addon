@@ -1,7 +1,7 @@
 ## Title: dev sandbox 6
 ## Author: clubwratt
-## Version: 0.53.1
-## AddOnVersion: 5301
+## Version: 0.56.8
+## AddOnVersion: 5608
 ## APIVersion: 101051 101052
 ## Description: Dev Sandbox 6
 ## SavedVariables: GuildSalesLedgerSavedVars
@@ -36,6 +36,7 @@ GuildSalesLedgerListingActions.lua
 GuildSalesLedgerDealsUtils.lua
 GuildSalesLedgerDealsActions.lua
 GuildSalesLedgerScanUtils.lua
+GuildSalesLedgerPastUtils.lua
 GuildSalesLedgerPlaceActions.lua
 GuildSalesLedgerGoneUtils.lua
 GuildSalesLedgerGoneActions.lua
@@ -46,12 +47,17 @@ GuildSalesLedgerListedUtils.lua
 GuildSalesLedgerMatchUtils.lua
 GuildSalesLedgerListedActions.lua
 GuildSalesLedgerScanActions.lua
+GuildSalesLedgerScanCheckUtils.lua
+GuildSalesLedgerScanCheckActions.lua
 GuildSalesLedgerSearchActions.lua
 GuildSalesLedgerProgressActions.lua
 GuildSalesLedgerFinderUtils.lua
 GuildSalesLedgerTscUtils.lua
 GuildSalesLedgerTscActions.lua
 GuildSalesLedgerFinderActions.lua
+GuildSalesLedgerMarketStoreUtils.lua
+GuildSalesLedgerMarketStoreActions.lua
+GuildSalesLedgerMarketOrdersActions.lua
 GuildSalesLedgerDailyActions.lua
 GuildSalesLedgerCardActions.lua
 GuildSalesLedgerExplainUtils.lua
@@ -63,9 +69,11 @@ GuildSalesLedgerLookupActions.lua
 GuildSalesLedgerShortlistUtils.lua
 GuildSalesLedgerShortlistActions.lua
 GuildSalesLedgerBuyActions.lua
+GuildSalesLedgerDialogActions.lua
 GuildSalesLedgerViewsUtils.lua
 GuildSalesLedgerViewsActions.lua
 GuildSalesLedgerTableUtils.lua
 GuildSalesLedgerTableActions.lua
 GuildSalesLedgerSettingsActions.lua
+GuildSalesLedgerMemoryActions.lua
 GuildSalesLedgerMain.lua

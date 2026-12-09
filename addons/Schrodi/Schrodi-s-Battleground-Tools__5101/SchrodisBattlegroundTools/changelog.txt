@@ -1,3 +1,54 @@
+Version 2.3.0
+-------------
+- Scoreboard: damage, healing and damage taken can be shown three ways (setting, after a
+  reload): separate columns (as in 2.2.0, default), legacy (all three stacked in a smaller font
+  next to the medal score, where damage and healing were before 2.2.0, narrower window; also
+  staggered: damage above healing and damage taken right of them) or off (the game's own
+  columns).
+- Scoreboard, separate columns: the medal score column is narrower, so K is closer to the score
+  (and the window 50 narrower).
+- Scoreboard: "Show damage taken" option (on by default, after a reload). Off: only damage and
+  healing; in the separate-columns layout the third column goes back to the game (flags).
+- With Better Scoreboard or Miracle's Better Scoreboard enabled, the scoreboard is left to it:
+  no scoreboard changes, the scoreboard settings are greyed out with a note, and the queue panel
+  says so. Queuing and the other features work as usual.
+- Hovering the damage, healing and damage taken icons in the scoreboard header shows their
+  names (didn't work in 2.2.0).
+- Settings: the scoreboard options are together in their own section.
+
+Version 2.2.0
+-------------
+- New option (on by default): the bank's Withdraw / Deposit Currency window opens on Tel Var
+  Stones in Imperial City (sewers included), Alliance Points in Cyrodiil and gold everywhere
+  else. The game itself remembers the last picked currency only until the next reload.
+- The solo bonus line under the queue list (more AP and XP for joining a Group queue alone) is
+  gone: it only ever applied to Group queues.
+- Event queues (every queue that isn't Competitive or Standard, e.g. weekly formats and holiday
+  queues) get their own color, purple by default (setting: Event queue color). "Weekly" and
+  "Weekend" are no longer colored like Standard.
+- Scoreboard: damage done, healing done and damage taken in three columns after Assists, the
+  game's own Damage and Heals columns and, in place of its flags column, damage taken (with its
+  own color setting). Damage and healing used to sit as a pair next to the score.
+- Scoreboard: new Max Health ("HP") column left of the names (option, off by default, with its
+  own color). Your team's is always current; an enemy's only refreshes while they're under your
+  reticle and shows the last value seen (dimmed) until then.
+- Column header icons are tinted like their numbers; every column header (K, D, A included)
+  shows its full name on hover, and hovering a player's row shows the exact numbers.
+- Settings cog on the queue panel, right of the veterancy bar.
+- Quick queue buttons are centered over Join Queue / View Veterancy, also when a long queue name
+  makes a button wider (it used to shift the whole row).
+
+Version 2.1.0
+-------------
+- New option (on by default): the Veterancy screen opens on the first unclaimed reward (or the
+  next rank to earn) instead of ranks 1-10; on the last page once everything is claimed.
+
+Version 2.0.2
+-------------
+- Queue buttons that can't queue for anything are greyed out, with the game's reason as their
+  tooltip (e.g. in Imperial City while carrying Tel Var Stones), instead of failing with "select
+  at least one queue". Locked queue rows show the same reason on hover.
+
 Version 2.0.1
 -------------
 - Quick queue buttons are labeled with just the queue's name ("Big Team Battles" instead of

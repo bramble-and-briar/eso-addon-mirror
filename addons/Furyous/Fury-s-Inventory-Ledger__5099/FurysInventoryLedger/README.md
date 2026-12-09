@@ -8,9 +8,19 @@ Every item you own in one list: every character's bags and gear, the bank, the c
 the Furniture Vault, furniture placed in your houses, and your currencies. See it all on a summary page
 with running currency totals, copy it in game, or export it to Excel.
 
+**Guided setup: Start here.** You don't need to read this whole page to get going. On a new install, the Start here guide opens with the first summary you open and takes you through setup in 5 short steps, one at a time. You can go Back, Next or Skip at any point.
+
+- The switches in the guide are the real ones. What you set there is set.
+- The ledger needs nothing turned on. One extra is tagged (suggested): a line on item tooltips that shows how many you own and where. It is your own click.
+- The steps: item tooltips, what to visit once so the list is complete (house coffers, the Furniture Vault, your houses), how to use the summary, and getting it into Excel.
+- The last step shows what is on, and has **How the ledger works**, one page on the whole addon.
+- Already using it? Click **Start here** on the summary, or type `/ledger start`.
+
+**Keyboard and mouse:** made for the keyboard and mouse interface. It is not built or tested for gamepad mode.
+
 **Requires:** LibAddonMenu-2.0 (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.08.01 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
@@ -94,6 +104,25 @@ Account, Character, Location, Container, Item, Qty, Quality, Item Type, Sub Type
 Trait, Set, Style, Level, CP, Bound, Stolen, Crafted, Vendor Value (each), Vendor Value (total), Item ID,
 Scanned, Item Link.
 
+## Inventory window (`/ledger window`)
+
+A list of every item you own on every account, in the style of Inventory Insight. It can sit beside the bag,
+the bank, the guild bank and house storage (each starts turned off: Inventory Ledger settings > Inventory window),
+or open on its own with `/ledger window` or a key you bind.
+
+- **Account** and **Place** pickers (bag, worn, companion, bank, craft bag, storage, vault, placed).
+- **Guild banks** (starts off: Inventory Ledger settings > Inventory window > Read guild banks): each guild bank is read when you open it and added to the Place list. Item tooltips then list each guild bank on its own (not counted in "You own"); the summary, Find and the Excel file leave guild banks out.
+- **Type buttons** like the game's bag tabs: click picks one, Ctrl+click adds or removes one.
+- **Slot, Weight, Quality and Trait** pickers take several picks each. Picks in one filter mean "any of these",
+  filters together mean "all of these": Head + Shoulders, Heavy, Legendary shows only gold heavy helms and shoulders.
+  A "Showing:" line says what is filtered, and Clear resets everything.
+- **Find** by name, or by set name only.
+- **Move and resize:** drag the title to move it, an edge or corner to resize it. Beside the bag and on its own each keep their own place and size; Reset place and size in the settings puts it back.
+- Rows show icon, name in its quality color, count, and where it is. Hover for the item tooltip, double-click to
+  link it in chat, right-click to link it, show only that item or show that set.
+- Hover or click the coin for every currency on all accounts (and gold per account); hover the bag for bag and bank space.
+- **One line per place** (Item tooltips box, starts off): the tooltip lists each place on its own line with a symbol.
+
 ## Settings
 
 The gear on the summary or the copy window, Settings > Addons > Fury's Inventory Ledger, `/ledger settings`
@@ -107,6 +136,7 @@ Each feature sits in its own box: click a box to open it.
 - `/ledger` open the summary
 - `/ledger start` the Start here guide: the first setup, one step at a time
 - `/ledger guide` how the ledger works, in one page
+- `/ledger window` the inventory window (also `/ledger inv`)
 - `/ledger find <words>` where an item or set is, across every character and account
 - `/ledger copy` open the copy window
 - `/ledger export` prepare the full Excel file for the Windows tools (asks before it reloads)
@@ -118,7 +148,7 @@ Each feature sits in its own box: click a box to open it.
 - `/ledger tools` opens the Windows tools download page (Excel export) in your browser
 
 **Keybinds:** Controls > Addon Keybinds > Fury's Inventory Ledger has "Open/close the summary" and
-"Open/close the copy window". Both start unbound; pick your own keys.
+"Open/close the copy window" and "Open/close the inventory window". All start unbound; pick your own keys.
 
 ## Notes
 
@@ -138,7 +168,6 @@ Each feature sits in its own box: click a box to open it.
 
 All free on ESOUI and in Minion.
 
-## Credits
+## License
 
-- Settings page uses **LibAddonMenu-2.0** by Seerah and sirinsidiator.
-- Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
+PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.

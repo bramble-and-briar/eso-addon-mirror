@@ -595,6 +595,7 @@ end
 ---Ask the game's search for a page: its own lines for another page (SearchNextPage,
 ---SearchPreviousPage), with the page named, so a page that did not come can be asked for again.
 ---@param pageIndex integer the first page is 0
+local ownRequest = false     -- Ask's own page request under way (Deals.OwnRequest)
 local function Ask(pageIndex)
     local search = Search()
     turning.wanted = pageIndex
@@ -606,7 +607,19 @@ local function Ask(pageIndex)
     if turning.order then
         SetOrder(search, turning.order.field, turning.order.ascending)
     end
-    search:DoSearch()
+    -- (Said while it is asked: a search requested meanwhile is the reader's own page, not one made under it. ScanActions
+    -- counts the others into its search's token: Deals.OwnRequest.)
+    ownRequest = true
+    local ok, err = pcall(search.DoSearch, search)
+    ownRequest = false
+    if not ok then
+        error(err, 0)
+    end
+end
+
+---@return boolean the search being requested now is the page reader's own (Ask), not the player's or another's
+function Deals.OwnRequest()
+    return ownRequest
 end
 
 ---The page wanted did not come as it should: ask for it again, or give up after MAX_TRIES.
@@ -653,15 +666,21 @@ local function TurnPage()
     if returning and ResultsUp() then
         returning = false       -- the trader's screen has its results again: as before the table
     end
+    -- The reader may name the next page itself (ScanActions' NextPage: a page read again after a purchase off a page
+    -- already read, gate S4): a page index, false where the last page has been read, nil for the one after the page in hand.
+    local named = nil
+    if turning.reader.NextPage then
+        named = turning.reader.NextPage(search:GetPage())
+    end
     if not ResultsUp() and not Loose() then
         EndTurning("stopped: the results were left")
-    elseif not search:HasNextPage() then
+    elseif named == false or (named == nil and not search:HasNextPage()) then
         local QUIET, COMPLETE = false, true
         EndTurning(turning.reader.lastPage, QUIET, COMPLETE)
     elseif turning.pages >= MAX_PAGES then
         EndTurning(GSL.Fmt("stopped after %d pages", MAX_PAGES))
     else
-        Ask(search:GetPage() + 1)
+        Ask(named or search:GetPage() + 1)
     end
 end
 
@@ -677,6 +696,14 @@ local function AfterPage()
     if search:GetPage() ~= turning.wanted then
         -- The answer to an earlier request (one given up as unanswered, say).
         Again(GSL.Fmt("was due and page %d came", search:GetPage() + 1))
+        return
+    end
+    if (tonumber(search:GetNumItemsOnPage()) or 0) == 0 then
+        -- An empty page in hand or come late (TurnPages' page in hand, the watch): an answer with no listing, as
+        -- OnSearchState ends on one; never a page taken (the re-check's F1).
+        turning.answer = TRADING_HOUSE_SEARCH_OUTCOME_NO_RESULTS
+        local QUIET, COMPLETE = false, true
+        EndTurning(turning.reader.lastPage, QUIET, COMPLETE)
         return
     end
     local reader = turning.reader
@@ -841,6 +868,9 @@ local function OnSearchState(searchState, searchOutcome)
         if searchOutcome == TRADING_HOUSE_SEARCH_OUTCOME_HAS_RESULTS then
             zo_callLater(GSL.Guard("DealsAfterPage", AfterPage), PAGE_SETTLE_MS)
         else
+            -- An answer with no page in it (no results; a purchase emptied the page in hand): never a page taken. The reader's
+            -- rule judges the end by the last page it took and this answer (ScanActions' Unproven, the re-check's F1).
+            turning.answer = searchOutcome
             local QUIET, COMPLETE = false, true
             EndTurning(turning.reader.lastPage, QUIET, COMPLETE)
         end
@@ -1232,3 +1262,8 @@ function Deals.TscOf(itemData)
 end
 
 GSL.Deals = Deals
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("DealsActions")
+end

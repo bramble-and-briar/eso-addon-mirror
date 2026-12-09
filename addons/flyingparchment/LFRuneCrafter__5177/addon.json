@@ -18,7 +18,7 @@
     "LFRuneCrafter"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5177/",
-  "fingerprint": "a46fae6d5ce7284dae2e2627661a0d71e68ad8c03f37c28c1fb96f03289695fe",
+  "fingerprint": "fe63ba3a4bae09b1de0d41e9b72a58df99f03ad05f4e1cb2df264f8b7d7fe9e3",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19163.png",
     "https://cdn-eso.mmoui.com/preview/pvw19164.png",
@@ -31,11 +31,11 @@
   "source_id": "5177",
   "source_url": "https://www.esoui.com/downloads/info5177-LFRuneCrafter.html",
   "stats": {
-    "downloads": 7,
+    "downloads": 16,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 10
   },
   "title": "LFRuneCrafter",
-  "updated_at": 1796682674000,
-  "version": "0.1.13"
+  "updated_at": 1796803879000,
+  "version": "0.1.14"
 }

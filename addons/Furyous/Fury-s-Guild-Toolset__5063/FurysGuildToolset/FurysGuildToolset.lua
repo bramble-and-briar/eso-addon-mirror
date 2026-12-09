@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.07.05"
+GT.version = "2026.12.09.06"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -253,7 +253,7 @@ function GT:DoFullReset()
 end
 
 function GT.RegisterSlashCommands()
-    SLASH_COMMANDS["/gt"] = function(arg)
+    local function Slash(arg)
         -- /gt raffle add @Name 3: names keep their capitals, so this goes first.
         local raffleArgs = zo_strtrim(arg or ""):match("^[Rr][Aa][Ff][Ff][Ll][Ee]%s*(.*)$")
         if raffleArgs then
@@ -330,6 +330,8 @@ function GT.RegisterSlashCommands()
             GT.Util.Print("/gt settings  open the settings panel")
         end
     end
+    -- 2026.12.08.01: /furygt is the addon's own command; /gt is only taken when it is free.
+    GT.Theme.Slash(Slash, "/furygt", "/gt")
 end
 
 EVENT_MANAGER:RegisterForEvent(GT.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)

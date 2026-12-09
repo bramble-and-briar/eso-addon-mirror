@@ -22,7 +22,7 @@
     "ImprovedDeathRecapVanillaUI"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5097/",
-  "fingerprint": "3b1768334c8c39a8f9c7d64aeaf5ebf03b53fc56ff19a326aa00292b3f40ae0e",
+  "fingerprint": "b8e45c2f538d4cb51815cf3a5d6786e08d88538a180486aceca3a911ecb82b87",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18695.png"
   ],
@@ -32,11 +32,11 @@
   "source_id": "5097",
   "source_url": "https://www.esoui.com/downloads/info5097-ImprovedDeathRecapVanillaUI.html",
   "stats": {
-    "downloads": 30,
-    "favorites": 0,
-    "monthly_downloads": 26
+    "downloads": 113,
+    "favorites": 2,
+    "monthly_downloads": 112
   },
   "title": "Improved Death Recap: Vanilla UI",
-  "updated_at": 1795475647000,
-  "version": "3.1.1"
+  "updated_at": 1796832090000,
+  "version": "3.1.2"
 }

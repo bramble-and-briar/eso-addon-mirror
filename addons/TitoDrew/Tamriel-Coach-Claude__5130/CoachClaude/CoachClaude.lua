@@ -1,4 +1,4 @@
--- Coach Claude v1.7.4
+-- Coach Claude v1.7.5
 -- Task list written by the coach (Tasks.lua). Your actions are saved to CoachClaude_SV for the coach to read.
 -- Left-click task: done / undo. Buy tasks the store can act on cycle open -> approved -> done.
 -- Right-click task: menu (approve, done, one partial, skip, remove, reset).
@@ -84,8 +84,8 @@ end
 
 local function haveDetail(t)
   if t.link and t.link ~= "" then
-    local ok, b, k, c = pcall(GetItemLinkStacks, t.link)
-    if ok and b then return (b or 0) + (k or 0) + (c or 0), { bag = b, bank = k, craft = c } end
+    local b, k, c = GetItemLinkStacks(t.link)
+    if b then return (b or 0) + (k or 0) + (c or 0), { bag = b, bank = k, craft = c } end
   end
   local key = matchName(t)
   if not key then return nil end
@@ -142,8 +142,8 @@ CC.SetTaskState = setState
 
 local function currentGuild()
   if not CC.atStore then return nil end
-  local ok, _, name = pcall(GetCurrentTradingHouseGuildDetails)
-  if ok and name then return norm(name) end
+  local _, name = GetCurrentTradingHouseGuildDetails()
+  if name and name ~= "" then return norm(name) end
 end
 
 -- Lines for one group: its header (if it has tasks), where-line and tasks.
@@ -574,10 +574,12 @@ end
 
 -- "/coach send": sends the inventory or bank item under the mouse pointer.
 local function sendHovered()
-  local ctrl = WINDOW_MANAGER and WINDOW_MANAGER:GetMouseOverControl()
+  local ctrl = WINDOW_MANAGER:GetMouseOverControl()
   for _ = 1, 4 do
     if not ctrl then break end
     if ctrl.dataEntry or ctrl.slotIndex then
+      -- the control under the pointer can be any inventory-like row (crafting, store, mail);
+      -- ZO_Inventory_GetBagAndIndex errors on rows without bag data, so it is guarded here.
       local ok, bag, slot = pcall(ZO_Inventory_GetBagAndIndex, ctrl)
       if ok and bag and slot and GetItemLink(bag, slot) ~= "" then sendToCoach(bag, slot); return end
     end
@@ -589,7 +591,7 @@ end
 -- Sticker book snapshot: which set pieces the account has collected, saved for the coach.
 -- Only sets with at least one collected piece are stored. Crafted sets are not collectable.
 local function snapshotSets(announce)
-  if not GetNextItemSetCollectionId then return end
+  -- walks every set in the collection; one malformed entry must not break login, so the walk is guarded
   local ok, err = pcall(function()
     local list, count = {}, 0
     local id = GetNextItemSetCollectionId()
@@ -678,28 +680,26 @@ local function onLoaded(_, addon)
       zo_callLater(function() CC.pending = false; CC.Refresh() end, 500)
     end
   end
-  EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bagId, _, _, _, reason)
-    if bagId == BAG_WORN or reason == INVENTORY_UPDATE_REASON_DURABILITY_CHANGE then return end
+  EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bagId)
+    if bagId == BAG_WORN then return end
     CC.inv = nil
-    if IsUnitInCombat and IsUnitInCombat("player") then CC.dirty = true; return end
+    if IsUnitInCombat("player") then CC.dirty = true; return end
     queueRefresh()
   end)
-  if EVENT_PLAYER_COMBAT_STATE then
-    EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
-      if not inCombat and CC.dirty then CC.dirty = false; queueRefresh() end
-    end)
-  end
+  -- only real item changes (not durability, charges or dyes) reach the handler
+  EVENT_MANAGER:AddFilterForEvent(CC.name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+  EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+    if not inCombat and CC.dirty then CC.dirty = false; queueRefresh() end
+  end)
   for _, ev in ipairs({ EVENT_PLAYER_ACTIVATED, EVENT_QUEST_ADDED, EVENT_QUEST_REMOVED, EVENT_QUEST_CONDITION_COUNTER_CHANGED }) do
     if ev then EVENT_MANAGER:RegisterForEvent(CC.name .. "Writs", ev, writsChanged) end
   end
   if CC.sv.visible then CC.Show(true) end
   -- save the sticker book once per session, a few seconds after login
-  if EVENT_PLAYER_ACTIVATED then
-    EVENT_MANAGER:RegisterForEvent(CC.name .. "Sets", EVENT_PLAYER_ACTIVATED, function()
-      EVENT_MANAGER:UnregisterForEvent(CC.name .. "Sets", EVENT_PLAYER_ACTIVATED)
-      zo_callLater(function() snapshotSets(false) end, 5000)
-    end)
-  end
+  EVENT_MANAGER:RegisterForEvent(CC.name .. "Sets", EVENT_PLAYER_ACTIVATED, function()
+    EVENT_MANAGER:UnregisterForEvent(CC.name .. "Sets", EVENT_PLAYER_ACTIVATED)
+    zo_callLater(function() snapshotSets(false) end, 5000)
+  end)
 end
 
 EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_ADD_ON_LOADED, onLoaded)

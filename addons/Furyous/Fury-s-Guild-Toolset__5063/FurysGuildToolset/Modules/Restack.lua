@@ -719,7 +719,6 @@ function Restack:BuildSettings(options)
           tooltip = "After you put an item in the guild bank yourself, its part stacks there are put together right away, without asking.",
           getFunc = function() return sv.lite end, setFunc = function(v) sv.lite = v end, default = d.lite,
           disabled = function() return not sv.enabled end },
-        { type = "description", text = "|c8A86B0The idea comes from Roomba by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes (ESOUI). The code is my own. Thank you for the idea.|r" },
     }
     options[#options + 1] = { type = "submenu", name = "Guild bank restack", state = function() return sv.enabled end, controls = controls }
 end

@@ -20,20 +20,32 @@ HE.PAPERS = {
     { key = "scroll",     label = "Scroll",                  medium = 5, page = "page_scroll.dds", textLeft = -235, textRight = 235, textTop = -360 },
     { key = "scroll2",    label = "Scroll, ribboned",        medium = 5, page = "page_scroll2.dds", textLeft = -235, textRight = 235, textTop = -360 },
     { key = "crumbling",  label = "Crumbling fragment",      medium = 5, page = "page_crumbling.dds" },
-    { key = "hide",       label = "Stretched hide",          medium = 5, page = "page_hide.dds", textLeft = -185, textRight = 185, textTop = -320, textBottom = 320, ink = { 0.22, 0.12, 0.06, 1 } },
-    { key = "logbook",    label = "Ship's logbook",          medium = 5, page = "page_logbook.dds", textLeft = -165, textRight = 225 },
-    { key = "brass",      label = "Brass plate",             medium = 5, page = "page_brass.dds" },
+    { key = "hide",       label = "Stretched hide",          medium = 5, page = "page_hide.dds", softBurn = true, textLeft = -185, textRight = 185, textTop = -320, textBottom = 320, ink = { 0.22, 0.12, 0.06, 1 } },
+    { key = "logbook",    label = "Ship's logbook",          medium = 5, page = "page_logbook.dds", textLeft = -165, textRight = 225, textTop = -362 },   -- start under the printed column headings (Dec 8)
+    { key = "brass",      label = "Brass plate",             medium = 5, page = "page_brass.dds", textTop = -288,
+      titleBox = { left = -158, right = 158, top = -436, bottom = -318 } },   -- title between the gears, above the rule (Dec 8)
     { key = "scouting",   label = "Scouting report",         medium = 5, page = "page_scouting.dds", textLeft = -220, textRight = 220, textTop = -335, textBottom = 290, ink = { 0.19, 0.14, 0.09, 1 } },
     { key = "communique", label = "Guild communiqu\195\169",       medium = 5, page = "page_communique.dds", textLeft = -205, textRight = 205, textTop = -305, textBottom = 330, ink = { 0.17, 0.13, 0.20, 1 } },
-    { key = "bounty",     label = "Bounty notice",           medium = 5, page = "page_bounty.dds", textLeft = -235, textRight = 235, textTop = -255, textBottom = 370, ink = { 0.20, 0.12, 0.07, 1 } },
-    { key = "wanted",     label = "Wanted, Black Hand (a few words)", medium = 5, page = "page_wanted.dds", textLeft = -285, textRight = -40, textTop = 215, ink = { 0.42, 0.03, 0.03, 1 } },
-    { key = "mora",       label = "Apocrypha page",          medium = 5, page = "page_mora.dds", textTop = -370, ink = { 0.08, 0.16, 0.11, 1 } },
-    { key = "mora2",      label = "Apocrypha page, inked",   medium = 5, page = "page_mora2.dds", textTop = -370, ink = { 0.08, 0.16, 0.11, 1 } },
+    { key = "bounty",     label = "Bounty notice",           medium = 5, page = "page_bounty.dds", textLeft = -235, textRight = 235, textTop = -255, textBottom = 370, ink = { 0.20, 0.12, 0.07, 1  },
+      spots = { tr = { x = 125, y = -345 } } },
+    { key = "wanted",     label = "Wanted, Black Hand (a few words)", medium = 5, page = "page_wanted.dds", noSpot = true, textLeft = -285, textRight = -40, textTop = 215, ink = { 0.42, 0.03, 0.03, 1 } },
+    -- Apocrypha pages: the writing stops above the tentacle / dark ooze, and no stains on the art (Dec 8 2026)
+    { key = "mora",       label = "Apocrypha page",          medium = 5, page = "page_mora.dds", noSpot = true, textTop = -370, textBottom = 0, ink = { 0.08, 0.16, 0.11, 1 } },
+    { key = "mora2",      label = "Apocrypha page, inked",   medium = 5, page = "page_mora2.dds", noSpot = true, textTop = -370, textBottom = 60, ink = { 0.08, 0.16, 0.11, 1 } },
     { key = "doodle",     label = "Doodled notes",           medium = 5, page = "page_doodle.dds", textLeft = -165, textRight = 170, textTop = -310, ink = { 0.16, 0.13, 0.12, 1 } },
     { key = "likeme",     label = "School note",             medium = 5, page = "page_likeme.dds", textLeft = -160, textRight = 230, textTop = -230, ink = { 0.27, 0.27, 0.31, 1 } },
     { key = "likeme2",    label = "School note, reply",      medium = 5, page = "page_likeme2.dds", textLeft = -160, textRight = 230, textTop = -230, ink = { 0.27, 0.27, 0.31, 1 } },
     { key = "frost",      label = "Frosted page",            medium = 5, page = "page_frost.dds", textLeft = -175, textRight = 165, textTop = -330, ink = { 0.12, 0.18, 0.28, 1 } },
+    -- festivals of light from many traditions (Dec 8 2026, user: "All inclusive!")
+    { key = "hanukkah",   label = "Festival of Lights (Hanukkah)", medium = 5, page = "page_hanukkah.dds", textLeft = -195, textRight = 195, textTop = -245, textBottom = 350, ink = { 0.10, 0.18, 0.42, 1 } },
+    { key = "diwali",     label = "Diwali card",             medium = 5, page = "page_diwali.dds", textLeft = -200, textRight = 200, textTop = -320, textBottom = 330, ink = { 0.42, 0.07, 0.16, 1 }, titleInk = { 0.80, 0.18, 0.42, 1 } },
+    { key = "kwanzaa",    label = "Kwanzaa card",            medium = 5, page = "page_kwanzaa.dds", textLeft = -195, textRight = 195, textTop = -250, textBottom = 360, ink = { 0.20, 0.12, 0.07, 1 }, titleInk = { 0.62, 0.10, 0.10, 1 } },
+    { key = "lunar",      label = "Lunar New Year card",     medium = 5, page = "page_lunar.dds", textLeft = -195, textRight = 195, textTop = -300, textBottom = 390, ink = { 0.42, 0.06, 0.06, 1 }, titleInk = { 0.72, 0.48, 0.08, 1 } },
+    { key = "dragonguard", label = "Dragonguard banner",    medium = 5, page = "page_dragonguard.dds", textLeft = -200, textRight = 200, textTop = -165, textBottom = 315, ink = { 0.84, 0.68, 0.33, 1 } },   -- our own drawing (Dec 8 2026)
+    { key = "summerset",  label = "Summerset gryphon paper", medium = 5, page = "page_summerset.dds", textLeft = -205, textRight = 205, textTop = -230, textBottom = 405, ink = { 0.30, 0.22, 0.10, 1 }, titleInk = { 0.62, 0.44, 0.12, 1 } },   -- our own drawing (Dec 8 2026)
     { key = "holly",      label = "Holly card",              medium = 5, page = "page_holly.dds", textLeft = -185, textRight = 185, textTop = -330, ink = { 0.22, 0.10, 0.08, 1 } },
+    -- a blank wish list for your own list (user, Dec 8 2026): the same ruled paper and tree, no printed items
+    { key = "wishlist2",  label = "Wish list, blank",        medium = 5, page = "page_wishlist_blank.dds", textLeft = -195, textRight = 215, textTop = -390, textBottom = 225, ink = { 0.27, 0.27, 0.31, 1 }, titleInk = { 0.78, 0.12, 0.14, 1 } },
     { key = "wishlist",   label = "Wish list",               medium = 5, page = "page_wishlist.dds", textLeft = -190, textRight = 220, textTop = 170, ink = { 0.27, 0.27, 0.31, 1 } },
     { key = "gifttag",    label = "Gift tag",                medium = 5, page = "page_gifttag.dds", textLeft = -185, textRight = 185, textTop = -70, ink = { 0.25, 0.15, 0.08, 1 } },
     { key = "recipe",     label = "Recipe card",             medium = 5, page = "page_recipe.dds", textTop = -350, ink = { 0.20, 0.14, 0.12, 1 } },
@@ -117,7 +129,7 @@ HE.OVERLAYS = {
     { key = "none", label = "None" },
     { key = "clawsblood", label = "Claw marks, bloody", tex = "clawsblood.dds" },
     { key = "clawmarks", label = "Claw marks", tex = "clawmarks.dds" },
-    { key = "bloodsplatter", label = "Blood splatter", tex = "bloodsplatter.dds" },
+    { key = "bloodsplatter", label = "Blood splatter", tex = "bloodsplatter.dds", top = true },
     { key = "bloodsplat", label = "Blood splatter, no drips", tex = "bloodsplatter_nodrips.dds" },
     { key = "bloodpage", label = "Blood, drips from the top", tex = "blood_page.dds", full = true },
     { key = "blackhand", label = "Black handprint", tex = "blackhand.dds" },
@@ -125,20 +137,23 @@ HE.OVERLAYS = {
     { key = "blackhandfaded", label = "Faded handprint", tex = "blackhand_blood_faded.dds" },
     { key = "thumbprints", label = "Thumbprints", tex = "thumbprints.dds" },
     { key = "inkspatter", label = "Ink spatter", tex = "inkspatter.dds" },
-    { key = "inkspatter2", label = "Ink blots", tex = "inkspatter2.dds" },
+    { key = "inkspatter2", label = "Ink blots", tex = "inkspatter2_tall.dds", full = true },
     { key = "ichor", label = "Green ichor", tex = "ichor.dds" },
-    { key = "waterstain", label = "Water stain", tex = "waterstain.dds" },
-    { key = "grime", label = "Grime", tex = "grime.dds" },
+    { key = "waterstain", label = "Water stain", tex = "waterstain_tall.dds", full = true },
+    { key = "grime", label = "Grime", tex = "grime_tall.dds", full = true },
     { key = "soot", label = "Soot", tex = "soot.dds", full = true },
-    { key = "burned", label = "Burned edges", tex = "burned.dds", full = true },
+    { key = "burned", label = "Burned edges", tex = "burned.dds", full = true, gameTex = "burned_soft.dds" },   -- soft: no dark box around the game's torn sheets (Dec 8 2026)
     { key = "crumpled", label = "Crumpled", tex = "crumpled.dds", full = true },
     { key = "crumpled2", label = "Crumpled, badly", tex = "crumpled2.dds", full = true },
-    { key = "sciencenotes", label = "Margin sketches", tex = "sciencenotes.dds" },
-    { key = "sciencenotes2", label = "Margin diagrams", tex = "sciencenotes2.dds" },
-    { key = "gradeaplus", label = "Grade: A+", tex = "grade_aplus.dds" },
-    { key = "gradedminus", label = "Grade: D-", tex = "grade_dminus.dds" },
-    { key = "gradef", label = "Grade: F", tex = "grade_f.dds" },
-    { key = "rejection", label = "Editor's rejection", tex = "editor_rejection.dds" },
+    { key = "mold", label = "Mold", tex = "mold.dds", full = true },   -- creeping in from the edges, with a few colonies (Dec 8 2026)
+    -- margin sketches fill the whole paper, so the sketches sit in its margins (a tall version of the art;
+    -- as a 440 square in the middle they sat under the writing on Scrap: user, Dec 8 2026)
+    { key = "sciencenotes", label = "Margin sketches", tex = "sciencenotes_tall.dds", full = true },
+    { key = "sciencenotes2", label = "Margin diagrams", tex = "sciencenotes2_tall.dds", full = true },
+    { key = "gradeaplus", label = "Grade: A+", tex = "grade_aplus_tall.dds", full = true },
+    { key = "gradedminus", label = "Grade: D-", tex = "grade_dminus_tall.dds", full = true },
+    { key = "gradef", label = "Grade: F", tex = "grade_f_tall.dds", full = true },
+    { key = "rejection", label = "Editor's rejection", tex = "editor_rejection_tall.dds", full = true },
     { key = "danger", label = "Stamp: DANGER", tex = "stamp_danger.dds" },
     { key = "heresy", label = "Stamp: HERESY", tex = "stamp_heresy.dds" },
     { key = "pending", label = "Stamp: PENDING", tex = "stamp_pending.dds" },
@@ -172,6 +187,8 @@ HE.SEALS = {
     { key = "pact",      label = "Ebonheart Pact",      tex = "seal_pact.dds",      emblem = "pact",      wax = { 0.60, 0.10, 0.05 } },
     { key = "mages",     label = "Mages Guild",         tex = "seal_mages.dds",     emblem = "mages",     wax = { 0.36, 0.20, 0.60 }, emblemGlow = { 0.45, 0.80, 1.00 } },
     { key = "fighters",  label = "Fighters Guild",      tex = "seal_fighters.dds",  emblem = "fighters",  wax = { 0.58, 0.30, 0.12 } },
+    { key = "dragonguard", label = "Dragonguard", tex = "seal_dragonguard.dds" },     -- our own drawing, gold on blue-black wax
+    { key = "summerset", label = "Summerset gryphon", tex = "seal_summerset.dds" },     -- our own drawing, gold wax
     { key = "undaunted", label = "Undaunted",           tex = "seal_undaunted.dds", emblem = "undaunted", wax = { 0.17, 0.18, 0.20 }, emblemInk = { 0.78, 0.78, 0.80 } },
 }
 
@@ -231,7 +248,7 @@ HE.STORY_RATINGS = {
 }
 HE.CHOICE_LISTS = {
     paper = HE.PAPERS, voice = HE.VOICES, size = HE.SIZES, ink = HE.INKS,
-    overlay = HE.OVERLAYS, spot = HE.SPOTS, seal = HE.SEALS, corner = HE.CORNERS, storyRating = HE.STORY_RATINGS,
+    overlay = HE.OVERLAYS, overlay2 = HE.OVERLAYS, spot = HE.SPOTS, seal = HE.SEALS, corner = HE.CORNERS, storyRating = HE.STORY_RATINGS,
 }
 -- the AO3 work number from a pasted link (or a bare number); nil if it isn't an AO3 work
 function HE.StoryId(text)
@@ -258,6 +275,24 @@ end
 -- measured from the pictures' see-through edges. Whole-page overlays (burned, soot, crumpled, blood) are
 -- fitted to this, not to the full picture frame (user, Dec 6: Burned edges hung past the Warning notice).
 -- Pages missing here run edge to edge.
+-- Pages with rolled ends: whole-page overlays (burns, mold...) stop at the roll lines, so they look tucked
+-- under the rolls instead of drawn over them (user, Dec 8 2026). Measured from the pictures' roll lines.
+HE.PAGE_BODY = {
+    ["page_rolled.dds"] = { 0.086, 0.095, 0.914, 0.905 },
+    ["page_rolled2.dds"] = { 0.086, 0.095, 0.914, 0.912 },
+    ["page_scroll.dds"] = { 0.084, 0.146, 0.930, 0.860 },
+    ["page_scroll2.dds"] = { 0.084, 0.146, 0.930, 0.860 },
+    ["page_hide.dds"] = { 0.041, 0.067, 0.988, 0.949 },     -- the hide itself, without the pegs and cords
+    -- notices with tear-off tabs (one already torn away): stop above the tabs so the gap stays clear (Dec 8 2026)
+    ["page_forsale.dds"] = { 0.082, 0.033, 0.918, 0.833 },
+    ["page_found.dds"] = { 0.082, 0.034, 0.918, 0.833 },
+    ["page_helpwanted.dds"] = { 0.082, 0.033, 0.918, 0.833 },
+    ["page_lost.dds"] = { 0.082, 0.034, 0.920, 0.833 },
+    -- torn-off bottoms
+    ["page_wanted.dds"] = { 0.118, 0.066, 0.940, 0.842 },
+    ["page_bounty.dds"] = { 0.049, 0.024, 0.992, 0.912 },
+}
+
 HE.PAGE_BOUNDS = {
     ["page_bounty.dds"] = { 0.049, 0.024, 0.992, 0.975 },
     ["page_brass.dds"] = { 0.080, 0.031, 0.920, 0.969 },
@@ -300,12 +335,19 @@ HE.PAGE_BOUNDS = {
     ["page_warning.dds"] = { 0.080, 0.034, 0.918, 0.966 },
     ["page_will.dds"] = { 0.139, 0.037, 0.865, 0.969 },
     ["page_wishlist.dds"] = { 0.082, 0.034, 0.918, 0.967 },
+    ["page_wishlist_blank.dds"] = { 0.082, 0.034, 0.918, 0.967 },
+    ["page_hanukkah.dds"] = { 0.055, 0.027, 0.945, 0.973 },
+    ["page_diwali.dds"] = { 0.055, 0.027, 0.949, 0.973 },
+    ["page_kwanzaa.dds"] = { 0.055, 0.027, 0.945, 0.973 },
+    ["page_lunar.dds"] = { 0.055, 0.027, 0.945, 0.973 },
+    ["page_dragonguard.dds"] = { 0.094, 0.027, 0.906, 0.973 },
+    ["page_summerset.dds"] = { 0.055, 0.027, 0.945, 0.973 },
 }
 
 -- a blank paper with sensible starting choices
 function HE.NewSpec()
     return { title = "", body = "", paper = "folded", voice = "fell", size = "m", ink = "page",
-             overlay = "none", spot = "c", seal = "none", corner = "bottomright", glow = "gold" }
+             overlay = "none", overlay2 = "none", spot = "c", seal = "none", corner = "bottomright", glow = "gold" }
 end
 
 -- Turn a saved paper (keys) into what the reader and the glow need.
@@ -321,8 +363,8 @@ function HE.Compose(spec)
     local W = find(HE.SEALS, spec.seal)
     local d = {
         title = spec.title or "", body = spec.body or "",
-        medium = P.medium, page = P.page, tint = P.tint, textLeft = P.textLeft, textRight = P.textRight, textTop = P.textTop, textBottom = P.textBottom,
-        ink = (I.c or P.ink), glow = spec.glow, glowMode = spec.glowMode, illum = P.illum,
+        medium = P.medium, page = P.page, tint = P.tint, textLeft = P.textLeft, textRight = P.textRight, textTop = P.textTop, textBottom = P.textBottom, titleBox = P.titleBox,
+        ink = (I.c or P.ink), titleInk = (not I.c) and P.titleInk or nil, glow = spec.glow, glowMode = spec.glowMode, illum = P.illum,
         guild = tonumber(spec.guild), guildName = spec.guildName,   -- "Apply to join" (Dec 6 2026)
         story = spec.story, storyRating = spec.storyRating or "n",
     }
@@ -333,40 +375,81 @@ function HE.Compose(spec)
         d.pageScale, d.pageY = sc, oy
         d.textLeft, d.textRight = (d.textLeft or -215) * sc, (d.textRight or 215) * sc
         d.textTop, d.textBottom = (d.textTop or -400) * sc + oy, (d.textBottom or 400) * sc + oy
+        if d.titleBox then   -- a printed title space (e.g. above the brass plate's rule): same scaling
+            local T = d.titleBox
+            d.titleBox = { left = T.left * sc, right = T.right * sc, top = T.top * sc + oy, bottom = T.bottom * sc + oy }
+        end
     end
     if V.t then
         d.titleFont, d.titleSize = V.t, zo_round(V.ts * Z.f)
         d.bodyFont, d.bodySize = V.b, zo_round(V.bs * Z.f)
-        if V.runes and d.title ~= "" then d.title = HE.Runes(d.title) end
+        if V.runes and d.title ~= "" then
+            -- (user, Dec 8 17:29) the plain words under the runes, a softer colour, so visitors can read the title
+            local plain = d.title
+            d.title = HE.Runes(d.title)
+            local ink = d.ink or { 0.2, 0.2, 0.2, 1 }
+            local light = (ink[1] + ink[2] + ink[3]) / 3 > 0.5
+            if d.illum then d.body = plain .. "\n\n" .. (d.body or "")   -- the big first letter can't be a colour code
+            else d.body = "|c" .. (light and "B8A888" or "7A6A55") .. plain .. "|r\n\n" .. (d.body or "") end
+        end
         if V.paint and d.title ~= "" then d.title = HE.Paint(d.title) end
     end
     -- the paper's own rectangle on screen (centre x/y, width, height), from the measured bounds
-    local px, py, pw, ph
+    local px, py, pw, ph, body
     if d.pageScale then
         local sc = d.pageScale
         local B = HE.PAGE_BOUNDS[P.page] or { 0, 0, 1, 1 }
         local fw, fh = (B.wide and 1024 or 640) * sc, 1024 * sc
         pw, ph = (B[3] - B[1]) * fw, (B[4] - B[2]) * fh
         px, py = ((B[1] + B[3]) / 2 - 0.5) * fw, ((B[2] + B[4]) / 2 - 0.5) * fh + (d.pageY or 0)
+        local Y = HE.PAGE_BODY[P.page]
+        if Y then
+            body = { (Y[3] - Y[1]) * fw, (Y[4] - Y[2]) * fh, ((Y[1] + Y[3]) / 2 - 0.5) * fw, ((Y[2] + Y[4]) / 2 - 0.5) * fh + (d.pageY or 0) }
+        end
+    elseif not P.page and HE.GAME_PAPER_INSET and HE.GAME_PAPER_INSET[P.medium] then
+        -- the game's own paper (Scrap...): its sheet inside the game's 1024 x 1024 picture (Reader.lua), so spot
+        -- overlays like stamps and grades stay on the sheet too (Dec 8 2026)
+        local M = HE.GAME_PAPER_INSET[P.medium]
+        pw, ph = 1024 * (1 - M[1] - M[3]), 1024 * (1 - M[2] - M[4])
+        px, py = 512 * (M[1] - M[3]), 512 * (M[2] - M[4])
     end
-    if O.tex and O.full then      -- whole-page overlays (drips hang from the paper's top edge, splat in a corner): fill the paper exactly
-        d.overlayFull = true
-        if pw then
-            d.overlay, d.overlayW, d.overlayH, d.x, d.y = O.tex, pw, ph, px, py
+    -- place one overlay: whole-page ones fill the paper exactly; spot ones sit ON the paper, sized to it and
+    -- pulled in from the edges (user, Dec 6: they spilled past the page); drips always hang from the top
+    local function place(O, sx, sy, free)
+        if not O.tex then return nil end
+        if P.noSpot and not O.full then return nil end    -- posters with their own big picture: edge effects only
+        local o = { tex = ((not P.page or P.softBurn) and O.gameTex) or O.tex }   -- odd-shaped papers: no dark box
+        if O.full then
+            o.full = true
+            if body then o.w, o.h, o.x, o.y = body[1], body[2], body[3], body[4]
+            elseif pw then o.w, o.h, o.x, o.y = pw, ph, px, py
+            else o.w, o.h, o.x, o.y = 640, 1024, 0, 0 end
         else
-            d.overlay, d.overlayW, d.overlayH, d.x, d.y = O.tex, 640, 1024, 0, 0
+            o.w, o.h, o.x, o.y = 440, 440, sx, sy
+            if pw then
+                local sc = d.pageScale or 1
+                local size = math.min(400 * sc, pw * 0.8)
+                local hw, hh = math.max(0, pw / 2 - size / 2), math.max(0, ph / 2 - size / 2)
+                o.w, o.h = size, size
+                o.x = px + math.max(-hw, math.min(hw, sx * sc))
+                o.y = py + math.max(-hh, math.min(hh, sy * sc))
+                if O.top then o.y = py - ph / 2 + size / 2 end      -- (Dec 8 2026)
+                if free then o.x, o.y = sx * sc, sy * sc + (d.pageY or 0) end   -- the paper's own spot for this corner
+            end
         end
-    elseif O.tex then
-        d.overlay, d.size, d.x, d.y = O.tex, 440, S.x, S.y
-        if pw then              -- on our own pages, keep a spot overlay ON the paper: sized to it, and pulled in
-            local sc = d.pageScale  -- from the edges so it never hangs off the side (user, Dec 6: they spilled past the page)
-            local size = math.min(400 * sc, pw * 0.8)
-            local hw, hh = math.max(0, pw / 2 - size / 2), math.max(0, ph / 2 - size / 2)
-            d.size = size
-            d.x = px + math.max(-hw, math.min(hw, S.x * sc))
-            d.y = py + math.max(-hh, math.min(hh, S.y * sc))
-        end
+        return o
     end
+    -- a paper can move a spot to where its own picture has room (bounty: "Top right" stamps the WANTED header,
+    -- not the writing; user, Dec 8 18:05)
+    local own = P.spots and P.spots[S.key]
+    local o1 = own and place(O, own.x, own.y, true) or place(O, S.x, S.y)
+    if o1 then
+        d.overlay, d.overlayW, d.overlayH, d.size, d.x, d.y = o1.tex, o1.w, o1.h, o1.w, o1.x, o1.y
+        d.overlayFull = o1.full
+    end
+    -- a second overlay stacked on top (Dec 8 2026); a spot one goes to the opposite spot so the two don't pile up
+    local O2 = spec.overlay2 and spec.overlay2 ~= "none" and find(HE.OVERLAYS, spec.overlay2)
+    if O2 and O2.tex then d.overlay2 = place(O2, -S.x, -S.y) end
     if W.tex then d.seal, d.sealCorner, d.sealEmblem, d.sealWax, d.sealEmblemInk, d.sealEmblemGlow, d.sealEmblemEdge = W.tex, spec.corner or "bottomright", W.emblem, W.wax, W.emblemInk, W.emblemGlow, W.emblemEdge end
     return d
 end

@@ -229,11 +229,132 @@ function GoneUtils.EndFigures(gathering)
     return figures
 end
 
+-- ---------------------------------------------------------------- the window a listing went in (gsl-scansview)
+-- James, 2026-12-08, of a listing he had last seen 12 hours before and then found sold: "the history for it on the sale
+-- said that it had happened 51 minutes ago. I don't know how we would have known that or determined that, because the
+-- last time I had seen it was 12 hours ago ... I'm not a member of that guild." All a gone record knows is that the
+-- listing went between the two looks: its `windowHours` (the hours between them) before the hour it was found gone in
+-- (its time, the start of that hour). So every surface that says when one went says that window, from the record's own
+-- figures; a purchase of his (kind bought) and his guilds' sales, whose moments are known, read as before.
+
+-- The ends are the record's own bounds, never narrower than what it knows (review R2, S2): its time is the start of
+-- the hour it was found gone in, so it was found up to an hour later (the near end is an hour nearer, never under
+-- now); a whole scan's window is rounded up to the hour (GoneUtils.Compare), a search's down (GoneActions' Went), so a
+-- search's far end is an hour further; the near end is said rounded down and the far end rounded up.
+
+---@param seconds number
+---@return integer|nil the figure of QueryUtils.Span's words (rounded down); nil for "just now"
+---@return string|nil its unit, "min", "h" or "d"
+local function SpanParts(seconds)
+    local figure, unit = string.match(QueryUtils.Span(seconds), "^(%d+)(%a+)$")
+    return tonumber(figure), unit
+end
+
+---@param seconds number
+---@return integer the figure in Span's unit for that length, rounded up
+---@return string the unit, "min", "h" or "d"
+local function SpanUp(seconds)
+    if seconds <= 3600 then
+        return math.max(1, math.ceil(seconds / 60)), "m"
+    elseif seconds <= 2 * 86400 then
+        return math.ceil(seconds / 3600), "h"
+    end
+    return math.ceil(seconds / 86400), "d"
+end
+
+---@param goneAt integer the record's time: the start of the hour it was found gone in, seconds since 1970
+---@param windowHours number the record's hours between the two looks
+---@param bySearch boolean|nil a search found it gone (its window rounded down)
+---@param now integer
+---@return number near how long ago it went, at the least (seconds)
+---@return number far how long ago it went, at the most (seconds)
+local function Ends(goneAt, windowHours, bySearch, now)
+    local near = math.max(0, now - goneAt - 3600)
+    local far = math.max(0, now - goneAt) + (math.max(1, windowHours or 0) + (bySearch and 1 or 0)) * 3600
+    return near, far
+end
+
+---One end of a window as a cell says it: the figure and its unit's letter together, "2m", "5h", "9d", "3w". Days are
+---said as weeks from two weeks on, and where they are whole weeks ("1w"); the near end's weeks rounded down, the far
+---end's up, as the ends themselves are.
+---@param figure integer
+---@param unit string "min", "h" or "d" (SpanParts', SpanUp's)
+---@param up boolean the far end: weeks rounded up
+---@return string
+local function EndOf(figure, unit, up)
+    if unit == "d" and figure > 0 and (figure >= 14 or figure % 7 == 0) then
+        return string.format("%dw", up and math.ceil(figure / 7) or math.floor(figure / 7))
+    end
+    return string.format("%d%s", figure, unit)
+end
+
+---Two ends as a cell says them, each with its own unit and no space: "2m-5h", "2h-15h", "47h-4d", "2d-1w"; a near end
+---under a minute is "0m". James, 2026-12-08 about 17:45: "I like the idea of having a range, but it should use a
+---consistent format like 2m-5h or 2d-1w, dont need spaces or typed out words". (Through 0.54.4: "2-15 h",
+---"51 min-13 h", the unit said once where both ends shared it.)
+---@param near number seconds
+---@param far number seconds
+---@return string
+local function CellOf(near, far)
+    local lo, loUnit = SpanParts(near)
+    local hi, hiUnit = SpanUp(far)
+    return EndOf(lo or 0, loUnit or "m", false) .. "-" .. EndOf(hi, hiUnit, true)
+end
+
+---The window in words, for the words beside a row: "between 2 h and 15 h ago"; "in the last 13 h" where it may have
+---gone up to now.
+---@param goneAt integer when it was found gone (the start of that hour), seconds since 1970
+---@param windowHours number the hours between the two looks
+---@param now integer
+---@param bySearch boolean|nil a search found it gone
+---@return string
+function GoneUtils.WindowWords(goneAt, windowHours, now, bySearch)
+    local near, far = Ends(goneAt, windowHours, bySearch, now)
+    local hi, hiUnit = SpanUp(far)
+    if not SpanParts(near) then
+        return string.format("in the last %d%s", hi, hiUnit)
+    end
+    return string.format("between %s and %d%s ago", QueryUtils.Span(near), hi, hiUnit)
+end
+
+---The window in a table's cell: "0m-13h", "2h-15h", "47h-4d" (CellOf).
+---@param goneAt integer
+---@param windowHours number
+---@param now integer
+---@param bySearch boolean|nil
+---@return string
+function GoneUtils.WindowCell(goneAt, windowHours, now, bySearch)
+    return CellOf(Ends(goneAt, windowHours, bySearch, now))
+end
+
+---When an item's Sales page says a row went (Finder.GoneSales' rows): a listing found gone, its window; a folded line
+---of goings, its span; nil for his own purchase and for his guilds' sales, whose moments are known and read as before.
+---@param sale table a row of the Sales page
+---@param now integer
+---@return string|nil
+function GoneUtils.WhenCell(sale, now)
+    if not sale.gone then
+        return nil
+    end
+    if sale.line then
+        -- (A folded line's span is its own: from and to, no hour of finding to allow for.)
+        local to = math.min(sale.to or now, now)
+        return CellOf(math.max(0, now - to), math.max(0, now - math.min(sale.from or to, to)))
+    end
+    local bought, _cheaperStayed, _reposted, bySearch = GoneUtils.ReadKind(sale.gone)
+    if bought then
+        return nil      -- (his own purchase, at its moment)
+    end
+    return GoneUtils.WindowCell(sale[4] or now, sale.windowHours or 0, now, bySearch)
+end
+
 ---What is known of a listing that went, for the words beside its row.
 ---@param row table { gone: integer KIND, windowHours: integer, leftHours: integer }
 ---@param traderName string
+---@param now integer
 ---@return string
-function GoneUtils.RowWords(row, traderName)
+function GoneUtils.RowWords(row, traderName, now)
+    now = now or GetTimeStamp()     -- (the release gate's N3: its one caller passes it; a call without it does not throw)
     if row.line then
         -- A line of what went of the item in a day or a week (folded: the single listings are not kept).
         local lines = { GSL.Fmt("Folded into one line, %s (a %s): %d listing(s) of it went at traders of other guilds than yours; %d of them likely sold.", tostring(traderName),
@@ -251,7 +372,9 @@ function GoneUtils.RowWords(row, traderName)
     local lines = {
         string.format("A listing at %s that %s no longer found, with %s to run: sold or taken down. The game does not say which.", traderName,
             bySearch and "a search" or "the next scan", QueryUtils.Left((row.leftHours or 0) * 3600)),      -- (gsl-close, 2026-12-07: the one writer of time left, "12 d left"; "12 days left" through 0.40.0)
-        string.format("It went within %d h (the time between the two looks).", math.max(1, row.windowHours or 0)),
+        -- (The window it went in, never a moment: GoneUtils.WindowWords. Through 0.54.1 "It went within 12 h", beside a
+        -- Sold cell of the found-gone hour's start alone.)
+        string.format("It went %s (between the two looks).", GoneUtils.WindowWords(row[4] or 0, row.windowHours or 0, now, bySearch)),
     }
     if reposted then
         lines[#lines + 1] = "Its seller has the item up in a new listing: likely taken down and priced anew."
@@ -260,7 +383,7 @@ function GoneUtils.RowWords(row, traderName)
         lines[#lines + 1] = "A cheaper listing of the item stayed: a buyer takes the cheapest first."
     end
     -- (From 0.31.0 the ones that probably sold count: GoneUtils.LikelySale.)
-    lines[#lines + 1] = (reposted or cheaperStayed) and "Not counted in the Fair Price." or GSL.Fmt("Counts toward the Fair Price where %d or more like it went in %d days: the middle of what they went for.", GoneUtils.MIN_SALES, GoneUtils.SALE_DAYS)
+    lines[#lines + 1] = (reposted or cheaperStayed) and "Not counted in the Fair Price." or GSL.Fmt("Counts toward the Fair Price where %d or more like it went in %s: the middle of what they went for.", GoneUtils.MIN_SALES, QueryUtils.Span(GoneUtils.SALE_DAYS * 86400))
     return table.concat(lines, "\n")
 end
 
@@ -575,6 +698,12 @@ function GoneUtils.Compare(old, new, placeOf)
     -- First pass: every earlier listing finds itself in the later scan (same item, stack, price,
     -- seller and end), has run out, or is left over.
     local oldKeys, sellerMap = {}, {}
+    -- A scan topped up by a scan stopped early (ScanActions' TopUp; `topAt`) holds listings put up after it was read: they
+    -- were not there before, so they are left out of it here, and the later scan has them new, as it would without the
+    -- top-up: the comparison and the trader's traffic are a whole scan's alone (gsl-topup's rule 4; its review, R1). Put up
+    -- after: `end - DURATION_S` past the scan's beginning, the test a scan's new listings are told by (ScanActions' TakePage).
+    local addedAfter = type(old.topAt) == "number" and (old.t0 or old.at) or nil
+    local duration = GSL.ListedUtils.DURATION_S
     local left = {}             -- the leftovers: key, stack, price, end, seller (the later scan's place), the earlier scan's item, six a listing
     local cheapest = {}         -- key -> the lowest price for one among the listings that stayed
     local before, stayed, lapsed, drift = 0, 0, 0, 0
@@ -585,7 +714,7 @@ function GoneUtils.Compare(old, new, placeOf)
                 key = KeyOfItem(oldItems[item] or "") or false
                 oldKeys[item] = key
             end
-            if not key or stack < 1 then
+            if not key or stack < 1 or (addedAfter and ending - duration > addedAfter) then
                 return
             end
             before = before + 1
@@ -933,9 +1062,9 @@ end
 ---@return string "5 h", "3 d"
 local function Span(hours)
     if hours < 48 then
-        return string.format("%d h", hours)
+        return string.format("%dh", hours)
     end
-    return string.format("%d d", math.floor(hours / 24 + 0.5))
+    return string.format("%dd", math.floor(hours / 24 + 0.5))
 end
 
 ---A comparison in words, for the scan's end and the scans' table.
@@ -1049,14 +1178,15 @@ end
 ---@return integer bytes
 ---@return integer lines
 function GoneUtils.LinesBytes(lines)
-    local bytes, count = 2 * 64, 0
+    local bytes, count, strings = 2 * 64, 0, 0
     GoneUtils.EachSpan(lines, function(_span, _number, blocks)
         bytes = bytes + StoreUtils.BytesOf(blocks) + 64 + 16
+        strings = strings + #blocks
         for _, block in ipairs(blocks) do
             count = count + floor(#block / GoneUtils.LINE_SIZE)
         end
     end)
-    return bytes, count
+    return bytes, count, strings
 end
 
 ---The middle of prices each held so many times (a line's middle as often as it had likely sales):
@@ -1615,3 +1745,8 @@ function GoneUtils.RunningWords(running, why, list)
 end
 
 GSL.GoneUtils = GoneUtils
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("GoneUtils")
+end

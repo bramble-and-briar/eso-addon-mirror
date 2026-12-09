@@ -2,20 +2,8 @@
 local CompassPins = LoreLibrary.ProximityPinSet:Subclass()
 LoreLibrary:RegisterModule("compassPins", CompassPins)
 
---[[
-Compass pins for books near the player: acquires/releases a surface on its
-pin type's CT_TEXTURECOMPOSITE for every undiscovered book within
-compassPinsDistance (see ProximityPinSet for the shared acquire/release/
-distance-scan lifecycle).
-
-Drawn via one CT_TEXTURECOMPOSITE per pin type (same approach as the 2D map
-pins in MapPinController.lua), since composites are far cheaper than many
-individual texture controls. Since CT_TEXTURECOMPOSITE has no acquire/release
-API of its own, each CompassPinManager keeps a small free-list of surface
-indices to emulate one: acquiring reuses a released index (or adds a new
-surface if none is free), releasing hides the surface and returns its index
-to the free-list.
-]]--
+-- Compass pins for books within compassPinsDistance.
+-- One CT_TEXTURECOMPOSITE per pin type, with a free list of surface indices for reuse.
 
 local PARENT = COMPASS.container
 local pi = math.pi
@@ -25,9 +13,7 @@ local zo_abs = zo_abs
 local FOV = pi * 0.6
 local SPAWN_INTERVAL_MS = 3000
 
------------------------------------------------------------
--- CompassPinManager: one CT_TEXTURECOMPOSITE per pin type
------------------------------------------------------------
+-- one composite per pin type
 
 local CompassPinManager = ZO_Object:Subclass()
 
@@ -43,10 +29,7 @@ function CompassPinManager:Initialize(layout)
 	composite:SetPixelRoundingEnabled(false)
 	composite:SetTexture(layout.texture)
 	composite:SetDimensions(layout.size, layout.size)
-	-- MARKER's layout.level (see Main/PinTypes.lua) is set higher than
-	-- LOREBOOK/EIDETICBOOK's, so the tracked-book compass pin draws above the
-	-- ambient ones when they'd otherwise overlap (same reasoning as
-	-- WorldPins:AcquireNode's SetDrawLevel call)
+	-- the higher level of MARKER draws the tracked book on top
 	composite:SetDrawLevel(layout.level)
 	self.composite = composite
 
@@ -59,7 +42,7 @@ function CompassPinManager:Initialize(layout)
 	self.freeIndices = {}
 end
 
--- acquires a surface index from the free-list, or creates a new one
+-- reuses a free surface or adds one
 function CompassPinManager:AcquireNode()
 	local index = table.remove(self.freeIndices)
 	if not index then
@@ -69,7 +52,7 @@ function CompassPinManager:AcquireNode()
 	return index
 end
 
--- hides the surface and returns its index to the free-list
+-- hides the surface and frees its index
 function CompassPinManager:ReleaseNode(pinIndex)
 	self.composite:SetSurfaceHidden(pinIndex, true)
 	table.insert(self.freeIndices, pinIndex)
@@ -85,20 +68,18 @@ function CompassPinManager:UpdateNode(pinIndex, offsetX, alpha)
 	self.composite:SetColor(pinIndex, self.r, self.g, self.b, alpha)
 end
 
------------------------------------------------------------
-
 function CompassPins:Initialize()
 	self.pinManagers = {}
 	for _, pinTypeId in ipairs(LoreLibrary.PINTYPES) do
 		self.pinManagers[pinTypeId] = CompassPinManager:New(LoreLibrary.mapPinLayout[pinTypeId])
 	end
-	self.pinIndex = {} -- nodeId -> pinIndex within its pin type's composite
-	self.markerPinIndex = {} -- index into self.markerLocations -> pinIndex
+	self.pinIndex = {} -- nodeId to surface index
+	self.markerPinIndex = {} -- location index to surface index
 	self.markerLocations = {}
 	self.markerEnabled = LoreLibrary.settings:IsPinTypeEnabled(LoreLibrary.MARKER)
 
 	self:InitializeBase({
-		enabledSettingKey = "compassPinsEnabled",
+		system = LoreLibrary.settings.COMPASS,
 		distanceSettingKey = "compassPinsDistance",
 		spawnUpdateName = "LoreLibrary-CompassPinsSpawn",
 		tickUpdateName = "LoreLibrary-CompassPinsUpdate",
@@ -143,10 +124,7 @@ function CompassPins:ReleaseAllPins()
 	ZO_ClearTable(self.markerPinIndex)
 end
 
--- releases every currently shown tracked-book compass pin; called whenever
--- MarkerPin fires "LocationsChanged" or the MARKER filter gets disabled,
--- since a stale index left over from a previous, longer locations array
--- would otherwise never get released
+-- releases all tracked book pins, so no stale indices remain
 function CompassPins:ResetMarker()
 	local manager = self.pinManagers[LoreLibrary.MARKER]
 	for _, pinIndex in pairs(self.markerPinIndex) do
@@ -155,7 +133,7 @@ function CompassPins:ResetMarker()
 	ZO_ClearTable(self.markerPinIndex)
 end
 
--- repositions only the surfaces that are currently acquired
+-- updates the acquired surfaces
 function CompassPins:Tick()
 	local playerX, playerY, playerZ = LoreLibrary.GetPlayer3DPosition()
 	local heading = GetPlayerCameraHeading()
@@ -197,22 +175,13 @@ function CompassPins:Tick()
 	self:TickMarker(playerX, playerY, playerZ, heading, compassWidth)
 end
 
--- shows/hides/positions a compass pin for each of the tracked book's
--- locations that are in the player's current zone or its parent zone (a
--- delve/sub-zone location displayed while standing in its parent open-world
--- zone - see Pins/MarkerPin.lua and Data:GetBookLocations' own use of
--- GetParentZoneId for the same "sub-zone shown on the parent map" idea).
--- Unlike the ambient book pins above, not gated by compassPinsEnabled/
--- compassPinsDistance - an explicitly tracked book always shows on the
--- compass (subject to the pin type's own filter toggle), faded only by
--- facing (behind-you clipping), not by distance.
+-- Tracked book pins for locations in the player's zone or its sub zones.
+-- Not limited by distance or the compass mode.
 function CompassPins:TickMarker(playerX, playerY, playerZ, heading, compassWidth)
 	if not self.markerEnabled or #self.markerLocations == 0 then return end
 
 	local manager = self.pinManagers[LoreLibrary.MARKER]
 	local playerZoneId = LoreLibrary.GetPlayerZoneId()
-	-- used only by the "parent zone" branch below, but computed once here
-	-- rather than per-location, since it's the same for all of them
 	local playerNormX, playerNormY = GetNormalizedWorldPosition(playerZoneId, playerX * 100, playerZ * 100, playerY * 100)
 
 	for locationIndex, location in pairs(self.markerLocations) do
@@ -228,19 +197,11 @@ function CompassPins:TickMarker(playerX, playerY, playerZ, heading, compassWidth
 
 			local dx, dy
 			if sameZone then
-				-- player and location share a coordinate space - compare
-				-- raw world positions directly
+				-- same coordinate space
 				dx = playerX - location.worldX
 				dy = playerY - location.worldY
 			else
-				-- location.worldX/Y/Z are expressed in the delve's own
-				-- coordinate space, which isn't comparable to the player's
-				-- raw world position while standing in the parent zone (see
-				-- MarkerPin.lua's GetLocalByNode for the same issue on the 2D
-				-- map). Project both onto the currently viewed map's
-				-- normalized space instead, where they ARE comparable, and
-				-- use that delta for bearing (only the direction matters
-				-- here, not the absolute normalized-space "distance").
+				-- sub zone coordinates differ, so compare in normalized map space. Only the direction matters.
 				local locationNormX, locationNormY = GetNormalizedWorldPosition(location.zoneId, location.worldX * 100, location.worldZ * 100, location.worldY * 100)
 				dx = playerNormX - locationNormX
 				dy = playerNormY - locationNormY

@@ -585,7 +585,7 @@ Pr.LIST = {
                 name = L("Bosses"),
                 trigger = { type = "resource", unit = "boss", powerType = "health" },
                 display = { type = "bars", width = 260, height = 22, labelFormat = "{unit}", colorMode = "solid",
-                            colorSolid = { 0.65, 0.18, 0.18, 1 }, sort = "unit" },
+                            colorSolid = { 0.65, 0.18, 0.18, 1 }, sort = "unit", invulnerableOn = true },
             } }
         end,
     },

@@ -13,13 +13,13 @@ QOL.walkSwitches = {}
 QOL.GROUPS = {
     { name = "Combat", "Both bars", "Combat log", "Crux on skills", "Stack tracker", "Who pulled" },
     { name = "Gear and bags", "Armory style", "Bind for the Set Collection", "Deconstruct select all", "Lock what I'm wearing", "Locked item confirmation", "Open all and Fillet all" },
-    { name = "Groups and dungeons", "Chest and heavy sack callout", "Dungeon Finder A to Z", "Group @names", "Large group notification", "Leave group notification", "Pets and companions away", "Queue alert", "Travel to group leader" },
+    { name = "Groups and dungeons", "Chest and heavy sack callout", "Cloudrest bar swap", "Dungeon Finder A to Z", "Group @names", "Large group notification", "Leave group notification", "Pets and companions away", "Queue alert", "Stickerbook queue", "Travel to group leader" },
     { name = "Upkeep", "Auto charge weapons", "Auto repair", "Food", "Research reminder", "Riding reminder" },
-    { name = "World and game", "Close books", "Delete mail notification", "Fishing", "Friends notification", "Hidden game settings", "Looting while sneaking", "Wayshrine confirmation" },
+    { name = "World and game", "Close books", "Delete mail notification", "Fishing", "Friends notification", "Hidden game settings", "Leads", "Looting while sneaking", "Survey maps", "Wayshrine confirmation" },
 }
 
 -- Puts the features under their group headings. What comes before the first feature stays on top;
--- a header with fixed = true (Credits) and everything after it stays at the end, under "About".
+-- a header with fixed = true and everything after it stays at the end, under "About".
 local function Grouped(options)
     local top, parts, tail = {}, {}, {}
     local current, inTail = nil, false
@@ -52,8 +52,10 @@ local function Grouped(options)
             end
         end
     end
-    out[#out + 1] = { type = "header", name = "About", group = true }
-    for _, option in ipairs(tail) do out[#out + 1] = option end
+    if #tail > 0 then   -- 2026.12.08.19: credits moved to the ESOUI page, so nothing is fixed now
+        out[#out + 1] = { type = "header", name = "About", group = true }
+        for _, option in ipairs(tail) do out[#out + 1] = option end
+    end
     return out
 end
 
@@ -214,11 +216,32 @@ function QOL.InitSettings()
           tooltip = "Takes the lock off every item this character has equipped right now. Also /qol unlock, and a key you can bind.",
           func = QOL.UnlockWorn },
 
-        { type = "header", name = "Dungeon Finder A to Z", state = On("dungeonSort", "dungeonDlcGold") },
+        { type = "header", name = "Dungeon Finder A to Z", state = On("dungeonSort", "dungeonDlcGold", "dungeonDaily") },
         Switch("dungeonSort", "Dungeons in A to Z order",
             "Puts the normal and veteran dungeon lists of the Dungeon Finder (Group menu) in A to Z order, by the game's own names, so it works in every game language. Random dungeon stays at the top. Off: the game's own order.", QOL.RefreshDungeons),
         Switch("dungeonDlcGold", "DLC dungeons in gold",
             "Shows dungeons that come with a DLC or chapter in gold, so they stand out from base game dungeons. Dungeons you can't enter yet keep the game's grey.", QOL.RefreshDungeons),
+        Switch("dungeonDaily", "Mark today's pledges",
+            "Adds \"(daily)\" after today's three Undaunted pledges in the dungeon lists, so you can see them before you pick them up. The pledges follow a fixed order, so no quest is needed. Also /qol pledges for today's and tomorrow's. English dungeon names. If another addon of yours marks today's pledges, turn that off so they don't conflict.", QOL.RefreshDungeons),
+
+        -- 2026.12.08.11: idea from Dungeon Queue 4 Stickerbook (Stickerbook.lua)
+        { type = "header", name = "Stickerbook queue", state = On("stickerQueue") },
+        { type = "description",
+          text = "A Stickerbook queue drop-down beside the filter of the Dungeon Finder's dungeon list (Specific Dungeon). Pick one or more lists and the dungeons they cover get ticked: " ..
+                 "missing set pieces (normal), missing monster helms (veteran), dungeon quests not done (normal or veteran), or today's pledges (normal or veteran). You press Join yourself. " ..
+                 "It reads the game's own Set Collection, finished quests, so new dungeons count without an update. Today's pledges come from the pledge calendar (see Mark today's pledges under Dungeon Finder A to Z)." },
+        Switch("stickerQueue", "Stickerbook queue drop-down",
+            "Shows the Stickerbook queue drop-down in the Dungeon Finder. Picking a list only ticks dungeons; it never joins the queue for you.", QOL.RefreshStickerbook),
+        { type = "description", title = "Other addons", text = "If another addon of yours ticks dungeons in the Dungeon Finder, turn that off so they don't conflict." },
+
+        -- 2026.12.08.11: idea from AdvancedLockWeaponSwap (CloudrestSwap.lua)
+        { type = "header", name = "Cloudrest bar swap", state = On("cloudrestSwap") },
+        { type = "description",
+          text = "In Cloudrest, Voltaic Overload hurts you each time you swap bars while it lasts. When it lands, swap once to your less important bar. " ..
+                 "After that one swap, the bar swap is locked until Voltaic Overload ends, so a second swap by habit can't happen. Only inside Cloudrest." },
+        Switch("cloudrestSwap", "Lock the bar swap after one swap during Voltaic Overload",
+            "Inside Cloudrest only: after your first bar swap while Voltaic Overload is on you, the swap key does nothing until it ends. The game's swap button shows it locked.", QOL.RefreshCloudrestSwap),
+        { type = "description", title = "Other addons", text = "If another addon of yours locks the bar swap, turn that off so they don't conflict." },
 
         { type = "header", name = "Combat log", state = On("logDungeons", "logTrials", "logArenas", "logEndless", "logHouses", "logBGs", "logCyrodiil", "logIC", "logMarker") },
         { type = "description",
@@ -404,7 +427,7 @@ function QOL.InitSettings()
           tooltip = "Lists in your chat window what each armory build of this character keeps (also /qol styles).",
           func = function() QOL.ShowArmoryLooks() end },
 
-        { type = "header", name = "Bind for the Set Collection", state = On("bindOnLoot") },
+        { type = "header", name = "Bind for the Set Collection", state = On("bindOnLoot", "bindAtVendor") },
         { type = "description",
           text = "Gear that binds when equipped only goes into your Set Collection once it is bound. This binds the pieces in your bag that you haven't collected yet. " ..
                  "Bound items can't be traded or sold to other players any more. Locked and stolen items are left alone, and so are items looted in a group that can still be traded, unless you turn on the switch for them below. " ..
@@ -421,16 +444,18 @@ function QOL.InitSettings()
           default = ITEM_FUNCTIONAL_QUALITY_ARTIFACT },
         Switch("bindOnLoot", "Bind when looted",
             "Binds new uncollected set pieces as they land in your bag, without asking. Only the same pieces the button would bind, and of the same piece only one.", QOL.RefreshBind),
+        Switch("bindAtVendor", "Bind when a vendor opens",
+            "Each time you open a merchant, looks through your bag and binds the uncollected set pieces the button would bind, without asking. Catches pieces that were already in your bag. They are bound while the merchant window is open.", QOL.RefreshBind),
         Switch("bindTradeable", "Also bind group loot you could still trade",
             "Dungeon and trial drops bind when you pick them up, but for 2 hours you can still trade them to the group, and they only go into your Set Collection once that time runs out. With this on, the button and \"Bind when looted\" bind them right away, so group mates can't ask you for them any more."),
 
         { type = "header", name = "Food", state = On("foodEat", "foodWarn") },
         { type = "description", title = "What it does",
           text = "Auto eat eats the same food again before its buff runs out. It finds the food in your bag that gives the buff you have, " ..
-                 "like Wizard's Wardrobe does, so there is nothing to set up. Addons can only use items outside combat, so it eats when the fight is over. " ..
+                 "so there is nothing to set up. Addons can only use items outside combat, so it eats when the fight is over. " ..
                  "It knows nearly every food and drink from the first bite, through the library LibFoodDrinkBuff." },
         Switch("foodEat", "Auto eat",
-            "When your food or drink buff has the minutes below or less left, the same food is eaten again from your bag. With no buff at all, it eats the food this character ate last. Never in combat or while dead. A chat line says what it ate, or that the food ran out. If you use Wizard's Wardrobe, turn off its own food option so only one of them eats.", QOL.RefreshFood),
+            "When your food or drink buff has the minutes below or less left, the same food is eaten again from your bag. With no buff at all, it eats the food this character ate last. Never in combat or while dead. A chat line says what it ate, or that the food ran out. If another addon of yours eats food for you, turn that off so they don't conflict.", QOL.RefreshFood),
         { type = "slider", name = "Eat again with this many minutes left",
           tooltip = "Auto eat eats again once the buff has this many minutes or less left. A bigger number means it is less likely to run out in a long fight.",
           min = 1, max = 30, step = 1,
@@ -503,7 +528,7 @@ function QOL.InitSettings()
                  "A Crown Repair Kit repairs everything you have on at once; the ordinary kits repair one piece each. Group repair kits are never used. " ..
                  "It waits while you are in combat or dead." },
         Switch("repairKits", "Auto repair with repair kits",
-            "When a piece of gear you have on drops to the durability below, it is repaired with a kit from your bag: of the ordinary kits, the cheapest one that brings it back to 100%. A chat line says what was repaired and how many kits are left. If you use Wizard's Wardrobe or PersonalAssistant, turn off their own repair-kit option so only one of them repairs.", QOL.RefreshRepair),
+            "When a piece of gear you have on drops to the durability below, it is repaired with a kit from your bag: of the ordinary kits, the cheapest one that brings it back to 100%. A chat line says what was repaired and how many kits are left. If another addon of yours repairs with kits, turn that off so they don't conflict.", QOL.RefreshRepair),
         { type = "slider", name = "Repair at this durability (%)",
           tooltip = "A piece is repaired once its durability is at or below this. Gear at 0% gives none of its armor or stats.",
           min = 1, max = 99, step = 1,
@@ -524,7 +549,7 @@ function QOL.InitSettings()
           default = "instance" },
         { type = "description", title = "At merchants", text = "Repair with gold instead of kits when you talk to a merchant." },
         Switch("repairMerchant", "Repair at merchants",
-            "When you talk to a merchant who repairs, everything you have on and everything in your bag is repaired for gold, at any durability, and a chat line says what it cost. Works with or without Auto repair. If you can't afford it, a chat line says so and nothing is repaired. If you use Wizard's Wardrobe or PersonalAssistant, turn off their merchant repair so only one of them pays.", QOL.RefreshRepair),
+            "When you talk to a merchant who repairs, everything you have on and everything in your bag is repaired for gold, at any durability, and a chat line says what it cost. Works with or without Auto repair. If you can't afford it, a chat line says so and nothing is repaired. If another addon of yours repairs at merchants, turn that off so they don't conflict.", QOL.RefreshRepair),
         { type = "description", title = "Warning", text = "A short flash and a chat line when you are out of repair kits." },
         Switch("repairWarn", "Out of kits warning",
             "When gear needs a repair and you have no kits left, or you arrive in a group dungeon, trial, arena, the Endless Archive or a battleground with no kits at all, \"Out of repair kits!\" flashes for a second with the sound below, and a chat line says so. Said once, until you have kits again or change zones. Needs Auto repair on."),
@@ -545,7 +570,7 @@ function QOL.InitSettings()
                  "To begin with it only works in instances (dungeons, trials, arenas, the Endless Archive and battlegrounds); pick Everywhere under Where to charge for everywhere else too. " ..
                  "It waits while you are in combat or dead." },
         Switch("chargeWeapons", "Auto charge weapons",
-            "When an enchanted weapon you have on (front bar or back bar) drops to the charge below, it is charged with a filled soul gem from your bag: of the ordinary ones, the smallest that fills it. A chat line says what was charged and how many soul gems are left. Works in instances only unless you pick Everywhere below. If you use Auto Recharge or PersonalAssistant, turn off their own recharge option so only one of them charges.", QOL.ChargeSwitched),
+            "When an enchanted weapon you have on (front bar or back bar) drops to the charge below, it is charged with a filled soul gem from your bag: of the ordinary ones, the smallest that fills it. A chat line says what was charged and how many soul gems are left. Works in instances only unless you pick Everywhere below. If another addon of yours charges weapons, turn that off so they don't conflict.", QOL.ChargeSwitched),
         { type = "slider", name = "Charge at this weapon charge (%)",
           tooltip = "A weapon is charged once its charge is at or below this. At 0% its enchantment does nothing.",
           min = 1, max = 99, step = 1,
@@ -660,6 +685,124 @@ function QOL.InitSettings()
             "Turns the game's Auto Loot Stolen on only while you are hidden, and off again when you are not. While this is on, leave the game's own Auto Loot Stolen to it.", QOL.RefreshStolenLoot),
         { type = "description", title = "Other addons", text = "If any other addons have this turned on, turn it off there so only one of them does it." },
 
+        -- 2026.12.08.23: Leads window (Leads.lua)
+        { type = "header", name = "Leads", state = On("leads") },
+        { type = "description",
+          text = "A window with every antiquity lead: zone, where to find the lead (from the UESP wiki, English), codex entries still missing, times dug, type, and when the leads you hold run out. " ..
+                 "Pick what to show (Can still find, Leads I hold, Never dug, Missing lore, All), one zone or all, and which types to show. " ..
+                 "Hide treasure, Hide finished lore and Hide one-time leads already dug are ticks in the window; it remembers your picks. Click a heading to sort. " ..
+                 "/qol leads or a key (Controls > Addon Keybinds) opens it." },
+        { type = "checkbox", name = "Leads window",
+          tooltip = "Lets /qol leads, the key and the button below open the window. Nothing is built until you open it. Starts turned off.",
+          getFunc = function() return QOL.SV().leads end,
+          setFunc = function(value) QOL.SV().leads = value end, default = false },
+        { type = "button", name = "Open the window", width = "half",
+          tooltip = "Opens the Leads window. /qol leads does the same.",
+          disabled = function() return not QOL.SV().leads end,
+          func = function() QOL.ToggleLeads() end },
+        { type = "button", name = "Reset place and size", width = "half",
+          tooltip = "Puts the window back in the middle of the screen at its first size.",
+          disabled = function() return not QOL.SV().leads end,
+          func = function() QOL.ResetLeadsSpot() end },
+        { type = "description", title = "Other addons", text = "If you have an addon that does this, turn it off so they don't conflict." },
+
+        -- 2026.12.08.20: moved here from Inventory Ledger (Surveys.lua)
+        { type = "header", name = "Survey maps", state = On("surveys") },
+        { type = "description",
+          text = "A small list on screen of every zone you hold survey reports or treasure maps for: kinds of survey - survey reports / treasure maps. " ..
+                 "At a survey spot it counts the nodes you dig, says how many reports for that spot are left, and can alert you on your last one. " ..
+                 "/qol surveys or a key (Controls > Addon Keybinds) hides and shows it. Zone names and survey nodes are read from the game's English names, so it needs the game in English." },
+        { type = "checkbox", name = "Show the survey maps list",
+          tooltip = "Turns the list on. Bag only to begin with: the bank and your other characters are switches of their own below. Starts turned off.",
+          getFunc = function() return QOL.SV().surveys end,
+          setFunc = function(value) QOL.SV().surveys = value; QOL.SV().surveysShown = true; QOL.RefreshSurveys() end, default = false },
+        { type = "checkbox", name = "Move the list",
+          tooltip = "Drag the list where you want it, then turn this off so it stays put.",
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysMove end,
+          setFunc = function(value) QOL.SV().surveysMove = value; QOL.RefreshSurveys() end, default = false },
+        { type = "checkbox", name = "Also show it with the world map",
+          tooltip = "Shows the list while the world map is open too, to plan the route.",
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysWorldMap end,
+          setFunc = function(value) QOL.SV().surveysWorldMap = value; QOL.RefreshSurveys() end, default = false },
+        { type = "header", name = "What it counts", sub = true },
+        { type = "checkbox", name = "Count the bank too",
+          tooltip = "Adds the survey reports and maps in your bank. Each zone then says where they are: bag, bank. Starts turned off.",
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysBank end,
+          setFunc = function(value) QOL.SV().surveysBank = value; QOL.RefreshSurveys() end, default = false },
+        { type = "checkbox", name = "Count my other characters too",
+          tooltip = "Adds the survey reports and maps your other characters carry. Quality of Life remembers each character the next time you play it with this on, so a character shows up after you log it in once. Each zone then names who holds them. Starts turned off.",
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysAlts end,
+          setFunc = function(value) QOL.SV().surveysAlts = value; QOL.RefreshSurveys() end, default = false },
+        { type = "checkbox", name = "Zones with survey reports",
+          tooltip = "Lists zones you hold survey reports for. On to begin with.",
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysShowSurveys end,
+          setFunc = function(value) QOL.SV().surveysShowSurveys = value; QOL.RefreshSurveys() end, default = true },
+        { type = "checkbox", name = "Zones with treasure maps",
+          tooltip = "Lists zones you hold treasure maps for. On to begin with.",
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysShowMaps end,
+          setFunc = function(value) QOL.SV().surveysShowMaps = value; QOL.RefreshSurveys() end, default = true },
+        { type = "header", name = "Order and text", sub = true },
+        { type = "checkbox", name = "The zone you are in first",
+          tooltip = "Puts the zone you are in at the top of the list. On to begin with.",
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysHereFirst end,
+          setFunc = function(value) QOL.SV().surveysHereFirst = value; QOL.RefreshSurveys() end, default = true },
+        { type = "dropdown", name = "Sort by",
+          tooltip = "The order of the list. Numbers go from most to fewest.",
+          choices = { "Zone name", "Kinds of survey", "Survey reports", "Treasure maps" }, choicesValues = { "name", "kinds", "surveys", "maps" },
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysSortBy end,
+          setFunc = function(value) QOL.SV().surveysSortBy = value; QOL.RefreshSurveys() end, default = "name" },
+        { type = "dropdown", name = "Then by",
+          tooltip = "The order for zones that are the same on the first choice.",
+          choices = { "Zone name", "Kinds of survey", "Survey reports", "Treasure maps" }, choicesValues = { "name", "kinds", "surveys", "maps" },
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysThenBy end,
+          setFunc = function(value) QOL.SV().surveysThenBy = value; QOL.RefreshSurveys() end, default = "surveys" },
+        { type = "editbox", name = "Line format",
+          tooltip = "How each zone's line reads. <<1>> zone name, <<2>> kinds of survey, <<3>> survey reports, <<4>> treasure maps. To begin with: <<1>>: <<2>> - <<3>> / <<4>>",
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysFormat end,
+          setFunc = function(value) QOL.SV().surveysFormat = value; QOL.RefreshSurveys() end },
+        { type = "header", name = "At a survey spot", sub = true },
+        { type = "checkbox", name = "Node counter",
+          tooltip = "After you use a survey report, a line at the top of the list counts the nodes you dig (of 6) and says how many reports for that spot are left. On to begin with.",
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysCounter end,
+          setFunc = function(value) QOL.SV().surveysCounter = value; QOL.RefreshSurveys() end, default = true },
+        { type = "dropdown", name = "Alert on your last report for a spot",
+          tooltip = "When the alert comes: on the first node (as the report is used) or on the last node (the 6th).",
+          choices = { "On the first node", "On the last node" }, choicesValues = { "first", "last" },
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysAlertWhen end,
+          setFunc = function(value) QOL.SV().surveysAlertWhen = value end, default = "last" },
+        { type = "checkbox", name = "Alert on screen",
+          tooltip = "Shows \"Last survey for this spot\" on screen. Starts turned off.",
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysAlertScreen end,
+          setFunc = function(value) QOL.SV().surveysAlertScreen = value end, default = false },
+        { type = "checkbox", name = "Alert sound",
+          tooltip = "Plays the sound below. Starts turned off.",
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysAlertSound end,
+          setFunc = function(value) QOL.SV().surveysAlertSound = value end, default = false },
+        { type = "dropdown", name = "Sound",
+          tooltip = "The alert's sound.",
+          choices = soundNames, choicesValues = soundKeys,
+          disabled = function() return not QOL.SV().surveys end,
+          getFunc = function() return QOL.SV().surveysSound end,
+          setFunc = function(value) QOL.SV().surveysSound = value end, default = "NEW_NOTIFICATION" },
+        { type = "button", name = "Try the alert",
+          tooltip = "Shows the on-screen alert and plays the sound once.",
+          func = function() QOL.TrySurveyAlert() end },
+        { type = "description", title = "Other addons", text = "If another addon of yours shows a survey list or marks survey nodes, turn that off so they don't conflict." },
+
         { type = "header", name = "Close books", state = On("booksClose") },
         { type = "description",
           text = "Books, notes and letters you open in the world close at once. You still learn them: lore books and skill-line books count the moment they open. Want to read one? Open the same book again within 10 seconds and it stays open. Books you read from the Lore Library or your bag are left alone." },
@@ -691,12 +834,6 @@ function QOL.InitSettings()
         { type = "description", title = "Other addons", text = "If any other addons have this turned on, turn it off there so only one of them does it." },
     }
     QOL.GameSettingsOptions(options)
-    local credits = {
-        { type = "header", name = "Credits", fixed = true },   -- 1.0.17: stays last
-        { type = "description", text = QOL.CREDITS_INTRO .. "\n" .. QOL.CreditLines() },
-    }
-    for _, option in ipairs(credits) do options[#options + 1] = option end
-    QOL.CreditButtons(options)
     -- 1.0.48: every feature (a box with On/Off) and its first switch, for the Start here walkthrough.
     QOL.walkFeatures = {}
     local feature

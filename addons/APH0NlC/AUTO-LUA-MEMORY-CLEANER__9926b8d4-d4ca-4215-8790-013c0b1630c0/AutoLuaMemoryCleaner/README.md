@@ -4,7 +4,7 @@
 
 *A lightweight, event-driven background memory cleaner for The Elder Scrolls Online.*
 
-![Version](https://img.shields.io/badge/version-2026.10.18.01.41-9CD04C?style=flat-square)
+![Version](https://img.shields.io/badge/version-2026.12.09.01.04-9CD04C?style=flat-square)
 ![ESO API](https://img.shields.io/badge/ESO%20API-101051%20%7C%20101052-00FFFF?style=flat-square)
 ![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-fa9c1b?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-PC%20%7C%20Xbox%20%7C%20PlayStation-FF69B4?style=flat-square)
@@ -15,34 +15,37 @@
 
 ## Dependencies
 
-Requires **LibAPH** (shared helper library, hard dependency).
+Requires **[LibAPH](https://www.esoui.com/downloads/info4917-LibAPH.html)** (shared helper library, hard dependency).
 
 Optionals for additional features:
-- **LibAddonMenu-2.0:** required for the PC Settings Menu.
-- **LibHarvensAddonSettings:** required for the Console Settings Menu.
+- **[LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu-2.0.html):** required for the PC Settings Menu.
+- **[LibHarvensAddonSettings](https://www.esoui.com/downloads/info584-LibHarvensAddonSettings.html):** required for the Console Settings Menu.
 
 Without the optional dependencies, the addon still runs entirely independently and can be controlled via built-in slash commands as a standalone utility.
 
 ## Why use this over other memory cleaners?
 
-Most memory cleaners run a fixed-interval `OnUpdate` timer that pings your memory every few seconds, looping endlessly from the moment you log in. Some of them do skip the check while you're in combat, but not all of them do - and some still print a memory info line on that same timer regardless of combat state or whether you're even looking at the UI. Most are also built before console APIs existed, and only track `collectgarbage` (ignoring console UI limits).
+Most memory cleaners run a fixed-interval `OnUpdate` timer that pings your memory every few seconds, looping endlessly from the moment you log in. Some skip the check while you're in combat, but not all do - and some still print a memory info line on every tick, in combat or out. Most are also built before console APIs existed, and only track `collectgarbage` (ignoring console UI limits).
 
-Auto Lua Memory Cleaner is event-driven first: real triggers (exiting combat, entering a menu, a low-memory warning) do almost all the work. There's still a lightweight ~5-second fallback poll running in the background (one cheap number comparison, not a full scan or UI rebuild) to catch you standing around doing nothing else, but that's a fraction of the constant polling most other memory cleaners run outright.
+Auto Lua Memory Cleaner is event-driven first: real triggers (exiting combat, entering a menu, a low-memory warning) do almost all the work. There's still a lightweight ~5-second fallback poll (one cheap number comparison, not a full scan or UI rebuild) to catch you standing around doing nothing else, but that's a fraction of the constant polling most other memory cleaners run outright.
 
 ## Features
 
-- **Near-Zero Idle Footprint:** most checks run only on real triggers - loading screens, exiting combat state, entering a menu - backed by a lightweight ~5-second fallback poll so idle time standing around is still covered without a heavy constant loop.
+- **Near-Zero Idle Footprint:** most checks run only on real triggers - loading screens, exiting combat state, entering a menu - backed by a lightweight ~5-second fallback poll so standing idle is still covered without a heavy constant loop.
 - **Smart Combat Lockout:** blocks the automatic threshold-based cleanup from running while you're in combat, preventing mid-fight frame drops *(imagine crashing in the middle of your Trifecta, or God Slayer run!)* - the only exception is for a console low-memory event, where the risk is an outright forced reload. *(If you are using "Vanilla" as the cleanup mode, memory management is left entirely to the game engine and may not prevent the forced reload - this addon does not touch how the base-game cleanup works.)*
 - **(PC & Console) Support:** automatically adapts to your hardware specific memory rules. On PC, it helps you stay safely below the 512MB performance "soft limit" to prevent UI lag and stuttering. On Console, it safely monitors the strict 100MB hardware memory pool to prevent the game from forcefully reloading your UI.
-- **Console Low-Memory Guard:** when add-on memory reaches 70 MB, where the game warns that it is low, ALC cleans in small steps every frame until it is back under 65 MB, whatever the threshold, minimum growth and delay say, using only a few milliseconds of each frame. It keeps going in combat, and above 80 MB, when the small steps cannot bring memory down, it also runs a Deep Clean, at most every 5 seconds. The game turns add-ons off at about 90 MB. With Reload When Add-On Memory Is Almost Full on (off by default), ALC asks whether to reload the UI if memory stays above 85 MB for 10 seconds (no answer within 5 seconds means no), and reloads right away at 88.5 MB, or sooner when memory is climbing fast enough to reach 89.5 MB within a second, after saving every add-on's data. If a reload does not bring it back down, ALC asks you to restart the game to clear that memory back. (make sure to disable the addon holding that much memory and not releasing it to be cleaned as it will happen again, GC even vanilla GC cannot clean memory that is still being held by an add-on without it being released and marked as garbage first.)
+- **Console Low-Memory Guard:** at 70 MB of add-on memory, where the game warns that it is low, ALC cleans in small steps every frame until memory is back under 65 MB. It ignores your threshold, minimum growth and delay for this, uses only a few milliseconds of each frame and keeps going in combat.
+  - Above 80 MB, when small steps can't bring memory down, it also runs a Deep Clean, at most every 5 seconds. The game turns add-ons off at about 90 MB.
+  - With Reload When Add-On Memory Is Almost Full on (off by default), ALC asks to reload the UI once memory has stayed above 85 MB for 10 seconds (no answer within 5 seconds means no). At 88.5 MB, or sooner when memory will reach 89.5 MB within a second, it saves every add-on's data and reloads right away.
+  - If a reload doesn't bring memory down, ALC asks you to restart the game. Turn off the add-on holding that memory or it will happen again: no garbage collector, the game's own included, can free memory an add-on still holds.
 - **Reload After Loading Screen When Memory Is Bloated (PC & Console):** off by default. After a loading screen, if memory is still above the threshold after a full cleanup, ALC saves every add-on's data and reloads the UI, at most once per Minimum Time Between Reloads (60 minutes by default). It never reloads in trials, arenas, group dungeons, the Infinite Archive, battlegrounds, Cyrodiil, Imperial City or duels, or while queued for an activity.
 - **Reload When AFK (PC & Console):** off by default. After the AFK time (10 minutes by default, 3 to 15) standing still on the HUD, ALC saves every add-on's data and reloads the UI, then waits until you move before it can do it again. Moving, opening a menu or combat starts the time over. It never reloads in the activities above.
-- **Garbage Check:** When memory is under the threshold, ALC still runs a Background cleanup once per Lua Cleanup Delay to catch garbage (never in combat or with Vanilla), once Lua memory has grown by the Min. Growth Since Last Cleanup sliders (2 MB or 5% by default). With Garbage Check Ignores Min. Growth on (off by default) it runs every Lua Cleanup Delay without waiting for growth. It shows in chat and as an announcement only with Garbage Check CSA & Chat Logs on (off by default).
+- **Garbage Check:** When memory is under the threshold, ALC still runs a Background cleanup once per Lua Cleanup Delay to catch garbage (never in combat or with Vanilla), once Lua memory has grown by the Min. Growth Since Last Cleanup sliders (5 MB or 10% by default). With Garbage Check Ignores Min. Growth on (off by default) it runs every Lua Cleanup Delay without waiting for growth. It shows in chat and as an announcement only with Garbage Check CSA & Chat Logs on (off by default).
 - **Cleanup Method:** pick how ALC clears Lua memory. Automatic (Recommended, the default) picks the best method each time. Background cleans up in small steps over several frames with no stutter. Vanilla leaves it to the game engine. Aggressive runs one full pass (a minor stutter) and Deep Clean runs two (a short freeze).
 - **Other Add-ons:** Their LibAPH cleanups show in the window and chat too.
 - **Single-Pass Engine Sweep:** a single blocking garbage collection cycle that forces execution of pending `__gc` hooks and clears out orphaned weak tables in one pass, with a smaller chance of catching every ready collectible garbage.
-- **Double-Pass Engine Sweep:** a dual-pass garbage collection cycle to safely force execution of all pending `__gc` hooks and ensure orphaned weak tables are properly erased from the addon's Lua heap.
-- **Background Sweep:** spreads the same garbage collection work across many game frames instead of running it all at once, so the addon's Lua heap gets cleaned without any single-frame pause large enough to notice *(the trade-off is that a full sweep takes a little longer in real time to finish)*.
+- **Double-Pass Engine Sweep:** two garbage collection passes, so every pending `__gc` hook runs and orphaned weak-table entries are cleared from the add-on's Lua heap.
+- **Background Sweep:** spreads the same garbage collection work across many game frames instead of running it all at once, so the addon's Lua heap gets cleaned without any single-frame pause large enough to notice *(the trade-off: a full sweep takes a little longer to finish)*.
 - **Module Manager:** soft-disable optional feature files when not needed to save up on CPU usage - re-enable any of them anytime via slash command or the dedicated Module Manager settings.
 
 ## Usage & Core Settings
@@ -83,14 +86,14 @@ Auto Lua Memory Cleaner is event-driven first: real triggers (exiting combat, en
 
 ## System Limits
 
-**Engine Limits & Shared Memory:** because the ESO engine manages memory dynamically in a single global pool, we must rely on smart, threshold-based sweeping rather than passive monitoring. Addons do not run in isolated sandboxes. They share a single global memory pool. It is technically impossible to accurately track memory usage per individual addon without breaking shared libraries and cross-addon communication.
+**Engine Limits & Shared Memory:** because the ESO engine manages memory dynamically in a single global pool, we must rely on smart, threshold-based sweeping rather than passive monitoring. Addons do not run in isolated sandboxes. It is technically impossible to accurately track memory usage per individual addon without breaking shared libraries and cross-addon communication.
 
 **Important Note On Memory Usage** <sub>*(PC & Console)*</sub>: unlike PC, where memory scales dynamically with a ~512 MB "soft limit" for UI lag, consoles have a strict 100 MB hardware memory pool for addons. Reaching the console cap will often cause the game to forcefully reload your UI or result in "Out of Memory" crashes.
 
 If a reload on console frees less than 0.5 MB of the pool (this can happen after switching between the keyboard and console UI), ALC says so instead of reporting a cleanup: ESO keeps that memory until the game is restarted, so ALC stops reloading for it until the next game launch.
 
 > [!WARNING]
-> While this addon is highly effective at clearing out background "garbage" to keep you under those limits, it cannot magically lower your memory usage if you are running too many heavy addons at once. If your memory remains dangerously high even after a manual cleanup, you should consider disabling a few large addons to ensure stability.
+> This add-on clears background garbage to keep you under those limits, but it can't lower memory that heavy add-ons are still holding. If memory stays high after a manual cleanup, turn off a few large add-ons.
 
 ### Does it increase FPS?
 
@@ -102,9 +105,9 @@ On Console the same idea covers the 100 MB pool. Clearing it while you are alrea
 
 ### Does it fix ping or lag spikes?
 
-No. Ping (network latency) and FPS are separate systems - one measures how fast your computer talks to the server, the other measures how fast your CPU/GPU draw frames - and this addon only ever touches the Lua heap and, on console, the addon memory pool. It never reads or changes your connection.
+No. Ping (network latency) and FPS are separate systems - one measures how fast your computer talks to the server, the other how fast your CPU/GPU draw frames - and this addon only ever touches the Lua heap and, on console, the addon memory pool. It never reads or changes your connection.
 
-Server-side or network lag shows up as stutter that can feel identical to a frame-rate drop (a burst of delayed data arriving all at once, or characters rubber-banding into position after a connection hiccup), but a Lua memory cleaner has no effect on that kind of stutter, because the cause isn't memory. If your performance dropped along with your connection or the server's condition rather than your addon list, this addon will not be the fix - that's outside what any UI addon can reach.
+Server-side or network lag can feel identical to a frame-rate drop, but a Lua memory cleaner has no effect on it, because the cause isn't memory. If your performance dropped along with your connection or the server's condition rather than your addon list, this addon will not be the fix.
 
 ### Do You Actually Need This? <sub>*(PC & Console)*</sub>
 
@@ -160,6 +163,15 @@ I would like to thank the following, for providing resources and their awesome p
 - [Auto Lua Memory Cleaner](https://www.esoui.com/downloads/fileinfo.php?id=4388#info)
 - [Permanent Memento](https://www.esoui.com/downloads/fileinfo.php?id=4116#info)
 - [Tamriel Trade Center, HarvestMap, ESO-Hub, ESOUI Auto-Updater](https://www.esoui.com/downloads/fileinfo.php?id=3249#info) <sub>*(Linux, macOS, SteamDeck, & Windows)*</sub>
+- [APH Search](https://www.esoui.com/downloads/fileinfo.php?id=4965#info)
+- [APH-On Manager](https://www.esoui.com/downloads/fileinfo.php?id=4964#info)
+- [APH Profiler](https://www.esoui.com/downloads/fileinfo.php?id=4963#info)
+- [APH FPS Graph](https://www.esoui.com/downloads/fileinfo.php?id=4962#info)
+- [APH CodeRunner](https://www.esoui.com/downloads/fileinfo.php?id=4961#info)
+- [Character Bound Item Hider](https://www.esoui.com/downloads/fileinfo.php?id=4922#info)
+- [One APH a Time](https://www.esoui.com/downloads/fileinfo.php?id=4923#info)
+- [ALC Benchmark](https://www.esoui.com/downloads/fileinfo.php?id=4960#info)
+- [LibAPH](https://www.esoui.com/downloads/fileinfo.php?id=4917#info)
 
 If you like the addon and are considering donating, here's a link. Thank you!
 
@@ -167,4 +179,6 @@ If you like the addon and are considering donating, here's a link. Thank you!
 
 ### Bug Reports
 
-If you encounter any issues, please submit a report here
+If you encounter any issues, please submit a report [here](https://www.esoui.com/portal.php?id=360&a=listbugs)
+
+For feature requests, please submit them [here](https://www.esoui.com/portal.php?id=360&a=listfeatures)

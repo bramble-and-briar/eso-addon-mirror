@@ -1,11 +1,11 @@
 ## Title: |c9CD04CALC Benchmark|r
-## AddOnVersion: 26101514
-## Version: 2026.10.15.14.36
+## AddOnVersion: 26120901
+## Version: 2026.12.09.01.04
 ## Author: |ca500f3A|r|cb400e6P|r|cc300daH|r|cd200cdO|r|ce100c1NlC|r
 ## APIVersion: 101051 101052
 ## Description: Tests every Auto Lua Memory Cleaner method, Memory Garbage Collector and Shissu's LUA Memory against the game on its own, with a loading screen step, and shows Lua memory, the add-on pool and what each freed. Type /alcbench.
 ## SavedVariables: ALCBenchmarkResults
-## DependsOn: LibAPH>=26100717
+## DependsOn: LibAPH>=26120901
 ## OptionalDependsOn: AutoLuaMemoryCleaner
 
 CORE/ALCBenchmark.lua
@@ -38,6 +38,7 @@ UI/StatusLine.lua
 CORE/Init.lua
 
 Bindings.xml
+BuildHash.lua
 
 ; This Add-on is not created by, affiliated with or sponsored by ZeniMax
 ; Media Inc. or its affiliates. The Elder Scrolls® and related logos are

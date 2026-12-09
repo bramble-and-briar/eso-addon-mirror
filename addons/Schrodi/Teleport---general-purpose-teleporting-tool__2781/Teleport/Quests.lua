@@ -443,11 +443,14 @@ function Teleport.Quests:teleportToQuest(tryPaid, forcePaid)
         return freeThenPaid(nil)
     end
 
-    -- objective in the current zone: maybe it's close enough to just walk there
+    -- objective in the current zone: locate it for the paid fallback (closest wayshrine). There's
+    -- no "it's close, just walk there" like for maps: the game often puts a quest marker
+    -- somewhere nearby that turns out to be the wrong place, so a jump into the zone is the
+    -- better bet. Only when you stand at the wayshrine closest to it, you're told so instead of
+    -- travelling to where you already are.
     locate(questIndex, currentGroups, function(plan)
-        if Teleport.Nodes:shouldWalk(plan) then
-            local suffix = Teleport.Helpers:isAtWayshrine() and " - this is the closest wayshrine." or " - closer than any wayshrine."
-            info(targetSuffix(plan.walkTarget) .. " is " .. Teleport.Helpers:formatMeters(plan.walkDistance) .. " away" .. suffix)
+        if Teleport.Helpers:isAtWayshrine() and Teleport.Nodes:shouldWalk(plan) then
+            info(targetSuffix(plan.walkTarget) .. " is " .. Teleport.Helpers:formatMeters(plan.walkDistance) .. " away - this is the closest wayshrine.")
             return done()
         end
         freeThenPaid(plan)

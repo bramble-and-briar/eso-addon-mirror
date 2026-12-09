@@ -33,59 +33,51 @@ function Tooltip.TscAverage(itemLink)
     return (Tooltip.TscShown(itemLink))
 end
 
----The price TSC Price Fetcher's own Auto List Average lists an item at, where that add-on is
----loaded and has one: its average for the item in that very trait and quality, else for the item.
+---The price TSC Price Fetcher's own Auto List Average sets on the Create Listing screen (TSCPriceFetcher2 v120
+---:758-775, on by default at :34): TSC's own GetPrice, asked of TSC while it is on and read, else read off the copy by
+---TSC's own reading (Tsc.AsTscPrices). Never the Ledger's own reading of the item's figure (TscOwnPrice): the screen
+---recognises the price TSC put in the field by what TSC itself puts there. (The release gate's review of gsl-tsc, R1:
+---stage 1 read a companion's piece by its own quality here, 349,227 for the purple Companion's Helm, while TSC set its
+---57,529, which then stayed in the field.)
 ---@param itemLink string
----@return number|nil price
----@return boolean itemWide the price is the item's over every quality: TSC has none for this quality
----(`quality`: the quality the item is shown in, where the asker has it; read by the copy alone, Tsc.OfLink.)
-function Tooltip.TscOwnPrice(itemLink, quality)
+---@return number|nil price for one
+function Tooltip.TscAutoPrice(itemLink)
     local api = rawget(_G, "TSCPriceDataAPI")
     if not GSL.Tsc.Live() or type(api.GetPrice) ~= "function" then
-        -- TSC is switched off, or still reading its table: the Ledger's own copy of its averages
-        -- answers (TscActions; the lean-memory plan, P3), by TSC's own rule.
-        local exact, whole = GSL.Tsc.OfLink(itemLink, quality)
-        return exact or whole, exact == nil and whole ~= nil
+        return GSL.Tsc.AsTscPrices(itemLink)
     end
-    local ok, price, itemWide = pcall(api.GetPrice, api, itemLink)
+    local ok, price = pcall(api.GetPrice, api, itemLink)
     if ok and type(price) == "number" and price > 0 then
-        return price, itemWide == true
+        return price
     end
-    return nil, false
+    return nil
 end
 
----TSC Price Fetcher's average for an item as the ledger counts items.
+---TSC Price Fetcher's average for an item as the ledger prices, judges and sets it against the live price ("Others see
+---TSC"), read off TSC's table or the copy at the item's own quality's triple (TscUtils.QualityIndex).
+---  A figure the TSC line marks "(mismatch)" (TscUtils.Pick: TSC keeps figures by quality for the id, none of this
+---    quality) prices nothing (gsl-tscline, 2026-12-08).
 ---  A set piece goes for what the piece goes for, so its average is TSC's "Item Avg" (one figure
 ---    for the item over every trait and quality; the exact one is a sale or two of that very
 ---    trait and quality).
----  Other gear goes for its own quality (Item.OwnQuality): a companion's gear in purple sells and
----    in green is worth nothing, so the Item Avg TSC falls back on where it has no sale of the
----    quality is no price for it. Such an item has TSC's average of its quality or none.
----  Everything else, and a piece TSC has no Item Avg for, has the average TSC lists at.
+---  Other gear goes for its own quality (Item.OwnQuality): the Item Avg is no price for it.
+---  Everything else has the quality's average, else the item's.
 ---@param itemLink string
+---@param quality integer|nil the quality the item is shown in, where the asker has it (a trader's result): the game is not asked the link's
 ---@return number|nil
----@param quality integer|nil the quality the item is shown in, where the asker has it (a trader's result): with TSC off the game is not asked the link's
 function Tooltip.TscPrice(itemLink, quality)
-    local api = rawget(_G, "TSCPriceDataAPI")
-    local piece = Item.IsPiece(itemLink)
-    if piece and not GSL.Tsc.Live() then
-        -- (TSC off or still loading: the copy's Item Avg, as below from TSC itself.)
-        local _exact, whole = GSL.Tsc.OfLink(itemLink, quality)
-        if whole then
-            return whole
-        end
-    elseif piece and type(api.GetItemData) == "function" then
-        local ok, data = pcall(api.GetItemData, api, itemLink)
-        local average = ok and type(data) == "table" and data.legacyAvg
-        if type(average) == "number" and average > 0 then
-            return average
-        end
-    end
-    local price, itemWide = Tooltip.TscOwnPrice(itemLink, quality)
-    if price and itemWide and not piece and Item.OwnQuality(itemLink) then
+    local exact, whole, _fromCopy, byQuality = GSL.Tsc.OfLink(itemLink, quality)
+    if select(2, GSL.TscUtils.Pick(exact, whole, byQuality, false)) then
         return nil
     end
-    return price
+    local piece = Item.IsPiece(itemLink)
+    if piece and whole then
+        return whole
+    end
+    if not exact and whole and not piece and Item.OwnQuality(itemLink) then
+        return nil
+    end
+    return exact or whole
 end
 
 ---The figure a player with TSC Price Fetcher alone sees first on an item's tooltip: the one the
@@ -100,27 +92,31 @@ end
 ---and the rule's figure differ; the rule is not changed by the line.)
 ---With TSC switched off, or still reading its table, the same two figures come from the Ledger's own
 ---copy of TSC's averages (TscActions; the lean-memory plan, P3): the Item Avg, else the quality's.
+---A companion's piece is the exception (gsl-tsc; James, 2026-12-08 about 14:20, of a green Companion's Ring whose line
+---read 124K: "There's no way that TSC price is accurate at all." and "A green companion ring with that trait
+---definitely does not sell for 124k."): for companion gear TSC's Item Avg is one figure over every piece of the name,
+---every trait and every quality (36 item ids share the Companion's Ring's), so the line shows TSC's figure of the
+---piece's own quality (TscUtils.QualityIndex), and where TSC has none, the Item Avg said to be item-wide: the second
+---return, which the callers turn into the line's "(mismatch)" (TooltipUtils.MISMATCH).
+---@param itemLink string
+---For every item now (gsl-tscline; James, 2026-12-08 about 16:50: "if we know that TSC matches the gear the same way
+---that we do, then we show the price. But if it does not match the same qualifiers that we have, then it should show
+---mismatch on the tooltips."; of Mara's Balm Ring, a purple and a gold one showing one TSC price: "the TSC price is the
+---same and does not say mismatch"): the line shows TSC's figure of the item's own quality, read off TSC's table (TSC
+---on, read) or the copy (TSC off or loading), never through TSC's own reader, which reads the next quality up and
+---leads with the figure over every quality. Where TSC keeps figures by quality for the id and none of this quality,
+---the figure over every quality, said to be a mismatch; where it keeps the id as one item, that figure, unmarked.
+---One rule for every reader: TscUtils.Pick. No table made: Tsc.OfLink and Pick make none.
 ---@param itemLink string
 ---@return number|nil nil where there is no figure: TSC has none, or it is off and there is no copy
+---@return boolean|nil mismatch the figure is no figure of this item: the callers say "(mismatch)" (TooltipUtils.MISMATCH)
 function Tooltip.TscShown(itemLink)
     if type(itemLink) ~= "string" then
         return nil
     end
-    local api = rawget(_G, "TSCPriceDataAPI")
-    if not GSL.Tsc.Live() or type(api.GetItemData) ~= "function" then
-        local exact, whole = GSL.Tsc.OfLink(itemLink)
-        return whole or exact
-    end
-    local ok, data = pcall(api.GetItemData, api, itemLink)
-    if not ok or type(data) ~= "table" or data == api.LOADING then
-        return nil
-    end
-    for _, figure in ipairs({ data.legacyAvg or false, data.avgPrice or false }) do
-        if type(figure) == "number" and figure > 0 then
-            return figure
-        end
-    end
-    return nil
+    local exact, whole, _fromCopy, byQuality = GSL.Tsc.OfLink(itemLink)
+    -- (Companion gear's figure over every quality is never its own, by the 0.54.2 rule: the game asked once an item.)
+    return GSL.TscUtils.Pick(exact, whole, byQuality, not exact and whole and Item.IsCompanions(itemLink))
 end
 
 ---The guilds' sales of an item as the three lines that were its tooltip's through part C (Sales
@@ -301,6 +297,47 @@ end
 -- around the one layout call it is for.
 local context = nil
 
+-- The count a tooltip's bracketed totals are worked out for is the stack under the cursor (gsl-ux4; James, 2026-12-08
+-- about 14:10: "when I'm looking at items in my inventory and I hover over a stack of 200, currently it's showing
+-- prices for the total amount that I have in my inventory. ... The pricing in the parentheses and stuff should be based
+-- on that 200 stack that I've hovered. If it's in my craft bag, or I don't know, maybe some other places where a single
+-- hovered item is a much larger stack, then it's fine to show the quantifier for the total hovered item."; about 14:20:
+-- "with the inventory tooltip, that should apply everywhere too, not just inventory. If I'm about to create a listing
+-- and hovering over an item that I'm going to sell, again, it should be like the stack that I'm about to sell, not the
+-- total in my inventory."). The game's title carries the bag's whole count: ZO_Tooltip:LayoutBagItem asks
+-- GetItemLinkInventoryCount for the backpack's, the bank's or the craft bag's total (itemtooltips.lua:1874-1916,
+-- :1840-1864; a guild bank or house bank slot, the backpack's), so through 0.54.0 a stack of 200 among 1,400 read
+-- "(1,400)". Every surface that lays out one of his slots goes through LayoutBagItem (inventory, bank, craft bag, the
+-- trader's Sell tab, Create Listing, a vendor, mail, trade, crafting), and LayoutBagItem asks GetItemCreatorName(bagId,
+-- slotIndex) as the title is about to be written (:1916): the add-on hears the slot there, with a post-hook that keeps
+-- two numbers and the frame, and the title's hook takes the slot's own stack (GetSlotStackSize) where the slot holds
+-- the item titled, in the same frame. Taken once: the title's hook lets it go whatever it finds. The craft bag's one
+-- slot holds the whole quantity, so it reads its whole count. A tooltip laid out from no slot (a trader's listing, loot,
+-- the quickslot wheel) has the title's count, as before.
+local slotBag, slotIndex, slotFrame = nil, nil, nil
+
+---After the game reads a slot's creator (a post-hook: the game's call has run): the slot, for the title about to be written.
+---@param bagId integer
+---@param slot integer
+local function HearSlot(bagId, slot)
+    slotBag, slotIndex, slotFrame = bagId, slot, GetFrameTimeMilliseconds()
+end
+
+---How many the tooltip of `itemLink` is of: the slot's stack where one was heard for it this frame, else the title's.
+---Lets the heard slot go.
+---@param itemLink string
+---@param title string|nil
+---@return integer|nil count nil or 1: the one
+local function CountOf(itemLink, title)
+    local bagId, slot, frame = slotBag, slotIndex, slotFrame
+    slotBag, slotIndex, slotFrame = nil, nil, nil
+    if bagId ~= nil and frame == GetFrameTimeMilliseconds() and GetItemLink(bagId, slot) == itemLink then
+        local stack = GetSlotStackSize(bagId, slot)
+        return stack and stack > 1 and stack or nil
+    end
+    return TooltipUtils.TitleCount(title)
+end
+
 ---@param itemLink string|nil the item the next tooltip is laid out for; nil: no more
 ---@param lines string[]|nil what is written above the ledger's own lines in it
 function Tooltip.SetContext(itemLink, lines)
@@ -318,12 +355,18 @@ end
 ---TSC's figure alone (James, 2026-12-07: "we want to see what others will see as the TSC price even if we know its
 ---wrong."). Then how often it sells; and, while a guild store is open, which of the player's guilds list the item.
 ---@param itemLink string
----@param title string|nil the title the game wrote, where it carries a stack's count (TooltipUtils.TitleCount)
+---@param count integer|nil how many the tooltip is of (CountOf: the slot under the cursor, else the title's)
 ---@param rowLines string[]|nil the wide screen's own lines for the row its cursor is on (Tooltip.SetContext)
 ---@return string[] lines
 ---@return boolean priced the ledger says what the item goes for, by its Fair Price or by TSC's figure in a line of the
 ---  ledger's own: TSC Price Fetcher's own lines are left out (MarkForTsc)
-local function Lines(itemLink, title, rowLines)
+local function Lines(itemLink, count, rowLines)
+    -- Whether the item is a companion's piece, asked of the game before any figure is read, beside the wide screen's row
+    -- too: once an item, the answer saved (Item.IsCompanions; then a look-up). An item's read (Finder.ItemPrice: the
+    -- item's card, Create Listing) asks nothing and reads the saved answer, and with none it priced a companion's piece
+    -- by TSC's Item Avg over every trait and quality (122,251 for a green Companion's Ring whose own figure is 2,237):
+    -- the second release gate's review of gsl-tsc-s1, F2.
+    Item.IsCompanions(itemLink)
     local lines = {}
     local Finder = GSL.Finder
     local text = Finder and Finder.TextOfLink(itemLink) or nil
@@ -343,7 +386,7 @@ local function Lines(itemLink, title, rowLines)
             end
         end
     else
-        local words = text and Finder.TooltipLines(text, itemLink, TooltipUtils.TitleCount(title)) or nil
+        local words = text and Finder.TooltipLines(text, itemLink, count) or nil
         if words then
             for _, line in ipairs(words) do
                 lines[#lines + 1] = line
@@ -353,14 +396,14 @@ local function Lines(itemLink, title, rowLines)
             -- The index does not answer: TSC's figure as TSC reports it, marked where it is known to be a mismatch: of
             -- any kind of the item, or far from what the guilds sold it for (their average over three or more sales, the
             -- tooltip's totals: a look-up; the index's own mark goes by the median of every sale known).
-            local figure = Tooltip.TscShown(itemLink)
+            local figure, itemWide = Tooltip.TscShown(itemLink)
             local key = figure and GSL.StoreUtils.KeyOfLink(itemLink) or nil
             local evidence = nil
             if key and text then
                 local average, sales = Query.GuildAverage(itemLink)
                 evidence = (average and GSL.FinderUtils.Anchored(text, sales or 0)) and average or nil
             end
-            local line = TooltipUtils.TscLine(figure, key and GSL.FinderUtils.TscPart(key, figure, evidence) or nil, TooltipUtils.TitleCount(title))
+            local line = TooltipUtils.TscLine(figure, (itemWide and TooltipUtils.MISMATCH) or (key and GSL.FinderUtils.TscPart(key, figure, evidence)) or nil, count)
             if line then
                 lines[#lines + 1] = line
                 priced = true
@@ -408,7 +451,7 @@ end
 local function OnItemTitle(tooltip, itemLink, title)
     local rowLines = context and context.link == itemLink and context.lines or nil
     -- Composed before a section is acquired, so an error leaves none acquired and never added.
-    local lines, priced = Lines(itemLink, title, rowLines)
+    local lines, priced = Lines(itemLink, CountOf(itemLink, title), rowLines)
     if #lines == 0 then
         GSL.SafeCall("TooltipTscMark", MarkForTsc, tooltip, false)
         return
@@ -459,27 +502,24 @@ end
 ---@return boolean hooked
 function Tooltip.Initialize()
     local class = rawget(_G, "ZO_Tooltip")
-    if type(class) ~= "table" or type(class.AddItemTitle) ~= "function" then
-        state = "the gamepad tooltip class is not there: no ledger lines"
+    -- SecurePostHook only: the game's AddItemTitle runs first and whole, the ledger's lines follow (a ZO_PostHook would
+    -- run the game's call inside the add-on's closure, untrusted on a console: reports/taint/report.md, A5/A7).
+    local secure = rawget(_G, "SecurePostHook")
+    if type(class) ~= "table" or type(class.AddItemTitle) ~= "function" or type(secure) ~= "function" then
+        state = "the gamepad tooltip class or the game's SecurePostHook is not there: no ledger lines"
         return false
     end
-    local guarded = GSL.Guard("TooltipItemTitle", OnItemTitleTimed)
-    local hook = rawget(_G, "SecurePostHook") or ZO_PostHook
-    hook(class, "AddItemTitle", guarded)
-    local alreadyInitialized = {}
-    local tooltips = rawget(_G, "GAMEPAD_TOOLTIPS")
-    for _, tooltipTypeName in ipairs(TOOLTIP_TYPES) do
-        local tooltipType = rawget(_G, tooltipTypeName)
-        if tooltipType and tooltips then
-            local ok, container = pcall(function() return tooltips:GetTooltipContainer(tooltipType) end)
-            local tip = ok and container and container.tip
-            if tip and tip.initialized and tip.tooltip and type(tip.tooltip.AddItemTitle) == "function" then
-                ZO_PostHook(tip.tooltip, "AddItemTitle", guarded)
-                alreadyInitialized[#alreadyInitialized + 1] = tooltipTypeName
-            end
-        end
+    secure(class, "AddItemTitle", GSL.Guard("TooltipItemTitle", OnItemTitleTimed))
+    -- The slot under the cursor, heard as LayoutBagItem reads its creator (CountOf above). A post-hook on the game's
+    -- global: the game's call runs first and whole, then two numbers are kept. SecurePostHook only, never a wrap of a
+    -- global the game calls by name (ZO_PostHook would run the game's own call inside the add-on's closure: the console
+    -- rule, as Lookup's); a client without it has no hook at all (above).
+    if type(rawget(_G, "GetItemCreatorName")) == "function" then
+        secure(_G, "GetItemCreatorName", HearSlot)
     end
-    state = "ledger lines in gamepad item tooltips" .. (#alreadyInitialized > 0 and (" (hooked directly: " .. table.concat(alreadyInitialized, ", ") .. ")") or "")
+    -- (A tooltip the game made before the add-on loaded holds the class's function as its own and shows no ledger lines
+    -- until a reload; through 0.56.3 it was wrapped on itself with ZO_PostHook, which never ran in his sessions.)
+    state = "ledger lines in gamepad item tooltips"
     return true
 end
 
@@ -489,3 +529,8 @@ function Tooltip.StateText()
 end
 
 GSL.Tooltip = Tooltip
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("TooltipActions")
+end

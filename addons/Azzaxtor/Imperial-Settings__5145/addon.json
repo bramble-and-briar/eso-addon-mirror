@@ -18,7 +18,7 @@
     "ImperialSettings"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5145/",
-  "fingerprint": "dc4ef04cd1a535cf2a10ef5d4951083073f458ef92654eb36fd599b0f599f12a",
+  "fingerprint": "564f47a979390f09ab83cfd6b5313cff27b499f08d00269c8729b90b872caafe",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18980.jpg"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5145",
   "source_url": "https://www.esoui.com/downloads/info5145-ImperialSettings.html",
   "stats": {
-    "downloads": 15,
+    "downloads": 61,
     "favorites": 0,
-    "monthly_downloads": 10
+    "monthly_downloads": 59
   },
   "title": "Imperial Settings",
-  "updated_at": 1796052665000,
-  "version": "1.0.0"
+  "updated_at": 1796748521000,
+  "version": "1.0.1"
 }

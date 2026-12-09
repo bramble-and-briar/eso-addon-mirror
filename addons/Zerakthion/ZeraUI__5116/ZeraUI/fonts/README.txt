@@ -4,7 +4,7 @@ Rajdhani Bold and SemiBold work out of the box. Choose them in
 Settings > Addons > Zera UI. Nothing needs to be installed or converted.
 
 Rajdhani-Bold-OL.slug and Rajdhani-SemiBold-OL.slug are already converted
-with ESO's slugfont tool ("-outline 0.075 -round"). Fonts.xml declares them
+with ESO's slugfont tool ("-outline 0.06 -bevel"). Fonts.xml declares them
 when the game starts, so ESO draws its own outline / thick-outline and every
 label is a single control. A custom .slug only gets ESO's outline when it
 contains outline data AND is declared in XML at load time.

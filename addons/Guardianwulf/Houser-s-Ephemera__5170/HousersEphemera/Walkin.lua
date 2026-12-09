@@ -12,15 +12,17 @@ local W = {}
 HE.Walkin = W
 
 local STEP = 2 * math.pi / 65536
-local BITS_PER_PIECE = 19
 local MAGIC = { 1, 0, 1, 1, 0, 0, 1 }      -- 7 bits that say "walk-in papers start here"
-local VERSION = 2                          -- 3 bits; version 2 = dictionary v1 + list of pieces to step over
+local VERSION = 3                          -- 3 bits. 2 = 1.1 (small decor, 19 bits each); 3 = 1.2 (size-aware, every size)
 local MAXLEN = 131071                      -- 17-bit length
-local SMALL = 1.5                          -- longest side in metres
-local ROLL_SKIP = 30                       -- roll level 30 (= step 90) is the paper mark: carriers never use it
+local SMALL = 1.5                          -- 1.1 (version 2) used only pieces up to this size, in metres
+local ROLL_SKIP = 30                       -- version 2: roll level 30 (= step 90) is the paper mark
+-- 1.2 (version 3): how far a piece's far edge may move, by edge code (the gentlest that fits is used)
+local EDGES = { 0.005, 0.01, 0.02 }        -- metres: 0.5 cm, 1 cm, 2 cm
+local MAXNUDGE = 512                       -- steps (2.8 degrees): even the tiniest piece never tilts more
 
--- category IDs never used as carriers (Structures, Mounts, Non-Combat Pets, Services); filled in from the
--- game's own numbers (see /ephemera survey), the same in every language
+-- category IDs never used as carriers (Structures, Mounts, Non-Combat Pets, Services); the game's own numbers,
+-- the same in every language
 W.EXCLUDE_CATS = { [13] = "Structures", [16] = "Mounts", [25] = "Services", [33] = "Non-Combat Pets" }   -- read in game Dec 6 2026
 
 local function say(msg) d("|c9fd6ff[Ephemera]|r " .. msg) end
@@ -28,65 +30,124 @@ local function steps(a) return zo_round((a or 0) / STEP) end
 local function canEdit()
     return IsOwnerOfCurrentHouse() or (HasAnyEditingPermissionsForCurrentHouse and HasAnyEditingPermissionsForCurrentHouse())
 end
+local LOG2 = math.log(2)
 
----------------------------------------------------------------- which pieces carry words
-local function isCarrier(id)
-    if HE.ReadMark(id) then return false end
-    local _, _, dataId = GetPlacedHousingFurnitureInfo(id)
-    if not dataId or dataId == 0 then return false end
-    local cat = GetFurnitureDataInfo(dataId)
-    if cat and W.EXCLUDE_CATS[cat] then return false end
-    if HousingEditorGetNumPathNodesForFurniture and (HousingEditorGetNumPathNodesForFurniture(id) or 0) > 0 then return false end
-    local x1, y1, z1, x2, y2, z2 = HousingEditorGetFurnitureLocalBounds(id)
-    if not x1 then return false end
-    local longest = math.max(x2 - x1, y2 - y1, z2 - z1)
-    return longest > 0.02 and longest <= SMALL
+-- would a piece turned like this read as a paper mark? (same test as HE.ReadMark in the main file)
+local function near1(a, b) local dd = (a - b) % 256; return dd <= 1 or dd >= 255 end
+function W.LooksLikeMark(p, y, r)
+    if not near1(steps(r) % 256, 90) then return false end
+    local rp = steps(p) % 256
+    local n = zo_round(rp / 3)
+    if n < 1 or n > 85 or math.abs(rp - 3 * n) > 1 then return false end
+    return near1(steps(y) % 256, (n * 37 + 11) % 256)
 end
 
-function W.Carriers()
-    local list = {}
+---------------------------------------------------------------- which pieces carry words
+-- One pass over the home: every piece that may carry words, with its longest side. Never looks at rotation
+-- (except to leave paper marks alone), so owner and visitor get the same list.
+local function survey()
+    local out = {}
     local id = GetNextPlacedHousingFurnitureId()
     while id do
-        if isCarrier(id) then list[#list + 1] = id end
+        if not HE.ReadMark(id) then
+            local _, _, dataId = GetPlacedHousingFurnitureInfo(id)
+            if dataId and dataId ~= 0 then
+                local cat = GetFurnitureDataInfo(dataId)
+                local onPath = HousingEditorGetNumPathNodesForFurniture and (HousingEditorGetNumPathNodesForFurniture(id) or 0) > 0
+                if not (cat and W.EXCLUDE_CATS[cat]) and not onPath then
+                    local x1, y1, z1, x2, y2, z2 = HousingEditorGetFurnitureLocalBounds(id)
+                    if x1 then
+                        local longest = math.max(x2 - x1, y2 - y1, z2 - z1)
+                        local thinnest = math.min(x2 - x1, y2 - y1, z2 - z1)
+                        -- flat pieces (rugs, carpets, paintings, plates, papers): any tilt pushes one edge into the
+                        -- floor or wall and lifts the other, so they never carry words in 1.2 (user, Dec 8 19:59: a
+                        -- rug at Lucky Cat no longer sat flush; judges look for floaters)
+                        local flat = thinnest < 0.03 or thinnest < 0.08 * longest
+                        if longest > 0.02 then out[#out + 1] = { id = id, L = longest, flat = flat } end
+                    end
+                end
+            end
+        end
         id = GetNextPlacedHousingFurnitureId(id)
+    end
+    return out
+end
+
+-- the carriers for one scheme: { ver = 2 } (1.1) or { ver = 3, edge = 1..3 } (1.2)
+-- each entry: { id, levels, m (modulus), nudge (largest move, steps), bits }
+function W.Carriers(scheme, all)
+    scheme = scheme or { ver = VERSION, edge = 3 }
+    all = all or survey()
+    local list = {}
+    for _, p in ipairs(all) do
+        if scheme.ver == 2 then
+            if p.L <= SMALL then list[#list + 1] = { id = p.id, levels = 85, m = 256, nudge = 128, bits = 19, v2 = true } end
+        else
+            local n = math.min(MAXNUDGE, math.floor(EDGES[scheme.edge] / (p.L / 2) / STEP))
+            local levels = math.floor(2 * n / 3)
+            if levels >= 2 and not p.flat then
+                local bits = math.floor(3 * math.log(levels) / LOG2 + 1e-9)
+                list[#list + 1] = { id = p.id, levels = levels, m = 3 * levels, nudge = math.floor(3 * levels / 2), bits = bits }
+            end
+        end
     end
     return list
 end
+W.Survey = survey
 
----------------------------------------------------------------- one piece = 19 bits
-local function level(a)              -- an angle's level 0..84, or nil if it's between levels
+---------------------------------------------------------------- one piece
+-- version 2 (1.1): 19 bits, mod 256
+local function level2(a)
     local s = steps(a) % 256
     if s >= 254 then return s == 255 and 0 or nil end
     local L = zo_round(s / 3)
     if math.abs(s - 3 * L) > 1 or L > 84 then return nil end
     return L
 end
-local function toward(a, L)          -- the closest angle to a whose level is L
+-- version 3 (1.2): levels 3 steps apart in a modulus of 3 x levels
+local function level3(a, e)
+    local s = steps(a) % e.m
+    local L = zo_round(s / 3)
+    if math.abs(s - 3 * L) > 1 then return nil end
+    return L % e.levels
+end
+local function toward(a, L, m)       -- the closest angle to a whose level is L
     local s = steps(a)
-    local delta = (3 * L - s) % 256
-    if delta > 128 then delta = delta - 256 end
+    local delta = (3 * L - s) % m
+    if delta > m / 2 then delta = delta - m end
     return (s + delta) * STEP
 end
-local function levelsOf(v)           -- 0 .. 2^19-1  ->  pitch, yaw, roll levels
-    local a, b, c = v % 85, math.floor(v / 85) % 85, math.floor(v / 7225)
-    if c >= ROLL_SKIP then c = c + 1 end
-    return a, b, c
-end
-function W.ReadPiece(id)
-    local p, y, r = HousingEditorGetFurnitureOrientation(id)
+
+function W.ReadPiece(e)
+    local p, y, r = HousingEditorGetFurnitureOrientation(e.id)
     if not p then return nil end
-    local a, b, c = level(p), level(y), level(r)
-    if not (a and b and c) or c == ROLL_SKIP then return nil end
-    if c > ROLL_SKIP then c = c - 1 end
-    local v = a + b * 85 + c * 7225
-    if v >= 524288 then return nil end
+    if e.v2 then
+        local a, b, c = level2(p), level2(y), level2(r)
+        if not (a and b and c) or c == ROLL_SKIP then return nil end
+        if c > ROLL_SKIP then c = c - 1 end
+        local v = a + b * 85 + c * 7225
+        if v >= 524288 then return nil end
+        return v
+    end
+    local a, b, c = level3(p, e), level3(y, e), level3(r, e)
+    if not (a and b and c) then return nil end
+    local v = a + b * e.levels + c * e.levels * e.levels
+    if v >= 2 ^ e.bits then return nil end
     return v
 end
-function W.TargetOf(id, v, base)      -- base: the piece's true rotation (so nudges never pile up)
-    local p, y, r = HousingEditorGetFurnitureOrientation(id)
+
+-- where the piece goes to carry value v, measured from its true rotation (base) so nudges never pile up
+function W.TargetOf(e, v, base)
+    local p, y, r = HousingEditorGetFurnitureOrientation(e.id)
     if base then p, y, r = base.p, base.y, base.r end
-    local a, b, c = levelsOf(v)
-    return toward(p, a), toward(y, b), toward(r, c)
+    if e.v2 then
+        local a, b, c = v % 85, math.floor(v / 85) % 85, math.floor(v / 7225)
+        if c >= ROLL_SKIP then c = c + 1 end
+        return toward(p, a, 256), toward(y, b, 256), toward(r, c, 256)
+    end
+    local L = e.levels
+    local a, b, c = v % L, math.floor(v / L) % L, math.floor(v / (L * L))
+    return toward(p, a, e.m), toward(y, b, e.m), toward(r, c, e.m)
 end
 
 ---------------------------------------------------------------- bits
@@ -121,7 +182,7 @@ end
 ---------------------------------------------------------------- papers <-> text
 -- one paper: n|title|body|key=value|...  (only choices that differ from a new paper); papers joined by ^
 local FIELDS = { "paper", "voice", "size", "ink", "overlay", "spot", "seal", "corner", "glow", "glowMode",
-                 "guild", "guildName", "story", "storyRating" }
+                 "guild", "guildName", "story", "storyRating", "overlay2" }
 local function esc(s) return (tostring(s or ""):gsub("[%%|%^=\r]", function(c) return string.format("%%%02X", c:byte()) end)) end
 local function unesc(s) return (s:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end)) end
 
@@ -163,20 +224,19 @@ function W.TextToPapers(text)
     return count > 0 and papers or nil
 end
 
--- The stream for a home:  magic(7) version(3) skips(5) skip offsets(11 each) length(17) CRC-16 payload
--- A few pieces may refuse to turn (seen Dec 6 2026: "Hakoshae Hook, Block" at Lucky Cat Landing). The owner's
--- addon notices, starts the stream after them if they come first, and lists the rest in the header so
--- visitors step over them. Visitors find the start by looking for the magic in the first 64 carriers.
+-- The stream for a home:
+--   version 2 (1.1): magic(7) version(3)         skips(5) skip offsets(11 each) length(17) CRC-16 payload
+--   version 3 (1.2): magic(7) version(3) edge(2) skips(5) skip offsets(11 each) length(17) CRC-16 payload
+-- Pieces that won't turn (seen Dec 6 2026: "Hakoshae Hook, Block" at Lucky Cat Landing), pieces the owner
+-- asked us to leave alone, and pieces whose new tilt would look like a paper mark are stepped over: the
+-- stream starts after them if they come first, and the rest are listed in the header. Visitors look for the
+-- magic in the first 64 carriers.
 local SEARCH = 64
 local MAXSKIP = 31
 
--- list = carriers in order; stubborn(id) = true for pieces that won't turn.
+-- list = carriers for the scheme; bad[pos] = true for pieces to step over.
 -- Returns { [position] = value }, the start position, the number of pieces used; or nil + why.
-function W.Build(papers, list, stubborn)
-    local payload = HE.WalkinCodec.Pack(W.PapersToText(papers))
-    if #payload > MAXLEN then return nil, "long" end
-    local bad = {}
-    for pos, id in ipairs(list) do if stubborn and stubborn(id) then bad[pos] = true end end
+local function layout(payload, list, bad, scheme)
     for start = 1, math.min(SEARCH, #list) do
         if not bad[start] then
             local skips = {}
@@ -184,14 +244,15 @@ function W.Build(papers, list, stubborn)
             if #skips > MAXSKIP then return nil, "stubborn" end
             local bits, skipEnds = {}, {}
             for _, b in ipairs(MAGIC) do bits[#bits + 1] = b end
-            pushNumber(bits, VERSION, 3)
+            pushNumber(bits, scheme.ver, 3)
+            if scheme.ver >= 3 then pushNumber(bits, scheme.edge, 2) end
             pushNumber(bits, #skips, 5)
             for j, pos in ipairs(skips) do pushNumber(bits, pos - start, 11); skipEnds[j] = #bits end
             pushNumber(bits, #payload, 17)
             pushNumber(bits, crc16(payload, 1, #payload), 16)
             for _, b in ipairs(payload) do bits[#bits + 1] = b end
-            -- lay the bits over the pieces, stepping over the stubborn ones; a visitor must already have read
-            -- a skip's entry before reaching that piece, otherwise try a later start
+            -- lay the bits over the pieces, stepping over the bad ones; a visitor must already have read a
+            -- skip's entry before reaching that piece, otherwise try a later start
             local place, pos, at, ok, j = {}, start, 1, true, 1
             while at <= #bits do
                 while bad[pos] do
@@ -200,8 +261,9 @@ function W.Build(papers, list, stubborn)
                 end
                 if not ok then break end
                 if pos > #list then return nil, "long" end
-                place[pos] = readNumber(bits, at, BITS_PER_PIECE)
-                at = at + BITS_PER_PIECE; pos = pos + 1
+                local w = list[pos].bits
+                place[pos] = readNumber(bits, at, w)
+                at = at + w; pos = pos + 1
             end
             if ok then
                 local used = 0
@@ -214,26 +276,31 @@ function W.Build(papers, list, stubborn)
 end
 
 -- read the words starting at a given carrier; nil + why if it isn't a good start
-local function readFrom(list, start)
+local function readFrom(list, start, scheme)
     local skip, pos, buf, at = {}, start, {}, 1
     local function need(k)          -- make sure buf holds bits at .. at+k-1
         while #buf < at + k - 1 do
             while skip[pos] do pos = pos + 1 end
-            local id = list[pos]
-            if not id then return false end
-            local v = W.ReadPiece(id)
+            local e = list[pos]
+            if not e then return false end
+            local v = W.ReadPiece(e)
             if not v then return false end
-            pushNumber(buf, v, BITS_PER_PIECE)
+            pushNumber(buf, v, e.bits)
             pos = pos + 1
         end
         return true
     end
     local function take(k) if not need(k) then return nil end local n = readNumber(buf, at, k); at = at + k; return n end
-    if not need(15) then return nil, "none" end
+    if not need(12) then return nil, "none" end
     for i, b in ipairs(MAGIC) do if buf[i] ~= b then return nil, "none" end end
     at = 8
     local ver = take(3)
-    if ver ~= VERSION then return nil, ver and ver > VERSION and "newer" or "none" end
+    if ver ~= scheme.ver then
+        -- a future layout will say so with version 7 plus a 16-bit check word (random tilts can't fake that)
+        if ver == 7 and take(16) == 59809 then return nil, "newer" end
+        return nil, "none"
+    end
+    if ver >= 3 and take(2) ~= scheme.edge then return nil, "none" end
     local k = take(5)
     for _ = 1, k or 0 do
         local off = take(11)
@@ -253,21 +320,28 @@ local function readFrom(list, start)
 end
 
 ---------------------------------------------------------------- visitors: read the words
-function W.ReadHome(list)
-    list = list or W.Carriers()
+-- tries 1.2's three tilt sizes, then 1.1's layout; returns papers (and the scheme), or nil + why
+local SCHEMES = { { ver = 3, edge = 1 }, { ver = 3, edge = 2 }, { ver = 3, edge = 3 }, { ver = 2 } }
+function W.ReadHome(all)
+    all = all or survey()
     local why = "none"
-    for start = 1, math.min(SEARCH, #list) do
-        local papers, w = readFrom(list, start)
-        if papers then return papers end
-        if w ~= "none" then why = w end
+    for _, scheme in ipairs(SCHEMES) do
+        local list = W.Carriers(scheme, all)
+        for start = 1, math.min(SEARCH, #list) do
+            local papers, w = readFrom(list, start, scheme)
+            if papers then return papers, scheme end
+            if w == "newer" then return nil, "newer" end
+            if w ~= "none" then why = w end
+        end
     end
     return nil, why
 end
 
 ---------------------------------------------------------------- owners: keeping the words in the decor
 -- This runs by itself: whenever an owner is home (outside the housing editor) the addon makes sure the decor
--- carries the current papers. Writing, editing or marking a paper, adding or removing furniture, or turning a
--- piece by hand are all caught within about 15 seconds. "/ephemera walkin off" stops it and puts everything back.
+-- carries the current papers, with the gentlest tilt that fits. Writing, editing or marking a paper, adding or
+-- removing furniture, or turning a piece by hand are all caught within about 15 seconds.
+-- "/ephemera walkin off" stops it and puts everything back.
 local queue, busy = {}, false
 local function record(key)
     HE.sv.walkin = HE.sv.walkin or {}
@@ -283,29 +357,71 @@ local function pump()
 end
 local function enqueue(fn) queue[#queue + 1] = fn; if not busy then busy = true; zo_callLater(pump, 50) end end
 
-local function setPiece(id, v, base) enqueue(function()
-    if HousingEditorGetFurnitureOrientation(id) then
-        local p, y, r = W.TargetOf(id, v, base)
-        HousingEditorRequestChangeOrientation(id, p, y, r)
+local function setPiece(e, v, base) enqueue(function()
+    if HousingEditorGetFurnitureOrientation(e.id) then
+        local p, y, r = W.TargetOf(e, v, base)
+        HousingEditorRequestChangeOrientation(e.id, p, y, r)
     end
 end) end
 local function restorePiece(id, o) enqueue(function()
     if HousingEditorGetFurnitureOrientation(id) then HousingEditorRequestChangeOrientation(id, o.p, o.y, o.r) end
 end) end
 
--- has the owner turned this piece by hand since we first used it? Our nudge never moves an axis more than
--- 128 steps (plus a 1-step slip) from how the piece really sits, so anything further was done by hand.
-local function turnedByHand(id, o)
+-- has the owner turned this piece by hand since we first used it? Our nudge never moves an axis further than
+-- the largest nudge we ever use (plus a slip), so anything further was done by hand.
+local function turnedByHand(id, o, limit)
     local p, y, r = HousingEditorGetFurnitureOrientation(id)
-    local function far(a, b) local dd = math.abs(steps(a) - steps(b)) % 65536; return math.min(dd, 65536 - dd) > 130 end
+    limit = (limit or MAXNUDGE) + 2
+    local function far(a, b) local dd = math.abs(steps(a) - steps(b)) % 65536; return math.min(dd, 65536 - dd) > limit end
     return far(p, o.p) or far(y, o.y) or far(r, o.r)
+end
+
+local function sameScheme(a, b) return a and b and a.ver == b.ver and a.edge == b.edge end
+
+-- Lay the papers out with the gentlest tilt that fits. bad(id) = pieces to step over (won't turn / left alone).
+-- base(id) = the piece's true rotation, so a new tilt that would look like a paper mark can be stepped over too.
+function W.Plan(papers, all, bad, base)
+    local payload = HE.WalkinCodec.Pack(W.PapersToText(papers))
+    if #payload > MAXLEN then return nil, "long" end
+    local why = "long"
+    for edge = 1, #EDGES do
+        local scheme = { ver = VERSION, edge = edge }
+        local list = W.Carriers(scheme, all)
+        local skip = {}
+        for pos, e in ipairs(list) do if bad(e.id) then skip[pos] = true end end
+        for _ = 1, 6 do
+            local place, start, used = layout(payload, list, skip, scheme)
+            if not place then why = start break end
+            local again = false
+            for pos, v in pairs(place) do
+                local e = list[pos]
+                local o = base(e.id)
+                if o and W.LooksLikeMark(W.TargetOf(e, v, o)) then skip[pos] = true; again = true end
+            end
+            if not again then return place, list, scheme, used, #payload end
+        end
+    end
+    return nil, why, nil, nil, #payload
+end
+
+-- How much room is left in this home's decor for these papers (at the roomiest tilt). Characters are a rough
+-- guide: about 3.1 bits per character of ordinary writing. Returns charactersLeft (negative = too long).
+function W.Room(papers, all, bad)
+    local payload = HE.WalkinCodec.Pack(W.PapersToText(papers))
+    local list = W.Carriers({ ver = VERSION, edge = #EDGES }, all)
+    local cap, skips = 0, 0
+    for _, e in ipairs(list) do
+        if bad and bad(e.id) then skips = skips + 1 else cap = cap + e.bits end
+    end
+    local header = 7 + 3 + 2 + 5 + 11 * skips + 17 + 16
+    return math.floor((cap - header - #payload) / 3.1)
 end
 
 local publish
 
 -- after writing: read every piece back, retry the ones that didn't take; pieces that still refuse are
 -- remembered as stubborn and the words are laid out again around them
-local function verifyLater(key, list, place, auto)
+local function verifyLater(key, list, place, scheme, auto)
     local round = 0
     local function verify()
         round = round + 1
@@ -313,11 +429,12 @@ local function verifyLater(key, list, place, auto)
         local wrong = {}
         for pos, v in pairs(place) do if W.ReadPiece(list[pos]) ~= v then wrong[#wrong + 1] = pos end end
         if #wrong == 0 then
-            if W.ReadHome(list) then
+            local papers, got = W.ReadHome()
+            if papers and sameScheme(got, scheme) then
                 if not HE.sv.walkinExplained then
                     HE.sv.walkinExplained = true
                     say("Visitors with Houser's Ephemera can now read your papers here just by walking in, no code needed. " ..
-                        "Your papers ride along in tiny tilts on small decor (under 1 degree, too small to see). " ..
+                        "Your papers ride along in tiny tilts on your decor (the gentlest that fits, too small to see). " ..
                         "This happens by itself whenever you're home. To stop it: /ephemera walkin off")
                 elseif not auto then
                     say("Done! Visitors can read this home's papers just by walking in.")
@@ -334,16 +451,21 @@ local function verifyLater(key, list, place, auto)
         if round >= 3 then
             -- these pieces won't turn: step around them from now on
             rec.stubborn = rec.stubborn or {}
-            for _, pos in ipairs(wrong) do rec.stubborn[Id64ToString(list[pos])] = true end
+            for _, pos in ipairs(wrong) do rec.stubborn[Id64ToString(list[pos].id)] = true end
             rec.text = nil                      -- forces a fresh layout on the next check
             zo_callLater(function() publish(auto, true) end, 500)
             return
         end
         local orig = rec.orig
-        for _, pos in ipairs(wrong) do setPiece(list[pos], place[pos], orig[Id64ToString(list[pos])]) end
+        for _, pos in ipairs(wrong) do setPiece(list[pos], place[pos], orig[Id64ToString(list[pos].id)]) end
         W.onDone = function() zo_callLater(verify, 1500) end
     end
     W.onDone = function() zo_callLater(verify, 1500) end
+end
+
+local function badFor(rec)
+    local stub, skip = rec.stubborn or {}, rec.leaveAlone or {}
+    return function(id) local ids = Id64ToString(id); return stub[ids] or skip[ids] end
 end
 
 -- make the decor carry the current papers; auto = called by the background check (quiet unless something changed)
@@ -360,45 +482,52 @@ publish = function(auto, relayout)
         return
     end
     local text = W.PapersToText(mine)
-    local list = W.Carriers()
-    local stub = rec.stubborn or {}
-    local place, start, used = W.Build(mine, list, function(id) return stub[Id64ToString(id)] end)
+    local all = survey()
+    -- the largest nudge any tilt size could give each piece (a bigger difference means you turned it by hand)
+    local limit = {}
+    for _, e in ipairs(W.Carriers({ ver = VERSION, edge = #EDGES }, all)) do limit[Id64ToString(e.id)] = math.max(e.nudge, 128) end
+    -- the true rotation of a piece: what we recorded, unless you've turned it by hand since
+    local function base(id)
+        local ids = Id64ToString(id)
+        local o = rec.orig[ids]
+        if o and not turnedByHand(id, o, limit[ids]) then return o end
+        local p, y, r = HousingEditorGetFurnitureOrientation(id)
+        return p and { p = p, y = y, r = r } or nil
+    end
+    local place, list, scheme, used, need = W.Plan(mine, all, badFor(rec), base)
     if not place then
         if rec.tooLong ~= text or not auto then
             rec.tooLong = text
-            if start == "stubborn" then
+            if list == "stubborn" then
                 say("Too many pieces of decor here won't take the hidden words, so visitors will need your code for now (/ephemera share).")
             else
-                say(string.format("Your papers here are a little too long to hide in this home's decor (it has %d small pieces). " ..
-                    "Shorten them a bit, or visitors will need your code (/ephemera share).", #list))
+                local over = -W.Room(mine, all, badFor(rec))
+                say(string.format("Your papers here are about %d characters too long to hide in this home's decor. " ..
+                    "Shorten them a little, or visitors will need your code (/ephemera share).", math.max(over, 1)))
             end
         end
         rec.text = text                          -- don't try again until the papers or the decor change
         rec.place = {}
-        rec.ids = {}
+        rec.waitVer, rec.waitPieces = VERSION, #all   -- (or the addon gets more room in an update)
         return
     end
     rec.tooLong = nil
     local inUse, changes = {}, 0
     for pos, v in pairs(place) do
-        local id = list[pos]
-        local ids = Id64ToString(id)
+        local e = list[pos]
+        local ids = Id64ToString(e.id)
         inUse[ids] = true
-        if W.ReadPiece(id) ~= v then
-            local p, y, r = HousingEditorGetFurnitureOrientation(id)
-            -- remember how the piece really sits: first time we use it, or when you've turned it by hand since
-            if not rec.orig[ids] or turnedByHand(id, rec.orig[ids]) then
-                rec.orig[ids] = { p = p, y = y, r = r }
-            end
-            setPiece(id, v, rec.orig[ids]); changes = changes + 1
+        if W.ReadPiece(e) ~= v or not rec.orig[ids] then
+            rec.orig[ids] = base(e.id)
+            if W.ReadPiece(e) ~= v then setPiece(e, v, rec.orig[ids]); changes = changes + 1 end
         end
     end
     for ids, o in pairs(rec.orig) do
         if not inUse[ids] then restorePiece(StringToId64(ids), o); rec.orig[ids] = nil end
     end
-    rec.text, rec.place, rec.ids = text, {}, {}
-    for pos, v in pairs(place) do rec.place[#rec.place + 1] = { pos = pos, v = v, ids = Id64ToString(list[pos]) } end
-    rec.values = nil
+    rec.text, rec.place, rec.scheme = text, {}, { ver = scheme.ver, edge = scheme.edge }
+    for pos, v in pairs(place) do rec.place[#rec.place + 1] = { pos = pos, v = v, ids = Id64ToString(list[pos].id) } end
+    rec.ids, rec.values = nil, nil
     if changes == 0 then
         if not auto and not relayout then say("Your papers are already in your decor. Visitors can read them without a code.") end
         return
@@ -406,7 +535,7 @@ publish = function(auto, relayout)
     if not auto and not relayout then
         say(string.format("Writing your papers into %d pieces of decor (about %d seconds)...", used, math.ceil(changes * 0.12) + 2))
     end
-    verifyLater(key, list, place, auto)
+    verifyLater(key, list, place, scheme, auto)
 end
 
 local function ready()
@@ -417,8 +546,52 @@ end
 
 -- the background check: cheap when nothing changed (compares the text and the pieces it put the words on)
 local lastCheck = 0
+-- (user, Dec 8 2026: "full disclosure is always best") walk-in papers are opt-in: nothing in a home is tilted until
+-- the owner says yes. Owners who already had walk-in papers (1.1) keep them, and are told once what it does.
+local function hasWalkinHomes()
+    for _, rec in pairs(HE.sv.walkin or {}) do if type(rec) == "table" and rec.place and rec.place[1] then return true end end
+    return false
+end
+local function optedIn()
+    if HE.sv.walkinOptIn == nil and hasWalkinHomes() then
+        HE.sv.walkinOptIn = true
+        say("Walk-in papers are on in your homes: some of your decor is tilted by a hair so visitors can read your papers " ..
+            "without a code. Rugs, paintings, plates and structures are never touched. /ephemera walkin off puts everything back exactly.")
+    end
+    return HE.sv.walkinOptIn == true
+end
+W.OptedIn = optedIn
+
+-- asked once, the first time an owner saves a paper
+function W.AskOptIn()
+    if HE.sv.walkinOptIn ~= nil or hasWalkinHomes() or not IsOwnerOfCurrentHouse() then return end
+    if not W._dialog then
+        W._dialog = true
+        ZO_Dialogs_RegisterCustomDialog("HOUSERSEPHEMERA_WALKIN_ASK", {
+            title = { text = "Walk-in papers" },
+            mainText = { text = "Hide your papers in your decor, so visitors with the addon can read them without a code?\n\n" ..
+                "This tilts some of your small decor by a hair (at most a few millimetres at the far edge). " ..
+                "Rugs, paintings, plates and structures are never touched.\n\n" ..
+                "You can turn it off any time with /ephemera walkin off, and every piece goes back exactly how it was. " ..
+                "If you say no, visitors read your papers with your share code instead." },
+            buttons = {
+                { text = "Yes, hide them", callback = function()
+                    HE.sv.walkinOptIn = true; HE.sv.walkinOff = nil; lastCheck = 0
+                    say("Walk-in papers are on. Your papers go into your decor within a few seconds (outside the housing editor).")
+                end },
+                { text = "No, use codes", callback = function()
+                    HE.sv.walkinOptIn = false
+                    say("Walk-in papers are off: your decor stays exactly as you place it. Visitors read your papers with your code (/ephemera share). " ..
+                        "Change your mind any time: /ephemera walkin on")
+                end },
+            },
+        })
+    end
+    ZO_Dialogs_ShowDialog("HOUSERSEPHEMERA_WALKIN_ASK")
+end
+
 function W.Maintain()
-    if HE.sv.walkinOff or not ready() then return end
+    if HE.sv.walkinOff or not optedIn() or not ready() then return end
     local now = GetFrameTimeSeconds()
     if now - lastCheck < 15 then return end
     lastCheck = now
@@ -429,15 +602,21 @@ function W.Maintain()
         if rec then publish(true) end
         return
     end
-    if not rec or not rec.place or rec.text ~= W.PapersToText(mine) then
+    if not rec or not rec.place or not rec.scheme and rec.place[1] or rec.text ~= W.PapersToText(mine) then
         if rec and rec.place and rec.place[1] then record(key).announce = true end
         return publish(true)
     end
-    if not rec.place[1] then return end          -- too long / too stubborn: waits for a change to the papers
-    local list = W.Carriers()
-    for _, e in ipairs(rec.place) do
-        local id = list[e.pos]
-        if not id or Id64ToString(id) ~= e.ids or W.ReadPiece(id) ~= e.v then return publish(true) end
+    if not rec.place[1] then
+        -- too long / too stubborn: try again when the papers change (above), when pieces are added or removed,
+        -- or after an update that makes more room (Dec 8 2026: Seaveil's letter was "too long" under 1.1 and
+        -- 1.2 never looked again)
+        if rec.waitVer ~= VERSION or rec.waitPieces ~= #survey() then return publish(true) end
+        return
+    end
+    local list = W.Carriers(rec.scheme)
+    for _, p in ipairs(rec.place) do
+        local e = list[p.pos]
+        if not e or Id64ToString(e.id) ~= p.ids or W.ReadPiece(e) ~= p.v then return publish(true) end
     end
 end
 
@@ -449,6 +628,7 @@ function W.Publish()
         return
     end
     HE.sv.walkinOff = nil
+    HE.sv.walkinOptIn = true
     publish(false)
 end
 
@@ -459,11 +639,41 @@ function W.Unpublish(silent)
     if not rec or not next(rec.orig) then if not silent then say("Nothing to undo here.") end return end
     local n = 0
     for ids, o in pairs(rec.orig) do restorePiece(StringToId64(ids), o); n = n + 1 end
+    local keep = rec.leaveAlone
     HE.sv.walkin[key] = nil
+    if keep then record(key).leaveAlone = keep end
     if not silent then say(string.format("Putting %d pieces of decor back exactly how they were.", n)) end
 end
 
--- one line for the writer window: can visitors read this home's papers without a code?
+-- "don't use this piece": aim at it in the housing editor (or stand beside it) and type /ephemera walkin leave
+local function aimedPiece()
+    if GetHousingEditorMode() ~= HOUSING_EDITOR_MODE_DISABLED then
+        local id = HousingEditorGetTargetInfo()
+        if id and id ~= 0 then return id end
+    end
+end
+function W.LeaveAlone(id, undo)
+    if not IsOwnerOfCurrentHouse() then say("Only the home's owner can choose which pieces carry words.") return end
+    if not id then say("Open the housing editor and aim at the piece first.") return end
+    local rec = record(HE.HouseKey())
+    rec.leaveAlone = rec.leaveAlone or {}
+    local ids = Id64ToString(id)
+    local name = zo_strformat("<<1>>", (GetPlacedHousingFurnitureInfo(id)))
+    if undo then
+        rec.leaveAlone[ids] = nil
+        say(name .. " may carry words again.")
+    else
+        local n = 0
+        for _ in pairs(rec.leaveAlone) do n = n + 1 end
+        if n >= MAXSKIP - 5 then say("That's the most pieces you can leave alone in one home.") return end
+        rec.leaveAlone[ids] = true
+        say(name .. " will be left alone (it goes back exactly how it was once you close the editor).")
+    end
+    rec.text = nil; lastCheck = 0              -- lay the words out again at the next check
+end
+
+-- writer window: can visitors read this home's papers without a code, and how much room is left?
+local roomCache = {}
 function W.StatusText()
     if not IsOwnerOfCurrentHouse() then return "" end
     if HE.sv.walkinOff then return "|c999999Visitors need your code: walk-in papers are off (/ephemera walkin on).|r" end
@@ -471,14 +681,25 @@ function W.StatusText()
     local mine = HE.sv.mine[key]
     if not mine or next(mine) == nil then return "" end
     local rec = HE.sv.walkin and HE.sv.walkin[key]
-    if rec and rec.tooLong and rec.tooLong == W.PapersToText(mine) then
-        return "|cd0a050Too long to hide in this home's decor: visitors need your code (Share), or shorten a paper.|r"
+    local text = W.PapersToText(mine)
+    local now = GetFrameTimeSeconds()
+    if roomCache.key ~= key or roomCache.text ~= text or now - (roomCache.t or 0) > 20 then
+        roomCache = { key = key, text = text, t = now, left = W.Room(mine, nil, rec and badFor(rec)) }
     end
-    if busy then return "|cbbbbbbPutting your papers into your decor...|r" end
-    if rec and rec.place and rec.place[1] and rec.text == W.PapersToText(mine) then
-        return "|c80d080Visitors can read this home's papers without a code.|r"
+    local left = roomCache.left
+    local room = left >= 0 and string.format("\n|c999999Room for about %d more characters here.|r", left)
+        or string.format("\n|cd0a050About %d characters too long for this home.|r", -left)
+    if rec and rec.tooLong and rec.tooLong == text then
+        return "|cd0a050Too long to hide in this home's decor: visitors need your code (Share), or shorten a paper.|r" .. room
     end
-    return "|cbbbbbbYour saved papers go into your decor by themselves within a few seconds (outside the housing editor).|r"
+    if busy then return "|cbbbbbbPutting your papers into your decor...|r" .. room end
+    if rec and rec.place and rec.place[1] and rec.text == text then
+        return "|c80d080Visitors can read this home's papers without a code.|r" .. room
+    end
+    if HE.sv.walkinOff or HE.sv.walkinOptIn == false then
+        return "|cbbbbbbWalk-in papers are off: visitors read your papers with your code. /ephemera walkin on to hide them in your decor.|r" .. room
+    end
+    return "|cbbbbbbSaved papers go into your decor by themselves within a few seconds (outside the housing editor).|r" .. room
 end
 
 ---------------------------------------------------------------- slash commands
@@ -489,21 +710,36 @@ HE.SUBCOMMANDS.walkin = function(rest)
     rest = zo_strlower(rest or "")
     if rest == "off" then
         HE.sv.walkinOff = true
+        if HE.sv.walkinOptIn == nil then HE.sv.walkinOptIn = false end
         if canEdit() then W.Unpublish() end
         say("Walk-in papers are off: your decor stays exactly as you place it, and visitors need your code (/ephemera share). /ephemera walkin on to turn it back on.")
         return
     elseif rest == "on" then
         HE.sv.walkinOff = nil
+        HE.sv.walkinOptIn = true
         lastCheck = 0
         say("Walk-in papers are on.")
         if ready() then publish(false) end
         return
+    elseif rest == "leave" or rest == "use" then
+        W.LeaveAlone(aimedPiece(), rest == "use")
+        return
     end
     if busy then say("Still writing your papers into your decor, one moment...") return end
-    local list = W.Carriers()
-    local papers, why = W.ReadHome()
+    local all = survey()
+    local papers, got = W.ReadHome(all)
     local n = 0
     if papers then for _ in pairs(papers) do n = n + 1 end end
-    say(string.format("Walk-in%s: %d pieces of decor can carry words here. %s", HE.sv.walkinOff and " (off)" or "", #list,
-        papers and string.format("Read %d paper%s from the decor.", n, n == 1 and "" or "s") or ("No words found (" .. tostring(why) .. ").")))
+    local tilt = papers and (got.ver == 2 and "1.1 layout" or string.format("%.1f cm tilt", EDGES[got.edge] * 100)) or ""
+    local line = string.format("Walk-in%s: %d pieces of decor can carry words here. %s", HE.sv.walkinOff and " (off)" or "",
+        #W.Carriers(nil, all), papers and string.format("Read %d paper%s from the decor (%s).", n, n == 1 and "" or "s", tilt)
+            or ("No words found (" .. tostring(got) .. ")."))
+    say(line)
+    local mine = HE.sv.mine[HE.HouseKey()]
+    if IsOwnerOfCurrentHouse() and mine and next(mine) then
+        local rec = HE.sv.walkin and HE.sv.walkin[HE.HouseKey()]
+        local left = W.Room(mine, all, rec and badFor(rec))
+        say(left >= 0 and string.format("Room for about %d more characters in this home.", left)
+            or string.format("About %d characters too long for this home.", -left))
+    end
 end

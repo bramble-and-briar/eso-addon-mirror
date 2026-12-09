@@ -144,8 +144,12 @@ local function PlaceDisplay(d, stack, st, heightCm)
                 width = width + size + (i > 1 and gap or 0)
                 if size > rowH then rowH = size end
             end
-            local x = p.x - width / 2
-            local bottom = p.y - (stack[tag] or 0)
+            -- the tracker's own offset ("Above heads: move", Display tab): placed there on its own, without pushing
+            -- the other trackers on this unit up (e.g. a small Frost Cloak icon under the Pearlescent Ward one)
+            local ox, oy = ds.headOffsetX or 0, ds.headOffsetY or 0
+            local own = ox ~= 0 or oy ~= 0
+            local x = p.x - width / 2 + ox
+            local bottom = p.y + oy - (own and 0 or (stack[tag] or 0))
             for i = 1, n do
                 local it = items[i]
                 it.headAlpha = alpha
@@ -157,7 +161,7 @@ local function PlaceDisplay(d, stack, st, heightCm)
                 x = x + it.size + gap
             end
             HideItems(items, n + 1)
-            stack[tag] = (stack[tag] or 0) + rowH + gap + 2
+            if not own then stack[tag] = (stack[tag] or 0) + rowH + gap + 2 end
         end
     end
 end

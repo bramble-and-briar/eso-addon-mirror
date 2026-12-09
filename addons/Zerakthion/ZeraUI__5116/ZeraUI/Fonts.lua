@@ -36,11 +36,11 @@ function ZeraUI.AttachFonts(A,UI)
 
     -- Vertical correction for text centered in a fixed box, in em (font size)
     -- units; positive moves the text down. Measured in game: ESO centers the
-    -- outlined Rajdhani .slug about 0.22 em above the box center. Fonts not
-    -- listed here use 0. Values are multiplied by the label's font size.
+    -- outlined Rajdhani .slug about 0.07 em above the box center (0.22 pushed
+    -- 30-32 pt icon timers ~5.5-6 px too low). Fonts not listed here use 0.
     local FONT_VERTICAL_NUDGE={
-        [REFERENCE_FONT_PATH]=.22,
-        [SEMIBOLD_FONT_PATH]=.22,
+        [REFERENCE_FONT_PATH]=.07,
+        [SEMIBOLD_FONT_PATH]=.07,
     }
     function A:FontVerticalNudge(path,size)
         local em=path and FONT_VERTICAL_NUDGE[path] or 0
@@ -48,6 +48,26 @@ function ZeraUI.AttachFonts(A,UI)
     end
     function A:ResolveFont(face)
         return FONTS[face]
+    end
+    local STYLE_ENUMS={
+        ["outline-shadow"]=FONT_STYLE_OUTLINE_SHADOW,
+        ["thick-outline-shadow"]=FONT_STYLE_OUTLINE_SHADOW_THICK,
+    }
+    local styleCache={}
+    function A:ResolveFontStyle(style)
+        if not style then return "normal" end
+        local cached=styleCache[style]
+        if cached then return cached end
+        local enumVal=STYLE_ENUMS[style]
+        if enumVal~=nil and GetFontStyleString then
+            local native=GetFontStyleString(enumVal)
+            if type(native)=="string" and native~="" then
+                styleCache[style]=native
+                return native
+            end
+        end
+        styleCache[style]=style
+        return style
     end
 
     -- ESO's own faces only. These render the selected outline natively, so a
@@ -111,7 +131,8 @@ function ZeraUI.AttachFonts(A,UI)
             self.verifiedFontGeneration=generation; self.verifiedFonts={}; self.verifiedFontCount=0
         end
         local verified=self.verifiedFonts
-        local face=resolved and string.format("%s|%d|%s",resolved,roundedSize,strong and "thick-outline" or style)
+        local resolvedStyle=self:ResolveFontStyle(style)
+        local face=resolved and string.format("%s|%d|%s",resolved,roundedSize,strong and "thick-outline" or resolvedStyle)
         local known=type(prevalidated)=="string" and prevalidated or face and verified[face]
         if known and label.GetFont then
             label:SetFont(face)
@@ -128,7 +149,7 @@ function ZeraUI.AttachFonts(A,UI)
         end
         -- Keep native labels, opacity, draw level and text intact. Never replace
         -- the label with texture glyphs. Native font failure returns to Univers.
-        local appliedFace=string.format("%s|%d|%s",fallback,roundedSize,style)
+        local appliedFace=string.format("%s|%d|%s",fallback,roundedSize,resolvedStyle)
         label:SetFont(appliedFace)
         local fallbackFace=label.GetFont and label:GetFont()
         -- Native label outline only: no additional contour or weight controls.

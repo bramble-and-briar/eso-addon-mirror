@@ -1,0 +1,12 @@
+## Title: Share Waypoint
+## Description: Help sharing waypoints with a Group. Members automatically coordinate which wayshrines are missing and receive a coordinated itinerary (for those traveling ahead and those traveling behind). Option possible.
+## Author: DeepWater
+## Version: 0.6.2
+## APIVersion: 101050 101051
+## DependsOn: LibGroupBroadcast>=95
+## SavedVariables: ShareWaypointSV
+
+i18n/de.lua
+i18n/en.lua
+
+ShareWaypoint.lua

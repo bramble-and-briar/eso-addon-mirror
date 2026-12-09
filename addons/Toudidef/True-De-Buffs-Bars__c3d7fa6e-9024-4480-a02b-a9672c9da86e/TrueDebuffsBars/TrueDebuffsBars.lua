@@ -4,7 +4,7 @@
 
 local TrueDebuffsBars = {
     name = "TrueDebuffsBars",
-    version = "2.4",
+    version = "2.13",
     updateInterval = 100, -- Rafraîchissement toutes les 100ms
     previewMode = false,
     styleVersion = 1,
@@ -24,6 +24,7 @@ local table_sort = table.sort
 -- État interne et caches pré-alloués (zéro allocation en régime permanent)
 local effectsDirty = true
 local wasPreviewMode = false
+local isInCombat = false
 local rescanTickCounter = 0
 local activeBuffCount = 0
 local activeDebuffCount = 0
@@ -31,7 +32,7 @@ local activeDebuffCount = 0
 local reusableBuffs = {}
 local reusableDebuffs = {}
 local auraEntryPool = {}
-local timeStrCache = { [0] = "" }
+local timeStrCache = { [0] = "0s" }
 local stackStrCache = {}
 
 -- Styles d'ombrage et de contour pour la lisibilité
@@ -69,7 +70,7 @@ local timerPositionMapping = {
     ["Center"]        = { point = CENTER, relPoint = CENTER, x = 0, y = 0 },
     ["Low Center"]    = { point = BOTTOM, relPoint = BOTTOM, x = 0, y = -3 },
     ["Below Center"]  = { point = TOP, relPoint = BOTTOM, x = 0, y = 2 },
-    ["Above Center"]  = { point = BOTTOM, relPoint = TOP, x = 0, y = -2 },
+    ["Above Center"]  = { point = BOTTOM, relPoint = TOP, x = -0, y = -2 },
     ["Left Center"]   = { point = RIGHT, relPoint = LEFT, x = -4, y = 0 },
     ["Right Center"]  = { point = LEFT, relPoint = RIGHT, x = 4, y = 0 }
 }
@@ -111,6 +112,9 @@ local defaults = {
     debuffEnableGrid = false,
     debuffMaxPerRow = 8,
     debuffRowDirection = "Below",
+
+    hideBuffsOutOfCombat = false,
+    hideDebuffsOutOfCombat = false,
 
     iconSize = 40,
     spacing = 5,
@@ -172,14 +176,14 @@ local function MarkEffectsDirty()
     effectsDirty = true
 end
 
--- Formatage du temps avec cache borné (zéro string temporaire en combat)
+-- Formatage du temps avec cache borné (sans décimales, affiche 0s sur la dernière seconde)
 local function GetFormattedTimeAndKey(seconds)
     if seconds <= 0 then
-        return -1, ""
+        return 0, timeStrCache[0]
     end
 
     local key
-    if seconds > 3600 then
+    if seconds >= 3600 then
         local h = math_floor(seconds / 3600)
         key = 200000 + h
         if key > 200100 then
@@ -188,7 +192,7 @@ local function GetFormattedTimeAndKey(seconds)
         if not timeStrCache[key] then
             timeStrCache[key] = string_format("%dh", h)
         end
-    elseif seconds > 60 then
+    elseif seconds >= 60 then
         local m = math_floor(seconds / 60)
         key = 100000 + m
         if not timeStrCache[key] then
@@ -443,16 +447,20 @@ end
 
 -- Boucle principale (zéro allocation)
 function TrueDebuffsBars.UpdateBuffs()
-    local shouldHide = ShouldHideAllUI()
-
-    SetHiddenIfChanged(TrueDebuffsBars.buffFrame, shouldHide)
-    SetHiddenIfChanged(TrueDebuffsBars.debuffFrame, shouldHide)
-
-    if shouldHide then return end
-
-    local currentTime = GetFrameTimeSeconds()
+    local hideAll = ShouldHideAllUI()
     local settings = TrueDebuffsBars.savedVars
     local isPreview = TrueDebuffsBars.previewMode
+
+    -- Gestion individuelle du masquage hors combat (ignoré en mode aperçu)
+    local hideBuffs = hideAll or (not isPreview and settings.hideBuffsOutOfCombat and not isInCombat)
+    local hideDebuffs = hideAll or (not isPreview and settings.hideDebuffsOutOfCombat and not isInCombat)
+
+    SetHiddenIfChanged(TrueDebuffsBars.buffFrame, hideBuffs)
+    SetHiddenIfChanged(TrueDebuffsBars.debuffFrame, hideDebuffs)
+
+    if hideBuffs and hideDebuffs then return end
+
+    local currentTime = GetFrameTimeSeconds()
 
     if isPreview ~= wasPreviewMode then
         wasPreviewMode = isPreview
@@ -585,11 +593,15 @@ function TrueDebuffsBars.UpdateBuffs()
         end
     end
 
-    RenderIconPool("buffs", reusableBuffs, activeBuffCount)
-    RenderIconPool("debuffs", reusableDebuffs, activeDebuffCount)
+    if not hideBuffs then
+        RenderIconPool("buffs", reusableBuffs, activeBuffCount)
+        ApplyAnchors("buffs", activeBuffCount, settings.spacing, settings.iconSize, settings.buffDir, settings.buffEnableGrid, settings.buffMaxPerRow, settings.buffRowDirection)
+    end
 
-    ApplyAnchors("buffs", activeBuffCount, settings.spacing, settings.iconSize, settings.buffDir, settings.buffEnableGrid, settings.buffMaxPerRow, settings.buffRowDirection)
-    ApplyAnchors("debuffs", activeDebuffCount, settings.spacing, settings.iconSize, settings.debuffDir, settings.debuffEnableGrid, settings.debuffMaxPerRow, settings.debuffRowDirection)
+    if not hideDebuffs then
+        RenderIconPool("debuffs", reusableDebuffs, activeDebuffCount)
+        ApplyAnchors("debuffs", activeDebuffCount, settings.spacing, settings.iconSize, settings.debuffDir, settings.debuffEnableGrid, settings.debuffMaxPerRow, settings.debuffRowDirection)
+    end
 end
 
 -- Mise à jour des positions des conteneurs
@@ -683,8 +695,19 @@ local function BuildMenu()
         {
             type = "submenu",
             name = "Buffs Bar Configuration",
-            tooltip = "Positions, orientation, and multiple row/column settings for buffs.",
+            tooltip = "Positions, visibility, orientation, and multiple row/column settings for buffs.",
             controls = {
+                {
+                    type = "checkbox",
+                    name = "Hide Buffs Out of Combat",
+                    tooltip = "Hides the buffs bar whenever you are not in combat.",
+                    getFunc = function() return TrueDebuffsBars.savedVars.hideBuffsOutOfCombat end,
+                    setFunc = function(value)
+                        TrueDebuffsBars.savedVars.hideBuffsOutOfCombat = value
+                        MarkEffectsDirty()
+                        TrueDebuffsBars.UpdateBuffs()
+                    end,
+                },
                 {
                     type = "slider",
                     name = "Buffs Position (X)",
@@ -737,8 +760,19 @@ local function BuildMenu()
         {
             type = "submenu",
             name = "Debuffs Bar Configuration",
-            tooltip = "Positions, orientation, and multiple row/column settings for debuffs.",
+            tooltip = "Positions, visibility, orientation, and multiple row/column settings for debuffs.",
             controls = {
+                {
+                    type = "checkbox",
+                    name = "Hide Debuffs Out of Combat",
+                    tooltip = "Hides the debuffs bar whenever you are not in combat.",
+                    getFunc = function() return TrueDebuffsBars.savedVars.hideDebuffsOutOfCombat end,
+                    setFunc = function(value)
+                        TrueDebuffsBars.savedVars.hideDebuffsOutOfCombat = value
+                        MarkEffectsDirty()
+                        TrueDebuffsBars.UpdateBuffs()
+                    end,
+                },
                 {
                     type = "slider",
                     name = "Debuffs Position (X)",
@@ -910,14 +944,23 @@ local function BuildMenu()
     LAM:RegisterOptionControls("TrueDebuffsBarsPanel", optionsData)
 end
 
--- Événements pour déclencher un rescan uniquement quand les effets ou la zone changent
+-- Événements pour déclencher un rescan uniquement quand les effets, le combat ou la zone changent
 local function OnEffectChanged(_, _, _, _, unitTag)
     if unitTag == "player" then
         effectsDirty = true
     end
 end
 
+local function OnCombatStateChanged(_, inCombat)
+    isInCombat = inCombat
+    if inCombat then
+        effectsDirty = true
+    end
+    TrueDebuffsBars.UpdateBuffs()
+end
+
 local function OnPlayerActivated()
+    isInCombat = IsUnitInCombat("player")
     effectsDirty = true
 end
 
@@ -927,6 +970,7 @@ local function OnAddOnLoaded(eventCode, addonName)
     EVENT_MANAGER:UnregisterForEvent(TrueDebuffsBars.name, EVENT_ADD_ON_LOADED)
 
     TrueDebuffsBars.savedVars = ZO_SavedVars:NewAccountWide("TrueDebuffsBarsSavedVars", 1, nil, defaults)
+    isInCombat = IsUnitInCombat("player")
 
     TrueDebuffsBars.buffFrame = WINDOW_MANAGER:CreateTopLevelWindow(TrueDebuffsBars.name .. "BuffFrame")
     TrueDebuffsBars.debuffFrame = WINDOW_MANAGER:CreateTopLevelWindow(TrueDebuffsBars.name .. "DebuffFrame")
@@ -939,6 +983,7 @@ local function OnAddOnLoaded(eventCode, addonName)
 
     EVENT_MANAGER:RegisterForEvent(TrueDebuffsBars.name, EVENT_EFFECT_CHANGED, OnEffectChanged)
     EVENT_MANAGER:AddFilterForEvent(TrueDebuffsBars.name, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    EVENT_MANAGER:RegisterForEvent(TrueDebuffsBars.name, EVENT_PLAYER_COMBAT_STATE, OnCombatStateChanged)
     EVENT_MANAGER:RegisterForEvent(TrueDebuffsBars.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
     EVENT_MANAGER:RegisterForUpdate(TrueDebuffsBars.name .. "UpdateLoop", TrueDebuffsBars.updateInterval, TrueDebuffsBars.UpdateBuffs)
 end

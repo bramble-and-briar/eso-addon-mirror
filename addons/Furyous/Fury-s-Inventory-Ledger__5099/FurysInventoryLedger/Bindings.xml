@@ -7,6 +7,9 @@
             <Action name="FURYSINVENTORYLEDGER_COPY">
                 <Down>FurysInventoryLedger.ToggleCopy()</Down>
             </Action>
+            <Action name="FURYSINVENTORYLEDGER_BROWSER">
+                <Down>FurysInventoryLedger.ToggleBrowser()</Down>
+            </Action>
         </Category>
     </Layer>
 </Bindings>

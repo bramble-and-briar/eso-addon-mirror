@@ -10,6 +10,21 @@ local d_ = d
 -- the paper inside each game paper picture (left, top, right, bottom as fractions to trim); start at none and
 -- tune from /ephemera fitdebug + screenshots
 HE.GAME_PAPER_INSET = HE.GAME_PAPER_INSET or {}
+-- where the paper sits inside the game's 1024 x 1024 paper picture (left, top, right, bottom, as fractions),
+-- measured from screenshots: Scrap (medium 4), Dec 8 2026 (the burned edges hung far outside the torn sheet)
+HE.GAME_PAPER_INSET[4] = HE.GAME_PAPER_INSET[4] or { 0.20, 0.085, 0.20, 0.10 }
+-- single-sheet game papers: we write the text ourselves inside the sheet (and shrink it to fit), like on our own
+-- pages, instead of letting the game split it onto a second page whose Turn Page button didn't respond
+-- (Scrap, Dec 8 2026). Text box in the reader's units, from the book's centre (the sheet is about +-307 by -425..409).
+HE.GAME_SHEET = HE.GAME_SHEET or {}
+HE.GAME_SHEET[4] = HE.GAME_SHEET[4] or { left = -240, right = 240, top = -370, bottom = 360 }   -- clear of a burned edge too
+-- Elven (medium 6, the scroll with a roll at top and bottom), from a screenshot Dec 8 2026: text between the rolls
+-- (Dec 8 17:21, user: "elven page still a problem child") overlays tuck under both roll lines and stay inside
+-- the ragged sides, like our own rolled scrolls; measured from the crumpled overlay screenshot
+HE.GAME_PAPER_INSET[6] = HE.GAME_PAPER_INSET[6] or { 0.24, 0.155, 0.24, 0.175 }
+HE.GAME_SHEET[6] = HE.GAME_SHEET[6] or { left = -225, right = 225, top = -345, bottom = 270 }
+-- Book and Dark book (medium 1, an open two-page spread; the game still lays the text over both pages)
+HE.GAME_PAPER_INSET[1] = HE.GAME_PAPER_INSET[1] or { 0.025, 0.134, 0.023, 0.153 }
 local function font(name, size, effect)
     return FONTS .. name .. ".slug|" .. size .. (effect and ("|" .. effect) or "")
 end
@@ -29,6 +44,15 @@ local function under()
         HE._under:SetDrawLevel(1)
     end
     return HE._under
+end
+-- a second overlay, stacked on top of the first (Dec 8 2026)
+local function under2()
+    if not HE._under2 then
+        local book = ZO_LoreReaderBookContainer
+        HE._under2 = WINDOW_MANAGER:CreateControl("HousersEphemeraUnder2", book, CT_TEXTURE)
+        HE._under2:SetDrawLevel(2)
+    end
+    return HE._under2
 end
 
 -- a small wax seal tucked into a corner of the page (its own layer, so it can sit alongside an overlay)
@@ -89,6 +113,7 @@ local function hideOwn()
     end
     LORE_READER.firstPage:SetHidden(false)
     LORE_READER.secondPage:SetHidden(false)
+    LORE_READER.title:SetHidden(false)          -- single-sheet game papers hide it while ours is shown
 end
 
 -- our own page picture, drawn in place of the game's page art.
@@ -159,6 +184,7 @@ function HE.Reset()
     r.mediumBg:SetHidden(false)
     if HE._page then HE._page:SetHidden(true) end
     if HE._under then HE._under:SetHidden(true) end
+    if HE._under2 then HE._under2:SetHidden(true) end
     if HE._seal then HE._seal:SetHidden(true) end
     if HE._emblem then HE._emblem:SetHidden(true); HE._emblemLit:SetHidden(true); HE._emblemLit:SetHandler("OnUpdate", nil) end
     if nav and not HE._turning then nav:SetHidden(true) end
@@ -216,6 +242,11 @@ function HE.ShowPage(i)
     for k, v in pairs(HE._pageDoc) do d[k] = v end
     d.body = pages[i]
     if i > 1 then d.title = "" end
+    local sheet = not d.page and HE.GAME_SHEET[d.medium or 0]
+    if sheet then
+        d.sheet = sheet
+        d.textLeft, d.textRight, d.textTop, d.textBottom = sheet.left, sheet.right, sheet.top, sheet.bottom
+    end
     local showGuild = d.guild and i == #pages and (d.isPreview or not inGuild(d.guild))
     local showStory = d.story and i == #pages
     -- the lines at the foot of the last page, bottom up: the story link, then "Apply to join" above it
@@ -223,7 +254,7 @@ function HE.ShowPage(i)
     local storyY, lineY
     if nLines > 0 then
         local base
-        if d.page then                                   -- on our pages: just above the paper's foot, text kept clear of it
+        if d.page or d.sheet then                        -- on our pages: just above the paper's foot, text kept clear of it
             local bottom = d.textBottom or 400
             base = bottom - 10
             d.textBottom = bottom - 8 - 28 * nLines
@@ -404,6 +435,35 @@ local function layoutIllum(d, title, b)
     return true
 end
 
+-- (Dec 8 2026, brass plate: "Maintenan / ce") the biggest title size, up to the chosen one, at which no word is
+-- wider than the line (so none gets broken in the middle) and, when the paper has a printed title space, the
+-- whole title fits its height. Widths come from the font itself (GetStringWidth), so no waiting a frame.
+function HE.FitTitleSize(label, text, fontName, want, effect, width, maxH)
+    local plain = tostring(text):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+    for size = want, 16, -2 do
+        label:SetFont(font(fontName, size, effect))
+        local ok, lines, lineW = true, 1, 0
+        local space = label:GetStringWidth(" ") or 0
+        for para in (plain .. "\n"):gmatch("([^\n]*)\n") do
+            if lineW > 0 then lines, lineW = lines + 1, 0 end
+            for word in para:gmatch("%S+") do
+                local ww = label:GetStringWidth(word) or 0
+                if ww > width then ok = false; break end
+                if lineW == 0 then lineW = ww
+                elseif lineW + space + ww <= width then lineW = lineW + space + ww
+                else lines, lineW = lines + 1, ww end
+            end
+            if not ok then break end
+        end
+        if ok and maxH then
+            local okH, fh = pcall(label.GetFontHeight, label)
+            if okH and fh and lines * fh > maxH then ok = false end
+        end
+        if ok then return size end
+    end
+    return 16
+end
+
 -- d = { title, body, medium, page, tint, overlay, size, x, y, titleFont, titleSize, bodyFont, bodySize, ink, titleInk, effect, styleColor }
 showOne = function(d)
     local r = LORE_READER
@@ -411,7 +471,7 @@ showOne = function(d)
     hideIllum()
     for _, c in ipairs({ r.firstPage, r.secondPage, r.title, r.firstPage.body, r.secondPage.body }) do c:SetDrawLevel(5) end
     HE._ownShow = true
-    r:Show(d.title, d.body, d.medium or 1, true)
+    r:Show(d.title, d.sheet and "" or d.body, d.medium or 1, true)   -- on a sheet we write the words ourselves
     HE._ownShow = false
     local title, bodies
     local pg = pageLayer()
@@ -436,6 +496,43 @@ showOne = function(d)
         local left, right, top = d.textLeft or BOX.left, d.textRight or BOX.right, d.textTop or BOX.top
         local w = right - left
         t:ClearAnchors()
+        local TB = d.titleBox
+        if TB then   -- the paper's own printed title space: the title sits in it, the writing starts below the line
+            t:SetAnchor(CENTER, book, CENTER, (TB.left + TB.right) / 2, (TB.top + TB.bottom) / 2)
+            t:SetWidth(TB.right - TB.left)
+        else
+            t:SetAnchor(TOP, book, CENTER, (left + right) / 2, top)
+            t:SetWidth(w)
+        end
+        t:SetText(d.title or "")
+        b:ClearAnchors()
+        if (d.title or "") == "" or TB then
+            b:SetAnchor(TOPLEFT, book, CENTER, left, top)
+        else
+            b:SetAnchor(TOPLEFT, t, BOTTOMLEFT, 0, 18)
+        end
+        b:SetWidth(w)
+        b:SetText(d.body or "")
+        t:SetHidden((d.title or "") == "")
+        b:SetHidden(false)
+        r.firstPage:SetHidden(true)
+        r.secondPage:SetHidden(true)
+        title, bodies = t, { b }
+    elseif d.sheet then
+        -- the game's own paper picture, with our text on it
+        stopWatching()
+        restoreGameArt()
+        r.mediumBg:SetAlpha(1)
+        r.mediumBg:SetHidden(false)
+        pg:SetHidden(true)
+        local t, b = ownText()
+        t:SetFont(r.title:GetFont())
+        b:SetFont(r.firstPage.body:GetFont())
+        t:SetColor(r.title:GetColor())
+        b:SetColor(r.firstPage.body:GetColor())
+        local left, right, top = d.textLeft, d.textRight, d.textTop
+        local w = right - left
+        t:ClearAnchors()
         t:SetAnchor(TOP, book, CENTER, (left + right) / 2, top)
         t:SetWidth(w)
         t:SetText(d.title or "")
@@ -449,6 +546,7 @@ showOne = function(d)
         b:SetText(d.body or "")
         t:SetHidden((d.title or "") == "")
         b:SetHidden(false)
+        r.title:SetHidden(true)
         r.firstPage:SetHidden(true)
         r.secondPage:SetHidden(true)
         title, bodies = t, { b }
@@ -462,16 +560,17 @@ showOne = function(d)
         title, bodies = r.title, { r.firstPage.body, r.secondPage.body }
     end
     r.mediumBg:SetColor(unpack(d.tint or { 1, 1, 1, 1 }))
-    local u = under()
-    if d.overlay then
-        u:SetTexture(TEX .. d.overlay)
-        u:SetDimensions(d.overlayW or d.size or 440, d.overlayH or d.size or 440)
+    -- the overlays: d.overlay (first) and d.overlay2 (stacked on top)
+    local function showOverlay(u, o)
+        if not o then u:SetHidden(true) return end
+        u:SetTexture(TEX .. o.tex)
+        u:SetDimensions(o.w or 440, o.h or 440)
         u:ClearAnchors()
-        u:SetAnchor(CENTER, book, CENTER, d.x or 0, d.y or 0)
+        u:SetAnchor(CENTER, book, CENTER, o.x or 0, o.y or 0)
         u:SetHidden(false)
         -- whole-page overlays on the game's own paper styles (Scrap, Old journal, ...): fit them to the game's
         -- paper picture, read from the reader itself, so drips hang from its top edge (user, Dec 6 18:16)
-        if d.overlayFull and not d.page then
+        if o.full and not d.page then
             local function fitToGamePaper()
                 local bg = r.mediumBg
                 local l, t, rr, b = bg:GetLeft(), bg:GetTop(), bg:GetRight(), bg:GetBottom()
@@ -491,9 +590,9 @@ showOne = function(d)
             fitToGamePaper()
             zo_callLater(fitToGamePaper, 80)                       -- again once the reader has laid itself out
         end
-    else
-        u:SetHidden(true)
     end
+    showOverlay(under(), d.overlay and { tex = d.overlay, w = d.overlayW or d.size, h = d.overlayH or d.size, x = d.x, y = d.y, full = d.overlayFull })
+    showOverlay(under2(), d.overlay2)
     local sl = sealLayer()
     if d.seal then
         local c = CORNERS[d.sealCorner or "topright"] or CORNERS.topright
@@ -554,7 +653,15 @@ showOne = function(d)
     else
         HE._emblem:SetHidden(true); HE._emblemLit:SetHidden(true)
     end
-    if d.titleFont then title:SetFont(font(d.titleFont, d.titleSize or 40, d.effect)) end
+    if d.titleFont then
+        local size = d.titleSize or 40
+        if (d.page or d.sheet) and (d.title or "") ~= "" then
+            local TB = d.titleBox
+            local w = TB and (TB.right - TB.left) or ((d.textRight or BOX.right) - (d.textLeft or BOX.left))
+            size = HE.FitTitleSize(title, d.title, d.titleFont, size, d.effect, w, TB and (TB.bottom - TB.top) or nil)
+        end
+        title:SetFont(font(d.titleFont, size, d.effect))
+    end
     if d.bodyFont then
         for _, c in ipairs(bodies) do c:SetFont(font(d.bodyFont, d.bodySize or 28, d.effect)) end
         if HE.sv and HE.sv.fitDebug then
@@ -575,18 +682,18 @@ showOne = function(d)
     -- on the game's own book styles the reader splits the text across its pages using ITS font, before we
     -- swap in ours; with a bigger font a line fell into the gap between the pages (text ran off the edge).
     -- So once our font is on, ask the reader to lay the pages out again (Dec 6 2026).
-    if not d.page and (d.bodyFont or d.titleFont) then
+    if not d.page and not d.sheet and (d.bodyFont or d.titleFont) then
         r:LayoutText()
     end
     -- on our own pages, shrink the text until it fits above the page's bottom edge
     -- (notices with tear-away tabs stop above the tabs; other pages near the bottom of the paper)
     if d.page and d.illum and (HE._pageIndex or 1) == 1 and layoutIllum(d, title, bodies[1]) then
         -- laid out (and shrunk to fit) by layoutIllum
-    elseif d.page and d.bodyFont then
+    elseif (d.page or d.sheet) and d.bodyFont then
         hideIllum()
         local top = d.textTop or BOX.top
         local bottom = d.textBottom or 400
-        local titleH = ((d.title or "") ~= "") and (title:GetTextHeight() + 18) or 0
+        local titleH = ((d.title or "") ~= "" and not d.titleBox) and (title:GetTextHeight() + 18) or 0
         local avail = bottom - top - titleH
         local want = d.bodySize or 28
         local b = bodies[1]
@@ -608,7 +715,7 @@ showOne = function(d)
             local h = self:GetTextHeight()
             if waited < 3 or h ~= lastH then lastH = h; return end
             waited, lastH = 0, nil
-            local tH = ((d.title or "") ~= "") and (title:GetTextHeight() + 18) or 0
+            local tH = ((d.title or "") ~= "" and not d.titleBox) and (title:GetTextHeight() + 18) or 0
             local fits = h <= (bottom - top - tH)
             if fits then lo = test else hi = test - 1 end
             if lo >= hi then
@@ -617,6 +724,15 @@ showOne = function(d)
                 if HE.sv and HE.sv.fitDebug then
                     d_("|c9fd6ff[Ephemera]|r text size: chose " .. tostring(want) .. ", fits at " .. tostring(lo) .. " (room " .. tostring(bottom - top - tH) .. ")")
                 end
+                -- even the smallest size doesn't fit: say so (only to the writer, in Preview), instead of letting
+                -- the words spill off the paper unnoticed (Wanted poster, Dec 8 2026)
+                local room = bottom - top - tH
+                zo_callLater(function()
+                    if HE._fitToken == token and d.isPreview and not self:IsHidden() and self:GetTextHeight() > room + 4 then
+                        d_("|c9fd6ff[Ephemera]|r |cd0a050Too much writing for this paper: it spills off the page.|r " ..
+                            "Shorten it, split it into pages with a line of just ---, or pick a roomier paper.")
+                    end
+                end, 120)
                 return
             end
             test = math.ceil((lo + hi) / 2)

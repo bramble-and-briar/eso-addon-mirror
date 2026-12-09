@@ -1,4 +1,4 @@
-# PB’s Translate 1.5.1-dev
+# PB’s Translate 1.9.2
 
 チャット欄の英語の発言の下に、日本語訳を1行表示するESOアドオンです（自分の発言・他のプレイヤーの発言の両方）。
 
@@ -8,8 +8,55 @@
 ```
 
 ESOのアドオンは外部サーバーに接続できないため、**翻訳はすべてアドオン内で行います**。
-内蔵の辞書（9,289項目。高校英語レベルの語彙を含む）と、英語の語順を日本語の語順に並べ替える小さな文法規則による**直訳調の訳**です。
+内蔵の辞書（12,007項目。高校英語レベルの語彙を含む）と、英語の語順を日本語の語順に並べ替える小さな文法規則による**直訳調の訳**です。
 意味をつかむための補助で、自然な翻訳ではありません。
+
+## 1.9.2：シロディールの実機チャットに合わせて英語→日本語を改善
+
+PS5実機のチャットから見つかった6つの弱点（主語・be動詞の省略、文頭のつなぎ言葉と呼びかけ、ゲーム用語の多義語、数字の当て字、日本語の活用）を、シロディールを中心に5段階（Wave 56〜60）で直しました。日本語→英語は変えていません。
+
+- 主語やbe動詞・助動詞を省いた発言を補って訳します（`they flipped bleakers`、`she running a full tank build`、`that nb been camping the bridge`、`gate under attack` など）。シロディールの用語を含む長い発言も、文として訳すようにしました。
+- 文頭のつなぎ言葉（`ngl`・`honestly`・`ok so`・`kk`）、文末の呼びかけ（`bro`・`boss`・`mate`）、`nah im good thanks tho`・`facts`・`thats cap` のような短い返事、`i did`・`we can`・`he sure did` のような動詞を省いた返事（「そうしました」「確かにそうしました」）を訳します。
+- 同じ単語でも場面で意味が変わる語を訳し分けます：`stack on me`（私のところに固まって）/ `stacks with major brutality`（重複します）、`pulled a nb off the wall`（引きずり下ろす）、`over 30k crits`（30k超え）、`under 50 percent`（50パーセント未満）、`over the wall`（壁の向こうに）、`the wall drops`（壁が落ちる）、`we lose`（負ける）、`burn the healer`（一気に削る）、`pass the scroll`（渡す）、`run`（シロディールでは逃げる）など。
+- チャットの当て字・省略を読みます：`2`＝to/too、`4`＝for、`c u`＝see you、`w8`、`2nite`、`comin`・`pushin` などのg落ち、`@ 5`・`@chal` の `@`＝at、`2v2`・`1v1 me`・`2 v 20`（N対M）、`like 40k`（約40k）、`3 ppl`（3人）、`we got 20+ on ale`（20人以上いる）、`r u comin or not`（来ていますか、来ていませんか）。
+- 日本語の活用を見直しました：`used to`（以前は〜していました）、`didnt use to`、`you could have told me`（教えてくれてもよかったのに）、`i could have died`（死んでいたかもしれません）、予定を表す進行形（`we pushin glade @ 5` → 攻めます）、`when` の後に続く動作（〜たら）、`im leaving`（出ます）など。
+- 1.9.0で入った不具合（主語が疑問詞の質問で「か」が落ちる）を直しました。
+- 回帰テスト `test/wave56_eval.lua`〜`test/wave60_eval.lua`（計206件）を追加しました。全80スイートが `lua` / `luajit` / Latin-1ロケールのすべてで PASS、辞書整合性 12,007語・0エラー、メモリ使用量は保持 約11.2 MB（luajit 約11.7 MB）/ ピーク 約14.2 MB（luajit 約16.0 MB）（上限 20 MB）。
+- どのテストにも使っていない新しい発言102件で、1.5.0・1.9.1・1.9.2の訳をバージョンを伏せて見比べました。意味が伝わった割合は 1.5.0 58.8%、1.9.1 63.7%、1.9.2 74.5%（シロディールの54件では 53.7%、57.4%、70.4%）。1.9.1より悪くなった発言はありませんでした。
+
+## 1.9.1：PS5実機シロディールチャットの改善と内部整理
+
+- PS5実機のシロディールチャット20枚（54フレーズ）の誤訳・崩れを反映しました。
+- 日本語活用（`Conjugate.lua`）で、従属節の `had to` / `have to` が「なければなりなかった」に化ける不具合を「なければならなかった」「なければならない」に修正し、五段サ行の普通体変換も補強しました。
+- シロディール・PvP略記（`Farr g` / `Nik g` → 大丈夫です、`Car` → カーマラ基地、`@farr` / `@ east gate` → 場所指定、`111k tic` → APティック、`blu` → カバナント勢、`camp reset`、`switch alliance`、`run the map`、`1vxing`、`exploit` → バグ悪用する、`silver shards` → 銀の矢、`weapon dmg stack` → 武器ダメージスタック）を強化しました。
+- 口語・慣用句・チャット省略表記（`you sound tired`、`What is up with ～?`、`It was over 33k`、`Look on the bright side`、`Submitting tickets is the way`、`all about timing burst windows`、`my meteor only took 1% off his health away`、`got me there`、`good one bro`、`o7 / 07 dawg`、`cause` → because、`ain't ever`、`have 2 w8 4`、`talkin` などの `-in` 省略、`all gas`、`still tho`、`might aswell`、`over yonder`、`get off` → ログアウトする、`save the Academy` → 救う）を追加しました。
+- `ChatEngine.lua` の正規化処理と節パターン照合を段階関数・テーブルに分割整理し、保守性を向上させました。
+- 回帰テスト `test/wave53_live_eval.lua`（49件）・`test/wave54_live_eval.lua`（25件）を追加し、全テスト `lua` / `luajit` 合計 152/152 PASS、辞書整合性 11,918語・0エラー、メモリ使用量は保持 約10.5〜11.1 MB / ピーク 約13.4〜14.9 MB（上限 20 MB）を確認しました。
+
+## 1.9.0：英語→日本語の言い回しを改善
+
+- 英語→日本語の訳を、手で訳した場合と見比べて直しました（日本語→英語は変えていません）。
+- 「try ～ing」を「～してみてください」、「how to ～」を「～の仕方」、「teach me how to ～」を「～の仕方を教えてください」と訳します。
+- 「let me check」は「私を確認させてください」ではなく「確認させてください」と訳します。
+- 「have you finished?」を「終わらせましたか？」と訳します（1.5.0以降、「あなたに～してもらいますか」と誤訳していました）。「has come out」「have become」のような完了形も直しました。
+- 疑問文の「yet」を「もう」、「right now」を、命令以外では「今」と訳します。
+- 「need X for Y」を「YにはXが必要です」と訳します。「you need to be careful」「you don't need to be an expert to join us」のような「need to be ～」も、意味の通る訳にしました。
+- 発売・公開の「is out」（`the patch notes are out` → パッチノートは出ました）、「are you still on?」（まだオンラインですか）、「I'm on most weekends」を読み分けます。
+- 「way better」「a lot better」を「ずっといい」、「how much are you selling it for?」を「いくらで～」と訳します。
+- 「it was nice playing with you」「thanks again」「when you get a chance」「log out and back in」などの決まり文句を足しました。
+- 回帰テスト `test/v190_eval.lua`（103件）を追加しました。既存テストの期待値は、訳が良くなった行だけ書き換えています。
+- どのテストにも、修正の手がかりにも使っていない137文で比べると、意味が伝わる訳の割合は1.8.1の84.7%から86.9%に上がりました（1.5.0は65.0%）。良くなった文が9、悪くなった文は0です。
+- メモリ使用量はほぼ変わりません（保持 約11 MB、ピーク 約14 MB）。実機での確認はまだです。
+
+## 1.8.0：チャットの文脈・誤字・ESO用語に対応
+
+- `Context.lua` を追加しました。発言のチャンネル（ゾーン・パーティー・ギルド・ささやき）、シロディール・ダンジョン・バトルグラウンドにいるか、戦闘中かを読みます。`run`・`drop`・`pull`・`farm` などの動詞は、目的語の種類（ダンジョン・装備・スキルなど）で訳し分けます。チャンネルごとに直近8行を覚え、`me`・`inv`・`deal` のような短い返事を直前の話題に合わせて訳します。
+- `Typo.lua` を追加しました。辞書にない語に限り、`plsssss` のような伸ばし書きと1文字違いの誤字（`thnks`、`beleive`、`dungeonn`）を直してから訳します。辞書の語、ユーザー辞書の語、大文字で始まる名前は変えません。
+- `dict/ChatPhrases.lua` を追加しました。トライアル・アリーナ・人気セット・ゲームの仕組みの名前、分離できる句動詞、会話の決まり文句を、既存の訳を変えずに足しています。
+- 関係節、比較、仮定、受け身、口語の省略（`he a dk`、`'s` = is）などの読みを広げ、シロディールのゾーンチャットの実例も反映しました。日本語→英語の対応表も増やしました。
+- 回帰テスト（`test/wave*_eval.lua` など約2,500件）を追加しました。
+- どのテストにも含まれない174文で比べると、意味が伝わる訳の割合は1.5.0の約70%から約84%に上がりました。日本語→英語は約64%から約68%です。
+- メモリ使用量が増えました（保持 約11 MB、ピーク 約14 MB）。テストの上限は20 MBです。実機での確認はまだです。
 
 ## 1.5.1-dev：相場確認と「back」の読み違いを修正
 

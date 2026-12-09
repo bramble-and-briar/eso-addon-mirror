@@ -131,24 +131,25 @@ local function SizeSection(panel, w, is, barsOrText, notHeads)
         function() return DS().type == "icons" or DS().type == "alert" or DS().type == "heads" end)
     -- icons: stacks size and position, the space between the picture and the border
     local function icons() return DS().type == "icons" end
+    local function iconLook() return DS().type == "icons" or DS().type == "heads" end
     panel:Add(W.Slider(panel.content, w, L("Icon padding"), 0, 12, 1, function() return DS().iconPadding end, function(v) DS().iconPadding = v end,
         function(v) return v == 0 and L("None") or string.format("%d px", v) end,
-        L("Space between the picture and its square (Icon background, Text & colors). 0 = the picture fills it.")), 44, icons)
+        L("Space between the picture and its square (Icon background, Text & colors). 0 = the picture fills it.")), 44, iconLook)
     panel:Add(W.Slider(panel.content, w, L("Trim the icon's own edge"), 0, 15, 1, function() return DS().iconTrim end, function(v) DS().iconTrim = v end,
         function(v) return v == 0 and L("None") or string.format("%d%%", v) end,
-        L("Cuts this much off each side of the picture -- for icons with a dark rim drawn in. A gap between the icon and its border is Icon padding (above); set that to 0.")), 44, icons)
+        L("Cuts this much off each side of the picture -- for icons with a dark rim drawn in. A gap between the icon and its border is Icon padding (above); set that to 0.")), 44, iconLook)
     panel:Add(W.Dropdown(panel.content, w, L("Stack count position"), C.ICON_STACK_POS, function() return DS().iconStackPos end,
-        function(v) DS().iconStackPos = v end), 30, icons)
+        function(v) DS().iconStackPos = v end), 30, iconLook)
     panel:Add(W.Dropdown(panel.content, w, L("Icon timer"), C.ICON_TIMERS, function() return DS().iconTimer end, function(v) DS().iconTimer = v end,
-        L("How an icon shows time running out: a dark sweep over it, or the icon itself emptying.")), 30, is("icons"))
+        L("How an icon shows time running out: a dark sweep over it, or the icon itself emptying.")), 30, iconLook)
     panel:Add(W.Dropdown(panel.content, w, L("Timer counts down to"), C.TIMER_TO, function() return DS().timerTo end, function(v) DS().timerTo = v end,
         L("Ability timers and procs with a buff and a cooldown. Each part: the buff's time (e.g. 6 s), then the rest of the cooldown (4 s, red). Ready: the time until it can happen again (10 s), green while the buff is up, red after. A rule \"Buff is up = yes\" can colour the buff part any way you like. Cycles (Off Balance, then its immunity): each part = every phase on its own time (7, then 15); ready = one run to ready (22), the lengths taken from the game.")),
         30, function() return DS().type == "icons" or DS().type == "bars" or DS().type == "alert" end)
     panel:Add(W.Slider(panel.content, w, L("Icons per line"), 1, 20, 1, function() return DS().columns end, function(v) DS().columns = v end), 44, is("icons"))
     panel:Add(W.Slider(panel.content, w, L("Timer text: move right / left"), -50, 50, 1, function() return DS().timerOffsetX end,
-        function(v) DS().timerOffsetX = v end, nil, L("Moves the time on each icon (pixels).")), 44, is("icons"))
+        function(v) DS().timerOffsetX = v end, nil, L("Moves the time on each icon (pixels).")), 44, iconLook)
     panel:Add(W.Slider(panel.content, w, L("Timer text: move down / up"), -50, 50, 1, function() return DS().timerOffsetY end,
-        function(v) DS().timerOffsetY = v end, nil, L("Positive = down.")), 44, is("icons"))
+        function(v) DS().timerOffsetY = v end, nil, L("Positive = down.")), 44, iconLook)
     panel:Add(W.Slider(panel.content, w, L("Bars per column"), 0, 24, 1, function() return DS().barRows end, function(v) DS().barRows = v end,
         function(v) return v == 0 and L("One column") or tostring(v) end, L("A new column after this many bars (e.g. 6: a group of 12 in 6 x 2, like BuffTheGroup).")), 44,
         function() return DS().type == "bars" and not DS().vertical end)
@@ -199,6 +200,13 @@ local function LayoutSection(panel, w, notAlert, heads, windowed)
     panel:Add(W.Slider(panel.content, w, L("Max icons per person"), 1, 10, 1, function() return math.min(DS().maxShown, 10) end, function(v) DS().maxShown = v end), 44, heads)
     panel:Add(W.Checkbox(panel.content, w, L("Also above my own head"), function() return DS().headSelf end, function(v) DS().headSelf = v end,
         L("Off: only other group members get icons.")), 26, heads)
+    local function px(v) return v == 0 and L("None") or string.format("%+d px", v) end
+    panel:Add(W.Slider(panel.content, w, L("Above heads: move right / left"), -200, 200, 1, function() return DS().headOffsetX end,
+        function(v) DS().headOffsetX = v end, px,
+        L("Moves this tracker's icons from the place Settings > Above heads gives them. Moved (right/left or down/up not 0), they sit there on their own and don't push the other trackers' icons up.")), 44, heads)
+    panel:Add(W.Slider(panel.content, w, L("Above heads: move down / up"), -200, 200, 1, function() return DS().headOffsetY end,
+        function(v) DS().headOffsetY = v end, px,
+        L("Positive = down, negative = up (pixels). E.g. a smaller Frost Cloak icon under your Pearlescent Ward one: Icon size 24, move down 40.")), 44, heads)
 end
 
 local function ContentSection(panel, w, is, notHeads, windowed)

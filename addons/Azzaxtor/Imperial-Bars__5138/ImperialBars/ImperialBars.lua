@@ -37,6 +37,13 @@ local defaults = {
     targetRel     = TOP,
     targetX       = 0,
     targetY       = 86,
+    companion      = true,    -- traka za companiona (ime i health)
+    compLocked     = true,
+    compPoint      = CENTER,
+    compRel        = CENTER,
+    compX          = -430,
+    compY          = 230,
+    compWidth      = 240,
     targetWidth   = 380,
     targetHideDefault = true,  -- sakrij standardnu traku mete iz igre
     targetNameSize = 20,       -- velicina imena mete
@@ -341,7 +348,7 @@ end
 local function OnPlayerActivated()
     HideDefaultBars()
     IB.RefreshAll()
-    pcall(IB.ReadShield)
+    IB.ReadShield()
 end
 
 ------------------------------------------------------------
@@ -768,13 +775,129 @@ function IB.InitTarget()
     end)
     -- DoT ikonice se osvezavaju 10 puta u sekundi (zbog desetinki)
     EM:RegisterForUpdate(IB.name .. "_Dots", 100, function()
-        local ok, err = pcall(IB.UpdateDots)
-        if ok then ok, err = pcall(IB.UpdateTaunt) end
-        if not ok and not IB.dotError then
-            IB.dotError = true
-            Print("Error showing DoTs / taunt: " .. tostring(err))
-        end
+        IB.UpdateDots()
+        IB.UpdateTaunt()
     end)
+end
+
+
+------------------------------------------------------------
+-- Companion: ime i health u maloj imperijalnoj traci
+------------------------------------------------------------
+local COMP = "companion"
+
+function IB.CreateCompanion()
+    local w = WM:CreateTopLevelWindow("ImperialBarsCompanion")
+    IB.cw = w
+    w:SetClampedToScreen(true)
+    w:SetHidden(true)
+    w:SetHandler("OnMoveStop", function(self)
+        local _, point, _, rel, x, y = self:GetAnchor(0)
+        local sv = IB.sv
+        sv.compPoint, sv.compRel, sv.compX, sv.compY = point, rel, x, y
+    end)
+
+    -- vidljiva pozadina dok je traka otkljucana
+    IB.cMoveBg = WM:CreateControl(nil, w, CT_TEXTURE)
+    IB.cMoveBg:SetDrawLayer(DL_BACKGROUND)
+    IB.cMoveBg:SetDrawLevel(0)
+    IB.cMoveBg:SetColor(0.79, 0.65, 0.35, 0.25)
+    IB.cMoveBg:SetAnchorFill(w)
+
+    local c = { def = { anchor = "left" } }
+    IB.cbar = c
+    c.track = WM:CreateControl(nil, w, CT_TEXTURE)
+    c.track:SetTexture(TEX .. "track.dds")
+    c.track:SetDrawLayer(DL_BACKGROUND)
+    c.track:SetDrawLevel(1)
+    c.track:SetAlpha(0.92)
+    c.fill = WM:CreateControl(nil, w, CT_TEXTURE)
+    c.fill:SetTexture(TEX .. "fill_health.dds")
+    c.fill:SetDrawLayer(DL_CONTROLS)
+    c.fill:SetDrawLevel(1)
+    c.frame = WM:CreateControl(nil, w, CT_TEXTURE)
+    c.frame:SetTexture(TEX .. "bar_frame.dds")
+    c.frame:SetDrawLayer(DL_OVERLAY)
+    c.frame:SetDrawLevel(1)
+    c.label = TargetLabel(w, string.format(FONT, 12), { 0.96, 0.92, 0.81 })
+    c.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    IB.cName = TargetLabel(w, "$(ANTIQUE_FONT)|17|soft-shadow-thick", { 0.97, 0.92, 0.80 })
+end
+
+function IB.LayoutCompanion()
+    local sv, w, c = IB.sv, IB.cw, IB.cbar
+    if not w then return end
+    local bw = sv.compWidth
+    local bh = TEX_H * bw / TEX_W
+    local nameH = 20
+    w:SetDimensions(bw, bh + nameH)
+    w:ClearAnchors()
+    w:SetAnchor(sv.compPoint, GuiRoot, sv.compRel, sv.compX, sv.compY)
+    w:SetMovable(not sv.compLocked)
+    w:SetMouseEnabled(not sv.compLocked)
+    IB.cMoveBg:SetHidden(sv.compLocked)
+
+    IB.cName:ClearAnchors()
+    IB.cName:SetAnchor(BOTTOM, c.frame, TOP, 0, 6)
+    c.frame:ClearAnchors()
+    c.frame:SetAnchor(TOPLEFT, w, TOPLEFT, 0, nameH)
+    c.frame:SetDimensions(bw, bh)
+    local wx = WIN_X0 * bw / TEX_W
+    local wy = WIN_Y0 * bh / TEX_H
+    local ww = (WIN_X1 - WIN_X0) * bw / TEX_W
+    local wh = (WIN_Y1 - WIN_Y0) * bh / TEX_H
+    c.width = ww
+    c.track:ClearAnchors()
+    c.track:SetAnchor(TOPLEFT, w, TOPLEFT, wx, nameH + wy)
+    c.track:SetDimensions(ww, wh)
+    c.fill:SetHeight(wh)
+    c.label:ClearAnchors()
+    c.label:SetAnchor(CENTER, c.track, CENTER, 0, 0)
+    c.label:SetFont(string.format(FONT, math.max(10, math.floor(wh * 0.85))))
+    IB.UpdateCompanion()
+end
+
+function IB.UpdateCompanion()
+    local sv, w, c = IB.sv, IB.cw, IB.cbar
+    if not w then return end
+    local hudShown = not SCENE_MANAGER or SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
+    local exists = DoesUnitExist(COMP)
+    -- otkljucana traka se vidi i bez companiona, da bi mogla da se namesti
+    if not sv.companion or not hudShown or (not exists and sv.compLocked) then
+        w:SetHidden(true)
+        return
+    end
+    w:SetHidden(false)
+    if not exists then
+        IB.cName:SetText("Companion")
+        c.shown = 1
+        ApplyFill(c)
+        c.label:SetText("")
+        return
+    end
+    local cur, _, max = GetUnitPower(COMP, COMBAT_MECHANIC_FLAGS_HEALTH)
+    cur, max = cur or 0, max or 0
+    c.shown = (max > 0) and zo_clamp(cur / max, 0, 1) or 0
+    ApplyFill(c)
+    local name = zo_strformat("<<C:1>>", GetUnitName(COMP))
+    if IsUnitDead(COMP) then
+        name = name .. "  |cE0574Adown|r"
+        c.label:SetText("")
+    else
+        c.label:SetText(ZO_CommaDelimitNumber(cur) .. " / " .. ZO_CommaDelimitNumber(max))
+    end
+    IB.cName:SetText(name)
+end
+
+function IB.InitCompanion()
+    IB.CreateCompanion()
+    IB.LayoutCompanion()
+    EM:RegisterForEvent(IB.name .. "_CompHP", EVENT_POWER_UPDATE, IB.UpdateCompanion)
+    EM:AddFilterForEvent(IB.name .. "_CompHP", EVENT_POWER_UPDATE,
+        REGISTER_FILTER_UNIT_TAG, COMP,
+        REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
+    -- companion dolazi i odlazi (prizivanje, zone), a meniji sakrivaju HUD
+    EM:RegisterForUpdate(IB.name .. "_Comp", 250, IB.UpdateCompanion)
 end
 
 ------------------------------------------------------------
@@ -802,6 +925,10 @@ local function PrintHelp()
     d("  /ibars dots below | above   - below the target bar or above the name")
     d("  /ibars dots size 30         - icon size")
     d("  /ibars dots max 8           - max icons in a row")
+    d("  /ibars companion on | off   - companion bar (name and health)")
+    d("  /ibars companion unlock | lock - move the companion bar")
+    d("  /ibars companion 240        - companion bar width")
+    d("  /ibars companion reset      - reset the companion bar position")
     d("  /ibars reticle on | off     - crosshair turns red in combat")
     d("  /ibars merchant on | off    - \"Merchant\" tag next to vendor names")
     d("  /ibars taunt on | off       - taunt on you: icon with countdown next to the target name")
@@ -839,6 +966,23 @@ local function HandleSlash(args)
         sv.shield = (val == "on")
         Print("Shield over health bar: " .. (sv.shield and "on" or "off"))
         SetShield(IB.shieldValue)
+    elseif cmd == "companion" then
+        local sub = val and string.lower(val) or ""
+        if sub == "on" or sub == "off" then
+            sv.companion = (sub == "on")
+            Print("Companion bar: " .. (sv.companion and "on" or "off"))
+        elseif sub == "unlock" or sub == "lock" then
+            sv.compLocked = (sub == "lock")
+            Print(sv.compLocked and "Companion bar locked."
+                or "Companion bar unlocked. Press . (period) and drag it.")
+        elseif sub == "reset" then
+            sv.compPoint, sv.compRel, sv.compX, sv.compY = defaults.compPoint, defaults.compRel, defaults.compX, defaults.compY
+            sv.compWidth = defaults.compWidth
+            Print("Companion bar reset to its default position.")
+        elseif tonumber(sub) then
+            sv.compWidth = zo_clamp(math.floor(tonumber(sub)), 120, 600)
+        end
+        IB.LayoutCompanion()
     elseif cmd == "reticle" and (val == "on" or val == "off") then
         sv.combatReticle = (val == "on")
         Print("Red crosshair in combat: " .. (sv.combatReticle and "on" or "off"))
@@ -929,9 +1073,9 @@ function IB.UpdateReticle()
 end
 
 function IB.InitReticle()
-    EM:RegisterForEvent(IB.name .. "_Reticle", EVENT_PLAYER_COMBAT_STATE, function() pcall(IB.UpdateReticle) end)
+    EM:RegisterForEvent(IB.name .. "_Reticle", EVENT_PLAYER_COMBAT_STATE, IB.UpdateReticle)
     -- igra ponekad sama vrati boju nisana, zato je stalno osvezavamo
-    EM:RegisterForUpdate(IB.name .. "_Reticle", 50, function() pcall(IB.UpdateReticle) end)
+    EM:RegisterForUpdate(IB.name .. "_Reticle", 50, IB.UpdateReticle)
 end
 
 local function Initialize()
@@ -1002,14 +1146,10 @@ local function Initialize()
 
     SLASH_COMMANDS["/ibars"] = HandleSlash
 
-    local okS, errS = pcall(IB.InitShield)
-    if not okS then Print("Error starting the shield display: " .. tostring(errS)) end
-
-    local ok, err = pcall(IB.InitTarget)
-    if not ok then Print("Error starting the target bar: " .. tostring(err)) end
-
-    local okR, errR = pcall(IB.InitReticle)
-    if not okR then Print("Error starting the crosshair: " .. tostring(errR)) end
+    IB.InitShield()
+    IB.InitTarget()
+    IB.InitReticle()
+    IB.InitCompanion()
 end
 
 local function OnAddOnLoaded(_, addonName)

@@ -135,7 +135,6 @@ local function StepDone()
               tooltip = "Opens the same settings in the game's settings page.\n(also /qol settings)",
               func = function() walk:Hide() QOL.OpenSettings() end },
             { type = "description", text = "Start here, in the main window's title bar, brings this guide back at any time (also /qol start)." },
-            { type = "description", title = "Thanks", text = QOL.CREDITS_INTRO .. "\n" .. QOL.CreditLines() },
         } }
 end
 

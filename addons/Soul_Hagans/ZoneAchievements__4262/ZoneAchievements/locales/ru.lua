@@ -41,6 +41,25 @@ local ruStrings = {
     menuSetMisfortune2 = "Пометить: [2 Невзгоды]",
     menuSetMisfortune3 = "Пометить: [3 Невзгоды]",
     menuClearTag = "Убрать особую метку",
+    -- Новый интерфейс и опции
+    btnOptions = "Опции",
+    searchPlaceholder = "Поиск достижений...",
+    filterAll = "Все",
+    filterIncomplete = "В процессе",
+    filterCompleted = "Готово",
+    zoneProgressFmt = "Выполнено: %d / %d (%d%%)",
+    emptyZone = "Достижения для этой зоны или фильтра не найдены",
+    emptyHistory = "Нет недавней активности за последние 24 часа",
+    optTitle = "ZoneAchievements — Опции",
+    optShowToast = "Всплывающие уведомления (Toast)",
+    optToastTestShow = "Показать тест",
+    optToastTestHide = "Скрыть тест",
+    optToastResetPos = "Сбросить позицию",
+    optToastDuration = "Время показа Toast (сек.):",
+    optRecentDuration = "Время метки [НОВОЕ] (мин.):",
+    optSecUnit = "%d сек.",
+    optMinUnit = "%d мин.",
+    optClose = "Закрыть",
 }
 
 for k, v in pairs(ruStrings) do

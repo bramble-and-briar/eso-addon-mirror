@@ -12,7 +12,7 @@
 --       addon    = MyAddon,                     -- the addon's own table; the helpers go to MyAddon.Theme
 --       chat     = "My Addon",                  -- the name in front of its chat lines
 --       menuName = "Fury's My Addon",           -- its name in Fury's Command Center
---       icon     = "MyAddon/Art/Icon.dds",      -- its icon (Worn.dds beside it is the window texture)
+--       icon     = "MyAddon/Art/Icon.dds",      -- its icon
 --       open     = function() ... end,          -- opens its window
 --       settings = function() ... end,          -- opens its settings
 --       isMenu   = true,                        -- only for Fury's Command Center itself
@@ -31,8 +31,29 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 39          -- the version of the shared code, carried on from Theme.lua (LIB 1 to 32)
+L.LIB = 2026120804  -- the library's one version number: always the same as ## AddOnVersion in
+                    -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
+L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
+L.entries = {}      -- (LIB 40) every addon's { name, glyph, open, settings, private } for a host
+L.host = nil        -- (LIB 40) the addon that lists the others, once it called LibFury:SetHost
+
+-- LIB 40: the library no longer looks for any addon by name. An addon that wants to list the
+-- others (Fury's Command Center does) hands itself over here while it loads. `host` needs:
+--   host:Register(entry)        called once per addon, with its { name, glyph, open, settings, private }
+--   host:TitleIcons(win, opts)  draws the other addons' icons in a window's title bar
+--   host.Clock24()              true when times are written on a 24-hour clock
+function L:SetHost(host)
+    L.host = host
+    for i = 1, #L.entries do host:Register(L.entries[i]) end
+end
+
+-- The host, or nil. BRIDGE, to take out once nobody runs an older build: a Command Center from
+-- before 2026.12.08.01 does not call SetHost, so it is still found by its name here. This one
+-- line is the only place the library names an addon in code.
+function L:Host()
+    return L.host or rawget(_G, "FurysCommandCenter")
+end
 
 function L:New(cfg)
     local A = cfg.addon
@@ -48,6 +69,7 @@ function L:New(cfg)
 
     local T = {}
     A.Theme = T
+    L.themes[#L.themes + 1] = T
 
     -- The start of every control name these helpers make, "FurysGuildToolset" and the like.
     local ADDON_NAME = "Furys" .. (string.gsub(CHAT, " ", ""))
@@ -84,8 +106,7 @@ function L:New(cfg)
     end
 
     ------------------------------------------------------------------------------
-    -- Which version of the shared code this is (the same as LibFury.LIB). Raise it, and the
-    -- library's AddOnVersion, with every change.
+    -- Which version of the library this is (LibFury.LIB, the same number as its AddOnVersion).
     ------------------------------------------------------------------------------
     T.LIB = L.LIB
 
@@ -134,6 +155,17 @@ function L:New(cfg)
         saved[field] = true
         T.Chat(text)
         return true
+    end
+
+    -- Slash commands (LIB 40). `long` is the addon's own command ("/furygt"): no other addon
+    -- uses it, so it is always set. Each short one ("/gt") is only set when no other addon has
+    -- taken it already, so this addon never takes a command away from another one.
+    function T.Slash(fn, long, ...)
+        SLASH_COMMANDS[long] = fn
+        for i = 1, select("#", ...) do
+            local short = select(i, ...)
+            if SLASH_COMMANDS[short] == nil then SLASH_COMMANDS[short] = fn end
+        end
     end
 
     -- Saved settings, the standard way: call it in the addon's EVENT_ADD_ON_LOADED (never before) with
@@ -270,8 +302,30 @@ function L:New(cfg)
         return confirm
     end
 
+    -- LIB 40: a question that comes up by itself in a fight (you are not in cursor mode) waits for
+    -- the end of the fight, so it never takes the mouse and keyboard away mid-fight. One that you
+    -- asked for with a click shows at once, as before. A newer waiting question replaces an older one.
+    local CONFIRM_WAIT = ADDON_NAME .. "ConfirmWait"
+    local confirmWaiting = nil
+    local function ConfirmAfterFight(_, inCombat)
+        if inCombat or not confirmWaiting then return end
+        EVENT_MANAGER:UnregisterForEvent(CONFIRM_WAIT, EVENT_PLAYER_COMBAT_STATE)
+        local w = confirmWaiting
+        confirmWaiting = nil
+        T.Confirm(w.title, w.text, w.yes, w.onYes, w.onNo, w.kind)
+    end
+
     function T.Confirm(title, text, yes, onYes, onNo, kind)
         yes = yes or GetString(SI_DIALOG_CONFIRM)
+        if IsUnitInCombat("player") and not IsGameCameraUIModeActive() then
+            if confirmWaiting then
+                if confirmWaiting.onNo then confirmWaiting.onNo() end
+            else
+                EVENT_MANAGER:RegisterForEvent(CONFIRM_WAIT, EVENT_PLAYER_COMBAT_STATE, ConfirmAfterFight)
+            end
+            confirmWaiting = { title = title, text = text, yes = yes, onYes = onYes, onNo = onNo, kind = kind }
+            return
+        end
         if IsInGamepadPreferredMode() then
             GameConfirm(title, text, yes, onYes, onNo)
             return
@@ -366,7 +420,8 @@ function L:New(cfg)
     -- game over its last pixels on every side, and a worn, grainy texture of our own lies over it.
     -- It reaches SOFT_OUT pixels past the window and is solid from SOFT_IN pixels inside it.
     ------------------------------------------------------------------------------
-    local WORN = string.gsub(GLYPH, "Icon%.dds$", "Worn.dds")
+    -- LIB 40: one copy of the window texture, in the library (each addon carried its own before).
+    local WORN = "LibFury/Art/Worn.dds"
     local SOFT_OUT, SOFT_IN = 14, 18
     T.PANEL_ALPHA = 0.97
 
@@ -1269,11 +1324,10 @@ function L:New(cfg)
         return "|cF2C94C" .. (short and T.Short(n) or T.Num(n)) .. "|r " .. T.COIN
     end
 
-    -- True when the player picked a 24-hour clock in Fury's Command Center.
+    -- True when the player picked a 24-hour clock in the host addon (Fury's Command Center).
     function T.Clock24()
-        local cc = rawget(_G, "FurysCommandCenter")
-        if type(cc) ~= "table" or type(cc.Clock24) ~= "function" then return false end
-        return cc.Clock24() == true
+        local host = L:Host()
+        return host ~= nil and host.Clock24() == true
     end
 
     function T.Time(ts)
@@ -1462,11 +1516,12 @@ function L:New(cfg)
           url = "https://www.esoui.com/downloads/info5134-FurysTankTools.html" },
     }
 
-    -- The other addons: { name, short, about, url } each.
+    -- The other addons: { global, name, short, about, url } each. `global` is the addon's own global
+    -- table; Fury's Command Center uses it to tell which ones are installed. Keep it.
     function T.More()
         local list = {}
         for _, entry in ipairs(MORE) do
-            if _G[entry.global] ~= A then list[#list + 1] = entry end
+            if entry.name ~= MENU_NAME then list[#list + 1] = entry end
         end
         return list
     end
@@ -1672,7 +1727,7 @@ function L:New(cfg)
             sw.entries = Entries(options, opts)
         end
         local name = ADDON_NAME .. (walk and "FuryWalk" or "FurySettings")
-        local win, menu, menuChild, body, bodyChild, search, popup, catcher
+        local win, menu, menuChild, body, bodyChild, search
 
         ---------------------------------------------------------------- after a change
         local function Changed()
@@ -1681,12 +1736,6 @@ function L:New(cfg)
             if opts.panel and opts.panel.controlsToRefresh then
                 CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", opts.panel)
             end
-        end
-
-        ---------------------------------------------------------------- the list popup
-        local function ClosePopup()
-            if popup then popup:SetHidden(true) end
-            if catcher then catcher:SetHidden(true) end
         end
 
         ---------------------------------------------------------------- one page
@@ -1793,7 +1842,7 @@ function L:New(cfg)
                 end)
                 row:SetHandler("OnMouseUp", function(_, button, upInside)
                     if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT or Off(option) then return end
-                    option.setFunc(not (option.getFunc() == true))
+                    option.setFunc(option.getFunc() ~= true)
                     PlaySound(SOUNDS.DEFAULT_CLICK)
                     Changed()
                 end)
@@ -2012,7 +2061,6 @@ function L:New(cfg)
 
         ---------------------------------------------------------------- the menu
         local function Select(entry)
-            ClosePopup()
             T.HideTip()
             -- Pages you are not on wait in a hidden holder, so the scroll area fits the one you see.
             if sw.current then
@@ -2163,7 +2211,7 @@ function L:New(cfg)
             win:SetHidden(true)
             win:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
             win:SetHandler("OnHide", function()
-                ClosePopup() T.HideTip()
+                T.HideTip()
                 if opts.onDone then opts.onDone() end
             end)
             local bg = WINDOW_MANAGER:CreateControl(name .. "Bg", win, CT_BACKDROP)
@@ -2226,7 +2274,7 @@ function L:New(cfg)
             win:SetHandler("OnMoveStop", function(self)
                 if T.saved then T.saved.furySettingsPos = { self:GetLeft(), self:GetTop() } end
             end)
-            win:SetHandler("OnHide", function() ClosePopup() T.HideTip() end)
+            win:SetHandler("OnHide", function() T.HideTip() end)
 
             local bg = WINDOW_MANAGER:CreateControl(name .. "Bg", win, CT_BACKDROP)
             bg:SetAnchorFill(win)
@@ -2369,24 +2417,25 @@ function L:New(cfg)
     end
 
     ------------------------------------------------------------------------------
-    -- Fury's Command Center (FurysCommandCenter) and the older Fury's Addons Menu (FurysAddonMenu)
-    -- both list the installed Fury addons. Both are optional (LIB 17/18): this addon puts itself on
-    -- each one that is installed, and nothing here runs when neither is. The addon's own tiles for
+    -- Fury's Command Center (FurysCommandCenter) lists the installed Fury addons. It is optional
+    -- (LIB 17/18): this addon puts itself on it when it is installed, and nothing here runs when it
+    -- is not. LIB 40: the retired Fury's Addons Menu is no longer looked for. The addon's own tiles for
     -- the Command Center are registered in its own file, not here.
     ------------------------------------------------------------------------------
     local MENU_ENTRY = { name = MENU_NAME, glyph = GLYPH, open = MenuOpen, settings = MenuSettings, private = PRIVATE or nil }
-    if FurysCommandCenter then FurysCommandCenter:Register(MENU_ENTRY) end
-    if FurysAddonMenu then FurysAddonMenu:Register(MENU_ENTRY) end
+    L.entries[#L.entries + 1] = MENU_ENTRY
+    local host = L:Host()
+    if host then host:Register(MENU_ENTRY) end
     T.MENU_NAME = MENU_NAME
 
     -- The other installed Fury addons as a row of small icons in a window's title bar, between its
     -- name and its version. `rightOf` is the leftmost control on the right side of the title bar,
     -- `reserve` extra width to keep free left of it, `start` the Start here button when T.StartButton
-    -- did not make it. Call it after T.SetTitle. The Command Center draws them when it is installed,
-    -- otherwise Fury's Addons Menu; without either the title stays as it is.
+    -- did not make it. Call it after T.SetTitle. The Command Center draws them when it is installed;
+    -- without it the title stays as it is.
     function T.TitleIcons(win, rightOf, start, reserve)
         T.CommandCenterPanel(win)
-        local menuLib = FurysCommandCenter or FurysAddonMenu
+        local menuLib = L:Host()
         if not menuLib then return end
         local info = win.furyTitle
         menuLib:TitleIcons(win, {
@@ -2411,10 +2460,8 @@ function L:New(cfg)
     -- True when "Don't show again" was pressed here or in another Fury addon.
     local function PanelDismissed()
         if T.saved and T.saved.ccPanelOff then return true end
-        for _, entry in ipairs(MORE) do
-            local other = rawget(_G, entry.global)
-            local theme = type(other) == "table" and other ~= A and other.Theme
-            if type(theme) == "table" and type(theme.saved) == "table" and theme.saved.ccPanelOff then return true end
+        for _, theme in ipairs(L.themes) do
+            if theme ~= T and type(theme.saved) == "table" and theme.saved.ccPanelOff then return true end
         end
         return false
     end
@@ -2430,7 +2477,7 @@ function L:New(cfg)
     end
 
     function T.CommandCenterPanel(win)
-        if win.furyCCPanel or FurysCommandCenter or PanelDismissed() then return end
+        if win.furyCCPanel or L:Host() or PanelDismissed() then return end
         local name = win:GetName() .. "FuryCC"
         local width = PANEL_W - 2 * PANEL_PAD
         local panel = WINDOW_MANAGER:CreateControl(name, win, CT_CONTROL)

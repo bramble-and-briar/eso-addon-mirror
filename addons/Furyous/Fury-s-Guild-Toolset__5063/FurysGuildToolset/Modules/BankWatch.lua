@@ -72,6 +72,18 @@ end
 
 function BankWatch:Initialize(sv)
     self.sv = sv
+    -- 2026.12.09.04, once: alerts the gap check in 2026.12.09.01-.03 made from weeks-old history
+    -- (made more than 7 days after their last withdrawal) count as already seen.
+    -- 2026.12.09.05: and they are not "escalated" (that came from working out old history), so
+    -- the login summary leaves them out.
+    if (sv.oldAlertsSeen or 0) < 2 then
+        sv.oldAlertsSeen = 2
+        for _, case in ipairs(sv.cases or {}) do
+            if case.status == "open" and case.createdAt and case.lastTs and case.createdAt - case.lastTs > 7 * 86400 then
+                case.seen, case.escalated = true, nil
+            end
+        end
+    end
     -- v0.2.2: count stacks by default (Albert: a stack of recipes counts as one).
     if (sv.settingsVersion or 1) < 2 then
         sv.countMode = "withdrawals"
@@ -437,6 +449,9 @@ function BankWatch:RebuildFromLog(entries)
         end
     end
     self.rebuilding = false
+    -- 2026.12.09.05: "escalated" from replaying old history means nothing new; RestoreActions
+    -- carries over the ones that were escalated before.
+    for _, case in ipairs(self.sv.cases) do case.escalated = nil end
     self:RestoreActions(oldCases)
     return self:CountOpen()
 end
@@ -453,6 +468,16 @@ function BankWatch:RestoreActions(oldCases)
                 break
             end
         end
+        -- 2026.12.09.05: an alert that was already there keeps when it was made and whether it
+        -- was escalated, so the login summary and auto-demote don't treat it as new.
+        for _, old in ipairs(oldCases or {}) do
+            if old.guildId == case.guildId and old.name == case.name and old.kind == case.kind
+                and (old.firstTs or old.lastTs) <= case.lastTs and old.lastTs >= (case.firstTs or case.lastTs) then
+                case.createdAt = math.min(case.createdAt, old.createdAt or case.createdAt)
+                if old.escalated and case.status == "open" then case.escalated = true end
+                break
+            end
+        end
         for _, old in ipairs(oldCases or {}) do
             -- "put back" is worked out again from the deposits, so it isn't carried over.
             if old.status ~= "open" and old.status ~= "returned" and old.guildId == case.guildId and old.name == case.name and old.kind == case.kind
@@ -461,6 +486,38 @@ function BankWatch:RestoreActions(oldCases)
                 case.autoDemoted, case.mailPending, case.mailSentAt = old.autoDemoted, old.mailPending, old.mailSentAt
                 break
             end
+        end
+    end
+end
+
+-- 2026.12.09.03 (Albert): after the History gap check added events LibHistoire skipped and the
+-- alerts were worked out again, an alert that is new or worse than before pops up as usual, but
+-- only while its withdrawals still fall in the current period (today, or the rolling window).
+-- Older days just show on the Bank alerts tab. Nothing automatic happens either way.
+function BankWatch:AlertUncovered(oldCases)
+    local now = GetTimeStamp()
+    for _, case in ipairs(self.sv.cases) do
+        if case.status == "open" and self:InPeriod(case.lastTs, now, case.guildId) then
+            local before
+            for _, old in ipairs(oldCases or {}) do
+                if old.guildId == case.guildId and old.name == case.name and old.kind == case.kind
+                    and (old.firstTs or old.lastTs) <= case.lastTs and old.lastTs >= (case.firstTs or case.lastTs) then
+                    before = old
+                    break
+                end
+            end
+            if not before or case.severity > before.severity then self:AlertCase(case, before ~= nil) end
+        elseif case.status == "open" and not case.seen and now - case.lastTs > 7 * 86400 then
+            -- 2026.12.09.04: an alert from weeks-old history the gap check uncovered comes in seen.
+            local known = false
+            for _, old in ipairs(oldCases or {}) do
+                if old.guildId == case.guildId and old.name == case.name and old.kind == case.kind
+                    and (old.firstTs or old.lastTs) <= case.lastTs and old.lastTs >= (case.firstTs or case.lastTs) then
+                    known = true
+                    break
+                end
+            end
+            if not known then case.seen = true end
         end
     end
 end
@@ -618,7 +675,8 @@ function BankWatch:ShowLoginSummary()
     end
     local newCases, openCases = {}, 0
     for _, case in ipairs(self.sv.cases) do
-        if case.status == "open" and GT:IsAlertGuild(case.guildId) then
+        -- 2026.12.09.06 (Albert): the login line counts only alerts you haven't seen yet.
+        if case.status == "open" and not case.seen and GT:IsAlertGuild(case.guildId) then
             openCases = openCases + 1
             if case.createdAt >= self.sessionStart or case.escalated then
                 newCases[#newCases + 1] = case
@@ -638,7 +696,7 @@ function BankWatch:ShowLoginSummary()
         if #newCases > 5 then U.Print("...and %d more. Type /gt bank to see them all.", #newCases - 5) end
         if self.sv.openWindowOnLogin then GT.Report:Show("bank") end
     else
-        U.Print("Guild bank: %d open %s waiting for review. Type /gt bank.", openCases, openCases == 1 and "alert" or "alerts")
+        U.Print("Guild bank: %d %s you haven't looked at yet. Type /gt bank.", openCases, openCases == 1 and "alert" or "alerts")
     end
 end
 
@@ -666,7 +724,7 @@ function BankWatch:PrintStatus()
         table.sort(m.list, function(a, b) return a.ts < b.ts end)
         local stacks = self:G(m.g).countMode == "withdrawals"
         local peak, sum, first = 0, 0, 1
-        for i, e in ipairs(m.list) do
+        for _, e in ipairs(m.list) do
             sum = sum + (stacks and 1 or (e.qty or 1))
             while not self:InPeriod(m.list[first].ts, e.ts, m.g) do
                 sum = sum - (stacks and 1 or (m.list[first].qty or 1))
@@ -799,7 +857,6 @@ function BankWatch:GetNoteLine(case)
 end
 
 function BankWatch:GetCaseRow(case)
-    local g = self:G(case.guildId)
     local stillMember = U.IsPlayerInGuild(case.guildId) and U.IsMember(case.guildId, case.name)
     -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns, the same as the
     -- Members tab. The item list is in the hover and the export.

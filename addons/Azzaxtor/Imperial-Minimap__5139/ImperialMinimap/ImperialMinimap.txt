@@ -1,8 +1,8 @@
 ## Title: |cC9A55AImperial Minimap|r
 ## Description: A rotating minimap in an Imperial gold frame, with compass, map pins and group members, plus a gold frame around the world map. Command: /imap
-## Author: ImperialMinimap
-## Version: 1.4.2
-## AddOnVersion: 10
+## Author: Azzaxtor
+## Version: 1.4.3
+## AddOnVersion: 11
 ## APIVersion: 101051 101052
 ## SavedVariables: ImperialMinimap_SV
 ## OptionalDependsOn: ImperialBossTimer

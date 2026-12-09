@@ -183,6 +183,35 @@ function Item.KeyOfLink(link)
     return pieceKey, pieceId, true
 end
 
+---Item.KeyOfLink's key of the item the ledger holds for a link (THE ITEM RESOLVER, Finder.TextOfLink): for an item whose
+---id alone says what it is and that the scans hold under another subtype and level than the link's (a craft bag's link
+---carries 0 and 0), the held entry's key; else the link's own. For the readers that go by the item's key (the item's
+---card, Create Listing's market, the lookup's seek). A string made only where the held key is another than the link's.
+---@param link string
+---@param plain boolean|nil the link's own key as StoreUtils.KeyOfLink makes it, a set piece's too (not its piece key)
+---@return string|nil key
+---@return integer|nil itemId
+---@return boolean piece
+function Item.HeldKeyOfLink(link, plain)
+    local key, itemId, piece
+    if plain then
+        key, itemId = StoreUtils.KeyOfLink(link)
+        piece = false
+    else
+        key, itemId, piece = Item.KeyOfLink(link)
+    end
+    local Finder = GSL.Finder
+    if not key or piece or not (Finder and Finder.TextOfLink) then
+        return key, itemId, piece
+    end
+    local text = Finder.TextOfLink(link)
+    if not text or StoreUtils.IsKeyOf(key, text) then
+        return key, itemId, piece
+    end
+    local held = StoreUtils.ReadItem(text)
+    return held or key, itemId, piece
+end
+
 ---@param link string
 ---@return boolean the item is a set piece: its trait, quality and level do not tell it apart
 function Item.IsPiece(link)
@@ -336,3 +365,8 @@ function Item.StateText()
 end
 
 GSL.Item = Item
+
+-- (What this file took of the add-on pool as it ran, for the code line at load: the root file's GSL.FileRan.)
+if GuildSalesLedger.FileRan then
+    GuildSalesLedger.FileRan("ItemActions")
+end

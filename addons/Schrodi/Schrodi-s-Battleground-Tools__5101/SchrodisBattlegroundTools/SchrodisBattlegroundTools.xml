@@ -36,6 +36,25 @@
 					</Controls>
 				</Control>
 
+				<!-- Opens this addon's settings (LibAddonMenu): the cog the chat window uses for its own
+				     options, at the right edge on the height of the veterancy bar. Hidden without
+				     LibAddonMenu. -->
+				<Button name="$(parent)OpenSettings" mouseOverBlendMode="ADD" inherits="ZO_ButtonBehaviorClickSound">
+					<Dimensions x="32" y="32"/>
+					<Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="-33"/>
+					<Textures normal="EsoUI/Art/ChatWindow/chat_options_up.dds" pressed="EsoUI/Art/ChatWindow/chat_options_down.dds" mouseOver="EsoUI/Art/ChatWindow/chat_options_over.dds"/>
+					<OnMouseEnter>
+						InitializeTooltip(InformationTooltip, self, BOTTOM, 0, -5)
+						SetTooltipText(InformationTooltip, GetString(SI_GAME_MENU_SETTINGS))
+					</OnMouseEnter>
+					<OnMouseExit>
+						ClearTooltip(InformationTooltip)
+					</OnMouseExit>
+					<OnClicked>
+						SchrodisBattlegroundTools.openSettings()
+					</OnClicked>
+				</Button>
+
 				<!-- Caption for the checklist below it, right after the veterancy bar. -->
 				<Label name="$(parent)Hint" font="ZoFontWinH4" wrapMode="ELLIPSIS" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" text="Select battleground queues you would like to join at once:">
 					<Dimensions x="500"/>
@@ -78,9 +97,11 @@
 			</OnInitialized>
 			<OnMouseEnter>
 				self.highlight:SetAlpha(1)
+				SchrodisBattlegroundTools.showRowTooltip(self)
 			</OnMouseEnter>
 			<OnMouseExit>
 				self.highlight:SetAlpha(0)
+				SchrodisBattlegroundTools.hideDisabledReasonTooltip()
 			</OnMouseExit>
 			<OnMouseUp>
 				if button == MOUSE_BUTTON_INDEX_LEFT and upInside then
@@ -101,6 +122,12 @@
 		<!-- Bottom action bar, matching the built-in Join Queue / View Veterancy button pair. -->
 		<Button name="SBT_QueueButtonTemplate" inherits="ZO_DefaultButton" text="SI_LFG_JOIN_QUEUE" virtual="true">
 			<Dimensions x="200"/>
+			<OnMouseEnter>
+				SchrodisBattlegroundTools.showDisabledReasonTooltip(self)
+			</OnMouseEnter>
+			<OnMouseExit>
+				SchrodisBattlegroundTools.hideDisabledReasonTooltip()
+			</OnMouseExit>
 			<OnClicked>
 				SchrodisBattlegroundTools.joinQueue()
 			</OnClicked>
@@ -119,6 +146,12 @@
 		     variants) and queues immediately (sbt.quickQueue). -->
 		<Button name="SBT_QuickQueueButtonTemplate" inherits="ZO_DefaultButton" virtual="true">
 			<Dimensions x="200"/>
+			<OnMouseEnter>
+				SchrodisBattlegroundTools.showDisabledReasonTooltip(self)
+			</OnMouseEnter>
+			<OnMouseExit>
+				SchrodisBattlegroundTools.hideDisabledReasonTooltip()
+			</OnMouseExit>
 			<OnClicked>
 				SchrodisBattlegroundTools.quickQueue(self.quickQueueKey)
 			</OnClicked>

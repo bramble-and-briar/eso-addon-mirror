@@ -1,7 +1,7 @@
 ## Title: DebuffTracker
 ## Author: SkullElf
-## Version: 5.26.5
-## AddOnVersion: 52605
+## Version: 5.26.13
+## AddOnVersion: 52613
 ## APIVersion: 101051
 ## Description: Track buffs, debuffs, procs and cooldowns your way. /dt to open, /dt credits for credits.
 ## OptionalDependsOn: LibAddonMenu-2.0 LibSets LibSetDetection

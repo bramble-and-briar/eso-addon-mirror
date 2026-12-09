@@ -108,8 +108,8 @@ local function RefreshHistoryList()
     for i = #list, 1, -1 do
         local entry = list[i]
         local allow = true
-        if filterOnlySession and not entry.session then
-            allow = false
+        if filterOnlySession then
+            allow = (currentSessionStartTime > 0 and entry.time >= currentSessionStartTime)
         end
 
         if allow then
@@ -289,24 +289,75 @@ local function CreateHistoryPanel()
     end
 end
 
-local function OnMemberJoined(_, characterName, displayName)
-    if currentSessionStartTime == 0 and IsUnitGrouped("player") then
-        currentSessionStartTime = GetTimeStamp()
+local knownMembers = {}
+local myAccount = GetDisplayName()
+
+-- Сверка реального состава группы (ловит и первого приглашенного, и всех последующих)
+local function SyncGroupRoster(silent)
+    local current = {}
+    local size = GetGroupSize()
+
+    for i = 1, size do
+        local tag = GetGroupUnitTagByIndex(i)
+        local acc = GetUnitDisplayName(tag)
+        local charName = GetUnitName(tag)
+
+        if acc and acc ~= "" and acc ~= myAccount then
+            current[acc] = zo_strformat("<<1>>", charName)
+            if not knownMembers[acc] then
+                knownMembers[acc] = current[acc]
+                if not silent then
+                    if currentSessionStartTime == 0 then
+                        currentSessionStartTime = GetTimeStamp()
+                    end
+                    AddEntry(charName, acc, "JOIN")
+                end
+            end
+        end
     end
-    AddEntry(characterName, displayName, "JOIN")
+
+    -- Обновляем текущий кэш
+    knownMembers = current
+end
+
+local function OnGroupChanged()
+    if IsUnitGrouped("player") then
+        if currentSessionStartTime == 0 then
+            currentSessionStartTime = GetTimeStamp()
+        end
+        SyncGroupRoster(false)
+    else
+        knownMembers = {}
+        currentSessionStartTime = 0
+    end
 end
 
 local function OnMemberLeft(_, characterName, reason, isLocalPlayer, _, displayName)
+    -- Если вышел сам игрок — просто тихо сбрасываем текущую сессию, не засоряя историю собой
+    if isLocalPlayer or displayName == myAccount then
+        knownMembers = {}
+        currentSessionStartTime = 0
+        if NC.GroupHistory.RefreshUI then
+            NC.GroupHistory.RefreshUI()
+        end
+        return
+    end
+
+    -- Если мы уже сами вышли из группы — игнорируем хвост событий распада
+    if not IsUnitGrouped("player") then
+        return
+    end
+
+    local acc = displayName or ""
+    if acc ~= "" then
+        knownMembers[acc] = nil
+    end
+
     local action = "LEAVE"
     if reason == GROUP_LEAVE_REASON_KICKED then
         action = "KICK"
     end
-
     AddEntry(characterName, displayName, action)
-
-    if isLocalPlayer then
-        currentSessionStartTime = 0
-    end
 end
 
 local function OnPlayerActivated()
@@ -314,7 +365,10 @@ local function OnPlayerActivated()
         if currentSessionStartTime == 0 then
             currentSessionStartTime = GetTimeStamp()
         end
+        -- При релоге внутри группы запоминаем состав тихо, без ложных записей "Вошел"
+        SyncGroupRoster(true)
     else
+        knownMembers = {}
         currentSessionStartTime = 0
     end
     PruneOldEntries()
@@ -323,7 +377,7 @@ end
 function NC.InitGroupHistory()
     local sv = NC.savedVars
     if not sv or not sv.groupHistoryEnabled then
-        return -- Если выключено в настройках, вообще ничего не создаем
+        return
     end
 
     if isInitialized then return end
@@ -332,7 +386,12 @@ function NC.InitGroupHistory()
     CreateHistoryPanel()
 
     local em = EVENT_MANAGER
-    em:RegisterForEvent("NecroCat_GH_Join", EVENT_GROUP_MEMBER_JOINED, OnMemberJoined)
+    em:RegisterForEvent("NecroCat_GH_Join", EVENT_GROUP_MEMBER_JOINED, OnGroupChanged)
+    em:RegisterForEvent("NecroCat_GH_Update", EVENT_GROUP_UPDATE, OnGroupChanged)
     em:RegisterForEvent("NecroCat_GH_Leave", EVENT_GROUP_MEMBER_LEFT, OnMemberLeft)
     em:RegisterForEvent("NecroCat_GH_Load", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
+
+    if IsUnitGrouped("player") then
+        SyncGroupRoster(true)
+    end
 end

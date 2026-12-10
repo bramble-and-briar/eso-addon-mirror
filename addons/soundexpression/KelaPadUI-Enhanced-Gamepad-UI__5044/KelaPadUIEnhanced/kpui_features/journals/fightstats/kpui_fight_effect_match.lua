@@ -4,6 +4,8 @@
 -- the names of its known ids (in the client's language), its English name, or
 -- its icon, and gives the tally the filters it records with.
 
+local KelaPadUI = KelaPadUI
+
 local ROLE_DD, ROLE_TANK, ROLE_HEAL = LFG_ROLE_DPS, LFG_ROLE_TANK, LFG_ROLE_HEAL
 local CONTENT_BATTLEGROUND = KelaPadUI.FightStats.CONTENT_BATTLEGROUND
 local DEBUFFS = KelaPadUI.FightEffects.debuffs

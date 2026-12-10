@@ -1,8 +1,12 @@
+local KelaPadUI = KelaPadUI
+
 -- Additional gamepad Antiquities filters.  Filter the journal's transient list;
 -- the game's category, visibility and lead logic remain authoritative.
 local DIALOG_NAME = "KELA_ANTIQUITY_FILTERS"
 local filters = { text = "", difficulty = {}, rarity = {}, type = {}, lead = {}, recovered = {}, codex = {} }
 local initialized = false
+-- Five qualities on purpose: the game defines six antiquity qualities, but no antiquity exists at
+-- the one that is left out, so offering it would be a checkbox that matches nothing.
 local RARITY_QUALITIES = { 1, 2, 3, 4, 5 }
 local LEAD_EXPIRING_SOON_S = 7 * 24 * 60 * 60
 

@@ -1,6 +1,16 @@
-GeurtsWoodlandHUD = {}
-local hud = GeurtsWoodlandHUD
-hud.settingsMenu = GeurtsSettingsMenu
+local beast = GeurtsESOBeast
+local hud = {}
+beast.hud = hud
+hud.settingsMenu = beast.settingsMenu
+
+function hud.GetBagUsage(bag, extraBag)
+    local used, capacity = GetNumBagUsedSlots(bag), GetBagUseableSize(bag)
+    if extraBag then
+        used = used + GetNumBagUsedSlots(extraBag)
+        capacity = capacity + GetBagUseableSize(extraBag)
+    end
+    return used, capacity
+end
 
 function hud.RegisterInventoryEvent(namespace, bag, callback, newItemsOnly)
     local registration = namespace .. "Inventory" .. bag

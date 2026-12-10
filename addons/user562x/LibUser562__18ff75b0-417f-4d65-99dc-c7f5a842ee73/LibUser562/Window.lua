@@ -1423,6 +1423,70 @@ local function ShowItemTip(itemLink, header)
     return true
 end
 
+--------------------------------------------------
+-- Details Scroll
+--------------------------------------------------
+local function BodyScroll()
+    if S.bodyScroll ~= nil then return S.bodyScroll or nil end
+    S.bodyScroll = false
+    if not (ZO_ScrollTooltip_Gamepad and ZO_TOOLTIP_STYLES and WINDOW_MANAGER) then return nil end
+    local pane = LibUser562_WindowRootFrameDetails
+    local ok, control = pcall(function()
+        return WINDOW_MANAGER:CreateControlFromVirtual("LibUser562_WindowBodyScroll", pane, "ZO_ScrollTooltip_Gamepad")
+    end)
+    if not (ok and control) then return nil end
+    local initOk = pcall(function() ZO_ScrollTooltip_Gamepad:Initialize(control, ZO_TOOLTIP_STYLES, "tooltip") end)
+    if not initOk then
+        control:SetHidden(true)
+        return nil
+    end
+    control:SetWidth(DETAILS_WIDTH)
+    local body = LibUser562_WindowRootFrameDetailsBody
+    body:SetParent(control.scrollChild)
+    body:ClearAnchors()
+    body:SetAnchor(TOPLEFT, control.scrollChild, TOPLEFT, 0, 0)
+    body:SetWidth(DETAILS_WIDTH)
+    local indicator = control.scrollIndicator or control:GetNamedChild("ScrollIndicator")
+    if indicator then
+        indicator:ClearAnchors()
+        indicator:SetAnchor(CENTER, pane, RIGHT, 0, 0)
+        if indicator.SetDrawLayer and DL_OVERLAY then indicator:SetDrawLayer(DL_OVERLAY) end
+    end
+    S.bodyScroll = control
+    return control
+end
+
+local function AnchorBody(anchorTo)
+    local scroll = BodyScroll()
+    local body = LibUser562_WindowRootFrameDetailsBody
+    if not scroll then
+        if body.libAnchor ~= anchorTo then
+            body.libAnchor = anchorTo
+            body:ClearAnchors()
+            body:SetAnchor(TOP, anchorTo, BOTTOM, 0, 18)
+        end
+        return
+    end
+    if scroll.libAnchor ~= anchorTo then
+        scroll.libAnchor = anchorTo
+        scroll:ClearAnchors()
+        scroll:SetAnchor(TOP, anchorTo, BOTTOM, 0, 18)
+        scroll:SetAnchor(BOTTOM, LibUser562_WindowRootFrameDetails, BOTTOM, 0, -20)
+    end
+end
+
+local function SetBodyScrollHidden(hidden)
+    local scroll = S.bodyScroll
+    if scroll and scroll:IsHidden() ~= hidden then scroll:SetHidden(hidden) end
+end
+
+local function ResetBodyScroll(opt)
+    local scroll = S.bodyScroll
+    if not scroll or S.bodyScrollOption == opt then return end
+    S.bodyScrollOption = opt
+    pcall(scroll.ResetToTop, scroll)
+end
+
 local CHECKLIST_DETAILS_MAX = 12
 
 local function ChecklistDetails(opt)
@@ -1666,15 +1730,19 @@ function S.RefreshDetails()
     if S.pane == PANE_SETTINGS then
         RowCache(data)
         local itemLink = Resolve(opt.itemLink, opt)
-        if type(itemLink) == "string" and itemLink ~= ""
-            and ShowItemTip(itemLink, ResolveText(Resolve(opt.itemHeader, opt))) then
-            nameLabel:SetText("")
-            body:SetText("")
-            LibUser562_WindowRootFrameDetailsNumber:SetHidden(true)
-            return
+        if type(itemLink) == "string" and itemLink ~= "" then
+            SetBodyScrollHidden(true)
+            if ShowItemTip(itemLink, ResolveText(Resolve(opt.itemHeader, opt))) then
+                nameLabel:SetText("")
+                body:SetText("")
+                LibUser562_WindowRootFrameDetailsNumber:SetHidden(true)
+                S.bodyScrollOption = nil
+                return
+            end
         end
     end
     HideItemTip()
+    SetBodyScrollHidden(false)
 
     local number = LibUser562_WindowRootFrameDetailsNumber
     local numbered = S.pane == PANE_SETTINGS and opt.detailsNumber ~= nil
@@ -1748,12 +1816,9 @@ function S.RefreshDetails()
         end
     end
 
-    if body.libAnchor ~= anchorTo then
-        body.libAnchor = anchorTo
-        body:ClearAnchors()
-        body:SetAnchor(TOP, anchorTo, BOTTOM, 0, 18)
-    end
+    AnchorBody(anchorTo)
     body:SetText((text:gsub(L.ACCENT_TOKEN, "|c" .. ColorHex(ACCENT))))
+    ResetBodyScroll(opt)
 end
 
 function S.RefreshKeybinds()
@@ -2743,6 +2808,7 @@ function S.ReleaseData()
     LibUser562_WindowRootFrameDetailsNumber:SetText("")
     LibUser562_WindowRootFrameDetailsNumber:SetHidden(true)
     LibUser562_WindowRootFrameDetailsBody:SetText("")
+    S.bodyScrollOption = nil
     for i = #S.stack, 1, -1 do S.stack[i] = nil end
     ZO_ClearTable(S.pageEntries)
     ZO_ClearTable(S.rootPages)

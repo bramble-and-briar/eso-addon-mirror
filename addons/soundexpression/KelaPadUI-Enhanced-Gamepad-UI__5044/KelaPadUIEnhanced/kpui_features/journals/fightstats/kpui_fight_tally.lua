@@ -29,6 +29,8 @@
 -- detail for that fight (or nil when nothing was running); Merge adds one
 -- detail into another, which is how a battleground match is one entry.
 
+local KelaPadUI = KelaPadUI
+
 local EVENT_NAMESPACE = "KelaPadUI_FightTally"
 
 local MAX_SKILLS = 40
@@ -886,12 +888,12 @@ local function GetSetByName()
 	end
 	setIndexTried = true
 	if type(LibSets) == "table" and type(LibSets.GetAllSetIds) == "function" and type(LibSets.GetSetName) == "function" then
-		local ok, ids = pcall(LibSets.GetAllSetIds)
-		if ok and type(ids) == "table" then
+		local ids = LibSets.GetAllSetIds()
+		if type(ids) == "table" then
 			local count = 0
 			for setId in pairs(ids) do
-				local okName, name = pcall(LibSets.GetSetName, setId)
-				if okName and type(name) == "string" and name ~= "" then
+				local name = LibSets.GetSetName(setId)
+				if type(name) == "string" and name ~= "" then
 					local key = zo_strlower(zo_strformat(SI_TOOLTIP_ITEM_NAME, name))
 					local known = index[key]
 					if known == nil then
@@ -1016,38 +1018,33 @@ local function HasCritMastery()
 	if not SKILLS_DATA_MANAGER then
 		return false
 	end
-	local ok, purchased = pcall(function()
-		local progression = SKILLS_DATA_MANAGER:GetProgressionDataByAbilityId(263605)
-		return progression and progression.skillData and progression.skillData.isPurchased
-	end)
-	return ok and purchased == true
+	local progression = SKILLS_DATA_MANAGER:GetProgressionDataByAbilityId(263605)
+	return progression ~= nil and progression.skillData ~= nil and progression.skillData.isPurchased == true
 end
 
 -- The mundus stone (from the game) and food and drink (LibFoodDrinkBuff knows
 -- which buffs are one) the player has as combat begins, as ability ids.
 local function GetPrep()
 	local prep = { mundus = {}, food = {} }
-	local ok = pcall(function()
-		for _, index in ipairs({ GetUnitActiveMundusStoneBuffIndices("player") }) do
+	for _, index in ipairs({ GetUnitActiveMundusStoneBuffIndices("player") }) do
+		local abilityId = select(11, GetUnitBuffInfo("player", index))
+		if abilityId then
+			prep.mundus[#prep.mundus + 1] = abilityId
+		end
+	end
+	local library = LIB_FOOD_DRINK_BUFF or LibFoodDrinkBuff
+	if type(library) == "table" and type(library.GetBuffTypeInfos) == "function" then
+		-- Without the library "no food" cannot be told from "food not detected".
+		prep.foodKnown = true
+		for index = 1, GetNumBuffs("player") do
 			local abilityId = select(11, GetUnitBuffInfo("player", index))
-			if abilityId then
-				prep.mundus[#prep.mundus + 1] = abilityId
+			local kind, isDrink = library:GetBuffTypeInfos(abilityId)
+			if kind and kind ~= (LFDB_BUFF_TYPE_NONE or 0) then
+				prep.food[#prep.food + 1] = { id = abilityId, drink = isDrink == true }
 			end
 		end
-		local library = LIB_FOOD_DRINK_BUFF or LibFoodDrinkBuff
-		if type(library) == "table" and type(library.GetBuffTypeInfos) == "function" then
-			-- Without the library "no food" cannot be told from "food not detected".
-			prep.foodKnown = true
-			for index = 1, GetNumBuffs("player") do
-				local abilityId = select(11, GetUnitBuffInfo("player", index))
-				local kind, isDrink = library:GetBuffTypeInfos(abilityId)
-				if kind and kind ~= (LFDB_BUFF_TYPE_NONE or 0) then
-					prep.food[#prep.food + 1] = { id = abilityId, drink = isDrink == true }
-				end
-			end
-		end
-	end)
-	return ok and prep or nil
+	end
+	return prep
 end
 
 -- Effects, stats and resources from before the fight began are not part of it:
@@ -1091,8 +1088,7 @@ local function OnCombatState(_, inCombat)
 	tally.critCap = HasCritMastery() and 155 or 125
 	-- Where the fight began; the summary can arrive after you have moved on.
 	if contextProvider then
-		local ok, context = pcall(contextProvider)
-		tally.context = ok and context or nil
+		tally.context = contextProvider()
 	end
 	for _, unit in pairs(tally.units) do
 		unit.offense = nil
@@ -1410,8 +1406,9 @@ local function RegisterGroupStatsSource()
 	end
 	groupStatsRegistered = true
 	if type(LibGroupCombatStats) == "table" and type(LibGroupCombatStats.RegisterAddon) == "function" then
-		local ok, source = pcall(LibGroupCombatStats.RegisterAddon, EVENT_NAMESPACE, { "SKILLLINES", "DPS", "HPS" })
-		if ok and type(source) == "table" then
+		-- RegisterAddon answers nil (and logs) for a repeat or a bad call; it does not raise.
+		local source = LibGroupCombatStats.RegisterAddon(EVENT_NAMESPACE, { "SKILLLINES", "DPS", "HPS" })
+		if type(source) == "table" then
 			groupStatsSource = source
 		end
 	end
@@ -1421,8 +1418,9 @@ local function CallSource(method, unitTag)
 	if not groupStatsSource or type(groupStatsSource[method]) ~= "function" then
 		return nil
 	end
-	local ok, value = pcall(groupStatsSource[method], groupStatsSource, unitTag)
-	return ok and type(value) == "table" and value or nil
+	-- The accessors answer nil for a unit the library does not know.
+	local value = groupStatsSource[method](groupStatsSource, unitTag)
+	return type(value) == "table" and value or nil
 end
 
 -- The skill line ids a group member shares (up to three), or nil.

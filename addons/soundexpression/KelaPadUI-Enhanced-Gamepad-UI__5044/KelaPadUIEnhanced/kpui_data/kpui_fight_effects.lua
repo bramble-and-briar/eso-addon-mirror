@@ -18,6 +18,8 @@
 -- `roles` limits an essential effect to the roles it matters to (any role when
 -- absent); `monsters` marks one that does nothing against players.
 
+local KelaPadUI = KelaPadUI
+
 local DD, TANK, HEAL = LFG_ROLE_DPS, LFG_ROLE_TANK, LFG_ROLE_HEAL
 
 KelaPadUI.FightEffects =

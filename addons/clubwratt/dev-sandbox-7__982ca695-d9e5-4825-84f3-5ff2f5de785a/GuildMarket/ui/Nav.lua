@@ -15,9 +15,12 @@
 --     },
 --   },
 --
--- A place with a `tab` is where an ordinary opening goes: the shell opens on the tab he left and the row he
--- left. A place with no tab is a detour or an inner page (an item's listings, the lookup's Market): it is
--- opened by a press or by Shell.Open(name, given), Back returns to where he was, and where he was is kept.
+-- A place with a `tab` is where an ordinary opening goes: the shell opens on the tab he left, on its first row
+-- (ui/Shell.lua says where the cursor stands as a place comes). A place with no tab is a detour or an inner page (an item's listings): it is opened by a press or by
+-- Shell.Open(name, given), Back returns to where he was, and where he was is kept.
+-- Places that share an `overlay` (a name: "item" for the pages about one item) are one overlay over the place
+-- they were opened from: opening one of them from another, of the same item or of another, takes its place
+-- rather than opening over it, so one Back from any of them returns to the place under the overlay.
 -- Each place keeps its own choices (sort, ticks), by the place's name.
 --
 -- A filter's value is "row" (the row pressed), "row.<name>" (what the pressed view's get(row, name) returns,
@@ -35,7 +38,8 @@
 --   Nav.Tabs()             the tab places' names, in order
 --   Nav.Filter(press, row, view, given)   the table a press hands the place it opens
 --   Nav.Check()            throws, naming every fault at once, where a place names a view or an action nobody
---                          declared, a press opens no place, a tab is no place, two actions of a place sit on
+--                          declared, a press opens no place, a tab is no place or is in an overlay, an
+--                          overlay is no name, two actions of a place sit on
 --                          one button, an action sits on the primary button of a place that has a press, or
 --                          a place names an action that has no button. Under a table that names what is set
 --                          apart it also faults a declared view no place shows, a declared action that sits
@@ -59,17 +63,14 @@ local PLACES = {
   scans = { view = "scans", tab = "Scans", actions = { "yourGuilds" },
     press = { open = "traderListings", label = "View Listings", filter = { trader = "row.trader" } } },
   trades = { view = "trades", tab = "Trades", actions = { "viewListings" },
-    press = { open = "itemSales", label = "View Sales", filter = { item = "row.item" } } },
+    press = { open = "itemSales", label = "View Sales", filter = { item = "row.item", period = "row.period" } } },
   guilds = { view = "guilds", title = "Your Guilds", actions = { "traderScans" } },
   traderListings = { view = "traderListings", title = "Listings", actions = { "buy", "viewListings" },
     press = { open = "itemSales", label = "View Sales", filter = { item = "row.item" } } },
-  itemListings = { view = "itemListings", title = "Listings", actions = { "buy", "byPrice" },
+  itemListings = { view = "itemListings", title = "Listings", overlay = "item", actions = { "buy" },
     press = { open = "itemSales", label = "View Sales", filter = { item = "given.item" } } },
-  itemSales = { view = "itemSales", title = "Sales",
+  itemSales = { view = "itemSales", title = "Sales", overlay = "item",
     press = { open = "itemListings", label = "View Listings", filter = { item = "given.item" } } },
-  byPrice = { view = "byPrice", title = "By Price", actions = { "eachListing" } },
-  lookupMarket = { view = "market", actions = { "buy", "viewListings" },
-    press = { open = "itemSales", label = "View Sales", filter = { item = "row.item" } } },
 }
 local APART = {
   buyList = "the Buy List's add and remove: the action \"buy\" hands its button on to it by its id",
@@ -130,6 +131,9 @@ local function CheckPlace(name, place, faults)
   end
   if not Views.Get(place.view) then
     Say("shows the view \"" .. tostring(place.view) .. "\", which nobody declared")
+  end
+  if place.overlay ~= nil and (type(place.overlay) ~= "string" or place.tab) then
+    Say("has an overlay that is no name, or is a tab in an overlay")
   end
   local press = place.press
   if press and not places[press.open] then

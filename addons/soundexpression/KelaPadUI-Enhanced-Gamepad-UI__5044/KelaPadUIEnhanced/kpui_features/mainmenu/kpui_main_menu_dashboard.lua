@@ -3,6 +3,8 @@
 -- Text uses the same off-white/white palette as the additional companion
 -- information tooltip so the dashboard matches the existing KelaPadUI style.
 
+local KelaPadUI = KelaPadUI
+
 local colors = KelaPadUI.Const.Colors
 local DASHBOARD_COLOR_TITLE = colors.COLOR_WHITE
 local DASHBOARD_COLOR_SECTION = colors.COLOR_GOLD -- colors.COLOR_OFF_WHITE
@@ -40,12 +42,6 @@ local skillPointsRow = nil
 -- Set once USPF and the game report real numbers; the visible-dashboard poll
 -- stops refreshing the skill-point row after that.
 local skillPointsReady = false
--- Values the rows compute but do not display yet, kept so a later change can
--- render them without re-deriving anything.  Live data only, never persisted.
---   tomes:     { tier, totalTiers, pointsToNextTier }
---   veterancy: { rank, numRanks, rankPoints, rankPointsTotal, percent }
-local eventDetail = {}
-
 -- The controls in kpui_main_menu_dashboard.xml all bind a color through the
 -- `color="INTERFACE_COLOR_TYPE_TEXT_COLORS:..."` XML attribute.  A bound color is
 -- re-applied by the client, which overrides any SetColor the add-on calls, so
@@ -63,16 +59,7 @@ local function GetTimeText(seconds)
         return nil
     end
 
-    if ZO_FormatTimeLargestTwo then
-        return ZO_FormatTimeLargestTwo(seconds, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL)
-    end
-
-    local hours = math.floor(seconds / 3600)
-    local minutes = math.floor((seconds % 3600) / 60)
-    if hours > 0 then
-        return string.format("%d:%02d", hours, minutes)
-    end
-    return string.format("%d min", minutes)
+    return ZO_FormatTimeLargestTwo(seconds, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL)
 end
 
 -- Events and research rows read "level / total - time left".  The count keeps
@@ -163,8 +150,8 @@ local GetPledgeDungeon = KelaPadUI.GetPledgeDungeon
 
 -- The daily reset boundary.  GetTimedActivityTypeResetTimeS returns 0 on some
 -- realms, so the daily-login-reward timer is the primary source: a remaining
--- time means today's reward is still claimable and the boundary is the next
--- line-hour boundary at that same time of day.  A positive reading is learned
+-- time means today's reward is already claimed (it is the time until the next
+-- claim), and the boundary is the next hour boundary at that same time of day.  A positive reading is learned
 -- once into `dailyResetOffset` (seconds since 00:00 UTC, snapped), which keeps
 -- the boundary correct on every later call even when the timer reads 0.  The
 -- hardcoded hour is only a last resort before anything has been learned.
@@ -172,11 +159,14 @@ local function SnapResetBoundary(seconds)
     return math.floor(seconds / DAILY_RESET_SNAP + 0.5) * DAILY_RESET_SNAP
 end
 
+-- The reset time of day differs between servers, so it is learned and kept per server (the value
+-- learned before this was per server is dropped and learned again).
 local function GetLearnedResetOffset()
     if type(KelaPadUIEnhanced_SV) ~= "table" then
         return nil
     end
-    local offset = KelaPadUIEnhanced_SV[DAILY_RESET_OFFSET_SAVED_KEY]
+    KelaPadUIEnhanced_SV[DAILY_RESET_OFFSET_SAVED_KEY] = nil
+    local offset = KelaPadUI.GetServerSaved()[DAILY_RESET_OFFSET_SAVED_KEY]
     if type(offset) == "number" and offset >= 0 and offset < 86400 then
         return offset
     end
@@ -193,8 +183,9 @@ local function RememberResetOffset(boundary)
     if offset == 86400 then
         offset = 0
     end
-    if offset ~= KelaPadUIEnhanced_SV[DAILY_RESET_OFFSET_SAVED_KEY] then
-        KelaPadUIEnhanced_SV[DAILY_RESET_OFFSET_SAVED_KEY] = offset
+    local server = KelaPadUI.GetServerSaved()
+    if offset ~= server[DAILY_RESET_OFFSET_SAVED_KEY] then
+        server[DAILY_RESET_OFFSET_SAVED_KEY] = offset
     end
 end
 
@@ -210,19 +201,15 @@ local function ComputeResetBoundary(now)
     end
 
     local timedReset = 0
-    if GetTimedActivityTypeResetTimeS and TIMED_ACTIVITY_TYPE_DAILY then
-        local ok, resetTime = pcall(GetTimedActivityTypeResetTimeS, TIMED_ACTIVITY_TYPE_DAILY)
-        if ok and type(resetTime) == "number" then
-            timedReset = resetTime
-        end
+    local resetTime = GetTimedActivityTypeResetTimeS(TIMED_ACTIVITY_TYPE_DAILY)
+    if type(resetTime) == "number" then
+        timedReset = resetTime
     end
 
     local loginRemaining = 0
-    if GetTimeUntilNextDailyLoginRewardClaimS then
-        local ok, remaining = pcall(GetTimeUntilNextDailyLoginRewardClaimS)
-        if ok and type(remaining) == "number" then
-            loginRemaining = remaining
-        end
+    local remaining = GetTimeUntilNextDailyLoginRewardClaimS()
+    if type(remaining) == "number" then
+        loginRemaining = remaining
     end
 
     local learned = GetLearnedResetOffset()
@@ -345,11 +332,8 @@ local function IsDailyCraftingWritQuest(questId)
     -- The quest has just left the journal when EVENT_QUEST_REMOVED fires.  If
     -- the live type is not readable yet, the completed archive has the same
     -- quest type.
-    if GetCompletedQuestInfo then
-        local ok, _, completedType = pcall(GetCompletedQuestInfo, questId)
-        return ok and completedType == QUEST_TYPE_CRAFTING
-    end
-    return false
+    local _, completedType = GetCompletedQuestInfo(questId)
+    return completedType == QUEST_TYPE_CRAFTING
 end
 
 local function IsDailyUndauntedPledgeQuest(questId)
@@ -362,11 +346,8 @@ local function IsDailyUndauntedPledgeQuest(questId)
         return true
     end
 
-    if GetCompletedQuestInfo then
-        local ok, _, completedType = pcall(GetCompletedQuestInfo, questId)
-        return ok and completedType == QUEST_TYPE_UNDAUNTED_PLEDGE
-    end
-    return false
+    local _, completedType = GetCompletedQuestInfo(questId)
+    return completedType == QUEST_TYPE_UNDAUNTED_PLEDGE
 end
 
 local function IsDailyArchiveQuest(questId)
@@ -616,8 +597,9 @@ local function GetTomeData()
         return nil
     end
 
-    local ok, tome = pcall(ZO_TamrielTomeData.New, ZO_TamrielTomeData, tomeId)
-    if not ok or not tome then
+    local tome = ZO_TamrielTomeData:New(tomeId)
+    -- Its tier calls need the track index, which the game may not have for this tome yet.
+    if tome.tamrielTomeIndex == nil or tome.rewardTrackId == nil then
         return nil
     end
     return tome
@@ -625,32 +607,19 @@ end
 
 local function GetTamrielTomesText()
     if not HasTamrielTomesAPI() then
-        eventDetail.tomes = nil
         return nil
     end
 
     local tome = GetTomeData()
     if not tome then
-        eventDetail.tomes = nil
         return GetString(KELA_DASHBOARD_VALUE_NONE)
     end
 
     local tier = tome.GetCurrentTier and tome:GetCurrentTier() or 0
     local total = tome.GetNumTotalTiers and tome:GetNumTotalTiers() or 0
     if total <= 0 then
-        eventDetail.tomes = nil
         return GetString(KELA_DASHBOARD_VALUE_NONE)
     end
-
-    -- Collected, not displayed: the points needed for the next tier.
-    local pointsToNextTier
-    if tier < total and tome.GetCostToProgressToTier then
-        local ok, remaining = pcall(tome.GetCostToProgressToTier, tome, tier + 1)
-        if ok and type(remaining) == "number" then
-            pointsToNextTier = remaining
-        end
-    end
-    eventDetail.tomes = { tier = tier, totalTiers = total, pointsToNextTier = pointsToNextTier }
 
     local countText = string.format("%d / %d", tier, total)
     local countColor = tier >= total and colors.COLOR_LIGHT_GREEN or nil
@@ -1082,12 +1051,10 @@ end
 
 local function GetVeterancyText()
     if not HasVeterancyAPI() then
-        eventDetail.veterancy = nil
         return nil
     end
 
     if not IsVeterancySeasonActive() then
-        eventDetail.veterancy = nil
         return GetString(KELA_DASHBOARD_VALUE_NONE_ACTIVE)
     end
 
@@ -1099,27 +1066,6 @@ local function GetVeterancyText()
     end
 
     local rank = manager:GetCurrentRank() or 0
-
-    -- Collected, not displayed: the rank points and the tier completion.
-    local rankPoints, rankPointsTotal, percent
-    if manager.GetCurrentTierProgress then
-        rankPoints = manager:GetCurrentTierProgress()
-    end
-    if manager.GetCurrentTierTotal then
-        rankPointsTotal = manager:GetCurrentTierTotal()
-    end
-    local rankData = manager.GetCurrentRankData and manager:GetCurrentRankData()
-    if rankData and rankData.GetProgressPercent then
-        percent = rankData:GetProgressPercent()
-    end
-    eventDetail.veterancy =
-    {
-        rank = rank,
-        numRanks = numRanks,
-        rankPoints = rankPoints,
-        rankPointsTotal = rankPointsTotal,
-        percent = percent,
-    }
 
     local countText = string.format("%d / %d", rank, numRanks)
     local countColor = manager.IsOnMaxRank and manager:IsOnMaxRank() and colors.COLOR_LIGHT_GREEN or nil
@@ -1416,7 +1362,7 @@ local function BuildDashboard()
     local scroll = CreateControlFromVirtual("KelaDashboardScroll", dashboard, "ZO_ScrollContainer_Gamepad")
     scroll:SetAnchor(TOPLEFT, dashboard, TOPLEFT, ZO_GAMEPAD_CONTENT_INSET_X, DASHBOARD_CONTENT_OFFSET_Y)
     scroll:SetAnchor(BOTTOMRIGHT, dashboard, BOTTOMRIGHT, -ZO_GAMEPAD_CONTENT_INSET_X, 0)
-    ZO_Scroll_Initialize_Gamepad(scroll)
+    -- The template's own OnInitialized has already run ZO_Scroll_Initialize_Gamepad on it.
     ZO_Scroll_Gamepad_SetScrollIndicatorSide(scroll:GetNamedChild("ScrollIndicator"), dashboard:GetNamedChild("Background"), RIGHT)
 
     -- Rows go in a holder that takes its width from the scroll area and its
@@ -1526,7 +1472,7 @@ end
 local function OnPlayerActivatedPopulate()
     EVENT_MANAGER:UnregisterForEvent("KelaPadUI_DashboardPopulate", EVENT_PLAYER_ACTIVATED)
     if built then
-        pcall(RefreshDashboard, true)
+        RefreshDashboard(true)
     end
 end
 

@@ -518,7 +518,13 @@ function A.LineText(reason, now)
 	if reason.state == "relief" then
 		return reason.kind == "cc" and S.lineCcFree or S.lineRelief
 	elseif reason.kind == "cc" then
-		return string.format(S.lineCc, S[data.name or "ccStun"] or S.ccStun)
+		local what = S[data.name or "ccStun"] or S.ccStun
+		-- with its end (CcFace.lua): the seconds left; a slow is said calmer
+		if data.endTime then
+			local left = max(0, data.endTime - now)
+			return string.format(data.kind == "slow" and S.lineSlowLeft or S.lineCcLeft, what, left)
+		end
+		return string.format(S.lineCc, what)
 	elseif reason.state == "lost" then
 		return string.format(S.lineLost, NameOf(reason))
 	elseif reason.kind == "major" or reason.kind == "minor" or reason.kind == "brutal" then
@@ -869,9 +875,9 @@ local SCRIPT = {
 		{ 9.0, function() A:Raise("hp", { pct = 61 }) end },
 		{ 10.2, function() A:Withdraw("hp") A:Raise("danger", { pct = 31 }) end },
 		{ 12.8, function() A:Settle("danger", "relief") end },
-		{ 15.0, function()
+		{ 15.0, function(now)
 			if A.sv.cc then
-				A:Raise("cc", { name = "ccStun" })
+				A:Raise("cc", { name = "ccStun", endTime = now + 1.8 })
 				A:PlayCcSound()
 			end
 		end },
@@ -976,6 +982,10 @@ function A:SetPreview(on)
 	if self.SkillsPreview then
 		self:SkillsPreview(on)
 	end
+	-- the crowd-control face is the Meru-Sawa Style's (CcFace.lua); in the Ember Style she says it
+	if self.CcPreview then
+		self:CcPreview(on and A.sv.style == 2)
+	end
 	-- the preview of the chosen style: Ember here, the tiles in Tiles.lua
 	if self.TilesPreview then
 		self:TilesPreview(on and A.sv.style == 2)
@@ -1007,6 +1017,9 @@ function A:StartTest()
 	if self.SkillsTest then
 		self:SkillsTest()
 	end
+	if self.CcTest and A.sv.style == 2 then
+		self:CcTest()
+	end
 	if A.sv.style == 2 then
 		return self:TilesTest()
 	end
@@ -1030,6 +1043,10 @@ function A:ApplyEnabled()
 		self:EmberUpdateState()
 	end
 	self:TilesUpdateState()
+	-- the crowd-control face (CcFace.lua): only when on, and the Meru-Sawa Style's
+	if self.CcLayout then
+		self:CcLayout()
+	end
 end
 
 -- Called when the style changes: Ember leaves at once when the tiles take over.
@@ -1039,6 +1056,10 @@ function A:ApplyStyle()
 		self:EmberUpdateState()
 	end
 	self:TilesUpdateState()
+	-- the crowd-control face (CcFace.lua): only when on, and the Meru-Sawa Style's
+	if self.CcLayout then
+		self:CcLayout()
+	end
 end
 
 -- ---------------------------------------------------------------------------------------

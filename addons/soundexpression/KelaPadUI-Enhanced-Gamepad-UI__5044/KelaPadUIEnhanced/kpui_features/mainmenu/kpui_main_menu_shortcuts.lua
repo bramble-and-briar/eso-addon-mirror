@@ -2,6 +2,8 @@
 -- The tertiary (Options/triangle) keybind on the menu root opens a Quick Access
 -- submenu built from the gamepad main menu's own sublist. No main-menu row is added.
 
+local KelaPadUI = KelaPadUI
+
 local QUICK_ACCESS_SETTING = KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS
 local QUICK_ACCESS_HEADER_PADDING = GAMEPAD_HEADER_DEFAULT_PADDING or 80
 
@@ -30,7 +32,7 @@ local function ShowGroupFinder()
     end
 
     -- Set the mode before showing so OnShowing consumes it without an overview flash.
-    if GROUP_FINDER_GAMEPAD.SetMode and ZO_GROUP_FINDER_MODES then
+    if GROUP_FINDER_GAMEPAD.SetMode then
         GROUP_FINDER_GAMEPAD:SetMode(ZO_GROUP_FINDER_MODES.SEARCH)
     end
 
@@ -61,8 +63,8 @@ end
 
 local function IsRumoursAvailable()
     return QUEST_JOURNAL_GAMEPAD ~= nil and QUEST_JOURNAL_GAMEPAD.SetMode ~= nil
-        and ZO_QUEST_JOURNAL_MODE ~= nil and ZO_QUEST_JOURNAL_MODE.RUMORS ~= nil
-        and SCENE_MANAGER ~= nil and SCENE_MANAGER.CreateStackFromScratch ~= nil
+        and ZO_QUEST_JOURNAL_MODE.RUMORS ~= nil
+        and SCENE_MANAGER.CreateStackFromScratch ~= nil
 end
 
 local function ShowRumours()
@@ -79,7 +81,7 @@ local function ShowGroupList()
 end
 
 local function ShowMail()
-    if SCENE_MANAGER and SCENE_MANAGER.CreateStackFromScratch then
+    if SCENE_MANAGER.CreateStackFromScratch then
         SCENE_MANAGER:CreateStackFromScratch("mainMenuGamepad", "mailGamepad")
     end
 end
@@ -91,7 +93,7 @@ local function ShowScryableAntiquities()
 end
 
 local function ShowStickerBook()
-    if SCENE_MANAGER and SCENE_MANAGER.CreateStackFromScratch then
+    if SCENE_MANAGER.CreateStackFromScratch then
         SCENE_MANAGER:CreateStackFromScratch("mainMenuGamepad", "gamepadItemSetsBook")
     end
 end
@@ -174,9 +176,9 @@ local function IsVeterancyAvailable()
         and type(QueryCampaignSelectionData) == "function"
         and GAMEPAD_AVA_BROWSER ~= nil and GAMEPAD_AVA_BROWSER.SetSelectVeterancy ~= nil
         and MAIN_MENU_GAMEPAD ~= nil and MAIN_MENU_GAMEPAD.SelectMenuEntry ~= nil
-        and ZO_MENU_MAIN_ENTRIES ~= nil and ZO_MENU_MAIN_ENTRIES.CAMPAIGN ~= nil
+        and ZO_MENU_MAIN_ENTRIES.CAMPAIGN ~= nil
         and VETERANCY_SCENE_GAMEPAD ~= nil
-        and SCENE_MANAGER ~= nil and SCENE_MANAGER.CreateStackFromScratch ~= nil
+        and SCENE_MANAGER.CreateStackFromScratch ~= nil
 end
 
 local function ShowVeterancy()
@@ -367,6 +369,28 @@ local function ApplyQuickAccessSubmenu(selectedIndex)
     end
 end
 
+-- The rebuild is not done from inside the core hook or scene callback that noticed the need:
+-- that code runs inside the menu's own call chain, and add-on work there has tainted other
+-- screens (the dashboard notes record Tamriel Tomes). It runs from a timer one frame later
+-- instead, and checks again then, so a stale request does nothing.
+local applyScheduled = false
+local scheduledIndex = nil
+local function ScheduleQuickAccessApply(selectedIndex)
+    scheduledIndex = selectedIndex or scheduledIndex
+    if applyScheduled then
+        return
+    end
+    applyScheduled = true
+    zo_callLater(function()
+        applyScheduled = false
+        local index = scheduledIndex
+        scheduledIndex = nil
+        if quickAccessOpen and not applyingQuickAccess and not IsQuickAccessSubmenuShowing() then
+            ApplyQuickAccessSubmenu(index)
+        end
+    end, 0)
+end
+
 IsQuickAccessSubmenuShowing = function()
     local manager = MAIN_MENU_GAMEPAD
     local targetData = manager and manager.subList and manager.subList.GetTargetData and manager.subList:GetTargetData()
@@ -408,7 +432,7 @@ local function OnMainMenuRefreshPost()
     end
 
     if not IsQuickAccessSubmenuShowing() then
-        ApplyQuickAccessSubmenu(quickAccessSelectedIndex)
+        ScheduleQuickAccessApply(quickAccessSelectedIndex)
     end
 end
 
@@ -428,12 +452,12 @@ local function OnPlayerSubmenuStateChange(_, newState)
         if quickAccessOpen and not IsQuickAccessSubmenuShowing() then
             -- Run after the main menu's own callback has built the sublist for
             -- whichever main-list entry was selected.
-            ApplyQuickAccessSubmenu()
+            ScheduleQuickAccessApply()
         end
     elseif newState == SCENE_SHOWN then
         -- Safety net if the main menu rebuilds its submenu after our callback.
         if quickAccessOpen and not IsQuickAccessSubmenuShowing() then
-            ApplyQuickAccessSubmenu()
+            ScheduleQuickAccessApply()
         end
     elseif newState == SCENE_HIDING then
         quickAccessOpen = false

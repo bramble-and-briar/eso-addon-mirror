@@ -137,6 +137,10 @@ function JournalActions:SelectQuest(tab, questId)
         Addon.QuestRepository:ResetDraft()
     end
     tab._suppressRepositoryRefresh = false
+    local quest = questId and Addon.QuestRepository:GetQuestById(questId) or nil
+    if quest then
+        QuestList:ExpandOnlySection(tab, QuestList:GetQuestSectionKey(quest))
+    end
     QuestList:SetSelectedQuestId(tab, questId)
     tab.viewMode = VIEW_MODE.DETAIL
     if tab.detailScroll and tab.detailScroll.scroll and tab.detailScroll.scroll.SetVerticalScroll then
@@ -204,6 +208,45 @@ function JournalActions:ClearEditorInputs(tab)
     tab.selectedDiscoveryIndex = nil
 end
 
+function JournalActions:CommitSaveDraft(tab, titleText, descText, compMsgText, recipientText, recipientCharText)
+    local savedQuest, err = Addon.QuestRepository:SaveDraft(titleText, descText, nil, compMsgText, nil, recipientText, recipientCharText)
+    if not savedQuest then
+        if err then
+            Addon.Announcements:ShowAlert(err, true)
+        end
+        return nil
+    end
+
+    tab:ClearEditorInputs()
+    Addon.Announcements:ShowAlert(Addon.Locale:Get("ALERT_QUEST_SAVED", savedQuest.title), false)
+    return savedQuest
+end
+
+function JournalActions:SaveShowcaseDraftAsCopy(data)
+    if not data or not data.tab or not data.questId then
+        return nil
+    end
+    local newQuest, err = Addon.QuestRepository:DuplicateQuest(data.questId)
+    if not newQuest then
+        if err then
+            Addon.Announcements:ShowAlert(err, true)
+        end
+        return nil
+    end
+    local draft = Addon.QuestRepository:GetDraft()
+    if draft then
+        draft.editingQuestId = newQuest.id
+    end
+    return self:CommitSaveDraft(
+        data.tab,
+        data.titleText,
+        data.descText,
+        data.compMsgText,
+        data.recipientText,
+        data.recipientCharText
+    )
+end
+
 function JournalActions:OnSaveDraftClicked(tab)
     local titleText = tab.titleEdit:GetText()
     local descText = tab.descEdit:GetText()
@@ -229,16 +272,21 @@ function JournalActions:OnSaveDraftClicked(tab)
         Addon.QuestRepository:UpdateDraftDiscoveryPoint(discIdx, { message = tab.discoveryMsgEdit:GetText() }, true)
     end
 
-    local savedQuest, err = Addon.QuestRepository:SaveDraft(titleText, descText, nil, compMsgText, nil, recipientText, recipientCharText)
-    if not savedQuest then
-        if err then
-            Addon.Announcements:ShowAlert(err, true)
-        end
+    local editingQuest = draft.editingQuestId and Addon.QuestRepository:GetQuestById(draft.editingQuestId) or nil
+    if editingQuest and editingQuest.isTutorial == true then
+        ZO_Dialogs_ShowDialog("RPQUEST_SAVE_SHOWCASE_WARNING", {
+            tab = tab,
+            questId = editingQuest.id,
+            titleText = titleText,
+            descText = descText,
+            compMsgText = compMsgText,
+            recipientText = recipientText,
+            recipientCharText = recipientCharText,
+        })
         return
     end
 
-    tab:ClearEditorInputs()
-    Addon.Announcements:ShowAlert(Addon.Locale:Get("ALERT_QUEST_SAVED", savedQuest.title), false)
+    self:CommitSaveDraft(tab, titleText, descText, compMsgText, recipientText, recipientCharText)
 end
 
 function JournalActions:AcceptSelectedOfferedQuest(tab)
@@ -339,23 +387,49 @@ function JournalActions:ShareSelectedQuestWithGroup(tab)
     local q = Addon.QuestRepository:GetQuestById(tab.selectedQuestId)
     if not q then return false end
 
-    local ok, errKey, extra = Addon.MailTransport:SendCoopQuestToGroup(q)
+    local ok, errKey = Addon.MailTransport:SendCoopQuestToGroup(q)
     if not ok then
-        local errMsg
-        if errKey == "ERR_COOP_PARTNER_OUT_OF_RANGE" then
-            errMsg = Addon.Locale:Get(errKey, (type(extra) == "string" and extra ~= "") and extra or "?")
-        else
-            errMsg = Addon.Locale:Get(errKey or "ERR_INVALID_CODE")
-        end
-        Addon.Announcements:ShowAlert(errMsg, true)
+        Addon.Announcements:ShowAlert(Addon.Locale:Get(errKey or "ERR_INVALID_CODE"), true)
         return false
     end
     return true
 end
 
+function JournalActions:ShareQuestWithAccounts(_tab, questId, rawRecipients)
+    if not questId or not Addon.MailTransport then return false end
+    local q = Addon.QuestRepository:GetQuestById(questId)
+    if not q then return false end
+
+    local ok, errKey = Addon.MailTransport:SendCoopQuestToAccounts(q, rawRecipients)
+    if not ok then
+        Addon.Announcements:ShowAlert(Addon.Locale:Get(errKey or "ERR_INVALID_CODE"), true)
+        return false
+    end
+    return true
+end
+
+function JournalActions:ShareSelectedQuestWithAccounts(tab, rawRecipients)
+    return self:ShareQuestWithAccounts(tab, tab.selectedQuestId, rawRecipients)
+end
+
+function JournalActions:OpenShareCoopAccountsDialog(tab)
+    if not tab.selectedQuestId then return false end
+    local q = Addon.QuestRepository:GetQuestById(tab.selectedQuestId)
+    if not q then return false end
+    local canShare, errKey = Addon.QuestRepository:CanShareQuestCoop(q)
+    if not canShare then
+        if errKey then
+            Addon.Announcements:ShowAlert(Addon.Locale:Get(errKey), true)
+        end
+        return false
+    end
+    ZO_Dialogs_ShowDialog("RPQUEST_SHARE_COOP_ACCOUNTS", { questId = q.id })
+    return true
+end
+
 function JournalActions:ConfirmAbandonQuest(_tab, questId)
     local q = Addon.QuestRepository:GetQuestById(questId)
-    if not q or (Addon.QuestRepository:IsOfferedQuest(q) and q.isTutorial ~= true) then return false end
+    if not q or q.isTutorial == true or Addon.QuestRepository:IsOfferedQuest(q) then return false end
 
     ZO_Dialogs_ShowDialog("RPQUEST_ABANDON_QUEST", { questId = questId }, { mainTextParams = { q.title or "" } })
     return true

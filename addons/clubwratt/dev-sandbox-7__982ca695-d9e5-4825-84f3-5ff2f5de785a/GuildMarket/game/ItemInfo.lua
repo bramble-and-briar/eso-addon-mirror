@@ -1,6 +1,7 @@
 -- ItemInfo: the game's answers about one item, asked by its link, as plain values. Asking costs: the game keeps
 -- about 0.8 KB of the add-on pool for each id first asked about, until the game restarts. So nothing but
--- capture/Answers calls this, a few ids a frame, once an id in the life of the saved data.
+-- capture/Answers calls this, a few ids a frame, once an id in the life of the saved data; and the capture of his
+-- own trades asks Named of the few links of them no item has a name for.
 --
 --   ItemInfo.Ask(link) -> sort, category, own, companion, piece      nothing where the game gave no answer
 --       sort        "gear"  a weapon or armour of no companion: every level, quality and trait of its name is one
@@ -14,6 +15,20 @@
 --       companion   it is a companion's gear;  piece   it is a piece of the set collection (bindable gear)
 --   ItemInfo.Rank(link) -> rank        the level the link asks: 1,000 and its champion points where it asks
 --                                      any, else its level; nothing where the game says neither
+--   ItemInfo.Icon(id, link) -> path, known
+--                                      the texture of the icon of the item of that id, asked of the game once an
+--                                      id a UI load and kept; nothing where the game gives none. With no link
+--                                      handed in it answers only from what is kept (known: it was asked before),
+--                                      so a caller makes the link's text only for an id not yet asked. It is for
+--                                      a row in sight: a first question about an id costs the pool like any
+--                                      other, so at most ItemInfo.ICONS_MOST (1,500) ids are asked a UI load,
+--                                      and past that an id not yet asked has no icon
+--   ItemInfo.IconsAsked() -> n          how many ids Icon has asked the game about this UI load
+--   ItemInfo.Named(link) -> name, quality
+--                                      the name the game keeps for the link's item (as a trader's results give
+--                                      it) and the quality it shows; nothing where it gives no name
+--   ItemInfo.Title(name) -> text       a name as the game gives it (lower case, a grammar mark after "^") worded
+--                                      as the game's own tooltips word it. It asks nothing about an item
 --
 -- No answer is a value: a function the game lacks, a question that throws, an id the game holds no item for (it
 -- names no type) each give nothing, and the caller asks again another day. Every question is the game's own
@@ -34,6 +49,9 @@ local BY_FILTER = { ITEMFILTERTYPE_FURNISHING = "furnishing", ITEMFILTERTYPE_WEA
   ITEMFILTERTYPE_CONSUMABLE = "consumable" }
 
 local gear, own, byType, byFilter = nil, nil, nil, nil   -- by the game's numbers, made at the first question
+
+ItemInfo.ICONS_MOST = 1500
+local icons, iconCount = {}, 0   -- by item id: the icon's texture the game gave (false: none), and how many ids
 
 -- A table by the game's numbers of the names given (a name this client lacks is left out).
 local function Numbers(names, value)
@@ -108,6 +126,43 @@ function ItemInfo.Ask(link)
     category = byType[itemType] or filtered
   end
   return sort, category, goesOwn, companion, piece
+end
+
+function ItemInfo.Icon(id, link)
+  local kept = icons[id]
+  if kept ~= nil then
+    return kept or nil, true
+  end
+  if not link or iconCount >= ItemInfo.ICONS_MOST or not IsLink(link) then
+    return nil, false
+  end
+  local ok, path = Call("GetItemLinkIcon", link)
+  kept = ok and type(path) == "string" and path ~= "" and path or false
+  icons[id], iconCount = kept, iconCount + 1
+  return kept or nil, true
+end
+
+function ItemInfo.IconsAsked()
+  return iconCount
+end
+
+function ItemInfo.Title(name)
+  if type(name) ~= "string" or name == "" then
+    return name
+  end
+  return zo_strformat(SI_TOOLTIP_ITEM_NAME, name)
+end
+
+function ItemInfo.Named(link)
+  if not IsLink(link) then
+    return nil
+  end
+  local named, name = Call("GetItemLinkName", link)
+  if not named or type(name) ~= "string" or name == "" then
+    return nil
+  end
+  local rated, quality = Call("GetItemLinkDisplayQuality", link)
+  return name, rated and type(quality) == "number" and quality or nil
 end
 
 function ItemInfo.Rank(link)

@@ -28,6 +28,7 @@
 local GM = GuildMarket
 local Clock = GM.Clock
 local Runs = GM.Runs
+local RunsMerge = GM.RunsMerge
 local Saved = GM.Saved
 local Items = GM.Items
 local Listings = GM.Listings
@@ -78,12 +79,12 @@ local function Sweep(S, deadlineMs)
   local R = S.store()
   if S.begun then
     if Runs.Merging(R) then
-      Runs.MergeStep(R, deadlineMs)
+      RunsMerge.Step(R, deadlineMs)
     end
     return not S.begun or not Runs.Merging(R)
   end
   if Runs.Merging(R) then
-    Runs.MergeStep(R, deadlineMs)      -- (upkeep's merge, under its own retention, goes to its end first)
+    RunsMerge.Step(R, deadlineMs)      -- (upkeep's merge, under its own retention, goes to its end first)
     return false
   end
   if S.dropTraders then
@@ -97,7 +98,7 @@ local function Sweep(S, deadlineMs)
   end
   S.retain(FAR)
   S.begun = true
-  Runs.MergeBegin(R, true)
+  RunsMerge.Begin(R, true)
   return false
 end
 

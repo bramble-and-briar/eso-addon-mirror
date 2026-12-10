@@ -1,6 +1,8 @@
 -- KelaPadUI trial and arena achievement/portal data.
 -- Pulled from Pithka's Achievement Tracker; moved from KelaPadUI.lua.
 
+local KelaPadUI = KelaPadUI
+
 -- Trials and Arenas pulled from Pithka's Achievement Tracker
 KelaPadUI.TrialsData = {
     -- Trials

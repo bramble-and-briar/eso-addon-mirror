@@ -41,12 +41,17 @@ local ARCHIVE       = {
     dayMs    = 86400000,
 }
 
-local PREVIEW = { duration = 754000, remaining = 32, starting = 36, score = 87420, best = 105630 }
+local PREVIEW = { duration = 754000, remaining = 32, starting = 36, deaths = 3, score = 87420, best = 105630 }
 
 local DEFAULTS = {
     trialTimerShow              = false,
     trialTimerTime              = true,
     trialTimerVitality          = true,
+    trialTimerTrialDeaths       = true,
+    trialTimerArchiveTime       = true,
+    trialTimerArchiveRevives    = true,
+    trialTimerArchiveScore      = true,
+    trialTimerArchiveHideGameScore = false,
     trialTimerScore             = true,
     trialTimerBest              = true,
     trialTimerArchive           = false,
@@ -56,13 +61,13 @@ local DEFAULTS = {
     trialTimerSize              = 30,
     trialTimerStretch           = 100,
     trialTimerColor             = { r = 1, g = 1, b = 1, a = 1 },
-    trialTimerPosX              = 0,
+    trialTimerPosX              = -320,
     trialTimerPosY              = -440,
     trialTimerBackground        = true,
     trialTimerBackgroundOpacity = 100,
     trialTimerArchiveSize       = 30,
     trialTimerArchiveStretch    = 100,
-    trialTimerArchivePosX       = 0,
+    trialTimerArchivePosX       = -320,
     trialTimerArchivePosY       = -440,
     trialTimerSplit             = false,
     trialTimerHideGameScore     = false,
@@ -70,21 +75,35 @@ local DEFAULTS = {
 }
 DT:AddDefaults(DEFAULTS)
 
-TT.partChoices = {
+TT.trialChoices = {
     { name = "Time",       value = "time"     },
     { name = "Vitality",   value = "vitality" },
+    { name = "Deaths",     value = "deaths"   },
     { name = "Score",      value = "score"    },
     { name = "Best Score", value = "best"     },
-    { name = "Deaths",     value = "deaths"   },
-    { name = "Progress",   value = "progress" },
 }
 
-local PART_KEYS = {
+TT.archiveChoices = {
+    { name = "Time",     value = "time"     },
+    { name = "Revives",  value = "revives"  },
+    { name = "Deaths",   value = "deaths"   },
+    { name = "Score",    value = "score"    },
+    { name = "Progress", value = "progress" },
+}
+
+local TRIAL_KEYS = {
     time     = "trialTimerTime",
     vitality = "trialTimerVitality",
+    deaths   = "trialTimerTrialDeaths",
     score    = "trialTimerScore",
     best     = "trialTimerBest",
+}
+
+local ARCHIVE_KEYS = {
+    time     = "trialTimerArchiveTime",
+    revives  = "trialTimerArchiveRevives",
     deaths   = "trialTimerDeaths",
+    score    = "trialTimerArchiveScore",
     progress = "trialTimerProgress",
 }
 
@@ -98,7 +117,8 @@ local RUN_EVENTS = {
     "EVENT_RAID_LEADERBOARD_PLAYER_DATA_CHANGED",
 }
 
-TT.preview   = false
+TT.previewTrial   = false
+TT.previewArchive = false
 TT.moving    = false
 TT.moveMode  = nil
 
@@ -178,10 +198,10 @@ local function ArchiveText(info, size)
     local sv = SV()
     local iconSize = zo_floor(size * ICON_SCALE)
     local parts = {}
-    if sv.trialTimerTime then parts[#parts + 1] = Part(ICON_TIME, FormatTime(info.duration), iconSize) end
-    if sv.trialTimerVitality and info.remaining then parts[#parts + 1] = Part(ICON_VITALITY, tostring(info.remaining), iconSize) end
+    if sv.trialTimerArchiveTime then parts[#parts + 1] = Part(ICON_TIME, FormatTime(info.duration), iconSize) end
+    if sv.trialTimerArchiveRevives and info.remaining then parts[#parts + 1] = Part(ICON_VITALITY, tostring(info.remaining), iconSize) end
     if sv.trialTimerDeaths then parts[#parts + 1] = Part(ICON_DEATHS, tostring(info.deaths or 0), iconSize) end
-    if sv.trialTimerScore then parts[#parts + 1] = Part(ICON_SCORE, ZO_CommaDelimitNumber(info.score or 0), iconSize) end
+    if sv.trialTimerArchiveScore then parts[#parts + 1] = Part(ICON_SCORE, ZO_CommaDelimitNumber(info.score or 0), iconSize) end
     local lines = {}
     if #parts > 0 then lines[#lines + 1] = table.concat(parts, string.rep(" ", PART_GAP)) end
     if sv.trialTimerProgress then
@@ -205,6 +225,9 @@ local function BuildText(info, size)
     if sv.trialTimerVitality and info.remaining and info.starting then
         parts[#parts + 1] = Part(ICON_VITALITY, info.remaining .. "/" .. info.starting, iconSize)
     end
+    if sv.trialTimerTrialDeaths then
+        parts[#parts + 1] = Part(ICON_DEATHS, tostring(info.deaths or 0), iconSize)
+    end
     local scoreText
     if sv.trialTimerScore then scoreText = ZO_CommaDelimitNumber(info.score or 0) end
     if sv.trialTimerBest and (info.best or 0) > 0 then
@@ -215,13 +238,16 @@ local function BuildText(info, size)
     return table.concat(parts, string.rep(" ", PART_GAP))
 end
 
+local function IsPreviewing()
+    return TT.previewTrial or TT.previewArchive
+end
+
 local function PreviewInfo()
     if TT.moving then
         if TT.moveMode == "archive" then return ARCHIVE.preview end
         return PREVIEW
     end
-    local sv = SV()
-    if sv.trialTimerArchive and not sv.trialTimerShow then return ARCHIVE.preview end
+    if TT.previewArchive then return ARCHIVE.preview end
     return PREVIEW
 end
 
@@ -232,8 +258,39 @@ end
 --------------------------------------------------
 -- Trial
 --------------------------------------------------
+local function ZoneId()
+    return GetZoneId(GetUnitZoneIndex("player"))
+end
+
 local function InTrial()
     return IsPlayerInRaid() == true and (IsRaidInProgress() or HasRaidEnded())
+end
+
+local function NewTrialRun(zoneId)
+    local cv = ME.charVariables
+    cv.trialRun = { zone = zoneId, deaths = 0 }
+    return cv.trialRun
+end
+
+local function TrialRun()
+    local cv = ME.charVariables
+    if type(cv.trialRun) ~= "table" then return NewTrialRun(ZoneId()) end
+    return cv.trialRun
+end
+
+local function SyncTrialRun()
+    local cv = ME.charVariables
+    if type(cv) ~= "table" then return end
+    if IsPlayerInRaid() ~= true then
+        cv.trialRun = nil
+        return
+    end
+    local zoneId = ZoneId()
+    if type(cv.trialRun) ~= "table" or cv.trialRun.zone ~= zoneId then NewTrialRun(zoneId) end
+end
+
+local function CountsTrialDeaths()
+    return IsPlayerInRaid() == true and IsRaidInProgress()
 end
 
 local function ReadBest()
@@ -308,7 +365,7 @@ local function ShowsTrial()
 end
 
 local function CurrentInfo()
-    local info = { best = run.best }
+    local info = { best = run.best, deaths = TrialRun().deaths or 0 }
     if run.final then
         info.duration = run.duration
         info.score = run.score
@@ -350,7 +407,7 @@ end
 
 local function UsesArchiveLayout()
     if TT.moving then return TT.moveMode == "archive" end
-    if TT.preview then return PreviewInfo().archive == true end
+    if IsPreviewing() then return TT.previewArchive == true end
     return ShowsArchive()
 end
 
@@ -381,9 +438,9 @@ function TT:CreatePanel()
     self.box = box
 
     local label = WINDOW_MANAGER:CreateControl("AllinOne_TrialTimerLabel", panel, CT_LABEL)
-    label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    label:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    label:SetAnchor(CENTER, panel, CENTER, 0, 0)
+    label:SetAnchor(LEFT, panel, LEFT, 0, 0)
     label:SetColor(1, 1, 1, 1)
     label:SetDrawLevel(2)
     self.label = label
@@ -413,14 +470,14 @@ function TT:ApplyPosition()
     local keys = LayoutKeys(isArchive)
     appliedArchive = isArchive
     self.panel:ClearAnchors()
-    self.panel:SetAnchor(CENTER, GuiRoot, CENTER, sv[keys.x] or DEFAULTS[keys.x], sv[keys.y] or DEFAULTS[keys.y])
-    ME:ApplyStretch(self.panel, sv[keys.stretch])
+    self.panel:SetAnchor(LEFT, GuiRoot, CENTER, sv[keys.x] or DEFAULTS[keys.x], sv[keys.y] or DEFAULTS[keys.y])
+    ME:ApplyStretch(self.panel, sv[keys.stretch], 0, 0.5)
 end
 
 function TT:Render(force)
     if not self.label then return end
     local info
-    if self.preview or self.moving then
+    if IsPreviewing() or self.moving then
         info = PreviewInfo()
     elseif ShowsArchive() then
         info = ArchiveInfo()
@@ -448,7 +505,7 @@ end
 -- Visibility
 --------------------------------------------------
 function TT:ShouldShow()
-    if self.preview or self.moving then return true end
+    if IsPreviewing() or self.moving then return true end
     if not (ShowsTrial() or ShowsArchive()) then return false end
     return LibUser562:IsHudShowing() or ME.placing == true
 end
@@ -491,7 +548,8 @@ end
 
 function TT:ApplyGameHiding()
     local sv = SV()
-    local hideScore = sv.trialTimerHideGameScore == true and (ShowsTrial() or ShowsArchive())
+    local hideScore = (sv.trialTimerHideGameScore == true and ShowsTrial())
+        or (sv.trialTimerArchiveHideGameScore == true and ShowsArchive())
     local hideTracker = sv.trialTimerHideArchiveTracker == true and ShowsArchive()
     if hideScore or hideTracker then HookGameDisplays() end
 
@@ -533,8 +591,16 @@ function TT:OnPlacing()
     self:UpdateVisibility()
 end
 
-function TT:SetPreview(value)
-    self.preview = value == true
+function TT:SetPreview(kind, value)
+    value = value == true
+    if kind == "archive" then
+        self.previewArchive = value
+        if value then self.previewTrial = false end
+    else
+        self.previewTrial = value
+        if value then self.previewArchive = false end
+    end
+    self:ApplyPosition()
     self:Render(true)
     self:UpdateVisibility()
 end
@@ -549,6 +615,7 @@ end
 local function OnRunEvent(eventCode, ...)
     if eventCode == EVENT_RAID_TRIAL_STARTED then
         run.final = false
+        NewTrialRun(ZoneId())
     elseif eventCode == EVENT_RAID_TRIAL_COMPLETE then
         local _, score, totalTime = ...
         Finish(totalTime, score, true)
@@ -567,12 +634,29 @@ local function OnArchiveEvent()
 end
 
 local function OnDeathState(_, unitTag, isDead)
-    if not isDead or not InArchive() then return end
+    if not isDead then return end
     if unitTag ~= "player" and not (ZO_Group_IsGroupUnitTag and ZO_Group_IsGroupUnitTag(unitTag)) then return end
     if unitTag ~= "player" and AreUnitsEqual(unitTag, "player") then return end
-    local saved = ArchiveRun()
-    saved.deaths = (saved.deaths or 0) + 1
+    if InArchive() then
+        local saved = ArchiveRun()
+        saved.deaths = (saved.deaths or 0) + 1
+    elseif CountsTrialDeaths() then
+        local saved = TrialRun()
+        saved.deaths = (saved.deaths or 0) + 1
+    else
+        return
+    end
     TT:Render()
+end
+
+function TT:WatchDeaths(on)
+    if on == self.watchingDeaths then return end
+    self.watchingDeaths = on
+    if on then
+        EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "Death", EVENT_UNIT_DEATH_STATE_CHANGED, OnDeathState)
+    else
+        EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Death", EVENT_UNIT_DEATH_STATE_CHANGED)
+    end
 end
 
 function TT:WatchArchive(on)
@@ -587,11 +671,6 @@ function TT:WatchArchive(on)
                 EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Archive" .. i, event)
             end
         end
-    end
-    if on then
-        EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "Death", EVENT_UNIT_DEATH_STATE_CHANGED, OnDeathState)
-    else
-        EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Death", EVENT_UNIT_DEATH_STATE_CHANGED)
     end
 end
 
@@ -613,6 +692,7 @@ end
 function TT:Refresh()
     self:Watch(SV().trialTimerShow == true)
     self:WatchArchive(SV().trialTimerArchive == true and IsInstanceEndlessDungeon ~= nil and IsInstanceEndlessDungeon() == true)
+    self:WatchDeaths(self.watchingArchive == true or (watching and IsPlayerInRaid() == true))
     if watching and InTrial() then ReadBest() end
     self:ApplyPosition()
     self:Render(true)
@@ -624,7 +704,7 @@ end
 --------------------------------------------------
 function TT:StartMove(mode)
     if self.moving then return end
-    self.movePreview = self.preview
+    self.movePreview = self.previewArchive and "archive" or (self.previewTrial and "trial") or nil
     self.moving = true
     self.moveMode = mode == "archive" and "archive" or "trial"
     local keys = LayoutKeys(self.moveMode == "archive")
@@ -659,7 +739,7 @@ function TT:StartMove(mode)
         getStretch = function() return SV()[keys.stretch] or 100 end,
         setStretch = function(percent)
             SV()[keys.stretch] = percent
-            ME:ApplyStretch(TT.panel, percent)
+            ME:ApplyStretch(TT.panel, percent, 0, 0.5)
         end,
         onShow = function()
             ME:SetPlacing(true)
@@ -671,8 +751,9 @@ function TT:StartMove(mode)
             TT.moveMode = nil
             ME:SetPlacing(false)
             if TT.movePreview then
-                TT.movePreview = false
-                TT:SetPreview(true)
+                local kind = TT.movePreview
+                TT.movePreview = nil
+                TT:SetPreview(kind, true)
             else
                 TT:Render(true)
                 TT:UpdateVisibility()
@@ -694,23 +775,55 @@ function TT:GetPreviewControls()
     return {}
 end
 
+local function ChecklistGet(choices, keys)
+    local sv = SV()
+    local values = {}
+    for i = 1, #choices do
+        local value = choices[i].value
+        if sv[keys[value]] then values[#values + 1] = value end
+    end
+    return values
+end
+
+local function ChecklistSet(keys, values)
+    local sv = SV()
+    local set = {}
+    if type(values) == "table" then
+        for i = 1, #values do set[values[i]] = true end
+    end
+    for value, key in pairs(keys) do
+        sv[key] = set[value] == true
+    end
+    TT:Render(true)
+end
+
+local function AllValues(choices)
+    local values = {}
+    for i = 1, #choices do values[#values + 1] = choices[i].value end
+    return values
+end
+
 function TT:SubmenuOption()
-    local function IsOff() return not (SV().trialTimerShow or SV().trialTimerArchive) end
+    local function TrialOff() return not SV().trialTimerShow end
+    local function ArchiveOff() return not SV().trialTimerArchive end
+    local function BothOff() return TrialOff() and ArchiveOff() end
+    local previewNote = "\n\nOnly one preview shows at a time."
 
     return {
         type    = "submenu",
         name    = "Trial & Archive Timer",
         tooltip = "Shows on screen:\n" .. ME:Bullets({
-            "In trials: your time, vitality and score",
+            "In trials: your time, vitality, deaths and score",
             "In the Infinite Archive: your run and progress",
         }),
         options = {
+            { type = "header", name = "Trials" },
             {
                 type    = "toggle",
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = DEFAULTS.trialTimerShow,
-                tooltip = "Shows your trial's time, vitality and score on screen while you're in a trial.\n"
+                tooltip = "Shows your trial's time, vitality, deaths and score on screen while you're in a trial.\n"
                        .. ME:Bullets({ "Also works in arenas", "Stays up after the trial ends until you leave" }),
                 getFunc = function() return SV().trialTimerShow end,
                 setFunc = function(val)
@@ -720,7 +833,54 @@ function TT:SubmenuOption()
             },
             {
                 type    = "toggle",
-                name    = "Infinite Archive",
+                name    = "Preview",
+                tooltip = AllinOne:PreviewTip("your trial timer") .. previewNote,
+                getFunc = function() return TT.previewTrial end,
+                setFunc = function(val) TT:SetPreview("trial", val) end,
+            },
+            {
+                type       = "button",
+                name       = "Move / Scale",
+                buttonText = "Move / Scale",
+                tooltip    = "Moves and scales your timer for trials.\n\n" .. AllinOne:MoveTip(),
+                func       = function() TT:StartMove("trial") end,
+            },
+            {
+                type     = "checklist",
+                name     = "Show",
+                choices  = self.trialChoices,
+                default  = AllValues(self.trialChoices),
+                tooltip  = "What your trial timer shows:\n" .. ME:Bullets({
+                            "Time: how long the trial has been going",
+                            "Vitality: how many revives your group has left",
+                            "Deaths: how many times your group has died",
+                            "Score: your score so far",
+                            "Best Score: your best score for this trial",
+                        }) .. "\n\n" .. ME:TipGood("Default is all of them."),
+                disabled = TrialOff,
+                getFunc  = function() return ChecklistGet(TT.trialChoices, TRIAL_KEYS) end,
+                setFunc  = function(values) ChecklistSet(TRIAL_KEYS, values) end,
+            },
+            {
+                type     = "toggle",
+                name     = "Hide Game's Score",
+                preset   = "YES_NO",
+                default  = DEFAULTS.trialTimerHideGameScore,
+                tooltip  = "While your trial timer is showing, hides the game's own:\n" .. ME:Bullets({
+                            "Lives and score that pop up in the bottom left",
+                            "Score in your loot log",
+                        }) .. "\n\nYour timer already shows them.",
+                disabled = TrialOff,
+                getFunc  = function() return SV().trialTimerHideGameScore end,
+                setFunc  = function(val)
+                    SV().trialTimerHideGameScore = val
+                    TT:ApplyGameHiding()
+                end,
+            },
+            { type = "header", name = "Infinite Archive" },
+            {
+                type    = "toggle",
+                name    = "Enabled",
                 preset  = "YES_NO",
                 default = DEFAULTS.trialTimerArchive,
                 tooltip = "Shows your Infinite Archive run:\n" .. ME:Bullets({
@@ -746,74 +906,46 @@ function TT:SubmenuOption()
             {
                 type    = "toggle",
                 name    = "Preview",
-                tooltip = AllinOne:PreviewTip("your timer"),
-                getFunc = function() return TT.preview end,
-                setFunc = function(val) TT:SetPreview(val) end,
+                tooltip = AllinOne:PreviewTip("your Infinite Archive timer") .. previewNote,
+                getFunc = function() return TT.previewArchive end,
+                setFunc = function(val) TT:SetPreview("archive", val) end,
             },
             {
                 type       = "button",
-                name       = "Move / Scale Trial",
+                name       = "Move / Scale",
                 buttonText = "Move / Scale",
-                tooltip    = "Moves and scales your timer for trials.\n\n"
-                          .. AllinOne:MoveTip(),
-                func       = function() TT:StartMove("trial") end,
-            },
-            {
-                type       = "button",
-                name       = "Move / Scale Archive",
-                buttonText = "Move / Scale",
-                tooltip    = "Moves and scales your timer for the Infinite Archive, separately from your trial timer.\n\n"
-                          .. AllinOne:MoveTip(),
+                tooltip    = "Moves and scales your timer for the Infinite Archive, separately from your trial timer.\n\n" .. AllinOne:MoveTip(),
                 func       = function() TT:StartMove("archive") end,
             },
             {
                 type     = "checklist",
                 name     = "Show",
-                choices  = self.partChoices,
-                default  = { "time", "vitality", "score", "best", "deaths", "progress" },
-                tooltip  = "What your timer shows:\n" .. ME:Bullets({
-                            "Time: how long the trial or run has been going",
-                            "Vitality: how many revives your group has left",
+                choices  = self.archiveChoices,
+                default  = AllValues(self.archiveChoices),
+                tooltip  = "What your Infinite Archive timer shows:\n" .. ME:Bullets({
+                            "Time: how long the run has been going",
+                            "Revives: how many revives you have left",
+                            "Deaths: how many times you and your partner died",
                             "Score: your score so far",
-                            "Best Score: your best score for this trial",
-                            "Deaths: how many times you and your partner died this run (Infinite Archive only)",
-                            "Progress: your Arc, Cycle and Stage, and stages until the next boss (Infinite Archive only)",
-                        }),
-                disabled = IsOff,
-                getFunc  = function()
-                    local sv = SV()
-                    local values = {}
-                    for i = 1, #TT.partChoices do
-                        local value = TT.partChoices[i].value
-                        if sv[PART_KEYS[value]] then values[#values + 1] = value end
-                    end
-                    return values
-                end,
-                setFunc  = function(values)
-                    local sv = SV()
-                    local set = {}
-                    if type(values) == "table" then
-                        for i = 1, #values do set[values[i]] = true end
-                    end
-                    for value, key in pairs(PART_KEYS) do
-                        sv[key] = set[value] == true
-                    end
-                    TT:Render(true)
-                end,
+                            "Progress: your Arc, Cycle and Stage, and stages until the next boss",
+                        }) .. "\n\n" .. ME:TipGood("Default is all of them."),
+                disabled = ArchiveOff,
+                getFunc  = function() return ChecklistGet(TT.archiveChoices, ARCHIVE_KEYS) end,
+                setFunc  = function(values) ChecklistSet(ARCHIVE_KEYS, values) end,
             },
             {
                 type     = "toggle",
                 name     = "Hide Game's Score",
                 preset   = "YES_NO",
-                default  = DEFAULTS.trialTimerHideGameScore,
-                tooltip  = "While your timer is showing, hides the game's own:\n" .. ME:Bullets({
+                default  = DEFAULTS.trialTimerArchiveHideGameScore,
+                tooltip  = "While your Infinite Archive timer is showing, hides the game's own:\n" .. ME:Bullets({
                             "Lives and score that pop up in the bottom left",
                             "Score in your loot log",
                         }) .. "\n\nYour timer already shows them.",
-                disabled = IsOff,
-                getFunc  = function() return SV().trialTimerHideGameScore end,
+                disabled = ArchiveOff,
+                getFunc  = function() return SV().trialTimerArchiveHideGameScore end,
                 setFunc  = function(val)
-                    SV().trialTimerHideGameScore = val
+                    SV().trialTimerArchiveHideGameScore = val
                     TT:ApplyGameHiding()
                 end,
             },
@@ -824,85 +956,103 @@ function TT:SubmenuOption()
                 default  = DEFAULTS.trialTimerHideArchiveTracker,
                 tooltip  = "While your Infinite Archive timer is showing, hides the game's Infinite Archive section under your quest tracker.\n\n"
                         .. ME:Bullets({ "Your timer already shows your Arc, Cycle and Stage", "Your quests still show" }),
-                disabled = function() return not SV().trialTimerArchive end,
+                disabled = ArchiveOff,
                 getFunc  = function() return SV().trialTimerHideArchiveTracker end,
                 setFunc  = function(val)
                     SV().trialTimerHideArchiveTracker = val
                     TT:ApplyGameHiding()
                 end,
             },
+            { type = "header", name = "Appearance" },
+            ME:FontOption({
+                default  = DEFAULTS.trialTimerFont,
+                disabled = BothOff,
+                sample   = function()
+                    local r, g, b = TextColor()
+                    return SampleText(), SampleFont(), r, g, b
+                end,
+                getFunc  = function() return SV().trialTimerFont end,
+                setFunc  = function(val)
+                    SV().trialTimerFont = val
+                    TT:Render(true)
+                end,
+            }),
             {
-                type    = "submenu",
-                name    = "Appearance",
-                tooltip = "Changes how your timer looks:\n" .. ME:Bullets({ "Font", "Color", "Background" }),
-                options = {
-                    ME:FontOption({
-                        default = DEFAULTS.trialTimerFont,
-                        sample  = function()
-                            local r, g, b = TextColor()
-                            return SampleText(), SampleFont(), r, g, b
-                        end,
-                        getFunc = function() return SV().trialTimerFont end,
-                        setFunc = function(val)
-                            SV().trialTimerFont = val
-                            TT:Render(true)
-                        end,
-                    }),
-                    {
-                        type    = "colorpicker",
-                        name    = ME.RainbowText("Text Color"),
-                        default = DEFAULTS.trialTimerColor,
-                        tooltip = "The color of your timer's text.",
-                        sample  = function()
-                            local r, g, b = TextColor()
-                            return SampleText(), SampleFont(), r, g, b
-                        end,
-                        getFunc = function()
-                            local r, g, b = TextColor()
-                            return r, g, b, 1
-                        end,
-                        setFunc = function(r, g, b)
-                            SV().trialTimerColor = { r = r, g = g, b = b, a = 1 }
-                            TT:Render(true)
-                        end,
-                    },
-                    ME:BackgroundOption({
-                        default = DEFAULTS.trialTimerBackground,
-                        what    = "your timer",
-                        getFunc = function() return SV().trialTimerBackground end,
-                        setFunc = function(val)
-                            SV().trialTimerBackground = val
-                            TT:ApplyBox()
-                        end,
-                    }),
-                    ME:BackgroundOpacityOption({
-                        default  = DEFAULTS.trialTimerBackgroundOpacity,
-                        disabled = function() return not SV().trialTimerBackground end,
-                        getFunc  = function() return SV().trialTimerBackgroundOpacity end,
-                        setFunc  = function(val)
-                            SV().trialTimerBackgroundOpacity = val
-                            TT:ApplyBox()
-                        end,
-                    }),
-                },
+                type     = "colorpicker",
+                name     = ME.RainbowText("Text Color"),
+                default  = DEFAULTS.trialTimerColor,
+                tooltip  = "The color of your timer's text, for trials and the Infinite Archive.",
+                disabled = BothOff,
+                sample   = function()
+                    local r, g, b = TextColor()
+                    return SampleText(), SampleFont(), r, g, b
+                end,
+                getFunc  = function()
+                    local r, g, b = TextColor()
+                    return r, g, b, 1
+                end,
+                setFunc  = function(r, g, b)
+                    SV().trialTimerColor = { r = r, g = g, b = b, a = 1 }
+                    TT:Render(true)
+                end,
             },
+            ME:BackgroundOption({
+                default  = DEFAULTS.trialTimerBackground,
+                what     = "your timer",
+                disabled = BothOff,
+                getFunc  = function() return SV().trialTimerBackground end,
+                setFunc  = function(val)
+                    SV().trialTimerBackground = val
+                    TT:ApplyBox()
+                end,
+            }),
+            ME:BackgroundOpacityOption({
+                default  = DEFAULTS.trialTimerBackgroundOpacity,
+                disabled = function() return BothOff() or not SV().trialTimerBackground end,
+                getFunc  = function() return SV().trialTimerBackgroundOpacity end,
+                setFunc  = function(val)
+                    SV().trialTimerBackgroundOpacity = val
+                    TT:ApplyBox()
+                end,
+            }),
         },
     }
 end
 
 function TT:OnSettingsState(newState)
-    if newState == SCENE_HIDDEN and self.preview then
-        self:SetPreview(false)
+    if newState == SCENE_HIDDEN and IsPreviewing() then
+        self.previewArchive = false
+        self:SetPreview("trial", false)
     end
 end
 
 --------------------------------------------------
 -- Lifecycle
 --------------------------------------------------
+function TT:LeftAnchorLayout(t)
+    if type(t) ~= "table" or t.trialTimerLeftEdge == true then return end
+    t.trialTimerLeftEdge = true
+    if not self.label then return end
+    for _, isArchive in ipairs({ false, true }) do
+        local keys = LayoutKeys(isArchive)
+        if t[keys.x] ~= nil then
+            local size = tonumber(t[keys.size]) or DEFAULTS[keys.size]
+            local stretch = (tonumber(t[keys.stretch]) or 100) / 100
+            self.label:SetFont(string.format("%s|%d|soft-shadow-thick", t.trialTimerFont or DEFAULTS.trialTimerFont, size))
+            self.label:SetText(BuildText(isArchive and ARCHIVE.preview or PREVIEW, size))
+            local width = self.label:GetTextWidth() or 0
+            t[keys.x] = zo_round(t[keys.x] - width * stretch / 2)
+        end
+    end
+    self.label:SetText("")
+end
+
 function TT:Init()
     SplitLayout(ME.savedVariables)
     SplitLayout(type(ME.charVariables) == "table" and ME.charVariables.dungeonsCharSettings or nil)
     self:CreatePanel()
+    self:LeftAnchorLayout(ME.savedVariables)
+    self:LeftAnchorLayout(type(ME.charVariables) == "table" and ME.charVariables.dungeonsCharSettings or nil)
     self:RegisterScenes()
     self:Refresh()
 end
@@ -911,12 +1061,14 @@ function TT:OnPlayerActivated()
     run.final = false
     run.raidId = nil
     run.best = nil
+    SyncTrialRun()
     if InTrial() and HasRaidEnded() then Finish() end
     self:Refresh()
 end
 
 function TT:OnReset()
-    self.preview = false
+    self.previewTrial = false
+    self.previewArchive = false
     self:Refresh()
 end
 

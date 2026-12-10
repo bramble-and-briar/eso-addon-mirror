@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- The part of the alchemy and enchanting favorites that both stations share. On a
 -- creation screen, L3 saves the slotted mix or removes it when it is saved already,
 -- and QUINARY (the filter key, unused on these screens) opens the list of favorites.

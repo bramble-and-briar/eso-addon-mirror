@@ -8,7 +8,7 @@
 -- under, and whether start-up happened and how. If /pbca does not answer, the game is not running this
 -- add-on's files and no code in it can be at fault.
 local NAME = "PBsCombatAssistant"
-local EXPECTED = { "Boot", "strings", "Geometry", "MeruGeometry", "Core", "Puppet", "Ember", "Tiles", "Skills", "Watch", "Settings", "Main" }
+local EXPECTED = { "Boot", "strings", "Geometry", "MeruGeometry", "Core", "Puppet", "Ember", "Tiles", "Skills", "CcFace", "Watch", "Settings", "Main" }
 
 PBS_COMBAT_ASSISTANT_BOOT = {
 	name = NAME,

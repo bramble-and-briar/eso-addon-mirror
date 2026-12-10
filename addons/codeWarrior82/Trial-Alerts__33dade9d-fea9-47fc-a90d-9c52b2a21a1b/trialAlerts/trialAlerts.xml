@@ -22,7 +22,7 @@
         <!--this is the trial lead box-->
         <TopLevelControl name="trialTrackBox">
             <Dimensions x="440" y="100"/>
-            <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="500" offsetY="400"/>
+            <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="400" offsetY="400"/>
                 <Controls>
                     <Label name="$(parent)Notify1" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" horizontalAlignment="LEFT">
                         <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0"/>

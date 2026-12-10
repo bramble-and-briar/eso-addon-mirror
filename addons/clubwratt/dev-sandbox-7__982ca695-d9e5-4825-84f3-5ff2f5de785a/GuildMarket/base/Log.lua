@@ -21,7 +21,7 @@ local Log = {}
 Log.AREAS = {
   "error",    -- a throw caught by Guard
   "log",      -- the log's own: lines that went unwritten, an area not listed
-  "work",     -- what a job took where it took a second or more; a step that overran
+  "work",     -- what a job took where it took a second or more; the steps that overran, by job, as one goes
   "flow",     -- a flow that ended another way than done; a wait that timed out
   "mem",      -- the pool and the heap; work refused for want of room
   "reading",  -- how long from an ask to the first rows

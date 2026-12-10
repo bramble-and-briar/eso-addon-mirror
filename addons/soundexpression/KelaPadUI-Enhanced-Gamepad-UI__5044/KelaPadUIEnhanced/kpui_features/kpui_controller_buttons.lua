@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 local kpuiPS5ButtonMap = {}
 
 -- Xbox to PS5 redirect mappings

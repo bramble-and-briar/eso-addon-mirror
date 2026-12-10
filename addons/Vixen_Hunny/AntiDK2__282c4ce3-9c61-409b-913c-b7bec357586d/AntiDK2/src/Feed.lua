@@ -98,11 +98,36 @@ local function FamilyOf(abilityId, abilityName)
     return fam
 end
 
-local function StunSource(sourceName, sourceType)
-    -- the stun is often reported with you as the source; Trackers then
-    -- credits the last DK that hit you
-    if sourceType == COMBAT_UNIT_TYPE_PLAYER or ADK.IsPlayerName(sourceName) then return "" end
-    return ADK.CleanName(sourceName)
+-- Only effects OTHER players put on you count. Your own buffs (your own
+-- Standard, your own Petrify / Fossilize morph buffs), your pets', your
+-- companion's and your group's are ignored.
+local FRIENDLY = {
+    [COMBAT_UNIT_TYPE_PLAYER] = true,
+    [COMBAT_UNIT_TYPE_PLAYER_PET or -1] = true,
+    [COMBAT_UNIT_TYPE_PLAYER_COMPANION or -2] = true,
+    [COMBAT_UNIT_TYPE_GROUP or -3] = true,
+}
+-- The one exception: the game sometimes reports the crowd control itself
+-- (the stun / root landing on you) with you as the source. You can't stun
+-- yourself, so these results are kept and credited to the last DK that hit you.
+local CC_RESULT = {
+    [ACTION_RESULT_STUNNED] = true,
+    [ACTION_RESULT_ROOTED or -1] = true,
+    [ACTION_RESULT_KNOCKBACK or -1] = true,
+    [ACTION_RESULT_LEVITATED or -1] = true,
+}
+
+local function IsFromOthers(sourceType, sourceName)
+    if FRIENDLY[sourceType] then return false end
+    if ADK.IsPlayerName(sourceName) then return false end
+    return true
+end
+
+--- name to credit, "" = credit the last DK that hit you, nil = ignore
+local function StunSource(sourceName, sourceType, result)
+    if IsFromOthers(sourceType, sourceName) then return ADK.CleanName(sourceName) end
+    if CC_RESULT[result] and sourceType == COMBAT_UNIT_TYPE_PLAYER then return "" end
+    return nil
 end
 
 -- /antidk debug: print matched stun events, and any unmatched hard CC on you,
@@ -121,13 +146,17 @@ local function OnStunCombat(_, result, _, abilityName, _, _, sourceName, sourceT
             fam and ADK.Colorize(ADK.COLORS.GOOD, "match " .. fam) or ADK.Colorize(ADK.COLORS.WARN, "unmatched CC"),
             abilityId, tostring(abilityName), result, tostring(sourceName)))
     end
-    if fam then T.OnDangerFamily(fam, abilityId, StunSource(sourceName, sourceType)) end
+    if not fam then return end
+    local src = StunSource(sourceName, sourceType, result)
+    if src == nil then return end            -- your own / your group's effect
+    T.OnDangerFamily(fam, abilityId, src)
 end
 
 -- the stun as a debuff on you, in case no combat event names it
-local function OnStunEffect(_, changeType, _, effectName, _, _, _, _, _, _, _, _, _, _, _, abilityId, sourceType)
+local function OnStunEffect(_, changeType, _, effectName, _, _, _, _, _, buffType, _, _, _, _, _, abilityId, sourceType)
     if changeType ~= EFFECT_RESULT_GAINED then return end
-    if sourceType == COMBAT_UNIT_TYPE_PLAYER then return end   -- your own buffs
+    if buffType ~= BUFF_EFFECT_TYPE_DEBUFF then return end       -- buffs are never a threat
+    if FRIENDLY[sourceType] then return end                       -- yours / your group's
     local fam = FamilyOf(abilityId, effectName)
     if fam then T.OnDangerFamily(fam, abilityId, "") end
 end
@@ -204,6 +233,7 @@ function Feed.EnsureLogging()
 end
 
 local function OnCombatState(_, inCombat)
+    ADK.UI.Kit.SetInCombat(inCombat)
     if inCombat then
         Feed.EnsureLogging()
     else
@@ -213,6 +243,8 @@ end
 
 function Feed.Init()
     RegisterStunWatch()   -- works with or without LibFights
+    ADK.UI.Kit.SetInCombat(IsUnitInCombat("player"))
+    EVENT_MANAGER:RegisterForEvent(ADK.name .. "_CombatState", EVENT_PLAYER_COMBAT_STATE, ADK.Guard("Combat state", OnCombatState))
     -- write buffered history before a reload / logout / zone change
     EVENT_MANAGER:RegisterForEvent(ADK.name .. "_Deactivated", EVENT_PLAYER_DEACTIVATED, ADK.Guard("History", T.FlushHistory))
     if not Feed.HasLibFights() then
@@ -230,7 +262,6 @@ function Feed.Init()
     LF.RegisterCallback(EV.LOGGING_STOPPED, ADK.Guard("Logging", OnLoggingChanged))
 
     RegisterTargetEffects()
-    EVENT_MANAGER:RegisterForEvent(ADK.name .. "_CombatState", EVENT_PLAYER_COMBAT_STATE, ADK.Guard("Combat state", OnCombatState))
     -- Fallback reset: LibFights only reports deaths inside a fight
     EVENT_MANAGER:RegisterForEvent(ADK.name .. "_Dead", EVENT_PLAYER_DEAD, ADK.Guard("Death", function()
         if not Feed.CurrentFight() then T.OnPlayerDeath(nil) end

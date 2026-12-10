@@ -1,0 +1,14 @@
+## Title: Instant Add-On Browser
+## Author: clubwratt
+## Version: 1.0.0
+## AddOnVersion: 10000
+## APIVersion: 101051 101052
+## Description: Browse All Add-Ons opens at once instead of first loading every add-on. Installed Add-Ons then loads right away, with the right list.
+## DevId: 40451140-7f6d-486b-8ea0-143c162e2fd2
+## ProdId: 40451140-7f6d-486b-8ea0-143c162e2fd2
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+InstantAddOnBrowser.lua
+InstantAddOnBrowserOpeningSearchActions.lua
+Main.lua

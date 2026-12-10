@@ -1,0 +1,9 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="JH UI - BindAll">
+            <Action name="JHUI_BINDALL">
+                <Down>if JHUI_BindAll then JHUI_BindAll.BindAllUnknown() end</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

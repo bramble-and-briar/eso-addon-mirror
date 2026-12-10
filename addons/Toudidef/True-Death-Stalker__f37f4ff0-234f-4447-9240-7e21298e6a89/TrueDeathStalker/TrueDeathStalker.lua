@@ -600,14 +600,15 @@ local function SetActiveThreatVisible(visible)
         gaugeWindow:SetAlpha(1)
     end
 
+    -- Mise à jour du cache avant SetHidden pour que le hook OnShow lise l'état à jour
     if uiCache.pentagonVisible ~= showPentagon then
-        pentagonWindow:SetHidden(not showPentagon)
         uiCache.pentagonVisible = showPentagon
+        pentagonWindow:SetHidden(not showPentagon)
     end
 
     if uiCache.gaugeVisible ~= showGauge then
-        gaugeWindow:SetHidden(not showGauge)
         uiCache.gaugeVisible = showGauge
+        gaugeWindow:SetHidden(not showGauge)
     end
 end
 
@@ -630,8 +631,8 @@ local function RefreshDisplay()
     if not IsGamepadOnlyActive() then
         SetActiveThreatVisible(false)
         if negateWindow and uiCache.negateVisible then
-            negateWindow:SetHidden(true)
             uiCache.negateVisible = false
+            negateWindow:SetHidden(true)
         end
         return
     end
@@ -647,8 +648,8 @@ local function RefreshDisplay()
             negateWindow:SetAlpha(1)
         end
         if uiCache.negateVisible ~= showNegate then
-            negateWindow:SetHidden(not showNegate)
             uiCache.negateVisible = showNegate
+            negateWindow:SetHidden(not showNegate)
         end
     end
 
@@ -816,9 +817,10 @@ local function OnCombatEvent(
     local nowMs = GetGameTimeMilliseconds()
 
     if DAMAGE_RESULTS[result] then
+        -- On ignore uniquement ses propres dégâts/familiers et les mannequins
+        -- (COMBAT_UNIT_TYPE_GROUP est conservé pour permettre les duels contre un membre du groupe)
         if sourceType == COMBAT_UNIT_TYPE_PLAYER
             or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET
-            or sourceType == COMBAT_UNIT_TYPE_GROUP
             or sourceType == COMBAT_UNIT_TYPE_TARGET_DUMMY
         then
             return

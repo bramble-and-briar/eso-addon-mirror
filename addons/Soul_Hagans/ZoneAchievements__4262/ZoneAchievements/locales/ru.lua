@@ -1,8 +1,7 @@
 -- locales/ru.lua
-if GetCVar("language.2") ~= "ru" then return end
-
 ZoneAchievements = ZoneAchievements or {}
-ZoneAchievements.L = ZoneAchievements.L or {}
+local ZA = ZoneAchievements
+ZA.L = ZA.L or {}
 
 local ruStrings = {
     lockedZone = "Заблокированная зона",
@@ -63,7 +62,7 @@ local ruStrings = {
 }
 
 for k, v in pairs(ruStrings) do
-    ZoneAchievements.L[k] = v
+    ZA.L[k] = v
 end
 
 ZO_CreateStringId("SI_BINDING_NAME_TOGGLE_ZONEACH_WINDOW", "Открыть/закрыть окно ZoneAchievements")

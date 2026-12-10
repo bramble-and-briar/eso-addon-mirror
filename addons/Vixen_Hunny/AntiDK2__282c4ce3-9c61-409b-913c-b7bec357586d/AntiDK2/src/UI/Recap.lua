@@ -25,7 +25,7 @@ local LINE_H  = 24
 local TOP_H   = 82
 local HOLD_MS = 7000
 
-local win, card, killer, summary, rule, bar
+local win, card, killer, summary, rule, bar, capLbl
 local lines = {}
 local shownAt = 0
 
@@ -45,6 +45,7 @@ end
 --- e: Trackers enemy entry; recap: LibFights death recap rows (may be nil)
 function M.Show(e, recap)
     if not card then return end
+    Kit.Hold("recap", HOLD_MS + 500)     -- you are out of combat once dead
     killer:SetText(e.name)
     local top = ADK.Trackers.TopAbility(e)
     local parts = { ADK.Short(e.damage), e.hits .. (e.hits == 1 and " hit" or " hits") }
@@ -85,6 +86,10 @@ function M.Show(e, recap)
     Kit.Ticker("recap", Tick)
 end
 
+function M.ApplyText()
+    if capLbl then capLbl:SetText(ADK.Text("textKilledBy")) end
+end
+
 function M.Test()
     ADK.Trackers.InjectTestData()
     local IDS = ADK.IDS
@@ -104,7 +109,8 @@ function M.Init()
 
     local cap = Kit.Label(card, 11, "bold", C.DANGER)
     cap:SetAnchor(TOPLEFT, card, TOPLEFT, PAD, PAD)
-    cap:SetText("KILLED BY")
+    cap:SetText(ADK.Text("textKilledBy"))
+    capLbl = cap
 
     killer = Kit.Label(card, 22, "display", C.TEXT)
     killer:SetAnchor(TOPLEFT, cap, BOTTOMLEFT, 0, 2)

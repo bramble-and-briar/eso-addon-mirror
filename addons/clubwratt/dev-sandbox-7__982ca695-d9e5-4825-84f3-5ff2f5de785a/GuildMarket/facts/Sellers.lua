@@ -12,7 +12,7 @@
 --   Sellers.Append(trader, seller)  gives the seller the trader's next place: the caller, who has read the
 --                                   trader's sellers, counts the places and keeps under 8,099
 --   Sellers.Drop(trader)            a trader no longer read loses its sellers' places (the names stay)
---   Sellers.Store()                 the Runs store, for upkeep's merges
+--   Sellers.Store()                 the Runs store, for the tests' merges (upkeep takes it from Saved.Stores)
 --
 -- What is saved in the world:
 --   sellers        `TextBlocks`: the names; a seller's number is its place there

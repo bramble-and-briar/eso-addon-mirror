@@ -1,5 +1,5 @@
-local hud = GeurtsWoodlandHUD
-local trace = GeurtsESOBeastLog.For("HUD", "QuestTracker")
+local hud = GeurtsESOBeast.hud
+local trace = GeurtsESOBeast.log.For("HUD", "QuestTracker")
 hud.questTracker = {}
 local tracker = hud.questTracker
 local NAME = "GeurtsWoodlandHUDQuestTracker"
@@ -146,7 +146,7 @@ function tracker:SyncAcceptedPins(quests, enabled, global, rebuildVisible)
     end
     self.hiddenQuests = applied
     self.rebuiltAll, self.rebuiltQuest = false, {}
-    if restored and COMPASS and COMPASS.PerformFullAreaQuestUpdate then
+    if restored then
         local refreshing = COMPASS.refreshingJournalIndex
         COMPASS.refreshingJournalIndex = true
         COMPASS:PerformFullAreaQuestUpdate()
@@ -186,7 +186,8 @@ function tracker:SyncCompassOffers(hide)
 end
 
 function tracker.UsesFixedQuestReticles()
-    return GeurtsESOBeastQuestMarkers and GeurtsESOBeastQuestMarkers.usesFixedReticles
+    local markers = GeurtsESOBeast.minimap and GeurtsESOBeast.minimap.questMarkers or GeurtsESOBeastQuestMarkers
+    return markers and markers.usesFixedReticles
 end
 
 function tracker:GetQuestMarkerColor(quest, pinType)
@@ -366,7 +367,6 @@ function tracker:FinishResize(save)
     if save then self:UpdateResize() end
     self.resizeDrag = nil
     EVENT_MANAGER:UnregisterForUpdate(RESIZE_UPDATE)
-    EVENT_MANAGER:UnregisterForEvent(RESIZE_UPDATE, EVENT_GLOBAL_MOUSE_UP)
     if save and (drag.width ~= drag.startWidth or drag.height ~= drag.startHeight) then
         self.settings.questTrackerDimensions = {width = drag.width, height = drag.height}
         self.settings.questTrackerPosition = drag.position
@@ -411,9 +411,6 @@ function tracker:StartResize(horizontal, vertical)
     }
     self:HideQuestTooltip()
     EVENT_MANAGER:RegisterForUpdate(RESIZE_UPDATE, 16, function() self:UpdateResize() end)
-    EVENT_MANAGER:RegisterForEvent(RESIZE_UPDATE, EVENT_GLOBAL_MOUSE_UP, function(_, button)
-        if button == MOUSE_BUTTON_INDEX_LEFT then self:FinishResize(true) end
-    end)
 end
 
 function tracker:CreateResizeGrip(point, horizontal, vertical)
@@ -476,6 +473,21 @@ function tracker:HideQuestTooltip()
     self.questTooltip, self.tooltipRow = nil, nil
 end
 
+function tracker:ShowQuestTooltipAt(index, owner, point, offsetX, offsetY, relativePoint, ending, showProgress, allowJournalFallback)
+    local tooltip = getCalamathTooltip and getCalamathTooltip()
+    if tooltip and tooltip.ShowQuestTooltip and tooltip.GetOwner and tooltip.HideQuestTooltip then
+        tooltip:ShowQuestTooltip(index, owner, point, offsetX, offsetY, relativePoint)
+        return tooltip
+    end
+    if allowJournalFallback == false then return end
+    tooltip = InformationTooltip
+    if tooltip then
+        InitializeTooltip(tooltip, owner, point, offsetX, offsetY, relativePoint)
+        ShowJournalTooltip(tooltip, index, ending, showProgress)
+    end
+    return tooltip
+end
+
 function tracker:ShowQuestTooltip(row)
     local index = row.quest and FindQuest(row.quest.id)
     if not index then
@@ -484,17 +496,9 @@ function tracker:ShowQuestTooltip(row)
     end
 
     local point, offsetX, relativePoint = QuestTooltipAnchor(self.panel)
-    local tooltip = getCalamathTooltip and getCalamathTooltip()
-    if tooltip and tooltip.ShowQuestTooltip and tooltip.GetOwner and tooltip.HideQuestTooltip then
-        tooltip:ShowQuestTooltip(index, self.panel, point, offsetX, 0, relativePoint)
-    elseif InformationTooltip then
-        tooltip = InformationTooltip
-        InitializeTooltip(tooltip, self.panel, point, offsetX, 0, relativePoint)
-        ShowJournalTooltip(tooltip, index, row.quest.ending, self.settings.showQuestObjectiveProgress)
-    else
-        return
-    end
-    self.questTooltip, self.tooltipRow = tooltip, row
+    local tooltip = self:ShowQuestTooltipAt(index, self.panel, point, offsetX, 0, relativePoint,
+        row.quest.ending, self.settings.showQuestObjectiveProgress)
+    if tooltip then self.questTooltip, self.tooltipRow = tooltip, row end
 end
 
 function tracker:OpenQuestJournal(quest)
@@ -576,10 +580,16 @@ local function ReadVisibleQuests(quests, view, sortOrder)
     return visible
 end
 
-local function ReadLayout(settings)
-    local layout = { actionCount = 0 }
-    for _, action in ipairs(ROW_ACTIONS) do
-        if settings[action.setting] then layout.actionCount = layout.actionCount + 1 end
+local function ReadLayout(settings, showButtons)
+    local layout = {
+        showButtons = showButtons,
+        showTravel = showButtons and settings.showQuestTravelButton,
+        actionCount = 0,
+    }
+    if showButtons then
+        for _, action in ipairs(ROW_ACTIONS) do
+            if settings[action.setting] then layout.actionCount = layout.actionCount + 1 end
+        end
     end
     layout.objectiveLines = settings.showQuestObjectives and settings.questObjectiveLines or 0
     layout.detailsHeight = TITLE_HEIGHT + (settings.showQuestLocation and LOCATION_HEIGHT or 0)
@@ -587,7 +597,7 @@ local function ReadLayout(settings)
     layout.buttonTop = layout.detailsHeight + 1
     local bodyHeight = layout.detailsHeight + (layout.actionCount > 0 and ROW_BUTTON_HEIGHT + 1 or 0)
     layout.travelTop = bodyHeight + 5
-    if settings.showQuestTravelButton then bodyHeight = layout.travelTop + ROW_BUTTON_HEIGHT end
+    if layout.showTravel then bodyHeight = layout.travelTop + ROW_BUTTON_HEIGHT end
     layout.rowHeight = bodyHeight + 13
     return layout
 end
@@ -613,6 +623,10 @@ function tracker:DockTo(anchor, width, height, expanded, gap)
     self.expandLabel:SetText(expanded and "Expanded" or "Expand")
     self.panel:SetClampedToScreen(not anchor)
     self:Anchor()
+    self:Relayout()
+end
+
+function tracker:Relayout()
     if self.hasCharacter and self.quests then self:Render(self.quests, self.renderVisible, self.filterWorldMap) end
 end
 
@@ -636,7 +650,7 @@ function tracker:LayoutRow(row, index, layout, location)
     local buttonWidth = (width - math.max(0, layout.actionCount - 1) * ROW_BUTTON_GAP) / math.max(1, layout.actionCount)
     for _, action in ipairs(ROW_ACTIONS) do
         local button = row[action.control]
-        local shown = settings[action.setting]
+        local shown = layout.showButtons and settings[action.setting]
         button:SetHidden(not shown)
         if shown then
             button:SetWidth(buttonWidth)
@@ -644,7 +658,7 @@ function tracker:LayoutRow(row, index, layout, location)
             buttonIndex = buttonIndex + 1
         end
     end
-    row.travel:SetHidden(not settings.showQuestTravelButton)
+    row.travel:SetHidden(not layout.showTravel)
     style.Anchor(row.travel, TOPLEFT, row.control, 0, layout.travelTop)
     style.Anchor(row.divider, TOPLEFT, row.control, 0, layout.rowHeight - 6)
 end
@@ -721,10 +735,13 @@ function tracker:Render(quests, visible, global)
     visible = visible and not (showEmpty and settings.hideEmptyQuestTracker and not self.dock)
     if self.resizeDrag and not visible then self:FinishResize(false) end
 
-    local layout = ReadLayout(settings)
-    local markerToggle, viewToggle = settings.showQuestMarkerFilterButton, settings.showQuestViewButton
-    local simpleFooter = FooterHeight(markerToggle, viewToggle, false, self.dock)
-    local pagedFooter = FooterHeight(markerToggle, viewToggle, true, self.dock)
+    local showButtons = IsGameCameraUIModeActive()
+    local layout = ReadLayout(settings, showButtons)
+    local markerToggle = showButtons and settings.showQuestMarkerFilterButton
+    local viewToggle = showButtons and settings.showQuestViewButton
+    local showExpand = showButtons and self.dock
+    local simpleFooter = FooterHeight(markerToggle, viewToggle, false, showExpand)
+    local pagedFooter = FooterHeight(markerToggle, viewToggle, true, showExpand)
     local minimumContentHeight = showEmpty and EMPTY_HEIGHT or layout.rowHeight
     self.minimumHeight = 2 * INSET + minimumContentHeight + (questCount > 1 and pagedFooter or simpleFooter)
     local dockWidth = self.dockWidth
@@ -741,7 +758,7 @@ function tracker:Render(quests, visible, global)
         or dimensions and math.max(self.minimumHeight, math.min(dimensions.height, maximumHeight))
     local availableHeight = (height or maximumHeight) - 2 * INSET
     local pageLimit = settings.questTrackerPageLimit
-    if pageLimit == 0 then pageLimit = dimensions and math.max(1, questCount) or DEFAULT_PAGE_SIZE end
+    if pageLimit == 0 then pageLimit = height and math.max(1, questCount) or DEFAULT_PAGE_SIZE end
     local pageSize = math.max(1, math.min(pageLimit, math.floor((availableHeight - simpleFooter) / layout.rowHeight)))
     if pageSize < questCount then
         pageSize = math.max(1, math.min(pageLimit, math.floor((availableHeight - pagedFooter) / layout.rowHeight)))
@@ -771,7 +788,7 @@ function tracker:Render(quests, visible, global)
     self.layoutView, self.layoutSort = view, settings.questTrackerSort
     self.page, self.pageSize = math.min(self.page, pages), pageSize
     local first = (self.page - 1) * pageSize
-    self.pageQuestId = self.page > 1 and (anchorIndex and anchorId or quests[first + 1].id) or nil
+    self.pageQuestId = anchorIndex and anchorId or (self.page > 1 and quests[first + 1].id or nil)
     local count = math.min(pageSize, questCount - first)
 
     for index = #self.rows + 1, count do self.rows[index] = self:CreateRow() end
@@ -787,16 +804,16 @@ function tracker:Render(quests, visible, global)
             row.location:SetText(location)
             row.location:SetHidden(location == "")
             if settings.showQuestObjectives then row.objective:SetText(ReadObjective(quest, settings.showQuestObjectiveProgress)) end
-            if settings.showQuestTrackButton then
+            if showButtons and settings.showQuestTrackButton then
                 row.trackLabel:SetText(quest.tracked and "Untrack" or "Track")
                 row.track:SetEnabled(quest.tracked or CanTrack(TRACK_TYPE_QUEST, quest.index))
             end
-            if settings.showQuestPinsButton then
+            if showButtons and settings.showQuestPinsButton then
                 local keepOnCompass = KeepOnCompass(quest)
                 row.pinsLabel:SetText(keepOnCompass and "Shown" or (self:ShouldHide(quest, global) and "Show" or "Hide"))
                 row.pins:SetEnabled(not keepOnCompass)
             end
-            if settings.showQuestAbandonButton then row.abandon:SetEnabled(CanAbandonJournalQuest(quest.index)) end
+            if showButtons and settings.showQuestAbandonButton then row.abandon:SetEnabled(CanAbandonJournalQuest(quest.index)) end
         end
     end
 
@@ -917,6 +934,9 @@ function tracker:QueueRefresh()
 end
 
 function tracker:RegisterEvents()
+    EVENT_MANAGER:RegisterForEvent(RESIZE_UPDATE, EVENT_GLOBAL_MOUSE_UP, function(_, button)
+        if button == MOUSE_BUTTON_INDEX_LEFT then self:FinishResize(true) end
+    end)
     for _, event in ipairs({EVENT_PLAYER_ACTIVATED, EVENT_QUEST_ADDED, EVENT_QUEST_ADVANCED, EVENT_QUEST_LIST_UPDATED,
             EVENT_QUEST_CONDITION_COUNTER_CHANGED, EVENT_QUEST_CONDITION_OVERRIDE_TEXT_CHANGED,
             EVENT_QUEST_OPTIONAL_STEP_ADVANCED, EVENT_TRACKING_UPDATE}) do

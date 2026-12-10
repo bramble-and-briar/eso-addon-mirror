@@ -41,15 +41,73 @@ function CoopTracker:HasActiveCoopSession(quest)
     return HasNonDetachedPartners(q) or IsActivePartnerCopy(q)
 end
 
+function CoopTracker:ClearOutOfRangeState()
+    self._outOfRangeSince = {}
+    self._outOfRangeLabels = {}
+    if Addon.Announcements and Addon.Announcements.HideCoopTetherCountdown then
+        Addon.Announcements:HideCoopTetherCountdown()
+    end
+end
+
+function CoopTracker:GetRemainingGraceSeconds()
+    if type(self._outOfRangeSince) ~= "table" then
+        return nil, nil
+    end
+    local coopCfg = Addon.Constants.COOP or {}
+    local graceSeconds = coopCfg.GRACE_SECONDS or 15
+    local now = GetTimeStamp() or 0
+    local minRemaining, minKey
+    for trackKey, since in pairs(self._outOfRangeSince) do
+        local remaining = math.max(0, math.ceil(graceSeconds - (now - since)))
+        if minRemaining == nil or remaining < minRemaining or (remaining == minRemaining and trackKey < minKey) then
+            minRemaining = remaining
+            minKey = trackKey
+        end
+    end
+    if minKey == nil then
+        return nil, nil
+    end
+    local label = (self._outOfRangeLabels and self._outOfRangeLabels[minKey]) or minKey
+    return minRemaining, label
+end
+
+function CoopTracker:RefreshCountdownUi(now, graceSeconds)
+    if type(self._outOfRangeSince) ~= "table" then
+        if Addon.Announcements and Addon.Announcements.HideCoopTetherCountdown then
+            Addon.Announcements:HideCoopTetherCountdown()
+        end
+        return
+    end
+    local minRemaining, minKey
+    for trackKey, since in pairs(self._outOfRangeSince) do
+        local remaining = math.max(1, math.ceil(graceSeconds - (now - since)))
+        if minRemaining == nil or remaining < minRemaining or (remaining == minRemaining and trackKey < minKey) then
+            minRemaining = remaining
+            minKey = trackKey
+        end
+    end
+    if minKey ~= nil then
+        local label = (self._outOfRangeLabels and self._outOfRangeLabels[minKey]) or minKey
+        if Addon.Announcements and Addon.Announcements.ShowCoopTetherCountdown then
+            Addon.Announcements:ShowCoopTetherCountdown(label, minRemaining)
+        end
+    elseif Addon.Announcements and Addon.Announcements.HideCoopTetherCountdown then
+        Addon.Announcements:HideCoopTetherCountdown()
+    end
+end
+
 function CoopTracker:Initialize()
-    if self.isInitialized then return end
+    self:ClearOutOfRangeState()
+    if self.isInitialized then
+        self:UpdatePollingState()
+        return
+    end
     self._isPolling = false
     self._trackedQuestId = nil
-    self._outOfRangeSince = {}
 
     Addon.QuestRepository:RegisterListener(function(eventType, payload)
         if eventType == "QUEST_RESET" and type(payload) == "table" and self._trackedQuestId == payload.id then
-            self._outOfRangeSince = {}
+            self:ClearOutOfRangeState()
         end
         self:UpdatePollingState()
     end)
@@ -88,7 +146,7 @@ function CoopTracker:UpdatePollingState()
     local activeId = activeQuest and activeQuest.id or nil
     if self._trackedQuestId ~= activeId then
         self._trackedQuestId = activeId
-        self._outOfRangeSince = {}
+        self:ClearOutOfRangeState()
     end
 
     if shouldPoll and not self._isPolling then
@@ -98,10 +156,12 @@ function CoopTracker:UpdatePollingState()
             self:OnUpdateTick()
         end)
         self._isPolling = true
-    elseif not shouldPoll and self._isPolling then
-        EVENT_MANAGER:UnregisterForUpdate(UPDATE_NAME)
-        self._isPolling = false
-        self._outOfRangeSince = {}
+    elseif not shouldPoll then
+        if self._isPolling then
+            EVENT_MANAGER:UnregisterForUpdate(UPDATE_NAME)
+            self._isPolling = false
+        end
+        self:ClearOutOfRangeState()
     end
 end
 
@@ -139,6 +199,40 @@ function CoopTracker:IsUnitWithinTether(unitTag, pZone, pX, pZ, maxDistSq)
     return true, uZone, uX, uY or 0, uZ
 end
 
+local function ResolvePartnerLabel(partnerEntry)
+    if type(partnerEntry.characterName) == "string" and partnerEntry.characterName ~= "" then
+        return partnerEntry.characterName
+    end
+    return partnerEntry.accountName or "?"
+end
+
+local function ResolveHostLabel(quest)
+    if type(quest.sharedByCharacterName) == "string" and quest.sharedByCharacterName ~= "" then
+        return quest.sharedByCharacterName
+    end
+    return quest.sharedByAccount or "?"
+end
+
+local function SyncPartnerEncounter(quest, partnerEntry, unitTag)
+    local cleanChar = Addon.QuestRepository:NormalizeCharacterName(GetUnitName(unitTag))
+    local firstEncounter = Addon.QuestRepository:MarkCoopPartnerEncountered(quest.id, partnerEntry.accountName, cleanChar)
+    local label = ResolvePartnerLabel(partnerEntry)
+    if firstEncounter and Addon.Announcements and Addon.Announcements.ShowAlert then
+        Addon.Announcements:ShowAlert(Addon.Locale:Get("ALERT_COOP_LINK_ACTIVE", label), false)
+    end
+    return label
+end
+
+local function SyncHostEncounter(quest, hostTag)
+    local cleanChar = Addon.QuestRepository:NormalizeCharacterName(GetUnitName(hostTag))
+    local firstEncounter = Addon.QuestRepository:MarkCoopCopyEncountered(quest.id, cleanChar)
+    local hostLabel = ResolveHostLabel(quest)
+    if firstEncounter and Addon.Announcements and Addon.Announcements.ShowAlert then
+        Addon.Announcements:ShowAlert(Addon.Locale:Get("ALERT_COOP_LINK_ACTIVE", hostLabel), false)
+    end
+    return hostLabel
+end
+
 function CoopTracker:GetInRangeCoopPositions(quest)
     local q = quest or Addon.QuestRepository:GetActiveQuest()
     if not self:HasActiveCoopSession(q) or not IsUnitGrouped("player") then
@@ -164,6 +258,7 @@ function CoopTracker:GetInRangeCoopPositions(quest)
                 if unitTag and IsUnitOnline(unitTag) then
                     local ok, uZone, uX, uY, uZ = self:IsUnitWithinTether(unitTag, pZone, pX, pZ, maxDistSq)
                     if ok then
+                        SyncPartnerEncounter(q, p, unitTag)
                         table.insert(positions, {
                             unitTag = unitTag,
                             zoneId = uZone,
@@ -179,11 +274,15 @@ function CoopTracker:GetInRangeCoopPositions(quest)
         local hostKey = q.sharedByAccount:lower()
         local hostTag = lookup[hostKey]
         if hostTag and IsUnitOnline(hostTag) then
-            local hostOk = self:IsUnitWithinTether(hostTag, pZone, pX, pZ, maxDistSq)
+            local hostOk, hZone, hX, _, hZ = self:IsUnitWithinTether(hostTag, pZone, pX, pZ, maxDistSq)
             if hostOk then
+                SyncHostEncounter(q, hostTag)
                 for _, unitTag in pairs(lookup) do
                     if IsUnitOnline(unitTag) then
                         local ok, uZone, uX, uY, uZ = self:IsUnitWithinTether(unitTag, pZone, pX, pZ, maxDistSq)
+                        if not ok and hZone and hX and hZ then
+                            ok, uZone, uX, uY, uZ = self:IsUnitWithinTether(unitTag, hZone, hX, hZ, maxDistSq)
+                        end
                         if ok then
                             table.insert(positions, {
                                 unitTag = unitTag,
@@ -208,6 +307,8 @@ function CoopTracker:HasInRangeCoopMember(quest)
 end
 
 local function CheckTetherDeadline(tracker, activeQuest, trackKey, displayLabel, now, graceSeconds)
+    tracker._outOfRangeLabels = tracker._outOfRangeLabels or {}
+    tracker._outOfRangeLabels[trackKey] = displayLabel
     local since = tracker._outOfRangeSince[trackKey]
     if not since then
         tracker._outOfRangeSince[trackKey] = now
@@ -220,7 +321,7 @@ local function CheckTetherDeadline(tracker, activeQuest, trackKey, displayLabel,
         return false
     end
     if (now - since) >= graceSeconds then
-        tracker._outOfRangeSince = {}
+        tracker:ClearOutOfRangeState()
         local failReason = Addon.Locale:Get("ALERT_QUEST_FAILED_COOP_DISTANCE", displayLabel)
         Addon.QuestLifecycle:FinalizeFailedQuest(Addon.QuestRepository, activeQuest)
         if Addon.Announcements and Addon.Announcements.AnnounceQuestFailed then
@@ -240,7 +341,7 @@ function CoopTracker:OnUpdateTick()
 
     if self._trackedQuestId ~= activeQuest.id then
         self._trackedQuestId = activeQuest.id
-        self._outOfRangeSince = {}
+        self:ClearOutOfRangeState()
     end
 
     local coopCfg = Addon.Constants.COOP or {}
@@ -255,48 +356,71 @@ function CoopTracker:OnUpdateTick()
         for _, p in ipairs(activeQuest.coopPartners) do
             if type(p) == "table" and p.detached ~= true then
                 local accKey = (p.accountName or ""):lower()
-                local label = (type(p.characterName) == "string" and p.characterName ~= "")
-                    and p.characterName
-                    or (p.accountName or "?")
                 local unitTag = lookup[accKey]
-                if not unitTag or not IsUnitOnline(unitTag) then
-                    self._outOfRangeSince[accKey] = nil
-                    if Addon.QuestRepository:DetachCoopPartner(activeQuest.id, p.accountName)
-                        and Addon.Announcements and Addon.Announcements.ShowAlert then
-                        Addon.Announcements:ShowAlert(Addon.Locale:Get("ALERT_COOP_PARTNER_DETACHED", label), false)
+                local isOnlineInGroup = (unitTag ~= nil) and IsUnitOnline(unitTag)
+                local inRange = isOnlineInGroup and self:IsUnitWithinTether(unitTag, pZone, pX, pZ, maxDistSq)
+
+                if p.encountered ~= true then
+                    if inRange then
+                        SyncPartnerEncounter(activeQuest, p, unitTag)
+                        self._outOfRangeSince[accKey] = nil
+                        self._outOfRangeLabels[accKey] = nil
                     end
-                elseif self:IsUnitWithinTether(unitTag, pZone, pX, pZ, maxDistSq) then
-                    self._outOfRangeSince[accKey] = nil
                 else
-                    if CheckTetherDeadline(self, activeQuest, accKey, label, now, graceSeconds) then
-                        self:UpdatePollingState()
-                        return true
+                    local label = isOnlineInGroup and SyncPartnerEncounter(activeQuest, p, unitTag) or ResolvePartnerLabel(p)
+                    if not isOnlineInGroup then
+                        self._outOfRangeSince[accKey] = nil
+                        self._outOfRangeLabels[accKey] = nil
+                        if Addon.QuestRepository:DetachCoopPartner(activeQuest.id, p.accountName)
+                            and Addon.Announcements and Addon.Announcements.ShowAlert then
+                            Addon.Announcements:ShowAlert(Addon.Locale:Get("ALERT_COOP_PARTNER_DETACHED", label), false)
+                        end
+                    elseif inRange then
+                        self._outOfRangeSince[accKey] = nil
+                        self._outOfRangeLabels[accKey] = nil
+                    else
+                        if CheckTetherDeadline(self, activeQuest, accKey, label, now, graceSeconds) then
+                            self:UpdatePollingState()
+                            return true
+                        end
                     end
                 end
             end
         end
     elseif IsActivePartnerCopy(activeQuest) then
         local hostKey = activeQuest.sharedByAccount:lower()
-        local hostLabel = (type(activeQuest.sharedByCharacterName) == "string" and activeQuest.sharedByCharacterName ~= "")
-            and activeQuest.sharedByCharacterName
-            or activeQuest.sharedByAccount
         local hostTag = lookup[hostKey]
-        if not hostTag or not IsUnitOnline(hostTag) then
-            self._outOfRangeSince[hostKey] = nil
-            if Addon.QuestRepository:MarkCoopCopyDetached(activeQuest.id)
-                and Addon.Announcements and Addon.Announcements.ShowAlert then
-                Addon.Announcements:ShowAlert(Addon.Locale:Get("ALERT_COOP_HOST_DETACHED", hostLabel), false)
+        local isOnlineInGroup = (hostTag ~= nil) and IsUnitOnline(hostTag)
+        local inRange = isOnlineInGroup and self:IsUnitWithinTether(hostTag, pZone, pX, pZ, maxDistSq)
+
+        if activeQuest.coopEncountered ~= true then
+            if inRange then
+                SyncHostEncounter(activeQuest, hostTag)
+                self._outOfRangeSince[hostKey] = nil
+                self._outOfRangeLabels[hostKey] = nil
             end
-        elseif self:IsUnitWithinTether(hostTag, pZone, pX, pZ, maxDistSq) then
-            self._outOfRangeSince[hostKey] = nil
         else
-            if CheckTetherDeadline(self, activeQuest, hostKey, hostLabel, now, graceSeconds) then
-                self:UpdatePollingState()
-                return true
+            local hostLabel = isOnlineInGroup and SyncHostEncounter(activeQuest, hostTag) or ResolveHostLabel(activeQuest)
+            if not isOnlineInGroup then
+                self._outOfRangeSince[hostKey] = nil
+                self._outOfRangeLabels[hostKey] = nil
+                if Addon.QuestRepository:MarkCoopCopyDetached(activeQuest.id)
+                    and Addon.Announcements and Addon.Announcements.ShowAlert then
+                    Addon.Announcements:ShowAlert(Addon.Locale:Get("ALERT_COOP_HOST_DETACHED", hostLabel), false)
+                end
+            elseif inRange then
+                self._outOfRangeSince[hostKey] = nil
+                self._outOfRangeLabels[hostKey] = nil
+            else
+                if CheckTetherDeadline(self, activeQuest, hostKey, hostLabel, now, graceSeconds) then
+                    self:UpdatePollingState()
+                    return true
+                end
             end
         end
     end
 
+    self:RefreshCountdownUi(now, graceSeconds)
     self:UpdatePollingState()
     return false
 end

@@ -1,7 +1,7 @@
 RidinDirty = {
 	name = "RidinDirty",
 	author = "@sinnereso",
-	version = "2026.12.07",
+	version = "2026.12.10",
 	svName = "RidinDirtyVars",
 	svVersion = 1,
 }
@@ -9,6 +9,7 @@ RidinDirty = {
 local RD = RidinDirty
 local ADDON_NAME = RidinDirty.name
 local ADDON_AUTHOR = RidinDirty.author
+local USER_NAME = GetUnitDisplayName("player")
 local LAM2 = LibAddonMenu2
 local LCM = LibCustomMenu
 local TTC = TamrielTradeCentre
@@ -63,13 +64,6 @@ local function InAlphaList(name)
 	return false
 end
 
-local function InPvpZone()
-	if IsPlayerInAvAWorld() or IsActiveWorldBattleground() then
-		return true
-	end
-	return false
-end
-
 local function UpdateSettingsSavedPlayer(displayName)
 	if RIDINDIRTY_SETTINGS_SAVEDPLAYER_TEXT ~= nil then
 		RIDINDIRTY_SETTINGS_SAVEDPLAYER_TEXT.data.text = ("Saved Player: " .. displayName)
@@ -84,8 +78,32 @@ local function SavePlayer(displayName)
 end
 
 local function SaveMenu(data)
-	if data.displayName == GetUnitDisplayName("player") then return end
+	if data.displayName == USER_NAME then return end
 	AddCustomMenuItem("Save for RidinDirty", function() SavePlayer(data.displayName) end)
+end
+
+local function GetLastDailyReset()
+	local utcReset = {["NA Megaserver"] = 10, ["EU Megaserver"] = 3, ["PTS"] = 10,}
+	local time = os.time()
+	local local_table = os.date("*t", time)
+	local_table.isdst = false
+	local utc_table = os.date("!*t", time)
+	local local_sec = os.time(local_table)
+	local utc_sec = os.time(utc_table)
+	local offset = os.difftime(local_sec, utc_sec) / 3600
+	local t = os.date("!*t", time)
+	t.hour = (utcReset[GetWorldName()] + offset)
+	local lastReset = os.time({year = t.year, month = t.month, day = t.day, hour = t.hour, min = 0, sec = 0})
+	if lastReset > time then lastReset = lastReset - 86400 end
+	--df("Last Reset: " .. tostring(os.date("%Y-%m-%d %H:%M:%S", lastReset)) .. ", Stamp: " .. tostring(lastReset) .. ", Timezone: (" .. tostring(offset) .. ")")
+	return lastReset
+end
+
+local function InPvpZone()
+	if IsPlayerInAvAWorld() or IsActiveWorldBattleground() then
+		return true
+	end
+	return false
 end
 --IsCollectibleUnlocked(GetCollectibleIdFromLink(itemLink))--if itemType == ITEMTYPE_COLLECTIBLE
 local function IsKnowledgeUnknown(itemLink)
@@ -114,23 +132,6 @@ local function IsKnowledgeUnknown(itemLink)
 	end
 	return false
 end
-
-local function GetLastDailyReset()
-	local utcReset = {["NA Megaserver"] = 10, ["EU Megaserver"] = 3, ["PTS"] = 10,}
-	local time = os.time()
-	local local_table = os.date("*t", time)
-	local_table.isdst = false
-	local utc_table = os.date("!*t", time)
-	local local_sec = os.time(local_table)
-	local utc_sec = os.time(utc_table)
-	local offset = os.difftime(local_sec, utc_sec) / 3600
-	local t = os.date("!*t", time)
-	t.hour = (utcReset[GetWorldName()] + offset)
-	local lastReset = os.time({year = t.year, month = t.month, day = t.day, hour = t.hour, min = 0, sec = 0})
-	if lastReset > time then lastReset = lastReset - 86400 end
-	--df("Last Reset: " .. tostring(os.date("%Y-%m-%d %H:%M:%S", lastReset)) .. ", Stamp: " .. tostring(lastReset) .. ", Timezone: (" .. tostring(offset) .. ")")
-	return lastReset
-end
 --/script df(tostring(DistanceToUnit("group1")))--player--companion--reticleover--reticleovertarget--groupX--groupXcompanion--playerpetX
 local function DistanceToUnit(unitID)
 	local _, selfX, selfY, selfH = GetUnitWorldPosition("player")
@@ -153,7 +154,7 @@ local function GetPassengerName()
 end
 
 local function PassengerStateChange(eventCode, isMounted)
-	local mountedState, hasEnabledGroupMount, hasFreePassengerSlot = GetTargetMountedStateInfo(GetUnitDisplayName("player"))
+	local mountedState, hasEnabledGroupMount, hasFreePassengerSlot = GetTargetMountedStateInfo(USER_NAME)
 	if mountedState ~= MOUNTED_STATE_MOUNT_RIDER or not hasEnabledGroupMount then
 		HAS_PASSENGER = false
 		return
@@ -172,7 +173,7 @@ local function HasWritQuest()
 	return false
 end
 --if RD.acctVars.autoRecharge then zo_callLater(function() BrokenGearCheck() end, 2000) end--<< RUN AUTO RECHARGE IF ENABLED
-local function BrokenGearCheck()
+local function BrokenGearCheck()-->> UNUSED
 	local equipment = {
 		EQUIP_SLOT_MAIN_HAND,
 		EQUIP_SLOT_OFF_HAND,
@@ -214,7 +215,7 @@ local function BrokenGearCheck()
 	end
 end
 --StackBag(BAG_BACKPACK)
-local function GetHomeCampLeadScore()
+local function GetHomeCampLeadScore()-->> UNUSED
 	for index = 1, GetNumCampaignAllianceLeaderboardEntries(GetAssignedCampaignId(), GetUnitAlliance("player")) do
 		local isPlayer, rank, name, points, class, displayName = GetCampaignAllianceLeaderboardEntryInfo(GetAssignedCampaignId(), GetUnitAlliance("player"), index)
 		if isPlayer then
@@ -224,7 +225,7 @@ local function GetHomeCampLeadScore()
 	return false
 end
 --/script SCENE_MANAGER:RegisterCallback("SceneStateChanged", function(scene, oldState, newState) d(scene:GetName() .. " " .. newState) end)
-local function GetLowPopCyroCampaignId()
+local function GetLowPopCyroCampaignId()-->> UNUSED
 	QueryCampaignSelectionData()
 	for index = 1, GetNumSelectionCampaigns() do
 		local campaignId = GetSelectionCampaignId(index)
@@ -232,18 +233,6 @@ local function GetLowPopCyroCampaignId()
 		if not IsImperialCityCampaign(campaignId) and not CanCampaignBeAllianceLocked(campaignId) and campaignPopEstimate <= 2 then return campaignId end
 	end
 	return false
-end
-
-local function GetLastBGModeItem(modeName)
-    for i, item in ipairs(BATTLEGROUND_FINDER_KEYBOARD.filterComboBox.m_sortedItems) do
-        if item.name == modeName then return item end
-    end
-end
-
-local function GetVeterancyTier()
-	local trackType = REWARD_TRACK_TYPE_AVA_VETERANCY
-	local _, currTierIndex, currProgress = GetInfoForRewardTrack(trackType, GetActiveReferenceTrackIdsForRewardTrackType(trackType))
-	CURRENT_TIER_INDEX = currTierIndex
 end
 
 local function ClearJunkMemory()
@@ -312,10 +301,22 @@ local function JunkMemoryLayoutRow(rowControl, data, scrollList)
 		end
 	end)
 end
-
-
+--local isUnlocked = IsCollectibleUnlocked(collectibleId)
+local function GetHouseID(word)
+    local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE)
+	local word = string.lower(word)
+	for index = 1, totalHouses do
+		local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, index)
+        local houseName = string.lower(GetCollectibleName(collectibleId))
+        if string.find(houseName, word, 1, true) ~= nil then
+            local houseId = GetCollectibleReferenceId(collectibleId)
+            return houseId
+        end
+    end
+	return false
+end
 -- /script df(tostring(GetPlayerActiveZoneName()))
-local function InZoneWhitelist(value)
+local function InZoneList(search)
 	local zones = {
 	"Alik'r Desert",
 	"Apocrypha",
@@ -369,147 +370,13 @@ local function InZoneWhitelist(value)
 	"West Weald",
 	"Wrothgar",
 	}
-	for _, zoneName in ipairs(zones) do
-		if zoneName == value then return true end
+	for _, name in ipairs(zones) do
+		if name == search then return true end
 	end
 	return false
 end
---<< /script df(tostring(GetCurrentZoneHouseId()))-- /script df("HouseName --> " .. GetHousingLink(106, RidinDirty.author))
-local function GetHouseID(value)
-	local playerHouses = {
-	["Mara's Kiss Public House"] = 1,
-	["The Rosy Lion"] = 2,
-	["The Ebony Flask Inn Room"] = 3,
-	["Barbed Hook Private Room"] = 4,
-	["Sisters of the Sands Apartment"] = 5,
-	["Flaming Nix Deluxe Garret"] = 6,
-	["Black Vine Villa"] = 7,
-	["Cliffshade"] = 8,
-	["Mathiisen Manor"] = 9,
-	["Humblemud"] = 10,
-	["The Ample Domicile"] = 11,
-	["Stay-Moist Mansion"] = 12,
-	["Snugpod"] = 13,
-	["Bouldertree Refuge"] = 14,
-	["The Gorinir Estate"] = 15,
-	["Captain Margaux's Place"] = 16,
-	["Ravenhurst"] = 17,
-	["Gardner House"] = 18,
-	["Kragenhome"] = 19,
-	["Velothi Reverie"] = 20,
-	["Quondam Indorilia"] = 21,
-	["Moonmirth House"] = 22,
-	["Sleek Creek House"] = 23,
-	["Dawnshadow"] = 24,
-	["Cyrodilic Jungle House"] = 25,
-	["Domus Phrasticus"] = 26,
-	["Strident Springs Demesne"] = 27,
-	["Autumn's-Gate"] = 28,
-	["Grymharth's Woe"] = 29,
-	["Old Mistveil Manor"] = 30,
-	["Hammerdeath Bungalow"] = 31,
-	["Mournoth Keep"] = 32,
-	["Forsaken Stronghold"] = 33,
-	["Twin Arches"] = 34,
-	["House of the Silent Magnifico"] = 35,
-	["Hunding's Palatial Hall"] = 36,
-	["Serenity Falls Estate"] = 37,
-	["Daggerfall Overlook"] = 38,
-	["Ebonheart Chateau"] = 39,
-	["Grand Topal Hideaway"] = 40,
-	["Earthtear Cavern"] = 41,
-	["Saint Delyn Penthouse"] = 42,
-	["Amaya Lake Lodge"] = 43,
-	["Ald Velothi Harbor House"] = 44,
-	["Tel Galen"] = 45,
-	["Linchal Grand Manor"] = 46,
-	["Coldharbour Surreal Estate"] = 47,
-	["Hakkvild's High Hall"] = 48,
-	["Exorcised Coven Cottage"] = 49,
-	["Pariah's Pinnacle"] = 54,
-	["The Orbservatory Prior"] = 55,
-	["The Erstwhile Sanctuary"] = 56,
-	["Princely Dawnlight Palace"] = 57,
-	["Golden Gryphon Garret"] = 58,
-	["Alinor Crest Townhouse"] = 59,
-	["Colossal Aldmeri Grotto"] = 60,
-	["Hunter's Glade"] = 61,
-	["Grand Psijic Villa"] = 62,
-	["Enchanted Snow Globe Home"] = 63,
-	["Lakemire Xanmeer Manor"] = 64,
-	["Frostvault Chasm"] = 65,
-	["Elinhir Private Arena"] = 66,
-	["Sugar Bowl Suite"] = 68,
-	["Jode's Embrace"] = 69,
-	["Hall of the Lunar Champion"] = 70,
-	["Moon-Sugar Meadow"] = 71,
-	["Wraithhome"] = 72,
-	["Lucky Cat Landing"] = 73,
-	["Potentate's Retreat"] = 74,
-	["Forgemaster Falls"] = 75,
-	["Thieves' Oasis"] = 76,
-	["Snowmelt Suite"] = 77,
-	["Proudspire Manor"] = 78,
-	["Bastion Sanguinaris"] = 79,
-	["Stillwaters Retreat"] = 80,
-	["Antiquarian's Alpine Gallery"] = 81,
-	["Shalidor's Shrouded Realm"] = 82,
-	["Stone Eagle Aerie"] = 83,
-	["Kushalit Sanctuary"] = 85,
-	["Varlaisvea Ayleid Ruins"] = 86,
-	["Pilgrim's Rest"] = 87,
-	["Water's Edge"] = 88,
-	["Pantherfang Chapel"] = 89,
-	["Doomchar Plateau"] = 90,
-	["Sweetwater Cascades"] = 91,
-	["Ossa Accentium"] = 92,
-	["Agony's Ascent"] = 93,
-	["Seaveil Spire"] = 94,
-	["Ancient Anchor Berth"] = 95,
-	["Highhallow Hold"] = 96,
-	["Fogbreak Lighthouse"] = 98,
-	["Fair Winds"] = 99,
-	["Journey's End Lodgings"] = 100,
-	["Emissary's Enclave"] = 101,
-	["Shadow Queen's Labyrinth"] = 102,
-	["Sword-Singer's Redoubt"] = 103,
-	["Kelesan'ruhn"] = 104,
-	["Gladesong Arboretum"] = 105,
-	["Tower of Unutterable Truths"] = 106,
-	["Willowpond Haven"] = 107,
-	["Zhan Khaj Crest"] = 108,
-	["Rosewine Retreat"] = 109,
-	["Merryvine Estate"] = 110,
-	["Seabloom Villa"] = 111,
-	["Haven of the Five Companions"] = 112,
-	["Kthendral Deep Mines"] = 113,
-	["Grand Gallery of Tamriel"] = 114,
-	["Shattered Mirror Isle"] = 115,
-	["Castle Skingrad"] = 116,
-	["Bismuth Steam Baths"] = 117,
-	["Sleepy Sloth"] = 118,
-	["Theater of the Ancestors"] = 119,
-	["Hiddenspring Cottage"] = 120,
-	["Wildgrown Chapel of Julianos"] = 121,
-	["Cradle of the Worm Colossus"] = 122,
-	["Druidspring Conservatory"] = 123,
-	["Night's Den"] = 124,
-	["Buccaneer Bay"] = 125,
-	["Rogue's Refuge"] = 128,
-	["Dancing Waters Wellspring"] = 129,
-	["Star-Gazer's Vigil"] = 130,
-	["Grotto of Desires"] = 131,
-	["Sheogorad Chateau"] = 132,
-	------
-	["Shimmerfrost Vale"] = 134,
-	}
-	for houseName, houseId in pairs(playerHouses) do
-		if string.find(string.lower(houseName), string.lower(value), 1, true) ~= nil then return houseId end
-	end
-	return nil
-end
 --|H1:item:190013:1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h
-local function InLootWhitelist(value)
+local function InLootList(value)
 	local items = {
 	114895,--heartwood
 	114892,--mundane rune
@@ -523,12 +390,12 @@ local function InLootWhitelist(value)
 	68342,--hakeijo
 	166045,--indeko
 	------
-	--204881,--luminous ink
 	--114889,--regulas
 	--114890,--bast
 	--114891,--clean pelt
 	--114893,--alchemical resin
 	--135161,--ochre
+	--204881,--luminous ink
 	------
 	141731,--keep recall stone
 	29533,--ald forward camp
@@ -839,7 +706,7 @@ function RD.MountPlayer()-->> Global Keybind
 		if mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount and hasFreePassengerSlot then isMountable = true else isMountable = false end
 		--if not ZO_ShouldPreferUserId() then displayNamePref = playerCharName else displayNamePref = playerDisplayName end
 		--displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
-		if playerDisplayName ~= GetUnitDisplayName("player") and IsUnitOnline(playerID) and IsUnitInGroupSupportRange(playerID) and isMountable and DistanceToUnit(playerID) < 5.0 then
+		if playerDisplayName ~= USER_NAME and IsUnitOnline(playerID) and IsUnitInGroupSupportRange(playerID) and isMountable and DistanceToUnit(playerID) < 5.0 then
 			if IsMounted() then CallSecureProtected("ToggleMount") end
 			CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", ("|cC99912Mounting " .. playerDisplayName .. "|r"), nil, nil, nil, nil, nil, 5000, nil)
 			UseMountAsPassenger(playerDisplayName)
@@ -855,12 +722,30 @@ local function SavedPlayerZone()
 	local savedPlayer = RD.acctVars.savedPlayer
 	for iD = 1, GetGroupSize() do
 		local playerID = GetGroupUnitTagByIndex(iD)
-		local playerDisplayName = GetUnitDisplayName(playerID)
-		if playerDisplayName ~= GetUnitDisplayName("player") and playerDisplayName == savedPlayer and IsUnitOnline(playerID) then
-			return GetUnitZone(playerID)
+		local unitName = GetUnitDisplayName(playerID)
+		if IsUnitOnline(playerID) and unitName == savedPlayer then
+			return GetUnitZone(playerID), 1
 		end
 	end
-	return false
+	if not RD.acctVars.spEverywhere then return false, 0 end
+	for friendIndex = 1, GetNumFriends() do
+		local friendName, _, friendStatus = GetFriendInfo(friendIndex)
+		local _, friendCharName, friendZone, _, _, _, _, friendzoneID = GetFriendCharacterInfo(friendIndex)
+		if friendStatus ~= PLAYER_STATUS_OFFLINE and friendName == savedPlayer then
+			return friendZone, 2
+		end
+	end
+	for guildIndex = 1, GetNumGuilds() do
+		local guildId = GetGuildId(guildIndex)
+		for memberIndex = 1, GetNumGuildMembers(guildId), 1 do
+			local memberName, _, _, memberStatus = GetGuildMemberInfo(guildId, memberIndex)
+			local _, memberCharName, memberZone, _, _, _, _, memberzoneID = GetGuildMemberCharacterInfo(guildId, memberIndex)
+			if memberStatus ~= PLAYER_STATUS_OFFLINE and memberName == savedPlayer then
+				return memberZone, 3
+			end
+		end
+	end
+	return false, 0
 end
 
 local function TeleportQueueOff(eventCode, unitTag, deadOrToggle)
@@ -878,7 +763,7 @@ local function TeleportQueueOff(eventCode, unitTag, deadOrToggle)
 	end
 end
 
-local function TeleportQueueOn(isKeybind)
+local function TeleportQueueOn()
 	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_PLAYER_COMBAT_STATE, TeleportQueueOff)
 	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_UNIT_DEATH_STATE_CHANGED, TeleportQueueOff)
 	EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
@@ -952,7 +837,7 @@ function Teleport()--> pre-declared local
 			return
 		end
 	elseif TELEPORT_TABLE.isZone or isKeybind then
-		local spZone = SavedPlayerZone()
+		local spZone, spList = SavedPlayerZone()
 		local targetZone
 		if isKeybind and spZone then
 			if IsUnitInCombat("player") then
@@ -960,16 +845,21 @@ function Teleport()--> pre-declared local
 					TeleportQueueOff(nil, nil, true)
 					return
 				else
-					TELEPORT_TABLE.playerName = savedPlayer
-					TELEPORT_TABLE.zoneName = spZone
-					TeleportQueueOn(isKeybind)
+					TeleportQueueOn()
 					return
 				end
 			else
 				if IsMounted() then CallSecureProtected("ToggleMount") end
 				df(RD_LOGO .. "Teleporting to " .. savedPlayer .. " in " .. spZone)
-				JumpToGroupMember(savedPlayer)
-				return
+				if spList == 1 then
+					JumpToGroupMember(savedPlayer)
+					return
+				elseif spList == 2 then
+					JumpToFriend(savedPlayer)
+					return
+				elseif spList == 3 then
+					JumpToGuildMember(savedPlayer)
+				end
 			end
 		else
 			if isKeybind then targetZone = GetUnitZone("player") else targetZone = TELEPORT_TABLE.word1 end
@@ -977,23 +867,21 @@ function Teleport()--> pre-declared local
 				local playerID = GetGroupUnitTagByIndex(iD)
 				local zoneIndex = GetUnitZoneIndex(playerID)
 				local zoneID = GetZoneId(zoneIndex)
-				local memberZone = GetUnitZone(playerID)
-				local memberName = GetUnitDisplayName(playerID)
-				if IsUnitOnline(playerID) and memberName ~= GetUnitDisplayName("player") and string.find(string.lower(memberZone), string.lower(targetZone), 1, true) ~= nil and InZoneWhitelist(memberZone) then
+				local unitZone = GetUnitZone(playerID)
+				local unitName = GetUnitDisplayName(playerID)
+				if IsUnitOnline(playerID) and unitName ~= USER_NAME and string.find(string.lower(unitZone), string.lower(targetZone), 1, true) and not GetHouseID(unitZone) then--InZoneList(unitZone) then
 					if IsUnitInCombat("player") then
 						if HourGlass:GetAlpha() == 1 then
 							TeleportQueueOff(nil, nil, true)
 							return
 						else
-							TELEPORT_TABLE.playerName = memberName
-							TELEPORT_TABLE.zoneName = memberZone
-							TeleportQueueOn(isKeybind)
+							TeleportQueueOn()
 							return
 						end
 					else
 						if IsMounted() then CallSecureProtected("ToggleMount") end
-						df(RD_LOGO .. "Teleporting to " .. memberName .. " in " .. memberZone)
-						JumpToGroupMember(memberName)
+						df(RD_LOGO .. "Teleporting to " .. unitName .. " in " .. unitZone)
+						JumpToGroupMember(unitName)
 						return
 					end
 				end
@@ -1001,15 +889,13 @@ function Teleport()--> pre-declared local
 			for friendIndex = 1, GetNumFriends() do
 				local friendName, _, friendStatus = GetFriendInfo(friendIndex)
 				local _, friendCharName, friendZone, _, _, _, _, friendzoneID = GetFriendCharacterInfo(friendIndex)
-				if friendStatus ~= PLAYER_STATUS_OFFLINE and string.find(string.lower(friendZone), string.lower(targetZone), 1, true) ~= nil and InZoneWhitelist(friendZone) then
+				if friendStatus ~= PLAYER_STATUS_OFFLINE and string.find(string.lower(friendZone), string.lower(targetZone), 1, true) ~= nil and not GetHouseID(friendZone) then--InZoneList(friendZone) then
 					if IsUnitInCombat("player") then
 						if HourGlass:GetAlpha() == 1 then
 							TeleportQueueOff(nil, nil, true)
 							return
 						else
-							TELEPORT_TABLE.playerName = friendName
-							TELEPORT_TABLE.zoneName = friendZone
-							TeleportQueueOn(isKeybind)
+							TeleportQueueOn()
 							return
 						end
 					else
@@ -1022,20 +908,17 @@ function Teleport()--> pre-declared local
 			end
 			for guildIndex = 1, GetNumGuilds() do
 				local guildId = GetGuildId(guildIndex)
-				local memberNumber = GetNumGuildMembers(guildId)
 				local myIndex = GetPlayerGuildMemberIndex(guildId)
-				for memberIndex = 1, memberNumber, 1 do
+				for memberIndex = 1, GetNumGuildMembers(guildId), 1 do
 					local memberName, _, _, memberStatus = GetGuildMemberInfo(guildId, memberIndex)
 					local _, memberCharName, memberZone, _, _, _, _, memberzoneID = GetGuildMemberCharacterInfo(guildId, memberIndex)
-					if memberStatus ~= PLAYER_STATUS_OFFLINE and memberIndex ~= myIndex and string.find(string.lower(memberZone), string.lower(targetZone), 1, true) ~= nil and InZoneWhitelist(memberZone) then
+					if memberStatus ~= PLAYER_STATUS_OFFLINE and memberIndex ~= myIndex and string.find(string.lower(memberZone), string.lower(targetZone), 1, true) ~= nil and not GetHouseID(memberZone) then--InZoneList(memberZone) then
 						if IsUnitInCombat("player") then
 							if HourGlass:GetAlpha() == 1 then
 								TeleportQueueOff(nil, nil, true)
 								return
 							else
-								TELEPORT_TABLE.playerName = memberName
-								TELEPORT_TABLE.zoneName = memberZone
-								TeleportQueueOn(isKeybind)
+								TeleportQueueOn()
 								return
 							end
 						else
@@ -1063,7 +946,7 @@ local function CheckBankMemory()
 	zo_callLater(function()
 		local itemFound = false
 		for i, v in pairs(RD.acctVars["Banked Memory"]) do
-			if i ~= nil and i ~= "version" and i ~= "default" then
+			if i ~= nil and i ~= "version" then
 				for slotIndex = 0, GetBagSize(BAG_BANK) - 1 do
 					if i == GetItemId(BAG_BANK, slotIndex) then itemFound = true break end
 				end
@@ -1078,7 +961,7 @@ local function CheckBankMemory()
 			end
 			itemFound = false
 		end
-	end, 3000)
+	end, 2000)
 end
 
 local function DepositCurrency(eventCode, bagId)
@@ -1373,7 +1256,7 @@ local function JunkManager(eventCode, bagId, slotIndex, isNewItem, soundCategory
 		if isCrafted then RD.junkMemory[itemId] = nil return end--<< Cleanup
 		if isTrash and not IsItemStolen(bagId, slotIndex) then RD.junkMemory[itemId] = nil end--<< Cleanup
 		if RD.acctVars.destroyLQStolen and IsItemStolen(bagId, slotIndex) and GetItemLinkDisplayQuality(itemLink) <= 1 and
-			(GetItemSellValueWithBonuses(bagId, slotIndex) < 60 and not InLootWhitelist(itemId)) then
+			(GetItemSellValueWithBonuses(bagId, slotIndex) < 60 and not InLootList(itemId)) then
 				DestroyItem(bagId, slotIndex)
 				if not RD.acctVars.junkSilentMode then df(RD_LOGO .. "|cFFA2A2Destroying|r " .. itemLink) end
 		elseif RD.acctVars.destroyUnsellable and RD.junkMemory[itemId] ~= nil and
@@ -1487,7 +1370,7 @@ local function LootManager(eventCode, receivedBy, itemLink, quantity, _, lootTyp
 	local needHeader = IsKnowledgeUnknown(itemLink) or ""
 	if (itemType == ITEMTYPE_ARMOR or itemType == ITEMTYPE_WEAPON) and not (GetItemLinkSetInfo(itemLink, false) or GetItemStyleName(itemStyleId) == (nil or "")) then return end
 	if (GetItemLinkDisplayQuality(itemLink) >= RD.acctVars.lootQuality and itemType ~= ITEMTYPE_TRASH and itemType ~= ITEMTYPE_TREASURE and itemType ~= ITEMTYPE_SOUL_GEM)--(itemType == ITEMTYPE_TREASURE and isStolen)
-	or (lootType == LOOT_TYPE_ANTIQUITY_LEAD) or (InLootWhitelist(itemId)) or needHeader ~= "" then
+	or (lootType == LOOT_TYPE_ANTIQUITY_LEAD) or (InLootList(itemId)) or needHeader ~= "" then
 		local traitType, traitDesc = GetItemLinkTraitInfo(itemLink)
 		local traitName = ""
 		if lootType == LOOT_TYPE_ANTIQUITY_LEAD then leadHeader = "LEAD: " end
@@ -1899,6 +1782,12 @@ local function VetLog(eventCode, trackType, trackId, prevTierIndex, tierIndex, n
 	CollectAVPData(nil, nil, vetGain)
 end
 
+local function GetLastBGModeItem(modeName)
+    for i, item in ipairs(BATTLEGROUND_FINDER_KEYBOARD.filterComboBox.m_sortedItems) do
+        if item.name == modeName then return item end
+    end
+end
+
 local function AVTLogToggle(toggle)
 	if toggle then
 		RD.acctVars.avtLog = toggle
@@ -1906,7 +1795,7 @@ local function AVTLogToggle(toggle)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AVT_PEND_AP", EVENT_PENDING_CURRENCY_REWARD_CACHED, ApLog)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AVT_VET", EVENT_REWARD_TRACK_PROGRESS_GAINED, VetLog)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AVT_TELV", EVENT_TELVAR_STONE_UPDATE, TelvarLog)
-		if InAlphaList(GetUnitDisplayName("player")) then--<< TESTING
+		if InAlphaList(USER_NAME) then--<< TESTING
 			ZO_PostHook(BATTLEGROUND_FINDER_KEYBOARD.filterComboBox, 'SelectItem', function(_, item)
 				if not item then return end
 				if not BATTLEGROUND_FINDER_KEYBOARD.filterComboBox:IsDropdownVisible() then return end
@@ -2076,7 +1965,7 @@ end
 ---------------------------------------------------------
 --or IsFriend(fromDisplayName)
 local function ChatNotify(eventCode, channelType, fromName, chatText, isCustomerService, fromDisplayName)
-	if (channelType == CHAT_CHANNEL_WHISPER or channelType == CHAT_CHANNEL_PARTY or channelType == CHAT_CHANNEL_YELL) and fromDisplayName ~= GetUnitDisplayName("player") then
+	if (channelType == CHAT_CHANNEL_WHISPER or channelType == CHAT_CHANNEL_PARTY or channelType == CHAT_CHANNEL_YELL) and fromDisplayName ~= USER_NAME then
 		PlaySound(RD.acctVars.chatNotify)
 	end
 end
@@ -2128,7 +2017,7 @@ local function CompanionDeathState(eventCode, unitTag, isDead)
 	if isDead then
 		local companionName = zo_strformat("<<1>>", GetUnitName(unitTag))--<< Strip Genders
 		CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "Console_Game_Enter", ("|ccc0000WARNING! " .. companionName .. " DIED...|r"), nil, nil, nil, nil, nil, 5000, nil)
-		if InAlphaList(GetUnitDisplayName("player")) and not IsUnitDeadOrReincarnating("player") then-->> TESTING
+		if InAlphaList(USER_NAME) and not IsUnitDeadOrReincarnating("player") then-->> TESTING
 			ASSISTANT_ID = GetUnlockedAssistant()
 			if ASSISTANT_ID then
 				--UseCollectible(ASSISTANT_ID)
@@ -2153,14 +2042,14 @@ local function CompanionRapportToggle(toggle)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CompRapport", EVENT_COMPANION_RAPPORT_UPDATE, CompanionRapport)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CompDeath", EVENT_UNIT_DEATH_STATE_CHANGED, CompanionDeathState)
 		EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_CompDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "companion")
-		if InAlphaList(GetUnitDisplayName("player")) then--<< TESTING
+		if InAlphaList(USER_NAME) then--<< TESTING
 			EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CompSummon", EVENT_COMPANION_SUMMON_RESULT, CompanionSummonResult)
 		end
 	else
 		RD.acctVars.companionRapport = toggle
 		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_CompRapport", EVENT_COMPANION_RAPPORT_UPDATE)
 		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_CompDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
-		if InAlphaList(GetUnitDisplayName("player")) then--<< TESTING
+		if InAlphaList(USER_NAME) then--<< TESTING
 			EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_CompSummon", EVENT_COMPANION_SUMMON_RESULT)
 		end
 	end
@@ -2173,29 +2062,23 @@ end
 --isQuestAdvance = (i == 1 and choice == CHATTER_START_ADVANCE_COMPLETABLE_QUEST_CONDITIONS)
 --isQuestCompletion = (i == 1 and choice == CHATTER_START_COMPLETE_QUEST)
 --isBankerNPC = (i == 3 and choice == CHATTER_START_TRADINGHOUSE)
-local function ChatterWhiteList(choice)
-	local options = {
-	"Guild Store",
-	"Store",
-	"Bank",
-	"Deconstruct",
-	"Armory",
-	}
-	for _, option in ipairs(options) do
-		if string.find(choice, option, 1, true) then return true end
+local choiceTable = {
+	[1200] = true,--CHATTER_START_BANK
+	[600] = true,--CHATTER_START_SHOP
+	[3400] = true,--CHATTER_START_TRADINGHOUSE
+	[4780] = true,--CHATTER_START_ARMORY
+	[2900] = true,--CHATTER_START_CRAFT
+	--[300] = true,--CHATTER_START_COMPLETE_QUEST
+}
+RidinDirty.ct = choiceTable
+--df(tostring(optType)) --CHATTER_START_STABLE --AttemptForceLock()
+local function SkipDialog(eventCode, optCount)
+	local optTable = {}
+	for i = 1, optCount do
+        local optStr, optType = GetChatterOption(i)
+        optTable[i] = optType
 	end
-	return false
-end
---df(tostring(i) .. " - " .. tostring(choiceNumbers[i]) .. " - " .. tostring(choiceNames[i]))
-local function ChatterMonitor(eventCode, optionCount, debugSource)
-	local choiceNames = {}
-	local choiceNumbers = {}
-	for i = 1, optionCount do
-		local choiceName, choiceNumber = GetChatterOption(i)
-		choiceNames[i] = choiceName
-		choiceNumbers[i] = choiceNumber
-	end
-	if (choiceNames[2] == nil or choiceNumbers[2] == 3800) and ChatterWhiteList(GetChatterOption(1)) then
+	if choiceTable[optTable[1]] and (optTable[2] == nil or optTable[2] == CHATTER_START_GUILDKIOSK_BID) then
 		if HasWritQuest() then
 			ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", "Skip dialogs disabled while writs active.")
 		else
@@ -2207,7 +2090,7 @@ end
 local function SkipDialogsToggle(toggle)
 	if toggle then
 		RD.acctVars.skipDialogs = toggle
-		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Chatter", EVENT_CHATTER_BEGIN, ChatterMonitor)
+		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Chatter", EVENT_CHATTER_BEGIN, SkipDialog)
 	else
 		RD.acctVars.skipDialogs = toggle
 		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_Chatter", EVENT_CHATTER_BEGIN)
@@ -2598,7 +2481,7 @@ function RDBopTradeable()--> pre-declared local
 			for iD = 1, GetGroupSize() do
 				local playerID = GetGroupUnitTagByIndex(iD)
 				local playerDisplayName = GetUnitDisplayName(playerID)
-				if playerDisplayName ~= GetUnitDisplayName("player") and string.find(GetItemBoPTradeableDisplayNamesString(bagId, slotIndex), playerDisplayName, 1, true) then
+				if playerDisplayName ~= USER_NAME and string.find(GetItemBoPTradeableDisplayNamesString(bagId, slotIndex), playerDisplayName, 1, true) then
 					isTradeable = true
 					break
 				end
@@ -2697,7 +2580,7 @@ end
 ---------------------------------------------
 ------------- /admin slash stuff --
 ---------------------------------------------
-if InAlphaList(GetUnitDisplayName("player")) then
+if InAlphaList(USER_NAME) then
 	SLASH_COMMANDS["/rdadmin"] = function (option)--<< ADMIN INVENTORY DATA FUNCTION
 		if option ~= "" then
 			local links = ("|H1:item:" .. option .. ":1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h")
@@ -2794,7 +2677,7 @@ local function InitializeSettingsPanel()
 	local optionsData = {
     {
 		type = "header",
-		name = "|c999900TRAVEL SETTINGS|r",
+		name = "|c999900TELEPORT SETTINGS|r",
 		width = "full",
     },
     {
@@ -2805,10 +2688,17 @@ local function InitializeSettingsPanel()
 	},
 	{
 		type = "checkbox",
-		name = "/tp home (inside = off, outside = on)",
+		name = "Saved Player (GROUP = OFF, EVERYWHERE = ON)",
+		tooltip = "Sets keybind teleporting to your saved player from group only or any list they are found online in",
+		getFunc = function() return RD.acctVars.spEverywhere end,
+		setFunc = function(value) RD.acctVars.spEverywhere = (value) end,
+	},
+	{
+		type = "checkbox",
+		name = "/tp Home Options (INSIDE = OFF, OUTSIDE = ON)",
+		tooltip = "Sets if you teleport inside or outside when teleporting to your homes",
 		getFunc = function() return RD.acctVars.travelOutside end,
 		setFunc = function(value) RD.acctVars.travelOutside = (value) end,
-		width = "half",
 	},
 	{
 		type = "submenu",
@@ -3369,12 +3259,12 @@ local function InitializeSettings()
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CompRapport", EVENT_COMPANION_RAPPORT_UPDATE, CompanionRapport)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CompDeath", EVENT_UNIT_DEATH_STATE_CHANGED, CompanionDeathState)
 		EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_CompDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "companion")
-		if InAlphaList(GetUnitDisplayName("player")) then--<< TESTING
+		if InAlphaList(USER_NAME) then--<< TESTING
 			EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CompSummon", EVENT_COMPANION_SUMMON_RESULT, CompanionSummonResult)
 		end
 	end
 	if RD.acctVars.skipDialogs then
-		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Chatter", EVENT_CHATTER_BEGIN, ChatterMonitor)
+		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Chatter", EVENT_CHATTER_BEGIN, SkipDialog)
 	end
 	if RD.acctVars.autoQueue then
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AutoQueue", EVENT_ACTIVITY_FINDER_STATUS_UPDATE, AutoQueue)
@@ -3432,7 +3322,7 @@ local function InitializeSettings()
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AVT_PEND_AP", EVENT_PENDING_CURRENCY_REWARD_CACHED, ApLog)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AVT_VET", EVENT_REWARD_TRACK_PROGRESS_GAINED, VetLog)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AVT_TELV", EVENT_TELVAR_STONE_UPDATE, TelvarLog)
-		if InAlphaList(GetUnitDisplayName("player")) then--<< TESTING
+		if InAlphaList(USER_NAME) then--<< TESTING
 			ZO_PostHook(BATTLEGROUND_FINDER_KEYBOARD.filterComboBox, 'SelectItem', function(_, item)
 				if not item then return end
 				if not BATTLEGROUND_FINDER_KEYBOARD.filterComboBox:IsDropdownVisible() then return end
@@ -3601,6 +3491,7 @@ local function AddOnLoaded(eventCode, addOnName)
 	if not BUI then ZO_CreateStringId("SI_BINDING_NAME_SIEGE_CAMERA_TOGGLE", "Siege Camera Toggle") end
 	local defAcctVars = {
 		savedPlayer = "|ccc0000@NotSet|r",
+		spEverywhere = false,
 		travelOutside = false,
 		bankManager = false,
 		bankALL = false,

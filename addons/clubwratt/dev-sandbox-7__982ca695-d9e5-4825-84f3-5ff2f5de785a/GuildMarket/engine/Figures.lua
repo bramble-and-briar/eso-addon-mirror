@@ -43,15 +43,9 @@
 --     listings           the places Figures.Listing reads (the standing listings)
 --     sales              the guilds' sales seen in the days counted, of every level
 --     goings, gone       the goings kept (Figures.Going reads them); those neither bought nor put up again
---   AFTER Figures.Depth(each): ahead, cheaper, tied, waitAt (hours), tierAt, trend (percent a day), trendKnown,
---     trendStep
---   AFTER Figures.Steps(): steps, stepWidth, stepDearer and the arrays by step stepLow, stepCount, stepUnits,
---     stepTraders, stepOldest (seconds), stepAhead, stepWait (hours)
---     and Depth.StepCounts' arrays stepCounted (listings by traffic), stepAheadCount (listings under the row,
---     whole), stepMarks (Depth.MARK_FAIR + Depth.MARK_OUTSIDE where the Fair Price, the fitting outside figure
---     falls in the row)
 --   AFTER Figures.Sell(stack, level, quality): sellFair, sellFairTotal, sellQuick, sellQuickTotal, sellBeat; the
---     level shown becomes the kind's. AFTER Figures.SellAt(total, stack): sellEach, sellBrings and Depth's figures
+--     level shown becomes the kind's. AFTER Figures.SellAt(total, stack): sellEach, sellBrings and Depth's figures:
+--     ahead, cheaper, tied, waitAt (hours), tierAt, trend (percent a day), trendKnown, trendStep
 --   AFTER Figures.Against(each): againstLow, againstOutside, againstGuild, againstFair: the price for one `each`
 --     against lowEach, the outside figure where it fits (outsideFits 1), seenEach and price, as percents over (above
 --     0) or under (below 0); 0 where that figure is 0 (Sell.Against)
@@ -67,11 +61,12 @@
 --   Figures.Going(i) -> kind, trader, stack, total, each, when, how, window, clear, chance, level
 --                                  going i: how it went (1 to 5), its window in seconds, and the chance the
 --                                  rule gives it of having been a sale
---   Figures.Depth(each), Figures.Steps(), Figures.Sell(stack, level, quality), Figures.SellAt(total, stack)
---                                  run the rules Depth and Sell and copy what they wrote into F
+--   Figures.Sell(stack, level, quality), Figures.SellAt(total, stack)
+--                                  run the rule Sell (SellAt runs Depth through it) and copy what they wrote into F
 --
 --   Figures.Seen(i)                when standing listing i was last seen standing (its trader's last whole read,
---                                  or a later partial read that covered it), seconds
+--                                  or a later partial read that covered it, or the start of the read open that
+--                                  added it), seconds
 --   Figures.Hear(fn)               fn(item, F) is called after each making (the index writes its codes there)
 --   Figures.CATEGORIES             the names of the categories, by number (facts/Answers' list)
 --
@@ -93,12 +88,12 @@ local Listings = GM.Listings
 local Sales = GM.Sales
 local Goings = GM.Goings
 local Traders = GM.Traders
+local Reads = GM.Reads
 local TraderTable = GM.TraderTable
 local Evidence = GM.Evidence
 local Price = GM.Price
 local Pace = GM.Pace
 local Deal = GM.Deal
-local Depth = GM.Depth
 local Sell = GM.Sell
 
 local Figures = {}
@@ -131,9 +126,6 @@ local F = {
   margin = 0, percent = 0, floor = 0, deal = 0, why = 0, frame = 0, scalp = 0, put = 0, age = 0, seenAt = 0, sortSales = 0,
   listings = 0, sales = 0, goings = 0, gone = 0,
   ahead = 0, cheaper = 0, tied = 0, waitAt = 0, tierAt = 0, trend = 0, trendKnown = 0, trendStep = 0,
-  steps = 0, stepWidth = 0, stepDearer = 0,
-  stepLow = Out.stepLow, stepCount = Out.stepCount, stepUnits = Out.stepUnits, stepTraders = Out.stepTraders,
-  stepOldest = Out.stepOldest, stepAhead = Out.stepAhead, stepWait = Out.stepWait,
   sellFair = 0, sellFairTotal = 0, sellQuick = 0, sellQuickTotal = 0, sellBeat = 0, sellEach = 0, sellBrings = 0,
   againstLow = 0, againstOutside = 0, againstGuild = 0, againstFair = 0,
 }
@@ -187,24 +179,36 @@ local function KindOf(kind)
   return kindLevel[kind], kindQuality[kind]
 end
 
+-- The read open (Reads.Began), as the making began: its trader (0 for none) and when it began.
+local openTrader, openBegan = 0, 0
+
 -- When a listing of a trader that ends at `ends` was last seen standing: the trader's last whole read, or a later
--- partial read that covered it; with no whole read, the oldest partial read kept.
+-- partial read that covered it; with no whole read, the oldest partial read kept. At the trader whose read is open,
+-- a listing put up after every earlier read of it (its whole read, its partial reads and its searches' sightings,
+-- these kept to the minute) can only have come from that read's pages: seen as it began. A listing's end is kept
+-- to the hour, so its put-up time is taken half an hour early. One put up before keeps its time until the read is
+-- over, since a listing that went shows on no page.
 local function SeenAt(trader, ends)
   local seen = Traders.Info(trader)
   local partials = Traders.Partials(trader)
+  local put, last = ends - LISTING_S, seen
   if partials > 0 then
-    local put = ends - LISTING_S
     for p = 1, partials do
       local at, since = Traders.Partial(trader, p)
       if since > 0 and put >= since and at > seen then
         seen = at
       end
+      last = at + 60 > last and at + 60 or last
     end
     if seen == 0 then
       seen = Traders.Partial(trader, partials)
     end
   end
-  return seen
+  if trader == openTrader and Traders.Sightings(trader) > 0 then
+    local _, at = Traders.Sighting(trader, 1)
+    last = at + 60 > last and at + 60 or last
+  end
+  return (trader == openTrader and put - 1800 > last) and openBegan or seen
 end
 
 local function FillListings(item, now)
@@ -346,6 +350,7 @@ function Figures.Of(item, now)
   F.item, F.now, F.sort = item, now, sort
   F.category = category or (gear and GEAR_CATEGORY or OTHER_CATEGORY)
   F.bare = category and 0 or 1
+  openTrader, openBegan = Reads.Began()
   FillListings(item, now)
   FillSales(item, now)
   FillGoings(item)
@@ -402,18 +407,6 @@ end
 local function CopyDepth()
   F.ahead, F.cheaper, F.tied, F.waitAt, F.tierAt = Out.ahead, Out.cheaper, Out.tied, Out.waitAt, Out.tierAt
   F.trend, F.trendKnown, F.trendStep = Out.trend, Out.trendKnown, Out.trendStep
-end
-
-function Figures.Depth(each)
-  Depth.Of(In, Out, each)
-  CopyDepth()
-end
-
-function Figures.Steps()
-  Depth.Steps(In, Out)
-  Depth.StepCounts(In, Out)
-  F.steps, F.stepWidth, F.stepDearer = Out.steps, Out.stepWidth, Out.stepDearer
-  F.stepCounted, F.stepAheadCount, F.stepMarks = Out.stepCounted, Out.stepAheadCount, Out.stepMarks
 end
 
 function Figures.Sell(stack, level, quality)

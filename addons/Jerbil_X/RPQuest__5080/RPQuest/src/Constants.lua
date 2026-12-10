@@ -10,6 +10,8 @@
 -- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
 -- Ref: docs/adr/0021-visor-pergamino-lore-reader-y-esquema-v8.md
 -- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
+-- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
+-- Ref: docs/adr/0024-pergaminos-desbloqueables-en-puntos-de-descubrimiento.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -18,11 +20,11 @@ Addon.Constants = {
     METADATA = {
         NAME = "RPQuest",
         TITLE = "RPQuest",
-        VERSION = "1.14.0",
+        VERSION = "2.0.0",
         AUTHOR = "JerbilX",
     },
     QUEST_SCHEMA = {
-        CURRENT_VERSION = 9,
+        CURRENT_VERSION = 11,
     },
     COOP = {
         MAX_GROUP_SIZE = 4,
@@ -85,6 +87,11 @@ Addon.Constants = {
     },
     DIALOGUE = {
         MAX_NPCS = 4,
+        SOURCE_LOCALE_KEYS = {
+            dialogue = "LABEL_DIALOGUE_SOURCE_DIALOGUE",
+            feed = "LABEL_DIALOGUE_SOURCE_FEED",
+            mesmerize = "LABEL_DIALOGUE_SOURCE_MESMERIZE",
+        },
     },
     TEXT_LIMITS = {
         TITLE = 80,
@@ -96,6 +103,7 @@ Addon.Constants = {
         DIALOGUE_RESPONSE = 150,
         DIALOGUE_PARCHMENT_TITLE = 60,
         DIALOGUE_PARCHMENT_BODY = 200,
+        DIALOGUE_VAMPIRE_ALT_TEXT = 200,
         MAIL_ROLE_MESSAGE = 300,
     },
     QUEST_ROLE = {

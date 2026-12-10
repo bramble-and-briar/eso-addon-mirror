@@ -8,6 +8,8 @@
 -- GetCharacterList, GetItemIdsForCategory, GetItemLinkFromItemId,
 -- GetItemKnowledgeForCharacter, ITEM_CATEGORIES, and its refresh callbacks.
 
+local KelaPadUI = KelaPadUI
+
 -- Control prefix and scene name.
 local SCENE_NAME = "KelaCharacterKnowledge"
 local CALLBACK_NAME = "KelaPadUI_CharacterKnowledge"

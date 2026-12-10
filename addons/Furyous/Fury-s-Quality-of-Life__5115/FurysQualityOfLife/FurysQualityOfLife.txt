@@ -1,12 +1,12 @@
-## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v2026.12.08.28|r
+## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v2026.12.09.03|r
 ## Description: Small comforts: Select all, fishing, queue alert, gear lock, dungeon finder tools, Cloudrest swap, combat log, @names, callouts, who pulled, both bars, stacks, armory looks, set binding, auto eat, repair, charge, pets away, fewer pop-ups, open all, reminders, leads. All start off.
 ## Author: Furyous
-## Version: 2026.12.08.28
-## AddOnVersion: 2026120828
+## Version: 2026.12.09.03
+## AddOnVersion: 2026120903
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysQualityOfLife_SV
 ## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026120801 LibFoodDrinkBuff>=19
-## OptionalDependsOn: FurysCommandCenter
+## OptionalDependsOn: FurysCommandCenter LibGroupCombatStats
 
 FurysQualityOfLife.lua
 Fury.lua

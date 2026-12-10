@@ -2,7 +2,7 @@
     <Controls>
         <TopLevelControl name="Kela_Settings" inherits="ZO_Gamepad_ParametricList_Screen">
             <OnInitialized>
-                Kela_GamepadOptions_OnInitialize(self)
+                KelaPadUI.GamepadOptionsOnInitialize(self)
             </OnInitialized>
 			
 			

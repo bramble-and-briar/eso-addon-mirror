@@ -55,6 +55,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Where's My Guild Hall](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Where-s-My-Guild-Hall__1757) | Shadowfen | PC / Mac | 2.13.8 |
 | [Where's My Guildhall - MycroftJr Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MycroftJr/Where-s-My-Guildhall---MycroftJr-Patch__2454) | MycroftJr | PC / Mac | 2.1.3 |
 | [Where's My Sul'Xans Buff?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ParanoidGaming/Where-s-My-Sul-Xans-Buff__61069d72-f6b1-401b-b5a7-e7c3f1b32c5e) | ParanoidGaming | Console | — |
+| [WhichBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/WhichBar__5a4c4018-30a5-4e74-a5ea-f55ab5321c55) | Hopthings | Console | — |
 | [Whiskers' Butterfly Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Whiskers/Whiskers-Butterfly-Counter__4393) | Whiskers | PC / Mac | 1.2 |
 | [Whisper Notifier](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/War-Genesis/Whisper-Notifier__4089) | War Genesis | PC / Mac | 1.0.1 |
 | [Whispers Beyond](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Volcano_Beetle/Whispers-Beyond__5aa01879-0f7a-42e6-a52d-979261f97cf1) | Volcano_Beetle | Console | — |
@@ -100,6 +101,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [WTBConduits](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/init3/WTBConduits__2176) | init3 | PC / Mac | 3.1 |
 | [WtWsGuildhall for GuildMenu](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sityDJVEN25/WtWsGuildhall-for-GuildMenu__3286) | sityDJVEN25 | PC / Mac | 2.0 beta |
 | [WtWsGuildhallforChat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sityDJVEN25/WtWsGuildhallforChat__3278) | sityDJVEN25 | PC / Mac | 2.0 beta |
+| [WWDpad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/WWDpad__21a2a61f-e085-4a88-b299-587a33bff1f5) | FiNk3F13 | Console | — |
 | [Wykkyd Achievement Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/calia1120/Wykkyd-Achievement-Tracker__752) | calia1120 | PC / Mac | 2.3.5.5a |
 | [Wykkyd Achievement Tracker - Summerset API](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Casterial/Wykkyd-Achievement-Tracker---Summerset-API__2028) | Casterial | PC / Mac | 2.4.0.1 |
 | [Wykkyd Auto Repair](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/calia1120/Wykkyd-Auto-Repair__744) | calia1120 | PC / Mac | 2.6.2.0 |

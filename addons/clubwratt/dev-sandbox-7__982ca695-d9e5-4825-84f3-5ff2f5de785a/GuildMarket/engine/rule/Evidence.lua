@@ -11,7 +11,6 @@
 --   Pace.Of(In, Out)                       how fast every group sells
 --   Deal.Of(In, Out)                       the row's figures, the listing that represents the item, the deal
 --   Depth.Of(In, Out, each)                on demand: those ahead and the wait at a price, the trend
---   Depth.Steps(In, Out)                   on demand: the By Price rows
 --   Sell.Of(In, Out, stack, level, quality)   on demand: the Create Listing figures for the kind held
 --   Sell.At(In, Out, total, stack)         on demand: what a price in the box brings, and its wait
 --
@@ -130,8 +129,6 @@ local Out = {
   deal = 0, why = 0, frame = 0, scalp = 0, age = 0, seenAt = 0, sortSales = 0,
   -- Depth
   ahead = 0, cheaper = 0, tied = 0, waitAt = 0, tierAt = 0, trend = 0, trendKnown = 0, trendStep = 0,
-  steps = 0, stepWidth = 0, stepDearer = 0,
-  stepLow = {}, stepCount = {}, stepUnits = {}, stepTraders = {}, stepOldest = {}, stepAhead = {}, stepWait = {},
   -- Sell
   sellFair = 0, sellFairTotal = 0, sellQuick = 0, sellQuickTotal = 0, sellBeat = 0, sellEach = 0, sellBrings = 0,
 }
@@ -142,7 +139,8 @@ Evidence.In, Evidence.Out = In, Out
 local BY = {
   -- Price
   "level", "quality", "price", "conf", "how", "bound", "voices", "spread", "markLow", "markHigh",
-  "weightListings", "weightSeen", "weightGuessed", "weightOutside", "outside", "outsideFits",
+  "weightListings", "weightSeen", "weightGuessed", "weightOutside", "outside", "outsideFits", "from", "weightAt",
+  "lowWeight",
   -- Pace
   "rate", "proven", "sold", "wait", "tier", "days", "offer", "known", "seen", "seenEach", "fast",
 }

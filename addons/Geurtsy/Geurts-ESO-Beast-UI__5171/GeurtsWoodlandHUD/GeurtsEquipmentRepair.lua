@@ -1,7 +1,12 @@
-local hud = GeurtsWoodlandHUD
+local hud = GeurtsESOBeast.hud
 local NAME = "GeurtsWoodlandEquipmentRepair"
 local HOVER_ALPHA, PRESS_ALPHA = 0.17, 0.32
 local repair = {}
+local trace = GeurtsESOBeast.log.For("HUD", "EquipmentRepair")
+
+local function CanReadInventory()
+    return IsPlayerActivated() and not SCENE_MANAGER.isLoadingScreenShown
+end
 
 local function IsKitBag(bag)
     return bag == BAG_BACKPACK or (bag == BAG_VENGEANCE and IsCurrentCampaignVengeanceRuleset())
@@ -10,6 +15,21 @@ end
 local function CanUseKit(bag, slot)
     local usable, actionSlotOnly = IsItemUsable(bag, slot)
     return usable and not actionSlotOnly and CanInteractWithItem(bag, slot)
+end
+
+local function CurrentKitCount(kit, allowEmpty)
+    local bag, slot = kit.bag, kit.slot
+    if not IsKitBag(bag) then return end
+    local link = GetItemLink(bag, slot)
+    if not link or link == "" then return allowEmpty and 0 or nil end
+    if link ~= kit.link or GetItemType(bag, slot) ~= kit.itemType then return end
+    local id = GetItemUniqueId(bag, slot)
+    if kit.id and id then
+        if not AreId64sEqual(kit.id, id) then return end
+    elseif kit.id ~= id then
+        return
+    end
+    return GetSlotStackSize(bag, slot)
 end
 
 local function ReadKits()
@@ -39,12 +59,13 @@ local function ReadKits()
                     entry.count = entry.count + count
                     if instant then
                         if not entry.stack and CanUseKit(bag, slot) then
-                            entry.stack = { bag = bag, slot = slot, link = GetItemLink(bag, slot), itemType = itemType }
+                            entry.stack = { bag = bag, slot = slot, link = GetItemLink(bag, slot), itemType = itemType,
+                                id = GetItemUniqueId(bag, slot) }
                         end
                     elseif CanInteractWithItem(bag, slot) then
                         single[#single + 1] = {
                             bag = bag, slot = slot, count = count, link = GetItemLink(bag, slot),
-                            tier = GetRepairKitTier(bag, slot),
+                            tier = GetRepairKitTier(bag, slot), itemType = itemType, id = GetItemUniqueId(bag, slot),
                         }
                     end
                 end
@@ -97,6 +118,7 @@ end
 
 function repair:Refresh()
     if not self.open then return end
+    if not CanReadInventory() then self:Suspend() return end
     local items = self:ReadEquipment()
     local single, kits = ReadKits()
     local damaged = false
@@ -136,8 +158,9 @@ function repair:Refresh()
     self.kitsEmpty:SetHidden(#kits > 0)
 end
 
-function repair:Finish(message)
+function repair:Finish(message, outcome)
     EVENT_MANAGER:UnregisterForUpdate(NAME)
+    if self.pending then trace.Event("repair-finished", "outcome", outcome) end
     self.pending = nil
     if self.open then
         self.status:SetText(message)
@@ -147,41 +170,74 @@ end
 
 function repair:CheckRequest()
     local pending = self.pending
-    local condition = CurrentCondition(pending.item)
-    if not condition then
-        self:Finish("Equipped gear changed.")
+    if not pending then return end
+    if not CanReadInventory() then
+        self:Suspend()
+        return
+    end
+    local matchedItem, improvedCondition = false, false
+    for _, item in ipairs(pending.items) do
+        local condition = CurrentCondition(item)
+        if condition then
+            matchedItem = true
+            if condition > item.condition then
+                improvedCondition = true
+                break
+            end
+        end
+    end
+    if not matchedItem then
+        self:Finish("Equipped gear changed.", "gear-changed")
         return
     end
     local kit = pending.kit
-    local count = GetItemLink(kit.bag, kit.slot) == kit.link and GetSlotStackSize(kit.bag, kit.slot) or 0
-    if condition > pending.condition and count < kit.count then
-        self:Finish(pending.kitName and pending.kitName .. " used." or "Item repaired.")
+    local count = CurrentKitCount(kit, true)
+    if not count then
+        self:Finish("Repair kit stack changed before ESO confirmed the repair.", "kit-stack-changed")
+        return
+    end
+    if improvedCondition and count < kit.count then
+        self:Finish(pending.kitName and pending.kitName .. " used." or "Item repaired.", "confirmed")
     elseif GetFrameTimeSeconds() >= pending.expires then
-        self:Finish("ESO did not confirm the repair.")
+        self:Finish("ESO did not confirm the repair.", "confirmation-timeout")
     end
 end
 
-function repair:Request(item, kit, kitName)
+function repair:Request(items, kit, kitName)
+    if not CanReadInventory() then
+        self:Suspend()
+        return
+    end
+    local count = CurrentKitCount(kit)
+    if not count or count == 0 then
+        trace.Event("repair-aborted", "reason", "kit-stack-changed")
+        self.status:SetText("This repair kit is no longer available.")
+        self:Refresh()
+        return
+    end
+    kit.count = count
     self.pending = {
-        item = item, kit = kit, condition = item.condition,
-        kitName = kitName, expires = GetFrameTimeSeconds() + 5,
+        items = items, kit = kit, kitName = kitName,
+        expires = GetFrameTimeSeconds() + 5,
     }
+    trace.Event("repair-requested", "instant-kit", kitName ~= nil, "items", #items)
     if kitName then
         if not CallSecureProtected("UseItem", kit.bag, kit.slot) then
-            self:Finish("ESO couldn't use this repair kit.")
+            self:Finish("ESO couldn't use this repair kit.", "use-rejected")
             return
         end
     else
-        RepairItemWithRepairKit(BAG_WORN, item.slot, kit.bag, kit.slot)
+        RepairItemWithRepairKit(BAG_WORN, items[1].slot, kit.bag, kit.slot)
     end
     if not self.pending then return end
     self.status:SetText("Repairing…")
     self:Refresh()
-    EVENT_MANAGER:RegisterForUpdate(NAME, 100, function() self:CheckRequest() end)
+    if self.pending then EVENT_MANAGER:RegisterForUpdate(NAME, 100, function() self:CheckRequest() end) end
 end
 
 function repair:RepairOne(item)
     if not self.open or self.pending then return end
+    if not CanReadInventory() then self:Suspend() return end
     local condition = CurrentCondition(item)
     if not condition then
         self.status:SetText("Equipped gear changed. Select an item again.")
@@ -196,11 +252,12 @@ function repair:RepairOne(item)
         self:Refresh()
         return
     end
-    self:Request(item, kit)
+    self:Request({item}, kit)
 end
 
 function repair:UseKit(entry)
     if not self.open or self.pending or not entry.stack then return end
+    if not CanReadInventory() then self:Suspend() return end
     if IsUnitInCombat("player") then
         self.status:SetText("Use this kit after combat.")
         self:Refresh()
@@ -208,24 +265,22 @@ function repair:UseKit(entry)
     end
     local kit = entry.stack
     local bag, slot = kit.bag, kit.slot
-    if not IsKitBag(bag) or GetItemLink(bag, slot) ~= kit.link or GetItemType(bag, slot) ~= kit.itemType
-        or not CanUseKit(bag, slot) then
+    local count = CurrentKitCount(kit)
+    if not count or count == 0 or not CanUseKit(bag, slot) then
+        trace.Event("repair-aborted", "reason", "kit-unavailable")
         self.status:SetText("This repair kit is no longer available.")
         self:Refresh()
         return
     end
-    kit.count = GetSlotStackSize(bag, slot)
-    if kit.count == 0 then
-        self:Refresh()
-        return
-    end
+    local damaged = {}
     for _, item in ipairs(self:ReadEquipment()) do
-        if item.condition < 100 then
-            self:Request(item, kit, entry.name)
-            return
-        end
+        if item.condition < 100 then damaged[#damaged + 1] = item end
     end
-    self:Refresh()
+    if #damaged > 0 then
+        self:Request(damaged, kit, entry.name)
+    else
+        self:Refresh()
+    end
 end
 
 function repair:Close()
@@ -234,8 +289,14 @@ function repair:Close()
     self.control:SetHidden(true)
 end
 
+function repair:Suspend()
+    self:Close()
+    if self.pending then self:Finish(nil, "world-transition") end
+end
+
 function repair:Toggle()
     if self.open then self:Close() return end
+    if not CanReadInventory() then return end
     self.open = true
     self.status:SetText(self.pending and "Repairing…" or "")
     for _, row in ipairs(self.gearRows) do row.pressed = nil end
@@ -243,7 +304,7 @@ function repair:Toggle()
     ZO_Scroll_ResetToTop(self.gearScroll)
     ZO_Scroll_ResetToTop(self.kitScroll)
     self:Refresh()
-    self.control:SetHidden(false)
+    self.control:SetHidden(not self.open)
 end
 
 function repair:CreateGearRow(index)
@@ -345,7 +406,7 @@ function repair:Initialize(parent, ui, readCondition)
     local colors = ui.colors
     local background = ui.Backdrop(panel, width, height, 0, 0, colors.panel, colors.border)
     ui.RoundPanel(background)
-    ui.Label(panel, 260, 32, 14, 8, 23, colors.gold, nil, true):SetText("Repair")
+    ui.Label(panel, 260, 32, 14, 8, 23, colors.green, nil, true):SetText("Repair")
     local function Button(text, buttonWidth, x, callback)
         local button, label = ui.Button(panel, buttonWidth, 30, x, 9, callback, { rounded = true })
         ui.SetLabelSize(label, 14)
@@ -354,7 +415,7 @@ function repair:Initialize(parent, ui, readCondition)
     end
     Button("Close", 70, width - 84, function() self:Close() end)
     local function CreateList(name, x, listWidth, title, emptyText)
-        ui.Label(panel, listWidth, 24, x, 43, 15, colors.gold, nil, true):SetText(title)
+        ui.Label(panel, listWidth, 24, x, 43, 15, colors.green, nil, true):SetText(title)
         local scroll = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. name, panel, "ZO_ScrollContainer")
         scroll:SetDimensions(listWidth, 311)
         scroll:SetAnchor(TOPLEFT, panel, TOPLEFT, x, 70)
@@ -384,7 +445,10 @@ function repair:Initialize(parent, ui, readCondition)
         if IsCurrentCampaignVengeanceRuleset() then RefreshOpenPanel() end
     end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ITEM_REPAIR_FAILURE, function(_, reason)
-        if self.pending then self:Finish(GetString("SI_ITEMREPAIRREASON", reason)) end
+        if self.pending then
+            trace.Event("repair-failure", "reason", reason)
+            self:Finish(GetString("SI_ITEMREPAIRREASON", reason), "failed")
+        end
     end)
 end
 

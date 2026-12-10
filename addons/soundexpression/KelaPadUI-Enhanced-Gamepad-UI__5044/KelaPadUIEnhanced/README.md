@@ -9,6 +9,12 @@
 
 ## At a glance
 
+New in 3.2.0: a dungeon finder that shows each dungeon's style pages, monster set,
+armor sets, and achievements, colored pledge dungeons, a setting for crafting
+favorites and Products, trade history, companion progress, and the reset time
+kept separately for each server, and tooltips that no longer replace the game's
+own code.
+
 New in 3.1.0: favorites at the provisioning, alchemy, and enchanting stations
 (L3), a Products screen at the alchemy and enchanting stations that lists
 everything your bags can make with search, filters, and a count per row, an
@@ -131,7 +137,7 @@ imported. Export anything you need from them before deleting those folders.
   supports, and unavailable data is shown as `N/A`.
 - Adds a known-item filter and price-effect filter to guild-store searches while
   keeping the normal paginated results.
-- Tracks buying, listing, and removal history, with retention cleanup on load.
+- Tracks buying, listing, and removal history per server, with retention cleanup on load.
 - Adds ATT guild statistics and guild colors to trading tooltips.
 
 ### Sets browser
@@ -214,12 +220,16 @@ imported. Export anything you need from them before deleting those folders.
 - Rapport changes can show as a line in your chat window that only you see;
   turn it off with Rapport changes in chat.
 - Companion builds are recorded while the companion is summoned and shared by
-  all characters; rapport is recorded per character. Missing data is never
+  all characters on the same server; rapport is recorded per character. Missing data is never
   invented, and cached rows are labeled as recorded while summoned.
 
 ### Dungeon finder and pledges
 
-- Adds role, activity, and pledge details to the dungeon finder.
+- Colors the dungeon with your active pledge in the dungeon finder: blue while the
+  pledge is active, green once it is ready to turn in.
+- Shows each dungeon's monster mask and shoulder style pages, its monster set
+  pieces (greyed out until collected), how many pieces of each armor set you have,
+  and your achievements for it, without scrolling.
 - Tracks Undaunted pledges for the current character and reset day.
 - `/pledges` (or `/pledge`) prints the current pledge status in chat.
 

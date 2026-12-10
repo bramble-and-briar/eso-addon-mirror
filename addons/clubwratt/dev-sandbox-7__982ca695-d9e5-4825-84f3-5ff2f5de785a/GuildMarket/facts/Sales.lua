@@ -35,6 +35,17 @@
 --
 -- Add, FoldOld and the moves note the item for "item touched"; the caller ends its step with Saved.Flush.
 --
+-- Signals, so that sums kept over every item's sales (engine/GuildSales) change by what changed and nothing more:
+--   Sales.ADDED   "sale added" (item, guildId, price, time): a single sale kept by Add, its time as kept (to the
+--                 minute)
+--   Sales.SUMMED  "sale summed" (item, guildId, price, time, day): a single sale FoldOld took into the day's sum
+--                 of its kind and guild, `day` the first second of that day
+-- The moves of a fold change no guild's sales and say nothing. What the merges shed is told by Sales.Shed:
+--   Sales.Shed() -> count, merging  how many records the merges of the two stores have left out so far (retention,
+--                                   a forget), counted as a merge refuses them, and whether a merge of either is
+--                                   under way: what it leaves out goes from what a reader sees only as it ends, so
+--                                   sums made over the whole store while one runs are made again after it
+--
 -- What is saved in the world:
 --   sales   a `Runs` store by item of 14-byte records: kind 2 digits, guild slot plus 45 for an own sale 1,
 --           quantity 2, price 5, time 4 (minutes since 2026)
@@ -45,11 +56,16 @@
 --           ranges (a console showed one guild's history held in 172), the lowest ids dropped first
 local GM = GuildMarket
 local Log = GM.Log
+local Signal = GM.Signal
 local Digits = GM.Digits
 local Runs = GM.Runs
 local Saved = GM.Saved
 
 local Sales = {}
+
+Sales.ADDED, Sales.SUMMED = "sale added", "sale summed"
+Signal.Declare(Sales.ADDED)
+Signal.Declare(Sales.SUMMED)
 
 local Get1, Get2, Get3, Get4, Get5, Put = Digits.Get1, Digits.Get2, Digits.Get3, Digits.Get4, Digits.Get5, Digits.Put
 local floor = math.floor
@@ -69,16 +85,25 @@ local guilds = nil            -- world.guilds
 local slotOf = {}             -- guild id -> slot
 local ranges = {}             -- slot -> the coverage as numbers: low, high, low, high ...; its `n` is how many numbers
 local saleCut, dayCut = 0, 0  -- what the merges shed under
+local shed = 0                -- records the merges' keep refused
 
 -- A day's sums gathered by FoldOld: kind, slot, day, and the three totals, `groups` of them.
 local gKind, gSlot, gDay, gSales, gUnits, gGold, groups = {}, {}, {}, {}, {}, {}, 0
 
 local function KeepSale(text, at)
-  return Get4(text, at + 10) >= saleCut
+  if Get4(text, at + 10) >= saleCut then
+    return true
+  end
+  shed = shed + 1
+  return false
 end
 
 local function KeepSum(text, at)
-  return Get2(text, at + 3) >= dayCut
+  if Get2(text, at + 3) >= dayCut then
+    return true
+  end
+  shed = shed + 1
+  return false
 end
 
 local function Id(text, at)
@@ -133,6 +158,10 @@ end)
 
 function Sales.Store()
   return S
+end
+
+function Sales.Shed()
+  return shed, Runs.Merging(S) or Runs.Merging(U)
 end
 
 function Sales.SumStore()
@@ -198,6 +227,7 @@ function Sales.Add(item, kind, guildId, quantity, price, time, own)
   end
   WriteSale(item, kind, slot + (own and OWN or 0), quantity, price, minutes)
   Saved.Touch(item)
+  Signal.Emit(Sales.ADDED, item, guildId, price, EPOCH + minutes * 60)
   return true
 end
 
@@ -247,11 +277,12 @@ function Sales.FoldOld(item, before)
     local text, at = Runs.At(S, i)
     local minutes = Get4(text, at + 10)
     if minutes < cut then
-      local quantity, price = Get2(text, at + 3), Get5(text, at + 5)
-      local g = Group(Get2(text, at), Get1(text, at + 2) % OWN, floor(minutes / 1440), 1, quantity, price)
+      local quantity, price, slot = Get2(text, at + 3), Get5(text, at + 5), Get1(text, at + 2) % OWN
+      local g = Group(Get2(text, at), slot, floor(minutes / 1440), 1, quantity, price)
       gSales[g], gUnits[g], gGold[g] = gSales[g] + 1, gUnits[g] + quantity, gGold[g] + price
       Runs.Remove(S, i)
       folded = folded + 1
+      Signal.Emit(Sales.SUMMED, item, guilds[slot].id, price, EPOCH + minutes * 60, EPOCH + gDay[g] * 86400)
     end
   end
   if folded == 0 then

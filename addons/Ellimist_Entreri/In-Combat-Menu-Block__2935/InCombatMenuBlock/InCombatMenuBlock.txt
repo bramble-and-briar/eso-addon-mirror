@@ -1,8 +1,8 @@
 ## Title: |cFF9900In Combat Menu Block|r
 ## Description: Add-on preventing the accidental opening of menus/pressing keys while in combat! |cFF0000With Update 0.1.3 the save system has been refactored: If any issues arise with the add-ons settings/save see the mod description on ESOUI or Minion for a fix!|r
 ## Author: |c33cc33@Ellimist_Entreri|r
-## Version: 0.2.4
-## APIVersion: 100035
+## Version: 0.3.2
+## APIVersion: 101051 101052
 ## SavedVariables: InCombatMenuBlockSavedVars
 ## DependsOn: LibAddonMenu-2.0
 

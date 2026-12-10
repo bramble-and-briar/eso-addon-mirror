@@ -180,6 +180,7 @@ ADK.defaults = {
     radarAlwaysShow       = false,
     radarMaxRows          = 5,
     unlocked              = false,
+    hideOutOfCombat       = true,   -- frames only show in combat (and for a moment after an alert)
 
     -- positions (v1.5 keys kept)
     mainPanelX = 20,   mainPanelY = 400,  mainPanelScale = 1.0,
@@ -190,6 +191,39 @@ ADK.defaults = {
     -- cache of LibESQL name lookups, per API version
     catalog = nil,          -- v2.0 leftover, cleared on load
 }
+
+-- ── Editable text ────────────────────────────────────────────────────────────
+-- Every word the frames show can be renamed in Settings -> Text. An empty
+-- box means "use the default".
+ADK.TEXTS = {
+    { key = "textAvoid",          default = "AVOID",            name = "Alert: avoid word" },
+    { key = "textRoll",           default = "ROLL NOW",         name = "Alert: roll word" },
+    { key = "textPetrify",        default = "Petrify",          name = "Alert title: Petrify" },
+    { key = "textFossilize",      default = "Fossilize",        name = "Alert title: Fossilize" },
+    { key = "textRocks",          default = "Shattering Rocks", name = "Alert title: Shattering Rocks" },
+    { key = "textStandard",       default = "",                 name = "Alert title: Standard", tooltip = "Empty = the skill's own name." },
+    { key = "textCorrosiveTitle", default = "CORROSIVE ARMOR",  name = "Corrosive card: title" },
+    { key = "textCorrosiveHit",   default = "IN RANGE",         name = "Corrosive card: status" },
+    { key = "textCorrosiveCrit",  default = "CRITICAL",         name = "Corrosive card: crit status" },
+    { key = "textRadarTitle",     default = "DRAGONKNIGHTS",    name = "Radar: title" },
+    { key = "textKilledBy",       default = "KILLED BY",        name = "Death recap: caption" },
+}
+ADK.TEXT_DEFAULT = {}
+for _, t in ipairs(ADK.TEXTS) do ADK.TEXT_DEFAULT[t.key] = t.default end
+
+--- custom text for key, or its default when unset / empty
+function ADK.Text(key)
+    local v = ADK.savedVars and ADK.savedVars[key]
+    if type(v) == "string" and v ~= "" then return v end
+    return ADK.TEXT_DEFAULT[key] or ""
+end
+
+--- re-apply text to the frames after a change in Settings
+function ADK.ApplyText()
+    for _, m in pairs(ADK.UI) do
+        if type(m) == "table" and type(m.ApplyText) == "function" then pcall(m.ApplyText) end
+    end
+end
 
 --- Read a setting. Numeric settings are always returned as numbers: LAM
 --- slider edit boxes can hand back strings, and comparing one with a number

@@ -2,7 +2,9 @@
 -- read from SavedVariables/LibDebugLogger.lua on the gamepad UI. Every section
 -- is pcall-wrapped: one missing API or bad quest must not abort the whole dump.
 
-SLASH_COMMANDS["/keladiag"] = function()
+local KelaPadUI = KelaPadUI
+
+local function KelaRunDiagnostics()
 	local L = KelaPadUI.log
 	if not L and LibDebugLogger then
 		L = LibDebugLogger:Create(KelaPadUI.name)
@@ -14,12 +16,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 	end
 
 	local function log(fmt, ...)
-		local ok, message = pcall(string.format, fmt, ...)
-		if ok then
-			L:Info(message)
-		else
-			L:Error("FORMAT ERROR: %s | %s", tostring(fmt), tostring(message))
-		end
+		L:Info(string.format(fmt, ...))
 	end
 
 	local function section(name, fn)
@@ -36,25 +33,22 @@ SLASH_COMMANDS["/keladiag"] = function()
 		if type(seconds) ~= "number" or seconds <= 0 then
 			return tostring(seconds)
 		end
-		local ok, text = pcall(os.date, "!%Y-%m-%d %H:%M UTC", seconds)
-		if ok and text then
-			return text
+		-- os.date raises for a time outside its range (year 2100 here), so check it first.
+		if seconds >= 4102444800 then
+			return tostring(seconds)
 		end
-		return tostring(seconds)
+		return os.date("!%Y-%m-%d %H:%M UTC", seconds)
 	end
 
 	local function LogDailyResetBounds(savedKey, state)
 		local now = GetTimeStamp and GetTimeStamp() or 0
 		local timedReset = nil
 		if GetTimedActivityTypeResetTimeS and TIMED_ACTIVITY_TYPE_DAILY then
-			local ok, resetTime = pcall(GetTimedActivityTypeResetTimeS, TIMED_ACTIVITY_TYPE_DAILY)
-			if ok then
-				timedReset = resetTime
-			end
+			timedReset = GetTimedActivityTypeResetTimeS(TIMED_ACTIVITY_TYPE_DAILY)
 		end
 		local remaining = GetTimeUntilNextDailyLoginRewardClaimS and GetTimeUntilNextDailyLoginRewardClaimS() or nil
 
-		local learned = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyResetOffset or nil
+		local learned = KelaPadUI.GetServerSaved().dailyResetOffset
 		local learnedText = type(learned) == "number"
 			and string.format("yes(%02d:%02d UTC)", math.floor(learned / 3600), math.floor((learned % 3600) / 60))
 			or "no"
@@ -112,8 +106,8 @@ SLASH_COMMANDS["/keladiag"] = function()
 		local parts = {}
 		for _, feature in ipairs(features) do
 			local name, settingId = feature[1], feature[2]
-			local ok, enabled = pcall(KelaPadUI.GetSettingBool, KelaPadUI.Setting.SYSTEM, settingId)
-			parts[#parts + 1] = string.format("%s=%s", name, ok and tostring(enabled) or "ERROR")
+			local enabled = KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, settingId)
+			parts[#parts + 1] = string.format("%s=%s", name, tostring(enabled))
 		end
 		table.sort(parts)
 		log("%s", table.concat(parts, " | "))
@@ -150,8 +144,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 			if type(GetLFGCooldownTimeRemainingSeconds) ~= "function" or not cooldownType then
 				return "n/a"
 			end
-			local ok, remaining = pcall(GetLFGCooldownTimeRemainingSeconds, cooldownType)
-			return ok and tostring(remaining) or ("ERROR:" .. tostring(remaining))
+			return tostring(GetLFGCooldownTimeRemainingSeconds(cooldownType))
 		end
 		log("lfgCooldownApi=%s | dungeon=%s | battleground=%s",
 			tostring(type(GetLFGCooldownTimeRemainingSeconds) == "function"),
@@ -390,6 +383,80 @@ SLASH_COMMANDS["/keladiag"] = function()
 		end
 	end)
 
+	-- Every finder dungeon with what the dungeon finder panel will show: the monster set and its
+	-- head and shoulder pieces, the mask and shoulder style collectibles found by name, the other
+	-- armor sets, and the achievements. Read it to check the style matches by eye.
+	section("dungeon finder data", function()
+		local info = KelaPadUI.DungeonInfo
+		if not info or not LibSets or not LibSets.GetAllDungeonZoneIdData then
+			log("DungeonInfo or LibSets is missing")
+			return
+		end
+		local headCategory = GetOutfitSlotDataCollectibleCategoryId(OUTFIT_SLOT_HEAD)
+		local shoulderCategory = GetOutfitSlotDataCollectibleCategoryId(OUTFIT_SLOT_SHOULDERS)
+		local headCount, shoulderCount = info.CountStyles()
+		log("headCategory=%s (%s) styles=%d | shoulderCategory=%s (%s) styles=%d",
+			tostring(headCategory), tostring(GetCollectibleCategoryNameByCategoryId(headCategory)), headCount,
+			tostring(shoulderCategory), tostring(GetCollectibleCategoryNameByCategoryId(shoulderCategory)), shoulderCount)
+
+		local zones = {}
+		for zoneId, data in pairs(LibSets.GetAllDungeonZoneIdData()) do
+			if type(data) == "table" and not data.isTrial and data.dungeonFinderId then
+				zones[#zones + 1] = zoneId
+			end
+		end
+		table.sort(zones)
+		local function mark(state)
+			if not state then
+				return "none"
+			end
+			return string.format("%s=%s", tostring(state.name or "icon"), state.unlocked and "yes" or "no")
+		end
+		for _, zoneId in ipairs(zones) do
+			local ok, err = pcall(function()
+				local dungeon = info.Get(zoneId)
+				local monster = dungeon.monster
+				log("Z%d|%s|monster=%s", zoneId, tostring(LibSets.GetZoneName(zoneId)),
+					monster and string.format("%s %d/%d pieces=%d", tostring(monster.name),
+						monster.unlocked, monster.total, #monster.pieces) or "none")
+				if dungeon.stylePages then
+					log("  styles|mask=%s|shoulders=%s", mark(dungeon.stylePages.mask), mark(dungeon.stylePages.shoulders))
+					-- A missing style: list the styles that hold the longest word of the set's name.
+					for _, slot in ipairs({ "head", "shoulders" }) do
+						local state = (slot == "head") and dungeon.stylePages.mask or dungeon.stylePages.shoulders
+						if not state and monster then
+							local word = ""
+							for part in string.gmatch(monster.name, "%a+") do
+								if #part > #word then
+									word = part
+								end
+							end
+							local found = info.SearchStyles(slot, word)
+							log("  noStyle|%s|word=%s|candidates=%s", slot, word,
+								#found > 0 and table.concat(found, "; ", 1, math.min(#found, 8)) or "none")
+						end
+					end
+				end
+				local sets = {}
+				for _, set in ipairs(dungeon.sets) do
+					sets[#sets + 1] = string.format("%s %d/%d", tostring(set.name), set.unlocked, set.total)
+				end
+				log("  sets|%s", #sets > 0 and table.concat(sets, "; ") or "none")
+				local main = {}
+				for _, ach in ipairs(dungeon.achievements.main) do
+					main[#main + 1] = string.format("%s:%s=%s", tostring(ach.key), tostring(ach.id), ach.done and "yes" or "no")
+				end
+				log("  achievements|main %s", #main > 0 and table.concat(main, " ") or "none")
+				for _, ach in ipairs(dungeon.achievements.extra) do
+					log("  extra|%s|%s|%s", tostring(ach.id), tostring(ach.name), ach.done and "yes" or "no")
+				end
+			end)
+			if not ok then
+				log("Z%d failed: %s", zoneId, tostring(err))
+			end
+		end
+	end)
+
 	section("recent warnings and errors", function()
 		local entries = LibDebugLogger and LibDebugLogger:GetLog()
 		if not entries then
@@ -443,4 +510,9 @@ SLASH_COMMANDS["/keladiag"] = function()
 
 	log("KelaPadUI diagnostics end")
 	d("KelaPadUI diagnostics written to LibDebugLogger.")
+end
+
+-- Called from KelaPadUI_OnLoaded. Only exists when this file is enabled in the manifest.
+function KelaPadUI.RegisterDiagnosticsCommand()
+	SLASH_COMMANDS["/keladiag"] = KelaRunDiagnostics
 end

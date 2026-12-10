@@ -1,4 +1,4 @@
-local hud = GeurtsWoodlandHUD
+local hud = GeurtsESOBeast.hud
 hud.boons = {}
 local boons = hud.boons
 local dialogName = "GEURTS_WOODLAND_MUNDUS_BOONS"

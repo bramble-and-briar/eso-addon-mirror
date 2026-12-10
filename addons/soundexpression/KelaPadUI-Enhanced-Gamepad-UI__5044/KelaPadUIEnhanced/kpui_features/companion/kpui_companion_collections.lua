@@ -6,30 +6,49 @@
 -- when possible and falls back to a snapshot recorded while the companion was
 -- summoned. Empty or not-yet-initialized sections never replace a good snapshot.
 
+local KelaPadUI = KelaPadUI
+
 local COMPANION_COLLECTIONS_EVENT_NAMESPACE = "KelaPadUI_CompanionCollections"
 local COMPANION_SNAPSHOT_VERSION = 1
 local COMPANION_TOOLTIP_STYLE = "companionCollectionsSection"
 
+-- Ability names were stored with each snapshot before; they follow the client language, so they
+-- are looked up from the ability id when drawn and the stored ones are dropped.
+local function DropStoredNames(snapshots)
+    for _, build in pairs(snapshots.builds) do
+        if type(build) == "table" then
+            build.perkName = nil
+            if type(build.ultimate) == "table" then
+                build.ultimate.name = nil
+            end
+            if type(build.skills) == "table" then
+                for _, skill in pairs(build.skills) do
+                    if type(skill) == "table" then
+                        skill.name = nil
+                    end
+                end
+            end
+        end
+    end
+end
+
+local namesDropped = false
+
+-- Companion progress belongs to the server the player is on (see KelaPadUI.GetServerSaved).
 local function GetCompanionSnapshotStore()
-    if type(KelaPadUIEnhanced_SV) ~= "table" then
-        KelaPadUIEnhanced_SV = {}
+    local snapshots = KelaPadUI.GetServerSavedTable("companionSnapshots", "companionSnapshots")
+    if snapshots.version == nil then
+        snapshots.version = COMPANION_SNAPSHOT_VERSION
     end
-
-    local snapshots = KelaPadUIEnhanced_SV.companionSnapshots
-    if type(snapshots) ~= "table" then
-        snapshots = {
-            version = COMPANION_SNAPSHOT_VERSION,
-            builds = {},
-            rapport = {},
-        }
-        KelaPadUIEnhanced_SV.companionSnapshots = snapshots
-    end
-
     if type(snapshots.builds) ~= "table" then
         snapshots.builds = {}
     end
     if type(snapshots.rapport) ~= "table" then
         snapshots.rapport = {}
+    end
+    if not namesDropped then
+        namesDropped = true
+        DropStoredNames(snapshots)
     end
 
     return snapshots
@@ -165,7 +184,6 @@ local function BuildLiveCompanionSnapshot(companionId)
                     index = #skills + 1,
                     slot = slot,
                     abilityId = abilityId,
-                    name = FormatAbilityName(abilityId),
                 }
             end
         end
@@ -178,7 +196,6 @@ local function BuildLiveCompanionSnapshot(companionId)
         if ultimateAbilityId and ultimateAbilityId > 0 then
             snapshot.ultimate = {
                 abilityId = ultimateAbilityId,
-                name = FormatAbilityName(ultimateAbilityId),
             }
         end
     end
@@ -210,7 +227,6 @@ local function BuildLiveCompanionSnapshot(companionId)
     local perkAbilityId = GetCompanionPassivePerkAbilityId(companionId)
     if perkAbilityId and perkAbilityId > 0 then
         snapshot.perkAbilityId = perkAbilityId
-        snapshot.perkName = FormatAbilityName(perkAbilityId)
     end
 
     return snapshot
@@ -408,11 +424,8 @@ local function AddCompanionTooltipSections(tooltip, companionId, isActive)
         perkAbilityId = GetCompanionPassivePerkAbilityId(companionId)
     end
 
-    local perkName = display and display.perkName
-    local livePerkName = FormatAbilityName(perkAbilityId)
-    if livePerkName then
-        perkName = livePerkName
-    end
+    -- The name is read from the ability id each time, in the client's language.
+    local perkName = FormatAbilityName(perkAbilityId)
 
     if perkName and perkName ~= "" then
         section:AddLine(" ")
@@ -580,8 +593,10 @@ local function OnCompanionSlotUpdated(hotbarCategory)
     end
 end
 
-local function OnInventorySlotUpdated(_, bagId)
-    if bagId == BAG_COMPANION_WORN and HasActiveCompanion() then
+-- Registered with REGISTER_FILTER_BAG_ID = BAG_COMPANION_WORN below, so the
+-- engine calls this only for companion gear.
+local function OnInventorySlotUpdated()
+    if HasActiveCompanion() then
         QueueCompanionCapture(300)
     end
 end
@@ -599,6 +614,9 @@ function KelaPadUI.SetupCompanionCollections()
     if GAMEPAD_COLLECTIONS_BOOK and GAMEPAD_COLLECTIONS_BOOK.RefreshStandardTooltip then
         SecurePostHook(GAMEPAD_COLLECTIONS_BOOK, "RefreshStandardTooltip", AddCompanionDetailsToCollectionsTooltip)
     end
+    -- The Companions page is a different screen with its own RefreshStandardTooltip. Its class is
+    -- global in the base game (companioncollectionbook_gamepad.lua), so the hook goes on the class.
+    SecurePostHook(ZO_CompanionCollectionBook_Gamepad, "RefreshStandardTooltip", AddCompanionDetailsToCollectionsTooltip)
 
     EVENT_MANAGER:RegisterForEvent(COMPANION_COLLECTIONS_EVENT_NAMESPACE, EVENT_COMPANION_ACTIVATED, OnCompanionActivated)
     EVENT_MANAGER:RegisterForEvent(COMPANION_COLLECTIONS_EVENT_NAMESPACE, EVENT_ACTIVE_COMPANION_STATE_CHANGED, OnActiveCompanionStateChanged)

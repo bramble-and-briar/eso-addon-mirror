@@ -17,6 +17,8 @@
 -- current account's achievements are shown; multi-account data from
 -- LibMultiAccountAchievements is not.
 
+local KelaPadUI = KelaPadUI
+
 local SCENE_NAME = "KelaRaidificator"
 local EVENT_NAMESPACE = "KelaPadUI_Raidificator"
 

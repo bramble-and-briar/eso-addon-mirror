@@ -1,8 +1,8 @@
 ## Title: Houser's Ephemera
 ## Description: Leave letters, notes, posters and books in your homes for visitors to find, read and collect. Visitors walk in and read, no codes needed (opt-in), or use a share code. 68 papers, 33 glows, seals, guild "Apply to join" and AO3 story links.
 ## Author: Guardianwulf & Claude
-## Version: 1.2.0
-## AddOnVersion: 120
+## Version: 1.2.1
+## AddOnVersion: 121
 ## APIVersion: 101051
 ## SavedVariables: HousersEphemera_SV
 

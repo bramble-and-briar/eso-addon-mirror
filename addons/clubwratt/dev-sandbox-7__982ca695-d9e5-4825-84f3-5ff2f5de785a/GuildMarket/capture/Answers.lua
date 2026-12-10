@@ -18,6 +18,10 @@
 --                              show). While none does, a queued category is let go unasked as its turn comes,
 --                              and counts for nothing
 --   Questions.CategoriesLeft() how many more this session may queue
+--   Questions.Icon(item, kind, at) -> path   the texture of the icon of an item's kind, for a row in sight on the
+--                              place named `at`: ItemInfo.Icon's, asked of the game once an id a UI load and at most
+--                              ItemInfo.ICONS_MOST ids, so past that an id not yet asked has none. The link's text
+--                              is made only for an id not yet asked. nil for a kind the item does not have (nil)
 --
 -- When: never before "settled" (the first seconds after arrival belong to every add-on), as a BACKGROUND job a
 -- few ids a step, and never when Room refuses the room a question takes. An id with an answer already kept (on
@@ -27,8 +31,10 @@
 -- At "settled" the items still waiting from earlier sessions are found by one walk of the items, in steps.
 -- Folds that answers queue are done by a BACKGROUND job (Items.FoldStep), which waits while a whole read is open.
 --
--- The log: as the asking job ends, one "mem:" line says how many ids it asked, how many this session, and the pool
--- before and after them.
+-- The log: one "mem:" line for every SAY_EVERY ids asked, written as an asking job ends: how many since the line
+-- before, how many this session, and the pool before and after them. For icons, once a UI load for each place, a
+-- "ui:" line the frame after its first rows were drawn: how many of them carry an icon and how many icon ids this
+-- UI load has asked of its most; and once, the line that the most is reached.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
@@ -36,6 +42,7 @@ local Signal = GM.Signal
 local Work = GM.Work
 local Room = GM.Room
 local Loop = GM.Loop
+local Events = GM.Events
 local ItemInfo = GM.ItemInfo
 local Saved = GM.Saved
 local Items = GM.Items
@@ -47,7 +54,8 @@ Questions.MOST_A_SESSION = 2500
 Questions.CATEGORIES_A_SESSION = 300
 Questions.A_STEP = 4
 local ROOM_MB = 1              -- what a step of questions may take of the pool, at most
-local SWEEP_A_STEP = 2000      -- items a step of the walk looks at
+local SWEEP_A_PIECE = 64       -- items a piece of the walk looks at: about 1.6 ms on the console (LOG 53004: 25,271
+                               -- items in 620 ms)
 
 local SORT = { plain = Items.PLAIN, gear = Items.GEAR, apart = Items.APART }
 local CODE = {}
@@ -61,7 +69,10 @@ local wanted = {}              -- ids queued for their category though their ite
 local categories, wanting = 0, false   -- how many of those this session; whether a screen wants them now
 local asked, settled = 0, false
 local asking, folding, sweeping = nil, nil, nil       -- the jobs under way
-local jobAsked, poolBefore = 0, nil
+local jobAsked, poolBefore = 0, nil     -- the ids asked since the log's last line of them, and the pool before them
+local SAY_EVERY = 250
+local drawn = { at = nil, rows = 0, icons = 0 }   -- the first rows drawn on a place: its name, rows, those with icons
+local toldIcons = {}           -- the places whose icons' line is written this UI load, by name
 
 function Questions.Asked()
   return asked
@@ -163,11 +174,11 @@ end
 
 local function AskDone()
   asking = nil
-  if jobAsked > 0 then
-    Log.Add("mem", "answers: %s ids asked of the game (%s this session, at most %s); the pool %s to %s MB",
-      jobAsked, asked, Questions.MOST_A_SESSION, poolBefore or "unread", Room.Pool() or "unread")
+  if jobAsked >= SAY_EVERY then
+    Log.Add("mem", "answers: %s ids asked of the game (%s this session, at most %s); the pool %.2f -> %.2f MB",
+      jobAsked, asked, Questions.MOST_A_SESSION, poolBefore or 0, Room.Pool() or 0)
+    jobAsked = 0
   end
-  jobAsked = 0
   if head > tail then
     head, tail = 1, 0
   end
@@ -175,7 +186,9 @@ end
 
 local function Start()
   if settled and not asking and head <= tail then
-    poolBefore = Room.Pool()
+    if jobAsked == 0 then
+      poolBefore = Room.Pool()
+    end
     asking = Work.Add({ name = "answers", rank = Work.BACKGROUND, step = AskStep, done = AskDone })
   end
 end
@@ -202,10 +215,43 @@ function Questions.Category(item)
   return true
 end
 
--- The walk at "settled": every item still waiting for an answer, from earlier sessions, is queued.
-local function SweepStep(job)
+local function Drawn()
+  if drawn.at then
+    Log.Add("ui", "icons at %s: %s of the %s rows first drawn carry one; %s icon ids asked of the game this UI load, of "
+      .. "the %s it may ask", drawn.at, drawn.icons, drawn.rows, ItemInfo.IconsAsked(), ItemInfo.ICONS_MOST)
+    toldIcons[drawn.at], drawn.at = true, nil
+  end
+end
+
+function Questions.Icon(item, kind, at)
+  local path = nil
+  if kind and kind >= 1 and kind <= Items.Kinds(item) then
+    local id = Items.Key(item, kind)
+    local known
+    path, known = ItemInfo.Icon(id)
+    if not known then
+      path, known = ItemInfo.Icon(id, Items.Link(item, kind))
+      if not known and ItemInfo.IconsAsked() >= ItemInfo.ICONS_MOST then
+        Log.Once("icons: the most asked", "ui", "icons: %s icon ids asked this UI load, the most: a row of an item not "
+          .. "asked yet shows no icon until the UI is loaded again", ItemInfo.IconsAsked())
+      end
+    end
+  end
+  if at and not toldIcons[at] then
+    if drawn.at ~= at then
+      drawn.at, drawn.rows, drawn.icons = at, 0, 0
+      Events.Later("icons drawn", 0, Drawn)
+    end
+    drawn.rows = drawn.rows + 1
+    drawn.icons = drawn.icons + (path and 1 or 0)
+  end
+  return path
+end
+
+-- The walk at "settled": every item still waiting for an answer, from earlier sessions, is queued, a piece at a time.
+local function SweepPiece(job)
   local count = Items.Count()
-  local last = job.at + SWEEP_A_STEP - 1
+  local last = job.at + SWEEP_A_PIECE - 1
   if last > count then
     last = count
   end
@@ -236,7 +282,7 @@ end)
 
 Signal.On(Loop.SETTLED, function()
   settled = true
-  sweeping = Work.Add({ name = "answers waiting", rank = Work.BACKGROUND, step = SweepStep, done = SweepDone, at = 1 })
+  sweeping = Work.Add({ name = "answers waiting", rank = Work.BACKGROUND, each = SweepPiece, done = SweepDone, at = 1 })
 end)
 
 GM.Questions = Questions

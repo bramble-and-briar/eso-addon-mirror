@@ -24,7 +24,7 @@ local ZONE_CHECK_TICK_DIVISOR = 8 -- 8 * 250 ms = vérification des zones toutes
 
 local AeternalGroupTools = {
     name = ADDON_NAME,
-    version = "1.6",
+    version = "1.7",
     mainInterval = 250,         -- Suivi rez / zone : 4 Hz (zone vérifiée à 0.5 Hz)
     pulseInterval = 50,         -- Pulsation fluide des alertes critiques : 20 Hz (uniquement si active)
     loop3DInterval = 16,        -- Mise à jour fluide des éléments 3D (~60 Hz)
@@ -185,7 +185,7 @@ local CFG = {
     },
     availableStyleChoices = { "Outline", "Thick Soft Shadow", "Thin Soft Shadow", "Drop Shadow", "None" },
     borderPositionChoices = { "Left", "Right", "Left & Right", "Bottom", "Top", "Bottom & Top", "Hidden" },
-    ultTextChoices = { "Ult Points", "Ult Percent", "Health Percent", "Hidden" },
+    infoValueChoices = { "Health Percent", "Health (Current / Max)", "Ult Percent", "Ult Points", "Hidden" },
     groupLayoutChoices = { "2 Columns (2x6)", "1 Column (1x12)" },
     tankLabelChoices = { "Tank", "Shielder" },
     trackerLayoutChoices = { "Horizontal", "Vertical" },
@@ -263,9 +263,12 @@ local defaults = {
         showClassIcon = true,
         showRoleIcon = true,
         highlightLeader = true,
-        ultTextMode = "Ult Points",
+        infoUnderMode = "Health Percent",
+        infoRightMode = "Ult Percent",
         font = "Gamepad Bold",
         fontSize = 15,
+        underFontSize = 14,
+        rightFontSize = 17,
         fontStyle = "Outline",
     },
     colors = {
@@ -276,10 +279,11 @@ local defaults = {
         magicka = { r = 0.15, g = 0.45, b = 0.95, a = 1 },
         stamina = { r = 0.15, g = 0.85, b = 0.25, a = 1 },
         leaderBorder = { r = 1.00, g = 0.82, b = 0.15, a = 1 },
-        activeBarBorder = { r = 1.00, g = 1.00, b = 1.00, a = 1 },
+        healthText = { r = 1.00, g = 0.28, b = 0.28, a = 1 },
+        ultText = { r = 1.00, g = 1.00, b = 1.00, a = 1 },
     },
     alert = {
-        mode = "Text + Beam",   -- "Text + Beam", "Beam", "Text", "None"
+        mode = "Text + Beam",
         monitorHealer = true,
         monitorTank = true,
         monitorDD = false,
@@ -288,7 +292,6 @@ local defaults = {
         pulseSpeed = 120,
         color = { r = 1.00, g = 0.20, b = 0.20, a = 1 },
         cardFlashEnabled = true,
-        -- Grosses alertes texte à l'écran (empilées sans superposition)
         screenAlertEnabled = true,
         screenX = 0,
         screenY = -180,
@@ -300,19 +303,18 @@ local defaults = {
         screenFontSize = 26,
         screenFontStyle = "Outline",
         screenTextColor = { r = 1.00, g = 0.22, b = 0.22, a = 1 },
-        -- Rayons lumineux 3D sur alliés en vie critique ou morts (beam.dds)
         beamPvpOnly = true,
         beamShowDead = true,
-        beamWidth = 4.0,
+        beamWidth = 1.2,
         beamHeight = 60,
         beamOpacity = 0.75,
         beamThroughWalls = false,
         beamColors = {
-            leader = { r = 0.72, g = 0.20, b = 1.00, a = 1 }, -- Violet (prioritaire)
-            healer = { r = 1.00, g = 0.88, b = 0.15, a = 1 }, -- Jaune
-            tank   = { r = 0.15, g = 0.50, b = 1.00, a = 1 }, -- Bleu
-            dd     = { r = 1.00, g = 0.48, b = 0.08, a = 1 }, -- Orange
-            dead   = { r = 1.00, g = 0.12, b = 0.12, a = 1 }, -- Rouge (coéquipiers morts à rez)
+            leader = { r = 0.72, g = 0.20, b = 1.00, a = 1 },
+            healer = { r = 1.00, g = 0.88, b = 0.15, a = 1 },
+            tank   = { r = 0.15, g = 0.50, b = 1.00, a = 1 },
+            dd     = { r = 1.00, g = 0.48, b = 0.08, a = 1 },
+            dead   = { r = 1.00, g = 0.12, b = 0.12, a = 1 },
         },
     },
     ultSummary = {
@@ -331,7 +333,6 @@ local defaults = {
         showSupport = true,
         showTank = true,
         tankLabel = "Shielder",
-        -- Mise en avant "Push Ready" (basée uniquement sur les ultimes prêts des DD)
         pushReadyEnabled = true,
         pushReadyThreshold = 5,
         pushReadyColor = { r = 0.20, g = 1.00, b = 0.30, a = 1 },
@@ -449,7 +450,6 @@ local function BuildFontString(fontName, size, styleName)
     return string_format("%s|%d", fontPath, size)
 end
 
--- Helpers mode d'alerte critique (Text + Beam / Beam / Text / None)
 local function GetAlertMode()
     local sv = AeternalGroupTools.savedVars
     if not sv or not sv.alert then return "None" end
@@ -568,6 +568,30 @@ local function GetCachedDistStr(meters)
         return CACHE.distStrCache[m]
     end
     return string_format("%dm", m)
+end
+
+-- Formate "vie_actuelle/vie_max" en format compact (ex: 24k/32k ou 9.5k/32k) avec diffing par slot
+local function FormatCompactHpNum(val)
+    if val >= 10000 then
+        return string_format("%dk", math_floor((val * 0.001) + 0.5))
+    elseif val >= 1000 then
+        return string_format("%.1fk", math_floor((val * 0.01) + 0.5) * 0.1)
+    end
+    return tostring(math_floor(val + 0.5))
+end
+
+local function GetCompactHealthPair(ui, curHp, maxHp)
+    local curKey = (curHp >= 10000) and (20000 + math_floor((curHp * 0.001) + 0.5))
+        or ((curHp >= 1000) and (10000 + math_floor((curHp * 0.01) + 0.5)) or math_floor(curHp + 0.5))
+    local maxKey = (maxHp >= 10000) and (20000 + math_floor((maxHp * 0.001) + 0.5))
+        or ((maxHp >= 1000) and (10000 + math_floor((maxHp * 0.01) + 0.5)) or math_floor(maxHp + 0.5))
+
+    if ui.lastHpPairCurKey ~= curKey or ui.lastHpPairMaxKey ~= maxKey then
+        ui.lastHpPairCurKey = curKey
+        ui.lastHpPairMaxKey = maxKey
+        ui.lastHpPairStr = FormatCompactHpNum(curHp) .. "/" .. FormatCompactHpNum(maxHp)
+    end
+    return ui.lastHpPairStr
 end
 
 -- Double pulsation (identique à TrueRessourceBars)
@@ -923,14 +947,26 @@ local function CreateGroupSlotControl(index)
     nameLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     nameLabel:SetMaxLineCount(1)
 
-    local infoLabel = wm:CreateControl(prefix .. "Info", healthBar, CT_LABEL)
-    infoLabel:SetDrawTier(DT_HIGH)
-    infoLabel:SetDrawLayer(DL_OVERLAY)
-    infoLabel:SetDrawLevel(10)
-    infoLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-    infoLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    infoLabel:SetMaxLineCount(1)
+    -- Valeur placée sous le nom (alignée à gauche)
+    local infoUnderLabel = wm:CreateControl(prefix .. "InfoUnder", healthBar, CT_LABEL)
+    infoUnderLabel:SetDrawTier(DT_HIGH)
+    infoUnderLabel:SetDrawLayer(DL_OVERLAY)
+    infoUnderLabel:SetDrawLevel(10)
+    infoUnderLabel:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+    infoUnderLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    infoUnderLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    infoUnderLabel:SetMaxLineCount(1)
 
+    -- Valeur placée à droite (centrée verticalement en grande taille, largeur auto sans troncature)
+    local infoRightLabel = wm:CreateControl(prefix .. "InfoRight", healthBar, CT_LABEL)
+    infoRightLabel:SetDrawTier(DT_HIGH)
+    infoRightLabel:SetDrawLayer(DL_OVERLAY)
+    infoRightLabel:SetDrawLevel(10)
+    infoRightLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    infoRightLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    infoRightLabel:SetMaxLineCount(1)
+
+    -- Zone droite : 2 icônes d'ultimes côte à côte (Frontbar + Backbar)
     local ult1Box = wm:CreateControl(prefix .. "Ult1Box", container, CT_CONTROL)
     local ult1BG = wm:CreateControl(prefix .. "Ult1BG", ult1Box, CT_TEXTURE)
     ult1BG:SetAnchorFill()
@@ -949,8 +985,6 @@ local function CreateGroupSlotControl(index)
     ult1Shade:SetDrawTier(DT_MEDIUM)
     ult1Shade:SetDrawLevel(5)
 
-    local ult1ActiveBdr = CreateHighlightBorder(wm, prefix .. "Ult1ActBdr", ult1Box, 3, DT_HIGH, DL_OVERLAY, 11)
-
     local ult2Box = wm:CreateControl(prefix .. "Ult2Box", container, CT_CONTROL)
     local ult2BG = wm:CreateControl(prefix .. "Ult2BG", ult2Box, CT_TEXTURE)
     ult2BG:SetAnchorFill()
@@ -968,8 +1002,6 @@ local function CreateGroupSlotControl(index)
     ult2Shade:SetColor(0, 0, 0, 0.68)
     ult2Shade:SetDrawTier(DT_MEDIUM)
     ult2Shade:SetDrawLevel(5)
-
-    local ult2ActiveBdr = CreateHighlightBorder(wm, prefix .. "Ult2ActBdr", ult2Box, 3, DT_HIGH, DL_OVERLAY, 11)
 
     return {
         container = container,
@@ -990,22 +1022,26 @@ local function CreateGroupSlotControl(index)
         roleIcon = roleIcon,
         crownIcon = crownIcon,
         nameLabel = nameLabel,
-        infoLabel = infoLabel,
+        infoUnderLabel = infoUnderLabel,
+        infoRightLabel = infoRightLabel,
         ult1Box = ult1Box,
         ult1Icon = ult1Icon,
         ult1Shade = ult1Shade,
-        ult1ActiveBdr = ult1ActiveBdr,
         ult2Box = ult2Box,
         ult2Icon = ult2Icon,
         ult2Shade = ult2Shade,
-        ult2ActiveBdr = ult2ActiveBdr,
         healthWidth = 100,
         healthHeight = 20,
+        nameHeight = 16,
+        underHeight = 14,
         smallIconSize = 13,
         ultBoxSize = 24,
         lastVisualPos = -1,
         lastHp = -1,
         lastHpMax = -1,
+        lastHpPairCurKey = -1,
+        lastHpPairMaxKey = -1,
+        lastHpPairStr = "",
         lastShieldW = -1,
         lastTraumaW = -1,
         lastMag = -1,
@@ -1013,7 +1049,10 @@ local function CreateGroupSlotControl(index)
         lastUltReady = nil,
         lastName = nil,
         lastNameColorKey = -1,
-        lastInfo = nil,
+        lastInfoUnder = nil,
+        lastInfoRight = nil,
+        lastInfoUnderColorKey = -1,
+        lastInfoRightColorKey = -1,
         lastClassTex = nil,
         lastRoleTex = nil,
         lastUlt1Tex = nil,
@@ -1021,7 +1060,6 @@ local function CreateGroupSlotControl(index)
         lastUlt1ShadeH = -1,
         lastUlt2ShadeH = -1,
         lastAlpha = -1,
-        lastActiveBarState = -1,
         lastIconLayoutState = -1,
     }
 end
@@ -1218,7 +1256,6 @@ local function CreateCombatIndicatorControl()
     }
 end
 
--- Pré-crée un contrôle rayon 3D (beam.dds) dans l'espace 3D partagé
 local function CreateSingleBeam3D(wm, name, top)
     local tex = wm:CreateControl(name, top, CT_TEXTURE)
     tex:Create3DRenderSpace()
@@ -1232,7 +1269,6 @@ local function CreateSingleBeam3D(wm, name, top)
     }
 end
 
--- Crée tous les contrôles 3D au chargement : flèche Leader, flèche au sol + distance, et 12+1 rayons lumineux
 local function CreateAll3DControls()
     local wm = WINDOW_MANAGER
     local top = wm:CreateTopLevelWindow(ADDON_NAME .. "3DRoot")
@@ -1399,7 +1435,6 @@ local function RebuildCustomTrackersMetadata()
     end
 end
 
--- Place chaque carte active en grille 2x6 ou en colonne verticale 1x12 (7-12 en dessous de 1-6)
 UpdateSlotPositions = function(force)
     local cfg = AeternalGroupTools.savedVars.groupFrame
     local root = AeternalGroupTools.groupFrameRoot
@@ -1493,12 +1528,7 @@ local function ApplyGroupFrameVisuals()
     local mr, mg, mb, ma = GetRGBA(col.magicka, 0.15, 0.45, 0.95, 1)
     local stR, stG, stB, stA = GetRGBA(col.stamina, 0.15, 0.85, 0.25, 1)
     local lr, lg, lb, la = GetRGBA(col.leaderBorder, 1.0, 0.82, 0.15, 1)
-    local abr, abg, abb, aba = GetRGBA(col.activeBarBorder, 1.0, 1.0, 1.0, 1)
     local ar, ag, ab, aa = GetRGBA(alertCfg.color, 1.0, 0.2, 0.2, 1)
-
-    local fontSize = cfg.fontSize or 15
-    local mainFont = BuildFontString(cfg.font, fontSize, cfg.fontStyle)
-    local infoFont = BuildFontString(cfg.font, math_max(11, fontSize - 1), cfg.fontStyle)
 
     local pad = 2
     local innerH = math_max(20, cardH - (pad * 2))
@@ -1512,6 +1542,23 @@ local function ApplyGroupFrameVisuals()
     local healthH = math_max(14, innerH - resBlockH)
     local smallIconSz = math_max(11, math_min(14, math_floor((healthH - 2) * 0.5)))
 
+    -- Répartition anti-chevauchement entre le nom (haut gauche), la valeur sous le nom (bas gauche) et la valeur à droite
+    local underMode = cfg.infoUnderMode or "Health Percent"
+    local rightMode = cfg.infoRightMode or "Ult Percent"
+    local hasUnder = (underMode ~= "Hidden")
+    local hasRight = (rightMode ~= "Hidden")
+
+    local nameH = hasUnder and math_floor(healthH * 0.54) or healthH
+    local underH = hasUnder and (healthH - nameH) or 0
+
+    local effNameSize = math_min(cfg.fontSize or 15, math_max(10, nameH - 1))
+    local effUnderSize = hasUnder and math_min(cfg.underFontSize or 14, math_max(10, underH - 1)) or 12
+    local effRightSize = math_min(cfg.rightFontSize or 17, math_max(10, healthH - 2))
+
+    local mainFont = BuildFontString(cfg.font, effNameSize, cfg.fontStyle)
+    local underFont = BuildFontString(cfg.font, effUnderSize, cfg.fontStyle)
+    local rightFont = BuildFontString(cfg.font, effRightSize, cfg.fontStyle)
+
     for i = 1, MAX_GROUP_SLOTS do
         local ui = AeternalGroupTools.slotsUI[i]
         ui.container:SetDimensions(cardW, cardH)
@@ -1521,8 +1568,6 @@ local function ApplyGroupFrameVisuals()
 
         SetHighlightBorderColor(ui.leaderBorder, lr, lg, lb, la)
         SetHighlightBorderColor(ui.alertBorder, ar, ag, ab, aa)
-        SetHighlightBorderColor(ui.ult1ActiveBdr, abr, abg, abb, aba)
-        SetHighlightBorderColor(ui.ult2ActiveBdr, abr, abg, abb, aba)
         ui.alertFlash:SetColor(ar, ag, ab, 0.40)
 
         ui.barsArea:ClearAnchors()
@@ -1585,15 +1630,21 @@ local function ApplyGroupFrameVisuals()
 
         ui.crownIcon:SetDimensions(smallIconSz, smallIconSz)
 
-        ui.infoLabel:SetFont(infoFont)
-        ui.infoLabel:SetColor(1, 1, 1, 1)
-        ui.infoLabel:ClearAnchors()
-        ui.infoLabel:SetAnchor(RIGHT, ui.healthBar, RIGHT, -2, 0)
-        ui.infoLabel:SetWidth(0)
-        ui.infoLabel:SetHeight(healthH)
+        -- Valeur à droite (grande taille, centrée verticalement, largeur auto sans troncature)
+        ui.infoRightLabel:SetFont(rightFont)
+        ui.infoRightLabel:ClearAnchors()
+        ui.infoRightLabel:SetAnchor(RIGHT, ui.healthBar, RIGHT, -3, 0)
+        ui.infoRightLabel:SetWidth(0)
+        ui.infoRightLabel:SetHeight(healthH)
+        SetHiddenIfChanged(ui.infoRightLabel, not hasRight)
 
+        -- Nom (haut gauche ou centré si aucune valeur en dessous) et valeur sous le nom (bas gauche)
         ui.nameLabel:SetFont(mainFont)
-        ui.nameLabel:SetHeight(healthH)
+        ui.nameLabel:SetHeight(nameH)
+
+        ui.infoUnderLabel:SetFont(underFont)
+        ui.infoUnderLabel:SetHeight(underH)
+        SetHiddenIfChanged(ui.infoUnderLabel, not hasUnder)
 
         local ultTopY = math_floor((cardH - ultSize) * 0.5)
         local ult2X = -pad
@@ -1609,6 +1660,8 @@ local function ApplyGroupFrameVisuals()
 
         ui.healthWidth = barsW
         ui.healthHeight = healthH
+        ui.nameHeight = nameH
+        ui.underHeight = underH
         ui.smallIconSize = smallIconSz
         ui.ultBoxSize = ultSize
 
@@ -1619,7 +1672,10 @@ local function ApplyGroupFrameVisuals()
         ui.lastUlt1ShadeH = -1
         ui.lastUlt2ShadeH = -1
         ui.lastIconLayoutState = -1
-        ui.lastInfo = nil
+        ui.lastInfoUnder = nil
+        ui.lastInfoRight = nil
+        ui.lastInfoUnderColorKey = -1
+        ui.lastInfoRightColorKey = -1
         ui.lastClassTex = nil
         ui.lastRoleTex = nil
         ui.lastNameColorKey = -1
@@ -1834,12 +1890,11 @@ local function ApplyLeaderMarkerVisuals()
     end
 end
 
--- Applique dimensions et profondeur aux 12 rayons groupe + rayon de test solo
 local function ApplyBeams3DVisuals()
     local cfg = AeternalGroupTools.savedVars.alert
     if not cfg then return end
 
-    local w = cfg.beamWidth or 4.0
+    local w = cfg.beamWidth or 1.2
     local h = cfg.beamHeight or 60
     local useDepth = not (cfg.beamThroughWalls == true)
 
@@ -1860,7 +1915,6 @@ local function ApplyBeams3DVisuals()
     end
 end
 
--- Récupère la couleur RGBA d'un rayon selon sa clé (1=Dead, 2=Leader, 3=Healer, 4=Tank, 5=DD)
 local function GetBeamColorByKey(colorKey)
     local cfg = AeternalGroupTools.savedVars.alert
     local cols = cfg and cfg.beamColors
@@ -1926,18 +1980,15 @@ local function CheckSlotCriticalAlert(d)
     return false
 end
 
--- Détermine si un allié doit afficher un rayon 3D (exclut toujours le joueur local)
 local function ComputeBeamColorKeyForSlot(d)
     if not IsBeamAlertEnabled() then return 0 end
     if not d.active or d.isPlayer or not d.isOnline then return 0 end
     local alertCfg = AeternalGroupTools.savedVars.alert
 
-    -- Priorité 1 : coéquipier mort (rayon rouge pour repérer les rez)
     if d.isDead then
         return alertCfg.beamShowDead and 1 or 0
     end
 
-    -- Sous le seuil de PV partagé : Leader prioritaire > rôle
     if d.hpPct <= 0 or d.hpPct > (alertCfg.threshold or 35) then
         return 0
     end
@@ -1946,6 +1997,41 @@ local function ComputeBeamColorKeyForSlot(d)
     if alertCfg.monitorTank and d.role == ROLE_TANK then return 4 end
     if alertCfg.monitorDD and d.role == ROLE_DPS then return 5 end
     return 0
+end
+
+-- Calcule texte et type de couleur (1 = Vie, 2 = Ultime, 0 = Neutre/Statut)
+local function ComputeInfoLine(mode, d, ui, displayHp, displayMax, effCost1, effCost2)
+    if mode == "Hidden" then
+        return "", 0
+    elseif mode == "Health Percent" then
+        return GetCachedPctStr(d.hpPct), 1
+    elseif mode == "Health (Current / Max)" then
+        return GetCompactHealthPair(ui, displayHp, displayMax), 1
+    elseif mode == "Ult Points" then
+        return d.hasUltData and GetCachedUltNumStr(d.ultValue) or "", 2
+    elseif mode == "Ult Percent" then
+        if d.hasUltData then
+            local refCost = (d.hasBarSync or d.isPlayer)
+                and (d.isBackbar and effCost2 or effCost1)
+                or ((effCost1 > 0) and effCost1 or effCost2)
+            local pct = (refCost > 0) and math_min(100, math_floor((d.ultValue / refCost) * 100)) or 0
+            return GetCachedPctStr(pct), 2
+        end
+        return "", 2
+    end
+    return "", 0
+end
+
+local function ApplyValueLabelColor(label, colorKey, colCfg)
+    if colorKey == 1 then
+        local r, g, b, a = GetRGBA(colCfg.healthText, 1.00, 0.28, 0.28, 1)
+        label:SetColor(r, g, b, a)
+    elseif colorKey == 2 then
+        local r, g, b, a = GetRGBA(colCfg.ultText, 1.00, 1.00, 1.00, 1)
+        label:SetColor(r, g, b, a)
+    else
+        label:SetColor(1, 1, 1, 1)
+    end
 end
 
 local function RenderSingleSlot(slotIndex)
@@ -2040,41 +2126,62 @@ local function RenderSingleSlot(slotIndex)
         end
     end
 
-    -- 5. Texte d'information à droite (sans le label "ZONE", largeur auto sans troncature)
-    local infoText = ""
+    -- 5. Valeur sous le nom (gauche) + valeur à droite (grande taille) avec couleurs configurables
+    local underMode = cfg.infoUnderMode or "Health Percent"
+    local rightMode = cfg.infoRightMode or "Ult Percent"
+    local hasUnder = (underMode ~= "Hidden")
+    local hasRight = (rightMode ~= "Hidden")
+
+    local underText, underColorKey = "", 0
+    local rightText, rightColorKey = "", 0
+
     if not d.isOnline then
-        infoText = "OFF"
+        if hasRight then
+            rightText = "OFF"
+        elseif hasUnder then
+            underText = "OFF"
+        end
     elseif d.isDead then
-        if d.rezState == 2 then
-            infoText = "ACCEPT"
-        elseif d.rezState == 1 then
-            infoText = "REZ"
-        else
-            infoText = "DEAD"
+        local statusTxt = (d.rezState == 2) and "ACCEPT" or ((d.rezState == 1) and "REZ" or "DEAD")
+        local underIsUlt = (underMode == "Ult Percent" or underMode == "Ult Points")
+        local rightIsUlt = (rightMode == "Ult Percent" or rightMode == "Ult Points")
+        if hasUnder and not underIsUlt then
+            underText = statusTxt
+            if hasRight and rightIsUlt then
+                rightText, rightColorKey = ComputeInfoLine(rightMode, d, ui, displayHp, displayMax, effCost1, effCost2)
+            end
+        elseif hasRight then
+            rightText = statusTxt
+            if hasUnder and underIsUlt then
+                underText, underColorKey = ComputeInfoLine(underMode, d, ui, displayHp, displayMax, effCost1, effCost2)
+            end
+        elseif hasUnder then
+            underText = statusTxt
         end
     else
-        local mode = cfg.ultTextMode
-        if mode == "Ult Points" then
-            infoText = d.hasUltData and GetCachedUltNumStr(d.ultValue) or ""
-        elseif mode == "Ult Percent" then
-            if d.hasUltData then
-                local refCost = (d.hasBarSync or d.isPlayer)
-                    and (d.isBackbar and effCost2 or effCost1)
-                    or ((effCost1 > 0) and effCost1 or effCost2)
-                local pct = (refCost > 0) and math_min(100, math_floor((d.ultValue / refCost) * 100)) or 0
-                infoText = GetCachedPctStr(pct)
-            end
-        elseif mode == "Health Percent" then
-            infoText = GetCachedPctStr(d.hpPct)
-        end
+        underText, underColorKey = ComputeInfoLine(underMode, d, ui, displayHp, displayMax, effCost1, effCost2)
+        rightText, rightColorKey = ComputeInfoLine(rightMode, d, ui, displayHp, displayMax, effCost1, effCost2)
     end
 
-    if ui.lastInfo ~= infoText then
-        ui.lastInfo = infoText
-        ui.infoLabel:SetText(infoText)
+    if ui.lastInfoUnder ~= underText then
+        ui.lastInfoUnder = underText
+        ui.infoUnderLabel:SetText(underText)
+    end
+    if ui.lastInfoRight ~= rightText then
+        ui.lastInfoRight = rightText
+        ui.infoRightLabel:SetText(rightText)
     end
 
-    -- 6. Icône de classe (coin haut gauche), icône de rôle (coin bas gauche), couronne & ancrage du nom
+    if ui.lastInfoUnderColorKey ~= underColorKey then
+        ui.lastInfoUnderColorKey = underColorKey
+        ApplyValueLabelColor(ui.infoUnderLabel, underColorKey, col)
+    end
+    if ui.lastInfoRightColorKey ~= rightColorKey then
+        ui.lastInfoRightColorKey = rightColorKey
+        ApplyValueLabelColor(ui.infoRightLabel, rightColorKey, col)
+    end
+
+    -- 6. Icône de classe (haut gauche), icône de rôle (bas gauche), couronne & ancrage anti-chevauchement
     local classTex = CFG.CLASS_ICONS[d.classId]
     local showClass = (cfg.showClassIcon ~= false) and (classTex ~= nil) and (classTex ~= CFG.TEX_BLANK)
     local roleTex = CFG.ROLE_ICONS[d.role]
@@ -2086,6 +2193,8 @@ local function RenderSingleSlot(slotIndex)
         + (showRole and 2 or 0)
         + (showCrown and 4 or 0)
         + ((showCrown and cfg.highlightLeader) and 8 or 0)
+        + (hasUnder and 16 or 0)
+        + (hasRight and 32 or 0)
 
     if ui.lastIconLayoutState ~= iconLayoutKey then
         ui.lastIconLayoutState = iconLayoutKey
@@ -2094,18 +2203,41 @@ local function RenderSingleSlot(slotIndex)
         SetHiddenIfChanged(ui.crownIcon, not showCrown)
         SetHiddenIfChanged(ui.leaderBorder.holder, not (showCrown and cfg.highlightLeader))
 
-        local leftPad = 3
-        if hasLeftColumn then
-            leftPad = ui.smallIconSize + 3
-        end
+        local baseLeftPad = hasLeftColumn and (ui.smallIconSize + 3) or 3
+        local nameLeftPad = baseLeftPad
         if showCrown then
             ui.crownIcon:ClearAnchors()
-            ui.crownIcon:SetAnchor(LEFT, ui.healthBar, LEFT, leftPad, 0)
-            leftPad = leftPad + ui.smallIconSize + 2
+            if hasUnder then
+                ui.crownIcon:SetAnchor(TOPLEFT, ui.healthBar, TOPLEFT, baseLeftPad, 1)
+            else
+                ui.crownIcon:SetAnchor(LEFT, ui.healthBar, LEFT, baseLeftPad, 0)
+            end
+            nameLeftPad = baseLeftPad + ui.smallIconSize + 2
         end
+
         ui.nameLabel:ClearAnchors()
-        ui.nameLabel:SetAnchor(LEFT, ui.healthBar, LEFT, leftPad, 0)
-        ui.nameLabel:SetAnchor(RIGHT, ui.infoLabel, LEFT, -2, 0)
+        ui.infoUnderLabel:ClearAnchors()
+
+        if hasUnder then
+            -- Nom sur la moitié supérieure, valeur juste en dessous ; tous deux s'arrêtent devant infoRightLabel
+            ui.nameLabel:SetAnchor(TOPLEFT, ui.healthBar, TOPLEFT, nameLeftPad, 0)
+            ui.infoUnderLabel:SetAnchor(BOTTOMLEFT, ui.healthBar, BOTTOMLEFT, baseLeftPad, 0)
+            if hasRight then
+                ui.nameLabel:SetAnchor(TOPRIGHT, ui.infoRightLabel, TOPLEFT, -4, 0)
+                ui.infoUnderLabel:SetAnchor(BOTTOMRIGHT, ui.infoRightLabel, BOTTOMLEFT, -4, 0)
+            else
+                ui.nameLabel:SetAnchor(TOPRIGHT, ui.healthBar, TOPRIGHT, -3, 0)
+                ui.infoUnderLabel:SetAnchor(BOTTOMRIGHT, ui.healthBar, BOTTOMRIGHT, -3, 0)
+            end
+        else
+            -- Nom centré verticalement sur toute la hauteur de la barre
+            ui.nameLabel:SetAnchor(LEFT, ui.healthBar, LEFT, nameLeftPad, 0)
+            if hasRight then
+                ui.nameLabel:SetAnchor(RIGHT, ui.infoRightLabel, LEFT, -4, 0)
+            else
+                ui.nameLabel:SetAnchor(RIGHT, ui.healthBar, RIGHT, -3, 0)
+            end
+        end
     end
 
     if showClass and ui.lastClassTex ~= classTex then
@@ -2154,7 +2286,7 @@ local function RenderSingleSlot(slotIndex)
         end
     end
 
-    -- 8. Les 2 icônes d'ultimes côte à côte + voile de charge + indicateur barre active (3px blanc)
+    -- 8. Les 2 icônes d'ultimes côte à côte + voile de charge
     local u1Tex = d.hasUltData and d.ult1Icon or CFG.TEX_BLANK
     local u2Tex = d.hasUltData and d.ult2Icon or CFG.TEX_BLANK
 
@@ -2199,16 +2331,6 @@ local function RenderSingleSlot(slotIndex)
         end
     end
 
-    local activeBarState = 0
-    if d.hasUltData and d.isOnline and (d.hasBarSync or d.isPlayer) then
-        activeBarState = d.isBackbar and 2 or 1
-    end
-    if ui.lastActiveBarState ~= activeBarState then
-        ui.lastActiveBarState = activeBarState
-        SetHiddenIfChanged(ui.ult1ActiveBdr.holder, activeBarState ~= 1)
-        SetHiddenIfChanged(ui.ult2ActiveBdr.holder, activeBarState ~= 2)
-    end
-
     -- 9. Opacité (Offline / Autre zone / Hors de portée / Normal)
     local targetAlpha = 1.0
     if not d.isOnline then
@@ -2245,7 +2367,6 @@ local function RenderSingleSlot(slotIndex)
     end
 end
 
--- Met à jour les grosses bannières d'alerte critique à l'écran (empilées sans chevauchement)
 RefreshScreenAlerts = function()
     local alertCfg = AeternalGroupTools.savedVars.alert
     local root = AeternalGroupTools.screenAlertsRoot
@@ -2880,7 +3001,6 @@ local function HasAnyActiveGroupBeam()
     return false
 end
 
--- Met à jour un rayon lumineux 3D individuel (position + billboarding + couleur diffée)
 local function UpdateSingleBeamPosition(beamObj, unitTag, colorKey, heading, halfHeight)
     local zoneId, wx, wy, wz = GetUnitRawWorldPosition(unitTag)
     if not zoneId or zoneId == 0 or not wx or (wx == 0 and wy == 0 and wz == 0) then
@@ -2912,13 +3032,11 @@ local function On3DUpdateTick()
     local allowGroupBeams = (not hudHidden) and (not AeternalGroupTools.previewMode)
         and IsBeamAlertEnabled() and IsBeamZoneAllowed() and IsUnitGrouped("player")
 
-    -- Calcul unique de l'angle caméra partagé par tous les contrôles 3D de cette frame
     local heading = GetPlayerCameraHeading()
     if heading > math_pi then
         heading = heading - (2 * math_pi)
     end
 
-    -- 1. Flèche au-dessus du Leader + flèche au sol & distance en mètres
     local m = AeternalGroupTools.marker3D
     local g3d = AeternalGroupTools.ground3D
     if leaderTag and m and g3d then
@@ -3017,7 +3135,6 @@ local function On3DUpdateTick()
         if g3d then SetHiddenIfChanged(g3d.root, true) end
     end
 
-    -- 2. Rayons lumineux 3D sur alliés en vie critique / morts (joueur local toujours exclu)
     local halfBeamH = (AeternalGroupTools.savedVars.alert.beamHeight or 60) * 0.5
     local anyGroupBeamDrawn = false
     for i = 1, MAX_GROUP_SLOTS do
@@ -3031,7 +3148,6 @@ local function On3DUpdateTick()
         end
     end
 
-    -- 3. Mode Test Beam sur soi-même (indépendant, permet le réglage couleur/taille en solo)
     local tb = AeternalGroupTools.testBeam3D
     if tb then
         if testBeamKey > 0 then
@@ -3041,7 +3157,6 @@ local function On3DUpdateTick()
         end
     end
 
-    -- Arrêt automatique de la boucle 3D si plus aucun élément 3D n'est actif
     if not leaderTag and not anyGroupBeamDrawn and testBeamKey == 0 then
         Update3DLoopState()
     end
@@ -3096,7 +3211,6 @@ local function ShouldHideGroupHUD()
     return IsBaseHudSceneHidden()
 end
 
--- Boucle 20 Hz active UNIQUEMENT lorsqu'au moins un joueur est en alerte critique HUD/Texte
 local function OnAlertPulseTick()
     if ShouldHideGroupHUD() or not IsTextAlertEnabled() then
         RefreshAlertPulseLoopState()
@@ -3824,6 +3938,7 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "slider", name = "Card Height", min = 32, max = 90, step = 2,
+                    tooltip = "Increase Card Height if you want larger Name and Under-Name text without overlap.",
                     getFunc = function() return sv.groupFrame.cardHeight end,
                     setFunc = function(v) sv.groupFrame.cardHeight = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
@@ -3875,9 +3990,26 @@ local function BuildSettingsMenu()
                     setFunc = function(v) sv.groupFrame.highlightLeader = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "dropdown", name = "Right Info Text", choices = CFG.ultTextChoices,
-                    getFunc = function() return sv.groupFrame.ultTextMode end,
-                    setFunc = function(v) sv.groupFrame.ultTextMode = v; RefreshAllSlotVisuals() end,
+                    type = "dropdown", name = "Under-Name Value",
+                    tooltip = "Value displayed directly below the player's name on the left side of the health bar.",
+                    choices = CFG.infoValueChoices,
+                    getFunc = function() return sv.groupFrame.infoUnderMode or "Health Percent" end,
+                    setFunc = function(v)
+                        sv.groupFrame.infoUnderMode = v
+                        ApplyGroupFrameVisuals()
+                        RefreshAllSlotVisuals()
+                    end,
+                },
+                {
+                    type = "dropdown", name = "Right Value",
+                    tooltip = "Large value centered vertically on the right side of the health bar.",
+                    choices = CFG.infoValueChoices,
+                    getFunc = function() return sv.groupFrame.infoRightMode or "Ult Percent" end,
+                    setFunc = function(v)
+                        sv.groupFrame.infoRightMode = v
+                        ApplyGroupFrameVisuals()
+                        RefreshAllSlotVisuals()
+                    end,
                 },
                 {
                     type = "dropdown", name = "Font Family", choices = CFG.fontChoices,
@@ -3890,9 +4022,22 @@ local function BuildSettingsMenu()
                     setFunc = function(v) sv.groupFrame.fontStyle = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "slider", name = "Font Size", min = 10, max = 28, step = 1,
+                    type = "slider", name = "Name Font Size", min = 10, max = 28, step = 1,
+                    tooltip = "Automatically capped to the available row height so it never overlaps the Under-Name value.",
                     getFunc = function() return sv.groupFrame.fontSize end,
                     setFunc = function(v) sv.groupFrame.fontSize = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                },
+                {
+                    type = "slider", name = "Under-Name Value Font Size", min = 10, max = 26, step = 1,
+                    tooltip = "Automatically capped to the available row height so it never overlaps the player name.",
+                    getFunc = function() return sv.groupFrame.underFontSize or 14 end,
+                    setFunc = function(v) sv.groupFrame.underFontSize = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                },
+                {
+                    type = "slider", name = "Right Value Font Size", min = 10, max = 32, step = 1,
+                    tooltip = "Font size of the right-side value centered across the full height of the health bar.",
+                    getFunc = function() return sv.groupFrame.rightFontSize or 17 end,
+                    setFunc = function(v) sv.groupFrame.rightFontSize = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
             },
         },
@@ -3909,6 +4054,18 @@ local function BuildSettingsMenu()
                     type = "colorpicker", name = "Health Color (Active Ultimate Ready)",
                     getFunc = function() return GetRGBA(sv.colors.ultReady, 0.15, 0.80, 0.25, 1) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "ultReady", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                },
+                {
+                    type = "colorpicker", name = "Health Value Text Color",
+                    tooltip = "Text color used whenever Health Percent or Health (Current / Max) is displayed.",
+                    getFunc = function() return GetRGBA(sv.colors.healthText, 1.00, 0.28, 0.28, 1) end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "healthText", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                },
+                {
+                    type = "colorpicker", name = "Ultimate Value Text Color",
+                    tooltip = "Text color used whenever Ult Percent or Ult Points is displayed.",
+                    getFunc = function() return GetRGBA(sv.colors.ultText, 1.00, 1.00, 1.00, 1) end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "ultText", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "colorpicker", name = "Damage Shield Color",
@@ -3934,11 +4091,6 @@ local function BuildSettingsMenu()
                     type = "colorpicker", name = "Leader Highlight Color",
                     getFunc = function() return GetRGBA(sv.colors.leaderBorder, 1.0, 0.82, 0.15, 1) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "leaderBorder", r, g, b, a); ApplyGroupFrameVisuals() end,
-                },
-                {
-                    type = "colorpicker", name = "Active Bar Ultimate Outline Color",
-                    getFunc = function() return GetRGBA(sv.colors.activeBarBorder, 1.0, 1.0, 1.0, 1) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "activeBarBorder", r, g, b, a); ApplyGroupFrameVisuals() end,
                 },
             },
         },
@@ -4003,7 +4155,7 @@ local function BuildSettingsMenu()
                     setFunc = function(v) sv.alert.beamShowDead = v; RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "slider", name = "Beam Width (m)", min = 2.0, max = 8.0, step = 0.1, decimals = 1,
+                    type = "slider", name = "Beam Width (m)", min = 0.4, max = 4.0, step = 0.1, decimals = 1,
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return sv.alert.beamWidth end,
                     setFunc = function(v)

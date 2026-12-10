@@ -34,15 +34,12 @@
     "ZoneAchievements"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4262/",
-  "fingerprint": "f1802860b5a51a7e3b0ebd04d8a726195ddc447c228334867778db1d56466af2",
+  "fingerprint": "2f2344adac1768d763f9f86d7c6fd455b0aa1069699f892f708a65206da4af50",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw17051.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw17052.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw17050.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw14620.png",
-    "https://cdn-eso.mmoui.com/preview/pvw14621.png",
-    "https://cdn-eso.mmoui.com/preview/pvw14622.png",
-    "https://cdn-eso.mmoui.com/preview/pvw14623.jpg"
+    "https://cdn-eso.mmoui.com/preview/pvw19254.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19255.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19256.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17050.jpg"
   ],
   "platform": "pc",
   "published": true,
@@ -50,11 +47,11 @@
   "source_id": "4262",
   "source_url": "https://www.esoui.com/downloads/info4262-ZoneAchievements.html",
   "stats": {
-    "downloads": 1269,
+    "downloads": 1341,
     "favorites": 4,
-    "monthly_downloads": 162
+    "monthly_downloads": 213
   },
   "title": "ZoneAchievements",
-  "updated_at": 1796816365000,
-  "version": "2.2.0"
+  "updated_at": 1796890270000,
+  "version": "2.2.1"
 }

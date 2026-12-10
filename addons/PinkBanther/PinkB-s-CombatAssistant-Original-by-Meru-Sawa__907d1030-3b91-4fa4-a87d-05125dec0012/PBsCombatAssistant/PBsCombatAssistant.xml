@@ -20,5 +20,10 @@
 			<Dimensions x="320" y="96"/>
 			<Anchor point="BOTTOM" relativeTo="GuiRoot" relativePoint="BOTTOM" offsetX="0" offsetY="-340"/>
 		</TopLevelControl>
+		<!-- The crowd-control face and its bar (CcFace.lua builds them in it). -->
+		<TopLevelControl name="PBsCombatAssistantCc" hidden="true" mouseEnabled="false" tier="HIGH">
+			<Dimensions x="300" y="210"/>
+			<Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="-220"/>
+		</TopLevelControl>
 	</Controls>
 </GuiXml>

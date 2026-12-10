@@ -1,5 +1,6 @@
 local ADDON = "GeurtsWoodlandHUD"
 local NAME = "GeurtsWoodlandHeavyAttack"
+local trace = GeurtsESOBeast.log.For("HUD", "HeavyAttack")
 local HEAVY_ATTACK_SLOT = 2
 local ATLAS_COLUMNS = 8
 local LAST_FRAME = ATLAS_COLUMNS * ATLAS_COLUMNS - 1
@@ -26,6 +27,7 @@ local function Initialize(reticle)
 
     local attackId, chargeStart, chargeEnd, hideAt, lastFrame
     local channeled
+    local worldSuspended, jumpPending = false, false
 
     local function ShowFrame(frame)
         if lastFrame == frame then return end
@@ -54,9 +56,13 @@ local function Initialize(reticle)
             and IsGameCameraActive() and not IsGameCameraUIModeActive() and not IsBlockActive()
     end
 
+    local function CanReadWorld()
+        return not worldSuspended and IsPlayerActivated() and not SCENE_MANAGER.isLoadingScreenShown
+    end
+
     local function UpdateRing()
         local now = GetFrameTimeMilliseconds()
-        if not CanShowRing() or (hideAt and now >= hideAt) then
+        if not CanReadWorld() or not CanShowRing() or (hideAt and now >= hideAt) then
             HideRing()
         elseif attackId then
             if now >= chargeEnd then
@@ -70,8 +76,12 @@ local function Initialize(reticle)
     local function OnCombatEvent(_, result, isError, _, _, slotType, _, _, _, _, _, _, _, _, _, _, abilityId)
         local now = GetFrameTimeMilliseconds()
         if result == ACTION_RESULT_BEGIN or result == ACTION_RESULT_BEGIN_CHANNEL then
-            if isError or slotType ~= ACTION_SLOT_TYPE_HEAVY_ATTACK or abilityId == attackId
-                or abilityId ~= GetSlotBoundId(HEAVY_ATTACK_SLOT) or not CanShowRing() then return end
+            if isError or slotType ~= ACTION_SLOT_TYPE_HEAVY_ATTACK or abilityId == attackId then return end
+            if not CanReadWorld() then
+                trace.Sample("charge-start-skipped", "reason", "world-transition")
+                return
+            end
+            if not CanShowRing() or abilityId ~= GetSlotBoundId(HEAVY_ATTACK_SLOT) then return end
 
             local isChanneled, duration = GetAbilityCastInfo(abilityId)
             if not duration or duration <= 0 then return end
@@ -107,6 +117,10 @@ local function Initialize(reticle)
     -- The heavy slot can reset when the player releases early, even with no hit event.
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_UPDATE_COOLDOWNS, function()
         if not attackId then return end
+        if not CanReadWorld() then
+            HideRing()
+            return
+        end
         local now = GetFrameTimeMilliseconds()
         if now <= chargeStart or now >= chargeEnd - FINISH_TOLERANCE_MS then return end
 
@@ -119,7 +133,29 @@ local function Initialize(reticle)
 
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, HideRing)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEAD, HideRing)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEACTIVATED, HideRing)
+    local function Suspend(reason)
+        worldSuspended = true
+        if attackId or hideAt then trace.Event("charge-canceled", "reason", reason) end
+        HideRing()
+    end
+
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PREPARE_FOR_JUMP, function()
+        jumpPending = true
+        Suspend("prepare-for-jump")
+    end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEACTIVATED, function()
+        Suspend("player-deactivated")
+    end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_DISCONNECTED_FROM_SERVER, function()
+        jumpPending = false
+        Suspend("server-disconnected")
+    end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_JUMP_FAILED, function()
+        if jumpPending then worldSuspended, jumpPending = false, false end
+    end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function()
+        worldSuspended, jumpPending = false, false
+    end)
 end
 
 EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addonName)

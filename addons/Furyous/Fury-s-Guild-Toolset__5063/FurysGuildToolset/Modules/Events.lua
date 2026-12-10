@@ -2,7 +2,7 @@
 --
 -- You copy the sesh post in Discord and paste it into the Events tab (Ctrl+V). The tab reads
 -- the title, time, CP requirement and every sign-up section with its count and limit, such as
--- "Tank (1 / 2)", "DPS (1 / 8)", "Standby (0)" or "Attendees (4)" for a class with no limit.
+-- "Tank (1 / 2)", "DPS (1 / 8)", "Waitlisted (3)" (that role's waitlist), "Standby (0)" or "Attendees (4)" for a class with no limit.
 -- Each sign-up is matched to an @account (by name, or the account you pick once) and shown as
 -- in group, online, or offline.
 --
@@ -450,6 +450,8 @@ local RESERVED_WORDS = {
     reserves = "standby", backup = "standby", backups = "standby", fill = "standby", fills = "standby",
     filler = "standby", fillers = "standby", late = "standby", sub = "standby", subs = "standby",
     absent = "out", declined = "out", decline = "out",
+    -- 2026.12.09.10 (Albert): sesh's "Waitlisted (3)" under a role column is that role's waitlist.
+    waitlist = "standby", waitlisted = "standby", waitlists = "standby", waiting = "standby",
 }
 local SIDE_WORDS = { l = true, r = true, left = true, right = true }
 
@@ -502,7 +504,7 @@ local function KindOf(name)
     if kind then return kind end
     local low = zo_strlower(name)
     if low:find("^dd") or low:find("damage") then return "dps" end
-    if low:find("standby") or low:find("bench") or low:find("reserve") or low:find("tentative") or low:find("maybe")
+    if low:find("standby") or low:find("wait") or low:find("bench") or low:find("reserve") or low:find("tentative") or low:find("maybe")
         or low:find("backup") or low:find("fill") then return "standby" end
     if low:find("absent") or low:find("declin") or low:find("can'?t") or low:find("cannot") or low:find("not ")
         or low == "no" then return "out" end
@@ -512,6 +514,7 @@ end
 local BARE_HEADERS = {
     standby = true, bench = true, reserve = true, reserves = true, tentative = true, maybe = true,
     late = true, backup = true, backups = true, absent = true, declined = true, fills = true,
+    waitlist = true, waitlisted = true, waiting = true,
     -- 1.25.3 (Albert): classes and other events with no roles, just sign-ups.
     attending = true, attendees = true,
 }
@@ -717,7 +720,22 @@ function Events.Parse(text)
         elseif tag then
             if value ~= "" then tags[tag] = tags[tag] or value end
         elseif name then
+            local prev = section
             section = { name = name, kind = KindOf(name), count = count, max = max, people = {}, lines = {} }
+            -- 2026.12.09.10 (Albert): sesh nests "Waitlisted (N)" under a role column, so it's the
+            -- waitlist for the role above it ("DPS waitlist"). Like Standby it isn't a slot: not
+            -- counted as missing, not invited. Standby itself is for people who can play any role.
+            if zo_strlower(name):find("wait") then
+                section.kind, section.max = "standby", nil
+                if prev and not prev.waitFor and prev.kind ~= "standby" and prev.kind ~= "out" then
+                    section.wait, section.waitFor = prev.kind, prev.name
+                    section.name = prev.name .. " waitlist"
+                else
+                    section.name = "Waitlist"
+                end
+            elseif section.kind == "standby" then
+                section.flex = true
+            end
             ev.sections[#ev.sections + 1] = section
             seenRoles = true
         elseif bare == "" then
@@ -1153,7 +1171,7 @@ function Events:BuildState(ev)
                 online = member and member.online or nil,
                 status = known and known.status or nil, secs = known and known.secs or 0,
             }
-            info.statusText = StatusText(info, { role = ROLE_OF_KIND[section.kind] })
+            info.statusText = StatusText(info, { role = ROLE_OF_KIND[section.wait or section.kind] })
             if key then matched[key] = true end
             if member then state.here[section] = state.here[section] + 1 end
             state.entries[#state.entries + 1] = info
@@ -1303,10 +1321,12 @@ function Events:TabSummary()
         local KIND_NAME = { tank = "Tanks", heal = "Healers", dps = "DPS", any = "Other roles", standby = "Standby" }
         local sums, order = {}, {}
         for _, section in ipairs(shown) do
-            local sum = sums[section.kind]
+            local key = section.wait and ("wait " .. section.wait) or section.kind
+            local sum = sums[key]
             if not sum then
-                sum = { name = KIND_NAME[section.kind] or section.name, people = 0, max = nil, here = 0, kind = section.kind }
-                sums[section.kind] = sum
+                local name = section.wait and ((KIND_NAME[section.wait] or section.waitFor) .. " waitlist") or KIND_NAME[section.kind] or section.name
+                sum = { name = name, people = 0, max = nil, here = 0, kind = section.kind }
+                sums[key] = sum
                 order[#order + 1] = sum
             end
             sum.people = sum.people + #section.people
@@ -1322,7 +1342,8 @@ function Events:TabSummary()
         local count = section.people.n or #section.people
         local hereCount = section.here or state.here[section]
         local here = section.kind ~= "standby" and string.format(", %d here", hereCount) or ""
-        parts[#parts + 1] = string.format("%s %d%s%s", section.name, count, section.max and ("/" .. section.max) or "", here)
+        local name = section.flex and (section.name .. " (any role)") or section.name
+        parts[#parts + 1] = string.format("%s %d%s%s", name, count, section.max and ("/" .. section.max) or "", here)
     end
     local line = string.format("|cECEAF8%s|r%s.  %s.", ev.title, ev.time and (", " .. ev.time) or "", table.concat(parts, "; "))
     if (ev.minCP or 0) > 0 then line = line .. string.format("  CP %d+.", ev.minCP) end
@@ -1384,6 +1405,11 @@ function Events:TabRows()
         end
         local rank, rankTip = self:RankText(info.account, state.index)
         if rankTip then tip = (tip and (tip .. "\n") or "") .. rankTip end
+        if info.section.waitFor then
+            tip = (tip and (tip .. "\n") or "") .. string.format("On the %s waitlist: next in line if a %s slot opens. Not counted as missing and not sent an invite by Invite online.", info.section.waitFor, info.section.waitFor)
+        elseif info.section.flex then
+            tip = (tip and (tip .. "\n") or "") .. "Standby: can play any role and fills in where needed. Not counted as missing and not sent an invite by Invite online."
+        end
         local row = {
             cells = { info.section.name, person.raw, accountText, rank, info.statusText, info.groupRole and (ROLE_NAME[info.groupRole] or "-") or "", CpText(info, minCP) },
             tooltip = tip,
@@ -1469,6 +1495,7 @@ end
 -- def.singleLine: a one-line box (Set account) in a short window instead of the big text box.
 -- def.onShown runs a moment after the window opens (after the right-click menu has closed).
 local INPUT_HEIGHT, INPUT_HEIGHT_LINE = 520, 230
+local INPUT_HINT_TOP, INPUT_LINE_ROOM = 58, 120   -- hint starts 58 below the top; box + buttons need 120 under it
 
 local function InputBox(def)
     if def and def.singleLine then return FurysGuildToolset_EventsInputLineBox end
@@ -1482,7 +1509,7 @@ function Events:OpenInput(def)
     FurysGuildToolset_EventsInputOK:SetText(def.okLabel or "OK")
     FurysGuildToolset_EventsInputText:SetHidden(def.singleLine == true)
     FurysGuildToolset_EventsInputLine:SetHidden(def.singleLine ~= true)
-    FurysGuildToolset_EventsInput:SetHeight(def.singleLine and INPUT_HEIGHT_LINE or INPUT_HEIGHT)
+    self:FitInput()
     FurysGuildToolset_EventsInputTemplate:SetHidden(def.tools ~= true)
     FurysGuildToolset_EventsInputTime:SetHidden(def.tools ~= true)
     self.inputPick:SetHidden(def.pick == nil)
@@ -1494,6 +1521,18 @@ function Events:OpenInput(def)
     if def.onShown then
         zo_callLater(function() if self.input == def and not FurysGuildToolset_EventsInput:IsHidden() then def.onShown() end end, 100)
     end
+end
+
+-- 2026.12.09.07 (Albert): the account window's hint wrapped to a third line that ran into the
+-- box. The box now sits above the buttons and the window grows with the hint's lines.
+function Events:FitInput()
+    local def = self.input
+    if not (def and def.singleLine) then
+        FurysGuildToolset_EventsInput:SetHeight(INPUT_HEIGHT)
+        return
+    end
+    local hintHeight = FurysGuildToolset_EventsInputHint:GetTextHeight()
+    FurysGuildToolset_EventsInput:SetHeight(math.max(INPUT_HEIGHT_LINE, math.ceil(INPUT_HINT_TOP + hintHeight + INPUT_LINE_ROOM)))
 end
 
 function Events:CloseInput()
@@ -1619,6 +1658,8 @@ local TEMPLATE_HELP = table.concat({
     "ATTENDING (0 / 20) is for classes and events with no roles: everyone goes under it.",
     "",
     "STANDBY, TENTATIVE and ABSENT are never roles: people under them aren't counted as missing.",
+    "",
+    "WAITLISTED (3) right under a role's names is that role's waitlist (sesh does this when a role is full). Like Standby, it isn't counted as missing.",
     "",
     "MIX AND MATCH: the examples are only starting points. Tags and roles from any example work in any sheet, so add, rename or remove them.",
     "",
@@ -1913,6 +1954,7 @@ function Events:CheckAccount(person, text, def)
     if #close > 0 then hint = hint .. " Did you mean " .. table.concat(close, ", ") .. "?" end
     hint = hint .. " Fix the name, or press Save anyway to keep it as typed."
     FurysGuildToolset_EventsInputHint:SetText(hint)
+    self:FitInput()
     FurysGuildToolset_EventsInputOK:SetText("Save anyway")
     def.okTip = "Keeps this account as typed, without a check."
     return false
@@ -2736,6 +2778,43 @@ function Events:MissingText(state)
     return table.concat(lines, "\n")
 end
 
+-- 2026.12.09.11 (Albert): once the group forms, a short role pings its waitlist, and Standby
+-- (any role) is pinged when any role is short. Only people not in your group yet.
+local function DiscordBackupLines(state, open, withNames)
+    local waitOf, flex = {}, {}
+    for _, info in ipairs(state.entries) do
+        local section = info.section
+        if not info.inGroup then
+            if section.wait and open[section.wait] and open[section.wait] > 0 then
+                waitOf[section.wait] = waitOf[section.wait] or {}
+                table.insert(waitOf[section.wait], info.person)
+            elseif section.flex then
+                flex[#flex + 1] = info.person
+            end
+        end
+    end
+    local function Names(people)
+        if not withNames then return #people .. (#people == 1 and " person" or " people") end
+        local names = {}
+        for _, person in ipairs(people) do names[#names + 1] = DiscordMention(person) end
+        return table.concat(names, ", ")
+    end
+    local lines = {}
+    for _, kind in ipairs({ "tank", "heal", "dps", "any" }) do
+        if waitOf[kind] then
+            local label = kind == "any" and "Waitlist" or (DISCORD_ROLE[kind][1] .. " waitlist")
+            lines[#lines + 1] = string.format("> :hourglass: **%s:** %s", label, Names(waitOf[kind]))
+        end
+    end
+    local short = false
+    for _, n in pairs(open) do if n > 0 then short = true end end
+    if short and #flex > 0 then
+        lines[#lines + 1] = string.format("> :hourglass: **Standby (any role):** %s", Names(flex))
+    end
+    if #lines > 0 then lines[#lines + 1] = "You're next in line. Log in and we'll send an invite!" end
+    return lines
+end
+
 function Events:DiscordText(state, mode, withNames)
     if mode == "missing" then return self:MissingText(state) end
     local ev = state.ev
@@ -2800,6 +2879,7 @@ function Events:DiscordText(state, mode, withNames)
         elseif self:NeedText(state, open) ~= "" then
             lines[#lines + 1] = "### :sos: Need now"
             for _, line in ipairs(DiscordOpenLines(state, open, true)) do lines[#lines + 1] = line end
+            for _, line in ipairs(DiscordBackupLines(state, open, withNames)) do lines[#lines + 1] = line end
         else
             lines[#lines + 1] = ":white_check_mark: **The group is full.**"
         end

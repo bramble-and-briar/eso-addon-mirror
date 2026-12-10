@@ -140,9 +140,59 @@ end
 -- ── Windows ──────────────────────────────────────────────────────────────────
 local windows = {}
 
-local function AddToHUDScenes(win)
-    if not ZO_HUDFadeSceneFragment then return end
+-- ── Combat visibility ────────────────────────────────────────────────────────
+-- With "hide out of combat" on, a window shows only while you are in combat,
+-- while frames are unlocked, or while something holds it open (an alert that
+-- landed just before the combat flag, the death recap after you died, a
+-- preview). Implemented as a scene-fragment condition, so it also stays
+-- hidden in menus.
+local frags, holdUntil = {}, {}
+local inCombat = false
+
+local function ShouldShow(key)
+    if not ADK.Get("hideOutOfCombat") or inCombat or ADK.Get("unlocked") then return true end
+    return (holdUntil[key] or 0) > ADK.Now()
+end
+
+function Kit.RefreshVisibility()
+    for key, f in pairs(frags) do
+        if f.frag and f.frag.Refresh then
+            f.frag:Refresh()
+        else
+            f.win:SetHidden(not ShouldShow(key))
+        end
+    end
+end
+
+function Kit.SetInCombat(v)
+    inCombat = v and true or false
+    Kit.RefreshVisibility()
+end
+
+--- keep window `key` (or every window when key is nil) visible for ms
+function Kit.Hold(key, ms)
+    local untilAt = ADK.Now() + (ms or 3000)
+    if key then
+        holdUntil[key] = math.max(holdUntil[key] or 0, untilAt)
+    else
+        for k in pairs(ADK.WINDOWS) do holdUntil[k] = math.max(holdUntil[k] or 0, untilAt) end
+    end
+    Kit.RefreshVisibility()
+    zo_callLater(Kit.RefreshVisibility, (ms or 3000) + 50)
+end
+
+local function AddToHUDScenes(win, key)
+    if not ZO_HUDFadeSceneFragment then
+        frags[key] = { win = win }
+        return
+    end
     local frag = ZO_HUDFadeSceneFragment:New(win)
+    if frag.SetConditional then
+        frag:SetConditional(function() return ShouldShow(key) end)
+        frags[key] = { win = win, frag = frag }
+    else
+        frags[key] = { win = win }
+    end
     if HUD_SCENE then HUD_SCENE:AddFragment(frag) end
     if HUD_UI_SCENE then HUD_UI_SCENE:AddFragment(frag) end
     if SCENE_MANAGER and SCENE_MANAGER.GetScene then
@@ -187,7 +237,7 @@ function Kit.Window(key, w, h)
 
     windows[key] = win
     Kit.ApplyWindow(key)
-    AddToHUDScenes(win)
+    AddToHUDScenes(win, key)
     return win
 end
 
@@ -205,6 +255,7 @@ function Kit.SetUnlocked(unlocked)
         win:SetMouseEnabled(unlocked)
         win.guide:SetHidden(not unlocked)
     end
+    if Kit.RefreshVisibility then Kit.RefreshVisibility() end
 end
 
 function Kit.GetWindow(key) return windows[key] end

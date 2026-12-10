@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/APH0N1C/APH-ccessibility-Accessibility---PC-Console-Gamepad__5185",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "APH0N1C",
+  "canonical_id": "esoui:5185",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5185",
+  "deleted": false,
+  "directories": [
+    "APH-ccessibility"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5185/",
+  "fingerprint": "c3ddb46edbab01dca919b6b6057b6c2c273222750191cb87b50a9e40727d8e3b",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5185",
+  "source_url": "https://www.esoui.com/downloads/info5185-APH-ccessibilityAccessibility-PCConsoleGamepad.html",
+  "stats": {
+    "downloads": 9,
+    "favorites": 0,
+    "monthly_downloads": 2
+  },
+  "title": "APH-ccessibility (Accessibility - PC, Console, Gamepad)",
+  "updated_at": 1796753030000,
+  "version": "2026.12.09.01.04"
+}

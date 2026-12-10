@@ -1,0 +1,41 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/flyingparchment/LFZoneMaps-InkAndVellum__5197",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "flyingparchment",
+  "canonical_id": "esoui:5197",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5197",
+  "deleted": false,
+  "directories": [
+    "LFZoneMaps-InkAndVellum"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5197/",
+  "fingerprint": "b4ebd49b5b00d4cc9edb5e662bafe8e3c22a6348a71f22fb78f95e72e66c994f",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19238.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19239.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19240.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19241.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5197",
+  "source_url": "https://www.esoui.com/downloads/info5197-LFZoneMaps-InkAndVellum.html",
+  "stats": {
+    "downloads": 37,
+    "favorites": 0,
+    "monthly_downloads": 5
+  },
+  "title": "LFZoneMaps-InkAndVellum",
+  "updated_at": 1796837862000,
+  "version": "0.4.0"
+}

@@ -1,0 +1,15 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="APH-FPSGraph">
+            <Action name="APHFPSGRAPH_TOGGLE">
+                <Down>APHFPSGraphCore.Toggle()</Down>
+            </Action>
+            <Action name="APHFPSGRAPH_RESET">
+                <Down>APHFPSGraphCore.ResetStats()</Down>
+            </Action>
+            <Action name="APHFPSGRAPH_FOCUS">
+                <Down>APHFPSGraphCore.Pad.ToggleFocus()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

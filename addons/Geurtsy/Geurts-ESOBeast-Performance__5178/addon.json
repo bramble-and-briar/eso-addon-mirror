@@ -18,7 +18,7 @@
     "GeurtsESOBeastPerformance"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5178/",
-  "fingerprint": "46b17114a8fa84d38d4785909d5e295af3864395f475ae8483e5f3455bb4d35a",
+  "fingerprint": "4273928d4ee74a3dab6c14a4abdb73bb6437cbc73a77f4332cb89044265d4b67",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "5178",
   "source_url": "https://www.esoui.com/downloads/info5178-GeurtsESOBeastPerformance.html",
   "stats": {
-    "downloads": 4,
+    "downloads": 18,
     "favorites": 1,
-    "monthly_downloads": 0
+    "monthly_downloads": 12
   },
   "title": "Geurts ESOBeast Performance",
-  "updated_at": 1796683817000,
-  "version": "1.0.0"
+  "updated_at": 1796898046000,
+  "version": "1.0.4"
 }

@@ -14,6 +14,8 @@
 -- set and trait info, and collection status. Loot Log calls the functions in
 -- `LootLog.refreshCallbacks` when the history or collections change.
 
+local KelaPadUI = KelaPadUI
+
 local SCENE_NAME = "KelaLootLog"
 
 local CATEGORY_GEAR = 1

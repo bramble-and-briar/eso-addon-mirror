@@ -6,7 +6,42 @@ local SETTINGS
 -- Console builds may omit MAX_BOSSES. Use ESO's normal six boss slots as fallback.
 local BOSS_SLOT_COUNT = math.max(1, math.floor(tonumber(MAX_BOSSES) or tonumber(MAX_BOSS_UNITS) or 6))
 
-local ICONSIZE = ZO_COMPASS_FRAME_HEIGHT_KEYBOARD-8
+local ICONSIZE = math.max(8,(tonumber(ZO_COMPASS_FRAME_HEIGHT_KEYBOARD) or 30)-8)
+local BOSS_HEIGHT = 38
+local HEALTH_TYPES = {}
+for _,name in ipairs({"POWERTYPE_HEALTH","COMBAT_MECHANIC_FLAGS_HEALTH"}) do
+    local v=_G[name]; if type(v)=="number" and v~=HEALTH_TYPES[1] then HEALTH_TYPES[#HEALTH_TYPES+1]=v end
+end
+local healthEvents = {}
+local function readPower(tag)
+    if type(GetUnitPower)~="function" then return nil end
+    local zeroHp,zeroMax
+    for _,powerType in ipairs(HEALTH_TYPES) do
+        local ok,h,m,eff=pcall(GetUnitPower,tag,powerType)
+        h,m,eff=tonumber(h),tonumber(m),tonumber(eff)
+        if ok and h and ((m and m>0) or (eff and eff>0)) then
+            local maximum=m and m>0 and m or eff
+            if h>0 then return h,maximum end
+            zeroHp,zeroMax=h,maximum
+        end
+    end
+    return zeroHp,zeroMax
+end
+local function ReadBossHealth(tag)
+    local h,m=readPower(tag)
+    if h and h>0 and m and m>0 then return h,m end
+    if type(IsUnitDead)=="function" and IsUnitDead(tag) and m and m>0 then return 0,m end
+    -- The target frame may have data when the boss-slot power API has not been populated.
+    if type(AreUnitsEqual)=="function" and DoesUnitExist("reticleover") and AreUnitsEqual(tag,"reticleover") then
+        local th,tm=readPower("reticleover")
+        if th and tm and tm>0 and th>0 then return th,tm end
+    end
+    local e=healthEvents[tag]
+    if e and e.name==GetUnitName(tag) and GetGameTimeMilliseconds()-e.at<1000 then return e.hp,e.max end
+    return h,m
+end
+local HEALTH_FORMAT_API = { ["Off"]=RESOURCE_NUMBERS_SETTING_OFF, ["Number Only"]=RESOURCE_NUMBERS_SETTING_NUMBER_ONLY, ["Percent Only"]=RESOURCE_NUMBERS_SETTING_PERCENT_ONLY, ["Number and Percent"]=RESOURCE_NUMBERS_SETTING_NUMBER_AND_PERCENT }
+local HEALTH_FORMAT_CHOICES={"Off","Number Only","Percent Only","Number and Percent"}
 
 local OVERSHIELD_COLOR_START = ZO_ColorDef:New("392952")
 local OVERSHIELD_COLOR_END = ZO_ColorDef:New("968498")
@@ -184,7 +219,7 @@ local function getBossPercentagesByName(name, isTotalBar)
     local localPotential = localData[name] or localData[aliases[name]]
     if localPotential then
         data = ZO_DeepTableCopy(localPotential)
-    elseif (GetZoneId(GetUnitZoneIndex("player")) == 1436) then
+    elseif type(GetZoneId)=="function" and type(GetUnitZoneIndex)=="function" and GetZoneId(GetUnitZoneIndex("player")) == 1436 then
         data = eaThresholds[name] or eaThresholds[aliases[name]]
     else
         data = thresholds[name] or thresholds[aliases[name]]
@@ -201,7 +236,7 @@ local function getBossPercentagesByName(name, isTotalBar)
     -- Detect HM or vet or normal first based on boss health
     -- If not found, prioritize HM, then vet, and finally whatever data there is
     -- If there's no stages, do a default 75, 50, 25
-    local _, powerMax, _ = GetUnitPower("boss1", POWERTYPE_HEALTH)
+    local _, powerMax = ReadBossHealth("boss1")
     if (not data) then
         data = {
             [75] = "",
@@ -236,7 +271,7 @@ local function getBossPercentagesByName(name, isTotalBar)
 end
 
 local function getWidth()
-    return zo_clamp(GuiRoot:GetWidth() * .35, 400, 800) * 1.35
+    return zo_clamp(GuiRoot:GetWidth() * .35, 400, 800) * 1.50
 end
 
 local PercentLineManager = ZO_ControlPool:Subclass()
@@ -263,8 +298,8 @@ function ABB_BossBar:Initialize(bossTag, topLevelCtrl, previousBar, combinedHeal
     self.mechText = GetControl(healthControl, "Mech")
     self.healthText = GetControl(healthControl, "Text")
     self.healthBar = GetControl(healthControl, "Bar")
-    self.healthLeftBgBar = GetControl(healthControl, "LeftBgBar")
-    self.healthLeftBgBar:SetHidden(true)
+    self.healthControl = healthControl
+    self.lastHealth, self.lastMax = 0,0
     self.previousBar = previousBar
     self.nextBar = nil
     self.percentLinePool = PercentLineManager:New(self.healthBar)
@@ -276,17 +311,11 @@ function ABB_BossBar:Initialize(bossTag, topLevelCtrl, previousBar, combinedHeal
 
     self:ResetColors()
 
-    local function PowerUpdateHandlerFunction(unitTag, powerPoolIndex, powerType, powerPool, powerPoolMax)
-        self:OnPowerUpdate(powerPool, powerPoolMax, false)
-    end
     
     self.control:RegisterForEvent(EVENT_PLAYER_ACTIVATED, function() self:UpdateWidth() end)
     self.control:RegisterForEvent(EVENT_SCREEN_RESIZED, function() self:UpdateWidth() end)
 
     if combinedHealthbar == nil then
-        local powerUpdateEventHandler = ZO_MostRecentPowerUpdateHandler:New("BossBar"..bossTag, PowerUpdateHandlerFunction)
-        powerUpdateEventHandler:AddFilterForEvent(REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
-        powerUpdateEventHandler:AddFilterForEvent(REGISTER_FILTER_UNIT_TAG, bossTag)
         self.control:RegisterForEvent(EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, function(eventCode, unitTag, ...) self:OnUavUpdate(...) end)
         self.control:AddFilterForEvent(EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, REGISTER_FILTER_UNIT_TAG, self.unitTag)
         self.control:RegisterForEvent(EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, function(eventCode, unitTag, ...) self:OnUavUpdate(...) end)
@@ -301,10 +330,10 @@ end
 
 function ABB_BossBar:CreateLine(percent)
     local line = self.percentLinePool:AcquireObject()
-    local x = (self.healthBar:GetWidth() / 100) * percent
+    local x = ((getWidth()-2) / 100) * percent
     -- Thresholds now align with the continuous health fill.
     line:SetAnchor(TOPLEFT, self.healthBar, TOPLEFT, x, 0)
-    line:SetAnchor(BOTTOMRIGHT, self.healthBar, TOPLEFT,  x, -0 + self.healthBar:GetHeight())
+    line:SetAnchor(BOTTOMRIGHT, self.healthBar, TOPLEFT, x, BOSS_HEIGHT-2)
     self.lines[percent] = line
 end
 
@@ -318,6 +347,7 @@ function ABB_BossBar:Refresh(force)
     --d(self.bossPercentages)
     --d("")
     self.percentLinePool:ReleaseAllObjects()
+    self.lines = {}
     if self.bossPercentages ~= nil then
     	AlternativeBossBars.setCombinedBarVisible(self.unitTag, false)
         self.lines = {}
@@ -330,10 +360,12 @@ function ABB_BossBar:Refresh(force)
     	return true
     end
     self.nameText:SetText(bossName)
-    local health, maxHealth = GetUnitPower(self.unitTag, POWERTYPE_HEALTH)
-    --d("Refreshing: "..maxHealth.." from "..self.oldMax)
-    self.oldMax = maxHealth
-    self:OnPowerUpdate(health, maxHealth, force)
+    local health, maxHealth = ReadBossHealth(self.unitTag)
+    if type(health)=="number" and type(maxHealth)=="number" and maxHealth>0 then
+        self:OnPowerUpdate(health,maxHealth,force)
+    else
+        self:ClearHealth()
+    end
 end
 
 function ABB_BossBar:FormatPercent(health, maxHealth)
@@ -345,7 +377,23 @@ function ABB_BossBar:FormatPercent(health, maxHealth)
     end
     
     -- seperate from base game UI settings as some people had issues.
-    percentText = ZO_FormatResourceBarCurrentAndMax(health, maxHealth, SETTINGS.HealthFormat)
+    local mode=SETTINGS.JHUIHealthMode or "Number and Percent"
+    local apiFormat=HEALTH_FORMAT_API[mode]
+    local ok,formatted=false,nil
+    if apiFormat~=nil and type(ZO_FormatResourceBarCurrentAndMax)=="function" then
+        ok,formatted=pcall(ZO_FormatResourceBarCurrentAndMax,health,maxHealth,apiFormat)
+    end
+    if mode=="Off" then
+        percentText=""
+    elseif ok and type(formatted)=="string" and formatted~="" and (mode=="Number Only" or formatted:find("%%")) then
+        percentText=formatted
+    elseif mode=="Percent Only" then
+        percentText=string.format("%.0f%%",percent)
+    elseif mode=="Number Only" then
+        percentText=string.format("%.0f",health)
+    else
+        percentText=string.format("%.0f (%.0f%%)",health,percent)
+    end
 
     local nextMech = ""
     local nextPercent = 0
@@ -362,7 +410,7 @@ function ABB_BossBar:FormatPercent(health, maxHealth)
 
 
     local colouredLine = 0
-    if (percent >= nextPercent and percent <= nextPercent + SETTINGS.NOTIFY_BEFORE_PERCENT) then
+    if (percent >= nextPercent and percent <= nextPercent + (tonumber(SETTINGS.NOTIFY_BEFORE_PERCENT) or 2)) then
         self.mechText:SetColor(1,1,0,1)
         colouredLine=nextPercent
     else
@@ -387,21 +435,36 @@ function ABB_BossBar:FormatPercent(health, maxHealth)
     return percentText
 end
 
-function ABB_BossBar:OnPowerUpdate(health, maxHealth, force)
-    ZO_StatusBar_SmoothTransition(self.healthBar, health, maxHealth, force)
-    self.healthLeftBgBar:SetValue((health > 0 and 1 or 0))
-
-    if health > 0 and not IsUnitDead(self.unitTag) then
-        self.healthText:SetText(self:FormatPercent(health, maxHealth))
-    else
-        self.healthText:SetText(zo_iconFormat("esoui/art/icons/mapkey/mapkey_groupboss.dds", ICONSIZE, ICONSIZE))
+-- Original M0R / MyUI status-bar template and transition API.
+function ABB_BossBar:SetFillColor(color)
+    local gradient = HP_GRADIENT
+    if color == UNWAVERING_COLOR_START then gradient = UNWAVERING_GRADIENT
+    elseif color == OVERSHIELD_COLOR_START then gradient = OVERSHIELD_GRADIENT end
+    ZO_StatusBar_SetGradientColor(self.healthBar, gradient)
+end
+function ABB_BossBar:SetHealthFill(health,maxHealth,force)
+    if type(health)~="number" or type(maxHealth)~="number" or maxHealth<=0 then return false end
+    health=math.max(0,math.min(health,maxHealth))
+    local changed=health~=self.lastHealth or maxHealth~=self.lastMax
+    local immediate=force or self.lastMax~=maxHealth
+    self.lastHealth,self.lastMax=health,maxHealth
+    self.healthBar:SetHidden(false)
+    -- Do not restart the same animation on each poll.
+    if changed or force then
+        ZO_StatusBar_SmoothTransition(self.healthBar, health, maxHealth, immediate)
     end
-
-    if maxHealth ~= self.oldMax then
-        --d("Boss Health Changed")
-        self.oldMax = maxHealth
-        self:Refresh()
-    end
+    return true
+end
+function ABB_BossBar:ClearHealth()
+    self.lastHealth,self.lastMax=0,0
+    ZO_StatusBar_SmoothTransition(self.healthBar, 0, 1, true)
+    self.healthText:SetText("–")
+    self.mechText:SetText("")
+end
+function ABB_BossBar:OnPowerUpdate(health,maxHealth,force)
+    if not self:SetHealthFill(health,maxHealth,force) then return end
+    self.healthText:SetText(self:FormatPercent(health,maxHealth))
+    self.oldMax=maxHealth
 end
 
 function ABB_BossBar:OnUavUpdate(unitAttributeVisual, _, _, _, value1)
@@ -409,8 +472,7 @@ function ABB_BossBar:OnUavUpdate(unitAttributeVisual, _, _, _, value1)
         if value1 ~= nil and value1 > 0 then
             if not self.hasImmunity then
                 self.hasImmunity = true
-                ZO_StatusBar_SetGradientColor(self.healthBar, UNWAVERING_GRADIENT)
-                self.healthLeftBgBar:SetColor(UNWAVERING_COLOR_START:UnpackRGBA())
+                self:SetFillColor(UNWAVERING_COLOR_START)
             end
         else
             self:OnUavRemoval(unitAttributeVisual)
@@ -421,8 +483,7 @@ function ABB_BossBar:OnUavUpdate(unitAttributeVisual, _, _, _, value1)
         if value1 ~= nil and value1 > 0 then
             if not self.hasShield then
                 self.hasShield = true
-                ZO_StatusBar_SetGradientColor(self.healthBar, OVERSHIELD_GRADIENT)
-                self.healthLeftBgBar:SetColor(OVERSHIELD_COLOR_START:UnpackRGBA())
+                self:SetFillColor(OVERSHIELD_COLOR_START)
             end
         else
             self:OnUavRemoval(unitAttributeVisual)
@@ -447,8 +508,7 @@ function ABB_BossBar:OnUavRemoval(unitAttributeVisual)
 end
 
 function ABB_BossBar:ResetColors()
-    ZO_StatusBar_SetGradientColor(self.healthBar, HP_GRADIENT)
-    self.healthLeftBgBar:SetColor(HP_COLOR_START:UnpackRGBA())
+    self:SetFillColor(HP_COLOR_END)
 end
 
 function ABB_BossBar:ApplyAnchors()
@@ -462,14 +522,32 @@ function ABB_BossBar:ApplyAnchors()
 end
 
 function ABB_BossBar:ApplyStyle()
-    ApplyTemplateToControl(self.control, ZO_GetPlatformTemplate("ABB_BossBar"))
-    self.healthLeftBgBar:SetHidden(true)
+    -- A single explicit rectangle for both gamepad and keyboard; never reapply ESO compass templates.
+    self.control:SetHeight(BOSS_HEIGHT)
+    local bg=GetControl(self.control,"RectBackground")
+    bg:SetCenterColor(.09,.09,.09,1)
+    bg:SetEdgeColor(.53,.53,.53,1)
+    bg:SetEdgeTexture(nil,1,1,1)
     self:UpdateWidth()
+    if self.lastMax>0 then self:SetHealthFill(self.lastHealth,self.lastMax,true) end
+    self:ResetColors()
 end
 
 function ABB_BossBar:UpdateWidth()
-    local width = ZO_CompassFrame and ZO_CompassFrame:GetWidth() or getWidth()
-    if width and width > 0 and math.abs(self.control:GetWidth()-width)>0.1 then self.control:SetWidth(width) end
+    local width=getWidth()
+    if width and width>0 and math.abs(self.control:GetWidth()-width)>0.1 then
+        self.control:SetWidth(width)
+        self.nameText:SetWidth(width*.29)
+        self.mechText:SetWidth(width*.38)
+        self.healthText:SetWidth(width*.29)
+        if self.lastMax and self.lastMax>0 then self:SetHealthFill(self.lastHealth,self.lastMax,true) end
+        for percent,line in pairs(self.lines or {}) do
+            local x=(width-2)*percent/100
+            line:ClearAnchors()
+            line:SetAnchor(TOPLEFT,self.healthBar,TOPLEFT,x,0)
+            line:SetAnchor(BOTTOMRIGHT,self.healthBar,TOPLEFT,x,BOSS_HEIGHT-2)
+        end
+    end
 end
 
 function ABB_BossBar:Show()
@@ -479,6 +557,7 @@ end
 function ABB_BossBar:Hide(dueToDespawn)
     if (dueToDespawn) and (not DoesUnitExist(self.unitTag)) then AlternativeBossBars.setCombinedBarVisible(self.unitTag, false) end
     self.control:SetHidden(true)
+    self:ClearHealth()
     self.hasShield = false
     self.hasImmunity = false
     self:ResetColors()
@@ -492,6 +571,7 @@ end
 
 
 
+local combinedVisibleTags = {}
 local combinedBossBar = ABB_BossBar:Subclass()
 function combinedBossBar:New(bossTag, topLevelCtrl, prevBossBar)
     local bar = ZO_Object.New(self)
@@ -516,42 +596,20 @@ function combinedBossBar:Initialize()
         local bossTag = "boss"..i
         self.unitTags[#self.unitTags+1] = bossTag
 
-        local powerUpdateEventHandler = ZO_MostRecentPowerUpdateHandler:New("BossBarCombined"..bossTag, onCombinedPowerUpdate)
-        powerUpdateEventHandler:AddFilterForEvent(REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
-        powerUpdateEventHandler:AddFilterForEvent(REGISTER_FILTER_UNIT_TAG, bossTag)
+
     end
 end
 
-function combinedBossBar:OnPowerUpdate(unitTag, powerPool, powerPoolMax)
-    self.bossHealthsCurrent[unitTag] = powerPool
-    self.bossHealthsMax[unitTag] = powerPoolMax
-
-    local health = 0
-    for i,v in pairs(self.bossHealthsCurrent) do
-    	health = health + v
+function combinedBossBar:OnPowerUpdate(unitTag,powerPool,powerPoolMax)
+    if type(powerPool)~="number" or type(powerPoolMax)~="number" or powerPoolMax<=0 then return end
+    self.bossHealthsCurrent[unitTag]=powerPool
+    self.bossHealthsMax[unitTag]=powerPoolMax
+    local health,maxHealth=0,0
+    for tag,h in pairs(self.bossHealthsCurrent) do
+        health=health+h; maxHealth=maxHealth+(self.bossHealthsMax[tag] or 0)
     end
-
-    local maxHealth = 0
-    for i,v in pairs(self.bossHealthsMax) do
-    	maxHealth = maxHealth + v
-    end
-
-    ZO_StatusBar_SmoothTransition(self.healthBar, health, maxHealth, false)
-    self.healthLeftBgBar:SetValue((health > 0 and 1 or 0))
-
-    if health > 0 then
-        self.healthText:SetText(self:FormatPercent(health, maxHealth))
-    else
-        self.healthText:SetText(zo_iconFormat("esoui/art/icons/mapkey/mapkey_groupboss.dds", ICONSIZE, ICONSIZE))
-    end
-
-    --if maxHealth ~= self.oldMax then
-        --d("Boss Health Changed")
-    --    self:Refresh()
-    --    self.oldMax = maxHealth
-    --end
+    if self:SetHealthFill(health,maxHealth) then self.healthText:SetText(self:FormatPercent(health,maxHealth)) end
 end
-
 
 function combinedBossBar:Refresh(force)
     if force then
@@ -560,7 +618,7 @@ function combinedBossBar:Refresh(force)
 
     local bossName = ""
     local displayName = ""
-    for i,v in pairs(self.unitTags) do
+    for v in pairs(combinedVisibleTags) do
     	bossName = GetUnitName(v)
     	if (bossName ~= "") then
             displayName = bossName
@@ -582,6 +640,7 @@ function combinedBossBar:Refresh(force)
 
     self.bossPercentages = getBossPercentagesByName(bossName, true)
     self.percentLinePool:ReleaseAllObjects()
+    self.lines = {}
     if self.bossPercentages ~= nil then
         self.lines = {}
         for i,v in pairs(self.bossPercentages) do
@@ -589,27 +648,27 @@ function combinedBossBar:Refresh(force)
         end
     end
     self.nameText:SetText(displayName)
-    --local health, maxHealth = GetUnitPower(self.unitTag, POWERTYPE_HEALTH)
+    --local health, maxHealth = ReadBossHealth(self.unitTag)
     --d("Refreshing: "..maxHealth.." from "..self.oldMax)
     --self.oldMax = maxHealth
-    local lastHealth = 0
-    local lastMaxHealth = 0
-    local lastUnitTag = 'group1'
-    for i,unitTag in pairs(self.unitTags) do
-    	local unitHealth, unitMaxHealth = GetUnitPower(unitTag, COMBAT_MECHANIC_FLAGS_HEALTH)
-	    self.bossHealthsCurrent[unitTag] = unitHealth
-	    self.bossHealthsMax[unitTag] = unitMaxHealth
-	    lastHealth = unitHealth
-	    lastMaxHealth = unitMaxHealth
-	    lastUnitTag = unitTag
-	end
-    self:OnPowerUpdate(lastUnitTag, lastHealth, lastMaxHealth)
+    self.bossHealthsCurrent = {}
+    self.bossHealthsMax = {}
+    local lastTag
+    for tag in pairs(combinedVisibleTags) do
+        local hp,maxhp=ReadBossHealth(tag)
+        if type(hp)=="number" and type(maxhp)=="number" and maxhp>0 then
+            self.bossHealthsCurrent[tag]=hp
+            self.bossHealthsMax[tag]=maxhp
+            lastTag=tag
+        end
+    end
+    if lastTag then self:OnPowerUpdate(lastTag,self.bossHealthsCurrent[lastTag],self.bossHealthsMax[lastTag]) else self:ClearHealth() end
 
 end
 
 function combinedBossBar:unitCreated(unitTag)
     if self.bossHealthsCurrent[unitTag] == nil then
-        local unitHealth, unitMaxHealth = GetUnitPower(unitTag, COMBAT_MECHANIC_FLAGS_HEALTH)
+        local unitHealth, unitMaxHealth = ReadBossHealth(unitTag)
         self:OnPowerUpdate(unitTag, unitHealth, unitMaxHealth)
     end
 end
@@ -647,26 +706,37 @@ local function anchorOnce(control, relative, relativePoint, y)
     control:SetAnchor(TOP, relative, relativePoint, 0, y)
 end
 
+local compassHidden = nil
 local function ApplyBossStackLayout()
     local compass=ZO_CompassFrame
-    if not compass then return end
+    local anchor=JHUI_CompassAnchor
+    if not compass or not anchor then return end
     local container=ABB_Container
-    if container then anchorOnce(container, compass, TOP, 0) end
+    if container then anchorOnce(container, anchor, TOP, 0) end
+    local width=getWidth()
+    if math.abs(anchor:GetWidth()-width)>0.1 then anchor:SetWidth(width) end
     local last=nil
     local function append(bar)
         if not bar or not bar.control or bar.control:IsHidden() then return end
         bar:UpdateWidth()
-        anchorOnce(bar.control, last or compass, last and BOTTOM or TOP, 0)
+        anchorOnce(bar.control, last or anchor, last and BOTTOM or TOP, last and 2 or 0)
         last=bar.control
     end
     for i=1,BOSS_SLOT_COUNT do append(bossBars["boss"..i]) end
     append(totalBossBar)
+    local active=last~=nil
+    if COMPASS_FRAME_FRAGMENT and compassHidden~=active then
+        COMPASS_FRAME_FRAGMENT:SetHiddenForReason("ABBar", active)
+        compassHidden=active
+    end
+    anchorOnce(compass,anchor,TOP,0)
+    if not COMPASS_FRAME_FRAGMENT then compass:SetHidden(active) end
     local target=ZO_TargetUnitFramereticleover
     if not target and UNIT_FRAMES then
         local frame=UNIT_FRAMES:GetFrame("reticleover")
         target=frame and frame.frame
     end
-    anchorOnce(target,last or compass,BOTTOM,15)
+    anchorOnce(target,last or anchor,BOTTOM,15)
 end
 MyUIMover.ApplyBossStackLayout=ApplyBossStackLayout
 
@@ -689,42 +759,39 @@ local barsReady = false
 local function RefreshAllBosses(forceReset)
     if refreshing or not barsReady then return end
     refreshing = true
-    local lastBossBar
-    local totalVisible = false
-
+    local ok,err=pcall(function()
     for i = 1, BOSS_SLOT_COUNT do
         local bossTag = "boss"..i
 
-        if DoesUnitExist(bossTag) then
+        if DoesUnitExist(bossTag) and not IsUnitDead(bossTag) then
             local combined = bossBars[bossTag]:Refresh(forceReset)
-            totalVisible = totalVisible or combined
             if not combined then
             	bossBars[bossTag]:Show()
             end
         else
             
             bossBars[bossTag]:Hide(true)
+            AlternativeBossBars.setCombinedBarVisible(bossTag,false)
             -- Continue checking later boss slots even if this slot is empty.
         end
 
-        if DoesUnitExist(bossTag) then lastBossBar = bossBars[bossTag] end
+
     end
 
-    if COMPASS_FRAME_FRAGMENT then
-        COMPASS_FRAME_FRAGMENT:SetHiddenForReason("ABBar", totalVisible or lastBossBar ~= nil)
-    end
+    if totalBossBar and not totalBossBar.control:IsHidden() then totalBossBar:Refresh(forceReset) end
     ApplyBossStackLayout()
+    end)
     refreshing = false
+    if not ok and d then d("JH UI boss refresh: "..tostring(err)) end
 end
 AlternativeBossBars.RefreshAllBosses = RefreshAllBosses
 
 
-local combinedVisibleTags = {}
 local hiddenBar = true
 local function setCombinedBarVisible(unitTag, visible)
 	if visible then
 		combinedVisibleTags[unitTag] = true
-        totalBossBar:unitCreated(unitTag)
+        -- Health is read from the unit directly by the polling update.
 	else
 		combinedVisibleTags[unitTag] = nil
 	end
@@ -757,6 +824,51 @@ end
 AlternativeBossBars.setCombinedBarVisible = setCombinedBarVisible
 
 
+local lastSignature
+local function PollBossHealth()
+    if not barsReady or refreshing then return end
+    local signature={}
+    for i=1,BOSS_SLOT_COUNT do
+        local tag="boss"..i
+        if DoesUnitExist(tag) and not IsUnitDead(tag) then
+            signature[#signature+1]=tag..":"..tostring(GetUnitName(tag))
+        end
+    end
+    local key=table.concat(signature,"|")
+    if key~=lastSignature then
+        for tag,e in pairs(healthEvents) do if not DoesUnitExist(tag) or e.name~=GetUnitName(tag) then healthEvents[tag]=nil end end
+        RefreshAllBosses()
+        lastSignature=key
+    end
+    for i=1,BOSS_SLOT_COUNT do
+        local tag="boss"..i
+        local bar=bossBars[tag]
+        if bar and not bar.control:IsHidden() then
+            local hp,maxhp=ReadBossHealth(tag)
+            if type(hp)=="number" and type(maxhp)=="number" and maxhp>0 then
+                bar:OnPowerUpdate(hp,maxhp,false)
+            end
+        end
+    end
+    if totalBossBar and not totalBossBar.control:IsHidden() then
+        local hp,maxhp=0,0
+        for tag in pairs(combinedVisibleTags) do
+            if DoesUnitExist(tag) then
+                local h,m=ReadBossHealth(tag)
+                if type(h)=="number" and type(m)=="number" and m>0 then
+                    hp=hp+h
+                    maxhp=maxhp+m
+                end
+            end
+        end
+        if maxhp>0 then
+            totalBossBar:SetHealthFill(hp,maxhp)
+            totalBossBar.healthText:SetText(totalBossBar:FormatPercent(hp,maxhp))
+        end
+    end
+end
+
+
 
 
 ABB_FakeGloss = ZO_Object:Subclass()
@@ -771,30 +883,18 @@ function ABB_FakeGloss:SetValue() end
 -------------------------------------
 function MyUI_GetBossBarOptions()
     if not SETTINGS then return {} end
-    local HealthFormatValues = {
-        ["Off"] = RESOURCE_NUMBERS_SETTING_OFF,
-        ["Number Only"] = RESOURCE_NUMBERS_SETTING_NUMBER_ONLY,
-        ["Percent Only"] = RESOURCE_NUMBERS_SETTING_PERCENT_ONLY,
-        ["Number and Percent"] = RESOURCE_NUMBERS_SETTING_NUMBER_AND_PERCENT,
-    }
-    local HealthFormatLookup = {}
-    for i,v in pairs(HealthFormatValues) do
-        HealthFormatLookup[v] = i
-    end
-
     return {
         {
             type = "dropdown",
             name = "Health Bar Number Format",
-            choices = {"Off", "Number Only", "Percent Only", "Number and Percent"},
-            getFunc = function() return HealthFormatLookup[SETTINGS.HealthFormat] end,
+            choices = HEALTH_FORMAT_CHOICES,
+            getFunc = function() return SETTINGS.JHUIHealthMode or "Number and Percent" end,
             setFunc = function(newValue)
-                local formattedValue = HealthFormatValues[newValue]
-                if formattedValue == nil then
-                    d("Alternative Boss Bar: Some weird thing happened, please contact M0R to let him know you got this message. ID=01")
+                for _,choice in ipairs(HEALTH_FORMAT_CHOICES) do
+                    if choice==newValue then SETTINGS.JHUIHealthMode=choice; SETTINGS.HealthFormat=HEALTH_FORMAT_API[choice]; break end
                 end
-                SETTINGS.HealthFormat = formattedValue
                 RefreshAllBosses()
+                PollBossHealth()
             end,
         },
         {
@@ -830,6 +930,7 @@ function ABB_Initialize(topLevelCtrl)
                 SHOW_DEFAULTS = false,
                 NOTIFY_BEFORE_PERCENT = 2,
                 HealthFormat = RESOURCE_NUMBERS_SETTING_NUMBER_AND_PERCENT,
+                JHUIHealthMode = "Number and Percent",
             })
 
 
@@ -839,13 +940,43 @@ function ABB_Initialize(topLevelCtrl)
             if HUD_SCENE then HUD_SCENE:AddFragment(fragment) end
             if HUD_UI_SCENE then HUD_UI_SCENE:AddFragment(fragment) end
 
+            local compass=ZO_CompassFrame
+            if compass and not JHUI_CompassAnchor then
+                local anchor=WINDOW_MANAGER:CreateControl("JHUI_CompassAnchor",GuiRoot,CT_CONTROL)
+                anchor:SetDimensions(getWidth(),math.max(1,compass:GetHeight()))
+                local x,y=compass:GetCenter()
+                local gx,gy=GuiRoot:GetCenter()
+                anchor:SetAnchor(CENTER,GuiRoot,CENTER,(x or gx)-gx,(y or gy)-gy)
+                MyUIMover.Vars.JHUI_CompassAnchor=MyUIMover.Vars.JHUI_CompassAnchor or MyUIMover.Vars.ZO_CompassFrame
+            end
+            if not SETTINGS.JHUI19FormatMigrated then
+                -- Previous versions could silently compare nil enum values and hide HP. Restore visible M0R default once.
+                SETTINGS.JHUIHealthMode="Number and Percent"
+                SETTINGS.HealthFormat=HEALTH_FORMAT_API[SETTINGS.JHUIHealthMode]
+                SETTINGS.JHUI19FormatMigrated=true
+            end
             InitBars(topLevelCtrl)
             barsReady = true
             topLevelCtrl:RegisterForEvent(EVENT_BOSSES_CHANGED, function(_, forceReset) RefreshAllBosses(forceReset) end)
             topLevelCtrl:RegisterForEvent(EVENT_PLAYER_ACTIVATED, function() RefreshAllBosses() end)
             topLevelCtrl:RegisterForEvent(EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function() RefreshAllBosses(true) end)
 
+            if EVENT_POWER_UPDATE then
+                EVENT_MANAGER:RegisterForEvent(NAME.."_Health",EVENT_POWER_UPDATE,function(_,tag,_,powerType,h,m,eff)
+                    if type(tag)~="string" or not tag:match("^boss%d+$") then return end
+                    local healthType=false
+                    for _,v in ipairs(HEALTH_TYPES) do if powerType==v then healthType=true;break end end
+                    if not healthType then return end
+                    h,m,eff=tonumber(h),tonumber(m),tonumber(eff)
+                    if not h or not m or m<=0 then return end
+                    healthEvents[tag]={hp=h,max=m,name=GetUnitName(tag),at=GetGameTimeMilliseconds()}
+                    local bar=bossBars[tag]
+                    if bar and not bar.control:IsHidden() then bar:OnPowerUpdate(h,m,false) end
+                    if combinedVisibleTags[tag] and totalBossBar and not totalBossBar.control:IsHidden() then totalBossBar:OnPowerUpdate(tag,h,m) end
+                end)
+            end
             RefreshAllBosses()
+            EVENT_MANAGER:RegisterForUpdate("JHUI_BossHealthPoll",100,PollBossHealth)
         end
     end
 

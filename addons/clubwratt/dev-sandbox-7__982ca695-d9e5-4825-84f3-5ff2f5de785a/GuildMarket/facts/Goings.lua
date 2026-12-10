@@ -20,7 +20,7 @@
 --                                   raised by `raise`, adding before removing, in this one step
 --   Goings.Retain(now)              sets what merges shed: a going over 30 days old at `now` (the window in
 --                                   which the rule counts a going as a sale); nil: nothing
---   Goings.Store()                  the Runs store, for upkeep's merges
+--   Goings.Store()                  the Runs store, for Forget (upkeep merges it through Saved.Stores)
 --   How a listing went, one of five, numbered as the old add-on numbered them: Goings.BOUGHT 1 (the player bought
 --   it), Goings.FREE 2 (not shown, no cheaper one of its kind left at its own trader, not relisted),
 --   Goings.UNDERCUT 3 (a cheaper one of its kind stayed at its own trader), Goings.RELISTED 4 (its seller put the

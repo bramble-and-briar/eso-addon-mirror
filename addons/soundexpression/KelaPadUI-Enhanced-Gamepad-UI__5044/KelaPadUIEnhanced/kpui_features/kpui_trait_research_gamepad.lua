@@ -26,6 +26,8 @@
 -- events and LibCharacterKnowledge are coalesced into a single deferred rebuild,
 -- so overlapping triggers can never rebuild twice.
 
+local KelaPadUI = KelaPadUI
+
 local ADDON_EVENTS = "KelaPadUI_TraitResearch"
 local ADDON_TIMER = "KelaPadUI_TraitResearchTimer"
 local SCENE_NAME = "kelaTraitResearch"
@@ -1815,6 +1817,19 @@ local function OnLibraryInitialized()
 	RequestRefresh(0)
 end
 
+-- LibCharacterKnowledge is an optional add-on and can load after this one, so this runs when the
+-- events are registered and again when the page is first shown. Registering by name more than once is
+-- harmless, and the flag stops the repeat.
+local libraryCallbacksRegistered = false
+local function RegisterLibraryCallbacks()
+	if libraryCallbacksRegistered or not LibCharacterKnowledge then
+		return
+	end
+	libraryCallbacksRegistered = true
+	LibCharacterKnowledge.RegisterForCallback(ADDON_EVENTS, LibCharacterKnowledge.EVENT_INITIALIZED, OnLibraryInitialized)
+	LibCharacterKnowledge.RegisterForCallback(ADDON_EVENTS, LibCharacterKnowledge.EVENT_UPDATE_REFRESH, OnLibraryRefresh)
+end
+
 local function RegisterEvents()
 	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_SMITHING_TRAIT_RESEARCH_STARTED, OnSmithingResearchChanged)
 	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_SMITHING_TRAIT_RESEARCH_CANCELED, OnSmithingResearchChanged)
@@ -1832,10 +1847,7 @@ local function RegisterEvents()
 	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_INVENTORY_SLOT_LOCKED, OnInventorySlotChanged)
 	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_INVENTORY_SLOT_UNLOCKED, OnInventorySlotChanged)
 
-	if LibCharacterKnowledge then
-		LibCharacterKnowledge.RegisterForCallback(ADDON_EVENTS, LibCharacterKnowledge.EVENT_INITIALIZED, OnLibraryInitialized)
-		LibCharacterKnowledge.RegisterForCallback(ADDON_EVENTS, LibCharacterKnowledge.EVENT_UPDATE_REFRESH, OnLibraryRefresh)
-	end
+	RegisterLibraryCallbacks()
 end
 
 -- ---------------------------------------------------------------------------
@@ -1854,6 +1866,7 @@ end
 local function OnSceneStateChanged(_, newState)
 	if newState == SCENE_SHOWING then
 		research.isShowing = true
+		RegisterLibraryCallbacks()
 		if research.dirty or not research.characters then
 			Rebuild()
 			research.dirty = false

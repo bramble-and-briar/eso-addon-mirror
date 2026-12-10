@@ -3,8 +3,8 @@ local ZA = ZoneAchievements
 ZA.name = "ZoneAchievements"
 
 local L = ZA.L
-local ZONE_ACHIEVEMENTS = ZONE_ACHIEVEMENTS
-local ZA_SPECIAL_TYPES = ZA_SPECIAL_TYPES
+local ZONE_ACHIEVEMENTS = ZA.ZONE_ACHIEVEMENTS
+local ZA_SPECIAL_TYPES = ZA.SPECIAL_TYPES
 
 local string_format = string.format
 local string_find = string.find

@@ -10,6 +10,8 @@
 -- Every block is a few rows with a fixed limit, so the page fits without
 -- scrolling; the other pages have the detail.
 
+local KelaPadUI = KelaPadUI
+
 local UI = KelaPadUI.FightStats.UI
 local Effects = KelaPadUI.FightStats.Effects
 local STYLES, COLORS, DIM_STYLE = UI.STYLES, UI.COLORS, UI.DIM_STYLE

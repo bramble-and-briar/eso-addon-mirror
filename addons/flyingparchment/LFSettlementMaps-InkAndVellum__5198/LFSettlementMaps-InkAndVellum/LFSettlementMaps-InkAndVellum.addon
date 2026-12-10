@@ -1,0 +1,8 @@
+## Title: LFSettlementMaps-InkAndVellum
+## Description: Ink-and-vellum plans of ESO towns, city districts and settlement floors.
+## Author: @flyingparchment
+## Version: 0.4.0
+## AddOnVersion: 9
+## APIVersion: 101051
+
+ZoneMaps.lua

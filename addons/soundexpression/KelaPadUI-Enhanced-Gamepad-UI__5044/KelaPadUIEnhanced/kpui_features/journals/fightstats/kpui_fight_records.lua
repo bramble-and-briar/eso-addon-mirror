@@ -24,6 +24,8 @@
 -- "Fights kept" is Fight Stats' own; Combat Metrics' fight history is its own
 -- setting and is never read or changed here.
 
+local KelaPadUI = KelaPadUI
+
 -- Shared by the Fight Stats files; filled in as they load.
 KelaPadUI.FightStats = KelaPadUI.FightStats or {}
 
@@ -304,12 +306,6 @@ local function GetMasteryPassives(passiveIds)
 	return result
 end
 
--- The skills data is the game's own and recording must never fail over it.
-local function GetMasteryPassivesSafe(passiveIds)
-	local ok, result = pcall(GetMasteryPassives, passiveIds)
-	return ok and type(result) == "table" and result or {}
-end
-
 local function CopyLoadout(charData, cp)
 	if type(charData) ~= "table" then
 		return nil
@@ -335,7 +331,7 @@ local function CopyLoadout(charData, cp)
 		bars = CopyBars(charData.skillBars),
 		scribed = CopyScribed(charData.scribedSkills),
 		passives = type(charData.passiveSkills) == "table" and #charData.passiveSkills or 0,
-		mastery = GetMasteryPassivesSafe(charData.passiveSkills),
+		mastery = GetMasteryPassives(charData.passiveSkills),
 		skillLines = skillLines,
 		champion = CopyChampion(cp),
 		health = charData.APHealth, magicka = charData.APMagicka, stamina = charData.APStam,

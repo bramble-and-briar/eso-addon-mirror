@@ -6,6 +6,8 @@
 --   * PLAYER_ATTRIBUTE_BARS:ForceShow: the attribute bars stop fading out.
 -- Each request is released when the settings close.
 
+local KelaPadUI = KelaPadUI
+
 local OPTIONS_SCENE_NAME = "kela_options_root"
 
 function KelaPadUI.SetupHudPreview()

@@ -1,9 +1,9 @@
 MyUIMover.Register(function()
 local BUI=MyUIMover
--- My UI: Matching compass and boss-bar horizontal expansion (+35%).
+-- My UI: Matching compass and boss-bar horizontal expansion (+50%).
 -- ESO shares ZO_CompassFrame with the boss-health bar.
 -- Keep height, anchors, positions, textures and pins unchanged.
-local WIDTH_FACTOR = 1.35
+local WIDTH_FACTOR = 1.50
 local function nativeWidth()
     if not GuiRoot or not GuiRoot.GetWidth then return nil end
     local screenWidth = GuiRoot:GetWidth()

@@ -2,6 +2,8 @@
 -- offense against the caps, and the sheet sections more than one page draws.
 -- Everything is handed to the pages through KelaPadUI.FightStats.UI.
 
+local KelaPadUI = KelaPadUI
+
 local KIND_MATCH = KelaPadUI.FightStats.KIND_MATCH
 local CONTENT_BATTLEGROUND = KelaPadUI.FightStats.CONTENT_BATTLEGROUND
 local CONTENT_NAMES = KelaPadUI.FightStats.CONTENT_NAMES
@@ -470,10 +472,7 @@ local MIN_KIND_SHARE = 0.05
 
 -- The game's name for the combined weapon and spell damage stat.
 local function GetPowerName()
-	if SI_DERIVEDSTATS2 then
-		return GetString(SI_DERIVEDSTATS2)
-	end
-	return GetStatName(STAT_POWER)
+	return GetString(SI_DERIVEDSTATS2)
 end
 
 -- Returns false when there is nothing tallied (a fight saved before this).
@@ -896,6 +895,29 @@ do
 		sheet:Text("0:00 - " .. FormatDuration(total), DIM_STYLE)
 	end
 
+	local RECAP_HEALS =
+	{
+		[ACTION_RESULT_HEAL] = true, [ACTION_RESULT_CRITICAL_HEAL] = true,
+		[ACTION_RESULT_HOT_TICK] = true, [ACTION_RESULT_HOT_TICK_CRITICAL] = true,
+	}
+
+	-- LibCombat's death event carries no ability, so the killer is the last damaging event in the death
+	-- recap of the same person (its events are oldest first, and a recap is made for each death).
+	local function GetKillerAbility(detail, death)
+		for _, recap in ipairs(detail.recaps or {}) do
+			if recap.name == death.name and type(recap.events) == "table" and math.abs((recap.t or 0) - death.t) <= 3 then
+				for index = #recap.events, 1, -1 do
+					local event = recap.events[index]
+					if type(event) == "table" and type(event[3]) == "number" and event[3] > 0
+						and event[2] ~= ACTION_RESULT_DODGED and not RECAP_HEALS[event[2]] then
+						return event[3]
+					end
+				end
+			end
+		end
+		return nil
+	end
+
 	local function AddDeathLog(sheet, record, detail)
 		sheet:Heading(GetString(KELA_FIGHT_STATS_DEATH_LOG))
 		local events = {}
@@ -917,7 +939,8 @@ do
 				if death.name == record.character then
 					text = COLORS.COLOR_GOLD:Colorize(text)
 				end
-				local killer = died and death.ability and death.ability > 0 and GetAbilityText(death.ability) or ""
+				local killerId = died and ((death.ability and death.ability > 0 and death.ability) or GetKillerAbility(detail, death)) or nil
+				local killer = killerId and GetAbilityText(killerId) or ""
 				local subText = killer ~= "" and zo_strformat(GetString(KELA_FIGHT_STATS_KILLED_BY), killer) or nil
 				sheet:IconRow(nil, text, subText, FormatDuration(death.t))
 			end
@@ -926,12 +949,6 @@ do
 			sheet:Text(GetString(KELA_FIGHT_STATS_NO_DEATHS), DIM_STYLE)
 		end
 	end
-
-	local RECAP_HEALS =
-	{
-		[ACTION_RESULT_HEAL] = true, [ACTION_RESULT_CRITICAL_HEAL] = true,
-		[ACTION_RESULT_HOT_TICK] = true, [ACTION_RESULT_HOT_TICK_CRITICAL] = true,
-	}
 
 	-- One event of a death recap: { ms before the death, result, ability id,
 	-- amount, absorbed, health, source } (see CopyRecap in the tally).

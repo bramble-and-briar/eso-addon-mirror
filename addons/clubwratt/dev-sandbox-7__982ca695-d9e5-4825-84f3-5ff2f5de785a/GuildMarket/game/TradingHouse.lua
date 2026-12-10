@@ -1,18 +1,42 @@
--- TradingHouse: the one adapter for the game's guild trader. It turns the trader's events into signals and its
--- values into plain numbers and text, and sends the few requests the add-on makes the game's own way. Nothing
--- else in the add-on reads or calls the trading house.
+-- TradingHouse: the one adapter for the game's guild trader: the visit, the search and the screen. It turns the
+-- trader's events into signals and its values into plain numbers and text, and sends the few requests the add-on
+-- makes the game's own way. The player's own dealings there (a purchase, a posting, a cancel, his listings) are
+-- the adapter game/Dealings.lua's. Nothing else in the add-on reads or calls the trading house.
 --
 -- The visit (it begins and ends with the interaction, EVENT_OPEN_TRADING_HOUSE and EVENT_CLOSE_TRADING_HOUSE:
 -- a scene the game pushes over the trader, its preview or Create Listing, is not the trader left):
+--   "trader opening"                       the game opened a store (EVENT_OPEN_TRADING_HOUSE), its screen not yet
+--                                          shown: the first sign of a visit, for the trail
 --   "trader opened" (guildId, guildName)   the store of that guild is open and the game's trader screen is shown
 --                                          (its scene SHOWN: the old add-on's arrival waited for the same)
 --   "trader left" (guildId)                the interaction ended, or the player chose another guild's store (the
 --                                          other then opens)
 --   TradingHouse.Open() -> guildId, guildName   the store open now; nothing where none is
---   TradingHouse.Member() -> true or false      the store open is of a guild the player is in
+--   "trader tab" (tab)                     the trader's screen turned to another of its lists (its header's L1 or R1,
+--                                          its own search's history or name list): the game's SetCurrentListObject
+--                                          (tradinghouse_gamepad.lua:345-381), the one way it changes the list in sight
+--   TradingHouse.InSight() -> true or false   the trader's scene is shown (or showing): no scene of the game's,
+--                                          Create Listing or the preview, is over it, and it is not on its way out
+--   TradingHouse.Tab() -> tab              the list the trader's screen has turned to: "browse", "sell" or "listings"
+--                                          (its three tabs, :97-120), "search" (any other: the Browse tab's search
+--                                          history or name list, :408-426); nothing where the screen is not made
+--   TradingHouse.Where() -> where, kiosk, stores   where the store open was opened: TradingHouse.STALL, a guild
+--                                          trader's stall he walked up to, or TradingHouse.BANKER, a guild store
+--                                          opened from a banker. The game's two signs, read as the store opens:
+--                                          kiosk, whether the one he talks to is a guild trader (IsUnitGuildKiosk of
+--                                          "interact"; never yet read on a console at that moment); stores, how many
+--                                          guilds' stores he may choose between there (GetNumTradingHouseGuilds: a
+--                                          stall offers its own guild's, a banker his guilds'; the game's own Guild
+--                                          switch reads it). A banker's only where both say so: no guild trader and
+--                                          more than one store. Every other reading is a stall, so a kiosk sign that
+--                                          misreads cannot take a stall for a banker; a player in one guild is not
+--                                          told apart at a banker (one store there too) and is taken to be at a stall
 --
 -- The search. Every request the trader's search sends is seen, whoever asked (the player, this add-on, another),
 -- and a search's identity is a number that moves on with each new one: another visit, other filters, another order.
+--   "search handed" (kind)                 this add-on handed the game its own search (SearchStore, SearchItem): the
+--                                          game sends it at once, or holds it while its cooldown runs or another
+--                                          answer is awaited (DoSearchWhenReady), and then "search asked" follows
 --   "search asked" (search, kind, page)    a request went out. kind: TradingHouse.STORE (this add-on's own search
 --                                          of the whole store, newest first), TradingHouse.ITEM (its own search
 --                                          of one item), TradingHouse.OTHER (anyone else's)
@@ -20,8 +44,8 @@
 --                                          number (the first is 0), how many slots it has (0: an answer with no
 --                                          listing) and whether the game says another page follows
 --   "search failed" (search, why)          the request was "refused", "timed out" or "given up": no page comes
---   TradingHouse.Search() -> search, kind, plain, page, more
---                                          the search in hand. plain: its filters were read, each one, and none
+--   TradingHouse.Search() -> search, kind, plain, page, more, cameAt
+--                                          the search in hand (cameAt: when its last page came, seconds). plain: its filters were read, each one, and none
 --                                          narrows it (STORE, OTHER); for ITEM, none but the item's own (no price
 --                                          range and no level range, which the game leaves as the player set them)
 --   TradingHouse.Item()                    the link an ITEM search was sent for
@@ -34,6 +58,7 @@
 --                                          listing as a table key (a number, or its text where the number cannot
 --                                          be a key); special: one of the guild's own items, no listing. Nothing
 --                                          for an empty slot (a listing bought off the page)
+--   TradingHouse.Key(id) -> key            the game's id of a listing as a table key (TradingHouse.Listing's id)
 --   TradingHouse.SearchStore(clear) -> true, or false and why
 --                                          sends the whole-store search, newest first: the Browse tab's own Search
 --                                          (EnterBrowseResults). With filters set it is refused ("filters") unless
@@ -58,70 +83,57 @@
 --                                          cooldown runs or another request is out; one it gives up unsent (the
 --                                          trader left, the pending search cancelled) is taken back, so that the
 --                                          next search does not go out as that page
+--   TradingHouse.Withdraw(kind) -> true or false
+--                                          takes back a request of this add-on's own that the game still holds
+--                                          unsent (its cooldown, or another answer awaited), as the results' own
+--                                          Back does (CancelPendingSearch): kind TradingHouse.STORE for its search
+--                                          of the whole store and the pages it asks for, TradingHouse.ITEM for its
+--                                          search of one item, TradingHouse.OTHER for a page it asked of his own
+--                                          search (Find Deals). One already sent cannot be taken back: its answer is
+--                                          noted as awaited by nobody (TradingHouse.Unawaited) and comes as any
+--                                          page does. False where nothing of that kind waits unsent
+--   TradingHouse.Unawaited() -> kind, seconds   while the answer of such a request lands (from "page came" to
+--                                          the end of the game's own handling of it): its kind, and the seconds
+--                                          since its asker ended; nothing otherwise
 --   TradingHouse.Cooldown() -> ms          what is left of the search cooldown
 --   TradingHouse.Free() -> true or false   the trader takes a request now (none awaited, the store open)
---
--- A purchase. The game's answer names no listing, so the listing is taken as it is made pending (by its slot or
--- by its id, by anyone) and kept as the purchase is confirmed; the answer then finds it, however late it comes.
---   "purchase answered" (bought, guildId, link, stack, price, ends, seller, id, quality, name, guildName, why)
---                                          the game answered a purchase that was confirmed: bought or refused. The
---                                          quality and name are there where the listing was taken off the page;
---                                          why: a refusal's reason as TradingHouse.Refusal words it, nothing where
---                                          it was bought
---   "purchase given up" (id)               the game's own time-out of a purchase confirmed: no answer is awaited
---                                          now, so the next purchase is not held back (an answer that still comes
---                                          is booked as above)
---   TradingHouse.Refusal(result) -> word   the game's answer to a purchase (a TRADING_HOUSE_RESULT_*) in plain
---                                          words: TradingHouse.NO_GOLD "not enough gold" (CANT_AFFORD_BUYPRICE),
---                                          TradingHouse.GONE "already gone" (ITEM_NOT_FOUND), TradingHouse.OTHER_REFUSAL
---                                          "other" (any other refusal); nothing for SUCCESS
---   TradingHouse.Buy(id, price, link, stack, secondsLeft, seller [, quality, name]) -> true, or false and why
---                                          the purchase's calls for a listing by the game's id of it: clear the
---                                          pending purchase, set it by id and price, confirm. Refused: "busy"
---                                          (the trader awaits another answer), "unanswered" (the purchase before
---                                          it was neither answered nor given up yet, this visit), "not pending"
---
--- The account's own listings, read when the game has fetched them itself (a request of the add-on's own locks the
--- trader's Search), and a listing as it is posted:
---   "own listings came" (guildId, count)   the game's list is current: just fetched, or just one shorter
---   TradingHouse.OwnListing(i) -> link, stack, price, secondsLeft, quality, name
---   "listing posted" (guildId, link, stack, price, quality, name)   the game said the posting went through
---
---   TradingHouse.Keep() -> share           what a seller keeps of a price here after the listing fee and the
---                                          trader's cut (0 to 1); nothing where the game gives none
+--   TradingHouse.Awaits() -> what, seconds, lock, queued   what the game's trader awaits an answer to, by its own
+--                                          search object: "a search", "a purchase", "a posting", "a cancel", "his
+--                                          listings" or nothing; for how long; its screen's lock: "held", "undone"
+--                                          (by an add-on: the game holds it while it awaits), "given up" (the game's
+--                                          own time-out) or nothing; and whether a search waits to be sent (queued)
 --
 -- How it listens: the game's events through Events, and post-hooks (Events.Hook: they run after the game's own
 -- call and touch nothing of it) on the results list's FilterScrollList (the list has taken a page in), the
--- search's ResetPageData, and the engine's ExecuteTradingHouseSearch, SetPendingItemPurchase,
--- SetPendingItemPurchaseByItemUniqueId, ClearPendingItemPurchase, ConfirmPendingItemPurchase and
--- RequestPostItemOnTradingHouse. They are placed at the first trader opened, when the game makes its trader
--- screen; where that screen is not made and shown within ATTACH_FRAMES the visit is not told and one line says so.
+-- search's ResetPageData, and the engine's ExecuteTradingHouseSearch. They are placed at the first trader opened,
+-- when the game makes its trader screen; where that screen is not made and shown within ATTACH_FRAMES the visit is not told and one line says so.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
 local Signal = GM.Signal
 local Events = GM.Events
+local Guard = GM.Guard
 
 local TradingHouse = {}
 
 TradingHouse.STORE, TradingHouse.ITEM, TradingHouse.OTHER = "store", "item", "other"
+TradingHouse.STALL, TradingHouse.BANKER = "stall", "banker"
 
 local ATTACH_FRAMES = 300
-local KEEP_PROBE = 1000000
 
+Signal.Declare("trader opening")
 Signal.Declare("trader opened")
 Signal.Declare("trader left")
+Signal.Declare("search handed")
 Signal.Declare("search asked")
 Signal.Declare("page came")
 Signal.Declare("search failed")
-Signal.Declare("purchase answered")
-Signal.Declare("purchase given up")
-Signal.Declare("own listings came")
-Signal.Declare("listing posted")
+Signal.Declare("trader tab")
 
 local attached, attachTries = false, 0
 local inside = false            -- between the trader's opening and its closing, as the game's events say
 local guildId, guildName = nil, ""
+local kiosk, stores = false, 0  -- the game's sign of where the store open was opened (TradingHouse.Where)
 -- The search in hand. `expect` is what this add-on's own next new search is (STORE or ITEM), `asking` is true
 -- inside one of its own requests, `theirs` holds the player's order while the scan's is the search's.
 local s = { id = 0, kind = TradingHouse.OTHER, plain = false, page = 0, more = false, slots = 0, awaiting = false,
@@ -130,11 +142,10 @@ local expect, expectLink, asking = nil, nil, false
 local others = 0
 local ownPage = false           -- a page this add-on asked for (AskPage) has not been sent yet
 local theirs = { kept = false, field = nil, up = nil }
--- The listing pending a purchase, the one whose purchase was confirmed, and the posting sent.
-local pending = { live = false }
-local sent = { live = false }
-local posting = { live = false }
-local buying = { live = false }
+local awaitedAt = 0             -- when the game last said it awaits an answer (ms)
+-- A request of the add-on's own whose asker ended while its answer was on the way (asked), and that answer while it
+-- lands (came: from the results list's filling to the end of the game's handling of the search's state).
+local orphan = { asked = false, came = false, at = 0 }
 
 local function Results()
   local results = GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS
@@ -142,7 +153,7 @@ local function Results()
 end
 
 -- The id of a listing as a table key: the number itself, or its text where the number is no key (not a number).
-local function Key(id)
+function TradingHouse.Key(id)
   if type(id) == "number" and id == id then
     return id
   end
@@ -213,6 +224,8 @@ end
 
 -- After the engine's ExecuteTradingHouseSearch: a request went out.
 local function OnExecuted(page, field, up, same)
+  local ours = asking or ownPage or expect ~= nil
+  orphan.asked = false
   if not same then
     local unfiltered, noRange = ReadFilters()
     local kind = TradingHouse.OTHER
@@ -227,7 +240,7 @@ local function OnExecuted(page, field, up, same)
   elseif field ~= s.field or up ~= s.up then
     s.id, s.kind = s.id + 1, TradingHouse.OTHER      -- (the same filters in another order: other pages)
   end
-  s.field, s.up, s.awaiting, ownPage = field, up, true, false
+  s.field, s.up, s.awaiting, s.ours, ownPage = field, up, true, ours, false
   if s.kind ~= TradingHouse.STORE then
     others = others + 1
   end
@@ -259,104 +272,16 @@ local function OnListFilled()
       Signal.Emit("search failed", s.id, "given up")
     end
   elseif state == TRADING_HOUSE_SEARCH_STATE_COMPLETE and s.awaiting then
-    s.awaiting = false
+    s.awaiting, orphan.came, orphan.asked = false, orphan.asked, false
     s.page, s.more, s.slots, s.cameAt = search:GetPage(), search:HasNextPage() == true, search:GetNumItemsOnPage(), Clock.Seconds()
     Signal.Emit("page came", s.id, s.page, s.slots, s.more)
   end
 end
 
-local function Fill(record, link, stack, price, secondsLeft, seller, id, since, quality, name)
-  record.live, record.guildId, record.guildName, record.link, record.stack, record.price = true, guildId, guildName, link, stack, price
-  record.ends, record.seller, record.id, record.quality, record.name = since + secondsLeft, seller, id, quality, name
-end
-
-local function FillFromData(record, itemData)
-  Fill(record, itemData.itemLink, itemData.stackCount, itemData.purchasePrice, itemData.timeRemaining, itemData.sellerName,
-    Key(itemData.itemUniqueId), s.cameAt, itemData.displayQuality, itemData.name)
-end
-
-local function OnPendingBySlot(slot)
-  local results = Results()
-  local itemData = results and slot and results.searchResultItemDataList[slot]
-  pending.live = false
-  if itemData and not itemData.isGuildSpecificItem then
-    FillFromData(pending, itemData)
-  end
-end
-
--- The listing of that id on the page the results list holds, or nothing.
-local function OnPage(key)
-  local results = Results()
-  if results then
-    for _, itemData in pairs(results.searchResultItemDataList) do
-      if Key(itemData.itemUniqueId) == key then
-        return itemData
-      end
-    end
-  end
-  return nil
-end
-
-local function OnPendingById(id, price)
-  pending.live = false
-  if buying.live then
-    Fill(pending, buying.link, buying.stack, price, buying.secondsLeft, buying.seller, Key(id), Clock.Seconds(),
-      buying.quality, buying.name)
-    return
-  end
-  local itemData = OnPage(Key(id))
-  if itemData then
-    FillFromData(pending, itemData)
-  else
-    Log.Add("buy", "a purchase was made pending by a listing's id that the page on show does not hold: it cannot be booked")
-  end
-end
-
-local function OnPendingCleared()
-  pending.live = false
-end
-
-local function OnConfirmed()
-  if not pending.live then
-    return
-  end
-  if sent.live then
-    Log.Add("buy", "a purchase was confirmed while the one before it was not answered: the answer books the later")
-  end
-  Fill(sent, pending.link, pending.stack, pending.price, 0, pending.seller, pending.id, pending.ends, pending.quality,
-    pending.name)
-  sent.guildId, sent.guildName, sent.held = pending.guildId, pending.guildName, true
-end
-
-local function OnPostRequested(bag, slot, quantity, price)
-  posting.live, posting.guildId, posting.link = true, guildId, GetItemLink(bag, slot)
-  posting.stack, posting.price = quantity, price
-  posting.quality, posting.name = GetItemDisplayQuality(bag, slot), GetItemName(bag, slot)
-end
-
 local function OnResponse(responseType, result)
-  local ok = result == TRADING_HOUSE_RESULT_SUCCESS
-  if responseType == TRADING_HOUSE_RESULT_SEARCH_PENDING then
-    if not ok and s.awaiting then
-      s.awaiting = false
-      Signal.Emit("search failed", s.id, "refused")
-    end
-  elseif responseType == TRADING_HOUSE_RESULT_PURCHASE_PENDING then
-    if sent.live then
-      sent.live = false
-      Signal.Emit("purchase answered", ok, sent.guildId, sent.link, sent.stack, sent.price, sent.ends, sent.seller, sent.id,
-        sent.quality, sent.name, sent.guildName, TradingHouse.Refusal(result))
-    else
-      Log.Add("buy", "a purchase was answered and no listing was known to be pending: not booked")
-    end
-  elseif responseType == TRADING_HOUSE_RESULT_POST_PENDING then
-    if ok and posting.live then
-      Signal.Emit("listing posted", posting.guildId, posting.link, posting.stack, posting.price, posting.quality, posting.name)
-    end
-    posting.live = false
-  elseif ok and guildId and (responseType == TRADING_HOUSE_RESULT_LISTINGS_PENDING
-      or responseType == TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING) then
-    Signal.Emit("own listings came", guildId, GetNumTradingHouseListings())
+  if responseType == TRADING_HOUSE_RESULT_SEARCH_PENDING and result ~= TRADING_HOUSE_RESULT_SUCCESS and s.awaiting then
+    s.awaiting = false
+    Signal.Emit("search failed", s.id, "refused")
   end
 end
 
@@ -364,13 +289,14 @@ local function OnTimeout(responseType)
   if responseType == TRADING_HOUSE_RESULT_SEARCH_PENDING and s.awaiting then
     s.awaiting = false
     Signal.Emit("search failed", s.id, "timed out")
-  elseif responseType == TRADING_HOUSE_RESULT_PURCHASE_PENDING and sent.live and sent.held then
-    sent.held = false
-    Signal.Emit("purchase given up", sent.id)
   end
 end
 
 -- Places the hooks, once, when the game's trader screen is there. True once they are placed.
+local function OnListObject()
+  Signal.Emit("trader tab", TradingHouse.Tab())
+end
+
 local function Attach()
   if attached then
     return true
@@ -383,11 +309,13 @@ local function Attach()
   Events.Hook(results, "FilterScrollList", "trader: the results list filled", OnListFilled)
   Events.Hook(search, "ResetPageData", "trader: a search begins", OnPageDataReset)
   Events.Hook(_G, "ExecuteTradingHouseSearch", "trader: a search sent", OnExecuted)
-  Events.Hook(_G, "SetPendingItemPurchase", "trader: a purchase pending by slot", OnPendingBySlot)
-  Events.Hook(_G, "SetPendingItemPurchaseByItemUniqueId", "trader: a purchase pending by id", OnPendingById)
-  Events.Hook(_G, "ClearPendingItemPurchase", "trader: the pending purchase cleared", OnPendingCleared)
-  Events.Hook(_G, "ConfirmPendingItemPurchase", "trader: a purchase confirmed", OnConfirmed)
-  Events.Hook(_G, "RequestPostItemOnTradingHouse", "trader: a listing posted", OnPostRequested)
+  if type(TRADING_HOUSE_GAMEPAD.SetCurrentListObject) == "function" then   -- (the gamepad screen's own; :345)
+    Events.Hook(TRADING_HOUSE_GAMEPAD, "SetCurrentListObject", "trader: the list in sight changed", OnListObject)
+  end
+  -- (heard after the game's own listeners of the search's state, the results' among them: an answer has landed)
+  search:RegisterCallback("OnSearchStateChanged", Guard.Wrap("trader: the search's state", function()
+    orphan.came = false
+  end))
   attached = true
   return true
 end
@@ -399,10 +327,10 @@ local function Leave()
   end
   DropAsk()
   GiveOrderBack()
-  sent.held = false
+  orphan.asked, orphan.came = false, false
   guildId, guildName = nil, ""
   s.id, s.kind, s.plain, s.awaiting, s.slots, s.more = s.id + 1, TradingHouse.OTHER, false, false, 0, false
-  expect, expectLink, pending.live, posting.live = nil, nil, false, false
+  expect, expectLink = nil, nil
   Signal.Emit("trader left", was)
 end
 
@@ -431,12 +359,14 @@ function Enter()
     return
   end
   guildId, guildName = id, tostring(name or "")
+  kiosk, stores = IsUnitGuildKiosk("interact") == true, tonumber(GetNumTradingHouseGuilds()) or 0
   s.id, s.kind, s.plain, s.awaiting = s.id + 1, TradingHouse.OTHER, false, false
   Signal.Emit("trader opened", guildId, guildName)
 end
 
 local function OnOpened()
   attachTries, others, inside = 0, 0, true
+  Signal.Emit("trader opening")
   Enter()
 end
 
@@ -458,19 +388,7 @@ Events.On(EVENT_CLOSE_TRADING_HOUSE, "trader left", OnClosed)
 Events.On(EVENT_TRADING_HOUSE_SELECTED_GUILD_CHANGED, "trader guild", OnGuildChanged)
 Events.On(EVENT_TRADING_HOUSE_RESPONSE_RECEIVED, "trader answer", OnResponse)
 Events.On(EVENT_TRADING_HOUSE_RESPONSE_TIMEOUT, "trader silence", OnTimeout)
-
-TradingHouse.NO_GOLD, TradingHouse.GONE, TradingHouse.OTHER_REFUSAL = "not enough gold", "already gone", "other"
-
-function TradingHouse.Refusal(result)
-  if result == TRADING_HOUSE_RESULT_SUCCESS then
-    return nil
-  elseif result == TRADING_HOUSE_RESULT_CANT_AFFORD_BUYPRICE then
-    return TradingHouse.NO_GOLD
-  elseif result == TRADING_HOUSE_RESULT_ITEM_NOT_FOUND then
-    return TradingHouse.GONE
-  end
-  return TradingHouse.OTHER_REFUSAL
-end
+Events.On(EVENT_TRADING_HOUSE_AWAITING_RESPONSE, "trader awaits", function() awaitedAt = Clock.Ms() end)
 
 function TradingHouse.Open()
   if guildId then
@@ -479,12 +397,37 @@ function TradingHouse.Open()
   return nil
 end
 
-function TradingHouse.Member()
-  return guildId ~= nil and IsPlayerInGuild(guildId) == true
+function TradingHouse.InSight()
+  local scene = TRADING_HOUSE_GAMEPAD_SCENE
+  local state = type(scene) == "table" and scene:GetState() or nil
+  return state == SCENE_SHOWN or state == SCENE_SHOWING
+end
+
+function TradingHouse.Tab()
+  local screen = TRADING_HOUSE_GAMEPAD
+  local list = type(screen) == "table" and screen.currentListObject or nil
+  if list == nil then
+    return nil
+  elseif list == GAMEPAD_TRADING_HOUSE_BROWSE then
+    return "browse"
+  elseif list == GAMEPAD_TRADING_HOUSE_SELL then
+    return "sell"
+  elseif list == GAMEPAD_TRADING_HOUSE_LISTINGS then
+    return "listings"
+  end
+  return "search"
+end
+
+function TradingHouse.Where()
+  if not guildId then
+    return nil
+  end
+  local banker = not kiosk and stores > 1
+  return banker and TradingHouse.BANKER or TradingHouse.STALL, kiosk, stores
 end
 
 function TradingHouse.Search()
-  return s.id, s.kind, s.plain, s.page, s.more
+  return s.id, s.kind, s.plain, s.page, s.more, s.cameAt
 end
 
 function TradingHouse.Item()
@@ -510,7 +453,7 @@ function TradingHouse.Listing(slot)
       nil, true, itemData.currencyType
   end
   return itemData.itemLink, itemData.stackCount, itemData.purchasePrice, itemData.displayQuality, itemData.name,
-    itemData.sellerName, itemData.timeRemaining, Key(itemData.itemUniqueId), false, itemData.currencyType
+    itemData.sellerName, itemData.timeRemaining, TradingHouse.Key(itemData.itemUniqueId), false, itemData.currencyType
 end
 
 function TradingHouse.Cooldown()
@@ -519,6 +462,18 @@ end
 
 function TradingHouse.Free()
   return guildId ~= nil and attached and TRADING_HOUSE_SEARCH:CanDoCommonOperation() == true
+end
+
+function TradingHouse.Awaits()
+  local search, screen = TRADING_HOUSE_SEARCH, TRADING_HOUSE_GAMEPAD
+  if type(search) ~= "table" or type(screen) ~= "table" then
+    return nil
+  end
+  local t = search.awaitingResponseType
+  local what = t and (t == TRADING_HOUSE_RESULT_SEARCH_PENDING and "a search" or t == TRADING_HOUSE_RESULT_PURCHASE_PENDING
+    and "a purchase" or t == TRADING_HOUSE_RESULT_POST_PENDING and "a posting" or "another answer")
+  local lock = what and (search.awaitingResponseTimedOut and "given up" or screen.lockedForInput and "held" or "undone")
+  return what, what and (Clock.Ms() - awaitedAt) / 1000 or 0, lock, search.waitingToSearch == true
 end
 
 function TradingHouse.SearchStore(clear)
@@ -539,6 +494,7 @@ function TradingHouse.SearchStore(clear)
   end
   SetOrder(TRADING_HOUSE_SORT_EXPIRY_TIME, ZO_SORT_ORDER_DOWN)
   expect, expectLink = TradingHouse.STORE, nil
+  Signal.Emit("search handed", TradingHouse.STORE)
   TRADING_HOUSE_GAMEPAD:EnterBrowseResults()
   asking = false
   return true
@@ -552,6 +508,7 @@ function TradingHouse.SearchItem(link)
   asking = true
   expect, expectLink = TradingHouse.ITEM, link
   TRADING_HOUSE_SEARCH:LoadSearchItem(link)
+  Signal.Emit("search handed", TradingHouse.ITEM)
   TRADING_HOUSE_GAMEPAD:EnterBrowseResults()
   asking = false
   return true
@@ -587,41 +544,26 @@ function TradingHouse.AskPage(page)
   return true
 end
 
-function TradingHouse.Buy(id, price, link, stack, secondsLeft, seller, quality, name)
-  if not TradingHouse.Free() then
-    return false, "busy"
+function TradingHouse.Withdraw(kind)
+  local search = TRADING_HOUSE_SEARCH
+  local mine = expect == kind or (ownPage and (kind == TradingHouse.STORE or kind == s.kind))
+  if not attached or not mine or search.waitingToSearch ~= true then
+    if attached and s.awaiting and s.ours and s.kind == kind then
+      orphan.asked, orphan.at = true, Clock.Ms()
+    end
+    return false
   end
-  if sent.live and sent.held then
-    return false, "unanswered"
-  end
-  local id64 = type(id) == "string" and StringToId64(id) or id
-  buying.live, buying.link, buying.stack, buying.secondsLeft, buying.seller = true, link, stack, secondsLeft, seller
-  buying.quality, buying.name = quality, name
-  ClearPendingItemPurchase()
-  SetPendingItemPurchaseByItemUniqueId(id64, price)
-  buying.live = false
-  if not pending.live then
-    return false, "not pending"
-  end
-  ConfirmPendingItemPurchase()
+  expect, expectLink = nil, nil
+  search:CancelPendingSearch()
+  DropAsk()
   return true
 end
 
-function TradingHouse.OwnListing(i)
-  local _, name, quality, stack, _, secondsLeft, price = GetTradingHouseListingItemInfo(i)
-  local link = GetTradingHouseListingItemLink(i)
-  if type(link) ~= "string" or link == "" or type(stack) ~= "number" or stack < 1 then
-    return nil
+function TradingHouse.Unawaited()
+  if orphan.came then
+    return s.kind, (Clock.Ms() - orphan.at) / 1000
   end
-  return link, stack, price, secondsLeft, quality, name
-end
-
-function TradingHouse.Keep()
-  local _, _, brings = GetTradingHousePostPriceInfo(KEEP_PROBE)
-  if type(brings) ~= "number" or brings <= 0 or brings > KEEP_PROBE then
-    return nil
-  end
-  return brings / KEEP_PROBE
+  return nil
 end
 
 GM.TradingHouse = TradingHouse

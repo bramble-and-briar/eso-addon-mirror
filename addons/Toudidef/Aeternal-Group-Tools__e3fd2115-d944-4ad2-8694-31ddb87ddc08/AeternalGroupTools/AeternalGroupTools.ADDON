@@ -1,7 +1,7 @@
 ## Title: Aeternal Group Tools
 ## Description: |cff5900Description|r                          Aeternal Multi-PvP-Group Tools
 ## Author: |cff5900To|cb16754ud|c6374a8id|c1581fcef|r
-## Version: 1.6
+## Version: 1.7
 ## APIVersion: 101051
 ## SavedVariables: AeternalGroupToolsSV
 ## DependsOn: LibAddonMenu-2.0 LibGroupBroadcast LibGroupCombatStats LibGroupResources

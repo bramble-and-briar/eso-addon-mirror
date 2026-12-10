@@ -81,6 +81,7 @@ function QuestExchange:ApplyImportedSenderMetadata(repo, decoded, senderDisplayN
         decoded.isCoopCopy = true
         decoded.allowCoop = false
         decoded.coopDetached = false
+        decoded.coopEncountered = false
         decoded.sharedByAccount = (cleanSender ~= "") and cleanSender or nil
         decoded.sharedByCharacterName = (cleanMailChar ~= "" and cleanMailChar)
             or ((cleanSender ~= "") and cleanSender or nil)
@@ -124,6 +125,10 @@ function QuestExchange:FinalizeImportedQuest(repo, importedQuest, options)
         repo:NotifyListeners("QUEST_OFFERED", importedQuest)
     else
         if options.setActive ~= false then
+            local prevActive = repo:GetActiveQuest()
+            if prevActive and prevActive.id ~= importedQuest.id and repo:IsPreparedQuest(prevActive) then
+                repo:ResetQuest(prevActive.id, { activate = false })
+            end
             repo.savedVars.activeQuestId = importedQuest.id
             repo:InvalidateActiveTargetCache()
         end
@@ -348,6 +353,7 @@ function QuestExchange:RecordCoopPartners(repo, questId, partners)
                     accountName = acc,
                     characterName = (charName ~= "") and charName or acc,
                     detached = false,
+                    encountered = (p.encountered == true),
                 })
             end
         end
@@ -361,9 +367,13 @@ function QuestExchange:RecordCoopPartners(repo, questId, partners)
     end
     for _, d in ipairs(quest.discoveries or {}) do
         d.discovered = false
+        d.parchmentUnlocked = false
     end
     for _, dlg in ipairs(quest.dialogues or {}) do
         dlg.executed = false
+        dlg.executedMethod = nil
+        dlg.parchmentUnlocked = false
+        dlg.vampireAltUnlocked = false
     end
 
     quest.coopPartners = normalized
@@ -411,6 +421,60 @@ function QuestExchange:MarkCoopCopyDetached(repo, questId)
     quest.coopDetached = true
     repo:NotifyListeners("QUEST_COOP_UPDATED", quest)
     return true
+end
+
+function QuestExchange:MarkCoopPartnerEncountered(repo, questId, accountName, characterName)
+    local quest = repo:GetQuestById(questId)
+    if not quest or type(quest.coopPartners) ~= "table" then
+        return false
+    end
+    local normAcc = repo:NormalizeAccountName(accountName):lower()
+    if normAcc == "" then
+        return false
+    end
+    local cleanChar = repo:NormalizeCharacterName(characterName)
+    local firstEncounter = false
+    local changed = false
+    for _, p in ipairs(quest.coopPartners) do
+        if type(p) == "table" and (p.accountName or ""):lower() == normAcc and p.detached ~= true then
+            if p.encountered ~= true then
+                p.encountered = true
+                firstEncounter = true
+                changed = true
+            end
+            if cleanChar ~= "" and cleanChar:lower() ~= normAcc and p.characterName ~= cleanChar then
+                p.characterName = cleanChar
+                changed = true
+            end
+        end
+    end
+    if changed then
+        if repo._completionCodeCache then
+            repo._completionCodeCache[questId] = nil
+        end
+        repo:NotifyListeners("QUEST_COOP_UPDATED", quest)
+    end
+    return firstEncounter
+end
+
+function QuestExchange:MarkCoopCopyEncountered(repo, questId, hostCharacterName)
+    local quest = repo:GetQuestById(questId)
+    if not quest or quest.isCoopCopy ~= true or quest.coopDetached == true then
+        return false
+    end
+    local cleanChar = repo:NormalizeCharacterName(hostCharacterName)
+    local hostAccLower = type(quest.sharedByAccount) == "string" and quest.sharedByAccount:lower() or ""
+    local firstEncounter = (quest.coopEncountered ~= true)
+    local changed = firstEncounter
+    quest.coopEncountered = true
+    if cleanChar ~= "" and cleanChar:lower() ~= hostAccLower and quest.sharedByCharacterName ~= cleanChar then
+        quest.sharedByCharacterName = cleanChar
+        changed = true
+    end
+    if changed then
+        repo:NotifyListeners("QUEST_COOP_UPDATED", quest)
+    end
+    return firstEncounter
 end
 
 function QuestExchange:SaveWorldProfile(repo, accountName, profile)

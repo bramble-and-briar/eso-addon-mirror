@@ -6,7 +6,7 @@
 		<!-- ANALYSIS PERIOD SELECTOR FOR ATT -->
 		<Control name="KPUI_SelectorContainer" virtual="true">
 			<Controls>
-				<Control name="$(parent)Selector" inherits="ZO_GamepadCurrencySelectorTemplate" hidden="true" horizontalAlignment="RIGHT">
+				<Control name="$(parent)Selector" inherits="ZO_GamepadCurrencySelectorTemplate" hidden="true">
 					<Anchor point="TOP" relativePoint="TOP" offsetX="-20" offsetY="20"/>
 				</Control>
 			</Controls>
@@ -56,7 +56,7 @@
 		<Control name="KPUI_ItemTypeGuildStat" virtual="true">
 			<Dimensions y="150" />
 			<OnInitialized>
-				KPUI_ItemTypeGuildStat_OnInitialize(self)
+				KelaPadUI.ItemTypeGuildStatOnInitialize(self)
 			</OnInitialized>
 
 			<Controls>
@@ -121,7 +121,7 @@
         <Control name="KPUI_MainInfo" virtual="true">
 			<Dimensions x="390" />
 			<OnInitialized>
-				KPUI_MainInfo_OnInitialize(self)
+				KelaPadUI.MainInfoOnInitialize(self)
             </OnInitialized>
             <Controls>
 				<Control name="$(parent)Header">
@@ -224,7 +224,7 @@
 		<Control name="KPUI_Graph" tier="HIGH" virtual="true">
 			<Dimensions y="150" />
 			<OnInitialized>
-				KPUI_Graph_OnInitialize(self)
+				KelaPadUI.GraphOnInitialize(self)
 			</OnInitialized>
 
 			<Controls>
@@ -296,7 +296,7 @@
 		<Control name="KPUI_PreviousListings" virtual="true">
 			<Dimensions x="390" />
 			<OnInitialized>
-				KPUI_PreviousListings_OnInitialize(self)
+				KelaPadUI.PreviousListingsOnInitialize(self)
 			</OnInitialized>
 			<Controls>
 				<Control name="$(parent)Header">
@@ -379,7 +379,7 @@
         <Control name="KPUI_OtherQualityInfo" virtual="true">
 			<Dimensions x="390" />
             <OnInitialized>
-				KPUI_OtherQualityInfo_OnInitialize(self)
+				KelaPadUI.OtherQualityInfoOnInitialize(self)
             </OnInitialized>
             <Controls>
 				<Control name="$(parent)Header">
@@ -470,7 +470,7 @@
         <Control name="KPUI_ProductMaterialInfo" virtual="true">
 			<Dimensions x="390" />
             <OnInitialized>
-				KPUI_ProductMaterialInfo_OnInitialize(self)
+				KelaPadUI.ProductMaterialInfoOnInitialize(self)
             </OnInitialized>
             <Controls>
 				<Control name="$(parent)Header">
@@ -552,7 +552,7 @@
         <Control name="KPUI_CraftingInfo" virtual="true">
 			<Dimensions x="390" />
             <OnInitialized>
-				KPUI_CraftingInfo_OnInitialize(self)
+				KelaPadUI.CraftingInfoOnInitialize(self)
             </OnInitialized>
             <Controls>
 				<Control name="$(parent)Header">

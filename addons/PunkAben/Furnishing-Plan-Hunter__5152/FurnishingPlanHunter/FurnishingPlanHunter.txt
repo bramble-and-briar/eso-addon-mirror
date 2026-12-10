@@ -1,7 +1,7 @@
 ## Title: Furnishing Plan Hunter
 ## Description: A focused list of furnishing plans your selected crafter has not learned.
 ## Author: Punk
-## Version: 0.8.2-alpha
+## Version: 0.9.14-alpha
 ## APIVersion: 101051 101052
 ## DependsOn: LibCharacterKnowledge>=301050 LibFurnitureCatalogue>=1004000 LibAddonMenu-2.0
 ## SavedVariables: FurnishingPlanHunterSaved

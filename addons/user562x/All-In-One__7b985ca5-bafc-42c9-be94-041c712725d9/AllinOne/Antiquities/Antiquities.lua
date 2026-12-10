@@ -268,7 +268,9 @@ function AR:SettingOptions()
             type    = "submenu",
             name    = "Lead Reminder",
             tooltip = function()
-                return "Shows a pop-up when your leads are about to expire.\n\n" .. SavedTip("reminder")
+                return "Shows a pop-up when your leads are about to expire.\n\n"
+                    .. "To stop the pop-up for one antiquity, highlight it in Expiring Leads and press " .. Shared.BlockKey() .. ".\n\n"
+                    .. SavedTip("reminder")
             end,
             options = {
                 {

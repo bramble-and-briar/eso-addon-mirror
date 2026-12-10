@@ -27,7 +27,6 @@
 --                                     the player backed out of the results, or a new search began
 --   Stock.Cursor() -> slot, link      the listing under the results' cursor; nothing with none
 --   Stock.Select(slot)                the results' cursor to that slot, scrolled into view
---   Stock.Tab() -> "browse", "sell" or "listings"; nothing where the screen is not made
 --   Stock.SellItem(), Stock.ListedItem() -> link   the item under the cursor of the Sell tab, of the Listings tab
 --   Stock.Words(fn)                   fn() -> text or nothing: the add-on's words for the place where the results
 --                                     list has no row. Wherever the game writes its own there (a search goes
@@ -37,15 +36,15 @@
 --                                     sight (a scan, Find Deals): the screen's lock for a request is then given
 --                                     back after the game's call, as under the cover, so the results' buttons
 --                                     (the add-on's Stop among them) and the game's Back stay on the strip
---   Stock.Footer(header, value, here) three texts in the game's footer beside the guild's name: a header and its
---                                     value to the left of it, a line under it. Labels are made at the first call
+--   Stock.Footer(header, value, here) texts in the game's footer beside the guild's name: a pair of a header and
+--                                     its value to the left of it, laid as the game's own pair; a line under it.
+--                                     Labels are made at the first call
 --   Stock.OnFooter(fn)                fn() after the game has written the guild's name into its footer
 --   Stock.Cover(take, again)          the cover of the host "trader" (Shell.Host): puts the trader's own screen
 --                                     out of sight and out of the pad's and the strip's way, recording with
 --                                     take(undo, value) what gives each thing back. `again()` lays the tooltip
 --                                     of the add-on's screen out again (below)
 --   Stock.Covered()                   true from the cover to its giving back
---   Stock.DEAL                        the deal colour's markup, "|cFFD640"
 --
 -- The cover. It makes the active list inactive (the results, or the tab's own list), takes the tabs off the
 -- shoulders, stops the screen following the stick on the Sell tab, clears the tab's own tooltip, gives back a
@@ -53,8 +52,9 @@
 -- the two backgrounds. The header and the tab's list are hidden by their own flags, since the game's own unlock
 -- after a request asks each its own IsHidden before it makes the tabs and the list active again. Each is
 -- given back by its undo; a list is made active again, and the tabs and the stick taken up again, only while the
--- trader's scene is still shown (as it hides, its input is the game's own to end). Where a page came under the
--- cover the results are the list made active.
+-- trader's scene is still shown (as it hides, its input is the game's own to end). The list given back is the one
+-- he had before the cover, the results only where they were it: the pages a scan read under the cover were never
+-- his to back out of.
 --
 -- While covered, three things the game does to its own screen are put back after its call (the old add-on stood
 -- in front of each with a pre-hook):
@@ -70,16 +70,22 @@
 --                             the group's again before the list is made active)
 --   UpdateItemSelectedTooltip a page that comes lays out or clears the results' tooltip, which is the tooltip
 --                             beside the add-on's screen: after it, `again()` lays the screen's own out
+--
+-- With no cover, a page of the add-on's own that lands after what asked for it ended (TradingHouse.Unawaited: he
+-- backed out of a scan or a purchase's search) is put back the same way, on whatever tab he is: the game makes its results active (hidden on another tab), so his
+-- stick and Back would go to them and one more Back would be needed (James, 20:41: "When I click back, it just
+-- returns to the trader, and that's it"). After the game's ActivateBrowseResults, its own DeactivateBrowseResults
+-- gives the tab's list back (tradinghouse_gamepad.lua:393-406), with one line. His own searches' pages are left as
+-- the game shows them.
 local GM = GuildMarket
 local Guard = GM.Guard
 local Log = GM.Log
 local Events = GM.Events
 local Controls = GM.Controls
 local Input = GM.Input
+local TradingHouse = GM.TradingHouse
 
 local Stock = {}
-
-Stock.DEAL = "|cFFD640"
 
 local DEAL_R, DEAL_G, DEAL_B = 1, 0.84, 0.25
 local FRAME_TEMPLATE = "ZO_GamepadWhiteOutlineHighlight"
@@ -93,7 +99,8 @@ local mine = {}                 -- by group: the add-on's buttons for it, { spec
 local isMine = {}               -- by descriptor: true for the add-on's own
 local onRow, onFooter, onLeft, keepOpen, words = nil, nil, nil, nil, nil
 local wording = false           -- inside the add-on's own writing of the results' empty text
-local covered, came, layAgain = false, false, nil
+local covered, layAgain = false, nil
+local givingBack = false        -- the results made inactive again after a late page of the add-on's own
 local footer = nil              -- { header, value, here }; false where the labels could not be made
 local aside, asideCount = {}, 0 -- the results' own buttons, while the cover lasts
 
@@ -195,16 +202,23 @@ local function Word()
   end
 end
 
-local function AfterActivate()
+local function AfterActivate(trader)
   local results = Results()
   if covered and results then
-    came = true
     results:Deactivate()
+  elseif results and TradingHouse.Unawaited() then
+    local kind, seconds = TradingHouse.Unawaited()
+    givingBack = true
+    trader:DeactivateBrowseResults()
+    givingBack = false
+    Log.Add("trader", "a page of the add-on's own %s (page %s) came %.1f s after what asked for it ended, with nothing "
+      .. "awaiting it: not read, and the %s tab's own list given back", kind == TradingHouse.ITEM and "search of an item"
+      or kind == TradingHouse.STORE and "search of the whole store" or "page-turning of his search", select(4, TradingHouse.Search()) + 1, seconds, tostring(TradingHouse.Tab()))
   end
 end
 
 local function AfterDeactivate()
-  if not covered and onLeft then
+  if not covered and not givingBack and onLeft then
     onLeft()
   end
 end
@@ -336,19 +350,6 @@ function Stock.Select(slot)
   end
 end
 
-function Stock.Tab()
-  local trader = Trader()
-  local mode = attached and trader and trader:GetCurrentMode() or nil
-  if mode == ZO_TRADING_HOUSE_MODE_BROWSE then
-    return "browse"
-  elseif mode == ZO_TRADING_HOUSE_MODE_SELL then
-    return "sell"
-  elseif mode == ZO_TRADING_HOUSE_MODE_LISTINGS then
-    return "listings"
-  end
-  return nil
-end
-
 local function Target(global)
   local tab = rawget(_G, global)
   local list = type(tab) == "table" and tab.itemList or nil
@@ -383,8 +384,21 @@ function Stock.KeepOpen(fn)
   keepOpen = fn
 end
 
--- The three labels, laid out as the game's own pair is (zo_guildnamefooter_gamepad.xml): the value and its
--- header to the left of the game's "GUILD" label, the line under the guild's name, one line, right-aligned.
+-- One pair laid out as the game's own is (zo_guildnamefooter_gamepad.xml): the value, and its header 10 to its
+-- left, 4 higher, in the game's header style; the pair stands 40 to the left of `right`.
+local function Pair(host, name, right)
+  local value = CreateControl(FOOTER .. "Value" .. name, host, CT_LABEL)
+  value:SetFont("ZoFontGamepad42")
+  value:SetAnchor(BOTTOMRIGHT, right, BOTTOMLEFT, -40, 4)
+  local header = CreateControl(FOOTER .. "Header" .. name, host, CT_LABEL)
+  header:SetFont("ZoFontGamepad27")
+  Controls.Color(header, "normal")
+  header:SetAnchor(BOTTOMRIGHT, value, BOTTOMLEFT, -10, -4)
+  return header, value
+end
+
+-- The labels: a pair to the left of the game's "GUILD" label, and the line under the guild's name, one line,
+-- right-aligned.
 local function MakeFooter()
   local host = ZO_Gamepad_GuildNameFooter
   local gameLabel = host and host:GetNamedChild("GuildNameLabel")
@@ -392,13 +406,7 @@ local function MakeFooter()
     Log.Add("trader", "the game's footer is not as expected: nothing is written beside the guild's name")
     return false
   end
-  local value = CreateControl(FOOTER .. "Value", host, CT_LABEL)
-  value:SetFont("ZoFontGamepad42")
-  value:SetAnchor(BOTTOMRIGHT, gameLabel, BOTTOMLEFT, -40, 4)
-  local header = CreateControl(FOOTER .. "Header", host, CT_LABEL)
-  header:SetFont("ZoFontGamepad27")
-  Controls.Color(header, "normal")
-  header:SetAnchor(BOTTOMRIGHT, value, BOTTOMLEFT, -10, -4)
+  local header, value = Pair(host, "", gameLabel)
   local here = CreateControl(FOOTER .. "Here", host, CT_LABEL)
   here:SetFont("ZoFontGamepad27")
   Controls.Color(here, "normal")
@@ -441,13 +449,13 @@ local function StickBack(trader)
   end
 end
 
--- The list made inactive by the cover is active again; where a page came under the cover, the results are.
+-- The list made inactive by the cover is active again.
 local function ListBack(list)
   local results = Results()
   if not Shown() or not results then
     return
   end
-  if came or list == results then
+  if list == results then
     if not results:IsActive() then
       results:Activate()
     end
@@ -491,7 +499,6 @@ function Stock.Cover(take, again)
     trader:UnlockForInput()
   end
   local list = results:IsActive() and results or trader.currentListObject
-  came = false
   if type(list) == "table" then
     list:Deactivate()
     take(ListBack, list)

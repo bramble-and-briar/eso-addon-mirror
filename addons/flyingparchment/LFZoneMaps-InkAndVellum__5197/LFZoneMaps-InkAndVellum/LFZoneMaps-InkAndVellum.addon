@@ -1,0 +1,8 @@
+## Title: LFZoneMaps-InkAndVellum
+## Description: Ink-and-vellum maps of ESO zones, islands and other realms.
+## Author: @flyingparchment
+## Version: 0.4.0
+## AddOnVersion: 9
+## APIVersion: 101051
+
+ZoneMaps.lua

@@ -5,15 +5,17 @@
 -- The three numbers of an item, each a whole number under 2^53 (the fields from the lowest up, with their sizes):
 --   n1   flags 256 (Index.MADE, STALE, FRESH, BACK, DEAL, FAST, SCALP, HAS) . category 16 . the hour it was made
 --        1,024 (hours since 2026, modulo) . the count of listings 4,096 . the Sells sort 8,192 (tier x 1,024 + a
---        deal's return) . 1 where it has a going at a trader it has no standing listing at . 1 where the game
---        was never asked its category (Index.BARE_AT, the highest field: n1 >= Index.BARE_AT says so)
+--        deal's return) . 1 where it has a going at a trader it has no standing listing at . the class of its
+--        facts 16 (the listings standing, the sales known and the goings, F.count + F.known + F.goings, as the
+--        whole number of bits that holds them: what its making costs, for the scheduler) . 1 where the game was
+--        never asked its category (Index.BARE_AT, the highest field: n1 >= Index.BARE_AT says so)
 --   n2   when the representative was put up 2^17 (hours since 2026) . the soonest end 2^17 (hours) . its price for
 --        one 4,096 (a log scale of 0.7% a step) . the versions it was made under 128
 --   n3   when it was last seen 2^22 (minutes since 2026) . its margin 8,192 . its return 2,048 . the confidence 128
 -- Times are kept, never ages, so a code does not move with the clock. A code never orders two items against their
 -- true figures: equal figures have equal codes, and a greater figure no lesser code. Never made is 0, 0, 0.
 --
---   Index.Write(item, F)         sets the item's codes from the record Figures.Of made (Figures calls it after
+--   Write(item, F), local        sets the item's codes from the record Figures.Of made (Figures calls it after
 --                                every making, so codes are as young as the last ask of the item)
 --   Index.Codes(F) -> n1, n2, n3 the numbers a record gives at the versions standing, with no queue flag
 --   Index.Get(item) -> n1, n2, n3
@@ -29,7 +31,8 @@
 --   Index.Epoch()                the number the versions standing have in n2
 --   Index.Stale(item)            true where the item was never made, an event marked it, or its codes were made
 --                                under settings or an outside table that moved
---   Index.Touch(item)            marks the item stale and queues it for the next frames (rank FRESH)
+--   Index.Touch(item)            marks the item stale and queues it for the next frames (rank FRESH); before the
+--                                session's first need (Index.Sweep) it is only marked, and nothing runs
 --   Index.Check()                notices a moved version: the settings' or the outside table's makes every item
 --                                stale (a new epoch) and asks for the sweep at once; a trader whose own figures
 --                                moved (its rank by a twentieth, its turnover, its place) makes stale the items
@@ -39,25 +42,30 @@
 --                                shown is always made fresh, so only the order's hints age, and the sweep, which
 --                                makes anew every item made SWEEP_H hours ago or more, carries the move within
 --                                a day
---   Index.Sweep()                starts the slow sweep where it is not under way: one look at every item's
+--   Index.Sweep()                a list ordered by the index is wanted (a Market reading: the need): the first of
+--                                a session begins the sweep, and a later one begins the round that came due
+--                                since (the hour's, a moved version's). The sweep is one look at every item's
 --                                numbers, making anew those never made, marked, made under other versions, made
 --                                over SWEEP_H hours ago, or whose soonest end has passed. It is the one piece of
---                                work that follows the size of the store, and runs at rank BACKGROUND
+--                                work that follows the size of the store, and runs at rank BACKGROUND. Nothing
+--                                else begins it: the index is not saved, so a UI load leaves every item unmade,
+--                                and nothing is priced in a session he never shops in (James, 2026-12-09)
+--   Index.Sweeping()             true while a round of the sweep is asked for or under way
 --   Index.Derived()              how many times codes were written since the add-on loaded
---   Index.Pack() -> texts, items every item's numbers as texts under 1,800 bytes (64 items, 27 bytes each, a
---                                text), then the items with a going at a trader they are not listed at, each
---                                with that trader (5 bytes a pair, 350 a text)
---   Index.Unpack(texts, items, now)
---                                takes what Pack made, as made under the versions standing at `now`
+--   Index.Reset(now)             the index as at a UI load, every item never made (for the tests)
 --
--- What starts the work: "item touched" and "item folded" queue their items and add the FRESH job; "read ended"
--- runs Check and adds the BACKGROUND job where anything waits; the first event of a clock hour also asks for a
--- sweep, and so does a Market reading that met items never made or stale. A job ends when its queue is empty: none waits. "index settled" is emitted as a sweep ends.
+-- What starts the work: from the session's first need on, "item touched" and "item folded" queue their items and
+-- add the FRESH job; "read ended" runs Check and adds the BACKGROUND job where anything waits; a moved version or a
+-- clock hour turned since the last round makes a round due, which the next need begins. A job ends when its queue is
+-- empty: none waits. "index settled" is emitted as a sweep ends.
+--
+-- A read (a scan's, a search's) is counted while it is open: the items its pages and its end queued, those the FRESH
+-- job priced, of these the deals, and the most still waiting as a burst of touches (a page) came. The BACKGROUND
+-- job's next line carries the last read's counts once, so an export says whether the pricing kept up with the pages.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
 local Signal = GM.Signal
-local Digits = GM.Digits
 local Pages = GM.Pages
 local Work = GM.Work
 local Saved = GM.Saved
@@ -68,24 +76,26 @@ local Traders = GM.Traders
 local TraderTable = GM.TraderTable
 local Evidence = GM.Evidence
 local Figures = GM.Figures
+local Reads = GM.Reads
+local Listings = GM.Listings
+local Sales = GM.Sales
 
 local Index = {}
 
 Index.MADE, Index.STALE, Index.FRESH, Index.BACK = 1, 2, 4, 8
 Index.DEAL, Index.FAST, Index.SCALP, Index.HAS = 16, 32, 64, 128
-Index.BARE_AT = 2 ^ 48
+Index.BARE_AT = 2 ^ 52
 
 local MADE, STALE, FRESH, BACK = 1, 2, 4, 8
-local CATEGORY_AT, MADE_AT, COUNT_AT, SALES_AT, GONE_AT, BARE_AT = 2 ^ 8, 2 ^ 12, 2 ^ 22, 2 ^ 34, 2 ^ 47, 2 ^ 48
+local CATEGORY_AT, MADE_AT, COUNT_AT, SALES_AT, GONE_AT, COST_AT, BARE_AT = 2 ^ 8, 2 ^ 12, 2 ^ 22, 2 ^ 34, 2 ^ 47, 2 ^ 48,
+  2 ^ 52
 local SOONEST_AT, LO_AT, EPOCH_AT = 2 ^ 17, 2 ^ 34, 2 ^ 46
 local MARGIN_AT, RETURN_AT, CONF_AT = 2 ^ 22, 2 ^ 35, 2 ^ 46
 local HOURS, MINUTES, MADE_HOURS, EPOCHS = 2 ^ 17, 2 ^ 22, 1024, 128
 local SWEEP_H = 24            -- the sweep makes anew what was made this many hours ago or more
-local LOOKS = 64              -- the sweep looks at this many items between two looks at the clock
+local LOOKS = 64              -- the sweep's most looks in one piece, where it meets no item due
+local BASE = 8                -- the units of what any making costs, beside its facts (Units)
 local SAY_FROM = 100          -- the BACKGROUND job writes its line where it made this many items anew
-local PACKED, A_TEXT = 27, 64 -- bytes an item packed; items a text
-local PAIR, PAIRS = 5, 350    -- bytes of an item with a trader it went from; such pairs a text
-local LOW5 = 90 ^ 5
 
 -- Beside where a code lies: `unit` is the size of the part that is a scale (the whole code, or a deal's return
 -- under the Sells tier), `center` where a signed scale has its zero, `exactTo` how far from it the scale is the
@@ -112,16 +122,26 @@ local epoch = 0
 local seenSettings, seenOutside, seenTable = -1, -1, 0
 local derived = 0
 -- The two queues: items in the order they were marked, read from `head`.
-local fresh, freshHead, freshTail = {}, 1, 0
-local back, backHead, backTail = {}, 1, 0
--- The sweep: the next item to look at, how many are left of the round, whether a round is asked for.
+local fresh, back = { head = 1, tail = 0 }, { head = 1, tail = 0 }
+-- The sweep: the next item to look at, how many are left of the round, whether a round is asked for (begins now),
+-- whether one is due (begins at the next need), and whether a need came this session.
 local sweepAt, sweepLeft, sweepAsked, sweepHour = 1, 0, false, -1
+local sweepDue, needed = false, false
 -- By trader: the items with a going at it and no standing listing there, in rising order.
 local goneAt = {}
 local listedRun, run = {}, 0
-local scratch, buf = {}, {}
+local scratch = {}
 local freshJob, backJob
 local backMade = 0
+local backMost = 0          -- the most the BACKGROUND job had left to look at since it was added
+-- Why the sweep made items anew since the BACKGROUND job was added, counted by reason, for its line.
+local DUE_NEVER, DUE_MARKED, DUE_VERSIONS, DUE_OLD, DUE_ENDED = 1, 2, 3, 4, 5
+local dueWhy = { 0, 0, 0, 0, 0 }
+local deals = 0            -- the deals Make has made since the add-on loaded
+-- The open read's counts (queued by its pages, priced while it ran, deals of those), and the last read's as it ended.
+-- `burst` is true until the first touch after a FRESH step: a touch that finds it false begins a burst.
+local readQueued, readPriced, readDeals, readWaiting, burst = 0, 0, 0, 0, false
+local lastQueued, lastPriced, lastDeals, lastWaiting, lastTrader = nil, 0, 0, 0, 0
 
 function Index.Pages()
   return P1, P2, P3
@@ -177,6 +197,15 @@ local function Signed(x, exact, steps, half)
   return half - 1 - Scale(-x, exact, steps, half - 1)
 end
 
+-- The whole number of bits that holds n, up to 15.
+local function Class(n)
+  local class = 0
+  while n >= 1 and class < 15 do
+    n, class = n / 2, class + 1
+  end
+  return class
+end
+
 local function Clamp(x, most)
   x = floor(x)
   return x < 0 and 0 or x > most and most or x
@@ -205,7 +234,8 @@ function Index.Codes(F)
   local percent = (F.deal == 1 and F.percent > 0) and F.percent or 0
   local n1 = flags + F.category * CATEGORY_AT + floor((F.now - EPOCH) / 3600) % MADE_HOURS * MADE_AT
     + Clamp(F.count, 4095) * COUNT_AT + (F.tier * 1024 + Scale(percent, 512, 64, 1023)) * SALES_AT
-    + (F.goings > 0 and GoneElsewhere() or 0) * GONE_AT + (F.bare == 1 and BARE_AT or 0)
+    + (F.goings > 0 and GoneElsewhere() or 0) * GONE_AT + Class(F.count + F.known + F.goings) * COST_AT
+    + (F.bare == 1 and BARE_AT or 0)
   if not has then
     return n1, epoch * EPOCH_AT, Clamp(F.conf, 127) * CONF_AT + Signed(0, 1024, 190, 4096) * MARGIN_AT
       + Signed(0, 512, 64, 1024) * RETURN_AT
@@ -233,11 +263,14 @@ local function Flag(item, n1, flag)
 end
 
 local function AddJobs()
-  if freshTail >= freshHead and (not freshJob.life or freshJob.life.ended) then
+  if fresh.tail >= fresh.head and (not freshJob.life or freshJob.life.ended) then
     Work.Add(freshJob)
   end
-  if (backTail >= backHead or sweepAsked) and (not backJob.life or backJob.life.ended) then
-    backMade = 0
+  if (back.tail >= back.head or sweepAsked) and (not backJob.life or backJob.life.ended) then
+    backMade, backMost, backJob.progress = 0, 0, nil
+    for why = 1, #dueWhy do
+      dueWhy[why] = 0
+    end
     Work.Add(backJob)
   end
 end
@@ -248,10 +281,14 @@ function Index.Touch(item)
     n1 = n1 + STALE
     Pages.Set(P1, item, n1)
   end
-  if n1 % 8 < FRESH then
+  if needed and n1 % 8 < FRESH then
     Flag(item, n1, FRESH)
-    freshTail = freshTail + 1
-    fresh[freshTail] = item
+    fresh.tail = fresh.tail + 1
+    fresh[fresh.tail] = item
+    if Reads.Open() then
+      local waiting = burst and 0 or fresh.tail - fresh.head      -- (the item just queued left out)
+      readQueued, readWaiting, burst = readQueued + 1, waiting > readWaiting and waiting or readWaiting, true
+    end
   end
   AddJobs()
 end
@@ -267,8 +304,8 @@ local function Behind(item)
   end
   if n1 % 16 < BACK then
     n1 = n1 + BACK
-    backTail = backTail + 1
-    back[backTail] = item
+    back.tail = back.tail + 1
+    back[back.tail] = item
   end
   Pages.Set(P1, item, n1)
 end
@@ -296,12 +333,20 @@ function Index.Check()
   if Settings.Version() ~= seenSettings or Outside.Version() ~= seenOutside then
     seenSettings, seenOutside = Settings.Version(), Outside.Version()
     epoch = (epoch + 1) % EPOCHS
-    sweepAsked = true
+    sweepDue = true
   end
 end
 
+function Index.Sweeping()
+  return sweepAsked or sweepLeft > 0
+end
+
 function Index.Sweep()
-  sweepAsked = true
+  Index.Check()
+  if sweepDue or not needed or floor(Clock.Seconds() / 3600) ~= sweepHour then
+    sweepAsked, sweepDue = true, false
+  end
+  needed = true
   AddJobs()
 end
 
@@ -340,10 +385,10 @@ local function Register(item)
   end
 end
 
-function Index.Write(item, F)
+local function Write(item, F)
   Index.Check()
   local n1, n2, n3 = Index.Codes(F)
-  if n1 % BARE_AT >= GONE_AT then
+  if floor(n1 / GONE_AT) % 2 == 1 then
     Register(item)
   end
   local was = Pages.Get(P1, item) or 0
@@ -357,13 +402,26 @@ local function Make(item, now)
   local before = derived
   local F = Figures.Of(item, now)
   if derived == before then
-    Index.Write(item, F)
+    Write(item, F)
   end
+  deals = deals + F.deal
 end
 
--- Takes items from a queue until it is empty or the deadline: each loses its queue flag and is made anew where
--- it is still stale.
-local function Drain(queue, head, tail, flag, now, deadline)
+-- The size of an item's making, in units for the scheduler, plus BASE for what every making costs: its facts when
+-- it was last made, as COST's class (2 to the class: the listings standing, the sales known, the goings); for an
+-- item never made (the session's first pricing), its listings and single sales counted now, which costs a part of
+-- what the making reads again.
+local function Units(item)
+  local n1 = Pages.Get(P1, item) or 0
+  if n1 % 2 == 0 then
+    return BASE + Listings.Open(item) + Sales.Open(item)
+  end
+  return BASE + 2 ^ (floor(n1 / COST_AT) % 16)
+end
+
+-- Takes the next item off a queue that is still stale, each taken losing its queue flag; nil where none is left.
+local function Take(queue, flag)
+  local head, tail = queue.head, queue.tail
   while head <= tail do
     local item = queue[head]
     head = head + 1
@@ -373,189 +431,155 @@ local function Drain(queue, head, tail, flag, now, deadline)
       Pages.Set(P1, item, n1)
     end
     if IsStale(n1, Pages.Get(P2, item) or 0) then
-      Make(item, now)
-      if Clock.Ms() >= deadline then
-        break
-      end
+      queue.head = head
+      return item
     end
   end
-  return head
+  queue.head = head
+  return nil
 end
 
--- Whether the sweep makes the item anew: stale, old, or a listing of it ran out since it was made.
+-- Whether the sweep makes the item anew, and why: never made, marked, made under other versions, old, or a listing
+-- of it ran out since it was made (DUE_* below); nil where it does not.
 local function Due(n1, n2, hour)
-  if IsStale(n1, n2) then
-    return true
+  if n1 % 2 == 0 then
+    return DUE_NEVER
+  elseif n1 % 4 >= STALE then
+    return DUE_MARKED
+  elseif floor(n2 / EPOCH_AT) ~= epoch then
+    return DUE_VERSIONS
+  elseif (hour - floor(n1 / MADE_AT)) % MADE_HOURS >= SWEEP_H then
+    return DUE_OLD
+  elseif n1 % 256 >= Index.HAS and floor(n2 / SOONEST_AT) % HOURS < hour then
+    return DUE_ENDED
   end
-  if (hour - floor(n1 / MADE_AT)) % MADE_HOURS >= SWEEP_H then
-    return true
-  end
-  return n1 % 256 >= Index.HAS and floor(n2 / SOONEST_AT) % HOURS < hour
+  return nil
 end
 
--- One piece of a round of the sweep. Returns true when the round is over.
-local function SweepStep(now, deadline)
-  local hour = floor((now - EPOCH) / 3600)
+-- The sweep's next item due within LOOKS looks, and why; nil where none was met (the round goes on).
+local function Look()
+  local hour = floor((Clock.Seconds() - EPOCH) / 3600)
   local total = Items.Count()
-  while sweepLeft > 0 do
-    for _ = 1, sweepLeft < LOOKS and sweepLeft or LOOKS do
-      local item = sweepAt
-      sweepAt, sweepLeft = sweepAt % total + 1, sweepLeft - 1
-      if Due(Pages.Get(P1, item) or 0, Pages.Get(P2, item) or 0, hour) then
-        Make(item, now)
-        break
-      end
-    end
-    if Clock.Ms() >= deadline then
-      return sweepLeft == 0
+  for _ = 1, sweepLeft < LOOKS and sweepLeft or LOOKS do
+    local item = sweepAt
+    sweepAt, sweepLeft = sweepAt % total + 1, sweepLeft - 1
+    local why = Due(Pages.Get(P1, item) or 0, Pages.Get(P2, item) or 0, hour)
+    if why then
+      return item, why
     end
   end
+  return nil
+end
+
+-- (No label: it follows a scan or the guilds' history, which the bar names.) A piece is one item made anew.
+freshJob = { name = "index: items an event touched", rank = Work.FRESH, pending = nil }
+function freshJob.weigh(job)
+  job.pending = job.pending or Take(fresh, FRESH)
+  return job.pending and Units(job.pending) or 1
+end
+function freshJob.each(job)
+  burst = false
+  local item = job.pending or Take(fresh, FRESH)
+  job.pending = nil
+  if item then
+    local made, dealt = derived, deals
+    Make(item, Clock.Seconds())
+    if Reads.Open() then
+      readPriced, readDeals = readPriced + derived - made, readDeals + deals - dealt
+    end
+    return false
+  end
+  fresh.head, fresh.tail = 1, 0
   return true
 end
 
-freshJob = { name = "index: items an event touched", label = "Updating prices", rank = Work.FRESH, step = function(_, deadline)
-  Index.Check()
-  freshHead = Drain(fresh, freshHead, freshTail, FRESH, Clock.Seconds(), deadline)
-  if freshHead > freshTail then
-    freshHead, freshTail = 1, 0
-    return true
+-- A piece of the BACKGROUND job: an item off its queue made anew, else the sweep's next item due (a round begun
+-- where one is asked for), else a piece of looking. True when nothing is left.
+backJob = { name = "index: stale items", label = "Working out prices", rank = Work.BACKGROUND, pending = nil, why = nil }
+local function Next(job)
+  if job.pending then
+    return job.pending
   end
-  return false
-end }
-
--- One step of the BACKGROUND job: the queue, then the sweep's round. Returns true when nothing is left.
-local function Behindhand(now, deadline)
-  backHead = Drain(back, backHead, backTail, BACK, now, deadline)
-  if backHead <= backTail then
-    return false
-  end
-  backHead, backTail = 1, 0
-  if sweepAsked then
+  job.pending, job.why = Take(back, BACK), nil
+  if not job.pending and sweepAsked then
     sweepAsked, sweepLeft = false, Items.Count()
     sweepAt = sweepAt <= sweepLeft and sweepAt or 1
-    sweepHour = floor(now / 3600)
+    sweepHour = floor(Clock.Seconds() / 3600)
   end
-  if Clock.Ms() >= deadline and sweepLeft > 0 then
-    return false
+  if not job.pending and sweepLeft > 0 then
+    job.pending, job.why = Look()
   end
-  if not SweepStep(now, deadline) then
-    return false
-  end
-  return not (sweepAsked or backTail >= backHead)
+  return job.pending
 end
-
-backJob = { name = "index: stale items", label = "Working out prices", rank = Work.BACKGROUND, step = function(job, deadline)
-  Index.Check()
-  local before = derived
-  local over = Behindhand(Clock.Seconds(), deadline)
-  backMade = backMade + derived - before
-  if not over then
+function backJob.weigh(job)
+  local item = Next(job)
+  return item and Units(item) or 1
+end
+function backJob.each(job)
+  local item, why = Next(job), job.why
+  job.pending, job.why = nil, nil
+  if item then
+    if why then
+      dueWhy[why] = dueWhy[why] + 1
+    end
+    Make(item, Clock.Seconds())
+    backMade = backMade + 1
+  end
+  -- How far it is: what is left to look at, of the most there was to look at since the job began.
+  local left = back.tail - back.head + 1 + sweepLeft + (sweepAsked and Items.Count() or 0)
+  if left > backMost then
+    backMost = left
+  end
+  job.progress = backMost > 0 and 1 - left / backMost or nil
+  if item or sweepLeft > 0 or sweepAsked or back.head <= back.tail then
     return false
   end
+  back.head, back.tail = 1, 0
   if backMade >= SAY_FROM then
-    Log.Add("engine", "index: %.0f item(s) made anew in the background, %.1f s after the first was asked for; %.0f item(s) in all",
-      backMade, (Clock.Ms() - job.life.addedMs) / 1000, Items.Count())
+    Log.Add("engine", "index: %.0f item(s) made anew in the background, %.1f s after the first was asked for; %.0f " ..
+      "item(s) in all; the sweep made %.0f never made since the UI loaded, %.0f marked, " ..
+      "%.0f made under other settings or another outside table, %.0f made a day ago or more, %.0f with a listing " ..
+      "run out%s", backMade, (Clock.Ms() - job.life.addedMs) / 1000, Items.Count(), dueWhy[DUE_NEVER],
+      dueWhy[DUE_MARKED], dueWhy[DUE_VERSIONS], dueWhy[DUE_OLD], dueWhy[DUE_ENDED], lastQueued and string.format(
+      "; the last read, of %s, asked %.0f pricing(s): %.0f made while it ran (%.0f of a deal), at most %.0f " ..
+      "still waiting as a page's came", lastTrader > 0 and select(2, Traders.Guild(lastTrader)) or "?", lastQueued, lastPriced,
+      lastDeals, lastWaiting) or "")
+    lastQueued = nil
   end
   Signal.Emit("index settled")
   return true
-end }
-
-function Index.Pack()
-  local texts, count = {}, Pages.Count(P1)
-  for first = 1, count, A_TEXT do
-    local n = 0
-    for item = first, first + A_TEXT - 1 < count and first + A_TEXT - 1 or count do
-      local n1, n2, n3 = Index.Get(item)
-      n1 = n1 - n1 % 16 + n1 % 4
-      n = Digits.Put(buf, n, floor(n1 / LOW5), 4)
-      n = Digits.Put(buf, n, n1 % LOW5, 5)
-      n = Digits.Put(buf, n, floor(n2 / LOW5), 4)
-      n = Digits.Put(buf, n, n2 % LOW5, 5)
-      n = Digits.Put(buf, n, floor(n3 / LOW5), 4)
-      n = Digits.Put(buf, n, n3 % LOW5, 5)
-    end
-    texts[#texts + 1] = Digits.Text(buf, 1, n)
-  end
-  local n = 0
-  for trader, gone in pairs(goneAt) do
-    for i = 1, #gone do
-      n = Digits.Put(buf, n, gone[i], 3)
-      n = Digits.Put(buf, n, trader, 2)
-      if n == PAIR * PAIRS then
-        texts[#texts + 1] = Digits.Text(buf, 1, n)
-        n = 0
-      end
-    end
-  end
-  if n > 0 then
-    texts[#texts + 1] = Digits.Text(buf, 1, n)
-  end
-  return texts, count
 end
 
--- The pairs Pack wrote after the numbers: each item is noted under the trader again, in rising order.
-local function UnpackGone(texts, from)
-  for t = from, #texts do
-    local text = texts[t]
-    for at = 1, #text, PAIR do
-      local item, trader = Digits.Get3(text, at), Digits.Get2(text, at + 3)
-      local gone = goneAt[trader]
-      if not gone then
-        gone = {}
-        goneAt[trader] = gone
-      end
-      gone[#gone + 1] = item
-    end
-  end
-  for _, gone in pairs(goneAt) do
-    table.sort(gone)
-  end
-end
-
-function Index.Unpack(texts, items, now)
+-- The index as at a UI load: no item made, nothing queued (for the tests).
+function Index.Reset(now)
   P1, P2, P3 = Pages.New(), Pages.New(), Pages.New()
-  freshHead, freshTail, backHead, backTail, sweepLeft = 1, 0, 1, 0, 0
+  fresh.head, fresh.tail, back.head, back.tail, sweepLeft = 1, 0, 1, 0, 0
+  freshJob.pending, backJob.pending = nil, nil
+  sweepAsked, sweepDue, needed, sweepHour = false, false, false, -1
+  readQueued, readPriced, readDeals, readWaiting, burst, lastQueued = 0, 0, 0, 0, false, nil
   for trader in pairs(goneAt) do
     goneAt[trader] = nil
   end
   TraderTable.At(now)
   seenTable = TraderTable.Version()
   Index.Check()
-  local Get4, Get5 = Digits.Get4, Digits.Get5
-  for item = 1, items do
-    local text, at = texts[floor((item - 1) / A_TEXT) + 1], (item - 1) % A_TEXT * PACKED + 1
-    local n1 = Get4(text, at) * LOW5 + Get5(text, at + 4)
-    local n2 = Get4(text, at + 9) * LOW5 + Get5(text, at + 13)
-    local n3 = Get4(text, at + 18) * LOW5 + Get5(text, at + 22)
-    Set(item, n1, n2 % EPOCH_AT + epoch * EPOCH_AT, n3)
-  end
-  UnpackGone(texts, floor((items + A_TEXT - 1) / A_TEXT) + 1)
 end
 
--- An event's first look of a clock hour asks for a round of the sweep.
-local function Hourly()
-  if floor(Clock.Seconds() / 3600) ~= sweepHour then
-    sweepHour = floor(Clock.Seconds() / 3600)
-    sweepAsked = true
-  end
-end
-
-Signal.On("item touched", function(item)
-  Hourly()
-  Index.Touch(item)
-end)
+Signal.On("item touched", Index.Touch)
 
 Signal.On("item folded", function(from, into)
   Index.Touch(from)
   Index.Touch(into)
 end)
 
-Signal.On("read ended", function()
-  Hourly()
+Signal.On("read ended", function(guildId)
+  lastQueued, lastPriced, lastDeals, lastWaiting = readQueued, readPriced, readDeals, readWaiting
+  lastTrader = Traders.Number(guildId) or 0
+  readQueued, readPriced, readDeals, readWaiting = 0, 0, 0, 0
   Index.Check()
   AddJobs()
 end)
 
-Figures.Hear(Index.Write)
+Figures.Hear(Write)
 
 GM.Index = Index

@@ -2,6 +2,7 @@
 -- Ref: docs/adr/0004-objetivos-multiples-inferidos-por-reticula.md
 -- Ref: docs/adr/0007-dialogos-inyectados-en-npcs-nativos.md
 -- Ref: docs/adr/0014-areas-por-objetivo-mensajes-eliminacion-y-visibilidad-mapa.md
+-- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -234,9 +235,10 @@ function WorldMapArea:Initialize()
     local discoveryPinTooltipCreator = {
         creator = function(pin)
             local targetQuest, _, tag = ResolvePinQuestAndTarget(pin)
+            if not targetQuest then return end
             local discIndex = type(tag) == "table" and tag.discoveryIndex or nil
-            local discovery = discIndex and targetQuest and targetQuest.discoveries and targetQuest.discoveries[discIndex]
-            if not targetQuest or not discovery then return end
+            local discovery = discIndex and targetQuest.discoveries and targetQuest.discoveries[discIndex]
+            if not discovery then return end
             local tooltip = InformationTooltip
             if tooltip and tooltip.AddLine then
                 AddTooltipHeader(tooltip, targetQuest)

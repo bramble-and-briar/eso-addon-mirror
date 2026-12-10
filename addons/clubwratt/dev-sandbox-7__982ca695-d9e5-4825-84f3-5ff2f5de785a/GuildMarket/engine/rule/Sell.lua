@@ -4,11 +4,17 @@
 --   The fair base     the Fair Price of the held kind's own group (its level, and its quality where quality sets
 --                     the price). With no price but listings standing, the listing to beat.
 --   The listing to beat   the cheapest standing listing worth undercutting: going up from the cheapest, one is
---                     passed over where it is an outlier under the rest (under the listings' own fence: their
---                     lower quartile times (lower / upper quartile) ^ 1.5, read once five stand) or under half
---                     the Fair Price; the first one left is it, unless it stands above the Fair Price and is
---                     either more than a day old (a price that did not sell) or over one and a half times it (a
---                     hope, no guide): then there is none.
+--                     passed over where it is a give-away, under the listings' own fence (read once five stand)
+--                     or under half the Fair Price; the first one left is it, unless it stands above the Fair
+--                     Price and is either more than a day old (a price that did not sell) or over one and a half
+--                     times it (a hope, no guide): then there is none.
+--   The fence         the lower quartile times the lesser of (lower / upper quartile) ^ 1.5 and keep (what the
+--                     trader leaves a seller). Under it a listing is both out of line with the rest (Tukey's fence
+--                     on the prices' logarithms) and cheap enough that buying it to sell again at the lower
+--                     quartile pays: a reseller takes it, so a buyer will not find it. One within the trader's
+--                     take of the lower quartile pays no reseller and stands until a buyer finds it, so it is one
+--                     to beat however tight the rest: where most listings stand at one price the quartiles meet,
+--                     and Tukey's fence alone would stand at that price and pass over every undercut.
 --   The quick base    the listing to beat where that is under the fair base; else the fair base.
 --   A start price     its base less the setting listPercent (20 at the most), whole gold from 100 up, moved to
 --                     the nearest price ending in 9 where that is within 2 percent, times the stack.
@@ -21,7 +27,7 @@
 --   Sell.Of(In, Out, stack, level, quality), which makes the held kind's group the head:
 --     sellFair, sellFairTotal     the fair base for one and its start price for the stack (0: none)
 --     sellQuick, sellQuickTotal   the quick base and its start price
---     sellBeat                    the listing to beat, for one (0: none)
+--     sellBeat, sellBeatAt        the listing to beat, for one, and its place in In's listing arrays (0: none)
 --   Sell.At(In, Out, total, stack): sellEach (for one), sellBrings (gold after fee and cut), and Depth.Of's figures
 --
 -- PURE, for the screen's presses and lines:
@@ -132,13 +138,14 @@ local function Quantile(In, n, share)
 end
 
 -- The listing to beat among the head group's standing listings, against the Fair Price `fair` (0: none known).
--- Its price for one; 0 where there is none.
+-- Its price for one and its place in In's listing arrays; 0, 0 where there is none.
 function Sell.Beat(In, Out, fair)
   local n = Depth.Line(In, Out)
   local fence = 0
   if n >= MIN_SPREAD then
     local lower = Quantile(In, n, 0.25)
-    fence = lower * (lower / Quantile(In, n, 0.75)) ^ FENCE
+    local tukey = (lower / Quantile(In, n, 0.75)) ^ FENCE
+    fence = lower * (tukey < In.keep and tukey or In.keep)
   end
   for k = 1, n do
     local i = Depth.line[k]
@@ -147,13 +154,13 @@ function Sell.Beat(In, Out, fair)
       if fair > 0 and each > fair then
         local stale = In.now - (In.listingEnds[i] - Evidence.LISTING_S) > STALE_S
         if stale or each > fair * HOPEFUL_SHARE then
-          return 0
+          return 0, 0
         end
       end
-      return each
+      return each, i
     end
   end
-  return 0
+  return 0, 0
 end
 
 -- The group of a kind; 0 where nothing of it is known.
@@ -177,10 +184,13 @@ end
 -- Reads what Price.Of and Pace.Of wrote for the same item.
 function Sell.Of(In, Out, stack, level, quality)
   Evidence.Head(GroupOf(In, Out, level, quality))
-  local beat = Out.group > 0 and Sell.Beat(In, Out, Out.price) or 0
+  local beat, at = 0, 0
+  if Out.group > 0 then
+    beat, at = Sell.Beat(In, Out, Out.price)
+  end
   local fair = Out.price > 0 and Out.price or beat
   local quick = (beat > 0 and beat < fair) and beat or fair
-  Out.sellBeat, Out.sellFair, Out.sellQuick = beat, fair, quick
+  Out.sellBeat, Out.sellBeatAt, Out.sellFair, Out.sellQuick = beat, at, fair, quick
   Out.sellFairTotal, Out.sellQuickTotal = Start(In, fair, stack), Start(In, quick, stack)
 end
 

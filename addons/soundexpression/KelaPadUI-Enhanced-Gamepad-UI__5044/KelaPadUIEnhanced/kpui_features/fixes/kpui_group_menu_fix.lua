@@ -53,6 +53,8 @@
 -- fragment still reports shown leaves an invisible but open menu whose
 -- IsControlHidden guards block every update.
 
+local KelaPadUI = KelaPadUI
+
 local KELA_ADDON_NAME = "KelaPadUIEnhanced_GroupMenuFix"
 
 -- ZO_CallbackObject sorts prioritized callbacks ahead of unprioritized ones.

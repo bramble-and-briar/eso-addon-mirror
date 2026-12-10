@@ -1,85 +1,78 @@
--- TradesView: the Trades tab's view, `trades`: a row is one of the player's purchases, one of his own sales, or a
--- flip (a sale of his that a purchase of his before it covers), newest first at first. Its reading is
--- TradesReading's; its cells and the words beside a row are worded here, when the row comes into sight, from the
--- reading's numbers. The words beside a row are the item's own tooltip (beside) with the trade's lines under it
--- (Tooltips.Lines "trades", added only while a row of this view is under the cursor and the tooltip is its item's).
+-- TradesView: the Trades page's view, `trades`: an overview of the player's own trading. The filter at the top
+-- picks what a row is (TradesReading.SHOWS): in All Trades each lot he traded, units that share one fate (the units
+-- of a purchase listed nowhere, a sale or a listing on the market with the units it drew from his purchases, a
+-- listing or sale of something he did not buy; Matching), in Purchases each purchase, in Sales
+-- each sale, in Listings each listing on the market now, in Cancelled each listing he took down. Its reading is
+-- TradesReading's; its cells and the lines under a row's tooltip are worded here, when the row comes into sight,
+-- from the reading's numbers. Under the item's own tooltip a row has its thing's ledger: each step, oldest first,
+-- then its profit and what the add-on cannot see, and where a listing of it on the market now stands (Where.Add:
+-- the zone, the district, the guild); a lot that is part of a purchase, or drew on several, has its own: the
+-- purchases it drew on ("3 of the 5 you bought for ..."), its own steps and its profit.
 --
---   TradesView.Words(M, slot, add)  the trade's lines beside its row, each through add(text)
+--   TradesView.Words(M, slot, add)  the row's lines under its tooltip, each through add(text)
 --   TradesView.TEXTS               the view's fixed texts by name
+-- While the page is on show it follows his trading: a record the journal writes (Trades.KEPT: a purchase, a sale,
+-- a listing), his list of listings read anew, a listing of his taken down, make it read again (Shell.Again) once
+-- in the frame after, the cursor kept on his row as every page keeps it.
 -- Declares the view "trades" (Views.Declare) as this file loads. Its rows answer get(row, name) for what, item,
 -- kind, link, name, trader, guild, guildName, stack, total, each, level, quality; ends and seller are nil.
 local GM = GuildMarket
+local Clock = GM.Clock
 local Text = GM.Text
+local Where = GM.Where
+local Colours = GM.Colours
 local Room = GM.Room
 local Settings = GM.Settings
 local Items = GM.Items
 local Journal = GM.Journal
 local Traders = GM.Traders
+local Stands = GM.Stands
 local Deal = GM.Deal
 local Views = GM.Views
+local Signal = GM.Signal
+local Events = GM.Events
 local Shell = GM.Shell
-local Tooltips = GM.Tooltips
+local Trades = GM.Trades
+local Questions = GM.Questions
 local Matching = GM.Matching
 local TradesReading = GM.TradesReading
 
 local TradesView = {}
 
 local TEXTS = {
-  reading = "Reading the ledger.",
+  reading = "Reading your trades.",
   noRoom = "Add-on memory is at %s of the 90 MB the game switches every add-on off at, so your trades are not read. Close the game and start it again (a UI reload gives little back), then open Trades.",
-  noneYet = "None yet. What you buy at any guild trader and what you sell in your guilds shows here as it happens, kept %s days.",
-  words = "No trade of yours of the kinds ticked matches the words in the search box.",
-  noneOf = "None of your %s is kept yet: a flip is a sale of yours that a purchase of yours before it covers, a sale one that none covers.",
+  noneYet = "None yet. What you buy at any guild trader, list, and sell in your guilds shows here as it happens, kept %s days.",
+  words = "None of your trades in this view matches the words in the search box.",
+  none = { all = "None of your trades is kept yet.", purchases = "None of your purchases is kept yet.",
+    sales = "None of your sales is kept yet: a sale shows once your guild's history has been read after it.",
+    listings = "Nothing of yours is on the market as far as the add-on knows. Open Listings at a guild trader to read your list.",
+    cancelled = "None of your listings was taken down, as far as the add-on knows." },
   bought = "Bought %s for %s (%s each) at %s, %s.",
-  paid = "Paid %s each; Fair Price when bought: %s (%s).",
+  part = "%s of the %s you bought for %s (%s each) at %s, %s.",
+  listed = "Listed %s for %s (%s each) in %s, %s: %s.",
+  sold = "Sold %s for %s (%s each) in %s, %s; %s after the guild's fees%s.",
+  ofThese = "; %s of them from this purchase",
+  upNow = "on the market now, %s left",
+  profit = "Made %s on %s paid for the %s sold (%s).",
+  wouldMake = "Would make %s on the %s not sold yet, at %s.",
+  atListed = "the listed price", atFair = "the Fair Price now", atBoth = "the listed price and the Fair Price now",
+  rest = "%s of the %s not sold: with you, used or gone; the add-on cannot see which.",
+  untouched = "Not listed or sold since, as far as the add-on knows.",
+  notBought = "You did not buy it here: no cost is counted.",
+  someNotBought = "You did not buy %s of them here: no cost is counted for those.",
+  held = "%s of the %s listed nowhere and not sold: with you, used or gone; the add-on cannot see which.",
   fairNow = "Fair Price now: %s.",
-  allSold = "Every unit of it sold, as the matching counts your sales of the item, oldest purchase first.",
-  gone = "%s not with you nor listed: gone from your hands some way the ledger does not see (used, mailed, a sale it missed).",
-  left = "%s left: %s (%s of them in your listings).",
-  estimateBought = "An estimate: your sales of the item are matched to your purchases, oldest purchase first.",
-  sold = "Sold %s for %s in %s, %s.",
-  fees = "After the guild's fees: %s.",
-  listedFair = "Listed at %s each; Fair Price when listed: %s (%s).",
-  listed = "Listed at %s each.",
-  uncovered = "No purchase of yours before it covers it: no cost or profit is counted.",
-  covered = "Bought before it%s for %s: profit %s on %s, %s.",
-  coveredOf = " (%s of its %s)",
-  estimateSold = "An estimate: matched to your purchases of the item, oldest purchase first.",
 }
 TradesView.TEXTS = TEXTS
 
-local S = Matching.STATE
-local BOUGHT = Matching.BOUGHT
-local STATE_CELL = { [S.NOT_LISTED] = "Not listed", [S.PART] = "Listed", [S.LISTED] = "Listed", [S.RESOLD] = "Resold",
-  [S.GONE] = "Gone" }
-local STATE_WORDS = { [S.NOT_LISTED] = "Not Listed", [S.PART] = "Part Listed", [S.LISTED] = "Listed" }
-local GOLD, DIM, OFF = "|cFFD640", "|c999999", "|r"
+local ST = Matching.STATE
+local LOT = Matching.LOT
+local BOUGHT, SOLD, LISTED = Matching.BOUGHT, Matching.SOLD, Matching.LISTED
+local STATE = { [ST.BOUGHT] = "Bought", [ST.RELISTED] = "Relisted", [ST.FLIPPED] = "Flipped", [ST.LISTED] = "Listed",
+  [ST.SOLD] = "Sold", [ST.CANCELLED] = "Cancelled", [ST.EXPIRED] = "Expired" }
+local LISTING_END = { [ST.SOLD] = "sold", [ST.CANCELLED] = "taken down", [ST.EXPIRED] = "its 30 days ran out" }
 local Format, Gold, Count = Text.Format, Text.Gold, Text.Count
-local abs = math.abs
-
-local function Each(M, slot)
-  return M.price[slot] / M.units[slot]
-end
-
-local function Signed(gold)
-  local signed = Text.SignedGold(gold)
-  local first = string.sub(signed, 1, 1)
-  if first == "+" then
-    return GOLD .. signed .. OFF
-  elseif first == "-" then
-    return DIM .. signed .. OFF
-  end
-  return signed
-end
-
--- How a price stood against a Fair Price: "level", or "12% under", "3% over".
-local function Against(each, fair)
-  local percent = Deal.Return(each - fair, fair)
-  if percent == 0 then
-    return "level"
-  end
-  return Text.Percent(abs(percent)) .. (percent > 0 and " over" or " under")
-end
 
 local function KindOf(M, row)
   local kind = M.kind[row]
@@ -90,47 +83,52 @@ local function KindOf(M, row)
   return level, quality
 end
 
--- The item's name in its quality's colour (the game's GetItemQualityColor).
-local function NameCell(row)
+-- Whether a row is one of the reading's, matched: what every cell asks first.
+local function Has(M, row)
+  return M ~= nil and M.done and type(row) == "number" and row >= 1 and row <= M.n
+end
+
+local function Read(row)
   local M = TradesReading.Current()
+  return Has(M, row) and M or nil
+end
+
+local function NameCell(row)
+  local M = Read(row)
   if not M then
     return ""
   end
-  local name = Items.Name(M.item[row]) or ""
   local _, quality = KindOf(M, row)
-  return quality and GetItemQualityColor(quality):Colorize(name) or name
+  return Colours.Quality(Items.Name(M.item[row]) or "", quality)
+end
+
+-- The icon of the row's kind of the item; of its first kind where the record's was folded into it (as Link).
+local function IconCell(row, place)
+  local M = Read(row)
+  if not M then
+    return nil
+  end
+  local kind = M.kind[row]
+  return Questions.Icon(M.item[row], kind > 0 and kind or 1, place.name)
 end
 
 local function StateCell(row)
-  local M = TradesReading.Current()
-  if not (M and M.done) then
-    return ""
-  end
-  local state = M.state[row]
-  if M.sort[row] == BOUGHT then
-    local word, left = STATE_CELL[state], M.left[row] - M.gone[row]
-    if state == S.PART then
-      return word .. " " .. Count(M.given[row]) .. "/" .. Count(left)
-    elseif left > 0 then
-      return word .. " " .. Count(left)
-    end
-    return word
-  elseif state == S.FLIPPED then
-    if M.covered[row] < M.units[row] then
-      return "Flipped " .. Count(M.covered[row]) .. "/" .. Count(M.units[row])
-    end
-    return "Flipped " .. Count(M.covered[row])
-  end
-  return "Sold"
-end
-
-local function PriceCell(row)
-  local M = TradesReading.Current()
+  local M = Read(row)
   if not M then
     return ""
   end
-  local units = M.units[row]
-  local text = Gold(Each(M, row))
+  return Colours.State(STATE[TradesReading.State(M, row)] or "", TradesReading.Money(M, row))
+end
+
+-- The price its state speaks of for one, the units in brackets, then the item's Fair Price now: the Market's
+-- wording (MarketWords.Price, ItemWords.Price), written here since one feature's folder never uses another's.
+local function PriceCell(row)
+  local M = Read(row)
+  if not M then
+    return ""
+  end
+  local each, units = TradesReading.Figures(M, row)
+  local text = Gold(each)
   if units > 1 then
     text = text .. " (" .. Count(units) .. ")"
   end
@@ -141,99 +139,174 @@ local function PriceCell(row)
   return text
 end
 
+-- What the units cost him, then the profit signed, coloured by the state of its money (Colours.Profit).
 local function ProfitCell(row)
-  local M = TradesReading.Current()
-  if not (M and M.done) then
+  local M = Read(row)
+  if not M then
     return ""
   end
-  if M.state[row] == S.SOLD then
-    return Signed(M.net[row])
-  elseif TradesReading.Has(M, row) then
-    return Gold(M.cost[row]) .. " " .. Signed(M.profit[row])
+  local _, _, cost, profit, money = TradesReading.Figures(M, row)
+  local signed = profit and Colours.Profit(Text.SignedGold(profit), Text.Round(profit), money) or nil
+  if cost > 0 then
+    return signed and Gold(cost) .. " " .. signed or Gold(cost)
   end
-  return ""
+  return signed or ""
 end
 
 local function PercentCell(row)
-  local M = TradesReading.Current()
-  local percent = M and M.done and TradesReading.Percent(M, row)
-  return percent and Text.Percent(percent) or ""
+  local M = Read(row)
+  if not M then
+    return ""
+  end
+  local _, _, cost, profit, money = TradesReading.Figures(M, row)
+  if cost <= 0 or not profit then
+    return ""
+  end
+  local percent = Deal.Return(profit, cost)
+  return Colours.Profit(Text.Percent(percent), percent, money)
 end
 
 local function WhenCell(row)
-  local M = TradesReading.Current()
-  return M and Text.Span(M.now - M.time[row]) or ""
+  local M = Read(row)
+  return M and Text.Span(M.now - TradesReading.When(M, row)) or ""
 end
 
 local function GuildCell(row)
-  local M = TradesReading.Current()
-  return M and TradesReading.GuildName(M, M.guild[row]) or ""
+  local M = Read(row)
+  return M and TradesReading.GuildName(M, TradesReading.Guild(M, row)) or ""
 end
 
-local function BoughtWords(M, slot, add)
-  local units, each, fair = M.units[slot], Each(M, slot), M.fair[slot]
+local function SoldIn(M, slot)
   local guild = TradesReading.GuildName(M, M.guild[slot])
-  add(Format(TEXTS.bought, Count(units), Gold(M.price[slot]), Gold(each),
-    guild ~= "" and (guild .. "'s trader") or "a guild trader", Text.Ago(M.now - M.time[slot])))
-  if fair > 0 then
-    add(Format(TEXTS.paid, Gold(each), Gold(fair), Against(each, fair)))
-  end
-  local now = TradesReading.FairNow(M, slot)
-  if now > 0 then
-    add(Format(TEXTS.fairNow, Gold(now)))
-  end
-  if not M.done then
-    return
-  end
-  local state, gone = M.state[slot], M.gone[slot]
-  if state == S.RESOLD and gone == 0 then
-    add(TEXTS.allSold)
-    return
-  end
-  if state ~= S.GONE and state ~= S.RESOLD then
-    add(Format(TEXTS.left, Count(M.left[slot] - gone), STATE_WORDS[state], Count(M.given[slot])))
-  end
-  if gone > 0 then
-    add(Format(TEXTS.gone, Count(gone)))
-  end
-  if state ~= S.GONE and state ~= S.RESOLD then
-    add(TEXTS.estimateBought)
+  return guild ~= "" and guild or "a guild of yours"
+end
+
+-- One step of a thing: a line of its ledger. `units`: what a sale took of the purchase heading it.
+local function Step(M, head, slot, units, add)
+  local sort, n, gold = M.sort[slot], M.units[slot], M.price[slot]
+  local each, ago = Gold(gold / n), Text.Ago(M.now - M.time[slot])
+  if sort == BOUGHT then
+    local guild = TradesReading.GuildName(M, M.guild[slot])
+    add(Format(TEXTS.bought, Count(n), Gold(gold), each, guild ~= "" and (guild .. "'s trader") or "a guild trader",
+      ago))
+  elseif sort == LISTED then
+    local state = M.listing[slot]
+    local how = LISTING_END[state] or Format(TEXTS.upNow, Text.Span(M.ends[slot] - M.now))
+    add(Format(TEXTS.listed, Count(n), Gold(gold), each, SoldIn(M, slot), ago, how))
+  else
+    local share = M.sort[head] == BOUGHT and units > 0 and units < n and Format(TEXTS.ofThese, Count(units)) or ""
+    add(Format(TEXTS.sold, Count(n), Gold(gold), each, SoldIn(M, slot), ago, Gold(M.net[slot]), share))
   end
 end
 
-local function SoldWords(M, slot, add)
-  local guild, each, fair = TradesReading.GuildName(M, M.guild[slot]), Each(M, slot), M.fair[slot]
-  add(Format(TEXTS.sold, Count(M.units[slot]), Gold(M.price[slot]), guild ~= "" and guild or "a guild of yours",
-    Text.Ago(M.now - M.time[slot])))
-  add(Format(TEXTS.fees, Gold(Deal.Net(M.price[slot], Settings.Get("keep")))))
-  if fair > 0 then
-    add(Format(TEXTS.listedFair, Gold(each), Gold(fair), Against(each, fair)))
-  else
-    add(Format(TEXTS.listed, Gold(each)))
+-- Whether a row is a lot that is not the whole of one purchase's thing: in All Trades a part of a purchase whose
+-- units went more than one way, a lot drawn on several purchases or on none; in Sales, Listings and Cancelled a
+-- record that drew on none in the thing of a purchase. Its tooltip is the lot's own.
+local function Parted(M, row)
+  local lot = TradesReading.Lot(M, row)
+  if lot == nil then
+    return M.covered[row] == 0 and M.head[row] ~= row and M.sort[M.head[row]] == BOUGHT
+  elseif lot == LOT.THING then
+    return false
   end
-  local now = TradesReading.FairNow(M, slot)
+  local p = Matching.Draws(M, row, 1)
+  return not p or p ~= M.head[row] or Matching.Draws(M, row, 2) ~= nil or M.parts[p] > 1
+end
+
+-- A lot's tooltip: the purchases it drew on ("3 of the 5 you bought for ..."), its own steps, its profit.
+local function LotWords(M, row, add)
+  local i = 1
+  while true do
+    local p, c = Matching.Draws(M, row, i)
+    if not p then
+      break
+    end
+    local n, gold = M.units[p], M.price[p]
+    local guild = TradesReading.GuildName(M, M.guild[p])
+    local at, ago = guild ~= "" and (guild .. "'s trader") or "a guild trader", Text.Ago(M.now - M.time[p])
+    add(c < n and Format(TEXTS.part, Count(c), Count(n), Gold(gold), Gold(gold / n), at, ago)
+      or Format(TEXTS.bought, Count(n), Gold(gold), Gold(gold / n), at, ago))
+    i = i + 1
+  end
+  local _, units, cost, profit = TradesReading.Figures(M, row)
+  if M.lot[row] == LOT.HELD then
+    if profit then
+      add(Format(TEXTS.wouldMake, Text.SignedGold(profit), Count(units), TEXTS.atFair))
+    end
+    add(Format(TEXTS.held, Count(units), Count(M.units[row])))
+    return
+  end
+  if M.sort[row] == SOLD and M.listing[row] ~= 0 then
+    Step(M, row, M.listing[row], 0, add)
+  end
+  Step(M, row, row, 0, add)
+  local c = M.covered[row]
+  if c == 0 then
+    add(TEXTS.notBought)
+    return
+  elseif M.sort[row] == SOLD then
+    add(Format(TEXTS.profit, Text.SignedGold(profit), Gold(cost), Count(c), Text.Percent(Deal.Return(profit, cost))))
+  elseif profit then
+    add(Format(TEXTS.wouldMake, Text.SignedGold(profit), Count(c), TEXTS.atListed))
+  end
+  if c < units then
+    add(Format(TEXTS.someNotBought, Count(units - c)))
+  end
+end
+
+-- The thing's ledger: its first record, then its links, oldest first; its profit and what is left.
+local function ThingWords(M, row, add)
+  local head = M.head[row]
+  local standing = M.sort[head] == LISTED and M.listing[head] == ST.LISTED and head or nil
+  Step(M, head, head, 0, add)
+  local k = M.linkFirst[head]
+  while k ~= 0 do
+    local slot = M.kRec[k]
+    local onMarket = M.sort[slot] == LISTED and M.listing[slot] == ST.LISTED
+    if M.kUnits[k] > 0 or M.sort[head] ~= BOUGHT or not (onMarket or M.sort[slot] == SOLD) then   -- (else its own row)
+      Step(M, head, slot, M.kUnits[k], add)
+      standing = onMarket and slot or standing
+    end
+    k = M.kNext[k]
+  end
+  if M.sort[head] == BOUGHT then
+    local sold, units = M.sold[head], M.units[head]
+    if sold > 0 then
+      add(Format(TEXTS.profit, Text.SignedGold(M.profit[head]), Gold(M.cost[head]), Count(sold),
+        Text.Percent(Deal.Return(M.profit[head], M.cost[head]))))
+    end
+    local pending = sold < units and TradesReading.Pending(M, head)
+    if pending then
+      local up = M.up[head]
+      local at = up == 0 and TEXTS.atFair or (sold + up >= units and TEXTS.atListed or TEXTS.atBoth)
+      add(Format(TEXTS.wouldMake, Text.SignedGold(pending), Count(units - sold), at))
+    end
+    if sold > 0 and sold < units then
+      add(Format(TEXTS.rest, Count(units - sold), Count(units)))
+    elseif sold == 0 and M.state[head] == ST.BOUGHT then
+      add(TEXTS.untouched)
+    end
+  else
+    add(TEXTS.notBought)
+  end
+  return standing
+end
+
+function TradesView.Words(M, row, add)
+  local standing
+  if Parted(M, row) then
+    LotWords(M, row, add)
+    standing = M.sort[row] == LISTED and M.listing[row] == ST.LISTED and row or nil
+  else
+    standing = ThingWords(M, row, add)
+  end
+  local now = TradesReading.FairNow(M, row)
   if now > 0 then
     add(Format(TEXTS.fairNow, Gold(now)))
   end
-  if not M.done then
-    return
-  end
-  if M.state[slot] ~= S.FLIPPED then
-    add(TEXTS.uncovered)
-    return
-  end
-  local covered, units = M.covered[slot], M.units[slot]
-  local of = covered < units and Format(TEXTS.coveredOf, Count(covered), Count(units)) or ""
-  add(Format(TEXTS.covered, of, Gold(M.cost[slot]), Text.SignedGold(M.profit[slot]),
-    Gold(M.profit[slot] + M.cost[slot]), Text.Percent(TradesReading.Percent(M, slot))))
-  add(TEXTS.estimateSold)
-end
-
-function TradesView.Words(M, slot, add)
-  if M.sort[slot] == BOUGHT then
-    BoughtWords(M, slot, add)
-  else
-    SoldWords(M, slot, add)
+  if standing then
+    local guildId = M.guild[standing]
+    Where.Add(add, "trades", TradesReading.GuildName(M, guildId), Stands.Place(guildId, Clock.Seconds()))
   end
 end
 
@@ -251,17 +324,20 @@ local GET = {
   trader = function(M, row) return Traders.Number(M.guild[row]) end,
   guild = function(M, row) return M.guild[row] end,
   guildName = function(M, row) return TradesReading.GuildName(M, M.guild[row]) end,
-  stack = function(M, row) return M.units[row] end,
-  total = function(M, row) return M.price[row] end,
-  each = Each,
+  stack = function(M, row) return select(2, TradesReading.Figures(M, row)) end,
+  total = function(M, row)
+    local each, units = TradesReading.Figures(M, row)
+    return each * units
+  end,
+  each = function(M, row) return (TradesReading.Figures(M, row)) end,
   level = function(M, row) return (KindOf(M, row)) end,
   quality = function(M, row) return select(2, KindOf(M, row)) end,
 }
 
 local function Get(row, name)
-  local M = TradesReading.Current()
+  local M = Read(row)
   local read = GET[name]
-  if not (M and read and type(row) == "number" and row >= 1 and row <= M.n) then
+  if not (M and read) then
     return nil
   end
   return read(M, row)
@@ -277,35 +353,47 @@ local function Empty(ask)
   if ask.words and ask.words ~= "" then
     return TEXTS.words
   end
-  local purchases, sales, flips = TradesReading.Wanted(ask.filters or {})
-  local kinds = {}
-  if purchases then kinds[#kinds + 1] = "purchases" end
-  if sales then kinds[#kinds + 1] = "sales" end
-  if flips then kinds[#kinds + 1] = "flips" end
-  return Format(TEXTS.noneOf, table.concat(kinds, " or "))
+  local show = (ask.filters or {}).show
+  return TEXTS.none[TradesReading.SHOWS[show] and show or "all"]
 end
 
 local function Beside(row)
-  local M = TradesReading.Current()
+  local M = Read(row)
   return M and Link(M, row) or nil
+end
+
+local function Words(row, _, add)
+  local M = Read(row)
+  if M then
+    TradesView.Words(M, row, add)
+  end
 end
 
 Views.Declare({
   name = "trades",
   columns = {
-    { id = "name", header = "Item", width = 285, align = "left", sorts = true, first = "up", cell = NameCell },
-    { id = "state", header = "State", width = 158, sorts = true, first = "up", cell = StateCell },
-    { id = "price", header = "Price", width = 190, sorts = true, first = "down", cell = PriceCell },
-    { id = "profit", header = "Profit", width = 130, sorts = true, first = "down", cell = ProfitCell },
-    { id = "percent", header = "%", width = 101, sorts = true, first = "down", cell = PercentCell },
-    { id = "when", header = "When", width = 70, sorts = true, first = "down", cell = WhenCell },
-    { id = "guild", header = "Guild", width = 132, sorts = true, first = "up", cell = GuildCell },
+    { id = "icon", kind = "icon", header = "", width = 48, cell = IconCell,
+      about = "The item's picture." },
+    { id = "name", kind = "name", header = "Item", sorts = true, first = "up", cell = NameCell,
+      about = "The item's name, in the colour of its quality." },
+    { id = "state", kind = "words", header = "State", sorts = true, first = "up", cell = StateCell,
+      about = "One word for what became of it: Bought, still yours; Relisted, on the market now; Flipped, sold; Listed and Sold, the same for what you did not buy; Cancelled, taken down; Expired, ran its 30 days. A purchase whose units went different ways has a row for each way. Green on the market, gold sold." },
+    { id = "price", header = "Price", sorts = true, first = "down", cell = PriceCell,
+      about = "The price for one (paid, listed at or sold for, as its state says), the units in brackets, then the item's Fair Price now." },
+    { id = "profit", header = "Profit", sorts = true, first = "down", cell = ProfitCell,
+      about = "What it cost you, then the profit after the guild's fees: gold made, red lost; green waiting on the market (at its listed price), grey not listed (at the Fair Price)." },
+    { id = "percent", header = "%", sorts = true, first = "down", cell = PercentCell,
+      about = "That profit as a share of what it cost, in the same colours; blank where you did not buy it." },
+    { id = "when", header = "When", sorts = true, first = "down", cell = WhenCell,
+      about = "How long ago its latest step was: bought, listed or sold." },
+    { id = "guild", kind = "words", header = "Guild", sorts = true, first = "up", cell = GuildCell,
+      about = "The guild of that latest step." },
   },
   sort = { column = "when", order = "down" },
   filters = {
-    { id = "purchases", kind = "tick", label = "Purchases", default = false },
-    { id = "sales", kind = "tick", label = "Sales", default = false },
-    { id = "flips", kind = "tick", label = "Flips", default = false },
+    { id = "show", kind = "choice", default = "all", options = {
+      { id = "all", label = "All Trades" }, { id = "purchases", label = "Purchases" }, { id = "sales", label = "Sales" },
+      { id = "listings", label = "Listings" }, { id = "cancelled", label = "Cancelled" } } },
     { id = "when", kind = "choice", label = "When", default = "any", options = {
       { id = "any", label = "Any Time" }, { id = "day", label = "Last 24 Hours" }, { id = "days3", label = "Last 3 Days" },
       { id = "days7", label = "Last 7 Days" }, { id = "days30", label = "Last 30 Days" } } },
@@ -315,18 +403,28 @@ Views.Declare({
   empty = Empty,
   reading = TEXTS.reading,
   beside = Beside,
+  words = Words,
   get = Get,
 })
 
-Tooltips.Lines("trades", function(itemLink, add)
-  local place, M, row = Shell.Place(), TradesReading.Current(), Shell.Row()
-  if not (place and place.view == "trades" and M and type(row) == "number" and row <= M.n) then
-    return
+local function AgainNow()
+  local place = Shell.Place()
+  if place and place.view == "trades" then
+    Shell.Again()
   end
-  local item = Items.Find(itemLink)
-  if item and Items.Into(item) == M.item[row] then
-    TradesView.Words(M, row, add)
+end
+
+local again = Events.Timer("trades: read again", AgainNow)
+local function Changed()
+  local place = Shell.Place()
+  if place and place.view == "trades" then
+    again(0)
   end
-end)
+end
+
+Signal.On(Trades.KEPT, Changed)
+Signal.On("own listings read", Changed)
+Signal.On("read ended", Changed)
+Signal.On("own listing cancelled", Changed)
 
 GM.TradesView = TradesView

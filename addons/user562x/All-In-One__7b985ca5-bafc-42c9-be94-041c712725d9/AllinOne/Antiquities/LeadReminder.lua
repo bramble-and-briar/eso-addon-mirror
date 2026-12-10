@@ -24,6 +24,33 @@ local function SortByRemaining(a, b)
     return a.remaining < b.remaining
 end
 
+local function BlockedList()
+    local sv = ME.savedVariables
+    if type(sv.antiquityBlocked) ~= "table" then sv.antiquityBlocked = {} end
+    return sv.antiquityBlocked
+end
+
+function Shared.IsBlocked(antiquityId)
+    return BlockedList()[antiquityId] == true
+end
+
+function Shared.ToggleBlocked(antiquityId)
+    local list = BlockedList()
+    if list[antiquityId] then
+        list[antiquityId] = nil
+    else
+        list[antiquityId] = true
+    end
+end
+
+function Shared.UnblockedLeads(list)
+    local result = {}
+    for i = 1, #list do
+        if not Shared.IsBlocked(list[i].id) then result[#result + 1] = list[i] end
+    end
+    return result
+end
+
 function Shared.ExpiringLeads()
     local limit = Shared.LimitSeconds()
     local list = {}
@@ -301,7 +328,7 @@ end
 --------------------------------------------------
 function AR:RunCheck()
     if not Shared.SV().antiquityEnabled then return end
-    local list = Shared.ExpiringLeads()
+    local list = Shared.UnblockedLeads(Shared.ExpiringLeads())
     if #list == 0 then return end
     self:QueuePopup(list)
 end

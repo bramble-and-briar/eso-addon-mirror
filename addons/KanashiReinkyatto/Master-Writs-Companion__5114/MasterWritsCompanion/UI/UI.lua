@@ -2124,8 +2124,14 @@ local function VisibleTopLevels()
   local visible = {}
   for i = 1, GuiRoot:GetNumChildren() do
     local child = GuiRoot:GetChild(i)
-    if child and not child:IsHidden() then
-      visible[child] = true
+    -- Another addon may put a field of its own named IsHidden on its window (a boolean, say): such a window is
+    -- skipped, never called.
+    local isHidden = child and child.IsHidden
+    if type(isHidden) == "function" then
+      local ok, hidden = pcall(isHidden, child)
+      if ok and not hidden then
+        visible[child] = true
+      end
     end
   end
   return visible

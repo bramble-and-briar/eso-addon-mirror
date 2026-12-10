@@ -1,7 +1,7 @@
 -- SatchelExchange.lua: Root namespace
 SatchelExchange = {
     name = "SatchelExchange",
-    version = "0.13.0",
+    version = "0.14.0",
     savedVarsName = "SatchelExchangeSavedVars",
     -- v8: defaults reset so auto-unbox is on out of the box for everyone
     savedVarsVersion = 8,

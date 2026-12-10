@@ -1,66 +1,41 @@
--- TraderFooter: beside the game's own guild name in the footer of the trader's screen, when this trader was last
--- scanned. Text only while a trader is open: the game's footer is the guild bank's too.
+-- TraderFooter: beside the game's own guild name in the footer of the trader's screen, a pair of a header and its
+-- value, as the game's own "GUILD" and the guild's name are laid. Text only while a trader is open: the game's
+-- footer is the guild bank's too.
 --
---   the header   "LAST SCANNED"
---   the value    "3h ago"                          how long ago it was last read whole
---                "3h ago, new listings 5m ago"     and a read since that was not whole (a search's page, a scan
---                                                  stopped short)
---                "5m ago, stopped early"           never read whole: how long ago it was last read at all
---                "never"                           never read
---                and ", scanning now" after any of them while a scan of it runs
--- The two times are facts' own (Traders.Info: the last whole read, the last read of any kind), worded by
--- Text.Ago. Facts note a read as it ends, so a scan under way is not yet a scan made.
+--   "LAST SCAN"     "6h"     how long ago it was last read whole; "never" where it never was
+-- The age is a bare span, as the Scans page's Full cell shows it (Text.Span: "now" under a minute, then "15m",
+-- "6h", "3d"), from facts' own last whole read (Traders.Info). Facts note a read as it ends, so a scan under way is
+-- not yet a scan made: the bar says it runs. (How long ago it was read at all is not shown here: at a trader he
+-- walked up to the add-on reads the store at once, so it would always say "now". The Scans page's Updated has it.)
 --
 -- It is written again as the game writes the guild's name (its scene begins to show; another guild's store is
--- chosen), as a trader opens, and as a scan begins or ends and a read ends.
+-- chosen), as a trader opens, and as a scan ends and a read ends.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Text = GM.Text
 local Signal = GM.Signal
 local TradingHouse = GM.TradingHouse
 local Traders = GM.Traders
-local Scan = GM.Scan
 local Stock = GM.TraderStock
 
 local TraderFooter = {}
 
-local HEADER = "LAST SCANNED"
-
-local function Value(guildId, now)
-  local trader = Traders.Number(guildId)
-  local whole, read = 0, 0
-  if trader then
-    whole, read = Traders.Info(trader)
-  end
-  local text = "never"
-  if whole > 0 then
-    text = Text.Ago(now - whole)
-    if read > whole then
-      text = text .. ", new listings " .. Text.Ago(now - read)
-    end
-  elseif read > 0 then
-    text = Text.Ago(now - read) .. ", stopped early"
-  end
-  if Scan.Running() == guildId then
-    text = text .. ", scanning now"
-  end
-  return text
-end
+local SCAN = "LAST SCAN"
 
 local function Write()
   local guildId = TradingHouse.Open()
   if not guildId then
     return Stock.Footer("", "", "")
   end
-  Stock.Footer(HEADER, Value(guildId, Clock.Seconds()), "")
+  local trader = Traders.Number(guildId)
+  local whole = trader and Traders.Info(trader) or 0
+  Stock.Footer(SCAN, whole > 0 and Text.Span(Clock.Seconds() - whole) or "never", "")
 end
 
 Stock.OnFooter(Write)
 Signal.On("trader opened", Write)
 Signal.On("trader left", Write)
-Signal.On("scan began", Write)
 Signal.On("scan ended", Write)
 Signal.On("read ended", Write)
-Signal.On("search read", Write)
 
 GM.TraderFooter = TraderFooter

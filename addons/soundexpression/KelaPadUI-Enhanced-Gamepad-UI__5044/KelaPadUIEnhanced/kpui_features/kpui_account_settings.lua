@@ -4,6 +4,8 @@
 -- and writes it to each character at login. The last change made on any
 -- character becomes the shared copy.
 
+local KelaPadUI = KelaPadUI
+
 local NAMESPACE = "KelaPadUIEnhanced_AccountSettings"
 local CAPTURE_DEBOUNCE_NAME = NAMESPACE .. "_Capture"
 local CAPTURE_DEBOUNCE_MS = 500
@@ -487,13 +489,10 @@ local function OnPlayerActivated()
 	ApplyEnabledCategoriesAtLogin()
 end
 
-local function OnInterfaceSettingChanged(_, systemId)
-	for _, systemName in ipairs(WATCHED_EVENT_SYSTEMS) do
-		if _G[systemName] == systemId then
-			ScheduleCapture()
-			return
-		end
-	end
+-- Each watched system has its own registration, filtered by the engine to that
+-- system type, so this runs only for a change in one of them.
+local function OnInterfaceSettingChanged()
+	ScheduleCapture()
 end
 
 -- Fired by the options list whenever a category checkbox shows a new value,
@@ -524,7 +523,14 @@ function KelaPadUI.SetupAccountSettings()
 	CALLBACK_MANAGER:RegisterCallback(KELA_ACCOUNT_SETTINGS_TOGGLED, OnCategoryToggled)
 
 	EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
-	EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_INTERFACE_SETTING_CHANGED, OnInterfaceSettingChanged)
+	for _, systemName in ipairs(WATCHED_EVENT_SYSTEMS) do
+		local settingType = _G[systemName]
+		if settingType ~= nil then
+			local namespace = NAMESPACE .. "_" .. systemName
+			EVENT_MANAGER:RegisterForEvent(namespace, EVENT_INTERFACE_SETTING_CHANGED, OnInterfaceSettingChanged)
+			EVENT_MANAGER:AddFilterForEvent(namespace, EVENT_INTERFACE_SETTING_CHANGED, REGISTER_FILTER_SETTING_SYSTEM_TYPE, settingType)
+		end
+	end
 	EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_PLAYER_DEACTIVATED, CaptureEnabledCategories)
 
 	for _, sceneName in ipairs(OPTIONS_SCENE_NAMES) do

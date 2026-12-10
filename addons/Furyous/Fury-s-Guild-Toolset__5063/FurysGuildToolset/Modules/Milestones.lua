@@ -36,6 +36,7 @@ Milestones.defaults = {
     yearly = true,          -- also every full year after the first
     onlyOnline = true,      -- offer it only while the member is online (they see guild chat then)
     autoChat = true,        -- put it in the chat box by itself when you aren't typing
+    ding = false,           -- 2026.12.09.08: a sound with each notice (new option, off until you turn it on)
     text = TEXT,
     done = {},              -- ["guildId:@name:days"] = when it was offered
     waiting = {},           -- ["guildId:@name:days"] = { guildId =, name =, days =, at = }
@@ -44,6 +45,8 @@ Milestones.defaults = {
 function Milestones:Initialize(sv)
     self.sv = sv
     self.lastChat = 0
+    self.toldNow = {}       -- 2026.12.09.08: members already named in a notice since this login
+    self.pending = {}       -- members waiting to go in the next notice line
     self:Prune()
     if not sv.enabled then return end
     EVENT_MANAGER:RegisterForUpdate("FurysGuildToolset_Milestones", CHECK_MS, function() self:Check() end)
@@ -179,8 +182,40 @@ local function Link(label, ...)
     return string.format("|c5CC2FF|H1:%s|h[%s]|h|r", data, label)
 end
 
+local MAX_LINKS = 3   -- 2026.12.09.08: links in one notice line; the rest are on the Members tab
+
+local function Ding(self)
+    if self.sv.ding then PlaySound(SOUNDS.NEW_NOTIFICATION) end
+end
+
+-- 2026.12.09.08: everyone offered within a second goes in one line, up to MAX_LINKS links you
+-- click one at a time, with one ding. Each member is named once per login.
+function Milestones:FlushNotice()
+    self.flushQueued = false
+    local list = {}
+    for _, w in ipairs(self.pending) do
+        if self.sv.waiting[w.key] then list[#list + 1] = w end
+    end
+    self.pending = {}
+    if #list == 0 then return end
+    Ding(self)
+    if #list == 1 then
+        local w = list[1]
+        U.Print("%s has been in %s for %s. %s", w.name, U.GuildName(w.guildId), TimeText(w.days), Link("Say congrats", w.guildId, w.name, w.days))
+        return
+    end
+    local links = {}
+    for i = 1, math.min(#list, MAX_LINKS) do
+        local w = list[i]
+        links[i] = Link(string.format("%s, %s in %s", w.name, TimeText(w.days), U.GuildName(w.guildId)), w.guildId, w.name, w.days)
+    end
+    local more = #list > MAX_LINKS and string.format(" and %d more on the Guild Toolset Members tab (Anniversaries)", #list - MAX_LINKS) or ""
+    U.Print("%d anniversaries waiting, click to say congrats: %s%s", #list, table.concat(links, " "), more)
+end
+
 -- Offers this member's waiting milestone (the biggest, when several are waiting): in the chat
--- box when you aren't typing, otherwise a chat line with a link.
+-- box when you aren't typing (Put it in the chat box by itself), otherwise in a notice line
+-- with a link.
 function Milestones:Offer(guildId, name)
     if not self.sv.enabled then return end
     local w
@@ -188,13 +223,24 @@ function Milestones:Offer(guildId, name)
         if entry.guildId == guildId and entry.name == name and (not w or entry.days > w.days) then w = entry end
     end
     if not w then return end
-    if self.sv.onlyOnline and not IsOnline(guildId, name) then return end
+    local online = IsOnline(guildId, name)
+    if self.sv.onlyOnline and not online then return end
     local now = GetTimeStamp()
+    -- 2026.12.09.09: named once per login, plus once more when someone first named while
+    -- offline (Only while they're online turned off) logs in.
+    local key = Key(guildId, name, w.days)
+    local told = self.toldNow[key]
     if self.sv.autoChat and not CHAT_SYSTEM:IsTextEntryOpen() and now - self.lastChat >= CHAT_GAP_S then
+        Ding(self)
         self:Say(w)
-    elseif not w.told then
-        w.told = true
-        U.Print("%s has been in %s for %s. %s", name, U.GuildName(guildId), TimeText(w.days), Link("Say congrats", guildId, name, w.days))
+    elseif told ~= "online" and not (told == "offline" and not online) then
+        w.key = key
+        self.toldNow[key] = online and "online" or "offline"
+        self.pending[#self.pending + 1] = w
+        if not self.flushQueued then
+            self.flushQueued = true
+            zo_callLater(function() self:FlushNotice() end, 1000)
+        end
     end
 end
 
@@ -256,13 +302,22 @@ function Milestones:FooterButton()
     if not self.sv.enabled then return nil end
     local list = self:WaitingList()
     if #list == 0 then return nil end
-    return { label = string.format("Anniversaries (%d)", #list),
-        tip = "Members who reached a milestone in the guild. Click to pick one: the congratulation goes in that guild's chat box for you to press Enter.",
+    return { label = string.format("Anniversaries (%d)", #list), main = true,
+        tip = "Members who reached a milestone in the guild. Click to pick one: the congratulation goes in that guild's chat box for you to press Enter. Members online now are at the top, marked Online.",
         fn = function(button)
             ClearMenu()
+            -- 2026.12.09.09 (Albert): online members first, in green with "Online:" in front
+            -- (never color alone); offline ones after them, dimmed.
+            local online, offline = {}, {}
             for _, w in ipairs(self:WaitingList()) do
-                local online = IsOnline(w.guildId, w.name)
-                AddCustomMenuItem(string.format("%s: %s in %s%s", w.name, TimeText(w.days), U.GuildName(w.guildId), online and "" or " (offline)"), function() self:Say(w) end)
+                local list = IsOnline(w.guildId, w.name) and online or offline
+                list[#list + 1] = w
+            end
+            for _, w in ipairs(online) do
+                AddCustomMenuItem(string.format("|c7CE08AOnline: %s: %s in %s|r", w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
+            end
+            for _, w in ipairs(offline) do
+                AddCustomMenuItem(string.format("|c8A86B0%s: %s in %s (offline)|r", w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
             end
             AddCustomMenuItem("Dismiss all", function()
                 for _, w in ipairs(self:WaitingList()) do self:Dismiss(w) end
@@ -293,8 +348,12 @@ function Milestones:BuildSettings(options)
           getFunc = function() return sv.onlyOnline end, setFunc = function(v) sv.onlyOnline = v end, default = d.onlyOnline,
           disabled = function() return not sv.enabled end },
         { type = "checkbox", name = "Put it in the chat box by itself",
-          tooltip = "On: the congratulation goes straight into the guild chat box when you aren't typing (one a minute at most). Off: you get a [Say congrats] link in chat instead. Either way you press Enter to post it.",
+          tooltip = "On: the congratulation goes straight into the guild chat box when you aren't typing (one a minute at most). Off: you get a [Say congrats] link in chat instead (several at once share one line, up to 3 links, once per login). Either way you press Enter to post it.",
           getFunc = function() return sv.autoChat end, setFunc = function(v) sv.autoChat = v end, default = d.autoChat,
+          disabled = function() return not sv.enabled end },
+        { type = "checkbox", name = "Ding when one is waiting",
+          tooltip = "Plays a short sound with each notice (or when the congratulation goes in the chat box by itself), so you know one is there.",
+          getFunc = function() return sv.ding end, setFunc = function(v) sv.ding = v end, default = d.ding,
           disabled = function() return not sv.enabled end },
         { type = "editbox", name = "Message", isMultiline = true, isExtraWide = true,
           tooltip = "{member} = their @name, {guild} = the guild's name, {time} = \"30 days\" or \"1 year\", {days} = the number of days.",

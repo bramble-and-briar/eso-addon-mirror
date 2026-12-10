@@ -1,9 +1,7 @@
-local minimap = GeurtsESOBeastMinimap
+local minimap = GeurtsESOBeast.minimap
 minimap.questMarkers = {}
--- Earlier HUD versions use this flag to select the correct native quest-pin styling.
-GeurtsESOBeastQuestMarkers = minimap.questMarkers
 local markers = minimap.questMarkers
-local trace = GeurtsESOBeastLog.For("Minimap", "QuestMarkers")
+local trace = GeurtsESOBeast.log.For("Minimap", "QuestMarkers")
 local assetRoot = "/GeurtsESOBeastMinimap/"
 local compassMarkerSize = 32
 local questFamilies = {
@@ -22,7 +20,6 @@ local offerPinTypes = {}
 local compassDrawLevels = {}
 local texturesStyled = false
 local compassStyled = false
-local floatingArtInstalled = false
 
 function markers.Category(level, ending, pinType)
     if level == TRACKING_LEVEL_ASSISTED or level == TRACKING_LEVEL_TRACKED then return "quest" end
@@ -116,38 +113,6 @@ local function RegisterQuestPinStyles()
     end
 end
 
-local function FloatingArt(texture, icon)
-    if type(texture) == "string" and texture:lower():match("^/?esoui/art/floatingmarkers/") then
-        return icon
-    end
-    return texture
-end
-
-local function InstallFloatingArt()
-    if floatingArtInstalled then return true end
-    local register = SetFloatingMarkerInfo
-    if type(register) ~= "function"
-        or (IsPrivateFunction and IsPrivateFunction("SetFloatingMarkerInfo"))
-        or (IsProtectedFunction and IsProtectedFunction("SetFloatingMarkerInfo")) then return false end
-
-    -- ESO registers these pins on player activation. Forward each original call exactly once.
-    SetFloatingMarkerInfo = function(...)
-        local pinType, size, primary, secondary = ...
-        local style = pinStyles[pinType]
-        if style then
-            local first = FloatingArt(primary, style.icon)
-            local second = FloatingArt(secondary, style.icon)
-            if first ~= primary or second ~= secondary then
-                if select("#", ...) < 4 then return register(pinType, size, first) end
-                return register(pinType, size, first, second, select(5, ...))
-            end
-        end
-        return register(...)
-    end
-    floatingArtInstalled = true
-    return true
-end
-
 local function RedirectQuestTextures()
     if not RedirectTexture then return end
     -- ESO uses compass textures on the world map too. Floating markers have their own textures.
@@ -203,10 +168,8 @@ local function ApplyCompassStyles()
         SetCompassPinStyle(compass, pinType, pinStyles[pinType].icon, zoneSuggestion and DL_TEXT or DL_OVERLAY,
             zoneSuggestion and 8 or 4)
     end
-    if MAP_PIN_TYPE_PLAYER_WAYPOINT then
-        SetCompassPinStyle(compass, MAP_PIN_TYPE_PLAYER_WAYPOINT,
-            "/esoui/art/compass/Target_Blue_Square.dds", DL_OVERLAY, 129)
-    end
+    SetCompassPinStyle(compass, MAP_PIN_TYPE_PLAYER_WAYPOINT,
+        "/esoui/art/compass/Target_Blue_Square.dds", DL_OVERLAY, 129)
     compassStyled = true
 end
 
@@ -243,7 +206,17 @@ function markers.DestinationZoneName(zoneIndex, zoneName, playerZoneIndex)
         name = zoneName and zoneName ~= "" and zoneName or GetZoneNameByIndex(zoneIndex)
     end
     name = zo_strformat(SI_UNIT_NAME, name or "")
-    if name ~= "" then return name end
+    return name ~= "" and name or nil, true
+end
+
+function markers.NavigatorWarning(position, symbolic, zoneIndex, zoneName, crossZone)
+    if not crossZone or not position.teleportNPCId or position.teleportNPCId <= 0
+        or not (position.isBreadcrumb or symbolic) then return end
+
+    local warning = "Quest in another zone"
+    local name = zoneName and zoneName ~= "" and zoneName or GetZoneNameByIndex(zoneIndex)
+    name = zo_strformat(SI_UNIT_NAME, name or "")
+    return name ~= "" and warning .. "\n" .. name or warning
 end
 
 local function GetMapTargetQuest()
@@ -290,11 +263,10 @@ local function InitializeWorldMapQuestOverlays()
         if route then route:SetHidden(true) end
     end
 
-    local function UpdateDestinationLabel(target, questIndex)
-        local destination
+    local function UpdateDestinationLabel(target, questIndex, destination)
         local pin = questIndex and target and ZO_MapPin.GetMapPinForControl(target)
         local breadcrumbs = WORLD_MAP_QUEST_BREADCRUMBS
-        if pin and breadcrumbs then
+        if pin then
             local _, stepIndex, conditionIndex = pin:GetQuestData()
             local position = breadcrumbs:GetQuestConditionPosition(questIndex, stepIndex, conditionIndex)
             if position and (position.isBreadcrumb or position.symbolicState == QUEST_PIN_STATE_IS_SYMBOLIC_POSITION) then
@@ -306,6 +278,7 @@ local function InitializeWorldMapQuestOverlays()
             if not destinationLabel then
                 destinationLabel = WINDOW_MANAGER:CreateControl(nil, ZO_WorldMapContainer, CT_LABEL)
                 destinationLabel:SetFont("$(BOLD_FONT)|18|soft-shadow-thick")
+                destinationLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
                 destinationLabel:SetDrawTier(DT_HIGH)
                 destinationLabel:SetMouseEnabled(false)
             end
@@ -456,16 +429,15 @@ local function InitializeWorldMapQuestOverlays()
     end
 
     local function UpdateRoute(pinManager)
+        local target, offerLocation = minimap.questOffers.GetSelectedWorldMapControl()
         local playerPin = pinManager:GetPlayerPin()
         local player = playerPin and playerPin:GetControl()
         if not player or player:IsHidden() then
             HideRoute()
-            UpdateDestinationLabel()
+            UpdateDestinationLabel(target, nil, offerLocation)
             return
         end
 
-        local offers = minimap.questOffers
-        local target = offers and offers.GetSelectedWorldMapControl()
         local questIndex
         if not target then
             local ping
@@ -475,7 +447,7 @@ local function InitializeWorldMapQuestOverlays()
                 target = FindMapTargetControl(pinManager, questPins, questIndex, ping, playerX, playerY)
             end
         end
-        UpdateDestinationLabel(target, questIndex)
+        UpdateDestinationLabel(target, questIndex, offerLocation)
         if target then DrawRoute(player, target) else HideRoute() end
     end
 
@@ -509,8 +481,7 @@ end
 
 function markers.Initialize()
     RegisterQuestPinStyles()
-    local installed = InstallFloatingArt()
-    trace.Event("initialize-art", "native-registration", installed, "redirect-supported", RedirectTexture ~= nil)
+    trace.Event("initialize-art", "redirect-supported", RedirectTexture ~= nil)
     RedirectQuestTextures()
     InitializeWorldMapQuestOverlays()
     markers.usesFixedReticles = true

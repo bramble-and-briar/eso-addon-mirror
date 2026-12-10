@@ -9,6 +9,8 @@
 -- ActionBarTimer3..8). They sit behind the front buttons and only peek out
 -- above them.
 
+local KelaPadUI = KelaPadUI
+
 local NAMESPACE = "KelaPadUIEnhanced_ActionBar"
 local KELA_OPTIONS_SCENE_NAME = "kela_options_root"
 

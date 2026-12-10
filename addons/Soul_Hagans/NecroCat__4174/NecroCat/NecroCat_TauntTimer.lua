@@ -3,7 +3,8 @@ local NC = NecroCat
 NC.TauntTimer = {}
 
 local TAUNT_ABILITY_ID = 38254
-local OVERTAUNT_ABILITY_ID = 52790
+local TAUNT_COUNTER_ABILITY_ID = 52790
+local TAUNT_IMMUNE_ABILITY_ID = 52788
 local GetGameTimeMilliseconds = GetGameTimeMilliseconds
 
 local tauntControl = nil ---@type any
@@ -58,7 +59,9 @@ local function UpdateTauntDisplay()
     local remainSec = math.ceil(remainMs / 1000)
 
     -- Если есть 2 стака — показываем предупреждение [2]
-    if overtauntStacks >= 2 then
+    if overtauntStacks >= 4 then
+        tauntLabel:SetText(string.format("|cFF3333[%d]|r %d", overtauntStacks, remainSec))
+    elseif overtauntStacks >= 2 then
         tauntLabel:SetText(string.format("|cFF9900[%d]|r %d", overtauntStacks, remainSec))
     else
         tauntLabel:SetText(tostring(remainSec))
@@ -101,10 +104,11 @@ local function ScanTargetTaunt()
 
     local numBuffs = GetNumBuffs("reticleover")
     local foundTaunt = false
-    local foundOvertaunt = false
+    local foundCounter = false
+    local foundImmune = false
 
     for i = 1, numBuffs do
-        local buffName, timeStarted, timeEnding, _, stackCount, _, _, _, _, _, abilityId, _, castByPlayer = GetUnitBuffInfo("reticleover", i)
+        local _, _, timeEnding, _, stackCount, _, _, _, _, _, abilityId, _, castByPlayer = GetUnitBuffInfo("reticleover", i)
 
         -- Обычный таунт
         if abilityId == TAUNT_ABILITY_ID then
@@ -112,25 +116,25 @@ local function ScanTargetTaunt()
             activeTauntIsMine = (castByPlayer == true)
             foundTaunt = true
 
-        -- Счетчик провоцирования / Перетаунт
-        elseif abilityId == OVERTAUNT_ABILITY_ID then
-            foundOvertaunt = true
-            local duration = timeEnding - timeStarted
-            -- Если дебафф висит около 15 сек — это активный иммунитет
-            if duration >= 12 and stackCount == 0 then
-                overtauntImmuneEnd = timeEnding * 1000
-            else
-                overtauntStacks = math.max(1, stackCount or 1)
-                overtauntImmuneEnd = 0
-            end
+        -- Невосприимчивость к провоцированию (Иммунитет)
+        elseif abilityId == TAUNT_IMMUNE_ABILITY_ID then
+            overtauntImmuneEnd = timeEnding * 1000
+            foundImmune = true
+
+        -- Счетчик провоцирования (Стаки перетаунта)
+        elseif abilityId == TAUNT_COUNTER_ABILITY_ID then
+            overtauntStacks = math.max(1, stackCount or 1)
+            foundCounter = true
         end
     end
 
     if not foundTaunt then
         activeTauntEnd = 0
     end
-    if not foundOvertaunt then
+    if not foundCounter then
         overtauntStacks = 0
+    end
+    if not foundImmune then
         overtauntImmuneEnd = 0
     end
 

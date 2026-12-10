@@ -1,5 +1,7 @@
 -- KelaPadUI TTC/ATT/Master Merchant trading-data helpers.
 
+local KelaPadUI = KelaPadUI
+
 local TradingHouse = KelaPadUI.TradingHouse
 local colors = TradingHouse.colors
 
@@ -68,8 +70,9 @@ local PRICE_PROVIDERS =
 			if not info then
 				return nil
 			end
-			-- TTC's suggested price is 80% of its average; 1.125 undoes that so the
-			-- headline sits beside the other providers' averages.
+			-- TTC shows its suggested price as a range, from the price to 1.25 times it
+			-- (TamrielTradeCentrePrice.lua:133). The headline is the middle of that range,
+			-- 1.125 times the suggested price, so it sits beside the other providers' averages.
 			local headline = info.SuggestedPrice or info.Avg
 			return
 			{

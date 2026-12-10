@@ -11,6 +11,8 @@
     Do not edit the block by hand.
 ]]
 
+local KelaPadUI = KelaPadUI
+
 -- BEGIN KELA GENERATED ANTIQUITY LEAD DATA
 -- Generated from UESP by _tools/generate_antiquity_lead_data.py.
 -- Generated: 2026-10-18

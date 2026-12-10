@@ -50,23 +50,150 @@ end
 
 History.CopyEventInfo = CopyEventInfo   -- also used by Modules/HistoryTab.lua
 
--- 2026.12.09.01 gap check: reads the game's own saved guild history (no server requests) for
--- one guild and category, from `seconds` ago up to now, newest first. skip(eventId) says which
--- events to pass over without copying them; handle(info) gets the rest (redacted ones left out).
--- Used by the History log (Modules/EventLog.lua) and the raffle (Modules/Raffle.lua), because
--- a LibHistoire reset can leave a stretch of history its readers never get.
-function History.ForEachGameEvent(guildId, category, seconds, skip, handle)
-    local categoryData = GUILD_HISTORY_MANAGER:GetGuildData(guildId):GetEventCategoryData(category)
-    if not categoryData then return end
-    local now = GetTimeStamp()
-    local newestIndex, oldestIndex = GetGuildHistoryEventIndicesForTimeRange(guildId, category, now, now - seconds)
-    if not newestIndex then return end
-    for i = newestIndex, oldestIndex do
-        if not skip(GetGuildHistoryEventId(guildId, category, i)) then
-            local info = CopyEventInfo(categoryData:GetEvent(i))
-            if not info.isRedacted then handle(info) end
+-- Gap check (2026.12.09.01; rebuilt 2026.12.10.02, Albert C1-C4) ------------------------------
+-- A LibHistoire reset can leave a stretch of history its readers never get. The game itself
+-- still has it in its own saved guild history (no server requests), so the History log
+-- (Modules/EventLog.lua) and the raffle (Modules/Raffle.lua) read that and add what they lack.
+-- C1: each module remembers, per guild and category, how far it has checked (GT.sv.gapChecked).
+--     After the first full read, a check only reads what is new since then (plus an hour).
+-- C2: the reading is done in steps of a few hundred events per frame, never all at once.
+-- C3: it waits while you are in combat or on a loading screen.
+-- C4: one shared pass: each event is read once and handed to every module that wants it.
+--
+-- A module that takes part calls GT.History:GapStart(module) once its readers have caught up,
+-- and has these methods:
+--   module.gapId                       short name for its saved place ("log", "raffle")
+--   module:GapWants(guildId, category) oldest timestamp it wants from that guild and category, or nil
+--   module:GapSkip(guildId, category, eventId)  true: already has it, don't read it
+--   module:GapHandle(guildId, category, info)   returns true when it added the event
+--   module:GapDone(added)              once per pass, after every guild and category, when it added any
+
+local GAP_CHECK_MS = 10 * 60 * 1000   -- a new pass every ten minutes
+local GAP_FIRST_MS = 3000             -- the first pass, a few seconds after the first module is ready
+local GAP_OVERLAP_S = 3600            -- each pass reads back an hour before where the last one stopped
+local GAP_BUDGET = 200                -- events looked at per step
+local GAP_STEP_MS = 50                -- time between steps
+local GAP_NAME = GT.name .. "_GapCheck"
+
+local gap = { users = {}, jobs = nil, paused = false }
+
+local function GapKey(user, guildId, category)
+    return user.gapId .. ":" .. guildId .. ":" .. category
+end
+
+local function GapSaved()
+    GT.sv.gapChecked = GT.sv.gapChecked or {}
+    return GT.sv.gapChecked
+end
+
+-- Builds the jobs of one pass: one per guild and category that any module wants.
+local function GapQueue()
+    local now, saved, byKey, jobs = GetTimeStamp(), GapSaved(), {}, {}
+    for _, user in ipairs(gap.users) do
+        for _, guildId in ipairs(GT.Util.GetGuildIds()) do
+            for _, category in ipairs(user.gapCategories) do
+                local wants = user:GapWants(guildId, category)
+                if wants then
+                    local checked = saved[GapKey(user, guildId, category)]
+                    local from = checked and math.max(wants, checked - GAP_OVERLAP_S) or wants
+                    if from < now then
+                        local jk = guildId .. ":" .. category
+                        local job = byKey[jk]
+                        if not job then
+                            job = { guildId = guildId, category = category, started = now, newest = now, from = from, users = {} }
+                            byKey[jk] = job
+                            jobs[#jobs + 1] = job
+                        end
+                        job.from = math.min(job.from, from)
+                        job.users[#job.users + 1] = { user = user, from = from }
+                    end
+                end
+            end
         end
     end
+    return jobs
+end
+
+-- Hands one event to every module that wants it and doesn't have it yet.
+local function GapEvent(job, categoryData, index, ts)
+    local g, c = job.guildId, job.category
+    local eventId, event
+    for _, u in ipairs(job.users) do
+        if ts >= u.from then
+            eventId = eventId or GetGuildHistoryEventId(g, c, index)
+            if not u.user:GapSkip(g, c, eventId) then
+                event = event or categoryData:GetEvent(index)
+                local info = CopyEventInfo(event)
+                if not info.isRedacted and u.user:GapHandle(g, c, info) then
+                    gap.added[u.user] = (gap.added[u.user] or 0) + 1
+                end
+            end
+        end
+    end
+end
+
+local function GapFinishJob(job)
+    local saved = GapSaved()
+    for _, u in ipairs(job.users) do saved[GapKey(u.user, job.guildId, job.category)] = job.started end
+    table.remove(gap.jobs, 1)
+end
+
+local function GapFinishPass()
+    EVENT_MANAGER:UnregisterForUpdate(GAP_NAME .. "Step")
+    gap.jobs = nil
+    for _, user in ipairs(gap.users) do
+        local added = gap.added[user] or 0
+        if added > 0 then user:GapDone(added) end
+    end
+    gap.added = nil
+end
+
+-- One step: up to GAP_BUDGET events of the first job, newest first. A step always ends between
+-- two timestamps, and the next one starts just below, so new events coming in (which change the
+-- index numbers) never make it skip or repeat any.
+local function GapStep()
+    if gap.paused or IsUnitInCombat("player") then return end
+    local job = gap.jobs and gap.jobs[1]
+    if not job then GapFinishPass() return end
+    local g, c = job.guildId, job.category
+    local guildData = GUILD_HISTORY_MANAGER:GetGuildData(g)
+    local categoryData = guildData and guildData:GetEventCategoryData(c)
+    local newestIndex, oldestIndex
+    if categoryData and job.newest >= job.from then
+        newestIndex, oldestIndex = GetGuildHistoryEventIndicesForTimeRange(g, c, job.newest, job.from)
+    end
+    if not newestIndex then GapFinishJob(job) return end
+    local count, lastTs = 0, nil
+    for index = newestIndex, oldestIndex do
+        local ts = GetGuildHistoryEventTimestamp(g, c, index)
+        if count >= GAP_BUDGET and ts ~= lastTs then
+            job.newest = lastTs - 1
+            return
+        end
+        GapEvent(job, categoryData, index, ts)
+        count, lastTs = count + 1, ts
+    end
+    GapFinishJob(job)
+end
+
+local function GapPass()
+    if gap.jobs then return end   -- the last pass is still going
+    local jobs = GapQueue()
+    if #jobs == 0 then return end
+    gap.jobs, gap.added = jobs, {}
+    EVENT_MANAGER:RegisterForUpdate(GAP_NAME .. "Step", GAP_STEP_MS, GapStep)
+end
+
+function History:GapStart(user)
+    for _, u in ipairs(gap.users) do
+        if u == user then return end
+    end
+    gap.users[#gap.users + 1] = user
+    if #gap.users > 1 then return end   -- already running; the next pass includes this module too
+    EVENT_MANAGER:RegisterForEvent(GAP_NAME, EVENT_PLAYER_DEACTIVATED, function() gap.paused = true end)
+    EVENT_MANAGER:RegisterForEvent(GAP_NAME, EVENT_PLAYER_ACTIVATED, function() gap.paused = false end)
+    zo_callLater(GapPass, GAP_FIRST_MS)
+    EVENT_MANAGER:RegisterForUpdate(GAP_NAME, GAP_CHECK_MS, GapPass)
 end
 
 -- Returns a list of { reader =, category =, stream = } and the modules per stream.

@@ -9,6 +9,7 @@ local released = {}
 local enabled, suspended = true, true
 local renderer
 local settings
+local luster
 
 local function Now()
     return GetGameTimeMilliseconds() / 1000
@@ -40,6 +41,7 @@ local function Clear()
     records = {}
     released = {}
     if renderer then renderer:HideAll() end
+    if luster then luster:Clear() end
 end
 
 local function Ready()
@@ -49,8 +51,10 @@ end
 local function Render()
     if not Ready() or not (SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")) then
         renderer:HideAll()
+        luster.renderer:HideAll()
         return
     end
+    luster:Render()
     if not next(records) then return end
     local now = Now()
     renderer:BeginFrame()
@@ -98,6 +102,7 @@ end
 
 local function Reconcile()
     if not Ready() then return end
+    luster:Reconcile()
     local now, scanned = Now(), {}
     local function Scan(tag)
         tag = Canonical(tag)
@@ -144,7 +149,7 @@ local function SetEnabled(value)
 end
 
 local function Preview()
-    if not Ready() or next(records) then
+    if not Ready() or next(records) or luster:HasRecords() then
         d("Lucent Lightning Timer: Vorschau nur bei aktiver Anzeige in der Zitadelle ohne laufenden Timer.")
         return false
     end
@@ -158,12 +163,22 @@ local function Initialize(_, addon)
     if addon ~= NAME then return end
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ADD_ON_LOADED)
     renderer = LucentLightningTimerRenderer.New()
+    luster = LucentLightningTimerLusterbeam.New(Ready)
     settings = LucentLightningTimerSettings.New({
-        size = function(percent) renderer:SetSize(percent) end,
+        size = function(percent) renderer:SetSize(percent) luster.renderer:SetSize(percent) end,
         enabled = SetEnabled,
+        luster = function(value) luster:SetEnabled(value) end,
         preview = Preview,
+        lusterPreview = function()
+            if next(records) or not luster:Preview() then
+                d("Lucent Lightning Timer: Lusterbeam-Vorschau nur in der Zitadelle bei aktiver Anzeige ohne laufenden Timer.")
+                return false
+            end
+            return true
+        end,
     })
     enabled = settings.data.enabled
+    luster:SetEnabled(settings.data.luster)
     local updater = WINDOW_MANAGER:CreateControl(NAME .. "Updater", GuiRoot, CT_CONTROL)
     updater:SetHandler("OnUpdate", Render)
     for _, prefix in ipairs({"group", "player"}) do

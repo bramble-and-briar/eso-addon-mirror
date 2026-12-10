@@ -21,6 +21,8 @@
 --
 -- Call screen:Refresh() when the records change.
 
+local KelaPadUI = KelaPadUI
+
 local STYLES = KelaPadUI.Const.TextStyles
 local COLORS = KelaPadUI.Const.Colors
 
@@ -603,7 +605,13 @@ function KelaPadUI.GamepadSheetScreen:GetPageAction(index)
 		return nil
 	end
 	local ok, actions = pcall(page.Actions, self.source, record)
-	return ok and type(actions) == "table" and actions[index] or nil
+	if not ok then
+		if KelaPadUI.log then
+			KelaPadUI.log:Warn("Sheet page actions failed: %s", tostring(actions))
+		end
+		return nil
+	end
+	return type(actions) == "table" and actions[index] or nil
 end
 
 function KelaPadUI.GamepadSheetScreen:PerformUpdate()

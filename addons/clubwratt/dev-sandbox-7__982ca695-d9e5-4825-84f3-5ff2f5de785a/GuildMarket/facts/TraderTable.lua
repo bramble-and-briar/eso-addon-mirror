@@ -7,9 +7,15 @@
 --                                        no figure yet
 --   TraderTable.Near(traderA, traderB)   true where the two stand in the same place, so a shopper at one sees
 --                                        the other's prices
---   TraderTable.Traffic(trader)          its traffic: listings likely sold a day, over its newest whole reads;
---                                        nothing with no figure (every traffic is an estimate from goings: the
---                                        Scans' "~"; a guild's real rate is GuildSales' salesDay)
+--   TraderTable.Traffic(trader)          its traffic: listings likely sold a day, over its newest whole reads
+--                                        compared (below); nothing with no figure (every traffic is an estimate
+--                                        from goings: the Scans' "~"; a guild's real rate is GuildSales' salesDay)
+--   TraderTable.Basis(trader, taken) -> hours, pairs   what its traffic rests on: the hours of the comparisons
+--                                        taken and how many; nothing where it has no traffic. Worked out at the
+--                                        call from the same lines, so nothing is held for it. Given a table
+--                                        `taken`, puts in taken[1..pairs] the numbers of those lines (Traders.Line)
+--   TraderTable.Compares(trader, i)      true where the trader's line i compares its whole read with the whole
+--                                        read before it (below), so what went between them went from the store
 --   TraderTable.Busy(trader) -> true or false   whether its traffic is at or above the busy line: the lowest
 --                                        traffic of the busiest third of the traders that have one (the old
 --                                        add-on's rule); false with no figure, and for every trader while fewer
@@ -26,7 +32,8 @@
 --                                        them watched in the last 72 hours, the player's guilds (1 at the least)
 --   TraderTable.At(now)                  sets the hour the clock figures are for (the hours under watch, `watched`
 --                                        and `recent`): the hour `now` falls in, read at its end. Makes the table
---                                        where a world was opened since
+--                                        where a world was opened since, or where the trader week of `now` began
+--                                        at another time than the one the table was made for (Stands.Began)
 --   TraderTable.Watch(trader)            works out that trader's hours under watch for the hour set, where they
 --                                        are of another hour
 --   TraderTable.Make(now)                makes every figure anew from the facts; moves the hour on where `now`
@@ -42,16 +49,37 @@
 --                                        before that is stale whatever its traders
 --
 -- How each figure is made (the old add-on's two traffic figures, rule digest 2.5, without their clock):
---   turn      over the trader's newest lines, five at the most, that stand on a whole read before them and had
---             listings: (went + new) / 2 over (before x window hours / 24), held at 0.3 a day
---   traffic   over its newest five lines with listings: 24 x likely sold / (window hours x share), the hours
---             never under 12; share is 1, or min(1, before / (stayed + new)) where no whole read stood before
+--   A line compares a whole read with the read before it. It compares two whole reads (Compares) where its flags
+--   lack OLD_PARTIAL; or where they have it and an older line is kept, since lines are written only at whole reads,
+--   so a whole read stood before it and partial reads between only added listings, proving nothing gone; or, for
+--   the oldest line kept with the flag, where the listings known before held COVER of those the whole read found.
+--   That oldest line is a trader's first whole read after stopped ones (it compares the stopped reads' few pages:
+--   Harbingers of Light, 300 of 5520) or its second with stopped ones between, and the saved line does not say
+--   which: a store's own size moves by a few hundredths over hours, a stopped read's pages are a part of it
+--   turn      over the newest five lines that compare two whole reads with no partial read between them (flags
+--             without OLD_PARTIAL) and had listings: (went + new) / 2 over (before x window hours / 24), held at
+--             0.3 a day. A partial read's finds were not watched the whole window, so they would swell `before`
+--   traffic   over the newest five lines that compare two whole reads (Compares), had listings and span LEAST_H
+--             hours or more: 24 x likely sold / their window hours. Partial reads between count: what they added
+--             and went before the whole read went in the window. A line's window is its hours rounded up, so one
+--             of 1 can be minutes (Harbingers of Light's, 4 minutes); from LEAST_H (3, a watch of more than 2
+--             hours) the rounding puts the rate under by a third at the most, less as the watch grows. Nothing
+--             sold over such lines is a true zero. No correction is made for the sales never seen (a listing put
+--             up and sold between two reads): the one estimate the console's log sets against a guild's own
+--             rate from a pair of whole reads (hours inferred) read over that rate, not under
+--   Both, and so the rank, the busy line and every figure made from them, take only the lines of this trader
+--   week: a line whose read before it began (its time less its window) at or after the week's beginning
+--   (Stands.Began), both reads made where the guild stood this week. Each week the guilds bid for the stalls, so
+--   a line astride the change, or of a week before, may speak of another stall; it is kept (Traders) and not used
+--   here (James: "We want to keep all the data but not use it in the places where we don't know if it
+--   applies"). With no week ever noted (no Smart Trader) no change is known, and every line is taken
 --   rank      the traders with a traffic at or under its own, as a share of the traders with one, rounded up
 --             to a twentieth: a trader that passes another, or a new trader among them, then moves the rank of
 --             the few that cross a twentieth and not of every trader between
 --   district  the number of the first trader whose place text is the same, where two or more share it; else 0
 --   watch3    over its lines, the hours of [at - window, at] inside the last 72, x share, each hour weighed
---             e^(-hours ago / 48)
+--             e^(-hours ago / 48); share is 1, or min(1, before / (stayed + new)) on a line with a partial read
+--             before it
 --   watch28   the same hours inside the last 28 days, unweighed
 -- The clock figures are worked out for the end of the hour set, so they stand for an hour and a derivation in
 -- that hour gives the same figures whenever it runs.
@@ -64,13 +92,15 @@ local Saved = GM.Saved
 local Sales = GM.Sales
 local Traders = GM.Traders
 local Reads = GM.Reads
+local Stands = GM.Stands
 
 local TraderTable = {}
 
 local TAKEN = 5               -- the newest lines a turnover or a traffic is made from
 local TURN_MOST = 0.3         -- a turnover is held at this a day
 local TURN_MID = 0.08         -- the median turnover where no trader has one
-local LEAST_H = 12            -- a traffic is never read over fewer hours
+local LEAST_H = 3             -- a line's window, in hours rounded up, that a traffic takes: a watch of over 2 hours
+local COVER = 0.9             -- the share of the store the oldest flagged line must have known to compare whole reads
 local TAU_H, HORIZON_H, FLAT_H = 48, 72, 28 * 24
 local UNKNOWN_RANK = 0.5
 local RANK_STEPS = 20         -- a rank is a whole number of these parts
@@ -86,6 +116,7 @@ local turnMid, watched, recent, ownGuilds = TURN_MID, 0, 0, 1
 local version, sharedVersion = 0, 0
 local hour = nil              -- the hour the clock figures are for
 local made = false
+local began = nil             -- when the trader week the figures are of began (Stands.Began); nil: none known
 local byPlace, sorted, ranges = {}, {}, {}
 local newPlace, newRank = {}, {}
 
@@ -126,8 +157,8 @@ function TraderTable.Own(guildId, isOwn)
   named[guildId] = isOwn and true or nil
 end
 
--- The share of a line's window that counts: all of it, or what the known listings were of those it showed where
--- no whole read stood before it.
+-- The share of a line's window under watch: all of it, or what the known listings were of those it showed where
+-- a partial read stood before it.
 local function Share(flags, before, stayed, new)
   if flags % 2 >= OLD_PARTIAL and stayed + new > 0 and before < stayed + new then
     return before / (stayed + new)
@@ -135,23 +166,43 @@ local function Share(flags, before, stayed, new)
   return 1
 end
 
--- A trader's turnover and traffic from its newest lines; nil for one it has no line for.
-local function OfLines(trader, n)
-  local movedSum, exposure, taken = 0, 0, 0
-  local sold, hours, read = 0, 0, 0
+-- Whether line i of a trader's n compares its whole read with a whole read before it (the header says how).
+local function FromWhole(i, n, flags, before, stayed, new)
+  return flags % 2 < OLD_PARTIAL or i < n or before >= COVER * (stayed + new)
+end
+
+function TraderTable.Compares(trader, i)
+  local n = Traders.Lines(trader)
+  if i < 1 or i > n then
+    return false
+  end
+  local _, _, before, stayed, _, _, new, flags = Traders.Line(trader, i)
+  return FromWhole(i, n, flags, before, stayed, new)
+end
+
+-- A trader's turnover and traffic from its newest lines of this trader week (the header says which each takes),
+-- and the hours and lines the traffic rests on; nil for a figure it has no such line for.
+-- A line's window is whole hours rounded up, so its time less its window is at or before the read before it.
+local function OfLines(trader, n, taken)
+  local movedSum, exposure, turns = 0, 0, 0
+  local sold, hours, pairs = 0, 0, 0
   for i = 1, n do
-    local _, window, before, stayed, went, _, new, flags, likely = Traders.Line(trader, i)
-    if before > 0 then
-      if read < TAKEN then
-        read = read + 1
-        sold, hours = sold + likely, hours + window * Share(flags, before, stayed, new)
-      end
-      if taken < TAKEN and flags % 2 < OLD_PARTIAL then
-        taken = taken + 1
-        movedSum, exposure = movedSum + (went + new) / 2, exposure + before * window / 24
+    local at, window, before, stayed, went, _, new, flags, likely = Traders.Line(trader, i)
+    if began and at - window * 3600 < began then
+      break
+    end
+    if before > 0 and flags % 2 < OLD_PARTIAL and turns < TAKEN then
+      turns = turns + 1
+      movedSum, exposure = movedSum + (went + new) / 2, exposure + before * window / 24
+    end
+    if before > 0 and window >= LEAST_H and pairs < TAKEN and FromWhole(i, n, flags, before, stayed, new) then
+      pairs = pairs + 1
+      sold, hours = sold + likely, hours + window
+      if taken then
+        taken[pairs] = i
       end
     end
-    if read >= TAKEN and taken >= TAKEN then
+    if turns >= TAKEN and pairs >= TAKEN then
       break
     end
   end
@@ -160,10 +211,18 @@ local function OfLines(trader, n)
     turnOf = movedSum / exposure
     turnOf = turnOf < TURN_MOST and turnOf or TURN_MOST
   end
-  if read > 0 then
-    trafficOf = 24 * sold / (hours > LEAST_H and hours or LEAST_H)
+  if pairs > 0 then
+    trafficOf = 24 * sold / hours
   end
-  return turnOf, trafficOf
+  return turnOf, trafficOf, hours, pairs
+end
+
+function TraderTable.Basis(trader, taken)
+  if not traffic[trader] then
+    return nil
+  end
+  local _, _, hours, pairs = OfLines(trader, Traders.Lines(trader), taken)
+  return hours, pairs
 end
 
 -- Counts the traders of other guilds with a line in the 28 days and in the 72 hours before the hour set, and
@@ -263,6 +322,7 @@ end
 
 function TraderTable.Make(now)
   made = true
+  began = Stands.Began(now)
   if not hour or floor(now / 3600) > hour then
     SetHour(now)
   end
@@ -303,7 +363,7 @@ function TraderTable.Make(now)
 end
 
 function TraderTable.At(now)
-  if not made then
+  if not made or Stands.Began(now) ~= began then
     TraderTable.Make(now)
   end
   if SetHour(now) then
@@ -369,7 +429,7 @@ end, function()
     rank[t], turn[t], place[t], watch3[t], watch28[t], own[t] = nil, nil, nil, nil, nil, nil
     traffic[t], newest[t], lines[t], moved[t], watchHour[t] = nil, nil, nil, nil, nil
   end
-  count, made, hour = 0, false, nil
+  count, made, hour, began = 0, false, nil, nil
   turnMid, watched, recent, ownGuilds = TURN_MID, 0, 0, 1
   version = version + 1
   sharedVersion = version

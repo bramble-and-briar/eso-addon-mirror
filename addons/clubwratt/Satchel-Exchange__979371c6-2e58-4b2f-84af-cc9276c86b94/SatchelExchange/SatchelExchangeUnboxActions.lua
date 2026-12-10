@@ -62,9 +62,9 @@
 -- handler performs Take All (LootAll) for any loot window that appears within
 -- a short window after our UseItem. The window is time-based rather than tied
 -- to the use because the container can vanish from the bag before the loot
--- window opens. A loot window that Take All cannot empty (bag full, a unique
--- item already held, a currency at its cap) is closed and its container left
--- alone.
+-- window opens. A loot window that Take All cannot empty (a unique item
+-- already held, a currency at its cap) is closed and its container left
+-- alone; one left open by a full bag stops the run (below).
 --
 -- Contents can land in slots of their own beside a stack the bag already
 -- holds, so the unboxer stacks the backpack (the game's Stack All, StackBag)
@@ -75,9 +75,9 @@
 --           stays open a quarter second past its last opening first, so
 --           contents that trail their container are stacked too.
 --   full    the backpack has no free slot and a container is next (before
---           its UseItem), or a loot window is stuck on a full bag. Merging
---           stacks may free the room the contents need, so the run goes on
---           instead of stopping.
+--           its UseItem), or the contents of the one just used did not fit.
+--           Merging stacks may free the room the contents need, so the run
+--           goes on instead of stopping.
 --
 -- Rule 2 covers it: the Stack All is the one request in flight until the bag
 -- holds no split stack, because it can merge the very containers that are
@@ -85,6 +85,23 @@
 -- merge. It only pours a stack into another of the same item, so it never
 -- puts a different item in a queued slot. A Stack All the game does not
 -- carry out is waited on once, then stacking is off for the rest of the run.
+--
+-- A full backpack stops the run: the queue is cleared, the containers left
+-- stay boxed, and an alert says so. "Full" is read at two moments, each after
+-- the Stack All above has had its chance (stacking off, nothing split or a
+-- Stack All not carried out all mean no chance):
+--
+--   before a send   the backpack has no free slot. Lazy Writ Crafter holds
+--                   its opener back on the same test. A geode is sent all
+--                   the same: its contents are currency and take no slot.
+--   after a send    the game reports the contents did not fit, with
+--                   EVENT_LOOT_ITEM_FAILED (an inventory-full reason; Take
+--                   All on a loot window raises it) or EVENT_INVENTORY_IS_FULL,
+--                   while the use is in flight; or the loot window is still
+--                   open 2s after Take All on a bag with no free slot. The
+--                   loot window is closed; the container keeps what is left.
+--
+-- A later arrival or Open Containers starts a new run, judged afresh.
 --
 -- Every stage logs a "+Nms" timestamp (ms since the run started) for field
 -- diagnosis (visible when LibConsoleLogger is installed; logging is optional
@@ -380,6 +397,7 @@ local function AttemptUse(slotIndex, now)
         sentAtMs = now,
         sends = sends,
         lootAllAtMs = nil,
+        bagFull = false,
     }
     unbox.lootWatchUntilMs = now + LOOT_WATCH_WINDOW_MS
     unbox.itemBlockSinceMs = 0
@@ -408,6 +426,20 @@ local function AttemptStack(now, reason)
     StackBag(BAG_BACKPACK)
     unbox.stackSentAtMs = now
     return true
+end
+
+---The backpack has no room for what the run would open and nothing to merge:
+---send a Stack All, or end the run with the queued containers left boxed.
+---@param now integer
+---@param reason string What showed the bag full, for the log
+local function StackOrStop(now, reason)
+    if AttemptStack(now, reason) then
+        return
+    end
+    Log(string.format("Unbox +%dms: %s, nothing to stack: backpack full; stopping (%d free slots)",
+        Elapsed(now), reason, GetNumBagFreeSlots(BAG_BACKPACK)))
+    ClearQueue()
+    Alert("Backpack full: stopped opening containers")
 end
 
 ---Settle the Stack All in flight: the bag holds no split stack any more, or
@@ -445,22 +477,30 @@ local function SettleInFlight(now)
         or GetItemId(BAG_BACKPACK, slotIndex) ~= inFlight.itemId
 
     if IsLooting() then
-        -- Take All is still landing -- or left something it cannot take.
-        if not inFlight.lootAllAtMs or now - inFlight.lootAllAtMs < LOOT_STUCK_MS then
+        -- Take All is still landing -- or left something it cannot take, which
+        -- the game's inventory-full report says at once and the wait says late.
+        local stuck = inFlight.lootAllAtMs and now - inFlight.lootAllAtMs >= LOOT_STUCK_MS
+        if not inFlight.bagFull and not stuck then
             return false
         end
         EndLooting()
         unbox.inFlight = nil
-        if IsBackpackFull() then
+        if inFlight.bagFull or IsBackpackFull() then
             -- Merging stacks may free the room the rest of the contents need:
             -- the container stays queued and is opened again once it lands.
-            if not AttemptStack(now, "backpack full, contents left in the loot window") then
-                Log(string.format("Unbox +%dms: backpack full; stopping", Elapsed(now)))
-                ClearQueue()
-            end
+            StackOrStop(now, "contents left in the loot window")
         elseif not opened then
             Skip(inFlight, "its contents could not all be taken", now)
         end
+        ResetBackoff()
+        return true
+    end
+
+    if not opened and inFlight.bagFull then
+        -- No loot window and the container is as it was: the game refused
+        -- the use for lack of room. It stays queued for after a Stack All.
+        unbox.inFlight = nil
+        StackOrStop(now, "the game reported the backpack full")
         ResetBackoff()
         return true
     end
@@ -583,8 +623,8 @@ end
 
 ---The single per-frame driver: settles the request in flight (a use or a
 ---Stack All), waits for a bought satchel, picks the next container, stacks a
----full bag, and sends with backoff; with the queue empty it lets the last
----contents land, stacks the bag, then ends the run.
+---full bag or stops on it, and sends with backoff; with the queue empty it
+---lets the last contents land, stacks the bag, then ends the run.
 local function Loop()
     local unbox = GetUnbox()
     if not unbox.active then
@@ -622,7 +662,8 @@ local function Loop()
     end
 
     -- A full bag cannot take the container's contents; merging stacks may free the room.
-    if IsBackpackFull() and AttemptStack(now, "backpack full") then
+    if IsBackpackFull() and BagUtils.ContentsNeedRoom(slotIndex) then
+        StackOrStop(now, "no free slot")
         return
     end
 
@@ -766,6 +807,27 @@ local function OnLootUpdated()
     LootAll(false)
 end
 
+---The game reports the backpack cannot take something. With a use in flight
+---that is taken to be the container's contents; the loop settles it.
+local function OnInventoryFull()
+    local unbox = GetUnbox()
+    local inFlight = unbox.inFlight
+    if not inFlight or inFlight.bagFull then
+        return
+    end
+    inFlight.bagFull = true
+    Log(string.format("Unbox +%dms: the game reported the backpack full (slot %d in flight, %d free slots)",
+        Elapsed(GetGameTimeMilliseconds()), inFlight.slotIndex, GetNumBagFreeSlots(BAG_BACKPACK)))
+end
+
+---Loot could not be taken; only the inventory-full reasons concern the run (a
+---unique item already held is the stuck loot window's business).
+local function OnLootItemFailed(_eventId, reason)
+    if reason == LOOT_ITEM_RESULT_INVENTORY_FULL or reason == LOOT_ITEM_RESULT_INVENTORY_FULL_LOOT_ALL then
+        OnInventoryFull()
+    end
+end
+
 ---The HUD is (coming) back: whatever was waiting on a menu can go next frame.
 local function OnHudStateChange(_oldState, newState)
     if newState == SCENE_SHOWING or newState == SCENE_SHOWN then
@@ -786,6 +848,8 @@ function SatchelExchangeUnboxActions.InitializePersistentHandlers()
     EVENT_MANAGER:RegisterForEvent(PERSISTENT_NAMESPACE, EVENT_CLOSE_STORE, OnInteractionEnded)
     EVENT_MANAGER:RegisterForEvent(PERSISTENT_NAMESPACE, EVENT_LOOT_UPDATED, OnLootUpdated)
     EVENT_MANAGER:RegisterForEvent(PERSISTENT_NAMESPACE, EVENT_PLAYER_COMBAT_STATE, OnCombatState)
+    EVENT_MANAGER:RegisterForEvent(PERSISTENT_NAMESPACE, EVENT_LOOT_ITEM_FAILED, OnLootItemFailed)
+    EVENT_MANAGER:RegisterForEvent(PERSISTENT_NAMESPACE, EVENT_INVENTORY_IS_FULL, OnInventoryFull)
 
     -- New items in the backpack only; the handler never runs for the rest.
     EVENT_MANAGER:RegisterForEvent(PERSISTENT_NAMESPACE, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnSlotUpdated)

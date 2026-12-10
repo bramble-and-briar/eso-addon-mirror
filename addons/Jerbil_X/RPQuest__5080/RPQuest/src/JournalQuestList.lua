@@ -29,6 +29,9 @@ function JournalQuestList:IsValidSectionKey(sectionKey)
 end
 
 function JournalQuestList:SetSelectedQuestId(tab, questId)
+    if tab.selectedQuestId ~= questId then
+        tab._manualSectionKey = nil
+    end
     tab.selectedQuestId = questId
     if Addon.QuestRepository and Addon.QuestRepository.SetLastSelectedQuestId then
         Addon.QuestRepository:SetLastSelectedQuestId(questId)
@@ -57,7 +60,9 @@ end
 
 function JournalQuestList:GetQuestSectionKey(quest)
     if not quest then return nil end
-    if Addon.QuestRepository:IsPreparedQuest(quest) then
+    if quest.isTutorial == true then
+        return "showcase"
+    elseif Addon.QuestRepository:IsPreparedQuest(quest) then
         local lifecycle = Addon.QuestRepository:GetQuestLifecycle(quest)
         return (lifecycle == Addon.Constants.QUEST_LIFECYCLE.DRAFT) and "preparing" or "sent"
     elseif Addon.QuestRepository:IsOfferedQuest(quest) then
@@ -71,6 +76,7 @@ end
 function JournalQuestList:PartitionQuestsBySection(allQuests)
     local lifecycles = Addon.Constants.QUEST_LIFECYCLE
     local buckets = {
+        showcase = {},
         pending = {},
         missions = {},
         completed = {},
@@ -78,7 +84,9 @@ function JournalQuestList:PartitionQuestsBySection(allQuests)
         sent = {},
     }
     for _, q in ipairs(allQuests) do
-        if Addon.QuestRepository:IsPreparedQuest(q) then
+        if q.isTutorial == true then
+            table.insert(buckets.showcase, q)
+        elseif Addon.QuestRepository:IsPreparedQuest(q) then
             local lifecycle = Addon.QuestRepository:GetQuestLifecycle(q)
             if lifecycle == lifecycles.DRAFT then
                 table.insert(buckets.preparing, q)
@@ -98,10 +106,21 @@ end
 
 function JournalQuestList:EnsureExpandedSectionWithQuests(tab, buckets, activeQuest)
     if not tab.collapsedSections then return end
-    local userToggled = tab._userToggledSection
+    local manualKey = tab._manualSectionKey
     tab._userToggledSection = nil
-    if userToggled and self:IsValidSectionKey(userToggled) and tab.collapsedSections[userToggled] == false then
+    if manualKey and self:IsValidSectionKey(manualKey) and tab.collapsedSections[manualKey] == false then
         return
+    end
+
+    if tab.selectedQuestId then
+        local selected = Addon.QuestRepository:GetQuestById(tab.selectedQuestId)
+        local selectedKey = self:GetQuestSectionKey(selected)
+        if selectedKey and buckets[selectedKey] and #buckets[selectedKey] > 0 then
+            if tab.collapsedSections[selectedKey] ~= false then
+                self:ExpandOnlySection(tab, selectedKey)
+            end
+            return
+        end
     end
 
     for _, key in ipairs(QUEST_SECTIONS) do
@@ -111,15 +130,7 @@ function JournalQuestList:EnsureExpandedSectionWithQuests(tab, buckets, activeQu
     end
 
     local targetKey = nil
-    if tab.selectedQuestId then
-        local selected = Addon.QuestRepository:GetQuestById(tab.selectedQuestId)
-        local selectedKey = self:GetQuestSectionKey(selected)
-        if selectedKey and buckets[selectedKey] and #buckets[selectedKey] > 0 then
-            targetKey = selectedKey
-        end
-    end
-
-    if not targetKey and activeQuest then
+    if activeQuest then
         local activeKey = self:GetQuestSectionKey(activeQuest)
         if activeKey and buckets[activeKey] and #buckets[activeKey] > 0 then
             targetKey = activeKey
@@ -128,7 +139,7 @@ function JournalQuestList:EnsureExpandedSectionWithQuests(tab, buckets, activeQu
 
     if not targetKey then
         for _, key in ipairs(QUEST_SECTIONS) do
-            if #buckets[key] > 0 then
+            if key ~= "showcase" and #buckets[key] > 0 then
                 targetKey = key
                 break
             end
@@ -136,25 +147,27 @@ function JournalQuestList:EnsureExpandedSectionWithQuests(tab, buckets, activeQu
     end
 
     if not targetKey then
-        targetKey = "missions"
+        targetKey = "showcase"
     end
 
     self:ExpandOnlySection(tab, targetKey)
 end
 
 function JournalQuestList:RestoreUiState(tab)
+    tab._manualSectionKey = nil
     local uiState = Addon.QuestRepository and Addon.QuestRepository.GetJournalUiState and Addon.QuestRepository:GetJournalUiState() or {}
-    local targetSection = self:IsValidSectionKey(uiState.lastSectionKey) and uiState.lastSectionKey or "missions"
+    local savedQuestId = uiState.lastSelectedQuestId
+    local savedQuest = (savedQuestId and Addon.QuestRepository and Addon.QuestRepository.GetQuestById)
+        and Addon.QuestRepository:GetQuestById(savedQuestId)
+        or nil
+    local targetSection = (savedQuest and self:GetQuestSectionKey(savedQuest))
+        or (self:IsValidSectionKey(uiState.lastSectionKey) and uiState.lastSectionKey)
+        or nil
     tab.collapsedSections = {}
     for _, key in ipairs(QUEST_SECTIONS) do
         tab.collapsedSections[key] = (key ~= targetSection)
     end
-    local savedQuestId = uiState.lastSelectedQuestId
-    if savedQuestId and Addon.QuestRepository and Addon.QuestRepository:GetQuestById(savedQuestId) then
-        tab.selectedQuestId = savedQuestId
-    else
-        tab.selectedQuestId = nil
-    end
+    tab.selectedQuestId = savedQuest and savedQuest.id or nil
 end
 
 local function EnsureShareWorldProfileDialog()
@@ -225,9 +238,9 @@ function JournalQuestList:BuildLeftColumn(tab, panel)
     tab.rowBindings = {}
 
     local listScroll = WINDOW_MANAGER:CreateControlFromVirtual(PANEL_NAME .. "_ListScroll", leftCol, "ZO_ScrollContainer")
-    listScroll:SetDimensions(340, 560)
+    listScroll:SetDimensions(328, 560)
     listScroll:SetAnchor(TOPLEFT, leftCol, TOPLEFT, 0, 42)
-    listScroll:SetAnchor(BOTTOMRIGHT, leftCol, BOTTOMRIGHT, 0, -44)
+    listScroll:SetAnchor(BOTTOMRIGHT, leftCol, BOTTOMRIGHT, -12, -44)
     listScroll:SetHidden(true)
     tab.listScroll = listScroll
 
@@ -250,7 +263,7 @@ function JournalQuestList:BuildLeftColumn(tab, panel)
     chkAutoOpen:SetAnchor(BOTTOMLEFT, leftCol, BOTTOMLEFT, 4, -10)
     local chkLabel = chkAutoOpen.GetNamedChild and chkAutoOpen:GetNamedChild("Label")
     if chkLabel and chkLabel.SetWidth then
-        chkLabel:SetWidth(300)
+        chkLabel:SetWidth(280)
     end
     ZO_CheckButton_SetCheckState(
         chkAutoOpen,
@@ -267,6 +280,7 @@ function JournalQuestList:ToggleSection(tab, sectionKey)
         return
     end
     tab._userToggledSection = sectionKey
+    tab._manualSectionKey = sectionKey
     self:ExpandOnlySection(tab, sectionKey)
     tab:RefreshQuestList()
 end

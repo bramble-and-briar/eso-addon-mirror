@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- Apply only the properties that differ from the current core style so future
 -- ESO defaults are inherited. `removedKeys` preserves deliberate omissions.
 local function KelaOverrideTooltipStyle(styleName, overrides, removedKeys)

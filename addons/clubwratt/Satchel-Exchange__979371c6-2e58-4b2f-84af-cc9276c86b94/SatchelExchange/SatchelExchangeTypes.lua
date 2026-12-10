@@ -50,6 +50,7 @@
 ---@field sentAtMs integer When the request was dispatched (dropped-request detection)
 ---@field sends integer Requests sent for this container so far
 ---@field lootAllAtMs integer|nil When Take All ran on the loot window this use opened
+---@field bagFull boolean The game reported the backpack full while this use was in flight
 
 ---@class SatchelExchangeUnboxState
 ---@field active boolean The loop is registered

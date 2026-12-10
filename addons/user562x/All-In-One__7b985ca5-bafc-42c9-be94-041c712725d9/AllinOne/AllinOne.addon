@@ -1,6 +1,6 @@
 ## Title: |cD65AD6All In One|r
 ## Author: user|cD65AD6562|r
-## Version: 19
+## Version: 20.7
 ## APIVersion: 101048 101049 101050 101051
 ## SavedVariables: AllinOne_SavedVars AllinOne_CharVars AllinOne_AutoConsume AllinOne_VerticalBuffsDebuffs
 ## DependsOn: LibUser562>=33
@@ -67,6 +67,7 @@ QualityOfLife/LuaErrors.lua
 QualityOfLife/AutoConsume/AutoConsume.lua
 QualityOfLife/AutoConsume/BuffIcons.lua
 QualityOfLife/AutoConsume/Settings.lua
+QualityOfLife/AccountSettings.lua
 HUD/QuestTracker.lua
 Group/AutoReadyCheck.lua
 Items/DoNotLearn.lua
@@ -75,6 +76,9 @@ Items/Knowledge.lua
 QualityOfLife/InstantConfirm.lua
 Items/Items.lua
 Games/FlappyAlliance.lua
+Games/AllianceChase.lua
+Games/AllianceLeap.lua
+Games/AllianceStack.lua
+Games/AllianceRun.lua
 Games/Games.lua
-Tools/CopyCharacter.lua
 WhatsNew.lua

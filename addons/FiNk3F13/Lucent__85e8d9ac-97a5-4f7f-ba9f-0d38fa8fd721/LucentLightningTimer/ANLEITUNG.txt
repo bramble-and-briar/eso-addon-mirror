@@ -1,4 +1,4 @@
-Lucent Lightning Timer 0.3.4
+Lucent Lightning Timer 0.4.0
 Autor: FiNk3--F13--
 
 EINSTELLUNGEN UEBER LIBHARVENSADDONSETTINGS
@@ -39,6 +39,37 @@ duerfen die alte Anzeige nicht neu erzeugen. Doppelte Meldungen starten nicht ne
 Overloaded Current (214745) startet keinen Timer. Tod, Porten und Gruppenwechsel
 bereinigen die Markierungen. Die Anzeige ist von den gelieferten Effektdaten abhaengig.
 
+NEU IN 0.4.0 - ERSTER BOSS / LUSTERBEAM
+Die fuer die Flaeche zum Entschaerfen der Add-Schilde markierten Spieler
+bekommen einen Ring mit verbleibender Wirkungszeit ueber dem Kopf.
+214237: Brilliant Lusterbeam, gelber Ring.
+214254: Bleak Lusterbeam, roter Ring.
+Die IDs sind in Code's Combat Alerts 2.7.4, modules/u42.lua, als
+Lusterbeam-Wirkungen bei ACTION_RESULT_EFFECT_GAINED_DURATION auf Spielern referenziert.
+Code's Combat Alerts wird nicht als Abhaengigkeit benoetigt.
+
+Die verbleibende Zeit kommt aus der Effekt-Endzeit oder der vom Kampfereignis
+gemeldeten Dauer. Es wird keine feste Aura-Dauer geraten. Mehrere gleichzeitig
+markierte Spieler haben eigene Timer. Bei Wirkungsverlust, Tod, Porten oder
+Ablauf werden die Anzeigen bereinigt. Bei einer im Bufffenster sichtbaren Aura
+repariert die periodische Pruefung auch eine verpasste Verlustmeldung.
+Wenn ESO die Wirkung ausschliesslich ueber Kampfereignisse meldet, erfolgt die
+Bereinigung ueber deren Verlustmeldung und die urspruengliche Endzeit.
+Daten ohne eindeutig zuordenbaren Gruppenspieler oder ohne Dauer erzeugen
+keinen erfundenen Timer. Die Anzeige bestaetigt nicht, dass die Adds bereits
+entschaerft sind; sie zeigt, wer die relevante Wirkung besitzt.
+
+Im vorhandenen LibHarvens-Menue:
+- Zwillingsbosse: Lusterbeam anzeigen (eigener gespeicherter Schalter).
+- Lusterbeam-Vorschau starten (15 Sekunden, in der Zitadelle).
+Die gemeinsame Groesseneinstellung gilt auch fuer diese Ringe.
+Xoryns Blitz zeigt unveraendert die Tragezeit ab 0; Lusterbeam zeigt die Restzeit.
+Keine neue eigene HUD-/Menue-Seite und kein Eintrag im Haupt-Einstellungsmenue.
+
+Auf PS5 noch nicht im Spiel getestet. Vor Freigabe auf beiden Seiten des
+Zwillingsboss-Kampfs pruefen: Ring am richtigen Spieler, passende Laufzeit,
+Verschwinden beim Wirkungsende und zwei gleichzeitig markierte Spieler.
+Referenz: https://www.esoui.com/downloads/info1855-CodesCombatAlerts.html
 OPTIONALE ALTE CHATBEFEHLE
 /lclight on      Einschalten
 /lclight off     Ausschalten
@@ -56,7 +87,7 @@ Nach Installation des Updates UI neu laden, damit der alte eigene Menue-Eintrag
 nicht mehr in der laufenden Sitzung angezeigt wird.
 
 PRUEFSTATUS
-81 automatisierte Pruefungen bestanden: Timer, eigenstaendiger Kopf-Renderer und
+110 automatisierte Pruefungen bestanden: Timer, eigenstaendiger Kopf-Renderer und
 simulierte ESO-/LibHarvens-API. Geprueft werden unter anderem Uebergaben,
 veraltete Meldungen, Porten, Speichern, Groessenregler, Ein/Aus, Vorschau,
 Standardwerte sowie das Fehlen eigener Menue-Szenen und Hauptmenue-Kategorien.

@@ -1,4 +1,4 @@
-local minimap = GeurtsESOBeastMinimap
+local minimap = GeurtsESOBeast.minimap
 minimap.frame = {}
 local frame = minimap.frame
 local atlas = "/GeurtsESOBeastMinimap/MatrixPanel.dds"

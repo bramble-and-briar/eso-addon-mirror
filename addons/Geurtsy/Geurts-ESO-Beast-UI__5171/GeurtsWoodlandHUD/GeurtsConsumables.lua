@@ -1,9 +1,10 @@
-local hud = GeurtsWoodlandHUD
+local hud = GeurtsESOBeast.hud
 local NAME = "GeurtsWoodlandConsumables"
 local ROWS_PER_PAGE = 7
 local LIST_TOP, ROW_STEP, INSET = 48, 38, 14
 local STATUS_SPACE, PAGE_SPACE = 26, 40
 local picker = {}
+local trace = GeurtsESOBeast.log.For("HUD", "Consumables")
 local categories = {
     food = { itemType = ITEMTYPE_FOOD, title = "Eat", empty = "No food in your inventory" },
     drink = { itemType = ITEMTYPE_DRINK, title = "Drink", empty = "No drinks in your inventory" },
@@ -13,19 +14,34 @@ local function IsInventoryBag(bag)
     return bag == BAG_BACKPACK or (bag == BAG_VENGEANCE and IsCurrentCampaignVengeanceRuleset())
 end
 
+local function CanReadInventory()
+    return IsPlayerActivated() and not SCENE_MANAGER.isLoadingScreenShown
+end
+
 local function SortItems(a, b)
     if a.name ~= b.name then return a.name < b.name end
     if a.bag ~= b.bag then return a.bag < b.bag end
     return a.slot < b.slot
 end
 
+local function SameItemId(a, b)
+    if a and b then return AreId64sEqual(a, b) end
+    return a == b
+end
+
 local function SameStack(a, b)
     return a and b and a.bag == b.bag and a.slot == b.slot and a.link == b.link
+        and SameItemId(a.id, b.id)
+end
+
+local function IsCurrentStack(item)
+    return IsInventoryBag(item.bag) and GetItemLink(item.bag, item.slot) == item.link
+        and SameItemId(item.id, GetItemUniqueId(item.bag, item.slot))
 end
 
 function picker:HideTooltip()
     if not self.tooltipOwner then return end
-    ClearTooltip(ItemTooltip)
+    if ItemTooltip:GetOwner() == self.tooltipOwner then ClearTooltip(ItemTooltip) end
     self.tooltipOwner = nil
 end
 
@@ -37,7 +53,6 @@ function picker:Close()
 end
 
 function picker:ShowPage(page)
-    self:HideTooltip()
     local pages = math.max(1, math.ceil(#self.items / ROWS_PER_PAGE))
     local visibleRows = math.max(1, math.min(#self.items, ROWS_PER_PAGE))
     local statusTop = LIST_TOP + visibleRows * ROW_STEP
@@ -48,6 +63,9 @@ function picker:ShowPage(page)
     local first = (self.page - 1) * ROWS_PER_PAGE
     for index, row in ipairs(self.rows) do
         local item = self.items[first + index]
+        if self.tooltipOwner == row.button and not SameStack(row.item, item) then
+            self:HideTooltip()
+        end
         row.item = item
         row.button:SetHidden(not item)
         if item then
@@ -67,6 +85,7 @@ end
 
 function picker:Refresh()
     if not self.category then return end
+    if not CanReadInventory() then self:Close() return end
     local items = {}
     local function ReadBag(bag)
         for slot in ZO_IterateBagSlots(bag) do
@@ -75,6 +94,7 @@ function picker:Refresh()
                 if count > 0 then
                     items[#items + 1] = {
                         bag = bag, slot = slot, count = count, icon = icon, link = GetItemLink(bag, slot),
+                        id = GetItemUniqueId(bag, slot),
                         name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemName(bag, slot)),
                     }
                 end
@@ -89,6 +109,7 @@ function picker:Refresh()
 end
 
 function picker:Open(kind)
+    if not CanReadInventory() then return end
     local category = categories[kind]
     if self.category == category then
         self:Close()
@@ -100,13 +121,18 @@ function picker:Open(kind)
     self.empty:SetText(category.empty)
     self.status:SetText("")
     self:Refresh()
-    self.control:SetHidden(false)
+    self.control:SetHidden(not self.category)
 end
 
 function picker:UseItem(item)
+    if not self.category or not CanReadInventory() then
+        trace.Event("use-aborted", "reason", "world-transition")
+        self:Close()
+        return
+    end
     local bag, slot = item.bag, item.slot
-    if not IsInventoryBag(bag) or GetItemLink(bag, slot) ~= item.link
-        or GetItemType(bag, slot) ~= self.category.itemType then
+    if not IsCurrentStack(item) or GetItemType(bag, slot) ~= self.category.itemType then
+        trace.Event("use-aborted", "reason", "stack-changed")
         self:Refresh()
         self.status:SetText("Inventory changed. Choose an item again.")
         return
@@ -124,7 +150,10 @@ function picker:UseItem(item)
         self.status:SetText("This item is on cooldown.")
         return
     end
-    if not CallSecureProtected("UseItem", bag, slot) then
+    local category = self.category.title
+    local accepted = CallSecureProtected("UseItem", bag, slot)
+    trace.Event("use-requested", "category", category, "accepted", accepted == true)
+    if not accepted then
         self.status:SetText("ESO couldn't use this item right now.")
         return
     end
@@ -150,7 +179,7 @@ function picker:Initialize(parent, ui)
     background:ClearAnchors()
     background:SetAnchorFill(panel)
     ui.RoundPanel(background)
-    self.title = ui.Label(panel, 260, 32, INSET, 8, 23, colors.gold, nil, true)
+    self.title = ui.Label(panel, 260, 32, INSET, 8, 23, colors.green, nil, true)
     self.status = ui.Label(panel, rowWidth, 24, INSET, statusTop, 15, colors.gold, TEXT_ALIGN_CENTER)
     self.empty = ui.Label(panel, rowWidth, rowHeight, INSET, LIST_TOP, 17, colors.text, TEXT_ALIGN_CENTER)
 
@@ -177,6 +206,7 @@ function picker:Initialize(parent, ui)
             if SameStack(row.item, item) then
                 self:UseItem(item)
             else
+                trace.Event("use-aborted", "reason", "row-changed")
                 self.status:SetText("Inventory changed. Choose an item again.")
             end
         end, { rounded = true })
@@ -186,7 +216,7 @@ function picker:Initialize(parent, ui)
         row.button:SetHandler("OnMouseWheel", Scroll)
         row.button:SetHandler("OnMouseEnter", function(control)
             local item = row.item
-            if not item or GetItemLink(item.bag, item.slot) ~= item.link then return end
+            if not self.category or not item or not CanReadInventory() or not IsCurrentStack(item) then return end
             self:HideTooltip()
             self.tooltipOwner = control
             InitializeTooltip(ItemTooltip, control, LEFT, 6, 0, RIGHT)

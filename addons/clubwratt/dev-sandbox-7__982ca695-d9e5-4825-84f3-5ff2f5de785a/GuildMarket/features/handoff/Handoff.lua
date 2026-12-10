@@ -17,13 +17,18 @@
 --                         cooldown), looking every WAIT_MS, FREE_MS at most; then the next step. Else
 --                         context.verdict = "busy" and the flow goes to context.missed
 --   "handoff: search"     sends the game's own search of the item (capture's Search.Item, which stops a scan
---                         under way: context.scanStopped is then true) and waits for its page, ANSWER_MS at most;
---                         then the next step (context.searched is true). Else context.verdict = "refused",
---                         "no answer" or "given up" (the search was cancelled before it was sent: the player's
---                         Back on the results) and the flow goes to context.missed
+--                         under way: context.scanStopped is then true) and waits for its page, ANSWER_MS at most,
+--                         then for capture's read of that page to be over (its "search read" or "search not
+--                         read", READ_MS at most: context.read says whether it was read); then the next step
+--                         (context.searched is true). Else context.verdict = "refused", "no answer" or "given
+--                         up" (the search was cancelled before it was sent: the player's Back on the results) and
+--                         the flow goes to context.missed. So a flow that searched goes on with no read of its
+--                         page still being written
 -- The verdicts of a page that does not hold the listing: "not on this page" (the search has more pages), "ranged"
--- (a price or level range set at the trader may hide it), "gone" (the item's own search showed all of it: capture
--- writes what went, from the same page), "not shown" (the page is of another search).
+-- (a price or level range set at the trader may hide it), "gone" (the item's own search showed all of it, and
+-- capture read that page: it writes what went, from the same page), "not read" (the item's own search showed all
+-- of it, but capture did not read that page: nothing can be said gone), "not shown" (the page is of another
+-- search).
 --
 -- The flow "handoff", started by the action below or by name with the same context and no `missed`:
 --   capture's "search: keep the Browse filters" (they come back as the flow ends),
@@ -40,11 +45,13 @@
 -- began with no screen up: nothing to return to), "replaced", or the verdict of a miss; the button is given back
 -- however it ends.
 --
+--   Signals, for the trail: "listing found" (the listing sought is on the page in hand: "handoff: look on the
+--   page"), "trader busy" ("handoff: wait for the trader" found it not yet free: an answer awaited or its cooldown)
+--
 --   The action "searchTrader" (button Handoff.BUTTON, "Search Trader"): on a row whose listing stands at the
 --   trader that is open, the screen up inside the trader's scene and no purchase under way. A row is read only
 --   through its view's get(row, name): `what` ("listing" or "item"), `item`, `kind`, `guild`, `stack`, `total`,
 --   `seller`
---   Handoff.Words(name, stack, price)   a listing in words: "Rosin at 450 (200)", "Bed at 12.3K"
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
@@ -58,6 +65,7 @@ local Scan = GM.Scan
 local Search = GM.Search
 local Views = GM.Views
 local Actions = GM.Actions
+local Nav = GM.Nav
 local Shell = GM.Shell
 
 local Handoff = {}
@@ -70,9 +78,13 @@ Handoff.BACK = "Back to Market"
 local WAIT_MS = 100
 local FREE_MS = 15000
 local ANSWER_MS = 20000
+local READ_MS = 10000           -- a page's read is a few frames' work; past this it is taken as not read
 local AWAIT_MS = 600000
 local LOOK_MS = 500
 local PREFIX = "Guild Market: "
+
+Signal.Declare("listing found")
+Signal.Declare("trader busy")
 
 -- The alert of the game's, and the same words in the log.
 local function Tell(text)
@@ -83,20 +95,23 @@ local function Tell(text)
   end
 end
 
-function Handoff.Words(name, stack, price)
+local function Words(name, stack, price)
   local each = Text.Gold(stack > 0 and price / stack or price)
   return tostring(name) .. " at " .. each .. (stack > 1 and (" (" .. Text.Whole(stack) .. ")") or "")
 end
 
--- What the page on show says of a listing it does not hold.
-local function PageVerdict(seek)
+-- What the page on show says of a listing it does not hold: gone only on the page of the item's own search that
+-- came and was read (context.read).
+local function PageVerdict(context)
   local _, kind, plain, _, more = TradingHouse.Search()
-  if kind ~= TradingHouse.ITEM or Items.Find(TradingHouse.Item() or "") ~= seek.item then
+  if kind ~= TradingHouse.ITEM or Items.Find(TradingHouse.Item() or "") ~= context.seek.item then
     return "not shown"
   elseif more then
     return "not on this page"
   elseif not plain then
     return "ranged"
+  elseif not context.read then
+    return "not read"
   end
   return "gone"
 end
@@ -125,8 +140,9 @@ Flow.Step("handoff: look on the page", function(flow, context)
     context.listing = { id = id, price = price, link = link, stack = stack, secondsLeft = secondsLeft, seller = seller,
       quality = quality, name = name }
     context.verdict = nil
+    Signal.Emit("listing found")
   else
-    context.verdict = context.verdict or PageVerdict(seek)
+    context.verdict = context.verdict or PageVerdict(context)
   end
   return Flow.NEXT
 end)
@@ -143,15 +159,17 @@ Flow.Step("handoff: wait for the trader", function(flow, context, signal)
   elseif Clock.Ms() >= context.waitUntil then
     context.verdict = "busy"
     return Flow.To(context.missed)
+  elseif signal == nil then
+    Signal.Emit("trader busy")
   end
   return Flow.Wait(WAIT_MS)
 end)
 
-Flow.Step("handoff: search", function(flow, context, signal, _, why)
+Flow.Step("handoff: search", function(flow, context, signal, first, why, ...)
   if signal == nil then
     local seek = context.seek
     context.scanStopped = context.scanStopped or Scan.Running() ~= nil
-    context.verdict, context.link = nil, Items.Link(seek.item, seek.kind)
+    context.verdict, context.link, context.came, context.read = nil, Items.Link(seek.item, seek.kind), nil, false
     if not Search.Item(context.link) then
       context.verdict = "refused"
       return Flow.To(context.missed)
@@ -159,9 +177,20 @@ Flow.Step("handoff: search", function(flow, context, signal, _, why)
     context.searched = true
     return Flow.Wait(ANSWER_MS, "page came", "search failed")
   end
-  local _, kind = TradingHouse.Search()
+  if context.came then
+    -- (its page came: the next step waits for capture's read of it to be over)
+    if signal == "search read" and select(5, ...) == context.came then
+      context.read = true
+      return Flow.NEXT
+    elseif (signal == "search not read" and first == context.came) or signal == Flow.TIMEOUT then
+      return Flow.NEXT
+    end
+    return Flow.Wait(READ_MS, "search read", "search not read")
+  end
+  local search, kind = TradingHouse.Search()
   if signal == "page came" and kind == TradingHouse.ITEM and TradingHouse.Item() == context.link then
-    return Flow.NEXT
+    context.came = search
+    return Flow.Wait(READ_MS, "search read", "search not read")
   elseif signal == "search failed" then
     context.verdict = why == "timed out" and "no answer" or why
     return Flow.To(context.missed)
@@ -172,23 +201,31 @@ Flow.Step("handoff: search", function(flow, context, signal, _, why)
   return Flow.Wait(ANSWER_MS, "page came", "search failed")
 end)
 
--- The screen back where he left it: the tab and its row, and over it the page he was on where that was another.
+-- The screen back where he left it, on the row he left (his Back to Market: Back returns to the row): a tab's
+-- place opened as the tab, else the tab and over it the page he was on.
 local function StepBack(context)
   local was = context.place
   context.place = nil
-  if not was or not Shell.Home("trader") then
+  if not was then
+    return
+  end
+  if Nav.Place(was.name) and Nav.Place(was.name).tab then
+    Shell.Open(was.name, was.given, { host = "trader", row = was.row })
+    return
+  end
+  if not Shell.Home("trader") then
     return
   end
   local now = Shell.Place()
   if now and now.name ~= was.name then
-    Shell.Open(was.name, was.given)
+    Shell.Open(was.name, was.given, { row = was.row })
   end
 end
 
 Flow.Step("handoff: step aside", function(flow, context)
   local place = Shell.Place()
   if place and place.host then
-    context.place = { name = place.name, given = place.given }
+    context.place = { name = place.name, given = place.given, row = Shell.Row() }
     Shell.Close()
   end
   if Scan.Running() then
@@ -207,7 +244,7 @@ local MISSES = {
 
 Flow.Step("handoff: show the find", function(flow, context)
   local seek = context.seek
-  local words = Handoff.Words(Items.Name(seek.item), seek.stack, seek.price)
+  local words = Words(Items.Name(seek.item), seek.stack, seek.price)
   if context.listing then
     Tell(words .. " from " .. tostring(context.listing.seller) .. " is on the trader's page."
       .. (context.place and " Back to Market returns." or ""))

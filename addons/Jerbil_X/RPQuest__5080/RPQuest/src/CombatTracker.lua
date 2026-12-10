@@ -3,6 +3,7 @@
 -- Ref: docs/adr/0014-areas-por-objetivo-mensajes-eliminacion-y-visibilidad-mapa.md
 -- Ref: docs/adr/0017-objetivos-duelo-jugadores-y-event-duel-finished.md
 -- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
+-- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -14,21 +15,53 @@ local LISTENER_DIED = "RPQuest_CombatTracker_Died"
 local LISTENER_DIED_XP = "RPQuest_CombatTracker_DiedXP"
 local LISTENER_DUEL_FINISHED = "RPQuest_CombatTracker_DuelFinished"
 local LISTENER_JUSTICE_BOUNTY = "RPQuest_Justice_Bounty"
+local LISTENER_SYNERGY = "RPQuest_CombatTracker_Synergy"
 local MAX_RECENT_KILLED_UNITS = 32
+local VAMPIRE_FEED_SYNERGY_WINDOW_SEC = 8
 
-local function IsAllowedKillSource(sourceType)
-    if sourceType == COMBAT_UNIT_TYPE_PLAYER
-        or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET
-        or sourceType == COMBAT_UNIT_TYPE_PLAYER_COMPANION then
-        return true, nil
+local function IsVampireFeedIcon(iconPath)
+    if type(iconPath) ~= "string" or iconPath == "" then
+        return false
     end
-    if sourceType == COMBAT_UNIT_TYPE_GROUP and Addon.CoopTracker then
-        local hasCoop, coopPositions = Addon.CoopTracker:HasInRangeCoopMember()
-        if hasCoop then
-            return true, coopPositions
+    local lower = iconPath:lower()
+    return lower:find("vampire", 1, true) ~= nil and lower:find("feed", 1, true) ~= nil
+end
+
+local function IsBladeOfWoeIcon(iconPath)
+    if type(iconPath) ~= "string" or iconPath == "" then
+        return false
+    end
+    local lower = iconPath:lower()
+    return lower:find("darkbrotherhood", 1, true) ~= nil or lower:find("woe", 1, true) ~= nil
+end
+
+local function HasPendingVampireFeedDialogue(quest)
+    if not quest or quest.completed or quest.failed or type(quest.dialogues) ~= "table" then
+        return false
+    end
+    for _, dlg in ipairs(quest.dialogues) do
+        if type(dlg) == "table" and dlg.vampireAltEnabled == true and dlg.executed ~= true then
+            return true
         end
     end
-    return false, nil
+    return false
+end
+
+local function ResolveKillSourceAndCoopContext(sourceType)
+    local isLocalSource = (sourceType == COMBAT_UNIT_TYPE_PLAYER)
+        or (sourceType == COMBAT_UNIT_TYPE_PLAYER_PET)
+        or (sourceType == COMBAT_UNIT_TYPE_PLAYER_COMPANION)
+    local hasCoop, coopPositions = false, nil
+    if Addon.CoopTracker and (isLocalSource or sourceType == COMBAT_UNIT_TYPE_GROUP) then
+        hasCoop, coopPositions = Addon.CoopTracker:HasInRangeCoopMember()
+    end
+    if isLocalSource then
+        return true, hasCoop, coopPositions
+    end
+    if sourceType == COMBAT_UNIT_TYPE_GROUP and hasCoop then
+        return true, true, coopPositions
+    end
+    return false, false, nil
 end
 
 local function RegisterDeathFilter(listenerName, expectedResult, callback)
@@ -97,10 +130,53 @@ function CombatTracker:UpdateDuelRegistration(activeQuest)
     self._isDuelRegistered = true
 end
 
+function CombatTracker:UpdateSynergyRegistration(activeQuest)
+    local shouldTrack = HasPendingVampireFeedDialogue(activeQuest)
+    if not shouldTrack then
+        if self._isSynergyRegistered then
+            EVENT_MANAGER:UnregisterForEvent(LISTENER_SYNERGY, EVENT_SYNERGY_ABILITY_CHANGED)
+            self._isSynergyRegistered = false
+        end
+        return
+    end
+
+    if self._isSynergyRegistered then return end
+
+    self._synergyHandler = self._synergyHandler or function()
+        self:OnSynergyAbilityChanged()
+    end
+    EVENT_MANAGER:RegisterForEvent(LISTENER_SYNERGY, EVENT_SYNERGY_ABILITY_CHANGED, self._synergyHandler)
+    self._isSynergyRegistered = true
+end
+
+function CombatTracker:OnSynergyAbilityChanged()
+    local hasSynergy, _, iconFilename = GetCurrentSynergyInfo()
+    if not hasSynergy or not IsVampireFeedIcon(iconFilename) then
+        return
+    end
+
+    local _, sIcon, _, _, synergyAbilityId = GetSynergyInfoAtIndex(1)
+    if synergyAbilityId and synergyAbilityId > 0 and (IsVampireFeedIcon(sIcon) or sIcon == iconFilename) then
+        self._knownFeedAbilityIds = self._knownFeedAbilityIds or {}
+        self._knownFeedAbilityIds[synergyAbilityId] = true
+    end
+
+    if DoesUnitExist("reticleover") and not IsUnitPlayer("reticleover") and not IsUnitDead("reticleover") then
+        local npcKey = Addon.QuestRepository:NormalizeName(GetUnitName("reticleover") or ""):lower()
+        if npcKey ~= "" then
+            self._recentFeedSynergy = {
+                npcKey = npcKey,
+                timestamp = GetTimeStamp() or 0,
+            }
+        end
+    end
+end
+
 function CombatTracker:UpdateRegistration()
     local activeQuest = Addon.QuestRepository:GetActiveQuest()
     self:UpdateJusticeRegistration(activeQuest)
     self:UpdateDuelRegistration(activeQuest)
+    self:UpdateSynergyRegistration(activeQuest)
 
     local hasActiveQuest = (activeQuest ~= nil)
     if not hasActiveQuest then
@@ -126,12 +202,15 @@ function CombatTracker:Initialize()
     self._isRegistered = false
     self._isDuelRegistered = false
     self._isJusticeRegistered = false
+    self._isSynergyRegistered = false
+    self._knownFeedAbilityIds = self._knownFeedAbilityIds or {}
+    self._recentFeedSynergy = nil
     self._recentKilledOrder = {}
     self._recentKilledSet = {}
     self._recentKilledCursor = 0
     if not self._repoListenerAdded then
         Addon.QuestRepository:RegisterListener(function(eventType)
-            if eventType ~= "DRAFT_UPDATED" and eventType ~= "DRAFT_TARGET_CAPTURED" and eventType ~= "QUEST_PROGRESS" then
+            if eventType ~= "DRAFT_UPDATED" and eventType ~= "DRAFT_TARGET_CAPTURED" then
                 self:UpdateRegistration()
             end
         end)
@@ -216,10 +295,76 @@ local function AnnounceTargetOutcome(recorded, updatedQuest, justCompleted, fina
     return true
 end
 
+local function IsVampireFeedKill(self, targetName, abilityId)
+    local numAbilityId = tonumber(abilityId) or 0
+    local abilityIcon = (numAbilityId > 0) and GetAbilityIcon(numAbilityId) or ""
+    if numAbilityId > 0 then
+        if (self._knownFeedAbilityIds and self._knownFeedAbilityIds[numAbilityId]) or IsVampireFeedIcon(abilityIcon) then
+            return true
+        end
+        if IsBladeOfWoeIcon(abilityIcon) then
+            return false
+        end
+    end
+
+    local recent = self._recentFeedSynergy
+    if type(recent) == "table" and recent.npcKey and recent.npcKey ~= "" then
+        local targetKey = Addon.QuestRepository:NormalizeName(targetName or ""):lower()
+        local now = GetTimeStamp() or 0
+        if targetKey == recent.npcKey and (now - (recent.timestamp or 0)) <= VAMPIRE_FEED_SYNERGY_WINDOW_SEC then
+            if numAbilityId == 0 or abilityIcon == "" then
+                return true
+            end
+        end
+    end
+
+    return false
+end
+
+local function TryResolveVampireFeedDialogue(self, sourceType, hasCoop, targetName, abilityId)
+    if sourceType ~= COMBAT_UNIT_TYPE_PLAYER and not (sourceType == COMBAT_UNIT_TYPE_GROUP and hasCoop) then
+        return false
+    end
+    if not IsVampireFeedKill(self, targetName, abilityId) then
+        return false
+    end
+
+    local pZone = GetUnitWorldPosition("player") or 0
+    local feedQuest, dialogueIndex = Addon.QuestRepository:FindPendingVampireFeedDialogue(targetName, pZone)
+    if not feedQuest or not dialogueIndex then
+        return false
+    end
+
+    if self._recentFeedSynergy then
+        self._recentFeedSynergy = nil
+    end
+
+    local ok, quest, isCompleted, triggeredDialogue, questFailed, failReason = Addon.QuestRepository:MarkDialogueTriggered(
+        feedQuest.id,
+        dialogueIndex,
+        { viaVampireAlt = true, method = "feed" }
+    )
+    if not ok or not quest then
+        return false
+    end
+
+    if questFailed then
+        Addon.Announcements:AnnounceQuestFailed(quest, nil, failReason)
+    elseif isCompleted then
+        Addon.Announcements:AnnounceQuestCompleted(quest)
+    else
+        Addon.Announcements:AnnounceDialogueProgress(quest, triggeredDialogue)
+    end
+    if not questFailed and triggeredDialogue and Addon.Announcements.AnnounceDialogueVampireFeed then
+        Addon.Announcements:AnnounceDialogueVampireFeed(quest, triggeredDialogue)
+    end
+    return true
+end
+
 function CombatTracker:OnCombatEvent(_eventCode, result, isError, _abilityName, _abilityGraphic,
                                      _abilityActionSlotType, _sourceName, sourceType, targetName,
                                      _targetType, _hitValue, _powerType, _damageType, _log,
-                                     _sourceUnitId, targetUnitId, _abilityId)
+                                     _sourceUnitId, targetUnitId, abilityId)
     if isError then return end
 
     local isDeath = (result == ACTION_RESULT_DIED) or (result == ACTION_RESULT_DIED_XP)
@@ -228,7 +373,7 @@ function CombatTracker:OnCombatEvent(_eventCode, result, isError, _abilityName, 
         return
     end
 
-    local allowedSource, coopPositions = IsAllowedKillSource(sourceType)
+    local allowedSource, hasCoop, coopPositions = ResolveKillSourceAndCoopContext(sourceType)
     if not allowedSource then
         return
     end
@@ -237,8 +382,13 @@ function CombatTracker:OnCombatEvent(_eventCode, result, isError, _abilityName, 
         return
     end
 
+    local resolvedFeed = TryResolveVampireFeedDialogue(self, sourceType, hasCoop, targetName, abilityId)
+
     local activeQuest, matchedTarget = Addon.QuestRepository:FindPendingTarget(targetName, false)
     if not activeQuest or not matchedTarget then
+        if resolvedFeed then
+            self:MarkUnitKilled(targetUnitId)
+        end
         return
     end
 
@@ -246,7 +396,7 @@ function CombatTracker:OnCombatEvent(_eventCode, result, isError, _abilityName, 
     local recorded, updatedQuest, justCompleted, finalTarget, questFailed, customMsgText = Addon.QuestRepository:RecordTargetEliminated(
         targetName, playerContext, activeQuest, matchedTarget
     )
-    if AnnounceTargetOutcome(recorded, updatedQuest, justCompleted, finalTarget, questFailed, customMsgText) then
+    if AnnounceTargetOutcome(recorded, updatedQuest, justCompleted, finalTarget, questFailed, customMsgText) or resolvedFeed then
         self:MarkUnitKilled(targetUnitId)
     end
 end

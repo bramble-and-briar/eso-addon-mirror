@@ -198,7 +198,10 @@ function A:InitSettings()
 	slider("hpWarn", " %", 5, nil, emberOnly)
 	slider("hpDanger", " %", 5, nil, emberOnly)
 	-- crowd control: both designs (a sound; in the Ember Style she also says it)
-	toggle("cc", refresh)
+	toggle("cc", function()
+		self:CcLayout()
+		refresh()
+	end)
 	local ccItems = {
 		{ name = S.ccSoundNone, data = 0 },
 		{ name = S.ccSound1, data = 1 },
@@ -225,6 +228,28 @@ function A:InitSettings()
 			end
 		end,
 	})
+	-- the crowd-control face, both designs (CcFace.lua): its own switch, not the sound's
+	local function ccLayout()
+		self:CcLayout()
+	end
+	toggle("ccFace", function()
+		ccLayout()
+		refresh()
+	end, tilesOnly)
+	-- the face and its look: the Meru-Sawa Style's; slows: the face's there, Ember's line here
+	local function noFace()
+		return self.sv.style ~= 2 or not self.sv.ccFace
+	end
+	local function noSlows()
+		if self.sv.style == 2 then
+			return not self.sv.ccFace
+		end
+		return not self.sv.cc
+	end
+	toggle("ccSlow", ccLayout, noSlows)
+	slider("ccSize", " %", 10, ccLayout, noFace)
+	slider("ccX", " px", 10, ccLayout, noFace)
+	slider("ccY", " px", 10, ccLayout, noFace)
 	toggle("combatOnly", function()
 		self:WatchUpdateState()
 		self:TilesUpdateState()

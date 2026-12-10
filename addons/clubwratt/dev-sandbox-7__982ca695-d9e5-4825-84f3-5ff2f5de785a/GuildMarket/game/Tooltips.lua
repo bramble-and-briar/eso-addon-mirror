@@ -2,7 +2,9 @@
 -- lays out, and the tooltip beside the screen for the row under the cursor.
 --
 --   Tooltips.Lines(label, fn)   registers a feature's lines: fn(itemLink, add, name) is called for each item
---                               tooltip the game lays out, and add(text) adds one line under the game's own.
+--                               tooltip the game lays out, and add(text, divided) adds one line under the game's
+--                               own; divided true draws the game's divider line above it, and add then returns
+--                               whether it is drawn (false where the game gives no divider's texture).
 --                               name is the title's name as the game handed it, "Rosin (200)" where the tooltip
 --                               is of a stack (the game's SI_TOOLTIP_ITEM_NAME_WITH_QUANTITY), nil where the game
 --                               handed none. Returns
@@ -16,13 +18,25 @@
 --                               lines come with it, through the hook below)
 --   Tooltips.Words(title, text) a title and words there instead
 --   Tooltips.Clear()            nothing there
+--   Tooltips.Rest(label, lay) -> moved, stop   the tooltip beside a cursor, laid only once the cursor rests:
+--                               moved(a, b) as the cursor comes to what a and b name (a row, a header, any two
+--                               values); lay(a, b) is called once it has stood REST_MS on them, and never again
+--                               for the same a and b laid last; stop() calls a wait off and forgets what was laid.
+--                               Laying a game tooltip costs the pool about 0.16 MB that comes back only later
+--                               (skill eso-addon-memory), and a cursor run down a list laid one a row (the 0.1.11
+--                               export: the door "the table's cursor", +12 MB in 20 minutes); this lays one a
+--                               rest. One timer, made once: a move makes nothing. Any screen with a cursor beside
+--                               a tooltip calls it (ui/Page.lua; the trader's results can, from Stock.lua)
 --
 -- How the lines get there: every gamepad item tooltip writes its title through ZO_Tooltip:AddItemTitle. One
 -- SecurePostHook on that method of the class runs after the game's call (Events.Hook, guarded): it first
 -- gathers every feature's lines, a feature that throws losing its own, and only then acquires one section, adds
 -- the lines and hands the section to the tooltip; so a throw never leaves a section acquired and not added. A
 -- tooltip takes its methods from the class when it is first used, so one the game used before the add-on loaded
--- carries no lines until the UI loads again: nothing of the game's is wrapped to reach it.
+-- carries no lines until the UI loads again: nothing of the game's is wrapped to reach it. A divider is drawn as the
+-- game's gamepad tooltips divide their parts: the texture ZO_GAMEPAD_HEADER_DIVIDER_TEXTURE added to the section in
+-- the style "dividerLine" (esoui publicallingames/tooltip/itemtooltips.lua:657, ingame/tooltip/championtooltips.lua:104;
+-- the style common/tooltip/tooltipstyles.lua:1401, the texture common/globals/commontextures.lua:1).
 --
 -- How the item in sight is known: the same hook keeps the link by tooltip, a second one on ZO_Tooltip:ClearLines
 -- (the game clears a tooltip before every layout and as it takes it off) forgets it, and Held asks the game's
@@ -31,10 +45,12 @@ local GM = GuildMarket
 local Guard = GM.Guard
 local Events = GM.Events
 
+local REST_MS = 200             -- the rest that lays a tooltip: under a glance, over a held D-pad's repeat
+
 local Tooltips = {}
 
 local features = {}             -- { label, fn } in the order registered
-local lines, count = {}, 0      -- the lines gathered for the tooltip being laid out
+local lines, divided, count = {}, {}, 0   -- the lines gathered for the tooltip being laid out; a divider above
 
 local TYPES = { "GAMEPAD_LEFT_TOOLTIP", "GAMEPAD_RIGHT_TOOLTIP", "GAMEPAD_QUAD3_TOOLTIP", "GAMEPAD_QUAD1_TOOLTIP",
   "GAMEPAD_QUAD_2_3_TOOLTIP", "GAMEPAD_MOVABLE_TOOLTIP" }
@@ -54,11 +70,18 @@ local function OnClear(tooltip)
   end
 end
 
-local function Add(text)
-  if type(text) == "string" and text ~= "" then
-    count = count + 1
-    lines[count] = text
+local function Divider()
+  local texture = rawget(_G, "ZO_GAMEPAD_HEADER_DIVIDER_TEXTURE")
+  return type(texture) == "string" and texture or nil
+end
+
+local function Add(text, above)
+  if type(text) ~= "string" or text == "" then
+    return false
   end
+  count = count + 1
+  lines[count], divided[count] = text, above == true and Divider() ~= nil
+  return divided[count]
 end
 
 local function OnItemTitle(tooltip, itemLink, name)
@@ -74,9 +97,12 @@ local function OnItemTitle(tooltip, itemLink, name)
   if count == 0 then
     return
   end
-  local style = tooltip:GetStyle("bodyDescription")
+  local style, texture = tooltip:GetStyle("bodyDescription"), Divider()
   local section = tooltip:AcquireSection(tooltip:GetStyle("bodySection"))
   for i = 1, count do
+    if divided[i] then
+      section:AddTexture(texture, tooltip:GetStyle("dividerLine"))
+    end
     section:AddLine(lines[i], style)
     lines[i] = nil
   end
@@ -130,6 +156,27 @@ end
 
 function Tooltips.Clear()
   GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
+end
+
+function Tooltips.Rest(label, lay)
+  local wantA, wantB, laidA, laidB, laid = nil, nil, nil, nil, false
+  local start, stop = Events.Timer(label .. ", rested", function()
+    laidA, laidB, laid = wantA, wantB, true
+    lay(wantA, wantB)
+  end)
+  local function Moved(a, b)
+    wantA, wantB = a, b
+    if laid and a == laidA and b == laidB then
+      stop()
+    else
+      start(REST_MS)
+    end
+  end
+  local function Stop()
+    stop()
+    wantA, wantB, laidA, laidB, laid = nil, nil, nil, nil, false
+  end
+  return Moved, Stop
 end
 
 Events.Hook(ZO_Tooltip, "AddItemTitle", "the add-on's tooltip lines", OnItemTitle)

@@ -301,45 +301,46 @@ end
 
 -- 2026.12.09.01 gap check (Albert): a LibHistoire reset can leave a stretch of bank gold
 -- history the raffle's reader never gets (see Modules/EventLog.lua). Once the raffle's reader
--- has caught up, this reads the game's own saved history (no server requests) of each guild a
--- raffle takes bank deposits in, back to the oldest deposit kept, then the last two days every
--- ten minutes, and adds the deposits it is missing.
-local GAP_CHECK_MS = 10 * 60 * 1000
-local GAP_RECENT_S = 2 * 86400
+-- has caught up, the shared gap check in Core/History.lua (2026.12.10.02) reads the game's own
+-- saved history (no server requests) of each guild a raffle takes bank deposits in, back to the
+-- oldest deposit kept, and hands over the deposits the raffle is missing.
+Raffle.gapId = "raffle"
+Raffle.gapCategories = { GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY }
 
 function Raffle:StartGapCheck()
     if self.gapCheckStarted or not GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY, nil, self.historyReader) then return end
     self.gapCheckStarted = true
     self.gapSkip = {}   -- this session: gold events that aren't deposits, so they aren't looked at again
-    zo_callLater(function() self:GapCheck(GetTimeStamp() - self:KeepFrom()) end, 3000)
-    EVENT_MANAGER:RegisterForUpdate(GT.name .. "_RaffleGapCheck", GAP_CHECK_MS, function() self:GapCheck(GAP_RECENT_S) end)
+    GT.History:GapStart(self)
 end
 
-function Raffle:GapCheck(seconds)
-    seconds = math.min(seconds, GetTimeStamp() - self:KeepFrom())
-    local added, category = 0, GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY
-    for _, guildId in ipairs(U.GetGuildIds()) do
-        if self:WantsHistoryGuild(guildId) then
-            local function Skip(eventId)
-                local key = guildId .. ":" .. tostring(eventId)
-                return self.seen[key] or self.gapSkip[key]
-            end
-            GT.History.ForEachGameEvent(guildId, category, seconds, Skip, function(info)
-                local key = guildId .. ":" .. tostring(info.eventId)
-                -- 2026.12.09.06: only a deposit a raffle that is still selling (or closed, not yet
-                -- drawn) could take. One for no raffle changes nothing; one for a raffle already
-                -- drawn would change its ticket numbers after the draw.
-                local candidates = self:Candidates({ g = guildId, ts = info.timestampS, who = info.displayName })
-                local open = #candidates > 0
-                for _, r in ipairs(candidates) do
-                    if not self:CanConfirm(r) then open = false end
-                end
-                if open then self:OnHistoryEvent(guildId, category, info, false) end
-                if self.seen[key] then added = added + 1 else self.gapSkip[key] = true end
-            end)
-        end
+function Raffle:GapWants(guildId, category)
+    if not self:WantsHistoryGuild(guildId) then return nil end
+    return self:KeepFrom()
+end
+
+function Raffle:GapSkip(guildId, category, eventId)
+    local key = guildId .. ":" .. tostring(eventId)
+    return self.seen[key] or self.gapSkip[key]
+end
+
+function Raffle:GapHandle(guildId, category, info)
+    local key = guildId .. ":" .. tostring(info.eventId)
+    -- 2026.12.09.06: only a deposit a raffle that is still selling (or closed, not yet drawn)
+    -- could take. One for no raffle changes nothing; one for a raffle already drawn would change
+    -- its ticket numbers after the draw.
+    local candidates = self:Candidates({ g = guildId, ts = info.timestampS, who = info.displayName })
+    local open = #candidates > 0
+    for _, r in ipairs(candidates) do
+        if not self:CanConfirm(r) then open = false end
     end
-    if added == 0 then return end
+    if open then self:OnHistoryEvent(guildId, category, info, false) end
+    if self.seen[key] then return true end
+    self.gapSkip[key] = true
+    return false
+end
+
+function Raffle:GapDone(added)
     U.Print("Raffle gap check: %d bank %s LibHistoire skipped %s added from the game's own guild history.", added,
         added == 1 and "deposit" or "deposits", added == 1 and "was" or "were")
     self:Dirty()

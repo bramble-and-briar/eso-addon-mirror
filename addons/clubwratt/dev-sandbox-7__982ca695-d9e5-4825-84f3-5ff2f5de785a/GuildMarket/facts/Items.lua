@@ -29,8 +29,8 @@
 --                                       or is queued to be folded into the item that already is its id's or its
 --                                       name's (returned). An item answered before keeps its answer
 --   Items.Fold(from, into) -> true or false
---                                       queues `from` to be folded into `into`: its kinds, listings, sales, sums
---                                       and goings become `into`'s
+--                                       queues `from` to be folded into `into`: its kinds, listings, sales, sums,
+--                                       goings and the journal's records of it become `into`'s
 --   Items.FoldStep(deadlineMs) -> finished
 --                                       does the queued folds: one stage, or stages until Clock.Ms() reaches the
 --                                       deadline. A stage adds to `into` before it takes from `from`, in one
@@ -41,7 +41,14 @@
 --   Items.FinishFold()                  ends the fold under way, held or not (a read does so before it gathers)
 --   Items.Folding()                     a fold is under way or queued
 --   Items.Count()                       how many items
---   Items.Name(item)                    the name, as a new text
+--   Items.Name(item)                    the name worded for the player (Items.Wording), as a new text
+--   Items.Named(item)                   whether the item's text holds a name: one met only in a guild's history
+--                                       holds none until it is met with one. Makes no garbage
+--   Items.Wording(fn)                   how a kept name is worded for the player: fn(name) -> text. A name is
+--                                       kept as the game gave it (its case, its grammar mark after "^"), which
+--                                       is what a gear name is known by and what a search of names reads; the
+--                                       game's own wording is handed in once, as the add-on loads. With none
+--                                       handed in, a name reads as it is kept
 --   Items.Sort(item)                    PLAIN, GEAR, APART, UNKNOWN or FOLDED (folded, or queued to be)
 --   Items.Into(item)                    the item it was folded into (itself where it was not)
 --   Items.Kinds(item) -> n              how many kinds; the cursor is the module's, good for this step
@@ -80,6 +87,7 @@ local Links = GM.Links
 local Listings = GM.Listings
 local Sales = GM.Sales
 local Goings = GM.Goings
+local Journal = GM.Journal
 local Traders = GM.Traders
 
 local Items = {}
@@ -97,6 +105,7 @@ local QUEUE_TEXT = 180        -- bytes of one text of the queue
 local SHORT = { block = 425 } -- the stores a link is found through have short blocks (Sellers.lua says why)
 
 local world = nil
+local wording = nil             -- how a kept name is worded for the player (Items.Wording)
 local texts, kinds, forms, names, settled = nil, nil, nil, nil, nil
 local held = false
 local buf = {}
@@ -447,7 +456,20 @@ end
 
 function Items.Name(item)
   local text, _, to, _, _, nameFrom = Head(item)
-  return text and sub(text, nameFrom, to) or nil
+  if not text then
+    return nil
+  end
+  local name = sub(text, nameFrom, to)
+  return wording and wording(name) or name
+end
+
+function Items.Named(item)
+  local text, _, to, _, _, nameFrom = Head(item)
+  return text ~= nil and to >= nameFrom
+end
+
+function Items.Wording(fn)
+  wording = fn
 end
 
 function Items.Kinds(item)
@@ -629,7 +651,7 @@ local function MoveRecords(from, into, raise)
     return true
   end
   return Sales.Move(from, into, raise, MOVE_MOST) > 0 or Sales.MoveSums(from, into, raise, MOVE_MOST) > 0
-    or Goings.Move(from, into, raise, MOVE_MOST) > 0
+    or Goings.Move(from, into, raise, MOVE_MOST) > 0 or Journal.Move(from, into, raise, MOVE_MOST) > 0
 end
 
 -- One stage of the folds: begins the next one queued by moving its kinds, or moves the next records of the one

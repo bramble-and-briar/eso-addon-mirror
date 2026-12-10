@@ -1,5 +1,5 @@
 -- Housekeeping (capture/Upkeep.lua): the background jobs that keep the saved tree in order. Each is a job of rank
--- BACKGROUND with a label, so the bar names it while it runs:
+-- BACKGROUND under the name below, with no label: it is nothing the player waits on, so the bar stays clear of it:
 --
 --   "Merging saved data"    steps the stores' merges (facts/Upkeep.Merges) while a store of Saved.Stores() has
 --                           Upkeep.MERGE_AT records waiting, or a merge is under way
@@ -71,11 +71,11 @@ local function Ended(job)
   end
 end
 
-local function Start(label, step)
+local function Start(name, step)
   if not Room.For(ROOM_MB) then
     return nil
   end
-  return Work.Add({ name = label, label = label, rank = Work.BACKGROUND, step = step, done = Ended })
+  return Work.Add({ name = name, rank = Work.BACKGROUND, step = step, done = Ended })
 end
 
 function Housekeeping.Look()

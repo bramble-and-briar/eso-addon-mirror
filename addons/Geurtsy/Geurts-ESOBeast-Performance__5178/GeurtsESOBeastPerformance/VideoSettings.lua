@@ -358,4 +358,6 @@ for _, setting in ipairs({ "GRAPHICS_SETTING_GRAPHICS_MODE_PS5", "GRAPHICS_SETTI
         consoleModeValues)
 end
 
-GeurtsESOBeastPerformanceDescriptions = descriptions
+GeurtsESOBeast = GeurtsESOBeast or {}
+local beast = GeurtsESOBeast
+beast.performance = {descriptions = descriptions}

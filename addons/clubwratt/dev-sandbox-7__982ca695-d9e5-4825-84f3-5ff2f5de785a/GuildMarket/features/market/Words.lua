@@ -18,39 +18,33 @@
 --   Words.Percent(percent, deal, price, plain)  "31%", in the deal colour on a deal; "" with no price
 --   Words.Sells(tier, plain)   the tier's word, in the deal colour at a day or faster
 --   Words.Seen(at, now)        how long since it was seen: green inside half an hour, grey over a day
+--   Words.GONE                 a Buy List entry's Seen where the facts no longer hold its listing standing
 --   Words.FILTERS              the view's filters, as Views.Declare takes them
---   Words.BuyList(count)       the Buy List tick's label
+--   Words.BuyListCount(count)  the Buy List tick's count, drawn after its label: "Buy List (3)"
 --   Words.SeenWithin(id)       a Seen option's span in seconds; nil for any time
---   Words.Category(id)         a category option's name in the engine's list; nil for all
+--   Words.Kept(value, into)    the engine's names of the categories a value of the categories set keeps in, put in
+--                              `into` (emptied first, filled in place); how many. 0 where none is left out
 --   Words.On(filters)          the filters that are on, as the empty texts name them
 --   Words.READING, NO_SCAN, FAILED, EMPTY_LIST; Words.NoRoom(poolMb); Words.NoMatch(words, on, named)
 --                              the texts of a table with no row. named is how many items the words alone find
 --                              (nil: not counted)
 --
--- Colours are constants of the add-on, written as markup in the cell's text: the deal colour and the grey are the
--- old add-on's; green, blue and purple are its accents, which are the game's colours for fine, superior and epic
--- items. White is the label's own colour: no markup.
+-- Every colour is chosen by Colours, the one rule of an item row's look on every page.
 local GM = GuildMarket
 local Text = GM.Text
+local Colours = GM.Colours
+local LeftOut = GM.Filters.LeftOut
 
 local Words = {}
 
-local GOLD, DIM, GREEN, BLUE, PURPLE = "|cFFD640", "|c999999", "|c2EC40D", "|c3B91FF", "|cA12EF7"
-local QUALITY = { [0] = "|cC3C3C3", "|cFFFFFF", GREEN, BLUE, PURPLE, "|cEECA2A", "|cFFAA00" }
-local STAR = "|cFFD24A*|r "
 local TIERS = { [0] = "", "month", "2 wk", "week", "day", "hours", "minutes" }
 local DAY_TIER = 4
 local HIGHEST_RANK = 1160
-local FRESH, OLD = 30 * 60, 24 * 3600
 
 Words.HEADERS = {
   name = "Item", conf = "|t32:32:EsoUI/Art/Miscellaneous/check_icon_32.dds:inheritcolor|t", count = "Listings",
   age = "Age", price = "Price", profit = "Profit", percent = "%", sells = "Sells", seen = "Seen",
 }
-
-local function Paint(colour, text)
-  return colour .. text .. "|r"
-end
 
 function Words.Level(rank)
   if not rank or rank <= 0 or rank >= HIGHEST_RANK then
@@ -66,26 +60,15 @@ function Words.Name(name, level, quality, starred)
   if level ~= "" then
     text = text .. " (" .. level .. ")"
   end
-  local colour = QUALITY[quality]
-  if colour then
-    text = Paint(colour, text)
-  end
-  return starred and STAR .. text or text
+  text = Colours.Quality(text, quality)
+  return starred and Colours.Starred(text) or text
 end
 
 function Words.Conf(price, conf)
   if price <= 0 then
-    return Paint(DIM, "-")
+    return Colours.Dim("-")
   end
-  local text = Text.Whole(conf)
-  if conf >= 90 then
-    return Paint(PURPLE, text)
-  elseif conf >= 70 then
-    return Paint(BLUE, text)
-  elseif conf >= 40 then
-    return Paint(GREEN, text)
-  end
-  return text
+  return Colours.Conf(Text.Whole(conf), conf)
 end
 
 function Words.Count(n)
@@ -99,17 +82,13 @@ function Words.Age(put, now)
   return Text.Span(now - put)
 end
 
+Words.GONE = "Gone"
+
 function Words.Seen(at, now)
   if at <= 0 then
     return ""
   end
-  local text = Text.Span(now - at)
-  if now - at <= FRESH then
-    return Paint(GREEN, text)
-  elseif now - at > OLD then
-    return Paint(DIM, text)
-  end
-  return text
+  return Colours.Seen(Text.Span(now - at), now - at)
 end
 
 function Words.Price(each, stack, price)
@@ -129,34 +108,25 @@ function Words.Profit(total, margin, price, plain)
     return cost
   end
   local signed = Text.SignedGold(margin)
-  local first = string.sub(signed, 1, 1)
-  if plain then
-    return cost .. " " .. signed
-  elseif first == "+" then
-    return cost .. " " .. Paint(GOLD, signed)
-  elseif first == "-" then
-    return cost .. " " .. Paint(DIM, signed)
-  end
-  return cost .. " " .. signed
+  return cost .. " " .. (plain and signed or Colours.Signed(signed))
 end
 
 function Words.Percent(percent, deal, price, plain)
   if price <= 0 then
     return ""
   end
-  local text = Text.Percent(percent)
-  return deal == 1 and not plain and Paint(GOLD, text) or text
+  return Colours.Deal(Text.Percent(percent), deal == 1 and not plain)
 end
 
 function Words.Sells(tier, plain)
-  local word = TIERS[tier] or ""
-  return tier >= DAY_TIER and not plain and Paint(GOLD, word) or word
+  return Colours.Deal(TIERS[tier] or "", tier >= DAY_TIER and not plain)
 end
 
 -- ---------------------------------------------------------------- the filters
 
+-- The categories, each by the engine's name (Figures.CATEGORIES); the set's value names those left out.
 local CATEGORIES = {
-  { id = "all", label = "All Categories" }, { id = "furnishing", label = "Furnishings" },
+  { id = "furnishing", label = "Furnishings" },
   { id = "recipe", label = "Recipes & Plans" }, { id = "motif", label = "Motifs" },
   { id = "gear", label = "Craftable Gear" }, { id = "setgear", label = "Bindable Gear" },
   { id = "companion", label = "Companion Gear" }, { id = "material", label = "Craft Bag" },
@@ -177,8 +147,8 @@ Words.FILTERS = {
   { id = "deals", kind = "tick", label = "Deals", default = true },
   { id = "fast", kind = "tick", label = "Fast Sellers", default = false },
   { id = "scalp", kind = "tick", label = "Scalp Candidates", default = false },
-  { id = "buyList", kind = "tick", label = "Buy List (0)", default = false },
-  { id = "category", kind = "choice", label = "Category", default = "all", options = CATEGORIES },
+  { id = "buyList", kind = "tick", label = "Buy List", default = false },
+  { id = "categories", kind = "set", label = "Category", options = CATEGORIES },
   { id = "seen", kind = "choice", label = "Seen", default = "any", options = SEEN },
   { id = "words", kind = "words", label = "Search" },
 }
@@ -192,8 +162,8 @@ local function Option(list, id)
   return nil
 end
 
-function Words.BuyList(count)
-  return "Buy List (" .. Text.Count(count) .. ")"
+function Words.BuyListCount(count)
+  return Text.Count(count)
 end
 
 function Words.SeenWithin(id)
@@ -201,8 +171,19 @@ function Words.SeenWithin(id)
   return option and option.seconds or nil
 end
 
-function Words.Category(id)
-  return id ~= "all" and Option(CATEGORIES, id) and id or nil
+function Words.Kept(value, into)
+  for i = #into, 1, -1 do
+    into[i] = nil
+  end
+  if value == nil or value == "" then
+    return 0
+  end
+  for i = 1, #CATEGORIES do
+    if not LeftOut(value, CATEGORIES[i].id) then
+      into[#into + 1] = CATEGORIES[i].id
+    end
+  end
+  return #into
 end
 
 function Words.On(filters)
@@ -213,9 +194,14 @@ function Words.On(filters)
     end
   end
   local said = ticks
-  local category = Words.Category(filters.category) and Option(CATEGORIES, filters.category).label or nil
-  if category then
-    said = said .. (said ~= "" and ", " or "") .. category
+  local out = ""
+  for i = 1, #CATEGORIES do
+    if filters.categories and filters.categories ~= "" and LeftOut(filters.categories, CATEGORIES[i].id) then
+      out = out .. (out ~= "" and " + " or "") .. CATEGORIES[i].label
+    end
+  end
+  if out ~= "" then
+    said = said .. (said ~= "" and ", " or "") .. "without " .. out
   end
   local seen = Option(SEEN, filters.seen)
   if seen and seen.said then

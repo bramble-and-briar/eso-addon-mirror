@@ -1,0 +1,46 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/APH0N1C/Permanent-Memento-PC-Console-Gamepad__4116",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "APH0N1C",
+  "canonical_id": "esoui:4116",
+  "category_id": "27",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:4116",
+  "deleted": false,
+  "directories": [
+    "PermMemento"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl4116/",
+  "fingerprint": "79e49dda88d7e06503d4045a4f0897f824afad539491c708339bd9ade14e729f",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw17750.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17751.png",
+    "https://cdn-eso.mmoui.com/preview/pvw14055.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17780.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17779.png",
+    "https://cdn-eso.mmoui.com/preview/pvw14056.png",
+    "https://cdn-eso.mmoui.com/preview/pvw14054.png",
+    "https://cdn-eso.mmoui.com/preview/pvw14053.png",
+    "https://cdn-eso.mmoui.com/preview/pvw14057.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "4116",
+  "source_url": "https://www.esoui.com/downloads/info4116-PermanentMementoPCConsoleGamepad.html",
+  "stats": {
+    "downloads": 4847,
+    "favorites": 10,
+    "monthly_downloads": 133
+  },
+  "title": "Permanent Memento (PC, Console, Gamepad)",
+  "updated_at": 1796754465000,
+  "version": "2026.12.09.01.04"
+}

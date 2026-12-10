@@ -92,6 +92,11 @@ Flow.Step(TURN, function(flow, c, signal, search, page)
   elseif not TradingHouse.AskPage(at + 1) then
     return Flow.End("no answer")
   end
+  if not c.took then
+    -- (however it ends, a page it asked for is taken back unsent, or awaited by nobody: not read, his list kept)
+    c.took = true
+    Flow.Took(flow, TradingHouse.Withdraw, (select(2, TradingHouse.Search())))
+  end
   c.asked = at + 1
   return Flow.Wait(ANSWER_MS, "page came", "search failed")
 end)

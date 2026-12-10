@@ -4,23 +4,34 @@
 -- (Saved.Whole: the last page said no more follow, no page was skipped, the search was unfiltered and never
 -- changed), whose own pages agree (at least one ended, the last saying no more), closes out the known listings
 -- it did not show: one whose time had run out lapsed, the others went and a going is written with how each went.
--- A partial read adds, and proves nothing gone. The player's own listings are no evidence: they are not kept.
+-- A partial read adds, and proves nothing gone. The player's own listings are no evidence: they are not kept among
+-- the standing listings, and each the read shows is handed to the store of his own (facts/Own: Own.Look as the read
+-- begins, Own.Shown, Own.Looked as it is over, whole where it is whole and no search of one item). A listing is his
+-- where its seller's name is his account name by Text.SameAccount, told from the names as the game gives them.
 --
 --   Reads.Begin(guildId, guildName, now, me [, item]) -> true or false
 --                               begins a read of the guild's trader at `now` (false: a read is open). `me` is
---                               the player's account name. With `item`, the read is a search of that one item:
+--                               the player's account name as the game gives it. With `item`, the read is a search of that one item:
 --                               it knows and proves that item's listings only. Ends a fold under way and holds
 --                               the others until the read's end. It reads none of the trader's sellers or items
 --   Reads.Gather(deadlineMs) -> finished
 --                               in steps to the deadline: the trader's seller places, the items it lists (a text
 --                               of its list a step), then the known set (the trader's listings of those items);
 --                               a listing taken before it has ended ends it first
---   Reads.Take(link, quality, name, stack, price, ends, seller) -> true or false
+--   Reads.Take(link, quality, name, stack, price, ends, seller) -> place, or false
 --                               takes one listing a page shows: the item's link, quality and name, the stack,
 --                               the price of the stack, when it ends (seconds), the seller's name. A listing
 --                               known (same item and kind, stack, price and seller, its end within an hour:
---                               the nearest first) stayed and writes nothing; any other is added. False: not
---                               kept (no item link, a stack under 1, a price under 0, the player's own)
+--                               the nearest first) stayed and writes nothing; any other is added. Returns the
+--                               listing's place among what the read knows (a number, one per listing taken, for
+--                               the read's life; Reads.Shown). False: not kept (no item link, a stack under 1, a
+--                               price under 0, the player's own: that is handed to facts/Own)
+--   Reads.Shown(item, kind, stack, price [, seller, ends]) -> place, hour, sellerName
+--                               of the read open, a listing it took (shown on a page of it) and still holds as
+--                               standing, of that item, kind, stack and price (and seller's name, where given):
+--                               its place (as Reads.Take gave it), the hour it ends (Saved.Hours) and its
+--                               seller's name; the one ending nearest `ends` where several are. Nothing where
+--                               no read is open or it took none such
 --   Reads.Page(more)            ends a page: `more` is whether the game said another follows. The page's facts
 --                               are written out and its items told
 --   Reads.End(now, proof [, weigh, near, newest]) -> whole
@@ -42,7 +53,16 @@
 --                               (Saved.Purchase) it is taken out and a going that was bought is written, its
 --                               digit worked out as below. It is never a sale. False: no proof, or no such
 --                               listing is held
---   Reads.Open()                the guild id of the read that is open, or nothing
+--   Reads.Again(guildId, number) -> true or false
+--                               opens again, as the same read, the read of that number of that guild's trader,
+--                               where it is the read that ended last and ended not whole (a scan stopped, to be taken up): what it took and knew stands, and the
+--                               partial read its end kept is let go, so its two goes end as one read, whole or
+--                               not. False where it cannot be: another read began since, it was a search of one
+--                               item, or an item was folded since (the known set names items by number). His own
+--                               listings a read opened again shows are added, never taken as the whole of them
+--   Reads.Open() -> guildId, item   the guild id of the read that is open, and the item where it is a search of
+--                               one; nothing where none is open
+--   Reads.Number()              the number of the read open or ended last among the reads of the UI load
 --   Reads.Default(weigh, near)  the `weigh` and `near` a read's end and a purchase use where their caller hands
 --                               in none (the traders' table names its own as it loads)
 --
@@ -66,11 +86,13 @@ local Clock = GM.Clock
 local Signal = GM.Signal
 local Digits = GM.Digits
 local Saved = GM.Saved
+local Text = GM.Text
 local Listings = GM.Listings
 local Goings = GM.Goings
 local Sellers = GM.Sellers
 local Traders = GM.Traders
 local Items = GM.Items
+local Own = GM.Own
 
 local Reads = {}
 
@@ -85,7 +107,7 @@ Signal.Declare("read ended")
 
 -- The read that is open: `r` holds its plain values, the arrays below what it knows. r.before is how many
 -- listings were known as it began (they are the first of the arrays), r.counted how many of those its line counts.
-local r = { open = false }
+local r = { open = false, kept = false, number = 0 }     -- kept: ended not whole, it may be opened again (Reads.Again)
 -- The known set: for each listing its item, kind, stack, price, end (hours), seller's place and state; `first`
 -- gives an item's first listing here and kNext the next of the same item.
 local kItem, kKind, kStack, kPrice, kHour, kSeller, kState, kNext = {}, {}, {}, {}, {}, {}, {}, {}
@@ -108,8 +130,38 @@ local function Know(item, kind, stack, price, hour, seller, state)
 end
 
 function Reads.Open()
-  return r.open and r.guildId or nil
+  if r.open then
+    return r.guildId, r.scope
+  end
+  return nil
 end
+
+function Reads.Number()
+  return r.number
+end
+
+-- Reads.Began() -> trader, began    the trader number of the read open and when it began; 0, 0 where none is open
+function Reads.Began()
+  return r.open and r.trader or 0, r.open and r.began or 0
+end
+
+function Reads.Again(guildId, number)
+  if not r.open then
+    Items.FinishFold()      -- (a fold it ends is one since: below)
+  end
+  if r.open or not r.kept or r.guildId ~= guildId or r.number ~= number then
+    return false
+  end
+  Items.Hold(true)
+  Own.Look(guildId)
+  Traders.DropPartial(r.trader, r.now)
+  r.open, r.ending, r.kept, r.again = true, false, false, true
+  return true
+end
+
+Signal.On("item folded", function()
+  r.kept = false
+end)
 
 local defaultWeigh, defaultNear = nil, nil
 
@@ -128,11 +180,12 @@ function Reads.Begin(guildId, guildName, now, me, item)
   Empty(listed)
   Empty(placeOf)
   r.open, r.ending, r.guildId, r.trader, r.scope, r.began = true, false, guildId, trader, item, now
-  r.me = Sellers.Number(me)
+  r.me, r.kept, r.again, r.number = me, false, false, r.number + 1
   r.known, r.before, r.counted, r.pages, r.more, r.taken, r.oldest = 0, 0, 0, 0, nil, 0, nil
   r.stayed, r.new, r.went, r.lapsed, r.likely, r.pageNew, r.pageSellers, r.newItems = 0, 0, 0, 0, 0, 0, 0, 0
   r.wholeBefore = Traders.Info(trader)
   r.places = Sellers.Open(trader)
+  Own.Look(guildId)
   r.fill, r.placeAt = r.places, 1             -- the seller places to read into placeOf, and the next
   toGather[1] = item
   r.toGather, r.text, r.gatherAt = item and 1 or 0, not item and 1 or nil, 1
@@ -229,10 +282,11 @@ function Reads.Take(link, quality, name, stack, price, ends, seller)
       or price < 0 then
     return false
   end
-  local who = Sellers.Number(seller)
-  if who ~= 0 and who == r.me then
+  if Text.SameAccount(seller, r.me) then
+    Own.Shown(item, kind, stack, price, ends)
     return false
   end
+  local who = Sellers.Number(seller)
   local hour = Saved.Hours(ends)
   r.taken = r.taken + 1
   if not r.oldest or hour < r.oldest then
@@ -243,19 +297,53 @@ function Reads.Take(link, quality, name, stack, price, ends, seller)
   if known then
     kState[known] = STAYED
     r.stayed = r.stayed + 1
-    return true
+    return known
   end
   if not Listings.Add(item, kind, r.trader, stack, price, ends, place) then
     return false
   end
-  Know(item, kind, stack, price, hour, place, NEW)
+  local n = Know(item, kind, stack, price, hour, place, NEW)
   r.new, r.pageNew = r.new + 1, r.pageNew + 1
   if not listed[item] then
     listed[item] = true
     r.newItems = r.newItems + 1
     newItems[r.newItems] = item
   end
-  return true
+  return n
+end
+
+function Reads.Shown(item, kind, stack, price, seller, ends)
+  if not r.open or r.ending then
+    return nil
+  end
+  local who = seller and Sellers.Find(seller)
+  local place = who and placeOf[who]
+  if seller and not place then
+    return nil
+  end
+  local hour = ends and Saved.Hours(ends)
+  local best, bestApart = nil, nil
+  local i = first[item]
+  while i do
+    local state = kState[i]
+    if (state == STAYED or state == NEW) and kKind[i] == kind and kStack[i] == stack and kPrice[i] == price
+        and (not place or kSeller[i] == place) then
+      local apart = hour and math.abs(kHour[i] - hour) or 0
+      if not best or apart < bestApart then
+        best, bestApart = i, apart
+      end
+    end
+    i = kNext[i]
+  end
+  if not best then
+    return nil
+  end
+  local at = kSeller[best]
+  local name = nil
+  if at > 0 and at <= Sellers.Open(r.trader) then
+    name = Sellers.Name(Sellers.At(at))
+  end
+  return best, kHour[best], name
 end
 
 -- Writes out what the listings taken since the last page changed.
@@ -283,6 +371,7 @@ local function Over(whole)
   Saved.Flush()
   Items.Hold(false)
   r.open, r.ending = false, false
+  Own.Looked(whole and not r.scope and not r.again, r.now)
   Signal.Emit("read ended", r.guildId, whole, r.new, r.went, r.lapsed, r.stayed)
 end
 
@@ -293,10 +382,12 @@ function Reads.End(now, proof, weigh, near, newest)
   while not Reads.Gather(nil) do
   end
   ClosePage()
+  r.now = now
   if not (Saved.IsWhole(proof) and r.pages > 0 and r.more == false) then
     local since = newest and r.oldest and Saved.OfHours(r.oldest) - RUN_S or 0
     Traders.AddPartial(r.trader, now, since, r.taken)
     Over(false)
+    r.kept = not r.scope
     return false
   end
   r.ending, r.proof, r.now, r.weigh, r.near, r.endAt = true, proof, now, weigh or defaultWeigh, near or defaultNear, 1
@@ -490,7 +581,7 @@ function Reads.Bought(proof, guildId, link, stack, price, ends, seller, now, wei
   Goings.Add(proof, item, kind, trader, stack, price, now, Goings.BOUGHT, hour - Saved.Hours(now),
     window > 1 and window or 1, clear)
   Traders.Counted(trader, -1, 0, 0)
-  if r.open and r.trader == trader then
+  if (r.open or r.kept) and r.trader == trader then
     while not Reads.Gather(nil) do
     end
     -- The open read knows the listing: it is taken out of what the read counts, whatever it had made of it.

@@ -1,0 +1,2254 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<NotepadPlus>
+	<AutoComplete language="Lua">
+		<Environment ignoreCase="no" startFunc="(" stopFunc=")" paramSeparator="," terminal=";" additionalWordChar=".:" />
+		<KeyWord name="and" />
+		<KeyWord name="break" />
+		<KeyWord name="do" />
+		<KeyWord name="else" />
+		<KeyWord name="elseif" />
+		<KeyWord name="end" />
+		<KeyWord name="false" />
+		<KeyWord name="for" />
+		<KeyWord name="function" />
+		<KeyWord name="if" />
+		<KeyWord name="in" />
+		<KeyWord name="job:Delay" func="yes">
+			<Overload retVal="" descr="holds a job without taking it out of the queue; held jobs keep no driver running">
+				<Param name="ms" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="job:GetStats" func="yes">
+			<Overload retVal="" descr="steps, total ms, longest step ms, frames run, frames alive, age in ms">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="job:IsPaused" func="yes">
+			<Overload retVal="" descr="holds a job without taking it out of the queue; held jobs keep no driver running">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="job:IsSleeping" func="yes">
+			<Overload retVal="" descr="holds a job without taking it out of the queue; held jobs keep no driver running">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="job:Pause" func="yes">
+			<Overload retVal="" descr="holds a job without taking it out of the queue; held jobs keep no driver running">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="job:Resume" func="yes">
+			<Overload retVal="" descr="holds a job without taking it out of the queue; held jobs keep no driver running">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="job:Then" func="yes">
+			<Overload retVal="" descr="runs stages one after another, each until it returns true; a number waits that many ms">
+				<Param name="step or ms" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.AcceptSuggestionPress" func="yes">
+			<Overload retVal="" descr="RT key handlers for ShowGamepadTextEntry's greyed completion; holding RT for 0.6 s fills it in, and with no completion RT goes to the dialog">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.AcceptSuggestionRelease" func="yes">
+			<Overload retVal="" descr="RT key handlers for ShowGamepadTextEntry's greyed completion; holding RT for 0.6 s fills it in, and with no completion RT goes to the dialog">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ActivateContextMenuFocus" func="yes">
+			<Overload retVal="" descr="row interaction and console focus movement">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.AddButtonHoverEffects" func="yes">
+			<Overload retVal="" descr="adds the hover/press color states to a button">
+				<Param name="control" />
+				<Param name="baseColor" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.AddFragmentToScenes" func="yes">
+			<Overload retVal="" descr="batch scene-fragment registration">
+				<Param name="fragment" />
+				<Param name="sceneNames" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.AddGhostText" func="yes">
+			<Overload retVal="" descr="shows greyed-out placeholder text in an empty edit box">
+				<Param name="editBox" />
+				<Param name="ghostText" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.AddPixelBorder" func="yes">
+			<Overload retVal="" descr="adds one-pixel border">
+				<Param name="control" />
+				<Param name="name" />
+				<Param name="color" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.AfterSceneShown" func="yes">
+			<Overload retVal="" descr="runs fn once scene is shown, checking every 100 ms, 10 tries unless retries says otherwise">
+				<Param name="scene" />
+				<Param name="fn" />
+				<Param name="retries" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.AimChampionCursor" func="yes">
+			<Overload retVal="" descr="moves the gamepad Champion cursor onto a star and calls done">
+				<Param name="star" />
+				<Param name="done" />
+				<Param name="tries_most" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.AppendConsoleLinks" func="yes">
+			<Overload retVal="" descr="adds those buttons to the end of a controls table and returns the table">
+				<Param name="controls" />
+				<Param name="header" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ApplyKeptBinds" func="yes">
+			<Overload retVal="" descr="makes every binding in store a default again; call it at EVENT_ADD_ON_LOADED, then at EVENT_PLAYER_ACTIVATED for actions from add-ons that load later. A key another action now uses is dropped, never taken. Returns the applied and dropped counts">
+				<Param name="store" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ApplyModuleDisableOverrides" func="yes">
+			<Overload retVal="" descr="nils out a disabled module's functions at load">
+				<Param name="store" />
+				<Param name="moduleFileFuncs" />
+				<Param name="modulesTable" />
+				<Param name="nilOutFn" />
+				<Param name="getFn" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ApplyPanelBackdrop" func="yes">
+			<Overload retVal="" descr="applies flat panel background">
+				<Param name="win" />
+				<Param name="name" />
+				<Param name="fill" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.AskText" func="yes">
+			<Overload retVal="" descr="asks for text with the gamepad entry in gamepad mode and a keyboard dialog otherwise. spec takes id, title, body, prompt, initial, maxChars, onConfirm and onClosed">
+				<Param name="spec" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.AttachGamepadListKeys" func="yes">
+			<Overload retVal="" descr="gives gamepad dialog's entryList left and right trigger jumps of 10 rows, stopping at headers, and held D-pad repeat both ways. Attach in OnShownCallback, detach in onHidingCallback; ShowGamepadOptions, ShowGamepadPicker and Add-On Settings already do">
+				<Param name="dialog" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.AutoUnloadWizardModule" func="yes">
+			<Overload retVal="" descr="soft-disables the wizard module once it's been completed">
+				<Param name="settings" />
+				<Param name="toggleFn" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.BugReportButton" func="yes">
+			<Overload retVal="" descr="full-width red BUG REPORT button for LAM panel; put it first">
+				<Param name="reporter" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.BuildBugReportSections" func="yes">
+			<Overload retVal="" descr="assembles the final report text">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.BuildBugReportText" func="yes">
+			<Overload retVal="" descr="assembles the final report text">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.BuildEnabledAddonsReport" func="yes">
+			<Overload retVal="" descr="lists every enabled add-on/library, one line each: - Name / Version &lt;version&gt; / AddOnVersion &lt;number&gt; / API &lt;API versions&gt; (current) / Build &lt;first 16 hash characters&gt;; Version and the API numbers come from GetManifest or the metadata provider and are left out when neither has them">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.BuildEnvironmentReport" func="yes">
+			<Overload retVal="" descr="lists every enabled add-on/library, one line each: - Name / Version &lt;version&gt; / AddOnVersion &lt;number&gt; / API &lt;API versions&gt; (current) / Build &lt;first 16 hash characters&gt;; Version and the API numbers come from GetManifest or the metadata provider and are left out when neither has them">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.BuildHashReport" func="yes">
+			<Overload retVal="" descr="the /libaphhash text, and the copy box that shows it">
+				<Param name="filter" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.BuildLibraryWarning" func="yes">
+			<Overload retVal="" descr="builds the missing/disabled/outdated-library warning text (dialog + CSA + chat)">
+				<Param name="templates" />
+				<Param name="fullName" />
+				<Param name="shortName" />
+				<Param name="ver" />
+				<Param name="enabled" />
+				<Param name="requiredVer" />
+				<Param name="consequence" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.BuildLibraryWarningFromData" func="yes">
+			<Overload retVal="" descr="builds the missing/disabled/outdated-library warning text (dialog + CSA + chat)">
+				<Param name="..." />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.BuildMapMarkSettings" func="yes">
+			<Overload retVal="" descr="LibAddonMenu-2.0 controls for Map mark, Map mark color and Animate the map mark, already translated. opts.settings and opts.mark are required, opts.defaults is optional">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.BuildMemoryReport" func="yes">
+			<Overload retVal="" descr="the Memory Usage section (Lua and add-on pool memory, plus the add-on memory limit where the game has one); it starts off in the section dropdown unless the copy box gets sectionsOn = { memory = true }">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.BuildModuleFileList" func="yes">
+			<Overload retVal="" descr="builds the Client Info &quot;Files&quot; list">
+				<Param name="moduleOrder" />
+				<Param name="moduleFiles" />
+				<Param name="getState" />
+				<Param name="labels" />
+				<Param name="sep" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.BuildModuleLoadButton" func="yes">
+			<Overload retVal="" descr="builds the settings-menu unload/reload button for one module">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ByInputMode" func="yes">
+			<Overload retVal="" descr="returns the first value with a mouse and keyboard and the second with gamepad screens. Ask when you draw, because a player can switch at any time with &quot;Automatic Settings&quot;">
+				<Param name="keyboard" />
+				<Param name="gamepad" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CallEach" func="yes">
+			<Overload retVal="" descr="calls fns[1] to fns[count] with (a, b) in order, now or from the next frame; when one throws, the error reaches the game's error handler and the rest run next frame">
+				<Param name="fns" />
+				<Param name="count" />
+				<Param name="a" />
+				<Param name="b" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CallEachNextFrame" func="yes">
+			<Overload retVal="" descr="calls fns[1] to fns[count] with (a, b) in order, now or from the next frame; when one throws, the error reaches the game's error handler and the rest run next frame">
+				<Param name="fns" />
+				<Param name="count" />
+				<Param name="a" />
+				<Param name="b" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CallOptional" func="yes">
+			<Overload retVal="" descr="calls a possibly-nil (module-disabled) function, warning once if it's missing">
+				<Param name="warnedTable" />
+				<Param name="tag" />
+				<Param name="unavailableNote" />
+				<Param name="fn" />
+				<Param name="label" />
+				<Param name="..." />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CallUntilError" func="yes">
+			<Overload retVal="" descr="calls fn and returns true plus its results; after a call for that key throws, later frames get false without calling it, and the error itself reaches the game's error handler">
+				<Param name="key" />
+				<Param name="fn" />
+				<Param name="..." />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CaptureAddonEnabledState" func="yes">
+			<Overload retVal="" descr="snapshots which add-ons are currently enabled">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CheckAddonVersions" func="yes">
+			<Overload retVal="" descr="compares known dependent add-ons' versions against a reference table">
+				<Param name="knownVersions" />
+				<Param name="warnedTable" />
+				<Param name="onMismatch" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CheckBusyReason" func="yes">
+			<Overload retVal="" descr="runs a list of busy checks and returns which one (if any) is true">
+				<Param name="checks" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CheckLibraryVersion" func="yes">
+			<Overload retVal="" descr="returns an optional library's installed version and whether it's enabled">
+				<Param name="addonName" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CheckSelfVersion" func="yes">
+			<Overload retVal="" descr="detects if this add-on's own AddOnVersion changed since last load">
+				<Param name="store" />
+				<Param name="currentVersion" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CheckSettingsLibraries" func="yes">
+			<Overload retVal="" descr="builds the alerts for LibAddonMenu-2.0 and LibHarvensAddonSettings, prints them once per saved table, or shows them in one dialog">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ClearCallFailure" func="yes">
+			<Overload retVal="" descr="tells whether that key's call threw; lets it run again">
+				<Param name="key" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ClearUnusedSavedVariables" func="yes">
+			<Overload retVal="" descr="frees disk space from disabled/removed add-ons">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CloseContextMenu" func="yes">
+			<Overload retVal="" descr="opens/closes the multi-level menu; it opens beside opts.window (or control): on the side (below, above, left or right) where the whole menu fits and the screen is most open, else the roomier of below and above, then inside, with opts.gap, opts.belowGap and opts.aboveGap keeping room for hint bars">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CloseContextMenuLevel" func="yes">
+			<Overload retVal="" descr="opens/closes the multi-level menu; it opens beside opts.window (or control): on the side (below, above, left or right) where the whole menu fits and the screen is most open, else the roomier of below and above, then inside, with opts.gap, opts.belowGap and opts.aboveGap keeping room for hint bars">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CloseGamepadSettings" func="yes">
+			<Overload retVal="" descr="closes Add-On Settings if it is open.">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CloseScrollableMenu" func="yes">
+			<Overload retVal="" descr="older names for context menu (ShowContextMenu / CloseContextMenu / RefreshContextMenu)">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.Colorize" func="yes">
+			<Overload retVal="" descr="turns an {r, g, b} table into RRGGBB, or wraps text in that color">
+				<Param name="text" />
+				<Param name="color" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ColorToHex" func="yes">
+			<Overload retVal="" descr="turns an {r, g, b} table into RRGGBB, or wraps text in that color">
+				<Param name="color" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ConfirmOpenBugList" func="yes">
+			<Overload retVal="" descr="opens (or confirms opening) ESOUI bug list; win steps aside in keyboard UI until the game's link confirm is answered">
+				<Param name="win" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ConfirmOpenPastebin" func="yes">
+			<Overload retVal="" descr="opens (or confirms opening) external pastebin link; win steps aside in keyboard UI until the game's link confirm is answered">
+				<Param name="win" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ConsoleBugReportSetting" func="yes">
+			<Overload retVal="" descr="same button as LibHarvensAddonSettings setting">
+				<Param name="lhas" />
+				<Param name="reporter" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ConsoleLinkControls" func="yes">
+			<Overload retVal="" descr="builds Links header and one button for each website, feedback, translation and donation link in a LAM panel header. (console only, empty elsewhere)">
+				<Param name="header" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ConsoleLinkSettings" func="yes">
+			<Overload retVal="" descr="Links section and one button for each link in LAM panel header, as LibHarvensAddonSettings settings. (console only, empty elsewhere)">
+				<Param name="lhas" />
+				<Param name="header" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ContextMenuRowClicked" func="yes">
+			<Overload retVal="" descr="row interaction and console focus movement">
+				<Param name="row" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ContextMenuRowEntered" func="yes">
+			<Overload retVal="" descr="row interaction and console focus movement">
+				<Param name="row" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CopyList" func="yes">
+			<Overload retVal="" descr="shallow-copy helpers for saved tables">
+				<Param name="source" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CopyMap" func="yes">
+			<Overload retVal="" descr="shallow-copy helpers for saved tables">
+				<Param name="source" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CountActiveActivityTriggers" func="yes">
+			<Overload retVal="" descr="evaluates triggers">
+				<Param name="ids" />
+				<Param name="context" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CountKeptBinds" func="yes">
+			<Overload retVal="" descr="returns how many bindings store keeps and how many of them are bound now">
+				<Param name="store" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CountRunningAddOns" func="yes">
+			<Overload retVal="" descr="{ on, total, libs_on, libs_total }, counting enabled add-ons that are out of date as running">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateAddonBugReporter" func="yes">
+			<Overload retVal="" descr="builds a ready-to-use /xxxbugreport popup for one add-on">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateChatLogger" func="yes">
+			<Overload retVal="" descr="builds a tagged, colored chat print function">
+				<Param name="shortTag" />
+				<Param name="colorHex" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateCogwheelButton" func="yes">
+			<Overload retVal="" descr="builds the settings-cogwheel button">
+				<Param name="parent" />
+				<Param name="name" />
+				<Param name="onClicked" />
+				<Param name="tooltipText" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateCompassLine" func="yes">
+			<Overload retVal="" descr="a centered status line under the compass, stacked by order">
+				<Param name="name" />
+				<Param name="order" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateCopyTextBox" func="yes">
+			<Overload retVal="" descr="builds a read-only, selectable copy-text box; esouiBugReport adds a Report Bug button to its footer.; on console and in gamepad mode: button hints, sticks move and resize the box, Y opens Options; esouiBugReport and links add Report Bug and the add-on's links there. (Select All and Pastebin PC only)">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateCrashCopy" func="yes">
+			<Overload retVal="" descr="keeps a copy of unfinished work in your SavedVariables so it survives a crash, a disconnect or the game disabling add-ons. opts.addonName, opts.store() returning the saved table, and opts.key naming the field (&quot;crash_copy&quot; by default); opts.active() says whether work is running, opts.expectedReload(">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateGamepadMover" func="yes">
+			<Overload retVal="" descr="right-analog-stick window dragging">
+				<Param name="target" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateGamepadResizer" func="yes">
+			<Overload retVal="" descr="stick window resizing; opts take minWidth, minHeight, maxWidth, maxHeight, onResizing and onResizeStop, and onStick(x, y, speed, target) to use the stick for something else, such as text size. ToggleGamepadResize(enable, timeoutMs) sets how long it waits without input">
+				<Param name="target" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateGraphCanvas" func="yes">
+			<Overload retVal="" descr="pooled rectangles and text on a control, for graphs that redraw often: canvas:Begin(), canvas:Rect(kind, x, y, w, h, color), canvas:Text(kind, text, color), canvas:Line(plot, values, low, high, colorOf, thickness) (a stepped line with risers and a gap where a value is false), and canvas:Finish() hid">
+				<Param name="area" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateHeaderStrip" func="yes">
+			<Overload retVal="" descr="builds the header strip">
+				<Param name="win" />
+				<Param name="name" />
+				<Param name="height" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateKeybindLabelButton" func="yes">
+			<Overload retVal="" descr="keybind-button handling and default-binding registration">
+				<Param name="parent" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateKeyHints" func="yes">
+			<Overload retVal="" descr="shows the game's key icons, drawn key caps, or controller button hints">
+				<Param name="parent" />
+				<Param name="name" />
+				<Param name="hints" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateMapMark" func="yes">
+			<Overload retVal="" descr="returns a mark. opts.name is required and must be unique. opts.settings returns the saved table that holds map_mark_shape, map_mark_color and map_mark_pulse. opts.radius, opts.level and opts.min_size are optional">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateMenuLabelRefresher" func="yes">
+			<Overload retVal="" descr="forces a settings panel's labels to redraw on language change">
+				<Param name="addonPrefix" />
+				<Param name="panelGetter" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateMovementTracker" func="yes">
+			<Overload retVal="" descr="tracks player movement/teleport state over time">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreatePackedConsoleTable" func="yes">
+			<Overload retVal="" descr="unpacks a compact static data table into a lookup table">
+				<Param name="rows" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreatePackedListTable" func="yes">
+			<Overload retVal="" descr="unpacks a compact static data table into a lookup table">
+				<Param name="rows" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreatePackedTable" func="yes">
+			<Overload retVal="" descr="unpacks a compact static data table into a lookup table">
+				<Param name="rows" />
+				<Param name="parseRow" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreatePackedValueTable" func="yes">
+			<Overload retVal="" descr="unpacks a compact static data table into a lookup table">
+				<Param name="rows" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreatePadHintBar" func="yes">
+			<Overload retVal="" descr="a controller hint bar under a window (above it when there's no room), one line per hint so the button icons never overlap, drawn just above the add-on's own windows (opts.parent, the owner and any opts.above controls or functions) on their tier and layer, and hidden while opts.parent is hidden; :Sho">
+				<Param name="name" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreatePanelBugReporter" func="yes">
+			<Overload retVal="" descr="builds bug report for add-on's settings panel. Takes addonName, title, version, boxName, links (panel header), controls (table or function) and optional settingsLabel; the controls fill the report's Settings part">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateProfileStore" func="yes">
+			<Overload retVal="" descr="a saved-profile manager (create/switch/delete named settings profiles); opts.perCharacter keeps a separate active profile for each character while the profiles stay account-wide">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateRowList" func="yes">
+			<Overload retVal="" descr="builds a themed scroll list of rows">
+				<Param name="parent" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateScrollListWindow" func="yes">
+			<Overload retVal="" descr="builds a full window wrapping a themed scroll list; controller support in gamepad mode and on console">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateSeal" func="yes">
+			<Overload retVal="" descr="returns a sealer for finished results, or nil when opts.salt is missing or already taken; each salt can be claimed once per session, so create it while your add-on loads and keep it in a local">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateSearchBar" func="yes">
+			<Overload retVal="" descr="a movable search bar that expands into a match palette, with a console route. opts.emptyHint(text, scope) returns a tooltip for a search that finds nothing. With a controller, Y in the search box opens Options: recent searches, opts.menuExtras, Active scope and a tick for every opts.scopeToggles sco">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateStatusIconStrip" func="yes">
+			<Overload retVal="" descr="builds a colored status-icon strip for a row">
+				<Param name="parentControl" />
+				<Param name="selfHandled" />
+				<Param name="slots" />
+				<Param name="size" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateStatusLine" func="yes">
+			<Overload retVal="" descr="a one-line text overlay at the top right of the screen (lower in gamepad mode, clear of the game's memory display); line:Set(text), line:Hide(), line:GetText() (nil while hidden); opts.font, opts.width, opts.padFont, opts.padWidth, opts.align, opts.offsetX / opts.offsetY, opts.consoleOffsetX / opts.">
+				<Param name="name" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateStatusWindow" func="yes">
+			<Overload retVal="" descr="builds a movable, resizable status window with the shared theme; win.libaph_gamepad_resizer resizes it with the left stick; win.libaph_set_background_opacity(alpha) fades its background from 0 to 1 and hides borders at 0">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateStickyFragment" func="yes">
+			<Overload retVal="" descr="keeps a window's own close state sticky across scene changes">
+				<Param name="control" />
+				<Param name="scenes" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateTeleportTracker" func="yes">
+			<Overload retVal="" descr="tracks player movement/teleport state over time">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateThemedCloseButton" func="yes">
+			<Overload retVal="" descr="builds the close button">
+				<Param name="win" />
+				<Param name="name" />
+				<Param name="onClick" />
+				<Param name="right" />
+				<Param name="top" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateToggleArrowButton" func="yes">
+			<Overload retVal="" descr="expand/collapse arrow control">
+				<Param name="parent" />
+				<Param name="name" />
+				<Param name="onToggle" />
+				<Param name="tooltipText" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateUiModeLayout" func="yes">
+			<Overload retVal="" descr="returns table whose keys read and write per mode, other keys go to the store as before; seed = true starts gamepad mode from the keyboard values.">
+				<Param name="getStore" />
+				<Param name="getDefaults" />
+				<Param name="keys" />
+				<Param name="seed" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.CreateWindowPosition" func="yes">
+			<Overload retVal="" descr="saves and restores a movable window's spot, resets it to a default, and runs the console right-stick move">
+				<Param name="win" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.DeepCopy" func="yes">
+			<Overload retVal="" descr="copies a table and every table inside it">
+				<Param name="value" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.DefaultBugReportSections" func="yes">
+			<Overload retVal="" descr="assembles the final report text">
+				<Param name="hasErrors" />
+				<Param name="sectionsOn" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.DeleteSavedVariablesForAddon" func="yes">
+			<Overload retVal="" descr="frees disk space from disabled/removed add-ons">
+				<Param name="addonIndex" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.DetachGamepadListKeys" func="yes">
+			<Overload retVal="" descr="gives gamepad dialog's entryList left and right trigger jumps of 10 rows, stopping at headers, and held D-pad repeat both ways. Attach in OnShownCallback, detach in onHidingCallback; ShowGamepadOptions, ShowGamepadPicker and Add-On Settings already do">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.DockWindowBeside" func="yes">
+			<Overload retVal="" descr="anchors one window beside another">
+				<Param name="win" />
+				<Param name="other" />
+				<Param name="gap" />
+				<Param name="prefer" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.EnableAddonWithDependencies" func="yes">
+			<Overload retVal="" descr="enables an add-on along with its dependencies">
+				<Param name="index" />
+				<Param name="setEnabled" />
+				<Param name="onEnabled" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.EnableRequiredDependencies" func="yes">
+			<Overload retVal="" descr="enables an add-on along with its dependencies">
+				<Param name="index" />
+				<Param name="setEnabled" />
+				<Param name="onEnabled" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.EnableUndoRedo" func="yes">
+			<Overload retVal="" descr="keeps undo history for edit box, with typing grouped into steps; call :Undo() from your own button">
+				<Param name="edit" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.EncodeQRCode" func="yes">
+			<Overload retVal="" descr="same code, built at once">
+				<Param name="text" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FindListIndex" func="yes">
+			<Overload retVal="" descr="finds an entry in a parametric list, and selects and flashes it">
+				<Param name="list" />
+				<Param name="matches" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FindMapPins" func="yes">
+			<Overload retVal="" descr="a pin icon's lower case file name, and the { x, z } spots of visible pins on the current map whose icon or tooltip line is in the wanted set, skipping pins with a line in unless_station; nil when none">
+				<Param name="wanted" />
+				<Param name="unless_station" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FindNearestMapSpot" func="yes">
+			<Overload retVal="" descr="distance between two map spots, and the spot nearest the player, or the first spot when the player isn't on this map">
+				<Param name="spots" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FindNearestWayshrine" func="yes">
+			<Overload retVal="" descr="the usable wayshrine in that zone area nearest the spot, and its squared distance">
+				<Param name="zone" />
+				<Param name="x" />
+				<Param name="z" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FindQuestGivers" func="yes">
+			<Overload retVal="" descr="reads LibQuestData when called and returns maps with the most quests first, each { tile, spots, quests }. opts.near joins close spots and opts.most caps spots per map, 4 by default. nil without LibQuestData or a match">
+				<Param name="quest_ids" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FindSkillRow" func="yes">
+			<Overload retVal="" descr="the pieces for the keyboard Skills window">
+				<Param name="skill_data" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FindWayIntoZone" func="yes">
+			<Overload retVal="" descr="the best way in: a wayshrine, then a friend, group member or guild member there (left out with skip_players), then a house or instance. Nodes return { kind, node, outside } and players { kind, who, name, guild }">
+				<Param name="zone" />
+				<Param name="x" />
+				<Param name="z" />
+				<Param name="skip_players" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FitBugReportText" func="yes">
+			<Overload retVal="" descr="trims a report to fit the SavedVariables character limit">
+				<Param name="text" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FitButtonRow" func="yes">
+			<Overload retVal="" descr="shrinks a row of buttons to fit its container, keybind labels together, and refits when the container resizes">
+				<Param name="container" />
+				<Param name="buttons" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FitButtonText" func="yes">
+			<Overload retVal="" descr="steps a button's font down until its text fits the button">
+				<Param name="button" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FitLabelText" func="yes">
+			<Overload retVal="" descr="sets a one-line label's text and steps its font down (opts.font, a face|size|effect string or a named font, down to opts.minSize, default 8) until it fits opts.width or the label's width; returns false when even the smallest size can't fit it">
+				<Param name="label" />
+				<Param name="text" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FlashAndFollow" func="yes">
+			<Overload retVal="" descr="flashes what find returns and moves the flash if the row is rebuilt while a list scrolls">
+				<Param name="find" />
+				<Param name="label_of" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FlashControl" func="yes">
+			<Overload retVal="" descr="puts a green backdrop behind the control and blinks the label for 4 seconds, in gold or label.aph_flash_color">
+				<Param name="control" />
+				<Param name="label" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FlashListTarget" func="yes">
+			<Overload retVal="" descr="flashes the selected row once the list settles">
+				<Param name="list" />
+				<Param name="matches" />
+				<Param name="label_of" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FlashScrollRow" func="yes">
+			<Overload retVal="" descr="flashes a ZO_ScrollList row once it settles">
+				<Param name="list" />
+				<Param name="matches" />
+				<Param name="label_of" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FlashSkillRow" func="yes">
+			<Overload retVal="" descr="the pieces for the keyboard Skills window">
+				<Param name="skill_data" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ForceControllerKeybindIcons" func="yes">
+			<Overload retVal="" descr="forces controller-button icons instead of keyboard keys">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ForEachScheduledJob" func="yes">
+			<Overload retVal="" descr="last frame's budget, ms used, steps, job count, whether the adaptive budget is on, whether 32 or more jobs are queued, and the highest job count since load; visits every job">
+				<Param name="fn" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ForgetKeptBinds" func="yes">
+			<Overload retVal="" descr="empties store and returns how many it held; the keys stay bound until a reload">
+				<Param name="store" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatCapturedBugBlocks" func="yes">
+			<Overload retVal="" descr="formats captured errors for a bug report">
+				<Param name="title" />
+				<Param name="bugs" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatCapturedBugsSection" func="yes">
+			<Overload retVal="" descr="formats captured errors for a bug report">
+				<Param name="bugLines" />
+				<Param name="promptText" />
+				<Param name="noneCapturedText" />
+				<Param name="describeInsteadText" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatClock" func="yes">
+			<Overload retVal="" descr="round axis steps, time-tick spacing for about target labels, and m:ss times">
+				<Param name="seconds" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatDiskUsageMB" func="yes">
+			<Overload retVal="" descr="disk/memory-size formatting">
+				<Param name="usageMB" />
+				<Param name="short" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatDiskUsageRangeMB" func="yes">
+			<Overload retVal="" descr="disk/memory-size formatting">
+				<Param name="usedMB" />
+				<Param name="capacityMB" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatInstallDateLine" func="yes">
+			<Overload retVal="" descr="install-date formatting">
+				<Param name="installedDate" />
+				<Param name="todayStr" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatLibraryVersion" func="yes">
+			<Overload retVal="" descr="colors/formats a version for display">
+				<Param name="ver" />
+				<Param name="enabled" />
+				<Param name="requiredVer" />
+				<Param name="formatters" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatMemoryMB" func="yes">
+			<Overload retVal="" descr="disk/memory-size formatting">
+				<Param name="sizeMB" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatModuleFileLine" func="yes">
+			<Overload retVal="" descr="builds the Client Info &quot;Files&quot; list">
+				<Param name="filename" />
+				<Param name="state" />
+				<Param name="labels" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatSettingsSnapshot" func="yes">
+			<Overload retVal="" descr="formats a settings table for display (Client Info, etc.)">
+				<Param name="settings" />
+				<Param name="fields" />
+				<Param name="onLabel" />
+				<Param name="offLabel" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatSizeMB" func="yes">
+			<Overload retVal="" descr="disk/memory-size formatting">
+				<Param name="sizeMB" />
+				<Param name="decimals" />
+				<Param name="subMegabyteUnit" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatVersionBare" func="yes">
+			<Overload retVal="" descr="version-string formatting">
+				<Param name="version" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatVersionHistory" func="yes">
+			<Overload retVal="" descr="version-string formatting">
+				<Param name="history" />
+				<Param name="currentVersion" />
+				<Param name="sep" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.FormatVersionParen" func="yes">
+			<Overload retVal="" descr="version-string formatting">
+				<Param name="version" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GamepadListPress" func="yes">
+			<Overload retVal="" descr="key handlers bound in UI/Bindings.xml for up, down, page_up and page_down. Return true only for trigger keys, so D-pad presses still reach the game's list">
+				<Param name="key" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GamepadListRelease" func="yes">
+			<Overload retVal="" descr="key handlers bound in UI/Bindings.xml for up, down, page_up and page_down. Return true only for trigger keys, so D-pad presses still reach the game's list">
+				<Param name="key" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetActivityTrigger" func="yes">
+			<Overload retVal="" descr="reads the trigger table">
+				<Param name="id" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetActivityTriggerGroups" func="yes">
+			<Overload retVal="" descr="reads the trigger table">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetActivityTriggers" func="yes">
+			<Overload retVal="" descr="reads the trigger table">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetActivityTriggersInGroup" func="yes">
+			<Overload retVal="" descr="reads the trigger table">
+				<Param name="group_id" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetAddOnMemoryLimitMB" func="yes">
+			<Overload retVal="" descr="the add-on memory in use and its limit in MB (nil on PC, which has no limit), and whether it is at or above share of the limit (0.7 by default, where the game warns)">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetBuild" func="yes">
+			<Overload retVal="" descr="returns the hash and the file list, false for a development copy, or nil when the add-on never called SetBuild">
+				<Param name="addon" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetCleanupMethods" func="yes">
+			<Overload retVal="" descr="the method names, and what Automatic would pick right now">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetClientStartTime" func="yes">
+			<Overload retVal="" descr="detects whether the client has restarted since a saved timestamp">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetContextMenuDepth" func="yes">
+			<Overload retVal="" descr="menu-state queries">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetContextMenuPlacement" func="yes">
+			<Overload retVal="" descr="menu-state queries">
+				<Param name="level" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetContextMenuRowCount" func="yes">
+			<Overload retVal="" descr="menu-state queries">
+				<Param name="level" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetCrashReason" func="yes">
+			<Overload retVal="" descr="{ cause, short }: cause is logout, quit, reload, out_of_memory (opts.lowMemory: after the game's Low Add-On memory warning), likely_out_of_memory (the add-on pool was near its limit) or unknown; short is the few words to show (&quot;logged out&quot;, &quot;game closed&quot;, &quot;reloaded&quot;, &quot;out of memory&quot;, &quot;cut off&quot;)">
+				<Param name="data" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetCurrentPlace" func="yes">
+			<Overload retVal="" descr="{ zone, house } where you are, and whether it is a house you own">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetDataSource" func="yes">
+			<Overload retVal="" descr="the data behind a list entry, or the entry itself">
+				<Param name="data" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetFastTravelNodeSpot" func="yes">
+			<Overload retVal="" descr="a node's zone id, whether you know it and can travel to it, and its map spot">
+				<Param name="node" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetFastTravelNodeZone" func="yes">
+			<Overload retVal="" descr="a node's zone id, whether you know it and can travel to it, and its map spot">
+				<Param name="node" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetFlashingControl" func="yes">
+			<Overload retVal="" descr="ends the flash and reports what's flashing">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetFlashingLabel" func="yes">
+			<Overload retVal="" descr="ends the flash and reports what's flashing">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetFpsCap" func="yes">
+			<Overload retVal="" descr="the frame-rate cap (nil when uncapped). SetFpsCap takes FPS_CAP_MIN to FPS_CAP_MAX (10 to 1000), or nil / &quot;uncapped&quot; to remove the cap, and returns false, &quot;range&quot; or false, &quot;console&quot; when it can't (PC only)">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetFriendList" func="yes">
+			<Overload retVal="" descr="related player/social lookups">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetGroupDisplayNames" func="yes">
+			<Overload retVal="" descr="related player/social lookups">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetHeldGameSettingNames" func="yes">
+			<Overload retVal="" descr="switches Limit Background FPS and Idle Power Reduction off for a measurement without saving the change, again after a reload, back afterwards, and names what was held (PC only)">
+				<Param name="held" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetHouseDestinations" func="yes">
+			<Overload retVal="" descr="every house collectible as { house, outside, owned, zone, text }: inside and outside for houses you own, a preview for the others">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetIgnoredList" func="yes">
+			<Overload retVal="" descr="related player/social lookups">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetKeybindMarkup" func="yes">
+			<Overload retVal="" descr="the bound key for an action as inline icon markup, or an empty string when nothing is bound">
+				<Param name="action" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetLamSettingsPanels" func="yes">
+			<Overload retVal="" descr="returns LibAddonMenu-2.0 panels with options as { id, name, options, settings }, sorted by name; each setting is { control, name, path }. A panel that errors while it is read is left out, and retry runs next frame to build the list again; PC only.">
+				<Param name="retry" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetLastCleanup" func="yes">
+			<Overload retVal="" descr="state queries; the last returns Lua and add-on pool MB">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetLibraryDriftColor" func="yes">
+			<Overload retVal="" descr="colors/formats a version for display">
+				<Param name="installedVer" />
+				<Param name="tableVer" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetLiveApiLine" func="yes">
+			<Overload retVal="" descr="the current live API version, formatted">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetLootWindowSeconds" func="yes">
+			<Overload retVal="" descr="related player/social lookups">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetLowMemoryRescueLines" func="yes">
+			<Overload retVal="" descr="where the game turns add-ons off (90%), where the rescue starts (70%), stops (65%) and adds Deep Cleans (80%), in MB">
+				<Param name="limit" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetManifest" func="yes">
+			<Overload retVal="" descr="returns { displayVersion, apiVersion } from SetManifest, or nil when the add-on never called it">
+				<Param name="addon" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetMapIdForTile" func="yes">
+			<Overload retVal="" descr="the map id whose art uses that tile name, cached after the first look">
+				<Param name="tile" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetMapIdForZone" func="yes">
+			<Overload retVal="" descr="the zone's map id, scanned from the map list when the game has none for it, such as The Scholarium; cached after the first look">
+				<Param name="zone" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetMapPinIconName" func="yes">
+			<Overload retVal="" descr="a pin icon's lower case file name, and the { x, z } spots of visible pins on the current map whose icon or tooltip line is in the wanted set, skipping pins with a line in unless_station; nil when none">
+				<Param name="path" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetMemoryDisplayText" func="yes">
+			<Overload retVal="" descr="whether it is shown, and its text right now">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetMemoryUsageMB" func="yes">
+			<Overload retVal="" descr="state queries; the last returns Lua and add-on pool MB">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetPackedTableNames" func="yes">
+			<Overload retVal="" descr="lists the keys of a packed table">
+				<Param name="packed" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetPadFocusOwner" func="yes">
+			<Overload retVal="" descr="the name of the window that has the controller, or nil">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetParentZone" func="yes">
+			<Overload retVal="" descr="a zone's parent, or itself, and whether two zones are the same, parent and child, or share a parent">
+				<Param name="zone" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetPlatformServiceName" func="yes">
+			<Overload retVal="" descr="platform and storefront detection">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetPlatformString" func="yes">
+			<Overload retVal="" descr="platform and storefront detection">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetPlayerStatusIcon" func="yes">
+			<Overload retVal="" descr="related player/social lookups">
+				<Param name="playerStatus" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetRainbowColor" func="yes">
+			<Overload retVal="" descr="r, g, b moving through the colors, from a time in milliseconds">
+				<Param name="now" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetRecallBlock" func="yes">
+			<Overload retVal="" descr="nil when a recall can start, otherwise dead, campaign, cannot_leave or cooldown">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetRecentSettings" func="yes">
+			<Overload retVal="" descr="returns the last ten settings changed this week as { panel, name }, newest first, kept per server; changes in every add-on menu count.">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetRowLabel" func="yes">
+			<Overload retVal="" descr="a list row's label, by the names the game's rows use">
+				<Param name="control" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetSavedBindCounts" func="yes">
+			<Overload retVal="" descr="returns how many changed key bindings the game saves and the most it will save">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetSavedVariablesDiskCapacityMB" func="yes">
+			<Overload retVal="" descr="disk-usage reporting">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetSavedVariablesDiskUsageMB" func="yes">
+			<Overload retVal="" descr="disk-usage reporting">
+				<Param name="addonIndex" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetScheduledCount" func="yes">
+			<Overload retVal="" descr="scheduler-state queries">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetScheduledJob" func="yes">
+			<Overload retVal="" descr="scheduler-state queries">
+				<Param name="name" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetSchedulerBudgetMs" func="yes">
+			<Overload retVal="" descr="reads/sets the per-frame time budget; with Adaptive off, the player's Background work per frame value wins over it and over adaptive growth; it shrinks to what is left of the game's per-frame add-on CPU limit (1000 ms on console) and drops to 1 ms while the add-on memory pool is above 95% of its cap">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetSchedulerStats" func="yes">
+			<Overload retVal="" descr="last frame's budget, ms used, steps, job count, whether the adaptive budget is on, whether 32 or more jobs are queued, and the highest job count since load; visits every job">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetScreenThirdAlign" func="yes">
+			<Overload retVal="" descr="returns TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER or TEXT_ALIGN_RIGHT for whichever third of the screen a control's center sits in, so text can hug the nearest edge">
+				<Param name="control" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetScreenThirdAlignAt" func="yes">
+			<Overload retVal="" descr="returns TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER or TEXT_ALIGN_RIGHT for whichever third of the screen a control's center sits in, so text can hug the nearest edge">
+				<Param name="centerX" />
+				<Param name="screenWidth" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetSettingsSpot" func="yes">
+			<Overload retVal="" descr="reads and saves settings page's scroll spot, kept per server. kind is &quot;keyboard&quot;, &quot;pad&quot; or &quot;console&quot;; nil clears it.">
+				<Param name="kind" />
+				<Param name="name" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetSkillRowLabel" func="yes">
+			<Overload retVal="" descr="the pieces for the keyboard Skills window">
+				<Param name="control" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetStashedFunc" func="yes">
+			<Overload retVal="" descr="keeps a disabled module's function retrievable without re-enabling it">
+				<Param name="modKey" />
+				<Param name="fname" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetTodayDateString" func="yes">
+			<Overload retVal="" descr="install-date formatting">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetTotalSavedVariablesDiskUsageMB" func="yes">
+			<Overload retVal="" descr="disk-usage reporting">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetUnusedSavedVariablesDiskUsageMB" func="yes">
+			<Overload retVal="" descr="disk-usage reporting">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GetWidestLine" func="yes">
+			<Overload retVal="" descr="the width and height text takes in a measuring label, wrapping only past room, and the width of its widest line">
+				<Param name="measure" />
+				<Param name="text" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GraphTickStep" func="yes">
+			<Overload retVal="" descr="round axis steps, time-tick spacing for about target labels, and m:ss times">
+				<Param name="span" />
+				<Param name="target" />
+				<Param name="steps" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.GroupedChoiceEntries" func="yes">
+			<Overload retVal="" descr="a long list of choices split into one scrollable submenu per group (e.g. Default Categories / User Categories), with the current choice ticked and its group colored">
+				<Param name="groups" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.HandleKeybindButtonKey" func="yes">
+			<Overload retVal="" descr="keybind-button handling and default-binding registration">
+				<Param name="keybind" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.HasCallFailed" func="yes">
+			<Overload retVal="" descr="tells whether that key's call threw; lets it run again">
+				<Param name="key" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.HashText" func="yes">
+			<Overload retVal="" descr="returns 32-character hex hash of text, the one seals use; nil when text isn't a string">
+				<Param name="text" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.HasModuleLifecycle" func="yes">
+			<Overload retVal="" descr="onLoad/onUnload hooks for modules that can apply live">
+				<Param name="modKey" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.HasQuestGiverData" func="yes">
+			<Overload retVal="" descr="true when LibQuestData is installed and its tables are what this reads">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.HideQRCode" func="yes">
+			<Overload retVal="" descr="shows opts.text as QR code in its own window under opts.title; opts.owner closes it with that window; long text splits into parts that Previous and Next, D-pad or LB and RB turn; B closes it">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.HoldGameSettings" func="yes">
+			<Overload retVal="" descr="switches Limit Background FPS and Idle Power Reduction off for a measurement without saving the change, again after a reload, back afterwards, and names what was held (PC only)">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.HookErrorCapture" func="yes">
+			<Overload retVal="" descr="hooks Lua errors for one add-on">
+				<Param name="addonName" />
+				<Param name="onCaptured" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.InitOnFirstShow" func="yes">
+			<Overload retVal="" descr="defers init until a scene is first shown">
+				<Param name="sceneObject" />
+				<Param name="fn" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsActivityTriggerActive" func="yes">
+			<Overload retVal="" descr="evaluates triggers">
+				<Param name="id" />
+				<Param name="context" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsAddonActiveAndRunning" func="yes">
+			<Overload retVal="" descr="add-on state queries">
+				<Param name="addonName" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsAddOnMemoryLow" func="yes">
+			<Overload retVal="" descr="the add-on memory in use and its limit in MB (nil on PC, which has no limit), and whether it is at or above share of the limit (0.7 by default, where the game warns)">
+				<Param name="share" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsCleanupRunning" func="yes">
+			<Overload retVal="" descr="state queries; the last returns Lua and add-on pool MB">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsContextMenuOpen" func="yes">
+			<Overload retVal="" descr="menu-state queries">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsDialogOnScreen" func="yes">
+			<Overload retVal="" descr="true only while a dialog is on screen, so keys don't give way to one that already closed">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsFastTravelNodeUsable" func="yes">
+			<Overload retVal="" descr="a node's zone id, whether you know it and can travel to it, and its map spot">
+				<Param name="node" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsGamepadUI" func="yes">
+			<Overload retVal="" descr="true on console and on PC in gamepad mode. It answers whether the game shows its gamepad screens, and IsConsoleUI answers what platform it is">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsGameScreenShown" func="yes">
+			<Overload retVal="" descr="true only while the base game scene is fully shown (no menu, no transition)">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsInOwnedHouse" func="yes">
+			<Overload retVal="" descr="{ zone, house } where you are, and whether it is a house you own">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsLibraryAddonByName" func="yes">
+			<Overload retVal="" descr="add-on state queries">
+				<Param name="am" />
+				<Param name="addonName" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsLowMemoryRescueRunning" func="yes">
+			<Overload retVal="" descr="console only (returns false, &quot;no limit&quot; on PC). Your add-on starts it, usually from RegisterLowMemoryCallback; LibAPH never starts it by itself. It cleans in small steps every frame within the add-on CPU time the game leaves free (about 2 ms, up to 6 ms near the limit) until add-on memory is back un">
+				<Param name="source" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsMemoryDisplayShown" func="yes">
+			<Overload retVal="" descr="whether it is shown, and its text right now">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsPcGamepadUi" func="yes">
+			<Overload retVal="" descr="true on PC in gamepad mode, false on keyboard and on console.">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsPlayerCrafting" func="yes">
+			<Overload retVal="" descr="quick busy-state checks">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsPlayerInMenu" func="yes">
+			<Overload retVal="" descr="quick busy-state checks">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsPlayerInteracting" func="yes">
+			<Overload retVal="" descr="quick busy-state checks">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsPrioritySaveSupported" func="yes">
+			<Overload retVal="" descr="forces an early SavedVariables write">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsQRCodeShown" func="yes">
+			<Overload retVal="" descr="shows opts.text as QR code in its own window under opts.title; opts.owner closes it with that window; long text splits into parts that Previous and Next, D-pad or LB and RB turn; B closes it">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsSafeToReloadUI" func="yes">
+			<Overload retVal="" descr="defers a ReloadUI() until it's safe to do (not mid-combat, etc.)">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsSameClientSession" func="yes">
+			<Overload retVal="" descr="detects whether the client has restarted since a saved timestamp">
+				<Param name="recordedStart" />
+				<Param name="toleranceSec" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsSameZoneArea" func="yes">
+			<Overload retVal="" descr="a zone's parent, or itself, and whether two zones are the same, parent and child, or share a parent">
+				<Param name="first" />
+				<Param name="second" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsScheduled" func="yes">
+			<Overload retVal="" descr="scheduler-state queries">
+				<Param name="name" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsScrollableMenuAvailable" func="yes">
+			<Overload retVal="" descr="older names for context menu (ShowContextMenu / CloseContextMenu / RefreshContextMenu)">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.IsStepCleanupRunning" func="yes">
+			<Overload retVal="" descr="stepped garbage-collection job every add-on's cleanup routes through; { gentle = true } takes one slice per frame, and any plain request joins it at full speed">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.JoinSavedText" func="yes">
+			<Overload retVal="" descr="splits text into pieces short enough for SavedVariables without cutting a letter, and joins them back">
+				<Param name="text" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.KeepChangedBinds" func="yes">
+			<Overload retVal="" descr="turns each changed binding on a rebindable action with no default key into a default made with CreateDefaultActionBind, records it in store and returns the kept and missed counts; the game stops saving a kept binding, so it no longer counts toward its limit. filter(name, layer, category) can limit t">
+				<Param name="store" />
+				<Param name="filter" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.KeyboardControls" func="yes">
+			<Overload retVal="" descr="returns the list without gamepadOnly rows, submenus included; the same table when nothing is left out.">
+				<Param name="controls" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.MakeWindowResizable" func="yes">
+			<Overload retVal="" descr="adds corner-drag resizing to a window">
+				<Param name="control" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.MapSpotDistance" func="yes">
+			<Overload retVal="" descr="distance between two map spots, and the spot nearest the player, or the first spot when the player isn't on this map">
+				<Param name="first_x" />
+				<Param name="first_z" />
+				<Param name="second_x" />
+				<Param name="second_z" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.MeasureWrappedText" func="yes">
+			<Overload retVal="" descr="the width and height text takes in a measuring label, wrapping only past room, and the width of its widest line">
+				<Param name="measure" />
+				<Param name="text" />
+				<Param name="room" />
+				<Param name="box" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.MoveContextMenuFocus" func="yes">
+			<Overload retVal="" descr="row interaction and console focus movement">
+				<Param name="direction" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.NewQRCode" func="yes">
+			<Overload retVal="" descr="QR encoder (byte mode, level L, versions 1 to 40) that builds one step per code:Step() until code:IsDone(), then code:IsDark(x, y) reads modules; returns nil, &quot;too long&quot; when text doesn't fit opts.maxVersion">
+				<Param name="text" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.NiceGraphStep" func="yes">
+			<Overload retVal="" descr="round axis steps, time-tick spacing for about target labels, and m:ss times">
+				<Param name="range" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.OfferFastTravel" func="yes">
+			<Overload retVal="" descr="opens the game's own house, wayshrine or recall dialog. opts.outside picks outside a house, opts.on_unusable(name) and opts.on_blocked(name, reason) report why nothing opened">
+				<Param name="node" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.OpenBugList" func="yes">
+			<Overload retVal="" descr="opens (or confirms opening) ESOUI bug list; win steps aside in keyboard UI until the game's link confirm is answered">
+				<Param name="win" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.OpenBugReport" func="yes">
+			<Overload retVal="" descr="opens that reporter's bug report">
+				<Param name="reporter" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.OpenGamepadSettings" func="yes">
+			<Overload retVal="" descr="opens the Add-On Settings list on PC in gamepad mode.">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.OpenLinkHidingWindows" func="yes">
+			<Overload retVal="" descr="opens link through the game's confirm dialog; in keyboard UI it hides given windows until the confirm is answered (click, focus back, browser closed, or 20 s at most), so it never opens behind them. Gamepad UI leaves windows as they are">
+				<Param name="windows" />
+				<Param name="url" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.OpenPastebin" func="yes">
+			<Overload retVal="" descr="opens (or confirms opening) external pastebin link; win steps aside in keyboard UI until the game's link confirm is answered">
+				<Param name="win" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.OpenURL" func="yes">
+			<Overload retVal="" descr="opens a link through the game's confirm dialog, on PC and console">
+				<Param name="url" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.PackNumbers" func="yes">
+			<Overload retVal="" descr="packs a list of numbers (or false gaps) into short text, several times smaller than the list, split into chunks under the 2,000 character SavedVariables limit; scale sets the decimals kept (10 keeps one)">
+				<Param name="list" />
+				<Param name="scale" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.PersistSubmenuOpenState" func="yes">
+			<Overload retVal="" descr="remembers LAM2 submenu's open/closed state. (PC only)">
+				<Param name="savedTable" />
+				<Param name="reference" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.PickCleanupMethod" func="yes">
+			<Overload retVal="" descr="the method names, and what Automatic would pick right now">
+				<Param name="force" />
+				<Param name="reason" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.PickDiskUnit" func="yes">
+			<Overload retVal="" descr="disk/memory-size formatting">
+				<Param name="usageMB" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.PickHouseDestination" func="yes">
+			<Overload retVal="" descr="a random destination, skipping opts.skipZones (a set of zone ids), opts.avoidZone and opts.avoidHouse; nil when none is left">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.PickMapMarkColor" func="yes">
+			<Overload retVal="" descr="the { r, g, b } for a color name, a random one for MAP_MARK_RANDOM or an unknown name, and nil for MAP_MARK_RAINBOW">
+				<Param name="name" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.PickQuestGiverMap" func="yes">
+			<Overload retVal="" descr="the entry for that map, or the first one">
+				<Param name="found" />
+				<Param name="map_id" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.PickTickStep" func="yes">
+			<Overload retVal="" descr="the first step in the list that leaves at most target ticks across span">
+				<Param name="span" />
+				<Param name="steps" />
+				<Param name="target" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.PixelSize" func="yes">
+			<Overload retVal="" descr="returns the current UI pixel scale">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.PlaceContextMenuBeside" func="yes">
+			<Overload retVal="" descr="moves the open menu beside another window in the same order, with the same opts">
+				<Param name="window" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.QRCodeCapacity" func="yes">
+			<Overload retVal="" descr="bytes that fit and modules per side">
+				<Param name="version" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.QRCodeSize" func="yes">
+			<Overload retVal="" descr="bytes that fit and modules per side">
+				<Param name="version" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RaiseLabel" func="yes">
+			<Overload retVal="" descr="draws a label above graph lines and markers (opts.level, default 20) and, unless opts.backdrop is false, puts a backing (opts.color) just under it; the label keeps its own draw layer unless opts.layer is given">
+				<Param name="label" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ReadLowAddOnMemoryWarning" func="yes">
+			<Overload retVal="" descr="used, limit when a UI error message is that warning, in any game language; nil for anything else">
+				<Param name="message" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RecordCapturedBug" func="yes">
+			<Overload retVal="" descr="records a captured error, capped">
+				<Param name="bugList" />
+				<Param name="text" />
+				<Param name="maxTracked" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RefreshContextMenu" func="yes">
+			<Overload retVal="" descr="rebuilds the currently open menu in place">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RefreshScrollableMenu" func="yes">
+			<Overload retVal="" descr="older names for context menu (ShowContextMenu / CloseContextMenu / RefreshContextMenu)">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RegisterActivityTrigger" func="yes">
+			<Overload retVal="" descr="adds a new &quot;is the player doing X&quot; trigger">
+				<Param name="definition" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RegisterActivityTriggerWatcher" func="yes">
+			<Overload retVal="" descr="watches for trigger state changes">
+				<Param name="namespace" />
+				<Param name="callback" />
+				<Param name="delayMs" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RegisterAddonDependencies" func="yes">
+			<Overload retVal="" descr="declares an add-on's dependencies for the Client Info panel">
+				<Param name="addonName" />
+				<Param name="requiredLibs" />
+				<Param name="optionalLibs" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RegisterCleanupListener" func="yes">
+			<Overload retVal="" descr="calls fn(result) after every cleanup from any add-on; result has source, method, picked, reason (what the caller passed, such as &quot;lowmem&quot;) and beforeLua/afterLua/freedLua, beforePool/afterPool/freedPool in MB">
+				<Param name="name" />
+				<Param name="fn" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RegisterInventoryMenu" func="yes">
+			<Overload retVal="" descr="adds entries to the game's right-click menu on inventory items; build(inventorySlot, add) runs while the game builds that menu, and add(text, callback) puts an entry in it through the game's own slot actions, so the menu is laid out once. Registering the same name again replaces its builder. (PC onl">
+				<Param name="name" />
+				<Param name="build" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RegisterKeybindDefaults" func="yes">
+			<Overload retVal="" descr="keybind-button handling and default-binding registration">
+				<Param name="namespace" />
+				<Param name="store" />
+				<Param name="defaults" />
+				<Param name="modifiers" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RegisterLamOptions" func="yes">
+			<Overload retVal="" descr="registers panel's options with LibAddonMenu-2.0 without gamepadOnly rows; Add-On Settings gets the full list.">
+				<Param name="lam" />
+				<Param name="id" />
+				<Param name="controls" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RegisterLowMemoryCallback" func="yes">
+			<Overload retVal="" descr="console only (returns false on PC). Calls fn(used, limit) when the game shows its &quot;Low Add-On memory: 70 MB/100 MB&quot; warning, so your add-on can drop caches or call StartLowMemoryRescue({ source = name }) before the game disables every add-on. LibAPH listens once for all add-ons">
+				<Param name="name" />
+				<Param name="fn" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RegisterModuleLifecycle" func="yes">
+			<Overload retVal="" descr="onLoad/onUnload hooks for modules that can apply live">
+				<Param name="modKey" />
+				<Param name="hooks" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RegisterPadFocus" func="yes">
+			<Overload retVal="" descr="one shared controller layer for every add-on window. Returns a handle with :Request(auto), :Release(passOn), :IsFocused() and :Unregister(). spec.canFocus(auto) says whether the window can act, spec.onFocus() and spec.onBlur(reason) run when it gets or loses the buttons (reason is &quot;taken&quot; or &quot;releas">
+				<Param name="name" />
+				<Param name="spec" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RegisterPadSettingsPanel" func="yes">
+			<Overload retVal="" descr="gives add-on's LibHarvensAddonSettings panel trigger jumps of 10 rows, stopping at sections, while the game's settings screen shows it; AppendConsoleLinks and ConsoleLinkSettings call it. (console only)">
+				<Param name="name" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ReholdGameSettings" func="yes">
+			<Overload retVal="" descr="switches Limit Background FPS and Idle Power Reduction off for a measurement without saving the change, again after a reload, back afterwards, and names what was held (PC only)">
+				<Param name="held" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ReleaseGameSettings" func="yes">
+			<Overload retVal="" descr="switches Limit Background FPS and Idle Power Reduction off for a measurement without saving the change, again after a reload, back afterwards, and names what was held (PC only)">
+				<Param name="held" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ReloadUIWhenSafe" func="yes">
+			<Overload retVal="" descr="defers a ReloadUI() until it's safe to do (not mid-combat, etc.)">
+				<Param name="namespace" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RememberSetting" func="yes">
+			<Overload retVal="" descr="adds a setting to that list, for an add-on menu of its own.">
+				<Param name="panel" />
+				<Param name="name" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RemoveFragmentFromScenes" func="yes">
+			<Overload retVal="" descr="batch scene-fragment registration">
+				<Param name="fragment" />
+				<Param name="sceneNames" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RenderBugReport" func="yes">
+			<Overload retVal="" descr="assembles the final report text">
+				<Param name="sections" />
+				<Param name="enabled" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RequestHouseJump" func="yes">
+			<Overload retVal="" descr="jumps after opts.delayMs (1000) and calls opts.onFailed() once when the jump fails, can't start from here, or no loading screen begins within opts.timeoutMs (20000); opts.isLive() lets the caller drop it quietly. Returns a handle with Cancel() and IsLive()">
+				<Param name="house" />
+				<Param name="outside" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RequestPrioritySave" func="yes">
+			<Overload retVal="" descr="forces an early SavedVariables write">
+				<Param name="addonName" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RequestPrioritySaveForRunningAddons" func="yes">
+			<Overload retVal="" descr="forces an early SavedVariables write">
+				<Param name="onSaved" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RequestThrottledPrioritySave" func="yes">
+			<Overload retVal="" descr="same as above but rate-limited">
+				<Param name="namespace" />
+				<Param name="addonName" />
+				<Param name="throttleMs" />
+				<Param name="force" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RequestThrottledPrioritySaveSweep" func="yes">
+			<Overload retVal="" descr="same as above but rate-limited">
+				<Param name="namespace" />
+				<Param name="throttleMs" />
+				<Param name="force" />
+				<Param name="onSaved" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ResetToDefaults" func="yes">
+			<Overload retVal="" descr="the reset-to-defaults loop the Reset button calls">
+				<Param name="settings" />
+				<Param name="defaults" />
+				<Param name="excludeKeys" />
+				<Param name="postFn" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RestoreSubmenuOpenState" func="yes">
+			<Overload retVal="" descr="remembers LAM2 submenu's open/closed state. (PC only)">
+				<Param name="savedTable" />
+				<Param name="reference" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RoundNumbers" func="yes">
+			<Overload retVal="" descr="rounds every number in a table and its subtables (default 2 decimals)">
+				<Param name="t" />
+				<Param name="decimals" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RunCleanup" func="yes">
+			<Overload retVal="" descr="runs one garbage collection with the Auto Lua Memory Cleaner methods: opts.method is &quot;automatic&quot; (default), &quot;background&quot;, &quot;aggressive&quot;, &quot;deep&quot; or &quot;vanilla&quot; (runs only with opts.force), opts.source names your add-on and opts.onDone(result) gets the result. A call while another add-on's cleanup is run">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RunInitStages" func="yes">
+			<Overload retVal="" descr="runs a list of init functions one per frame (staged add-on load)">
+				<Param name="name" />
+				<Param name="stages" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RunOrSchedule" func="yes">
+			<Overload retVal="" descr="spreads a function's work across frames within a time budget; jobs take turns, and each frame starts with the job after the last one that ran">
+				<Param name="name" />
+				<Param name="step" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.RunWhenPlayerActivated" func="yes">
+			<Overload retVal="" descr="defers a function until EVENT_PLAYER_ACTIVATED">
+				<Param name="namespace" />
+				<Param name="fn" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SafeCSA" func="yes">
+			<Overload retVal="" descr="shows a center-screen announcement only if the setting allows it">
+				<Param name="enabled" />
+				<Param name="title" />
+				<Param name="body" />
+				<Param name="lifespanMs" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.Schedule" func="yes">
+			<Overload retVal="" descr="spreads a function's work across frames within a time budget; jobs take turns, and each frame starts with the job after the last one that ran">
+				<Param name="name" />
+				<Param name="step" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ScheduleEach" func="yes">
+			<Overload retVal="" descr="numeric loop and list loop across frames, as many items per step as the budget allows; body(i, job) or body(i, value, job), opts.by sets the step, and returning LibAPH.STOP ends the loop">
+				<Param name="name" />
+				<Param name="list" />
+				<Param name="body" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ScheduleFor" func="yes">
+			<Overload retVal="" descr="numeric loop and list loop across frames, as many items per step as the budget allows; body(i, job) or body(i, value, job), opts.by sets the step, and returning LibAPH.STOP ends the loop">
+				<Param name="name" />
+				<Param name="first" />
+				<Param name="last" />
+				<Param name="body" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ScheduleLoop" func="yes">
+			<Overload retVal="" descr="runs body(i, value, job) per item across frames, opts.batch items per step (1 by default)">
+				<Param name="name" />
+				<Param name="items" />
+				<Param name="body" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SchedulePairs" func="yes">
+			<Overload retVal="" descr="walks a hash table's keys across frames; takes the key list when it starts and skips keys removed since">
+				<Param name="name" />
+				<Param name="map" />
+				<Param name="body" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ScheduleSequence" func="yes">
+			<Overload retVal="" descr="runs stages one after another, each until it returns true; a number waits that many ms">
+				<Param name="name" />
+				<Param name="stages" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ScheduleSort" func="yes">
+			<Overload retVal="" descr="stable merge sort across frames with one extra table the size of the list; the list is sorted in place once onDone runs, and mixed before then">
+				<Param name="name" />
+				<Param name="list" />
+				<Param name="less" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ScheduleWait" func="yes">
+			<Overload retVal="" descr="waits for a condition across frames before continuing">
+				<Param name="name" />
+				<Param name="condition" />
+				<Param name="onDone" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ScheduleWhile" func="yes">
+			<Overload retVal="" descr="runs body(job) across frames while condition(job) holds; LibAPH.STOP ends it">
+				<Param name="name" />
+				<Param name="condition" />
+				<Param name="body" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ScheduleWizardIfNeeded" func="yes">
+			<Overload retVal="" descr="runs the first-time setup wizard once, after a short delay">
+				<Param name="isCompleted" />
+				<Param name="runFn" />
+				<Param name="delayMs" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SelectGamepadInventoryTab" func="yes">
+			<Overload retVal="" descr="picks the gamepad inventory tab with that text; false when there's none">
+				<Param name="text" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SelectGamepadSkillLine" func="yes">
+			<Overload retVal="" descr="selects a skill line on the gamepad Skills screen">
+				<Param name="line" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SelectInList" func="yes">
+			<Overload retVal="" descr="finds an entry in a parametric list, and selects and flashes it">
+				<Param name="list" />
+				<Param name="matches" />
+				<Param name="label_of" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SelectScrollRow" func="yes">
+			<Overload retVal="" descr="waits for the entry to be listed, selects it, scrolls to it and flashes it unless no_flash, 30 tries by default">
+				<Param name="list" />
+				<Param name="matches" />
+				<Param name="label_of" />
+				<Param name="retries" />
+				<Param name="no_flash" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SelectWhenListed" func="yes">
+			<Overload retVal="" descr="the same for a list still filling up, calling missing if the entry never comes">
+				<Param name="list_of" />
+				<Param name="matches" />
+				<Param name="label_of" />
+				<Param name="missing" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SendRawChatLine" func="yes">
+			<Overload retVal="" descr="prints a raw line to chat, working on console where CHAT_SYSTEM:AddMessage doesn't">
+				<Param name="msg" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetAddonMetadataProvider" func="yes">
+			<Overload retVal="" descr="registers how to fetch an add-on's own metadata for reports">
+				<Param name="provider" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetBuild" func="yes">
+			<Overload retVal="" descr="called once by an add-on's BuildHash.lua, which the release workflow writes into the zip; hash is the SHA-256 of files, the sha256sum-style list of every file the zip ships; a call without hash marks a development copy, and a second call for the same add-on is ignored">
+				<Param name="addon" />
+				<Param name="hash" />
+				<Param name="files" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetFlashGuard" func="yes">
+			<Overload retVal="" descr="ends the flash as soon as check returns false, such as when its screen closes">
+				<Param name="check" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetFpsCap" func="yes">
+			<Overload retVal="" descr="the frame-rate cap (nil when uncapped). SetFpsCap takes FPS_CAP_MIN to FPS_CAP_MAX (10 to 1000), or nil / &quot;uncapped&quot; to remove the cap, and returns false, &quot;range&quot; or false, &quot;console&quot; when it can't (PC only)">
+				<Param name="fps" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetManifest" func="yes">
+			<Overload retVal="" descr="called once by BuildHash.lua with the manifest's ## Version and ## APIVersion, which the game never hands Lua; a second call for the same add-on is ignored">
+				<Param name="addon" />
+				<Param name="version" />
+				<Param name="api" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetMemoryDisplay" func="yes">
+			<Overload retVal="" descr="shows Lua and add-on pool memory at the top right while any add-on asks for it (&quot;Lua N MB Pool N MB&quot;). On PC it is LibAPH's own label, updated every second; on console it turns on the game's add-on memory display, moves it to the top right and adds Lua, and puts it back as the player had it once no ">
+				<Param name="owner" />
+				<Param name="on" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetSchedulerBudgetMs" func="yes">
+			<Overload retVal="" descr="reads/sets the per-frame time budget; with Adaptive off, the player's Background work per frame value wins over it and over adaptive growth; it shrinks to what is left of the game's per-frame add-on CPU limit (1000 ms on console) and drops to 1 ms while the add-on memory pool is above 95% of its cap">
+				<Param name="ms" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetSettingsSpot" func="yes">
+			<Overload retVal="" descr="reads and saves settings page's scroll spot, kept per server. kind is &quot;keyboard&quot;, &quot;pad&quot; or &quot;console&quot;; nil clears it.">
+				<Param name="kind" />
+				<Param name="name" />
+				<Param name="value" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetSlashCommandsShown" func="yes">
+			<Overload retVal="" descr="adds or removes slash commands and clears the chat autocomplete, so a command only exists while it can act">
+				<Param name="names" />
+				<Param name="shown" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetStatusIconFocused" func="yes">
+			<Overload retVal="" descr="highlights an icon on console focus">
+				<Param name="icon" />
+				<Param name="focused" />
+				<Param name="focusScale" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetTextIfChanged" func="yes">
+			<Overload retVal="" descr="sets a label's text only when it differs from what this function last set, so text redrawn every frame or second makes no work when nothing changed">
+				<Param name="label" />
+				<Param name="text" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SettingsLinesFromControls" func="yes">
+			<Overload retVal="" descr="one line per setting with its current value, slider values and dropdown choices included, headers and submenus indented">
+				<Param name="controls" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SettingsListPress" func="yes">
+			<Overload retVal="" descr="key handler bound in UI/Bindings.xml for page_up and page_down in registered panels; returns false while a dialog is on screen or another author's panel is open">
+				<Param name="key" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SettingsMenuEntries" func="yes">
+			<Overload retVal="" descr="turns LibAddonMenu-2.0 options table into context menu entries, so the same settings can sit in an add-on's own menu: checkboxes stay checkboxes, dropdowns open their choices with the current one green, multi-select dropdowns give pick_many entries with options(), selectAll() and clearAll(), sliders">
+				<Param name="controls" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetToggleArrowOpen" func="yes">
+			<Overload retVal="" descr="expand/collapse arrow control">
+				<Param name="button" />
+				<Param name="open" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SetWindowActive" func="yes">
+			<Overload retVal="" descr="shows/hides a window based on whether it has anything to display">
+				<Param name="window" />
+				<Param name="label" />
+				<Param name="isActive" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShortBuild" func="yes">
+			<Overload retVal="" descr="the first 16 characters of the hash, or the development copy text; bug reports add it to each add-on's line and to their first line">
+				<Param name="addon" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowBuildHashes" func="yes">
+			<Overload retVal="" descr="the /libaphhash text, and the copy box that shows it">
+				<Param name="filter" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowContextMenu" func="yes">
+			<Overload retVal="" descr="opens/closes the multi-level menu; it opens beside opts.window (or control): on the side (below, above, left or right) where the whole menu fits and the screen is most open, else the roomier of below and above, then inside, with opts.gap, opts.belowGap and opts.aboveGap keeping room for hint bars">
+				<Param name="control" />
+				<Param name="entries" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowDialogChained" func="yes">
+			<Overload retVal="" descr="shows one dialog after another in sequence; onShown(dialog, isGamepad) runs once it is on screen">
+				<Param name="dialogId" />
+				<Param name="title" />
+				<Param name="body" />
+				<Param name="buttons" />
+				<Param name="delayMs" />
+				<Param name="onClosed" />
+				<Param name="onShown" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowDialogHidingWindows" func="yes">
+			<Overload retVal="" descr="hides given windows while a dialog is up, restores them after, ref-counted across chained steps">
+				<Param name="windows" />
+				<Param name="dialogId" />
+				<Param name="title" />
+				<Param name="body" />
+				<Param name="buttons" />
+				<Param name="delayMs" />
+				<Param name="onClosed" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowGamepadOptions" func="yes">
+			<Overload retVal="" descr="gamepad list of ticks and choices under headers. Rows take header, text, hint and either checkbox with checked() and onToggle(now), or callback(index); a tick flips in place and the list keeps its row. Takes opts.title, opts.rows, opts.selected and opts.onCancel">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowGamepadPicker" func="yes">
+			<Overload retVal="" descr="console text entry and picker dialogs; allowEmpty = true lets A accept empty text entry">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowGamepadTextEntry" func="yes">
+			<Overload retVal="" descr="console text entry and picker dialogs; allowEmpty = true lets A accept empty text entry">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowGroupedChoiceMenu" func="yes">
+			<Overload retVal="" descr="a long list of choices split into one scrollable submenu per group (e.g. Default Categories / User Categories), with the current choice ticked and its group colored">
+				<Param name="control" />
+				<Param name="groups" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowMenuScene" func="yes">
+			<Overload retVal="" descr="opens a main-menu scene through the keyboard main menu when it knows the scene, otherwise through SCENE_MANAGER">
+				<Param name="scene" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowMissingLibraryWarning" func="yes">
+			<Overload retVal="" descr="builds the alerts for LibAddonMenu-2.0 and LibHarvensAddonSettings, prints them once per saved table, or shows them in one dialog">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowQRCode" func="yes">
+			<Overload retVal="" descr="shows opts.text as QR code in its own window under opts.title; opts.owner closes it with that window; long text splits into parts that Previous and Next, D-pad or LB and RB turn; B closes it">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowScrollableMenu" func="yes">
+			<Overload retVal="" descr="older names for context menu (ShowContextMenu / CloseContextMenu / RefreshContextMenu)">
+				<Param name="control" />
+				<Param name="entries" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowSkill" func="yes">
+			<Overload retVal="" descr="opens the Skills screen on a skill and blinks it, on keyboard and controller. opts.check(line) can stop at the skill line">
+				<Param name="skill_data" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ShowSkillByAbility" func="yes">
+			<Overload retVal="" descr="opens the Skills screen on a skill and blinks it, on keyboard and controller. opts.check(line) can stop at the skill line">
+				<Param name="ability" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SkipLamSettingsPanel" func="yes">
+			<Overload retVal="" descr="keeps LibAddonMenu-2.0 panel out of that list and out of Add-On Settings.">
+				<Param name="id" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SkipRecentSettingsPanel" func="yes">
+			<Overload retVal="" descr="keeps panel's settings out of that list.">
+				<Param name="name" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SplitQRCodeText" func="yes">
+			<Overload retVal="" descr="splits text into equal parts that fit, at line break where it can, never inside character">
+				<Param name="text" />
+				<Param name="maxBytes" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SplitSavedText" func="yes">
+			<Overload retVal="" descr="splits text into pieces short enough for SavedVariables without cutting a letter, and joins them back">
+				<Param name="text" />
+				<Param name="piece_bytes" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.StartLowMemoryRescue" func="yes">
+			<Overload retVal="" descr="console only (returns false, &quot;no limit&quot; on PC). Your add-on starts it, usually from RegisterLowMemoryCallback; LibAPH never starts it by itself. It cleans in small steps every frame within the add-on CPU time the game leaves free (about 2 ms, up to 6 ms near the limit) until add-on memory is back un">
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.StashFunc" func="yes">
+			<Overload retVal="" descr="keeps a disabled module's function retrievable without re-enabling it">
+				<Param name="modKey" />
+				<Param name="fname" />
+				<Param name="fn" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.StepActiveSearch" func="yes">
+			<Overload retVal="" descr="cycles a search box's matches forward/backward">
+				<Param name="direction" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.StepCleanup" func="yes">
+			<Overload retVal="" descr="stepped garbage-collection job every add-on's cleanup routes through; { gentle = true } takes one slice per frame, and any plain request joins it at full speed">
+				<Param name="passes" />
+				<Param name="onDone" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.StepTimeLeftMs" func="yes">
+			<Overload retVal="" descr="inside a scheduled step, how many ms the step may still use this frame; check it in data-sized loops and return false to carry on next frame">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.StopFlash" func="yes">
+			<Overload retVal="" descr="ends the flash and reports what's flashing">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.StopLowMemoryRescue" func="yes">
+			<Overload retVal="" descr="console only (returns false, &quot;no limit&quot; on PC). Your add-on starts it, usually from RegisterLowMemoryCallback; LibAPH never starts it by itself. It cleans in small steps every frame within the add-on CPU time the game leaves free (about 2 ms, up to 6 ms near the limit) until add-on memory is back un">
+				<Param name="source" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.StripColors" func="yes">
+			<Overload retVal="" descr="strips color markup from a string">
+				<Param name="text" />
+				<Param name="fallback" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.StyleRowBackground" func="yes">
+			<Overload retVal="" descr="row striping and scrollbar styling">
+				<Param name="texture" />
+				<Param name="index" />
+				<Param name="is_section" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.StyleScrollList" func="yes">
+			<Overload retVal="" descr="row striping and scrollbar styling">
+				<Param name="list" />
+				<Param name="name" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.SyncModuleLifecycle" func="yes">
+			<Overload retVal="" descr="onLoad/onUnload hooks for modules that can apply live">
+				<Param name="modulesTable" />
+				<Param name="modKey" />
+				<Param name="isDisabled" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.TintConsoleSettings" func="yes">
+			<Overload retVal="" descr="same colours for LibHarvensAddonSettings settings: sections green, or sections[label]; buttons red when they carry a tooltip (warn-first buttons keep their warning there), cyan otherwise">
+				<Param name="lhas" />
+				<Param name="settings" />
+				<Param name="sections" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.TintSettings" func="yes">
+			<Overload retVal="" descr="colours LAM controls in place and returns them: headers and submenus green, or sections[title]; buttons cyan, red when they warn first; description titles 9CD04C. Text that already has a colour stays as it is">
+				<Param name="controls" />
+				<Param name="sections" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ToggleModuleDisabled" func="yes">
+			<Overload retVal="" descr="soft-disables/re-enables one module">
+				<Param name="store" />
+				<Param name="moduleFileFuncs" />
+				<Param name="modKey" />
+				<Param name="notifyFn" />
+				<Param name="silent" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.TrackSubmenuOpenState" func="yes">
+			<Overload retVal="" descr="remembers LAM2 submenu's open/closed state. (PC only)">
+				<Param name="savedTable" />
+				<Param name="reference" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.UiModeStore" func="yes">
+			<Overload retVal="" descr="returns the table holding the current mode's settings: store on keyboard and console, store.gamepad_ui on PC in gamepad mode. seed lists keys copied from store the first time gamepad mode is used.">
+				<Param name="store" />
+				<Param name="seed" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.UiModeValue" func="yes">
+			<Overload retVal="" descr="reads key for the current mode, falling back to defaults[key].">
+				<Param name="store" />
+				<Param name="defaults" />
+				<Param name="key" />
+				<Param name="seed" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.UnpackNumbers" func="yes">
+			<Overload retVal="" descr="packs a list of numbers (or false gaps) into short text, several times smaller than the list, split into chunks under the 2,000 character SavedVariables limit; scale sets the decimals kept (10 keeps one)">
+				<Param name="packed" />
+				<Param name="scale" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.UnregisterActivityTriggerWatcher" func="yes">
+			<Overload retVal="" descr="watches for trigger state changes">
+				<Param name="namespace" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.UnregisterCleanupListener" func="yes">
+			<Overload retVal="" descr="calls fn(result) after every cleanup from any add-on; result has source, method, picked, reason (what the caller passed, such as &quot;lowmem&quot;) and beforeLua/afterLua/freedLua, beforePool/afterPool/freedPool in MB">
+				<Param name="name" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.UnregisterLowMemoryCallback" func="yes">
+			<Overload retVal="" descr="console only (returns false on PC). Calls fn(used, limit) when the game shows its &quot;Low Add-On memory: 70 MB/100 MB&quot; warning, so your add-on can drop caches or call StartLowMemoryRescue({ source = name }) before the game disables every add-on. LibAPH listens once for all add-ons">
+				<Param name="name" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.UnwatchKeptBinds" func="yes">
+			<Overload retVal="" descr="follows Controls: a kept key rebound there is stored with its new key, and one unbound there is forgotten">
+				<Param name="owner" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.UpdateQRCode" func="yes">
+			<Overload retVal="" descr="shows opts.text as QR code in its own window under opts.title; opts.owner closes it with that window; long text splits into parts that Previous and Next, D-pad or LB and RB turn; B closes it">
+				<Param name="owner" />
+				<Param name="text" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.UpdateStatusIconStrip" func="yes">
+			<Overload retVal="" descr="repositions/refreshes an icon strip">
+				<Param name="icons" />
+				<Param name="anchorControl" />
+				<Param name="statusIcons" />
+				<Param name="growLeftward" />
+				<Param name="offsetX" />
+				<Param name="relativePoint" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.UseContextMenuForCombo" func="yes">
+			<Overload retVal="" descr="adapts a combo box to open through this context menu">
+				<Param name="container" />
+				<Param name="build" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.UseGreenSelection" func="yes">
+			<Overload retVal="" descr="colors a dropdown's selected entry green">
+				<Param name="combo" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.UseTextSelection" func="yes">
+			<Overload retVal="" descr="shows a dropdown's selected entries as colored text with no background.">
+				<Param name="combo" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.WaitUntil" func="yes">
+			<Overload retVal="" descr="calls fn as soon as ready returns true, checking every 100 ms">
+				<Param name="ready" />
+				<Param name="fn" />
+				<Param name="retries" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.WarnOnceAboutLibraries" func="yes">
+			<Overload retVal="" descr="builds the alerts for LibAddonMenu-2.0 and LibHarvensAddonSettings, prints them once per saved table, or shows them in one dialog">
+				<Param name="saved" />
+				<Param name="alerts" />
+				<Param name="print_alert" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.WatchKeptBinds" func="yes">
+			<Overload retVal="" descr="follows Controls: a kept key rebound there is stored with its new key, and one unbound there is forgotten">
+				<Param name="owner" />
+				<Param name="get_store" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.WatchUiMode" func="yes">
+			<Overload retVal="" descr="runs fn(gamepad) when PC switches between keyboard and gamepad mode. (PC only)">
+				<Param name="fn" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.WhenSettled" func="yes">
+			<Overload retVal="" descr="calls fn with the control once it's shown and has stopped moving, 40 tries by default">
+				<Param name="find" />
+				<Param name="fn" />
+				<Param name="retries" />
+				<Param name="give_up" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.WrapText" func="yes">
+			<Overload retVal="" descr="returns the text broken into lines that fit width at the label's font, the line count, and whether a single word is still too wide; lists break between items (at &quot;, &quot;) before words; colour codes don't count toward the width">
+				<Param name="label" />
+				<Param name="text" />
+				<Param name="width" />
+				<Param name="opts" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="LibAPH.ZoneLeadsTo" func="yes">
+			<Overload retVal="" descr="true for the same zone, parent and child, or when one zone's map sits inside the other's">
+				<Param name="from_zone" />
+				<Param name="to_zone" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="local" />
+		<KeyWord name="mark:Clear" func="yes">
+			<Overload retVal="" descr="removes the shape, says whether one is up, and restarts the animation after a setting changes">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="mark:IsShown" func="yes">
+			<Overload retVal="" descr="removes the shape, says whether one is up, and restarts the animation after a setting changes">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="mark:RestartPulse" func="yes">
+			<Overload retVal="" descr="removes the shape, says whether one is up, and restarts the animation after a setting changes">
+			</Overload>
+		</KeyWord>
+		<KeyWord name="mark:ShowSpots" func="yes">
+			<Overload retVal="" descr="draws around { x, z } spots on the current map, sets the waypoint on the nearest one and pans to it; false with no map or no spots">
+				<Param name="spots" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="mark:ShowWaypoint" func="yes">
+			<Overload retVal="" descr="sets the waypoint and pans, with no shape">
+				<Param name="x" />
+				<Param name="z" />
+			</Overload>
+		</KeyWord>
+		<KeyWord name="nil" />
+		<KeyWord name="not" />
+		<KeyWord name="or" />
+		<KeyWord name="repeat" />
+		<KeyWord name="return" />
+		<KeyWord name="then" />
+		<KeyWord name="true" />
+		<KeyWord name="until" />
+		<KeyWord name="while" />
+	</AutoComplete>
+</NotepadPlus>

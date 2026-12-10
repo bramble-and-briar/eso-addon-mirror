@@ -1,9 +1,11 @@
 -- KelaPadUI custom trading-house tooltip controls (KPUI_* templates).
 
+local KelaPadUI = KelaPadUI
+
 local TradingHouse = KelaPadUI.TradingHouse
 local colors = TradingHouse.colors
 
-function KPUI_ItemTypeGuildStat_OnInitialize(control)
+function KelaPadUI.ItemTypeGuildStatOnInitialize(control)
 	local rows = {}
 	control.SetItemTypeGuildStat = function(itemLink, itemTradeCategory, lastControl)
 		
@@ -114,7 +116,7 @@ local function GetMMColumn(container, follower, followerOffsetX)
 	return label
 end
 
-function KPUI_MainInfo_OnInitialize(control)
+function KelaPadUI.MainInfoOnInitialize(control)
 	control.SetItemInfo = function(priceInfoTTC, priceInfoATT, currentScene, selectedData, stackCount)
 		local colors = KelaPadUI.Const.Colors
 		
@@ -360,7 +362,7 @@ local function KelaAddGraphDot(graph, x, y, color)
 	graph.drawArea:SetInsets(graph.numDots, left - 2, right + 2, top - 2, bottom + 2)
 end
 
-function KPUI_Graph_OnInitialize(control)
+function KelaPadUI.GraphOnInitialize(control)
 	local rows = {}
 	local rowFake
 	-- Keep the XML independent of ATT: create the ATT graph child only when available.
@@ -462,7 +464,7 @@ function KPUI_Graph_OnInitialize(control)
 	end
 end
 
-function KPUI_PreviousListings_OnInitialize(control)
+function KelaPadUI.PreviousListingsOnInitialize(control)
 	control.SetPreviousListings = function(listingItemsTable, lastControl)
 		for i = 1, 5 do
 			local row = GetControl(control:GetName().."row"..i)
@@ -542,7 +544,7 @@ function KPUI_PreviousListings_OnInitialize(control)
 	end
 end
 
-function KPUI_OtherQualityInfo_OnInitialize(control)
+function KelaPadUI.OtherQualityInfoOnInitialize(control)
 	control.SetOtherQualityPrices = function(itemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink, lastControl)
 
 		local titleSubTitle = " "
@@ -739,7 +741,7 @@ function KPUI_OtherQualityInfo_OnInitialize(control)
 	end
 end
 
-function KPUI_ProductMaterialInfo_OnInitialize(control)
+function KelaPadUI.ProductMaterialInfoOnInitialize(control)
 	control.SetRawProductPrices = function(resultItemLink, priceInfoTTC, priceInfoATT, lastControl)
 		
 		local rowTTC, rowATT
@@ -806,7 +808,7 @@ function KPUI_ProductMaterialInfo_OnInitialize(control)
 	end
 end
 
-function KPUI_CraftingInfo_OnInitialize(control)
+function KelaPadUI.CraftingInfoOnInitialize(control)
 	control.SetItemPrices = function(craftingComponentPrices, lastControl)
 		if next(craftingComponentPrices) ~= nil then
 		

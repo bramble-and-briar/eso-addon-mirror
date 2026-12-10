@@ -1,6 +1,7 @@
 -- Ref: docs/adr/0012-savedvars-account-wide-y-migracion-por-personaje.md
 -- Ref: docs/adr/0013-protocolo-versionado-de-esquema-y-migraciones-de-misiones.md
 -- Ref: docs/adr/0018-ejes-de-victoria-modo-freeform-y-objetivos-requeridos.md
+-- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -9,6 +10,7 @@ Addon.TutorialQuest = {}
 local TutorialQuest = Addon.TutorialQuest
 
 TutorialQuest.TOTAL_STEPS = 3
+TutorialQuest.SHOWCASE_VERSION = "2.0.0"
 
 local STEP_DEFINITIONS = {
     [1] = {
@@ -22,6 +24,9 @@ local STEP_DEFINITIONS = {
         descKey = "TUTORIAL_1_DESC",
         completionKey = "TUTORIAL_1_COMPLETION_MSG",
         sequentialDiscoveries = false,
+        recommendHideMapAreas = true,
+        parchmentEnabled = true,
+        parchmentMedium = "animal_skin",
         stealthMode = function()
             return Addon.Constants.STEALTH_MODE.DISABLED
         end,
@@ -29,7 +34,43 @@ local STEP_DEFINITIONS = {
             return {}
         end,
         buildDiscoveries = function()
-            return {}
+            local L = Addon.Locale
+            return {
+                {
+                    x = 0.4883915782,
+                    y = 0.2119407207,
+                    worldX = 102622,
+                    worldY = 16795,
+                    worldZ = 296934,
+                    radius = 2350,
+                    zoneId = 3,
+                    mapId = 63,
+                    poiIndex = 35,
+                    masterPoiCompleted = true,
+                    message = L:Get("TUTORIAL_1_DISC_1_MSG"),
+                    required = false,
+                    discovered = false,
+                },
+                {
+                    x = 0.4862702489,
+                    y = 0.2325494587,
+                    worldX = 102460,
+                    worldY = 16728,
+                    worldZ = 298536,
+                    radius = 800,
+                    zoneId = 3,
+                    mapId = 63,
+                    poiIndex = 35,
+                    masterPoiCompleted = true,
+                    message = L:Get("TUTORIAL_1_DISC_2_MSG"),
+                    parchmentEnabled = true,
+                    parchmentMedium = "note",
+                    parchmentTitle = L:Get("TUTORIAL_1_DISC_2_PARCHMENT_TITLE"),
+                    parchmentBody = L:Get("TUTORIAL_1_DISC_2_PARCHMENT_BODY"),
+                    required = false,
+                    discovered = false,
+                },
+            }
         end,
         buildDialogues = function()
             local L = Addon.Locale
@@ -39,14 +80,24 @@ local STEP_DEFINITIONS = {
                     zoneId = 3,
                     clue = L:Get("TUTORIAL_1_NPC_1_CLUE"),
                     response = L:Get("TUTORIAL_1_NPC_1_RESPONSE"),
+                    announcementMessage = L:Get("TUTORIAL_1_NPC_1_ANNOUNCE"),
+                    vampireAltEnabled = true,
+                    vampireAltText = L:Get("TUTORIAL_1_NPC_1_VAMPIRE_ALT"),
                     required = false,
                     executed = false,
                 },
                 {
                     npcName = L:Get("TUTORIAL_1_NPC_2_NAME"),
                     zoneId = 3,
+                    poiIndex = 68,
+                    masterPoiCompleted = true,
                     clue = L:Get("TUTORIAL_1_NPC_2_CLUE"),
                     response = L:Get("TUTORIAL_1_NPC_2_RESPONSE"),
+                    announcementMessage = L:Get("TUTORIAL_1_NPC_2_ANNOUNCE"),
+                    parchmentEnabled = true,
+                    parchmentMedium = "note",
+                    parchmentTitle = L:Get("TUTORIAL_1_NPC_2_PARCHMENT_TITLE"),
+                    parchmentBody = L:Get("TUTORIAL_1_NPC_2_PARCHMENT_BODY"),
                     required = false,
                     executed = false,
                 },
@@ -62,6 +113,8 @@ local STEP_DEFINITIONS = {
         descKey = "TUTORIAL_2_DESC",
         completionKey = "TUTORIAL_2_COMPLETION_MSG",
         sequentialDiscoveries = true,
+        parchmentEnabled = true,
+        parchmentMedium = "scroll",
         stealthMode = function()
             return Addon.Constants.STEALTH_MODE.OPTIONAL
         end,
@@ -130,6 +183,8 @@ local STEP_DEFINITIONS = {
         descKey = "TUTORIAL_3_DESC",
         completionKey = "TUTORIAL_3_COMPLETION_MSG",
         sequentialDiscoveries = false,
+        parchmentEnabled = true,
+        parchmentMedium = "bloody_yellowed_paper",
         stealthMode = function()
             return Addon.Constants.STEALTH_MODE.DISABLED
         end,
@@ -146,12 +201,12 @@ local STEP_DEFINITIONS = {
                     zoneId = 3,
                     targetX = 0.6294734478,
                     targetY = 0.2389173359,
-                    worldX = 113411,
-                    worldZ = 299267,
-                    areaCenterX = 0.6096014641,
-                    areaCenterY = 0.2472405289,
-                    areaRadius = 0.039,
-                    radius = 3900,
+                    worldX = 115814,
+                    worldZ = 299547,
+                    areaCenterX = 0.6272053504,
+                    areaCenterY = 0.2599106445,
+                    areaRadius = 0.0235,
+                    radius = 2350,
                     customMessage = L:Get("TUTORIAL_3_TARGET_1_MSG"),
                     customMessageInLocation = L:Get("TUTORIAL_3_TARGET_1_LOC_MSG"),
                 },
@@ -162,15 +217,12 @@ local STEP_DEFINITIONS = {
                     optional = true,
                     isPlayer = false,
                     locationRequired = false,
-                    zoneId = 3,
                     targetX = 0.6890279651,
                     targetY = 0.3536676466,
-                    worldX = 119149,
-                    worldZ = 306809,
-                    areaCenterX = 0.6716449522,
-                    areaCenterY = 0.3689295318,
-                    areaRadius = 0.039,
-                    radius = 3900,
+                    areaCenterX = 0.6975937843,
+                    areaCenterY = 0.3637615736,
+                    areaRadius = 0.0235,
+                    radius = 2350,
                     customMessage = L:Get("TUTORIAL_3_TARGET_2_MSG"),
                     customMessageInLocation = "",
                 },
@@ -187,26 +239,12 @@ local STEP_DEFINITIONS = {
 
 local function EnsureTutorialState(savedVars)
     if type(savedVars) ~= "table" then
-        return { steps = {} }
+        return {}
     end
     if type(savedVars.tutorialState) ~= "table" then
         savedVars.tutorialState = {}
     end
-    if type(savedVars.tutorialState.steps) ~= "table" then
-        savedVars.tutorialState.steps = {}
-    end
     return savedVars.tutorialState
-end
-
-local function EnsureStepEntry(state, step)
-    if type(state.steps[step]) ~= "table" then
-        state.steps[step] = {
-            seeded = false,
-            resolved = false,
-            resolution = nil,
-        }
-    end
-    return state.steps[step]
 end
 
 function TutorialQuest:GetStepDefinition(step)
@@ -220,14 +258,16 @@ function TutorialQuest:BuildQuestRecordForStep(repo, step, newId)
     end
 
     local L = Addon.Locale
-    local statuses = Addon.Constants.QUEST_STATUS
     local roles = Addon.Constants.QUEST_ROLE
+    local lifecycles = Addon.Constants.QUEST_LIFECYCLE
     local targets = def.buildTargets()
     local discoveries = def.buildDiscoveries()
     local dialogues = def.buildDialogues()
 
     local data = {
-        status = statuses.OFFERED,
+        lifecycle = lifecycles.RECEIVED,
+        status = Addon.Constants.QUEST_STATUS.OFFERED,
+        resolution = nil,
         senderDisplayName = "",
         senderCharacterName = L:Get("TUTORIAL_SENDER_NAME"),
         recipientAccount = "",
@@ -245,7 +285,9 @@ function TutorialQuest:BuildQuestRecordForStep(repo, step, newId)
         worldZ = def.worldZ,
         targetX = def.targetX,
         targetY = def.targetY,
-        recommendHideMapAreas = true,
+        recommendHideMapAreas = def.recommendHideMapAreas ~= false,
+        parchmentEnabled = def.parchmentEnabled == true,
+        parchmentMedium = def.parchmentMedium,
         stealthMode = def.stealthMode(),
         icon = def.icon,
         isTutorial = true,
@@ -266,98 +308,12 @@ function TutorialQuest:BuildQuestRecordForStep(repo, step, newId)
     return quest
 end
 
-local function SyncTargetsWithCanonical(existingTargets, canonicalTargets)
-    local updated = {}
-    for i, canon in ipairs(canonicalTargets) do
-        local prev = type(existingTargets) == "table" and existingTargets[i] or nil
-        if type(prev) == "table" then
-            canon.currentCount = math.min(canon.requiredCount or 1, math.max(0, tonumber(prev.currentCount) or 0))
-        end
-        updated[i] = canon
-    end
-    return updated
-end
-
-local function SyncDiscoveriesWithCanonical(existingDiscoveries, canonicalDiscoveries)
-    local updated = {}
-    for i, canon in ipairs(canonicalDiscoveries) do
-        local prev = type(existingDiscoveries) == "table" and existingDiscoveries[i] or nil
-        if type(prev) == "table" then
-            canon.discovered = (prev.discovered == true)
-        end
-        updated[i] = canon
-    end
-    return updated
-end
-
-local function SyncDialoguesWithCanonical(existingDialogues, canonicalDialogues)
-    local updated = {}
-    for i, canon in ipairs(canonicalDialogues) do
-        local prev = type(existingDialogues) == "table" and existingDialogues[i] or nil
-        if type(prev) == "table" then
-            canon.executed = (prev.executed == true)
-        end
-        updated[i] = canon
-    end
-    return updated
-end
-
-function TutorialQuest:RefreshExistingQuest(repo, quest)
-    if type(quest) ~= "table" or quest.isTutorial ~= true then
-        return false
-    end
-    local step = tonumber(quest.tutorialStep)
-    if not step or not self:GetStepDefinition(step) then
-        return false
-    end
-
-    local canonical = self:BuildQuestRecordForStep(repo, step, quest.id)
-    if not canonical then
-        return false
-    end
-
-    quest.title = canonical.title
-    quest.description = canonical.description
-    quest.completionMessage = canonical.completionMessage
-    quest.senderDisplayName = canonical.senderDisplayName
-    quest.senderCharacterName = canonical.senderCharacterName
-    quest.icon = canonical.icon
-    quest.zoneId = canonical.zoneId
-    quest.mapId = canonical.mapId
-    quest.mapName = canonical.mapName
-    quest.worldX = canonical.worldX
-    quest.worldY = canonical.worldY
-    quest.worldZ = canonical.worldZ
-    quest.targetX = canonical.targetX
-    quest.targetY = canonical.targetY
-    quest.sequentialDiscoveries = canonical.sequentialDiscoveries
-    quest.stealthMode = canonical.stealthMode
-    quest.recommendHideMapAreas = canonical.recommendHideMapAreas
-    quest.targets = SyncTargetsWithCanonical(quest.targets, canonical.targets)
-    quest.discoveries = SyncDiscoveriesWithCanonical(quest.discoveries, canonical.discoveries)
-    quest.dialogues = SyncDialoguesWithCanonical(quest.dialogues, canonical.dialogues)
-    quest.schemaVersion = canonical.schemaVersion
-    quest.needsMigration = nil
-    quest.migrationReason = nil
-
-    if Addon.QuestMigration then
-        Addon.QuestMigration:MigrateQuestRecord(quest)
-    end
-    return true
-end
-
 function TutorialQuest:SeedStep(repo, step, notify)
     if not repo or not repo.savedVars then
         return nil
     end
     local def = self:GetStepDefinition(step)
     if not def then
-        return nil
-    end
-
-    local state = EnsureTutorialState(repo.savedVars)
-    local entry = EnsureStepEntry(state, step)
-    if entry.seeded then
         return nil
     end
 
@@ -374,11 +330,34 @@ function TutorialQuest:SeedStep(repo, step, notify)
         repo._questById[quest.id] = quest
     end
 
-    entry.seeded = true
     if notify ~= false then
         repo:NotifyListeners("QUEST_CREATED", quest)
     end
     return quest
+end
+
+local function ClearTutorialQuests(repo, state)
+    state.steps = nil
+    local keptQuests = {}
+    local hadActiveTutorial = false
+    for _, q in ipairs(repo.savedVars.quests or {}) do
+        if q.isTutorial == true then
+            if repo.savedVars.activeQuestId == q.id then
+                hadActiveTutorial = true
+            end
+            if repo._questById and q.id then
+                repo._questById[q.id] = nil
+            end
+        else
+            table.insert(keptQuests, q)
+        end
+    end
+    repo.savedVars.quests = keptQuests
+    if hadActiveTutorial or (repo.savedVars.activeQuestId and repo._questById and not repo._questById[repo.savedVars.activeQuestId]) then
+        repo.savedVars.activeQuestId = nil
+        return true
+    end
+    return false
 end
 
 function TutorialQuest:InitializeForRepository(repo)
@@ -386,62 +365,17 @@ function TutorialQuest:InitializeForRepository(repo)
         return
     end
     local state = EnsureTutorialState(repo.savedVars)
-
-    for _, q in ipairs(repo.savedVars.quests or {}) do
-        if q.isTutorial == true and q.tutorialStep then
-            local step = tonumber(q.tutorialStep)
-            if step and self:GetStepDefinition(step) then
-                local entry = EnsureStepEntry(state, step)
-                entry.seeded = true
-                if q.completed then
-                    entry.resolved = true
-                    entry.resolution = Addon.Constants.QUEST_RESOLUTION.COMPLETED
-                elseif q.failed then
-                    entry.resolved = true
-                    entry.resolution = Addon.Constants.QUEST_RESOLUTION.FAILED
-                end
-                self:RefreshExistingQuest(repo, q)
-            end
+    local currentVersion = self.SHOWCASE_VERSION
+    local needsReseed = (currentVersion and state.lastShowcaseVersion ~= currentVersion)
+        or (not state.lastShowcaseVersion and not state.seeded)
+    if needsReseed then
+        ClearTutorialQuests(repo, state)
+        for step = 1, self.TOTAL_STEPS do
+            self:SeedStep(repo, step, false)
         end
-    end
-
-    local step1 = EnsureStepEntry(state, 1)
-    if not step1.seeded then
-        self:SeedStep(repo, 1, false)
-    elseif step1.resolution == Addon.Constants.QUEST_RESOLUTION.COMPLETED then
-        local step2 = EnsureStepEntry(state, 2)
-        if not step2.seeded then
-            self:SeedStep(repo, 2, false)
-        elseif step2.resolution == Addon.Constants.QUEST_RESOLUTION.COMPLETED then
-            local step3 = EnsureStepEntry(state, 3)
-            if not step3.seeded then
-                self:SeedStep(repo, 3, false)
-            end
+        if currentVersion then
+            state.lastShowcaseVersion = currentVersion
         end
+        state.seeded = true
     end
-end
-
-function TutorialQuest:OnQuestResolved(repo, quest, resolution)
-    if not repo or not repo.savedVars or type(quest) ~= "table" or quest.isTutorial ~= true then
-        return nil
-    end
-    local step = tonumber(quest.tutorialStep)
-    if not step or not self:GetStepDefinition(step) then
-        return nil
-    end
-
-    local state = EnsureTutorialState(repo.savedVars)
-    local entry = EnsureStepEntry(state, step)
-    entry.seeded = true
-    entry.resolved = true
-    entry.resolution = resolution
-
-    if resolution == Addon.Constants.QUEST_RESOLUTION.COMPLETED and step < self.TOTAL_STEPS then
-        local nextStep = step + 1
-        local nextEntry = EnsureStepEntry(state, nextStep)
-        if not nextEntry.seeded then
-            return self:SeedStep(repo, nextStep, true)
-        end
-    end
-    return nil
 end

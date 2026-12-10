@@ -1,31 +1,19 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/Ellimist_Entreri/In-Combat-Menu-Block__2935",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "Ellimist_Entreri",
   "canonical_id": "esoui:2935",
   "category_id": "25",
-  "compatibility": [
-    {
-      "name": "Blackwood",
-      "version": "7.0.5"
-    },
-    {
-      "name": "Flames of Ambition",
-      "version": "6.3.5"
-    },
-    {
-      "name": "Markarth",
-      "version": "6.2.5"
-    }
-  ],
+  "compatibility": [],
   "content_id": "esoui:2935",
   "deleted": false,
   "directories": [
     "InCombatMenuBlock"
   ],
   "download_url": "https://www.esoui.com/downloads/dl2935/",
-  "fingerprint": "768df88ac17b78d8562442585ed153301563cd1c72446659fe56792880cf05c0",
+  "fingerprint": "f1af1008d5353b4ffc110b4e74547f216355f4edb8de5253e9d378949403ead9",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw10434.jpg"
   ],
@@ -35,11 +23,11 @@
   "source_id": "2935",
   "source_url": "https://www.esoui.com/downloads/info2935-InCombatMenuBlock.html",
   "stats": {
-    "downloads": 6589,
+    "downloads": 6770,
     "favorites": 13,
-    "monthly_downloads": 78
+    "monthly_downloads": 42
   },
   "title": "In Combat Menu Block",
-  "updated_at": 1623034588000,
-  "version": "0.2.4"
+  "updated_at": 1796850208000,
+  "version": "0.3.2"
 }

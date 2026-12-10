@@ -66,6 +66,32 @@ local function Submenu(name, controls)
     return { type = "submenu", name = name, controls = controls }
 end
 
+local function TextControls()
+    local list = { Desc("Rename anything the frames show. Leave a box empty to use the default.") }
+    for _, t in ipairs(ADK.TEXTS) do
+        list[#list + 1] = {
+            type = "editbox", name = t.name, isMultiline = false, width = "full",
+            tooltip = (t.tooltip and (t.tooltip .. " ") or "") .. (t.default ~= "" and ("Default: " .. t.default) or ""),
+            getFunc = function() return ADK.Text(t.key) end,
+            setFunc = function(v)
+                v = zo_strtrim(tostring(v or ""))
+                ADK.savedVars[t.key] = (v ~= t.default) and v or nil
+                ADK.ApplyText()
+            end,
+            default = t.default,
+        }
+    end
+    list[#list + 1] = Button("Reset all text", nil, function()
+        for _, t in ipairs(ADK.TEXTS) do ADK.savedVars[t.key] = nil end
+        ADK.ApplyText()
+    end)
+    list[#list + 1] = Button("Preview", "Show every frame with sample data.", function()
+        Kit().Hold(nil, 16000)
+        ADK.UI.Radar.Test(); ADK.UI.Corrosive.Test(); ADK.UI.Alerts.Test(); ADK.UI.Recap.Test()
+    end)
+    return list
+end
+
 function M.Init()
     local LAM = LibAddonMenu2
     if not LAM then
@@ -95,6 +121,7 @@ function M.Init()
         Header("Layout"),
         Checkbox("unlocked", "Unlock frames", "Show every frame with an outline so you can drag it.", function(v)
             Kit().SetUnlocked(v)
+            Kit().RefreshVisibility()
             if v then
                 Radar().Test(); Corrosive().Test(); Alerts().Test(); ADK.UI.Recap.Test()
             end
@@ -114,8 +141,12 @@ function M.Init()
             setFunc = function(v) ADK.Set("glassOpacity", v) end,
             default = ADK.defaults.glassOpacity,
         },
+        Checkbox("hideOutOfCombat", "Hide out of combat", "Frames only show while you are in combat. Alerts and the death recap still show for their full duration, and everything shows while unlocked or previewing.", function()
+            Kit().RefreshVisibility()
+        end),
         Checkbox("playSounds", "Sound cues", "A short sound on AVOID, ROLL NOW and on death by a DK."),
         Button("Preview all", "Show every frame with sample data.", function()
+            Kit().Hold(nil, 16000)
             Radar().Test(); Corrosive().Test(); Alerts().Test(); ADK.UI.Recap.Test()
         end),
         Button("Reset positions", "Move every frame back to its default spot.", function()
@@ -156,6 +187,7 @@ function M.Init()
             FontDropdown("avoid", Alerts),
             Button("Test", nil, function() Alerts().Test() end),
         }),
+        Submenu("Text", TextControls()),
         Submenu("Death recap", {
             ScaleSlider("recap"),
             Button("Test", nil, function() ADK.UI.Recap.Test() end),

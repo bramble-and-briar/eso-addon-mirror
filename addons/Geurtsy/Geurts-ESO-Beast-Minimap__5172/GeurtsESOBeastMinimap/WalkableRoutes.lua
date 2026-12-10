@@ -1,7 +1,9 @@
-GeurtsESOBeastMinimap = {}
-local minimap = GeurtsESOBeastMinimap
+local beast = GeurtsESOBeast
+local minimap = {}
+beast.minimap = minimap
 minimap.walkingRoutes = {}
 local routes = minimap.walkingRoutes
+local trace = GeurtsESOBeast.log.For("Minimap", "Routes")
 routes.color = {0.25, 1, 0.42, 1}
 
 -- Raw world positions use centimeters. Keep traces local to a map and floor.
@@ -20,7 +22,23 @@ end
 
 local function MapKey(mapId, zoneId)
     local tile = GetMapTileTexture(1)
-    if tile and tile ~= "" then return mapId .. ":" .. zoneId .. ":" .. tile end
+    if not tile or tile == "" then return end
+    local key = mapId .. ":" .. zoneId .. ":" .. tile
+    local floor, numFloors = GetMapFloorInfo()
+    if numFloors > 1 then
+        if floor < 1 or floor > numFloors then
+            trace.Sample("route-floor-unavailable", "map", mapId, "floor", floor, "floors", numFloors)
+            return
+        end
+        -- Legacy multi-floor entries cannot be attributed to a particular floor.
+        return key .. ":floor:" .. floor
+    end
+    return key
+end
+
+local function CanReadPosition()
+    return IsPlayerActivated() and not SCENE_MANAGER.isLoadingScreenShown
+        and not IsUnitSwimming("player") and not IsUnitInAir("player") and not IsUnitFalling("player")
 end
 
 local function HorizontalDistanceSquared(a, x, z)
@@ -63,14 +81,16 @@ local function GetOrCreateMap(key)
 end
 
 function routes.Learn(mapId, x, y, now)
-    if IsUnitSwimming("player") or IsUnitInAir("player") or IsUnitFalling("player") then
+    if not maps or not CanReadPosition() then
         lastSample, trailPoint = nil, nil
         return
     end
     local zone, wx, wy, wz = GetUnitRawWorldPosition("player")
-    if not maps or not zone or zone <= 0 or not wx or not wy or not wz then return end
-    local key = MapKey(mapId, zone)
-    if not key then return end
+    local key = zone and zone > 0 and wx and wy and wz and MapKey(mapId, zone)
+    if not key then
+        lastSample, trailPoint = nil, nil
+        return
+    end
 
     local previous = lastSample
     lastSample = { key = key, x = x, y = y, wx = wx, wy = wy, wz = wz, at = now }
@@ -138,11 +158,12 @@ local function FindPath(graph, wx, wy, wz, x, y)
 end
 
 function routes.Find(mapId, x, y)
-    if not maps or not next(maps) or not x or not y or not DoesCurrentMapMatchMapForPlayerLocation()
-        or IsUnitSwimming("player") or IsUnitInAir("player") or IsUnitFalling("player") then return end
+    if not maps or not next(maps) or not x or not y or not CanReadPosition()
+        or not DoesCurrentMapMatchMapForPlayerLocation() then return end
     local zone, wx, wy, wz = GetUnitRawWorldPosition("player")
     if not zone or zone <= 0 or not wx or not wy or not wz then return end
     local key = MapKey(mapId, zone)
+    if not key then return end
     local graph = maps[key]
     if not graph then return end
     local now = GetFrameTimeMilliseconds()

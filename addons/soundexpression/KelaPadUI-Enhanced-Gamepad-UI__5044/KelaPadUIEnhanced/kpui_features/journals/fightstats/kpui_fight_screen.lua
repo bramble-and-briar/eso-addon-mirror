@@ -3,6 +3,8 @@
 -- L1/R1 switch pages: Summary, Stats, Group (when LibGroupCombatStats is
 -- installed, since only it shares other members' own numbers) and Loadout.
 
+local KelaPadUI = KelaPadUI
+
 local SCENE_NAME = "KelaFightStats"
 
 local UI = KelaPadUI.FightStats.UI

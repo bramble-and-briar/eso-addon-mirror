@@ -97,6 +97,9 @@ function DiscoveryTracker:EvaluatePlayerPosition(zoneId, worldX, _worldY, worldZ
                         if ok and triggeredPoint then
                             triggeredAny = true
                             Addon.Announcements:AnnounceDiscovery(quest, triggeredPoint)
+                            if not questFailed and triggeredPoint.parchmentEnabled == true and Addon.Announcements.ShowDiscoveryParchment then
+                                Addon.Announcements:ShowDiscoveryParchment(quest, triggeredPoint, { autoOpen = true })
+                            end
                             if questFailed then
                                 Addon.Announcements:AnnounceQuestFailed(quest, nil, failReason)
                                 break

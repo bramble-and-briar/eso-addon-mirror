@@ -7,8 +7,9 @@
 ## Title: |c2046e5Pithka Viewer Sync|r
 ## Description: Exports Pithka achievement completion flags to SavedVariables for the standalone desktop viewer.
 ## Author: |c2046e5sshogrin|r
-## Version: 1.0.0
-## APIVersion: 101051
+## Version: 1.0.2
+## AddOnVersion: 10002
+## APIVersion: 101051 101052
 ## DependsOn: PithkaAchievementTracker
 ## SavedVariables: PithkaViewerSyncVars
 

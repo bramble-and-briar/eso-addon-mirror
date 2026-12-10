@@ -88,9 +88,26 @@ local function canEdit()
     return IsOwnerOfCurrentHouse() or (HasAnyEditingPermissionsForCurrentHouse and HasAnyEditingPermissionsForCurrentHouse())
 end
 
+-- Pieces joined with the game's own furniture linking (a parent with pieces linked to it). Dec 9 2026: turning a
+-- parent by script outside the editor (walk-in tilts) snapped every linked piece onto the parent's pivot, at the
+-- church (hutch, cabinet, table) and Hakkvild's. Ephemera never turns a linked piece.
+function HE.IsLinked(id)
+    if not id then return false end
+    if GetPlacedFurnitureParent and GetPlacedFurnitureParent(id) then return true end
+    if GetPlacedFurnitureChildren and GetPlacedFurnitureChildren(id) then return true end
+    return false
+end
+function HE.HasLinkedPieces(id)
+    return id and GetPlacedFurnitureChildren and GetPlacedFurnitureChildren(id) ~= nil or false
+end
+
 function HE.Mark(id, n)
     if not canEdit() then say("You can only mark papers in a home you can decorate.") return end
     if not id then say("Open the housing editor and look at the book first (aim the crosshair at it).") return end
+    if HE.HasLinkedPieces(id) then
+        say("Other pieces are linked to this one, and turning it can knock them loose. Unlink them first, or mark a different book.")
+        return
+    end
     n = tonumber(n) or 1
     if n < 1 or n > MAXN then say("Paper numbers go from 1 to " .. MAXN .. ".") return end
     local p, y, r = HousingEditorGetFurnitureOrientation(id)
@@ -111,6 +128,10 @@ function HE.Unmark(id)
     if not canEdit() or not id then say("Look at the marked piece in the housing editor first.") return end
     local key, ids = houseKey(), Id64ToString(id)
     local saved = HE.sv.marks[key] and HE.sv.marks[key][ids]
+    if HE.HasLinkedPieces(id) then
+        say("Other pieces are linked to this one, and turning it can knock them loose. Unlink them first.")
+        return
+    end
     local p, y, r = HousingEditorGetFurnitureOrientation(id)
     if saved then p, y, r = saved.p, saved.y, saved.r
     else r = nudge(r, 0) end                       -- no record: just break the mark
@@ -148,7 +169,7 @@ function HE.RestoreMarks()
         if rec.n and (not rec.lastFix or now - rec.lastFix > 15) then
             local id = StringToId64(ids)
             local p, y, r = HousingEditorGetFurnitureOrientation(id)
-            if p and HE.ReadMark(id) ~= rec.n then
+            if p and HE.ReadMark(id) ~= rec.n and not HE.HasLinkedPieces(id) then
                 rec.lastFix = now
                 rec.p, rec.y, rec.r = p, y, r          -- its new rotation becomes the one "unmark" goes back to
                 local res = HousingEditorRequestChangeOrientation(id, nudge(p, 3 * rec.n), nudge(y, check(rec.n)), nudge(r, MARK))

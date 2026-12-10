@@ -1,90 +1,230 @@
--- TradesReading: the reading of the Trades tab, a job of steps over the journal (facts/Journal). It reads the
--- player's trades newest day first into a Matching holder, his standing listings (facts/Own), matches them
--- (Matching), keeps the rows the ticks, the When choice and the words name, puts them in the order asked and hands
--- them over, and hands the When choice its count: "<rows shown> of <rows the ticks and words keep at any time>". A row is a slot of the holder: a number. With the first sort (When, newest first) and no tick that
--- needs the matching to tell a row (Sales without Flips, or Flips without Sales), the rows are handed over as they
--- are read, so the first screen stands within the first steps; their State, Profit and % cells stay blank until
--- the matching is done, and are worded again then. Nothing is kept from one reading to the next: each has its
--- own holder, let go when the next ask or the screen's hiding cancels it.
+-- TradesReading: the reading of the Trades page, a job of steps: it reads the player's journal (facts/Journal: his
+-- purchases, sales and listings, newest day first) and his lists of listings (facts/Own) into a Matching holder,
+-- matches them into the things he traded (Matching), keeps the rows the view and the filters name, puts them in
+-- the order asked and hands them over, with the When choice's count "<rows shown> of <rows the view and words keep
+-- at any time>". A row is a slot of the holder: a number. Nothing is kept from one reading to the next: each has
+-- its own holder, let go when the next ask or the screen's hiding cancels it. One line when a reading ends:
+-- `reading: trades: <view>: read P purchase(s), S sale(s), L listing(s) (N on his lists now); R row(s) in T ms;
+-- K purchase(s) split into J lot(s); lots' units sum to their purchase's in W of P` (Matching.Lots: W short of P is
+-- a purchase whose lots hold more or fewer units than it has, an allotment past its cap; which purchase a unit is
+-- put to, it cannot see).
 --
 --   TradesReading.Start(ask, rows) -> cancel      the view's read (ui/Views.lua): ask.sort, ask.order,
---                                   ask.filters (purchases, sales, flips: ticks; when: a SPANS id), ask.words
---   TradesReading.Current() -> M    the holder of the reading on show (Matching's arrays, M.now the clock it
---                                   read at, M.done true once the matching is done), nil with none
---   TradesReading.Has(M, slot)      true where the row has a cost: a flip, or a purchase some units of which
---                                   are resold
---   TradesReading.Percent(M, slot) -> percent or nil   a plain sale's 100; else the return (Deal.Return) of its
---                                   profit on its cost where it has one
+--                                   ask.filters (show: a SHOWS id; when: a SPANS id), ask.words
+--   TradesReading.Current() -> M    the holder of the reading on show (Matching's arrays, M.show the view, M.done
+--                                   true once matched), nil with none
+--   TradesReading.SHOWS             the views by id: all (each lot he traded), purchases, sales, listings (on
+--                                   the market now), cancelled
+--   TradesReading.Lot(M, row)       what the row is: in All Trades its lot (Matching.LOT: a purchase's held units,
+--                                   a sale or listing with the units it drew, a thing he never bought), in
+--                                   Purchases Matching.LOT.THING (the purchase's thing), else nil (a record)
+--   TradesReading.State(M, row), When(M, row), Guild(M, row)
+--                                   what the row's cells say, as numbers: its state (Matching.STATE), the time and
+--                                   guild of its latest step (a lot's: its thing's, so a purchase's lots stand
+--                                   together)
+--   TradesReading.Figures(M, row) -> each, units, cost, profit, money
+--                                   the row's price for one (the price its state speaks of: what he paid, what it
+--                                   is or was listed at, what it sold for; in Purchases what he paid, in the other
+--                                   views the record's own), its units, what those units cost him (0: not bought
+--                                   here), the profit (signed; nil where none can be said: made where sold, else
+--                                   what it would make, at the listed price after fees for units on the market, at
+--                                   the Fair Price now for units with him) and the state of its money (Money)
+--   TradesReading.Money(M, row)     the state of the row's money by its state (Colours.MADE, LISTED, HELD): made
+--                                   once Flipped or Sold, listed while Relisted or Listed, else held
+--   TradesReading.Pending(M, purchase) -> gold   what a purchase's units not sold would make, after fees and less
+--                                   their cost: on the market at their listings' price, with him at the Fair Price;
+--                                   nil where some are with him and the item has no Fair Price
 --   TradesReading.FairNow(M, slot) -> gold        the item's Fair Price for one now (Figures.Of, the kind's
 --                                   level), asked once an item and kind a reading; 0 none
 --   TradesReading.GuildName(M, guildId) -> text   the guild's name: the trader's as the facts keep it, else
 --                                   the game's for one of his guilds; "" none. Once a guild a reading
---   TradesReading.Wanted(filters) -> purchases, sales, flips   the kinds the ticks keep; none ticked: all
 --   TradesReading.SPANS            seconds of each When option by its id ("any": nil)
 --   TradesReading.ROOM_MB          the room asked of Room before a reading begins; refused, none begins
 local GM = GuildMarket
 local Clock = GM.Clock
 local Text = GM.Text
+local Log = GM.Log
 local Work = GM.Work
 local Room = GM.Room
 local Settings = GM.Settings
+local Saved = GM.Saved
 local Items = GM.Items
 local Names = GM.Names
 local Journal = GM.Journal
 local Own = GM.Own
 local Traders = GM.Traders
+local Trades = GM.Trades
+local Listed = GM.Listed
 local GuildHistory = GM.GuildHistory
-local Evidence = GM.Evidence
 local Figures = GM.Figures
 local Deal = GM.Deal
+local Colours = GM.Colours
 local Matching = GM.Matching
 
 local TradesReading = {}
 
 TradesReading.ROOM_MB = 4
 TradesReading.SPANS = { day = 86400, days3 = 3 * 86400, days7 = 7 * 86400, days30 = 30 * 86400 }
+TradesReading.SHOWS = { all = true, purchases = true, sales = true, listings = true, cancelled = true }
 
-local BOUGHT = Matching.BOUGHT
-local STATE = Matching.STATE
-local PLAIN, FLIPPED = STATE.SOLD, STATE.FLIPPED
-local PLAIN_PERCENT = 100
+local BOUGHT, SOLD, LISTED = Matching.BOUGHT, Matching.SOLD, Matching.LISTED
+local ST = Matching.STATE
+local LOT = Matching.LOT
 local NONE = -2 ^ 52
 local KINDS = 8100
 local CHECK = 32
 local min, sort, lower = math.min, table.sort, string.lower
+local Round = Text.Round
+local MONEY = { [ST.BOUGHT] = Colours.HELD, [ST.RELISTED] = Colours.LISTED, [ST.FLIPPED] = Colours.MADE,
+  [ST.LISTED] = Colours.LISTED, [ST.SOLD] = Colours.MADE, [ST.CANCELLED] = Colours.HELD, [ST.EXPIRED] = Colours.HELD }
 
 local current = nil
-local scratch = {}               -- Names.Match's answer and the names sorted for a rank, emptied in place
+local scratch = {}               -- Names.Match's answer, the guilds of Own, the names sorted for a rank
 local names = {}
-local sortKey, sortDown, sortTime = nil, true, nil
+local sortKey, sortDown, sortTime, sortFamily = nil, true, nil, nil
 
 function TradesReading.Current()
   return current
 end
 
-function TradesReading.Wanted(filters)
-  local purchases, sales, flips = filters.purchases == true, filters.sales == true, filters.flips == true
-  if not (purchases or sales or flips) then
-    return true, true, true
+function TradesReading.Lot(M, row)
+  if M.show == "all" then
+    return M.lot[row]
   end
-  return purchases, sales, flips
+  return M.show == "purchases" and LOT.THING or nil
 end
 
-function TradesReading.Has(M, slot)
-  if M.sort[slot] == BOUGHT then
-    return M.left[slot] < M.units[slot]
+-- A thing's state (a purchase's in Purchases, one never bought in All Trades); a held lot Bought; a record's own
+-- half of it (a lot drawn, and every row of the other views): a sale Flipped where a purchase of his covered it,
+-- else Sold; a listing on the market Relisted where a purchase covered it, else Listed; a listing taken down
+-- Cancelled.
+function TradesReading.State(M, row)
+  local lot = TradesReading.Lot(M, row)
+  if lot == LOT.THING then
+    return M.state[row]
+  elseif lot == LOT.HELD then
+    return ST.BOUGHT
+  elseif M.sort[row] == SOLD then
+    return M.covered[row] > 0 and ST.FLIPPED or ST.SOLD
+  elseif M.listing[row] == ST.LISTED then
+    return M.covered[row] > 0 and ST.RELISTED or ST.LISTED
   end
-  return M.covered[slot] > 0
+  return M.listing[row]
 end
 
-function TradesReading.Percent(M, slot)
-  if M.state[slot] == PLAIN then
-    return PLAIN_PERCENT
+function TradesReading.Money(M, row)
+  return MONEY[TradesReading.State(M, row)]
+end
+
+-- A row of All Trades or Purchases: its thing's latest step (so the lots of one purchase stand together); a record's
+-- own in the other views.
+function TradesReading.When(M, row)
+  return TradesReading.Lot(M, row) and M.last[M.head[row]] or M.time[row]
+end
+
+function TradesReading.Guild(M, row)
+  return TradesReading.Lot(M, row) and M.lastGuild[M.head[row]] or M.guild[row]
+end
+
+-- What units of a purchase not sold would make: those on the market at their listings' price after fees, the rest
+-- at the Fair Price now; nil where some are with him and the item has no Fair Price.
+function TradesReading.Pending(M, h)
+  local keep = M.keep
+  local paid, gain = M.paid[h], 0
+  local k = M.linkFirst[h]
+  while k ~= 0 do
+    local l, c = M.kRec[k], M.kUnits[k]
+    if M.sort[l] == LISTED and M.listing[l] == ST.LISTED and c > 0 then
+      gain = gain + Deal.Net(M.price[l] * c / M.units[l], keep) - paid * c
+    end
+    k = M.kNext[k]
   end
-  if TradesReading.Has(M, slot) then
-    return Deal.Return(M.profit[slot], M.cost[slot])
+  local rest = M.units[h] - M.sold[h] - M.up[h]
+  if rest > 0 then
+    local fair = TradesReading.FairNow(M, h)
+    if fair <= 0 then
+      return nil
+    end
+    gain = gain + Deal.Net(fair * rest, keep) - paid * rest
   end
-  return nil
+  return gain
+end
+
+-- A purchase's thing: its units, their cost, the profit made on those sold and what the rest would make.
+local function Bought(M, h)
+  local units = M.units[h]
+  local cost = Round(M.paid[h] * units)
+  local made = M.sold[h] > 0 and M.profit[h] or 0
+  if M.sold[h] >= units then
+    return units, cost, made
+  end
+  local pending = TradesReading.Pending(M, h)
+  return units, cost, pending and Round(made + pending) or nil
+end
+
+local function EachOf(M, slot)
+  return M.price[slot] / M.units[slot]
+end
+
+-- A held lot: its units with him, their cost, what they would make at the Fair Price now.
+local function Held(M, p)
+  local held, paid = Matching.Held(M, p), M.paid[p]
+  local fair = TradesReading.FairNow(M, p)
+  return paid, held, Round(paid * held), fair > 0 and Round(Deal.Net(fair * held, M.keep) - paid * held) or nil
+end
+
+local function Of(M, row)
+  local sort, keep = M.sort[row], M.keep
+  local lot = TradesReading.Lot(M, row)
+  if lot == LOT.HELD then
+    return Held(M, row)
+  elseif lot == LOT.THING then
+    if sort == BOUGHT then
+      local units, cost, profit = Bought(M, row)
+      return M.paid[row], units, cost, profit
+    end
+    local shown, state = M.shown[row], M.state[row]
+    if state == ST.SOLD then
+      return EachOf(M, shown), M.units[shown], 0, M.sort[shown] == SOLD and M.net[shown] or nil
+    elseif state == ST.LISTED then
+      return EachOf(M, shown), M.units[shown], 0, Deal.Net(M.price[shown], keep)
+    end
+    return EachOf(M, shown), M.units[shown], 0, nil
+  elseif sort == SOLD then
+    if M.covered[row] > 0 then
+      return EachOf(M, row), M.units[row], M.cost[row], M.profit[row]
+    end
+    return EachOf(M, row), M.units[row], 0, M.net[row]
+  end
+  local c = M.covered[row]
+  if c == 0 then
+    return EachOf(M, row), M.units[row], 0, M.listing[row] == ST.LISTED and Deal.Net(M.price[row], keep) or nil
+  end
+  local cost = Round(M.paid[row] * c)
+  if M.listing[row] == ST.LISTED then
+    return EachOf(M, row), M.units[row], cost, Deal.Net(M.price[row] * c / M.units[row], keep) - cost
+  end
+  local fair = TradesReading.FairNow(M, row)
+  return EachOf(M, row), M.units[row], cost, fair > 0 and Deal.Net(fair * c, keep) - cost or nil
+end
+
+function TradesReading.Figures(M, row)
+  local each, units, cost, profit = Of(M, row)
+  return each, units, cost, profit, TradesReading.Money(M, row)
+end
+
+local function PriceKey(M, row)
+  return (TradesReading.Figures(M, row))
+end
+
+local function ProfitKey(M, row)
+  local _, _, _, profit = TradesReading.Figures(M, row)
+  return profit
+end
+
+local function ReturnKey(M, row)
+  local _, _, cost, profit = TradesReading.Figures(M, row)
+  return cost > 0 and profit and Deal.Return(profit, cost) or nil
 end
 
 function TradesReading.FairNow(M, slot)
@@ -113,50 +253,32 @@ function TradesReading.GuildName(M, guildId)
   return name
 end
 
-local function Within(job, M, slot)
-  return not job.since or M.time[slot] >= job.since
-end
-
--- Whether a row is kept by what is known before the matching: its time (unless `anyTime`), its item's words, its
--- sort.
-local function Keeps(job, M, slot, anyTime)
-  if not anyTime and not Within(job, M, slot) then
-    return false
+-- Whether the view keeps the row (the words and When aside).
+local function Shown(M, slot)
+  local show, kind = M.show, M.sort[slot]
+  if show == "all" then
+    return M.lot[slot] ~= 0
+  elseif show == "purchases" then
+    return kind == BOUGHT
+  elseif show == "sales" then
+    return kind == SOLD
+  elseif show == "listings" then
+    return kind == LISTED and M.listing[slot] == ST.LISTED
   end
-  if job.words and not job.words[M.item[slot]] then
-    return false
-  end
-  if M.sort[slot] == BOUGHT then
-    return job.purchases
-  end
-  return job.sales or job.flips
-end
-
-local function Passes(job, M, slot, anyTime)
-  if not Keeps(job, M, slot, anyTime) then
-    return false
-  end
-  if M.sort[slot] == BOUGHT then
-    return true
-  end
-  if M.state[slot] == FLIPPED then
-    return job.flips
-  end
-  return job.sales
+  return kind == LISTED and M.listing[slot] == ST.CANCELLED
 end
 
 local function ReadJournal(job, deadline)
-  local M, rows = job.M, job.rows
+  local M = job.M
   while job.day >= job.lastDay do
     local n = Journal.Open(job.day)
     local i = job.i
     while i <= n do
-      local sort, guildId, item, kind, units, price, time, _, fair = Journal.Read(i)
+      local kind, guildId, item, itemKind, units, price, time, event, fair, live = Journal.Read(i)
       local into = Items.Into(item)
-      local slot = Matching.Add(M, sort, guildId, into, into == item and kind or 0, units, price, time, fair)
-      if job.early and Keeps(job, M, slot) then
-        rows:Add(slot)
-      end
+      local taken = kind == LISTED and event > 0 and Saved.OfMinutes(event) or 0
+      Matching.Add(M, kind, guildId, into, into == item and itemKind or 0, units, price, time, fair, live, taken)
+      job.read[kind] = job.read[kind] + 1
       i = i + 1
       if i % CHECK == 0 and Clock.Ms() >= deadline then
         job.i = i
@@ -164,7 +286,6 @@ local function ReadJournal(job, deadline)
       end
     end
     job.day, job.i = job.day - 1, 1
-    job.progress = 0.5 * (job.newest - job.day) / (job.newest - job.lastDay + 1)
   end
   return true
 end
@@ -173,23 +294,20 @@ local function ReadListings(job)
   local M = job.M
   local guilds = scratch
   for g = 1, Own.Guilds(guilds) do
-    for i = 1, Own.Open(guilds[g]) do
-      local item, _, stack, _, ends = Own.Read(i)
-      if ends >= M.now then
-        Matching.List(M, Items.Into(item), stack, ends - Evidence.LISTING_S)
-      end
+    local guildId = guilds[g]
+    Matching.ListRead(M, guildId, Own.At(guildId))
+    for i = 1, Own.Open(guildId) do
+      local item, kind, stack, price, ends = Own.Read(i)
+      local into = Items.Into(item)
+      Matching.Standing(M, guildId, into, into == item and kind or 0, stack, price, ends)
+      job.standing = job.standing + 1
     end
   end
   return true
 end
 
 local function MatchAll(job, deadline)
-  if not Matching.Step(job.M, job.keep, nil, deadline) then
-    return false
-  end
-  job.M.done = true
-  job.progress = 0.75
-  return true
+  return Matching.Step(job.M, job.keep, deadline)
 end
 
 -- Name or guild order as a rank by number: the names lowered, sorted once a reading.
@@ -209,19 +327,12 @@ local function Ranks(job)
   for k in pairs(names) do
     names[k] = nil
   end
-  if job.sort == "name" then
-    for i = 1, M.itemCount do
-      local item = M.items[i]
+  for slot = 1, M.n do
+    local key = job.sort == "name" and M.item[slot] or TradesReading.Guild(M, slot)
+    if names[key] == nil then
       n = n + 1
-      list[n], names[item] = item, lower(Items.Name(item) or "")
-    end
-  else
-    for slot = 1, M.n do
-      local guildId = M.guild[slot]
-      if names[guildId] == nil then
-        n = n + 1
-        list[n], names[guildId] = guildId, lower(TradesReading.GuildName(M, guildId))
-      end
+      list[n] = key
+      names[key] = lower(job.sort == "name" and (Items.Name(key) or "") or TradesReading.GuildName(M, key))
     end
   end
   for i = n + 1, #list do
@@ -235,40 +346,29 @@ local function Ranks(job)
   return true
 end
 
-local function Key(job, M, slot)
-  local by = job.sort
-  if by == "when" then
-    return M.time[slot]
-  elseif by == "name" then
-    return job.rank[M.item[slot]]
-  elseif by == "guild" then
-    return job.rank[M.guild[slot]]
-  elseif by == "state" then
-    return M.state[slot]
-  elseif by == "price" then
-    return M.price[slot] / M.units[slot]
-  elseif by == "profit" then
-    if M.state[slot] == PLAIN then
-      return M.net[slot]
-    end
-    return TradesReading.Has(M, slot) and M.profit[slot] or NONE
-  end
-  return TradesReading.Percent(M, slot) or NONE
-end
+local KEYS = {
+  when = TradesReading.When,
+  name = function(M, slot, job) return job.rank[M.item[slot]] end,
+  guild = function(M, slot, job) return job.rank[TradesReading.Guild(M, slot)] end,
+  state = TradesReading.State,
+  price = PriceKey,
+  profit = ProfitKey,
+  percent = ReturnKey,
+}
 
 local function Filter(job, deadline)
-  if job.early then
-    return true
-  end
   local M = job.M
+  local key = KEYS[job.sort] or KEYS.when
   local slot = job.at
   while slot <= M.n do
-    if Passes(job, M, slot, true) then
+    if Shown(M, slot) and (not job.words or job.words[M.item[slot]]) then
       job.all = job.all + 1
-      if Within(job, M, slot) then
+      if not job.since or TradesReading.When(M, slot) >= job.since then
         job.m = job.m + 1
         job.order[job.m] = slot
-        job.key[slot] = Key(job, M, slot)
+        job.key[slot] = key(M, slot, job) or NONE
+        job.when[slot] = TradesReading.When(M, slot)
+        job.family[slot] = TradesReading.Lot(M, slot) and M.head[slot] or slot
       end
     end
     slot = slot + 1
@@ -293,15 +393,16 @@ local function Before(x, y)
   if tx ~= ty then
     return tx > ty
   end
+  tx, ty = sortFamily[x], sortFamily[y]
+  if tx ~= ty then
+    return tx < ty
+  end
   return x < y
 end
 
 -- A merge sort that stops at its deadline and goes on where it stopped: runs of `width` merged in pairs.
 local function SortStep(job, deadline)
-  if job.early or job.sort == "when" and job.down then
-    return true
-  end
-  sortKey, sortDown, sortTime = job.key, job.down, job.M.time
+  sortKey, sortDown, sortTime, sortFamily = job.key, job.down, job.when, job.family
   local m = job.m
   while job.width < m do
     local width, a, b = job.width, job.order, job.spare
@@ -333,21 +434,10 @@ local function SortStep(job, deadline)
   return true
 end
 
--- Hands the rows over in order; with the rows handed as read, words those in sight again instead.
 local function Hand(job, deadline)
-  local rows, M = job.rows, job.M
-  local at = job.at
-  local last = job.early and M.n or job.m
-  while at <= last do
-    if not job.early then
-      rows:Add(job.order[at])
-    elseif Keeps(job, M, at, true) then
-      job.all = job.all + 1
-      if Within(job, M, at) then
-        job.m = job.m + 1
-        rows:Changed(at)
-      end
-    end
+  local rows, at = job.rows, job.at
+  while at <= job.m do
+    rows:Add(job.order[at])
     at = at + 1
     if at % CHECK == 0 and Clock.Ms() >= deadline then
       job.at = at
@@ -357,6 +447,11 @@ local function Hand(job, deadline)
   rows:Counted("when", Text.Count(job.m) .. " of " .. Text.Count(job.all))
   rows:Final()
   job.progress = 1
+  local split, lots, summed, purchases = Matching.Lots(job.M)
+  Log.Add("reading", "trades: %s: read %s purchase(s), %s sale(s), %s listing(s) (%s on his lists now); %s row(s) in "
+    .. "%s ms; %s purchase(s) split into %s lot(s); lots' units sum to their purchase's in %s of %s", job.M.show,
+    job.read[BOUGHT], job.read[SOLD], job.read[LISTED], job.standing, job.m, Text.Whole(Clock.Ms() - job.began),
+    split, lots, summed, purchases)
   return true
 end
 
@@ -371,6 +466,7 @@ local function Step(job, deadline)
       return false
     end
     job.phase = job.phase + 1
+    job.progress = job.phase / (#PHASES + 1)
     if job.phase > #PHASES then
       return true
     end
@@ -398,18 +494,17 @@ function TradesReading.Start(ask, rows)
     rows:Final()
     return nil
   end
-  local M = Matching.New()
-  M.now, M.fairNow, M.guildName, M.done = Clock.Seconds(), {}, {}, false
-  current = M
   local filters = ask.filters or {}
+  local M = Matching.New(Clock.Seconds(), Listed.RUN_S, Trades.LIST_MATCH_S)
+  M.fairNow, M.guildName, M.keep = {}, {}, Settings.Get("keep")
+  M.show = TradesReading.SHOWS[filters.show] and filters.show or "all"
+  current = M
   local span = TradesReading.SPANS[filters.when]
   local job = { name = "trades reading", label = "Trades", rank = Work.SCREEN, step = Step, progress = 0,
-    M = M, rows = rows, keep = Settings.Get("keep"), sort = ask.sort or "when", down = ask.order ~= "up",
-    since = span and M.now - span or nil, words = Words(ask.words), phase = 1,
-    newest = newest, day = newest, lastDay = newest - Journal.DAYS - 1, i = 1, at = 1,
-    m = 0, all = 0, order = {}, spare = {}, key = {}, width = 1, lo = 1, mi = 0, mj = 0, mk = 0 }
-  job.purchases, job.sales, job.flips = TradesReading.Wanted(filters)
-  job.early = job.sort == "when" and job.down and job.sales == job.flips
+    M = M, rows = rows, keep = M.keep, sort = ask.sort or "when", down = ask.order ~= "up",
+    since = span and M.now - span or nil, words = Words(ask.words), phase = 1, began = Clock.Ms(),
+    day = newest, lastDay = newest - Journal.DAYS - 1, i = 1, at = 1, read = { 0, 0, 0 }, standing = 0,
+    m = 0, all = 0, order = {}, spare = {}, key = {}, when = {}, family = {}, width = 1, lo = 1, mi = 0, mj = 0, mk = 0 }
   Work.Add(job)
   return function()
     Work.Cancel(job)

@@ -58,6 +58,10 @@
             <Action name="NECROCAT_FINANCE_TOGGLE">
                 <Down>NecroCat.Finance.ToggleWindow()</Down>
             </Action>
+            <!-- МЕНЕДЖЕР ДОМОВ (ВСТАВЛЯЕМ СЮДА) -->
+            <Action name="NC_TOGGLE_HOUSES">
+                <Down>NecroCat.ToggleHousesUI()</Down>
+            </Action>
         </Category>
     </Layer>
 </Bindings>

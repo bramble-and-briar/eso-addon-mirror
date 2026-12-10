@@ -1,11 +1,20 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/PAGOOK/ShowRepairCosts__4034",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "PAGOOK",
   "canonical_id": "esoui:4034",
   "category_id": "27",
   "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    },
     {
       "name": "Season Zero Pt.2",
       "version": "12.0.0"
@@ -45,7 +54,7 @@
     "ShowRepairCosts"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4034/",
-  "fingerprint": "35941cc4dcec98c027d768686aa60fdc63c6b659470fee259aaabe40a37efce0",
+  "fingerprint": "b41af34508be5142e12cd1b1539502705f7f95f52c6d82657d9bcee3839baff8",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16251.png"
   ],
@@ -55,11 +64,11 @@
   "source_id": "4034",
   "source_url": "https://www.esoui.com/downloads/info4034-ShowRepairCosts.html",
   "stats": {
-    "downloads": 1190,
+    "downloads": 1368,
     "favorites": 0,
-    "monthly_downloads": 21
+    "monthly_downloads": 64
   },
   "title": "ShowRepairCosts",
-  "updated_at": 1781212515000,
+  "updated_at": 1796861668000,
   "version": "1.0"
 }

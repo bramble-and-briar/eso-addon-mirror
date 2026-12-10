@@ -61,6 +61,9 @@ BindDelegates(Addon.JournalActions, {
     "OnToggleActiveClicked",
     "OnCompleteQuestClicked",
     "ShareSelectedQuestWithGroup",
+    "ShareQuestWithAccounts",
+    "ShareSelectedQuestWithAccounts",
+    "OpenShareCoopAccountsDialog",
     "ConfirmAbandonQuest",
 })
 
@@ -79,6 +82,7 @@ function JournalTab:Initialize()
     panel:SetAnchor(BOTTOMRIGHT, ZO_QuestJournal, BOTTOMRIGHT, 0, 0)
     panel:SetHidden(true)
     panel:SetHandler("OnHide", function()
+        self._manualSectionKey = nil
         self:AutoPreserveDraft()
     end)
     self.panel = panel
@@ -163,12 +167,11 @@ function JournalTab:Refresh()
             if activeQuest then
                 selectedQuest = activeQuest
             else
+                local buckets = QuestList:PartitionQuestsBySection(allQuests)
+                QuestList:EnsureExpandedSectionWithQuests(self, buckets, activeQuest)
                 local openKey = QuestList:GetExpandedSectionKey(self)
-                if openKey then
-                    local buckets = QuestList:PartitionQuestsBySection(allQuests)
-                    if buckets[openKey] and buckets[openKey][1] then
-                        selectedQuest = buckets[openKey][1]
-                    end
+                if openKey and buckets[openKey] and buckets[openKey][1] then
+                    selectedQuest = buckets[openKey][1]
                 end
                 if not selectedQuest and allQuests[1] then
                     selectedQuest = allQuests[1]

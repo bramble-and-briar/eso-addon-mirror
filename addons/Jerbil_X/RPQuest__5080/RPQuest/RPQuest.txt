@@ -1,9 +1,9 @@
 ## Title: RPQuest
-## APIVersion: 101051
-## Version: 1.14.0
-## AddOnVersion: 243
+## APIVersion: 101051 101052
+## Version: 2.0.0
+## AddOnVersion: 286
 ## Author: JerbilX
-## Description: Custom Roleplay Quests with reticle NPC target capture, map search area, native Journal tab, and in-game mail sharing. (v1.14.0)
+## Description: Custom Roleplay Quests with reticle NPC target capture, map search area, native Journal tab, and in-game mail sharing. (v2.0.0)
 ## SavedVariables: RPQuest_SavedVariables
 
 src/Constants.lua

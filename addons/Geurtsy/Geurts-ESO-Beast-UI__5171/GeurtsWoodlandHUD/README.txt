@@ -1,4 +1,4 @@
-Geurts ESO Beast UI 1.0.248
+Geurts ESO Beast UI 1.0.276
 Extract GeurtsWoodlandHUD to Documents/Elder Scrolls Online/live/AddOns.
 Install LibAddonMenu-2.0 for settings, then type /esobeast in ESO.
 Geurts Tools requires the separate Geurts Build Snapshot add-on. Install and enable it, then open Geurts Tools in /esobeast.

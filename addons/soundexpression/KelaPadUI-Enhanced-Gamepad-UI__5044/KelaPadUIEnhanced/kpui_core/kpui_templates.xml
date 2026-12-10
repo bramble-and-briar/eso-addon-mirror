@@ -1,6 +1,6 @@
 <GuiXml>
 	<Controls>
-        <Control name="Kela_GamepadFullWidthLabelEntryTemplate" inherits="ZO_GamepadMenuEntryDimensionsTemplate ZO_GamepadMenuEntryLabelSizedTemplate" horizontalAlignment="LEFT" virtual="true">
+        <Control name="Kela_GamepadFullWidthLabelEntryTemplate" inherits="ZO_GamepadMenuEntryDimensionsTemplate ZO_GamepadMenuEntryLabelSizedTemplate" virtual="true">
             <Controls>
                 <Label name="$(parent)Label" inherits="ZO_GamepadFullWidthLabelTemplate" horizontalAlignment="LEFT" />
                 <Texture name="$(parent)Icon" inherits="ZO_GamepadMenuEntryIconTemplate">

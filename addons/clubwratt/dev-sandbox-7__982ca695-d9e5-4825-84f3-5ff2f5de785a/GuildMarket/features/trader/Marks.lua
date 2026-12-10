@@ -34,6 +34,7 @@
 local GM = GuildMarket
 local Clock = GM.Clock
 local Text = GM.Text
+local Colours = GM.Colours
 local Signal = GM.Signal
 local Work = GM.Work
 local Events = GM.Events
@@ -196,7 +197,7 @@ Stock.Rows(function(control, slot, link, stack, price)
   local deal = sDeal[slot] == 1 and sLink[slot] == link and sStack[slot] == stack and sPrice[slot] == price
   Stock.Frame(control, deal and sFrame[slot])
   if deal then
-    Stock.Mark(control, Stock.DEAL .. Text.SignedGold(sMargin[slot]) .. " " .. Text.Percent(sPercent[slot]) .. "|r")
+    Stock.Mark(control, Colours.DEAL .. Text.SignedGold(sMargin[slot]) .. " " .. Text.Percent(sPercent[slot]) .. Colours.OFF)
   end
 end)
 

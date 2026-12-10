@@ -10,6 +10,7 @@
 -- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
 -- Ref: docs/adr/0021-visor-pergamino-lore-reader-y-esquema-v8.md
 -- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
+-- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -182,6 +183,9 @@ function QuestDraftStore:EnsureDraft(draft)
         if type(dlg) == "table" then
             dlg.required = (dlg.required == true)
             dlg.executed = false
+            dlg.vampireAltEnabled = (dlg.vampireAltEnabled == true)
+            dlg.vampireAltText = type(dlg.vampireAltText) == "string" and dlg.vampireAltText or ""
+            dlg.vampireAltUnlocked = false
             if type(dlg.announcementMessage) ~= "string" then
                 dlg.announcementMessage = nil
             end
@@ -199,6 +203,16 @@ function QuestDraftStore:EnsureDraft(draft)
     draft.requireUndetected = nil
     draft.icon = self:NormalizeQuestIcon(draft.icon)
     return draft
+end
+
+local function NormalizeExecutedMethod(method, vampireAltUnlocked)
+    if method == "dialogue" or method == "feed" or method == "mesmerize" then
+        return method
+    end
+    if vampireAltUnlocked then
+        return "feed"
+    end
+    return nil
 end
 
 function QuestDraftStore:CloneDialoguesList(dialogues, fallbackClue, preserveExecuted)
@@ -220,11 +234,15 @@ function QuestDraftStore:CloneDialoguesList(dialogues, fallbackClue, preserveExe
                     announcementMessage = type(d.announcementMessage) == "string" and d.announcementMessage or nil,
                     required = (d.required == true),
                     executed = preserveExecuted and (d.executed == true) or false,
+                    executedMethod = preserveExecuted and NormalizeExecutedMethod(d.executedMethod, d.executed == true and d.vampireAltUnlocked == true) or nil,
                     parchmentEnabled = (d.parchmentEnabled == true),
                     parchmentTitle = type(d.parchmentTitle) == "string" and d.parchmentTitle or "",
                     parchmentBody = type(d.parchmentBody) == "string" and d.parchmentBody or "",
                     parchmentMedium = self:NormalizeParchmentMedium(d.parchmentMedium),
                     parchmentUnlocked = preserveExecuted and (d.parchmentUnlocked == true) or false,
+                    vampireAltEnabled = (d.vampireAltEnabled == true),
+                    vampireAltText = type(d.vampireAltText) == "string" and d.vampireAltText or "",
+                    vampireAltUnlocked = preserveExecuted and (d.vampireAltUnlocked == true) or false,
                     poiIndex = dPoi,
                     masterPoiCompleted = dPoiDone,
                 })
@@ -253,6 +271,11 @@ function QuestDraftStore:CloneDiscoveriesList(discoveries, preserveDiscovered)
                 message = type(d.message) == "string" and d.message or "",
                 required = (d.required == true),
                 discovered = preserveDiscovered and (d.discovered == true) or false,
+                parchmentEnabled = (d.parchmentEnabled == true),
+                parchmentTitle = type(d.parchmentTitle) == "string" and d.parchmentTitle or "",
+                parchmentBody = type(d.parchmentBody) == "string" and d.parchmentBody or "",
+                parchmentMedium = self:NormalizeParchmentMedium(d.parchmentMedium),
+                parchmentUnlocked = preserveDiscovered and (d.parchmentUnlocked == true) or false,
                 poiIndex = dPoi,
                 masterPoiCompleted = dPoiDone,
             })
@@ -414,6 +437,11 @@ function QuestDraftStore:AddDraftDiscoveryPoint(repo, data)
         message = type(data.message) == "string" and data.message or "",
         required = (data.required == true),
         discovered = false,
+        parchmentEnabled = (data.parchmentEnabled == true),
+        parchmentTitle = type(data.parchmentTitle) == "string" and data.parchmentTitle or "",
+        parchmentBody = type(data.parchmentBody) == "string" and data.parchmentBody or "",
+        parchmentMedium = self:NormalizeParchmentMedium(data.parchmentMedium),
+        parchmentUnlocked = false,
         poiIndex = (pIdx > 0) and pIdx or nil,
         masterPoiCompleted = pDone,
     }
@@ -460,6 +488,18 @@ function QuestDraftStore:UpdateDraftDiscoveryPoint(repo, index, fields, silent)
     end
     if fields.required ~= nil then
         point.required = (fields.required == true)
+    end
+    if fields.parchmentEnabled ~= nil then
+        point.parchmentEnabled = (fields.parchmentEnabled == true)
+    end
+    if fields.parchmentTitle ~= nil then
+        point.parchmentTitle = tostring(fields.parchmentTitle)
+    end
+    if fields.parchmentBody ~= nil then
+        point.parchmentBody = tostring(fields.parchmentBody)
+    end
+    if fields.parchmentMedium ~= nil then
+        point.parchmentMedium = self:NormalizeParchmentMedium(fields.parchmentMedium)
     end
     if not silent then
         repo:NotifyListeners("DRAFT_UPDATED", draft)
@@ -529,11 +569,15 @@ function QuestDraftStore:AddDraftDialogue(repo, npcName, zoneId, responseText, c
         announcementMessage = type(announcementMessage) == "string" and announcementMessage or nil,
         required = (required == true),
         executed = false,
+        executedMethod = nil,
         parchmentEnabled = false,
         parchmentTitle = "",
         parchmentBody = "",
         parchmentMedium = self:NormalizeParchmentMedium(nil),
         parchmentUnlocked = false,
+        vampireAltEnabled = false,
+        vampireAltText = "",
+        vampireAltUnlocked = false,
         poiIndex = pIdx,
         masterPoiCompleted = pDone,
     })
@@ -592,6 +636,12 @@ function QuestDraftStore:UpdateDraftDialogue(repo, index, fields, silent)
     if fields.parchmentMedium ~= nil then
         entry.parchmentMedium = self:NormalizeParchmentMedium(fields.parchmentMedium)
     end
+    if fields.vampireAltEnabled ~= nil then
+        entry.vampireAltEnabled = (fields.vampireAltEnabled == true)
+    end
+    if fields.vampireAltText ~= nil then
+        entry.vampireAltText = tostring(fields.vampireAltText)
+    end
     if not silent then
         repo:NotifyListeners("DRAFT_UPDATED", draft)
     end
@@ -618,7 +668,7 @@ end
 function QuestDraftStore:LoadQuestIntoDraft(repo, questId)
     local quest = repo:GetQuestById(questId)
     if not quest then return nil end
-    if not repo:IsPreparedQuest(quest) then
+    if not repo:IsPreparedQuest(quest) and quest.isTutorial ~= true then
         return nil, Addon.Locale:Get("ERR_CANNOT_EDIT_RECEIVED")
     end
     if quest.needsMigration then
@@ -920,15 +970,21 @@ local function BuildNormalizedDraftFields(repo, draft, fallbackTitle)
         cleanSenderChar = repo:GetPlayerCharacterName()
     end
 
+    local rawDescription = tostring(draft.description or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+    if rawDescription:match("^%s*$") then
+        rawDescription = ""
+    end
+
     local fields = {
         title = cleanTitle,
-        description = (draft.description or ""):gsub("^%s+", ""):gsub("%s+$", ""),
+        description = rawDescription,
         clue = (draft.clue or ""):gsub("^%s+", ""):gsub("%s+$", ""),
         completionMessage = (draft.completionMessage or ""):gsub("^%s+", ""):gsub("%s+$", ""),
         recipientAccount = repo:NormalizeAccountName(draft.recipientAccount),
         recipientCharacterName = repo:NormalizeCharacterName(draft.recipientCharacterName),
         senderCharacterName = cleanSenderChar,
     }
+    draft.description = fields.description
     draft.clue = fields.clue
     draft.completionMessage = fields.completionMessage
     draft.recipientAccount = fields.recipientAccount
@@ -1035,7 +1091,7 @@ end
 function QuestDraftStore:CommitDraftChanges(repo)
     local draft = self:GetDraft(repo)
     local existing = draft.editingQuestId and repo:GetQuestById(draft.editingQuestId) or nil
-    if not existing or not repo:IsPreparedQuest(existing) then
+    if not existing or (not repo:IsPreparedQuest(existing) and existing.isTutorial ~= true) then
         return nil
     end
 

@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- Searchable products for the alchemy and enchanting stations. The game has no list of
 -- every product a station can make, so the list is built from the items in the bags:
 -- each combination of a solvent (or potency rune) with reagents (or essence and aspect

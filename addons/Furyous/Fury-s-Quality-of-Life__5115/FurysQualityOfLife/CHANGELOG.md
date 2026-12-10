@@ -1,5 +1,11 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.09.03
+- **Who pulled:** names other players too. 2026.12.09.02 named you on your pulls but said "couldn't tell" when someone else pulled, because the game doesn't send other players' hits to addons. Now, like the original Who Pulled, it takes the first damage report a group member shares through LibGroupCombatStats (optional; if you have it, Who pulled also shares your own damage numbers through it). Your own hits only count in the first moment of the fight, so your taunt on someone else's pull doesn't take the credit.
+
+## 2026.12.09.02
+- **Who pulled:** names one person. In trials it said "Group pull: 12 of 12 went into combat at the same moment" on every pull: it went by who the game first showed in combat, and the game puts the whole group into combat together. Now the first hit, miss, cast or debuff between a group member and an enemy decides, both ways (a taunt you throw, or an enemy hitting you). If the group is fighting and nothing like that came in within a second, it says "Pull: couldn't tell who".
+
 ## 2026.12.08.28
 - **Leads:** Where to find the lead now covers Apocrypha and the Infinite Archive too (43 more leads; that page was missed).
 

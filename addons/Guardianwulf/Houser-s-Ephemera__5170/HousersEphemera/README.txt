@@ -1,4 +1,4 @@
-Houser's Ephemera  1.2.0
+Houser's Ephemera  1.2.1
 by Guardianwulf & Claude
 
 Leave stories in your home. Visitors find them, read them, and collect them.
@@ -85,11 +85,21 @@ WHAT IT TOUCHES (full disclosure)
   level, and a big piece used in a tight cobble may show a hairline gap at a
   seam. EHT may show a rotation like 90.03 instead of 90.
 - Never touched: structures (walls, floors, platforms), flat pieces (rugs,
-  carpets, paintings, plates, papers), pieces on paths, mounts, pets,
-  assistants, and the marked papers themselves.
+  carpets, paintings, plates, papers), linked pieces (anything joined with
+  the game's furniture linking or EHT's Link Group, and the piece they're
+  linked to), pieces on paths, mounts, pets, assistants, and the marked
+  papers themselves.
+- Why linked pieces are left alone (1.2.1): when a script turns a piece that
+  others are linked to, the game drops the linked pieces onto that piece's
+  base point. 1.2.0 could do this. See "If pieces dropped" below.
 - Don't want a particular piece used? Aim at it in the housing editor and
   type /ephemera walkin leave. (/ephemera walkin use puts it back in play.)
 - /ephemera walkin off puts every piece back exactly how it was.
+
+If pieces dropped (1.2.0 only): small pieces may be sitting inside the
+furniture they were linked to, at its base. Tab-target them or use
+/ephemera find <name>, and set them back in the housing editor. EHT users can
+restore positions from EHT's automatic backups. 1.2.1 never does this.
 
 While it's on, you don't have to do anything. Whenever you're in your home
 (outside the housing editor), the addon checks that your decor carries your

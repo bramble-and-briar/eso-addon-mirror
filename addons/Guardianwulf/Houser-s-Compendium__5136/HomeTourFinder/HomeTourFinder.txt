@@ -1,8 +1,8 @@
 ## Title: Houser's Compendium
 ## Author: Guardianwulf & Claude
 ## Description: Search Home Tours by build name, keep unlimited folders of favorite homes, share them, browse contest winners, spot friends' and guildmates' homes, privately skip homes, and see where you've found Houser's Ephemera papers.
-## Version: 1.3.0
-## AddOnVersion: 130
+## Version: 1.4.0
+## AddOnVersion: 140
 ## APIVersion: 101051
 ## SavedVariables: HomeTourFinder_SV
 ## OptionalDependsOn: HousersEphemera

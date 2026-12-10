@@ -8,7 +8,7 @@
 HomeTourFinder = HomeTourFinder or {}   -- the awards file (loaded first) may have created it
 local HTF = HomeTourFinder
 local NAME = "HomeTourFinder"
-local VERSION = "1.3.0"
+local VERSION = "1.4.0"
 local GOLD = ZO_ColorDef:New("C8A050")
 local LISTING_TYPES = { 0, 1, 2 } -- 0 recommended, 1 browse, 2 favorite (confirmed in-game)
 local FAVORITE_TYPE = 2
@@ -466,7 +466,9 @@ function HTF.DecorateTileStatus(tile, data, used, size)
         control:SetAlpha(1)
         control.htfDimmed = nil
     end
-    pcall(HTF.DecorateTileEphemera, control, o, c, used, size, (dot and not dot:IsHidden()) and dot:GetWidth() or 0)
+    local dotW = (dot and not dot:IsHidden()) and dot:GetWidth() or 0
+    local ok, ephLeft = pcall(HTF.DecorateTileEphemera, control, o, c, used, size, dotW)
+    pcall(HTF.DecorateTileAward, control, o, c, used, size, dotW, ok and ephLeft or nil)
 end
 
 -- 1.3.0: the Ephemera parchment, left of the visit dot (or in its place), under the favorite heart
@@ -492,6 +494,47 @@ function HTF.DecorateTileEphemera(control, o, c, used, size, dotW)
     tex:SetTexture(HTF.EphemeraIcon())
     if HTF.EphemeraDone(e) then tex:SetColor(1, 0.82, 0.5, 1) else tex:SetColor(1, 1, 1, 1) end
     tex:SetHidden(false)
+    return x - s           -- its left edge, so the trophy can sit beside it
+end
+
+HTF.TROPHY_ICONS = {
+    "EsoUI/Art/Journal/journal_tabIcon_leaderboard_up.dds",
+    "EsoUI/Art/Campaign/campaignBrowser_indexIcon_specialEvents_up.dds",
+    "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds",
+}
+function HTF.TrophyIcon()
+    local i = root and root.trophyIcon or 1
+    return HTF.TROPHY_ICONS[i] or HTF.TROPHY_ICONS[1]
+end
+
+-- 1.4.0: contest trophy on the game's own tiles, coloured by the best placing (gold, silver, bronze,
+-- blue placed, purple special mention), left of the parchment / visit dot. /htf trophies turns it off.
+function HTF.DecorateTileAward(control, o, c, used, size, dotW, leftOf)
+    -- Houseborn gets a trophy cup; any other contest keeps the ribbon the addon's lists use
+    local tier = (root and not root.trophyOff and o and c and HTF.AwardBest) and HTF.AwardBest(CURRENT_WORLD, o, c) or nil
+    local hb = tier and HTF.AwardBestIn(CURRENT_WORLD, o, c, "houseborn")
+    if hb then tier = hb end
+    local tex = control.htfAward
+    if not tier then
+        if tex then tex:SetHidden(true) end
+        return
+    end
+    if not tex then
+        tex = WINDOW_MANAGER:CreateControl(control:GetName() .. "HTFAward", control, CT_TEXTURE)
+        tex:SetDrawLevel(12)
+        control.htfAward = tex
+    end
+    local sz = size or TILE_MARK_SIZE
+    local s = 26
+    local x = leftOf and (leftOf - 4)
+        or (-10 - math.min(3, used or 0) * (sz + 2) - ((dotW or 0) > 0 and (dotW + 4) or 0))
+    tex:SetDimensions(s, s)
+    tex:ClearAnchors()
+    tex:SetAnchor(TOPRIGHT, control, TOPRIGHT, x, 46 + math.floor((sz - s) / 2))
+    tex:SetTexture(hb and HTF.TrophyIcon() or HTF.AwardTexture())
+    local r, g, b = HTF.AwardColor(tier)
+    tex:SetColor(r, g, b, 1)
+    tex:SetHidden(false)
 end
 
 local function tileTooltipExtra(tile)
@@ -503,6 +546,9 @@ local function tileTooltipExtra(tile)
     -- 1.2.1: the build's full title first - the tile itself cuts long titles off
     local title = d.GetNickname and d:GetNickname() or ""
     if title ~= "" then lines[#lines + 1] = '|cFFFFFF"' .. title .. '"|r' end
+    if c and o and root and not root.trophyOff and HTF.AwardLines then
+        for _, l in ipairs(HTF.AwardLines(CURRENT_WORLD, o, c) or {}) do lines[#lines + 1] = l end
+    end
     if c and o and normOwner(o) ~= normOwner(GetDisplayName()) and HTF.VisitTooltipLines then
         for _, l in ipairs(HTF.VisitTooltipLines(CURRENT_WORLD, o, c)) do
             if l ~= "Not visited yet" then lines[#lines + 1] = l end
@@ -517,6 +563,59 @@ local function tileTooltipExtra(tile)
     for _, l in ipairs(lines) do
         InformationTooltip:AddLine(l, "", 1, 1, 1)
     end
+end
+
+------------------------------------------------------------------------
+-- 1.4.0: skipped homes leave the game's own Recommended and Browse lists (not Favorites: you chose those).
+-- They stay out until the home grows (item count goes up), then come back by themselves, the same
+-- second chance the skip has always had. Optional: hide tiny listings too (/htf hidebelow 25).
+--   root.hideSkipped  : nil/true = hide skipped homes (default), false = only dim them (the 1.2 look)
+--   root.hideBelow    : nil = off, or a number of items; listings with fewer are hidden from those lists
+------------------------------------------------------------------------
+HTF.HIDE_IN = { [0] = true, [BROWSE_TYPE] = true }      -- 0 recommended, 1 browse (on HTF: the main chunk is near Lua's 200-local limit)
+HTF.hiddenCount = 0
+
+-- should this listing stay out of the game's Recommended / Browse list?
+function HTF.HideFromBrowse(data)
+    if not root or not data or not data.GetOwnerDisplayName then return false end
+    local o = data:GetOwnerDisplayName()
+    local c = data.GetCollectibleId and data:GetCollectibleId()
+    if not o or not c or normOwner(o) == normOwner(GetDisplayName()) then return false end
+    local f = data.GetFurnitureCount and data:GetFurnitureCount()
+    if root.hideBelow and f and f < root.hideBelow then return true end
+    if root.hideSkipped == false or not HTF.AnySkipped(CURRENT_WORLD) then return false end
+    local s = HTF.SkipInfo(CURRENT_WORLD, o, c)
+    if not s then return false end
+    -- the catalog may not have caught up with this search yet: a home that has grown is back right away
+    if f and s.fc and f > s.fc then return false end
+    return true
+end
+
+function HTF.HookBrowseFilter()
+    local m = HOUSE_TOURS_SEARCH_MANAGER
+    if not m or HTF.browseFilterHooked or type(m.GetSortedSearchResults) ~= "function" then return end
+    HTF.browseFilterHooked = true
+    local original = m.GetSortedSearchResults
+    m.GetSortedSearchResults = function(self, listingType, ...)
+        local results = original(self, listingType, ...)
+        if not HTF.HIDE_IN[listingType] or type(results) ~= "table" then return results end
+        local ok, kept, hidden = pcall(function()
+            local out, n = {}, 0
+            for _, data in ipairs(results) do
+                if HTF.HideFromBrowse(data) then n = n + 1 else out[#out + 1] = data end
+            end
+            return out, n
+        end)
+        if not ok then return results end        -- never break the game's list
+        HTF.hiddenCount = hidden
+        return kept
+    end
+end
+
+-- redraw the game's list after a setting changes
+function HTF.RefreshGameBrowse()
+    local kb = HOUSE_TOURS_SEARCH_RESULTS_KEYBOARD
+    if kb and kb.RefreshGridList then pcall(function() kb:RefreshGridList() end) end
 end
 
 local function hookTiles()
@@ -627,7 +726,8 @@ end
 function HTF.BuildAwardIndex()
     awardIndex = {}
     for _, a in ipairs(HTF.awardsData or {}) do
-        local k = a.id and awardIdKey(a.w, a.o, a.id) or awardKey(a.w, a.o, a.h)
+        local id = a.id or (HTF.ResolveHouseId and HTF.ResolveHouseId(a))
+        local k = id and awardIdKey(a.w, a.o, id) or awardKey(a.w, a.o, a.h)
         local tier, place
         if a.r then
             tier, place = tierForPlace(a.r), ordinal(a.r) .. " place"
@@ -645,7 +745,7 @@ function HTF.BuildAwardIndex()
     end
     for _, contest in pairs((root and root.importedAwards) or {}) do
         for _, a in ipairs(contest.list or {}) do
-            local k = awardIdKey(a.w, a.o, a.id)
+            local k = awardIdKey(a.w, a.o, a.id or (HTF.ResolveHouseId and HTF.ResolveHouseId(a)))
             local place = a.r and (ordinal(a.r) .. " place") or (a.m or "")
             local parts = { contest.name }
             if a.cat and a.cat ~= "" then parts[#parts + 1] = a.cat end
@@ -774,6 +874,25 @@ end
 local function bestTier(w, o, c)
     local slot = awardSlot(w, o, c)
     return slot and slot.best or nil
+end
+-- 1.4.0: for the trophies on the game's own tiles (drawn by code above this point in the file)
+HTF.AwardBest = function(w, o, c) return bestTier(w, o, c) end
+HTF.AwardLines = function(w, o, c) return awardsFor(w, o, c) end
+HTF.AwardTexture = function() return AWARD_ICON end
+-- best placing in contests whose name contains `word` (e.g. "houseborn"), or nil
+HTF.AwardBestIn = function(w, o, c, word)
+    local slot = awardSlot(w, o, c)
+    if not slot then return nil end
+    local best
+    for _, a in ipairs(slot.list) do
+        if string.lower(a.contest or ""):find(word, 1, true) and (not best or a.tier < best) then best = a.tier end
+    end
+    return best
+end
+HTF.AwardColor = function(tier)
+    local t = TIERS[tier] or TIERS[TIER_MENTION]
+    local h = t.col
+    return tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255
 end
 
 local function hasContest(w, o, c, word)
@@ -2987,17 +3106,99 @@ local function houseIdForName(name)
     return houseIdByName[looseHouse(name)]
 end
 
+-- 1.3.1: contest entries with no house (seen Dec 8 2026: an imported DDA list had "Surprise Awakening"
+-- by @nooientjie with the house column empty). Find the house ourselves, in this order:
+--   1. a house you picked for this entry (right-click > "This is ..."), kept in root.houseFix
+--   2. the entry's house name
+--   3. the owner's Home Tours listing whose name matches the entry's title (from the catalog this addon keeps)
+function HTF.LooseTitle(t) return (string.lower(tostring(t or "")):gsub("[^%w]", "")) end
+function HTF.FixKey(a) return normOwner(a.o) .. "|" .. HTF.LooseTitle(a.t) end
+
+-- the owner's listings this addon has seen on this server: { { c = collectible, n = listing name }, ... }
+function HTF.OwnerListings(o)
+    local out, want = {}, normOwner(o)
+    for _, e in pairs((sv and sv.catalog) or {}) do
+        if e.c and normOwner(e.o) == want then out[#out + 1] = { c = e.c, n = e.n or "" } end
+    end
+    table.sort(out, function(x, y) return (x.n or "") < (y.n or "") end)
+    return out
+end
+
+function HTF.ResolveHouseId(a)
+    if a.id then return a.id, "list" end
+    local fix = root and root.houseFix and root.houseFix[HTF.FixKey(a)]
+    if fix then return fix, "picked" end
+    if fix == false then return nil end          -- you said the found home was wrong: wait for your pick
+    if a.h and a.h ~= "" then
+        local id = houseIdForName(a.h)
+        if id then return id, "name" end
+    end
+    if a.t and a.t ~= "" and (not a.w or a.w == CURRENT_WORLD) then
+        local want, found = HTF.LooseTitle(a.t), nil
+        if want == "" then return nil end
+        for _, l in ipairs(HTF.OwnerListings(a.o)) do
+            local n = HTF.LooseTitle(l.n)
+            if n ~= "" and (n == want or (#want >= 6 and n:find(want, 1, true)) or (#n >= 6 and want:find(n, 1, true))) then
+                if found and found ~= l.c then return nil end      -- two listings match: let the user pick
+                found = l.c
+            end
+        end
+        if found then
+            local id = safe(GetCollectibleReferenceId, found)
+            if id and id ~= 0 then return id, "found" end
+        end
+    end
+    return nil
+end
+
+function HTF.RefreshAfterFix()
+    HTF.BuildAwardIndex(); HTF.RefreshAwards(); HTF.RefreshSearch(); HTF.RefreshCollections()
+end
+function HTF.PickHouseFor(a, houseId)
+    root.houseFix = root.houseFix or {}
+    root.houseFix[HTF.FixKey(a)] = houseId
+    HTF.RefreshAfterFix()
+end
+function HTF.ForgetHouseFor(a)
+    if root.houseFix then root.houseFix[HTF.FixKey(a)] = nil end
+    HTF.RefreshAfterFix()
+end
+
+-- ask Home Tours for this owner's listings, then look again
+function HTF.SearchOwnerFor(a)
+    local m = HOUSE_TOURS_SEARCH_MANAGER
+    local ok = m and pcall(function()
+        local f = m:GetSearchFilters(BROWSE_TYPE)
+        f:SetTags({})
+        f:SetHouseIds({})
+        f:SetHouseCategoryTypes({})
+        f:SetDisplayName(a.o)
+        m:ExecuteSearch(BROWSE_TYPE)
+    end)
+    if not ok then msg("couldn't search Home Tours right now - open Home Tours once and try again.") return end
+    msg("searching Home Tours for " .. tostring(a.o) .. "'s homes...")
+    zo_callLater(function()
+        HTF.RefreshAfterFix()
+        local id = HTF.ResolveHouseId(a)
+        if id then msg("found it: " .. tostring(a.t) .. ".")
+        elseif #HTF.OwnerListings(a.o) > 0 then msg("found " .. tostring(a.o) .. "'s homes - right-click the entry to pick which one it is.")
+        else msg("no Home Tours listings for " .. tostring(a.o) .. " on this server.") end
+    end, 4000)
+end
+
 -- one flat list of winners: { contest, cat, r, m, o, w, id, h, t, imported }
 local function allWinners()
     local out = {}
     for _, a in ipairs(HTF.awardsData or {}) do
+        local id, how = HTF.ResolveHouseId(a)
         out[#out + 1] = { contest = a.a, cat = a.cat, r = a.r, m = a.m, o = a.o, w = a.w,
-            id = a.id or houseIdForName(a.h), h = a.h, t = a.t }
+            id = id, how = how, h = a.h, t = a.t }
     end
     for key, contest in pairs(root.importedAwards or {}) do
         for _, a in ipairs(contest.list or {}) do
+            local id, how = HTF.ResolveHouseId(a)
             out[#out + 1] = { contest = contest.name, cat = a.cat, r = a.r, m = a.m, o = a.o, w = a.w,
-                id = a.id, h = a.h, t = a.t, imported = key }
+                id = id, how = how, h = a.h, t = a.t, imported = key }
         end
     end
     return out
@@ -3159,8 +3360,26 @@ local function awardRowMenu(row)
             end)
             HTF.AddEphemeraMenuItem(e.o, c)
             HTF.AddSkipMenuItem(e.w, e.o, c, e.t)
+            if e.how == "picked" or e.how == "found" then
+                AddMenuItem("Wrong home? Pick again", function() HTF.PickHouseFor(e, false) end)
+            end
         else
-            AddMenuItem("(no house number for this entry - can't visit)", function() end)
+            -- no house known: offer this owner's homes we've seen, or a Home Tours search for them
+            local here = (not e.w or e.w == CURRENT_WORLD)
+            local listings = here and HTF.OwnerListings(e.o) or {}
+            for k = 1, math.min(#listings, 8) do
+                local l = listings[k]
+                local label = (l.n ~= "" and l.n or houseNameFor(l.c)) .. " (" .. houseNameFor(l.c) .. ")"
+                AddMenuItem("This is: " .. label, function()
+                    local id = safe(GetCollectibleReferenceId, l.c)
+                    if id and id ~= 0 then HTF.PickHouseFor(e, id) end
+                end)
+            end
+            if here then
+                AddMenuItem("Search Home Tours for " .. tostring(e.o) .. "'s homes", function() HTF.SearchOwnerFor(e) end)
+            else
+                AddMenuItem("(no house known - log into " .. shortWorld(e.w) .. " to find it)", function() end)
+            end
         end
     elseif d.kind == "contest" then
         local ct = d.ct
@@ -3271,7 +3490,7 @@ local function awardRowSetup(row, data)
                 if c then for _, l in ipairs(HTF.EphemeraTooltipLines(e.o, c)) do lines[#lines + 1] = l end end
                 if e.w == CURRENT_WORLD then for _, l in ipairs(rosterTooltipLines(e.o)) do lines[#lines + 1] = l end end
                 if d.e.w ~= CURRENT_WORLD then lines[#lines + 1] = "On the " .. shortWorld(d.e.w) .. " server - log in there to visit." end
-                if not c then lines[#lines + 1] = "No house number known for this entry." end
+                if not c then lines[#lines + 1] = "No house known for this entry yet. Right-click to find it." end
                 showAwardsTooltip(self, nil, lines)
             end
         end)
@@ -3857,8 +4076,9 @@ end
 -- /htf new shows it again.
 ------------------------------------------------------------------------
 HTF.WHATS_NEW = {
-    "|cFFD24ANew:|r with |cFFFFFFHouser's Ephemera|r installed, homes where you've found papers get its parchment on Home Tours tiles and in every list (gold = all found).",
-    "Search |cFFFFFF!papers|r or |cFFFFFF!unfinished|r; right-click > Reread this home's papers. /htf ephemera turns the marks off.",
+    "|cFFD24ANew:|r homes you skip no longer turn up in the game's Recommended and Browse lists. They come back by themselves once they grow (more items). /htf hideskipped switches back to dimming.",
+    "Optional: |cFFFFFF/htf hidebelow 25|r hides homes with fewer than 25 items until they grow. /htf hidden shows what's being kept out.",
+    "|cFFD24ANew:|r Houseborn trophies on the game's own Home Tours tiles, coloured by placing (gold 1st, silver 2nd, bronze 3rd, blue placed, purple special awards); other contests show their ribbon. Hover for the awards. /htf trophies turns them off.",
 }
 
 function HTF.ShowWhatsNew(fresh)
@@ -4004,6 +4224,7 @@ local function onLoaded(_, addonName)
 
     -- friends / guildmates markers
     pcall(hookTiles)
+    pcall(HTF.HookBrowseFilter)
     pcall(HTF.InitHousingSweetroll)
     for i, ev in ipairs({ EVENT_FRIEND_ADDED, EVENT_FRIEND_REMOVED, EVENT_GUILD_MEMBER_ADDED, EVENT_GUILD_MEMBER_REMOVED,
                          EVENT_GUILD_SELF_JOINED_GUILD, EVENT_GUILD_SELF_LEFT_GUILD }) do
@@ -4069,6 +4290,38 @@ local function slash(arg)
         local i = tonumber(arg:match("(%d)$"))
         if HTF.PHOTO_ICONS[i] then root.photoIcon = i; msg("photo icon set to " .. i .. "."); HTF.RefreshCollections()
         else msg(string.format("there are %d photo icons - /htf photoicons shows them.", #HTF.PHOTO_ICONS)) end
+    elseif arg == "trophies" or arg == "trophy" then
+        root.trophyOff = not root.trophyOff or nil
+        msg(root.trophyOff and "contest trophies on Home Tours tiles are off." or "contest trophies on Home Tours tiles are on.")
+        HTF.RefreshGameBrowse()
+    elseif arg == "trophyicons" then
+        for i, tex in ipairs(HTF.TROPHY_ICONS) do
+            msg(string.format("trophy %d: |cFFD24A|t32:32:%s:inheritcolor|t|r%s", i, tex, (root.trophyIcon or 1) == i and "  <- current" or ""))
+        end
+        msg(string.format("pick one with /htf trophyicon 1 to %d (a blank one means that picture isn't in the game).", #HTF.TROPHY_ICONS))
+    elseif arg:match("^trophyicon%s*%d$") then
+        local i = tonumber(arg:match("(%d)$"))
+        if HTF.TROPHY_ICONS[i] then root.trophyIcon = i; msg("trophy icon set to " .. i .. "."); HTF.RefreshGameBrowse()
+        else msg(string.format("there are %d trophy icons - /htf trophyicons shows them.", #HTF.TROPHY_ICONS)) end
+    elseif arg == "hideskipped" then
+        root.hideSkipped = (root.hideSkipped == false) and true or false
+        if root.hideSkipped then msg("skipped homes are hidden from Recommended and Browse until they grow.")
+        else msg("skipped homes show in Recommended and Browse again, dimmed.") end
+        HTF.RefreshGameBrowse()
+    elseif arg == "hidden" then
+        msg(string.format("%d home(s) hidden from the last list you opened. Skipped homes: %s. Tiny homes: %s.",
+            HTF.hiddenCount or 0, root.hideSkipped == false and "shown, dimmed" or "hidden until they grow",
+            root.hideBelow and ("under " .. root.hideBelow .. " items hidden") or "shown"))
+    elseif arg:match("^hidebelow") then
+        local n = tonumber(arg:match("(%d+)"))
+        if not n or n <= 0 then
+            root.hideBelow = nil
+            msg("tiny homes show in Recommended and Browse again. (/htf hidebelow 25 hides homes with fewer than 25 items)")
+        else
+            root.hideBelow = math.min(n, 700)
+            msg(string.format("homes with fewer than %d items are hidden from Recommended and Browse. They come back once they pass it. /htf hidebelow off to stop.", root.hideBelow))
+        end
+        HTF.RefreshGameBrowse()
     elseif arg == "skipicons" then
         for i, tex in ipairs(HTF.SKIP_ICONS) do
             msg(string.format("skip icon %d: |c%s|t32:32:%s:inheritcolor|t|r%s", i, HTF.SKIP_HEX, tex, (root.skipIcon or 1) == i and "  <- current" or ""))

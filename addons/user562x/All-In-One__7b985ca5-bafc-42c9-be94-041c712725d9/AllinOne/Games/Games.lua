@@ -6,7 +6,7 @@ ME.Games = Games
 -- Config
 --------------------------------------------------
 local ICON_GAMES = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_collections.dds"
-local GAME_ORDER = { "FlappyAlliance" }
+local GAME_ORDER = { "FlappyAlliance", "AllianceChase", "AllianceLeap", "AllianceStack", "AllianceRun" }
 
 --------------------------------------------------
 -- Settings

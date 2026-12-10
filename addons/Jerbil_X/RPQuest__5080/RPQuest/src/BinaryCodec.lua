@@ -1,6 +1,7 @@
 -- Ref: docs/adr/0008-codec-compacto-rpq3-lzss-base85.md
 -- Ref: docs/adr/0018-ejes-de-victoria-modo-freeform-y-objetivos-requeridos.md
 -- Ref: docs/adr/0019-protocolo-world-profile-rpqw1-y-sincronizacion-correo.md
+-- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -279,6 +280,43 @@ function BinaryCodec:ReadStr(data, pos, len)
     if not sLen or nextPos + sLen - 1 > len then return nil, nextPos end
     if sLen == 0 then return "", nextPos end
     return string.sub(data, nextPos, nextPos + sLen - 1), nextPos + sLen
+end
+
+function BinaryCodec:WriteWorldPoint(buf, point, defaultRadius)
+    local fallbackRad = math.max(100, math.floor(tonumber(defaultRadius) or 800))
+    self:WriteUVarint(buf, point.zoneId or 0)
+    self:WriteSVarint(buf, point.worldX or 0)
+    self:WriteSVarint(buf, point.worldY or 0)
+    self:WriteSVarint(buf, point.worldZ or 0)
+    self:WriteUVarint(buf, point.mapId or 0)
+    self:WriteUInt16(buf, point.x or 0)
+    self:WriteUInt16(buf, point.y or 0)
+    self:WriteUVarint(buf, math.max(100, math.floor(tonumber(point.radius) or fallbackRad)))
+end
+
+function BinaryCodec:ReadWorldPoint(data, pos, len, defaultRadius)
+    local dz; dz, pos = self:ReadUVarint(data, pos, len)
+    local dwx; dwx, pos = self:ReadSVarint(data, pos, len)
+    local dwy; dwy, pos = self:ReadSVarint(data, pos, len)
+    local dwz; dwz, pos = self:ReadSVarint(data, pos, len)
+    local dmap; dmap, pos = self:ReadUVarint(data, pos, len)
+    local dx; dx, pos = self:ReadUInt16(data, pos, len)
+    local dy; dy, pos = self:ReadUInt16(data, pos, len)
+    local drad; drad, pos = self:ReadUVarint(data, pos, len)
+    if not dz or not dwx or not dwy or not dwz or not dmap or not dx or not dy or not drad then
+        return nil, pos
+    end
+    local fallbackRad = math.max(100, math.floor(tonumber(defaultRadius) or 800))
+    return {
+        zoneId = math.floor(dz),
+        worldX = math.floor(dwx),
+        worldY = math.floor(dwy),
+        worldZ = math.floor(dwz),
+        mapId = math.floor(dmap),
+        x = dx,
+        y = dy,
+        radius = math.max(100, math.floor(drad or fallbackRad)),
+    }, pos
 end
 
 --- Appends a packed LSB-first bitset of `count` booleans (`math.ceil(count / 8)` bytes) from `items[i][field]` or `items[i]`.

@@ -69,10 +69,19 @@ local function UpdateInventoryRow(rowControl, slot)
     label:SetHidden(false)
 end
 
+local function UpdateCraftingInventoryRow(rowControl)
+    if rowControl.owner and rowControl.owner.list and rowControl.dataEntry and rowControl.dataEntry.data then
+        UpdateInventoryRow(rowControl, rowControl.dataEntry.data)
+    end
+end
+
 local function OnAddonLoaded(_, addonName)
     if addonName == ADDON_NAME then
+        EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED)
+
         local listView = PLAYER_INVENTORY.inventories[INVENTORY_BACKPACK].listView
         SecurePostHook(ZO_ScrollList_GetDataTypeTable(listView, 1), "setupCallback", UpdateInventoryRow)
+        SecurePostHook("ZO_PlayerInventorySlot_SetupSlot", UpdateCraftingInventoryRow)
     end
 end
 

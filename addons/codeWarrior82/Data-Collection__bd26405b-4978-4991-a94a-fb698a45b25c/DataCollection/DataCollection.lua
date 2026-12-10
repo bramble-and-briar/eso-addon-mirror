@@ -1,4 +1,4 @@
--- DataCollection
+
 --[[
 /dc start	    Start recording
 /dc stop	    Stop and save recording
@@ -16,11 +16,7 @@ DataCollection.segments = {}
 DataCollection.currentSegment = nil
 DataCollection.nextSectionNumber = 1
 
--- ESO SavedVariables persistence. Add `## SavedVariables: DataCollectionSavedVariables`
--- to DataCollection.txt so this table is retained across /reloadui and relogs.
--- Saved variables are initialized with ESO's ZO_SavedVars API in
--- OnAddonLoaded, following the same loading pattern as Riposte Tracker.
--- Until that event fires, the addon uses empty in-memory tables.
+-- ESO SavedVariables persistence
 DataCollection.savedVariables = nil
 
 local function SavePersistentData()
@@ -41,18 +37,6 @@ local MAX_SECTIONS = 20
 local MAX_UNIQUE_IDS_PER_PART = 100
 
 -- Player skill / buff / effect blacklist.
--- This blacklist intentionally uses ability names only; no numeric IDs.
--- The name keys are a broad curated coverage list of player skills/morphs,
--- named buffs, status effects and related ability labels, organized from ESO
--- skill/buff reference databases. Exact ability event names can vary by patch
--- or localization, and player skill names may also be used by NPC mechanics.
--- Name matching is exact after lowercase/whitespace normalization to limit
--- accidental matches. Treat this as a practical filter, not a perfect taxonomy.
---
--- References used to research the name coverage:
--- ESO skill database (932 listed skills): https://github.com/alitalipcalikoglu/eso-database
--- ESO buffs/debuffs overview: https://eso-hub.com/en/buffs-debuffs
--- ESO Logs example IDs for Major/Minor Courage and Force: esologs-python docs
 local DataCollectionPlayerAbilityBlacklist = {
     names = {
         -- Effects / Buffs / Status Effects
@@ -768,78 +752,91 @@ local DataCollectionPlayerAbilityBlacklist = {
         -- Additional names requested (alphabetical)
         ["Arcane Engine Guardian"] = true,
         ["Backstabber"] = true,
+        ["Bannerman"] = true,
+        ["Bash"] = true,
         ["Battle Rush"] = true,
+        ["Berserker"] = true,
+        ["Bewitched Sugar Skulls"] = true,
         ["Bone Surge"] = true,
         ["Bonus DMG"] = true,
         ["Boon: The Thief"] = true,
+        ["Boon: The Warrior"] = true,
         ["Boon:The Thief"] = true,
+        ["Boon:The Warrior"] = true,
+        ["Bound Armaments"] = true,
+        ["Break Free"] = true,
+        ["Calculated Defence"] = true,
         ["Charged Lightning Cooldown"] = true,
+        ["Charging Banner"] = true,
+        ["Conduit"] = true,
+        ["Crowd Control Immunity"] = true,
+        ["Crystal Weaver"] = true,
+        ["Defensive Banner"] = true,
+        ["Dodge Fatigue"] = true,
         ["Energy Orb"] = true,
         ["Enlivening Overflow"] = true,
         ["Exploitation"] = true,
+        ["Eye Scream"] = true,
         ["Feeding Frenzy"] = true,
+        ["Firmness"] = true,
+        ["Flexability"] = true,
+        ["Font of Power"] = true,
         ["Fulminating Rune"] = true,
         ["Gallop"] = true,
         ["Grand Rejuvenation"] = true,
         ["Grave Robber"] = true,
         ["Healing Combustion"] = true,
-        ["Inner Beast"] = true,
-        ["Inner Rage"] = true,
-        ["Lava Foot Soup & Saltrice"] = true,
-        ["Light Attack (Energy Overload)"] = true,
-        ["Newlife Food: Reg S, Max S, So"] = true,
-        ["Ozezan's Plating"] = true,
-        ["Pearlescent Ward"] = true,
-        ["Practiced Incantation"] = true,
-        ["Radiate"] = true,
-        ["Recently Revived"] = true,
-        ["Revive (Death Dialog)"] = true,
-        ["Revive(Death Dialog)"] = true,
-        ["Robust Engine Guardian"] = true,
-        ["Robust Engine Guardian"] = true,
-        ["Roll Dodge Back"] = true,
-        ["Rune of Displacement"] = true,
-        ["Runebreak"] = true,
-        ["Synergy Cooldown"] = true,
-        ["Bannerman"] = true,
-        ["Bash"] = true,
-        ["Berserker"] = true,
-        ["Bound Armaments"] = true,
-        ["Break Free"] = true,
-        ["Calculated Defence"] = true,
-        ["Charging Banner"] = true,
-        ["Conduit"] = true,
-        ["Crowd Control Immunity"] = true,
-        ["Crystal Weaver"] = true,
-        ["Dodge Fatigue"] = true,
-        ["Font of Power"] = true,
         ["Heavy Attack"] = true,
         ["Heavy Attack Damage Bonus"] = true,
         ["Heavy Weapons"] = true,
         ["Hurricane Bonus Damage Stacks"] = true,
         ["Hurricane Bonus Radius Stacks"] = true,
         ["Immobilize Immunity"] = true,
+        ["Inner Beast"] = true,
+        ["Inner Rage"] = true,
+        ["Jewels of Misrule"] = true,
+        ["Lava Foot Soup & Saltrice"] = true,
+        ["Light Attack (Energy Overload)"] = true,
         ["Lucent Echoes"] = true,
+        ["Lycanthropy"] = true,
+        ["Magical Banner"] = true,
         ["Medium Armor Evasion"] = true,
         ["Merciless Charge"] = true,
         ["Minor Magickasteal"] = true,
+        ["Minor Toughness"] = true,
         ["Monolith 1 Recast Remover"] = true,
         ["Monolith 2 Recast Remover"] = true,
         ["Monolith 3 Recast Remover"] = true,
         ["Monolith Linker 1"] = true,
         ["Monolith Linker 2"] = true,
         ["Monolith Linker 3"] = true,
+        ["Newlife Food: Reg S, Max S, So"] = true,
         ["Off Balance Immunity"] = true,
         ["Off-Balance"] = true,
+        ["Ozezan's Plating"] = true,
+        ["Pearlescent Ward"] = true,
+        ["Pearls of Ehlnofey"] = true,
         ["Player Pet Threat"] = true,
         ["Powerful Assault"] = true,
+        ["Practiced Incantation"] = true,
         ["Purify"] = true,
+        ["Radiate"] = true,
+        ["Recently Revived"] = true,
+        ["Revive (Death Dialog)"] = true,
+        ["Revive(Death Dialog)"] = true,
         ["Reviving Barrier Heal"] = true,
         ["Roaring Opportunist Cooldown"] = true,
+        ["Robust Engine Guardian"] = true,
         ["Roll Dodge"] = true,
+        ["Roll Dodge Back"] = true,
+        ["Rune of Displacement"] = true,
+        ["Runebreak"] = true,
         ["scaling off of the higher of your Weapon and SpellDamage"] = true,
+        ["Spell Power Cure"] = true,
         ["Summon Charged Atronach"] = true,
+        ["Synergy Cooldown"] = true,
         ["Twin Blade and Blunt"] = true,
+        ["Xoryn's Masterpiece"] = true,
     }
 }
 
@@ -1047,7 +1044,7 @@ local function OnCombatEvent(
     if IsGroupOrPlayerSource(sourceType, sourceName, sourceUnitId) then return end
 
     -- Skip records that have no useful identification at all.
-    -- Keep entries if either the ability name or source name is known.
+    -- Keep entries if either the ability name, target name or source name is known.
     local unknownAbility = not abilityName or abilityName == "" or abilityName == "Unknown"
     local unknownSource = not sourceName or sourceName == "" or sourceName == "Unknown" or sourceName == "?"
     if unknownAbility and unknownSource then return end
@@ -1662,9 +1659,7 @@ local function OnAddonLoaded(eventCode, addonName)
     if addonName ~= DataCollection.name then return end
     EVENT_MANAGER:UnregisterForEvent(DataCollection.name, EVENT_ADD_ON_LOADED)
 
-    -- Load persistent recordings using ESO's SavedVars API, as Riposte Tracker
-    -- does. The Journal reads DataCollection.segments, so restore that table
-    -- from the loaded SavedVariables before registering the Journal entry.
+    -- Load persistent recordings
     DataCollection.savedVariables = ZO_SavedVars:NewCharacterIdSettings(
         "DataCollectionSavedVariables",
         1,
@@ -1690,7 +1685,7 @@ local function OnAddonLoaded(eventCode, addonName)
 
     DataCollection.active = false
     AddDataCollectionToJournal()
-    PrintLine("Loaded. Type /dc start to begin recording Section 1.1 (up to 20 recordings; 100 unique combat IDs per part).")
+    PrintLine("Loaded. Type /dc start to begin recording Section 1.1.")
 end
 
 EVENT_MANAGER:RegisterForEvent(

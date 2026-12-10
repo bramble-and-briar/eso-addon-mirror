@@ -17,16 +17,6 @@
                     <Anchor point="TOPLEFT" relativeTo="$(parent)" offsetX="ZO_GAMEPAD_CONTENT_INSET_X" offsetY="100"/>
                     <Anchor point="TOPRIGHT" relativeTo="$(parent)" offsetX="-ZO_GAMEPAD_CONTENT_INSET_X" offsetY="100"/>
                 </Control>
-                <!-- Optional panel description. Set text and remove hidden to use. -->
-                <Label name="$(parent)Description" font="ZoFontGamepad22" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" hidden="true" wrapMode="WORD_WRAP" maxLineCount="2">
-                    <Anchor point="TOPLEFT" relativeTo="$(parent)" offsetX="ZO_GAMEPAD_CONTENT_INSET_X" offsetY="112"/>
-                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" offsetX="-ZO_GAMEPAD_CONTENT_INSET_X" offsetY="112"/>
-                </Label>
-
-                <Control name="$(parent)Content">
-                    <Anchor point="TOPLEFT" relativeTo="$(parent)" offsetX="ZO_GAMEPAD_CONTENT_INSET_X" offsetY="124"/>
-                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" offsetX="-ZO_GAMEPAD_CONTENT_INSET_X" offsetY="124"/>
-                </Control>
             </Controls>
         </TopLevelControl>
 

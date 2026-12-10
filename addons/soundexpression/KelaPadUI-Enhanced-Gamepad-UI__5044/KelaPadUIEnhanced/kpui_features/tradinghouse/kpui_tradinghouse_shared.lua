@@ -3,6 +3,8 @@
 -- original helper implementations as locals and exposes them through
 -- KelaPadUI.TradingHouse for the split modules.
 
+local KelaPadUI = KelaPadUI
+
 KelaPadUI.TradingHouse = KelaPadUI.TradingHouse or {}
 local TradingHouse = KelaPadUI.TradingHouse
 

@@ -1,13 +1,14 @@
 ## Title: Lucent Lightning Timer
 ## Author: FiNk3--F13--
-## Version: 0.3.4
-## AddOnVersion: 8
-## APIVersion: 101051 101052
-## Description: Kopf-Timer fuer Xoryns Fluctuating Current.
+## Version: 0.4.0
+## AddOnVersion: 9
+## APIVersion: 101052
+## Description: Kopf-Timer fuer Xoryns Blitz und Lusterbeam der Zwillingsbosse
 ## DependsOn: LibHarvensAddonSettings>=20201
 ## SavedVariables: LucentLightningTimerSavedVariables
 
 Timer.lua
 Renderer.lua
+Lusterbeam.lua
 Settings.lua
 LucentLightningTimer.lua

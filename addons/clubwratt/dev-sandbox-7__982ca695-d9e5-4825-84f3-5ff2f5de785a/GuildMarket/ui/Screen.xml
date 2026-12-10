@@ -1,7 +1,15 @@
 <GuiXml>
     <Controls>
-        <!-- One row of the table (ui/Table.lua): ten cells, left to right. Which cells a view uses, how wide and
-             how aligned, is set from Lua for each view; a cell a view does not use is hidden. -->
+        <!-- The mark of the part the cursor is on (ui/FocusBox.lua): the game's own highlight of its gamepad
+             sort-filter lists (ZO_GamepadInteractiveSortFilterDefaultHighlight: the white outline, tier HIGH, layer
+             OVERLAY, blended ADD; libraries/zo_sortfilterlist/gamepad/zo_interactivesortfilterlist_gamepad.xml:22-24),
+             as those lists outline a focused filter, header and row. A part has one, hidden until the cursor comes,
+             placed from Lua round what the cursor is on (its template's AnchorFill cleared); the rows' cursor is one too. -->
+        <Backdrop name="GuildMarket_Box" inherits="ZO_GamepadInteractiveSortFilterDefaultHighlight" hidden="true" virtual="true"/>
+
+        <!-- One row of the table (ui/Table.lua): ten cells, left to right. Which cells a view uses, where each
+             stands, how wide and how aligned, is set from Lua for each view (ui/TableDraw.lua, Lay); a cell a view
+             does not use is hidden. -->
         <Control name="GuildMarket_Row" virtual="true">
             <Dimensions x="1230" y="52"/>
             <Controls>
@@ -11,50 +19,59 @@
                 </Label>
                 <Label name="$(parent)Cell2" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
                     <Dimensions x="100"/>
-                    <Anchor point="LEFT" relativeTo="$(parent)Cell1" relativePoint="RIGHT" offsetX="14"/>
+                    <Anchor point="LEFT" offsetX="10"/>
                 </Label>
                 <Label name="$(parent)Cell3" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
                     <Dimensions x="100"/>
-                    <Anchor point="LEFT" relativeTo="$(parent)Cell2" relativePoint="RIGHT" offsetX="14"/>
+                    <Anchor point="LEFT" offsetX="10"/>
                 </Label>
                 <Label name="$(parent)Cell4" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
                     <Dimensions x="100"/>
-                    <Anchor point="LEFT" relativeTo="$(parent)Cell3" relativePoint="RIGHT" offsetX="14"/>
+                    <Anchor point="LEFT" offsetX="10"/>
                 </Label>
                 <Label name="$(parent)Cell5" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
                     <Dimensions x="100"/>
-                    <Anchor point="LEFT" relativeTo="$(parent)Cell4" relativePoint="RIGHT" offsetX="14"/>
+                    <Anchor point="LEFT" offsetX="10"/>
                 </Label>
                 <Label name="$(parent)Cell6" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
                     <Dimensions x="100"/>
-                    <Anchor point="LEFT" relativeTo="$(parent)Cell5" relativePoint="RIGHT" offsetX="14"/>
+                    <Anchor point="LEFT" offsetX="10"/>
                 </Label>
                 <Label name="$(parent)Cell7" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
                     <Dimensions x="100"/>
-                    <Anchor point="LEFT" relativeTo="$(parent)Cell6" relativePoint="RIGHT" offsetX="14"/>
+                    <Anchor point="LEFT" offsetX="10"/>
                 </Label>
                 <Label name="$(parent)Cell8" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
                     <Dimensions x="100"/>
-                    <Anchor point="LEFT" relativeTo="$(parent)Cell7" relativePoint="RIGHT" offsetX="14"/>
+                    <Anchor point="LEFT" offsetX="10"/>
                 </Label>
                 <Label name="$(parent)Cell9" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
                     <Dimensions x="100"/>
-                    <Anchor point="LEFT" relativeTo="$(parent)Cell8" relativePoint="RIGHT" offsetX="14"/>
+                    <Anchor point="LEFT" offsetX="10"/>
                 </Label>
                 <Label name="$(parent)Cell10" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1">
                     <Dimensions x="100"/>
-                    <Anchor point="LEFT" relativeTo="$(parent)Cell9" relativePoint="RIGHT" offsetX="14"/>
+                    <Anchor point="LEFT" offsetX="10"/>
                 </Label>
                 <!-- The item's icon of a view's icon column: anchored from Lua to that column's cell. -->
                 <Texture name="$(parent)Icon" hidden="true">
                     <Dimensions x="40" y="40"/>
                     <Anchor point="LEFT" offsetX="10"/>
                 </Texture>
-                <!-- A heading row's words, across the row in place of the cells. -->
-                <Label name="$(parent)Heading" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                <!-- A heading row's words, across the row in place of the cells: as the game's add-on browser draws a
+                     section heading and as the table's headers are (zo_addonmanager_gamepad.xml:30-39: ZoFontGamepad27,
+                     upper case, INTERFACE_TEXT_COLOR_NORMAL, set from Lua), with no line under it. -->
+                <Label name="$(parent)Heading" font="ZoFontGamepad27" modifyTextType="UPPERCASE" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
                     <Dimensions x="1210"/>
                     <Anchor point="LEFT" offsetX="10"/>
                 </Label>
+                <!-- The line along the top of a group's first row (ui/TableSections.lua): the one line a table
+                     draws, between the groups of a view that has them, inside the row's padding. -->
+                <Texture name="$(parent)Line" color="FFFFFF" alpha="0.45" hidden="true">
+                    <Dimensions y="2"/>
+                    <Anchor point="TOPLEFT" offsetX="10"/>
+                    <Anchor point="TOPRIGHT" offsetX="-10"/>
+                </Texture>
                 <!-- A row's frame (the gold of a deal): the game's outline, as the cursor's, 4 inside the row so the
                      cursor's outline shows round it; its colour is set from Lua by the frame's name. -->
                 <Backdrop name="$(parent)Frame" inherits="ZO_GamepadWhiteOutlineHighlight" hidden="true">
@@ -65,16 +82,19 @@
         </Control>
 
         <!-- The screen (ui/Shell.lua): tabs, the bar, the filters, the headers, the rows, the text of an empty
-             table. Anchored to the game's backdrop across quadrants 1 to 3; the item's tooltip is the game's own,
-             in the fourth. Shown as the add-on's own scene or inside the trader's (game/Scenes.lua). -->
+             table. Anchored to the game's backdrop across quadrants 1 to 3, whose top is the TV's safe area (54 down
+             the 1080 of the game's reference screen) and whose bottom is the button strip's top (125 up); the item's
+             tooltip is the game's own, in the fourth. From the top: the tabs (10), the bar (60; its words sit above
+             its right end, beside the tabs), the filters (74, 48 high), the headers (126, 48), the rows (178: 13 of
+             52, to 854 of the screen's 901; ui/Page.lua's ROWS). Shown as the add-on's own scene or inside the trader's (game/Scenes.lua). -->
         <TopLevelControl name="GuildMarket_Screen" inherits="ZO_AnchoredToQuadrant_1_2_3_Background" hidden="true">
             <Controls>
                 <Label name="$(parent)Tabs" font="ZoFontGamepadBold34">
-                    <Anchor point="TOPLEFT" offsetX="40" offsetY="70"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="10"/>
                 </Label>
                 <Control name="$(parent)Bar" hidden="true">
                     <Dimensions x="1230" y="6"/>
-                    <Anchor point="TOPLEFT" offsetX="40" offsetY="120"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="60"/>
                     <Controls>
                         <Texture name="$(parent)Track">
                             <AnchorFill/>
@@ -90,96 +110,216 @@
                 </Control>
                 <Control name="$(parent)Filters">
                     <Dimensions x="1230" y="48"/>
-                    <Anchor point="TOPLEFT" offsetX="40" offsetY="134"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="74"/>
                     <Controls>
+                        <!-- The filters, left to right; a choice's or a set's label (a dropdown) has the game's down arrow
+                             at its right (ZO_ComboBox_Gamepad_Base's OpenDropdown, gp_downArrow 24 by 24:
+                             libraries/zo_combobox/gamepad/zo_combobox_gamepad.xml:3-15), shown, sized and anchored from
+                             Lua (ui/Filters.lua), none beside a tick. -->
                         <Label name="$(parent)F1" font="ZoFontGamepad27" hidden="true">
                             <Anchor point="LEFT" offsetX="10"/>
                         </Label>
+                        <Texture name="$(parent)F1Arrow" textureFile="EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds" hidden="true">
+                            <Dimensions x="0" y="24"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F1" relativePoint="RIGHT"/>
+                        </Texture>
                         <Label name="$(parent)F2" font="ZoFontGamepad27" hidden="true">
-                            <Anchor point="LEFT" relativeTo="$(parent)F1" relativePoint="RIGHT" offsetX="40"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F1Arrow" relativePoint="RIGHT" offsetX="28"/>
                         </Label>
+                        <Texture name="$(parent)F2Arrow" textureFile="EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds" hidden="true">
+                            <Dimensions x="0" y="24"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F2" relativePoint="RIGHT"/>
+                        </Texture>
                         <Label name="$(parent)F3" font="ZoFontGamepad27" hidden="true">
-                            <Anchor point="LEFT" relativeTo="$(parent)F2" relativePoint="RIGHT" offsetX="40"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F2Arrow" relativePoint="RIGHT" offsetX="28"/>
                         </Label>
+                        <Texture name="$(parent)F3Arrow" textureFile="EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds" hidden="true">
+                            <Dimensions x="0" y="24"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F3" relativePoint="RIGHT"/>
+                        </Texture>
                         <Label name="$(parent)F4" font="ZoFontGamepad27" hidden="true">
-                            <Anchor point="LEFT" relativeTo="$(parent)F3" relativePoint="RIGHT" offsetX="40"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F3Arrow" relativePoint="RIGHT" offsetX="28"/>
                         </Label>
+                        <Texture name="$(parent)F4Arrow" textureFile="EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds" hidden="true">
+                            <Dimensions x="0" y="24"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F4" relativePoint="RIGHT"/>
+                        </Texture>
                         <Label name="$(parent)F5" font="ZoFontGamepad27" hidden="true">
-                            <Anchor point="LEFT" relativeTo="$(parent)F4" relativePoint="RIGHT" offsetX="40"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F4Arrow" relativePoint="RIGHT" offsetX="28"/>
                         </Label>
+                        <Texture name="$(parent)F5Arrow" textureFile="EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds" hidden="true">
+                            <Dimensions x="0" y="24"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F5" relativePoint="RIGHT"/>
+                        </Texture>
                         <Label name="$(parent)F6" font="ZoFontGamepad27" hidden="true">
-                            <Anchor point="LEFT" relativeTo="$(parent)F5" relativePoint="RIGHT" offsetX="40"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F5Arrow" relativePoint="RIGHT" offsetX="28"/>
                         </Label>
+                        <Texture name="$(parent)F6Arrow" textureFile="EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds" hidden="true">
+                            <Dimensions x="0" y="24"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F6" relativePoint="RIGHT"/>
+                        </Texture>
                         <Label name="$(parent)F7" font="ZoFontGamepad27" hidden="true">
-                            <Anchor point="LEFT" relativeTo="$(parent)F6" relativePoint="RIGHT" offsetX="40"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F6Arrow" relativePoint="RIGHT" offsetX="28"/>
                         </Label>
+                        <Texture name="$(parent)F7Arrow" textureFile="EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds" hidden="true">
+                            <Dimensions x="0" y="24"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F7" relativePoint="RIGHT"/>
+                        </Texture>
                         <Label name="$(parent)F8" font="ZoFontGamepad27" hidden="true">
-                            <Anchor point="LEFT" relativeTo="$(parent)F7" relativePoint="RIGHT" offsetX="40"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F7Arrow" relativePoint="RIGHT" offsetX="28"/>
                         </Label>
-                        <EditBox name="$(parent)Words" font="ZoFontGamepad27" mouseEnabled="true" maxInputCharacters="60" hidden="true">
-                            <Dimensions x="300" y="40"/>
-                            <Anchor point="RIGHT" offsetX="-10"/>
+                        <Texture name="$(parent)F8Arrow" textureFile="EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds" hidden="true">
+                            <Dimensions x="0" y="24"/>
+                            <Anchor point="LEFT" relativeTo="$(parent)F8" relativePoint="RIGHT"/>
+                        </Texture>
+                        <!-- The search box: at the row's right end, the game's width (Filters.SEARCH_WIDTH), anchored
+                             from Lua to the search's mark; its word stands in it while it is empty, in the game's
+                             disabled grey, as the game's own search box has it (ZO_DefaultEditForBackdrop_Gamepad's
+                             defaultTextColor, libraries/zo_templates/editboxtemplates_gamepad.xml:15). The filters' font, and one line of it high, so the words it draws
+                             from its top stand on the row's middle: the game's own edit box is 36 high for its 34
+                             font (ZO_DefaultEdit_Gamepad, libraries/zo_templates/editboxtemplates_gamepad.xml:15-16),
+                             so 29 for the filters' 27. -->
+                        <EditBox name="$(parent)Words" font="ZoFontGamepad27" defaultTextColor="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_DISABLED" mouseEnabled="true" maxInputCharacters="60" hidden="true">
+                            <Dimensions y="29"/>
                         </EditBox>
-                        <Backdrop name="$(parent)Cursor" inherits="ZO_GamepadWhiteOutlineHighlight" hidden="true"/>
+                        <!-- The search's mark, the game's own (ZO_GamepadInteractiveFilterSearch: gp_icon_search_64, in
+                             the disabled text colour, mirrored), at the right of the box typed in, at the filters'
+                             text size (27) where the game's stands at 48 beside its 34 font. -->
+                        <Texture name="$(parent)WordsIcon" textureFile="EsoUI/Art/Miscellaneous/Gamepad/gp_icon_search_64.dds" hidden="true">
+                            <Dimensions x="27" y="27"/>
+                        </Texture>
+                        <Backdrop name="$(parent)Box" inherits="GuildMarket_Box"/>
+                        <!-- The list of a choice's or a set's options (ui/Filters.lua), opened under its label by a press on
+                             it: one line an option. The game's own dropdown's look (ZO_ComboBox_Gamepad_Dropdown,
+                             libraries/zo_combobox/gamepad/zo_combobox_gamepad.xml:47-63): its bordered panel, the edge in
+                             the selected colour; the options upper case in ZoFontGamepad27 and the disabled grey, the
+                             one under the cursor in ZoFontGamepad36 and the selected white (zo_combobox_gamepad.lua:1-2,
+                             26-29), set from Lua. Its place and height are set from Lua; it draws over the headers and
+                             the rows. -->
+                        <Control name="$(parent)List" tier="HIGH" hidden="true">
+                            <Dimensions x="380" y="56"/>
+                            <Controls>
+                                <Backdrop name="$(parent)Back" edgeColor="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_SELECTED">
+                                    <AnchorFill/>
+                                    <Edge file="EsoUI/Art/Miscellaneous/Gamepad/edgeframeGamepadBorder.dds" edgeFileWidth="32" edgeFileHeight="8" edgeSize="3"/>
+                                    <Center file="EsoUI/Art/Miscellaneous/Gamepad/gp_edgeFill.dds"/>
+                                    <Insets left="3" top="3" right="-3" bottom="-3"/>
+                                </Backdrop>
+                                <Label name="$(parent)O1" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" offsetX="16" offsetY="8"/>
+                                </Label>
+                                <Label name="$(parent)O2" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O1" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                                <Label name="$(parent)O3" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O2" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                                <Label name="$(parent)O4" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O3" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                                <Label name="$(parent)O5" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O4" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                                <Label name="$(parent)O6" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O5" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                                <Label name="$(parent)O7" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O6" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                                <Label name="$(parent)O8" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O7" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                                <Label name="$(parent)O9" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O8" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                                <Label name="$(parent)O10" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O9" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                                <Label name="$(parent)O11" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O10" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                                <Label name="$(parent)O12" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O11" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                            </Controls>
+                        </Control>
                     </Controls>
                 </Control>
+                <!-- The headers: each header's words as wide as they are, placed from Lua on the edge of its
+                     column that its cells' words keep (ui/TableDraw.lua, Lay), so no header's words are cut; the
+                     sort's arrow just after the words of the header sorted by. The header the cursor is on is
+                     boxed (the Box, ui/FocusBox.lua), round its whole column, as the game's own. Their words
+                     are the game's own sort headers' (ZO_SortHeaderAppearance, libraries/zo_sortheadergroup/
+                     zo_sortheadergroup.xml:16, at the gamepad lists' font, zo_interactivesortfilterlist_gamepad.xml:
+                     36-41): ZoFontGamepad27, upper case, in the normal text colour; the sorted one is set to the
+                     selected colour from Lua. -->
                 <Control name="$(parent)Headers">
                     <Dimensions x="1230" y="48"/>
-                    <Anchor point="TOPLEFT" offsetX="40" offsetY="186"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="126"/>
                     <Controls>
-                        <Label name="$(parent)H1" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
-                            <Dimensions x="100" y="48"/>
+                        <Label name="$(parent)H1" font="ZoFontGamepad27" modifyTextType="UPPERCASE" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" maxLineCount="1">
                             <Anchor point="LEFT" offsetX="10"/>
                         </Label>
-                        <Label name="$(parent)H2" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
-                            <Dimensions x="100" y="48"/>
-                            <Anchor point="LEFT" relativeTo="$(parent)H1" relativePoint="RIGHT" offsetX="14"/>
+                        <Label name="$(parent)H2" font="ZoFontGamepad27" modifyTextType="UPPERCASE" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" maxLineCount="1">
+                            <Anchor point="LEFT" offsetX="10"/>
                         </Label>
-                        <Label name="$(parent)H3" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
-                            <Dimensions x="100" y="48"/>
-                            <Anchor point="LEFT" relativeTo="$(parent)H2" relativePoint="RIGHT" offsetX="14"/>
+                        <Label name="$(parent)H3" font="ZoFontGamepad27" modifyTextType="UPPERCASE" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" maxLineCount="1">
+                            <Anchor point="LEFT" offsetX="10"/>
                         </Label>
-                        <Label name="$(parent)H4" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
-                            <Dimensions x="100" y="48"/>
-                            <Anchor point="LEFT" relativeTo="$(parent)H3" relativePoint="RIGHT" offsetX="14"/>
+                        <Label name="$(parent)H4" font="ZoFontGamepad27" modifyTextType="UPPERCASE" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" maxLineCount="1">
+                            <Anchor point="LEFT" offsetX="10"/>
                         </Label>
-                        <Label name="$(parent)H5" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
-                            <Dimensions x="100" y="48"/>
-                            <Anchor point="LEFT" relativeTo="$(parent)H4" relativePoint="RIGHT" offsetX="14"/>
+                        <Label name="$(parent)H5" font="ZoFontGamepad27" modifyTextType="UPPERCASE" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" maxLineCount="1">
+                            <Anchor point="LEFT" offsetX="10"/>
                         </Label>
-                        <Label name="$(parent)H6" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
-                            <Dimensions x="100" y="48"/>
-                            <Anchor point="LEFT" relativeTo="$(parent)H5" relativePoint="RIGHT" offsetX="14"/>
+                        <Label name="$(parent)H6" font="ZoFontGamepad27" modifyTextType="UPPERCASE" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" maxLineCount="1">
+                            <Anchor point="LEFT" offsetX="10"/>
                         </Label>
-                        <Label name="$(parent)H7" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
-                            <Dimensions x="100" y="48"/>
-                            <Anchor point="LEFT" relativeTo="$(parent)H6" relativePoint="RIGHT" offsetX="14"/>
+                        <Label name="$(parent)H7" font="ZoFontGamepad27" modifyTextType="UPPERCASE" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" maxLineCount="1">
+                            <Anchor point="LEFT" offsetX="10"/>
                         </Label>
-                        <Label name="$(parent)H8" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
-                            <Dimensions x="100" y="48"/>
-                            <Anchor point="LEFT" relativeTo="$(parent)H7" relativePoint="RIGHT" offsetX="14"/>
+                        <Label name="$(parent)H8" font="ZoFontGamepad27" modifyTextType="UPPERCASE" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" maxLineCount="1">
+                            <Anchor point="LEFT" offsetX="10"/>
                         </Label>
-                        <Label name="$(parent)H9" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
-                            <Dimensions x="100" y="48"/>
-                            <Anchor point="LEFT" relativeTo="$(parent)H8" relativePoint="RIGHT" offsetX="14"/>
+                        <Label name="$(parent)H9" font="ZoFontGamepad27" modifyTextType="UPPERCASE" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" maxLineCount="1">
+                            <Anchor point="LEFT" offsetX="10"/>
                         </Label>
-                        <Label name="$(parent)H10" font="ZoFontGamepadBold27" wrapMode="ELLIPSIS" maxLineCount="1">
-                            <Dimensions x="100" y="48"/>
-                            <Anchor point="LEFT" relativeTo="$(parent)H9" relativePoint="RIGHT" offsetX="14"/>
+                        <Label name="$(parent)H10" font="ZoFontGamepad27" modifyTextType="UPPERCASE" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" maxLineCount="1">
+                            <Anchor point="LEFT" offsetX="10"/>
                         </Label>
-                        <Backdrop name="$(parent)Cursor" inherits="ZO_GamepadWhiteOutlineHighlight" hidden="true"/>
+                        <Backdrop name="$(parent)Box" inherits="GuildMarket_Box"/>
+                        <Texture name="$(parent)Arrow" hidden="true">
+                            <Dimensions x="16" y="16"/>
+                        </Texture>
+                        <!-- The measure of a cell's words (ui/TableWidths.lua): the cells' font, no width, so it is
+                             as wide as the words it is given; drawn at alpha 0, never seen. -->
+                        <Label name="$(parent)Measure" font="ZoFontGamepad27" maxLineCount="1" alpha="0"/>
                     </Controls>
                 </Control>
-                <Control name="$(parent)Rows">
-                    <Dimensions x="1230" y="624"/>
-                    <Anchor point="TOPLEFT" offsetX="40" offsetY="238"/>
+                <!-- The rows: a Scroll, as the game's own lists are, for its fade at an edge where rows lie beyond it
+                     (ui/TableDraw.lua); nothing in it scrolls: the table moves its rows itself. -->
+                <Scroll name="$(parent)Rows">
+                    <Dimensions x="1230" y="676"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="178"/>
                     <Controls>
-                        <Backdrop name="$(parent)Cursor" inherits="ZO_GamepadWhiteOutlineHighlight" hidden="true"/>
+                        <Backdrop name="$(parent)Cursor" inherits="GuildMarket_Box"/>
                     </Controls>
-                </Control>
+                </Scroll>
                 <Label name="$(parent)Empty" font="ZoFontGamepad34" horizontalAlignment="CENTER" hidden="true">
                     <Dimensions x="1230"/>
-                    <Anchor point="TOPLEFT" offsetX="40" offsetY="330"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="270"/>
                 </Label>
             </Controls>
         </TopLevelControl>
@@ -199,11 +339,11 @@
                     <Anchor point="TOPLEFT"/>
                 </Texture>
                 <Texture name="$(parent)Back" level="1">
-                    <Dimensions x="420" y="34"/>
+                    <Dimensions x="720" y="34"/>
                     <Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT"/>
                 </Texture>
                 <Label name="$(parent)Label" font="ZoFontGamepad22" horizontalAlignment="RIGHT" level="2">
-                    <Dimensions x="400"/>
+                    <Dimensions x="700"/>
                     <Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT" offsetX="-10" offsetY="4"/>
                 </Label>
             </Controls>
@@ -281,6 +421,26 @@
                 <Label name="$(parent)L14" font="ZoFontGamepad27" hidden="true">
                     <Dimensions x="760"/>
                     <Anchor point="TOPLEFT" relativeTo="$(parent)L13" relativePoint="BOTTOMLEFT" offsetY="6"/>
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- The side panel (ui/Panel.lua's side): a question beside the screen, at the left where the game's own
+             gamepad dialogs sit (the game's quadrant 1 anchors, as ZO_GenericGamepadDialogBase inherits them:
+             libraries/zo_dialog/gamepad/zo_genericdialog_gamepad.xml:130), its words inside the game's 40 of inset
+             (ZO_GAMEPAD_CONTENT_INSET_X) a side. The add-on's own control; no dialog of the game's is asked for. -->
+        <TopLevelControl name="GuildMarket_Side" inherits="ZO_GamepadGrid_NavQuadrant_1_Anchors" tier="HIGH" hidden="true">
+            <Controls>
+                <Texture name="$(parent)Back">
+                    <AnchorFill/>
+                </Texture>
+                <Label name="$(parent)Title" font="ZoFontGamepadBold34" level="2">
+                    <Dimensions x="390"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="36"/>
+                </Label>
+                <Label name="$(parent)Text" font="ZoFontGamepad27" level="2">
+                    <Dimensions x="390"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetY="24"/>
                 </Label>
             </Controls>
         </TopLevelControl>

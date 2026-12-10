@@ -9,7 +9,7 @@ M.DefaultFrames={
 		ZO_PlayerProgress			="Player Progress",
 		ZO_HUDEquipmentStatus		="Equipment Status",
 		ZO_SynergyTopLevelContainer	="Synergy",
-		ZO_CompassFrame			="Compass Frame",
+		JHUI_CompassAnchor			="Compass Frame",
 		-- Target follows the compass/boss stack.
 		ZO_ActionBar1			="Action Bar",
 --		ZO_SmallGroupAnchorFrame	="Group Frame",	--Disabled at the time of solving the ZO_PlatformStyle update problem
@@ -36,7 +36,8 @@ M.DefaultFrames={
 		ZO_BattlegroundHUDFragmentTopLevelBattlegroundScoreHud="Battleground Score HUD",
 		}
 -- Boss bar follows the compass; no independent saved anchor.
-M.DefaultFrames.PENTEST_TLW="PenTest"
+M.DefaultFrames.JHUI_PenetrationTracker="Penetration"
+M.DefaultFrames.JHUI_CriticalDamageTracker="Critical Damage"
 M.DefaultFrames.ZO_LootHistoryControl_Gamepad="Loot History"
 local trackerNames={"ZO_FocusedQuestTrackerPanel","ZO_BattlegroundHUDFragmentTopLevelBattlegroundScoreHud","ZO_EndDunHUDTrackerContainer"}
 local function applyPosition(c,a)

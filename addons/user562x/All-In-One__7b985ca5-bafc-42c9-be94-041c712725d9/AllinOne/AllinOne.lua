@@ -1,6 +1,6 @@
 AllinOne = {}
 AllinOne.name = "AllinOne"
-AllinOne.version = "19"
+AllinOne.version = "20.7"
 AllinOne.savedVariables = nil
 AllinOne.charVariables = nil
 AllinOne.defaults = {
@@ -144,6 +144,37 @@ function AllinOne:SocialMenu()
 end
 
 --------------------------------------------------
+-- Row Keybinds
+--------------------------------------------------
+local function SelectedSecondary()
+    local panel = AllinOne.settingsPanel
+    local opt = panel and panel.GetSelectedOption and panel:GetSelectedOption()
+    local secondary = type(opt) == "table" and opt.secondary
+    if type(secondary) == "table" then return secondary end
+    return nil
+end
+
+local ROW_KEYBINDS = {
+    {
+        keybind  = "UI_SHORTCUT_SECONDARY",
+        name     = function()
+            local secondary = SelectedSecondary()
+            if not secondary then return "" end
+            if type(secondary.name) == "function" then return secondary.name() end
+            return tostring(secondary.name or "")
+        end,
+        visible  = function() return SelectedSecondary() ~= nil end,
+        callback = function()
+            local secondary = SelectedSecondary()
+            if secondary and type(secondary.callback) == "function" then
+                PlaySound(SOUNDS.DEFAULT_CLICK)
+                secondary.callback()
+            end
+        end,
+    },
+}
+
+--------------------------------------------------
 -- Settings
 --------------------------------------------------
 function AllinOne:CreateSettings()
@@ -193,10 +224,7 @@ function AllinOne:CreateSettings()
         end
     end
     AddFeatures(extra)
-    local settingsPage = self:SettingsMenu(ICON_SETTINGS, { "Your saved builds", "Your Flappy Alliance best score" })
-    if self.CopyCharacter then
-        table.insert(settingsPage.options, #settingsPage.options, self.CopyCharacter:Page())
-    end
+    local settingsPage = self:SettingsMenu(ICON_SETTINGS, { "Your saved builds", "Your Flappy Alliance best score", "Your saved game Options and backup from Account Settings", "Your blocked antiquities" })
     options[#options + 1] = settingsPage
     options[#options + 1] = self:InfoMenu(nil, true)
 
@@ -211,6 +239,7 @@ function AllinOne:CreateSettings()
         author        = AccentAuthor,
         frameColor    = FRAME_GREY,
         options       = options,
+        keybinds      = ROW_KEYBINDS,
     })
 end
 

@@ -4738,6 +4738,16 @@ local function AddNecroMenuEntries(data)
         })
     end
 
+    -- =========================================================
+    -- Открыть новое окно со всеми домами
+    -- =========================================================
+    table.insert(houseSubMenu, {
+        label = GetString(SI_NC_MENU_OPEN_HOUSES_WINDOW),
+        callback = function()
+            NC.OpenHousesUI()
+        end
+    })
+
     -- 2-я вкладка: House
     AddCustomSubMenuItem("|c66f2ffHouse|r", houseSubMenu)
 end
@@ -6245,4 +6255,5 @@ function NC.RegisterSlashCommands()
         NC.InitMinimap()
         NC.InitMinimapPins()
         NC.InitGroupFrames()
+        NC.InitHousesUI()
     end

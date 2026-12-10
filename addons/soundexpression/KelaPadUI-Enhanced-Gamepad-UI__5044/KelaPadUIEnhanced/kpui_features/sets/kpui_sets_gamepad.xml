@@ -3,7 +3,7 @@
 	<Controls>
         <TopLevelControl name="Kela_Sets" inherits="ZO_Gamepad_ParametricList_Screen">
             <OnInitialized>
-                Kela_Sets_OnInitialize(self)
+                KelaPadUI.SetsOnInitialize(self)
             </OnInitialized>
         </TopLevelControl>
 

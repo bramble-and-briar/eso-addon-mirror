@@ -1,137 +1,238 @@
-local FollowMe = {}
-FollowMe.name = "FollowMe"
-_G["FollowMe"] = FollowMe
+FollowMe = {}
+local FM = FollowMe
+FM.name = "FollowMe"
 
 local EM = EVENT_MANAGER
+local WM = WINDOW_MANAGER
 local LAM = LibAddonMenu2
-local L = FollowMe_L
+local GetString = GetString
+local zo_strformat = zo_strformat
 
 -- =====================
 -- 1. ФУНКЦИИ ДЕЙСТВИЙ (БИНДЫ И ТЕЛЕПОРТ)
 -- =====================
 
-function FollowMe.AcceptDialog()
-    -- Если окно открыто — совершаем прыжок
-    if FollowMe.Dialog and not FollowMe.Dialog:IsHidden() then
-        if FollowMe.Dialog.leader then
-            pcall(function() JumpToGroupMember(FollowMe.Dialog.leader) end)
-            CHAT_SYSTEM:AddMessage(L.TELEPORTING .. FollowMe.Dialog.leader)
+function FM.AcceptDialog()
+    if not FM.Dialog:IsHidden() then
+        if FM.Dialog.leader then
+            JumpToGroupMember(FM.Dialog.leader)
+            CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_TELEPORTING) .. FM.Dialog.leader)
         end
-        FollowMe.CloseDialog()
+        FM.CloseDialog()
     end
 end
 
-function FollowMe.CloseDialog()
-    if FollowMe.Dialog then
-        FollowMe.Dialog:SetHidden(true)
-    end
+function FM.CloseDialog()
+    FM.Dialog:SetHidden(true)
 end
 
 -- =====================
 -- 2. СОЗДАНИЕ UI ОКНА
 -- =====================
 
+local function CreateStyledButton(parent, name, text, offsetX, offsetY, normalBg, hoverBg, normalEdge, hoverEdge, onClick)
+    local btn = WM:CreateControl(name, parent, CT_BUTTON)
+    btn:SetDimensions(124, 30)
+    btn:SetAnchor(BOTTOM, parent, BOTTOM, offsetX, offsetY)
+    btn:SetFont("ZoFontWinH4")
+    btn:SetText(text)
+    btn:SetNormalFontColor(0.95, 0.95, 0.95, 1)
+    btn:SetMouseOverFontColor(1, 1, 1, 1)
+
+    local bg = WM:CreateControl("$(parent)BG", btn, CT_BACKDROP)
+    bg:SetAnchorFill(btn)
+    bg:SetDrawLevel(0)
+    bg:SetCenterColor(unpack(normalBg))
+    bg:SetEdgeColor(unpack(normalEdge))
+    bg:SetEdgeTexture("", 8, 2, 1)
+
+    btn:SetHandler("OnMouseEnter", function()
+        bg:SetCenterColor(unpack(hoverBg))
+        bg:SetEdgeColor(unpack(hoverEdge))
+    end)
+
+    btn:SetHandler("OnMouseExit", function()
+        bg:SetCenterColor(unpack(normalBg))
+        bg:SetEdgeColor(unpack(normalEdge))
+    end)
+
+    btn:SetHandler("OnClicked", onClick)
+
+    local bindLabel = WM:CreateControl("$(parent)BindHint", btn, CT_LABEL)
+    bindLabel:SetAnchor(TOP, btn, BOTTOM, 0, 3)
+    bindLabel:SetFont("ZoFontGameSmall")
+    bindLabel:SetColor(0.62, 0.62, 0.68, 1)
+    bindLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+
+    return btn, bindLabel
+end
+
 local function CreateDialog()
-    local frame = WINDOW_MANAGER:CreateTopLevelWindow("FollowMe_FollowDialog")
-    frame:SetDimensions(350, 220)
-    
-    -- Загружаем сохраненную позицию или выводим по умолчанию
-    frame:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, FollowMe.savedVars.followDialogLeft or 500, FollowMe.savedVars.followDialogTop or 300)
+    local frame = WM:CreateTopLevelWindow("FollowMe_FollowDialog")
+    frame:SetDimensions(360, 215)
+    frame:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, FM.savedVars.followDialogLeft, FM.savedVars.followDialogTop)
     frame:SetHidden(true)
     frame:SetMouseEnabled(true)
     frame:SetMovable(true)
+    frame:SetClampedToScreen(true)
 
-    -- Сохранение координат при перетаскивании
     frame:SetHandler("OnMoveStop", function(self)
-        FollowMe.savedVars.followDialogLeft = self:GetLeft()
-        FollowMe.savedVars.followDialogTop = self:GetTop()
+        FM.savedVars.followDialogLeft = self:GetLeft()
+        FM.savedVars.followDialogTop = self:GetTop()
     end)
 
-    local bg = WINDOW_MANAGER:CreateControl("$(parent)BG", frame, CT_BACKDROP)
+    local bg = WM:CreateControl("$(parent)BG", frame, CT_BACKDROP)
     bg:SetAnchorFill(frame)
-    bg:SetCenterColor(0.1, 0.1, 0.1, 0.9)
-    bg:SetEdgeColor(0.8, 0.5, 0.1, 1)
-    bg:SetEdgeTexture("", 8, 2, 2)
+    bg:SetCenterColor(0.05, 0.05, 0.07, 0.94)
+    bg:SetEdgeColor(0.80, 0.62, 0.22, 0.90)
+    bg:SetEdgeTexture("", 8, 2, 1)
 
-    local label = WINDOW_MANAGER:CreateControl("$(parent)Label", frame, CT_LABEL)
-    label:SetAnchor(TOP, frame, TOP, 0, 20)
-    label:SetDimensions(340, 160)
-    label:SetFont("ZoFontWinH3")
-    label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    
-    local btnYes = WINDOW_MANAGER:CreateControl("$(parent)BtnYes", frame, CT_BUTTON)
-    btnYes:SetDimensions(100, 30)
-    btnYes:SetAnchor(BOTTOM, frame, BOTTOM, -60, -10)
-    btnYes:SetNormalTexture("/esoui/art/buttons/btn_up.dds")
-    btnYes:SetText(L.DIALOG_YES) -- Локализованный текст (Да / Yes)
-    btnYes:SetFont("ZoFontWinH3")
-    btnYes:SetHandler("OnClicked", FollowMe.AcceptDialog)
+    local headerBg = WM:CreateControl("$(parent)HeaderBG", frame, CT_BACKDROP)
+    headerBg:SetAnchor(TOPLEFT, frame, TOPLEFT, 1, 1)
+    headerBg:SetAnchor(TOPRIGHT, frame, TOPRIGHT, -1, 1)
+    headerBg:SetHeight(34)
+    headerBg:SetCenterColor(0.10, 0.09, 0.08, 0.96)
+    headerBg:SetEdgeColor(0, 0, 0, 0)
 
-    local btnNo = WINDOW_MANAGER:CreateControl("$(parent)BtnNo", frame, CT_BUTTON)
-    btnNo:SetDimensions(100, 30)
-    btnNo:SetAnchor(BOTTOM, frame, BOTTOM, 60, -10)
-    btnNo:SetNormalTexture("/esoui/art/buttons/btn_up.dds")
-    btnNo:SetText(L.DIALOG_NO) -- Локализованный текст (Нет / No)
-    btnNo:SetFont("ZoFontWinH3")
-    btnNo:SetHandler("OnClicked", FollowMe.CloseDialog)
+    local divider = WM:CreateControl("$(parent)Divider", frame, CT_BACKDROP)
+    divider:SetAnchor(TOPLEFT, headerBg, BOTTOMLEFT, 0, 0)
+    divider:SetAnchor(TOPRIGHT, headerBg, BOTTOMRIGHT, 0, 0)
+    divider:SetHeight(1)
+    divider:SetCenterColor(0.80, 0.62, 0.22, 0.55)
+    divider:SetEdgeColor(0, 0, 0, 0)
 
-    FollowMe.Dialog = frame
-    FollowMe.Label = label
+    local titleLabel = WM:CreateControl("$(parent)Title", headerBg, CT_LABEL)
+    titleLabel:SetAnchor(CENTER, headerBg, CENTER, 0, 0)
+    titleLabel:SetFont("ZoFontWinH4")
+    titleLabel:SetColor(0.95, 0.78, 0.30, 1)
+    titleLabel:SetText(GetString(FOLLOWME_DIALOG_SUMMONED))
+
+    local closeBtn = WM:CreateControl("$(parent)CloseBtn", headerBg, CT_BUTTON)
+    closeBtn:SetDimensions(26, 26)
+    closeBtn:SetAnchor(RIGHT, headerBg, RIGHT, -4, 0)
+    closeBtn:SetFont("ZoFontWinH3")
+    closeBtn:SetText("×")
+    closeBtn:SetNormalFontColor(0.65, 0.65, 0.68, 1)
+    closeBtn:SetMouseOverFontColor(1, 0.38, 0.38, 1)
+    closeBtn:SetHandler("OnClicked", FM.CloseDialog)
+
+    local leaderLabel = WM:CreateControl("$(parent)Leader", frame, CT_LABEL)
+    leaderLabel:SetAnchor(TOP, divider, BOTTOM, 0, 14)
+    leaderLabel:SetDimensionConstraints(0, 0, 330, 0)
+    leaderLabel:SetFont("ZoFontWinH2")
+    leaderLabel:SetColor(1, 0.95, 0.82, 1)
+    leaderLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+
+    local zoneLabel = WM:CreateControl("$(parent)Zone", frame, CT_LABEL)
+    zoneLabel:SetAnchor(TOP, leaderLabel, BOTTOM, 0, 4)
+    zoneLabel:SetDimensionConstraints(0, 0, 330, 0)
+    zoneLabel:SetFont("ZoFontWinH4")
+    zoneLabel:SetColor(0.48, 0.82, 0.98, 1)
+    zoneLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+
+    local questionLabel = WM:CreateControl("$(parent)Question", frame, CT_LABEL)
+    questionLabel:SetAnchor(TOP, zoneLabel, BOTTOM, 0, 12)
+    questionLabel:SetDimensionConstraints(0, 0, 330, 0)
+    questionLabel:SetFont("ZoFontWinH4")
+    questionLabel:SetColor(0.82, 0.82, 0.85, 1)
+    questionLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    questionLabel:SetText(zo_strtrim(zo_strformat(GetString(FOLLOWME_DIALOG_TEXT), "", "")))
+
+    local _, yesBindLabel = CreateStyledButton(
+        frame, "$(parent)BtnYes", GetString(FOLLOWME_DIALOG_YES),
+        -72, -24,
+        { 0.12, 0.25, 0.16, 0.95 }, { 0.18, 0.38, 0.24, 1 },
+        { 0.35, 0.72, 0.42, 0.85 }, { 0.50, 0.92, 0.58, 1 },
+        FM.AcceptDialog
+    )
+
+    local _, noBindLabel = CreateStyledButton(
+        frame, "$(parent)BtnNo", GetString(FOLLOWME_DIALOG_NO),
+        72, -24,
+        { 0.15, 0.15, 0.18, 0.95 }, { 0.28, 0.14, 0.14, 1 },
+        { 0.45, 0.45, 0.50, 0.80 }, { 0.85, 0.35, 0.35, 0.95 },
+        FM.CloseDialog
+    )
+
+    FM.Dialog = frame
+    FM.LeaderLabel = leaderLabel
+    FM.ZoneLabel = zoneLabel
+    FM.YesBindLabel = yesBindLabel
+    FM.NoBindLabel = noBindLabel
 end
 
 -- =====================
 -- 3. ЛОГИКА ДИАЛОГА И СИГНАЛОВ
 -- =====================
 
-function FollowMe.OpenDialog(leader, zone)
-    local frame = FollowMe.Dialog
-    if not frame then CreateDialog() frame = FollowMe.Dialog end
-    
-    local header = "|cFFD700" .. L.DIALOG_SUMMONED .. "|r"
-    local formattedText = header .. "\n\n" .. zo_strformat(L.DIALOG_TEXT, leader, zone)
-    
-    FollowMe.Label:SetText(formattedText)
-    frame.leader = leader
-    frame:SetHidden(false)
+local function GetBindingHint(actionName)
+    local key = ZO_Keybindings_GetHighestPriorityBindingStringFromAction(actionName)
+    if key and key ~= "" then
+        return "[" .. zo_strtrim(key) .. "]"
+    end
+    return ""
 end
 
-function FollowMe.SendBeacon()
+function FM.OpenDialog(leader, zone)
+    FM.LeaderLabel:SetText(leader)
+    FM.ZoneLabel:SetText(zone)
+    FM.YesBindLabel:SetText(GetBindingHint("FOLLOWME_YES"))
+    FM.NoBindLabel:SetText(GetBindingHint("FOLLOWME_NO"))
+
+    FM.Dialog.leader = leader
+    FM.Dialog:SetHidden(false)
+end
+
+function FM.SendBeacon()
     if not IsUnitGrouped("player") then
-        CHAT_SYSTEM:AddMessage(L.NOT_IN_GROUP)
+        CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_NOT_IN_GROUP))
         return
     end
 
-    local name = GetUnitName("player") or ""
-    local zone = GetUnitZone("player") or GetPlayerLocationName() or "???"
-    local msg = string.format("FM:%s:%s", zo_strtrim(name), zo_strtrim(zone))
+    local name = zo_strformat("<<1>>", GetUnitName("player"))
+    local zone = zo_strformat("<<1>>", GetUnitZone("player"))
+    if zone == "" then
+        zone = zo_strformat("<<1>>", GetPlayerLocationName())
+    end
+    if zone == "" then
+        zone = "???"
+    end
 
+    local msg = string.format("FM:%s:%s", zo_strtrim(name), zo_strtrim(zone))
     StartChatInput("/p " .. msg, CHAT_CHANNEL_PARTY)
-    CHAT_SYSTEM:AddMessage(L.SIGNAL_SENT .. zone)
 end
 
 local function OnChatMessage(eventCode, channelType, fromName, messageText, isCustomerService, fromDisplayName)
     if channelType ~= CHAT_CHANNEL_PARTY then return end
-    if not messageText or type(messageText) ~= "string" or messageText:sub(1, 3) ~= "FM:" then return end
+    if type(messageText) ~= "string" then return end
 
-    local cmd, leader, zone = zo_strsplit(":", messageText)
-    if not cmd or cmd:upper() ~= "FM" then return end
+    local leader, zone = string.match(messageText, "^FM:([^:]+):(.+)$")
+    if not leader or not zone then return end
 
-    local myChar = zo_strformat("<<1>>", GetUnitName("player") or "")
-    local cleanFromName = zo_strformat("<<1>>", fromName or "")
+    local myChar = zo_strformat("<<1>>", GetUnitName("player"))
+    local cleanFromName = zo_strformat("<<1>>", fromName)
     local senderIsSelf = (cleanFromName == myChar)
 
-    if senderIsSelf and not FollowMe.savedVars.showOwn then
-        CHAT_SYSTEM:AddMessage(L.IGNORE_OWN_SIGNAL)
+    if senderIsSelf and not FM.savedVars.showOwn then
         return
     end
 
-    if FollowMe.savedVars.autoAccept then
-        pcall(function() JumpToGroupMember(leader) end)
-        CHAT_SYSTEM:AddMessage(L.AUTO_TELEPORT .. leader)
+    if FM.savedVars.autoAccept then
+        JumpToGroupMember(leader)
+        CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_AUTO_TELEPORT) .. leader)
     else
-        FollowMe.OpenDialog(leader, zone)
+        FM.OpenDialog(leader, zone)
     end
+end
+
+local function SetupChatFilter()
+    ZO_PreHook(CHAT_ROUTER, "FormatAndAddChatMessage", function(self, eventKey, channelType, fromName, messageText)
+        if not FM.savedVars.hideChatMessages then return end
+        if eventKey ~= EVENT_CHAT_MESSAGE_CHANNEL or channelType ~= CHAT_CHANNEL_PARTY then return end
+        if type(messageText) == "string" and string.match(messageText, "^FM:([^:]+):(.+)$") then
+            return true
+        end
+    end)
 end
 
 -- =====================
@@ -139,132 +240,101 @@ end
 -- =====================
 
 local function CreateChatButton()
-    local btn = WINDOW_MANAGER:CreateControl("FollowMeChatBtn", ZO_ChatWindow, CT_BUTTON)
+    local btn = WM:CreateControl("FollowMeChatBtn", ZO_ChatWindow, CT_BUTTON)
     btn:SetDimensions(28, 28)
-    btn:SetAnchor(TOPLEFT, ZO_ChatWindow, TOPLEFT, FollowMe.savedVars.buttonX or 177, 10)
+    btn:SetAnchor(TOPLEFT, ZO_ChatWindow, TOPLEFT, FM.savedVars.buttonX, 10)
     btn:SetNormalTexture("/esoui/art/buttons/accept_up.dds")
     btn:SetMouseOverTexture("/esoui/art/buttons/accept_over.dds")
     btn:SetPressedTexture("/esoui/art/buttons/accept_down.dds")
-    
-    btn:SetHandler("OnClicked", function() 
-        FollowMe.SendBeacon()
-    end)
-    
+
+    btn:SetHandler("OnClicked", FM.SendBeacon)
+
     btn:SetHandler("OnMouseEnter", function(control)
         InitializeTooltip(InformationTooltip, control)
-        SetTooltipText(InformationTooltip, L.TOOLTIP_TITLE .. "\n" .. L.TOOLTIP_DESC)
+        SetTooltipText(InformationTooltip, GetString(FOLLOWME_TOOLTIP_TITLE) .. "\n" .. GetString(FOLLOWME_TOOLTIP_DESC))
     end)
-    
-    btn:SetHandler("OnMouseExit", function() 
-        ClearTooltip(InformationTooltip) 
+
+    btn:SetHandler("OnMouseExit", function()
+        ClearTooltip(InformationTooltip)
     end)
-    
-    FollowMe.ChatButton = btn
-    
-    if not FollowMe.savedVars.showButton then
+
+    FM.ChatButton = btn
+
+    if not FM.savedVars.showButton then
         btn:SetHidden(true)
     end
 end
 
 local function UpdateButtonPosition()
-    if FollowMe.ChatButton then
-        FollowMe.ChatButton:ClearAnchors()
-        FollowMe.ChatButton:SetAnchor(TOPLEFT, ZO_ChatWindow, TOPLEFT, FollowMe.savedVars.buttonX, 10)
-    end
+    FM.ChatButton:ClearAnchors()
+    FM.ChatButton:SetAnchor(TOPLEFT, ZO_ChatWindow, TOPLEFT, FM.savedVars.buttonX, 10)
 end
 
 local function ResetButtonPosition()
-    FollowMe.savedVars.buttonX = 177
+    FM.savedVars.buttonX = 177
     UpdateButtonPosition()
-    CHAT_SYSTEM:AddMessage(L.BUTTON_RESET)
+    CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_BUTTON_RESET))
 end
 
 -- =====================
--- 5. РЕГИСТРАЦИЯ ТЕКСТА КЛАВИШ
--- =====================
-
-local function RegisterBindingsStrings()
-    ZO_CreateStringId("SI_BINDING_NAME_FOLLOWME_SEND", L.BINDING_SEND)
-    ZO_CreateStringId("SI_BINDING_NAME_FOLLOWME_YES", L.BINDING_YES)
-    ZO_CreateStringId("SI_BINDING_NAME_FOLLOWME_NO", L.BINDING_NO)
-end
-
--- =====================
--- 6. СЛЭШ-КОМАНДЫ
+-- 5. СЛЭШ-КОМАНДЫ
 -- =====================
 
 local function RegisterSlashCommands()
-    local function CheckAddonLoaded()
-        if not FollowMe.savedVars then
-            CHAT_SYSTEM:AddMessage(L.ADDON_NOT_LOADED)
-            return false
-        end
-        return true
+    SLASH_COMMANDS["/fm"] = FM.SendBeacon
+
+    SLASH_COMMANDS["/fmauto"] = function()
+        FM.savedVars.autoAccept = not FM.savedVars.autoAccept
+        CHAT_SYSTEM:AddMessage("[FollowMe] " .. GetString(FOLLOWME_SETTINGS_AUTO_ACCEPT) .. ": " .. (FM.savedVars.autoAccept and GetString(FOLLOWME_STATUS_ON) or GetString(FOLLOWME_STATUS_OFF)))
     end
 
-    SLASH_COMMANDS["/fm"] = function() 
-        if not CheckAddonLoaded() then return end
-        FollowMe.SendBeacon()
-    end
-
-    SLASH_COMMANDS["/fmauto"] = function() 
-        if not CheckAddonLoaded() then return end
-        FollowMe.savedVars.autoAccept = not FollowMe.savedVars.autoAccept
-        CHAT_SYSTEM:AddMessage("[FollowMe] " .. L.SETTINGS_AUTO_ACCEPT .. ": " .. (FollowMe.savedVars.autoAccept and L.STATUS_ON or L.STATUS_OFF))
-    end
-
-    SLASH_COMMANDS["/fmshow"] = function() 
-        if not CheckAddonLoaded() then return end
-        FollowMe.savedVars.showOwn = not FollowMe.savedVars.showOwn
-        CHAT_SYSTEM:AddMessage("[FollowMe] " .. L.SETTINGS_SHOW_OWN .. ": " .. (FollowMe.savedVars.showOwn and L.STATUS_ON or L.STATUS_OFF))
+    SLASH_COMMANDS["/fmshow"] = function()
+        FM.savedVars.showOwn = not FM.savedVars.showOwn
+        CHAT_SYSTEM:AddMessage("[FollowMe] " .. GetString(FOLLOWME_SETTINGS_SHOW_OWN) .. ": " .. (FM.savedVars.showOwn and GetString(FOLLOWME_STATUS_ON) or GetString(FOLLOWME_STATUS_OFF)))
     end
 
     SLASH_COMMANDS["/fmpos"] = function(extra)
-        if not CheckAddonLoaded() then return end
         if extra and extra ~= "" then
             local newPos = tonumber(extra)
             if newPos and newPos >= 0 and newPos <= 500 then
-                FollowMe.savedVars.buttonX = newPos
+                FM.savedVars.buttonX = newPos
                 UpdateButtonPosition()
-                CHAT_SYSTEM:AddMessage(L.BUTTON_POSITION_SET .. newPos)
+                CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_BUTTON_POSITION_SET) .. newPos)
             else
-                CHAT_SYSTEM:AddMessage(L.BUTTON_POSITION_USAGE)
+                CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_BUTTON_POSITION_USAGE))
             end
         else
-            CHAT_SYSTEM:AddMessage(L.BUTTON_CURRENT_POSITION .. FollowMe.savedVars.buttonX)
+            CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_BUTTON_CURRENT_POSITION) .. FM.savedVars.buttonX)
         end
     end
 
     SLASH_COMMANDS["/fmhelp"] = function()
-        CHAT_SYSTEM:AddMessage(L.HELP_TITLE)
-        CHAT_SYSTEM:AddMessage(L.HELP_FM)
-        CHAT_SYSTEM:AddMessage(L.HELP_FMAUTO)
-        CHAT_SYSTEM:AddMessage(L.HELP_FMSHOW)
-        CHAT_SYSTEM:AddMessage(L.HELP_FMPOS)
-        CHAT_SYSTEM:AddMessage(L.HELP_FMSETTINGS)
+        CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_HELP_TITLE))
+        CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_HELP_FM))
+        CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_HELP_FMAUTO))
+        CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_HELP_FMSHOW))
+        CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_HELP_FMPOS))
+        CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_HELP_FMSETTINGS))
     end
 
     SLASH_COMMANDS["/fmsettings"] = function()
-        if not CheckAddonLoaded() then return end
-        LAM:OpenToPanel(FollowMe.settingsPanel)
+        LAM:OpenToPanel(FM.settingsPanel)
     end
 
-    -- Демо-команда для тестов
     SLASH_COMMANDS["/fmdemo"] = function()
-        if not CheckAddonLoaded() then return end
-        FollowMe.OpenDialog("Тестовый Игрок", "Тестовая Зона")
+        FM.OpenDialog(GetString(FOLLOWME_DEMO_PLAYER), GetString(FOLLOWME_DEMO_ZONE))
     end
 end
 
 -- =====================
--- 7. МЕНЮ НАСТРОЕК (LAM)
+-- 6. МЕНЮ НАСТРОЕК (LAM)
 -- =====================
 
 local function CreateSettingsMenu()
     local panelData = {
         type = "panel",
         name = "FollowMe_Settings",
-        displayName = "|c00FF00FollowMe|r",
+        displayName = "|c00FF00Follow|rMe",
         author = "|cff6401Soul_Hagans|r",
         version = "2.0.1",
         registerForDefaults = true,
@@ -273,96 +343,90 @@ local function CreateSettingsMenu()
     local optionsData = {
         {
             type = "checkbox",
-            name = L.SETTINGS_AUTO_ACCEPT,
-            tooltip = L.SETTINGS_AUTO_ACCEPT_TT,
-            getFunc = function() return FollowMe.savedVars.autoAccept end,
-            setFunc = function(value) 
-                FollowMe.savedVars.autoAccept = value 
-            end,
+            name = GetString(FOLLOWME_SETTINGS_AUTO_ACCEPT),
+            tooltip = GetString(FOLLOWME_SETTINGS_AUTO_ACCEPT_TT),
+            getFunc = function() return FM.savedVars.autoAccept end,
+            setFunc = function(value) FM.savedVars.autoAccept = value end,
             default = false,
         },
         {
             type = "checkbox",
-            name = L.SETTINGS_SHOW_OWN,
-            tooltip = L.SETTINGS_SHOW_OWN_TT,
-            getFunc = function() return FollowMe.savedVars.showOwn end,
-            setFunc = function(value) 
-                FollowMe.savedVars.showOwn = value 
-            end,
+            name = GetString(FOLLOWME_SETTINGS_SHOW_OWN),
+            tooltip = GetString(FOLLOWME_SETTINGS_SHOW_OWN_TT),
+            getFunc = function() return FM.savedVars.showOwn end,
+            setFunc = function(value) FM.savedVars.showOwn = value end,
             default = false,
         },
         {
             type = "checkbox",
-            name = L.SETTINGS_SHOW_BUTTON,
-            tooltip = L.SETTINGS_SHOW_BUTTON_TT,
-            getFunc = function() return FollowMe.savedVars.showButton end,
-            setFunc = function(value) 
-                FollowMe.savedVars.showButton = value 
-                if FollowMe.ChatButton then
-                    FollowMe.ChatButton:SetHidden(not value)
-                end
+            name = GetString(FOLLOWME_SETTINGS_HIDE_CHAT),
+            tooltip = GetString(FOLLOWME_SETTINGS_HIDE_CHAT_TT),
+            getFunc = function() return FM.savedVars.hideChatMessages end,
+            setFunc = function(value) FM.savedVars.hideChatMessages = value end,
+            default = true,
+        },
+        {
+            type = "checkbox",
+            name = GetString(FOLLOWME_SETTINGS_SHOW_BUTTON),
+            tooltip = GetString(FOLLOWME_SETTINGS_SHOW_BUTTON_TT),
+            getFunc = function() return FM.savedVars.showButton end,
+            setFunc = function(value)
+                FM.savedVars.showButton = value
+                FM.ChatButton:SetHidden(not value)
             end,
             default = true,
         },
         {
             type = "slider",
-            name = L.SETTINGS_BUTTON_X,
-            tooltip = L.SETTINGS_BUTTON_X_TT,
+            name = GetString(FOLLOWME_SETTINGS_BUTTON_X),
+            tooltip = GetString(FOLLOWME_SETTINGS_BUTTON_X_TT),
             min = 0,
             max = 500,
             step = 1,
-            getFunc = function() return FollowMe.savedVars.buttonX end,
-            setFunc = function(value) 
-                FollowMe.savedVars.buttonX = value 
+            getFunc = function() return FM.savedVars.buttonX end,
+            setFunc = function(value)
+                FM.savedVars.buttonX = value
                 UpdateButtonPosition()
             end,
             default = 177,
         },
         {
             type = "button",
-            name = L.SETTINGS_RESET_BUTTON,
-            tooltip = L.SETTINGS_RESET_BUTTON_TT,
-            func = function() 
-                ResetButtonPosition()
-            end,
+            name = GetString(FOLLOWME_SETTINGS_RESET_BUTTON),
+            tooltip = GetString(FOLLOWME_SETTINGS_RESET_BUTTON_TT),
+            func = ResetButtonPosition,
         },
         {
             type = "checkbox",
-            name = L.SETTINGS_ACCOUNT_WIDE,
-            tooltip = L.SETTINGS_ACCOUNT_WIDE_TT,
-            getFunc = function() return FollowMe.savedVars.accountWide end,
-            setFunc = function(value) 
-                FollowMe.savedVars.accountWide = value
-                CHAT_SYSTEM:AddMessage(L.SETTINGS_APPLIED .. (value and L.ACCOUNT_WIDE or L.CHARACTER_ONLY))
-                CHAT_SYSTEM:AddMessage(L.RELOAD_UI_REQUIRED)
+            name = GetString(FOLLOWME_SETTINGS_ACCOUNT_WIDE),
+            tooltip = GetString(FOLLOWME_SETTINGS_ACCOUNT_WIDE_TT),
+            getFunc = function() return FM.accountVars.accountWide end,
+            setFunc = function(value)
+                FM.accountVars.accountWide = value
+                CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_SETTINGS_APPLIED) .. (value and GetString(FOLLOWME_ACCOUNT_WIDE) or GetString(FOLLOWME_CHARACTER_ONLY)))
+                CHAT_SYSTEM:AddMessage(GetString(FOLLOWME_RELOAD_UI_REQUIRED))
             end,
             default = true,
-            warning = L.RELOAD_UI_REQUIRED,
+            warning = GetString(FOLLOWME_RELOAD_UI_REQUIRED),
         },
     }
 
-    FollowMe.settingsPanel = LAM:RegisterAddonPanel("FollowMe_Settings", panelData)
+    FM.settingsPanel = LAM:RegisterAddonPanel("FollowMe_Settings", panelData)
     LAM:RegisterOptionControls("FollowMe_Settings", optionsData)
 end
 
 -- =====================
--- 8. ИНИЦИАЛИЗАЦИЯ
+-- 7. ИНИЦИАЛИЗАЦИЯ
 -- =====================
 
-local function OnAddOnLoaded(event, addonName)
-    if addonName ~= FollowMe.name then return end
-    EM:UnregisterForEvent(FollowMe.name, EVENT_ADD_ON_LOADED)
-
-    local savedVarsName = "FollowMe_SavedSettings"
-    local isAccountWide = true
-    
-    if _G[savedVarsName] and _G[savedVarsName].default then
-        isAccountWide = _G[savedVarsName].default.accountWide ~= false
-    end
+local function OnAddOnLoaded(eventCode, addonName)
+    if addonName ~= FM.name then return end
+    EM:UnregisterForEvent(FM.name, EVENT_ADD_ON_LOADED)
 
     local defaults = {
         autoAccept = false,
         showOwn = false,
+        hideChatMessages = true,
         showButton = true,
         buttonX = 177,
         accountWide = true,
@@ -370,24 +434,20 @@ local function OnAddOnLoaded(event, addonName)
         followDialogTop = 300,
     }
 
-    if isAccountWide then
-        FollowMe.savedVars = ZO_SavedVars:NewAccountWide(savedVarsName, 1, nil, defaults, GetWorldName())
+    FM.accountVars = ZO_SavedVars:NewAccountWide("FollowMe_SavedSettings", 1, nil, defaults, GetWorldName())
+    if FM.accountVars.accountWide then
+        FM.savedVars = FM.accountVars
     else
-        FollowMe.savedVars = ZO_SavedVars:NewCharacterIdSettings(savedVarsName, 1, nil, defaults, GetWorldName())
+        FM.savedVars = ZO_SavedVars:NewCharacterIdSettings("FollowMe_SavedSettings", 1, nil, defaults, GetWorldName())
     end
 
-    -- Запуск систем в правильном порядке
-    RegisterBindingsStrings()  -- Регистрируем названия биндов до загрузки интерфейса
-    CreateDialog()             -- Создаем кастомное чёрно-золотое окно
-    CreateChatButton()         -- Кнопочка в чате
-    CreateSettingsMenu()       -- Настройки LibAddonMenu
-    RegisterSlashCommands()    -- Консольные слэш-команды
+    CreateDialog()
+    CreateChatButton()
+    CreateSettingsMenu()
+    RegisterSlashCommands()
+    SetupChatFilter()
 
-    EM:RegisterForEvent(FollowMe.name, EVENT_CHAT_MESSAGE_CHANNEL, OnChatMessage)
-
-    CHAT_SYSTEM:AddMessage(L.LOADED)
-    CHAT_SYSTEM:AddMessage(L.SETTINGS_COMMAND)
-    CHAT_SYSTEM:AddMessage(L.SAVING_TYPE .. (FollowMe.savedVars.accountWide and L.ACCOUNT_WIDE or L.CHARACTER_ONLY))
+    EM:RegisterForEvent(FM.name, EVENT_CHAT_MESSAGE_CHANNEL, OnChatMessage)
 end
 
-EM:RegisterForEvent(FollowMe.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)
+EM:RegisterForEvent(FM.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)

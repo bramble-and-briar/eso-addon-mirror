@@ -1,6 +1,8 @@
 -- KelaPadUI chat context-menu and slash-command additions.
 -- Extracted from KelaPadUI.lua; uses KelaPadUI.TrialsData from kpui_data/kpui_data.lua.
 
+local KelaPadUI = KelaPadUI
+
 -- Own namespace: other modules also wait for EVENT_PLAYER_ACTIVATED, and a
 -- shared name would let one module's unregister remove another's handler.
 local EVENT_NAMESPACE = "KelaPadUIEnhanced_ChatTools"

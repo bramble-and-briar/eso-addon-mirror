@@ -29,7 +29,7 @@ local FOOT_H   = 28
 local ROWS_MAX = 8
 local UPDATE   = ADK.name .. "_Radar"
 
-local win, panel, countLbl, dot, footRule, footText
+local win, panel, titleLbl, countLbl, dot, footRule, footText
 local rows = {}
 local visible, polling, testUntil = false, false, 0
 
@@ -176,6 +176,10 @@ function M.Refresh()
     if panel then Refresh(); M.MarkDirty() end
 end
 
+function M.ApplyText()
+    if titleLbl then titleLbl:SetText(ADK.Text("textRadarTitle")) end
+end
+
 function M.Test()
     T.InjectTestData()
     testUntil = ADK.Now() + 15000
@@ -188,9 +192,9 @@ function M.Init()
     panel:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)
     panel:SetHidden(true)
 
-    local title = Kit.Label(panel, 11, "bold", C.MUTED)
-    title:SetAnchor(LEFT, panel, TOPLEFT, PAD, HEADER_H / 2)
-    title:SetText("DRAGONKNIGHTS")
+    titleLbl = Kit.Label(panel, 11, "bold", C.MUTED)
+    titleLbl:SetAnchor(LEFT, panel, TOPLEFT, PAD, HEADER_H / 2)
+    titleLbl:SetText(ADK.Text("textRadarTitle"))
 
     dot = Kit.Dot(panel, 5, C.FAINT)
     dot:SetAnchor(RIGHT, panel, TOPRIGHT, -PAD, HEADER_H / 2)

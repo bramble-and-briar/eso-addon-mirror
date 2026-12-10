@@ -13,6 +13,8 @@
 -- so the core never touches the pool for it, and shows the same buttons as an
 -- add-on keybind group on the dialog's keybind state instead.
 
+local KelaPadUI = KelaPadUI
+
 local registeredGroups = {}
 
 local function ResolveText(text, dialog)

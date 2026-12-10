@@ -26,3 +26,8 @@ function T.Text(record, now)
     local elapsed = math.max(0, now - record.started)
     return tostring(math.floor(elapsed)), elapsed >= 12
 end
+
+function T.Remaining(record, now)
+    local remaining = math.max(0, record.ending - now)
+    return tostring(math.ceil(remaining)), remaining <= 3
+end

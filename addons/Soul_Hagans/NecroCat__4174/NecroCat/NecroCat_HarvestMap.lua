@@ -8,7 +8,6 @@ NC.Minimap = NC.Minimap or {}
 
 local minimap = NC.Minimap
 
-local NECROCAT_MODE = {}
 local g_pinTypeManagerClass = nil
 
 -- 1. Расчет положения метки без вращения
@@ -23,17 +22,17 @@ local function RotatedUpdateLocation(self, pinIndex)
     local x, y = self.mapCache:GetLocal(self.nodeId[pinIndex])
     local mapWidth = Harvest.pinController.MAP_WIDTH or 1000
     
-    local rawX = (x * mapWidth) - NECROCAT_MODE.offsetX
-    local rawY = (y * mapWidth) - NECROCAT_MODE.offsetY
+    local rawX = (x * mapWidth) - minimap.HarvestMode.offsetX
+    local rawY = (y * mapWidth) - minimap.HarvestMode.offsetY
 
-    local rotatedX = (NECROCAT_MODE.cos * rawX) - (NECROCAT_MODE.sin * rawY)
-    local rotatedY = (NECROCAT_MODE.sin * rawX) + (NECROCAT_MODE.cos * rawY)
+    local rotatedX = (minimap.HarvestMode.cos * rawX) - (minimap.HarvestMode.sin * rawY)
+    local rotatedY = (minimap.HarvestMode.sin * rawX) + (minimap.HarvestMode.cos * rawY)
 
     self.composite:SetInsets(pinIndex, rotatedX, rotatedX, rotatedY, rotatedY)
 end
 
 -- 3. Режим NecroCat для HarvestMap
-NECROCAT_MODE = {
+minimap.HarvestMode = {
     cos = 1,
     sin = 0,
     offsetX = 0,
@@ -80,7 +79,7 @@ local function ApplyHarvestRefresh()
     if ZO_WorldMap_IsWorldMapShowing() then return end
     if not Harvest or not Harvest.pinController then return end
 
-    NECROCAT_MODE:UpdateContainerAnchor()
+    minimap.HarvestMode:UpdateContainerAnchor()
 
     local w, h = NecroCat_MapContainer:GetDimensions()
     if w and w > 0 then
@@ -113,8 +112,8 @@ local function InitializeHarvestIntegration()
     local origCheckMapMode = Harvest.pinController.CheckMapMode
     Harvest.pinController.CheckMapMode = function(self, ...)
         if not ZO_WorldMap_IsWorldMapShowing() and minimap.settings and minimap.settings.enabled then
-            self:SetMode(NECROCAT_MODE)
-            NECROCAT_MODE:UpdateContainerAnchor()
+            self:SetMode(minimap.HarvestMode)
+            minimap.HarvestMode:UpdateContainerAnchor()
             return
         end
         return origCheckMapMode(self, ...)
@@ -130,10 +129,10 @@ local function InitializeHarvestIntegration()
             if not (minimap.settings and minimap.settings.enabled and minimap.settings.rotate) then return end
             if ZO_WorldMap_IsWorldMapShowing() then return end
 
-            NECROCAT_MODE.cos = cosVal
-            NECROCAT_MODE.sin = sinVal
-            NECROCAT_MODE.offsetX = playerX
-            NECROCAT_MODE.offsetY = playerY
+            minimap.HarvestMode.cos = cosVal
+            minimap.HarvestMode.sin = sinVal
+            minimap.HarvestMode.offsetX = playerX
+            minimap.HarvestMode.offsetY = playerY
 
             for pinTypeId, pinManager in pairs(Harvest.pinController.pinTypeManagers) do
                 for pinIndex, _ in pairs(pinManager.nodeId) do

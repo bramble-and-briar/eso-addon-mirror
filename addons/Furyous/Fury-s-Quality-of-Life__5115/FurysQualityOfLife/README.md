@@ -115,7 +115,7 @@ Addons can't send chat by themselves, so these only fill the group chat box: pre
 
 ## Who pulled
 
-In group dungeons, trials and arenas, one line in your own chat window says which group member went into combat first. It names up to three; when more than three go into combat at the same moment, it says "Group pull" and how many instead. Nobody else sees it. It can also flash on screen, or go in the group chat box once the fight is over, for you to send. The game doesn't tell addons what other players hit, so it is a good guess, not a referee. Starts turned off.
+In group dungeons, trials and arenas, one line in your own chat window names who pulled. Your own first hit, miss or debuff on an enemy names you. When someone else pulls, the first damage report a group member shares through LibGroupCombatStats names them (optional library; most trial groups run an addon that uses it, and turning this on shares your own damage numbers through it too). When nothing comes in, it says it couldn't tell. Nobody else sees it. It can also flash on screen, or go in the group chat box once the fight is over, for you to send. Addons don't see every action of every player, so it is a good guess, not a referee. Starts turned off.
 
 ## Both bars
 

@@ -1,18 +1,21 @@
-local hud = GeurtsWoodlandHUD
+local hud = GeurtsESOBeast.hud
 hud.deathRecap = {}
 local recap = hud.deathRecap
+local trace = GeurtsESOBeast.log.For("HUD", "DeathRecap")
 
 local NAME = "GeurtsWoodlandDeathRecap"
 local MIN_LOOKBACK, MAX_LOOKBACK = 1, 60
 local MAX_EVENTS = 8192
 local EVENT_ROWS = 6
-local EVENT_LIST_TOP, EVENT_ROW_HEIGHT, EVENT_ROW_STEP = 182, 41, 43
+local EVENT_LIST_TOP, EVENT_ROW_HEIGHT, EVENT_ROW_STEP = 31, 41, 43
 local EVENT_LIST_HEIGHT = EVENT_ROW_HEIGHT + (EVENT_ROWS - 1) * EVENT_ROW_STEP
 local FADE_IN_MS, FADE_OUT_MS = 2000, 800
 local BUTTON_HOVER_ALPHA = 0.22
 local BUTTON_HOVER_IN_MS, BUTTON_HOVER_OUT_MS = 130, 180
-local PANEL_WIDTH, PANEL_HEIGHT = 912, 768
-local RESPAWN_BUTTON_TOP = 114
+local PANEL_WIDTH, PANEL_HEIGHT = 912, 792
+local RESPAWN_BUTTON_TOP, RESPAWN_BUTTON_HEIGHT = 114, 46
+local RESPAWN_TOP = (PANEL_HEIGHT - RESPAWN_BUTTON_HEIGHT) / 2 - RESPAWN_BUTTON_TOP
+local EVENTS_TOP = RESPAWN_TOP + 168
 local MAX_WIDTH_RATIO = 2
 local SLIDER_THUMB = "EsoUI/Art/Miscellaneous/scrollbox_elevator.dds"
 local PLAYER = "player"
@@ -62,14 +65,23 @@ local function SetSoulGemPreference(choice)
     SetSetting(SETTING_TYPE_IN_WORLD, IN_WORLD_UI_SETTING_DEFAULT_SOUL_GEM, choice)
 end
 
+local function IsWorldReady(self)
+    return self.isHudActive() and IsPlayerActivated() and not SCENE_MANAGER.isLoadingScreenShown
+end
+
 function recap:RecordCombat(result, hitValue, ability, source, abilityId)
     local kind = resultKinds[result]
     if not kind or hitValue <= 0 then return end
+    if not IsWorldReady(self) then
+        trace.Sample("combat-event-skipped", "reason", "world-transition")
+        return
+    end
 
     -- Bound memory independently of fight length and reuse entries when the history wraps.
     local index = self.eventHead % MAX_EVENTS + 1
     local entry = self.events[index]
     if entry then
+        if not self.overwrittenAt then trace.Event("combat-history-wrapped", "capacity", MAX_EVENTS) end
         self.overwrittenAt = entry.time
     else
         entry = {}
@@ -81,6 +93,8 @@ function recap:RecordCombat(result, hitValue, ability, source, abilityId)
     entry.health = GetUnitPower(PLAYER, COMBAT_MECHANIC_FLAGS_HEALTH)
     entry.shield = self.readShield(PLAYER)
     self.eventHead, self.eventCount = index, math.min(self.eventCount + 1, MAX_EVENTS)
+    trace.Sample("combat-history-sample", "kind", kind, "amount", hitValue,
+        "health", entry.health, "shield", entry.shield, "combat-events", self.eventCount)
     if self.deathTime then self.needsRender = true end
 end
 
@@ -130,8 +144,8 @@ local function ReadAttacks()
         }
     end
     table.sort(attacks, function(left, right)
-        if left.killingBlow ~= right.killingBlow then return left.killingBlow end
-        return left.ago < right.ago
+        if left.ago ~= right.ago then return left.ago < right.ago end
+        return left.killingBlow and not right.killingBlow
     end)
     return attacks
 end
@@ -231,7 +245,7 @@ function recap:CreateView()
     self.toggleLabel = toggleLabel
     self.shade:SetMouseEnabled(true)
 
-    local stats = style.Control(panel, CT_CONTROL, PANEL_WIDTH, 505, 0, 70)
+    local stats = style.Control(panel, CT_CONTROL, PANEL_WIDTH, 146, 0, 70)
     self.statsPanel = stats
     Backdrop(stats, 856, 2, 28, 0, colors.border, colors.border):SetDrawLayer(DL_CONTROLS)
     self.lookbackLabel = Label(stats, "", 28, 8, 290, 24, 17, colors.gold, nil, true)
@@ -273,15 +287,17 @@ function recap:CreateView()
     end
 
     self.killingBlow = Label(stats, "", 28, 117, 856, 28, 16, colors.gold, nil, true)
-    self.eventHeading = Label(stats, "Combat events", 28, 151, 371, 29, 18, colors.gold, nil, true)
+    local events = style.Control(panel, CT_CONTROL, PANEL_WIDTH, PANEL_HEIGHT - EVENTS_TOP, 0, EVENTS_TOP)
+    self.eventsPanel = events
+    self.eventHeading = Label(events, "Combat events", 28, 0, 371, 29, 18, colors.gold, nil, true)
     self.eventHeaders = {}
     for _, column in ipairs(EVENT_COLUMNS) do
-        self.eventHeaders[column.key] = Label(stats, column.title, 28 + column.x, 151, column.width, 29, 14,
+        self.eventHeaders[column.key] = Label(events, column.title, 28 + column.x, 0, column.width, 29, 14,
             colors.muted, TEXT_ALIGN_RIGHT)
     end
     local function ScrollWheel(_, delta) self:ScrollTo(self.eventOffset - 3 * delta) end
-    local list = style.Control(stats, CT_CONTROL, 856, EVENT_LIST_HEIGHT, 28, EVENT_LIST_TOP)
-    TrackWidth(list, stats, 856, 28, EVENT_LIST_TOP)
+    local list = style.Control(events, CT_CONTROL, 856, EVENT_LIST_HEIGHT, 28, EVENT_LIST_TOP)
+    TrackWidth(list, events, 856, 28, EVENT_LIST_TOP)
     list:SetMouseEnabled(true)
     list:SetHandler("OnMouseWheel", ScrollWheel)
     self.eventList = list
@@ -307,10 +323,10 @@ function recap:CreateView()
         self.rows[index] = view
     end
 
-    self.scrollTrack = Backdrop(stats, 2, EVENT_LIST_HEIGHT, 893, EVENT_LIST_TOP, colors.border, colors.border)
+    self.scrollTrack = Backdrop(events, 2, EVENT_LIST_HEIGHT, 893, EVENT_LIST_TOP, colors.border, colors.border)
     self.scrollTrack:SetDrawLayer(DL_CONTROLS)
-    local scrollbar = style.Control(stats, CT_SLIDER, 12, EVENT_LIST_HEIGHT, 888, EVENT_LIST_TOP)
-    TrackWidth(scrollbar, stats, 12, 888, EVENT_LIST_TOP)
+    local scrollbar = style.Control(events, CT_SLIDER, 12, EVENT_LIST_HEIGHT, 888, EVENT_LIST_TOP)
+    TrackWidth(scrollbar, events, 12, 888, EVENT_LIST_TOP)
     scrollbar:SetOrientation(ORIENTATION_VERTICAL)
     scrollbar:SetThumbFlushWithExtents(true)
     scrollbar:SetThumbTexture(SLIDER_THUMB, SLIDER_THUMB, SLIDER_THUMB, 10, 22, 0, 0, 1, 1)
@@ -326,35 +342,34 @@ function recap:CreateView()
     scrollbar:SetHandler("OnMouseWheel", ScrollWheel)
     self.scrollbar = scrollbar
 
-    self.pageLabel = Label(stats, "", 28, 442, 330, 25, 15, colors.muted)
-    self.equipmentSummary = Label(stats, "", 370, 442, 259, 25, 15, colors.text, nil, true)
-    self.loss = Label(stats, "", 638, 442, 246, 25, 15, colors.muted, TEXT_ALIGN_RIGHT)
-    self.equipmentPieces = Label(stats, "", 28, 469, 856, 35, 13, colors.muted)
+    self.pageLabel = Label(events, "", 28, 291, 330, 25, 15, colors.muted)
+    self.equipmentSummary = Label(events, "", 370, 291, 259, 25, 15, colors.text, nil, true)
+    self.loss = Label(events, "", 638, 291, 246, 25, 15, colors.muted, TEXT_ALIGN_RIGHT)
+    self.equipmentPieces = Label(events, "", 28, 318, 856, 35, 13, colors.muted)
     self.equipmentPieces:SetWrapMode(TEXT_WRAP_MODE_TRUNCATE)
     self.equipmentPieces:SetMaxLineCount(2)
 
-    local footer = style.Control(panel, CT_CONTROL, PANEL_WIDTH, 172, 0, 0)
-    style.Anchor(footer, BOTTOM, panel, 0, -14)
-    Backdrop(footer, 856, 2, 28, 0, colors.border, colors.border):SetDrawLayer(DL_CONTROLS)
-    self.respawnTitle = Label(footer, "", 28, 6, 856, 28, 18, colors.gold, nil, true)
-    self.respawnDetail = Label(footer, "", 28, 34, 856, 32, 15, colors.muted)
-    self.soulGemLabel = Label(footer, "Soul Gem preference", 28, 69, 295, 32, 16, colors.muted)
+    local respawn = style.Control(panel, CT_CONTROL, PANEL_WIDTH, 162, 0, RESPAWN_TOP)
+    Backdrop(respawn, 856, 2, 28, 0, colors.border, colors.border):SetDrawLayer(DL_CONTROLS)
+    self.respawnTitle = Label(respawn, "", 28, 6, 856, 28, 18, colors.gold, TEXT_ALIGN_CENTER, true)
+    self.respawnDetail = Label(respawn, "", 28, 34, 856, 32, 15, colors.muted, TEXT_ALIGN_CENTER)
+    self.soulGemLabel = Label(respawn, "Soul Gem preference", 28, 69, 295, 32, 16, colors.muted)
     self.soulGemButtons = {}
     for _, gem in ipairs(SOUL_GEMS) do
-        local button, label = Button(footer, gem.width, 32, gem.x, 69, function() self:PreferSoulGem(gem) end)
+        local button, label = Button(respawn, gem.width, 32, gem.x, 69, function() self:PreferSoulGem(gem) end)
         style.SetLabelSize(label, 15)
-        TrackWidth(button, footer, gem.width, gem.x, 69)
+        TrackWidth(button, respawn, gem.width, gem.x, 69)
         self.soulGemButtons[gem.id] = {control = button, label = label}
     end
     self.respawnButtons = {}
     for index = 1, 3 do
-        local button, label = Button(footer, 276, 46, 28 + (index - 1) * 290, RESPAWN_BUTTON_TOP,
+        local button, label = Button(respawn, 276, RESPAWN_BUTTON_HEIGHT, 28 + (index - 1) * 290, RESPAWN_BUTTON_TOP,
             function() self:ActivateRespawn(index) end)
         style.SetLabelSize(label, 17)
         button:SetHidden(true)
         self.respawnButtons[index] = {control = button, label = label}
     end
-    self.respawnFooter = footer
+    self.respawnPanel = respawn
     self.control, self.panel = root, panel
 end
 
@@ -374,7 +389,8 @@ function recap:ResizeToViewport()
     local panelWidth = PANEL_WIDTH * widthRatio
     self.panel:SetWidth(panelWidth)
     self.statsPanel:SetWidth(panelWidth)
-    self.respawnFooter:SetWidth(panelWidth)
+    self.respawnPanel:SetWidth(panelWidth)
+    self.eventsPanel:SetWidth(panelWidth)
     for _, item in ipairs(self.horizontalLayout) do
         item.control:SetWidth(item.width * widthRatio)
         self.style.Anchor(item.control, TOPLEFT, item.parent, item.x * widthRatio, item.y)
@@ -392,7 +408,7 @@ function recap:LayoutEventColumns()
         local shown = not column.setting or settings[column.setting]
         local heading = self.eventHeaders[column.key]
         heading:SetHidden(not shown)
-        if shown then style.Anchor(heading, TOPLEFT, self.statsPanel, (28 + x) * ratio, 151) end
+        if shown then style.Anchor(heading, TOPLEFT, self.eventsPanel, (28 + x) * ratio, 0) end
         for _, row in ipairs(self.rows) do
             row[column.key]:SetHidden(not shown)
             if shown then style.Anchor(row[column.key], TOPLEFT, row.control, x * ratio, 0) end
@@ -443,15 +459,14 @@ function recap:Render()
             local opposite = #displayed - index + 1
             displayed[index], displayed[opposite] = displayed[opposite], displayed[index]
         end
-        -- ESO lists its fallback killing blow first even when another attack happened later.
-        if not recorded then
-            table.sort(displayed, function(left, right) return left.ago > right.ago end)
-        end
     elseif order == "largest" then
         table.sort(displayed, function(left, right)
             if left.amount ~= right.amount then return left.amount > right.amount end
             return (left.ago or self.deathTime - left.time) < (right.ago or self.deathTime - right.time)
         end)
+    end
+    if not recorded and #events > 0 then
+        trace.Sample("recap-native-history", "displayed-attacks", #displayed, "order", order)
     end
     local emptyMessage = filter == "damage" and "No damage in this time range."
         or filter == "recovery" and "No healing or absorption in this time range." or "No events in this time range."
@@ -623,7 +638,7 @@ function recap:UpdateRespawn()
                 local gap = 14 * self.widthRatio
                 local width = math.floor((856 * self.widthRatio - (count - 1) * gap) / count)
                 view.control:SetWidth(width)
-                style.Anchor(view.control, TOPLEFT, self.respawnFooter, 28 * self.widthRatio + (index - 1) * (width + gap),
+                style.Anchor(view.control, TOPLEFT, self.respawnPanel, 28 * self.widthRatio + (index - 1) * (width + gap),
                     RESPAWN_BUTTON_TOP)
             end
             if view.label:GetText() ~= label then view.label:SetText(label) end
@@ -678,7 +693,8 @@ function recap:UpdateSoulGems()
 end
 
 function recap:PreferSoulGem(gem)
-    if not self.settings.deathRecapShowSoulGems or not self.open or not self:OwnsRespawnPrompt() or not IsUnitDead(PLAYER) or ZO_Dialogs_IsShowingDialog() then return end
+    if not IsWorldReady(self) or not self.settings.deathRecapShowSoulGems or not self.open
+        or not self:OwnsRespawnPrompt() or not IsUnitDead(PLAYER) or ZO_Dialogs_IsShowingDialog() then return end
     self:UpdateSoulGems()
     if not self.soulGemButtons[gem.id].enabled then return end
     local previous, choice = GetSoulGemPreference(), tostring(gem.choice)
@@ -701,13 +717,15 @@ function recap:RestoreSoulGemPreference()
 end
 
 function recap:ActivateRespawn(index)
-    if not self.open or not self:OwnsRespawnPrompt() or not IsUnitDead(PLAYER) or ZO_Dialogs_IsShowingDialog() then return end
+    if not IsWorldReady(self) or not self.open or not self:OwnsRespawnPrompt()
+        or not IsUnitDead(PLAYER) or ZO_Dialogs_IsShowingDialog() then return end
     local shown = self.respawnButtons[index].option
     local prompt = hud.interactionPanel:ReadDeathPrompt()
     local current = prompt and prompt.options[index]
     if current and shown and current.button == shown.button and current.enabled
         and (prompt.kind == "Resurrect") == IsResurrectPending()
         and (prompt.kind ~= "Resurrect" or prompt.title == self.respawnTitle:GetText()) then
+        trace.Event("respawn-selected", "kind", prompt.kind, "slot", current.slot)
         current.button:OnClicked()
     end
 end
@@ -732,6 +750,7 @@ function recap:RestoreCursor()
 end
 
 function recap:Update()
+    if not IsWorldReady(self) then return end
     if not IsUnitDead(PLAYER) then
         self:Reset()
         return
@@ -781,6 +800,8 @@ end
 
 function recap:SetOpen(open, immediate)
     if open == self.open and not (immediate and self.closing) then return end
+    if open and not IsWorldReady(self) then return end
+    trace.Event("recap-view", "open", open, "immediate", immediate == true)
     self.open = open
     if open then
         if not self.control then self:CreateView() end
@@ -821,11 +842,14 @@ function recap:SetOpen(open, immediate)
 end
 
 function recap:OnDeath()
-    if self.deathTime or not IsUnitDead(PLAYER) then return end
+    if not self.enabled or self.deathTime or not IsWorldReady(self) or not IsUnitDead(PLAYER) then return end
     self.deathTime = GetFrameTimeMilliseconds()
+    trace.Event("recap-start", "combat-events", self.eventCount,
+        "auto-open", self.settings.deathRecapOpenAutomatically == true)
     self:SetLookback(self.settings.deathRecapLookbackSeconds)
     self.eventOffset = 0
     self.attacks = ReadAttacks()
+    trace.Event("recap-attack-data", "killing-attacks", #self.attacks)
     -- Keep the native recap button available to reopen our screen, including on deaths without attack data.
     DEATH:SetDeathRecapToggleButtonsEnabled(true)
     if self.settings.deathRecapOpenAutomatically then self:SetOpen(true) end
@@ -876,15 +900,16 @@ function recap:Configure(settings)
         end)
         EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_COMBAT_EVENT,
             REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
-        if IsUnitDead(PLAYER) then self:OnDeath() end
+        self:OnDeath()
     else
         EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_COMBAT_EVENT)
         self:Reset()
     end
 end
 
-function recap:Initialize(style, readShield, readEquipmentCondition)
+function recap:Initialize(style, readShield, readEquipmentCondition, isHudActive)
     self.style = style
+    self.isHudActive = isHudActive
     self.readShield = readShield
     self.readEquipmentCondition = readEquipmentCondition
     self.open = false
@@ -911,17 +936,13 @@ function recap:Initialize(style, readShield, readEquipmentCondition)
         if self.enabled and self.deathTime then return false end
         return nativeHide(toggle)
     end
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEAD, function()
-        if self.enabled then self:OnDeath() end
-    end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEAD, function() self:OnDeath() end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ALIVE, function() self:Reset() end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEACTIVATED, function() self:Reset() end)
     DEATH_RECAP:RegisterCallback("OnDeathRecapAvailableChanged", function(available)
-        if not self.enabled or not self.deathTime or not IsUnitDead(PLAYER) then return end
+        if not self.enabled or not self.deathTime or not IsWorldReady(self) or not IsUnitDead(PLAYER) then return end
         self.attacks = ReadAttacks()
+        trace.Event("recap-attack-data", "available", available, "killing-attacks", #self.attacks)
         if not available then DEATH:SetDeathRecapToggleButtonsEnabled(true) end
-    end)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function()
-        if self.enabled and IsUnitDead(PLAYER) then self:OnDeath() end
     end)
 end

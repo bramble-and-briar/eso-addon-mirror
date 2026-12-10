@@ -1,5 +1,6 @@
 -- Ship the same file with each add-on so any enabled Geurts add-on can create the menu.
-if GeurtsSettingsMenu then return end
+local beast = GeurtsESOBeast
+if beast.settingsMenu then return end
 
 local PANEL_ID = "GeurtsSettingsPanel"
 local addonNames = {
@@ -67,9 +68,10 @@ local function OpenPendingSection()
     pendingSection = nil
 end
 
-GeurtsSettingsMenu = {}
+local settingsMenu = {}
+beast.settingsMenu = settingsMenu
 
-function GeurtsSettingsMenu.BevelButton(button, addonId, wide)
+function settingsMenu.BevelButton(button, addonId, wide)
     local bevel = WINDOW_MANAGER:CreateControl(nil, button, CT_TEXTURE)
     bevel:SetAnchorFill(button)
     bevel:SetMouseEnabled(false)
@@ -83,7 +85,7 @@ function GeurtsSettingsMenu.BevelButton(button, addonId, wide)
     return bevel
 end
 
-function GeurtsSettingsMenu.Register(addonId, controls)
+function settingsMenu.Register(addonId, controls)
     local menu = LibAddonMenu2
     if not menu then return end
     if not panel then AddInstalledSections() end
@@ -110,7 +112,7 @@ function GeurtsSettingsMenu.Register(addonId, controls)
         if createdPanel ~= panel then return end
         for reference, addonId in pairs(settingsButtons) do
             local control = _G[reference]
-            if control and control.button then GeurtsSettingsMenu.BevelButton(control.button, addonId, true) end
+            if control and control.button then settingsMenu.BevelButton(control.button, addonId, true) end
         end
     end)
     CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(openedPanel)
@@ -121,7 +123,7 @@ function GeurtsSettingsMenu.Register(addonId, controls)
     end)
 end
 
-function GeurtsSettingsMenu.Open(addonId)
+function settingsMenu.Open(addonId)
     if not panel or not sections[addonId] then return false end
     pendingSection = sections[addonId]
     LibAddonMenu2:OpenToPanel(panel)

@@ -8,6 +8,7 @@
 -- Ref: docs/adr/0018-ejes-de-victoria-modo-freeform-y-objetivos-requeridos.md
 -- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
 -- Ref: docs/adr/0021-visor-pergamino-lore-reader-y-esquema-v8.md
+-- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -157,6 +158,11 @@ function QuestRecord:BuildQuestRecord(repo, id, title, description, targets, dat
         if type(d) == "table" then
             d.required = (d.required == true)
             d.discovered = (d.discovered == true)
+            d.parchmentEnabled = (d.parchmentEnabled == true)
+            d.parchmentTitle = type(d.parchmentTitle) == "string" and d.parchmentTitle or ""
+            d.parchmentBody = type(d.parchmentBody) == "string" and d.parchmentBody or ""
+            d.parchmentMedium = Addon.QuestDraftStore:NormalizeParchmentMedium(d.parchmentMedium)
+            d.parchmentUnlocked = (d.parchmentUnlocked == true)
         end
     end
 
@@ -169,7 +175,7 @@ function QuestRecord:BuildQuestRecord(repo, id, title, description, targets, dat
         completionMessage = data.completionMessage or "",
         targets = targets,
         discoveries = discoveries,
-        dialogues = Addon.QuestDraftStore:CloneDialoguesList(data.dialogues, data.clue),
+        dialogues = Addon.QuestDraftStore:CloneDialoguesList(data.dialogues, data.clue, resolvedRole == roles.RECEIVED),
         sequentialDiscoveries = (data.sequentialDiscoveries == true),
         completed = false,
         role = resolvedRole,
@@ -191,6 +197,7 @@ function QuestRecord:BuildQuestRecord(repo, id, title, description, targets, dat
         sharedByAccount = (type(data.sharedByAccount) == "string" and data.sharedByAccount ~= "") and repo:NormalizeAccountName(data.sharedByAccount) or nil,
         sharedByCharacterName = (type(data.sharedByCharacterName) == "string" and data.sharedByCharacterName ~= "") and repo:NormalizeCharacterName(data.sharedByCharacterName) or nil,
         coopDetached = (data.coopDetached == true),
+        coopEncountered = (data.coopEncountered == true),
         coopPartners = type(data.coopPartners) == "table" and data.coopPartners or nil,
         stealthMode = Addon.QuestDraftStore:NormalizeStealthMode(data.stealthMode, data.requireUndetected),
         icon = Addon.QuestDraftStore:NormalizeQuestIcon(data.icon),

@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- Enchanting favorites: the enchanting creation screen's side of the shared favorites
 -- (kpui_craft_favorite_list.lua). A mix is the three runes. The store keeps one shape
 -- for both stations, so the potency rune takes the first position (the "solvent" field)

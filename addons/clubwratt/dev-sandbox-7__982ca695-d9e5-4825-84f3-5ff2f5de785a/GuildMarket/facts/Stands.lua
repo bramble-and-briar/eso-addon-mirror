@@ -1,21 +1,29 @@
 -- Stands: where each guild's trader stood, by trader week: this week's place and the eight weeks before it. Capture
 -- notes what Smart Trader says (capture/Stands); a guild of a week nothing was noted for has no stand that week.
 --
---   Stands.Note(guildId, place, untilTime) -> true or false
+--   Stands.Note(guildId, place, untilTime, district) -> true or false
 --                        keeps the guild's place for the trader week that ends at untilTime (the coming flip, in
---                        seconds). A later week moves every guild's weeks back by the weeks between; a stand of a
---                        week older than the newest kept is refused (false). Noted again in its week, the place
---                        takes the place of the last. A place is cut at 120 bytes. A guild id outside 0 to
---                        5,904,899,999 is refused (false) and written once in the log's `facts` area with its value
---   Stands.Place(guildId, now) -> text   the guild's place this week: nothing where none was noted for the newest
---                        week, or `now` is at or past that week's end
---   Stands.Past(guildId, k) -> text      its place k weeks before the newest week kept (1 to 8); nothing where none
+--                        seconds), and whether its words name his district (capture's Placing.Words). A later week
+--                        moves every guild's weeks back by the weeks between; a stand of a week older than the
+--                        newest kept is refused (false). Noted again in its week, the place takes the place of the
+--                        last. A place is cut at 120 bytes. A guild id outside 0 to 5,904,899,999 is refused (false)
+--                        and written once in the log's `facts` area with its value
+--   Stands.Place(guildId, now) -> text, district   the guild's place this week, and true where its words name his
+--                        district (false for a place noted without one: build 0.1.43 noted none, so its stands read
+--                        "district not known" until Smart Trader is asked again); nothing where none was noted for
+--                        the newest week, or `now` is at or past that week's end
+--   Stands.Past(guildId, k) -> text, district   its place k weeks before the newest week kept (1 to 8); nothing
+--                        where none
+--   Stands.Began(now) -> seconds         when the trader week `now` falls in began: the last weekly change at or
+--                        before `now` (the newest week's end less a week, or, past that end, a whole number of
+--                        weeks after it). Nothing where no week was ever noted: the add-on then knows of no change.
+--                        A reading taken before it is of another week, when a guild may have stood elsewhere
 --   Stands.Unread(now, out) -> n   fills `out` with the guilds that have a stand this week (as Place says) and
 --                        whose trader was never read, whole or in part (no trader number, or none read): the
 --                        traders on record this week that the Scans list as never scanned, in the order kept
 --
 -- What is saved, at world.stands: { untilHours, places, rows }. `places`: the place texts, each once, a place's
--- number its position; a place no week names is let go as a new week comes in, the numbers given anew. `rows`:
+-- number its position; a text whose words name his district ends in "#" (one byte a place, none a guild); a place no week names is let go as a new week comes in, the numbers given anew. `rows`:
 -- texts of at most 1,794 bytes of 23-byte records, a guild each: its id 5 digits, then 9 place numbers of 2 digits
 -- (0 none), the newest week first. `untilHours`: the newest week's end, in hours (Saved.Hours). A store of another
 -- shape is let go as the tree opens (one log line).
@@ -36,9 +44,11 @@ local SIZE = ID + 2 * WEEKS
 local ROW_MOST = 78 * SIZE
 local PLACE_MOST = 120
 local WEEK_HOURS = 7 * 24
+local MARK = "#"               -- ends a kept place whose words name his district
 
 local store = nil
 local buf = {}
+local said = {}                -- by kept place text: its words, made once (a place is read many times a sort)
 
 local function Sound(s)
   if type(s) ~= "table" or type(s.untilHours) ~= "number" or type(s.places) ~= "table" or type(s.rows) ~= "table" then
@@ -123,7 +133,7 @@ local function Roll(weeks)
   store.places, store.rows = used, rows
 end
 
-function Stands.Note(guildId, place, untilTime)
+function Stands.Note(guildId, place, untilTime, district)
   if not Digits.Fits(guildId, ID) then
     Log.Once("stand guild id", "facts", "a stand was refused: its guild id %s has no place in the record", tostring(guildId))
     return false
@@ -138,7 +148,7 @@ function Stands.Note(guildId, place, untilTime)
     end
     store.untilHours = hours
   end
-  place = sub(place, 1, PLACE_MOST)
+  place = district and sub(place, 1, PLACE_MOST - 1) .. MARK or sub(place, 1, PLACE_MOST)
   local number = PlaceNumber(place)
   local text, at, k = Find(guildId)
   if text then
@@ -161,10 +171,23 @@ function Stands.Note(guildId, place, untilTime)
   return true
 end
 
+-- A kept place's words, and whether they name his district.
+local function Words(kept)
+  local words = said[kept]
+  if not words then
+    words = sub(kept, -1) == MARK and sub(kept, 1, -2) or kept
+    said[kept] = words
+  end
+  return words, words ~= kept
+end
+
 local function At(guildId, week)
   local text, at = Find(guildId)
   local number = text and Get2(text, at + ID + (week - 1) * 2) or 0
-  return number > 0 and store.places[number] or nil
+  if number == 0 then
+    return nil
+  end
+  return Words(store.places[number])
 end
 
 function Stands.Place(guildId, now)
@@ -179,6 +202,17 @@ function Stands.Past(guildId, k)
     return nil
   end
   return At(guildId, k + 1)
+end
+
+function Stands.Began(now)
+  if store.untilHours == 0 then
+    return nil
+  end
+  local ends, week = Saved.OfHours(store.untilHours), WEEK_HOURS * 3600
+  if now < ends then
+    return ends - week
+  end
+  return ends + floor((now - ends) / week) * week
 end
 
 function Stands.Unread(now, out)

@@ -73,8 +73,10 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LFGroupFrames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFGroupFrames__5179) | flyingparchment | PC / Mac | 0.3.0 |
 | [LFPlayerFrames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFPlayerFrames__5196) | flyingparchment | PC / Mac | 0.2.10 |
 | [LFRuneCrafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFRuneCrafter__5177) | flyingparchment | PC / Mac | 0.1.14 |
+| [LFSettlementMaps-InkAndVellum](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFSettlementMaps-InkAndVellum__5198) | flyingparchment | PC / Mac | 0.4.0 |
 | [LFSurveyInfo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFSurveyInfo__5195) | flyingparchment | PC / Mac | 0.1.2 |
 | [LFTamrielMap-ColourWash](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFTamrielMap-ColourWash__5193) | flyingparchment | PC / Mac | 0.1.8 |
+| [LFZoneMaps-InkAndVellum](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFZoneMaps-InkAndVellum__5197) | flyingparchment | PC / Mac | 0.4.0 |
 | [LGM - Lilith's Group Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drummerx04/LGM---Lilith-s-Group-Manager__2088) | Drummerx04 | PC / Mac | 4.6.1 |
 | [Lib3DArrow](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kadeer/Lib3DArrow__2663) | kadeer | PC / Mac | v0.1 alpha |
 | [LibAbilityLogger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/LibAbilityLogger__e4b71317-9236-4462-a9a2-889700f950bb) | Vixen_Hunny | Console | — |
@@ -94,8 +96,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibAlianym](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Alianym/LibAlianym__3046) | Alianym | PC / Mac | 0.40 |
 | [LibAnimation-1.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Pawkette/LibAnimation-1.0__54) | Pawkette | PC / Mac | 2.3 |
 | [LibAnnyoingUpdateNotificationInGame - Launig](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ayantir/LibAnnyoingUpdateNotificationInGame---Launig__1488) | Ayantir | PC / Mac | 7 |
-| [LibAPH](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/LibAPH__4917) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
 | [LibAPH](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/LibAPH__dac0d37e-2d2f-4813-a148-6198c2d54687) | APH0NlC | Console | — |
+| [LibAPH (PC, Console, Gamepad)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/LibAPH-PC-Console-Gamepad__4917) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
 | [LibAPH-ccessibilityFonts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/LibAPH-ccessibilityFonts__5189) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
 | [LibArmorInsulation](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kreksar-gmail.com/LibArmorInsulation__4709) | kreksar@gmail.com | PC / Mac | 2.7.11 |
 | [LibAsync](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/votan/LibAsync__2125) | votan | PC / Mac | 3.1.6 |
@@ -397,6 +399,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LovelyEmotes - EmoteModification](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShinyBones/LovelyEmotes---EmoteModification__3934) | ShinyBones | PC / Mac | 1.0 |
 | [LT's sorting version of Votans keybinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/LT-s-sorting-version-of-Votans-keybinder__5118) | lousytourist | PC / Mac | 26.12.8 |
 | [LT's update of ShutYerTrap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/LT-s-update-of-ShutYerTrap__5183) | lousytourist | PC / Mac | 26.12.8 |
+| [LT's update of SimpleDailyCraft](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/LT-s-update-of-SimpleDailyCraft__5199) | lousytourist | PC / Mac | 26.12.09 |
 | [Lucent](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Lucent__85e8d9ac-97a5-4f7f-ba9f-0d38fa8fd721) | FiNk3F13 | Console | — |
 | [Lucent Citadel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SlipperySoap/Lucent-Citadel__3879) | SlipperySoap | PC / Mac | 1.4.3 |
 | [Lucent Citadel Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wondernuts/Lucent-Citadel-Helper__3897) | Wondernuts | PC / Mac | 0.7.0 |

@@ -1,10 +1,11 @@
 ## Title: CombatStatMonitor (ステータスモニター)
 ## Author: Bucketmore
-## Version: 1.0.0
-## AddOnVersion: 100
+## Version: 1.2.3
+## AddOnVersion: 123
 ## APIVersion: 101050
-## Description: 武器/魔法ダメージ・防御・貫通・クリティカルなどの自分の数値を、変化した時だけ更新して軽量に表示します。
+## Description: 自分の数値(ダメージ・防御・貫通・クリティカル)と、別枠の戦闘ログ(ダメージ・DPS・回復・キルデス等)を軽量に表示します。
 ## SavedVariables: CombatStatMonitor_SV
 ## OptionalDependsOn: LibAddonMenu-2.0
 
 CombatStatMonitor.lua
+CombatStatMonitorLog.lua

@@ -1,0 +1,46 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/APH0N1C/Character-Bound-Item-Hider-PC-Console-Gamepad__4922",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "APH0N1C",
+  "canonical_id": "esoui:4922",
+  "category_id": "20",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:4922",
+  "deleted": false,
+  "directories": [
+    "CharacterBoundItemHider"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl4922/",
+  "fingerprint": "755b26458bfabfc18c7aa3f59f00cce2d01bc1b268a4361a538c25c325fbc8b2",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw17789.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17788.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17787.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17786.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17785.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17784.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17783.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17782.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17781.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "4922",
+  "source_url": "https://www.esoui.com/downloads/info4922-CharacterBoundItemHiderPCConsoleGamepad.html",
+  "stats": {
+    "downloads": 164,
+    "favorites": 1,
+    "monthly_downloads": 70
+  },
+  "title": "Character Bound Item Hider (PC, Console, Gamepad)",
+  "updated_at": 1796753997000,
+  "version": "2026.12.09.01.04"
+}

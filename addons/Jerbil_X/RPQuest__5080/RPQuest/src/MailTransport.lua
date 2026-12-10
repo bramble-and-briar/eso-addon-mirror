@@ -521,6 +521,27 @@ function MailTransport:SendQuestToRecipients(quest, rawRecipients, roleMessage)
     return true, nil, plan.totalLen, plan.maxTotalChars
 end
 
+local function BuildCurrentGroupCharacterByAccount(self)
+    local byAccount = {}
+    if not IsUnitGrouped("player") then
+        return byAccount
+    end
+    local groupSize = tonumber(GetGroupSize()) or 0
+    for i = 1, groupSize do
+        local unitTag = GetGroupUnitTagByIndex(i)
+        if type(unitTag) == "string" and unitTag ~= "" and not IsGroupCompanionUnitTag(unitTag) and not AreUnitsEqual(unitTag, "player") then
+            local acc = self:NormalizeDisplayName(GetUnitDisplayName(unitTag))
+            if acc ~= "" then
+                local charName = Addon.QuestRepository:NormalizeCharacterName(GetUnitName(unitTag))
+                if charName ~= "" then
+                    byAccount[acc:lower()] = charName
+                end
+            end
+        end
+    end
+    return byAccount
+end
+
 function MailTransport:CollectCoopGroupPartners()
     if not IsUnitGrouped("player") then
         return nil, "ERR_COOP_NOT_GROUPED"
@@ -528,13 +549,7 @@ function MailTransport:CollectCoopGroupPartners()
 
     local coopCfg = Addon.Constants.COOP or {}
     local maxGroupSize = coopCfg.MAX_GROUP_SIZE or 4
-    local maxDist = coopCfg.MAX_DISTANCE_UNITS or 6000
-    local maxDistSq = maxDist * maxDist
-
-    local pZone, pX, _, pZ = GetUnitWorldPosition("player")
-    if not pZone or pZone == 0 or not pX or not pZ then
-        return nil, "ERR_COOP_PARTNER_OUT_OF_RANGE"
-    end
+    local maxPartners = coopCfg.MAX_PARTNERS or 3
 
     local groupSize = tonumber(GetGroupSize()) or 0
     local humanCount = 0
@@ -551,19 +566,12 @@ function MailTransport:CollectCoopGroupPartners()
             if not AreUnitsEqual(unitTag, "player") and IsUnitOnline(unitTag) then
                 local rawCharName = GetUnitName(unitTag)
                 local charName = Addon.QuestRepository:NormalizeCharacterName(rawCharName)
-                local uZone, uX, _, uZ = GetUnitWorldPosition(unitTag)
-                local sameInst = IsGroupMemberInSameInstanceAsPlayer(unitTag) ~= false
-                if not sameInst or uZone ~= pZone or not uX or not uZ then
-                    return nil, "ERR_COOP_PARTNER_OUT_OF_RANGE", (charName ~= "" and charName or rawCharName)
-                end
-                local dx = pX - uX
-                local dz = pZ - uZ
-                if ((dx * dx) + (dz * dz)) > maxDistSq then
-                    return nil, "ERR_COOP_PARTNER_OUT_OF_RANGE", (charName ~= "" and charName or rawCharName)
-                end
                 local acc = self:NormalizeDisplayName(GetUnitDisplayName(unitTag))
                 local accKey = acc:lower()
                 if acc ~= "" and not self:IsSelfRecipient(acc) and not seen[accKey] then
+                    if #partners >= maxPartners then
+                        return nil, "ERR_COOP_TOO_MANY_PARTNERS"
+                    end
                     seen[accKey] = true
                     table.insert(partners, {
                         accountName = acc,
@@ -581,29 +589,59 @@ function MailTransport:CollectCoopGroupPartners()
     return partners, nil
 end
 
-function MailTransport:SendCoopQuestToGroup(quest)
-    if type(quest) ~= "table" then
-        return false, "ERR_INVALID_CODE"
-    end
-    if self._isSending then
-        return false, "ERR_MAIL_SEND_IN_PROGRESS"
-    end
-    local canShare, shareErr = Addon.QuestRepository:CanShareQuestCoop(quest)
-    if not canShare then
-        return false, shareErr
-    end
-    if not Addon.QuestRepository:HasPlayableObjectives(quest) then
-        return false, "ERR_MISSING_TARGET"
-    end
-    if Addon.QuestRepository:HasMissingDiscoveryMessage(quest) then
-        return false, "ERR_DISCOVERY_MISSING_MSG"
-    end
-
-    local partners, grpErr, grpExtra = self:CollectCoopGroupPartners()
-    if not partners then
-        return false, grpErr, grpExtra
+function MailTransport:ParseCoopRecipients(rawInput)
+    local tokens = {}
+    if type(rawInput) == "string" then
+        local separated = rawInput:gsub("%s+@", ",@")
+        for token in string.gmatch(separated, "[^,;\r\n]+") do
+            table.insert(tokens, token)
+        end
+    elseif type(rawInput) == "table" then
+        for _, item in ipairs(rawInput) do
+            if type(item) == "string" then
+                table.insert(tokens, item)
+            elseif type(item) == "table" and type(item.accountName) == "string" then
+                table.insert(tokens, item.accountName)
+            end
+        end
+    else
+        return nil, "ERR_MAIL_NO_RECIPIENTS"
     end
 
+    local coopCfg = Addon.Constants.COOP or {}
+    local maxPartners = coopCfg.MAX_PARTNERS or 3
+    local groupChars = BuildCurrentGroupCharacterByAccount(self)
+    local partners = {}
+    local seen = {}
+
+    for _, rawToken in ipairs(tokens) do
+        local clean = self:NormalizeDisplayName(rawToken)
+        if clean ~= "" then
+            if self:IsSelfRecipient(clean) then
+                return nil, "ERR_MAIL_SELF_RECIPIENT"
+            end
+            local key = clean:lower()
+            if not seen[key] then
+                if #partners >= maxPartners then
+                    return nil, "ERR_COOP_TOO_MANY_PARTNERS"
+                end
+                seen[key] = true
+                local knownChar = groupChars[key]
+                table.insert(partners, {
+                    accountName = clean,
+                    characterName = (type(knownChar) == "string" and knownChar ~= "") and knownChar or clean,
+                })
+            end
+        end
+    end
+
+    if #partners == 0 then
+        return nil, "ERR_MAIL_NO_RECIPIENTS"
+    end
+    return partners, nil
+end
+
+local function EnqueueCoopQuestToPartners(self, quest, partners)
     local questCode, exportErr = Addon.QuestRepository:ExportQuestToCode(quest.id)
     if not questCode or questCode == "" then
         return false, exportErr or "ERR_INVALID_CODE"
@@ -646,6 +684,54 @@ function MailTransport:SendCoopQuestToGroup(quest)
 
     self:StartSendQueue()
     return true, nil, partners
+end
+
+local function ValidateCoopQuestShareable(self, quest)
+    if type(quest) ~= "table" then
+        return false, "ERR_INVALID_CODE"
+    end
+    if self._isSending then
+        return false, "ERR_MAIL_SEND_IN_PROGRESS"
+    end
+    local canShare, shareErr = Addon.QuestRepository:CanShareQuestCoop(quest)
+    if not canShare then
+        return false, shareErr
+    end
+    if not Addon.QuestRepository:HasPlayableObjectives(quest) then
+        return false, "ERR_MISSING_TARGET"
+    end
+    if Addon.QuestRepository:HasMissingDiscoveryMessage(quest) then
+        return false, "ERR_DISCOVERY_MISSING_MSG"
+    end
+    return true, nil
+end
+
+function MailTransport:SendCoopQuestToGroup(quest)
+    local valid, valErr = ValidateCoopQuestShareable(self, quest)
+    if not valid then
+        return false, valErr
+    end
+
+    local partners, grpErr = self:CollectCoopGroupPartners()
+    if not partners then
+        return false, grpErr
+    end
+
+    return EnqueueCoopQuestToPartners(self, quest, partners)
+end
+
+function MailTransport:SendCoopQuestToAccounts(quest, rawRecipients)
+    local valid, valErr = ValidateCoopQuestShareable(self, quest)
+    if not valid then
+        return false, valErr
+    end
+
+    local partners, parseErr = self:ParseCoopRecipients(rawRecipients)
+    if not partners then
+        return false, parseErr
+    end
+
+    return EnqueueCoopQuestToPartners(self, quest, partners)
 end
 
 function MailTransport:DispatchNextQueuedMail()

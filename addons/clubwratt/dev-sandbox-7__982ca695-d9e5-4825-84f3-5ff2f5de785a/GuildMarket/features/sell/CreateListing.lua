@@ -8,21 +8,31 @@
 -- its start is set) and on its class ZO_GamepadTradingHouse_CreateListing: SetListingPrice (every price shown,
 -- a typed one included: the rows and the signs follow it), InitializeKeybindStripDescriptors (the screen's first
 -- showing: the buttons are appended to its group, each only where the game has not taken its key),
--- FocusPriceSelector and UnfocusPriceSelector (the rows stand clear of the price selector while a price is typed)
--- and Hiding (the listing is let go). The rows are controls of the add-on's own, of the game's row template,
--- under the screen's Profit row. Where the class is not there nothing is hooked and nothing said.
+-- FocusPriceSelector and UnfocusPriceSelector (the rows stand clear of the price dial while it is open) and Hiding
+-- (the listing is let go). The rows are controls of the add-on's own, of the game's row template, under the
+-- screen's Profit row; where each piece of the page stands is ListingLayout's. Where the class is not there nothing
+-- is hooked and nothing said.
 --
 -- Every figure is the engine's: Figures.Sell(stack, level, quality) for the two starts (Fair Price and Quick Sell,
 -- for the stack), Figures.SellAt(price, stack) for the price in the box (its price for one, its wait, those ahead
 -- of it, the trend), Figures.Against for it against Low, the outside figure, the guilds' average and the Fair
 -- Price, Figures.Find and Figures.Seen for when the cheapest listing was seen, Figures.Level for the outside
--- figure, Sell.Bump for a shoulder's press, Sell.Step for a stick's. The mode used last is kept in Choices
--- ("sell", "quick").
+-- figure, Sell.Bump for a shoulder's press, Sell.Step for a stick's. What he paid is Journal.LastBought's: his
+-- newest purchase of the item and kind, its price for one, for every unit listed (bought 5 for 500 and listing 3:
+-- 300 paid). The mode used last is kept in Choices ("sell", "quick").
 --
---   rows, top to bottom, each only where it has something: Mode (off the start: against the Fair Price), Each,
---   Listed ("Low Price <each> <seen ago>"), Tsc ("TSC Price <each>"), Guild ("Guild avg <each>"), each of these
---   three against its figure ("10% over", "3% under", "level", green at or under), Wait, Ahead, Trend
---   (controls GuildMarket_Sell<name>, children DescriptorLabel and AmountLabel)
+--   rows, top to bottom, each only where it has something: Mode (at the start, what it is under; Quick Sell's
+--   says where it comes from: "Beats 825 At Evening Star", the listing it beat for one and its guild, or that it
+--   fell back to the Fair Price's start, "No Listing To Beat" or "None Under Fair Price" where the listing to
+--   beat stands at or over it; off the start: against the Fair Price), Each,
+--   Flip ("Flip, bought <each> (<paid for the stack>)": the game's Profit at the price shown less what he paid,
+--   in Colours.Signed; only where he bought the item), Listed ("Low Price <each> <seen ago>"), Tsc ("TSC Price
+--   <each>"), Guild ("Guild avg <each>"), each of these three against its figure ("10% over", "3% under", "level",
+--   green at or under), Wait, Ahead, Trend (controls GuildMarket_Sell<name>, children DescriptorLabel and
+--   AmountLabel)
+--   log, area sell: a listing's beginning (its start, and with Quick Sell where it comes from, as the Mode row);
+--   the buttons added; once a listing, the page as the game laid it out
+--   (ListingLayout.Page) a frame after it shows, and the dial (ListingLayout.DialText) a frame after it first opens
 --   buttons: tertiary (to the other start), left and right shoulder (the price down or up by bumpPercent of the
 --   base), where TSC Price Fetcher's own bumpers are not there; left and right stick on a stack ("-1 Each",
 --   "+1 Each": the price for one to the next whole gold down or up)
@@ -40,24 +50,31 @@ local Items = GM.Items
 local Figures = GM.Figures
 local Sell = GM.Sell
 local Tsc = GM.Tsc
+local Colours = GM.Colours
+local Journal = GM.Journal
+local ListingLayout = GM.ListingLayout
+local Evidence = GM.Evidence
+local Traders = GM.Traders
 
 local CreateListing = {}
 
 local TEMPLATE = "ZO_TradingHouse_CreateListing_PriceTemplate"
-local ROWS = { "Mode", "Each", "Listed", "Tsc", "Guild", "Wait", "Ahead", "Trend" }
+local ROWS = { "Mode", "Each", "Flip", "Listed", "Tsc", "Guild", "Wait", "Ahead", "Trend" }
+local GAME_ROWS = { "Total Price", "Listing Fee", "House Cut", "Profit" }
 local MODES = { fair = "Fair Price", quick = "Quick Sell" }
 local TIERS = { [6] = "minutes", [5] = "hours", [4] = "day", [3] = "week", [2] = "2 wk", [1] = "month" }
-local RED, GOLD, GREEN = "FF4040", "FFD640", "2EC40D"
--- The rows' places (the old add-on's, console-proven): every row one pitch under the one above from the top of
--- the screen's container, the add-on's under Profit; while a price is typed, Listing Fee and those under it stand
--- TYPING_ROOM lower, clear of the selector's frame.
-local ROW_TOP, ROW_PITCH, ROW_HEIGHT, TYPING_ROOM = 20, 40, 50, 30
+-- A cost in red (James: "Listing fee should be a negative red number, house cut should be a negative red number");
+-- a price at or under a figure in green.
+local RED, GREEN = "FF4040", "2EC40D"
 -- TSC Price Fetcher sets its own price about 200 ms after a listing begins: a price set by anyone else within this
 -- long of the beginning gives way to the start.
 local TSC_SETTLE_MS = 1000
 
 local current = { item = nil }
 local made = nil
+-- The page's rows as last shown, top to bottom, for the log's line of the page: names and controls.
+local names, controls = {}, {}
+local measure = nil         -- the undo of the page's line to come
 local applying = false
 local appended = false
 
@@ -84,10 +101,38 @@ local function EachText(each)
   return Text.Count(whole) .. "." .. Text.Format("%02.0f", cents)
 end
 
--- What a start is under, in words: "3% Under Fair Price", "At Cheapest Listed", "Same As Fair Price".
+-- Where Quick Sell's start comes from, from the engine's figures just made: "beats" (a listing, current.beat for
+-- one, at the guild current.beatGuild), "none" (no listing to beat) or "over" (the listing to beat stands at or
+-- over the fair base, so the start is the Fair Price's).
+local function QuickSource(F)
+  current.beat, current.beatGuild = F.sellBeat, ""
+  if F.sellBeat <= 0 then
+    current.source = "none"
+    return
+  end
+  current.source = (F.sellBeat < F.sellFair or F.price <= 0) and "beats" or "over"
+  local at = Evidence.Out.sellBeatAt
+  if at > 0 then
+    current.beatGuild = select(2, Traders.Guild((select(2, Figures.Listing(at))))) or ""
+  end
+end
+
+-- Quick Sell's source in words, the screen's ("Beats 825 At Evening Star") or the log's ("beats 825 at Evening
+-- Star").
+local function SourceWords(screen)
+  if current.source == "beats" then
+    local guild = current.beatGuild ~= "" and ((screen and " At " or " at ") .. current.beatGuild) or ""
+    return (screen and "Beats " .. Text.Gold(current.beat) or "beats " .. Text.Whole(current.beat)) .. guild
+  elseif current.source == "over" then
+    return screen and "None Under Fair Price" or "none under the Fair Price"
+  end
+  return screen and "No Listing To Beat" or "no listing to beat"
+end
+
+-- What a start is under, in words: "3% Under Fair Price", "At Cheapest Listed"; Quick Sell's, where it comes from.
 local function StartWords(mode)
-  if mode == "quick" and current.quick == current.fair then
-    return "Same As Fair Price"
+  if mode == "quick" then
+    return SourceWords(true)
   end
   local onPrice = mode == "fair" and current.priced
   local percent = Settings.Get("listPercent")
@@ -113,15 +158,10 @@ local function Make(screen)
   for _, name in ipairs(ROWS) do
     local control = CreateControlFromVirtual("GuildMarket_Sell" .. name, parent, TEMPLATE)
     made[name] = { control = control, left = control:GetNamedChild("DescriptorLabel"), right = control:GetNamedChild("AmountLabel") }
+    ListingLayout.Row(control)
     control:SetHidden(true)
   end
-  local above = nil
-  for _, row in ipairs({ screen.listingPriceControl, screen.listingFeeControl, screen.listingHouseCutControl, screen.listingProfitControl }) do
-    row:ClearAnchors()
-    row:SetAnchor(TOP, above or parent, TOP, 0, above and ROW_PITCH or ROW_TOP)
-    above = row
-  end
-  screen.listingPriceControl:SetHeight(ROW_HEIGHT)
+  ListingLayout.Game(screen)
 end
 
 local function Put(texts, name, left, right)
@@ -152,7 +192,18 @@ local function LowSeen(F, now)
   return i and (" " .. Text.Ago(now - Figures.Seen(i))) or ""
 end
 
-local function Fill(texts, price)
+-- What he paid for the units listed and the flip at the game's Profit: "Flip, bought 120 (360)", "+240".
+local function Flip(texts, profit)
+  if not current.paidEach then
+    Put(texts, "Flip", nil, "")
+    return
+  end
+  local paid = math.floor(current.paidEach * current.stack + 0.5)
+  Put(texts, "Flip", "Flip, bought " .. Text.Gold(current.paidEach) .. (current.stack > 1 and (" (" .. Text.Gold(paid) .. ")") or ""),
+    Colours.Signed(Text.SignedGold(profit - paid)))
+end
+
+local function Fill(texts, price, profit)
   local now = Clock.Seconds()
   local F = Figures.Of(current.item, now)
   local seen = LowSeen(F, now)
@@ -163,6 +214,7 @@ local function Fill(texts, price)
   Figures.Against(each)
   Put(texts, "Mode", MODES[current.mode], (current.start > 0 and price == current.start) and StartWords(current.mode) or AgainstFair(F))
   Put(texts, "Each", current.stack > 1 and "Price for one" or nil, EachText(each))
+  Flip(texts, profit)
   Put(texts, "Listed", F.lowEach > 0 and ("Low Price " .. Text.Gold(F.lowEach) .. seen) or nil, Against(F.againstLow))
   Put(texts, "Tsc", (outside > 0 and fits == 1) and ("TSC Price " .. Text.Gold(outside)) or nil, Against(F.againstOutside))
   Put(texts, "Guild", (F.seen > 0 and F.seenEach > 0) and ("Guild avg " .. Text.Gold(F.seenEach)) or nil, Against(F.againstGuild))
@@ -187,39 +239,55 @@ local function Rows(screen, price)
     Put(texts, name, nil, "")
   end
   if current.item then
-    Fill(texts, price)
+    Fill(texts, price, tonumber(screen.profit) or 0)
   end
-  local above = screen.listingProfitControl
+  for i = #names, 1, -1 do
+    names[i], controls[i] = nil, nil
+  end
+  for i, name in ipairs(GAME_ROWS) do
+    names[i] = name
+  end
+  controls[1], controls[2], controls[3], controls[4] = screen.listingPriceControl, screen.listingFeeControl,
+    screen.listingHouseCutControl, screen.listingProfitControl
   for _, name in ipairs(ROWS) do
     local row, text = made[name], texts[name]
     row.control:SetHidden(text[1] == nil)
     if text[1] then
       row.left:SetText(text[1])
       row.right:SetText(text[2])
-      row.control:ClearAnchors()
-      row.control:SetAnchor(TOP, above, TOP, 0, ROW_PITCH)
-      above = row.control
+      names[#names + 1], controls[#controls + 1] = name, row.control
     end
+  end
+  ListingLayout.Under(screen, controls, #GAME_ROWS + 1)
+end
+
+-- The log's line of the page as the game laid it out, once a listing, a frame after its rows are first shown.
+local function MeasurePage()
+  measure = nil
+  local screen = Screen()
+  if screen and made and Showing() then
+    Log.Add("sell", "%s", ListingLayout.Page(screen, names, controls))
   end
 end
 
--- The game's Listing Fee and House Cut as costs, its Profit as a gain; a price the game refuses keeps its own.
+-- The game's Listing Fee and House Cut as red costs, its Profit as every profit is coloured (Colours.Signed); a
+-- price the game refuses keeps its own.
 local function Sign(screen)
   if screen.validPrice == false or type(screen.listingFee) ~= "number" then
     return
   end
-  local function Signed(label, amount)
-    local text = Text.SignedGold(amount)
-    label:SetText(amount < 0 and Paint(RED, text) or amount > 0 and Paint(GOLD, text) or text)
+  local function Cost(label, amount)
+    local text = Text.SignedGold(-amount)
+    label:SetText(amount > 0 and Paint(RED, text) or text)
   end
-  Signed(screen.listingFeeAmountLabel, -screen.listingFee)
-  Signed(screen.listingHouseCutAmountLabel, -(screen.tradingHouseCut or 0))
-  Signed(screen.listingProfitAmountLabel, screen.profit or 0)
+  Cost(screen.listingFeeAmountLabel, screen.listingFee)
+  Cost(screen.listingHouseCutAmountLabel, screen.tradingHouseCut or 0)
+  screen.listingProfitAmountLabel:SetText(Colours.Signed(Text.SignedGold(screen.profit or 0)))
 end
 
 local function Begin(selectedData, bag, index)
   local screen = Screen()
-  current.item = nil
+  current.item, current.paidEach, current.measured, current.dialed = nil, nil, false, false
   if not screen then
     return
   end
@@ -229,6 +297,7 @@ local function Begin(selectedData, bag, index)
     local F = Figures.Of(item, Clock.Seconds())
     local level, quality = Figures.Kind(kind)
     Figures.Sell(stack, level, quality)
+    QuickSource(F)
     current.item, current.stack, current.level, current.quality = item, stack, level, quality
     current.fair, current.quick, current.priced = F.sellFairTotal, F.sellQuickTotal, F.price > 0
     current.base = F.sellFair > 0 and F.sellFair or F.sellQuick
@@ -239,8 +308,13 @@ local function Begin(selectedData, bag, index)
     current.mode = Choices.Get("sell", "quick", false) and "quick" or "fair"
     current.start = current[current.mode]
     current.began, current.replaced = Clock.Ms(), false
-    Log.Add("sell", "a listing of %s x%s begins at %s (%s; the game's price %s)", Items.Name(item), Text.Whole(stack),
-      Text.Whole(current.start), current.start > 0 and MODES[current.mode] or "no start", Text.Whole(screen.listingPrice or 0))
+    local units, total = Journal.LastBought(item, kind)
+    current.paidEach = units and total / units or nil
+    local mode = current.start <= 0 and "no start" or current.mode == "quick" and (MODES.quick .. ", " .. SourceWords(false))
+      or MODES[current.mode]
+    Log.Add("sell", "a listing of %s x%s begins at %s (%s; the game's price %s; %s)", Items.Name(item), Text.Whole(stack),
+      Text.Whole(current.start), mode, Text.Whole(screen.listingPrice or 0),
+      units and ("bought " .. Text.Whole(units) .. " for " .. Text.Whole(total)) or "never bought")
   end
   if item and current.start > 0 then
     Apply(screen, current.start)
@@ -263,6 +337,10 @@ local function Price(screen, price, preview)
   end
   Sign(screen)
   Rows(screen, price)
+  if made and not current.measured and not preview and Showing() then
+    current.measured = true
+    measure = Events.Later("sell: the page measured", 0, MeasurePage)
+  end
 end
 
 local function ToOther()
@@ -356,10 +434,28 @@ local function Append(screen)
     Text.Whole(#buttons - skipped), Text.Whole(#buttons))
 end
 
+-- The rows under the price stand under the dial's frame while it is open; the log's line of the dial a frame
+-- after it first opens on a listing.
 local function Room(screen, typing)
-  if made then
-    screen.listingFeeControl:ClearAnchors()
-    screen.listingFeeControl:SetAnchor(TOP, screen.listingPriceControl, TOP, 0, ROW_PITCH + (typing and TYPING_ROOM or 0))
+  if not made then
+    return
+  end
+  ListingLayout.Dial(screen, typing)
+  if typing and not current.dialed then
+    current.dialed = true
+    Events.Later("sell: the dial measured", 0, function()
+      if screen.settingPrice then
+        Log.Add("sell", "%s", ListingLayout.DialText(screen))
+      end
+    end)
+  end
+end
+
+local function Hide()
+  current.item = nil
+  if measure then
+    measure()
+    measure = nil
   end
 end
 
@@ -373,7 +469,7 @@ Signal.On(Loop.LOADED, function()
   Events.Hook(class, "InitializeKeybindStripDescriptors", "sell: the screen's buttons", Append)
   Events.Hook(class, "FocusPriceSelector", "sell: a price typed", function(screen) Room(screen, true) end)
   Events.Hook(class, "UnfocusPriceSelector", "sell: a price taken", function(screen) Room(screen, false) end)
-  Events.Hook(class, "Hiding", "sell: the screen hides", function() current.item = nil end)
+  Events.Hook(class, "Hiding", "sell: the screen hides", Hide)
   local screen = Screen()
   if screen and screen.isInitialized then
     Append(screen)

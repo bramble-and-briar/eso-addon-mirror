@@ -1,8 +1,8 @@
 ## Title: |cFF9900Safe Whispers|r
 ## Description: Add-on to change a users status to online when they send a whisper if offline, also notifies the user of the change!
 ## Author: |c33cc33@Ellimist_Entreri|r
-## Version: 0.0.5
-## APIVersion: 100035
+## Version: 0.0.6
+## APIVersion: 101051 101052
 ## SavedVariables: SafeWhispersSavedVars
 ## DependsOn: LibAddonMenu-2.0
 

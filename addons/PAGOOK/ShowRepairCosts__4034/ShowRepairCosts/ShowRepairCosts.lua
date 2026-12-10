@@ -14,13 +14,15 @@ local window = WINDOW_MANAGER:CreateTopLevelWindow("ShowRepairCostsWindow")
 	ShowRepairCostsWindow:SetDimensions(230, 70)
 	ShowRepairCostsWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 40, 30)
 	ShowRepairCostsWindow:SetMouseEnabled(true)
-
+	ShowRepairCostsWindow:SetMovable(true)
+	
 -- Label-Einstellungen
 local Label = WINDOW_MANAGER:CreateControl("Label", ShowRepairCostsWindow, CT_LABEL)
 	Label:SetAnchor(TOPLEFT, ShowRepairCostsWindow, TOPLEFT, 40, 30)
 	Label:SetFont("ZoFontChat")
 	Label:SetInheritAlpha(true)
 	Label:SetMovable(false)
+	Label:SetMouseEnabled(true)
 	Label.isToggled = true
 	Label:SetHidden(false)
 
@@ -40,19 +42,21 @@ function AutomaticRepairOnOff()
     end
 end
 
--- Label verschieben (linke Maustaste)
+Label:SetHandler("OnMouseDown", function(self, button)
+	if button == MOUSE_BUTTON_INDEX_LEFT then
+		ShowRepairCostsWindow:StartMoving()
+	end
+end)
+
 Label:SetHandler("OnMouseUp", function(self, button)
-    if button == MOUSE_BUTTON_INDEX_LEFT then
-		Label:SetMovable(true)
+	if button == MOUSE_BUTTON_INDEX_LEFT then
+		return
 	end
 
-		if button == MOUSE_BUTTON_INDEX_RIGHT then
-			AutomaticRepairOnOff()
-			Label:SetMovable(false)
-		end
+	if button == MOUSE_BUTTON_INDEX_RIGHT then
+		AutomaticRepairOnOff()
+	end
 end)
-Label:SetMovable(false)
-Label:SetMouseEnabled(true)
 
 -- Spieler loggt sich ins Spiel ein
 local function PlayerEinloggen()

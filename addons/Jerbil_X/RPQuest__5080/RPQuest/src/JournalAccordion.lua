@@ -12,10 +12,11 @@ local JournalAccordion = Addon.JournalAccordion
 local PANEL_NAME = Addon.JournalWidgets.PANEL_NAME
 local ROW_HEIGHT = 28
 local ROW_STEP = 30
-local LIST_WIDTH = 320
-local QUEST_SECTIONS = { "missions", "pending", "preparing", "sent", "completed" }
+local LIST_WIDTH = 308
+local QUEST_SECTIONS = { "showcase", "missions", "pending", "preparing", "sent", "completed" }
 
 local SECTION_DEFINITIONS = {
+    { key = "showcase", localeKey = "SECTION_SHOWCASE_QUESTS", isCompleted = false, alwaysVisible = true },
     { key = "missions", localeKey = "SECTION_ACTIVE_QUESTS", isCompleted = false, alwaysVisible = true },
     { key = "pending", localeKey = "SECTION_PENDING_QUESTS", isCompleted = false },
     { key = "preparing", localeKey = "SECTION_PREPARED_QUESTS", isCompleted = false },

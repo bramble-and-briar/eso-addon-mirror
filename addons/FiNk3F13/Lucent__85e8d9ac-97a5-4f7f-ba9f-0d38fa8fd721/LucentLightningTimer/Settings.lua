@@ -13,9 +13,10 @@ end
 function S.New(callbacks)
     local self = setmetatable({callbacks = callbacks}, S)
     self.data = ZO_SavedVars:NewAccountWide(NAME .. "SavedVariables", 1, nil,
-        {enabled = true, size = 100})
+        {enabled = true, size = 100, luster = true})
     self.data.enabled = self.data.enabled ~= false
     self.data.size = S.NormalizeSize(self.data.size)
+    self.data.luster = self.data.luster ~= false
     callbacks.size(self.data.size)
     local lib = LibHarvensAddonSettings
     self.panel = lib:AddAddon("Lucent Lightning Timer", {allowDefaults = true, allowRefresh = true})
@@ -26,12 +27,12 @@ function S.New(callbacks)
     self.panel:AddSettings({
         {
             type = lib.ST_LABEL,
-            label = "FiNk3--F13-- | Xoryns Blitz: Tragezeit ab 0, Warnung ab 12 Sekunden.",
+            label = "FiNk3--F13-- | Xoryn: Tragezeit. Zwillingsbosse: Lusterbeam-Restzeit.",
         },
         {
             type = lib.ST_CHECKBOX,
             label = "Anzeige aktivieren",
-            tooltip = "Kreis mit Tragezeit über dem aktuellen Blitz-Träger ein- oder ausschalten.",
+            tooltip = "Alle Kopf-Anzeigen dieses Add-ons ein- oder ausschalten.",
             default = true,
             getFunction = function() return self.data.enabled end,
             setFunction = function(value) self:SetEnabled(value) end,
@@ -62,6 +63,24 @@ function S.New(callbacks)
             tooltip = "Anzeige einschalten und Größe auf 100 Prozent setzen.",
             clickHandler = function() self:Reset() end,
         },
+        {
+            type = lib.ST_CHECKBOX,
+            label = "Zwillingsbosse: Lusterbeam anzeigen",
+            tooltip = "Gelber/roter Ring mit verbleibender Wirkungszeit über den Spielern, deren Fläche den Schutz der Adds entfernen kann.",
+            default = true,
+            getFunction = function() return self.data.luster end,
+            setFunction = function(value) self:SetLuster(value) end,
+        },
+        {
+            type = lib.ST_BUTTON,
+            label = "Lusterbeam-Vorschau starten",
+            buttonText = "Starten",
+            tooltip = "15 Sekunden Vorschau der Restzeit-Anzeige in der Zitadelle, ohne laufende Mechanik.",
+            disable = function() return not self.data.enabled or not self.data.luster end,
+            clickHandler = function()
+                if self.callbacks.lusterPreview() then SCENE_MANAGER:ShowBaseScene() end
+            end,
+        },
     })
     return self
 end
@@ -85,6 +104,13 @@ end
 function S:Reset()
     self:SetSize(100)
     self:SetEnabled(true)
+    self:SetLuster(true)
+end
+
+function S:SetLuster(value)
+    self.data.luster = value == true
+    if self.callbacks.luster then self.callbacks.luster(self.data.luster) end
+    self:Refresh()
 end
 
 function S:Open()

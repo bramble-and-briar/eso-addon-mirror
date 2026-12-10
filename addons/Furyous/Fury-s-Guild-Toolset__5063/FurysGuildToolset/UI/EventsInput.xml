@@ -30,10 +30,12 @@
                         <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditMultiLineForBackdrop" />
                     </Controls>
                 </Backdrop>
-                <!-- One-line box for Set account (1.22.0): suggestions drop down under it as you type. -->
+                <!-- One-line box for Set account (1.22.0): suggestions drop down under it as you type.
+                     2026.12.09.07: sits just above the buttons, not under the hint, so a hint that wraps
+                     to more lines can't run into it; Events:FitInput makes the window tall enough. -->
                 <Backdrop name="$(parent)Line" inherits="ZO_SingleLineEditBackdrop_Keyboard" hidden="true">
-                    <Anchor point="TOPLEFT" relativeTo="$(parent)Hint" relativePoint="BOTTOMLEFT" offsetY="10" />
-                    <Anchor point="RIGHT" offsetX="-16" />
+                    <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-54" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-54" />
                     <Controls>
                         <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditForBackdrop" defaultText="@account">
                             <OnEnter>FurysGuildToolset.Events:SubmitInput()</OnEnter>

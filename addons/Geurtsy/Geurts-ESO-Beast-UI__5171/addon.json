@@ -18,7 +18,7 @@
     "GeurtsWoodlandHUD"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5171/",
-  "fingerprint": "aad54ed2aa7ea3357fc2b5f8ef16adeaded01dd72123e0f9b1d40e9dd52ffa01",
+  "fingerprint": "c9c98949c4b004752c71f99876d252c5fea99907d01f1dff2e2aca9400527a6c",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19176.png",
     "https://cdn-eso.mmoui.com/preview/pvw19167.png",
@@ -37,11 +37,11 @@
   "source_id": "5171",
   "source_url": "https://www.esoui.com/downloads/info5171-GeurtsESOBeastUI.html",
   "stats": {
-    "downloads": 20,
+    "downloads": 101,
     "favorites": 1,
-    "monthly_downloads": 10
+    "monthly_downloads": 81
   },
   "title": "Geurts ESO Beast UI",
-  "updated_at": 1796686296000,
-  "version": "1.0.248"
+  "updated_at": 1796898040000,
+  "version": "1.0.276"
 }

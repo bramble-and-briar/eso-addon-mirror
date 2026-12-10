@@ -1,48 +1,34 @@
 RPQuest - Custom Roleplay Quests for The Elder Scrolls Online
 ==============================================================
 
-Manual Installation:
-1. Extract the contents of RPQuest.zip.
-2. Copy the "RPQuest" folder into your ESO AddOns directory:
-   - Windows: %USERPROFILE%\Documents\Elder Scrolls Online\live\AddOns\
-   - macOS:   ~/Documents/Elder Scrolls Online/live/AddOns/
-3. Verify the path looks like:
-   ...\AddOns\RPQuest\RPQuest.txt
-4. Launch ESO, open Add-Ons at the character select screen, and enable RPQuest.
+A native, zero-dependency add-on for The Elder Scrolls Online that lets you
+create, play, complete, and share custom Roleplay quests inside ESO's native UI.
 
-Quick Start:
-1. Create a Quest: Open the Quest Journal (J), switch to the RPQuests tab,
-   and click "+ New". Add a title and story, aim at NPCs with your capture
-   keybind (or add hidden discovery spots and NPC dialogues), and save or test
-   it locally with "Test Quest".
-2. Send to a Player: Enter the recipient's @AccountName in the editor and
-   click "Send Quest" to mail it directly in-game (same megaserver and client
-   language required).
-3. Play & Auto-Report: The recipient accepts or rejects the quest from
-   Pending. Tracking, alerts, and optional map markers run automatically, and
-   results mail back to the Quest Master on completion or failure.
+Overview & Manuals:
+- Journal & Roles: Native RPQuests tab in Quest Journal (J) with 6 sections
+  (Showcase, Quests, Pending, Preparing, Sent, Completed), Quest Master / Player
+  workflows, and 3-part Daggerfall Showcase (individual accept, reset, auto-open
+  parchment, and edit-copy warning):
+  https://github.com/JerbilX/RPQuests/blob/main/docs/manuals/journal-and-roles.md
+- Quest Creation: Reticle NPC/duel capture, location radii, and hidden
+  discovery points (with optional unlockable parchments):
+  https://github.com/JerbilX/RPQuests/blob/main/docs/manuals/quest-creation.md
+- Dialogues & Parchments: Native NPC dialogue injection, Vampire Feed,
+  unlockable parchments, and 11-style LORE_READER parchment viewer:
+  https://github.com/JerbilX/RPQuests/blob/main/docs/manuals/dialogues-and-parchments.md
+- Mail & Co-op: Automatic in-game mail, world profile sync, and 2-4 player co-op
+  (group or @Account sharing with first-encounter 60m tether & 15s timer):
+  https://github.com/JerbilX/RPQuests/blob/main/docs/manuals/mail-and-coop.md
+- Map, Stealth & Controls: Spoiler-free map layers, compass glow, Undetected
+  stealth, keybinds, and installation:
+  https://github.com/JerbilX/RPQuests/blob/main/docs/manuals/map-stealth-and-controls.md
 
-Key Features:
-- Native Quest Journal Integration (J): Dedicated RPQuests tab with Quests,
-  Pending, Preparing, Sent, and Completed sections.
-- NPC, Duel & Discovery Objectives: Capture NPCs or duel targets under your
-  reticle, or mark hidden exploration points with optional sequential order.
-- Native NPC Dialogue Injection: Bind custom dialogue lines, unlockable
-  parchment notes, and player responses to up to 4 ESO NPCs without altering
-  original options.
-- Parchment Reader & Custom Icons: Present quests as optional parchment notes
-  (11 native styles) in ESO's Lore Reader, require staying undetected, and tag
-  quests with Black Hand, Search, or Steal icons.
-- Spoiler-Free Map Areas & Compass Glow: Toggle per-quest search, location,
-  and discovery areas on the World Map, plus an amber compass border glow.
-- Automatic 1-to-1 In-Game Mail & Co-op Sharing: Mail quests and receive
-  accept/complete/fail/reject reports, with optional 2-4 player co-op sharing.
-- Built-in Tutorial Pack & Zero Dependencies: Includes a 3-part Daggerfall
-  tutorial, local Test Quest mode, account-wide persistence, and 7 languages.
-- Keybinds: Bind keys under Settings -> Controls -> RPQuest - Custom Quests.
-
-Supported Languages:
-- English (en), German (de), Spanish (es), French (fr), Japanese (jp), Russian (ru), Simplified Chinese (zh)
+Manual Installation & Requirements:
+1. Extract RPQuest.zip and copy the "RPQuest" folder into your ESO AddOns folder
+   (so ...\AddOns\RPQuest\RPQuest.txt is directly inside).
+2. Enable RPQuest in the Add-Ons menu. External Libraries: None (Zero-Dependency).
+3. Languages: English (en), German (de), Spanish (es), French (fr), Japanese (jp),
+   Russian (ru), Simplified Chinese (zh).
 
 AI Disclosure & Credits:
 - Author: JerbilX
@@ -50,6 +36,4 @@ AI Disclosure & Credits:
   code drafting, refactoring, localization, documentation, and unit tests. All
   design, in-game testing, and final reviews were directed and verified by the author.
 - Support: https://ko-fi.com/Q7W02BAKN7
-
-Full documentation: see README.md (English) or https://github.com/JerbilX/RPQuests
-License: GNU General Public License v3.0 (see LICENSE)
+- License: GNU General Public License v3.0 (see LICENSE)

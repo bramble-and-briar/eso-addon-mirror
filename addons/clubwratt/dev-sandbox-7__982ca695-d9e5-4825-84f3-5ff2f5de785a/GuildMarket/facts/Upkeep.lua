@@ -35,6 +35,7 @@
 local GM = GuildMarket
 local Clock = GM.Clock
 local Runs = GM.Runs
+local RunsMerge = GM.RunsMerge
 local Saved = GM.Saved
 local Listings = GM.Listings
 local Sales = GM.Sales
@@ -115,7 +116,7 @@ end
 
 local function Begin(store, now, sweep)
   Retain(store.name, now, sweep)
-  Runs.MergeBegin(store.runs, sweep)
+  RunsMerge.Begin(store.runs, sweep)
   merging = Runs.Merging(store.runs) and store or nil
   sweeping = sweep and merging ~= nil
 end
@@ -178,7 +179,7 @@ end
 -- there was anything to do.
 local function MergePiece(now, deadlineMs)
   if merging then
-    if Runs.MergeStep(merging.runs, deadlineMs) then
+    if RunsMerge.Step(merging.runs, deadlineMs) then
       if sweeping then
         state.stage = state.stage + 1
       end

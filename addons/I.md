@@ -68,7 +68,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Improved Worldmap Infopanel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/remosito/Improved-Worldmap-Infopanel__3580) | remosito | PC / Mac | 37.0 |
 | [ImprovedTitleizer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tomstock/ImprovedTitleizer__3542) | tomstock | PC / Mac | 1.16 |
 | [Improvised Healthbar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/XiiDraco/Improvised-Healthbar__1771) | XiiDraco | PC / Mac | 1.5 |
-| [In Combat Menu Block](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ellimist_Entreri/In-Combat-Menu-Block__2935) | Ellimist_Entreri | PC / Mac | 0.2.4 |
+| [In Combat Menu Block](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ellimist_Entreri/In-Combat-Menu-Block__2935) | Ellimist_Entreri | PC / Mac | 0.3.2 |
 | [In-Character - Role Play Addon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Skotharr-do/In-Character---Role-Play-Addon__2025) | Skotharr-do | PC / Mac | 1.1.3 |
 | [InCombat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Onigar/InCombat__2268) | Onigar | PC / Mac | 1.3.0 |
 | [Incombat wear helmet](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ek1/Incombat-wear-helmet__1687) | Ek1 | PC / Mac | 1047.251018 |
@@ -84,6 +84,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [insjunkyard update for ESO 1.4.3](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Klingo/insjunkyard-update-for-ESO-1.4.3__719) | Klingo | PC / Mac | 1.03 |
 | [Inspect Vestige](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LuckyRome13/Inspect-Vestige__4706) | LuckyRome13 | PC / Mac | 1.4.1 |
 | [Instance Leaver \[leave instance with one key bind\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VaalHazac/Instance-Leaver-leave-instance-with-one-key-bind__4867) | VaalHazac | PC / Mac | 0.2 |
+| [Instant Add-On Browser](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Instant-Add-On-Browser__40451140-7f6d-486b-8ea0-143c162e2fd2) | clubwratt | Console | — |
 | [Instant Swap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/delstrega/Instant-Swap__2987) | delstrega | PC / Mac | 1.2 |
 | [InstaQ](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Synkronist/InstaQ__5da20bd4-9950-42b8-aca8-deadd5817210) | Synkronist | Console | — |
 | [Interrupt Narc](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brossin13/Interrupt-Narc__fe232f99-8f31-4163-906d-48182e80a59d) | brossin13 | Console | — |

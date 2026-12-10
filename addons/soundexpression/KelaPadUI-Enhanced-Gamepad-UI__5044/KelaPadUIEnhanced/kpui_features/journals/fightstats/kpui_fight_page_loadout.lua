@@ -7,6 +7,8 @@
 -- skills, so it shows what is known, the class skill lines they share through
 -- LibGroupCombatStats and the gear sets their buffs point to.
 
+local KelaPadUI = KelaPadUI
+
 local UI = KelaPadUI.FightStats.UI
 local COLORS, DIM_STYLE = UI.COLORS, UI.DIM_STYLE
 local EnumText, Join, GetNameWithAccount = UI.EnumText, UI.Join, UI.GetNameWithAccount

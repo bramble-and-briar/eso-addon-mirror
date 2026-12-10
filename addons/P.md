@@ -60,7 +60,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [PermAlmalexia: Permanent Mementos](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mouton/PermAlmalexia-Permanent-Mementos__3578) | Mouton | PC / Mac | 1.2.1 |
 | [Permanent Experience Bar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/positron/Permanent-Experience-Bar__2080) | positron | PC / Mac | 1.1.0 |
 | [Permanent Memento](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/Permanent-Memento__2aa223e9-ba88-45f7-90d3-0a47002c720c) | APH0NlC | Console | — |
-| [Permanent Memento (PC & Console)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/Permanent-Memento-PC-Console__4116) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
+| [Permanent Memento (PC, Console, Gamepad)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/Permanent-Memento-PC-Console-Gamepad__4116) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
 | [Persona](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Persona__a3bda6e6-a854-4387-825a-dccb05d706d8) | SugaComa | Console | — |
 | [Personal Assistant + Companions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ayantir/Personal-Assistant-Companions__1296) | Ayantir | PC / Mac | 19 |
 | [Personal Dps Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shienar/Personal-Dps-Tracker__c9b85989-bab6-4000-a3fc-80ed49e25e87) | Shienar | Console | — |
@@ -187,7 +187,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Pit's Zenkosh Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Pit_Eso/Pit-s-Zenkosh-Tracker__4723) | Pit_Eso | PC / Mac | 1.0.0 |
 | [Pithka Localizer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/Pithka-Localizer__4258) | Soul_Hagans | PC / Mac | 4.0.4 |
 | [Pithka's Achievement Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/pithka/Pithka-s-Achievement-Tracker__2892) | pithka | PC / Mac | 9.17 |
-| [Pithka's Viewer Sync](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Pithka-s-Viewer-Sync__5154) | sshogrin | PC / Mac | 1.0.0 |
+| [Pithka's Viewer Sync](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Pithka-s-Viewer-Sync__5154) | sshogrin | PC / Mac | 1.0.1 |
 | [PL Patch for Arkadius' Trade Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Arkadius-Trade-Tools__3863) | EmiruTegryfon | PC / Mac | 2.0.0 |
 | [PL Patch for Dolgubon's Lazy Writ Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Dolgubon-s-Lazy-Writ-Crafter__1868) | EmiruTegryfon | PC / Mac | 36.23PL |
 | [PL Patch for Inventory Grid View](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Inventory-Grid-View__1892) | EmiruTegryfon | PC / Mac | 2.0.9.2.c |

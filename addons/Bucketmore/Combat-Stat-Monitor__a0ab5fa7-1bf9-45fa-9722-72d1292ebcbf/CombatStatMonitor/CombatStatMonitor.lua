@@ -1,17 +1,18 @@
--- CombatStatMonitor v1.0.0
+-- CombatStatMonitor v1.2.3
 -- 自分のステータス(ダメージ・防御・貫通・クリティカル等)を変化した時だけ更新して表示する軽量アドオン。
 -- 常時ループ(OnUpdate)は使わない。色変化の演出中だけ短い更新タイマーを動かし、終わると自動で止める。
 
 CombatStatMonitor = CombatStatMonitor or {}
 local SM = CombatStatMonitor
 SM.name = "CombatStatMonitor"
-SM.version = "1.0.0"
+SM.version = "1.2.3"
 
 local EM = EVENT_MANAGER
 local WM = WINDOW_MANAGER
 
-local CELL_W, CELL_H, GAP = 224, 62, 4
+local CELL_W, CELL_H = 106, 54   -- 枠線なし
 local FLASH_MS = 2000
+local REBASE_MS = 10000   -- 戦闘外でこの時間変化が無ければ、その値を基準にする
 local FLASH_TICK = "CombatStatMonitor_FlashTick"
 local PANEL_TITLE = "CombatStatMonitor"
 
@@ -26,25 +27,29 @@ local DEFAULTS = {
     layout = 1,    -- 1=2列(格子) 2=横一列 3=縦一列
     timing = 1,    -- 1=常時 2=戦闘中のみ 3=戦闘外は薄く
     flash = true,
+    colorMode = 1,   -- 1=基準との比較(上=緑/下=赤) 2=変化の時だけ2秒光らせる 3=色を変えない
+    showMit = true,  -- 防御の軽減率(%)
+    arrowStyle = 1,  -- 1=なし 2=▲▼ 3=↑↓ 4=+-
     scale = 100,
     opacity = 100,
     previewShow = true,
+    lang = 1,      -- 1=日本語 2=English
 }
 
 -- 表示順(2列のときは 左上=ダメージ 右上=防御 左下=クリ率 右下=貫通)
 local ITEMS = {
     { key = "damage",  show = "showDamage",  mode = "modeDamage", kind = "pair",
-      names = { "武器ダメージ", "魔法ダメージ" },
+      names = { { "武器ダメージ", "Weapon Damage" }, { "魔法ダメージ", "Spell Damage" } },
       stats = { "STAT_POWER", "STAT_SPELL_POWER" } },
     { key = "resist",  show = "showResist",  mode = "modeResist", kind = "pair",
-      names = { "物理防御", "魔法防御" },
+      names = { { "物理防御", "Phys. Resist." }, { "魔法防御", "Spell Resist." } },
       stats = { "STAT_PHYSICAL_RESIST", "STAT_SPELL_RESIST" } },
-    { key = "crit",    show = "showCrit",    kind = "crit",    name = "クリティカル率" },
+    { key = "crit",    show = "showCrit",    kind = "crit",    name = { "クリティカル率", "Critical Chance" } },
     { key = "pen",     show = "showPen",     mode = "modePen", kind = "pair",
-      names = { "物理貫通", "魔法貫通" },
+      names = { { "物理貫通", "Physical Penetration" }, { "魔法貫通", "Spell Penetration" } },
       stats = { "STAT_PHYSICAL_PENETRATION", "STAT_SPELL_PENETRATION" } },
-    { key = "critdmg", show = "showCritDmg", kind = "critdmg", name = "クリティカルダメージ" },
-    { key = "critres", show = "showCritRes", kind = "single",  name = "クリティカル耐性",
+    { key = "critdmg", show = "showCritDmg", kind = "critdmg", name = { "クリダメ", "Critical Damage" } },
+    { key = "critres", show = "showCritRes", kind = "single",  name = { "クリティカル耐性", "Critical Resistance" },
       stat = "STAT_CRITICAL_RESISTANCE" },
 }
 
@@ -54,6 +59,18 @@ local inCombat = false
 local previewOpen = false
 local flashRunning = false
 local refreshPending = false
+local rebaseToken = 0
+local ScheduleRebase
+SM.ready = false
+SM.sig = { lam = 0, get = 0, set = 0, btn = 0, scene = 0 }
+
+-- 表示言語(1=日本語 2=English)
+local function T(pair)
+    if type(pair) ~= "table" then return pair end
+    if sv and sv.lang == 2 then return pair[2] or pair[1] end
+    return pair[1]
+end
+SM.T = T
 
 ---------------------------------------------------------------------------
 -- 数値の取得
@@ -82,27 +99,28 @@ local function GetCritChance()
     return rating / 219.12, rating, "近似"
 end
 
--- クリティカルダメージ: 詳細ステータスAPIの定数名を初回に1度だけ探す(PS5未確認)
-local critDmg = { tried = false, enum = nil, name = nil }
+-- クリティカルダメージ: 詳細ステータスAPIの定数名を決め打ち候補から1度だけ探す(PS5未確認)
+-- 注意: _G 全体の総当たりは、触れてはいけない内部関数に触れてUIエラーになるため使わない
+local critDmg = { tried = false, enum = nil, name = nil, checked = {} }
+
+local CRIT_DMG_CANDIDATES = {
+    "ADVANCED_STAT_DISPLAY_TYPE_CRITICAL_DAMAGE",
+}
 
 local function ResolveCritDamage()
     critDmg.tried = true
+    critDmg.checked = {}
     if type(GetAdvancedStatValue) ~= "function" then return end
-    local candidates = {}
-    for k, v in pairs(_G) do
-        if type(k) == "string" and type(v) == "number"
-            and (k:find("^ADVANCED_STAT") or k:find("^STAT_"))
-            and k:find("CRIT") and k:find("DAMAGE") then
-            candidates[#candidates + 1] = { k, v }
-        end
-    end
-    table.sort(candidates, function(a, b) return a[1] < b[1] end)
-    for _, c in ipairs(candidates) do
-        local ok, a = pcall(GetAdvancedStatValue, c[2])
-        if ok and type(a) == "number" then
-            critDmg.enum = c[2]
-            critDmg.name = c[1]
-            return
+    for _, name in ipairs(CRIT_DMG_CANDIDATES) do
+        local v = rawget(_G, name)
+        if type(v) == "number" then
+            local ok, a = pcall(GetAdvancedStatValue, v)
+            critDmg.checked[#critDmg.checked + 1] = name .. (ok and type(a) == "number" and "=OK" or "=失敗")
+            if ok and type(a) == "number" then
+                critDmg.enum = v
+                critDmg.name = name
+                return
+            end
         end
     end
 end
@@ -110,10 +128,10 @@ end
 local function GetCritDamage()
     if not critDmg.tried then ResolveCritDamage() end
     if not critDmg.enum then return nil end
-    local ok, a, b = pcall(GetAdvancedStatValue, critDmg.enum)
-    if not ok or type(a) ~= "number" then return nil end
-    if type(b) == "number" and b > 0 and a == 0 then return b end
-    return a
+    -- 戻り値は (表示形式, 固定値, %の値)。%の値は3つ目
+    local ok, _, _, percent = pcall(GetAdvancedStatValue, critDmg.enum)
+    if not ok or type(percent) ~= "number" then return nil end
+    return percent
 end
 
 local function FormatNumber(v)
@@ -142,28 +160,65 @@ local function ComputeItem(item)
             idx = a and 1 or 2
         end
         local v = (idx == 1) and a or b
-        return v, item.names[idx], false
+        return v, T(item.names[idx]), false
     elseif item.kind == "crit" then
         local v = GetCritChance()
-        return v, item.name, true
+        return v, T(item.name), true
     elseif item.kind == "critdmg" then
-        return GetCritDamage(), item.name, true
+        return GetCritDamage(), T(item.name), true
     else
-        return GetStat(item.stat), item.name, false
+        return GetStat(item.stat), T(item.name), false
     end
 end
 
 ---------------------------------------------------------------------------
 -- 表示(コントロール)
 ---------------------------------------------------------------------------
-local function MakeLine(name, parent, w, h, a1, a2)
-    local t = WM:CreateControl(name, parent, CT_TEXTURE)
-    t:SetColor(1, 1, 1, 0.9)
-    t:SetAnchor(a1, parent, a1, 0, 0)
-    t:SetAnchor(a2, parent, a2, 0, 0)
-    if w then t:SetWidth(w) end
-    if h then t:SetHeight(h) end
-    return t
+local GAP = 2   -- 枠線は無し。枠どうしの小さな隙間だけ
+local LABEL_SCALE, VALUE_SCALE, ARROW_SCALE = 1, 1, 1
+-- 文字は大きさを直接指定し、枠に収まらない時だけその文字を小さくする
+local VALUE_SIZE, LABEL_SIZE = 38, 17
+local VALUE_FACE, LABEL_FACE = "$(GAMEPAD_BOLD_FONT)", "$(GAMEPAD_MEDIUM_FONT)"
+local function FontOf(face, size)
+    return string.format("%s|%d|soft-shadow-thick", face, size)
+end
+local function FitText(label, face, size, text, avail)
+    label:SetFont(FontOf(face, size))
+    label:SetText(text)
+    local w = label:GetTextWidth() or 0
+    if w > avail then
+        label:SetFont(FontOf(face, math.max(12, math.floor(size * avail / w))))
+    end
+end
+
+
+-- 左の列は左揃え、右の列は右揃え(下の別アドオンUIと同じ文字位置)
+local function AlignCell(c, right)
+    if c.right == right then return end
+    c.right = right
+    c.name:ClearAnchors()
+    c.value:ClearAnchors()
+    if right then
+        c.name:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+        c.value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+        c.name:SetAnchor(TOPRIGHT, c.ctl, TOPRIGHT, -6 / LABEL_SCALE, 1 / LABEL_SCALE)
+        c.value:SetAnchor(BOTTOMRIGHT, c.ctl, BOTTOMRIGHT, -6 / VALUE_SCALE, 3 / VALUE_SCALE)
+        if c.sub then
+            c.sub:ClearAnchors()
+            c.sub:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+            c.sub:SetAnchor(TOPLEFT, c.ctl, TOPLEFT, 6 / LABEL_SCALE, 1 / LABEL_SCALE)
+        end
+    else
+        c.name:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+        c.value:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
+        c.name:SetAnchor(TOPLEFT, c.ctl, TOPLEFT, 6 / LABEL_SCALE, 1 / LABEL_SCALE)
+        c.value:SetAnchor(BOTTOMLEFT, c.ctl, BOTTOMLEFT, 6 / VALUE_SCALE, 3 / VALUE_SCALE)
+        if c.sub then
+            c.sub:ClearAnchors()
+            c.sub:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+            c.sub:SetAnchor(TOPRIGHT, c.ctl, TOPRIGHT, -6 / LABEL_SCALE, 1 / LABEL_SCALE)
+        end
+    end
 end
 
 local function CreateCell(i)
@@ -176,23 +231,40 @@ local function CreateCell(i)
 
     c.bg = WM:CreateControl(n .. "BG", c.ctl, CT_TEXTURE)
     c.bg:SetAnchorFill(c.ctl)
-    c.bg:SetColor(0, 0, 0, 0.55)
+    c.bg:SetColor(0, 0, 0, 0.6)
 
-    MakeLine(n .. "T", c.ctl, nil, 2, TOPLEFT, TOPRIGHT)
-    MakeLine(n .. "B", c.ctl, nil, 2, BOTTOMLEFT, BOTTOMRIGHT)
-    MakeLine(n .. "L", c.ctl, 2, nil, TOPLEFT, BOTTOMLEFT)
-    MakeLine(n .. "R", c.ctl, 2, nil, TOPRIGHT, BOTTOMRIGHT)
-
+    -- 文字は既存フォントを縮小して使う(フォント名の有無に左右されない)
     c.name = WM:CreateControl(n .. "Name", c.ctl, CT_LABEL)
-    c.name:SetFont("ZoFontGamepad18")
-    c.name:SetColor(0.85, 0.85, 0.85, 1)
-    c.name:SetAnchor(TOPLEFT, c.ctl, TOPLEFT, 8, 4)
+    c.name:SetFont(FontOf(LABEL_FACE, LABEL_SIZE))
+    c.name:SetScale(LABEL_SCALE)
+    c.name:SetColor(0.9, 0.9, 0.9, 1)
+    if _G.TEXT_WRAP_MODE_ELLIPSIS then c.name:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS) end
+    c.name:SetMaxLineCount(1)
 
     c.value = WM:CreateControl(n .. "Value", c.ctl, CT_LABEL)
-    c.value:SetFont("ZoFontGamepad34")
+    c.value:SetFont(FontOf(VALUE_FACE, VALUE_SIZE))
+    c.value:SetScale(VALUE_SCALE)
     c.value:SetColor(1, 1, 1, 1)
-    c.value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-    c.value:SetAnchor(BOTTOMRIGHT, c.ctl, BOTTOMRIGHT, -8, -2)
+
+    -- 数字の横の矢印(設定でON)
+    c.arrow = WM:CreateControl(n .. "Arrow", c.ctl, CT_LABEL)
+    c.arrow:SetFont(FontOf(LABEL_FACE, 15))
+    c.arrow:SetScale(ARROW_SCALE)
+    c.arrow:SetHidden(true)
+
+    -- 防御の軽減率(%): 防御の枠だけで使う
+    c.sub = WM:CreateControl(n .. "Sub", c.ctl, CT_LABEL)
+    c.sub:SetFont(FontOf(LABEL_FACE, 14))
+    c.sub:SetScale(LABEL_SCALE)
+    c.sub:SetColor(0.55, 0.9, 1, 1)
+    c.sub:SetHidden(true)
+
+    c.base = {}
+    c.baseKey = nil
+    c.state = 0
+
+    c.right = nil
+    AlignCell(c, false)
 
     c.visible = false
     c.last = nil
@@ -236,12 +308,20 @@ local function ApplyPosition()
     ui.root:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, sv.posX, sv.posY)
 end
 
+local function CritDmgAvailable()
+    if not critDmg.tried then ResolveCritDamage() end
+    return critDmg.enum ~= nil
+end
+
 local function Relayout()
     if not ui then return end
     local n = 0
     for i, item in ipairs(ITEMS) do
         local c = ui.cells[i]
-        if sv[item.show] then
+        local want = sv[item.show]
+        -- クリティカルダメージが取得できない環境では、空の枠を出さない
+        if want and item.kind == "critdmg" and not CritDmgAvailable() then want = false end
+        if want then
             n = n + 1
             local col, row
             if sv.layout == 2 then
@@ -253,6 +333,7 @@ local function Relayout()
             end
             c.ctl:ClearAnchors()
             c.ctl:SetAnchor(TOPLEFT, ui.holder, TOPLEFT, col * (CELL_W + GAP), row * (CELL_H + GAP))
+            AlignCell(c, sv.layout == 1 and col == 1)
             c.ctl:SetHidden(false)
             c.visible = true
         else
@@ -260,6 +341,7 @@ local function Relayout()
             c.visible = false
             c.last = nil
             c.label = nil
+            c.state = 0
         end
     end
     ui.count = n
@@ -313,35 +395,148 @@ local function StartFlashTick()
     EM:RegisterForUpdate(FLASH_TICK, 100, FlashTick)
 end
 
+local ARROWS = { nil, { "▲", "▼" }, { "↑", "↓" }, { "+", "-" } }
+local GREEN = { 0.35, 1, 0.4 }
+local RED = { 1, 0.3, 0.3 }
+
+local function CurrentBar()
+    if type(GetActiveWeaponPairInfo) == "function" then
+        local ok, pair = pcall(GetActiveWeaponPairInfo)
+        if ok and type(pair) == "number" then return pair end
+    end
+    return 1
+end
+
+-- 基準値(表/裏バー別)と比べて 1=上 / -1=下 / 0=同じ
+local function Judge(c, v, isPercent)
+    local base = c.base[c.baseKey]
+    if base == nil then
+        c.base[c.baseKey] = v
+        return 0
+    end
+    local eps = isPercent and 0.05 or 0.5
+    if v > base + eps then return 1 end
+    if v < base - eps then return -1 end
+    return 0
+end
+
+local function ApplyState(c)
+    local col = (c.state == 1) and GREEN or ((c.state == -1) and RED or nil)
+    if col then
+        c.value:SetColor(col[1], col[2], col[3], 1)
+    else
+        c.value:SetColor(1, 1, 1, 1)
+    end
+    local set = ARROWS[sv.arrowStyle or 1]
+    if set and col then
+        c.arrow:SetText(c.state == 1 and set[1] or set[2])
+        c.arrow:SetColor(col[1], col[2], col[3], 1)
+        c.arrow:SetHidden(false)
+    else
+        c.arrow:SetHidden(true)
+    end
+end
+
+local function ResetStates()
+    if not ui then return end
+    for i = 1, #ITEMS do
+        local c = ui.cells[i]
+        c.state = 0
+        c.flashUntil = 0
+        ApplyState(c)
+    end
+end
+
+-- 数字の右(右揃えの枠では左)に矢印を置く
+local function PositionArrow(c)
+    if c.arrow:IsHidden() then return end
+    local w = (c.value:GetTextWidth() or 0) * VALUE_SCALE
+    local off = (6 + w + 3) / ARROW_SCALE
+    c.arrow:ClearAnchors()
+    if c.right then
+        c.arrow:SetAnchor(BOTTOMRIGHT, c.ctl, BOTTOMRIGHT, -off, -4 / ARROW_SCALE)
+    else
+        c.arrow:SetAnchor(BOTTOMLEFT, c.ctl, BOTTOMLEFT, off, -4 / ARROW_SCALE)
+    end
+end
+
 local function Refresh()
     if not ui or not sv.enabled then return end
+    local mode = sv.colorMode or 1
+    local bar = CurrentBar()
+    local changed = false
     for i, item in ipairs(ITEMS) do
         local c = ui.cells[i]
         if c.visible then
             local v, label, isPercent = ComputeItem(item)
             if c.label ~= label then
                 c.label = label
-                c.name:SetText(label)
+                FitText(c.name, LABEL_FACE, LABEL_SIZE, label,
+                    CELL_W - 12 - (item.key == "resist" and 30 or 0))
                 c.last = nil
             end
             if v == nil then
-                c.value:SetText("--")
+                FitText(c.value, VALUE_FACE, VALUE_SIZE, "--", CELL_W - 12)
                 c.last = nil
+                if c.state ~= 0 then
+                    c.state = 0
+                    ApplyState(c)
+                end
+                c.sub:SetHidden(true)
             else
-                if sv.flash and c.last and v ~= c.last then
+                c.baseKey = bar .. "|" .. label
+                if mode == 1 then
+                    local st = Judge(c, v, isPercent)
+                    if st ~= c.state then
+                        c.state = st
+                        ApplyState(c)
+                    end
+                elseif mode == 2 and c.last and v ~= c.last then
                     if v > c.last then
-                        c.value:SetColor(0.35, 1, 0.4, 1)
+                        c.value:SetColor(GREEN[1], GREEN[2], GREEN[3], 1)
                     else
-                        c.value:SetColor(1, 0.3, 0.3, 1)
+                        c.value:SetColor(RED[1], RED[2], RED[3], 1)
                     end
                     c.flashUntil = GetGameTimeMilliseconds() + FLASH_MS
                     StartFlashTick()
                 end
+                if c.last ~= v then changed = true end
                 c.last = v
-                c.value:SetText(isPercent and FormatPercent(v) or FormatNumber(v))
+                FitText(c.value, VALUE_FACE, VALUE_SIZE, isPercent and FormatPercent(v) or FormatNumber(v),
+                    CELL_W - 12 - ((sv.arrowStyle or 1) > 1 and 14 or 0))
+                if c.state ~= 0 then PositionArrow(c) end
+                if item.key == "resist" then
+                    if sv.showMit ~= false then
+                        local pct = v / 660
+                        if pct > 50 then pct = 50 end
+                        if pct < 0 then pct = 0 end
+                        c.sub:SetText(string.format("%.0f%%", pct))
+                        c.sub:SetHidden(false)
+                    else
+                        c.sub:SetHidden(true)
+                    end
+                end
             end
         end
     end
+    if changed and mode == 1 and not inCombat then ScheduleRebase() end
+end
+
+-- 戦闘外で一定時間変化が無ければ、その時の値を「基準」にする(緑/赤の判定の元)
+ScheduleRebase = function()
+    rebaseToken = rebaseToken + 1
+    local token = rebaseToken
+    zo_callLater(function()
+        if token ~= rebaseToken or inCombat or not ui or not sv then return end
+        if (sv.colorMode or 1) ~= 1 then return end
+        for i = 1, #ITEMS do
+            local c = ui.cells[i]
+            if c.visible and c.last ~= nil and c.baseKey then
+                c.base[c.baseKey] = c.last
+            end
+        end
+        Refresh()
+    end, REBASE_MS)
 end
 
 -- 短時間に連続するイベントは1回にまとめる
@@ -362,6 +557,36 @@ local function SetPreview(on)
     UpdateRootVisibility()
     ApplyAlpha()
     if on then Refresh() end
+    if SM.LogSetPreview then SM.LogSetPreview(on) end
+end
+
+local function InHudScene()
+    if HUD_SCENE and HUD_SCENE.IsShowing and HUD_SCENE:IsShowing() then return true end
+    if HUD_UI_SCENE and HUD_UI_SCENE.IsShowing and HUD_UI_SCENE:IsShowing() then return true end
+    return false
+end
+
+-- 設定画面が開いた合図(どれか1つでも来れば実HUDを出す)。HUDに戻ったら消す
+function SM.PreviewSignal(kind)
+    SM.sig[kind] = (SM.sig[kind] or 0) + 1
+    if previewOpen then return end
+    if kind == "get" and (not SM.ready or InHudScene()) then return end
+    SetPreview(true)
+end
+
+local function HookSceneClose()
+    local function hook(scene)
+        if scene and scene.RegisterCallback then
+            scene:RegisterCallback("StateChange", function(_, newState)
+                if newState == SCENE_SHOWN and previewOpen then
+                    SM.sig.scene = SM.sig.scene + 1
+                    SetPreview(false)
+                end
+            end)
+        end
+    end
+    hook(HUD_SCENE)
+    hook(HUD_UI_SCENE)
 end
 
 local function PanelIsOurs(panel)
@@ -391,12 +616,26 @@ local function PrintDiag()
     local pct, rating, src = GetCritChance()
     d("クリ率: レーティング=" .. tostring(rating) .. " -> " .. tostring(pct) .. "% (" .. tostring(src) .. ")  クリ耐性=" .. tostring(GetStat("STAT_CRITICAL_RESISTANCE")))
     if not critDmg.tried then ResolveCritDamage() end
+    d("クリダメ候補: 定数あり=" .. (#critDmg.checked > 0 and table.concat(critDmg.checked, ",") or "なし"))
     if critDmg.enum then
-        local ok, a, b = pcall(GetAdvancedStatValue, critDmg.enum)
-        d("クリダメ: 定数=" .. tostring(critDmg.name) .. " 戻り値=" .. tostring(a) .. ", " .. tostring(b) .. (ok and "" or " (エラー)"))
+        local ok, a, b, c = pcall(GetAdvancedStatValue, critDmg.enum)
+        d("クリダメ: 定数=" .. tostring(critDmg.name) .. " 戻り値=" .. tostring(a) .. ", " .. tostring(b) .. ", " .. tostring(c) .. (ok and "" or " (エラー)"))
     else
         d("クリダメ: 取得できる定数が見つかりません(この項目は -- 表示になります)")
     end
+    if SM.LogDiag then SM.LogDiag() end
+    if ui then
+        for i, item in ipairs(ITEMS) do
+            local c = ui.cells[i]
+            if c.visible then
+                d("基準 " .. tostring(c.label) .. ": 今=" .. tostring(c.last)
+                    .. " 基準=" .. tostring(c.baseKey and c.base[c.baseKey]) .. " 判定=" .. tostring(c.state))
+            end
+        end
+    end
+    d("HUD表示の合図: LAMイベント=" .. SM.sig.lam .. " 値の読み取り=" .. SM.sig.get
+        .. " 値の変更=" .. SM.sig.set .. " ボタン=" .. SM.sig.btn .. " HUD復帰=" .. SM.sig.scene
+        .. " / 今のプレビュー=" .. (previewOpen and "ON" or "OFF"))
 end
 
 ---------------------------------------------------------------------------
@@ -409,6 +648,8 @@ local function IndexOf(list, s)
     return 1
 end
 
+SM.IndexOf = IndexOf
+
 local function BuildMenu()
     local LAM = _G.LibAddonMenu2
     if not LAM then return end
@@ -416,6 +657,9 @@ local function BuildMenu()
     local MODE_CHOICES = { "自動(高い方)", "物理(武器)", "魔法" }
     local LAYOUT_CHOICES = { "2列(格子)", "横一列", "縦一列" }
     local TIMING_CHOICES = { "常時表示", "戦闘中のみ表示", "戦闘外は薄く表示" }
+    local LANG_CHOICES = { "日本語", "English" }
+    local COLOR_CHOICES = { "基準との比較 (上=緑 / 下=赤)", "変化の時だけ2秒光らせる", "色を変えない" }
+    local ARROW_CHOICES = { "なし", "▲ ▼", "↑ ↓", "+ -" }
 
     local maxX = math.floor((GuiRoot:GetWidth() or 1920))
     local maxY = math.floor((GuiRoot:GetHeight() or 1080))
@@ -470,22 +714,60 @@ local function BuildMenu()
             setFunc = function(s) sv.layout = IndexOf(LAYOUT_CHOICES, s); Relayout(); Refresh() end,
         },
         {
+            type = "dropdown", name = "ラベルの表記 (日本語 / English)", choices = LANG_CHOICES,
+            tooltip = "枠の中の項目名を日本語か英語で表示します(戦闘ログ枠も同じ)",
+            getFunc = function() return LANG_CHOICES[sv.lang] or LANG_CHOICES[1] end,
+            setFunc = function(v)
+                sv.lang = IndexOf(LANG_CHOICES, v)
+                for _, c in ipairs(ui.cells) do c.label = nil end
+                Refresh()
+                if SM.LogApplyLang then SM.LogApplyLang() end
+            end,
+        },
+        {
             type = "dropdown", name = "表示するタイミング", choices = TIMING_CHOICES,
             getFunc = function() return TIMING_CHOICES[sv.timing] or TIMING_CHOICES[1] end,
             setFunc = function(s) sv.timing = IndexOf(TIMING_CHOICES, s); ApplyAlpha() end,
         },
         {
-            type = "checkbox", name = "増減で色を変える (上昇=緑 / 下降=赤)",
-            getFunc = function() return sv.flash end,
-            setFunc = function(v) sv.flash = v end,
+            type = "dropdown", name = "バフ / デバフの色", choices = COLOR_CHOICES,
+            tooltip = "基準は、戦闘外で10秒変化が無かった時の数字(表/裏バー別)です。基準より上=緑、下=赤",
+            getFunc = function() return COLOR_CHOICES[sv.colorMode] or COLOR_CHOICES[1] end,
+            setFunc = function(v)
+                sv.colorMode = IndexOf(COLOR_CHOICES, v)
+                ResetStates()
+                Refresh()
+            end,
         },
         {
-            type = "slider", name = "横位置 (X)", min = 0, max = maxX, step = 1,
+            type = "dropdown", name = "数字の横の矢印", choices = ARROW_CHOICES,
+            tooltip = "色と同じく、基準より上/下の時だけ数字の横に出ます。記号が表示されない時は別の記号にしてください",
+            getFunc = function() return ARROW_CHOICES[sv.arrowStyle] or ARROW_CHOICES[1] end,
+            setFunc = function(v)
+                sv.arrowStyle = IndexOf(ARROW_CHOICES, v)
+                for i = 1, #ITEMS do ApplyState(ui.cells[i]) end
+                Refresh()
+            end,
+        },
+        {
+            type = "checkbox", name = "防御の軽減率 (%) を表示",
+            tooltip = "防御 ÷ 660 (上限50%)。ゲーム内の値と合うかはPS5未確認",
+            getFunc = function() return sv.showMit ~= false end,
+            setFunc = function(v)
+                sv.showMit = v
+                for i, item in ipairs(ITEMS) do
+                    if item.key == "resist" then ui.cells[i].sub:SetHidden(not v) end
+                end
+                Refresh()
+            end,
+        },
+        {
+            type = "slider", name = "横位置 (X)", min = 0, max = maxX, step = 10,
             getFunc = function() return sv.posX end,
             setFunc = function(v) sv.posX = v; ApplyPosition() end,
         },
         {
-            type = "slider", name = "縦位置 (Y)", min = 0, max = maxY, step = 1,
+            type = "slider", name = "縦位置 (Y)", min = 0, max = maxY, step = 10,
             getFunc = function() return sv.posY end,
             setFunc = function(v) sv.posY = v; ApplyPosition() end,
         },
@@ -503,9 +785,17 @@ local function BuildMenu()
             type = "button", name = "設定中のHUD表示 切替",
             tooltip = "設定画面を開いている間だけ、実際のHUD表示を出す/隠す",
             func = function()
-                sv.previewShow = not sv.previewShow
+                SM.sig.btn = SM.sig.btn + 1
+                if not previewOpen then
+                    -- まだ出ていない時は、押すと必ず出す
+                    sv.previewShow = true
+                    SetPreview(true)
+                else
+                    sv.previewShow = not sv.previewShow
+                end
                 UpdateRootVisibility()
                 ApplyAlpha()
+                if SM.LogRefreshPreview then SM.LogRefreshPreview() end
                 d("[CombatStatMonitor] 設定中のHUD表示: " .. (sv.previewShow and "ON" or "OFF"))
             end,
         },
@@ -526,14 +816,46 @@ local function BuildMenu()
         },
     }
 
+    if SM.LogMenuOptions then
+        local at = #options - 1
+        for _, o in ipairs(SM.LogMenuOptions()) do
+            table.insert(options, at, o)
+            at = at + 1
+        end
+    end
+
+    -- 設定項目の「値を読む/変える」操作も、設定画面が開いている合図にする
+    for _, o in ipairs(options) do
+        if o.getFunc then
+            local g = o.getFunc
+            o.getFunc = function(...)
+                SM.PreviewSignal("get")
+                return g(...)
+            end
+        end
+        if o.setFunc then
+            local f = o.setFunc
+            o.setFunc = function(...)
+                SM.PreviewSignal("set")
+                return f(...)
+            end
+        end
+    end
+
     SM.panel = LAM:RegisterAddonPanel("CombatStatMonitorPanel", panelData)
     LAM:RegisterOptionControls("CombatStatMonitorPanel", options)
 
     CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(panel)
         if PanelIsOurs(panel) then
+            SM.sig.lam = SM.sig.lam + 1
             SetPreview(true)
             -- 設定画面側のシーン切替で隠された場合に備えて、少し後にもう一度出す
-            zo_callLater(function() if previewOpen then UpdateRootVisibility() end end, 300)
+            zo_callLater(function()
+                if previewOpen then
+                    UpdateRootVisibility()
+                    if SM.LogRefreshPreview then SM.LogRefreshPreview() end
+                end
+            end, 300)
         end
     end)
     CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
@@ -580,17 +902,21 @@ local function BuildUI()
 end
 
 local function OnPlayerActivated()
+    SM.ready = true
+    Relayout()
     if type(IsUnitInCombat) == "function" then
         inCombat = IsUnitInCombat("player") and true or false
     end
     UpdateRootVisibility()
     ApplyAlpha()
+    if not inCombat then ScheduleRebase() end
     RequestRefresh()
 end
 
 local function OnCombatState(_, inCombatNow)
     inCombat = inCombatNow and true or false
     ApplyAlpha()
+    if not inCombat then ScheduleRebase() end
     RequestRefresh()
 end
 
@@ -626,12 +952,17 @@ local function OnAddOnLoaded(_, addonName)
     if addonName ~= SM.name then return end
     EM:UnregisterForEvent(SM.name .. "_Loaded", EVENT_ADD_ON_LOADED)
 
+    if SM.LogDefaults then
+        for k, v in pairs(SM.LogDefaults) do DEFAULTS[k] = v end
+    end
     sv = ZO_SavedVars:NewAccountWide("CombatStatMonitor_SV", 1, nil, DEFAULTS)
     SM.sv = sv
     if sv.posX == nil or sv.posY == nil then SM.ResetPosition() end
 
     BuildUI()
+    if SM.LogInit then SM.LogInit() end
     BuildMenu()
+    HookSceneClose()
     RegisterEvents()
 end
 

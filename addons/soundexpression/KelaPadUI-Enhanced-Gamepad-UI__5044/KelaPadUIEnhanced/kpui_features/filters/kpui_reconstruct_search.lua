@@ -1,8 +1,13 @@
+local KelaPadUI = KelaPadUI
+
 -- Set-name search for the gamepad reconstruction and item-set collection books.
 -- Each book owns its query and uses its existing pieceFilters pipeline.
 local DIALOG_NAME = "KELA_RECONSTRUCT_SEARCH"
 local reconstructState = { text = "", needle = "" }
 local collectionsState = { text = "", needle = "" }
+-- The search state of each book, by the book object, for the one class hook below.
+local statesByBook = {}
+local pieceFilterHooked = false
 local dialogRegistered = false
 local retryRegistered = false
 local RETRY_EVENT_NAME = "KelaPadUI_GamepadFilters"
@@ -177,11 +182,18 @@ local function InitializeBook(state, screen, scene)
         dialogRegistered = true
     end
 
-    SecurePostHook(screen, "RefreshPieceFilters", function()
-        if state.needle ~= "" then
-            table.insert(screen.pieceFilters, function(piece) return MatchesSetName(state, piece) end)
-        end
-    end)
+    -- RefreshPieceFilters is defined once, on the class both books share (ZO_ItemSetsBook_Shared,
+    -- global in the base game), so it is hooked on the class, once, and picks the book's own state.
+    statesByBook[screen] = state
+    if not pieceFilterHooked then
+        pieceFilterHooked = true
+        SecurePostHook(ZO_ItemSetsBook_Shared, "RefreshPieceFilters", function(book)
+            local bookState = statesByBook[book]
+            if bookState and bookState.needle ~= "" then
+                table.insert(book.pieceFilters, function(piece) return MatchesSetName(bookState, piece) end)
+            end
+        end)
+    end
 
     local searchKeybind =
     {

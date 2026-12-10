@@ -4,6 +4,8 @@
 -- mitigation), the essential buffs and debuffs, how your damage splits, and
 -- damage, healing, healing received, synergies and damage taken by skill.
 
+local KelaPadUI = KelaPadUI
+
 local UI = KelaPadUI.FightStats.UI
 local STYLES, DIM_STYLE = UI.STYLES, UI.DIM_STYLE
 local FormatNumber, FormatPercent = UI.FormatNumber, UI.FormatPercent

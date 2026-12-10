@@ -169,6 +169,7 @@ BindDelegates(Addon.QuestExchange, {
     "RecordMailDelivery", "MarkPreparedQuestSent",
     "MarkCompletionReported", "MarkFailureReported",
     "RecordCoopPartners", "DetachCoopPartner", "MarkCoopCopyDetached",
+    "MarkCoopPartnerEncountered", "MarkCoopCopyEncountered",
     "SaveWorldProfile", "GetWorldProfile",
 })
 
@@ -179,6 +180,7 @@ BindDelegates(Addon.QuestRuntime, {
     "IsPlayerInsideTargetLocation", "IsPlayerInsideQuestArea",
     "FindPendingTarget", "RecordTargetEliminated",
     "HasPendingDiscoveries", "MarkDiscoveryTriggered", "MarkDialogueTriggered",
+    "GetDialogueSourceLocaleKey", "FindPendingVampireFeedDialogue",
     "RecordPlayerDetected", "FindDialogueForActiveQuest",
 })
 
@@ -282,14 +284,15 @@ function QuestRepository:DeleteQuest(questId)
                 self.savedVars.activeQuestId = nil
                 self:InvalidateActiveTargetCache()
                 for _, cand in ipairs(self.savedVars.quests) do
-                    if not cand.completed then
+                    if not cand.completed
+                        and not cand.failed
+                        and not cand.needsMigration
+                        and not self:IsPreparedQuest(cand)
+                        and not self:IsOfferedQuest(cand) then
                         self.savedVars.activeQuestId = cand.id
                         break
                     end
                 end
-            end
-            if q.isTutorial == true and Addon.TutorialQuest then
-                Addon.TutorialQuest:OnQuestResolved(self, q, q.resolution or "deleted")
             end
             self:NotifyListeners("QUEST_DELETED", q)
             return true

@@ -15,21 +15,34 @@
 --                                            game takes them off itself as the scene hides
 --   Scenes.Over(fragment)                    adds a fragment alone to the scene on show (a box over a screen);
 --                                            returns what takes it off
---   Scenes.Watch(name, label, fn)            fn(state) at each change of the game scene of that name, ahead of
+--   Scenes.Watch(name, label, fn [, after])  fn(state) at each change of the game scene of that name, ahead of
 --                                            the listeners the game adds later without a priority; returns what
---                                            stops it. nil where there is no such scene
+--                                            stops it. nil where there is no such scene. With `after`, behind
+--                                            every listener already there, the game's own and the first ones: so
+--                                            it hears a scene's hiding once those have done theirs
 --   Scenes.Current()                         the name of the scene on show; nil with none
+--   Scenes.Next()                            the name of the scene the manager shows next, during a change; nil
+--                                            with none
 --   Scenes.Showing(name)                     whether that scene is the one on show
+--
+-- What the player is doing, told to the scheduler (Work.Doing) as the game tells it: in combat from the game's
+-- EVENT_PLAYER_COMBAT_STATE; else moving in the world while a scene of WORLD is the one shown, at a menu while any
+-- other is (a menu, the add-on's own scene, a trader's). A sign only: the shares are the scheduler's.
 --
 -- Showing a scene (SCENE_MANAGER:Push and :Show) is ui/Shell.lua's alone. Every way out is the game's own
 -- Back (Input.BackLeaves). Clean-up belongs at "hiding": the manager tells its own listeners a scene's "hidden"
 -- only after the next scene began to show.
 local GM = GuildMarket
 local Guard = GM.Guard
+local Work = GM.Work
+local Events = GM.Events
 
 local Scenes = {}
 
 local FIRST = 1     -- the priority of a watcher: sorted ahead of every listener registered without one
+-- The game's scenes of the world itself (ingame/hud: the HUD, and the HUD with the cursor up).
+local WORLD = { hud = true, hudui = true }
+local inWorld, inCombat = true, false
 
 local function Hears(label, heard)
   return Guard.Wrap(label, function(_, state)
@@ -82,13 +95,13 @@ function Scenes.Over(fragment)
   end
 end
 
-function Scenes.Watch(name, label, fn)
+function Scenes.Watch(name, label, fn, after)
   local scene = SCENE_MANAGER:GetScene(name)
   if not scene then
     return nil
   end
   local hears = Hears(label, fn)
-  scene:RegisterCallback("StateChange", hears, nil, FIRST)
+  scene:RegisterCallback("StateChange", hears, nil, not after and FIRST or nil)
   return function()
     scene:UnregisterCallback("StateChange", hears)
   end
@@ -99,8 +112,29 @@ function Scenes.Current()
   return scene and scene:GetName() or nil
 end
 
+function Scenes.Next()
+  local scene = SCENE_MANAGER:GetNextScene()
+  return scene and scene:GetName() or nil
+end
+
 function Scenes.Showing(name)
   return SCENE_MANAGER:IsShowing(name)
 end
+
+local function Tell()
+  Work.Doing(inCombat and Work.COMBAT or inWorld and Work.WORLD or Work.MENU)
+end
+
+SCENE_MANAGER:RegisterCallback("SceneStateChanged", Guard.Wrap("what he does", function(scene, _, new)
+  if new == SCENE_SHOWN then
+    inWorld = WORLD[scene:GetName()] == true
+    Tell()
+  end
+end))
+
+Events.On(EVENT_PLAYER_COMBAT_STATE, "what he does", function(combat)
+  inCombat = combat == true
+  Tell()
+end)
 
 GM.Scenes = Scenes

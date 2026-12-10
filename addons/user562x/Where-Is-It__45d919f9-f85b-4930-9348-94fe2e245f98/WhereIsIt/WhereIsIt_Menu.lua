@@ -300,15 +300,26 @@ local ALLIANCE_ICONS = {
     [ALLIANCE_DAGGERFALL_COVENANT or 3] = "EsoUI/Art/Stats/allianceBadge_daggerfall.dds",
 }
 
-local function InlineIcon(path)
+local CLASS_HEX = {
+    [1]   = "E8742E",
+    [2]   = "9B6BFF",
+    [3]   = "D9383A",
+    [4]   = "4CAF50",
+    [5]   = "3FC1C9",
+    [6]   = "F2C94C",
+    [117] = "A4D65E",
+}
+
+local function ColoredIcon(path, hex)
     if type(path) ~= "string" or path == "" then return "" end
-    return zo_iconFormat(path, "100%", "100%")
+    if not hex or not zo_iconFormatInheritColor then return zo_iconFormat(path, "100%", "100%") end
+    return "|c" .. hex .. zo_iconFormatInheritColor(path, "100%", "100%") .. "|r"
 end
 
 local function ClassIcon(classId)
     local path = CLASS_ICONS[classId]
     if not path and ZO_GetGamepadClassIcon then path = ZO_GetGamepadClassIcon(classId) end
-    return InlineIcon(path)
+    return ColoredIcon(path, CLASS_HEX[classId])
 end
 
 local function CharacterInfo()
@@ -327,7 +338,7 @@ local function CharacterLabel(charName, data, info)
     local alliance = info and info.alliance or data.alliance
     local label = AllianceColored(charName, alliance)
     if not info then return label end
-    local icons = ClassIcon(info.classId) .. InlineIcon(ALLIANCE_ICONS[alliance])
+    local icons = ClassIcon(info.classId) .. ColoredIcon(ALLIANCE_ICONS[alliance], AllianceHex(alliance))
     if icons ~= "" then label = icons .. " " .. label end
     return label
 end

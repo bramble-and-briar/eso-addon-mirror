@@ -3,10 +3,14 @@ local PANEL_ID = "FurnishingPlanHunterOptions"
 local defaults = {
     crafterKey = nil,
     typeFilter = "ALL",
+    sourceFilter = "ALL",
+    routeFilter = "ALL",
     coverageAudit = false,
     uncoveredOnly = false,
     windowLeft = nil,
     windowTop = nil,
+    toggleLeft = nil,
+    toggleTop = nil,
 }
 
 local typeOrder = { "ALL", "BLUEPRINT", "DIAGRAM", "PATTERN", "FORMULA", "PRAXIS", "DESIGN", "SKETCH", "OTHER" }
@@ -20,6 +24,39 @@ local typeLabels = {
     DESIGN = "Design",
     SKETCH = "Sketch",
     OTHER = "Other",
+}
+
+local sourceFilterOrder = { "ALL", "VENDOR", "AREA", "EVENT", "ANTIQUITY", "DUNGEON", "OTHER", "UNVERIFIED" }
+local sourceFilterLabels = {
+    ALL = "All",
+    VENDOR = "Vendor",
+    AREA = "Areas",
+    EVENT = "Events",
+    ANTIQUITY = "Antiq.",
+    DUNGEON = "Dungeons",
+    OTHER = "Other",
+    UNVERIFIED = "No source",
+}
+local routeFilterOrder = { "ALL", "CONTAINER", "PICKPOCKET", "WORLD_BOSS", "DELVE_DAILY", "DUNGEON_DELVE", "MONSTER", "SPECIAL" }
+local routeFilterLabels = {
+    ALL = "All routes",
+    CONTAINER = "Containers",
+    PICKPOCKET = "Pickpocket",
+    WORLD_BOSS = "World Boss",
+    DELVE_DAILY = "Delve Daily",
+    DUNGEON_DELVE = "Dungeon/Delve",
+    MONSTER = "Monsters",
+    SPECIAL = "Other methods",
+}
+local sourceZoneNames = {
+    "auridon", "grahtwood", "greenshade", "malabal tor", "reaper's march",
+    "glenumbra", "stormhaven", "rivenspire", "alik'r desert", "bangkorai",
+    "stonefalls", "deshaan", "shadowfen", "eastmarch", "the rift", "coldharbour",
+    "craglorn", "wrothgar", "hew's bane", "gold coast", "vvardenfell", "clockwork city",
+    "summerset", "murkmire", "northern elsweyr", "southern elsweyr", "blackreach",
+    "western skyrim", "blackwood", "the reach", "markarth", "deadlands", "fargrave",
+    "high isle", "amenos", "galen", "telvanni peninsula", "apocrypha", "necrom",
+    "west weald", "solstice", "artaeum", "cyrodiil", "imperial city", "malabal tor",
 }
 
 local skillTypeToPlanType = {}
@@ -59,16 +96,19 @@ local uncoveredRowsByType = {}
 local uncoveredPlanRows = {}
 local totals = { known = 0, missing = 0, noData = 0, total = 0, covered = 0, uncovered = 0 }
 local window
+local toggleButtonWindow
 local statusLabel
 local infoLabel
 local refreshScrollRows
-local tabButtons = {}
 local auditButton
 local noSourceButton
+local typeDropdown
+local sourceDropdown
+local routeDropdown
 local scrollList
 local expandedPlanId
 local DETAIL_LINE_COUNT = 24
-local DETAIL_LINE_HEIGHT = 17
+local DETAIL_LINE_HEIGHT = 20
 
 local function wrapTextLines(text, maxLength)
     local lines = {}
@@ -333,6 +373,103 @@ local function sortRows(rows)
     end)
 end
 
+local function sourceGroupsForRow(row)
+    local groups = {}
+    if not row.source then
+        groups.UNVERIFIED = true
+        return groups
+    end
+
+    local function contains(text, terms)
+        for _, term in ipairs(terms) do
+            if string.find(text, term, 1, true) then return true end
+        end
+        return false
+    end
+    local anyRoute = false
+    for route in string.gmatch(row.source .. ";", "(.-);") do
+        route = string.lower(route)
+        anyRoute = true
+        local vendor = contains(route, { "rolis hlaalu", "faustina curio", "nalirsewen", "vendor", "merchant", "furnisher", "writ voucher", "folio", "document", "purchase", "buy from", "crowns" })
+        local event = contains(route, { "event", "festival", "reward coffer", "reward box", "undersea treasure", "writhing wall", "jester" })
+        local antiquity = contains(route, { "antiquit", "excavat" })
+        local dungeon = contains(route, { "dungeon", "delve", "world boss", "final boss", "trial", "moon hunter keep", "march of sacrifices" })
+        local area = contains(route, { "stolen", "pickpocket", "looted", "container", "monster", "legerdemain", "all tamriel", "zone", "ruins" })
+        for _, zoneName in ipairs(sourceZoneNames) do
+            if string.find(route, zoneName, 1, true) then area = true; break end
+        end
+        if vendor then groups.VENDOR = true end
+        if event then groups.EVENT = true end
+        if antiquity then groups.ANTIQUITY = true end
+        if dungeon then groups.DUNGEON = true end
+        -- A zone in a vendor listing is the document's regional name, not a farm location.
+        if area and not vendor then groups.AREA = true end
+    end
+
+    if anyRoute and not groups.VENDOR and not groups.EVENT and not groups.ANTIQUITY and not groups.DUNGEON and not groups.AREA then
+        groups.OTHER = true
+    end
+    return groups
+end
+
+local function routeGroupsForRow(row)
+    local groups = {}
+    local source = string.lower(row.source or "")
+    if source == "" then return groups end
+
+    local function contains(terms)
+        for _, term in ipairs(terms) do
+            if string.find(source, term, 1, true) then return true end
+        end
+        return false
+    end
+
+    if contains({ "container", "urn", "backpack", "wardrobe", "cabinet", "cupboard", "crate", "barrel", "lockbox", "lock box", "lootable", "chest" }) then
+        groups.CONTAINER = true
+    end
+    if contains({ "pickpocket" }) then groups.PICKPOCKET = true end
+    if contains({ "world boss", "world-boss" }) then groups.WORLD_BOSS = true end
+    if contains({ "delve daily", "delve dailies", "daily delve" })
+        or (contains({ "delve" }) and contains({ "daily", "dailies" })) then
+        groups.DELVE_DAILY = true
+    end
+    if contains({ "dungeon", "delve", "trial", "public dungeon" }) then groups.DUNGEON_DELVE = true end
+    if contains({ "monster", "monsters", "enemy drops", "enemies", "factotum" }) then groups.MONSTER = true end
+    if contains({ "antiquit", "excavat", "fishing", "fished", "reward coffer", "reward box", "treasure map", "daedric portal", "event", "daily crafting quest", "resource node" }) then
+        groups.SPECIAL = true
+    end
+    return groups
+end
+
+local function rowMatchesSource(row, filter)
+    if not filter or filter == "ALL" then return true end
+    return row.sourceGroups and row.sourceGroups[filter] == true
+end
+
+local function baseRowsForType(filter)
+    filter = filter or "ALL"
+    if saved.uncoveredOnly then
+        if filter == "ALL" then return uncoveredPlanRows end
+        return uncoveredRowsByType[filter] or {}
+    end
+    if saved.coverageAudit then
+        if filter == "ALL" then return allPlanRows end
+        return allRowsByType[filter] or {}
+    end
+    if filter == "ALL" then return allMissingRows end
+    return rowsByType[filter] or {}
+end
+
+local function countRowsForTypeAndFilters(typeFilter, sourceFilter, routeFilter)
+    local count = 0
+    for _, row in ipairs(baseRowsForType(typeFilter)) do
+        local matchesSource = rowMatchesSource(row, sourceFilter)
+        local matchesRoute = not routeFilter or routeFilter == "ALL" or (row.routeGroups and row.routeGroups[routeFilter] == true)
+        if matchesSource and matchesRoute then count = count + 1 end
+    end
+    return count
+end
+
 local function rebuildRows()
     if not lckReady or not saved then return end
     ZO_ClearTable(rowsByType)
@@ -365,6 +502,8 @@ local function rebuildRows()
         local category = getPlanType(planId)
         local source, reference, url, sourceLevel = sourceForPlan(planId)
         local row = { id = planId, name = name, type = category, source = source, reference = reference, sourceUrl = url, sourceLevel = sourceLevel, known = known }
+        row.sourceGroups = sourceGroupsForRow(row)
+        row.routeGroups = routeGroupsForRow(row)
         allRowsByType[category][#allRowsByType[category] + 1] = row
         allPlanRows[#allPlanRows + 1] = row
         if source then
@@ -401,23 +540,24 @@ local function createButton(parent, name, text, width, height, onClick)
     local button = WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
     button:SetDimensions(width, height)
     button:SetText(text)
-    button:SetFont("ZoFontGameSmall")
+    button:SetFont("ZoFontGame")
     button:SetNormalFontColor(0.92, 0.9, 0.82, 1)
     button:SetHandler("OnClicked", onClick)
     return button
 end
 
 local function rowsForFilter(filter)
-    if saved.uncoveredOnly then
-        if filter == "ALL" then return uncoveredPlanRows end
-        return uncoveredRowsByType[filter] or {}
+    local rows = baseRowsForType(filter)
+    local sourceFilter = saved.sourceFilter or "ALL"
+    local routeFilter = saved.routeFilter or "ALL"
+    if sourceFilter == "ALL" and routeFilter == "ALL" then return rows end
+    local filtered = {}
+    for _, row in ipairs(rows) do
+        local matchesSource = rowMatchesSource(row, sourceFilter)
+        local matchesRoute = routeFilter == "ALL" or (row.routeGroups and row.routeGroups[routeFilter] == true)
+        if matchesSource and matchesRoute then filtered[#filtered + 1] = row end
     end
-    if saved.coverageAudit then
-        if filter == "ALL" then return allPlanRows end
-        return allRowsByType[filter] or {}
-    end
-    if filter == "ALL" then return allMissingRows end
-    return rowsByType[filter] or {}
+    return filtered
 end
 
 local function encodeUrl(text)
@@ -517,46 +657,71 @@ refreshScrollRows = function()
     ZO_ScrollList_Commit(scrollList)
 end
 
-local function renderWindow()
+local renderWindow
+local function selectType(category)
+    saved.typeFilter = category
+    renderWindow()
+end
+
+local function selectSource(filter)
+    saved.sourceFilter = filter
+    expandedPlanId = nil
+    renderWindow()
+end
+
+local function selectRoute(filter)
+    saved.routeFilter = filter
+    expandedPlanId = nil
+    renderWindow()
+end
+
+local function populateFilterDropdown(control, title, keys, selectedKey, getCount, onSelect)
+    if not control or not control.m_comboBox then return end
+    local combo = control.m_comboBox
+    combo:ClearItems()
+    for _, key in ipairs(keys) do
+        local itemKey = key
+        local itemText = (typeLabels[itemKey] or sourceFilterLabels[itemKey] or routeFilterLabels[itemKey]) .. " (" .. getCount(itemKey) .. ")"
+        combo:AddItem(ZO_ComboBox:CreateItemEntry(itemText, function()
+            onSelect(itemKey)
+        end))
+    end
+    local selectedLabel = typeLabels[selectedKey] or sourceFilterLabels[selectedKey] or routeFilterLabels[selectedKey]
+    local selectedCount = getCount(selectedKey)
+    combo:SetSelectedItemText(title .. ": " .. selectedLabel .. " (" .. selectedCount .. ")")
+end
+
+renderWindow = function()
     if not window or not saved then return end
     local character, server = getSelectedCharacter()
     if character then
         statusLabel:SetText(string.format("Crafter: %s (%s)   |   %d known   |   %d missing", character.name, server, totals.known, totals.missing))
         if saved.uncoveredOnly then
-            infoLabel:SetText("Showing only plans with no verified source. Click Google to research a plan.")
+            infoLabel:SetText("Only plans without a verified source are shown.")
         elseif saved.coverageAudit then
-            infoLabel:SetText(string.format("Coverage audit: %d sourced; %d need a source. Click a plan row for full details.", totals.covered, totals.uncovered))
+            infoLabel:SetText(string.format("Coverage audit: %d sourced; %d need a source.", totals.covered, totals.uncovered))
         elseif totals.noData > 0 then
-            infoLabel:SetText(totals.noData .. " plans have no knowledge data and are excluded from the missing list.")
+            infoLabel:SetText(totals.noData .. " plans lack knowledge data and are excluded.")
         else
-            infoLabel:SetText("Only unlearned plans are shown. Click a plan row for full source details; sources refer to plans only.")
+            infoLabel:SetText("Showing unlearned plans. Expand a row for source details.")
         end
     else
         statusLabel:SetText("Choose a crafter in Settings > Add-ons > Furnishing Plan Hunter")
-        infoLabel:SetText("No character knowledge data is available yet.")
+        infoLabel:SetText("No character data is available yet.")
     end
     auditButton:SetText(saved.coverageAudit and "Show my missing plans" or "Coverage audit: all plans")
     noSourceButton:SetText(saved.uncoveredOnly and "Full coverage audit" or ("Only plans without source (" .. totals.uncovered .. ")"))
     noSourceButton:SetNormalFontColor(saved.uncoveredOnly and 0.45 or 0.92, saved.uncoveredOnly and 1 or 0.9, saved.uncoveredOnly and 0.45 or 0.82, 1)
-    for index, tab in ipairs(tabButtons) do
-        local key = typeOrder[index]
-        local count
-        if saved.uncoveredOnly then
-            count = key == "ALL" and totals.uncovered or #(uncoveredRowsByType[key] or {})
-        elseif saved.coverageAudit then
-            count = key == "ALL" and #allPlanRows or #(allRowsByType[key] or {})
-        else
-            count = key == "ALL" and totals.missing or #(rowsByType[key] or {})
-        end
-        tab:SetText(typeLabels[key] .. " (" .. count .. ")")
-        tab:SetNormalFontColor(saved.typeFilter == key and 0.45 or 0.92, saved.typeFilter == key and 1 or 0.9, saved.typeFilter == key and 0.45 or 0.82, 1)
-    end
+    populateFilterDropdown(typeDropdown, "Plan type", typeOrder, saved.typeFilter or "ALL", function(key)
+        return countRowsForTypeAndFilters(key, saved.sourceFilter or "ALL", saved.routeFilter or "ALL")
+    end, selectType)
+    populateFilterDropdown(sourceDropdown, "Source", sourceFilterOrder, saved.sourceFilter or "ALL", function(key)
+        return countRowsForTypeAndFilters(saved.typeFilter or "ALL", key, saved.routeFilter or "ALL")
+    end, selectSource)
+    populateFilterDropdown(routeDropdown, "Farm method", routeFilterOrder, saved.routeFilter or "ALL", function(key)
+        return countRowsForTypeAndFilters(saved.typeFilter or "ALL", saved.sourceFilter or "ALL", key)
+    end, selectRoute)
     refreshScrollRows()
-end
-
-local function selectType(category)
-    saved.typeFilter = category
-    renderWindow()
 end
 
 local function createWindow()
@@ -580,15 +745,15 @@ local function createWindow()
     background:SetAnchorFill()
     background:SetCenterColor(0.035, 0.045, 0.055, 0.97)
     background:SetEdgeColor(0.25, 0.3, 0.32, 1)
-    local title = createLabel(window, "FurnishingPlanHunterTitle", "Furnishing Plan Hunter v0.8.2-alpha", "ZoFontWinH2")
+    local title = createLabel(window, "FurnishingPlanHunterTitle", "Furnishing Plan Hunter v0.9.14-alpha", "ZoFontWinH2")
     title:SetAnchor(TOPLEFT, window, TOPLEFT, 20, 14)
     title:SetDimensions(700, 30)
     local closeButton = createButton(window, "FurnishingPlanHunterClose", "X", 30, 30, function() window:SetHidden(true) end)
     closeButton:SetAnchor(TOPRIGHT, window, TOPRIGHT, -10, 10)
-    statusLabel = createLabel(window, "FurnishingPlanHunterStatus", "Loading character data...", "ZoFontGame")
+    statusLabel = createLabel(window, "FurnishingPlanHunterStatus", "Loading character data...", "ZoFontGameLarge")
     statusLabel:SetAnchor(TOPLEFT, window, TOPLEFT, 20, 52)
     statusLabel:SetDimensions(780, 24)
-    infoLabel = createLabel(window, "FurnishingPlanHunterInfo", "", "ZoFontGameSmall")
+    infoLabel = createLabel(window, "FurnishingPlanHunterInfo", "", "ZoFontGame")
     infoLabel:SetAnchor(TOPLEFT, window, TOPLEFT, 20, 75)
     infoLabel:SetDimensions(350, 26)
     auditButton = createButton(window, "FurnishingPlanHunterAudit", "Coverage audit: all plans", 190, 28, function()
@@ -599,25 +764,38 @@ local function createWindow()
     auditButton:SetAnchor(TOPRIGHT, window, TOPRIGHT, -52, 75)
     noSourceButton = createButton(window, "FurnishingPlanHunterUncovered", "Only plans without source", 190, 28, function()
         saved.uncoveredOnly = not saved.uncoveredOnly
-        if saved.uncoveredOnly then saved.coverageAudit = true end
+        if saved.uncoveredOnly then
+            saved.coverageAudit = true
+            saved.sourceFilter = "ALL"
+        end
         expandedPlanId = nil
         renderWindow()
     end)
     noSourceButton:SetAnchor(TOPRIGHT, window, TOPRIGHT, -250, 75)
-    for index, category in ipairs(typeOrder) do
-        local selectedCategory = category
-        local column = (index - 1) % 5
-        local row = math.floor((index - 1) / 5)
-        local button = createButton(window, "FurnishingPlanHunterTab" .. index, typeLabels[category], 145, 30, function() selectType(selectedCategory) end)
-        button:SetAnchor(TOPLEFT, window, TOPLEFT, 18 + (column * 153), 105 + (row * 34))
-        tabButtons[index] = button
+    local dropdownTitles = { "Plan type", "Source", "Farm method" }
+    local dropdownNames = { "FurnishingPlanHunterTypeDropdown", "FurnishingPlanHunterSourceDropdown", "FurnishingPlanHunterRouteDropdown" }
+    local dropdownRefs = {}
+    for index = 1, 3 do
+        local x = 18 + ((index - 1) * 267)
+        local label = createLabel(window, dropdownNames[index] .. "Label", dropdownTitles[index], "ZoFontGame")
+        label:SetAnchor(TOPLEFT, window, TOPLEFT, x + 3, 104)
+        label:SetDimensions(250, 22)
+        local dropdown = WINDOW_MANAGER:CreateControlFromVirtual(dropdownNames[index], window, "ZO_ComboBox")
+        dropdown:SetDimensions(250, 34)
+        dropdown:ClearAnchors()
+        dropdown:SetAnchor(TOPLEFT, window, TOPLEFT, x, 126)
+        dropdown.m_comboBox:SetSortsItems(false)
+        dropdown.m_comboBox:SetFont("ZoFontGame")
+        dropdown.m_comboBox:SetSpacing(2)
+        dropdownRefs[index] = dropdown
     end
+    typeDropdown, sourceDropdown, routeDropdown = dropdownRefs[1], dropdownRefs[2], dropdownRefs[3]
     scrollList = WINDOW_MANAGER:CreateControlFromVirtual("FurnishingPlanHunterScrollList", window, "ZO_ScrollList")
-    scrollList:SetAnchor(TOPLEFT, window, TOPLEFT, 18, 180)
+    scrollList:SetAnchor(TOPLEFT, window, TOPLEFT, 18, 168)
     scrollList:SetAnchor(BOTTOMRIGHT, window, BOTTOMRIGHT, -18, -18)
     for dataType = 1, DETAIL_LINE_COUNT + 1 do
-        local height = 44
-        if dataType > 1 then height = 44 + ((dataType - 1) * DETAIL_LINE_HEIGHT) end
+        local height = 52
+        if dataType > 1 then height = 52 + ((dataType - 1) * DETAIL_LINE_HEIGHT) end
         ZO_ScrollList_AddDataType(scrollList, dataType, "FurnishingPlanHunterRowTemplate", height, setupListRow)
     end
     ZO_ScrollList_EnableHighlight(scrollList, "ZO_ThinListHighlight")
@@ -630,6 +808,65 @@ local function toggleWindow()
     if not window:IsHidden() then renderWindow() end
 end
 
+local function createToggleButton()
+    if toggleButtonWindow then return end
+    toggleButtonWindow = WINDOW_MANAGER:CreateTopLevelWindow("FurnishingPlanHunterToggleButtonWindow")
+    toggleButtonWindow:SetDimensions(80, 80)
+    if saved.toggleLeft and saved.toggleTop then
+        toggleButtonWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, saved.toggleLeft, saved.toggleTop)
+    else
+        toggleButtonWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 16, 200)
+    end
+    toggleButtonWindow:SetMouseEnabled(true)
+    toggleButtonWindow:SetMovable(true)
+    toggleButtonWindow:SetClampedToScreen(true)
+    toggleButtonWindow:SetDrawTier(DT_HIGH)
+    toggleButtonWindow:SetDrawLayer(DL_OVERLAY)
+    toggleButtonWindow:SetHidden(false)
+    toggleButtonWindow:SetHandler("OnMoveStop", function(control)
+        saved.toggleLeft = control:GetLeft()
+        saved.toggleTop = control:GetTop()
+    end)
+
+    local wreath = WINDOW_MANAGER:CreateControl("FurnishingPlanHunterToggleWreath", toggleButtonWindow, CT_TEXTURE)
+    wreath:SetDimensions(80, 80)
+    wreath:SetAnchor(CENTER, toggleButtonWindow, CENTER, 0, 0)
+    wreath:SetTexture("FurnishingPlanHunter/assets/fph_medallion.dds")
+    wreath:SetMouseEnabled(false)
+
+    local document = WINDOW_MANAGER:CreateControl("FurnishingPlanHunterToggleDocument", toggleButtonWindow, CT_TEXTURE)
+    document:SetDimensions(20, 27)
+    document:SetAnchor(CENTER, toggleButtonWindow, CENTER, 0, 0)
+    document:SetTexture("/esoui/art/icons/store_experiencescroll_001.dds")
+    document:SetMouseEnabled(false)
+
+    local dragStartLeft, dragStartTop
+    toggleButtonWindow:SetHandler("OnMouseDown", function(control, mouseButton)
+        if mouseButton == MOUSE_BUTTON_INDEX_LEFT then
+            dragStartLeft = control:GetLeft()
+            dragStartTop = control:GetTop()
+            control:StartMovingOrResizing()
+        end
+    end)
+    toggleButtonWindow:SetHandler("OnMouseUp", function(control, mouseButton)
+        if mouseButton == MOUSE_BUTTON_INDEX_LEFT then
+            control:StopMovingOrResizing()
+            local left = control:GetLeft()
+            local top = control:GetTop()
+            local moved = math.abs((dragStartLeft or left) - left) > 2 or math.abs((dragStartTop or top) - top) > 2
+            saved.toggleLeft = left
+            saved.toggleTop = top
+            if not moved then toggleWindow() end
+        end
+    end)
+    toggleButtonWindow:SetHandler("OnMouseEnter", function(control)
+        InitializeTooltip(InformationTooltip, control, BOTTOM, 0, 8)
+        InformationTooltip:AddLine("Furnishing Plan Hunter — show/hide", "ZoFontGame")
+        InformationTooltip:AddLine("Drag to move the button", "ZoFontGameSmall")
+    end)
+    toggleButtonWindow:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+end
+
 local function registerSettings()
     if optionsRegistered or not lam or not lckReady then return end
     optionsRegistered = true
@@ -639,7 +876,7 @@ local function registerSettings()
         name = "Furnishing Plan Hunter",
         displayName = "Furnishing Plan Hunter",
         author = "Punk",
-        version = "0.8.2-alpha",
+        version = "0.9.14-alpha",
         registerForRefresh = true,
         registerForDefaults = true,
     })
@@ -667,7 +904,7 @@ local function registerSettings()
         },
         {
             type = "button",
-            name = "Open plan list",
+            name = "Toggle plan list",
             func = toggleWindow,
             width = "full",
         },
@@ -703,7 +940,10 @@ local function onAddonLoaded(_, addonName)
     if addonName ~= ADDON_NAME then return end
     EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED)
     saved = ZO_SavedVars:NewAccountWide("FurnishingPlanHunterSaved", 1, nil, defaults)
+    saved.sourceFilter = saved.sourceFilter or "ALL"
+    saved.routeFilter = saved.routeFilter or "ALL"
     createWindow()
+    createToggleButton()
     SLASH_COMMANDS["/fph"] = toggleWindow
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "PlayerActivated", EVENT_PLAYER_ACTIVATED, onPlayerActivated)
 

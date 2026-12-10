@@ -15,6 +15,8 @@
 -- global cooldown runs. The bar reads it again on every cooldown update, so
 -- nothing is hard-coded.
 
+local KelaPadUI = KelaPadUI
+
 local NAMESPACE = "KelaPadUIEnhanced_GCDBar"
 -- Fired by the Ability Bar settings rows so changes apply while the menu is open.
 local SETTINGS_CHANGED_EVENT = "KELA_ACTIONBAR_SETTINGS_CHANGED"

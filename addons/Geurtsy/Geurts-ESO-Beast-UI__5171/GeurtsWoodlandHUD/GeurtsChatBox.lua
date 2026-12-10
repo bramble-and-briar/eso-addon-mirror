@@ -1,4 +1,4 @@
-local hud = GeurtsWoodlandHUD
+local hud = GeurtsESOBeast.hud
 hud.chatBox = {}
 
 local chat = hud.chatBox
@@ -236,19 +236,19 @@ function chat:Initialize(root, settings, style)
     self.frame = frame
 
     self.tabBar = style.Control(window, CT_CONTROL, 1, BUTTON_HEIGHT, 0, 0)
-    self.plus, self.plusLabel = style.Button(self.tabBar, ICON_WIDTH, BUTTON_HEIGHT, 0, 0, function()
+    self.plus, self.plusLabel = style.CursorButton(self.tabBar, ICON_WIDTH, BUTTON_HEIGHT, 0, 0, function()
         self:OpenNewTabDialog()
     end, ICON_STYLE)
     self.plusLabel:SetText("+")
-    self.more, self.moreLabel = style.Button(self.tabBar, ICON_WIDTH, BUTTON_HEIGHT, 0, 0, function()
+    self.more, self.moreLabel = style.CursorButton(self.tabBar, ICON_WIDTH, BUTTON_HEIGHT, 0, 0, function()
         self:OpenOverflow()
     end, ICON_STYLE)
     self.moreLabel:SetText("…")
-    self.filterButton, self.filterLabel = style.Button(self.tabBar, FILTER_WIDTH, BUTTON_HEIGHT, 0, 0, function()
+    self.filterButton, self.filterLabel = style.CursorButton(self.tabBar, FILTER_WIDTH, BUTTON_HEIGHT, 0, 0, function()
         if self.filterTab then self:CloseFilters() else self:OpenFilters(self.saved.tabs[self.selected]) end
     end, BUTTON_STYLE)
 
-    local emoteButton, emoteLabel = style.Button(self.tabBar, EMOTE_WIDTH, BUTTON_HEIGHT, 0, 0,
+    local emoteButton, emoteLabel = style.CursorButton(self.tabBar, EMOTE_WIDTH, BUTTON_HEIGHT, 0, 0,
         function() self:OpenEmoteDialog() end, BUTTON_STYLE)
     self.emoteButton = emoteButton
     emoteLabel:SetText("Emotes")
@@ -300,7 +300,9 @@ function chat:Anchor()
     local position = not self.locked and self.saved.position
     local point = position and position.point or BOTTOMLEFT
     local x, y = self.style.Inset()
-    self.style.Anchor(self.control, point, self.root, position and position.x or x, position and position.y or -y)
+    local dock = self.locked and self.style.DockAnchor
+    self.style.Anchor(self.control, point, dock or self.root, position and position.x or (dock and 0 or x),
+        position and position.y or -y)
 end
 
 function chat:ApplyAppearance()
@@ -313,8 +315,7 @@ function chat:ApplyAppearance()
         scale = math.min(scale, column / 240)
         width = column / scale
         local defaultHeight = math.min(HEIGHT * 1.25, math.max(HEIGHT, self.root:GetHeight() * 0.5 / scale)) * 1.25
-        local preferredHeight = defaultHeight * settings.geurtsyChatHeightPercent / 100 * scale
-        height = math.min(self.style.DockHeight(preferredHeight), self.style.DockHeightLimit()) / scale
+        height = math.min(self.style.DockHeight(defaultHeight * scale), self.style.DockHeightLimit()) / scale
     end
     local fontSize = self.native:GetFontSizeFromSetting()
     local font = settings.showMatrixChatFont
@@ -404,7 +405,7 @@ function chat:LayoutTabs()
         local entry = self.buttons[slot]
         if not entry then
             entry = {}
-            entry.button, entry.label = self.style.Button(self.tabBar, width, BUTTON_HEIGHT, 0, 0, function()
+            entry.button, entry.label = self.style.CursorButton(self.tabBar, width, BUTTON_HEIGHT, 0, 0, function()
                 self:SelectTab(entry.index)
             end, BUTTON_STYLE)
             entry.button:EnableMouseButton(MOUSE_BUTTON_INDEX_RIGHT, true)
@@ -1338,18 +1339,17 @@ function chat:MountComposer()
     end
     self.mounted = state
 
-    -- Move the native input group to keep ESO’s send handler. If ESO rejects the reparent or anchors, roll back.
-    local ok = pcall(function()
-        control:SetParent(self.composer)
-        if control:GetParent() ~= self.composer then return end
-        control:ClearAnchors()
-        control:SetAnchor(TOPLEFT, self.composer, TOPLEFT, COMPOSER_INSET, COMPOSER_INSET)
-        control:SetAnchor(TOPRIGHT, self.composer, TOPRIGHT, -COMPOSER_INSET, COMPOSER_INSET)
-        control:SetHidden(false)
-    end)
-    if ok and control:GetParent() == self.composer then return true end
-    self:RestoreComposer()
-    return false
+    -- Move the native input group to keep ESO's own send handler.
+    control:SetParent(self.composer)
+    if control:GetParent() ~= self.composer then
+        self:RestoreComposer()
+        return false
+    end
+    control:ClearAnchors()
+    control:SetAnchor(TOPLEFT, self.composer, TOPLEFT, COMPOSER_INSET, COMPOSER_INSET)
+    control:SetAnchor(TOPRIGHT, self.composer, TOPRIGHT, -COMPOSER_INSET, COMPOSER_INSET)
+    control:SetHidden(false)
+    return true
 end
 
 function chat:RestoreComposer()

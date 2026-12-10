@@ -37,8 +37,9 @@ local Actions = {}
 
 -- The buttons an action may sit on, as plain words: X or A is "primary" (free only where the place has no
 -- press), Square "secondary", Triangle "tertiary", Square held "quaternary", Triangle held "quinary", and a
--- click of either stick. Back, the shoulders and the triggers belong to the shell.
-Actions.BUTTONS = { "primary", "secondary", "tertiary", "quaternary", "quinary", "left stick", "right stick" }
+-- click of the left stick. Back, the shoulders and the triggers belong to the shell, and the right stick's click
+-- to the page's filter row (Clear Filters, as at the game's own trader).
+Actions.BUTTONS = { "primary", "secondary", "tertiary", "quaternary", "quinary", "left stick" }
 
 local buttons = {}
 for i = 1, #Actions.BUTTONS do

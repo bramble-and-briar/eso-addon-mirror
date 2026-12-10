@@ -4,6 +4,9 @@
 			<Action name="SW_TOGGLE">
 				<Up>SafeWhispers.ForceToggle()</Up>
 			</Action>
+			<Action name="SW_SKIP_NEXT">
+				<Up>SafeWhispers.SkipNext()</Up>
+			</Action>
 		</Category>
 	</Layer>
 </Bindings>

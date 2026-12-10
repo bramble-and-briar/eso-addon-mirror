@@ -2,6 +2,8 @@
 -- Centralizes the former standalone KelaPadUIBuyingData and KelaPadUIListingData add-ons.
 -- Data is stored in the existing KelaPadUIEnhanced_SV file so no additional SavedVariables are needed.
 
+local KelaPadUI = KelaPadUI
+
 -- The saved buying and listing tables are kept on the shared trading-house table
 -- (KelaPadUI.TradingHouse.buyingData and .listingData). This file loads before the
 -- shared module, so it creates the table the same way shared does.
@@ -218,11 +220,20 @@ local function KelaOnTradingHistoryInventoryChanged(eventCode, bagId, slotIndex,
 	elseif not isNewItem and stackCountChange and stackCountChange < 0 then
 		local pendingData = KELA_ITEMDATA_WITH_COUNTCHANGE
 		if pendingData["link"] == link and pendingData["itemName"] then
+			-- Several purchases can share a name: the most recent one (the lowest id on a tie), so the
+			-- choice does not depend on the order pairs() visits the saved table in.
+			local best, bestUid
 			for uid, data in pairs(buyingTable) do
 				if type(data) == "table" and data["itemName"] == pendingData["itemName"] then
-					buyingTable[pendingData["itemUID"]] = data
-					break
+					local newer = not best or (data["buyingTimeStamp"] or 0) > (best["buyingTimeStamp"] or 0)
+					local tied = best and (data["buyingTimeStamp"] or 0) == (best["buyingTimeStamp"] or 0) and tostring(uid) < tostring(bestUid)
+					if newer or tied then
+						best, bestUid = data, uid
+					end
 				end
+			end
+			if best then
+				buyingTable[pendingData["itemUID"]] = KelaPadUI.GetTableCopy(best)
 			end
 		end
 		KELA_ITEMDATA_WITH_COUNTCHANGE = {}
@@ -340,7 +351,8 @@ function KelaPadUI.RemoveFromListingTable(listingIndex, stackCount, desiredPrice
 				removed = true
 				break
 			end
-			if not match and listingItem["result"] == KPUI_LISTING_TRADED and startTime <= removingTime then
+			-- Of the listings that fit, the latest one that started before the removal (not whichever pairs() meets first).
+			if listingItem["result"] == KPUI_LISTING_TRADED and startTime <= removingTime and (not matchStartTime or startTime > matchStartTime) then
 				match = listingItem
 				matchStartTime = startTime
 			end
@@ -562,6 +574,18 @@ local function TryATTSetup()
 	end
 end
 
+-- The guilds and the account name are not reliable at EVENT_ADD_ON_LOADED, so the work that
+-- reads them waits for the first EVENT_PLAYER_ACTIVATED.
+local ACTIVATED_EVENT_NAME = "KelaPadUIEnhanced_TradingHistoryActivated"
+local function OnPlayerActivatedTradingHistory()
+	EVENT_MANAGER:UnregisterForEvent(ACTIVATED_EVENT_NAME, EVENT_PLAYER_ACTIVATED)
+	KelaUpdateGuildList()
+	if ArkadiusTradeTools then
+		attSetupAttempts = 0
+		TryATTSetup()
+	end
+end
+
 function KelaPadUI.InitializeTradingHistory()
 	if KelaPadUI.TradingHouse.buyingData and KelaPadUI.TradingHouse.listingData then
 		return true
@@ -571,15 +595,11 @@ function KelaPadUI.InitializeTradingHistory()
 		KelaPadUIEnhanced_SV = {}
 	end
 
-	if type(KelaPadUIEnhanced_SV.buyingData) ~= "table" then
-		KelaPadUIEnhanced_SV.buyingData = type(kpuiSavedVariablesBuyingData) == "table" and kpuiSavedVariablesBuyingData or {}
-	end
-	if type(KelaPadUIEnhanced_SV.listingData) ~= "table" then
-		KelaPadUIEnhanced_SV.listingData = type(kpuiSavedVariablesListingData) == "table" and kpuiSavedVariablesListingData or {}
-	end
-
-	KelaPadUI.TradingHouse.buyingData = KelaPadUIEnhanced_SV.buyingData
-	KelaPadUI.TradingHouse.listingData = KelaPadUIEnhanced_SV.listingData
+	-- The old companion add-ons' saved variables are not declared any more, so there is
+	-- nothing to import: a missing table starts empty.
+	-- Purchases, listings and guilds belong to the server they happened on.
+	KelaPadUI.TradingHouse.buyingData = KelaPadUI.GetServerSavedTable("buyingData", "buyingData")
+	KelaPadUI.TradingHouse.listingData = KelaPadUI.GetServerSavedTable("listingData", "listingData")
 
 	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.buyingData, "buyingTable", {})
 	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.listingData, "listingTable", {})
@@ -588,7 +608,6 @@ function KelaPadUI.InitializeTradingHistory()
 	KelaMigrateListingResults()
 	KelaCleanupBuyingHistory()
 	KelaCleanupListingHistory()
-	KelaUpdateGuildList()
 
 	if not KelaPadUI.KelaTradingHistoryEventsRegistered then
 		-- Guild store purchases arrive in the backpack, or in the craft bag for
@@ -604,10 +623,7 @@ function KelaPadUI.InitializeTradingHistory()
 		KelaPadUI.KelaTradingHistoryEventsRegistered = true
 	end
 
-	if ArkadiusTradeTools then
-		attSetupAttempts = 0
-		zo_callLater(TryATTSetup, 0)
-	end
+	EVENT_MANAGER:RegisterForEvent(ACTIVATED_EVENT_NAME, EVENT_PLAYER_ACTIVATED, OnPlayerActivatedTradingHistory)
 
 	return true
 end

@@ -15,14 +15,15 @@
 --       Columns: item and those of Listings but trader and weight
 --   ItemReadings.Sales(caller, item, changed) -> R
 --       the guilds' sales of an item, the newest first. Columns: kind, guild (its id), quantity, total, each,
---       time, own (1: the player sold it), count (the sales the row holds: 1, or those of a day's sum)
+--       time, own (1: the player sold it), count (the sales the row holds: 1, or those of a day's sum), listed
+--       (when the listing a sale of his ended was put up, his journal's; 0: not known).
+--       His own sales are the journal's (facts/Journal keeps them 180 days; Sales keeps 28, and a day's sum
+--       keeps no seller): each is a row of its own, own 1, and Sales' record of it is left out: a single sale of
+--       that guild, units, price and minute, or its share of that guild's sum of that day
 --   ItemReadings.Goings(caller, item, changed) -> R
 --       an item's listings found gone, the newest first. Columns: kind, level, trader, stack, total, each, time,
---       how (Evidence.WENT_*), window (seconds), clear (0 to 9), chance (0 to 1, the rule's)
---   ItemReadings.Steps(caller, item, changed) -> R
---       the steps By Price, the cheapest first. Columns: low, count, units, traders, oldest (seconds), ahead,
---       wait (hours), counted, aheadCount, marks (Depth.StepCounts'). R.width is a step's width, R.dearer the row that holds the dear ones (0 none), R.price and
---       R.conf the Fair Price of the level shown
+--       how (Evidence.WENT_*), window (seconds), clear (0 to 9), chance (0 to 1, the rule's), left (the hours
+--       its listing had still to run as it was found gone, Goings')
 --   ItemReadings.Guilds(caller, changed) -> R
 --       the guilds' totals, a row a trader in the order of their numbers. Columns: trader, guild (its id),
 --       listings, items, sellers, whole, read (when it was last read whole, and at all), lines (its whole reads
@@ -34,11 +35,15 @@
 -- the item's listings, sales or goings changed under it; a trader's makes each item whole in one step.
 local GM = GuildMarket
 local Clock = GM.Clock
+local Log = GM.Log
 local Runs = GM.Runs
 local Work = GM.Work
 local Listings = GM.Listings
 local Sales = GM.Sales
 local Goings = GM.Goings
+local Saved = GM.Saved
+local Items = GM.Items
+local Journal = GM.Journal
 local Traders = GM.Traders
 local TraderTable = GM.TraderTable
 local Evidence = GM.Evidence
@@ -50,14 +55,14 @@ local ItemReadings = {}
 
 local In = Evidence.In
 local CHUNK = 64              -- rows a step makes between two looks at the clock
+local RUN_S = 30 * 86400      -- a listing runs 30 days from when it was put up
 
 local COLUMNS = {
   listings = { "kind", "level", "trader", "stack", "total", "each", "ends", "seller", "margin", "percent", "deal", "why",
     "weight", "price", "seen", "guildOrder" },
   trader = { "item", "kind", "level", "stack", "total", "each", "ends", "seller", "margin", "percent", "deal", "why", "price" },
-  sales = { "kind", "guild", "quantity", "total", "each", "time", "own", "count" },
-  goings = { "kind", "level", "trader", "stack", "total", "each", "time", "how", "window", "clear", "chance" },
-  steps = { "low", "count", "units", "traders", "oldest", "ahead", "wait", "counted", "aheadCount", "marks" },
+  sales = { "kind", "guild", "quantity", "total", "each", "time", "own", "count", "listed" },
+  goings = { "kind", "level", "trader", "stack", "total", "each", "time", "how", "window", "clear", "chance", "left" },
   guilds = { "trader", "guild", "listings", "items", "sellers", "whole", "read", "lines", "rank", "turn", "traffic", "own",
     "district" },
 }
@@ -65,7 +70,7 @@ local COLUMNS = {
 -- Each trader's place among the traders by its guild's name, A first (ties by number): nameOrder[trader].
 local nameOrder, byName = {}, {}
 
-local held = { listings = {}, trader = {}, sales = {}, goings = {}, steps = {}, guilds = {} }
+local held = { listings = {}, trader = {}, sales = {}, goings = {}, guilds = {} }
 
 -- What changes when an item's facts change: the three stores' versions of its runs.
 local function ItemVersion(item)
@@ -77,12 +82,18 @@ local function Step(job, deadline)
   local M = job.reading
   local R = M.R
   if M.item and ItemVersion(M.item) ~= M.version then
-    M.version, M.at = ItemVersion(M.item), 1
+    M.version, M.at, M.filled = ItemVersion(M.item), 1, false
     R.n, R.slots, R.from, R.to = 0, 0, 1, 0
   end
-  if not M.fill(M, R, deadline) then
-    Rows.Tell(R)
-    return false
+  if not M.filled then
+    if not M.fill(M, R, deadline) then
+      Rows.Tell(R)
+      return false
+    end
+    M.filled = true
+    if M.sorted then
+      return false             -- (the sort, a piece that cannot be cut, begins the next step)
+    end
   end
   if M.sorted then
     Rows.Sort(R)
@@ -100,7 +111,7 @@ local function Begin(kind, caller, fill, item, down, changed)
     M.R.job = M.job
     held[kind][caller] = M
   end
-  M.fill, M.item, M.at, M.now, M.sorted = fill, item, 1, Clock.Seconds(), true
+  M.fill, M.item, M.at, M.now, M.sorted, M.filled = fill, item, 1, Clock.Seconds(), true, false
   M.version = item and ItemVersion(item) or 0
   Rows.Clear(M.R, down, changed)
   Readings.Begin(caller, M.job)
@@ -209,15 +220,82 @@ function ItemReadings.Trader(caller, trader, spec, changed)
   return M.R
 end
 
--- Single sales first, then the days' sums; the cursor is opened anew at each step.
+-- His own sales of the item, from the journal, into M.his by column; `used` marks each once Sales' record of it
+-- is found. `listed` is when the listing each ended was put up, 0 where none is known: the earliest of his
+-- listings of that guild, units and price whose 30 days hold the sale, each ending one sale, the oldest first; a
+-- listing he was seen taking down ended none.
+local function HisSales(M)
+  local his = M.his or { guild = {}, units = {}, price = {}, time = {}, kind = {}, used = {}, listed = {}, put = {},
+    putGuild = {}, putUnits = {}, putPrice = {} }
+  M.his, his.n, his.singles, his.summed, his.lists = his, 0, 0, 0, 0
+  local newest = Journal.Newest()
+  if not newest then
+    return
+  end
+  for day = newest, newest - Journal.DAYS, -1 do
+    for i = 1, Journal.Open(day) do
+      local sort, guildId, item, kind, units, price, time, taken = Journal.Read(i)
+      if sort == Journal.SOLD and Items.Into(item) == M.item then
+        local n = his.n + 1
+        his.n, his.guild[n], his.units[n], his.price[n], his.time[n], his.used[n] = n, guildId, units, price, time, false
+        his.kind[n], his.listed[n] = item == M.item and kind or 1, 0
+      elseif sort == Journal.LISTED and taken == 0 and Items.Into(item) == M.item then
+        local l = his.lists + 1
+        his.lists, his.put[l], his.putGuild[l], his.putUnits[l], his.putPrice[l] = l, time, guildId, units, price
+      end
+    end
+  end
+  for k = his.n, 1, -1 do
+    if his.kind[k] > Items.Kinds(M.item) then
+      his.kind[k] = 1
+    end
+    for l = his.lists, 1, -1 do
+      local put = his.put[l]
+      if his.putUnits[l] == his.units[k] and his.putPrice[l] == his.price[k] and his.putGuild[l] == his.guild[k]
+          and put <= his.time[k] and his.time[k] <= put + RUN_S then
+        his.listed[k], his.putUnits[l] = put, 0      -- (a listing ends one sale)
+        break
+      end
+    end
+  end
+end
+
+-- The first of his sales not yet found that is this single sale (`day` false: the same units, price and minute)
+-- or lies in this sum (`day` true: the same day, within its units and gold), marked found; nothing where none is.
+local function His(his, guildId, units, price, time, day)
+  for k = 1, his.n do
+    if not his.used[k] and his.guild[k] == guildId and (day and Saved.Days(his.time[k]) == Saved.Days(time)
+        and his.units[k] <= units and his.price[k] <= price
+        or not day and his.units[k] == units and his.price[k] == price and his.time[k] == time) then
+      his.used[k] = true
+      return k
+    end
+  end
+  return nil
+end
+
+local function SaleRow(R, kind, guildId, quantity, total, time, own, count, listed)
+  local slot = Rows.Slot(R)
+  R.kind[slot], R.guild[slot], R.quantity[slot], R.total[slot], R.each[slot] = kind, guildId, quantity, total, total / quantity
+  R.time[slot], R.own[slot], R.count[slot], R.sort[slot], R.tie[slot], R.listed[slot] = time, own, count, time, slot, listed
+  Rows.Append(R, slot)
+end
+
+-- His sales first (gathered whole at the first step), then Sales' single sales, then the days' sums, less what is
+-- his; the cursor is opened anew at each step.
 local function FillSales(M, R, deadline)
+  if M.at == 1 then
+    HisSales(M)
+  end
+  local his = M.his
   local singles = Sales.Open(M.item)
   for i = M.at, singles do
     local kind, guildId, quantity, price, time, own = Sales.Read(i)
-    local slot = Rows.Slot(R)
-    R.kind[slot], R.guild[slot], R.quantity[slot], R.total[slot], R.each[slot] = kind, guildId, quantity, price, price / quantity
-    R.time[slot], R.own[slot], R.count[slot], R.sort[slot], R.tie[slot] = time, own and 1 or 0, 1, time, slot
-    Rows.Append(R, slot)
+    if His(his, guildId, quantity, price, time, false) then
+      his.singles = his.singles + 1
+    else
+      SaleRow(R, kind, guildId, quantity, price, time, own and 1 or 0, 1, 0)
+    end
     M.at = i + 1
     if i % CHUNK == 0 and Clock.Ms() >= deadline then
       return false
@@ -225,12 +303,22 @@ local function FillSales(M, R, deadline)
   end
   for i = M.at - singles, Sales.OpenSums(M.item) do
     local kind, guildId, sales, units, gold, day = Sales.ReadSum(i)
-    local slot = Rows.Slot(R)
-    R.kind[slot], R.guild[slot], R.quantity[slot], R.total[slot], R.each[slot] = kind, guildId, units, gold, gold / units
-    R.time[slot], R.own[slot], R.count[slot], R.sort[slot], R.tie[slot] = day, 0, sales, day, slot
-    Rows.Append(R, slot)
+    local k = His(his, guildId, units, gold, day, true)
+    while k do
+      sales, units, gold, his.summed = sales - 1, units - his.units[k], gold - his.price[k], his.summed + 1
+      k = sales > 0 and His(his, guildId, units, gold, day, true)
+    end
+    if sales > 0 and units > 0 then
+      SaleRow(R, kind, guildId, units, gold, day, 0, sales, 0)
+    end
     M.at = singles + i + 1
   end
+  for k = 1, his.n do
+    SaleRow(R, his.kind[k], his.guild[k], his.units[k], his.price[k], his.time[k], 1, 1, his.listed[k])
+  end
+  Log.Add("reading", "an item's sales, item %.0f: %s row(s); %s of them his sales from the journal, of which Sales "
+    .. "held %s as single sales and %s in a day's sum; %s it no longer keeps", M.item, R.n, his.n, his.singles,
+    his.summed, his.n - his.singles - his.summed)
   return true
 end
 
@@ -238,11 +326,16 @@ function ItemReadings.Sales(caller, item, changed)
   return Begin("sales", caller, FillSales, item, true, changed).R
 end
 
+-- `left` is read from Goings beside Figures' goings, which are Goings' of the item less any of stack 0.
 local function FillGoings(M, R)
   local F = Figures.Of(M.item, M.now)
+  local at = 0
+  Goings.Open(M.item)
   for i = 1, F.goings do
     local kind, trader, stack, total, each, when, how, window, clear, chance, level = Figures.Going(i)
     local slot = Rows.Slot(R)
+    repeat at = at + 1 until select(3, Goings.Read(at)) > 0
+    R.left[slot] = select(7, Goings.Read(at))
     R.kind[slot], R.level[slot], R.trader[slot], R.stack[slot], R.total[slot], R.each[slot] = kind, level, trader, stack, total, each
     R.time[slot], R.how[slot], R.window[slot], R.clear[slot], R.chance[slot] = when, how, window, clear, chance
     R.sort[slot], R.tie[slot] = when, slot
@@ -253,26 +346,6 @@ end
 
 function ItemReadings.Goings(caller, item, changed)
   return Begin("goings", caller, FillGoings, item, true, changed).R
-end
-
-local function FillSteps(M, R)
-  local F = Figures.Of(M.item, M.now)
-  Figures.Steps()
-  R.width, R.dearer, R.price, R.conf = F.stepWidth, F.stepDearer, F.price, F.conf
-  for k = 1, F.steps do
-    local slot = Rows.Slot(R)
-    R.low[slot], R.count[slot], R.units[slot], R.traders[slot] = F.stepLow[k], F.stepCount[k], F.stepUnits[k], F.stepTraders[k]
-    R.oldest[slot], R.ahead[slot], R.wait[slot] = F.stepOldest[k], F.stepAhead[k], F.stepWait[k]
-    R.counted[slot], R.aheadCount[slot], R.marks[slot] = F.stepCounted[k], F.stepAheadCount[k], F.stepMarks[k]
-    Rows.Append(R, slot)
-  end
-  return true
-end
-
-function ItemReadings.Steps(caller, item, changed)
-  local M = Begin("steps", caller, FillSteps, item, false, changed)
-  M.sorted = false
-  return M.R
 end
 
 local function FillGuilds(M, R)

@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- Crafting favorites: what a player marks with L3 at a crafting station, and the
 -- bag lookup that turns a saved favorite back into station slots. Only item IDs
 -- are stored, in KelaPadUIEnhanced_SV.craftFavorites[station]. Names, bag numbers

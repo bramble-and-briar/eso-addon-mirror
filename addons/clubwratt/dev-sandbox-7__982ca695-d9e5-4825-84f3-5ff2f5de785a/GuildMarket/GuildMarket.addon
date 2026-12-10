@@ -1,7 +1,7 @@
 ## Title: dev sandbox 7
 ## Author: clubwratt
-## Version: 0.1.0
-## AddOnVersion: 100
+## Version: 0.1.45
+## AddOnVersion: 145
 ## APIVersion: 101051 101052
 ## Description: Dev Sandbox 7
 ## SavedVariables: GuildMarketSavedVars
@@ -14,14 +14,17 @@
 ui/Screen.xml
 base/Root.lua
 base/Clock.lua
+base/Colours.lua
 base/Text.lua
 base/Log.lua
 base/Guard.lua
 base/Signal.lua
+base/Where.lua
 data/Digits.lua
 data/Pages.lua
 data/Runs.lua
 data/KeyIndex.lua
+data/RunsMerge.lua
 data/TextBlocks.lua
 work/Collector.lua
 work/Flow.lua
@@ -35,11 +38,14 @@ game/ItemInfo.lua
 game/Loop.lua
 game/Logger.lua
 game/Memory.lua
+game/ModBrowser.lua
+game/Place.lua
 game/Scenes.lua
 game/SettingsLib.lua
 game/SmartTrader.lua
 game/Tooltips.lua
 game/TradingHouse.lua
+game/Dealings.lua
 game/Tsc.lua
 game/Vars.lua
 game/Web.lua
@@ -76,10 +82,12 @@ engine/Readings.lua
 engine/GuildSales.lua
 engine/ItemReadings.lua
 capture/Answers.lua
-capture/Journal.lua
-capture/History.lua
 capture/Outside.lua
 capture/Own.lua
+capture/Journal.lua
+capture/History.lua
+capture/HistoryHeld.lua
+capture/HistoryReader.lua
 capture/Purchases.lua
 capture/Rule.lua
 capture/Stands.lua
@@ -91,11 +99,15 @@ capture/Upkeep.lua
 ui/Actions.lua
 ui/Bar.lua
 ui/Choices.lua
+ui/FocusBox.lua
 ui/Filters.lua
 ui/Order.lua
 ui/Panel.lua
 ui/Card.lua
 ui/Confirm.lua
+ui/TableSections.lua
+ui/TableWidths.lua
+ui/TableDraw.lua
 ui/Table.lua
 ui/Views.lua
 ui/Nav.lua
@@ -105,13 +117,13 @@ features/buy/Buy.lua
 features/buylist/BuyRound.lua
 features/diag/Census.lua
 features/diag/Meter.lua
+features/diag/OutsideAge.lua
 features/diag/SaveFrame.lua
-features/diag/Strings.lua
+features/diag/Trail.lua
 features/handoff/Handoff.lua
 features/item/Account.lua
 features/item/Actions.lua
 features/item/Words.lua
-features/item/ByPrice.lua
 features/item/Card.lua
 features/item/Listings.lua
 features/item/Sales.lua
@@ -125,10 +137,12 @@ features/market/List.lua
 features/market/Words.lua
 features/market/View.lua
 features/menu/Menu.lua
+features/scans/EstimateHours.lua
 features/scans/Guilds.lua
 features/scans/TraderListings.lua
 features/scans/TraderRows.lua
 features/scans/Scans.lua
+features/sell/Layout.lua
 features/sell/CreateListing.lua
 features/settings/Page.lua
 features/settings/SavedChoices.lua

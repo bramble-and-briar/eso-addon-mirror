@@ -10,7 +10,7 @@
 -- Initial Setup
 InCombatMenuBlock = {
 	name = "InCombatMenuBlock",
-	version = "0.2.4"
+	version = "0.3.2"
 }
 
 InCombatMenuBlock.name = "InCombatMenuBlock"
@@ -51,6 +51,7 @@ function InCombatMenuBlock:Initialize()
 	self.isDead = IsUnitDead("player")
 	self.openCategory = 0
 	self.didBlockLast = false
+	self.chatOverride = false
 
 	self.config = ZO_SavedVars:NewCharacterIdSettings("InCombatMenuBlockSavedVars", 1, nil, ICMB_SAVE, GetWorldName())
 	if self.config.useawsave == true then
@@ -58,7 +59,12 @@ function InCombatMenuBlock:Initialize()
 		self.config.useawsave = true
 	end
 
+	-- Remove debug data left by 0.3.0/0.3.1 (debug now lives in InCombatMenuBlock_Debug)
+	self.config.debugscenes = nil
+	self.config.debuglog = nil
+
 	ZO_CreateStringId("SI_BINDING_NAME_ICMB_TOGGLE", "Toggle ICMB")
+	ZO_CreateStringId("SI_BINDING_NAME_ICMB_CHAT_OVERRIDE", "Open Chat (Ignore Block)")
 	
 	EVENT_MANAGER:RegisterForEvent(self.name, EVENT_PLAYER_COMBAT_STATE, self.OnPlayerCombatState)
 	EVENT_MANAGER:RegisterForEvent(self.name, EVENT_PLAYER_DEAD, self.OnPlayerDead)
@@ -280,6 +286,12 @@ function InCombatMenuBlock.ForceToggle()
 end
 
 SLASH_COMMANDS["/icmbft"] = InCombatMenuBlock.ForceToggle
+-- Chat Override: opens chat even while the Enter Chat block is active
+function InCombatMenuBlock.ChatOverride()
+	InCombatMenuBlock.chatOverride = true
+	StartChatInput("")
+	InCombatMenuBlock.chatOverride = false
+end
 -- PreHooks (Add-on Functionality)
 -- Keyboard PreHooks
 ZO_PreHook(MAIN_MENU_KEYBOARD, "ToggleCategory", function(o, category)
@@ -384,6 +396,18 @@ ZO_PreHook(MAIN_MENU_KEYBOARD, "ToggleCategory", function(o, category)
 				end
 			elseif category == MENU_CATEGORY_GIFT_INVENTORY then
 				if InCombatMenuBlock.config.blockgift == true then
+					if InCombatMenuBlock.isDead == true then
+						if InCombatMenuBlock.config.allowwhendead == false then
+							return true
+						else
+						end
+					else
+						return true
+					end
+				else
+				end
+			elseif MENU_CATEGORY_GROUP ~= nil and category == MENU_CATEGORY_GROUP then
+				if InCombatMenuBlock.config.blockgroup == true then
 					if InCombatMenuBlock.isDead == true then
 						if InCombatMenuBlock.config.allowwhendead == false then
 							return true
@@ -524,6 +548,9 @@ ZO_PreHook(MAIN_MENU_KEYBOARD, "ShowLastCategory", function()
 end)
 --Enter Chat Prehook
 ZO_PreHook("StartChatInput", function(text, channel, target)
+	if InCombatMenuBlock.chatOverride == true then
+		return false
+	end
 	if InCombatMenuBlock.config.icmbactive == true then
 		if InCombatMenuBlock.inCombat == true then
 			if InCombatMenuBlock.config.blockenterchat == true then
@@ -540,27 +567,86 @@ ZO_PreHook("StartChatInput", function(text, channel, target)
 end)
 -- end Keyboard PreHooks
 -- GamePad PreHooks
--- PreHook: Map
+-- Category -> setting lookup (skips any category ZOS has removed)
+local ICMB_CATEGORY_KEYS = {}
+local function ICMB_AddCategory(category, key)
+	if category ~= nil then
+		ICMB_CATEGORY_KEYS[category] = key
+	end
+end
+ICMB_AddCategory(MENU_CATEGORY_ACTIVITY_FINDER, "blockacti")
+ICMB_AddCategory(MENU_CATEGORY_ALLIANCE_WAR, "blockalli")
+ICMB_AddCategory(MENU_CATEGORY_CHAMPION, "blockchamp")
+ICMB_AddCategory(MENU_CATEGORY_CHARACTER, "blockchar")
+ICMB_AddCategory(MENU_CATEGORY_COLLECTIONS, "blockcoll")
+ICMB_AddCategory(MENU_CATEGORY_CONTACTS, "blockcont")
+ICMB_AddCategory(MENU_CATEGORY_CROWN_CRATES, "blockcrown")
+ICMB_AddCategory(MENU_CATEGORY_MARKET, "blockmarket")
+ICMB_AddCategory(MENU_CATEGORY_GIFT_INVENTORY, "blockgift")
+ICMB_AddCategory(MENU_CATEGORY_GROUP, "blockgroup")
+ICMB_AddCategory(MENU_CATEGORY_GUILDS, "blockguild")
+ICMB_AddCategory(MENU_CATEGORY_HELP, "blockhelp")
+ICMB_AddCategory(MENU_CATEGORY_INVENTORY, "blockinv")
+ICMB_AddCategory(MENU_CATEGORY_JOURNAL, "blockjourn")
+ICMB_AddCategory(MENU_CATEGORY_MAIL, "blockmail")
+ICMB_AddCategory(MENU_CATEGORY_MAP, "blockmap")
+ICMB_AddCategory(MENU_CATEGORY_NOTIFICATIONS, "blocknoti")
+ICMB_AddCategory(MENU_CATEGORY_SKILLS, "blockskill")
+
+function InCombatMenuBlock.ShouldBlockCategory(category)
+	return InCombatMenuBlock.ShouldBlockSetting(ICMB_CATEGORY_KEYS[category])
+end
+
+function InCombatMenuBlock.ShouldBlockSetting(key)
+	local config = InCombatMenuBlock.config
+	if key == nil or config == nil then
+		return false
+	end
+	if config.icmbactive ~= true or InCombatMenuBlock.inCombat ~= true or config[key] ~= true then
+		return false
+	end
+	if InCombatMenuBlock.isDead == true and config.allowwhendead == true then
+		return false
+	end
+	return true
+end
+-- Gamepad screens that do not open through ToggleCategory (blocked by scene name)
+local ICMB_GAMEPAD_SCENE_KEYS = {
+	["gamepad_worldMap"] = "blockmap",
+	["gamepad_inventory_root"] = "blockinv",
+	["mainMenuGamepad"] = "blockmain",
+}
+
+function InCombatMenuBlock.ShouldBlockScene(sceneName, method)
+	if IsInGamepadPreferredMode() ~= true then
+		return false
+	end
+	local key = ICMB_GAMEPAD_SCENE_KEYS[sceneName]
+	if key == nil or SCENE_MANAGER:IsShowing(sceneName) then
+		return false
+	end
+	if InCombatMenuBlock.ShouldBlockSetting(key) then
+		return true
+	end
+	return false
+end
+
+-- PreHooks: stop blocked gamepad scenes before they open
+ZO_PreHook(SCENE_MANAGER, "Show", function(o, sceneName)
+	return InCombatMenuBlock.ShouldBlockScene(sceneName, "Show")
+end)
+ZO_PreHook(SCENE_MANAGER, "Push", function(o, sceneName)
+	return InCombatMenuBlock.ShouldBlockScene(sceneName, "Push")
+end)
+ZO_PreHook(SCENE_MANAGER, "Toggle", function(o, sceneName)
+	return InCombatMenuBlock.ShouldBlockScene(sceneName, "Toggle")
+end)
+
+-- PreHook: All Gamepad Menu Categories
 ZO_PreHook(MAIN_MENU_GAMEPAD, "ToggleCategory", function(o, category)
 	InCombatMenuBlock.UpdateCurrentCategory(category)
-	if InCombatMenuBlock.config.icmbactive == true then
-		if InCombatMenuBlock.inCombat == true then
-			if 	InCombatMenuBlock.config.blockmap == true then
-				if category == MENU_CATEGORY_MAP then
-					if InCombatMenuBlock.isDead == true then
-						if InCombatMenuBlock.config.allowwhendead == false then
-							return true
-						else
-						end
-					else
-						return true
-					end
-				end
-			else
-			end
-		else
-		end
-	else
+	if InCombatMenuBlock.ShouldBlockCategory(category) then
+		return true
 	end
 end)
 -- end GamePad PreHooks
@@ -854,7 +940,7 @@ function InCombatMenuBlock.CreateMenu()
 		{
 			type = "checkbox",
 			name = "Enter Chat",
-			tooltip = "Prevent entering chat while alive during combat?",
+			tooltip = "Prevent entering chat while alive during combat? Bind 'Open Chat (Ignore Block)' under Controls > In Combat Menu Block to chat anyway.",
 			getFunc = function() return InCombatMenuBlock.config.blockenterchat end,
 			setFunc = function(value)
 				InCombatMenuBlock.config.blockenterchat = value

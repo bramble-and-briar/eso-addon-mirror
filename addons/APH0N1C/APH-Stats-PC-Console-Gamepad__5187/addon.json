@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/APH0N1C/APH-Stats-PC-Console-Gamepad__5187",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "APH0N1C",
+  "canonical_id": "esoui:5187",
+  "category_id": "109",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5187",
+  "deleted": false,
+  "directories": [
+    "APH-Stats"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5187/",
+  "fingerprint": "4e0c3e216e80e01e6a03c47d2df4930fde63c29b0c7743975d83e6f6a2234e6f",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5187",
+  "source_url": "https://www.esoui.com/downloads/info5187-APHStatsPCConsoleGamepad.html",
+  "stats": {
+    "downloads": 11,
+    "favorites": 0,
+    "monthly_downloads": 3
+  },
+  "title": "APH Stats (PC, Console, Gamepad)",
+  "updated_at": 1796753901000,
+  "version": "2026.12.09.01.04"
+}

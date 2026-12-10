@@ -10,7 +10,7 @@
 -- Initial Setup
 SafeWhispers = {
 	name = "SafeWhispers",
-	version = "0.0.5"
+	version = "0.0.6"
 }
 
 SafeWhispers.name = "SafeWhispers"
@@ -29,6 +29,7 @@ function SafeWhispers:Initialize()
 	end
 
 	ZO_CreateStringId("SI_BINDING_NAME_SW_TOGGLE", "Toggle Safe Whispers")
+	ZO_CreateStringId("SI_BINDING_NAME_SW_SKIP_NEXT", "Skip Status Change (Next Whisper)")
 
 	self.CreateMenu()
 end
@@ -71,10 +72,22 @@ function SafeWhispers.ForceToggle()
 end
 
 SLASH_COMMANDS["/swft"] = SafeWhispers.ForceToggle
+-- One-Shot Override: the next whisper leaves your status unchanged
+function SafeWhispers.SkipNext()
+	SafeWhispers.skipNext = true
+	d("Safe Whispers - Next whisper will not change your status")
+end
 -- PreHooks
 ZO_PreHook(SharedChatSystem, "SetChannel", function(o, newChannel, channelTarget)
+	if SafeWhispers.config == nil then
+		return
+	end
 	if SafeWhispers.config.swactive == true then
 		if channelTarget ~= nil then
+			if SafeWhispers.skipNext == true then
+				SafeWhispers.skipNext = false
+				return
+			end
 			SafeWhispers:UpdateStatus()
 		else
 		end

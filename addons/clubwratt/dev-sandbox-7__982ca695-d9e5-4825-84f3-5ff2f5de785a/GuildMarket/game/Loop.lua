@@ -7,14 +7,18 @@
 --                   arrival has passed; nothing heavy starts before it
 --   Loop.GOES       "ui goes": the world is left (a loading screen, a UI reload, a logout); the game writes the
 --                   saved data next. The game gives the same event for each, so a zone change says it too, and
---                   "arrived" follows it when the UI stays
+--                   "arrived" follows it when the UI stays. Guard.Tally is called after its listeners
 --   Loop.SETTLE_MS  20,000: the first 20 to 30 seconds after arrival belong to every add-on at once
 --   Loop.FilesLoaded()  called by Main.lua, the last file: checks every flow's steps (Flow.Check, guarded: a
 --                   broken flow is logged and the rest of the add-on starts)
 --   Loop.Loaded()   true from the add-on's load event on
 --
--- From the load event on, each frame runs Flow.Frame and then Work.Frame, each under its own guard, so a throw in
--- one leaves the other running. Layers start by hearing "add-on loaded" in the order their files load; a layer
+-- From the load event on, each frame runs Flow.Frame under its own guard and then Work.Frame, which guards each
+-- job's step itself, under the job's name: so a throw in one leaves the other running, and the memory meter, which
+-- hears the calls made directly inside a door, names each job that ran in the frame (a throw in the scheduler's
+-- own code is caught by the frame's door, after the flows have run).
+--
+-- Layers start by hearing "add-on loaded" in the order their files load; a layer
 -- that hears it and emits a signal of its own (Vars' "saved ready") has that signal heard before any later
 -- layer hears "add-on loaded", so the lower layers are ready by the time the higher ones start.
 local GM = GuildMarket
@@ -48,7 +52,7 @@ Clock.Set(GetGameTimeMilliseconds, GetTimeStamp)
 
 local function Frame()
   Guard.Call("flow frame", Flow.Frame)
-  Guard.Call("work frame", Work.Frame)
+  Work.Frame()
 end
 
 local function Settled()
@@ -79,6 +83,8 @@ end
 
 local function OnGoes()
   Signal.Emit(Loop.GOES)
+  Guard.Tally()          -- how often each error written came again, told before the saved data is written
+  Work.Tally()           -- and the steps that overran, by job
 end
 
 function Loop.FilesLoaded()

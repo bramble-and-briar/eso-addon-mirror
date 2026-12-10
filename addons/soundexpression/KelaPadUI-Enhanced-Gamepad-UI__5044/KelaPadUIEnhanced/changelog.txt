@@ -1,3 +1,14 @@
+3.2.0 - 12/09/2026
+- Dungeon finder: each dungeon now shows its monster mask and shoulder style pages, the monster set pieces (greyed out until collected), how many pieces of each armor set you have, and your achievements for it, all without scrolling. Dungeons you have a pledge for are colored: blue while the pledge is active, green when it is ready to turn in.
+- Crafting favorites and the alchemy and enchanting Products screen have their own setting under Features, so you can turn them off without losing the other gamepad filters.
+- Trade history, companion progress and the daily reset time are now kept separately for each server (NA, EU, PTS). What was saved before moves to the server you are on the first time you log in after the update, and companion tooltips no longer keep ability names in the saved data.
+- Trading house and crafting stations: the tooltips no longer replace the game's own tooltip code. The game's tooltip is built first and the trading information is added to it, so a game update is much less likely to break them. The page counter reads correctly in every language.
+- Trading history: an item split off a stack you bought now takes the most recent matching purchase, and closing a traded listing picks the latest matching one.
+- Fight Stats shows what killed you in the death log again.
+- Account-wide settings now pick up changes made in the HUD editor (interface, buffs, nameplates, in-world, camera and chat bubbles), not only changes made in the options menu.
+- The notice shown when the original KelaPadUI is still installed no longer says your trading history is kept: only settings carry over.
+- Under the hood: fewer protected calls, no more replaced game methods, and checks that stop the add-on from leaking names into other add-ons, following the ESOUI review of 3.1.0.
+
 3.1.0 - 12/06/2026
 - Provisioning: press L3 to favorite a recipe (a star marks it), and the Recipe Filters have a new Favorites only option. Favorites are shared by all your characters.
 - Alchemy and enchanting: fill the slots and press L3 to save that mix as a favorite. Open Favorites with the filter button, choose a row to fill the slots from your bags in one press, and press X to remove one. Favorites are named for the product they make. L3 gives way to writ cycling while two or more writs are active.

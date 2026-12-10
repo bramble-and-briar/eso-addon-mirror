@@ -1,4 +1,4 @@
-Houser's Compendium 1.3.0
+Houser's Compendium 1.4.0
 by @Guardianwulf (with Claude)
 
 Adds three pages under Home Tours in the Group & Activity Finder:
@@ -45,6 +45,13 @@ Skip this home (new in 1.2.0, private):
   shared. If the home grows later, the skip lifts by itself. Type !skipped to see your list;
   right-click > Unskip to undo.
 
+Skipped homes leave Browse (new in 1.4.0):
+  Homes you skip no longer turn up in the game's Recommended and Browse lists at all (Favorites are
+  left alone - you chose those). They come back by themselves once the builder adds items.
+  /htf hideskipped switches back to the old dimmed tiles. /htf hidden says what's being kept out.
+  Optional: /htf hidebelow 25 also hides homes with fewer than 25 items until they grow
+  (/htf hidebelow off to stop). Your own homes are never hidden.
+
 Photos as an idea board (new in 1.2.0):
   Saved homes with a photo link get a painting icon. My Collections > Photos only shows just those,
   so you can browse the cobbles you saved. Right-click > Open photo in browser.
@@ -63,6 +70,8 @@ Visit dots:  grey ring = not visited, red = visited, green = reworked since your
              Also on the game's own Home Tours tiles (visited and reworked only).
              (Counted from the day you install - ESO keeps no history of earlier visits.)
 Ribbons:     gold 1st, silver 2nd, bronze 3rd, blue other places, purple special mentions.
+             New in 1.4.0: on the game's own Home Tours tiles too. Houseborn homes get a trophy cup in
+             their best placing's colour; other contests show the ribbon. Hover for the awards.
 
 Slash commands:
   /htf or /compendium   Name Search (any /htf command also works with /compendium)
@@ -81,6 +90,11 @@ Slash commands:
   /htf pace gentle    Slower, gentler Deep Grow / scans (/htf pace normal to go back)
   /htf skip           Skip the house you're in (private); /htf unskip to undo
   /htf skipped        Show your skipped homes in Name Search
+  /htf hideskipped    Skipped homes: hidden from Browse (default) or dimmed
+  /htf hidebelow 25   Also hide homes under 25 items from Browse (/htf hidebelow off)
+  /htf hidden         How many homes the last list kept out
+  /htf trophies       Houseborn trophies / contest ribbons on the game's Home Tours tiles on/off
+  /htf trophyicons    Preview the trophy icons; /htf trophyicon 2 to switch
   /htf skipicons      Preview the skip icons; /htf skipicon 2 to switch
   /htf photos         My Collections: Photos only on/off
   /htf photoicons     Preview the photo icons; /htf photoicon 2 to switch

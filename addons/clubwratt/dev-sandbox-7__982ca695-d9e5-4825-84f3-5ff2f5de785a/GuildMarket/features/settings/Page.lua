@@ -38,6 +38,7 @@ local Traders = GM.Traders
 local Outside = GM.Outside
 local Tsc = GM.Tsc
 local History = GM.History
+local HistoryReader = GM.HistoryReader
 local Copying = GM.Copying
 
 local SettingsPage = {}
@@ -92,9 +93,11 @@ local function Kept()
     listings = listings + standing
   end
   return Text.Format("Kept: %s items; %s traders seen, %s of them read whole, %s listings standing. Your guilds' " ..
-    "history: %s%s. Read Now reads it at once.", Text.Count(Items.Count()), Text.Count(seen), Text.Count(whole),
-    Text.Count(listings), History.Reading() and "being read now; " or "",
-    readAt and ("last read " .. Text.Ago(Clock.Seconds() - readAt)) or "not read since the game loaded")
+    "history: %s%s; %s. Read Now reads at once what the game holds, and asks the game again for a guild set aside.",
+    Text.Count(Items.Count()), Text.Count(seen), Text.Count(whole), Text.Count(listings),
+    History.Reading() and "being read now; " or "",
+    readAt and ("last read " .. Text.Ago(Clock.Seconds() - readAt)) or "not read since the game loaded",
+    HistoryReader.Status() or "you are in no guild")
 end
 
 -- The outside table's state, for the TSC PRICES row's tooltip.
@@ -165,9 +168,9 @@ local function Make()
     press = function() Signal.Emit(SettingsPage.READ) end })
   SettingsLib.Button(page, { label = "TSC PRICES", text = "Latest Version", tooltip = OutsideState,
     press = function() Signal.Emit(SettingsPage.OUTSIDE) end })
-  Switch(page, "Scan on arrival", "scanOnArrival", "On: talking to a guild trader of a guild you are not in puts " ..
-    "the Market up over the trader and scans the store by itself. Off: the Market still goes up; a scan begins " ..
-    "only on Scan Trader.")
+  Switch(page, "Scan on arrival", "scanOnArrival", "On: at a guild trader's stall the Market goes up over the " ..
+    "trader and scans the store by itself. Off: the Market still goes up; a scan begins only on Scan Trader. At a " ..
+    "guild store opened from a banker nothing begins by itself.")
   Frame(page)
   local scans, sales = Forget(SettingsPage.FORGET_SCANS), Forget(SettingsPage.FORGET_SALES)
   SettingsLib.Button(page, { label = "FORGET TRADER SCANS", text = scans.text, press = scans.press,

@@ -181,10 +181,10 @@ end
 -- Alert families. One cast produces several events with different ids (cast,
 -- damage, stun, immobilize...), so alerts are keyed by family, not by id.
 local FAMILIES = {
-    Petrify            = { key = "trackPetrify",          field = "petrify",   roll = true,  title = "Petrify" },
-    Fossilize          = { key = "trackFossilize",        field = "fossilize", roll = true,  title = "Fossilize" },
-    ["Shattering Rocks"] = { key = "trackShatteringRocks", field = "rocks",    roll = true,  title = "Shattering Rocks" },
-    Standard           = { key = "trackShiftingStandard", field = "standard",  roll = false, title = nil },  -- title from ability
+    Petrify            = { key = "trackPetrify",          field = "petrify",   roll = true,  text = "textPetrify" },
+    Fossilize          = { key = "trackFossilize",        field = "fossilize", roll = true,  text = "textFossilize" },
+    ["Shattering Rocks"] = { key = "trackShatteringRocks", field = "rocks",    roll = true,  text = "textRocks" },
+    Standard           = { key = "trackShiftingStandard", field = "standard",  roll = false, text = "textStandard" },  -- empty = skill name
 }
 local FAMILY_BY_NAME = {
     ["petrify"] = "Petrify", ["fossilize"] = "Fossilize", ["shattering rocks"] = "Shattering Rocks",
@@ -208,9 +208,12 @@ function T.OnDangerFamily(family, abilityId, sourceName)
     if not a or not ADK.Get(a.key) then return end
     local name = (sourceName and sourceName ~= "" and not ADK.IsPlayerName(sourceName)) and sourceName or lastDKName
 
+    -- sliding window: a stream of events (standing in a Standard, a DoT
+    -- refreshing) keeps extending the window, so it alerts once, not every 3s
     local now, key = ADK.Now(), family .. ":" .. tostring(name)
-    if lastCast[key] and now - lastCast[key] < CAST_WINDOW_MS then return end
+    local prev = lastCast[key]
     lastCast[key] = now
+    if prev and now - prev < CAST_WINDOW_MS then return end
 
     local e = name and Enemy(name)
     if e then
@@ -220,7 +223,7 @@ function T.OnDangerFamily(family, abilityId, sourceName)
     if ADK.UI.Alerts then
         ADK.UI.Alerts.Show({
             abilityId = abilityId, family = family, source = e and e.name or nil, roll = a.roll,
-            title = a.title or ADK.Data.Name(abilityId),
+            title = (ADK.Text(a.text) ~= "" and ADK.Text(a.text)) or ADK.Data.Name(abilityId),
         })
     end
 end

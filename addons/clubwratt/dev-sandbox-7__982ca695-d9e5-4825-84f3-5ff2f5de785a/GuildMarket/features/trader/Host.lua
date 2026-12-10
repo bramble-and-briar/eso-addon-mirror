@@ -12,15 +12,13 @@
 -- page it was reading. The same holds when another feature takes the screen off (Shell.Close).
 --
 -- The tooltip beside the screen. The trader's results lay out or clear the same tooltip whenever a page comes;
--- after the game's call the cover asks for the screen's own again, which is laid out here from the view's
--- `beside` for the row under the cursor, as the screen's page lays it.
+-- after the game's call the cover asks the shell to lay again what the screen's page last laid there, a header's
+-- sentence as much as a row's tooltip (Shell.Beside).
 local GM = GuildMarket
 local Log = GM.Log
 local Signal = GM.Signal
 local TradingHouse = GM.TradingHouse
-local Tooltips = GM.Tooltips
 local Scan = GM.Scan
-local Views = GM.Views
 local Shell = GM.Shell
 local Stock = GM.TraderStock
 
@@ -31,24 +29,8 @@ TraderHost.SCENE = "gamepad_trading_house"
 
 local inside = false            -- the add-on's screen is up inside the trader's scene
 
-local function Again()
-  local place, row = Shell.Place(), Shell.Row()
-  local view = place and Views.Get(place.view)
-  if not view or row == nil or not view.beside then
-    return Tooltips.Clear()
-  end
-  local link, title, text = view.beside(row, place)
-  if link then
-    Tooltips.Beside(link)
-  elseif title then
-    Tooltips.Words(title, text)
-  else
-    Tooltips.Clear()
-  end
-end
-
 Shell.Host(TraderHost.NAME, { scene = TraderHost.SCENE, cover = function(take)
-  Stock.Cover(take, Again)
+  Stock.Cover(take, Shell.Beside)
   inside = true
 end })
 

@@ -1,14 +1,48 @@
-local minimap = GeurtsESOBeastMinimap
-local trace = GeurtsESOBeastLog.For("Minimap", "QuestOffers")
+local minimap = GeurtsESOBeast.minimap
+local trace = GeurtsESOBeast.log.For("Minimap", "QuestOffers")
 minimap.questOffers = {}
 local questOffers = minimap.questOffers
 local worldMapPinName = "MAP_PIN_TYPE_GEURTS_ESOBEAST_QUEST_STARTER"
 local cachedTile, cachedRows, cachedRepeatTypes
 local worldMapPinType, worldMapRefreshQueued
 local selectedStarter
+local worldSuspended = false
+
+local function CanReadOffers()
+    return not worldSuspended and IsPlayerActivated() and not SCENE_MANAGER.isLoadingScreenShown
+end
 
 local function IsMapCoordinate(value)
     return type(value) == "number" and value >= 0 and value <= 1
+end
+
+local function FormatName(name)
+    if type(name) == "string" and name ~= "" then return zo_strformat(SI_UNIT_NAME, name) end
+end
+
+function questOffers.GetLocationText(offer)
+    if offer.locationText then return offer.locationText end
+
+    local zoneId = GetQuestZoneId(offer.id)
+    local zone = zoneId > 0 and FormatName(GetZoneNameById(zoneId)) or nil
+    local place = FormatName(GetMapNameById(offer.mapId))
+    local giver = offer.giver
+    if type(giver) == "number" then
+        local library = LibQuestData
+        giver = giver > 0 and library.get_quest_giver and library:get_quest_giver(giver) or nil
+    end
+    giver = FormatName(giver)
+
+    local start
+    if giver then
+        start = "Starts at " .. giver
+        if place and place ~= giver then start = start .. " · " .. place end
+    elseif place then
+        start = "Starts in " .. place
+    end
+    if place == zone then zone = nil end
+    offer.locationText = zone and start and (zone .. "\n" .. start) or zone or start or "Location unavailable"
+    return offer.locationText
 end
 
 local function ReadRepeatType(library, questId)
@@ -44,23 +78,44 @@ local function ReadOfferDetails(library, id)
 end
 
 local function QueueWorldMapRefresh()
-    if not worldMapPinType or worldMapRefreshQueued or not ZO_WorldMap_IsWorldMapShowing() then return end
-    worldMapRefreshQueued = true
-    zo_callLater(function()
-        worldMapRefreshQueued = false
-        if ZO_WorldMap_IsWorldMapShowing() then
+    if not worldMapPinType or worldMapRefreshQueued or not CanReadOffers() or not ZO_WorldMap_IsWorldMapShowing() then return end
+    local request
+    request = zo_callLater(function()
+        if worldMapRefreshQueued ~= request then return end
+        worldMapRefreshQueued = nil
+        if CanReadOffers() and ZO_WorldMap_IsWorldMapShowing() then
             ZO_WorldMap_GetPinManager():RefreshCustomPins(worldMapPinType)
+        else
+            trace.Sample("world-map-refresh-skipped", "reason", "world-map-unavailable")
         end
     end, 0)
+    worldMapRefreshQueued = request
 end
 
 function questOffers.Invalidate()
     cachedTile, cachedRows, cachedRepeatTypes = nil, nil, nil
-    if selectedStarter and HasStartedQuest(LibQuestData, selectedStarter.offer.id) then selectedStarter = nil end
+    if selectedStarter and CanReadOffers() and HasStartedQuest(LibQuestData, selectedStarter.offer.id) then selectedStarter = nil end
     QueueWorldMapRefresh()
 end
 
+function questOffers.Suspend()
+    worldSuspended = true
+    if selectedStarter then selectedStarter.pin = nil end
+    if worldMapRefreshQueued then
+        zo_removeCallLater(worldMapRefreshQueued)
+        worldMapRefreshQueued = nil
+        trace.Event("world-map-refresh-canceled", "reason", "world-transition")
+    end
+    questOffers.Invalidate()
+end
+
+function questOffers.Resume()
+    worldSuspended = false
+    questOffers.Invalidate()
+end
+
 function questOffers.Read(mapId, localCoordinatesOnly)
+    if not CanReadOffers() then return {} end
     local library = LibQuestData
     local index = library and library.quest_map_pin_index
     if not index or not library.get_quest_list then return {} end
@@ -71,9 +126,9 @@ function questOffers.Read(mapId, localCoordinatesOnly)
         trace.Sample("read-offers", mapId)
         -- LibQuestData indexes starters by the first tile's path relative to /maps/.
         local texture = tile:lower():gsub("^.*/maps/", ""):gsub("%.dds$", "")
-        local success, rows = pcall(library.get_quest_list, library, texture)
-        trace.Sample("read-offers-result", "success", success and type(rows) == "table")
-        if not success or type(rows) ~= "table" then return {} end
+        -- The map-specific accessor also projects subzone entries onto their parent map.
+        local rows = library:get_quest_list(texture)
+        if type(rows) ~= "table" then return {} end
         cachedTile, cachedRows, cachedRepeatTypes = tile, rows, {}
     end
 
@@ -108,7 +163,7 @@ function questOffers.Read(mapId, localCoordinatesOnly)
                     end
                     available[#available + 1] = {
                         id = id, name = details.name, x = x, y = y, category = "questAvailable", exact = true,
-                        repeatable = details.repeatable, key = sourceKey,
+                        repeatable = details.repeatable, key = sourceKey, mapId = mapId, giver = row[index.quest_giver],
                     }
                 end
             end
@@ -124,7 +179,7 @@ local function GetStarterSelection(mapId)
 end
 
 local function LayoutWorldMapPins(pinManager)
-    if not ZO_WorldMap_IsWorldMapShowing() then return end
+    if not CanReadOffers() or not ZO_WorldMap_IsWorldMapShowing() then return end
     local mapType = GetMapType()
     if mapType == MAPTYPE_WORLD or mapType == MAPTYPE_COSMIC then return end
     local mapId = GetCurrentMapId()
@@ -150,6 +205,7 @@ local function GetWorldMapPinName(pin)
 end
 
 local function SelectWorldMapStarter(pin)
+    if not CanReadOffers() then return end
     local pinType, offer = pin:GetPinTypeAndTag()
     if pinType ~= worldMapPinType or not offer then return end
     local mapId = GetCurrentMapId()
@@ -165,7 +221,7 @@ local function SelectWorldMapStarter(pin)
 end
 
 local function GetActiveStarterSelection()
-    if not selectedStarter then return end
+    if not selectedStarter or not CanReadOffers() then return end
     local ping = ZO_WorldMap_GetQuestPingData()
     if ping and ping ~= selectedStarter.previousQuestPing then
         selectedStarter = nil
@@ -179,12 +235,13 @@ function questOffers.GetSelectedStarter()
 end
 
 function questOffers.GetSelectedWorldMapControl()
+    if not CanReadOffers() then return end
     local selection = GetStarterSelection(GetCurrentMapId())
     if not selection or not selection.pin or not GetActiveStarterSelection() then return end
     local pinType, offer = selection.pin:GetPinTypeAndTag()
     if pinType == worldMapPinType and offer and offer.key == selection.offer.key then
         local control = selection.pin:GetControl()
-        if not control:IsHidden() then return control end
+        if not control:IsHidden() then return control, questOffers.GetLocationText(offer) end
     end
 end
 
@@ -211,12 +268,16 @@ function questOffers.InitializeWorldMap(enabled)
         tooltip = tooltipMode,
         categoryId = ZO_MapPin.PIN_ORDERS.QUESTS,
         entryName = GetWorldMapPinName,
-        creator = function(pin) InformationTooltip:AddLine(GetWorldMapPinName(pin)) end,
+        creator = function(pin)
+            local _, offer = pin:GetPinTypeAndTag()
+            InformationTooltip:AddLine(offer.name)
+            InformationTooltip:AddLine(questOffers.GetLocationText(offer), "ZoFontGameSmall")
+        end,
     })
     worldMapPinType = _G[worldMapPinName]
     local function RouteActionName(pin)
         local _, offer = pin:GetPinTypeAndTag()
-        local selection = GetStarterSelection(GetCurrentMapId())
+        local selection = CanReadOffers() and GetStarterSelection(GetCurrentMapId())
         local action = selection and selection.offer.key == offer.key and "Clear route to " or "Route to "
         return action .. offer.name
     end

@@ -36,8 +36,24 @@
 --   bound               1 where the sales' bound held the price under the listings' quarter mark
 --   voices, spread      the voices behind the price; the spread around it as a share of it
 --   markLow, markHigh   the prices an eighth of the weight under and over the price's mark
+--   from, weightAt      the point the price stands on: its place in the array of its kind (`how`: In.listing*,
+--                       In.sale*, In.going* or In.outside*), and its weight; 0 with no price
+--   lowWeight           the weight its voices are read over (the low half, of the sales alone where they bound it)
 --   weightListings, weightSeen, weightGuessed, weightOutside   the weight of each kind of point
 --   outside, outsideFits   the group's outside figure as given, to show
+-- Price.Ages(In, Out) -> day, week, older, outside, newest, oldest   for the figures study's log alone (James,
+-- 2026-12-09, 23:58: "we need to make sure that we're not using outdated data in our weights for what a fair price
+-- is"): of the weight the head group's voices are read over (lowWeight), the weight of the points seen in the last
+-- day, from a day to a week ago and longer ago, and the outside figure's (it has no age); and the age in seconds of
+-- the newest and of the oldest point there with any weight (nil with none). A listing is aged from its put-up, as
+-- the rule weighs it; a sale from its time (a day's sum: the middle of its day); a going from the scan that found it
+-- gone. The bands weigh nothing. Reads what Price.Of left for the item; writes nothing; feeds no figure.
+-- Price.ByUnits(In, Out) -> price, bound   for the figures study's log alone (James, 2026-12-09: "the stack of 200
+-- should count pretty much 200 times the other listings"): the head group's price by the same two marks, were
+-- every point also weighed by its units: a listing and a going by their stack, a sale and a day's sum by their
+-- units over their sales; the outside figure, whose units are not kept, left out; the sales' bound with one sale's
+-- doubt in units (the group's units a sale seen, 1 with none); bound 1 where it made the price. Reads the weights
+-- Price.Of left; writes nothing of Out; feeds no figure.
 -- and by position: Out.listingGroup[i], Out.listingWeight[i], Out.saleGroup[i], Out.saleWeight[i], Out.goingGroup[i],
 -- Out.goingChance[i] (the chance a going was a sale, 0 to 1), Out.goingWeight[i] (each fact's weight in the
 -- price). The head is the group of the cheapest listing; with
@@ -81,6 +97,7 @@ local S0 = SURE_ERROR / log(1 / SURE)
 local pointEach, pointWeight, pointKind, pointKey, pointFrom = {}, {}, {}, {}, {}
 local points = 0
 local order, ordered = {}, 0
+local lowEnd = {}               -- by group: the point that ends the low half its voices are read over (Price.Ages)
 
 local function Add(each, weight, kind, key, from)
   local k = points + 1
@@ -211,10 +228,10 @@ local function Voices(In, first, last, salesOnly)
     squares, voice[key] = squares + voice[key] * voice[key], 0
   end
   if squares <= 0 then
-    return 0
+    return 0, weight
   end
   local apart = weight * weight / squares
-  return apart < weight and apart or weight
+  return apart < weight and apart or weight, weight
 end
 
 -- The confidence in a price with `voices` behind it and `spread` around it (a share of the price). One voice
@@ -299,15 +316,18 @@ local function Group(In, Out, g, first, last)
   by.weightGuessed[g], by.weightOutside[g] = sum[GUESS], sum[OUTSIDE]
   if at == 0 then
     by.price[g], by.how[g], by.conf[g], by.voices[g], by.spread[g], by.markLow[g], by.markHigh[g] = 0, 0, 0, 0, 0, 0, 0
+    by.from[g], by.weightAt[g], by.lowWeight[g] = 0, 0, 0
     return whole
   end
   local price = pointEach[order[at]]
   local low = pointEach[order[MarkAt(first, last, total, LOW_SHARE - BAND, salesOnly)]]
   local high = pointEach[order[MarkAt(first, last, total, LOW_SHARE + BAND, salesOnly)]]
   local side = MarkAt(first, last, total, 2 * LOW_SHARE, salesOnly)
-  local voices = Voices(In, first, side, salesOnly)
+  local voices, lowWeight = Voices(In, first, side, salesOnly)
+  lowEnd[g] = order[side]
   local spread = price > 0 and (high - low) / price or 0
   by.price[g], by.how[g], by.markLow[g], by.markHigh[g] = price, pointKind[order[at]], low, high
+  by.from[g], by.weightAt[g], by.lowWeight[g] = pointFrom[order[at]], pointWeight[order[at]], lowWeight
   by.voices[g], by.spread[g], by.conf[g] = voices, spread, Confidence(voices, spread)
   return whole
 end
@@ -348,6 +368,97 @@ function Price.Of(In, Out)
   end
   Out.groups = g
   Evidence.Head(HeadOf(In, Out, heaviest))
+end
+
+-- Price.Ages' sums: the weight in each band of age, the outside figure's, and the newest and oldest age.
+local aged = { day = 0, week = 0, older = 0, outside = 0, newest = nil, oldest = nil }
+
+local function Aged(weight, age)
+  age = age > 0 and age or 0
+  if age < DAY then
+    aged.day = aged.day + weight
+  elseif age < 7 * DAY then
+    aged.week = aged.week + weight
+  else
+    aged.older = aged.older + weight
+  end
+  aged.newest = (not aged.newest or age < aged.newest) and age or aged.newest
+  aged.oldest = (not aged.oldest or age > aged.oldest) and age or aged.oldest
+end
+
+function Price.Ages(In, Out)
+  local g, last = Out.group, lowEnd[Out.group]
+  aged.day, aged.week, aged.older, aged.outside, aged.newest, aged.oldest = 0, 0, 0, 0, nil, nil
+  if Out.price <= 0 or not last then
+    return 0, 0, 0, 0, nil, nil
+  end
+  local L, S, G = In.listings, In.sales, In.goings
+  local lastEach = last <= L and In.listingEach[last] or last <= L + S and In.saleEach[last - L]
+    or last <= L + S + G and In.goingEach[last - L - S] or In.outsideEach[last - L - S - G]
+  -- A point stands in the low half that ends at point `last` (priced lastEach) where it is cheaper, or as cheap and
+  -- no later in Price.Of's points: listings, then sales, goings and outsides, each in its own order.
+  local salesOnly, now = Out.bound == 1, In.now
+  for i = 1, salesOnly and 0 or L do
+    local each = In.listingEach[i]
+    if (each < lastEach or each == lastEach and i <= last) and Out.listingGroup[i] == g and Out.listingWeight[i] > 0 then
+      Aged(Out.listingWeight[i], now - In.listingEnds[i] + Evidence.LISTING_S)
+    end
+  end
+  for i = 1, S do
+    local each = In.saleEach[i]
+    if (each < lastEach or each == lastEach and L + i <= last) and Out.saleGroup[i] == g and Out.saleWeight[i] > 0 then
+      Aged(Out.saleWeight[i], now - In.saleTime[i])
+    end
+  end
+  for i = 1, G do
+    local each = In.goingEach[i]
+    if (each < lastEach or each == lastEach and L + S + i <= last) and Out.goingGroup[i] == g
+      and Out.goingWeight[i] > 0 then
+      Aged(Out.goingWeight[i], now - In.goingTime[i])
+    end
+  end
+  local key = Out.level * 8 + Out.quality
+  for i = 1, salesOnly and 0 or In.outsides do
+    local each = In.outsideEach[i]
+    if (each < lastEach or each == lastEach and L + S + G + i <= last) and In.outsideFits[i] == 1
+      and KeyOf(In, In.outsideLevel[i], In.outsideQuality[i]) == key then
+      aged.outside = aged.outside + OUTSIDE_WEIGHT
+    end
+  end
+  return aged.day, aged.week, aged.older, aged.outside, aged.newest, aged.oldest
+end
+
+function Price.ByUnits(In, Out)
+  local g, units, sales = Out.group, 0, 0
+  points = 0
+  for i = 1, In.listings do
+    if Out.listingGroup[i] == g then
+      Add(In.listingEach[i], Out.listingWeight[i] * In.listingStack[i], LISTING, 0, i)
+    end
+  end
+  for i = 1, In.sales do
+    if Out.saleGroup[i] == g then
+      Add(In.saleEach[i], Out.saleWeight[i] / In.saleCount[i] * In.saleUnits[i], SEEN, 0, i)
+      units, sales = units + In.saleUnits[i], sales + In.saleCount[i]
+    end
+  end
+  for i = 1, In.goings do
+    if Out.goingGroup[i] == g then
+      Add(In.goingEach[i], Out.goingWeight[i] * In.goingStack[i], GUESS, 0, i)
+    end
+  end
+  Sort()
+  local whole, sold = 0, 0
+  for k = 1, points do
+    whole = whole + pointWeight[k]
+    sold = sold + (pointKind[k] == LISTING and 0 or pointWeight[k])
+  end
+  local at = MarkAt(1, points, whole, LOW_SHARE, false)
+  local bound, reached = MarkAt(1, points, sold + DOUBT * (sales > 0 and units / sales or 1), LOW_SHARE, true)
+  if reached and at > 0 and pointEach[order[bound]] < pointEach[order[at]] then
+    return pointEach[order[bound]], 1
+  end
+  return at > 0 and pointEach[order[at]] or 0, 0
 end
 
 GM.Price = Price

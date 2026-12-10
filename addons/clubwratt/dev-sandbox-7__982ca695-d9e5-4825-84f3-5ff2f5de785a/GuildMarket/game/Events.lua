@@ -8,6 +8,10 @@
 --                                         namespace another add-on holds, is an error where it is written
 --   Events.Every(label, ms, fn)           fn() every ms; ms 0 is every frame. A label in use is an error
 --   Events.Later(label, ms, fn)           fn() once, ms from now; the undo before then cancels it
+--   Events.Timer(label, fn) -> start, stop   one timer made once: start(ms) calls fn() once, ms from now, and
+--                                         a start before then begins the wait again; stop() calls it off. Made
+--                                         once, so a start or a stop makes nothing (a wait begun again at each
+--                                         of many moves). A label in use is an error
 --   Events.Hook(target, name, label, fn)  fn(...) after the game's function target[name] with the same
 --                                         arguments, through SecurePostHook: the game's function and its
 --                                         results are untouched. The game has no way to take a hook away, so
@@ -78,6 +82,31 @@ function Events.Later(label, ms, fn)
       EVENT_MANAGER:UnregisterForUpdate(namespace)
     end
   end
+end
+
+function Events.Timer(label, fn)
+  if updates[label] then
+    error("Events.Timer: the label " .. tostring(label) .. " is in use", 2)
+  end
+  updates[label] = true
+  local namespace = PREFIX .. "timer." .. label
+  local pending = false
+  local function Stop()
+    if pending then
+      pending = false
+      EVENT_MANAGER:UnregisterForUpdate(namespace)
+    end
+  end
+  local guarded = Guard.Wrap(label, function()
+    Stop()
+    return fn()
+  end)
+  local function Start(ms)
+    Stop()
+    pending = true
+    EVENT_MANAGER:RegisterForUpdate(namespace, ms, guarded)
+  end
+  return Start, Stop
 end
 
 function Events.Hook(target, name, label, fn)

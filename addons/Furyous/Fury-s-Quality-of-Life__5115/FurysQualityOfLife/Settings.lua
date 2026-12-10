@@ -321,10 +321,10 @@ function QOL.InitSettings()
 
         { type = "header", name = "Who pulled", state = On("pullCallout") },
         { type = "description",
-          text = "In group dungeons, trials and arenas: the first group member to go into combat pulled. The game doesn't tell addons what other players hit, " ..
-                 "so it is a good guess, not a referee: an enemy that walks into the group can make it name the wrong person." },
+          text = "In group dungeons, trials and arenas: your own first hit, miss or debuff on an enemy names you. When someone else pulls, the first damage report a group member shares through LibGroupCombatStats (if you have it) names them. " ..
+                 "It is a good guess, not a referee." },
         Switch("pullCallout", "Who pulled",
-            "When a fight starts, one line in your own chat window says who pulled. Up to three names; when more than three go into combat at the same moment, it says group pull and how many, with no names. Nobody else sees it.", QOL.RefreshWhoPulled),
+            "When a fight starts, one line in your own chat window says who pulled. One name, or \"couldn't tell\" when the game gave nothing to go on. Nobody else sees it.", QOL.RefreshWhoPulled),
         Switch("pullFlash", "Flash it on screen",
             "Only matters when Who pulled is on. Also flashes the line across the screen, without a sound."),
         Switch("pullShare", "Put it in the group chat box",

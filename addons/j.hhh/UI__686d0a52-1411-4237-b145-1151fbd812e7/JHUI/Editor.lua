@@ -384,6 +384,7 @@ local function ensureScene()
         end
     end)
     Editor.scene=scene
+    if BUI.AddStatTrackerEditorScene then BUI.AddStatTrackerEditorScene(scene) end
     return true
 end
 function Editor:Open()
@@ -432,7 +433,6 @@ function Editor:Open()
         gf:ApplySavedSettings(true,false)
         include(gf:GetControl(),'ALTGF_UnitFrames',nil,'Alternative Group Frames')
     end
-    include(hasGeometry(PENTEST_TLW) and PENTEST_TLW or getPreviewControl('PENTEST_TLW',300,300),'PENTEST_TLW',nil,'PenTest')
     -- Actual NPC "X TALK" reticle prompt (distinct from player-to-player prompt).
     local npcPrompt=rawget(_G,'RETICLE') and RETICLE.interact
     if hasGeometry(npcPrompt) then

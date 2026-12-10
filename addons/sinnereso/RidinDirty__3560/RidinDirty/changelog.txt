@@ -1,7 +1,5 @@
-2026.12.07
-- Softened and standardized many control colors and onscreen messages.
-- Corrected some potentially incorrect teleport messaging.
-- Decided to clean up and simplify much code and just go with display names everywhere.
+2026.12.10
+- As expected wide open /tp was a little much and conflicting with housing so I have filtered housing out to give this a whirl.
 ** POSSIBLE FUTURE OPTIONS **
 - bank manager toggle oddities.
 - improve avt efficiency

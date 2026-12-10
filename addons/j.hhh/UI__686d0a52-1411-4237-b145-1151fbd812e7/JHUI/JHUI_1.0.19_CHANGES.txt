@@ -1,0 +1,7 @@
+JH UI 1.0.19 (based on 1.0.18)
+- PenTest removed. Two supplied DT5 exports imported at runtime using original DebuffTracker 5.21.24 serializer/schema, stats and renderer by SkullElf. No DebuffTracker editor or other trackers are started. Original visual settings and texture bytes preserved; only texture path and window names changed for embedding.
+- Two individually movable tracker windows; original initial attachment preserved until manually moved. Original DebuffTracker zone-dependent penetration cap and brief in-combat target hold retained. Hybrid effective total calculation accounts for damage-type-specific poison.
+- M0R boss bar: 45 UI-unit rectangular fill, independent of native status bar textures. Modern health flag, legacy fallback, power event and polling. Native M0R resource formatter when available, percentage-safe fallback. Existing mechanism data retained.
+- Auto-Claim or Hide Tome Challenges 2.0.1 by @code65536, embedded with reversible hide mode.
+- BindAll 1.5 by ownedbynico, using original MyUI console bag guards; manual button and gamepad binding; auto-bind default off.
+- Saved variables and account whitelist retained; no PS5 runtime test was possible here.

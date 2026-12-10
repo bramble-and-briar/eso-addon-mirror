@@ -1,9 +1,9 @@
 ## Title: JH UI
-## Description: Combat reticle, HUD editor and attribute bars
+## Description: Combat reticle, HUD editor, boss bar, stat trackers and utility modules
 ## Author: Satuve, j.hhh
-## Version: 1.0.14
-## SavedVariables: MyUIReticleVars MyUIMoverVars OffBalanceTrackerVariables AltBossBarSavedVariables AltGroupFramesSavedVariables PenTest_Save
-## OptionalDependsOn: LibAddonMenu-2.0 LibStub LibGamepad CrutchAlerts
+## Version: 1.0.24
+## SavedVariables: MyUIReticleVars MyUIMoverVars OffBalanceTrackerVariables AltBossBarSavedVariables AltGroupFramesSavedVariables AutoClaimTomePointsSavedVariables BASV
+## OptionalDependsOn: LibAddonMenu-2.0 LibStub LibGamepad CrutchAlerts FCOItemSaver
 ## APIVersion: 101050 101051
 
 ; My UI is a modified adaptation of Bandits User Interface.
@@ -39,8 +39,23 @@ AltGroupFramesBuffs.lua
 AltGroupFrames.xml
 MOR_AltBossBar.lua
 MOR_AltBossBar.xml
-PenTest_en.lua
-PenTest.lua
-PenTest.xml
+DT/Core/Namespace.lua
+DT/Core/Localization.lua
+DT/Core/Util.lua
+DT/Core/Constants.lua
+DT/Core/Schema.lua
+DT/Core/Serializer.lua
+DT/Core/Units.lua
+DT/Core/Effects.lua
+DT/Core/Load.lua
+DT/Core/Stats.lua
+DT/Display/Style.lua
+DT/Display/Displays.lua
+DT/ExportedTrackers.lua
+DT/JHUI_Trackers.lua
+AutoClaimTomePoints.lua
+BindAll.lua
+BindAllMenu.lua
+Bindings.xml
 Initialize.lua
 JHUI.lua

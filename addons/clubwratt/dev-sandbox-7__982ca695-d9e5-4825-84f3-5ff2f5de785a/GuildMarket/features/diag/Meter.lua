@@ -1,6 +1,8 @@
 -- Meter: whose memory it is. The add-on pool and the Lua heap are read as the add-on's code is entered from the
 -- game and again as it returns (Guard.Doors: the outermost entry only, so a door inside a door is that door's),
--- and the change is summed by the door's label. Nothing else runs while the add-on's code runs, so what moved
+-- and the change is summed by the door's label. The pool is also read round each guarded call made directly
+-- inside a door (a job's step inside the frame's update, a cell inside the table's drawing) and summed by that
+-- call's label: a line names the calls whose pool moved most since the line before ("within the doors, by call"). Nothing else runs while the add-on's code runs, so what moved
 -- inside a door is that entry's own, the game's functions it called included; the pool's change over a stretch
 -- less that sum came from outside the add-on's code: the game, other add-ons, the collector giving back.
 --
@@ -28,7 +30,10 @@
 -- frame). A door makes no garbage: numbers summed into tables keyed by the doors' labels, the code's own texts.
 -- Where the game gives no pool reading as this file runs, nothing of the meter is set and it writes nothing.
 --
--- Meter publishes no function: nothing uses diag, and the folder can be taken out whole.
+-- Meter publishes one function, for diag's own trail; nothing outside diag uses it, and the folder can be taken out
+-- whole:
+--   Meter.Hear(frame, call)   frame(ms) as each frame's update returns, with its milliseconds; call(label) as each
+--                             call made directly inside a door returns
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
@@ -45,7 +50,10 @@ local STEP_MB = 1           -- a line where the pool stands this far over the la
 local BACK_MB = 3           -- or this far over its lowest since that line, having fallen
 local DOORS_NAMED = 6       -- doors named on a line, the largest change of pool first
 local SESSION_NAMED = 10    -- and on the line as the UI goes
+local WITHIN_NAMED = 8      -- calls within the doors named on a line
 
+local FRAME = "frame"       -- the door of the frame's update (Loop's Events.Every)
+local onFrame, onCall = nil, nil   -- Meter.Hear's
 local abs = math.abs
 
 -- A change as a line words it: what rounds to nothing is 0, never "-0.00".
@@ -62,6 +70,7 @@ local function Sums()
   return { pool = {}, heap = {}, ms = {}, calls = {} }
 end
 local stretch, session = Sums(), Sums()
+local within, withinPool = { pool = {}, calls = {} }, nil   -- the same for the calls made directly inside a door
 
 local atPool, atHeap, atMs = nil, 0, 0          -- read as the outermost door was entered
 local markPool, markHeap, markMs, low = nil, 0, 0, 0   -- the last line's figures, and the lowest since
@@ -148,6 +157,47 @@ local function Jobs()
   return Text.Format("%s%s", Text.Count(Work.Count()), job and (" (\"" .. tostring(job.name) .. "\" shown)") or "")
 end
 
+-- A call made directly inside a door (a job's step in the frame, a cell in the table's drawing): the pool round it.
+local function EnterWithin()
+  withinPool = Memory.Pool()
+end
+
+local function LeaveWithin(label)
+  if onCall then
+    onCall(label)
+  end
+  local pool = Memory.Pool()
+  if pool and withinPool then
+    within.pool[label] = (within.pool[label] or 0) + pool - withinPool
+    within.calls[label] = (within.calls[label] or 0) + 1
+  end
+end
+
+-- The calls within the doors since the last line whose pool moved most, as text; their sums are then emptied.
+local function Within()
+  local count = 0
+  for label, n in pairs(within.calls) do
+    if n > 0 and abs(within.pool[label]) >= 0.005 then
+      count = count + 1
+      names[count] = label
+    end
+  end
+  for i = count + 1, #names do
+    names[i] = nil
+  end
+  byPool = within.pool
+  table.sort(names, Larger)
+  local text = ""
+  for i = 1, count < WITHIN_NAMED and count or WITHIN_NAMED do
+    text = text .. (i > 1 and ", " or "") .. Text.Format("%s %+.2f (%s)", names[i], within.pool[names[i]],
+      Text.Count(within.calls[names[i]]))
+  end
+  for label in pairs(within.calls) do
+    within.pool[label], within.calls[label] = 0, 0
+  end
+  return count > 0 and text or "none that moved it"
+end
+
 -- One line for the stretch since the last, and a new stretch begun.
 local function Line(said, pool)
   local heap, now = Heap(markHeap), Clock.Ms()
@@ -156,9 +206,9 @@ local function Line(said, pool)
   lines = lines + 1
   Log.Add("mem", "the pool %s %.2f -> %.2f MB (%+.2f) in %.0f s, %.2f at its lowest between, %+.2f since the load " ..
     "event; the heap %.1f -> %.1f MB (%+.1f); inside the add-on's doors %+.2f MB (heap %+.1f) in %s entries of " ..
-    "%.0f ms: %s; outside them %+.2f MB (heap %+.1f); jobs under way %s",
+    "%.0f ms: %s; within the doors, by call: %s; outside them %+.2f MB (heap %+.1f); jobs under way %s",
     said, markPool, pool, Mb(pool - markPool), (now - markMs) / 1000, low, Mb(pool - loadPool), markHeap, heap,
-    HeapMb(heap - markHeap), Mb(inPool), HeapMb(inHeap), Text.Count(inCalls), inMs, text,
+    HeapMb(heap - markHeap), Mb(inPool), HeapMb(inHeap), Text.Count(inCalls), inMs, text, Within(),
     Mb(pool - markPool - inPool), HeapMb(heap - markHeap - inHeap), Jobs())
   markPool, markHeap, markMs, low = pool, heap, now, pool
 end
@@ -183,7 +233,11 @@ local function Leave(label)
   if not pool or not atPool then
     return
   end
-  Add(stretch, label, pool - atPool, Heap(atHeap) - atHeap, Clock.Ms() - atMs)
+  local ms = Clock.Ms() - atMs
+  Add(stretch, label, pool - atPool, Heap(atHeap) - atHeap, ms)
+  if onFrame and label == FRAME then
+    onFrame(ms)
+  end
   if markPool then
     Look(pool)
   end
@@ -242,11 +296,15 @@ local function Goes()
 end
 
 if filePool then
-  Guard.Doors(Enter, Leave)
+  Guard.Doors(Enter, Leave, EnterWithin, LeaveWithin)
   Signal.On(Loop.LOADED, Loaded)
   Signal.On(Loop.ARRIVED, Arrived)
   Signal.On(Loop.SETTLED, Settled)
   Signal.On(Loop.GOES, Goes)
+end
+
+function Meter.Hear(frame, call)
+  onFrame, onCall = frame, call
 end
 
 GM.Meter = Meter

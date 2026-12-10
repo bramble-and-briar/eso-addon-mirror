@@ -84,7 +84,7 @@ end
 local function SetPhase(slot, roll)
     slot.rolled = roll
     local color = roll and C.ROLL or C.DANGER
-    slot.action:SetText(roll and "ROLL NOW" or "AVOID")
+    slot.action:SetText(ADK.Text(roll and "textRoll" or "textAvoid"))
     slot.action:SetColor(ADK.RGB(color))
     slot.bar:SetFill(color, 0.9)
     if roll then ADK.PlaySound("roll") end
@@ -139,6 +139,7 @@ function M.Show(opts)
 
     active[#active + 1] = slot
     Reflow()
+    Kit.Hold("avoid", slot.duration + 400)
     Kit.FadeIn(slot.card, 100)
     ADK.PlaySound("avoid")
     Kit.Ticker("alerts", Tick)
@@ -152,6 +153,10 @@ function M.Clear()
         s.fading = false
         Release(s)
     end
+end
+
+function M.ApplyText()
+    for _, s in ipairs(active) do SetPhase(s, s.rolled) end
 end
 
 function M.ApplyFont()

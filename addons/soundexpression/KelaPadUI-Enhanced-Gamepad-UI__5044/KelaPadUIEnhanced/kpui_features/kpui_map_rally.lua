@@ -3,6 +3,8 @@
 -- the group rally point at the map cursor. The keybind group is active for the
 -- whole map scene, so it also remains available while the map options are open.
 
+local KelaPadUI = KelaPadUI
+
 local KELA_MAP_RALLY_KEYBINDS = nil
 local KELA_MAP_RALLY_KEYBINDS_SHOWN = false
 local KELA_MAP_RALLY_TOLERANCE = 0.005

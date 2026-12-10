@@ -7,23 +7,24 @@ local colourStartup
 local colourSet
 local notifyingNorm = false
 local notifyingLoud = false
+local isBoxActive = false
 
---how many box slots will be used for constant messages, leave 1 line free and then the rest can be used for temporary messages
-local boxNotifySlotsInUse = 0
+
 
 --to use
 --trialAlerts.savedVariables.notificationType
 --trialAlerts.savedVariables.RoleType
---trialAlerts.savedVariables.shouldPlaySound
 
 trialAlerts = {}
 
 trialAlerts.appName = "trialAlerts"
 
+trialAlerts.boxNotifySlotsInUse = 0--how many box slots will be used for constant messages, leave 1 line free and then the rest can be used for temporary messages
+
 trialAlerts.defaults = {
     xAxisTextNorm = 0,
     yAxisTextNorm = 180,
-    xAxisTextBox = 500,
+    xAxisTextBox = 400,
     yAxisTextBox = 400,
     uiSizeNorm = 4,
     uiSizeBox = 2,
@@ -61,7 +62,7 @@ function trialAlerts.printMessage(msg)
     chat:Print(msg)
 end
 
---clean player names, remove last 2 characters, ^N ^M ^F
+--clean names, remove last 3 characters, ^Nx ^Mx ^Fx
 function trialAlerts.cleanName(str)
     return str:sub(1, -4)
 end
@@ -121,6 +122,7 @@ end
 --post to obnoxious notification
 function trialAlerts.updateBox(todo)
     --todo: finish
+    trialTrackBox:SetHidden(false)
 end
 
 --gamepad positioning mode for the normal notification.
@@ -207,6 +209,37 @@ local function toggleBoxNotifyMover()
     end
 end
 
+--helper function to clear all text fields in box
+local function clearAllBox()
+    for i = 1, 10 do
+        local label = _G["trialTrackBoxNotify" .. i]
+        if label then
+            label:SetText("")
+        end
+    end
+end
+
+--helper function to populate the box with example text
+local function populateAllBox()
+    for i = 1, 10 do
+        local label = _G["trialTrackBoxNotify" .. i]
+        if label then
+            label:SetText("Hello from box " .. i)
+        end
+    end
+end
+
+--helper function to set colour of box text fields
+local function setBoxColour(colour)
+    local r, g, b, a = colour:UnpackRGBA()
+    for i = 1, 10 do
+        local label = _G["trialTrackBoxNotify" .. i]
+        if label then
+            label:SetColor(r, g, b, a)
+        end
+    end
+end
+
 --when UI opens
 local function onMenuOpened()
     isMenuOpen = true
@@ -218,23 +251,13 @@ end
 --when UI closes
 local function onMenuClosed()
     isMenuOpen = false
-    --deactivate the right stick movement from normal adjustment
-    if normalNotifyMover.active then
-        DIRECTIONAL_INPUT:Deactivate(normalNotifyMover)
-    normalNotifyMover.active = false
-    end
-    --deactivate the right stick movement from normal adjustment
-    if boxNotifyMover.active then
-        DIRECTIONAL_INPUT:Deactivate(boxNotifyMover)
-        boxNotifyMover.active = false
-    end
-
+    --enable text field that is being used or clear text of any not in use
     if notifyingNorm then trialTrackNormNotify:SetHidden(false) else trialTrackNormNotify:SetText("") end
     if notifyingLoud then trialTrackLoudNotify:SetHidden(false) else trialTrackLoudNotify:SetText("") end
-
-    --todo: emulate other checks with box
-    trialTrackBox:SetHidden(false)
+    if isBoxActive then trialTrackBox:SetHidden(false) else clearAllBox() end
 end
+
+local flagForMenu = false
 
 --scene state change, handle UI opening and closing
 local function onSceneStateChange(scene, oldState, newState)
@@ -245,21 +268,27 @@ local function onSceneStateChange(scene, oldState, newState)
             if  newState == SCENE_HIDING then onMenuOpened()
             elseif  newState == SCENE_HIDDEN then onMenuClosed()
             end
-        -- Optional: Also catches backing out of the Gamepad Options/Addons scene specifically
-        elseif (sceneName == "gamepad_options_root" or sceneName == "gamepad_options_panel") and newState == SCENE_HIDDEN then
-            --deactivate the right stick movement from normal adjustment
-            if normalNotifyMover.active then
-                DIRECTIONAL_INPUT:Deactivate(normalNotifyMover)
-                normalNotifyMover.active = false
+        elseif sceneName == "playerSubmenu" and newState == SCENE_SHOWN then
+            if flagForMenu then
+                trialAlerts.notifyLoud("working", 1000)
+                --here is where player closes an addons options menu and returns to the main addon screen
+                --deactivate the right stick movement from normal adjustment
+                if normalNotifyMover.active then
+                    DIRECTIONAL_INPUT:Deactivate(normalNotifyMover)
+                    normalNotifyMover.active = false
+                end
+                --deactivate the right stick movement from box adjustment
+                if boxNotifyMover.active then
+                    DIRECTIONAL_INPUT:Deactivate(boxNotifyMover)
+                    boxNotifyMover.active = false
+                end
+                --hide boxes from any movement changes, when the menu/UI closes the addon will enable whichever text area is being used
+                trialTrackNormNotify:SetHidden(true)
+                trialTrackLoudNotify:SetHidden(true)
+                trialTrackBox:SetHidden(true)
+                --reset flag, it's 1 time use, it is set in the first option of the addons options setup
+                flagForMenu = false
             end
-            --deactivate the right stick movement from normal adjustment
-            if boxNotifyMover.active then
-                DIRECTIONAL_INPUT:Deactivate(boxNotifyMover)
-                boxNotifyMover.active = false
-            end
-
-            trialTrackNormNotify:SetText("")
-            trialTrackLoudNotify:SetText("")
         end
     end
 end
@@ -284,7 +313,7 @@ local function setFontSize(textArea, stage)
     textArea:SetFont("$(GAMEPAD_BOLD_FONT)|" .. s.font .. "|soft-shadow-thick")
 end
 
---set box font size
+--helper function to set box font size
 local function setFontSizeBox(stage)
     for i = 1, 10 do
         local label = GetControl(trialTrackBox, "Notify" .. i)
@@ -306,7 +335,6 @@ local function createOptions()
         registerForRefresh = true,
         registerForDefaults = true,
     }
-    --todo: figure out how to know LAM has closed so can blank text and stop controller stick movement monitoring
     local optionsData = {
         {
             type = "description",
@@ -321,9 +349,9 @@ local function createOptions()
         {
             type = "dropdown",
             name = "Notification Type",
-            tooltip = "Choose between different types of notifications.\n\nOBNOXIOUS notifications are loud and proud, you cannot miss it, it will tell you exactly when to do a mechanic and how to do it.\n\nNORMAL notifications just tell you that a mechanic is happening without guiding you to take a specific action.\n\nTRIAL LEAD is a smaller box type panel, you still get the same notifications as normal but in a much more discreet way that takes up less screen space.",
+            tooltip = "Choose between different types of notifications.\n\nOBNOXIOUS notifications are loud and proud, you cannot miss it, it will tell you exactly when to do a mechanic and how to do it.\n\nNORMAL notifications just tell you that a mechanic is happening without guiding you to take a specific action.\n\nTRIAL LEAD is a smaller box type panel, you get the same notifications as normal but in a much more discreet way that takes up less screen space plus you get extra information.",
             choices = trialAlerts.notificationType,
-            getFunc = function() return trialAlerts.savedVariables.notificationType end,
+            getFunc = function() flagForMenu = true return trialAlerts.savedVariables.notificationType end,
             setFunc = function(var) trialAlerts.savedVariables.notificationType = var end,
         },
         {
@@ -379,7 +407,8 @@ local function createOptions()
                 return trialAlerts.savedVariables.uiSizeBox
             end,
             setFunc = function(value)
-                --todo: add messages here for adjustment
+                populateAllBox()
+                trialTrackBox:SetHidden(false)
                 trialAlerts.savedVariables.uiSizeBox = value
                 setFontSizeBox(value)
                 setAnchorBox()
@@ -389,12 +418,13 @@ local function createOptions()
         {
             type = "checkbox",
             name = "Text Position Trial Lead",
-            tooltip = "Use the Right-Stick movement to adjust the TRIAL LEAD notification box position.\nToggle ON to use the stick to move the box and toggle OFF when you are finished.",
+            tooltip = "Use the Right-Stick movement to adjust the screen position of the TRIAL LEAD notification box.\nToggle ON to use the stick to move the box and toggle OFF when you are finished.",
             getFunc = function()
                 return boxNotifyMover.active
             end,
             setFunc = function(value)
-                --todo: add messages here for adjustment
+                populateAllBox()
+                trialTrackBox:SetHidden(false)
                 if value then
                     toggleBoxNotifyMover()
                 elseif boxNotifyMover.active then
@@ -420,39 +450,19 @@ local function createOptions()
                 --set colour obnoxious
                 trialTrackLoudNotify:SetColor(colourSet:UnpackRGBA())
                 --set colour box
-                trialTrackBoxNotify1:SetColor(colourSet:UnpackRGBA())
-                trialTrackBoxNotify2:SetColor(colourSet:UnpackRGBA())
-                trialTrackBoxNotify3:SetColor(colourSet:UnpackRGBA())
-                trialTrackBoxNotify4:SetColor(colourSet:UnpackRGBA())
-                trialTrackBoxNotify5:SetColor(colourSet:UnpackRGBA())
-                trialTrackBoxNotify6:SetColor(colourSet:UnpackRGBA())
-                trialTrackBoxNotify7:SetColor(colourSet:UnpackRGBA())
-                trialTrackBoxNotify8:SetColor(colourSet:UnpackRGBA())
-                trialTrackBoxNotify9:SetColor(colourSet:UnpackRGBA())
-                trialTrackBoxNotify10:SetColor(colourSet:UnpackRGBA())
+                setBoxColour(colourSet)
             end,
         },
         {
             type = "button",
             name = "Show Colour",
-            tooltip = "Show a short notification with the new colour you have set.",
+            tooltip = "Press X to show a short notification with the new colour you have set.",
             func = function()
-
-
                 trialTrackNormNotify:SetText("Hello from NORMAL notify")
                 trialTrackNormNotify:SetHidden(false)
                 trialTrackLoudNotify:SetText("Hello from Loud Obnoxious")
                 trialTrackLoudNotify:SetHidden(false)
-                trialTrackBoxNotify1:SetText("Hello from box 1")
-                trialTrackBoxNotify2:SetText("Hello from box 2")
-                trialTrackBoxNotify3:SetText("Hello from box 3")
-                trialTrackBoxNotify4:SetText("Hello from box 4")
-                trialTrackBoxNotify5:SetText("Hello from box 5")
-                trialTrackBoxNotify1:SetText("Hello from box 6")
-                trialTrackBoxNotify2:SetText("Hello from box 7")
-                trialTrackBoxNotify3:SetText("Hello from box 8")
-                trialTrackBoxNotify4:SetText("Hello from box 9")
-                trialTrackBoxNotify5:SetText("Hello from box 10")
+                populateAllBox()
                 trialTrackBox:SetHidden(false)
 
                 zo_callLater(function ()
@@ -460,17 +470,8 @@ local function createOptions()
                     trialTrackNormNotify:SetHidden(true)
                     trialTrackLoudNotify:SetText("")
                     trialTrackLoudNotify:SetHidden(true)
-                    trialTrackBoxNotify1:SetText("hi box 1")--todo: blank these and hide them
-                    trialTrackBoxNotify2:SetText("hi box 2")
-                    trialTrackBoxNotify3:SetText("hi box 3")
-                    trialTrackBoxNotify4:SetText("hi box 4")
-                    trialTrackBoxNotify5:SetText("hi box 5")
-                    trialTrackBoxNotify1:SetText("hi box 6")
-                    trialTrackBoxNotify2:SetText("hi box 7")
-                    trialTrackBoxNotify3:SetText("hi box 8")
-                    trialTrackBoxNotify4:SetText("hi box 9")
-                    trialTrackBoxNotify5:SetText("hi box 10")
-                    trialTrackBox:SetHidden(false)--todo: change this
+                    clearAllBox()
+                    trialTrackBox:SetHidden(true)
                 end, 2000)
              end,
         },
@@ -486,14 +487,21 @@ local function createOptions()
             end,
             default = trialAlerts.defaults.shouldPlaySound,
         },
-        --todo:add option to reset all visual positions, maybe rest variables and reloadui
+        {
+            type = "button",
+            name = "Reset Settings",
+            tooltip = "Press X to restore all default settings, delete the addons saved variables for this character and Reload the UI.\n\n|cFF0000Use with Caution|r",
+            func = function()
+                trialAlerts.savedVariables:ResetToDefaults()
+                ReloadUI("ingame")
+             end,
+        },
         {
             type = "divider",
             height = 0,
             width = "full",
         }
     }
-
     LAM:RegisterAddonPanel("Trial Alerts", panelData)
     LAM:RegisterOptionControls("Trial Alerts", optionsData)
 end
@@ -553,37 +561,10 @@ local function onAddOnLoaded(event, name)
 
     --setup box panel notification area
     trialTrackBox:SetMovable(true)
-    setFontSize(trialTrackBoxNotify1, trialAlerts.savedVariables.uiSizeBox)
-    setFontSize(trialTrackBoxNotify2, trialAlerts.savedVariables.uiSizeBox)
-    setFontSize(trialTrackBoxNotify3, trialAlerts.savedVariables.uiSizeBox)
-    setFontSize(trialTrackBoxNotify4, trialAlerts.savedVariables.uiSizeBox)
-    setFontSize(trialTrackBoxNotify5, trialAlerts.savedVariables.uiSizeBox)
-    setFontSize(trialTrackBoxNotify6, trialAlerts.savedVariables.uiSizeBox)
-    setFontSize(trialTrackBoxNotify7, trialAlerts.savedVariables.uiSizeBox)
-    setFontSize(trialTrackBoxNotify8, trialAlerts.savedVariables.uiSizeBox)
-    setFontSize(trialTrackBoxNotify9, trialAlerts.savedVariables.uiSizeBox)
-    setFontSize(trialTrackBoxNotify10, trialAlerts.savedVariables.uiSizeBox)
-    trialTrackBoxNotify1:SetText("hi box 1")--todo: clear these blank
-    trialTrackBoxNotify2:SetText("hi box 2")
-    trialTrackBoxNotify3:SetText("hi box 3")
-    trialTrackBoxNotify4:SetText("hi box 4")
-    trialTrackBoxNotify5:SetText("hi box 5")
-    trialTrackBoxNotify6:SetText("hi box 6")
-    trialTrackBoxNotify7:SetText("hi box 7")
-    trialTrackBoxNotify8:SetText("hi box 8")
-    trialTrackBoxNotify9:SetText("hi box 9")
-    trialTrackBoxNotify10:SetText("hi box 10")
-    trialTrackBoxNotify1:SetColor(colourStartup:UnpackRGBA())
-    trialTrackBoxNotify2:SetColor(colourStartup:UnpackRGBA())
-    trialTrackBoxNotify3:SetColor(colourStartup:UnpackRGBA())
-    trialTrackBoxNotify4:SetColor(colourStartup:UnpackRGBA())
-    trialTrackBoxNotify5:SetColor(colourStartup:UnpackRGBA())
-    trialTrackBoxNotify6:SetColor(colourStartup:UnpackRGBA())
-    trialTrackBoxNotify7:SetColor(colourStartup:UnpackRGBA())
-    trialTrackBoxNotify8:SetColor(colourStartup:UnpackRGBA())
-    trialTrackBoxNotify9:SetColor(colourStartup:UnpackRGBA())
-    trialTrackBoxNotify10:SetColor(colourStartup:UnpackRGBA())
-    trialTrackBox:SetHidden(false)--todo: change this to hide
+    setFontSizeBox(trialAlerts.savedVariables.uiSizeBox)
+    clearAllBox()
+    setBoxColour(colourStartup)
+    trialTrackBox:SetHidden(true)
 
     --setup normal notification area position on screen from saved variables
     trialTrackNormNotify:ClearAnchors()

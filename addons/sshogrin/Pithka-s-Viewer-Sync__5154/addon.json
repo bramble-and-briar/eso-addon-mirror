@@ -18,7 +18,7 @@
     "PithkaViewerSync"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5154/",
-  "fingerprint": "35ae2801c05236986248cbd7d11687d49ce76f2dabdaab187484b1cdeadb09ce",
+  "fingerprint": "9367777ba6ae3000b7ba90fa7dddeae8dc419bdc45dc17d683248754b9d0e083",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19047.png",
     "https://cdn-eso.mmoui.com/preview/pvw19048.png",
@@ -33,11 +33,11 @@
   "source_id": "5154",
   "source_url": "https://www.esoui.com/downloads/info5154-PithkasViewerSync.html",
   "stats": {
-    "downloads": 2,
+    "downloads": 32,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 26
   },
   "title": "Pithka's Viewer Sync",
-  "updated_at": 1796332624000,
-  "version": "1.0.0"
+  "updated_at": 1796888635000,
+  "version": "1.0.1"
 }

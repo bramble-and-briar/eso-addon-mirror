@@ -118,6 +118,33 @@ function AR:TakeTravelLead()
 end
 
 --------------------------------------------------
+-- Block
+--------------------------------------------------
+local BLOCKED_ICON = "EsoUI/Art/HUD/Gamepad/gp_radialIcon_cancel_down.dds"
+
+function Shared.BlockKey()
+    local ok, text = pcall(ZO_Keybindings_GetHighestPriorityBindingStringFromAction, "UI_SHORTCUT_SECONDARY",
+        KEYBIND_TEXT_OPTIONS_FULL_NAME, KEYBIND_TEXTURE_OPTIONS_EMBED_MARKUP)
+    if ok and type(text) == "string" and text ~= "" then return text end
+    return ZO_Keybindings_GenerateIconKeyMarkup(KEY_GAMEPAD_BUTTON_3, 100)
+end
+
+local function BlockTip(antiquityId)
+    if Shared.IsBlocked(antiquityId) then
+        return ME:TipWarn("Blocked: this antiquity never shows the pop-up.") .. "\n\nPress " .. Shared.BlockKey() .. " to unblock it."
+    end
+    return "Press " .. Shared.BlockKey() .. " to block it. A blocked antiquity never shows the pop-up, but stays in this list with "
+        .. zo_iconFormat(BLOCKED_ICON, "100%", "100%") .. " next to it.\n\n"
+        .. "Handy for leads in zones you can't get to without ESO Plus or the DLC."
+end
+
+local function RefreshList()
+    AR.dirty = true
+    local panel = ME.settingsPanel
+    if panel and panel.RefreshPages then panel:RefreshPages() end
+end
+
+--------------------------------------------------
 -- List
 --------------------------------------------------
 local function LeadOption(lead, zones)
@@ -125,6 +152,7 @@ local function LeadOption(lead, zones)
     local name = ZO_CachedStrFormat(SI_ANTIQUITY_NAME_FORMATTER, GetAntiquityName(antiquityId))
     local colorDef = GetAntiquityQualityColor(GetAntiquityQuality(antiquityId))
     if colorDef then name = colorDef:Colorize(name) end
+    if Shared.IsBlocked(antiquityId) then name = zo_iconFormat(BLOCKED_ICON, 24, 24) .. " " .. name end
 
     local zoneId = GetAntiquityZoneId(antiquityId)
     local zoneName = zoneId and zoneId ~= 0 and zo_strformat(SI_ZONE_NAME, GetZoneNameById(zoneId)) or ""
@@ -135,9 +163,15 @@ local function LeadOption(lead, zones)
     end
 
     local option = {
-        type    = "button",
-        name    = name .. "   " .. Shared.ShortTime(lead.remaining),
-        tooltip = tooltip,
+        type      = "button",
+        name      = name .. "   " .. Shared.ShortTime(lead.remaining),
+        secondary = {
+            name     = function() return Shared.IsBlocked(antiquityId) and "Unblock" or "Block" end,
+            callback = function()
+                Shared.ToggleBlocked(antiquityId)
+                RefreshList()
+            end,
+        },
     }
 
     local nodes = ZoneWayshrines(zones, zoneId)
@@ -148,10 +182,15 @@ local function LeadOption(lead, zones)
             local costText = "It costs gold to travel."
             if cost > 0 then costText = "It costs " .. ZO_CommaDelimitNumber(cost) .. " gold to travel." end
             return tooltip .. "\n\nTravel takes you to a random wayshrine you've unlocked in this zone. " .. costText
+                .. "\n\n" .. BlockTip(antiquityId)
         end
         option.func = function() TravelTo(nodes, antiquityId) end
     elseif zoneName ~= "" then
-        option.tooltip = tooltip .. "\n\nYou haven't unlocked a wayshrine you can travel to in this zone."
+        option.tooltip = function()
+            return tooltip .. "\n\nYou haven't unlocked a wayshrine you can travel to in this zone.\n\n" .. BlockTip(antiquityId)
+        end
+    else
+        option.tooltip = function() return tooltip .. "\n\n" .. BlockTip(antiquityId) end
     end
 
     return option

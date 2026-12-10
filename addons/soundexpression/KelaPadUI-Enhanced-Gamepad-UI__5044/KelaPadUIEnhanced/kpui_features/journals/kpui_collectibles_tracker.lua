@@ -18,6 +18,8 @@
 -- premium entry is the season's Tome, never listed itself: the other premium
 -- entries are hidden until the player owns it.
 
+local KelaPadUI = KelaPadUI
+
 local SCENE_NAME = "KelaCollectiblesTracker"
 local EVENT_NAMESPACE = "KelaPadUI_CollectiblesTracker"
 

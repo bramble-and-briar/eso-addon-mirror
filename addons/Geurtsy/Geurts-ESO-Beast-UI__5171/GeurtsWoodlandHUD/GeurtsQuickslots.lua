@@ -1,5 +1,5 @@
-local hud = GeurtsWoodlandHUD
-local trace = GeurtsESOBeastLog.For("HUD", "Quickslots")
+local hud = GeurtsESOBeast.hud
+local trace = GeurtsESOBeast.log.For("HUD", "Quickslots")
 local CATEGORY = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
 local EMPTY_ICON = "EsoUI/Art/Quickslots/quickslot_emptySlot.dds"
 local ROWS_PER_PAGE = 11

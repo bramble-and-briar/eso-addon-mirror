@@ -117,17 +117,17 @@ local function RecalculateLayout()
                 critRow.label:SetText(critRow.label:GetText())
             end
 
-            local rowHeight
-            if item.criteriaContainer:IsHidden() then
-                rowHeight = (item.desc:GetBottom() - item:GetTop()) + 10
-            else
-                rowHeight = (item.criteriaContainer:GetBottom() - item:GetTop()) + 10
-            end
-            if rowHeight < 78 then rowHeight = 78 end
-            item:SetHeight(rowHeight)
-
             item:ClearAnchors()
             item:SetAnchor(TOPLEFT, scrollChild, TOPLEFT, 2, yOffset)
+
+            local top = item:GetTop()
+            local bottom = item.criteriaContainer:IsHidden() and item.desc:GetBottom() or item.criteriaContainer:GetBottom()
+            local rowHeight = 78
+            if top and bottom and bottom > top then
+                rowHeight = math_max(bottom - top + 10, 78)
+            end
+            item:SetHeight(rowHeight)
+
             yOffset = yOffset + rowHeight + 8
         end
     end
@@ -182,7 +182,7 @@ local function GetOrCreateCritRow(row, index)
     local critLabel = WM:CreateControl("$(parent)Label", critRow, CT_LABEL)
     critLabel:SetFont("ZoFontGame")
     critLabel:SetAnchor(LEFT, critIcon, RIGHT, 8, 0)
-    critLabel:SetWrapMode(TEXT_WRAP_MODE_WORD)
+    critLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     critLabel:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     critLabel:SetColor(0.9, 0.94, 0.98, 1)
 
@@ -217,7 +217,7 @@ local function GetOrCreateRow(index)
     local nameLabel = WM:CreateControl("$(parent)Name", row, CT_LABEL)
     nameLabel:SetFont("ZoFontWinH4")
     nameLabel:SetAnchor(TOPLEFT, icon, TOPRIGHT, 10, 0)
-    nameLabel:SetWrapMode(TEXT_WRAP_MODE_WORD)
+    nameLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     nameLabel:SetMaxLineCount(2)
     nameLabel:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
 
@@ -240,7 +240,7 @@ local function GetOrCreateRow(index)
     local desc = WM:CreateControl("$(parent)Desc", row, CT_LABEL)
     desc:SetFont("ZoFontGame")
     desc:SetAnchor(TOPLEFT, icon, BOTTOMLEFT, 0, 8)
-    desc:SetWrapMode(TEXT_WRAP_MODE_WORD)
+    desc:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     desc:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     desc:SetColor(0.76, 0.81, 0.86, 1)
 

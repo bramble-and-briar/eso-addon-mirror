@@ -11,14 +11,24 @@
 -- alone, and any other search nothing but its listings.
 --
 --   Search.Item(link) -> true or false   sends the game's own search of one item at the trader that is open
---   "search read" (guildId, page, new, known, proved, item)
---                              a page was taken in: how many of its listings were not known before and how
---                              many were; proved: the read ended with the proof (what the item's search did not
---                              show, went); item: the item searched for, where it was a search of one
+-- A page of the add-on's own that lands after what asked for it ended (TradingHouse.Unawaited: a scan or a buy
+-- he backed out of; James, 20:41, "it's as if our market screen was still there but invisible") is not read: no
+-- one awaits it, and src/features/trader/Stock.lua gives his list back from it. One he paged to himself while a
+-- stopped scan can still go on reading its read (Scan.Kept) is left to that scan: a read of its own would end it.
+--
+--   "search read" (guildId, page, new, known, proved, item, search)
+--                              a page was taken in, and its read is over: how many of its listings were not known
+--                              before and how many were; proved: the read ended with the proof (what the item's
+--                              search did not show, went); item: the item searched for, where it was a search of
+--                              one; search: the search's identity (TradingHouse.Search)
+--   "search not read" (search, why)   a page of that search that came was not read, and why: "the page before it
+--                              was still being taken", "another read was being written", "a scan began". Every page
+--                              Search takes up ends in one of the two
 --
 -- The step "search: keep the Browse filters": listed before a flow's own search of an item, it keeps the Browse
 -- tab's filters as they stand (TradingHouse.KeepFilters) and puts them back as that flow ends
--- (TradingHouse.PutFiltersBack: not over a search of his made since, nor at another visit). The game's category
+-- (TradingHouse.PutFiltersBack: not over a search of his made since, nor at another visit); before that, an item
+-- search of the add-on's that the game still holds unsent is withdrawn (TradingHouse.Withdraw). The game's category
 -- filter goes back with the name and the price range: its LoadFromTable is the game's (the stand-in models the
 -- name and the price range only).
 --
@@ -44,6 +54,7 @@ local Search = {}
 local WAIT_FRAMES = 600
 
 Signal.Declare("search read")
+Signal.Declare("search not read")
 
 local job = nil
 local seen = {}
@@ -90,12 +101,14 @@ end
 local function Step(_, deadlineMs)
   if s.phase == "wait" then
     if Flow.Running(Scan.FLOW) then
+      Signal.Emit("search not read", s.search, "a scan began")
       return true       -- (a scan began meanwhile: the page in hand is its own now)
     end
     if Reads.Open() then
       s.waited = s.waited + 1
       if s.waited > WAIT_FRAMES then
         Log.Add("capture", "a page of a search was not read: another read was being written")
+        Signal.Emit("search not read", s.search, "another read was being written")
         return true
       end
       return false
@@ -108,20 +121,22 @@ local function Step(_, deadlineMs)
   if s.phase == "end" and not Reads.EndStep(deadlineMs) then
     return false
   end
-  Signal.Emit("search read", s.guildId, s.page, s.new, TraderPage.Taken() - s.new + TraderPage.Passed(), s.phase == "end", s.item)
+  Signal.Emit("search read", s.guildId, s.page, s.new, TraderPage.Taken() - s.new + TraderPage.Passed(), s.phase == "end", s.item,
+    s.search)
   return true
 end
 
 Signal.On("page came", function(search, page, slots, more)
   local guildId, guildName = TradingHouse.Open()
-  if not guildId or Flow.Running(Scan.FLOW) then
+  local _, kind, plain = TradingHouse.Search()
+  if not guildId or Flow.Running(Scan.FLOW) or Scan.Kept(search) or TradingHouse.Unawaited() then
     return
   end
   if job then
     Log.Add("capture", "a page of a search was not read: the page before it was still being taken")
+    Signal.Emit("search not read", search, "the page before it was still being taken")
     return
   end
-  local _, kind, plain = TradingHouse.Search()
   local link = kind == TradingHouse.ITEM and TradingHouse.Item() or nil
   local item = link and Items.Find(link) or nil
   s.search, s.guildId, s.guildName, s.page, s.more, s.plain = search, guildId, guildName, page, more, plain == true
@@ -130,7 +145,7 @@ Signal.On("page came", function(search, page, slots, more)
     s.scope = item
   end
   TraderPage.Copy()
-  job = Work.Add({ name = "search: a page", label = "Reading the page", rank = Work.FRESH, step = Step, done = Done })
+  job = Work.Add({ name = "search: a page", rank = Work.FRESH, step = Step, done = Done })
 end)
 
 function Search.Item(link)
@@ -147,6 +162,8 @@ Flow.Step("search: keep the Browse filters", function(flow)
   if kept then
     Flow.Took(flow, TradingHouse.PutFiltersBack, kept)
   end
+  -- (and, given back first as it ends, its search not yet sent: withdrawn, so it never goes out after it)
+  Flow.Took(flow, TradingHouse.Withdraw, TradingHouse.ITEM)
   return Flow.NEXT
 end)
 

@@ -18,7 +18,7 @@
     "SetNameInInventoryTwoLine"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5167/",
-  "fingerprint": "3fa344420ad8cb8a00fc759720847c6d822d688b03ca40d4018df0aaf061cd21",
+  "fingerprint": "52a9ace81e81d68138226b945efb0130431b41937f334237933f5e566594eec8",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19139.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5167",
   "source_url": "https://www.esoui.com/downloads/info5167-SetNameinInventoryTwoLine.html",
   "stats": {
-    "downloads": 25,
-    "favorites": 1,
-    "monthly_downloads": 17
+    "downloads": 34,
+    "favorites": 2,
+    "monthly_downloads": 26
   },
   "title": "Set Name in Inventory (Two Line)",
-  "updated_at": 1796836927000,
-  "version": "2"
+  "updated_at": 1796927135000,
+  "version": "3"
 }

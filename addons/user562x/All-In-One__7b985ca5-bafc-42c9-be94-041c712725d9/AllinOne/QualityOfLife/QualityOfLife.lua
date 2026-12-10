@@ -344,6 +344,9 @@ function QoL:GetOptions()
     if ME.AutoConsume and type(ME.AutoConsume.SubmenuOption) == "function" then
         options[#options + 1] = ME.AutoConsume:SubmenuOption()
     end
+    if ME.AccountSettings and type(ME.AccountSettings.SubmenuOption) == "function" then
+        options[#options + 1] = ME.AccountSettings:SubmenuOption()
+    end
     options[#options + 1] = Page("Lua Errors", "luaErrors", "What happens when an add-on has an error.", luaErrors)
 
     return {
@@ -357,6 +360,7 @@ function QoL:GetOptions()
                 "Reminds you about riding lessons",
                 "Claims rewards for you",
                 "Uses your food and boosts for you",
+                "Keeps your game Options the same on all your characters",
                 "Controls what happens when an add-on has an error",
             }),
             options = options,

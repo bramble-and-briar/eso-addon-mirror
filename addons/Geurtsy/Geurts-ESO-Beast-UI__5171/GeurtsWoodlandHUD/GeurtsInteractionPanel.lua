@@ -1,5 +1,5 @@
-local hud = GeurtsWoodlandHUD
-local trace = GeurtsESOBeastLog.For("HUD", "Interaction")
+local hud = GeurtsESOBeast.hud
+local trace = GeurtsESOBeast.log.For("HUD", "Interaction")
 hud.interactionPanel = {}
 local panel = hud.interactionPanel
 
@@ -7,9 +7,8 @@ local TRAVEL_UPDATE = "GeurtsWoodlandHUDTravelPrompt"
 local TRAVEL_DIALOGS = {"FAST_TRAVEL_CONFIRM", "RECALL_CONFIRM", "TRAVEL_TO_HOUSE_CONFIRM"}
 local PLAYER_DIALOG = "GEURTS_WOODLAND_PLAYER_ACTIONS"
 local PLAYER_UNIT_TAG = "reticleoverplayer"
-local PLAYER_ACTION = "PLAYER_TO_PLAYER_INTERACT"
 local INSET_X, INSET_Y, GAP = 14, 4, 2
-local MIN_FONT_SIZE, MAX_FONT_SIZE = 9, 12
+local MIN_FONT_SIZE, MAX_FONT_SIZE = 11, 16
 local WARNING = {1, 0.55, 0.41, 1}
 
 local function IsVisible(control)
@@ -19,7 +18,7 @@ end
 local function ReadLabel(label)
     if IsVisible(label) then
         local text = label:GetText()
-        if text and text ~= "" then return text end
+        if text and text:find("%S") then return text end
     end
 end
 
@@ -35,7 +34,7 @@ local function AddOption(prompt, button, canClick, slot)
         canClick = canClick,
         slot = slot,
     }
-    if canClick then prompt.originals[button] = true end
+    prompt.originals[button] = canClick
 end
 
 function panel:ReadDeathPrompt(includeRecap)
@@ -55,6 +54,16 @@ function panel:ReadDeathPrompt(includeRecap)
     end
     prompt.detail = ReadLabel(deathType.cyclicRespawnLabel)
     if prompt.detail then prompt.originals[deathType.cyclicRespawnLabel] = false end
+    if kind == "Resurrect" and IsResurrectPending() then
+        local _, timeLeft = GetPendingResurrectInfo()
+        prompt.detail = ("Revive offer expires in %ds"):format(math.max(0, math.ceil(timeLeft / 1000)))
+        prompt.originals[deathType.timerCooldown] = false
+    elseif (kind == "AvA" or kind == "ImperialPvP") and IsVisible(deathType.timerCooldown) then
+        local _, timeLeft = GetDeathInfo()
+        prompt.detail = ZO_FormatTimeMilliseconds(timeLeft, TIME_FORMAT_STYLE_SHOW_LARGEST_TWO_UNITS,
+            TIME_FORMAT_PRECISION_SECONDS)
+        prompt.originals[deathType.timerCooldown] = false
+    end
     return prompt
 end
 
@@ -62,12 +71,18 @@ function panel:ReadHudPrompt()
     if ZO_Dialogs_IsShowingDialog() or hud.deathRecap:OwnsRespawnPrompt() then return end
     local death = self:ReadDeathPrompt(true)
     if death then
-        -- Native waiting states can contain a message without any actions.
-        if self.settings.showHudRespawnPrompt and #death.options > 0 then return death end
+        if self.settings.showHudRespawnPrompt and next(death.originals) then return death end
         return
     end
 
-    if not self.settings.showWorldInteractionPrompt or not IsGameCameraActive() or IsGameCameraUIModeActive() or not RETICLE or not IsVisible(RETICLE.interact) then return end
+    if not self.settings.showWorldInteractionPrompt or not IsGameCameraActive() or IsGameCameraUIModeActive() then return end
+    if not IsVisible(RETICLE.interact) then
+        local title = ReadLabel(RETICLE.nonInteractText)
+        if title then
+            return {source = RETICLE.nonInteract, title = title, options = {}, originals = {[RETICLE.nonInteract] = false}}
+        end
+        return
+    end
     local prompt = {
         source = RETICLE.interact,
         title = ReadLabel(RETICLE.interactContext),
@@ -91,36 +106,33 @@ end
 
 function panel:ReadPlayerPrompt()
     local manager = PLAYER_TO_PLAYER
-    if not self.playerHooked or not self.playerEnabled or not self.settings.showPlayerInteractionPrompt or IsInGamepadPreferredMode()
+    if not self.playerEnabled or not self.settings.showPlayerInteractionPrompt
         or not IsGameCameraActive() or IsGameCameraUIModeActive() or ZO_Dialogs_IsShowingDialog()
-        or IsUnitDead("player") or manager.isInteracting or manager.resurrectable or manager.showingResponsePrompt
+        or IsUnitDead("player") or manager.isInteracting or not IsVisible(manager.container)
         or SHARED_INFORMATION_AREA:IsSuppressed() or INTERACTIVE_WHEEL_MANAGER:IsInteracting()
-        or not manager:IsReticleTargetInteractable() or not IsUnitPlayer(PLAYER_UNIT_TAG)
-        or IsUnitDead(PLAYER_UNIT_TAG) or not CanUnitTrade(PLAYER_UNIT_TAG) then return end
+        or manager.showingGamepadResponseMenu then return end
 
-    local character = GetRawUnitName(PLAYER_UNIT_TAG)
-    if not character or character == "" then return end
-    local button = manager.actionKeybindButton
-    local originals = {}
-    if manager.targetUnitTag == PLAYER_UNIT_TAG then
-        if button then originals[button] = false end
-        if manager.targetLabel then originals[manager.targetLabel] = false end
-    end
-    local title = ZO_GetPrimaryPlayerNameWithSecondaryFromUnitTag(PLAYER_UNIT_TAG)
-    local action = GetString(SI_BINDING_NAME_PLAYER_TO_PLAYER_INTERACT)
-    return {
-        source = button,
-        character = character,
-        account = GetUnitDisplayName(PLAYER_UNIT_TAG),
-        title = title and title ~= "" and title or character,
-        originals = originals,
-        options = {{
-            name = action,
-            tooltipName = action,
-            key = ZO_Keybindings_GetHighestPriorityBindingStringFromAction(PLAYER_ACTION) or "",
-            enabled = true,
-        }},
+    local title = ReadLabel(manager.targetLabel)
+    local detailLabel = manager.resurrectable and manager.pendingResurrectInfo or manager.additionalInfo
+    local detail = ReadLabel(detailLabel)
+    local prompt = {
+        source = manager.container,
+        title = title,
+        detail = detail,
+        showKeys = manager.resurrectable or manager.showingResponsePrompt,
+        response = manager.showingResponsePrompt and manager.incomingQueue[1],
+        options = {},
+        originals = {},
     }
+    -- The target label also anchors subtitles. Hide its text without moving its control.
+    if title then prompt.originals[manager.targetLabel] = false end
+    if detail then prompt.originals[detailLabel] = false end
+    AddOption(prompt, manager.actionKeybindButton, false)
+    if manager.showingResponsePrompt then
+        AddOption(prompt, manager.promptKeybindButton1, true)
+        AddOption(prompt, manager.promptKeybindButton2, true)
+    end
+    if #prompt.options > 0 or detail then return prompt end
 end
 
 function panel:SuppressOriginals(originals)
@@ -165,15 +177,28 @@ function panel:CreatePromptView()
     return view
 end
 
-function panel:Initialize(parent, skillPanel, style, settings)
+function panel:Initialize(parent, style, settings)
     trace.Event("initialize")
-    self.skillPanel, self.settings = skillPanel, settings
+    self.settings = settings
     self.style, self.suppressed, self.travelViews = style, {}, {}
     self.control = style.Control(parent, CT_CONTROL, 1, 1, 0, 0)
+    self.control:SetClampedToScreen(true)
+    self.control:SetDrawLayer(DL_OVERLAY)
     self.control:SetHidden(true)
     self.normalView = self:CreatePromptView()
     self.playerView = self:CreatePromptView()
     self:HookPlayerInteraction()
+    SecurePostHook(_G, "ZO_Dialogs_ShowDialog", function(name, data, _, isGamepad)
+        if not self.watchingTravel or isGamepad or not data then return end
+        for _, travelName in ipairs(TRAVEL_DIALOGS) do
+            if name == travelName then
+                -- ESO also calls ShowDialog to queue requests. Only attach to the one it actually showed.
+                local shown = ZO_Dialogs_FindDialog(name)
+                if shown and shown.data == data then self:UpdateTravel("native-show") end
+                return
+            end
+        end
+    end)
 end
 
 function panel:CreatePromptBackdrop(parent, grow)
@@ -226,10 +251,14 @@ function panel:CreateRow(view)
     button:SetHandler("OnEffectivelyHidden", ClearTooltip)
     button:EnableMouseButton(MOUSE_BUTTON_INDEX_LEFT, true)
     button:SetHandler("OnClicked", function(_, mouseButton)
-        if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT or not self.active then return end
-        local current = self:ReadHudPrompt()
-        for _, option in ipairs(current and current.options or {}) do
-            if option.button == row.source and option.canClick and option.enabled then
+        if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT or not row.clickable or not self.active then return end
+        local readPrompt = view == self.playerView and self.ReadPlayerPrompt or self.ReadHudPrompt
+        local current = readPrompt(self)
+        local shown = view.prompt
+        if not shown or not current or current.source ~= shown.source or current.kind ~= shown.kind
+            or current.response ~= shown.response or (not current.response and current.title ~= shown.title) then return end
+        for _, option in ipairs(current.options) do
+            if option.button == row.source and option.name == row.name:GetText() and option.canClick and option.enabled then
                 option.button:OnClicked()
                 return
             end
@@ -246,14 +275,16 @@ function panel:RenderPrompt(view, prompt)
     view.prompt = prompt
     view.control:SetHidden(not prompt)
     if not prompt then return end
+    local oldAction = previous and previous.options[1]
+    local newAction = prompt.options[1]
     if previous and (previous.source ~= prompt.source or previous.title ~= prompt.title
-        or previous.options[1].name ~= prompt.options[1].name) then
+        or (oldAction and oldAction.name) ~= (newAction and newAction.name)) then
         view.restartPulse()
     end
     local style = self.style
     view.title:SetHidden(not prompt.title)
     view.title:SetText(prompt.title or "")
-    local showDetail = prompt.kind or self.settings.showInteractionDetail
+    local showDetail = prompt.kind or prompt.showKeys or self.settings.showInteractionDetail
     view.detailText = showDetail and prompt.detail or prompt.warning
     view.detail:SetHidden(not view.detailText)
     view.detail:SetText(view.detailText or "")
@@ -267,7 +298,7 @@ function panel:RenderPrompt(view, prompt)
         row.button:SetHidden(false)
         row.clickable = option.canClick and option.enabled or false
         row.button:SetMouseEnabled(option.canClick)
-        row.keyText = (prompt.kind or self.settings.showInteractionKeyBadges) and option.key or ""
+        row.keyText = (prompt.kind or prompt.showKeys or self.settings.showInteractionKeyBadges) and option.key or ""
         row.key:SetText(row.keyText)
         row.keycap:SetHidden(row.keyText == "")
         row.name:SetText(option.name)
@@ -282,7 +313,7 @@ end
 function panel:UpdateHud(enabled)
     self.playerEnabled = enabled
     local normal = enabled and self:ReadHudPrompt()
-    local player = enabled and self:ReadPlayerPrompt()
+    local player = enabled and not (normal and normal.kind) and self:ReadPlayerPrompt()
     self.active = not not (normal or player)
     self.control:SetHidden(not self.active)
     self:RenderPrompt(self.normalView, normal)
@@ -296,7 +327,7 @@ function panel:UpdateHud(enabled)
 end
 
 local function MeasureHudLabel(style, label, width, preferredSize)
-    style.Width(label, width)
+    label:SetWidth(width)
     label:SetHeight(0)
     for size = preferredSize, MIN_FONT_SIZE, -1 do
         style.SetLabelSize(label, size)
@@ -306,7 +337,7 @@ local function MeasureHudLabel(style, label, width, preferredSize)
     return math.max(label:GetFontHeight(), math.ceil(textHeight)) + 2
 end
 
-function panel:LayoutPrompt(view, width, height, widthRatio, theme)
+function panel:LayoutPrompt(view, width, height, theme)
     local prompt = view.prompt
     local texts = {prompt.title or "", view.detailText or ""}
     for index, option in ipairs(prompt.options) do
@@ -314,16 +345,16 @@ function panel:LayoutPrompt(view, width, height, widthRatio, theme)
         texts[#texts + 1] = option.name
     end
     local textKey = table.concat(texts, "\0")
-    if view.layoutWidth == width and view.layoutBaseHeight == height and view.layoutWidthRatio == widthRatio
+    if view.layoutWidth == width and view.layoutBaseHeight == height
         and view.layoutTheme == theme and view.layoutText == textKey then return view.layoutHeight * self.style.pulseScale end
-    view.layoutWidth, view.layoutBaseHeight, view.layoutWidthRatio = width, height, widthRatio
+    view.layoutWidth, view.layoutBaseHeight = width, height
     view.layoutTheme, view.layoutText = theme, textKey
 
     local style = self.style
     local count = #prompt.options
     local lines = count + (prompt.title and 1 or 0) + (view.detailText and 1 or 0)
     local preferredSize = math.min(MAX_FONT_SIZE, math.max(MIN_FONT_SIZE,
-        math.floor((height - 2 * INSET_Y - (lines - 1) * GAP) / lines) - 3))
+        math.floor((height - 2 * INSET_Y - (lines - 1) * GAP) / lines) - 2))
     local keySize = math.max(MIN_FONT_SIZE, preferredSize - 1)
     local contentWidth = width - 2 * INSET_X
     local keyWidth = 0
@@ -331,7 +362,7 @@ function panel:LayoutPrompt(view, width, height, widthRatio, theme)
         local row = view.rows[index]
         if row.keyText ~= "" then
             style.SetLabelSize(row.key, keySize)
-            keyWidth = math.max(keyWidth, math.ceil((row.key:GetStringWidth(row.keyText) + 6) / widthRatio))
+            keyWidth = math.max(keyWidth, math.ceil(row.key:GetStringWidth(row.keyText) + 6))
         end
     end
     if keyWidth > 0 then keyWidth = math.min(76, contentWidth * 0.3, math.max(24, keyWidth)) end
@@ -356,12 +387,12 @@ function panel:LayoutPrompt(view, width, height, widthRatio, theme)
         totalHeight = totalHeight + rowHeights[index] + GAP
     end
 
-    totalHeight = totalHeight - GAP
+    totalHeight = math.max(0, totalHeight - GAP)
     view.layoutHeight = math.max(height, totalHeight + 2 * INSET_Y)
     -- Reserve the largest animated footprint so the surrounding HUD stays anchored.
-    style.Width(view.control, width * style.pulseScale)
+    view.control:SetWidth(width * style.pulseScale)
     view.control:SetHeight(view.layoutHeight * style.pulseScale)
-    style.Width(view.face, width)
+    view.face:SetWidth(width)
     view.face:SetHeight(view.layoutHeight)
     local y = math.floor((view.layoutHeight - totalHeight) / 2)
     for _, label in ipairs({view.title, view.detail}) do
@@ -373,7 +404,7 @@ function panel:LayoutPrompt(view, width, height, widthRatio, theme)
     end
     for index, rowHeight in ipairs(rowHeights) do
         local button = view.rows[index].button
-        style.Width(button, contentWidth)
+        button:SetWidth(contentWidth)
         button:SetHeight(rowHeight)
         style.Anchor(button, TOPLEFT, view.face, INSET_X, y)
         y = y + rowHeight + GAP
@@ -381,7 +412,7 @@ function panel:LayoutPrompt(view, width, height, widthRatio, theme)
     return view.layoutHeight * style.pulseScale
 end
 
-function panel:Layout(width, height, widthRatio, theme, gap)
+function panel:Layout(width, height, theme, gap)
     local style = self.style
     local totalHeight = 0
     for _, view in ipairs({self.normalView, self.playerView}) do
@@ -391,11 +422,11 @@ function panel:Layout(width, height, widthRatio, theme, gap)
                 style.Anchor(view.control, TOP, self.control, 0, totalHeight)
                 view.top = totalHeight
             end
-            totalHeight = totalHeight + self:LayoutPrompt(view, width, height, widthRatio, theme)
+            totalHeight = totalHeight + self:LayoutPrompt(view, width, height, theme)
         end
     end
     if self.stackWidth ~= width then
-        style.Width(self.control, width * style.pulseScale)
+        self.control:SetWidth(width * style.pulseScale)
         self.stackWidth = width
     end
     if self.stackHeight ~= totalHeight then
@@ -417,8 +448,9 @@ local function CollectPlayerActions(manager)
             end
         end,
     }
-    -- ESO owns this method and can change what it expects from the radial menu. On failure, use the native interaction.
-    if pcall(manager.ShowPlayerInteractMenu, collector, PLAYER_UNIT_TAG) and #actions > 0 then return actions end
+    -- Use the keyboard menu builder so the dialog keeps ESO's permission checks and callbacks.
+    manager.ShowPlayerInteractMenu(collector, PLAYER_UNIT_TAG)
+    if #actions > 0 then return actions end
 end
 
 function panel:CreatePlayerDialog()
@@ -495,15 +527,17 @@ end
 function panel:HookPlayerInteraction()
     trace.Event("hook-player-dialog")
     local manager = PLAYER_TO_PLAYER
-    if self.playerHooked or not manager or not manager.StartInteraction or not manager.ShowPlayerInteractMenu then return end
+    if self.playerHooked or ZO_IsConsoleOrGameCoreUI() then return end
     ZO_PreHook(manager, "StartInteraction", function(owner)
         if not self.settings.useHudPlayerActions or not IsPlayerActivated() or owner.targetUnitTag ~= PLAYER_UNIT_TAG
+            or owner.resurrectable or owner.showingResponsePrompt or IsInGamepadPreferredMode()
             or SCENE_MANAGER:IsInUIMode() or SCENE_MANAGER.isLoadingScreenShown then return end
         local prompt = self:ReadPlayerPrompt()
-        if not prompt then return end
+        if not prompt or not prompt.title then return end
+        local character, account = GetRawUnitName(PLAYER_UNIT_TAG), GetUnitDisplayName(PLAYER_UNIT_TAG)
         local actions = CollectPlayerActions(owner)
-        if not actions or prompt.character ~= GetRawUnitName(PLAYER_UNIT_TAG)
-            or prompt.account ~= GetUnitDisplayName(PLAYER_UNIT_TAG) then return end
+        if not actions or character ~= GetRawUnitName(PLAYER_UNIT_TAG)
+            or account ~= GetUnitDisplayName(PLAYER_UNIT_TAG) then return end
         if not self.playerDialog then self:CreatePlayerDialog() end
         return ZO_Dialogs_ShowDialog(PLAYER_DIALOG, {title = prompt.title, actions = actions}) ~= nil
     end)
@@ -538,6 +572,12 @@ local function TravelButtonEnabled(button)
     return not button:IsControlHidden() and button:IsEnabled()
 end
 
+local function TravelUnavailableReason(self)
+    if not self.watchingTravel then return "disabled" end
+    if not IsPlayerActivated() or SCENE_MANAGER.isLoadingScreenShown then return "world-transition" end
+    if IsInGamepadPreferredMode() then return "gamepad-mode" end
+end
+
 function panel:GetTravelView(dialog, nativeButtons)
     local cached = self.travelViews[dialog]
     if cached then return cached end
@@ -547,8 +587,7 @@ function panel:GetTravelView(dialog, nativeButtons)
     local control = self:CreatePromptBackdrop(dialog)
     control:SetExcludeFromResizeToFitExtents(true)
     control:ClearAnchors()
-    -- Both anchors follow the skill panel through scale changes, offsets and map scene transitions.
-    control:SetAnchorFill(self.skillPanel)
+    control:SetAnchor(CENTER, GuiRoot, CENTER)
     view.control = control
 
     for index = 1, 3 do
@@ -559,15 +598,33 @@ function panel:GetTravelView(dialog, nativeButtons)
     end
 
     for index, nativeButton in ipairs(nativeButtons) do
+        local pressedFor
         local button, label = style.Button(control, 1, 1, 0, 0, function()
             local active = self.travel
-            if active and active.dialog == dialog and active.data == dialog.data
-                and ZO_Dialogs_FindDialog(active.name) == dialog and TravelButtonEnabled(nativeButton) then
-                nativeButton:OnClicked()
+            local pressed = pressedFor
+            pressedFor = nil
+            if not pressed then return end
+            local reason = TravelUnavailableReason(self)
+            if reason or pressed ~= active or dialog.instanceId ~= pressed.instanceId or dialog.data ~= pressed.data
+                or dialog.hiding or ZO_Dialogs_FindDialog(pressed.name) ~= dialog then
+                trace.Event("travel-confirmation-click-discarded", "dialog", pressed.name, "instance", pressed.instanceId,
+                    "reason", reason or "stale-dialog")
+                if reason and pressed == active then self:RestoreTravel(reason) end
+                return
             end
+            if not TravelButtonEnabled(nativeButton) then return end
+            trace.Event("travel-confirmation-button", "dialog", pressed.name, "instance", pressed.instanceId,
+                "action", index == 1 and "confirm" or "cancel", "node", pressed.data.nodeIndex)
+            nativeButton:OnClicked()
         end, {border = index == 1 and style.colors.green or style.colors.border, rounded = true, stretch = true})
-        label:SetText(index == 1 and GetString(SI_DIALOG_CONFIRM) or GetString(SI_DIALOG_CANCEL))
-        view.buttons[index] = {control = button, label = label, native = nativeButton}
+        ZO_PreHookHandler(button, "OnMouseDown", function(_, mouseButton)
+            local active = self.travel
+            if mouseButton == MOUSE_BUTTON_INDEX_LEFT and active and active.dialog == dialog then
+                pressedFor = active
+            end
+        end)
+        local name = GetString(index == 1 and SI_DIALOG_CONFIRM or SI_DIALOG_CANCEL)
+        view.buttons[index] = {control = button, label = label, native = nativeButton, name = name}
     end
 
     control:SetMouseEnabled(true)
@@ -581,7 +638,7 @@ function panel:GetTravelView(dialog, nativeButtons)
     control:SetHandler("OnEffectivelyHidden", ClearTooltip)
     -- Restore before ESO can reuse the keyboard dialog for the next prompt in its queue.
     ZO_PreHookHandler(dialog, "OnEffectivelyHidden", function()
-        if self.travel and self.travel.dialog == dialog then self:RestoreTravel() end
+        if self.travel and self.travel.dialog == dialog then self:RestoreTravel("native-hidden") end
     end)
 
     self.travelViews[dialog] = view
@@ -598,18 +655,19 @@ local function FitTravelText(style, label, text, width, fontSize)
 end
 
 local function LayoutTravel(style, view, quest, destination, cost, insufficient)
-    local width, height = view.control:GetDimensions()
+    local width, height = math.min(500, GuiRoot:GetWidth() - 32), 108
     if view.width == width and view.height == height and view.quest == quest
         and view.destination == destination and view.cost == cost and view.insufficient == insufficient then return end
 
     view.width, view.height = width, height
+    view.control:SetDimensions(width, height)
     view.quest, view.destination, view.cost, view.insufficient = quest, destination, cost, insufficient
     local fields = {quest, destination, cost}
 
     local pad = math.min(INSET_X, height * 0.14)
     local gap = math.min(4, height * 0.08)
-    local buttonWidth = math.min(104, width * 0.32)
-    local buttonHeight = math.min(26, (height - 2 * pad - gap) / 2)
+    local buttonWidth = math.min(154, width * 0.36)
+    local buttonHeight = math.min(32, (height - 2 * pad - gap) / 2)
     local labelCount = quest and 3 or 2
     local labelWidth = width - buttonWidth - 3 * pad
     local lineHeight = math.min(20, (height - 2 * pad) / labelCount)
@@ -633,51 +691,73 @@ local function LayoutTravel(style, view, quest, destination, cost, insufficient)
         row.control:SetDimensions(buttonWidth, buttonHeight)
         row.control:ClearAnchors()
         row.control:SetAnchor(TOPRIGHT, view.control, TOPRIGHT, -pad, buttonY)
-        FitTravelText(style, row.label, row.label:GetText(), buttonWidth - 4,
-            math.max(9, math.min(13, math.floor(buttonHeight - 2))))
         buttonY = buttonY + buttonHeight + gap
     end
 end
 
-function panel:RestoreTravel()
+local function HideTravelVisual(control, originalAlpha)
+    if not control then return end
+    local alpha = control:GetAlpha()
+    if originalAlpha[control] == nil then originalAlpha[control] = alpha end
+    if alpha ~= 0 then control:SetAlpha(0) end
+    for index = 1, control:GetNumChildren() do
+        HideTravelVisual(control:GetChild(index), originalAlpha)
+    end
+end
+
+local function HideNativeTravelVisuals(active)
+    local dialog = active.dialog
+    -- Keep the native dialog and its modal underlay active so its keybinds and confirmation still apply.
+    for index = 1, dialog:GetNumChildren() do
+        local child = dialog:GetChild(index)
+        if child ~= active.underlay and child ~= active.view.control then
+            HideTravelVisual(child, active.originalAlpha)
+        end
+    end
+end
+
+function panel:RestoreTravel(reason)
     local saved = self.travel
     if not saved then return end
     self.travel = nil
+    trace.Event("travel-confirmation-closed", "dialog", saved.name, "instance", saved.instanceId, "node", saved.data.nodeIndex,
+        "confirmed-fast-travel", saved.data.confirmedFastTravel, "reason", reason)
     saved.view.control:SetHidden(true)
-    saved.dialog:SetAlpha(saved.alpha)
+    for control, alpha in pairs(saved.originalAlpha) do control:SetAlpha(alpha) end
     saved.dialog:SetMouseEnabled(saved.mouse)
-    saved.underlay:SetInheritAlpha(saved.underlayInheritsAlpha)
     for index, row in ipairs(saved.view.buttons) do row.native:SetMouseEnabled(saved.buttonMouse[index]) end
 end
 
-function panel:UpdateTravel()
+function panel:UpdateTravel(source)
+    local reason = TravelUnavailableReason(self)
+    if reason then
+        trace.Sample("travel-confirmation-update-skipped", "reason", reason)
+        self:RestoreTravel(reason)
+        return
+    end
     trace.Sample("travel-confirmation-update")
     local dialog
-    if not IsInGamepadPreferredMode() then
-        for _, name in ipairs(TRAVEL_DIALOGS) do
-            dialog = ZO_Dialogs_FindDialog(name)
-            if dialog then break end
-        end
+    for _, name in ipairs(TRAVEL_DIALOGS) do
+        dialog = ZO_Dialogs_FindDialog(name)
+        if dialog then break end
     end
     if not dialog or not dialog.data then
-        self:RestoreTravel()
+        self:RestoreTravel("native-missing")
         return
     end
-    -- The panel can be hidden by the map scene and still have usable anchor bounds.
-    local width, height = self.skillPanel:GetDimensions()
-    if width <= 1 or height <= 1 then
-        self:RestoreTravel()
+    if dialog.hiding then
+        self:RestoreTravel("native-closing")
         return
     end
-
     local active = self.travel
-    if active and (dialog ~= active.dialog or dialog.data ~= active.data or dialog.name ~= active.name) then
-        self:RestoreTravel()
+    if active and (dialog ~= active.dialog or dialog.instanceId ~= active.instanceId
+        or dialog.data ~= active.data or dialog.name ~= active.name) then
+        self:RestoreTravel("instance-replaced")
         active = nil
     end
     local destination = ReadTravelDestination(dialog)
     if not destination or destination == "" then
-        self:RestoreTravel()
+        self:RestoreTravel("destination-unavailable")
         return
     end
 
@@ -687,19 +767,19 @@ function panel:UpdateTravel()
         if not primary or not cancel or not underlay then return end
         local view = self:GetTravelView(dialog, {primary, cancel})
         active = {
-            dialog = dialog, data = dialog.data, name = dialog.name, view = view,
-            alpha = dialog:GetAlpha(), mouse = dialog:IsMouseEnabled(), underlay = underlay,
-            underlayInheritsAlpha = underlay:GetInheritsAlpha(),
+            dialog = dialog, instanceId = dialog.instanceId, data = dialog.data, name = dialog.name, view = view,
+            mouse = dialog:IsMouseEnabled(), underlay = underlay, originalAlpha = {},
             buttonMouse = {primary:IsMouseEnabled(), cancel:IsMouseEnabled()},
         }
         self.travel = active
-        underlay:SetInheritAlpha(false)
-        dialog:SetAlpha(0)
+        trace.Event("travel-confirmation-opened", "dialog", active.name, "instance", active.instanceId, "node", active.data.nodeIndex,
+            "source", source or "poll", "destination", destination)
         dialog:SetMouseEnabled(false)
         primary:SetMouseEnabled(false)
         cancel:SetMouseEnabled(false)
-        view.control:SetHidden(false)
     end
+    HideNativeTravelVisuals(active)
+    active.view.control:SetHidden(false)
 
     local quest = self.settings.showTravelQuestName and dialog.data.geurtsQuestName
     local price, insufficient = ReadTravelCost(dialog)
@@ -719,6 +799,12 @@ function panel:UpdateTravel()
     local colors = self.style.colors
     for index, row in ipairs(view.buttons) do
         local enabled = TravelButtonEnabled(row.native)
+        local key = ReadLabel(row.native.keyLabel)
+        local text = key and (key .. "  " .. row.name) or row.name
+        if row.label:GetText() ~= text or row.labelWidth ~= view.width then
+            row.labelWidth = view.width
+            FitTravelText(self.style, row.label, text, row.control:GetWidth() - 4, 14)
+        end
         if row.enabled ~= enabled then
             row.enabled = enabled
             row.control:SetEnabled(enabled)
@@ -727,15 +813,15 @@ function panel:UpdateTravel()
     end
 end
 
-function panel:ConfigureTravel(enabled)
+function panel:ConfigureTravel(enabled, reason)
     if enabled == self.watchingTravel then return end
     trace.Event("travel-dialog", "enabled", enabled == true)
     self.watchingTravel = enabled
     if enabled then
-        self:UpdateTravel()
         EVENT_MANAGER:RegisterForUpdate(TRAVEL_UPDATE, 125, function() self:UpdateTravel() end)
+        self:UpdateTravel("enabled")
     else
         EVENT_MANAGER:UnregisterForUpdate(TRAVEL_UPDATE)
-        self:RestoreTravel()
+        self:RestoreTravel(reason or "disabled")
     end
 end

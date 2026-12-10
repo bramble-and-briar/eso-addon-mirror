@@ -36,7 +36,7 @@ local function Layout()
 end
 
 local function SetStatus(crit)
-    status:SetText(crit and "CRITICAL" or "IN RANGE")
+    status:SetText(ADK.Text(crit and "textCorrosiveCrit" or "textCorrosiveHit"))
     status:SetColor(ADK.RGB(crit and C.DANGER or C.WARN))
 end
 
@@ -71,6 +71,7 @@ function M.OnTick(state)
     if state.crit then critUntil = ADK.Now() + 650; SetStatus(true)
     elseif critUntil == 0 then SetStatus(false) end
     Meta(state)
+    Kit.Hold("corrosive", ((tonumber(ADK.Get("corrosiveFadeDelay")) or 2.5) + 0.5) * 1000)
     Kit.Ticker("corrosive", Tick)
 end
 
@@ -83,6 +84,12 @@ function M.Hide(instant)
 end
 
 function M.ApplyFont() if card then Layout() end end
+
+function M.ApplyText()
+    if not card then return end
+    title:SetText(ADK.Text("textCorrosiveTitle"))
+    SetStatus(critUntil > 0)
+end
 
 function M.Test()
     local st, now = ADK.Trackers.corrosive, ADK.Now()
@@ -104,7 +111,7 @@ function M.Init()
 
     title = Kit.Label(card, 11, "bold", C.MUTED)
     title:SetAnchor(LEFT, icon, RIGHT, 8, 0)
-    title:SetText("CORROSIVE ARMOR")
+    title:SetText(ADK.Text("textCorrosiveTitle"))
 
     status = Kit.Label(card, 11, "bold", C.WARN, TEXT_ALIGN_RIGHT)
     status:SetAnchor(RIGHT, card, TOPRIGHT, -PAD, PAD + 8)

@@ -10,7 +10,7 @@
 --       emptyText = "..." or function,                 -- optional (1.27.0): the top line's note while it has no rows
 --       hidden = true,                                 -- optional (1.27.0): no tab button
 --       GetRows = function() return { { text=, tooltip=, actions={ {label=, fn=}, ... } } } end,
---       footer = { { label = "Dismiss all", tip = "Hover text", fn = function() end }, ... },  -- optional
+--       footer = { { label = "Dismiss all", tip = "Hover text", fn = function() end, main = true/nil }, ... },  -- optional
 --       searchable = true,                             -- optional: shows the search box, tab.searchText holds it
 --       topBar = control or function,                  -- optional (1.23.0): controls in the title row, shown only on this tab
 --       subBar = control or function, UpdateSubBar = function() end,  -- optional (1.34.21): a bar above the footer buttons
@@ -1229,6 +1229,8 @@ function Report:Refresh()
     local widths, snugs, total = {}, {}, 0
     for i, action in ipairs(footer) do
         local button = self.footerButtons[i]
+        -- 2026.12.09.08: action.main draws it as a main (light violet) button, e.g. Anniversaries.
+        GT.Theme.SkinButton(button, action.main and "main" or nil)
         button:SetText(action.label)
         local label = button:GetLabelControl()
         snugs[i] = math.max(80, label and (label:GetTextWidth() + 28) or 0)

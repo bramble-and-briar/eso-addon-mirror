@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- kela saved variables
 local kpuiSVSettingsDefault = {}
 local kpuiSVSettingsSaved = {}
@@ -59,6 +61,7 @@ KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT = 7421
 KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG = 7422
 KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND = 7423
 KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT = 7424
+KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES = 7425
 -- FIXES AND PATCHES
 KelaPadUI.Setting.PANEL_FIXES 						= 7600
 KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU 			= 7601
@@ -215,6 +218,11 @@ local KELA_SETTINGS_DATA =
             panel = KelaPadUI.Setting.PANEL_FEATURES,
             system = KelaPadUI.Setting.SYSTEM,
             settingId = KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS,
+        },
+        {
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES,
         },
         {
             panel = KelaPadUI.Setting.PANEL_FEATURES,
@@ -627,6 +635,16 @@ local kela_SettingsData =
 				settingId = KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS,
 				text = KELA_SETTINGS_FEATURES_GAMEPAD_FILTERS,
 				tooltipText = KELA_SETTINGS_FEATURES_GAMEPAD_FILTERS_TOOLTIP,
+				requiresReload = true,
+			},
+			[KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES] =
+			{
+				controlType = OPTIONS_CHECKBOX,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES,
+				text = KELA_SETTINGS_FEATURES_CRAFT_FAVORITES,
+				tooltipText = KELA_SETTINGS_FEATURES_CRAFT_FAVORITES_TOOLTIP,
 				requiresReload = true,
 			},
 			[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS] =
@@ -1104,6 +1122,7 @@ local KELA_SETTINGS_DEFAULTS =
 		[KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS] 		= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY] 		= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS] = "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES] = "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS] 	= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS] = "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD] = "true",
@@ -1202,7 +1221,8 @@ function KelaPadUI.InitializeSettings()
 	local sv = ZO_SavedVars:NewAccountWide('KelaPadUIEnhanced_SV', 0.52, nil, KELA_SETTINGS_DEFAULTS)
 	if not KelaPadUIEnhanced_SV["settingsAccountWide"] or next(KelaPadUIEnhanced_SV["settingsAccountWide"]) == nil or KelaPadUIEnhanced_SV["settingsAccountWide"]["version"] ~= KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]["version"] then
         KelaPadUIEnhanced_SV["settingsAccountWide"] = nil
-        KelaPadUIEnhanced_SV["settingsAccountWide"] = KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]
+        -- A copy: the saved view must not be the same table as the defaults view.
+        KelaPadUIEnhanced_SV["settingsAccountWide"] = KelaPadUI.GetTableCopy(KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"])
     end
 	
 	kpuiSVSettingsDefault 	= KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]
@@ -1957,7 +1977,8 @@ function Kela_GamepadOptions:InitializeControl(control, selected)
     Kela_Options_UpdateOption(control)
 end
 
-function Kela_GamepadOptions_OnInitialize(control)
+-- Called by name from the <OnInitialized> body in kpui_settings_gamepad.xml.
+function KelaPadUI.GamepadOptionsOnInitialize(control)
     KelaPadUI.Options = Kela_GamepadOptions:New(control)
     SYSTEMS:RegisterGamepadObject("kelaOptions", KelaPadUI.Options)
 end

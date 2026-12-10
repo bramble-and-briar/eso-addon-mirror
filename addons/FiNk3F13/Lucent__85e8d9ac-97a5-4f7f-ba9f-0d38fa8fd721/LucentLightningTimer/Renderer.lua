@@ -4,9 +4,9 @@ LucentLightningTimerRenderer = {}
 local R = LucentLightningTimerRenderer
 R.__index = R
 
-function R.New()
-    local self = setmetatable({markers = {}, size = 100}, R)
-    self.root = WINDOW_MANAGER:CreateTopLevelWindow("LucentLightningTimerWorld")
+function R.New(prefix)
+    local self = setmetatable({markers = {}, size = 100, prefix = prefix or "LucentLightningTimer"}, R)
+    self.root = WINDOW_MANAGER:CreateTopLevelWindow(self.prefix .. "World")
     self.root:SetMouseEnabled(false)
     self.root:SetDrawTier(DT_HIGH)
     return self
@@ -28,7 +28,7 @@ function R:HideAll()
 end
 
 function R:Create(tag)
-    local control = WINDOW_MANAGER:CreateControl("LucentLightningTimerMarker" .. tag, self.root, CT_CONTROL)
+    local control = WINDOW_MANAGER:CreateControl(self.prefix .. "Marker" .. tag, self.root, CT_CONTROL)
     control:SetSpace(SPACE_WORLD)
     control:SetDimensions(100, 100)
     control:SetAnchor(CENTER, GuiRoot, CENTER)
@@ -68,7 +68,7 @@ function R:BeginFrame()
     self.yaw = zo_atan2(x, z) - math.pi
 end
 
-function R:Show(tag, text, warning, now)
+function R:Show(tag, text, warning, now, color)
     local zone, x, y, z = GetUnitRawWorldPosition(tag)
     if zone ~= self.zone or (x == 0 and y == 0 and z == 0)
         or (tag ~= "player" and not IsGroupMemberInSameWorldAsPlayer(tag)) then
@@ -94,7 +94,8 @@ function R:Show(tag, text, warning, now)
             marker.label:SetColor(1, 0.1, 0.05, 1)
         end
     else
-        marker.ring:SetColor(0.15, 0.8, 1, 0.95)
+        marker.ring:SetColor(color and color[1] or 0.15, color and color[2] or 0.8,
+            color and color[3] or 1, 0.95)
         marker.ring:SetScale(1)
         marker.label:SetColor(1, 1, 1, 1)
     end

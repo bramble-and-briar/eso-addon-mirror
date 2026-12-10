@@ -1,6 +1,14 @@
--- Trades: the player's own trades into the journal (facts/Journal), each once. A purchase is booked live at the
--- trader (capture/Purchases' "purchase booked") and, where the trader is of one of his guilds, read again later
--- from that guild's history with him as the buyer: the two are one trade. An own sale comes from the history alone.
+-- Trades: the player's own trades and listings into the journal (facts/Journal), each once. A purchase is booked
+-- live at the trader (capture/Purchases' "purchase booked") and, where the trader is of one of his guilds, read
+-- again later from that guild's history with him as the buyer: the two are one trade. An own sale comes from the
+-- history alone. A listing of his is written as he posts it (capture/Own's "own listing posted", booked live at
+-- that minute) and from each list of his listings facts/Own keeps ("own listings read"; "read ended", since a read
+-- of a trader gives facts/Own the listings of his it shows; and once at "settled" for the lists kept before): a listing a list holds is the record of that guild, item, units and price put up within
+-- LIST_MATCH_S of its end less Listed.RUN_S (the end is kept to the hour), one record a listing. A listing he takes
+-- down at the trader (capture/Own's "own listing cancelled") has its record marked taken down at that minute (the
+-- record of that guild, item, units and price put up within LIST_MATCH_S of its end less the run, not marked yet;
+-- written so marked where none is). Whether a listing sold or ran out is never written, nor a cancel the add-on did
+-- not see: the Trades page derives them.
 --
 --   Trades.KEPT    "trade kept" (sort, guildId, item, kind, units, price, time, eventId): a trade was written, or
 --                  took its event id or its booking; whoever knows its Fair Price sets it with SetFair
@@ -17,42 +25,66 @@
 --                  trade with no event id. Ends with Saved.Flush
 --   Trades.SetFair(sort, guildId, item, units, price, time, eventId, fair) -> true or false
 --                  sets the Fair Price for one of the trade KEPT named
+--   Trades.Item(link) -> item, kind, named
+--                  the item of a trade of his, for capture: Items.Resolve's of the link, with the name and quality
+--                  the game gives for it (ItemInfo.Named) where no item of the link has a name yet, since a guild's
+--                  history gives a link and no name. An item met nameless is placed as if new and folds into the
+--                  named one (Items.Resolve), so a piece of gear joins the item of its name that scans fill.
+--                  `named`: the game's name was taken. Nothing where Resolve keeps nothing
 --   Trades.MATCH_S 600: a booking and its history event lie within ten minutes of each other
+--   Trades.LIST_MATCH_S 7200: a listing's record and its sighting on a list lie within two hours of each other
+--   Trades.Remember(guildId) -> written   the listings facts/Own holds for the guild, each given its record
 --
 -- Items are compared through Items.Into, so a purchase booked under an item since folded is still that item.
+--
+-- Trades kept with a nameless item (builds to 0.1.11 asked the game no name): at each "settled", a background job
+-- walks the journal once and names each such item through Trades.Item. It then folds each purchase kept twice: a
+-- purchase read from the history with no live booking, and a live booking with no event id, that Twin's key now
+-- finds the same (two items since folded into one). One "capture:" line says what it read, named and folded.
+-- Where every item has a name it asks the game nothing.
 -- Subscribes to "purchase booked" as the add-on loads (capture/Purchases, GM.Purchases, loads after this file and
 -- declares it; where the add-on has no GM.Purchases nothing is subscribed); sets the journal's retention then.
 local GM = GuildMarket
 local Clock = GM.Clock
+local Log = GM.Log
 local Signal = GM.Signal
+local Work = GM.Work
 local Loop = GM.Loop
+local ItemInfo = GM.ItemInfo
 local Saved = GM.Saved
 local Items = GM.Items
 local Traders = GM.Traders
 local Journal = GM.Journal
+local Own = GM.Own
 
 local Trades = {}
 
 Trades.KEPT = "trade kept"
 Trades.MATCH_S = 600
+Trades.LIST_MATCH_S = 7200
 Signal.Declare(Trades.KEPT)
 
-local MATCH_S = Trades.MATCH_S
-local BOUGHT = Journal.BOUGHT
+local MATCH_S, LIST_MATCH_S = Trades.MATCH_S, Trades.LIST_MATCH_S
+local BOUGHT, LISTED = Journal.BOUGHT, Journal.LISTED
 local floor, abs = math.floor, math.abs
 
--- The trade of the window [time - MATCH_S, time + MATCH_S] that `test` takes, nearest in time: its day and place.
-local function Seek(time, test, a, b, c, d, e)
-  local bestDay, bestAt, bestGap = nil, nil, nil
-  for day = Saved.Days(time - MATCH_S), Saved.Days(time + MATCH_S) do
+-- The records of the window [time - window, time + window] that `test` takes: the nearest in time (its day and
+-- place) and how many.
+local function Seek(time, test, a, b, c, d, e, window)
+  window = window or MATCH_S
+  local bestDay, bestAt, bestGap, n = nil, nil, nil, 0
+  for day = Saved.Days(time - window), Saved.Days(time + window) do
     for i = 1, Journal.Open(day) do
       local gap = test(i, time, a, b, c, d, e)
-      if gap and (not bestGap or gap < bestGap) then
-        bestDay, bestAt, bestGap = day, i, gap
+      if gap then
+        n = n + 1
+        if not bestGap or gap < bestGap then
+          bestDay, bestAt, bestGap = day, i, gap
+        end
       end
     end
   end
-  return bestDay, bestAt
+  return bestDay, bestAt, n
 end
 
 local function Gap(rowTime, time)
@@ -76,6 +108,22 @@ local function Twin(i, time, guildId, item, units, price, booked)
     return nil
   end
   return Gap(t, time)
+end
+
+-- A listing of his of the same guild, item, units and price put up within LIST_MATCH_S.
+local function SameListing(i, put, guildId, item, units, price)
+  local s, g, it, _, u, p, t = Journal.Read(i)
+  if s ~= LISTED or g ~= guildId or u ~= units or p ~= price or Items.Into(it) ~= Items.Into(item) then
+    return nil
+  end
+  local gap = abs(t - put)
+  return gap <= LIST_MATCH_S and gap or nil
+end
+
+-- A listing of his of the same guild, item, units and price put up within LIST_MATCH_S, not marked taken down.
+local function OpenListing(i, put, guildId, item, units, price)
+  local _, _, _, _, _, _, _, taken = Journal.Read(i)
+  return taken == 0 and SameListing(i, put, guildId, item, units, price) or nil
 end
 
 local function Tell(i)
@@ -111,6 +159,16 @@ local function Written(sort, guildId, item, kind, units, price, time, eventId, l
   return "written"
 end
 
+function Trades.Item(link)
+  local found = Items.Find(link)
+  if found and Items.Named(Items.Into(found)) then
+    return Items.Resolve(link)
+  end
+  local name, quality = ItemInfo.Named(link)
+  local item, kind = Items.Resolve(link, quality, name)
+  return item, kind, item ~= nil and name ~= nil
+end
+
 function Trades.FromHistory(sort, guildId, eventId, item, kind, units, price, time)
   if time < Clock.Seconds() - Journal.DAYS * 86400 then
     return "refused"
@@ -144,6 +202,68 @@ function Trades.Booked(trader, item, kind, stack, price, time)
   Saved.Flush()
 end
 
+-- How long a listing runs: capture/Own's, which loads after this file.
+local function RunS()
+  return GM.Listed.RUN_S
+end
+
+-- Writes a listing's record unless `k` records of it stand already (the k-th alike listing of one list).
+local function Ensure(guildId, item, kind, units, price, put, k, live)
+  local _, _, n = Seek(put, OpenListing, guildId, item, units, price, nil, LIST_MATCH_S)
+  return n < k and Written(LISTED, guildId, item, kind, units, price, put, 0, live) == "written"
+end
+
+-- How many listings of the guild's kept list up to the j-th are alike the j-th: its guild, item, units, price and
+-- an end within LIST_MATCH_S.
+local function Alike(j, item, stack, price, ends)
+  local k = 0
+  for at = 1, j do
+    local it, _, st, pr, en = Own.Read(at)
+    if st == stack and pr == price and abs(en - ends) <= LIST_MATCH_S and Items.Into(it) == Items.Into(item) then
+      k = k + 1
+    end
+  end
+  return k
+end
+
+function Trades.Remember(guildId)
+  local written, run = 0, RunS()
+  for j = 1, Own.Open(guildId) do
+    local item, kind, stack, price, ends = Own.Read(j)
+    if Ensure(guildId, item, kind, stack, price, ends - run, Alike(j, item, stack, price, ends), false) then
+      written = written + 1
+    end
+    Own.Open(guildId)
+  end
+  return written
+end
+
+local function Posted(guildId, item, kind, stack, price)
+  local now = Clock.Seconds()
+  local n = Own.Open(guildId)
+  Ensure(guildId, item, kind, stack, price, now, Alike(n, item, stack, price, now + RunS()), true)
+  Saved.Flush()
+end
+
+local function Cancelled(guildId, item, kind, stack, price, ends)
+  local now, put = Clock.Seconds(), ends - RunS()
+  local day, i = Seek(put, OpenListing, guildId, item, stack, price, nil, LIST_MATCH_S)
+  if day then
+    Journal.Open(day)
+    local _, _, _, _, _, _, _, _, fair, live = Journal.Read(i)
+    Journal.Set(i, Saved.Minutes(now), fair, live)
+  else
+    Journal.Add(LISTED, guildId, item, kind, stack, price, put, Saved.Minutes(now), 0, false)
+  end
+  Saved.Flush()
+end
+
+local function ListsRead(guildId)
+  if Trades.Remember(guildId) > 0 then
+    Saved.Flush()
+  end
+end
+
 function Trades.SetFair(sort, guildId, item, units, price, time, eventId, fair)
   local minute = time - time % 60
   local day = Saved.Days(time)
@@ -158,12 +278,121 @@ function Trades.SetFair(sort, guildId, item, units, price, time, eventId, fair)
   return false
 end
 
+-- The walk naming the journal's nameless items, then folding purchases kept twice: { day, last, i, trades, items,
+-- nameless, named, seen, twins, folded }.
+local walk = nil
+
+-- A purchase booked live with no event id that the history's purchase at (day, i) of the open cursor is, by Twin's
+-- key: folded into it (the booking takes the event id, the history's record goes). Returns true where one was
+-- folded; the cursor is spent either way.
+local function FoldTwin(day, i)
+  local _, guildId, item, _, units, price, time, eventId = Journal.Read(i)
+  local twinDay, twinAt = Seek(time, Twin, guildId, item, units, price, true)
+  if not twinDay then
+    return false
+  end
+  Take(twinDay, twinAt, eventId, true)
+  for j = 1, Journal.Open(day) do
+    local s, g, _, _, _, _, t, id, _, l = Journal.Read(j)
+    if s == BOUGHT and g == guildId and t == time and id == eventId and not l then
+      Journal.Remove(j)
+      return true
+    end
+  end
+  return true
+end
+
+local function TwinStep(deadline)
+  while walk.day >= walk.last do
+    local n = Journal.Open(walk.day)
+    while walk.i <= n do
+      local sort, _, _, _, _, _, _, eventId, _, live = Journal.Read(walk.i)
+      if sort == BOUGHT and eventId ~= 0 and not live then
+        if FoldTwin(walk.day, walk.i) then
+          walk.folded, walk.i = walk.folded + 1, 0
+        end
+        n = Journal.Open(walk.day)
+      end
+      walk.i = walk.i + 1
+      if Clock.Ms() >= deadline then
+        return false
+      end
+    end
+    walk.day, walk.i = walk.day - 1, 1
+  end
+  return true
+end
+
+local function NameStep(_, deadline)
+  if walk.twins then
+    if not TwinStep(deadline) then
+      Saved.Flush()
+      return false
+    end
+    Saved.Flush()
+    Log.Add("capture", "journal: %s record(s) of %s item(s) read; %s of the items had no name: %s named by the game, "
+      .. "%s left nameless; %s seen twice and folded", walk.trades, walk.items, walk.nameless, walk.named,
+      walk.nameless - walk.named, walk.folded)
+    walk = nil
+    return true
+  end
+  while walk.day >= walk.last do
+    local n = Journal.Open(walk.day)
+    while walk.i <= n do
+      local _, _, item, kind = Journal.Read(walk.i)
+      walk.i, walk.trades = walk.i + 1, walk.trades + 1
+      local into = Items.Into(item)
+      if not walk.seen[into] then
+        walk.seen[into], walk.items = true, walk.items + 1
+        if not Items.Named(into) then
+          walk.nameless = walk.nameless + 1
+          local link = Items.Link(into, into == item and kind or 1)
+          local _, _, named = Trades.Item(link or "")
+          walk.named = walk.named + (named and 1 or 0)
+        end
+      end
+      if Clock.Ms() >= deadline then
+        Saved.Flush()
+        return false
+      end
+    end
+    walk.day, walk.i = walk.day - 1, 1
+  end
+  walk.twins, walk.day, walk.i = true, walk.first, 1
+  Saved.Flush()
+  return false
+end
+
+Signal.On(Loop.SETTLED, function()
+  local newest = Saved.World() and Journal.Newest()
+  if newest and not walk then
+    walk = { first = newest, day = newest, last = newest - Journal.DAYS - 1, i = 1, trades = 0, items = 0,
+      nameless = 0, named = 0, seen = {}, twins = false, folded = 0 }
+    Work.Add({ name = "journal: nameless items", rank = Work.BACKGROUND, step = NameStep })
+  end
+  if Saved.World() and rawget(GM, "Listed") then
+    local guilds, wrote = {}, 0
+    for g = 1, Own.Guilds(guilds) do
+      wrote = wrote + Trades.Remember(guilds[g])
+    end
+    if wrote > 0 then
+      Saved.Flush()
+    end
+  end
+end)
+
 Signal.On(Loop.LOADED, function()
   if Saved.World() then
     Journal.Retain(Clock.Seconds())
   end
   if rawget(GM, "Purchases") then      -- capture/Purchases declares the signal; a build without it books nothing live
     Signal.On("purchase booked", Trades.Booked)
+  end
+  if rawget(GM, "Listed") then         -- capture/Own declares these; a build without it keeps no listings
+    Signal.On("own listing posted", Posted)
+    Signal.On("own listing cancelled", Cancelled)
+    Signal.On("own listings read", ListsRead)
+    Signal.On("read ended", ListsRead)  -- a read of his guild's trader hands facts/Own the listings of his it shows
   end
 end)
 

@@ -1,5 +1,7 @@
 -- KelaPadUI (the table, with name and displayName) is created in kpui_core/kpui_constants.lua.
 
+local KelaPadUI = KelaPadUI
+
 -- Optional diagnostics channel.  LibDebugLogger writes to the saved variables
 -- file, which is the only way to read add-on output on a gamepad UI where chat
 -- text cannot be copied out.  Nil when the library is not installed.
@@ -51,7 +53,11 @@ local function KelaShowLegacyConflictDialog()
 			},
 		},
 	})
-	pcall(ZO_Dialogs_ShowGamepadDialog, "KELA_LEGACY_ADDON_CONFLICT")
+	-- A failure here must not break the rest of the UI, but it must not vanish either.
+	local ok, err = pcall(ZO_Dialogs_ShowGamepadDialog, "KELA_LEGACY_ADDON_CONFLICT")
+	if not ok and ownLog then
+		ownLog:Error("Could not show the original-add-on notice: %s", tostring(err))
+	end
 end
 
 local function KelaWarnLegacyAddon()
@@ -166,6 +172,10 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 		return
 	end
 
+	-- Registered first so an error in a later setup call cannot leave /pledges and /pledge dead.
+	-- The legacy-conflict return above skips them on purpose: the add-on does not initialize then.
+	KelaPadUI.RegisterPledgeCommands()
+
 	MigrateSavedVariables()
 	KelaPadUI.InitializeSettings()
 
@@ -185,9 +195,12 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 		KelaPadUI.SetupAntiquityFilters()
 		KelaPadUI.SetupMenuFilters()
 		KelaPadUI.SetupRecipeFilters()
+		KelaPadUI.SetupAchievementFilters()
+	end
+	-- Alchemy and enchanting favorites and the Products screen; they do not need the filters.
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES) then
 		KelaPadUI.SetupAlchemyFavorites()
 		KelaPadUI.SetupEnchantingFavorites()
-		KelaPadUI.SetupAchievementFilters()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FIXES_BG_U51) then
 		KelaPadUI.SetupBaseGameFixes()
@@ -245,6 +258,10 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	KelaPadUI.SetupHudPreview()
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK) then
 		KelaPadUI.SetupPAJunk()
+	end
+	-- /keladiag exists only when kpui_diag.lua is enabled (/pledges and /pledge are registered at the top).
+	if KelaPadUI.RegisterDiagnosticsCommand then
+		KelaPadUI.RegisterDiagnosticsCommand()
 	end
 end
 

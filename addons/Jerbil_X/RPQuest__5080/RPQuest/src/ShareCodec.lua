@@ -12,6 +12,8 @@
 -- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
 -- Ref: docs/adr/0021-visor-pergamino-lore-reader-y-esquema-v8.md
 -- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
+-- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
+-- Ref: docs/adr/0024-pergaminos-desbloqueables-en-puntos-de-descubrimiento.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -331,14 +333,7 @@ end
 local function PackDiscoveriesBlock(buf, discoveries, defaultRad)
     BinaryCodec:WriteUVarint(buf, #discoveries)
     for _, d in ipairs(discoveries) do
-        BinaryCodec:WriteUVarint(buf, d.zoneId or 0)
-        BinaryCodec:WriteSVarint(buf, d.worldX or 0)
-        BinaryCodec:WriteSVarint(buf, d.worldY or 0)
-        BinaryCodec:WriteSVarint(buf, d.worldZ or 0)
-        BinaryCodec:WriteUVarint(buf, d.mapId or 0)
-        BinaryCodec:WriteUInt16(buf, d.x or 0)
-        BinaryCodec:WriteUInt16(buf, d.y or 0)
-        BinaryCodec:WriteUVarint(buf, math.max(100, math.floor(tonumber(d.radius) or defaultRad)))
+        BinaryCodec:WriteWorldPoint(buf, d, defaultRad)
         BinaryCodec:WriteStr(buf, d.message or "")
     end
 end
@@ -519,9 +514,13 @@ local function PackQuestBinary(quest)
     local allowCoop = (quest.allowCoop == true)
     local parchmentEnabled = (quest.parchmentEnabled == true)
     local hasDlgParchments = HasAnyFlagTrue(dialogues, "parchmentEnabled")
+    local hasDlgVampireAlts = HasAnyFlagTrue(dialogues, "vampireAltEnabled")
+    local hasDiscParchments = HasAnyFlagTrue(discoveries, "parchmentEnabled")
     local extFlags2 = (allowCoop and 1 or 0)
         + (parchmentEnabled and 2 or 0)
         + (hasDlgParchments and 4 or 0)
+        + (hasDlgVampireAlts and 8 or 0)
+        + (hasDiscParchments and 16 or 0)
     local hasExtFlags2 = (extFlags2 > 0)
     local hasExtFlags = isStealthRequired or hasIcon or seqDisc or hasDiscReq or hasDlgReq or hasPoiFingerprints or hasDlgAnnouncements or hasExtFlags2
     local hasTrailing = hasCharNames or hasExtFlags
@@ -585,6 +584,27 @@ local function PackQuestBinary(quest)
                         BinaryCodec:WriteByte(buf, dWireId)
                         BinaryCodec:WriteStr(buf, dialogues[i].parchmentTitle or "")
                         BinaryCodec:WriteStr(buf, dialogues[i].parchmentBody or "")
+                    end
+                end
+            end
+            if hasDlgVampireAlts and #dialogues > 0 then
+                BinaryCodec:WriteBitset(buf, dialogues, #dialogues, "vampireAltEnabled")
+                for i = 1, #dialogues do
+                    local dlg = dialogues[i]
+                    if dlg.vampireAltEnabled == true then
+                        BinaryCodec:WriteStr(buf, dlg.vampireAltText or "")
+                    end
+                end
+            end
+            if hasDiscParchments and #discoveries > 0 then
+                BinaryCodec:WriteBitset(buf, discoveries, #discoveries, "parchmentEnabled")
+                for i = 1, #discoveries do
+                    local disc = discoveries[i]
+                    if disc.parchmentEnabled == true then
+                        local pWireId = Addon.QuestDraftStore and Addon.QuestDraftStore:GetParchmentMediumWireId(disc.parchmentMedium) or 1
+                        BinaryCodec:WriteByte(buf, pWireId)
+                        BinaryCodec:WriteStr(buf, disc.parchmentTitle or "")
+                        BinaryCodec:WriteStr(buf, disc.parchmentBody or "")
                     end
                 end
             end
@@ -694,31 +714,16 @@ local function UnpackDiscoveriesBlock(data, pos, len, defaultRad)
     if not dCount then return nil, "ERR_IMPORT_INCOMPLETE_DATA" end
     local decodedDiscoveries = {}
     for _ = 1, dCount do
-        local dz; dz, pos = BinaryCodec:ReadUVarint(data, pos, len)
-        local dwx; dwx, pos = BinaryCodec:ReadSVarint(data, pos, len)
-        local dwy; dwy, pos = BinaryCodec:ReadSVarint(data, pos, len)
-        local dwz; dwz, pos = BinaryCodec:ReadSVarint(data, pos, len)
-        local dmap; dmap, pos = BinaryCodec:ReadUVarint(data, pos, len)
-        local dx; dx, pos = BinaryCodec:ReadUInt16(data, pos, len)
-        local dy; dy, pos = BinaryCodec:ReadUInt16(data, pos, len)
-        local drad; drad, pos = BinaryCodec:ReadUVarint(data, pos, len)
+        local point
+        point, pos = BinaryCodec:ReadWorldPoint(data, pos, len, defaultRad)
         local dmsg; dmsg, pos = BinaryCodec:ReadStr(data, pos, len)
-        if not dz or not dwx or not dwy or not dwz or not dmap or not dx or not dy or not drad or not dmsg then
+        if not point or not dmsg then
             return nil, "ERR_IMPORT_INCOMPLETE_DATA"
         end
-        table.insert(decodedDiscoveries, {
-            zoneId = math.floor(dz),
-            worldX = math.floor(dwx),
-            worldY = math.floor(dwy),
-            worldZ = math.floor(dwz),
-            mapId = math.floor(dmap),
-            x = dx,
-            y = dy,
-            radius = math.max(100, math.floor(drad or defaultRad)),
-            message = dmsg,
-            required = false,
-            discovered = false,
-        })
+        point.message = dmsg
+        point.required = false
+        point.discovered = false
+        table.insert(decodedDiscoveries, point)
     end
     return decodedDiscoveries, pos
 end
@@ -960,6 +965,50 @@ local function UnpackQuestBinary(data)
                         end
                     end
                 end
+                if floor(extFlags2 / 8) % 2 == 1 and #decodedDialogues > 0 then
+                    local vampBits
+                    vampBits, pos = BinaryCodec:ReadBitset(data, pos, len, #decodedDialogues)
+                    if not vampBits then
+                        return nil, "ERR_IMPORT_INCOMPLETE_DATA"
+                    end
+                    for i = 1, #decodedDialogues do
+                        if vampBits[i] then
+                            local vText
+                            vText, pos = BinaryCodec:ReadStr(data, pos, len)
+                            if not vText then
+                                return nil, "ERR_IMPORT_INCOMPLETE_DATA"
+                            end
+                            decodedDialogues[i].vampireAltEnabled = true
+                            decodedDialogues[i].vampireAltText = vText
+                        end
+                    end
+                end
+                if floor(extFlags2 / 16) % 2 == 1 and #decodedDiscoveries > 0 then
+                    local discParchBits
+                    discParchBits, pos = BinaryCodec:ReadBitset(data, pos, len, #decodedDiscoveries)
+                    if not discParchBits then
+                        return nil, "ERR_IMPORT_INCOMPLETE_DATA"
+                    end
+                    for i = 1, #decodedDiscoveries do
+                        if discParchBits[i] then
+                            local pWireId
+                            pWireId, pos = BinaryCodec:ReadByte(data, pos, len)
+                            local pTitle
+                            pTitle, pos = BinaryCodec:ReadStr(data, pos, len)
+                            local pBody
+                            pBody, pos = BinaryCodec:ReadStr(data, pos, len)
+                            if not pWireId or not pTitle or not pBody then
+                                return nil, "ERR_IMPORT_INCOMPLETE_DATA"
+                            end
+                            decodedDiscoveries[i].parchmentEnabled = true
+                            decodedDiscoveries[i].parchmentMedium = (Addon.QuestDraftStore and Addon.QuestDraftStore.ResolveParchmentMediumByWireId)
+                                and Addon.QuestDraftStore:ResolveParchmentMediumByWireId(pWireId)
+                                or "scroll"
+                            decodedDiscoveries[i].parchmentTitle = pTitle
+                            decodedDiscoveries[i].parchmentBody = pBody
+                        end
+                    end
+                end
             end
         end
     end
@@ -1160,7 +1209,7 @@ local function EncodeResultCode(quest, characterName, timestamp, resultType)
     if (kind == "completed" or kind == "failed") and type(quest.coopPartners) == "table" then
         local seenPartners = {}
         for _, p in ipairs(quest.coopPartners) do
-            if type(p) == "table" and p.detached ~= true and type(p.characterName) == "string" then
+            if type(p) == "table" and p.detached ~= true and p.encountered ~= false and type(p.characterName) == "string" then
                 local pName = p.characterName:gsub("^%s+", ""):gsub("%s+$", "")
                 local pKey = pName:lower()
                 if pName ~= "" and not seenPartners[pKey] then

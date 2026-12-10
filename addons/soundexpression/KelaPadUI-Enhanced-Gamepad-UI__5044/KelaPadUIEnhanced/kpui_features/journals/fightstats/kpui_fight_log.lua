@@ -19,6 +19,8 @@
 -- "G" a hit on a group member, "D" a dodge, "E" a group member's effect change,
 -- "S" your combat state (the game event's arguments after the event code).
 
+local KelaPadUI = KelaPadUI
+
 KelaPadUI.FightLog = {}
 
 local CHUNK_BYTES = 1000

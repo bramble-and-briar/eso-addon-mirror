@@ -1,4 +1,4 @@
-local hud = GeurtsWoodlandHUD
+local hud = GeurtsESOBeast.hud
 hud.combatChat = {}
 
 local combatChat = hud.combatChat
@@ -188,7 +188,7 @@ function combatChat:SetState(system, frame, receiving, alpha, gap, insetX, inset
     self:SyncNativeChat()
 end
 
-function combatChat:SetStandaloneFrame(frame, receiving, alpha, gap)
+function combatChat:SetStandaloneFrame(frame, receiving, alpha, gap, dock)
     if self.system or self.standalone ~= (frame ~= nil) then
         self:RestoreNativeChat()
         self:ClearCards()
@@ -196,10 +196,10 @@ function combatChat:SetStandaloneFrame(frame, receiving, alpha, gap)
     end
     self.system, self.container = nil, nil
     self.standalone, self.receiving = frame ~= nil, receiving
-    if frame then self:LayoutAtFrame(frame, true, alpha, gap) end
+    if frame then self:LayoutAtFrame(frame, true, alpha, gap, nil, nil, dock) end
 end
 
-function combatChat:LayoutAtFrame(frame, move, alpha, gap, insetX, insetY)
+function combatChat:LayoutAtFrame(frame, move, alpha, gap, insetX, insetY, dock)
     local settings = self.settings
     local left, top, right, bottom = frame:GetLeft(), frame:GetTop(), frame:GetRight(), frame:GetBottom()
     local width, height = right - left, bottom - top
@@ -207,13 +207,14 @@ function combatChat:LayoutAtFrame(frame, move, alpha, gap, insetX, insetY)
         width = width * settings.combatChatWidthPercent / 100
         height = height * settings.combatChatHeightPercent / 100
         gap = settings.combatChatUseHudGap and gap or settings.combatChatGap
+        local anchor = move and dock or self.root
         local x, y = insetX or 0, -(insetY or 0)
         if move then
-            x, y = left - self.root:GetLeft(), bottom - self.root:GetBottom()
+            x, y = left - anchor:GetLeft(), bottom - anchor:GetBottom()
         end
-        if x ~= self.x or y ~= self.y then
-            self.style.Anchor(self.lane, BOTTOMLEFT, self.root, x, y)
-            self.x, self.y = x, y
+        if x ~= self.x or y ~= self.y or anchor ~= self.anchor then
+            self.style.Anchor(self.lane, BOTTOMLEFT, anchor, x, y)
+            self.x, self.y, self.anchor = x, y, anchor
         end
         if width ~= self.width or height ~= self.height or gap ~= self.gap or self.fontSize ~= settings.combatChatFontSize
             or self.maxCards ~= settings.combatChatMaxCards or self.maxLines ~= settings.combatChatMaxLines then

@@ -13,7 +13,8 @@ HE.Walkin = W
 
 local STEP = 2 * math.pi / 65536
 local MAGIC = { 1, 0, 1, 1, 0, 0, 1 }      -- 7 bits that say "walk-in papers start here"
-local VERSION = 3                          -- 3 bits. 2 = 1.1 (small decor, 19 bits each); 3 = 1.2 (size-aware, every size)
+local VERSION = 4                          -- 3 bits. 2 = 1.1 (small decor, 19 bits each); 3 = 1.2 (size-aware, every size)
+                                           -- 4 = 1.2.1: as 3, but linked furniture (parent or child) never carries words
 local MAXLEN = 131071                      -- 17-bit length
 local SMALL = 1.5                          -- 1.1 (version 2) used only pieces up to this size, in metres
 local ROLL_SKIP = 30                       -- version 2: roll level 30 (= step 90) is the paper mark
@@ -63,7 +64,7 @@ local function survey()
                         -- floor or wall and lifts the other, so they never carry words in 1.2 (user, Dec 8 19:59: a
                         -- rug at Lucky Cat no longer sat flush; judges look for floaters)
                         local flat = thinnest < 0.03 or thinnest < 0.08 * longest
-                        if longest > 0.02 then out[#out + 1] = { id = id, L = longest, flat = flat } end
+                        if longest > 0.02 then out[#out + 1] = { id = id, L = longest, flat = flat, linked = HE.IsLinked(id) } end
                     end
                 end
             end
@@ -85,7 +86,7 @@ function W.Carriers(scheme, all)
         else
             local n = math.min(MAXNUDGE, math.floor(EDGES[scheme.edge] / (p.L / 2) / STEP))
             local levels = math.floor(2 * n / 3)
-            if levels >= 2 and not p.flat then
+            if levels >= 2 and not p.flat and not (scheme.ver >= 4 and p.linked) then
                 local bits = math.floor(3 * math.log(levels) / LOG2 + 1e-9)
                 list[#list + 1] = { id = p.id, levels = levels, m = 3 * levels, nudge = math.floor(3 * levels / 2), bits = bits }
             end
@@ -321,7 +322,8 @@ end
 
 ---------------------------------------------------------------- visitors: read the words
 -- tries 1.2's three tilt sizes, then 1.1's layout; returns papers (and the scheme), or nil + why
-local SCHEMES = { { ver = 3, edge = 1 }, { ver = 3, edge = 2 }, { ver = 3, edge = 3 }, { ver = 2 } }
+local SCHEMES = { { ver = 4, edge = 1 }, { ver = 4, edge = 2 }, { ver = 4, edge = 3 },
+                  { ver = 3, edge = 1 }, { ver = 3, edge = 2 }, { ver = 3, edge = 3 }, { ver = 2 } }
 function W.ReadHome(all)
     all = all or survey()
     local why = "none"
@@ -358,13 +360,17 @@ end
 local function enqueue(fn) queue[#queue + 1] = fn; if not busy then busy = true; zo_callLater(pump, 50) end end
 
 local function setPiece(e, v, base) enqueue(function()
-    if HousingEditorGetFurnitureOrientation(e.id) then
+    if HousingEditorGetFurnitureOrientation(e.id) and not HE.IsLinked(e.id) and not HE.ReadMark(e.id) then
         local p, y, r = W.TargetOf(e, v, base)
         HousingEditorRequestChangeOrientation(e.id, p, y, r)
     end
 end) end
 local function restorePiece(id, o) enqueue(function()
-    if HousingEditorGetFurnitureOrientation(id) then HousingEditorRequestChangeOrientation(id, o.p, o.y, o.r) end
+    -- a linked piece keeps its hair of tilt: turning it back could knock its linked pieces loose (Dec 9 2026)
+    -- a paper keeps its mark: turning it back would erase the mark (Dec 9 2026, Catnip Tea at Lucky Cat)
+    if HousingEditorGetFurnitureOrientation(id) and not HE.IsLinked(id) and not HE.ReadMark(id) then
+        HousingEditorRequestChangeOrientation(id, o.p, o.y, o.r)
+    end
 end) end
 
 -- has the owner turned this piece by hand since we first used it? Our nudge never moves an axis further than
@@ -415,6 +421,17 @@ function W.Room(papers, all, bad)
     end
     local header = 7 + 3 + 2 + 5 + 11 * skips + 17 + 16
     return math.floor((cap - header - #payload) / 3.1)
+end
+
+-- is a paper here missing its mark right now? Then it would look like ordinary decor and could be picked to carry
+-- words, and the two would fight over its tilt (Dec 9 2026: the Catnip Tea letter at Lucky Cat lost its glow and
+-- E opened the game's own letter). Walk-in waits until every paper's mark is back.
+local function markMissing(key)
+    for ids, rec in pairs(HE.sv.marks and HE.sv.marks[key] or {}) do
+        local id = StringToId64(ids)
+        if rec.n and HousingEditorGetFurnitureOrientation(id) and HE.ReadMark(id) ~= rec.n then return true end
+    end
+    return false
 end
 
 local publish
@@ -471,6 +488,11 @@ end
 -- make the decor carry the current papers; auto = called by the background check (quiet unless something changed)
 publish = function(auto, relayout)
     local key = HE.HouseKey()
+    -- every way in (background check, a saved paper, a retry) waits until every paper reads as a paper
+    if markMissing(key) then
+        if HE.RestoreMarks then HE.RestoreMarks() end
+        return
+    end
     local rec = record(key)
     local mine = HE.sv.mine[key]
     if not mine or next(mine) == nil then
@@ -596,6 +618,10 @@ function W.Maintain()
     if now - lastCheck < 15 then return end
     lastCheck = now
     local key = HE.HouseKey()
+    if markMissing(key) then
+        if HE.RestoreMarks then HE.RestoreMarks() end
+        return
+    end
     local mine = HE.sv.mine[key]
     local rec = HE.sv.walkin and HE.sv.walkin[key]
     if not mine or next(mine) == nil then
@@ -606,6 +632,8 @@ function W.Maintain()
         if rec and rec.place and rec.place[1] then record(key).announce = true end
         return publish(true)
     end
+    -- homes laid out by 1.2.0 may have words on linked pieces: lay them out again, around those pieces
+    if rec.place[1] and rec.scheme and rec.scheme.ver ~= VERSION then return publish(true) end
     if not rec.place[1] then
         -- too long / too stubborn: try again when the papers change (above), when pieces are added or removed,
         -- or after an update that makes more room (Dec 8 2026: Seaveil's letter was "too long" under 1.1 and

@@ -1,14 +1,18 @@
 -- History: each of the player's guilds' trader sales read from the game's history into Sales, newest first, in
--- small steps of a background job, each sale once. The player's purchases go to the journal and never to Sales;
--- his own sales go to Sales flagged as his, and to the journal.
+-- small steps of a background job, each sale once. The player's purchases go to the journal and never to Sales; his
+-- own sales go to Sales flagged as his, and to the journal. Asking the game for more is HistoryReader's.
 --
---   History.READ   "history read" (guildId, events, kept): a guild has nothing left unread; how many events this
---                  pass read and how many sales it kept. Not told for a pass that read nothing
+--   History.READ   "history read" (guildId, events, kept, own, bought): a guild has nothing left unread; how many
+--                  events this pass read, how many sales it kept, how many of those were his own sales, and how many
+--                  events were his purchases. Not told for a pass that read nothing
 --   History.Wake(guildId)   the guild's history may hold something unread: read it once the arrival has settled
 --   History.Reading()       the reading job is under way
+--   History.Pending(guildId)   the guild's history may hold something unread (woken, not yet read): while it is
+--                  not, every event the game holds of the guild has been read
+--   History.Say(fn)         fn() -> the bar's words while the job runs (HistoryReader's status); "Reading guild sales"
+--                  where it says nothing
 --   History.SLICE_MS 3, History.SLICE_EVENTS 100, History.SLICE_EVERY_MS 100: a step reads for at most 3 ms and
 --                  100 events, at most one step every 100 ms
---   History.FETCH_EVERY_S 3 hours: how seldom the game is asked for more history (kept across loads)
 --
 -- What is read: for a guild, the newest stretch of ids the game holds (GuildHistory.Ranges, in any order) that
 -- Sales' coverage of the guild lacks; from the newest event of it down, until the stretch ends or the step's
@@ -16,24 +20,27 @@
 -- Saved.Flush, so a tree saved between two steps holds whole steps: a reload, a stretch the game fills later or
 -- the same events offered again read nothing twice. A sale is kept where its quantity and price are above 0, it
 -- is not redacted, and it is 28 days old at most (what Sales keeps); the item is Items.Resolve's of the link, with
--- no question asked of the game. The player is the account the game names, compared without case.
+-- no question asked of the game, but for his own trades: their item is Trades.Item's, named by the game where no
+-- item of the link has a name. The player is the account the game names (Text.SameAccount).
 --
 -- When: nothing before "settled" (the first seconds after arrival belong to every add-on); then every guild once,
 -- and each guild again when the game says its history changed. A step that Room refuses (Room.For(ROOM_MB)) ends the
--- job, and reading is tried again RETRY_MS later.
+-- job, and reading is tried again RETRY_MS later. While the job runs the bar says History.Say's words, its fraction
+-- the guilds read of those waiting, never falling back.
 --
--- Fetching: at "settled", where FETCH_EVERY_S has passed since the last fetch, the flow "history fetch" asks the game
--- for each guild's last 28 days, one guild and one ask at a time, the way the History screen's "Show More" asks:
--- an ask answered is followed by the next after ASK_GAP_MS; a guild is left when its window is complete, after
--- FETCH_ASKS asks, after IDLE_MOST answers of nothing to wait for, or when no answer came in FETCH_WAIT_MS.
+-- His own trades, once (world.historyOwn): a build that knew the player only by his name with its "@" read his
+-- trades as other people's. Where the mark is not set, at "settled" every event the game holds is walked once
+-- more for his purchases and sales alone, which Trades.FromHistory keeps once each; one "capture:" line says how
+-- many it wrote. Then the mark is set.
 --
--- What is saved in the world: historyFetched, when the last fetch began (seconds since 1970).
+-- What is saved in the world: historyOwn, the mark.
 local GM = GuildMarket
 local Clock = GM.Clock
+local Log = GM.Log
+local Text = GM.Text
 local Signal = GM.Signal
 local Work = GM.Work
 local Room = GM.Room
-local Flow = GM.Flow
 local Loop = GM.Loop
 local Events = GM.Events
 local GuildHistory = GM.GuildHistory
@@ -47,34 +54,43 @@ local History = {}
 
 History.READ = "history read"
 History.SLICE_MS, History.SLICE_EVENTS, History.SLICE_EVERY_MS = 3, 100, 100
-History.FETCH_EVERY_S = 3 * 3600
 Signal.Declare(History.READ)
 
 local SLICE_MS, SLICE_EVENTS, SLICE_EVERY_MS = History.SLICE_MS, History.SLICE_EVENTS, History.SLICE_EVERY_MS
-local KEPT_S = 28 * 86400
+local DAYS = 28
+local KEPT_S = DAYS * 86400
 local ROOM_MB = 5            -- Room's limit less this is the pool at which reading waits: 80 MB
 local RETRY_MS = 30000
-local FETCH_ASKS, IDLE_MOST, ASK_GAP_MS, IDLE_GAP_MS, FETCH_WAIT_MS = 400, 5, 500, 1000, 90000
+local READING = "Reading guild sales"   -- the bar's word where History.Say's say nothing
 
-local lower = string.lower
 
 local world = nil
 local settled = false
 local queue, queued, count = {}, {}, 0   -- the guilds to read, in order, each once
 local job = nil
 local nextSliceAt = 0
-local passSeen, passKept = {}, {}       -- guild id -> this pass's figures
-local me, meLower = "", ""
+local passSeen, passKept, passOwn, passBought = {}, {}, {}, {}   -- guild id -> this pass's figures
+local me = ""                           -- the player's account, as the game gives it
 local held, covered, guilds = {}, {}, {}  -- scratch: the game's ranges, Sales' coverage, the guild list
+local readGuilds = 0                    -- guilds read since the job began, for the bar's fraction
 
-Saved.Part("history fetch", function(w)
-  return w.historyFetched == nil or type(w.historyFetched) == "number"
+Saved.Part("history", function(w)
+  return (w.historyFetched == nil or type(w.historyFetched) == "number")
+    and (w.historyOwn == nil or type(w.historyOwn) == "number")
 end, function(w)
   world = w
+  w.historyFetched = nil       -- when the three-hourly fetch last began: the reader that replaced it keeps no clock
 end)
 
+-- The bar's word while the reading job runs: History.Say's, the fraction the guilds read of those waiting.
+local shown = { label = "", rank = Work.BACKGROUND, progress = nil }
+local Say = function() return nil end
+
+-- Whether an account the history names is the player: Text.SameAccount, the add-on's one compare of accounts
+-- (without the "@" and without case, since the history and the game's own name for him do not always agree on
+-- either).
 local function IsMe(name)
-  return name == me or (#name == #me and lower(name) == meLower)
+  return Text.SameAccount(name, me)
 end
 
 -- The newest stretch of ids the game holds that coverage lacks: its highest and lowest id, or nothing.
@@ -115,27 +131,33 @@ local function FirstAtOrBelow(guildId, count, id)
   return lo
 end
 
--- One event: into Sales, the journal, both or neither. Returns true where a sale was kept.
+-- One event: into Sales, the journal, both or neither. Returns true where a sale was kept, and whether it was his
+-- purchase and whether his sale.
 local function Take(guildId, eventId, time, seller, buyer, link, quantity, price, redacted, now)
   if redacted or not (quantity and quantity > 0 and price and price > 0 and link) then
-    return false
+    return false, false, false
   end
   local mine, sold = IsMe(buyer or ""), IsMe(seller or "")
   if (mine or sold) and time >= now - Journal.DAYS * 86400 or time >= now - KEPT_S then
-    local item, kind = Items.Resolve(link)
+    local item, kind
+    if mine or sold then
+      item, kind = Trades.Item(link)
+    else
+      item, kind = Items.Resolve(link)
+    end
     if not item then
-      return false
+      return false, mine, sold
     end
     if mine then
       Trades.FromHistory(Journal.BOUGHT, guildId, eventId, item, kind, quantity, price, time)
-      return false
+      return false, true, false
     end
     if sold then
       Trades.FromHistory(Journal.SOLD, guildId, eventId, item, kind, quantity, price, time)
     end
-    return time >= now - KEPT_S and Sales.Add(item, kind, guildId, quantity, price, time, sold)
+    return time >= now - KEPT_S and Sales.Add(item, kind, guildId, quantity, price, time, sold), false, sold
   end
-  return false
+  return false, mine, sold
 end
 
 -- Reads one slice of a guild's unread history. Returns true when nothing is left unread.
@@ -147,7 +169,7 @@ local function Slice(guildId, deadline)
   end
   local now = Clock.Seconds()
   local index = FirstAtOrBelow(guildId, events, top)
-  local seen, kept, last, whole = 0, 0, nil, false
+  local seen, kept, last, whole, bought, own = 0, 0, nil, false, 0, 0
   while true do
     if index > events then
       whole = true
@@ -158,9 +180,11 @@ local function Slice(guildId, deadline)
       whole = true
       break
     end
-    if Take(guildId, id, time, seller, buyer, link, quantity, price, redacted, now) then
+    local took, mine, sold = Take(guildId, id, time, seller, buyer, link, quantity, price, redacted, now)
+    if took then
       kept = kept + 1
     end
+    bought, own = bought + (mine and 1 or 0), own + (sold and took and 1 or 0)
     last, seen, index = id, seen + 1, index + 1
     if seen >= SLICE_EVENTS or Clock.Ms() >= deadline then
       break
@@ -169,15 +193,20 @@ local function Slice(guildId, deadline)
   Sales.Cover(guildId, whole and bottom or last, top)
   Saved.Flush()
   passSeen[guildId], passKept[guildId] = (passSeen[guildId] or 0) + seen, (passKept[guildId] or 0) + kept
+  passOwn[guildId], passBought[guildId] = (passOwn[guildId] or 0) + own, (passBought[guildId] or 0) + bought
   return false
 end
 
 local function Finished(guildId)
   queued[guildId] = nil
-  local seen, kept = passSeen[guildId] or 0, passKept[guildId] or 0
-  passSeen[guildId], passKept[guildId] = nil, nil
+  local seen, kept, own, bought = passSeen[guildId] or 0, passKept[guildId] or 0, passOwn[guildId] or 0,
+    passBought[guildId] or 0
+  passSeen[guildId], passKept[guildId], passOwn[guildId], passBought[guildId] = nil, nil, nil, nil
+  readGuilds = readGuilds + 1
+  shown.progress = math.max(shown.progress or 0, readGuilds / (readGuilds + count))  -- (a guild woken meanwhile
+                                                                                     -- holds it; it never falls back)
   if seen > 0 then
-    Signal.Emit(History.READ, guildId, seen, kept)
+    Signal.Emit(History.READ, guildId, seen, kept, own, bought)
   end
 end
 
@@ -193,6 +222,7 @@ local function Step(_, deadline)
     return true
   end
   nextSliceAt = now + SLICE_EVERY_MS
+  shown.label = Say() or READING
   local guildId = queue[1]
   if not guildId then
     return true
@@ -212,9 +242,12 @@ Start = function()
   if job or not settled or count == 0 or not Saved.World() then
     return
   end
-  job = Work.Add({ name = "history", label = "Reading guild sales", rank = Work.BACKGROUND, step = Step, done = function()
+  job = Work.Add({ name = "history", rank = Work.BACKGROUND, step = Step, done = function()
     job = nil
+    Work.Hide(shown)
   end })
+  readGuilds, shown.progress, shown.label = 0, 0, Say() or READING
+  Work.Show(shown)
 end
 
 function History.Wake(guildId)
@@ -230,76 +263,54 @@ function History.Reading()
   return job ~= nil
 end
 
--- Fetching, a flow: the guilds' ids and the one ask under way are its context.
-Flow.Step("history: next guild", function(flow, c)
-  if c.handle then
-    Flow.Give(flow, c.handle)
-    c.handle = nil
-  end
-  c.at = c.at + 1
-  local guildId = c.guilds[c.at]
-  if not guildId then
-    return Flow.End("done")
-  end
+function History.Pending(guildId)
+  return queued[guildId] == true
+end
+
+function History.Say(fn)
+  Say = fn
+end
+
+-- The walk for his own trades alone (the file's top comment): a job, SLICE_EVENTS events a step at most.
+local OWN_MARK = 1
+local own = nil                -- the walk under way: { guilds, at, index, wrote }
+
+local function OwnStep(_, deadline)
   local now = Clock.Seconds()
-  c.request = GuildHistory.Ask(guildId, now, now - KEPT_S)
-  if not c.request then
-    return Flow.To("history: next guild")
+  for _ = 1, SLICE_EVENTS do
+    local guildId = own.guilds[own.at]
+    if not guildId then
+      world.historyOwn = OWN_MARK
+      Saved.Flush()
+      Log.Add("capture", "history: walked once more for his own trades: %s written to the journal", own.wrote)
+      own = nil
+      return true
+    end
+    if own.index > GuildHistory.Count(guildId) then
+      own.at, own.index = own.at + 1, 1
+    else
+      local id, time, seller, buyer, link, quantity, price, redacted = GuildHistory.Event(guildId, own.index)
+      own.index = own.index + 1
+      local mine, sold = IsMe(buyer or ""), IsMe(seller or "")
+      if (mine or sold) and not redacted and link and (quantity or 0) > 0 and (price or 0) > 0
+          and time >= now - Journal.DAYS * 86400 then
+        local item, kind = Trades.Item(link)
+        if item and Trades.FromHistory(mine and Journal.BOUGHT or Journal.SOLD, guildId, id, item, kind, quantity, price,
+            time) == "written" then
+          own.wrote = own.wrote + 1
+        end
+      end
+    end
+    if Clock.Ms() >= deadline then
+      break
+    end
   end
-  c.handle, c.asks, c.idle = Flow.Took(flow, GuildHistory.Drop, c.request), 0, 0
-  return Flow.NEXT
-end)
-
-Flow.Step("history: ask", function(_, c)
-  if GuildHistory.Complete(c.request) or c.asks >= FETCH_ASKS then
-    return Flow.To("history: next guild")
-  end
-  c.asks = c.asks + 1
-  local state = GuildHistory.More(c.request)
-  if state == GuildHistory.REFUSED then
-    return Flow.To("history: next guild")
-  end
-  if state == GuildHistory.READY then
-    c.idle = c.idle + 1
-    return c.idle >= IDLE_MOST and Flow.To("history: next guild") or Flow.Wait(IDLE_GAP_MS)
-  end
-  return Flow.NEXT
-end)
-
-Flow.Step("history: answer", function(_, c, signal, guildId)
-  if signal == Flow.TIMEOUT then
-    return Flow.To("history: next guild")
-  end
-  if signal == GuildHistory.CHANGED and guildId == c.guilds[c.at] then
-    c.idle = 0
-    return Flow.To("history: pause")
-  end
-  return Flow.Wait(FETCH_WAIT_MS, GuildHistory.CHANGED)
-end)
-
-Flow.Step("history: pause", function(_, _, signal)
-  if signal == Flow.TIMEOUT then
-    return Flow.To("history: ask")
-  end
-  return Flow.Wait(ASK_GAP_MS)
-end)
-
-Flow.Define("history fetch", { "history: next guild", "history: ask", "history: answer", "history: pause" })
-
-local function Fetch(now)
-  if (world.historyFetched or 0) + History.FETCH_EVERY_S > now then
-    return
-  end
-  local list = {}
-  GuildHistory.Guilds(list)
-  if list[1] and Flow.Start("history fetch", { guilds = list, at = 0 }) then
-    world.historyFetched = now
-  end
+  Saved.Flush()
+  return false
 end
 
 Signal.On(Loop.LOADED, function()
   me = GuildHistory.Me() or ""
-  meLower = lower(me)
 end)
 
 Signal.On(Loop.SETTLED, function()
@@ -310,9 +321,19 @@ Signal.On(Loop.SETTLED, function()
   for k = 1, GuildHistory.Guilds(guilds) do
     History.Wake(guilds[k])
   end
-  Fetch(Clock.Seconds())
+  if world.historyOwn ~= OWN_MARK and not own then
+    own = { guilds = {}, at = 1, index = 1, wrote = 0 }
+    if GuildHistory.Guilds(own.guilds) > 0 then
+      Work.Add({ name = "history: his own trades", rank = Work.BACKGROUND, step = OwnStep })
+    else
+      world.historyOwn, own = OWN_MARK, nil       -- (in no guild: there is nothing to walk)
+    end
+  end
 end)
 
-Signal.On(GuildHistory.CHANGED, History.Wake)
+-- A guild's history changed: read it.
+Signal.On(GuildHistory.CHANGED, function(guildId)
+  History.Wake(guildId)
+end)
 
 GM.History = History

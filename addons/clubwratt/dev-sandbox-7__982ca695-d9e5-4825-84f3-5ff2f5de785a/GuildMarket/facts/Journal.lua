@@ -1,31 +1,41 @@
--- Journal: the player's own trades: his purchases and his own sales, each once, kept 180 days. No figure of the
--- market is made from it; a Trades screen reads it, newest first.
+-- Journal: the player's own trades and listings: his purchases, his own sales and the listings he put up, each
+-- once, kept 180 days. No figure of the market is made from it; the Trades page reads it.
 --
---   Journal.BOUGHT 1, Journal.SOLD 2   the two sorts of trade
+--   Journal.BOUGHT 1, Journal.SOLD 2, Journal.LISTED 3   the three sorts of record: a purchase, a sale of his, a
+--                                   listing of his (its time when it was put up; units and price its stack's)
 --   Journal.Add(sort, guildId, item, kind, units, price, time, eventId, fair, live) -> true or false
---                                   writes one trade: the guild it was made in (its trader's), the item and kind,
+--                                   writes one record: the guild it was made in (its trader's), the item and kind,
 --                                   the units, the price of the whole, when (seconds since 1970, kept to the
---                                   minute), the guild history's event id (0: none known yet), the Fair Price for
---                                   one at the time (0: none known; kept in tenths of gold) and whether the
---                                   purchase was booked live at the trader. Refused (false): a sort not one of the
---                                   two, a guild id outside 0 to 5,904,899,999 or an 8,100th guild, an item outside
---                                   1 to 728,999, a kind outside 1 to 8,099, units outside 1 to 8,099, a price
---                                   outside 1 to 5,904,899,999, a time outside 2026 to 2150, an event id past 2^53,
---                                   a Fair Price past 53,144,099,999.9. A refusal is written once a field in the
---                                   log's `facts` area with its value. Writes nothing else: whether the trade is new
---                                   is the caller's to know
---   Journal.Open(day) -> n          the trades of a day (whole days since Saved.EPOCH: Saved.Days), newest first;
+--                                   minute), the guild history's event id (0: none known yet; for a listing, the
+--                                   minute since 2026 it was seen taken down, Saved.Minutes; 0: not seen), the Fair Price for
+--                                   one at the time (0: none known; kept in tenths of gold) and whether it was
+--                                   booked live (a purchase at the trader, a listing as it was posted). Refused
+--                                   (false): a sort not one of the three, a guild id outside 0 to 5,904,899,999 or
+--                                   an 8,100th guild, an item outside 1 to 728,999, a kind outside 1 to 8,099,
+--                                   units outside 1 to 8,099, a price outside 1 to 5,904,899,999, a time outside
+--                                   2026 to 2150, an event id past 2^53, a Fair Price past 53,144,099,999.9. A
+--                                   refusal is written once a field in the log's `facts` area with its value.
+--                                   Writes nothing else: whether the record is new is the caller's to know
+--   Journal.Open(day) -> n          the records of a day (whole days since Saved.EPOCH: Saved.Days), newest first;
 --                                   the cursor is the module's, good for this step
 --   Journal.Read(i) -> sort, guildId, item, kind, units, price, time, eventId, fair, live
 --   Journal.Set(i, eventId, fair, live) -> true or false
---                                   writes the cursor's i-th trade again with those three values (the rest kept);
+--                                   writes the cursor's i-th record again with those three values (the rest kept);
 --                                   the cursor is spent: Open again to read on. Refused as Add refuses
---   Journal.Newest() -> day         the newest day a trade was written for (nil before the first)
---   Journal.Retain(now)             sets what merges shed: a trade over 180 days old at `now`; nil: nothing
---   Journal.Store()                 the Runs store, for upkeep's merges
+--   Journal.Remove(i)               takes the cursor's i-th record out; the cursor is spent
+--   Journal.Move(from, into, raise, most) -> moved, left
+--                                   a fold's stage (facts/Items): up to `most` records of `from` are kept anew
+--                                   under `into`, each kind raised by `raise`, as Sales.Move moves sales. An item
+--                                   the journal never held costs no walk
+--   Journal.Newest() -> day         the newest day a record was written for (nil before the first)
+--   Journal.LastBought(item, kind) -> units, price
+--                                   his newest purchase of that item and kind: its units and the price of the
+--                                   whole; nothing where the journal holds none. Uses the cursor
+--   Journal.Retain(now)             sets what merges shed: a record over 180 days old at `now`; nil: nothing
+--   Journal.Store()                 the Runs store, for the tests' merges (upkeep takes it from Saved.Stores)
 --   Journal.DAYS                    180
 --
--- Add and Set write through Runs; the caller ends its step with Saved.Flush.
+-- Add, Set, Remove and Move write through Runs; the caller ends its step with Saved.Flush.
 --
 -- What is saved in the world:
 --   journal        a `Runs` store by day of 34-byte records: the sort plus 3 where booked live 1 digit, the minute
@@ -34,6 +44,9 @@
 --   journalGuilds  the guild ids the journal names, each once, 5 digits each, in texts of at most 355 ids: a guild's
 --                  number is its place in them, from 1. A guild keeps its number for the life of the saved data
 --   journalNewest  the newest day written
+--
+-- Held while the add-on runs: `holds`, by item, true for each item a record was written under since the add-on
+-- loaded or found on the first Move's walk (at most his distinct items: 123 on his console, log line 49067).
 local GM = GuildMarket
 local Log = GM.Log
 local Digits = GM.Digits
@@ -45,7 +58,7 @@ local Journal = {}
 local Get1, Get2, Get3, Get4, Get5, Put = Digits.Get1, Digits.Get2, Digits.Get3, Digits.Get4, Digits.Get5, Digits.Put
 local floor = math.floor
 
-Journal.BOUGHT, Journal.SOLD, Journal.DAYS = 1, 2, 180
+Journal.BOUGHT, Journal.SOLD, Journal.LISTED, Journal.DAYS = 1, 2, 3, 180
 
 local WIDTH = 34
 local LIVE = 3
@@ -63,6 +76,7 @@ local order, count = {}, 0      -- the cursor: Runs places of the day's trades, 
 local openDay = nil
 local idOf, numberOf = {}, {}   -- a guild's id by its number, and its number by its id
 local buf = {}
+local holds = nil               -- by item: a record of it may be kept (nil until the first Move walks the store)
 
 local function Keep(text, at)
   return Get4(text, at + 1) >= cut
@@ -101,6 +115,7 @@ Saved.Part("journal", function(w)
     and (w.journalNewest == nil or type(w.journalNewest) == "number")
 end, function(w)
   world = w
+  holds = nil
   R = Runs.Attach(w, "journal", WIDTH)
   w.journalGuilds = w.journalGuilds or {}
   ReadGuilds(w.journalGuilds)
@@ -129,7 +144,7 @@ end
 
 -- The first field whose value has no place in a record, and that value; nothing where every one fits.
 local function Unfit(sort, guildId, item, kind, units, price, minutes, eventId, tenths)
-  if sort ~= Journal.BOUGHT and sort ~= Journal.SOLD then
+  if sort ~= Journal.BOUGHT and sort ~= Journal.SOLD and sort ~= Journal.LISTED then
     return "sort", sort
   elseif not Digits.Fits(guildId, ID_WIDTH) or not numberOf[guildId] and #idOf >= GUILDS_MOST then
     return "guild id", guildId
@@ -195,6 +210,9 @@ local function Write(day, flags, minutes, guildId, item, kind, units, price, eve
   n = Put(rec, n, eventId - high * HIGH, 5)
   Put(rec, n, tenths, 6)
   Runs.Add(R, day)
+  if holds then
+    holds[item] = true
+  end
   if not world.journalNewest or day > world.journalNewest then
     world.journalNewest = day
   end
@@ -244,6 +262,22 @@ function Journal.Read(i)
     Get4(text, at + 19) * HIGH + Get5(text, at + 23), Digits.Get(text, at + 28, 6) / 10, live
 end
 
+function Journal.LastBought(item, kind)
+  local newest = Journal.Newest()
+  if not newest then
+    return nil
+  end
+  for day = newest, newest - Journal.DAYS, -1 do
+    for i = 1, Journal.Open(day) do
+      local sort, _, bought, boughtKind, units, price = Journal.Read(i)
+      if sort == Journal.BOUGHT and bought == item and boughtKind == kind then
+        return units, price
+      end
+    end
+  end
+  return nil
+end
+
 function Journal.Set(i, eventId, fair, live)
   local day = openDay
   local sort, guildId, item, kind, units, price, time = Journal.Read(i)
@@ -254,6 +288,59 @@ function Journal.Set(i, eventId, fair, live)
   Runs.Remove(R, order[i])
   Write(day, sort + (live and LIVE or 0), Saved.Minutes(time), guildId, item, kind, units, price, eventId, tenths)
   return true
+end
+
+function Journal.Remove(i)
+  Runs.Remove(R, order[i])
+  openDay = nil
+end
+
+-- The items the store holds a record of, walked once a load.
+local function Holds()
+  holds = {}
+  local newest = Journal.Newest()
+  for day = newest or 0, (newest or 0) - Journal.DAYS - 1, -1 do
+    for i = 1, newest and Runs.Open(R, day) or 0 do
+      local text, at = Runs.At(R, i)
+      holds[Get3(text, at + 7)] = true
+    end
+  end
+  return holds
+end
+
+-- The first record of `from` in the day's run: its place, or nothing.
+local function FirstOf(day, from)
+  for i = 1, Runs.Open(R, day) do
+    local text, at = Runs.At(R, i)
+    if Get3(text, at + 7) == from then
+      return i, text, at
+    end
+  end
+  return nil
+end
+
+function Journal.Move(from, into, raise, most)
+  if not (holds or Holds())[from] then
+    return 0, 0
+  end
+  local moved, newest = 0, Journal.Newest()
+  for day = newest, newest - Journal.DAYS - 1, -1 do
+    local i, text, at = FirstOf(day, from)
+    while i and moved < most do
+      local flags, minutes, number = Get1(text, at), Get4(text, at + 1), Get2(text, at + 5)
+      local kind, units, price = Get2(text, at + 10), Get2(text, at + 12), Get5(text, at + 14)
+      local high, low, tenths = Get4(text, at + 19), Get5(text, at + 23), Digits.Get(text, at + 28, 6)
+      Runs.Remove(R, i)
+      Write(day, flags, minutes, idOf[number], into, kind + raise, units, price, high * HIGH + low, tenths)
+      moved = moved + 1
+      i, text, at = FirstOf(day, from)
+    end
+    if moved >= most then
+      return moved, 1
+    end
+  end
+  holds[from] = nil
+  return moved, 0
 end
 
 GM.Journal = Journal

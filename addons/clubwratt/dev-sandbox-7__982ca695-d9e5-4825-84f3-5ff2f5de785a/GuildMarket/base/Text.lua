@@ -1,5 +1,6 @@
 -- Text: how a number is written for the player and for the log. One writer for each kind of figure, so a figure
--- reads the same wherever it shows. Nothing here asks the game anything.
+-- reads the same wherever it shows. And the one test of whether an account name is the player's. Nothing here asks
+-- the game anything.
 --
 --   Text.Gold(n)        gold in three figures with K and M     867, 12.3, 1.22K, 12.5K, 125K, 1.25M, -3K
 --   Text.SignedGold(n)  a profit: whole gold with its sign     +12K, -3K, 0
@@ -7,9 +8,16 @@
 --   Text.Whole(n)       a whole number of any size, plain      1234567 (what "%d" cannot write past 31 bits here)
 --   Text.Percent(n)     a whole percent                        15%, -13%, 0%; "" for nothing
 --   Text.Span(seconds)  a span of time, compact                now, 5m, 3h, 2d
+--   Text.Long(seconds)  a span as long as a listing's, compact   0m, 5m, 3h, 13d, 2w (weeks from 14 days)
 --   Text.Ago(seconds)   the same in a line of words            just now, 5m ago
 --   Text.Round(n)       n rounded whole, a half away from zero (a number, the rounding of gold and percents)
 --   Text.Format(format, ...)  string.format that never throws; a format that cannot be filled gives its words
+--   Text.SameAccount(name, account) -> true or false
+--                       whether an account name the game gives (a listing's seller, a trade's buyer or seller) is
+--                       `account`, the player's as GetDisplayName gives it: compared without an "@" before either
+--                       and without case (A to Z as a to z), since the game's names for one account do not always
+--                       agree on either (capture/History.lua met both in the guild history). No name is no one's.
+--                       Makes no text: a scan asks it of every listing
 --
 -- A missing or unreadable number reads as 0 (Percent: as nothing). Formats here use "%.0f" for whole numbers.
 local GM = GuildMarket
@@ -18,6 +26,9 @@ local Text = {}
 
 local floor = math.floor
 local format = string.format
+local byte = string.byte
+
+local AT, UPPER_A, UPPER_Z, TO_LOWER = 64, 65, 90, 32     -- "@", "A", "Z", and "a" - "A"
 
 -- The same as string.format, for a line that must not be lost to its format: with no values the format is the
 -- text; where the values do not fit the format, the format and the values are joined with spaces.
@@ -35,6 +46,35 @@ function Text.Format(text, ...)
     words = words .. " " .. tostring((select(i, ...)))
   end
   return words
+end
+
+function Text.SameAccount(name, account)
+  if type(name) ~= "string" or type(account) ~= "string" then
+    return false
+  elseif name == account then
+    return name ~= "" and name ~= "@"
+  end
+  local i = byte(name, 1) == AT and 1 or 0         -- (where each begins past its "@")
+  local j = byte(account, 1) == AT and 1 or 0
+  local n = #name - i
+  if n < 1 or n ~= #account - j then
+    return false
+  end
+  for k = 1, n do
+    local a, b = byte(name, i + k), byte(account, j + k)
+    if a ~= b then
+      if a >= UPPER_A and a <= UPPER_Z then
+        a = a + TO_LOWER
+      end
+      if b >= UPPER_A and b <= UPPER_Z then
+        b = b + TO_LOWER
+      end
+      if a ~= b then
+        return false
+      end
+    end
+  end
+  return true
 end
 
 function Text.Round(n)
@@ -134,6 +174,16 @@ function Text.Span(seconds)
     return format("%.0fh", floor(seconds / 3600))
   end
   return format("%.0fd", floor(seconds / 86400))
+end
+
+function Text.Long(seconds)
+  seconds = math.max(0, tonumber(seconds) or 0)
+  if seconds < 60 then
+    return "0m"
+  elseif seconds >= 14 * 86400 then
+    return format("%.0fw", floor(seconds / (7 * 86400)))
+  end
+  return Text.Span(seconds)
 end
 
 function Text.Ago(seconds)

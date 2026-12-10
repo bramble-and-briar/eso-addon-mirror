@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/clubwratt/Instant-Add-On-Browser__40451140-7f6d-486b-8ea0-143c162e2fd2",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "clubwratt",
+  "canonical_id": "bethesda:40451140-7f6d-486b-8ea0-143c162e2fd2",
+  "content_id": "40451140-7f6d-486b-8ea0-143c162e2fd2",
+  "deleted": false,
+  "fingerprint": "e822f3a9d6625ff97d0ab854520f09cfa4f1cddabc43bc4499bf8426947dd46c",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "40451140-7f6d-486b-8ea0-143c162e2fd2",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/40451140-7f6d-486b-8ea0-143c162e2fd2",
+  "title": "Instant Add-On Browser"
+}

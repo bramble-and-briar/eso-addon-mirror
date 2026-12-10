@@ -1,5 +1,5 @@
--- Depth: where a listing at a price would stand among those already up, how long it would wait, which way the
--- price is moving, and the item's listings by steps of price (the By Price page).
+-- Depth: where a listing at a price would stand among those already up, how long it would wait, and which way the
+-- price is moving.
 --
 -- THE RULE IN WORDS (all of the head group: the level shown as the item's own)
 --   Those ahead      at a price, every cheaper listing is ahead of a new one and every listing at the same price
@@ -13,9 +13,6 @@
 --                    100 x ((recent / older) ^ (1 / days between the two sides' middles) - 1), a day at the least
 --                    between them. Known only where each side holds three sales' worth. Its arrow has a step:
 --                    1 from half a percent a day, 2 from two, 3 from five; below zero when falling.
---   By Price         the listings in rows a step of price wide, the step the largest of 1, 2, 2.5 or 5 times a
---                    power of ten that is at most a twentieth of the Fair Price (of the cheapest listing where
---                    there is no price); from one and a half times that price up, one last row.
 --
 -- Against the old add-on: a listing's share ahead comes from its trader's rank, the one traffic figure the
 -- engine has, where the old one kept a second figure for it.
@@ -26,26 +23,12 @@
 --     waitAt, tierAt         the wait there, hours (0: not known), and its Sells tier
 --     trend, trendKnown      percent a day; 1 where it is known
 --     trendStep              the arrow: -3 to 3, 0 for flat or not known
---   Depth.Steps(In, Out):
---     steps, stepWidth       how many rows; the width of a step, gold (0 with no rows)
---     stepDearer             the row that holds the dear ones; 0 with none
---     stepLow[k]             the row's lowest price
---     stepCount[k], stepUnits[k], stepTraders[k]   its listings, their units, the traders they are at
---     stepOldest[k]          how long its oldest listing has been up, seconds
---     stepAhead[k]           those ahead of a listing put at the row's lowest price
---     stepWait[k]            the wait there, hours (0: not known)
---   Depth.StepCounts(In, Out), after Depth.Steps:
---     stepCounted[k]         its listings as the wait counts them, by their traders' traffic (as stepAhead counts)
---     stepAheadCount[k]      the listings under the row, each one whole (stepAhead is them by traffic)
---     stepMarks[k]           what falls in the row, summed: Depth.MARK_FAIR 1 the Fair Price, Depth.MARK_OUTSIDE 2
---                            the outside figure where it fits the item
+--   Depth.Units(In, Out, each) -> units   writes nothing: the units of the head group's listings standing under
+--                          `each`
 local GM = GuildMarket
-local Evidence = GM.Evidence
 local Pace = GM.Pace
 
 local Depth = {}
-
-Depth.MARK_FAIR, Depth.MARK_OUTSIDE = 1, 2
 
 -- A listing counts whole from this share of the busiest rank: QUIET_K x rank, capped at 1 (the median trader 0.5).
 local QUIET_K = 2
@@ -60,15 +43,8 @@ local TREND_SALES = 3
 local APART_DAYS = 1
 -- The arrow's steps, percent a day.
 local ARROW = { 0.5, 2, 5 }
--- A By Price step is at most this share of the price the steps are made from,
-local STEP_SHARE = 0.05
--- and rows run up to this many times that price; dearer listings share one last row.
-local STEP_TOP = 1.5
--- A step is one of these times a power of ten; 2.5 only from 25 up, so a step of a gold or more is whole.
-local ROUND = { 5, 2.5, 2, 1 }
 
 local HOUR = 3600
-local floor, ceil = math.floor, math.ceil
 local sort = table.sort
 
 local function ShareOf(In, trader)
@@ -147,29 +123,15 @@ function Depth.Of(In, Out, each)
   Trend(In, Out)
 end
 
--- The width of a step for rows made from the price `ref`: the largest round step at most STEP_SHARE of it. The
--- power of ten is found by steps of ten, so no logarithm is asked.
-function Depth.StepOf(ref)
-  local share = STEP_SHARE * ref * (1 + 1e-9)
-  local k, unit = 0, 1
-  while unit * 10 <= share and k < 12 do
-    k, unit = k + 1, unit * 10
-  end
-  while unit > share and k > -6 do
-    k, unit = k - 1, unit / 10
-  end
-  for n = 1, #ROUND do
-    local times = ROUND[n]
-    if (times ~= 2.5 or k >= 1) and times * unit <= share then
-      return times * unit
+function Depth.Units(In, Out, each)
+  local g, now = Out.group, In.now
+  local units = 0
+  for i = 1, In.listings do
+    if Out.listingGroup[i] == g and In.listingEnds[i] > now and In.listingEach[i] < each then
+      units = units + In.listingStack[i]
     end
   end
-  return unit
-end
-
--- The lowest price of the step `price` stands in, to the thousandth (a step under one gold leaves binary dust).
-function Depth.StepLow(price, step)
-  return floor(floor(price / step + 1e-9) * step * 1000 + 0.5) / 1000
+  return units
 end
 
 -- The head group's standing listings by position, cheapest first.
@@ -199,77 +161,6 @@ function Depth.Line(In, Out)
   lined, lineIn = n, In
   sort(line, Cheaper)
   return n
-end
-
--- A trader is counted once a row: `rowOf[trader]` holds the stamp of the row that counted it.
-local rowOf, stamp = {}, 0
-
-local function Row(Out, k, low, ahead)
-  stamp = stamp + 1
-  Out.stepLow[k], Out.stepCount[k], Out.stepUnits[k], Out.stepTraders[k], Out.stepOldest[k] = low, 0, 0, 0, 0
-  Out.stepAhead[k], Out.stepWait[k] = ahead, WaitAt(Out, ahead)
-end
-
-function Depth.Steps(In, Out)
-  local n = Depth.Line(In, Out)
-  Out.steps, Out.stepWidth, Out.stepDearer = 0, 0, 0
-  if n == 0 then
-    return
-  end
-  local ref = Out.price > 0 and Out.price or In.listingEach[line[1]]
-  local step = Depth.StepOf(ref)
-  local top = floor(ceil(STEP_TOP * ref / step - 1e-9) * step * 1000 + 0.5) / 1000
-  local rows, ahead, now = 0, 0, In.now
-  for k = 1, n do
-    local i = line[k]
-    local low = Depth.StepLow(In.listingEach[i], step)
-    low = low < top and low or top
-    if rows == 0 or Out.stepLow[rows] ~= low then
-      rows = rows + 1
-      Row(Out, rows, low, ahead)
-      Out.stepDearer = low == top and rows or 0
-    end
-    local trader = In.listingTrader[i]
-    local stood = now - (In.listingEnds[i] - Evidence.LISTING_S)
-    Out.stepCount[rows], Out.stepUnits[rows] = Out.stepCount[rows] + 1, Out.stepUnits[rows] + In.listingStack[i]
-    if rowOf[trader] ~= stamp then
-      rowOf[trader], Out.stepTraders[rows] = stamp, Out.stepTraders[rows] + 1
-    end
-    if stood > Out.stepOldest[rows] then
-      Out.stepOldest[rows] = stood
-    end
-    ahead = ahead + ShareOf(In, trader)
-  end
-  Out.steps, Out.stepWidth = rows, step
-end
-
--- The arrays StepCounts fills, made on an Out that has none.
-local function Arrays(Out)
-  if not Out.stepCounted then
-    Out.stepCounted, Out.stepAheadCount, Out.stepMarks = {}, {}, {}
-  end
-  return Out.stepCounted, Out.stepAheadCount, Out.stepMarks
-end
-
--- Whether a price falls in row k of Depth.Steps' rows: from its lowest price to under the next row's.
-local function Holds(Out, k, price)
-  return price > 0 and price >= Out.stepLow[k] and (k == Out.steps or price < Out.stepLow[k + 1])
-end
-
--- After Depth.Steps, of the same Depth.line: each row's listings by traffic, the listings under it, and its marks.
-function Depth.StepCounts(In, Out)
-  local counted, aheadCount, marks = Arrays(Out)
-  local at = 0
-  for k = 1, Out.steps do
-    local share = 0
-    for p = at + 1, at + Out.stepCount[k] do
-      share = share + ShareOf(In, In.listingTrader[line[p]])
-    end
-    counted[k], aheadCount[k] = share, at
-    marks[k] = (Holds(Out, k, Out.price) and Depth.MARK_FAIR or 0)
-      + ((Out.outsideFits == 1 and Holds(Out, k, Out.outside)) and Depth.MARK_OUTSIDE or 0)
-    at = at + Out.stepCount[k]
-  end
 end
 
 GM.Depth = Depth

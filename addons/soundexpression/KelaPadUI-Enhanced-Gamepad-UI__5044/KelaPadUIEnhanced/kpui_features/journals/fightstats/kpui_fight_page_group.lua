@@ -7,6 +7,8 @@
 --
 -- Y picks the whole group or one member; X picks a target for the whole group.
 
+local KelaPadUI = KelaPadUI
+
 local UI = KelaPadUI.FightStats.UI
 local STYLES, COLORS, DIM_STYLE = UI.STYLES, UI.COLORS, UI.DIM_STYLE
 local STYLE_BAD = UI.STYLE_BAD

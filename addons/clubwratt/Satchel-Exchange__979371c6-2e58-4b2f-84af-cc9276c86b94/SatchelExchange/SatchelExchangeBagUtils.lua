@@ -116,6 +116,15 @@ function SatchelExchangeBagUtils.GetContainerKind(slotIndex)
     return nil
 end
 
+---Whether opening the container in a backpack slot puts items in the
+---backpack. A geode (the game's currency container type) pays out transmute
+---crystals, a currency, so it opens on a full bag.
+---@param slotIndex integer
+---@return boolean
+function SatchelExchangeBagUtils.ContentsNeedRoom(slotIndex)
+    return SatchelExchangeBagUtils.GetContainerKind(slotIndex) ~= "geode"
+end
+
 ---Identity of what a backpack slot holds right now: the item instance and how
 ---many of it. An empty slot reads as "" and 0.
 ---@param slotIndex integer

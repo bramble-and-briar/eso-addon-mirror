@@ -18,7 +18,7 @@
     "MasterWritsCompanion"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5114/",
-  "fingerprint": "71745291e3274b597ba383d52bcd98ac6a0e05119b9dedbe01000f5bd4dca1f0",
+  "fingerprint": "623475d1e48153311bc7757094b85c15029e60bf7a0a4b98d783be032fe4bbd1",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18812.png",
     "https://cdn-eso.mmoui.com/preview/pvw18813.png",
@@ -33,11 +33,11 @@
   "source_id": "5114",
   "source_url": "https://www.esoui.com/downloads/info5114-MasterWritsCompanion.html",
   "stats": {
-    "downloads": 140,
+    "downloads": 230,
     "favorites": 2,
-    "monthly_downloads": 118
+    "monthly_downloads": 213
   },
   "title": "Master Writs Companion",
-  "updated_at": 1796156616000,
-  "version": "0.5.0b"
+  "updated_at": 1796855813000,
+  "version": "0.5.1b"
 }

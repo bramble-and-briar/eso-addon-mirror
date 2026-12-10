@@ -3,6 +3,8 @@
 -- KelaPadUI.AntiquityLeadSourceOverrides) live in kpui_data/kpui_antiquity_lead_data.lua.
 
 
+local KelaPadUI = KelaPadUI
+
 local kelaLeadTooltipShown = false
 local kelaAntiquityLeadSetupDone = false
 
@@ -115,7 +117,7 @@ local function ShowRightTooltip(text)
 end
 
 local function ClearRightTooltip()
-    if GAMEPAD_TOOLTIPS and GAMEPAD_RIGHT_TOOLTIP then
+    if GAMEPAD_TOOLTIPS then
         GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
     end
 end

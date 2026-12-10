@@ -4,7 +4,7 @@
 
 local TrueDebuffsBars = {
     name = "TrueDebuffsBars",
-    version = "2.13",
+    version = "2.14",
     updateInterval = 100, -- Rafraîchissement toutes les 100ms
     previewMode = false,
     styleVersion = 1,
@@ -97,6 +97,9 @@ local fontMapping = {
 
 -- Valeurs par défaut sauvegardées
 local defaults = {
+    enableBuffsBar = true,
+    enableDebuffsBar = true,
+
     buffX = 300,
     buffY = 500,
     debuffX = 400,
@@ -451,9 +454,9 @@ function TrueDebuffsBars.UpdateBuffs()
     local settings = TrueDebuffsBars.savedVars
     local isPreview = TrueDebuffsBars.previewMode
 
-    -- Gestion individuelle du masquage hors combat (ignoré en mode aperçu)
-    local hideBuffs = hideAll or (not isPreview and settings.hideBuffsOutOfCombat and not isInCombat)
-    local hideDebuffs = hideAll or (not isPreview and settings.hideDebuffsOutOfCombat and not isInCombat)
+    -- Gestion individuelle de l'activation et du masquage hors combat
+    local hideBuffs = hideAll or not settings.enableBuffsBar or (not isPreview and settings.hideBuffsOutOfCombat and not isInCombat)
+    local hideDebuffs = hideAll or not settings.enableDebuffsBar or (not isPreview and settings.hideDebuffsOutOfCombat and not isInCombat)
 
     SetHiddenIfChanged(TrueDebuffsBars.buffFrame, hideBuffs)
     SetHiddenIfChanged(TrueDebuffsBars.debuffFrame, hideDebuffs)
@@ -474,32 +477,36 @@ function TrueDebuffsBars.UpdateBuffs()
             activeBuffCount = 0
             activeDebuffCount = 0
 
-            for i, item in ipairs(dummyBuffData) do
-                poolIdx = poolIdx + 1
-                local entry = auraEntryPool[poolIdx]
-                if not entry then entry = {}; auraEntryPool[poolIdx] = entry end
-                entry.icon = item.icon
-                entry.timeLeft = item.time
-                entry.timeEnding = 0
-                entry.isPermanent = false
-                entry.stackCount = (i % 2 == 0) and 3 or 0
-                entry.name = item.name
-                activeBuffCount = activeBuffCount + 1
-                reusableBuffs[activeBuffCount] = entry
+            if settings.enableBuffsBar then
+                for i, item in ipairs(dummyBuffData) do
+                    poolIdx = poolIdx + 1
+                    local entry = auraEntryPool[poolIdx]
+                    if not entry then entry = {}; auraEntryPool[poolIdx] = entry end
+                    entry.icon = item.icon
+                    entry.timeLeft = item.time
+                    entry.timeEnding = 0
+                    entry.isPermanent = false
+                    entry.stackCount = (i % 2 == 0) and 3 or 0
+                    entry.name = item.name
+                    activeBuffCount = activeBuffCount + 1
+                    reusableBuffs[activeBuffCount] = entry
+                end
             end
 
-            for i, item in ipairs(dummyDebuffData) do
-                poolIdx = poolIdx + 1
-                local entry = auraEntryPool[poolIdx]
-                if not entry then entry = {}; auraEntryPool[poolIdx] = entry end
-                entry.icon = item.icon
-                entry.timeLeft = item.time
-                entry.timeEnding = 0
-                entry.isPermanent = false
-                entry.stackCount = 0
-                entry.name = item.name
-                activeDebuffCount = activeDebuffCount + 1
-                reusableDebuffs[activeDebuffCount] = entry
+            if settings.enableDebuffsBar then
+                for i, item in ipairs(dummyDebuffData) do
+                    poolIdx = poolIdx + 1
+                    local entry = auraEntryPool[poolIdx]
+                    if not entry then entry = {}; auraEntryPool[poolIdx] = entry end
+                    entry.icon = item.icon
+                    entry.timeLeft = item.time
+                    entry.timeEnding = 0
+                    entry.isPermanent = false
+                    entry.stackCount = 0
+                    entry.name = item.name
+                    activeDebuffCount = activeDebuffCount + 1
+                    reusableDebuffs[activeDebuffCount] = entry
+                end
             end
 
             for i = activeBuffCount + 1, #reusableBuffs do reusableBuffs[i] = nil end
@@ -553,33 +560,37 @@ function TrueDebuffsBars.UpdateBuffs()
                 local buffName, timeStarted, timeEnding, _, stackCount, iconFilename, _, effectType = GetUnitBuffInfo("player", i)
 
                 if buffName and buffName ~= "" then
-                    local isPermanent = (timeStarted == timeEnding) or (timeEnding == 0)
-                    local timeLeft = isPermanent and 0 or (timeEnding - currentTime)
+                    local isDebuff = (effectType == BUFF_EFFECT_TYPE_DEBUFF)
 
-                    local skipEffect = (settings.hidePermanent and isPermanent)
-                                    or (settings.hideLongBuffs and not isPermanent and timeLeft > longLimit)
+                    if (isDebuff and settings.enableDebuffsBar) or (not isDebuff and settings.enableBuffsBar) then
+                        local isPermanent = (timeStarted == timeEnding) or (timeEnding == 0)
+                        local timeLeft = isPermanent and 0 or (timeEnding - currentTime)
 
-                    if not skipEffect then
-                        poolIdx = poolIdx + 1
-                        local entry = auraEntryPool[poolIdx]
-                        if not entry then
-                            entry = {}
-                            auraEntryPool[poolIdx] = entry
-                        end
+                        local skipEffect = (settings.hidePermanent and isPermanent)
+                                        or (settings.hideLongBuffs and not isPermanent and timeLeft > longLimit)
 
-                        entry.name = buffName
-                        entry.icon = iconFilename
-                        entry.stackCount = stackCount or 0
-                        entry.isPermanent = isPermanent
-                        entry.timeLeft = timeLeft
-                        entry.timeEnding = timeEnding
+                        if not skipEffect then
+                            poolIdx = poolIdx + 1
+                            local entry = auraEntryPool[poolIdx]
+                            if not entry then
+                                entry = {}
+                                auraEntryPool[poolIdx] = entry
+                            end
 
-                        if effectType == BUFF_EFFECT_TYPE_DEBUFF then
-                            activeDebuffCount = activeDebuffCount + 1
-                            reusableDebuffs[activeDebuffCount] = entry
-                        else
-                            activeBuffCount = activeBuffCount + 1
-                            reusableBuffs[activeBuffCount] = entry
+                            entry.name = buffName
+                            entry.icon = iconFilename
+                            entry.stackCount = stackCount or 0
+                            entry.isPermanent = isPermanent
+                            entry.timeLeft = timeLeft
+                            entry.timeEnding = timeEnding
+
+                            if isDebuff then
+                                activeDebuffCount = activeDebuffCount + 1
+                                reusableDebuffs[activeDebuffCount] = entry
+                            else
+                                activeBuffCount = activeBuffCount + 1
+                                reusableBuffs[activeBuffCount] = entry
+                            end
                         end
                     end
                 end
@@ -695,12 +706,24 @@ local function BuildMenu()
         {
             type = "submenu",
             name = "Buffs Bar Configuration",
-            tooltip = "Positions, visibility, orientation, and multiple row/column settings for buffs.",
+            tooltip = "Enable/disable, positions, visibility, orientation, and multiple row/column settings for buffs.",
             controls = {
+                {
+                    type = "checkbox",
+                    name = "Enable Buffs Bar",
+                    tooltip = "Enable or disable the buffs bar completely.",
+                    getFunc = function() return TrueDebuffsBars.savedVars.enableBuffsBar end,
+                    setFunc = function(value)
+                        TrueDebuffsBars.savedVars.enableBuffsBar = value
+                        MarkEffectsDirty()
+                        TrueDebuffsBars.UpdateBuffs()
+                    end,
+                },
                 {
                     type = "checkbox",
                     name = "Hide Buffs Out of Combat",
                     tooltip = "Hides the buffs bar whenever you are not in combat.",
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableBuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.hideBuffsOutOfCombat end,
                     setFunc = function(value)
                         TrueDebuffsBars.savedVars.hideBuffsOutOfCombat = value
@@ -712,6 +735,7 @@ local function BuildMenu()
                     type = "slider",
                     name = "Buffs Position (X)",
                     min = 0, max = 3500, step = 10,
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableBuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.buffX end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.buffX = value; UpdateFramePositions() end,
                 },
@@ -719,6 +743,7 @@ local function BuildMenu()
                     type = "slider",
                     name = "Buffs Position (Y)",
                     min = 0, max = 2000, step = 10,
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableBuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.buffY end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.buffY = value; UpdateFramePositions() end,
                 },
@@ -726,6 +751,7 @@ local function BuildMenu()
                     type = "dropdown",
                     name = "Buffs Orientation",
                     choices = optionsChoices,
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableBuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.buffDir end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.buffDir = value end,
                 },
@@ -733,6 +759,7 @@ local function BuildMenu()
                     type = "checkbox",
                     name = "Enable Multiple Rows / Columns",
                     tooltip = "Enable this to allow buffs to wrap onto new rows/columns once the limit per line is reached.",
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableBuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.buffEnableGrid end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.buffEnableGrid = value end,
                 },
@@ -741,7 +768,7 @@ local function BuildMenu()
                     name = "Max Buffs Per Line",
                     tooltip = "Maximum number of buffs displayed per line before creating a new row/column.",
                     min = 1, max = 30, step = 1,
-                    disabled = function() return not TrueDebuffsBars.savedVars.buffEnableGrid end,
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableBuffsBar or not TrueDebuffsBars.savedVars.buffEnableGrid end,
                     getFunc = function() return TrueDebuffsBars.savedVars.buffMaxPerRow end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.buffMaxPerRow = value end,
                 },
@@ -750,7 +777,7 @@ local function BuildMenu()
                     name = "New Row Direction",
                     tooltip = "Controls if new rows appear above or below the initial line.",
                     choices = { "Below", "Above" },
-                    disabled = function() return not TrueDebuffsBars.savedVars.buffEnableGrid end,
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableBuffsBar or not TrueDebuffsBars.savedVars.buffEnableGrid end,
                     getFunc = function() return TrueDebuffsBars.savedVars.buffRowDirection end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.buffRowDirection = value end,
                 },
@@ -760,12 +787,24 @@ local function BuildMenu()
         {
             type = "submenu",
             name = "Debuffs Bar Configuration",
-            tooltip = "Positions, visibility, orientation, and multiple row/column settings for debuffs.",
+            tooltip = "Enable/disable, positions, visibility, orientation, and multiple row/column settings for debuffs.",
             controls = {
+                {
+                    type = "checkbox",
+                    name = "Enable Debuffs Bar",
+                    tooltip = "Enable or disable the debuffs bar completely.",
+                    getFunc = function() return TrueDebuffsBars.savedVars.enableDebuffsBar end,
+                    setFunc = function(value)
+                        TrueDebuffsBars.savedVars.enableDebuffsBar = value
+                        MarkEffectsDirty()
+                        TrueDebuffsBars.UpdateBuffs()
+                    end,
+                },
                 {
                     type = "checkbox",
                     name = "Hide Debuffs Out of Combat",
                     tooltip = "Hides the debuffs bar whenever you are not in combat.",
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableDebuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.hideDebuffsOutOfCombat end,
                     setFunc = function(value)
                         TrueDebuffsBars.savedVars.hideDebuffsOutOfCombat = value
@@ -777,6 +816,7 @@ local function BuildMenu()
                     type = "slider",
                     name = "Debuffs Position (X)",
                     min = 0, max = 3500, step = 10,
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableDebuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.debuffX end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.debuffX = value; UpdateFramePositions() end,
                 },
@@ -784,6 +824,7 @@ local function BuildMenu()
                     type = "slider",
                     name = "Debuffs Position (Y)",
                     min = 0, max = 2000, step = 10,
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableDebuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.debuffY end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.debuffY = value; UpdateFramePositions() end,
                 },
@@ -791,6 +832,7 @@ local function BuildMenu()
                     type = "dropdown",
                     name = "Debuffs Orientation",
                     choices = optionsChoices,
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableDebuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.debuffDir end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.debuffDir = value end,
                 },
@@ -798,6 +840,7 @@ local function BuildMenu()
                     type = "checkbox",
                     name = "Enable Multiple Rows / Columns",
                     tooltip = "Enable this to allow debuffs to wrap onto new rows/columns once the limit per line is reached.",
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableDebuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.debuffEnableGrid end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.debuffEnableGrid = value end,
                 },
@@ -806,7 +849,7 @@ local function BuildMenu()
                     name = "Max Debuffs Per Line",
                     tooltip = "Maximum number of debuffs displayed per line before creating a new row/column.",
                     min = 1, max = 30, step = 1,
-                    disabled = function() return not TrueDebuffsBars.savedVars.debuffEnableGrid end,
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableDebuffsBar or not TrueDebuffsBars.savedVars.debuffEnableGrid end,
                     getFunc = function() return TrueDebuffsBars.savedVars.debuffMaxPerRow end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.debuffMaxPerRow = value end,
                 },
@@ -815,7 +858,7 @@ local function BuildMenu()
                     name = "New Row Direction",
                     tooltip = "Controls if new rows appear above or below the initial line.",
                     choices = { "Below", "Above" },
-                    disabled = function() return not TrueDebuffsBars.savedVars.debuffEnableGrid end,
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableDebuffsBar or not TrueDebuffsBars.savedVars.debuffEnableGrid end,
                     getFunc = function() return TrueDebuffsBars.savedVars.debuffRowDirection end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.debuffRowDirection = value end,
                 },
@@ -868,6 +911,7 @@ local function BuildMenu()
                     type = "dropdown",
                     name = "Buffs Timer Position",
                     choices = timerPositionChoices,
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableBuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.timerBuffPos end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.timerBuffPos = value; InvalidateStyle() end,
                 },
@@ -875,6 +919,7 @@ local function BuildMenu()
                     type = "dropdown",
                     name = "Debuffs Timer Position",
                     choices = timerPositionChoices,
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableDebuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.timerDebuffPos end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.timerDebuffPos = value; InvalidateStyle() end,
                 },
@@ -909,6 +954,7 @@ local function BuildMenu()
                     type = "dropdown",
                     name = "Buffs Stack Position",
                     choices = { "Top Left", "Top Right", "Bottom Left", "Bottom Right", "Center" },
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableBuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.stackBuffPos end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.stackBuffPos = value; InvalidateStyle() end,
                 },
@@ -916,6 +962,7 @@ local function BuildMenu()
                     type = "dropdown",
                     name = "Debuffs Stack Position",
                     choices = { "Top Left", "Top Right", "Bottom Left", "Bottom Right", "Center" },
+                    disabled = function() return not TrueDebuffsBars.savedVars.enableDebuffsBar end,
                     getFunc = function() return TrueDebuffsBars.savedVars.stackDebuffPos end,
                     setFunc = function(value) TrueDebuffsBars.savedVars.stackDebuffPos = value; InvalidateStyle() end,
                 },

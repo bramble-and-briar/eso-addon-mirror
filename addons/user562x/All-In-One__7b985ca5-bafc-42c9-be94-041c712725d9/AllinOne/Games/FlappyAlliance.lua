@@ -56,6 +56,12 @@ local FONT_MESSAGE = "$(GAMEPAD_BOLD_FONT)|40|soft-shadow-thick"
 
 local ALLIANCES = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }
 
+local ALLIANCE_BADGES = {
+    [ALLIANCE_ALDMERI_DOMINION]    = "EsoUI/Art/Stats/allianceBadge_aldmeri.dds",
+    [ALLIANCE_EBONHEART_PACT]      = "EsoUI/Art/Stats/allianceBadge_ebonheart.dds",
+    [ALLIANCE_DAGGERFALL_COVENANT] = "EsoUI/Art/Stats/allianceBadge_daggerfall.dds",
+}
+
 local STATE_READY   = 1
 local STATE_PLAYING = 2
 local STATE_OVER    = 3
@@ -84,7 +90,7 @@ local function Best()
 end
 
 local function AllianceIcon(alliance)
-    return ZO_GetAllianceSymbolIcon(alliance) or ""
+    return ALLIANCE_BADGES[alliance] or ZO_GetAllianceSymbolIcon(alliance) or ""
 end
 
 local function AllianceColor(alliance)
@@ -242,14 +248,14 @@ function FA:ApplyAlliances()
     local own = GetUnitAlliance("player")
     local enemies = Enemies()
     self.player:SetTexture(AllianceIcon(own))
-    self.player:SetColor(1, 1, 1, 1)
+    self.player:SetColor(AllianceColor(own))
     for c = 1, COLUMN_COUNT do
         local column = game.columns[c]
         local icons = column.icons
         for i = 1, #icons do
             local alliance = i <= ICONS_PER and enemies[1] or enemies[2]
             icons[i]:SetTexture(AllianceIcon(alliance))
-            icons[i]:SetColor(1, 1, 1, 1)
+            icons[i]:SetColor(AllianceColor(alliance))
         end
         for h = 1, 2 do
             local r, g, b = AllianceColor(enemies[h])

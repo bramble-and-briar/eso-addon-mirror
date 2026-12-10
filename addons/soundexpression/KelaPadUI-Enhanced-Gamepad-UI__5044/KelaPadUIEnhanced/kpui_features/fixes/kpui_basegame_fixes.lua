@@ -21,6 +21,8 @@
 -- Remove this file and the KelaPadUI.Setting.PANEL_FIXES_BG_U51 setting once the
 -- official fixes ship.
 
+local KelaPadUI = KelaPadUI
+
 local KELA_ROW_HEIGHT_GAMEPAD = 40
 local KELA_SMALL_ROW_HEIGHT_GAMEPAD = 32
 local KELA_ROW_OFFSET_Y = 9

@@ -37,7 +37,8 @@
 -- the player is free again (Ember is relieved). One CC can arrive by both within a moment: an alert within
 -- CC_GAP_S of the last one plays no new sound and only keeps her line up.
 -- Both designs play the chosen sound; in the Ember Style she also comes and says it. Not gated by "only in
--- combat": a CC is a fight.
+-- combat": a CC is a fight. Every effect and hard-CC result is also handed to CcFace.lua (A:CcEffect, A:CcResult),
+-- which shows the face with the time left; being free again (stunned false) and death end it there too.
 --
 -- ---------------------------------------------------------------------------------------
 -- WHEN
@@ -158,8 +159,10 @@ end
 
 -- (eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType,
 --  effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType)
-local function OnEffectChanged(_, changeType, _, effectName, _, beginTime, endTime, _, _, _, _, _, _, _, _, abilityId)
+local function OnEffectChanged(_, changeType, _, effectName, _, beginTime, endTime, _, _, _, effectType, abilityType, statusType, _, _, abilityId, sourceType)
 	watch.effects = watch.effects + 1
+	-- a CC or a slow on the player: its time for the crowd-control face (CcFace.lua)
+	A:CcEffect(changeType, effectName, beginTime, endTime, effectType, abilityType, statusType, abilityId, sourceType)
 	local kind = Kind(abilityId, effectName)
 	if not kind then
 		return
@@ -369,19 +372,26 @@ function A:CrowdControlled(what, now)
 end
 
 -- (eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType,
---  targetName, targetType, ...)
-local function OnCombatCc(_, result, isError, _, _, _, _, sourceType, _, targetType)
+--  targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId)
+local function OnCombatCc(_, result, isError, abilityName, _, _, _, sourceType, _, targetType, _, _, _, _, _, _, abilityId)
 	if isError or targetType ~= COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER then
 		return
 	end
 	local what = watch.ccKey[result]
 	if what then
 		A:CrowdControlled(what)
+		-- the face shows it whether or not the sound is on (its own switch)
+		A:CcResult(what, abilityId, abilityName)
 	end
 end
 
 local function OnStunned(_, stunned)
+	local was = watch.stunned
 	watch.stunned = stunned and true or false
+	if was and not watch.stunned then
+		-- free again (also Break Free): the hard CCs are over
+		A:CcFree()
+	end
 	if watch.stunned then
 		if watch.inCombat then
 			A:CrowdControlled("ccStun")
@@ -474,6 +484,7 @@ end
 
 local function OnDead()
 	watch.dead = true
+	A:CcClear()
 	A:ClearReasons()
 	A:TilesUpdateState()
 end

@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 local KELAPADUI_ENTRIES = {
     SETS           = 1,
     TRAIT_RESEARCH = 2,

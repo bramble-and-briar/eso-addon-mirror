@@ -40,6 +40,8 @@
 -- browser on each source). The filter builders below keep their state on the
 -- source, as `source[field]`, and call Changed themselves.
 
+local KelaPadUI = KelaPadUI
+
 local CHOICE_DIALOG = "KELA_GAMEPAD_BROWSER_CHOICE"
 local ROW_HEIGHT = 44
 local ROW_FONT = "ZoFontGamepad27"

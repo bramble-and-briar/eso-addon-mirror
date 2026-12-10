@@ -1,6 +1,7 @@
 -- locales/en.lua
 ZoneAchievements = ZoneAchievements or {}
-ZoneAchievements.L = ZoneAchievements.L or {}
+local ZA = ZoneAchievements
+ZA.L = ZA.L or {}
 
 local enStrings = {
     lockedZone = "Locked Zone",
@@ -61,7 +62,7 @@ local enStrings = {
 }
 
 for k, v in pairs(enStrings) do
-    ZoneAchievements.L[k] = v
+    ZA.L[k] = v
 end
 
 ZO_CreateStringId("SI_BINDING_NAME_TOGGLE_ZONEACH_WINDOW", "Toggle ZoneAchievements Window")

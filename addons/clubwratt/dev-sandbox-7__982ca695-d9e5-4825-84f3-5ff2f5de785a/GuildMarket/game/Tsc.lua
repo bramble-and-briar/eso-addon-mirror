@@ -11,6 +11,9 @@
 --                    holds none; found false (and nothing else) where it holds no entry or is not ready. No garbage
 --   Tsc.Date()       TSC's reference date (seconds since 1970), nothing where it gives none. Its author leaves it as
 --                    it is from release to release: it tells one data file from another, not the data's age
+--   Tsc.Version()    TSC's version in effect as the game's add-on manager gives it (its manifest's AddOnVersion,
+--                    126 on James's console on 2026-12-10), and its title there; nothing where the manager lists no
+--                    TSCPriceFetcher2. Walks the manager's list once a call: for a UI load's line, not a loop
 --
 -- An average with a decimal part is taken up to the next whole gold.
 local GM = GuildMarket
@@ -115,6 +118,19 @@ function Tsc.Date()
   local api = Api()
   local date = api and api.referenceDate
   return type(date) == "number" and date > 0 and date or nil
+end
+
+function Tsc.Version()
+  local ok, manager = pcall(GetAddOnManager)
+  if not ok or manager == nil then return nil end
+  local counted, count = pcall(manager.GetNumAddOns, manager)
+  for index = 1, counted and tonumber(count) or 0 do
+    local read, name, title = pcall(manager.GetAddOnInfo, manager, index)
+    if read and name == "TSCPriceFetcher2" then
+      local got, version = pcall(manager.GetAddOnVersion, manager, index)
+      return got and type(version) == "number" and version or nil, title
+    end
+  end
 end
 
 GM.Tsc = Tsc

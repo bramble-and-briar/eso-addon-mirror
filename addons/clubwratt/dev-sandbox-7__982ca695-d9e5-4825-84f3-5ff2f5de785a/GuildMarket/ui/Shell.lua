@@ -1,19 +1,23 @@
 -- Shell: shows a place of Nav on the add-on's one screen, either as the add-on's own scene (from the main menu,
 -- the inventory, anywhere a scene may be shown) or as a fragment inside a scene of the game's that must stay on
 -- show (a guild trader's: any scene shown over it ends the visit on the console). It holds the places open now
--- (a press opens one more, Back returns), the tabs, where he was, and everything the screen takes from the game.
+-- (a press opens one more, Back returns; a place of the overlay on show takes its place: Nav's `overlay`), the
+-- tabs, where he was, and everything the screen takes from the game. Each place shown writes "the place <name>
+-- is shown at depth <n>": the same depth for a swap within an overlay, one more for a place opened over another.
 --
---   Shell.Home(host)               an ordinary opening: the tab he left, the cursor on the row he left there
+--   Shell.Home(host)               an ordinary opening: the tab he left, the cursor on its first row
 --   Shell.Open(name, given, options)   opens the place of that name with what it is given (its reading finds it
 --                                  in ask.given; given.words fills the search box). With no screen up it
---                                  shows the screen on that place: a tab place becomes the tab he is on; any
---                                  other is a detour, and the tab and row he left are kept for the next Home.
---                                  With the screen up it opens over the place on show, and Back returns.
+--                                  shows the screen on that place: a tab place becomes the tab he is on, the
+--                                  cursor on its first row unless options.cursor says where it lands; any other
+--                                  is a detour, and the tab he left is kept for the next Home. With the screen up
+--                                  it opens over the place on show, and Back returns to the row he pressed.
 --                                  options.host names a host (below): the screen opens inside it, or not at
 --                                  all where its scene is not on show. With no host named it opens inside
 --                                  whichever declared host's scene is on show, else as the add-on's own scene.
---                                  options.cursor is a word for the reading (ask.cursor). False where it
---                                  could not open
+--                                  options.cursor is a word for the reading (ask.cursor); options.row a row to
+--                                  land on, for a way back to where he was (the hand-off's Back to Market).
+--                                  False where it could not open
 --   Shell.Host(name, { scene = sceneName, cover = function(take) end })   declares a game scene the screen may
 --                                  sit inside. cover puts the scene's own controls out of sight and records
 --                                  what puts each back with take(undo, value); the shell runs those as the
@@ -22,20 +26,39 @@
 --   Shell.Close()                  inside a host: takes the screen off, and the host's own screen is back
 --   Shell.Place()                  the opening on show ({ name, view, given, host }); nil with no screen up
 --   Shell.Row()                    the row under the cursor; nil with none
---   Shell.Again()                  asks the reading of the place on show again
+--   Shell.Again(cursor)            asks the reading of the place on show again: the cursor and the window hold
+--                                  still, or with cursor "top" the table shows its top, the cursor on its first row
+--   Shell.Down() -> words or nil   how the screen went down as its host's scene began to hide, once, for the line
+--                                  the host's hiding writes (features/diag/Trail): "given back" or "still held:
+--                                  ..."; nil where it was not up inside the host then. That way down writes no
+--                                  line of its own
+--   Shell.Beside()                 lays again, at once, what the place on show last laid in the tooltip beside the
+--                                  screen (a header's sentence, a row's tooltip), after a host's own screen laid
+--                                  its own there; clears it where the place laid none
+--
+-- Where the cursor stands as a place comes (James, 2026-12-09: "As far as the cursor rule, just do whatever you think
+-- is reasonable"; the rule recommended to him): Back from a place he opened returns him to the row he pressed (the
+-- stack keeps it); every other arrival, a tab by L1/R1, the screen opened, arriving at a trader, a UI reload,
+-- starts on the first row with the table at its top; an opening that names an item lands on it (options.cursor).
 --
 -- Giving back. From the screen's showing to its hiding one flow, "screen", is running, and everything taken is
 -- recorded on it with Flow.Took: the bar, the pad, the host's cover, and for the place on show its buttons, its
 -- filters' handlers and its reading. A change of place gives the place's things back early (Flow.Give) and takes
 -- the next place's. The flow ends at the HIDING of the scene on show (the add-on's own scene, the host's, or the
 -- fragment's own when the screen is closed inside a host), and Flow runs every undo still held, newest first,
--- each guarded. So no path out, and no throw, leaves anything held.
+-- each guarded. So no path out, and no throw, leaves anything held. As it goes down one line says by which path
+-- and reads the game's own tables (Input.Held) for anything taken since the showing that is still there:
+--   "ui: the screen is down (<path>): input, strip and layer given back" (or "still held: <what>")
+-- but for the way down at its host's scene hiding, whose words go into that hiding's own line (Shell.Down).
+-- and a press that reaches the screen while it is not in sight writes one line a UI load ("a press reached the
+-- screen out of sight ...").
 --
 -- Leaving. Where Back leaves the scene (the first place, in the add-on's own scene) the button on the strip is
 -- the game's own default Back, and the game's code shows the scene under. The shell shows only its own scene
 -- (the Push in Shell.Open) and never hides one. Inside a host, Back at the first place takes the fragment off: no scene
 -- changes. Where the showing itself throws, everything is given back and the game's Back is left on the strip.
 local GM = GuildMarket
+local Log = GM.Log
 local Guard = GM.Guard
 local Signal = GM.Signal
 local Flow = GM.Flow
@@ -58,7 +81,6 @@ local UP_MS = 600000            -- the wait of the flow's last step; it waits ag
 local ON, OFF = "|cFFFFFF", "|c8A8A8A"
 
 local hosts = {}                -- by name: { name, scene, cover }
-local left = {}                 -- by tab place: the row under the cursor when he left it, this session
 local stack, depth = {}, 0      -- the openings, the first place first
 local host = nil                -- the host the screen sits inside now; nil in the add-on's own scene
 local flow = nil                -- the flow of the showing under way
@@ -66,6 +88,10 @@ local handles, held = {}, 0     -- what the place on show took, as handles of th
 local fragment, tabsLabel = nil, nil
 local offInside = nil           -- takes the fragment off the host's scene
 local rescue = nil              -- takes the game's Back off again, after a showing that threw
+local going = nil               -- the words of the way out the add-on asked for (Back, Shell.Close), until down
+local mark = nil                -- Input's mark as the showing began: what was taken since is the screen's
+local told = false              -- a press that reached the screen out of sight was written, this UI load
+local down = nil                -- how it went down at its host's scene hiding, until Shell.Down reads it
 
 local EnterPlace
 
@@ -85,9 +111,14 @@ local function LeavePlace()
   held = 0
 end
 
+-- Opens a place over the one on show; a place of the same overlay as the one on show takes its place instead
+-- (Nav's `overlay`), so Back from it returns to the place the overlay was opened over.
 local function Push(entry)
   LeavePlace()
-  depth = depth + 1
+  local overlay = Nav.Place(entry.name).overlay
+  if not (overlay and overlay == Nav.Place(stack[depth].name).overlay) then
+    depth = depth + 1
+  end
   stack[depth] = entry
   EnterPlace()
 end
@@ -113,16 +144,27 @@ local function Tab(n)
   end
   local name = tabs[(at - 1 + n) % #tabs + 1]
   LeavePlace()
-  left[stack[1].name] = stack[1].seek
-  stack[1] = { name = name, view = Nav.Place(name).view, host = stack[1].host, seek = left[name] }
+  stack[1] = { name = name, view = Nav.Place(name).view, host = stack[1].host }
   Choices.Set("shell", "tab", name)
   EnterPlace()
 end
 
-local BACK = { { button = "back", run = function() Shell.Back() end } }
+-- A press that reaches the screen while it is not in sight: one line a UI load, the place and what stood up.
+local function Reached(what)
+  local control = Controls.Named(SCREEN)
+  if told or (flow and fragment:IsShowing() and not control:IsHidden()) then
+    return
+  end
+  told = true
+  Log.Add("ui", "a press reached the screen out of sight (%s): the place %s, its flow %s, the fragment %s, the control %s",
+    what, flow and tostring(stack[depth].name) or "none", flow and "up" or "down",
+    fragment:IsShowing() and "showing" or "hidden", control:IsHidden() and "hidden" or "in sight")
+end
+
+local BACK = { { button = "back", run = function() Reached("Back") Shell.Back() end } }
 local TABS = {
-  { button = "left shoulder", silent = true, run = function() Tab(-1) end },
-  { button = "right shoulder", silent = true, run = function() Tab(1) end },
+  { button = "left shoulder", silent = true, run = function() Reached("a tab") Tab(-1) end },
+  { button = "right shoulder", silent = true, run = function() Reached("a tab") Tab(1) end },
 }
 
 -- The line above the table: the tabs with the one he is on lit, or the title of a place that is no tab.
@@ -152,10 +194,14 @@ function EnterPlace()
   if depth == 1 and place.tab and #Nav.Tabs() > 1 then
     TakeForPlace((Input.Buttons("shell tabs", TABS)))
   end
+  Log.Add("ui", "the place %s is shown at depth %s%s", entry.name, depth,
+    type(host) == "table" and " inside " .. tostring(host.name) or "")
   Guard.Call("the place " .. entry.name, Page.Enter, place, entry, TakeForPlace, Pressed)
 end
 
-local function OnHiding()
+-- The one way down, whichever path took it: the flow ends and gives back all it took, newest first, and one line
+-- says by which path and whether the game's own tables still hold anything the screen took.
+local function OnHiding(path, quiet)
   if rescue then
     rescue()
     rescue = nil
@@ -164,10 +210,7 @@ local function OnHiding()
   if not was then
     return
   end
-  stack[depth].seek = Page.Under()
-  if Nav.Place(stack[1].name).tab then
-    left[stack[1].name] = stack[1].seek
-  end
+  stack[depth].seek = Page.Under()      -- for the screen shown again over the same stack (another scene went)
   flow, held = nil, 0
   Signal.Emit(HIDING)
   if not was.ended then
@@ -179,6 +222,20 @@ local function OnHiding()
     offInside = nil
     off()
   end
+  local left = Input.Held(mark)
+  local words = #left == 0 and "input, strip and layer given back" or "still held: " .. table.concat(left, ", ")
+  if quiet then
+    down = words
+  else
+    Log.Add("ui", "the screen is down (%s): %s", path, words)
+  end
+  going = nil
+end
+
+-- A scene's hiding, in words: whose, and the scene that follows where the game has one.
+local function SceneHiding(whose)
+  local next = Scenes.Next()
+  return whose .. " scene hiding" .. (next and " for " .. next or "")
 end
 
 -- The first step of the flow: everything the screen takes as it comes up.
@@ -188,13 +245,14 @@ local function TakeStep(started)
   Flow.Took(started, Bar.Screen, nil)
   local screen = Controls.Named(SCREEN)
   Flow.Took(started, Input.Pad(screen, "vertical", "the screen",
-    function() return Page.Vertical(1) end, function() return Page.Vertical(-1) end))
+    function() Reached("a step") return Page.Vertical(1) end, function() Reached("a step") return Page.Vertical(-1) end))
   Flow.Took(started, Input.Pad(screen, "horizontal", "the screen",
-    function() return Page.Side(1) end, function() return Page.Side(-1) end))
+    function() Reached("a step") return Page.Side(1) end, function() Reached("a step") return Page.Side(-1) end))
   if host then
+    local whose = "the " .. tostring(host.name) .. "'s"
     local unwatch = Scenes.Watch(host.scene, "the host's scene", function(state)
       if state == "hiding" then
-        OnHiding()
+        OnHiding(SceneHiding(whose), true)
       end
     end)
     if unwatch then
@@ -220,7 +278,7 @@ local function OnShowing()
   if flow or depth == 0 then
     return
   end
-  held = 0
+  held, mark = 0, Input.Mark()
   local started = Flow.Start("screen", stack)
   if started and not started.ended then
     return
@@ -238,13 +296,13 @@ local function OnFragment(state)
   if state == "showing" then
     OnShowing()
   elseif state == "hiding" then
-    OnHiding()
+    OnHiding(going or "taken off by the game")
   end
 end
 
 local function OnScene(state)
   if state == "hiding" then
-    OnHiding()
+    OnHiding(SceneHiding("its own"))
   end
 end
 
@@ -275,7 +333,8 @@ function Shell.Open(name, given, options)
   if not place then
     error("Shell.Open: \"" .. tostring(name) .. "\" is no place of Nav", 2)
   end
-  local entry = { name = name, view = place.view, given = given, cursor = options and options.cursor or nil }
+  local entry = { name = name, view = place.view, given = given, cursor = options and options.cursor or nil,
+    seek = options and options.row }
   if flow then
     entry.host = stack[depth].host
     Push(entry)
@@ -292,7 +351,6 @@ function Shell.Open(name, given, options)
   entry.host = wanted and wanted.name or nil
   if place.tab then
     Choices.Set("shell", "tab", name)
-    entry.seek = left[name]
   end
   if not host then
     -- Pushed, so the game's Back returns to the menu it was opened over; over the world the game's manager
@@ -333,12 +391,14 @@ function Shell.Back()
     depth = depth - 1
     EnterPlace()
   elseif host then
+    going = "Back at the first place"
     Shell.Close()
   end
 end
 
 function Shell.Close()
   if flow and host and offInside then
+    going = going or "closed by the add-on"
     local off = offInside
     offInside = nil
     off()
@@ -353,10 +413,20 @@ function Shell.Row()
   return flow and Page.Row() or nil
 end
 
-function Shell.Again()
+function Shell.Again(cursor)
   if flow then
-    Page.Again()
+    Page.Again(cursor)
   end
+end
+
+function Shell.Down()
+  local words = down
+  down = nil
+  return words
+end
+
+function Shell.Beside()
+  Page.Relay()
 end
 
 Signal.Declare(HIDING)

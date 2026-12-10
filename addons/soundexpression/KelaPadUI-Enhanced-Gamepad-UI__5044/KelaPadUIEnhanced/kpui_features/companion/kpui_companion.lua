@@ -1,6 +1,8 @@
 -- KelaPadUI companion information and rapport notifications.
 -- Extracted from KelaPadUI.lua during the refactor; behavior is unchanged.
 
+local KelaPadUI = KelaPadUI
+
 local COMPANION_RAPPORT_EVENT_NAMESPACE = "KelaPadUI_CompanionRapport"
 
 local function Set_Companion_Notifications()

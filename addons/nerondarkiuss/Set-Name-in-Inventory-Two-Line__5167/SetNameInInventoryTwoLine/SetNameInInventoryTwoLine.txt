@@ -1,7 +1,7 @@
 ## Title: Set Name in Inventory (Two Line)
 ## Author: Nerondarkius
 ## APIVersion: 101051 101052
-## AddonVersion: 1
+## AddonVersion: 3
 ## IsLibrary: false
 ## Description: Shows item names with their set names on a smaller second line.
 

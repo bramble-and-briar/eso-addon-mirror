@@ -1,42 +1,89 @@
--- Filters: the row of a view's filters above the table: ticks, choices and the search box. It keeps each
+-- Filters: the row of a view's filters above the table: ticks, choices, sets and the search box. It keeps each
 -- filter's value, words the row, and tells each change once; what a value means is the view's reading's.
 --
 --   Filters.New({ screen = name })   the filter row of the screen control of that name (its Filters child)
 --   filters:Show(list, values)       the filters a view declared (Views.Declare) with the values chosen so
 --                                    far, by id; a filter with none takes its default. Returns what gives back
 --                                    what the row took (the box's handlers, the keyboard)
---   filters:Value(id)                a tick: true or false; a choice: the id of its option; words: the text
+--   filters:Value(id)                a tick: true or false; a choice: the id of its option; a set: the ids of the
+--                                    options left out (Filters.LeftOut reads it); words: the text
 --   filters:Values()                 every value by id: one table, kept by the row and changed in place
 --   filters:Count()                  how many filters the row holds
---   filters:Focus(on)                the cursor is on the row, or has left it
---   filters:Side(n)                  the cursor to the next filter, right or left. True where it moved
---   filters:Press()                  on a tick: toggles it. On a choice: steps to its next option, round to the
---                                    first. On the search box: opens the keyboard on it
+--   filters:Focus(on)                the cursor is on the row, or has left it (an open list closes)
+--   filters:Side(n)                  the cursor to the next filter, right or left (an open list closes). True
+--                                    where it moved
+--   filters:Press()                  on a tick: toggles it. On a choice or a set: opens its list. In a choice's
+--                                    list: picks the option under the cursor and closes the list, the box then
+--                                    showing the pick; in a set's: leaves the option under the cursor out or puts
+--                                    it back. On the search box: opens the keyboard on it
+--   Filters.LeftOut(value, id)       whether a set's value leaves the option of that id out (no garbage)
+--   Filters.LABELS, Filters.LINES    the places of the row, and the lines of a set's list
+--   filters:Clear()                  every filter back to its default and the box emptied, told to no one (the
+--                                    caller asks once). True where anything changed
+--   filters:Search()                 the cursor to the search box with the keyboard open on it. False where the
+--                                    row has no box
+--   filters:Listing()                whether a set's list is open
+--   filters:Vertical(n)              in an open list: the cursor down, or up for n below 0; up from the first
+--                                    option closes the list. True where something moved; false with no list
+--   filters:Picked()                 in an open list: whether the option under the cursor is left out
+--   filters:Choosing()               whether the open list is a choice's (a press picks one and closes it)
+--   filters:Close()                  closes an open list. True where one was open
+--   filters:Listed(fn)               fn(open) as a list opens and closes
+--   filters:Said()                   every filter's choice in a few words, for the log ("Deals on, Seen Any Time,
+--                                    Category without Motifs + Other, Search 4 letters")
 --   filters:Heard(fn)                fn(id, value) once for each change
 --   filters:Counted(id, text)        a count drawn after a tick's label or a choice's option: "Sales (3)",
 --                                    "Last 7 Days (12 of 40)" for the text "3" or "12 of 40"; nil takes it off
 --   filters:Uncounted()              takes every count off (a new reading is asked)
 --
--- A choice declared with no label is drawn as its option alone ("All Categories"); with one, as "Seen: 1d".
--- A choice is stepped by presses, not opened as a list: the game's own dropdown builds its closures on the
--- caller's stack. The words are told when the box is left or its text changes, whichever the console's
--- keyboard gives, and only where they differ from the words last told.
+-- A choice declared with no label is drawn as its option alone ("All Categories"); with one, as "Seen: 1d". The
+-- filter the cursor is on is boxed (ui/FocusBox.lua: the row's Box round its label; round the box typed in and
+-- its mark, for the search). The search is the game's own shape: no label, its word as the box's grey hint, the
+-- search mark at its right. The first box of a showing
+-- writes one line for the export (FocusBox.Said).
+-- A choice is a dropdown (James: "when I choose a selection, that's the selection that's displayed on the
+-- dropdown"): its box shows the option chosen beside the game's down arrow, a press opens the list of its options
+-- with the cursor on that one, a press picks and closes, Back closes with nothing changed, as the game's
+-- ZO_ComboBox_Gamepad does. Its list, like a set's, is the add-on's own control (Screen.xml's List) in the game's
+-- dropdown's look, not the game's dropdown, which builds its closures on the caller's stack. The words are told when the box is left or its text changes, whichever the
+-- console's keyboard gives, and only where they differ from the words last told.
 local GM = GuildMarket
 local Guard = GM.Guard
 local Controls = GM.Controls
+local FocusBox = GM.FocusBox
 
 local Filters = {}
 Filters.__index = Filters
 
-local LABELS = 8
+Filters.LABELS = 8              -- the places of the row (Screen.xml's F1..F8)
+Filters.LINES = 12              -- the lines of a set's list (Screen.xml's List, O1..O12)
+local LABELS, LINES = Filters.LABELS, Filters.LINES
+local COMMA = string.byte(",")
+local find, byte = string.find, string.byte
+local LINE, PAD = 44, 8         -- a list's line (Screen.xml's O1..O12: 40 high, 4 apart) and its edge
+local BOX_GAP, ROW_EDGE = 10, 10   -- the search box from its mark, and the mark from the row's right edge
+-- The search box's width: the game's own search box's (ZO_GamepadInteractiveFilterSearch's Search, 262 wide:
+-- libraries/zo_sortfilterlist/gamepad/zo_interactivesortfilterlist_gamepad.xml:59), the same on every page.
+Filters.SEARCH_WIDTH = 262
+local OUT = "|cFF6060Not "      -- an option left out: the old add-on's red "Not <name>"
+-- An open list's options as the game's own dropdown draws them (libraries/zo_combobox/gamepad/zo_combobox_gamepad.lua:
+-- 1-2, 26-29): the one under the cursor larger and in the selected colour, the rest in the disabled grey.
+local FONT, CURSOR_FONT = "ZoFontGamepad27", "ZoFontGamepad36"
+local ARROW, BESIDE = 24, 4     -- a dropdown's down arrow at its label's right (Screen.xml's F1Arrow..F8Arrow)
 
 function Filters.New(options)
   local row = Controls.Named(options.screen):GetNamedChild("Filters")
-  local self = setmetatable({ row = row, labels = {}, edit = row:GetNamedChild("Words"),
-    cursor = row:GetNamedChild("Cursor"), list = {}, count = 0, values = {}, at = 1, focused = false,
-    heard = nil, counts = {}, counted = 0 }, Filters)
+  local self = setmetatable({ row = row, labels = {}, edit = row:GetNamedChild("Words"), mark = row:GetNamedChild("Box"),
+    icon = row:GetNamedChild("WordsIcon"),
+    list = {}, count = 0, values = {}, at = 1, focused = false, marked = nil, heard = nil, counts = {},
+    counted = 0, box = row:GetNamedChild("List"), lines = {}, open = nil, pick = 1, listed = nil, told = false,
+    arrows = {}, under = {} }, Filters)
   for i = 1, LABELS do
     self.labels[i] = row:GetNamedChild("F" .. i)
+    self.arrows[i] = row:GetNamedChild("F" .. i .. "Arrow")
+  end
+  for i = 1, LINES do
+    self.lines[i] = self.box:GetNamedChild("O" .. i)
   end
   return self
 end
@@ -50,7 +97,29 @@ local function Default(filter)
   elseif filter.kind == "choice" then
     return filter.options[1].id
   end
-  return ""
+  return ""             -- a set with nothing left out; no words
+end
+
+-- How many options a set's value leaves out, and the label of the first.
+local function LeftOut(filter, value)
+  local n, first = 0, nil
+  for i = 1, #filter.options do
+    if Filters.LeftOut(value, filter.options[i].id) then
+      n = n + 1
+      first = first or filter.options[i].label
+    end
+  end
+  return n, first
+end
+
+local function SetWords(filter, value)
+  local n, first = LeftOut(filter, value)
+  if n == 0 then
+    return "All"
+  elseif n == 1 then
+    return "All but " .. first
+  end
+  return n .. " Left Out"
 end
 
 local function OptionLabel(filter, id)
@@ -74,19 +143,111 @@ local function Draw(self, i)
     local option = OptionLabel(filter, value)
     label:SetText((filter.label and filter.label .. ": " .. option or option) .. count)
     Controls.Color(label, "normal")
-  else
-    label:SetText(filter.label .. ":")
+  elseif filter.kind == "set" then
+    label:SetText(filter.label .. ": " .. SetWords(filter, value) .. count)
     Controls.Color(label, "normal")
+  else
+    label:SetText("")             -- the search's word is the box's grey hint, its mark the icon at its right
   end
 end
 
+-- The box round the filter the cursor is on (round its label, and the box typed in for the search); none off the
+-- row. Placed only where the cursor moved; the first of a showing writes its line.
 local function DrawCursor(self)
-  local on = self.focused and self.count > 0
-  self.cursor:SetHidden(not on)
-  if on then
-    self.cursor:ClearAnchors()
-    self.cursor:SetAnchorFill(self.labels[self.at])
+  local at = self.focused and self.count > 0 and self.at or nil
+  if at == self.marked then
+    return
   end
+  self.marked = at
+  if not at then
+    self.mark:SetHidden(true)
+    return
+  end
+  local label, kind = self.labels[at], self.list[at].kind
+  local words, last = kind == "words", (kind == "choice" or kind == "set") and self.arrows[at] or label
+  FocusBox.Round(self.mark, words and self.edit or label, words and self.icon or last, self.row:GetHeight())
+  if not self.told then
+    self.told = true
+    FocusBox.Said(self.mark, words and self.edit or label, "the filter " .. tostring(self.list[at].label or self.list[at].id))
+  end
+end
+
+function Filters.LeftOut(value, id)
+  local from = 1
+  while true do
+    local first, last = find(value, id, from, true)
+    if not first then
+      return false
+    end
+    if (first == 1 or byte(value, first - 1) == COMMA) and (last == #value or byte(value, last + 1) == COMMA) then
+      return true
+    end
+    from = last + 1
+  end
+end
+
+-- The open list: each option's line, "Not <name>" where a set leaves it out; the line under the cursor in the
+-- game's larger font and selected colour, the rest grey (each set only where it changed). A choice's list opens on
+-- the option chosen now, as the game's does: that is its mark.
+local function DrawList(self)
+  local filter = self.open and self.list[self.open]
+  self.box:SetHidden(filter == nil)
+  if not filter then
+    return
+  end
+  local value = self.values[filter.id]
+  for i = 1, LINES do
+    local option, line = filter.options[i], self.lines[i]
+    line:SetHidden(option == nil)
+    if option and filter.kind == "choice" then
+      line:SetText(option.label)
+    elseif option then
+      line:SetText(Filters.LeftOut(value, option.id) and OUT .. option.label .. "|r" or option.label)
+    end
+    local under = i == self.pick
+    if option and self.under[i] ~= under then
+      self.under[i] = under
+      line:SetFont(under and CURSOR_FONT or FONT)
+      Controls.Color(line, under and "selected" or "dim")
+    end
+  end
+end
+
+local function Listed(self, open)
+  if self.listed then
+    Guard.Call("a filter's list", self.listed, open)
+  end
+end
+
+local function Open(self)
+  local filter = self.list[self.at]
+  self.open, self.pick = self.at, 1
+  for i = 1, filter.kind == "choice" and #filter.options or 0 do
+    if filter.options[i].id == self.values[filter.id] then
+      self.pick = i               -- a choice's list opens on the option chosen now
+    end
+  end
+  self.box:ClearAnchors()
+  self.box:SetAnchor(TOPLEFT, self.labels[self.at], BOTTOMLEFT, -PAD, PAD)
+  self.box:SetHeight(#filter.options * LINE + 2 * PAD)
+  DrawList(self)
+  Listed(self, true)
+end
+
+-- A set's value with the option of that id left out or put back: nil where that would leave every option out.
+local function Toggled(filter, value, id)
+  local ids, n = {}, 0
+  for i = 1, #filter.options do
+    local option = filter.options[i].id
+    if (option == id) ~= Filters.LeftOut(value, option) then
+      n = n + 1
+      ids[n] = option
+    end
+  end
+  if n == #filter.options then
+    return nil
+  end
+  return table.concat(ids, ",")
 end
 
 local function Tell(self, id, value)
@@ -105,7 +266,9 @@ local function Commit(self, filter)
 end
 
 function Filters:Show(list, values)
-  self.list, self.count, self.at = list, math.min(#list, LABELS), 1
+  self:Close()
+  self.list, self.count, self.at, self.marked, self.told = list, math.min(#list, LABELS), 1, nil, false
+  self.mark:SetHidden(true)
   for id in pairs(self.values) do
     self.values[id] = nil
   end
@@ -116,7 +279,12 @@ function Filters:Show(list, values)
   local words = nil
   for i = 1, LABELS do
     local filter = i <= self.count and list[i] or nil
+    local dropdown = filter ~= nil and (filter.kind == "choice" or filter.kind == "set")
     self.labels[i]:SetHidden(filter == nil)
+    self.arrows[i]:SetHidden(not dropdown)          -- a choice or a set: the game's down arrow at its right
+    self.arrows[i]:SetWidth(dropdown and ARROW or 0)
+    self.arrows[i]:ClearAnchors()
+    self.arrows[i]:SetAnchor(LEFT, self.labels[i], RIGHT, dropdown and BESIDE or 0, 0)
     if filter then
       local value = values and values[filter.id]
       if value == nil then
@@ -130,10 +298,22 @@ function Filters:Show(list, values)
     end
   end
   self.edit:SetHidden(words == nil)
+  self.icon:SetHidden(words == nil)
   DrawCursor(self)
   if not words then
     return function() end
   end
+  -- The game's search (ZO_GamepadInteractiveFilterSearch): the box typed in, of the game's width, then its mark
+  -- at its right, 10 between, at the right end of the row whatever room the filters leave (James: "it should be a
+  -- box on just the right side of the screen"); both centred on the row's height.
+  self.icon:ClearAnchors()
+  self.icon:SetAnchor(RIGHT, self.row, RIGHT, -ROW_EDGE, 0)
+  self.icon:SetTextureCoords(1, 0, 0, 1)
+  Controls.Color(self.icon, "dim")
+  self.edit:ClearAnchors()
+  self.edit:SetAnchor(RIGHT, self.icon, LEFT, -BOX_GAP, 0)
+  self.edit:SetWidth(Filters.SEARCH_WIDTH)
+  self.edit:SetDefaultText(words.label)
   self.edit:SetText(self.values[words.id])
   local offChanged = Controls.On(self.edit, "OnTextChanged", "the search box", function()
     Commit(self, words)
@@ -191,12 +371,116 @@ function Filters:Heard(fn)
   self.heard = fn
 end
 
+function Filters:Clear()
+  self:Close()
+  local changed = false
+  for i = 1, self.count do
+    local filter = self.list[i]
+    local value = Default(filter)
+    if self.values[filter.id] ~= value then
+      self.values[filter.id] = value
+      changed = true
+      Draw(self, i)
+    end
+    if filter.kind == "words" then
+      -- The value first: the box's own handlers then find the words already told, and tell nothing.
+      self.edit:SetText(value)
+      self.edit:LoseFocus()
+    end
+  end
+  return changed
+end
+
+function Filters:Search()
+  for i = 1, self.count do
+    if self.list[i].kind == "words" then
+      self:Close()
+      self.at = i
+      DrawCursor(self)
+      self.edit:TakeFocus()
+      return true
+    end
+  end
+  return false
+end
+
+function Filters:Listed(fn)
+  self.listed = fn
+end
+
+function Filters:Listing()
+  return self.open ~= nil
+end
+
+function Filters:Close()
+  if not self.open then
+    return false
+  end
+  self.open = nil
+  DrawList(self)
+  Listed(self, false)
+  return true
+end
+
+function Filters:Vertical(n)
+  if not self.open then
+    return false
+  end
+  local to = self.pick + (n > 0 and 1 or -1)
+  if to < 1 then
+    return self:Close()
+  elseif to > #self.list[self.open].options then
+    return false
+  end
+  self.pick = to
+  DrawList(self)
+  return true
+end
+
+function Filters:Picked()
+  local filter = self.open and self.list[self.open]
+  return filter ~= nil and filter.kind == "set" and Filters.LeftOut(self.values[filter.id], filter.options[self.pick].id)
+end
+
+function Filters:Choosing()
+  local filter = self.open and self.list[self.open]
+  return filter ~= nil and filter.kind == "choice"
+end
+
+function Filters:Said()
+  local said = {}
+  for i = 1, self.count do
+    local filter = self.list[i]
+    local value = self.values[filter.id]
+    if filter.kind == "tick" then
+      said[i] = filter.label .. (value and " on" or " off")
+    elseif filter.kind == "choice" then
+      said[i] = (filter.label or filter.id) .. " " .. OptionLabel(filter, value)
+    elseif filter.kind == "set" then
+      local names = {}
+      for k = 1, #filter.options do
+        if Filters.LeftOut(value, filter.options[k].id) then
+          names[#names + 1] = filter.options[k].label
+        end
+      end
+      said[i] = filter.label .. (names[1] and " without " .. table.concat(names, " + ") or " all")
+    else
+      said[i] = filter.label .. " " .. #value .. " letters"
+    end
+  end
+  return table.concat(said, ", ")
+end
+
 function Filters:Focus(on)
   self.focused = on == true
+  if not self.focused then
+    self:Close()
+  end
   DrawCursor(self)
 end
 
 function Filters:Side(n)
+  self:Close()
   local to = self.at + (n > 0 and 1 or -1)
   if to < 1 or to > self.count then
     return false
@@ -218,17 +502,24 @@ function Filters:Press()
   local value = self.values[filter.id]
   if filter.kind == "tick" then
     value = not value
-  else
-    local next = 1
-    for i = 1, #filter.options do
-      if filter.options[i].id == value then
-        next = i % #filter.options + 1
-      end
+  elseif not self.open then
+    Open(self)
+    return
+  elseif filter.kind == "set" then
+    value = Toggled(filter, value, filter.options[self.pick].id)
+    if value == nil then
+      return
     end
-    value = filter.options[next].id
+  else
+    self:Close()
+    if filter.options[self.pick].id == value then
+      return                      -- the option chosen already: the list closes, nothing is told
+    end
+    value = filter.options[self.pick].id
   end
   self.values[filter.id] = value
   Draw(self, self.at)
+  DrawList(self)
   Tell(self, filter.id, value)
 end
 

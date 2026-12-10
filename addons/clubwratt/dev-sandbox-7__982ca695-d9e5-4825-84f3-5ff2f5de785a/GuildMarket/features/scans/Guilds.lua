@@ -5,8 +5,11 @@
 --
 --   view   "guilds"       columns name ("Guild"), sales7, gold7, salesDay, goldDay, salesKept, goldKept; first
 --                         sorted by Sales 7D, most first, the line for all his guilds last whichever the sort; no
---                         filters. The words beside a row say its figures in a sentence
+--                         filters. The words beside a row say its figures in a sentence, and how far the guild's
+--                         sales history is (HistoryReader.Status: of all his guilds on the line for all)
 --   action "traderScans"  secondary, "Trader Scans", rowless: Shell.Back()
+--   YourGuilds.Sold(estimate, rate) -> text or nil   a sales a day in words: "~E (R)" where both are known, "~E"
+--                         or "R" where one is; the Scans' Sold/Day is worded by it too
 --   get(row, name)        guild, guildName, trader (the guild's trader where one was read); nothing for the line
 --                         for all
 local GM = GuildMarket
@@ -14,6 +17,8 @@ local Text = GM.Text
 local Traders = GM.Traders
 local GuildHistory = GM.GuildHistory
 local GuildSales = GM.GuildSales
+local TraderTable = GM.TraderTable
+local HistoryReader = GM.HistoryReader
 local Readings = GM.Readings
 local Views = GM.Views
 local Actions = GM.Actions
@@ -46,8 +51,33 @@ local function Figure(id, write)
   return function(slot) return write(held.R[id][slot]) end
 end
 
+-- An estimate in words, marked "~" (James: "keep the tilde for the estimates"), the same for every trader.
+local function Estimated(estimate)
+  return "~" .. Text.Gold(estimate)
+end
+
+-- What a trader sells a day in words, here and in the Scans' Sold/Day: the estimate, then his guild's real rate in
+-- parentheses where both are known (James, 2026-12-09 20:47: "the tilde with the approximate amount and then
+-- parentheses around the real number that we know"; it reverses his "just say the concrete number, no parentheses
+-- or anything" of earlier that day); the one known alone; nil where neither. Made at each wording: the words of
+-- each figure and, with both, the one text of the two; nothing is kept.
+function YourGuilds.Sold(estimate, rate)
+  if estimate and rate then
+    return Estimated(estimate) .. " (" .. Text.Gold(rate) .. ")"
+  end
+  return estimate and Estimated(estimate) or rate and Text.Gold(rate) or nil
+end
+
+-- Sales/Day: the estimate of the guild's trader where it has one (TraderTable.Traffic, the Scans' traffic), then the
+-- real rate in parentheses; the real rate alone otherwise, the line for all among them.
+local function SalesDay(slot)
+  local R = held.R
+  local trader = R.guild[slot] ~= 0 and Traders.Number(R.guild[slot])
+  return YourGuilds.Sold(trader and TraderTable.Traffic(trader) or nil, R.salesDay[slot])
+end
+
 local CELLS = { name = Name, sales7 = Figure("sales", Text.Count), gold7 = Figure("gold", Text.Gold),
-  salesDay = Figure("salesDay", Text.Gold), goldDay = Figure("goldDay", Text.Gold),
+  salesDay = SalesDay, goldDay = Figure("goldDay", Text.Gold),
   salesKept = Figure("salesKept", Text.Count), goldKept = Figure("goldKept", Text.Gold) }
 local KEYS = { sales7 = "sales", gold7 = "gold", salesDay = "salesDay", goldDay = "goldDay", salesKept = "salesKept",
   goldKept = "goldKept" }
@@ -104,8 +134,9 @@ local function Read(ask, rows)
   end
 end
 
-local function Column(id, header, width, first, align)
-  return { id = id, header = header, width = width, sorts = true, first = first, align = align, cell = CELLS[id] }
+local function Column(id, header, first, kind, about)
+  return { id = id, header = header, sorts = true, first = first, kind = kind, cell = CELLS[id],
+    about = about }
 end
 
 local function Has(row)
@@ -115,13 +146,20 @@ end
 Views.Declare({
   name = "guilds",
   columns = {
-    Column("name", "Guild", 406, "up", "left"),
-    Column("sales7", "Sales 7D", 110, "down"),
-    Column("gold7", "Gold 7D", 110, "down"),
-    Column("salesDay", "Sales/Day", 110, "down"),
-    Column("goldDay", "Gold/Day", 110, "down"),
-    Column("salesKept", "Sales Kept", 110, "down"),
-    Column("goldKept", "Gold Kept", 110, "down"),
+    Column("name", "Guild", "up", "name",
+      "One of your guilds; the last row adds them all up."),
+    Column("sales7", "Sales 7D", "down", "figure",
+      "How many sales the guild's store made in the last 7 days, from its sales history."),
+    Column("gold7", "Gold 7D", "down", "figure",
+      "The gold those 7 days of sales brought in."),
+    Column("salesDay", "Sales/Day", "down", "figure",
+      "Sales a day, over the days its history covers, up to seven; where its trader was scanned twice, the Scans' estimate (\"~\") comes first and this figure follows in parentheses."),
+    Column("goldDay", "Gold/Day", "down", "figure",
+      "Gold a day, over the same days."),
+    Column("salesKept", "Sales Kept", "down", "figure",
+      "Every sale of the guild the add-on keeps, however old."),
+    Column("goldKept", "Gold Kept", "down", "figure",
+      "The gold of every sale it keeps."),
   },
   sort = { column = "sales7", order = "down" },
   read = Read,
@@ -129,9 +167,10 @@ Views.Declare({
   beside = function(row)
     if not Has(row) then return nil end
     local R = held.R
+    local history = HistoryReader.Status(R.guild[row] ~= 0 and R.guild[row] or nil)
     return nil, Name(row), Text.Format(WORDS, Name(row), Text.Count(R.sales[row]), Text.Span(R.days[row] * 86400),
       Text.Gold(R.gold[row]), Text.Gold(R.salesDay[row]), Text.Gold(R.goldDay[row]), Text.Count(R.salesKept[row]),
-      Text.Gold(R.goldKept[row]))
+      Text.Gold(R.goldKept[row])) .. (history and "\n" .. history or "")
   end,
   get = function(row, name)
     if not Has(row) or held.R.guild[row] == 0 then return nil end

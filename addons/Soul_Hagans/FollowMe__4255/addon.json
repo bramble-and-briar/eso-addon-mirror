@@ -30,9 +30,9 @@
     "FollowMe"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4255/",
-  "fingerprint": "7f16865278304a683bb1efa0b54761b01469b1021f44a6aff935fc92670fc6bd",
+  "fingerprint": "3759094ac56a93ec4a25342987fbbe0003cb13426b3139353cdf13b04e346afe",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw16699.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19257.png",
     "https://cdn-eso.mmoui.com/preview/pvw14578.png",
     "https://cdn-eso.mmoui.com/preview/pvw14556.jpg"
   ],
@@ -42,11 +42,11 @@
   "source_id": "4255",
   "source_url": "https://www.esoui.com/downloads/info4255-FollowMe.html",
   "stats": {
-    "downloads": 554,
+    "downloads": 662,
     "favorites": 0,
-    "monthly_downloads": 41
+    "monthly_downloads": 29
   },
   "title": "FollowMe",
-  "updated_at": 1784386351000,
-  "version": "2.0.1"
+  "updated_at": 1796891869000,
+  "version": "2.1.0"
 }

@@ -1,6 +1,8 @@
 -- Purchases: a purchase by the player is booked from the game's own answer, and from nothing else. Whatever any
 -- flow is doing, and however late the answer comes, a purchase the game says was made takes its listing out of
--- the standing listings as bought (never as a sale) and is told; one the game never answers is never booked.
+-- the standing listings as bought (never as a sale) and off the Buy List where it is there (the same item, kind,
+-- guild, stack and price), both before the one flush that tells the items touched, and is told; one the game never
+-- answers is never booked. Its one line says what the Buy List holds after it.
 --
 --   "purchase booked" (trader, item, kind, stack, price, time, id)
 --                              once for each purchase the game answered as made: the trader that sold it (its
@@ -10,13 +12,13 @@
 --                              to the log and not told
 --   "purchase refused" (guildId, id, why)
 --                              the game answered a purchase as not made; why: its reason in plain words,
---                              TradingHouse.NO_GOLD "not enough gold", TradingHouse.GONE "already gone" or
---                              TradingHouse.OTHER_REFUSAL "other" (TradingHouse.Refusal)
+--                              Dealings.NO_GOLD "not enough gold", Dealings.GONE "already gone" or
+--                              Dealings.OTHER_REFUSAL "other"
 --
 -- The low steps of a purchase, registered by name for the flow that buys (its context holds the listing to buy:
 -- context.listing = { id, price, link, stack, secondsLeft, seller }, the id as TradingHouse.Listing gives it, and
 -- quality and name where the item may be one the facts have not met):
---   "purchase: send"                the purchase's calls for that listing (TradingHouse.Buy). While the trader
+--   "purchase: send"                the purchase's calls for that listing (Dealings.Buy). While the trader
 --                                   is busy with another request it waits and tries again, SEND_WAIT_MS at
 --                                   most; it ends the flow as "not sent" where the purchase did not go out
 --   "purchase: await the booking"   waits for this listing's "purchase booked" (context.booked is then true) and
@@ -28,10 +30,11 @@ local Clock = GM.Clock
 local Log = GM.Log
 local Signal = GM.Signal
 local Flow = GM.Flow
-local TradingHouse = GM.TradingHouse
+local Dealings = GM.Dealings
 local Saved = GM.Saved
 local Items = GM.Items
 local Reads = GM.Reads
+local BuyList = GM.BuyList
 local Traders = GM.Traders
 local TraderTable = GM.TraderTable
 
@@ -56,9 +59,14 @@ Signal.On("purchase answered", function(bought, guildId, link, stack, price, end
     item, kind = Items.Resolve(link, quality, name)
   end
   local held = Reads.Bought(Saved.Purchase(true), guildId, link, stack, price, ends, seller, now, TraderTable.Rank, TraderTable.Near)
+  local listed = item and BuyList.Find(item, kind, guildId, stack, price)
+  if listed then
+    BuyList.Remove(listed)
+  end
   Saved.Flush()
-  Log.Add("buy", "bought at guild %s: a stack of %s for %s%s", guildId, stack, price,
-    held and "" or "; the listing was not among those kept")
+  Log.Add("buy", "bought at guild %s: a stack of %s for %s%s; %s %s", guildId, stack, price,
+    held and "" or "; the listing was not among those kept", listed and "taken off the Buy List: it now holds" or "the Buy List now holds",
+    BuyList.Count())
   local trader = Traders.Number(guildId) or Traders.Resolve(guildId, guildName or "")
   if not item or not trader then
     Log.Add("buy", "the purchase is not told: its link is no item, or its trader could not be kept")
@@ -70,7 +78,7 @@ end)
 
 Flow.Step("purchase: send", function(flow, context)
   local listing = context.listing
-  local sent, why = TradingHouse.Buy(listing.id, listing.price, listing.link, listing.stack, listing.secondsLeft, listing.seller,
+  local sent, why = Dealings.Buy(listing.id, listing.price, listing.link, listing.stack, listing.secondsLeft, listing.seller,
     listing.quality, listing.name)
   if sent then
     return Flow.NEXT

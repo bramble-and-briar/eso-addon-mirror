@@ -40,6 +40,7 @@ local function PrintStatus()
 end
 
 local function Test()
+    ADK.UI.Kit.Hold(nil, 16000)          -- previews show even out of combat
     ADK.UI.Radar.Test()
     ADK.UI.Corrosive.Test()
     ADK.UI.Alerts.Test()

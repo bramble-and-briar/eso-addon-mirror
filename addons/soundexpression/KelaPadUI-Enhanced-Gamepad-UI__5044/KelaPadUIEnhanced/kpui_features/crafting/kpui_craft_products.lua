@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- Products: every product the station's bags can make, as a screen of its own that
 -- looks like the crafting lists: the search box in the header, the products down the
 -- left with the highlighted one's tooltip on the right. It opens from a row directly

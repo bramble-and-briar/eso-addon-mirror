@@ -1,8 +1,13 @@
--- Last Rites 1.0.14
-local NAME, TITLE, VERSION = "LastRites", "Last Rites", "1.0.14"
-local CAPACITY, HISTORY_LIMIT = 30, 10
+-- Last Rites 1.1.6
+local NAME, TITLE, VERSION = "LastRites", "Last Rites", "1.1.6"
+local HISTORY_LIMIT = 10
+local SHIELD_MATCH_MS, ZERO_HIT_LIMIT = 100, 32
+local TRACE_LIMIT, TRACE_NAMESPACE = 24, NAME .. "ShieldTrace"
+local EVENT_LIMITS = {["30 events"] = 30, ["60 events"] = 60, ["90 events"] = 90, ["120 events"] = 120}
+local capacity = 30
 local CAPTURE_WINDOWS = {["5 seconds"] = 5000, ["10 seconds"] = 10000,
-    ["15 seconds"] = 15000, ["20 seconds"] = 20000, ["30 seconds"] = 30000}
+    ["15 seconds"] = 15000, ["20 seconds"] = 20000, ["30 seconds"] = 30000,
+    ["60 seconds"] = 60000, ["90 seconds"] = 90000, ["120 seconds"] = 120000}
 local PAGE_SIZE, SCENE_NAME = 7, "LastRitesHistory"
 local JOURNAL_ICON = "EsoUI/Art/TreeIcons/Gamepad/gp_tutorial_idexIcon_combat.dds"
 local saved, scene, recap, rowPool, liveKeys, journalKeys, livePrompt
@@ -18,6 +23,9 @@ local JOURNAL_SORTS = {
 local journalEntryInstalled = false
 local deathIndex, pageIndex = 1, 1
 local ring, first, count = {}, 1, 0
+local zeroHits, zeroFirst, zeroCount, shieldSequence = {}, 1, 0, 0
+local lastZeroDropTime
+local shieldTrace, traceNext, traceCount = {}, 1, 0
 local lastDroppedTime
 local observedPlayers, siegeAbilities = {}, {}
 local pending
@@ -31,7 +39,8 @@ local filters = {
     {"Earth", "Earth"}, {"Drown", "Drowning"}, {"Generic", "Generic"},
     {"Unknown", "Unknown element"},
 }
-local defaults = {mode = "Both", captureWindow = "30 seconds", reopenRecap = true, sources = "One timeline", order = "Chronological", filters = {}, deaths = {}}
+local defaults = {mode = "Both", captureWindow = "30 seconds", eventLimit = "30 events", reopenRecap = true, debugShieldMatching = false,
+    sources = "One timeline", order = "Chronological", filters = {}, deaths = {}}
 for _, filter in ipairs(filters) do defaults.filters[filter[1]] = true end
 
 local results, elements = {}, {}
@@ -93,6 +102,9 @@ end
 
 local function ResetCapture()
     ring, first, count = {}, 1, 0
+    zeroHits, zeroFirst, zeroCount, shieldSequence = {}, 1, 0, 0
+    lastZeroDropTime = nil
+    shieldTrace, traceNext, traceCount = {}, 1, 0
     lastDroppedTime = nil
 end
 
@@ -100,10 +112,30 @@ local function TrimCapture(now)
     local cutoff = now - (CAPTURE_WINDOWS[saved.captureWindow] or 30000)
     while count > 0 and ring[first].time < cutoff do
         ring[first] = nil
-        first = first % CAPACITY + 1
+        first = first % capacity + 1
         count = count - 1
     end
+    while zeroCount > 0 and zeroHits[zeroFirst].time < cutoff do
+        zeroHits[zeroFirst] = nil
+        zeroFirst = zeroFirst % ZERO_HIT_LIMIT + 1
+        zeroCount = zeroCount - 1
+    end
     return cutoff
+end
+
+local function ApplyEventLimit(value)
+    local newCapacity = EVENT_LIMITS[value]
+    if not newCapacity or newCapacity == capacity then return end
+    TrimCapture(GetGameTimeMilliseconds())
+    local rebuilt = {}
+    local drop = math.max(0, count - newCapacity)
+    if drop > 0 then lastDroppedTime = ring[(first + drop - 2) % capacity + 1].time end
+    for offset = drop, count - 1 do
+        rebuilt[#rebuilt + 1] = ring[(first + offset - 1) % capacity + 1]
+    end
+    ring, first, count, capacity = rebuilt, 1, #rebuilt, newCapacity
+    saved.eventLimit = value
+    MarkSettingsDirty()
 end
 
 local function RememberPlayer(unitTag)
@@ -132,11 +164,79 @@ local function IsSiege(abilityId, ability)
     return siegeAbilities[abilityId]
 end
 
+local function IsAttack(kind)
+    return kind == "Direct" or kind == "DoT" or kind == "Blocked"
+end
+
+local function IsCritical(result)
+    return result == ACTION_RESULT_CRITICAL_DAMAGE or result == ACTION_RESULT_DOT_TICK_CRITICAL
+        or result == ACTION_RESULT_CRITICAL_HEAL or result == ACTION_RESULT_HOT_TICK_CRITICAL
+end
+
+local function AddShieldTrace(kind, ability, abilityId, source, value, maxValue)
+    if not saved.debugShieldMatching or saved.mode == "Off" or pending or IsUnitDead("player") then return end
+    local pvp = IsPvP()
+    if not CaptureEnabled(pvp) then return end
+    shieldSequence = shieldSequence + 1
+    local entry = shieldTrace[traceNext] or {}
+    entry.kind, entry.time, entry.pvp = kind, GetGameTimeMilliseconds(), pvp
+    entry.shieldSequence, entry.ability, entry.abilityId = shieldSequence, ability, abilityId
+    entry.source, entry.value, entry.maxValue = source, value, maxValue
+    shieldTrace[traceNext] = entry
+    traceNext = traceNext % TRACE_LIMIT + 1
+    traceCount = math.min(traceCount + 1, TRACE_LIMIT)
+end
+
+local function OnShieldVisual(event, unitTag, visual, _, attribute, _, value, maxValue)
+    if unitTag ~= "player" or visual ~= ATTRIBUTE_VISUAL_POWER_SHIELDING or attribute ~= ATTRIBUTE_HEALTH then return end
+    local kind = event == EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED and "Shield bar gained" or "Shield bar removed"
+    AddShieldTrace(kind, nil, nil, nil, value, maxValue)
+end
+
+local function OnShieldEffect(_, change, _, name, unitTag, _, _, _, _, _, _, abilityType, _, _, _, abilityId)
+    if unitTag ~= "player" or change ~= EFFECT_RESULT_GAINED then return end
+    name = CleanName(name)
+    -- Some proc effects use a generic ability type. Keep the English name as a fallback.
+    if abilityType == ABILITY_TYPE_DAMAGESHIELD or name == "Nibenay Bay Battlereeve" then
+        AddShieldTrace("Shield effect gained", name, abilityId)
+    elseif abilityType == ABILITY_TYPE_KNOCKBACK or abilityType == ABILITY_TYPE_AREATELEPORT then
+        AddShieldTrace("Movement-type effect", name, abilityId)
+    end
+end
+
+local function ConfigureShieldTrace(enabled)
+    if enabled then
+        EVENT_MANAGER:RegisterForEvent(TRACE_NAMESPACE, EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, OnShieldVisual)
+        EVENT_MANAGER:RegisterForEvent(TRACE_NAMESPACE, EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnShieldVisual)
+        EVENT_MANAGER:RegisterForEvent(TRACE_NAMESPACE, EVENT_EFFECT_CHANGED, OnShieldEffect)
+        EVENT_MANAGER:RegisterForEvent(TRACE_NAMESPACE, EVENT_PLAYER_TELEPORTED_LOCALLY, function()
+            if IsUnitInCombat("player") then AddShieldTrace("Local teleport notice") end
+        end)
+        for _, event in ipairs({EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, EVENT_EFFECT_CHANGED}) do
+            EVENT_MANAGER:AddFilterForEvent(TRACE_NAMESPACE, event, REGISTER_FILTER_UNIT_TAG, "player")
+        end
+    else
+        for _, event in ipairs({EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED,
+            EVENT_EFFECT_CHANGED, EVENT_PLAYER_TELEPORTED_LOCALLY}) do
+            EVENT_MANAGER:UnregisterForEvent(TRACE_NAMESPACE, event)
+        end
+    end
+end
+
 local function OnCombat(_, result, isError, ability, _, slot, source, sourceType,
     _, targetType, damage, _, damageType, _, sourceId, targetId, abilityId)
+    if result == ACTION_RESULT_KNOCKBACK then
+        if saved.debugShieldMatching and not isError and targetType == COMBAT_UNIT_TYPE_PLAYER then
+            AddShieldTrace("Knockback", ability, abilityId, CleanName(source))
+        end
+        return
+    end
     local kind = results[result]
+    local trackPair = saved.debugShieldMatching and (IsAttack(kind) or kind == "Shielded")
+        and sourceId and sourceId > 0 and targetId and targetId > 0
+    local fullyShieldedCandidate = trackPair and IsAttack(kind) and damage == 0
     if isError or not kind or targetType ~= COMBAT_UNIT_TYPE_PLAYER
-        or saved.mode == "Off" or pending or (damage <= 0 and kind ~= "Environment") then return end
+        or saved.mode == "Off" or pending or (damage <= 0 and kind ~= "Environment" and not fullyShieldedCandidate) then return end
     -- Fall and lethal terrain can be reported as damage from the player to itself.
     local ownSource = sourceType == COMBAT_UNIT_TYPE_PLAYER
         or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET
@@ -149,6 +249,21 @@ local function OnCombat(_, result, isError, ability, _, slot, source, sourceType
     source = CleanName(source)
     ability = ability or ""
     if ability == "" and abilityId and abilityId > 0 then ability = GetAbilityName(abilityId) end
+    if trackPair then shieldSequence = shieldSequence + 1 end
+    if fullyShieldedCandidate then
+        TrimCapture(now)
+        local position = (zeroFirst + zeroCount - 1) % ZERO_HIT_LIMIT + 1
+        local candidate = zeroHits[position] or {}
+        if zeroCount == ZERO_HIT_LIMIT then lastZeroDropTime = candidate.time end
+        candidate.time, candidate.pvp, candidate.sourceId, candidate.shieldTarget = now, pvp, sourceId, targetId
+        candidate.shieldSequence, candidate.ability, candidate.abilityId = shieldSequence, ability, abilityId
+        candidate.kind, candidate.element = kind, elements[damageType] or "Unknown"
+        candidate.critical = IsCritical(result)
+        zeroHits[position] = candidate
+        if zeroCount == ZERO_HIT_LIMIT then zeroFirst = zeroFirst % ZERO_HIT_LIMIT + 1
+        else zeroCount = zeroCount + 1 end
+        return
+    end
     if not ability or ability == "" then ability = kind == "Environment" and "Environment" or "Unknown ability" end
     local duel, opponent, opponentDisplay
     if pvp then duel, opponent, opponentDisplay = GetDuelInfo() end
@@ -161,21 +276,21 @@ local function OnCombat(_, result, isError, ability, _, slot, source, sourceType
     local physicalResist = GetPlayerStat(STAT_PHYSICAL_RESIST, STAT_BONUS_OPTION_APPLY_BONUS)
     local spellResist = GetPlayerStat(STAT_SPELL_RESIST, STAT_BONUS_OPTION_APPLY_BONUS)
     TrimCapture(now)
-    local position = (first + count - 1) % CAPACITY + 1
-    if count == CAPACITY then lastDroppedTime = ring[position].time end
+    local position = (first + count - 1) % capacity + 1
+    if count == capacity then lastDroppedTime = ring[position].time end
     ring[position] = {
         time = now, pvp = pvp, name = source, sourceId = sourceId, ability = ability,
         kind = kind, element = elements[damageType] or "Unknown", amount = damage,
         player = player, displayName = selfCast and CleanName(GetUnitDisplayName("player")) or nil,
         siege = pvp and (IsInAvAZone() or IsInImperialCity()) and IsSiege(abilityId, ability),
-        critical = result == ACTION_RESULT_CRITICAL_DAMAGE or result == ACTION_RESULT_DOT_TICK_CRITICAL
-            or result == ACTION_RESULT_CRITICAL_HEAL or result == ACTION_RESULT_HOT_TICK_CRITICAL,
+        critical = IsCritical(result),
+        shieldTarget = trackPair and targetId or nil, shieldSequence = trackPair and shieldSequence or nil,
         slot = slot, abilityId = abilityId,
         health = health, maxHealth = maxHealth, physicalResist = physicalResist, spellResist = spellResist,
         eligible = not ownSource,
     }
-    if count == CAPACITY then
-        first = first % CAPACITY + 1
+    if count == capacity then
+        first = first % capacity + 1
     else
         count = count + 1
     end
@@ -243,10 +358,35 @@ local function OnDeath()
         time = now, date = GetDateStringFromTimestamp(GetTimeStamp()), clock = GetTimeString(),
         zone = GetUnitZone("player"), character = CleanName(GetUnitName("player")), pvp = pvp, hits = {}, excluded = 0, full = lastDroppedTime ~= nil and lastDroppedTime >= cutoff,
     }
+    if saved.debugShieldMatching then
+        local coverageStart = math.max(cutoff, lastDroppedTime or cutoff, lastZeroDropTime or cutoff)
+        pending.shieldMatchCoverageAge = now - coverageStart
+        if traceCount > 0 then
+            pending.shieldTrace = {}
+            for offset = 0, traceCount - 1 do
+                local entry = shieldTrace[(traceNext - traceCount + offset - 1) % TRACE_LIMIT + 1]
+                if entry.pvp == pvp and entry.time >= cutoff then
+                    entry.age, entry.time, entry.pvp = now - entry.time, nil, nil
+                    pending.shieldTrace[#pending.shieldTrace + 1] = entry
+                end
+            end
+        end
+    end
     for offset = 0, count - 1 do
-        local hit = ring[(first + offset - 1) % CAPACITY + 1]
+        local hit = ring[(first + offset - 1) % capacity + 1]
         if hit.pvp == pvp then
             pending.hits[#pending.hits + 1] = hit
+        end
+    end
+    if saved.debugShieldMatching and zeroCount > 0 then
+        pending.zeroHits = {}
+        for offset = 0, zeroCount - 1 do
+            local candidate = zeroHits[(zeroFirst + offset - 1) % ZERO_HIT_LIMIT + 1]
+            if candidate.pvp == pvp then
+                candidate.age = now - candidate.time
+                candidate.time, candidate.pvp = nil, nil
+                pending.zeroHits[#pending.zeroHits + 1] = candidate
+            end
         end
     end
     ResetCapture()
@@ -272,11 +412,124 @@ local function SourceLabel(hit)
     return hit.unknownPlayer and "Unknown player" or "Unknown source"
 end
 
+-- Project records saved by the grouped-card test builds into the original view.
+local function ReadJournalHit(hit, death)
+    if hit.kind then return hit end
+    local kind = results[hit.result]
+    if not kind then return nil end
+    local sample = hit.statIndex and death.stats and death.stats[hit.statIndex]
+    local ability = hit.ability
+    if (not ability or ability == "") and hit.abilityId and hit.abilityId > 0 then
+        ability = GetAbilityName(hit.abilityId)
+    end
+    if not ability or ability == "" then ability = kind == "Environment" and "Environment" or "Unknown ability" end
+    return {
+        age = hit.age, kind = kind, element = elements[hit.damageType] or "Unknown",
+        amount = hit.amount, abilityId = hit.abilityId, ability = ability, slot = hit.slot,
+        name = (hit.sourceIndex and death.sourceNames and death.sourceNames[hit.sourceIndex]) or "",
+        sourceId = hit.sourceId, unknownPlayer = hit.unknownPlayer, siege = hit.siege,
+        critical = hit.result == ACTION_RESULT_CRITICAL_DAMAGE or hit.result == ACTION_RESULT_DOT_TICK_CRITICAL
+            or hit.result == ACTION_RESULT_CRITICAL_HEAL or hit.result == ACTION_RESULT_HOT_TICK_CRITICAL,
+        health = hit.health, maxHealth = sample and sample[1],
+        physicalResist = sample and sample[2], spellResist = sample and sample[3],
+    }
+end
+
+local function IsVisibleHit(hit)
+    return saved.filters[hit.kind] and (hit.kind == "Heal" or saved.filters[hit.element])
+end
+
+local function FindShieldPairs(death)
+    local attacks, shields, paired, hidden = {}, {}, {}, {}
+    for _, hit in ipairs(death.hits) do
+        if hit.shieldSequence then
+            if hit.kind == "Shielded" then shields[#shields + 1] = hit
+            elseif IsAttack(hit.kind) then attacks[#attacks + 1] = hit end
+        end
+    end
+    for _, hit in ipairs(death.zeroHits or {}) do attacks[#attacks + 1] = hit end
+
+    local candidates, candidateCounts = {}, {}
+    for _, shield in ipairs(shields) do
+        local choice, count = nil, 0
+        for _, attack in ipairs(attacks) do
+            if attack.sourceId == shield.sourceId and attack.shieldTarget == shield.shieldTarget
+                and math.abs(shield.age - attack.age) < SHIELD_MATCH_MS then
+                count = count + 1
+                choice = attack
+                candidateCounts[attack] = (candidateCounts[attack] or 0) + 1
+            end
+        end
+        if count == 1 and shield.age + SHIELD_MATCH_MS <= (death.shieldMatchCoverageAge or math.huge)
+            and choice.shieldSequence > shield.shieldSequence
+            and choice.age <= shield.age and choice.ability and choice.ability ~= ""
+            and choice.ability ~= "Unknown ability" then
+            candidates[shield] = choice
+        end
+    end
+
+    for shield, attack in pairs(candidates) do
+        if candidateCounts[attack] == 1 and IsVisibleHit(shield) then
+            if attack.amount == nil then
+                local display = {}
+                for key, value in pairs(shield) do display[key] = value end
+                display.ability, display.abilityId = attack.ability, attack.abilityId
+                display.shieldMatch = {kind = attack.kind, element = attack.element, critical = attack.critical}
+                paired[shield] = display
+            elseif IsVisibleHit(attack) then
+                local display = {}
+                for key, value in pairs(attack) do display[key] = value end
+                display.shieldMatch = {amount = shield.amount}
+                paired[attack], hidden[shield] = display, true
+            end
+        end
+    end
+    return paired, hidden
+end
+
+local function BuildShieldTrace(trace)
+    local candidates, displayed = {}, {}
+    for index, entry in ipairs(trace) do
+        if entry.kind == "Shield bar gained" or entry.kind == "Shield effect gained" then
+            for following = index + 1, #trace do
+                local other = trace[following]
+                -- The bar and effect callbacks can land a few milliseconds apart.
+                if entry.age - other.age > 5 or other.kind == "Shield bar removed" then break end
+                local bar, effect = entry, other
+                if entry.kind == "Shield effect gained" then bar, effect = other, entry end
+                if bar.kind == "Shield bar gained" and bar.value and bar.value > 0
+                    and effect.kind == "Shield effect gained" and effect.ability and effect.ability ~= "" then
+                    candidates[bar] = candidates[bar] == nil and effect or false
+                    candidates[effect] = candidates[effect] == nil and bar or false
+                end
+            end
+        end
+    end
+    for _, entry in ipairs(trace) do
+        local other = candidates[entry]
+        if not other or candidates[other] ~= entry then
+            displayed[#displayed + 1] = entry
+        elseif entry.kind == "Shield bar gained" then
+            displayed[#displayed + 1] = {
+                kind = entry.kind, ability = other.ability, value = entry.value,
+                age = entry.age, shieldSequence = entry.shieldSequence,
+            }
+        end
+    end
+    return displayed
+end
+
 local function BuildRows(death, sourceMode, order)
     local rows, sources, sourceKeys = {}, {}, {}
+    local paired, hidden
+    if saved.debugShieldMatching then paired, hidden = FindShieldPairs(death) end
     if sourceMode ~= "By attacker" then sources[1] = {} end
-    for _, hit in ipairs(death.hits) do
-        if saved.filters[hit.kind] and (hit.kind == "Heal" or saved.filters[hit.element]) then
+    for _, record in ipairs(death.hits) do
+        local hit
+        if not hidden or not hidden[record] then
+            hit = (paired and paired[record]) or ReadJournalHit(record, death)
+        end
+        if hit and IsVisibleHit(hit) then
             local key = hit.displayName or hit.name
             if key == "" then key = hit.sourceId and hit.sourceId > 0 and hit.sourceId or SourceLabel(hit) end
             local group = sources[1]
@@ -304,6 +557,25 @@ local function BuildRows(death, sourceMode, order)
             end
         else
             for _, hit in ipairs(group) do rows[#rows + 1] = hit end
+        end
+    end
+    if saved.debugShieldMatching and death.shieldTrace and #death.shieldTrace > 0 then
+        local trace = BuildShieldTrace(death.shieldTrace)
+        if sourceMode == "By attacker" or order == "By skill" then
+            rows[#rows + 1] = {heading = "Shield trace"}
+            for _, entry in ipairs(trace) do rows[#rows + 1] = {trace = entry} end
+        else
+            local merged, index = {}, 1
+            for _, hit in ipairs(rows) do
+                while trace[index] and (trace[index].age > hit.age
+                    or (trace[index].age == hit.age and trace[index].shieldSequence < (hit.shieldSequence or math.huge))) do
+                    merged[#merged + 1] = {trace = trace[index]}
+                    index = index + 1
+                end
+                merged[#merged + 1] = hit
+            end
+            for remaining = index, #trace do merged[#merged + 1] = {trace = trace[remaining]} end
+            rows = merged
         end
     end
     return rows
@@ -392,6 +664,31 @@ local function FormatHitAmount(hit)
     return prefix .. zo_strformat(SI_NUMBER_FORMAT, hit.amount)
 end
 
+local function FormatShieldTrace(entry)
+    local title = entry.kind
+    local details = entry.ability
+    if (not details or details == "") and entry.abilityId and entry.abilityId > 0 then
+        details = GetAbilityName(entry.abilityId)
+    end
+    if entry.kind == "Shield bar gained" and details and details ~= "" and entry.value then
+        return "|cA6DEFF" .. details .. " · " .. zo_strformat(SI_NUMBER_FORMAT, entry.value) .. " shield gained|r"
+    end
+    if details and details ~= "" then title = title .. " · " .. details end
+    if entry.source and entry.source ~= "" then title = title .. " · " .. entry.source end
+    if entry.value ~= nil then
+        title = title .. " · " .. zo_strformat(SI_NUMBER_FORMAT, entry.value)
+        if entry.kind == "Shield bar removed" then
+            title = title .. " remaining"
+            if entry.maxValue and entry.maxValue > 0 then
+                title = title .. " of " .. zo_strformat(SI_NUMBER_FORMAT, entry.maxValue)
+            end
+        elseif entry.maxValue and entry.maxValue ~= entry.value then
+            title = title .. " / " .. zo_strformat(SI_NUMBER_FORMAT, entry.maxValue)
+        end
+    end
+    return "|cA6DEFF" .. title .. "|r"
+end
+
 local renderGeneration = 0
 local function Refresh()
     if not view then return end
@@ -433,22 +730,34 @@ local function Refresh()
         row:SetHidden(false)
         local card = row.lastRitesCard
         local heading = hit.heading ~= nil
-        local snapshot = heading and "" or FormatHitSnapshot(hit)
+        local trace = hit.trace
+        local snapshot = (heading or trace) and "" or FormatHitSnapshot(hit)
         row:SetHeight(heading and 42 or (snapshot == "" and 96 or 124))
-        card.source:SetText(heading and hit.heading or SourceLabel(hit))
+        card.source:SetText(heading and hit.heading or trace and "Shield trace" or SourceLabel(hit))
         card.time:SetHidden(heading)
-        card.amount:SetHidden(heading)
+        card.amount:SetHidden(heading or trace ~= nil)
         card.skill:SetHidden(heading)
-        card.icon:SetHidden(heading)
+        card.icon:SetHidden(heading or trace ~= nil)
         card.snapshot:SetHidden(snapshot == "")
         card.snapshot:SetText(snapshot)
-        if not heading then
+        if trace then
+            card.time:SetText(string.format("-%.3fs", trace.age / 1000))
+            card.skill:SetText(FormatShieldTrace(trace))
+        elseif not heading then
             local texture = hit.abilityId and hit.abilityId > 0 and GetAbilityIcon(hit.abilityId)
             card.icon:SetTexture(texture and texture ~= "" and texture or FALLBACK_ICON)
             card.time:SetText(string.format("-%.3fs", hit.age / 1000))
-            local category = hit.kind == "Heal" and "Heal" or (hit.kind .. " / " .. hit.element)
-            card.skill:SetText(string.format("%s |cCACDD0(%s%s)|r",
-                string.upper(hit.ability), hit.critical and "Critical " or "", category))
+            local match = hit.shieldMatch
+            local outcome = match and match.kind and match or hit
+            local category = outcome.kind == "Heal" and "Heal" or (outcome.kind .. " / " .. outcome.element)
+            local skill = string.format("%s |cCACDD0(%s%s)|r",
+                string.upper(hit.ability), outcome.critical and "Critical " or "", category)
+            if match then
+                local shieldText = match.amount and (zo_strformat(SI_NUMBER_FORMAT, match.amount) .. " SHLD")
+                    or "Fully shielded"
+                skill = skill .. "\n|cA6DEFF" .. shieldText .. " (debug match)|r"
+            end
+            card.skill:SetText(skill)
             card.amount:SetText(FormatHitAmount(hit) .. " " .. RecapAmountLabel(hit.kind))
             local red, green, blue = RecapAmountColor(hit.kind)
             card.amount:SetColor(red, green, blue, 1)
@@ -749,11 +1058,13 @@ local function RegisterSettings()
         end,
     })
     Dropdown("Recap time window", "captureWindow",
-        {"5 seconds", "10 seconds", "15 seconds", "20 seconds", "30 seconds"}, function(value)
+        {"5 seconds", "10 seconds", "15 seconds", "20 seconds", "30 seconds", "60 seconds", "90 seconds", "120 seconds"}, function(value)
             saved.captureWindow = value
             TrimCapture(GetGameTimeMilliseconds())
             MarkSettingsDirty()
         end)
+    Dropdown("Maximum combat events", "eventLimit",
+        {"30 events", "60 events", "90 events", "120 events"}, ApplyEventLimit)
     Dropdown("Group incoming damage", "sources", {"One timeline", "By attacker"}, function(value) saved.sources = value end)
     Dropdown("Order within each list", "order", {"Chronological", "By skill"}, function(value) saved.order = value end)
     panel:AddSetting({type = library.ST_SECTION, subMenu = false, label = "Damage filters"})
@@ -766,6 +1077,20 @@ local function RegisterSettings()
         })
     end
     panel:AddSetting({type = library.ST_LABEL, label = "Inspired by AlternateDeathRecap by Shienar"})
+    panel:AddSetting({type = library.ST_SECTION, subMenu = false, label = "Debug"})
+    panel:AddSetting({
+        type = library.ST_CHECKBOX, label = "Test shield hit matching",
+        tooltip = "Experimental. Pairs shield entries with nearby attacks and records shield and movement notices for investigation. Changing this setting restarts live capture. No chat output.",
+        default = defaults.debugShieldMatching,
+        getFunction = function() return saved.debugShieldMatching end,
+        setFunction = function(value)
+            if saved.debugShieldMatching == value then return end
+            saved.debugShieldMatching = value
+            ResetCapture()
+            ConfigureShieldTrace(value)
+            MarkSettingsDirty()
+        end,
+    })
     panel:AddSetting({
         type = library.ST_SECTION, subMenu = false,
         label = "|cFFD700Built on tea, toast and ADHD - tested live on PS5.|r\n|cB427D3Su|c546D6Aga|c889764Co|cDA34CDma|r",
@@ -780,10 +1105,14 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addonName)
     if addonName ~= NAME then return end
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ADD_ON_LOADED)
     saved = ZO_SavedVars:NewAccountWide("LastRites_SV", 1, nil, defaults)
+    if not EVENT_LIMITS[saved.eventLimit] then saved.eventLimit = defaults.eventLimit end
+    if not CAPTURE_WINDOWS[saved.captureWindow] then saved.captureWindow = defaults.captureWindow end
+    capacity = EVENT_LIMITS[saved.eventLimit]
     RegisterSettings()
     SLASH_COMMANDS["/lastrites"] = ReviewLatest
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_COMBAT_EVENT, OnCombat)
     EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    if saved.debugShieldMatching then ConfigureShieldTrace(true) end
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEAD, OnDeath)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ALIVE, function()
         FinishDeath()

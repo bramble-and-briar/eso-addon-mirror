@@ -15,7 +15,6 @@
 --                                       upkeep shed since the last whole read (they had run out: the next
 --                                       whole read counts them as there before and lapsed)
 --   Traders.Counted(trader, listings, items, sellers)   adds to the three counts (a negative number takes away)
---   Traders.Seen(trader, now)           notes a read of any kind
 --   Traders.AddShed(trader, count)      adds to the shed count
 --   Traders.Whole(proof, trader, now) -> true or false
 --                                       notes a whole read: its time, the shed count back to 0, the partial reads
@@ -33,6 +32,8 @@
 --                                       keeps a partial read: when, the time since which every listing put up
 --                                       was shown (0: nothing certain), how many it showed. The newest 20
 --   Traders.Partials(trader) -> n ; Traders.Partial(trader, i) -> at, since, shown      1 is the newest
+--   Traders.DropPartial(trader, at)     lets the newest partial read go where it is the one kept at `at` (a read
+--                                       taken up again: its two goes are one read)
 --   Traders.Sighted(trader, item, at, lowest)
 --                                       keeps a search's sighting of an item: when, and the lowest price for one.
 --                                       One for each item, the newest 100
@@ -156,10 +157,6 @@ function Traders.Counted(trader, listings, items, sellers)
   record.n, record.ni, record.ns = record.n + listings, record.ni + items, record.ns + sellers
 end
 
-function Traders.Seen(trader, now)
-  traders[trader].read = now
-end
-
 function Traders.AddShed(trader, count)
   local record = traders[trader]
   record.shed = record.shed + count
@@ -218,6 +215,14 @@ function Traders.Line(trader, i)
   local at = #text - i * LINE + 1
   return EPOCH + Get4(text, at) * 60, Get2(text, at + 4), Get2(text, at + 6), Get2(text, at + 8), Get2(text, at + 10),
     Get2(text, at + 12), Get2(text, at + 14), Get1(text, at + 16), Get2(text, at + 17)
+end
+
+function Traders.DropPartial(trader, at)
+  local record = traders[trader]
+  local text = record.partial
+  if #text >= PARTIAL and Get4(text, #text - PARTIAL + 1) == Saved.Minutes(at) then
+    record.partial = sub(text, 1, #text - PARTIAL)
+  end
 end
 
 function Traders.AddPartial(trader, at, since, shown)

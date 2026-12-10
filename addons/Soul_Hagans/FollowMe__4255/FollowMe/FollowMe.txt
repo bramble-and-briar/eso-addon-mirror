@@ -1,11 +1,12 @@
 ## Title: |c00FF00Follow|rMe
-## APIVersion: 101050
+## APIVersion: 101051 101052
 ## Author: |cff6401Soul_Hagans|r
-## Version: 2.0.1
-## AddOnVersion: 20001
+## Version: 2.1.0
+## AddOnVersion: 20100
 ## SavedVariables: FollowMe_SavedSettings
 ## DependsOn: LibAddonMenu-2.0>=43
 
-FollowMeLocalization.lua
+lang/en.lua
+lang/$(language).lua
 FollowMe.lua
 Bindings.xml

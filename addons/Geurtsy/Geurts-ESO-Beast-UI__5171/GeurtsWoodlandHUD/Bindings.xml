@@ -1,25 +1,25 @@
 <Bindings>
     <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
         <Category name="Geurts ESO Beast UI">
-            <Action name="GEURTS_WOODLAND_SETTINGS"><Down>GeurtsWoodlandHUD.RunHotkey("SETTINGS")</Down></Action>
-            <Action name="GEURTS_WOODLAND_TOGGLE_MODE"><Down>GeurtsWoodlandHUD.RunHotkey("TOGGLE_MODE")</Down></Action>
+            <Action name="GEURTS_WOODLAND_SETTINGS"><Down>GeurtsESOBeast.hud.RunHotkey("SETTINGS")</Down></Action>
+            <Action name="GEURTS_WOODLAND_TOGGLE_MODE"><Down>GeurtsESOBeast.hud.RunHotkey("TOGGLE_MODE")</Down></Action>
             <Action name="GEURTS_WOODLAND_FREELOOK_FOV">
-                <Down>GeurtsWoodlandHUD.RunHotkey("FREELOOK_FOV", true)</Down>
-                <Up>GeurtsWoodlandHUD.RunHotkey("FREELOOK_FOV", false)</Up>
+                <Down>GeurtsESOBeast.hud.RunHotkey("FREELOOK_FOV", true)</Down>
+                <Up>GeurtsESOBeast.hud.RunHotkey("FREELOOK_FOV", false)</Up>
             </Action>
-            <Action name="GEURTS_WOODLAND_LOCK_LAYOUT"><Down>GeurtsWoodlandHUD.RunHotkey("LOCK_LAYOUT")</Down></Action>
-            <Action name="GEURTS_WOODLAND_LOOT_LOG"><Down>GeurtsWoodlandHUD.RunHotkey("LOOT_LOG")</Down></Action>
-            <Action name="GEURTS_WOODLAND_QUEST_TRACKER"><Down>GeurtsWoodlandHUD.RunHotkey("QUEST_TRACKER")</Down></Action>
-            <Action name="GEURTS_WOODLAND_UPKEEP"><Down>GeurtsWoodlandHUD.RunHotkey("UPKEEP")</Down></Action>
-            <Action name="GEURTS_WOODLAND_MINIMAP"><Down>GeurtsWoodlandHUD.RunHotkey("MINIMAP")</Down></Action>
-            <Action name="GEURTS_WOODLAND_QUICKSLOT_1"><Down>GeurtsWoodlandHUD.SelectQuickslot(1)</Down></Action>
-            <Action name="GEURTS_WOODLAND_QUICKSLOT_2"><Down>GeurtsWoodlandHUD.SelectQuickslot(2)</Down></Action>
-            <Action name="GEURTS_WOODLAND_QUICKSLOT_3"><Down>GeurtsWoodlandHUD.SelectQuickslot(3)</Down></Action>
-            <Action name="GEURTS_WOODLAND_QUICKSLOT_4"><Down>GeurtsWoodlandHUD.SelectQuickslot(4)</Down></Action>
-            <Action name="GEURTS_WOODLAND_QUICKSLOT_5"><Down>GeurtsWoodlandHUD.SelectQuickslot(5)</Down></Action>
-            <Action name="GEURTS_WOODLAND_QUICKSLOT_6"><Down>GeurtsWoodlandHUD.SelectQuickslot(6)</Down></Action>
-            <Action name="GEURTS_WOODLAND_QUICKSLOT_7"><Down>GeurtsWoodlandHUD.SelectQuickslot(7)</Down></Action>
-            <Action name="GEURTS_WOODLAND_QUICKSLOT_8"><Down>GeurtsWoodlandHUD.SelectQuickslot(8)</Down></Action>
+            <Action name="GEURTS_WOODLAND_LOCK_LAYOUT"><Down>GeurtsESOBeast.hud.RunHotkey("LOCK_LAYOUT")</Down></Action>
+            <Action name="GEURTS_WOODLAND_LOOT_LOG"><Down>GeurtsESOBeast.hud.RunHotkey("LOOT_LOG")</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUEST_TRACKER"><Down>GeurtsESOBeast.hud.RunHotkey("QUEST_TRACKER")</Down></Action>
+            <Action name="GEURTS_WOODLAND_UPKEEP"><Down>GeurtsESOBeast.hud.RunHotkey("UPKEEP")</Down></Action>
+            <Action name="GEURTS_WOODLAND_MINIMAP"><Down>GeurtsESOBeast.hud.RunHotkey("MINIMAP")</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_1"><Down>GeurtsESOBeast.hud.SelectQuickslot(1)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_2"><Down>GeurtsESOBeast.hud.SelectQuickslot(2)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_3"><Down>GeurtsESOBeast.hud.SelectQuickslot(3)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_4"><Down>GeurtsESOBeast.hud.SelectQuickslot(4)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_5"><Down>GeurtsESOBeast.hud.SelectQuickslot(5)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_6"><Down>GeurtsESOBeast.hud.SelectQuickslot(6)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_7"><Down>GeurtsESOBeast.hud.SelectQuickslot(7)</Down></Action>
+            <Action name="GEURTS_WOODLAND_QUICKSLOT_8"><Down>GeurtsESOBeast.hud.SelectQuickslot(8)</Down></Action>
         </Category>
     </Layer>
 </Bindings>

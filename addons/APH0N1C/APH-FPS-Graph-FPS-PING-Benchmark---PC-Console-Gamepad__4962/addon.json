@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/APH0N1C/APH-FPS-Graph-FPS-PING-Benchmark---PC-Console-Gamepad__4962",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "APH0N1C",
+  "canonical_id": "esoui:4962",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:4962",
+  "deleted": false,
+  "directories": [
+    "APH-FPSGraph"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl4962/",
+  "fingerprint": "5f2873400c50113b2773607e36845167fa381d5a5246f6a426fd67d96a7685cd",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw18042.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "4962",
+  "source_url": "https://www.esoui.com/downloads/info4962-APHFPSGraphFPSPINGBenchmark-PCConsoleGamepad.html",
+  "stats": {
+    "downloads": 119,
+    "favorites": 1,
+    "monthly_downloads": 62
+  },
+  "title": "APH FPS Graph (FPS & PING Benchmark - PC, Console, Gamepad)",
+  "updated_at": 1796753334000,
+  "version": "2026.12.09.01.04"
+}

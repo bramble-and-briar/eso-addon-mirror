@@ -41,7 +41,7 @@
         <TopLevelControl name="KPUI_GamepadTooltipTopLevel" tier="MEDIUM">
             <AnchorFill/>
             <OnInitialized>
-                KPUI_GamepadTooltip_OnInitialized(self, KPUI_GamepadDialogTooltipTopLevel)
+                KelaPadUI.GamepadTooltipOnInitialized(self, KPUI_GamepadDialogTooltipTopLevel)
             </OnInitialized>
             <Controls>
                 

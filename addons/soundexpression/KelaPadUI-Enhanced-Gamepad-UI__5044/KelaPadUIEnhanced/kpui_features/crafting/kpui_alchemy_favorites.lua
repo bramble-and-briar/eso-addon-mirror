@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- Alchemy favorites: the alchemy creation screen's side of the shared favorites
 -- (kpui_craft_favorite_list.lua). A mix is a solvent and two or three reagents.
 local Favorites = KelaPadUI.CraftFavorites

@@ -1,14 +1,13 @@
-local hud = GeurtsWoodlandHUD
-local trace = GeurtsESOBeastLog.For("HUD", "QuestTravel")
+local hud = GeurtsESOBeast.hud
+local trace = GeurtsESOBeast.log.For("HUD", "QuestTravel")
 hud.questTravel = {}
--- Older separately installed Minimap releases still read this export.
-GeurtsWoodlandQuestTravel = hud.questTravel
 local travel = hud.questTravel
 
 local LOOKUP_TIMEOUT_MS, LOOKUP_INTERVAL_MS = 3000, 100
 local NAME = "GeurtsWoodlandQuestTravel"
 local PICKER_DIALOG = "GEURTS_WOODLAND_WAYSHRINE_QUESTS"
 local pending, shrineSession, preferredQuestId
+local isHudActive
 
 local function Alert(message)
     ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, message)
@@ -28,7 +27,7 @@ end
 
 local function ReadObjectivePoint(questIndex)
     local breadcrumbs = WORLD_MAP_QUEST_BREADCRUMBS
-    local steps = breadcrumbs and breadcrumbs:GetSteps(questIndex)
+    local steps = breadcrumbs:GetSteps(questIndex)
     local bestStep, bestCondition, x, y
     for stepIndex, conditions in pairs(steps or {}) do
         for conditionIndex, point in pairs(conditions) do
@@ -100,33 +99,48 @@ local function ActiveWayshrine()
     if GetInteractionType() == INTERACTION_FAST_TRAVEL then return ZO_Map_GetFastTravelNode() end
 end
 
+local function IsWorldReady()
+    return isHudActive and isHudActive() and IsPlayerActivated() and not SCENE_MANAGER.isLoadingScreenShown
+end
+
 local function CanTravel()
-    return IsPlayerActivated() and not IsUnitDead("player") and not IsUnitInCombat("player")
+    return IsWorldReady() and not IsUnitDead("player") and not IsUnitInCombat("player")
         and (ActiveWayshrine() or (not IsInCampaign() and CanLeaveCurrentLocationViaTeleport()))
 end
 
+local function DialogBlockReason()
+    if ZO_Dialogs_IsShowingDialog() then return "dialog-showing" end
+    if ZO_Dialogs_IsDialogQueuePaused() then return "dialog-queue-paused" end
+end
+
 local function ConfirmTravel(node, name, questName, origin, session)
-    trace.Event("confirm-travel", "wayshrine", session ~= nil)
-    if not CanTravel() or (origin and ActiveWayshrine() ~= origin) then
+    trace.Event("confirm-travel", "node", node, "origin", origin or 0, "wayshrine", origin ~= nil,
+        "picker", session ~= nil)
+    local blocked = session and shrineSession ~= session and "picker-session-ended" or DialogBlockReason()
+    if blocked then
+        trace.Event("travel-confirmation-blocked", "reason", blocked, "node", node)
+        return
+    end
+    local allowed = CanTravel()
+    if not allowed or (origin and ActiveWayshrine() ~= origin) then
+        trace.Event("travel-confirmation-blocked", "reason", allowed and "origin-changed" or "travel-unavailable")
         Alert("You cannot travel to a wayshrine right now.")
         return
     end
     if origin == node then
+        trace.Event("travel-confirmation-blocked", "reason", "already-at-wayshrine", "node", node)
         ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, "You are already at the closest wayshrine.")
         return
     end
-    if not origin then
-        local cooldown = GetRecallCooldown()
-        if cooldown > 0 then
-            Alert(zo_strformat(SI_FAST_TRAVEL_RECALL_COOLDOWN, name,
-                ZO_FormatTimeMilliseconds(cooldown, TIME_FORMAT_STYLE_DESCRIPTIVE, TIME_FORMAT_PRECISION_SECONDS)))
-            return
-        end
-    end
     local dialogName = origin and "FAST_TRAVEL_CONFIRM" or "RECALL_CONFIRM"
-    ZO_Dialogs_ShowPlatformDialog(dialogName,
-        {nodeIndex = node, geurtsQuestName = questName, geurtsShrineSession = session}, {mainTextParams = {name}})
-    return ZO_Dialogs_FindDialog(dialogName) ~= nil
+    local data = {nodeIndex = node, geurtsQuestName = questName, geurtsShrineSession = session}
+    local surcharge = not origin and GetRecallCooldown() or 0
+    ZO_Dialogs_ShowPlatformDialog(dialogName, data, {mainTextParams = {name}})
+    local dialog = ZO_Dialogs_FindDialog(dialogName)
+    local displayed = dialog ~= nil and dialog.data == data
+    trace.Event("travel-confirmation-requested", "dialog", dialogName, "node", node, "surcharge-ms", surcharge,
+        "displayed", displayed)
+    return displayed
 end
 
 local function FindWorldMapWaypointWayshrine(mapId, x, y)
@@ -154,62 +168,43 @@ local function FindWorldMapWaypointWayshrine(mapId, x, y)
     return closest, name
 end
 
-function travel.OpenWaypoint(point)
-    if ZO_Dialogs_IsShowingDialog() then return end
-    if not CanTravel() or not WORLD_MAP_MANAGER:IsMapChangingAllowed() then
-        Alert("You cannot travel to a wayshrine right now.")
-        return
+local function SelectMapFloor(mapId, floor)
+    if GetCurrentMapId() ~= mapId then
+        if SetMapToMapId(mapId) == SET_MAP_RESULT_FAILED or GetCurrentMapId() ~= mapId then return false end
     end
-    local previousMap, previousFloor = GetCurrentMapId(), GetMapFloorInfo()
-    local mapId, x, y
-    if point then SetMapToMapId(point.mapId) end
-    -- A waypoint set before a UI reload may only be visible on an enclosing map.
-    for _ = 1, 4 do
-        local waypointX, waypointY = GetMapPlayerWaypoint()
-        if IsMapPoint(waypointX, waypointY) and (waypointX ~= 0 or waypointY ~= 0) then
-            mapId, x, y = GetCurrentMapId(), waypointX, waypointY
-            break
-        end
-        if GetMapType() == MAPTYPE_WORLD or MapZoomOut() ~= SET_MAP_RESULT_MAP_CHANGED then break end
+    if floor and floor > 0 and GetMapFloorInfo() ~= floor then
+        SetMapFloor(floor)
+        return GetMapFloorInfo() == floor
     end
-    local node, name
-    if mapId then
-        if GetMapType() == MAPTYPE_WORLD then
-            node, name = FindWorldMapWaypointWayshrine(mapId, x, y)
-        else
-            node, name = FindNearestWayshrine(mapId, x, y)
-        end
-    end
-    if GetCurrentMapId() ~= previousMap and SetMapToMapId(previousMap) == SET_MAP_RESULT_FAILED then
-        CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged")
-        return
-    end
-    if previousFloor and previousFloor > 0 and GetMapFloorInfo() ~= previousFloor then SetMapFloor(previousFloor) end
-    if node then
-        ConfirmTravel(node, name, nil, ActiveWayshrine())
-    elseif mapId then
-        Alert("No unlocked wayshrine was found near that waypoint.")
-    else
-        Alert("Set a map waypoint first.")
-    end
+    return true
+end
+
+local function HasLookupMap(request)
+    return GetCurrentMapId() == request.mapId and GetMapFloorInfo() == request.floor
+        and GetMapTileTexture(1) == request.tileKey
 end
 
 local function ClearLookup()
     local request = pending
     pending = nil
-    if not request then return end
+    if not request then return true end
     if request.timer then zo_removeCallLater(request.timer) end
-    if not request.origin then return end
+    if not request.origin then return true end
     if request.task then CancelRequestJournalQuestConditionAssistance(request.task) end
-    if not IsPlayerActivated() or SCENE_MANAGER.isLoadingScreenShown then return end
-    if request.mapId ~= GetCurrentMapId() then return end
-    if request.mapId ~= request.previousMap and SetMapToMapId(request.previousMap) == SET_MAP_RESULT_FAILED then
+    if not IsWorldReady() then
+        trace.Event("wayshrine-map-restore-skipped", "reason", "world-transition", "map", request.mapId)
+        return false
+    end
+    if not HasLookupMap(request) then
+        trace.Event("wayshrine-map-restore-skipped", "reason", "map-changed", "map", request.mapId, "floor", request.floor or 0)
+        return false
+    end
+    if not SelectMapFloor(request.previousMap, request.previousFloor) then
+        trace.Event("wayshrine-map-restore-skipped", "reason", "map-restore-failed", "map", request.previousMap, "floor", request.previousFloor or 0)
         CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged")
-        return
+        return false
     end
-    if request.previousFloor and request.previousFloor > 0 and GetMapFloorInfo() ~= request.previousFloor then
-        SetMapFloor(request.previousFloor)
-    end
+    return true
 end
 
 local function ScheduleLookup(request, resolve, delay)
@@ -221,10 +216,20 @@ end
 
 local function ResolveDestination(request)
     if pending ~= request then return end
+    if not IsWorldReady() then
+        trace.Event("recall-lookup-canceled", "reason", "world-transition")
+        ClearLookup()
+        return
+    end
+    if not HasLookupMap(request) then
+        trace.Event("recall-lookup-canceled", "reason", "map-changed", "map", request.mapId, "floor", request.floor or 0)
+        ClearLookup()
+        return
+    end
     local ping = ZO_WorldMap_GetQuestPingData()
     local mapShowing = ZO_WorldMap_IsWorldMapShowing()
-    if not IsPlayerActivated() or not IsValidQuestIndex(request.index) or GetJournalQuestId(request.index) ~= request.id
-        or GetCurrentMapId() ~= request.mapId or not ping or ping.questIndex ~= request.index
+    if not IsValidQuestIndex(request.index) or GetJournalQuestId(request.index) ~= request.id
+        or not ping or ping.questIndex ~= request.index
         or (request.sawMap and not mapShowing) or ZO_Dialogs_IsShowingDialog() then
         ClearLookup()
         return
@@ -232,7 +237,7 @@ local function ResolveDestination(request)
     request.sawMap = mapShowing
     local expired = GetFrameTimeMilliseconds() >= request.deadline
     local breadcrumbs = WORLD_MAP_QUEST_BREADCRUMBS
-    if not expired and (not mapShowing or (breadcrumbs and breadcrumbs:DoesQuestHavePendingTasks(request.index))) then
+    if not expired and (not mapShowing or breadcrumbs:DoesQuestHavePendingTasks(request.index)) then
         ScheduleLookup(request, ResolveDestination, LOOKUP_INTERVAL_MS)
         return
     end
@@ -259,6 +264,7 @@ local function OpenRecall(questIndex, questId)
     if not ping or ping.questIndex ~= questIndex then return end
     local request = {
         index = questIndex, id = questId, mapId = GetCurrentMapId(),
+        floor = GetMapFloorInfo(), tileKey = GetMapTileTexture(1),
         deadline = GetFrameTimeMilliseconds() + LOOKUP_TIMEOUT_MS,
     }
     pending = request
@@ -288,8 +294,13 @@ function travel.IsLookingUpShrineQuest()
 end
 
 local function ShowPicker(session)
-    if not travel.IsPickerEnabled() or shrineSession ~= session or ActiveWayshrine() ~= session.origin
-        or not CanTravel() or ZO_Dialogs_IsShowingDialog() then return end
+    if not travel.IsPickerEnabled() or shrineSession ~= session or not CanTravel()
+        or ActiveWayshrine() ~= session.origin then return end
+    local blocked = DialogBlockReason()
+    if blocked then
+        trace.Event("wayshrine-picker-blocked", "reason", blocked, "origin", session.origin)
+        return
+    end
     session.mode = "picker"
     return ZO_Dialogs_ShowDialog(PICKER_DIALOG, session) ~= nil
 end
@@ -297,10 +308,84 @@ end
 local function CloseShrineSession(endInteraction)
     local session = shrineSession
     shrineSession = nil
-    ClearLookup()
-    if not session then return end
+    local restored = ClearLookup()
+    if not session then return restored end
     ZO_Dialogs_ReleaseDialog(PICKER_DIALOG)
-    if endInteraction and ActiveWayshrine() == session.origin then EndInteraction(INTERACTION_FAST_TRAVEL) end
+    if endInteraction and IsWorldReady() and ActiveWayshrine() == session.origin then
+        EndInteraction(INTERACTION_FAST_TRAVEL)
+    end
+    return restored
+end
+
+local function ReleasePickerForAction(session, action)
+    if not session or shrineSession ~= session then return false end
+    if not ZO_Dialogs_ReleaseDialogOnButtonPress(PICKER_DIALOG) then return false end
+    -- ESO may show a queued dialog or run another callback while releasing the picker.
+    if shrineSession ~= session then return false end
+    local blocked = not IsWorldReady() and "world-transition"
+        or ActiveWayshrine() ~= session.origin and "origin-changed"
+        or DialogBlockReason()
+    if blocked then
+        trace.Event("wayshrine-picker-action-blocked", "action", action, "reason", blocked, "origin", session.origin)
+        CloseShrineSession(true)
+        return false
+    end
+    session.mode = action
+    return true
+end
+
+function travel.OpenWaypoint(point)
+    if ZO_Dialogs_IsShowingDialog() then return end
+    if not CanTravel() or not WORLD_MAP_MANAGER:IsMapChangingAllowed() then
+        Alert("You cannot travel to a wayshrine right now.")
+        return
+    end
+    if pending or shrineSession then
+        trace.Event("waypoint-lookup-replaced-quest", "pending-lookup", pending ~= nil, "picker-session", shrineSession ~= nil)
+        if not CloseShrineSession(false) then return end
+    end
+    local previousMap, previousFloor = GetCurrentMapId(), GetMapFloorInfo()
+    local selected = not point or (SelectMapFloor(point.mapId, point.floor)
+        and (not point.tileKey or GetMapTileTexture(1) == point.tileKey))
+    local mapId, x, y
+    if selected then
+        -- A waypoint set before a UI reload may only be visible on an enclosing map.
+        for _ = 1, 4 do
+            local waypointX, waypointY = GetMapPlayerWaypoint()
+            if IsMapPoint(waypointX, waypointY) and (waypointX ~= 0 or waypointY ~= 0) then
+                mapId, x, y = GetCurrentMapId(), waypointX, waypointY
+                break
+            end
+            if GetMapType() == MAPTYPE_WORLD or MapZoomOut() ~= SET_MAP_RESULT_MAP_CHANGED then break end
+        end
+    end
+    local node, name, lookupFloor
+    if mapId then
+        lookupFloor = GetMapFloorInfo()
+        if GetMapType() == MAPTYPE_WORLD then
+            node, name = FindWorldMapWaypointWayshrine(mapId, x, y)
+        else
+            node, name = FindNearestWayshrine(mapId, x, y)
+        end
+    end
+    if not SelectMapFloor(previousMap, previousFloor) then
+        trace.Event("waypoint-lookup-blocked", "reason", "map-restore-failed", "map", previousMap, "floor", previousFloor or 0)
+        CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged")
+        return
+    end
+    if not selected then
+        trace.Event("waypoint-lookup-blocked", "reason", "waypoint-map-unavailable", "map", point.mapId, "floor", point.floor or 0)
+        Alert("ESO could not open the waypoint's map or floor.")
+        return
+    end
+    trace.Event("waypoint-lookup", "map", mapId or 0, "floor", lookupFloor or 0, "node", node or 0)
+    if node then
+        ConfirmTravel(node, name, nil, ActiveWayshrine())
+    elseif mapId then
+        Alert("No unlocked wayshrine was found near that waypoint.")
+    else
+        Alert("Set a map waypoint first.")
+    end
 end
 
 local function ReturnToPicker(session)
@@ -309,16 +394,29 @@ end
 
 local function FinishShrineLookup(request, x, y)
     if pending ~= request then return end
+    if not IsWorldReady() then
+        trace.Event("wayshrine-lookup-canceled", "reason", "world-transition")
+        CloseShrineSession(false)
+        return
+    end
+    if not HasLookupMap(request) then
+        trace.Event("wayshrine-lookup-canceled", "reason", "map-changed", "map", request.mapId, "floor", request.floor or 0)
+        CloseShrineSession(false)
+        return
+    end
     trace.Event("wayshrine-lookup-finished", "has-location", x ~= nil and y ~= nil)
     local validQuest = IsValidQuestIndex(request.index) and GetJournalQuestId(request.index) == request.id
     local canResolve = validQuest and ActiveWayshrine() == request.origin and CanTravel()
-        and GetCurrentMapId() == request.mapId and not ZO_Dialogs_IsShowingDialog()
+        and not ZO_Dialogs_IsShowingDialog()
     local node, name
     if canResolve then
         if not x then x, y = ReadQuestPOI(request.index) end
         if x then node, name = FindNearestWayshrine(request.mapId, x, y) end
     end
-    ClearLookup()
+    if not ClearLookup() then
+        CloseShrineSession(false)
+        return
+    end
     if canResolve then
         if node then
             if ConfirmTravel(node, name, GetJournalQuestName(request.index), request.origin, request.session) then
@@ -339,6 +437,7 @@ local function OpenFromWayshrine(questIndex, questId, origin, session)
     local found, step, condition = SetMapToObjective(questIndex)
     local request = {
         origin = origin, session = session, index = questIndex, id = questId, mapId = GetCurrentMapId(),
+        floor = GetMapFloorInfo(), tileKey = GetMapTileTexture(1),
         previousMap = previousMap, previousFloor = previousFloor,
     }
     pending = request
@@ -367,7 +466,11 @@ local function IsAimingAtWayshrine()
 end
 
 function travel.Open(questIndex, questId, session)
-    trace.Event("travel-request", "wayshrine", session ~= nil)
+    trace.Event("travel-request", "picker", session ~= nil)
+    if not IsWorldReady() then
+        trace.Event("travel-request-blocked", "reason", "world-transition")
+        return
+    end
     if ZO_Dialogs_IsShowingDialog()
         or (session and (shrineSession ~= session or ActiveWayshrine() ~= session.origin)) then return end
     if not IsValidQuestIndex(questIndex) or GetJournalQuestId(questIndex) ~= questId then
@@ -432,9 +535,7 @@ local function RegisterPicker(style)
     shrine:SetDrawLayer(DL_TEXT)
     local _, mapLabel = style.Button(window, width - 2 * inset, 42, inset, 72, function()
         local session = window.data
-        if session and shrineSession == session and ActiveWayshrine() == session.origin
-            and ZO_Dialogs_ReleaseDialogOnButtonPress(PICKER_DIALOG) then
-            session.mode = "map"
+        if ReleasePickerForAction(session, "map") then
             if SetMapToPlayerLocation() == SET_MAP_RESULT_MAP_CHANGED then
                 CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged")
             end
@@ -498,9 +599,7 @@ local function RegisterPicker(style)
         rows[index] = row
         local button, text = style.Button(control, travelWidth, 34, rowWidth - travelWidth - 6, 6, function()
             local quest, session = row.quest, window.data
-            if travel.IsPickerEnabled() and quest and session and shrineSession == session
-                and ZO_Dialogs_ReleaseDialogOnButtonPress(PICKER_DIALOG) then
-                session.mode = "lookup"
+            if travel.IsPickerEnabled() and quest and ReleasePickerForAction(session, "lookup") then
                 travel.Open(quest.index, quest.id, session)
             end
         end, {rounded = true, stretch = true})
@@ -535,7 +634,8 @@ local function RegisterPicker(style)
     })
 end
 
-function travel.Initialize(style, pickerEnabled)
+function travel.Initialize(style, pickerEnabled, hudActive)
+    isHudActive = hudActive
     travel.IsPickerEnabled = pickerEnabled
     RegisterPicker(style)
     ZO_PreHook("ZO_WorldMap_ShowWorldMap", function()
@@ -563,7 +663,10 @@ function travel.Initialize(style, pickerEnabled)
     SecurePostHook(ESO_Dialogs.FAST_TRAVEL_CONFIRM, "finishedCallback", function(dialog)
         local data = dialog.data
         local session = data and data.geurtsShrineSession
-        if not session or shrineSession ~= session then return end
+        if not session then return end
+        trace.Event("wayshrine-confirmation-finished", "node", data.nodeIndex,
+            "confirmed", data.confirmedFastTravel == true, "session-current", shrineSession == session)
+        if shrineSession ~= session then return end
         if data.confirmedFastTravel then
             shrineSession = nil
         else
@@ -572,8 +675,9 @@ function travel.Initialize(style, pickerEnabled)
     end)
 end
 
-function travel.Suspend()
-    trace.Event("transition-suspend")
+function travel.Suspend(event)
+    trace.Event("transition-suspend", "trigger", event or "activation-reset",
+        "had-lookup", pending ~= nil, "had-picker", shrineSession ~= nil)
     preferredQuestId = nil
     CloseShrineSession(false)
 end

@@ -1,5 +1,13 @@
+local KelaPadUI = KelaPadUI
+
 local KPUI_GamepadTooltip = {}
 local colors = KelaPadUI.Const.Colors
+
+-- The add-on's own layout functions, called as Layout...(tooltip, ...) with the tooltip to
+-- fill. They live here, not on the game's ZO_Tooltip class, so the game's tooltip code and
+-- other add-ons never see them. KelaPadUI.GamepadTooltips:Layout<Name>(type, ...) looks a
+-- name up here first and then on the tooltip itself (the game's own layouts).
+KelaPadUI.TooltipLayouts = {}
 
 
 local function LayoutFunction(self, tooltipType, ...)
@@ -10,7 +18,8 @@ local function LayoutFunction(self, tooltipType, ...)
 
     local tooltipContainerTip = self:GetAndInitializeTooltipContainerTip(tooltipType)
 
-    local tooltipFunction = tooltipContainerTip.tooltip[self.currentLayoutFunctionName] or nil
+    local tooltipFunction = KelaPadUI.TooltipLayouts[self.currentLayoutFunctionName]
+        or tooltipContainerTip.tooltip[self.currentLayoutFunctionName]
     if tooltipFunction == nil then
         return nil -- if this line fired you called a function that does not exist on KPUI_GamepadTooltip or KPUI_Tooltip
     end
@@ -193,19 +202,20 @@ function KPUI_GamepadTooltip:GetTooltipInfo(tooltipType)
     return self.tooltips[tooltipType]
 end
 
-function KPUI_GamepadTooltip_OnInitialized(control, dialogControl)
+-- Called by name from the <OnInitialized> body in kpui_tooltip_gamepad.xml.
+function KelaPadUI.GamepadTooltipOnInitialized(control, dialogControl)
     KelaPadUI.GamepadTooltips = KPUI_GamepadTooltip:New(control, dialogControl)
 end
 
 
-function ZO_Tooltip:LayoutDescriptionTooltip(title, desc)
+function KelaPadUI.TooltipLayouts.LayoutDescriptionTooltip(self, title, desc)
     self:AddLine(title, self:GetStyle("title"))
     local bodySection = self:AcquireSection(self:GetStyle("bodySection"))	
     if desc then bodySection:AddLine(desc, self:GetStyle("bodyDescription")) end
     self:AddSection(bodySection)
 end
 
-function ZO_Tooltip:LayoutItemStatComparisonItemLink(itemLink, comparisonSlot)
+function KelaPadUI.TooltipLayouts.LayoutItemStatComparisonItemLink(self, itemLink, comparisonSlot)
  	
 	local name = colors.COLOR_WHITE:Colorize(string.upper(GetString("SI_EQUIPSLOT", comparisonSlot)))
 	self:AddLine(name, self:GetStyle("title"), {fontSize = KelaPadUI.TooltipSize.FONT_BIG, customSpacing = 0, childSpacing = 30})
@@ -247,7 +257,7 @@ function ZO_Tooltip:LayoutItemStatComparisonItemLink(itemLink, comparisonSlot)
     end
 end
 
-function ZO_Tooltip:LayoutSetTooltip(data)
+function KelaPadUI.TooltipLayouts.LayoutSetTooltip(self, data)
 	
 	
 	if KelaPadUI.SetsList.comparedSetData ~= false then 
@@ -306,7 +316,7 @@ function ZO_Tooltip:LayoutSetTooltip(data)
 
 		if data.setZoneNames then 
 			local ZoneText
-			if data.setDropMechanic then
+			if data.setDropMechanic and data.DMText then
 				ZoneText = GetString(KELA_SETSLIST_HEADER_DROPZONE)..": "..colors.COLOR_WHITE:Colorize(tostring(data.setZoneNames)).." ("..data.DMText..")"
 			else
 				ZoneText = GetString(KELA_SETSLIST_HEADER_DROPZONE)..": "..colors.COLOR_WHITE:Colorize(tostring(data.setZoneNames))

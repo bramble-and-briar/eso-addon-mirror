@@ -238,6 +238,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [True Death Stalker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-Death-Stalker__f37f4ff0-234f-4447-9240-7e21298e6a89) | Toudidef | Console | — |
 | [True Exploration](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinni42/True-Exploration__a095f0da-9f45-4dde-a150-2c9b09ba7317) | Shinni42 | Console | — |
 | [True Flag Capture Mover](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-Flag-Capture-Mover__4c1cca0d-7e48-40ed-bd8f-1c87ac158341) | Toudidef | Console | — |
+| [True Imperial City](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-Imperial-City__c40020bb-db86-45ee-a1cc-09c84b39be29) | Toudidef | Console | — |
 | [True Options Pannel Mover](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-Options-Pannel-Mover__e432e963-6c1d-4e4c-b9b9-491f51ff8d07) | Toudidef | Console | — |
 | [True PvP Alert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-PvP-Alert__b350c4f1-bcd0-475f-9e3e-2e12732fa9fc) | Toudidef | Console | — |
 | [True PvP Ratio](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toudidef/True-PvP-Ratio__309e8628-9a7c-45a6-8a1d-c87738ff8757) | Toudidef | Console | — |

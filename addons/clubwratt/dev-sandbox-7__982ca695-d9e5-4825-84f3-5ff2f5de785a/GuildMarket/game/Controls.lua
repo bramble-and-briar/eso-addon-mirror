@@ -10,6 +10,11 @@
 --                                          control is not hidden, so work for a screen that hid never runs
 --   Controls.Color(control, name)          sets a label's colour to one of the game's own text colours:
 --                                          "normal", "selected" or "dim"
+--   Controls.TextWidth(label, text)        the width the label's font gives the text, in the UI's units: the
+--                                          game's own measure (label:GetStringWidth, in native pixels, over
+--                                          GetUIGlobalScale(), as its gamepad chat menu does), with a texture's
+--                                          markup |t<w>:<h>:...|t counted as <w> and a colour's as nothing, since
+--                                          that measure reads markup as letters (its smithing screen does the same)
 --
 -- A control has one handler an event: a part sets handlers only on controls it owns.
 local GM = GuildMarket
@@ -53,6 +58,16 @@ end
 function Controls.Color(control, name)
   local color = name == "selected" and ZO_SELECTED_TEXT or name == "dim" and ZO_DISABLED_TEXT or ZO_NORMAL_TEXT
   control:SetColor(color:UnpackRGBA())
+end
+
+function Controls.TextWidth(label, text)
+  local icons = 0
+  local plain = text:gsub("|t([0-9]+):[0-9]+:[^|]*|t", function(width)
+    icons = icons + tonumber(width)
+    return ""
+  end)
+  plain = plain:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+  return icons + (plain ~= "" and label:GetStringWidth(plain) / GetUIGlobalScale() or 0)
 end
 
 GM.Controls = Controls

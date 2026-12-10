@@ -1,0 +1,41 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/APH0N1C/Auto-Lua-Memory-Cleaner-PC-Console-Gamepad__4388",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "APH0N1C",
+  "canonical_id": "esoui:4388",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:4388",
+  "deleted": false,
+  "directories": [
+    "AutoLuaMemoryCleaner"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl4388/",
+  "fingerprint": "2073b1394741d239208f040af9ffca3acdb04e05611f005f4f26b1c2c11b717a",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw17745.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17744.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17743.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17746.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "4388",
+  "source_url": "https://www.esoui.com/downloads/info4388-AutoLuaMemoryCleanerPCConsoleGamepad.html",
+  "stats": {
+    "downloads": 3604,
+    "favorites": 14,
+    "monthly_downloads": 175
+  },
+  "title": "Auto Lua Memory Cleaner (PC, Console, Gamepad)",
+  "updated_at": 1796754002000,
+  "version": "2026.12.09.01.04"
+}

@@ -1,0 +1,28 @@
+## Title: |c9CD04CAPH Long Message|r
+## AddOnVersion: 26120901
+## Version: 2026.12.09.01.04
+## Author: |ca500f3A|r|cb400e6P|r|cc300daH|r|cd200cdO|r|ce100c1NlC|r
+## APIVersion: 101051 101052
+## SavedVariables: APHLongMessage_SV
+## DependsOn: LibAPH>=26120901
+## OptionalDependsOn: LibAddonMenu-2.0 LibHarvensAddonSettings
+## Description: |cfa9c1bType chat messages longer than the game allows. Each send takes the part that fits and keeps the rest in the box for the next one, and it can ask first before you send so many that the game warns you.|r |cCCFF00Usage: /aphlongmessage|r
+
+lang/default.lua
+lang/$(language).lua
+CORE/APH-LongMessage.lua
+UTILS/LongMessage.lua
+UTILS/Split.lua
+UTILS/Guard.lua
+UTILS/Settings.lua
+BuildHash.lua
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls® and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.
+;
+; You can read the full terms at:
+; https://account.elderscrollsonline.com/add-on-terms
+
+; License: All Rights Reserved. See LICENSE.md for maintenance exceptions & AI opt-out.

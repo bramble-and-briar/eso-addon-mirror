@@ -7,7 +7,7 @@
 -- All functions are stateless - context comes from parameters.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

@@ -95,8 +95,13 @@ end
 
 local function SetFeaturePreview(panelId)
     local features = NGear.Features or {}
-    if NGear.ItemLocator and NGear.ItemLocator.SetSettingsPanelVisible then
-        NGear.ItemLocator.SetSettingsPanelVisible(panelId == PanelIds.ITEM_LOCATOR)
+    if NGear.ItemLocator then
+        if panelId ~= PanelIds.ITEM_CATEGORIES and NGear.ItemLocator.CancelCategoryListBuild then
+            NGear.ItemLocator.CancelCategoryListBuild()
+        end
+        if NGear.ItemLocator.SetSettingsPanelVisible then
+            NGear.ItemLocator.SetSettingsPanelVisible(panelId == PanelIds.ITEM_LOCATOR)
+        end
     end
     if features.StickerBook then
         features.StickerBook.SetSettingsPanelVisible(panelId == PanelIds.STICKER_BOOK)
@@ -778,6 +783,7 @@ function GamepadOptions.InstallSubpanelBackOverride()
     panelScene:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_SHOWING or newState == "showing" then
             if GAMEPAD_OPTIONS and GamepadOptions.IsSubpanel(GAMEPAD_OPTIONS.currentCategory) then
+                SetFeaturePreview(GAMEPAD_OPTIONS.currentCategory)
                 GamepadOptions.ReplaceSubpanelBackKeybind()
             end
         elseif newState == SCENE_HIDING or newState == SCENE_HIDDEN or newState == "hiding" or newState == "hidden" then

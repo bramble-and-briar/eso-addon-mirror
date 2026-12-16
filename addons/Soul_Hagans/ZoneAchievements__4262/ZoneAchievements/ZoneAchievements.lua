@@ -226,6 +226,70 @@ function ZA:FormatTimeElapsed(timestamp)
 end
 
 -- ================= Dev-режим =================
+local function DetectSpecialType(achievementId)
+    local rawName, rawDesc = GetAchievementInfo(achievementId)
+    local name = zo_strlower(zo_strformat("<<1>>", rawName or ""))
+    local desc = zo_strlower(zo_strformat("<<1>>", rawDesc or "")):gsub("\194\160", " ")
+
+    if desc == "" then return nil end
+
+    -- Отсекаем побочные челленджи/механики на отдельных боссах
+    if desc:find("после того как", 1, true)
+        or desc:find("убедившись", 1, true)
+        or desc:find("позвольте", 1, true)
+        or desc:find("не убивая", 1, true)
+        or desc:find("так, чтобы", 1, true)
+        or desc:find("воспользовавшихся", 1, true)
+        or desc:find("в ловушках", 1, true)
+        or desc:find("за одну фазу", 1, true)
+        or desc:find("прервет", 1, true)
+        or desc:find("поглотить", 1, true)
+        or desc:find("от «", 1, true)
+        or desc:find("вместилища", 1, true)
+        or desc:find("душителей", 1, true) then
+        return nil
+    end
+
+    -- 1. Невзгоды (Соло-данжи)
+    if desc:find("невзгод", 1, true) then
+        if desc:find("по отдельности", 1, true) then
+            return "MISFORTUNE_1"
+        elseif desc:find("не менее двух", 1, true) then
+            return "MISFORTUNE_2"
+        elseif desc:find("все намеренные невзгоды", 1, true) then
+            return "MISFORTUNE_3"
+        end
+    end
+
+    local hasSpeed = desc:find("минут", 1, true) ~= nil
+        and (desc:find("не более чем за", 1, true) ~= nil
+            or desc:find("менее чем за", 1, true) ~= nil
+            or desc:find("в течение", 1, true) ~= nil)
+    local hasNoDeath = desc:find("не допустив гибели", 1, true) ~= nil
+        or desc:find("не погибнув", 1, true) ~= nil
+        or desc:find("без единой смерти", 1, true) ~= nil
+    local hasHM = desc:find("свиток славной битвы", 1, true) ~= nil
+        or desc:find("знамя вызова", 1, true) ~= nil
+        or desc:find("повышенной сложности", 1, true) ~= nil
+        or desc:find("усложненном режиме", 1, true) ~= nil
+
+    -- 2. Трифекта (таймер + без смертей одновременно)
+    if hasSpeed and hasNoDeath then
+        return "TRIFECTA"
+    end
+
+    -- 3. ХМ, Спидран, Неумирайка
+    if hasHM then return "HM" end
+    if hasSpeed then return "SPEED" end
+    if hasNoDeath then return "NODEATH" end
+
+    -- 4. Ветеранское прохождение (Завоеватель + упоминание ветеранского режима)
+    if name:find("^завоеватель") and desc:find("ветеранск", 1, true) then
+        return "VET"
+    end
+
+    return nil
+end
 function ZA:ToggleAchievementInDump(zoneId, zoneName, achievementId)
     self.SavedVars.DevDumpRaw = self.SavedVars.DevDumpRaw or {}
     self.SavedVars.DevDumpFormatted = self.SavedVars.DevDumpFormatted or {}
@@ -246,12 +310,22 @@ function ZA:ToggleAchievementInDump(zoneId, zoneName, achievementId)
 
     if foundIndex then
         table_remove(dumpList, foundIndex)
-        PlaySound(SOUNDS.DEFAULT_CLICK)
+        if self.SavedVars.SpecialTypes and self.SavedVars.SpecialTypes[achievementId] then
+            self:SetAchievementSpecialType(achievementId, nil)
+        else
+            PlaySound(SOUNDS.DEFAULT_CLICK)
+        end
         d(string_format("|c39DB92[ZA-Dev]|r |cFF0000[-] Removed:|r %s (ID: %d) from zone %s", achName, achievementId, zoneName))
     else
         table_insert(dumpList, achievementId)
-        PlaySound(SOUNDS.BOOK_ACQUIRED)
-        d(string_format("|c39DB92[ZA-Dev]|r |c00FF00[+] Added:|r %s (ID: %d) to zone %s", achName, achievementId, zoneName))
+        local autoType = DetectSpecialType(achievementId)
+        if autoType then
+            self:SetAchievementSpecialType(achievementId, autoType)
+            d(string_format("|c39DB92[ZA-Dev]|r |c00FF00[+] Added:|r %s (ID: %d) to zone %s |cFFD700[Auto: %s]|r", achName, achievementId, zoneName, autoType))
+        else
+            PlaySound(SOUNDS.BOOK_ACQUIRED)
+            d(string_format("|c39DB92[ZA-Dev]|r |c00FF00[+] Added:|r %s (ID: %d) to zone %s", achName, achievementId, zoneName))
+        end
     end
 
     local orderIndex = nil
@@ -316,15 +390,66 @@ local function OnChatMessage(eventCode, channelType, fromName, text, isCustomerS
     end
 end
 
+function ZA:AuditDatabase()
+    self.SavedVars.DevDumpRaw = {}
+    self.SavedVars.DevZoneOrder = {}
+    self.SavedVars.DevDumpFormatted = {}
+    self.SavedVars.SpecialTypes = {}
+    self.SavedVars.DevSpecialFormatted = {}
+
+    local foundCount = 0
+    local zoneCount = 0
+
+    local uniquePerZone = { VET = true, SPEED = true, NODEATH = true, TRIFECTA = true }
+
+    for zoneId, achList in pairs(ZA.ZONE_ACHIEVEMENTS) do
+        local existingTypes = {}
+        for _, achId in ipairs(achList) do
+            local t = ZA.SPECIAL_TYPES and ZA.SPECIAL_TYPES[achId]
+            if t then existingTypes[t] = true end
+        end
+
+        local missedInZone = {}
+        for _, achId in ipairs(achList) do
+            if not (ZA.SPECIAL_TYPES and ZA.SPECIAL_TYPES[achId]) then
+                local autoType = DetectSpecialType(achId)
+                if autoType and not (uniquePerZone[autoType] and existingTypes[autoType]) then
+                    table_insert(missedInZone, achId)
+                    self.SavedVars.SpecialTypes[achId] = autoType
+                    foundCount = foundCount + 1
+                end
+            end
+        end
+
+        if #missedInZone > 0 then
+            zoneCount = zoneCount + 1
+            table_sort(missedInZone)
+            self.SavedVars.DevDumpRaw[zoneId] = missedInZone
+            table_insert(self.SavedVars.DevZoneOrder, zoneId)
+
+            local rawName = GetZoneNameById(zoneId) or "Unknown Zone"
+            local cleanName = zo_strformat("<<1>>", rawName)
+            local line = string_format("[%d] = {%s}, -- %s", zoneId, table_concat(missedInZone, ", "), cleanName)
+            table_insert(self.SavedVars.DevDumpFormatted, line)
+        end
+    end
+
+    d(string_format("|c39DB92[ZA-Audit]|r Готово! Найдено неучтенных тегов: |cFFD700%d|r (в зонах: |cFFD700%d|r). Сделай /reloadui и запусти батник!", foundCount, zoneCount))
+end
+
 local function UpdateDevListeners()
     local isDev = ZA.SavedVars.devMode == true
     if isDev and not devListenersActive then
         EVENT_MANAGER:RegisterForEvent(ZA.name, EVENT_CHAT_MESSAGE_CHANNEL, OnChatMessage)
         EVENT_MANAGER:RegisterForEvent(ZA.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
+        SLASH_COMMANDS["/zaaudit"] = function()
+            ZA:AuditDatabase()
+        end
         devListenersActive = true
     elseif not isDev and devListenersActive then
         EVENT_MANAGER:UnregisterForEvent(ZA.name, EVENT_CHAT_MESSAGE_CHANNEL)
         EVENT_MANAGER:UnregisterForEvent(ZA.name, EVENT_PLAYER_ACTIVATED)
+        SLASH_COMMANDS["/zaaudit"] = nil
         devListenersActive = false
     end
 end

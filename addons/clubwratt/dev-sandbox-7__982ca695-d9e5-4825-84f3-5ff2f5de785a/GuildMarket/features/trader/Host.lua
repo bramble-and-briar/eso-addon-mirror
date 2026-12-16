@@ -36,7 +36,7 @@ end })
 
 Signal.On("trader opened", function(_, guildName)
   if not Stock.Attach() then
-    Log.Add("trader", "the game's trader screen is not as expected at %s: no marks, no buttons, no Market inside it", guildName)
+    Log.Add("trader T05", "the game's trader screen is not as expected at %s: no marks, no buttons, no Market inside it", guildName)
   end
 end)
 

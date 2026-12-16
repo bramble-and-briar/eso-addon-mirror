@@ -5,7 +5,7 @@
                 <Down>BSCASynergy.TogglePortals()</Down>
             </Action>
 			<Action name="BSCAS_OPEN_MENU">
-                <Down>SLASH_COMMANDS["/bscasb"]()</Down>
+                <Down>SLASH_COMMANDS["/bscas"]()</Down>
             </Action>
         </Category>
     </Layer>

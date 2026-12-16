@@ -1,0 +1,40 @@
+<GuiXml>
+    <Controls>
+
+        <!-- ============================================================
+             鉴宝者之眼快捷按钮
+             左键点击使用，右键按住拖动
+
+             注意 movable 必须是 false：
+             ESO 会对 movable="true" 的控件自动接管【左键拖动】，
+             那样左键就无法只做"使用"了。
+             拖动改由代码在右键按下时临时 SetMovable(true) + StartMoving()
+             实现，见 EyeButton.lua 的 RegisterHandlers。
+
+             这里刻意不加 Backdrop 边框，
+             保持与原插件一致的"只有图标"的干净样式。
+             ============================================================ -->
+        <TopLevelControl name="AAE_EyeButton"
+                         hidden="true"
+                         movable="false"
+                         mouseEnabled="true">
+            <Dimensions x="64" y="64" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />
+
+            <Controls>
+                <Texture name="$(parent)Icon" mouseEnabled="false">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" />
+                </Texture>
+
+                <Label name="$(parent)Timer"
+                       font="ZoFontGameLargeBold"
+                       horizontalAlignment="CENTER"
+                       verticalAlignment="CENTER">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+    </Controls>
+</GuiXml>

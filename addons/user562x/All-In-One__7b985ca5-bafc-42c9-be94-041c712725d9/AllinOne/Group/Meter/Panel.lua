@@ -251,7 +251,7 @@ end
 function MT:Entries(info)
     local own = ownEntry
     own.name = self:NameText(Shared.PlayerName())
-    own.icon = Shared.RoleIcon(Shared.OwnRole(), GetUnitClassId("player"))
+    own.icon, own.iconR, own.iconG, own.iconB = Shared.RoleIcon(Shared.OwnRole(), GetUnitClassId("player"))
     own.dps, own.hps, own.raw = info.dps, info.hps, info.raw
     own.share = info.share
     ClearList(members)
@@ -263,7 +263,8 @@ function MT:Entries(info)
             for i = 1, #Shared.PREVIEW_GROUP do
                 local p = Shared.PREVIEW_GROUP[i]
                 local entry = PoolEntry(i)
-                entry.name, entry.icon = p.name, Shared.RoleIcon(p.role, p.classId)
+                entry.name = p.name
+                entry.icon, entry.iconR, entry.iconG, entry.iconB = Shared.RoleIcon(p.role, p.classId)
                 entry.dps, entry.hps, entry.raw = p.dps, p.hps, p.raw
                 members[#members + 1] = entry
             end
@@ -279,7 +280,7 @@ function MT:Entries(info)
                         used = used + 1
                         local entry = PoolEntry(used)
                         entry.name = ME.GroupShare.ColorName(name, data.nameMode, data.r, data.g, data.b)
-                        entry.icon = Shared.RoleIcon(GetGroupMemberSelectedRole(tag), GetUnitClassId(tag))
+                        entry.icon, entry.iconR, entry.iconG, entry.iconB = Shared.RoleIcon(GetGroupMemberSelectedRole(tag), GetUnitClassId(tag))
                         entry.dps, entry.hps, entry.raw = data.dps, data.hps, data.raw
                         members[#members + 1] = entry
                     end
@@ -343,6 +344,7 @@ function MT:Render()
                 local entry = section[i]
                 local row = self:GetRow(key, i)
                 row.icon:SetTexture(entry.icon or "")
+                row.icon:SetColor(entry.iconR or 1, entry.iconG or 1, entry.iconB or 1, 1)
                 row.icon:SetHidden((entry.icon or "") == "")
                 row.name:SetText(entry.name)
                 FillRow(row, entry[sortKey] or 0, top, ValueText(key, entry), sv[Shared.SECTION_COLORS[key]])

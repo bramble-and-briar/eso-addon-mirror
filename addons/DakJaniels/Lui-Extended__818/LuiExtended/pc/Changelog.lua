@@ -10,6 +10,7 @@ local LUIE = LUIE
 -- -----------------------------------------------------------------------------
 local zo_strformat = zo_strformat
 local table_concat = table.concat
+local SCENE_MANAGER = SCENE_MANAGER
 -- -----------------------------------------------------------------------------
 
 local CHANGELOG_THEME =
@@ -38,6 +39,39 @@ local LUIE_CHANGELOG_SCENE_NAME = "LUIE_Changelog"
 -- -----------------------------------------------------------------------------
 local changelogMessages =
 {
+    -- Version Header 7.2.8.4
+    "|cFFA500LuiExtended Version 7.2.8.4|r",
+    "",
+    -- Fix
+    "|cFFFF00Fix:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Buffs & Debuffs: Opening the character sheet no longer errors when Buffs & Debuffs is turned off. Hovering an active effect there no longer errors either. PC and console.",
+    "",
+    -- Version Header 7.2.8.3
+    "|cFFA500LuiExtended Version 7.2.8.3|r",
+    "",
+    -- New
+    "|cFFFF00New:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Chat Announcements: Imperial Fragments print when they are rewarded or spent, including promotional event rewards. |cFFFFFFDisplay Imperial Fragment Changes|r is on by default, with the same color, name, total suffix, and total message options as other currencies. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Unit Frames: |cFFFFFFPlayer - Display Veterancy Rank Points Bar|r, under Custom Unit Frames (Player & Target). Off by default. While a Veterancy season is active and you are in a Veterancy zone, the player alternative bar shows your Rank Points progress and rank icon instead of experience or champion experience. Hover it for your rank and progress. Werewolf, siege, and mount bars still come first. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Chat Announcements: |cFFFFFFVengeance Announcements|r has its own chat, center screen, and alert toggles for equipping a Vengeance loadout. Chat and center screen are on by default, alert is off. Before, this followed the level up announcement options. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Unit Frames: |cFFFFFF/luieaddpets|r adds your currently active pets to the custom pet unit frame whitelist, the same as the |cFFFFFFAdd Currently Active Pets|r button. Available while Unit Frames is enabled. PC and console.",
+    "",
+    -- Changes
+    "|cFFFF00Changes:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Chat Announcements: |cFFFFFFDisplay Collection Status|r also marks recipes, motifs, lore books, grimoires, and scribing scripts with a green check when known or a red X when not. It now shows on mail, trade, vendor, bank, and guild store lines as well as loot. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Settings: Character specific settings are now tied to the character instead of the character name, so they stay with a character after a rename. Existing settings move over automatically. Profile copy lists characters by their last known name. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Changelog: The scrollbar hides when the selected version fits in the window.",
+    "",
+    -- Fix
+    "|cFFFF00Fix:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Action Bar: Picking up the Battleground Chaos Ball (Werewolf or Vampire) hides the back bar, the same as werewolf form. Dropping the ball shows it again. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Chat Announcements: The guild store listing line prints only when an item is listed, not on other guild store responses.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Chat Announcements: |cFFFFFFClear All Filters|r for quest kill counter filters opens its confirmation again.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Buffs & Debuffs: Feeding Frenzy uses the correct werewolf icon. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t MiniMap: The camera direction arrow uses the world map player arrow art, at the same size as your player arrow. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Settings: The bar preview in statusbar texture lists uses a thin border.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Slash Commands: /report opens the gamepad report player screen in gamepad mode and on console instead of erroring.",
+    "",
     -- Version Header 7.2.8.2
     "|cFFA500LuiExtended Version 7.2.8.2|r",
     "",
@@ -1522,9 +1556,16 @@ end
 
 local function FormatChangelogSectionBody(lines)
     local bodyLines = {}
+    local pendingBlankLine = false
     for lineIndex = 1, #lines do
         local line = lines[lineIndex]
-        if line ~= "" then
+        if line == "" then
+            pendingBlankLine = #bodyLines > 0
+        else
+            if pendingBlankLine then
+                bodyLines[#bodyLines + 1] = ""
+                pendingBlankLine = false
+            end
             bodyLines[#bodyLines + 1] = StringOnlyGSUB(line, "%[%*%]", "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t")
         end
     end
@@ -1559,8 +1600,8 @@ local function ApplyChangelogScrollTheme()
 
     if scrollContainer then
         ZO_Scroll_SetUseFadeGradient(scrollContainer, false)
-        -- Keep the scrollbar lane when a short version is selected so wrap width stays the same.
-        ZO_Scroll_SetHideScrollbarOnDisable(scrollContainer, false)
+        -- Hide the bar when the selected note fits; body width still reserves the gutter so wrap stays stable.
+        ZO_Scroll_SetHideScrollbarOnDisable(scrollContainer, true)
     end
 
     scrollBar:SetThumbTexture(CHANGELOG_SCROLL_THUMB, CHANGELOG_SCROLL_THUMB_DISABLED, "", CHANGELOG_SCROLL_THUMB_WIDTH, CHANGELOG_SCROLL_THUMB_HEIGHT, 0, 0, 1, 1)
@@ -1605,6 +1646,10 @@ end
 local LUIE_Changelog_Manager = ZO_DeferredInitializingObject:Subclass()
 
 function LUIE_Changelog_Manager:Initialize()
+    -- Create-or-get virtual template instance (deferred: only when changelog manager is first built).
+    if not LUIE_Changelog then
+        CreateControlFromVirtual("LUIE_Changelog", GuiRoot, "LUIE_Changelog_Template")
+    end
     self.control = LUIE_Changelog
     self.fragment = ZO_SimpleSceneFragment:New(self.control)
     self.scene = ZO_Scene:New(LUIE_CHANGELOG_SCENE_NAME, SCENE_MANAGER)
@@ -1691,7 +1736,7 @@ function LUIE_Changelog_Manager:ShowVersion(sectionIndex)
     label:SetMaxLineCount(0)
     label:SetWidth(self.bodyLabelWidth)
     label:SetText(FormatChangelogSectionBody(section.lines))
-    local bodyR, bodyG, bodyB, bodyA = ZO_DEFAULT_ENABLED_COLOR:UnpackRGBA()
+    local bodyR, bodyG, bodyB, bodyA = ZO_NORMAL_TEXT:UnpackRGBA()
     label:SetColor(bodyR, bodyG, bodyB, bodyA)
 
     local textHeight = self:MeasureBodyTextHeight(label)
@@ -1807,15 +1852,17 @@ function LUIE.ChangelogScreen()
     if not IsChangelogFeatureEnabled() then
         return
     end
+    -- Do not create the TLC / manager unless there is something new to show.
+    if LUIE.SV.WelcomeVersion == LUIE.version then
+        return
+    end
 
     local manager = GetLUIEChangelogManager()
     if not manager then
         return
     end
 
-    if LUIE.SV.WelcomeVersion ~= LUIE.version then
-        manager:Show()
-    end
+    manager:Show()
 end
 
 -- -----------------------------------------------------------------------------

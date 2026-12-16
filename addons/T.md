@@ -14,7 +14,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [t](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/t__bbe159f8-5b9f-4b54-aa51-36d94bab4683) | user562x | Console | — |
 | [t](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/t__eb9e1258-2704-4f27-ae8a-ac3d34541fb9) | user562x | Console | — |
 | [TABEPHA BOPOH CEBEPA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BOPOH-CEBEPA/TABEPHA-BOPOH-CEBEPA__4076) | BOPOH CEBEPA | PC / Mac | 1.0 |
-| [Tactical Display (WIP)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/moo_2021/Tactical-Display-WIP__5048) | moo_2021 | PC / Mac | 0.5.1 |
+| [Tactical Display (WIP)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/moo_2021/Tactical-Display-WIP__5048) | moo_2021 | PC / Mac | 0.6.0 |
 | [Tagarn's Hard Mode Reminders (In Development)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tagarn/Tagarn-s-Hard-Mode-Reminders-In-Development__4310) | Tagarn | PC / Mac | 0.51 |
 | [Tagarn's Skill Point Alerts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tagarn/Tagarn-s-Skill-Point-Alerts__3989) | Tagarn | PC / Mac | 1.30 |
 | [Taichou's Icon Highlight](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VitorTaichou/Taichou-s-Icon-Highlight__4599) | VitorTaichou | PC / Mac | 1.1.0 |
@@ -31,13 +31,14 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Tamriel Collections - Archive Style Pages](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections---Archive-Style-Pages__c8ff27a5-4393-43c9-a816-b912384fdb2d) | MajesticMinxi | Console | — |
 | [Tamriel Collections – Guild Market Scanner](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MajesticMinxi/Tamriel-Collections-Guild-Market-Scanner__f419b0e2-e53c-4875-bcf2-5bf0e372218b) | MajesticMinxi | Console | — |
 | [Tamriel Hello](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wildskiller/Tamriel-Hello__a3daf4c1-aa98-4c59-9eca-7832fa036029) | wildskiller | Console | — |
-| [Tamriel Map Filters](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dr_Z/Tamriel-Map-Filters__5160) | Dr_Z | PC / Mac | 1.0.1 |
+| [Tamriel Map Filters](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dr_Z/Tamriel-Map-Filters__5160) | Dr_Z | PC / Mac | 1.0.2 |
 | [Tamriel Master Ledger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xPricee/Tamriel-Master-Ledger__1e746db5-8418-4a6f-9f17-4449e0d7e3f0) | xPricee | Console | — |
 | [Tamriel Master Ledger - DEV](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xPricee/Tamriel-Master-Ledger---DEV__89ecfc27-e76b-48ae-8d40-e76bbf0c5c13) | xPricee | Console | — |
 | [Tamriel Navigator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/Tamriel-Navigator__7f606012-a484-44be-8f9d-065486e2419e) | m1lkst3ak | Console | — |
 | [Tamriel Progress Map](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Racconplayz/Tamriel-Progress-Map__4799) | Racconplayz | PC / Mac | 2.9.0 |
 | [Tamriel Races](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Tamriel-Races__167ff6ab-0d5c-4582-83cc-0ec8ced35cc1) | SugaComa | Console | — |
 | [Tamriel Sky Dial](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MemphisKane991/Tamriel-Sky-Dial__4860) | MemphisKane991 | PC / Mac | 1.1 |
+| [Tamriel Splits](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sazane/Tamriel-Splits__5235) | Sazane | PC / Mac | v2.30.8 |
 | [Tamriel Text Studio](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Animosiityy/Tamriel-Text-Studio__a847021b-2ae6-4d43-81a4-9a8f3985f8b8) | Animosiityy | Console | — |
 | [Tamriel Tomes Map Pins](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/runcarsnowpen/Tamriel-Tomes-Map-Pins__4591) | runcarsnowpen | PC / Mac | 1.2.3 |
 | [Tamriel Tourist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/aausten/Tamriel-Tourist__5007) | aausten | PC / Mac | 1.0.1 |
@@ -66,7 +67,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TargetColor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ckau/TargetColor__1556) | Ckau | PC / Mac | 1.8.2 |
 | [TargetInfo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/TargetInfo__a8908085-8223-4986-ac34-5932bc2c5172) | SugaComa | Console | — |
 | [Targets](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/slimwaffle/Targets__2946) | slimwaffle | PC / Mac | 2.0 |
-| [TAT - Tiny Achievement Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alinayan/TAT---Tiny-Achievement-Tracker__5191) | alinayan | PC / Mac | 0.1.10 |
+| [TAT - Tiny Achievement Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alinayan/TAT---Tiny-Achievement-Tracker__5191) | alinayan | PC / Mac | 0.1.15 |
 | [TaterTotal](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Evolynne/TaterTotal__2617) | Evolynne | PC / Mac | 1.0 |
 | [Taunt Assist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cozy_Radish/Taunt-Assist__443e6038-7baa-4e81-84fb-afe6cd3f92d6) | Cozy_Radish | Console | — |
 | [Taunt Indicator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Marnu/Taunt-Indicator__4429) | Marnu | PC / Mac | 0.9 |
@@ -77,7 +78,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Taz's Chat Notifier](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tazmyr/Taz-s-Chat-Notifier__2764) | Tazmyr | PC / Mac | 1.29 |
 | [TBag Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kafeijao/TBag-Counter__1976) | kafeijao | PC / Mac | 0.4 |
 | [Tbudko's icons for Makos's ContentHelper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tbudko/Tbudko-s-icons-for-Makos-s-ContentHelper__4140) | Tbudko | PC / Mac | 1.1.0 |
-| [TDAddon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/TDAddon__4194) | Masteroshi430 | PC / Mac | 2026.11.14 |
+| [TCL - Tiny Companion Locker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alinayan/TCL---Tiny-Companion-Locker__5220) | alinayan | PC / Mac | 1.0.1 |
+| [TDAddon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/TDAddon__4194) | Masteroshi430 | PC / Mac | 2026.12.16 |
 | [Tea and Toast](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Tea-and-Toast__8394c641-1cb2-45f3-8b73-b6f424d6c630) | SugaComa | Console | — |
 | [TeamShadowBuff](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/teamfky/TeamShadowBuff__4673) | teamfky | PC / Mac | 1.1.10 |
 | [TeamShadowsManager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/teamfky/TeamShadowsManager__4670) | teamfky | PC / Mac | 1.1.20 |
@@ -198,10 +200,12 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TradeQR](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RereRongonui/TradeQR__46afefc4-e422-4c9f-a163-3b7ed6c11a84) | RereRongonui | Console | — |
 | [Trader Inquest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scribe_Rob/Trader-Inquest__076230ad-120d-4d3c-9186-28addeaad32c) | Scribe_Rob | Console | — |
 | [TraderFilter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wh0c4r35ab0utth15/TraderFilter__44df98e8-01a5-48d2-903d-41d3516f3289) | wh0c4r35ab0utth15 | Console | — |
+| [TraderTravel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/TraderTravel__5214) | Soul_Hagans | PC / Mac | 1.0.1 |
 | [TradesMan](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Argusus/TradesMan__842) | Argusus | PC / Mac | 2.1b |
 | [Traduzione Italiana ESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Muflonebarbuto/Traduzione-Italiana-ESO__4271) | Muflonebarbuto | PC / Mac | 2.0.1 |
 | [Tradução Português - ESOBR](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/frooke/Tradução-Português---ESOBR__2f8a0754-ae3b-42c9-ad8a-90fd7b23daf5) | frooke | Console | — |
 | [Trait Rename](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/silvereyes/Trait-Rename__1634) | silvereyes | PC / Mac | 1.5.11 |
+| [Trait Research Pro](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/linuxhell/Trait-Research-Pro__5221) | linuxhell | PC / Mac | 1.2.3 |
 | [TraitBuddy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Weolo/TraitBuddy__1058) | Weolo | PC / Mac | 9.11.3 |
 | [TraitBuddy \[3.1 - Menu Button\] \[Added To Original Addon\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mitsarugi/TraitBuddy-3.1---Menu-Button-Added-To-Original-Addon__1506) | Mitsarugi | PC / Mac | 3.1 |
 | [TraitBuster](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jacoboon/TraitBuster__2075) | Jacoboon | PC / Mac | 1.1 |
@@ -218,11 +222,13 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Transmute Set Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zixhwizs/Transmute-Set-Crafter__4581) | zixhwizs | PC / Mac | 1.0.9 |
 | [Trap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wheels/Trap__2182) | Wheels | PC / Mac | 2.3 |
 | [Travel Music](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CaptainBlagbird/Travel-Music__1320) | CaptainBlagbird | PC / Mac | 1.0.10 |
+| [Travel Wheel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Travel-Wheel__fd63c1f0-87e1-48da-b239-9ac887aae90a) | clubwratt | Console | — |
 | [Traveller - Fast Travel Redesigned](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/patrick_smyth/Traveller---Fast-Travel-Redesigned__1744) | patrick_smyth | PC / Mac | 0.1.0 |
 | [Treasure Map Listings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FusionLord/Treasure-Map-Listings__3570) | FusionLord | PC / Mac | v4 |
 | [Trest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Trest__74e3cf1b-47f3-44c7-ac72-290efc19e8f3) | FiNk3F13 | Console | — |
 | [Trial Alerts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Trial-Alerts__33dade9d-fea9-47fc-a90d-9c52b2a21a1b) | codeWarrior82 | Console | — |
 | [Trial Completion Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Trial-Completion-Counter__3186) | MrPikPik | PC / Mac | 1.5 |
+| [Trial Finder Scanner](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/Trial-Finder-Scanner__5241) | Cepheus74 | PC / Mac | 0.51.42 |
 | [Trial Recorder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BMGxSancho/Trial-Recorder__62be4a00-fcc8-465b-a269-616f2b5c1134) | BMGxSancho | Console | — |
 | [Trials & Arenas Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Trials-Arenas-Tracker__49b41fa8-a5b3-4249-ae8d-44d7381651f4) | Eldibabalo | Console | — |
 | [Trials Weekly Reset Tracker Extended](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/simarsenault/Trials-Weekly-Reset-Tracker-Extended__1826) | simarsenault | PC / Mac | 1.9.0 |

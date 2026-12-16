@@ -4,7 +4,7 @@ local WM = WINDOW_MANAGER
 local EM = EVENT_MANAGER
 
 NWUI.name = "NWInterfazPCConsole"
-NWUI.version = "1.4.14"
+NWUI.version = "1.4.23"
 NWUI.title = "NEW WORLD x ESO UI P/C"
 NWUI.movables = {}
 NWUI.unlocked = false
@@ -513,6 +513,17 @@ local function SweepStep()
     end
     if not any then EM:UnregisterForUpdate("NWUIC_Sweep"); NWUI.sweepOn = false end
 end
+-- Escenas donde se ve la interfaz del juego (HUD): la normal, con el ratón
+-- y las de arma de asedio (al usar una, el juego cambia a "siegeBar"/
+-- "siegeBarUI" y lo que no esté ahí se oculta)
+function NWUI.HudScenes()
+    return { HUD_SCENE, HUD_UI_SCENE, SIEGE_BAR_SCENE, SIEGE_BAR_UI_SCENE }
+end
+
+function NWUI.AddToHud(fragment)
+    for _, scene in ipairs(NWUI.HudScenes()) do scene:AddFragment(fragment) end
+end
+
 function NWUI.Sweep(tex, on)
     if not tex then return end
     if on then
@@ -538,12 +549,13 @@ function NWUI.PadLayout()
 end
 
 -- Registra un evento solo si existe en esta versión del juego.
-function NWUI.On(ns, evName, fn, filterType, filterValue)
+-- Después de la función van los filtros del juego, en pares (tipo, valor).
+function NWUI.On(ns, evName, fn, ...)
     local ev = _G[evName]
     if not ev then return false end
     EM:RegisterForEvent(ns, ev, fn)
-    if filterType ~= nil and filterValue ~= nil then
-        EM:AddFilterForEvent(ns, ev, filterType, filterValue)
+    if select("#", ...) > 0 then
+        EM:AddFilterForEvent(ns, ev, ...)
     end
     return true
 end
@@ -806,6 +818,116 @@ function NWUI.MoveItem(fromBag, fromSlot, family)
         end
     end
     NoSpace()
+end
+
+-- ¿Cabe en el otro lado? (el banco del gremio lo decide el juego)
+function NWUI.HasRoomFor(fromBag, fromSlot, family)
+    if family == "guild" or fromBag == BAG_GUILDBANK then return true end
+    local targets = (family == "backpack") and { BAG_BACKPACK } or NWUI.BankTargets()
+    for _, t in ipairs(targets) do
+        if DoesBagHaveSpaceFor(t, fromBag, fromSlot) then return true end
+    end
+    return false
+end
+
+-- Envía de golpe una lista de objetos al otro lado (mochila ⇄ banco o almacén
+-- de casa): se planea a dónde va cada uno (primero sobre montones a medias del
+-- mismo objeto, luego en casillas libres distintas) y se piden todos los
+-- movimientos en el mismo momento. Los bloqueados también se mueven (el
+-- candado solo impide venderlos o destruirlos).
+local function SendAllNow(list, family)
+    local targets = (family == "backpack") and { BAG_BACKPACK } or NWUI.BankTargets()
+    local free, partial = {}, {}
+    for _, t in ipairs(targets) do
+        for s = 0, GetBagSize(t) - 1 do
+            if GetItemId(t, s) == 0 then
+                free[#free + 1] = { t, s }
+            else
+                local st, mx = GetSlotStackSize(t, s)
+                if mx and st < mx then
+                    local k = GetItemInstanceId(t, s)
+                    partial[k] = partial[k] or {}
+                    table.insert(partial[k], { bag = t, slot = s, room = mx - st })
+                end
+            end
+        end
+    end
+    local sent, left, nextFree = 0, 0, 1
+    for _, it in ipairs(list) do
+        -- el objeto sigue ahí (pudo moverse o gastarse)
+        if GetItemId(it.bag, it.slot) == it.id then
+            local count, mx = GetSlotStackSize(it.bag, it.slot)
+            local k = GetItemInstanceId(it.bag, it.slot)
+            for _, p in ipairs(partial[k] or {}) do
+                if count <= 0 then break end
+                if p.room > 0 then
+                    local n = math.min(count, p.room)
+                    NWUI.Call("RequestMoveItem", it.bag, it.slot, p.bag, p.slot, n)
+                    p.room, count = p.room - n, count - n
+                end
+            end
+            if count > 0 then
+                local f = free[nextFree]
+                if f then
+                    nextFree = nextFree + 1
+                    NWUI.Call("RequestMoveItem", it.bag, it.slot, f[1], f[2], count)
+                    if mx and mx > count then
+                        partial[k] = partial[k] or {}
+                        table.insert(partial[k], { bag = f[1], slot = f[2], room = mx - count })
+                    end
+                    sent = sent + 1
+                else
+                    left = left + 1
+                end
+            else
+                sent = sent + 1
+            end
+        end
+    end
+    if left > 0 then NoSpace() end
+    if sent > 0 then ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, NWUI.T("send_done", sent)) end
+end
+
+-- El banco del gremio no deja mover varios a la vez (cada uno espera la
+-- respuesta del servidor): ahí van de uno en uno.
+local sendQueue
+local function SendGuildQueue(list, family)
+    EVENT_MANAGER:UnregisterForUpdate("NWUIC_SendItems")
+    sendQueue = { list = list, family = family, i = 0, sent = 0 }
+    local function Step()
+        local q = sendQueue
+        if not q then return end
+        q.i = q.i + 1
+        local it = q.list[q.i]
+        if not it then
+            EVENT_MANAGER:UnregisterForUpdate("NWUIC_SendItems")
+            sendQueue = nil
+            ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, NWUI.T("send_done", q.sent))
+            return
+        end
+        local still = it.bag == BAG_GUILDBANK or GetItemId(it.bag, it.slot) == it.id
+        if not still then return end
+        if not NWUI.HasRoomFor(it.bag, it.slot, q.family) then
+            EVENT_MANAGER:UnregisterForUpdate("NWUIC_SendItems")
+            sendQueue = nil
+            NoSpace()
+            if q.sent > 0 then ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, NWUI.T("send_done", q.sent)) end
+            return
+        end
+        NWUI.MoveItem(it.bag, it.slot, q.family)
+        q.sent = q.sent + 1
+    end
+    EVENT_MANAGER:RegisterForUpdate("NWUIC_SendItems", 1100, Step)
+    Step()
+end
+
+function NWUI.SendItems(list, family)
+    if #list == 0 then return end
+    if family == "guild" or list[1].bag == BAG_GUILDBANK then
+        SendGuildQueue(list, family)
+    else
+        SendAllNow(list, family)
+    end
 end
 
 -- ¿Es el mismo objeto y se puede juntar? (mismo enlace, ligado igual)

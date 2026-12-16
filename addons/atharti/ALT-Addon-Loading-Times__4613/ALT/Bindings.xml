@@ -2,7 +2,7 @@
   <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
 	<Category name="|cFFD700ALT|r">
 	  <Action name="ALT_INTERRUPT">
-		<Down>ALT_Interrupt()</Down>
+		<Down>AddonLoadingTimes.Interrupt()</Down>
 	  </Action>
 	</Category>
   </Layer>

@@ -8,7 +8,8 @@ ME.SharedBuilds = SB
 local MESSAGE_START = 4
 local MESSAGE_PART  = 5
 local MESSAGE_GOT   = 6
-local FORMAT        = 1
+local FORMAT        = 2
+local LEGACY_FORMAT = 1
 local MAX_SHARED    = 20
 local MAX_NAME      = 40
 local MAX_EFFECTS   = 25
@@ -112,9 +113,9 @@ local function ChannelReady()
     local ok, holder = lib:StartGroupChannel()
     if ok then return true end
     if holder then
-        Say("Sharing builds can't work while " .. tostring(holder) .. " is on.")
+        Say("Turn off " .. tostring(holder) .. " in Add-Ons to share builds.")
     else
-        Say("Sharing builds isn't available right now.")
+        Say("Can't share builds right now. Try again soon.")
     end
     return false
 end
@@ -122,26 +123,72 @@ end
 --------------------------------------------------
 -- Encoding
 --------------------------------------------------
+local WORD_BITS = 30
+
+local function BitLength(value)
+    local length = 0
+    while value >= 1 do
+        value = zo_floor(value / 2)
+        length = length + 1
+    end
+    return length
+end
+
 local function Writer()
-    local values = {}
+    local words = {}
+    local acc, used = 0, 0
     local writer = {}
-    function writer.Push(value) values[#values + 1] = Clamp(value, 31) end
-    function writer.Values() return values end
+    function writer.Push(value, bits)
+        value = Clamp(value, bits)
+        while bits > 0 do
+            local take = zo_min(bits, WORD_BITS - used)
+            local size = 2 ^ take
+            acc = acc + (value % size) * (2 ^ used)
+            value = zo_floor(value / size)
+            bits = bits - take
+            used = used + take
+            if used == WORD_BITS then
+                words[#words + 1] = acc
+                acc, used = 0, 0
+            end
+        end
+    end
+    function writer.PushVar(value)
+        value = Clamp(value, 24)
+        local length = BitLength(value)
+        writer.Push(length, 5)
+        if length > 0 then writer.Push(value, length) end
+    end
+    function writer.Values()
+        if used > 0 then
+            words[#words + 1] = acc
+            acc, used = 0, 0
+        end
+        return words
+    end
     return writer
 end
 
+local BITS = {
+    count     = 8,
+    ability   = 22,
+    item      = 22,
+    line      = 16,
+    star      = 16,
+    stat      = 8,
+    statValue = 22,
+    effect    = 22,
+}
+
 local function PushName(w, name)
     name = tostring(name or ""):sub(1, MAX_NAME)
-    w.Push(#name)
-    for i = 1, #name, 3 do
-        local a, b, c = string.byte(name, i, i + 2)
-        w.Push((a or 0) + (b or 0) * 256 + (c or 0) * 65536)
-    end
+    w.Push(#name, 6)
+    for i = 1, #name do w.Push(string.byte(name, i), 8) end
 end
 
 local function MasteryFor(build)
     local list, lineId = {}, nil
-    for _, entry in ipairs(build.skills or {}) do
+    for _, entry in ipairs(ME.Builds.share.Skills(build)) do
         local lineData = entry.l and SKILLS_DATA_MANAGER:GetSkillLineDataById(entry.l)
         local isMastery = lineData and lineData.IsClassMastery and lineData:IsClassMastery()
         local skillData = isMastery and lineData:GetSkillDataByIndex(entry.i)
@@ -160,33 +207,37 @@ end
 local function Encode(build)
     local parts = Parts()
     local w = Writer()
-    w.Push(FORMAT)
+    w.Push(FORMAT, 4)
     PushName(w, build.name)
-    w.Push(build.saved or GetTimeStamp())
+    local saved = build.saved or GetTimeStamp()
+    w.Push(saved % 65536, 16)
+    w.Push(zo_floor(saved / 65536), 16)
 
     local first, last = parts.SlotRange()
     for _, category in ipairs(parts.Bars) do
-        local saved = build.bars and build.bars[category] or {}
+        local savedBar = build.bars and build.bars[category] or {}
         for slot = first, last do
-            w.Push(parts.SlotAbility(saved[slot]) or 0)
+            w.Push(parts.SlotAbility(savedBar[slot]) or 0, BITS.ability)
         end
     end
 
     local lines = build.lines or {}
-    w.Push(#lines)
-    for i = 1, #lines do w.Push(lines[i]) end
+    w.Push(zo_min(#lines, 5), 3)
+    for i = 1, zo_min(#lines, 5) do w.Push(lines[i], BITS.line) end
 
     local attributes = build.attributes or {}
-    w.Push(Clamp(attributes[ATTRIBUTE_HEALTH], 7) + Clamp(attributes[ATTRIBUTE_MAGICKA], 7) * 128
-        + Clamp(attributes[ATTRIBUTE_STAMINA], 7) * 16384)
+    w.Push(attributes[ATTRIBUTE_HEALTH], 7)
+    w.Push(attributes[ATTRIBUTE_MAGICKA], 7)
+    w.Push(attributes[ATTRIBUTE_STAMINA], 7)
 
     local stones = build.mundus or {}
-    w.Push(Clamp(stones[1], 8) + Clamp(stones[2], 8) * 256 + zo_min(#stones, 2) * 65536)
+    w.Push(zo_min(#stones, 2), 2)
+    for i = 1, zo_min(#stones, 2) do w.Push(stones[i], 8) end
 
     local mastery, masteryLine = MasteryFor(build)
-    w.Push(masteryLine or 0)
-    w.Push(#mastery)
-    for i = 1, #mastery do w.Push(mastery[i]) end
+    w.Push(masteryLine or 0, BITS.line)
+    w.Push(zo_min(#mastery, 20), 5)
+    for i = 1, zo_min(#mastery, 20) do w.Push(mastery[i], BITS.ability) end
 
     local gear = {}
     for _, list in ipairs(parts.GearSlots) do
@@ -196,15 +247,21 @@ local function Encode(build)
             if fields and (fields[1] or 0) > 0 then gear[#gear + 1] = { slot = slot, f = fields } end
         end
     end
-    w.Push(#gear)
-    for _, entry in ipairs(gear) do
+    w.Push(zo_min(#gear, 20), 5)
+    for i = 1, zo_min(#gear, 20) do
+        local entry = gear[i]
         local f = entry.f
         local enchanted = (f[4] or 0) > 0 and 1 or 0
-        w.Push(Clamp(entry.slot, 5) + enchanted * 32 + Clamp(f[2], 9) * 64 + Clamp(f[3], 7) * 32768 + Clamp(f[7], 6) * 4194304)
-        w.Push(f[1])
+        w.Push(entry.slot, 5)
+        w.Push(f[1], BITS.item)
+        w.Push(f[2], 9)
+        w.Push(f[3], 7)
+        w.Push(f[7], 6)
+        w.Push(enchanted, 1)
         if enchanted == 1 then
-            w.Push(f[4])
-            w.Push(Clamp(f[5], 9) + Clamp(f[6], 7) * 512)
+            w.Push(f[4], BITS.item)
+            w.Push(f[5], 9)
+            w.Push(f[6], 7)
         end
     end
 
@@ -212,44 +269,65 @@ local function Encode(build)
     for slot, entry in pairs(build.quickslots or {}) do
         if type(entry) == "table" and (entry.t or 0) ~= 0 then quick[#quick + 1] = { slot = slot, e = entry } end
     end
-    w.Push(#quick)
-    for _, q in ipairs(quick) do
+    w.Push(zo_min(#quick, 15), 4)
+    for i = 1, zo_min(#quick, 15) do
+        local q = quick[i]
         local entry = q.e
         local id = entry.id or 0
         local f = entry.t == ACTION_TYPE_ITEM and LinkFields(entry.link) or nil
         if f then id = f[1] or id end
-        w.Push(Clamp(q.slot, 4) + Clamp(entry.t, 4) * 16 + Clamp(id, 22) * 256)
+        w.Push(q.slot, 4)
+        w.Push(entry.t, 4)
+        w.Push(id, BITS.item)
         if entry.t == ACTION_TYPE_ITEM then
-            w.Push(f and (Clamp(f[2], 9) + Clamp(f[3], 7) * 512) or 0)
+            w.Push(f and f[2] or 0, 9)
+            w.Push(f and f[3] or 0, 7)
         end
     end
 
     local champion = build.champion or {}
     local stars = {}
     for slot, skillId in pairs(champion.stars or {}) do stars[#stars + 1] = { slot = slot, id = skillId } end
-    w.Push(#stars)
-    for _, star in ipairs(stars) do w.Push(Clamp(star.slot, 8) + Clamp(star.id, 16) * 256) end
+    w.Push(zo_min(#stars, 31), 5)
+    for i = 1, zo_min(#stars, 31) do
+        w.Push(stars[i].slot, 8)
+        w.Push(stars[i].id, BITS.star)
+    end
     local spent = {}
     for disciplineId, points in pairs(champion.spent or {}) do spent[#spent + 1] = { id = disciplineId, points = points } end
-    w.Push(#spent)
-    for _, entry in ipairs(spent) do w.Push(Clamp(entry.id, 8) + Clamp(entry.points, 16) * 256) end
+    w.Push(zo_min(#spent, 7), 3)
+    for i = 1, zo_min(#spent, 7) do
+        w.Push(spent[i].id, 8)
+        w.Push(spent[i].points, 16)
+    end
     local points = {}
     for skillId, count in pairs(champion.points or {}) do points[#points + 1] = { id = skillId, points = count } end
-    w.Push(#points)
-    for _, entry in ipairs(points) do w.Push(Clamp(entry.id, 16) + Clamp(entry.points, 8) * 65536) end
+    table.sort(points, function(a, b) return a.id < b.id end)
+    w.Push(zo_min(#points, 255), BITS.count)
+    local previous = 0
+    for i = 1, zo_min(#points, 255) do
+        w.PushVar(points[i].id - previous)
+        previous = points[i].id
+        w.Push(points[i].points, 8)
+    end
 
     local stats = {}
     for stat, value in pairs(build.stats or {}) do stats[#stats + 1] = { stat = stat, value = value } end
-    w.Push(#stats)
-    for _, entry in ipairs(stats) do w.Push(Clamp(entry.stat, 8) + Clamp(entry.value, 22) * 256) end
+    w.Push(zo_min(#stats, 63), 6)
+    for i = 1, zo_min(#stats, 63) do
+        w.Push(stats[i].stat, BITS.stat)
+        w.Push(stats[i].value, BITS.statValue)
+    end
 
     local effects = build.effects or {}
     local count = zo_min(#effects, MAX_EFFECTS)
-    w.Push(count)
+    w.Push(count, 5)
     for i = 1, count do
         local effect = effects[i]
-        local flags = (effect.food and 1 or 0) + (effect.debuff and 2 or 0) + Clamp(effect.stacks, 5) * 4
-        w.Push(Clamp(effect.id, 24) + flags * 16777216)
+        w.Push(effect.id, BITS.effect)
+        w.Push(effect.food and 1 or 0, 1)
+        w.Push(effect.debuff and 1 or 0, 1)
+        w.Push(effect.stacks, 5)
     end
 
     return w.Values()
@@ -258,7 +336,7 @@ end
 --------------------------------------------------
 -- Decoding
 --------------------------------------------------
-local function Reader(values)
+local function LegacyReader(values)
     local index = 0
     local reader = {}
     function reader.Next()
@@ -273,7 +351,7 @@ local function Split(value, bits)
     return value % size, zo_floor(value / size)
 end
 
-local function ReadName(r)
+local function LegacyReadName(r)
     local length = zo_min(r.Next(), MAX_NAME)
     local bytes = {}
     for _ = 1, length, 3 do
@@ -291,12 +369,12 @@ local function ReadName(r)
     return table.concat(chars)
 end
 
-local function Decode(values)
+local function LegacyDecode(values)
     local parts = Parts()
-    local r = Reader(values)
-    if r.Next() ~= FORMAT then return nil end
+    local r = LegacyReader(values)
+    if r.Next() ~= LEGACY_FORMAT then return nil end
     local build = { shared = true }
-    build.name = ReadName(r)
+    build.name = LegacyReadName(r)
     if build.name == "" then build.name = "Build" end
     build.saved = r.Next()
 
@@ -405,6 +483,153 @@ local function Decode(values)
     return build
 end
 
+local function Reader(values)
+    local index, acc, left = 0, 0, 0
+    local reader = {}
+    function reader.NextVar()
+        local length = reader.Next(5)
+        if length == 0 then return 0 end
+        return reader.Next(length)
+    end
+    function reader.Next(bits)
+        local value, shift = 0, 0
+        while bits > 0 do
+            if left == 0 then
+                index = index + 1
+                acc = values[index] or 0
+                left = WORD_BITS
+            end
+            local take = zo_min(bits, left)
+            local size = 2 ^ take
+            value = value + (acc % size) * (2 ^ shift)
+            acc = zo_floor(acc / size)
+            left = left - take
+            bits = bits - take
+            shift = shift + take
+        end
+        return value
+    end
+    return reader
+end
+
+local function Decode(values)
+    if values[1] == LEGACY_FORMAT then return LegacyDecode(values) end
+    local parts = Parts()
+    local r = Reader(values)
+    if r.Next(4) ~= FORMAT then return nil end
+    local build = { shared = true }
+    local length = zo_min(r.Next(6), MAX_NAME)
+    local chars = {}
+    for _ = 1, length do
+        local byte = r.Next(8)
+        if byte > 0 then chars[#chars + 1] = string.char(byte) end
+    end
+    build.name = table.concat(chars)
+    if build.name == "" then build.name = "Build" end
+    build.saved = r.Next(16) + r.Next(16) * 65536
+
+    local first, last = parts.SlotRange()
+    build.bars = {}
+    for _, category in ipairs(parts.Bars) do
+        local bar = {}
+        for slot = first, last do
+            local abilityId = r.Next(BITS.ability)
+            if abilityId > 0 then bar[slot] = { a = abilityId } end
+        end
+        build.bars[category] = bar
+    end
+
+    build.lines = {}
+    for _ = 1, r.Next(3) do build.lines[#build.lines + 1] = r.Next(BITS.line) end
+
+    local health, magicka, stamina = r.Next(7), r.Next(7), r.Next(7)
+    build.attributes = { [ATTRIBUTE_HEALTH] = health, [ATTRIBUTE_MAGICKA] = magicka, [ATTRIBUTE_STAMINA] = stamina }
+
+    build.mundus = {}
+    for _ = 1, r.Next(2) do build.mundus[#build.mundus + 1] = r.Next(8) end
+
+    build.masteryLine = r.Next(BITS.line)
+    if build.masteryLine == 0 then build.masteryLine = nil end
+    build.mastery = {}
+    for _ = 1, r.Next(5) do build.mastery[#build.mastery + 1] = r.Next(BITS.ability) end
+
+    build.gear = {}
+    for _ = 1, r.Next(5) do
+        local slot = r.Next(5)
+        local itemId = r.Next(BITS.item)
+        local subtype = r.Next(9)
+        local level = r.Next(7)
+        local transmute = r.Next(6)
+        local enchantId, enchantSub, enchantLevel = 0, 0, 0
+        if r.Next(1) == 1 then
+            enchantId = r.Next(BITS.item)
+            enchantSub = r.Next(9)
+            enchantLevel = r.Next(7)
+        end
+        build.gear[slot] = {
+            link = ItemLink(itemId, subtype, level, enchantId, enchantSub, enchantLevel, transmute, 10000),
+        }
+    end
+
+    build.quickslots = {}
+    for _ = 1, r.Next(4) do
+        local slot = r.Next(4)
+        local slotType = r.Next(4)
+        local id = r.Next(BITS.item)
+        local entry = { t = slotType, id = id }
+        if slotType == ACTION_TYPE_ITEM then
+            local subtype, level = r.Next(9), r.Next(7)
+            entry.link = ItemLink(id, subtype, level, 0, 0, 0, 0, 0)
+            entry.n = GetItemLinkName(entry.link)
+            entry.icon = GetItemLinkIcon(entry.link)
+        elseif slotType == ACTION_TYPE_COLLECTIBLE then
+            entry.n = GetCollectibleName(id)
+            entry.icon = GetCollectibleIcon(id)
+        else
+            entry.n = ""
+            entry.icon = ""
+        end
+        build.quickslots[slot] = entry
+    end
+
+    build.champion = { stars = {}, spent = {}, points = {} }
+    for _ = 1, r.Next(5) do
+        local slot = r.Next(8)
+        build.champion.stars[slot] = r.Next(BITS.star)
+    end
+    for _ = 1, r.Next(3) do
+        local id = r.Next(8)
+        build.champion.spent[id] = r.Next(16)
+    end
+    local previous = 0
+    for _ = 1, r.Next(BITS.count) do
+        local id = previous + r.NextVar()
+        previous = id
+        build.champion.points[id] = r.Next(8)
+    end
+
+    build.stats = {}
+    for _ = 1, r.Next(6) do
+        local stat = r.Next(BITS.stat)
+        build.stats[stat] = r.Next(BITS.statValue)
+    end
+
+    build.effects = {}
+    for _ = 1, r.Next(5) do
+        local id = r.Next(BITS.effect)
+        local food, debuff, stacks = r.Next(1), r.Next(1), r.Next(5)
+        build.effects[#build.effects + 1] = {
+            id     = id,
+            name   = GetAbilityName(id),
+            icon   = GetAbilityIcon(id),
+            food   = food == 1 or nil,
+            debuff = debuff == 1 or nil,
+            stacks = stacks > 1 and stacks or nil,
+        }
+    end
+    return build
+end
+
 --------------------------------------------------
 -- Sending
 --------------------------------------------------
@@ -416,14 +641,14 @@ local function Send(build, targetName)
     end
     if not IsUnitGrouped("player") then
         if targetName then
-            Say("|c" .. NAME_COLOR .. Plain(targetName) .. "|r needs to be in your group to share a build.")
+            Say("|c" .. NAME_COLOR .. Plain(targetName) .. "|r has to be in your group.")
         else
-            Say("You need to be in a group to share a build.")
+            Say("Join a group to share a build.")
         end
         return
     end
     if targetName and not GroupTagFor(targetName) then
-        Say("|c" .. NAME_COLOR .. Plain(targetName) .. "|r needs to be in your group to share a build.")
+        Say("|c" .. NAME_COLOR .. Plain(targetName) .. "|r has to be in your group.")
         return
     end
     if not ChannelReady() then return end
@@ -457,7 +682,8 @@ local function Send(build, targetName)
         index = index + PART_VALUES
     end
     local who = targetName and ("|c" .. NAME_COLOR .. Plain(targetName) .. "|r") or "your group"
-    Say("Sharing |c" .. NAME_COLOR .. tostring(build.name) .. "|r with " .. who .. ". It takes a few seconds.")
+    local seconds = zo_max(10, math.ceil((part + 1) * 1.25 / 5) * 5)
+    Say("Sending |c" .. NAME_COLOR .. tostring(build.name) .. "|r to " .. who .. ". Takes about " .. seconds .. " seconds.")
     SB:Track(transfer, build.name, expected, targetName ~= nil, WAIT_BASE_MS + (part + 1) * WAIT_PART_MS)
 end
 
@@ -561,8 +787,8 @@ local function SaveShared(from, values)
             if old.hash == build.hash then return end
             table.remove(list, i)
             table.insert(list, 1, build)
-            Say(ME:Accent(from) .. " updated a shared build: |c" .. NAME_COLOR .. build.name
-                .. "|r. It's in Builds → Shared Builds to view or delete.")
+            Say(ME:Accent(from) .. " updated |c" .. NAME_COLOR .. build.name
+                .. "|r. It's in Builds → Shared Builds.")
             local parts = Parts()
             if parts then parts.Refresh() end
             return
@@ -570,8 +796,8 @@ local function SaveShared(from, values)
     end
     table.insert(list, 1, build)
     while #list > MAX_SHARED do table.remove(list) end
-    Say(ME:Accent(from) .. " shared a build: |c" .. NAME_COLOR .. build.name
-        .. "|r. It's in Builds → Shared Builds to view or delete.")
+    Say(ME:Accent(from) .. " shared |c" .. NAME_COLOR .. build.name
+        .. "|r with you. It's in Builds → Shared Builds.")
     local parts = Parts()
     if parts then parts.Refresh() end
 end
@@ -712,7 +938,7 @@ local function SharedPage(build)
                 buttonText = "Delete",
                 disabled   = Off,
                 confirm    = function() return "Delete " .. build.name .. " from Shared Builds?" end,
-                tooltip    = "Removes this build from Shared Builds.",
+                tooltip    = "Removes this build from your Shared Builds.",
                 func       = function() DeleteShared(build) end,
             },
         },
@@ -724,14 +950,14 @@ function SB:MenuOption()
         type    = "submenu",
         name    = "Shared Builds",
         icon    = SUBMENU_ICON,
-        tooltip = "Builds people in your group shared with you.\n\nTo share one of yours, either:\n" .. ME:Bullets({
-                "Open it and press " .. ME:TipName("Share"),
-                "Highlight a player in chat, Friends, your guild or your group, open their options and pick " .. ME:TipName("All In One: Share Build"),
+        tooltip = "Builds people in your group sent you.\n\nTo share one of yours, either:\n" .. ME:Bullets({
+                "Open it and pick " .. ME:TipName("Share"),
+                "Highlight a player in chat, Friends, your guild or your group, press " .. ME:Button("A") .. " for their options and pick " .. ME:TipName("All In One: Share Build"),
             })
-            .. "\n\nYou both need to be in the same group and have " .. ME:Brand("All In One") .. " with Builds on.\n\n"
+            .. "\n\nYou both need to be in the same group with " .. ME:Brand("All In One") .. " and Builds on.\n\n"
             .. ME:Bullets({
-                "If someone shares the same build again, you only get it once",
-                "Up to " .. MAX_SHARED .. " are kept, and the oldest is removed when it's full",
+                "The same build sent twice only shows once",
+                "Up to " .. MAX_SHARED .. " are kept, and the oldest goes when it's full",
             }),
         options = function()
             local options = {}

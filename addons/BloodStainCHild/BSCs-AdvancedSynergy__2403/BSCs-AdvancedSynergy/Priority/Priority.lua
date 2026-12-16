@@ -2,18 +2,22 @@ BSCASynergy = BSCASynergy or {}
 local BSCAS = BSCASynergy
 
 local MAX_SLOTS = 6
-local DEFAULT_GROUP_NAME = "Default"
 	
 local debug_mode = false
 function BSCAS.ProrityDebugMode()
     debug_mode = not debug_mode
     BSCAS:PrintDebug("Debug Mode (Priority Synergie) " .. (debug_mode and "Enabled!" or "Disabled!"))
 end
-local function PrintDebug(FormatedText)
-	if debug_mode then
-		BSCAS:PrintDebug(FormatedText)
-	end
+local function PrintDebug(text, ...)
+    if not debug_mode then return end
+
+    if select("#", ...) > 0 then
+        text = zo_strformat(text, ...)
+    end
+
+    BSCAS:PrintDebug(text)
 end
+
 ------------------------------------------------------------------------------
 -- Current Synergie UI
 ------------------------------------------------------------------------------
@@ -58,8 +62,8 @@ function BSCAS:UpdateAvailableSynergies()
 	local shownAbilities = {} 
 	local controlIndex = 1
     for synergyIndex = 1, numToShow do
-		local _synergyName_, _iconFilename_, _prompt_, _priority_, _synergyAbilityId_, _canBeUsed_ = GetSynergyInfoAtIndex(synergyIndex)
-		PrintDebug(zo_strformat("Name [<<1>>] Prior[<<2>>] ID[<<3>>]", _synergyName_, _priority_, _synergyAbilityId_))	
+		local _synergyName_, _iconFilename_, _, _priority_, _synergyAbilityId_, _canBeUsed_ = GetSynergyInfoAtIndex(synergyIndex)
+		PrintDebug("Name [<<1>>] Prior[<<2>>] ID[<<3>>]", _synergyName_, _priority_, _synergyAbilityId_)	
 		if _synergyAbilityId_ and not shownAbilities[_synergyAbilityId_] then	
 			shownAbilities[_synergyAbilityId_] = true	
 			BSCAS:AddSynergy(_synergyName_, _iconFilename_, _priority_, _synergyAbilityId_)
@@ -106,15 +110,11 @@ function BSCAS:CreatePrioPreset(name, copyCurrent)
     if self.SV_acc.PRIO_PRESETS[name] then return false end -- existiert schon
 
     if copyCurrent then
-        local current = self:GetActivePrioPreset()
-        local copy = {}
-        for id, prio in pairs(current) do
-            copy[id] = prio
-        end
-        self.SV_acc.PRIO_PRESETS[name] = copy
-    else
-        self.SV_acc.PRIO_PRESETS[name] = {}
-    end
+    self.SV_acc.PRIO_PRESETS[name] =
+        ZO_DeepTableCopy(self:GetActivePrioPreset())
+	else
+		self.SV_acc.PRIO_PRESETS[name] = { groups = {} }
+	end
 	BSCAS:PrioUpdateCombobox()
 	BSCAS:ApplyPrioPreset(name)
     return true
@@ -128,29 +128,50 @@ function BSCAS:DeletePrioPreset(name)
 			BSCAS:ApplyPrioPreset("Default")
         end
 		BSCAS:PrioUpdateCombobox()
+		if self.SV.SELECTED_PRIO_PRESET_TANK == name then
+			self.SV.SELECTED_PRIO_PRESET_TANK = "Default"
+		end
+		if self.SV.SELECTED_PRIO_PRESET_HEAL == name then
+			self.SV.SELECTED_PRIO_PRESET_HEAL = "Default"
+		end
+		if self.SV.SELECTED_PRIO_PRESET_DPS == name then
+			self.SV.SELECTED_PRIO_PRESET_DPS = "Default"
+		end
         return true
     end
     return false
 end
 
 function BSCAS:ApplyPrioPreset(presetName)
-    local preset = self.SV_acc.PRIO_PRESETS[presetName or self.SV.SELECTED_PRIO_PRESET]
+    local presets = self.SV_acc.PRIO_PRESETS
+
+    presetName = presetName or self.SV.SELECTED_PRIO_PRESET
+
+    if not presets[presetName] then
+        presetName = "Default"
+    end
+
+    local preset = presets[presetName]
     if not preset then return end
+
     ClearAllSynergyPriorityOverrides()
-    -- Neue Struktur: preset.groups = { { name="", synergies={ [idx]=synergyId } }, ... }
+
     if preset.groups then
         for groupIndex, group in ipairs(preset.groups) do
-            local priority = groupIndex
-            for idx, synergyId in pairs(group.synergies or {}) do
+            for _, synergyId in pairs(group.synergies or {}) do
                 if type(synergyId) == "number" then
-                    SetSynergyPriorityOverride(synergyId, priority)
+                    SetSynergyPriorityOverride(synergyId, groupIndex)
                 else
-                    d(string.format("[BSCAS] Warning: Invalid synergyId '%s' in group '%s'", tostring(synergyId), group.name))
+                    d(string.format(
+                        "[BSCAS] Warning: Invalid synergyId '%s' in group '%s'",
+                        tostring(synergyId),
+                        tostring(group.name)
+                    ))
                 end
             end
         end
     else
-        -- Fallback: alte Struktur ohne groups
+        -- Legacy preset format
         for synergyId, priority in pairs(preset) do
             if type(synergyId) == "number" then
                 SetSynergyPriorityOverride(synergyId, priority)
@@ -159,10 +180,15 @@ function BSCAS:ApplyPrioPreset(presetName)
     end
 
     self.SV.SELECTED_PRIO_PRESET = presetName
-	
-	if BSCAS.SV.PRINT_PRIORITY_PRESET_LOADED then
-		CHAT_ROUTER:AddSystemMessage(zo_strformat("|cFFFFFFBSCs-AS Priority Preset: <<1>> applied.|r", BSCAS.SV.SELECTED_PRIO_PRESET))
-	end
+
+    if self.SV.PRINT_PRIORITY_PRESET_LOADED then
+        CHAT_ROUTER:AddSystemMessage(
+            zo_strformat(
+                "|cFFFFFFBSCs-AS Priority Preset: <<1>> applied.|r",
+                presetName
+            )
+        )
+    end
 end
 
 function BSCAS:PrioPresetExists(name)
@@ -177,11 +203,23 @@ function BSCAS:GetListPrioNames()
 	return List
 end
 function BSCAS:PrioUpdateCombobox()
-	-- Update the dropbox
-	BSCAS_PresetPrioDropdown:UpdateChoices(BSCAS:GetListPrioNames())
-	BSCAS_PrioPresetDropdownTank:UpdateChoices(BSCAS:GetListPrioNames())
-	BSCAS_PrioPresetDropdownHeal:UpdateChoices(BSCAS:GetListPrioNames())
-	BSCAS_PrioPresetDropdownDps:UpdateChoices(BSCAS:GetListPrioNames())	
+	-- The settings controls are created lazily when the settings menu is opened.
+	-- Sharing/importing a preset can happen before that, so only update controls
+	-- that already exist.
+	local choices = BSCAS:GetListPrioNames()
+
+	if BSCAS_PresetPrioDropdown ~= nil then
+		BSCAS_PresetPrioDropdown:UpdateChoices(choices)
+	end
+	if BSCAS_PrioPresetDropdownTank ~= nil then
+		BSCAS_PrioPresetDropdownTank:UpdateChoices(choices)
+	end
+	if BSCAS_PrioPresetDropdownHeal ~= nil then
+		BSCAS_PrioPresetDropdownHeal:UpdateChoices(choices)
+	end
+	if BSCAS_PrioPresetDropdownDps ~= nil then
+		BSCAS_PrioPresetDropdownDps:UpdateChoices(choices)
+	end
 end
 
 local function HookRoleChange()
@@ -190,19 +228,19 @@ local function HookRoleChange()
 		if role == LFG_ROLE_TANK then
 			if BSCAS.SV.SELECTED_PRIO_PRESET_TANK ~= "Default" then
 				BSCAS.SV.SELECTED_PRIO_PRESET = BSCAS.SV.SELECTED_PRIO_PRESET_TANK
-				CHAT_ROUTER:AddSystemMessage(zo_strformat("|cFFFFFFBSCs-AS Loading Priority "..GetString("SI_LFGROLE", LFG_ROLE_TANK).." "..GetString(SI_SYNERGY_NAME_PRE)..": <<1>>|r", BSCAS.SV.SELECTED_PRESET_TANK))
+				CHAT_ROUTER:AddSystemMessage(zo_strformat("|cFFFFFFBSCs-AS Loading Priority "..GetString("SI_LFGROLE", LFG_ROLE_TANK).." "..GetString(SI_SYNERGY_NAME_PRE)..": <<1>>|r", BSCAS.SV.SELECTED_PRIO_PRESET_TANK))
 				BSCAS.PlaySound(1, SOUNDS.OUTFIT_GAMEPAD_UNDO_CHANGES)
 			end
 		elseif role == LFG_ROLE_HEAL then	
 			if BSCAS.SV.SELECTED_PRIO_PRESET_HEAL ~= "Default" then	
 				BSCAS.SV.SELECTED_PRIO_PRESET = BSCAS.SV.SELECTED_PRIO_PRESET_HEAL
-				CHAT_ROUTER:AddSystemMessage(zo_strformat("|cFFFFFFBSCs-AS Loading Priority "..GetString("SI_LFGROLE", LFG_ROLE_HEAL).." "..GetString(SI_SYNERGY_NAME_PRE)..": <<1>>|r", BSCAS.SV.SELECTED_PRESET_HEAL))
+				CHAT_ROUTER:AddSystemMessage(zo_strformat("|cFFFFFFBSCs-AS Loading Priority "..GetString("SI_LFGROLE", LFG_ROLE_HEAL).." "..GetString(SI_SYNERGY_NAME_PRE)..": <<1>>|r", BSCAS.SV.SELECTED_PRIO_PRESET_HEAL))
 				BSCAS.PlaySound(1, SOUNDS.OUTFIT_GAMEPAD_UNDO_CHANGES)
 			end
 		else			
 			if BSCAS.SV.SELECTED_PRIO_PRESET_DPS ~= "Default" then
 				BSCAS.SV.SELECTED_PRIO_PRESET = BSCAS.SV.SELECTED_PRIO_PRESET_DPS
-				CHAT_ROUTER:AddSystemMessage(zo_strformat("|cFFFFFFBSCs-AS Loading Priority "..GetString("SI_LFGROLE", LFG_ROLE_DPS).." "..GetString(SI_SYNERGY_NAME_PRE)..": <<1>>|r", BSCAS.SV.SELECTED_PRESET_DPS))
+				CHAT_ROUTER:AddSystemMessage(zo_strformat("|cFFFFFFBSCs-AS Loading Priority "..GetString("SI_LFGROLE", LFG_ROLE_DPS).." "..GetString(SI_SYNERGY_NAME_PRE)..": <<1>>|r", BSCAS.SV.SELECTED_PRIO_PRESET_DPS))
 				BSCAS.PlaySound(1, SOUNDS.OUTFIT_GAMEPAD_UNDO_CHANGES)
 			end
 		end
@@ -280,54 +318,33 @@ function BSCAS:ConvertOldPresets()
     for name, preset in pairs(self.SV_acc.PRIO_PRESETS or {}) do
         if not preset.groups then
             local newPreset = { groups = {} }
-            local group = { name = "Default", synergies = {} }
+            local byPriority = {}
+            local priorities = {}
 
+            -- Legacy: preset[abilityId] = priority. Die alte Implementierung
+            -- hat hier versehentlich eine undefinierte abilityId eingefügt.
             for id, prio in pairs(preset) do
-                table.insert(group.synergies, abilityId)					
+                id = tonumber(id)
+                prio = tonumber(prio)
+                if id and prio then
+                    if not byPriority[prio] then
+                        byPriority[prio] = { name = "Priority " .. tostring(prio), synergies = {} }
+                        table.insert(priorities, prio)
+                    end
+                    table.insert(byPriority[prio].synergies, id)
+                end
             end
 
-            table.insert(newPreset.groups, group)
+            table.sort(priorities)
+            for _, prio in ipairs(priorities) do
+                table.sort(byPriority[prio].synergies)
+                table.insert(newPreset.groups, byPriority[prio])
+            end
+
             self.SV_acc.PRIO_PRESETS[name] = newPreset
-            PrintDebug(string.format("[BSCAS] Converted old preset '%s' to group-based format.", name))
+            PrintDebug("[BSCAS] Converted old preset '<<1>>' to group-based format.", name)
         end
     end
-end
--- Add a new empty group to a preset
-function BSCAS:AddGroup(presetName, groupName)
-    if not presetName or not groupName or groupName == "" then return false end
-    if not self.SV_acc.PRIO_PRESETS then self.SV_acc.PRIO_PRESETS = {} end
-    if not self.SV_acc.PRIO_PRESETS[presetName] then self.SV_acc.PRIO_PRESETS[presetName] = {} end
-
-    local preset = self.SV_acc.PRIO_PRESETS[presetName]
-    if not preset.groups then preset.groups = {} end
-
-    -- Check for duplicate names
-    for _, group in ipairs(preset.groups) do
-        if zo_strlower(group.name or "") == zo_strlower(groupName) then
-            d(string.format("[BSCAS] Group '%s' already exists in preset '%s'.", groupName, presetName))
-            return false
-        end
-    end
-
-    -- Respect the 25 group limit
-    local MAX_GROUPS = 25
-    if #preset.groups >= MAX_GROUPS then
-        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GENERAL_ALERT_ERROR, string.format("Maximum of %d groups reached!", MAX_GROUPS))
-        return false
-    end
-
-    -- Create new group structure
-    local newGroup = {
-        name = groupName,
-        synergies = {},
-    }
-
-    table.insert(preset.groups, newGroup)
-    d(string.format("[BSCAS] Added new group '%s' to preset '%s'.", groupName, presetName))
-
-    -- Optional: automatically apply the preset after adding
-    self:ApplyPrioPreset(presetName)
-    return true
 end
 -- Hilfsfunktion: Synergy-Liste für eine Gruppe auf Array-Normalform bringen
 function BSCAS:NormalizeSynergyList(group)
@@ -384,7 +401,7 @@ function BSCAS:AddSynergyToGroup(presetName, groupIndex, abilityId)
     if SynergyListContains(list, abilityId) then return false end
     table.insert(list, abilityId)
 	SetSynergyPriorityOverride(abilityId, groupIndex)
-    PrintDebug(string.format("[BSCAS] Added synergy %d to group '%s' (#=%d)", abilityId, group.name or tostring(groupIndex), #list))
+    PrintDebug("[BSCAS] Added synergy <<1>> to group '<<2>>' (#=<<3>>)", abilityId, group.name or groupIndex, #list)
     return true
 end
 
@@ -401,7 +418,7 @@ function BSCAS:RemoveSynergyFromGroup(presetName, groupIndex, abilityId)
         if list[i] == abilityId then
             table.remove(list, i)
             ClearSynergyPriorityOverride(abilityId)
-            PrintDebug(string.format("[BSCAS] Removed synergy %d from group '%s' (#=%d)", abilityId, group.name or tostring(groupIndex), #list))
+            PrintDebug("[BSCAS] Removed synergy <<1>> from group '<<2>>' (#=<<3>>)", abilityId, group.name or groupIndex, #list)
             return true
         end
     end

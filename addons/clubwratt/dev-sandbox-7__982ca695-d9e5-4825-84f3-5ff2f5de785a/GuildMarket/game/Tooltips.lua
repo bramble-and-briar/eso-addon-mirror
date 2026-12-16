@@ -15,9 +15,23 @@
 --   Tooltips.Hear(label, fn)    fn() whenever an item tooltip was laid out or a tooltip that held an item was
 --                               cleared, so a button that follows Held can ask again. Returns what stops it
 --   Tooltips.Beside(itemLink)   the game's own tooltip of that item, to the right of the screen (the add-on's
---                               lines come with it, through the hook below)
---   Tooltips.Words(title, text) a title and words there instead
+--                               lines come with it, through the hook below): the card. Laid out again for the
+--                               same item it keeps its scroll; another item's begins at its top (below)
+--   Tooltips.Words(title, text) a title and words there instead: the card of a thing that is no item (a trader, a
+--                               guild, a column's header). Laid again under the same title, its words moved or
+--                               not, it keeps its scroll as an item's does; another title's begins at its top
 --   Tooltips.Clear()            nothing there
+--
+-- The card's scroll (the right stick scrolls a long card). The game throws a tooltip's scroll back to the top at
+-- every clear and every layout of it, unless told not to (zo_scrolltooltip_gamepad.lua:130-137, through
+-- zo_tooltip_gamepad.lua:31 and :162), and its own screens that lay one card again and again tell it so
+-- (SetTooltipResetScrollOnClear(type, false): collectionsbook_gamepad.lua:287, zo_voicechatchannels_gamepad.lua:266)
+-- and send a new item to the top themselves (ResetScrollTooltipToTop: gamepadinventory.lua:1447). So from the
+-- add-on's first card to Tooltips.Clear the right tooltip keeps its scroll through clears and layouts: the
+-- trader's results, which clear and lay that tooltip as each page of a scan comes (features/trader/Stock), and the
+-- add-on's card laid again over them, leave it where he scrolled it; a card of another thing (another item, words
+-- under another title) begins at the top: one rule, Laid, for both kinds of card. Clear gives the game its default
+-- back.
 --   Tooltips.Rest(label, lay) -> moved, stop   the tooltip beside a cursor, laid only once the cursor rests:
 --                               moved(a, b) as the cursor comes to what a and b name (a row, a header, any two
 --                               values); lay(a, b) is called once it has stood REST_MS on them, and never again
@@ -42,6 +56,8 @@
 -- (the game clears a tooltip before every layout and as it takes it off) forgets it, and Held asks the game's
 -- tooltips which of them has its fragment showing. One text a tooltip is all that is held.
 local GM = GuildMarket
+local Parts = GM.Parts
+local Signal = GM.Signal
 local Guard = GM.Guard
 local Events = GM.Events
 
@@ -56,6 +72,8 @@ local TYPES = { "GAMEPAD_LEFT_TOOLTIP", "GAMEPAD_RIGHT_TOOLTIP", "GAMEPAD_QUAD3_
   "GAMEPAD_QUAD_2_3_TOOLTIP", "GAMEPAD_MOVABLE_TOOLTIP" }
 local heldBy = setmetatable({}, { __mode = "k" })   -- a tooltip -> the item link it was last laid out for
 local hearers = {}              -- { label, fn }
+local lastLaid = nil            -- what the add-on's card last laid is of (an item's link, words' title): laid again
+                                -- of the same, it keeps its scroll
 
 local function Tell()
   for i = 1, #hearers do
@@ -146,15 +164,29 @@ function Tooltips.Hear(label, fn)
   end
 end
 
+-- The card just laid is of `what`: another thing than the card before it begins at its top.
+local function Laid(what)
+  if lastLaid ~= what then
+    GAMEPAD_TOOLTIPS:ResetScrollTooltipToTop(GAMEPAD_RIGHT_TOOLTIP)
+  end
+  lastLaid = what
+end
+
 function Tooltips.Beside(itemLink)
+  GAMEPAD_TOOLTIPS:SetTooltipResetScrollOnClear(GAMEPAD_RIGHT_TOOLTIP, false)
   GAMEPAD_TOOLTIPS:LayoutItem(GAMEPAD_RIGHT_TOOLTIP, itemLink)
+  Laid(itemLink)
 end
 
 function Tooltips.Words(title, text)
+  GAMEPAD_TOOLTIPS:SetTooltipResetScrollOnClear(GAMEPAD_RIGHT_TOOLTIP, false)
   GAMEPAD_TOOLTIPS:LayoutTitleAndDescriptionTooltip(GAMEPAD_RIGHT_TOOLTIP, title, text or "")
+  Laid(title)
 end
 
 function Tooltips.Clear()
+  lastLaid = nil
+  GAMEPAD_TOOLTIPS:SetTooltipResetScrollOnClear(GAMEPAD_RIGHT_TOOLTIP, true)
   GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
 end
 
@@ -179,7 +211,15 @@ function Tooltips.Rest(label, lay)
   return Moved, Stop
 end
 
-Events.Hook(ZO_Tooltip, "AddItemTitle", "the add-on's tooltip lines", OnItemTitle)
-Events.Hook(ZO_Tooltip, "ClearLines", "a tooltip cleared", OnClear)
+-- Placed as the parts are decided at the load (game/Parts). A tooltip made from the class between the add-on's files
+-- and its load event (another add-on's, as its own files or load event run) took the class's methods before these
+-- hooks and carries no lines, as one the game made before the add-on's files ran; the game's own gamepad tooltips
+-- are made at their first use (zo_tooltip_gamepad.lua, GetAndInitializeTooltipContainerTip), after the arrival.
+Signal.On(Parts.DECIDED, function()
+  if Parts.tooltips then
+    Events.Hook(ZO_Tooltip, "AddItemTitle", "the add-on's tooltip lines", OnItemTitle)
+    Events.Hook(ZO_Tooltip, "ClearLines", "a tooltip cleared", OnClear)
+  end
+end)
 
 GM.Tooltips = Tooltips

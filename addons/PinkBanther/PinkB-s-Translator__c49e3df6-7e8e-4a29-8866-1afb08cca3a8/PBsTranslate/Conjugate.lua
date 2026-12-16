@@ -140,6 +140,7 @@ end
 T.Stem = Stem
 T.NaiStem = NaiStem
 T.TeForm = TeForm
+T.Volitional = Volitional
 T.PotentialStem = PotentialStem
 T.KuruStem = KuruStem
 T.GODAN = GODAN

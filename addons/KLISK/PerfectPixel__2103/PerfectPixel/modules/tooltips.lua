@@ -1,4 +1,4 @@
-local PP = PP ---@class PP
+local PP = PP ---@class (partial) PP
 local namespace	= 'Tooltips'
 
 PP.tooltips = function()
@@ -47,16 +47,16 @@ PP.tooltips = function()
 			PP:AddBackdropSettings(namespace),
 			PP:AddEdgeSettings(namespace),
 			{
-				{	type = "header", name = 'Edge color',},
+				{	type = "header", name = GetString(PP_LAM_TOOLTIPS_EDGE_COLOR),},
 				{	type				= "colorpicker",
-					name				= 'Stolen Item',
+					name				= GetString(PP_LAM_TOOLTIPS_STOLEN_ITEM),
 					getFunc				= function() return unpack(sv.edge_col_stolen) end,
 					setFunc				= function(r, g, b, a) sv.edge_col_stolen = { r, g, b, a } end,
 					width				= "full",
 					default				= {r = def.edge_col_stolen[1], g = def.edge_col_stolen[2], b = def.edge_col_stolen[3], a = def.edge_col_stolen[4]},
 				},
 				{	type				= "colorpicker",
-					name				= 'Mythic Item',
+					name				= GetString(PP_LAM_TOOLTIPS_MYTHIC_ITEM),
 					getFunc				= function() return unpack(sv.edge_col_mythic) end,
 					setFunc				= function(r, g, b, a) sv.edge_col_mythic = { r, g, b, a } end,
 					width				= "full",

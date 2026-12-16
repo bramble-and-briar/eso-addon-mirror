@@ -15,10 +15,21 @@ function U.Print(fmt, ...)
     GT.Theme.Chat(text)   -- 1.31.3: the shared chat line (LibFury)
 end
 
+-- 2026.12.11: a line that follows the Chat messages levels (LibFury). feature: "bank", "auto",
+-- "raffle"...; kind: "imp" (important) or "minor". U.Print lines (answers to what you did) always show.
+function U.Tell(feature, kind, fmt, ...)
+    local text = select("#", ...) > 0 and string.format(fmt, ...) or fmt
+    GT.Theme.Chat(text, feature, kind)
+end
+
+-- Which feature an alert belongs to, by the report tab it points at.
+local ALERT_FEATURE = { bank = "bank", auto = "auto", raffle = "raffle", watchlist = "watch" }
+
 -- inbox (1.34.37, optional): { tab =, level = } also leaves the line in Fury's Command Center's
 -- inbox, when that is installed and its inbox is on (see U.Inbox).
+-- 2026.12.11: an important line for the Chat messages levels ("alert": it is on screen already).
 function U.Alert(text, inbox)
-    U.Print(text)
+    GT.Theme.Chat(text, inbox and ALERT_FEATURE[inbox.tab], "alert")
     ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GENERAL_ALERT_ERROR, text)
     if inbox then U.Inbox(text, inbox.level, inbox.tab) end
 end
@@ -29,7 +40,7 @@ end
 function U.Inbox(text, level, tab)
     local CC = FurysCommandCenter
     if not (CC and CC.Post) then return end
-    text = tostring(text):gsub(" Open /gt %a+ and click", " Click"):gsub(" /gt %a+ to review%.", ""):gsub("%s*/gt %a+%.?$", "")
+    text = tostring(text):gsub(" Open /f?gt %a+ and click", " Click"):gsub(" /f?gt %a+ to review%.", ""):gsub("%s*/f?gt %a+%.?$", "")
     CC:Post({ addon = GT.Theme.MENU_NAME, text = text, level = level,
               open = function() GT.Report:Show(tab) end })
 end

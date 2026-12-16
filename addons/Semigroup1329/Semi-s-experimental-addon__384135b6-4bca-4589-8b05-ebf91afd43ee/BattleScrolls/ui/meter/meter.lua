@@ -16,7 +16,7 @@
 -- State machine: HIDDEN → ACTIVE → LINGERING → HIDDEN
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

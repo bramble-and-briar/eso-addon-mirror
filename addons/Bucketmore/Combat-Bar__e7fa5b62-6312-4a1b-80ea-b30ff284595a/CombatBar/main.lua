@@ -4,7 +4,7 @@ local CombatBar = CombatBar
 -----------------------------[    Constants   ]--------------------------------
 -------------------------------------------------------------------------------
 local NAME = "CombatBar"
-local VERSION = "3.3.0"
+local VERSION = "3.4.0"
 local slashCommand = "/combatbar"
 local EM = GetEventManager()
 local WM = GetWindowManager()

@@ -1,7 +1,7 @@
-## Title: |c66f2ffZoneSets|r
+## Title: |cE6B84CZoneSets|r
 ## Author: |cff6401Soul_Hagans|r
-## Version: 1.4.0
-## AddOnVersion: 10400
+## Version: 1.5.0
+## AddOnVersion: 10500
 ## APIVersion: 101051 101052
 ## SavedVariables: ZoneSets_AccountSavedVariables
 ## OptionalDependsOn: RuESO
@@ -9,6 +9,8 @@
 lang/default.lua
 lang/$(language).lua
 
-
 Bindings.xml
 ZoneSets.lua
+Toasts.lua
+Trade.lua
+UI.lua

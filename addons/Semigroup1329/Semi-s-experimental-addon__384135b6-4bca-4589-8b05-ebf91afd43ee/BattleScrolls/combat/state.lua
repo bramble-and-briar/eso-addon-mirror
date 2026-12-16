@@ -19,7 +19,7 @@
 --   observer:OnStatePreReset()     -- Combat ended, data available
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

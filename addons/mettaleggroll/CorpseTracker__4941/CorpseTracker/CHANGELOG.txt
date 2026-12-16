@@ -1,3 +1,30 @@
+0.5.5 - Public beta
+
+- Light automatically uses the active Bitter Harvest, Deaden Pain or
+  Necrotic Potency radius for your own corpses with known positions.
+- With Siphon on the same bar, hover to see additional own corpses in
+  Siphon range. Extended keeps your selected filter.
+- Restrict world position requests to the player and their own pets.
+  Keep group identification for corpse tracking.
+- Share one player position per timer update between the counter and
+  optional diagnostics. Keep separate snapshots for later events.
+
+0.5.4 - Public beta | Changes since 0.4.3
+
+- Added optional Ghostly Embrace and experimental slain-enemy sources.
+  Both are off by default. Choose them in /crpst settings.
+- Added multi-target consumption for Necrotic Potency and Deaden Pain.
+  Improved Bitter Harvest estimates for groups and successive casts.
+- Light mode checks Siphon range for your corpses with known positions.
+  The compact number stops at 6. Extra corpses remain tracked.
+- Improved Skeletal Mage and Spirit Guardian replacement handling.
+  Delayed XP and repeated Siphon events are less likely to distort counts.
+- Improved handling of unidentified Graveyard targets and late confirmations.
+  Stopping a recording preserves pending actions.
+- The interface follows the ESO client language with English fallback.
+  Removed the manual override. Existing source selections are preserved.
+- Clarified counter limits, range and log privacy in settings.
+
 0.4.3 - Public beta
 
 - Add recognized Spirit Guardian and Intensive Mender corpses, with a shared

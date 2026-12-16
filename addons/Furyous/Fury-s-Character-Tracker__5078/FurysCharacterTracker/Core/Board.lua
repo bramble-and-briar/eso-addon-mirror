@@ -35,8 +35,21 @@ function CT.Prefs()
     return CT.sv or sessionPrefs
 end
 
+-- The tabs on the board: the ones turned on in Settings > Tabs to track (2026.12.11.03). With every
+-- tab off, Overview stays so the board is never empty.
+function Board.Views()
+    local list = {}
+    for _, view in ipairs(CT.VIEWS) do
+        if CT.Trackers.TabOn(view) then list[#list + 1] = view end
+    end
+    if #list == 0 then list[1] = CT.VIEWS[1] end
+    return list
+end
+
 function Board.View(id)
-    return CT.VIEW_BY_ID[id or CT.Prefs().lastView] or CT.VIEWS[1]
+    local view = CT.VIEW_BY_ID[id or CT.Prefs().lastView]
+    if view and CT.Trackers.TabOn(view) then return view end
+    return Board.Views()[1]
 end
 
 function Board.Columns(view)

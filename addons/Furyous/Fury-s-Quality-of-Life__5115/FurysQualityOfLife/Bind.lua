@@ -1,4 +1,4 @@
--- Fury's Quality of Life - bind for the Set Collection
+-- Fury's Quality of Life - Stickerbook bind
 -- Idea from AutoBind by ShinyBones (credited in the settings, README and ESOUI page). Our own
 -- code.
 --
@@ -69,6 +69,11 @@ local function Find()
     return slots
 end
 
+-- 2026.12.13.19: true while binds you asked for (button, key, /fqol bind) are in the queue; their
+-- lines always show. Binds the addon starts itself (when looted, at a vendor) follow the chat
+-- levels: "Bound" is informational, "Couldn't bind" important.
+local byHand = false
+
 local function Pieces(n)
     if n == 1 then return "1 set piece" end
     return n .. " set pieces"
@@ -91,15 +96,19 @@ local function NextBind()
             EVENT_MANAGER:RegisterForUpdate(STEP, GAP_MS, NextBind)
             return
         elseif Wanted(BAG_BACKPACK, last.slot) then
-            QOL.Msg(zo_strformat("Couldn't bind <<1>> for your Set Collection. Try again with /qol bind.", GetItemLink(BAG_BACKPACK, last.slot)))
+            QOL.Msg(zo_strformat("Couldn't bind <<1>> for your Set Collection. Try again with /fqol bind.", GetItemLink(BAG_BACKPACK, last.slot)),
+                "bind", not byHand and "imp" or nil)
         end
         last = nil
     end
     local slot = table.remove(queue, 1)
     while slot and not Wanted(BAG_BACKPACK, slot) do slot = table.remove(queue, 1) end
     if not slot then
-        if bound > 0 then QOL.Msg("Bound " .. Pieces(bound) .. ". They are in your Set Collection now.") end
+        if bound > 0 then
+            QOL.Msg("Bound " .. Pieces(bound) .. ". They are in your Set Collection now.", "bind", not byHand and "minor" or nil)
+        end
         bound = 0
+        byHand = false
         return
     end
     BindItem(BAG_BACKPACK, slot)
@@ -107,7 +116,8 @@ local function NextBind()
     EVENT_MANAGER:RegisterForUpdate(STEP, GAP_MS, NextBind)
 end
 
-local function BindSlots(slots)
+local function BindSlots(slots, hand)
+    if hand then byHand = true end
     for _, slot in ipairs(slots) do queue[#queue + 1] = slot end
     EVENT_MANAGER:UnregisterForUpdate(STEP)
     EVENT_MANAGER:RegisterForUpdate(STEP, GAP_MS, NextBind)
@@ -125,7 +135,7 @@ function QOL.BindForCollection()
     local n = #slots
     QOL.Theme.Confirm(QOL.title,
         "Bind " .. Pieces(n) .. " for your Set Collection?\n\nBound items can't be traded or sold to other players any more.",
-        "Bind", function() BindSlots(Find()) end)
+        "Bind", function() BindSlots(Find(), true) end)
 end
 
 -- After Open all (2026.12.08.05): with Bind when looted on, one more look through the bag, so a

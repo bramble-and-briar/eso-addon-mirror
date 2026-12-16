@@ -220,14 +220,19 @@ function CT:GetOptions()
             type          = "submenu",
             name          = "Chat Travel",
             icon          = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_textChat.dds",
-            tooltip       = "Lets you travel to these people straight from text chat:\n"
-                         .. AllinOne:Bullets({ "Friends", "Guild members", "Group members" })
-                         .. "\n\n" .. AllinOne:TipName("Take Me There") .. " opens it for you.",
+            tooltip       = function()
+                return "Lets you travel to these people straight from text chat, for free like from a wayshrine:\n"
+                    .. AllinOne:Bullets({ "Friends", "Guild members", "Group members" })
+                    .. "\n\nHighlight their message in text chat and press " .. AllinOne:ActionButton("UI_SHORTCUT_QUINARY") .. " " .. AllinOne:TipName("Travel To") .. "."
+            end,
             options       = {
                 {
                     type    = "button",
                     name    = "Take Me There",
-                    tooltip = "Opens text chat.\n\nHighlight a message from a friend, guild member or group member and press " .. AllinOne:TipName("Travel To") .. ".",
+                    tooltip = function()
+                        return "Opens text chat for you.\n\nHighlight a message from a friend, guild member or group member and press "
+                            .. AllinOne:ActionButton("UI_SHORTCUT_QUINARY") .. " " .. AllinOne:TipName("Travel To") .. "."
+                    end,
                     func    = function() CT:TakeMeThere() end,
                 },
             },

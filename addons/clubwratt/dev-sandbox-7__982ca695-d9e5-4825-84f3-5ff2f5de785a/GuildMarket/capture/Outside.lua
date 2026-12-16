@@ -63,7 +63,7 @@ local function Finish(w)
     sound = w.count > 0 and w.count * 2 >= held
   end
   Outside.SetLive(sound and Tsc.Read or nil)
-  Log.Add("capture", "outside: TSC's table holds %s ids to %s; %s; %s", w.count, w.top,
+  Log.Add("capture C06", "outside: TSC's table holds %s ids to %s; %s; %s", w.count, w.top,
     w.build and (kept and "a new copy is kept" or "the copy held stays (the table is empty or under half of it)")
       or "the copy of today stands", sound and "the table is read live" or "the table is not read")
 end
@@ -75,7 +75,7 @@ local function Step(_, deadlineMs)
       Outside.Drop()
     end
     Outside.SetLive(nil)
-    Log.Add("capture", "outside: TSC's table stopped answering at id %s: nothing of the walk is kept", w.at)
+    Log.Add("capture C06", "outside: TSC's table stopped answering at id %s: nothing of the walk is kept", w.at)
     return true
   end
   local last = w.at + Copying.SPAN - 1
@@ -94,7 +94,7 @@ local function Step(_, deadlineMs)
       end
     end
     id = id + 1
-    if id % 128 == 0 and Clock.Ms() >= deadlineMs then
+    if Clock.Ms() >= deadlineMs then
       break
     end
   end
@@ -140,9 +140,12 @@ Start = function()
   if walk.build then
     Outside.Begin(Tsc.Date() or 0, now)
   end
-  Work.Add({ name = "outside table", label = "Copying TSC prices", rank = Work.BACKGROUND, step = Step, done = Done })
+  -- The bar's words are the pricing's own (engine/Index: "Deriving prices"): to the player the walk is part of
+  -- that, not a thing of its own to read about (James: "I don't like how it says 'copying TSC prices.' It should
+  -- just say 'adjusting prices' or whatever it normally does after a scan").
+  Work.Add({ name = "outside table", label = "Deriving prices", rank = Work.BACKGROUND, step = Step, done = Done })
 end
 
-Signal.On(Loop.SETTLED, Start)
+Loop.Settled("the outside table", Start)
 
 GM.Copying = Copying

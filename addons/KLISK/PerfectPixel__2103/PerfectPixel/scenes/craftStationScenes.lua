@@ -1,4 +1,4 @@
-local PP = PP ---@class PP
+local PP = PP ---@class (partial) PP
 local namespace	= 'CraftStations'
 
 --The crafting TopLevelControls and scenes
@@ -142,8 +142,89 @@ PP.UpdateCraftStationScene = updateCraftStationScene
 PP.craftStationScenes = function()
 	--===============================================================================================--
 	local sv, def = PP:AddNewSavedVars(0.2, namespace, {
+		enableScenesPPLook		= true,
 		Provisioner_ShowTooltip	= true,
 	})
+	---------------------------------------------
+	table.insert(PP.optionsData,
+	{	type				= "submenu",
+		name				= GetString(PP_LAM_SCENE_CRAFT_STATIONS),
+		controls = {
+			{	type				= "checkbox",
+				name				= GetString(PP_LAM_ACTIVATE),
+				getFunc				= function() return sv.enableScenesPPLook end,
+				setFunc				= function(value) sv.enableScenesPPLook = value end,
+				default				= def.enableScenesPPLook,
+				requiresReload		= true,
+			},
+		},
+	})
+--===============================================================================================--
+
+	if not sv.enableScenesPPLook then
+		-- Restore fragments when disabled
+		for i = 1, #tlcs do
+			local control, scene = tlcs[i][1], tlcs[i][2]
+			if scene then
+				local s = SCENE_MANAGER:GetScene(scene)
+				local l_craftStation = PP:GetLayout('inventory', control)
+				local fragements = l_craftStation and l_craftStation.fragments or nil
+				if not fragements then return end
+				local r_f = fragements.remove
+				local fr_f = fragements.forceRemove
+				local h_bg	= fragements.hideBgForScene
+
+				-- Restore removed fragments
+				if r_f then
+					for k = 1, #r_f do
+						if not s:HasFragment(r_f[k]) then
+							s:AddFragment(r_f[k])
+						end
+					end
+				end
+				-- Restore force-removed fragments
+				if fr_f then
+					for l = 1, #fr_f do
+						if not s:HasFragment(fr_f[l]) then
+							s:AddFragment(fr_f[l])
+						end
+					end
+				end
+
+				--Hide the character window's PP backdrop at crafting tables
+				local function hideCharacterPortraitPPBG(doHide)
+					doHide = doHide or false
+					if ZO_Character_PP_BG ~= nil then
+						ZO_Character_PP_BG:SetHidden(doHide)
+					end
+				end
+
+
+				--Unhide right background on crafting table open
+				local hideSharedLeftBackgroundOnCraftSkill = {
+					[CRAFTING_TYPE_ALCHEMY] = true,
+					[CRAFTING_TYPE_ENCHANTING] = true,
+				}
+				EVENT_MANAGER:RegisterForEvent("PP_CraftingDisabledEvent_Start", EVENT_CRAFTING_STATION_INTERACT, function(eventId, craftSkill, sameStation, craftMode)
+					ZO_SharedRightPanelBackgroundLeft:SetHidden(false)
+					hideCharacterPortraitPPBG(true)
+					if hideSharedLeftBackgroundOnCraftSkill[craftSkill] then
+						ZO_SharedWideLeftPanelBackgroundLeft:SetHidden(true)
+						ZO_SharedMediumLeftPanelBackgroundLeft:SetHidden(true)
+					end
+
+					SecurePostHook(ZO_Smithing, "SetMode", function()
+						hideCharacterPortraitPPBG(true)
+					end)
+				end)
+				EVENT_MANAGER:RegisterForEvent("PP_CraftingDisabledEvent_End", EVENT_END_CRAFTING_STATION_INTERACT, function()
+					ZO_SharedRightPanelBackgroundLeft:SetHidden(true)
+				end)
+
+			end
+		end
+		return
+	end
 	--===============================================================================================--
 
 	for i = 1, #tlcs do
@@ -153,11 +234,14 @@ PP.craftStationScenes = function()
 		updateCraftStationScene(control, scene)
 
 		if scene then
+			local fragements = l_craftStation and l_craftStation.fragments or nil
+			if not fragements then return end
 			local s		= SCENE_MANAGER:GetScene(scene)
-			local a_f	= l_craftStation.fragments.add
-			local r_f	= l_craftStation.fragments.remove
-			local fr_f	= l_craftStation.fragments.forceRemove
-			local h_bg	= l_craftStation.fragments.hideBgForScene
+
+			local a_f	= fragements.add
+			local r_f	= fragements.remove
+			local fr_f	= fragements.forceRemove
+			local h_bg	= fragements.hideBgForScene
 
 			for j = 1, #a_f do
 				s:AddFragment(a_f[j])
@@ -169,7 +253,9 @@ PP.craftStationScenes = function()
 				PP:ForceRemoveFragment(s, fr_f[l])
 			end
 			for m = 1, #h_bg do
-				PP:HideBackgroundForScene(SCENE_MANAGER:GetScene(scene), h_bg[m].PP_BG)
+				if h_bg[m].PP_BG then
+					PP:HideBackgroundForScene(SCENE_MANAGER:GetScene(scene), h_bg[m].PP_BG)
+				end
 			end
 		end
 	end

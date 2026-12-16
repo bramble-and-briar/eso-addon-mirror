@@ -1,0 +1,20 @@
+## Title: |c4FC3FFTaunt Bars|r
+## Description: A ring over every taunted enemy's head: which tank has the taunt, and how long it lasts. Yours and your group's.
+## Author: Taunt Bars
+## Version: 0.7.4
+## AddOnVersion: 74
+## APIVersion: 101050 101051
+## SavedVariables: TauntBars_SV
+## OptionalDependsOn: LibAddonMenu-2.0
+
+Core.lua
+Taunts.lua
+Pins.lua
+Ring.lua
+Markers.lua
+Share.lua
+Display.lua
+Test.lua
+Settings.lua
+Compass.xml
+Main.lua

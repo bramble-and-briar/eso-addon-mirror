@@ -1,6 +1,7 @@
 local ME = AllinOne
 local PF = {}
 ME.Performance = PF
+PF.featureName = "Performance"
 
 --------------------------------------------------
 -- Config
@@ -355,7 +356,7 @@ function PF:GetOptions()
             type    = "submenu",
             name    = "Performance",
             tooltip = function()
-                return "Shows these on screen:\n" .. ME:Bullets({ "FPS", "Ping", "Lua memory" })
+                return "Shows on screen how well your game is running:\n" .. ME:Bullets({ "FPS", "Ping", "Lua memory" })
                     .. "\n\n" .. ME:SavedTip(scope, "perf")
             end,
             options = {
@@ -365,7 +366,7 @@ function PF:GetOptions()
                     name    = "Enabled",
                     preset  = "YES_NO",
                     default = DEFAULTS.perfShow,
-                    tooltip = "Shows your FPS, ping and Lua memory on screen.\n\nThey update once a second.",
+                    tooltip = "Shows your FPS, ping and Lua memory on screen. They update once a second.\n\n" .. ME:DefaultTip("No"),
                     getFunc = function() return SV().perfShow end,
                     setFunc = function(val)
                         SV().perfShow = val
@@ -391,11 +392,11 @@ function PF:GetOptions()
                     name     = "Show",
                     choices  = self.partChoices,
                     default  = { "fps", "ping" },
-                    tooltip  = "What it shows:\n" .. ME:Bullets({
-                                "FPS: your frame rate, how many frames a second the game is drawing",
-                                "Ping: how long the server takes to answer you, in milliseconds",
-                                "Lua Memory: how much memory all your add-ons use together, out of the most the console allows",
-                            }) .. "\n\nIf Lua memory keeps climbing over a long session, an add-on is building up memory.",
+                    details  = "What it shows:\n" .. ME:Bullets({
+                                "FPS: frames per second, how smooth your game is",
+                                "Ping: your lag, how long the server takes to answer you",
+                                "Lua Memory: how much memory your add-ons use, out of the most your console allows",
+                            }) .. "\n\nIf Lua memory keeps going up over a long session, an add-on is building up memory.\n\n" .. ME:DefaultTip("FPS and Ping"),
                     disabled = IsOff,
                     getFunc  = function()
                         local sv = SV()
@@ -421,7 +422,7 @@ function PF:GetOptions()
                 {
                     type    = "submenu",
                     name    = "Appearance",
-                    tooltip = "Changes how your FPS, ping and Lua memory look:\n" .. ME:Bullets({ "Font", "Colors", "Background" }),
+                    tooltip = "Changes how your FPS, ping and Lua memory look:\n" .. ME:Bullets({ "Font", "Colors", "Black box behind them" }),
                     options = {
                         ME:FontOption({
                             default = DEFAULTS.perfFont,
@@ -437,15 +438,11 @@ function PF:GetOptions()
                             name    = "Color by Value",
                             preset  = "YES_NO",
                             default = DEFAULTS.perfColorByValue,
-                            tooltip = "Colors each number by how good it is.",
-                            details = function()
-                                if SV().perfColorByValue then
-                                    return "|c" .. GOOD .. "Green|r\n" .. ME:Bullets({ "FPS 60 and up", "Ping under 150", "Lua memory under 70% of the max" })
-                                        .. "\n\n|c" .. OKAY .. "Yellow|r\n" .. ME:Bullets({ "FPS 30 to 59", "Ping 150 to 299", "Lua memory 70% to 89%" })
-                                        .. "\n\n|c" .. BAD .. "Red|r\n" .. ME:Bullets({ "FPS under 30", "Ping 300 and up", "Lua memory 90% and up" })
-                                end
-                                return "All the numbers use your " .. ME:TipName("Text Color") .. "."
-                            end,
+                            tooltip = "Colors each number by how good it is:\n"
+                                .. "|c" .. GOOD .. "Green|r\n" .. ME:Bullets({ "FPS 60 and up", "Ping under 150", "Lua memory under 70% of the max" })
+                                .. "\n|c" .. OKAY .. "Yellow|r\n" .. ME:Bullets({ "FPS 30 to 59", "Ping 150 to 299", "Lua memory 70% to 89%" })
+                                .. "\n|c" .. BAD .. "Red|r\n" .. ME:Bullets({ "FPS under 30", "Ping 300 and up", "Lua memory 90% and up" })
+                                .. "\n\nNo uses your " .. ME:TipName("Text Color") .. " for all of them.\n\n" .. ME:DefaultTip("Yes"),
                             getFunc = function() return SV().perfColorByValue end,
                             setFunc = function(val)
                                 SV().perfColorByValue = val
@@ -456,7 +453,7 @@ function PF:GetOptions()
                             type     = "colorpicker",
                             name     = ME.RainbowText("Text Color"),
                             default  = DEFAULTS.perfColor,
-                            tooltip  = "The color of your FPS, ping and Lua memory.\n\nTurn off " .. ME:TipName("Color by Value") .. " to use it.",
+                            tooltip  = "The color of your FPS, ping and Lua memory.\n\nOnly used when " .. ME:TipName("Color by Value") .. " is No.\n\n" .. ME:DefaultTip("White"),
                             disabled = function() return SV().perfColorByValue end,
                             sample   = Sample,
                             getFunc  = function()

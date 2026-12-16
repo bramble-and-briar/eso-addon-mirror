@@ -85,9 +85,56 @@ local EnsureTab
 local LayoutUI
 local HideBrowser
 local fontStringCache = {}
+local browserState = {
+    snapshot = nil,
+    dataReady = false,
+    visibleVariantCount = 0,
+    pendingRebuild = false,
+    selectedLocations = {},
+}
 
 local function IsBrowserVisible()
     return hudVisible and ui and ui.control and not ui.control:IsHidden()
+end
+
+local function GetEntryId(entry)
+    local snapshot = browserState.snapshot
+    if snapshot then return snapshot.ids[entry] end
+    return entry.id
+end
+
+local function GetEntryName(entry)
+    local snapshot = browserState.snapshot
+    if snapshot then return snapshot.names[entry] end
+    return entry.name
+end
+
+local function GetEntryQuality(entry)
+    local snapshot = browserState.snapshot
+    if snapshot then return snapshot.qualities[entry] end
+    return entry.quality
+end
+
+local function GetEntryTotal(entry)
+    local snapshot = browserState.snapshot
+    if snapshot then return snapshot.totals[entry] end
+    return entry.total
+end
+
+local function GetEntryLinkAndFlags(entry)
+    local snapshot = browserState.snapshot
+    if snapshot then
+        return ItemLocator.UnpackCatalogEntry(snapshot.ids[entry])
+    end
+    return entry.link, entry.flags
+end
+
+local function GetEntryLocations(entry)
+    local snapshot = browserState.snapshot
+    if snapshot then
+        return ItemLocator.PopulateSnapshotLocations(snapshot, entry, browserState.selectedLocations)
+    end
+    return entry.locations
 end
 
 local function Clear(values)
@@ -196,6 +243,50 @@ local function GetCategoryIconPaths(itemLink)
     return fallback, fallback
 end
 
+local function EnsureCategorySorted(category)
+    if not category or category.sorted then return end
+    local snapshot = browserState.snapshot
+    if snapshot then
+        local qualities, needles, ids = snapshot.qualities, snapshot.needles, snapshot.ids
+        local byQuality = sortMode == C.SORT_QUALITY
+        table.sort(category.records, function(left, right)
+            if byQuality and qualities[left] ~= qualities[right] then
+                return qualities[left] > qualities[right]
+            end
+            if needles[left] ~= needles[right] then return needles[left] < needles[right] end
+            return ids[left] < ids[right]
+        end)
+    else
+        local byQuality = sortMode == C.SORT_QUALITY
+        table.sort(category.records, function(left, right)
+            if byQuality and left.quality ~= right.quality then
+                return left.quality > right.quality
+            end
+            if left.needle ~= right.needle then return left.needle < right.needle end
+            return left.id < right.id
+        end)
+    end
+    category.sorted = true
+end
+
+local function EnsureCategoryIcons(category)
+    if not category or category.iconsResolved then return end
+    category.iconsResolved = true
+    local sampleLink
+    local snapshot = browserState.snapshot
+    if snapshot then
+        local sampleId = category.sampleId or (category.records[1] and snapshot.ids[category.records[1]])
+        if sampleId then sampleLink = ItemLocator.UnpackCatalogEntry(sampleId) end
+    else
+        sampleLink = category.records[1] and category.records[1].link
+    end
+    if sampleLink and sampleLink ~= "" then
+        category.iconUp, category.iconDown = GetCategoryIconPaths(sampleLink)
+    else
+        category.iconUp, category.iconDown = "", ""
+    end
+end
+
 local function PopulateActiveCategory(preferredId)
     Clear(filtered)
     Clear(listEntries)
@@ -203,40 +294,90 @@ local function PopulateActiveCategory(preferredId)
 
     local category = GetActiveCategory()
     if category then
+        EnsureCategorySorted(category)
         for index = 1, #category.records do
-            local record = category.records[index]
-            filtered[index] = record
-            listEntries[index] = record
-            recordEntryIndices[record.id] = index
+            local entry = category.records[index]
+            filtered[index] = entry
+            listEntries[index] = entry
+            recordEntryIndices[GetEntryId(entry)] = index
         end
     end
 
     selectedIndex = 1
     if preferredId then
-        for index = 1, #filtered do
-            if filtered[index].id == preferredId then
-                selectedIndex = index
-                break
-            end
-        end
+        local preferredEntryIndex = recordEntryIndices[preferredId]
+        if preferredEntryIndex then selectedIndex = preferredEntryIndex end
     end
     visibleFirstIndex = math.max(selectedIndex - 1, 1)
 end
 
 local function BuildFilteredRecords(preferredId, preferredCategory)
     Clear(categories)
-    local category
-
-    for index = 1, #records do
-        local record = records[index]
-        if searchNeedle == "" or string.find(record.needle, searchNeedle, 1, true) then
-            if not category or category.label ~= record.category then
-                local iconUp, iconDown = GetCategoryIconPaths(record.link)
-                category = { label = record.category, records = {}, iconUp = iconUp, iconDown = iconDown }
-                categories[#categories + 1] = category
+    local snapshot = browserState.snapshot
+    if snapshot then
+        local byCatIdx = {}
+        local catIndices = snapshot.catIndices
+        local catKeys = snapshot.catKeys
+        local catLabels = snapshot.catLabels
+        local catLower = snapshot.catLower
+        local needles = snapshot.needles
+        local ids = snapshot.ids
+        local totals = snapshot.totals
+        local hasNeedle = searchNeedle ~= ""
+        local visibleVariants = 0
+        totalItems = 0
+        for idx = 1, snapshot.count do
+            local catIdx = catIndices[idx]
+            if catIdx and catIdx > 0 and ItemLocator.IsCategoryVisible(catKeys[catIdx]) then
+                visibleVariants = visibleVariants + 1
+                totalItems = totalItems + (totals[idx] or 0)
+                if not hasNeedle or string.find(needles[idx], searchNeedle, 1, true) then
+                    local category = byCatIdx[catIdx]
+                    if not category then
+                        category = {
+                            label = catLabels[catIdx],
+                            lower = catLower[catIdx],
+                            sampleId = ids[idx],
+                            records = {},
+                            sorted = false,
+                            iconsResolved = false,
+                        }
+                        byCatIdx[catIdx] = category
+                        categories[#categories + 1] = category
+                    end
+                    category.records[#category.records + 1] = idx
+                end
             end
-            category.records[#category.records + 1] = record
         end
+        browserState.visibleVariantCount = visibleVariants
+        table.sort(categories, function(left, right)
+            return left.lower < right.lower
+        end)
+    else
+        local byLabel = {}
+        local hasNeedle = searchNeedle ~= ""
+        for index = 1, #records do
+            local record = records[index]
+            if not hasNeedle or string.find(record.needle, searchNeedle, 1, true) then
+                local category = byLabel[record.category]
+                if not category then
+                    category = {
+                        label = record.category,
+                        lower = NGear.Util.Lower(record.category),
+                        records = {},
+                        sorted = false,
+                        iconsResolved = false,
+                    }
+                    byLabel[record.category] = category
+                    categories[#categories + 1] = category
+                end
+                category.records[#category.records + 1] = record
+            end
+        end
+        browserState.visibleVariantCount = #records
+        table.sort(categories, function(left, right)
+            return left.lower < right.lower
+        end)
     end
 
     activeCategoryIndex = 1
@@ -245,7 +386,7 @@ local function BuildFilteredRecords(preferredId, preferredCategory)
         for categoryIndex = 1, #categories do
             local candidate = categories[categoryIndex]
             for recordIndex = 1, #candidate.records do
-                if candidate.records[recordIndex].id == preferredId then
+                if GetEntryId(candidate.records[recordIndex]) == preferredId then
                     activeCategoryIndex = categoryIndex
                     foundPreferredId = true
                     break
@@ -263,19 +404,6 @@ local function BuildFilteredRecords(preferredId, preferredCategory)
         end
     end
     PopulateActiveCategory(preferredId or (GetActiveCategory() and selectedByCategory[GetActiveCategory().label]))
-end
-
-local function SortBrowserRecords()
-    table.sort(records, function(left, right)
-        local leftCategory = NGear.Util.Lower(left.category)
-        local rightCategory = NGear.Util.Lower(right.category)
-        if leftCategory ~= rightCategory then return leftCategory < rightCategory end
-        if sortMode == C.SORT_QUALITY and left.quality ~= right.quality then
-            return left.quality > right.quality
-        end
-        if left.needle ~= right.needle then return left.needle < right.needle end
-        return left.id < right.id
-    end)
 end
 
 local function RemoveHiddenCategories()
@@ -316,9 +444,9 @@ local function AddMarketPrices(itemLink)
     AddDetailLine(NGear.L("item_locator.price_maximum"), FormatMarketPrice(maximum))
 end
 
-local function BuildLocationText(record)
+local function BuildLocationText(entry, itemLink, flags)
     Clear(detailLines)
-    local itemLink = record.link
+    itemLink = itemLink or ""
     local itemType, specializedItemType = GetItemLinkItemType(itemLink)
     AddDetailLine(NGear.L("item_locator.type"), GetString("SI_ITEMTYPE", itemType))
     if specializedItemType and specializedItemType ~= 0 then
@@ -354,9 +482,9 @@ local function BuildLocationText(record)
     if styleId and styleId > 0 and GetItemStyleName then
         AddDetailLine(NGear.L("item_locator.style"), GetItemStyleName(styleId))
     end
-    local flags = tonumber(record.flags) or 0
-    local bindType = math.floor(flags / 4)
-    local isBound = flags % 2 == 1
+    local numericFlags = tonumber(flags) or 0
+    local bindType = math.floor(numericFlags / 4)
+    local isBound = numericFlags % 2 == 1
     if isBound and BIND_TYPE_ON_PICKUP_BACKPACK and bindType == BIND_TYPE_ON_PICKUP_BACKPACK then
         AddDetailLine(NGear.L("item_locator.binding"), GetString(SI_ITEM_FORMAT_STR_BACKPACK_BOUND))
     elseif isBound then
@@ -364,7 +492,7 @@ local function BuildLocationText(record)
     elseif BIND_TYPE_NONE and BIND_TYPE_UNSET and bindType ~= BIND_TYPE_NONE and bindType ~= BIND_TYPE_UNSET then
         AddDetailLine(NGear.L("item_locator.binding"), GetString("SI_BINDTYPE", bindType))
     end
-    if math.floor(flags / 2) % 2 == 1 then
+    if math.floor(numericFlags / 2) % 2 == 1 then
         AddDetailLine(NGear.L("item_locator.status"), NGear.L("item_locator.stolen"))
     end
     if GetItemLinkSetInfo then
@@ -379,7 +507,7 @@ local function BuildLocationText(record)
     AddMarketPrices(itemLink)
     detailLines[#detailLines + 1] = ""
     detailLines[#detailLines + 1] = "|c72BEEB" .. NGear.L("item_locator.locations") .. "|r"
-    local locations = record.locations
+    local locations = GetEntryLocations(entry)
     for index = 1, #locations, 4 do
         local characterName, kind = locations[index], locations[index + 1]
         local count = locations[index + 2]
@@ -437,7 +565,7 @@ local function ScrollDetails(direction)
 end
 
 local function RenderDetails(record)
-    local selectedId = record and record.id
+    local selectedId = record and GetEntryId(record) or nil
     if ui.detailRecordId ~= selectedId then
         ui.detailScrollOffset = 0
         ui.detailRecordId = selectedId
@@ -455,9 +583,10 @@ local function RenderDetails(record)
         ui.details:SetText("")
         return
     end
+    local itemLink, flags = GetEntryLinkAndFlags(record)
     ui.detailEmpty:SetHidden(true)
     ui.detailScrollViewport:SetHidden(false)
-    local icon = GetItemLinkIcon and GetItemLinkIcon(record.link) or ""
+    local icon = itemLink and GetItemLinkIcon and GetItemLinkIcon(itemLink) or ""
     if icon ~= "" then
         if ui.currentItemIconPath ~= icon then
             ui.currentItemIconPath = icon
@@ -470,12 +599,12 @@ local function RenderDetails(record)
         ReleaseItemIcon()
     end
     ui.itemName:SetHidden(false)
-    ui.itemName:SetText(record.name)
-    ApplyQualityColor(ui.itemName, record.quality)
+    ui.itemName:SetText(GetEntryName(record))
+    ApplyQualityColor(ui.itemName, GetEntryQuality(record))
     ui.itemMeta:SetHidden(false)
-    ui.itemMeta:SetText(NGear.L("item_locator.variant_total", record.total))
+    ui.itemMeta:SetText(NGear.L("item_locator.variant_total", GetEntryTotal(record)))
     ui.details:SetHidden(false)
-    local detailText = BuildLocationText(record)
+    local detailText = BuildLocationText(record, itemLink, flags)
     ui.details:SetHeight(C.DETAIL_MEASURE_HEIGHT)
     ui.details:SetText(detailText)
     local measuredHeight = ui.details.GetTextHeight and math.ceil(ui.details:GetTextHeight()) or 0
@@ -487,7 +616,7 @@ end
 
 local function KeepSelectionVisible()
     local record = GetSelectedRecord()
-    local entryIndex = record and recordEntryIndices[record.id] or 1
+    local entryIndex = record and recordEntryIndices[GetEntryId(record)] or 1
     local visibleRows = ui.visibleRows or C.MAX_ROWS
     if entryIndex < visibleFirstIndex then
         visibleFirstIndex = entryIndex
@@ -524,6 +653,7 @@ local function RenderTabs()
         local category = tabIndex <= visibleCount and categories[categoryIndex] or nil
         tab.control:SetHidden(category == nil)
         if category then
+            EnsureCategoryIcons(category)
             local selected = categoryIndex == activeCategoryIndex
             local iconPath = selected and category.iconDown or category.iconUp
             local rowsPerColumn = ui.visibleTabRows or math.ceil(visibleLimit / C.TAB_COLUMNS)
@@ -569,10 +699,10 @@ local function RenderRows()
             SetBackdropColor(row.background, isSelected and COLORS.selected or COLORS.panelAlt)
             row.accent:SetHidden(not isSelected)
             row.name:SetHidden(false)
-            row.name:SetText(entry.name)
-            ApplyQualityColor(row.name, entry.quality)
+            row.name:SetText(GetEntryName(entry))
+            ApplyQualityColor(row.name, GetEntryQuality(entry))
             row.count:SetHidden(false)
-            row.count:SetText(tostring(entry.total))
+            row.count:SetText(tostring(GetEntryTotal(entry)))
         end
     end
     ui.upArrow:SetHidden(visibleFirstIndex <= 1)
@@ -610,7 +740,7 @@ end
 
 local function GetInputHint()
     local back = GetBindingIcon("UI_SHORTCUT_NEGATIVE", "B")
-    if not ItemLocator.HasData() then
+    if not browserState.dataReady or not ItemLocator.HasData() then
         return NGear.L("item_locator.input_hint_empty", back)
     end
 
@@ -661,7 +791,22 @@ local function GetInputHint()
 end
 
 local function RefreshSummary()
-    ui.summary:SetText(NGear.L("item_locator.summary", totalItems, #records))
+    if not browserState.dataReady then
+        ui.summary:SetText("")
+        return
+    end
+    ui.summary:SetText(NGear.L("item_locator.summary", totalItems, browserState.visibleVariantCount))
+end
+
+local function SetBrowserContentHidden(hidden)
+    ui.tabBar:SetHidden(hidden)
+    ui.leftHeader:SetHidden(hidden)
+    ui.rightHeader:SetHidden(hidden)
+    ui.leftViewport:SetHidden(hidden)
+    ui.rightViewport:SetHidden(hidden)
+    ui.tabDivider:SetHidden(hidden)
+    ui.divider:SetHidden(hidden)
+    ui.loadingMessage:SetHidden(not hidden)
 end
 
 local function RefreshHeader()
@@ -720,18 +865,23 @@ end
 
 local function RefreshKeybinds()
     if not KEYBIND_STRIP or not keybindGroup then return end
-    local shouldShow = IsBrowserVisible() and not searchDialogOpen
+    local shouldShow = IsBrowserVisible() and browserState.dataReady and not searchDialogOpen
     if not shouldShow then
         if StopCategoryRepeat then StopCategoryRepeat() end
         ResetDetailInput()
     end
-    if shouldShow and not keybindsActive then
+    local isRegistered = keybindsActive
+    if KEYBIND_STRIP.HasKeybindButtonGroup then
+        isRegistered = KEYBIND_STRIP:HasKeybindButtonGroup(keybindGroup)
+    end
+    if shouldShow and not isRegistered then
         SuspendOptionsTertiaryKeybind()
         KEYBIND_STRIP:AddKeybindButtonGroup(keybindGroup)
         keybindsActive = true
-    elseif shouldShow and keybindsActive and KEYBIND_STRIP.UpdateKeybindButtonGroup then
+    elseif shouldShow and isRegistered and KEYBIND_STRIP.UpdateKeybindButtonGroup then
         KEYBIND_STRIP:UpdateKeybindButtonGroup(keybindGroup)
-    elseif not shouldShow and keybindsActive then
+        keybindsActive = true
+    elseif not shouldShow and (keybindsActive or isRegistered) then
         KEYBIND_STRIP:RemoveKeybindButtonGroup(keybindGroup)
         keybindsActive = false
         ResumeOptionsTertiaryKeybind()
@@ -739,15 +889,20 @@ local function RefreshKeybinds()
 end
 
 local RefreshDirectionalInput
+local RefreshBrowser
 
 local function RenderBrowser()
     local selected = GetSelectedRecord()
-    RemoveHiddenCategories()
-    totalItems = 0
-    for index = 1, #records do totalItems = totalItems + records[index].total end
-    SortBrowserRecords()
+    local preferredId = selected and GetEntryId(selected)
     local preferredCategory = GetActiveCategory() and GetActiveCategory().label
-    BuildFilteredRecords(selected and selected.id, preferredCategory)
+    if not browserState.snapshot then
+        RemoveHiddenCategories()
+        totalItems = 0
+        for index = 1, #records do totalItems = totalItems + records[index].total end
+    end
+    browserState.dataReady = true
+    SetBrowserContentHidden(false)
+    BuildFilteredRecords(preferredId, preferredCategory)
     RenderDetails(GetSelectedRecord())
     LayoutUI()
     RefreshHeader()
@@ -758,12 +913,84 @@ local function RenderBrowser()
     RefreshKeybinds()
 end
 
-local function RefreshBrowser()
+local function RenderLoadingState()
+    browserState.dataReady = false
+    ReleaseItemIcon()
+    SetBrowserContentHidden(true)
+    ui.loadingMessage:SetText(NGear.L("item_locator.loading"))
+    LayoutUI()
+    RefreshHeader()
+    RefreshDirectionalInput()
+    RefreshKeybinds()
+end
+
+RefreshBrowser = function()
+    if type(ItemLocator.StartBrowserSnapshotBuild) == "function" then
+        if not ItemLocator.HasData() then
+            if ItemLocator.CancelBrowserSnapshotBuild then ItemLocator.CancelBrowserSnapshotBuild() end
+            browserState.snapshot = nil
+            Clear(records)
+            Clear(recordsById)
+            RenderBrowser()
+            return
+        end
+        browserState.pendingRebuild = false
+        RenderLoadingState()
+        ItemLocator.StartBrowserSnapshotBuild(function(snapshot)
+            if not IsBrowserVisible() then return end
+            browserState.snapshot = snapshot
+            if browserState.pendingRebuild then
+                browserState.pendingRebuild = false
+                RefreshBrowser()
+                return
+            end
+            RenderBrowser()
+        end)
+        return
+    end
+    browserState.snapshot = nil
     ItemLocator.BuildBrowserRecords(records, recordsById)
     RenderBrowser()
 end
 
 local function ApplyBrowserChanges(changes)
+    if not browserState.dataReady then
+        browserState.pendingRebuild = true
+        return
+    end
+    local snapshot = browserState.snapshot
+    if not snapshot and type(ItemLocator.StartBrowserSnapshotBuild) == "function" then
+        RefreshBrowser()
+        return
+    end
+    if snapshot then
+        local membershipChanged, deltas = ItemLocator.ApplyBrowserSnapshotChanges(snapshot, changes)
+        if membershipChanged then
+            RenderBrowser()
+            return
+        end
+        local visibleChange = false
+        for id, delta in pairs(deltas) do
+            local idx = snapshot.idToIndex[id]
+            local catIdx = idx and snapshot.catIndices[idx]
+            if catIdx and catIdx > 0 and ItemLocator.IsCategoryVisible(snapshot.catKeys[catIdx]) then
+                totalItems = totalItems + delta
+                visibleChange = true
+            end
+        end
+        if not visibleChange then return end
+        RefreshSummary()
+        local selected = GetSelectedRecord()
+        if selected and deltas[GetEntryId(selected)] then
+            RenderDetails(selected)
+            LayoutUI()
+            RenderTabs()
+            RefreshDirectionalInput()
+        end
+        RenderRows()
+        return
+    end
+
     local membershipChanged, deltas = ItemLocator.ApplyBrowserChanges(recordsById, changes)
     if membershipChanged then
         Clear(records)
@@ -792,6 +1019,12 @@ local function ApplyBrowserChanges(changes)
 end
 
 local function ReleaseBrowserData()
+    if ItemLocator.CancelBrowserSnapshotBuild then ItemLocator.CancelBrowserSnapshotBuild() end
+    browserState.snapshot = nil
+    browserState.dataReady = false
+    browserState.visibleVariantCount = 0
+    browserState.pendingRebuild = false
+    Clear(browserState.selectedLocations)
     ReleaseItemIcon()
     for index = 1, #(ui and ui.tabs or {}) do
         local tab = ui.tabs[index]
@@ -839,7 +1072,7 @@ local function ChangeCategory(delta)
     local nextIndex = ((activeCategoryIndex - 1 + delta) % #categories) + 1
     local selected = GetSelectedRecord()
     local current = GetActiveCategory()
-    if selected and current then selectedByCategory[current.label] = selected.id end
+    if selected and current then selectedByCategory[current.label] = GetEntryId(selected) end
     activeCategoryIndex = nextIndex
     local category = GetActiveCategory()
     PopulateActiveCategory(category and selectedByCategory[category.label])
@@ -910,7 +1143,7 @@ RefreshDirectionalInput = function()
     local listening = DIRECTIONAL_INPUT.IsListening and DIRECTIONAL_INPUT:IsListening(ui)
     local hasDirectionalNavigation = #filtered > 1 or ui.visibleTabColumns == C.TAB_COLUMNS
         or (ui.detailScrollMaximum or 0) > 0
-    local shouldListen = IsBrowserVisible() and not searchDialogOpen and hasDirectionalNavigation
+    local shouldListen = IsBrowserVisible() and browserState.dataReady and not searchDialogOpen and hasDirectionalNavigation
     if shouldListen and not listening then
         DIRECTIONAL_INPUT:Activate(ui, ui.control)
     elseif not shouldListen and listening then
@@ -924,7 +1157,8 @@ RefreshDirectionalInput = function()
 end
 
 local function ApplySearch(value)
-    local preferredId = GetSelectedRecord() and GetSelectedRecord().id
+    local selected = GetSelectedRecord()
+    local preferredId = selected and GetEntryId(selected)
     local preferredCategory = GetActiveCategory() and GetActiveCategory().label
     searchText = tostring(value or "")
     if zo_strtrim then searchText = zo_strtrim(searchText) end
@@ -941,12 +1175,13 @@ local function ApplySearch(value)
 end
 
 local function ToggleSortMode()
-    local preferredId = GetSelectedRecord() and GetSelectedRecord().id
+    local selected = GetSelectedRecord()
+    local preferredId = selected and GetEntryId(selected)
     local preferredCategory = GetActiveCategory() and GetActiveCategory().label
     sortMode = sortMode == C.SORT_ALPHABETICAL and C.SORT_QUALITY or C.SORT_ALPHABETICAL
     if ItemLocator.SetSortMode then ItemLocator.SetSortMode(sortMode) end
-    SortBrowserRecords()
-    BuildFilteredRecords(preferredId, preferredCategory)
+    for index = 1, #categories do categories[index].sorted = false end
+    PopulateActiveCategory(preferredId or (preferredCategory and selectedByCategory[preferredCategory]))
     RenderDetails(GetSelectedRecord())
     LayoutUI()
     RefreshHeader()
@@ -960,6 +1195,9 @@ end
 local function LogSelectedItemInChat()
     local record = GetSelectedRecord()
     if not record then return end
+    local itemLink = GetEntryLinkAndFlags(record)
+    if not itemLink or itemLink == "" then return end
+    local recordLocations = GetEntryLocations(record)
     Clear(chatCounts)
     Clear(chatEntries)
     Clear(chatHouseCounts)
@@ -968,10 +1206,10 @@ local function LogSelectedItemInChat()
     local bankCount = 0
     local craftBagCount = 0
     local furnitureVaultCount = 0
-    for index = 1, #record.locations, 4 do
-        local characterName = record.locations[index]
-        local kind = record.locations[index + 1]
-        local count = tonumber(record.locations[index + 2]) or 0
+    for index = 1, #recordLocations, 4 do
+        local characterName = recordLocations[index]
+        local kind = recordLocations[index + 1]
+        local count = tonumber(recordLocations[index + 2]) or 0
         if kind == "b" or kind == "w" then
             if not chatCounts[characterName] then chatEntries[#chatEntries + 1] = characterName end
             chatCounts[characterName] = (chatCounts[characterName] or 0) + count
@@ -1021,7 +1259,7 @@ local function LogSelectedItemInChat()
         end
         locations = table.concat(chatEntries, separator)
     end
-    local message = NGear.L("item_locator.chat_message", record.link, locations)
+    local message = NGear.L("item_locator.chat_message", itemLink, locations)
     if CHAT_ROUTER and CHAT_ROUTER.AddSystemMessage then
         CHAT_ROUTER:AddSystemMessage(message)
     elseif CHAT_SYSTEM and CHAT_SYSTEM.AddMessage then
@@ -1100,6 +1338,11 @@ local function RegisterDialogs()
             dialog:setupFunc()
         end,
         blockDialogReleaseOnPress = true,
+        noChoiceCallback = function()
+            searchDialogOpen = false
+            RefreshDirectionalInput()
+            RefreshKeybinds()
+        end,
         finishedCallback = function()
             searchDialogOpen = false
             RefreshDirectionalInput()
@@ -1120,7 +1363,7 @@ local function RegisterDialogs()
 end
 
 local function OpenSearchDialog()
-    if not ZO_Dialogs_ShowGamepadDialog or not ItemLocator.HasData() then return end
+    if not ZO_Dialogs_ShowGamepadDialog or not browserState.dataReady or not ItemLocator.HasData() then return end
     RegisterDialogs()
     if not dialogsRegistered then return end
     searchDialogOpen = true
@@ -1128,6 +1371,11 @@ local function OpenSearchDialog()
     RefreshDirectionalInput()
     RefreshKeybinds()
     ZO_Dialogs_ShowGamepadDialog(C.SEARCH_DIALOG, { searchText = searchText })
+    if ZO_Dialogs_IsShowing and not ZO_Dialogs_IsShowing(C.SEARCH_DIALOG) then
+        searchDialogOpen = false
+        RefreshDirectionalInput()
+        RefreshKeybinds()
+    end
 end
 
 keybindGroup = {
@@ -1371,6 +1619,7 @@ LayoutUI = function()
     ApplyDetailOffset()
     ui.empty:SetDimensions(leftWidth - 40, 150)
     ui.detailEmpty:SetDimensions(rightWidth - 40, 150)
+    if ui.loadingMessage then ui.loadingMessage:SetDimensions(innerWidth, paneHeight) end
 end
 
 local function ApplyFonts()
@@ -1378,6 +1627,7 @@ local function ApplyFonts()
     local labels = {
         ui.title, ui.summary, ui.leftHeader, ui.rightHeader, ui.empty, ui.detailEmpty,
         ui.itemName, ui.itemMeta, ui.details, ui.detailScrollHint, ui.status, ui.hint,
+        ui.loadingMessage,
     }
     for index = 1, #labels do
         local label = labels[index]
@@ -1495,6 +1745,9 @@ local function EnsureHud()
     ui.empty:SetAnchor(CENTER, ui.leftViewport, CENTER, 0, 0)
     ui.detailEmpty = CreateLabel(ui.rightViewport, "ZoFontGamepad27", COLORS.muted, TEXT_ALIGN_CENTER)
     ui.detailEmpty:SetAnchor(CENTER, ui.rightViewport, CENTER, 0, 0)
+    ui.loadingMessage = CreateLabel(ui.panel, "ZoFontGamepad27", COLORS.muted, TEXT_ALIGN_CENTER)
+    ui.loadingMessage:SetAnchor(CENTER, ui.panel, CENTER, 0, 0)
+    ui.loadingMessage:SetHidden(true)
     ui.itemIconFrame = CreateBackdrop(ui.rightViewport, COLORS.panelAlt)
     ui.itemIconFrame:SetDrawLevel(C.DRAW_LEVEL + 3)
     ui.itemIconFrame:SetDimensions(84, 84)
@@ -1538,6 +1791,7 @@ end
 function ItemLocator.OpenBrowser()
     if not EnsureHud() then return end
     searchText, searchNeedle = "", ""
+    searchDialogOpen = false
     local savedSortMode = ItemLocator.GetSortMode and ItemLocator.GetSortMode()
     sortMode = savedSortMode == C.SORT_QUALITY and C.SORT_QUALITY or C.SORT_ALPHABETICAL
     hudVisible = true
@@ -1551,6 +1805,7 @@ end
 HideBrowser = function()
     hudVisible = false
     if searchDialogOpen then ReleaseSearchDialog() end
+    searchDialogOpen = false
     if ui and ui.control then ui.control:SetHidden(true) end
     RefreshDirectionalInput()
     RefreshKeybinds()
@@ -1567,14 +1822,22 @@ function ItemLocator.SetSettingsPanelVisible(value)
 end
 
 function ItemLocator.RefreshDisplay()
-    if not ui then return end
+    if not ui or not IsBrowserVisible() then return end
     fontStringCache = {}
     ApplyFonts()
-    RenderDetails(GetSelectedRecord())
-    LayoutUI()
-    ApplyBackgroundOpacity()
-    RefreshHeader()
-    RefreshDirectionalInput()
+    if browserState.dataReady then
+        RenderDetails(GetSelectedRecord())
+        LayoutUI()
+        ApplyBackgroundOpacity()
+        RefreshHeader()
+        RenderTabs()
+        RenderRows()
+        RefreshDirectionalInput()
+    else
+        LayoutUI()
+        ApplyBackgroundOpacity()
+        RefreshHeader()
+    end
 end
 
 ItemLocator.RefreshBrowser = function(changes)

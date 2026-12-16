@@ -3220,9 +3220,9 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                     type = "slider",
                     name = "横位置(X)",
                     default = 0,
-                    min = -GuiRoot:GetWidth(),
-                    max = GuiRoot:GetWidth(),
-                    step = 1,
+                    min = -zo_floor(GuiRoot:GetWidth() / 5) * 5,
+                    max = zo_floor(GuiRoot:GetWidth() / 5) * 5,
+                    step = 5,
                     getFunc = function ()
                         if not CombatBar.wasMoved then return 0 end
                         local x = SV.abMove.gp.x or 0
@@ -3241,9 +3241,9 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                     type = "slider",
                     name = "縦位置(Y)",
                     default = 0,
-                    min = -GuiRoot:GetHeight(),
-                    max = GuiRoot:GetHeight(),
-                    step = 1,
+                    min = -zo_floor(GuiRoot:GetHeight() / 5) * 5,
+                    max = zo_floor(GuiRoot:GetHeight() / 5) * 5,
+                    step = 5,
                     getFunc = function ()
                         if not CombatBar.wasMoved then return 0 end
                         local y = SV.abMove.gp.y or 0
@@ -3321,7 +3321,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                 default = CombatBar.useGamepadActionBar and defaults.quickSlotCustomXOffsetGP or defaults.quickSlotCustomXOffsetKB,
                 min = -1200,
                 max = 1200,
-                step = 1,
+                step = 5,
                 getFunc = function ()
                     return CombatBar.useGamepadActionBar and SV.quickSlotCustomXOffsetGP or SV.quickSlotCustomXOffsetKB
                 end,
@@ -3343,7 +3343,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                 default = CombatBar.useGamepadActionBar and defaults.quickSlotCustomYOffsetGP or defaults.quickSlotCustomYOffsetKB,
                 min = -600,
                 max = 600,
-                step = 1,
+                step = 5,
                 getFunc = function ()
                     return CombatBar.useGamepadActionBar and SV.quickSlotCustomYOffsetGP or SV.quickSlotCustomYOffsetKB
                 end,
@@ -3371,7 +3371,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                 default = CombatBar.useGamepadActionBar and defaults.ultimateSlotCustomXOffsetGP or defaults.ultimateSlotCustomXOffsetKB,
                 min = -1200,
                 max = 1200,
-                step = 1,
+                step = 5,
                 getFunc = function ()
                     return CombatBar.useGamepadActionBar and SV.ultimateSlotCustomXOffsetGP or SV.ultimateSlotCustomXOffsetKB
                 end,
@@ -3393,7 +3393,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                 default = CombatBar.useGamepadActionBar and defaults.ultimateSlotCustomYOffsetGP or defaults.ultimateSlotCustomYOffsetKB,
                 min = -600,
                 max = 600,
-                step = 1,
+                step = 5,
                 getFunc = function ()
                     return CombatBar.useGamepadActionBar and SV.ultimateSlotCustomYOffsetGP or SV.ultimateSlotCustomYOffsetKB
                 end,
@@ -3515,7 +3515,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                 default = CombatBar.useGamepadActionBar and defaults.barXOffsetGP or defaults.barXOffsetKB,
                 min = -1200,
                 max = 1200,
-                step = 1,
+                step = 5,
                 getFunc = function ()
                     return CombatBar.useGamepadActionBar and SV.barXOffsetGP or SV.barXOffsetKB
                 end,
@@ -3537,7 +3537,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                 default = CombatBar.useGamepadActionBar and defaults.barYOffsetGP or defaults.barYOffsetKB,
                 min = -600,
                 max = 600,
-                step = 1,
+                step = 5,
                 getFunc = function ()
                     return CombatBar.useGamepadActionBar and SV.barYOffsetGP or SV.barYOffsetKB
                 end,
@@ -3560,7 +3560,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                 default = CombatBar.useGamepadActionBar and defaults.abilitySlotOffsetXGP or defaults.abilitySlotOffsetXKB,
                 min = -600,
                 max = 600,
-                step = 1,
+                step = 5,
                 getFunc = function ()
                     return CombatBar.useGamepadActionBar and SV.abilitySlotOffsetXGP or SV.abilitySlotOffsetXKB
                 end,
@@ -4226,7 +4226,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                 type = "slider",
                 name = "キャラの位置(左右)",
                 tooltip = "プラスで右、マイナスで左に動きます。",
-                min = -300, max = 300, step = 2,
+                min = -300, max = 300, step = 5,
                 default = defaults.charaOffsetX,
                 disabled = function () return not SV.useCharaArrow end,
                 getFunc = function () return SV.charaOffsetX end,
@@ -4240,7 +4240,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                 type = "slider",
                 name = "キャラの位置(上下)",
                 tooltip = "プラスで下、マイナスで上に動きます。",
-                min = -300, max = 300, step = 2,
+                min = -300, max = 300, step = 5,
                 default = defaults.charaOffsetY,
                 disabled = function () return not SV.useCharaArrow end,
                 getFunc = function () return SV.charaOffsetY end,
@@ -4401,7 +4401,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.timeYGP,
                                 min = -15,
                                 max = 15,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.timeYGP
                                 end,
@@ -4421,7 +4421,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.timeFrontOffsetGP,
                                 min = -30,
                                 max = 30,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.timeFrontOffsetGP
                                 end,
@@ -4441,7 +4441,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.timeBackOffsetGP,
                                 min = -30,
                                 max = 30,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.timeBackOffsetGP
                                 end,
@@ -4504,7 +4504,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.stackXGP,
                                 min = 0,
                                 max = 40,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.stackXGP
                                 end,
@@ -4524,7 +4524,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.stackYGP,
                                 min = 0,
                                 max = 40,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.stackYGP
                                 end,
@@ -4616,7 +4616,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.ultYGP,
                                 min = -70,
                                 max = 70,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.ultYGP
                                 end,
@@ -4636,7 +4636,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.ultXGP,
                                 min = -80,
                                 max = 80,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.ultXGP
                                 end,
@@ -4717,7 +4717,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.ultValueYGP,
                                 min = -500,
                                 max = 500,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.ultValueYGP
                                 end,
@@ -4737,7 +4737,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.ultValueXGP,
                                 min = -500,
                                 max = 500,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.ultValueXGP
                                 end,
@@ -4906,7 +4906,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.ultValueCompanionYGP,
                                 min = -50,
                                 max = 50,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.ultValueCompanionYGP
                                 end,
@@ -4926,7 +4926,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.ultValueCompanionXGP,
                                 min = -50,
                                 max = 50,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.ultValueCompanionXGP
                                 end,
@@ -5015,7 +5015,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.qsYGP,
                                 min = -50,
                                 max = 50,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.qsYGP
                                 end,
@@ -5036,7 +5036,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 default = defaults.qsXGP,
                                 min = -50,
                                 max = 50,
-                                step = 1,
+                                step = 5,
                                 getFunc = function ()
                                     return SV.qsXGP
                                 end,
@@ -5554,8 +5554,8 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 name = "横位置(X)",
                                 tooltip = "画面左上を基準にしたウィジェットの横位置(X)をピクセルで設定します。",
                                 min = 0,
-                                max = zo_floor(GuiRoot:GetWidth()),
-                                step = 1,
+                                max = zo_floor(GuiRoot:GetWidth() / 5) * 5,
+                                step = 5,
                                 default = 0,
                                 getFunc = function ()
                                     return CombatBar.GetCurrentEffectWidgetX()
@@ -5571,8 +5571,8 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                                 name = "縦位置(Y)",
                                 tooltip = "画面左上を基準にしたウィジェットの縦位置(Y)をピクセルで設定します。",
                                 min = 0,
-                                max = zo_floor(GuiRoot:GetHeight()),
-                                step = 1,
+                                max = zo_floor(GuiRoot:GetHeight() / 5) * 5,
+                                step = 5,
                                 default = 0,
                                 getFunc = function ()
                                     return CombatBar.GetCurrentEffectWidgetY()
@@ -5939,6 +5939,8 @@ function CombatBar.BuildMenu(sv, cv, defaults)
     end
 
     local options = BuildOptions()
+    table.insert(options, 1, { type = "description", text = "バージョン " .. CombatBar.GetVersion(), width = "full" })
+    table.insert(options, CombatBar.GetReadyMenu())
     LAM:RegisterOptionControls(name, options)
 
     --- @diagnostic disable-next-line: redefined-local

@@ -1,0 +1,15 @@
+<Bindings>
+  <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+    <Category name="QuestBoard">
+      <Action name="QUESTBOARD_TOGGLE">
+        <Down>QuestBoard_ToggleMain()</Down>
+      </Action>
+      <Action name="QUESTBOARD_TOGGLE_HUD">
+        <Down>QuestBoard_ToggleHudMode()</Down>
+      </Action>
+      <Action name="QUESTBOARD_TOGGLE_SETTINGS">
+        <Down>QuestBoard_ToggleSettings()</Down>
+      </Action>
+    </Category>
+  </Layer>
+</Bindings>

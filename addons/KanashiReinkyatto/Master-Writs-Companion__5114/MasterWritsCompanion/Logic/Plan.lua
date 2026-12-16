@@ -146,6 +146,8 @@ local function FillCrafting(group, recipe)
       need = ingredient.quantity * group.crafts,
       have = Owned(ingredient.link),
       total = ingredient.quantity * totalCrafts,
+      -- What one writ takes (a share of a craft): for gold per voucher, queued or not.
+      perWrit = ingredient.quantity * group.perWrit / recipe.yield,
       used = ingredient.quantity * usedCrafts,
     }
     table.insert(group.ingredients, entry)
@@ -332,7 +334,7 @@ local function FillGear(group, gearIndex)
   for _, material in ipairs(perItem) do
     local need = {
       link = material.link, kind = material.kind, need = remaining * material.quantity, have = Owned(material.link),
-      total = group.selectedCount * material.quantity, used = done * material.quantity,
+      total = group.selectedCount * material.quantity, used = done * material.quantity, perWrit = material.quantity,
     }
     table.insert(group.ingredients, need)
     if need.have < need.need then
@@ -771,18 +773,27 @@ local function BuildPart(craftWrits)
     end
     if group.event then
       group.typeIcon, group.typeLabel = EVENT_ICON[group.event], EVENT_LABEL[group.event]
+      -- Winter charity writs: the writ's own quality, not the item's (plain for them): an Imperial writ (epic)
+      -- stands apart from the other two. Witches Festival writs keep their item's, like master writs.
+      if group.event ~= "witches" then group.quality = GetItemLinkFunctionalQuality(group.link) end
       -- The list shows how many the writ asks for; the item's own name stays apart (crafting progress counts its own).
       group.itemName = group.name
       group.name = string.format("%s ×%d", group.name or "?", group.perWrit or 0)
     end
     MarkKept(group)
     -- Stats: market value of everything the queued writs take, and of the part already in finished items.
+    -- And one writ's materials, for gold per voucher (nil without prices or materials).
     group.materialCost, group.readyMaterialCost = 0, 0
+    local perWrit, priced = 0, false
     for _, ingredient in ipairs(group.ingredients) do
-      local price = PriceOf(ingredient.link) or 0
+      local price = PriceOf(ingredient.link)
+      priced = priced or price ~= nil
+      price = price or 0
       group.materialCost = group.materialCost + (ingredient.total or 0) * price
       group.readyMaterialCost = group.readyMaterialCost + (ingredient.used or 0) * price
+      perWrit = perWrit + (ingredient.perWrit or 0) * price
     end
+    group.costPerWrit = priced and perWrit or nil
   end
   return groups
 end

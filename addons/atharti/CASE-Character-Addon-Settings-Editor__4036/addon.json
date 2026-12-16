@@ -1,0 +1,45 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/atharti/CASE-Character-Addon-Settings-Editor__4036",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "atharti",
+  "canonical_id": "esoui:4036",
+  "category_id": "27",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:4036",
+  "deleted": false,
+  "directories": [
+    "CASE"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl4036/",
+  "fingerprint": "ddfce3ad5d453bfd745d3b68044cbe27b8beb5406d83f28d0525e1b8360fecd2",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw17384.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17382.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17383.png",
+    "https://cdn-eso.mmoui.com/preview/pvw14669.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17367.png",
+    "https://cdn-eso.mmoui.com/preview/pvw14670.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17242.png",
+    "https://cdn-eso.mmoui.com/preview/pvw17243.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "4036",
+  "source_url": "https://www.esoui.com/downloads/info4036-CASECharacterAddonSettingsEditor.html",
+  "stats": {
+    "downloads": 10073,
+    "favorites": 22,
+    "monthly_downloads": 347
+  },
+  "title": "CASE \u2014 Character Addon Settings Editor",
+  "updated_at": 1793891185000,
+  "version": "7.0"
+}

@@ -1,0 +1,21 @@
+## Title: Guild Manager
+## Description: Officer tools for raffles, inactive members and guild announcements. Only works for officers of approved guilds (currently Return to Wayshrine, Xbox NA); for anyone else it does nothing. Members never need it: they buy raffle tickets by depositing gold in the guild bank and see news in the Message of the Day and guild chat. Raffles: set a ticket price and up to 5 prizes (a share of the pot, gold or an item); tickets are counted from the guild bank's gold history, the draw picks random ticket numbers, and prizes are mailed with one press each. Inactive members: lists members offline past a limit you set, can mail them a warning, and removes them only when you press. Announcements: writes a raffle line into the Message of the Day, and opens guild chat with news typed in for you to send.
+## Author: DextrousDigits
+## Version: 0.1.1
+## AddOnVersion: 2
+## APIVersion: 101051
+## SavedVariables: ESOCGuildManager_SV
+## DependsOn: LibHarvensAddonSettings
+
+Core.lua
+History.lua
+Mail.lua
+Announce.lua
+Raffle.lua
+Inactive.lua
+Screen.lua
+Settings.lua
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls and related logos are registered trademarks or trademarks of ZeniMax Media Inc.
+; in the United States and/or other countries. All rights reserved.

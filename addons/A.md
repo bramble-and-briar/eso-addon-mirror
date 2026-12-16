@@ -136,6 +136,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Aetherius Badge Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/Aetherius-Badge-Filter__1354) | sirinsidiator | PC / Mac | 1.11.0 |
 | [Aetherius GuildHalls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MecHaN1ck/Aetherius-GuildHalls__2813) | MecHaN1ck | PC / Mac | V0.0.6 |
 | [Aethluna Antiquarian's Eye Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/luocangli/Aethluna-Antiquarian-s-Eye-Helper__4646) | luocangli | PC / Mac | 1.1.1 |
+| [Aethluna Antiquities Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/luocangli/Aethluna-Antiquities-Assistant__5208) | luocangli | PC / Mac | 1.1.0 |
 | [AffectionMaxxing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheGodDrums/AffectionMaxxing__4834) | TheGodDrums | PC / Mac | 1.0.4 |
 | [AgonyWarning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Citats/AgonyWarning__4028) | Citats | PC / Mac | 1.0 |
 | [Ags Invididual Item Price Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/be.ste/Ags-Invididual-Item-Price-Filter__2928) | be.ste | PC / Mac | 1.0.1 |
@@ -170,7 +171,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Alchemy Quantity Input](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Chuaznega/Alchemy-Quantity-Input__4520) | Chuaznega | PC / Mac | 1.0 |
 | [Alchemy Survey Reroller](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Alchemy-Survey-Reroller__a197319b-1e83-4063-8e11-b1e2351077a1) | clubwratt | Console | — |
 | [Alchemy Tooltips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hyperioxes/Alchemy-Tooltips__2531) | Hyperioxes | PC / Mac | 1.32 |
-| [Alchemy Trainer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mawneer/Alchemy-Trainer__5194) | mawneer | PC / Mac | 0.1.0 |
+| [Alchemy Trainer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mawneer/Alchemy-Trainer__5194) | mawneer | PC / Mac | 1.0.0 |
 | [Alchemy Unknown](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Alchemy-Unknown__1585) | Rhyono | PC / Mac | 1.25 |
 | [Aldanga's Improved Antiquities](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aldanga/Aldanga-s-Improved-Antiquities__2669) | Aldanga | PC / Mac | 0.1.0 |
 | [Aldanga's Lazier Writ Precrafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aldanga/Aldanga-s-Lazier-Writ-Precrafter__2674) | Aldanga | PC / Mac | 1.7.0 |
@@ -198,9 +199,10 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [AlphaScry (Leads, Antiquities, Filter)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mesota/AlphaScry-Leads-Antiquities-Filter__2689) | mesota | PC / Mac | 1.0.0 |
 | [AlphaStyle (Outfit, Mount, Pet, Collectibles)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mesota/AlphaStyle-Outfit-Mount-Pet-Collectibles__2411) | mesota | PC / Mac | 1.0.0 |
 | [AlreadyListed](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/svammy/AlreadyListed__66e34000-1a7c-4b71-9c6b-18742fa714c5) | svammy | Console | — |
-| [ALT — Addon Loading Times](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/ALT-Addon-Loading-Times__4613) | atharti | PC / Mac | 2.1 |
+| [ALT — Addon Loading Times](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/ALT-Addon-Loading-Times__4613) | atharti | PC / Mac | 2.4 |
 | [Alternate Death Recap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shienar/Alternate-Death-Recap__4454) | Shienar | PC / Mac | 3.3 |
 | [AlternateDeathRecap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shienar/AlternateDeathRecap__9e55edc2-32f8-4c75-b87c-e921fd53e9cf) | Shienar | Console | — |
+| [Alternating Equip](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Alternating-Equip__5204) | dragonskaterxx | PC / Mac | 1.3 |
 | [Alternative Attribute Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/buldezir/Alternative-Attribute-Bars__3056) | buldezir | PC / Mac | 1.0.16 |
 | [Alternative Attribute Bars (PS5)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j.hhh/Alternative-Attribute-Bars-PS5__e522328f-332e-4144-96c3-273d59d58ab6) | j.hhh | Console | — |
 | [Alternative Boss Bar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/buldezir/Alternative-Boss-Bar__3052) | buldezir | PC / Mac | 1.0.19 |
@@ -209,7 +211,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Alternative Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/buldezir/Alternative-Group-Frames__3053) | buldezir | PC / Mac | 1.6.42 |
 | [Alternative Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Copper0/Alternative-Group-Frames__21f64968-c492-4b43-82ff-b7b1f25c7500) | Copper0 | Console | — |
 | [Alternative Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j.hhh/Alternative-Group-Frames__a020fed1-e58d-4c59-8ec5-6fb71e8ee9cc) | j.hhh | Console | — |
-| [ALTHI Suite – Farming & Fishing Toolkit &#127907;&#127807;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Namorstradam/ALTHI-Suite-Farming-Fishing-Toolkit__4984) | Namorstradam | PC / Mac | 2.2.2 |
+| [ALTHI - Guild & House Compass](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Namorstradam/ALTHI---Guild-House-Compass__5217) | Namorstradam | PC / Mac | 1.0.0 |
+| [ALTHI Suite – Gather, Craft & Trade](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Namorstradam/ALTHI-Suite-Gather-Craft-Trade__4984) | Namorstradam | PC / Mac | 2.3.0 |
 | [ALTHI – &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#1103;&#1079;&#1099;&#1082;&#1086;&#1074;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Namorstradam/ALTHI-Русский-языков__4991) | Namorstradam | PC / Mac | 0.9.4 |
 | [ALTHI – &#26085;&#26412;&#35486;&#35328;&#35486;&#12497;&#12483;&#12463;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Namorstradam/ALTHI-日本語言語パック__4993) | Namorstradam | PC / Mac | 0.9.4 |
 | [ALTHI – &#31616;&#20307;&#20013;&#25991;&#35821;&#35328;&#21253;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Namorstradam/ALTHI-简体中文语言包__4992) | Namorstradam | PC / Mac | 0.9.4 |
@@ -248,24 +251,25 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [APH Broker (Guild Trader Auto List - PC, Console, Gamepad)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/APH-Broker-Guild-Trader-Auto-List---PC-Console-Gamepad__5184) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
 | [APH Broker (Guild Trader Auto List)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/APH-Broker-Guild-Trader-Auto-List__1360f84c-1b05-4dc3-bd53-06c5ba4927be) | APH0NlC | Console | — |
 | [APH CodeRunner (Live Code Checker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/APH-CodeRunner-Live-Code-Checker__4961) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
-| [APH FPS GRAPH](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/APH-FPS-GRAPH__ad02eccd-a3f5-4375-8c13-e631101449c5) | APH0NlC | Console | — |
 | [APH FPS Graph (FPS & PING Benchmark - PC, Console, Gamepad)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/APH-FPS-Graph-FPS-PING-Benchmark---PC-Console-Gamepad__4962) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
+| [APH FPS GRAPH (FPS & PING Benchmark)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/APH-FPS-GRAPH-FPS-PING-Benchmark__ad02eccd-a3f5-4375-8c13-e631101449c5) | APH0NlC | Console | — |
 | [APH Long Message (Long Chat Messages - PC, Console, Gamepad)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/APH-Long-Message-Long-Chat-Messages---PC-Console-Gamepad__5186) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
 | [APH Long Message (Long Chat Messages)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/APH-Long-Message-Long-Chat-Messages__1e4c3c88-7257-4369-be85-67b935625ddb) | APH0NlC | Console | — |
-| [APH Profiler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/APH-Profiler__0bfedee5-e73d-43f5-8e5a-cee64c2f5e6f) | APH0NlC | Console | — |
-| [APH Profiler (PC, Console, Gamepad)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/APH-Profiler-PC-Console-Gamepad__4963) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
+| [APH Profiler (Add-On Profiler - PC, Console, Gamepad)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/APH-Profiler-Add-On-Profiler---PC-Console-Gamepad__4963) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
+| [APH Profiler (Add-On Profiler)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/APH-Profiler-Add-On-Profiler__0bfedee5-e73d-43f5-8e5a-cee64c2f5e6f) | APH0NlC | Console | — |
 | [APH Search](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/APH-Search__3b4ab551-7e9e-4a11-9db5-e23b03dcc608) | APH0NlC | Console | — |
 | [APH Search (PC, Console, Gamepad)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/APH-Search-PC-Console-Gamepad__4965) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
 | [APH Stats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/APH-Stats__e0ac0303-b41c-439c-9f20-8dc5ad789f3d) | APH0NlC | Console | — |
 | [APH Stats (PC, Console, Gamepad)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/APH-Stats-PC-Console-Gamepad__5187) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
 | [APH-ccessibility (Accessibility - PC, Console, Gamepad)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/APH-ccessibility-Accessibility---PC-Console-Gamepad__5185) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
 | [APH-ccessibility (Accessibility)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/APH-ccessibility-Accessibility__66f84e16-95a1-4d5f-8b61-88ff60393f35) | APH0NlC | Console | — |
-| [APH-On Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/APH-On-Manager__7b833469-41d6-4060-b6df-547ae3ca188c) | APH0NlC | Console | — |
 | [APH-On Manager (Add-On Manager - PC, Console, Gamepad)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0N1C/APH-On-Manager-Add-On-Manager---PC-Console-Gamepad__4964) | APH0N1C | PC / Mac | 2026.12.09.01.04 |
+| [APH-On Manager (Add-On Manager)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/APH-On-Manager-Add-On-Manager__7b833469-41d6-4060-b6df-547ae3ca188c) | APH0NlC | Console | — |
 | [Apostrophe Name Fix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Coorbin/Apostrophe-Name-Fix__4936) | Coorbin | PC / Mac | 0.2.0 |
 | [Ar2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lofand/Ar2__52bf209f-b1c3-4253-adfc-ba6e95b85072) | Lofand | Console | — |
 | [ArabChat - Arabic Chat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alaooy/ArabChat---Arabic-Chat__4931) | alaooy | PC / Mac | 1.2.2 |
 | [arabic](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lofand/arabic__c8823ab9-749b-4180-ad52-c15b1363d974) | Lofand | Console | — |
+| [arabic 2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lofand/arabic-2__b2c26533-74fd-43e9-9eed-70c5380ec0b3) | Lofand | Console | — |
 | [Arabic localization](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AzoozovicSaw21/Arabic-localization__4927) | AzoozovicSaw21 | PC / Mac | 2.4.2 |
 | [Arabic localization Beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/azoozovicSaw21/Arabic-localization-Beta__8e72977c-9627-465e-829d-4950e13e6d82) | azoozovicSaw21 | Console | — |
 | [arabic new text](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lofand/arabic-new-text__6ca61801-549f-44fd-b20a-9b655530c6bc) | Lofand | Console | — |
@@ -292,9 +296,11 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Arclight Taunt](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tareN/Arclight-Taunt__5008) | tareN | PC / Mac | 1.5.0 |
 | [ArcTech](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scribe_Rob/ArcTech__fd28ddff-8837-4702-8beb-110fee70b432) | Scribe_Rob | Console | — |
 | [ArcTechv2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scribe_Rob/ArcTechv2__798e2650-33dc-48bb-80c5-8c09cabc36b5) | Scribe_Rob | Console | — |
+| [Ardy's Alchemical Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/giga-chad/Ardy-s-Alchemical-Assistant__5231) | giga'chad | PC / Mac | 1.0.1 |
 | [Ardy's Buff Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/giga-chad/Ardy-s-Buff-Tracker__5021) | giga'chad | PC / Mac | 1.2.0 |
 | [Ardy's Buff Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/gigachadESO/Ardy-s-Buff-Tracker__c816691d-2f46-451b-9ac0-5a63292d6297) | gigachadESO | Console | — |
 | [Ardy's Off Balance Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/giga-chad/Ardy-s-Off-Balance-Tracker__4879) | giga'chad | PC / Mac | 1.6.2 |
+| [Ardy's Tether](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/giga-chad/Ardy-s-Tether__5210) | giga'chad | PC / Mac | 1.1.0 |
 | [Are We Mounted](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DaWeedle/Are-We-Mounted__4134) | DaWeedle | PC / Mac | 1.0.0 |
 | [Are we there yet?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mitaa/Are-we-there-yet__2682) | Mitaa | PC / Mac | 0.6.4 |
 | [AreYouSlow? (Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Th3rtythr33/AreYouSlow-Beta__11615176-cc74-452d-a5b3-cd3fe5272a2a) | Th3rtythr33 | Console | — |
@@ -413,13 +419,16 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [AutoBind Uncollected Set Items](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/msetten/AutoBind-Uncollected-Set-Items__080f12f0-6b90-43c7-b89f-352feee686e2) | msetten | Console | — |
 | [AutoCollect](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kahanor/AutoCollect__3723) | Kahanor | PC / Mac | 1.2 |
 | [AutoConsume](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/AutoConsume__126f9ed8-95dd-46e4-b365-18e7f56bb804) | user562x | Console | — |
+| [AutoDialogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/AutoDialogue__00ecd42f-613d-49f4-87f5-4aade889441d) | Hopthings | Console | — |
 | [AutoEmote - Fixed- Update 7 + FR](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Klayvan/AutoEmote---Fixed--Update-7-FR__2578) | Klayvan | PC / Mac | 1.1 |
+| [AutoGlyph](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/AutoGlyph__ecce3508-3447-438e-a0ba-5cdbd60eb4cd) | Hopthings | Console | — |
 | [AutoGuildWelcome Revised](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CaffeinatedMayhem/AutoGuildWelcome-Revised__3995) | CaffeinatedMayhem | PC / Mac | 1.21 |
 | [AutoInteract](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Squid.Meat/AutoInteract__ddf1a1e2-b627-4cb5-a40a-a3ece40c609c) | Squid.Meat | Console | — |
 | [AutoInteract](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SquidMeat/AutoInteract__4093) | SquidMeat | PC / Mac | 1.8.6 |
 | [AutoInvite - Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/amuridee/AutoInvite---Updated__2633) | amuridee | PC / Mac | 2026.10.29 |
 | [AutoInvite RU Patch (for v2.4.1)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ForgottenLight/AutoInvite-RU-Patch-for-v2.4.1__1336) | ForgottenLight | PC / Mac | 2.4.1.1 |
 | [AutoInviteWholeWord](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Coorbin/AutoInviteWholeWord__2251) | Coorbin | PC / Mac | 2.6.5 |
+| [AutoLearn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/AutoLearn__5e12493e-2c6d-41b3-9b32-947c0c295c9c) | Hopthings | Console | — |
 | [AutoLootKey](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Goemaat/AutoLootKey__1125) | Goemaat | PC / Mac | 0.1 |
 | [AutoLootToggler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Konten/AutoLootToggler__4087) | Konten | PC / Mac | 1.0 |
 | [Automate](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/peniku8/Automate__2852) | peniku8 | PC / Mac | 1.2.22 |

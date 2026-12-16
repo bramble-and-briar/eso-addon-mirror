@@ -9,7 +9,7 @@
 -- - Instance icon and time header utilities
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

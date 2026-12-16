@@ -56,7 +56,7 @@ ZO_CreateStringId("SI_SYNERGY_NAME_RESOURCE_TIP_SET", "装备这些套装时，�
 ZO_CreateStringId("SI_SYNERGY_NAME_ALKOSH", "Alkosh 设置")
 ZO_CreateStringId("SI_SYNERGY_ALKOSHUI", "启用 Alkosh 界面")
 ZO_CreateStringId("SI_SYNERGY_ALKOSH_LIST", "Alkosh 列表")
-ZO_CreateStringId("SI_SYNERGY_ALKOSH_COUNT", "最少 "..(MAX_BOSSES-1).." = 仅首领")
+ZO_CreateStringId("SI_SYNERGY_ALKOSH_COUNT", "最少 "..(BSCASynergy.MAX_BOSSES).." = 仅首领")
 ZO_CreateStringId("SI_SYNERGY_SOUND_VOLL", "音量")
 ZO_CreateStringId("SI_SYNERGY_SOUND_TEST", "测试声音")
 ZO_CreateStringId("SI_SYNERGY_UI_MARK_BOSS", "（仅首领）")

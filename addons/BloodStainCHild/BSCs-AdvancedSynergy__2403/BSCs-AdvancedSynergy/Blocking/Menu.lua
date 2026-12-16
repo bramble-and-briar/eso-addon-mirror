@@ -1,5 +1,5 @@
 -- ================================================================================================
--- BSCASynergy - Blocking Menu (vollständig & optimiert, gleiche Struktur/Funktion wie Vorlage)
+-- BSCASynergy - Blocking Menu
 -- ================================================================================================
 BSCASynergy = BSCASynergy or {}
 local BSCAS = BSCASynergy
@@ -48,11 +48,6 @@ local function SetSetting(key, value, skipUpdate)
     if not skipUpdate then BSCAS.UpdateSetting() end
 end
 
-local function MakeGetSet(key, skipUpdate)
-    return function() return GetSetting(key) end,
-           function(v) SetSetting(key, v, skipUpdate) end
-end
-
 local _zoneCache = {}
 local function Z(id)
     if not _zoneCache[id] then
@@ -62,7 +57,7 @@ local function Z(id)
 end
 
 -- Universeller Synergy-Block (Texture + Aktivieren + Ignorieren + optional Hotbar-Dropdown)
-local function AddSynergyControl(list, icon, descString, nameString, baseKey, hasDropdown, bOnyOutCombat, bAddDivider)
+local function AddSynergyControl(list, icon, descString, nameString, baseKey, hasDropdown, bOnyOutCombat, bAddDivider, bUltimateCheck)
     AddTexture(list, icon, descString)
 
     -- Aktivieren
@@ -84,6 +79,23 @@ local function AddSynergyControl(list, icon, descString, nameString, baseKey, ha
         setFunc = function(v) SetSetting(baseKey .. "_IGCHK", v) end,
         width = "full",
     })
+
+    -- Optionaler Ultimate-Schwellwert. 0 = Prüfung deaktiviert.
+    if bUltimateCheck then
+        table.insert(list, {
+            type = "slider",
+            name = GetString(SI_SYNERGY_ULTIMATE_CHECK),
+            tooltip = GetString(SI_SYNERGY_ULTIMATE_CHECK_TT),
+            min = 0,
+            max = 500,
+            step = 1,
+            default = 0,
+            disabled = function() return GetSetting(baseKey .. "_IGCHK") end,
+            getFunc = function() return GetSetting(baseKey .. "_ULTCHK") or 0 end,
+            setFunc = function(v) SetSetting(baseKey .. "_ULTCHK", v) end,
+            width = "full",
+        })
+    end
 
     -- Optionales Hotbar-Dropdown
     if hasDropdown then
@@ -283,6 +295,16 @@ local function AddPresetSetting()
         func = BSCAS.DeleteSelected,
         isDangerous = true,
         warning = GetString(SI_SYNERGY_NAME_PRE_B_D).."?",
+    })
+
+    BSCAS:AddControlToTab(1, {
+        type = "button",
+        name = GetString(SI_SYNERGY_NAME_PRE_SHARE),
+        tooltip = function() return BSCAS:GetPresetShareTooltip() end,
+        disabled = function() return not BSCAS:CanSharePresetsViaLGB() end,
+        func = function()
+            BSCAS:ShareBlockingPreset(BSCAS.SV.SELECTED_PRESET)
+        end,
     })
 
     AddDivider(1)
@@ -571,7 +593,7 @@ end
 local function Werwolf(list)
     table.insert(list, { type = "header", name = GetString(SI_SYNERGY_NAME_TREE_WOLF) })
     AddSynergyControl(list, ICON_WOLF,         GetString(SI_SYNERGY_DESC_FEEDING_FRENZY),  SI_SYNERGY_NAME_FEEDING_FRENZY, "WW_HUNT", false, false, true)
-    AddSynergyControl(list, ICON_WOLF_DEVOUR,  GetString(SI_SYNERGY_DESC_DEVOUR),SI_SYNERGY_NAME_DEVOUR, "WW_DEVOUR", false, true, false)
+    AddSynergyControl(list, ICON_WOLF_DEVOUR,  GetString(SI_SYNERGY_DESC_DEVOUR),SI_SYNERGY_NAME_DEVOUR, "WW_DEVOUR", false, true, false, true)
 end
 
 local function Vampir(list)
@@ -856,7 +878,7 @@ local function AddRaidSetting()
         width = "full",
     })
 
-    -- OC (Ophidian’s Chasm? – gemäß deiner Konstanten)
+    -- OC 
     table.insert(control, { type = "header", name = Z(1548) })
     AddTexture(control, ICON_OC_CARRIONSHIELD, GetString(SI_SYNERGY_DESC_OC_CARRIONSHIELD))
     table.insert(control, {
@@ -960,15 +982,15 @@ end
 local function AddItemSetting()
     local control = {}
     AddSynergyControl(control, ICON_ITEM_URSUS,   GetString(SI_SYNERGY_ITEM_DESC_URSUS),     SI_SYNERGY_ITEM_NAME_URSUS,     "ITEM_URSUS",     false, false, true)
-    AddSynergyControl(control, ICON_ITEM_KRAGLEN, GetString(SI_SYNERGY_ITEM_DESC_KRAGLEN),   SI_SYNERGY_ITEM_NAME_KRAGLEN,   "ITEM_KRAGLEN",   false, false, true)
+    AddSynergyControl(control, ICON_ITEM_KRAGLEN, GetString(SI_SYNERGY_ITEM_DESC_KRAGLEN),   SI_SYNERGY_ITEM_NAME_KRAGLEN,   "ITEM_KRAGLEN",   false, false, true, true)
     AddSynergyControl(control, ICON_ITEM_SANGUINE,GetString(SI_SYNERGY_ITEM_DESC_SANGUINE),  SI_SYNERGY_ITEM_NAME_SANGUINE,  "ITEM_SANGUINE",  false, false, true)
-    AddSynergyControl(control, ICON_ITEM_SANGUINE,GetString(SI_SYNERGY_ITEM_DESC_GPREPRISAL),SI_SYNERGY_ITEM_NAME_GPREPRISAL,"ITEM_GPREPRISAL",false, false, false)
+    AddSynergyControl(control, ICON_ITEM_GPREPRISAL,GetString(SI_SYNERGY_ITEM_DESC_GPREPRISAL),SI_SYNERGY_ITEM_NAME_GPREPRISAL,"ITEM_GPREPRISAL",false, false, false)
 
     BSCAS:AddControlToTab(1, {
         type = "submenu",
         name = GetString(SI_SYNERGY_NAME_ITEMS),
         controls = control,
-        expanded = false, -- wie in deiner Vorlage
+        expanded = false, 
     })
 end
 
@@ -976,7 +998,6 @@ end
 -- PUBLIC API
 -- -----------------------------------------------------------------------------------------------
 function BSCAS:InitBlockMenu()
-    -- Reihenfolge beibehalten wie in deiner Version	
 	AddBaseSetting()
     AddAutoLoadPreset()
 

@@ -10,10 +10,23 @@
 -- look every Housekeeping.LOOK_MS starts what is due and not running, each start under the room gate
 -- (Room.For): refused, it waits for a later look.
 --
+-- The two jobs that merge ("Merging saved data", "Tidying saved data") ask the room for what a merge makes
+-- (Upkeep.Cost: the largest store's texts, each byte made twice), at most the margin between where the add-on's own
+-- work rests and its limit (Room.TIGHT_MB, Room.LIMIT_MB): a begun merge rests at TIGHT as all background work does,
+-- and a whole ask was refused on every look while the pool held above the limit less it, a pool the console keeps
+-- for the rest of a UI load, the gate's two full collections forced each 10 s meanwhile. They begin only where no trader is open and no
+-- scan runs: a trader's screen, its scan and the Buy List's round (steps of the
+-- arrival's flow, which ends as the trader closes) all come while one is, and a merge there piles its megabytes
+-- on theirs (console.log 76927-76935: +10.4 MB in 0.5 s at a trader, up to the game's warning). Once begun, a merge
+-- runs to its end wherever he goes. A merge's job that ends short of its end (cancelled, failed) lets its merge go
+-- (Upkeep.Drop), so nothing it made aside is held until a later one. Each writes one "facts:" line as it ends:
+-- the pool before it began, at its highest while it ran and as it ended, the room it asked and the merge's cost.
+--
 --   Housekeeping.Forget(what) -> true, or false and why
 --                           the settings page's forget (facts/Forget): "scans" or "sales", as a job of rank
 --                           FRESH labelled "Forgetting trader scans" or "Forgetting sales"; refused as
 --                           Forget.Begin refuses ("a read is open", "forgetting", "not known")
+--   Housekeeping.FORGOT     "forget ended" (what): a forget ran to its end
 --   Housekeeping.Look()     one look now (what the timer calls); returns how many jobs it started
 --   Housekeeping.LOOK_MS    5,000
 local GM = GuildMarket
@@ -29,14 +42,24 @@ local Items = GM.Items
 local Reads = GM.Reads
 local Upkeep = GM.Upkeep
 local Forget = GM.Forget
+local Log = GM.Log
+local Memory = GM.Memory
+local TradingHouse = GM.TradingHouse
+local Scan = GM.Scan
 
 local Housekeeping = {}
 
 Housekeeping.LOOK_MS = 5000
+Housekeeping.FORGOT = "forget ended"
+Signal.Declare(Housekeeping.FORGOT)
 
-local ROOM_MB = 2
+local ROOM_MB = 2                    -- a fold's room
+local BYTES_MB = 1024 * 1024         -- the pool's megabyte, in bytes
 local settled = false
 local merging, folding, tidying = nil, nil, nil
+-- The merging job's figures for its line (one such job runs at a time): the room it asked, the store that set it,
+-- and the pool's readings before it, at its highest and last.
+local askedMb, costMb, askedFor, beforeMb, highestMb, lastMb = 0, 0, "no store", nil, nil, nil
 
 local function MergeDue()
   local stores, count = Saved.Stores()
@@ -49,8 +72,21 @@ local function MergeDue()
   return false
 end
 
+-- (The pool is read only for the line: not where the support log is off.)
+local function Read()
+  if not Log.On() then
+    return
+  end
+  lastMb = Memory.Pool()
+  if lastMb and (not highestMb or lastMb > highestMb) then
+    highestMb = lastMb
+  end
+end
+
 local function MergeStep(_, deadlineMs)
-  return Upkeep.Merges(Clock.Seconds(), deadlineMs)
+  local finished = Upkeep.Merges(Clock.Seconds(), deadlineMs)
+  Read()
+  return finished
 end
 
 local function FoldStep(_, deadlineMs)
@@ -58,24 +94,57 @@ local function FoldStep(_, deadlineMs)
 end
 
 local function TidyStep(_, deadlineMs)
-  return Upkeep.Step(Clock.Seconds(), deadlineMs)
+  local finished = Upkeep.Step(Clock.Seconds(), deadlineMs)
+  Read()
+  return finished
 end
 
-local function Ended(job)
+local function Mb(pool)
+  return pool and string.format("%.1f", pool) or "no reading"
+end
+
+-- A merging job has ended: what it held aside is let go where it ended short, and its one line is written.
+local function Merged(job, reason)
+  if reason ~= "done" then
+    Upkeep.Drop()
+  end
+  Log.Add("facts A02", "\"%s\" %s: the pool %s MB before, %s at its highest, %s after; asked %.1f MB of the room (its "
+    .. "merge %.1f MB: the store %s, its text twice)", job.name, reason, Mb(beforeMb), Mb(highestMb), Mb(lastMb),
+    askedMb, costMb, askedFor)
+end
+
+local function Ended(job, reason)
   if job == merging then
     merging = nil
+    Merged(job, reason)
   elseif job == folding then
     folding = nil
   elseif job == tidying then
     tidying = nil
+    Merged(job, reason)
   end
 end
 
-local function Start(name, step)
-  if not Room.For(ROOM_MB) then
+local function Start(name, step, mb)
+  if not Room.For(mb) then
     return nil
   end
   return Work.Add({ name = name, rank = Work.BACKGROUND, step = step, done = Ended })
+end
+
+-- A merging job, under the room its merges make: the pool is read as it begins.
+local function StartMerge(name, step, daily)
+  local bytes, store = Upkeep.Cost(daily)
+  costMb, askedFor = bytes / BYTES_MB, store or "no store"
+  askedMb = math.min(costMb, Room.LIMIT_MB - Room.TIGHT_MB)
+  beforeMb = Log.On() and Memory.Pool() or nil
+  highestMb, lastMb = beforeMb, beforeMb
+  return Start(name, step, askedMb)
+end
+
+-- Where a merge may begin: no trader open, no scan.
+local function Quiet()
+  return not TradingHouse.Open() and not Scan.Running()
 end
 
 function Housekeeping.Look()
@@ -84,15 +153,15 @@ function Housekeeping.Look()
   end
   local started = 0
   if not folding and Items.Folding() and not Reads.Open() then
-    folding = Start("Folding items", FoldStep)
+    folding = Start("Folding items", FoldStep, ROOM_MB)
     started = started + (folding and 1 or 0)
   end
-  if not merging and not tidying then
+  if not merging and not tidying and Quiet() then
     if MergeDue() then
-      merging = Start("Merging saved data", MergeStep)
+      merging = StartMerge("Merging saved data", MergeStep, false)
       started = started + (merging and 1 or 0)
     elseif Upkeep.Due(Clock.Seconds()) then
-      tidying = Start("Tidying saved data", TidyStep)
+      tidying = StartMerge("Tidying saved data", TidyStep, true)
       started = started + (tidying and 1 or 0)
     end
   end
@@ -110,11 +179,16 @@ function Housekeeping.Forget(what)
   if not begun then
     return false, why
   end
-  Work.Add({ name = FORGET_LABELS[what], label = FORGET_LABELS[what], rank = Work.FRESH, step = ForgetStep })
+  Work.Add({ name = FORGET_LABELS[what], label = FORGET_LABELS[what], rank = Work.FRESH, step = ForgetStep,
+    done = function(_, reason)
+      if reason == "done" then
+        Signal.Emit(Housekeeping.FORGOT, what)
+      end
+    end })
   return true
 end
 
-Signal.On(Loop.SETTLED, function()
+Loop.Settled("housekeeping", function()
   settled = true
   Events.Every("housekeeping", Housekeeping.LOOK_MS, Housekeeping.Look)
 end)

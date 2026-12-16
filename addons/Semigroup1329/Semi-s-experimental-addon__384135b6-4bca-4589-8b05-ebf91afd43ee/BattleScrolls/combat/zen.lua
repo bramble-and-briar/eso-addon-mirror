@@ -19,7 +19,7 @@
 -- by the boss effect tracking setting like the rest of them.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

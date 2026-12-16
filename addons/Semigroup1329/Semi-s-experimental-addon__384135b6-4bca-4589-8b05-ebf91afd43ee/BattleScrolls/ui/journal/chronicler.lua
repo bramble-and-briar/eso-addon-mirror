@@ -13,7 +13,7 @@
 -- - Coordinating async decoding and rendering
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

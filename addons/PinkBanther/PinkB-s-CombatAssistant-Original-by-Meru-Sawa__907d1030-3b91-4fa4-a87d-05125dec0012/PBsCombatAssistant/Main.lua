@@ -99,7 +99,7 @@ function A:StatusLines()
 	local sk = self.skills
 	local picked = {}
 	for _, slot in ipairs(self.SKILL_SLOTS) do
-		if sv[slot.key] then
+		if self:Get(slot.key) then
 			picked[#picked + 1] = slot.key:sub(6)
 		end
 	end
@@ -109,10 +109,12 @@ function A:StatusLines()
 	add("crowd control: on %s, sound %d, tile sound %s; results followed %d; seen %d (last %s), alerts %d, stunned now %s",
 		YesNo(sv.cc), sv.ccSound, YesNo(sv.tileSound), watchCc, self.watch.ccSeen, tostring(self.watch.ccLast), self.watch.fired.cc, YesNo(self.watch.stunned))
 	local face = self.ccFace
+	add("%s", self:SkillsSetupLine())
 	add("crowd-control face: on %s, slows %s, size %d%%, x %d, y %d; shown %s, preview %s, test %s, %d frames, %d times; timed by effect %d, by duration %d (event followed %s), guessed %d; running now %d",
 		YesNo(sv.ccFace), YesNo(sv.ccSlow), sv.ccSize, sv.ccX, sv.ccY, YesNo(face and face.shown), YesNo(face and face.preview), YesNo(face and face.demoStart ~= nil),
 		face and face.frames or 0, face and face.shows or 0, face and face.seen.effect or 0, face and face.seen.duration or 0,
 		YesNo(face and face.durationFollowed), face and face.seen.guess or 0, face and face.count or 0)
+	add("%s", self:FuryLine())
 	add("she: size %d%%, side %d, %d from the edge, %d from the bottom, stays %d s, bubble %s, sound %s, rotation %s",
 		sv.size, sv.side, sv.posX, sv.posY, sv.hold, YesNo(sv.bubble), YesNo(sv.sound), sv.rotFlip and "REVERSED" or "normal")
 
@@ -268,11 +270,13 @@ function A:Init(how)
 	if not self.sv then
 		self.sv = CopyDefaults(self.defaults)
 	end
+	Step("this character's skill slots", self.InitCharacter, self)
 	Step("checking the saved data", self.Sanitize, self)
 	Step("window", self.InitEmber, self)
 	Step("tiles", self.InitTiles, self)
 	Step("skill tiles", self.InitSkills, self)
 	Step("crowd-control face", self.InitCcFace, self)
+	Step("seething fury", self.InitFury, self)
 	Step("watching the game", self.InitWatch, self)
 	Step("settings panel", self.InitSettings, self)
 	Step("commands", function()
@@ -296,6 +300,10 @@ function A:OnActivated()
 	-- every loading screen: read the game's state again
 	if self.initialised and self.WatchSync then
 		Step("syncing", self.WatchSync, self)
+	end
+	-- the skill setup on the bars after every loading screen (the bars may have changed while away)
+	if self.initialised and self.SkillsCheckSetup then
+		Step("skill setup", self.SkillsCheckSetup, self)
 	end
 	-- Only the first activation is the login (this event fires after every loading screen).
 	if self.loginAt then

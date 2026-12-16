@@ -22,7 +22,7 @@ local function OnLoaded()
   local root = rawget(_G, GM.savedName)
   if type(root) ~= "table" then
     if root ~= nil then
-      Log.Add("saved", "the saved variable was a %s, not a table: begun again empty", type(root))
+      Log.Add("saved D01", "the saved variable was a %s, not a table: begun again empty", type(root))
     end
     root = {}
     _G[GM.savedName] = root

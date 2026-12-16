@@ -1,22 +1,19 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/BloodStainCHild/BSCs-AdvancedSynergy__2403",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "BloodStainCHild",
   "canonical_id": "esoui:2403",
   "category_id": "22",
   "compatibility": [
     {
-      "name": "Season Zero Pt.2",
-      "version": "12.0.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     },
     {
-      "name": "Season Zero",
-      "version": "11.3.0"
-    },
-    {
-      "name": "Seasons of the Worm Cult Pt2",
-      "version": "11.2.0"
+      "name": "Season One",
+      "version": "12.1.0"
     }
   ],
   "content_id": "esoui:2403",
@@ -25,7 +22,7 @@
     "BSCs-AdvancedSynergy"
   ],
   "download_url": "https://www.esoui.com/downloads/dl2403/",
-  "fingerprint": "a55177a476e7dadf094a53bb80eb5df0f8771790e44a2ddf9377a57f131ee492",
+  "fingerprint": "8358dbbbcd595eb38444ffcd202b8290488302140470e87f6af3e358f4f5e726",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw9235.png",
     "https://cdn-eso.mmoui.com/preview/pvw9239.png",
@@ -42,11 +39,11 @@
   "source_id": "2403",
   "source_url": "https://www.esoui.com/downloads/info2403-BSCs-AdvancedSynergy.html",
   "stats": {
-    "downloads": 111571,
+    "downloads": 113776,
     "favorites": 37,
-    "monthly_downloads": 1249
+    "monthly_downloads": 980
   },
   "title": "BSCs-AdvancedSynergy",
-  "updated_at": 1782691985000,
-  "version": "2.3.8"
+  "updated_at": 1796995659000,
+  "version": "2.3.13"
 }

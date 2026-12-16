@@ -110,7 +110,7 @@ end, function(w)
   world = w
   take = nil
   if w.outside ~= nil and not Sound(w.outside) then
-    Log.Add("saved", "the copy of the outside table had another shape and is let go: it is taken again with TSC on")
+    Log.Add("saved D01", "the copy of the outside table had another shape and is let go: it is taken again with TSC on")
     w.outside = nil
   end
   version = version + 1

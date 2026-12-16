@@ -1,4 +1,11 @@
 local strings = {
+	SI_PBSTR_UI = "Translate dialogue, items and other selected text into Japanese",
+	SI_PBSTR_UI_TOOLTIP = "Off by default. Translate story text, NPC dialogue, vendor item names, subtitles and tooltips. Player names on map markers stay as written. Review accessible gamepad product text with /pbtr crown after leaving the Crown Store. Estimate katakana readings for unknown terms.",
+	SI_PBSTR_HELP_CROWN = "/pbtr crown [English text] -- review readable gamepad product text after closing the store or translate supplied text",
+	SI_PBSTR_CROWN_EMPTY = "No translatable product text available. Enter an English product name or description after /pbtr crown.",
+	SI_PBSTR_HELP_UI = "/pbtr ui on | off -- toggle Japanese translations for selected game content",
+	SI_PBSTR_STATUS_UI = "Japanese translation of selected game content: %s",
+
 	SI_PBSTR_ERROR_WORD_BUDGET = "User dictionary limit: 2,000 units (verbs 12, adjectives 6, others 1) / 128 KiB total, 192 bytes per key and 768 per value. No saved entries were deleted. Remove or shorten entries and try again.",
 	SI_PBSTR_ONLY = "Translation only",
 	SI_PBSTR_ONLY_TOOLTIP = "Replace translated message bodies while keeping the sender and channel. Untranslated messages keep their original text.",

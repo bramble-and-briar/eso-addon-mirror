@@ -44,7 +44,7 @@ UP.name    = "UnderPressure"
 -- version string lived in three places and disagreed four ways; as of 0.3.3
 -- there are two, because Settings.lua now READS UP.version for the settings
 -- panel header rather than carrying its own copy.
-UP.version = "0.5.14"
+UP.version = "0.6.0"
 -- Read by Settings.lua for the console settings header (LibHarvensAddonSettings
 -- displays panel.author but never sets it). Matches ## Author in the manifest.
 UP.author  = "Th3rtythr33"
@@ -308,6 +308,8 @@ local function onAddOnLoaded(eventCode, addonName)
     UP.PlagueReport.Init()
     -- Pull warning visuals (0.4.2); same contract.
     UP.PullIndicator.Init()
+    -- "What is this?" guide for the Threat Meter (0.6.0); same contract.
+    if UP.ThreatGuide and UP.ThreatGuide.Init then UP.ThreatGuide.Init() end
     UP.Debug.Init()
     UP.Debug.SetVisible(UP.sv.debug or false)
 

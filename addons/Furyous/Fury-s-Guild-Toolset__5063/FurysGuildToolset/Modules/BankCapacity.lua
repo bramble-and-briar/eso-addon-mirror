@@ -30,7 +30,6 @@ end
 function BankCapacity:Initialize(sv)
     self.sv = sv
     sv.deltas = nil   -- 0.4.1 and older kept history-based estimates here
-    self:RegisterTab()
     self:Listen()
 end
 
@@ -76,7 +75,7 @@ function BankCapacity:Check(guildId)
         if not self.sv.alerted[guildId] then
             self.sv.alerted[guildId] = true
             U.Alert(zo_strformat("<<1>> guild bank is <<2>>% full (<<3>>/<<4>> slots).", U.GuildName(guildId), percent,
-                used, size), { tab = "capacity", level = "warn" })
+                used, size), { tab = "bank", level = "warn" })
         end
     elseif percent < alertAt - REARM_BELOW_POINTS then
         self.sv.alerted[guildId] = nil
@@ -91,77 +90,17 @@ function BankCapacity:DescribeGuild(guildId)
     return string.format("|c%s%d%%|r  (%d/%d slots)  counted %s", color, percent, used, size, U.FormatAgo(ts))
 end
 
--- 1.34.61 (Albert: the tabs should feel like Members): columns, the same look as the Members tab.
-function BankCapacity:TabColumns()
-    local columns = {
-        { title = "Guild", width = 220 },
-        { title = "Full", width = 64, tip = "How full the bank was when it was last counted." },
-        { title = "Used", width = 64, tip = "Slots in use." },
-        { title = "Slots", width = 64, tip = "Slots the bank has." },
-        { title = "Alert at", width = 84, tip = "You get an alert when the bank is this full. Set for each guild on the Guild rules settings page." },
-        { title = "Counted", width = 110, tip = "How long ago the bank was counted. The game only lets an addon count a guild bank while it is open." },
-    }
-    local used = 0
-    for _, c in ipairs(columns) do used = used + c.width + 8 end
-    columns[#columns + 1] = { title = "State", width = math.max(120, 1140 - used) }
-    return columns
-end
-
-function BankCapacity:TabRows()
-    local rows = {}
-    for _, guildId in ipairs(U.GetGuildIds()) do
-        if GT:IsAlertGuild(guildId) then
-            local alertAt = self:AlertAt(guildId)
-            local used, size, ts = self:GetCount(guildId)
-            if used then
-                local percent = math.floor(used * 100 / size)
-                local over = percent >= alertAt
-                rows[#rows + 1] = {
-                    cells = { U.GuildName(guildId), (over and "|cFF6666" or "") .. percent .. "%" .. (over and "|r" or ""),
-                        tostring(used), tostring(size), alertAt .. "%", U.FormatAgo(ts),
-                        over and "|cFF6666nearly full|r" or "room to spare" },
-                    sortKeys = { [6] = -ts },
-                }
-            else
-                rows[#rows + 1] = { cells = { U.GuildName(guildId), "-", "-", "-", alertAt .. "%", "never",
-                    "|cB4B0D8not counted yet: open this guild bank once|r" } }
-            end
-        end
-    end
-    return rows
-end
-
-function BankCapacity:TabExportLines()
-    local lines = { "Guild\tUsed\tSize\tPercent\tLast counted" }
-    for _, guildId in ipairs(U.GetGuildIds()) do
-        local used, size, ts = self:GetCount(guildId)
-        if used and GT:IsAlertGuild(guildId) then
-            lines[#lines + 1] = table.concat({ U.GuildName(guildId), used, size, math.floor(used * 100 / size),
-                U.FormatDate(ts) }, "\t")
-        end
-    end
-    return lines
-end
-
-function BankCapacity:TabSummary()
-    return "Counted each time you open a guild bank. Each guild's alert level is on the Guild rules settings page (Guild Toolset settings > Guild rules > Open Guild rules settings)."
-end
-
-function BankCapacity:RegisterTab()
-    GT.Report:RegisterTab({
-        id = "capacity",
-            GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "Bank space alerts", true) end,
-        tip = "How full each guild bank is, counted when you open it.",
-        title = "Bank space",
-        about = {
-            "Shows how full each guild bank is and alerts you when one is nearly full.",
-            "The game only lets an addon count a guild bank while it is open, so open each guild bank once to get its first count.",
-        },
-        GetSummary = function() return self:TabSummary() end,
-        columns = function() return self:TabColumns() end,
-        GetRows = function() return self:TabRows() end,
-        GetExportLines = function() return self:TabExportLines() end,
-    })
+-- 2026.12.11.03 (Albert: a whole tab for one or two lines was a waste): no Bank space tab any
+-- more. Each guild's count is on its line at the top of the Bank tab (BankWatch:TabSummary).
+-- nil while Bank space is off.
+function BankCapacity:SpaceText(guildId)
+    if not self.sv.enabled then return nil end
+    local used, size, ts = self:GetCount(guildId)
+    if not used then return "space not counted yet: open its guild bank once" end
+    local percent = math.floor(used * 100 / size)
+    local full = percent >= self:AlertAt(guildId)
+    return string.format("%s (%d of %d, counted %s)",
+        full and string.format("|cFF6666%d%% full, nearly full|r", percent) or (percent .. "% full"), used, size, U.FormatAgo(ts))
 end
 
 function BankCapacity:PrintStatus()
@@ -180,7 +119,7 @@ function BankCapacity:BuildSettings(options)
     options[#options + 1] = { type = "submenu", name = "Bank space", state = function() return sv.enabled end, controls = {
         { type = "checkbox", name = "Alert when a guild bank is nearly full", getFunc = function() return sv.enabled end,
           setFunc = function(v) sv.enabled = v; self:Listen() end, default = defaults.enabled },
-        { type = "description", text = "The game only shows guild bank slots while the bank is open, so the count is taken each time you open a guild bank. Between visits you see the last count and how long ago it was taken. How full counts as nearly full is set for each guild in its own box on the Guild rules page." },
+        { type = "description", text = "The game only shows guild bank slots while the bank is open, so the count is taken each time you open a guild bank. Between visits the Bank tab shows the last count and how long ago it was taken. How full counts as nearly full is set for each guild in its own box on the Guild rules page." },
         GT.Settings:RulesButton("Opens the Guild rules page, where each guild's \"nearly full\" level is set."),
     } }
 end

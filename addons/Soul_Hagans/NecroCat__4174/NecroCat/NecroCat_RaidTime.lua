@@ -24,9 +24,10 @@ NC.TrialZoneIds = {
     [1565] = true, -- Opulent Ordeal (Платиновое горнило)
 }
 
--- Особые подзоны старта таймера (Путь Жертвоприношений, Тюрьма ИГ, Башня, Город Пепла II)
+-- Особые подзоны старта таймера (Путь Жертвоприношений, Тюрьма ИГ, Башня, Город Пепла II, Хранилище)
 NC.DungeonStartSubzones = {
-    [681]  = 8388,  -- City of Ash II (Inner Grove / Внутренняя роща)
+    [681]  = 8388,   -- City of Ash II (Inner Grove / Внутренняя роща)
+    [1533] = 24732,  -- Хранилище Ненайти (Центральный Хаб)
     [678]  = 8748,  -- Imperial City Prison (Bastion / Бастион)
     [688]  = 8982,  -- White-Gold Tower (Green Emperor Way / Аллея Зеленого Императора)
     [1055] = 13161, -- March of Sacrifices (Bloodscent Pass / Ущелье Запаха Крови)

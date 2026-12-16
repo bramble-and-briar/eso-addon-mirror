@@ -22,7 +22,7 @@
     "LuiData"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4373/",
-  "fingerprint": "abe40bf34577e39d150d1e4f0ca98606018cbdf90c09a7864e3afc7e397f1236",
+  "fingerprint": "bf58341ac71bb2df9dfab50011a01e3be806d89d0e41b448fccf7a8437a013ec",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "4373",
   "source_url": "https://www.esoui.com/downloads/info4373-LuiData.html",
   "stats": {
-    "downloads": 140557,
-    "favorites": 39,
-    "monthly_downloads": 15341
+    "downloads": 152900,
+    "favorites": 40,
+    "monthly_downloads": 3555
   },
   "title": "LuiData",
-  "updated_at": 1791837883000,
-  "version": "7.2.3.1"
+  "updated_at": 1797326699000,
+  "version": "7.2.3.2"
 }

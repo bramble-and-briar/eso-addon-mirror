@@ -12,6 +12,7 @@ local LUIE = LUIE
 
 local DEFAULT_GRID_SIZE = 15
 local OVERLAY_CONTROL_NAME = "LUIE_Grid_Overlay"
+local OVERLAY_TEMPLATE_NAME = "LUIE_Grid_Overlay_Template"
 local LINE_TEMPLATE_V = "LUIE_Grid_Overlay_Line_V"
 local LINE_TEMPLATE_H = "LUIE_Grid_Overlay_Line_H"
 
@@ -235,6 +236,9 @@ local function GetSharedOverlay(manager)
     if not manager.sharedOverlay then
         local control = windowManager:GetControlByName(OVERLAY_CONTROL_NAME)
         if not control then
+            control = CreateControlFromVirtual(OVERLAY_CONTROL_NAME, GuiRoot, OVERLAY_TEMPLATE_NAME)
+        end
+        if not control then
             return nil
         end
         control:SetAnchorFill(GuiRoot)
@@ -431,13 +435,11 @@ end
 
 local GRID_OVERLAY_UI_SCALE_EVENT = "LUIE_GridOverlay_UIScale"
 eventManager:RegisterForEvent(GRID_OVERLAY_UI_SCALE_EVENT, EVENT_INTERFACE_SETTING_CHANGED, function (_, settingSystemType, settingId)
-    if settingSystemType ~= SETTING_TYPE_UI then
-        return
-    end
     if settingId == UI_SETTING_USE_CUSTOM_SCALE or settingId == UI_SETTING_CUSTOM_SCALE then
         translateOnNextSettledCanvas = true
     end
 end)
+eventManager:AddFilterForEvent(GRID_OVERLAY_UI_SCALE_EVENT, EVENT_INTERFACE_SETTING_CHANGED, REGISTER_FILTER_SETTING_SYSTEM_TYPE, SETTING_TYPE_UI)
 eventManager:RegisterForEvent(GRID_OVERLAY_UI_SCALE_EVENT, EVENT_ALL_GUI_SCREENS_RESIZED, function ()
     RememberSettledCanvas()
 end)

@@ -1,13 +1,13 @@
 ## Title: |c66f2ffCastle of Necro cat Guild Hall|r
 ## Author: |cff6401Soul_Hagans|r
 ## APIVersion: 101051 101052
-## Version: 3.3.0
-## AddOnVersion: 30300
+## Version: 3.3.2
+## AddOnVersion: 30302
 ## Description: Добавляет кнопки для перемещения в гилд и крафт холлы,а так же остальные функции.
 ## SavedVariables: NecroCat_SV
 ## OptionalDependsOn: LibCustomMenu HarvestMap LibMapPins OdySupportIcons
 
-lang/en.lua
+lang/default.lua
 lang/$(language).lua
 
 bindings.xml

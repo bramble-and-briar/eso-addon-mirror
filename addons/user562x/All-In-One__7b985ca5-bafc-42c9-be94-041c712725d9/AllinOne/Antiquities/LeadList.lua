@@ -179,8 +179,8 @@ local function LeadOption(lead, zones)
         option.buttonText = "Travel"
         option.tooltip = function()
             local cost = RecallCost(nodes[1])
-            local costText = "It costs gold to travel."
-            if cost > 0 then costText = "It costs " .. ZO_CommaDelimitNumber(cost) .. " gold to travel." end
+            local costText = "It costs " .. ME:GameIcon("gold") .. "gold to travel."
+            if cost > 0 then costText = "It costs " .. ZO_CommaDelimitNumber(cost) .. " " .. ME:GameIcon("gold") .. "gold to travel." end
             return tooltip .. "\n\nTravel takes you to a random wayshrine you've unlocked in this zone. " .. costText
                 .. "\n\n" .. BlockTip(antiquityId)
         end
@@ -214,7 +214,9 @@ function AR:BuildPageOptions()
         options[#options + 1] = {
             type    = "button",
             name    = emptyText,
-            tooltip = "Leads with less time left than your " .. ME:TipName("Days") .. " and " .. ME:TipName("Hours") .. " show up here.",
+            tooltip = function()
+                return ME:GameIcon("lead") .. "Leads with less time left than your " .. ME:TipName("Days") .. " and " .. ME:TipName("Hours") .. " show up here."
+            end,
         }
     else
         for i = 1, #list do
@@ -240,10 +242,11 @@ function AR:GetOptions()
             type    = "submenu",
             name    = "Antiquities",
             icon    = Shared.SUBMENU_ICON,
-            tooltip = ME:Bullets({
+            tooltip = "Your antiquity leads:\n" .. ME:Bullets({
                 "Reminds you when your leads are about to expire",
                 "Lists your expiring leads",
                 "Uses your Antiquarian's Eye for you",
+                "Marks leads you already have or have dug up",
             }),
             options = function() return AR:PageOptions() end,
         }

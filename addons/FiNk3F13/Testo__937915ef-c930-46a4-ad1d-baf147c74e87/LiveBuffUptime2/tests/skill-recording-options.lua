@@ -2,6 +2,13 @@ local env = dofile("tests/addon.lua")
 COMBAT_UNIT_TYPE_PLAYER, COMBAT_UNIT_TYPE_PLAYER_PET, COMBAT_UNIT_TYPE_GROUP = 1, 2, 3
 ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE = 10, 11
 local reports, saved = LiveBuffUptime2Reports, { uptimeHistory = {}, skillBossesOnly = true }
+local parent
+for _, setting in ipairs(env.panel.descriptors) do
+    if setting.type == LibHarvensAddonSettings.ST_SECTION then parent = setting.label end
+    if setting.label == "Skill-Schaden berechnen" or setting.label == "Skill-Schaden nur fuer Bosse" then
+        assert(parent == "Skill-Schaden", "Both controls have their own visible menu section")
+    end
+end
 assert(env.setting("Skill-Schaden berechnen").getFunction())
 assert(not env.setting("Skill-Schaden nur fuer Bosse").getFunction())
 reports.Init(saved)

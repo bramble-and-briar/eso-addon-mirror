@@ -18,16 +18,14 @@ local USED_COLORS = ME:Bullets({
     "Dark blue: magicka",
 })
 
-local function ColorOption(name, key, tooltip, isUlt)
+local function ColorOption(name, key, tooltip, isUlt, defaultName)
     local pick = isUlt and ("Pick a color that's different from these, and from your " .. ME:TipName("Health Color") .. ", so they stand out.")
         or "Pick a color that's different from these so they stand out."
-    local details = "Already used on the bar:\n" .. USED_COLORS .. "\n\n" .. pick
     return {
         type    = "colorpicker",
         name    = ME.RainbowText(name),
         default = Shared.SCOPED[key],
-        tooltip = tooltip,
-        details = details,
+        tooltip = tooltip .. "\n\nAlready used on the bar:\n" .. USED_COLORS .. "\n\n" .. pick .. "\n\n" .. ME:DefaultTip(defaultName),
         getFunc = function()
             local r, g, b = Shared.ColorOf(Shared.SV()[key], Shared.SCOPED[key])
             return r, g, b, 1
@@ -88,7 +86,7 @@ function GF:SendRaidLayout()
         return
     end
     if not (share and share:IsActive()) then
-        Shared.Say("Turn on Group Sharing to send a raid layout.")
+        Shared.Say("Turn on Group Sharing (top of Group) first.")
         return
     end
     local picked = {}
@@ -135,7 +133,7 @@ function GF:GetOptions()
             type    = "submenu",
             name    = "Group Frames",
             tooltip = function()
-                return "Your own group frames, with:\n" .. ME:Bullets({ "Health", "Shields", "Ultimates", "Magicka and stamina" })
+                return "Your own group frames, with:\n" .. ME:Bullets({ "Health and shields", ME:GameIcon("ultimate") .. "Ults", "Magicka and stamina", ME:GameIcon("crown") .. "Who has crown" })
                     .. "\n\n" .. ME:SavedTip(Shared.scope, "groupFrames")
             end,
             options = {
@@ -145,17 +143,16 @@ function GF:GetOptions()
                     name    = "Enabled",
                     preset  = "YES_NO",
                     default = Shared.SCOPED.gfShow,
-                    tooltip = "Shows your own group frames when you're in a group.\n\n"
-                           .. ME:TipWarn("Ultimates, magicka, stamina and camp lock need Group Sharing on for you and them."),
-                    details = ME:Bullets({
+                    tooltip = "Shows your own group frames when you're in a group.\n" .. ME:Bullets({
                                "|cFF4040Red name|r: dead",
-                               "|cFFE633Yellow name|r: being resurrected",
-                               "|c4DFF4DGreen name|r: resurrection pending",
+                               "|cFFE633Yellow name|r: being rezzed",
+                               "|c4DFF4DGreen name|r: rez pending",
                                "Faded: out of range",
                                "Dimmed: offline",
                                "|cFF2626Red border|r: camp locked in Cyrodiil",
-                               "Health bar in your " .. ME:TipName("Ult Ready Color") .. ": their ultimate is ready",
-                           }),
+                               "Health bar in your " .. ME:TipName("Ult Ready Color") .. ": their ult is ready",
+                           }) .. "\n\n" .. ME:TipWarn("Ults, magicka, stamina and camp lock need Group Sharing on for you and them.")
+                           .. "\n\n" .. ME:DefaultTip("No"),
                     getFunc = function() return Shared.SV().gfShow end,
                     setFunc = function(val)
                         Shared.SV().gfShow = val
@@ -181,7 +178,7 @@ function GF:GetOptions()
                     name     = "PvP Only",
                     preset   = "YES_NO",
                     default  = Shared.SCOPED.gfPvpOnly,
-                    tooltip  = "Only shows them in:\n" .. ME:Bullets({ "Cyrodiil", "Imperial City", "Battlegrounds" }),
+                    tooltip  = "Only shows your group frames in:\n" .. ME:Bullets({ "Cyrodiil", "Imperial City", "Battlegrounds" }) .. "\n\n" .. ME:DefaultTip("No"),
                     disabled = IsOff,
                     getFunc  = function() return Shared.SV().gfPvpOnly end,
                     setFunc  = function(val)
@@ -194,7 +191,7 @@ function GF:GetOptions()
                     name     = "Hide Game Group Frames",
                     preset   = "YES_NO",
                     default  = Shared.SCOPED.gfHideGame,
-                    tooltip  = "Hides the game's own group frames while yours are on.",
+                    tooltip  = "Hides the game's own group frames while yours are on, so you don't see both.\n\n" .. ME:DefaultTip("Yes"),
                     disabled = IsOff,
                     getFunc  = function() return Shared.SV().gfHideGame end,
                     setFunc  = function(val)
@@ -205,15 +202,15 @@ function GF:GetOptions()
                 {
                     type    = "submenu",
                     name    = "Layout",
-                    tooltip = "Changes:\n" .. ME:Bullets({ "Columns", "Order", "Frame text", "Magicka and stamina lines" }),
+                    tooltip = "Changes:\n" .. ME:Bullets({ "Columns", "Order", "The number next to each name", "Magicka and stamina lines" }),
                     options = {
                         {
                             type     = "dropdown",
                             name     = "Columns",
                             choices  = self.columnChoices,
                             default  = Shared.SCOPED.gfColumns,
-                            tooltip  = "How your group is laid out.\n\n" .. ME:DefaultTip("2 Columns"),
-                            details  = ME:Bullets({ "1 Column: everyone in one list", "2 Columns: up to 6 in each" }),
+                            tooltip  = "How your group is laid out:\n" .. ME:Bullets({ "1 Column: everyone in one list", "2 Columns: up to 6 in each" })
+                                .. "\n\n" .. ME:DefaultTip("2 Columns"),
                             getFunc  = function() return zo_clamp(tonumber(Shared.SV().gfColumns) or Shared.SCOPED.gfColumns, 1, 2) end,
                             setFunc  = function(val)
                                 Shared.SV().gfColumns = val
@@ -225,20 +222,12 @@ function GF:GetOptions()
                             name     = "Order",
                             choices  = self.orderChoices,
                             default  = Shared.SCOPED.gfOrder,
-                            tooltip  = "The order your group is shown in.\n\n" .. ME:DefaultTip("All In One Default"),
-                            details  = ME:TipName("Game's Default") .. "\n" .. ME:Bullets({
-                                        "The same order and places as the game's group frames, so you and players on the game's frames see everyone in the same spot",
-                                        "With 4 or fewer, it's one list",
+                            tooltip  = "The order your group is shown in:\n" .. ME:Bullets({
+                                        "Game's Default: the same order as the game's group frames, so everyone is in the same spot for you and players on the game's frames",
+                                        "All In One Default: tanks, then healers, then DDs, split across both columns",
+                                        "Crown's Layout: the columns whoever has crown sends from " .. ME:TipName("Raid Layout") .. ". Until they send one, it's like All In One Default",
                                     })
-                                    .. "\n\n" .. ME:TipName("All In One Default") .. "\n" .. ME:Bullets({
-                                        "Tanks first, then healers, then everyone else",
-                                        "With 2 columns, the first tank goes at the top of Column 1 and the second at the top of Column 2, then healers and everyone else the same way",
-                                    })
-                                    .. "\n\n" .. ME:TipName("Crown's Layout") .. "\n" .. ME:Bullets({
-                                        "The columns whoever has crown sets in " .. ME:TipName("Raid Layout"),
-                                        "Until they send one, it works like All In One Default",
-                                        "Needs 2 Columns and Group Sharing on",
-                                    }),
+                                    .. "\n\nCrown's Layout needs 2 Columns and Group Sharing on.\n\n" .. ME:DefaultTip("All In One Default"),
                             getFunc  = function() return Shared.SV().gfOrder end,
                             setFunc  = function(val)
                                 Shared.SV().gfOrder = val
@@ -248,22 +237,19 @@ function GF:GetOptions()
                         {
                             type    = "submenu",
                             name    = "Raid Layout",
-                            tooltip = "For whoever has crown:\n" .. ME:Bullets({
-                                "Pick who goes in Column 1 and send it to your group",
-                                "Everyone else goes in Column 2",
-                            }),
+                            tooltip = function()
+                                return "For whoever has " .. ME:GameIcon("crown") .. "crown: pick who goes in Column 1 and send it to your group. Everyone else goes in Column 2."
+                            end,
                             options = {
                                 {
                                     type     = "checklist",
                                     name     = "Column 1",
                                     choices  = function() return GF:GroupChoices() end,
                                     default  = {},
-                                    tooltip  = "Who goes in Column 1.\n" .. ME:Bullets({
+                                    details  = "Who goes in Column 1, out of everyone in your group right now.\n" .. ME:Bullets({
                                         "Pick up to " .. Shared.MAX_COLUMN,
                                         "Everyone else goes in Column 2",
-                                    }),
-                                    details  = "Lists everyone in your group right now.\n\n"
-                                            .. "Players who join later go in whichever column has fewer players until you send a new layout.",
+                                    }) .. "\n\nPlayers who join later go in the column with fewer players until you send a new layout.\n\n" .. ME:DefaultTip("None"),
                                     getFunc  = function()
                                         local saved = Shared.SV().gfRaidColumn1
                                         return type(saved) == "table" and saved or {}
@@ -275,7 +261,7 @@ function GF:GetOptions()
                                                 if #kept < Shared.MAX_COLUMN then kept[#kept + 1] = values[i] end
                                             end
                                             if #values > Shared.MAX_COLUMN then
-                                                Shared.Say("Column 1 holds " .. Shared.MAX_COLUMN .. " players. Only the first " .. Shared.MAX_COLUMN .. " were kept.")
+                                                Shared.Say("Column 1 fits " .. Shared.MAX_COLUMN .. ". Kept the first " .. Shared.MAX_COLUMN .. ".")
                                             end
                                         end
                                         Shared.SV().gfRaidColumn1 = kept
@@ -294,23 +280,19 @@ function GF:GetOptions()
                                     type       = "button",
                                     name       = "Clear Layout",
                                     buttonText = "Clear Layout",
-                                    tooltip    = "Clears the layout for your whole group.\n\nTheir frames go back to All In One Default.",
+                                    tooltip    = "Clears the layout for your whole group. Their frames go back to All In One Default.",
                                     func       = function() GF:ClearRaidLayout() end,
                                 },
                             },
                         },
                         {
                             type     = "dropdown",
-                            name     = "Frame Text",
-                            tooltip  = "What shows on the right of each name.\n\n" .. ME:DefaultTip("Ultimate Percent"),
-                            details  = ME:TipName("Ultimate Percent") .. "\n" .. ME:Bullets({
-                                        "How full their front and back bar ultimates are, like 80/45%",
-                                        "Goes past 100% when they have more than enough, like 163/272%",
-                                        "Shows Maxed at 500",
-                                    }) .. "\n\n" .. ME:Bullets({
-                                        "Ultimate Points: their ultimate points",
+                            name     = "Number Shown",
+                            tooltip  = "The number on the right of each name:\n" .. ME:Bullets({
+                                        "Ultimate Percent: how full their front and back bar ults are, like 80/45%. Goes past 100% when they have more than enough, and shows Maxed at 500 points",
+                                        "Ultimate Points: their ult points",
                                         "Health: their health",
-                                    }),
+                                    }) .. "\n\n" .. ME:DefaultTip("Ultimate Percent"),
                             choices  = self.textChoices,
                             default  = Shared.SCOPED.gfText,
                             getFunc  = function() return Shared.SV().gfText end,
@@ -324,7 +306,7 @@ function GF:GetOptions()
                             name     = "Show Magicka and Stamina",
                             preset   = "YES_NO",
                             default  = Shared.SCOPED.gfMagStam,
-                            tooltip  = "Shows thin magicka and stamina lines along the bottom of each health bar.\n\nOnly for group members with Group Sharing on.",
+                            tooltip  = "Shows thin magicka and stamina lines along the bottom of each health bar.\n\nOnly for group members with Group Sharing on.\n\n" .. ME:DefaultTip("No"),
                             getFunc  = function() return Shared.SV().gfMagStam end,
                             setFunc  = function(val)
                                 Shared.SV().gfMagStam = val
@@ -336,14 +318,18 @@ function GF:GetOptions()
                 {
                     type    = "submenu",
                     name    = "Crown",
-                    tooltip = "Helps you find whoever has crown:\n" .. ME:Bullets({ "A marker over them", "An arrow that points to them" }),
+                    tooltip = function()
+                        return "Helps you find whoever has " .. ME:GameIcon("crown") .. "crown:\n" .. ME:Bullets({ "A crown over their head", "An arrow that points to them" })
+                    end,
                     options = {
                         {
                             type     = "toggle",
                             name     = "Crown Marker",
                             preset   = "YES_NO",
                             default  = Shared.SCOPED.gfLeaderMarker,
-                            tooltip  = "Puts a crown icon above whoever has crown, so you can find them.\n\nYou can see it through walls.",
+                            tooltip  = function()
+                                return "Puts a " .. ME:GameIcon("crown") .. "crown above whoever has crown, so you can find them. You can see it through walls.\n\n" .. ME:DefaultTip("No")
+                            end,
                             disabled = IsOff,
                             getFunc  = function() return Shared.SV().gfLeaderMarker end,
                             setFunc  = function(val)
@@ -356,7 +342,7 @@ function GF:GetOptions()
                             name     = "Marker Height",
                             min      = 1, max = 12, step = 1,
                             default  = Shared.SCOPED.gfMarkerHeight,
-                            tooltip  = "How high the crown icon floats above them, in meters.\n\n" .. ME:DefaultTip(Shared.SCOPED.gfMarkerHeight),
+                            tooltip  = "How high the crown floats above their head, in meters.\n\n" .. ME:DefaultTip(Shared.SCOPED.gfMarkerHeight),
                             disabled = function() return not Shared.SV().gfShow or not Shared.SV().gfLeaderMarker end,
                             getFunc  = function() return Shared.SV().gfMarkerHeight end,
                             setFunc  = function(val) Shared.SV().gfMarkerHeight = val end,
@@ -366,8 +352,8 @@ function GF:GetOptions()
                             name     = "Crown Arrow",
                             preset   = "YES_NO",
                             default  = Shared.SCOPED.gfLeaderArrow,
-                            tooltip  = "Shows an arrow on the ground around your character that points to whoever has crown, with how far away they are.\n\n"
-                                    .. "It fades out when you're close to them.",
+                            tooltip  = "Shows an arrow on the ground around you that points to whoever has crown, with how far away they are.\n\n"
+                                    .. "It fades out when you're close.\n\n" .. ME:DefaultTip("No"),
                             disabled = IsOff,
                             getFunc  = function() return Shared.SV().gfLeaderArrow end,
                             setFunc  = function(val)
@@ -379,24 +365,22 @@ function GF:GetOptions()
                 },
                 {
                     type    = "submenu",
-                    name    = "Ult Ready",
-                    tooltip = "How bars look when an ultimate is ready.",
+                    name    = "Ult Ready Effects",
+                    tooltip = function()
+                        return "How health bars show that someone's " .. ME:GameIcon("ultimate") .. "ult is ready."
+                    end,
                     options = {
-                        ColorOption("Ult Ready Color", "gfUltColor", "The health bar turns this color when that member's ultimate is ready.", true),
+                        ColorOption("Ult Ready Color", "gfUltColor", "A health bar turns this color when that member's ult is ready.", true, "Teal"),
                         {
                             type     = "dropdown",
                             name     = "Your Ult Ready Effect",
                             choices  = self.effectChoices,
                             default  = Shared.SCOPED.gfUltEffect,
-                            tooltip  = "What your bar does when your ultimates are ready.\n\n" .. ME:DefaultTip("None"),
-                            details  = ME:Bullets({
+                            tooltip  = "What your bar does when your ults are ready:\n" .. ME:Bullets({
                                         "None: your bar turns your " .. ME:TipName("Ult Ready Color"),
                                         "Pulse: your bar brightens and dims",
                                         ME.RainbowText("Rainbow") .. ": colors slide across your bar",
-                                    }) .. "\n\n" .. ME:Bullets({
-                                        "When one ultimate is ready, its icon pulses",
-                                        "When both are ready, the whole bar pulses or goes rainbow",
-                                    }),
+                                    }) .. "\n\nWhen one ult is ready, its icon pulses. When both are, the whole bar does.\n\n" .. ME:DefaultTip("None"),
                             getFunc  = function() return Shared.SV().gfUltEffect end,
                             setFunc  = function(val)
                                 Shared.SV().gfUltEffect = val
@@ -408,12 +392,11 @@ function GF:GetOptions()
                             name     = "Effect Shows On",
                             choices  = self.effectOnChoices,
                             default  = Shared.SCOPED.gfEffectOn,
-                            tooltip  = "Whose bars pulse or go rainbow.\n\n" .. ME:DefaultTip("Only Me"),
-                            details  = ME:Bullets({
+                            tooltip  = "Whose bars pulse or go rainbow:\n" .. ME:Bullets({
                                         "Only Me: just your bar",
-                                        "Everyone: every group member whose ultimates are ready, handy for raid leads calling ultimates",
-                                        "Watched Ultimates: your bar, plus members whose ultimate is one you picked in " .. ME:TipName("Watched Ultimates") .. ", like your warhorns",
-                                    }) .. "\n\nOther members only show if they have Group Sharing on.",
+                                        "Everyone: anyone whose ults are ready, handy for raid leads calling ults",
+                                        "Watched Ultimates: your bar, plus anyone with an ult you picked in " .. ME:TipName("Watched Ultimates") .. ", like warhorns",
+                                    }) .. "\n\nOther members only show with Group Sharing on.\n\n" .. ME:DefaultTip("Only Me"),
                             disabled = function() return Shared.SV().gfUltEffect == "none" end,
                             getFunc  = function() return Shared.SV().gfEffectOn end,
                             setFunc  = function(val)
@@ -426,12 +409,12 @@ function GF:GetOptions()
                             name     = "Watched Ultimates",
                             choices  = function() return GF:UltChoices() end,
                             default  = {},
-                            tooltip  = "Which ultimates make a member's bar pulse or go rainbow when " .. ME:TipName("Effect Shows On") .. " is Watched Ultimates.",
-                            details  = "Lists the ultimates your group has slotted right now, plus any you've already picked.\n"
+                            details  = "Which ults make a member's bar pulse or go rainbow, when " .. ME:TipName("Effect Shows On") .. " is Watched Ultimates.\n\n"
+                                    .. "Lists the ults your group has slotted right now, plus any you already picked.\n"
                                     .. ME:Bullets({
                                         "Pick each morph you want, like Aggressive Horn and Sturdy Horn",
                                         "Only works for members with Group Sharing on",
-                                    }),
+                                    }) .. "\n\n" .. ME:DefaultTip("None"),
                             disabled = function() return Shared.SV().gfUltEffect == "none" or Shared.SV().gfEffectOn ~= "watched" end,
                             getFunc  = function()
                                 local saved = Shared.SV().gfWatch
@@ -447,8 +430,7 @@ function GF:GetOptions()
                             name     = "Pulse Speed",
                             min      = 1, max = 10, step = 1,
                             default  = Shared.SCOPED.gfPulseSpeed,
-                            tooltip  = "How fast bars and ultimate icons pulse.\n" .. ME:Bullets({ "1 is the slowest", "10 is the fastest" })
-                                .. "\n\n" .. ME:DefaultTip(Shared.SCOPED.gfPulseSpeed),
+                            tooltip  = "How fast bars and ult icons pulse, from 1 (slowest) to 10 (fastest).\n\n" .. ME:DefaultTip(Shared.SCOPED.gfPulseSpeed),
                             disabled = function() return Shared.SV().gfUltEffect == "none" end,
                             getFunc  = function() return Shared.SV().gfPulseSpeed end,
                             setFunc  = function(val) Shared.SV().gfPulseSpeed = val end,
@@ -458,8 +440,7 @@ function GF:GetOptions()
                             name     = "Rainbow Speed",
                             min      = 1, max = 10, step = 1,
                             default  = Shared.SCOPED.gfRainbowSpeed,
-                            tooltip  = "How fast the colors slide across the bar.\n" .. ME:Bullets({ "1 is the slowest", "10 is the fastest" })
-                                .. "\n\n" .. ME:DefaultTip(Shared.SCOPED.gfRainbowSpeed),
+                            tooltip  = "How fast the colors slide across the bar, from 1 (slowest) to 10 (fastest).\n\n" .. ME:DefaultTip(Shared.SCOPED.gfRainbowSpeed),
                             disabled = function() return Shared.SV().gfUltEffect ~= "rainbow" end,
                             getFunc  = function() return Shared.SV().gfRainbowSpeed end,
                             setFunc  = function(val) Shared.SV().gfRainbowSpeed = val end,
@@ -469,7 +450,7 @@ function GF:GetOptions()
                 {
                     type    = "submenu",
                     name    = "Appearance",
-                    tooltip = "Changes how your group frames look:\n" .. ME:Bullets({ "Font", "Health color", "Background" }),
+                    tooltip = "Changes how your group frames look:\n" .. ME:Bullets({ "Font", "Health color", "How see-through the background is" }),
                     options = {
                         ME:FontOption({
                             default = Shared.SCOPED.gfFont,
@@ -482,7 +463,7 @@ function GF:GetOptions()
                                 GF:ApplyPosition()
                             end,
                         }),
-                        ColorOption("Health Color", "gfHealthColor", "The color of each health bar.", false),
+                        ColorOption("Health Color", "gfHealthColor", "The color of each health bar.", false, "Dark red"),
                         ME:BackgroundOpacityOption({
                             default = Shared.SCOPED.gfOpacity,
                             getFunc = function() return Shared.SV().gfOpacity end,

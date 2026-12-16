@@ -66,7 +66,6 @@ local entries     = {}
 local entryPool   = {}
 local numberFonts = {}
 local cruxFonts   = {}
-local timerTexts  = {}
 local previewStart = 0
 local ticking      = false
 
@@ -141,12 +140,7 @@ local function GetTimerText(remaining)
     local tenths = math.floor(remaining * 10)
     if tenths < 0 then tenths = 0 end
 
-    local text = timerTexts[tenths]
-    if not text then
-        text = string.format("%.1f", tenths / 10)
-        timerTexts[tenths] = text
-    end
-    return text
+    return LibUser562.CachedText("%.1f", tenths / 10)
 end
 
 local function GetNumberFont(iconSize)
@@ -631,7 +625,7 @@ function Trackers:GetOptions()
             name    = "Trackers",
             icon    = SUBMENU_ICON,
             tooltip = function()
-                return "Shows these on screen, with timers:\n" .. ME:Bullets({ "Your Crux stacks", "Your Huntsman's Warmask mark" })
+                return "Shows timers on screen for:\n" .. ME:Bullets({ "Your Crux, for Arcanists", "Your Huntsman's Warmask mark" })
                     .. "\n\n" .. LayoutTip()
             end,
             options = {
@@ -639,7 +633,7 @@ function Trackers:GetOptions()
                     type    = "toggle",
                     name    = "Character Settings",
                     default = Trackers.charDefaults.trackersUseCharacter,
-                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
+                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP .. "\n\n" .. AllinOne:DefaultTip("On"),
                     getFunc = function() return Trackers:UsesCharacterSettings() end,
                     setFunc = function(val) Trackers:SetUseCharacterSettings(val) end,
                 },
@@ -662,7 +656,7 @@ function Trackers:GetOptions()
                     name    = "Crux",
                     preset  = "YES_NO",
                     default = defaults.showCrux,
-                    tooltip = "Shows how many Crux you have and how long they last.\n\nFor Arcanists.",
+                    tooltip = "Shows how many Crux you have and how long they last. For Arcanists.\n\n" .. ME:DefaultTip("No"),
                     sampleIcon = function()
                         ResolveIcons()
                         if ValidIcon(icons.crux) then return icons.crux, 96 end
@@ -678,7 +672,7 @@ function Trackers:GetOptions()
                     name    = "Huntsman's Warmask",
                     preset  = "YES_NO",
                     default = defaults.showWarmask,
-                    tooltip = "Shows how long your Huntsman's Warmask mark has left.",
+                    tooltip = "Shows how long the mark from your Huntsman's Warmask has left.\n\n" .. ME:DefaultTip("No"),
                     sampleIcon = function()
                         ResolveIcons()
                         if ValidIcon(icons.warmask) then return icons.warmask, 96 end
@@ -697,7 +691,7 @@ function Trackers:GetOptions()
                     tooltip = "How your trackers line up when more than one is on:\n" .. ME:Bullets({
                         "Vertical: stacked in a column",
                         "Horizontal: side by side in a row",
-                    }),
+                    }) .. "\n\n" .. ME:DefaultTip("Vertical"),
                     details = function()
                         local sv = SV()
                         ResolveIcons()
@@ -709,12 +703,12 @@ function Trackers:GetOptions()
                             shown[#shown + 1] = zo_iconFormat(icons.warmask, 48, 48)
                         end
                         if #shown == 0 then
-                            return "Turn on a tracker to see its layout."
+                            return "Turn on " .. ME:TipName("Crux") .. " or " .. ME:TipName("Huntsman's Warmask") .. " to see it here."
                         end
                         if sv.trackerLayout == "Horizontal" then
-                            return table.concat(shown, "  ") .. "\n\nYour trackers sit side by side."
+                            return table.concat(shown, "  ")
                         end
-                        return table.concat(shown, "\n") .. "\n\nYour trackers stack on top of each other."
+                        return table.concat(shown, "\n")
                     end,
                     getFunc = function() return SV().trackerLayout end,
                     setFunc = function(val)

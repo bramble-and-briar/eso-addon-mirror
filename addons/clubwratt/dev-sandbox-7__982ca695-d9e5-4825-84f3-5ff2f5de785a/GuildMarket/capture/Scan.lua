@@ -1,8 +1,11 @@
 -- Scan: the reading of a guild trader page by page, newest listings first, as a flow other flows can hold.
 --
 -- A scan is one read of the trader (facts/Reads): it begins the read, takes each page in, and ends the read with
--- the proof that it was whole, or without it. Only a read ended with the proof writes anything as gone; every
--- other scan adds the listings it saw and proves nothing.
+-- the proof that it was whole, or, stopped short, with the proof that its pages ran newest first, unbroken, from the
+-- first (Saved.Covered: no page skipped, none owed a reading again after a purchase, none out of order), or with
+-- neither. A whole read writes gone what it did not show; one stopped short with that proof, what it did not show of
+-- the listings ending above the oldest its pages showed (facts/Reads' range); every other adds and proves nothing.
+-- Either end runs in steps after the flow, as a job ("scan: the read's end", "scan: the stopped read's end").
 --
 --   Scan.FLOW                  "scan": the flow's name. A flow that needs the trader for a moment (a purchase)
 --                              holds it between two pages:
@@ -13,8 +16,8 @@
 --   Scan.Start(asked) -> flow, or nothing, why and whose
 --                              begins a scan of the trader that is open. `asked`: the player asked for it (a
 --                              screen's button); without it a scan begins only while the player has started no
---                              search of his own this visit. Refused: "no trader", "his search", "running", "a
---                              read is open" (whose: "the last scan's end", "a page of a search of one item", "a
+--                              search of his own this visit. Refused: "no trader", "his search", "running",
+--                              "forgetting" (the trader scans are being forgotten: facts/Forget), "a read is open" (whose: "the last scan's end", "a page of a search of one item", "a
 --                              page of his search": the read being written), and whatever the flow's first step
 --                              ends as ("no room", "filters")
 --   Scan.Stop(why)             ends the scan under way; what it read is kept
@@ -30,16 +33,9 @@
 --                              that rule's answer; where it is true the feature calls Scan.Start as its own flow's last
 --                              step
 --   Scan.Running() -> guildId  the guild whose trader is being scanned; nothing where no scan runs
---   Scan.TakeUp() -> page      the page a scan of the trader open would be taken up from, begun now (the first
---                              page is 0): the last page the stopped scan read, read again (BACK_PAGES); nothing
---                              where it would begin at the first page
---   Scan.Resumes(guildId) -> page   the same for a named trader while no scan runs: the page its stopped scan would
---                              be taken up from at its next scan (the Scans' "resume"); nothing where it would
---                              begin at the first page
---   Scan.Progress() -> pages, listings   how many pages the scan under way has taken in and how many listings
---                              of them the read took; nothing where no scan runs
---   Scan.Kept(search) -> true or false   a page of that search is a stopped scan's own, whose read its take-up
---                              goes on (below): no other read is to be made of it meanwhile
+--   Scan.Progress() -> pages, listings   how many of the store's pages the scan under way has reached (a page
+--                              read again counts once, both goes of a take-up together) and how many listings
+--                              the read took, each once; nothing where no scan runs
 --   Scan.Shown(seek) -> listing   of the scan under way at the trader open, a listing a page of its read showed
 --                              and the read still holds as standing, of seek = { item, kind, guildId, stack,
 --                              price, seller (name, or nil for any), ends (or nil) }: as capture's step
@@ -50,27 +46,19 @@
 --                              needs no search: the scan, held, owes the page read last (below). Nothing where no
 --                              scan of that trader runs or its read was shown none such
 --
--- On the bar (Work.Show): from its first page to the end of its read's writing a scan shows "Scanning: page N"
--- and a fraction: "of about M" where the trader was read whole before (M from its listings then), "of up to M"
--- where it was not and Smart Trader counted its guild's members, else no M; "Scanning: finishing" from its
--- last page on; a page read again shows as that page. Its jobs carry no label of their own. In the log: one "scan:"
+-- On the bar (Work.Show), its picture of past reads, its words and fraction: capture/ScanBar. In the log: one "scan:"
 -- line as it ends, with what it read, and, where he bought at the trader during it, how many pages it read again.
 --
--- The bar's phases (Work.Phase). The pages are read newest first, so the listings put up since the trader was last
--- read lead the read, and a scan stopped early has them (its partial read covers them: Reads.End's `newest`).
--- Where the trader was read before this visit (or a scan of this visit began before this one) and the scan begins
--- at the first page, that stretch is the phase of the newest listings: the bar is green until the first page with
--- a listing put up before then (a listing runs RUN_S from when it was put up: the time left says when); a scan
--- taken up after its search was sent anew turns there to the page it stopped before (below). The phase ends inside
--- that page, at the share of its listings that were newer. A page read by a search of his this visit (his empty
--- search's first page) is still in the phase: the time decides, not whether a listing is known. At a trader never
--- read every listing is new: a scan of it from the first page is green all the way. The rest of a scan, and all
--- of a scan taken up at a later page, is gold. The words are the same in both colours.
---
 -- What it tells:
---   "scan began" (guildId, takenUp, firstPage)     takenUp: it goes on from the page a scan stopped at
+--   "scan began" (guildId, takenUp, firstPage, notWhy)
+--                                                  takenUp: it goes on from the page a scan stopped at (firstPage,
+--                                                  the game's, first 0); notWhy: a scan of that trader stopped short
+--                                                  was noted and is not taken up, why in plain words (TakeUp.Of)
 --   "scan page" (guildId, page, new, known, more)  a page was taken in: how many of its listings were not known
 --                                                  before and how many were; whether the game says more follow
+--   "scan newest read" (guildId)                   at a trader read whole before, the phase of the newest listings
+--                                                  ended in the page just taken and more pages follow (no hearer in
+--                                                  the add-on; kept for the trail)
 --   "scan ended" (guildId, whole, why, pages, listings)
 --                                                  once for each scan begun. whole: the read was proven whole and
 --                                                  its end is written (what went, went). Else `why`, one of
@@ -79,18 +67,18 @@
 -- Its steps, each registered by name: "scan: begin", "scan: await the page", "scan: take the page", "scan: ask",
 -- "scan: wait to ask", "scan: end".
 --
--- Begun again or taken up. A scan that stopped short after its second page or later is taken up when the same
--- trader's scan begins again within TAKE_UP_MS of its stop, in this UI load and in the trader week its first go
--- began in (James, 21:58: "I would rather be able to resume within 15 minutes or so"), and where its read can go on
--- (Reads.Again: no other read made since, so a page of a search read meanwhile, his or the Buy List round's, ends
--- it; its first go from the first page, unfiltered, no page skipped). Else it begins from the first page. An earlier stopped scan may only save pages, never cost the proof (James, 21:31).
+-- Begun again or taken up. A scan that stopped short is taken up when the same trader's scan begins again within the
+-- limits capture/TakeUp holds (the note, its limits, and the rule that a page read at that trader meanwhile is read
+-- beside the stopped scan's read, so that read can go on: Reads.Again). Else it begins from the first page, and one
+-- line says which limit failed where a stopped scan of that trader was noted. An earlier stopped scan may only save
+-- pages, never cost the proof (James, 21:31).
 -- Two goes, one read: the listings the first go took are passed over (TraderPage's `seen` is kept), its pages and
 -- listings count on, and the end proves the two goes whole together. Where the search in hand is still its own (the
 -- trader not left, nothing else searched) it asks for the page it goes on from; else (a later visit) it sends the
 -- store's search anew, reads from the first page while the page in hand holds only listings put up since its first
 -- go began (the phase of the newest listings: all of them, however many pages they fill), and at the first page
 -- with an older one turns to the page it goes on from, unless it has read that far. The page it goes on from is
--- BACK_PAGES before the page it stopped before, the last its first go read, and must still show a listing that go
+-- TakeUp's BACK_PAGES before the page it stopped before, the last its first go read, and must still show a listing that go
 -- took and that ends strictly before the page's first listing (TraderPage.Older: a listing tied with it in its end
 -- may stand either side of it, and a search sent anew may order a tie the other way). Listings are in the order of
 -- their ends (every listing runs RUN_S), the same in a search sent anew, so every listing ending after it stands at
@@ -98,8 +86,10 @@
 -- first go read past it (shown then) or was put up since that go began (in the phase of the newest). Where the page
 -- shows none (more than a page's worth gone among the pages read) or is no more, the scan reads the pages it
 -- passed after all, in order, in the same read, and is whole by a fresh scan's own proof. What moves unseen is what
--- moves during any scan: another player's purchases. Leaving the trader cancels his search (a page of it in flight
--- is never read: Scan.Kept), and a UI load forgets the stop: a scan begins at the first page.
+-- moves during any scan: another player's purchases. Taken up by its record (TakeUp: another trader's read, a
+-- fold, a forget or a UI load let the first go's read go), the read is a new one in which what the first go showed
+-- is taken as shown (Reads.ShownAbove), and the page it turns to must begin hours above where that go stopped
+-- (TakeUp.Turn) in place of TraderPage.Older.
 --
 -- The four proofs (Saved.Whole), as this file fills them:
 --   the last page said no more   the highest page taken in order said itself that no page follows; an answer with
@@ -122,6 +112,9 @@
 -- asked again in order. A listing bought off a page not read moves nothing read: nothing is owed. Another player's
 -- purchase moves the pages the same way unseen: the proof does not cover it.
 --
+-- A page it asked for that the game still holds back unsent as he buys is taken back to let the purchase out first
+-- (Dealings.Buy, TradingHouse.Yield), and asked again: the same ask, a little later.
+--
 -- However it ends, a page it asked for that the game still holds back unsent (its cooldown) is withdrawn
 -- (TradingHouse.Withdraw), so nothing of the scan's goes out after it; one already sent is noted as awaited by
 -- nobody: as it lands it is not read (Search) and the trader's results it makes active give his tab's list back
@@ -130,7 +123,7 @@
 -- What stops it: the trader left ("left"), a search not its own ("his search"), a page asked for that the game
 -- gave up unsent ("given up": its pending search was cancelled), a page that never comes after
 -- TRIES_MOST asks ("no answer"), the pool near its limit ("no room": one line in the log), PAGES_MOST pages, a
--- cancel. However it ends, the read is ended once and "scan ended" is told once.
+-- page of a take-up by its record out of the order asked (TakeUp.DISORDERED: one line in the log), a cancel. However it ends, the read is ended once and "scan ended" is told once.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
@@ -140,21 +133,22 @@ local Flow = GM.Flow
 local Work = GM.Work
 local Room = GM.Room
 local TradingHouse = GM.TradingHouse
-local SmartTrader = GM.SmartTrader
 local Saved = GM.Saved
 local Reads = GM.Reads
 local Traders = GM.Traders
-local Stands = GM.Stands
 local TraderTable = GM.TraderTable
 local TraderPage = GM.TraderPage
+local TakeUp = GM.TakeUp
+local ScanBar = GM.ScanBar
 local Items = GM.Items
+local Forget = GM.Forget
 
 local Scan = {}
 
 Scan.FLOW = "scan"
 Scan.WHY = { "left", "his search", "given up", "no answer", "no room", "too many pages", "an empty answer", "taken up",
   "a page skipped", "a purchase moved the pages", "filtered", "the search changed", "the last page not reached",
-  "the page taken up from not read" }
+  "the page taken up from not read", TakeUp.DISORDERED }
 
 local ANSWER_MS = 20000         -- a page asked for that has neither come nor failed by then is asked for again
 local RETRY_MS = 2000           -- after a page did not come, before it is asked for again: this much a try
@@ -162,33 +156,20 @@ local GIVEN_UP_MS = 250         -- after a pending page was given up: the trader
 local TRIES_MOST = 4            -- times one page is asked for before the scan gives up
 local PAGES_MOST = 300
 local WORK_MS = 120000          -- the longest a page's taking or a read's gathering may run
-local PAGE_SLOTS = 100          -- the listings of a full page, for the bar's guess of how many pages a trader has
-local LISTINGS_A_MEMBER = 30    -- the most one member of a guild can have listed
-local HALF_PAGES = 15
-local TAKE_UP_MS = 900000      -- a stopped scan is taken up this long after it stopped (James, 21:58: "I would rather be
-                                -- able to resume within 15 minutes or so")
--- A scan taken up begins this many pages before the page it stopped before: listings that sold, were taken down or
--- ran out among the pages it had read pull the rest up, so the page it stopped before now begins past where it left
--- off; a page back covers up to PAGE_SLOTS gone since, about ten times what his guilds' traders sold in TAKE_UP_MS in
--- export 114 (53 sales in 20 minutes over his 4 guilds, console.log 49538-50033). What it reads twice adds nothing.
-local BACK_PAGES = 1
-local RUN_S = 30 * 86400        -- a listing runs 30 days from when it was put up: the game's one length
-local BEGIN_MB, PAGE_MB = 2, 0.5
+local PAGE_SLOTS = 100          -- the listings of a full page
+local BEGIN_MB = 2
 
 Signal.Declare("scan began")
 Signal.Declare("scan page")
 Signal.Declare("scan ended")
+Signal.Declare("scan newest read")
 Signal.Declare("scan worked")
 
 local byItself = true
 local arrival = nil             -- the function of the feature that owns the arrival
 -- The scan under way: its flow's context, one table used again by each scan.
 local c = {}
-local seen = {}                 -- the listings this read took, by the game's id of each
--- Where the last scan that stopped short can be taken up, and what its read had come to (`unbroken`: begun at the
--- first page, unfiltered, no page skipped, so a go on its own search may end it whole).
-local stopped = { guildId = nil, search = 0, next = 0, at = 0, unbroken = false, read = 0, pages = 0, listings = 0,
-  newAll = 0, bought = 0, again = 0, began = 0 }
+local seen = {}                 -- the listings this read took, by the game's id of each (TraderPage.Take)
 -- The trader open: the time its newest listings are counted from (its last read before this visit, then the
 -- beginning of the last scan of this visit); 0 where it was never read.
 local visit = { guildId = nil, since = 0 }
@@ -197,7 +178,7 @@ local function Reset()
   for k in pairs(c) do
     c[k] = nil
   end
-  c.pages, c.listings, c.tries, c.next, c.first, c.newAll, c.expect, c.most = 0, 0, 0, 0, 0, 0, 0, 0
+  c.pages, c.taken, c.listings, c.tries, c.next, c.first, c.newAll, c.expect, c.most = 0, 0, 0, 0, 0, 0, 0, 0, 0
   c.plain, c.skipped, c.empty, c.readOpen, c.ending, c.told = true, false, false, false, false, false
   -- (a purchase: c.owed, the page owed a reading again; c.out, a page asked for and not come; c.copied, a page come
   -- and not yet counted; c.stale, the answer of the page out is dropped; c.staleCopy, the page copied is read again
@@ -206,9 +187,10 @@ local function Reset()
   c.out, c.copied, c.stale, c.staleCopy, c.bought, c.again, c.owedBy = false, false, false, false, 0, 0, 0
 end
 
--- Whether the pages so far ran newest first, unbroken, from the first: what a partial read may say it covered.
+-- Whether the pages so far ran newest first, unbroken, from the first, each of the store's own whole search: what a
+-- read stopped short covered (Saved.Covered), so what it may take out as gone.
 local function Unbroken()
-  return c.first == 0 and not c.skipped and not c.owed and c.pages > 0
+  return c.first == 0 and not c.skipped and not c.owed and c.pages > 0 and not c.disordered and c.plain
 end
 
 
@@ -218,76 +200,16 @@ local function Tell(whole, why)
     if visit.guildId == c.guildId then
       visit.since = math.max(visit.since, c.beganS or 0)
     end
-    Log.Add("scan", "%s: %s after %s page(s) and %s listing(s) in %.0f s%s; %s of the listings were not known before%s",
+    local kept = not whole and TakeUp.Page(c.guildId)
+    ScanBar.Said(c)
+    Log.Add("scan S01", "%s: %s after %s page(s) and %s listing(s) in %.0f s%s; %s of the listings were not known before%s%s",
       c.guildName or "a trader", whole and "read whole" or "not whole (" .. tostring(why) .. ")", c.pages, c.listings,
       (Clock.Ms() - (c.began or Clock.Ms())) / 1000, c.resumed and (", taken up from page " .. (c.upFrom + 1)
-      .. " of a scan stopped " .. c.upMin .. " min before" .. (c.wentBack and ", the pages it passed read after all" or ""))
-      or "", c.newAll, c.bought > 0 and "; " .. c.again .. " page(s) read again after a purchase" or "")
+      .. " of a scan stopped " .. c.upMin .. " min before" .. (c.byRecord and " (by its record)" or "")
+      .. (c.wentBack and ", the pages it passed read after all" or "")) or "", c.newAll,
+      c.bought > 0 and "; " .. c.again .. " page(s) read again after a purchase" or "",
+      kept and "; kept for 15 min: Resume Scan takes it up from page " .. kept or "")
     Signal.Emit("scan ended", c.guildId, whole, why, c.pages, c.listings)
-  end
-end
-
--- The bar's word and fraction for the scan: the page it is on, and how far `done` pages are (c.next, or a part of
--- a page where the newest listings end inside it). A trader read whole before: of about the pages its listings
--- then made. One never read whole whose guild Smart Trader counted: of up to the pages its members could fill
--- (LISTINGS_A_MEMBER each). Neither known: a fraction that nears full and never reaches it, each HALF_PAGES pages
--- taking half of what is left, so it moves and promises no end.
-local function Gauge(done)
-  local pages = c.expect > 0 and math.ceil(c.expect / PAGE_SLOTS) or 0
-  local page = "Scanning: page " .. Text.Whole(c.next + 1)
-  if c.lastMore == false then
-    return "Scanning: finishing", 1
-  elseif pages >= c.next + 1 then
-    return page .. " of about " .. Text.Whole(pages), done / pages
-  elseif pages > 0 then
-    return page, 0.95
-  elseif c.most >= c.next + 1 then
-    return page .. " of up to " .. Text.Whole(c.most), done / c.most
-  end
-  return page, Work.Nearing(done, HALF_PAGES)
-end
-
-local function Show()
-  c.shown.label, c.shown.progress = Gauge(c.next)
-end
-
--- Of the listings of the page in hand, how many were put up after `since`, and how many it holds.
-local function PutUpSince(since)
-  local now, newer, listings = Clock.Seconds(), 0, 0
-  for slot = 1, TradingHouse.Slots() do
-    local link, _, _, _, _, _, left = TradingHouse.Listing(slot)
-    if link then
-      listings = listings + 1
-      if now + left - RUN_S > since then
-        newer = newer + 1
-      end
-    end
-  end
-  return newer, listings
-end
-
--- The phase of the newest listings ends in the page in hand where a listing of it is older, at the share of it that
--- was newer: gold from there.
-local function Fresh()
-  if not c.fresh then
-    return
-  end
-  local newer, listings = PutUpSince(c.since)
-  if newer < listings then
-    local _, progress = Gauge(c.page + (listings > 0 and newer / listings or 0))
-    c.shown.progress, c.fresh = progress, false
-    Work.Phase(c.shown, Work.GOLD)
-  end
-end
-
--- Notes where a scan that stopped short of the last page can be taken up: the page after the highest it took.
-local function Stopped()
-  if c.search and c.lastMore == true and not c.empty then
-    stopped.guildId, stopped.search, stopped.next, stopped.at = c.guildId, c.search, c.next, Clock.Ms()
-    stopped.began = c.firstBegan or c.beganS
-    stopped.unbroken, stopped.read = c.first == 0 and not c.skipped and c.plain, c.read
-    stopped.pages, stopped.listings, stopped.newAll, stopped.bought, stopped.again = c.pages, c.listings, c.newAll,
-      c.bought, c.again
   end
 end
 
@@ -295,6 +217,24 @@ end
 local function TellStopped(flow)
   if not c.ending then
     Tell(false, c.why or flow.ended)
+  end
+end
+
+local function EndStep(job, deadlineMs)
+  return Reads.EndStep(deadlineMs)
+end
+
+-- The stopped read's end written: the bar that said so goes.
+local function Unstopped(job)
+  Work.Hide(job.shown)
+end
+
+-- A read stopped short whose end has listings to take out: its steps, as a job of their own (the bar says so while
+-- they run, where ScanBar.Stopped kept it).
+local function Closing()
+  if Reads.Ending() then
+    Work.Add({ name = "scan: the stopped read's end", rank = Work.FRESH, step = EndStep,
+      done = c.stopping and Unstopped or nil, shown = c.shown })
   end
 end
 
@@ -306,17 +246,23 @@ local function EndRead()
   end
   if c.readOpen then
     c.readOpen = false
-    Reads.End(Clock.Seconds(), nil, nil, nil, Unbroken())
-    Stopped()
+    local unbroken = Unbroken()
+    if unbroken then
+      ScanBar.Stopped(c)
+    end
+    Reads.End(Clock.Seconds(), Saved.Covered(unbroken))
+    Closing()
+    c.stopping = c.stopping and Reads.Ending()
+  end
+  if not c.ending then
+    TakeUp.Note(c, seen)        -- (the one place every end of a scan passes: what it read is kept for its take-up)
   end
 end
 
 -- The flow's undo for the bar: the scan's word goes with the flow, unless the read's end is still being written
 -- (its job takes the word off as it ends).
 local function HideShown()
-  if c.shown and not c.ending then
-    Work.Hide(c.shown)
-  end
+  ScanBar.Hide(c)
 end
 
 local function Worked(job, reason)
@@ -362,53 +308,43 @@ local function SendStore()
   return true
 end
 
--- Whether a scan of that guild's trader begun now goes on from where the last one stopped (TAKE_UP_MS, this UI
--- load: the note lives in memory only; in the trader week its first go began in; its read the last one made).
-local function TakesUp(guildId)
-  return stopped.guildId == guildId and Clock.Ms() - stopped.at <= TAKE_UP_MS and stopped.next > 1
-    and (Stands.Began(Clock.Seconds()) or 0) <= stopped.began and stopped.unbroken and Reads.Number() == stopped.read
-end
-
--- The page a scan taken up goes on from: BACK_PAGES before the page it stopped before, never the first.
-local function From()
-  return math.max(1, stopped.next - BACK_PAGES)
-end
-
--- The first ask of a scan: the page a take-up goes on from on its own search (going on its first go's read where
--- that read may still end whole), or the store's search sent anew. Returns false and why where it was not sent.
--- Its first go's read goes on (Reads.Again): the pages, listings and purchases count on from it.
-local function GoesOn(guildId)
-  if not (stopped.unbroken and Reads.Again(guildId, stopped.read)) then
-    return false
-  end
-  c.resumed, c.read, c.firstBegan, c.upFrom = true, stopped.read, stopped.began, From()
-  c.upMin = math.floor((Clock.Ms() - stopped.at) / 60000)
-  c.pages, c.listings, c.newAll, c.bought, c.again = stopped.pages, stopped.listings, stopped.newAll,
-    stopped.bought, stopped.again
-  return true
-end
-
+-- The first ask of a scan: the page a take-up goes on from on its own search (TakeUp.Ask), or the store's search
+-- sent anew. Returns false and why where it was not sent.
 local function FirstAsk(guildId, takeUp, from)
-  if takeUp and stopped.search == (TradingHouse.Search()) and GoesOn(guildId) then
-    -- (the pages from the first are its first go's; the page asked for is the overlap)
-    c.next, c.search, c.takenUp, c.overlap = from, stopped.search, true, true
-    TradingHouse.AskPage(from)
-  else
+  if not (takeUp and TakeUp.Ask(c, guildId, takeUp, from)) then
     local sent, why = SendStore()
     if not sent then
       return false, why
     end
     -- (a later visit, or after another search: the store's search anew, its newest listings read, then the page it
     -- goes on from, under the overlap proof; where its read cannot go on, a scan of its own from the first page)
-    if takeUp and GoesOn(guildId) then
-      c.jump, c.takenUp = from, true
+    if takeUp then
+      TakeUp.Sent(c, guildId, takeUp, from)
     end
   end
   c.out = true
   return true
 end
 
+-- The scan's read: its own, or, taken up by its record, one in which what the first go showed is taken as shown;
+-- the same read is open already (TakeUp.Ask, TakeUp.Sent).
+local function OpenRead(guildId, guildName)
+  if not c.same then
+    for k in pairs(seen) do
+      seen[k] = nil
+    end
+    Reads.Begin(guildId, guildName, Clock.Seconds(), TraderPage.Me())
+    c.read = Reads.Number()
+    if c.byRecord then
+      TakeUp.ShownAbove(c.upOldest, c.upText, c.upMissed)
+    end
+  end
+  c.readOpen = true
+  TakeUp.Begun(guildId)
+end
+
 Flow.Step("scan: begin", function(flow)
+  Flow.Took(flow, HideShown)        -- (its last undo: off the bar however the scan ends, once its read's end says so)
   local guildId, guildName = TradingHouse.Open()
   if not guildId then
     return Flow.End("no trader")
@@ -417,46 +353,46 @@ Flow.Step("scan: begin", function(flow)
     return Flow.End("a read is open")
   end
   if not Room.For(BEGIN_MB) then
-    Log.Add("scan", "no scan of %s: add-on memory is near its limit", guildName)
+    Log.Add("scan S02", "no scan of %s: add-on memory is near its limit", guildName)
     return Flow.End("no room")
   end
   c.guildId, c.guildName, c.began, c.beganS = guildId, guildName, Clock.Ms(), Clock.Seconds()
-  local takeUp = TakesUp(guildId)
-  stopped.guildId = nil
-  local from = takeUp and From() or 0
+  local takeUp, why = TakeUp.Of(guildId)
+  if why then
+    Log.Add("scan S03", "%s: begins at the first page, not taken up: %s", guildName, why)
+    c.notWhy = why
+  end
+  if not takeUp then
+    TakeUp.Clear(guildId)
+  end
+  local from = takeUp and TakeUp.From(takeUp) or 0
   local sent, why = FirstAsk(guildId, takeUp, from)
   if not sent then
     return Flow.End(why)
   end
   Flow.Took(flow, TradingHouse.Withdraw, TradingHouse.STORE)   -- (its page not yet sent, or awaited by nobody)
   Flow.Took(flow, TellStopped, flow)
-  if not c.resumed then
-    for k in pairs(seen) do
-      seen[k] = nil
-    end
-    Reads.Begin(guildId, guildName, Clock.Seconds(), TraderPage.Me())
-    c.read = Reads.Number()
-  end
-  c.readOpen = true
+  OpenRead(guildId, guildName)
   Flow.Took(flow, EndRead)
   local trader = Traders.Number(guildId)
+  c.never = true              -- (never read whole, by the saved fact: its scan is green from start to end)
   if trader then
     local whole, _, listings = Traders.Info(trader)
     c.expect = whole > 0 and listings or 0
+    c.never = whole == 0
   end
   c.since = visit.guildId == guildId and visit.since or 0
   if c.jump then
     c.since = c.firstBegan    -- (its newest listings: all put up since its first go began, which that go never saw)
   end
   c.fresh = c.first == 0 and (not c.resumed or c.jump ~= nil) and (c.since > 0 or not c.jump)     -- (never read: every listing is newer than 0)
-  local _, members = SmartTrader.Guild(guildId)
-  c.most = members and math.ceil(members * LISTINGS_A_MEMBER / PAGE_SLOTS) or 0
-  c.shown = Work.Show({ label = "Scanning", rank = Work.FRESH })
-  Work.Phase(c.shown, c.fresh and Work.GREEN or Work.GOLD)
-  Flow.Took(flow, HideShown)
-  Show()
+  ScanBar.Begin(c, guildId)
   AddJob("gather", "scan: the known listings", GatherStep)
-  Signal.Emit("scan began", guildId, c.takenUp == true, c.takenUp and (c.jump or from) or 0)
+  Signal.Emit("scan began", guildId, c.takenUp == true, c.takenUp and (c.jump or from) or 0, not c.takenUp and c.notWhy or nil)
+  if c.takenUp then
+    Log.Add("scan S03", "%s: the scan stopped %s min before goes on from page %s, %s", guildName, c.upMin,
+      Text.Whole((c.jump or from) + 1), c.same and "on its own read" or "by its record (its read was let go since)")
+  end
   return Flow.NEXT
 end)
 
@@ -473,6 +409,10 @@ Flow.Step("scan: await the page", function(flow, _, signal, search, page, slots,
     c.plain = c.plain and kind == TradingHouse.STORE and plain == true
     TraderPage.Copy()
     return Flow.NEXT
+  end
+  if signal == "search failed" and page == "withdrawn" and (search == c.search or not c.search) then
+    c.out = false           -- (taken back to let his purchase out first: asked again, once the scan is let go on)
+    return Flow.To("scan: ask")
   end
   if signal == "search failed" and page == "given up" then
     c.out = false
@@ -494,42 +434,29 @@ end)
 -- before a purchase moved the pages is owed a reading again: the scan goes back to it. The page owed, come again,
 -- is paid.
 local function Count()
-  Fresh()
+  if ScanBar.Fresh(c) and not c.never and c.more then
+    Signal.Emit("scan newest read", c.guildId)
+  end
   if c.page >= c.next then
     c.skipped = c.skipped or c.page > c.next
     c.next, c.lastMore = c.page + 1, c.more
   end
-  if c.anchorAt == c.page then
-    -- (the page it turned to must show a listing its read took: then every listing above it was shown, to one go or
-    -- the other; where none shows, the pages it passed are read after all, in order)
-    c.anchorAt = nil
-    if TraderPage.Older() == 0 then
-      c.next, c.wentBack = c.backTo, true
-    end
-  end
-  if c.jump and not c.fresh and c.more then
-    -- (taken up: the newest listings read, on from the page the last scan stopped before)
-    if c.jump > c.next then
-      c.backTo, c.next, c.anchorAt = c.next, c.jump, c.jump
-    end
-    c.jump = nil
-  end
+  TakeUp.Turn(c)                -- (taken up: the page it goes on from, and whether it holds)
   c.copied = false
-  if c.overlap then
-    -- (the first page of a go that goes on its first go's read: it must still show a listing that go took; where it
-    -- shows none, the pages before it are read after all, from the first, in order)
-    c.overlap = nil
-    if TraderPage.Older() == 0 then
-      c.next, c.wentBack = 0, true
-    end
-  end
   if c.staleCopy then
     c.staleCopy, c.next = false, c.owed
   elseif c.owed == c.page then
     c.owed, c.owedBy, c.again = nil, 0, c.again + 1
   end
-  c.pages, c.listings, c.tries, c.newAll = c.pages + 1, c.listings + TraderPage.Taken(), 0, c.newAll + (c.new or 0)
-  Show()
+  -- (pages: the store's pages the read has reached, each once, both goes together: a page read again, after a
+  -- purchase or at a take-up, is counted by c.again or not at all; c.taken counts every page taken in, for PAGES_MOST)
+  c.pages = c.page >= c.pages and c.page + 1 or c.pages
+  -- (a take-up by record counts on its first go's listings: of the pages that go read, only those new since)
+  local taken = (c.byRecord and c.page < c.upTo) and (c.new or 0) or TraderPage.Taken()
+  c.taken, c.listings, c.tries, c.newAll = c.taken + 1, c.listings + taken, 0, c.newAll + (c.new or 0)
+  TakeUp.Note(c, seen)
+  ScanBar.Page(c)
+  ScanBar.Show(c)
   Signal.Emit("scan page", c.guildId, c.page, c.new, TraderPage.Taken() - c.new + TraderPage.Passed(), c.more)
 end
 
@@ -559,11 +486,8 @@ Flow.Step("scan: take the page", function(flow, _, signal, what)
   if c.page == c.next - 1 and not c.more then
     return Flow.To("scan: end")
   end
-  if c.pages >= PAGES_MOST then
+  if c.taken >= PAGES_MOST then
     c.why = "too many pages"
-  elseif not Room.For(PAGE_MB) then
-    c.why = "no room"
-    Log.Add("scan", "the scan stops after %s page(s): add-on memory is near its limit", c.pages)
   end
   return c.why and Flow.To("scan: end") or Flow.NEXT
 end)
@@ -615,9 +539,6 @@ local function WhyNot(sameSearch, unfiltered)
   return "the last page not reached"
 end
 
-local function EndStep(job, deadlineMs)
-  return Reads.EndStep(deadlineMs)
-end
 
 local function Ended(job, reason)
   c.ending = false
@@ -631,16 +552,16 @@ Flow.Step("scan: end", function()
   local unfiltered = c.plain and kind == TradingHouse.STORE and plain == true
   local proof = Saved.Whole(c.pages > 0 and c.lastMore == false and not c.empty and c.why == nil,
     c.first == 0 and not c.skipped and not c.owed and not c.anchorAt, unfiltered, same)
-  local covered = Unbroken()
   c.readOpen = false
-  if Reads.End(Clock.Seconds(), proof, TraderTable.Rank, TraderTable.Near, covered) then
+  if Reads.End(Clock.Seconds(), proof or Saved.Covered(Unbroken()), TraderTable.Rank, TraderTable.Near) then
     c.ending = true
+    TakeUp.Clear(c.guildId)
     Work.Add({ name = "scan: the read's end", rank = Work.FRESH, step = EndStep, done = Ended })
     return Flow.NEXT
   end
+  Closing()
   c.why = WhyNot(same, unfiltered)
-  Stopped()
-  return Flow.End(c.why)
+  return Flow.End(c.why)          -- (its undo EndRead keeps it for its take-up)
 end)
 
 Flow.Define(Scan.FLOW, { "scan: begin", "scan: await the page", "scan: take the page", "scan: ask", "scan: wait to ask",
@@ -660,8 +581,14 @@ function Scan.Start(asked)
   if not asked and TradingHouse.Searched() > 0 then
     return nil, "his search"
   end
+  if Forget.Running() then
+    return nil, "forgetting"
+  end
   if c.ending then
     return nil, "a read is open", "the last scan's end"
+  end
+  while Reads.Ending() do       -- (a stopped scan's end not yet stepped, its job resting: he asks, so it ends now)
+    Reads.EndStep(nil)
   end
   local open, item = Reads.Open()
   if open then
@@ -714,26 +641,6 @@ function Scan.Shown(seek)
   return nil
 end
 
-function Scan.Kept(search)
-  return not Flow.Running(Scan.FLOW) and stopped.unbroken and stopped.search == search
-    and TakesUp(stopped.guildId) and TradingHouse.Open() == stopped.guildId
-end
-
-function Scan.Resumes(guildId)
-  if not Flow.Running(Scan.FLOW) and TakesUp(guildId) then
-    return From()
-  end
-  return nil
-end
-
-function Scan.TakeUp()
-  local guildId = TradingHouse.Open()
-  if guildId and TakesUp(guildId) then
-    return From()
-  end
-  return nil
-end
-
 local function Here()
   return TradingHouse.Where() == TradingHouse.STALL
 end
@@ -769,12 +676,25 @@ Signal.On("search asked", function(search, kind)
   end
 end)
 
+-- The room is full (Room.FULL: everything rests): the scan ends where it stands. A page in hand and not yet taken
+-- is let go with its job, which rests as every job does; what the scan took is kept, and its take-up reads that
+-- page.
+Signal.On("room changed", function(room)
+  local flow = Flow.Running(Scan.FLOW)
+  if room == Room.FULL and flow then
+    c.why = "no room"
+    Log.Add("scan S02", "the scan stops after %s page(s): add-on memory is near its limit", c.pages)
+    Flow.Cancel(flow, "no room")
+  end
+end)
+
 -- The player bought a listing at the trader read, or may have: where it was on a page that came, the page that came
 -- last is owed a reading again (the rule above). `bought`: the game said so, and the listing is marked seen.
 local function Moved(id, bought)
-  local read = seen[id] or c.copied
+  local had = seen[id]
+  local read = (had ~= nil and had >= 0) or c.copied     -- (held below 0: shown beside the read only, TraderPage)
   if bought then
-    seen[id] = read or true
+    seen[id] = had or 0
   end
   c.bought = c.bought + 1
   c.stale = c.stale or c.out
@@ -794,7 +714,7 @@ local function Moved(id, bought)
     end
   end
   if c.shown then
-    Show()
+    ScanBar.Show(c)
   end
 end
 

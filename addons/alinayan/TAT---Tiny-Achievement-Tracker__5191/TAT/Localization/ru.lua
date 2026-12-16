@@ -1,5 +1,5 @@
-TAT = TAT or {}
-TAT.L = {
+local AlinayanTinyAchievementTracker = AlinayanTinyAchievementTracker
+AlinayanTinyAchievementTracker.L = {
     addonDisplayName = "TAT — Tiny Achievement Tracker",
     emptyPanel = "Нет закреплённых достижений — добавьте их через журнал",
     notFound = "Не удалось найти это достижение.",
@@ -21,7 +21,7 @@ TAT.L = {
     currentCharacter = "Текущий персонаж",
     on = "Вкл.",
     off = "Выкл.",
-    scopeTooltip = "Аккаунтные достижения общие. Достижения персонажа видны только на текущем персонаже.",
+    scopeTooltip = "Закрепления общие для персонажей на одном сервере. Личные достижения видны только на своём персонаже.",
     commandHelp = "/tat — показать или скрыть панель; /tat settings — настройки; /tat show и /tat hide — включить или скрыть.",
-    loaded = "Загружен. Закрепляйте достижения через журнал; /tat settings — настройки.",
+    toggleTracker = "Показать / скрыть трекер",
 }

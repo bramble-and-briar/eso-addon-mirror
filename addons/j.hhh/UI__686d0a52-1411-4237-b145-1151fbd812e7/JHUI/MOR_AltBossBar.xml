@@ -4,9 +4,9 @@
             <OnInitialized>self:SetColor(1, 1, 1, 0.7)</OnInitialized>
         </Line>
         <Control name="ABB_BossBar" virtual="true">
-            <Dimensions x="500" y="38" />
+            <Dimensions x="500" y="30" />
             <Controls>
-                <Backdrop name="$(parent)RectBackground" level="0" centerColor="FF171717" edgeColor="FF888888">
+                <Backdrop name="$(parent)RectBackground" level="0" centerColor="FF171717" edgeColor="FFFF0000">
                     <AnchorFill />
                     <Edge edgeSize="1" />
                 </Backdrop>
@@ -14,22 +14,21 @@
                     <Anchor point="TOPLEFT" relativePoint="TOPLEFT" offsetX="1" offsetY="1" />
                     <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" offsetX="-1" offsetY="-1" />
                     <Controls>
-                        <StatusBar name="$(parent)Bar" inherits="ZO_PlayerAttributeStatusBar" level="2">
+                        <StatusBar name="$(parent)Bar" inherits="ZO_DefaultStatusBarBase" level="2">
                             <AnchorFill />
                             <OnInitialized>
                                 self.gloss = ABB_FakeGloss:New()
-                                self:SetTexture("/JHUI/textures/myui_editor_white.dds")
                             </OnInitialized>
                         </StatusBar>
-                        <Label name="$(parent)Name" font="$(GAMEPAD_MEDIUM_FONT)|24|thick-outline" level="502" tier="1" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                        <Label name="$(parent)Name" font="$(GAMEPAD_MEDIUM_FONT)|26|thick-outline" level="502" tier="1" horizontalAlignment="LEFT" verticalAlignment="CENTER">
                             <Anchor point="TOPLEFT" relativePoint="TOPLEFT" offsetX="15" />
                             <Anchor point="BOTTOMLEFT" relativePoint="BOTTOMLEFT" offsetX="15" />
                         </Label>
-                        <Label name="$(parent)Mech" font="$(GAMEPAD_MEDIUM_FONT)|22|thick-outline" level="502" tier="1" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                        <Label name="$(parent)Mech" font="$(GAMEPAD_MEDIUM_FONT)|26|thick-outline" level="502" tier="1" horizontalAlignment="CENTER" verticalAlignment="CENTER">
                             <Anchor point="TOP" relativePoint="TOP" />
                             <Anchor point="BOTTOM" relativePoint="BOTTOM" />
                         </Label>
-                        <Label name="$(parent)Text" font="$(GAMEPAD_MEDIUM_FONT)|22|thick-outline" level="502" tier="1" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+                        <Label name="$(parent)Text" font="$(GAMEPAD_MEDIUM_FONT)|26|thick-outline" level="502" tier="1" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
                             <Anchor point="TOPRIGHT" relativePoint="TOPRIGHT" offsetX="-15" />
                             <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" offsetX="-15" />
                         </Label>

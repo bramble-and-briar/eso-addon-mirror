@@ -8,6 +8,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | --- | --- | --- | --- |
 | [Daedric Trickery Tracker \[DTT\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/IFreemz/Daedric-Trickery-Tracker-DTT__4080) | IFreemz | PC / Mac | 1.01 |
 | [Daedric's Endless Archive Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DaedricDoge/Daedric-s-Endless-Archive-Assistant__3757) | DaedricDoge | PC / Mac | 0.1 |
+| [DailiesTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/DailiesTracker__b01467fe-4030-4ba1-9a9b-9d8fc8e0404f) | Hopthings | Console | — |
 | [Daily Alchemy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Marify/Daily-Alchemy__1899) | Marify | PC / Mac | 1.5.2 |
 | [Daily Crabs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/A5ha/Daily-Crabs__4350) | A5ha | PC / Mac | 3 |
 | [Daily Craft Status](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/czerepx/Daily-Craft-Status__2510) | czerepx | PC / Mac | 0.2.16 |
@@ -18,6 +19,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Daily Quest Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Daily-Quest-Tracker__a84f8a0c-210f-481a-b8a7-6dc95bff7664) | Eldibabalo | Console | — |
 | [DailyAutoshare](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sir_stroman/DailyAutoshare__1340) | sir_stroman | PC / Mac | 4.6.3 |
 | [DailyAutoShare - Solstice Update](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdc-nl/DailyAutoShare---Solstice-Update__4224) | tdc-nl | PC / Mac | 4.6.1 |
+| [DailyTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/montedono/DailyTracker__5240) | montedono | PC / Mac | 1.0.0 |
 | [DamageCrit - Floating Damage, DPS Meter, Resources, Debuffs & Healing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VintageCorpz/DamageCrit---Floating-Damage-DPS-Meter-Resources-Debuffs-Healing__5156) | VintageCorpz | PC / Mac | 0.2.1 |
 | [Dark Brotherhood Spree](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Chazwazer/Dark-Brotherhood-Spree__1926) | Chazwazer | PC / Mac | 1.1 |
 | [Dark Brotherhood Spree DE](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/Dark-Brotherhood-Spree-DE__3172) | tim99 | PC / Mac | 3 |
@@ -91,12 +93,15 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Destinations + jpData and EnglishQuestName](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/2ch/Destinations-jpData-and-EnglishQuestName__1404) | 2ch | PC / Mac | 2.0.28.1 |
 | [Detailed Research Scrolls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/silvereyes/Detailed-Research-Scrolls__1761) | silvereyes | PC / Mac | 1.4.13 |
 | [dev sandbox](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox__436f6695-4798-423f-b276-d8c46cbd938e) | clubwratt | Console | — |
+| [dev sandbox 11](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-11__e4eb48bf-8903-4e63-b182-92e1c3f7f74b) | clubwratt | Console | — |
+| [dev sandbox 12](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-12__ac2d85ca-1d2d-4d30-9ceb-ccbdf4045063) | clubwratt | Console | — |
 | [dev sandbox 2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-2__bc6b3b76-f701-4533-9492-c50acb1783bc) | clubwratt | Console | — |
 | [dev sandbox 3](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-3__3a4024fc-1465-4e5e-a96f-6d6b6a781497) | clubwratt | Console | — |
 | [dev sandbox 4](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-4__f16394fb-891b-4101-b0ac-d3611ec1b527) | clubwratt | Console | — |
 | [dev sandbox 5](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-5__a981c79d-3b39-400d-94d1-e164bdd88393) | clubwratt | Console | — |
 | [dev sandbox 6](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-6__ed37afd4-6e96-4c8d-8142-813ef111c2c8) | clubwratt | Console | — |
 | [dev sandbox 7](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-7__982ca695-d9e5-4825-84f3-5ff2f5de785a) | clubwratt | Console | — |
+| [dev sandbox 9](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-9__7cf5ea66-39a9-4b42-b487-f90eea4ab202) | clubwratt | Console | — |
 | [Diablo Frames Action Bar Console](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RagePhoenix96/Diablo-Frames-Action-Bar-Console__da37ddee-0a3a-403e-aee9-d45c9af8a488) | RagePhoenix96 | Console | — |
 | [DiabloFrames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/buldezir/DiabloFrames__3051) | buldezir | PC / Mac | 1.0.9 |
 | [DiabloOrbs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/s1by0z/DiabloOrbs__4474) | s1by0z | PC / Mac | 2.1.1 |
@@ -180,6 +185,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Dryzler's Taunt Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dryzler.elder-geek.net/Dryzler-s-Taunt-Helper__1755) | dryzler.elder-geek.net | PC / Mac | 1.022 |
 | [Dryzler's Taunt Helper  - Tank Only (customed)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sora0v0/Dryzler-s-Taunt-Helper---Tank-Only-customed__3760) | sora0v0 | PC / Mac | 1.02-custom |
 | [DsR GuildRoster (Loot-/ Inventory, Stickerbook, PvP, PersonalAssistant, BuffTracker and more)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hasenwarrior/DsR-GuildRoster-Loot--Inventory-Stickerbook-PvP-PersonalAssistant-BuffTracker-an__3776) | Hasenwarrior | PC / Mac | 2026.04.29 |
+| [Dual Bar Skills](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Dual-Bar-Skills__5200) | dragonskaterxx | PC / Mac | 1.3 |
 | [Dual Dungeon Finder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/notnear/Dual-Dungeon-Finder__3448) | notnear | PC / Mac | 1.0.0 |
 | [Duel Results](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Duel-Results__47568dd9-5328-4e2a-9862-c59932473a4b) | Vixen_Hunny | Console | — |
 | [DuelRPG](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Neferys/DuelRPG__1100) | Neferys | PC / Mac | 0.6d |
@@ -190,6 +196,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Dungeon Champions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scott123/Dungeon-Champions__2023) | Scott123 | PC / Mac | 1.0.16 |
 | [Dungeon Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tomkolp/Dungeon-Helper__1956) | tomkolp | PC / Mac | 1.0.3 |
 | [Dungeon Quest Reminder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Dungeon-Quest-Reminder__4346) | atharti | PC / Mac | 1.7 |
+| [Dungeon Quest Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/Dungeon-Quest-Tracker__5209) | Cepheus74 | PC / Mac | 0.51.02 |
 | [Dungeon Queue 4 Stickerbook](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/Dungeon-Queue-4-Stickerbook__3254) | tim99 | PC / Mac | 1.2.8 |
 | [Dungeon Scores](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thepandalore/Dungeon-Scores__5005) | thepandalore | PC / Mac | 0.5.41 |
 | [Dungeon Set Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DesertMorfen/Dungeon-Set-Tracker__4942) | DesertMorfen | PC / Mac | 1.2.0 |

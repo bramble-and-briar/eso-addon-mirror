@@ -16,6 +16,8 @@ local defaults = {
         resourceHeight = 17,
         staminaColor = "nw",
         barPalette = 1,
+        mountBar = true,   -- estamina de la montura encima de los objetos rápidos
+        mountColor = 0,    -- 0 = el aguante de la paleta; 1..6 = el aguante de esa paleta
         showBarText = true,
         showLevel = true,
         levelSize = 18,
@@ -216,6 +218,10 @@ local function OnLoaded(_, addonName)
         elseif arg == "arma" or arg == "weapon" then
             if NWUI.HUD and NWUI.HUD.DiagWeapon then
                 for _, line in ipairs(NWUI.HUD.DiagWeapon()) do d("|cC9A35E[NEW WORLD x ESO UI P/C]|r " .. line) end
+            end
+        elseif arg == "pilas" or arg == "stacks" then
+            if NWUI.HUD and NWUI.HUD.DiagStacks then
+                for _, line in ipairs(NWUI.HUD.DiagStacks()) do d("|cC9A35E[NEW WORLD x ESO UI P/C]|r " .. line) end
             end
         elseif arg == "minimapa" or arg == "minimap" then
             if NWUI.Minimap and NWUI.Minimap.Diag and NWUI.Minimap.root then

@@ -9,6 +9,8 @@
 --   Sellers.Count()                 how many names
 --   Sellers.Open(trader) -> n       how many sellers the trader has; the cursor is the module's, good for this step
 --   Sellers.At(i) -> seller         the seller at place i
+--   Sellers.Of(trader, place) -> seller   the seller at a place among the trader's sellers, as a listing names it;
+--                                   0 for none (place 0, or a place the trader does not have)
 --   Sellers.Append(trader, seller)  gives the seller the trader's next place: the caller, who has read the
 --                                   trader's sellers, counts the places and keeps under 8,099
 --   Sellers.Drop(trader)            a trader no longer read loses its sellers' places (the names stay)
@@ -103,6 +105,13 @@ end
 function Sellers.At(i)
   local text, at = Runs.At(places, i)
   return Digits.Get3(text, at)
+end
+
+function Sellers.Of(trader, place)
+  if place > 0 and place <= Runs.Open(places, trader) then
+    return Sellers.At(place)
+  end
+  return 0
 end
 
 function Sellers.Append(trader, seller)

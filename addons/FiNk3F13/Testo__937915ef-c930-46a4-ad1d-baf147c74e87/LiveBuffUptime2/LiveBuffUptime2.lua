@@ -306,7 +306,7 @@ local function hudVisible()
     return name == "hud" or name == "hudui"
 end
 
-local function render(tracker, now, sceneVisible)
+local function render(tracker, now, sceneVisible, timersOnly)
     if tracker.config.enabled == false then tracker.window:SetHidden(true); return end
     local state = tracker.state
     local active = state.active and (state.expires == 0 or state.expires > now)
@@ -335,6 +335,7 @@ local function render(tracker, now, sceneVisible)
     local waiting = immunity or cooldown
     tracker.timer:SetColor(waiting and 1 or 0.65, waiting and 0.75 or 1, waiting and 0.35 or 0.45, 1)
     tracker.icon:SetColor(active and 1 or 0.4, active and 1 or 0.4, active and 1 or 0.4, 1)
+    if not timersOnly then
     local measuredUntil = inCombat and (lastActiveAt or (not EVENT_COMBAT_EVENT and not useLibCombat and now)) or fightEndedAt
     local starts = math.max(state.since, activeStartedAt or fightStartedAt or state.since)
     local duration = finalDuration
@@ -380,6 +381,7 @@ local function render(tracker, now, sceneVisible)
     end
     tracker.uptime:SetText(string.format("%.1f %%", percent))
     tracker.displayPercent = percent
+    end
     local isGroup = tracker.config.unit == "group"
     if tracker.coverageLayout ~= isGroup then
         tracker.uptime:ClearAnchors()
@@ -872,12 +874,13 @@ refreshSettings = function(openSection, selectedLabel)
           tooltip = L("Blendet HUD und Panels ausserhalb des Kampfes aus. Die Erfassung bleibt unveraendert."),
           getFunction = function() return settings.combatOnly end,
           setFunction = function(value) settings.combatOnly = value; update() end },
+        { type = lib.ST_SECTION, label = L("Skill-Schaden") },
         { type = lib.ST_CHECKBOX, label = L("Skill-Schaden berechnen"),
           tooltip = L("Erfasst eigenen Skill-Schaden und DPS ab dem naechsten Kampf. Buffs und Debuffs werden weiter erfasst."),
           getFunction = function() return settings.skillDamageEnabled ~= false end,
           setFunction = function(value) settings.skillDamageEnabled = value end },
         { type = lib.ST_CHECKBOX, label = L("Skill-Schaden nur fuer Bosse"),
-          tooltip = L("Ab dem naechsten Kampf enthalten die Skill-Werte nur von ESO oder LibCombat erkannte Bosse. Adds werden ausgeschlossen. Buffs und Debuffs bleiben unveraendert."),
+          tooltip = L("Ab dem naechsten Kampf nur Skill-Schaden an erkannten Bossen. Adds ausgeschlossen; Buffs und Debuffs bleiben unveraendert."),
           disable = function() return settings.skillDamageEnabled == false end,
           getFunction = function() return settings.skillBossesOnly == true end,
           setFunction = function(value) settings.skillBossesOnly = value end },
@@ -967,7 +970,9 @@ refreshSettings = function(openSection, selectedLabel)
     end
     for index, descriptor in ipairs(descriptors) do
         if descriptor.type == lib.ST_SECTION then
-            if descriptor.label == "Group Panel" then sectionIndexes.groupPanel = index else sectionIndexes.new = index end
+            if descriptor.label == "Group Panel" then sectionIndexes.groupPanel = index
+            elseif descriptor.label == L("Skill-Schaden") then sectionIndexes.skills = index
+            else sectionIndexes.new = index end
         end
     end
     for _, item in ipairs(trackers) do
@@ -1711,7 +1716,7 @@ local function loaded(_, addonName)
                 end
             end
         end
-        if not liveUptimeMode and (unitTag == "player" or unitTag == "reticleover" or relevantGroupEffect) then update(nil, true) end
+        if (not liveUptimeMode or not inCombat) and (unitTag == "player" or unitTag == "reticleover" or relevantGroupEffect) then update(nil, true) end
     end)
     registerESOEvent(NAME, EVENT_PLAYER_ACTIVATED, function()
         if not inCombat then registerLibCombat() end
@@ -1720,9 +1725,25 @@ local function loaded(_, addonName)
     end)
     EVENT_MANAGER:RegisterForUpdate(NAME, 100, function()
         if LibCombat and LibCombat.Poll then LibCombat.Poll() end
-        update()
+        if inCombat then
+            update()
+        else
+            -- No buff scans, roster rebuilds, measurement or percent calculations
+            -- while idle. Only advance already known HUD countdowns/visibility.
+            local now = nowSeconds()
+            local visible = hudVisible()
+            for _, tracker in ipairs(enabledTrackers) do render(tracker, now, visible, true) end
+        end
     end)
+    if LiveBuffUptime2Dashboard then
+        LiveBuffUptime2Dashboard.Init(settings)
+        SLASH_COMMANDS["/lbu"] = LiveBuffUptime2Dashboard.Toggle
+    end
     SLASH_COMMANDS["/lbu2"] = function(command)
+        if (command or ""):match("^%s*$") and LiveBuffUptime2Dashboard then
+            LiveBuffUptime2Dashboard.Toggle()
+            return
+        end
         if command == "uptime" and BuffReports then
             if unlocked then setUnlocked(false) end
             BuffReports.Open()

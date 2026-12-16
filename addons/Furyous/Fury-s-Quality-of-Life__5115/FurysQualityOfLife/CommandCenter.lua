@@ -81,3 +81,7 @@ CC:RegisterTile({
     tip = "Lights while the game's combat log (/encounterlog) is recording, however it was started. Click to open the settings, where Combat log on/off turns it off.",
     open = function() QOL.OpenSettings() end,
 })
+
+-- 2026.12.13.10: the Auto invite tile (ON / FULL / OFF). LibFury registers it once, for whichever
+-- Fury addon that shows Auto invite asks first (this one or Fury's Guild Toolset).
+LibFury.Invite:Tile(CC, ADDON)

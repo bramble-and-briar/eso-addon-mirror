@@ -17,11 +17,22 @@ local function NormalizeInteractableName(value)
 end
 
 function Referee:Initialize()
+    if EVENT_PLAYER_DEACTIVATED and EVENT_PLAYER_ACTIVATED then
+        TR.Events:Register("CheckpointLoading", EVENT_PLAYER_DEACTIVATED, function()
+            Referee.loading = true
+            Referee:SetFinalCheckpointReady(false)
+        end)
+    end
     if EVENT_START_FAST_TRAVEL_INTERACTION then
         TR.Events:Register("FinalCheckpointActivation", EVENT_START_FAST_TRAVEL_INTERACTION, function()
             Referee:OnFinalCheckpointActivated()
         end)
     end
+end
+
+function Referee:OnPlayerActivated()
+    self.loading = false
+    self:SetFinalCheckpointReady(false)
 end
 
 function Referee:IsFinalCheckpoint()
@@ -60,7 +71,7 @@ function Referee:GetPlayerUniversalPosition()
     end
 
     local x, y, _, shown, symbolic = GetMapPlayerPosition("player")
-    if not shown or symbolic then return nil end
+    if not shown or symbolic or (x == 0 and y == 0) then return nil end
 
     local mapId = currentMapId or state.raceMapId
     if not mapId then return nil end
@@ -89,7 +100,8 @@ function Referee:IsExpectedWayshrineInteraction()
     local checkpoint = self:GetCurrentCheckpoint()
     if not checkpoint then return false end
 
-    local interactableName = self:GetCurrentInteractableWayshrineName()
+    if self.loading then return false end
+    local interactableName, action = self:GetCurrentInteractableWayshrineName()
     if not interactableName then return false end
 
     TR.State.lastInteractableName = interactableName
@@ -97,9 +109,20 @@ function Referee:IsExpectedWayshrineInteraction()
     local actual = NormalizeInteractableName(interactableName)
     if expected == "" or actual == "" then return false end
 
-    return actual == expected
-        or string.find(actual, expected, 1, true) ~= nil
-        or string.find(expected, actual, 1, true) ~= nil
+    if actual ~= expected then return false end
+    if not TR.State.running then return true end
+
+    -- A door can share the destination name. Require ESO's localized Use
+    -- prompt and physical evidence for this specific wayshrine.
+    local use = NormalizeInteractableName(GetString(SI_GAMECAMERAACTIONTYPE5))
+    if use == "" or NormalizeInteractableName(action) ~= use then return false end
+    if checkpoint.zoneIndex and checkpoint.poiIndex then
+        local _, _, _, _, _, _, _, nearby = GetPOIMapInfo(checkpoint.zoneIndex, checkpoint.poiIndex)
+        if nearby then return true end
+    end
+    -- Only compare coordinates in the original race map. On a city submap
+    -- rely on the POI proximity flag above instead of mixing map scales.
+    return GetCurrentMapId() == TR.State.raceMapId and self:IsPlayerAtCheckpoint(checkpoint)
 end
 
 function Referee:SetStartReady(ready)
@@ -220,7 +243,7 @@ end
 
 function Referee:OnFinalCheckpointActivated()
     local state = TR.State
-    if not self:IsFinalCheckpoint() then return false end
+    if self.loading or not self:IsFinalCheckpoint() then return false end
 
     -- EVENT_START_FAST_TRAVEL_INTERACTION is ESO's authoritative wayshrine
     -- activation event. The prompt may collapse on the same frame, so retain a

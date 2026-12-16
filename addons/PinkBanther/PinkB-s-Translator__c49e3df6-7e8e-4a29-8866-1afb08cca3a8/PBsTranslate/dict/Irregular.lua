@@ -79,6 +79,7 @@ threw=throw past
 thrown=throw past
 flew=fly past
 flown=fly past
+riding=ride ing
 rode=ride past
 ridden=ride past
 hid=hide past

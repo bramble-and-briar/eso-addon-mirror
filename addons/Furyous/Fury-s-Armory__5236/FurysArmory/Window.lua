@@ -1,0 +1,611 @@
+-- Fury's Armory: the window (/farmory).
+--   Left: your variations, with the base each was saved on. A green dot marks the one you have on
+--   now; variations saved on another base are dimmed. Click a row to see what it holds, double-click
+--   to load it. Right: what the picked variation holds, or your armory backup.
+--   Bottom: Load, Save new, Update, Rename, Delete, Undo, Back up armory.
+--   2026.12.15.36: two tabs under the title, Variations (all of the above) and Gear sets
+--   (SetsPage.lua).
+local A = FurysArmory
+
+A.SCENE = "FurysArmoryWindow"
+local ROW_TYPE, ROW_H = 1, 28
+local GROUP_TYPE, GROUP_H = 2, 30
+local built, open = false, false
+local win, list, fragment, search, nameBox, sideLabel
+local heads, buttons = {}, {}
+local picked          -- the id of the picked variation
+local pendingText     -- text for the side panel, waiting for the window to open
+local sideIsPicked    -- the side panel shows the picked variation (not a backup or other text)
+local live            -- what you have on, read when the list is drawn
+local TidyClassSkills -- below, with Update
+
+local COLUMNS = {
+    { key = "name",  text = "Variation", x = 6,   w = 250, tip = "The variation's name. The worn-gear mark in front: you have it on now." },
+    { key = "base",  text = "Base",      x = 262, w = 214, tip = "The curse and mundus it was saved on. The list is grouped by base: yours first, then Clean, then the rest A to Z. Dimmed: not the base you are on now." },
+    { key = "saved", text = "Saved",     x = 482, w = 100, tip = "When it was saved.", right = true },
+}
+
+local function T() return A.Theme end
+local function Vars() return A.Char().vars end
+
+------------------------------------------------------------------------------
+-- Rows
+------------------------------------------------------------------------------
+local CURSE_ORDER = { [CURSE_TYPE_NONE] = 1, [CURSE_TYPE_VAMPIRE] = 2, [CURSE_TYPE_WEREWOLF] = 3 }
+
+local function BaseSortText(snap)
+    return (CURSE_ORDER[snap.curse] or 9) .. A.MundusText(snap.mundus)
+end
+
+-- Inside a base group: by name or by when it was saved (the Base heading sorts by name).
+local function SortRows(rows)
+    local sv = A.SV()
+    local key, up = sv.sort or "name", sv.sortUp ~= false
+    table.sort(rows, function(a, b)
+        local va, vb
+        if key == "saved" then va, vb = a.var.at or 0, b.var.at or 0
+        else va, vb = zo_strlower(a.var.name), zo_strlower(b.var.name) end
+        if va == vb then return zo_strlower(a.var.name) < zo_strlower(b.var.name) end
+        if up then return va < vb end
+        return va > vb
+    end)
+end
+
+local function PaintHeads()
+    local sv = A.SV()
+    local key, up = sv.sort or "name", sv.sortUp ~= false
+    if key == "base" then key = "name" end
+    for _, col in ipairs(COLUMNS) do
+        local b = heads[col.key]
+        b:SetText(T().HeadText(col.text, col.key == key, not up))
+        b:SetNormalFontColor((col.key == key and T().VIOLET or T().BLUE):UnpackRGBA())
+        b:SetMouseOverFontColor(T().TEXT:UnpackRGBA())
+    end
+end
+
+local function SetupRow(row, data)
+    local var = data.var
+    local nameLabel = row:GetNamedChild("Name")
+    -- 2026.12.14.09: a game icon, not "●" (the font has no such letter: it showed as a box)
+    nameLabel:SetText((data.same and "|t18:18:EsoUI/Art/Inventory/inventory_icon_equipped.dds|t " or "") .. var.name
+        .. (data.changed and " |cFFC857(changed)|r" or ""))
+    local dim = not data.sameBase
+    nameLabel:SetColor((dim and T().MUTED or T().TEXT):UnpackRGBA())
+    row:GetNamedChild("Base"):SetText(A.BaseText(var.snap))
+    row:GetNamedChild("Base"):SetColor((dim and T().MUTED or T().SUB):UnpackRGBA())
+    row:GetNamedChild("Saved"):SetText(T().Ago(var.at))
+    row:GetNamedChild("Pick"):SetHidden(data.id ~= picked)
+    row.data = data
+end
+
+local function SetupGroup(row, data)
+    local name, hint, line = row:GetNamedChild("Name"), row:GetNamedChild("Hint"), row:GetNamedChild("Line")
+    name:SetText(data.text)
+    hint:SetText(data.hint)
+    local color = data.current and T().GOOD or T().BLUE
+    name:SetColor(color:UnpackRGBA())
+    line:SetColor(color:UnpackRGBA())
+    hint:SetColor((data.current and T().GOOD or T().MUTED):UnpackRGBA())
+end
+
+function A.ShowText(text)
+    if not built or not open then
+        pendingText = text or ""
+        A.ToggleWindow()
+        return
+    end
+    sideLabel:SetText(text or "")
+    sideIsPicked = false
+    ZO_Scroll_ResetToTop(win:GetNamedChild("SideScroll"))
+end
+
+local function ShowPicked()
+    local var = picked and Vars()[picked]
+    sideIsPicked = true
+    if var then
+        -- 2026.12.14.11: picking a variation checks the base you are on
+        local warn = ""
+        local now = live or A.Capture()
+        if not A.SameBase(var.snap, now) then
+            warn = "|cFFC857Not your base now: you are on " .. A.BaseText(now) .. ". " .. A.BaseHint(var.snap) .. "|r\n\n"
+        end
+        -- 2026.12.15.35: with Gear storage on, each piece says where it is now
+        sideLabel:SetText(var.name .. "\n\n" .. warn .. A.Describe(var.snap, A.StorageOn() and A.GearWhere(var.snap) or nil))
+    else
+        sideLabel:SetText("Pick a variation on the left to see what it holds.\n\n"
+            .. "To start: put on your skills, bars, attributes, gear and champion bar the way you want them, type a name in the box above the list and press Save new.\n\n"
+            .. "Double-click a variation to load it. Undo puts back what you had on before the last load.")
+    end
+end
+
+-- Draws the picked variation again (where its gear is may have changed), unless the side panel
+-- shows something else.
+function A.RefreshPicked()
+    if built and open and sideIsPicked then ShowPicked() end
+end
+
+-- 2026.12.15.36: what the Gear sets page hides while it shows, and the way back
+function A.PageControls()
+    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer") }
+    for _, b in pairs(buttons) do out[#out + 1] = b end
+    return out
+end
+
+function A.SidePicked() ShowPicked() end
+function A.SideShows(text) return sideLabel:GetText() == text end
+
+local function UpdateButtons()
+    local has = picked ~= nil and Vars()[picked] ~= nil
+    for _, name in ipairs({ "Load", "SaveOver", "Rename", "Delete" }) do buttons[name]:SetEnabled(has) end
+    buttons.Undo:SetEnabled(A.Char().undo ~= nil)
+end
+
+function A.RefreshWindow()
+    if not built or not open then return end
+    TidyClassSkills()
+    live = A.Capture()
+    local rows = {}
+    for id, var in pairs(Vars()) do
+        local same = A.Same(var.snap, live)
+        rows[#rows + 1] = { id = id, var = var, same = same, sameBase = A.SameBase(var.snap, live),
+                            changed = not same and id == A.Char().current }
+    end
+    rows = T().SearchRows(rows, search:GetSearch(), function(r) return r.var.name .. " " .. A.BaseText(r.var.snap) end)
+    -- 2026.12.15.01 (Albert): grouped by base. Your base first (green, loads in one click), then
+    -- Clean, then the other bases A to Z, each heading saying where to get that base.
+    local groups, order = {}, {}
+    for _, r in ipairs(rows) do
+        local key = A.BaseText(r.var.snap)
+        if not groups[key] then
+            groups[key] = { key = key, snap = r.var.snap, rows = {}, current = r.sameBase }
+            order[#order + 1] = groups[key]
+        end
+        table.insert(groups[key].rows, r)
+    end
+    table.sort(order, function(a, b)
+        if a.current ~= b.current then return a.current end
+        local sa, sb = BaseSortText(a.snap), BaseSortText(b.snap)
+        return sa < sb
+    end)
+    local armory = A.ArmoryBases()
+    local data = ZO_ScrollList_GetDataList(list)
+    ZO_ScrollList_Clear(list)
+    for _, g in ipairs(order) do
+        local hint = g.current and "your base now: loads in one click" or A.BaseShort(g.snap, armory)
+        data[#data + 1] = ZO_ScrollList_CreateDataEntry(GROUP_TYPE, { text = g.key, hint = hint, current = g.current })
+        SortRows(g.rows)
+        for _, r in ipairs(g.rows) do data[#data + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, r) end
+    end
+    ZO_ScrollList_Commit(list)
+    PaintHeads()
+    win:GetNamedChild("Base"):SetText("Your base now: " .. A.BaseText(live))
+    local count = NonContiguousCount(Vars())
+    win:GetNamedChild("Footer"):SetText(zo_strformat("<<1>> <<2>> on this character.  Click a row to see it, double-click to load it.",
+        count, count == 1 and "variation" or "variations"))
+    UpdateButtons()
+end
+
+------------------------------------------------------------------------------
+-- Row mouse
+------------------------------------------------------------------------------
+function A.RowEnter(row)
+    ZO_ScrollList_MouseEnter(list, row)
+    local data = row.data
+    if not data then return end
+    local lines = { "Base: " .. A.BaseText(data.var.snap), "Saved: " .. T().DateTime(data.var.at) }
+    if data.same then lines[#lines + 1] = "You have this on now." end
+    if data.changed then lines[#lines + 1] = "Loaded last, and you changed something since. Update keeps the changes." end
+    if not data.sameBase then
+        lines[#lines + 1] = "Saved on another base. Loading it changes everything else. " .. A.BaseHint(data.var.snap)
+    end
+    lines[#lines + 1] = "Double-click to load it. Right-click puts its name in the name box."
+    T().ShowTip(row, { title = data.var.name, text = table.concat(lines, "\n") })
+end
+
+function A.RowExit(row)
+    ZO_ScrollList_MouseExit(list, row)
+    T().HideTip()
+end
+
+function A.RowClick(row, button)
+    local data = row.data
+    if not data then return end
+    picked = data.id
+    if button == MOUSE_BUTTON_INDEX_RIGHT then nameBox.edit:SetText(data.var.name) end
+    ShowPicked()
+    ZO_ScrollList_RefreshVisible(list)
+    UpdateButtons()
+end
+
+function A.RowDoubleClick(row)
+    local data = row.data
+    if not data then return end
+    picked = data.id
+    A.TryLoad(data.id)
+end
+
+function A.HideTip() T().HideTip() end
+
+------------------------------------------------------------------------------
+-- Buttons
+------------------------------------------------------------------------------
+local function TypedName()
+    return zo_strtrim(nameBox.edit:GetText() or "")
+end
+
+local function FindByName(name)
+    local low = zo_strlower(name)
+    for id, var in pairs(Vars()) do
+        if zo_strlower(var.name) == low then return id end
+    end
+end
+
+local function SaveNew()
+    local c = A.Char()
+    local name = TypedName()
+    if name == "" then name = c.lastArmory or zo_strformat("Variation <<1>>", c.nextId) end
+    if FindByName(name) then
+        A.Msg("There is already a variation called " .. name .. ". Pick it and press Update, or type another name.")
+        return
+    end
+    local id = c.nextId
+    c.nextId = id + 1
+    c.vars[id] = { name = name, snap = A.Capture(), at = os.time() }
+    c.current = id
+    picked = id
+    nameBox.edit:SetText("")
+    A.Msg("Saved " .. name .. " (" .. A.BaseText(c.vars[id].snap) .. ").")
+    ShowPicked()
+    A.RefreshWindow()
+end
+
+-- Update (2026.12.15.03; was Save over): keeps the small changes you made to a variation (new
+-- skill points, a rank, a piece of gear) and lists them first. New skills and passive ranks can
+-- go to your other variations too, since they come from points every variation has.
+-- 2026.12.15.11 (Albert: "these are class masteries so can only go to pure class builds"): a
+-- skill from a class line only goes to variations that have that line on, and a Class Mastery
+-- passive only to pure class variations (all class lines your own class).
+local function ClassLine(e)
+    local line = SKILLS_DATA_MANAGER:GetSkillLineDataById(e.l)
+    if line and line.IsClassSkillLine and line:IsClassSkillLine() then return line end
+end
+
+local function IsPure(snap)
+    for _, lineId in ipairs(snap.lines or {}) do
+        local line = SKILLS_DATA_MANAGER:GetSkillLineDataById(lineId)
+        if line and not (line.IsClassMastery and line:IsClassMastery())
+           and line.IsPlayerClassSkillLine and not line:IsPlayerClassSkillLine() then
+            return false
+        end
+    end
+    return true
+end
+
+local function Fits(e, snap)
+    local line = ClassLine(e)
+    if not line then return true end
+    if line.IsClassMastery and line:IsClassMastery() then return IsPure(snap) end
+    for _, lineId in ipairs(snap.lines or {}) do
+        if lineId == e.l then return true end
+    end
+    return false
+end
+
+-- Takes out class skills a variation can't use (Class Mastery on a subclassed one, a class line it
+-- doesn't have on), once a session: 2026.12.15.10 and before could add them with "Add to all".
+local tidied
+TidyClassSkills = function()
+    if tidied then return end
+    tidied = true
+    local removed = 0
+    for _, var in pairs(Vars()) do
+        if not var.snap.partial then
+            local keep, list = {}, A.Skills(var.snap)
+            for _, e in ipairs(list) do
+                if Fits(e, var.snap) then keep[#keep + 1] = e end
+            end
+            if #keep < #list then
+                removed = removed + #list - #keep
+                A.SetSkills(var.snap, keep)
+            end
+        end
+    end
+    if removed > 0 then A.Msg(zo_strformat("Took out <<1>> class <<2>> from variations that can't use them (Class Mastery goes to pure class builds only).", removed, removed == 1 and "skill" or "skills")) end
+end
+
+-- What each other full variation would get: { [otherId] = { entries } }, and per skill how many.
+local function PlanOthers(id, added)
+    local plan, per, varCount = {}, {}, 0
+    for otherId, other in pairs(Vars()) do
+        if otherId ~= id and not other.snap.partial then
+            local have = {}
+            for _, e in ipairs(A.Skills(other.snap)) do have[e.l .. ":" .. e.i] = e end
+            local list = {}
+            for _, e in ipairs(added) do
+                local h = have[e.l .. ":" .. e.i]
+                if Fits(e, other.snap) and (not h or (e.p and (h.k or 0) < (e.k or 0))) then
+                    list[#list + 1] = e
+                    local label = A.SkillLabel(e)
+                    per[label] = (per[label] or 0) + 1
+                end
+            end
+            if #list > 0 then plan[otherId], varCount = list, varCount + 1 end
+        end
+    end
+    return plan, per, varCount
+end
+
+local function AddToOthers(plan)
+    local count = 0
+    for otherId, list in pairs(plan) do
+        local other = Vars()[otherId]
+        if other then
+            local have, skills = {}, A.Skills(other.snap)
+            for _, e in ipairs(skills) do have[e.l .. ":" .. e.i] = e end
+            for _, e in ipairs(list) do
+                local h = have[e.l .. ":" .. e.i]
+                if not h then
+                    table.insert(skills, { l = e.l, i = e.i, k = e.k, p = e.p })
+                elseif e.p and (h.k or 0) < (e.k or 0) then
+                    h.k = e.k
+                end
+            end
+            A.SetSkills(other.snap, skills)   -- changed: saved as text again when the game saves
+            count = count + 1
+        end
+    end
+    return count
+end
+
+local function SaveOver()
+    local id = picked
+    local var = id and Vars()[id]
+    if not var then return end
+    local now = A.Capture()
+    local changes = A.Changes(var.snap, now)
+    if #changes == 0 then A.Msg(var.name .. " already matches what you have on.") return end
+    local added = A.NewPoints(var.snap, now)
+    local text = "Update " .. var.name .. " with what you have on now?\n\n" .. table.concat(changes, "\n")
+    T().Confirm("Update", text, "Update", function()
+        var.snap, var.at = now, os.time()
+        A.Char().current = id
+        A.Msg("Updated " .. var.name .. ": " .. table.concat(changes, "; ") .. ".")
+        ShowPicked()
+        A.RefreshWindow()
+        local plan, per, varCount = PlanOthers(id, added)
+        if varCount > 0 then
+            local lines = {}
+            for name, n in pairs(per) do lines[#lines + 1] = zo_strformat("<<1>> (<<2>> <<3>>)", name, n, n == 1 and "variation" or "variations") end
+            table.sort(lines)
+            -- a moment later, so the first pop-up has closed before the second opens
+            zo_callLater(function() T().Confirm("Your other variations", zo_strformat("Add these to your other variations that can use them?\n\n<<1>>\n\nClass skills only go to variations with that class line on, Class Mastery only to pure class ones. Their bars, morphs and everything else stay as they are.",
+                table.concat(lines, "\n")), "Add them", function()
+                local done = AddToOthers(plan)
+                A.Msg(zo_strformat("Added to <<1>> other <<2>>.", done, done == 1 and "variation" or "variations"))
+                A.RefreshWindow()
+            end) end, 200)
+        end
+    end)
+end
+
+local function Rename()
+    local var = picked and Vars()[picked]
+    if not var then return end
+    local name = TypedName()
+    if name == "" then
+        A.Msg("Type the new name in the box above the list first (right-click a row to start from its name).")
+        nameBox.edit:TakeFocus()
+        return
+    end
+    local other = FindByName(name)
+    if other and other ~= picked then A.Msg("There is already a variation called " .. name .. ".") return end
+    A.Msg("Renamed " .. var.name .. " to " .. name .. ".")
+    var.name = name
+    nameBox.edit:SetText("")
+    ShowPicked()
+    A.RefreshWindow()
+end
+
+local function Delete()
+    local var = picked and Vars()[picked]
+    if not var then return end
+    T().Confirm("Delete", "Delete " .. var.name .. "? This can't be undone.", "Delete", function()
+        Vars()[picked] = nil
+        if A.Char().current == picked then A.Char().current = nil end
+        A.Msg("Deleted " .. var.name .. ".")
+        picked = nil
+        ShowPicked()
+        A.RefreshWindow()
+    end, nil, "danger")
+end
+
+local BUTTONS = {
+    { key = "Load", text = "Load", kind = "main", fn = function() if picked then A.TryLoad(picked) end end,
+      tip = "Puts the picked variation on: skills and morphs, both bars, attributes, champion bar and gear from your bag. Uses the game's free respec when skills differ. Your curse and mundus stay as they are." },
+    { key = "SaveNew", text = "Save new", fn = SaveNew,
+      tip = "Saves what you have on now as a new variation, under the name in the box. With the box empty it takes the name of the armory build you loaded last." },
+    { key = "SaveOver", text = "Update", fn = SaveOver,
+      tip = "Keeps the changes you made to the picked variation (new skill points, a rank, attributes, champion bar, a piece of gear). Shows what changed first. New skills and passive ranks can go to your other variations too." },
+    { key = "Rename", text = "Rename", fn = Rename,
+      tip = "Gives the picked variation the name in the box. Right-click a row to put its name in the box." },
+    { key = "Delete", text = "Delete", kind = "danger", fn = Delete,
+      tip = "Deletes the picked variation." },
+    { key = "Bases", text = "Bases", fn = function() A.ShowBases() end,
+      tip = "Which bases (curse and mundus) your variations need, which your armory already has, which to add, and the champion stars each still needs, in a window you can copy from. Clean needs no slot." },
+    { key = "Undo", text = "Undo", fn = function() A.Undo() end,
+      tip = "Puts back what you had on before the last load." },
+    { key = "Backup", text = "Back up armory", top = true, w = 136, fn = function() A.BackupArmory() end,
+      tip = "Saves a written copy of every armory build (name, curse, mundus, bars, champion bar, attributes, points, outfit, gear) and shows it on the right. Your first copy is always kept: /farmory first." },
+    { key = "FromArmory", text = "From armory", top = true, w = 112, fn = function() A.ConfirmArmoryToVariations() end,
+      tip = "Makes one variation from each armory build: both bars with morphs, attributes, champion bar, gear and base. The armory doesn't tell which passives a build bought, so those stay as you have them when you load one. For a full copy, load the slot at the armory and press Save new." },
+    { key = "Copy", text = "Copy backup", top = true, w = 110, fn = function() A.ShowCopy("latest") end,
+      tip = "Shows your latest armory backup in a window you can copy from (Select all, then Ctrl+C). It pastes into a spreadsheet. /farmory copyfirst shows your first copy." },
+}
+
+------------------------------------------------------------------------------
+-- Building the window
+------------------------------------------------------------------------------
+local function MakeHeads()
+    local parent = win:GetNamedChild("Heads")
+    for _, col in ipairs(COLUMNS) do
+        local b = WINDOW_MANAGER:CreateControlFromVirtual(parent:GetName() .. col.key, parent, "FurysArmoryHead")
+        b:SetWidth(col.w)
+        b:SetAnchor(LEFT, parent, LEFT, col.x, 0)
+        b:SetHorizontalAlignment(col.right and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT)
+        b:SetHandler("OnClicked", function()
+            local sv = A.SV()
+            if sv.sort == col.key or (sv.sort == nil and col.key == "name") then
+                sv.sort, sv.sortUp = col.key, sv.sortUp == false
+            else
+                sv.sort, sv.sortUp = col.key, true
+            end
+            A.RefreshWindow()
+        end)
+        b:SetHandler("OnMouseEnter", function(self) T().ShowTip(self, col.tip .. " Click to sort; click again to turn the order around.") end)
+        heads[col.key] = b
+    end
+end
+
+local function MakeNameBox()
+    local back = WINDOW_MANAGER:CreateControlFromVirtual("FurysArmoryWindowName", win, "ZO_EditBackdrop")
+    back:SetDimensions(300, 30)
+    back:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 96)
+    local edit = WINDOW_MANAGER:CreateControlFromVirtual("FurysArmoryWindowNameEdit", back, "ZO_DefaultEditForBackdrop")
+    T().SkinEdit(back, edit, T().VIOLET)
+    edit:ClearAnchors()
+    edit:SetAnchor(TOPLEFT, back, TOPLEFT, 8, 5)
+    edit:SetAnchor(BOTTOMRIGHT, back, BOTTOMRIGHT, -8, -4)
+    edit:SetMaxInputChars(40)
+    local hint = WINDOW_MANAGER:CreateControl("FurysArmoryWindowNameHint", back, CT_LABEL)
+    hint:SetFont(T().FONT_BODY)
+    hint:SetColor(T().MUTED:UnpackRGBA())
+    hint:SetText("Name for Save new or Rename")
+    hint:SetAnchor(LEFT, back, LEFT, 10, 0)
+    hint:SetDrawLayer(DL_CONTROLS)
+    hint:SetDrawLevel(10)
+    edit:SetHandler("OnTextChanged", function(self) hint:SetHidden((self:GetText() or "") ~= "") end)
+    edit:SetHandler("OnEnter", function(self) self:LoseFocus() end)
+    edit:SetHandler("OnEscape", function(self) self:LoseFocus() end)
+    T().Tip(back, "Type a name, then press Save new (or Rename for the picked variation).")
+    back.edit = edit
+    nameBox = back
+end
+
+-- Bottom row: the variation buttons. Top right, above the side panel: the armory buttons
+-- (2026.12.14.09: nine buttons in one row cut "Back up armory" short).
+local function MakeButtons()
+    local prev, prevTop
+    for _, def in ipairs(BUTTONS) do
+        local b = T().Button("FurysArmoryWindowBtn" .. def.key, win, def.text, def.fn, def.tip, def.kind)
+        if def.top then
+            b:SetDimensions(def.w, 30)
+            if prevTop then
+                b:SetAnchor(LEFT, prevTop, RIGHT, 4, 0)
+            else
+                b:SetAnchor(TOPLEFT, win, TOPLEFT, 628, 96)
+            end
+            prevTop = b
+        else
+            b:SetDimensions(124, 30)
+            if prev then
+                b:SetAnchor(LEFT, prev, RIGHT, 8, 0)
+            else
+                b:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -40)
+            end
+            prev = b
+        end
+        buttons[def.key] = b
+    end
+end
+
+local function Place()
+    local spot = A.SV().spot
+    win:ClearAnchors()
+    if spot then
+        win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, spot.x, spot.y)
+    else
+        win:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
+    end
+end
+
+function A.WindowMoved()
+    if open then A.SV().spot = { x = zo_round(win:GetLeft()), y = zo_round(win:GetTop()) } end
+end
+
+local function Build()
+    if built then return end
+    built = true
+    win = FurysArmoryWindow
+    T().Window(win)
+    T().SetTitle(win, "Fury's Armory", A.version)
+    -- 2026.12.15.31 (Albert: "no start here button?"): the same title-bar Start here as every Fury addon.
+    local start = T().StartButton(win, function() A.ShowWalkthrough() end,
+        "New here? A short guide: base and variations, the simple path for your armory slots, your first variations and switching.\n(also /farmory start)")
+    local close = win:GetNamedChild("Close")
+    T().CloseTip(close)
+    -- 2026.12.15.32 (Albert: "let's get that uniformity by default"): the settings gear and the other
+    -- Fury addons' icons in the title bar, like every Fury window.
+    local gear = T().Gear(win, close, function() A.OpenSettings() end,
+        "Opens Settings > Addons > Fury's Armory.")
+    T().TitleIcons(win, gear, start)
+
+    list = win:GetNamedChild("List")
+    ZO_ScrollList_AddDataType(list, ROW_TYPE, "FurysArmoryRow", ROW_H, SetupRow)
+    ZO_ScrollList_AddDataType(list, GROUP_TYPE, "FurysArmoryGroup", GROUP_H, SetupGroup)
+    ZO_ScrollList_EnableHighlight(list, "ZO_ThinListHighlight")
+
+    local scroll = win:GetNamedChild("SideScroll")
+    local child = scroll:GetNamedChild("ScrollChild")
+    sideLabel = WINDOW_MANAGER:CreateControl("FurysArmoryWindowSideText", child, CT_LABEL)
+    sideLabel:SetFont(T().FONT_SMALL)
+    sideLabel:SetColor(T().TEXT:UnpackRGBA())
+    sideLabel:SetAnchor(TOPLEFT, child, TOPLEFT, 0, 0)
+    sideLabel:SetWidth(330)
+
+    MakeHeads()
+    MakeNameBox()
+    search = T().SearchBox("FurysArmoryWindowSearch", win, 282, "Search", function() A.RefreshWindow() end,
+        "Type part of a variation's name or base to show only those.")
+    search:SetAnchor(TOPLEFT, win, TOPLEFT, 330, 96)
+    MakeButtons()
+    A.BuildSetsPage(win)   -- 2026.12.15.36: the Gear sets tab
+    T().SkinAll(win)
+
+    fragment = ZO_SimpleSceneFragment:New(win)
+    fragment:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_FRAGMENT_SHOWING then
+            open = true
+            Place()
+            A.RefreshWindow()
+            if pendingText then
+                sideLabel:SetText(pendingText)
+                sideIsPicked = false
+                pendingText = nil
+            elseif not A.SetsPageOn() then
+                ShowPicked()
+            end
+            A.RefreshSets()
+        elseif newState == SCENE_FRAGMENT_HIDDEN then
+            open = false
+            T().HideTip()
+            A.HideSetWindows()
+        end
+    end)
+    local scene = ZO_Scene:New(A.SCENE, SCENE_MANAGER)
+    scene:AddFragmentGroup(FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW)
+    scene:AddFragment(fragment)
+end
+
+function A.ConfirmArmoryToVariations()
+    T().Confirm("From armory", zo_strformat("Make a variation from each of your <<1>> armory builds? Ones made before from the same build are updated; nothing else changes.", GetNumUnlockedArmoryBuilds()),
+        "Make them", function() A.ArmoryToVariations() end)
+end
+
+function A.ToggleWindow()
+    Build()
+    if SCENE_MANAGER:IsShowing(A.SCENE) then
+        SCENE_MANAGER:Hide(A.SCENE)
+    else
+        SCENE_MANAGER:Show(A.SCENE)
+    end
+end

@@ -1,13 +1,16 @@
 ## Title: The Bad Batch
-## Description: Cyrodiil PvP tools for console: Alerts (break free, dodge roll, enemy Negate and Corrosive, potion and food reminders), Crown Beam (a beam or large crown on your group leader) and K:D Counter (your group's kills, deaths and ratio), with its own menu under Campaigns.
+## Description: Cyrodiil PvP tools for console: Auto Accept (accepts the Campaign Ready pop-up for Cyrodiil and Imperial City), Alerts (break free, dodge roll, enemy Negate and Corrosive, potion and food reminders), Crown Beam (a beam or large crown on your group leader), K:D Counter (your group's kills, deaths and ratio), Sensitivity (lets the game's camera speed sliders go up to 10x) and Ult Tracker (each group member's ultimate beside their group frame), with its own menu under Campaigns.
 ## Author: RustedHulk
-## Version: 0.5.2
-## AddOnVersion: 502
+## Version: 0.7.6
+## AddOnVersion: 706
 ## APIVersion: 101051 101052
 ## OptionalDependsOn: LibHarvensAddonSettings LibVotans
-## SavedVariables: BadBatch_SV PvPAlerts_SV CrownBeam_SV KDCounter_SV
+## SavedVariables: BadBatch_SV PvPAlerts_SV CrownBeam_SV KDCounter_SV Sensitivity_SV UltTracker_SV AutoAccept_SV
 
 Core/Menu.lua
 Modules/PvPAlerts.lua
 Modules/CrownBeam.lua
 Modules/KDCounter.lua
+Modules/Sensitivity.lua
+Modules/UltTracker.lua
+Modules/AutoAccept.lua

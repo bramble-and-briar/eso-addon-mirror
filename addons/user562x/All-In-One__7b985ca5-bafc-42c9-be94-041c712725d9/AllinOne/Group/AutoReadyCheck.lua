@@ -140,14 +140,14 @@ function ARC:SubmenuOption()
     return {
         type    = "submenu",
         name    = "Auto Ready Check",
-        tooltip = "Accepts these for you:\n" .. ME:Bullets({ "Queues", "Ready checks" }),
+        tooltip = "Accepts these for you, so you don't miss them:\n" .. ME:Bullets({ "Queue pops", "Cyrodiil and other campaign queues", "Group ready checks" }),
         options = {
             {
                 type    = "checklist",
                 name    = "Activity Finder",
                 choices = self.activityChoices,
                 default = {},
-                tooltip = "Accepts the ready check for these when your queue pops.",
+                details = "Accepts your queue for you when it pops for the activities you tick, like dungeons, trials or battlegrounds.\n\n" .. ME:DefaultTip("None"),
                 getFunc = function()
                     local sv = SV()
                     local values = {}
@@ -175,7 +175,7 @@ function ARC:SubmenuOption()
                 name    = "AvA Campaigns",
                 preset  = "YES_NO",
                 default = DEFAULTS.arcCampaign,
-                tooltip = "Enters your campaign for you when your Alliance War queue pops.",
+                tooltip = "Enters your campaign for you when your Cyrodiil or Imperial City queue pops.\n\n" .. ME:DefaultTip("No"),
                 getFunc = function() return SV().arcCampaign end,
                 setFunc = function(val)
                     SV().arcCampaign = val
@@ -188,7 +188,7 @@ function ARC:SubmenuOption()
                 preset  = "YES_NO",
                 default = DEFAULTS.arcGroup,
                 tooltip = "Says you're ready when someone in your group starts a ready check.\n\n"
-                       .. "Other group votes, like kicks or a new leader, are left for you.",
+                       .. "Other votes, like kicks or a new crown, are left for you.\n\n" .. ME:DefaultTip("No"),
                 getFunc = function() return SV().arcGroup end,
                 setFunc = function(val)
                     SV().arcGroup = val

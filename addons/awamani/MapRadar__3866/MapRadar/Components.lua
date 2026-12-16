@@ -246,6 +246,11 @@ local function CreateToggle(id, parent, data, key, text, tooltip, w, h)
         self.checkbox:SetColor(.5, value and .9 or .5, .5, value and .8 or .8)
     end
 
+    -- Re-reads the value, for when it was changed elsewhere (a slash command or a dialog)
+    control.Refresh = function(self)
+        self:SetChecked(data[key])
+    end
+
     control:SetHandler(
         "OnMouseEnter", function(self)
             if tooltip then
@@ -357,10 +362,7 @@ function CounterList:New(id, parent)
 
         if (self.records[key] == nil) then
             local label, labelKey = self.labelPool:AcquireObject()
-            label.objkey = labelKey
-
             local countLabel, countLabelKey = self.labelCountPool:AcquireObject()
-            label.objkey = countLabelKey
 
             -- TODO: add option to expand upwards!
 
@@ -374,7 +376,9 @@ function CounterList:New(id, parent)
 
             self.records[key] = {
                 label = label,
-                count = countLabel
+                labelKey = labelKey,
+                count = countLabel,
+                countKey = countLabelKey
              }
 
             self.lastTextLabel = label
@@ -383,6 +387,37 @@ function CounterList:New(id, parent)
 
         self.records[key].label:SetText(text)
         self.records[key].count:SetText(count)
+    end
+
+    control.RemoveCounter = function(self, key)
+        local record = self.records[key]
+        if (record == nil) then
+            return
+        end
+
+        self.labelPool:ReleaseObject(record.labelKey)
+        self.labelCountPool:ReleaseObject(record.countKey)
+        self.records[key] = nil
+
+        -- Rebuild the anchor chain so the removed row does not leave a gap
+        -- and any rows that were anchored to it re-attach correctly.
+        self.lastTextLabel = {}
+        self.lastCountLabel = {}
+        local first = true
+        for _, v in pairs(self.records) do
+            v.label:ClearAnchors()
+            v.count:ClearAnchors()
+            if (first) then
+                v.label:SetAnchor(TOPRIGHT, self, TOPLEFT, -10)
+                v.count:SetAnchor(TOPLEFT, self, TOPRIGHT, 10)
+                first = false
+            else
+                v.label:SetAnchor(TOPRIGHT, self.lastTextLabel, BOTTOMRIGHT)
+                v.count:SetAnchor(TOPLEFT, self.lastCountLabel, BOTTOMLEFT)
+            end
+            self.lastTextLabel = v.label
+            self.lastCountLabel = v.count
+        end
     end
 
     control.Clear = function(self)
@@ -401,6 +436,278 @@ function CounterList:New(id, parent)
 end
 
 -- ==================================================================================================
+-- Scrollable report list
+-- columns: array of { title = "MapId", width = 60, sortValue = function(item) return item.mapId end }
+-- sortValue (optional) makes the header clickable: first click sorts ascending, the next descending.
+-- Rows whose sort value is nil always go last.
+local ReportList = {}
+
+local SORT_ICON_UP = zo_iconFormatInheritColor("EsoUI/Art/Miscellaneous/list_sortheader_icon_sortup.dds", 16, 16)
+local SORT_ICON_DOWN = zo_iconFormatInheritColor("EsoUI/Art/Miscellaneous/list_sortheader_icon_sortdown.dds", 16, 16)
+
+-- Returns a copy of rows ordered by the column's sort value; the given order breaks ties
+local function sortRows(rows, col, ascending)
+    local sorted, order = {}, {}
+    for i, item in ipairs(rows) do
+        sorted[i] = item
+        order[item] = i
+    end
+
+    table.sort(
+        sorted,
+        function(a, b)
+            local va, vb = col.sortValue(a), col.sortValue(b)
+            if va ~= vb then
+                if va == nil then
+                    return false
+                end
+                if vb == nil then
+                    return true
+                end
+                if ascending then
+                    return va < vb
+                end
+                return va > vb
+            end
+            return order[a] < order[b]
+        end
+    )
+
+    return sorted
+end
+
+-- rowAction (optional): { label = "X", width = 60, onClick = function(item) end }
+-- adds a clickable button at the end of each populated row
+function ReportList:New(id, parent, title, columns, visibleRows, rowAction)
+    visibleRows = visibleRows or 18
+
+    local ROW_HEIGHT = 28
+    local ROW_GAP = 3          -- vertical gap between stacked rows (must match createCells offset)
+    local PADDING = 12
+    local TITLE_HEIGHT = 26
+    local HEADER_GAP = 6       -- gap between the title and the header row
+    local ACTION_GAP = 6
+    local SCROLLBAR_WIDTH = 8
+    local SCROLLBAR_GAP = 6
+
+    local contentWidth = 0
+    for _, col in ipairs(columns) do
+        contentWidth = contentWidth + col.width
+    end
+
+    local actionWidth = rowAction and (ACTION_GAP + rowAction.width) or 0
+
+    -- Vertical geometry of the scrolling area, derived from the real anchor chain so the
+    -- window is tall enough to hold every visible row plus its inter-row gap.
+    local rowsTop = PADDING + TITLE_HEIGHT + HEADER_GAP + ROW_HEIGHT + ROW_GAP
+    local rowsSpan = visibleRows * ROW_HEIGHT + (visibleRows - 1) * ROW_GAP
+    local windowHeight = rowsTop + rowsSpan + PADDING
+    local windowWidth = PADDING * 2 + contentWidth + actionWidth + SCROLLBAR_GAP + SCROLLBAR_WIDTH
+
+    -- Top-level window so it can be registered with SCENE_MANAGER (mouse mode + ESC handling)
+    local control = WINDOW_MANAGER:CreateTopLevelWindow("MapRadarReportList" .. id)
+    control:SetDimensions(windowWidth, windowHeight)
+    control:SetMouseEnabled(true)
+    control:SetMovable(true)
+    control:SetClampedToScreen(true)
+    control:SetHidden(true)
+
+    local bg = CreateControlFromVirtual("$(parent)BG", control, "ZO_DefaultBackdrop")
+    bg:SetAnchorFill(control)
+
+    control.columns = columns
+    control.visibleRows = visibleRows
+    control.offset = 0
+    control.data = {}       -- rows in display order
+    control.sourceData = {} -- rows in the order given to SetData
+    control.sortColumn = nil
+    control.sortAscending = true
+
+    -- Title
+    local titleLabel = CreateLabel("$(parent)Title", control, title)
+    titleLabel:SetHeight(TITLE_HEIGHT)
+    titleLabel:SetAnchor(TOPLEFT, control, TOPLEFT, PADDING, PADDING)
+    control.titleLabel = titleLabel
+
+    control.SetTitle = function(self, text)
+        self.titleLabel:SetText(text)
+    end
+
+    -- Builds a horizontal row of fixed-width cell labels
+    local function createCells(name, anchorTo, anchorOffsetY)
+        local cells = {}
+        local x = PADDING
+        for i, col in ipairs(columns) do
+            local cell = CreateLabel(name .. "Cell" .. i, control)
+            cell:SetDimensions(col.width, ROW_HEIGHT)
+            cell:SetAnchor(TOPLEFT, anchorTo, BOTTOMLEFT, x - PADDING, anchorOffsetY or 0)
+            cells[i] = cell
+            x = x + col.width
+        end
+        return cells
+    end
+
+    -- Header
+    local headerCells = createCells("$(parent)Header", titleLabel, HEADER_GAP)
+    for i, col in ipairs(columns) do
+        headerCells[i]:SetText(col.title)
+        headerCells[i]:SetColor(1, 0.85, 0.4, 1)
+
+        if col.sortValue then
+            headerCells[i]:SetMouseEnabled(true)
+            headerCells[i]:SetHandler(
+                "OnMouseUp",
+                function(self, button, upInside)
+                    if upInside and button == MOUSE_BUTTON_INDEX_LEFT then
+                        control:SortBy(i)
+                    end
+                end
+            )
+        end
+    end
+
+    -- Shows the sort direction arrow on the sorted column's header
+    control.UpdateHeader = function(self)
+        for i, col in ipairs(self.columns) do
+            local text = col.title
+            if self.sortColumn == i then
+                text = text .. " " .. (self.sortAscending and SORT_ICON_UP or SORT_ICON_DOWN)
+            end
+            headerCells[i]:SetText(text)
+        end
+    end
+
+    -- Data rows
+    control.rows = {}
+    control.rowButtons = {}
+    local anchorTo = headerCells[1]
+    for r = 1, visibleRows do
+        control.rows[r] = createCells("$(parent)Row" .. r, anchorTo, ROW_GAP)
+        anchorTo = control.rows[r][1]
+
+        if rowAction then
+            local btn = CreateControlFromVirtual("$(parent)Row" .. r .. "Action", control, "ZO_DefaultButton")
+            btn:SetDimensions(rowAction.width, ROW_HEIGHT)
+            btn:SetAnchor(TOPLEFT, control.rows[r][#columns], TOPRIGHT, ACTION_GAP, 0)
+            btn:SetText(rowAction.label or "X")
+            btn:SetHidden(true)
+            control.rowButtons[r] = btn
+        end
+    end
+
+    -- Scrollbar (track + draggable-looking thumb) pinned to the right edge, spanning the rows
+    local scrollTrack = CreateControl("MapRadarReportList" .. id .. "ScrollTrack", control, CT_TEXTURE)
+    scrollTrack:SetColor(0, 0, 0, 0.4)
+    scrollTrack:SetDimensions(SCROLLBAR_WIDTH, rowsSpan)
+    scrollTrack:SetAnchor(TOPRIGHT, control, TOPRIGHT, -PADDING, rowsTop)
+    control.scrollTrack = scrollTrack
+
+    local scrollThumb = CreateControl("MapRadarReportList" .. id .. "ScrollThumb", control, CT_TEXTURE)
+    scrollThumb:SetColor(0.85, 0.85, 0.85, 0.85)
+    scrollThumb:SetWidth(SCROLLBAR_WIDTH)
+    scrollThumb:SetAnchor(TOPRIGHT, scrollTrack, TOPRIGHT, 0, 0)
+    control.scrollThumb = scrollThumb
+
+    control.UpdateScrollbar = function(self)
+        local total = #self.data
+        if total <= self.visibleRows then
+            self.scrollTrack:SetHidden(true)
+            self.scrollThumb:SetHidden(true)
+            return
+        end
+
+        self.scrollTrack:SetHidden(false)
+        self.scrollThumb:SetHidden(false)
+
+        local thumbHeight = math.max(20, rowsSpan * self.visibleRows / total)
+        local maxOffset = total - self.visibleRows
+        local frac = maxOffset > 0 and (self.offset / maxOffset) or 0
+
+        self.scrollThumb:SetHeight(thumbHeight)
+        self.scrollThumb:ClearAnchors()
+        self.scrollThumb:SetAnchor(TOPRIGHT, self.scrollTrack, TOPRIGHT, 0, (rowsSpan - thumbHeight) * frac)
+    end
+
+    control.Render = function(self)
+        local maxOffset = math.max(0, #self.data - self.visibleRows)
+        self.offset = zo_clamp(self.offset, 0, maxOffset)
+
+        for r = 1, self.visibleRows do
+            local rowCells = self.rows[r]
+            local item = self.data[self.offset + r]
+
+            for i = 1, #self.columns do
+                if item then
+                    local color = item.color or {1, 1, 1}
+                    rowCells[i]:SetText(item.values[i] or "")
+                    rowCells[i]:SetColor(color[1], color[2], color[3], 1)
+                else
+                    rowCells[i]:SetText("")
+                end
+            end
+
+            local btn = self.rowButtons[r]
+            if btn then
+                if item then
+                    btn:SetHidden(false)
+                    btn:SetHandler(
+                        "OnClicked",
+                        function()
+                            rowAction.onClick(item)
+                        end
+                    )
+                else
+                    btn:SetHidden(true)
+                    btn:SetHandler("OnClicked", nil)
+                end
+            end
+        end
+
+        self:UpdateScrollbar()
+    end
+
+    -- The chosen sort is kept, so refreshed data keeps the order picked in the header;
+    -- keepOffset also keeps the scroll position (live updates)
+    control.SetData = function(self, data, keepOffset)
+        self.sourceData = data or {}
+        if not keepOffset then
+            self.offset = 0
+        end
+        self:ApplySort()
+    end
+
+    control.ApplySort = function(self)
+        local col = self.columns[self.sortColumn]
+        self.data = col and sortRows(self.sourceData, col, self.sortAscending) or self.sourceData
+        self:UpdateHeader()
+        self:Render()
+    end
+
+    -- Clicking the sorted column again flips the direction; another column starts ascending
+    control.SortBy = function(self, index)
+        if self.sortColumn == index then
+            self.sortAscending = not self.sortAscending
+        else
+            self.sortColumn = index
+            self.sortAscending = true
+        end
+        self.offset = 0
+        self:ApplySort()
+    end
+
+    control.Clear = function(self)
+        self:SetData({})
+    end
+
+    control:SetHandler("OnMouseWheel", function(self, delta)
+        self.offset = self.offset - delta -- wheel up scrolls towards the top
+        self:Render()
+    end)
+
+    return control
+end
+
+-- ==================================================================================================
 -- namespace to export class to public
 MapRadarCommon = {
     -- simple constructor methods
@@ -413,7 +720,8 @@ MapRadarCommon = {
     LabelStack = LabelStack,
     DataForm = DataForm,
     Debouncer = Debouncer,
-    CounterList = CounterList
+    CounterList = CounterList,
+    ReportList = ReportList
  }
 
 -- Just event to load some test demo

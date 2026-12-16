@@ -294,7 +294,7 @@ end
 -- (the Companion downloads it after each upload), so the addon doesn't keep months of kill feed itself.
 local SERVER_FEED = { mtd = true, lastmonth = true, lifetime = true }
 local function serverFeed(period)
-    local s = PVPDataInsight_Shared
+    local s = PVPDataInsight_Companion.Shared
     local f = type(s) == "table" and type(s.feedTop) == "table" and s.feedTop or nil
     local ps = f and type(f.periods) == "table" and f.periods or nil
     -- an empty lifetime list means esopvp.com has nothing for your server (yet): keep using your own data

@@ -1,0 +1,26 @@
+## Title: Survival Mode
+## Author: Edricson
+## Version: 1.0.2
+## AddOnVersion: 3
+## APIVersion: 101051 101052
+## SavedVariables: SurvivalModeSavedVars
+## DependsOn: LibAddonMenu-2.0>=43 LibFoodDrinkBuff>=19
+## OptionalDependsOn: Frostfall LibZoneTemp
+## Description: Survival needs and diseases for ESO. Hunger, thirst and fatigue with temperature-accelerated decay, meals you have to prepare yourself, five diseases cured by brewed potions, and movable, resizable bars for it all.
+
+SurvivalMode_Data.lua
+SurvivalMode_Calculator.lua
+SurvivalMode_Food.lua
+SurvivalMode_InventorySort.lua
+SurvivalMode_Feedback.lua
+SurvivalMode_Rest.lua
+SurvivalMode_Penalties.lua
+SurvivalMode_Disease.lua
+SurvivalMode_Tooltips.lua
+SurvivalMode_Overlay.lua
+SurvivalMode_StatusBar.lua
+SurvivalMode_StatusIconsTransparency.lua
+SurvivalMode_StatusBars.lua
+SurvivalMode_Settings.lua
+SurvivalMode.lua
+bindings.xml

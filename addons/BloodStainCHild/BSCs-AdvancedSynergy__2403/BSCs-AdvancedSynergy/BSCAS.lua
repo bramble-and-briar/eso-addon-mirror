@@ -31,7 +31,8 @@ local function InitDialog()
             text = GetString(SI_SYNERGY_ALERT_UPDATE_INFO),
         },
         setup = function(dialog, data)
-			local iconControl = customControl:GetNamedChild("Skill"):SetHidden(true)
+			customControl:GetNamedChild("Skill"):SetHidden(true)
+			customControl:GetNamedChild("Text2"):SetHidden(true)
         end,
         buttons =
         {
@@ -102,8 +103,6 @@ local function SlashCommand(text)
 			BSCAS:PrintDebug(zo_strformat("Name[<<1>>] Icon[<<2>>]", k, v))
 		end
 		BSCAS:PrintDebug("-- Done Printing List")
-	elseif ftext == 'alkosh' then
-		BSCAS.ClalculateAlkosh()
 	--elseif ftext == 'test' then
 	--	BSCAS:PrintDebug(GetString(SI_SYNERGY_ABILITY_DESTRUCTIVE_OUTBREAK))
 	elseif ftext == 'dbbcheck' then
@@ -123,17 +122,17 @@ local function SlashCommand(text)
 		ClearMemory()
 	else
 		BSCAS:PrintDebug("Commands:")
-		BSCAS:PrintDebug("/BSCAS db [Enables all debug modes]")
-		BSCAS:PrintDebug("/BSCAS dbb [Enables debug Block mode]")
-		BSCAS:PrintDebug("/BSCAS dba [Enables debug Alkosh mode]")
-		BSCAS:PrintDebug("/BSCAS dbs [Enables debug Slayer mode]")
-		BSCAS:PrintDebug("/BSCAS dbt [Enables debug Tracking mode]")
-		BSCAS:PrintDebug("/BSCAS dbb_print [Print debug synergies list]")
-		BSCAS:PrintDebug("/BSCAS dbb_clear [clears debug synergies list]")
-		BSCAS:PrintDebug("/BSCAS mem [on/off show cleared memory]")
-		BSCAS:PrintDebug("/BSCAS memc [force to clear unused memory]")
-		BSCAS:PrintDebug("/BSCAS dbbcheck [checking names of synergies")
-		BSCAS:PrintDebug("/BSCAS remove [removes DebugChat TAB")
+		BSCAS:PrintDebug("/bscasd db [Enables all debug modes]")
+		BSCAS:PrintDebug("/bscasd dbb [Enables debug Block mode]")
+		BSCAS:PrintDebug("/bscasd dba [Enables debug Alkosh mode]")
+		BSCAS:PrintDebug("/bscasd dbs [Enables debug Slayer mode]")
+		BSCAS:PrintDebug("/bscasd dbt [Enables debug Tracking mode]")
+		BSCAS:PrintDebug("/bscasd dbb_print [Print debug synergies list]")
+		BSCAS:PrintDebug("/bscasd dbb_clear [clears debug synergies list]")
+		BSCAS:PrintDebug("/bscasd mem [on/off show cleared memory]")
+		BSCAS:PrintDebug("/bscasd memc [force to clear unused memory]")
+		BSCAS:PrintDebug("/bscasd dbbcheck [checking names of synergies")
+		BSCAS:PrintDebug("/bscasd remove [removes DebugChat TAB")
 	end
 end
 -- this need to be higer then "VERSION_ALERT"
@@ -164,7 +163,6 @@ local function OnPlayerActivated()
 	else
 		BSCAS.AlkoshDisable()
 		BSCAS:CallUpdateAfterCombatTT()
-		BSCAS:CallUpdateAfterCombatTG()
 	end		
 	if LibBSCWizardBridge and BSCAS.InitWW and BSCAS.SV.ADD_WW_PLUGIN then
 		BSCAS:registerClient() -- WizardsWardrobe "Plugin"
@@ -173,14 +171,11 @@ local function OnPlayerActivated()
 end
 
 local function OnCombatState(_, inCombat)	
-	--local pstatus = zo_strformat("<<1>>[<<2>><<3>><<4>>]", "|cb3b6b7", (inCombat and BSCAS.color_red or BSCAS.color_green), (inCombat and 'Combat' or 'No Combat'), "|cb3b6b7")
-	--CHAT_ROUTER:AddSystemMessage(zo_strformat("|cb3b6b7<<1>> <<2>>", "CombatStatus", pstatus))	
 	if inCombat then		
 		BSCAS.AlkoshEnable()
 	else
 		BSCAS.AlkoshDisable()
 		BSCAS:CallUpdateAfterCombatTT()
-		BSCAS:CallUpdateAfterCombatTG()
 	end
 	BSCAS.AlkoshBuffActive = false
 end
@@ -213,7 +208,7 @@ local function RestorePosition()
 	BSCASUIAlert:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, BSCAS.SV_acc.UIALERT_LEFT, BSCAS.SV_acc.UIALERT_TOP)
 	BSCASUIAlert:SetMovable(false)
 end
-function BSCAS.ResetUI()
+function BSCAS:ResetUI()
 	BSCASUIAlert:SetMovable(true)
 	BSCASUIAlert:ClearAnchors()
 	BSCASUIAlert:SetAnchor(BOTTOM, GuiRoot, CENTER, 0, -165)
@@ -243,6 +238,7 @@ function BSCAS.init(event, addonName)
 	RestorePosition()		-- Alert UI
 	InitDialog()			-- Dialog
 	BSCAS:InitPrority()
+	BSCAS:InitGroupBroadcastSharing()
 	BSCAS:InitMenu()
 	--
 	EVENT_MANAGER:RegisterForEvent(BSCAS.Name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)

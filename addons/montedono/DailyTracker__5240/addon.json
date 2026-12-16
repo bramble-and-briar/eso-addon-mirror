@@ -1,0 +1,40 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/montedono/DailyTracker__5240",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "montedono",
+  "canonical_id": "esoui:5240",
+  "category_id": "109",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5240",
+  "deleted": false,
+  "directories": [
+    "DailyTracker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5240/",
+  "fingerprint": "eb462e64a94c966fa9d5727fc8d43fd3949acda6914a9d6964435fa244772466",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5240",
+  "source_url": "https://www.esoui.com/downloads/info5240-DailyTracker.html",
+  "stats": {
+    "downloads": 3,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "DailyTracker",
+  "updated_at": 1797390557000,
+  "version": "1.0.0"
+}

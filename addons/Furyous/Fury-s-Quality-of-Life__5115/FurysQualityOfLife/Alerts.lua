@@ -74,7 +74,7 @@ local function TryAccept()
     if ZO_Dialogs_IsShowing("LFG_DECLINE_READY_CHECK_CONFIRMATION") then return end
     if IsUnitInCombat("player") then
         if not combatSaid then
-            QOL.Msg("Your queue is ready. Waiting until you are out of combat to accept it.")
+            QOL.Msg("Your queue is ready. Waiting until you are out of combat to accept it.", "queue", "imp")
             combatSaid = true
         end
         return
@@ -83,9 +83,9 @@ local function TryAccept()
     StopAccept()
     AcceptLFGReadyCheckNotification()
     if name == "" then
-        QOL.Msg("Accepted the ready check.")
+        QOL.Msg("Accepted the ready check.", "queue", "minor")
     else
-        QOL.Msg("Accepted the ready check for " .. name .. ".")
+        QOL.Msg("Accepted the ready check for " .. name .. ".", "queue", "minor")
     end
 end
 
@@ -95,7 +95,7 @@ local function OnReadyCheck()
     acceptAt = GetGameTimeMilliseconds() + delay * 1000
     combatSaid = false
     if delay > 0 then
-        QOL.Msg("Your queue is ready. Accepting it in " .. delay .. " seconds; decline it to stay out.")
+        QOL.Msg("Your queue is ready. Accepting it in " .. delay .. " seconds; decline it to stay out.", "queue", "imp")
     end
     EVENT_MANAGER:RegisterForUpdate(ACCEPT_EVENT, 250, TryAccept)
     TryAccept()

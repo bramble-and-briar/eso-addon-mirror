@@ -9,7 +9,7 @@
 -- observer wired in journal.lua re-renders on every transition.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

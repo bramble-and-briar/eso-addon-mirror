@@ -34,6 +34,7 @@ local ChatOutput = LUIE.ChatOutput
 local string_format = string.format
 local table_insert = table.insert
 local windowManager = GetWindowManager()
+local SOUNDS = SOUNDS
 
 --- @param ctx CAHookContext
 function ChatAnnouncements.Hooks.RegisterDisplayAnnouncements(ctx)
@@ -306,10 +307,16 @@ function ChatAnnouncements.Hooks.RegisterDisplayAnnouncements(ctx)
                     settings = highSeasSettings
                     debugDisable = true
                 else
-                    local dynamicEncounterSettings = ChatAnnouncements.ResolveDynamicEncounterDisplayAnnouncement(primaryText, secondaryText)
-                    if dynamicEncounterSettings then
-                        settings = dynamicEncounterSettings
+                    local nowhereVaultSettings = ChatAnnouncements.ResolveNowhereVaultDisplayAnnouncement(primaryText, secondaryText)
+                    if nowhereVaultSettings then
+                        settings = nowhereVaultSettings
                         debugDisable = true
+                    else
+                        local dynamicEncounterSettings = ChatAnnouncements.ResolveDynamicEncounterDisplayAnnouncement(primaryText, secondaryText)
+                        if dynamicEncounterSettings then
+                            settings = dynamicEncounterSettings
+                            debugDisable = true
+                        end
                     end
                 end
             end

@@ -31,7 +31,7 @@ local UPDATE   = ADK.name .. "_Radar"
 
 local win, panel, titleLbl, countLbl, dot, footRule, footText
 local rows = {}
-local visible, polling, testUntil = false, false, 0
+local visible, polling = false, false
 
 -- ── Build ────────────────────────────────────────────────────────────────────
 local function Caption(parent, text)
@@ -54,21 +54,18 @@ local function BuildRow(i)
     dmg:SetAnchor(TOPRIGHT, row, TOPRIGHT, -PAD, 5)
 
     local whipCap = Caption(row, "WHIP")
-    whipCap:SetAnchor(BOTTOMLEFT, row, BOTTOMLEFT, PAD, -9)
     local whip = Kit.Segments(row, T.WHIP_MAX, 10, 3, 2)
     whip:SetAnchor(LEFT, whipCap, RIGHT, 6, 0)
 
     local lashCap = Caption(row, "LASH")
-    lashCap:SetAnchor(LEFT, whip, RIGHT, 14, 0)
     local lash = Kit.Segments(row, T.LASH_MAX, 10, 3, 2)
     lash:SetAnchor(LEFT, lashCap, RIGHT, 6, 0)
 
     local wings = Kit.Label(row, 10, "bold", C.MUTED)
-    wings:SetAnchor(LEFT, lash, RIGHT, 14, 0)
 
     local share = Kit.Bar(row, WIDTH - 2 * PAD, 1, ADK.Theme().a1)
     share:SetAnchor(BOTTOMLEFT, row, BOTTOMLEFT, PAD, 0)
-    share.track:SetColor(ADK.RGB(C.RULE))
+    share.track:SetColor(ADK.RGB(C.RULE), 1)
 
     rows[i] = { ctrl = row, name = name, dmg = dmg, whip = whip, whipCap = whipCap,
                 lash = lash, lashCap = lashCap, wings = wings, share = share, shownName = nil }
@@ -89,7 +86,26 @@ end
 local function Stack(segs, cap, n, max, color)
     local full = n >= max
     segs:Set(n, full and C.DANGER or color)
-    cap:SetColor(ADK.RGB(full and C.DANGER or C.FAINT))
+    cap:SetColor(ADK.RGB(full and C.DANGER or C.FAINT), 1)
+end
+
+-- Only meters with something in them are shown, packed to the left.
+local function LayoutMeters(row, whip, lash)
+    local key = (whip and 1 or 0) + (lash and 2 or 0)
+    if row.meters == key then return end
+    row.meters = key
+    row.whip:SetHidden(not whip); row.whipCap:SetHidden(not whip)
+    row.lash:SetHidden(not lash); row.lashCap:SetHidden(not lash)
+    local prev
+    local function Place(first, last)
+        first:ClearAnchors()
+        if prev then first:SetAnchor(LEFT, prev, RIGHT, 14, 0)
+        else first:SetAnchor(BOTTOMLEFT, row.ctrl, BOTTOMLEFT, PAD, -9) end
+        prev = last
+    end
+    if whip then Place(row.whipCap, row.whip) end
+    if lash then Place(row.lashCap, row.lash) end
+    Place(row.wings, row.wings)
 end
 
 local function UpdateRow(row, e, maxDamage, now)
@@ -106,9 +122,12 @@ local function UpdateRow(row, e, maxDamage, now)
     Stack(row.whip, row.whipCap, e.whip, T.WHIP_MAX, th.a1)
     Stack(row.lash, row.lashCap, e.lash, T.LASH_MAX, th.a1)
 
+    LayoutMeters(row, e.whip > 0, e.lash > 0)
+
+    local wings = T.WingsShown(e)
     local staggered = e.wingsAt > 0 and now - e.wingsAt < T.WING_STAGGER_MS
-    row.wings:SetText(e.wings > 0 and ("WINGS " .. e.wings) or "")
-    row.wings:SetColor(ADK.RGB(staggered and C.WARN or C.MUTED))
+    row.wings:SetText(wings > 0 and ("WINGS " .. wings) or "")
+    row.wings:SetColor(ADK.RGB(staggered and C.WARN or C.MUTED), 1)
 end
 
 local function HideRow(row)
@@ -154,10 +173,11 @@ local function Refresh()
 
     local n = #list
     countLbl:SetText(n > 0 and tostring(n) or "")
-    dot:SetColor(ADK.RGB(ADK.Feed.IsLive() and C.GOOD or C.FAINT))
+    dot:SetColor(ADK.RGB(ADK.Feed.IsLive() and C.GOOD or C.FAINT), 1)
     Footer()
 
-    local show = n > 0 or ADK.Get("radarAlwaysShow") or ADK.Get("unlocked") or now < testUntil
+    local show = Kit.IsEnabled("main")
+        and (n > 0 or ADK.Get("radarAlwaysShow") or ADK.Get("unlocked") or now < T.testUntil)
     SetVisible(show)
     if not show and polling then
         polling = false
@@ -166,7 +186,7 @@ local function Refresh()
 end
 
 function M.MarkDirty()
-    if panel and not polling then
+    if panel and not polling and Kit.IsEnabled("main") then
         polling = true
         EVENT_MANAGER:RegisterForUpdate(UPDATE, 200, ADK.Guard("Radar", Refresh))
     end
@@ -182,7 +202,6 @@ end
 
 function M.Test()
     T.InjectTestData()
-    testUntil = ADK.Now() + 15000
     M.Refresh()
 end
 

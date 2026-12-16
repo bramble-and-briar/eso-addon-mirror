@@ -440,7 +440,7 @@ function UP.Plague.BuildReport(p, nowMs)
             parts[#parts + 1] = "None of your friends were killed in the " .. dmg
         end
     else
-        parts[#parts + 1] = "No explosion damage reached this client."
+        parts[#parts + 1] = "Explosion damage was not detected."
     end
 
     local text = table.concat(parts, " ")

@@ -171,7 +171,7 @@ local function Make()
     moveBox:SetAnchor(TOPLEFT, win, TOPLEFT, -4, -4)
     moveBox:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, 4, 4)
     hud = QOL.Theme.Hud(PREFIX, moveBox)
-    QOL.Theme.Tip(win, "Fury's Quality of Life: stack tracker. Turn \"Move the stack tracker\" off in the settings when it is where you want it.")
+    QOL.Theme.Tip(win, "Fury's Quality of Life: stack tracker. Move them all with \"Move my windows\" at the top of the Quality of Life settings.")
     -- only on the game screen, never in menus
     local fragment = ZO_HUDFadeSceneFragment:New(win)
     HUD_SCENE:AddFragment(fragment)

@@ -7,7 +7,7 @@
 -- produce (key, value) pairs for a specific dimension or metric.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

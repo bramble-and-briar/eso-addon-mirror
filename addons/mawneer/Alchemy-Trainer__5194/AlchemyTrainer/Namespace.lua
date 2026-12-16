@@ -8,6 +8,7 @@ AlchemyTrainer = {
     stationName = "alchemy",
     craftingType = CRAFTING_TYPE_ALCHEMY,
     craftFunctionName = "CraftAlchemyItem",
+    stationScene = "alchemy",
     savedVariables = "AlchemyTrainer_SV",
 }
 TrainerCore_Target = AlchemyTrainer

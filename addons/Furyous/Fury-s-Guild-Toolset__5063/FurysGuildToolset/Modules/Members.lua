@@ -182,7 +182,7 @@ function Members:OnPlayerActivated()
         zo_callLater(function()
             local n = #self:GetInactive()
             if n > 0 then
-                U.Alert(zo_strformat("<<1>> <<1[member has/members have]>> been offline longer than your limit. /gt inactive", n))
+                U.Alert(zo_strformat("<<1>> <<1[member has/members have]>> been offline longer than your limit. /fgt inactive", n))
             end
         end, 5000)
     end
@@ -257,12 +257,15 @@ function Members:DescribeOnline(member)
     return FormatDay(member.lastOnline) .. " (" .. U.FormatDuration(member.offlineSecs) .. " ago)"
 end
 
+-- 2026.12.11.09: the Guild drop-down takes several ticks. This is the one guild picked, or nil
+-- for All guilds and for several (the list then has its Guild column); GuildShown answers for
+-- each guild.
 function Members:GetGuildFilter()
-    local wanted = self.sv.filter.guildId
-    for _, guildId in ipairs(U.GetGuildIds()) do
-        if guildId == wanted then return guildId end
-    end
-    return nil
+    return GT.Report.OneGuild(self.sv.filter.guildId)
+end
+
+function Members:GuildShown(guildId)
+    return GT.Report.GuildShown(self.sv.filter.guildId, guildId)
 end
 
 -- Sorting and rank filter, shared by the Members and Inactive tabs.
@@ -314,8 +317,17 @@ function Members:SortList(list, filter, multiGuild)
     end)
 end
 
+-- 2026.12.11.09: filter.rank is "" (all), one rank name, or several: { [name] = true }.
 function Members:RankMatches(filter, m)
-    return (filter.rank or "") == "" or zo_strlower(m.rankName or "") == zo_strlower(filter.rank)
+    local rank = filter.rank
+    local mine = zo_strlower(m.rankName or "")
+    if type(rank) == "table" then
+        for name in pairs(rank) do
+            if zo_strlower(name) == mine then return true end
+        end
+        return next(rank) == nil
+    end
+    return (rank or "") == "" or mine == zo_strlower(rank)
 end
 
 -- Rank names across the guilds shown, highest rank first, for the rank filter menu.
@@ -338,26 +350,32 @@ function Members:GetRankNames(guildId)
     return names
 end
 
--- Footer buttons for the rank filter and the "group by rank" toggle.
+function Members:RankChoices(guildId)
+    local choices = { { id = "", label = "All ranks" } }
+    for _, name in ipairs(self:GetRankNames(guildId)) do choices[#choices + 1] = { id = name, label = name } end
+    return choices
+end
+
+-- Footer drop-downs for the rank filter and grouping by rank.
+-- 2026.12.11.08 (Albert: drop-downs instead of clicking through): Group is a drop-down now.
+local GROUP_CHOICES = { { id = false, label = "None" }, { id = true, label = "Rank" } }
 function Members:GetRankFooter(filter, guildId)
     return {
-        { label = "Rank: " .. ((filter.rank or "") == "" and "All" or filter.rank), tip = "Show only one rank.", fn = function(button)
-            ClearMenu()
-            local function Add(label, value)
-                AddCustomMenuItem(GT.Report.Pick(label, value == (filter.rank or "")), function()
-                    filter.rank = value
-                    GT.Report:Refresh()
-                end)
-            end
-            Add("All ranks", "")
-            for _, name in ipairs(self:GetRankNames(guildId)) do Add(name, name) end
-            ShowMenu(button)
-        end },
-        { label = filter.groupRank and "Grouped by rank" or "Not grouped", tip = "Click to switch between grouping by rank (sorted within each rank) and one list.", fn = function()
-            filter.groupRank = not filter.groupRank
-            GT.Report:Refresh()
-        end },
+        GT.Report.ChoiceButton("Rank: ", self:RankChoices(guildId), filter.rank or "",
+            "Show only some ranks. Ranks are listed in the guild's own order.",
+            function(value) filter.rank = value end, true),
+        GT.Report.ChoiceButton("Group: ", GROUP_CHOICES, filter.groupRank == true,
+            "Rank keeps each rank together (sorted within each rank). None shows one list.",
+            function(id) filter.groupRank = id end),
     }
+end
+
+-- 2026.12.11.08: Show replaces the Online only button. Saved as filter.show; before that,
+-- hideOffline = true meant Online.
+local SHOW_CHOICES = { { id = "all", label = "Everyone" }, { id = "offline", label = "Offline" }, { id = "online", label = "Online" } }
+function Members:ShowFilter()
+    local f = self.sv.filter
+    return f.show or (f.hideOffline and "online" or "all")
 end
 
 -- Header click: sort by that column, click again to reverse. Durations start longest first.
@@ -370,9 +388,10 @@ function Members:OnSortClicked(filter, key)
     end
 end
 
--- Rank filter, Online only toggle and the search box.
+-- Rank filter, Show (everyone, online, offline) and the search box.
 function Members:MemberMatches(m, search)
-    return self:RankMatches(self.sv.filter, m) and (m.online or not self.sv.filter.hideOffline) and (search == "" or zo_strlower(m.name):find(search, 1, true)
+    local show = self:ShowFilter()
+    return self:RankMatches(self.sv.filter, m) and (show == "all" or (show == "online") == (m.online == true)) and (search == "" or zo_strlower(m.name):find(search, 1, true)
         or zo_strlower(m.note or ""):find(search, 1, true) or zo_strlower(m.rankName or ""):find(search, 1, true)
         or zo_strlower(m.zone or ""):find(search, 1, true) or zo_strlower(m.character or ""):find(search, 1, true)
         or zo_strlower(self:ClassName(m)):find(search, 1, true))
@@ -392,7 +411,7 @@ function Members:BuildVisibleMembers(searchText)
     local list, total = {}, 0
     local search = zo_strlower(searchText or "")
     for _, id in ipairs(U.GetGuildIds()) do
-        if not guildId or id == guildId then
+        if self:GuildShown(id) then
             for _, m in ipairs(self:GetRoster(id)) do
                 total = total + 1
                 if self:MemberMatches(m, search) then
@@ -409,11 +428,10 @@ end
 
 -- Tab title: "Members (40)", or "Members (12/40)" while a filter or search hides some.
 function Members:GetMembersTitle(searchText)
-    local guildId = self:GetGuildFilter()
     local shown, total = 0, 0
     local search = zo_strlower(searchText or "")
     for _, id in ipairs(U.GetGuildIds()) do
-        if not guildId or id == guildId then
+        if self:GuildShown(id) then
             for _, m in ipairs(self:GetRoster(id)) do
                 total = total + 1
                 if self:MemberMatches(m, search) then shown = shown + 1 end
@@ -548,10 +566,13 @@ function Members:GetMemberRow(m)
         "Note: " .. (m.note ~= "" and m.note or "(none)"),
     }, "\n")
     -- Offline members are drawn a bit faded so the ones online now stand out.
-    local row = { cells = cells, tooltip = tooltip, faded = not m.online }
+    local row = { cells = cells, tooltip = tooltip, faded = not m.online,
+        key = m.name .. "|" .. m.guildId, sel = { name = m.name, guildId = m.guildId } }   -- 2026.12.11.09: Ctrl-click / Shift-click
     -- 2026.12.07.02 (Albert): your own row gets the items that work on yourself (Copy, Bank report).
     if m.name == GetDisplayName() then
-        return GT.Report.AddMenu(row, GT.Report.ContactItems(m.name, { guildId = m.guildId }))
+        local items = GT.Report.ContactItems(m.name, { guildId = m.guildId })
+        items[#items + 1] = self:NoteItem(m)   -- 2026.12.15.01: your own note too (nil = left out)
+        return GT.Report.AddMenu(row, items)
     end
     return GT.Report.AddMenu(row, self:MemberItems(m, false))
 end
@@ -685,6 +706,71 @@ function Members:Dismiss(m)
     GT.Report:RefreshIfShown()
 end
 
+-- 2026.12.14.07 (Albert): invite to group, the way the game's own guild roster does it
+-- (TryGroupInviteByName with the character they're on). Online members only, not you, not
+-- someone already in your group, and only while the game lets you change your group.
+local function InGroup(name)
+    local wanted = zo_strlower(name)
+    for i = 1, GetGroupSize() do
+        if zo_strlower(GetUnitDisplayName(GetGroupUnitTagByIndex(i))) == wanted then return true end
+    end
+    return false
+end
+
+local function CanGroupInvite(guildId, name)
+    if name == GetDisplayName() or not IsGroupModificationAvailable() or InGroup(name) then return false end
+    local index = GetGuildMemberIndexFromDisplayName(guildId, name)
+    if not index then return false end
+    local _, _, _, status = GetGuildMemberInfo(guildId, index)
+    local hasCharacter = GetGuildMemberCharacterInfo(guildId, index)
+    return status ~= PLAYER_STATUS_OFFLINE and hasCharacter
+end
+
+local function GroupInvite(guildId, name)
+    if not CanGroupInvite(guildId, name) then return false end
+    local _, character = GetGuildMemberCharacterInfo(guildId, GetGuildMemberIndexFromDisplayName(guildId, name))
+    TryGroupInviteByName(character, false, true)
+    return true
+end
+
+-- 2026.12.15.01 (Albert): the rest of the game roster's right-click items. Edit note opens the
+-- game's own Edit Note box (same guild note the roster shows); Promote/Demote go one rank
+-- through the usual Set rank confirm; Tales of Tribute and Add friend work like the roster's.
+local function EditNote(guildId, name)
+    local index = GetGuildMemberIndexFromDisplayName(guildId, name)
+    if not index then U.Print("%s is no longer in %s.", name, U.GuildName(guildId)) return end
+    local _, note = GetGuildMemberInfo(guildId, index)
+    ZO_Dialogs_ShowDialog("EDIT_NOTE", { displayName = name, note = note or "", changedCallback = function(displayName, newNote)
+        local i = GetGuildMemberIndexFromDisplayName(guildId, displayName)   -- again: the roster can change while the box is open
+        if not i then U.Print("%s is no longer in %s. Nothing was written.", displayName, U.GuildName(guildId)) return end
+        SetGuildMemberNote(guildId, i, newNote)
+        zo_callLater(function() GT.Report:RefreshIfShown() end, 1000)
+    end })
+end
+
+function Members:NoteItem(m)
+    if not U.HasPermission(m.guildId, GUILD_PERMISSION_NOTE_EDIT) then return nil end
+    return { label = "Edit note", tip = "Opens the game's Edit Note box for " .. m.name .. "'s guild note in " .. U.GuildName(m.guildId) .. ".",
+        fn = function() EditNote(m.guildId, m.name) end }
+end
+
+-- Promote / Demote one rank, only where your rank allows it (like the game's roster).
+local function StepItems(m, done)
+    local items = {}
+    local cur = U.GetMemberRank(m.guildId, m.name)
+    local mine = U.GetMemberRank(m.guildId, GetDisplayName())
+    if not cur or not mine or cur <= mine then return items end
+    if cur - 1 > mine and U.HasPermission(m.guildId, GUILD_PERMISSION_PROMOTE) then
+        items[#items + 1] = { label = "Promote (asks first)", tip = "Up one rank, to " .. GetFinalGuildRankName(m.guildId, cur - 1) .. ".",
+            fn = function() A.SetRank(m.guildId, m.name, cur - 1, done) end }
+    end
+    if cur < GetNumGuildRanks(m.guildId) and U.HasPermission(m.guildId, GUILD_PERMISSION_DEMOTE) then
+        items[#items + 1] = { label = "Demote (asks first)", tip = "Down one rank, to " .. GetFinalGuildRankName(m.guildId, cur + 1) .. ".",
+            fn = function() A.SetRank(m.guildId, m.name, cur + 1, done) end }
+    end
+    return items
+end
+
 -- Menu items shared by the Members and Inactive rows. Every change still asks for confirmation.
 -- inactive: Inactive tab (they're offline, so no whisper; Kick counts as a kick for inactivity
 -- and can send the "welcome back" mail).
@@ -704,12 +790,35 @@ function Members:MemberItems(m, inactive)
         Add(GT.Report.HouseItem(m.name))
     else
         for _, item in ipairs(GT.Report.ContactItems(m.name, { noRemove = true, guildId = m.guildId })) do Add(item) end
+        if m.online and m.name ~= GetDisplayName() and IsGroupModificationAvailable() and not InGroup(m.name) then   -- full check at the click
+            Add({ label = "Invite to group", tip = "Sends " .. m.name .. " a group invite, like the game's guild roster.",
+                fn = function() GroupInvite(m.guildId, m.name) end })
+        end
+        if m.online and not ZO_IsTributeLocked() then
+            Add({ label = "Invite to Tales of Tribute", tip = "Sends " .. m.name .. " a Tales of Tribute invite, like the game's guild roster.",
+                fn = function() InviteToTributeByDisplayName(m.name) end })
+        end
+        if not IsFriend(m.name) then
+            Add({ label = "Add friend", tip = "Opens the game's friend request box for " .. m.name .. ".",
+                fn = function() ZO_Dialogs_ShowDialog("REQUEST_FRIEND", { name = m.name }) end })
+        end
         Add({ label = "Whisper the contact text", fn = function() A.Warn(m.name, subject, text, "whisper") end })
         Add({ label = "Mail the contact text", fn = function() A.Warn(m.name, subject, text, "mail") end })
+        -- 2026.12.11.12 (Albert): the join welcome again, for when Enter was missed. Only for
+        -- guilds with welcomes turned on (Guild Toolset - Recruiting settings > New members).
+        local welcome = GT.Recruit:WelcomeFor(m.guildId)
+        if welcome and zo_strtrim(welcome.text or "") ~= "" then
+            Add({ label = "Say welcome in guild chat", tip = "Puts this guild's welcome for " .. m.name .. " in the "
+                .. U.GuildName(m.guildId) .. " chat box. Press Enter to post it.",
+                fn = function() GT.Recruit:WelcomeInChat(m.guildId, m.name, true) end })
+        end
         if #GT.Raffle:GiftRaffles() > 0 then
             Add({ label = "Give raffle tickets", submenu = function() return GT.Raffle:GiftEntries(m.name) end })
         end
     end
+    local note = self:NoteItem(m)
+    if note then Add(note) end
+    for _, item in ipairs(StepItems(m, done)) do Add(item) end
     Add({ label = "Set rank", submenu = function() return A.RankEntries(m.guildId, m.name, done) end })
     Add({ label = "Kick (asks first)", divider = true, fn = function()
         A.Kick(m.guildId, m.name, false, nil, done, inactive and { days = math.floor(m.offlineSecs / DAY), limitDays = m.limitDays } or nil)
@@ -758,6 +867,122 @@ function Members:MembersTabRows(tab)
     return rows
 end
 
+-- 2026.12.11.09: what the "N selected" button offers on the Members tab. list = { { name =,
+-- guildId = }, ... }. Rank and kick work on one guild at a time, ask first with the names, and
+-- then go one member at a time (GT.Report:RunBulk).
+function Members:BulkItems(list)
+    local items = { GT.Report.CopyNamesItem(list) }
+    -- 2026.12.14.07: group invites work across guilds (one per person, 1.5 s apart).
+    local invite = {}
+    for _, entry in ipairs(list) do
+        if CanGroupInvite(entry.guildId, entry.name) then invite[#invite + 1] = entry end
+    end
+    if #invite > 0 then
+        items[#items + 1] = { label = string.format("Invite %d to group", #invite),
+            tip = "Sends a group invite to each picked member who is online and not in your group yet.",
+            fn = function()
+                GT.Report:RunBulk(GT.Report:GetTab("members"), "Group invites", invite, function(entry)
+                    return GroupInvite(entry.guildId, entry.name)
+                end)
+            end }
+    end
+    local guildId = list[1] and list[1].guildId
+    for _, entry in ipairs(list) do
+        if entry.guildId ~= guildId then guildId = nil break end
+    end
+    if not guildId then
+        items[#items + 1] = { label = "Set rank and Kick: pick rows from one guild", fn = function()
+            U.Print("Set rank and Kick work on one guild at a time. Pick one guild with the Guild drop-down, then pick the rows.")
+        end }
+        return items
+    end
+    local mine = U.GetMemberRank(guildId, GetDisplayName())
+    if not mine then return items end
+    if U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE) or U.HasPermission(guildId, GUILD_PERMISSION_DEMOTE) then
+        items[#items + 1] = { label = string.format("Set rank of %d", #list), submenu = function()
+            local entries = {}
+            for rankIndex = mine + 1, GetNumGuildRanks(guildId) do
+                local index = rankIndex
+                entries[#entries + 1] = { label = GetFinalGuildRankName(guildId, index) .. " (asks first)",
+                    callback = function() self:BulkSetRank(guildId, list, index) end }
+            end
+            if #entries == 0 then entries[1] = { label = "No rank below yours", callback = function() end, disabled = true } end
+            return entries
+        end }
+    end
+    if U.HasPermission(guildId, GUILD_PERMISSION_REMOVE) then
+        items[#items + 1] = { divider = true, label = string.format("Kick %d from %s (asks first)", #list, U.GuildName(guildId)),
+            fn = function() self:BulkKick(guildId, list) end }
+    end
+    return items
+end
+
+-- The picked members you can act on: still members, below your rank, not yourself.
+local function BulkTargets(guildId, list, keep)
+    local mine = U.GetMemberRank(guildId, GetDisplayName())
+    local targets = {}
+    for _, entry in ipairs(list) do
+        local theirs = U.GetMemberRank(guildId, entry.name)
+        if mine and theirs and theirs > mine and entry.name ~= GetDisplayName() and (not keep or keep(theirs)) then
+            targets[#targets + 1] = entry
+        end
+    end
+    return targets
+end
+
+function Members:BulkSetRank(guildId, list, rankIndex)
+    local canUp = U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE)
+    local canDown = U.HasPermission(guildId, GUILD_PERMISSION_DEMOTE)
+    local function Allowed(theirs)
+        if theirs == rankIndex then return false end
+        if rankIndex < theirs then return canUp end
+        return canDown
+    end
+    local targets = BulkTargets(guildId, list, Allowed)
+    local rankName = GetFinalGuildRankName(guildId, rankIndex)
+    if #targets == 0 then
+        U.Print("Nobody you picked can be set to %s: they are already that rank, at or above your rank, or your rank can't promote or demote.", rankName)
+        return
+    end
+    local skipped = #list - #targets
+    GT.Theme.Confirm("Set guild rank",
+        string.format("Set %d %s in %s to %s?\n\n%s%s\n\nThey are done one at a time, about %d seconds in all.", #targets,
+            #targets == 1 and "member" or "members", U.GuildName(guildId), rankName, GT.Report.NameList(targets),
+            skipped > 0 and string.format("\n\n%d left out (already that rank, at or above your rank, or not allowed).", skipped) or "",
+            math.ceil(#targets * GT.Report.BULK_GAP_MS / 1000)),
+        "Set rank", function()
+            GT.Report:RunBulk(GT.Report:GetTab("members"), "Set rank to " .. rankName, targets, function(entry)
+                local theirs = U.GetMemberRank(guildId, entry.name)
+                if not theirs or not Allowed(theirs) then return false end
+                GuildSetRank(guildId, entry.name, rankIndex)
+                return true
+            end)
+        end)
+end
+
+function Members:BulkKick(guildId, list)
+    local targets = BulkTargets(guildId, list)
+    if #targets == 0 then
+        U.Print("Nobody you picked can be kicked: they are at or above your rank, or no longer in %s.", U.GuildName(guildId))
+        return
+    end
+    local skipped = #list - #targets
+    GT.Theme.Confirm("Kick from " .. U.GuildName(guildId),
+        string.format("Kick %d %s from %s?\n\n%s%s\n\nNo mail is sent and nobody is blacklisted: use a row's own menu for that. They are removed one at a time, about %d seconds in all.",
+            #targets, #targets == 1 and "member" or "members", U.GuildName(guildId), GT.Report.NameList(targets),
+            skipped > 0 and string.format("\n\n%d left out (at or above your rank).", skipped) or "",
+            math.ceil(#targets * GT.Report.BULK_GAP_MS / 1000)),
+        "Kick " .. #targets, function()
+            GT.Report:RunBulk(GT.Report:GetTab("members"), "Kick from " .. U.GuildName(guildId), targets, function(entry)
+                local theirs = U.GetMemberRank(guildId, entry.name)
+                local mine = U.GetMemberRank(guildId, GetDisplayName())
+                if not theirs or not mine or theirs <= mine then return false end
+                GuildRemove(guildId, entry.name)
+                return true
+            end)
+        end, nil, "danger")
+end
+
 function Members:MembersTabExportLines(tab)
     local lines = { "Guild\tMember\tRank\tStatus\tCharacter\tAlliance\tClass\tLevel\tChampion Points\tLocation\tIn guild since\tDays in guild\tAt rank since\tDays at rank\tLast promoted\tLast online\tDays offline\tNote" }
     local now = GetTimeStamp()
@@ -797,9 +1022,8 @@ function Members:InactiveTabExportLines()
 end
 
 function Members:MembersTabSummary(membersTab)
-    local guildId = self:GetGuildFilter()
     return string.format("%s: %d members. Click a column header to sort. Join and rank dates come from roster history; hover a row for the character, dates and full note.",
-        guildId and U.GuildName(guildId) or "All guilds", #self:GetVisibleMembers(membersTab.searchText))
+        GT.Report.GuildsText(self.sv.filter.guildId), #self:GetVisibleMembers(membersTab.searchText))
 end
 
 function Members:InactiveTabSummary()
@@ -826,7 +1050,9 @@ function Members:RegisterTabs()
         title = function() return self:GetMembersTitle(membersTab.searchText) end,
         tip = "Everyone in your guilds: status, alliance, rank, location, class, level, time in guild, time at rank, last online and note. Hover a row for their character and last promotion.",
         searchable = true,
-        emptyText = "No members match. Clear the search, the rank filter or Online only.",
+        selectable = true,   -- 2026.12.11.09: Ctrl-click / Shift-click picks several members
+        GetBulkItems = function(list) return self:BulkItems(list) end,
+        emptyText = "No members match. Clear the search, or set Show and Rank back to Everyone and All.",
         columns = function() return self:GetColumns() end,
         sortKey = function() return self.sv.filter.sort, self.sv.filter.desc end,
         OnSort = function(key) self:OnSortClicked(self.sv.filter, key) end,
@@ -836,25 +1062,13 @@ function Members:RegisterTabs()
         footer = function()
             local guildId = self:GetGuildFilter()
             local footer = {
-                { label = "Guild: " .. (guildId and U.GuildName(guildId) or "All guilds"), tip = "Pick which guild to show.", fn = function(button)
-                    ClearMenu()
-                    local function Add(label, id)
-                        AddCustomMenuItem(GT.Report.Pick(label, id == (guildId or 0)), function()
-                            self.sv.filter.guildId = id
-                            GT.Report:Refresh()
-                        end)
-                    end
-                    Add("All guilds", 0)
-                    for _, id in ipairs(U.GetGuildIds()) do Add(U.GuildName(id), id) end
-                    ShowMenu(button)
-                end },
+                GT.Report.ChoiceButton("Show: ", SHOW_CHOICES, self:ShowFilter(),
+                    "Everyone, or only members who are online now, or only those who are offline.",
+                    function(id) self.sv.filter.show = id end),
             }
             for _, b in ipairs(self:GetRankFooter(self.sv.filter, guildId)) do footer[#footer + 1] = b end
-            footer[#footer + 1] = { label = self.sv.filter.hideOffline and "Online only" or "Online + offline",
-                tip = "Click to switch between everyone and only members who are online now.", fn = function()
-                self.sv.filter.hideOffline = not self.sv.filter.hideOffline
-                GT.Report:Refresh()
-            end }
+            footer[#footer + 1] = GT.Report.GuildChoiceButton(self.sv.filter.guildId, "Pick which guilds to show.",
+                function(value) self.sv.filter.guildId = value end, true)
             -- 1.34.0: waiting anniversary congratulations (Modules/Milestones.lua).
             local congrats = GT.Milestones:FooterButton()
             if congrats then table.insert(footer, 1, congrats) end
@@ -865,6 +1079,7 @@ function Members:RegisterTabs()
 
     GT.Report:RegisterTab({
         id = "inactive",
+        searchable = "rows",   -- 2026.12.11.08: search box on every list tab
             GetOffText = function() return GT:FeatureOffText(self:AnyInactiveOn(), "Inactivity alerts (on the Guild rules page)", true) end,
         tip = "Members who have been offline longer than the limit for their rank, and how many guild slots are open. Limits and ranks are on the Guild rules settings page (Guild Toolset settings > Guild rules > Open Guild rules settings).",
         title = function() return string.format("Inactive (%d)", #self:GetInactive()) end,
@@ -965,7 +1180,7 @@ function Members:BuildGuildSettings(controls, guildId)
           setFunc = function(v) g.kickSubject = v end, default = defaults.kickSubject, disabled = function() return not g.kickMail end },
         { type = "editbox", name = "Inactivity kick: message", isMultiline = true, getFunc = function() return g.kickText end,
           setFunc = function(v) g.kickText = v end, default = defaults.kickText, disabled = function() return not g.kickMail end },
-        { type = "checkbox", name = "Mail members you blacklist", tooltip = "Kick and blacklist, or Blacklist, mails them the reason you typed. Works from every tab (Members, Inactive, Bank, Hoppers, Watchlist).",
+        { type = "checkbox", name = "Mail members you blacklist", tooltip = "Kick and blacklist, or Blacklist, mails them the reason you typed. Works from every tab (Members, Inactive, Bank, Bad Guys).",
           getFunc = function() return g.blacklistMail end, setFunc = function(v) g.blacklistMail = v end, default = defaults.blacklistMail },
         { type = "description", text = "<<1>> = @name, <<2>> = guild, <<3>> = the reason." },
         { type = "editbox", name = "Blacklist: subject", getFunc = function() return g.blacklistSubject end,

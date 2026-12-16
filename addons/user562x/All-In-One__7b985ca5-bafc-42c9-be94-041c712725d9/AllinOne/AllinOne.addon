@@ -1,9 +1,9 @@
 ## Title: |cD65AD6All In One|r
 ## Author: user|cD65AD6562|r
-## Version: 20.7
+## Version: 23.4
 ## APIVersion: 101048 101049 101050 101051
 ## SavedVariables: AllinOne_SavedVars AllinOne_CharVars AllinOne_AutoConsume AllinOne_VerticalBuffsDebuffs
-## DependsOn: LibUser562>=33
+## DependsOn: LibUser562>=37
 ## OptionalDependsOn: LibRadialMenu AutoConsume VerticalBuffsDebuffs
 
 AllinOne.xml
@@ -12,18 +12,18 @@ HUD/Trackers.lua
 HUD/BuffsDebuffs/BuffsDebuffs.lua
 HUD/BuffsDebuffs/Display.lua
 HUD/BuffsDebuffs/Settings.lua
+Social/Loop/Loop.lua
+Social/Loop/Favorites.lua
+Social/Loop/Dropdown.lua
 Social/GuildLoop/GuildLoop.lua
-Social/GuildLoop/Favorites.lua
-Social/GuildLoop/Dropdown.lua
 Social/TitleLoop/TitleLoop.lua
-Social/TitleLoop/Favorites.lua
-Social/TitleLoop/Dropdown.lua
 Social/ChatTravel.lua
 Items/Loot.lua
 Antiquities/Antiquities.lua
 Antiquities/LeadReminder.lua
 Antiquities/AntiquarianEye.lua
 Antiquities/LeadList.lua
+Antiquities/LeadMarks.lua
 ActionBar/Config.lua
 ActionBar/Layout.lua
 ActionBar/Updates.lua
@@ -62,10 +62,10 @@ Group/GroupFinder/Settings.lua
 QualityOfLife/QualityOfLife.lua
 QualityOfLife/Confirmations.lua
 QualityOfLife/Mounts.lua
+QualityOfLife/Fishing.lua
 QualityOfLife/AutoClaim.lua
 QualityOfLife/LuaErrors.lua
 QualityOfLife/AutoConsume/AutoConsume.lua
-QualityOfLife/AutoConsume/BuffIcons.lua
 QualityOfLife/AutoConsume/Settings.lua
 QualityOfLife/AccountSettings.lua
 HUD/QuestTracker.lua
@@ -75,10 +75,19 @@ Items/MissingItems.lua
 Items/Knowledge.lua
 QualityOfLife/InstantConfirm.lua
 Items/Items.lua
+Games/Frame.lua
 Games/FlappyAlliance.lua
 Games/AllianceChase.lua
 Games/AllianceLeap.lua
 Games/AllianceStack.lua
 Games/AllianceRun.lua
+Games/Versus.lua
+Games/Board.lua
+Games/AllianceFour.lua
+Games/AllianceSiege.lua
+Games/AllianceCheckers.lua
+Games/AllianceThree.lua
+Games/AllianceCards.lua
 Games/Games.lua
+Commands/Commands.lua
 WhatsNew.lua

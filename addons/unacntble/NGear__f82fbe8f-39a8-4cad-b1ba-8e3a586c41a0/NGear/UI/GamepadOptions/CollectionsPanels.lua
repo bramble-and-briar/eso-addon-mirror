@@ -4,9 +4,8 @@ local GamepadOptions = NGear.GamepadOptions
 local PanelIds = GamepadOptions.PanelIds
 local ITEM_CATEGORY_TOOLTIP_KEY = "ui.navigation.item_category_toggle_tooltip"
 
-function GamepadOptions.BuildItemCategoriesOptionsData()
+local function BuildItemCategoriesOptionsFromList(categories)
     local options = {}
-    local categories = NGear.ItemLocator.BuildCategoryList({})
     for index = 1, #categories do
         local categoryKey = categories[index].key
         local categoryLabel = categories[index].label
@@ -24,7 +23,27 @@ function GamepadOptions.BuildItemCategoriesOptionsData()
     return options
 end
 
+function GamepadOptions.BuildItemCategoriesOptionsData()
+    return BuildItemCategoriesOptionsFromList(NGear.ItemLocator.BuildCategoryList({}))
+end
+
 function GamepadOptions.ShowItemCategoriesPanel()
+    if type(NGear.ItemLocator.StartCategoryListBuild) == "function" then
+        GamepadOptions.ReplacePanel(PanelIds.ITEM_CATEGORIES, {})
+        GamepadOptions.ShowPanel(PanelIds.ITEM_CATEGORIES)
+        local optionsList = GAMEPAD_OPTIONS and GAMEPAD_OPTIONS.optionsList
+        if optionsList and optionsList.SetNoItemText then
+            optionsList:SetNoItemText(NGear.L("ui.navigation.item_categories_loading"))
+        end
+        NGear.ItemLocator.StartCategoryListBuild(function(categories)
+            if not GAMEPAD_OPTIONS or GAMEPAD_OPTIONS.currentCategory ~= PanelIds.ITEM_CATEGORIES then
+                return
+            end
+            GamepadOptions.ReplacePanel(PanelIds.ITEM_CATEGORIES, BuildItemCategoriesOptionsFromList(categories))
+            GamepadOptions.RefreshCurrentOptionsList()
+        end)
+        return
+    end
     GamepadOptions.ReplacePanel(PanelIds.ITEM_CATEGORIES, GamepadOptions.BuildItemCategoriesOptionsData())
     GamepadOptions.ShowPanel(PanelIds.ITEM_CATEGORIES)
 end

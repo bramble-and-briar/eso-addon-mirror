@@ -24,6 +24,29 @@ local eventManager = GetEventManager()
 local sceneManager = SCENE_MANAGER
 
 local moduleName = SpellCastBuffs.moduleName
+local GetAbilityEffectDescription = GetAbilityEffectDescription
+local GetString = GetString
+local ipairs = ipairs
+local pairs = pairs
+local type = type
+local zo_floor = zo_floor
+local ZO_Tooltip_AddDivider = ZO_Tooltip_AddDivider
+local BOTTOM = BOTTOM
+local BOTTOMLEFT = BOTTOMLEFT
+local BOTTOMRIGHT = BOTTOMRIGHT
+local BUFF_EFFECT_TYPE_BUFF = BUFF_EFFECT_TYPE_BUFF
+local CENTER = CENTER
+local CT_TOPLEVELCONTROL = CT_TOPLEVELCONTROL
+local EVENT_COMBAT_EVENT = EVENT_COMBAT_EVENT
+local EVENT_EFFECT_CHANGED = EVENT_EFFECT_CHANGED
+local EVENT_POWER_UPDATE = EVENT_POWER_UPDATE
+local REGISTER_FILTER_UNIT_TAG = REGISTER_FILTER_UNIT_TAG
+local TOP = TOP
+local TOPLEFT = TOPLEFT
+local TOPRIGHT = TOPRIGHT
+local ZO_NORMAL_TEXT = ZO_NORMAL_TEXT
+local GuiRoot = GuiRoot
+local InformationTooltip = InformationTooltip
 local ABILITY_ID_LABEL_FIT_MARGIN = 0.92
 
 --- Full string width in UI units (LabelControl:GetStringWidth is layout-native; compare to GetWidth).
@@ -35,8 +58,11 @@ local function GetAbilityIdStringWidthUI(label, idText)
     return LUIE.GetLabelStringWidthUI(label, idText)
 end
 local g_scbDisplayAlpha -- Last alpha for buff containers (HUD fade can reset to 1 on reload)
+local g_scbDisplayAlphaDirty = false
 
-
+function SpellCastBuffs.MarkDisplayAlphaDirty()
+    g_scbDisplayAlphaDirty = true
+end
 
 --- @param abilityId integer
 --- @return boolean
@@ -292,6 +318,34 @@ local function RegisterFragmentsToScenes(fragmentsTable)
     end
 end
 
+local g_scbHudAlphaDirtyScenesRegistered = false
+local function RegisterHudAlphaDirtyOnSceneShow()
+    if g_scbHudAlphaDirtyScenesRegistered then
+        return
+    end
+    g_scbHudAlphaDirtyScenesRegistered = true
+
+    local function onHudSceneStateChange(oldState, newState)
+        if newState == SCENE_SHOWING or newState == SCENE_SHOWN then
+            SpellCastBuffs.MarkDisplayAlphaDirty()
+        end
+    end
+
+    local hudSceneNames =
+    {
+        "hud",
+        "hudui",
+        "siegeBar",
+        "siegeBarUI",
+    }
+    for sceneIndex = 1, #hudSceneNames do
+        local scene = sceneManager:GetScene(hudSceneNames[sceneIndex])
+        if scene and scene.RegisterCallback then
+            scene:RegisterCallback("StateChange", onHudSceneStateChange)
+        end
+    end
+end
+
 -- Sets buffContainer.alignVertical from SV-style alignment value (1 = horizontal/false, 2 = vertical/true).
 local function SetContainerAlignVertical(buffContainer, alignmentSVValue)
     if alignmentSVValue == 1 then
@@ -376,7 +430,7 @@ function SpellCastBuffs.Initialize(enabled)
     -- Load settings
     local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
     if isCharacterSpecific then
-        SpellCastBuffs.SV = ZO_SavedVars:New(LUIE.ModuleSavedVarNames.SpellCastBuffs, LUIE.SVVer, nil, SpellCastBuffs.Defaults, LUIE.SavedVarsProfile)
+        SpellCastBuffs.SV = LUIE.CreateCharacterSavedVars(LUIE.ModuleSavedVarNames.SpellCastBuffs, SpellCastBuffs.Defaults)
     else
         SpellCastBuffs.SV = ZO_SavedVars:NewAccountWide(LUIE.ModuleSavedVarNames.SpellCastBuffs, LUIE.SVVer, nil, SpellCastBuffs.Defaults, LUIE.SavedVarsProfile)
     end
@@ -523,6 +577,7 @@ function SpellCastBuffs.Initialize(enabled)
 
     -- Loop over table of fragments to add them to relevant UI Scenes
     RegisterFragmentsToScenes(fragments)
+    RegisterHudAlphaDirtyOnSceneShow()
     SpellCastBuffs.BuffFragments = fragments
 
     -- Set Buff Container Positions
@@ -560,15 +615,8 @@ function SpellCastBuffs.Initialize(enabled)
     eventManager:AddFilterForEvent(moduleName .. "Player", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
     eventManager:AddFilterForEvent(moduleName .. "Target", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "reticleover")
 
-    -- GROUND & MINE EFFECTS - add a filtered event for each AbilityId
-    for k, v in pairs(Effects.EffectGroundDisplay) do
-        eventManager:RegisterForEvent(moduleName .. "Ground" .. tostring(k), EVENT_EFFECT_CHANGED, SpellCastBuffs.OnEffectChangedGround)
-        eventManager:AddFilterForEvent(moduleName .. "Ground" .. tostring(k), EVENT_EFFECT_CHANGED, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_ABILITY_ID, k)
-    end
-    for k, v in pairs(Effects.LinkedGroundMine) do
-        eventManager:RegisterForEvent(moduleName .. "Ground" .. tostring(k), EVENT_EFFECT_CHANGED, SpellCastBuffs.OnEffectChangedGround)
-        eventManager:AddFilterForEvent(moduleName .. "Ground" .. tostring(k), EVENT_EFFECT_CHANGED, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_ABILITY_ID, k)
-    end
+    eventManager:RegisterForEvent(moduleName .. "Ground", EVENT_EFFECT_CHANGED, SpellCastBuffs.OnEffectChangedGround)
+    eventManager:AddFilterForEvent(moduleName .. "Ground", EVENT_EFFECT_CHANGED, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
 
     -- Combat Events
     eventManager:RegisterForEvent(moduleName .. "Event1", EVENT_COMBAT_EVENT, SpellCastBuffs.OnCombatEventIn)
@@ -577,14 +625,9 @@ function SpellCastBuffs.Initialize(enabled)
     eventManager:AddFilterForEvent(moduleName .. "Event1", EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)     -- Target -> Player
     eventManager:AddFilterForEvent(moduleName .. "Event2", EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)     -- Player -> Target
     eventManager:AddFilterForEvent(moduleName .. "Event3", EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET, REGISTER_FILTER_IS_ERROR, false) -- Player Pet -> Target
-    for k, v in pairs(Effects.AddNameOnEvent) do
-        eventManager:RegisterForEvent(moduleName .. "Event4" .. tostring(k), EVENT_COMBAT_EVENT, SpellCastBuffs.OnCombatAddNameEvent)
-        eventManager:AddFilterForEvent(moduleName .. "Event4" .. tostring(k), EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, k)
-    end
-    for statusAbilityId in pairs(Effects.CombatEventStatusEffects) do
-        eventManager:RegisterForEvent(moduleName .. "Status" .. tostring(statusAbilityId), EVENT_COMBAT_EVENT, SpellCastBuffs.OnCombatEventStatus)
-        eventManager:AddFilterForEvent(moduleName .. "Status" .. tostring(statusAbilityId), EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, statusAbilityId, REGISTER_FILTER_IS_ERROR, false)
-    end
+    eventManager:RegisterForEvent(moduleName .. "Event4", EVENT_COMBAT_EVENT, SpellCastBuffs.OnCombatAddNameEvent)
+    eventManager:RegisterForEvent(moduleName .. "Status", EVENT_COMBAT_EVENT, SpellCastBuffs.OnCombatEventStatus)
+    eventManager:AddFilterForEvent(moduleName .. "Status", EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
     eventManager:RegisterForEvent(moduleName, EVENT_BOSSES_CHANGED, SpellCastBuffs.AddNameOnBossEngaged)
 
     -- Stealth Events
@@ -699,6 +742,7 @@ function SpellCastBuffs.Initialize(enabled)
     end)
 
     SpellCastBuffs.ApplyDisplayAlpha()
+    SpellCastBuffs.MarkDisplayAlphaDirty()
     if SpellCastBuffs.SV.lockPositionToUnitFrames and LUIE.UnitFrames and LUIE.UnitFrames.CustomFramesApplyInCombat then
         LUIE.UnitFrames.CustomFramesApplyInCombat(true)
     end
@@ -706,6 +750,7 @@ function SpellCastBuffs.Initialize(enabled)
     zo_callLater(function ()
                      if SpellCastBuffs.Enabled then
                          SpellCastBuffs.ApplyDisplayAlpha()
+                         SpellCastBuffs.MarkDisplayAlphaDirty()
                          if SpellCastBuffs.SV.lockPositionToUnitFrames and LUIE.UnitFrames and LUIE.UnitFrames.CustomFramesApplyInCombat then
                              LUIE.UnitFrames.CustomFramesApplyInCombat(true)
                          end
@@ -714,6 +759,7 @@ function SpellCastBuffs.Initialize(enabled)
     zo_callLater(function ()
                      if SpellCastBuffs.Enabled then
                          SpellCastBuffs.ApplyDisplayAlpha()
+                         SpellCastBuffs.MarkDisplayAlphaDirty()
                          if SpellCastBuffs.SV.lockPositionToUnitFrames and LUIE.UnitFrames and LUIE.UnitFrames.CustomFramesApplyInCombat then
                              LUIE.UnitFrames.CustomFramesApplyInCombat(true)
                          end
@@ -1855,21 +1901,6 @@ local function ShouldSkipRepeatBuffTooltipBuild(control)
     return true
 end
 
-local buffTypes =
-{
-    [LUIE_BUFF_TYPE_BUFF] = GetString(LUIE_STRING_BUFF_TYPE_BUFF),
-    [LUIE_BUFF_TYPE_DEBUFF] = GetString(LUIE_STRING_BUFF_TYPE_DEBUFF),
-    [LUIE_BUFF_TYPE_UB_BUFF] = GetString(LUIE_STRING_BUFF_TYPE_UB_BUFF),
-    [LUIE_BUFF_TYPE_UB_DEBUFF] = GetString(LUIE_STRING_BUFF_TYPE_UB_DEBUFF),
-    [LUIE_BUFF_TYPE_GROUND_BUFF_TRACKER] = GetString(LUIE_STRING_BUFF_TYPE_GROUND_BUFF_TRACKER),
-    [LUIE_BUFF_TYPE_GROUND_DEBUFF_TRACKER] = GetString(LUIE_STRING_BUFF_TYPE_GROUND_DEBUFF_TRACKER),
-    [LUIE_BUFF_TYPE_GROUND_AOE_BUFF] = GetString(LUIE_STRING_BUFF_TYPE_GROUND_AOE_BUFF),
-    [LUIE_BUFF_TYPE_GROUND_AOE_DEBUFF] = GetString(LUIE_STRING_BUFF_TYPE_GROUND_AOE_DEBUFF),
-    [LUIE_BUFF_TYPE_ENVIRONMENT_BUFF] = GetString(LUIE_STRING_BUFF_TYPE_ENVIRONMENT_BUFF),
-    [LUIE_BUFF_TYPE_ENVIRONMENT_DEBUFF] = GetString(LUIE_STRING_BUFF_TYPE_ENVIRONMENT_DEBUFF),
-    [LUIE_BUFF_TYPE_NONE] = GetString(LUIE_STRING_BUFF_TYPE_NONE),
-}
-
 --- Routed buff container key --> unit tag for stealth/tooltip APIs.
 --- @param container string|nil
 --- @return string
@@ -1890,45 +1921,21 @@ function SpellCastBuffs.TooltipBottomLine(control, detailsLine, artificial, unit
         InformationTooltip:AddLine("", LUIE.Font.GetTooltipBodyFont(), ZO_NORMAL_TEXT:UnpackRGB())
         -- Add Ability ID Line
         if SpellCastBuffs.SV.TooltipAbilityId then
-            local labelAbilityId = control.effectId or "None"
+            local labelAbilityId = control.effectId or GetString(LUIE_STRING_BUFF_TOOLTIP_NONE)
             local isArtificial = labelAbilityId == "Fake" and true or artificial
             if isArtificial then
-                labelAbilityId = "Artificial"
+                labelAbilityId = GetString(LUIE_STRING_BUFF_TOOLTIP_ARTIFICIAL)
             end
-            InformationTooltip:AddHeaderLine("Ability ID", LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
+            InformationTooltip:AddHeaderLine(GetString(LUIE_STRING_BUFF_TOOLTIP_ABILITY_ID), LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
             InformationTooltip:AddHeaderLine(labelAbilityId, LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_RIGHT, 1, 1, 1)
             detailsLine = detailsLine + 1
         end
 
         -- Add Buff Type Line
         if SpellCastBuffs.SV.TooltipBuffType then
-            local buffType = control.buffType or LUIE_BUFF_TYPE_NONE
-            local effectId = control.effectId
-            if effectId and Effects.EffectOverride[effectId] and Effects.EffectOverride[effectId].unbreakable then
-                buffType = buffType + 2
-            end
-
-            -- Setup tooltips for player aoe trackers
-            if effectId and Effects.EffectGroundDisplay[effectId] then
-                buffType = buffType + 4
-            end
-
-            -- Setup tooltips for ground buff/debuff effects
-            if effectId and (Effects.AddGroundDamageAura[effectId] or (Effects.EffectOverride[effectId] and Effects.EffectOverride[effectId].groundLabel)) then
-                buffType = buffType + 6
-            end
-
-            -- Setup tooltips for Fake Player Offline Auras
-            if effectId and Effects.FakePlayerOfflineAura[effectId] then
-                if Effects.FakePlayerOfflineAura[effectId].ground then
-                    buffType = 6
-                else
-                    buffType = 5
-                end
-            end
-
-            InformationTooltip:AddHeaderLine("Type", LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
-            InformationTooltip:AddHeaderLine(buffTypes[buffType], LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_RIGHT, 1, 1, 1)
+            local buffType = LUIE.GetStatsActiveEffectTooltipBuffType(control.effectId, control.buffType)
+            InformationTooltip:AddHeaderLine(GetString(LUIE_STRING_BUFF_TOOLTIP_TYPE), LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
+            InformationTooltip:AddHeaderLine(LUIE.GetBuffTypeLabel(buffType), LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_RIGHT, 1, 1, 1)
             detailsLine = detailsLine + 1
         end
     end
@@ -2793,13 +2800,13 @@ function SpellCastBuffs.MenuPreview()
     for i = 1, 5 do
         for c = 1, 6 do
             local context = routing[c]
-            local type = c < 4 and 1 or 2
+            local effectType = c < 4 and 1 or 2
             local name = ("Test Effect: " .. i)
             local duration = testEffectDurationList[i]
             SpellCastBuffs.EffectsList[context][abilityId] =
             {
                 target = SpellCastBuffs.DetermineTarget(context),
-                type = type,
+                type = effectType,
                 id = 16415,
                 name = name,
                 icon = icon,
@@ -2815,11 +2822,19 @@ function SpellCastBuffs.MenuPreview()
     end
 end
 
--- Reused scratch table for ApplyDisplayAlpha / EnforceDisplayAlpha de-dupe.
--- Both functions ran a `local seen = {}` allocation per call; EnforceDisplayAlpha
--- runs every 100ms tick (see SpellCastBuffs.OnUpdate L490), so the empty-table
--- churn was real. We cleared between uses with ZO_ClearTable.
-local g_displayAlphaSeen = {}
+--- @param alpha number
+local function ApplyDisplayAlphaToUniqueContainers(alpha)
+    local uniqueContainers = SpellCastBuffs.GetUniqueDisplayContainers()
+    for containerIndex = 1, #uniqueContainers do
+        local containerKey = uniqueContainers[containerIndex]
+        if not SpellCastBuffs.ShouldUnitFramesOwnContainerAlpha(containerKey) then
+            local control = SpellCastBuffs.BuffContainers[containerKey]
+            if control and control.SetAlpha then
+                control:SetAlpha(alpha)
+            end
+        end
+    end
+end
 
 --- When true, Unit Frames PlayerOocAlpha / TargetOocAlpha drive container fade (not SpellCastBuffs oocAlpha).
 --- @param containerKey string
@@ -2888,6 +2903,9 @@ local BUFF_ICON_COOLDOWN_BASE_ALPHA = 0.5
 --- Reset explicit chrome alphas after pool release or slot rebind (avoid stale OOC overrides).
 --- @param buff SpellCastBuffs_BuffIcon_Control
 function SpellCastBuffs.ResetBuffIconChromeAlphas(buff)
+    buff.lastAppliedFadeAlpha = nil
+    buff.lastAppliedChainAlpha = nil
+    buff.lastAppliedUnitFramesOwnAlpha = nil
     if buff.iconbg then
         buff.iconbg:SetAlpha(1)
     end
@@ -2915,6 +2933,17 @@ end
 function SpellCastBuffs.ApplyBuffIconDisplayAlpha(buff, container, fadeAlpha)
     local unitFramesOwnAlpha = SpellCastBuffs.ShouldUnitFramesOwnContainerAlpha(container)
     local chainAlpha = SpellCastBuffs.GetBuffIconChainAlpha(container, fadeAlpha)
+    if  buff.lastAppliedFadeAlpha
+    and buff.lastAppliedChainAlpha
+    and buff.lastAppliedUnitFramesOwnAlpha == unitFramesOwnAlpha
+    and zo_abs(buff.lastAppliedFadeAlpha - fadeAlpha) <= 0.001
+    and zo_abs(buff.lastAppliedChainAlpha - chainAlpha) <= 0.001 then
+        return
+    end
+    buff.lastAppliedFadeAlpha = fadeAlpha
+    buff.lastAppliedChainAlpha = chainAlpha
+    buff.lastAppliedUnitFramesOwnAlpha = unitFramesOwnAlpha
+
     local useFullAlpha = chainAlpha >= 0.999
 
     local function applyVisibleLeafAlpha(control)
@@ -2962,6 +2991,7 @@ end
 function SpellCastBuffs.ApplyDisplayAlpha()
     if not SpellCastBuffs.Enabled then
         g_scbDisplayAlpha = nil
+        g_scbDisplayAlphaDirty = false
         return
     end
 
@@ -2969,35 +2999,17 @@ function SpellCastBuffs.ApplyDisplayAlpha()
     local incAlpha = SpellCastBuffs.SV.incAlpha or 100
     local alpha = 0.01 * (IsUnitInCombat("player") and incAlpha or oocAlpha)
     g_scbDisplayAlpha = alpha
-
-    ZO_ClearTable(g_displayAlphaSeen)
-    for containerKey, control in pairs(SpellCastBuffs.BuffContainers) do
-        if control and control.SetAlpha and not g_displayAlphaSeen[control] then
-            g_displayAlphaSeen[control] = true
-            if not SpellCastBuffs.ShouldUnitFramesOwnContainerAlpha(containerKey) then
-                control:SetAlpha(alpha)
-            end
-        end
-    end
+    ApplyDisplayAlphaToUniqueContainers(alpha)
+    g_scbDisplayAlphaDirty = false
 end
 
---- Re-apply container alpha if ZO_HUDFadeSceneFragment or other UI reset it.
 function SpellCastBuffs.EnforceDisplayAlpha()
-    if not g_scbDisplayAlpha then
+    if not g_scbDisplayAlpha or not g_scbDisplayAlphaDirty then
         return
     end
 
-    local alpha = g_scbDisplayAlpha
-    ZO_ClearTable(g_displayAlphaSeen)
-    for containerKey, control in pairs(SpellCastBuffs.BuffContainers) do
-        if control and control.SetAlpha and control.GetAlpha and not g_displayAlphaSeen[control] then
-            g_displayAlphaSeen[control] = true
-            if  not SpellCastBuffs.ShouldUnitFramesOwnContainerAlpha(containerKey)
-            and zo_abs(control:GetAlpha() - alpha) > 0.001 then
-                control:SetAlpha(alpha)
-            end
-        end
-    end
+    ApplyDisplayAlphaToUniqueContainers(g_scbDisplayAlpha)
+    g_scbDisplayAlphaDirty = false
 end
 
 -- Runs on EVENT_PLAYER_ACTIVATED listener

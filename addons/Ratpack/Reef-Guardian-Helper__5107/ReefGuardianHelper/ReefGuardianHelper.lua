@@ -7,7 +7,7 @@
 -- alles lokal: Addon aus einer Datei, keine globale Tabelle noetig
 local RG = {}
 RG.name = "ReefGuardianHelper"
-RG.version = "1.4.4"   -- muss zu "## Version" im Manifest passen
+RG.version = "1.8.1"   -- muss zu "## Version" im Manifest passen
 
 local EM = EVENT_MANAGER
 local WM = WINDOW_MANAGER
@@ -57,6 +57,11 @@ local defaults = {
     alertMode = "all",   -- Meldungen in der Bildschirmmitte: "all" | "dd" | "off"
     stopPct = 10,        -- "STOP DAMAGE", wenn Large/Medium 1 darunter und Medium 2 noch kein Riff
     reefWait = 35,       -- Spieler im Riff von Medium 2: "WAIT" bis Large + Medium 1 tot, spaetestens nach so vielen s "KILL"
+    acidShow = true,     -- Fenster Acidic Vulnerability (Stacks auf mir)
+    dodgeAt = 5,        -- ab so vielen Stacks "DODGE" + Ping
+    acidSound = true,
+    aleft = 700,         -- Position Stack-Fenster
+    atop = 420,
 }
 
 local ALERT_TEXT = "KILL THE GUARDIANS"
@@ -72,7 +77,7 @@ local UPDATE_NS = "ReefGuardianHelper_Update"
 local recs = {}          -- [key] = Datensatz pro Guardian
 local tagToKey = {}      -- [bossTag] = key
 local unitIdToTag = {}   -- [unitId] = bossTag (aus Effekt-Events)
-local tiers = {}         -- verschiedene Max-Leben dieses Kampfs, absteigend (Large, Medium, Small)
+local largeMax = 0       -- hoechstes Max-Leben dieses Kampfs (= Large), Bezug fuer die Klassen
 local guardianName = nil
 local heartburnCount = 0
 local m2RiffStarted = false
@@ -88,7 +93,10 @@ local twin = {}          -- [key] = { pct, dead, present }
 local twinTestUntil = 0
 local noneSince = nil    -- seit wann keine Guardians sichtbar sind
 local reefCount = 0      -- Anzahl gesetzter Riffe in diesem Kampf
-local reefState = nil    -- "wait" | "kill" (Meldung fuer Spieler im Riff)
+local reefState = nil    -- "wait" | "kill" (Meldung fuer Spieler im Riff), "none" = unten ohne bekanntes Riff
+local wasInReef = false  -- fuer das Diagnose-Protokoll (Wechsel oben/unten)
+local lastReefKey = nil  -- fuer das Diagnose-Protokoll (gewaehltes Riff unten)
+local lastReefScanDiag = nil -- fuer das Diagnose-Protokoll (sichtbare Boss-Tags unten)
 local reefTestStart = nil
 local updating = false
 local TestTick, TestEnd   -- weiter unten definiert
@@ -104,6 +112,21 @@ local function Now()
     return GetFrameTimeSeconds()
 end
 
+-- Diagnose-Protokoll in den SavedVariables (letzte DIAG_MAX Zeilen), damit Spieler es nach dem Raid
+-- schicken koennen: SavedVariables\ReefGuardianHelper.lua -> ["diag"]
+local DIAG_MAX = 400
+local function Diag(msg)
+    if debugMode then Print(msg) end
+    if not RG.sv then return end
+    local log = RG.sv.diag
+    if type(log) ~= "table" then
+        log = {}
+        RG.sv.diag = log
+    end
+    log[#log + 1] = string.format("%s %.1f %s", GetTimeString(), Now(), msg)
+    while #log > DIAG_MAX do table.remove(log, 1) end
+end
+
 local function NewRec(key)
     return {
         key = key, spawned = false, dead = false, tag = nil, unitId = nil,
@@ -114,10 +137,11 @@ local function NewRec(key)
 end
 
 local function ResetFight()
+    if recs.G and recs.G.spawned then Diag("Reset (Kampf vorbei)") end
     for _, k in ipairs(ORDER) do recs[k] = NewRec(k) end
     ZO_ClearTable(tagToKey)
     ZO_ClearTable(unitIdToTag)
-    tiers = {}
+    largeMax = 0
     guardianName = nil
     heartburnCount = 0
     m2RiffStarted = false
@@ -162,55 +186,25 @@ local function InZone()
     return GetZoneId(GetUnitZoneIndex("player")) == ZONE_DSR
 end
 
-
--- Klasse ueber Leben-Stufen statt fester Verhaeltnisse.
--- Hard Mode: Medium ~67 %, Small ~50 % von Large. Normal: Medium ~48 %, Small ~20 %.
--- Gleiche Typen haben exakt gleiches Max-Leben -> Stufen: groesste = Large, zweite = Medium, dritte = Small.
-local function TierIndex(maxHp)
-    for i, v in ipairs(tiers) do
-        if math.abs(v - maxHp) <= v * 0.02 then return i end
-    end
+-- Spieler unten im Riff (Hoehe unter dem Portal)
+local function PlayerInReef()
+    if not InZone() then return false end
+    local _, _, py = GetUnitRawWorldPosition("player")
+    return py ~= nil and py < PORTAL_Y
 end
 
-local function AddTier(maxHp)
-    if TierIndex(maxHp) then return false end
-    tiers[#tiers + 1] = maxHp
-    table.sort(tiers, function(a, b) return a > b end)
-    if debugMode then
-        local t = {}
-        for i, v in ipairs(tiers) do t[i] = string.format("%.2fM", v / 1e6) end
-        Print("Leben-Stufen: " .. table.concat(t, " / "))
-    end
-    return true
-end
 
+-- Klasse ueber das Verhaeltnis zum Max-Leben von Large (Hard Mode: Medium 2/3, Small 1/2).
+-- Neue Klone erscheinen ca. 0,5 s lang mit falschen Werten: erst mit Grund-Leben
+-- (Medium 4/9, Small 1/3 von Large), dann mit hochgesetztem Max-Leben, aber noch
+-- altem Leben (genau 66,7 %). Diese Zwischenstaende werden uebersprungen (nil).
 local function ClassOf(maxHp)
-    local i = TierIndex(maxHp) or 1
-    if i == 1 then return "G" end
-    if i == 2 then return "M" end
-    return "K"
-end
-
--- Stufen haben sich verschoben (z.B. Small vor Medium gesehen): Datensaetze in die richtige Klasse umziehen
-local function Reclassify()
-    for _, k in ipairs(ORDER) do
-        local r = recs[k]
-        if r.spawned and r.max > 0 then
-            local cls = ClassOf(r.max)
-            if CLASS[k] ~= cls then
-                for _, nk in ipairs(ORDER) do
-                    if CLASS[nk] == cls and not recs[nk].spawned then
-                        r.key = nk
-                        recs[nk] = r
-                        recs[k] = NewRec(k)
-                        if r.tag then tagToKey[r.tag] = nk end
-                        if debugMode then Print(string.format("Umsortiert: %s -> %s", LABEL[k], LABEL[nk])) end
-                        break
-                    end
-                end
-            end
-        end
-    end
+    if largeMax <= 0 then return nil end
+    local q = maxHp / largeMax
+    if q >= 0.9 then return "G" end
+    if math.abs(q - 2 / 3) < 0.03 then return "M" end
+    if math.abs(q - 0.5) < 0.03 then return "K" end
+    return nil
 end
 
 -- unitId ist pro Einheit fest, Boss-Tags nicht: erst ueber die gespeicherte unitId suchen
@@ -235,6 +229,7 @@ end
 local function ScanBosses()
     local now = Now()
     local present = {}
+    local inReef = PlayerInReef()
 
     -- erst alle Tags einsammeln
     local all, nameCount = {}, {}
@@ -257,14 +252,21 @@ local function ScanBosses()
         end
     end
     local list = {}
-    local newTier = false
     for _, b in ipairs(all) do
         if b.name == guardianName then
             list[#list + 1] = b
-            if AddTier(b.max) then newTier = true end
+            if b.max > largeMax then largeMax = b.max end
         end
     end
-    if newTier then Reclassify() end
+    -- Diagnose: was sieht man unten im Riff von den Boss-Tags? (alle 3 s)
+    if inReef and recs.G.spawned and now - (lastReefScanDiag or 0) >= 3 then
+        lastReefScanDiag = now
+        local t = {}
+        for _, b in ipairs(list) do
+            t[#t + 1] = string.format("%s %.1fM %.0f%%", b.tag, b.max / 1e6, 100 * b.cur / b.max)
+        end
+        Diag("unten sichtbar: " .. (#t > 0 and table.concat(t, ", ") or "keine Guardians"))
+    end
 
     -- Guardians den Datensaetzen zuordnen.
     -- ESO sortiert die Boss-Tags um, wenn Guardians erscheinen oder sterben. Deshalb wird pro Klasse
@@ -274,8 +276,14 @@ local function ScanBosses()
     local byClass = { G = {}, M = {}, K = {} }
     for _, b in ipairs(list) do
         b.pct = 100 * b.cur / b.max
-        local c = byClass[ClassOf(b.max)]
-        c[#c + 1] = b
+        local cls = ClassOf(b.max)
+        -- Spawn-Zwischenstand (Leben genau 2/3 nach dem Hochsetzen des Max-Lebens) ueberspringen
+        if cls and math.abs(b.pct - 200 / 3) >= 0.02 then
+            local c = byClass[cls]
+            c[#c + 1] = b
+        elseif debugMode then
+            Print(string.format("Spawn-Zwischenstand uebersprungen (%s %.1fM %.1f%%)", b.tag, b.max / 1e6, b.pct))
+        end
     end
     for cls, units in pairs(byClass) do
         if #units > 0 then
@@ -287,7 +295,8 @@ local function ScanBosses()
             local function cost(u, k)
                 local r = recs[k]
                 local c
-                if r.missingSince or r.lost then
+                -- laenger nicht gesehen (z.B. unten im Riff ausser Reichweite): Leben kann stark gesunken sein
+                if r.missingSince or r.lost or (r.seenAt and now - r.seenAt > 1) then
                     -- eine Weile nicht gesehen: darf deutlich weniger Leben haben, aber nicht mehr
                     if u.pct > r.pct + 3 then return nil end
                     c = 4 + (r.pct - u.pct) * 0.1
@@ -341,14 +350,18 @@ local function ScanBosses()
                     local r = recs[key]
                     if not r.spawned then
                         r.spawned = true
-                        if debugMode then Print(string.format("%s erscheint (%s, %.1fM)", LABEL[key], u.tag, u.max / 1e6)) end
+                        Diag(string.format("%s erscheint (%s, %.1fM)", LABEL[key], u.tag, u.max / 1e6))
                     elseif debugMode and r.tag ~= u.tag then
                         Print(string.format("%s: Tag %s -> %s (%.0f%%)", LABEL[key], tostring(r.tag), u.tag, u.pct))
                     end
-                    if r.lost and debugMode then Print(LABEL[key] .. " wieder da") end
+                    if r.lost then Diag(LABEL[key] .. " wieder da " .. string.format("%.0f%%", u.pct)) end
                     r.tag, r.hp, r.max, r.pct, r.x, r.z = u.tag, u.cur, u.max, u.pct, u.x, u.z
-                    r.missingSince, r.lost = nil, nil
-                    r.dead = u.cur <= 0
+                    r.missingSince, r.lost, r.seenAt = nil, nil, now
+                    -- 0 Leben unten im Riff nur glauben, wenn das Spiel die Einheit auch als tot meldet
+                    local dead = u.cur <= 0
+                    if dead and inReef and not IsUnitDead(u.tag) then dead = r.dead end
+                    if dead and not r.dead then Diag(LABEL[key] .. " tot") end
+                    r.dead = dead
                     present[key] = true
                 end
             end
@@ -357,17 +370,21 @@ local function ScanBosses()
 
     -- nicht mehr sichtbare Guardians als tot markieren (nur wenn ueberhaupt Guardians sichtbar sind,
     -- sonst ist man nur ausser Reichweite). Kommt er wieder, wird er wiedererkannt (r.lost).
-    if #list > 0 then
+    -- Unten im Riff sieht man die Guardians oben oft nicht (ausser Reichweite): dort nichts als tot werten,
+    -- Tode kommen dann ueber das Todes-Event (OnGuardianDied) oder spaetestens beim Auftauchen.
+    if #list > 0 and not inReef then
         for _, k in ipairs(ORDER) do
             local r = recs[k]
             if r.spawned and not r.dead and not present[k] then
                 r.missingSince = r.missingSince or now
                 if now - r.missingSince > 1.5 then
                     r.dead, r.lost = true, true
-                    if debugMode then Print(LABEL[k] .. " tot / weg") end
+                    Diag(LABEL[k] .. " tot / weg (nicht mehr sichtbar)")
                 end
             end
         end
+    elseif inReef then
+        for _, k in ipairs(ORDER) do recs[k].missingSince = nil end
     end
 
     return #list
@@ -507,15 +524,85 @@ local function UpdateRows()
     RG.caption:SetHidden(RG.testCaption == nil)
 end
 
+---------------------------------------------------------------------------
+-- Acidic Vulnerability: Stacks auf mir (kommt von den Saeure-Pfuetzen beim Kotzen).
+-- Jeder Stack erhoeht den Schaden der Pfuetzen; faellt ~5 s nach dem letzten Stack ab.
+---------------------------------------------------------------------------
+local ID_ACID_VULN = 174659
+local ACID_ICON = 64
+local acid = { stacks = 0, endTime = 0, warned = false }
+local acidTestStart = nil
+
+local function OnAcidEffect(_, changeType, _, _, _, _, endTime, stackCount)
+    if changeType == EFFECT_RESULT_FADED then
+        acid.stacks, acid.endTime = 0, 0
+    else
+        acid.stacks = math.max(stackCount or 1, 1)
+        acid.endTime = endTime or 0
+    end
+end
+
+-- Test: jede Sekunde ein Stack bis 7, danach 5 s Restlaufzeit
+local function AcidTestValues(now)
+    local t = now - acidTestStart
+    if t >= 11 then acidTestStart = nil; return 0, 0 end
+    if t < 7 then return math.floor(t) + 1, 5 end
+    return 7, 11 - t
+end
+
+local function UpdateAcid(now)
+    local stacks, remain = 0, 0
+    if acidTestStart then
+        stacks, remain = AcidTestValues(now)
+    elseif acid.stacks > 0 then
+        remain = acid.endTime - now
+        if acid.endTime > 0 and remain < -1 then acid.stacks, acid.endTime = 0, 0 end -- Sicherheit, falls FADED fehlt
+        stacks = acid.stacks
+    end
+    local thr = RG.sv.dodgeAt
+    local danger = stacks >= thr
+
+    if danger and not acid.warned then
+        acid.warned = true
+        if RG.sv.acidSound and RG.sv.acidShow then PlaySound(SOUNDS.DUEL_START or SOUNDS.NEW_NOTIFICATION) end
+    elseif not danger then
+        acid.warned = false
+    end
+
+    local show = RG.sv.acidShow and (stacks > 0 or not RG.sv.locked)
+    RG.acidContent:SetHidden(not show)
+    if not show then return end
+
+    RG.acidStacks:SetText(stacks > 0 and tostring(stacks) or "-")
+    if danger then RG.acidStacks:SetColor(1, 0.15, 0.1, 1)
+    elseif stacks >= thr - 2 and stacks > 0 then RG.acidStacks:SetColor(1, 0.85, 0.1, 1)
+    else RG.acidStacks:SetColor(1, 1, 1, 1) end
+    RG.acidTime:SetText(stacks > 0 and remain > 0 and string.format("%.1f", remain) or "")
+    RG.acidEdge:SetEdgeColor(danger and 1 or 0, danger and 0.1 or 0, danger and 0.1 or 0, 1)
+    RG.acidDodge:SetHidden(not danger)
+    if danger then RG.acidDodge:SetAlpha(0.55 + 0.45 * math.abs(math.sin(now * 6))) end
+end
+
 local function OnUpdate()
     local now = Now()
     local n = 0
+    UpdateAcid(now)
+    -- Bin ich gerade im Riff? Dann kein STOP DAMAGE / KILL THE GUARDIANS (die gelten nur oben)
+    local inReef = now >= testUntil and PlayerInReef()
+    if inReef ~= wasInReef then
+        if recs.G.spawned then
+            local _, _, py = GetUnitRawWorldPosition("player")
+            Diag(string.format("%s (Hoehe %.0f)", inReef and "unten im Riff" or "oben", py or -1))
+        end
+        wasInReef = inReef
+    end
     if now >= testUntil then
         if InZone() then n = ScanBosses() end
         if n > 0 then noneSince = nil else noneSince = noneSince or now end
         -- Reset nach Kill/Wipe: nicht im Kampf und seit 10 s keine Guardians mehr sichtbar
-        -- (kurz ausser Reichweite oder selbst tot reicht nicht) oder alle wieder auf vollem Leben
-        if recs.G.spawned and not IsUnitInCombat("player") then
+        -- (kurz ausser Reichweite oder selbst tot reicht nicht) oder alle wieder auf vollem Leben.
+        -- Unten im Riff nie (dort sieht man die Guardians oft nicht).
+        if recs.G.spawned and not IsUnitInCombat("player") and not inReef then
             local allFull, happened = true, heartburnCount > 0
             for _, k in ipairs(ORDER) do
                 local r = recs[k]
@@ -530,13 +617,6 @@ local function OnUpdate()
         n = 1
     end
     UpdateRows()
-
-    -- Bin ich gerade im Riff? Dann kein STOP DAMAGE / KILL THE GUARDIANS (die gelten nur oben)
-    local inReef = false
-    if now >= testUntil and InZone() then
-        local _, _, py = GetUnitRawWorldPosition("player")
-        inReef = py ~= nil and py < PORTAL_Y
-    end
 
     -- Meldung "Kill the Guardians", einmal pro Kampf, sobald Medium 2 sein Riff gesetzt hat.
     -- Ist man in dem Moment im Riff, kommt sie beim Zurueckkommen nach oben,
@@ -582,14 +662,23 @@ local function OnUpdate()
         if now >= testUntil and InZone() then
             local _, px, py, pz = GetUnitRawWorldPosition("player")
             if py and py < PORTAL_Y then
-                local bestD
+                local bestD, cand = nil, {}
                 for _, k in ipairs(ORDER) do
                     local r = recs[k]
                     if r.riffEnd and r.riffEnd > now and r.riffStart then
                         local dd = (r.riffX and px) and ((r.riffX - px) ^ 2 + (r.riffZ - pz) ^ 2) or 0
                         if not bestD or dd < bestD then reef, bestD = r, dd end
+                        cand[#cand + 1] = string.format("%s %.0fm", LABEL[k], math.sqrt(dd) / 100)
                     end
                 end
+                local rk = reef and reef.key or "-"
+                if rk ~= lastReefKey and recs.G.spawned then
+                    Diag(string.format("Riff-Auswahl: %s (Kandidaten: %s; ich bei %.0f/%.0f/%.0f)",
+                        reef and LABEL[rk] or "keins", table.concat(cand, ", "), px or 0, py or 0, pz or 0))
+                    lastReefKey = rk
+                end
+            else
+                lastReefKey = nil
             end
         end
         lAlive = recs.G.spawned and not recs.G.dead
@@ -610,6 +699,10 @@ local function OnUpdate()
             else sub = string.format("Reef open %ds", math.floor(age)) end
         end
         if state ~= reefState then
+            Diag(string.format("Riff-Meldung %s: %s, Riff von %s, offen %.0fs, Large %s, Medium 1 %s",
+                state, text, LABEL[reef.key] or "?", age,
+                lAlive and string.format("lebt %.0f%%", recs.G.pct) or "tot",
+                mAlive and string.format("lebt %.0f%%", recs.M1.pct) or "tot"))
             ShowCenterAlert(text, sub, state, true)
         else
             local c = ALERT_COLOR[state]
@@ -622,7 +715,16 @@ local function OnUpdate()
         alertUntil = now + 0.5
         reefState = state
     else
-        reefState = nil
+        if inReef and not reef and recs.G.spawned and reefState ~= "none" then
+            local open = {}
+            for _, k in ipairs(ORDER) do
+                if recs[k].riffEnd and recs[k].riffEnd > now then open[#open + 1] = LABEL[k] end
+            end
+            Diag("unten, aber kein offenes Riff bekannt (offen: " .. (#open > 0 and table.concat(open, ", ") or "keins") .. ")")
+            reefState = "none"
+        elseif not inReef then
+            reefState = nil
+        end
     end
 
     if alertUntil > 0 and now >= alertUntil then
@@ -662,6 +764,76 @@ local function StopUpdates()
     updating = false
     RG.content:SetHidden(true)
     RG.twinContent:SetHidden(true)
+    RG.acidContent:SetHidden(true)
+end
+
+local function AcidTest()
+    acidTestStart = Now()
+    acid.warned = false
+    Print(string.format("Stack-Anzeige: 7 Stacks in 7 s, DODGE + Ping ab %d", RG.sv.dodgeAt))
+    StartUpdates()
+end
+
+-- Stack-Fenster: Icon mit Stack-Zahl, Restzeit darunter, rechts daneben "DODGE"
+local function CreateAcidUI()
+    local win = WM:CreateTopLevelWindow("ReefGuardianHelperAcid")
+    win:SetDimensions(ACID_ICON + 190, ACID_ICON + 22)
+    win:SetClampedToScreen(true)
+    win:SetMouseEnabled(true)
+    win:SetMovable(not RG.sv.locked)
+    win:ClearAnchors()
+    win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, RG.sv.aleft, RG.sv.atop)
+    win:SetHandler("OnMoveStop", function(self)
+        RG.sv.aleft = self:GetLeft()
+        RG.sv.atop = self:GetTop()
+    end)
+
+    local content = WM:CreateControl("$(parent)Content", win, CT_CONTROL)
+    content:SetAnchorFill(win)
+
+    local edge = WM:CreateControl("$(parent)Edge", content, CT_BACKDROP)
+    edge:SetDimensions(ACID_ICON + 4, ACID_ICON + 4)
+    edge:SetAnchor(TOPLEFT, content, TOPLEFT, 0, 0)
+    edge:SetCenterColor(0, 0, 0, 0.6)
+    edge:SetEdgeColor(0, 0, 0, 1)
+    edge:SetEdgeTexture("", 2, 2, 2)
+
+    local icon = WM:CreateControl("$(parent)Icon", edge, CT_TEXTURE)
+    icon:SetDimensions(ACID_ICON, ACID_ICON)
+    icon:SetAnchor(CENTER, edge, CENTER, 0, 0)
+    icon:SetTexture(GetAbilityIcon(ID_ACID_VULN))
+    icon:SetColor(1, 1, 1, 0.75)
+    icon:SetDrawLevel(2)
+
+    local stacks = WM:CreateControl("$(parent)Stacks", edge, CT_LABEL)
+    stacks:SetFont("$(BOLD_FONT)|40|soft-shadow-thick")
+    stacks:SetAnchor(CENTER, edge, CENTER, 0, 0)
+    stacks:SetDrawLevel(3)
+
+    local time = WM:CreateControl("$(parent)Time", content, CT_LABEL)
+    time:SetFont("$(BOLD_FONT)|18|soft-shadow-thick")
+    time:SetColor(1, 1, 1, 1)
+    time:SetAnchor(TOP, edge, BOTTOM, 0, 0)
+
+    local dodge = WM:CreateControl("$(parent)Dodge", content, CT_LABEL)
+    dodge:SetFont("$(BOLD_FONT)|48|soft-shadow-thick")
+    dodge:SetColor(1, 0.15, 0.1, 1)
+    dodge:SetText("DODGE")
+    dodge:SetAnchor(LEFT, edge, RIGHT, 10, 0)
+    dodge:SetHidden(true)
+
+    local title = WM:CreateControl("$(parent)Title", content, CT_LABEL)
+    title:SetFont("ZoFontGameSmall")
+    title:SetColor(0.6, 0.85, 1, 1)
+    title:SetAnchor(BOTTOMLEFT, edge, TOPLEFT, 0, -2)
+
+    RG.acidWin, RG.acidContent, RG.acidEdge = win, content, edge
+    RG.acidStacks, RG.acidTime, RG.acidDodge, RG.acidTitle = stacks, time, dodge, title
+    content:SetHidden(true)
+
+    local fragment = ZO_HUDFadeSceneFragment:New(win)
+    HUD_SCENE:AddFragment(fragment)
+    HUD_UI_SCENE:AddFragment(fragment)
 end
 
 -- Fenster erster Boss: zwei Zeilen, Striche bei 80 % und 20 %
@@ -879,6 +1051,8 @@ local function ApplyLock()
     RG.title:SetText(RG.sv.locked and "Reef Guardian" or "Reef Guardian (verschiebbar)")
     RG.twinWin:SetMovable(not RG.sv.locked)
     RG.twinTitle:SetText(RG.sv.locked and "Lylanar & Turlassil" or "Lylanar & Turlassil (verschiebbar)")
+    RG.acidWin:SetMovable(not RG.sv.locked)
+    RG.acidTitle:SetText(RG.sv.locked and "" or "Acid Stacks (verschiebbar)")
 end
 
 ---------------------------------------------------------------------------
@@ -900,9 +1074,13 @@ local function OnBossEffect(_, changeType, _, _, unitTag, _, endTime, _, _, _, _
     local gone = changeType == EFFECT_RESULT_FADED
     if abilityId == ID_EFF_RIFF then
         if gone then
+            if r.riffEnd then Diag(string.format("Riff %d von %s zu", r.reefNo or 0, LABEL[k])) end
             r.riffEnd = nil
         else
-            if not r.riffEnd then NewReef(r, Now()) end
+            if not r.riffEnd then
+                NewReef(r, Now())
+                Diag(string.format("Riff %d von %s (Effekt)", r.reefNo or 0, LABEL[k]))
+            end
             r.riffEnd = (endTime and endTime > Now()) and endTime or (Now() + RIFF_MAX)
             r.riffAt = r.riffAt or Now()
             r.runs = math.max(r.runs, 1)
@@ -942,9 +1120,13 @@ local function OnCombat(_, result, _, _, _, _, sourceName, _, _, _, hitValue, _,
             if not r.riffEnd then
                 NewReef(r, now)
                 r.riffEnd = now + RIFF_MAX
+                Diag(string.format("Riff %d von %s (Cast)", r.reefNo or 0, LABEL[r.key]))
             end
             if r.key == "M2" then m2RiffStarted = true end
-        elseif heartburnCount >= 3 then
+        else
+            Diag(string.format("Heartburn %d ohne Zuordnung (unitId %d)", heartburnCount, sourceUnitId or 0))
+        end
+        if not r and heartburnCount >= 3 then
             -- Rueckfall ohne Zuordnung: 3. Riff ist in der Praxis Mittel-2
             m2RiffStarted = true
         end
@@ -967,8 +1149,18 @@ local function OnCombat(_, result, _, _, _, _, sourceName, _, _, _, hitValue, _,
     end
 end
 
+-- Tod eines Guardians ueber das Kampf-Event (kommt auch, wenn man unten im Riff die Boss-Tags nicht sieht)
+local function OnGuardianDied(_, result, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
+    local r = RecByUnitId(targetUnitId)
+    if r and r.spawned and not r.dead then
+        r.dead, r.hp, r.pct = true, 0, 0
+        Diag(LABEL[r.key] .. " tot (Todes-Event)")
+    end
+end
+
 -- Pro Faehigkeit und Ergebnis eine Registrierung, damit ESO Faehigkeit, Ergebnis und Fehler filtert
 local TRACKED_RESULTS = { ACTION_RESULT_BEGIN, ACTION_RESULT_EFFECT_GAINED, ACTION_RESULT_EFFECT_GAINED_DURATION }
+local DEATH_RESULTS = { ACTION_RESULT_DIED, ACTION_RESULT_DIED_XP }
 
 local function RegisterFightEvents(on)
     for _, id in ipairs(TRACKED) do
@@ -985,12 +1177,34 @@ local function RegisterFightEvents(on)
             end
         end
     end
+    for _, res in ipairs(DEATH_RESULTS) do
+        local dns = RG.name .. "_died_" .. res
+        if on then
+            EM:RegisterForEvent(dns, EVENT_COMBAT_EVENT, OnGuardianDied)
+            EM:AddFilterForEvent(dns, EVENT_COMBAT_EVENT,
+                REGISTER_FILTER_COMBAT_RESULT, res,
+                REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_NONE,
+                REGISTER_FILTER_IS_ERROR, false)
+        else
+            EM:UnregisterForEvent(dns, EVENT_COMBAT_EVENT)
+        end
+    end
     local ns = RG.name .. "_bosseff"
     if on then
         EM:RegisterForEvent(ns, EVENT_EFFECT_CHANGED, OnBossEffect)
         EM:AddFilterForEvent(ns, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
     else
         EM:UnregisterForEvent(ns, EVENT_EFFECT_CHANGED)
+    end
+    local ans = RG.name .. "_acid"
+    if on then
+        EM:RegisterForEvent(ans, EVENT_EFFECT_CHANGED, OnAcidEffect)
+        EM:AddFilterForEvent(ans, EVENT_EFFECT_CHANGED,
+            REGISTER_FILTER_ABILITY_ID, ID_ACID_VULN,
+            REGISTER_FILTER_UNIT_TAG, "player")
+    else
+        EM:UnregisterForEvent(ans, EVENT_EFFECT_CHANGED)
+        acid.stacks, acid.endTime = 0, 0
     end
 end
 
@@ -1080,6 +1294,10 @@ local function Test(arg)
         StartUpdates()
         return
     end
+    if arg == "acid" then
+        AcidTest()
+        return
+    end
     if arg == "twins" then
         twinTestUntil = now + 20
         Print("Fenster erster Boss fuer 20 s (Beispielwerte)")
@@ -1130,21 +1348,117 @@ local function Help()
     d("  /rgh alert all|dd|off - Meldungen STOP DAMAGE / KILL fuer alle / nur DDs / aus (jetzt: " .. RG.sv.alertMode .. ")")
     d("  /rgh alert test     - beide Meldungen nacheinander anzeigen")
     d("  /rgh stop <pct>     - Schwelle fuer 'STOP DAMAGE' (jetzt: " .. RG.sv.stopPct .. " %)")
-    d("  /rgh always         - Fenster ueberall anzeigen an/aus (sonst nur in Dreadsail Reef)")
+    d("  /rgh acid <n>       - Acid-Stacks: DODGE + Ping ab n Stacks (jetzt: " .. RG.sv.dodgeAt .. "); on|off|sound|test")
+    d("  /rgh always       - Fenster ueberall anzeigen an/aus (sonst nur in Dreadsail Reef)")
     d("  /rgh debug          - erkannte Casts und Zuordnungen im Chat loggen")
     d("  /rgh reset          - Position zuruecksetzen")
+    d("  /rgh diag           - Diagnose-Protokoll (Riff-Meldungen), /rgh diag clear zum Leeren")
+end
+
+-- Gemeinsam fuer Befehle und Einstellungsfenster
+local function SetLocked(v)
+    RG.sv.locked = v
+    ApplyLock()
+    if v then OnPlayerActivated() else StartUpdates() end
+end
+
+local function ResetPositions()
+    RG.sv.left, RG.sv.top = defaults.left, defaults.top
+    RG.win:ClearAnchors()
+    RG.win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, RG.sv.left, RG.sv.top)
+    RG.sv.tleft, RG.sv.ttop = defaults.tleft, defaults.ttop
+    RG.twinWin:ClearAnchors()
+    RG.twinWin:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, RG.sv.tleft, RG.sv.ttop)
+    RG.sv.aleft, RG.sv.atop = defaults.aleft, defaults.atop
+    RG.acidWin:ClearAnchors()
+    RG.acidWin:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, RG.sv.aleft, RG.sv.atop)
+end
+
+local function AlertTest()
+    ShowCenterAlert("STOP DAMAGE", "Large 8% - Medium 2 reef not up yet", "stop")
+    zo_callLater(function() ShowCenterAlert(ALERT_TEXT, ALERT_SUB, "kill") end, 3500)
+    StartUpdates()
+end
+
+---------------------------------------------------------------------------
+-- Einstellungsfenster (ESO > Einstellungen > Erweiterungen), nur wenn LibAddonMenu-2.0 da ist.
+-- Ohne die Bibliothek funktioniert alles weiter ueber /rgh.
+---------------------------------------------------------------------------
+local function CreateSettings()
+    local LAM = LibAddonMenu2
+    if not LAM then return end
+    local id = RG.name .. "Options"
+    LAM:RegisterAddonPanel(id, {
+        type = "panel",
+        name = "Reef Guardian Helper",
+        displayName = "Reef Guardian Helper",
+        author = "Ratpack X",
+        version = RG.version,
+        registerForRefresh = true,
+        registerForDefaults = true,
+    })
+    local half = "half"
+    LAM:RegisterOptionControls(id, {
+        { type = "description", text = "Dreadsail Reef (hard mode). All settings are also available as /rgh commands." },
+
+        { type = "header", name = "Windows" },
+        { type = "checkbox", name = "Lock windows", tooltip = "Unlock to drag both windows.",
+          getFunc = function() return RG.sv.locked end, setFunc = SetLocked, default = defaults.locked },
+        { type = "checkbox", name = "Show everywhere", tooltip = "Otherwise the windows are only shown in Dreadsail Reef.",
+          getFunc = function() return RG.sv.alwaysShow end,
+          setFunc = function(v) RG.sv.alwaysShow = v; OnPlayerActivated() end, default = defaults.alwaysShow },
+        { type = "checkbox", name = "Show kill lock", tooltip = "DON'T KILL / KILL OK in the guardian window.",
+          getFunc = function() return RG.sv.showKillLock end,
+          setFunc = function(v) RG.sv.showKillLock = v end, default = defaults.showKillLock },
+        { type = "button", name = "Reset window positions", func = ResetPositions, width = half },
+
+        { type = "header", name = "Center alerts" },
+        { type = "dropdown", name = "Who sees the alerts", tooltip = "STOP DAMAGE, KILL THE GUARDIANS and the reef WAIT / KILL alert.",
+          choices = { "Everyone", "DDs only", "Off" }, choicesValues = { "all", "dd", "off" },
+          getFunc = function() return RG.sv.alertMode end,
+          setFunc = function(v) RG.sv.alertMode = v end, default = defaults.alertMode },
+        { type = "slider", name = "STOP DAMAGE below (%)", tooltip = "Large or Medium 1 health while Medium 2 has no reef yet.",
+          min = 1, max = 50, step = 1,
+          getFunc = function() return RG.sv.stopPct end,
+          setFunc = function(v) RG.sv.stopPct = v end, default = defaults.stopPct },
+        { type = "slider", name = "Reef of Medium 2: KILL after (s)", tooltip = "WAIT while Large or Medium 1 is alive, KILL at the latest after this many seconds.",
+          min = 0, max = 60, step = 1,
+          getFunc = function() return RG.sv.reefWait end,
+          setFunc = function(v) RG.sv.reefWait = v end, default = defaults.reefWait },
+
+        { type = "header", name = "Acid stacks (Acidic Vulnerability)" },
+        { type = "description", text = "Your stacks from the acid pools. At the threshold: DODGE + ping." },
+        { type = "checkbox", name = "Show acid stacks",
+          getFunc = function() return RG.sv.acidShow end,
+          setFunc = function(v) RG.sv.acidShow = v end, default = defaults.acidShow },
+        { type = "slider", name = "DODGE from stacks", min = 1, max = 12, step = 1,
+          getFunc = function() return RG.sv.dodgeAt end,
+          setFunc = function(v) RG.sv.dodgeAt = v end, default = defaults.dodgeAt },
+        { type = "checkbox", name = "Ping sound",
+          getFunc = function() return RG.sv.acidSound end,
+          setFunc = function(v) RG.sv.acidSound = v end, default = defaults.acidSound },
+        { type = "button", name = "Test acid stacks", func = AcidTest, width = half },
+
+        { type = "header", name = "Test" },
+        { type = "description", text = "Close the settings to watch the test, it runs on the HUD." },
+        { type = "button", name = "Guardian scenes", func = function() Test() end, width = half },
+        { type = "button", name = "First boss window", func = function() Test("twins") end, width = half },
+        { type = "button", name = "Reef alert", func = function() Test("reef") end, width = half },
+        { type = "button", name = "Center alerts", func = AlertTest, width = half },
+
+        { type = "header", name = "Debug" },
+        { type = "checkbox", name = "Debug output in chat", tooltip = "Detected casts, guardian assignments, tag changes. Not saved.",
+          getFunc = function() return debugMode end,
+          setFunc = function(v) debugMode = v end, default = false },
+    })
 end
 
 local function OnSlash(args)
     local cmd, arg = zo_strsplit(" ", zo_strlower(args or ""))
     if cmd == "unlock" then
-        RG.sv.locked = false
-        ApplyLock()
-        StartUpdates()
+        SetLocked(false)
     elseif cmd == "lock" then
-        RG.sv.locked = true
-        ApplyLock()
-        OnPlayerActivated()
+        SetLocked(true)
     elseif cmd == "test" then
         Test(arg)
     elseif cmd == "killlock" then
@@ -1171,11 +1485,26 @@ local function OnSlash(args)
             RG.sv.alertMode = arg
             Print("Meldung 'Kill the Guardians': " .. ({ dd = "nur DDs", all = "alle", off = "aus" })[arg])
         elseif arg == "test" then
-            ShowCenterAlert("STOP DAMAGE", "Large 8% - Medium 2 reef not up yet", "stop")
-            zo_callLater(function() ShowCenterAlert(ALERT_TEXT, ALERT_SUB, "kill") end, 3500)
-            StartUpdates()
+            AlertTest()
         else
             Print("Meldung 'Kill the Guardians' jetzt: " .. RG.sv.alertMode .. "  (/rgh alert dd | all | off | test)")
+        end
+    elseif cmd == "acid" then
+        local v = tonumber(arg)
+        if arg == "test" then
+            AcidTest()
+        elseif arg == "on" or arg == "off" then
+            RG.sv.acidShow = (arg == "on")
+            Print("Acid-Stacks anzeigen: " .. tostring(RG.sv.acidShow))
+        elseif arg == "sound" then
+            RG.sv.acidSound = not RG.sv.acidSound
+            Print("Acid-Ping: " .. tostring(RG.sv.acidSound))
+        elseif v and v >= 1 and v <= 12 then
+            RG.sv.dodgeAt = v
+            Print(string.format("DODGE + Ping ab %d Stacks", v))
+        else
+            Print(string.format("Acid-Stacks: %s, DODGE ab %d, Ping %s  (/rgh acid on|off|<1-12>|sound|test)",
+                RG.sv.acidShow and "an" or "aus", RG.sv.dodgeAt, RG.sv.acidSound and "an" or "aus"))
         end
     elseif cmd == "always" then
         RG.sv.alwaysShow = not RG.sv.alwaysShow
@@ -1185,12 +1514,15 @@ local function OnSlash(args)
         debugMode = not debugMode
         Print("Debug " .. (debugMode and "an" or "aus"))
     elseif cmd == "reset" then
-        RG.sv.left, RG.sv.top = defaults.left, defaults.top
-        RG.win:ClearAnchors()
-        RG.win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, RG.sv.left, RG.sv.top)
-        RG.sv.tleft, RG.sv.ttop = defaults.tleft, defaults.ttop
-        RG.twinWin:ClearAnchors()
-        RG.twinWin:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, RG.sv.tleft, RG.sv.ttop)
+        ResetPositions()
+    elseif cmd == "diag" then
+        if arg == "clear" then
+            RG.sv.diag = {}
+            Print("Diagnose-Protokoll geleert")
+        else
+            Print(string.format("Diagnose-Protokoll: %d Zeilen in SavedVariables\\ReefGuardianHelper.lua (wird beim Ausloggen / /reloadui geschrieben). /rgh diag clear = leeren",
+                type(RG.sv.diag) == "table" and #RG.sv.diag or 0))
+        end
     else
         Help()
     end
@@ -1216,6 +1548,8 @@ local function OnAddOnLoaded(_, addonName)
     ResetFight()
     CreateUI()
     CreateTwinUI()
+    CreateAcidUI()
+    CreateSettings()
 
     ApplyLock()
 

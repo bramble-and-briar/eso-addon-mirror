@@ -1,6 +1,6 @@
 ## Title: MapRadar
-## APIVersion: 101050
-## Version: 1.3.6
+## APIVersion: 101051
+## Version: 2.0.0
 ## Author: Dude
 ## SavedVariables: MapRadar_Data
 ## Description: Configurable map pin display in radar or screen overlay mode for easier map navigation.
@@ -10,19 +10,28 @@ MapRadar.xml
 Bindings.xml
 
 Components.lua
+BitPacking.lua
 
 PinTypeNames.lua
 Settings.lua
 ZoneData.lua
 
 InvokeAnalyzer.lua
+MapTypes.lua
+ApiMapScale.lua
 WorldScaleCalibrator.lua
+DataSharing.lua
+WhereAmI.lua
 
 MapRadar.lua
+SlashCommands.lua
+
+Profiler.lua
 
 MapRadarPinBase.lua
 MapRadarPin.lua
 MapRadarHarvestPin.lua
+HarvestIntegration.lua
 
 Speedometer.lua
 Autoscaled.lua

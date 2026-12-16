@@ -1,0 +1,15 @@
+<Bindings>
+  <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+    <Category name="Tamriel Splits">
+      <Action name="TAMRIELSPLITS_SPLIT"><Down>TamrielSplits.ManualSplit()</Down></Action>
+      <Action name="TAMRIELSPLITS_UNDO"><Down>TamrielSplits.UndoSplit()</Down></Action>
+      <Action name="TAMRIELSPLITS_SKIP"><Down>TamrielSplits.SkipSplit()</Down></Action>
+      <Action name="TAMRIELSPLITS_RESET"><Down>TamrielSplits.ResetRun()</Down></Action>
+      <Action name="TAMRIELSPLITS_COLLAPSE"><Down>TamrielSplits.ToggleCollapsed()</Down></Action>
+      <Action name="TAMRIELSPLITS_TOGGLE"><Down>TamrielSplits.ToggleWindow()</Down></Action>
+      <Action name="TAMRIELSPLITS_SETTINGS"><Down>TamrielSplits.OpenSettings()</Down></Action>
+      <Action name="TAMRIELSPLITS_SHARE"><Down>TamrielSplits.ShareLastRun()</Down></Action>
+      <Action name="TAMRIELSPLITS_HIDEGROUP"><Down>TamrielSplits.HideGroup.Toggle()</Down></Action>
+    </Category>
+  </Layer>
+</Bindings>

@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Hopthings/AutoLearn__5e12493e-2c6d-41b3-9b32-947c0c295c9c",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Hopthings",
+  "canonical_id": "bethesda:5e12493e-2c6d-41b3-9b32-947c0c295c9c",
+  "content_id": "5e12493e-2c6d-41b3-9b32-947c0c295c9c",
+  "deleted": false,
+  "fingerprint": "8709a90c6845e3f531fd84d350ab9ca8f1a24b25d349c3b7622b94a3d8fe44b7",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "5e12493e-2c6d-41b3-9b32-947c0c295c9c",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/5e12493e-2c6d-41b3-9b32-947c0c295c9c",
+  "title": "AutoLearn"
+}

@@ -300,8 +300,9 @@ function SDC.RepeatOpen()
     return 
   end
   for i = 0, GetBagSize(1) do
-    local ItemName = GetItemName(1, i):gsub("%^.+", ""):lower() or 0
-    if SDC.BoxNameDict[ItemName] then
+    local ItemName = GetItemName(1, i):gsub("%^.+", ""):lower()
+    if ItemName ~= "" and GetItemType(1, i) == ITEMTYPE_CONTAINER and SDC.BoxNameDict[ItemName] then
+
       --Have item to open
       LastCheck = 0
       EVENT_MANAGER:RegisterForUpdate("SDCRepeating", 240, SDC.RepeatOpen)

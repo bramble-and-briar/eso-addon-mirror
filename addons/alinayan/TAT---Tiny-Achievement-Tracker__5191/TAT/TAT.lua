@@ -1,16 +1,17 @@
 local ADDON_NAME = "TAT"
-local ADDON_VERSION = "0.1.10"
+local ADDON_VERSION = "0.1.15"
 local MAX_TRACKED = 10
 local ROW_HEIGHT = 44
 local FRAME_WIDTH = 286
 
-TAT = TAT or {}
-local TAT = TAT
-local STRINGS = TAT.L or {}
+local NAMESPACE = "AlinayanTinyAchievementTracker"
+local TAT = { rows = {} }
+local AlinayanTinyAchievementTracker = AlinayanTinyAchievementTracker
+local STRINGS = AlinayanTinyAchievementTracker.L
+AlinayanTinyAchievementTracker.L = nil
 
-TAT.name = ADDON_NAME
-TAT.ids = TAT.ids or {}
-TAT.rows = TAT.rows or {}
+ZO_CreateStringId("SI_BINDING_NAME_ALINAYAN_TINY_ACHIEVEMENT_TRACKER_CATEGORY", "TAT - Tiny Achievement Tracker")
+ZO_CreateStringId("SI_BINDING_NAME_TAT_TOGGLE_TRACKER", STRINGS.toggleTracker)
 
 local function Say(message)
     d("|cC8A86ATAT|r " .. message)
@@ -20,11 +21,9 @@ local function GetAchievementLineRoot(achievementId)
     if type(achievementId) ~= "number" then
         return nil
     end
-    if type(GetFirstAchievementInLine) == "function" then
-        local firstAchievementId = GetFirstAchievementInLine(achievementId)
-        if type(firstAchievementId) == "number" and firstAchievementId > 0 then
-            return firstAchievementId
-        end
+    local firstAchievementId = GetFirstAchievementInLine(achievementId)
+    if type(firstAchievementId) == "number" and firstAchievementId > 0 then
+        return firstAchievementId
     end
     return achievementId
 end
@@ -58,10 +57,8 @@ local function NormalizeProfile(profile)
 end
 
 local function IsCharacterAchievement(achievementId)
-    if type(GetAchievementPersistenceLevel) ~= "function" then
-        return true -- Unknown persistence must not leak into the account-wide list.
-    end
-    return GetAchievementPersistenceLevel(achievementId) == ACHIEVEMENT_PERSISTENCE_CHARACTER
+    -- Only explicitly account-wide achievements may enter the shared list.
+    return GetAchievementPersistenceLevel(achievementId) ~= ACHIEVEMENT_PERSISTENCE_ACCOUNT
 end
 
 local function CopyProfile(source, destination)
@@ -93,38 +90,36 @@ local function MigrateCharacterPinsToAccountScope()
 end
 
 local function GetAchievementDisplay(achievementId)
-    if type(achievementId) ~= "number" or type(GetAchievementInfo) ~= "function" then
+    if type(achievementId) ~= "number" then
         return nil
     end
 
     local displayAchievementId = achievementId
     local stageProgress = nil
-    if type(GetFirstAchievementInLine) == "function" and type(GetNextAchievementInLine) == "function" then
-        local firstAchievementId = GetFirstAchievementInLine(achievementId)
-        if type(firstAchievementId) == "number" and firstAchievementId > 0 then
-            local stageIds, activeAchievementId, activeStageNumber = {}, nil, nil
-            local currentAchievementId = firstAchievementId
-            local visited = {}
-            while type(currentAchievementId) == "number"
-                and currentAchievementId > 0
-                and not visited[currentAchievementId]
-                and #stageIds < 100 do
-                visited[currentAchievementId] = true
-                local stageName, _, _, _, stageCompleted = GetAchievementInfo(currentAchievementId)
-                if stageName then
-                    stageIds[#stageIds + 1] = currentAchievementId
-                    if not stageCompleted and not activeAchievementId then
-                        activeAchievementId = currentAchievementId
-                        activeStageNumber = #stageIds
-                    end
+    local firstAchievementId = GetFirstAchievementInLine(achievementId)
+    if type(firstAchievementId) == "number" and firstAchievementId > 0 then
+        local stageIds, activeAchievementId, activeStageNumber = {}, nil, nil
+        local currentAchievementId = firstAchievementId
+        local visited = {}
+        while type(currentAchievementId) == "number"
+            and currentAchievementId > 0
+            and not visited[currentAchievementId]
+            and #stageIds < 100 do
+            visited[currentAchievementId] = true
+            local stageName, _, _, _, stageCompleted = GetAchievementInfo(currentAchievementId)
+            if stageName then
+                stageIds[#stageIds + 1] = currentAchievementId
+                if not stageCompleted and not activeAchievementId then
+                    activeAchievementId = currentAchievementId
+                    activeStageNumber = #stageIds
                 end
-                currentAchievementId = GetNextAchievementInLine(currentAchievementId)
             end
+            currentAchievementId = GetNextAchievementInLine(currentAchievementId)
+        end
 
-            if #stageIds > 1 then
-                stageProgress = string.format("%d/%d", activeStageNumber or #stageIds, #stageIds)
-                displayAchievementId = activeAchievementId or stageIds[#stageIds]
-            end
+        if #stageIds > 1 then
+            stageProgress = string.format("%d/%d", activeStageNumber or #stageIds, #stageIds)
+            displayAchievementId = activeAchievementId or stageIds[#stageIds]
         end
     end
 
@@ -134,13 +129,11 @@ local function GetAchievementDisplay(achievementId)
     end
 
     name = zo_strformat(name)
-    local criterionCount = GetAchievementNumCriteria(displayAchievementId) or 0
+    local criterionCount = GetAchievementNumCriteria(displayAchievementId)
     local completedTotal, requiredTotal, activeCriterion = 0, 0, nil
 
     for criterionIndex = 1, criterionCount do
         local criterion, completedCount, requiredCount = GetAchievementCriterion(displayAchievementId, criterionIndex)
-        completedCount = tonumber(completedCount) or 0
-        requiredCount = tonumber(requiredCount) or 0
         completedTotal = completedTotal + completedCount
         requiredTotal = requiredTotal + requiredCount
         if not activeCriterion and completedCount < requiredCount then
@@ -151,7 +144,7 @@ local function GetAchievementDisplay(achievementId)
     return {
         id = GetAchievementLineRoot(achievementId) or achievementId,
         name = name,
-        description = description or "",
+        description = description,
         completed = completed,
         completedTotal = completedTotal,
         requiredTotal = requiredTotal,
@@ -169,9 +162,22 @@ local function CreateBackdrop(parent, name, inset)
     return control
 end
 
+-- Pin scope can be shared. An explicit HUD choice belongs to the character.
+function TAT:IsPanelEnabled()
+    return self.characterSaved.panelVisibility == "shown"
+end
+
+function TAT:SetPanelEnabled(enabled)
+    self.characterSaved.panelVisibility = enabled and "shown" or "hidden"
+    self.characterSaved.enabled = enabled
+    self:Refresh()
+    self:UpdateSettingsUI()
+end
+
 function TAT:CreateUI()
     local wm = WINDOW_MANAGER
-    self.frame = wm:CreateTopLevelWindow("TAT_Frame")
+    self.frame = wm:CreateTopLevelWindow(NAMESPACE .. "_Frame")
+    self.frame:SetHidden(true)
     self.frame:SetDimensions(FRAME_WIDTH, 32)
     self.frame:SetMovable(true)
     self.frame:SetMouseEnabled(true)
@@ -179,10 +185,10 @@ function TAT:CreateUI()
     self.frame:SetDrawTier(DT_HIGH)
     self.frame:SetDrawLayer(DL_CONTROLS)
 
-    self.backdrop = CreateBackdrop(self.frame, "TAT_FrameBackdrop", 1)
+    self.backdrop = CreateBackdrop(self.frame, NAMESPACE .. "_FrameBackdrop", 1)
     self.backdrop:SetAnchorFill(self.frame)
 
-    self.header = wm:CreateControl("TAT_Header", self.frame, CT_CONTROL)
+    self.header = wm:CreateControl(NAMESPACE .. "_Header", self.frame, CT_CONTROL)
     self.header:SetDimensions(FRAME_WIDTH, 24)
     self.header:SetAnchor(TOPLEFT, self.frame, TOPLEFT, 0, 0)
     self.header:SetMouseEnabled(true)
@@ -226,7 +232,7 @@ function TAT:CreateUI()
     end)
 
     for index = 1, MAX_TRACKED do
-        local row = wm:CreateControl("TAT_Row" .. index, self.frame, CT_CONTROL)
+        local row = wm:CreateControl(NAMESPACE .. "_Row" .. index, self.frame, CT_CONTROL)
         row:SetDimensions(FRAME_WIDTH - 2, ROW_HEIGHT)
         row:SetMouseEnabled(true)
 
@@ -299,11 +305,9 @@ function TAT:CreateUI()
             if button == MOUSE_BUTTON_INDEX_RIGHT and control.achievementId then
                 self:Remove(control.achievementId)
             elseif button == MOUSE_BUTTON_INDEX_LEFT and control.achievementId then
-                if SYSTEMS and SYSTEMS.GetObject then
-                    local achievements = SYSTEMS:GetObject("achievements")
-                    if achievements and achievements.ShowAchievement then
-                        achievements:ShowAchievement(control.achievementId)
-                    end
+                local achievements = SYSTEMS:GetObject("achievements")
+                if achievements and achievements.ShowAchievement then
+                    achievements:ShowAchievement(control.achievementId)
                 end
             end
         end)
@@ -371,7 +375,8 @@ function TAT:Refresh()
     for _, achievementId in ipairs(self:GetTrackedIds()) do
         local data = GetAchievementDisplay(achievementId)
         if data and not data.completed then
-            visibleIds[#visibleIds + 1] = achievementId
+            -- Combined character and account pins can outnumber the available rows.
+            if #visibleIds < MAX_TRACKED then visibleIds[#visibleIds + 1] = achievementId end
         elseif data and data.completed then
             completedIds[#completedIds + 1] = achievementId
         end
@@ -380,13 +385,12 @@ function TAT:Refresh()
     for _, achievementId in ipairs(completedIds) do
         RemoveFromStores(achievementId, self:GetTrackedStores())
     end
-    self.ids = self:GetTrackedIds()
     self.countLabel:SetText(string.format("%d / %d", #visibleIds, MAX_TRACKED))
     self.emptyLabel:SetHidden(#visibleIds > 0)
 
     local frameHeight = 24 + (#visibleIds == 0 and 28 or (#visibleIds * ROW_HEIGHT + 1))
     self.frame:SetHeight(frameHeight)
-    self.frame:SetHidden(not self.saved.enabled or (#visibleIds == 0 and self.saved.hideWhenEmpty))
+    self.frame:SetHidden(not self:IsPanelEnabled() or (#visibleIds == 0 and self.saved.hideWhenEmpty))
     self.emptyLabel:SetHidden(#visibleIds > 0)
 
     for index, row in ipairs(self.rows) do
@@ -450,7 +454,6 @@ function TAT:Add(achievementId)
         destination = self.characterSaved.achievementIds
     end
     destination[#destination + 1] = data.id
-    self.saved.enabled = true
     self:Refresh()
     return true
 end
@@ -484,7 +487,6 @@ function TAT:SetScope(scope)
         self.saved = self.characterSaved
     end
 
-    self.ids = self:GetTrackedIds()
     self:Refresh()
     self:UpdateSettingsUI()
 end
@@ -500,20 +502,16 @@ function TAT:Toggle(achievementId)
 end
 
 local function SetupAchievementContextMenu()
-    if not Achievement or not Achievement.OnClicked or not ZO_PostHook then
-        Say(STRINGS.menuUnavailable)
-        return
-    end
-
     ZO_PostHook(Achievement, "OnClicked", function(achievement, button)
         if button ~= MOUSE_BUTTON_INDEX_RIGHT then
             return
         end
         local achievementId = achievement.achievementId
+        -- Some journal rows expose the ID through a getter.
         if not achievementId and achievement.GetId then
             achievementId = achievement:GetId()
         end
-        if not achievementId or not AddMenuItem or not ShowMenu then
+        if type(achievementId) ~= "number" or achievementId <= 0 then
             return
         end
         local tracked = IsTracked(achievementId)
@@ -530,7 +528,7 @@ function TAT:CreateSettingsUI()
     end
 
     local wm = WINDOW_MANAGER
-    local frame = wm:CreateTopLevelWindow("TAT_SettingsFrame")
+    local frame = wm:CreateTopLevelWindow(NAMESPACE .. "_SettingsFrame")
     frame:SetDimensions(310, 199)
     frame:SetMouseEnabled(true)
     frame:SetMovable(true)
@@ -539,7 +537,7 @@ function TAT:CreateSettingsUI()
     frame:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
     frame:SetHidden(true)
 
-    local background = CreateBackdrop(frame, "TAT_SettingsBackdrop", 1)
+    local background = CreateBackdrop(frame, NAMESPACE .. "_SettingsBackdrop", 1)
     background:SetAnchorFill(frame)
     background:SetCenterColor(0.035, 0.045, 0.05, 0.98)
 
@@ -587,7 +585,8 @@ function TAT:CreateSettingsUI()
                     local scope = self.accountSettings.scope == "account" and "character" or "account"
                     self:SetScope(scope)
                 elseif rowIndex == 2 then
-                    self.saved.enabled = not self.saved.enabled
+                    self:ToggleTracker()
+                    return
                 elseif rowIndex == 3 then
                     self.saved.hideWhenEmpty = not self.saved.hideWhenEmpty
                 else
@@ -627,7 +626,7 @@ function TAT:UpdateSettingsUI()
     end
     local values = {
         self.accountSettings.scope == "account" and STRINGS.accountWide or STRINGS.currentCharacter,
-        self.saved.enabled,
+        self:IsPanelEnabled(),
         self.saved.hideWhenEmpty,
         self.saved.showCriterion,
     }
@@ -647,13 +646,24 @@ function TAT:ToggleSettings()
     self.settingsFrame:SetHidden(not self.settingsFrame:IsHidden())
 end
 
+-- OptionalDependsOn sets load order only. Check the installed revision once.
+local function HasSupportedLAM()
+    local manager = GetAddOnManager()
+    for i = 1, manager:GetNumAddOns() do
+        if manager:GetAddOnInfo(i) == "LibAddonMenu-2.0" then
+            return manager:GetAddOnVersion(i) >= 43
+        end
+    end
+    return false
+end
+
 local function RegisterLAMSettings()
     local lam = LibAddonMenu2
-    if not lam or not lam.RegisterAddonPanel or not lam.RegisterOptionControls then
+    if not lam or not lam.RegisterAddonPanel or not lam.RegisterOptionControls or not HasSupportedLAM() then
         return
     end
 
-    local panelName = "TAT_SettingsPanel"
+    local panelName = NAMESPACE .. "_SettingsPanel"
     lam:RegisterAddonPanel(panelName, {
         type = "panel",
         name = "TAT",
@@ -674,11 +684,9 @@ local function RegisterLAMSettings()
         {
             type = "checkbox",
             name = STRINGS.showPanel,
-            getFunc = function() return TAT.saved.enabled end,
+            getFunc = function() return TAT:IsPanelEnabled() end,
             setFunc = function(value)
-                TAT.saved.enabled = value
-                TAT:Refresh()
-                TAT:UpdateSettingsUI()
+                TAT:SetPanelEnabled(value)
             end,
         },
         {
@@ -704,22 +712,30 @@ local function RegisterLAMSettings()
     })
 end
 
+function TAT:ToggleTracker()
+    if not self.saved then return end
+    self:SetPanelEnabled(not self:IsPanelEnabled())
+end
+
+-- Keep the original action ID so existing key assignments survive updates.
+function AlinayanTinyAchievementTracker.ToggleTracker()
+    TAT:ToggleTracker()
+end
+
 local function RegisterCommands()
+    if SLASH_COMMANDS["/tat"] then return end
     SLASH_COMMANDS["/tat"] = function(argument)
         argument = zo_strtrim(argument or ""):lower()
         if argument == "show" then
-            TAT.saved.enabled = true
-            TAT:Refresh()
+            TAT:SetPanelEnabled(true)
         elseif argument == "hide" then
-            TAT.saved.enabled = false
-            TAT:Refresh()
+            TAT:SetPanelEnabled(false)
         elseif argument == "settings" or argument == "config" then
             TAT:ToggleSettings()
         elseif argument == "help" then
             Say(STRINGS.commandHelp)
         else
-            TAT.saved.enabled = not TAT.saved.enabled
-            TAT:Refresh()
+            TAT:ToggleTracker()
         end
     end
 end
@@ -746,34 +762,47 @@ local function OnAchievementAwarded(_, _, _, achievementId)
     RefreshAfterAchievementEvent(achievementId)
 end
 
+-- Default is the pre-0.1.15 profile. Leave it intact for worlds not visited yet.
+local function LoadWorldSettings()
+    local settings = ZO_SavedVars:NewAccountWide("TAT_AccountSavedVariables", 1, nil, {}, GetWorldName())
+    if not settings.worldInitialized then
+        local defaults = TAT_AccountSavedVariables.Default
+        local account = defaults and defaults[GetDisplayName()]
+        local legacy = account and account["$AccountWide"]
+        local source = legacy and legacy.sharedProfile
+        if settings.scope == nil then
+            settings.scope = legacy and legacy.scope == "account" and "account" or "character"
+        end
+        if settings.sharedProfile == nil then
+            local profile = {}
+            if source then
+                CopyProfile(source, profile)
+                profile.initialized = source.initialized == true or #profile.achievementIds > 0
+            end
+            settings.sharedProfile = profile
+        end
+        settings.worldInitialized = true
+    end
+    settings.sharedProfile = NormalizeProfile(settings.sharedProfile or {})
+    return settings
+end
+
 local function OnAddonLoaded(_, addonName)
     if addonName ~= ADDON_NAME then
         return
     end
-    EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED)
+    EVENT_MANAGER:UnregisterForEvent(NAMESPACE, EVENT_ADD_ON_LOADED)
 
+    -- Preserve both original saved-variable keys and schema version.
     TAT.characterSaved = NormalizeProfile(ZO_SavedVars:NewCharacterIdSettings("TAT_SavedVariables", 1, nil, {
         achievementIds = {},
         accountScopeAchievementIds = {},
         x = 24,
         y = 170,
-        enabled = true,
         hideWhenEmpty = false,
         showCriterion = true,
     }))
-    TAT.accountSettings = ZO_SavedVars:NewAccountWide("TAT_AccountSavedVariables", 1, nil, {
-        scope = "character",
-        sharedProfile = {
-            initialized = false,
-            achievementIds = {},
-            x = 24,
-            y = 170,
-            enabled = true,
-            hideWhenEmpty = false,
-            showCriterion = true,
-        },
-    })
-    TAT.accountSettings.sharedProfile = NormalizeProfile(TAT.accountSettings.sharedProfile)
+    TAT.accountSettings = LoadWorldSettings()
     if TAT.accountSettings.scope == "account" then
         TAT.saved = TAT.accountSettings.sharedProfile
         if not TAT.saved.initialized then
@@ -786,7 +815,10 @@ local function OnAddonLoaded(_, addonName)
         TAT.accountSettings.scope = "character"
         TAT.saved = TAT.characterSaved
     end
-    TAT.ids = TAT:GetTrackedIds()
+    local character = TAT.characterSaved
+    if character.panelVisibility ~= "shown" and character.panelVisibility ~= "hidden" then
+        character.panelVisibility = TAT.saved.enabled and "shown" or "hidden"
+    end
     TAT:CreateUI()
     TAT:CreateSettingsUI()
     TAT.settingsFrame:SetHidden(true)
@@ -794,16 +826,15 @@ local function OnAddonLoaded(_, addonName)
     RegisterLAMSettings()
     SetupAchievementContextMenu()
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ACHIEVEMENT_UPDATED, OnAchievementUpdated)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ACHIEVEMENT_AWARDED, OnAchievementAwarded)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ACHIEVEMENTS_UPDATED, function()
+    EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_ACHIEVEMENT_UPDATED, OnAchievementUpdated)
+    EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_ACHIEVEMENT_AWARDED, OnAchievementAwarded)
+    EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_ACHIEVEMENTS_UPDATED, function()
         TAT:Refresh()
     end)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED, function()
+    EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_PLAYER_ACTIVATED, function()
         TAT:Refresh()
     end)
 
-    Say(STRINGS.loaded)
 end
 
-EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED, OnAddonLoaded)
+EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_ADD_ON_LOADED, OnAddonLoaded)

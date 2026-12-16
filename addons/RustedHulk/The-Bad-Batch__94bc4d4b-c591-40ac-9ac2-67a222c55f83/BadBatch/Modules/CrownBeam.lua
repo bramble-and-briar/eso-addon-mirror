@@ -32,7 +32,7 @@ local CB = CrownBeam
 
 CB.name        = ADDON_NAME
 CB.displayName = "Crown Beam"
-CB.version     = "0.5.2"
+CB.version     = "0.7.6"
 
 local SV_VERSION = 1
 
@@ -89,6 +89,7 @@ local GetPosition = GetUnitRawWorldPosition or GetUnitWorldPosition
 
 local function New3DTexture(parent, name, texture)
     local tex = WINDOW_MANAGER:CreateControl(name, parent, CT_TEXTURE)
+    tex.bbTexture = texture
     tex:SetTexture(texture)
     tex:Create3DRenderSpace()
     tex:SetHidden(true)
@@ -119,12 +120,54 @@ function CB:CreateDisplay()
     end
     self.crown = New3DTexture(tlw, ADDON_NAME .. "_Crown", TEX_CROWN)
 
-    -- Only while the HUD is up, not in menus.
-    local fragment = ZO_HUDFadeSceneFragment:New(tlw)
-    if HUD_SCENE then HUD_SCENE:AddFragment(fragment) end
-    if HUD_UI_SCENE then HUD_UI_SCENE:AddFragment(fragment) end
+    -- 0.5.6: shown and hidden by our own per-frame check (CB:HudUp) instead
+    -- of a scene fragment. A fragment can get stuck hidden after some screen
+    -- changes, which looked like the beam "randomly going away" until a
+    -- /reloadui. Also shows while you're on a siege weapon.
 
     self:ApplyStyle()
+end
+
+-- True while the normal game view is up (not a menu or the map).
+local HUD_SCENE_NAMES = { "hud", "hudui", "siegeBar", "siegeBarUI" }
+function CB:HudUp()
+    if not SCENE_MANAGER or not SCENE_MANAGER.IsShowing then return true end
+    for _, name in ipairs(HUD_SCENE_NAMES) do
+        if SCENE_MANAGER:IsShowing(name) then return true end
+    end
+    return false
+end
+
+-- 0.5.6: throws away and recreates every 3D surface, re-loads the pictures
+-- and re-applies the settings. Runs after load screens, respawns, leader
+-- changes, big jumps (teleports) and from the "Reset marker" button.
+function CB:Rebuild(reason)
+    if not self.tlw then return end
+    local all = { self.beams[1], self.beams[2], self.crown }
+    for _, tex in ipairs(all) do
+        if tex.Destroy3DRenderSpace then tex:Destroy3DRenderSpace() end
+    end
+    if self.tlw.Destroy3DRenderSpace then self.tlw:Destroy3DRenderSpace() end
+    self.tlw:Create3DRenderSpace()
+    self.tlw:Set3DRenderSpaceOrigin(0, 0, 0)
+    for _, tex in ipairs(all) do
+        tex:Create3DRenderSpace()
+        tex:SetTexture(tex.bbTexture)
+        tex:SetHidden(true)
+    end
+    self.rebuilds = (self.rebuilds or 0) + 1
+    self.lastRebuild = reason
+    self.lastJumpCheck = nil
+    self:ApplyStyle()
+end
+
+-- Re-loads a picture if the game dropped it.
+function CB:CheckTextures()
+    for _, tex in ipairs({ self.beams[1], self.beams[2], self.crown }) do
+        if tex.IsTextureLoaded and not tex:IsTextureLoaded() then
+            tex:SetTexture(tex.bbTexture)
+        end
+    end
 end
 
 -- Applies the settings that don't change every frame.
@@ -177,6 +220,10 @@ end
 ---------------------------------------------------------------------------
 
 function CB:OnUpdate()
+    local hudUp = self:HudUp()
+    self.tlw:SetHidden(not hudUp)
+    if not hudUp then return end -- a menu or the map is open: keep the last status
+
     local tag = self:TargetTag()
     if not tag then self.status = "no leader to mark" self:HideAll() return end
 
@@ -188,6 +235,19 @@ function CB:OnUpdate()
         return
     end
     self.status, self.statusTag = "marking", tag
+
+    -- A big jump in your own position (teleport, respawn, wayshrine) can
+    -- shift the game's 3D space: rebuild once to be safe.
+    if self.lastJumpCheck then
+        local jx, jy, jz = px - self.lastJumpCheck[1], py - self.lastJumpCheck[2], pz - self.lastJumpCheck[3]
+        if jx * jx + jy * jy + jz * jz > 5000 * 5000 then -- 50 m in one frame
+            self.lastJumpCheck = nil
+            self:Rebuild("teleport")
+            return
+        end
+    end
+    self.lastJumpCheck = self.lastJumpCheck or {}
+    self.lastJumpCheck[1], self.lastJumpCheck[2], self.lastJumpCheck[3] = px, py, pz
 
     local sv = self.sv
     local rx, ry, rz = WorldPositionToGuiRender3DPosition(x, y, z)
@@ -241,8 +301,18 @@ function CB:UpdateActive()
     local masterOn = not (BadBatch and BadBatch.IsEnabled) or BadBatch:IsEnabled()
     local want = previewing or (masterOn and self.sv.enabled and IsUnitGrouped("player") and self:InAllowedZone())
     if want and not self.running then
-        EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_Update", 0, function() self:OnUpdate() end)
+        -- 0.5.6: an error in one frame no longer stops the marker for good.
+        EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_Update", 0, function()
+            self.lastTick = GetFrameTimeMilliseconds()
+            local ok, err = pcall(self.OnUpdate, self)
+            if not ok then
+                self.lastError = tostring(err)
+                self.errors = (self.errors or 0) + 1
+                self:HideAll()
+            end
+        end)
         self.running = true
+        self.lastTick = GetFrameTimeMilliseconds()
     elseif not want and self.running then
         EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_Update")
         self.running = false
@@ -269,6 +339,25 @@ function CB:StatusText()
     return "Running: " .. (self.status or "starting")
 end
 
+-- Second status line: how often it has repaired itself (for bug reports).
+function CB:RepairText()
+    local text = string.format("Repairs: %d", self.rebuilds or 0)
+    if self.lastRebuild then text = text .. " (last: " .. self.lastRebuild .. ")" end
+    if self.errors and self.errors > 0 then
+        text = text .. string.format(" - errors: %d", self.errors)
+    end
+    return text
+end
+
+-- The "Reset marker" button and /crownbeam reset.
+function CB:Reset()
+    if self.running then
+        EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_Update")
+        self.running = false
+    end
+    self:Rebuild("reset")
+end
+
 -- Shows the marker on yourself for 10 seconds (no group needed).
 function CB:Preview()
     self.previewUntil = GetFrameTimeMilliseconds() + 10000
@@ -287,8 +376,8 @@ function CB:RegisterEvents()
     -- switched on. Now it re-checks after loading, listens to more group
     -- events, and has a slow safety check every 2 seconds.
     em:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED, function()
-        -- Re-anchor the 3D space after every load screen.
-        if self.tlw then self.tlw:Set3DRenderSpaceOrigin(0, 0, 0) end
+        -- Rebuild the 3D space after every load screen.
+        self:Rebuild("load screen")
         Update()
         zo_callLater(Update, 1000)
         zo_callLater(Update, 3000)
@@ -297,7 +386,16 @@ function CB:RegisterEvents()
     em:RegisterForEvent(ADDON_NAME, EVENT_GROUP_MEMBER_JOINED, Update)
     em:RegisterForEvent(ADDON_NAME .. "_Left", EVENT_GROUP_MEMBER_LEFT, Update)
     em:RegisterForEvent(ADDON_NAME, EVENT_GROUP_UPDATE, Update)
-    em:RegisterForEvent(ADDON_NAME, EVENT_LEADER_UPDATE, Update)
+    em:RegisterForEvent(ADDON_NAME, EVENT_LEADER_UPDATE, function()
+        self:Rebuild("new leader")
+        Update()
+    end)
+    if EVENT_PLAYER_ALIVE then
+        em:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ALIVE, function()
+            self:Rebuild("respawn")
+            Update()
+        end)
+    end
     if EVENT_GROUP_MEMBER_CONNECTED_STATUS then
         em:RegisterForEvent(ADDON_NAME, EVENT_GROUP_MEMBER_CONNECTED_STATUS, Update)
     end
@@ -308,8 +406,22 @@ function CB:RegisterEvents()
     if EVENT_ZONE_CHANGED then
         em:RegisterForEvent(ADDON_NAME, EVENT_ZONE_CHANGED, Update)
     end
-    -- Safety net: a cheap check every 2 seconds catches anything the events miss.
-    em:RegisterForUpdate(ADDON_NAME .. "_Watch", 2000, Update)
+    -- Safety net every 2 seconds: switch on if needed, restart the per-frame
+    -- update if it has stalled, and re-load dropped pictures every 30 s.
+    local watchCount = 0
+    em:RegisterForUpdate(ADDON_NAME .. "_Watch", 2000, function()
+        if self.running and GetFrameTimeMilliseconds() - (self.lastTick or 0) > 4000 then
+            EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_Update")
+            self.running = false
+            self:Rebuild("stalled")
+        end
+        Update()
+        watchCount = watchCount + 1
+        if watchCount >= 15 then
+            watchCount = 0
+            if self.running then self:CheckTextures() end
+        end
+    end)
 end
 
 ---------------------------------------------------------------------------
@@ -378,7 +490,11 @@ function CB:RegisterBadBatchMenu()
                       set = function(value) sv.color = value; Apply() end,
                       disabled = Off },
                     Slider("opacity", "Opacity (%)", "How strong the marker is.", 20, 100, 5, Off),
+                    { type = "button", label = "Reset marker", buttonText = "RESET",
+                      tooltip = "Rebuilds the marker if it ever stops showing. No /reloadui needed.",
+                      onClick = function() self:Reset() end },
                     { type = "info", label = "Status", diag = true, value = function() return self:StatusText() end },
+                    { type = "info", label = "Repairs", diag = true, value = function() return self:RepairText() end },
                 },
             },
             {
@@ -418,7 +534,9 @@ function CB:Initialize()
     self:RegisterBadBatchMenu()
     self:RegisterEvents()
 
-    SLASH_COMMANDS["/crownbeam"] = function() self:Preview() end
+    SLASH_COMMANDS["/crownbeam"] = function(arg)
+        if arg and zo_strlower(arg) == "reset" then self:Reset() else self:Preview() end
+    end
 end
 
 -- Bundled in the Bad Batch add-on: wait for "BadBatch" to load.

@@ -57,7 +57,7 @@ ZO_CreateStringId("SI_SYNERGY_NAME_RESOURCE_TIP_SET", "Если эти комп�
 ZO_CreateStringId("SI_SYNERGY_NAME_ALKOSH", "Настройки Alkosh")
 ZO_CreateStringId("SI_SYNERGY_ALKOSHUI", "Включить интерфейс Alkosh")
 ZO_CreateStringId("SI_SYNERGY_ALKOSH_LIST", "Список Alkosh")
-ZO_CreateStringId("SI_SYNERGY_ALKOSH_COUNT", "Мин. "..(MAX_BOSSES-1).." = только боссы")
+ZO_CreateStringId("SI_SYNERGY_ALKOSH_COUNT", "Мин. "..(BSCASynergy.MAX_BOSSES).." = только боссы")
 ZO_CreateStringId("SI_SYNERGY_SOUND_VOLL", "Громкость")
 ZO_CreateStringId("SI_SYNERGY_SOUND_TEST", "Тест звука")
 ZO_CreateStringId("SI_SYNERGY_UI_MARK_BOSS", " (только для боссов)")

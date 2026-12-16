@@ -57,7 +57,7 @@ ZO_CreateStringId("SI_SYNERGY_NAME_RESOURCE_TIP_SET", "Si ces ensembles sont éq
 ZO_CreateStringId("SI_SYNERGY_NAME_ALKOSH", "Paramètres Alkosh")
 ZO_CreateStringId("SI_SYNERGY_ALKOSHUI", "Activer l’interface Alkosh")
 ZO_CreateStringId("SI_SYNERGY_ALKOSH_LIST", "Liste Alkosh")
-ZO_CreateStringId("SI_SYNERGY_ALKOSH_COUNT", "Min. "..(MAX_BOSSES-1).." = Boss uniquement")
+ZO_CreateStringId("SI_SYNERGY_ALKOSH_COUNT", "Min. "..(BSCASynergy.MAX_BOSSES).." = Boss uniquement")
 ZO_CreateStringId("SI_SYNERGY_SOUND_VOLL", "Volume")
 ZO_CreateStringId("SI_SYNERGY_SOUND_TEST", "Tester le son")
 ZO_CreateStringId("SI_SYNERGY_UI_MARK_BOSS", " (boss uniquement)")

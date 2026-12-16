@@ -1,17 +1,19 @@
-## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v2026.12.09.03|r
-## Description: Small comforts: Select all, fishing, queue alert, gear lock, dungeon finder tools, Cloudrest swap, combat log, @names, callouts, who pulled, both bars, stacks, armory looks, set binding, auto eat, repair, charge, pets away, fewer pop-ups, open all, reminders, leads. All start off.
+## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v2026.12.15.01|r
+## Description: Small comforts: select all, fishing, queue alert, gear lock, dungeons, combat log, @names, callouts, who pulled, both bars, stacks, armory, binding, auto eat, repair, charge, fewer pop-ups, leads, chat windows, group frames, resource bars, side panel, auto invite. All start off.
 ## Author: Furyous
-## Version: 2026.12.09.03
-## AddOnVersion: 2026120903
+## Version: 2026.12.15.01
+## AddOnVersion: 2026121501
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysQualityOfLife_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026120801 LibFoodDrinkBuff>=19
+## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026121403 LibFoodDrinkBuff>=19
 ## OptionalDependsOn: FurysCommandCenter LibGroupCombatStats
 
 FurysQualityOfLife.lua
 Fury.lua
 Alerts.lua
 SelectAll.lua
+AutoRefine.lua
+AutoDeconstruct.lua
 Fishing.lua
 Locks.lua
 Pledges.lua
@@ -35,9 +37,24 @@ Reminders.lua
 Stickerbook.lua
 CloudrestSwap.lua
 Surveys.lua
+ChatWindows.xml
+ChatWindows.lua
+HudPiece.lua
+GroupFrames.lua
+ResourceBars.lua
+SidePanel.lua
+GameWindows.lua
+MoveMode.lua
 LeadSources.lua
 Leads.lua
 Leads.xml
+AutoInvite.xml
+AutoInvite.lua
+QuestTracker.lua
+Rapport.lua
+GearCheck.lua
+QuickPicker.lua
+BossTimer.lua
 Settings.lua
 Walkthrough.lua
 CommandCenter.lua

@@ -69,16 +69,23 @@ local function Render()
     end
 end
 
-local function Apply(tag, started, ending)
+local function Apply(tag, started, ending, freshGain)
     tag = Canonical(tag)
     if not tag or not DoesUnitExist(tag) or not IsUnitPlayer(tag) or IsUnitDead(tag) then return end
     local owner = GetUnitDisplayName(tag)
     if not owner or owner == "" then return end
     local oldRelease = released[tag]
-    if oldRelease and oldRelease.owner == owner and type(started) == "number"
+    if not freshGain and oldRelease and oldRelease.owner == owner and type(started) == "number"
         and started <= oldRelease.started + 0.05 then return end
-    local record = T.Apply(records, tag, owner, started, ending, Now())
-    if record then record.preview = nil end
+    local now = Now()
+    local record, changed = T.Apply(records, tag, owner, started, ending, now)
+    if record then
+        record.preview = nil
+        if freshGain then
+            released[tag] = nil
+            if changed then record.holdStarted = now end
+        end
+    end
 end
 
 local function OnEffect(_, change, _, _, tag, started, ending,
@@ -96,7 +103,7 @@ local function OnEffect(_, change, _, _, tag, started, ending,
             Remove(tag)
         end
     elseif change == EFFECT_RESULT_GAINED or change == EFFECT_RESULT_UPDATED then
-        Apply(tag, started, ending)
+        Apply(tag, started, ending, change == EFFECT_RESULT_GAINED)
     end
 end
 

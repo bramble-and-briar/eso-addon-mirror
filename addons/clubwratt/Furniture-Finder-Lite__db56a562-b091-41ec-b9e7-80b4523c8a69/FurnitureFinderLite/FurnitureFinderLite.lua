@@ -3,16 +3,13 @@
 FurnitureFinderLite = {
     name = "FurnitureFinderLite",
     displayName = "Furniture Finder Lite",
-    version = "1.0.1",
+    version = "1.0.2",
     savedVarsName = "FurnitureFinderLiteSavedVars",
     savedVarsVersion = 1,
     state = {
         savedVars = {
             -- Source lines in furnishing tooltips.
             enabled = true,
-            -- Diagnostics to the LibConsoleLogger buffer (/ffl export ships it); /ffl debug
-            -- switches them on.
-            debug = false,
         },
     },
     diagnostics = {
@@ -23,17 +20,6 @@ FurnitureFinderLite = {
     },
 }
 local FFL = FurnitureFinderLite
-
-local logger = nil
-
--- LibConsoleLogger is optional: without it (or with debug off) diagnostics are dropped.
-local function GetLogger()
-    if logger == nil then
-        local lib = rawget(_G, "LibConsoleLogger")
-        logger = lib and lib.For and lib:For(FFL.name) or false
-    end
-    return logger or nil
-end
 
 ---@param fmt string
 ---@return string
@@ -67,17 +53,6 @@ function FFL.Chat(line)
     end
 end
 
----Diagnostic line. Debug mode only: buffered for /ffl export.
-function FFL.Log(fmt, ...)
-    if FFL.state.savedVars.debug ~= true then
-        return
-    end
-    local log = GetLogger()
-    if log then
-        log:Buffer(Fmt(fmt, ...))
-    end
-end
-
 ---Bump a named counter (dumped by /ffl status).
 ---@param key string
 function FFL.Count(key)
@@ -91,10 +66,9 @@ local function RecordError(label, err)
     if #errors < 30 then
         errors[#errors + 1] = message
     end
-    FFL.Log("ERROR %s", message)
 end
 
----Run fn under pcall; log and remember any error. Returns ok plus fn's results.
+---Run fn under pcall; remember any error (/ffl lists the last of them). Returns ok plus fn's results.
 ---@param label string
 ---@param fn function
 function FFL.SafeCall(label, fn, ...)
@@ -117,15 +91,4 @@ function FFL.Guard(label, fn)
             RecordError(label, err)
         end
     end
-end
-
----Ship the buffered log to the configured receiver.
-function FFL.Export()
-    local lib = rawget(_G, "LibConsoleLogger")
-    if not (lib and lib.Export) then
-        FFL.Chat("LibConsoleLogger not installed; nothing to export")
-        return
-    end
-    local ok, reason = lib:Export()
-    FFL.Chat(Fmt("export %s%s", ok and "started" or "FAILED", reason and (": " .. tostring(reason)) or ""))
 end

@@ -1,4 +1,4 @@
-Houser's Ephemera  1.2.1
+Houser's Ephemera  1.3.0
 by Guardianwulf & Claude
 
 Leave stories in your home. Visitors find them, read them, and collect them.
@@ -36,13 +36,21 @@ WRITING A PAPER
 1. Click Write a paper (or type /ephemera write).
 2. Give it a title and the text (up to 4,000 characters).
    Tip: a line with just --- on it starts a new page.
-3. Choose the paper (68 to pick from: parchment, letters, wanted posters,
-   a bounty notice, scouting reports, a stretched hide, illuminated
-   manuscript pages, Dibella's page, Vows of Mara, Hircine's hunt,
-   playbills, a brass plate, a Summerset gryphon paper, a Dragonguard
-   banner, festival cards for Hanukkah, Diwali, Kwanzaa and Lunar New
-   Year...), the voice (handwriting), text size and ink, plus up to two
-   overlays (burns, blood, mold, water stains, margin notes...) and a seal.
+3. Choose the paper (91 to pick from: parchment, letters, wanted posters, a
+   bounty notice, scouting reports, a stretched hide, illuminated manuscript
+   pages, Dibella's page, Vows of Mara, Hircine's hunt, playbills, a brass
+   plate, a Summerset gryphon paper, a Dragonguard banner, festival cards
+   for Hanukkah, Diwali, Kwanzaa and Lunar New Year, the Witches Festival
+   and Jester's Festival, a treasure map, a home tour invitation, a deed, a
+   notice of debt, a composer's draft, a shopping list, a healer's case
+   notes, an apothecary's prescription, library cards (one from Eyevea,
+   mostly borrowed by Ulfsild), a "from the desk of" memo, thank-you cards
+   (dainty or rugged), a commendation, a condolence card, and "we regret to
+   inform you" letters signed by each alliance's Grand Warlord, and some
+   very official junk mail...), the voice (handwriting), text size and ink,
+   plus up to two overlays (burns, blood, mold, water stains, margin notes,
+   a lipstick kiss, a tea-cup ring, kitchen stains, muddy paw prints,
+   stamps...) and a seal.
    Seals include all three alliances, the Mages and Fighters Guilds, the
    Undaunted, the Dragonguard and a Summerset gryphon.
    Long text shrinks to fit the page; if you want it bigger, split it into
@@ -95,6 +103,20 @@ WHAT IT TOUCHES (full disclosure)
 - Don't want a particular piece used? Aim at it in the housing editor and
   type /ephemera walkin leave. (/ephemera walkin use puts it back in play.)
 - /ephemera walkin off puts every piece back exactly how it was.
+- Safety check (1.2.4): every piece the addon turns is watched. If one is
+  ever found moved (not just turned) while the housing editor is closed,
+  walk-in papers pause in that home and you're told in chat. If you moved
+  it yourself (for example with EHT), /ephemera walkin on carries on.
+  Pieces that move by themselves (on a path, pets, mounts, assistants) are
+  never turned or watched, and can't be marked as papers. Don't want the
+  check at all? /ephemera safety off (and /ephemera safety on to restart).
+- Which homes? (1.2.4) /ephemera homes lists every home where Ephemera has
+  ever turned a piece, with dates and how many pieces, and whether any are
+  still turned. A home that isn't on the list has never been touched. The
+  list is never cleared, even if you remove your papers or turn walk-in off.
+  Homes used before 1.2.4 are listed from what's still on file, without a
+  date; a home whose papers were all removed before 1.2.4 can't be listed.
+  /ephemera homes log shows any safety-check reports.
 
 If pieces dropped (1.2.0 only): small pieces may be sitting inside the
 furniture they were linked to, at its base. Tab-target them or use
@@ -130,6 +152,21 @@ Sheogorath's butterflies, Mara's rings, flies (or flies and maggots),
 a centipede, Worm Cult grave worms, and a heart, still beating.
 New in 1.2, for the holidays: a Hanukkah menorah, a Kwanzaa kinara, Diwali
 diyas and Lunar New Year lanterns, each with real little flames.
+New in 1.3, cozy glows for every season: fall leaves drifting down, a
+cornucopia, ghost kitty paw prints padding across the book, a little sun
+warming the cover, candlelight, the twin moons Masser and Secunda, and a
+fat, happy honeybee buzzing round the book trailing pollen, and steam
+curling up "fresh from the oven" (lovely on a recipe with kitchen stains),
+a gold coin slowly revolving over the book, glinting as it turns, and a
+floating hollowjack for the Witches Festival, lit from inside, and a warty
+toad that snaps up a buzzing fly with its tongue (for swamps and witches),
+a paintbrush resting in a swirling pool of paint (for artists' studios),
+a spilled test tube oozing glowing goo (for alchemists), and golden
+notes dancing up off the book (for bards), and a pipe resting on a
+teacup saucer, its smoke wafting lazily up, and a slowly revolving
+alliance shield for each alliance (lovely with the condolence letters),
+a rainbow trout leaping out of the book with a splash (for lodges), and
+a lightning bug slowly circling the paper, blinking.
 
 ------------------------------------------------------------
 READING AND COLLECTING
@@ -178,6 +215,87 @@ users will ask visitors to sign in).
 Houser's Ephemera isn't affiliated with AO3.
 
 ------------------------------------------------------------
+THE COLLECTION (version 1.3.0)
+Everything you can choose in the paper editor. ★ = new in 1.3.0.
+------------------------------------------------------------
+Papers (91): Bound book · Old journal · Scrap of paper · Elven page ·
+  Darkened book · Folded letter · Pocket note · Letter, wax sealed · Letter,
+  black seal · Letter, Black Hand · Rolled parchment · Rolled parchment,
+  worn · Scroll · Scroll, ribboned · Crumbling fragment · Stretched hide ·
+  Ship's logbook · Brass plate · Scouting report · Guild communiqué · Bounty
+  notice · Wanted, Black Hand (a few words) · Apocrypha page · Apocrypha
+  page, inked · Doodled notes · School note · School note, reply · Frosted
+  page · Festival of Lights (Hanukkah) · Diwali card · Kwanzaa card · Lunar
+  New Year card · Dragonguard banner · Summerset gryphon paper · Holly card
+  · Wish list, blank · Wish list · Gift tag · Recipe card · Candy-stripe
+  card · Last will · Warning notice · Lost notice · Found notice · Help
+  wanted · For sale · Menu · Menu, fine dining · Menu, tavern · Chalkboard ·
+  Price list · Thieves' job board · Thieves' ledger · Illuminated page, blue
+  · Illuminated page, red · Illuminated page, green · Illuminated page,
+  purple · Illuminated page, black · Illuminated page, banded, blue ·
+  Illuminated page, banded, red · Illuminated page, floral, blue ·
+  Illuminated page, floral, red · Dibella's page · Vows of Mara · Mara's
+  blessing · Hircine's hunt · Playbill · Playbill, final performance ·
+  Treasure map ★ · Witches Festival card ★ · Jester's Festival card ★ · Home
+  tour invitation ★ · Composer's draft ★ · Thank-you card ★ · Thank-you
+  card, rugged ★ · Commendation ★ · Our deepest condolences ★ · We regret to
+  inform you, Aldmeri Dominion ★ · We regret to inform you, Daggerfall
+  Covenant ★ · We regret to inform you, Ebonheart Pact ★ · Junk mail:
+  extended warranty ★ · Junk mail: you've won! ★ · Junk mail: pre-approved
+  loan ★ · Shopping list ★ · From the desk of (title = the name) ★ · Library
+  card (title = the book) ★ · Library card, Eyevea (Ulfsild's) ★ · Healer's
+  case notes (title = the patient) ★ · Apothecary prescription (title = the
+  patient) ★ · Notice of debt ★ · Deed of ownership ★
+
+Glows (59): Gold · Ghost · Sinister · Ooze · Mora's tentacles · Frost,
+  glistening · Frost, glowing · Frost, glow + glisten · Snowfall · Arcane ·
+  Fire · Festive, confetti · Festive, sparkler · Festive, fireworks · The
+  Green, vines · The Green, heartwood knot · Water drop · Sea, galleon ·
+  Bloom, garden · Bloom, lily pond · Watcher's eyes · Mimic · Web, Mephala's
+  spiders · Web, warning spider · Web, dusty cobweb · Molag Bal's Dark
+  Anchor · The Aedra, eight planets · The Aedra, nine (with Talos) ·
+  Sheogorath's butterflies · Mara's rings · Flies · Flies, rot · Centipede ·
+  Worm Cult grave worms · A heart, still beating · Hanukkah menorah ·
+  Kwanzaa kinara · Diwali diyas · Lunar New Year lanterns · Fall leaves ★ ·
+  Cornucopia ★ · Ghost kitty paw prints ★ · Little sun ★ · Candlelight ★ ·
+  Twin moons ★ · Honeybee ★ · Fresh from the oven ★ · Gold coin ★ ·
+  Hollowjack ★ · Toad and fly ★ · Paintbrush ★ · Spilled test tube ★ ·
+  Dancing notes ★ · Pipe and saucer ★ · Alliance shield, Aldmeri Dominion ★
+  · Alliance shield, Daggerfall Covenant ★ · Alliance shield, Ebonheart Pact
+  ★ · Leaping trout ★ · Lightning bug ★
+
+Overlays and stamps (53): Claw marks, bloody · Claw marks · Blood splatter ·
+  Blood splatter, no drips · Blood, drips from the top · Black handprint ·
+  Bloody handprint · Faded handprint · Thumbprints · Ink spatter · Ink blots
+  · Green ichor · Water stain · Grime · Soot · Burned edges · Crumpled ·
+  Crumpled, badly · Mold · Margin sketches · Margin diagrams · Grade: A+ ·
+  Grade: D- · Grade: F · Editor's rejection · Stamp: DANGER · Stamp: HERESY
+  · Stamp: PENDING · Stamp: REJECTED · Stamp: WARRANT · Stamp: NO CHEESE ·
+  Stamp: MORE CHEESE · Stamp: RETURN TO SENDER ★ · Stamp: EYES ONLY ★ ·
+  Stamp: EYES ONLY, Aldmeri Dominion ★ · Stamp: EYES ONLY, Daggerfall
+  Covenant ★ · Stamp: EYES ONLY, Ebonheart Pact ★ · Stamp: OVERDUE ★ ·
+  Stamp: PAID ★ · Lipstick kiss ★ · Tea-cup ring ★ · Muddy paw prints ★ ·
+  Stamp: FROM THE DESK OF ★ · Stamp: URGENT ★ · Stamp: CONFIDENTIAL ★ ·
+  Stamp: RECEIVED ★ · Stamp: VOID ★ · Stamp: COPY ★ · Stamp: QUARANTINE ★ ·
+  Stamp: FIT FOR DUTY ★ · Stamp: UNFIT FOR DUTY ★ · Stamp: PROPERTY OF THE
+  MAGES GUILD LIBRARY ★ · Kitchen stains ★
+
+Seals (17): Red wax, half · Red wax, broken · Black wax · Black wax, half ·
+  Black wax, broken · Black Hand · Black Hand, half · Black Hand, broken ·
+  Approved · Aldmeri Dominion · Daggerfall Covenant · Ebonheart Pact · Mages
+  Guild · Fighters Guild · Dragonguard · Summerset gryphon · Undaunted
+
+Voices (handwriting) (21): The game's own · Old print · Celtic scribe ·
+  Church · Hasty scrawl · Sea-worn hand · Elegant script · Grandmother's
+  hand · Carved stone · Ornate capitals · Blackletter · Gothic · Storybook ·
+  Whimsical · Dripping horror · Scratched · Flourished · Machine stamp ·
+  Brush strokes · Thin capitals · Nord runes title
+
+Inks (12): Paper's own · Black · Sepia · Dried blood · Crimson · Apocrypha
+  green · Ice blue · Slate grey · Chalk white · Glowing ichor · Gold leaf ·
+  Royal purple
+
+------------------------------------------------------------
 SLASH COMMANDS (for those who like them)
 ------------------------------------------------------------
 /ephemera write [n]       open the editor (n = paper number)
@@ -192,6 +310,8 @@ SLASH COMMANDS (for those who like them)
 /ephemera explicit        show or hide story links rated Explicit
 /ephemera walkin [on|off] check walk-in papers here, or turn them on or off
 /ephemera walkin leave    (in the housing editor) never use the aimed piece
+/ephemera homes [log]     every home Ephemera has turned pieces in
+/ephemera safety [on|off] the safety check that watches turned pieces
 /ephemera find <name>     lost a piece? a beacon shows every placed piece with
                           that name, through walls and floors
 
@@ -213,5 +333,18 @@ NOTES
 - This addon's code was written by Claude, an AI by Anthropic, working with
   Guardianwulf, who designed and tested every feature in game. The art was
   made for the addon. Fonts are free open-licence fonts (licences in fonts\).
+
+------------------------------------------------------------
+THANK YOU, TESTERS
+------------------------------------------------------------
+Every fix below started with a houser who took the time to tell us.
+  GusThermopyle     Bug Hunter. Found the double-marked book (fixed in
+                    1.2.3) and the vanishing ink: a paper's text missing on
+                    the first read after logging in (fixed in 1.2.4).
+  CeeCee            First visitor tests: share codes in two houses (1.0) and
+                    the walk-in tests that shaped 1.1 and 1.2.
+  DreamerEternal888 A careful report of furniture shifting by a centimetre
+                    or two, which led to 1.2.4's safety check, so Ephemera
+                    now watches every piece it turns.
 
 Feedback and bug reports: the comments on the ESOUI page.

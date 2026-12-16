@@ -3,11 +3,18 @@
 -- THE RULE IN WORDS
 --   The fair base     the Fair Price of the held kind's own group (its level, and its quality where quality sets
 --                     the price). With no price but listings standing, the listing to beat.
---   The listing to beat   the cheapest standing listing worth undercutting: going up from the cheapest, one is
---                     passed over where it is a give-away, under the listings' own fence (read once five stand)
---                     or under half the Fair Price; the first one left is it, unless it stands above the Fair
+--   The listing to beat   the cheapest standing listing that competes for his buyer, the store he lists into
+--                     being his trader. Under half the Fair Price none competes: a give-away that a buyer takes
+--                     first. Near (at his trader, or in its district this week) every other one competes: it stands
+--                     where his buyer looks, out of line with the rest or not, old or not (James, 2026-12-11: "if
+--                     it's a district with high traffic, those are the ones that matter. Especially within the
+--                     same district, and even more especially within the exact same trader"). Elsewhere, going up
+--                     from the cheapest, one is passed over where it is under the listings' own fence (read once
+--                     five stand) or, where a Fair Price stands, at a quiet trader (under the median's traffic,
+--                     QUIET_RANK: few buyers pass it); the first one left is it, unless it stands above the Fair
 --                     Price and is either more than a day old (a price that did not sell) or over one and a half
---                     times it (a hope, no guide): then there is none.
+--                     times it (a hope, no guide): then none elsewhere. The cheaper of the near one and the one
+--                     elsewhere is it.
 --   The fence         the lower quartile times the lesser of (lower / upper quartile) ^ 1.5 and keep (what the
 --                     trader leaves a seller). Under it a listing is both out of line with the rest (Tukey's fence
 --                     on the prices' logarithms) and cheap enough that buying it to sell again at the lower
@@ -24,10 +31,12 @@
 --                     Depth's, at that price for one.
 --
 -- WHAT IT WRITES
---   Sell.Of(In, Out, stack, level, quality), which makes the held kind's group the head:
+--   Sell.Of(In, Out, stack, level, quality, trader), which makes the held kind's group the head; trader: the
+--   number of the trader of the store he lists into (nil or 0: not known, so nothing is near):
 --     sellFair, sellFairTotal     the fair base for one and its start price for the stack (0: none)
 --     sellQuick, sellQuickTotal   the quick base and its start price
 --     sellBeat, sellBeatAt        the listing to beat, for one, and its place in In's listing arrays (0: none)
+--     sellBeatNear                where it stands: 2 at his trader, 1 in its district, 0 elsewhere or none
 --   Sell.At(In, Out, total, stack): sellEach (for one), sellBrings (gold after fee and cut), and Depth.Of's figures
 --
 -- PURE, for the screen's presses and lines:
@@ -52,6 +61,8 @@ local BARGAIN_SHARE = 0.5
 local HOPEFUL_SHARE = 1.5
 -- A listing above the Fair Price, up longer than this, is a price that did not sell.
 local STALE_S = 86400
+-- Elsewhere, a trader under this traffic rank is quiet (the median trader 0.5); one with no figure is the median.
+local QUIET_RANK, UNKNOWN_RANK = 0.5, 0.5
 -- A start price is put at most this many percent under its base.
 local MAX_PERCENT = 20
 -- From this price for one up, a start price is whole gold and may end in 9.
@@ -137,30 +148,59 @@ local function Quantile(In, n, share)
   return low + (high - low) * (at - below)
 end
 
--- The listing to beat among the head group's standing listings, against the Fair Price `fair` (0: none known).
--- Its price for one and its place in In's listing arrays; 0, 0 where there is none.
-function Sell.Beat(In, Out, fair)
+-- Where listing i stands from his trader `mine`: 2 at it, 1 in its district this week, 0 elsewhere.
+local function Near(In, i, mine, district)
+  local trader = In.listingTrader[i]
+  if trader == mine then
+    return 2
+  end
+  return (district > 0 and In.traderPlace[trader] == district) and 1 or 0
+end
+
+-- The first listing elsewhere, going up from the cheapest, that the rule takes; 0 at the first that ends the look.
+local function Elsewhere(In, n, fair, mine, district, fence)
+  for k = 1, n do
+    local i = Depth.line[k]
+    local each = In.listingEach[i]
+    local busy = fair <= 0 or (In.traderRank[In.listingTrader[i]] or UNKNOWN_RANK) >= QUIET_RANK
+    if Near(In, i, mine, district) == 0 and busy and each >= fence and each >= fair * BARGAIN_SHARE then
+      if fair > 0 and each > fair then
+        local stale = In.now - (In.listingEnds[i] - Evidence.LISTING_S) > STALE_S
+        if stale or each > fair * HOPEFUL_SHARE then
+          return 0
+        end
+      end
+      return k
+    end
+  end
+  return 0
+end
+
+-- The listing to beat among the head group's standing listings, against the Fair Price `fair` (0: none known),
+-- for a listing put up at the trader `mine` (nil or 0: not known). Its price for one, its place in In's listing
+-- arrays and where it stands (Near); 0, 0, 0 where there is none.
+function Sell.Beat(In, Out, fair, mine)
   local n = Depth.Line(In, Out)
+  mine = mine or 0
+  local district = mine > 0 and In.traderPlace[mine] or 0
   local fence = 0
   if n >= MIN_SPREAD then
     local lower = Quantile(In, n, 0.25)
     local tukey = (lower / Quantile(In, n, 0.75)) ^ FENCE
     fence = lower * (tukey < In.keep and tukey or In.keep)
   end
-  for k = 1, n do
+  local far = Elsewhere(In, n, fair, mine, district, fence)
+  for k = 1, far > 0 and far or n do       -- (a near one cheaper than the one elsewhere, the line being cheapest first)
     local i = Depth.line[k]
-    local each = In.listingEach[i]
-    if each >= fence and each >= fair * BARGAIN_SHARE then
-      if fair > 0 and each > fair then
-        local stale = In.now - (In.listingEnds[i] - Evidence.LISTING_S) > STALE_S
-        if stale or each > fair * HOPEFUL_SHARE then
-          return 0, 0
-        end
-      end
-      return each, i
+    local near = Near(In, i, mine, district)
+    if near > 0 and In.listingEach[i] >= fair * BARGAIN_SHARE then
+      return In.listingEach[i], i, near
     end
   end
-  return 0, 0
+  if far > 0 then
+    return In.listingEach[Depth.line[far]], Depth.line[far], 0
+  end
+  return 0, 0, 0
 end
 
 -- The group of a kind; 0 where nothing of it is known.
@@ -182,15 +222,15 @@ local function Start(In, base, stack)
 end
 
 -- Reads what Price.Of and Pace.Of wrote for the same item.
-function Sell.Of(In, Out, stack, level, quality)
+function Sell.Of(In, Out, stack, level, quality, trader)
   Evidence.Head(GroupOf(In, Out, level, quality))
-  local beat, at = 0, 0
+  local beat, at, near = 0, 0, 0
   if Out.group > 0 then
-    beat, at = Sell.Beat(In, Out, Out.price)
+    beat, at, near = Sell.Beat(In, Out, Out.price, trader)
   end
   local fair = Out.price > 0 and Out.price or beat
   local quick = (beat > 0 and beat < fair) and beat or fair
-  Out.sellBeat, Out.sellBeatAt, Out.sellFair, Out.sellQuick = beat, at, fair, quick
+  Out.sellBeat, Out.sellBeatAt, Out.sellBeatNear, Out.sellFair, Out.sellQuick = beat, at, near, fair, quick
   Out.sellFairTotal, Out.sellQuickTotal = Start(In, fair, stack), Start(In, quick, stack)
 end
 

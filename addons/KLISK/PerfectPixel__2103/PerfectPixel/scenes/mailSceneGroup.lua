@@ -1,4 +1,4 @@
-local PP = PP --- @class PP
+local PP = PP ---@class (partial) PP
 local removeFragmentsFromScene = PP.removeFragmentsFromScene
 
 -- Constants for fragment removal
@@ -259,7 +259,9 @@ local function Edit_MailSend()
     PP:CreateBackground(ZO_MailSend, --[[#1]] nil, nil, nil, -10, -10, --[[#2]] nil, nil, nil, 0, 6)
 
     -- Hide inventory background when mail send is open
-    PP:HideBackgroundForScene(MAIL_SEND_SCENE, ZO_PlayerInventory.PP_BG)
+    if ZO_PlayerInventory.PP_BG then
+        PP:HideBackgroundForScene(MAIL_SEND_SCENE, ZO_PlayerInventory.PP_BG)
+    end
 
     -- Position the send mail window
     PP.Anchor(ZO_MailSend, --[[#1]] TOPRIGHT, GuiRoot, TOPRIGHT, 0, 120, --[[#2]] true, BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, 0, -90)
@@ -294,10 +296,34 @@ end
 
 -- Main mail scene group function
 PP.mailSceneGroup = function ()
-    local SV = PP.savedVars.ListStyle
+--===============================================================================================--
+	local SV_VER		= 0.1
+	local DEF = {
+		enableScenesPPLook	= true,
+	}
+	local SV = PP:AddNewSavedVars(SV_VER, "MailSceneGroup", DEF)
+	---------------------------------------------
+	table.insert(PP.optionsData,
+	{	type				= "submenu",
+		name				= GetString(PP_LAM_SCENE_MAIL),
+		controls = {
+			{	type				= "checkbox",
+				name				= GetString(PP_LAM_ACTIVATE),
+				getFunc				= function() return SV.enableScenesPPLook end,
+				setFunc				= function(value) SV.enableScenesPPLook = value end,
+				default				= DEF.enableScenesPPLook,
+				requiresReload		= true,
+			},
+		},
+	})
+--===============================================================================================--
+
+	if not SV.enableScenesPPLook then return end
+
+    local SV_ListStyle = PP.savedVars.ListStyle
 
     -- Edit Mail Inbox Scene
-    Edit_MailInbox(SV)
+    Edit_MailInbox(SV_ListStyle)
 
     -- Edit Mail Send Scene
     Edit_MailSend()

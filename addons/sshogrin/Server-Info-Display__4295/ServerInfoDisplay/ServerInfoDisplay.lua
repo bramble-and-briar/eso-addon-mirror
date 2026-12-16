@@ -1,5 +1,5 @@
 
-SERVER_INFO_DISPLAY = {}
+local SERVER_INFO_DISPLAY = {}
 local SERVER_INFO_DISPLAY = SERVER_INFO_DISPLAY
 local ADDON_NAME = "ServerInfoDisplay"
 
@@ -229,6 +229,10 @@ function SERVER_INFO_DISPLAY:Initialize()
 
     EVENT_MANAGER:RegisterForUpdate(SERVER_INFO_DISPLAY.name .. "_LatencyPoll", 1000, function()
         SERVER_INFO_DISPLAY:UpdateInfo()
+    end)
+
+    ServerInfoDisplayWindow:SetHandler("OnMoveStop", function()
+        SERVER_INFO_DISPLAY:SaveLoc()
     end)
 
     SERVER_INFO_DISPLAY:RestoreWindowPosition()

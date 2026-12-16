@@ -29,7 +29,7 @@ local KD = KDCounter
 
 KD.name        = ADDON_NAME
 KD.displayName = "K:D Counter"
-KD.version     = "0.5.2"
+KD.version     = "0.7.6"
 
 local SV_VERSION = 1
 
@@ -84,6 +84,18 @@ local FONT_POP   = "ZoFontGamepad27"
 local FONT_PERF  = "ZoFontGamepad22"
 local FALLBACK   = "ZoFontWinH2"
 local function Font(name) return _G[name] and name or FALLBACK end
+
+
+-- 0.5.7: true only while the normal game view is up (not a menu or the map).
+-- Same check as Crown Beam's CB:HudUp, which hides correctly on PS5.
+local HUD_SCENES = { hud = true, hudui = true, siegeBar = true, siegeBarUI = true }
+local function HudUp()
+    if not SCENE_MANAGER or not SCENE_MANAGER.IsShowing then return true end
+    for name in pairs(HUD_SCENES) do
+        if SCENE_MANAGER:IsShowing(name) then return true end
+    end
+    return false
+end
 
 local CHIP_H = 48
 local PERF_H = 34
@@ -236,12 +248,21 @@ local function Pill(name, parent, color, level)
     return p
 end
 
-local function TextWidth(label, text)
-    if label.GetTextWidth then
-        local w = label:GetTextWidth()
-        if w and w > 0 then return w end
+-- 0.6.7: widths come from a hidden "ruler" label that is never given a size.
+-- Before, each label was measured after we had sized it for the last text, so
+-- when a number grew (9 deaths -> 14) the game reported the old, narrower
+-- width and "14 D" was cut down to "1" until a /reloadui.
+local function TextWidth(tlw, font, markup, plain)
+    local ruler = tlw.ruler
+    local w
+    if ruler and ruler.GetTextWidth then
+        ruler:SetFont(Font(font))
+        ruler:SetText(markup)
+        w = ruler:GetTextWidth()
     end
-    return #text * 16 -- GUESS: fallback if the width isn't known yet
+    local guess = #plain * 16 -- GUESS: rough width if the game can't tell us
+    if not w or w <= 0 then return guess end
+    return math.max(w, guess * 0.6)
 end
 
 local function MakeChip(name)
@@ -297,15 +318,20 @@ local function MakeChip(name)
     tlw.pop:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     tlw.pop:SetDrawLevel(3)
     tlw.pop:SetHidden(true)
+
+    -- Hidden label used only to measure text (see TextWidth).
+    tlw.ruler = wm:CreateControl(name .. "Ruler", tlw, CT_LABEL)
+    tlw.ruler:SetAnchor(TOPLEFT, tlw, TOPLEFT, 0, 0)
+    tlw.ruler:SetHidden(true)
     return tlw
 end
 
 function KD:CreateDisplay()
     -- In game (HUD) ...
+    -- 0.5.7: no HUD scene fragment any more; KD:UpdateHud() shows and hides
+    -- it from the scene on top (a fragment left it showing over the main menu).
     self.tlw = MakeChip(ADDON_NAME .. "_TLW")
-    local fragment = ZO_HUDFadeSceneFragment:New(self.tlw)
-    if HUD_SCENE then HUD_SCENE:AddFragment(fragment) end
-    if HUD_UI_SCENE then HUD_UI_SCENE:AddFragment(fragment) end
+    self.tlw:SetHidden(not HudUp())
     -- ... and a twin over the Bad Batch menu, so position and size changes
     -- show while you make them (same trick as Alerts' previews).
     self.menuTlw = MakeChip(ADDON_NAME .. "_MenuTLW")
@@ -345,8 +371,8 @@ local function DrawPerf(tlw, show, fps, ping, align, chipW)
     Paint(tlw.dot, PingColor(ping))
 
     local pad, gap = 14, 10
-    local fpsW  = TextWidth(tlw.fps, string.format("%d FPS", fps))
-    local pingW = TextWidth(tlw.ping, string.format("%d MS", ping))
+    local fpsW  = TextWidth(tlw, FONT_PERF, string.format("%d |cB39C90FPS|r", fps), string.format("%d FPS", fps))
+    local pingW = TextWidth(tlw, FONT_PERF, string.format("%d |cB39C90MS|r", ping), string.format("%d MS", ping))
     local w = pad + fpsW + gap + 10 + gap + pingW + pad
     tlw.perf:Layout(w, PERF_H)
 
@@ -369,8 +395,8 @@ local function DrawChip(tlw, kills, deaths, ratio)
     tlw.ratio:SetText(ratio)
 
     local pad, gap = 16, 10
-    local textW = TextWidth(tlw.text, string.format("%d K   %d D", kills, deaths))
-    local ratioW = TextWidth(tlw.ratio, ratio) + 24
+    local textW = TextWidth(tlw, FONT_NUM, text, string.format("%d K   %d D", kills, deaths))
+    local ratioW = TextWidth(tlw, FONT_NUM, ratio, ratio) + 24
     local badgeH = CHIP_H - 10
 
     local x = pad
@@ -402,9 +428,10 @@ function KD:Render()
     local sv = self.sv
     local ratio = self:Ratio()
     local masterOn = not (BadBatch and BadBatch.IsEnabled) or BadBatch:IsEnabled()
-    -- In game: only where it counts. Over the menu: whenever the tool is on.
+    -- In game: only where it counts.
     local showHud = self:Visible()
-    local showMenu = masterOn and sv.enabled
+    -- 0.6.1 (RustedHulk): hidden in every menu, The Bad Batch menu included.
+    local showMenu = false
     local fps  = zo_round(GetFramerate and GetFramerate() or 0)
     local ping = zo_round(GetLatency and GetLatency() or 0)
     for _, tlw in ipairs({ self.tlw, self.menuTlw }) do
@@ -414,6 +441,12 @@ function KD:Render()
     end
     self.tlw.root:SetHidden(not showHud)
     self.menuTlw.root:SetHidden(not showMenu)
+end
+
+function KD:UpdateHud()
+    if not self.tlw then return end
+    local hide = not HudUp()
+    if self.tlw:IsHidden() ~= hide then self.tlw:SetHidden(hide) end
 end
 
 function KD:Pop(text, color)
@@ -467,6 +500,12 @@ function KD:RegisterEvents()
         em:RegisterForEvent(ADDON_NAME .. "_Feed", EVENT_PVP_KILL_FEED_DEATH, function(_, ...) self:OnKillFeed(...) end)
         self.feedRegistered = true
     end
+
+    -- Hide in menus: on every scene change, and a quick check as a backup.
+    if SCENE_MANAGER and SCENE_MANAGER.RegisterCallback then
+        SCENE_MANAGER:RegisterCallback("SceneStateChanged", function() self:UpdateHud() end)
+    end
+    em:RegisterForUpdate(ADDON_NAME .. "_Hud", 200, function() self:UpdateHud() end)
 
     -- FPS and ping: refresh once a second while the counter can be seen.
     em:RegisterForUpdate(ADDON_NAME .. "_Perf", 1000, function()

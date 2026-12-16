@@ -1,12 +1,12 @@
 ## Title: LT_SimpleDailyCraft
 ## APIVersion: 101051
-## Version: 26.12.09
+## Version: 26.12.12
 ## AddOnVersion: 20261015
 ## Author: @MelanAster and updated by Lousy Tourist
 ## Description: To complete daily and master craft writs
 ## DependsOn: LibAddonMenu-2.0
 ## OptionalDependsOn: WritWorthy TamrielTradeCentre
-## SavedVariables: LT_LT_SDC_SaveVars LT_LT_SDC_SaveVars2
+## SavedVariables: LT_SDC_SaveVars LT_SDC_SaveVars2
 
 # This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. 
 # The Elder Scrolls and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. 

@@ -13,6 +13,8 @@
 -- Each form met (an id, subtype and level; for an item by its key also the last field and the writ's fields) is
 -- one of the item's kinds, numbered from 1; a kind keeps the form's quality.
 --
+--   Items.OfId(itemId) -> item          the item that is the id's one item (one whatever the form: a material, a
+--                                       recipe); nothing where none is. Writes nothing
 --   Items.Find(link) -> item, kind      for readers: the item and kind of a link, or nothing. Writes nothing
 --                                       and makes no garbage. A form never met of an item that is one id
 --                                       finds the item
@@ -44,6 +46,9 @@
 --   Items.Name(item)                    the name worded for the player (Items.Wording), as a new text
 --   Items.Named(item)                   whether the item's text holds a name: one met only in a guild's history
 --                                       holds none until it is met with one. Makes no garbage
+--   Items.NameSpan(item [, text, to]) -> text, from, to
+--                                       where the item's name lies as kept (to < from: none), for a reading
+--                                       in place; given what it gave for item - 1, found with one find
 --   Items.Wording(fn)                   how a kept name is worded for the player: fn(name) -> text. A name is
 --                                       kept as the game gave it (its case, its grammar mark after "^"), which
 --                                       is what a gear name is known by and what a search of names reads; the
@@ -120,7 +125,7 @@ Signal.Declare("item folded")
 local function Refuse(what)
   if not refused[what] then
     refused[what] = true
-    Log.Add("saved", "an item was not kept: there is no room for more %s", what)
+    Log.Add("saved D02", "an item was not kept: there is no room for more %s", what)
   end
   return nil
 end
@@ -314,6 +319,10 @@ local function Siblings(id, without)
   return plain, answered, apart
 end
 
+function Items.OfId(itemId)
+  return (Siblings(itemId, nil))
+end
+
 function Items.Find(link)
   if not Links.Parse(link) then
     return nil
@@ -427,7 +436,7 @@ function Items.Resolve(link, quality, name)
   if not Links.Parse(link) then
     local field = Links.over
     if field then
-      Log.Once("link " .. field, "facts", "an item was not kept: its link's %s %s has no place in a record", field,
+      Log.Once("link " .. field, "facts A01", "an item was not kept: its link's %s %s has no place in a record", field,
         tostring(Links.overValue))
     end
     return nil
@@ -466,6 +475,15 @@ end
 function Items.Named(item)
   local text, _, to, _, _, nameFrom = Head(item)
   return text ~= nil and to >= nameFrom
+end
+
+-- Where an item's name lies as kept: in `text`, from `from` to `to` (to < from: it has none). Given what it gave for
+-- item - 1 (text, to), a walk of every item in order finds each with one find. Makes no garbage.
+function Items.NameSpan(item, before, beforeTo)
+  local text, from, to = TextBlocks.After(texts, item, before, beforeTo)
+  if text then
+    return text, Get1(text, from) >= 4 and from + 2 + Get1(text, from + 1) or from + 1, to
+  end
 end
 
 function Items.Wording(fn)

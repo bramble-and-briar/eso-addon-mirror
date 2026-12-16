@@ -1,0 +1,60 @@
+LFInfoBar
+by @flyingparchment
+
+## Disclosure
+
+This addon was written by an LLM.
+
+## Required dependency
+
+* LibAddonMenu-2.0 (https://www.esoui.com/downloads/info7-LibAddonMenu.html)
+
+## Installation
+
+Install it from Minion (recommended). Or, download the ZIP file, extract it,
+and copy the addon folder to your ESO AddOns folder.
+
+## Description
+
+Add a compact UI frame to the HUD showing various useful information:
+
+- Server
+- Latency (ping)
+- Frame rate (FPS)
+- Local time in a customisable 12- or 24-hour format
+- Lua memory usage in MiB
+- Time until your next riding lesson
+- Average armour condition
+- Main-hand and off-hand weapon charges on the active bar
+- Backpack slots used and total capacity
+- Filled and empty soul gem counts
+- Gold carried by your character
+
+Transparency and font size can be adjusted in the addon settings menu, the
+infobar can hide itself during combat (enabled by default), and it can be
+moved using "Edit HUD".
+
+The design and layout of the info bar was inspired by the InfoPanel module
+from Lui Extended by DakJaniels.
+
+## License
+
+This addon is licensed under the zero-clause BSD license:
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+ZeniMax addon disclaimer:
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media
+Inc. or its affiliates.  The Elder Scrolls® and related logos are registered
+trademarks or trademarks of ZeniMax Media Inc. in the United States and/or
+other countries.  All rights reserved.

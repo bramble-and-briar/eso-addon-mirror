@@ -10,7 +10,7 @@
 -- is correct regardless of parent — we just need a visible parent.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

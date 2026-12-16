@@ -69,7 +69,7 @@ local function WalkStep(_, deadline)
   while walk.at <= count do
     CountItem(walk.at)
     walk.at = walk.at + 1
-    if walk.at % 64 == 0 and Clock.Ms() >= deadline then
+    if Clock.Ms() >= deadline then
       return false
     end
   end

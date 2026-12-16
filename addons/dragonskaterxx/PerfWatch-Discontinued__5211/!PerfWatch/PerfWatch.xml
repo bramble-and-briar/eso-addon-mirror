@@ -1,0 +1,223 @@
+<GuiXml>
+    <Controls>
+
+        <!-- One table cell -->
+        <Label name="PerfWatchCell" font="ZoFontGame" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER" virtual="true">
+            <Dimensions y="24" />
+        </Label>
+
+        <!-- Column header cell (mouseEnabled for hover tooltips) -->
+        <Label name="PerfWatchHeader" font="ZoFontGameBold" color="C5C29E" wrapMode="ELLIPSIS" maxLineCount="1" mouseEnabled="true" virtual="true">
+            <Dimensions y="22" />
+        </Label>
+
+        <!-- One row of the scroll list: 8 columns, the last one stretches -->
+        <Control name="PerfWatchRow" mouseEnabled="true" virtual="true">
+            <Dimensions y="24" />
+            <Controls>
+                <Texture name="$(parent)Hover" color="FFFFFF" alpha="0" hidden="false">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)C1" inherits="PerfWatchCell">
+                    <Dimensions x="210" y="24" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="6" offsetY="0" />
+                </Label>
+                <Label name="$(parent)C2" inherits="PerfWatchCell">
+                    <Dimensions x="70" y="24" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)C1" relativePoint="TOPRIGHT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)C3" inherits="PerfWatchCell">
+                    <Dimensions x="100" y="24" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)C2" relativePoint="TOPRIGHT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)C4" inherits="PerfWatchCell">
+                    <Dimensions x="130" y="24" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)C3" relativePoint="TOPRIGHT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)C5" inherits="PerfWatchCell">
+                    <Dimensions x="100" y="24" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)C4" relativePoint="TOPRIGHT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)C6" inherits="PerfWatchCell">
+                    <Dimensions x="100" y="24" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)C5" relativePoint="TOPRIGHT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)C7" inherits="PerfWatchCell">
+                    <Dimensions x="100" y="24" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)C6" relativePoint="TOPRIGHT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)C8" inherits="PerfWatchCell">
+                    <Dimensions y="24" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)C7" relativePoint="TOPRIGHT" offsetX="6" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-6" offsetY="0" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!-- One row of the detail screen: label + value -->
+        <Control name="PerfWatchDetailRow" virtual="true">
+            <Dimensions y="24" />
+            <Controls>
+                <Label name="$(parent)K" inherits="PerfWatchCell">
+                    <Dimensions x="330" y="24" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="8" offsetY="0" />
+                </Label>
+                <Label name="$(parent)V" inherits="PerfWatchCell">
+                    <Dimensions y="24" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)K" relativePoint="TOPRIGHT" offsetX="8" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-8" offsetY="0" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!-- Main window (resizable by dragging edges) -->
+        <TopLevelControl name="PerfWatchWindow" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" resizeHandleSize="8">
+            <DimensionConstraints minX="1000" minY="400" maxX="1920" maxY="900" />
+            <Dimensions x="1200" y="640" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)BG" centerColor="F0101216" edgeColor="FF4A4A4A">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                </Backdrop>
+
+                <Label name="$(parent)Title" font="ZoFontWinH2" text="PerfWatch - Add-on Performance Manager">
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="10" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-8" offsetY="8" />
+                </Button>
+
+                <Label name="$(parent)Sum1" font="ZoFontGame" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="44" />
+                    <Anchor point="TOPRIGHT" offsetX="-16" offsetY="44" />
+                </Label>
+                <Label name="$(parent)Sum2" font="ZoFontGame" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="64" />
+                    <Anchor point="TOPRIGHT" offsetX="-16" offsetY="64" />
+                </Label>
+                <Label name="$(parent)Sum3" font="ZoFontGame" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="84" />
+                    <Anchor point="TOPRIGHT" offsetX="-16" offsetY="84" />
+                </Label>
+
+                <!-- Tabs -->
+                <Button name="$(parent)Tab1" inherits="ZO_DefaultButton" text="Top Offenders">
+                    <Dimensions x="170" y="28" />
+                    <Anchor point="TOPLEFT" offsetX="12" offsetY="112" />
+                </Button>
+                <Button name="$(parent)Tab2" inherits="ZO_DefaultButton" text="Load Screens">
+                    <Dimensions x="170" y="28" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Tab1" relativePoint="RIGHT" offsetX="6" />
+                </Button>
+                <Button name="$(parent)Tab3" inherits="ZO_DefaultButton" text="During Loads">
+                    <Dimensions x="170" y="28" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Tab2" relativePoint="RIGHT" offsetX="6" />
+                </Button>
+                <Button name="$(parent)Tab4" inherits="ZO_DefaultButton" text="All Enabled">
+                    <Dimensions x="170" y="28" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Tab3" relativePoint="RIGHT" offsetX="6" />
+                </Button>
+
+                <!-- Simple / Advanced toggle -->
+                <Button name="$(parent)BtnMode" inherits="ZO_DefaultButton" text="Advanced">
+                    <Dimensions x="130" y="28" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Tab4" relativePoint="RIGHT" offsetX="20" />
+                </Button>
+
+                <!-- Column headers (aligned with row columns) -->
+                <Label name="$(parent)H1" inherits="PerfWatchHeader">
+                    <Dimensions x="210" y="22" />
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="148" />
+                </Label>
+                <Label name="$(parent)H2" inherits="PerfWatchHeader">
+                    <Dimensions x="70" y="22" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)H1" relativePoint="TOPRIGHT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)H3" inherits="PerfWatchHeader">
+                    <Dimensions x="100" y="22" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)H2" relativePoint="TOPRIGHT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)H4" inherits="PerfWatchHeader">
+                    <Dimensions x="130" y="22" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)H3" relativePoint="TOPRIGHT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)H5" inherits="PerfWatchHeader">
+                    <Dimensions x="100" y="22" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)H4" relativePoint="TOPRIGHT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)H6" inherits="PerfWatchHeader">
+                    <Dimensions x="100" y="22" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)H5" relativePoint="TOPRIGHT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)H7" inherits="PerfWatchHeader">
+                    <Dimensions x="100" y="22" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)H6" relativePoint="TOPRIGHT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)H8" inherits="PerfWatchHeader">
+                    <Dimensions y="22" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)H7" relativePoint="TOPRIGHT" offsetX="6" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-30" offsetY="148" />
+                </Label>
+
+                <Control name="$(parent)List" inherits="ZO_ScrollList">
+                    <Anchor point="TOPLEFT" offsetX="12" offsetY="172" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-12" offsetY="-48" />
+                </Control>
+
+                <!-- Full report for one add-on (covers the table while open) -->
+                <Control name="$(parent)Detail" hidden="true" mouseEnabled="true">
+                    <Anchor point="TOPLEFT" offsetX="8" offsetY="144" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-8" offsetY="-46" />
+                    <Controls>
+                        <Backdrop name="$(parent)BG" centerColor="FF0B0D11" edgeColor="FF7A7A7A">
+                            <AnchorFill />
+                            <Edge edgeSize="2" />
+                        </Backdrop>
+                        <Label name="$(parent)Title" font="ZoFontWinH2" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Anchor point="TOPLEFT" offsetX="14" offsetY="8" />
+                            <Anchor point="TOPRIGHT" offsetX="-60" offsetY="8" />
+                        </Label>
+                        <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                            <Anchor point="TOPRIGHT" offsetX="-8" offsetY="8" />
+                        </Button>
+                        <Label name="$(parent)Sub" font="ZoFontGame" color="C5C29E" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Anchor point="TOPLEFT" offsetX="14" offsetY="40" />
+                            <Anchor point="TOPRIGHT" offsetX="-14" offsetY="40" />
+                        </Label>
+                        <Control name="$(parent)List" inherits="ZO_ScrollList">
+                            <Anchor point="TOPLEFT" offsetX="6" offsetY="66" />
+                            <Anchor point="BOTTOMRIGHT" offsetX="-6" offsetY="-6" />
+                        </Control>
+                    </Controls>
+                </Control>
+
+                <!-- Bottom buttons -->
+                <Button name="$(parent)BtnRefresh" inherits="ZO_DefaultButton" text="Refresh">
+                    <Dimensions x="120" y="28" />
+                    <Anchor point="BOTTOMLEFT" offsetX="12" offsetY="-12" />
+                </Button>
+                <Button name="$(parent)BtnProfiling" inherits="ZO_DefaultButton" text="Profiling: ON">
+                    <Dimensions x="160" y="28" />
+                    <Anchor point="LEFT" relativeTo="$(parent)BtnRefresh" relativePoint="RIGHT" offsetX="6" />
+                </Button>
+                <Button name="$(parent)BtnScan" inherits="ZO_DefaultButton" text="Rescan saved data">
+                    <Dimensions x="170" y="28" />
+                    <Anchor point="LEFT" relativeTo="$(parent)BtnProfiling" relativePoint="RIGHT" offsetX="6" />
+                </Button>
+                <Button name="$(parent)BtnReset" inherits="ZO_DefaultButton" text="Reset session stats">
+                    <Dimensions x="180" y="28" />
+                    <Anchor point="LEFT" relativeTo="$(parent)BtnScan" relativePoint="RIGHT" offsetX="6" />
+                </Button>
+                <Button name="$(parent)BtnClear" inherits="ZO_DefaultButton" text="Clear load history">
+                    <Dimensions x="190" y="28" />
+                    <Anchor point="LEFT" relativeTo="$(parent)BtnReset" relativePoint="RIGHT" offsetX="6" />
+                </Button>
+                <Label name="$(parent)Hint" font="ZoFontGameSmall" color="9A9A9A" wrapMode="ELLIPSIS" maxLineCount="1" text="Chat: /perfwatch help">
+                    <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-18" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+    </Controls>
+</GuiXml>

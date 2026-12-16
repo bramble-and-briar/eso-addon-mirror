@@ -12,7 +12,7 @@
 -- Protocol 436: Setup Response V3 (receive-only for v5 clients)
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

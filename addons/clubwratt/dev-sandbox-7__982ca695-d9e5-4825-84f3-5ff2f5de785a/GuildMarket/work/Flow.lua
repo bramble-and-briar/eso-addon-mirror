@@ -41,7 +41,8 @@
 -- Every way a flow ends goes through Finish below: the last step returned Flow.NEXT ("done"), a step returned
 -- Flow.End(reason), a step threw or gave no answer ("failed"), Flow.Cancel, or a Start that replaces it. Finish
 -- runs every undo not yet given, once, newest first, each guarded, and then emits "flow ended" (name, reason,
--- context) once.
+-- context) once. "flow began" (name, context) is emitted as a flow starts, before its first step, and "flow step"
+-- (name, step name) as each step is reached, so a hearer can mark where a flow stood (features/diag/Steps).
 --
 -- Flow.Frame makes no garbage while no wait has run out. Nothing here asks the game for a timer.
 local GM = GuildMarket
@@ -60,6 +61,8 @@ Flow.TIMEOUT = "timed out"
 local STEPS_MOST = 1000
 
 Signal.Declare("flow ended")
+Signal.Declare("flow began")
+Signal.Declare("flow step")
 
 local steps = {}                -- by step name: its function
 local flows = {}                -- by flow name: { name, count, steps = names, place = by name, labels = by place, replace }
@@ -159,7 +162,7 @@ local function Finish(flow, reason)
     GiveBack(flow, handle)
   end
   if reason ~= "done" then
-    Log.Add("flow", "%s: ended as \"%s\"", flow.made.labels[flow.at], tostring(reason))
+    Log.Add("flow F01", "%s: ended as \"%s\"", flow.made.labels[flow.at], tostring(reason))
   end
   Signal.Emit("flow ended", flow.name, reason, flow.context)
 end
@@ -212,6 +215,7 @@ local function Enter(flow, place)
     return false
   end
   flow.at = place
+  Signal.Emit("flow step", flow.name, flow.made.labels[place])
   flow.parked = Flow.Held(flow.name)
   return not flow.parked
 end
@@ -367,6 +371,7 @@ function Flow.Start(name, context)
   current[name] = flow
   runningCount = runningCount + 1
   running[runningCount] = flow
+  Signal.Emit("flow began", name, context)
   if Enter(flow, 1) then
     Run(flow)
   end

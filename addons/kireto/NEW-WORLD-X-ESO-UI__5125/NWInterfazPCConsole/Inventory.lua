@@ -48,6 +48,40 @@ for _, c in ipairs(CATS) do
     setmetatable(c, { __index = function(t, k) if k == "name" then return NWUI.T("cat_" .. t.key) end end })
 end
 
+-- Botón "ver un solo tipo" (F1): cada tipo junta varias secciones. Iconos
+-- del propio juego (pestañas de su inventario).
+local TABICON = "EsoUI/Art/Inventory/inventory_tabIcon_%s_up.dds"
+local FILTERS = {
+    { key = "all", icon = TABICON:format("all") },
+    { key = "weapons", icon = TABICON:format("weapons"), cats = { weapons = true } },
+    { key = "armor", icon = TABICON:format("armor"), cats = { armor_light = true, armor_medium = true, armor_heavy = true, armor = true } },
+    { key = "jewelry", icon = "EsoUI/Art/Crafting/jewelry_tabIcon_icon_up.dds", cats = { jewelry = true } },
+    { key = "consumables", icon = TABICON:format("consumables"), cats = { consumables = true } },
+    { key = "materials", icon = TABICON:format("crafting"),
+      cats = { blacksmith = true, clothier = true, wood = true, jewelcraft = true, enchanting = true, alchemy = true, provisioning = true, style = true } },
+    { key = "containers", icon = TABICON:format("items"), cats = { containers = true } },
+    { key = "furnishing", icon = "EsoUI/Art/Crafting/provisioner_indexIcon_furnishings_up.dds", cats = { furnishing = true } },
+    { key = "misc", icon = TABICON:format("misc"), cats = { companion = true, glyphs = true, recipes = true, misc = true } },
+    { key = "junk", icon = TABICON:format("junk"), cats = { junk = true } },
+}
+local FILTER_BY_KEY = {}
+for _, f in ipairs(FILTERS) do FILTER_BY_KEY[f.key] = f end
+INV.FILTERS = FILTERS
+local function FilterName(key) return NWUI.T("filter_" .. key) end
+
+-- Secciones fijas por tipo (C): el equipo siempre en la columna izquierda y
+-- todo lo demás en la derecha, así al plegar una sección nada cambia de lado
+local LEFT_CATS = { weapons = true, armor_light = true, armor_medium = true, armor_heavy = true, armor = true, jewelry = true, companion = true }
+-- Cuando solo hay secciones de un lado (arcón de artesanía, un solo tipo,
+-- una búsqueda) también tienen columna fija, para que no salten al plegar:
+-- en el arcón queda Herrería · Sastrería / Carpintería · Mat. joyería /
+-- Encantamiento · Alquimia / Cocina · Estilos.
+local LEFT_ALONE = {
+    weapons = true, armor_light = true, armor_heavy = true, companion = true,
+    consumables = true, containers = true, misc = true,
+    blacksmith = true, wood = true, enchanting = true, provisioning = true, furnishing = true,
+}
+
 local TYPE_CAT = {}
 local function map(key, ...)
     for _, n in ipairs({ ... }) do
@@ -114,7 +148,7 @@ local SORTS = {
 -- Lectura de bolsas
 -- =====================================================================
 local function BagSlots(bag)
-    if BAG_VIRTUAL and bag == BAG_VIRTUAL then
+    if bag == BAG_VIRTUAL then
         local id
         return function()
             if not GetNextVirtualBagSlotId then return nil end
@@ -234,6 +268,10 @@ end
 local ARROW_OPEN   = "EsoUI/Art/Buttons/tree_open_up.dds"
 local ARROW_CLOSED = "EsoUI/Art/Buttons/tree_closed_up.dds"
 local ARROW_W = 18
+local SEND_W = 22
+local SEND_TEX = "NWInterfazPCConsole/textures/nw_enviar.dds"
+local SEND_EDGE = { 0.29, 0.30, 0.33, 1 }
+local TITLE_MAX, TITLE_MIN = 15, 12
 
 local function CreateSection(parent)
     local s = WM:CreateControl(NWUI.UID("NWUIC_Sec"), parent, CT_CONTROL)
@@ -248,7 +286,7 @@ local function CreateSection(parent)
     s.arrowClosed:SetDimensions(ARROW_W, ARROW_W)
     s.arrowClosed:SetAnchor(BOTTOMLEFT, s, BOTTOMLEFT, -3, -5)
     s.arrowState = 1   -- 1 = abierto, 0 = plegado
-    s.name = NWUI.Label(s, F.section, C.text, "")
+    s.name = NWUI.Label(s, "$(STONE_TABLET_FONT)|" .. TITLE_MAX .. "|soft-shadow-thick", C.text, "")
     s.name:SetAnchor(BOTTOMLEFT, s, BOTTOMLEFT, ARROW_W, -3)
     s.hl = NWUI.Tex(s, {1, 1, 1, 0.05}, 0)
     s.hl:SetAnchorFill(s)
@@ -267,8 +305,51 @@ local function CreateSection(parent)
     s:SetHandler("OnReceiveDrag", function(self)
         if self.panel then self.panel:ReceiveDrop() end
     end)
+    -- (el número de objetos ya no se ve: queda en el texto del botón)
     s.count = NWUI.Label(s, F.small, C.textDim, "")
     s.count:SetAnchor(BOTTOMRIGHT, s, BOTTOMRIGHT, 0, -4)
+    s.count:SetHidden(true)
+    -- botón "enviar toda la sección" (solo con un banco abierto): en la
+    -- mochila apunta al banco, en el banco a la mochila
+    local send = WM:CreateControl(NWUI.UID("NWUIC_SecSend"), s, CT_CONTROL)
+    send:SetDimensions(SEND_W, SEND_W)
+    send:SetAnchor(BOTTOMRIGHT, s, BOTTOMRIGHT, 0, -3)
+    -- 4 líneas de 1 px de pantalla: con la escala de la interfaz una línea
+    -- de 1 unidad puede quedar en menos de 1 px y perderse un lado
+    send.bg, send.edges = NWUI.EdgeBox(send, { 0.08, 0.09, 0.10, 1 }, SEND_EDGE)
+    send.icon = NWUI.Tex(send, C.text, 3)
+    send.icon:SetTexture(SEND_TEX)
+    send.icon:SetDimensions(SEND_W - 4, SEND_W - 4)
+    send.icon:SetAnchor(CENTER, send, CENTER, 0, 0)
+    send:SetMouseEnabled(true)
+    send:SetHandler("OnMouseEnter", function(self)
+        for _, e in ipairs(self.edges) do NWUI.SetColor(e, C.gold) end
+        NWUI.SetColor(self.icon, C.gold)
+        local sec = self:GetParent()
+        if sec.panel and sec.key then
+            InitializeTooltip(InformationTooltip, self, BOTTOMRIGHT, 0, -4, TOPRIGHT)
+            SetTooltipText(InformationTooltip, sec.panel:SendTip(sec.key))
+        end
+    end)
+    send:SetHandler("OnMouseExit", function(self)
+        for _, e in ipairs(self.edges) do NWUI.SetColor(e, SEND_EDGE) end
+        NWUI.SetColor(self.icon, C.text)
+        ClearTooltip(InformationTooltip)
+    end)
+    send:SetHandler("OnMouseUp", function(self, button, inside)
+        local sec = self:GetParent()
+        if inside and button == MOUSE_BUTTON_INDEX_LEFT and sec.panel and sec.key then
+            PlaySound(SOUNDS.DEFAULT_CLICK)
+            sec.panel:SendSection(sec.key)
+        end
+    end)
+    send:SetHidden(true)
+    s.send = send
+    -- aviso "!" de objeto nuevo en la sección, a la izquierda del botón
+    s.newBadge = NWUI.Tex(s, nil, 4)
+    s.newBadge:SetTexture("NWInterfazPCConsole/textures/nuevo.dds")
+    s.newBadge:SetDimensions(15, 15)
+    s.newBadge:SetHidden(true)
     -- pista en su propia línea, debajo del título (no se encima con él)
     s.hint = NWUI.Label(s, NWUI.FB .. "|14|soft-shadow-thick", C.gold, "")
     s.hint:SetAnchor(TOPLEFT, s, BOTTOMLEFT, 0, 4)
@@ -359,7 +440,7 @@ function Panel:Initialize(id, title, family)
     -- Búsqueda
     local sbox = WM:CreateControl(NWUI.UID("NWUIC_SBox"), hdr, CT_CONTROL)
     sbox:SetAnchor(TOPLEFT, hdr, TOPLEFT, PAD, y)
-    sbox:SetDimensions(185, 28)
+    sbox:SetDimensions(135, 28)
     self.searchEdge = NWUI.FlatBox(sbox, {0.04, 0.07, 0.12, 1}, {0.25, 0.33, 0.45, 1}, 1)
     local edit = WM:CreateControl(NWUI.UID("NWUIC_Search"), sbox, CT_EDITBOX)
     edit:SetFont(F.body)
@@ -404,6 +485,33 @@ function Panel:Initialize(id, title, family)
     self.edit = edit
     self.searchBox = sbox
 
+    -- Botón "ver un solo tipo" (F1): al lado de la búsqueda; el tipo elegido
+    -- queda escrito en dorado al lado (con "…" si no cabe)
+    local fb = WM:CreateControl(NWUI.UID("NWUIC_FilterBtn"), hdr, CT_CONTROL)
+    fb:SetAnchor(LEFT, sbox, RIGHT, 6, 0)
+    fb:SetDimensions(28, 28)
+    fb.edge = NWUI.FlatBox(fb, {0.04, 0.07, 0.12, 1}, {0.25, 0.33, 0.45, 1}, 1)
+    fb.icon = NWUI.Tex(fb, nil, 4)
+    fb.icon:SetAnchor(CENTER, fb, CENTER, 0, 0)
+    fb.icon:SetDimensions(26, 26)
+    fb:SetMouseEnabled(true)
+    fb:SetHandler("OnMouseUp", function(_, b, inside)
+        if inside and b == MOUSE_BUTTON_INDEX_LEFT then self:ToggleFilterMenu() end
+    end)
+    fb:SetHandler("OnMouseEnter", function() NWUI.SetColor(fb.edge, NWUI.Accent("gold", 1)) end)
+    fb:SetHandler("OnMouseExit", function() self:UpdateFilterButton() end)
+    self.filterBtn = fb
+    local chip = NWUI.Label(hdr, NWUI.FB .. "|14|soft-shadow-thin", C.gold, "")
+    chip:SetAnchor(LEFT, fb, RIGHT, 8, 0)
+    -- una sola línea y "…" si no cabe
+    chip:SetMaxLineCount(1)
+    chip:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    chip:SetMouseEnabled(true)
+    chip:SetHandler("OnMouseUp", function(_, b, inside)
+        if inside and b == MOUSE_BUTTON_INDEX_LEFT then self:ToggleFilterMenu() end
+    end)
+    self.filterChip = chip
+
     -- Orden
     local sorts = { { "quality", NWUI.T("sort_quality") }, { "name", NWUI.T("sort_name") }, { "value", NWUI.T("sort_value") } }
     self.sortLabels = {}
@@ -412,9 +520,9 @@ function Panel:Initialize(id, title, family)
         local key, text = sorts[i][1], sorts[i][2]
         local l = NWUI.Label(hdr, SORT_FONT, C.textDim, text)
         if prev then
-            l:SetAnchor(RIGHT, prev, LEFT, -18, 0)
+            l:SetAnchor(RIGHT, prev, LEFT, -8, 0)
         else
-            l:SetAnchor(RIGHT, hdr, TOPRIGHT, -PAD, y + 14)
+            l:SetAnchor(RIGHT, hdr, TOPRIGHT, -6, y + 14)
         end
         l:SetMouseEnabled(true)
         l:SetHandler("OnMouseUp", function(_, b, inside)
@@ -433,7 +541,9 @@ function Panel:Initialize(id, title, family)
         prev = l
     end
     local ord = NWUI.Label(hdr, SORT_FONT, C.textDim, NWUI.T("sort"))
-    ord:SetAnchor(RIGHT, prev, LEFT, -14, 0)
+    ord:SetAnchor(RIGHT, prev, LEFT, -6, 0)
+    self.sortTitle = ord
+    self:UpdateFilterButton()
 
     hdr:SetHeight(y + 28 + 12)
 
@@ -560,6 +670,8 @@ function Panel:Initialize(id, title, family)
         s:ClearAnchors()
         s.key = nil
         s.hl:SetHidden(true)
+        s.newBadge:SetHidden(true)
+        NWUI.Pulse(s.newBadge, false)
         s.hint:SetText("")
     end)
 
@@ -674,7 +786,7 @@ end
 
 function Panel:GetBags()
     if self.family == "backpack" then
-        if self.view == "craftbag" and BAG_VIRTUAL then return { BAG_VIRTUAL } end
+        if self.view == "craftbag" then return { BAG_VIRTUAL } end
         return { BAG_BACKPACK }
     end
     if self.family == "bank" then return NWUI.BankTargets() end
@@ -1290,6 +1402,146 @@ local function QuestGroups(q)
     return list
 end
 
+-- ---------------- Aviso de nuevo en las secciones ----------------
+local BADGE_W = 20   -- "!" (15) y su separación con el número
+
+-- Pone o quita el "!" de una sección; el nombre deja sitio al aviso
+local function SetSecNew(sec, on, colW)
+    on = on == true
+    sec.newBadge:SetHidden(not on)
+    NWUI.Pulse(sec.newBadge, on)
+    local withSend = not sec.send:IsHidden()
+    sec.newBadge:ClearAnchors()
+    if withSend then
+        sec.newBadge:SetAnchor(RIGHT, sec.send, LEFT, -5, 0)
+    else
+        sec.newBadge:SetAnchor(BOTTOMRIGHT, sec, BOTTOMRIGHT, 0, -6)
+    end
+    local right = (withSend and SEND_W + 6 or 4) + (on and BADGE_W or 0)
+    sec.name:ClearAnchors()
+    sec.name:SetAnchor(BOTTOMLEFT, sec, BOTTOMLEFT, ARROW_W, -3)
+    sec.name:SetAnchor(BOTTOMRIGHT, sec, BOTTOMRIGHT, -right, -3)
+    if colW then NWUI.FitLabel(sec.name, colW - ARROW_W - right - 3, TITLE_MAX, TITLE_MIN) end
+end
+
+local function AnyNewIn(items)
+    for _, d in ipairs(items or {}) do
+        if d.isNew then return true end
+    end
+    return false
+end
+
+-- Repasa los avisos de las secciones a la vista (al quitar la marca de un
+-- objeto pasando el cursor, por ejemplo)
+function Panel:UpdateSecNew()
+    if not self.secByKey then return end
+    for key, sec in pairs(self.secByKey) do
+        if sec.key == key and self.groupItems and self.groupItems[key] then
+            SetSecNew(sec, AnyNewIn(self.groupItems[key]), sec:GetWidth())
+        end
+    end
+end
+
+function Panel:QueueSecNew()
+    NWUI.Throttle("NWUIC_SecNew_" .. (self.family or "p"), 100, function() self:UpdateSecNew() end)
+end
+
+-- ---------------- Enviar toda la sección ----------------
+-- A dónde va lo de este panel con el botón de la sección (nil = no se ve):
+-- solo con un banco abierto, y desde la mochila solo los objetos normales
+function Panel:SendTarget()
+    local mode = NWUI.Scenes and NWUI.Scenes.CurrentMode() or "inventory"
+    if self.family == "backpack" then
+        local v = self.view or "items"
+        if v ~= "items" then return nil end
+        if mode == "guildbank" then return "guild" end
+        if mode == "bank" or mode == "housebank" then return "bank" end
+        return nil
+    end
+    if (self.family == "bank" or self.family == "guild") and mode ~= "inventory" then return "backpack" end
+    return nil
+end
+
+local function Movable(d)
+    if not (d and d.bagId and d.slotIndex) then return false end
+    if d.bagId == BAG_GUILDBANK then return true end
+    return GetItemId(d.bagId, d.slotIndex) ~= 0
+end
+
+function Panel:SendTip(key)
+    local n = 0
+    for _, d in ipairs(self.groupItems and self.groupItems[key] or {}) do
+        if Movable(d) then n = n + 1 end
+    end
+    local target = self:SendTarget()
+    return NWUI.T(target == "backpack" and "send_to_bag" or "send_to_bank", n)
+end
+
+function Panel:SendSection(key)
+    local target = self:SendTarget()
+    if not target then return end
+    local list = {}
+    for _, d in ipairs(self.groupItems and self.groupItems[key] or {}) do
+        if Movable(d) then
+            list[#list + 1] = { bag = d.bagId, slot = d.slotIndex, id = GetItemId(d.bagId, d.slotIndex) }
+        end
+    end
+    NWUI.SendItems(list, target)
+end
+
+-- ---------------- Ver un solo tipo ----------------
+function Panel:SetFilter(key)
+    if not FILTER_BY_KEY[key] then key = "all" end
+    if (self.filter or "all") == key then return end
+    self.filter = key
+    self.scroll = 0
+    self:UpdateFilterButton()
+    self:Refresh()
+end
+
+function Panel:CycleFilter(dir)
+    if self.filterBtn and self.filterBtn:IsHidden() then return end
+    local cur = self.filter or "all"
+    local idx = 1
+    for i, f in ipairs(FILTERS) do if f.key == cur then idx = i end end
+    idx = ((idx - 1 + (dir or 1)) % #FILTERS) + 1
+    self:SetFilter(FILTERS[idx].key)
+end
+
+function Panel:UpdateFilterButton()
+    local fb, chip = self.filterBtn, self.filterChip
+    if not fb then return end
+    -- misiones, monedas y accesos rápidos no tienen tipos
+    local v = self.view
+    local off = self.family == "backpack" and (v == "quest" or v == "currency" or v == "quickslot")
+    fb:SetHidden(off)
+    if off then chip:SetHidden(true); return end
+    local key = self.filter or "all"
+    local active = key ~= "all"
+    fb.icon:SetTexture(FILTER_BY_KEY[key].icon)
+    NWUI.SetColor(fb.icon, active and NWUI.Accent("gold", 1) or C.text)
+    NWUI.SetColor(fb.edge, active and NWUI.Accent("gold", 1) or {0.25, 0.33, 0.45, 1})
+    if not active then chip:SetHidden(true); return end
+    -- el nombre se corta con "…" para no amontonarse con el orden: el
+    -- espacio libre entre el botón y "ORDEN:" (se calcula, así vale también
+    -- antes de que el panel se haya dibujado)
+    local sortW = 6
+    for i, l in ipairs(self.sortLabels) do sortW = sortW + l:GetTextWidth() + (i > 1 and 8 or 0) end
+    sortW = sortW + 6 + self.sortTitle:GetTextWidth()
+    local left = PAD + self.searchBox:GetWidth() + 6 + fb:GetWidth() + 8
+    local room = self.tlw:GetWidth() - 2 - left - sortW - 12
+    if room < 24 then chip:SetHidden(true); return end
+    chip:SetHidden(false)
+    chip:SetText(zo_strupper(FilterName(key)))
+    chip:SetDimensionConstraints(0, 0, room, 0)
+end
+
+function Panel:ToggleFilterMenu()
+    local m = INV.filterMenu
+    if m and not m:IsHidden() and m.owner == self then m:Hide(); return end
+    INV.ShowFilterMenu(self)
+end
+
 function Panel:CollectGroups()
     local s = NWUI.sv.inv
     local q = self.search
@@ -1310,9 +1562,11 @@ function Panel:CollectGroups()
     end
     local cmp = NewFirst(SORTS[s.sort] or SORTS.quality)
     local list = {}
+    local f = FILTER_BY_KEY[self.filter or "all"]
+    local only = f and f.cats
     for _, cat in ipairs(CATS) do
         local g = groups[cat.key]
-        if g and #g > 0 then
+        if g and #g > 0 and (not only or only[cat.key]) then
             table.sort(g, cmp)
             list[#list + 1] = { key = cat.key, name = cat.name, items = g }
         end
@@ -1413,22 +1667,48 @@ function Panel:RenderGroups(list)
     local entries = {}
     local secs = {}
     local from = self.animFrom
-    self.secByKey, self.groupSlots, self.secCur = {}, {}, {}
+    self.secByKey, self.groupSlots, self.secCur, self.groupItems = {}, {}, {}, {}
+    -- columnas fijas por tipo, si hay secciones de los dos lados; si no
+    -- (una búsqueda, un solo tipo...), se reparten como antes
+    local hasL, hasR = false, false
+    for gi, grp in ipairs(list) do
+        if LEFT_CATS[grp.key or ""] then hasL = true else hasR = true end
+    end
+    local byType = hasL and hasR
+    -- si no, el segundo reparto fijo, siempre que deje algo en cada columna
+    local alone = false
+    if not byType then
+        local l, r = false, false
+        for _, grp in ipairs(list) do
+            if LEFT_ALONE[grp.key or ""] then l = true elseif grp.key then r = true end
+        end
+        alone = l and r
+    end
     for gi, grp in ipairs(list) do
         local key = grp.key or ("g" .. gi)
         local folded = self:IsCollapsed(key)
-        local col = (colY[1] <= colY[2]) and 1 or 2
+        local col
+        if byType then
+            col = LEFT_CATS[key] and 1 or 2
+        elseif alone then
+            col = LEFT_ALONE[key] and 1 or 2
+        else
+            col = (colY[1] <= colY[2]) and 1 or 2
+        end
         local x, y = colX[col], colY[col]
         local sec = self.secPool:AcquireObject()
         sec.key = key
         sec:SetHidden(false)
         sec:SetWidth(colW)
         sec.name:SetText(grp.name)
-        NWUI.FitLabel(sec.name, colW - ARROW_W - 32)
         sec.count:SetText(tostring(#grp.items))
+        sec.send:SetHidden(not self:SendTarget())
+        sec.send.icon:SetTextureCoords(self.family == "backpack" and 0 or 1, self.family == "backpack" and 1 or 0, 0, 1)
+        SetSecNew(sec, AnyNewIn(grp.items), colW)
         SetArrow(sec, folded and 0 or 1)
         self.secByKey[key] = sec
         self.groupSlots[key] = {}
+        self.groupItems[key] = grp.items
         local start = (from and from[key]) or { x = x, y = y }
         secs[#secs + 1] = { sec = sec, key = key, tx = x, ty = y, sx = start.x, sy = start.y }
         self.secCur[key] = { x = x, y = y }
@@ -1569,6 +1849,8 @@ function Panel:RenderCurrency()
     sec:SetAnchor(TOPLEFT, self.content, TOPLEFT, NWUI.PixelSnap(0), NWUI.PixelSnap(0))
     sec.name:SetText(NWUI.T("currencies"))
     sec.count:SetText("")
+    sec.send:SetHidden(true)
+    SetSecNew(sec, false)
     sec.arrowOpen:SetAlpha(0); sec.arrowClosed:SetAlpha(0)
     y = SEC_H
     local i = 0
@@ -1647,6 +1929,8 @@ function Panel:RenderQuickslots()
     sec.name:SetText(NWUI.T("wheel"))
     sec.arrowOpen:SetAlpha(0); sec.arrowClosed:SetAlpha(0)
     sec.count:SetText("")
+    sec.send:SetHidden(true)
+    SetSecNew(sec, false)
     local key = (NWUI.HUD and NWUI.HUD.QuickslotKey and NWUI.HUD.QuickslotKey()) or "Q"
     local native = INV.NativeWheelAvailable()
     if native then
@@ -1720,6 +2004,8 @@ function Panel:RenderAssignables(y, size, gap, fullW, extra)
     sec2.name:SetText(NWUI.T("assignable"))
     sec2.arrowOpen:SetAlpha(0); sec2.arrowClosed:SetAlpha(0)
     sec2.count:SetText("")
+    sec2.send:SetHidden(true)
+    SetSecNew(sec2, false)
     sec2.hint:SetText(NWUI.T("assignable_hint"))
     y = y + SEC_H + 22
     local isz = s.iconSize
@@ -1736,6 +2022,78 @@ function Panel:RenderAssignables(y, size, gap, fullW, extra)
     return y, (extra or 0) + #list
 end
 
+-- Lista de tipos (una sola para todos los paneles)
+function INV.ShowFilterMenu(panel)
+    local m = INV.filterMenu
+    if not m then
+        -- capa transparente que cierra la lista al hacer clic fuera
+        local catcher = WM:CreateTopLevelWindow(NWUI.UID("NWUIC_FilterCatcher"))
+        catcher:SetDrawTier(DT_HIGH)
+        catcher:SetDrawLayer(DL_OVERLAY)
+        catcher:SetAnchorFill(GuiRoot)
+        catcher:SetMouseEnabled(true)
+        catcher:SetHidden(true)
+        m = WM:CreateTopLevelWindow(NWUI.UID("NWUIC_FilterMenu"))
+        m:SetDrawTier(DT_HIGH)
+        m:SetDrawLayer(DL_OVERLAY)
+        m:SetDrawLevel(10)
+        m:SetMouseEnabled(true)
+        m:SetHidden(true)
+        NWUI.EdgeBox(m, {0.06, 0.07, 0.085, 0.98}, NWUI.Accent("gold", 1))
+        m.catcher = catcher
+        m.rows = {}
+        local ROW_H, W = 28, 190
+        for i, f in ipairs(FILTERS) do
+            local r = WM:CreateControl(NWUI.UID("NWUIC_FilterRow"), m, CT_CONTROL)
+            r:SetAnchor(TOPLEFT, m, TOPLEFT, 1, 4 + (i - 1) * ROW_H)
+            r:SetDimensions(W - 2, ROW_H)
+            r.bg = NWUI.Tex(r, {0.79, 0.64, 0.37, 0.16}, 1)
+            r.bg:SetAnchorFill(r)
+            r.bar = NWUI.Tex(r, NWUI.Accent("gold", 1), 2)
+            r.bar:SetAnchor(TOPLEFT, r, TOPLEFT, 0, 0)
+            r.bar:SetAnchor(BOTTOMLEFT, r, BOTTOMLEFT, 0, 0)
+            r.bar:SetWidth(2)
+            r.icon = NWUI.Tex(r, nil, 3)
+            r.icon:SetTexture(f.icon)
+            r.icon:SetDimensions(24, 24)
+            r.icon:SetAnchor(LEFT, r, LEFT, 8, 0)
+            r.label = NWUI.Label(r, NWUI.FB .. "|15|soft-shadow-thin", C.text, "")
+            r.label:SetAnchor(LEFT, r.icon, RIGHT, 8, 0)
+            r.key = f.key
+            r:SetMouseEnabled(true)
+            r:SetHandler("OnMouseEnter", function() r.bg:SetHidden(false) end)
+            r:SetHandler("OnMouseExit", function() r.bg:SetHidden(r.key ~= (m.owner and m.owner.filter or "all")) end)
+            r:SetHandler("OnMouseUp", function(_, b, inside)
+                if inside and b == MOUSE_BUTTON_INDEX_LEFT then
+                    local owner = m.owner
+                    m:Hide()
+                    PlaySound(SOUNDS.DEFAULT_CLICK)
+                    if owner then owner:SetFilter(r.key) end
+                end
+            end)
+            m.rows[i] = r
+        end
+        m:SetDimensions(W, 8 + #FILTERS * ROW_H)
+        function m:Hide() self:SetHidden(true); self.catcher:SetHidden(true) end
+        catcher:SetHandler("OnMouseDown", function() m:Hide() end)
+        INV.filterMenu = m
+    end
+    m.owner = panel
+    local cur = panel.filter or "all"
+    for _, r in ipairs(m.rows) do
+        local on = r.key == cur
+        r.label:SetText(FilterName(r.key))
+        NWUI.SetColor(r.label, on and NWUI.Accent("gold", 1) or C.text)
+        NWUI.SetColor(r.icon, on and NWUI.Accent("gold", 1) or C.text)
+        r.bg:SetHidden(not on)
+        r.bar:SetHidden(not on)
+    end
+    m:ClearAnchors()
+    m:SetAnchor(TOPLEFT, panel.filterBtn, BOTTOMLEFT, 0, 4)
+    m.catcher:SetHidden(false)
+    m:SetHidden(false)
+end
+
 function Panel:Refresh(force)
     if self.family == "backpack" and INV.QueueTabNew then INV.QueueTabNew() end
     if not force and self.tlw:IsHidden() then return end
@@ -1747,6 +2105,7 @@ function Panel:Refresh(force)
     self:UpdateHeader()
     self:UpdateSub()
     self:UpdateFooter()
+    self:UpdateFilterButton()
     self.navEntries = nil   -- objetos para navegar con el mando (RenderGroups)
 
     if self.family == "guild" and self.loading then
@@ -2010,7 +2369,7 @@ function INV.UpdateTabNew()
     if not t then return end
     local flags = {
         items = AnyNew(BAG_BACKPACK),
-        craftbag = BAG_VIRTUAL and AnyNew(BAG_VIRTUAL) or false,
+        craftbag = AnyNew(BAG_VIRTUAL),
         quickslot = AnyNew(BAG_BACKPACK, IsAssignableNew),
     }
     for _, b in ipairs(t.buttons) do
@@ -2285,8 +2644,8 @@ local function Budget(normal)
 end
 
 function INV.PrewarmTargets()
-    local bp = math.max(GetNumBagUsedSlots(BAG_BACKPACK), BAG_VIRTUAL and CountSlots(BAG_VIRTUAL) or 0)
-    local bank = GetNumBagUsedSlots(BAG_BANK) + (BAG_SUBSCRIBER_BANK and GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK) or 0)
+    local bp = math.max(GetNumBagUsedSlots(BAG_BACKPACK), CountSlots(BAG_VIRTUAL))
+    local bank = GetNumBagUsedSlots(BAG_BANK) + GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK)
     return {
         { panel = INV.backpack, want = math.min(PREWARM_MAX, bp + 12) },
         { panel = INV.bank, want = math.min(PREWARM_MAX, bank + 12) },
@@ -2327,8 +2686,8 @@ end
 function INV.PrewarmPrices()
     if INV.warmingPrices or INV.pricesDone or not NWUI.Price.Enabled() then return end
     local bags = { BAG_BACKPACK, BAG_BANK }
-    if BAG_SUBSCRIBER_BANK then bags[#bags + 1] = BAG_SUBSCRIBER_BANK end
-    if BAG_VIRTUAL then bags[#bags + 1] = BAG_VIRTUAL end
+    bags[#bags + 1] = BAG_SUBSCRIBER_BANK
+    bags[#bags + 1] = BAG_VIRTUAL
     local bi, iter = 1, nil
     INV.warmingPrices = true
     INV.lastWarmT = nil
@@ -2355,6 +2714,30 @@ function INV.PrewarmPrices()
             end
         end
     end)
+end
+
+-- Vuelve a leer candado y marcas de las casillas que se ven (de un objeto o
+-- de todos) y las pinta ya. No cambia el orden ni las secciones.
+function INV.UpdateMarks(bag, slot)
+    if not INV.panels then return end
+    for _, p in ipairs(INV.panels) do
+        if not p.tlw:IsHidden() then
+            for _, c in pairs(p.slotPool:GetActiveObjects()) do
+                local d = c.data
+                if d and d.hasItem and d.bagId and d.slotIndex and d.bagId ~= BAG_GUILDBANK
+                    and (bag == nil or (d.bagId == bag and d.slotIndex == slot))
+                    and GetItemId(d.bagId, d.slotIndex) ~= 0 then
+                    local locked = IsItemPlayerLocked(d.bagId, d.slotIndex)
+                    local learn = CanItemBeUsedToLearn(d.bagId, d.slotIndex)
+                    local set = IsItemLockedSetPiece(d.bagId, d.slotIndex)
+                    if locked ~= d.locked or learn ~= d.canLearn or set ~= d.setLocked then
+                        d.locked, d.canLearn, d.setLocked = locked, learn, set
+                        NWUI.Slot.Setup(c, d)
+                    end
+                end
+            end
+        end
+    end
 end
 
 function INV.SoftRefreshAll()
@@ -2385,6 +2768,12 @@ function INV.Init()
         zo_callLater(INV.Prewarm, delay)
     end)
 
+    -- candado, "se puede aprender" y pieza de conjunto: se cambian en la casilla
+    -- en el mismo momento (como el juego), sin esperar a redibujar el panel.
+    -- Este aviso llega con cualquier motivo (bloquear no es el motivo normal)
+    NWUI.On("NWUIC_Inv_SlotMarks", "EVENT_INVENTORY_SINGLE_SLOT_UPDATE", function(_, bag, slot)
+        INV.UpdateMarks(bag, slot)
+    end)
     NWUI.On("NWUIC_Inv_Slot", "EVENT_INVENTORY_SINGLE_SLOT_UPDATE", function(_, bag, slot, isNewItem)
         if slot ~= nil then if isNewItem then INV.MarkNew(bag, slot) else INV.ForgetNew(bag, slot) end end
         INV.QueueTabNew()
@@ -2393,8 +2782,9 @@ function INV.Init()
             INV.bank:QueueRefresh()
         end
         if bag == BAG_GUILDBANK then INV.guild:QueueRefresh() end
-        if BAG_VIRTUAL and bag == BAG_VIRTUAL and INV.backpack.view == "craftbag" then INV.backpack:QueueRefresh() end
-    end)
+        if bag == BAG_VIRTUAL and INV.backpack.view == "craftbag" then INV.backpack:QueueRefresh() end
+    end, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+    -- (desgaste del equipo, cargas y tintes no cambian lo que se ve en la mochila)
     local function ViewRefresh(view)
         return function() if INV.backpack.view == view then INV.backpack:QueueRefresh() end end
     end
@@ -2416,7 +2806,10 @@ function INV.Init()
     -- conjunto, las demás copias dejan de llevar la marca
     for _, ev in ipairs({ "EVENT_STYLE_LEARNED", "EVENT_RECIPE_LEARNED", "EVENT_MULTIPLE_RECIPES_LEARNED",
                           "EVENT_ITEM_SET_COLLECTION_UPDATED", "EVENT_COLLECTIBLES_UNLOCK_STATE_CHANGED" }) do
-        NWUI.On("NWUIC_Inv_Learn_" .. ev, ev, INV.SoftRefreshAll)
+        NWUI.On("NWUIC_Inv_Learn_" .. ev, ev, function()
+            INV.UpdateMarks()
+            INV.SoftRefreshAll()
+        end)
     end
     -- espacio comprado: nueva capacidad y el icono de la bolsa se oculta al máximo
     NWUI.On("NWUIC_Inv_BagBought", "EVENT_INVENTORY_BOUGHT_BAG_SPACE", INV.SoftRefreshAll)

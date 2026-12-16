@@ -32,7 +32,7 @@ local function Plural(n, one, many) return n == 1 and one or many end
 local function Applications()
     local total, counts = 0, {}
     for _, guildId in ipairs(U.GetGuildIds()) do
-        local n = GetGuildFinderNumGuildApplications(guildId) or 0
+        local n = GetGuildFinderNumGuildApplications(guildId)
         counts[guildId] = n
         total = total + n
     end
@@ -55,7 +55,7 @@ local function BestGuild()
     local best, most = nil, 0
     for _, guildId in ipairs(U.GetGuildIds()) do
         if DoesPlayerHaveGuildPermission(guildId, GUILD_PERMISSION_MANAGE_APPLICATIONS) then
-            local n = GetGuildFinderNumGuildApplications(guildId) or 0
+            local n = GetGuildFinderNumGuildApplications(guildId)
             if not best or n > most then best, most = guildId, n end
         end
     end
@@ -91,7 +91,7 @@ CC:RegisterTile({
         local items = {}
         for _, guildId in ipairs(U.GetGuildIds()) do
             if DoesPlayerHaveGuildPermission(guildId, GUILD_PERMISSION_MANAGE_APPLICATIONS) then
-                local n = GetGuildFinderNumGuildApplications(guildId) or 0
+                local n = GetGuildFinderNumGuildApplications(guildId)
                 items[#items + 1] = { string.format("Applications: %s (%d)", U.GuildName(guildId), n), function() OpenApplications(guildId) end }
             end
         end
@@ -130,7 +130,7 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/Icons/servicemappins/servicepin_bank.dds",
     essential = true,
     order = 20,
-    action = { name = "Review", tip = "Opens the Bank alerts tab." },
+    action = { name = "Review", tip = "Opens the Bank tab." },
     count = function() return NewAlerts(), "bad" end,
     line = function()
         local bank = Bank()
@@ -139,7 +139,7 @@ CC:RegisterTile({
         if n == 0 then return "No new bank alerts" end
         return string.format("%d new bank %s", n, Plural(n, "alert", "alerts"))
     end,
-    tip = "Members who took more from a guild bank than your limits allow, that you haven't seen yet. Click to open the Bank alerts tab.",
+    tip = "Members who took more from a guild bank than your limits allow, that you haven't seen yet. Click to open the Bank tab.",
     open = function() GT.Report:Show("bank") end,
 })
 
@@ -150,7 +150,7 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/Guild/tabIcon_ranks_up.dds",
     essential = true,
     order = 30,
-    action = { name = "Review", tip = "Opens the Bank alerts tab, where you right-click a row to warn, demote or dismiss." },
+    action = { name = "Review", tip = "Opens the Bank tab, where you right-click a row to warn, demote or dismiss." },
     count = function() return #(OpenCases()), "warn" end,
     line = function()
         local list, counts = OpenCases()
@@ -165,7 +165,123 @@ CC:RegisterTile({
             if i > 8 then lines[#lines + 1] = string.format("...and %d more", #list - 8); break end
             lines[#lines + 1] = string.format("%s (%s): %s", case.name, case.guildName or U.GuildName(case.guildId), SEVERITY_WORD[case.severity] or "warn")
         end
-        lines[#lines + 1] = "Click to open the Bank alerts tab, then right-click a row."
+        lines[#lines + 1] = "Click to open the Bank tab, then right-click a row."
+        return table.concat(lines, "\n")
+    end,
+    open = function() GT.Report:Show("bank") end,
+})
+
+------------------------------------------------------------------------------
+-- 2026.12.13.26 (Albert): every "new" count on a Guild Toolset tab also shows here. Bank already
+-- had its line; these two are Bad Guys (new bank hoppers) and History (automatic actions to
+-- review). Both on at install, like New bank alerts.
+------------------------------------------------------------------------------
+local function NewHoppers()
+    local hoppers = GT.modules.hoppers
+    if not (hoppers and hoppers.sv and hoppers.sv.enabled) then return nil end
+    return hoppers:OpenRecords()
+end
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.newHoppers",
+    addon = ADDON,
+    name = "New bank hoppers",
+    glyph = "EsoUI/Art/Contacts/tabIcon_ignored_up.dds",
+    essential = true,
+    order = 22,
+    action = { name = "Review", tip = "Opens the Bad Guys tab, where you blacklist or dismiss them." },
+    count = function()
+        local list = NewHoppers()
+        return list and #list or 0, "bad"
+    end,
+    line = function()
+        local list = NewHoppers()
+        if not list then return "Bank hopper report is turned off" end
+        if #list == 0 then return "No new bank hoppers" end
+        if #list == 1 then
+            local r = list[1]
+            return string.format("1 new bank hopper: %s left %s after %s", r.name, r.guildName or U.GuildName(r.guildId), U.FormatDuration(r.leaveTs - r.joinTs))
+        end
+        local counts = {}
+        for _, r in ipairs(list) do counts[r.guildId] = (counts[r.guildId] or 0) + 1 end
+        return string.format("%d new bank hoppers (%s)", #list, PerGuild(counts))
+    end,
+    tip = function()
+        local list = NewHoppers()
+        if not list then return "Members who joined one of your guilds and left again soon after. Turn on \"Enable hopper report\" in Guild Toolset settings > Bank hoppers and watchlist." end
+        if #list == 0 then return "Members who joined one of your guilds and left again soon after, often to empty the bank, that you haven't blacklisted or dismissed yet. None right now." end
+        local lines = { "Joined and left again soon after, nothing done yet:" }
+        for i, r in ipairs(list) do
+            if i > 8 then lines[#lines + 1] = string.format("...and %d more", #list - 8); break end
+            lines[#lines + 1] = string.format("%s left %s after %s", r.name, r.guildName or U.GuildName(r.guildId), U.FormatDuration(r.leaveTs - r.joinTs))
+        end
+        lines[#lines + 1] = "Click to open the Bad Guys tab."
+        return table.concat(lines, "\n")
+    end,
+    open = function() GT.Report:Show("watchlist") end,
+})
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.autoReview",
+    addon = ADDON,
+    name = "Automatic actions to review",
+    glyph = "EsoUI/Art/MainMenu/menuBar_journal_up.dds",
+    essential = true,
+    order = 24,
+    action = { name = "Review", tip = "Opens History on the Auto category, showing only the ones you haven't reviewed." },
+    count = function() return GT.AutoLog:CountNew(), "warn" end,
+    line = function()
+        local n = GT.AutoLog:CountNew()
+        if n == 0 then return "No automatic actions to review" end
+        local newest = GT.AutoLog:NewestNewText() or ""
+        if n == 1 then return "1 automatic action to review: " .. newest end
+        return string.format("%d automatic actions to review, newest: %s", n, newest)
+    end,
+    tip = "Things Guild Toolset did on its own (auto-demotes, demotions it skipped, the auto-demote limit) that you haven't reviewed yet. Click to see them in History, Category: Auto. Right-click a row there and pick Mark reviewed.",
+    open = function() GT.AutoLog:ShowNew() end,
+})
+
+------------------------------------------------------------------------------
+-- 2026.12.11.03 (Albert): guild banks, the same lines as the top of the Bank tab: how full each
+-- bank is, stacks taken today and put back, the last restack. Starts turned off (not essential).
+-- The count is how many banks are nearly full.
+------------------------------------------------------------------------------
+local function NearlyFull()
+    local capacity = GT.modules.capacity
+    local list = {}
+    if not (capacity.sv and capacity.sv.enabled) then return list end
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        local used, size = capacity:GetCount(guildId)
+        if used and GT:IsAlertGuild(guildId) and math.floor(used * 100 / size) >= capacity:AlertAt(guildId) then
+            list[#list + 1] = guildId
+        end
+    end
+    return list
+end
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.guildBanks",
+    addon = ADDON,
+    name = "Guild banks",
+    glyph = "EsoUI/Art/Icons/servicemappins/servicepin_bank.dds",
+    order = 35,
+    action = { name = "Open", tip = "Opens the Bank tab." },
+    count = function() return #NearlyFull(), "warn" end,
+    line = function()
+        local bank = Bank()
+        local lines = bank.sv and bank:GuildLines() or {}
+        if #lines == 0 then return "Bank space, bank alerts and restack are turned off" end
+        local full = NearlyFull()
+        if #full == 0 then return "No guild bank is nearly full" end
+        local names = {}
+        for _, guildId in ipairs(full) do names[#names + 1] = U.GuildName(guildId) end
+        return string.format("%d guild %s nearly full (%s)", #full, Plural(#full, "bank", "banks"), table.concat(names, ", "))
+    end,
+    tip = function()
+        local bank = Bank()
+        local lines = bank.sv and bank:GuildLines() or {}
+        if #lines == 0 then return "Each guild bank: how full it is, stacks taken today and put back, and the last restack. Turn on Bank space, Bank alerts or Guild bank restack in Guild Toolset settings." end
+        lines[#lines + 1] = "Click to open the Bank tab."
         return table.concat(lines, "\n")
     end,
     open = function() GT.Report:Show("bank") end,
@@ -285,13 +401,18 @@ local function WatchedJoins()
 end
 
 -- A join shows on the tile at once, not after the next minute.
-EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_GUILD_MEMBER_ADDED, function()
-    Reset("watched")
-    zo_callLater(function() CC:Changed("FurysGuildToolset.watched") end, 1000)
-end)
-EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_GUILD_MEMBER_REMOVED, function()
-    Reset("watched")
-    Reset("inactive")
+-- 2026.12.13.13 (ESOUI review): registered once this addon has loaded, not while the file loads.
+EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_ADD_ON_LOADED, function(_, addonName)
+    if addonName ~= GT.name then return end
+    EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_CCWatched", EVENT_ADD_ON_LOADED)
+    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_GUILD_MEMBER_ADDED, function()
+        Reset("watched")
+        zo_callLater(function() CC:Changed("FurysGuildToolset.watched") end, 1000)
+    end)
+    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_GUILD_MEMBER_REMOVED, function()
+        Reset("watched")
+        Reset("inactive")
+    end)
 end)
 
 CC:RegisterTile({
@@ -312,13 +433,13 @@ CC:RegisterTile({
     end,
     tip = function()
         local list = WatchedJoins()
-        if not list then return "Someone on your watchlist, or on another of your guilds' blacklists, joined one of your guilds. Turn on \"Enable hopper report\" in Guild Toolset settings > Bank hoppers and watchlist, and \"Alert when a watchlisted person joins\" in Rules for each guild." end
+        if not list then return "Someone on your watchlist, or on another of your guilds' blacklists, joined one of your guilds. Turn on \"Enable hopper report\" in Guild Toolset settings > Bank hoppers and watchlist, and \"Alert when a watched or blacklisted person joins\" in Rules for each guild." end
         if #list == 0 then return "Someone on your watchlist, or on another of your guilds' blacklists, joined one of your guilds and is still in it. Nobody right now." end
         local lines = { "Joined recently and still in the guild:" }
         Lines(lines, list, 8, function(w)
             return string.format("%s joined %s %s ago: %s", w.name, U.GuildName(w.guildId), ZO_FormatTimeLargestTwo(GetTimeStamp() - w.at, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL), w.why)
         end)
-        lines[#lines + 1] = "Click to open the Blacklist tab. It clears when they leave, or after your hopper time limit."
+        lines[#lines + 1] = "Click to open the Bad Guys tab. It clears when they leave, or after your hopper time limit."
         return table.concat(lines, "\n")
     end,
     open = function() GT.Report:Show("watchlist") end,
@@ -439,46 +560,53 @@ CC:RegisterTile({
     name = "Anniversaries waiting",
     glyph = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds",
     order = 70,
-    action = { name = "Say it", tip = "Puts the oldest congratulation in the guild's chat box. You press Enter to send it." },
+    action = { name = "Open list", tip = "Opens the Guild Toolset Members tab with the anniversaries list showing. Pick one there to put it in the guild's chat box." },
+    -- 2026.12.11.13 (Albert): while someone on the list is online, the tile is "To do" instead of
+    -- good news (yellow, counted on the strip), its line says how many are online, and its strip
+    -- icon glows softly (Command Center 2026.12.11.04 and later; older ones skip glow).
     count = function()
         local list = Waiting()
-        return list and #list or 0, "good"
+        if not list then return 0, "good" end
+        return #list, Milestones:OnlineCount(list) > 0 and "warn" or "good"
+    end,
+    glow = function()
+        local list = Waiting()
+        return list ~= nil and #list > 0 and Milestones:OnlineCount(list) > 0
     end,
     line = function()
         local list = Waiting()
         if not list then return "Member anniversaries are turned off" end
         if #list == 0 then return "No anniversary waiting" end
-        return string.format("%d %s to congratulate", #list, Plural(#list, "anniversary", "anniversaries"))
+        local text = string.format("%d %s to congratulate", #list, Plural(#list, "anniversary", "anniversaries"))
+        local online = Milestones:OnlineCount(list)
+        if online > 0 then text = string.format("%s, %d online now", text, online) end
+        return text
     end,
     tip = function()
         local list = Waiting()
         if not list then return "Members who reached a milestone in the guild. Turn them on in Guild Toolset settings > Member anniversaries." end
         if #list == 0 then return "Members who reached a milestone in the guild, waiting for your congratulations. None right now." end
         local lines = { "Waiting for your congratulations:" }
-        Lines(lines, list, 8, function(w) return string.format("%s: %s in %s", w.name, DaysText(w.days), U.GuildName(w.guildId)) end)
-        lines[#lines + 1] = "Click to put the oldest one in the guild's chat box (you press Enter). Shift+click to pick one."
+        Lines(lines, list, 8, function(w)
+            return string.format("%s: %s in %s%s", w.name, DaysText(w.days), U.GuildName(w.guildId),
+                Milestones:IsOnline(w) and " (online now)" or "")
+        end)
+        lines[#lines + 1] = "Click to open the list on the Members tab. A name stays until your line shows in guild chat."
         return table.concat(lines, "\n")
     end,
+    -- 2026.12.10.04 (Albert): the tile only opens the list; it never fills chat by itself.
     open = function()
         local list = Waiting()
         if list and #list > 0 then
-            Milestones:SayNext()
-            CC:Changed("FurysGuildToolset.anniversaries")
+            Milestones:ShowList()
         else
             GT.Report:Show("members")
         end
     end,
-    menu = function()
-        local items = {}
-        for _, w in ipairs(Waiting() or {}) do
-            items[#items + 1] = { string.format("Congratulate %s (%s, %s)", w.name, DaysText(w.days), U.GuildName(w.guildId)), function()
-                Milestones:Say(w)
-                CC:Changed("FurysGuildToolset.anniversaries")
-            end }
-        end
-        return items
-    end,
 })
+
+-- The tile's count follows the list when your guild chat line takes a name off.
+Milestones.onChanged = function() CC:Changed("FurysGuildToolset.anniversaries") end
 
 ------------------------------------------------------------------------------
 -- 1.34.38: trader sales this week (and today, since midnight on your PC's clock), per guild,
@@ -588,3 +716,7 @@ if CC.RegisterTimeline then
         end,
     })
 end
+
+-- 2026.12.13.21: the Auto invite tile (ON / FULL / OFF). LibFury registers it once, for whichever
+-- Fury addon that shows Auto invite asks first (this one or Fury's Quality of Life).
+LibFury.Invite:Tile(CC, ADDON)

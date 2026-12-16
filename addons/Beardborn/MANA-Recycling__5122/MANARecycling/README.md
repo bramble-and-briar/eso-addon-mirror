@@ -8,7 +8,7 @@ An Elder Scrolls Online (PC) add-on by **Beardborn** that deconstructs junk gear
 When you open a **blacksmithing, clothing, woodworking or jewelry station**, MANA Recycling:
 
 1. deconstructs gear from your inventory that matches your filters (in batches, like the game's own multi-deconstruct);
-2. then refines raw materials of that station (ore, raw cloth and hides, rough wood, jewelry dust) — full tens only, including stacks in your bank.
+2. then refines raw materials of that station (ore, raw cloth and hides, rough wood, jewelry dust, raw jewelry trait gems and plating grains) and raw style materials (e.g. Malachite Shards) — full tens only, including stacks in your bank.
 
 At an **enchanting station** it deconstructs glyphs with their own settings.
 
@@ -23,6 +23,7 @@ At an **enchanting station** it deconstructs glyphs with their own settings.
 | Keep set items | on |
 | Keep ornate items (gold pouch icon) | on |
 | Refine raw materials / from the bank | on / on |
+| Refine raw style materials (e.g. Malachite Shards, Viridian Dust) | on |
 | Deconstruct glyphs, glyph quality limit, keep crafted glyphs | on, green, on |
 
 ## Never touched

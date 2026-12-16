@@ -1,17 +1,15 @@
-
 --[[
-/dc start	    Start recording
-/dc stop	    Stop and save recording
-/dc sections	List saved recordings and parts
-/dc print x.x	Print one specific part
-/dc status	    Show recording status
-/dc delete	    Delete all recordings
+/dc start       Start recording
+/dc stop        Stop and save recording
+/dc sections    List saved recordings and parts
+/dc delete      Delete all recordings
 ]]
 
 local DataCollection = {}
 DataCollection.name = "DataCollection"
 local appName = "DataCollection"
 DataCollection.active = false
+
 DataCollection.segments = {}
 DataCollection.currentSegment = nil
 DataCollection.nextSectionNumber = 1
@@ -34,9 +32,9 @@ local function OnPlayerDeactivated()
 end
 
 local MAX_SECTIONS = 20
-local MAX_UNIQUE_IDS_PER_PART = 100
+local MAX_UNIQUE_IDS_PER_PART = 80
 
--- Player skill / buff / effect blacklist.
+-- Player skill / buff / effect blacklist (kept in file, unreferenced during recording).
 local DataCollectionPlayerAbilityBlacklist = {
     names = {
         -- Effects / Buffs / Status Effects
@@ -837,22 +835,23 @@ local DataCollectionPlayerAbilityBlacklist = {
         ["Synergy Cooldown"] = true,
         ["Twin Blade and Blunt"] = true,
         ["Xoryn's Masterpiece"] = true,
+        ['Breath of Life'] = true,
+        ['Standard of Might'] = true,
+        ['Ritual of Rebirth'] = true,
+        ['Charged Lightning'] = true,
+        ['Dark Deal'] = true,
+        ['Balanced Blade'] = true,
+        ['Ambidextrous'] = true,
+        ['Slivers of Null Arca'] = true,
+        ['Blighted Blastbones Model FX'] = true,
+        ['Blighted Blastbones ActionList'] = true,
+        ['Provoke'] = true,
+        ['On Guard'] = true,
+        ['Greater Atronach Zap'] = true,
+        ['Cycle Unending'] = true,
+        ['Blessed Sacrament'] = true,
     }
 }
-
-local function NormalizeBlacklistName(name)
-    if not name or name == "" then return nil end
-    name = tostring(name)
-    name = name:gsub("^%s+", ""):gsub("%s+$", "")
-    name = name:gsub("%s+", " ")
-    return name
-end
-
-local function IsBlacklistedAbility(abilityName)
-    local normalizedName = NormalizeBlacklistName(abilityName)
-    return normalizedName ~= nil
-        and DataCollectionPlayerAbilityBlacklist.names[normalizedName] == true
-end
 
 local BOSS_UNIT_TAGS = { "boss1", "boss2", "boss3", "boss4", "boss5", "boss6" }
 
@@ -869,95 +868,27 @@ local function GetAbilityName(abilityId, eventName)
     return "Unknown"
 end
 
-local function GetOrCreateEntry(store, abilityId, abilityName)
-    local entry = store[abilityId]
-    if not entry then
-        entry = {
-            id = abilityId,
-            name = GetAbilityName(abilityId, abilityName),
-            count = 0,
-            results = {},
-            sources = {},
-            targets = {},
-            changes = {},
-            unitTags = {},
-            units = {},
-        }
-        store[abilityId] = entry
-    elseif (not entry.name or entry.name == "Unknown") and abilityName and abilityName ~= "" then
-        entry.name = abilityName
-    end
-    return entry
-end
-
-local function AddCount(tableData, value)
-    if value == nil or value == "" then
-        value = "?"
-    end
-    tableData[value] = (tableData[value] or 0) + 1
-end
-
--- Snapshot the player and current group roster when recording begins.
--- Keep character names in a lookup table so source filtering is cheap per event.
-local function BuildGroupSourceLookup()
-    DataCollection.groupSourceNames = {}
-    DataCollection.groupSourceCount = 0
-
-    local function AddUnit(unitTag)
-        if not unitTag then return end
-
-        local unitName = GetUnitName(unitTag)
-
-        if unitName and unitName ~= "" then
-            DataCollection.groupSourceNames[unitName] = true
-        end
-        if unitName and unitName ~= "" then
-            DataCollection.groupSourceCount = DataCollection.groupSourceCount + 1
-        end
-    end
-
-    AddUnit("player")
-
-    local groupSize = GetGroupSize and GetGroupSize() or 0
-    for i = 1, groupSize do
-        local unitTag
-        if GetGroupUnitTagByIndex then
-            unitTag = GetGroupUnitTagByIndex(i)
-        elseif GetGroupUnitTag then
-            unitTag = GetGroupUnitTag(i)
-        end
-        AddUnit(unitTag)
-    end
-end
-
-local function IsGroupOrPlayerSource(sourceType, sourceName, sourceUnitId)
-    -- ESO combat/effect source type directly identifies the local player and group.
-    if sourceType == COMBAT_UNIT_TYPE_PLAYER
-        or sourceType == COMBAT_UNIT_TYPE_GROUP then
-        return true
-    end
-
-    -- Also check the roster snapshot for cases where sourceType is not populated
-    -- consistently but the source name is available.
-    if sourceName and DataCollection.groupSourceNames[sourceName] then
-        return true
-    end
-    return false
-end
-
 local function CountEntries(store)
     local count = 0
-    for _ in pairs(store) do count = count + 1 end
+    for _ in pairs(store or {}) do count = count + 1 end
     return count
 end
 
 local function CreatePart()
-    return { combat = {}, effects = {}, healthEvents = {}, bossNames = {}, totalCombatEvents = 0, totalEffectEvents = 0 }
+    return {
+        combatEvents = {},
+        effectEvents = {},
+        uniqueCombatIds = {},
+        uniqueEffectIds = {},
+        healthEvents = {},
+        bossNames = {},
+        totalCombatEvents = 0,
+        totalEffectEvents = 0,
+    }
 end
 
 local function CreateNextPart(segment)
     local part = CreatePart()
-    -- Carry known boss names into each new part of this recording.
     for bossName in pairs(segment.bossNames or {}) do
         part.bossNames[bossName] = true
     end
@@ -968,16 +899,22 @@ end
 local function GetCurrentPart(segment, abilityId, isCombat)
     local part = segment.parts[#segment.parts]
 
-    -- A newly detected boss gets its own part for detection/health data.
-    -- The next combat event begins a fresh part for ability IDs.
     if segment.startAbilityPartAfterBoss then
         part = CreateNextPart(segment)
         segment.startAbilityPartAfterBoss = false
-    elseif isCombat and not part.combat[abilityId]
-        and CountEntries(part.combat) >= MAX_UNIQUE_IDS_PER_PART then
+    elseif isCombat and abilityId and not part.uniqueCombatIds[abilityId]
+        and CountEntries(part.uniqueCombatIds) >= MAX_UNIQUE_IDS_PER_PART then
         part = CreateNextPart(segment)
     end
     return part
+end
+
+local function GetBossHealthValues(unitTag)
+    local currentHP, maxHP, effectiveMaxHP = GetUnitPower(unitTag, COMBAT_MECHANIC_FLAGS_HEALTH)
+    if not currentHP or not maxHP or maxHP <= 0 then
+        return nil, nil, nil
+    end
+    return currentHP, maxHP, effectiveMaxHP
 end
 
 local function CaptureBossNames(segment, splitForNewBoss)
@@ -988,13 +925,11 @@ local function CaptureBossNames(segment, splitForNewBoss)
         if bossName and bossName ~= "" and not segment.bossNames[bossName] then
             local currentPart = segment.parts[#segment.parts]
             local hasRecordedData = currentPart and (
-                CountEntries(currentPart.combat) > 0
-                or CountEntries(currentPart.effects) > 0
-                or #currentPart.healthEvents > 0
+                #(currentPart.combatEvents or {}) > 0
+                or #(currentPart.effectEvents or {}) > 0
+                or #(currentPart.healthEvents or {}) > 0
             )
 
-            -- Bosses present when recording starts are assigned to the first
-            -- part. A boss appearing later gets a dedicated health/detection part.
             if splitForNewBoss and hasRecordedData then
                 currentPart = CreateNextPart(segment)
                 segment.startAbilityPartAfterBoss = true
@@ -1002,34 +937,180 @@ local function CaptureBossNames(segment, splitForNewBoss)
 
             segment.bossNames[bossName] = true
             if currentPart then currentPart.bossNames[bossName] = true end
-            if splitForNewBoss and hasRecordedData then
+
+            local currentHealth, maxHealth = GetBossHealthValues(bossTag)
+            if currentPart then
                 table.insert(currentPart.healthEvents, {
                     boss = bossName,
-                    percent = nil,
+                    unitTag = bossTag,
+                    health = currentHealth and math.floor(currentHealth + 0.5) or nil,
+                    maxHealth = maxHealth and math.floor(maxHealth + 0.5) or nil,
+                    percent = currentHealth and maxHealth
+                        and math.floor((currentHealth / maxHealth) * 100 + 0.5) or nil,
                     label = "BOSS DETECTED",
-                    count = 1,
                 })
             end
         end
     end
 end
 
+local function OnBossesChanged(eventCode)
+    if not DataCollection.active then return end
+    local segment = DataCollection.currentSegment
+    if not segment then return end
+    CaptureBossNames(segment, true)
+    SavePersistentData()
+end
+
 local function CountSectionCombatIds(segment)
-    local count = 0
+    local seen = {}
     for _, part in ipairs(segment.parts) do
-        count = count + CountEntries(part.combat)
+        for id in pairs(part.uniqueCombatIds or {}) do seen[id] = true end
     end
-    return count
+    return CountEntries(seen)
 end
 
 local function CountSectionEffectIds(segment)
-    local count = 0
     local seen = {}
     for _, part in ipairs(segment.parts) do
-        for id in pairs(part.effects) do seen[id] = true end
+        for id in pairs(part.uniqueEffectIds or {}) do seen[id] = true end
     end
-    for _ in pairs(seen) do count = count + 1 end
-    return count
+    return CountEntries(seen)
+end
+
+local function IsUnknownName(name)
+    if name == nil or name == "" then return true end
+    return tostring(name):lower() == "unknown"
+end
+
+-- Names of common summoned pets/companions. ESO does not tag other players' pets,
+-- so these are matched by name. Add any others you see in your recordings.
+local KNOWN_PET_NAMES = {
+    ["Twilight Matriarch"] = true,
+    ["Twilight Tormentor"] = true,
+    ["Twilight Sovereign"] = true,
+    ["Winged Twilight"] = true,
+    ["Clannfear"] = true,
+    ["Daedroth"] = true,
+    ["Volatile Familiar"] = true,
+    ["Unstable Familiar"] = true,
+    ["Unstable Clannfear"] = true,
+    ["Familiar"] = true,
+    ["Skeletal Mage"] = true,
+    ["Skeletal Archer"] = true,
+    ["Skeletal Arcanist"] = true,
+    ["Blighted Blastbones"] = true,
+    ["Spirit Mender"] = true,
+    ["Intensive Mender"] = true,
+    ["Feral Guardian"] = true,
+    ["Eternal Guardian"] = true,
+    ["Wild Guardian"] = true,
+    ["Shade"] = true,
+    ["Dark Shade"] = true,
+    ["Shadow Image"] = true,
+}
+
+local function CleanName(name)
+    if not name or name == "" then return "" end
+    return zo_strformat and zo_strformat("<<1>>", name) or name
+end
+
+-- True if the source is the player, a group member, or one of their pets/companions.
+local function IsSelfOrGroupMember(sourceName, sourceType)
+    -- ESO already tags these on combat events
+    if sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_GROUP
+        or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET then
+        return true
+    end
+    if COMBAT_UNIT_TYPE_COMPANION and sourceType == COMBAT_UNIT_TYPE_COMPANION then
+        return true
+    end
+
+    -- Fall back to matching names (character name or @display name)
+    local clean = CleanName(sourceName)
+    if clean == "" then return false end
+
+    if clean == CleanName(GetUnitName("player")) or clean == GetUnitDisplayName("player") then
+        return true
+    end
+
+    for i = 1, GetGroupSize() do
+        local tag = GetGroupUnitTagByIndex(i)
+        if tag and (clean == CleanName(GetUnitName(tag)) or clean == GetUnitDisplayName(tag)) then
+            return true
+        end
+    end
+
+    -- My own active pets
+    for i = 1, 7 do
+        local petTag = "playerpet" .. i
+        if DoesUnitExist(petTag) and clean == CleanName(GetUnitName(petTag)) then
+            return true
+        end
+    end
+
+    -- Group members' pets (not tagged by ESO, so matched by known name)
+    if KNOWN_PET_NAMES[clean] then
+        return true
+    end
+
+    return false
+end
+
+-- Returns true if an event should NOT be recorded.
+-- sourceName may be nil for events that have no source (effect events).
+local function ShouldSkipEvent(abilityId, rawAbilityName, sourceName, checkSource, sourceType)
+    -- abilityId is 0 / nil
+    if abilityId == nil or abilityId == 0 then return true end
+
+    -- abilityName is Unknown (resolved the same way it will be recorded)
+    local abilityName = GetAbilityName(abilityId, rawAbilityName)
+    if IsUnknownName(abilityName) then return true end
+
+    -- abilityName appears in the blacklist
+    local cleanName = zo_strformat and zo_strformat("<<1>>", abilityName) or abilityName
+    local names = DataCollectionPlayerAbilityBlacklist.names
+    if names[abilityName] or names[cleanName] then return true end
+
+    -- sourceName is Unknown
+    if checkSource and IsUnknownName(sourceName) then return true end
+
+    -- sourceName is myself, a player in my group, or one of their pets
+    if checkSource and IsSelfOrGroupMember(sourceName, sourceType) then return true end
+
+    return false
+end
+
+-- Duplicate filtering: only one version of each ability is kept per recording.
+-- These tables live in memory only (never saved) and are cleared when a recording starts.
+local SeenCombatEvents = {}
+local SeenEffectEvents = {}
+
+local function ResetSeenEvents()
+    SeenCombatEvents = {}
+    SeenEffectEvents = {}
+end
+
+-- Returns true if an identical combat event (same ability, result, source, hit value, power type) was already recorded.
+local function IsDuplicateCombatEvent(abilityId, result, sourceName, hitValue, powerType)
+    local key = table.concat({
+        tostring(abilityId), tostring(result), tostring(sourceName),
+        tostring(hitValue), tostring(powerType),
+    }, "|")
+    if SeenCombatEvents[key] then return true end
+    SeenCombatEvents[key] = true
+    return false
+end
+
+-- Returns true if an identical effect event (same ability, change type, begin/end time, stacks, effect type) was already recorded.
+local function IsDuplicateEffectEvent(abilityId, changeType, beginTime, endTime, stackCount, effectType)
+    local key = table.concat({
+        tostring(abilityId), tostring(changeType), tostring(beginTime),
+        tostring(endTime), tostring(stackCount), tostring(effectType),
+    }, "|")
+    if SeenEffectEvents[key] then return true end
+    SeenEffectEvents[key] = true
+    return false
 end
 
 local function OnCombatEvent(
@@ -1039,38 +1120,42 @@ local function OnCombatEvent(
     sourceUnitId, targetUnitId, abilityId, overflow
 )
     if not DataCollection.active then return end
-    if not abilityId or abilityId == 0 then return end
-    if IsBlacklistedAbility(abilityName) then return end
-    if IsGroupOrPlayerSource(sourceType, sourceName, sourceUnitId) then return end
-
-    -- Skip records that have no useful identification at all.
-    -- Keep entries if either the ability name, target name or source name is known.
-    local unknownAbility = not abilityName or abilityName == "" or abilityName == "Unknown"
-    local unknownSource = not sourceName or sourceName == "" or sourceName == "Unknown" or sourceName == "?"
-    if unknownAbility and unknownSource then return end
+    if ShouldSkipEvent(abilityId, abilityName, sourceName, true, sourceType) then return end
+    if IsDuplicateCombatEvent(abilityId, result, sourceName, hitValue, powerType) then return end
 
     local segment = DataCollection.currentSegment
     if not segment then return end
     CaptureBossNames(segment, true)
+
     local part = GetCurrentPart(segment, abilityId, true)
     segment.totalCombatEvents = segment.totalCombatEvents + 1
     part.totalCombatEvents = part.totalCombatEvents + 1
-    local entry = GetOrCreateEntry(part.combat, abilityId, abilityName)
-    entry.count = entry.count + 1
-    AddCount(entry.results, result)
-    AddCount(entry.sources, sourceName)
-    AddCount(entry.targets, targetName)
 
-    entry.lastHitValue = hitValue
-    entry.lastDamageType = damageType
-    entry.lastPowerType = powerType
-    entry.lastSourceType = sourceType
-    entry.lastTargetType = targetType
-    entry.lastIsError = isError
-    entry.lastLog = log
-    entry.lastSourceUnitId = sourceUnitId
-    entry.lastTargetUnitId = targetUnitId
-    entry.lastOverflow = overflow
+    if abilityId then
+        part.uniqueCombatIds[abilityId] = true
+    end
+
+    table.insert(part.combatEvents, {
+        timestamp = GetGameTimeMilliseconds and GetGameTimeMilliseconds() or (GetFrameTimeMilliseconds and GetFrameTimeMilliseconds() or 0),
+        result = result,
+        isError = isError,
+        abilityName = GetAbilityName(abilityId, abilityName),
+        abilityGraphic = abilityGraphic,
+        abilityActionSlotType = abilityActionSlotType,
+        sourceName = (sourceName and sourceName ~= "") and sourceName or "Unknown",
+        sourceType = sourceType,
+        targetName = (targetName and targetName ~= "") and targetName or "Unknown",
+        targetType = targetType,
+        hitValue = hitValue,
+        powerType = powerType,
+        damageType = damageType,
+        log = log,
+        sourceUnitId = sourceUnitId,
+        targetUnitId = targetUnitId,
+        abilityId = abilityId or 0,
+        overflow = overflow,
+    })
+
     SavePersistentData()
 end
 
@@ -1081,41 +1166,44 @@ local function OnEffectChanged(
     unitId, abilityId, sourceType
 )
     if not DataCollection.active then return end
-    if not abilityId or abilityId == 0 then return end
-    if IsBlacklistedAbility(effectName) then return end
-    -- EVENT_EFFECT_CHANGED provides sourceType (PLAYER/GROUP/etc.) but its
-    -- unitName/unitId identify the affected unit, not the effect's caster.
-    if sourceType == COMBAT_UNIT_TYPE_PLAYER
-        or sourceType == COMBAT_UNIT_TYPE_GROUP then
-        return
-    end
+    if ShouldSkipEvent(abilityId, effectName, nil, false) then return end
+    if IsDuplicateEffectEvent(abilityId, changeType, beginTime, endTime, stackCount, effectType) then return end
 
     local segment = DataCollection.currentSegment
     if not segment then return end
+
     local part = GetCurrentPart(segment, abilityId, false)
     segment.totalEffectEvents = segment.totalEffectEvents + 1
     part.totalEffectEvents = part.totalEffectEvents + 1
-    local entry = GetOrCreateEntry(part.effects, abilityId, effectName)
-    entry.count = entry.count + 1
-    AddCount(entry.changes, changeType)
-    AddCount(entry.unitTags, unitTag)
-    AddCount(entry.units, unitName)
 
-    entry.lastBeginTime = beginTime
-    entry.lastEndTime = endTime
-    entry.lastDuration = (beginTime and endTime and endTime > beginTime) and (endTime - beginTime) or 0
-    entry.lastStackCount = stackCount
-    entry.lastIcon = iconName
-    entry.lastBuffType = buffType
-    entry.lastEffectType = effectType
-    entry.lastAbilityType = abilityType
-    entry.lastStatusEffectType = statusEffectType
-    entry.lastUnitId = unitId
-    entry.lastSourceType = sourceType
+    if abilityId then
+        part.uniqueEffectIds[abilityId] = true
+    end
+
+    table.insert(part.effectEvents, {
+        timestamp = GetGameTimeMilliseconds and GetGameTimeMilliseconds() or (GetFrameTimeMilliseconds and GetFrameTimeMilliseconds() or 0),
+        changeType = changeType,
+        effectSlot = effectSlot,
+        effectName = GetAbilityName(abilityId, effectName),
+        unitTag = unitTag,
+        beginTime = beginTime,
+        endTime = endTime,
+        stackCount = stackCount,
+        iconName = iconName,
+        buffType = buffType,
+        effectType = effectType,
+        abilityType = abilityType,
+        statusEffectType = statusEffectType,
+        unitName = (unitName and unitName ~= "") and unitName or "Unknown",
+        unitId = unitId,
+        abilityId = abilityId or 0,
+        sourceType = sourceType,
+    })
+
     SavePersistentData()
 end
 
--- Track boss health milestones in 10% steps. This event stores data only; it does not print during recording.
+-- Populate initial boss health values if ESO didn't have max HP ready on initial detection.
 local function OnUnitAttributeUpdate(eventCode, unitTag, attribute, powerType, value, maxValue, effectiveMaxValue)
     if not DataCollection.active then return end
     if attribute ~= ATTRIBUTE_HEALTH then return end
@@ -1131,42 +1219,31 @@ local function OnUnitAttributeUpdate(eventCode, unitTag, attribute, powerType, v
     end
     if not isBossTag then return end
 
+    CaptureBossNames(segment, true)
+
     local maximum = effectiveMaxValue or maxValue
     if not maximum or maximum <= 0 or not value then return end
     local percent = math.floor((value / maximum) * 100 + 0.5)
     local bossName = GetUnitName(unitTag)
     if not bossName or bossName == "" then bossName = unitTag end
 
-    CaptureBossNames(segment, true)
-    local part = segment.parts[#segment.parts]
-    part.bossNames[bossName] = true
-    segment.bossNames[bossName] = true
-
-    local previous = segment.bossHealthPercent[unitTag]
-    if previous then
-        -- Record every 10% milestone crossed while health is falling.
-        local nextThreshold = math.floor((previous - 1) / 10) * 10
-        while nextThreshold >= 10 and percent <= nextThreshold do
-            table.insert(part.healthEvents, {
-                boss = bossName,
-                percent = nextThreshold,
-                label = "BOSS HEALTH",
-                count = 1,
-            })
-            nextThreshold = nextThreshold - 10
+    local updatedDetection = false
+    for _, recordedPart in ipairs(segment.parts) do
+        for _, healthEvent in ipairs(recordedPart.healthEvents or {}) do
+            if healthEvent.label == "BOSS DETECTED"
+                and (healthEvent.unitTag == unitTag or healthEvent.boss == bossName)
+                and (not healthEvent.maxHealth or healthEvent.maxHealth <= 0) then
+                healthEvent.health = math.floor(value + 0.5)
+                healthEvent.maxHealth = math.floor(maximum + 0.5)
+                healthEvent.percent = percent
+                healthEvent.unitTag = unitTag
+                updatedDetection = true
+            end
         end
-    else
-        -- Store the first observed health percentage for each boss as its
-        -- initial health record, including bosses that appear mid-fight.
-        table.insert(part.healthEvents, {
-            boss = bossName,
-            percent = percent,
-            label = "BOSS HEALTH",
-            count = 1,
-        })
     end
-    segment.bossHealthPercent[unitTag] = percent
-    SavePersistentData()
+    if updatedDetection then
+        SavePersistentData()
+    end
 end
 
 -- Print message to chat box
@@ -1179,63 +1256,20 @@ local function PrintLine(message)
     printMessage(message)
 end
 
-
-local function GetNamesForPrint(nameStore)
-    local names = {}
-    for name in pairs(nameStore or {}) do
-        if name and name ~= "" and name ~= "?" and name ~= "Unknown" then
-            table.insert(names, tostring(name))
-        end
-    end
-    table.sort(names)
-    return #names > 0 and table.concat(names, ", ") or "Unknown"
-end
-
-local function PrintStore(eventPrefix, title, store, isCombat)
-    PrintLine(title .. " (" .. CountEntries(store) .. " unique IDs)")
-    for abilityId, entry in pairs(store) do
-        local sourceNames
-        local targetNames
-
-        if isCombat then
-            sourceNames = GetNamesForPrint(entry.sources)
-            targetNames = GetNamesForPrint(entry.targets)
-        else
-            -- EVENT_EFFECT_CHANGED identifies the affected unit (unitName),
-            -- but does not provide the effect caster's character name.
-            sourceNames = "Unknown"
-            targetNames = GetNamesForPrint(entry.units)
-        end
-
-        PrintLine(string.format(
-            "%s | ID %d | %s | %s | %s | Events %d",
-            eventPrefix,
-            abilityId,
-            entry.name or "Unknown",
-            sourceNames,
-            targetNames,
-            entry.count or 0
-        ))
-    end
-end
-
 local function StartCollection()
     if DataCollection.active then
         PrintLine("Recording is already active. Use /dc stop to save this section.")
         return
     end
 
-    BuildGroupSourceLookup()
-
     local sectionNumber = DataCollection.nextSectionNumber
+    ResetSeenEvents()
     DataCollection.currentSegment = {
         number = sectionNumber,
         parts = { CreatePart() },
         totalCombatEvents = 0,
         totalEffectEvents = 0,
-        groupSourceCount = DataCollection.groupSourceCount,
         bossNames = {},
-        bossHealthPercent = {},
     }
 
     CaptureBossNames(DataCollection.currentSegment, false)
@@ -1243,10 +1277,9 @@ local function StartCollection()
     EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_Combat", EVENT_COMBAT_EVENT, OnCombatEvent)
     EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_Effects", EVENT_EFFECT_CHANGED, OnEffectChanged)
     EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_BossHealth", EVENT_UNIT_ATTRIBUTE_UPDATE, OnUnitAttributeUpdate)
+    EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_BossesChanged", EVENT_BOSSES_CHANGED, OnBossesChanged)
     PrintLine("Recording Section " .. sectionNumber .. ".1 started. Use /dc stop to save it.")
 
-    -- Advance the circular slot for the next recording. After Section 20,
-    -- the next recording returns to Section 1 and overwrites its old data.
     DataCollection.nextSectionNumber = (sectionNumber % MAX_SECTIONS) + 1
     SavePersistentData()
 end
@@ -1261,11 +1294,11 @@ local function StopCollection()
     EVENT_MANAGER:UnregisterForEvent(DataCollection.name .. "_Combat", EVENT_COMBAT_EVENT)
     EVENT_MANAGER:UnregisterForEvent(DataCollection.name .. "_Effects", EVENT_EFFECT_CHANGED)
     EVENT_MANAGER:UnregisterForEvent(DataCollection.name .. "_BossHealth", EVENT_UNIT_ATTRIBUTE_UPDATE)
+    EVENT_MANAGER:UnregisterForEvent(DataCollection.name .. "_BossesChanged", EVENT_BOSSES_CHANGED)
 
     local segment = DataCollection.currentSegment
     if segment then
         DataCollection.segments[segment.number] = segment
-        -- Stop only confirms; printing the captured data is handled by /dc print x.x.
         PrintLine("Recording stopped and Section " .. segment.number .. " saved.")
     end
 
@@ -1301,46 +1334,6 @@ local function ShowSections()
         end
     end
 end
-
-local function PrintPart(segmentNumber, partNumber)
-    local segment = DataCollection.segments[segmentNumber]
-    if not segment then
-        PrintLine("No saved Section " .. tostring(segmentNumber) .. ". Use /dc sections to list saved sections.")
-        return
-    end
-
-    local part = segment.parts[partNumber]
-    if not part then
-        PrintLine("No saved part " .. tostring(segmentNumber) .. "." .. tostring(partNumber) .. ". Use /dc sections to list saved parts.")
-        return
-    end
-
-    local label = tostring(segment.number) .. "." .. tostring(partNumber)
-    local bossNames = {}
-    local namesToPrint = part.bossNames or {}
-    if next(namesToPrint) == nil then namesToPrint = segment.bossNames or {} end
-    for name in pairs(namesToPrint) do table.insert(bossNames, name) end
-    table.sort(bossNames)
-    if #bossNames > 0 then PrintLine("BOSS: " .. table.concat(bossNames, ", ")) end
-    PrintLine(string.format(
-        "===== SECTION %s | Combat events %d | Effect events %d =====",
-        label, part.totalCombatEvents, part.totalEffectEvents
-    ))
-    PrintStore("CE", "COMBAT ABILITIES", part.combat, true)
-    if #part.healthEvents > 0 then
-        PrintLine("BOSS HEALTH MILESTONES")
-        for _, healthEvent in ipairs(part.healthEvents) do
-            if healthEvent.label == "BOSS DETECTED" then
-                PrintLine("BOSS DETECTED | " .. healthEvent.boss)
-            else
-                PrintLine(string.format("BOSS HEALTH | %s | %d%%", healthEvent.boss, healthEvent.percent))
-            end
-        end
-    end
-    PrintStore("EE", "EFFECT / BUFF IDS", part.effects, false)
-    PrintLine("===== END SECTION " .. label .. " =====")
-end
-
 
 -- Gamepad Journal viewer: sections -> parts -> recorded report.
 local DataCollectionJournalViewer = ZO_Gamepad_ParametricList_Screen:Subclass()
@@ -1398,7 +1391,6 @@ function DataCollectionJournalViewer:Initialize(control)
     self.scene:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
     self.scene:AddFragment(self.fragment)
 
-    -- false disables the header tab bar entirely (and its L1/R1 prompts).
     ZO_Gamepad_ParametricList_Screen.Initialize(self, control, ZO_GAMEPAD_HEADER_TABBAR_DONT_CREATE, true, self.scene)
 end
 
@@ -1494,20 +1486,6 @@ function DataCollectionJournalViewer:RefreshParts()
     self.list:Commit()
 end
 
-local function AddStoreToReport(lines, heading, store, isCombat)
-    table.insert(lines, heading .. " (" .. CountEntries(store) .. " unique IDs)")
-    local ids = {}
-    for id in pairs(store or {}) do table.insert(ids, id) end
-    table.sort(ids)
-    for _, abilityId in ipairs(ids) do
-        local entry = store[abilityId]
-        local sources = isCombat and GetNamesForPrint(entry.sources) or "Unknown"
-        local targets = isCombat and GetNamesForPrint(entry.targets) or GetNamesForPrint(entry.units)
-        table.insert(lines, string.format("ID %d | %s | Source: %s | Target: %s | Events: %d",
-            abilityId, entry.name or "Unknown", sources, targets, entry.count or 0))
-    end
-end
-
 function DataCollectionJournalViewer:OpenSelectedSection()
     local target = self.list:GetTargetData()
     local sectionNumber = target and target.data and target.data.sectionNumber
@@ -1534,24 +1512,84 @@ function DataCollectionJournalViewer:OpenSelectedPart()
     if not section or not part then return end
 
     self.mode = "detail"
-    local lines = { string.format("DATA COLLECTION - SECTION %d.%d", sectionNumber, partIndex),
-        string.format("Total combat events: %d | Total effect events: %d", part.totalCombatEvents or 0, part.totalEffectEvents or 0), "" }
+    local lines = {
+        string.format("DATA COLLECTION - SECTION %d.%d", sectionNumber, partIndex),
+        string.format("Total combat events: %d | Total effect events: %d", part.totalCombatEvents or 0, part.totalEffectEvents or 0),
+        ""
+    }
+
     local bossNames = {}
     for name in pairs(section.bossNames or {}) do table.insert(bossNames, name) end
     table.sort(bossNames)
-    if #bossNames > 0 then table.insert(lines, "BOSSES: " .. table.concat(bossNames, ", ")); table.insert(lines, "") end
+    if #bossNames > 0 then
+        table.insert(lines, "BOSSES: " .. table.concat(bossNames, ", "))
+        table.insert(lines, "")
+    end
+
     table.insert(lines, string.format("===== PART %d.%d =====", sectionNumber, partIndex))
-    AddStoreToReport(lines, "COMBAT ABILITIES", part.combat or {}, true)
+
     if #(part.healthEvents or {}) > 0 then
-        table.insert(lines, "BOSS HEALTH MILESTONES")
+        table.insert(lines, "")
+        table.insert(lines, "BOSS HEALTH DETECTION (" .. #part.healthEvents .. ")")
         for _, event in ipairs(part.healthEvents) do
-            if event.label == "BOSS DETECTED" then table.insert(lines, "BOSS DETECTED | " .. tostring(event.boss))
-            else table.insert(lines, string.format("BOSS HEALTH | %s | %d%%", tostring(event.boss), tonumber(event.percent) or 0)) end
+            table.insert(lines, string.format(
+                "BOSS DETECTED | %s (%s) | Current HP: %s | Max HP: %s | %s%%",
+                tostring(event.boss),
+                tostring(event.unitTag or "?"),
+                event.health and tostring(event.health) or "Unknown",
+                event.maxHealth and tostring(event.maxHealth) or "Unknown",
+                event.percent and tostring(event.percent) or "Unknown"
+            ))
         end
     end
-    AddStoreToReport(lines, "EFFECT / BUFF IDS", part.effects or {}, false)
+
+    local combatEvents = part.combatEvents or {}
+    table.insert(lines, "")
+    table.insert(lines, "COMBAT EVENTS (" .. #combatEvents .. " events)")
+    for index, ev in ipairs(combatEvents) do
+        table.insert(lines, string.format(
+            "CE #%d | ID %s | %s | Source: %s | Target: %s | Result: %s | Value: %s",
+            index,
+            tostring(ev.abilityId or 0),
+            tostring(ev.abilityName or "Unknown"),
+            tostring(ev.sourceName or "Unknown"),
+            tostring(ev.targetName or "Unknown"),
+            tostring(ev.result or "?"),
+            tostring(ev.hitValue or 0)
+        ))
+    end
+
+    local effectEvents = part.effectEvents or {}
+    table.insert(lines, "")
+    table.insert(lines, "EFFECT EVENTS (" .. #effectEvents .. " events)")
+    for index, ev in ipairs(effectEvents) do
+        table.insert(lines, string.format(
+            "EE #%d | ID %s | %s | Unit: %s (%s) | Change: %s | Stacks: %s",
+            index,
+            tostring(ev.abilityId or 0),
+            tostring(ev.effectName or "Unknown"),
+            tostring(ev.unitName or "Unknown"),
+            tostring(ev.unitTag or "?"),
+            tostring(ev.changeType or "?"),
+            tostring(ev.stackCount or 0)
+        ))
+    end
+
     self.title:SetText(string.format("Section %d.%d - Recorded Data", sectionNumber, partIndex))
-    self.report:SetText(table.concat(lines, "\n"))
+    -- Trailing blank lines stop the final line being clipped at the bottom of the scroll area.
+    self.report:SetText(table.concat(lines, "\n") .. "\n\n\n")
+
+    -- The text height is only known after layout, so refresh the scroll extents a moment later.
+    local scroll = self.reportPane:GetNamedChild("ReportScroll")
+    zo_callLater(function()
+        if not scroll then return end
+        if ZO_Scroll_UpdateScrollBar then
+            pcall(ZO_Scroll_UpdateScrollBar, scroll, true)
+        end
+        if ZO_Scroll_Gamepad_UpdateScrollBar then
+            pcall(ZO_Scroll_Gamepad_UpdateScrollBar, scroll)
+        end
+    end, 100)
     self.sectionPane:SetHidden(true)
     self.reportPane:SetHidden(false)
     self:SetActiveKeybinds(self.detailKeybinds)
@@ -1622,16 +1660,6 @@ local function DeleteAllData()
     PrintLine("All recorded sections deleted. Next recording will use Section 1.1.")
 end
 
-local function ShowStatus()
-    PrintLine(string.format(
-        "%s | saved sections: %d/%d | next section: %d",
-        DataCollection.active and ("RECORDING SECTION " .. DataCollection.currentSegment.number .. "." .. #DataCollection.currentSegment.parts) or "STOPPED",
-        CountSavedSections(),
-        MAX_SECTIONS,
-        DataCollection.nextSectionNumber
-    ))
-end
-
 SLASH_COMMANDS["/dc"] = function(argument)
     argument = (argument or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
 
@@ -1641,17 +1669,10 @@ SLASH_COMMANDS["/dc"] = function(argument)
         StopCollection()
     elseif argument == "sections" then
         ShowSections()
-    elseif argument:match("^print%s+%d+%.%d+$") then
-        local segmentNumber, partNumber = argument:match("^print%s+(%d+)%.(%d+)$")
-        PrintPart(tonumber(segmentNumber), tonumber(partNumber))
-    elseif argument == "print" or argument:match("^print%s+") then
-        PrintLine("Print one part only. Example: /dc print 1.1 or /dc print 3.2")
     elseif argument == "delete" then
         DeleteAllData()
-    elseif argument == "status" then
-        ShowStatus()
     else
-        PrintLine("Commands: /dc start | stop | sections | print <section.part> | delete | status")
+        PrintLine("Commands: /dc start | stop | sections | delete")
     end
 end
 
@@ -1672,8 +1693,6 @@ local function OnAddonLoaded(eventCode, addonName)
     DataCollection.segments = savedData.segments or {}
     DataCollection.nextSectionNumber = savedData.nextSectionNumber or 1
 
-    -- A reload can interrupt an active recording. Preserve its current data
-    -- as a completed section, then clear the active recording state.
     if savedData.currentSegment then
         DataCollection.segments[savedData.currentSegment.number] = savedData.currentSegment
         DataCollection.currentSegment = nil

@@ -1,47 +1,83 @@
--- Bar: the progress bar. What it shows is a function of the scheduler's Work.Shown() alone: the first job that
--- has a label, its fraction and its phases. It is drawn along the top edge while no screen of the add-on's is up,
--- and on the screen's own bar while one is. Nothing sets the bar: it is drawn anew when the signal "work shown"
--- says the job, its fraction or its phase is another, and then only where the label, a colour or a width in pixels
--- differs from what is on the screen.
+-- Bar: what work shows. It is a function of the scheduler's Work.Shown() alone: the first job that has a label,
+-- and its fraction. Two views of it, never both: while a screen of the add-on's is up, the screen's own
+-- bar (its label, its fill); while none is, the work widget at the top right (Screen.xml's
+-- GuildMarket_Work: a thin blue ring, and the label in a few words, no backdrop), where the setting lets it and
+-- only while the world shows (Scenes.World: hud or hudui on show; any menu or other page of the game's hides it).
+-- Nothing sets either: they are drawn anew when the signal "work shown" says the job or its fraction is another,
+-- and as a scene of the world changes, and then only where the label, a width in pixels or the ring's frame differs
+-- from what is on the screen; the widget's words are worked out only when the label changes.
 --
---   Bar.State(job, fraction)   shown, label, filled, colour: whether a bar shows, its words, how full it is from 0
---                              to 1 (nil for a job that gives no fraction: the label and an empty track), and the
---                              colour its fill takes now: the phase under way's (Work.Phase), else the bar's own
---   Bar.COLOURS                each colour a phase may name, as red, green, blue and alpha from 0 to 1: the
---                              shades of base/Colours (gold its deal colour, green its fine quality's), and BLUE,
---                              the bar's own for work of no phase
+--   Bar.State(job, fraction)   shown, label, filled: whether a bar shows, its words, and how full it is from 0 to 1
+--                              (nil for a job that gives no fraction: the label and an empty track)
+--   Bar.COLOURS                each colour a scan's picture names (Work.GREEN, Work.GOLD, Work.PURPLE), as red,
+--                              green, blue and alpha from 0 to 1: the shades of base/Colours (green its fine
+--                              quality's; gold the deal's, the bar's gold before 1.0.20, which a scan's picture is
+--                              drawn in past the days no scan had covered; purple its epic quality's, the Shopping
+--                              List's mark), and BLUE, the bar's own, its fill's
 --   Bar.Screen(name)           a screen is up: name is its bar's control (a Track, a Fill and a Label inside);
 --                              nil: no screen is up. The shell says so as its screen shows and hides
+--   Bar.Outside(on)            whether work shows on the widget while no screen is up (true until told): the
+--                              setting's, told by the settings page as the facts open and as he turns it
 --
--- The phases. The fill runs from the left to how full the bar is, in the colour of the phase under way; each
--- phase that has ended lies over it, from where the phase before it ended to where it ended, in its own colour (a
--- texture of its own inside the bar's control, made the first time one is needed).
+-- The fill runs from the left to how full the bar is, in the bar's blue.
 --
--- Within one job the fill never falls back; with no job no bar shows, however the job ended.
+-- The widget's words (WORDS): the label as the first rule that matches it words it, else the label up to its first
+-- colon, else the label whole. Its ring (James, 2026-12-12: "a blue circle line similar to the pvp ua boss timer, a
+-- circular progress indicator") is three textures of the add-on's own white art (tools/ring): the Track, the
+-- sheet's last frame, the whole ring in BLUE at TRACK_ALPHA; over it, for work that gives its share, the Fill, the
+-- frame of the sheet (COLS x COLS frames, frame n the arc n / FRAMES of the way round, clockwise from the top) for
+-- the share rounded up, no frame for none, its coords set only when the frame changes; for work that gives none,
+-- the Turn, a quarter arc turned by the game's LoadIconAnimation (libraries/zo_templates/windowtemplates.xml:22: one
+-- turn in 1.5 s, looping), played while it shows and stopped as it hides, as the game's own loading icon is
+-- (windowtemplates.lua:244-260): the engine turns it, nothing of the add-on's runs a frame for it. One "ui U10:" line
+-- each time a scene other than the world's hides it, naming it.
+--
+-- A scan's picture (job.picture: capture/ScanBar says what it holds) is drawn by ui/ScanPicture over the whole bar:
+-- one bar of slices, green then gold, whose own height swells where listings likely sold; dark green where no scan
+-- had covered; the work behind the scan's under it; tabs under it for what went otherwise, and in purple, over them,
+-- where its pages showed a listing of a Shopping List item; the target block over it.
+-- The fill above is not drawn under a picture.
+--
+-- Within one job the fill never falls back; with no job nothing shows, however the job ended. Work that waits for
+-- combat's end (Work.WAITING) is said on a screen's own bar alone, never on the widget over the fight.
 local GM = GuildMarket
+local Switches = GM.Parts
 local Signal = GM.Signal
 local Colours = GM.Colours
 local Work = GM.Work
 local Controls = GM.Controls
+local Log = GM.Log
+local Scenes = GM.Scenes
+local ScanPicture = GM.ScanPicture
 
 local Bar = {}
 
--- The red, green, blue of a colour's markup ("|cRRGGBB"), and alpha 1.
-local function Shade(markup)
-  local hex = string.sub(markup, 3, 8)
-  return { tonumber(string.sub(hex, 1, 2), 16) / 255, tonumber(string.sub(hex, 3, 4), 16) / 255,
-    tonumber(string.sub(hex, 5, 6), 16) / 255, 1 }
-end
-
+local Shade = ScanPicture.Shade
 local BLUE = { 0.23, 0.57, 1, 1 }
-Bar.COLOURS = { [Work.GOLD] = Shade(Colours.DEAL), [Work.GREEN] = Shade(Colours.Quality("", 2)), BLUE = BLUE }
+Bar.COLOURS = { [Work.GOLD] = Shade(Colours.DEAL), [Work.GREEN] = Shade(Colours.Quality("", 2)),
+  [Work.PURPLE] = Shade(Colours.Quality("", 4)), BLUE = BLUE }
 
-local EDGE = "GuildMarket_Edge"
 local TRACK = { 0, 0, 0, 0.6 }
-local OVER_LEVEL = 3            -- an ended phase lies over the fill (the fill's level is 2)
+local WIDGET, SPIN = "GuildMarket_Work", "LoadIconAnimation"
+local COLS = 8                  -- the ring's sheet (art/ring.dds): COLS x COLS frames
+local FRAMES = COLS * COLS
+local TRACK_ALPHA = 0.35        -- the whole ring, faint, under the part drawn full
+local TURNING = -1              -- the ring's frame for work that gives no share: the quarter arc turning
+-- The widget's words for a label the add-on writes (capture's and the features' own words, kept whole on the
+-- screen's bar): a pattern over the whole label, and its few words with the pattern's captures.
+local WORDS = {
+  { "^Scanning: to ([^,;]+).*", "Scanning: to %1" },
+  { "^Scanning: page (%S+).*", "Scanning: page %1" },
+  { "^Scan stopped.*", "Scan stopped" },
+  { "^Guild sales: .*", "Reading guild sales" },
+  { "^Deriving prices$", "Pricing" },
+  { "^Paused: add%-on memory .*", "Paused: memory nearly full" },
+}
 
 local screen = nil                      -- the name of the screen's bar while a screen is up
+local outside = true                    -- Bar.Outside
 local bars = {}                         -- by name: its controls, and what is drawn on it now
+local widget = nil                      -- its controls and timeline, what it says and draws, whether it shows
 local lastJob, lastFraction = nil, nil
 
 function Bar.State(job, fraction)
@@ -52,14 +88,11 @@ function Bar.State(job, fraction)
   if type(fraction) == "number" then
     filled = math.max(0, math.min(1, fraction))
   end
-  local phases = job.phases
-  local colour = phases and phases[#phases] and phases[#phases].colour or nil
-  return true, job.label, filled, colour
+  return true, job.label, filled
 end
 
-local function Paint(texture, colour)
-  local rgba = Bar.COLOURS[colour] or BLUE
-  texture:SetColor(rgba[1], rgba[2], rgba[3], rgba[4])
+local function Paint(texture)
+  texture:SetColor(BLUE[1], BLUE[2], BLUE[3], BLUE[4])
 end
 
 -- The bar's controls, coloured the first time it is used.
@@ -68,73 +101,13 @@ local function Parts(name)
   if not bar then
     local control = Controls.Named(name)
     bar = { control = control, fill = control:GetNamedChild("Fill"), label = control:GetNamedChild("Label"),
-      shown = false, text = nil, width = nil, colour = nil, over = {} }
-    Paint(bar.fill, nil)
+      shown = false, text = nil, width = nil, pictured = false, job = nil,
+      picture = ScanPicture.New(control, Bar.COLOURS) }
+    Paint(bar.fill)
     control:GetNamedChild("Track"):SetColor(TRACK[1], TRACK[2], TRACK[3], TRACK[4])
-    local back = control:GetNamedChild("Back")
-    if back then
-      back:SetColor(TRACK[1], TRACK[2], TRACK[3], TRACK[4])
-    end
     bars[name] = bar
   end
   return bar
-end
-
--- The texture of the i-th ended phase, made the first time it is needed.
-local function Over(bar, i)
-  local over = bar.over[i]
-  if not over then
-    local texture = CreateControl(bar.control:GetName() .. "Phase" .. i, bar.control, CT_TEXTURE)
-    texture:SetDrawLevel(OVER_LEVEL)
-    over = { texture = texture, left = nil, width = nil, colour = nil, hidden = true }
-    texture:SetHidden(true)
-    bar.over[i] = over
-  end
-  return over
-end
-
--- Lays the i-th ended phase from `from` to `to` (fractions) over the fill, where any of it differs.
-local function LayOver(bar, i, colour, left, width)
-  local over = Over(bar, i)
-  local texture = over.texture
-  if over.left ~= left or over.width ~= width then
-    texture:ClearAnchors()
-    texture:SetAnchor(TOPLEFT, bar.control, TOPLEFT, left, 0)
-    texture:SetDimensions(width, bar.fill:GetHeight())
-    over.left, over.width = left, width
-  end
-  if over.colour ~= colour then
-    Paint(texture, colour)
-    over.colour = colour
-  end
-  if over.hidden then
-    texture:SetHidden(false)
-    over.hidden = false
-  end
-end
-
--- The ended phases of the job over the fill; the textures of none hidden.
-local function DrawPhases(bar, phases, across, filled)
-  local laid, from = 0, 0
-  if phases then
-    for i = 1, #phases - 1 do
-      local to = math.min(phases[i].ends or 0, filled or 0)
-      local left = math.floor(across * from + 0.5)
-      local width = math.floor(across * to + 0.5) - left
-      if width > 0 then
-        laid = laid + 1
-        LayOver(bar, laid, phases[i].colour, left, width)
-      end
-      from = math.max(from, to)
-    end
-  end
-  for i = laid + 1, #bar.over do
-    local over = bar.over[i]
-    if not over.hidden then
-      over.texture:SetHidden(true)
-      over.hidden = true
-    end
-  end
 end
 
 local function Hide(name)
@@ -142,26 +115,101 @@ local function Hide(name)
   if bar and bar.shown then
     bar.control:SetHidden(true)
     bar.shown = false
+    ScanPicture.Stop(bar.picture)
   end
 end
 
-local function Draw(job, fraction)
-  if job ~= nil and job == lastJob and fraction and lastFraction and fraction < lastFraction then
-    fraction = lastFraction
+-- The widget's few words for a label (WORDS, above).
+local function Words(label)
+  for i = 1, #WORDS do
+    local words, n = string.gsub(label, WORDS[i][1], WORDS[i][2], 1)
+    if n > 0 then
+      return words
+    end
   end
-  lastJob, lastFraction = job, job and fraction or nil
-  local shown, text, filled, colour = Bar.State(job, fraction)
-  local name = screen or EDGE
-  if name ~= EDGE then
-    Hide(EDGE)
+  return string.match(label, "^(.-):") or label
+end
+
+-- away: a scene not the world's hides it (one line names the scene, once a hiding).
+local function HideWidget(away)
+  if widget and widget.shown then
+    widget.control:SetHidden(true)
+    widget.spin:Stop()
+    widget.shown = false
+    if away then
+      Log.Add("ui U10", "the work widget hides for %s", Scenes.Next() or Scenes.Current() or "no scene")
+    end
   end
-  if not shown then
-    Hide(name)
+end
+
+-- The widget's controls, its ring tinted, and its timeline; made the first time it shows.
+local function MakeWidget()
+  local control = Controls.Named(WIDGET)
+  local track, turn = control:GetNamedChild("Track"), control:GetNamedChild("Turn")
+  widget = { control = control, text = control:GetNamedChild("Label"), fill = control:GetNamedChild("Fill"),
+    turn = turn, label = nil, words = nil, shown = false, step = 0,
+    spin = GetAnimationManager():CreateTimelineFromVirtual(SPIN, turn) }
+  track:SetTextureCoords(1 - 1 / COLS, 1, 1 - 1 / COLS, 1)
+  track:SetColor(BLUE[1], BLUE[2], BLUE[3], TRACK_ALPHA)
+  Paint(widget.fill)
+  Paint(turn)
+end
+
+-- The ring for the share filled (nil: none given), where its frame differs from the one drawn.
+local function DrawRing(filled)
+  local step = filled and math.min(FRAMES, math.ceil(filled * FRAMES)) or TURNING
+  local was = widget.step
+  if step == was then
     return
   end
+  widget.step = step
+  if step > 0 then
+    local col, line = (step - 1) % COLS, math.floor((step - 1) / COLS)
+    widget.fill:SetTextureCoords(col / COLS, (col + 1) / COLS, line / COLS, (line + 1) / COLS)
+  end
+  if (step > 0) ~= (was > 0) then
+    widget.fill:SetHidden(step <= 0)
+  end
+  if step == TURNING then
+    widget.turn:SetHidden(false)
+    if widget.shown then
+      widget.spin:PlayForward()
+    end
+  elseif was == TURNING then
+    widget.turn:SetHidden(true)
+    widget.spin:Stop()
+  end
+end
+
+-- The widget saying the label, its ring as the share filled stands; made the first time it shows.
+local function ShowWidget(label, filled)
+  if not widget then
+    MakeWidget()
+  end
+  if widget.label ~= label then
+    widget.label = label
+    local words = Words(label)
+    if widget.words ~= words then
+      widget.text:SetText(words)
+      widget.words = words
+    end
+  end
+  DrawRing(filled)
+  if not widget.shown then
+    widget.control:SetHidden(false)
+    if widget.step == TURNING then
+      widget.spin:PlayForward()
+    end
+    widget.shown = true
+  end
+end
+
+-- The screen's bar drawn as the job and its fraction stand.
+local function DrawBar(name, job, filled, text)
   local bar = Parts(name)
-  local across = name == EDGE and Controls.Named("GuiRoot"):GetWidth() or bar.control:GetWidth()
-  local width = math.floor(across * (filled or 0) + 0.5)
+  local across = bar.control:GetWidth()
+  local picture = job.picture
+  local width = picture and 0 or math.floor(across * (filled or 0) + 0.5)
   if bar.text ~= text then
     bar.label:SetText(text or "")
     bar.text = text
@@ -170,25 +218,71 @@ local function Draw(job, fraction)
     bar.fill:SetWidth(width)
     bar.width = width
   end
-  if bar.colour ~= colour then
-    Paint(bar.fill, colour)
-    bar.colour = colour
+  if picture then
+    ScanPicture.Draw(bar.picture, picture, across, filled, not bar.shown or bar.job ~= job)
+  elseif bar.pictured then
+    ScanPicture.Clear(bar.picture)
   end
-  DrawPhases(bar, job.phases, across, filled)
+  bar.pictured, bar.job = picture ~= nil, job
   if not bar.shown then
     bar.control:SetHidden(false)
     bar.shown = true
   end
 end
 
+local function Draw(job, fraction)
+  if job == Work.WAITING and not screen then
+    job, fraction = nil, nil    -- (over a fight nothing is said: the wait shows on the add-on's own screen)
+  end
+  if job ~= nil and job == lastJob and fraction and lastFraction and fraction < lastFraction then
+    fraction = lastFraction
+  end
+  lastJob, lastFraction = job, job and fraction or nil
+  local shown, text, filled = Bar.State(job, fraction)
+  if screen then
+    HideWidget()
+    if shown then
+      DrawBar(screen, job, filled, text)
+    else
+      Hide(screen)
+    end
+  elseif not (shown and outside and Switches.scenes) then
+    HideWidget(false)
+  elseif Scenes.World() then
+    ShowWidget(text, filled)
+  else
+    HideWidget(true)
+  end
+end
+
 function Bar.Screen(name)
   if name ~= screen then
-    Hide(screen or EDGE)
+    if screen then
+      Hide(screen)
+    end
     screen = name
     Draw(Work.Shown())
   end
 end
 
+function Bar.Outside(on)
+  if on ~= outside then
+    outside = on
+    Draw(Work.Shown())
+  end
+end
+
 Signal.On("work shown", Draw)
+
+-- The scenes of the world (Scenes.World): the widget drawn anew at each change of either.
+local function Redraw()
+  Draw(Work.Shown())
+end
+Signal.On(Switches.DECIDED, function()      -- (the parts decided at the load: game/Parts)
+  if Switches.scenes then
+    Scenes.Watch("hud", "the work widget", Redraw)
+    Scenes.Watch("hudui", "the work widget", Redraw)
+  end
+end)
 
 GM.Bar = Bar

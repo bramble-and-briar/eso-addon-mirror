@@ -486,6 +486,15 @@ local LOOT_WAIT_MS = 3000 -- give up on a container's loot window after this lon
 local FREE_SLOTS_NEEDED = 5
 local opening = nil -- { opened, goldBefore, waiting }
 local blocked = false -- the game refused to let us open items this session
+local stuck = {} -- containers that were still there after opening (e.g. a unique item you already have), left alone this session
+
+-- One key per container, so a stuck one is skipped even if it moves to another slot.
+local function containerKey(bag, slot)
+    local uid = safe(GetItemUniqueId, bag, slot)
+    local text = uid and Id64ToString and safe(Id64ToString, uid)
+    if text and text ~= "0" then return "u" .. text end
+    return "i" .. tostring(safe(GetItemId, bag, slot) or 0)
+end
 
 local function isContainerType(itemType)
     if itemType == nil then return false end
@@ -552,6 +561,7 @@ end
 -- Would we open this backpack slot?
 function QM.IsOpenable(bag, slot)
     if (safe(GetItemId, bag, slot) or 0) == 0 then return false end
+    if stuck[containerKey(bag, slot)] then return false end
     local kind = QM.ContainerKind(bag, slot)
     if not kind or not opts[KIND_OPTION[kind]] then return false end
     if safe(IsItemPlayerLocked, bag, slot) then return false end
@@ -603,13 +613,34 @@ end
 local openNext
 local function later(fn, ms) if zo_callLater then zo_callLater(fn, ms) else fn() end end
 
+-- Did the last container really open? If it's still there with the same count, the game wouldn't
+-- give up what's inside (for example a unique item you already have), so leave it alone from now on.
+local function checkLast(o)
+    local last = o.last
+    o.last = nil
+    if not last then return end
+    local _, count = safe(GetItemInfo, BAG_BACKPACK, last.slot)
+    if containerKey(BAG_BACKPACK, last.slot) == last.key and (count or 0) >= last.count then
+        stuck[last.key] = true
+        o.opened = math.max(0, o.opened - 1)
+        say("Couldn't open " .. last.name .. ", maybe because you already have what's inside. Quartermaster leaves it for you.")
+    end
+end
+
 openNext = function()
     local o = opening
     if not o then return end
     if o.waiting then return end
+    checkLast(o)
     if not QM.CanOpenNow() then finishOpening(); return end
     local slot = nextContainer()
     if not slot then finishOpening(); return end
+    local _, countBefore = safe(GetItemInfo, BAG_BACKPACK, slot)
+    o.last = {
+        slot = slot, key = containerKey(BAG_BACKPACK, slot), count = countBefore or 1,
+        name = (zo_strformat and safe(zo_strformat, "<<t:1>>", safe(GetItemName, BAG_BACKPACK, slot) or "")) or "",
+    }
+    if o.last.name == "" then o.last.name = "a container" end
     local ok, result = pcall(CallSecureProtected, "UseItem", BAG_BACKPACK, slot)
     if not ok or result == false then
         blocked = true

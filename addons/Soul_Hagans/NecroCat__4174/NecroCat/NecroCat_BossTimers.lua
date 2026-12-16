@@ -12,6 +12,7 @@ local hudFrame = nil
 local hudBG = nil
 local hudRows = {}
 local hudFragment = nil
+local isFragmentActive = false
 
 -- Кэш для боссов логов и пабликов
 local lastEliteName = nil
@@ -85,6 +86,29 @@ local function UpdateBackgroundAlpha()
     end
 end
 
+-- Управление подключением фрейма к сцене
+local function SetHUDVisible(visible)
+    if not hudFragment then return end
+
+    if visible then
+        if not isFragmentActive then
+            HUD_SCENE:AddFragment(hudFragment)
+            HUD_UI_SCENE:AddFragment(hudFragment)
+            isFragmentActive = true
+        end
+        if hudFrame then hudFrame:SetHidden(false) end
+        if hudBG then hudBG:SetHidden(false) end
+    else
+        if isFragmentActive then
+            HUD_SCENE:RemoveFragment(hudFragment)
+            HUD_UI_SCENE:RemoveFragment(hudFragment)
+            isFragmentActive = false
+        end
+        if hudFrame then hudFrame:SetHidden(true) end
+        if hudBG then hudBG:SetHidden(true) end
+    end
+end
+
 -- Обновление HUD окна (каждую секунду или по вызову из настроек)
 local function UpdateBossTimersUI()
     if not hudFrame then return end
@@ -96,7 +120,10 @@ local function UpdateBossTimersUI()
 
     -- Если функция выключена в настройках — окно полностью скрыто
     if not isEnabled then
-        hudFrame:SetHidden(true)
+        SetHUDVisible(false)
+        for i = 1, MAX_BOSS_ROWS do
+            if hudRows[i] then hudRows[i].row:SetHidden(true) end
+        end
         return
     end
 
@@ -121,7 +148,7 @@ local function UpdateBossTimersUI()
 
     -- Режим настройки: если активно перемещение и боссов в списке нет
     if isUnlocked and count == 0 then
-        hudFrame:SetHidden(false)
+        SetHUDVisible(true)
         hudRows[1].name:SetText("|c66F2FFТестовый Босс|r")
         hudRows[1].time:SetText("|cFFCC0000:45|r")
         hudRows[1].row:SetHidden(false)
@@ -133,11 +160,14 @@ local function UpdateBossTimersUI()
     end
 
     if count == 0 then
-        hudFrame:SetHidden(true)
+        SetHUDVisible(false)
+        for i = 1, MAX_BOSS_ROWS do
+            if hudRows[i] then hudRows[i].row:SetHidden(true) end
+        end
         return
     end
 
-    hudFrame:SetHidden(false)
+    SetHUDVisible(true)
     hudFrame:SetHeight(count * ROW_HEIGHT + 10)
 
     for i = 1, MAX_BOSS_ROWS do
@@ -182,6 +212,7 @@ local function CreateBossTimersUI()
     bg:SetAnchorFill(frame)
     bg:SetCenterColor(0, 0, 0, 0.6)
     bg:SetEdgeColor(0, 0, 0, 0)
+    bg:SetHidden(true)
     hudBG = bg
 
     frame:SetHandler("OnMoveStop", function(self)
@@ -220,8 +251,7 @@ local function CreateBossTimersUI()
 
     hudFrame = frame
     hudFragment = ZO_SimpleSceneFragment:New(frame)
-    HUD_SCENE:AddFragment(hudFragment)
-    HUD_UI_SCENE:AddFragment(hudFragment)
+    isFragmentActive = false
 
     EVENT_MANAGER:RegisterForUpdate("NecroCat_BossTimers_Tick", 1000, UpdateBossTimersUI)
 end

@@ -54,7 +54,7 @@ ZO_CreateStringId("SI_SYNERGY_NAME_RESOURCE_TIP_SET", "If these sets are equippe
 ZO_CreateStringId("SI_SYNERGY_NAME_ALKOSH", "Alkosh settings")
 ZO_CreateStringId("SI_SYNERGY_ALKOSHUI", "Enable Alkosh UI")
 ZO_CreateStringId("SI_SYNERGY_ALKOSH_LIST", "Alkosh list")
-ZO_CreateStringId("SI_SYNERGY_ALKOSH_COUNT", "Min. "..(MAX_BOSSES-1).." = Bosses only")
+ZO_CreateStringId("SI_SYNERGY_ALKOSH_COUNT", "Min. "..(BSCASynergy.MAX_BOSSES).." = Bosses only")
 ZO_CreateStringId("SI_SYNERGY_SOUND_VOLL", "Volume")
 ZO_CreateStringId("SI_SYNERGY_SOUND_TEST", "Test sound")
 ZO_CreateStringId("SI_SYNERGY_UI_MARK_BOSS", " (bosses only)")
@@ -76,7 +76,9 @@ ZO_CreateStringId("SI_SYNERGY_TARGET_ENABLE_CHAR", "Enable target tracking for t
 -- synergy tooltip
 ZO_CreateStringId("SI_SYNERGY_TOOLTIP", "ON = synergy can be used!")
 ZO_CreateStringId("SI_SYNERGY_IGNORE", "Ignore checks")
-ZO_CreateStringId("SI_SYNERGY_IGNORE_TT", "Ignores in-combat, hotbar, Lokke, Alkosh, and resource checks for this synergy.")
+ZO_CreateStringId("SI_SYNERGY_IGNORE_TT", "Ignores in-combat, hotbar, Ultimate, Lokke, Alkosh, and resource checks for this synergy.")
+ZO_CreateStringId("SI_SYNERGY_ULTIMATE_CHECK", "Ultimate threshold")
+ZO_CreateStringId("SI_SYNERGY_ULTIMATE_CHECK_TT", "Only allow this synergy while your current Ultimate is below this value. 0 disables the check.")
 ZO_CreateStringId("SI_SYNERGY_MI_HOTBAR_INFO", "Use synergy only on a specific hotbar. ALL = All, PRIMARY = \"Primary hotbar\", BACKUP = \"Secondary hotbar\"")
 
 -- Major Slayer UI
@@ -138,6 +140,16 @@ ZO_CreateStringId("SI_SYNERGY_UI_PRIO_PRIO_SELECT_TITLE", "Selected group")
 ZO_CreateStringId("SI_SYNERGY_UI_PRIO_NO_GROUPS", "No groups defined")
 ZO_CreateStringId("SI_SYNERGY_UI_PRIO_NO_GROUPS_A", "No groups available")
 ZO_CreateStringId("SI_SYNERGY_UI_PRIO_UI_NAME", "Current Synergys")
+ZO_CreateStringId("SI_SYNERGY_NAME_PRE_SHARE", "Share active preset")
+ZO_CreateStringId("SI_SYNERGY_NAME_PRE_SHARE_TIP", "Shares the active preset directly with your group via LibGroupBroadcast. Group members receive a local clickable \"Click here to add\" link. No group chat messages are sent.")
+
+ZO_CreateStringId("SI_SYNERGY_SHARE_CLICK_ADD", "Click here to add")
+ZO_CreateStringId("SI_SYNERGY_SHARE_LGB_MISSING", "LibGroupBroadcast is required for preset sharing and is not installed or enabled.")
+ZO_CreateStringId("SI_SYNERGY_SHARE_LGB_INIT_FAILED", "LibGroupBroadcast is installed, but the BSCs-AS sharing protocol could not be initialized.")
+ZO_CreateStringId("SI_SYNERGY_SHARE_NOT_GROUPED", "You must be in a group to share presets.")
+ZO_CreateStringId("SI_SYNERGY_SHARE_LGB_DISABLED", "Preset sharing is disabled in the LibGroupBroadcast settings.")
+ZO_CreateStringId("SI_SYNERGY_SHARE_DIALOG_TITLE", "Shared preset")
+ZO_CreateStringId("SI_SYNERGY_SHARE_DIALOG_TEXT", "Add received <<1>> preset '<<2>>' from <<3>>?")
 
 ------------------------------------------------------------------------------
 -- Undaunted

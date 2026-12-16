@@ -37,20 +37,13 @@ function LogUtils.Log(fmt, ...)
     end
 end
 
----Verbose line: chat when debug is on, export buffer only otherwise.
+---Verbose line, written only while debug is on (/jts debug): the log's buffer is shared by every add-on, and
+---these lines come with every screen opened and closed.
 ---@param fmt string
 ---@param ... any
 function LogUtils.Debug(fmt, ...)
     local state = JumpToSearch.state
-    local debugOn = state and state.savedVars.debug
-    local logger = GetLogger()
-    if logger then
-        if debugOn then
-            logger:Log(Format(fmt, ...))
-        else
-            logger:Buffer(Format(fmt, ...))
-        end
-    elseif debugOn then
+    if state and state.savedVars.debug then
         LogUtils.Log(fmt, ...)
     end
 end

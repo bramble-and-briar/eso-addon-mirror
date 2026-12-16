@@ -1,8 +1,8 @@
 ## Title: JH UI
-## Description: Combat reticle, HUD editor, boss bar, stat trackers and utility modules
+## Description: Combat reticle, HUD editor, boss bar, JoGroup, Untaunted, stat trackers and utility modules
 ## Author: Satuve, j.hhh
-## Version: 1.0.24
-## SavedVariables: MyUIReticleVars MyUIMoverVars OffBalanceTrackerVariables AltBossBarSavedVariables AltGroupFramesSavedVariables AutoClaimTomePointsSavedVariables BASV
+## Version: 1.0.46
+## SavedVariables: MyUIReticleVars MyUIMoverVars OffBalanceTrackerVariables AltBossBarSavedVariables AutoClaimTomePointsSavedVariables BASV JHUIAttributeVars JHUIDialogVars JHUIJoGroupVars JHUIUntauntedVars
 ## OptionalDependsOn: LibAddonMenu-2.0 LibStub LibGamepad CrutchAlerts FCOItemSaver
 ## APIVersion: 101050 101051
 
@@ -23,6 +23,8 @@
 Bootstrap.lua
 Editor.lua
 AttributeWidth.lua
+AlternativeAttributes.lua
+AlternativeAttributes.xml
 CompassWidth.lua
 ChatLayout.lua
 NPCInteraction.lua
@@ -33,10 +35,16 @@ OBT_Menu.lua
 OBT_Display.lua
 OBT_Functions.lua
 OBT_Initialize.lua
-AltGroupFrames.lua
-AltGroupFramesSettings.lua
-AltGroupFramesBuffs.lua
-AltGroupFrames.xml
+JoGroup/lang/en.lua
+JoGroup/lang/ru.lua
+JoGroup/lang/fr.lua
+JoGroup/lang/de.lua
+JoGroup/JoGroup_Defaults.lua
+JoGroup/JoGroup_Controls.lua
+JoGroup/JoGroup_Buffs.lua
+JoGroup/JoGroup_Notifications.lua
+JoGroup/JoGroup.lua
+JoGroup/JoGroup_Settings.lua
 MOR_AltBossBar.lua
 MOR_AltBossBar.xml
 DT/Core/Namespace.lua
@@ -56,6 +64,14 @@ DT/JHUI_Trackers.lua
 AutoClaimTomePoints.lua
 BindAll.lua
 BindAllMenu.lua
+SkipDialogues.lua
 Bindings.xml
+Untaunted/lang/en.lua
+Untaunted/lang/ru.lua
+Untaunted/lang/jp.lua
+Untaunted/lang/fr.lua
+Untaunted/lang/de.lua
+Untaunted/Untaunted.lua
+Untaunted/Untaunted.xml
 Initialize.lua
 JHUI.lua

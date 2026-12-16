@@ -152,7 +152,7 @@ local function MakeMarker()
     moveBox:SetAnchor(TOPLEFT, markerBody, TOPLEFT, -4, -4)
     moveBox:SetAnchor(BOTTOMRIGHT, markerBody, BOTTOMRIGHT, 4, 4)
     markerHud = T.Hud("FurysQualityOfLife_LogMarker", moveBox)
-    T.Tip(marker, "Fury's Quality of Life: the game's combat log is recording. Turn \"Move the LOG marker\" off in the settings when it is where you want it.")
+    T.Tip(marker, "Fury's Quality of Life: the game's combat log is recording. Click Done or press Esc when it is where you want it.")
     local fragment = ZO_HUDFadeSceneFragment:New(marker)
     HUD_SCENE:AddFragment(fragment)
     HUD_UI_SCENE:AddFragment(fragment)
@@ -205,6 +205,10 @@ function QOL.RefreshCombatLog()
     EVENT_MANAGER:UnregisterForUpdate(MARKER_WATCH)
     if sv.logMarker then EVENT_MANAGER:RegisterForUpdate(MARKER_WATCH, 1000, RefreshMarker) end
     shownState = nil
+    if marker then   -- 2026.12.12.09: also after Reset places
+        marker:ClearAnchors()
+        marker:SetAnchor(CENTER, GuiRoot, CENTER, sv.logMarkerX, sv.logMarkerY)
+    end
     if AnyPlaceOn() or sv.logStartedByUs then
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
     end

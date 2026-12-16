@@ -1,0 +1,89 @@
+<GuiXml>
+    <Controls>
+        <!-- one row of the gear sets list (2026.12.15.36) -->
+        <Control name="FurysArmorySetRow" mouseEnabled="true" virtual="true">
+            <Dimensions y="28" />
+            <OnMouseEnter>FurysArmory.SetRowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysArmory.SetRowExit(self)</OnMouseExit>
+            <OnMouseUp>if upInside then FurysArmory.SetRowClick(self, button) end</OnMouseUp>
+            <OnMouseDoubleClick>FurysArmory.SetRowDoubleClick(self)</OnMouseDoubleClick>
+            <Controls>
+                <Texture name="$(parent)Pick" color="2D2566" hidden="true">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|17|soft-shadow-thin" color="ECEAF8" wrapMode="ELLIPSIS">
+                    <Dimensions x="250" y="24" />
+                    <Anchor point="LEFT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)Loc" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
+                    <Dimensions x="104" y="24" />
+                    <Anchor point="LEFT" offsetX="262" />
+                </Label>
+                <Label name="$(parent)Where" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
+                    <Dimensions x="210" y="24" />
+                    <Anchor point="LEFT" offsetX="372" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!-- the set editor: name, location, tags, a piece per slot -->
+        <TopLevelControl name="FurysArmorySetEdit" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="760" y="420" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 1)</OnInitialized>
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|24|soft-shadow-thick" color="ECEAF8" text="Gear set">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>FurysArmory.HideSetEdit()</OnClicked>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- the group editor (2026.12.15.41): one gear set per set location -->
+        <TopLevelControl name="FurysArmoryGroupEdit" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="520" y="460" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 1)</OnInitialized>
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|24|soft-shadow-thick" color="ECEAF8" text="Group">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>FurysArmory.HideGroupEdit()</OnClicked>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- Set locations: which slots belong to which location -->
+        <TopLevelControl name="FurysArmoryLocations" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="420" y="560" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 1)</OnInitialized>
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|24|soft-shadow-thick" color="ECEAF8" text="Set locations">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>FurysArmory.HideLocations()</OnClicked>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

@@ -1,0 +1,69 @@
+<GuiXml>
+    <Controls>
+        <!-- one row of the side window's list (2026.12.15.42) -->
+        <Control name="FurysArmoryBankRow" mouseEnabled="true" virtual="true">
+            <Dimensions y="26" />
+            <OnMouseEnter>FurysArmory.BankRowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysArmory.BankRowExit(self)</OnMouseExit>
+            <OnMouseUp>if upInside then FurysArmory.BankRowClick(self) end</OnMouseUp>
+            <OnMouseDoubleClick>FurysArmory.BankRowDoubleClick(self)</OnMouseDoubleClick>
+            <Controls>
+                <Texture name="$(parent)Pick" color="2D2566" hidden="true">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="ECEAF8" wrapMode="ELLIPSIS">
+                    <Dimensions x="178" y="22" />
+                    <Anchor point="LEFT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)Where" font="$(ANTIQUE_FONT)|14|soft-shadow-thin" color="B4B0D8" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS">
+                    <Dimensions x="112" y="22" />
+                    <Anchor point="LEFT" offsetX="188" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <Control name="FurysArmoryBankGroup" virtual="true">
+            <Dimensions y="26" />
+            <Controls>
+                <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|15|soft-shadow-thick" color="5CC2FF" wrapMode="ELLIPSIS">
+                    <Dimensions x="296" y="20" />
+                    <Anchor point="BOTTOMLEFT" offsetX="4" offsetY="-3" />
+                </Label>
+                <Texture name="$(parent)Line" color="5CC2FF" alpha="0.35">
+                    <Dimensions y="1" />
+                    <Anchor point="BOTTOMLEFT" />
+                    <Anchor point="BOTTOMRIGHT" />
+                </Texture>
+            </Controls>
+        </Control>
+
+        <!-- the side window at the bank: pick a gear set, a group or a variation without leaving it -->
+        <TopLevelControl name="FurysArmoryBank" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="350" y="600" />
+            <Anchor point="TOPLEFT" offsetX="30" offsetY="140" />
+            <OnMoveStop>FurysArmory.BankSideMoved()</OnMoveStop>
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 0.95)</OnInitialized>
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|22|soft-shadow-thick" color="ECEAF8" text="Fury's Armory">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>FurysArmory.HideBankSide()</OnClicked>
+                </Button>
+                <Control name="$(parent)List" inherits="ZO_ScrollList">
+                    <Anchor point="TOPLEFT" offsetX="10" offsetY="126" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-8" offsetY="-150" />
+                </Control>
+                <Label name="$(parent)Detail" font="$(ANTIQUE_FONT)|14|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS" maxLineCount="4">
+                    <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-56" />
+                    <Dimensions x="318" y="84" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

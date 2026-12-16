@@ -1,0 +1,515 @@
+-- Fury's Quality of Life - side panel (2026.12.12.01, one Assistant and one Companion button 2026.12.12.02,
+-- load fix 2026.12.12.03, Tools button 2026.12.14.04, Emotes button 2026.12.14.05, buttons A to Z 2026.12.14.08)
+-- Idea from Bandits User Interface by secretrob and Hoft (credited on the ESOUI page and in the
+-- README). Our own code.
+--
+-- A small upright bar of six buttons on the game screen, A to Z: Assistant (a menu of the kinds
+-- you own: banker, merchant, ragpicker, armorer, smuggler), Companion (a menu of the companions you
+-- own), Difficulty (normal or veteran; click to switch, when you are allowed to), Emotes (your
+-- favorite emotes), Role (your group finder role; click to pick another) and Tools (a menu of the
+-- tools you own from Collections > Tools).
+-- The buttons work with the mouse cursor out (the game's "show cursor" key, or any menu key).
+-- Nothing runs while it is off.
+
+local QOL = FurysQualityOfLife
+
+local NAME = QOL.name .. "SidePanel"
+local PREFIX = "FurysQualityOfLife_SidePanel"
+
+local SIZE = 31                  -- 2026.12.12.06: 30% smaller (was 44, gap 6, pad 7)
+local GAP = 4
+local PAD = 5
+local DIM = 0.35
+local PLAYER = GAMEPLAY_ACTOR_CATEGORY_PLAYER
+
+local piece
+local buttons = {}
+local listening = false
+
+local function Bold(text)
+    return "|c5CC2FF" .. text .. "|r"
+end
+
+------------------------------------------------------------------------------
+-- Buttons
+------------------------------------------------------------------------------
+local function MakeButton(index, onClick, tip)
+    local T = QOL.Theme
+    local name = PREFIX .. "Button" .. index
+    local button = WINDOW_MANAGER:CreateControl(name, piece.body, CT_BUTTON)
+    button:SetDimensions(SIZE, SIZE)
+    button:SetAnchor(TOP, piece.body, TOP, 0, PAD + (index - 1) * (SIZE + GAP))
+    local frame = T.Rect(name .. "Frame", button, T.EDGE, DL_BACKGROUND, 1)
+    frame:SetAnchorFill(button)
+    local back = T.Rect(name .. "Back", button, T.PANEL, DL_BACKGROUND, 2)
+    back:SetAnchor(TOPLEFT, button, TOPLEFT, 1, 1)
+    back:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, -1, -1)
+    local icon = WINDOW_MANAGER:CreateControl(name .. "Icon", button, CT_TEXTURE)
+    icon:SetAnchor(TOPLEFT, button, TOPLEFT, 3, 3)
+    icon:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, -3, -3)
+    icon:SetDrawLevel(3)
+    local entry = { control = button, frame = frame, icon = icon }
+    button:SetHandler("OnMouseEnter", function(self)
+        T.Paint(frame, T.VIOLET)
+        T.ShowTip(self, tip(entry))
+    end)
+    button:SetHandler("OnMouseExit", function()
+        T.Paint(frame, T.EDGE)
+        T.HideTip()
+    end)
+    button:SetHandler("OnClicked", function(self)
+        if piece.Moving() then return end
+        onClick(entry, self)
+    end)
+    piece.DragFrom(button)
+    buttons[#buttons + 1] = entry
+    return entry
+end
+
+-- Assistant and Companion buttons (2026.12.12.02): the icon of the one you have out; click for a
+-- menu of every one you own (read from the game's collections, so new ones show up by
+-- themselves). Pick one to summon it; picking the one that is out sends it away. The game says
+-- why when one can't be summoned where you are.
+-- After a pick, put the cursor away and go back to the game (as the game's own summon does).
+-- Not while Move my windows is on: that keeps the cursor for dragging.
+local function BackToGame()
+    if QOL.IsMoving and QOL.IsMoving() then return end
+    QOL.Theme.BackToGame()
+end
+
+local function Picker(categoryType, title, noneIcon, noneText)
+    local picker = {}
+    function picker.Out()
+        if categoryType == COLLECTIBLE_CATEGORY_TYPE_COMPANION then
+            if not (HasActiveCompanion() or HasPendingCompanion()) then return 0 end
+            local id = GetCompanionCollectibleId(GetActiveCompanionDefId())
+            if id ~= 0 then return id end
+        end
+        return GetActiveCollectibleByType(categoryType, PLAYER)
+    end
+    function picker.Owned()
+        local list = {}
+        for i = 1, GetTotalCollectiblesByCategoryType(categoryType) do
+            local id = GetCollectibleIdFromType(categoryType, i)
+            if id and id ~= 0 and IsCollectibleUnlocked(id) then
+                list[#list + 1] = { id = id, name = zo_strformat("<<1>>", GetCollectibleName(id)) }
+            end
+        end
+        table.sort(list, function(a, b) return zo_strlower(a.name) < zo_strlower(b.name) end)   -- A to Z
+        return list
+    end
+    function picker.Paint(entry)
+        local out = picker.Out()
+        entry.icon:SetTexture(out ~= 0 and GetCollectibleIcon(out) or noneIcon)
+        entry.control:SetAlpha(#picker.Owned() > 0 and 1 or DIM)
+    end
+    function picker.Tip()
+        local out = picker.Out()
+        local text = Bold(title)
+        if out ~= 0 then
+            text = text .. "\nOut now: " .. zo_strformat("<<1>>", GetCollectibleName(out)) .. "."
+        else
+            text = text .. "\nNone out."
+        end
+        if #picker.Owned() == 0 then return text .. "\n" .. noneText end
+        return text .. "\nClick to pick one. Picking the one that is out sends it away."
+    end
+    function picker.Click(_, control)
+        local list = picker.Owned()
+        if #list == 0 then return end
+        QOL.Theme.HideTip()
+        local out = picker.Out()
+        ClearMenu()
+        for _, item in ipairs(list) do
+            local label = zo_iconTextFormat(GetCollectibleIcon(item.id), 24, 24, item.name)
+            if item.id == out then label = label .. " (send away)" end
+            AddMenuItem(label, function() UseCollectible(item.id, PLAYER); BackToGame() end)
+        end
+        ShowMenu(control)
+    end
+    return picker
+end
+
+-- Assistant button: the menu lists the KINDS you own (banker, merchant, ...). Picking a kind
+-- summons your assistant of that kind (the one picked in the settings, else the first you own);
+-- picking the kind that is out sends it away. An assistant the game added after these lists
+-- were made still shows, under its own name.
+QOL.ASSISTANTS = {   -- A to Z (2026.12.12.07)
+    { key = "armorer",   title = "Armorer",   ids = { 9745, 10618, 11876, 13518 } },
+    { key = "banker",    title = "Banker",    ids = { 267, 6376, 8994, 9743, 11097, 12413 } },
+    { key = "merchant",  title = "Merchant",  ids = { 301, 6378, 8995, 9744, 11059, 12414 } },
+    { key = "ragpicker", title = "Ragpicker (deconstruction)", ids = { 10184, 10617, 11877, 14018 } },
+    { key = "smuggler",  title = "Smuggler (fence and launder)", ids = { 300, 14204 } },
+}
+
+local function OwnedOfKind(kind)
+    local picked = QOL.SV()["panel_" .. kind.key]
+    if picked and picked ~= 0 and IsCollectibleUnlocked(picked) then return picked end
+    for _, id in ipairs(kind.ids) do
+        if IsCollectibleUnlocked(id) then return id end
+    end
+    return nil
+end
+
+local ASSISTANT = Picker(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, "Assistant", "/esoui/art/icons/mapkey/mapkey_bank.dds",
+    "You don't own an assistant yet. They come from the Crown Store and some events.")
+
+-- The menu: one line per kind you own, then any owned assistant that is in none of the kinds.
+function ASSISTANT.Click(_, control)
+    local known, lines = {}, {}
+    for _, kind in ipairs(QOL.ASSISTANTS) do
+        for _, id in ipairs(kind.ids) do known[id] = true end
+        local id = OwnedOfKind(kind)
+        if id then lines[#lines + 1] = { id = id, name = kind.title } end
+    end
+    for _, item in ipairs(ASSISTANT.Owned()) do
+        if not known[item.id] then lines[#lines + 1] = item end
+    end
+    if #lines == 0 then return end
+    table.sort(lines, function(a, b) return zo_strlower(a.name) < zo_strlower(b.name) end)   -- A to Z
+    QOL.Theme.HideTip()
+    local out = ASSISTANT.Out()
+    ClearMenu()
+    for _, line in ipairs(lines) do
+        local label = zo_iconTextFormat(GetCollectibleIcon(line.id), 24, 24, line.name)
+        if line.id == out then label = label .. " (send away)" end
+        AddMenuItem(label, function() UseCollectible(line.id, PLAYER); BackToGame() end)
+    end
+    ShowMenu(control)
+end
+
+local assistantTip = ASSISTANT.Tip
+function ASSISTANT.Tip()
+    return assistantTip() .. "\nWhich banker, merchant and so on: Quality of Life settings > Side panel."
+end
+
+-- 2026.12.14.03: the journal's companion icon (two figures) when none is out; the old one was the
+-- companion window's Character tab icon, a bag.
+local COMPANION = Picker(COLLECTIBLE_CATEGORY_TYPE_COMPANION, "Companion", "EsoUI/Art/Journal/journal_Quest_Companion.dds",
+    "You don't have a companion yet.")
+
+-- Tools button (2026.12.14.04): the tools you own from the game's Collections > Tools page
+-- (Antiquarian's Eye and the like), A to Z with their own pictures. Pick one to use it; the game
+-- says why when one can't be used (cooldown, wrong place). Tools is a page of the collections
+-- book, not a collectible type, so the page is found through the Antiquarian's Eye, which is
+-- always on it (the page exists whether you own the Eye or not). New tools show up by themselves.
+local TOOLS_FALLBACK_ICON = "EsoUI/Art/Inventory/inventory_tabIcon_tool_up.dds"
+
+local function ToolsPage()
+    local index = GetCategoryInfoFromCollectibleId(GetAntiquityScryingToolCollectibleId())
+    if not index then return nil end
+    return ZO_COLLECTIBLE_DATA_MANAGER:GetCategoryDataByIndicies(index)
+end
+
+local function OwnedTools()
+    local list = {}
+    local page = ToolsPage()
+    if not page then return list end
+    for _, data in ipairs(page:GetAllCollectibleDataObjects({ ZO_CollectibleData.IsUnlocked })) do
+        list[#list + 1] = { id = data:GetId(), name = data:GetFormattedName(), icon = data:GetIcon() }
+    end
+    table.sort(list, function(a, b) return zo_strlower(a.name) < zo_strlower(b.name) end)   -- A to Z
+    return list
+end
+
+local function PaintTools(entry)
+    local page = ToolsPage()
+    local pressed = page and select(2, page:GetKeyboardIcons())   -- the bright (selected) one
+    entry.icon:SetTexture((pressed and pressed ~= "") and pressed or TOOLS_FALLBACK_ICON)
+    entry.control:SetAlpha(#OwnedTools() > 0 and 1 or DIM)
+end
+
+local function ToolsTip()
+    local text = Bold("Tools") .. "\nYour tools from Collections > Tools."
+    if #OwnedTools() == 0 then return text .. "\nYou don't own any tools yet." end
+    return text .. "\nClick to pick one to use."
+end
+
+local function ClickTools(_, control)
+    local list = OwnedTools()
+    if #list == 0 then return end
+    QOL.Theme.HideTip()
+    ClearMenu()
+    for _, item in ipairs(list) do
+        AddMenuItem(zo_iconTextFormat(item.icon, 24, 24, item.name), function()
+            UseCollectible(item.id, PLAYER)
+            BackToGame()
+        end)
+    end
+    ShowMenu(control)
+end
+
+-- Emotes button (2026.12.14.05): there are far too many emotes for one menu, so the menu holds
+-- only your favorites, A to Z, then "All emotes..." which opens the game's own Emotes window
+-- (Help > Emotes, every emote by category). Right-click an emote there for "Add to side panel
+-- favorites" (or "Remove ..."). Right-click a favorite in our menu to take it off.
+-- Favorites are saved by emote id (sv.emoteFavs), one list for all characters.
+local EMOTES_ICON = "EsoUI/Art/Help/help_tabIcon_emotes_down.dds"
+local emotesControl            -- the button, to know when the open menu is ours
+local emoteMenuLines = {}      -- menu line -> emote id, for right-click
+
+local function Favs()
+    local sv = QOL.SV()
+    sv.emoteFavs = sv.emoteFavs or {}
+    return sv.emoteFavs
+end
+
+local function EmoteName(emoteIndex)
+    local slash, _, _, displayName = GetEmoteInfo(emoteIndex)
+    if displayName and displayName ~= "" then return zo_strformat("<<1>>", displayName) end
+    return slash or ""
+end
+
+-- Favorites you can still use (an emote from a collectible you no longer have is left out).
+local function FavList()
+    local list = {}
+    for emoteId in pairs(Favs()) do
+        local index = GetEmoteIndex(emoteId)
+        if index then
+            local collectibleId = GetEmoteCollectibleId(index)
+            if not collectibleId or IsCollectibleUnlocked(collectibleId) then
+                list[#list + 1] = { id = emoteId, index = index, name = EmoteName(index) }
+            end
+        end
+    end
+    table.sort(list, function(a, b) return zo_strlower(a.name) < zo_strlower(b.name) end)   -- A to Z
+    return list
+end
+
+local function OpenEmotesWindow()
+    MAIN_MENU_KEYBOARD:ShowScene("helpEmotes")
+end
+
+local function PaintEmotes(entry)
+    entry.icon:SetTexture(EMOTES_ICON)
+end
+
+local function EmotesTip()
+    local text = Bold("Emotes")
+    local count = #FavList()
+    if count == 0 then
+        return text .. "\nNo favorites yet. Click, then All emotes, and right-click an emote to add it."
+    end
+    return text .. "\n" .. count .. (count == 1 and " favorite" or " favorites") .. ". Click to pick one.\nRight-click one in the menu to take it off."
+end
+
+local function ClickEmotes(_, control)
+    QOL.Theme.HideTip()
+    ClearMenu()
+    ZO_ClearTable(emoteMenuLines)
+    local list = FavList()
+    if #list == 0 then
+        AddMenuItem("Tip: right-click an emote in All emotes to add it here", OpenEmotesWindow)
+    end
+    for _, item in ipairs(list) do
+        emoteMenuLines[ZO_Menu.currentIndex] = item.id
+        AddMenuItem(item.name, function() PlayEmoteByIndex(item.index); BackToGame() end)
+    end
+    AddMenuItem("All emotes...", OpenEmotesWindow)
+    ShowMenu(control)
+end
+
+local function ToggleFav(emoteId)
+    local favs = Favs()
+    if favs[emoteId] then favs[emoteId] = nil else favs[emoteId] = true end
+end
+
+-- Hooks, set once the first time the panel turns on. They do nothing while the panel is off.
+local emoteHooked = false
+local function HookEmotes()
+    if emoteHooked then return end
+    emoteHooked = true
+    -- Our menu: right-click a favorite takes it off, then the menu opens again so you see it go.
+    SecurePostHook(_G, "ZO_Menu_ClickItem", function(control, button)
+        if button ~= MOUSE_BUTTON_INDEX_RIGHT or not emotesControl or ZO_Menu.owner ~= emotesControl then return end
+        local emoteId = emoteMenuLines[control.menuIndex]
+        if not emoteId then return end
+        Favs()[emoteId] = nil
+        zo_callLater(function() ClickEmotes(nil, emotesControl) end, 50)
+    end)
+    -- The game's Emotes window: one more line on its right-click menu.
+    SecurePostHook(_G, "ZO_PlayerEmoteEntry_OnMouseUp", function(control, button, upInside)
+        if button ~= MOUSE_BUTTON_INDEX_RIGHT or not upInside or not QOL.SV().panelOn then return end
+        local data = control and control.data
+        if not (data and data.emoteId) then return end
+        local label = Favs()[data.emoteId] and "Remove from side panel favorites" or "Add to side panel favorites"
+        AddMenuItem(label, function() ToggleFav(data.emoteId) end)
+        ShowMenu(control)
+    end)
+end
+
+-- Group finder role: the role's own icon; click for a short menu.
+local ROLES = { LFG_ROLE_TANK, LFG_ROLE_HEAL, LFG_ROLE_DPS }
+
+local function PaintRole(entry)
+    local role = GetSelectedLFGRole()
+    entry.icon:SetTexture(ZO_GetKeyboardRoleIcon(role) or ZO_GetKeyboardRoleIcon(LFG_ROLE_DPS))
+    entry.control:SetAlpha(CanUpdateSelectedLFGRole() and 1 or DIM)
+end
+
+local function RoleTip()
+    local text = Bold("Group finder role") .. "\nNow: " .. GetString("SI_LFGROLE", GetSelectedLFGRole()) .. ". Click to pick another."
+    if not CanUpdateSelectedLFGRole() then text = text .. "\nIt can't be changed right now (for example while you are queued)." end
+    return text
+end
+
+local function ClickRole(entry, control)
+    if not CanUpdateSelectedLFGRole() then return end
+    QOL.Theme.HideTip()
+    ClearMenu()
+    for _, role in ipairs(ROLES) do
+        local label = zo_iconTextFormat(ZO_GetKeyboardRoleIcon(role), 24, 24, GetString("SI_LFGROLE", role))
+        AddMenuItem(label, function()
+            UpdateSelectedLFGRole(role)
+            PaintRole(entry)
+            BackToGame()
+        end)
+    end
+    ShowMenu(control)
+end
+
+-- Normal or veteran: the game's own difficulty icon.
+local function IsVeteran()
+    return ZO_GetEffectiveDungeonDifficulty() == DUNGEON_DIFFICULTY_VETERAN
+end
+
+local function CanSwitch()
+    local can = CanPlayerChangeGroupDifficulty()
+    return can and CanUnitGainChampionPoints("player")
+end
+
+local function PaintDifficulty(entry)
+    entry.icon:SetTexture(ZO_GetKeyboardDungeonDifficultyIcon(ZO_GetEffectiveDungeonDifficulty()))
+    entry.control:SetAlpha(CanSwitch() and 1 or DIM)
+end
+
+local function DifficultyTip()
+    local now = IsVeteran() and "Veteran" or "Normal"
+    local other = IsVeteran() and "Normal" or "Veteran"
+    local text = Bold("Dungeon difficulty") .. "\nNow: " .. now .. ". Click for " .. other .. "."
+    if not CanUnitGainChampionPoints("player") then
+        text = text .. "\nVeteran needs level 50."
+    elseif not CanPlayerChangeGroupDifficulty() then
+        text = text .. "\nOnly the group leader can change it, and not inside a dungeon."
+    end
+    return text
+end
+
+local function ClickDifficulty(entry)
+    if not CanSwitch() then return end
+    SetVeteranDifficulty(not IsVeteran())
+    PaintDifficulty(entry)
+    BackToGame()
+end
+
+------------------------------------------------------------------------------
+-- The panel
+------------------------------------------------------------------------------
+local function PaintAll()
+    for _, entry in ipairs(buttons) do entry.paint(entry) end
+end
+
+local function Make()
+    piece = QOL.HudPiece(PREFIX, { x = "panelX", y = "panelY", move = "panelMove" }, { RIGHT, RIGHT, -18, -60 })
+    local count = 6
+    piece.win:SetDimensions(SIZE + 2 * PAD, PAD * 2 + count * SIZE + (count - 1) * GAP)
+    piece.DragFrom(piece.body)
+    local assistant = MakeButton(1, function(...) ASSISTANT.Click(...) end, function() return ASSISTANT.Tip() end)
+    assistant.paint = ASSISTANT.Paint
+    local companion = MakeButton(2, COMPANION.Click, COMPANION.Tip)
+    companion.paint = COMPANION.Paint
+    -- 2026.12.14.08: buttons A to Z (Assistant, Companion, Difficulty, Emotes, Role, Tools)
+    local difficulty = MakeButton(3, ClickDifficulty, DifficultyTip)
+    difficulty.paint = PaintDifficulty
+    local emotes = MakeButton(4, ClickEmotes, EmotesTip)
+    emotes.paint = PaintEmotes
+    emotesControl = emotes.control
+    local role = MakeButton(5, ClickRole, RoleTip)
+    role.paint = PaintRole
+    local tools = MakeButton(6, ClickTools, ToolsTip)
+    tools.paint = PaintTools
+    -- a light back behind the buttons, so the bar reads as one piece
+    local back = QOL.Theme.Rect(PREFIX .. "Back", piece.body, QOL.Theme.PANEL, DL_BACKGROUND, 0)
+    back:SetAnchorFill(piece.body)
+    back:SetAlpha(0.6)
+end
+
+-- 2026.12.12.08: no event fires when you change your role outside a group, so the call that
+-- changes it is watched (once, the first time this turns on; it does nothing while off).
+local roleHooked = false
+
+local function Listen(on)
+    if on == listening then return end
+    listening = on
+    local E = EVENT_MANAGER
+    if on and not roleHooked then
+        roleHooked = true
+        SecurePostHook(_G, "UpdateSelectedLFGRole", function()
+            if listening then PaintAll() end
+        end)
+    end
+    if on then
+        E:RegisterForEvent(NAME, EVENT_COLLECTIBLE_UPDATED, PaintAll)
+        E:RegisterForEvent(NAME, EVENT_VETERAN_DIFFICULTY_CHANGED, PaintAll)
+        E:RegisterForEvent(NAME, EVENT_GROUP_VETERAN_DIFFICULTY_CHANGED, PaintAll)
+        E:RegisterForEvent(NAME, EVENT_GROUP_MEMBER_ROLE_CHANGED, PaintAll)
+        E:RegisterForEvent(NAME, EVENT_GROUP_UPDATE, PaintAll)
+        E:RegisterForEvent(NAME, EVENT_LEADER_UPDATE, PaintAll)
+        E:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, PaintAll)
+        E:RegisterForEvent(NAME, EVENT_ACTIVE_COMPANION_STATE_CHANGED, PaintAll)
+        ZO_ACTIVITY_FINDER_ROOT_MANAGER:RegisterCallback("OnActivityFinderStatusUpdate", PaintAll)
+    else
+        for _, event in ipairs({ EVENT_COLLECTIBLE_UPDATED, EVENT_VETERAN_DIFFICULTY_CHANGED,
+            EVENT_GROUP_VETERAN_DIFFICULTY_CHANGED, EVENT_GROUP_MEMBER_ROLE_CHANGED, EVENT_GROUP_UPDATE,
+            EVENT_LEADER_UPDATE, EVENT_PLAYER_ACTIVATED, EVENT_ACTIVE_COMPANION_STATE_CHANGED }) do
+            E:UnregisterForEvent(NAME, event)
+        end
+        ZO_ACTIVITY_FINDER_ROOT_MANAGER:UnregisterCallback("OnActivityFinderStatusUpdate", PaintAll)
+    end
+end
+
+function QOL.RefreshSidePanel()
+    local sv = QOL.SV()
+    Listen(sv.panelOn)
+    if not sv.panelOn then
+        if piece then piece.Show(false) end
+        return
+    end
+    if not piece then Make() end
+    HookEmotes()
+    piece.Place()
+    piece.body:SetMouseEnabled(piece.Moving())
+    PaintAll()
+    piece.Show(true)
+end
+
+function QOL.InitSidePanel()
+    if QOL.SV().panelOn then QOL.RefreshSidePanel() end
+end
+
+-- The settings' "which one" lists (2026.12.12.05): only the ones you own. The lists are shared
+-- tables, filled again each time the settings open (the game only knows what you own after login).
+-- With one or none of a kind, its list is greyed out: there is nothing to choose.
+QOL.assistantChoices = {}
+for _, kind in ipairs(QOL.ASSISTANTS) do
+    QOL.assistantChoices[kind.key] = { names = { "First one I own" }, values = { 0 } }
+end
+
+function QOL.FillAssistantChoices()
+    for _, kind in ipairs(QOL.ASSISTANTS) do
+        local list = QOL.assistantChoices[kind.key]
+        for i = #list.names, 2, -1 do list.names[i] = nil; list.values[i] = nil end
+        local owned = {}
+        for _, id in ipairs(kind.ids) do
+            if IsCollectibleUnlocked(id) then
+                owned[#owned + 1] = { id = id, name = zo_strformat("<<1>>", GetCollectibleName(id)) }
+            end
+        end
+        -- "First one I own" stays on top, the rest A to Z
+        table.sort(owned, function(a, b) return zo_strlower(a.name) < zo_strlower(b.name) end)
+        for _, item in ipairs(owned) do
+            list.names[#list.names + 1] = item.name
+            list.values[#list.values + 1] = item.id
+        end
+    end
+end

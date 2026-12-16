@@ -6,6 +6,10 @@
              as those lists outline a focused filter, header and row. A part has one, hidden until the cursor comes,
              placed from Lua round what the cursor is on (its template's AnchorFill cleared); the rows' cursor is one too. -->
         <Backdrop name="GuildMarket_Box" inherits="ZO_GamepadInteractiveSortFilterDefaultHighlight" hidden="true" virtual="true"/>
+        <!-- The small words of the screen's top, one size for all (James, 2026-12-12: "The addon usage bar text should
+             be the same size as the text used above \"scanning: page 44 of about 54\""): the bar's label, the status
+             band's two lines and the memory gauge's words. -->
+        <Label name="GuildMarket_SmallWords" font="ZoFontGamepad22" virtual="true"/>
 
         <!-- One row of the table (ui/Table.lua): ten cells, left to right. Which cells a view uses, where each
              stands, how wide and how aligned, is set from Lua for each view (ui/TableDraw.lua, Lay); a cell a view
@@ -92,6 +96,12 @@
                 <Label name="$(parent)Tabs" font="ZoFontGamepadBold34">
                     <Anchor point="TOPLEFT" offsetX="40" offsetY="10"/>
                 </Label>
+                <!-- A place's note (Nav.Note: the guild a guild's pages are of), at the right end of the tabs' line,
+                     over the right edge of the bar and the table (1270); the bar's words stand left of it
+                     (ui/Shell.lua). -->
+                <Label name="$(parent)Note" font="ZoFontGamepadBold34">
+                    <Anchor point="TOPRIGHT" relativePoint="TOPLEFT" offsetX="1270" offsetY="10"/>
+                </Label>
                 <Control name="$(parent)Bar" hidden="true">
                     <Dimensions x="1230" y="6"/>
                     <Anchor point="TOPLEFT" offsetX="40" offsetY="60"/>
@@ -99,12 +109,14 @@
                         <Texture name="$(parent)Track">
                             <AnchorFill/>
                         </Texture>
-                        <Texture name="$(parent)Fill" level="2">
+                        <Texture name="$(parent)Fill" level="3">
                             <Dimensions x="0" y="6"/>
                             <Anchor point="TOPLEFT"/>
                         </Texture>
-                        <Label name="$(parent)Label" font="ZoFontGamepad22">
-                            <Anchor point="BOTTOMRIGHT" relativePoint="TOPRIGHT" offsetY="-4"/>
+                        <!-- Its words above it, clear of the tallest slice (ui/ScanPicture: it swells the bar's
+                             height above it, 6) by the gap they had over the bar (4): 10 up. -->
+                        <Label name="$(parent)Label" inherits="GuildMarket_SmallWords">
+                            <Anchor point="BOTTOMRIGHT" relativePoint="TOPRIGHT" offsetY="-10"/>
                         </Label>
                     </Controls>
                 </Control>
@@ -253,6 +265,48 @@
                                     <Dimensions y="40"/>
                                     <Anchor point="TOPLEFT" relativeTo="$(parent)O11" relativePoint="BOTTOMLEFT" offsetY="4"/>
                                 </Label>
+                                <Label name="$(parent)O13" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O12" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                                <Label name="$(parent)O14" font="ZoFontGamepad27" modifyTextType="UPPERCASE" hidden="true">
+                                    <Dimensions y="40"/>
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)O13" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                                </Label>
+                            </Controls>
+                        </Control>
+                    </Controls>
+                </Control>
+                <!-- A view's status lines (ui/Page.lua, Views' status), in the filter row's band, which such a view
+                     leaves free: two lines of plain words in the bar's font, 26 apart, under the bar and above the
+                     headers; hidden on a view with none. At the band's right, beside the lines, the gauge
+                     (ui/Gauge.lua): its words on the first line, right-aligned, and under them on the second its
+                     bar, a track as the screen bar's (black at 0.6) that the fill's parts lie over; hidden until a
+                     view's status draws it. -->
+                <Control name="$(parent)Status" hidden="true">
+                    <Dimensions x="1230" y="52"/>
+                    <Anchor point="TOPLEFT" offsetX="40" offsetY="74"/>
+                    <Controls>
+                        <Label name="$(parent)Line1" inherits="GuildMarket_SmallWords" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Dimensions x="930" y="26"/>
+                            <Anchor point="TOPLEFT" offsetX="10"/>
+                        </Label>
+                        <Label name="$(parent)Line2" inherits="GuildMarket_SmallWords" wrapMode="ELLIPSIS" maxLineCount="1">
+                            <Dimensions x="930" y="26"/>
+                            <Anchor point="TOPLEFT" offsetX="10" offsetY="26"/>
+                        </Label>
+                        <Control name="$(parent)Gauge" hidden="true">
+                            <Dimensions x="270" y="52"/>
+                            <Anchor point="TOPRIGHT" offsetX="-10"/>
+                            <Controls>
+                                <Label name="$(parent)Words" inherits="GuildMarket_SmallWords" horizontalAlignment="RIGHT" maxLineCount="1">
+                                    <Dimensions x="270" y="26"/>
+                                    <Anchor point="TOPRIGHT"/>
+                                </Label>
+                                <Texture name="$(parent)Track" color="000000" alpha="0.6">
+                                    <Dimensions x="270" y="5"/>
+                                    <Anchor point="TOPRIGHT" offsetY="36"/>
+                                </Texture>
                             </Controls>
                         </Control>
                     </Controls>
@@ -317,6 +371,20 @@
                         <Backdrop name="$(parent)Cursor" inherits="GuildMarket_Box"/>
                     </Controls>
                 </Scroll>
+                <!-- The scroll bar: the game's own gamepad list's (ZO_VerticalScrollbarBase_Gamepad,
+                     libraries/zo_templates/gamepad/scrolltemplates_gamepad.xml:3-11: 16 wide, ZO_SCROLL_BAR_WIDTH, at
+                     the list's right; its thumb gp_nav1_horDividerFlat 8 wide, the texture's middle line, no track and
+                     no arrows), at the rows' right edge and as high as they are. The thumb's height and place are set
+                     from Lua (ui/TableDraw.lua, Bar); hidden where the list fits the window. -->
+                <Control name="$(parent)ScrollBar" hidden="true">
+                    <Dimensions x="16" y="676"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Rows" relativePoint="TOPRIGHT"/>
+                    <Controls>
+                        <Texture name="$(parent)Thumb" textureFile="EsoUI/Art/Windows/Gamepad/gp_nav1_horDividerFlat.dds">
+                            <Dimensions x="8" y="32"/>
+                        </Texture>
+                    </Controls>
+                </Control>
                 <Label name="$(parent)Empty" font="ZoFontGamepad34" horizontalAlignment="CENTER" hidden="true">
                     <Dimensions x="1230"/>
                     <Anchor point="TOPLEFT" offsetX="40" offsetY="270"/>
@@ -324,27 +392,30 @@
             </Controls>
         </TopLevelControl>
 
-        <!-- The bar along the top edge (ui/Bar.lua), in sight while work shows and no screen of the add-on's is
-             up. Its width is the screen's, set from Lua. -->
-        <TopLevelControl name="GuildMarket_Edge" tier="HIGH" layer="OVERLAY" hidden="true">
-            <Dimensions y="6"/>
-            <Anchor point="TOPLEFT" relativeTo="GuiRoot"/>
-            <Anchor point="TOPRIGHT" relativeTo="GuiRoot"/>
+        <!-- The work widget (ui/Bar.lua), in sight while work shows, the world shows (no menu, no other page of the
+             game's, no screen of the add-on's) and the setting lets it: a thin ring and a few words; no backdrop.
+             The ring is the add-on's own white textures (art/, made by tools/ring), tinted blue from Lua: the Track
+             the whole ring, faint; over it the Fill, the frame of the sheet as far round as the work is (its
+             texture coords set from Lua), or, for work that gives no share, the Turn, a quarter arc the game's own
+             LoadIconAnimation turns. It sits in the top band of the HUD, 40 right of the compass: right of it the
+             game puts only its alerts, right-aligned to the screen's edge
+             (ingame/alerttext/gamepad/alerttext_gamepad.xml:28), and its trackers begin 100 down
+             (ingame/endlessdungeon/endlessdungeonhudtracker.lua:73). -->
+        <TopLevelControl name="GuildMarket_Work" tier="HIGH" layer="OVERLAY" hidden="true">
+            <Dimensions x="32" y="32"/>
+            <Anchor point="LEFT" relativeTo="ZO_CompassFrame" relativePoint="RIGHT" offsetX="40"/>
             <Controls>
-                <Texture name="$(parent)Track">
+                <Texture name="$(parent)Track" textureFile="GuildMarket/art/ring.dds" level="1">
                     <AnchorFill/>
                 </Texture>
-                <Texture name="$(parent)Fill" level="2">
-                    <Dimensions x="0" y="6"/>
-                    <Anchor point="TOPLEFT"/>
+                <Texture name="$(parent)Fill" textureFile="GuildMarket/art/ring.dds" level="2" hidden="true">
+                    <AnchorFill/>
                 </Texture>
-                <Texture name="$(parent)Back" level="1">
-                    <Dimensions x="720" y="34"/>
-                    <Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT"/>
+                <Texture name="$(parent)Turn" textureFile="GuildMarket/art/turn.dds" level="2" hidden="true">
+                    <AnchorFill/>
                 </Texture>
-                <Label name="$(parent)Label" font="ZoFontGamepad22" horizontalAlignment="RIGHT" level="2">
-                    <Dimensions x="700"/>
-                    <Anchor point="TOPRIGHT" relativePoint="BOTTOMRIGHT" offsetX="-10" offsetY="4"/>
+                <Label name="$(parent)Label" font="ZoFontGamepad27">
+                    <Anchor point="LEFT" relativePoint="RIGHT" offsetX="8"/>
                 </Label>
             </Controls>
         </TopLevelControl>
@@ -442,6 +513,42 @@
                     <Dimensions x="390"/>
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetY="24"/>
                 </Label>
+                <!-- A list to choose from (the Actions list of a row, ui/Actions.lua's Menu): one line an entry, 40
+                     high and 4 apart as a filter's list (Filters.lua's LINE), the box round the one under the cursor
+                     (ui/FocusBox.lua); set from Lua. -->
+                <Label name="$(parent)L1" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
+                    <Dimensions x="390" y="40"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Text" relativePoint="BOTTOMLEFT" offsetY="12"/>
+                </Label>
+                <Label name="$(parent)L2" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
+                    <Dimensions x="390" y="40"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L1" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                </Label>
+                <Label name="$(parent)L3" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
+                    <Dimensions x="390" y="40"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L2" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                </Label>
+                <Label name="$(parent)L4" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
+                    <Dimensions x="390" y="40"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L3" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                </Label>
+                <Label name="$(parent)L5" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
+                    <Dimensions x="390" y="40"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L4" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                </Label>
+                <Label name="$(parent)L6" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
+                    <Dimensions x="390" y="40"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L5" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                </Label>
+                <Label name="$(parent)L7" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
+                    <Dimensions x="390" y="40"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L6" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                </Label>
+                <Label name="$(parent)L8" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
+                    <Dimensions x="390" y="40"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L7" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                </Label>
+                <Backdrop name="$(parent)Box" inherits="GuildMarket_Box"/>
             </Controls>
         </TopLevelControl>
     </Controls>

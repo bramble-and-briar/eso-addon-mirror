@@ -1,0 +1,8 @@
+## Title: Alternating Equip
+## Description: Equipping two rings or two one-handed weapons fills slot 1, then slot 2. Weapons fill an empty back bar.
+## Author: You
+## Version: 1.3
+## AddOnVersion: 4
+## APIVersion: 101051 101052
+
+AlternatingEquip.lua

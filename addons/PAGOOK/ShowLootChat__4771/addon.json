@@ -1,0 +1,46 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/PAGOOK/ShowLootChat__4771",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "PAGOOK",
+  "canonical_id": "esoui:4771",
+  "category_id": "27",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    },
+    {
+      "name": "Season Zero Pt.2",
+      "version": "12.0.0"
+    }
+  ],
+  "content_id": "esoui:4771",
+  "deleted": false,
+  "directories": [
+    "ShowLootChat"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl4771/",
+  "fingerprint": "d65fb8946e95b72339335a83b6f212bcab1550d49058e4ae8df8b57d09176fb1",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw16981.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "4771",
+  "source_url": "https://www.esoui.com/downloads/info4771-ShowLootChat.html",
+  "stats": {
+    "downloads": 137,
+    "favorites": 1,
+    "monthly_downloads": 29
+  },
+  "title": "ShowLootChat",
+  "updated_at": 1797003190000,
+  "version": "1.0"
+}

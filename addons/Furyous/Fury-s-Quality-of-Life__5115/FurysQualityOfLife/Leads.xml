@@ -64,18 +64,18 @@
                 </Button>
 
                 <!-- Row 1: what to show, which zone, which types to hide -->
-                <Control name="$(parent)Show" inherits="ZO_ComboBox">
+                <Button name="$(parent)Show" inherits="ZO_DefaultButton">
                     <Dimensions x="220" y="28" />
                     <Anchor point="TOPLEFT" offsetX="16" offsetY="60" />
-                </Control>
-                <Control name="$(parent)Zone" inherits="ZO_ComboBox">
+                </Button>
+                <Button name="$(parent)Zone" inherits="ZO_DefaultButton">
                     <Dimensions x="220" y="28" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Show" relativePoint="TOPRIGHT" offsetX="8" />
-                </Control>
-                <Control name="$(parent)Types" inherits="ZO_ComboBox">
+                </Button>
+                <Button name="$(parent)Types" inherits="ZO_DefaultButton">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Zone" relativePoint="TOPRIGHT" offsetX="8" />
                     <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="88" />
-                </Control>
+                </Button>
 
                 <!-- Row 2: the three hide switches -->
                 <Button name="$(parent)Obvious" inherits="ZO_CheckButton">

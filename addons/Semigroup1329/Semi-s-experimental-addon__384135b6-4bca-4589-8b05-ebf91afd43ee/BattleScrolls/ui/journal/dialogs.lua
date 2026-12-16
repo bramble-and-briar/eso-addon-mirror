@@ -5,7 +5,7 @@
 -- security tainting issues with protected functions.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

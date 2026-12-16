@@ -20,13 +20,7 @@ local WEAPONS = { EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_M
 local function Plural(n, one, many) return n == 1 and one or many end
 
 local function OpenScene(name)
-    return function()
-        if MAIN_MENU_KEYBOARD and MAIN_MENU_KEYBOARD.ShowScene then
-            MAIN_MENU_KEYBOARD:ShowScene(name)
-        else
-            SCENE_MANAGER:Show(name)
-        end
-    end
+    return function() MAIN_MENU_KEYBOARD:ShowScene(name) end
 end
 
 ------------------------------------------------------------------------------

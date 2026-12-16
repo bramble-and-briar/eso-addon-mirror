@@ -110,7 +110,7 @@ local function QuestsDone()
             local poiName = ""
             if zoneIndex then
                 done.zones[GetZoneId(zoneIndex)] = true
-                if poiIndex then poiName = GetPOIInfo(zoneIndex, poiIndex) or "" end
+                if poiIndex then poiName = GetPOIInfo(zoneIndex, poiIndex) end
             end
             if objectiveName and objectiveName ~= "" then done.names[Key(objectiveName)] = true end
             if poiName ~= "" then done.names[Key(poiName)] = true end

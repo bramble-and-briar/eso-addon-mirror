@@ -1,0 +1,14 @@
+## Title: King of the Kill
+## APIVersion: 101051 101052
+## Version: 19.0
+## AddOnVersion: 195
+## Author: @Akalaan
+## IsLibrary: false
+## SavedVariables: KingOfTheKillPublicSV KingOfTheKillVars
+## OptionalDependsOn: LibAddonMenu-2.0 LibMainMenu-2.0 LibChatMessage
+## Description: Competitive MOBA/FPS-style PvP Kill Announcer, Smart MVP MMR, Live Kill HUD & Group Scoreboard. Created by @Akalaan.
+
+KingOfTheKill.lua
+KOTK_CombatSync.lua
+KOTK_Dashboard.lua
+KingOfTheKill.xml

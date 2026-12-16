@@ -140,7 +140,7 @@ function Runs.Attach(parent, field, width, options)
     xSrc = {}, xAt = {},                          -- the removals met while a cursor is made
     sums = {}, slots = { 0, 0, 0, 0, 0, 0, 0, 0 }, slotCap = 8,   -- Strike's table of places
     sealed = 0,                                   -- recent blocks a merge under way will take: none is added to
-    merge = nil, keys = {}, pieces = {}, headBuf = {},
+    merge = nil, headBuf = {},
   }
   LoadBase(R)
   LoadRecent(R)

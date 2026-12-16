@@ -1,5 +1,317 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.15.01
+- **Review fixes (ESOUI addon check):** small code tidy-ups the ESOUI checker asks for (no needless fallbacks after game calls, no checks for game parts that always exist, slash commands and long table fields set up the standard way). Nothing changes in what the addon does.
+
+## 2026.12.14.22
+- **Fix: Armory "Current build" reads Arcanist builds right.** Builds with Fatecarver (or any skill that changes form while it is up) showed UNK: with Crux up the game reports Fatecarver under another id than the one the build keeps, so the bars never matched. The same skill and morph now counts as the same skill.
+
+## 2026.12.14.21
+- **Fix: Armory style keeps your pet when you save in a house.** The game hides your non-combat pet in houses (and Cyrodiil and Imperial City), and saving a build there saved "no pet". Quality of Life now asks the game which pet still counts as out, the same check the Collections window uses for its check mark, so the build keeps it. A chat line says so. Loading a build there no longer puts away a hidden pet that is already the right one.
+
+## 2026.12.14.19
+- **Fix: Skill bars show your werewolf skills.** In werewolf form (and with Volendrung, Lucent Citadel's wisp form or any other bar the game swaps in) the game swaps in a bar of its own. Skill bars kept showing your normal skills, dimmed. Now that bar shows in the top row with the arrow while it is up, the back row steps aside, and both rows come back when it ends.
+
+## 2026.12.14.18
+- **Group frames: right-click a name.** Right-click a row for the game's own group member menu, the same as in the Group window: whisper, visit house, Tales of Tribute invite, travel to player, add friend, kick (or vote to kick), promote to leader, and on your own row leave or disband.
+
+## 2026.12.14.17
+- **Move my windows opens with the cursor.** Opened from the settings, it could come up on the plain game screen with no pointer, no banner and no game boxes. It now opens with the cursor every time. Needs LibFury 2026.12.14.03.
+
+## 2026.12.14.16
+- **Move my windows: one Esc ends it.** Esc, or the cursor key, now locks every window at once (yours and the game's), gives the cursor back and opens the settings again, the same as Done. Before, Esc could hide only the game boxes, take the cursor away and leave your own windows unlocked. Needs LibFury 2026.12.14.02.
+
+## 2026.12.14.14
+- **Gear check: mythics.** A mythic takes a slot, so with one on, a single set one piece short (often the monster set) is normal and no longer shows. If more sets are short, all show, with a note.
+
+## 2026.12.14.13
+- **Gear check: every short set.** Sets now show when 2, 3 or 4 of 5 pieces are worn, and 1 of 2 for monster and arena weapon sets (a new tick, One monster piece is fine, turns that off). Before, only 4 of 5 showed.
+
+## 2026.12.14.12
+- **Gear check: armor weight line fixed.** The line read "queued as TanknStill in damage gear?". It now reads "...and you are queued as a tank. Still in damage gear?", and a single finding shows without a dash in front.
+
+## 2026.12.14.11
+- **Quickslot picker: two per line.** The boxes now sit two per line: 2 wide when they run up and down, 2 tall when they run side by side.
+
+## 2026.12.14.10
+- **Containers: open bonus containers as they land.** A new switch: Crow-Touched Clockwork Coffers, Mirri's Hidden Treasure Bags, Pelinal's Boon Boxes, Toxin Satchels, Wet Gunny Sacks, Zenithar's Bounty and Zenithar's Delightful Parcels open about a second after they land in your bag, out of combat, each with its own tick. Starts turned off.
+- **Gear check (new).** When you arrive in a group dungeon, trial or arena, a small pop-up lists empty gear slots, sets one piece short or over, and a missing mundus stone. Armor weight for my role is its own switch: heavy armor as Damage or Healer, too little heavy as Tank, or the wrong weight for your highest resource. Also when the queue pops, in chat. Starts turned off.
+- **Quest tracker in trials (new).** Hides the quest tracker in trials, and with its own switch in group dungeons and arenas. Starts turned off.
+- **Quickslot picker (new).** A clickable box for each slot of your quickslot wheel; click one to make it your quickslot. Starts turned off.
+- **Boss timer (new).** A small window counts down to when the overland bosses you saw die are back, with a warning before. Starts turned off.
+- **Companion rapport (new).** A chat line when your companion likes or dislikes something you did. Starts turned off.
+
+## 2026.12.14.09
+- **Fix: chat window scroll bar missing.** A window whose lines were long enough to wrap onto 2 or 3 rows could overflow without showing its scroll bar and jump to bottom arrow. The bar now shows whenever a window has 2 or more lines; the arrows grey out when there is nothing to scroll.
+
+## 2026.12.14.08
+- **Side panel: buttons A to Z.** The six buttons are now in A to Z order: Assistant, Companion, Difficulty, Emotes, Role, Tools.
+
+## 2026.12.14.07
+- **Skill bars: animated highlights.** Mark toggles that are on now plays the game's own gold swirl (animated) on a toggle that is on, in place of the still art. New switch, Animate a ready ultimate: a ready ultimate keeps its green frame and also plays the game's own ready-ultimate animation, a green glow that runs around its edge. Different color and motion, so toggles and ultimates never look alike. Starts turned off.
+
+## 2026.12.14.06
+- **Skill bars: skill styles.** A new switch, Skill styles, shows the icon of the style you equipped on each skill, the same one the game's Skills window shows. Starts turned off.
+- **Skill bars: toggles that are on stand out.** A new switch, Mark toggles that are on: a skill you toggle (like a banner or an aura) gets a thick gold frame with a soft glow and the game's own "toggled on" art while it is on. Starts turned off.
+- **Skill bars: Timer look.** A new drop-down under Look: Current (the look it always had, still the default), Bright (strong yellow on a small dark pill), Big (one size up) and Small corner (top left, so more of the icon shows).
+
+## 2026.12.14.05
+- **Side panel: an Emotes button.** A sixth button, under Tools. There are too many emotes for one menu, so it holds your favorites, A to Z, then All emotes, which opens the game's Emotes window. Right-click an emote there and pick Add to side panel favorites. Right-click a favorite in the menu to take it off. With no favorites yet, the menu starts with a tip on how to add one.
+
+## 2026.12.14.04
+- **Side panel: a Tools button.** A fifth button, under Companion. Click it for a menu of the tools you own from Collections > Tools (like the Antiquarian's Eye), A to Z with their pictures, and pick one to use it. New tools show up by themselves.
+
+## 2026.12.14.03
+- **Side panel: a clearer Companion icon.** With no companion out, the Companion button now shows two figures (the game's own companion icon from the quest journal) instead of a bag.
+
+## 2026.12.14.02
+- **Chat windows have a scroll bar:** the same one the main chat uses, with up and down arrows, a thumb you can drag, and the jump to bottom arrow under it. Like the main chat, the window's tab turns gold when new lines come in while you are scrolled up, and the bar hides when every line fits.
+
+## 2026.12.14.01
+- **Chat windows keep more history:** each window now holds 1,000 lines (was 500), the same as the main chat when a chat addon raises it, and Hours to keep goes up to 48 (was 24).
+
+## 2026.12.13.19
+- **Chat levels, clearer "Important":** Important now means you need to do something, or something broke.
+- Auto refine and auto deconstruct "didn't run" lines are still red, but they are minor when your own setting or choice stopped them (extraction or Meticulous Disassembly not maxed, station unticked, you chose Not now, you left). Too few bag slots and a station stuck for 30 seconds stay important.
+- Bind when looted and Bind when a vendor opens now follow the chat levels: "Bound" is minor, "Couldn't bind" is important. Binds you start yourself always say so, as before.
+- Auto fillet's "Stopped" line now follows the chat levels (important) instead of always showing.
+
+## 2026.12.13.18
+- **Slash commands have f names:** /fqol opens the main window (and /fqol help lists the rest). It is only set when no other addon already uses it. The old /qol still works. Chat lines, tips and the Start here guide now name /fqol.
+
+## 2026.12.13.17
+- **Fix: the horn icon on group frames shows only for a real horn.** It used to light up for anything that raised max magicka or stamina, so it could show with no horn up. Now it looks for the War Horn, Sturdy Horn and Aggressive Horn buffs themselves.
+
+## 2026.12.13.16
+- **Auto invite on the game's Group page:** a button at the top right says Auto invite: ON, OFF or FULL. Click it to turn Auto invite on or off; the gear next to it opens the Auto invite window. It shows only while Auto invite is turned on. Needs LibFury 2026.12.13.06.
+
+## 2026.12.13.15
+- **Fix: auto deconstruct and auto refine wait for crafting to stop.** Right after a writ's last item was made, the station was still busy, so auto deconstruct said "ran: nothing was deconstructed" and only worked on the next visit. Now they wait until crafting stops (up to 30 seconds) and then start.
+- **Fix: the extraction check covers enchanting.** At an enchanting table, "Only with the extraction passive maxed" now needs Runestone Extraction at 3 of 3. At a deconstruction assistant, each item is checked against its own craft's passive; the ones that aren't maxed are left out and counted in the chat line.
+- **Meticulous Disassembly is checked at enchanting tables too.**
+
+## 2026.12.13.14
+- **Fix: the writ wait never waits for a hand-in.** Auto refine and auto deconstruct waited until a writ was turned in, because the delivery step counted too. Now only a "craft this" step that isn't made yet holds them.
+- **Checks come first:** a failed check (Meticulous Disassembly, extraction passive, bag room) now says "didn't run" right away, instead of hiding behind the writ wait.
+- **The waiting line names the writ step** it waits for.
+- **New: /qol writcheck** lists each step of your crafting writs and which one auto refine and auto deconstruct wait for at the station you have open.
+
+## 2026.12.13.13
+- **Auto invite: your own code ad.** A new Code ad box: type the line Copy code ad puts in the chat box. {code} becomes your code, so changing the code never breaks it. Default puts the first line back, and a count shows its length (chat lines stop at 350). The window is a bit taller for it. Needs LibFury 2026.12.13.05.
+
+## 2026.12.13.12
+- **Auto refine and auto deconstruct always say how it went:** every station visit ends with a line per feature. Green "ran:" says what was done (or that there was nothing to do), yellow "waiting:" says what it waits for, red "didn't run:" says why (a check, Not now, a full bag, leaving before the writ was crafted, or a station unticked under Show the buttons at).
+- Stopping partway says how many batches went first. Items you untick in the pop-up are counted in the line.
+
+## 2026.12.13.11
+- **New: Auto invite** (Quality of Life settings > Auto invite, starts turned off). Invite by code in a small window: anyone who types your code in a chat you listen in, or whispers it to you, gets a group invite while you lead the group or are solo. Fill to: Dynamic group (keeps the group full), or IA, Group or Trial (fill to 2, 4 or 12, then off). Listen in: All, Public chat (say, yell, zone) and your guilds. Kick offline members opens the spot of anyone offline too long. Copy code ad puts a line in the chat box for you to send.
+- It starts turned off at every login and turns off when you leave the group. /fautoinvite or a key opens it; /fautoinvite on and /fautoinvite off turn it on and off. A Command Center tile shows ON, FULL or OFF.
+- It's the same Auto invite as Fury's Guild Toolset's tab (it lives in LibFury now): one setting and one listener for both, so nobody gets two invites. Needs LibFury 2026.12.13.04.
+
+## 2026.12.13.09
+- **Auto deconstruct pop-up names every item:** one row per item with its icon, its name in its quality color, its type and trait, and its set name. Hover a row for the game's item tooltip. Longer lists scroll.
+- **Untick to keep:** every row starts ticked. Untick any item to keep it this time; the button says how many will go (Deconstruct 7).
+- **Buttons are Not now and Deconstruct,** matching the text (it said Cancel before). Esc is Not now.
+
+## 2026.12.13.08
+- **Fix: Meticulous Disassembly check.** It is a passive Craft star, not one you slot, so auto refine and auto deconstruct now check that it has all its points (50). The blocked line says how many points it has. The check is now called "Only with Meticulous Disassembly maxed".
+
+## 2026.12.13.07
+- **The writ wait is always on:** a writ for that craft always goes first, so auto refine and auto deconstruct wait at the station until its items are made. The "Wait for my writ for that craft" switches are gone.
+
+## 2026.12.13.06
+- **Writs go first, then auto refine and auto deconstruct** (the writ check, on): when a crafting writ for that station still has items to make, they wait at the station and start once the items are made, by you or a writ crafter addon. Before, they skipped that visit. The check is renamed "Wait for my writ for that craft".
+- **Auto deconstruct leaves out crafted gear** (its own check, on): gear made by a player is never auto deconstructed, even when Select all is allowed to take it, so items made for a writ survive until you hand them in.
+- **New: Also deconstruct from my bank** (off): auto deconstruct looks in your bank (and ESO Plus bank) too.
+
+## 2026.12.13.05
+- **Renamed:** the "Deconstruct select all" box is now "Deconstruct".
+- **New: Auto deconstruct** (Quality of Life settings > Deconstruct, starts turned off). When you open a deconstruct screen that is ticked (a smithing station, an enchanting table or a deconstruction assistant), everything Select all would pick from your bag is deconstructed for you, a batch at a time, and a chat line says what went. Same leave-outs and locks as Select all.
+- A pop-up asks first, with the count and the item icons (you can turn that off). It has its own best quality, Fine (green) to begin with, and never goes above Select all's.
+- It waits unless Meticulous Disassembly is slotted, the craft's extraction passive is maxed, you have no writ for that craft and your bag has room. Each check can be turned off. When a check stops it, one "Auto deconstruct blocked" chat line says which.
+- When auto refine runs too, it goes first. Auto refine no longer starts at a deconstruction assistant.
+- If you have an addon that does this, turn it off so they don't conflict.
+
+## 2026.12.13.04
+- **New: Auto refine** (Quality of Life settings > Refine all, starts turned off). When you open a blacksmithing, clothing, woodworking or jewelry station, the raw materials of that craft are refined for you, a batch at a time, and a chat line says what was refined. Items you locked are left out.
+- It waits unless Meticulous Disassembly is slotted, the craft's extraction passive is maxed, you have no writ for that craft and your bag has room. Each check can be turned off. When a check stops it, one "Auto refine blocked" chat line says which.
+- **Leave out jewelry grains** (off): Terne, Iridium, Zircon and Chromium grains stay for you to refine by hand.
+- If you have an addon that does this, turn it off so they don't conflict.
+
+## 2026.12.13.03
+- **Refine all has its own box** (Quality of Life settings > Refine all), so it no longer gets lost among the deconstruct settings. It shows at all four smithing stations; the deconstruct screen ticks and Keep the slot filled no longer touch it. Your setting stays as it was.
+
+## 2026.12.13.02
+- **Review fixes (ESOUI addon check):** the addon icon is now a compressed texture (4 KB instead of 16 KB; it looks the same). Two needless fallbacks in reading skill slots are gone. Nothing changes in what the addon does.
+- **Needs LibFury 2026.12.12.08** (the current one). In Minion, update LibFury too.
+
+## 2026.12.13.01
+- **Deconstruct select all: more choices** (Quality of Life settings > Deconstruct select all). Everything new starts so that Select all works as before.
+- **Show the buttons at:** a tick for each screen (blacksmithing, clothing, woodworking, jewelry, enchanting, deconstruction assistant). All start ticked.
+- **New: Refine all** (starts turned off). A button on the Refine tab of the four smithing stations puts every raw material you have 10 or more of into the slot. You still press Refine.
+- **New: List what was selected in chat** (starts turned off). Chat lines with a link of each item that went into the slot.
+- **New: Also leave out** (each starts turned off): gear you can still trade with your group, bound, retraited, reconstructed, intricate and ornate gear.
+- **Best quality to pick up** is now three settings: armor and weapons, jewelry, glyphs. Jewelry and glyphs follow armor and weapons until you set them.
+- The settings and guide text no longer name other addons ("your item saver addon").
+
+## 2026.12.12.32
+- **New: Close motif books** (Quality of Life settings > Close motif books, starts turned off). When you learn a crafting motif from your bag, its book page closes at once and you are back in your bag. You still learn the motif. Other books from your bag still open.
+
+## 2026.12.12.31
+- **Fixed: Esc on Move my windows left the game windows' boxes up.** They now go away with the move screen, however you leave it. **Needs LibFury 2026.12.12.07.**
+
+## 2026.12.12.30
+- **Fixed: Done on Move my windows did nothing** (you stayed on the move screen). Done now ends it at once: everything locks and the settings open again. Typing /qol move a second time ends it too.
+- **Needs LibFury 2026.12.12.06.**
+
+## 2026.12.12.29
+- **Move my windows: every window you can move, on one screen.** All the game's own windows that its Edit HUD (Esc menu, Beta) moves show as boxes too: compass, quest tracker, target, buffs, synergy, alerts, announcements, loot history, subtitles and more. A drop saves through the game's own Edit HUD, so both always agree. Right-click a game box to put it back where the game had it.
+- **Game windows: shown / hidden** on the move banner shows or hides all the game's boxes, so the screen is less crowded. It remembers your pick.
+- The Game windows button that opened Edit HUD is gone (no longer needed).
+- **Needs LibFury 2026.12.12.04.**
+
+## 2026.12.12.28
+- **Move my windows: the game's trial pop-ups too.** The game's prompts (ready checks, votes, group invites, "Revive @name"), its revive bar and its death panel show as boxes while you move your windows. Drag one and the game's window goes there from then on. Reset places puts them back where the game had them.
+- **Move my windows: all your Fury addons at once.** Windows of your other Fury addons unlock on the same screen (Tank Tools' crosshair icon, meter, Battle Box and taunt list; Command Center's strip), so you can place everything against each other.
+- **Game windows** on the move banner opens the game's own Edit HUD for the game's other windows (compass, quest tracker, buffs and more).
+- **Needs LibFury 2026.12.12.03.**
+
+## 2026.12.12.27
+- **Group frames: who has horn, from the game itself.** The horn icon shows on every member whose max magicka and stamina are raised right now, which is what a horn does. The game sends this for every group member (your own row too), so it needs no other addon and no list of buffs. A member out of range doesn't get the horn, so no icon: handy to see who was too far away.
+
+## 2026.12.12.26
+- **Group frames: who has horn, from your group tools addon.** The horn icon no longer uses a list of its own. It shows when a group tools addon that tracks horns (optional) says a member got a horn buff, and stays for as long as that buff lasts. Without such an addon there is no horn icon.
+
+## 2026.12.12.25
+- **Group frames: who has horn.** A member who has a War Horn buff right now (War Horn, Aggressive Horn or Sturdy Horn) gets the horn icon at the top right of their row, so you know not to cast yours. It goes away when the buff ends. The hover tip says how many seconds are left.
+
+## 2026.12.12.24
+- **Resource bars 25% smaller:** the frame, bars, text and the progress bar are all three quarters of their old size. They keep their top left corner where you placed them.
+
+## 2026.12.12.23
+- **Group frames: max health.** The health number on each row is now the member's max health (like 46.8k); the percent shows how full it is. The hover tip still has the exact current and max.
+
+## 2026.12.12.22
+- **Group frames: leader star.** The group leader's row shows the game's own leader star at its top right, and the hover tip says "Group leader".
+
+## 2026.12.12.21
+- **Group frames: hover tip.** With the cursor up, hover a member's row to see their @name and character name, class and role, CP or level, exact health (like 32,514 / 46,800) and the zone they are in.
+
+## 2026.12.12.20
+- **Group frames: nothing cut off.** In a group of 5 or more the percent was cut ("10...") and long @names ran into the CP. Every row now has two lines, as a small group already had: the @name on top, CP, health points and percent under it. The companion frame too.
+
+## 2026.12.12.19
+- **Group frames and companions show health points:** each row shows the member's health in points (like 32.5k) beside the percent. The trial rows and the companion frame are a little wider to fit it.
+
+## 2026.12.12.18
+- **Renamed:** Bind for the Set Collection is now **Stickerbook bind**, and Dungeon Finder A to Z is now **Dungeon A to Z**. Same switches, same settings; only the names changed.
+
+## 2026.12.12.17
+- **Back to the game after a callout:** the chest and heavy sack callouts and Who Pulled put their line in your group chat box. Once you press Enter to send it, or Esc to drop it, the cursor goes away and you play on. It used to stay up until you moved the mouse or pressed Esc again.
+- **Side panel:** uses the same way back to the game. Needs LibFury 2026.12.12.01.
+
+## 2026.12.12.16
+- **Side panel:** after you pick an assistant, a companion, a role or the difficulty, the cursor goes away and you are back in the game (it stayed in cursor mode until you moved or pressed Esc).
+
+## 2026.12.12.15
+- **Chat windows:** they stay up with the Esc menu and the settings open too. They now follow your main chat: hidden only while it is minimized.
+
+## 2026.12.12.14
+- **Group frames, companions, resource bars, side panel:** they stay where you put them when they grow or shrink. The group frames you placed with 12 sample rows came back much lower with your one real row, because the place was kept by the middle of the window; it is kept by the top left corner now. Place the group frames and companions once more with Move my windows.
+
+## 2026.12.12.13
+- **Jump to links:** the top of Quality of Life settings has a "Jump to" row with the five groups (Combat, Gear and bags, Groups and dungeons, Upkeep, World and game). Click one and the page scrolls to that group. Each group heading has a **Back to top** link.
+
+## 2026.12.12.12
+- **Move my windows:** the group frames fill with 12 sample players (2 tanks, 2 healers, 8 damage, one of them dead) and the companions with 3 samples, so you place them at the size of a full trial.
+
+## 2026.12.12.11
+- **Clearer names for ten boxes:** Both bars is now **Skill bars**, Crux on skills **Crux counter**, Lock what I'm wearing **Armor lock**, Locked item confirmation **Auto confirm**, Open all and Fillet all **Containers**, Chest and heavy sack callout **Chest and heavy sack**, Pets and companions away **Dismiss pets and companions**, Delete mail notification **Mail notifications**, Looting while sneaking **Sneak auto loot**. Leave group notification and Large group notification are one box now, **Group notifications**. Your settings are the same.
+- **Fillet all moved to Fishing:** the Fillet all button and Auto fillet are in the Fishing box. Fillet all has its own switch now, so the Open all and Fillet all buttons on the inventory screen turn on and off one by one. If you had them on, both stay on.
+
+## 2026.12.12.10
+- **Move my windows:** Done now locks the windows and opens the settings again (it only made a sound), and Esc does too. The banner is wide enough for its text and the Done button.
+
+## 2026.12.12.09
+- **Move my windows** (new, top of Quality of Life settings, also /qol move): one button shows every Quality of Life window you have turned on (action bar, group frames, companions, resource bars, side panel, stack tracker, LOG marker, survey list) at once, unlocked, so you can place them against each other. Settings close and the mouse cursor is on right away. Click Done or press Esc: everything locks and the settings open again. **Reset places** puts them all back where they first were (asks first).
+- The eight separate "Move ..." switches are gone; any that was left on is off now.
+- **Chat windows:** they stay up behind other windows (inventory, map, settings) like the main chat, instead of going away when a menu opens.
+
+## 2026.12.12.08
+- **Group frames and side panel:** changing your role while you are not in a group now shows at once (it stayed on the old role).
+
+## 2026.12.12.07
+- **Side panel:** the Assistant and Companion menus and the "which assistant" lists in the settings are in A to Z order.
+
+## 2026.12.12.06
+- **Side panel:** 30% smaller.
+
+## 2026.12.12.05
+- **Side panel:** the "which banker, merchant ..." lists in the settings show only the assistants you own. With one or none of a kind, its list is greyed out.
+
+## 2026.12.12.04
+- **Group frames:** new switch "Show when not in a group" keeps them on screen all the time; solo, your own row shows.
+
+## 2026.12.12.03
+- **Side panel:** fixed a UI error when you turn it on (new in 2026.12.12.02).
+
+## 2026.12.12.02
+- **Side panel:** four buttons instead of seven. **Assistant** opens a menu of the kinds you own (banker, merchant, ragpicker, armorer, smuggler); pick one to summon it. **Companion** (new) opens a menu of the companions you own. Both show the one you have out, and picking it again sends it away. Which banker, merchant and so on comes is still picked in the settings.
+
+## 2026.12.12.01
+- **Group frames** (new box in Quality of Life settings, starts turned off): tanks, then healers, then damage, each row with the role icon, @name, CP and health. Up to 4 in one column, trials in two columns of 6. Fade out of range, death sound, a dead member's bar turns black with a skull and "Dead". Can hide the game's group frames.
+- **Group companions** (new box, starts turned off): every companion in your group with its owner's @name, level and health; solo, your own. Can hide the game's companion frame.
+- **Resource bars** (new box, starts turned off): class icon, name and champion points on top; health, magicka and stamina with current / max and percent; a thin bar to your next champion point. Can hide the game's resource bars.
+- **Side panel** (new box, starts turned off): buttons to summon your banker, merchant, ragpicker, armorer and smuggler (pick which one in the settings), set your group finder role, and switch normal or veteran.
+- All four only show on the game screen, never in menus, and each can be moved ("Move ..." in its box). Nothing of them runs while they are off.
+
+## 2026.12.11.09
+- **Who pulled** now works the way the original Who Pulled did. It starts only when you go into combat, and the first damage report a group member shares through LibGroupCombatStats names the puller, with their role and the boss if there is one. Your own report is held back a little so it doesn't always win. The wait is learned from your fights. This fixes "Pulled by you" printing over and over while a group was still gathering. New switches: skip it when a tank pulled, only boss fights, hide "couldn't tell".
+
+## 2026.12.11.08
+- Who Pulled listens only to fights that involve you, your pets or your group while it waits for a pull, not to every fight nearby. Same answers, less work.
+- Tidy, nothing changes in the game: removed one unused line.
+
+## 2026.12.11.07
+- **Chat windows look torn off your main chat:** the game's own chat tab on top, and your main chat's background color, faded and full opacity, and font size (Settings > Social). Change them and the windows follow the next time you hover them.
+- **Right-click a chat window's tab** for the game's own tab menu for that tab: Create New Tab, Options (pick its channels) and the rest.
+
+## 2026.12.11.06
+- **Chat windows:** a chat tab you make while playing now shows in the Window 1-3 lists at once. Before, it only showed after a reload.
+- **Chat windows:** the box now says to make the chat tabs first (right-click a tab of your chat > Create New Tab, then Options to tick its channels).
+
+## 2026.12.11.05
+- **Chat windows** (new box in Quality of Life settings, starts turned off): up to three extra windows, each showing one of your chat tabs, that you can move and resize. Keep, for example, Guild and Tells on screen next to your main chat.
+- Each window is a **copy** of its tab: it shows the channels you picked for that tab in the game's chat options. The tab stays in your main chat, and nothing in the main chat changes, so chat addons keep working and their formatting (colors, timestamps) shows in the windows too.
+- Item, achievement and name links work. You type in the main chat as usual.
+- **History:** the last 3 hours of lines (pick 0 to 24) come back after a reload or login, 500 lines at most per tab, kept for each account apart.
+- **Fade when idle** (on to begin with), **Lock windows**, **Reset window spots**.
+
+## 2026.12.11.04
+- `/qol fooddebug` says plainly whether it saw you eat the food for your current buff, and when Auto eat does nothing where you are (it's off, or set to Instances only and you're not in one). Before, it only said "nothing yet", which looked like it wasn't learning.
+
+## 2026.12.11.03
+- **Auto eat follows your food, it never picks one for you.** Before, with no food buff it ate the food this character ate last, so a character played as both tank and damage dealer could get the wrong food. Now: eat a food yourself, and when that buff gets low or runs out, the food that gives that same buff is eaten again. Eat a different food and it follows the new one.
+- **With no food buff, Auto eat reminds you to eat** (a chat line) instead of guessing: on arrival, then every few minutes, 3 times at most after each load screen. The No food warning follows the same 3-time limit.
+- **Instances only:** Auto eat forgets your food when you leave the dungeon or trial, so each run starts fresh. Food you ate just before going in still counts. **Everywhere:** it keeps your food until you eat something else.
+- If it never saw you eat the food behind your buff, or that food is gone from your bag, one chat line says so. It never switches to another food.
+- `/qol fooddebug` shows the buff Auto eat keeps up and with which food.
+
+## 2026.12.11.02
+- **Chat messages** (new box in Quality of Life settings): pick which chat lines Fury's addons print. **All my addons** sets All, Important only or None for every Fury addon at once; the line below it sets this addon on its own (Same as all addons, or its own pick). **Important notices as pop-ups** (starts off) also shows each important line as a small pop-up, even with chat set to None. Answers to a command you type or a button you click always show. Nothing changes until you pick: everything starts on All.
+- **Chat lines** drop-down in the Food, Auto repair, Auto charge weapons, Pets and companions away, Fishing, Queue alert, Who pulled, Armory style, Research reminder and Riding reminder boxes: Same as the addon, All, Important only or None, for that feature alone.
+- **Important:** out of food, repair kits, soul gems or gold, bag full while fishing, queue waiting, Who pulled, Armory refused, the reminders. **Minor:** receipts such as ate, repaired, charged, pets put away, bait swapped, queue accepted.
+- **Needs LibFury 2026.12.11.04.**
+
+## 2026.12.11.01
+- **Leads window: same list controls as every Fury addon:** Show, Zone and Types are Fury drop-downs that read **Show: Can still find** with an arrow and have a ticked box in front of the pick. Types takes several ticks (groups are marked "(group)", no longer by color alone). Show lists All first, then A to Z.
+- **Search box:** type part of a lead, zone, source or type to show only those leads.
+- **Sort arrows:** the headings show the same sort arrow as every Fury list.
+- **Needs LibFury 2026.12.11.01.**
+
+## 2026.12.10.01
+- **Fix: Armory style UI error when loading a build** ("Armory.lua:1055: function expected instead of nil", seen with the Imgakin Monkey pet). The cooldown check before using each saved collectible asked the game a question it doesn't have. It now uses the game's real cooldown check, so the build's pet, mount and other collectibles go back on without the error.
+
 ## 2026.12.09.03
 - **Who pulled:** names other players too. 2026.12.09.02 named you on your pulls but said "couldn't tell" when someone else pulled, because the game doesn't send other players' hits to addons. Now, like the original Who Pulled, it takes the first damage report a group member shares through LibGroupCombatStats (optional; if you have it, Who pulled also shares your own damage numbers through it). Your own hits only count in the first moment of the fight, so your taunt on someone else's pull doesn't take the credit.
 

@@ -6,7 +6,7 @@
 -- breakdowns shown when hovering over list entries.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

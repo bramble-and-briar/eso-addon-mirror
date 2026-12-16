@@ -2,7 +2,8 @@ BSCASynergy = BSCASynergy or {}
 local BSCAS = BSCASynergy
 -- AddonInfo
 BSCAS.Author = "@BloodStainChild666"
-BSCAS.VersionDisplay = "2.3.8"
+BSCAS.VersionDisplay = "2.3.13"
+BSCAS.MAX_BOSSES = 7
 
 BSCAS.color_red		= "|cFF0000"
 BSCAS.color_green	= "|c47FF47"

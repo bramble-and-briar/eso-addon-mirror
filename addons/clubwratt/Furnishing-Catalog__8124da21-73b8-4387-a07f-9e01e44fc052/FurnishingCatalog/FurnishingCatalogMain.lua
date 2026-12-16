@@ -6,15 +6,7 @@ local function Status()
     local catalog = FC.state.savedVars.catalog
     FC.Chat(FC.Fmt("v%s debug=%s (%s)", FC.version, tostring(FC.IsDebug()), FC.LoggerStateLine()))
     FC.Chat(FC.Fmt("memory: %s", FC.MemText()))
-    if FC.Shopping then
-        local numItems = 0
-        local lists = FC.Shopping.Store().lists
-        for _, list in ipairs(lists) do
-            numItems = numItems + #list.items
-        end
-        FC.Chat(FC.Fmt("shopping lists: %d, holding %d furnishing(s)", #lists, numItems))
-    end
-    FC.Chat(FC.Fmt("guild trader: %s", FC.Trader and FC.Trader.StateText() or "module missing"))
+    FC.Chat(FC.Fmt("shopping lists: %s", FC.Shopping and FC.Shopping.StateText() or "module missing"))
     FC.Chat(FC.Fmt("housing editor: %s", FC.Editor and FC.Editor.StateText() or "module missing"))
     FC.Chat(FC.Fmt("settings: %s", FC.Settings and FC.Settings.StateText() or "module missing"))
     if FC.Plans then
@@ -123,7 +115,7 @@ local function Initialize()
     else
         table.insert(d.initErrors, "savedVars: " .. tostring(savedVars))
     end
-    for _, moduleName in ipairs({ "Seed", "ScanUtils", "Scan", "BrowseUtils", "ShoppingUtils", "PlanUtils", "EditorUtils", "Search", "Shopping", "Plans", "ItemActions", "Trader", "Editor", "Browse", "Settings" }) do
+    for _, moduleName in ipairs({ "Seed", "ScanUtils", "Scan", "BrowseUtils", "ShoppingUtils", "PlanUtils", "EditorUtils", "Search", "Shopping", "Plans", "ItemActions", "Editor", "Browse", "Settings" }) do
         if not FC[moduleName] then
             table.insert(d.initErrors, "module missing: " .. moduleName)
         end
@@ -133,8 +125,8 @@ local function Initialize()
     -- whatever else the client does before it reports the add-on loaded.
     FC.Log("loaded v%s (%d init errors); add-on pool at this add-on's first line %s MB, after its last line %s MB; now: %s", FC.version, #d.initErrors,
         d.poolAtFileStart and string.format("%.2f", d.poolAtFileStart) or "?", d.poolAtFileEnd and string.format("%.2f", d.poolAtFileEnd) or "?", FC.MemText())
-    if FC.Trader then
-        FC.SafeCall("TraderInitialize", FC.Trader.Initialize)
+    if FC.Shopping then
+        FC.SafeCall("ShoppingInitialize", FC.Shopping.Initialize)
     end
     if FC.Editor then
         FC.SafeCall("EditorInitialize", FC.Editor.Initialize)

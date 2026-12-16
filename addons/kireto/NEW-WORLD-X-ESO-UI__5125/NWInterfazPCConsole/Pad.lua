@@ -1146,7 +1146,7 @@ end
 
 function PAD.SetFocus(it, silent)
     PAD.cur = it
-    PAD.want = it and { ct = it.ct.id, ident = Ident(it.d), index = it.index } or nil
+    PAD.want = it and { ct = it.ct.id, ident = Ident(it.d), index = it.index, x = it.x or it.sx, y = it.y or it.sy } or nil
     if not it then
         PAD.ClearTooltip()
         PAD.UpdateMarker()
@@ -1389,6 +1389,36 @@ function PAD.JumpSection(dir)
     PAD.SetFocus(firstOf[keys[n]])
 end
 
+-- La casilla más cercana a donde estaba el marco (el objeto ya no está: un
+-- cofre abierto, una pila gastada...). Primero la misma fila, luego al lado.
+local function Nearest(items, want)
+    if not (want and want.x and want.y) then return items[zo_clamp(want and want.index or 1, 1, #items)] end
+    local best, bestD
+    for _, it in ipairs(items) do
+        local dx, dy = (it.x or it.sx) - want.x, (it.y or it.sy) - want.y
+        local d = dx * dx + dy * dy * 4
+        if not bestD or d < bestD then best, bestD = it, d end
+    end
+    return best
+end
+
+-- Vuelve al objeto guardado en "want" dentro de su contenedor; si ya no
+-- está, a la casilla de al lado
+local function FocusWanted(want)
+    if not want then return false end
+    for _, ct in ipairs(Containers()) do
+        if ct.id == want.ct then
+            local items = Items(ct)
+            for _, it in ipairs(items) do
+                if Ident(it.d) == want.ident then PAD.SetFocus(it, true) return true end
+            end
+            if #items > 0 then PAD.SetFocus(Nearest(items, want), true) return true end
+        end
+    end
+    return false
+end
+PAD.FocusWanted = FocusWanted
+
 -- Tras refrescar un panel, el marco vuelve al mismo objeto (o al más cercano)
 function PAD.OnPanelRefreshed(panel)
     if not PAD.active then return end
@@ -1405,7 +1435,7 @@ function PAD.OnPanelRefreshed(panel)
         if Ident(it.d) == want.ident then PAD.SetFocus(it, true) return end
     end
     if #items > 0 then
-        PAD.SetFocus(items[zo_clamp(want.index or 1, 1, #items)], true)
+        PAD.SetFocus(Nearest(items, want), true)
     else
         PAD.FocusFirst()
     end
@@ -1545,10 +1575,30 @@ PAD.keys = {
         callback = function() PAD.Primary() end,
     },
     {
-        name = function() return (PAD.previewing or IsCurrentlyPreviewing()) and T("pad_endpreview") or T("pad_preview") end,
+        -- X: en el título de una sección con un banco abierto, enviarla toda;
+        -- en un objeto, vista previa
+        name = function()
+            local d = CurData()
+            if d and d.kind == "section" and d.panel and d.panel:SendTarget() then
+                return d.panel:SendTip(d.secKey)
+            end
+            return (PAD.previewing or IsCurrentlyPreviewing()) and T("pad_endpreview") or T("pad_preview")
+        end,
         keybind = "UI_SHORTCUT_SECONDARY",
-        visible = function() return PAD.previewing or IsCurrentlyPreviewing() or CanPreview(CurData()) end,
-        callback = function() PAD.TogglePreview() end,
+        visible = function()
+            local d = CurData()
+            if d and d.kind == "section" then return d.panel ~= nil and d.panel:SendTarget() ~= nil end
+            return PAD.previewing or IsCurrentlyPreviewing() or CanPreview(d)
+        end,
+        callback = function()
+            local d = CurData()
+            if d and d.kind == "section" and d.panel and d.panel:SendTarget() then
+                PlaySound(SOUNDS.DEFAULT_CLICK)
+                d.panel:SendSection(d.secKey)
+                return
+            end
+            PAD.TogglePreview()
+        end,
     },
     {
         name = function() return T("pad_actions") end,
@@ -1581,6 +1631,22 @@ PAD.keysRight = {
         keybind = "UI_SHORTCUT_LEFT_SHOULDER",
         visible = SectionsVisible,
         callback = function() PAD.JumpSection(-1) end,
+    },
+    {
+        -- ver un solo tipo: cada pulsación pasa al siguiente (Todo, Armas...)
+        name = function()
+            local p = PAD.cur and PAD.cur.ct.panel
+            return T("pad_filter", T("filter_" .. ((p and p.filter) or "all")))
+        end,
+        keybind = "UI_SHORTCUT_QUATERNARY",
+        visible = function()
+            local p = PAD.cur and PAD.cur.ct.panel
+            return p ~= nil and p.filterBtn ~= nil and not p.filterBtn:IsHidden()
+        end,
+        callback = function()
+            local p = PAD.cur and PAD.cur.ct.panel
+            if p and p.CycleFilter then p:CycleFilter(1) end
+        end,
     },
     {
         name = function() return T("pad_sort", SortName()) end,
@@ -1747,6 +1813,7 @@ PAD.dpadKeys = {
 function PAD.Activate(mode)
     if PAD.active then return end
     PAD.active = true
+    PAD.mode = mode
     PAD.held = nil
     PAD.markerTlw:SetHidden(false)
     KEYBIND_STRIP:AddKeybindButtonGroup(PAD.keys)
@@ -1761,6 +1828,11 @@ function PAD.Activate(mode)
         local r = PAD.restore
         PAD.restore = nil
         if r and PAD.FocusItem(r.bagId, r.slotIndex) then return end
+        -- se volvió de otra ventana (abrir un cofre, cargar un arma con una
+        -- gema...): el marco sigue donde estaba, no salta al principio
+        local lf = PAD.lastFocus
+        PAD.lastFocus = nil
+        if lf and lf.mode == mode and GetFrameTimeMilliseconds() - lf.t < 60000 and FocusWanted(lf) then return end
         PAD.FocusFirst(first)
     end, 50)
 end
@@ -1770,6 +1842,10 @@ function PAD.Deactivate()
     if PAD.menuOpen then PAD.CloseMenu(false) end
     if PAD.wheelOpen then PAD.CloseWheel(false) end
     if PAD.editing then PAD.editing:LoseFocus() end
+    -- dónde estaba el marco, para volver ahí al regresar
+    local w = PAD.want
+    PAD.lastFocus = w and { ct = w.ct, ident = w.ident, index = w.index, x = w.x, y = w.y,
+        mode = PAD.mode, t = GetFrameTimeMilliseconds() } or nil
     PAD.active = false
     PAD.held = nil
     KEYBIND_STRIP:RemoveKeybindButtonGroup(PAD.keys)

@@ -14,6 +14,8 @@ local LUIE = LUIE
 local ChatAnnouncements = LUIE.ChatAnnouncements
 
 local LOOT_TOTAL_STRING_ID = LUIE_STRING_CA_LOOT_MESSAGE_TOTAL
+local GetString = GetString
+local pairs = pairs
 local lootMessageTotalText = GetString(LOOT_TOTAL_STRING_ID)
 
 --- @type table<string, integer|string>
@@ -32,6 +34,7 @@ ChatAnnouncements.CurrencyMessageFormatStringIds =
     CurrencyMessageTotalTomePointCaches = LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALTOMEPOINTCACHES,
     CurrencyMessageTotalTomeTokens = LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALTOMETOKENS,
     CurrencyMessageTotalTomeChallengeRerolls = LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALTOMECHALLENGEREROLLS,
+    CurrencyMessageTotalImperialFragments = LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALIMPERIALFRAGMENTS,
     CurrencyMessageTotalOutfitToken = LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALOUTFITTOKENS,
     CurrencyMessageTotalUndaunted = LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALUNDAUNTED,
     CurrencyMessageTotalUndauntedCrests = LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALUNDAUNTEDCRESTS,
@@ -55,6 +58,7 @@ ChatAnnouncements.CurrencyDisplayNameStringIds =
     CurrencyTomePointCachesName = LUIE_STRING_CA_CURRENCY_TOME_POINT_CACHES,
     CurrencyTomeTokensName = LUIE_STRING_CA_CURRENCY_TOME_TOKENS,
     CurrencyTomeChallengeRerollsName = LUIE_STRING_CA_CURRENCY_TOME_CHALLENGE_REROLLS,
+    CurrencyImperialFragmentsName = LUIE_STRING_CA_CURRENCY_IMPERIAL_FRAGMENTS,
     CurrencyOutfitTokenName = LUIE_STRING_CA_CURRENCY_OUTFIT_TOKENS,
     CurrencyUndauntedName = LUIE_STRING_CA_CURRENCY_UNDAUNTED,
     CurrencyUndauntedCrestsName = LUIE_STRING_CA_CURRENCY_UNDAUNTED_CRESTS,
@@ -141,7 +145,7 @@ local function isDefaultStoredFormat(stored, stringId)
     if stored == nil or stored == "" then
         return true
     end
-    local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+    local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
     if canonicalEnglish and stored == canonicalEnglish then
         return true
     end
@@ -163,7 +167,7 @@ local function applyCanonicalDefaultToSectionField(sectionDefaults, fieldKey, st
     if not sectionDefaults then
         return
     end
-    local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+    local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
     if canonicalEnglish ~= nil then
         sectionDefaults[fieldKey] = canonicalEnglish
     end
@@ -192,7 +196,7 @@ local function normalizeSectionFormatField(svSection, fieldKey, stringId, legacy
         return
     end
     local stored = svSection[fieldKey]
-    local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+    local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
     if  canonicalEnglish ~= nil
     and isDefaultStoredModuleFormat(stored, stringId, legacySiStringId)
     and stored ~= canonicalEnglish then
@@ -220,7 +224,7 @@ function ChatAnnouncements.RefreshMessageFormatDefaultsTable()
     local contextIds = ChatAnnouncements.ContextMessageDefaultStringIds
     if contextIds and defaults.ContextMessages then
         for key, stringId in pairs(contextIds) do
-            local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+            local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
             if canonicalEnglish then
                 defaults.ContextMessages[key] = canonicalEnglish
             end
@@ -230,7 +234,7 @@ function ChatAnnouncements.RefreshMessageFormatDefaultsTable()
     local currencyIds = ChatAnnouncements.CurrencyMessageFormatStringIds
     if currencyIds and defaults.Currency then
         for key, stringId in pairs(currencyIds) do
-            local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+            local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
             if canonicalEnglish then
                 defaults.Currency[key] = canonicalEnglish
             end
@@ -240,7 +244,7 @@ function ChatAnnouncements.RefreshMessageFormatDefaultsTable()
     local currencyNameIds = ChatAnnouncements.CurrencyDisplayNameStringIds
     if currencyNameIds and defaults.Currency then
         for key, stringId in pairs(currencyNameIds) do
-            local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+            local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
             if canonicalEnglish then
                 defaults.Currency[key] = canonicalEnglish
             end
@@ -248,7 +252,7 @@ function ChatAnnouncements.RefreshMessageFormatDefaultsTable()
     end
 
     if defaults.Inventory then
-        local canonicalLootTotal = LUIE_GetRegisteredDefaultString(LOOT_TOTAL_STRING_ID)
+        local canonicalLootTotal = LUIE.GetRegisteredDefaultString(LOOT_TOTAL_STRING_ID)
         if canonicalLootTotal then
             defaults.Inventory.LootTotalString = canonicalLootTotal
         end
@@ -276,7 +280,7 @@ function ChatAnnouncements.NormalizeStoredMessageFormats()
     if contextIds and sv.ContextMessages then
         for key, stringId in pairs(contextIds) do
             local stored = sv.ContextMessages[key]
-            local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+            local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
             if canonicalEnglish and isDefaultStoredFormat(stored, stringId) and stored ~= canonicalEnglish then
                 sv.ContextMessages[key] = canonicalEnglish
             elseif canonicalEnglish and isLegacyContextFormat(stored, stringId) then
@@ -289,7 +293,7 @@ function ChatAnnouncements.NormalizeStoredMessageFormats()
     if currencyIds and sv.Currency then
         for key, stringId in pairs(currencyIds) do
             local stored = sv.Currency[key]
-            local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+            local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
             if canonicalEnglish and isDefaultStoredFormat(stored, stringId) and stored ~= canonicalEnglish then
                 sv.Currency[key] = canonicalEnglish
             end
@@ -300,7 +304,7 @@ function ChatAnnouncements.NormalizeStoredMessageFormats()
     if currencyNameIds and sv.Currency then
         for key, stringId in pairs(currencyNameIds) do
             local stored = sv.Currency[key]
-            local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+            local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
             if canonicalEnglish and isDefaultStoredFormat(stored, stringId) and stored ~= canonicalEnglish then
                 sv.Currency[key] = canonicalEnglish
             end
@@ -309,7 +313,7 @@ function ChatAnnouncements.NormalizeStoredMessageFormats()
 
     if sv.Inventory then
         local stored = sv.Inventory.LootTotalString
-        local canonicalEnglish = LUIE_GetRegisteredDefaultString(LOOT_TOTAL_STRING_ID)
+        local canonicalEnglish = LUIE.GetRegisteredDefaultString(LOOT_TOTAL_STRING_ID)
         if canonicalEnglish and isDefaultStoredFormat(stored, LOOT_TOTAL_STRING_ID) and stored ~= canonicalEnglish then
             sv.Inventory.LootTotalString = canonicalEnglish
         end
@@ -424,7 +428,7 @@ function ChatAnnouncements.ContextMessageMatches(logPrefix, contextMessageKey)
     local stringId = ChatAnnouncements.ContextMessageDefaultStringIds
         and ChatAnnouncements.ContextMessageDefaultStringIds[contextMessageKey]
     if stringId then
-        local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+        local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
         if canonicalEnglish and logPrefix == canonicalEnglish then
             return true
         end
@@ -514,4 +518,4 @@ function ChatAnnouncements.FormatGuildBankContextMessage(template, formattedPrim
     return formattedPrimary or ""
 end
 
-ChatAnnouncements.RefreshMessageFormatDefaultsTable()
+-- Defaults refreshed from ChatAnnouncements.Initialize (not at file load).

@@ -187,12 +187,19 @@ local function ReadListings()
     CC:Changed("FurysInventoryLedger.listings")
 end
 
-EVENT_MANAGER:RegisterForEvent(FIL.name .. "Listings", EVENT_TRADING_HOUSE_RESPONSE_RECEIVED, function(_, responseType, result)
+local function OnStoreResponse(_, responseType, result)
     if result ~= TRADING_HOUSE_RESULT_SUCCESS then return end
     if responseType == TRADING_HOUSE_RESULT_LISTINGS_PENDING or responseType == TRADING_HOUSE_RESULT_POST_PENDING
         or responseType == TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING then
         ReadListings()
     end
+end
+
+-- Registered once this addon has loaded, not while the file is read.
+EVENT_MANAGER:RegisterForEvent(FIL.name .. "Listings", EVENT_ADD_ON_LOADED, function(_, addonName)
+    if addonName ~= FIL.name then return end
+    EVENT_MANAGER:UnregisterForEvent(FIL.name .. "Listings", EVENT_ADD_ON_LOADED)
+    EVENT_MANAGER:RegisterForEvent(FIL.name .. "Listings", EVENT_TRADING_HOUSE_RESPONSE_RECEIVED, OnStoreResponse)
 end)
 
 -- Listings ending within a day, listings that ran out in the last few days, and when the

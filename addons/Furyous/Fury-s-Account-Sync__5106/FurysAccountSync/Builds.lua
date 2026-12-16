@@ -64,7 +64,7 @@ end
 local function ReadCP()
     local stars = {}
     for slot = 1, CP_SLOTS do
-        stars[slot] = GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION) or 0
+        stars[slot] = GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION)
     end
     return stars
 end
@@ -179,6 +179,15 @@ local function FindItem(itemId)
         if GetItemId(BAG_BACKPACK, slot) == itemId then return slot end
     end
     return nil
+end
+
+-- The game's answer to a champion star change. Registered only while a build load waits for it.
+local function OnChampionResult(_, result)
+    EVENT_MANAGER:UnregisterForEvent(AS.name .. "Builds", EVENT_CHAMPION_PURCHASE_RESULT)
+    if result ~= CHAMPION_PURCHASE_SUCCESS then
+        AS.Msg("The game didn't take the champion stars (" .. GetString("SI_CHAMPIONPURCHASERESULT", result) ..
+            "). Changing stars has a short cooldown; try again in a moment.")
+    end
 end
 
 -- Runs a list of steps one after another with a short pause, then calls done.
@@ -313,7 +322,8 @@ function AS.LoadBuild(name)
                 for _, star in ipairs(stars) do
                     AddHotbarSlotToChampionPurchaseRequest(star[1], star[2])
                 end
-                AS.cpPending = true
+                -- Listen only while this one answer is due (registered here, not at file load).
+                EVENT_MANAGER:RegisterForEvent(AS.name .. "Builds", EVENT_CHAMPION_PURCHASE_RESULT, OnChampionResult)
                 SendChampionPurchaseRequest()
             end
         end
@@ -339,14 +349,6 @@ function AS.LoadBuild(name)
     return true
 end
 
-EVENT_MANAGER:RegisterForEvent(AS.name .. "Builds", EVENT_CHAMPION_PURCHASE_RESULT, function(_, result)
-    if not AS.cpPending then return end
-    AS.cpPending = false
-    if result ~= CHAMPION_PURCHASE_SUCCESS then
-        AS.Msg("The game didn't take the champion stars (" .. GetString("SI_CHAMPIONPURCHASERESULT", result) ..
-            "). Changing stars has a short cooldown; try again in a moment.")
-    end
-end)
 
 ------------------------------------------------------------------------------
 -- A build as one line of text, to copy to another PC or hand to a friend

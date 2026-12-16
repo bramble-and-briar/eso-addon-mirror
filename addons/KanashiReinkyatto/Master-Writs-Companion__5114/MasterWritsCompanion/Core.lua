@@ -2,10 +2,11 @@
 MasterWritsCompanion = {
   name = "MasterWritsCompanion",
   -- Shown in both window titles; keep in step with Version in the manifest.
-  VERSION = "0.5.1b",
+  VERSION = "0.5.2b",
   -- Dev build: keeps the log. The release zip is built with this set to false.
   DEV = false,
-  -- Free bag slots left when withdrawing (crafting and opening may fill the bag).
+  -- Free bag slots kept for rewards: left when withdrawing, and needed to start writ quests or hand writs in
+  -- (Autodelivery). One rule for every kind of writ.
   BAG_RESERVE = 4,
   COLOR = { RED = "FF5555", GREEN = "55FF55", GREY = "999999", YELLOW = "FFDD44", BLUE = "5AAEFF", ORANGE = "F0B44C", PURPLE = "B48CFF" },
 }
@@ -237,10 +238,13 @@ local function OnAddOnLoaded(_, addonName)
     MasterWritsCompanion.sv.log = nil
   end
   MasterWritsCompanion.Session.Init()
+  MasterWritsCompanion.XpBonus.Init()
+  MasterWritsCompanion.Rewards.Init()
   MasterWritsCompanion.Journal.Compact()
   MasterWritsCompanion.Marks.Init()
   MasterWritsCompanion.Bank.Init()
   MasterWritsCompanion.UI.Init()
+  MasterWritsCompanion.XpWindow.Init()
   MasterWritsCompanion.KeyWindow.Init()
   MasterWritsCompanion.TurnIn.Init()
   -- Old data no longer used.

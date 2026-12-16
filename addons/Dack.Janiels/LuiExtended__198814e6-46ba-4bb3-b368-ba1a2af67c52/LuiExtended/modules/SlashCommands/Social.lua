@@ -10,6 +10,11 @@ local SlashCommands = LUIE.SlashCommands
 
 local ChatOutput = LUIE.ChatOutput
 local zo_strformat = zo_strformat
+local GetString = GetString
+local PlaySound = PlaySound
+local zo_strlower = zo_strlower
+local UI_ALERT_CATEGORY_ERROR = UI_ALERT_CATEGORY_ERROR
+local SOUNDS = SOUNDS
 
 -- Slash Command to add someone to the friendslist
 function SlashCommands.SlashFriend(option)
@@ -55,8 +60,7 @@ function SlashCommands.SlashRemoveFriend(option)
         local displayName = GetFriendInfo(i)
         local _, characterName = GetFriendCharacterInfo(i)
         local compareDisplay = zo_strlower(displayName)
-        local compareCharacter = zo_strlower(characterName)
-        compareCharacter = StringOnlyGSUB(compareCharacter, "%^%a+", "")
+        local compareCharacter = zo_strlower(zo_strformat(SI_UNIT_NAME, characterName))
         g_friendIndex[i] =
         {
             displayName = displayName,

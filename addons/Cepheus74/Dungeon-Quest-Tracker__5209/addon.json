@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Cepheus74/Dungeon-Quest-Tracker__5209",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Cepheus74",
+  "canonical_id": "esoui:5209",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5209",
+  "deleted": false,
+  "directories": [
+    "DungeonQuestTracker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5209/",
+  "fingerprint": "1b5bc6014ee6bb6d5aa696b2ddf0bad42242428bff80b154a9521529ad343521",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5209",
+  "source_url": "https://www.esoui.com/downloads/info5209-DungeonQuestTracker.html",
+  "stats": {
+    "downloads": 36,
+    "favorites": 0,
+    "monthly_downloads": 33
+  },
+  "title": "Dungeon Quest Tracker",
+  "updated_at": 1797011720000,
+  "version": "0.51.02"
+}

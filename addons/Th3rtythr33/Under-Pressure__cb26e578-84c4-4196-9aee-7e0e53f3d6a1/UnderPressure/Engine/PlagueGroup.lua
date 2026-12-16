@@ -8,8 +8,9 @@
 -- CARRYING IT when it is removed early. Your own plague is PlagueTracker's
 -- business; this module answers the other question, "who in my group should I
 -- be standing clear of?", and says so when the answer changes: on screen
--- ("<name> tested positive for the plague!", a centre-screen announcement,
--- sv.plague_group_screen) and/or in chat (sv.plague_group_alert).
+-- ("<name> has the plague! <N>s left!", a centre-screen announcement,
+-- sv.plague_group_screen; wording changed in 0.5.15) and/or in chat
+-- (sv.plague_group_alert; the same sentence and nothing more since 0.6.0).
 --
 -- HOW THE DATA ARRIVES. EVENT_EFFECT_CHANGED fires for every unit tag the
 -- client holds for a unit, and group members hold "group1".."group12" (ZOS:
@@ -166,6 +167,15 @@ local function secs(ms)
     return ("%.0f"):format(ms / 1000)
 end
 
+-- The alert line (0.5.15, Matt's wording): "<name> has the plague! <N>s left!".
+-- The time is left off when the effect carried no end time.
+local function alertText(name, leftMs)
+    if type(leftMs) == "number" and leftMs > 0 then
+        return ("%s has the plague! %ss left!"):format(name, secs(leftMs))
+    end
+    return ("%s has the plague!"):format(name)
+end
+
 local function recount()
     local n = 0
     for _ in pairs(carriers) do n = n + 1 end
@@ -202,7 +212,7 @@ function UP.PlagueGroup.OnEffect(changeType, unitTag, unitName, abilityId, effec
         carriers[unitTag] = nil
         local remaining = (known.endMs and known.endMs > 0) and (known.endMs - nowMs) or 0
         if remaining > EARLY_FADE_MS then
-            say(("%s's plague was removed early with %ss left: it exploded on everyone within 8 m of them."):format(
+            say(("%s's plague was removed with %ss left: it exploded on everyone within 8 m of them."):format(
                 known.name, secs(remaining)))
         else
             say(("%s's plague has run out."):format(known.name))
@@ -223,9 +233,9 @@ function UP.PlagueGroup.OnEffect(changeType, unitTag, unitName, abilityId, effec
         gainedMs = nowMs,
     }
     local left = carriers[unitTag].endMs > 0 and (carriers[unitTag].endMs - nowMs) or 0
-    announce(("%s tested positive for the plague!"):format(name))
-    say(("%s tested positive for the plague! Stay 8 m clear of them%s."):format(
-        name, left > 0 and (" for the next %ss"):format(secs(left)) or ""))
+    local text = alertText(name, left)
+    announce(text)
+    say(text)   -- 0.6.0: the chat line is the alert sentence and nothing else
 end
 
 -- Re-read every groupmate's buff list. Used when detection is switched on,
@@ -312,7 +322,7 @@ function UP.PlagueGroup.Channel() return channel end
 function UP.PlagueGroup.SetChannel(mode) channel = mode or "off" end
 
 -- Test hook: the exact on-screen text, so the harness and the docs agree.
-function UP.PlagueGroup.ScreenText(name) return ("%s tested positive for the plague!"):format(name) end
+function UP.PlagueGroup.ScreenText(name, leftMs) return alertText(name, leftMs) end
 
 function UP.PlagueGroup.Init()
     carriers = {}

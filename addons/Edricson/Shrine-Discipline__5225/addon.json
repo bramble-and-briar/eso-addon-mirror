@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Edricson/Shrine-Discipline__5225",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Edricson",
+  "canonical_id": "esoui:5225",
+  "category_id": "114",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5225",
+  "deleted": false,
+  "directories": [
+    "ShrineDiscipline"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5225/",
+  "fingerprint": "0d6680620b8a869fe41c774e43019da456f3d06776a67685cc8960eedaf2ed92",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5225",
+  "source_url": "https://www.esoui.com/downloads/info5225-ShrineDiscipline.html",
+  "stats": {
+    "downloads": 10,
+    "favorites": 0,
+    "monthly_downloads": 8
+  },
+  "title": "Shrine Discipline",
+  "updated_at": 1797181242000,
+  "version": "1.5.0"
+}

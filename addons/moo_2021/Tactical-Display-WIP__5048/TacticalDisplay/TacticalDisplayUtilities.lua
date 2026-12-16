@@ -6,6 +6,10 @@ local _Utilities = TacticalDisplay.Utilities
 -- Basics
 -------------------------------------------------------------------------------
 
+function _Utilities.IsTableEmpty(tbl)
+    return next(tbl) == nil
+end
+
 function _Utilities.ClearTable(tbl)
     for key in pairs(tbl) do
         tbl[key] = nil
@@ -58,7 +62,7 @@ function _Utilities.InvokeCallbackList(callbackList, ...)
 end
 
 -------------------------------------------------------------------------------
--- ESO
+-- ESO UI
 -------------------------------------------------------------------------------
 
 local _abilityIconCache = {}
@@ -80,10 +84,64 @@ end
 -- Logging
 -------------------------------------------------------------------------------
 
+local ON_PLAYER_ACTIVATED_NAME = "TacticalDisplay_Utilities_OnPlayerActivated"
+
+local _isActivated = false
+local _startupLogs = {}
+
+local function Log(msg)
+    if _isActivated then
+        d(msg)
+    else
+        _startupLogs[#_startupLogs + 1] = msg
+    end
+end
+
+local function OnPlayerActivated(eventCode)
+    EVENT_MANAGER:UnregisterForEvent(ON_PLAYER_ACTIVATED_NAME, EVENT_PLAYER_ACTIVATED)
+    _isActivated = true
+
+    for i = 1, #_startupLogs do
+        d(_startupLogs[i])
+    end
+    _startupLogs = {}
+end
+
 function _Utilities.LogDebug(message)
-    d("[TacticalDisplay] |cCCCCCC" .. string.format(" %d: ", GetGameTimeMilliseconds()) .. message .. "|r")
+    Log("[TacticalDisplay] |cCCCCCC" .. string.format(" %d: ", GetGameTimeMilliseconds()) .. message .. "|r")
+end
+
+function _Utilities.LogInfo(message)
+    Log("[TacticalDisplay] |cFFFFCC" .. string.format(" %d: ", GetGameTimeMilliseconds()) .. message .. "|r")
 end
 
 function _Utilities.LogError(message)
-    d("[TacticalDisplay] |cFF3030" .. string.format(" %d: ", GetGameTimeMilliseconds()) .. message .. "|r")
+    Log("[TacticalDisplay] |cFF3030" .. string.format(" %d: ", GetGameTimeMilliseconds()) .. message .. "|r")
+end
+
+-------------------------------------------------------------------------------
+-- Window
+-------------------------------------------------------------------------------
+
+function _Utilities.SlideWindowAverage(sample, window, cap)
+    while #window >= cap do
+        table.remove(window, #window)
+    end
+
+    table.insert(window, 1, sample)
+
+    local total = 0
+    for _, v in ipairs(window) do
+        total = total + v
+    end
+
+    return math.floor(total / #window + 0.5)
+end
+
+-------------------------------------------------------------------------------
+-- Init
+-------------------------------------------------------------------------------
+
+function _Utilities.Initialize(savedVars, debug)
+    EVENT_MANAGER:RegisterForEvent(ON_PLAYER_ACTIVATED_NAME, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
 end

@@ -22,7 +22,7 @@
     "LibFury"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5161/",
-  "fingerprint": "599e65a7a683eef5619856ddd7650dc274c4a3deb405c84e9df78cc6a27b1fd2",
+  "fingerprint": "cd56c5525a7f78d9040ae11acff71138dedad9ff1cd750a8a94da08aa8e134df",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "5161",
   "source_url": "https://www.esoui.com/downloads/info5161-LibFury.html",
   "stats": {
-    "downloads": 158,
+    "downloads": 536,
     "favorites": 2,
-    "monthly_downloads": 122
+    "monthly_downloads": 488
   },
   "title": "LibFury",
-  "updated_at": 1796799705000,
-  "version": "2026.12.09.01"
+  "updated_at": 1797381659000,
+  "version": "2026.12.15.02"
 }

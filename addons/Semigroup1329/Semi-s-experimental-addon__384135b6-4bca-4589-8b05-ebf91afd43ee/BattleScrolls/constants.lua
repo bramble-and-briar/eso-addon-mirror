@@ -11,7 +11,7 @@
 --   - Zone IDs (special handling zones)
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

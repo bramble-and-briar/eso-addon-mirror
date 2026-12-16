@@ -6,7 +6,7 @@
 -- three-column overview panel from the same data.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

@@ -267,17 +267,17 @@ function MI:SubmenuOption()
     return {
         type    = "submenu",
         name    = "Missing Items",
-        tooltip = "Marks items you don't have yet with a red icon:\n" .. AllinOne:Bullets({ "In chat", "In your lists" }),
+        tooltip = "Puts a red " .. Icon(GEAR_ICON) .. " icon on items you don't have yet, in chat and in your bags, bank and stores.",
         options = {
             {
                 type    = "toggle",
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = DEFAULTS.miEnabled,
-                tooltip = AllinOne:Bullets({
-                    "Turns the game's missing-item icons red",
+                tooltip = "Makes items you're missing easy to spot:\n" .. AllinOne:Bullets({
+                    "Turns the game's missing-item icons red, so they stand out",
                     "Adds a red icon after item links in chat",
-                }),
+                }) .. "\n\n" .. AllinOne:DefaultTip("No"),
                 getFunc = function() return SV().miEnabled end,
                 setFunc = function(val) SV().miEnabled = val end,
             },
@@ -287,20 +287,10 @@ function MI:SubmenuOption()
                 choices  = self.typeChoices,
                 default  = DefaultValues(self.typeChoices),
                 disabled = IsOff,
-                tooltip  = "Which items count as missing:\n" .. AllinOne:Bullets({
-                            "Set Items: set pieces you haven't collected yet",
-                            "Learnable Items: recipes, motifs, style pages, runeboxes and anything else you haven't learned yet",
-                        }),
-                details  = function()
-                    local sv = SV()
-                    local shown = {}
-                    for i = 1, #MI.typeChoices do
-                        local key = MI.typeChoices[i].value
-                        if sv[key] then shown[#shown + 1] = Icon(TYPE_ICONS[key]) end
-                    end
-                    if #shown == 0 then return nil end
-                    return table.concat(shown, "  ")
-                end,
+                details  = "Which items count as missing:\n" .. AllinOne:Bullets({
+                            Icon(GEAR_ICON) .. " Set Items: set pieces not in your Set Collection yet",
+                            Icon(LEARN_ICON) .. " Learnable Items: recipes, motifs, style pages, runeboxes and anything else you haven't learned",
+                        }) .. "\n\n" .. AllinOne:DefaultTip("Both"),
                 getFunc  = function() return ChecklistValues(MI.typeChoices) end,
                 setFunc  = function(values) SaveChecklist(MI.typeChoices, values) end,
             },

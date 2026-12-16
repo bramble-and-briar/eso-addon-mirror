@@ -37,20 +37,27 @@ end
 -- template has a minimum width, so a 36-wide one really came out much wider and the buttons overlapped
 -- (Dec 6 2026: the Ink back arrow and the Overlay X stopped responding). These are exactly the size we ask for.
 local arrows = 0
+-- 1.2.3: the clickable part is now a plain control the full size of the box, with the < > X drawn by a label inside
+-- it. A label only picked up the mouse over its own little glyph, so you had to hit the character itself
+-- (user, Dec 12: "I have to click somewhere to the right").
 local function arrow(parent, text, w, x, y, fn)
     arrows = arrows + 1
-    local a = WINDOW_MANAGER:CreateControl("HousersEphemeraEdArrow" .. arrows, parent, CT_LABEL)
-    a:SetFont("ZoFontWinH3")
-    a:SetDimensions(w, 28)
-    a:SetAnchor(TOPLEFT, parent, TOPLEFT, x, y)
-    a:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    a:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    a:SetText(text)
-    a:SetColor(0.85, 0.75, 0.50, 1)
+    local a = WINDOW_MANAGER:CreateControl("HousersEphemeraEdArrow" .. arrows, parent, CT_CONTROL)
+    a:SetDimensions(w, 30)
+    a:SetAnchor(TOPLEFT, parent, TOPLEFT, x, y - 1)
     a:SetMouseEnabled(true)
     a:SetDrawLevel(10)
-    a:SetHandler("OnMouseEnter", function(self) self:SetColor(1, 1, 1, 1) end)
-    a:SetHandler("OnMouseExit", function(self) self:SetColor(0.85, 0.75, 0.50, 1) end)
+    local l = WINDOW_MANAGER:CreateControl("HousersEphemeraEdArrow" .. arrows .. "Text", a, CT_LABEL)
+    l:SetFont("ZoFontWinH3")
+    l:SetAnchorFill(a)
+    l:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    l:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    l:SetText(text)
+    l:SetColor(0.85, 0.75, 0.50, 1)
+    l:SetMouseEnabled(false)
+    l:SetDrawLevel(11)
+    a:SetHandler("OnMouseEnter", function() l:SetColor(1, 1, 1, 1) end)
+    a:SetHandler("OnMouseExit", function() l:SetColor(0.85, 0.75, 0.50, 1) end)
     a:SetHandler("OnMouseUp", function(self, b, upInside)
         if upInside and b == MOUSE_BUTTON_INDEX_LEFT then PlaySound(SOUNDS.DEFAULT_CLICK); fn() end
     end)
@@ -194,7 +201,7 @@ function E.Save()
     local old = HE.sv.mine[key][E.n]
     if old then HE.ForgetComposed(old) end
     HE.sv.mine[key][E.n] = copy(E.spec)
-    HE.sv.nextNumber = E.n
+    HE.SetNumberHere(E.n)
     E.dirty = false
     controls.save:SetText("Save")
     status("Saved paper " .. E.n .. ". Now aim at its book in the housing editor and press Mark.")
@@ -332,7 +339,7 @@ function E.Open(n)
     if not win then build() end
     -- reopening keeps unsaved work; a number (/ephemera write 3) or a different home starts fresh
     if tonumber(n) or not E.spec or E.house ~= HE.HouseKey() then
-        load(tonumber(n) or HE.sv.nextNumber or 1)
+        load(tonumber(n) or HE.NumberHere())
         E.house = HE.HouseKey()
     end
     refresh()

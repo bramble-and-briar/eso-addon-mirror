@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-field, inject-field -- Native controls and scene fragments expose additional runtime fields
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 ---@class InventoryPocWorkUI
 local ui = {}

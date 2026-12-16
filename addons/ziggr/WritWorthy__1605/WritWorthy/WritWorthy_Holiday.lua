@@ -179,9 +179,15 @@ function Parser:ParseItemLink(item_link)
   self.requested_item_type = GetItemLinkItemType(result_link)
   self.needed_count = needed_count
   self.mat_list = CreateMatList(self, zo_ceil(needed_count / result_per_craft))
-  self.backpack_count = GetItemLinkStacks(result_link)
-  self:SetOwnedCount(self.backpack_count)
+  -- Food and drink: only counted from the backpack when the user opts in.
+  self.result_is_consumable = (self.requested_item_type == ITEMTYPE_FOOD or self.requested_item_type == ITEMTYPE_DRINK)
+  self:SetOwnedCount(0)
   return self
+end
+
+-- Match a backpack result item for this holiday writ by item id.
+function Parser:DoesResultItemMatch(item_link)
+  return GetItemLinkItemId(item_link) == self.requested_item_id
 end
 
 -- owned_count is how many backpack result items count toward this writ.

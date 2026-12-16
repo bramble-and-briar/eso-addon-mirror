@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-field, inject-field -- Scene registries expose native runtime fields
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 ---Which service visits the helper automates, and how a guild-store visit is
 ---shown.

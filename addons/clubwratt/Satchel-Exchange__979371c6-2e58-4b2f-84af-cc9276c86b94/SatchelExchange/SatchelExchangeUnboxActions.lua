@@ -20,6 +20,16 @@
 -- jewelry writs stacked; every other id (the leads, the key, a kind the game
 -- adds later) answers to the "other" switch.
 --
+-- A plain container or an event box is opened by auto and manual only once
+-- the player has switched its own kind on (ListActions): the list starts
+-- empty, and a container left shut for want of a listing is announced, once
+-- per kind.
+--
+-- What no trigger opens is BagUtils.GetContainerKind's to say: a container
+-- the game types as anything but a plain container or an event box. Today
+-- that is the style page and the Explorer's Pack treasure map boxes, which
+-- their owners keep boxed and draw from one map at a time.
+--
 -- The vendor trigger's exemption from those filters belongs to the bought
 -- satchel, not to its slot: once the slot holds something else (the
 -- satchel's contents can land there), it is judged as an arrival.
@@ -88,8 +98,8 @@
 --
 -- A full backpack stops the run: the queue is cleared, the containers left
 -- stay boxed, and an alert says so. "Full" is read at two moments, each after
--- the Stack All above has had its chance (stacking off, nothing split or a
--- Stack All not carried out all mean no chance):
+-- the Stack All above has had its chance (nothing split or a Stack All not
+-- carried out both mean no chance):
 --
 --   before a send   the backpack has no free slot. Lazy Writ Crafter holds
 --                   its opener back on the same test. A geode is sent all
@@ -102,12 +112,9 @@
 --                   loot window is closed; the container keeps what is left.
 --
 -- A later arrival or Open Containers starts a new run, judged afresh.
---
--- Every stage logs a "+Nms" timestamp (ms since the run started) for field
--- diagnosis (visible when LibConsoleLogger is installed; logging is optional
--- and silently off without it).
 
 local BagUtils = SatchelExchange.BagUtils
+local ListActions = SatchelExchange.ListActions
 
 local SatchelExchangeUnboxActions = {}
 
@@ -132,15 +139,11 @@ local ITEM_BLOCK_GIVE_UP_MS = 30000
 -- How long after the last opening a run stays open before it stacks the bag
 -- and ends: a container's contents can reach the bag a moment after it vanishes
 local STACK_SETTLE_MS = 250
--- Block key of a UseItem call the game refused outright
-local BLOCK_KEY_REJECTED = -1
 
 local SOURCE_AUTO = "auto"
 local SOURCE_MANUAL = "manual"
 local SOURCE_VENDOR = "vendor"
 local SOURCE_RANK = { [SOURCE_AUTO] = 1, [SOURCE_MANUAL] = 2, [SOURCE_VENDOR] = 3 }
-
-local Log = SatchelExchange.Log
 
 -- One readiness snapshot reused by every attempt, so a long blocked wait
 -- allocates nothing.
@@ -155,12 +158,6 @@ end
 ---@return SatchelExchangeSavedVars
 local function GetSettings()
     return SatchelExchange.state.savedVars
-end
-
----@param now integer
----@return integer
-local function Elapsed(now)
-    return now - GetUnbox().startedAtMs
 end
 
 ---Make the next loop tick attempt a send (the wait that held it back is over)
@@ -198,15 +195,16 @@ local function IsLeftToWritCrafter(slotIndex)
     return writCrafter.boxNames[GetItemLinkName(GetItemLink(BAG_BACKPACK, slotIndex))] ~= nil
 end
 
----Whether the slot holds a container this source may open, judged on what the
----slot holds right now (it is asked again at the moment of every send).
+---The kind of container in the slot when every filter but the player's list
+---lets this source open it; nil when one of them says no. Judged on what the
+---slot holds right now.
 ---@param slotIndex integer
 ---@param source string "auto" | "manual" | "vendor"
----@return boolean
-local function IsEligible(slotIndex, source)
+---@return string|nil kind "container" | "unopened" | "geode"
+local function GetOpenableKind(slotIndex, source)
     local kind = BagUtils.GetContainerKind(slotIndex)
     if not kind then
-        return false
+        return nil
     end
 
     -- The list is empty nearly always; skip the id lookup (a string per call) then.
@@ -214,38 +212,79 @@ local function IsEligible(slotIndex, source)
     if next(skipped) then
         local uniqueId = BagUtils.GetSlotSignature(slotIndex)
         if uniqueId ~= "" and skipped[uniqueId] then
-            return false
+            return nil
         end
     end
 
     -- The satchel the player started a run on is opened whatever the filters say.
     if source == SOURCE_VENDOR then
-        return true
+        return kind
     end
 
     local settings = GetSettings()
     if IsItemPlayerLocked(BAG_BACKPACK, slotIndex) then
-        return false
+        return nil
     end
     if kind == "geode" and not settings.openGeodes then
-        return false
+        return nil
     end
     if kind == "unopened" and not settings[BagUtils.GetUnopenedSetting(slotIndex)] then
-        return false
+        return nil
     end
     if source == SOURCE_MANUAL then
-        return true
+        return kind
     end
 
     -- Opening on arrival is opt-in: anything but the two "on" modes is off.
     local mode = settings.autoOpenMode
     if mode ~= "all" and mode ~= "bound" then
-        return false
+        return nil
     end
     if mode == "bound" and not IsItemBound(BAG_BACKPACK, slotIndex) then
+        return nil
+    end
+    if IsLeftToWritCrafter(slotIndex) then
+        return nil
+    end
+    return kind
+end
+
+---Whether the player's list lets this source open the container in the slot.
+---The list governs the plain container and the event box; geodes and Unopened
+---items have their own switches, and the bought satchel is the player's choice
+---already.
+---@param slotIndex integer
+---@param kind string The slot's kind, from GetOpenableKind
+---@param source string
+---@return boolean
+local function IsOnList(slotIndex, kind, source)
+    if kind ~= "container" or source == SOURCE_VENDOR then
+        return true
+    end
+    return ListActions.IsListed(GetItemId(BAG_BACKPACK, slotIndex))
+end
+
+---Whether the slot holds a container this source may open, judged on what the
+---slot holds right now (it is asked again at the moment of every send).
+---@param slotIndex integer
+---@param source string "auto" | "manual" | "vendor"
+---@return boolean
+local function IsEligible(slotIndex, source)
+    local kind = GetOpenableKind(slotIndex, source)
+    return kind ~= nil and IsOnList(slotIndex, kind, source)
+end
+
+---Whether an item id is the satchel a vendor run bought and the vendor trigger
+---is about to open, which makes its arrival no business of the list's.
+---@param itemId integer
+---@return boolean
+local function IsBoughtSatchel(itemId)
+    local unbox = GetUnbox()
+    if not GetSettings().autoUnbox then
         return false
     end
-    return not IsLeftToWritCrafter(slotIndex)
+    return unbox.expectItemId == itemId
+        or (unbox.pendingItemLink ~= nil and GetItemLinkItemId(unbox.pendingItemLink) == itemId)
 end
 
 -- ---------------------------------------------------------------------------
@@ -318,16 +357,13 @@ end
 ---Leave one container alone until the next manual run. Without a unique id
 ---the skip list cannot hold it, so its slot leaves the queue instead.
 ---@param inFlight SatchelExchangeUnboxInFlight
----@param reason string
----@param now integer
-local function Skip(inFlight, reason, now)
+---@param reason string why, kept with the container on the skip list
+local function Skip(inFlight, reason)
     if inFlight.uniqueId ~= "" then
         GetUnbox().skipped[inFlight.uniqueId] = reason
     else
         RemoveFromQueue(inFlight.slotIndex)
     end
-    Log(string.format("Unbox +%dms: leaving the container in slot %d alone: %s",
-        Elapsed(now), inFlight.slotIndex, reason))
 end
 
 -- ---------------------------------------------------------------------------
@@ -338,13 +374,10 @@ local function StopLoop()
     EVENT_MANAGER:UnregisterForUpdate(LOOP_UPDATE_NAME)
 end
 
----@param now integer
-local function FinishRun(now)
+local function FinishRun()
     local unbox = GetUnbox()
     StopLoop()
     unbox.active = false
-    Log(string.format("Unbox +%dms: done, %d opened (%d blocked attempts), %d free slots",
-        Elapsed(now), unbox.openedCount, unbox.attemptCount, GetNumBagFreeSlots(BAG_BACKPACK)))
     -- lootWatchUntilMs deliberately survives: the loot window can open after
     -- the container disappears from the bag (which ends the run).
 end
@@ -360,26 +393,25 @@ local function TryUseItem(slotIndex)
 end
 
 ---Use the container at slotIndex if every gate passes. One send in flight
----only (see rule 2 in the header). A blocked attempt returns a key that
----changes only when the set of blocking gates does, so the loop can log gate
----transitions without spamming; the shared `readiness` holds the detail.
+---only (see rule 2 in the header). A blocked attempt says whether the game
+---rejected the use itself; the shared `readiness` holds which gates stood.
 ---@param slotIndex integer
 ---@param now integer
 ---@return boolean sent
----@return integer|nil blockKey
+---@return boolean rejected Every gate passed and the game still refused the use
 local function AttemptUse(slotIndex, now)
     local unbox = GetUnbox()
 
     BagUtils.GetUseReadiness(slotIndex, readiness)
     if not BagUtils.IsReadyToUse(readiness) then
-        return false, BagUtils.GetBlockKey(readiness)
+        return false, false
     end
 
     local uniqueId, stack = BagUtils.GetSlotSignature(slotIndex)
     local itemId = GetItemId(BAG_BACKPACK, slotIndex)
 
     if not TryUseItem(slotIndex) then
-        return false, BLOCK_KEY_REJECTED
+        return false, true
     end
 
     local sends = 1
@@ -401,8 +433,7 @@ local function AttemptUse(slotIndex, now)
     }
     unbox.lootWatchUntilMs = now + LOOT_WATCH_WINDOW_MS
     unbox.itemBlockSinceMs = 0
-    unbox.lastBlockKey = nil
-    return true, nil
+    return true, false
 end
 
 ---@return boolean
@@ -412,17 +443,15 @@ end
 
 ---Send a Stack All if it would merge something (see header).
 ---@param now integer
----@param reason string Why now, for the log
 ---@return boolean sent A Stack All is now in flight
-local function AttemptStack(now, reason)
+local function AttemptStack(now)
     local unbox = GetUnbox()
-    if not GetSettings().stackAfterOpening or unbox.stackGaveUp then
+    if unbox.stackGaveUp then
         return false
     end
     if not BagUtils.HasSplitStacks() then
         return false
     end
-    Log(string.format("Unbox +%dms: stacking the backpack (%s)", Elapsed(now), reason))
     StackBag(BAG_BACKPACK)
     unbox.stackSentAtMs = now
     return true
@@ -431,13 +460,10 @@ end
 ---The backpack has no room for what the run would open and nothing to merge:
 ---send a Stack All, or end the run with the queued containers left boxed.
 ---@param now integer
----@param reason string What showed the bag full, for the log
-local function StackOrStop(now, reason)
-    if AttemptStack(now, reason) then
+local function StackOrStop(now)
+    if AttemptStack(now) then
         return
     end
-    Log(string.format("Unbox +%dms: %s, nothing to stack: backpack full; stopping (%d free slots)",
-        Elapsed(now), reason, GetNumBagFreeSlots(BAG_BACKPACK)))
     ClearQueue()
     Alert("Backpack full: stopped opening containers")
 end
@@ -453,10 +479,6 @@ local function SettleStack(now)
             return false
         end
         unbox.stackGaveUp = true
-        Log(string.format("Unbox +%dms: stacks still split %dms after Stack All; no more stacking this run",
-            Elapsed(now), now - unbox.stackSentAtMs))
-    else
-        Log(string.format("Unbox +%dms: stacked (%dms after the send)", Elapsed(now), now - unbox.stackSentAtMs))
     end
     unbox.stackSentAtMs = 0
     ResetBackoff()
@@ -488,9 +510,9 @@ local function SettleInFlight(now)
         if inFlight.bagFull or IsBackpackFull() then
             -- Merging stacks may free the room the rest of the contents need:
             -- the container stays queued and is opened again once it lands.
-            StackOrStop(now, "contents left in the loot window")
+            StackOrStop(now)
         elseif not opened then
-            Skip(inFlight, "its contents could not all be taken", now)
+            Skip(inFlight, "its contents could not all be taken")
         end
         ResetBackoff()
         return true
@@ -500,7 +522,7 @@ local function SettleInFlight(now)
         -- No loot window and the container is as it was: the game refused
         -- the use for lack of room. It stays queued for after a Stack All.
         unbox.inFlight = nil
-        StackOrStop(now, "the game reported the backpack full")
+        StackOrStop(now)
         ResetBackoff()
         return true
     end
@@ -515,8 +537,6 @@ local function SettleInFlight(now)
             and GetItemId(BAG_BACKPACK, slotIndex) ~= inFlight.itemId then
             unbox.queuedSource[slotIndex] = SOURCE_AUTO
         end
-        Log(string.format("Unbox +%dms: opened slot %d (%dms after the send)",
-            Elapsed(now), slotIndex, now - inFlight.sentAtMs))
         ResetBackoff()
         return true
     end
@@ -532,12 +552,10 @@ local function SettleInFlight(now)
         -- Not a loot window, yet the HUD is gone: the use may have opened a
         -- window of its own (a reward choice). Sending again would only
         -- reopen it, so this one waits for the player.
-        Skip(inFlight, "another window came up after the UseItem", now)
+        Skip(inFlight, "another window came up after the UseItem")
     elseif inFlight.sends >= MAX_SENDS_PER_CONTAINER then
-        Skip(inFlight, string.format("no response to %d UseItem requests", inFlight.sends), now)
+        Skip(inFlight, "no response to its UseItem requests")
     else
-        Log(string.format("Unbox +%dms: no response %dms after UseItem; assuming it was dropped, retrying",
-            Elapsed(now), now - inFlight.sentAtMs))
         unbox.resendUniqueId = inFlight.uniqueId
         unbox.resendSends = inFlight.sends
     end
@@ -561,11 +579,9 @@ local function ResolveExpectedSatchel(now)
         -- Pressing Talk again is the player retrying it; forget an earlier give-up.
         local uniqueId = BagUtils.GetSlotSignature(slotIndex)
         unbox.skipped[uniqueId] = nil
-        Log(string.format("Unbox +%dms: satchel in bag (slot %d)", Elapsed(now), slotIndex))
         Enqueue(slotIndex, SOURCE_VENDOR, true)
     elseif now >= unbox.expectDeadlineMs then
         unbox.expectItemId = nil
-        Log(string.format("Unbox +%dms: gave up: the satchel never arrived in the backpack", Elapsed(now)))
     end
 end
 
@@ -579,7 +595,6 @@ local function StepAsideBlockedItem(slotIndex, now)
         unbox.itemBlockSinceMs = now
     end
     if now - unbox.itemBlockSinceMs >= ITEM_BLOCK_GIVE_UP_MS then
-        Log(string.format("Unbox +%dms: slot %d cannot be used; dropping it from the queue", Elapsed(now), slotIndex))
         RemoveFromQueue(slotIndex)
         return
     end
@@ -590,15 +605,12 @@ local function StepAsideBlockedItem(slotIndex, now)
     end
 end
 
----A send attempt was blocked: schedule the next one and log a changed reason.
+---A send attempt was blocked: schedule the next one.
 ---@param slotIndex integer
----@param blockKey integer
+---@param rejected boolean Every gate passed and the game still refused the use
 ---@param now integer
-local function OnAttemptBlocked(slotIndex, blockKey, now)
+local function OnAttemptBlocked(slotIndex, rejected, now)
     local unbox = GetUnbox()
-    unbox.attemptCount = unbox.attemptCount + 1
-
-    local rejected = blockKey == BLOCK_KEY_REJECTED
     if not rejected and BagUtils.IsBlockedByCooldownOnly(readiness) then
         -- The one gate with a known end: go the moment it lifts.
         unbox.nextAttemptAtMs = now + readiness.cooldownRemainMs
@@ -611,13 +623,6 @@ local function OnAttemptBlocked(slotIndex, blockKey, now)
         StepAsideBlockedItem(slotIndex, now)
     else
         unbox.itemBlockSinceMs = 0
-    end
-
-    if blockKey ~= unbox.lastBlockKey then
-        unbox.lastBlockKey = blockKey
-        Log(string.format("Unbox +%dms: blocked (slot %d, attempt %d, next try in %dms): %s",
-            Elapsed(now), slotIndex, unbox.attemptCount, unbox.nextAttemptAtMs - now,
-            rejected and "UseItem was rejected (in combat?)" or BagUtils.FormatUseReadiness(readiness)))
     end
 end
 
@@ -654,26 +659,24 @@ local function Loop()
             return
         end
         -- The run ends once this Stack All has landed (or there is none to send).
-        if unbox.openedCount > 0 and AttemptStack(now, "end of run") then
+        if unbox.openedCount > 0 and AttemptStack(now) then
             return
         end
-        FinishRun(now)
+        FinishRun()
         return
     end
 
     -- A full bag cannot take the container's contents; merging stacks may free the room.
     if IsBackpackFull() and BagUtils.ContentsNeedRoom(slotIndex) then
-        StackOrStop(now, "no free slot")
+        StackOrStop(now)
         return
     end
 
-    local sent, blockKey = AttemptUse(slotIndex, now)
+    local sent, rejected = AttemptUse(slotIndex, now)
     if sent then
-        Log(string.format("Unbox +%dms: UseItem sent (slot %d, %d blocked attempts)",
-            Elapsed(now), slotIndex, unbox.attemptCount))
         return
     end
-    OnAttemptBlocked(slotIndex, blockKey, now)
+    OnAttemptBlocked(slotIndex, rejected, now)
 end
 
 ---Start a run if none is going; a run lasts until the queue is empty.
@@ -684,17 +687,13 @@ local function StartLoop()
     end
 
     unbox.active = true
-    unbox.startedAtMs = GetGameTimeMilliseconds()
     unbox.openedCount = 0
     unbox.lastOpenedAtMs = 0
     unbox.stackSentAtMs = 0
     unbox.stackGaveUp = false
-    unbox.attemptCount = 0
     unbox.itemBlockSinceMs = 0
-    unbox.lastBlockKey = nil
     ResetBackoff()
 
-    Log("Unbox +0ms: run started")
     EVENT_MANAGER:RegisterForUpdate(LOOP_UPDATE_NAME, LOOP_INTERVAL_MS, Loop)
 end
 
@@ -708,10 +707,23 @@ local function OnSlotUpdated(_eventId, bagId, slotIndex, isNewItem)
         return
     end
     local settings = GetSettings()
-    if not settings.enabled or settings.autoOpenMode == "off" then
+    if not settings.enabled then
         return
     end
-    if not IsEligible(slotIndex, SOURCE_AUTO) then
+    -- The settings page offers every container that has been in the backpack.
+    ListActions.MeetSlot(slotIndex)
+    if settings.autoOpenMode == "off" then
+        return
+    end
+    local kind = GetOpenableKind(slotIndex, SOURCE_AUTO)
+    if not kind then
+        return
+    end
+    if not IsOnList(slotIndex, kind, SOURCE_AUTO) then
+        local itemId = GetItemId(BAG_BACKPACK, slotIndex)
+        if not IsBoughtSatchel(itemId) then
+            ListActions.AnnounceArrival(itemId, GetGameTimeMilliseconds())
+        end
         return
     end
     Enqueue(slotIndex, SOURCE_AUTO, false)
@@ -748,12 +760,12 @@ local function OnInteractionEnded()
     unbox.expectItemId = GetItemLinkItemId(pendingItemLink)
     unbox.expectDeadlineMs = now + settings.unboxTimeoutMs
     StartLoop()
-    Log(string.format("Unbox +%dms: waiting for the bought satchel (item %d, give up after %dms)",
-        Elapsed(now), unbox.expectItemId, settings.unboxTimeoutMs))
 end
 
----manual: open every container in the backpack. Clears the list of containers
----given up on, closes whatever menu is up, and reports the count on screen.
+---manual: open every container in the backpack that is on the player's list.
+---Clears the list of containers given up on, closes whatever menu is up, and
+---reports the count on screen, and once per kind what was left shut for want
+---of a listing.
 ---@return integer count Containers queued (a stack counts each one in it)
 function SatchelExchangeUnboxActions.UnboxAll()
     if not GetSettings().enabled then
@@ -764,22 +776,30 @@ function SatchelExchangeUnboxActions.UnboxAll()
     local unbox = GetUnbox()
     ZO_ClearTable(unbox.skipped)
 
+    ListActions.MeetBackpack()
+
     local count = 0
+    local leftShut = {}
     for slotIndex in ZO_IterateBagSlots(BAG_BACKPACK) do
-        if IsEligible(slotIndex, SOURCE_MANUAL) then
+        local kind = GetOpenableKind(slotIndex, SOURCE_MANUAL)
+        if kind and IsOnList(slotIndex, kind, SOURCE_MANUAL) then
             Enqueue(slotIndex, SOURCE_MANUAL, false)
             local _, stack = BagUtils.GetSlotSignature(slotIndex)
             count = count + stack
+        elseif kind then
+            leftShut[#leftShut + 1] = GetItemId(BAG_BACKPACK, slotIndex)
         end
     end
 
     if count == 0 then
-        Alert("No containers to open")
+        if not ListActions.AnnounceRun(leftShut) then
+            Alert("No containers to open")
+        end
         return 0
     end
 
     Alert(string.format("Opening %d container%s", count, count == 1 and "" or "s"))
-    Log(string.format("Unbox: manual run, %d to open", count))
+    ListActions.AnnounceRun(leftShut)
     SCENE_MANAGER:ShowBaseScene()
     StartLoop()
     ResetBackoff()
@@ -802,8 +822,6 @@ local function OnLootUpdated()
     if inFlight then
         inFlight.lootAllAtMs = now
     end
-    local lootTargetName = GetLootTargetInfo()
-    Log(string.format("Unbox: loot window '%s'; taking all", tostring(lootTargetName)))
     LootAll(false)
 end
 
@@ -816,8 +834,6 @@ local function OnInventoryFull()
         return
     end
     inFlight.bagFull = true
-    Log(string.format("Unbox +%dms: the game reported the backpack full (slot %d in flight, %d free slots)",
-        Elapsed(GetGameTimeMilliseconds()), inFlight.slotIndex, GetNumBagFreeSlots(BAG_BACKPACK)))
 end
 
 ---Loot could not be taken; only the inventory-full reasons concern the run (a

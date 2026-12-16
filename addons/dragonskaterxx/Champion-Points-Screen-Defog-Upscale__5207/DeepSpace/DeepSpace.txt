@@ -1,0 +1,8 @@
+## Title: Deep Space
+## Description: Removes the clouds from the Champion Points screen and uses a black starfield.
+## Author: You
+## Version: 1.5
+## AddOnVersion: 6
+## APIVersion: 101051 101052
+
+DeepSpace.lua

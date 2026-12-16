@@ -149,10 +149,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
     <title>Logs submitted</title>
     <style>
       :root {
-        --bg: #0f8a3a;
-        --fg: #f0fff4;
-        --card-bg: rgba(255, 255, 255, 0.14);
-        --card-border: rgba(255, 255, 255, 0.22);
+        --bg: #1e1f22;
+        --fg: #b8bac0;
+        --card-bg: rgba(255, 255, 255, 0.05);
+        --card-border: rgba(255, 255, 255, 0.09);
       }
 
       html,
@@ -162,7 +162,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
       }
 
       body {
-        background: radial-gradient(1200px 700px at 50% 35%, rgba(255, 255, 255, 0.18), transparent 55%),
+        background: radial-gradient(1200px 700px at 50% 35%, rgba(255, 255, 255, 0.03), transparent 55%),
           var(--bg);
         display: flex;
         align-items: center;
@@ -187,7 +187,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         height: 90px;
         margin: 0 auto 16px auto;
         border-radius: 999px;
-        border: 3px solid rgba(240, 255, 244, 0.85);
+        border: 3px solid rgba(184, 186, 192, 0.6);
         display: flex;
         align-items: center;
         justify-content: center;

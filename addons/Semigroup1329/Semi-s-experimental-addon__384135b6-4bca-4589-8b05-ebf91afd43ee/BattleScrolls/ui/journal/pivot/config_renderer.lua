@@ -3,7 +3,7 @@
 -- Renders the query configuration form as a parametric list
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

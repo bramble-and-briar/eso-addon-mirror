@@ -1,0 +1,17 @@
+## Title: |c33FF55Ground Heal Markers|r
+## Description: Draws a glowing outline on the floor where your ground heals and other helpful area abilities are placed. Learns the terrain so outlines lie on slopes.
+## Author: Ground Heal Markers
+## Version: 1.7.4
+## AddOnVersion: 174
+## APIVersion: 101050 101051
+## SavedVariables: GroundHealMarkers_SV
+## DependsOn: LibAddonMenu-2.0
+## OptionalDependsOn: LibGroupBroadcast>=95
+
+Abilities.lua
+Terrain.lua
+Mesh.lua
+Core.lua
+Share.lua
+DebugPanel.lua
+Settings.lua

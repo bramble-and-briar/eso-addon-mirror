@@ -16,10 +16,15 @@ local C = {
     CHARACTER_SCAN_UPDATE = "NGear_ItemLocator_CharacterScan",
     STORAGE_SCAN_UPDATE = "NGear_ItemLocator_StorageScan",
     COMPACTION_UPDATE = "NGear_ItemLocator_Compaction",
+    BROWSER_BUILD_UPDATE = "NGear_ItemLocator_BrowserBuild",
+    CATEGORY_BUILD_UPDATE = "NGear_ItemLocator_CategoryBuild",
     FLUSH_DELAY_MS = 250,
     RESCAN_DELAY_MS = 100,
     SCAN_BUDGET_MS = 2,
     SCAN_MAX_SLOTS_PER_FRAME = 8,
+    BROWSER_BUILD_BUDGET_MS = 2,
+    BROWSER_BUILD_MAX_ITEMS_PER_FRAME = 64,
+    CATEGORY_BUILD_MAX_ITEMS_PER_FRAME = 64,
     COMPACTION_MAX_STEPS_PER_FRAME = 128,
     -- PS5 can corrupt the add-on save with strings well below ESO's nominal limit.
     PAYLOAD_CHUNK_LENGTH = 240,
@@ -84,6 +89,7 @@ local codecIds = {}
 local codecFields = {}
 local decodeScratch = {}
 local identityParts = {}
+local categoryItemData = {}
 local ScheduleCompaction
 local CancelCompaction
 local CancelCharacterScan
@@ -92,6 +98,8 @@ local StartCharacterScan
 local StartStorageScan
 local characterScanJob
 local storageScanJob
+local browserBuildJob
+local categoryBuildJob
 
 local TRACKED_BAGS = {}
 local BANK_BAGS = {}
@@ -624,6 +632,7 @@ end
 ScheduleCompaction = function()
     if not catalogCompactionNeeded or catalogCompaction or not playerActive or not savedVariables.e
         or not catalogLookupReady or browserOpen or characterScanJob or storageScanJob
+        or browserBuildJob or categoryBuildJob
         or dirty.b or dirty.w or dirty.k or dirty.m or dirty.f or dirty.h then return end
     catalogCompaction = coroutine.create(PrepareCompaction)
     EVENT_MANAGER:RegisterForUpdate(C.COMPACTION_UPDATE, 0, OnCompactionUpdate)
@@ -631,7 +640,12 @@ end
 
 function ItemLocator.SetBrowserOpen(open)
     browserOpen = open
-    if open then CancelCompaction() else ScheduleCompaction() end
+    if open then
+        CancelCompaction()
+    else
+        ItemLocator.CancelBrowserSnapshotBuild()
+        ScheduleCompaction()
+    end
 end
 
 local function IsScanAccessible(job)
@@ -885,6 +899,7 @@ local function OnCharacterScanUpdate()
         CancelCharacterScan()
         return
     end
+    if browserBuildJob or categoryBuildJob then return end
     if not ProcessScanUpdate(job) then return end
 
     CancelCharacterScan()
@@ -897,6 +912,7 @@ local function OnStorageScanUpdate()
         CancelStorageScan()
         return
     end
+    if browserBuildJob or categoryBuildJob then return end
     if not ProcessScanUpdate(job) then return end
 
     CancelStorageScan()
@@ -1147,6 +1163,8 @@ local function ClearRuntime()
     CancelCharacterScan()
     CancelStorageScan()
     CancelCompaction()
+    ItemLocator.CancelBrowserSnapshotBuild()
+    ItemLocator.CancelCategoryListBuild()
     Clear(aggregates.b)
     Clear(aggregates.w)
     Clear(aggregates.k)
@@ -1193,18 +1211,16 @@ local function GetItemCategory(itemLink, categoryIdsByLabel)
     local itemType = 0
     local specializedItemType = 0
     if GetItemLinkItemType then itemType, specializedItemType = GetItemLinkItemType(itemLink) end
-    local itemData = {
-        itemType = itemType,
-        specializedItemType = specializedItemType,
-        equipType = SafeNumber(GetItemLinkEquipType, itemLink),
-        armorType = SafeNumber(GetItemLinkArmorType, itemLink),
-        weaponType = SafeNumber(GetItemLinkWeaponType, itemLink),
-        actorCategory = SafeNumber(GetItemLinkActorCategory, itemLink),
-        itemLink = itemLink,
-    }
+    categoryItemData.itemType = itemType
+    categoryItemData.specializedItemType = specializedItemType
+    categoryItemData.equipType = SafeNumber(GetItemLinkEquipType, itemLink)
+    categoryItemData.armorType = SafeNumber(GetItemLinkArmorType, itemLink)
+    categoryItemData.weaponType = SafeNumber(GetItemLinkWeaponType, itemLink)
+    categoryItemData.actorCategory = SafeNumber(GetItemLinkActorCategory, itemLink)
+    categoryItemData.itemLink = itemLink
     local category
     if ZO_InventoryUtils_Gamepad_GetBestItemCategoryDescription then
-        category = ZO_InventoryUtils_Gamepad_GetBestItemCategoryDescription(itemData)
+        category = ZO_InventoryUtils_Gamepad_GetBestItemCategoryDescription(categoryItemData)
     elseif GetString then
         category = GetString("SI_ITEMTYPE", itemType)
     else
@@ -1212,6 +1228,11 @@ local function GetItemCategory(itemLink, categoryIdsByLabel)
     end
     local categoryId = categoryIdsByLabel[category]
     return category, categoryId ~= nil and ("g" .. tostring(categoryId)) or ("i" .. tostring(itemType))
+end
+
+function ItemLocator.UnpackCatalogEntry(catalogId)
+    if not savedVariables or not savedVariables.c then return nil, nil end
+    return Codec.UnpackVariant(savedVariables.c[catalogId], codecFields)
 end
 
 local function CreateBrowserRecord(catalogId, categoryIdsByLabel)
@@ -1698,6 +1719,511 @@ function ItemLocator.BuildCategoryList(output)
         return NGear.Util.Lower(left.label) < NGear.Util.Lower(right.label)
     end)
     return output
+end
+
+local function CollectCanonicalLocations()
+    local locations = {}
+    if not savedVariables then return locations end
+    local characters = {}
+    for key, record in pairs(savedVariables.p) do
+        if type(record) == "table" then
+            characters[#characters + 1] = { k = key, r = record, n = GetCharacterName(record.n) }
+        end
+    end
+    table.sort(characters, function(left, right)
+        return NGear.Util.Lower(left.n) < NGear.Util.Lower(right.n)
+    end)
+    for index = 1, #characters do
+        local character = characters[index]
+        if #character.r.b > 0 then
+            locations[#locations + 1] = { source = character.r, kind = "b", name = character.n, payload = character.r.b }
+        end
+        if #character.r.w > 0 then
+            locations[#locations + 1] = { source = character.r, kind = "w", name = character.n, payload = character.r.w }
+        end
+    end
+    if #savedVariables.k.p > 0 then
+        locations[#locations + 1] = { source = savedVariables.k, kind = "k", name = "", payload = savedVariables.k.p }
+    end
+    if #savedVariables.m.p > 0 then
+        locations[#locations + 1] = { source = savedVariables.m, kind = "m", name = "", payload = savedVariables.m.p }
+    end
+    if #savedVariables.f.p > 0 then
+        locations[#locations + 1] = { source = savedVariables.f, kind = "f", name = "", payload = savedVariables.f.p }
+    end
+    local houseRecords = {}
+    for bagId, record in pairs(savedVariables.h) do
+        if type(record) == "table" and #record.p > 0 then
+            local numericBagId = Number(bagId)
+            if numericBagId > 0 then
+                houseRecords[#houseRecords + 1] = { b = numericBagId, r = record }
+            end
+        end
+    end
+    table.sort(houseRecords, function(left, right) return left.b < right.b end)
+    for index = 1, #houseRecords do
+        local house = houseRecords[index]
+        locations[#locations + 1] = {
+            source = house.r,
+            kind = "h" .. tostring(house.b),
+            name = GetHouseStorageName(house.b),
+            payload = house.r.p,
+        }
+    end
+    return locations
+end
+
+local function EnsureSnapshotCategory(snapshot, label, key, sampleId)
+    local catIdx = snapshot.catKeyToIndex[key]
+    if catIdx then return catIdx end
+    catIdx = #snapshot.catLabels + 1
+    snapshot.catLabels[catIdx] = label
+    snapshot.catKeys[catIdx] = key
+    snapshot.catLower[catIdx] = NGear.Util.Lower(label)
+    snapshot.catSampleId[catIdx] = sampleId
+    snapshot.catKeyToIndex[key] = catIdx
+    return catIdx
+end
+
+local function CreateEmptySnapshot(locations)
+    return {
+        count = 0,
+        ids = {},
+        idToIndex = {},
+        names = {},
+        needles = {},
+        catIndices = {},
+        qualities = {},
+        totals = {},
+        loc1 = {},
+        cnt1 = {},
+        extraHead = {},
+        extraLoc = {},
+        extraCnt = {},
+        extraNext = {},
+        locations = locations or {},
+        catLabels = {},
+        catKeys = {},
+        catLower = {},
+        catSampleId = {},
+        catKeyToIndex = {},
+        locationOrderDirty = false,
+    }
+end
+
+function ItemLocator.CancelBrowserSnapshotBuild()
+    CancelUpdate(C.BROWSER_BUILD_UPDATE)
+    browserBuildJob = nil
+end
+
+local function StepBrowserSnapshotBuild()
+    local job = browserBuildJob
+    if not job or not savedVariables then
+        ItemLocator.CancelBrowserSnapshotBuild()
+        return
+    end
+    local startedAt = GetScanTimeMilliseconds()
+    local snapshot = job.snapshot
+
+    if job.stage == "decode" then
+        local locations = snapshot.locations
+        local idToIndex = snapshot.idToIndex
+        local ids = snapshot.ids
+        local totals = snapshot.totals
+        local loc1 = snapshot.loc1
+        local cnt1 = snapshot.cnt1
+        local extraHead = snapshot.extraHead
+        local extraTail = job.extraTail
+        local extraLoc = snapshot.extraLoc
+        local extraCnt = snapshot.extraCnt
+        local extraNext = snapshot.extraNext
+
+        while job.locationIndex <= #locations do
+            local locIdx = job.locationIndex
+            job.locationIndex = locIdx + 1
+            local location = locations[locIdx]
+            local counts = Codec.DecodeCounts(location.payload or {}, decodeScratch)
+            location.payload = nil
+            if not counts then
+                unavailableData = true
+            else
+                for catalogId, count in pairs(counts) do
+                    local idx = idToIndex[catalogId]
+                    if not idx then
+                        idx = snapshot.count + 1
+                        snapshot.count = idx
+                        idToIndex[catalogId] = idx
+                        ids[idx] = catalogId
+                        totals[idx] = count
+                        loc1[idx] = locIdx
+                        cnt1[idx] = count
+                    else
+                        totals[idx] = totals[idx] + count
+                        local node = #extraLoc + 1
+                        extraLoc[node] = locIdx
+                        extraCnt[node] = count
+                        local tail = extraTail[idx]
+                        if tail then
+                            extraNext[tail] = node
+                        else
+                            extraHead[idx] = node
+                        end
+                        extraTail[idx] = node
+                    end
+                end
+            end
+            if GetScanTimeMilliseconds() - startedAt >= C.BROWSER_BUILD_BUDGET_MS then
+                return
+            end
+        end
+        job.extraTail = nil
+        job.stage = "meta"
+    end
+
+    if job.stage == "meta" then
+        local ids = snapshot.ids
+        local names = snapshot.names
+        local needles = snapshot.needles
+        local catIndices = snapshot.catIndices
+        local qualities = snapshot.qualities
+        local catalog = savedVariables.c
+        local categoryIdsByLabel = job.categoryIdsByLabel
+        local formattedNames = job.formattedNames
+        local loweredNames = job.loweredNames
+        local processed = 0
+        while job.metaIndex <= snapshot.count and processed < C.BROWSER_BUILD_MAX_ITEMS_PER_FRAME do
+            local idx = job.metaIndex
+            job.metaIndex = idx + 1
+            local catalogId = ids[idx]
+            local itemLink = Codec.UnpackVariant(catalog[catalogId], codecFields)
+            if not itemLink then
+                unavailableData = true
+                catIndices[idx] = 0
+                snapshot.idToIndex[catalogId] = nil
+            else
+                local rawName = GetItemLinkName and GetItemLinkName(itemLink) or ""
+                local name = formattedNames[rawName]
+                if not name then
+                    name = (zo_strformat and SI_TOOLTIP_ITEM_NAME) and zo_strformat(SI_TOOLTIP_ITEM_NAME, rawName) or rawName
+                    formattedNames[rawName] = name
+                end
+                local needle = loweredNames[name]
+                if not needle then
+                    needle = NGear.Util.Lower(name)
+                    loweredNames[name] = needle
+                end
+                local category, categoryKey = GetItemCategory(itemLink, categoryIdsByLabel)
+                names[idx] = name
+                needles[idx] = needle
+                catIndices[idx] = EnsureSnapshotCategory(snapshot, category, categoryKey, catalogId)
+                qualities[idx] = SafeNumber(GetItemLinkDisplayQuality, itemLink)
+            end
+            processed = processed + 1
+            if GetScanTimeMilliseconds() - startedAt >= C.BROWSER_BUILD_BUDGET_MS then
+                return
+            end
+        end
+        if job.metaIndex <= snapshot.count then return end
+    end
+
+    local onComplete = job.onComplete
+    ItemLocator.CancelBrowserSnapshotBuild()
+    if onComplete then onComplete(snapshot) end
+end
+
+function ItemLocator.StartBrowserSnapshotBuild(onComplete)
+    ItemLocator.CancelBrowserSnapshotBuild()
+    CancelCompaction()
+    unavailableData = false
+    if not savedVariables then
+        if onComplete then onComplete(CreateEmptySnapshot({})) end
+        return
+    end
+    local locations = CollectCanonicalLocations()
+    local snapshot = CreateEmptySnapshot(locations)
+    if #locations == 0 then
+        if onComplete then onComplete(snapshot) end
+        return
+    end
+    browserBuildJob = {
+        stage = "decode",
+        locationIndex = 1,
+        metaIndex = 1,
+        snapshot = snapshot,
+        extraTail = {},
+        categoryIdsByLabel = BuildGamepadCategoryIdsByLabel(),
+        formattedNames = {},
+        loweredNames = {},
+        onComplete = onComplete,
+    }
+    if EVENT_MANAGER and EVENT_MANAGER.RegisterForUpdate then
+        EVENT_MANAGER:RegisterForUpdate(C.BROWSER_BUILD_UPDATE, 0, StepBrowserSnapshotBuild)
+    else
+        while browserBuildJob do StepBrowserSnapshotBuild() end
+    end
+end
+
+function ItemLocator.PopulateSnapshotLocations(snapshot, idx, output)
+    Clear(output)
+    if not snapshot or not idx then return output end
+    local locations = snapshot.locations
+    local firstLocIdx = snapshot.loc1[idx]
+    if firstLocIdx then
+        local loc = locations[firstLocIdx]
+        if loc then
+            output[1], output[2], output[3], output[4] = loc.name, loc.kind, snapshot.cnt1[idx], 0
+        end
+    end
+    local node = snapshot.extraHead[idx]
+    local extraLoc, extraCnt, extraNext = snapshot.extraLoc, snapshot.extraCnt, snapshot.extraNext
+    while node do
+        local loc = locations[extraLoc[node]]
+        if loc then
+            local offset = #output
+            output[offset + 1], output[offset + 2] = loc.name, loc.kind
+            output[offset + 3], output[offset + 4] = extraCnt[node], 0
+        end
+        node = extraNext[node]
+    end
+    if snapshot.locationOrderDirty and #output > 4 then
+        local entries = {}
+        for offset = 1, #output, 4 do
+            entries[#entries + 1] = { output[offset], output[offset + 1], output[offset + 2], output[offset + 3] }
+        end
+        table.sort(entries, function(left, right)
+            return LocationPrecedes(left[1], left[2], right[1], right[2])
+        end)
+        Clear(output)
+        for index = 1, #entries do
+            local entry = entries[index]
+            local offset = (index - 1) * 4
+            output[offset + 1], output[offset + 2] = entry[1], entry[2]
+            output[offset + 3], output[offset + 4] = entry[3], entry[4]
+        end
+    end
+    return output
+end
+
+local function FindOrAddSnapshotLocation(snapshot, change)
+    local locations = snapshot.locations
+    for index = 1, #locations do
+        local loc = locations[index]
+        if loc.source == change.source and loc.kind == change.kind then
+            loc.name = change.name
+            return index
+        end
+    end
+    local nextIndex = #locations + 1
+    locations[nextIndex] = { source = change.source, kind = change.kind, name = change.name }
+    snapshot.locationOrderDirty = true
+    return nextIndex
+end
+
+local function UpdateSnapshotRecordLocation(snapshot, idx, locIdx, newCount)
+    local loc1, cnt1 = snapshot.loc1, snapshot.cnt1
+    local extraHead, extraLoc, extraCnt, extraNext = snapshot.extraHead, snapshot.extraLoc, snapshot.extraCnt, snapshot.extraNext
+    if loc1[idx] == locIdx then
+        local oldCount = cnt1[idx] or 0
+        local delta = newCount - oldCount
+        if newCount > 0 then
+            cnt1[idx] = newCount
+        else
+            local head = extraHead[idx]
+            if head then
+                loc1[idx], cnt1[idx] = extraLoc[head], extraCnt[head]
+                extraHead[idx] = extraNext[head]
+                extraNext[head] = nil
+            else
+                loc1[idx], cnt1[idx] = nil, 0
+            end
+        end
+        return delta
+    end
+
+    local prevNode
+    local node = extraHead[idx]
+    while node do
+        if extraLoc[node] == locIdx then
+            local oldCount = extraCnt[node] or 0
+            local delta = newCount - oldCount
+            if newCount > 0 then
+                extraCnt[node] = newCount
+            else
+                if prevNode then
+                    extraNext[prevNode] = extraNext[node]
+                else
+                    extraHead[idx] = extraNext[node]
+                end
+                extraNext[node] = nil
+            end
+            return delta
+        end
+        prevNode = node
+        node = extraNext[node]
+    end
+
+    if newCount <= 0 then return 0 end
+    if not loc1[idx] then
+        loc1[idx], cnt1[idx] = locIdx, newCount
+    else
+        local newNode = #extraLoc + 1
+        extraLoc[newNode], extraCnt[newNode] = locIdx, newCount
+        if prevNode then
+            extraNext[prevNode] = newNode
+        else
+            extraHead[idx] = newNode
+        end
+    end
+    return newCount
+end
+
+function ItemLocator.ApplyBrowserSnapshotChanges(snapshot, changes)
+    local deltas, categoryIdsByLabel = {}, nil
+    local membershipChanged = false
+    local catalog = savedVariables and savedVariables.c
+    for _, change in ipairs(changes) do
+        local locIdx = FindOrAddSnapshotLocation(snapshot, change)
+        for id, count in pairs(change.counts) do
+            local idx = snapshot.idToIndex[id]
+            if not idx and count > 0 and catalog then
+                local itemLink = Codec.UnpackVariant(catalog[id], codecFields)
+                if itemLink then
+                    categoryIdsByLabel = categoryIdsByLabel or BuildGamepadCategoryIdsByLabel()
+                    local name = FormatItemName(itemLink)
+                    local category, categoryKey = GetItemCategory(itemLink, categoryIdsByLabel)
+                    idx = snapshot.count + 1
+                    snapshot.count = idx
+                    snapshot.idToIndex[id] = idx
+                    snapshot.ids[idx] = id
+                    snapshot.names[idx] = name
+                    snapshot.needles[idx] = NGear.Util.Lower(name)
+                    snapshot.catIndices[idx] = EnsureSnapshotCategory(snapshot, category, categoryKey, id)
+                    snapshot.qualities[idx] = SafeNumber(GetItemLinkDisplayQuality, itemLink)
+                    snapshot.totals[idx] = 0
+                    membershipChanged = true
+                end
+            end
+            if idx then
+                local delta = UpdateSnapshotRecordLocation(snapshot, idx, locIdx, count)
+                snapshot.totals[idx] = snapshot.totals[idx] + delta
+                deltas[id] = (deltas[id] or 0) + delta
+            end
+        end
+    end
+    for id in pairs(deltas) do
+        local idx = snapshot.idToIndex[id]
+        if idx and snapshot.totals[idx] <= 0 then
+            snapshot.totals[idx] = 0
+            snapshot.catIndices[idx] = 0
+            snapshot.idToIndex[id] = nil
+            membershipChanged = true
+        end
+    end
+    return membershipChanged, deltas
+end
+
+function ItemLocator.CancelCategoryListBuild()
+    CancelUpdate(C.CATEGORY_BUILD_UPDATE)
+    categoryBuildJob = nil
+end
+
+local function StepCategoryListBuild()
+    local job = categoryBuildJob
+    if not job or not savedVariables then
+        ItemLocator.CancelCategoryListBuild()
+        return
+    end
+    local startedAt = GetScanTimeMilliseconds()
+
+    if job.stage == "decode" then
+        local locations = job.locations
+        local seenIds, idList = job.seenIds, job.idList
+        while job.locationIndex <= #locations do
+            local location = locations[job.locationIndex]
+            job.locationIndex = job.locationIndex + 1
+            local counts = Codec.DecodeCounts(location.payload or {}, decodeScratch)
+            location.payload = nil
+            if not counts then
+                unavailableData = true
+            else
+                for catalogId in pairs(counts) do
+                    if not seenIds[catalogId] then
+                        seenIds[catalogId] = true
+                        idList[#idList + 1] = catalogId
+                    end
+                end
+            end
+            if GetScanTimeMilliseconds() - startedAt >= C.BROWSER_BUILD_BUDGET_MS then return end
+        end
+        job.seenIds = nil
+        job.locations = nil
+        job.stage = "resolve"
+    end
+
+    if job.stage == "resolve" then
+        local idList = job.idList
+        local catalog = savedVariables.c
+        local seenCategories = job.seenCategories
+        local output = job.output
+        local categoryIdsByLabel = job.categoryIdsByLabel
+        local processed = 0
+        while job.resolveIndex <= #idList and processed < C.CATEGORY_BUILD_MAX_ITEMS_PER_FRAME do
+            local catalogId = idList[job.resolveIndex]
+            job.resolveIndex = job.resolveIndex + 1
+            local itemLink = Codec.UnpackVariant(catalog[catalogId], codecFields)
+            if itemLink then
+                local label, key = GetItemCategory(itemLink, categoryIdsByLabel)
+                if not seenCategories[key] then
+                    seenCategories[key] = true
+                    output[#output + 1] = { key = key, label = label }
+                end
+            else
+                unavailableData = true
+            end
+            processed = processed + 1
+            if GetScanTimeMilliseconds() - startedAt >= C.BROWSER_BUILD_BUDGET_MS then return end
+        end
+        if job.resolveIndex <= #idList then return end
+    end
+
+    local output, onComplete = job.output, job.onComplete
+    ItemLocator.CancelCategoryListBuild()
+    table.sort(output, function(left, right)
+        return NGear.Util.Lower(left.label) < NGear.Util.Lower(right.label)
+    end)
+    if onComplete then onComplete(output) end
+end
+
+function ItemLocator.StartCategoryListBuild(onComplete)
+    ItemLocator.CancelCategoryListBuild()
+    CancelCompaction()
+    unavailableData = false
+    if not savedVariables then
+        if onComplete then onComplete({}) end
+        return
+    end
+    local locations = CollectCanonicalLocations()
+    if #locations == 0 then
+        if onComplete then onComplete({}) end
+        return
+    end
+    categoryBuildJob = {
+        stage = "decode",
+        locationIndex = 1,
+        resolveIndex = 1,
+        locations = locations,
+        seenIds = {},
+        idList = {},
+        seenCategories = {},
+        output = {},
+        categoryIdsByLabel = BuildGamepadCategoryIdsByLabel(),
+        onComplete = onComplete,
+    }
+    if EVENT_MANAGER and EVENT_MANAGER.RegisterForUpdate then
+        EVENT_MANAGER:RegisterForUpdate(C.CATEGORY_BUILD_UPDATE, 0, StepCategoryListBuild)
+    else
+        while categoryBuildJob do StepCategoryListBuild() end
+    end
 end
 
 ItemLocator._BuildVariantIdentity = BuildVariantIdentity

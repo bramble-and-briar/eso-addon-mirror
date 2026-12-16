@@ -10,8 +10,10 @@
 --   lines   "<count> listed at <traders> of <traders read> trader(s), cheapest first" (or "No trader scan is
 --           kept"); the cheapest listings, a line each: "<price for one> (<stack>)  <guild>  seen <when>" and the
 --           signed profit of a deal; "None listed"; "and <n> more, dearer"; then "Your guilds' sales", "Sales
---           Latest: <when>" and "Sales <days>d: <sales> sales, <price for one> avg" of the days counted, or "None
---           on record". The listings take the lines the sales leave
+--           Latest: <when>" (where the latest is a day's sum, its day and count as the Sales page words them,
+--           ItemSales.Day: "Sales Latest: 9d-10d ago (12 sales that day)") and "Sales <days>d: <sales> sales,
+--           <price for one> avg" of the days counted, or "None on record". The listings take the lines the sales
+--           leave
 --   buttons none but Back
 --
 --   ItemCard.Show(link, place) -> true or false   the same as the action's run; false where the link is no item
@@ -27,6 +29,8 @@ local ItemReadings = GM.ItemReadings
 local Actions = GM.Actions
 local Card = GM.Card
 local ItemWords = GM.ItemWords
+local Cells = GM.Cells
+local ItemSales = GM.ItemSales
 
 local ItemCard = {}
 
@@ -56,7 +60,7 @@ local function Top(F, kind)
     text = text and (text .. "\n" .. fair) or fair
   end
   if tier > 0 then
-    local sells = "Sells: " .. ItemWords.Sells(tier) .. " (about " .. Text.Span(wait * 3600) .. ")"
+    local sells = "Sells: " .. Cells.Sells(tier) .. " (about " .. Text.Span(wait * 3600) .. ")"
     text = text and (text .. "\n" .. sells) or sells
   end
   return text or ""
@@ -68,7 +72,13 @@ local function SalesLines(F, out)
     out[#out + 1] = "None on record"
     return
   end
-  out[#out + 1] = "Sales Latest: " .. Text.Ago(asked.now - S.time[S.order[1]])
+  local latest = S.order[1]
+  if S.summed[latest] == 1 then
+    local day, _, sales = ItemSales.Day(S, latest, asked.now)
+    out[#out + 1] = "Sales Latest: " .. day .. " ago (" .. sales .. ")"
+  else
+    out[#out + 1] = "Sales Latest: " .. Text.Ago(asked.now - S.time[latest])
+  end
   if F.seen > 0 then
     out[#out + 1] = "Sales " .. Text.Whole(Settings.Get("daysCounted")) .. "d: " .. Text.Count(F.seen) .. " sales, "
       .. Text.Gold(F.seenEach) .. " avg"
@@ -76,8 +86,8 @@ local function SalesLines(F, out)
 end
 
 local function ListingLine(slot)
-  local line = ItemWords.Price(L.each[slot], L.stack[slot], 0) .. "  " .. ItemWords.Guild(L.trader[slot]) .. "  seen "
-    .. Text.Ago(asked.now - select(2, Traders.Info(L.trader[slot])))
+  local line = Cells.Price(L.each[slot], L.stack[slot], 0) .. "  " .. ItemWords.Guild(L.trader[slot]) .. "  seen "
+    .. Text.Ago(asked.now - L.seen[slot])
   if L.deal[slot] == 1 then
     return line .. "  " .. Text.SignedGold(L.margin[slot])
   end

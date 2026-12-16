@@ -42,10 +42,9 @@ function MasterWritsCompanion.Price.Register(source)
   end)
 end
 
--- Another addon's code: an error there is no answer.
+-- Each source checks the other addon's tables and functions exist before using them.
 local function Installed(source)
-  local ok, yes = pcall(source.installed)
-  return ok and yes == true
+  return source.installed() == true
 end
 
 -- Every registered source, installed or not, most popular first.
@@ -106,14 +105,10 @@ function MasterWritsCompanion.Price.Of(link)
   end
   local price = cache[link]
   if price == nil then
-    local ok, value = pcall(source.price, link)
-    if not ok then
-      MasterWritsCompanion.Log("Price: %s failed for %s: %s", source.key, link, tostring(value))
-      value = nil
-    end
+    local value = source.price(link)
     price = type(value) == "number" and value > 0 and value or false
-    local readyOk, ready = pcall(source.ready)
-    if price or (readyOk and ready) then
+    -- A miss is kept only once the source says its data is loaded (sources without that say never keep one).
+    if price or (source.ready ~= nil and source.ready()) then
       cache[link] = price
     end
   end
@@ -126,8 +121,8 @@ end
 function MasterWritsCompanion.Price.TooltipLink(link)
   for _, source in ipairs(SOURCES) do
     if source.fullLink and Installed(source) then
-      local ok, full = pcall(source.fullLink, link)
-      if ok and type(full) == "string" and full ~= "" then return full end
+      local full = source.fullLink(link)
+      if type(full) == "string" and full ~= "" then return full end
     end
   end
   return link

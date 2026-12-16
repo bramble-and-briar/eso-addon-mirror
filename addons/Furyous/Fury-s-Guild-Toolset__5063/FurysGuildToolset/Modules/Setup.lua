@@ -97,15 +97,15 @@ local FEATURES = {
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "hoppers", suggested = true, name = "Bank hoppers", reload = true, perGuild = true, tab = "hoppers",
-        text = "Lists people who join a guild and leave again soon after, often to empty the bank. Includes your watchlist.",
+        id = "hoppers", suggested = true, name = "Bank hoppers", reload = true, perGuild = true, tab = "watchlist",
+        text = "Lists people who join a guild and leave again soon after, often to empty the bank, on the Bad Guys tab with your watchlist and your guilds' blacklists.",
         tip = "Right-click a hopper to blacklist them or add them to your watchlist.\nHow soon counts as a hop (48 hours to start) is set for each guild on the Guild rules page.",
         get = function() return Module("hoppers").sv.enabled end,
         set = SetHoppers,
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "capacity", suggested = true, name = "Bank space", perGuild = true, tab = "capacity",
+        id = "capacity", suggested = true, name = "Bank space", perGuild = true, tab = "bank",
         text = "Alerts you when a guild bank is nearly full.",
         tip = "The game only lets an addon count a guild bank while it is open, so open each guild bank once to get its first count.\nHow full counts as nearly full (90% to start) is set for each guild on the Guild rules page.",
         get = function() return Module("capacity").sv.enabled end,
@@ -115,7 +115,7 @@ local FEATURES = {
     {
         id = "trader", name = "Trader and sales", reload = true, tab = "trader",
         text = "Weekly totals: what the guild trader cost, every bid, sales tax earned, and what each member sold, gave or took.",
-        tip = "Fills the Trader and Member sales tabs from the guild history LibHistoire has saved.",
+        tip = "Fills the Trader tab from the guild history LibHistoire has saved.",
         get = function() return Module("trader").sv.enabled end,
         set = function(on) Module("trader").sv.enabled = on end,
         settings = function() GT.Settings:Open() end,
@@ -123,7 +123,7 @@ local FEATURES = {
     {
         id = "recruit", name = "Recruiting", tab = "recruit",
         text = "Zone ads with cooldowns and a tour from zone to zone. The ad waits in your chat box for your Enter.",
-        tip = "This switch is for zone ads and the zone tour. Welcome messages, welcome mails and whisper leads are turned on separately on the Recruiting settings page.",
+        tip = "This switch is for Auto recruit: zone ads and the zone tour. Welcome messages, welcome mails and whisper leads are turned on separately on the Recruiting settings page.",
         get = function() return Module("recruit").sv.enabled end,
         set = SetRecruit,
         settings = function() OpenPanel(Module("recruit").panel) end,
@@ -162,15 +162,15 @@ local FEATURES = {
     },
     {
         id = "crier", name = "Guild Crier", always = true, tab = "crier",
-        text = "Your saved guild, zone and whisper messages. Click one to load it into chat; you press Enter.",
-        tip = "Always on. Open it from the Crier tab, with /crier or with a keybind.",
+        text = "Your saved guild, zone and whisper messages (click one to load it into chat; you press Enter), and the weekly guild mail.",
+        tip = "Always on. Open it from the Communications tab, with /fcrier or with a keybind.",
         settings = OpenCrierSettings,
     },
 }
 
 -- 1.31.0 (Albert): the report window's settings gear opens the settings of the tab you're on.
 -- Tabs that share a feature's settings; any other tab opens the main settings page.
-local TAB_SETTINGS_ALIAS = { sales = "trader", watchlist = "hoppers", auto = "bank" }
+local TAB_SETTINGS_ALIAS = { sales = "trader", auto = "bank", group = "events" }
 
 local function FeatureForTab(tabId)
     local want = TAB_SETTINGS_ALIAS[tabId] or tabId
@@ -186,7 +186,7 @@ end
 
 -- Name of the settings page the gear opens for a tab, for its hover tip.
 local PAGE_NAMES = { rules = "Guild rules", recruit = "Recruiting", events = "Events", raffle = "Raffle", crier = "Guild Crier" }
-local RULES_TABS = { members = true, inactive = true, bank = true, hoppers = true, capacity = true }
+local RULES_TABS = { members = true, inactive = true, bank = true, watchlist = true, capacity = true }
 
 function Setup:SettingsPageForTab(tabId)
     local feature = FeatureForTab(tabId)
@@ -455,11 +455,11 @@ end
 -- 1.34.84: how to use the addon once it is set up.
 function Setup:StepUse()
     local lines = {
-        "1. /gt opens the report window. You can also bind a key under Controls > Keybindings.",
+        "1. /fgt opens the report window. You can also bind a key under Controls > Keybindings.",
         "2. One tab per feature. A tab you have not turned on says so and has a Set up button.",
         "3. Right-click any row for what you can do with that member: whisper, mail, rank, kick. Every change asks first.",
         "4. Alerts come to you in chat and on screen while you play. Nothing ever happens to a member without your click.",
-        "5. The gear opens the settings of the tab you are on. On the Bank, Hoppers, Bank space, Inactive and Members tabs that is the Guild rules page, where each guild has its own box.",
+        "5. The gear opens the settings of the tab you are on. On the Bank, Hoppers, Inactive and Members tabs that is the Guild rules page, where each guild has its own box.",
         "6. A guild behaving differently from the others? Its rules are different. Open Guild rules, then that guild's box.",
     }
     local controls = {}
@@ -502,7 +502,7 @@ function Setup:StepDone()
           tooltip = "Reloads the interface (a few seconds) so what you changed starts, after a pop-up that lets you cancel.",
           func = function() self:Reload() end, disabled = function() return not self:NeedsReload() end },
         { type = "button", name = "Open the report window", width = "half",
-          tooltip = "Opens the report window (/gt), where you work: one tab per feature.",
+          tooltip = "Opens the report window (/fgt), where you work: one tab per feature.",
           func = function() GT.Report:Show() end },
         { type = "button", name = "Open settings", width = "half",
           tooltip = "Opens Guild Toolset settings, where every feature has its own box with all its details.",
@@ -513,7 +513,7 @@ function Setup:StepDone()
         { type = "button", name = "Video tutorial", width = "half",
           tooltip = "Opens the video tutorial in your web browser. The game asks first.",
           func = function() RequestOpenUnsafeURL(VIDEO_URL) end },
-        { type = "description", text = "Start here, in the report window's title bar, brings this guide back at any time (also /gt start)." },
+        { type = "description", text = "Start here, in the report window's title bar, brings this guide back at any time (also /fgt start)." },
     }
     return { title = "You're set", note = NOTE_LAST, controls = controls }
 end

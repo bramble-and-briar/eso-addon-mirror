@@ -6,7 +6,8 @@
 -- 1.0.41: every choice is the user's own click. No button turns on several things at once; a few
 -- switches carry a (suggested) tag, which is a word and not a color. The Battle Box is not
 -- suggested: it is a lot on screen for a first-timer. New "How to use it" step, the last step
--- names what is on, and Move them turns itself off when the guide closes.
+-- names what is on, and Move them turns itself off when the guide closes. (2026.12.12.01: Move them
+-- became a Move my windows button: the shared screen locks the pieces itself.)
 
 local TT = FurysTankTools
 
@@ -56,11 +57,13 @@ local function StepMeter()
             S("meterTankOnly", true),
             S("meterResist"), S("meterBlock"), S("meterRegen"),
             { type = "header", name = "Place on screen" },
-            { type = "checkbox", name = "Move them",
-              tooltip = "Shows the crosshair icon, the meter, the Battle Box and the taunt list all the time so you can drag them with the mouse. Turn it off to lock them in place. The guide locks them again when it closes.\n(also /ftank move)",
-              getFunc = function() return TT.SV().moving end,
-              setFunc = function(value) if TT.SV().moving ~= value then TT.ToggleMove() end end },
-            { type = "description", text = "Drag the pieces where you want them. The guide locks them again when it closes." },
+            { type = "button", name = "Move my windows",
+              tooltip = "Puts this guide away and shows the crosshair icon, the meter, the Battle Box and the taunt list, unlocked, so you can drag them where you want them. Click Done or press Esc when you are done: they lock where they are and this guide opens again.\n(also /ftank move)",
+              func = function()
+                  walk:Hide()
+                  TT.StartMoving(function() walk:Show(3) end)
+              end },
+            { type = "description", text = "Drag the pieces where you want them, then click Done or press Esc." },
         } }
 end
 
@@ -141,10 +144,7 @@ function TT.ShowWalkthrough()
         walk = TT.Theme.SettingsWindow(nil, {
             title = "Fury's Tank Tools: Start here", version = TT.version,
             steps = { StepWarning(), StepTaunts(), StepMeter(), StepFight(), StepUse(), StepDone() },
-            -- 1.0.41: the pieces don't stay unlocked and always showing after the guide.
-            onDone = function()
-                if TT.SV().moving then TT.ToggleMove() end
-            end,
+            -- 2026.12.12.01: no onDone any more: the shared move screen always locks the pieces when it ends
         })
     end
     walk:Show(1)

@@ -16,7 +16,7 @@ One place for all of **Fury's addons** in The Elder Scrolls Online.
 
 **Requires:** [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.08.01 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.12.08 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
 
 - **The strip.** A small bar you can drag anywhere, as a row or a column: your Fury addons A to Z, each one as its tiles (a number for the things that need you) or, when it has no tile on the strip, a plain button. Icons only; hover one to see what it is. Left-click opens the addon right where the tile points, right-click opens that addon's settings, Shift+click gives a menu (the tile's extra choices, take it off the strip, the strip's options). It hides in combat.
 - **One icon per addon (optional).** Settings > Addons > Fury's Command Center > The strip > "One icon per addon" swaps the tiles for one icon per Fury addon, with the number of its lines that need you. An addon with something urgent gets a ring and a "!". Hover an icon for that addon's lines, each with its own button. The Command Center keeps one icon, the first: it counts its own built-in lines too and opens the window. "Name the top item in words" writes the most urgent line at the end of the row. Both start turned off.
@@ -30,6 +30,8 @@ One place for all of **Fury's addons** in The Elder Scrolls Online.
 The strip and its most useful tiles are on as soon as you install it: installing the Command Center is the choice to have it. Every other tile starts turned off. The tiles come from the Fury addons themselves, as each one is updated.
 
 ## Commands and keys
+
+`/fcc` does the same as `/fury`.
 
 - `/fury` opens or closes the Command Center.
 - `/fury start` opens the Start here guide: the first setup, one step at a time (also the Start here button in the window's title bar).
@@ -73,6 +75,7 @@ FurysCommandCenter:RegisterTile({
     line = function() return "3 pending things" end, -- the words on your card (optional)
     menu = function() return { { "Open guild A", fnA } } end, -- extra Shift+click menu choices (optional)
     tip = "What the number means.",          -- text or function (optional)
+    glow = function() return false end,     -- true: the strip icon glows softly (optional)
     order = 10,                              -- among your tiles (optional)
 })
 

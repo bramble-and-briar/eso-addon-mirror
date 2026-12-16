@@ -34,9 +34,10 @@
 --   Lookup.SCENES    by scene name: true where the Market may be opened over it, false where only the card
 --   Lookup.SEEK_MS   30,000
 --
--- Read from the game here, beside the adapters: GetInteractionType (public), and the keybind strip's own table
--- of the keybinds in use (KEYBIND_STRIP.keybinds, as the old add-on read it) to stay off another button's hold.
+-- Read from the game here, beside the adapters: GetInteractionType (public). Whether another button holds the
+-- hold is the pad's to say (Input.Taken).
 local GM = GuildMarket
+local Parts = GM.Parts
 local Log = GM.Log
 local Signal = GM.Signal
 local Flow = GM.Flow
@@ -79,7 +80,6 @@ Lookup.SCENES = {
 -- to the add-ons' pool while a press of an add-on runs (+8.6 to +9.6 MB in the old add-on's console log).
 local PUSH_MB = 10
 local READ, HIDING = "market read", "screen hiding"
-local HOLD = Input.BUTTONS.quinary
 local ASIDE = "lookup"          -- the saved choices that hold what is kept aside: "aside" and "aside <filter id>"
 
 local shown = nil               -- the named scene that is shown now
@@ -119,10 +119,9 @@ local function Put()
   if dialog and dialog() then
     return
   end
-  local preferred = KEYBIND_STRIP.keybindsByGamepadPreferredKeybind
-  if KEYBIND_STRIP.keybinds[HOLD] ~= nil or (type(preferred) == "table" and preferred[HOLD] ~= nil) then
+  if Input.Taken("quinary") then
     passed = shown
-    Log.Add("ui", "lookup: no button in %s: another button holds its hold there", shown)
+    Log.Add("ui U04", "lookup: no button in %s: another button holds its hold there", shown)
     return
   end
   off, refresh = Input.Buttons("the lookup", BUTTON)
@@ -170,7 +169,7 @@ local function OnTooltip()
   -- A named scene the game made after the add-on loaded is watched from its first item tooltip on.
   local name = Scenes.Current()
   if name and Lookup.SCENES[name] ~= nil and not watched[name] and Watch(name) then
-    Log.Add("ui", "lookup: the scene %s was made after the add-on loaded: its button comes at its next showing", name)
+    Log.Add("ui U04", "lookup: the scene %s was made after the add-on loaded: its button comes at its next showing", name)
   end
 end
 
@@ -207,7 +206,7 @@ local function PutBack(why)
   end
   Choices.Set(ASIDE, "aside", nil)
   Page.Keep(market, values)
-  Log.Add("ui", "lookup: the Market's filters kept aside are put back: %s", why)
+  Log.Add("ui U04", "lookup: the Market's filters kept aside are put back: %s", why)
 end
 
 -- The Market set to show the item whatever was chosen there: its name in the search, every tick off, nothing
@@ -256,7 +255,7 @@ Flow.Step("open the market", function(_, context)
     local chosen = Aside(market)
     ShowItem(market, context.name)
     if Shell.Open(Lookup.PLACE, { item = item, kind = kind }, { cursor = "held" }) then
-      Log.Add("ui", "lookup: pressed in %s on %s: the Market is asked for, on its name; %s", scene, context.name,
+      Log.Add("ui U04", "lookup: pressed in %s on %s: the Market is asked for, on its name; %s", scene, context.name,
         chosen and "its filters kept aside, " .. chosen .. " of them chosen there" or
         "the filters an earlier lookup kept aside stand")
       return Flow.NEXT
@@ -268,13 +267,13 @@ Flow.Step("open the market", function(_, context)
   if card then
     card.run(link, { name = Lookup.PLACE, scene = scene })
   end
-  Log.Add("ui", "lookup: pressed in %s: %s: %s", scene, why, card and "the item's card instead" or "and no card to show")
+  Log.Add("ui U04", "lookup: pressed in %s: %s: %s", scene, why, card and "the item's card instead" or "and no card to show")
   return Flow.End(card and "card" or "nothing")
 end)
 
 Flow.Step("seek the held row", function(_, context, signal, place, rows)
   if signal == Flow.TIMEOUT then
-    Log.Add("ui", "lookup: the seek for %s was given up after %s s: the Market's rows had not come", context.name,
+    Log.Add("ui U04", "lookup: the seek for %s was given up after %s s: the Market's rows had not come", context.name,
       Lookup.SEEK_MS / 1000)
     if not Shell.Place() then
       PutBack("the Market never came up")
@@ -285,23 +284,25 @@ Flow.Step("seek the held row", function(_, context, signal, place, rows)
   elseif signal ~= READ or place ~= Lookup.PLACE then
     return Flow.Wait(Lookup.SEEK_MS, READ, HIDING)
   end
-  Log.Add("ui", "lookup: the Market shows %s, %s rows: %s", context.name, rows,
+  Log.Add("ui U04", "lookup: the Market shows %s, %s rows: %s", context.name, rows,
     Shell.Row() == context.item and "the cursor on the held item's row" or "the held item has no row")
   return Flow.NEXT
 end)
 
 Flow.Define("lookup", { "open the market", "seek the held row" }, { whileRunning = "replace" })
 
-Tooltips.Hear("the lookup's button", OnTooltip)
-
 -- Whichever way the screen goes, what a lookup kept aside is put back.
 Signal.On(HIDING, function()
   PutBack("the screen was left")
 end)
 
+-- The part placed at the load, its setting read by then (game/Parts: decided as the facts open).
 Signal.On(Loop.LOADED, function()
-  for name in pairs(Lookup.SCENES) do
-    Watch(name)
+  if Parts.lookup then
+    Tooltips.Hear("the lookup's button", OnTooltip)
+    for name in pairs(Lookup.SCENES) do
+      Watch(name)
+    end
   end
   -- The saved choices are in by now ("facts opened" comes first): a reload with the screen up kept them aside.
   PutBack("kept aside when the UI was loaded again")

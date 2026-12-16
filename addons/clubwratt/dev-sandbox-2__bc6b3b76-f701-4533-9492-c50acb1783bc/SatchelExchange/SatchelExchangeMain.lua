@@ -1,5 +1,6 @@
 -- SatchelExchangeMain.lua: Entry point; wires state, saved vars, the store keybind,
--- the unboxer's triggers, and the wheel entry.
+-- the unboxer's triggers, the wheel entry, and the list's look at the backpack
+-- on arrival in the world.
 
 local SatchelExchange = SatchelExchange
 
@@ -13,6 +14,7 @@ local function Initialize()
         nil,
         SatchelExchange.state.savedVars
     )
+    State.MigrateSavedVars(SatchelExchange.state.savedVars)
 
     SatchelExchange.KeybindActions.Initialize()
     SatchelExchange.StoreActions.InitializeSessionHandlers()
@@ -20,7 +22,14 @@ local function Initialize()
     SatchelExchange.SettingsActions.Initialize()
     SatchelExchange.RadialActions.Initialize()
 
-    SatchelExchange.Log(string.format("Loaded v%s", SatchelExchange.version))
+    -- What the backpack holds when the player arrives is offered on the
+    -- settings page's list, without a word.
+    EVENT_MANAGER:RegisterForEvent(SatchelExchange.name, EVENT_PLAYER_ACTIVATED, function()
+        if SatchelExchange.state.savedVars.enabled then
+            SatchelExchange.ListActions.MeetBackpack()
+        end
+    end)
+
 end
 
 EVENT_MANAGER:RegisterForEvent(SatchelExchange.name, EVENT_ADD_ON_LOADED, function(_eventId, addonName)

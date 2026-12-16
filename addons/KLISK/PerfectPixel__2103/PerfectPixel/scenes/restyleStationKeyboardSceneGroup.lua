@@ -1,9 +1,39 @@
-local PP = PP ---@class PP
+local PP = PP ---@class (partial) PP
 
 PP.restyleStationKeyboardSceneGroup = function()
+--===============================================================================================--
+	local SV_VER		= 0.1
+	local DEF = {
+		enableScenesPPLook	= true,
+	}
+	local SV = PP:AddNewSavedVars(SV_VER, "RestyleStationKeyboardSceneGroup", DEF)
+	---------------------------------------------
+	table.insert(PP.optionsData,
+	{	type				= "submenu",
+		name				= GetString(PP_LAM_SCENE_RESTYLE_STATION),
+		controls = {
+			{	type				= "checkbox",
+				name				= GetString(PP_LAM_ACTIVATE),
+				getFunc				= function() return SV.enableScenesPPLook end,
+				setFunc				= function(value) SV.enableScenesPPLook = value end,
+				default				= DEF.enableScenesPPLook,
+				requiresReload		= true,
+			},
+		},
+	})
+--===============================================================================================--
 
 	--restyle_station_keyboard--ZO_RESTYLE_SCENE--ZO_RestyleStationTopLevel_Keyboard-------------------
 	local restyleStationScene = SCENE_MANAGER:GetScene('restyle_station_keyboard')
+
+	if not SV.enableScenesPPLook then
+		--reanchor a bit to the bottom as it overlays the menu buttons at the top
+		PP.onDeferredInitCheck(ZO_RESTYLE_STATION_KEYBOARD, function()
+			ZO_DyeingTopLevel_KeyboardSortBy:ClearAnchors()
+			ZO_DyeingTopLevel_KeyboardSortBy:SetAnchor(TOPRIGHT, ZO_DyeingTopLevel_Keyboard, TOPRIGHT, 0, 130)
+		end)
+		return
+	end
 
 	restyleStationScene:RemoveFragment(RIGHT_BG_FRAGMENT)
 	restyleStationScene:RemoveFragment(MEDIUM_LEFT_PANEL_BG_FRAGMENT)

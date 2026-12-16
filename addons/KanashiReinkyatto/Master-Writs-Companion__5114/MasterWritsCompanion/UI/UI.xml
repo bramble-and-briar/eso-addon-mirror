@@ -324,7 +324,7 @@
 
     <!-- Settings: the price source and feedback. Opened by the gear next to the main window's title. -->
     <TopLevelControl name="MasterWritsCompanion_SettingsWindow" tier="HIGH" layer="OVERLAY" level="2" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
-      <Dimensions x="460" y="420" />
+      <Dimensions x="380" y="300" />
       <Anchor point="CENTER" offsetY="-40" />
       <OnMoveStop>MasterWritsCompanion.Settings.SavePosition()</OnMoveStop>
       <Controls>
@@ -335,89 +335,57 @@
         <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop">
           <AnchorFill />
         </Backdrop>
-        <Label name="$(parent)Title" font="ZoFontWinH2" text="MasterWrits Companion">
-          <Anchor point="TOPLEFT" offsetX="16" offsetY="12" />
+        <Label name="$(parent)Title" font="ZoFontWinH2" color="C5C29E">
+          <Anchor point="TOP" offsetY="12" />
         </Label>
         <Button name="$(parent)Close" inherits="ZO_CloseButton">
           <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
           <OnClicked>MasterWritsCompanion.Settings.Toggle()</OnClicked>
         </Button>
-        <Label name="$(parent)Subtitle" font="ZoFontWinH4" color="C5A56B">
-          <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetY="2" />
+        <Label name="$(parent)Addon" font="ZoFontWinH4" color="C5A56B">
+          <Anchor point="TOP" relativeTo="$(parent)Title" relativePoint="BOTTOM" offsetY="2" />
         </Label>
-        <Label name="$(parent)Version" font="ZoFontGameSmall" color="999999">
-          <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Subtitle" relativePoint="BOTTOMRIGHT" offsetX="10" offsetY="-2" />
+        <Label name="$(parent)Authors" font="ZoFontGameSmall" color="999999">
+          <Anchor point="TOP" relativeTo="$(parent)Addon" relativePoint="BOTTOM" offsetY="2" />
         </Label>
-        <Texture name="$(parent)Divider" textureFile="EsoUI/Art/Miscellaneous/horizontalDivider.dds">
-          <Dimensions y="4" />
-          <Anchor point="TOPLEFT" offsetX="8" offsetY="78" />
-          <Anchor point="TOPRIGHT" offsetX="-8" offsetY="78" />
-        </Texture>
 
+        <!-- A block's heading stands between two lines (their length is set from Lua). -->
         <Label name="$(parent)PriceTitle" font="ZoFontWinH4" color="D4B477">
-          <Anchor point="TOPLEFT" offsetX="18" offsetY="92" />
+          <Anchor point="TOP" relativeTo="$(parent)Authors" relativePoint="BOTTOM" offsetY="16" />
         </Label>
-        <Label name="$(parent)PriceHint" font="ZoFontGameSmall" color="999999">
-          <Dimensions x="424" />
-          <Anchor point="TOPLEFT" relativeTo="$(parent)PriceTitle" relativePoint="BOTTOMLEFT" offsetY="2" />
+        <Label name="$(parent)PriceHint" font="ZoFontGameSmall" color="999999" horizontalAlignment="CENTER">
+          <Dimensions x="344" />
+          <Anchor point="TOP" relativeTo="$(parent)PriceTitle" relativePoint="BOTTOM" offsetY="4" />
         </Label>
-        <!-- A drop-down: the chosen price addon; click lists the installed ones. -->
-        <Control name="$(parent)PriceSource" mouseEnabled="true">
-          <Dimensions x="300" y="30" />
-          <Anchor point="TOPLEFT" relativeTo="$(parent)PriceHint" relativePoint="BOTTOMLEFT" offsetY="8" />
-          <OnMouseUp>if upInside then MasterWritsCompanion.Settings.ShowPriceSourceMenu(self) end</OnMouseUp>
-          <OnMouseEnter>MasterWritsCompanion.Settings.OnPriceSourceEnter(self)</OnMouseEnter>
-          <OnMouseExit>MasterWritsCompanion.Settings.OnPriceSourceExit(self)</OnMouseExit>
-          <Controls>
-            <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop">
-              <AnchorFill />
-            </Backdrop>
-            <Texture name="$(parent)Highlight" hidden="true">
-              <Anchor point="TOPLEFT" offsetX="4" offsetY="4" />
-              <Anchor point="BOTTOMRIGHT" offsetX="-4" offsetY="-4" />
-            </Texture>
-            <Label name="$(parent)Text" font="ZoFontGame" verticalAlignment="CENTER" wrapMode="ELLIPSIS" maxLineCount="1">
-              <Anchor point="TOPLEFT" offsetX="10" />
-              <Anchor point="BOTTOMRIGHT" offsetX="-30" />
-            </Label>
-            <Texture name="$(parent)Arrow" textureFile="EsoUI/Art/Buttons/scrollbox_downArrow_up.dds">
-              <Dimensions x="16" y="16" />
-              <Anchor point="RIGHT" offsetX="-8" />
-            </Texture>
-          </Controls>
+        <!-- The game's drop-down: the price addon (its items: Settings.lua). -->
+        <Control name="$(parent)PriceSource" inherits="ZO_ComboBox">
+          <Dimensions x="344" y="31" />
+          <Anchor point="TOP" relativeTo="$(parent)PriceHint" relativePoint="BOTTOM" offsetY="8" />
         </Control>
-        <!-- What Auto means: the order the price addons are tried in. -->
-        <Label name="$(parent)PriceAuto" font="ZoFontGameSmall" color="999999">
-          <Dimensions x="424" />
+        <!-- What Auto means: the price addons in the order it tries them, coloured: in use, installed, missing. -->
+        <Label name="$(parent)PriceChain" font="ZoFontGameSmall" color="999999" horizontalAlignment="CENTER">
+          <Dimensions x="344" />
           <Anchor point="TOPLEFT" relativeTo="$(parent)PriceSource" relativePoint="BOTTOMLEFT" offsetY="6" />
         </Label>
-        <Texture name="$(parent)Divider2" textureFile="EsoUI/Art/Miscellaneous/horizontalDivider.dds">
-          <Dimensions x="444" y="4" />
-          <Anchor point="TOPLEFT" relativeTo="$(parent)PriceAuto" relativePoint="BOTTOMLEFT" offsetX="-10" offsetY="12" />
-        </Texture>
 
         <Label name="$(parent)FeedbackTitle" font="ZoFontWinH4" color="D4B477">
-          <Anchor point="TOPLEFT" relativeTo="$(parent)Divider2" relativePoint="BOTTOMLEFT" offsetX="10" offsetY="14" />
+          <Anchor point="TOP" relativeTo="$(parent)PriceChain" relativePoint="BOTTOM" offsetY="14" />
         </Label>
-        <Texture name="$(parent)FeedbackIcon" textureFile="EsoUI/Art/Mail/mail_tabIcon_compose_up.dds">
-          <Dimensions x="32" y="32" />
-          <Anchor point="LEFT" relativeTo="$(parent)FeedbackTitle" relativePoint="RIGHT" offsetX="4" />
-        </Texture>
-        <Label name="$(parent)FeedbackHint" font="ZoFontGameSmall" color="999999">
-          <Dimensions x="424" />
-          <Anchor point="TOPLEFT" relativeTo="$(parent)FeedbackTitle" relativePoint="BOTTOMLEFT" offsetY="2" />
+        <Label name="$(parent)FeedbackHint" font="ZoFontGameSmall" color="999999" horizontalAlignment="CENTER">
+          <Dimensions x="344" />
+          <Anchor point="TOP" relativeTo="$(parent)FeedbackTitle" relativePoint="BOTTOM" offsetY="4" />
         </Label>
         <!-- In-game mail reaches the authors only on their server: elsewhere the button is off and says why. -->
         <Button name="$(parent)FeedbackMail" inherits="ZO_DefaultButton">
-          <Dimensions x="208" y="36" />
-          <Anchor point="BOTTOMLEFT" offsetX="18" offsetY="-18" />
+          <Dimensions x="166" y="32" />
+          <Anchor point="TOPRIGHT" relativeTo="$(parent)FeedbackHint" relativePoint="BOTTOM" offsetX="-6" offsetY="8" />
           <OnClicked>MasterWritsCompanion.Settings.MailAuthors()</OnClicked>
           <OnMouseEnter>MasterWritsCompanion.Settings.OnMailEnter(self)</OnMouseEnter>
           <OnMouseExit>ZO_Tooltips_HideTextTooltip()</OnMouseExit>
         </Button>
         <Button name="$(parent)FeedbackESOUI" inherits="ZO_DefaultButton">
-          <Dimensions x="208" y="36" />
-          <Anchor point="BOTTOMRIGHT" offsetX="-18" offsetY="-18" />
+          <Dimensions x="166" y="32" />
+          <Anchor point="TOPLEFT" relativeTo="$(parent)FeedbackHint" relativePoint="BOTTOM" offsetX="6" offsetY="8" />
           <OnClicked>MasterWritsCompanion.Settings.OpenESOUI()</OnClicked>
         </Button>
       </Controls>
@@ -571,6 +539,21 @@
                 <Label name="$(parent)Session" font="ZoFontGame" color="999999">
                   <Anchor point="TOPLEFT" offsetX="16" offsetY="128" />
                 </Label>
+                <Label name="$(parent)Xp" font="ZoFontGame" mouseEnabled="true">
+                  <Anchor point="LEFT" relativeTo="$(parent)Session" relativePoint="RIGHT" offsetX="24" />
+                  <OnMouseEnter>ZO_Tooltips_ShowTextTooltip(self, TOP, MasterWritsCompanion.L.XP_GAINED_TOOLTIP)</OnMouseEnter>
+                  <OnMouseExit>ZO_Tooltips_HideTextTooltip()</OnMouseExit>
+                </Label>
+                <Label name="$(parent)Gold" font="ZoFontGame" mouseEnabled="true">
+                  <Anchor point="LEFT" relativeTo="$(parent)Xp" relativePoint="RIGHT" offsetX="24" />
+                  <OnMouseEnter>ZO_Tooltips_ShowTextTooltip(self, TOP, MasterWritsCompanion.L.GOLD_GAINED_TOOLTIP)</OnMouseEnter>
+                  <OnMouseExit>ZO_Tooltips_HideTextTooltip()</OnMouseExit>
+                </Label>
+                <Label name="$(parent)Vouchers" font="ZoFontGame" mouseEnabled="true">
+                  <Anchor point="LEFT" relativeTo="$(parent)Gold" relativePoint="RIGHT" offsetX="24" />
+                  <OnMouseEnter>ZO_Tooltips_ShowTextTooltip(self, TOP, MasterWritsCompanion.L.VOUCHERS_GAINED_TOOLTIP)</OnMouseEnter>
+                  <OnMouseExit>ZO_Tooltips_HideTextTooltip()</OnMouseExit>
+                </Label>
                 <!-- A column at the right edge, lined up with the Craft button below the panel. -->
                 <Button name="$(parent)Reset" inherits="ZO_DefaultButton">
                   <Dimensions x="150" />
@@ -627,6 +610,9 @@
                 </Button>
                 <Button name="$(parent)AutoHandIn" inherits="ZO_CheckButton">
                   <Anchor point="TOPLEFT" relativeTo="$(parent)Import" relativePoint="BOTTOMLEFT" offsetX="8" offsetY="12" />
+                </Button>
+                <Button name="$(parent)OpenRewards" inherits="ZO_CheckButton">
+                  <Anchor point="TOPLEFT" relativeTo="$(parent)AutoHandIn" relativePoint="BOTTOMLEFT" offsetY="8" />
                 </Button>
                 <!-- Both anchors of each label share one top edge (table and Withdraw start at the same height),
                      so the labels only stretch sideways and the advice wraps below its title. -->

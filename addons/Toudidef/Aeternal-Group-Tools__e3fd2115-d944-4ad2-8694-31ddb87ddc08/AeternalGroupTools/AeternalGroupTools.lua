@@ -9,6 +9,7 @@ local ADDON_NAME = "AeternalGroupTools"
 local MAIN_LOOP_NAME = "AeternalGroupToolsMainLoop"
 local PULSE_LOOP_NAME = "AeternalGroupToolsPulseLoop"
 local LOOP_3D_NAME = "AeternalGroupTools3DLoop"
+local CAMP_LOOP_NAME = "AeternalGroupToolsCampPreviewLoop"
 local ROSTER_DEBOUNCE_NAME = "AeternalGroupToolsRosterDebounce"
 
 -- Identifiant du micro-protocole LibGroupBroadcast (barre active + synchro)
@@ -22,18 +23,49 @@ local MAX_SCREEN_ALERTS = 4
 local BORDER_SIZE = 3
 local ZONE_CHECK_TICK_DIVISOR = 8 -- 8 * 250 ms = vérification des zones toutes les 2 s
 
+-- Détection automatique de la langue française du client ESO
+local IS_FR = (GetCVar and GetCVar("language.2") == "fr") or false
+local function T(en, fr)
+    return IS_FR and fr or en
+end
+
+-- Chaînes HUD pré-résolues au chargement (zéro branchement de traduction en combat)
+local STR = {
+    ULTS_READY    = T("Ults Ready: %d/%d", "Ultis prêts : %d/%d"),
+    LEADER_CRIT   = T("Leader Crit HP", "Chef PV Crit"),
+    HEALER_CRIT   = T("Healer Crit HP", "Healer PV Crit"),
+    SHIELDER_CRIT = T("Shielder Crit HP", "Shielder PV Crit"),
+    TANK_CRIT     = T("Tank Crit HP", "Tank PV Crit"),
+    DD_CRIT       = T("DD Crit HP", "DD PV Crit"),
+    IN_COMBAT     = T("In Combat", "En combat"),
+    NOT_IN_COMBAT = T("Not in Combat", "Hors combat"),
+    OFFLINE       = T("OFF", "HORS"),
+    DEAD          = T("DEAD", "MORT"),
+    REZ           = "REZ",
+    ACCEPT        = T("ACCEPT", "ACCEPTER"),
+    ULT_FALLBACK  = T("Ult ", "Ulti "),
+}
+
 local AeternalGroupTools = {
     name = ADDON_NAME,
-    version = "1.7",
+    version = "1.9.1",
     mainInterval = 250,         -- Suivi rez / zone : 4 Hz (zone vérifiée à 0.5 Hz)
     pulseInterval = 50,         -- Pulsation fluide des alertes critiques : 20 Hz (uniquement si active)
     loop3DInterval = 16,        -- Mise à jour fluide des éléments 3D (~60 Hz)
+    campInterval = 100,         -- Suivi de la portée des camps sur la carte (10 Hz, uniquement si slotté en Cyro)
     previewMode = false,
     previewMarkerOnSelf = false,
     testBeamRole = "Off",       -- "Off", "Leader", "Healer", "Tank / Shielder", "DD", "Dead"
     mainLoopActive = false,
     pulseLoopActive = false,
     loop3DActive = false,
+    campLoopActive = false,
+    campPinRegistered = false,
+    campPinPlaced = false,
+    forwardCampSlotted = false,
+    playerAlliance = 0,
+    lastCampX = -1,
+    lastCampY = -1,
     rosterDebounceActive = false,
     zoneCheckCounter = 0,
     groupActiveCount = 0,
@@ -63,6 +95,7 @@ local AeternalGroupTools = {
 local math_floor = math.floor
 local math_min = math.min
 local math_max = math.max
+local math_abs = math.abs
 local math_pi = math.pi
 local math_atan2 = math.atan2
 local string_format = string.format
@@ -80,14 +113,20 @@ local GetGroupMemberSelectedRole = GetGroupMemberSelectedRole
 local GetUnitName = GetUnitName
 local GetUnitDisplayName = GetUnitDisplayName
 local GetUnitClassId = GetUnitClassId
+local GetUnitAlliance = GetUnitAlliance
 local GetUnitPower = GetUnitPower
 local GetUnitZone = GetUnitZone
 local GetUnitRawWorldPosition = GetUnitRawWorldPosition
 local GetUnitAttributeVisualizerEffectInfo = GetUnitAttributeVisualizerEffectInfo
 local GetActiveWeaponPairInfo = GetActiveWeaponPairInfo
+local GetCurrentQuickslot = GetCurrentQuickslot
+local GetSlotTexture = GetSlotTexture
 local GetSlotBoundId = GetSlotBoundId
 local GetAbilityCost = GetAbilityCost
 local GetAbilityIcon = GetAbilityIcon
+local GetMapType = GetMapType
+local GetMapFilterType = GetMapFilterType
+local GetMapPlayerPosition = GetMapPlayerPosition
 local GetPlayerCameraHeading = GetPlayerCameraHeading
 local GetCameraForward = GetCameraForward
 local WorldPositionToGuiRender3DPosition = WorldPositionToGuiRender3DPosition
@@ -103,6 +142,7 @@ local IsUnitBeingResurrected = IsUnitBeingResurrected
 local DoesUnitHaveResurrectPending = DoesUnitHaveResurrectPending
 local IsUnitInGroupSupportRange = IsUnitInGroupSupportRange
 local IsUnitInDungeon = IsUnitInDungeon
+local IsInCyrodiil = IsInCyrodiil
 local IsInAvAZone = IsInAvAZone
 local IsActiveWorldBattleground = IsActiveWorldBattleground
 local IsReticleHidden = IsReticleHidden
@@ -124,11 +164,47 @@ local ROLE_TANK = LFG_ROLE_TANK or 2
 local ROLE_HEAL = LFG_ROLE_HEAL or 4
 local WEAPON_PAIR_BACKUP = ACTIVE_WEAPON_PAIR_BACKUP or 2
 
--- Table regroupée des constantes statiques, textures et choix LAM2 (préserve la limite Lua 5.1)
+-- Construit un mapping bidirectionnel valeur interne <-> libellé traduit (préserve les SavedVariables)
+local function MakeMappedChoices(entries)
+    local choices = {}
+    local toLabel = {}
+    local toValue = {}
+    for i = 1, #entries do
+        local item = entries[i]
+        local val = item[1]
+        local lbl = IS_FR and item[3] or item[2]
+        choices[i] = lbl
+        toLabel[val] = lbl
+        toValue[lbl] = val
+    end
+    return { choices = choices, toLabel = toLabel, toValue = toValue }
+end
+
+-- Table regroupée des constantes statiques, textures et choix LAM2 traduits
 local CFG = {
     TEX_BLANK  = "/esoui/art/icons/heraldrycrests_misc_blank_01.dds",
     TEX_LEADER = "esoui/art/unitframes/gamepad/gp_group_leader.dds",
     TEX_BEAM   = "AeternalGroupTools/indicator/beam.dds",
+
+    -- Configuration du cercle de portée des camps avancés en Cyrodiil (via LibMapPins)
+    CAMP_PIN_TYPE = "AGT_ForwardCampPreview",
+    CAMP_RADIUS   = 0.026000000536442,
+    CAMP_PIN_DATA = {
+        level = 110,
+        texture = nil,
+        size = 0,
+        grayscale = false,
+        insetX = 0,
+        insetY = 0,
+        minSize = 0,
+        showsPinAndArea = true,
+        isAnimated = false,
+    },
+    FORWARD_CAMP_TEXTURES = {
+        [ALLIANCE_ALDMERI_DOMINION]    = "/esoui/art/icons/ava_siege_ui_006.dds",
+        [ALLIANCE_EBONHEART_PACT]      = "/esoui/art/icons/ava_siege_ui_008.dds",
+        [ALLIANCE_DAGGERFALL_COVENANT] = "/esoui/art/icons/ava_siege_ui_007.dds",
+    },
 
     ROLE_ICONS = {
         [ROLE_DPS]  = "esoui/art/lfg/gamepad/lfg_roleicon_dps.dds",
@@ -173,9 +249,7 @@ local CFG = {
         ["Stone Tablet"]     = "$(STONE_TABLET_FONT)",
         ["Chat Font"]        = "$(CHAT_FONT)",
     },
-    fontChoices = {
-        "Gamepad Medium", "Gamepad Bold", "Medium (Default)", "Bold", "Antique", "Stone Tablet", "Chat Font"
-    },
+
     styleMapping = {
         ["Outline"]           = "outline",
         ["Thick Soft Shadow"] = "soft-shadow-thick",
@@ -183,15 +257,75 @@ local CFG = {
         ["Drop Shadow"]       = "shadow",
         ["None"]              = "",
     },
-    availableStyleChoices = { "Outline", "Thick Soft Shadow", "Thin Soft Shadow", "Drop Shadow", "None" },
-    borderPositionChoices = { "Left", "Right", "Left & Right", "Bottom", "Top", "Bottom & Top", "Hidden" },
-    infoValueChoices = { "Health Percent", "Health (Current / Max)", "Ult Percent", "Ult Points", "Hidden" },
-    groupLayoutChoices = { "2 Columns (2x6)", "1 Column (1x12)" },
+
+    fontMap = MakeMappedChoices({
+        { "Gamepad Medium",   "Gamepad Medium",   "Gamepad Moyen" },
+        { "Gamepad Bold",     "Gamepad Bold",     "Gamepad Gras" },
+        { "Medium (Default)", "Medium (Default)", "Moyen (Défaut)" },
+        { "Bold",             "Bold",             "Gras" },
+        { "Antique",          "Antique",          "Antique" },
+        { "Stone Tablet",     "Stone Tablet",     "Tablette de pierre" },
+        { "Chat Font",        "Chat Font",        "Police du chat" },
+    }),
+
+    styleMap = MakeMappedChoices({
+        { "Outline",           "Outline",           "Contour" },
+        { "Thick Soft Shadow", "Thick Soft Shadow", "Ombre douce épaisse" },
+        { "Thin Soft Shadow",  "Thin Soft Shadow",  "Ombre douce fine" },
+        { "Drop Shadow",       "Drop Shadow",       "Ombre portée" },
+        { "None",              "None",              "Aucun" },
+    }),
+
+    borderPosMap = MakeMappedChoices({
+        { "Left",         "Left",         "Gauche" },
+        { "Right",        "Right",        "Droite" },
+        { "Left & Right", "Left & Right", "Gauche & Droite" },
+        { "Bottom",       "Bottom",       "Bas" },
+        { "Top",          "Top",          "Haut" },
+        { "Bottom & Top", "Bottom & Top", "Bas & Haut" },
+        { "Hidden",       "Hidden",       "Masqué" },
+    }),
+
+    infoValueMap = MakeMappedChoices({
+        { "Health Percent",         "Health Percent",         "Pourcentage de vie" },
+        { "Health (Current / Max)", "Health (Current / Max)", "Vie (Actuelle / Max)" },
+        { "Ult Percent",            "Ult Percent",            "Pourcentage d'ultime" },
+        { "Ult Points",             "Ult Points",             "Points d'ultime" },
+        { "Hidden",                 "Hidden",                 "Masqué" },
+    }),
+
+    groupLayoutMap = MakeMappedChoices({
+        { "2 Columns (2x6)", "2 Columns (2x6)", "2 colonnes (2x6)" },
+        { "1 Column (1x12)", "1 Column (1x12)", "1 colonne (1x12)" },
+    }),
+
     tankLabelChoices = { "Tank", "Shielder" },
-    trackerLayoutChoices = { "Horizontal", "Vertical" },
-    markerStyleChoices = { "Arrow", "Glow Arrow" },
-    alertModeChoices = { "Text + Beam", "Beam", "Text", "None" },
-    testBeamChoices = { "Off", "Leader", "Healer", "Tank / Shielder", "DD", "Dead" },
+
+    trackerLayoutMap = MakeMappedChoices({
+        { "Horizontal", "Horizontal", "Horizontal" },
+        { "Vertical",   "Vertical",   "Vertical" },
+    }),
+
+    markerStyleMap = MakeMappedChoices({
+        { "Arrow",      "Arrow",      "Flèche" },
+        { "Glow Arrow", "Glow Arrow", "Flèche lumineuse" },
+    }),
+
+    alertModeMap = MakeMappedChoices({
+        { "Text + Beam", "Text + Beam", "Texte + Rayon" },
+        { "Beam",        "Beam",        "Rayon" },
+        { "Text",        "Text",        "Texte" },
+        { "None",        "None",        "Aucun" },
+    }),
+
+    testBeamMap = MakeMappedChoices({
+        { "Off",             "Off",             "Désactivé" },
+        { "Leader",          "Leader",          "Chef de groupe" },
+        { "Healer",          "Healer",          "Healer" },
+        { "Tank / Shielder", "Tank / Shielder", "Tank / Shielder" },
+        { "DD",              "DD",              "DD" },
+        { "Dead",            "Dead",            "Mort" },
+    }),
 }
 
 -- Table regroupée des caches bornés et tampons réutilisables (zéro allocation en combat)
@@ -238,11 +372,12 @@ local PREVIEW_MEMBERS = {
     { name = "@OfflineGuy",  role = ROLE_DPS,  classId = 3,   isLeader = false, hp = 0,     hpMax = 28000, shield = 0,     trauma = 0,     mag = 0.00, stam = 0.00, ultVal = 0,   u1 = 0,    c1 = 0,   u2 = 0,    c2 = 0,   back = false, i1 = CFG.TEX_BLANK,                                         i2 = CFG.TEX_BLANK,                                             online = false, dead = false, rez = 0, inRange = false, sameZone = false },
 }
 
--- Valeurs par défaut sauvegardées (v3 conservée pour ne pas perdre tes réglages existants)
+-- Valeurs par défaut sauvegardées (v3 conservée pour ne pas écraser tes positions actuelles)
 local defaults = {
     general = {
         hideBaseUnitFrames = true,
         pvpOnly = false,
+        campPreviewEnabled = true,
         outOfRangeAlpha = 0.45,
         otherZoneAlpha = 0.40,
         offlineAlpha = 0.40,
@@ -288,7 +423,7 @@ local defaults = {
         monitorTank = true,
         monitorDD = false,
         monitorLeader = true,
-        threshold = 35,
+        threshold = 50,
         pulseSpeed = 120,
         color = { r = 1.00, g = 0.20, b = 0.20, a = 1 },
         cardFlashEnabled = true,
@@ -305,9 +440,9 @@ local defaults = {
         screenTextColor = { r = 1.00, g = 0.22, b = 0.22, a = 1 },
         beamPvpOnly = true,
         beamShowDead = true,
-        beamWidth = 1.2,
+        beamWidth = 4.0,
         beamHeight = 60,
-        beamOpacity = 0.75,
+        beamOpacity = 1.0,
         beamThroughWalls = false,
         beamColors = {
             leader = { r = 0.72, g = 0.20, b = 1.00, a = 1 },
@@ -405,6 +540,7 @@ local RefreshScreenAlerts
 local RefreshCombatIndicator
 local RefreshGroupRoster
 local UpdateSlotPositions
+local RefreshCampPreviewState
 
 -- ============================================================================
 -- UTILITAIRES SANS ALLOCATION
@@ -630,6 +766,143 @@ local function IsAllowedByPvPSetting(pvpOnly)
 end
 
 -- ============================================================================
+-- APERÇU DE LA PORTÉE DES CAMPS AVANCÉS EN CYRODIIL (Via LibMapPins-1.0)
+-- Zéro recréation de pin en mouvement (déplacement par SetLocation + diffing)
+-- ============================================================================
+
+local function CanShowCampPreview()
+    if not LibMapPins or not AeternalGroupTools.campPinRegistered then return false end
+    local sv = AeternalGroupTools.savedVars
+    if not sv or not sv.general.campPreviewEnabled then return false end
+    if not IsInCyrodiil() then return false end
+    return AeternalGroupTools.forwardCampSlotted
+end
+
+local function RemoveCampPreviewPin()
+    if AeternalGroupTools.campPinPlaced and LibMapPins then
+        LibMapPins:RemoveCustomPin(CFG.CAMP_PIN_TYPE, CFG.CAMP_PIN_TYPE)
+    end
+    AeternalGroupTools.campPinPlaced = false
+    AeternalGroupTools.lastCampX = -1
+    AeternalGroupTools.lastCampY = -1
+end
+
+local function UpdateCampPreviewTick()
+    if not CanShowCampPreview() then
+        if AeternalGroupTools.campLoopActive then
+            AeternalGroupTools.campLoopActive = false
+            EVENT_MANAGER:UnregisterForUpdate(CAMP_LOOP_NAME)
+        end
+        RemoveCampPreviewPin()
+        return
+    end
+
+    -- Affiche le cercle uniquement lorsque la carte active est la carte de zone Cyrodiil
+    if GetMapType() ~= MAPTYPE_ZONE or GetMapFilterType() ~= MAP_FILTER_TYPE_AVA_CYRODIIL then
+        if AeternalGroupTools.campPinPlaced then
+            RemoveCampPreviewPin()
+        end
+        return
+    end
+
+    local nx, ny = GetMapPlayerPosition("player")
+    if not nx or not ny or (nx == 0 and ny == 0) then return end
+
+    local existingPin = LibMapPins:FindCustomPin(CFG.CAMP_PIN_TYPE, CFG.CAMP_PIN_TYPE)
+    if existingPin then
+        -- Diffing strict : zéro appel API tant que le joueur ne s'est pas déplacé
+        if math_abs(nx - AeternalGroupTools.lastCampX) < 0.0001
+            and math_abs(ny - AeternalGroupTools.lastCampY) < 0.0001 then
+            return
+        end
+        AeternalGroupTools.lastCampX = nx
+        AeternalGroupTools.lastCampY = ny
+        AeternalGroupTools.campPinPlaced = true
+        if existingPin.SetLocation then
+            existingPin:SetLocation(nx, ny, CFG.CAMP_RADIUS)
+        else
+            LibMapPins:RemoveCustomPin(CFG.CAMP_PIN_TYPE, CFG.CAMP_PIN_TYPE)
+            LibMapPins:CreatePin(CFG.CAMP_PIN_TYPE, CFG.CAMP_PIN_TYPE, nx, ny, CFG.CAMP_RADIUS)
+        end
+    else
+        AeternalGroupTools.lastCampX = nx
+        AeternalGroupTools.lastCampY = ny
+        LibMapPins:CreatePin(CFG.CAMP_PIN_TYPE, CFG.CAMP_PIN_TYPE, nx, ny, CFG.CAMP_RADIUS)
+        AeternalGroupTools.campPinPlaced = true
+    end
+end
+
+local function OnCampPinAddCallback()
+    if CanShowCampPreview() and GetMapType() == MAPTYPE_ZONE and GetMapFilterType() == MAP_FILTER_TYPE_AVA_CYRODIIL then
+        local nx, ny = GetMapPlayerPosition("player")
+        if nx and ny and not (nx == 0 and ny == 0) then
+            AeternalGroupTools.lastCampX = nx
+            AeternalGroupTools.lastCampY = ny
+            LibMapPins:CreatePin(CFG.CAMP_PIN_TYPE, CFG.CAMP_PIN_TYPE, nx, ny, CFG.CAMP_RADIUS)
+            AeternalGroupTools.campPinPlaced = true
+        end
+    end
+end
+
+local function NoopCampResize() end
+
+RefreshCampPreviewState = function(slotId)
+    if not LibMapPins or not AeternalGroupTools.campPinRegistered then return end
+
+    local activeSlot = slotId or GetCurrentQuickslot()
+    local alliance = AeternalGroupTools.playerAlliance
+    if not alliance or alliance == 0 then
+        alliance = GetUnitAlliance("player")
+        AeternalGroupTools.playerAlliance = alliance
+    end
+
+    local expectedTex = CFG.FORWARD_CAMP_TEXTURES[alliance]
+    local currentTex = activeSlot and GetSlotTexture(activeSlot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL) or nil
+    AeternalGroupTools.forwardCampSlotted = (expectedTex ~= nil and currentTex == expectedTex)
+
+    if CanShowCampPreview() then
+        if not AeternalGroupTools.campLoopActive then
+            AeternalGroupTools.campLoopActive = true
+            EVENT_MANAGER:RegisterForUpdate(CAMP_LOOP_NAME, AeternalGroupTools.campInterval, UpdateCampPreviewTick)
+        end
+        UpdateCampPreviewTick()
+    else
+        if AeternalGroupTools.campLoopActive then
+            AeternalGroupTools.campLoopActive = false
+            EVENT_MANAGER:UnregisterForUpdate(CAMP_LOOP_NAME)
+        end
+        RemoveCampPreviewPin()
+    end
+end
+
+local function OnActiveQuickslotChanged(_, slotId)
+    RefreshCampPreviewState(slotId)
+end
+
+local function OnHotbarsUpdatedForCamp()
+    RefreshCampPreviewState(nil)
+end
+
+local function OnCampWorldMapChanged()
+    if AeternalGroupTools.campLoopActive or AeternalGroupTools.campPinPlaced then
+        UpdateCampPreviewTick()
+    end
+end
+
+local function SetupForwardCampPreview()
+    if not LibMapPins or not LibMapPins.AddPinType then return end
+    if AeternalGroupTools.campPinRegistered then return end
+
+    local ok = pcall(function()
+        LibMapPins:AddPinType(CFG.CAMP_PIN_TYPE, OnCampPinAddCallback, NoopCampResize, CFG.CAMP_PIN_DATA, nil)
+    end)
+    if ok then
+        AeternalGroupTools.campPinRegistered = true
+        CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", OnCampWorldMapChanged)
+    end
+end
+
+-- ============================================================================
 -- NEUTRALISATION SANDBOX-SAFE DU HUD DE GROUPE NATIF (ZO_UnitFramesGroups)
 -- ============================================================================
 
@@ -834,7 +1107,6 @@ local function SetHighlightBorderColor(borderObj, r, g, b, a)
     borderObj.r:SetColor(r, g, b, a)
 end
 
--- Crée une carte de membre du groupe (pré-allouée pour slots 1..12)
 local function CreateGroupSlotControl(index)
     local wm = WINDOW_MANAGER
     local prefix = ADDON_NAME .. "_Slot" .. index
@@ -947,7 +1219,6 @@ local function CreateGroupSlotControl(index)
     nameLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     nameLabel:SetMaxLineCount(1)
 
-    -- Valeur placée sous le nom (alignée à gauche)
     local infoUnderLabel = wm:CreateControl(prefix .. "InfoUnder", healthBar, CT_LABEL)
     infoUnderLabel:SetDrawTier(DT_HIGH)
     infoUnderLabel:SetDrawLayer(DL_OVERLAY)
@@ -957,7 +1228,6 @@ local function CreateGroupSlotControl(index)
     infoUnderLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     infoUnderLabel:SetMaxLineCount(1)
 
-    -- Valeur placée à droite (centrée verticalement en grande taille, largeur auto sans troncature)
     local infoRightLabel = wm:CreateControl(prefix .. "InfoRight", healthBar, CT_LABEL)
     infoRightLabel:SetDrawTier(DT_HIGH)
     infoRightLabel:SetDrawLayer(DL_OVERLAY)
@@ -966,7 +1236,6 @@ local function CreateGroupSlotControl(index)
     infoRightLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     infoRightLabel:SetMaxLineCount(1)
 
-    -- Zone droite : 2 icônes d'ultimes côte à côte (Frontbar + Backbar)
     local ult1Box = wm:CreateControl(prefix .. "Ult1Box", container, CT_CONTROL)
     local ult1BG = wm:CreateControl(prefix .. "Ult1BG", ult1Box, CT_TEXTURE)
     ult1BG:SetAnchorFill()
@@ -1155,7 +1424,7 @@ local function CreateCustomTrackersControl()
             label = label,
             rawId = 0,
             normId = 0,
-            shortName = "Ult " .. i,
+            shortName = STR.ULT_FALLBACK .. i,
             iconPath = CFG.TEX_BLANK,
             lastMatchedReady = -1,
             lastMatchedTotal = -1,
@@ -1426,7 +1695,7 @@ local function RebuildCustomTrackersMetadata()
             ui.rawId = rawId
             ui.normId = NormalizeUltId(rawId)
             local shortName = TruncateName10(entry.name)
-            ui.shortName = (shortName ~= "") and shortName or ("Ult " .. i)
+            ui.shortName = (shortName ~= "") and shortName or (STR.ULT_FALLBACK .. i)
             ui.iconPath = GetCachedUltIcon(rawId)
             ui.lastMatchedReady = -1
             ui.lastMatchedTotal = -1
@@ -1542,7 +1811,6 @@ local function ApplyGroupFrameVisuals()
     local healthH = math_max(14, innerH - resBlockH)
     local smallIconSz = math_max(11, math_min(14, math_floor((healthH - 2) * 0.5)))
 
-    -- Répartition anti-chevauchement entre le nom (haut gauche), la valeur sous le nom (bas gauche) et la valeur à droite
     local underMode = cfg.infoUnderMode or "Health Percent"
     local rightMode = cfg.infoRightMode or "Ult Percent"
     local hasUnder = (underMode ~= "Hidden")
@@ -1630,7 +1898,6 @@ local function ApplyGroupFrameVisuals()
 
         ui.crownIcon:SetDimensions(smallIconSz, smallIconSz)
 
-        -- Valeur à droite (grande taille, centrée verticalement, largeur auto sans troncature)
         ui.infoRightLabel:SetFont(rightFont)
         ui.infoRightLabel:ClearAnchors()
         ui.infoRightLabel:SetAnchor(RIGHT, ui.healthBar, RIGHT, -3, 0)
@@ -1638,7 +1905,6 @@ local function ApplyGroupFrameVisuals()
         ui.infoRightLabel:SetHeight(healthH)
         SetHiddenIfChanged(ui.infoRightLabel, not hasRight)
 
-        -- Nom (haut gauche ou centré si aucune valeur en dessous) et valeur sous le nom (bas gauche)
         ui.nameLabel:SetFont(mainFont)
         ui.nameLabel:SetHeight(nameH)
 
@@ -1894,7 +2160,7 @@ local function ApplyBeams3DVisuals()
     local cfg = AeternalGroupTools.savedVars.alert
     if not cfg then return end
 
-    local w = cfg.beamWidth or 1.2
+    local w = cfg.beamWidth or 4.0
     local h = cfg.beamHeight or 60
     local useDepth = not (cfg.beamThroughWalls == true)
 
@@ -1918,7 +2184,7 @@ end
 local function GetBeamColorByKey(colorKey)
     local cfg = AeternalGroupTools.savedVars.alert
     local cols = cfg and cfg.beamColors
-    local alpha = (cfg and cfg.beamOpacity) or 0.75
+    local alpha = (cfg and cfg.beamOpacity) or 1.0
 
     if colorKey == 1 then
         local r, g, b = GetRGBA(cols and cols.dead, 1.00, 0.12, 0.12, 1)
@@ -1971,7 +2237,7 @@ local function CheckSlotCriticalAlert(d)
     if not IsTextAlertEnabled() then return false end
     local alertCfg = AeternalGroupTools.savedVars.alert
     if not d.active or not d.isOnline or d.isDead then return false end
-    if d.hpPct <= 0 or d.hpPct > (alertCfg.threshold or 35) then return false end
+    if d.hpPct <= 0 or d.hpPct > (alertCfg.threshold or 50) then return false end
 
     if alertCfg.monitorLeader and d.isLeader then return true end
     if alertCfg.monitorHealer and d.role == ROLE_HEAL then return true end
@@ -1989,7 +2255,7 @@ local function ComputeBeamColorKeyForSlot(d)
         return alertCfg.beamShowDead and 1 or 0
     end
 
-    if d.hpPct <= 0 or d.hpPct > (alertCfg.threshold or 35) then
+    if d.hpPct <= 0 or d.hpPct > (alertCfg.threshold or 50) then
         return 0
     end
     if alertCfg.monitorLeader and d.isLeader then return 2 end
@@ -1999,7 +2265,6 @@ local function ComputeBeamColorKeyForSlot(d)
     return 0
 end
 
--- Calcule texte et type de couleur (1 = Vie, 2 = Ultime, 0 = Neutre/Statut)
 local function ComputeInfoLine(mode, d, ui, displayHp, displayMax, effCost1, effCost2)
     if mode == "Hidden" then
         return "", 0
@@ -2112,7 +2377,7 @@ local function RenderSingleSlot(slotIndex)
         end
     end
 
-    -- 4. Magicka & Stamina (empilées sous la vie, sans valeurs texte)
+    -- 4. Magicka & Stamina
     if cfg.showMagStam then
         local magVal = (d.isOnline and not d.isDead and d.hasResourceData) and d.magPct or 0
         if ui.lastMag ~= magVal then
@@ -2126,7 +2391,7 @@ local function RenderSingleSlot(slotIndex)
         end
     end
 
-    -- 5. Valeur sous le nom (gauche) + valeur à droite (grande taille) avec couleurs configurables
+    -- 5. Valeur sous le nom (gauche) + valeur à droite (grande taille)
     local underMode = cfg.infoUnderMode or "Health Percent"
     local rightMode = cfg.infoRightMode or "Ult Percent"
     local hasUnder = (underMode ~= "Hidden")
@@ -2137,12 +2402,12 @@ local function RenderSingleSlot(slotIndex)
 
     if not d.isOnline then
         if hasRight then
-            rightText = "OFF"
+            rightText = STR.OFFLINE
         elseif hasUnder then
-            underText = "OFF"
+            underText = STR.OFFLINE
         end
     elseif d.isDead then
-        local statusTxt = (d.rezState == 2) and "ACCEPT" or ((d.rezState == 1) and "REZ" or "DEAD")
+        local statusTxt = (d.rezState == 2) and STR.ACCEPT or ((d.rezState == 1) and STR.REZ or STR.DEAD)
         local underIsUlt = (underMode == "Ult Percent" or underMode == "Ult Points")
         local rightIsUlt = (rightMode == "Ult Percent" or rightMode == "Ult Points")
         if hasUnder and not underIsUlt then
@@ -2219,7 +2484,6 @@ local function RenderSingleSlot(slotIndex)
         ui.infoUnderLabel:ClearAnchors()
 
         if hasUnder then
-            -- Nom sur la moitié supérieure, valeur juste en dessous ; tous deux s'arrêtent devant infoRightLabel
             ui.nameLabel:SetAnchor(TOPLEFT, ui.healthBar, TOPLEFT, nameLeftPad, 0)
             ui.infoUnderLabel:SetAnchor(BOTTOMLEFT, ui.healthBar, BOTTOMLEFT, baseLeftPad, 0)
             if hasRight then
@@ -2230,7 +2494,6 @@ local function RenderSingleSlot(slotIndex)
                 ui.infoUnderLabel:SetAnchor(BOTTOMRIGHT, ui.healthBar, BOTTOMRIGHT, -3, 0)
             end
         else
-            -- Nom centré verticalement sur toute la hauteur de la barre
             ui.nameLabel:SetAnchor(LEFT, ui.healthBar, LEFT, nameLeftPad, 0)
             if hasRight then
                 ui.nameLabel:SetAnchor(RIGHT, ui.infoRightLabel, LEFT, -4, 0)
@@ -2250,7 +2513,7 @@ local function RenderSingleSlot(slotIndex)
         ui.roleIcon:SetTexture(roleTex)
     end
 
-    -- 7. Nom et couleur selon état (Blanc / Rouge mort / Jaune rez / Vert rez reçu / Gris offline)
+    -- 7. Nom et couleur selon état
     if ui.lastName ~= d.displayName then
         ui.lastName = d.displayName
         ui.nameLabel:SetText(d.displayName)
@@ -2378,7 +2641,7 @@ RefreshScreenAlerts = function()
     end
 
     local leaderCrit, healCrit, tankCrit, ddCrit = false, false, false, false
-    local threshold = alertCfg.threshold or 35
+    local threshold = alertCfg.threshold or 50
 
     for i = 1, MAX_GROUP_SLOTS do
         local d = AeternalGroupTools.slotData[i]
@@ -2402,16 +2665,16 @@ RefreshScreenAlerts = function()
 
         if idx == 1 and leaderCrit then
             active = true
-            text = "Leader Crit HP"
+            text = STR.LEADER_CRIT
         elseif idx == 2 and healCrit then
             active = true
-            text = "Healer Crit HP"
+            text = STR.HEALER_CRIT
         elseif idx == 3 and tankCrit then
             active = true
-            text = (tankWord == "Shielder") and "Shielder Crit HP" or "Tank Crit HP"
+            text = (tankWord == "Shielder") and STR.SHIELDER_CRIT or STR.TANK_CRIT
         elseif idx == 4 and ddCrit then
             active = true
-            text = "DD Crit HP"
+            text = STR.DD_CRIT
         end
 
         if active then
@@ -2460,7 +2723,7 @@ RefreshCombatIndicator = function()
 
     if ui.lastState ~= inCombat then
         ui.lastState = inCombat
-        local txt = inCombat and "In Combat" or "Not in Combat"
+        local txt = inCombat and STR.IN_COMBAT or STR.NOT_IN_COMBAT
         ui.label:SetText(txt)
 
         local r, g, b, a
@@ -2552,12 +2815,12 @@ RefreshSummaryAndCustomTrackers = function()
             sumUI.lastTankReady = tankReady
             sumUI.lastFlagsKey = flagsKey
 
-            local text = string_format("Ults Ready: %d/%d", totalReady, totalCount)
+            local text = string_format(STR.ULTS_READY, totalReady, totalCount)
             if sumCfg.showDD then
                 text = string_format("%s - DD %d/%d", text, ddReady, ddCount)
             end
             if sumCfg.showSupport then
-                text = string_format("%s - Support %d/%d", text, healReady, healCount)
+                text = string_format("%s - Healer %d/%d", text, healReady, healCount)
             end
             if sumCfg.showTank then
                 local tLbl = (sumCfg.tankLabel == "Shielder") and "Shielder" or "Tank"
@@ -2928,7 +3191,10 @@ local function SetupActiveBarProtocol()
     if not ok or not handler then return end
 
     handler:SetDisplayName("Aeternal Group Tools")
-    handler:SetDescription("Shares active weapon bar state for exact ultimate readiness.")
+    handler:SetDescription(T(
+        "Shares active weapon bar state for exact ultimate readiness.",
+        "Partage la barre d'arme active pour la disponibilité exacte des ultimes."
+    ))
 
     local okProto, proto = pcall(function()
         local p = handler:DeclareProtocol(PROTOCOL_ID_ACTIVE_BAR, "AeternalActiveBar")
@@ -3686,17 +3952,20 @@ end
 
 local function OnPlayerActivated()
     AeternalGroupTools.inCombat = IsUnitInCombat("player")
+    AeternalGroupTools.playerAlliance = GetUnitAlliance("player")
     HookHudScenes()
     ApplyBaseUnitFramesSuppression()
     RefreshGroupRoster()
     RefreshVisibilityAndLoops()
+    SetupForwardCampPreview()
+    RefreshCampPreviewState(nil)
     if IsUnitGrouped("player") then
         SendActiveBarState(true)
     end
 end
 
 -- ============================================================================
--- MENU DE CONFIGURATION LIBADDONMENU-2.0 (Interface en anglais)
+-- MENU DE CONFIGURATION LIBADDONMENU-2.0 (Bilingue auto EN / FR)
 -- ============================================================================
 
 local function BuildSettingsMenu()
@@ -3717,7 +3986,7 @@ local function BuildSettingsMenu()
 
     local customControls = {
         {
-            type = "checkbox", name = "Enable Custom Ultimate Trackers",
+            type = "checkbox", name = T("Enable Custom Ultimate Trackers", "Activer le suivi d'ultimes personnalisés"),
             getFunc = function() return sv.customTrackers.enabled end,
             setFunc = function(v)
                 sv.customTrackers.enabled = v
@@ -3726,37 +3995,37 @@ local function BuildSettingsMenu()
             end,
         },
         {
-            type = "slider", name = "Position X", min = -1500, max = 1500, step = 5,
+            type = "slider", name = T("Position X", "Position X"), min = -1500, max = 1500, step = 5,
             getFunc = function() return sv.customTrackers.x end,
             setFunc = function(v) sv.customTrackers.x = v; ApplyCustomTrackersVisuals() end,
         },
         {
-            type = "slider", name = "Position Y", min = -1000, max = 1000, step = 5,
+            type = "slider", name = T("Position Y", "Position Y"), min = -1000, max = 1000, step = 5,
             getFunc = function() return sv.customTrackers.y end,
             setFunc = function(v) sv.customTrackers.y = v; ApplyCustomTrackersVisuals() end,
         },
         {
-            type = "dropdown", name = "Layout", choices = CFG.trackerLayoutChoices,
-            getFunc = function() return sv.customTrackers.layout end,
-            setFunc = function(v) sv.customTrackers.layout = v; ApplyCustomTrackersVisuals() end,
+            type = "dropdown", name = T("Layout", "Disposition"), choices = CFG.trackerLayoutMap.choices,
+            getFunc = function() return CFG.trackerLayoutMap.toLabel[sv.customTrackers.layout] or CFG.trackerLayoutMap.choices[1] end,
+            setFunc = function(lbl) sv.customTrackers.layout = CFG.trackerLayoutMap.toValue[lbl] or "Horizontal"; ApplyCustomTrackersVisuals() end,
         },
         {
-            type = "slider", name = "Slot Width", min = 80, max = 240, step = 2,
+            type = "slider", name = T("Slot Width", "Largeur d'emplacement"), min = 80, max = 240, step = 2,
             getFunc = function() return sv.customTrackers.slotWidth end,
             setFunc = function(v) sv.customTrackers.slotWidth = v; ApplyCustomTrackersVisuals() end,
         },
         {
-            type = "slider", name = "Slot Height", min = 24, max = 64, step = 2,
+            type = "slider", name = T("Slot Height", "Hauteur d'emplacement"), min = 24, max = 64, step = 2,
             getFunc = function() return sv.customTrackers.slotHeight end,
             setFunc = function(v) sv.customTrackers.slotHeight = v; ApplyCustomTrackersVisuals() end,
         },
         {
-            type = "slider", name = "Slot Spacing", min = 0, max = 24, step = 1,
+            type = "slider", name = T("Slot Spacing", "Espacement entre emplacements"), min = 0, max = 24, step = 1,
             getFunc = function() return sv.customTrackers.spacing end,
             setFunc = function(v) sv.customTrackers.spacing = v; ApplyCustomTrackersVisuals() end,
         },
         {
-            type = "slider", name = "Background Opacity", min = 0, max = 1, step = 0.1, decimals = 1,
+            type = "slider", name = T("Background Opacity", "Opacité du fond"), min = 0, max = 1, step = 0.1, decimals = 1,
             getFunc = function() return sv.customTrackers.bgOpacity end,
             setFunc = function(v)
                 sv.customTrackers.bgOpacity = math_floor(v * 10 + 0.5) / 10
@@ -3764,12 +4033,12 @@ local function BuildSettingsMenu()
             end,
         },
         {
-            type = "dropdown", name = "Border Position", choices = CFG.borderPositionChoices,
-            getFunc = function() return sv.customTrackers.borderPosition end,
-            setFunc = function(v) sv.customTrackers.borderPosition = v; ApplyCustomTrackersVisuals() end,
+            type = "dropdown", name = T("Border Position", "Position de la bordure"), choices = CFG.borderPosMap.choices,
+            getFunc = function() return CFG.borderPosMap.toLabel[sv.customTrackers.borderPosition] or CFG.borderPosMap.choices[1] end,
+            setFunc = function(lbl) sv.customTrackers.borderPosition = CFG.borderPosMap.toValue[lbl] or "Left"; ApplyCustomTrackersVisuals() end,
         },
         {
-            type = "colorpicker", name = "Border Color",
+            type = "colorpicker", name = T("Border Color", "Couleur de la bordure"),
             getFunc = function() return GetRGBA(sv.customTrackers.borderColor, 0.25, 0.80, 0.70, 1) end,
             setFunc = function(r, g, b, a)
                 SetColorInPlace(sv.customTrackers, "borderColor", r, g, b, a)
@@ -3777,22 +4046,22 @@ local function BuildSettingsMenu()
             end,
         },
         {
-            type = "dropdown", name = "Font Family", choices = CFG.fontChoices,
-            getFunc = function() return sv.customTrackers.font end,
-            setFunc = function(v) sv.customTrackers.font = v; ApplyCustomTrackersVisuals() end,
+            type = "dropdown", name = T("Font Family", "Police"), choices = CFG.fontMap.choices,
+            getFunc = function() return CFG.fontMap.toLabel[sv.customTrackers.font] or CFG.fontMap.choices[2] end,
+            setFunc = function(lbl) sv.customTrackers.font = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; ApplyCustomTrackersVisuals() end,
         },
         {
-            type = "dropdown", name = "Font Style", choices = CFG.availableStyleChoices,
-            getFunc = function() return sv.customTrackers.fontStyle end,
-            setFunc = function(v) sv.customTrackers.fontStyle = v; ApplyCustomTrackersVisuals() end,
+            type = "dropdown", name = T("Font Style", "Style de police"), choices = CFG.styleMap.choices,
+            getFunc = function() return CFG.styleMap.toLabel[sv.customTrackers.fontStyle] or CFG.styleMap.choices[1] end,
+            setFunc = function(lbl) sv.customTrackers.fontStyle = CFG.styleMap.toValue[lbl] or "Outline"; ApplyCustomTrackersVisuals() end,
         },
         {
-            type = "slider", name = "Font Size", min = 10, max = 32, step = 1,
+            type = "slider", name = T("Font Size", "Taille de police"), min = 10, max = 32, step = 1,
             getFunc = function() return sv.customTrackers.fontSize end,
             setFunc = function(v) sv.customTrackers.fontSize = v; ApplyCustomTrackersVisuals() end,
         },
         {
-            type = "colorpicker", name = "Default Text Color",
+            type = "colorpicker", name = T("Default Text Color", "Couleur du texte par défaut"),
             getFunc = function() return GetRGBA(sv.customTrackers.textColor, 1, 1, 1, 1) end,
             setFunc = function(r, g, b, a)
                 SetColorInPlace(sv.customTrackers, "textColor", r, g, b, a)
@@ -3801,7 +4070,7 @@ local function BuildSettingsMenu()
             end,
         },
         {
-            type = "colorpicker", name = "Ready Text Color",
+            type = "colorpicker", name = T("Ready Text Color", "Couleur du texte (prêt)"),
             getFunc = function() return GetRGBA(sv.customTrackers.readyColor, 0.20, 0.95, 0.30, 1) end,
             setFunc = function(r, g, b, a)
                 SetColorInPlace(sv.customTrackers, "readyColor", r, g, b, a)
@@ -3812,9 +4081,9 @@ local function BuildSettingsMenu()
     }
 
     for i = 1, MAX_CUSTOM_TRACKERS do
-        customControls[#customControls + 1] = { type = "header", name = "Tracker Slot " .. i }
+        customControls[#customControls + 1] = { type = "header", name = T("Tracker Slot ", "Emplacement ") .. i }
         customControls[#customControls + 1] = {
-            type = "checkbox", name = "Enable Slot " .. i,
+            type = "checkbox", name = T("Enable Slot ", "Activer l'emplacement ") .. i,
             getFunc = function() return sv.customTrackers.entries[i].enabled end,
             setFunc = function(v)
                 sv.customTrackers.entries[i].enabled = v
@@ -3823,8 +4092,11 @@ local function BuildSettingsMenu()
             end,
         }
         customControls[#customControls + 1] = {
-            type = "editbox", name = "Ability ID",
-            tooltip = "Enter the ESO Ability ID of the ultimate to track (base or morph ID).",
+            type = "editbox", name = T("Ability ID", "ID de compétence"),
+            tooltip = T(
+                "Enter the ESO Ability ID of the ultimate to track (base or morph ID).",
+                "Saisissez l'ID de compétence ESO de l'ultime à suivre (ID de base ou d'évolution)."
+            ),
             isMultiline = false,
             disabled = function() return not sv.customTrackers.entries[i].enabled end,
             getFunc = function() return tostring(sv.customTrackers.entries[i].abilityId or 0) end,
@@ -3835,8 +4107,11 @@ local function BuildSettingsMenu()
             end,
         }
         customControls[#customControls + 1] = {
-            type = "editbox", name = "Display Name (Max 10 chars)",
-            tooltip = "Custom short label shown on the tracker (automatically limited to 10 characters).",
+            type = "editbox", name = T("Display Name (Max 10 chars)", "Nom affiché (10 car. max)"),
+            tooltip = T(
+                "Custom short label shown on the tracker (automatically limited to 10 characters).",
+                "Nom court affiché sur le suivi (automatiquement limité à 10 caractères)."
+            ),
             isMultiline = false,
             disabled = function() return not sv.customTrackers.entries[i].enabled end,
             getFunc = function() return sv.customTrackers.entries[i].name or "" end,
@@ -3851,8 +4126,14 @@ local function BuildSettingsMenu()
     local options = {
         {
             type = "checkbox",
-            name = "|c00FF00Preview Mode (12-Player Test Group)|r",
-            tooltip = "Displays 12 dummy group members, alerts, counters, and the combat indicator to adjust your HUD while solo.",
+            name = T(
+                "|c00FF00Preview Mode (12-Player Test Group)|r",
+                "|c00FF00Mode Aperçu (Groupe de test 12 joueurs)|r"
+            ),
+            tooltip = T(
+                "Displays 12 dummy group members, alerts, counters, and the combat indicator to adjust your HUD while solo.",
+                "Affiche 12 joueurs fictifs, les alertes, les compteurs et l'indicateur de combat pour régler votre HUD en solo."
+            ),
             getFunc = function() return AeternalGroupTools.previewMode end,
             setFunc = function(v)
                 AeternalGroupTools.previewMode = v
@@ -3862,11 +4143,14 @@ local function BuildSettingsMenu()
         },
         {
             type = "submenu",
-            name = "General Settings",
+            name = T("General Settings", "Paramètres généraux"),
             controls = {
                 {
-                    type = "checkbox", name = "Hide Native Group Frames",
-                    tooltip = "Suppresses the default Gamepad group unit frames.",
+                    type = "checkbox", name = T("Hide Native Group Frames", "Masquer les cadres de groupe natifs"),
+                    tooltip = T(
+                        "Suppresses the default Gamepad group unit frames.",
+                        "Masque les barres de groupe Gamepad par défaut du jeu."
+                    ),
                     getFunc = function() return sv.general.hideBaseUnitFrames end,
                     setFunc = function(v)
                         sv.general.hideBaseUnitFrames = v
@@ -3874,8 +4158,11 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "checkbox", name = "PvP Zones Only (Cyrodiil / IC / BG)",
-                    tooltip = "Only displays the custom group HUD inside PvP zones.",
+                    type = "checkbox", name = T("PvP Zones Only (Cyrodiil / IC / BG)", "Zones JcJ uniquement (Cyrodiil / CI / CdB)"),
+                    tooltip = T(
+                        "Only displays the custom group HUD inside PvP zones.",
+                        "N'affiche le HUD de groupe personnalisé que dans les zones JcJ."
+                    ),
                     getFunc = function() return sv.general.pvpOnly end,
                     setFunc = function(v)
                         sv.general.pvpOnly = v
@@ -3883,17 +4170,31 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "slider", name = "Out-of-Range Opacity", min = 0.1, max = 1.0, step = 0.05, decimals = 2,
+                    type = "checkbox",
+                    name = T("Forward Camp Radius Preview (Cyrodiil)", "Aperçu de la portée des camps (Cyrodiil)"),
+                    tooltip = T(
+                        "Shows the live respawn radius on the Cyrodiil map and minimap whenever a Forward Camp is in your active quickslot (requires LibMapPins-1.0).",
+                        "Affiche en temps réel le cercle de portée de réanimation sur la carte et minimap de Cyrodiil tant qu'un camp avancé est dans votre emplacement rapide actif (nécessite LibMapPins-1.0)."
+                    ),
+                    disabled = function() return not AeternalGroupTools.campPinRegistered end,
+                    getFunc = function() return sv.general.campPreviewEnabled ~= false end,
+                    setFunc = function(v)
+                        sv.general.campPreviewEnabled = v
+                        RefreshCampPreviewState(nil)
+                    end,
+                },
+                {
+                    type = "slider", name = T("Out-of-Range Opacity", "Opacité hors de portée"), min = 0.1, max = 1.0, step = 0.05, decimals = 2,
                     getFunc = function() return sv.general.outOfRangeAlpha end,
                     setFunc = function(v) sv.general.outOfRangeAlpha = v; RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "slider", name = "Different Zone Opacity", min = 0.1, max = 1.0, step = 0.05, decimals = 2,
+                    type = "slider", name = T("Different Zone Opacity", "Opacité hors zone"), min = 0.1, max = 1.0, step = 0.05, decimals = 2,
                     getFunc = function() return sv.general.otherZoneAlpha end,
                     setFunc = function(v) sv.general.otherZoneAlpha = v; RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "slider", name = "Offline Opacity", min = 0.1, max = 1.0, step = 0.05, decimals = 2,
+                    type = "slider", name = T("Offline Opacity", "Opacité hors ligne"), min = 0.1, max = 1.0, step = 0.05, decimals = 2,
                     getFunc = function() return sv.general.offlineAlpha end,
                     setFunc = function(v) sv.general.offlineAlpha = v; RefreshAllSlotVisuals() end,
                 },
@@ -3901,66 +4202,78 @@ local function BuildSettingsMenu()
         },
         {
             type = "submenu",
-            name = "Group Frame Layout & Style",
+            name = T("Group Frame Layout & Style", "Disposition et style du cadre de groupe"),
             controls = {
                 {
-                    type = "checkbox", name = "Enable Group Frame",
+                    type = "checkbox", name = T("Enable Group Frame", "Activer le cadre de groupe"),
                     getFunc = function() return sv.groupFrame.enabled end,
                     setFunc = function(v) sv.groupFrame.enabled = v; RefreshVisibilityAndLoops() end,
                 },
                 {
-                    type = "dropdown", name = "Group Layout",
-                    tooltip = "Choose between two side-by-side columns (2x6) or a single vertical column placing players 7-12 below 1-6 (1x12).",
-                    choices = CFG.groupLayoutChoices,
-                    getFunc = function() return sv.groupFrame.layout or "2 Columns (2x6)" end,
-                    setFunc = function(v) sv.groupFrame.layout = v; ApplyGroupFrameVisuals() end,
+                    type = "dropdown", name = T("Group Layout", "Disposition du groupe"),
+                    tooltip = T(
+                        "Choose between two side-by-side columns (2x6) or a single vertical column placing players 7-12 below 1-6 (1x12).",
+                        "Choisissez entre deux colonnes côte à côte (2x6) ou une seule colonne verticale plaçant les joueurs 7-12 sous 1-6 (1x12)."
+                    ),
+                    choices = CFG.groupLayoutMap.choices,
+                    getFunc = function() return CFG.groupLayoutMap.toLabel[sv.groupFrame.layout or "2 Columns (2x6)"] or CFG.groupLayoutMap.choices[1] end,
+                    setFunc = function(lbl) sv.groupFrame.layout = CFG.groupLayoutMap.toValue[lbl] or "2 Columns (2x6)"; ApplyGroupFrameVisuals() end,
                 },
                 {
-                    type = "checkbox", name = "Auto-Sort Group (Leader -> Supports -> DD)",
-                    tooltip = "Automatically places the Leader first, followed by Healers, Shielders/Tanks, and DDs without affecting unit tracking.",
+                    type = "checkbox", name = T("Auto-Sort Group (Leader -> Healer -> Shielder/Tank -> DD)", "Tri automatique (Chef -> Healer -> Shielder/Tank -> DD)"),
+                    tooltip = T(
+                        "Automatically places the Leader first, followed by Healers, Shielders/Tanks, and DDs without affecting unit tracking.",
+                        "Place automatiquement le chef en premier, puis les Healer, les Shielder/Tank et les DD."
+                    ),
                     getFunc = function() return sv.groupFrame.sortByRole end,
                     setFunc = function(v) sv.groupFrame.sortByRole = v; UpdateSlotPositions(true) end,
                 },
                 {
-                    type = "slider", name = "Position X", min = -1500, max = 1500, step = 5,
+                    type = "slider", name = T("Position X", "Position X"), min = -1500, max = 1500, step = 5,
                     getFunc = function() return sv.groupFrame.x end,
                     setFunc = function(v) sv.groupFrame.x = v; ApplyGroupFrameVisuals() end,
                 },
                 {
-                    type = "slider", name = "Position Y", min = -1000, max = 1000, step = 5,
+                    type = "slider", name = T("Position Y", "Position Y"), min = -1000, max = 1000, step = 5,
                     getFunc = function() return sv.groupFrame.y end,
                     setFunc = function(v) sv.groupFrame.y = v; ApplyGroupFrameVisuals() end,
                 },
                 {
-                    type = "slider", name = "Card Width", min = 150, max = 420, step = 2,
+                    type = "slider", name = T("Card Width", "Largeur des cartes"), min = 150, max = 420, step = 2,
                     getFunc = function() return sv.groupFrame.cardWidth end,
                     setFunc = function(v) sv.groupFrame.cardWidth = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "slider", name = "Card Height", min = 32, max = 90, step = 2,
-                    tooltip = "Increase Card Height if you want larger Name and Under-Name text without overlap.",
+                    type = "slider", name = T("Card Height", "Hauteur des cartes"), min = 32, max = 90, step = 2,
+                    tooltip = T(
+                        "Increase Card Height if you want larger Name and Under-Name text without overlap.",
+                        "Augmentez la hauteur des cartes pour agrandir le nom et la valeur en dessous sans chevauchement."
+                    ),
                     getFunc = function() return sv.groupFrame.cardHeight end,
                     setFunc = function(v) sv.groupFrame.cardHeight = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "slider", name = "Magicka / Stamina Bar Height", min = 4, max = 14, step = 1,
+                    type = "slider", name = T("Magicka / Stamina Bar Height", "Hauteur des barres Magie / Vigueur"), min = 4, max = 14, step = 1,
                     getFunc = function() return sv.groupFrame.resourceHeight end,
                     setFunc = function(v) sv.groupFrame.resourceHeight = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "slider", name = "Group / Column Spacing",
-                    tooltip = "Horizontal gap between columns in 2x6 layout, or vertical gap between players 1-6 and 7-12 in 1x12 layout.",
+                    type = "slider", name = T("Group / Column Spacing", "Espacement groupes / colonnes"),
+                    tooltip = T(
+                        "Horizontal gap between columns in 2x6 layout, or vertical gap between players 1-6 and 7-12 in 1x12 layout.",
+                        "Écart horizontal entre les colonnes en mode 2x6, ou écart vertical entre les joueurs 1-6 et 7-12 en mode 1x12."
+                    ),
                     min = 0, max = 40, step = 1,
                     getFunc = function() return sv.groupFrame.colSpacing end,
                     setFunc = function(v) sv.groupFrame.colSpacing = v; ApplyGroupFrameVisuals() end,
                 },
                 {
-                    type = "slider", name = "Row Spacing", min = 0, max = 30, step = 1,
+                    type = "slider", name = T("Row Spacing", "Espacement entre lignes"), min = 0, max = 30, step = 1,
                     getFunc = function() return sv.groupFrame.rowSpacing end,
                     setFunc = function(v) sv.groupFrame.rowSpacing = v; ApplyGroupFrameVisuals() end,
                 },
                 {
-                    type = "slider", name = "Frame Background Opacity", min = 0, max = 1, step = 0.1, decimals = 1,
+                    type = "slider", name = T("Frame Background Opacity", "Opacité du fond des cartes"), min = 0, max = 1, step = 0.1, decimals = 1,
                     getFunc = function() return sv.groupFrame.bgOpacity end,
                     setFunc = function(v)
                         sv.groupFrame.bgOpacity = math_floor(v * 10 + 0.5) / 10
@@ -3968,74 +4281,95 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "checkbox", name = "Show Magicka & Stamina Bars",
+                    type = "checkbox", name = T("Show Magicka & Stamina Bars", "Afficher les barres Magie & Vigueur"),
                     getFunc = function() return sv.groupFrame.showMagStam end,
                     setFunc = function(v) sv.groupFrame.showMagStam = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "checkbox", name = "Show Class Icons",
-                    tooltip = "Displays a compact base class icon in the top-left corner of every player's health bar.",
+                    type = "checkbox", name = T("Show Class Icons", "Afficher les icônes de classe"),
+                    tooltip = T(
+                        "Displays a compact base class icon in the top-left corner of every player's health bar.",
+                        "Affiche une petite icône de classe dans le coin haut gauche de la barre de vie de chaque joueur."
+                    ),
                     getFunc = function() return sv.groupFrame.showClassIcon ~= false end,
                     setFunc = function(v) sv.groupFrame.showClassIcon = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "checkbox", name = "Show Role Icons",
-                    tooltip = "Displays a compact role icon in the bottom-left corner of every player's health bar.",
+                    type = "checkbox", name = T("Show Role Icons", "Afficher les icônes de rôle"),
+                    tooltip = T(
+                        "Displays a compact role icon in the bottom-left corner of every player's health bar.",
+                        "Affiche une petite icône de rôle dans le coin bas gauche de la barre de vie de chaque joueur."
+                    ),
                     getFunc = function() return sv.groupFrame.showRoleIcon end,
                     setFunc = function(v) sv.groupFrame.showRoleIcon = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "checkbox", name = "Highlight Leader Frame",
+                    type = "checkbox", name = T("Highlight Leader Frame", "Mettre en valeur le chef de groupe"),
                     getFunc = function() return sv.groupFrame.highlightLeader end,
                     setFunc = function(v) sv.groupFrame.highlightLeader = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "dropdown", name = "Under-Name Value",
-                    tooltip = "Value displayed directly below the player's name on the left side of the health bar.",
-                    choices = CFG.infoValueChoices,
-                    getFunc = function() return sv.groupFrame.infoUnderMode or "Health Percent" end,
-                    setFunc = function(v)
-                        sv.groupFrame.infoUnderMode = v
+                    type = "dropdown", name = T("Under-Name Value", "Valeur sous le nom"),
+                    tooltip = T(
+                        "Value displayed directly below the player's name on the left side of the health bar.",
+                        "Valeur affichée directement sous le nom du joueur à gauche de la barre de vie."
+                    ),
+                    choices = CFG.infoValueMap.choices,
+                    getFunc = function() return CFG.infoValueMap.toLabel[sv.groupFrame.infoUnderMode or "Health Percent"] or CFG.infoValueMap.choices[1] end,
+                    setFunc = function(lbl)
+                        sv.groupFrame.infoUnderMode = CFG.infoValueMap.toValue[lbl] or "Health Percent"
                         ApplyGroupFrameVisuals()
                         RefreshAllSlotVisuals()
                     end,
                 },
                 {
-                    type = "dropdown", name = "Right Value",
-                    tooltip = "Large value centered vertically on the right side of the health bar.",
-                    choices = CFG.infoValueChoices,
-                    getFunc = function() return sv.groupFrame.infoRightMode or "Ult Percent" end,
-                    setFunc = function(v)
-                        sv.groupFrame.infoRightMode = v
+                    type = "dropdown", name = T("Right Value", "Valeur à droite"),
+                    tooltip = T(
+                        "Large value centered vertically on the right side of the health bar.",
+                        "Grande valeur centrée verticalement sur la droite de la barre de vie."
+                    ),
+                    choices = CFG.infoValueMap.choices,
+                    getFunc = function() return CFG.infoValueMap.toLabel[sv.groupFrame.infoRightMode or "Ult Percent"] or CFG.infoValueMap.choices[3] end,
+                    setFunc = function(lbl)
+                        sv.groupFrame.infoRightMode = CFG.infoValueMap.toValue[lbl] or "Ult Percent"
                         ApplyGroupFrameVisuals()
                         RefreshAllSlotVisuals()
                     end,
                 },
                 {
-                    type = "dropdown", name = "Font Family", choices = CFG.fontChoices,
-                    getFunc = function() return sv.groupFrame.font end,
-                    setFunc = function(v) sv.groupFrame.font = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    type = "dropdown", name = T("Font Family", "Police"), choices = CFG.fontMap.choices,
+                    getFunc = function() return CFG.fontMap.toLabel[sv.groupFrame.font] or CFG.fontMap.choices[2] end,
+                    setFunc = function(lbl) sv.groupFrame.font = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "dropdown", name = "Font Outline / Shadow Style", choices = CFG.availableStyleChoices,
-                    getFunc = function() return sv.groupFrame.fontStyle end,
-                    setFunc = function(v) sv.groupFrame.fontStyle = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    type = "dropdown", name = T("Font Outline / Shadow Style", "Style de contour / ombre"), choices = CFG.styleMap.choices,
+                    getFunc = function() return CFG.styleMap.toLabel[sv.groupFrame.fontStyle] or CFG.styleMap.choices[1] end,
+                    setFunc = function(lbl) sv.groupFrame.fontStyle = CFG.styleMap.toValue[lbl] or "Outline"; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "slider", name = "Name Font Size", min = 10, max = 28, step = 1,
-                    tooltip = "Automatically capped to the available row height so it never overlaps the Under-Name value.",
+                    type = "slider", name = T("Name Font Size", "Taille du nom"), min = 10, max = 28, step = 1,
+                    tooltip = T(
+                        "Automatically capped to the available row height so it never overlaps the Under-Name value.",
+                        "Limité automatiquement à la hauteur disponible pour ne jamais chevaucher la valeur sous le nom."
+                    ),
                     getFunc = function() return sv.groupFrame.fontSize end,
                     setFunc = function(v) sv.groupFrame.fontSize = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "slider", name = "Under-Name Value Font Size", min = 10, max = 26, step = 1,
-                    tooltip = "Automatically capped to the available row height so it never overlaps the player name.",
+                    type = "slider", name = T("Under-Name Value Font Size", "Taille de la valeur sous le nom"), min = 10, max = 26, step = 1,
+                    tooltip = T(
+                        "Automatically capped to the available row height so it never overlaps the player name.",
+                        "Limité automatiquement à la hauteur disponible pour ne jamais chevaucher le nom."
+                    ),
                     getFunc = function() return sv.groupFrame.underFontSize or 14 end,
                     setFunc = function(v) sv.groupFrame.underFontSize = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "slider", name = "Right Value Font Size", min = 10, max = 32, step = 1,
-                    tooltip = "Font size of the right-side value centered across the full height of the health bar.",
+                    type = "slider", name = T("Right Value Font Size", "Taille de la valeur à droite"), min = 10, max = 32, step = 1,
+                    tooltip = T(
+                        "Font size of the right-side value centered across the full height of the health bar.",
+                        "Taille de police de la valeur affichée à droite sur toute la hauteur de la barre de vie."
+                    ),
                     getFunc = function() return sv.groupFrame.rightFontSize or 17 end,
                     setFunc = function(v) sv.groupFrame.rightFontSize = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
@@ -4043,52 +4377,58 @@ local function BuildSettingsMenu()
         },
         {
             type = "submenu",
-            name = "Colors (Bars & Overlays)",
+            name = T("Colors (Bars & Overlays)", "Couleurs (Barres et textes)"),
             controls = {
                 {
-                    type = "colorpicker", name = "Health Color (Charging Ultimate)",
+                    type = "colorpicker", name = T("Health Color (Charging Ultimate)", "Couleur de vie (ultime en charge)"),
                     getFunc = function() return GetRGBA(sv.colors.health, 0.85, 0.15, 0.15, 1) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "health", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "colorpicker", name = "Health Color (Active Ultimate Ready)",
+                    type = "colorpicker", name = T("Health Color (Active Ultimate Ready)", "Couleur de vie (ultime actif prêt)"),
                     getFunc = function() return GetRGBA(sv.colors.ultReady, 0.15, 0.80, 0.25, 1) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "ultReady", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "colorpicker", name = "Health Value Text Color",
-                    tooltip = "Text color used whenever Health Percent or Health (Current / Max) is displayed.",
+                    type = "colorpicker", name = T("Health Value Text Color", "Couleur du texte de vie"),
+                    tooltip = T(
+                        "Text color used whenever Health Percent or Health (Current / Max) is displayed.",
+                        "Couleur utilisée lorsque le pourcentage de vie ou Vie (Actuelle / Max) est affiché."
+                    ),
                     getFunc = function() return GetRGBA(sv.colors.healthText, 1.00, 0.28, 0.28, 1) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "healthText", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "colorpicker", name = "Ultimate Value Text Color",
-                    tooltip = "Text color used whenever Ult Percent or Ult Points is displayed.",
+                    type = "colorpicker", name = T("Ultimate Value Text Color", "Couleur du texte d'ultime"),
+                    tooltip = T(
+                        "Text color used whenever Ult Percent or Ult Points is displayed.",
+                        "Couleur utilisée lorsque le pourcentage ou les points d'ultime sont affichés."
+                    ),
                     getFunc = function() return GetRGBA(sv.colors.ultText, 1.00, 1.00, 1.00, 1) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "ultText", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "colorpicker", name = "Damage Shield Color",
+                    type = "colorpicker", name = T("Damage Shield Color", "Couleur du bouclier"),
                     getFunc = function() return GetRGBA(sv.colors.shield, 0.75, 0.25, 0.95, 0.75) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "shield", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "colorpicker", name = "Trauma Color",
+                    type = "colorpicker", name = T("Trauma Color", "Couleur du trauma"),
                     getFunc = function() return GetRGBA(sv.colors.trauma, 0.65, 0.78, 0.88, 0.80) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "trauma", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "colorpicker", name = "Magicka Bar Color",
+                    type = "colorpicker", name = T("Magicka Bar Color", "Couleur de la barre de Magie"),
                     getFunc = function() return GetRGBA(sv.colors.magicka, 0.15, 0.45, 0.95, 1) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "magicka", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "colorpicker", name = "Stamina Bar Color",
+                    type = "colorpicker", name = T("Stamina Bar Color", "Couleur de la barre de Vigueur"),
                     getFunc = function() return GetRGBA(sv.colors.stamina, 0.15, 0.85, 0.25, 1) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "stamina", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "colorpicker", name = "Leader Highlight Color",
+                    type = "colorpicker", name = T("Leader Highlight Color", "Couleur d'encadrement du chef"),
                     getFunc = function() return GetRGBA(sv.colors.leaderBorder, 1.0, 0.82, 0.15, 1) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "leaderBorder", r, g, b, a); ApplyGroupFrameVisuals() end,
                 },
@@ -4096,66 +4436,78 @@ local function BuildSettingsMenu()
         },
         {
             type = "submenu",
-            name = "Critical Health Role Alert",
+            name = T("Critical Health Role Alert", "Alertes de PV critiques par rôle"),
             controls = {
                 {
-                    type = "dropdown", name = "Alert Mode",
-                    tooltip = "Choose which critical health alerts are active: HUD/Screen Text + 3D Beams, 3D Beams only, Text only, or None.",
-                    choices = CFG.alertModeChoices,
-                    getFunc = function() return sv.alert.mode or "Text + Beam" end,
-                    setFunc = function(v)
-                        sv.alert.mode = v
+                    type = "dropdown", name = T("Alert Mode", "Mode d'alerte"),
+                    tooltip = T(
+                        "Choose which critical health alerts are active: HUD/Screen Text + 3D Beams, 3D Beams only, Text only, or None.",
+                        "Choisissez les alertes actives : Texte HUD/Écran + Rayons 3D, Rayons 3D seuls, Texte seul ou Aucun."
+                    ),
+                    choices = CFG.alertModeMap.choices,
+                    getFunc = function() return CFG.alertModeMap.toLabel[sv.alert.mode or "Text + Beam"] or CFG.alertModeMap.choices[1] end,
+                    setFunc = function(lbl)
+                        sv.alert.mode = CFG.alertModeMap.toValue[lbl] or "Text + Beam"
                         RefreshAllSlotVisuals()
                     end,
                 },
                 {
-                    type = "checkbox", name = "Monitor Healers",
+                    type = "checkbox", name = T("Monitor Healer", "Surveiller les Healer"),
                     disabled = function() return GetAlertMode() == "None" end,
                     getFunc = function() return sv.alert.monitorHealer end,
                     setFunc = function(v) sv.alert.monitorHealer = v; RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "checkbox", name = "Monitor Tanks / Shielders",
+                    type = "checkbox", name = T("Monitor Tank / Shielder", "Surveiller les Tank / Shielder"),
                     disabled = function() return GetAlertMode() == "None" end,
                     getFunc = function() return sv.alert.monitorTank end,
                     setFunc = function(v) sv.alert.monitorTank = v; RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "checkbox", name = "Monitor DDs",
+                    type = "checkbox", name = T("Monitor DD", "Surveiller les DD"),
                     disabled = function() return GetAlertMode() == "None" end,
                     getFunc = function() return sv.alert.monitorDD end,
                     setFunc = function(v) sv.alert.monitorDD = v; RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "checkbox", name = "Monitor Group Leader",
+                    type = "checkbox", name = T("Monitor Group Leader", "Surveiller le chef de groupe"),
                     disabled = function() return GetAlertMode() == "None" end,
                     getFunc = function() return sv.alert.monitorLeader end,
                     setFunc = function(v) sv.alert.monitorLeader = v; RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "slider", name = "Shared Health Threshold (%)", min = 5, max = 85, step = 5,
-                    tooltip = "Shared threshold used for both HUD/Screen Text alerts and 3D Light Beams.",
+                    type = "slider", name = T("Shared Health Threshold (%)", "Seuil de PV partagé (%)"), min = 5, max = 85, step = 5,
+                    tooltip = T(
+                        "Shared threshold used for both HUD/Screen Text alerts and 3D Light Beams.",
+                        "Seuil commun utilisé pour les alertes Texte et les rayons lumineux 3D."
+                    ),
                     disabled = function() return GetAlertMode() == "None" end,
                     getFunc = function() return sv.alert.threshold end,
                     setFunc = function(v) sv.alert.threshold = v; RefreshAllSlotVisuals() end,
                 },
-                { type = "header", name = "3D Light Beams (Low HP & Dead Teammates)" },
+                { type = "header", name = T("3D Light Beams (Low HP & Dead Teammates)", "Rayons lumineux 3D (PV bas et alliés morts)") },
                 {
-                    type = "checkbox", name = "Cyrodiil / Imperial City Only",
-                    tooltip = "Restricts 3D Light Beams to AvA PvP zones (auto-disabled in PvE dungeons/trials and Battlegrounds).",
+                    type = "checkbox", name = T("Cyrodiil / Imperial City Only", "Cyrodiil / Cité impériale uniquement"),
+                    tooltip = T(
+                        "Restricts 3D Light Beams to AvA PvP zones (auto-disabled in PvE dungeons/trials and Battlegrounds).",
+                        "Limite les rayons 3D aux zones AvA JcJ (désactivé automatiquement en donjons/épreuves JcE et Champs de bataille)."
+                    ),
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return sv.alert.beamPvpOnly end,
                     setFunc = function(v) sv.alert.beamPvpOnly = v; Update3DLoopState() end,
                 },
                 {
-                    type = "checkbox", name = "Show Beam On Dead Teammates",
-                    tooltip = "Displays a red light beam on dead group members to help spot revives in large fights (excludes yourself).",
+                    type = "checkbox", name = T("Show Beam On Dead Teammates", "Afficher un rayon sur les alliés morts"),
+                    tooltip = T(
+                        "Displays a red light beam on dead group members to help spot revives in large fights (excludes yourself).",
+                        "Affiche un rayon rouge sur les membres morts pour repérer les réanimations en plein combat (vous exclut)."
+                    ),
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return sv.alert.beamShowDead end,
                     setFunc = function(v) sv.alert.beamShowDead = v; RefreshAllSlotVisuals() end,
                 },
                 {
-                    type = "slider", name = "Beam Width (m)", min = 0.4, max = 4.0, step = 0.1, decimals = 1,
+                    type = "slider", name = T("Beam Width", "Largeur du rayon"), min = 0.4, max = 6.0, step = 0.1, decimals = 1,
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return sv.alert.beamWidth end,
                     setFunc = function(v)
@@ -4164,13 +4516,13 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "slider", name = "Beam Height (m)", min = 10, max = 120, step = 5,
+                    type = "slider", name = T("Beam Height", "Hauteur du rayon"), min = 10, max = 120, step = 5,
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return sv.alert.beamHeight end,
                     setFunc = function(v) sv.alert.beamHeight = v; ApplyBeams3DVisuals() end,
                 },
                 {
-                    type = "slider", name = "Beam Opacity", min = 0.1, max = 1.0, step = 0.05, decimals = 2,
+                    type = "slider", name = T("Beam Opacity", "Opacité du rayon"), min = 0.1, max = 1.0, step = 0.05, decimals = 2,
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return sv.alert.beamOpacity end,
                     setFunc = function(v)
@@ -4179,14 +4531,17 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "checkbox", name = "Render Beam Through Walls",
-                    tooltip = "Keeps light beams visible even behind keeps, walls, or terrain.",
+                    type = "checkbox", name = T("Render Beam Through Walls", "Afficher le rayon à travers les murs"),
+                    tooltip = T(
+                        "Keeps light beams visible even behind keeps, walls, or terrain.",
+                        "Garde les rayons visibles même derrière les forts, murs ou reliefs."
+                    ),
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return sv.alert.beamThroughWalls end,
                     setFunc = function(v) sv.alert.beamThroughWalls = v; ApplyBeams3DVisuals() end,
                 },
                 {
-                    type = "colorpicker", name = "Leader Beam Color (Priority)",
+                    type = "colorpicker", name = T("Leader Beam Color (Priority)", "Couleur du rayon Chef (Prioritaire)"),
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return GetRGBA(sv.alert.beamColors.leader, 0.72, 0.20, 1.00, 1) end,
                     setFunc = function(r, g, b, a)
@@ -4195,7 +4550,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "colorpicker", name = "Healer Beam Color",
+                    type = "colorpicker", name = T("Healer Beam Color", "Couleur du rayon Healer"),
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return GetRGBA(sv.alert.beamColors.healer, 1.00, 0.88, 0.15, 1) end,
                     setFunc = function(r, g, b, a)
@@ -4204,7 +4559,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "colorpicker", name = "Tank / Shielder Beam Color",
+                    type = "colorpicker", name = T("Tank / Shielder Beam Color", "Couleur du rayon Tank / Shielder"),
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return GetRGBA(sv.alert.beamColors.tank, 0.15, 0.50, 1.00, 1) end,
                     setFunc = function(r, g, b, a)
@@ -4213,7 +4568,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "colorpicker", name = "DD Beam Color",
+                    type = "colorpicker", name = T("DD Beam Color", "Couleur du rayon DD"),
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return GetRGBA(sv.alert.beamColors.dd, 1.00, 0.48, 0.08, 1) end,
                     setFunc = function(r, g, b, a)
@@ -4222,7 +4577,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "colorpicker", name = "Dead Teammate Beam Color",
+                    type = "colorpicker", name = T("Dead Teammate Beam Color", "Couleur du rayon allié mort"),
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return GetRGBA(sv.alert.beamColors.dead, 1.00, 0.12, 0.12, 1) end,
                     setFunc = function(r, g, b, a)
@@ -4232,31 +4587,37 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "dropdown",
-                    name = "|c00FF00Test Beam On Self (Role / Dead)|r",
-                    tooltip = "Temporarily spawns the 3D light beam on your own character using the chosen role or Dead color to preview colors and size.",
-                    choices = CFG.testBeamChoices,
-                    getFunc = function() return AeternalGroupTools.testBeamRole end,
-                    setFunc = function(v)
-                        AeternalGroupTools.testBeamRole = v
+                    name = T("|c00FF00Test Beam On Self (Role / Dead)|r", "|c00FF00Tester le rayon sur soi (Rôle / Mort)|r"),
+                    tooltip = T(
+                        "Temporarily spawns the 3D light beam on your own character using the chosen role or Dead color to preview colors and size.",
+                        "Affiche temporairement le rayon 3D sur votre personnage avec la couleur du rôle choisi ou Mort pour tester les réglages."
+                    ),
+                    choices = CFG.testBeamMap.choices,
+                    getFunc = function() return CFG.testBeamMap.toLabel[AeternalGroupTools.testBeamRole] or CFG.testBeamMap.choices[1] end,
+                    setFunc = function(lbl)
+                        AeternalGroupTools.testBeamRole = CFG.testBeamMap.toValue[lbl] or "Off"
                         Update3DLoopState()
                     end,
                 },
-                { type = "header", name = "HUD Card Pulse & Big Screen Text Alerts" },
+                { type = "header", name = T("HUD Card Pulse & Big Screen Text Alerts", "Pulsation des cartes et alertes texte à l'écran") },
                 {
-                    type = "slider", name = "Pulse Speed (ms)", min = 50, max = 300, step = 10,
+                    type = "slider", name = T("Pulse Speed (ms)", "Vitesse de pulsation (ms)"), min = 50, max = 300, step = 10,
                     disabled = function() return not IsTextAlertEnabled() end,
                     getFunc = function() return sv.alert.pulseSpeed end,
                     setFunc = function(v) sv.alert.pulseSpeed = v end,
                 },
                 {
-                    type = "checkbox", name = "Flash Translucent Card Overlay",
-                    tooltip = "Adds a pulsing translucent flash across the health bar (below text) for higher visibility.",
+                    type = "checkbox", name = T("Flash Translucent Card Overlay", "Flash translucide sur la carte"),
+                    tooltip = T(
+                        "Adds a pulsing translucent flash across the health bar (below text) for higher visibility.",
+                        "Ajoute un flash translucide pulsant sur la barre de vie (sous le texte) pour une meilleure visibilité."
+                    ),
                     disabled = function() return not IsTextAlertEnabled() end,
                     getFunc = function() return sv.alert.cardFlashEnabled end,
                     setFunc = function(v) sv.alert.cardFlashEnabled = v; RefreshAlertPulseLoopState() end,
                 },
                 {
-                    type = "colorpicker", name = "Card Alert Border & Flash Color",
+                    type = "colorpicker", name = T("Card Alert Border & Flash Color", "Couleur de bordure et flash d'alerte"),
                     disabled = function() return not IsTextAlertEnabled() end,
                     getFunc = function() return GetRGBA(sv.alert.color, 1, 0.2, 0.2, 1) end,
                     setFunc = function(r, g, b, a)
@@ -4266,38 +4627,41 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "checkbox", name = "Enable Big Screen Text Alerts",
-                    tooltip = "Shows stacked banners (Healer Crit HP, Shielder/Tank Crit HP, DD Crit HP, Leader Crit HP) without overlapping.",
+                    type = "checkbox", name = T("Enable Big Screen Text Alerts", "Activer les grandes alertes texte à l'écran"),
+                    tooltip = T(
+                        "Shows stacked banners (Healer Crit HP, Shielder/Tank Crit HP, DD Crit HP, Leader Crit HP) without overlapping.",
+                        "Affiche des bannières empilées (Healer PV Crit, Shielder/Tank PV Crit, DD PV Crit, Chef PV Crit) sans superposition."
+                    ),
                     disabled = function() return not IsTextAlertEnabled() end,
                     getFunc = function() return sv.alert.screenAlertEnabled end,
                     setFunc = function(v) sv.alert.screenAlertEnabled = v; RefreshScreenAlerts() end,
                 },
                 {
-                    type = "slider", name = "Screen Alert Position X", min = -1500, max = 1500, step = 5,
+                    type = "slider", name = T("Screen Alert Position X", "Position X des alertes écran"), min = -1500, max = 1500, step = 5,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return sv.alert.screenX end,
                     setFunc = function(v) sv.alert.screenX = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
-                    type = "slider", name = "Screen Alert Position Y", min = -1000, max = 1000, step = 5,
+                    type = "slider", name = T("Screen Alert Position Y", "Position Y des alertes écran"), min = -1000, max = 1000, step = 5,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return sv.alert.screenY end,
                     setFunc = function(v) sv.alert.screenY = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
-                    type = "slider", name = "Vertical Stack Spacing", min = 0, max = 30, step = 1,
+                    type = "slider", name = T("Vertical Stack Spacing", "Espacement vertical"), min = 0, max = 30, step = 1,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return sv.alert.screenSpacing end,
                     setFunc = function(v) sv.alert.screenSpacing = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
-                    type = "checkbox", name = "Show Background Frame & Border",
+                    type = "checkbox", name = T("Show Background Frame & Border", "Afficher le cadre et la bordure"),
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return sv.alert.screenShowFrame end,
                     setFunc = function(v) sv.alert.screenShowFrame = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
-                    type = "slider", name = "Frame Background Opacity", min = 0, max = 1, step = 0.1, decimals = 1,
+                    type = "slider", name = T("Frame Background Opacity", "Opacité du fond du cadre"), min = 0, max = 1, step = 0.1, decimals = 1,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled or not sv.alert.screenShowFrame end,
                     getFunc = function() return sv.alert.screenBgOpacity end,
                     setFunc = function(v)
@@ -4307,31 +4671,31 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "dropdown", name = "Frame Border Position", choices = CFG.borderPositionChoices,
+                    type = "dropdown", name = T("Frame Border Position", "Position de la bordure"), choices = CFG.borderPosMap.choices,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled or not sv.alert.screenShowFrame end,
-                    getFunc = function() return sv.alert.screenBorderPosition end,
-                    setFunc = function(v) sv.alert.screenBorderPosition = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
+                    getFunc = function() return CFG.borderPosMap.toLabel[sv.alert.screenBorderPosition] or CFG.borderPosMap.choices[3] end,
+                    setFunc = function(lbl) sv.alert.screenBorderPosition = CFG.borderPosMap.toValue[lbl] or "Left & Right"; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
-                    type = "dropdown", name = "Font Family", choices = CFG.fontChoices,
+                    type = "dropdown", name = T("Font Family", "Police"), choices = CFG.fontMap.choices,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
-                    getFunc = function() return sv.alert.screenFont end,
-                    setFunc = function(v) sv.alert.screenFont = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
+                    getFunc = function() return CFG.fontMap.toLabel[sv.alert.screenFont] or CFG.fontMap.choices[2] end,
+                    setFunc = function(lbl) sv.alert.screenFont = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
-                    type = "dropdown", name = "Font Style", choices = CFG.availableStyleChoices,
+                    type = "dropdown", name = T("Font Style", "Style de police"), choices = CFG.styleMap.choices,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
-                    getFunc = function() return sv.alert.screenFontStyle end,
-                    setFunc = function(v) sv.alert.screenFontStyle = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
+                    getFunc = function() return CFG.styleMap.toLabel[sv.alert.screenFontStyle] or CFG.styleMap.choices[1] end,
+                    setFunc = function(lbl) sv.alert.screenFontStyle = CFG.styleMap.toValue[lbl] or "Outline"; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
-                    type = "slider", name = "Font Size", min = 14, max = 48, step = 1,
+                    type = "slider", name = T("Font Size", "Taille de police"), min = 14, max = 48, step = 1,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return sv.alert.screenFontSize end,
                     setFunc = function(v) sv.alert.screenFontSize = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
-                    type = "colorpicker", name = "Screen Alert Text Color",
+                    type = "colorpicker", name = T("Screen Alert Text Color", "Couleur du texte d'alerte écran"),
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return GetRGBA(sv.alert.screenTextColor, 1, 0.22, 0.22, 1) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.alert, "screenTextColor", r, g, b, a); ApplyScreenAlertsVisuals() end,
@@ -4340,46 +4704,49 @@ local function BuildSettingsMenu()
         },
         {
             type = "submenu",
-            name = "Global Ultimates Ready Counter",
+            name = T("Global Ultimates Ready Counter", "Compteur global d'ultimes prêts"),
             controls = {
                 {
-                    type = "checkbox", name = "Enable Global Ult Counter",
+                    type = "checkbox", name = T("Enable Global Ult Counter", "Activer le compteur global d'ultimes"),
                     getFunc = function() return sv.ultSummary.enabled end,
                     setFunc = function(v) sv.ultSummary.enabled = v; RefreshSummaryAndCustomTrackers() end,
                 },
                 {
-                    type = "slider", name = "Position X", min = -1500, max = 1500, step = 5,
+                    type = "slider", name = T("Position X", "Position X"), min = -1500, max = 1500, step = 5,
                     getFunc = function() return sv.ultSummary.x end,
                     setFunc = function(v) sv.ultSummary.x = v; ApplySummaryVisuals() end,
                 },
                 {
-                    type = "slider", name = "Position Y", min = -1000, max = 1000, step = 5,
+                    type = "slider", name = T("Position Y", "Position Y"), min = -1000, max = 1000, step = 5,
                     getFunc = function() return sv.ultSummary.y end,
                     setFunc = function(v) sv.ultSummary.y = v; ApplySummaryVisuals() end,
                 },
                 {
-                    type = "slider", name = "Height", min = 22, max = 70, step = 2,
+                    type = "slider", name = T("Height", "Hauteur"), min = 22, max = 70, step = 2,
                     getFunc = function() return sv.ultSummary.height end,
                     setFunc = function(v) sv.ultSummary.height = v; ApplySummaryVisuals() end,
                 },
                 {
-                    type = "checkbox", name = "Show DD Counter",
+                    type = "checkbox", name = T("Show DD Counter", "Afficher le compteur DD"),
                     getFunc = function() return sv.ultSummary.showDD end,
                     setFunc = function(v) sv.ultSummary.showDD = v; RefreshSummaryAndCustomTrackers() end,
                 },
                 {
-                    type = "checkbox", name = "Show Support (Healer) Counter",
+                    type = "checkbox", name = T("Show Healer Counter", "Afficher le compteur Healer"),
                     getFunc = function() return sv.ultSummary.showSupport end,
                     setFunc = function(v) sv.ultSummary.showSupport = v; RefreshSummaryAndCustomTrackers() end,
                 },
                 {
-                    type = "checkbox", name = "Show Tank / Shielder Counter",
+                    type = "checkbox", name = T("Show Tank / Shielder Counter", "Afficher le compteur Tank / Shielder"),
                     getFunc = function() return sv.ultSummary.showTank end,
                     setFunc = function(v) sv.ultSummary.showTank = v; RefreshSummaryAndCustomTrackers() end,
                 },
                 {
-                    type = "dropdown", name = "Tank Role Label", choices = CFG.tankLabelChoices,
-                    tooltip = "Also controls whether critical health screen alerts display 'Shielder Crit HP' or 'Tank Crit HP'.",
+                    type = "dropdown", name = T("Tank Role Label", "Libellé du rôle Tank"), choices = CFG.tankLabelChoices,
+                    tooltip = T(
+                        "Also controls whether critical health screen alerts display 'Shielder Crit HP' or 'Tank Crit HP'.",
+                        "Détermine également si l'alerte écran affiche « Shielder PV Crit » ou « Tank PV Crit »."
+                    ),
                     getFunc = function() return sv.ultSummary.tankLabel end,
                     setFunc = function(v)
                         sv.ultSummary.tankLabel = v
@@ -4387,22 +4754,28 @@ local function BuildSettingsMenu()
                         RefreshScreenAlerts()
                     end,
                 },
-                { type = "header", name = "Push Ready Highlight (DD Only)" },
+                { type = "header", name = T("Push Ready Highlight (DD Only)", "Mise en valeur Push prêt (DD uniquement)") },
                 {
-                    type = "checkbox", name = "Highlight When Push Ready",
-                    tooltip = "Changes the counter text and border color once enough DD ultimates are ready.",
+                    type = "checkbox", name = T("Highlight When Push Ready", "Mettre en valeur quand le push est prêt"),
+                    tooltip = T(
+                        "Changes the counter text and border color once enough DD ultimates are ready.",
+                        "Change la couleur du texte et de la bordure dès que suffisamment d'ultimes DD sont prêts."
+                    ),
                     getFunc = function() return sv.ultSummary.pushReadyEnabled end,
                     setFunc = function(v) sv.ultSummary.pushReadyEnabled = v; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
-                    type = "slider", name = "Ready DD Ultimates Threshold", min = 1, max = 12, step = 1,
-                    tooltip = "Number of ready DD ultimates required to trigger the Push Ready highlight.",
+                    type = "slider", name = T("Ready DD Ultimates Threshold", "Seuil d'ultimes DD prêts"), min = 1, max = 12, step = 1,
+                    tooltip = T(
+                        "Number of ready DD ultimates required to trigger the Push Ready highlight.",
+                        "Nombre d'ultimes DD prêts requis pour activer la mise en valeur."
+                    ),
                     disabled = function() return not sv.ultSummary.pushReadyEnabled end,
                     getFunc = function() return sv.ultSummary.pushReadyThreshold end,
                     setFunc = function(v) sv.ultSummary.pushReadyThreshold = v; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
-                    type = "colorpicker", name = "Push Ready Color",
+                    type = "colorpicker", name = T("Push Ready Color", "Couleur Push prêt"),
                     disabled = function() return not sv.ultSummary.pushReadyEnabled end,
                     getFunc = function() return GetRGBA(sv.ultSummary.pushReadyColor, 0.20, 1.00, 0.30, 1) end,
                     setFunc = function(r, g, b, a)
@@ -4411,9 +4784,9 @@ local function BuildSettingsMenu()
                         RefreshSummaryAndCustomTrackers()
                     end,
                 },
-                { type = "header", name = "Appearance" },
+                { type = "header", name = T("Appearance", "Apparence") },
                 {
-                    type = "slider", name = "Background Opacity", min = 0, max = 1, step = 0.1, decimals = 1,
+                    type = "slider", name = T("Background Opacity", "Opacité du fond"), min = 0, max = 1, step = 0.1, decimals = 1,
                     getFunc = function() return sv.ultSummary.bgOpacity end,
                     setFunc = function(v)
                         sv.ultSummary.bgOpacity = math_floor(v * 10 + 0.5) / 10
@@ -4421,32 +4794,32 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "dropdown", name = "Border Position", choices = CFG.borderPositionChoices,
-                    getFunc = function() return sv.ultSummary.borderPosition end,
-                    setFunc = function(v) sv.ultSummary.borderPosition = v; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
+                    type = "dropdown", name = T("Border Position", "Position de la bordure"), choices = CFG.borderPosMap.choices,
+                    getFunc = function() return CFG.borderPosMap.toLabel[sv.ultSummary.borderPosition] or CFG.borderPosMap.choices[1] end,
+                    setFunc = function(lbl) sv.ultSummary.borderPosition = CFG.borderPosMap.toValue[lbl] or "Left"; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
-                    type = "colorpicker", name = "Border Color",
+                    type = "colorpicker", name = T("Border Color", "Couleur de la bordure"),
                     getFunc = function() return GetRGBA(sv.ultSummary.borderColor, 0.95, 0.80, 0.15, 1) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.ultSummary, "borderColor", r, g, b, a); ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
-                    type = "dropdown", name = "Font Family", choices = CFG.fontChoices,
-                    getFunc = function() return sv.ultSummary.font end,
-                    setFunc = function(v) sv.ultSummary.font = v; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
+                    type = "dropdown", name = T("Font Family", "Police"), choices = CFG.fontMap.choices,
+                    getFunc = function() return CFG.fontMap.toLabel[sv.ultSummary.font] or CFG.fontMap.choices[2] end,
+                    setFunc = function(lbl) sv.ultSummary.font = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
-                    type = "dropdown", name = "Font Style", choices = CFG.availableStyleChoices,
-                    getFunc = function() return sv.ultSummary.fontStyle end,
-                    setFunc = function(v) sv.ultSummary.fontStyle = v; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
+                    type = "dropdown", name = T("Font Style", "Style de police"), choices = CFG.styleMap.choices,
+                    getFunc = function() return CFG.styleMap.toLabel[sv.ultSummary.fontStyle] or CFG.styleMap.choices[1] end,
+                    setFunc = function(lbl) sv.ultSummary.fontStyle = CFG.styleMap.toValue[lbl] or "Outline"; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
-                    type = "slider", name = "Font Size", min = 10, max = 32, step = 1,
+                    type = "slider", name = T("Font Size", "Taille de police"), min = 10, max = 32, step = 1,
                     getFunc = function() return sv.ultSummary.fontSize end,
                     setFunc = function(v) sv.ultSummary.fontSize = v; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
-                    type = "colorpicker", name = "Font Color",
+                    type = "colorpicker", name = T("Font Color", "Couleur de police"),
                     getFunc = function() return GetRGBA(sv.ultSummary.textColor, 1, 1, 1, 1) end,
                     setFunc = function(r, g, b, a) SetColorInPlace(sv.ultSummary, "textColor", r, g, b, a); ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
@@ -4454,37 +4827,43 @@ local function BuildSettingsMenu()
         },
         {
             type = "submenu",
-            name = "Custom Ultimate Trackers (6 Slots)",
+            name = T("Custom Ultimate Trackers (6 Slots)", "Suivi d'ultimes personnalisés (6 emplacements)"),
             controls = customControls,
         },
         {
             type = "submenu",
-            name = "Leader 3D Indicator (.dds)",
+            name = T("Leader 3D Indicator (.dds)", "Indicateur 3D du chef de groupe (.dds)"),
             controls = {
                 {
-                    type = "checkbox", name = "Enable Overhead 3D Leader Marker",
-                    tooltip = "Displays a 3D arrow above the group leader in open-world and PvP zones (auto-disabled in PvE dungeons/trials and Battlegrounds).",
+                    type = "checkbox", name = T("Enable Overhead 3D Leader Marker", "Activer le marqueur 3D au-dessus du chef"),
+                    tooltip = T(
+                        "Displays a 3D arrow above the group leader in open-world and PvP zones (auto-disabled in PvE dungeons/trials and Battlegrounds).",
+                        "Affiche une flèche 3D au-dessus du chef de groupe en monde ouvert et JcJ (désactivé automatiquement en donjons/épreuves JcE et Champs de bataille)."
+                    ),
                     getFunc = function() return sv.leaderMarker.enabled end,
                     setFunc = function(v) sv.leaderMarker.enabled = v; Update3DLoopState() end,
                 },
                 {
-                    type = "checkbox", name = "|c00FF00Test 3D Marker On Self|r",
-                    tooltip = "Temporarily displays the overhead arrow above yourself and the ground arrow pointing 12m North.",
+                    type = "checkbox", name = T("|c00FF00Test 3D Marker On Self|r", "|c00FF00Tester le marqueur 3D sur soi|r"),
+                    tooltip = T(
+                        "Temporarily displays the overhead arrow above yourself and the ground arrow pointing 12m North.",
+                        "Affiche temporairement la flèche au-dessus de vous et la flèche au sol pointant à 12m vers le nord."
+                    ),
                     getFunc = function() return AeternalGroupTools.previewMarkerOnSelf end,
                     setFunc = function(v) AeternalGroupTools.previewMarkerOnSelf = v; Update3DLoopState() end,
                 },
                 {
-                    type = "checkbox", name = "Cyrodiil / Imperial City Only",
+                    type = "checkbox", name = T("Cyrodiil / Imperial City Only", "Cyrodiil / Cité impériale uniquement"),
                     getFunc = function() return sv.leaderMarker.pvpOnly end,
                     setFunc = function(v) sv.leaderMarker.pvpOnly = v; Update3DLoopState() end,
                 },
                 {
-                    type = "dropdown", name = "Overhead Arrow Style", choices = CFG.markerStyleChoices,
-                    getFunc = function() return sv.leaderMarker.style end,
-                    setFunc = function(v) sv.leaderMarker.style = v; ApplyLeaderMarkerVisuals() end,
+                    type = "dropdown", name = T("Overhead Arrow Style", "Style de la flèche au-dessus"), choices = CFG.markerStyleMap.choices,
+                    getFunc = function() return CFG.markerStyleMap.toLabel[sv.leaderMarker.style] or CFG.markerStyleMap.choices[2] end,
+                    setFunc = function(lbl) sv.leaderMarker.style = CFG.markerStyleMap.toValue[lbl] or "Glow Arrow"; ApplyLeaderMarkerVisuals() end,
                 },
                 {
-                    type = "colorpicker", name = "Arrows Color & Opacity",
+                    type = "colorpicker", name = T("Arrows Color & Opacity", "Couleur et opacité des flèches"),
                     getFunc = function() return GetRGBA(sv.leaderMarker.color, 0, 1, 1, 0.85) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.leaderMarker, "color", r, g, b, a)
@@ -4492,7 +4871,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "slider", name = "Overhead Arrow Scale", min = 0.2, max = 3.0, step = 0.1, decimals = 1,
+                    type = "slider", name = T("Overhead Arrow Scale", "Taille de la flèche au-dessus"), min = 0.2, max = 3.0, step = 0.1, decimals = 1,
                     getFunc = function() return sv.leaderMarker.scale end,
                     setFunc = function(v)
                         sv.leaderMarker.scale = math_floor(v * 10 + 0.5) / 10
@@ -4500,33 +4879,39 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "slider", name = "Vertical Height Offset", min = -3.0, max = 10.0, step = 0.1, decimals = 1,
+                    type = "slider", name = T("Vertical Height Offset", "Décalage vertical"), min = -3.0, max = 10.0, step = 0.1, decimals = 1,
                     getFunc = function() return sv.leaderMarker.verticalOffset end,
                     setFunc = function(v)
                         sv.leaderMarker.verticalOffset = math_floor(v * 10 + 0.5) / 10
                     end,
                 },
                 {
-                    type = "checkbox", name = "Render Overhead Arrow Through Walls",
-                    tooltip = "Keeps the leader arrow visible even behind walls, siege, or players.",
+                    type = "checkbox", name = T("Render Overhead Arrow Through Walls", "Afficher la flèche à travers les murs"),
+                    tooltip = T(
+                        "Keeps the leader arrow visible even behind walls, siege, or players.",
+                        "Garde la flèche du chef visible même derrière les murs, engins de siège ou joueurs."
+                    ),
                     getFunc = function() return sv.leaderMarker.throughWalls end,
                     setFunc = function(v) sv.leaderMarker.throughWalls = v; ApplyLeaderMarkerVisuals() end,
                 },
-                { type = "header", name = "Ground Direction Arrow & Distance (3D)" },
+                { type = "header", name = T("Ground Direction Arrow & Distance (3D)", "Flèche directionnelle au sol et distance (3D)") },
                 {
-                    type = "checkbox", name = "Enable Ground Direction Arrow",
-                    tooltip = "Displays a flat rotating arrow around your character pointing toward the group leader.",
+                    type = "checkbox", name = T("Enable Ground Direction Arrow", "Activer la flèche directionnelle au sol"),
+                    tooltip = T(
+                        "Displays a flat rotating arrow around your character pointing toward the group leader.",
+                        "Affiche une flèche au sol autour de votre personnage pointant vers le chef de groupe."
+                    ),
                     getFunc = function() return sv.leaderMarker.groundArrowEnabled end,
                     setFunc = function(v) sv.leaderMarker.groundArrowEnabled = v; Update3DLoopState() end,
                 },
                 {
-                    type = "dropdown", name = "Ground Arrow Style", choices = CFG.markerStyleChoices,
+                    type = "dropdown", name = T("Ground Arrow Style", "Style de la flèche au sol"), choices = CFG.markerStyleMap.choices,
                     disabled = function() return not sv.leaderMarker.groundArrowEnabled end,
-                    getFunc = function() return sv.leaderMarker.groundStyle end,
-                    setFunc = function(v) sv.leaderMarker.groundStyle = v; ApplyLeaderMarkerVisuals() end,
+                    getFunc = function() return CFG.markerStyleMap.toLabel[sv.leaderMarker.groundStyle] or CFG.markerStyleMap.choices[2] end,
+                    setFunc = function(lbl) sv.leaderMarker.groundStyle = CFG.markerStyleMap.toValue[lbl] or "Glow Arrow"; ApplyLeaderMarkerVisuals() end,
                 },
                 {
-                    type = "slider", name = "Ground Arrow Scale", min = 0.2, max = 2.5, step = 0.1, decimals = 1,
+                    type = "slider", name = T("Ground Arrow Scale", "Taille de la flèche au sol"), min = 0.2, max = 2.5, step = 0.1, decimals = 1,
                     disabled = function() return not sv.leaderMarker.groundArrowEnabled end,
                     getFunc = function() return sv.leaderMarker.groundScale end,
                     setFunc = function(v)
@@ -4535,7 +4920,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "slider", name = "Ground Arrow Distance From Feet (m)", min = 0.6, max = 3.0, step = 0.1, decimals = 1,
+                    type = "slider", name = T("Ground Arrow Distance From Feet", "Distance de la flèche autour des pieds"), min = 0.6, max = 3.0, step = 0.1, decimals = 1,
                     disabled = function() return not sv.leaderMarker.groundArrowEnabled end,
                     getFunc = function() return sv.leaderMarker.groundRadius end,
                     setFunc = function(v)
@@ -4544,27 +4929,36 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "checkbox", name = "Hide Ground Arrow When Close",
-                    tooltip = "Automatically hides the ground arrow when you are already stacked close to the leader.",
+                    type = "checkbox", name = T("Hide Ground Arrow When Close", "Masquer la flèche au sol à proximité"),
+                    tooltip = T(
+                        "Automatically hides the ground arrow when you are already stacked close to the leader.",
+                        "Masque automatiquement la flèche au sol lorsque vous êtes déjà proche du chef."
+                    ),
                     disabled = function() return not sv.leaderMarker.groundArrowEnabled end,
                     getFunc = function() return sv.leaderMarker.hideGroundWhenClose end,
                     setFunc = function(v) sv.leaderMarker.hideGroundWhenClose = v end,
                 },
                 {
-                    type = "slider", name = "Hide Ground Arrow Distance (m)", min = 1, max = 15, step = 1,
+                    type = "slider", name = T("Hide Ground Arrow Distance", "Distance de masquage de la flèche"), min = 1, max = 15, step = 1,
                     disabled = function() return not sv.leaderMarker.groundArrowEnabled or not sv.leaderMarker.hideGroundWhenClose end,
                     getFunc = function() return sv.leaderMarker.hideGroundDistance end,
                     setFunc = function(v) sv.leaderMarker.hideGroundDistance = v end,
                 },
                 {
-                    type = "checkbox", name = "Show Distance Under Feet (m)",
-                    tooltip = "Displays the distance in meters to the group leader beneath your character's feet.",
+                    type = "checkbox", name = T("Show Distance Under Feet", "Afficher la distance sous les pieds"),
+                    tooltip = T(
+                        "Displays the distance in meters to the group leader beneath your character's feet.",
+                        "Affiche la distance jusqu'au chef de groupe sous les pieds de votre personnage."
+                    ),
                     getFunc = function() return sv.leaderMarker.showDistanceText end,
                     setFunc = function(v) sv.leaderMarker.showDistanceText = v; Update3DLoopState() end,
                 },
                 {
-                    type = "checkbox", name = "Dynamic Distance Color (Green / Yellow / Red)",
-                    tooltip = "Green < 15m (on crown), Yellow 15-28m (edge of support range), Red > 28m (off crown).",
+                    type = "checkbox", name = T("Dynamic Distance Color (Green / Yellow / Red)", "Couleur dynamique de distance (Vert / Jaune / Rouge)"),
+                    tooltip = T(
+                        "Green < 15m (on crown), Yellow 15-28m (edge of support range), Red > 28m (off crown).",
+                        "Vert < 15m (sur le chef), Jaune 15-28m (limite de portée soins), Rouge > 28m (trop loin)."
+                    ),
                     disabled = function() return not sv.leaderMarker.showDistanceText end,
                     getFunc = function() return sv.leaderMarker.distanceDynamicColor end,
                     setFunc = function(v) sv.leaderMarker.distanceDynamicColor = v; ApplyLeaderMarkerVisuals() end,
@@ -4573,34 +4967,37 @@ local function BuildSettingsMenu()
         },
         {
             type = "submenu",
-            name = "Combat State Indicator",
+            name = T("Combat State Indicator", "Indicateur d'état de combat"),
             controls = {
                 {
-                    type = "checkbox", name = "Enable Combat Indicator",
+                    type = "checkbox", name = T("Enable Combat Indicator", "Activer l'indicateur de combat"),
                     getFunc = function() return sv.combatIndicator.enabled end,
                     setFunc = function(v) sv.combatIndicator.enabled = v; RefreshCombatIndicator() end,
                 },
                 {
-                    type = "checkbox", name = "Only Show In Combat",
-                    tooltip = "Hides the 'Not in Combat' label outside of combat.",
+                    type = "checkbox", name = T("Only Show In Combat", "Afficher uniquement en combat"),
+                    tooltip = T(
+                        "Hides the 'Not in Combat' label outside of combat.",
+                        "Masque le texte « Hors combat » en dehors des combats."
+                    ),
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return sv.combatIndicator.onlyInCombat end,
                     setFunc = function(v) sv.combatIndicator.onlyInCombat = v; RefreshCombatIndicator() end,
                 },
                 {
-                    type = "slider", name = "Position X", min = -1500, max = 1500, step = 5,
+                    type = "slider", name = T("Position X", "Position X"), min = -1500, max = 1500, step = 5,
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return sv.combatIndicator.x end,
                     setFunc = function(v) sv.combatIndicator.x = v; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
                 {
-                    type = "slider", name = "Position Y", min = -1000, max = 1000, step = 5,
+                    type = "slider", name = T("Position Y", "Position Y"), min = -1000, max = 1000, step = 5,
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return sv.combatIndicator.y end,
                     setFunc = function(v) sv.combatIndicator.y = v; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
                 {
-                    type = "colorpicker", name = "In Combat Color",
+                    type = "colorpicker", name = T("In Combat Color", "Couleur « En combat »"),
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return GetRGBA(sv.combatIndicator.inCombatColor, 1, 0.2, 0.2, 1) end,
                     setFunc = function(r, g, b, a)
@@ -4610,7 +5007,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "colorpicker", name = "Not in Combat Color",
+                    type = "colorpicker", name = T("Not in Combat Color", "Couleur « Hors combat »"),
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return GetRGBA(sv.combatIndicator.outOfCombatColor, 0.2, 0.95, 0.25, 1) end,
                     setFunc = function(r, g, b, a)
@@ -4620,13 +5017,13 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "checkbox", name = "Show Background Frame & Border",
+                    type = "checkbox", name = T("Show Background Frame & Border", "Afficher le cadre et la bordure"),
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return sv.combatIndicator.showFrame end,
                     setFunc = function(v) sv.combatIndicator.showFrame = v; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
                 {
-                    type = "slider", name = "Background Opacity", min = 0, max = 1, step = 0.1, decimals = 1,
+                    type = "slider", name = T("Background Opacity", "Opacité du fond"), min = 0, max = 1, step = 0.1, decimals = 1,
                     disabled = function() return not sv.combatIndicator.enabled or not sv.combatIndicator.showFrame end,
                     getFunc = function() return sv.combatIndicator.bgOpacity end,
                     setFunc = function(v)
@@ -4636,25 +5033,25 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "dropdown", name = "Border Position", choices = CFG.borderPositionChoices,
+                    type = "dropdown", name = T("Border Position", "Position de la bordure"), choices = CFG.borderPosMap.choices,
                     disabled = function() return not sv.combatIndicator.enabled or not sv.combatIndicator.showFrame end,
-                    getFunc = function() return sv.combatIndicator.borderPosition end,
-                    setFunc = function(v) sv.combatIndicator.borderPosition = v; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
+                    getFunc = function() return CFG.borderPosMap.toLabel[sv.combatIndicator.borderPosition] or CFG.borderPosMap.choices[1] end,
+                    setFunc = function(lbl) sv.combatIndicator.borderPosition = CFG.borderPosMap.toValue[lbl] or "Left"; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
                 {
-                    type = "dropdown", name = "Font Family", choices = CFG.fontChoices,
+                    type = "dropdown", name = T("Font Family", "Police"), choices = CFG.fontMap.choices,
                     disabled = function() return not sv.combatIndicator.enabled end,
-                    getFunc = function() return sv.combatIndicator.font end,
-                    setFunc = function(v) sv.combatIndicator.font = v; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
+                    getFunc = function() return CFG.fontMap.toLabel[sv.combatIndicator.font] or CFG.fontMap.choices[2] end,
+                    setFunc = function(lbl) sv.combatIndicator.font = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
                 {
-                    type = "dropdown", name = "Font Style", choices = CFG.availableStyleChoices,
+                    type = "dropdown", name = T("Font Style", "Style de police"), choices = CFG.styleMap.choices,
                     disabled = function() return not sv.combatIndicator.enabled end,
-                    getFunc = function() return sv.combatIndicator.fontStyle end,
-                    setFunc = function(v) sv.combatIndicator.fontStyle = v; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
+                    getFunc = function() return CFG.styleMap.toLabel[sv.combatIndicator.fontStyle] or CFG.styleMap.choices[1] end,
+                    setFunc = function(lbl) sv.combatIndicator.fontStyle = CFG.styleMap.toValue[lbl] or "Outline"; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
                 {
-                    type = "slider", name = "Font Size", min = 12, max = 42, step = 1,
+                    type = "slider", name = T("Font Size", "Taille de police"), min = 12, max = 42, step = 1,
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return sv.combatIndicator.fontSize end,
                     setFunc = function(v) sv.combatIndicator.fontSize = v; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
@@ -4677,6 +5074,7 @@ local function OnAddOnLoaded(_, addonName)
     -- Version 3 conservée pour ne pas écraser tes réglages existants
     AeternalGroupTools.savedVars = ZO_SavedVars:NewAccountWide("AeternalGroupToolsSV", 3, nil, defaults)
     AeternalGroupTools.inCombat = IsUnitInCombat("player")
+    AeternalGroupTools.playerAlliance = GetUnitAlliance("player")
 
     BuildZeroCostUltFallbackMap()
     InitSlotDataPool()
@@ -4731,6 +5129,7 @@ local function OnAddOnLoaded(_, addonName)
     end
 
     SetupActiveBarProtocol()
+    SetupForwardCampPreview()
     HookHudScenes()
     ApplyBaseUnitFramesSuppression()
     BuildSettingsMenu()
@@ -4738,6 +5137,8 @@ local function OnAddOnLoaded(_, addonName)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, OnActiveWeaponPairChanged)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_COMBAT_STATE, OnCombatStateChanged)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ACTIVE_QUICKSLOT_CHANGED, OnActiveQuickslotChanged)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CampSlots", EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, OnHotbarsUpdatedForCamp)
 
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_HP", EVENT_POWER_UPDATE, OnHealthPowerUpdate)
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_HP", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
@@ -4788,6 +5189,7 @@ local function OnAddOnLoaded(_, addonName)
 
     RefreshGroupRoster()
     RefreshVisibilityAndLoops()
+    RefreshCampPreviewState(nil)
 end
 
 EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED, OnAddOnLoaded)

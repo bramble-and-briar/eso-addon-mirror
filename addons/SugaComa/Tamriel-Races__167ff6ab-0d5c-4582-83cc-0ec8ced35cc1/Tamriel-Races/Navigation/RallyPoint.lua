@@ -30,7 +30,7 @@ function RallyPoint:GetTarget()
 end
 
 function RallyPoint:Clear()
-    if type(RemoveRallyPoint) == "function" then
+    if self.active and type(RemoveRallyPoint) == "function" then
         pcall(RemoveRallyPoint)
     end
     self.active = false
@@ -47,6 +47,7 @@ function RallyPoint:PlaceCurrentTarget()
     local currentMapId = GetCurrentMapId and GetCurrentMapId() or nil
     local x, y = TR.Util.GetCheckpointMapPosition(checkpoint, currentMapId)
     if not x or not y then
+        self:Clear()
         TR.Diagnostics:Warn("Could not project rally point for " .. tostring(checkpoint.name))
         return false
     end

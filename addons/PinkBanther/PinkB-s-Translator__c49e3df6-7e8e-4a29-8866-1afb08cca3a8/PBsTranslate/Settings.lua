@@ -24,7 +24,7 @@ function addon:InitSettings()
 	settings.author = self.author
 	settings.version = self.version
 
-	local function Checkbox(key, label, tooltip)
+	local function Checkbox(key, label, tooltip, setter)
 		settings:AddSetting({
 			type = LibHarvensAddonSettings.ST_CHECKBOX,
 			label = GetString(label),
@@ -34,7 +34,7 @@ function addon:InitSettings()
 				return self.sv[key]
 			end,
 			setFunction = function(value)
-				self.sv[key] = value
+				if setter then setter(self, value) else self.sv[key] = value end
 			end,
 		})
 	end
@@ -71,6 +71,7 @@ function addon:InitSettings()
 		})
 	end
 
+	Checkbox("translateUI", SI_PBSTR_UI, SI_PBSTR_UI_TOOLTIP, self.SetUITranslation)
 	Checkbox("enabled", SI_PBSTR_ENABLED, SI_PBSTR_ENABLED_TOOLTIP)
 	Checkbox("translateOwn", SI_PBSTR_OWN, SI_PBSTR_OWN_TOOLTIP)
 	Checkbox("translateOthers", SI_PBSTR_OTHERS, SI_PBSTR_OTHERS_TOOLTIP)

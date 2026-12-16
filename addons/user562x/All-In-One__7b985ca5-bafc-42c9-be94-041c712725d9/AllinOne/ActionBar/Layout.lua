@@ -60,43 +60,22 @@ local function BuffSpace()
 end
 
 function Shared.NumberText(value)
-    local text = Shared.numberTexts[value]
-    if not text then
-        text = tostring(value)
-        Shared.numberTexts[value] = text
-    end
-    return text
+    return LibUser562.CachedText("%s", value)
 end
 
 function Shared.PercentText(value)
-    local text = Shared.percentTexts[value]
-    if not text then
-        text = value .. "%"
-        Shared.percentTexts[value] = text
-    end
-    return text
+    return LibUser562.CachedText("%s%%", value)
 end
 
 function Shared.TimerText(ms)
     if ms >= 60000 then
-        local minutes = zo_floor(ms / 60000)
-        local text = Shared.minuteTexts[minutes]
-        if not text then
-            text = minutes .. "m"
-            Shared.minuteTexts[minutes] = text
-        end
-        return text
+        return LibUser562.CachedText("%sm", zo_floor(ms / 60000))
     elseif ms >= 3000 then
         return Shared.NumberText(zo_floor(ms / 1000))
     end
     local tenths = zo_floor(ms / 100)
     if tenths < 0 then tenths = 0 end
-    local text = Shared.tenthTexts[tenths]
-    if not text then
-        text = string.format("%.1f", tenths / 10)
-        Shared.tenthTexts[tenths] = text
-    end
-    return text
+    return LibUser562.CachedText("%.1f", tenths / 10)
 end
 
 function Shared.TimerColor(ms)

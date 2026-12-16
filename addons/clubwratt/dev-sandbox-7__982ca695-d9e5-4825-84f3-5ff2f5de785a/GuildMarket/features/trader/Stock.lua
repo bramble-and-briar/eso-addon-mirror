@@ -1,5 +1,5 @@
 -- TraderStock: the trader feature's hands on the game's own trader screen (its results list, its tabs, its
--- button groups, its footer). Everything of that screen the feature reads, sets or hears goes through here, and
+-- button groups). Everything of that screen the feature reads, sets or hears goes through here, and
 -- every hook is a post-hook (Events.Hook): the game's call has run and returned before anything here acts.
 --
 -- The game makes its trader screen at the first trader opened; Stock.Attach() places the hooks and the buttons
@@ -9,13 +9,13 @@
 --   Stock.Buttons(where, specs)       buttons for one of the game's own groups, added to it at Attach: where is
 --                                     "results" (the search results), "sell" or "listings" (those tabs). A spec:
 --                                     { button = a word of Input.BUTTONS, name = text or function, shown =
---                                     function, run = function, off = function }, each entered through Guard. A
---                                     button whose keybind the game's own buttons hold is left out, with one
---                                     line. `shown` hides a button that still holds its keybind on the strip;
---                                     `off` (true) keeps it out of the group altogether, so another's button may
---                                     take that keybind meanwhile
---   Stock.Regroup(where)              asks each button's `off` again and puts the group together anew (the group
---                                     is off the strip for the moment it is changed); also done as the cover goes
+--                                     function, run = function }, each entered through Guard. A button whose
+--                                     keybind the game's own buttons hold is left out, with one line. `shown`
+--                                     hides a button, which still holds its keybind on the strip. With `takes =
+--                                     true` the button takes its keybind over: whatever button of the group holds
+--                                     that keybind (told by the keybind alone, never by its words) is taken out
+--                                     of the group, with one line naming it, and stays out until the UI loads
+--                                     again
 --   Stock.Refresh()                   the results' buttons ask their names and showing again
 --   Stock.Rows(fn)                    fn(control, slot, link, stack, price) after the game has set a results row
 --                                     up: the slot and the listing it was set up for
@@ -36,10 +36,6 @@
 --                                     sight (a scan, Find Deals): the screen's lock for a request is then given
 --                                     back after the game's call, as under the cover, so the results' buttons
 --                                     (the add-on's Stop among them) and the game's Back stay on the strip
---   Stock.Footer(header, value, here) texts in the game's footer beside the guild's name: a pair of a header and
---                                     its value to the left of it, laid as the game's own pair; a line under it.
---                                     Labels are made at the first call
---   Stock.OnFooter(fn)                fn() after the game has written the guild's name into its footer
 --   Stock.Cover(take, again)          the cover of the host "trader" (Shell.Host): puts the trader's own screen
 --                                     out of sight and out of the pad's and the strip's way, recording with
 --                                     take(undo, value) what gives each thing back. `again()` lays the tooltip
@@ -90,18 +86,16 @@ local Stock = {}
 local DEAL_R, DEAL_G, DEAL_B = 1, 0.84, 0.25
 local FRAME_TEMPLATE = "ZO_GamepadWhiteOutlineHighlight"
 local FRAME_INSET = 4
-local FOOTER = "GuildMarket_TraderFooter"
 local GROUPS = { results = "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS", sell = "GAMEPAD_TRADING_HOUSE_SELL",
   listings = "GAMEPAD_TRADING_HOUSE_LISTINGS" }
 
 local attached = false
-local mine = {}                 -- by group: the add-on's buttons for it, { spec, descriptor }, in the order given
+local mine = {}                 -- by group: the add-on's buttons for it, { descriptor, takes, said }, in the order given
 local isMine = {}               -- by descriptor: true for the add-on's own
-local onRow, onFooter, onLeft, keepOpen, words = nil, nil, nil, nil, nil
+local onRow, onLeft, keepOpen, words = nil, nil, nil, nil
 local wording = false           -- inside the add-on's own writing of the results' empty text
 local covered, layAgain = false, nil
 local givingBack = false        -- the results made inactive again after a late page of the add-on's own
-local footer = nil              -- { header, value, here }; false where the labels could not be made
 local aside, asideCount = {}, 0 -- the results' own buttons, while the cover lasts
 
 local function Trader()
@@ -141,9 +135,24 @@ local function Descriptor(where, spec)
   return descriptor
 end
 
--- Puts the add-on's buttons of one of the game's own groups into it anew: each but those whose spec says it is
--- off now, and those whose keybind the game's own buttons hold. The group is off the strip while it is changed,
--- where it is on it. Under the cover the results' group is set aside and left alone.
+-- An add-on's button that takes its keybind over (`takes`): each button of the group on that keybind that is not
+-- the add-on's goes out of the group, off the strip until the UI loads again, with one line naming it.
+local function Take(where, entry, group)
+  local keybind = entry.descriptor.keybind
+  for i = #group, 1, -1 do
+    local each = group[i]
+    if each.keybind == keybind and not isMine[each] then
+      table.remove(group, i)
+      Log.Add("trader T11", "the %s's button \"%s\" is off the strip: the add-on's %s holds its %s", where,
+        type(each.name) == "string" and each.name or "(a " .. type(each.name) .. ")", tostring(entry.descriptor.name),
+        keybind)
+    end
+  end
+end
+
+-- Puts the add-on's buttons of one of the game's own groups into it anew: each but those whose keybind the game's
+-- own buttons hold, unless it takes the keybind over. The group is off the strip while it is changed, where it is on it. Under the cover the results'
+-- group is set aside and left alone.
 local function Regroup(where)
   local owner = rawget(_G, GROUPS[where])
   local group = type(owner) == "table" and owner.keybindStripDescriptor or nil
@@ -164,13 +173,18 @@ local function Regroup(where)
     end
   end
   for i = 1, #list do
-    local spec, descriptor = list[i].spec, list[i].descriptor
-    if taken[descriptor.keybind] then
-      if not list[i].said then
-        list[i].said = true
-        Log.Add("trader", "the game's %s hold %s already: the add-on's button is left out", where, tostring(descriptor.keybind))
+    local entry = list[i]
+    local descriptor = entry.descriptor
+    if entry.takes then
+      Take(where, entry, group)
+      taken[descriptor.keybind] = true
+      group[#group + 1] = descriptor
+    elseif taken[descriptor.keybind] then
+      if not entry.said then
+        entry.said = true
+        Log.Add("trader T07", "the game's %s hold %s already: the add-on's button is left out", where, tostring(descriptor.keybind))
       end
-    elseif not (spec.off and spec.off() == true) then
+    else
       taken[descriptor.keybind] = true
       group[#group + 1] = descriptor
     end
@@ -211,7 +225,7 @@ local function AfterActivate(trader)
     givingBack = true
     trader:DeactivateBrowseResults()
     givingBack = false
-    Log.Add("trader", "a page of the add-on's own %s (page %s) came %.1f s after what asked for it ended, with nothing "
+    Log.Add("trader T08", "a page of the add-on's own %s (page %s) came %.1f s after what asked for it ended, with nothing "
       .. "awaiting it: not read, and the %s tab's own list given back", kind == TradingHouse.ITEM and "search of an item"
       or kind == TradingHouse.STORE and "search of the whole store" or "page-turning of his search", select(4, TradingHouse.Search()) + 1, seconds, tostring(TradingHouse.Tab()))
   end
@@ -226,12 +240,6 @@ end
 local function AfterTooltip()
   if covered and layAgain then
     layAgain()
-  end
-end
-
-local function AfterFooter()
-  if onFooter then
-    onFooter()
   end
 end
 
@@ -250,7 +258,6 @@ function Stock.Attach()
   Events.Hook(results, "UpdateItemSelectedTooltip", "trader: the results' tooltip", AfterTooltip)
   Events.Hook(results, "Deactivate", "trader: the results made inactive", AfterDeactivate)
   Events.Hook(results, "SetEmptyText", "trader: the results' empty text", Word)
-  Events.Hook(trader, "RefreshGuildNameFooter", "trader: the footer's guild name", AfterFooter)
   for where in pairs(mine) do
     Regroup(where)
   end
@@ -265,12 +272,8 @@ function Stock.Buttons(where, specs)
   for i = 1, #specs do
     local descriptor = Descriptor(where, specs[i])
     isMine[descriptor] = true
-    mine[where][#mine[where] + 1] = { spec = specs[i], descriptor = descriptor }
+    mine[where][#mine[where] + 1] = { descriptor = descriptor, takes = specs[i].takes }
   end
-  Regroup(where)
-end
-
-function Stock.Regroup(where)
   Regroup(where)
 end
 
@@ -287,10 +290,6 @@ end
 
 function Stock.OnLeft(fn)
   onLeft = fn
-end
-
-function Stock.OnFooter(fn)
-  onFooter = fn
 end
 
 function Stock.Frame(control, on)
@@ -382,51 +381,6 @@ end
 
 function Stock.KeepOpen(fn)
   keepOpen = fn
-end
-
--- One pair laid out as the game's own is (zo_guildnamefooter_gamepad.xml): the value, and its header 10 to its
--- left, 4 higher, in the game's header style; the pair stands 40 to the left of `right`.
-local function Pair(host, name, right)
-  local value = CreateControl(FOOTER .. "Value" .. name, host, CT_LABEL)
-  value:SetFont("ZoFontGamepad42")
-  value:SetAnchor(BOTTOMRIGHT, right, BOTTOMLEFT, -40, 4)
-  local header = CreateControl(FOOTER .. "Header" .. name, host, CT_LABEL)
-  header:SetFont("ZoFontGamepad27")
-  Controls.Color(header, "normal")
-  header:SetAnchor(BOTTOMRIGHT, value, BOTTOMLEFT, -10, -4)
-  return header, value
-end
-
--- The labels: a pair to the left of the game's "GUILD" label, and the line under the guild's name, one line,
--- right-aligned.
-local function MakeFooter()
-  local host = ZO_Gamepad_GuildNameFooter
-  local gameLabel = host and host:GetNamedChild("GuildNameLabel")
-  if not gameLabel then
-    Log.Add("trader", "the game's footer is not as expected: nothing is written beside the guild's name")
-    return false
-  end
-  local header, value = Pair(host, "", gameLabel)
-  local here = CreateControl(FOOTER .. "Here", host, CT_LABEL)
-  here:SetFont("ZoFontGamepad27")
-  Controls.Color(here, "normal")
-  here:SetAnchor(TOPRIGHT, host:GetNamedChild("GuildName") or gameLabel, BOTTOMRIGHT, 0, 2)
-  here:SetWidth(900)
-  here:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-  here:SetMaxLineCount(1)
-  here:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-  return { header = header, value = value, here = here }
-end
-
-function Stock.Footer(header, value, here)
-  if footer == nil then
-    footer = MakeFooter()
-  end
-  if footer then
-    footer.header:SetText(header)
-    footer.value:SetText(value)
-    footer.here:SetText(here)
-  end
 end
 
 local function Uncovered()

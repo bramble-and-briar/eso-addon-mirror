@@ -70,7 +70,7 @@ local function Step()
     local ran, ended = pcall(gc, "step", STEP_SIZE)
     if not ran then
       refused = true
-      Log.Add("mem", "the collector refuses steps (%s): none is asked for again", tostring(ended))
+      Log.Add("mem M03", "the collector refuses steps (%s): none is asked for again", tostring(ended))
       return
     end
     if ended == true or Clock.Ms() - began >= STEP_TICKS_MS then

@@ -1,16 +1,13 @@
-local PP = PP ---@class PP
+local PP = PP ---@class (partial) PP
 
 PP.tradingHouseScene = function()
+--===============================================================================================
+	-- Use inventory scene toggle for trading house as well
+	local inventorySV = PP:GetSavedVars('InventoryScene')
+	if not inventorySV or not inventorySV.toggle then return end
+
 	local TopOffsetY	= 110
 	local BottomOffsetY	= -90
-
-	TRADING_HOUSE_SCENE:RemoveFragment(RIGHT_BG_FRAGMENT)
-	TRADING_HOUSE_SCENE:AddFragment(FRAME_TARGET_BLUR_STANDARD_RIGHT_PANEL_FRAGMENT)
-	PP:ForceRemoveFragment(TRADING_HOUSE_SCENE, TREE_UNDERLAY_FRAGMENT)
-
-	PP:CreateBackground(ZO_TradingHouse,		--[[#1]] nil, nil, nil, -20, 0, --[[#2]] nil, nil, nil, 0, 6)
-	PP:HideBackgroundForScene(TRADING_HOUSE_SCENE, ZO_PlayerInventory.PP_BG)
-	PP:HideBackgroundForScene(TRADING_HOUSE_SCENE, ZO_CraftBag.PP_BG)
 
 --==ZO_TradingHouse==============================================================================--
 

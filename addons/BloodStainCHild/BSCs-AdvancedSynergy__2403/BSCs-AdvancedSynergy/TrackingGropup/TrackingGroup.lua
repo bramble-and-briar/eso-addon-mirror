@@ -9,7 +9,6 @@ local TSG_LIST = {}
 local GROUP_INFO = {}
 local GROUP_UNITID = {}
 
--- Falls deine Role-Flags noch nicht gesetzt sind: als true behandeln
 local function RoleAllowed(role)
     local t = (BSCAS.SV.GROUP_TRACKING_TANK ~= false)
     local h = (BSCAS.SV.GROUP_TRACKING_HEAL ~= false)
@@ -27,27 +26,6 @@ local debug_mode = false
 function BSCAS.TrackGroupDebugMode()
     debug_mode = not debug_mode
     BSCAS:PrintDebug("Debug Mode (Tracking) " .. (debug_mode and "Enabled!" or "Disabled!"))
-end
-
--- =====================================================================
--- Helper
--- =====================================================================
-local function GetRoleIcon(role)
-    if role == LFG_ROLE_TANK then return "/esoui/art/lfg/lfg_icon_tank.dds"
-    elseif role == LFG_ROLE_HEAL then return "/esoui/art/lfg/lfg_icon_healer.dds"
-    else return "/esoui/art/lfg/lfg_icon_dps.dds" end
-end
-
-local function SetFillColorByPercent(bar, p)
-    local r, g
-    if p > 0.66 then r, g = 0.2, 1.0
-    elseif p > 0.33 then r, g = 1.0, 0.7
-    else r, g = 1.0, 0.2 end
-    bar:SetGradientColors(r, g, 0, 0.6, r, g, 0, 0.6)
-end
-
-local function RoleOrder(role) -- Tank -> Heal -> DPS
-    return (role == LFG_ROLE_TANK and 1) or (role == LFG_ROLE_HEAL and 2) or 3
 end
 
 local function CanonName(n) return zo_strlower(zo_strformat("<<1>>", n or "")) end
@@ -169,12 +147,6 @@ local function OnCombatEvent(_, result, _, _, _, _, sourceName, _, targetName, _
     gi.cdList[listId].duration = dur
     gi.cdList[listId].endsAt   = now + dur
 end
-
--- =====================================================================
--- ScrollList
--- =====================================================================
-BSCAS.scrollLists = BSCAS.scrollLists or {}
-BSCAS.scrollData  = BSCAS.scrollData or {}
 
 -- ===== ScrollList: Setup der Row ==================================
 local function SetupRow(control, data)
@@ -305,99 +277,6 @@ local function GTrackUpdateCooldown_Scroll()
     end
 end
 
-local function BuildMasterListFor(listId)
-    local data, now = {}, GetGameTimeMilliseconds()/1000
-    local onlyActive = BSCAS.SV.GROUP_TRACKING_ONLY_ACTIVE
-
-    for gri = 1, GetGroupSize() do
-        local ut = GetGroupUnitTagByIndex(gri)
-        if ut and ut ~= GetLocalPlayerGroupUnitTag() and IsUnitPlayer(ut) and IsUnitOnline(ut) then
-            local role = GetGroupMemberSelectedRole(ut)
-            if RoleAllowed(role) then
-                local gi = GROUP_INFO[ut]
-                if gi then
-                    local cd = gi.cdList[listId]
-                    local dur = (cd and cd.duration) or 0
-                    local endt = (cd and cd.endsAt) or 0
-                    local remain = math.max(0, endt - now)
-                    if (not onlyActive) or (dur > 0 and remain > 0) then
-                        table.insert(data, {
-                            unitTag     = ut,
-                            displayName = GetUnitDisplayName(ut),
-                            role        = (role ~= LFG_ROLE_INVALID) and role or LFG_ROLE_DPS,
-                            inRange     = IsUnitInGroupSupportRange(ut),
-                            duration    = dur,
-                            endsAt      = endt,
-                            remain      = remain,
-                            sortKeyRole = RoleOrder(role),
-                        })
-                    end
-                end
-            end
-        end
-    end
-
-    table.sort(data, function(a, b)
-        if a.sortKeyRole ~= b.sortKeyRole then return a.sortKeyRole < b.sortKeyRole end
-        return a.remain < b.remain
-    end)
-
-    BSCAS.scrollData[listId] = data
-end
-
-local function CommitScroll(listId)
-    local list = BSCAS.scrollLists[listId]
-    if not list then return end
-    ZO_ScrollList_Clear(list)
-    local dataList = ZO_ScrollList_GetDataList(list)
-    for _, item in ipairs(BSCAS.scrollData[listId]) do
-        table.insert(dataList, ZO_ScrollList_CreateDataEntry(1, item))
-    end
-    ZO_ScrollList_Commit(list)
-end
-
--- =====================================================================
--- Periodisches Update (unused path kept)
--- =====================================================================
-local function GTrackUpdateCooldown()
-    local now = GetGameTimeMilliseconds()/1000
-    for listId, spec in pairs(TSG_LIST) do
-        if spec.enable and BSCAS.frames[listId] and not BSCAS.frames[listId].frame:IsHidden() then
-            local needRebuild, changedAny = false, false
-
-            for _, item in ipairs(BSCAS.scrollData[listId] or {}) do
-                local gi = GROUP_INFO[item.unitTag]
-                if gi then
-                    local cd = gi.cdList[listId]
-                    item.duration = (cd and cd.duration) or 0
-                    item.endsAt   = (cd and cd.endsAt) or 0
-                    item.remain   = math.max(0, item.endsAt - now)
-
-                    if BSCAS.SV.GROUP_TRACKING_ONLY_ACTIVE then
-                        if (item.remain == 0 and item._wasActive) or (item.remain > 0 and not item._wasActive) then
-                            needRebuild = true
-                        end
-                        item._wasActive = (item.remain > 0)
-                    end
-
-                    local tenths = math.floor(item.remain * 10 + 0.5)
-                    if tenths ~= item._lastTenths then
-                        item._lastTenths = tenths
-                        changedAny = true
-                    end
-                end
-            end
-
-            if needRebuild then
-                BuildMasterListFor(listId)
-                CommitScroll(listId)
-            elseif changedAny then
-                ZO_ScrollList_RefreshVisible(BSCAS.scrollLists[listId])
-            end
-        end
-    end
-end
-
 -- =====================================================================
 -- Sichtbarkeit / Enable
 -- =====================================================================
@@ -513,43 +392,6 @@ end
 -- =====================================================================
 -- Group / Events
 -- =====================================================================
-local bUpdateGroupAfterCombat = false
-
-local function GroupUpdate()
-    if IsUnitInCombat("player") then
-        bUpdateGroupAfterCombat = true
-        return
-    end
-    BSCAS:GTrackUpdateSetting()
-    bUpdateGroupAfterCombat = false
-end
-
-local function GroupRoleChange(unitTag, assignedRole)
-    BSCAS:GTrackUpdateSetting()
-end
-
-function BSCAS:CallUpdateAfterCombatTG()
-    if bUpdateGroupAfterCombat then GroupUpdate() end
-end
-
-local function GroupRangeUpdate(unitTag, status)
-    if not IsUnitPlayer(unitTag) then return end
-    for listId, spec in pairs(TSG_LIST) do
-        if spec.enable and BSCAS.scrollData[listId] then
-            local changed = false
-            for _, item in ipairs(BSCAS.scrollData[listId]) do
-                if item.unitTag == unitTag then
-                    item.inRange = IsUnitInGroupSupportRange(unitTag)
-                    changed = true
-                end
-            end
-            if changed and BSCAS.scrollLists[listId] then
-                ZO_ScrollList_RefreshVisible(BSCAS.scrollLists[listId])
-            end
-        end
-    end
-end
-
 local function OnEffectChanged(_, _, _, _, unitTag, _, _, _, _, _, _, _, _, _, unitId)
     if not IsUnitPlayer(unitTag) then return end
     if GROUP_INFO[unitTag] ~= nil then
@@ -656,7 +498,7 @@ function BSCAS:GTrackRefreshLayout()
     end
 end
 
--- Optionaler Komfort-Wrapper, falls du alles in einem Rutsch anwenden willst
+-- Optionaler Komfort-Wrapper
 function BSCAS:GroupTrackApplyUI()
     -- Events/Timer gemäß aktuellem Toggle registrieren/abmelden
     BSCAS.GroupTrackEnable()

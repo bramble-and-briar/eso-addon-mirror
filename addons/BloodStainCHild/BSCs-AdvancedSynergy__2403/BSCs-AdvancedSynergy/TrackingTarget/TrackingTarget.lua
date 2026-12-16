@@ -231,7 +231,7 @@ local function ApplyTTMetrics(GRI)
         dt.height = RH
     end
 
-    -- 3) Headerbreite anpassen (falls du einen Header oben hast)
+    -- 3) Headerbreite anpassen
     local frame = BSCAS.TTframes[GRI].frame
     local bg    = frame:GetNamedChild("BG")
     local name  = frame:GetNamedChild("Name")

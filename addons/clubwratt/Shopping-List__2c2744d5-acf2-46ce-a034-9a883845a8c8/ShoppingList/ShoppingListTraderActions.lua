@@ -1,0 +1,335 @@
+-- ShoppingListTraderActions.lua: the add-on's buttons at a guild trader.
+--
+-- L3 on the Browse tab and on the search results: Shopping Lists, a prompt with every list (the
+-- active one first) and its items under the list's name, as Furnishing Catalog's was. In it, A
+-- searches this trader for the item under the cursor by its exact name; X searches each item of
+-- that item's list in turn and stops at the first this trader has (ShoppingListSearchActions.lua);
+-- Triangle, on a furnishing or a furnishing plan only, searches its counterpart: Search Plan, or
+-- Search Furnishing.
+-- While a search runs, L3 reads Stop Search and stops it. Search results: Add to List / Remove
+-- from List for the listing under the cursor.
+--
+-- Each button is appended to the screen's own keybind group the first time a trader opens (the
+-- game makes those screens then): the first keybind of a short list that no button in the group
+-- uses is taken, so this add-on never covers another's button. L3 is meant to be this add-on's
+-- alone at the trader; where another add-on holds it, the log says which button was taken.
+local SL = ShoppingList
+local Trader = {}
+
+local EVENT_NAMESPACE = "ShoppingListTrader"
+Trader.PICKER_DIALOG = "SHOPPING_LIST_PICKER"
+Trader.BROWSE_KEYS = { "UI_SHORTCUT_LEFT_STICK", "UI_SHORTCUT_QUATERNARY" }
+Trader.RESULTS_PICKER_KEYS = { "UI_SHORTCUT_LEFT_STICK" }
+Trader.RESULTS_LIST_KEYS = { "UI_SHORTCUT_RIGHT_STICK", "UI_SHORTCUT_TERTIARY" }
+-- The picker's button for an item's counterpart: Triangle, pressed. A held button cannot fire in a
+-- gamepad dialog, whose layer holds only the DIALOG_* presses (bindings.xml:744-767).
+Trader.COUNTERPART_KEY = "DIALOG_TERTIARY"
+local COUNTERPART_LABELS = { plan = "Search Plan", furnishing = "Search Furnishing" }
+
+local hooked = false
+local dialogRegistered = false
+local pending = nil        -- { entry }, { listId } or { counterpart = entry } chosen in the prompt, run once it has closed
+local lastPicked = nil     -- the entry searched for last: the prompt opens on it again
+Trader.state = "no trader opened yet"
+
+---The first keybind of candidates that no descriptor of group uses.
+---@param group table a keybind group
+---@param candidates string[]
+---@return string|nil
+local function FreeKey(group, candidates)
+    for _, keybind in ipairs(candidates) do
+        local taken = false
+        for _, descriptor in ipairs(group) do
+            if type(descriptor) == "table" and descriptor.keybind == keybind then
+                taken = true
+            end
+        end
+        if not taken then
+            return keybind
+        end
+    end
+    return nil
+end
+
+---Append a button to a screen's keybind group. A group on the strip right now is taken off
+---around the change, so the strip never holds a group it has not seen whole.
+---@param group table
+---@param descriptor table
+local function Append(group, descriptor)
+    local onStrip = KEYBIND_STRIP:HasKeybindButtonGroup(group)
+    if onStrip then
+        KEYBIND_STRIP:RemoveKeybindButtonGroup(group)
+    end
+    table.insert(group, descriptor)
+    if onStrip then
+        KEYBIND_STRIP:AddKeybindButtonGroup(group)
+    end
+end
+
+---The class in an object's chain that holds a method itself: a hook there runs for this object
+---without replacing the method on the object, which would hide a later hook on the class.
+local function Owner(object, name)
+    local candidate = object
+    for _ = 1, 8 do
+        if type(candidate) ~= "table" then
+            return nil
+        end
+        if type(rawget(candidate, name)) == "function" then
+            return candidate
+        end
+        local meta = getmetatable(candidate)
+        candidate = meta and meta.__index
+    end
+    return nil
+end
+
+local function NameOf(itemLink)
+    return zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(itemLink))
+end
+
+-- ---------------------------------------------------------------- the Shopping Lists prompt
+
+---The lists in the prompt's order: the active one first, then the others as they stand.
+local function ListsInOrder()
+    local active = SL.Store.ActiveList()
+    local out = { active }
+    for _, list in ipairs(SL.Store.Book().lists) do
+        if list ~= active then
+            out[#out + 1] = list
+        end
+    end
+    return out
+end
+
+local function SetupPicker(dialog)
+    local rows = dialog.info.parametricList
+    ZO_ClearNumericallyIndexedTable(rows)
+    local numRows, selectIndex = 0, nil
+    local activeId = SL.GetActiveListId()
+    for _, list in ipairs(ListsInOrder()) do
+        for index, entry in ipairs(list.entries) do
+            local entryData = ZO_GamepadEntryData:New(NameOf(entry.itemLink), GetItemLinkIcon(entry.itemLink))
+            entryData.itemLink, entryData.listId, entryData.entry = entry.itemLink, list.id, entry
+            entryData:SetNameColors(entryData:GetColorsBasedOnQuality(entry.quality or 0))
+            entryData.setup = ZO_SharedGamepadEntry_OnSetup
+            numRows = numRows + 1
+            if entry == lastPicked then
+                selectIndex = numRows
+            end
+            local header = nil
+            if index == 1 then
+                -- The first item of a list carries the list's name as a section header.
+                header = SL.Fmt("%s (%d)%s", list.name, #list.entries, list.id == activeId and ", active" or "")
+            end
+            rows[numRows] = { template = "ZO_GamepadItemEntryTemplate", entryData = entryData, header = header }
+        end
+    end
+    dialog:setupFunc()
+    if selectIndex and selectIndex > 1 then
+        -- Open where the last search left off; a list that refuses stays on its first row.
+        pcall(function()
+            local ALLOW_EVEN_IF_DISABLED = true
+            dialog.entryList:SetSelectedIndexWithoutAnimation(selectIndex, ALLOW_EVEN_IF_DISABLED)
+        end)
+    end
+    SL.Log("trader: Shopping Lists with %d item(s)", numRows)
+end
+
+---A button of the prompt: what it chose is kept, and run once the prompt has closed.
+local function Choose(untilFound)
+    return SL.Guard(untilFound and "PickerUntilFound" or "PickerSearch", function(dialog)
+        local target = dialog.entryList:GetTargetData()
+        if target and target.entry then
+            pending = untilFound and { listId = target.listId } or { entry = target.entry }
+        end
+    end)
+end
+
+---The counterpart button's label on the row under the cursor; nil where the item has none.
+local function CounterpartLabel(dialog)
+    local target = dialog.entryList:GetTargetData()
+    local kind = target and target.itemLink and SL.Search.CounterpartOf(target.itemLink)
+    return kind and COUNTERPART_LABELS[kind] or nil
+end
+
+local ChooseCounterpart = SL.Guard("PickerCounterpart", function(dialog)
+    local target = dialog.entryList:GetTargetData()
+    if target and target.entry and SL.Search.CounterpartOf(target.itemLink) then
+        pending = { counterpart = target.entry }
+    end
+end)
+
+local function RegisterPicker()
+    if dialogRegistered then
+        return true
+    end
+    if not (rawget(_G, "ZO_Dialogs_RegisterCustomDialog") and rawget(_G, "GAMEPAD_DIALOGS")) then
+        return false
+    end
+    local buttons = {
+        { keybind = "DIALOG_NEGATIVE", text = GetString(SI_DIALOG_CANCEL) },
+        { keybind = "DIALOG_PRIMARY", text = "Search", callback = Choose(false) },
+        { keybind = "DIALOG_SECONDARY", text = "Search Until Found", callback = Choose(true) },
+    }
+    -- Shown and named by the row under the cursor: the dialog asks both at every move.
+    if FreeKey(buttons, { Trader.COUNTERPART_KEY }) then
+        buttons[#buttons + 1] = { keybind = Trader.COUNTERPART_KEY, callback = ChooseCounterpart,
+            text = function(dialog) return CounterpartLabel(dialog) or "" end,
+            visible = function(dialog) return CounterpartLabel(dialog) ~= nil end }
+    end
+    ZO_Dialogs_RegisterCustomDialog(Trader.PICKER_DIALOG, {
+        canQueue = true,
+        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
+        setup = function(dialog) SL.SafeCall("PickerSetup", SetupPicker, dialog) end,
+        title = { text = "Shopping Lists" },
+        mainText = { text = "Search: this trader, for the item. Search Until Found: each item of its list in turn, until this trader has one. Search Plan or Search Furnishing: a furnishing's plan, or the furnishing a plan makes. Back or L3 stops it." },
+        parametricList = {}, -- filled on setup
+        -- Once the prompt has closed and the trader's screen has its buttons back: a search swaps
+        -- the Browse tab's buttons for the results', which must not happen under the prompt.
+        finishedCallback = SL.Guard("PickerFinished", function()
+            local chosen = pending
+            pending = nil
+            if chosen and chosen.entry then
+                lastPicked = chosen.entry
+                SL.Search.Pick(chosen.entry)
+            elseif chosen and chosen.counterpart then
+                lastPicked = chosen.counterpart
+                SL.Search.Counterpart(chosen.counterpart.itemLink)
+            elseif chosen then
+                SL.Search.UntilFound(chosen.listId)
+            end
+        end),
+        buttons = buttons,
+    })
+    dialogRegistered = true
+    return true
+end
+
+---L3: the prompt, or Stop Search while a search runs.
+local function PressShoppingLists()
+    if SL.Search.IsRunning() then
+        SL.Search.Stop("stopped by the player")
+        return
+    end
+    pending = nil
+    local listed = 0
+    for _, list in ipairs(SL.Store.Book().lists) do
+        listed = listed + #list.entries
+    end
+    if listed == 0 then
+        SL.Alert("your lists are empty: Add to List on a trader's search results puts an item on")
+        return
+    end
+    if RegisterPicker() then
+        ZO_Dialogs_ShowGamepadDialog(Trader.PICKER_DIALOG, {})
+    end
+end
+
+local function ShoppingListsName()
+    if not SL.Search.IsRunning() then
+        return "Shopping Lists"
+    end
+    local index, total = SL.Search.Progress()
+    return index and SL.Fmt("Stop Search (%d of %d)", index, total) or "Stop Search"
+end
+
+-- ---------------------------------------------------------------- Add to List on the results
+
+local function SelectedListing()
+    local results = rawget(_G, "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS")
+    local data = results and results.GetSelectedData and results:GetSelectedData()
+    return data and data.itemLink and data or nil
+end
+
+local function ListButtonName()
+    local data = SelectedListing()
+    if data and SL.IsOnList(data.itemLink) then
+        return "Remove from List"
+    end
+    return "Add to List"
+end
+
+---Add to List / Remove from List on the listing under the cursor. Never buys: only the item's
+---link is read.
+local function ToggleSelected()
+    local data = SelectedListing()
+    if not data then
+        return
+    end
+    local name = NameOf(data.itemLink)
+    if SL.IsOnList(data.itemLink) then
+        SL.RemoveItem(data.itemLink)
+        SL.Alert(SL.Fmt("%s taken off the list", name))
+    else
+        local added, reason = SL.AddItem(data.itemLink)
+        SL.Alert(added and SL.Fmt("%s added to the list", name) or SL.Fmt("%s not added: %s", name, tostring(reason)))
+    end
+    Trader.Refresh()
+end
+
+-- ---------------------------------------------------------------- putting the buttons on
+
+---Put the buttons on the trader's screens, once.
+local function Hook()
+    if hooked then
+        return
+    end
+    local browse = rawget(_G, "GAMEPAD_TRADING_HOUSE_BROWSE")
+    local results = rawget(_G, "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS")
+    local browseGroup = type(browse) == "table" and browse.keybindStripDescriptor
+    local resultsGroup = type(results) == "table" and results.keybindStripDescriptor
+    if type(browseGroup) ~= "table" or type(resultsGroup) ~= "table" then
+        Trader.state = "the trader's Browse tab or results are not there"
+        return
+    end
+    hooked = true
+    local notes = {}
+    local function Put(group, candidates, label, descriptor)
+        local keybind = FreeKey(group, candidates)
+        if keybind then
+            descriptor.keybind = keybind
+            descriptor.alignment = KEYBIND_STRIP_ALIGN_LEFT
+            Append(group, descriptor)
+            notes[#notes + 1] = label .. " on " .. keybind
+        else
+            notes[#notes + 1] = "no free button for " .. label
+        end
+    end
+    local shoppingLists = SL.Guard("ShoppingListsButton", PressShoppingLists)
+    Put(browseGroup, Trader.BROWSE_KEYS, "Shopping Lists (Browse)", { name = ShoppingListsName, callback = shoppingLists })
+    Put(resultsGroup, Trader.RESULTS_PICKER_KEYS, "Shopping Lists (results)", { name = ShoppingListsName, callback = shoppingLists })
+    Put(resultsGroup, Trader.RESULTS_LIST_KEYS, "Add to List", {
+        name = ListButtonName,
+        visible = function() return SelectedListing() ~= nil end,
+        callback = SL.Guard("ListButton", ToggleSelected),
+    })
+    -- The player's Back on the results stops a search under way (the list's Deactivate, a parent
+    -- class's method on the game's object).
+    local owner = Owner(results, "Deactivate")
+    if owner then
+        SecurePostHook(owner, "Deactivate", function(list)
+            if list == results then
+                SL.SafeCall("OnResultsLeft", SL.Search.OnResultsLeft)
+            end
+        end)
+    end
+    Trader.state = table.concat(notes, "; ")
+    SL.Log("trader: %s", Trader.state)
+end
+
+---Refresh the add-on's buttons where they are on the strip (their names change with the list and the search).
+function Trader.Refresh()
+    for _, name in ipairs({ "GAMEPAD_TRADING_HOUSE_BROWSE", "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS" }) do
+        local screen = rawget(_G, name)
+        local group = type(screen) == "table" and screen.keybindStripDescriptor
+        if group and KEYBIND_STRIP:HasKeybindButtonGroup(group) then
+            KEYBIND_STRIP:UpdateKeybindButtonGroup(group)
+        end
+    end
+end
+
+function Trader.Initialize()
+    EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_OPEN_TRADING_HOUSE, SL.Guard("OnOpenTrader", Hook))
+end
+
+SL.Trader = Trader

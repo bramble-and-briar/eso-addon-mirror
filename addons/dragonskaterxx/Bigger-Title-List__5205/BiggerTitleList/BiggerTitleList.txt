@@ -1,0 +1,7 @@
+## Title: Bigger Title List
+## Description: Taller title dropdown with a wide, easy-to-grab scroll bar on the character screen.
+## Version: 1.0.3
+## AddOnVersion: 4
+## APIVersion: 101051
+
+BiggerTitleList.lua

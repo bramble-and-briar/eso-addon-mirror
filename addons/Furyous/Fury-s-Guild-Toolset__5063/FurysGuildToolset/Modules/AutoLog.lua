@@ -35,8 +35,12 @@ function AutoLog:Initialize(sv)
             e.mail, e.mailReason = "failed", "interrupted by a reload or logout"
         end
     end
-    self:Prune()
-    self:RegisterTab()
+    -- 2026.12.13.26 (Albert, B1): a hopper put on the watchlist is already counted as new on the
+    -- Bad Guys tab, so it never counts as new here too (older entries lose the mark once).
+    for _, e in ipairs(sv.entries) do
+        if e.kind == "watchlist" then e.new = nil end
+    end
+    self:Prune()   -- 2026.12.11.05: no tab of its own; History shows it as the Auto category
     self.alertEntries = {}
     -- Registering with the scene manager makes Esc close the alert and shows the mouse cursor.
     SCENE_MANAGER:RegisterTopLevel(FurysGuildToolset_AutoAlert, false)
@@ -57,7 +61,7 @@ function AutoLog:OnPlayerActivated()
     end
     local n = self:CountNew()
     if n > 0 then
-        U.Print("%d automatic %s you haven't reviewed. Type /gt auto.", n, n == 1 and "action" or "actions")
+        U.Tell("auto", "imp", "%d automatic %s you haven't reviewed. Type /fgt auto.", n, n == 1 and "action" or "actions")
     end
 end
 
@@ -160,22 +164,22 @@ function AutoLog:RecordDemotion(info)
         self:ShowAlert(entry)
     else
         self:Notice(zo_strformat("Auto-demoted <<1>>", entry.who),
-            zo_strformat("<<1>> to <<2>> in <<3>>. Took <<4>>. /gt auto", entry.fromRank or "?", entry.toRank, entry.guild, entry.amount),
+            zo_strformat("<<1>> to <<2>> in <<3>>. Took <<4>>. /fgt auto", entry.fromRank or "?", entry.toRank, entry.guild, entry.amount),
             SOUNDS.GENERAL_ALERT_ERROR)
     end
-    U.Print("|cFFA45CAUTO-DEMOTED|r %s in %s: %s to %s.", entry.who, entry.guild, entry.fromRank or "?", entry.toRank)
+    U.Tell("auto", "imp", "|cFFA45CAUTO-DEMOTED|r %s in %s: %s to %s.", entry.who, entry.guild, entry.fromRank or "?", entry.toRank)
     U.Inbox(zo_strformat("Auto-demoted <<1>> in <<2>>: <<3>> to <<4>>, took <<5>>.", entry.who, entry.guild, entry.fromRank or "?", entry.toRank, entry.amount), "bad", "auto")
-    U.Print("  Why: took %s from the guild bank between %s and %s (rule: %s).",
+    U.Tell("auto", "imp", "  Why: took %s from the guild bank between %s and %s (rule: %s).",
         entry.amount, U.FormatDate(entry.firstTs), U.FormatDate(entry.lastTs), entry.rule)
     for i = 1, math.min(CHAT_WITHDRAWALS, #list) do
-        U.Print("    %s  %s", Time(list[i].ts), list[i].text)
+        U.Tell("auto", "imp", "    %s  %s", Time(list[i].ts), list[i].text)
     end
     local hidden = #list + more - CHAT_WITHDRAWALS
-    if hidden > 0 then U.Print("    ...and %d more. Full list: /gt auto, hover the row.", hidden) end
+    if hidden > 0 then U.Tell("auto", "imp", "    ...and %d more. Full list: /fgt auto, hover the row.", hidden) end
     if entry.mail == "queued" then
-        U.Print("  Mail: the demotion mail will be sent automatically. You'll get a notice when the server confirms it.")
+        U.Tell("auto", "imp", "  Mail: the demotion mail will be sent automatically. You'll get a notice when the server confirms it.")
     else
-        U.Print("  Mail: automatic mail is off. Right-click it on /gt auto or /gt bank and pick Send the demotion mail.")
+        U.Tell("auto", "imp", "  Mail: automatic mail is off. Right-click it on /fgt auto or /fgt bank and pick Send the demotion mail.")
     end
     return entry
 end
@@ -188,7 +192,7 @@ function AutoLog:CheckRank(entry, final)
     if rankIndex and entry.toRankIndex and rankIndex == entry.toRankIndex then
         entry.rankState = "confirmed"
         self.pendingRank[key] = nil
-        U.Print("Rank change confirmed: %s is now %s in %s.", entry.who, entry.toRank, entry.guild)
+        U.Tell("auto", "minor", "Rank change confirmed: %s is now %s in %s.", entry.who, entry.toRank, entry.guild)
     elseif final then
         entry.rankState = "unconfirmed"
         self.pendingRank[key] = nil
@@ -196,7 +200,7 @@ function AutoLog:CheckRank(entry, final)
         self:Notice(zo_strformat("Demotion of <<1>> not confirmed", entry.who),
             zo_strformat("The roster shows <<1>> (expected <<2>>). Check the guild roster.", now, entry.toRank),
             SOUNDS.GENERAL_ALERT_ERROR)
-        U.Print("|cFF6B86Demotion not confirmed|r: %s in %s shows as %s, expected %s.", entry.who, entry.guild, now, entry.toRank)
+        U.Tell("auto", "imp", "|cFF6B86Demotion not confirmed|r: %s in %s shows as %s, expected %s.", entry.who, entry.guild, now, entry.toRank)
         U.Inbox(string.format("Demotion of %s in %s not confirmed: the roster shows %s.", entry.who, entry.guild, now), "bad", "auto")
     end
     GT.Report:RefreshIfShown()
@@ -208,15 +212,15 @@ function AutoLog:MailResult(entry, ok, reason)
     if ok then
         entry.mail, entry.mailReason = "sent", nil
         self:Notice(zo_strformat("Demotion mail sent to <<1>>", entry.who), "Confirmed by the server.", nil)
-        U.Print("|c5EE6A0Mail sent|r: the demotion mail to %s was delivered to the server at %s.", entry.who, Time(entry.mailTs))
+        U.Tell("auto", "minor", "|c5EE6A0Mail sent|r: the demotion mail to %s was delivered to the server at %s.", entry.who, Time(entry.mailTs))
         U.Inbox(string.format("Demotion mail sent to %s.", entry.who), "good", "auto")
     else
         entry.mail, entry.mailReason = "failed", reason or "unknown"
         self:Notice(zo_strformat("Demotion mail to <<1>> FAILED", entry.who),
-            zo_strformat("<<1>>. Right-click it on /gt auto and pick Send the demotion mail.", entry.mailReason), SOUNDS.GENERAL_ALERT_ERROR)
-        U.Print("|cFF6B86Mail failed|r: the demotion mail to %s was not sent (%s). Right-click it on /gt auto or /gt bank and pick Send the demotion mail.",
+            zo_strformat("<<1>>. Right-click it on /fgt auto and pick Send the demotion mail.", entry.mailReason), SOUNDS.GENERAL_ALERT_ERROR)
+        U.Tell("auto", "imp", "|cFF6B86Mail failed|r: the demotion mail to %s was not sent (%s). Right-click it on /fgt auto or /fgt bank and pick Send the demotion mail.",
             entry.who, entry.mailReason)
-        U.Inbox(string.format("Demotion mail to %s failed (%s). Send it again from the Auto tab.", entry.who, entry.mailReason), "bad", "auto")
+        U.Inbox(string.format("Demotion mail to %s failed (%s). Send it again from History > Auto.", entry.who, entry.mailReason), "bad", "auto")
     end
     GT.Report:RefreshIfShown()
 end
@@ -235,19 +239,39 @@ end
 
 function AutoLog:RecordCapReached(limit)
     self:Add({ kind = "cap", reason = string.format("auto-demote limit of %d per session reached", limit) })
-    self:Notice("Auto-demote limit reached", string.format("%d this session. The rest wait in /gt bank.", limit), SOUNDS.GENERAL_ALERT_ERROR)
-    U.Inbox(string.format("Auto-demote limit reached (%d this session). The rest wait in the Bank alerts tab.", limit), "warn", "bank")
+    self:Notice("Auto-demote limit reached", string.format("%d this session. The rest wait in /fgt bank.", limit), SOUNDS.GENERAL_ALERT_ERROR)
+    U.Inbox(string.format("Auto-demote limit reached (%d this session). The rest wait on the Bank tab.", limit), "warn", "bank")
 end
 
--- Hopper added to the watchlist. notify = false while history is still catching up.
-function AutoLog:RecordWatchlist(guildId, name, reason, notify)
-    self:Add({ kind = "watchlist", g = guildId, guild = U.GuildName(guildId), who = name, reason = reason })
-    if not notify then
-        self.sv.entries[#self.sv.entries].new = nil
-        return
+-- Hopper added to the watchlist. 2026.12.13.26 (Albert, B1 + C5): kept here for the record only.
+-- It doesn't count as new (Bad Guys counts the hopper), and the hopper's own alert says it was
+-- added to the watchlist, so there is no second chat line or inbox notice.
+function AutoLog:RecordWatchlist(guildId, name, reason)
+    local entry = self:Add({ kind = "watchlist", g = guildId, guild = U.GuildName(guildId), who = name, reason = reason })
+    entry.new = nil
+end
+
+-- 2026.12.13.26 (Albert, C1): words for the newest entry not reviewed yet, for the History line
+-- and the Command Center: "Auto-demoted @Name in Guild". nil when nothing is new.
+local KIND_WORD = { demote = "Auto-demoted", skipped = "Not demoted", cap = "Auto-demote limit reached", watchlist = "Watchlisted" }
+function AutoLog:NewestNewText()
+    local entries = self.sv.entries
+    for i = #entries, 1, -1 do
+        local e = entries[i]
+        if e.new then
+            local text = KIND_WORD[e.kind] or e.kind or "Action"
+            if e.who then text = text .. " " .. e.who end
+            if e.guild then text = text .. " in " .. e.guild end
+            return text
+        end
     end
-    U.Print("Added %s to your watchlist automatically: %s.", name, reason)
-    U.Inbox(string.format("Added %s to your watchlist automatically: %s.", name, reason), "warn", "watchlist")
+    return nil
+end
+
+-- Opens History on the Auto category with only the new entries showing.
+function AutoLog:ShowNew()
+    self:Filter().show = "new"
+    GT.Report:Show("auto")
 end
 
 -- Report tab ------------------------------------------------------------------
@@ -355,11 +379,44 @@ function AutoLog:GetRow(e)
     return GT.Report.AddMenu({ cells = cells, sortKeys = { [2] = -(e.ts or 0) }, tooltip = self:GetTooltip(e) }, actions)
 end
 
+-- 2026.12.11.07 (Albert): Show, Guild and History's search box narrow the list.
+local SHOW_CHOICES = {
+    { id = "all", label = "Everything" },
+    { id = "new", label = "New" },
+    { id = "demote", label = "Auto-demoted" },
+    { id = "skipped", label = "Not demoted" },
+    { id = "watchlist", label = "Watchlisted" },
+}
+
+function AutoLog:Filter()
+    local f = self.sv.filter
+    if not f then
+        f = { show = "all", guildId = 0 }
+        self.sv.filter = f
+    end
+    return f
+end
+
+function AutoLog:Matches(e)
+    local f = self:Filter()
+    if f.show == "new" and not e.new then return false end
+    if f.show == "demote" and e.kind ~= "demote" then return false end
+    if f.show == "skipped" and e.kind ~= "skipped" and e.kind ~= "cap" then return false end
+    if f.show == "watchlist" and e.kind ~= "watchlist" then return false end
+    if not GT.Report.GuildShown(f.guildId, e.g) then return false end   -- 2026.12.11.09: several guilds
+    local search = zo_strlower(zo_strtrim(GT.HistoryTab.filter.search or ""))
+    if search ~= "" then
+        local text = zo_strlower(table.concat({ e.who or "", e.guild or "", e.reason or "", e.rule or "", e.toRank or "" }, " "))
+        if not text:find(search, 1, true) then return false end
+    end
+    return true
+end
+
 function AutoLog:GetVisible()
     local list = {}
     for i = #self.sv.entries, 1, -1 do
         local e = self.sv.entries[i]
-        if not e.g or GT:IsAlertGuild(e.g) then list[#list + 1] = e end
+        if (not e.g or GT:IsAlertGuild(e.g)) and self:Matches(e) then list[#list + 1] = e end
     end
     return list
 end
@@ -408,36 +465,25 @@ function AutoLog:TabSummary()
     return string.format("Automatic actions, newest first, kept %d days. Hover a row for the full reason.", self.sv.keepDays)
 end
 
-function AutoLog:RegisterTab()
-    GT.Report:RegisterTab({
-        id = "auto",
-        tip = "Everything the addon did by itself: auto-demotes with the withdrawals behind them, whether the demotion mail was sent, and hoppers added to the watchlist.",
-        title = function()
-            local n = self:CountNew()
-            return n > 0 and string.format("Auto (%d new)", n) or "Auto"
-        end,
-        about = {
-            "Lists everything the addon did by itself, with the reason: auto-demotes, automatic demotion mails and hoppers added to the watchlist.",
-            "It stays empty unless you turn on auto-demote or the automatic watchlist for a guild on the Guild rules settings page.",
-        },
-        emptyText = "Nothing has been done automatically.",
-        GetSummary = function() return self:TabSummary() end,
-        columns = function() return self:TabColumns() end,
-        GetRows = function() return self:TabRows() end,
-        GetExportLines = function() return self:TabExportLines() end,
-        footer = {
-            { label = "Mark all reviewed", tip = "Marks every entry as reviewed so none count as new.", fn = function()
-                for _, e in ipairs(self.sv.entries) do e.new = nil end
+-- The buttons under History > Auto (2026.12.11.05: the Auto tab's own footer before).
+function AutoLog:Footer()
+    local f = self:Filter()
+    return {
+        GT.Report.ChoiceButton("Show: ", SHOW_CHOICES, f.show,
+            "Show everything, or only new (not reviewed), auto-demotes, demotions that didn't happen (and why), or hoppers added to the watchlist.",
+            function(id) f.show = id end),
+        GT.Report.GuildChoiceButton(f.guildId, "Show every guild, or only some.", function(value) f.guildId = value end, true),
+        { label = "Mark all reviewed", tip = "Marks every entry as reviewed so none count as new.", fn = function()
+            for _, e in ipairs(self.sv.entries) do e.new = nil end
+            GT.Report:RefreshIfShown()
+        end },
+        { label = "Clear log", tip = "Deletes every entry in this log. Asks first.", fn = function()
+            GT.Actions.Confirm("Clear log", "Delete every entry in the automatic actions log?", function()
+                self.sv.entries = {}
                 GT.Report:RefreshIfShown()
-            end },
-            { label = "Clear log", tip = "Deletes every entry in this log. Asks first.", fn = function()
-                GT.Actions.Confirm("Clear log", "Delete every entry in the automatic actions log?", function()
-                    self.sv.entries = {}
-                    GT.Report:RefreshIfShown()
-                end)
-            end },
-        },
-    })
+            end)
+        end },
+    }
 end
 
 -- Settings ------------------------------------------------------------------
@@ -458,7 +504,7 @@ function AutoLog:BuildSettings(options)
           end
           return false
       end, controls = {
-        { type = "description", text = "Every automatic action (auto-demote, the automatic demotion mail, hoppers added to the watchlist) is announced in chat with the reason and kept in the Auto tab (/gt auto). Whether each guild auto-demotes and sends the demotion mail is set in each guild's box on the Guild rules page." },
+        { type = "description", text = "Every automatic action (auto-demote, the automatic demotion mail, hoppers added to the watchlist) is announced in chat with the reason and kept in History > Auto (/fgt auto). Whether each guild auto-demotes and sends the demotion mail is set in each guild's box on the Guild rules page." },
         GT.Settings:RulesButton("Opens the Guild rules page, where auto-demote and the automatic demotion mail are turned on or off for each guild."),
         { type = "checkbox", name = "Alert window for auto-demotes",
           tooltip = "Opens a big alert window when someone is auto-demoted. It stays on screen until you close it with its Close button, the X or Esc. Several demotions in a row are listed in the same window. Off: a short notice that fades by itself instead.",

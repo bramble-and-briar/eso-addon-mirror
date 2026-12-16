@@ -5,6 +5,7 @@ NGear.ItemLocatorCodec = Codec
 
 local ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_"
 local DECODE = {}
+local UNPACK_TEXT = {}
 
 for index = 1, #ALPHABET do
     DECODE[string.byte(ALPHABET, index)] = index - 1
@@ -167,7 +168,7 @@ function Codec.PackVariant(itemLink, flags, buffer, fields)
     return table.concat(buffer)
 end
 
-function Codec.UnpackVariant(packed, fields)
+function Codec.UnpackVariant(packed, fields, textBuffer)
     if type(packed) ~= "string" or packed == "" then return nil, nil, "invalid-variant" end
     fields = fields or {}
     Clear(fields)
@@ -188,11 +189,11 @@ function Codec.UnpackVariant(packed, fields)
     end
     if offset <= #packed then return nil, nil, "trailing-variant-data" end
 
-    local text = {}
-    for index = 1, #fields do
+    local text = textBuffer or UNPACK_TEXT
+    for index = 1, fieldCount do
         text[index] = tostring(fields[index])
     end
-    return "|H1:item:" .. table.concat(text, ":") .. "|h|h", flags
+    return "|H1:item:" .. table.concat(text, ":", 1, fieldCount) .. "|h|h", flags
 end
 
 function Codec.RemapCounts(encoded, remap, scratch, result)

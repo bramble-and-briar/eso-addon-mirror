@@ -1,0 +1,8 @@
+1.0.1
+- Unique global namespace, SI_-prefixed string IDs, event namespace and integration filter tag.
+- Removed redundant checks of three documented ESO UI functions.
+- Added German, French, Spanish, Japanese and Simplified Chinese translations.
+- Existing saved variables and Locked Gear integration retained.
+
+1.0.0 - Initial public release.
+Virtual companion locks, inventory icons, account/server persistence, supported sell/destroy guards, optional Locked Gear 1.5.2 integration, English and Russian.

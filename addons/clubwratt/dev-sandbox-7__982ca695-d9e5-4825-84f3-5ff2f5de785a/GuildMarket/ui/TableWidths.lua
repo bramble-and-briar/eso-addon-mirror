@@ -189,6 +189,7 @@ function TableWidths.Place(self)
   widths[fill] = math.max(rest, needs[fill])
   self.lack = math.max(0, needs[fill] - rest)
   self.relay = false
+  self.moves = self.moves + (self.seen and 1 or 0)
   Anchor(self)
 end
 
@@ -202,9 +203,9 @@ function TableWidths.Lay(self)
   for c = 1, self.columnCount do
     self.headerLabels[c]:SetText(self.columns[c].header or "")
     self.needs[c] = Need(self, c)
-    self.wants[c] = self.needs[c]
+    self.wants[c], self.widths[c] = self.needs[c], self.needs[c]   -- until the drawing that lays them places them
   end
-  TableWidths.Place(self)
+  self.relay, self.seen, self.moves = true, false, 0   -- placings counted from the view's first painting (TableDraw.Laid)
 end
 
 function TableWidths.Fresh(self)

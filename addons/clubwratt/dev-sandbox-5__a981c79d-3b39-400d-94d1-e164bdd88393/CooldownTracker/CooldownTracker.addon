@@ -1,0 +1,22 @@
+## Title: Cooldown Tracker
+## Author: clubwratt
+## Version: 1.1.2
+## APIVersion: 101049
+## Description: Configurable tracker for proc set cooldowns with movable frames.
+## ConsoleDependsOn: LibHarvensAddonSettings
+## SavedVariables: CooldownTrackerSavedVars
+## DevId: bc6b3b76-f701-4533-9492-c50acb1783bc
+## ProdId: 4700c5de-fb02-411e-b563-1f326352b4ed
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+CooldownTracker.lua
+CooldownTrackerTypes.lua
+CooldownTrackerState.lua
+CooldownTrackerTrackingUtils.lua
+CooldownTrackerFramesUtils.lua
+CooldownTrackerSettingsUtils.lua
+CooldownTrackerTrackingActions.lua
+CooldownTrackerFramesActions.lua
+CooldownTrackerSettingsActions.lua
+CooldownTrackerMain.lua

@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/dragonskaterxx/Hide-Default-Attribute-Bars__5202",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "dragonskaterxx",
+  "canonical_id": "esoui:5202",
+  "category_id": "17",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5202",
+  "deleted": false,
+  "directories": [
+    "HideDefaultAttributeBars"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5202/",
+  "fingerprint": "2693baca660e7fd817a9632e7ff770f96720439c18e2fa40407b8a7e0021ebfe",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5202",
+  "source_url": "https://www.esoui.com/downloads/info5202-HideDefaultAttributeBars.html",
+  "stats": {
+    "downloads": 30,
+    "favorites": 0,
+    "monthly_downloads": 26
+  },
+  "title": "Hide Default Attribute Bars",
+  "updated_at": 1797023301000,
+  "version": "1.1"
+}

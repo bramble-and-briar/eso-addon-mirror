@@ -1,0 +1,73 @@
+<GuiXml>
+    <Controls>
+        <!-- Row template for the native ZO_ScrollList opponent list. -->
+        <Control name="TacticalDisplayInspectorOpponentRow" virtual="true">
+            <Dimensions x="1460" y="28" />
+            <Controls>
+                <Label name="$(parent)Name" font="ZoFontGame" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" />
+                    <Dimensions x="200" />
+                </Label>
+
+                <Label name="$(parent)LastSeen" font="ZoFontGame" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Name" relativePoint="TOPRIGHT" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Name" relativePoint="BOTTOMRIGHT" />
+                    <Dimensions x="200" />
+                </Label>
+
+                <Label name="$(parent)PeakDps" font="ZoFontGame" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)LastSeen" relativePoint="TOPRIGHT" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)LastSeen" relativePoint="BOTTOMRIGHT" />
+                    <Dimensions x="70" />
+                </Label>
+
+                <Label name="$(parent)Mitigation" font="ZoFontGame" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)PeakDps" relativePoint="TOPRIGHT" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)PeakDps" relativePoint="BOTTOMRIGHT" />
+                    <Dimensions x="70" />
+                </Label>
+
+                <Texture name="$(parent)Signature1Icon">
+                    <Anchor point="LEFT" relativeTo="$(parent)Mitigation" relativePoint="RIGHT" offsetX="3" />
+                    <Dimensions x="24" y="24" />
+                </Texture>
+                <Label name="$(parent)Signature1Name" font="ZoFontGame" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Signature1Icon" relativePoint="TOPRIGHT" offsetX="3" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Signature1Icon" relativePoint="BOTTOMRIGHT" offsetX="3" />
+                    <Dimensions x="200" />
+                </Label>
+
+                <Texture name="$(parent)Signature2Icon">
+                    <Anchor point="LEFT" relativeTo="$(parent)Signature1Name" relativePoint="RIGHT" offsetX="3" />
+                    <Dimensions x="24" y="24" />
+                </Texture>
+                <Label name="$(parent)Signature2Name" font="ZoFontGame" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Signature2Icon" relativePoint="TOPRIGHT" offsetX="3" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Signature2Icon" relativePoint="BOTTOMRIGHT" offsetX="3" />
+                    <Dimensions x="200" />
+                </Label>
+
+                <Texture name="$(parent)Signature3Icon">
+                    <Anchor point="LEFT" relativeTo="$(parent)Signature2Name" relativePoint="RIGHT" offsetX="3" />
+                    <Dimensions x="24" y="24" />
+                </Texture>
+                <Label name="$(parent)Signature3Name" font="ZoFontGame" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Signature3Icon" relativePoint="TOPRIGHT" offsetX="3" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Signature3Icon" relativePoint="BOTTOMRIGHT" offsetX="3" />
+                    <Dimensions x="200" />
+                </Label>
+
+                <Texture name="$(parent)Signature4Icon">
+                    <Anchor point="LEFT" relativeTo="$(parent)Signature3Name" relativePoint="RIGHT" offsetX="3" />
+                    <Dimensions x="24" y="24" />
+                </Texture>
+                <Label name="$(parent)Signature4Name" font="ZoFontGame" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Signature4Icon" relativePoint="TOPRIGHT" offsetX="3" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Signature4Icon" relativePoint="BOTTOMRIGHT" offsetX="3" />
+                    <Dimensions x="200" />
+                </Label>
+            </Controls>
+        </Control>
+    </Controls>
+</GuiXml>

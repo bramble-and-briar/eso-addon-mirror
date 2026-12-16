@@ -10,6 +10,13 @@ local wm = WINDOW_MANAGER
 
 local LAM_TAB_ROW_HEIGHT = 26
 local LAM_TAB_HEADER_HEIGHT = LAM_TAB_ROW_HEIGHT
+local GetString = GetString
+local tostring = tostring
+local type = type
+local ZO_IsConsoleOrGameCoreUI = ZO_IsConsoleOrGameCoreUI
+local CT_LABEL = CT_LABEL
+local TOPLEFT = TOPLEFT
+local TOPRIGHT = TOPRIGHT
 local LAM_NO_DELIVERABLE_WARNING_HEIGHT = 52
 local LAM_TOGGLE_ON_TEXT = GetString(SI_CHECK_BUTTON_ON):upper()
 local LAM_TOGGLE_OFF_TEXT = GetString(SI_CHECK_BUTTON_OFF):upper()
@@ -423,8 +430,8 @@ end
 
 --- LAM editbox calls getFunc at control creation; must always return a string (never nil).
 local function GetLibChatMessageTimePrefixFormatForSettingsDisplayLAM()
-    local ok, result = pcall(GetLibChatMessageTimePrefixFormatForSettingsDisplay)
-    if ok and type(result) == "string" and result ~= "" then
+    local result = GetLibChatMessageTimePrefixFormatForSettingsDisplay()
+    if type(result) == "string" and result ~= "" then
         return result
     end
     return LCM_TIME_FORMAT_FALLBACK

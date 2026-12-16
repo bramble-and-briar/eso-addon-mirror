@@ -19,7 +19,7 @@ and window layout, plus character builds you can load onto any character on any 
 
 **Requires:** LibAddonMenu-2.0 (version 43 or newer). It is a separate download: search for it in Minion (Minion 3 does not install libraries for you) or get it from ESOUI. Without it, this addon will not load.
 
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.08.01 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.12.08 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages. In Minion, search for LibFury (Minion 3 does not install libraries for you). Without it, this addon will not load.
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
@@ -61,6 +61,8 @@ character in with their settings. Copy with care, check your addons afterwards, 
 - **Chat window, meters, quest tracker and HUD** (starts turned off): where the base game's chat window, frame rate and ping meters and quest tracker sit, taken from the character the snapshot was made on, and where the HUD windows sit that you moved in the game's own HUD editor (the action bar, health bars, buffs, group frames and the like).
 
 **Same keybinds on all your characters** (starts turned off): the game keeps keybinds per character, so a key you set on one character is missing on your others. On the main account, tick "Same keybinds on all this account's characters" in Account Sync settings > Main account and every other character there takes the main character's keybinds when you log in on it, game and addon keys alike. The main character is the one you last pressed Take snapshot on; automatic snapshots only come from it. `/fas keys` copies them right away.
+
+**Same chat window and meters on all your characters** (starts turned off): the game also keeps the chat window's place and size, the frame rate and ping meter and the quest tracker per character. Tick "Same chat and meter spots on all characters" in Account Sync settings > Main account and every other character there takes the main character's when you log in on it; a pop-up asks to reload the UI so they show. `/fas windows` copies them right away.
 
 **HarvestMap** is copied too: which pins show, the filters, sizes and colors. It needs "account-wide settings" turned on in HarvestMap on the main. Its gathered pin locations are not touched.
 

@@ -43,6 +43,9 @@
                 <Control name="$(parent)Row5" inherits="UnchainedHelperLegendRowTemplate">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Row4" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2" />
                 </Control>
+                <Control name="$(parent)Row6" inherits="UnchainedHelperLegendRowTemplate">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Row5" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2" />
+                </Control>
             </Controls>
         </TopLevelControl>
 
@@ -75,6 +78,23 @@
 
 
 
+        <Control name="UnchainedHelperBRPSplitDetailRowTemplate" virtual="true" mouseEnabled="false" hidden="false" width="430" height="24">
+            <Controls>
+                <Label name="$(parent)Round" text="S1 R1" color="D8D8D8" font="$(GAMEPAD_MEDIUM_FONT)|$(KB_16)|soft-shadow-thin" verticalAlignment="CENTER">
+                    <Dimensions x="76" y="24" />
+                    <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="0" offsetY="0" />
+                </Label>
+                <Label name="$(parent)Time" text="--:--.-" color="D8D8D8" font="$(GAMEPAD_MEDIUM_FONT)|$(KB_16)|soft-shadow-thin" verticalAlignment="CENTER" horizontalAlignment="RIGHT">
+                    <Dimensions x="142" y="24" />
+                    <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="96" offsetY="0" />
+                </Label>
+                <Label name="$(parent)Delta" text="--" color="D8D8D8" font="$(GAMEPAD_BOLD_FONT)|$(KB_16)|soft-shadow-thin" verticalAlignment="CENTER" horizontalAlignment="RIGHT">
+                    <Dimensions x="154" y="24" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="0" offsetY="0" />
+                </Label>
+            </Controls>
+        </Control>
+
         <TopLevelControl name="UnchainedHelperBRPSplitTracker" mouseEnabled="false" movable="false" hidden="true" clampedToScreen="true">
             <Dimensions x="340" y="190" />
             <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="1540" offsetY="610" />
@@ -94,6 +114,95 @@
                 <Label name="$(parent)Vitality" text="VITALITY  --" color="D8D8D8" font="$(GAMEPAD_MEDIUM_FONT)|$(KB_18)|soft-shadow-thin">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Progress" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2" />
                 </Label>
+                <Control name="$(parent)Detailed" mouseEnabled="false" hidden="true">
+                    <Dimensions x="430" y="730" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Vitality" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="8" />
+                    <Controls>
+                        <Label name="$(parent)Pace" text="PACE  LEARNING" color="B8B8B8" font="$(GAMEPAD_BOLD_FONT)|$(KB_19)|soft-shadow-thick">
+                            <Dimensions x="430" y="26" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                        </Label>
+                        <Label name="$(parent)Header" text="ROUND        RUN TIME              +/- AVG" color="9A9A9A" font="$(GAMEPAD_MEDIUM_FONT)|$(KB_15)|soft-shadow-thin">
+                            <Dimensions x="430" y="24" />
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)Pace" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2" />
+                        </Label>
+                    <Control name="$(parent)Row1" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Header" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="4" />
+                    </Control>
+                    <Control name="$(parent)Row2" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row1" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row3" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row2" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row4" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row3" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row5" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row4" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row6" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row5" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row7" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row6" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row8" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row7" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row9" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row8" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row10" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row9" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row11" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row10" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row12" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row11" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row13" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row12" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row14" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row13" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row15" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row14" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row16" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row15" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row17" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row16" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row18" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row17" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row19" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row18" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row20" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row19" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row21" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row20" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row22" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row21" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row23" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row22" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row24" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row23" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    <Control name="$(parent)Row25" inherits="UnchainedHelperBRPSplitDetailRowTemplate">
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Row24" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="1" />
+                    </Control>
+                    </Controls>
+                </Control>
                 <Label name="$(parent)Current" text="CURRENT  00:00.0" color="FFFFFF" font="$(GAMEPAD_MEDIUM_FONT)|$(KB_20)|soft-shadow-thin">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Vitality" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="8" />
                 </Label>
@@ -107,44 +216,44 @@
             </Controls>
         </TopLevelControl>
 
-        <Control name="UnchainedHelperBRPMechanicRowTemplate" virtual="true" mouseEnabled="false" hidden="true" width="430" height="40">
+        <Control name="UnchainedHelperBRPMechanicRowTemplate" virtual="true" mouseEnabled="false" hidden="true" width="344" height="34">
             <Controls>
                 <Label name="$(parent)Name" text="MECHANIC" color="E8E8E8" font="$(GAMEPAD_MEDIUM_FONT)|$(KB_22)|soft-shadow-thick" verticalAlignment="CENTER">
-                    <Dimensions x="260" y="40" />
+                    <Dimensions x="214" y="34" />
                     <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="0" offsetY="0" />
                 </Label>
                 <Label name="$(parent)Value" text="SYNCING" color="B8B8B8" font="$(GAMEPAD_BOLD_FONT)|$(KB_24)|soft-shadow-thick" verticalAlignment="CENTER" horizontalAlignment="RIGHT">
-                    <Dimensions x="150" y="40" />
+                    <Dimensions x="116" y="34" />
                     <Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="0" offsetY="0" />
                 </Label>
             </Controls>
         </Control>
 
         <TopLevelControl name="UnchainedHelperBRPMechanicTracker" mouseEnabled="false" movable="false" hidden="true" clampedToScreen="true">
-            <Dimensions x="458" y="290" />
+            <Dimensions x="372" y="232" />
             <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="1510" offsetY="300" />
             <Controls>
                 <Backdrop name="$(parent)Bg" centerColor="00000072" edgeColor="00000000" edgeSize="0">
                     <AnchorFill />
                 </Backdrop>
                 <Label name="$(parent)Title" text="BOSS MECHANICS" color="F0D58A" font="$(GAMEPAD_BOLD_FONT)|$(KB_24)|soft-shadow-thick">
-                    <Dimensions x="430" y="38" />
-                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="14" offsetY="10" />
+                    <Dimensions x="344" y="34" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="14" offsetY="8" />
                 </Label>
                 <Control name="$(parent)Row1" inherits="UnchainedHelperBRPMechanicRowTemplate">
-                    <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="8" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2" />
                 </Control>
                 <Control name="$(parent)Row2" inherits="UnchainedHelperBRPMechanicRowTemplate">
-                    <Anchor point="TOPLEFT" relativeTo="$(parent)Row1" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Row1" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2" />
                 </Control>
                 <Control name="$(parent)Row3" inherits="UnchainedHelperBRPMechanicRowTemplate">
-                    <Anchor point="TOPLEFT" relativeTo="$(parent)Row2" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Row2" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2" />
                 </Control>
                 <Control name="$(parent)Row4" inherits="UnchainedHelperBRPMechanicRowTemplate">
-                    <Anchor point="TOPLEFT" relativeTo="$(parent)Row3" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Row3" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2" />
                 </Control>
                 <Control name="$(parent)Row5" inherits="UnchainedHelperBRPMechanicRowTemplate">
-                    <Anchor point="TOPLEFT" relativeTo="$(parent)Row4" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Row4" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2" />
                 </Control>
             </Controls>
         </TopLevelControl>

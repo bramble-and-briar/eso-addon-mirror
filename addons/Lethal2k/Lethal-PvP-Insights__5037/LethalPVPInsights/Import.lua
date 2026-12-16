@@ -382,7 +382,7 @@ function Import:ForgetBefore(ts)
 end
 
 function Import:Init()
-    local data = PVPDataInsight_Imported
+    local data = PVPDataInsight_Companion.Imported
     self.builds = (data and data.builds) or {}
     self.generated = (data and data.generated) or 0
     self.anon = {}

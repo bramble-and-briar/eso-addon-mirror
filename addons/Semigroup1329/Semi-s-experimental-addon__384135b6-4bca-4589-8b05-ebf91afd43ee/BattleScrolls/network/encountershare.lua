@@ -12,7 +12,7 @@
 -- optional-field wire layout on 437.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

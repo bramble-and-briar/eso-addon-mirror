@@ -4,7 +4,7 @@
 -- No UI dependencies — only references types.lua and extractors.lua.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

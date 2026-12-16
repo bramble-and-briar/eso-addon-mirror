@@ -4,7 +4,7 @@ local CT = CorpseTracker
 local ids, thirds = {}, { [123704] = true }
 local castIds = {}
 local seeds = { skull = 117624, yard = 117850, siphon = 118763,
-    skeletal = 118680, bones = 117690 }
+    skeletal = 118680, bones = 117690, harvest = 115238 }
 
 local function Add(id, family, morph, rank)
     if not id or id == 0 then return end
@@ -15,13 +15,16 @@ end
 -- Rank-IV IDs and auxiliary effects from the client's resolved variants and
 -- recorded tests. Only actual cast IDs belong in the cast registry.
 local explicitCasts = {
+    harvest = {115238,118623,118639},
+    ghost = {118308}, -- Grasp morph 1, same ID in all four ranks on 101051.
     skull = {114108,117624,117637}, yard = {115252,117805,117850},
     siphon = {115924,118008,118763}, skeletal = {114317,118680,118726},
     bones = {114860,117330,117690,117693,117749,117773},
 }
 local auxiliary = {
+    ghost = {118309,118310,118311,118312,118314,118325,143944,143945,143946},
     skull = {117629,123683,123685,123699,123704,123718,123719,220102},
-    yard = {117852,117853,117854,117855,117860},
+    yard = {117808,117852,117853,117854,117855,117860},
     siphon = {118764,124003,123088}, skeletal = {118681,122377,118738},
     bones = {117691,117692,117715},
 }
@@ -48,7 +51,9 @@ function CT.DiscoverAbilities()
                     local id = GetSpecificSkillAbilityInfo(skillType, line, skill, morph, rank)
                     Add(id, family, morph, rank)
                 end
-                chains[morph + 1] = { GetProgressionSkillMorphSlotChainedAbilityIds(progression, slots[morph + 1]) }
+                -- A missing progression only prevents chain discovery. Keep the ranks.
+                chains[morph + 1] = type(progression) == "number" and progression > 0 and
+                    { GetProgressionSkillMorphSlotChainedAbilityIds(progression, slots[morph + 1]) } or {}
                 for index, id in ipairs(chains[morph + 1]) do
                     Add(id, family, morph, nil)
                     -- Anchor the enhanced cast using Venom Skull observed in the log.

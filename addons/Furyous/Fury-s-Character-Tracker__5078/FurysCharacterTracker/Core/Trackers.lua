@@ -40,9 +40,32 @@ function Trackers.Columns(keys)
     local list = {}
     for _, key in ipairs(keys) do
         local column = Trackers.columns[key]
-        if column then list[#list + 1] = column end
+        if column and Trackers.Reading(column.tracker) then list[#list + 1] = column end
     end
     return list
+end
+
+-- Tabs to track (2026.12.11.03, Settings > Tabs to track) ----------------------------------------
+-- CT.sv.tabsOff = { [view id] = true } for the tabs you turned off; nothing saved = every tab on.
+-- A part is read (and its columns shown, on any tab) only while a tab that reads it is on
+-- (`reads` in Data/Views.lua). These parts are always read: they name the rows.
+Trackers.ALWAYS = { basics = true, picks = true }
+
+function Trackers.TabOn(view)
+    local off = CT.sv and CT.sv.tabsOff
+    return not (off and off[view.id])
+end
+
+function Trackers.Reading(id)
+    if not id or Trackers.ALWAYS[id] or not (CT.sv and CT.sv.tabsOff and next(CT.sv.tabsOff)) then return true end
+    for _, view in ipairs(CT.VIEWS) do
+        if Trackers.TabOn(view) then
+            for _, read in ipairs(view.reads or {}) do
+                if read == id then return true end
+            end
+        end
+    end
+    return false
 end
 
 -- "x of y" items for the details window.

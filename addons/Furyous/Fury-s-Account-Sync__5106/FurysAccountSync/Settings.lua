@@ -60,7 +60,7 @@ function AS.InitSettings()
               return "The main account is " .. AS.Theme.Account(sv.main) .. ". Snapshot: " ..
                      (sv.snapshot and AS.When(sv.snapshot.time) or "none yet") .. "."
           end },
-        { type = "button", name = "Make this account the main",
+        { type = "button", name = "Make this the main",
           tooltip = "The account you're on becomes the one the others copy. You can change it later. A pop-up asks first. If another account is the main now, that account's snapshot is removed so you take a new one here.",
           disabled = function() return AS.IsMain() end,
           func = function() AS.MakeMain() end },
@@ -84,10 +84,22 @@ function AS.InitSettings()
               sv.mainKeys = v
               if v and AS.IsMain() and not AS.IsMainChar() then AS.CopyKeysHere() end
           end },
-        { type = "button", name = "Copy keybinds to this character",
+        { type = "button", name = "Copy keybinds here",
           tooltip = "Gives the character you're on the main character's keybinds right now (also /fas keys). Only keybinds change. Greyed out on the main character and on other accounts.",
           disabled = function() return not AS.IsMain() or AS.IsMainChar() or not sv.snapshot end,
           func = function() AS.CopyKeysHere() end },
+        { type = "checkbox", name = "Same chat and meter spots on all characters",
+          tooltip = "The game keeps the chat window's place and size, the frame rate and ping meter and the quest tracker per character, so each of your characters can have them somewhere else. With this on, every other character on the main account takes the main character's when you log in on it, then a pop-up asks to reload the UI so they show. Move them on the main character: the others follow at their next login. Greyed out on every other account (they copy with Apply). Starts turned off.",
+          disabled = function() return not AS.IsMain() end,
+          getFunc = function() return sv.mainLayout end,
+          setFunc = function(v)
+              sv.mainLayout = v
+              if v and AS.IsMain() and not AS.IsMainChar() then AS.CopyLayoutHere() end
+          end },
+        { type = "button", name = "Copy window spots here",
+          tooltip = "Gives the character you're on the main character's chat window place and size, frame rate and ping meter and quest tracker right now (also /fas windows). A pop-up asks to reload the UI so they show. Greyed out on the main character and on other accounts.",
+          disabled = function() return not AS.IsMain() or AS.IsMainChar() or not AS.MainCharName() end,
+          func = function() AS.CopyLayoutHere() end },
 
         { type = "header", name = "2. This account", tip = "Whether this account copies the main's setup when you log in." },
         { type = "description",
@@ -152,7 +164,7 @@ function AS.InitSettings()
     local pickBoxes = {
         { type = "description",
           text = "Only a small set of well-known addons is ticked to begin with. Tick more one at a time: copy, check that addon in game, then tick the next. The names are the addons' saved-data names. An addon that isn't running on this account is greyed out." },
-        { type = "button", name = "Tick the starter set only",
+        { type = "button", name = "Tick starter set only",
           tooltip = "Back to how a new install starts: the small set of well-known addons ticked, everything else unticked.",
           func = function() ZO_ClearTable(sv.pick); AS.RefreshWindow() end },
         { type = "button", name = "Untick all",
@@ -299,6 +311,7 @@ function AS.InitSettings()
         func = function() RequestOpenUnsafeURL(AS.toolUrl) end,
     }
 
+    for _, o in ipairs(AS.Theme.ChatOptions()) do controls[#controls + 1] = o end   -- 2026.12.11: Chat messages
     controls = Boxes(controls)   -- 1.0.2: each part in its own box
     AS.Theme.MoreOptions(controls)   -- 0.5.3: the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysAccountSync_Settings", controls)

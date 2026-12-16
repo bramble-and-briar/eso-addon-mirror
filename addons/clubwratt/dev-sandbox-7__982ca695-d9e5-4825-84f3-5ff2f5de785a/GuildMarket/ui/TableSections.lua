@@ -101,7 +101,7 @@ function TableSections.Told(tbl)
   end
   if said ~= tbl.groupsTold then
     tbl.groupsTold = said
-    Log.Add("ui", "the table at %s laid its %.0f rows in groups: %s", tostring(tbl.place and tbl.place.name), tbl.count,
+    Log.Add("ui U12", "the table at %s laid its %.0f rows in groups: %s", tostring(tbl.place and tbl.place.name), tbl.count,
       said == "" and "none" or said)
   end
 end

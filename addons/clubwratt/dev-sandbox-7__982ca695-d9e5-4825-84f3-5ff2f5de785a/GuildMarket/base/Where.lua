@@ -71,7 +71,7 @@ function Where.Add(add, page, guild, place)
   end
   if not logged[page] then
     logged[page] = true
-    Log.Add("ui", "where: first on %s: zone %s, district %s, guild %s; divider %s", page, Known(zone), Known(district),
+    Log.Add("ui U01", "where: first on %s: zone %s, district %s, guild %s; divider %s", page, Known(zone), Known(district),
       Known(guild), drawn and "drawn" or "not drawn")
   end
 end

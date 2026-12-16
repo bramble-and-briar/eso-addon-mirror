@@ -56,7 +56,7 @@
                     <Anchor point="RIGHT" relativeTo="$(parent)Close" relativePoint="LEFT" offsetX="-6" />
                     <Textures normal="/esoui/art/chatwindow/chat_options_up.dds" pressed="/esoui/art/chatwindow/chat_options_down.dds" mouseOver="/esoui/art/chatwindow/chat_options_over.dds" />
                     <OnClicked>FurysInventoryLedger.OpenSettings()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Settings (also /ledger settings)")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Settings (also /fledger settings)")</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
@@ -71,14 +71,14 @@
                     <Anchor point="LEFT" relativeTo="$(parent)Gold" relativePoint="RIGHT" offsetX="6" />
                     <Textures normal="EsoUI/Art/Tooltips/icon_bag.dds" mouseOver="EsoUI/Art/Tooltips/icon_bag.dds" />
                 </Button>
-                <Control name="$(parent)Account" inherits="ZO_ComboBox">
+                <Button name="$(parent)Account" inherits="ZO_DefaultButton">
                     <Dimensions x="210" y="28" />
                     <Anchor point="TOPLEFT" offsetX="86" offsetY="59" />
-                </Control>
-                <Control name="$(parent)Place" inherits="ZO_ComboBox">
+                </Button>
+                <Button name="$(parent)Place" inherits="ZO_DefaultButton">
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Account" relativePoint="TOPRIGHT" offsetX="8" />
                     <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="87" />
-                </Control>
+                </Button>
 
                 <!-- Row 2: item type buttons (made in Browser.lua) -->
                 <Control name="$(parent)Types">
@@ -87,22 +87,22 @@
                 </Control>
 
                 <!-- Row 3: slot, weight, quality and trait pickers -->
-                <Control name="$(parent)Slot" inherits="ZO_ComboBox">
+                <Button name="$(parent)Slot" inherits="ZO_DefaultButton">
                     <Dimensions x="127" y="28" />
                     <Anchor point="TOPLEFT" offsetX="16" offsetY="144" />
-                </Control>
-                <Control name="$(parent)Weight" inherits="ZO_ComboBox">
+                </Button>
+                <Button name="$(parent)Weight" inherits="ZO_DefaultButton">
                     <Dimensions x="127" y="28" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Slot" relativePoint="TOPRIGHT" offsetX="6" />
-                </Control>
-                <Control name="$(parent)Quality" inherits="ZO_ComboBox">
+                </Button>
+                <Button name="$(parent)Quality" inherits="ZO_DefaultButton">
                     <Dimensions x="127" y="28" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Weight" relativePoint="TOPRIGHT" offsetX="6" />
-                </Control>
-                <Control name="$(parent)Trait" inherits="ZO_ComboBox">
+                </Button>
+                <Button name="$(parent)Trait" inherits="ZO_DefaultButton">
                     <Dimensions x="127" y="28" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Quality" relativePoint="TOPRIGHT" offsetX="6" />
-                </Control>
+                </Button>
 
                 <!-- Row 4: what is on, in words, and Clear -->
                 <Button name="$(parent)Clear" inherits="ZO_DefaultButton" text="Clear">
@@ -155,7 +155,7 @@
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
-                <Control name="$(parent)List" inherits="ZO_ScrollList">
+                <Control name="$(parent)List" mouseEnabled="true">
                     <Anchor point="TOPLEFT" offsetX="12" offsetY="280" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-12" offsetY="-38" />
                 </Control>

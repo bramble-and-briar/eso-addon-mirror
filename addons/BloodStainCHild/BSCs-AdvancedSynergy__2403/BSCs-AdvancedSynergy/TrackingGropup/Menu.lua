@@ -5,7 +5,7 @@ BSCASynergy = BSCASynergy or {}
 local BSCAS = BSCASynergy
 
 ---------------------------------------------------------------------------------------------------
--- 🔧 Helper Functions
+-- Helper Functions
 ---------------------------------------------------------------------------------------------------
 local function AddControl(data)
 	BSCAS:AddControlToTab(5, data)
@@ -42,7 +42,7 @@ local function AddSynergy(icon, nameString, key, desc)
 end
 
 ---------------------------------------------------------------------------------------------------
--- ⚙️ Basic Group Tracking Settings
+-- Basic Group Tracking Settings
 ---------------------------------------------------------------------------------------------------
 local function AddBasicSettings()
 
@@ -138,7 +138,7 @@ local function AddBasicSettings()
 end
 
 ---------------------------------------------------------------------------------------------------
--- 🧭 Tracking Synergy Categories
+-- Tracking Synergy Categories
 ---------------------------------------------------------------------------------------------------
 local function AddTrackingSettings()
 
@@ -195,7 +195,7 @@ local function AddTrackingSettings()
 	-- Werewolf
 	---------------------------------------------------------------------------------------------------
 	AddControl({ type = "header", name = GetString(SI_SYNERGY_NAME_TREE_WOLF) })
-	AddSynergy(ICON_WOLF, SI_SYNERGY_NAME_HUNT, "HOWLING")
+	AddSynergy(ICON_WOLF, SI_SYNERGY_NAME_FEEDING_FRENZY, "HOWLING")
 
 	---------------------------------------------------------------------------------------------------
 	-- Item Sets
@@ -228,7 +228,7 @@ local function AddTrackingSettings()
 end
 
 ---------------------------------------------------------------------------------------------------
--- 🚀 Init Menu
+-- Init Menu
 ---------------------------------------------------------------------------------------------------
 function BSCAS:InitGroupTrackingMenu()
 	AddBasicSettings()

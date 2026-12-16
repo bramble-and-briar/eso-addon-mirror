@@ -18,7 +18,21 @@
 --   Traders.AddShed(trader, count)      adds to the shed count
 --   Traders.Whole(proof, trader, now) -> true or false
 --                                       notes a whole read: its time, the shed count back to 0, the partial reads
---                                       let go. Only with the proof of a whole read (Saved.Whole)
+--                                       and the range reads' tally let go. Only with the proof of a whole read
+--                                       (Saved.Whole)
+--   Traders.AddRanged(trader, went, lapsed, likely [, from, at])   adds to the tally of what was taken out since its
+--                                       last whole read by the reads stopped short, each of the range it covered,
+--                                       and by the sales read from its guild's own history (facts/Reads): how many
+--                                       went, lapsed, and of those that went how many likely sold. A negative
+--                                       number takes away (a read taken up again, whose two goes are one read).
+--                                       With `from` and `at` (seconds), the tally's span: the time its counts were
+--                                       found from (kept from the first) and the time its newest count was found at
+--                                       (the latest given), so what it counts and the hours it counts over are one
+--                                       span; given with no count, the span alone moves (a stopped scan that proved
+--                                       its range and found nothing gone)
+--   Traders.Ranged(trader) -> went, lapsed, likely, from, at   that tally and its span (from and at nil where no
+--                                       span was given since the last whole read); the next whole read's line adds
+--                                       the tally to its own
 --   Traders.AddLine(proof, trader, at, window, before, stayed, went, lapsed, new, flags, likely) -> true or false
 --                                       keeps a whole read's counts against the known listings at its start: the
 --                                       window in hours since the read before, how many were known before, stayed,
@@ -26,8 +40,26 @@
 --                                       Only with the proof. The newest 40 are kept; a count is held at 8,099
 --   Traders.Lines(trader) -> n ; Traders.Line(trader, i) -> at, window, before, stayed, went, lapsed, new, flags, likely
 --                                       line 1 is the newest. Flags: Traders.OLD_PARTIAL (1: no whole read stood
---                                       before it, or partial reads added since), Traders.TIMES_OFF (4: the ends
---                                       were not gone by)
+--                                       before it, or partial reads added since), Traders.SPLIT (2: a whole read
+--                                       stood before it, and the listings put up since it that a partial read
+--                                       showed first are counted new, out of `before`), Traders.TIMES_OFF (4: the
+--                                       ends were not gone by), Traders.AFTER_WHOLE (8: a whole read stood before
+--                                       it, the one its window opens at; a line a build before wrote has it unset)
+--   Traders.AGE_H                       the edges of the five age bands, in hours: 24, 72, 168, 336 (under 1 day, 1 to 3,
+--                                       3 to 7, 7 to 14, over 14 days: the bands the brief and the design define)
+--   Traders.AgeBand(seconds) -> 1 to 5  the band of a listing's age
+--   AddLine's `bands` (optional, last): ten counts, the line's before (1 to 5) and went (6 to 10) by the age band of
+--                                       each listing as the line's window opened (Reads: its put-up against the read
+--                                       before), summing to its before and went
+--   Traders.Bands(trader, i, out) -> true or false
+--                                       fills out[1..10] with line i's bands; false: kept none (a line a build before
+--                                       wrote, or one whose tally began before bands were kept)
+--   Traders.AddRangedBands(trader, went, lapsed, sign)
+--                                       adds sign times the band counts went[1..5] and lapsed[1..5] to the tally's bands
+--                                       (before: went and lapsed; went), beside AddRanged's counts
+--   Traders.RangedBands(trader, out) -> true or false
+--                                       the tally's bands in out[1..10]; false where it counts something it keeps no
+--                                       bands of
 --   Traders.AddPartial(trader, at, since, shown)
 --                                       keeps a partial read: when, the time since which every listing put up
 --                                       was shown (0: nothing certain), how many it showed. The newest 20
@@ -45,11 +77,19 @@
 --   Traders.AddItems(trader, items, n)  adds the first n items of a list (a page's new ones) as one text
 --   Traders.SetItems(proof, trader, items, n) -> true or false, how many different items
 --                                       writes the whole list anew from the first n of `items`: only with the proof
+--   Traders.Pend(trader, item)          notes an item of which a guild's sale ended a listing at the trader: its going
+--                                       waits for the trader's next whole read to be judged (facts/ReadEnd). Each item
+--                                       once; past PEND_MOST items the oldest is let go
+--   Traders.Pending(trader, out) -> n   fills `out` with those items, oldest first
+--   Traders.Judged(trader)              lets them go: the whole read has judged them
 --   Traders.Drop(trader)                a trader no longer read: its counts, lines and lists are emptied; the
 --                                       number stays its own
+--   Traders.Scan(trader) -> text or nothing   the record of its scan that stopped short (capture/TakeUp writes
+--                                       and reads it); nothing where none
+--   Traders.SetScan(trader, text)       keeps that record; nothing handed in lets it go
 --
 -- What is saved, at world.traders: a list by trader number of
---   { id, name, place, whole, read, n, ni, ns, shed, lines, partial, seen, list, extra }
+--   { id, name, place, whole, read, n, ni, ns, shed, lines, partial, seen, list, extra [, rw, rl, rk] }
 --   lines    one text of 19-byte lines, newest last: when 4 digits (minutes since 2026), window 2, before 2,
 --            stayed 2, went 2, lapsed 2, new 2, flags 1, likely 2
 --   partial  one text of 10-byte lines, newest last: when 4 (minutes), since 4 (minutes; 0 none), shown 2
@@ -58,6 +98,19 @@
 --            digits), then for each next item its distance from the one before in 1 digit (1 to 88), or the
 --            digit 89 and the item whole
 --   extra    texts of 3-digit items added since the list was written whole, one text for each AddItems
+--   rw, rl, rk   the range reads' tally since the last whole read: went, lapsed, likely; absent for none (a build
+--            before it carries them untouched and reads nothing of them)
+--   rf, ra   the tally's span: from when its counts were found and when its newest was found (seconds); absent for
+--            none, let go with the tally (a build before it carries them untouched)
+--   ages     absent, or one text of 24-byte entries, newest last, at most one a line: the line's when 4 (minutes, as the
+--            line's), then its before and went by age band, 2 digits each (Traders.Bands); a line with no entry of its
+--            minute has none (a build before it carries the field untouched)
+--   rb       absent, or the range reads' tally by age band since the last whole read, 10 counts of 2 digits; let go
+--            with the tally
+--   pend     absent, or one text of 3-digit items whose goings a guild's sale ended wait for a whole read (Traders.Pend;
+--            a build before it carries the field untouched)
+--   scan     absent, or one text: the record of its scan that stopped short, in capture/TakeUp's form (a build
+--            before it carries the field untouched and reads nothing of it)
 local GM = GuildMarket
 local Log = GM.Log
 local Digits = GM.Digits
@@ -70,12 +123,17 @@ local Get1, Get2, Get3, Get4, Get5, Put, TextOf = Digits.Get1, Digits.Get2, Digi
 local sub, sort = string.sub, table.sort
 local EPOCH = Saved.EPOCH
 
-Traders.OLD_PARTIAL, Traders.TIMES_OFF = 1, 4
+Traders.OLD_PARTIAL, Traders.SPLIT, Traders.TIMES_OFF, Traders.AFTER_WHOLE = 1, 2, 4, 8
 
 local LINE, LINES_MOST = 19, 40
+local AGES = 24               -- an entry of a line's age bands: its minute 4, ten counts of 2
+local BANDS = 5
+Traders.AGE_H = { 24, 72, 168, 336 }
 local PARTIAL, PARTIALS_MOST = 10, 20
 local SIGHT, SIGHTS_MOST = 12, 100
 local LIST_BYTES = 1500
+-- The most items waiting to be judged at a trader: what one text holds (Digits.LONGEST) of 3-digit items.
+local PEND_MOST = math.floor((Digits.LONGEST - 1) / 3)
 local FAR = 89                -- in a list: the next item is written whole
 local MOST2 = Digits.Most(2)
 
@@ -91,7 +149,9 @@ Saved.Part("traders", function(world)
   for _, record in pairs(world.traders or {}) do
     if type(record) ~= "table" or type(record.id) ~= "number" or type(record.lines) ~= "string"
         or type(record.partial) ~= "string" or type(record.seen) ~= "string" or type(record.list) ~= "table"
-        or type(record.extra) ~= "table" then
+        or type(record.extra) ~= "table" or (record.scan ~= nil and type(record.scan) ~= "string")
+        or (record.pend ~= nil and type(record.pend) ~= "string") or (record.ages ~= nil and type(record.ages) ~= "string")
+        or (record.rb ~= nil and type(record.rb) ~= "string") then
       return false
     end
   end
@@ -122,7 +182,7 @@ function Traders.Resolve(guildId, name)
   end
   number = #traders + 1
   if number > MOST2 then
-    Log.Once("trader past the most", "facts", "a trader was refused: the guild %s would be trader %s, past 8,099",
+    Log.Once("trader past the most", "facts A01", "a trader was refused: the guild %s would be trader %s, past 8,099",
       tostring(guildId), tostring(number))
     return nil
   end
@@ -168,7 +228,25 @@ function Traders.Whole(proof, trader, now)
   end
   local record = traders[trader]
   record.whole, record.read, record.shed, record.partial = now, now, 0, ""
+  record.rw, record.rl, record.rk, record.rf, record.ra, record.rb = nil, nil, nil, nil, nil, nil
   return true
+end
+
+function Traders.AddRanged(trader, went, lapsed, likely, from, at)
+  local record = traders[trader]
+  if at then
+    record.rf = record.rf or from
+    record.ra = (record.ra or 0) > at and record.ra or at
+  end
+  if went == 0 and lapsed == 0 and likely == 0 then
+    return
+  end
+  record.rw, record.rl, record.rk = (record.rw or 0) + went, (record.rl or 0) + lapsed, (record.rk or 0) + likely
+end
+
+function Traders.Ranged(trader)
+  local record = traders[trader]
+  return record.rw or 0, record.rl or 0, record.rk or 0, record.rf, record.ra
 end
 
 -- A count as a line keeps it: whole, from 0 to 8,099.
@@ -188,7 +266,51 @@ local function Appended(text, n, width, most)
   return text
 end
 
-function Traders.AddLine(proof, trader, at, window, before, stayed, went, lapsed, new, flags, likely)
+function Traders.AgeBand(seconds)
+  local edges, hours = Traders.AGE_H, seconds / 3600
+  for b = 1, BANDS - 1 do
+    if hours < edges[b] then
+      return b
+    end
+  end
+  return BANDS
+end
+
+function Traders.AddRangedBands(trader, went, lapsed, sign)
+  local record = traders[trader]
+  local text, n = record.rb, 0
+  for b = 1, 2 * BANDS do
+    local had = text and Get2(text, 2 * b - 1) or 0
+    local add = b <= BANDS and went[b] + lapsed[b] or went[b - BANDS]
+    n = Put(buf, n, Count(had + sign * add), 2)
+  end
+  record.rb = TextOf(buf, 1, n)
+end
+
+function Traders.RangedBands(trader, out)
+  local record = traders[trader]
+  local text = record.rb
+  for b = 1, 2 * BANDS do
+    out[b] = text and Get2(text, 2 * b - 1) or 0
+  end
+  return text ~= nil or ((record.rw or 0) == 0 and (record.rl or 0) == 0)
+end
+
+function Traders.Bands(trader, i, out)
+  local record = traders[trader]
+  local text, minute = record.ages or "", Get4(record.lines, #record.lines - i * LINE + 1)
+  for at = #text - AGES + 1, 1, -AGES do
+    if Get4(text, at) == minute then
+      for b = 1, 2 * BANDS do
+        out[b] = Get2(text, at + 2 * b + 2)
+      end
+      return true
+    end
+  end
+  return false
+end
+
+function Traders.AddLine(proof, trader, at, window, before, stayed, went, lapsed, new, flags, likely, bands)
   if not Saved.IsWhole(proof) then
     return false
   end
@@ -203,6 +325,13 @@ function Traders.AddLine(proof, trader, at, window, before, stayed, went, lapsed
   n = Put(buf, n, Count(likely), 2)
   local record = traders[trader]
   record.lines = Appended(record.lines, n, LINE, LINES_MOST)
+  if bands then
+    n = Put(buf, 0, Saved.Minutes(at), 4)
+    for b = 1, 2 * BANDS do
+      n = Put(buf, n, Count(bands[b]), 2)
+    end
+    record.ages = Appended(record.ages or "", n, AGES, LINES_MOST)
+  end
   return true
 end
 
@@ -375,6 +504,41 @@ function Traders.Drop(trader)
   local record = traders[trader]
   record.whole, record.read, record.n, record.ni, record.ns, record.shed = 0, 0, 0, 0, 0, 0
   record.lines, record.partial, record.seen, record.list, record.extra = "", "", "", {}, {}
+  record.scan, record.rw, record.rl, record.rk, record.rf, record.ra = nil, nil, nil, nil, nil, nil
+  record.pend, record.ages, record.rb = nil, nil, nil
+end
+
+function Traders.Pend(trader, item)
+  local record = traders[trader]
+  local text = record.pend or ""
+  for at = 1, #text, 3 do
+    if Get3(text, at) == item then
+      return
+    end
+  end
+  local n = Put(buf, 0, item, 3)
+  record.pend = Appended(text, n, 3, PEND_MOST)
+end
+
+function Traders.Pending(trader, out)
+  local text, n = traders[trader].pend or "", 0
+  for at = 1, #text, 3 do
+    n = n + 1
+    out[n] = Get3(text, at)
+  end
+  return n
+end
+
+function Traders.Judged(trader)
+  traders[trader].pend = nil
+end
+
+function Traders.Scan(trader)
+  return traders[trader].scan
+end
+
+function Traders.SetScan(trader, text)
+  traders[trader].scan = text
 end
 
 GM.Traders = Traders

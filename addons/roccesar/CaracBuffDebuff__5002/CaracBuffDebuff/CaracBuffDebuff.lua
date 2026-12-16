@@ -87,7 +87,6 @@ local CFG = {
     foodIconPatterns = { "crafting", "food", "store", "event" },
     -- Nourriture ou boisson précise repérée par son numéro, si son icône ne contient aucun de ces termes.
     foodIds        = {
-        -- [123456] = true,
         [127596] = true, -- Bewitched Sugar Skulls, Crânes en sucre ensorcelé
     },
 
@@ -820,24 +819,66 @@ local function FillBlock(block, entries, cursorMode)
 end
 
 ------------------------------------------------------------
+-- BOUTON D'OUVERTURE DES PANNEAUX
+------------------------------------------------------------
+local editMode = false -- true : cadres et roues dentées affichés
+
+local launcher = wm:CreateTopLevelWindow(ADDON .. "Launcher")
+launcher:SetDimensions(S(48), S(48)) -- taille du bouton
+launcher:SetClampedToScreen(true)
+launcher:SetMovable(true)
+launcher:SetMouseEnabled(true)
+launcher:SetDrawTier(DT_LOW)
+
+local launcherIcon = wm:CreateControl(ADDON .. "LauncherIcon", launcher, CT_TEXTURE)
+launcherIcon:SetAnchorFill(launcher)
+launcherIcon:SetTexture("EsoUI/Art/Progression/morph_up.dds")
+
+AttachTooltip(launcher, ADDON)
+
+local function PlaceLauncher()
+    local p = acc.launcher
+    launcher:ClearAnchors()
+    launcher:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, p and p.x or 20, p and p.y or 20)
+end
+
+-- Distingue un clic d'un déplacement
+local downX, downY
+launcher:SetHandler("OnMouseDown", function()
+    downX, downY = launcher:GetLeft(), launcher:GetTop()
+end)
+launcher:SetHandler("OnMouseUp", function(_, button, upInside)
+    if upInside and button == MOUSE_BUTTON_INDEX_LEFT and downX
+        and zo_abs(launcher:GetLeft() - downX) < 2 and zo_abs(launcher:GetTop() - downY) < 2 then
+        editMode = true
+    end
+end)
+launcher:SetHandler("OnMoveStop", function()
+    acc.launcher = { x = S(launcher:GetLeft()), y = S(launcher:GetTop()) }
+end)
+
+-- Le bouton n'existe qu'en mode curseur
+HUD_UI_SCENE:AddFragment(ZO_SimpleSceneFragment:New(launcher))
+
+------------------------------------------------------------
 -- MISE À JOUR
 ------------------------------------------------------------
 local function Update()
-    -- Curseur libre (mode interface) : cadres rouges, roues dentées et menus pour pouvoir régler les blocs
-    local cursorMode = SCENE_MANAGER:IsShowing("hudui")
-    if not cursorMode then
+    -- En quittant le mode curseur (Échap, clic dans le vide), tout se referme
+    if not SCENE_MANAGER:IsShowing("hudui") then
+        editMode = false
         HideTip()
-        CloseMenus()
     end
+    if not editMode then CloseMenus() end
 
     -- Buffs du joueur (filtrés par les cases du menu)
-    FillBlock(buffBlock, CollectBuffs(), cursorMode)
+    FillBlock(buffBlock, CollectBuffs(), editMode)
 
     -- Bonus longs, nourriture & boisson
-    FillBlock(longBlock, CollectLong(), cursorMode)
+    FillBlock(longBlock, CollectLong(), editMode)
 
     -- Effets permanents
-    FillBlock(permBlock, CollectPermanent(), cursorMode)
+    FillBlock(permBlock, CollectPermanent(), editMode)
 
     -- Debuffs de la cible
     -- Provocation cochée : elle s'affiche même si « Afficher les malus » est décochée
@@ -851,11 +892,11 @@ local function Update()
             debuffs = CollectDebuffs("reticleover", CFG.onlyMine, CFG.debuffcibleColor, true)
         end
     end
-    FillBlock(debuffBlock, debuffs, cursorMode)
+    FillBlock(debuffBlock, debuffs, editMode)
 
     -- Debuffs subis par toi (lancés par d'autres, donc sans filtre « mes effets »)
     local selfDebuffs = GetOpt("self", "showDebuffs") and CollectDebuffs("player", false, CFG.debuffColor) or {}
-    FillBlock(selfDebuffBlock, selfDebuffs, cursorMode)
+    FillBlock(selfDebuffBlock, selfDebuffs, editMode)
 end
 
 ------------------------------------------------------------
@@ -917,6 +958,9 @@ EVENT_MANAGER:RegisterForEvent(ADDON, EVENT_ADD_ON_LOADED, function(_, addonName
 
     -- Reprise des positions de l'ancienne version (une seule fois par serveur)
     MigrateLegacyPositions()
+
+    -- Replace le bouton là où le joueur l'a laissé
+    PlaceLauncher()
 
     for _, block in ipairs(allBlocks) do
         PlaceBlock(block)

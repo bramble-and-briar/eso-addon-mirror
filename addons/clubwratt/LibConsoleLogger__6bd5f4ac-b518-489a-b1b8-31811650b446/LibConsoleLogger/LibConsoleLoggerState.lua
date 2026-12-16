@@ -13,6 +13,7 @@ State.defaults = State.defaults or {
     scope = "",      -- the scope viewed and exported; "" is all scopes; see LibConsoleLogger:SetScope
     includeErrors = true, -- the game's errors show alongside the selected scope; see LibConsoleLogger:SetIncludeErrors
     compress = true, -- an export packs its chunks (DEFLATE); see LibConsoleLogger:SetCompress
+    screenLog = "",  -- where the newest lines are drawn on the screen; "" is off; see LibConsoleLogger.ScreenLog
 }
 
 State.runtimeEnabled = State.runtimeEnabled or false

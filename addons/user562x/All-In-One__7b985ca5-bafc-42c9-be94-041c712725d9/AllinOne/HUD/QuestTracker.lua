@@ -394,19 +394,21 @@ function QT:SubmenuOption()
     return {
         type    = "submenu",
         name    = "Quest Tracker",
-        tooltip = "Lets you move and resize your quest tracker, along with everything shown with it.",
+        tooltip = "Lets you move and resize your quest tracker, and everything that shows with it.",
         options = {
             {
                 type    = "toggle",
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = DEFAULTS.questTrackerEnabled,
-                tooltip = "Moves your quest tracker along with everything shown with it, like:\n" .. AllinOne:Bullets({
-                    "Infinite Archive",
-                    "Golden Pursuits",
-                    "Tamriel Tomes",
-                    "Your house info",
-                }) .. "\n\nNo puts it back where the game has it.",
+                tooltip = function()
+                    return "Moves your quest tracker to your spot, along with everything that shows with it, like:\n" .. AllinOne:Bullets({
+                        "Infinite Archive",
+                        ME:GameIcon("golden") .. "Golden Pursuits",
+                        ME:GameIcon("tomes") .. "Tamriel Tomes",
+                        "Your house info",
+                    }) .. "\n\nNo puts it back in the game's spot.\n\n" .. ME:DefaultTip("No")
+                end,
                 getFunc = function() return SV().questTrackerEnabled end,
                 setFunc = function(val)
                     SV().questTrackerEnabled = val

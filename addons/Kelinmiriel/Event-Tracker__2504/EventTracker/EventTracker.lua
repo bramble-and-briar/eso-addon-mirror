@@ -1,9 +1,10 @@
 -- Added: --EVENTUPDATE tag to mark places in all .lua files that need to be updated or at least checked with every event update.
-local Latest_Version = 2.440
+local Latest_Version = 2.450
 
 -- ****** Line 1100 ****** Remember to change the collectibles for each event as appropriate!
 -- 3220 If version increased by more than 0.12, pop up info box. Adjust according to whether there's new info
 
+-- 2.450 New Life
 -- 2.440 Witches Fest
 -- 2.430 High Seas; Witches
 -- 2.420 Zeal of Zenithar; U50; U51 for PTS
@@ -145,13 +146,13 @@ local EventQuestGiver = {}
 -- 2.250 Added, so I don't have to look these numbers up all the time
 -- Hardcoded numbers from 2024
 local MonthCode = {
-	["61"] = 1704034800 + EVT_ONE_DAY*365*2+EVT_ONE_DAY,	-- Jan. 10am EST
-	["62"] = 1706713200 + EVT_ONE_DAY*365*2+EVT_ONE_DAY,	-- Feb.
-	["6M"] = 1709218800 + EVT_ONE_DAY*365*2,	-- Mar. (EST)
-	["63"] = 1709215200 + EVT_ONE_DAY*365*2,	-- Mar. (EDT)
-	["64"] = 1711893600 + EVT_ONE_DAY*365*2,	-- Apr.
-	["65"] = 1714485600 + EVT_ONE_DAY*365*2,	-- May
-	["66"] = 1717164000 + EVT_ONE_DAY*365*2,	-- June
+	["71"] = 1704034800 + EVT_ONE_DAY*365*3+EVT_ONE_DAY,	-- Jan. 10am EST
+	["72"] = 1706713200 + EVT_ONE_DAY*365*3+EVT_ONE_DAY,	-- Feb.
+	["7M"] = 1709218800 + EVT_ONE_DAY*365*3,	-- Mar. (EST)
+	["73"] = 1709215200 + EVT_ONE_DAY*365*3,	-- Mar. (EDT)
+	["74"] = 1711893600 + EVT_ONE_DAY*365*3,	-- Apr.
+	["75"] = 1714485600 + EVT_ONE_DAY*365*3,	-- May
+	["76"] = 1717164000 + EVT_ONE_DAY*365*3,	-- June
 	["67"] = 1719756000 + EVT_ONE_DAY*365*2,	-- July
 	["68"] = 1722434400 + EVT_ONE_DAY*365*2,	-- August
 	["69"] = 1725112800 + EVT_ONE_DAY*365*2,	-- Sept.
@@ -256,21 +257,22 @@ DLC_IDs = {0,5107,0}
 -- 2.270 New Life 12/19/24-1/7/25
 -- 2.370 12/18/25-1/6/26 New dailies PTS 9/22-9/29/25
 -- 2.371 Had "6A" instead of "61" for end date
---[[EVT_EVENT_START = MonthCode["5C"] + EVT_ONE_DAY*18
-EVT_EVENT_END   = MonthCode["61"] + EVT_ONE_DAY*6
+-- 2.450 New Life 12/16/26-1/6/27
+EVT_EVENT_START = MonthCode["6C"] + EVT_ONE_DAY*16
+EVT_EVENT_END   = MonthCode["71"] + EVT_ONE_DAY*6
 EVT_NEXT_EVENT  = "New Life"
 EVT_EVENT_DETAILS = {
 	["Name"] = "New Life",
 	["T_Types_1"] = "New Life",
 	["T_Types_2"] = "not used",
-	["T_Tickets"] = {3,0,0,0,},
+	["T_Tickets"] = {300,0,0,0,},
 	["T_ToDo"] = {1,0,0,},
 }
 
 EVT_EVENT_INFO_BEGIN = "Go to Breda's tent in Kynesgrove in Eastmarch, south of Windhelm. You can port there from any Impresario tent."
 EVT_EVENT_INFO_BOX = "Additional boxes drop from New Life and Old Life quests; up to 18 boxes total per character per day."
-EVT_UPCOMING_INFO = "Jan: Whitestrake's Mayhem(3). Feb: Heart's Week(2). March: Jester's(3)*. April: Anniversary(3)*. (number)=Tickets per day, per account. *=DBL XP"
-]]
+EVT_UPCOMING_INFO = "Feb: Heart's Week(2). March: Jester's(3)*. April: Anniversary(3)*. (number)=Tickets per day, per account. *=DBL XP"
+
 
 
 -- 2.380 Mayhem 1/21-2/4/26
@@ -300,7 +302,7 @@ EVT_EVENT_DETAILS = {
 ["Name"] = "Heart's Week",
 ["T_Types_1"] = "Heart's Week",
 ["T_Types_2"] = "not used",
-["T_Tickets"] = {2,0,0,0,},
+["T_Tickets"] = {200,0,0,0,},
 ["T_ToDo"] = {1,0,0,},
 }
 
@@ -381,7 +383,7 @@ EVT_UPCOMING_INFO = "Oct: Witches(300; DOUBLE XP); Nov: Mayhem (NO TRADE BARS); 
 
 -- 2.250 Witches 10/24-11/6/24 (EST)
 -- 2.350 10/23-11/5/25 (EST)
--- 2.440 10/21-11/4/26 (EST) NO PTS
+--[[ 2.440 10/21-11/4/26 (EST) NO PTS
 EVT_EVENT_START = MonthCode["6A"] + EVT_ONE_DAY*21
 EVT_EVENT_END   = MonthCode["6B"] + EVT_ONE_DAY*4 -- EST
 EVT_NEXT_EVENT  = "Witches"
@@ -396,7 +398,7 @@ EVT_EVENT_DETAILS = {
 EVT_EVENT_INFO_BEGIN = "Check Crown Store for FREE starter quest."
 EVT_EVENT_INFO_BOX = "There's a chance of additional boxes from any boss, even the little daedric incursions that pop up all over. LOOT ALL BODIES AND REWARD CHESTS!"
 EVT_UPCOMING_INFO = "Nov: Mayhem (NO TRADE BARS). Dec: New Life(300)*. Feb: Heart's Week(200). March: Jester's(300)*. April: Anniversary(300)*. (number)=Tickets per day, per account. *=DBL XP"
-
+]]
 
 
 -- PTS events around line 2900
@@ -1147,7 +1149,7 @@ local function ShowCollectibles()
 	end
 
 	-- 2.440 Collectibles disabled because there was no Witches on the PTS so I don't know what's coming up next.
-	if EVT.vars.Current_Event == "Witches" then return end
+	if EVT.vars.Current_Event == "New Life" then return end
 
 --[[ Heart's Week fragments: (10 tickets each)
 Crimson Bat Statuette
@@ -1420,11 +1422,12 @@ function EVT.HandleEVTCommand(keyWord)
 		ShowCollectibles()
 	else
 		EVT.ShowVars("/evt")
+--[[ 2.450 Disable ShowCollectibles unless explicitly called (until I update it)
 		if not EVT.vars.HideUI and EVT.vars.Total_Tickets > 4 then
 			ShowCollectibles()
 		else
 			CHAT_ROUTER:AddSystemMessage("|cFFFFFFType |cFFD700/evt coll|cFFFFFF to see your collectibles.")
-		end
+		end]]
 	end
 end
 
@@ -3254,7 +3257,7 @@ function EVT.Initialize()
 --	end
 
 -- 2.390 Initialize this to zero to force the new popup info box to come up
-	if EVT.vars.EVT_version+1.40 < Latest_Version then
+	if EVT.vars.EVT_version+10.40 < Latest_Version then
 		EVT.settings.InfoBox = 0
 	end
 

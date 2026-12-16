@@ -14,10 +14,8 @@ local Lines = FFL.Lines
 local Tooltip = {}
 
 local TOOLTIP_TYPES = { "GAMEPAD_LEFT_TOOLTIP", "GAMEPAD_RIGHT_TOOLTIP", "GAMEPAD_QUAD3_TOOLTIP", "GAMEPAD_QUAD1_TOOLTIP", "GAMEPAD_QUAD_2_3_TOOLTIP", "GAMEPAD_MOVABLE_TOOLTIP", "GAMEPAD_LEFT_DIALOG_TOOLTIP" }
-local LOG_LIMIT = 12
 
 local state = "not set up yet"
-local logged = 0
 
 ---@param tooltip table the tooltip object whose title was just written
 ---@param itemLink string
@@ -36,10 +34,6 @@ local function OnItemTitle(tooltip, itemLink)
         section:AddLine(line, style)
     end
     tooltip:AddSection(section)
-    if logged < LOG_LIMIT then
-        logged = logged + 1
-        FFL.Log("tooltip %s: %s", tostring(GetItemLinkItemId(itemLink)), table.concat(lines, " | "))
-    end
 end
 
 ---Hook the tooltips, once.

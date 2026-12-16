@@ -1,0 +1,724 @@
+-- Applications log (2026.12.11.01, Albert): a running list of every guild application GT sees,
+-- with the application text, when they applied and what was done with it, plus accept, decline,
+-- whisper, mail and blacklist from a right-click menu. It is a third view of the Recruit tab
+-- (zones, scoreboard, applications), part of the Recruit module and its saved settings.
+--
+-- What the game gives an addon (ESOUIDocumentation.txt):
+--   GetGuildFinderNumGuildApplications(guildId), GetGuildFinderGuildApplicationInfoAt(guildId, i)
+--   = level, CP, alliance, class, @account, character, achievement points, application text;
+--   GetGuildFinderGuildApplicationDuration(guildId, i) = seconds left before it expires.
+--   There is no "applied at" time: every application lasts MAX_GUILD_APPLICATION_TIME_IN_DAYS,
+--   so applied = expiry minus that (never later than when GT first saw it).
+--   AcceptGuildApplication / DeclineGuildApplication work by list position, so every action
+--   looks the person up by @account right before it runs.
+--   Who accepted or declined comes from roster history (APPLICATION_ACCEPTED / _DECLINED), for
+--   guilds ticked under "Guilds to get alerts from"; your own clicks are known at once.
+--   Nothing tells an addon "withdrawn" for sure: an application that is gone early with no
+--   accept or decline is called withdrawn, one gone at the end of its time expired.
+-- 2026.12.14.06 (Albert): invites sent to people who whispered a keyword (Auto recruit's auto
+-- invite, the lead's Invite link or row) are logged here too, as "Invited (whisper)" rows with
+-- what they whispered. GetNumGuildInvitees / GetGuildInviteeInfo say whether the invite is still
+-- open; the join makes it "Joined (invite)". Gone without a join = "No answer" (the game doesn't
+-- tell an addon declined from cancelled).
+-- Off on a new install. While off, nothing is registered and nothing is saved.
+
+local GT = FurysGuildToolset
+local U = GT.Util
+local A = GT.Actions
+local Recruit = GT:GetModule("recruit")
+
+local d = Recruit.defaults
+d.appLog = false        -- keep the applications log
+d.appKeepDays = 90      -- closed applications are kept this many days
+d.appChat = false       -- chat line when a new application comes in
+d.apps = {}             -- ["guildId:@account"] = record (see Scan)
+d.appShow = "pending"   -- view filter: "pending" (pending first, then the rest), "all", "a", "d", "w", "x", "j", "i", "n"
+d.appGuild = 0          -- view filter: 0 = every guild
+
+local EVENTS = "FurysGuildToolset_RecruitApps"
+local ACCEPT_ALL_GAP_MS = 1000
+local EXPIRED_SLACK = 300   -- gone within 5 minutes of its end time = expired
+local INVITE_SETTLE = 60    -- an invite has to be this old before "not in the invite list" counts
+
+-- st codes -> words. Status is always a word, never color alone.
+local STATUS = {
+    p = { word = "Pending",     color = "FFC857" },
+    a = { word = "Accepted",    color = "5EE6A0" },
+    d = { word = "Declined",    color = "FF6B86" },
+    b = { word = "Blacklisted", color = "FF6B86" },
+    w = { word = "Withdrawn",   color = "8A86B0" },
+    x = { word = "Expired",     color = "8A86B0" },
+    j = { word = "Joined (invite)", color = "5CC2FF" },
+    i = { word = "Invited (whisper)", color = "FFC857" },
+    n = { word = "No answer", color = "8A86B0" },
+}
+local SHOW = {
+    { id = "pending", label = "Pending first" }, { id = "all", label = "All, newest first" },
+    { id = "p", label = "Pending" }, { id = "a", label = "Accepted" }, { id = "d", label = "Declined" },
+    { id = "w", label = "Withdrawn" }, { id = "x", label = "Expired" }, { id = "j", label = "Joined (invite)" },
+    { id = "i", label = "Invited (whisper)" }, { id = "n", label = "No answer" },
+}
+
+local function Key(guildId, name) return guildId .. ":" .. zo_strlower(name) end
+-- 2026.12.14.05: welcomes are for open, accepted and joined applications, not declined, withdrawn or expired.
+local function WelcomeOK(r)
+    return r ~= nil and (r.st == "p" or r.st == "a" or r.st == "j")
+end
+local function Life() return MAX_GUILD_APPLICATION_TIME_IN_DAYS * 86400 end
+local function When(ts) return os.date("%b %d, %I:%M %p", ts) end
+
+local function LevelText(r)
+    if not (r.lv or r.cp) then return "-" end   -- whisper invites: the game gives no level
+    if (r.cp or 0) > 0 then return "CP " .. r.cp end
+    return "Lv " .. tostring(r.lv or "?")
+end
+
+local function StatusText(r, plain)
+    local s = STATUS[r.st] or STATUS.p
+    local text = s.word
+    if r.st == "p" and r.exp then text = text .. ", " .. U.FormatDuration(r.exp - GetTimeStamp()) .. " left" end
+    if plain then return text end
+    return "|c" .. s.color .. text .. "|r"
+end
+
+-- Switches ---------------------------------------------------------------------------
+
+function Recruit:ListenApps()
+    if self.sv.appLog then
+        if self.appsListening then return end
+        self.appsListening = true
+        self.appData = self.appData or {}
+        local function Arrived(_, guildId) self.appData[guildId] = true; self:AppScan(guildId); self:AppChanged() end
+        EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_GUILD_FINDER_GUILD_NEW_APPLICATIONS, Arrived)
+        EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_GUILD_FINDER_APPLICATION_RESULTS_GUILD, Arrived)
+        EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_GUILD_FINDER_PROCESS_APPLICATION_RESPONSE, function(_, guildId, account, result)
+            self:AppResponse(guildId, account, result)
+        end)
+        EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_GUILD_MEMBER_ADDED, function(_, guildId, name) self:AppJoined(guildId, name) end)
+        EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_GUILD_INVITE_REMOVED, function(_, guildId) self:AppScan(guildId); self:AppChanged() end)
+        EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_PLAYER_ACTIVATED, function()
+            EVENT_MANAGER:UnregisterForEvent(EVENTS, EVENT_PLAYER_ACTIVATED)
+            self.appsQuiet = true   -- no chat lines for what was already waiting at login
+            self:AppScanAll()
+            self.appsQuiet = false
+        end)
+        self:AppPrune()
+    elseif self.appsListening then
+        self.appsListening = false
+        for _, event in ipairs({ EVENT_GUILD_FINDER_GUILD_NEW_APPLICATIONS, EVENT_GUILD_FINDER_APPLICATION_RESULTS_GUILD,
+                EVENT_GUILD_FINDER_PROCESS_APPLICATION_RESPONSE, EVENT_GUILD_MEMBER_ADDED, EVENT_GUILD_INVITE_REMOVED, EVENT_PLAYER_ACTIVATED }) do
+            EVENT_MANAGER:UnregisterForEvent(EVENTS, event)
+        end
+        self.acceptQueue = nil
+        if self.view == "apps" then self.view = "zones" end
+    end
+end
+
+function Recruit:AppChanged()
+    if self:BarWanted() then self:UpdateBar() end
+    GT.Report:RefreshIfShown()
+end
+
+function Recruit:AppPrune()
+    local cutoff = GetTimeStamp() - self.sv.appKeepDays * 86400
+    for key, r in pairs(self.sv.apps) do
+        if r.st ~= "p" and (r.done or r.seen or 0) < cutoff then self.sv.apps[key] = nil end
+    end
+end
+
+-- Reading the game's list ------------------------------------------------------------
+
+function Recruit:AppScanAll()
+    for _, guildId in ipairs(U.GetGuildIds()) do self:AppScan(guildId) end
+end
+
+-- Saves every application the game lists for this guild and closes the ones that are gone.
+-- record = { g, n (@account), c (character), lv, cp, cl (class id), al (alliance), ap
+-- (achievement points), m (text), seen, at (applied), exp (expires), st, by, done, times }
+function Recruit:AppScan(guildId)
+    if not self.sv.appLog then return end
+    local apps, now = self.sv.apps, GetTimeStamp()
+    local here, new = {}, {}
+    local count = GetGuildFinderNumGuildApplications(guildId)
+    for i = 1, count do
+        local level, cp, alliance, classId, account, character, points, text = GetGuildFinderGuildApplicationInfoAt(guildId, i)
+        account = U.NormalizeName(account)
+        local key = Key(guildId, account)
+        here[key] = true
+        local r = apps[key]
+        if not r or r.st ~= "p" then
+            r = { g = guildId, n = account, seen = now, st = "p", times = (r and r.times or 0) + 1 }
+            apps[key] = r
+            new[#new + 1] = r
+        end
+        r.c, r.lv, r.cp, r.cl, r.al, r.ap, r.m = character, level, cp, classId, alliance, points, text
+        r.exp = now + GetGuildFinderGuildApplicationDuration(guildId, i)
+        r.at = math.min(r.seen, r.exp - Life())
+    end
+    -- An empty list only counts once the game has sent this guild's applications this session.
+    if count > 0 or (self.appData and self.appData[guildId]) then
+        for key, r in pairs(apps) do
+            if r.g == guildId and r.st == "p" and not here[key] then self:AppClose(r, now) end
+        end
+    end
+    -- Past its end time is expired whatever the list says.
+    for key, r in pairs(apps) do
+        if r.g == guildId and r.st == "p" and not here[key] and r.exp and r.exp + EXPIRED_SLACK < now then self:AppClose(r, now) end
+    end
+    if #new > 0 and self.sv.appChat and not self.appsQuiet then self:AppTell(guildId, new) end
+    self:AppInvites(guildId, now)
+end
+
+-- 2026.12.14.06: a whisper invite you sent. An open application for them stays as it is.
+function Recruit:AppInvited(guildId, name, text)
+    if not self.sv.appLog then return end
+    name = U.NormalizeName(name)
+    local key, now = Key(guildId, name), GetTimeStamp()
+    local r = self.sv.apps[key]
+    if r and r.st == "p" then return end
+    self.sv.apps[key] = { g = guildId, n = name, seen = now, at = now, st = "i", src = "w", m = text,
+        by = GetDisplayName(), times = (r and r.times or 0) + 1 }
+    self:AppChanged()
+end
+
+-- Whisper invites still waiting: joined, or no longer in the game's invite list (no answer).
+function Recruit:AppInvites(guildId, now)
+    local open
+    for _, r in pairs(self.sv.apps) do
+        if r.g == guildId and r.st == "i" then
+            if U.IsMember(guildId, r.n) then
+                r.st, r.done = "j", now
+            elseif now - r.seen > INVITE_SETTLE then
+                if not open then
+                    open = {}
+                    for i = 1, GetNumGuildInvitees(guildId) do
+                        open[zo_strlower(U.NormalizeName(GetGuildInviteeInfo(guildId, i)))] = true
+                    end
+                end
+                if not open[zo_strlower(r.n)] then r.st, r.done = "n", now end
+            end
+        end
+    end
+end
+
+-- An application left the list: what happened to it, as far as anyone can tell.
+function Recruit:AppClose(r, now)
+    local told = self.appResult and self.appResult[Key(r.g, r.n)]
+    if told then
+        r.st, r.by = told.st, told.by
+    elseif U.IsMember(r.g, r.n) then
+        r.st = "a"
+    elseif r.exp and r.exp - now <= EXPIRED_SLACK then
+        r.st = "x"
+    else
+        r.st = "w"
+    end
+    r.done = now
+end
+
+function Recruit:AppTell(guildId, list)
+    local names = {}
+    for i, r in ipairs(list) do
+        if i > 3 then names[#names + 1] = string.format("and %d more", #list - 3) break end
+        names[#names + 1] = string.format("%s (%s)", r.n, LevelText(r))
+    end
+    U.Tell("recruit", "imp", "New %s to %s: %s. %s", #list == 1 and "application" or "applications", U.GuildName(guildId),
+        table.concat(names, ", "), Recruit.Link("See applications", "apps", guildId, ""))
+end
+
+-- Outcomes ---------------------------------------------------------------------------
+
+-- The answer to an accept or decline you sent (also a rescind, when the game sends one).
+function Recruit:AppResponse(guildId, account, result)
+    account = U.NormalizeName(account)
+    local st
+    if result == GUILD_PROCESS_APP_RESPONSE_APPLICATION_PROCESSED_ACCEPT then st = "a"
+    elseif result == GUILD_PROCESS_APP_RESPONSE_APPLICATION_PROCESSED_DECLINE then st = "d"
+    elseif result == GUILD_PROCESS_APP_RESPONSE_APPLICATION_PROCESSED_RESCIND then st = "w"
+    elseif result == GUILD_PROCESS_APP_RESPONSE_APPLICANT_IN_MAX_GUILDS then self:AppFiveGuilds(guildId, account) end
+    if st then
+        local key = Key(guildId, account)
+        local by = st ~= "w" and GetDisplayName() or nil
+        self.appResult = self.appResult or {}
+        self.appResult[key] = { st = st, by = by }
+        local r = self.sv.apps[key]
+        if r then
+            if r.st == "p" or r.st == "w" or r.st == "x" then r.st, r.done = st, GetTimeStamp() end
+            r.by = by or r.by
+        end
+    end
+    self.appData = self.appData or {}
+    self.appData[guildId] = true
+    self:AppScan(guildId)
+    self:AppChanged()
+    local q = self.acceptQueue
+    if q and q.guildId == guildId and zo_strlower(q.names[q.i] or "") == zo_strlower(account) then
+        zo_callLater(function() self:AcceptNext() end, ACCEPT_ALL_GAP_MS)
+    end
+end
+
+-- Roster history: who accepted, declined or blacklisted an applicant (any officer).
+function Recruit:AppHistory(guildId, info)
+    local t = info.eventType
+    local st = (t == GUILD_HISTORY_ROSTER_EVENT_APPLICATION_ACCEPTED and "a")
+        or (t == GUILD_HISTORY_ROSTER_EVENT_APPLICATION_DECLINED and "d")
+        or (t == GUILD_HISTORY_ROSTER_EVENT_ADDED_TO_BLACKLIST and "b") or nil
+    if not st then return end
+    local r = self.sv.apps[Key(guildId, U.NormalizeName(info.targetDisplayName or ""))]
+    -- Only events about this application, not an older one of theirs.
+    if not r or info.timestampS < (r.at or r.seen) - 60 then return end
+    if st == "b" then
+        if r.st == "p" then return end   -- blacklisted while still applying: the decline follows
+        if r.st == "a" or r.st == "j" then return end
+        r.st = "b"
+    else
+        if r.st == "b" and st == "d" then return end
+        r.st = st
+    end
+    r.by = U.NormalizeName(info.actingDisplayName or "")
+    r.done = r.done or info.timestampS
+    GT.Report:RefreshIfShown()
+end
+
+-- Someone with a closed application joined after all (an invite, or an accept we missed).
+function Recruit:AppJoined(guildId, name)
+    local r = self.sv.apps[Key(guildId, U.NormalizeName(name))]
+    if not r then return end
+    if r.st == "p" then
+        self:AppScan(guildId)
+    elseif r.st == "w" or r.st == "x" or r.st == "d" or r.st == "i" or r.st == "n" then
+        r.st, r.done = "j", GetTimeStamp()
+    end
+    self:AppChanged()
+end
+
+-- Accepting a player who is in five guilds fails. The Guild Crier's "already in 5 guilds"
+-- whisper goes in the chat box (you press Enter), if you aren't typing.
+function Recruit:AppFiveGuilds(guildId, account)
+    local text
+    for _, m in ipairs(GT.Crier.Messages()) do
+        if m.cat == "Applications" and m.chan == "whisper" and m.text then text = m.text break end
+    end
+    if text and not CHAT_SYSTEM:IsTextEntryOpen() then
+        text = text:gsub("{guild}", function() return U.GuildName(guildId) end)
+        StartChatInput(text, CHAT_CHANNEL_WHISPER, account)
+        U.Print("%s is already in 5 guilds, so the game won't let you accept them. The Guild Crier's whisper for that is in the chat box: press Enter to send it.", account)
+    else
+        U.Print("%s is already in 5 guilds, so the game won't let you accept them yet.", account)
+    end
+end
+
+-- Actions ------------------------------------------------------------------------------
+
+-- Where the application is in the game's list now, or nil.
+local function IndexOf(guildId, name)
+    local wanted = zo_strlower(name)
+    for i = 1, GetGuildFinderNumGuildApplications(guildId) do
+        local _, _, _, _, account = GetGuildFinderGuildApplicationInfoAt(guildId, i)
+        if zo_strlower(U.NormalizeName(account)) == wanted then return i end
+    end
+end
+
+local function CanManage(guildId) return U.HasPermission(guildId, GUILD_PERMISSION_MANAGE_APPLICATIONS) end
+
+local function GuildFull(guildId)
+    local numMembers, _, _, numInvitees = GetGuildInfo(guildId)
+    return (numMembers or 0) + (numInvitees or 0) >= MAX_GUILD_MEMBERS
+end
+
+-- Accept is one click (Albert). Returns true when the game took it.
+function Recruit:AppAccept(guildId, name, quiet)
+    if not CanManage(guildId) then U.Print("Your rank in %s can't accept applications.", U.GuildName(guildId)) return false end
+    if GuildFull(guildId) then U.Print("%s is full.", U.GuildName(guildId)) return false end
+    local index = IndexOf(guildId, name)
+    if not index then U.Print("%s's application to %s is no longer there.", name, U.GuildName(guildId)) self:AppScan(guildId) return false end
+    local result = AcceptGuildApplication(guildId, index)
+    if ZO_GuildFinder_Manager.IsFailedApplicationResult(result) then
+        if result == GUILD_PROCESS_APP_RESPONSE_APPLICANT_IN_MAX_GUILDS then
+            self:AppFiveGuilds(guildId, name)
+        else
+            U.Print("Couldn't accept %s: %s", name, GetString("SI_GUILDPROCESSAPPLICATIONRESPONSE", result))
+        end
+        return false
+    end
+    if not quiet then U.Print("Accepting %s into %s.", name, U.GuildName(guildId)) end
+    return true
+end
+
+-- Decline opens the game's own decline window: your saved decline message (you can change
+-- it there) and a box to blacklist them too. Nothing happens until you click Confirm.
+function Recruit:AppDecline(guildId, name)
+    if not CanManage(guildId) then U.Print("Your rank in %s can't decline applications.", U.GuildName(guildId)) return end
+    local index = IndexOf(guildId, name)
+    if not index then U.Print("%s's application to %s is no longer there.", name, U.GuildName(guildId)) self:AppScan(guildId) return end
+    ZO_Dialogs_ShowPlatformDialog("GUILD_DECLINE_APPLICATION_KEYBOARD", { guildId = guildId, index = index, name = name },
+        { mainTextParams = { name } })
+end
+
+-- Accept every pending application in the guild shown, one at a time (the game takes one at
+-- a time). Asks once first, because it is many people at once.
+function Recruit:AcceptAll()
+    local guildId = self:AppGuildForAll()
+    if not guildId then U.Print("Pick one guild first (the Guild button), then Accept all pending.") return end
+    local names = {}
+    for _, r in pairs(self.sv.apps) do
+        if r.g == guildId and r.st == "p" then names[#names + 1] = r.n end
+    end
+    if #names == 0 then U.Print("No applications are waiting in %s.", U.GuildName(guildId)) return end
+    table.sort(names)
+    A.Confirm("Accept all pending", string.format("Accept %d %s into %s?\n\n%s", #names, #names == 1 and "application" or "applications",
+        U.GuildName(guildId), table.concat(names, ", ")), function()
+        self.acceptQueue = { guildId = guildId, names = names, i = 0, done = 0 }
+        self:AcceptNext()
+    end)
+end
+
+function Recruit:AcceptNext()
+    local q = self.acceptQueue
+    if not q then return end
+    q.i = q.i + 1
+    local name = q.names[q.i]
+    if not name then
+        U.Print("Accept all: %d of %d accepted into %s.", q.done, #q.names, U.GuildName(q.guildId))
+        self.acceptQueue = nil
+        return
+    end
+    if self:AppAccept(q.guildId, name, true) then
+        q.done = q.done + 1   -- the game's answer (AppResponse) moves on to the next one
+    else
+        zo_callLater(function() self:AcceptNext() end, ACCEPT_ALL_GAP_MS)
+    end
+end
+
+-- The one guild "Accept all" works on: the guild filter, or the only guild with pending ones.
+function Recruit:AppGuildForAll()
+    local one = GT.Report.OneGuild(self.sv.appGuild)
+    if one then return one end
+    local found
+    for _, r in pairs(self.sv.apps) do
+        if r.st == "p" then
+            if found and found ~= r.g then return nil end
+            found = r.g
+        end
+    end
+    return found
+end
+
+-- The game's own Applications page for a guild.
+-- (The same calls as the Command Center tile.)
+function Recruit:OpenGamePage(guildId)
+    guildId = guildId or self:GuildId()
+    for index = 1, GetNumGuilds() do
+        if GetGuildId(index) == guildId then GUILD_SELECTOR:SelectGuildByIndex(index) end
+    end
+    GUILD_RECRUITMENT_KEYBOARD:ShowApplicationsList()
+    MAIN_MENU_KEYBOARD:ShowSceneGroup("guildsSceneGroup", "guildRecruitmentKeyboard")
+end
+
+-- Opens the Toolset window on this view (status bar, chat link, Command Center).
+function Recruit:ShowApps()
+    if not self.sv.appLog then
+        self:OpenGamePage(self:GuildId())
+        return
+    end
+    self:SetView("apps")
+    GT.Report:Show("recruit")
+end
+
+function Recruit:SetView(view)
+    self.view = view
+    -- 2026.12.11.08: every view has the search box; Applications searches its own way.
+    if self.tabDef then
+        if view == "apps" then self.tabDef.searchable = true else self.tabDef.searchable = "rows" end
+        -- 2026.12.11.09: several applications can be picked and accepted together.
+        self.tabDef.selectable = (view == "apps")
+        self.tabDef.GetBulkItems = function(list) return self:AppBulkItems(list) end
+    end
+    GT.Report:Refresh()
+end
+
+-- The view -------------------------------------------------------------------------------
+
+local function Matches(r, show, guildId, search)
+    if not GT.Report.GuildShown(guildId, r.g) then return false end   -- 2026.12.11.09: several guilds
+    if show ~= "pending" and show ~= "all" and r.st ~= show and not (show == "d" and r.st == "b") then return false end
+    if search ~= "" then
+        local hay = zo_strlower(table.concat({ r.n or "", r.c or "", r.m or "", r.by or "" }, " "))
+        if not hay:find(search, 1, true) then return false end
+    end
+    return true
+end
+
+function Recruit:AppList()
+    local sv = self.sv
+    local search = zo_strlower(zo_strtrim(self.tabDef and self.tabDef.searchText or ""))
+    local list = {}
+    for _, r in pairs(sv.apps) do
+        if Matches(r, sv.appShow, sv.appGuild, search) then list[#list + 1] = r end
+    end
+    local pendingFirst = sv.appShow == "pending"
+    table.sort(list, function(a, b)
+        -- 2026.12.14.06: open whisper invites count as waiting too
+        local aw, bw = a.st == "p" or a.st == "i", b.st == "p" or b.st == "i"
+        if pendingFirst and aw ~= bw then return aw end
+        return (a.at or a.seen) > (b.at or b.seen)
+    end)
+    return list
+end
+
+function Recruit:AppSummary()
+    local counts, total = {}, 0
+    for _, r in pairs(self.sv.apps) do
+        if GT.Report.GuildShown(self.sv.appGuild, r.g) then
+            counts[r.st] = (counts[r.st] or 0) + 1
+            total = total + 1
+        end
+    end
+    local parts = {}
+    for _, st in ipairs({ "i", "a", "d", "b", "w", "x", "j", "n" }) do
+        if counts[st] then parts[#parts + 1] = string.format("%d %s", counts[st], zo_strlower(STATUS[st].word)) end
+    end
+    local where = GT.Report.GuildsText(self.sv.appGuild, "all your guilds")
+    return string.format("Applications, %s: |cFFC857%d pending|r. %d in the log (last %d days)%s. Right-click a row for options.",
+        where, counts.p or 0, total, self.sv.appKeepDays, #parts > 0 and (": " .. table.concat(parts, ", ")) or "")
+end
+
+local function Fill(columns)
+    local used = 0
+    for _, c in ipairs(columns) do used = used + c.width + 8 end
+    return math.max(120, 1140 - used)
+end
+
+function Recruit:AppColumns()
+    local columns = {
+        { title = "Guild", width = 130 },
+        { title = "Account", width = 170, tip = "The @account that applied." },
+        { title = "Character", width = 160, tip = "The character they applied with." },
+        { title = "Level", width = 80, tip = "Champion points, or level below 50." },
+        { title = "Applied", width = 150, tip = "When they applied: the game gives each application a fixed number of days, so this is its end time minus those days (never later than when this addon first saw it). For a whisper invite: when you invited them." },
+        { title = "Status", width = 150, tip = "Pending (with time left), Accepted, Declined, Blacklisted, Withdrawn (gone early with nobody acting), Expired (ran out of time), Joined (invite) (came in by invite), Invited (whisper) (you invited them after they whispered a keyword; waiting for their answer) or No answer (that invite is gone and they didn't join)." },
+        { title = "By", width = 130, tip = "Who accepted, declined or blacklisted them: you at once, other officers from guild history (for guilds ticked under Guilds to get alerts from). For a whisper invite: you." },
+    }
+    columns[#columns + 1] = { title = "Application", width = Fill(columns), tip = "What they wrote (for a whisper invite, what they whispered). Hover a row to read all of it." }
+    return columns
+end
+
+function Recruit:AppTip(r)
+    if r.src == "w" then
+        local lines = { r.n, "Whispered a keyword; you invited them " .. When(r.seen) }
+        if r.st ~= "i" then lines[#lines + 1] = StatusText(r, true) .. (r.done and (", " .. When(r.done)) or "") end
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = "\"" .. (r.m or "") .. "\""
+        return table.concat(lines, "\n")
+    end
+    local lines = { string.format("%s, %s, %s", r.n, r.c or "?", LevelText(r)) }
+    if r.cl and r.cl ~= 0 then lines[#lines + 1] = zo_strformat("<<1>>, <<2>>", GetClassName(GENDER_MALE, r.cl), GetAllianceName(r.al)) end
+    if r.ap then lines[#lines + 1] = string.format("%s achievement points", ZO_CommaDelimitNumber(r.ap)) end
+    lines[#lines + 1] = "Applied " .. When(r.at or r.seen) .. ((r.times or 1) > 1 and string.format(" (applied %d times)", r.times) or "")
+    if r.st == "p" then
+        lines[#lines + 1] = "Expires in " .. U.FormatDuration((r.exp or 0) - GetTimeStamp())
+    else
+        lines[#lines + 1] = StatusText(r, true) .. (r.by and (" by " .. r.by) or "") .. (r.done and (", " .. When(r.done)) or "")
+    end
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = (r.m and r.m ~= "") and ("\"" .. r.m .. "\"") or "(No message.)"
+    return table.concat(lines, "\n")
+end
+
+function Recruit:AppRows()
+    self:AppScanAll()
+    local rows = {}
+    for _, r in ipairs(self:AppList()) do
+        local text = (r.m and r.m ~= "") and Recruit.Short(r.m, 90) or "|c8A86B0(no message)|r"
+        local row = { cells = { U.GuildName(r.g), r.n, r.c or "", LevelText(r), When(r.at or r.seen), StatusText(r), r.by or "", text },
+            sortKeys = { [4] = (r.cp or 0) + (r.lv or 0), [5] = -(r.at or r.seen) },
+            faded = r.st ~= "p" and r.st ~= "i",
+            key = r.n .. "|" .. r.g, sel = { name = r.n, guildId = r.g },   -- 2026.12.11.09: Ctrl-click / Shift-click
+            tooltip = self:AppTip(r) }
+        rows[#rows + 1] = GT.Report.AddMenu(row, self:AppMenu(r))
+    end
+    return rows
+end
+
+-- 2026.12.11.09: what the "N selected" button offers for applications. list = { { name =,
+-- guildId = }, ... }. Accept asks once with the names, then accepts them one at a time.
+-- Declining stays one by one, because the game asks for a message and a blacklist tick each time.
+function Recruit:AppBulkItems(list)
+    local items = { GT.Report.CopyNamesItem(list) }
+    local pending = {}
+    for _, entry in ipairs(list) do
+        local r
+        for _, other in pairs(self.sv.apps) do
+            if other.g == entry.guildId and other.n == entry.name then r = other break end
+        end
+        if r and r.st == "p" then pending[#pending + 1] = entry end
+    end
+    -- 2026.12.14.05: one welcome naming every picked application (one guild at a time: one chat box).
+    local guildId, names = list[1] and list[1].guildId, {}
+    for _, entry in ipairs(list) do
+        if entry.guildId ~= guildId then names = nil break end
+        if WelcomeOK(self:AppRecord(entry.guildId, entry.name)) then names[#names + 1] = entry.name end
+    end
+    if names and #names > 0 and self:HasWelcome(guildId) then
+        items[#items + 1] = { label = string.format("Say welcome to %d in guild chat", #names),
+            tip = "Puts one welcome naming them all in the " .. U.GuildName(guildId) .. " chat box. Press Enter to post it.",
+            fn = function() self:AppWelcome(guildId, names) end }
+    end
+    if #pending > 0 then
+        items[#items + 1] = { label = string.format("Accept %d pending (asks first)", #pending), fn = function()
+            A.Confirm("Accept applications", string.format("Accept %d %s?\n\n%s\n\nThey are accepted one at a time.", #pending,
+                #pending == 1 and "application" or "applications", GT.Report.NameList(pending)), function()
+                GT.Report:RunBulk(self.tabDef, "Accept applications", pending, function(entry)
+                    return self:AppAccept(entry.guildId, entry.name, true)
+                end)
+            end)
+        end }
+    end
+    return items
+end
+
+function Recruit:HasWelcome(guildId)
+    local welcome = self:WelcomeFor(guildId)
+    return welcome and zo_strtrim(welcome.text or "") ~= ""
+end
+
+function Recruit:AppRecord(guildId, name)
+    for _, r in pairs(self.sv.apps) do
+        if r.g == guildId and r.n == name then return r end
+    end
+end
+
+-- The picked rows in r's guild, when r is one of them; otherwise just r. Read at click time.
+function Recruit:AppPicked(r)
+    local tab = self.tabDef
+    if not (tab and tab.selection and tab.selInfo and tab.selection:Has(r.n .. "|" .. r.g)) then return { r.n } end
+    local names = {}
+    for _, key in ipairs(tab.selection:List()) do
+        local entry = tab.selInfo[key]
+        if type(entry) == "table" and entry.guildId == r.g and WelcomeOK(self:AppRecord(entry.guildId, entry.name)) then
+            names[#names + 1] = entry.name
+        end
+    end
+    return #names > 0 and names or { r.n }
+end
+
+-- One welcome in the guild chat box naming everyone (Recruit:WelcomeInChat adds each name to
+-- the waiting welcome; past the chat limit the rest get a [Say welcome] link). Never sends.
+function Recruit:AppWelcome(guildId, names)
+    for _, name in ipairs(names) do self:WelcomeInChat(guildId, name, true) end
+end
+
+function Recruit:AppMenu(r)
+    local g, name = r.g, r.n
+    local items = {}
+    if r.st == "p" then
+        if CanManage(g) then
+            items[#items + 1] = { label = "Accept " .. name, tip = "Accepts the application right away, one click.",
+                fn = function() self:AppAccept(g, name) end }
+            items[#items + 1] = { label = "Decline... (asks first)", tip = "Opens the game's decline window: your decline message (change it there if you like) and a box to blacklist them too. Nothing happens until you click Confirm.",
+                fn = function() self:AppDecline(g, name) end }
+        else
+            items[#items + 1] = { label = "Accept or decline: your rank can't", tip = "Your rank in this guild doesn't have the Manage applications permission.",
+                fn = function() U.Print("Your rank in %s can't manage applications.", U.GuildName(g)) end }
+        end
+    end
+    items[#items + 1] = { label = r.src == "w" and "Show what they whispered" or "Show the whole application", tip = "Shows what they wrote in a small window, selected, so you can read it or press Ctrl+C to copy it.",
+        fn = function() GT.Report:ShowCopy((r.m and r.m ~= "") and r.m or "(No message.)") end }
+    -- 2026.12.14.03 (Albert): the join welcome from here too, for a missed Enter. Same as the
+    -- Members tab item: only fills the chat box, never sends. Not for declined, withdrawn or expired.
+    -- 2026.12.14.05: with several rows picked (Ctrl-click / Shift-click), one welcome names them all.
+    if WelcomeOK(r) and self:HasWelcome(g) then
+        items[#items + 1] = { label = "Say welcome in guild chat", tip = "Puts this guild's welcome for " .. name .. " in the "
+            .. U.GuildName(g) .. " chat box. Press Enter to post it. With several rows picked, one welcome names them all.",
+            fn = function() self:AppWelcome(g, self:AppPicked(r)) end }
+    end
+    for _, item in ipairs(GT.Report.ContactItems(name, { guildId = g })) do items[#items + 1] = item end
+    if r.st ~= "p" then
+        items[#items + 1] = { label = "Remove from the log", tip = "Forgets this application. Nothing changes in the game.",
+            fn = function() self.sv.apps[Key(g, name)] = nil; GT.Report:RefreshIfShown() end }
+    end
+    return items
+end
+
+-- Guilds that have something in the log, in your guild order.
+function Recruit:AppGuilds()
+    local has = {}
+    for _, r in pairs(self.sv.apps) do has[r.g] = true end
+    local list = {}
+    for _, guildId in ipairs(U.GetGuildIds()) do if has[guildId] then list[#list + 1] = guildId end end
+    return list
+end
+
+-- 2026.12.11.08 (Albert: drop-downs, not clicking through): Show and Guild are drop-downs.
+-- Show keeps Pending first and All on top; the single statuses follow A to Z.
+local SHOW_MENU = {}
+for i, s in ipairs(SHOW) do SHOW_MENU[i] = s end
+do
+    local top = { table.remove(SHOW_MENU, 1), table.remove(SHOW_MENU, 1) }
+    table.sort(SHOW_MENU, function(a, b) return a.label < b.label end)
+    table.insert(SHOW_MENU, 1, top[2])
+    table.insert(SHOW_MENU, 1, top[1])
+end
+
+function Recruit:AppFooter()
+    local sv = self.sv
+    local footer = {
+        self:ViewButton(),
+        GT.Report.ChoiceButton("Show: ", SHOW_MENU, sv.appShow,
+            "Pending first, all newest first, or only one status.", function(id) sv.appShow = id end),
+    }
+    local guilds = self:AppGuilds()
+    if #guilds > 1 or GT.Report.GuildsText(sv.appGuild, "") ~= "" then
+        local choices = { { id = 0, label = "All guilds" } }
+        for _, c in ipairs(GT.Report.GuildChoices()) do
+            for _, guildId in ipairs(guilds) do
+                if c.id == guildId then choices[#choices + 1] = c end
+            end
+        end
+        footer[#footer + 1] = GT.Report.ChoiceButton("Guild: ", choices, sv.appGuild,
+            "Which guilds' applications to show (guilds with none are left out).", function(value) sv.appGuild = value end, true)
+    end
+    footer[#footer + 1] = { label = "Accept all pending", tip = "Accepts every pending application in the guild shown (pick one with the Guild button if more than one has some). Asks once first, then accepts them one by one.",
+        fn = function() self:AcceptAll() end }
+    footer[#footer + 1] = { label = "Open game page", tip = "Opens the game's own Guild > Recruitment > Applications page.",
+        fn = function() self:OpenGamePage(GT.Report.OneGuild(sv.appGuild) or self:GuildId()) end }
+    return footer
+end
+
+function Recruit:AppExportLines()
+    local lines = { table.concat({ "Guild", "Account", "Character", "Level", "Applied", "Status", "By", "Closed", "Application" }, "\t") }
+    for _, r in ipairs(self:AppList()) do
+        lines[#lines + 1] = table.concat({ U.GuildName(r.g), r.n, r.c or "", LevelText(r), U.FormatDate(r.at or r.seen),
+            StatusText(r, true), r.by or "", r.done and U.FormatDate(r.done) or "", ((r.m or ""):gsub("[\t\r\n]+", " ")) }, "\t")
+    end
+    return lines
+end
+
+-- Status bar: "Applications N" is its own label, so a click on it opens this view and a drag
+-- anywhere else still moves the bar.
+function Recruit:AppBarClick(button)
+    if button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+    self:ShowApps()
+end
+
+function Recruit:AppBarTip()
+    if self.sv.appLog then return "Pending guild applications. Click to open the applications log." end
+    return "Pending guild applications. Click to open the game's Applications page (turn on the applications log in Guild Toolset settings > Recruiting to see them here)."
+end
+
+-- Settings: one box on the Recruiting page.
+function Recruit:AppSettings(controls)
+    local sv, dflt = self.sv, self.defaults
+    controls[#controls + 1] = { type = "header", name = "Applications log" }
+    controls[#controls + 1] = { type = "checkbox", name = "Keep a log of guild applications", requiresReload = true,
+        tooltip = "Saves every application to your guilds that the game shows you: @account, character, level, what they wrote, when they applied and what was done with it (accepted, declined, blacklisted, withdrawn, expired, joined by invite), and by whom. Invites you send to people who whispered one of your recruiting keywords are listed too, as Invited (whisper). See it with View: Applications on the Recruit tab, or click Applications on the status bar. Right-click a row to accept (one click), decline (asks first), whisper, mail or blacklist. Who acted comes from guild history for guilds ticked under Guilds to get alerts from.",
+        getFunc = function() return sv.appLog end, setFunc = function(v) sv.appLog = v; self:ListenApps(); GT.Report:RefreshIfShown() end, default = dflt.appLog }
+    controls[#controls + 1] = { type = "slider", name = "Keep closed applications for (days)", min = 7, max = 365, step = 1,
+        tooltip = "Accepted, declined, withdrawn and expired applications are forgotten after this many days. Pending ones always stay.",
+        getFunc = function() return sv.appKeepDays end, setFunc = function(v) sv.appKeepDays = v end, default = dflt.appKeepDays,
+        disabled = function() return not sv.appLog end }
+    controls[#controls + 1] = { type = "checkbox", name = "Chat line for new applications",
+        tooltip = "A chat line with a [See applications] link when a new application comes in while you're online. Applications already waiting when you log in don't get one.",
+        getFunc = function() return sv.appChat end, setFunc = function(v) sv.appChat = v end, default = dflt.appChat,
+        disabled = function() return not sv.appLog end }
+end

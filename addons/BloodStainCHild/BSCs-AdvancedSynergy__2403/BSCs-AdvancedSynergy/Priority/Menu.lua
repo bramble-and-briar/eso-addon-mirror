@@ -5,7 +5,7 @@ BSCASynergy = BSCASynergy or {}
 local BSCAS = BSCASynergy
 
 ---------------------------------------------------------------------------------------------------
--- 🔧 Helper Functions
+-- Helper Functions
 ---------------------------------------------------------------------------------------------------
 local function AddControl(data)
     BSCAS:AddControlToTab(7, data)
@@ -15,8 +15,92 @@ local function AddDivider()
     AddControl({ type = "divider" })
 end
 
+local function FixOrderListBoxExtraWide(ref, showBackdrop)
+    local function Apply()
+        local ctrl = _G[ref]
+        if not ctrl then return end
+
+        local addButton    = ctrl.AddNewEntryButton
+        local removeButton = ctrl.RemoveEntryButton
+
+        local reservedWidth = 0
+
+        -- Buttons rechtsbündig setzen: [+] [-]
+        if removeButton then
+            removeButton:ClearAnchors()
+            removeButton:SetAnchor(TOPRIGHT, ctrl, TOPRIGHT, -2, 0)
+            reservedWidth = reservedWidth + 26
+        end
+
+        if addButton then
+            addButton:ClearAnchors()
+
+            if removeButton then
+                addButton:SetAnchor(RIGHT, removeButton, LEFT, -2, 0)
+            else
+                addButton:SetAnchor(TOPRIGHT, ctrl, TOPRIGHT, -2, 0)
+            end
+
+            reservedWidth = reservedWidth + 26
+        end
+
+        -- Label nicht unter die Buttons laufen lassen
+        if ctrl.label then
+            ctrl.label:ClearAnchors()
+            ctrl.label:SetAnchor(TOPLEFT, ctrl, TOPLEFT, 0, 0)
+
+            if reservedWidth > 0 then
+                ctrl.label:SetAnchor(TOPRIGHT, ctrl, TOPRIGHT, -(reservedWidth + 6), 0)
+            else
+                ctrl.label:SetAnchor(TOPRIGHT, ctrl, TOPRIGHT, 0, 0)
+            end
+
+            ctrl.label:SetMaxLineCount(1)
+        end
+
+        -- ScrollList nach finalem BSCAS-Flow nochmal sauber anpassen
+        local sl = ctrl.orderListBox and ctrl.orderListBox.scrollListControl
+        if sl and ctrl.container then
+            local isHalf = ctrl.isHalfWidth or (ctrl.data and ctrl.data.width == "half")
+            local rightPadding = isHalf and 16 or 12
+
+            sl:ClearAnchors()
+            sl:SetAnchor(TOPLEFT, ctrl.container, TOPLEFT, 0, 0)
+            sl:SetAnchor(BOTTOMRIGHT, ctrl, BOTTOMRIGHT, -rightPadding, 0)
+        end
+
+        -- Optionaler Backdrop zum Sichtbarmachen der Boxgröße
+        if showBackdrop and sl then
+            local bdName = ref .. "_BSCAS_Backdrop"
+            local backdrop = ctrl._bscasBackdrop or _G[bdName]
+
+            if not backdrop then
+				backdrop = WINDOW_MANAGER:CreateControl(
+					bdName, ctrl, CT_BACKDROP
+				)
+				ctrl._bscasBackdrop = backdrop
+
+				backdrop:SetMouseEnabled(false)
+				backdrop:SetCenterColor(0, 0, 0, 0.22)
+				backdrop:SetEdgeColor(1, 1, 1, 0.25)
+			end
+
+            backdrop:ClearAnchors()
+            backdrop:SetAnchor(TOPLEFT, sl, TOPLEFT, 0, 0)
+            backdrop:SetAnchor(BOTTOMRIGHT, sl, BOTTOMRIGHT, 0, 0)
+            backdrop:SetDrawLayer(DL_BACKGROUND)
+            backdrop:SetHidden(false)
+        end
+    end
+
+    Apply()
+
+    -- Einmal verzögert, falls LAM/BSCAS-Flow die Breite erst danach endgültig setzt.
+    zo_callLater(Apply, 50)
+end
+
 ---------------------------------------------------------------------------------------------------
--- ⚙️ Basic Settings Section
+-- Basic Settings Section
 ---------------------------------------------------------------------------------------------------
 local function AddBasicSettings()
 
@@ -84,7 +168,7 @@ local function AddBasicSettings()
 end
 
 ---------------------------------------------------------------------------------------------------
--- 🧠 Auto-Load Preset by Role
+-- Auto-Load Preset by Role
 ---------------------------------------------------------------------------------------------------
 local function AddAutoLoadPreset()
     AddControl({
@@ -126,7 +210,7 @@ local function AddAutoLoadPreset()
 end
 
 ---------------------------------------------------------------------------------------------------
--- 🧩 Manual Preset Management
+-- Manual Preset Management
 ---------------------------------------------------------------------------------------------------
 local function AddPresetSettings()
     AddControl({
@@ -178,6 +262,16 @@ local function AddPresetSettings()
         isDangerous = true,
         warning = GetString(SI_SYNERGY_NAME_PRE_B_D) .. "?",
     })
+
+    AddControl({
+        type = "button",
+        name = GetString(SI_SYNERGY_NAME_PRE_SHARE),
+        tooltip = function() return BSCAS:GetPresetShareTooltip() end,
+        disabled = function() return not BSCAS:CanSharePresetsViaLGB() end,
+        func = function()
+            BSCAS:SharePrioPreset(BSCAS.SV.SELECTED_PRIO_PRESET)
+        end,
+    })
     
 	AddDivider()
 	AddControl({
@@ -203,7 +297,7 @@ local function AddPresetSettings()
 end
 
 ---------------------------------------------------------------------------------------------------
--- ⚙️ Synergy Override List
+-- Synergy Override List
 ---------------------------------------------------------------------------------------------------
 local function AddSynergyOverride()
     AddControl({
@@ -306,6 +400,7 @@ local function AddSynergyOverride()
 			end
 
 			preset.groups = reordered
+			BSCAS:ApplyPrioPreset(BSCAS.SV.SELECTED_PRIO_PRESET)
 
 			-- UI neu zeichnen (ohne Rekursion)
 			zo_callLater(function()
@@ -313,7 +408,7 @@ local function AddSynergyOverride()
 				if ctrl and ctrl.UpdateValue then
 					ctrl:UpdateValue(false)
 				end
-			end, 10)
+			end, 10)			
 		end,
 
 		-- Dialog zum Hinzufügen
@@ -398,6 +493,7 @@ local function AddSynergyOverride()
 				end
 			end
 			preset.groups = newgroups
+			BSCAS:ApplyPrioPreset(BSCAS.SV.SELECTED_PRIO_PRESET)
 
 			local ctrl = _G["BSCAS_OrderListBoxPriority"]
 			if ctrl and ctrl.UpdateValue then
@@ -772,10 +868,16 @@ local function AddSynergyOverride()
 			end
         end,
     })
+	
+	-- Fixing orderListBox
+	FixOrderListBoxExtraWide("BSCAS_OrderListBoxPriority", true)
+	FixOrderListBoxExtraWide("BSCAS_OrderListBoxPrioSynergy", true)
+	FixOrderListBoxExtraWide("BSCAS_OrderListBoxSynergy", true)
+	
 end
 
 ---------------------------------------------------------------------------------------------------
--- 🚀 Init
+-- Init
 ---------------------------------------------------------------------------------------------------
 function BSCAS:InitPriorityMenu()
     AddBasicSettings()

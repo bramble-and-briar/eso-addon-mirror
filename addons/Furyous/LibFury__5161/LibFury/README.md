@@ -8,11 +8,13 @@ Download: [ESOUI](https://www.esoui.com/downloads/info5161-LibFury.html), or in 
 
 You don't use it on its own. Install it because a Fury addon needs it: in Minion, search for LibFury (Minion 3 does not install libraries for you). On its own it adds nothing to your screen until you turn on Stealth mode.
 
+**Requires:** [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 or newer), a library by votan, Sharlikran and Dack. It spreads background work over frames, as much each frame as your computer has time for. In Minion, search for LibAsync (Minion 3 does not install libraries for you). Without it, LibFury and every Fury addon will not load.
+
 ## Stealth mode
 
 One switch for classes, streams and screen sharing. While it is on, every Fury addon writes the accounts and characters you list as "Hidden" (or leaves them out of lists) and writes gold amounts as •••. A "Stealth on" badge shows near the top of the screen so you always know; drag it to move it. It starts turned off.
 
-- Switch: a key in Controls > Keybindings > Fury's Addons, `/furystealth`, `/fury stealth`, or Fury's Command Center settings > Stealth mode.
+- Switch: a key in Controls > Keybindings > Fury's Addons, `/fstealth` (or `/furystealth`), `/fury stealth`, or Fury's Command Center settings > Stealth mode.
 - Your hidden list and the switch are saved on your PC only, in `SavedVariables/LibFury.lua`.
 - It covers Fury's addons only. The game's own windows and other addons still show what they show.
 
@@ -38,3 +40,5 @@ The window texture is Worn.dds in the same folder as the icon. Each call gets it
 Stealth mode for your addon: `MyAddon.Theme.Stealth()` says if it is on, `Theme.Secret(text)` gives ••• in place of a gold amount, `Theme.Scrub(text)` writes hidden names as "Hidden", and `Theme.OnStealth(fn)` calls you when the switch changes. Add `private = true` to the table above for an addon that should stay closed and quiet while Stealth mode is on.
 
 License: PolyForm Noncommercial 1.0.0.
+
+Auto invite (2026.12.13.04): `LibFury.Invite` is invite by code, once for every addon that shows it. `Invite:AddHost({ name, active = fn, chat = fn(text, kind), open = fn })`, `Invite:Panel(MyAddon.Theme, parent, "MyAddonInvitePanel", { wide = true } or { buttons = true })`, `Invite:SetEventSource(fn)` for a pasted event's `{ title, size, minCP }`, `Invite:Tile(FurysCommandCenter, menuName)` for the Command Center tile, and `Invite:IsOn()`, `Invite:Toggle()`, `Invite:Code()`. Settings are saved in LibFury_Saved, once per PC.

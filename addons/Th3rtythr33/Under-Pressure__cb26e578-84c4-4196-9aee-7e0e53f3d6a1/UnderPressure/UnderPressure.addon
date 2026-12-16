@@ -1,11 +1,11 @@
 ## Title: Under Pressure
 ## Author: Th3rtythr33
-## Version: 0.5.14
-## AddOnVersion: 25
+## Version: 0.6.0
+## AddOnVersion: 27
 ## APIVersion: 101051
 ## SavedVariables: UnderPressureSavedVars
 ## DependsOn: LibHarvensAddonSettings>=20200
-## Description: Quickly see how much danger you are in with simple HUD elements designed to alert you to impending doom. Threat Indicator: Shows how long you can survive under current incoming damage and effects as well as a count of how many units are attacking you. Helpful in challenge areas like Night Market or on higher difficulty settings with attribute bars hidden. Silence Indicator: Appears near your reticle when you're silenced and stays on screen until the effect ends. Intended to provide an additional indicator to let you know you're silenced. Works even if you play with the skill bar hidden and combat text off. Plague Indicator: Tints your screen a smoky green while a Plaguebreak plague is on you. If it is removed early and explodes, a report says who applied it, who removed it and with what, and which of your group were killed in the explosion; shown in chat, in a callout beside the death recap, or hidden, with the last 20 kept under Plague Indicator > History. Experimental, off by default: watch your group for Plague Carrier and be told who has it, so you can stay 8 metres clear of them. Each Indicator can be turned off in the settings if it's not wanted. Pull Indicator (off by default): warns you about a second before an enemy's Rush of Agony or Dark Convergence pulls you, as flashing corner icons, an icon beside the reticle and/or flashing bars down both screen edges.
+## Description: Quickly recognize danger with simple HUD elements designed to alert you to impending doom. Threat Indicator shows how long you can survive under current pressure and how many units are attacking you. Indicators for silence, plague, and certain PVP pulls.
 
 ; This Add-on is not created by, affiliated with or sponsored by ZeniMax
 ; Media Inc. or its affiliates. The Elder Scrolls(R) and related logos are
@@ -26,6 +26,13 @@
 ; Indicator description). 0.5.9 = 20 (2026-10-30/31: explosion report rewritten
 ; in Matt's wording, with friends killed within 2 s and only for your own plague;
 ; report routed to chat / death recap callout / hidden and kept in History).
+; 0.6.0 = 27 (built as 0.5.16, renumbered by Matt before upload; 2026-12-13: the chat line for a groupmate's plague is the
+; alert sentence alone; "Stay 8 m clear of them." dropped. Also 19 wording
+; revisions from Matt's text review, the manifest Description among them,
+; and a "What is this?" button on the Threat Meter page that draws the six
+; threat levels with a caption each; see Docs/UnderPressure.md).
+; 0.5.15 = 26 (2026-12-11: groupmate plague alert reworded to
+; "<name> has the plague! <N>s left!").
 ; 0.5.14 = 25 (2026-11-05: Leashing Burst detection removed entirely; Matt
 ; went over the combat log data and found no reliable signal. 0.5.13 was
 ; built and dry-run validated but never uploaded, so 24 never existed on
@@ -122,6 +129,8 @@ UI/PlagueReport.xml
 UI/PlagueReport.lua
 UI/PullIndicator.xml
 UI/PullIndicator.lua
+UI/ThreatGuide.xml
+UI/ThreatGuide.lua
 UI/Debug.xml
 UI/Debug.lua
 

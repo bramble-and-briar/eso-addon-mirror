@@ -54,7 +54,7 @@ end
 function Alerts:Check()
     local now = GetTimeStamp()
     for _, item in ipairs(Due(self.since or now, now)) do
-        U.Print(item.text)
+        U.Tell("alerts", "imp", item.text)
         Inbox(item.text, item.view)
     end
     self.since = now
@@ -89,9 +89,9 @@ function Alerts:LoginNotice()
         if entry.c.ridingReadyAt and entry.c.ridingReadyAt <= now then riding[#riding + 1] = entry.name .. suffix end
     end)
     if #done > 0 then
-        U.Print("Research finished on %s. /fct research for details.", table.concat(done, ", "))
+        U.Tell("alerts", "imp", "Research finished on %s. /fct research for details.", table.concat(done, ", "))
     end
     if #riding > 0 then
-        U.Print("Riding lesson ready on %s.", table.concat(riding, ", "))
+        U.Tell("alerts", "imp", "Riding lesson ready on %s.", table.concat(riding, ", "))
     end
 end

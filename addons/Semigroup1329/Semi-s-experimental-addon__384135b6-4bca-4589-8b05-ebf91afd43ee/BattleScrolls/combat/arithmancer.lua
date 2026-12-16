@@ -19,7 +19,7 @@
 --   local bossDps = bossCalc:personalDPS()  -- boss-only DPS
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

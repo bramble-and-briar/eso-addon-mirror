@@ -6,12 +6,15 @@
 --   Readings.Market(caller, spec, changed) -> R
 --       caller    any value that names who asks (a view): its reading still under way is cancelled, and its
 --                 holder R is the same table at every ask, so the rows of the last reading stand until the next
---       spec      sort        conf, count, age, lo, margin, return, sales or seen (sales where none is named)
---                 down        true: the greatest first (true where nil)
+--       spec      sort        conf, count, age, lo, margin, return, sales, seen (sales where none is named) or
+--                             name: by the item's name (engine/NameOrder), an item with no name last either way
+--                 down        true: the greatest first, Z to A by name (true where nil)
 --                 limit       rows wanted (300)
 --                 first       rows of the first screen (12): told as soon as they stand
 --                 ticks       a list of any of "deals", "fast", "scalp": a row passes every one named
 --                 seenWithin  seconds: only what was last seen standing that lately
+--                 fresh       true: only an item whose listing that stands for it is likely still there at the
+--                             reading's clock (engine/Relevance's Relevant: Still.There)
 --                 categories  a list of names of Figures.CATEGORIES: only those
 --                 words       text: only items whose names hold every word (Names.Match)
 --                 bare        a number: the pass also lists, in R.bare[1..R.bareCount], up to so many items that
@@ -23,6 +26,7 @@
 --     seller's place), price, conf, how (the Fair Price of that level), margin, percent, deal, why, frame, tier,
 --     wait, fast, scalp, count, units, traders, lowEach, lowTrader, put, seenAt, soonest, seen, known, outside,
 --     outsideFits: each the field of that name of Figures' record, copied as the row was made.
+--     R.now       the clock of the ask: what the cells' ages and colours, and the filters by time, read
 --     R.unmade    how many items the pass met that were never made or stale and that this reading did not take:
 --                 above 0 the rows are true and the order may be short of items; the index is asked to make
 --                 them and says "index settled" when it has
@@ -41,7 +45,11 @@
 --                                 reading still under way makes no second row of it. No garbage once warm
 --   Readings.Begin(caller, job)   for the other readings of the engine: cancels the caller's reading and adds `job`
 --
--- The three steps (docs/ARCHITECTURE.md, section 5):
+-- The three steps (docs/ARCHITECTURE.md, section 5), after the numbers kept from before the UI load are read back
+-- (IndexKept.Read: the first reading of a UI load, a few steps) and, for a reading by name, the names ranked
+-- (NameOrder.Make: the first such reading of a UI load ranks every item, a later one only where items came since).
+-- By name the code is the item's rank, which is the figure itself: a row is ordered by it, and an item named since
+-- the ranks were made takes its rank as its row is made (NameOrder.Place; Readings.Replace too):
 --   1. One pass of the index: numbers only. The limit + SLACK best by the sort's code are kept (a heap, the
 --      lesser item number first among equal codes), and up to STALE_MOST items never made or stale beside them.
 --   2. The candidates are made with Figures.Of in the order of their codes; one that no longer passes is dropped;
@@ -61,28 +69,33 @@ local Items = GM.Items
 local Names = GM.Names
 local Figures = GM.Figures
 local Index = GM.Index
+local IndexKept = GM.IndexKept
+local NameOrder = GM.NameOrder
 local Rows = GM.Rows
+local Relevance = GM.Relevance
 
 local Readings = {}
 
 local SLACK = 64          -- candidates taken beyond the limit
 local STALE_MOST = 64     -- stale or never-made items a reading takes
 local PASSES = 4          -- the most passes of one reading: so many times limit + SLACK candidates at the most
-local LEAST = 4           -- candidates a step makes before it looks at the clock
 local EPOCH_AT, MINUTES, BARE_AT = 2 ^ 46, 2 ^ 22, Index.BARE_AT
+local RANKS = 2 ^ 52      -- past every rank: an item with none is ordered as this, last either way
+-- The sort by name beside Index.SORTS: page 4 is NameOrder's ranks, a greater rank further on A to Z, so "down"
+-- is Z to A. A rank can be a fraction (one placed half way): the code holds it to 1/256.
+local NAME = { page = 4, div = 2 ^ -8, mod = RANKS, flip = false, unit = RANKS, center = 0, exactTo = RANKS }
+local NONE = {}           -- the page of ranks past their end: no item there has a rank yet
 
 local COLUMNS = { "item", "kind", "level", "quality", "each", "stack", "total", "trader", "ends", "seller", "price", "conf",
   "how", "margin", "percent", "deal", "why", "frame", "tier", "wait", "fast", "scalp", "count", "units", "traders",
   "lowEach", "lowTrader", "put", "seenAt", "soonest", "seen", "known", "outside", "outsideFits", "key" }
 local TICKS = { deals = "deal", fast = "fast", scalp = "scalp" }
+local FRESH = { relevant = true }   -- the Seen filter's Fresh: Relevance's Relevant alone
 
 local floor = math.floor
 local jobOf = {}          -- caller -> the job of its reading
 local held = {}           -- caller -> its Market reading's state
-local categoryNumber = {}
-for number = 1, #Figures.CATEGORIES do
-  categoryNumber[Figures.CATEGORIES[number]] = number
-end
+local CODE, SLOT = GM.Categories.CODE, GM.Categories.SLOT
 
 function Readings.Cancel(caller)
   local job = jobOf[caller]
@@ -151,15 +164,16 @@ local function Stale(M, item)
 end
 
 -- One stretch of the pass: `n` items whose three numbers lie at 1..n of the arrays; item i is items[i], or
--- first + i where no list is given.
-local function PassOver(M, page1, page2, page3, n, first, items)
-  local ok, catOk, seenFrom, epoch = M.ok, M.catOk, M.seenFrom, M.epoch
-  local codes = M.page == 1 and page1 or M.page == 2 and page2 or page3
+-- first + i where no list is given. From M.passI on, looking at the clock after each item: true once the stretch is
+-- passed, false where the deadline came first (M.passI is then the next item's place).
+local function PassOver(M, page1, page2, page3, n, first, items, deadline, page4)
+  local ok, catOk, seenFrom, epoch = M.ok, M.slotOk, M.seenFrom, M.epoch
+  local codes = M.page == 1 and page1 or M.page == 2 and page2 or M.page == 3 and page3 or page4
   local div, mod, turned = M.div, M.mod, M.turned
   local boundKey, boundItem, hKey, hItem = M.boundKey, M.boundItem, M.hKey, M.hItem
   local firstPass = M.passes == 0
   local R, bareLeft = M.R, firstPass and M.bareMost - M.R.bareCount or 0
-  for i = 1, n do
+  for i = M.passI, n do
     local n1 = page1[i]
     local flags = n1 % 256
     local item = items and items[i] or first + i
@@ -172,9 +186,12 @@ local function PassOver(M, page1, page2, page3, n, first, items)
       Stale(M, item)
     end
     if ok[flags] and (not catOk or catOk[floor(n1 / 256) % 16]) and (seenFrom == 0 or page3[i] % MINUTES >= seenFrom) then
-      local key = floor(codes[i] / div) % mod
+      local key = floor((codes[i] or 0) / div) % mod
       if turned then
         key = mod - 1 - key
+      end
+      if page4 and (codes[i] or 0) == 0 then
+        key = -1                -- (no name, or no rank yet: after every name, either way)
       end
       if not boundKey or key < boundKey or (key == boundKey and item > boundItem) then
         M.matched = M.matched + 1
@@ -183,24 +200,44 @@ local function PassOver(M, page1, page2, page3, n, first, items)
         end
       end
     end
+    if Clock.Ms() >= deadline then
+      M.passI = i + 1
+      return false
+    end
   end
+  M.passI = 1
+  return true
 end
 
--- Step 1: one pass of the index (or of the items the words match), then the candidates in order, the best first.
-local function Pass(M)
-  M.size, M.matched = 0, 0
-  M.epoch = Index.Epoch()
+-- Step 1: one pass of the index (or of the items the words match), to the deadline: true once every item is
+-- passed, the candidates then in order, the best first; false where the deadline came first (M.passP and M.passI
+-- say where it goes on). M.passP is nil while no pass is under way.
+local function Pass(M, deadline)
+  if not M.passP then
+    M.passP, M.passI, M.size, M.matched = 1, 1, 0, 0
+    M.epoch = Index.Epoch()
+    if M.words then
+      local w1, w2, w3, w4 = M.w1, M.w2, M.w3, M.w4
+      for i = 1, M.wordCount do
+        w1[i], w2[i], w3[i] = Index.Get(M.wordItems[i])
+        w4[i] = M.page == 4 and NameOrder.Rank(M.wordItems[i]) or 0
+      end
+    end
+  end
   local P1, P2, P3 = Index.Pages()
   if M.words then
-    local w1, w2, w3 = M.w1, M.w2, M.w3
-    for i = 1, M.wordCount do
-      w1[i], w2[i], w3[i] = Index.Get(M.wordItems[i])
+    if not PassOver(M, M.w1, M.w2, M.w3, M.wordCount, 0, M.wordItems, deadline, M.page == 4 and M.w4) then
+      return false
     end
-    PassOver(M, w1, w2, w3, M.wordCount, 0, M.wordItems)
   else
-    for p = 1, Pages.PageCount(P1) do
+    while M.passP <= Pages.PageCount(P1) do
+      local p = M.passP
       local page1, n = Pages.Page(P1, p)
-      PassOver(M, page1, Pages.Page(P2, p), Pages.Page(P3, p), n, (p - 1) * Pages.SIZE, nil)
+      local page4 = M.page == 4 and (Pages.Page(NameOrder.Pages(), p) or NONE)
+      if not PassOver(M, page1, Pages.Page(P2, p), Pages.Page(P3, p), n, (p - 1) * Pages.SIZE, nil, deadline, page4) then
+        return false
+      end
+      M.passP = p + 1
     end
     if M.passes == 0 then
       -- The items past the arrays' end were never made: some are taken, the rest counted.
@@ -214,6 +251,7 @@ local function Pass(M)
       end
     end
   end
+  M.passP = nil
   local hKey, hItem = M.hKey, M.hItem
   for size = M.size, 2, -1 do
     hKey[1], hKey[size], hItem[1], hItem[size] = hKey[size], hKey[1], hItem[size], hItem[1]
@@ -225,11 +263,13 @@ local function Pass(M)
   if M.size > 0 then
     M.boundKey, M.boundItem = hKey[M.size], hItem[M.size]
   end
+  return true
 end
 
 local function Passes(M, F)
   return F.has == 1 and (not M.deal or F.deal == 1) and (not M.fast or F.fast == 1) and (not M.scalp or F.scalp == 1)
     and (M.seenAfter == 0 or F.seenAt >= M.seenAfter) and (not M.catOk or M.catOk[F.category] == true)
+    and (not M.fresh or Relevance.Listing(M.fresh, F.put, F.seenAt, M.R.now, F.repTrader, false))
 end
 
 local function ValueOf(sort, F)
@@ -251,10 +291,20 @@ local function ValueOf(sort, F)
   return F.seenAt
 end
 
+-- The value a row is ordered by: by name its rank (the level, then the item, for one name), else the figure.
+local function Value(M, F, item)
+  if M.page ~= 4 then
+    return ValueOf(M.sort, F), item
+  end
+  local r = NameOrder.Place(item)       -- (an item named since the ranks were made takes its rank now)
+  return r > 0 and r or M.R.down and -RANKS or RANKS, F.level * 2 ^ 24 + item
+end
+
 -- Copies one item's figures into its row's slot.
 local function Fill(M, slot, F, item, key)
   local R = M.R
-  R.sort[slot], R.tie[slot], R.key[slot], R.item[slot] = ValueOf(M.sort, F), item, key, item
+  R.sort[slot], R.tie[slot] = Value(M, F, item)
+  R.key[slot], R.item[slot] = key, item
   R.kind[slot], R.level[slot], R.quality[slot], R.each[slot] = F.repKind, F.level, F.quality, F.repEach
   R.stack[slot], R.total[slot], R.trader[slot], R.ends[slot] = F.repStack, F.repTotal, F.repTrader, F.repEnds
   R.seller[slot], R.price[slot], R.conf[slot], R.how[slot] = F.repSeller, F.price, F.conf, F.how
@@ -301,31 +351,45 @@ local function WantsMore(M)
   return false
 end
 
+-- The reading's steps: each piece (an item passed, a candidate made) is followed by a look at the clock, so a step
+-- ends within one piece of its deadline.
 local function Step(job, deadline)
   local M = job.reading
   local R = M.R
-  local now, made = Clock.Seconds(), 0
-  if M.passes == 0 then
-    Pass(M)
+  local now = Clock.Seconds()
+  if M.passes == 0 and not M.passP then
+    -- (A UI load's first reading reads back the numbers kept from before it, then passes them; by name, the
+    -- names are ranked first.)
+    if not IndexKept.Read(deadline) or M.page == 4 and not NameOrder.Make(deadline) then
+      return false
+    end
+    if not Pass(M, deadline) then
+      return false
+    end
   end
   while true do
-    if M.at <= M.size then
+    if M.passP then
+      if not Pass(M, deadline) then
+        return false
+      end
+    elseif M.at <= M.size then
       Row(M, M.hItem[M.at], M.hKey[M.at], now)
       M.at = M.at + 1
     elseif M.staleAt <= M.staleCount then
       Row(M, M.stale[M.staleAt], -1, now)
       M.staleAt = M.staleAt + 1
     elseif WantsMore(M) then
-      Pass(M)
+      if not Pass(M, deadline) then
+        return false
+      end
     else
       break
     end
-    made = made + 1
     if not M.toldFirst and R.n >= M.first then
       M.toldFirst = true
       Rows.Tell(R)
     end
-    if made >= LEAST and Clock.Ms() >= deadline then
+    if Clock.Ms() >= deadline then
       Rows.Tell(R)
       return false
     end
@@ -347,8 +411,8 @@ local function Ended(job, reason)
 end
 
 local function New(caller)
-  local M = { R = Rows.New(COLUMNS), hKey = {}, hItem = {}, stale = {}, ok = {}, cats = {}, doneRun = {}, run = 0,
-    w1 = {}, w2 = {}, w3 = {}, wordItems = {} }
+  local M = { R = Rows.New(COLUMNS), hKey = {}, hItem = {}, stale = {}, ok = {}, cats = {}, slots = {}, doneRun = {}, run = 0,
+    w1 = {}, w2 = {}, w3 = {}, w4 = {}, wordItems = {} }
   M.job = { name = "reading: the market", label = "Reading the Market", rank = Work.SCREEN, step = Step, done = Ended, reading = M }
   M.R.job = M.job
   held[caller] = M
@@ -369,16 +433,21 @@ local function Filters(M, spec, now)
     M.ok[flags] = flags % 2 == 1 and flags >= Index.HAS and (not M.deal or flags % 32 >= Index.DEAL)
       and (not M.fast or flags % 64 >= Index.FAST) and (not M.scalp or flags % 128 >= Index.SCALP)
   end
-  M.catOk = nil
+  M.catOk, M.slotOk = nil, nil
   if spec.categories and #spec.categories > 0 then
-    for number = 0, 15 do
-      M.cats[number] = false
+    for code in pairs(M.cats) do
+      M.cats[code] = false
+    end
+    for slot = 0, 15 do
+      M.slots[slot] = false
     end
     for i = 1, #spec.categories do
-      M.cats[categoryNumber[spec.categories[i]] or 0] = true
+      local code = CODE[spec.categories[i]] or 0
+      M.cats[code], M.slots[SLOT[code] or 0] = true, true
     end
-    M.catOk = M.cats
+    M.catOk, M.slotOk = M.cats, M.slots
   end
+  M.fresh = spec.fresh and FRESH or nil
   M.seenAfter = spec.seenWithin and now - spec.seenWithin or 0
   M.seenFrom = spec.seenWithin and Saved.Minutes(now - spec.seenWithin) or 0
 end
@@ -386,13 +455,14 @@ end
 function Readings.Market(caller, spec, changed)
   local M = held[caller] or New(caller)
   local sort = spec.sort or "sales"
-  local code = Index.SORTS[sort]
+  local code = sort == "name" and NAME or Index.SORTS[sort]
   if not code then
     error("Readings.Market: no sort \"" .. tostring(sort) .. "\"", 2)
   end
   local down = spec.down ~= false
   Index.Check()
-  Filters(M, spec, Clock.Seconds())
+  local now = Clock.Seconds()
+  Filters(M, spec, now)
   M.sort, M.page, M.div, M.mod, M.code = sort, code.page, code.div, code.mod, code
   M.turned = down == code.flip
   M.limit, M.first = spec.limit or 300, spec.first or 12
@@ -400,10 +470,10 @@ function Readings.Market(caller, spec, changed)
   M.words = spec.words ~= nil and spec.words ~= ""
   M.wordCount = M.words and Names.Match(spec.words, M.wordItems) or 0
   M.run, M.passes, M.taken, M.size, M.at, M.left = M.run + 1, 0, 0, 0, 1, 0
-  M.staleCount, M.staleAt, M.boundKey, M.boundItem, M.toldFirst = 0, 1, nil, nil, false
+  M.staleCount, M.staleAt, M.boundKey, M.boundItem, M.toldFirst, M.passP = 0, 1, nil, nil, false, nil
   local R = M.R
   Rows.Clear(R, down, changed)
-  R.unmade, R.matched, R.passes, R.failed = 0, 0, 0, false
+  R.unmade, R.matched, R.passes, R.failed, R.now = 0, 0, 0, false, now
   M.bareMost, R.bareCount, R.bare = spec.bare or 0, 0, R.bare or {}
   Readings.Begin(caller, M.job)
   return R

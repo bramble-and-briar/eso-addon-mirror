@@ -10,6 +10,8 @@ local LUIE = LUIE
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
 local GridOverlay = LUIE.GridOverlay
+local unpack = unpack
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
 
 local function ApplyCustomShieldBarLayoutRefresh()
     UnitFrames.CustomFramesApplyAllLayouts(
@@ -129,7 +131,7 @@ function UnitFrames.CustomFramesSetMovingState(state)
         tlw:SetMouseEnabled(state)
         tlw:SetMovable(state)
 
-        --- @param self LUIE_PositionableTopLevelWindow
+        --- @param self UnitFrames.PositionableTopLevelWindow
         local function OnMoveStop(self)
             if UnitFrames.CustomFramesMovingState ~= true then
                 return
@@ -466,7 +468,7 @@ local function CustomFramesApplyColorsInternal(sections)
                     ApplyHealthBarHalos(thb, health)
                     thb.shield:SetColor(unpack(shield))
                     if thb.shieldLayers then
-                        LUIE.PlayerDamageShieldLayers.RefreshFromSavedHealth()
+                        UnitFrames.PlayerDamageShieldLayers.RefreshFromSavedHealth()
                     end
                     thb.trauma:SetColor(unpack(trauma))
                     if thb.invulnerable then

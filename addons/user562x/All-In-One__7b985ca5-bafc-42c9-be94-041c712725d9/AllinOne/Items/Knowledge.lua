@@ -2,6 +2,7 @@ local ME = AllinOne
 local QoL = ME.QualityOfLife
 local CK = {}
 ME.Knowledge = CK
+CK.featureName = "Character Knowledge"
 
 --------------------------------------------------
 -- Config
@@ -466,11 +467,11 @@ function CK:Options()
             name     = "Enabled",
             preset   = "YES_NO",
             default  = DEFAULTS.ckEnabled,
-            tooltip  = "Adds a list of your characters to item tooltips:\n" .. AllinOne:Bullets({
-                        AllinOne:TipGood("Green check") .. ": they know it",
-                        AllinOne:TipWarn("Red X") .. ": they don't",
+            tooltip  = "Adds your characters to item tooltips, so you can see who already knows a recipe, motif or plan:\n" .. AllinOne:Bullets({
+                        zo_iconFormat(KNOWN_ICON, "100%", "100%") .. " " .. AllinOne:TipGood("Green") .. ": they know it",
+                        zo_iconFormat(UNKNOWN_ICON, "100%", "100%") .. " " .. AllinOne:TipWarn("Red") .. ": they don't",
                         "Grey: not checked yet",
-                    }) .. "\n\nLog in once on each character so it can be checked.",
+                    }) .. "\n\nLog in once on each character so it can be checked.\n\n" .. AllinOne:DefaultTip("No"),
             getFunc  = function() return SV().ckEnabled end,
             setFunc  = function(val) SV().ckEnabled = val end,
         },
@@ -480,12 +481,12 @@ function CK:Options()
             choices  = CK.typeChoices,
             default  = allTypes,
             disabled = IsCkOff,
-            tooltip  = "Which items show your characters:\n" .. AllinOne:Bullets({
+            details  = "Which item tooltips show your characters:\n" .. AllinOne:Bullets({
                         "Scribing: grimoires and scripts",
                         "Recipes: food and drink recipes",
                         "Furnishing Plans: plans for every crafting type",
                         "Motifs: crafting motifs and their chapters",
-                    }),
+                    }) .. "\n\n" .. AllinOne:DefaultTip("All of them"),
             getFunc  = TypeValues,
             setFunc  = SaveTypes,
         },
@@ -494,7 +495,7 @@ function CK:Options()
             name     = "Characters",
             choices  = CharacterChoices,
             disabled = IsCkOff,
-            tooltip  = "Which characters show in item tooltips.",
+            details  = "Which of your characters show in item tooltips.\n\n" .. AllinOne:DefaultTip("All of them"),
             getFunc  = CharacterValues,
             setFunc  = SaveCharacters,
         },
@@ -505,7 +506,7 @@ function CK:SubmenuOption()
     return {
         type    = "submenu",
         name    = "Character Knowledge",
-        tooltip = "Shows which of your characters know an item in its tooltip.",
+        tooltip = "Shows in an item's tooltip which of your characters know it.",
         options = self:Options(),
     }
 end

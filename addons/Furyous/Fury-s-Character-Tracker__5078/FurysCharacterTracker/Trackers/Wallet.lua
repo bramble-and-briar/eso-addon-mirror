@@ -11,8 +11,8 @@ local U = CT.Util
 
 -- Game only.
 local function Read(c, account)
-    local function Carried(currency) return GetCurrencyAmount(currency, CURRENCY_LOCATION_CHARACTER) or 0 end
-    local function Banked(currency) return GetCurrencyAmount(currency, CURRENCY_LOCATION_BANK) or 0 end
+    local function Carried(currency) return GetCurrencyAmount(currency, CURRENCY_LOCATION_CHARACTER) end
+    local function Banked(currency) return GetCurrencyAmount(currency, CURRENCY_LOCATION_BANK) end
     c.gold, c.telvar = Carried(CURT_MONEY), Carried(CURT_TELVAR_STONES)
     c.ap, c.vouchers = Carried(CURT_ALLIANCE_POINTS), Carried(CURT_WRIT_VOUCHERS)
     c.bagUsed, c.bagSize = GetNumBagUsedSlots(BAG_BACKPACK), GetBagSize(BAG_BACKPACK)
@@ -33,7 +33,7 @@ local function Read(c, account)
     local wallet = {}
     for _, currency in ipairs(shared) do
         if IsCurrencyValid(currency) and GetCurrencyPlayerStoredLocation(currency) == CURRENCY_LOCATION_ACCOUNT then
-            local amount = GetCurrencyAmount(currency, CURRENCY_LOCATION_ACCOUNT) or 0
+            local amount = GetCurrencyAmount(currency, CURRENCY_LOCATION_ACCOUNT)
             if amount > 0 then wallet[#wallet + 1] = U.Clean(U.Plain(GetCurrencyName(currency, false, false))) .. "|" .. amount end
         end
     end

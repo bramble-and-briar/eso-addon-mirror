@@ -1028,7 +1028,69 @@ function Parser:ParseItemLink(item_link)
   if not self.improve_level then
     return Fail("quality not found " .. tostring(quality_num))
   end
+  self.quality_num = quality_num
+  self.set_id = set_num
+  -- Piece shape for backpack matching (same fields queueNextWrit uses).
+  local example_link = string.format("|H0:item:%d:308:50:0:0:0:0:0:0:0:0:0:0:0:0:2:0:0:0:0:0|h|h", self.request_item.example_item_id)
+  self.result_weapon_type = GetItemLinkWeaponType(example_link)
+  self.result_armor_type = GetItemLinkArmorType(example_link)
+  self.result_equip_type = GetItemLinkEquipType(example_link)
+  if item_num == 28 then
+    self.result_is_robe = true
+  elseif item_num == 75 then
+    self.result_is_robe = false
+  else
+    self.result_is_robe = nil
+  end
+  self.needed_count = 1
+  self.result_per_craft = 1
+  self:SetOwnedCount(0)
   return self
+end
+
+function Parser:DoesResultItemMatch(item_link)
+  if GetItemLinkCraftingSkillType(item_link) ~= self.crafting_type then
+    return false
+  end
+  if GetItemLinkRequiredChampionPoints(item_link) ~= 150 then
+    return false
+  end
+  if GetItemLinkFunctionalQuality(item_link) < self.quality_num then
+    return false
+  end
+  local has_set, _, _, _, _, item_set_id = GetItemLinkSetInfo(item_link)
+  if not has_set or item_set_id ~= self.set_id then
+    return false
+  end
+  if GetItemLinkTraitInfo(item_link) ~= self.trait_num then
+    return false
+  end
+  if self.motif_num and 0 < self.motif_num and GetItemLinkItemStyle(item_link) ~= self.motif_num then
+    return false
+  end
+  if self.result_weapon_type and self.result_weapon_type ~= WEAPONTYPE_NONE then
+    if GetItemLinkWeaponType(item_link) ~= self.result_weapon_type then
+      return false
+    end
+  end
+  if self.result_armor_type and self.result_armor_type ~= ARMORTYPE_NONE then
+    if GetItemLinkArmorType(item_link) ~= self.result_armor_type then
+      return false
+    end
+  end
+  if self.result_equip_type and GetItemLinkEquipType(item_link) ~= self.result_equip_type then
+    return false
+  end
+  if self.result_is_robe ~= nil and WritWorthy.ResultOwned.IsLightRobe(item_link) ~= self.result_is_robe then
+    return false
+  end
+  return true
+end
+
+function Parser:SetOwnedCount(owned_count)
+  self.owned_count = owned_count
+  self.still_needed_count = zo_max(self.needed_count - owned_count, 0)
+  self.times_to_craft = self.still_needed_count
 end
 
 -- Convert result of ParseBaseText() into  a flat list of items.
@@ -1283,8 +1345,18 @@ CraftRequestTable[]
 [10 true       ] true
 -- end notes -----------------------------------------------------------------
 --]]
+function Parser:ToCraftMatList()
+  if self.times_to_craft < 1 then
+    return {}
+  end
+  return self:ToMatList()
+end
+
 -- Create a Dolgubon's Lazy Set Crafter request.
 function Parser:ToDolRequest(unique_id)
+  if self.times_to_craft < 1 then
+    return nil
+  end
   -- API struct passed to LibLazyCrafter for
   -- eventual crafting.
   local o = {}

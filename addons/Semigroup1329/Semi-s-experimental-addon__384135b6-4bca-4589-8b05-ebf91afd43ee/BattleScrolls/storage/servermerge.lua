@@ -2,7 +2,7 @@
 -- Prepares a replacement root synchronously before consumers bind to storage.
 -- Original tables stay untouched; only metadata that changes is copied.
 -- Encoded payloads are reused; no codec, size walk, GC or async work here.
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 ---@class ServerMergeModule
 local serverMerge = {}

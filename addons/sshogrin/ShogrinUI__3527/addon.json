@@ -1,14 +1,15 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/sshogrin/ShogrinUI__3527",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "sshogrin",
   "canonical_id": "esoui:3527",
   "category_id": "147",
   "compatibility": [
     {
-      "name": "Feast of Shadows",
-      "version": "11.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:3527",
@@ -17,7 +18,7 @@
     "ShogrinUI"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3527/",
-  "fingerprint": "755f3d7feeb0cfc30fb6fd63a6a76d3158206a2ba91a858704a67a7e22d93dd4",
+  "fingerprint": "c01ead65da1b281d1f8e40988e5f081a8e854aff6f376337113f1a025e947cdf",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw11999.png",
     "https://cdn-eso.mmoui.com/preview/pvw11998.png",
@@ -30,11 +31,11 @@
   "source_id": "3527",
   "source_url": "https://www.esoui.com/downloads/info3527-ShogrinUI.html",
   "stats": {
-    "downloads": 4706,
+    "downloads": 4859,
     "favorites": 8,
-    "monthly_downloads": 35
+    "monthly_downloads": 75
   },
   "title": "ShogrinUI",
-  "updated_at": 1753146940000,
-  "version": "1.1.7"
+  "updated_at": 1797039132000,
+  "version": "1.1.8"
 }

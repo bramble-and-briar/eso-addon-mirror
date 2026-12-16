@@ -1,7 +1,7 @@
 PvPUAPatch = PvPUAPatch or {} -- build.sh: private global, coexists with the unpatched PvPUA
 local PvPUA = PvPUAPatch
 PvPUA.name = "PvPUAPatch" -- build.sh: must match the addon folder (EVENT_ADD_ON_LOADED)
-PvPUA.version = "5.29.0" -- Patch: build.sh writes VERSION here; only used in the debug log
+PvPUA.version = "5.32.0" -- Patch: build.sh writes VERSION here; only used in the debug log
 
 --------------------------------------------------
 -- Config
@@ -101,15 +101,17 @@ PvPUA.constants.emperorKeeps = {
 }
 
 PvPUA.constants.userIcons = {
-    ["@user562"]         = { texture = "PvPUAPatch/Textures/icon_panda.dds" },
+    ["@user562"]         = { texture = "PvPUAPatch/Textures/icon_panda.dds", texture2 = "PvPUAPatch/Textures/icon_usmx.dds" },
     ["@sir gilson7"]     = { texture = "PvPUAPatch/Textures/icon_werewolf.dds", heightOffset = 1.0 },
     ["@get em nala"]     = { texture = "PvPUAPatch/Textures/icon_hedgehog.dds" },
     ["@suzyqboston3383"] = { texture = "PvPUAPatch/Textures/icon_trinity.dds", heightOffset = 1.0 },
     ["@suzibrew"]        = { texture = "PvPUAPatch/Textures/icon_elephant.dds" },
     ["@maddogmcree6157"] = { texture = "PvPUAPatch/Textures/icon_devildog.dds" },
-    ["@sgt bear78fh"]    = { texture = "PvPUAPatch/Textures/icon_bear.dds", heightOffset = 1.0 },
+    ["@sgt bear78fh"]    = { texture = "PvPUAPatch/Textures/icon_bear.dds", texture2 = "PvPUAPatch/Textures/icon_bear2.dds", heightOffset = 1.0 },
     ["@rolo tsg"]        = { texture = "PvPUAPatch/Textures/icon_wizard.dds" },
     ["@bella nekro"]     = { texture = "PvPUAPatch/Textures/icon_bellamask.dds" },
+    ["@o1knuckles1o"]    = { texture = "PvPUAPatch/Textures/icon_knuckles.dds" },
+    ["@dollvteaz"]       = { texture = "PvPUAPatch/Textures/icon_pinkpanda.dds" },
 }
 
 PvPUA.constants.ICON_NONE    = 1
@@ -138,9 +140,10 @@ PvPUA.constants.iconChoices = {
     { name = "AD Shield",  category = "alliances", texture = "PvPUAPatch/Textures/icon_ad_shield.dds" },
     { name = "EP Banner",  category = "alliances", texture = "PvPUAPatch/Textures/icon_ep_banner.dds" },
     { name = "EP Shield",  category = "alliances", texture = "PvPUAPatch/Textures/icon_ep_shield.dds" },
+    { name = "Default 2",  category = "other",     isDefault = true, defaultSlot = 2 },
 }
 
-PvPUA.defaults = { posX = 100, posY = 450, timerColor = { r = 1, g = 1, b = 1, a = 1 }, enableAPChat = true, consolidateAPChat = false, consolidateRepairDelay = 5, consolidateCombatDelay = 10, alertsEnabled = false, alertLifespan = 10, font = "EsoUI/Common/Fonts/FTN57.otf", backdropStyle = "Alliance", backdropColor = { r = 0, g = 0, b = 0, a = 1 }, backdropOpacity = 25, settingsFontSize = 30, settingsOpacity = 100, settingsHighlight = "Alliance", settingsHighlightColor = { r = 1, g = 1, b = 1, a = 1 }, settingsRemember = true, listSize = "Default", uiScale = 1.0, barMode = "AP", showMilegates = true, showBridges = true, showTowns = true, showResources = true, showScrollCarriers = true, showVolendrungRow = true, showCredit = false --[[ patch: upstream default is true ]], showListInMenus = false, showListWhileSieging = false, showListWhileDead = true, showListDeadRepair = false, listCap = 0, showKillTally = true, debugLog = false --[[ patch: LibConsoleLogger diagnostics ]], stuckAlarm = true --[[ patch: Stuck alarm ]], icBossTimers = false, icBossEventRespawn = false --[[ patch: IC boss timers, off until switched on ]] }
+PvPUA.defaults = { posX = 100, posY = 450, timerColor = { r = 1, g = 1, b = 1, a = 1 }, enableAPChat = true, consolidateAPChat = false, consolidateRepairDelay = 5, consolidateCombatDelay = 10, alertsEnabled = false, alertLifespan = 10, font = "EsoUI/Common/Fonts/FTN57.otf", backdropStyle = "Alliance", backdropColor = { r = 0, g = 0, b = 0, a = 1 }, backdropOpacity = 25, settingsFontSize = 30, settingsFont = "EsoUI/Common/Fonts/FTN57.otf", settingsOpacity = 100, settingsHighlight = "Alliance", settingsHighlightColor = { r = 1, g = 1, b = 1, a = 1 }, settingsRemember = true, listSize = "Default", uiScale = 1.0, barMode = "AP", showMilegates = true, showBridges = true, showTowns = true, showResources = true, showScrollCarriers = true, showVolendrungRow = true, showCredit = false --[[ patch: upstream default is true ]], showListInMenus = false, showListWhileSieging = false, showListWhileDead = true, showListInCombat = true, listLayout = "Full List", barOrientation = "Horizontal", showListDeadRepair = false, listCap = 0, showKillTally = true, debugLog = false --[[ patch: LibConsoleLogger diagnostics ]], stuckAlarm = true --[[ patch: Stuck alarm ]], icBossEventRespawn = false --[[ patch: IC boss rings, 7:30 respawn in PvP events ]] }
 
 PvPUA.capChoices = {
     { name = "All", value = 0  },
@@ -2568,6 +2571,17 @@ function PvPUA:CreateUI()
     self.controls.infoKD:SetDrawLayer(2)
     self.controls.infoKD:SetHidden(true)
 
+    self.barGeom = {
+        infoH      = infoH,
+        barW       = barW,
+        barH       = barH,
+        barNudge   = barNudge,
+        barPad     = barPad,
+        barFontPx  = barFontPx,
+        rankBase   = rankBase,
+        rankIconSz = rankIconSz,
+    }
+
     local scoreFont = "EsoUI/Common/Fonts/FTN57.otf|20|outline"
     self.controls.scoreRow = wm:CreateControl(nil, self.controls.TLW, CT_CONTROL)
     self.controls.scoreRow:SetDimensions(self.config.width, self.config.entryHeight)
@@ -2742,8 +2756,16 @@ function PvPUA:CreateUI()
     if SCENE_MANAGER and not self.listSceneHooked then
         self.listSceneHooked = true
         SCENE_MANAGER:RegisterCallback("SceneStateChanged", function(scene, _, newState)
-            if newState == SCENE_HIDDEN and PvPUA:IsSettingsSceneObject(scene) then
-                PvPUA.listPreview = false
+            if PvPUA:IsSettingsSceneObject(scene) then
+                if newState == SCENE_HIDDEN then
+                    if PvPUA.Move and PvPUA.Move.target then
+                        PvPUA.keepPage = true
+                    else
+                        PvPUA:EndSettingsPreviews()
+                    end
+                elseif newState == SCENE_SHOWN then
+                    PvPUA.keepPage = nil
+                end
             end
             if newState == SCENE_SHOWN or newState == SCENE_HIDDEN then
                 PvPUA:ApplyListVisibility()
@@ -2758,6 +2780,49 @@ end
 PvPUA.queue = { active = false }
 
 local QUEUE_SIDE_PAD   = 10
+local QUEUE_CORNER     = 10
+local BOX_FILL         = "PvPUAPatch/Textures/boxfill.dds"
+local BOX_EDGE         = "PvPUAPatch/Textures/boxedge.dds"
+local BOX_COORDS = {
+    { 0,    0.25, 0,    0.25 }, { 0.25, 0.75, 0,    0.25 }, { 0.75, 1,    0,    0.25 },
+    { 0,    0.25, 0.25, 0.75 }, { 0.25, 0.75, 0.25, 0.75 }, { 0.75, 1,    0.25, 0.75 },
+    { 0,    0.25, 0.75, 1    }, { 0.25, 0.75, 0.75, 1    }, { 0.75, 1,    0.75, 1    },
+}
+
+local function RoundPieces(parent, file, level, r)
+    local pieces = {}
+    for i = 1, #BOX_COORDS do
+        local piece = wm:CreateControl(nil, parent, CT_TEXTURE)
+        local c = BOX_COORDS[i]
+        piece:SetTexture(file)
+        piece:SetTextureCoords(c[1], c[2], c[3], c[4])
+        piece:SetDrawLevel(level)
+        pieces[i] = piece
+    end
+    pieces[1]:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, 0)
+    pieces[1]:SetDimensions(r, r)
+    pieces[3]:SetAnchor(TOPRIGHT, parent, TOPRIGHT, 0, 0)
+    pieces[3]:SetDimensions(r, r)
+    pieces[7]:SetAnchor(BOTTOMLEFT, parent, BOTTOMLEFT, 0, 0)
+    pieces[7]:SetDimensions(r, r)
+    pieces[9]:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT, 0, 0)
+    pieces[9]:SetDimensions(r, r)
+    pieces[2]:SetAnchor(TOPLEFT, parent, TOPLEFT, r, 0)
+    pieces[2]:SetAnchor(BOTTOMRIGHT, parent, TOPRIGHT, -r, r)
+    pieces[8]:SetAnchor(TOPLEFT, parent, BOTTOMLEFT, r, -r)
+    pieces[8]:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT, -r, 0)
+    pieces[4]:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, r)
+    pieces[4]:SetAnchor(BOTTOMRIGHT, parent, BOTTOMLEFT, r, -r)
+    pieces[6]:SetAnchor(TOPLEFT, parent, TOPRIGHT, -r, r)
+    pieces[6]:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT, 0, -r)
+    pieces[5]:SetAnchor(TOPLEFT, parent, TOPLEFT, r, r)
+    pieces[5]:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT, -r, -r)
+    return pieces
+end
+
+local function TintPieces(pieces, r, g, b, a)
+    for i = 1, #pieces do pieces[i]:SetColor(r, g, b, a) end
+end
 local QUEUE_EDGE_PAD   = 6
 local QUEUE_MAX_ROWS   = 3
 local QUEUE_FONT       = "ZoFontGamepad27"
@@ -2793,12 +2858,14 @@ function PvPUA:CreateQueueUI()
 
     self:AnchorQueueWindow(QUEUE_EDGE_PAD * 2 + QUEUE_HEADER_H + QUEUE_ROW_H)
 
-    local bg = wm:CreateControl(nil, tlw, CT_BACKDROP)
+    local bg = wm:CreateControl(nil, tlw, CT_CONTROL)
     bg:SetAnchor(TOPLEFT, tlw, TOPLEFT, 0, 0)
     bg:SetAnchor(BOTTOMRIGHT, tlw, BOTTOMRIGHT, 0, 0)
-    bg:SetCenterColor(0, 0, 0, 0.6)
-    bg:SetEdgeColor(0.6, 0.6, 0.6, 0.8)
-    bg:SetEdgeTexture(nil, 1, 1, 1, 0)
+    bg.fill = RoundPieces(bg, BOX_FILL, 0, QUEUE_CORNER)
+    bg.edge = RoundPieces(bg, BOX_EDGE, 1, QUEUE_CORNER)
+    TintPieces(bg.fill, 0, 0, 0, 1)
+    local ac = GetColorForAlliance(GetUnitAlliance("player"))
+    TintPieces(bg.edge, ac.r, ac.g, ac.b, 1)
     self.controls.queueBg = bg
 
     local header = wm:CreateControl(nil, tlw, CT_LABEL)
@@ -2807,6 +2874,7 @@ function PvPUA:CreateQueueUI()
     header:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     header:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     header:SetColor(0, 1, 0, 1)
+    header:SetDrawLevel(2)
     self.controls.queueHeader = header
 
     self.controls.queueRows = {}
@@ -2818,6 +2886,7 @@ function PvPUA:CreateQueueUI()
         row:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
         row:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         row:SetColor(1, 1, 1, 1)
+        row:SetDrawLevel(2)
         row:SetHidden(true)
         self.controls.queueRows[i] = row
     end
@@ -2960,8 +3029,7 @@ end
 -- The add-on reports and leaves the queue itself to the player: queueing again, leaving and relogging are his.
 -- A failure belongs to a queue the game still lists, however long that queue has been quiet, or to one
 -- dropped within CQ_WINDOW_MS (CQRecentQueue).
--- Every queue / jump event goes to the Debug Log as a "Q ..." line, and any jump or queue failure that
--- belongs to a queue is echoed to chat with its code, so an unrecognised one can be named.
+-- Every queue / jump event goes to the Debug Log as a "Q ..." line; chat gets the stuck mark's one line.
 local CQ_WINDOW_MS = 60000 -- a failure this soon after an unlisted queue was last seen belongs to it
 local CQ_DROP_MS   = 10000 -- a LEFT this soon after a failure is the game dropping the entry, not the player
 local CQ_ALARM_MS  = 3000  -- Stuck alarm: the error sound repeats this often
@@ -3183,18 +3251,12 @@ function PvPUA:CQOnQueueResponse(response, parameter)
     DLog("Q response %s '%s' param=%s", tostring(response), tostring(text), tostring(parameter))
     if response == rawget(_G, "QUEUE_FOR_CAMPAIGN_RESULT_SUCCESS") then return end
     if CQ_FULL_QUEUE[response] then return self:CQFailure("queue", response, text) end
-    if self:CQRecentQueue() then
-        CQChat(string.format("Queue error: %s [queue %s]", text ~= "" and text or "?", tostring(response)))
-    end
 end
 
 function PvPUA:CQOnJumpFailed(result)
     local text = GetString and GetString("SI_JUMPRESULT", result) or ""
     DLog("Q jump failed %s '%s'", tostring(result), tostring(text))
     if CQ_FULL_JUMP[result] then return self:CQFailure("jump", result, text) end
-    if self:CQRecentQueue() then
-        CQChat(string.format("Jump error: %s [jump %s]", text ~= "" and text or "?", tostring(result)))
-    end
 end
 
 function PvPUA:CQOnLeaveResponse(response)
@@ -3258,6 +3320,7 @@ end
 function PvPUA:ApplyHeaderLayout()
     local c = self.controls
     if not (c.TLW and c.creditLabel and c.infoBg) then return end
+    if self:IsRankBarOnly() then return end
 
     local shift = ((self.initializedZone == "IC") and self.config.entryHeight or 0) + self:HeaderTop() - 20
     if self.headerShift == shift then return end
@@ -3661,6 +3724,8 @@ function PvPUA:OnUiUpdate(itemsOfInterest)
 
     rootControl:ClearAnchors()
     rootControl:SetAnchor(TOPLEFT, self.controls.TLW, TOPLEFT, 0, self:HeaderTop() + self.config.entryHeight * 2)
+    self:ApplyBarLayout()
+    local rankBarOnly = self:IsRankBarOnly()
 
     if itemsOfInterest ~= nil then
         self:UpdateEntries(itemsOfInterest)
@@ -3670,25 +3735,26 @@ function PvPUA:OnUiUpdate(itemsOfInterest)
         end
     end
 
-    if self:ShowCredit() then
+    if self:ShowCredit() and not rankBarOnly then
         self.controls.creditLabel:SetHidden(false)
         self.creditCycle = (self.creditCycle + 1) % totalSteps
         self.controls.creditLabel:SetText(CREDIT_STATES[self.creditCycle])
     else
         self.controls.creditLabel:SetHidden(true)
     end
-    self.controls.infoBg:SetHidden(false)
+    local vertical = self:IsVerticalBar()
+    self.controls.infoBg:SetHidden(rankBarOnly)
     self.controls.infoRankIcon:SetHidden(false)
     self.controls.infoEmpIcon:SetHidden(false)
     self.controls.infoBarBg:SetHidden(false)
     self.controls.infoBar:SetHidden(false)
-    self.controls.infoRankNum:SetHidden(false)
-    self.controls.infoAPText:SetHidden(false)
+    self.controls.infoRankNum:SetHidden(vertical)
+    self.controls.infoAPText:SetHidden(vertical)
     self.controls.infoKD:SetHidden(false)
 
     local inIC = self.initializedZone == "IC"
     self:ApplyHeaderLayout()
-    self.controls.scoreRow:SetHidden(inIC)
+    self.controls.scoreRow:SetHidden(inIC or rankBarOnly)
 
     local vetMode = self.savedVariables and self.savedVariables.barMode == "Veterancy"
     local vetIconShown = false
@@ -3705,9 +3771,11 @@ function PvPUA:OnUiUpdate(itemsOfInterest)
             if rankIconTex ~= "" then self.controls.infoRankIcon:SetTexture(rankIconTex) end
         end
 
+        self.barProgressCurrent, self.barProgressTotal = nil, nil
         if v.ok and v.total and v.total > 0 then
             local pct = (v.progress / v.total) * 100
             if pct < 0 then pct = 0 elseif pct > 100 then pct = 100 end
+            self.barProgressCurrent, self.barProgressTotal = v.progress, v.total
             self.controls.infoBar:SetValue(pct)
             self.controls.infoAPText:SetText(
                 ZO_CommaDelimitNumber(v.progress) .. " / " .. ZO_CommaDelimitNumber(v.total))
@@ -3724,7 +3792,9 @@ function PvPUA:OnUiUpdate(itemsOfInterest)
         end
         local apEarned   = currentXP - lastRankXP
         local apRequired = nextRankXP and (nextRankXP - lastRankXP) or 0
+        self.barProgressCurrent, self.barProgressTotal = nil, nil
         if nextRankXP and apRequired > 0 then
+            self.barProgressCurrent, self.barProgressTotal = apEarned, apRequired
             local barPct = (apEarned / apRequired * 100)
             self.controls.infoBar:SetValue(barPct)
             self.controls.infoAPText:SetText(
@@ -3744,6 +3814,7 @@ function PvPUA:OnUiUpdate(itemsOfInterest)
     end
 
     self:RefreshKDText()
+    self:RefreshVerticalText()
 
     if inIC then return end
 
@@ -4347,7 +4418,7 @@ function PvPUA:CreateSettings()
         title           = PVPUA_MENU_TITLE_COLORED,
         previewControls = function() return PvPUA:SettingsPreviewControls() end,
         options         = {
-            self:AppearanceMenu(),
+            self:ListMenu(),
             self:AlertsMenu(),
             self:APChatMenu(),
             self:AutoInviteMenu(),
@@ -4446,18 +4517,6 @@ PvPUA.whatsNew = {
     version = "1.8",
     title = PVPUA_MENU_TITLE_COLORED,
     message = table.concat({
-        "Updated to version 5.",
-        "",
-        "- Icons are now available to everyone. There are just " .. WhatsNewPublicIconCount() .. " for now.",
-        "- You can change your icon's size and height.",
-        "- LibGroupBroadcast is only needed for you and your group to see each other's icons.",
-        "- Show now includes Small Group Frames and Large Group Frames.",
-        "- If you can't see your group members' icons, first make sure you have LibGroupBroadcast. If you do, try quitting and restarting your game.",
-        "- If your own icon isn't showing, try quitting and restarting your game as well.",
-        "",
-        "Any bugs, message me:",
-        "Xbox: user562",
-        "Discord: user562. (period included)",
     }, "\n"),
 }
 
@@ -4635,6 +4694,9 @@ local function OnAddonLoaded(event, addonName)
                 function() PvPUA:ApplyListVisibility() end)
         end
     end
+
+    EVENT_MANAGER:RegisterForEvent(PvPUA.name .. "_ListCombat", EVENT_PLAYER_COMBAT_STATE,
+        function() PvPUA:RefreshCombatHiddenReason() end)
 
     if not pvpIsCombatRegistered then
 

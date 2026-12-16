@@ -3,19 +3,14 @@
 -- Each primary line has its own LUIE string; lookups are built from GetString for localization.
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
 
 local displayArachnidInvasionRepelledText = GetString(LUIE_STRING_CA_DISPLAY_ARACHNID_INVASION_REPELLED)
 local displayScavengingMawPrefixText = GetString(LUIE_STRING_CA_DISPLAY_SCAVENGING_MAW_PREFIX)
-
-local function BuildPrimaryTextLookup(stringIds)
-    local lookup = {}
-    for i = 1, #stringIds do
-        lookup[GetString(stringIds[i])] = true
-    end
-    return lookup
-end
 
 local DARING_RACE_STRING_IDS =
 {
@@ -115,18 +110,32 @@ local MISC_STRING_IDS =
     LUIE_STRING_CA_DISPLAY_NM_SHORT_TERM_BUFFS,
 }
 
-local daringRaceLookup = BuildPrimaryTextLookup(DARING_RACE_STRING_IDS)
-local boulderDashLookup = BuildPrimaryTextLookup(BOULDER_DASH_STRING_IDS)
-local arachnidLookup = BuildPrimaryTextLookup(ARACHNID_STRING_IDS)
-local guidingLightLookup = BuildPrimaryTextLookup(GUIDING_LIGHT_STRING_IDS)
-local rewardsLookup = BuildPrimaryTextLookup(REWARDS_EARNED_STRING_IDS)
-local scavengingMawLookup = BuildPrimaryTextLookup(SCAVENGING_MAW_STRING_IDS)
-local zoneHuntLookup = BuildPrimaryTextLookup(ZONE_HUNT_STRING_IDS)
-local essenceLookup = BuildPrimaryTextLookup(ESSENCE_STRING_IDS)
-local miscLookup = BuildPrimaryTextLookup(MISC_STRING_IDS)
+local daringRaceLookup
+local boulderDashLookup
+local arachnidLookup
+local guidingLightLookup
+local rewardsLookup
+local scavengingMawLookup
+local zoneHuntLookup
+local essenceLookup
+local miscLookup
+local primaryTextLookupsBuilt = false
 
-local arachnidRepelledSecondary = displayArachnidInvasionRepelledText
-local scavengingMawPrefix = displayScavengingMawPrefixText
+local function CreatePrimaryTextLookups()
+    if primaryTextLookupsBuilt then
+        return
+    end
+    primaryTextLookupsBuilt = true
+    daringRaceLookup = ChatAnnouncements.CreatePrimaryTextLookup(DARING_RACE_STRING_IDS)
+    boulderDashLookup = ChatAnnouncements.CreatePrimaryTextLookup(BOULDER_DASH_STRING_IDS)
+    arachnidLookup = ChatAnnouncements.CreatePrimaryTextLookup(ARACHNID_STRING_IDS)
+    guidingLightLookup = ChatAnnouncements.CreatePrimaryTextLookup(GUIDING_LIGHT_STRING_IDS)
+    rewardsLookup = ChatAnnouncements.CreatePrimaryTextLookup(REWARDS_EARNED_STRING_IDS)
+    scavengingMawLookup = ChatAnnouncements.CreatePrimaryTextLookup(SCAVENGING_MAW_STRING_IDS)
+    zoneHuntLookup = ChatAnnouncements.CreatePrimaryTextLookup(ZONE_HUNT_STRING_IDS)
+    essenceLookup = ChatAnnouncements.CreatePrimaryTextLookup(ESSENCE_STRING_IDS)
+    miscLookup = ChatAnnouncements.CreatePrimaryTextLookup(MISC_STRING_IDS)
+end
 
 --- @param primaryText string|nil
 --- @param secondaryText string|nil
@@ -137,13 +146,15 @@ function ChatAnnouncements.ResolveNightMarketDisplayAnnouncement(primaryText, se
         return nil
     end
 
+    CreatePrimaryTextLookups()
+
     if primaryText and daringRaceLookup[primaryText] then
         return display.ZoneNightMarket
     end
     if primaryText and boulderDashLookup[primaryText] then
         return display.ZoneNightMarketBoulderDash
     end
-    if (primaryText and arachnidLookup[primaryText]) or secondaryText == arachnidRepelledSecondary then
+    if (primaryText and arachnidLookup[primaryText]) or secondaryText == displayArachnidInvasionRepelledText then
         return display.ZoneNightMarketArachnid
     end
     if primaryText and guidingLightLookup[primaryText] then
@@ -156,7 +167,7 @@ function ChatAnnouncements.ResolveNightMarketDisplayAnnouncement(primaryText, se
         if scavengingMawLookup[primaryText] then
             return display.ZoneNightMarketScavengingMaw
         end
-        if zo_strfind(primaryText, scavengingMawPrefix, 1, true) ~= nil then
+        if zo_strfind(primaryText, displayScavengingMawPrefixText, 1, true) ~= nil then
             return display.ZoneNightMarketScavengingMaw
         end
         if zoneHuntLookup[primaryText] then

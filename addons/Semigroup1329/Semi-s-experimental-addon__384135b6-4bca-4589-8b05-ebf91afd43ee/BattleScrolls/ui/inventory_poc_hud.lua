@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-field, inject-field -- Native HUD controls and scene methods
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 ---@class InventoryPocHUD
 local hud = {}

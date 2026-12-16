@@ -6,6 +6,10 @@
 -- knows members whose join is in the roster history LibHistoire has saved. A milestone only
 -- counts on the day it happens or up to GRACE_DAYS later, so turning this on doesn't bring up
 -- every old anniversary at once. Each one is offered once.
+--
+-- 2026.12.10.04 (Albert): a member stays on the waiting list until your own line naming them
+-- shows up in that guild's chat. Filling the chat box takes nobody off (Esc keeps them), and the
+-- game is asked to save right away, so a crash afterwards can't bring the name back.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -47,18 +51,26 @@ function Milestones:Initialize(sv)
     self.lastChat = 0
     self.toldNow = {}       -- 2026.12.09.08: members already named in a notice since this login
     self.pending = {}       -- members waiting to go in the next notice line
+    self.filled = {}        -- 2026.12.10.04: put in the chat box by itself this login (not again)
     self:Prune()
     if not sv.enabled then return end
+    self:UpdateListener()
     EVENT_MANAGER:RegisterForUpdate("FurysGuildToolset_Milestones", CHECK_MS, function() self:Check() end)
-    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Milestones", EVENT_GUILD_MEMBER_PLAYER_STATUS_CHANGED, function(_, guildId, name, _, newStatus)
-        if newStatus == PLAYER_STATUS_OFFLINE then return end
+    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Milestones", EVENT_GUILD_MEMBER_PLAYER_STATUS_CHANGED, function(_, guildId, name, oldStatus, newStatus)
         -- 2026.12.08.01: only for a member whose congratulations are waiting. Status changes come in
         -- all day in a big guild, and each one used to start a 5 second timer of its own.
         local waiting = false
         for _, entry in pairs(self.sv.waiting) do
             if entry.guildId == guildId and entry.name == name then waiting = true break end
         end
-        if waiting then zo_callLater(function() self:Offer(guildId, name) end, 5000) end
+        if not waiting then return end
+        -- 2026.12.11.13 (Albert): the Members tab button and the Command Center tile show who on
+        -- the list is online, so they are drawn again when one of them logs in or out.
+        if (oldStatus == PLAYER_STATUS_OFFLINE) ~= (newStatus == PLAYER_STATUS_OFFLINE) then
+            if self.onChanged then self.onChanged() end
+            GT.Report:RefreshIfShown()
+        end
+        if newStatus ~= PLAYER_STATUS_OFFLINE then zo_callLater(function() self:Offer(guildId, name) end, 5000) end
     end)
 end
 
@@ -66,6 +78,48 @@ function Milestones:OnPlayerActivated()
     if not self.sv.enabled then return end
     -- The roster and the Members tab's join dates are ready by then.
     zo_callLater(function() self:Check() end, 15000)
+end
+
+-- 2026.12.10.04: your own guild chat line confirms a congratulation. The listener only runs
+-- while someone is waiting.
+local CHAT_EVENT = "FurysGuildToolset_MilestonesChat"
+
+function Milestones:UpdateListener()
+    local any = self.sv.enabled and next(self.sv.waiting) ~= nil
+    if any == (self.listening or false) then return end
+    self.listening = any
+    if any then
+        EVENT_MANAGER:RegisterForEvent(CHAT_EVENT, EVENT_CHAT_MESSAGE_CHANNEL, function(_, channelType, _, text, _, fromDisplayName)
+            if fromDisplayName ~= GetDisplayName() then return end
+            self:OnOwnLine(channelType, text)
+        end)
+    else
+        EVENT_MANAGER:UnregisterForEvent(CHAT_EVENT, EVENT_CHAT_MESSAGE_CHANNEL)
+    end
+end
+
+-- Marks done every waiting member of that guild whose @name is in your line.
+function Milestones:OnOwnLine(channelType, text)
+    local guildId
+    for i, channel in ipairs(GUILD_CHANNELS) do
+        if channel == channelType then guildId = GetGuildId(i) break end
+    end
+    if not guildId then return end
+    local lower = zo_strlower(text or "")
+    local now, changed = GetTimeStamp(), false
+    for key, entry in pairs(self.sv.waiting) do
+        if entry.guildId == guildId and lower:find(zo_strlower(entry.name), 1, true) then
+            self.sv.waiting[key] = nil
+            self.sv.done[key] = now
+            changed = true
+        end
+    end
+    if not changed then return end
+    -- Written to disk now instead of at the next reload or logout.
+    GetAddOnManager():RequestAddOnSavedVariablesPrioritySave("FurysGuildToolset")
+    self:UpdateListener()
+    if self.onChanged then self.onChanged() end
+    GT.Report:RefreshIfShown()
 end
 
 function Milestones:Prune()
@@ -155,6 +209,7 @@ function Milestones:Check()
             end
         end
     end
+    self:UpdateListener()
     self:OfferAll()
     GT.Report:RefreshIfShown()
 end
@@ -201,7 +256,7 @@ function Milestones:FlushNotice()
     Ding(self)
     if #list == 1 then
         local w = list[1]
-        U.Print("%s has been in %s for %s. %s", w.name, U.GuildName(w.guildId), TimeText(w.days), Link("Say congrats", w.guildId, w.name, w.days))
+        U.Tell("anniv", "imp", "%s has been in %s for %s. %s", w.name, U.GuildName(w.guildId), TimeText(w.days), Link("Say congrats", w.guildId, w.name, w.days))
         return
     end
     local links = {}
@@ -210,7 +265,7 @@ function Milestones:FlushNotice()
         links[i] = Link(string.format("%s, %s in %s", w.name, TimeText(w.days), U.GuildName(w.guildId)), w.guildId, w.name, w.days)
     end
     local more = #list > MAX_LINKS and string.format(" and %d more on the Guild Toolset Members tab (Anniversaries)", #list - MAX_LINKS) or ""
-    U.Print("%d anniversaries waiting, click to say congrats: %s%s", #list, table.concat(links, " "), more)
+    U.Tell("anniv", "imp", "%d anniversaries waiting, click to say congrats: %s%s", #list, table.concat(links, " "), more)
 end
 
 -- Offers this member's waiting milestone (the biggest, when several are waiting): in the chat
@@ -230,8 +285,11 @@ function Milestones:Offer(guildId, name)
     -- offline (Only while they're online turned off) logs in.
     local key = Key(guildId, name, w.days)
     local told = self.toldNow[key]
-    if self.sv.autoChat and not CHAT_SYSTEM:IsTextEntryOpen() and now - self.lastChat >= CHAT_GAP_S then
+    -- 2026.12.10.04: put in the chat box by itself once per login. If you pressed Esc, they
+    -- stay on the list and the Members tab; it doesn't come back every 10 minutes.
+    if self.sv.autoChat and not self.filled[key] and online and not CHAT_SYSTEM:IsTextEntryOpen() and now - self.lastChat >= CHAT_GAP_S then
         Ding(self)
+        self.toldNow[key] = "online"
         self:Say(w)
     elseif told ~= "online" and not (told == "offline" and not online) then
         w.key = key
@@ -244,21 +302,16 @@ function Milestones:Offer(guildId, name)
     end
 end
 
--- Puts the congratulation in the guild's chat box. Every other milestone of theirs that was
--- waiting is marked done too, so one member gets one message.
+-- Puts the congratulation in the guild's chat box. 2026.12.10.04: nothing comes off the list
+-- here; OnOwnLine does that when your line shows up in guild chat (every milestone of theirs
+-- that was waiting, so one member gets one message).
 function Milestones:Say(w)
     local channel = GuildChannel(w.guildId)
     if not channel then return end
-    for key, entry in pairs(self.sv.waiting) do
-        if entry.guildId == w.guildId and entry.name == w.name then
-            self.sv.waiting[key] = nil
-            self.sv.done[key] = GetTimeStamp()
-        end
-    end
+    self.filled[Key(w.guildId, w.name, w.days)] = true
     self.lastChat = GetTimeStamp()
-    StartChatInput(self:Fill(w), channel)
-    U.Print("Congratulations for %s (%s in %s) are in the guild chat box. Press Enter to post them.", w.name, TimeText(w.days), U.GuildName(w.guildId))
-    GT.Report:RefreshIfShown()
+    GT.Theme.ChatThenGame(self:Fill(w), channel)   -- 2026.12.12.03: cursor away once sent or dropped
+    U.Print("Congratulations for %s (%s in %s) are in the guild chat box. Press Enter to post them. They stay on the anniversaries list until your line shows in guild chat.", w.name, TimeText(w.days), U.GuildName(w.guildId))
 end
 
 -- From the [Say congrats] link (Recruit:OnLink passes it here).
@@ -278,13 +331,16 @@ function Milestones:Dismiss(w)
             self.sv.done[key] = GetTimeStamp()
         end
     end
+    self:UpdateListener()
+    if self.onChanged then self.onChanged() end
     GT.Report:RefreshIfShown()
 end
 
--- Keybind and /gt congrats: the oldest waiting congratulation goes in the chat box.
+-- Keybind and /gt congrats: the oldest waiting congratulation of someone online goes in the
+-- chat box (2026.12.10.04: offline members are left alone).
 function Milestones:SayNext()
     if not self.sv.enabled then
-        U.Print("Member anniversaries are turned off. Turn them on in /gtsettings under Member anniversaries.")
+        U.Print("Member anniversaries are turned off. Turn them on in /fgtsettings under Member anniversaries.")
         return
     end
     local list = self:WaitingList()
@@ -292,38 +348,79 @@ function Milestones:SayNext()
         U.Print("No anniversary congratulations are waiting.")
         return
     end
-    self:Say(list[1])
+    for _, w in ipairs(list) do
+        if IsOnline(w.guildId, w.name) then
+            self:Say(w)
+            return
+        end
+    end
+    U.Print("No one with an anniversary is online right now (%d waiting, offline).", #list)
 end
 
 function Milestones.KeyCongrats() Milestones:SayNext() end
+
+-- 2026.12.11.13: whether a waiting member (an entry of WaitingList) is online now.
+function Milestones:IsOnline(w) return IsOnline(w.guildId, w.name) end
+
+-- 2026.12.11.13: how many members on the waiting list are online now.
+function Milestones:OnlineCount(list)
+    local n = 0
+    for _, w in ipairs(list or self:WaitingList()) do
+        if IsOnline(w.guildId, w.name) then n = n + 1 end
+    end
+    return n
+end
 
 -- The Members tab's footer button: a menu of the waiting congratulations.
 function Milestones:FooterButton()
     if not self.sv.enabled then return nil end
     local list = self:WaitingList()
     if #list == 0 then return nil end
-    return { label = string.format("Anniversaries (%d)", #list), main = true,
-        tip = "Members who reached a milestone in the guild. Click to pick one: the congratulation goes in that guild's chat box for you to press Enter. Members online now are at the top, marked Online.",
-        fn = function(button)
-            ClearMenu()
-            -- 2026.12.09.09 (Albert): online members first, in green with "Online:" in front
-            -- (never color alone); offline ones after them, dimmed.
-            local online, offline = {}, {}
-            for _, w in ipairs(self:WaitingList()) do
-                local list = IsOnline(w.guildId, w.name) and online or offline
-                list[#list + 1] = w
+    -- 2026.12.11.13 (Albert): with someone on the list online, the label says how many and the
+    -- button glows softly (Report window, action.glow) to draw the eye. Words too, not just light.
+    local online = self:OnlineCount(list)
+    local label = online > 0 and string.format("Anniversaries (%d, %d online)", #list, online)
+        or string.format("Anniversaries (%d)", #list)
+    return { label = label, main = true, glow = online > 0,
+        tip = "Members who reached a milestone in the guild. Click to pick one: the congratulation goes in that guild's chat box for you to press Enter. Members online now are at the top, marked Online. A name stays here until your line shows in guild chat.",
+        fn = function(button) self:ShowMenu(button) end }
+end
+
+-- 2026.12.10.04 (Albert): the Command Center tile opens the Members tab with this list showing.
+function Milestones:ShowList()
+    GT.Report:Show("members")
+    zo_callLater(function()
+        for _, button in ipairs(GT.Report.footerButtons or {}) do
+            -- 2026.12.11.10: a button has no GetText of its own (UI error on the tile's Open list);
+            -- its text is on its label.
+            local label = button:GetLabelControl()
+            if not button:IsHidden() and label and (label:GetText() or ""):find("^Anniversaries") then
+                self:ShowMenu(button)
+                return
             end
-            for _, w in ipairs(online) do
-                AddCustomMenuItem(string.format("|c7CE08AOnline: %s: %s in %s|r", w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
-            end
-            for _, w in ipairs(offline) do
-                AddCustomMenuItem(string.format("|c8A86B0%s: %s in %s (offline)|r", w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
-            end
-            AddCustomMenuItem("Dismiss all", function()
-                for _, w in ipairs(self:WaitingList()) do self:Dismiss(w) end
-            end)
-            ShowMenu(button)
-        end }
+        end
+    end, 100)
+end
+
+function Milestones:ShowMenu(button)
+    ClearMenu()
+    -- 2026.12.09.09 (Albert): online members first, in green with "Online:" in front
+    -- (never color alone); offline ones after them, dimmed.
+    local online, offline = {}, {}
+    for _, w in ipairs(self:WaitingList()) do
+        local list = IsOnline(w.guildId, w.name) and online or offline
+        list[#list + 1] = w
+    end
+    for _, w in ipairs(online) do
+        AddCustomMenuItem(string.format("|c7CE08AOnline: %s: %s in %s|r", w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
+    end
+    for _, w in ipairs(offline) do
+        AddCustomMenuItem(string.format("|c8A86B0%s: %s in %s (offline)|r", w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
+    end
+    AddCustomMenuItem("Dismiss all", function()
+        for _, w in ipairs(self:WaitingList()) do self:Dismiss(w) end
+    end)
+    ShowMenu(button)
 end
 
 -- Settings ---------------------------------------------------------------------

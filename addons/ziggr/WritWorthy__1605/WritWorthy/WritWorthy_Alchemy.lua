@@ -389,7 +389,11 @@ function Parser:ParseItemLink(item_link)
   Log:StartNewEvent("ParseItemLink: %s %s", self.class, item_link)
   local fields = Util.ToWritFields(item_link)
   local solvent_id = fields.writ1
-  self.is_poison = solvent_id == 239 -- Lorkhan's Tears
+  -- writ1 239 is the poison solvent (Alkahest); anything else is a potion.
+  self.is_poison = solvent_id == 239
+  self.effect_id_1 = fields.writ2
+  self.effect_id_2 = fields.writ3
+  self.effect_id_3 = fields.writ4
   local log_t = {}
   log_t.solvent_id = solvent_id
   log_t.is_poison = self.is_poison
@@ -411,30 +415,48 @@ function Parser:ParseItemLink(item_link)
   log_t.effects = Log:Flatten("", log_t.effects)
   Log:Add(log_t)
   self.r3list = Alchemy.ToReagentThreeList(self.effects[1], self.effects[2], self.effects[3])
+  -- Update 21/4.3.0/100026/Wrathbone reduced required potion/poison counts
+  -- from 20 to 16.
+  self.needed_count = 16
+  if GetAPIVersion() < 100026 then
+    self.needed_count = 20
+  end
+  self.result_per_craft = 4
+  if self.is_poison then
+    self.result_per_craft = 16
+  end
+  -- Potions and poisons: only counted from the backpack when the user opts in.
+  self.result_is_consumable = true
+  self:SetOwnedCount(0)
   return self
 end
 
-function Parser:GetRequiredCraftCt()
-  -- Update 21/4.3.0/100026/Wrathbone 2019-01 reduced
-  -- required potion/poison counts.
-  --
-  -- 20x potions or poisons before 4.3.0
-  -- 16x potions or poisons after.
-  local api_version = GetAPIVersion()
-  local result_ct = 20
-  if 100026 <= api_version then
-    result_ct = 16
-  end
-
-  local result_per_craft = 4
+function Parser:DoesResultItemMatch(item_link)
+  local required_item_type = ITEMTYPE_POTION
   if self.is_poison then
-    result_per_craft = 16
+    required_item_type = ITEMTYPE_POISON
   end
-  return math.ceil(result_ct / result_per_craft)
+  if GetItemLinkItemType(item_link) ~= required_item_type then
+    return false
+  end
+  if GetItemLinkRequiredChampionPoints(item_link) ~= 150 then
+    return false
+  end
+  return WritWorthy.ResultOwned.DoPotionEffectsMatch(item_link, self.effect_id_1, self.effect_id_2, self.effect_id_3)
 end
 
-function Parser:ToMatList()
-  -- d("self.r3list ct:"..tostring(#self.r3list))
+function Parser:SetOwnedCount(owned_count)
+  self.owned_count = owned_count
+  self.still_needed_count = zo_max(self.needed_count - owned_count, 0)
+  self.times_to_craft = zo_ceil(self.still_needed_count / self.result_per_craft)
+  self.craft_mat_list = nil
+end
+
+function Parser:GetRequiredCraftCt()
+  return math.ceil(self.needed_count / self.result_per_craft)
+end
+
+function Parser:BuildMatList(mat_ct)
   if self.mat_list_fail_reason then
     return nil
   end
@@ -443,7 +465,6 @@ function Parser:ToMatList()
   local MatRow = WritWorthy.MatRow
   local min_gold = 9999999999
   local min_r3 = nil
-  local mat_ct = self:GetRequiredCraftCt()
   for _, r3 in pairs(self.r3list) do
     r3[1].mat = MatRow:FromName(r3[1].name, mat_ct)
     r3[2].mat = MatRow:FromName(r3[2].name, mat_ct)
@@ -472,21 +493,33 @@ function Parser:ToMatList()
     local effect_name_2 = self.effects[2] and self.effects[2].name or "?"
     local effect_name_3 = self.effects[3] and self.effects[3].name or "?"
     self.mat_list_fail_reason = "No reagent combo for:" .. effect_name_1 .. " + " .. effect_name_2 .. " + " .. effect_name_3
-    -- return Fail(self.mat_list_fail_reason)
     return nil
   end
-  -- Return materials for one batch of potion or poison.
-  self.mat_list = {}
+  local mat_list = {}
   if self.is_poison then
-    table.insert(self.mat_list, MatRow:FromName("Alkahest", mat_ct))
+    table.insert(mat_list, MatRow:FromName("Alkahest", mat_ct))
   else
-    table.insert(self.mat_list, MatRow:FromName("Lorkhan's Tears", mat_ct))
+    table.insert(mat_list, MatRow:FromName("Lorkhan's Tears", mat_ct))
   end
-  table.insert(self.mat_list, min_r3[1].mat)
-  table.insert(self.mat_list, min_r3[2].mat)
-  table.insert(self.mat_list, min_r3[3].mat)
+  table.insert(mat_list, min_r3[1].mat)
+  table.insert(mat_list, min_r3[2].mat)
+  table.insert(mat_list, min_r3[3].mat)
+  return mat_list
+end
 
+function Parser:ToMatList()
+  self.mat_list = self:BuildMatList(self:GetRequiredCraftCt())
   return self.mat_list
+end
+
+function Parser:ToCraftMatList()
+  if self.times_to_craft < 1 then
+    return {}
+  end
+  if not self.craft_mat_list then
+    self.craft_mat_list = self:BuildMatList(self.times_to_craft)
+  end
+  return self.craft_mat_list
 end
 
 function Parser:ToKnowList()
@@ -504,7 +537,10 @@ local function GetItemIDFromLink(itemLink)
 end
 
 function Parser:ToDolRequest(unique_id)
-  local mat_list = self:ToMatList()
+  if self.times_to_craft < 1 then
+    return nil
+  end
+  local mat_list = self:ToCraftMatList()
   if not (mat_list and mat_list[1] and mat_list[2] and mat_list[3] and mat_list[4]) then
     return nil
   end

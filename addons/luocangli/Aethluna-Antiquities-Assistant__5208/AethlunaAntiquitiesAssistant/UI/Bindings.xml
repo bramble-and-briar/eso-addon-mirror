@@ -1,0 +1,41 @@
+<Bindings>
+
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+
+        <!--
+            Category 的 name 用 SI_ 常量实现多语言：
+            在 Lua 里 ZO_CreateStringId("SI_BINDING_CATEGORY_AAA", ...) 定义，
+            游戏会按当前客户端语言显示对应文本。
+
+            绑定表达式只调用一个全局函数，不写多级字段访问：
+            链路上任何一处为 nil 都会抛 "attempt to index a nil value"，
+            且报错指向 :1 无法定位。
+        -->
+        <Category name="SI_BINDING_CATEGORY_AAA">
+
+            <!--
+                <Down> 表达式的第一条语句必须是函数调用。
+                Core/Bindings.lua 里的 AethlunaAntiquitiesAssistant_Keybind
+                会先校验当前修饰键与绑定记录是否一致，一致才执行后面的函数。
+
+                ⚠ 这是必要的：Bindings.xml 的 <Down> 只登记"按下哪个键"，
+                  不登记修饰键，所以绑定到「小键盘 +」后，
+                  Ctrl + 小键盘 + 也会误触发。
+            -->
+            <Action name="AAA_USE_EYE">
+                <Down>AethlunaAntiquitiesAssistant_Keybind("AAA_USE_EYE", AethlunaAntiquitiesAssistant_UseEye)</Down>
+            </Action>
+
+            <Action name="AAA_TOGGLE_MAP">
+                <Down>AethlunaAntiquitiesAssistant_Keybind("AAA_TOGGLE_MAP", AethlunaAntiquitiesAssistant_ToggleMap)</Down>
+            </Action>
+
+            <Action name="AAA_OPEN_LEADS">
+                <Down>AethlunaAntiquitiesAssistant_Keybind("AAA_OPEN_LEADS", AethlunaAntiquitiesAssistant_OpenLeads)</Down>
+            </Action>
+
+        </Category>
+
+    </Layer>
+
+</Bindings>

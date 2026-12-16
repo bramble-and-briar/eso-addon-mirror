@@ -1,0 +1,94 @@
+<GuiXml>
+    <Controls>
+        <!--
+            Threat Meter guide (0.6.0): Settings, Threat Meter, "What is this?".
+
+            One panel with the six threat levels side by side, least threat on
+            the left, each drawn the way the real meter draws it (same art,
+            same 80 px tile, red triangles stacked upward from a shared
+            baseline) with a caption underneath. Lua fills in the captions
+            from the player's own threshold sliders and shows or hides the
+            panel; nothing here animates.
+
+            TEXTURES: the four files used are the Threat Meter's own and have
+            shipped since 0.2.x, so they are on every client's disk at start
+            and need no TextureGuard fallback (see the workspace notes on
+            texture files added while the client is running).
+
+            POSITION: against the right edge, vertically centred. The settings
+            list and its tooltip fill the left half of the screen while the
+            button is being pressed; the right half is bare game world.
+
+            FONTS: named gamepad fonts only, all three on the ladders in
+            UI/Fonts.lua.
+
+            (XML comments cannot contain a double hyphen.)
+        -->
+        <Control name="UP_ThreatGuideColumn" virtual="true">
+            <Dimensions x="150" y="400"/>
+            <Controls>
+                <!-- Tile1 is the bottom tile; its bottom edge is the shared
+                     baseline, 240 px below the column's top. -->
+                <Texture name="$(parent)Tile1" textureFile="UnderPressure/UI/Textures/green_square.dds">
+                    <Dimensions x="80" y="80"/>
+                    <Anchor point="BOTTOM" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="240"/>
+                </Texture>
+                <Texture name="$(parent)Tile2" textureFile="UnderPressure/UI/Textures/red_one.dds" hidden="true">
+                    <Dimensions x="80" y="80"/>
+                    <Anchor point="BOTTOM" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="160"/>
+                </Texture>
+                <Texture name="$(parent)Tile3" textureFile="UnderPressure/UI/Textures/red_one.dds" hidden="true">
+                    <Dimensions x="80" y="80"/>
+                    <Anchor point="BOTTOM" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="80"/>
+                </Texture>
+                <Label name="$(parent)Caption" font="ZoFontGamepad22" color="FFFFFFFF" horizontalAlignment="CENTER" verticalAlignment="TOP">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="5" offsetY="254"/>
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-5" offsetY="254"/>
+                </Label>
+            </Controls>
+        </Control>
+
+        <TopLevelControl name="UP_ThreatGuideRoot" mouseEnabled="false" movable="false" hidden="true">
+            <Dimensions x="948" y="580"/>
+            <Anchor point="RIGHT" relativeTo="GuiRoot" relativePoint="RIGHT" offsetX="-40" offsetY="0"/>
+            <Controls>
+                <Backdrop name="$(parent)BG" centerColor="000000D8" edgeColor="555555FF">
+                    <AnchorFill/>
+                    <Edge edgeSize="2"/>
+                </Backdrop>
+                <Label name="$(parent)Title" font="ZoFontGamepadBold34" color="FFFFFFFF" horizontalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="24" offsetY="16"/>
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-24" offsetY="16"/>
+                </Label>
+                <Label name="$(parent)Subtitle" font="ZoFontGamepad25" color="CCCCCCFF" horizontalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="2"/>
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)Title" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="2"/>
+                </Label>
+
+                <Control name="$(parent)Col1" inherits="UP_ThreatGuideColumn">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="24" offsetY="110"/>
+                </Control>
+                <Control name="$(parent)Col2" inherits="UP_ThreatGuideColumn">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="174" offsetY="110"/>
+                </Control>
+                <Control name="$(parent)Col3" inherits="UP_ThreatGuideColumn">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="324" offsetY="110"/>
+                </Control>
+                <Control name="$(parent)Col4" inherits="UP_ThreatGuideColumn">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="474" offsetY="110"/>
+                </Control>
+                <Control name="$(parent)Col5" inherits="UP_ThreatGuideColumn">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="624" offsetY="110"/>
+                </Control>
+                <Control name="$(parent)Col6" inherits="UP_ThreatGuideColumn">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="774" offsetY="110"/>
+                </Control>
+
+                <Label name="$(parent)Footer" font="ZoFontGamepad22" color="CCCCCCFF" horizontalAlignment="CENTER">
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetX="24" offsetY="-16"/>
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-24" offsetY="-16"/>
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

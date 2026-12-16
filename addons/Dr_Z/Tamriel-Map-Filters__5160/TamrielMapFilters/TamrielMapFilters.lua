@@ -4,7 +4,7 @@
 local ADDON_NAME			= "TamrielMapFilters"
 local ADDON_AUTHOR			= "|c4DA6FF@Dr_Z|r"
 local ADDON_DISPLAY_NAME		= "|c4DA6FFTamriel Map Filters|r"
-local ADDON_VERSION			= "1.0.1"
+local ADDON_VERSION			= "1.0.2"
 local SAVED_VARIABLES_NAME		= "TAMRIEL_MAP_FILTER_VARS"
 local AURBIS_MAX_ZOOM			= 3.3
 local TAMRIEL_MAP_ID			= 27
@@ -1598,25 +1598,64 @@ end
 local function InstallPinRefreshHooks()
 	-- Lets try and play nice with Votan's Minimap and LibAsync if they're installed
 	if VOTANS_MINIMAP and VOTANS_MINIMAP.account.enableTweaks then
-		local watchedTasks = {}
-		-- Watch Votan's pin refresh tasks so TMF can update afterward.
+		state.votanRefresh = {
+			pending = {},
+			generations = {},
+			tasks = {},
+			cancelled = false,
+		}
+		local refresh = state.votanRefresh
+		-- Lets wait for Votan's minimap to start updating its map pins.
+		local function BeginRefresh(name)
+			if not next(refresh.pending) then
+				refresh.cancelled = false
+			end
+			refresh.generations[name] = (refresh.generations[name] or 0) + 1
+			refresh.pending[name] = true
+		end
+		ZO_PreHook("ZO_WorldMap_RefreshAllPOIs", function()
+			BeginRefresh("VOTAN_RefreshAllPOIs")
+		end)
+		ZO_PreHook("ZO_WorldMap_RefreshWayshrines", function()
+			BeginRefresh("VOTAN_RefreshWayshrines")
+		end)
+		-- Capture Votan's tasks when they begin rebuilding their pin groups.
 		ZO_PostHook(state.pinManager, "RemovePins", function(_, group)
-			if state.readingRealmMaps or (group ~= "poi" and group ~= "fastTravelWayshrine") then
+			if group ~= "poi" and group ~= "fastTravelWayshrine" then
 				return
 			end
 			local task = LibAsync:GetCurrent()
-			if not task or watchedTasks[task]
-				or (task.name ~= "VOTAN_RefreshAllPOIs" and task.name ~= "VOTAN_RefreshWayshrines") then
+			if not task or not refresh.pending[task.name] then
 				return
 			end
-			watchedTasks[task] = true
+			local record = refresh.tasks[task]
+			if record then
+				record.cancelled = false
+				return
+			end
+			record = {cancelled = false}
+			refresh.tasks[task] = record
+			ZO_PostHook(task, "Cancel", function()
+				record.cancelled = true
+			end)
 			local previousFinally = task.finally
-			-- Restore TMF pins after Votan's refresh task finishes.
 			task:Finally(function(completedTask)
+				local name = completedTask.name
+				local generation = refresh.generations[name]
 				if previousFinally then
 					previousFinally(completedTask)
 				end
-				-- Use the map currently displayed
+				-- Lets make sure Votan finishes a restart before TMF does its thing.
+				if generation ~= refresh.generations[name] or #completedTask.callstack > 0 then
+					return
+				end
+				refresh.pending[name] = nil
+				if record.cancelled then
+					refresh.cancelled = true
+				end
+				if next(refresh.pending) or refresh.cancelled then
+					return
+				end
 				if IsFullMapShowing() and not state.readingRealmMaps then
 					RefreshVotanArenaPins()
 					AddSupplementalPins()
@@ -1625,7 +1664,7 @@ local function InstallPinRefreshHooks()
 		end)
 	else
 		ZO_PostHook("ZO_WorldMap_RefreshWayshrines", AddSupplementalPins)
-		-- Restore TMF travel, house, and dungeon pins after a POI refresh.
+		-- Restore TMF travel, house, and dungeon pins after a POI and Wayshrine refresh.
 		ZO_PostHook("ZO_WorldMap_RefreshAllPOIs", function()
 			AddAurbisTravelPins()
 			AddCustomHousePins()
@@ -2156,6 +2195,10 @@ end
 RefreshPins = function()
 	ZO_WorldMap_RefreshWayshrines()
 	ZO_WorldMap_RefreshAllPOIs()
+	-- Votan's completion hooks apply TMF pins after both tasks finish.
+	if state.votanRefresh then
+		return
+	end
 	AddCustomHousePins()
 	RefreshPublicDungeonPins()
 end

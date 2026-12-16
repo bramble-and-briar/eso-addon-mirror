@@ -7,7 +7,7 @@
 -- a class instance. Renderers use these for common operations.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

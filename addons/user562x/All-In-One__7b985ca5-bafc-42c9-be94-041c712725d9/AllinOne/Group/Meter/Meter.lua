@@ -1,6 +1,7 @@
 local ME = AllinOne
 local MT = {}
 ME.Meter = MT
+MT.featureName = "DPS / HPS Meter"
 MT.share = {}
 local Shared = MT.share
 
@@ -203,7 +204,9 @@ function Shared.PlayerName()
 end
 
 local function ClassIcon(classId)
-    return ZO_GetGamepadClassIcon(classId or GetUnitClassId("player")) or ""
+    classId = classId or GetUnitClassId("player")
+    local r, g, b = ME:ClassColor(classId)
+    return ZO_GetGamepadClassIcon(classId) or "", r, g, b
 end
 
 local function FightSeconds()
@@ -241,7 +244,7 @@ end
 function Shared.RoleIcon(role, classId)
     if role and role ~= LFG_ROLE_INVALID then
         local icon = ZO_GetGamepadRoleIcon(role)
-        if icon and icon ~= "" then return icon end
+        if icon and icon ~= "" then return icon, 1, 1, 1 end
     end
     return ClassIcon(classId)
 end

@@ -1,0 +1,10 @@
+## Title: Fleshspawn Focus Beta
+## Description: Account restricted test for Fleshspawn alerts and tracking in Ossein Cage.
+## Author: Eigh1 Puppies
+## Version: 2.3.1
+## AddOnVersion: 20301
+## APIVersion: 101051 101052
+## SavedVariables: FleshspawnFocusSaved
+
+FleshspawnFocus.lua
+Bindings.xml

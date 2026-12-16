@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-field, inject-field -- Native gamepad controls and entry data expose additional runtime methods and fields
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 ---The Pack tab of the "Your pack" screen: every pack slot under what it is
 ---waiting for, the most blocked first. A bar under the header shows how the

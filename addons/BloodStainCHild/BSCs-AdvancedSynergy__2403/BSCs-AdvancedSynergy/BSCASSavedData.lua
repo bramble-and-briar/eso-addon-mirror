@@ -249,14 +249,6 @@ end
 -- =====================================================================
 -- Öffentliche API
 -- =====================================================================
--- Umschalten Char <-> Account inkl. Kopieren der aktuellen Werte
-local function copyKeys(src, dst, keys)
-    for _, k in ipairs(keys) do
-        if not isAlwaysCharKey(k) then
-            dst[k] = deepCopy(src[k])
-        end
-    end
-end
 
 -- Ruft nach einem Umschalten die passenden UI-Refreshes auf
 function BSCAS.ApplyModuleUI(module)
@@ -300,7 +292,7 @@ function BSCAS.SetUseAccount(module, value, opts)
 	BSCAS.ApplyModuleUI(module)
 end
 
--- Optionaler Helfer für Module (falls du ihn weiter nutzen willst)
+-- Optionaler Helfer für Module
 function BSCAS:GetSV(module)
     return storeForModule(module) or BSCAS.SV_Char
 end
@@ -314,23 +306,42 @@ local function makeOverlay()
     local overlay = {}
 
     local function index(_, k)
-        -- 1) Flags bleiben in SV_Char
-        if isUseAccountKey(k) then
-            return BSCAS.SV_Char[k]
-        end
-        -- 2) Always-char keys: IMMER aus SV_Char lesen
-        if isAlwaysCharKey(k) then
-            return BSCAS.SV_Char and BSCAS.SV_Char[k] or nil
-        end
-        -- 3) Modulrouting
-        local mod = KEY_TO_MODULE[k]
-        if mod then
-            local s = storeForModule(mod)
-            return s and s[k] or nil
-        end
-        -- 4) Fallback
-        return (BSCAS.SV_Char and BSCAS.SV_Char[k]) or (BSCAS.SV_acc.ACCOUNT_SETTINGS and BSCAS.SV_acc.ACCOUNT_SETTINGS[k])
-    end
+		if isUseAccountKey(k) then
+			return BSCAS.SV_Char[k]
+		end
+
+		if isAlwaysCharKey(k) then
+			if BSCAS.SV_Char then
+				return BSCAS.SV_Char[k]
+			end
+			return nil
+		end
+
+		local mod = KEY_TO_MODULE[k]
+		if mod then
+			local s = storeForModule(mod)
+			if s then
+				return s[k]
+			end
+			return nil
+		end
+
+		local value
+		if BSCAS.SV_Char then
+			value = BSCAS.SV_Char[k]
+		end
+
+		if value ~= nil then
+			return value
+		end
+
+		local account = BSCAS.SV_acc.ACCOUNT_SETTINGS
+		if account then
+			return account[k]
+		end
+
+		return nil
+	end
 
     local function newindex(_, k, v)
         -- 1) Flags in SV_Char
@@ -357,7 +368,6 @@ local function makeOverlay()
     end
 
     local function pairs_iter(_, last_key)
-        -- unverändert: deine bisherige Union-Logik ist ok,
         -- Werte werden beim Iterieren ohnehin über `index` geholt.
         local seen = {}
         local keys = {}
@@ -386,13 +396,13 @@ local function makeOverlay()
             return k, index(nil, k)
         end
     end
-
-    return setmetatable(overlay, {
-        __index    = index,
-        __newindex = newindex,
-        __pairs    = function(t) return pairs_iter, t, nil end,
-        __ipairs   = function() return function() return nil end end,
-    })
+	
+	return setmetatable(overlay, {
+		__index    = index,
+		__newindex = newindex,
+		__pairs    = pairs_iter,
+		__ipairs   = function() return function() return nil end end,
+	})
 end
 
 

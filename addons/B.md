@@ -95,6 +95,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [BGHelper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/NPViral/BGHelper__4527) | NPViral | PC / Mac | 3.0 |
 | [BGMeter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Federico/BGMeter__4697) | Federico | PC / Mac | 1.0.0 |
 | [Bigger Chat Window](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Crabby654/Bigger-Chat-Window__657) | Crabby654 | PC / Mac | 1.6.3 |
+| [Bigger Title List](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Bigger-Title-List__5205) | dragonskaterxx | PC / Mac | 1.03 |
 | [Bind & Invite](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheGreyWolf98/Bind-Invite__23c652bc-541e-443a-8f1f-e2f7c0bfef13) | TheGreyWolf98 | Console | — |
 | [Bind As Junk](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fluffiels/Bind-As-Junk__4608) | Fluffiels | PC / Mac | 1.03 |
 | [BindAll (Sticker Book Collector)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ownedbynico/BindAll-Sticker-Book-Collector__2825) | ownedbynico | PC / Mac | 1.5 |
@@ -105,6 +106,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [BiteTimers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/cosh/BiteTimers__1353) | cosh | PC / Mac | 6.0.5 |
 | [BiteTrack](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PersistentMemory/BiteTrack__2820) | PersistentMemory | PC / Mac | 1.1.1 |
 | [Blacklist Sync - Guild Blacklist Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ZaiZah/Blacklist-Sync---Guild-Blacklist-Manager__4175) | ZaiZah | PC / Mac | 1.3.0 |
+| [Blacklisted Collections](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/Blacklisted-Collections__5234) | DakJaniels | PC / Mac | 1.0.1 |
 | [Blackrose Escape Plan](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brossin13/Blackrose-Escape-Plan__6efaaa07-4ad5-48db-bda4-46d60c31b7cd) | brossin13 | Console | — |
 | [Blackrose Prison Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Blackrose-Prison-Helper__2181) | andy.s | PC / Mac | 1.0.6 |
 | [Blackrose Prison Helper (Patch)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Blackrose-Prison-Helper-Patch__4252) | sshogrin | PC / Mac | 1.0.7 |
@@ -163,7 +165,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [BSC-CompanionInfo Extension](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DoonerSeraph/BSC-CompanionInfo-Extension__3151) | DoonerSeraph | PC / Mac | 2.0.5 |
 | [BSCs-AdvancedAchievementsInfo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BloodStainCHild/BSCs-AdvancedAchievementsInfo__4277) | BloodStainCHild | PC / Mac | 2.0.9 |
 | [BSCs-AdvancedPotions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BloodStainCHild/BSCs-AdvancedPotions__3716) | BloodStainCHild | PC / Mac | 1.0.1 |
-| [BSCs-AdvancedSynergy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BloodStainCHild/BSCs-AdvancedSynergy__2403) | BloodStainCHild | PC / Mac | 2.3.8 |
+| [BSCs-AdvancedSynergy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BloodStainCHild/BSCs-AdvancedSynergy__2403) | BloodStainCHild | PC / Mac | 2.3.13 |
 | [BSCs-AdvancedSynergyZHPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FusRoDah/BSCs-AdvancedSynergyZHPatch__3902) | FusRoDah | PC / Mac | 2.1.1.b |
 | [BSCs-AlliancePointInfo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BloodStainCHild/BSCs-AlliancePointInfo__3133) | BloodStainCHild | PC / Mac | 2.3.35 |
 | [BSCs-AntiCombatInteract](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BloodStainCHild/BSCs-AntiCombatInteract__2404) | BloodStainCHild | PC / Mac | 1.2 |

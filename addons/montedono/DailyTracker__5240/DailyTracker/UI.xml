@@ -1,0 +1,265 @@
+<!-- Copyright (c) 2026 @Montedono | SPDX-License-Identifier: MIT -->
+<GuiXml>
+    <Controls>
+        <!-- Reusable Settings & Refresh button templates shared by standalone title bar and LEJ header -->
+        <Button name="DailyTrackerSettingsButtonTemplate" virtual="true">
+            <Dimensions x="26" y="26" />
+            <Textures normal="esoui/art/chatwindow/chat_options_up.dds"
+                      pressed="esoui/art/chatwindow/chat_options_down.dds"
+                      mouseOver="esoui/art/chatwindow/chat_options_over.dds" />
+            <OnClicked>DailyTracker.UI.OnSettingsClicked()</OnClicked>
+            <OnMouseEnter>DailyTracker.UI.ShowControlTooltip(self, "Open DailyTracker Settings")</OnMouseEnter>
+            <OnMouseExit>DailyTracker.UI.HideTooltip()</OnMouseExit>
+        </Button>
+
+        <Button name="DailyTrackerRefreshButtonTemplate" inherits="ZO_DefaultButton" text="Refresh" virtual="true">
+            <Dimensions x="78" y="24" />
+            <OnClicked>DailyTracker.UI.OnRefreshClicked()</OnClicked>
+        </Button>
+
+        <!-- Standalone movable, resizable spreadsheet window -->
+        <TopLevelControl name="DailyTrackerWindow" clampedToScreen="true" movable="true" mouseEnabled="true" hidden="true" resizeHandleSize="10">
+            <Dimensions x="1140" y="700" />
+            <DimensionConstraints minX="640" minY="400" />
+            <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="120" offsetY="120" />
+            <OnMoveStop>DailyTracker.UI.SaveWindowBounds()</OnMoveStop>
+            <OnResizeStop>DailyTracker.UI.OnWindowResized()</OnResizeStop>
+
+            <Controls>
+                <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop" />
+
+                <!-- Title bar -->
+                <Control name="$(parent)TitleBar">
+                    <Anchor point="TOPLEFT" offsetX="10" offsetY="8" />
+                    <Anchor point="TOPRIGHT" offsetX="-10" offsetY="8" />
+                    <Dimensions y="28" />
+                    <Controls>
+                        <Label name="$(parent)Title" font="ZoFontWinH3" color="E8D49E" text="DailyTracker">
+                            <Anchor point="LEFT" />
+                        </Label>
+
+                        <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                            <Anchor point="RIGHT" offsetX="-2" />
+                            <OnClicked>DailyTracker.UI.HideWindow()</OnClicked>
+                        </Button>
+
+                        <Button name="$(parent)Settings" inherits="DailyTrackerSettingsButtonTemplate">
+                            <Anchor point="RIGHT" relativeTo="$(parent)Close" relativePoint="LEFT" offsetX="-6" />
+                        </Button>
+
+                        <Button name="$(parent)Refresh" inherits="DailyTrackerRefreshButtonTemplate">
+                            <Anchor point="RIGHT" relativeTo="$(parent)Settings" relativePoint="LEFT" offsetX="-6" />
+                        </Button>
+
+                        <Label name="$(parent)ServerDate" font="ZoFontGameSmall" color="C8D6E5" horizontalAlignment="RIGHT">
+                            <Anchor point="RIGHT" relativeTo="$(parent)Refresh" relativePoint="LEFT" offsetX="-10" />
+                        </Label>
+                    </Controls>
+                </Control>
+
+                <!-- Container that holds the shared grid host when shown standalone -->
+                <Control name="$(parent)ContentMount">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)TitleBar" relativePoint="BOTTOMLEFT" offsetY="4" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-10" offsetY="-10" />
+                    <Controls>
+                        <!-- Shared grid host (starts inside standalone window; reparented into LEJ tab on demand) -->
+                        <Control name="DailyTrackerGridHost" hidden="false">
+                            <AnchorFill />
+                            <Controls>
+                                <!-- All-Accounts Alert Bar -->
+                                <Control name="$(parent)AlertBar" mouseEnabled="true">
+                                    <Anchor point="TOPLEFT" />
+                                    <Anchor point="TOPRIGHT" />
+                                    <Dimensions y="24" />
+                                    <OnMouseEnter>DailyTracker.UI.ShowControlTooltip(self, self.tooltipText)</OnMouseEnter>
+                                    <OnMouseExit>DailyTracker.UI.HideTooltip()</OnMouseExit>
+                                    <Controls>
+                                        <Texture name="$(parent)BG" color="141822" alpha="0.9">
+                                            <AnchorFill />
+                                        </Texture>
+                                        <Label name="$(parent)Text" font="ZoFontGameSmall" wrapMode="ELLIPSIS" verticalAlignment="CENTER">
+                                            <Anchor point="TOPLEFT" offsetX="8" />
+                                            <Anchor point="BOTTOMRIGHT" offsetX="-8" />
+                                        </Label>
+                                    </Controls>
+                                </Control>
+
+                                <!-- Account/Server Tab Strip + Horizontal Pager -->
+                                <Control name="$(parent)TabBar">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)AlertBar" relativePoint="BOTTOMLEFT" offsetY="4" />
+                                    <Anchor point="TOPRIGHT" relativeTo="$(parent)AlertBar" relativePoint="BOTTOMRIGHT" offsetY="4" />
+                                    <Dimensions y="26" />
+                                    <Controls>
+                                        <Button name="$(parent)ColNext" inherits="ZO_DefaultButton" text="&gt;">
+                                            <Dimensions x="26" y="24" />
+                                            <Anchor point="RIGHT" />
+                                            <OnClicked>DailyTracker.UI.ScrollColumns(1)</OnClicked>
+                                            <OnMouseEnter>DailyTracker.UI.ShowControlTooltip(self, "Scroll character columns right")</OnMouseEnter>
+                                            <OnMouseExit>DailyTracker.UI.HideTooltip()</OnMouseExit>
+                                        </Button>
+                                        <Button name="$(parent)ColPrev" inherits="ZO_DefaultButton" text="&lt;">
+                                            <Dimensions x="26" y="24" />
+                                            <Anchor point="RIGHT" relativeTo="$(parent)ColNext" relativePoint="LEFT" offsetX="-2" />
+                                            <OnClicked>DailyTracker.UI.ScrollColumns(-1)</OnClicked>
+                                            <OnMouseEnter>DailyTracker.UI.ShowControlTooltip(self, "Scroll character columns left")</OnMouseEnter>
+                                            <OnMouseExit>DailyTracker.UI.HideTooltip()</OnMouseExit>
+                                        </Button>
+                                        <Button name="$(parent)HiddenBtn" inherits="ZO_DefaultButton" text="Hidden (0)" hidden="true">
+                                            <Dimensions x="90" y="24" />
+                                            <Anchor point="RIGHT" relativeTo="$(parent)ColPrev" relativePoint="LEFT" offsetX="-6" />
+                                            <OnClicked>DailyTracker.UI.OnHiddenBtnClicked(self)</OnClicked>
+                                            <OnMouseEnter>DailyTracker.UI.ShowControlTooltip(self, self.tooltipText or "Click to view and restore hidden columns or rows")</OnMouseEnter>
+                                            <OnMouseExit>DailyTracker.UI.HideTooltip()</OnMouseExit>
+                                        </Button>
+                                        <Button name="DailyTrackerTabPrev" inherits="ZO_DefaultButton" text="&lt;&lt;" hidden="true">
+                                            <Dimensions x="26" y="24" />
+                                            <Anchor point="LEFT" />
+                                            <OnClicked>DailyTracker.UI.ScrollTabs(-1)</OnClicked>
+                                            <OnMouseEnter>DailyTracker.UI.ShowControlTooltip(self, "Previous account tabs")</OnMouseEnter>
+                                            <OnMouseExit>DailyTracker.UI.HideTooltip()</OnMouseExit>
+                                        </Button>
+                                        <Button name="DailyTrackerTabNext" inherits="ZO_DefaultButton" text="&gt;&gt;" hidden="true">
+                                            <Dimensions x="26" y="24" />
+                                            <Anchor point="RIGHT" relativeTo="$(parent)ColPrev" relativePoint="LEFT" offsetX="-6" />
+                                            <OnClicked>DailyTracker.UI.ScrollTabs(1)</OnClicked>
+                                            <OnMouseEnter>DailyTracker.UI.ShowControlTooltip(self, "Next account tabs")</OnMouseEnter>
+                                            <OnMouseExit>DailyTracker.UI.HideTooltip()</OnMouseExit>
+                                        </Button>
+                                        <Control name="$(parent)Tabs">
+                                            <Anchor point="TOPLEFT" />
+                                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)ColPrev" relativePoint="BOTTOMLEFT" offsetX="-6" />
+                                        </Control>
+                                        <Texture name="DailyTrackerGridHostTabDropIndicator" color="FFD940" alpha="0.95" tier="HIGH" layer="OVERLAY" mouseEnabled="false" hidden="true">
+                                            <Dimensions x="3" y="26" />
+                                        </Texture>
+                                    </Controls>
+                                </Control>
+
+                                <!-- Sticky Character Column Header Row -->
+                                <Control name="$(parent)HeaderRow">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)TabBar" relativePoint="BOTTOMLEFT" offsetY="4" />
+                                    <Anchor point="TOPRIGHT" relativeTo="$(parent)TabBar" relativePoint="BOTTOMRIGHT" offsetY="4" />
+                                    <Dimensions y="34" />
+                                    <Controls>
+                                        <Texture name="$(parent)BG" color="182030" alpha="0.95">
+                                            <AnchorFill />
+                                        </Texture>
+                                        <Label name="$(parent)Corner" font="ZoFontGameSmall" color="C5C29E" text="Activity / Character" verticalAlignment="CENTER" mouseEnabled="true">
+                                            <Anchor point="TOPLEFT" offsetX="6" />
+                                            <Anchor point="BOTTOMLEFT" offsetX="6" />
+                                            <Dimensions x="158" />
+                                            <OnMouseUp>DailyTracker.UI.OnCornerHeaderClicked(self, button, upInside)</OnMouseUp>
+                                            <OnMouseEnter>DailyTracker.UI.ShowControlTooltip(self, self.tooltipText)</OnMouseEnter>
+                                            <OnMouseExit>DailyTracker.UI.HideTooltip()</OnMouseExit>
+                                        </Label>
+                                        <Control name="$(parent)Columns">
+                                            <Anchor point="TOPLEFT" offsetX="164" />
+                                            <Anchor point="BOTTOMRIGHT" offsetX="-18" />
+                                        </Control>
+                                    </Controls>
+                                </Control>
+
+                                <!-- Legend Footer -->
+                                <Control name="$(parent)Legend" mouseEnabled="true">
+                                    <Anchor point="BOTTOMLEFT" />
+                                    <Anchor point="BOTTOMRIGHT" />
+                                    <Dimensions y="22" />
+                                    <OnMouseEnter>DailyTracker.UI.ShowControlTooltip(self, self.tooltipText)</OnMouseEnter>
+                                    <OnMouseExit>DailyTracker.UI.HideTooltip()</OnMouseExit>
+                                    <Controls>
+                                        <Texture name="$(parent)BG" color="12151C" alpha="0.9">
+                                            <AnchorFill />
+                                        </Texture>
+                                        <Label name="$(parent)Text" font="ZoFontGameSmall" wrapMode="ELLIPSIS" verticalAlignment="CENTER">
+                                            <Anchor point="TOPLEFT" offsetX="8" />
+                                            <Anchor point="BOTTOMRIGHT" offsetX="-8" />
+                                        </Label>
+                                    </Controls>
+                                </Control>
+
+                                <!-- Vertically Scrollable Rows Container -->
+                                <Control name="$(parent)Scroll" inherits="ZO_ScrollContainer">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)HeaderRow" relativePoint="BOTTOMLEFT" offsetY="2" />
+                                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)Legend" relativePoint="TOPRIGHT" offsetY="-4" />
+                                </Control>
+
+                                <!-- Visual column drop-insertion indicator (shown only during active header drag) -->
+                                <Texture name="$(parent)DropIndicator" color="FFD940" alpha="0.95" tier="HIGH" layer="OVERLAY" hidden="true">
+                                    <Dimensions x="3" y="34" />
+                                </Texture>
+
+                                <!-- Gamepad focus highlight ring (reparented into ScrollChild on Initialize so it scrolls with grid rows) -->
+                                <Control name="DailyTrackerGamepadFocus" tier="MEDIUM" layer="OVERLAY" level="50" mouseEnabled="false" hidden="true">
+                                    <Controls>
+                                        <Texture name="$(parent)Fill" color="FFD700" alpha="0.22" layer="OVERLAY" level="49">
+                                            <AnchorFill />
+                                        </Texture>
+                                        <Texture name="$(parent)Top" color="FFE44D" alpha="1.0" layer="OVERLAY" level="50">
+                                            <Anchor point="TOPLEFT" />
+                                            <Anchor point="TOPRIGHT" />
+                                            <Dimensions y="3" />
+                                        </Texture>
+                                        <Texture name="$(parent)Bottom" color="FFE44D" alpha="1.0" layer="OVERLAY" level="50">
+                                            <Anchor point="BOTTOMLEFT" />
+                                            <Anchor point="BOTTOMRIGHT" />
+                                            <Dimensions y="3" />
+                                        </Texture>
+                                        <Texture name="$(parent)Left" color="FFE44D" alpha="1.0" layer="OVERLAY" level="50">
+                                            <Anchor point="TOPLEFT" />
+                                            <Anchor point="BOTTOMLEFT" />
+                                            <Dimensions x="3" />
+                                        </Texture>
+                                        <Texture name="$(parent)Right" color="FFE44D" alpha="1.0" layer="OVERLAY" level="50">
+                                            <Anchor point="TOPRIGHT" />
+                                            <Anchor point="BOTTOMRIGHT" />
+                                            <Dimensions x="3" />
+                                        </Texture>
+                                    </Controls>
+                                </Control>
+                            </Controls>
+                        </Control>
+                    </Controls>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- Optional LibExtendedJournal tab frame (only used when LEJ is installed) -->
+        <Control name="DailyTrackerLEJFrame" hidden="true">
+            <Controls>
+                <Control name="$(parent)Header">
+                    <Anchor point="TOPLEFT" offsetX="30" offsetY="18" />
+                    <Anchor point="TOPRIGHT" offsetX="-38" offsetY="18" />
+                    <Dimensions y="26" />
+                    <Controls>
+                        <Label name="$(parent)ServerDate" font="ZoFontGameSmall" color="C8D6E5">
+                            <Anchor point="LEFT" />
+                        </Label>
+                        <Button name="$(parent)Settings" inherits="DailyTrackerSettingsButtonTemplate">
+                            <Anchor point="RIGHT" />
+                        </Button>
+                        <Button name="$(parent)Refresh" inherits="DailyTrackerRefreshButtonTemplate">
+                            <Anchor point="RIGHT" relativeTo="$(parent)Settings" relativePoint="LEFT" offsetX="-6" />
+                        </Button>
+                    </Controls>
+                </Control>
+                <Control name="$(parent)ContentMount">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Header" relativePoint="BOTTOMLEFT" offsetY="4" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-38" offsetY="-12" />
+                </Control>
+            </Controls>
+        </Control>
+        <!-- Floating character column drag ghost (shown only while actively dragging a column header) -->
+        <TopLevelControl name="DailyTrackerDragGhost" tier="HIGH" clampedToScreen="true" mouseEnabled="false" hidden="true">
+            <Dimensions x="116" y="28" />
+            <Controls>
+                <Texture name="$(parent)BG" color="22334D" alpha="0.92">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)Label" font="ZoFontGameSmall" color="FFEFA8" horizontalAlignment="CENTER" verticalAlignment="CENTER" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Anchor point="TOPLEFT" offsetX="6" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-6" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

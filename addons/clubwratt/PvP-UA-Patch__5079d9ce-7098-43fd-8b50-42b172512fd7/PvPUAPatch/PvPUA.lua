@@ -1,7 +1,7 @@
 PvPUAPatch = PvPUAPatch or {} -- build.sh: private global, coexists with the unpatched PvPUA
 local PvPUA = PvPUAPatch
 PvPUA.name = "PvPUAPatch" -- build.sh: must match the addon folder (EVENT_ADD_ON_LOADED)
-PvPUA.version = "5.7.1" -- Patch: build.sh writes VERSION here; only used in the debug log
+PvPUA.version = "5.32.0" -- Patch: build.sh writes VERSION here; only used in the debug log
 
 --------------------------------------------------
 -- Config
@@ -101,15 +101,17 @@ PvPUA.constants.emperorKeeps = {
 }
 
 PvPUA.constants.userIcons = {
-    ["@user562"]         = { texture = "PvPUAPatch/Textures/icon_panda.dds" },
+    ["@user562"]         = { texture = "PvPUAPatch/Textures/icon_panda.dds", texture2 = "PvPUAPatch/Textures/icon_usmx.dds" },
     ["@sir gilson7"]     = { texture = "PvPUAPatch/Textures/icon_werewolf.dds", heightOffset = 1.0 },
     ["@get em nala"]     = { texture = "PvPUAPatch/Textures/icon_hedgehog.dds" },
     ["@suzyqboston3383"] = { texture = "PvPUAPatch/Textures/icon_trinity.dds", heightOffset = 1.0 },
     ["@suzibrew"]        = { texture = "PvPUAPatch/Textures/icon_elephant.dds" },
     ["@maddogmcree6157"] = { texture = "PvPUAPatch/Textures/icon_devildog.dds" },
-    ["@sgt bear78fh"]    = { texture = "PvPUAPatch/Textures/icon_bear.dds", heightOffset = 1.0 },
+    ["@sgt bear78fh"]    = { texture = "PvPUAPatch/Textures/icon_bear.dds", texture2 = "PvPUAPatch/Textures/icon_bear2.dds", heightOffset = 1.0 },
     ["@rolo tsg"]        = { texture = "PvPUAPatch/Textures/icon_wizard.dds" },
     ["@bella nekro"]     = { texture = "PvPUAPatch/Textures/icon_bellamask.dds" },
+    ["@o1knuckles1o"]    = { texture = "PvPUAPatch/Textures/icon_knuckles.dds" },
+    ["@dollvteaz"]       = { texture = "PvPUAPatch/Textures/icon_pinkpanda.dds" },
 }
 
 PvPUA.constants.ICON_NONE    = 1
@@ -138,9 +140,10 @@ PvPUA.constants.iconChoices = {
     { name = "AD Shield",  category = "alliances", texture = "PvPUAPatch/Textures/icon_ad_shield.dds" },
     { name = "EP Banner",  category = "alliances", texture = "PvPUAPatch/Textures/icon_ep_banner.dds" },
     { name = "EP Shield",  category = "alliances", texture = "PvPUAPatch/Textures/icon_ep_shield.dds" },
+    { name = "Default 2",  category = "other",     isDefault = true, defaultSlot = 2 },
 }
 
-PvPUA.defaults = { posX = 100, posY = 450, timerColor = { r = 1, g = 1, b = 1, a = 1 }, enableAPChat = true, consolidateAPChat = false, consolidateRepairDelay = 5, consolidateCombatDelay = 10, alertsEnabled = false, alertLifespan = 10, font = "EsoUI/Common/Fonts/FTN57.otf", backdropStyle = "Alliance", backdropColor = { r = 0, g = 0, b = 0, a = 1 }, backdropOpacity = 25, settingsFontSize = 30, settingsOpacity = 100, settingsHighlight = "Alliance", settingsHighlightColor = { r = 1, g = 1, b = 1, a = 1 }, settingsRemember = true, listSize = "Default", uiScale = 1.0, barMode = "AP", showMilegates = true, showBridges = true, showTowns = true, showResources = true, showScrollCarriers = true, showVolendrungRow = true, showCredit = false --[[ patch: upstream default is true ]], showListInMenus = false, showListWhileSieging = false, showListWhileDead = true, showListDeadRepair = false, listCap = 0, showKillTally = true, debugLog = false --[[ patch: LibConsoleLogger diagnostics ]] }
+PvPUA.defaults = { posX = 100, posY = 450, timerColor = { r = 1, g = 1, b = 1, a = 1 }, enableAPChat = true, consolidateAPChat = false, consolidateRepairDelay = 5, consolidateCombatDelay = 10, alertsEnabled = false, alertLifespan = 10, font = "EsoUI/Common/Fonts/FTN57.otf", backdropStyle = "Alliance", backdropColor = { r = 0, g = 0, b = 0, a = 1 }, backdropOpacity = 25, settingsFontSize = 30, settingsFont = "EsoUI/Common/Fonts/FTN57.otf", settingsOpacity = 100, settingsHighlight = "Alliance", settingsHighlightColor = { r = 1, g = 1, b = 1, a = 1 }, settingsRemember = true, listSize = "Default", uiScale = 1.0, barMode = "AP", showMilegates = true, showBridges = true, showTowns = true, showResources = true, showScrollCarriers = true, showVolendrungRow = true, showCredit = false --[[ patch: upstream default is true ]], showListInMenus = false, showListWhileSieging = false, showListWhileDead = true, showListInCombat = true, listLayout = "Full List", barOrientation = "Horizontal", showListDeadRepair = false, listCap = 0, showKillTally = true, debugLog = false --[[ patch: LibConsoleLogger diagnostics ]], stuckAlarm = true --[[ patch: Stuck alarm ]], icBossEventRespawn = false --[[ patch: IC boss rings, 7:30 respawn in PvP events ]] }
 
 PvPUA.capChoices = {
     { name = "All", value = 0  },
@@ -1411,6 +1414,8 @@ local function DLogChange(key, value, fmt, ...)
     DLog(fmt, ...)
 end
 
+PvPUA.DLog, PvPUA.DLogChange = DLog, DLogChange -- patch: the debug log, for PvPUA_ICBosses.lua
+
 function PvPUA:DebugLogClear()
     local lib = DLLib()
     if lib and lib.Clear then pcall(lib.Clear, lib) end
@@ -2566,6 +2571,17 @@ function PvPUA:CreateUI()
     self.controls.infoKD:SetDrawLayer(2)
     self.controls.infoKD:SetHidden(true)
 
+    self.barGeom = {
+        infoH      = infoH,
+        barW       = barW,
+        barH       = barH,
+        barNudge   = barNudge,
+        barPad     = barPad,
+        barFontPx  = barFontPx,
+        rankBase   = rankBase,
+        rankIconSz = rankIconSz,
+    }
+
     local scoreFont = "EsoUI/Common/Fonts/FTN57.otf|20|outline"
     self.controls.scoreRow = wm:CreateControl(nil, self.controls.TLW, CT_CONTROL)
     self.controls.scoreRow:SetDimensions(self.config.width, self.config.entryHeight)
@@ -2740,8 +2756,16 @@ function PvPUA:CreateUI()
     if SCENE_MANAGER and not self.listSceneHooked then
         self.listSceneHooked = true
         SCENE_MANAGER:RegisterCallback("SceneStateChanged", function(scene, _, newState)
-            if newState == SCENE_HIDDEN and PvPUA:IsSettingsSceneObject(scene) then
-                PvPUA.listPreview = false
+            if PvPUA:IsSettingsSceneObject(scene) then
+                if newState == SCENE_HIDDEN then
+                    if PvPUA.Move and PvPUA.Move.target then
+                        PvPUA.keepPage = true
+                    else
+                        PvPUA:EndSettingsPreviews()
+                    end
+                elseif newState == SCENE_SHOWN then
+                    PvPUA.keepPage = nil
+                end
             end
             if newState == SCENE_SHOWN or newState == SCENE_HIDDEN then
                 PvPUA:ApplyListVisibility()
@@ -2756,6 +2780,49 @@ end
 PvPUA.queue = { active = false }
 
 local QUEUE_SIDE_PAD   = 10
+local QUEUE_CORNER     = 10
+local BOX_FILL         = "PvPUAPatch/Textures/boxfill.dds"
+local BOX_EDGE         = "PvPUAPatch/Textures/boxedge.dds"
+local BOX_COORDS = {
+    { 0,    0.25, 0,    0.25 }, { 0.25, 0.75, 0,    0.25 }, { 0.75, 1,    0,    0.25 },
+    { 0,    0.25, 0.25, 0.75 }, { 0.25, 0.75, 0.25, 0.75 }, { 0.75, 1,    0.25, 0.75 },
+    { 0,    0.25, 0.75, 1    }, { 0.25, 0.75, 0.75, 1    }, { 0.75, 1,    0.75, 1    },
+}
+
+local function RoundPieces(parent, file, level, r)
+    local pieces = {}
+    for i = 1, #BOX_COORDS do
+        local piece = wm:CreateControl(nil, parent, CT_TEXTURE)
+        local c = BOX_COORDS[i]
+        piece:SetTexture(file)
+        piece:SetTextureCoords(c[1], c[2], c[3], c[4])
+        piece:SetDrawLevel(level)
+        pieces[i] = piece
+    end
+    pieces[1]:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, 0)
+    pieces[1]:SetDimensions(r, r)
+    pieces[3]:SetAnchor(TOPRIGHT, parent, TOPRIGHT, 0, 0)
+    pieces[3]:SetDimensions(r, r)
+    pieces[7]:SetAnchor(BOTTOMLEFT, parent, BOTTOMLEFT, 0, 0)
+    pieces[7]:SetDimensions(r, r)
+    pieces[9]:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT, 0, 0)
+    pieces[9]:SetDimensions(r, r)
+    pieces[2]:SetAnchor(TOPLEFT, parent, TOPLEFT, r, 0)
+    pieces[2]:SetAnchor(BOTTOMRIGHT, parent, TOPRIGHT, -r, r)
+    pieces[8]:SetAnchor(TOPLEFT, parent, BOTTOMLEFT, r, -r)
+    pieces[8]:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT, -r, 0)
+    pieces[4]:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, r)
+    pieces[4]:SetAnchor(BOTTOMRIGHT, parent, BOTTOMLEFT, r, -r)
+    pieces[6]:SetAnchor(TOPLEFT, parent, TOPRIGHT, -r, r)
+    pieces[6]:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT, 0, -r)
+    pieces[5]:SetAnchor(TOPLEFT, parent, TOPLEFT, r, r)
+    pieces[5]:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT, -r, -r)
+    return pieces
+end
+
+local function TintPieces(pieces, r, g, b, a)
+    for i = 1, #pieces do pieces[i]:SetColor(r, g, b, a) end
+end
 local QUEUE_EDGE_PAD   = 6
 local QUEUE_MAX_ROWS   = 3
 local QUEUE_FONT       = "ZoFontGamepad27"
@@ -2791,12 +2858,14 @@ function PvPUA:CreateQueueUI()
 
     self:AnchorQueueWindow(QUEUE_EDGE_PAD * 2 + QUEUE_HEADER_H + QUEUE_ROW_H)
 
-    local bg = wm:CreateControl(nil, tlw, CT_BACKDROP)
+    local bg = wm:CreateControl(nil, tlw, CT_CONTROL)
     bg:SetAnchor(TOPLEFT, tlw, TOPLEFT, 0, 0)
     bg:SetAnchor(BOTTOMRIGHT, tlw, BOTTOMRIGHT, 0, 0)
-    bg:SetCenterColor(0, 0, 0, 0.6)
-    bg:SetEdgeColor(0.6, 0.6, 0.6, 0.8)
-    bg:SetEdgeTexture(nil, 1, 1, 1, 0)
+    bg.fill = RoundPieces(bg, BOX_FILL, 0, QUEUE_CORNER)
+    bg.edge = RoundPieces(bg, BOX_EDGE, 1, QUEUE_CORNER)
+    TintPieces(bg.fill, 0, 0, 0, 1)
+    local ac = GetColorForAlliance(GetUnitAlliance("player"))
+    TintPieces(bg.edge, ac.r, ac.g, ac.b, 1)
     self.controls.queueBg = bg
 
     local header = wm:CreateControl(nil, tlw, CT_LABEL)
@@ -2805,6 +2874,7 @@ function PvPUA:CreateQueueUI()
     header:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     header:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     header:SetColor(0, 1, 0, 1)
+    header:SetDrawLevel(2)
     self.controls.queueHeader = header
 
     self.controls.queueRows = {}
@@ -2816,6 +2886,7 @@ function PvPUA:CreateQueueUI()
         row:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
         row:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         row:SetColor(1, 1, 1, 1)
+        row:SetDrawLevel(2)
         row:SetHidden(true)
         self.controls.queueRows[i] = row
     end
@@ -2868,7 +2939,7 @@ end
 function PvPUA:RefreshQueueWindow()
     if not self.controls.queueTLW then return end
 
-    local entries = self:GetQueueEntries()
+    local entries = self:CQMarkStuck(self:GetQueueEntries()) -- patch: a stuck queue keeps its row
     if #entries == 0 then
         self.controls.queueTLW:SetHidden(true)
         self.queue.active = false
@@ -2891,9 +2962,10 @@ function PvPUA:RefreshQueueWindow()
                 positionText = tostring(entry.position)
             end
             local groupTag = entry.asGroup and " |c9090A0(G)|r" or ""
+            local positionPart = " |c00FF00#|r" .. ColorText(positionText, ac.r, ac.g, ac.b)
+            if entry.stuck then positionPart = self:CQStuckText(entry) end -- patch: "STUCK #9"
             row:SetText(ColorText(QueueCampaignName(entry.campaignId), ac.r, ac.g, ac.b) ..
-                " |c00FF00#|r" ..
-                ColorText(positionText, ac.r, ac.g, ac.b) .. groupTag)
+                positionPart .. groupTag)
             row:SetHidden(false)
         else
             row:SetText("")
@@ -2945,11 +3017,310 @@ function PvPUA:RegisterQueueEvents()
 end
 
 --------------------------------------------------
+-- Campaign Queue: Stuck Mark (Patch)
+--------------------------------------------------
+-- When the game refuses entry because the campaign is full ("Jump failed. Instance is full.", "The
+-- destination is full." ...), the queue is broken: the base game drops the entry, or keeps listing it at a
+-- position that never moves again (logged 2026-11-14 and twice 2026-11-15: the server had dropped the entry
+-- and only a relog brought the game's listing back in line). The game's alert fades in seconds and is the
+-- only sign of it, so the add-on keeps the failure on screen and audible until the queue is seen alive:
+--   Stuck mark   the queue window's row for that campaign reads "STUCK #<last position>"
+--   Stuck alarm  an error sound repeats while the mark stands (Settings > "Stuck Alarm")
+-- The add-on reports and leaves the queue itself to the player: queueing again, leaving and relogging are his.
+-- A failure belongs to a queue the game still lists, however long that queue has been quiet, or to one
+-- dropped within CQ_WINDOW_MS (CQRecentQueue).
+-- Every queue / jump event goes to the Debug Log as a "Q ..." line; chat gets the stuck mark's one line.
+local CQ_WINDOW_MS = 60000 -- a failure this soon after an unlisted queue was last seen belongs to it
+local CQ_DROP_MS   = 10000 -- a LEFT this soon after a failure is the game dropping the entry, not the player
+local CQ_ALARM_MS  = 3000  -- Stuck alarm: the error sound repeats this often
+
+local function CQConstNames(prefix, names)
+    local out = {}
+    for i = 1, #names do
+        local value = rawget(_G, prefix .. names[i])
+        if value ~= nil then out[value] = names[i] end
+    end
+    return out
+end
+
+local CQ_STATE_NAMES = CQConstNames("CAMPAIGN_QUEUE_REQUEST_STATE_", { "WAITING", "PENDING_JOIN", "PENDING_LEAVE",
+    "PENDING_ACCEPT", "CONFIRMING", "FINISHED", "CAMPAIGN_CLOSED" })
+local CQ_FULL_JUMP = CQConstNames("JUMP_RESULT_JUMP_FAILED_", { "INSTANCE_FULL", "INSTANCE_CAP_REACHED" })
+local CQ_FULL_QUEUE = CQConstNames("QUEUE_FOR_CAMPAIGN_RESULT_", { "DESTINATION_WORLD_FULL", "CAMPAIGN_FULL" })
+
+PvPUA.campaignQueue = { last = nil, stuck = nil }
+
+function PvPUA:StuckAlarmEnabled()
+    local sv = self.savedVariables
+    return sv == nil or sv.stuckAlarm ~= false
+end
+
+local function CQStateName(state)
+    if state == nil then return "nil" end
+    return CQ_STATE_NAMES[state] or tostring(state)
+end
+
+local function CQChat(msg)
+    if not (CHAT_ROUTER and CHAT_ROUTER.AddSystemMessage) then return end
+    pcall(CHAT_ROUTER.AddSystemMessage, CHAT_ROUTER, "|cFFFFFF[|r|cFF8800PvP UA|r|cFFFFFF]|r " .. msg)
+end
+
+local function CQCampaignLabel(campaignId, asGroup)
+    local name = ""
+    if GetCampaignName then
+        local ok, value = pcall(GetCampaignName, campaignId)
+        if ok and type(value) == "string" then name = zo_strformat("<<1>>", value) end
+    end
+    if name == "" then name = "Campaign " .. tostring(campaignId) end
+    return asGroup and (name .. " (group)") or name
+end
+
+-- queued, state, position, confirmation seconds left for one campaign queue entry.
+local function CQSnapshot(campaignId, asGroup)
+    local queued = IsQueuedForCampaign ~= nil and IsQueuedForCampaign(campaignId, asGroup) == true
+    if not queued then return false end
+    local state = GetCampaignQueueState and GetCampaignQueueState(campaignId, asGroup) or nil
+    local position = GetCampaignQueuePosition and GetCampaignQueuePosition(campaignId, asGroup) or 0
+    local confirmLeft = GetCampaignQueueRemainingConfirmationSeconds
+        and GetCampaignQueueRemainingConfirmationSeconds(campaignId, asGroup) or 0
+    return true, state, position or 0, confirmLeft or 0
+end
+
+-- The first queue entry the game lists, in any state: campaignId, asGroup.
+local function CQListedEntry()
+    if not (GetNumCampaignQueueEntries and GetCampaignQueueEntry) then return nil end
+    for i = 1, GetNumCampaignQueueEntries() or 0 do
+        local campaignId, asGroup = GetCampaignQueueEntry(i)
+        if type(campaignId) == "number" and campaignId ~= 0 then return campaignId, asGroup == true end
+    end
+    return nil
+end
+
+local function CQInCampaign(campaignId)
+    return IsPlayerInAvAWorld ~= nil and IsPlayerInAvAWorld() == true
+        and GetCurrentCampaignId ~= nil and GetCurrentCampaignId() == campaignId
+end
+
+-- Stuck mark. The queue window's row for the campaign reads "STUCK #9" (the last position the queue had;
+-- "STUCK" when it never had one), and the row stays even when the game dropped the entry. A second failure
+-- on a queue already marked moves the mark's time and position; true when the mark is new.
+function PvPUA:CQSetStuck(last)
+    local cq = self.campaignQueue
+    local position = 0
+    local queued, _, livePosition = CQSnapshot(last.campaignId, last.asGroup)
+    if queued and type(livePosition) == "number" and livePosition > 0 then
+        position = livePosition
+    elseif type(last.position) == "number" and last.position > 0 then
+        position = last.position
+    end
+    local new = not self:CQStuckIs(last.campaignId, last.asGroup)
+    cq.stuck = { campaignId = last.campaignId, asGroup = last.asGroup, position = position,
+        atMs = GetGameTimeMilliseconds() }
+    DLog("Q stuck %s #%d", CQCampaignLabel(last.campaignId, last.asGroup), position)
+    if new then
+        EVENT_MANAGER:UnregisterForUpdate(PvPUA.name .. "_CqAlarm")
+        EVENT_MANAGER:RegisterForUpdate(PvPUA.name .. "_CqAlarm", CQ_ALARM_MS, function() pcall(PvPUA.CQAlarmTick, PvPUA) end)
+    end
+    self:RefreshQueueWindow()
+    return new
+end
+
+-- Stuck alarm (Settings > "Stuck Alarm", on by default). The mark is easy to miss while doing something else
+-- or away from the screen, so an error sound repeats every CQ_ALARM_MS for as long as it stands.
+function PvPUA:CQAlarmTick()
+    if self.campaignQueue.stuck == nil or not self:StuckAlarmEnabled() then return end
+    local sounds = rawget(_G, "SOUNDS")
+    if type(sounds) == "table" and sounds.GENERAL_ALERT_ERROR ~= nil then PlaySound(sounds.GENERAL_ALERT_ERROR) end
+end
+
+-- The queue window's entries with the stuck one marked, or added when the game no longer lists it.
+function PvPUA:CQMarkStuck(entries)
+    local stuck = self.campaignQueue.stuck
+    if stuck == nil then return entries end
+    for i = 1, #entries do
+        local entry = entries[i]
+        if entry.campaignId == stuck.campaignId and entry.asGroup == stuck.asGroup then
+            entry.stuck = stuck
+            return entries
+        end
+    end
+    table.insert(entries, 1, { campaignId = stuck.campaignId, asGroup = stuck.asGroup, position = stuck.position,
+        stuck = stuck })
+    return entries
+end
+
+function PvPUA:CQStuckText(entry)
+    local position = entry.stuck.position
+    return " |cFF2020STUCK" .. (position > 0 and (" #" .. tostring(position)) or "") .. "|r"
+end
+
+-- The mark goes when the queue is seen alive again: queued again, position moved, entry offered, campaign
+-- entered, or the player left the queue himself (a LEFT later than CQ_DROP_MS after the failure).
+function PvPUA:CQStuckIs(campaignId, isGroup)
+    local stuck = self.campaignQueue.stuck
+    return stuck ~= nil and stuck.campaignId == campaignId and stuck.asGroup == (isGroup == true)
+end
+
+function PvPUA:CQClearStuck(why)
+    local stuck = self.campaignQueue.stuck
+    if stuck == nil then return end
+    self.campaignQueue.stuck = nil
+    EVENT_MANAGER:UnregisterForUpdate(PvPUA.name .. "_CqAlarm")
+    DLog("Q unstuck %s: %s", CQCampaignLabel(stuck.campaignId, stuck.asGroup), why)
+    self:RefreshQueueWindow()
+end
+
+-- The queue entry a failure will be blamed on: the last one any queue event named.
+function PvPUA:CQRemember(campaignId, asGroup)
+    local cq = self.campaignQueue
+    local last = cq.last
+    if last == nil or last.campaignId ~= campaignId or last.asGroup ~= (asGroup == true) then
+        last = { campaignId = campaignId, asGroup = asGroup == true }
+        cq.last = last
+    end
+    last.seenMs = GetGameTimeMilliseconds()
+    last.leftMs = nil
+    return last
+end
+
+function PvPUA:CQOnJoined(campaignId, isGroup, willLockToAlliance)
+    local last = self:CQRemember(campaignId, isGroup)
+    last.position = nil -- a new entry has no position yet
+    if self:CQStuckIs(campaignId, isGroup) then self:CQClearStuck("queued again") end
+    DLog("Q joined %s c=%s group=%s lock=%s", CQCampaignLabel(campaignId, isGroup), tostring(campaignId),
+        tostring(isGroup), tostring(willLockToAlliance))
+end
+
+function PvPUA:CQOnLeft(campaignId, isGroup)
+    local cq = self.campaignQueue
+    local now = GetGameTimeMilliseconds()
+    local last = cq.last
+    if last ~= nil and last.campaignId == campaignId and last.asGroup == (isGroup == true) then last.leftMs = now end
+    DLog("Q left c=%s group=%s inCampaign=%s", tostring(campaignId), tostring(isGroup),
+        tostring(CQInCampaign(campaignId)))
+    if self:CQStuckIs(campaignId, isGroup) and now - cq.stuck.atMs > CQ_DROP_MS then
+        self:CQClearStuck("left the queue")
+    end
+end
+
+function PvPUA:CQOnPosition(campaignId, isGroup, position)
+    local last = self:CQRemember(campaignId, isGroup)
+    last.position = position
+    local secs = GetSecondsInCampaignQueue and GetSecondsInCampaignQueue(campaignId, isGroup) or -1
+    DLog("Q pos c=%s group=%s #%s (%s s in queue)", tostring(campaignId), tostring(isGroup), tostring(position),
+        tostring(secs))
+    if self:CQStuckIs(campaignId, isGroup) and type(position) == "number" and position > 0
+        and position ~= self.campaignQueue.stuck.position then
+        self:CQClearStuck("position moved to #" .. tostring(position))
+    end
+end
+
+function PvPUA:CQOnState(campaignId, isGroup, state)
+    local last = self:CQRemember(campaignId, isGroup)
+    last.state = state
+    local confirmLeft = GetCampaignQueueRemainingConfirmationSeconds
+        and GetCampaignQueueRemainingConfirmationSeconds(campaignId, isGroup) or -1
+    DLog("Q state c=%s group=%s %s (confirm %s s left)", tostring(campaignId), tostring(isGroup), CQStateName(state),
+        tostring(confirmLeft))
+    if self:CQStuckIs(campaignId, isGroup) and state ~= nil
+        and state == rawget(_G, "CAMPAIGN_QUEUE_REQUEST_STATE_CONFIRMING") then
+        self:CQClearStuck("entry offered")
+    end
+end
+
+-- The queue a failure belongs to, remembered as campaignQueue.last:
+--   the remembered queue while the game still lists it, however long it has been quiet (logged 2026-11-14:
+--     "destination is full" 263 s after the last position event, entry still listed at #5);
+--   the remembered queue within CQ_WINDOW_MS of its last event (the game dropped it around the failure);
+--   any queue the game lists when none is remembered (after a /reloadui).
+-- A failure with none of these is not about a campaign queue (a wayshrine jump to a full instance, say):
+-- logged, nothing else.
+function PvPUA:CQRecentQueue()
+    local last = self.campaignQueue.last
+    if last ~= nil then
+        if CQSnapshot(last.campaignId, last.asGroup) then return last end
+        if GetGameTimeMilliseconds() - (last.leftMs or last.seenMs or 0) <= CQ_WINDOW_MS then return last end
+    end
+    local campaignId, asGroup = CQListedEntry()
+    if campaignId == nil then return nil end
+    return self:CQRemember(campaignId, asGroup)
+end
+
+function PvPUA:CQOnQueueResponse(response, parameter)
+    local text = GetString and GetString("SI_QUEUEFORCAMPAIGNRESPONSETYPE", response) or ""
+    DLog("Q response %s '%s' param=%s", tostring(response), tostring(text), tostring(parameter))
+    if response == rawget(_G, "QUEUE_FOR_CAMPAIGN_RESULT_SUCCESS") then return end
+    if CQ_FULL_QUEUE[response] then return self:CQFailure("queue", response, text) end
+end
+
+function PvPUA:CQOnJumpFailed(result)
+    local text = GetString and GetString("SI_JUMPRESULT", result) or ""
+    DLog("Q jump failed %s '%s'", tostring(result), tostring(text))
+    if CQ_FULL_JUMP[result] then return self:CQFailure("jump", result, text) end
+end
+
+function PvPUA:CQOnLeaveResponse(response)
+    local text = GetString and GetString("SI_LEAVECAMPAIGNQUEUERESPONSETYPE", response) or ""
+    DLog("Q leave response %s '%s'", tostring(response), tostring(text))
+end
+
+function PvPUA:CQOnPlayerActivated()
+    local cq = self.campaignQueue
+    local current = GetCurrentCampaignId and GetCurrentCampaignId() or 0
+    local inAvA = IsPlayerInAvAWorld ~= nil and IsPlayerInAvAWorld() == true
+    local n = GetNumCampaignQueueEntries and GetNumCampaignQueueEntries() or 0
+    DLog("Q activated campaign=%s avaWorld=%s queueEntries=%s home=%s zone=%s", tostring(current), tostring(inAvA),
+        tostring(n), tostring(GetAssignedCampaignId and GetAssignedCampaignId()),
+        tostring(GetUnitZone and GetUnitZone("player")))
+    local last = cq.last
+    if last ~= nil and CQInCampaign(last.campaignId) then
+        DLog("Q entered %s", CQCampaignLabel(last.campaignId, last.asGroup))
+        cq.last = nil
+        self:CQClearStuck("entered the campaign")
+    end
+end
+
+-- A full-type failure: the queue it belongs to is marked STUCK and named in chat, once per mark.
+function PvPUA:CQFailure(kind, code, text)
+    local cq = self.campaignQueue
+    local last = self:CQRecentQueue()
+    DLog("Q failure %s %s: last queue event %s s ago", kind, tostring(code),
+        cq.last and string.format("%.1f", (GetGameTimeMilliseconds() - (cq.last.seenMs or 0)) / 1000) or "?")
+    if last == nil then
+        DLog("Q failure %s %s: no campaign queue listed or within %d s", kind, tostring(code), CQ_WINDOW_MS / 1000)
+        return
+    end
+    if self:CQSetStuck(last) then
+        CQChat(string.format("%s queue STUCK: %s [%s %s]", CQCampaignLabel(last.campaignId, last.asGroup),
+            text ~= "" and text or "full", kind, tostring(code)))
+    end
+end
+
+function PvPUA:RegisterCampaignQueueEvents()
+    local function on(suffix, eventId, handler)
+        if eventId == nil then return end
+        EVENT_MANAGER:RegisterForEvent(PvPUA.name .. suffix, eventId, function(_, ...)
+            local ok, err = pcall(handler, PvPUA, ...)
+            if not ok then DLog("Q error in %s: %s", suffix, tostring(err)) end
+        end)
+    end
+    on("_CqJoined",      EVENT_CAMPAIGN_QUEUE_JOINED,           PvPUA.CQOnJoined)
+    on("_CqLeft",        EVENT_CAMPAIGN_QUEUE_LEFT,             PvPUA.CQOnLeft)
+    on("_CqPosition",    EVENT_CAMPAIGN_QUEUE_POSITION_CHANGED, PvPUA.CQOnPosition)
+    on("_CqState",       EVENT_CAMPAIGN_QUEUE_STATE_CHANGED,    PvPUA.CQOnState)
+    on("_CqResponse",    EVENT_QUEUE_FOR_CAMPAIGN_RESPONSE,     PvPUA.CQOnQueueResponse)
+    on("_CqLeaveResp",   EVENT_LEAVE_CAMPAIGN_QUEUE_RESPONSE,   PvPUA.CQOnLeaveResponse)
+    on("_CqJumpFail",    EVENT_JUMP_FAILED,                     PvPUA.CQOnJumpFailed)
+    on("_CqActivated",   EVENT_PLAYER_ACTIVATED,                PvPUA.CQOnPlayerActivated)
+end
+
+--------------------------------------------------
 -- Header Layout
 --------------------------------------------------
 function PvPUA:ApplyHeaderLayout()
     local c = self.controls
     if not (c.TLW and c.creditLabel and c.infoBg) then return end
+    if self:IsRankBarOnly() then return end
 
     local shift = ((self.initializedZone == "IC") and self.config.entryHeight or 0) + self:HeaderTop() - 20
     if self.headerShift == shift then return end
@@ -3123,7 +3494,9 @@ function PvPUA:UpdateEntries(itemsOfInterest)
         end
 
         local underAttackFor = item.underAttackFor
-        control.underAttackFor:SetText(FormatUnderAttackTime(underAttackFor / 1000))
+        -- Patch: a district row kept on the list in Imperial City with nothing happening there has no timer.
+        local quietDistrict = item.interestingSince == nil and item.keepType == KEEPTYPE_IMPERIAL_CITY_DISTRICT
+        control.underAttackFor:SetText(quietDistrict and "" or FormatUnderAttackTime(underAttackFor / 1000))
         local tr, tg, tb = GetTimerColor()
         control.underAttackFor:SetColor(tr, tg, tb, 1)
         if control.kills then
@@ -3351,6 +3724,8 @@ function PvPUA:OnUiUpdate(itemsOfInterest)
 
     rootControl:ClearAnchors()
     rootControl:SetAnchor(TOPLEFT, self.controls.TLW, TOPLEFT, 0, self:HeaderTop() + self.config.entryHeight * 2)
+    self:ApplyBarLayout()
+    local rankBarOnly = self:IsRankBarOnly()
 
     if itemsOfInterest ~= nil then
         self:UpdateEntries(itemsOfInterest)
@@ -3360,25 +3735,26 @@ function PvPUA:OnUiUpdate(itemsOfInterest)
         end
     end
 
-    if self:ShowCredit() then
+    if self:ShowCredit() and not rankBarOnly then
         self.controls.creditLabel:SetHidden(false)
         self.creditCycle = (self.creditCycle + 1) % totalSteps
         self.controls.creditLabel:SetText(CREDIT_STATES[self.creditCycle])
     else
         self.controls.creditLabel:SetHidden(true)
     end
-    self.controls.infoBg:SetHidden(false)
+    local vertical = self:IsVerticalBar()
+    self.controls.infoBg:SetHidden(rankBarOnly)
     self.controls.infoRankIcon:SetHidden(false)
     self.controls.infoEmpIcon:SetHidden(false)
     self.controls.infoBarBg:SetHidden(false)
     self.controls.infoBar:SetHidden(false)
-    self.controls.infoRankNum:SetHidden(false)
-    self.controls.infoAPText:SetHidden(false)
+    self.controls.infoRankNum:SetHidden(vertical)
+    self.controls.infoAPText:SetHidden(vertical)
     self.controls.infoKD:SetHidden(false)
 
     local inIC = self.initializedZone == "IC"
     self:ApplyHeaderLayout()
-    self.controls.scoreRow:SetHidden(inIC)
+    self.controls.scoreRow:SetHidden(inIC or rankBarOnly)
 
     local vetMode = self.savedVariables and self.savedVariables.barMode == "Veterancy"
     local vetIconShown = false
@@ -3395,9 +3771,11 @@ function PvPUA:OnUiUpdate(itemsOfInterest)
             if rankIconTex ~= "" then self.controls.infoRankIcon:SetTexture(rankIconTex) end
         end
 
+        self.barProgressCurrent, self.barProgressTotal = nil, nil
         if v.ok and v.total and v.total > 0 then
             local pct = (v.progress / v.total) * 100
             if pct < 0 then pct = 0 elseif pct > 100 then pct = 100 end
+            self.barProgressCurrent, self.barProgressTotal = v.progress, v.total
             self.controls.infoBar:SetValue(pct)
             self.controls.infoAPText:SetText(
                 ZO_CommaDelimitNumber(v.progress) .. " / " .. ZO_CommaDelimitNumber(v.total))
@@ -3414,7 +3792,9 @@ function PvPUA:OnUiUpdate(itemsOfInterest)
         end
         local apEarned   = currentXP - lastRankXP
         local apRequired = nextRankXP and (nextRankXP - lastRankXP) or 0
+        self.barProgressCurrent, self.barProgressTotal = nil, nil
         if nextRankXP and apRequired > 0 then
+            self.barProgressCurrent, self.barProgressTotal = apEarned, apRequired
             local barPct = (apEarned / apRequired * 100)
             self.controls.infoBar:SetValue(barPct)
             self.controls.infoAPText:SetText(
@@ -3434,6 +3814,7 @@ function PvPUA:OnUiUpdate(itemsOfInterest)
     end
 
     self:RefreshKDText()
+    self:RefreshVerticalText()
 
     if inIC then return end
 
@@ -3576,8 +3957,15 @@ function PvPUA:CyroUpdateLoop()
         if #itemsOfInterest > 1 then
             table.sort(itemsOfInterest, SortItemsOfInterest)
         end
+        -- Patch: in Imperial City the list is every district, in a fixed order (PvPUA_ICBosses.lua).
+        local okRows, rows = pcall(self.ICBossesRows, self, itemsOfInterest)
+        if okRows and rows ~= nil then itemsOfInterest = rows end
+        if not okRows then DLogChange("icbRowsError", tostring(rows), "ICB rows error: %s", tostring(rows)) end
         self:OnUiUpdate(itemsOfInterest)
         self:ApplyListVisibility()
+        -- Patch: Imperial City boss rings (PvPUA_ICBosses.lua). Last, so a fault there leaves the list whole.
+        local okBosses, errBosses = pcall(self.ICBossesTick, self)
+        if not okBosses then DLogChange("icbTickError", tostring(errBosses), "ICB tick error: %s", tostring(errBosses)) end
     end
 end
 
@@ -3779,6 +4167,7 @@ function PvPUA:ZoneCheck()
         self.controls.infoAPText:SetHidden(true)
         self.controls.infoKD:SetHidden(true)
     end
+    self:ICBossesZone(self.initializedItems == true and self.initializedZone == "IC") -- patch: IC boss rings
     PvPUA:UpdateHUDScenes()
 end
 
@@ -4017,39 +4406,19 @@ function PvPUA:SettingsPreviewControls()
 end
 
 function PvPUA:CreateSettings()
-    local lib = rawget(_G, "PvPUAPatchLib")
+    -- Patch: the settings go into LibHarvensAddonSettings (PvPUA_AddonSettings.lua), which upstream's
+    -- window and its main-menu entry made way for.
+    local lib = PvPUA.addonSettings
     if not (lib and lib.RegisterSettings) then
         PvPUA.settingsUnavailable = true
         return
     end
 
     PvPUA.settingsPanel = lib:RegisterSettings({
-        name            = "PvPUAPatch",
-        placement       = "main",
-        menuAfter       = "CAMPAIGN",
-        menuTitle       = PVPUA_MENU_TITLE_COLORED,
-        menuIcon        = PVPUA_ADDON_ICON,
         title           = PVPUA_MENU_TITLE_COLORED,
-        author          = PVPUA_TOOLTIP_AUTHOR_COLORED,
-        version         = "5.7.1",
         previewControls = function() return PvPUA:SettingsPreviewControls() end,
-        textSize        = function() return PvPUA.savedVariables.settingsFontSize end,
-        windowOpacity   = function() return PvPUA.savedVariables.settingsOpacity end,
-        rememberPage    = function() return PvPUA.savedVariables.settingsRemember == true end,
-        lastPage        = function()
-            local sv = PvPUA.savedVariables
-            if type(sv.settingsLastPage) ~= "table" then sv.settingsLastPage = {} end
-            return sv.settingsLastPage
-        end,
-        accentColor     = function()
-            local sv = PvPUA.savedVariables
-            if sv.settingsHighlight ~= "Custom" then return nil end
-            local c = sv.settingsHighlightColor
-            if type(c) ~= "table" then return nil end
-            return c.r or 1, c.g or 1, c.b or 1
-        end,
         options         = {
-            self:AppearanceMenu(),
+            self:ListMenu(),
             self:AlertsMenu(),
             self:APChatMenu(),
             self:AutoInviteMenu(),
@@ -4148,18 +4517,6 @@ PvPUA.whatsNew = {
     version = "1.8",
     title = PVPUA_MENU_TITLE_COLORED,
     message = table.concat({
-        "Updated to version 5.",
-        "",
-        "- Icons are now available to everyone. There are just " .. WhatsNewPublicIconCount() .. " for now.",
-        "- You can change your icon's size and height.",
-        "- LibGroupBroadcast is only needed for you and your group to see each other's icons.",
-        "- Show now includes Small Group Frames and Large Group Frames.",
-        "- If you can't see your group members' icons, first make sure you have LibGroupBroadcast. If you do, try quitting and restarting your game.",
-        "- If your own icon isn't showing, try quitting and restarting your game as well.",
-        "",
-        "Any bugs, message me:",
-        "Xbox: user562",
-        "Discord: user562. (period included)",
     }, "\n"),
 }
 
@@ -4299,6 +4656,7 @@ local function OnAddonLoaded(event, addonName)
     PvPUA:CreateUI()
     PvPUA:CreateQueueUI()
     PvPUA:RegisterQueueEvents()
+    PvPUA:RegisterCampaignQueueEvents() -- patch
     PvPUA:StartQueueSafetyPoll()
     PvPUA:RefreshQueueSoon()
     PvPUA:RefreshBackdropColors()
@@ -4336,6 +4694,9 @@ local function OnAddonLoaded(event, addonName)
                 function() PvPUA:ApplyListVisibility() end)
         end
     end
+
+    EVENT_MANAGER:RegisterForEvent(PvPUA.name .. "_ListCombat", EVENT_PLAYER_COMBAT_STATE,
+        function() PvPUA:RefreshCombatHiddenReason() end)
 
     if not pvpIsCombatRegistered then
 

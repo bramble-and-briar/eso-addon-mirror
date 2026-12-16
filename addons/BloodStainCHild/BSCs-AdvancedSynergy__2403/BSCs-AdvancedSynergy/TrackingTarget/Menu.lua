@@ -5,7 +5,7 @@ BSCASynergy = BSCASynergy or {}
 local BSCAS = BSCASynergy
 
 ---------------------------------------------------------------------------------------------------
--- 🔧 Helper Functions
+-- Helper Functions
 ---------------------------------------------------------------------------------------------------
 local function AddControl(data)
 	BSCAS:AddControlToTab(6, data)
@@ -50,7 +50,7 @@ local function AddSynergy(icon, nameString, key, desc)
 end
 
 ---------------------------------------------------------------------------------------------------
--- 📋 Player List Management
+-- Player List Management
 ---------------------------------------------------------------------------------------------------
 local default_setting = {
 	ENABLED = false,
@@ -100,7 +100,7 @@ local function RemovePlayerToTracking()
 end
 
 ---------------------------------------------------------------------------------------------------
--- ⚙️ Basic Settings
+-- Basic Settings
 ---------------------------------------------------------------------------------------------------
 local function AddBasicSettings()
 
@@ -240,7 +240,7 @@ local function AddBasicSettings()
 end
 
 ---------------------------------------------------------------------------------------------------
--- 🧭 Synergy Tracking Categories
+-- Synergy Tracking Categories
 ---------------------------------------------------------------------------------------------------
 local function AddTrackingSettings()
 	AddControl({ type = "header", name = GetString(SI_SYNERGY_NAME_TREE_UNDAUNTED) })
@@ -272,7 +272,7 @@ local function AddTrackingSettings()
 end
 
 ---------------------------------------------------------------------------------------------------
--- 🚀 Init
+-- Init
 ---------------------------------------------------------------------------------------------------
 function BSCAS:InitTargetTrackingMenu()
 	CreateTestSetting()

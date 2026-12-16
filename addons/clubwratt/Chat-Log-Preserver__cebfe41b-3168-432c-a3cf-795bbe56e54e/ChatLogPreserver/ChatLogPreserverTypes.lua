@@ -32,8 +32,10 @@
 ---@class ChatLogPreserverStateData
 ---@field savedVars ChatLogPreserverSavedVars
 ---@field settingsDefaults ChatLogPreserverSettingsData
----@field isRestoring boolean
----@field didRestore boolean
+---@field didRestore boolean printing the saved lines again has begun in this UI load
+---@field restoreLines ChatLogPreserverSavedMessage[]|nil the lines still being printed again, oldest first
+---@field restoreNext number the place in restoreLines of the next line to print
+---@field printingAgainFrame number|nil the frame time in which a saved line is being printed again
 ---@field isChatCallbackRegistered boolean
 
 ---@class ChatLogPreserverState
@@ -46,6 +48,8 @@
 ---@field Pieces fun(text: string, maxBytes: number): string[]
 ---@field SavedEntry fun(message: string, category: number): ChatLogPreserverSavedMessage
 ---@field MessageOf fun(entry: ChatLogPreserverSavedMessage): string
+---@field GAME_CHAT_LINES number
+---@field Newest fun(history: ChatLogPreserverSavedMessage[]|nil, count: number): ChatLogPreserverSavedMessage[]
 ---@field LongLineNote fun(message: string, pieces: number): string
 
 ---@class ChatLogPreserverActions

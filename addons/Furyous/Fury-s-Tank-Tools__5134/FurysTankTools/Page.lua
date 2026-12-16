@@ -169,7 +169,6 @@ end
 
 -- How many stages your points have reached: the star's jump points (0, 10, 20 ...) you passed.
 local function Stages(id, points)
-    if type(GetChampionSkillJumpPoints) ~= "function" then return 0, "" end
     local jumps = { GetChampionSkillJumpPoints(id) }
     local stages = 0
     for _, jump in ipairs(jumps) do
@@ -195,7 +194,7 @@ local function ReadChampion()
             if star and points > 0 then
                 -- The second number is the points to show the bonus for: your points (0 gives "0%").
                 local text = GetChampionSkillCurrentBonusText(id, points)
-                local description = type(GetChampionSkillDescription) == "function" and GetChampionSkillDescription(id) or ""
+                local description = GetChampionSkillDescription(id)
                 local slottable = CanChampionSkillTypeBeSlotted(GetChampionSkillType(id))
                 local entry = { name = name, kind = star.kind, points = points, text = text, description = description,
                                 slottable = slottable, slotted = slotted[id] == true, value = LastPercent(text), source = "game bonus text",
@@ -256,6 +255,11 @@ local function Read()
     s.protection = protection
     s.cp = ReadChampion()
     return s
+end
+
+-- 2026.12.10.01: for the Qualification Card's page 2 (QualifyStats.lua). The table is reused: read it, don't keep it.
+function TT.ReadStats()
+    return Read()
 end
 
 -- Fraction of a hit stopped: resistance, then the "damage taken" bonuses (Major/Minor Protection
@@ -620,7 +624,8 @@ end
 ------------------------------------------------------------------------------
 local TAUNT_TIP = "Taunt up: how much of the time from your first taunt on it until it died (or the fight ended) it was taunted by you. Not counted: time a boss was away (its health stood still for 15 seconds or more and it did not hit you), time another tank's taunt held it, and time you were dead. Dropped: how often your taunt ended while it was alive and nobody took it. Immune: how often it went taunt immune (that time is not counted either)."
 local viewIndex = 0            -- 0: the last fight (live); 1..n: FightList()
-local olderButton, newerButton, keepButton, nameButton, postButton, deleteButton
+local fightDrop, keepButton, nameButton, postButton, deleteButton
+local RefreshNow                -- Refresh, for code above it (2026.12.11.01)
 
 -- The name of a theme color, so a saved fight can keep its colors.
 local function ColorName(color)
@@ -1176,25 +1181,55 @@ function TT.DeleteAllFights()
     viewIndex = 0
 end
 
+-- 2026.12.11.01 (list standard): the Fight drop-down takes the place of the Older and Newer
+-- buttons. The last fight comes first, then the held boss fight, saved fights and recent fights,
+-- newest first (by time, not A to Z: these are fights, not names).
+local function FightChoices(list)
+    local choices = { { id = 0, label = "Last fight (live)" } }
+    for i, entry in ipairs(list) do
+        local snap = entry.snap
+        local what = snap.title or snap.boss or snap.zone or "Fight"
+        local label
+        if entry.kind == "boss" then
+            label = "Last boss fight: " .. what
+        elseif entry.kind == "saved" then
+            label = string.format("Saved %d: %s", entry.index, what)
+        else
+            label = string.format("Recent %d: %s", entry.index, what)
+        end
+        choices[#choices + 1] = { id = i, label = label, text = snap.whenText and (label .. "  (" .. snap.whenText .. ")") or label }
+    end
+    return choices
+end
+
 local function PlaceFightButtons(show, entry, canSave)
-    for _, button in ipairs({ olderButton, newerButton, keepButton, nameButton, postButton, deleteButton }) do
+    for _, button in ipairs({ fightDrop, keepButton, nameButton, postButton, deleteButton }) do
         button:SetHidden(not show)
     end
     if not show then return end
-    olderButton:ClearAnchors()
-    olderButton:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
-    newerButton:ClearAnchors()
-    newerButton:SetAnchor(LEFT, olderButton, RIGHT, 10, 0)
+    -- The page redraws while a fight runs: the list is only made again when it changed.
+    local list = FightList()
+    local shown = list[viewIndex]
+    local sig = table.concat({ viewIndex, #list, tostring(list[1] and list[1].snap), shown and shown.snap.title or "" }, "|")
+    fightDrop:ClearAnchors()
+    fightDrop:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
     keepButton:ClearAnchors()
-    keepButton:SetAnchor(LEFT, newerButton, RIGHT, 10, 0)
+    keepButton:SetAnchor(LEFT, fightDrop, RIGHT, 10, 0)
+    if sig ~= fightDrop.furySig then
+    fightDrop.furySig = sig
+    TT.Theme.SetDrop(fightDrop, { prefix = "Fight: ", choices = FightChoices(list), value = viewIndex, allId = 0, min = 240,
+        tip = "Which fight to look at: your last fight (live), your held boss fight, your saved fights or your recent fights.",
+        onPick = function(id)
+            viewIndex = id
+            RefreshNow()
+        end })
+    end
     nameButton:ClearAnchors()
     nameButton:SetAnchor(LEFT, keepButton, RIGHT, 10, 0)
     postButton:ClearAnchors()
     postButton:SetAnchor(LEFT, nameButton, RIGHT, 10, 0)
     deleteButton:ClearAnchors()
     deleteButton:SetAnchor(LEFT, postButton, RIGHT, 10, 0)
-    olderButton:SetEnabled(viewIndex < #FightList())
-    newerButton:SetEnabled(viewIndex > 0)
     keepButton:SetEnabled(canSave)
     nameButton:SetEnabled(entry ~= nil and entry.kind == "saved")
     postButton:SetEnabled(entry ~= nil or TT.LiveFightInfo() ~= nil)
@@ -1242,10 +1277,10 @@ local function DrawFight(sv, now)
         DrawSnapshot(snap, tips)
         return
     end
-    Section("Your last fight", "Every number about your last fight (or this one, while it lasts), also the ones you turned off in the Battle Box and the meter. Hover a line for what it means. Save keeps it; Older shows your saved and held fights.")
+    Section("Your last fight", "Every number about your last fight (or this one, while it lasts), also the ones you turned off in the Battle Box and the meter. Hover a line for what it means. Save keeps it; the Fight drop-down shows your saved and held fights.")
     if not sv.fightOn then
         PlaceFightButtons(#list > 0, nil, false)
-        Note("Turn on \"Track fights for the page\" in the settings to see this." .. (#list > 0 and " Older shows your saved fights." or ""))
+        Note("Turn on \"Track fights for the page\" in the settings to see this." .. (#list > 0 and " The Fight drop-down shows your saved fights." or ""))
         return
     end
     local info = TT.LiveFightInfo()
@@ -1325,6 +1360,7 @@ local function Refresh()
         child:SetHeight(childHeight)
     end
 end
+RefreshNow = Refresh
 
 local function SaveCompare()
     local s = Read()
@@ -1554,14 +1590,8 @@ local function Setup()
     graphBg:SetAnchorFill(graphBox)
     graphBg:SetAlpha(0.9)
     graphBox:SetHidden(true)
-    olderButton = FightButton("Older", "< Older", 120, function()
-        viewIndex = math.min(viewIndex + 1, #FightList())   -- 1.0.16: the whole list, not only hand-saved fights
-        Refresh()
-    end, "Shows the next older fight: your held boss fight, then your saved fights, then your recent fights.")
-    newerButton = FightButton("Newer", "Newer >", 120, function()
-        viewIndex = math.max(viewIndex - 1, 0)
-        Refresh()
-    end, "Shows the next newer saved fight, and after the newest your last fight again (live).")
+    fightDrop = T.DropDown(NAME .. "FightDrop", child)
+    fightDrop:SetHidden(true)
     keepButton = FightButton("Keep", "Save", 110, function()
         local entry = FightList()[viewIndex]
         local snap
@@ -1573,10 +1603,10 @@ local function Setup()
             snap = Stamp(Snapshot(GetFrameTimeMilliseconds()), info)
         end
         if SaveForGood(snap) then
-            TT.Msg("Fight saved. Find it on the tank page with Older.")
+            TT.Msg("Fight saved. Find it on the tank page in the Fight drop-down.")
         end
         Refresh()
-    end, "Saves the fight shown here for good (up to 50). Saved fights stay until you delete them; find them with Older.")
+    end, "Saves the fight shown here for good (up to 50). Saved fights stay until you delete them; find them in the Fight drop-down.")
     nameButton = FightButton("Name", "Name", 90, function()
         local entry = FightList()[viewIndex]
         if not entry or entry.kind ~= "saved" then return end

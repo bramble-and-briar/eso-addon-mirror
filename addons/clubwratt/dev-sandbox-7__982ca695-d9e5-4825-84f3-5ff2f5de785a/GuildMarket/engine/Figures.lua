@@ -43,8 +43,8 @@
 --     listings           the places Figures.Listing reads (the standing listings)
 --     sales              the guilds' sales seen in the days counted, of every level
 --     goings, gone       the goings kept (Figures.Going reads them); those neither bought nor put up again
---   AFTER Figures.Sell(stack, level, quality): sellFair, sellFairTotal, sellQuick, sellQuickTotal, sellBeat; the
---     level shown becomes the kind's. AFTER Figures.SellAt(total, stack): sellEach, sellBrings and Depth's figures:
+--   AFTER Figures.Sell(stack, level, quality, trader): sellFair, sellFairTotal, sellQuick, sellQuickTotal, sellBeat,
+--     sellBeatNear (trader: that of the store he lists into, Sell.Of); the level shown becomes the kind's. AFTER Figures.SellAt(total, stack): sellEach, sellBrings and Depth's figures:
 --     ahead, cheaper, tied, waitAt (hours), tierAt, trend (percent a day), trendKnown, trendStep
 --   AFTER Figures.Against(each): againstLow, againstOutside, againstGuild, againstFair: the price for one `each`
 --     against lowEach, the outside figure where it fits (outsideFits 1), seenEach and price, as percents over (above
@@ -57,16 +57,20 @@
 --   Figures.Listing(i) -> kind, trader, stack, total, each, ends, seller, margin, percent, deal, why, weight, level, price
 --                                  standing listing i with the rule's verdict on it (Deal.Listing), its weight
 --                                  in the price, and the Fair Price of its own level
---   Figures.Find(kind, trader, stack, total) -> i or nothing    the standing listing of those facts
+--   Figures.Judge(kind, stack, total) -> margin, percent, deal, price
+--                                  a listing of those facts that no standing listing counts (his own) under the
+--                                  same verdict (Deal.Judge) against its own level's group, and that Fair Price;
+--                                  all 0 where no group of its level is priced
+--   Figures.Find(kind, trader, stack, total, from) -> i or nothing    the standing listing of those facts (the first
+--                                   at or after `from`, 1 where not given)
 --   Figures.Going(i) -> kind, trader, stack, total, each, when, how, window, clear, chance, level
 --                                  going i: how it went (1 to 5), its window in seconds, and the chance the
 --                                  rule gives it of having been a sale
---   Figures.Sell(stack, level, quality), Figures.SellAt(total, stack)
+--   Figures.Sell(stack, level, quality, trader), Figures.SellAt(total, stack)
 --                                  run the rule Sell (SellAt runs Depth through it) and copy what they wrote into F
 --
---   Figures.Seen(i)                when standing listing i was last seen standing (its trader's last whole read,
---                                  or a later partial read that covered it, or the start of the read open that
---                                  added it), seconds
+--   Figures.Seen(i)                when standing listing i was last seen standing (facts/Still: Still.SeenAt, the
+--                                  read open as the making began), seconds; F.seenAt is the representative's
 --   Figures.Hear(fn)               fn(item, F) is called after each making (the index writes its codes there)
 --   Figures.CATEGORIES             the names of the categories, by number (facts/Answers' list)
 --
@@ -77,7 +81,7 @@
 -- qualities are priced apart, but for a piece of the set collection (the game's answer), whose qualities pool.
 --
 -- The settings the rules read are declared here with Evidence's defaults: keep, dealGold, quickGold, fastSales,
--- minTier, frameGold, framePercent, daysCounted, listPercent, bumpPercent.
+-- minTier, frameConf, frameDays, frameGold, framePercent, daysCounted, listPercent, bumpPercent.
 local GM = GuildMarket
 local Signal = GM.Signal
 local Settings = GM.Settings
@@ -87,7 +91,6 @@ local Items = GM.Items
 local Listings = GM.Listings
 local Sales = GM.Sales
 local Goings = GM.Goings
-local Traders = GM.Traders
 local Reads = GM.Reads
 local TraderTable = GM.TraderTable
 local Evidence = GM.Evidence
@@ -95,16 +98,17 @@ local Price = GM.Price
 local Pace = GM.Pace
 local Deal = GM.Deal
 local Sell = GM.Sell
+local Still = GM.Still
 
 local Figures = {}
 
 Figures.CATEGORIES = Answers.CATEGORIES
 
-local GEAR_CATEGORY, OTHER_CATEGORY = 4, 9
+local GEAR_CATEGORY, OTHER_CATEGORY = GM.Categories.CODE.gear, GM.Categories.CODE[GM.Categories.OTHER]
 local LISTING_S = Evidence.LISTING_S
 local DAY = 86400
-local SETTINGS = { "keep", "dealGold", "quickGold", "fastSales", "minTier", "frameGold", "framePercent", "daysCounted",
-  "listPercent", "bumpPercent" }
+local SETTINGS = { "keep", "dealGold", "quickGold", "fastSales", "minTier", "frameConf", "frameDays", "frameGold",
+  "framePercent", "daysCounted", "listPercent", "bumpPercent" }
 
 local floor = math.floor
 local In, Out = Evidence.In, Evidence.Out
@@ -126,12 +130,13 @@ local F = {
   margin = 0, percent = 0, floor = 0, deal = 0, why = 0, frame = 0, scalp = 0, put = 0, age = 0, seenAt = 0, sortSales = 0,
   listings = 0, sales = 0, goings = 0, gone = 0,
   ahead = 0, cheaper = 0, tied = 0, waitAt = 0, tierAt = 0, trend = 0, trendKnown = 0, trendStep = 0,
-  sellFair = 0, sellFairTotal = 0, sellQuick = 0, sellQuickTotal = 0, sellBeat = 0, sellEach = 0, sellBrings = 0,
+  sellFair = 0, sellFairTotal = 0, sellQuick = 0, sellQuickTotal = 0, sellBeat = 0, sellBeatNear = 0, sellEach = 0,
+  sellBrings = 0,
   againstLow = 0, againstOutside = 0, againstGuild = 0, againstFair = 0,
 }
 
 -- Beside In's arrays, by the same places: what a listing and a going are that the rules do not read.
-local listKind, listTotal, listSeller = {}, {}, {}
+local listKind, listTotal, listSeller, listSeen = {}, {}, {}, {}
 local goneKind, goneTotal = {}, {}
 -- The item's kinds met in this making: each one's level, quality and item id, read once.
 local kindRun, kindLevel, kindQuality, kindId = {}, {}, {}, {}
@@ -182,46 +187,18 @@ end
 -- The read open (Reads.Began), as the making began: its trader (0 for none) and when it began.
 local openTrader, openBegan = 0, 0
 
--- When a listing of a trader that ends at `ends` was last seen standing: the trader's last whole read, or a later
--- partial read that covered it; with no whole read, the oldest partial read kept. At the trader whose read is open,
--- a listing put up after every earlier read of it (its whole read, its partial reads and its searches' sightings,
--- these kept to the minute) can only have come from that read's pages: seen as it began. A listing's end is kept
--- to the hour, so its put-up time is taken half an hour early. One put up before keeps its time until the read is
--- over, since a listing that went shows on no page.
-local function SeenAt(trader, ends)
-  local seen = Traders.Info(trader)
-  local partials = Traders.Partials(trader)
-  local put, last = ends - LISTING_S, seen
-  if partials > 0 then
-    for p = 1, partials do
-      local at, since = Traders.Partial(trader, p)
-      if since > 0 and put >= since and at > seen then
-        seen = at
-      end
-      last = at + 60 > last and at + 60 or last
-    end
-    if seen == 0 then
-      seen = Traders.Partial(trader, partials)
-    end
-  end
-  if trader == openTrader and Traders.Sightings(trader) > 0 then
-    local _, at = Traders.Sighting(trader, 1)
-    last = at + 60 > last and at + 60 or last
-  end
-  return (trader == openTrader and put - 1800 > last) and openBegan or seen
-end
-
 local function FillListings(item, now)
   local newest, n = 0, 0
   for i = 1, Listings.Open(item) do
     local kind, trader, stack, price, ends, seller = Listings.Read(i)
-    if ends > now and stack > 0 then
+    if Listings.Stands(ends, now) and stack > 0 then
       local level, quality = KindOf(kind)
-      local seen, put = SeenAt(trader, ends), ends - LISTING_S
+      local put = ends - LISTING_S
+      local seen = Still.SeenAt(trader, put, openTrader, openBegan)
       TraderTable.Watch(trader)
       Evidence.Listing(price / stack, stack, level, quality, trader, ends, seen > put and seen - put or 0)
       n = n + 1
-      listKind[n], listTotal[n], listSeller[n] = kind, price, seller
+      listKind[n], listTotal[n], listSeller[n], listSeen[n] = kind, price, seller, seen
       newest = seen > newest and seen or newest
     end
   end
@@ -257,7 +234,9 @@ local function FillGoings(item)
       local level, quality = KindOf(kind)
       how = how > Evidence.WENT_BOTH and how - Goings.SEARCH or how
       TraderTable.Watch(trader)
-      Evidence.Going(price / stack, stack, when, window * 3600, how, clear, trader, level, quality)
+      local cut = TraderTable.Cut(trader)
+      Evidence.Going(price / stack, stack, when, window * 3600, how, clear, trader, level, quality,
+        TraderTable.DistrictAt(trader, when - window * 1800), cut and when - window * 1800 <= cut and 1 or nil)
       n = n + 1
       goneKind[n], goneTotal[n] = kind, price
       if how == Evidence.WENT_FREE or how == Evidence.WENT_UNDERCUT then
@@ -318,7 +297,8 @@ local function CopyListings()
     F.repEach, F.repStack, F.repTotal, F.repTrader, F.repEnds, F.repKind, F.repSeller, F.put = 0, 0, 0, 0, 0, 0, 0, 0
   end
   F.margin, F.percent, F.floor, F.deal, F.why = Out.margin, Out.percent, Out.floor, Out.deal, Out.why
-  F.frame, F.scalp, F.age, F.seenAt, F.sortSales = Out.frame, Out.scalp, Out.age, Out.seenAt, Out.sortSales
+  -- (seen as Figures.Seen says it, so the Market's Seen and an item page's are one value)
+  F.frame, F.scalp, F.age, F.seenAt, F.sortSales = Out.frame, Out.scalp, Out.age, rep > 0 and listSeen[rep] or 0, Out.sortSales
 end
 
 local function Settle(now)
@@ -390,8 +370,21 @@ function Figures.Listing(i)
     listSeller[i], margin, percent, deal, why, Out.listingWeight[i], In.listingLevel[i], Out.by.price[Out.listingGroup[i]]
 end
 
-function Figures.Find(kind, trader, stack, total)
-  for i = 1, In.listings do
+function Figures.Judge(kind, stack, total)
+  kindCount = Items.Kinds(F.item)
+  local level, quality = KindOf(kind)
+  local by = Out.by
+  for g = 1, Out.groups do
+    if by.level[g] == level and (In.byQuality ~= 1 or by.quality[g] == quality) then
+      local margin, percent, deal = Deal.Judge(In, Out, g, stack, total)
+      return margin, percent, deal, by.price[g]
+    end
+  end
+  return 0, 0, 0, 0
+end
+
+function Figures.Find(kind, trader, stack, total, from)
+  for i = from or 1, In.listings do
     if listTotal[i] == total and In.listingStack[i] == stack and In.listingTrader[i] == trader and listKind[i] == kind then
       return i
     end
@@ -409,11 +402,11 @@ local function CopyDepth()
   F.trend, F.trendKnown, F.trendStep = Out.trend, Out.trendKnown, Out.trendStep
 end
 
-function Figures.Sell(stack, level, quality)
-  Sell.Of(In, Out, stack, level, quality)
+function Figures.Sell(stack, level, quality, trader)
+  Sell.Of(In, Out, stack, level, quality, trader)
   CopyHead()
   F.sellFair, F.sellFairTotal, F.sellQuick, F.sellQuickTotal = Out.sellFair, Out.sellFairTotal, Out.sellQuick, Out.sellQuickTotal
-  F.sellBeat = Out.sellBeat
+  F.sellBeat, F.sellBeatNear = Out.sellBeat, Out.sellBeatNear
   memoItem = nil
 end
 
@@ -430,7 +423,7 @@ function Figures.Against(each)
 end
 
 function Figures.Seen(i)
-  return SeenAt(In.listingTrader[i], In.listingEnds[i])
+  return listSeen[i]
 end
 
 GM.Figures = Figures

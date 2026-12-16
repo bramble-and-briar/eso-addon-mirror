@@ -30,6 +30,7 @@
         icon        = "BadBatch/textures/bb_alerts.dds", -- optional, white on clear
         subtitle    = "Ready",              -- optional, second line on the card (default "3 pages")
         description = "One line for the Details panel.",
+        picture     = "BadBatch/textures/bb_pic_x.dds", -- optional, square store picture shown above the About text
         order       = 10,                   -- not used: tools are listed alphabetically
         pages = {
             {
@@ -45,6 +46,7 @@
                     { type = "edit",   label = "...", maxChars = 40, default = "", get = ..., set = ... },
                     { type = "button", label = "...", buttonText = "RUN", onClick = function() end },
                     { type = "info",   label = "...", value = function() return "text" end },
+                    -- slider extra (0.5.9): valueText = function(v) return "2.5x" end changes how the value reads
                 },
             },
         },
@@ -59,7 +61,7 @@ BB.name        = "BadBatch"          -- folder / manifest name, do not change
 BB.displayName = "The Bad Batch"
 BB.tagline     = "Cyrodiil PvP Tools"
 BB.author      = "RustedHulk"
-BB.version     = "0.5.2"
+BB.version     = "0.7.6"
 BB.icon        = "BadBatch/textures/badbatch_icon_64.dds"
 BB.tools       = BB.tools or {}
 
@@ -159,6 +161,7 @@ local function ValueText(opt)
         return opt.get() and "On" or "Off"
     elseif t == "slider" then
         local v = opt.get() or 0
+        if opt.valueText then return opt.valueText(v) end
         if opt.step and opt.step < 1 then return string.format("%.1f", v) end
         return tostring(zo_round(v))
     elseif t == "choice" then
@@ -238,6 +241,19 @@ local SWITCH_W, SWITCH_H, KNOB, KNOB_INSET = 66, 36, 26, 5
 local ROW_R = 12
 local PILL_H = 40
 local TRACK_W = 160
+
+-- Square store pictures (1024 x 1024, DXT1) shown in the About panel when a tool card
+-- is highlighted. A tool can also pass its own with RegisterTool{ picture = }.
+local STORE_PICTURES = {
+    badbatch    = "BadBatch/textures/bb_pic_badbatch.dds",
+    pvpalerts   = "BadBatch/textures/bb_pic_pvpalerts.dds",
+    crownbeam   = "BadBatch/textures/bb_pic_crownbeam.dds",
+    kdcounter   = "BadBatch/textures/bb_pic_kdcounter.dds",
+    sensitivity = "BadBatch/textures/bb_pic_sensitivity.dds",
+    ulttracker  = "BadBatch/textures/bb_pic_ulttracker.dds",
+    autoaccept  = "BadBatch/textures/bb_pic_autoaccept.dds",
+}
+local PIC_TOP, PIC_GAP = 32, 22
 
 local function Tex(name, parent, color, level)
     local t = wm:CreateControl(name, parent, CT_TEXTURE)
@@ -545,6 +561,24 @@ function BB:CreateScreen()
     dNote:SetAnchor(TOPLEFT, dDefault, BOTTOMLEFT, 0, 8)
     dNote:SetWidth(textW)
     dNote:SetVerticalAlignment(TEXT_ALIGN_TOP)
+    -- Store picture of the highlighted tool (About view only), centred at the top
+    local dPic = wm:CreateControl("BadBatchMenuDPicture", right, CT_TEXTURE)
+    dPic:SetDimensions(textW, textW)
+    dPic:SetAnchor(TOPLEFT, right, TOPLEFT, 32, PIC_TOP)
+    dPic:SetDrawLevel(L_ICON)
+    dPic:SetHidden(true)
+    self.dPic = dPic
+    -- Load every picture up front (invisible), so a missing file is known
+    -- before it would be shown as an empty box.
+    self.picProbes = {}
+    for id, path in pairs(STORE_PICTURES) do
+        local probe = wm:CreateControl("BadBatchMenuPicProbe_" .. id, right, CT_TEXTURE)
+        probe:SetDimensions(4, 4)
+        probe:SetAnchor(TOPLEFT, right, TOPLEFT, 0, 0)
+        probe:SetAlpha(0.01) -- near-invisible; fully transparent controls may skip loading
+        probe:SetTexture(path)
+        self.picProbes[path] = probe
+    end
     self.right = right
     self.dKicker, self.dTitle, self.dText, self.dDefault, self.dNote = dKicker, dTitle, dText, dDefault, dNote
 
@@ -604,6 +638,41 @@ function BB:VisibleRowCount()
     local footer = self.hasFooter and FOOTER_H or 0
     local n = math.floor((h - (self.rowsTop or 130) - footer - 12) / (ROW_HEIGHT + ROW_GAP))
     return zo_clamp(n, 3, MAX_ROWS)
+end
+
+-- The store picture for a tool, or nil if it has none or its file did not load.
+function BB:PictureFor(tool)
+    local path = tool and (tool.picture or STORE_PICTURES[tool.id])
+    if not path then return nil end
+    local probe = self.picProbes and self.picProbes[path]
+    if self.texturesSettled and probe and not TextureLoaded(probe) then
+        self.missingTextures = self.missingTextures or {}
+        self.missingTextures[path] = true
+        return nil
+    end
+    return path
+end
+
+-- Shows or hides the About picture and moves the text under it.
+function BB:LayoutDetailsPicture(path)
+    local right = self.right
+    self.dKicker:ClearAnchors()
+    if path then
+        local h = right:GetHeight()
+        if not h or h <= 0 then h = (GuiRoot:GetHeight() or 1080) - TOP + BOTTOM end
+        local textW = RIGHT_W - 64 -- same 32 side padding as the About text
+        local size = zo_clamp(h - 420, 200, textW) -- leave room for the text
+        self.dPic:SetTexture(path)
+        self.dPic:SetDimensions(size, size)
+        -- centred, with the same side padding as the text (a plain TOP anchor sat flush left on PS5)
+        self.dPic:ClearAnchors()
+        self.dPic:SetAnchor(TOPLEFT, right, TOPLEFT, 32 + zo_floor((textW - size) / 2), PIC_TOP)
+        self.dPic:SetHidden(false)
+        self.dKicker:SetAnchor(TOPLEFT, right, TOPLEFT, 32, PIC_TOP + size + PIC_GAP)
+    else
+        self.dPic:SetHidden(true)
+        self.dKicker:SetAnchor(TOPLEFT, right, TOPLEFT, 32, 32)
+    end
 end
 
 function BB:CurrentTool()
@@ -791,6 +860,7 @@ local function DefaultText(opt)
     local t = opt.type
     if t == "toggle" then return opt.default and "On" or "Off" end
     if t == "slider" then
+        if opt.valueText then return opt.valueText(opt.default) end
         if opt.step and opt.step < 1 then return string.format("%.1f", opt.default) end
         return tostring(zo_round(opt.default))
     end
@@ -877,6 +947,9 @@ function BB:Refresh()
         default = d and ("Default: " .. d) or ""
         note = d and (accountNote .. "\nSquare resets this setting. Triangle resets the page.") or accountNote
     end
+    local pic = (not inOptions) and self:PictureFor(tool) or nil
+    if pic then note = "" end -- room for the picture
+    self:LayoutDetailsPicture(pic)
     self.dKicker:SetText(kicker)
     self.dTitle:SetText(title)
     self.dText:SetText(text)
@@ -1211,7 +1284,7 @@ function BB:RegisterMasterSwitch()
                       set = function(value) self:SetEnabled(value) end },
                     -- Info footer (grey text under the rows, not settings)
                     { type = "info", label = "Version", diag = true, value = function() return self.version end },
-                    { type = "info", label = "Tools loaded", diag = true, value = function() return tostring(#self.tools - 1) .. " of 3" end },
+                    { type = "info", label = "Tools loaded", diag = true, value = function() return tostring(#self.tools - 1) .. " of 6" end },
                     { type = "info", label = "Menu pictures", diag = true, value = function() return self:TextureStatus() end },
                 },
             },

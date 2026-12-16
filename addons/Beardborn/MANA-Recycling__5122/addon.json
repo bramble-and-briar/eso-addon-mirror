@@ -22,7 +22,7 @@
     "MANARecycling"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5122/",
-  "fingerprint": "a219d99107302d113923e1d3f8cea7c8d2359d678767ad3106b4c6ed433b900e",
+  "fingerprint": "77950864cecb39dc29366b44827274f34eb63b2779c9a9bd8c23982650f915cd",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18829.png"
   ],
@@ -32,11 +32,11 @@
   "source_id": "5122",
   "source_url": "https://www.esoui.com/downloads/info5122-MANARecycling.html",
   "stats": {
-    "downloads": 21,
+    "downloads": 78,
     "favorites": 2,
-    "monthly_downloads": 17
+    "monthly_downloads": 77
   },
   "title": "MANA Recycling",
-  "updated_at": 1795954321000,
-  "version": "1.0.3"
+  "updated_at": 1797166600000,
+  "version": "1.0.4"
 }

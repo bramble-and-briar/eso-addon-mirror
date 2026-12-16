@@ -1,6 +1,7 @@
 local ME = AllinOne
 local GS = {}
 ME.GroupShare = GS
+GS.featureName = "Group Sharing"
 
 --------------------------------------------------
 -- Config
@@ -263,9 +264,8 @@ function GS:WarnHolder(holder)
     if warned then return end
     warned = true
     local name = holder or OTHER_LIBRARY
-    local text = "Group Sharing is off because " .. name .. " is using the group channel. "
-        .. "Only one can use it at a time. To use Group Sharing, turn off " .. name .. " in Add-Ons."
-    if name == OTHER_LIBRARY then text = text .. " This also turns off the add-ons that need it." end
+    local text = "Group Sharing is off because " .. name .. " is on. To use it, turn off " .. name .. " in Add-Ons."
+    if name == OTHER_LIBRARY then text = text .. " " .. ME:TipWarn("Add-ons that need it turn off too.") end
     ME:Chat(ME:ChatPrefix(CHAT_TAG) .. text)
 end
 
@@ -480,37 +480,25 @@ end
 function GS:GetOptions()
     return {
         {
-            type    = "submenu",
+            type    = "toggle",
             name    = "Group Sharing",
-            tooltip = "Shares these with group members who use " .. ME:Brand("All In One") .. ", and shows theirs:\n"
-                   .. ME:Bullets({ "Ultimate", "Magicka and stamina", "DPS and HPS", "Camp lock", "Name color" })
-                   .. "\n\n" .. ME.SAVED_ACCOUNT_TIP,
-            options = {
-                {
-                    type    = "toggle",
-                    name    = "Enabled",
-                    preset  = "YES_NO",
-                    default = GS.defaults.groupShareEnabled,
-                    tooltip = "Shares these with group members who use " .. ME:Brand("All In One") .. ", and shows theirs:\n"
-                           .. ME:Bullets({ "Ultimate", "Magicka and stamina", "DPS and HPS", "Camp lock", "Name color" })
-                           .. "\n\n" .. ME:TipName("Group Frames") .. " and the " .. ME:TipName("DPS / HPS Meter") .. " use it.",
-                    details = function()
-                        return GS:StatusText() .. "\n\n"
-                            .. "Only one add-on library can use the group channel at a time.\n"
-                            .. ME:Bullets({
-                                "If " .. OTHER_LIBRARY .. " is on, Group Sharing stays off",
-                                "Turning off " .. OTHER_LIBRARY .. " also turns off the add-ons that need it",
-                            })
-                    end,
-                    getFunc = function() return SV().groupShareEnabled end,
-                    setFunc = function(val)
-                        SV().groupShareEnabled = val
-                        GS:Refresh()
-                        local panel = ME.settingsPanel
-                        if panel and panel.Refresh then panel:Refresh() end
-                    end,
-                },
-            },
+            preset  = "YES_NO",
+            default = GS.defaults.groupShareEnabled,
+            tooltip = function()
+                return "Sends your info to group members who use " .. ME:Brand("All In One") .. ", and shows theirs:\n"
+                    .. ME:Bullets({ ME:GameIcon("ultimate") .. "Ult", "Magicka and stamina", "DPS and HPS", "Camp lock", "Name color" })
+                    .. "\n\n" .. ME:TipName("Group Frames") .. ", the " .. ME:TipName("DPS / HPS Meter") .. ", the multiplayer games and build sharing need it.\n\n"
+                    .. GS:StatusText() .. "\n\n"
+                    .. ME:TipWarn("Only one add-on library can use the group channel at a time. If " .. OTHER_LIBRARY .. " is on, Group Sharing stays off.")
+                    .. "\n\n" .. ME.SAVED_ACCOUNT_TIP .. "\n\n" .. ME:DefaultTip("No")
+            end,
+            getFunc = function() return SV().groupShareEnabled end,
+            setFunc = function(val)
+                SV().groupShareEnabled = val
+                GS:Refresh()
+                local panel = ME.settingsPanel
+                if panel and panel.Refresh then panel:Refresh() end
+            end,
         },
     }
 end

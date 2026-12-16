@@ -188,8 +188,16 @@ function GF:FillFrame(f, d)
     f.icon1:SetHidden(texture1 == "")
     f.icon2:SetHidden(texture2 == "")
     local iconAlpha = d.offline and 0.5 or 1
-    f.icon1:SetColor(1, 1, 1, iconAlpha)
-    f.icon2:SetColor(1, 1, 1, iconAlpha)
+    if hasUlt and share.ult1 > 0 then
+        f.icon1:SetColor(1, 1, 1, iconAlpha)
+    else
+        f.icon1:SetColor(d.roleR or 1, d.roleG or 1, d.roleB or 1, iconAlpha)
+    end
+    if hasUlt and share.ult2 > 0 then
+        f.icon2:SetColor(1, 1, 1, iconAlpha)
+    else
+        f.icon2:SetColor(d.classR or 1, d.classG or 1, d.classB or 1, iconAlpha)
+    end
     SetCover(f.cover1, f.iconSize, pct1, hasUlt and share.ult1 ~= 0)
     SetCover(f.cover2, f.iconSize, pct2, hasUlt and share.ult2 ~= 0)
 
@@ -295,7 +303,10 @@ function GF:FillFrame(f, d)
             end
         end
     end
-    f.text:SetText(text)
+    if f.textShown ~= text then
+        f.textShown = text
+        f.text:SetText(text)
+    end
 end
 
 local function OwnName()
@@ -335,8 +346,8 @@ function Shared.LiveData(tag, index)
     d.healthMax  = healthMax or 0
     d.shield     = Shared.VisualValue(tag, ATTRIBUTE_VISUAL_POWER_SHIELDING)
     d.trauma     = Shared.VisualValue(tag, ATTRIBUTE_VISUAL_TRAUMA)
-    d.roleIcon   = online and Shared.RoleIcon(role, GetUnitAlliance(tag)) or (ZO_GetAllianceSymbolIcon(GetUnitAlliance(tag)) or "")
-    d.classIcon  = Shared.ClassIcon(GetUnitClassId(tag))
+    d.roleIcon, d.roleR, d.roleG, d.roleB = Shared.RoleIcon(online and role or nil, GetUnitAlliance(tag))
+    d.classIcon, d.classR, d.classG, d.classB = Shared.ClassIcon(GetUnitClassId(tag))
     d.camp       = share and share.camp or false
     d.share      = share
     d.role       = role
@@ -356,6 +367,7 @@ end
 
 function Shared.PreviewData(p)
     local max = 30000
+    local classIcon, classR, classG, classB = Shared.ClassIcon(p.classId)
     local share = nil
     if p.ult then
         share = {
@@ -378,7 +390,13 @@ function Shared.PreviewData(p)
         shield     = (p.shield or 0) * max,
         trauma     = (p.trauma or 0) * max,
         roleIcon   = Shared.RoleIcon(p.role),
-        classIcon  = Shared.ClassIcon(p.classId),
+        roleR      = 1,
+        roleG      = 1,
+        roleB      = 1,
+        classIcon  = classIcon,
+        classR     = classR,
+        classG     = classG,
+        classB     = classB,
         camp       = p.camp,
         share      = share,
         role       = p.role,

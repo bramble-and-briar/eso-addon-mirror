@@ -36,11 +36,23 @@ function Timers:Build()
 
     local header = FurysCharacterTracker_TimersHeader
     local titles = { { "Name", "Character" }, { "Craft", "Craft" }, { "Item", "Item" }, { "Trait", "Trait" }, { "Left", "Time left" }, { "Ends", "Finishes" } }
+    -- 2026.12.11.01 (list standard): every heading sorts (click again to turn it around, a third
+    -- click goes back to "needs you first"), and a search box sits in the title bar.
+    self.heads = {}
     for _, title in ipairs(titles) do
         local label = header:GetNamedChild(title[1])
         label:SetFont(T.FONT_HEADER)
         Paint(label, title[2], T.RGB.BLUE)
+        label:SetMouseEnabled(true)
+        label:SetHandler("OnMouseUp", function(_, _, upInside)
+            if upInside then self:ClickSort(title[1]) end
+        end)
+        T.Tip(label, "Click to sort by this column. Click again to turn the order around; a third click goes back to what needs you first.")
+        self.heads[title[1]] = { label = label, text = title[2] }
     end
+    self.search = T.SearchBox("FurysCharacterTracker_TimersSearch", FurysCharacterTracker_Timers, 220, "Search",
+        function() self:Refresh() end, "Type part of a character, craft, item or trait to show only those lines.")
+    self.search:SetAnchor(TOPRIGHT, FurysCharacterTracker_Timers, TOPRIGHT, -52, 12)
     FurysCharacterTracker_TimersLegend:SetText("|cFFC857Amber|r needs you (done or idle)  ·  white researching  ·  updates every 30 seconds  ·  /fct timers")
 
     local pos = CT.sv.timersWindow
@@ -54,9 +66,39 @@ function Timers.SavePosition()
     CT.sv.timersWindow = { x = FurysCharacterTracker_Timers:GetLeft(), y = FurysCharacterTracker_Timers:GetTop() }
 end
 
+local SORT_FIELD = { Name = "name", Craft = "craft", Item = "item", Trait = "trait" }
+
+function Timers:ClickSort(key)
+    local sort = CT.sv.timersSort
+    if not sort or sort.key ~= key then
+        CT.sv.timersSort = { key = key }
+    elseif not sort.desc then
+        sort.desc = true
+    else
+        CT.sv.timersSort = nil
+    end
+    self:Refresh()
+end
+
 function Timers:Refresh()
     if not self.list then return end
-    local rows = CT.Research.Rows(CT.Data(), GetTimeStamp())
+    local now = GetTimeStamp()
+    local rows = CT.Research.Rows(CT.Data(), now)
+    rows = T.SearchRows(rows, self.search:GetSearch(), function(row)
+        local text = CT.Pages.TimerRow(row, now)
+        return table.concat({ text.name or "", text.craft or "", text.item or "", text.trait or "", text.left or "" }, " ")
+    end)
+    local sort = CT.sv.timersSort
+    if sort then
+        local field = SORT_FIELD[sort.key]
+        rows = T.SortRows(rows, function(row)
+            if field then return CT.Pages.TimerRow(row, now)[field] end
+            return row.kind == "timer" and (row.endsAt - now) or 0   -- Time left and Finishes: by the clock
+        end, sort.desc)
+    end
+    for key, head in pairs(self.heads) do
+        head.label:SetText(T.HeadText(head.text, sort ~= nil and sort.key == key, sort ~= nil and sort.desc))
+    end
     ZO_ScrollList_Clear(self.list)
     local scrollData = ZO_ScrollList_GetDataList(self.list)
     for i, row in ipairs(rows) do
@@ -65,8 +107,9 @@ function Timers:Refresh()
     end
     ZO_ScrollList_Commit(self.list)
     FurysCharacterTracker_TimersSubtitle:SetText(CT.ViewLabel())
-    FurysCharacterTracker_TimersSummary:SetText(CT.Pages.TimersSummary(rows))
-    FurysCharacterTracker_TimersHeader:SetHidden(#rows == 0)
+    local searching = self.search:GetSearch() ~= ""
+    FurysCharacterTracker_TimersSummary:SetText((searching and #rows == 0) and "Nothing fits the search." or CT.Pages.TimersSummary(rows))
+    FurysCharacterTracker_TimersHeader:SetHidden(#rows == 0 and not searching)
 end
 
 function Timers:Show()

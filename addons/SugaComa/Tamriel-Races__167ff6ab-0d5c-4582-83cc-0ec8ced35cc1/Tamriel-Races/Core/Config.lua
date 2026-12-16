@@ -3,8 +3,8 @@ local TR = TamrielRaces
 
 TR.Config = {
     addonName = "Tamriel-Races",
-    displayName = "Tamriel Races - STARS Edition",
-    version = "0.9.0-rc",
+    displayName = "Tamriel Races",
+    version = "0.9.4",
     savedVariablesName = "TamrielRaces_SV",
     savedVariablesVersion = 4,
     updateName = "TamrielRacesTick",
@@ -94,7 +94,7 @@ function TR.Util.GetCheckpointMapPosition(checkpoint, mapId)
 end
 
 function TR:NotifyChanged()
-    if LibSTARSConnect and type(LibSTARSConnect.NotifyDataChanged) == "function" then
-        LibSTARSConnect:NotifyDataChanged("tamriel_races")
+    if DragonWallReverb and type(DragonWallReverb.NotifyDataChanged) == "function" then
+        DragonWallReverb:NotifyDataChanged("tamriel_races")
     end
 end

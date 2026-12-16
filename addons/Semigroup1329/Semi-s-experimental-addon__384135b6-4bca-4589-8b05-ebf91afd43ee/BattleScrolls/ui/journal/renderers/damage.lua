@@ -8,7 +8,7 @@
 -- All functions are stateless - filters come from context.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

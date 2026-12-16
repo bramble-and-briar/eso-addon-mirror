@@ -3,11 +3,15 @@
 --  Distributed under The MIT License (MIT) (see LICENSE file)
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
 
 local ChatOutput = LUIE.ChatOutput
 local eventManager = GetEventManager()
+local CALLBACK_MANAGER = CALLBACK_MANAGER
 local moduleName = LUIE.name .. "ChatAnnouncements"
 
 local chatRouterPreHookRegistered = false
@@ -84,7 +88,7 @@ function ChatAnnouncements.OnErrorSocialChat(_, error)
 end
 
 local function RegisterChatRouterPreHookOnce()
-    if chatRouterPreHookRegistered or not CHAT_ROUTER or not IsChatSystemAvailableForCurrentPlatform() then
+    if chatRouterPreHookRegistered or not IsChatSystemAvailableForCurrentPlatform() then
         return
     end
     chatRouterPreHookRegistered = true
@@ -106,7 +110,7 @@ local function RegisterChatRouterPreHookOnce()
 end
 
 local function RegisterFormatterPostHookOnce()
-    if formatterPostHookRegistered or not CHAT_ROUTER or not IsChatSystemAvailableForCurrentPlatform() then
+    if formatterPostHookRegistered or not IsChatSystemAvailableForCurrentPlatform() then
         return
     end
     formatterPostHookRegistered = true

@@ -39,36 +39,87 @@ local function PrintStatus()
         ADK.Data.HistoryReady() and "on" or "off"))
 end
 
-local function Test()
+-- ── Frame control (shared by the settings panel and /antidk) ─────────────────
+--- sample data on every frame of the active layout that isn't hidden
+function ADK.Preview()
+    local any = false
+    for key in pairs(ADK.WINDOWS) do any = any or ADK.UI.Kit.IsEnabled(key) end
+    if not any then ADK.Msg("Every frame is hidden. /antidk show brings them back.") return end
     ADK.UI.Kit.Hold(nil, 16000)          -- previews show even out of combat
     ADK.UI.Radar.Test()
     ADK.UI.Corrosive.Test()
     ADK.UI.Alerts.Test()
-    zo_callLater(function() ADK.UI.Recap.Test() end, 1800)
+    ADK.UI.Recap.Test()
+end
+
+--- take everything off the screen and forget the current fight
+function ADK.ClearFrames()
+    ADK.UI.Corrosive.Hide(true)
+    ADK.UI.Alerts.Clear()
+    ADK.UI.Recap.Hide()
+    ADK.Trackers.Reset(false)
+    ADK.UI.Kit.ClearHolds()
+    ADK.UI.Radar.Refresh()
+end
+
+function ADK.SetUnlocked(unlocked)
+    ADK.savedVars.unlocked = unlocked and true or false
+    ADK.UI.Kit.SetUnlocked(ADK.savedVars.unlocked)
+    if unlocked then ADK.Preview() else ADK.ClearFrames() end
+end
+
+--- call after changing any show / hide setting
+function ADK.ApplyVisibility()
+    ADK.UI.Kit.RefreshVisibility()
+    ADK.UI.Radar.Refresh()
+end
+
+local FRAME_WORDS = { radar = "main", panel = "main", corrosive = "corrosive", alerts = "avoid", recap = "recap" }
+
+local function ShowHide(show, word)
+    if word == "" or word == "all" then
+        ADK.savedVars.hideAllFrames = not show
+        if show then
+            for _, w in pairs(ADK.WINDOWS) do ADK.savedVars[w.show] = true end
+        end
+        ADK.Msg(show and "All frames on." or "All frames hidden. /antidk show brings them back.")
+    elseif FRAME_WORDS[word] then
+        ADK.savedVars[ADK.WINDOWS[FRAME_WORDS[word]].show] = show
+        ADK.Msg(word .. (show and " on." or " hidden.")
+            .. (show and ADK.Get("hideAllFrames") and " All frames are still hidden: /antidk show" or ""))
+    else
+        ADK.Msg("/antidk hide | show, or one of: radar, corrosive, alerts, recap")
+        return
+    end
+    ADK.ApplyVisibility()
 end
 
 local function Slash(arg)
     local cmd = zo_strlower(zo_strtrim(arg or ""))
+    local verb, rest = cmd:match("^(%a+)%s*(.*)$")
     if cmd == "" or cmd == "settings" then
         local panel = ADK.Config.Settings.panel
         if panel and LibAddonMenu2 then LibAddonMenu2:OpenToPanel(panel) return end
-        ADK.Msg("/antidk test | unlock | lock | history | status | reset | catalog | debug")
+        ADK.Msg("/antidk test | hide | show | unlock | lock | layout | history | status | reset | catalog | debug")
     elseif cmd == "test" then
-        Test()
+        ADK.Preview()
     elseif cmd == "unlock" or cmd == "lock" then
-        ADK.savedVars.unlocked = (cmd == "unlock")
-        ADK.UI.Kit.SetUnlocked(ADK.savedVars.unlocked)
-        if ADK.savedVars.unlocked then Test() end
-        ADK.UI.Radar.Refresh()
+        ADK.SetUnlocked(cmd == "unlock")
         ADK.Msg(ADK.savedVars.unlocked and "Frames unlocked - drag them, then /antidk lock." or "Frames locked.")
+    elseif verb == "hide" or verb == "show" then
+        ShowHide(verb == "show", rest)
+    elseif cmd == "layout" or cmd == "layout clean" or cmd == "layout classic" then
+        local want = (cmd == "layout clean" and "Clean") or (cmd == "layout classic" and "Classic")
+            or (ADK.layout == "Classic" and "Clean" or "Classic")
+        ADK.savedVars.uiLayout = want
+        if want == ADK.layout then ADK.Msg("Already using the " .. want .. " layout.") return end
+        ReloadUI("ingame")
     elseif cmd == "history" then
         ADK.PrintHistory()
     elseif cmd == "status" then
         PrintStatus()
     elseif cmd == "reset" then
-        ADK.Trackers.Reset(false)
-        ADK.UI.Alerts.Clear()
-        ADK.UI.Corrosive.Hide(true)
+        ADK.ClearFrames()
         ADK.Msg("Tracking state cleared.")
     elseif cmd == "catalog" then
         ADK.Data.BuildCatalog(true)
@@ -76,7 +127,7 @@ local function Slash(arg)
         ADK.Feed.debugStuns = not ADK.Feed.debugStuns
         ADK.Msg("Stun debug " .. (ADK.Feed.debugStuns and "on - matched stuns and unmatched CC on you print here." or "off."))
     else
-        ADK.Msg("/antidk test | unlock | lock | history | status | reset | catalog | debug")
+        ADK.Msg("/antidk test | hide | show | unlock | lock | layout | history | status | reset | catalog | debug")
     end
 end
 
@@ -99,10 +150,16 @@ local function OnAddOnLoaded(_, addOnName)
     end
     -- v1.5 keys that no longer exist
     ADK.savedVars.wingsCombatTimeout = nil
+    ADK.savedVars.unlocked = false       -- never come back from a reload with frames pinned open
     -- v2.0.1: backdrops are transparent by default; move existing users over once
     if not ADK.savedVars.transparentDefault then
         ADK.savedVars.glassOpacity = 0
         ADK.savedVars.transparentDefault = true
+    end
+
+    if ADK.Get("uiLayout") == "Classic" then
+        ADK.layout = "Classic"
+        ADK.UI.Classic.Install()
     end
 
     Step("UI", function()

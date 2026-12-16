@@ -81,8 +81,9 @@ local strings = {
 	EVT_EVENT_INFO_UNDAUNTED = "18.-30.Sept. 2025, täglich 2 Scheine pro Konto für das Looten des letzten Bosses von GRUPPEN-Verliesen. Das muss nicht über den Dungeon finder ablaufen",
 --	EVT_EVENT_INFO_UNDAUNTED = "7.-19.Sept. 2023, täglich 2 Scheine pro Konto für das Looten des letzten Bosses von GRUPPEN-Verliesen. Das muss nicht über den Dungeon finder ablaufen",
 -- "Early"	EVT_EVENT_INFO_UNDAUNTED = "Früher Sept. 2023, täglich 2 Scheine pro Konto für das Looten des letzten Bosses von GRUPPEN-Verliesen. Das muss nicht über den Dungeon finder ablaufen",
-	
-	EVT_EVENT_INFO_NEW_LIFE = "18.Dec. 2025-6.Jan. 2026. 3 tickets/day/account from turning in your first New Life (or Old Life) daily quest. PASSIVE DOUBLE XP!",
+
+	EVT_EVENT_INFO_NEW_LIFE = "16.Dec. 2026-6.Jan. 2027. 300 trade bars/day/account from turning in your first New Life (or Old Life) daily quest. PASSIVE DOUBLE XP!",
+--	EVT_EVENT_INFO_NEW_LIFE = "18.Dec. 2025-6.Jan. 2026. 3 tickets/day/account from turning in your first New Life (or Old Life) daily quest. PASSIVE DOUBLE XP!",
 --	EVT_EVENT_INFO_NEW_LIFE = "19.Dec. 2024-7.Jan. 2025. 3 tickets/day/account from turning in your first New Life (or Old Life) daily quest. DOUBLE XP PASSIVE NOW!",
 	--	EVT_EVENT_INFO_NEW_LIFE = "21.Dec. 2023-9.Jan. 2024. (60 Scheine) 3 tickets/day/account from turning in your first New Life (or Old Life) daily quest. DOUBLE XP PASSIVE NOW!",
 

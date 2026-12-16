@@ -12,12 +12,11 @@
 --   4. UI (dpsMeter, onboarding) - Display components
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 
 BattleScrolls = BattleScrolls or {}
-BattleScrolls.addonName = "ESOSemisDebugPlayground"
 
 -- Both load and activation dispatches share the engine's execution budget
 -- with other addons. Start the settling delay after those events are delivered.

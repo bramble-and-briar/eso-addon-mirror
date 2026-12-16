@@ -111,7 +111,6 @@ local function CreateControls()
   TRACK.controls = {}
 
   for i = 1, #TSG_LIST do
-    -- Namensschema deiner XML: "$(parent)Cooldown" + Index
     WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Cooldown", BSCASTackingUI, "BSCASTackingCD", i)
     local root = BSCASTackingUI:GetNamedChild("Cooldown"..i)
     local icon = root:GetNamedChild("Icon")
@@ -251,8 +250,12 @@ local function OnCombatEvent(_, result, _, _, _, _, sourceName, _, targetName, _
 
   local cfg = SYNERGYLIST[abilityId]
   if not (cfg and cfg.enable) then
-    if debug_mode and GetAbilityDuration(abilityId) >= 10000 then
-      dbg("GAINED Unknown ID[%d] Name[%s] Dur[%d]", abilityId, GetAbilityName(abilityId), GetAbilityDuration(abilityId))
+    if debug_mode then
+        local duration = GetAbilityDuration(abilityId)
+        if duration >= 10000 then
+            dbg("GAINED Unknown ID[%d] Name[%s] Dur[%d]",
+                abilityId, GetAbilityName(abilityId), duration)
+        end
     end
     return
   end

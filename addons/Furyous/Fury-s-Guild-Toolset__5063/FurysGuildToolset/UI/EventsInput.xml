@@ -73,23 +73,42 @@
                 </Button>
             </Controls>
         </TopLevelControl>
-        <!-- 1.25.7 (Albert): the Invite by code window, opened from the status button in the
-             Events tab's title row. Its buttons and boxes are made in Events:CodeWindowControl. -->
-        <TopLevelControl name="FurysGuildToolset_EventsCode" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
-            <Dimensions x="640" y="500" />
+        <!-- 2026.12.13.01: Weekly mail's template window and its reminder pop-up. Their boxes and
+             buttons are made in EventsMail.lua (Events:MailTemplateWindow, Events:ShowMailReminder). -->
+        <TopLevelControl name="FurysGuildToolset_EventsMailTemplate" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="660" y="570" />
             <Anchor point="CENTER" />
             <Controls>
                 <Backdrop name="$(parent)BG" centerColor="0F0E1F" edgeColor="4A3D99" alpha="1">
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="Invite by code">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="Mail template">
                     <Anchor point="TOPLEFT" offsetX="16" offsetY="10" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
                     <Anchor point="TOPRIGHT" offsetX="-10" offsetY="10" />
-                    <OnClicked>SCENE_MANAGER:HideTopLevel(FurysGuildToolset_EventsCode)</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Close. Invite by code keeps running as it is.")</OnMouseEnter>
+                    <OnClicked>SCENE_MANAGER:HideTopLevel(FurysGuildToolset_EventsMailTemplate)</OnClicked>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Close without saving (Esc)")</OnMouseEnter>
+                    <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+        <TopLevelControl name="FurysGuildToolset_EventsMailRemind" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="440" y="170" />
+            <Anchor point="CENTER" offsetY="-120" />
+            <Controls>
+                <Backdrop name="$(parent)BG" centerColor="0F0E1F" edgeColor="4A3D99" alpha="1">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="Weekly events mail">
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="10" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-10" offsetY="10" />
+                    <OnClicked>FurysGuildToolset.Events:AnswerMailReminder("later")</OnClicked>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Close: asks again in 2 hours.")</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
             </Controls>

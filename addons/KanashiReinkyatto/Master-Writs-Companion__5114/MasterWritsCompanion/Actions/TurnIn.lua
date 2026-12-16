@@ -16,7 +16,36 @@ local NEXT_QUEST_DELAY_MS = 100
 local COOLDOWN_WAIT_LIMIT_MS = 5000
 -- Like Dolgubon's Lazy Writ Crafter: options are picked as soon as shown, the conversation closes when
 -- nothing is left, nothing heavy runs during it.
-local FREE_SLOT_RESERVE = 2
+local FREE_SLOT_RESERVE = MasterWritsCompanion.BAG_RESERVE
+
+-- Too full for a writ's rewards: said once until there is room again.
+local roomSaid = false
+
+-- Stopped for want of room: as soon as something leaving the bag makes the room, the red message goes and, with
+-- Autodelivery on, quests start again. No polling: the bag's own updates wake it.
+local ROOM_NS = EVENT_NS .. "Room"
+local function WaitForRoom()
+  EVENT_MANAGER:UnregisterForEvent(ROOM_NS, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+  EVENT_MANAGER:RegisterForEvent(ROOM_NS, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, _, _, _, _, _, change)
+    if (change or 0) >= 0 or GetNumBagFreeSlots(BAG_BACKPACK) < FREE_SLOT_RESERVE then return end
+    EVENT_MANAGER:UnregisterForEvent(ROOM_NS, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    roomSaid = false
+    MasterWritsCompanion.Activity.DismissIf(L.ACTIVITY_STARTING_QUESTS)
+    zo_callLater(MasterWritsCompanion.TurnIn.AutoStart, 0)
+  end)
+  EVENT_MANAGER:AddFilterForEvent(ROOM_NS, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
+end
+local function HasRoom()
+  if GetNumBagFreeSlots(BAG_BACKPACK) >= FREE_SLOT_RESERVE then
+    roomSaid = false
+    return true
+  end
+  if not roomSaid then
+    roomSaid = true
+    MasterWritsCompanion.Print(L.KEEP_SLOTS_FREE, FREE_SLOT_RESERVE)
+  end
+  return false
+end
 -- Hand-ins only at mediators: names from MasterWritsCompanion.L.MEDIATORS plus any NPC a writ was handed in to. Options are
 -- told by type, not text.
 local function IsMediator(npc)
@@ -190,6 +219,12 @@ local EVENT_START_TRIES = 3
 -- The holiday quest just accepted, until it is in the journal: its name is learned then (see OnQuestAdded).
 local startedEvent
 local STARTED_EVENT_MS = 10000
+-- A holiday quest being started: its writ used and the offer awaited, or accepted and not yet in the journal (its
+-- offer window still closing). Open rewards waits.
+function MasterWritsCompanion.TurnIn.StartingEventQuest()
+  return (eventStart ~= nil and eventStart.usedAt ~= nil)
+    or (startedEvent ~= nil and GetGameTimeMilliseconds() - startedEvent.at < OFFER_TIMEOUT_MS)
+end
 
 -- manual: by the Start button, without Autodelivery.
 local function StartEventQuest(manual)
@@ -197,12 +232,13 @@ local function StartEventQuest(manual)
   local writ, group = ReadyEventWrit()
   if not writ then return end
   eventStart = { slot = writ.slot, uid = writ.uid, name = group.name, event = group.event, craft = group.type,
-    since = GetGameTimeMilliseconds() }
+    group = group, since = GetGameTimeMilliseconds() }
   ShowEventState()
   EVENT_MANAGER:RegisterForEvent(EVENT_NS .. "Event", EVENT_QUEST_OFFERED, function()
     if not (eventStart and eventStart.usedAt) then return end
     MasterWritsCompanion.Log("Event: quest of %s accepted", eventStart.name)
     lastEvent, lastEventCraft = eventStart.event, eventStart.craft
+    MasterWritsCompanion.Journal.EventAccepted(eventStart.group)
     startedEvent = { kind = eventStart.event, at = GetGameTimeMilliseconds() }
     StopEventStart()
     AcceptOfferedQuest()
@@ -225,7 +261,8 @@ local function StartEventQuest(manual)
       end
       return
     end
-    if run or not CanUseItems() then return end
+    -- The last hand-in's reward containers are opened first.
+    if run or not CanUseItems() or MasterWritsCompanion.Rewards.Busy() then return end
     -- The slot came from the plan: other writs used meanwhile (master quests started) can move it. Found again by
     -- its unique id; gone only when it left the bag.
     if Id64ToString(GetItemUniqueId(BAG_BACKPACK, eventStart.slot)) ~= eventStart.uid then
@@ -243,6 +280,12 @@ local function StartEventQuest(manual)
     end
     -- Waits, without a time limit, for conversations, the bank, combat and the item cooldown.
     if (GetItemCooldownInfo(BAG_BACKPACK, eventStart.slot) or 0) > 0 then return end
+    -- Too full for its rewards: not started (said in chat); the next start tries again.
+    if not HasRoom() then
+      StopEventStart("the bag is too full")
+      WaitForRoom()
+      return
+    end
     eventStart.usedAt = now
     MasterWritsCompanion.Log("Event: starting the quest of %s", eventStart.name)
     if IsProtectedFunction("UseItem") then
@@ -374,6 +417,7 @@ local function AcceptNext()
   end
   if GetNumBagFreeSlots(BAG_BACKPACK) < FREE_SLOT_RESERVE then
     Finish(L.KEEP_SLOTS_FREE, FREE_SLOT_RESERVE)
+    WaitForRoom()
     return
   end
   if GetNumJournalQuests() >= MAX_JOURNAL_QUESTS then
@@ -647,6 +691,8 @@ local function OnEventChatter()
   for i = 1, GetChatterOptionCount() do
     local text, optionType = GetChatterOption(i)
     if TURN_IN_OPTION_TYPES[optionType] then
+      -- Too full for the rewards: left to the player (said in chat).
+      if not HasRoom() then return true end
       eventChat.choseAt, eventChat.picks = frame, eventChat.picks + 1
       MasterWritsCompanion.Log("Event: at %s picked %s [%s], %d holiday quests done", npc, tostring(text), tostring(optionType), done)
       SelectChatterOption(i)
@@ -744,6 +790,8 @@ local function OnChatter()
       HintUnknownMediator()
       return
     end
+    -- Too full for the rewards: nothing handed in (said in chat).
+    if HandableQuests() > 0 and not HasRoom() then return end
     conversation = { handedIn = 0 }
     if not warnedAboutConflict then
       warnedAboutConflict = WarnAboutConflicts()
@@ -846,7 +894,8 @@ end
 function MasterWritsCompanion.TurnIn.SetAutoHandIn(enabled)
   autodelivery = enabled and true or false
   if autodelivery then
-    WarnAboutConflicts()
+    -- Once a session in chat: the panel keeps saying it while both are on.
+    if not warnedAboutConflict then warnedAboutConflict = WarnAboutConflicts() end
   else
     StopEventStart()
   end
@@ -876,9 +925,14 @@ local function EventWorkLeft()
   return MasterWritsCompanion.sv.showEvent and (eventStart ~= nil or ActiveEventQuest() or ReadyEventWrit() ~= nil)
 end
 
+-- Something for Autodelivery to do: ready writs in the bag or bank, writ quests, or holiday work.
+function MasterWritsCompanion.TurnIn.HasWork(totals, event)
+  return totals.bag + totals.bank > 0 or MasterWritsCompanion.Journal.OpenCount() > 0 or run ~= nil
+      or EventWorkLeft() or (event ~= nil and event.bank > 0)
+end
+
 function MasterWritsCompanion.TurnIn.CheckFinished(totals, event)
-  if autodelivery and totals.bag + totals.bank == 0 and MasterWritsCompanion.Journal.OpenCount() == 0 and not run
-      and not EventWorkLeft() and (not event or event.bank == 0) then
+  if autodelivery and not MasterWritsCompanion.TurnIn.HasWork(totals, event) then
     SwitchOff()
   end
 end

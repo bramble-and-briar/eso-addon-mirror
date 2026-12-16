@@ -50,8 +50,10 @@ local function CanFill()
     return IsUnitGrouped("player") and not CHAT_SYSTEM:IsTextEntryOpen()
 end
 
+-- 2026.12.12.17 (Albert: the cursor stayed up after the callout): once you send or drop it,
+-- the cursor goes away and you play on.
 local function Fill(text)
-    StartChatInput(text, CHAT_CHANNEL_PARTY)
+    QOL.Theme.ChatThenGame(text, CHAT_CHANNEL_PARTY)
 end
 
 ------------------------------------------------------------------------------
@@ -212,7 +214,7 @@ function QOL.SackDebug()
     local sv = QOL.SV()
     QOL.Msg("Sack debug on. Heavy sack callout is " .. (sv.sackCallout and "on" or "OFF") ..
         ", you are " .. (IsUnitGrouped("player") and "in a group" or "NOT in a group") ..
-        ", game language " .. tostring(GetCVar("Language.2")) .. ". Type /qol sackdebug again to stop.")
+        ", game language " .. tostring(GetCVar("Language.2")) .. ". Type /fqol sackdebug again to stop.")
 end
 
 -- A loading screen (new zone, new instance, a wayshrine): the sacks ahead are new ones.

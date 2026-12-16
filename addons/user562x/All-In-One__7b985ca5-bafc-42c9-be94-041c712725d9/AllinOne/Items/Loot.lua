@@ -49,6 +49,11 @@ local requests = {}
 local requestOrder = {}
 local nextRequest = 0
 local REQUEST_KEEP = 50
+local SEEN_KEEP    = 300
+local SEEN_PRUNE_AT = 50
+local LINK_PATTERN = "|H%d:item:[^|]+|h[^|]*|h"
+
+local seen = {}
 local keybindHooked = false
 local watching = false
 local linked = {}
@@ -250,8 +255,42 @@ local function ShouldShow(kind, isSelf)
     return sv.lootGroup == true
 end
 
-local function PrintLoot(who, itemLink, quantity, kind, requestFrom)
-    local text = "|c" .. NAME_COLOR .. who .. "|r " .. ItemText(itemLink)
+local function SeenKey(displayName, itemLink)
+    return tostring(displayName) .. ":" .. tostring(GetItemLinkItemId(itemLink))
+end
+
+local seenCount = 0
+
+local function PruneSeen(now)
+    local keepMs = SEEN_KEEP * 1000
+    local count = 0
+    for key, at in pairs(seen) do
+        if now - at >= keepMs then
+            seen[key] = nil
+        else
+            count = count + 1
+        end
+    end
+    seenCount = count
+end
+
+local function MarkSeen(displayName, itemLink)
+    local now = GetFrameTimeMilliseconds()
+    local key = SeenKey(displayName, itemLink)
+    if not seen[key] then
+        seenCount = seenCount + 1
+        if seenCount >= SEEN_PRUNE_AT then PruneSeen(now) end
+    end
+    seen[key] = now
+end
+
+local function SeenRecently(displayName, itemLink)
+    local at = seen[SeenKey(displayName, itemLink)]
+    return at ~= nil and GetFrameTimeMilliseconds() - at < SEEN_KEEP * 1000
+end
+
+local function PrintLoot(who, itemLink, quantity, kind, requestFrom, verb)
+    local text = "|c" .. NAME_COLOR .. who .. "|r " .. (verb and (verb .. " ") or "") .. ItemText(itemLink)
     if (tonumber(quantity) or 1) > 1 then text = text .. " x" .. ZO_CommaDelimitNumber(quantity) end
     if kind == "lootMaterials" then
         text = text .. " (you have " .. ZO_CommaDelimitNumber(OwnedCount(itemLink)) .. ")"
@@ -287,8 +326,23 @@ local function OnLootReceived(_, receivedBy, itemLink, quantity, _, lootType, is
     local requestFrom
     if displayName and kind == "lootSets" then
         requestFrom = displayName
+        MarkSeen(displayName, itemLink)
     end
     PrintLoot(who, itemLink, quantity, kind, requestFrom)
+end
+
+local function OnGroupChat(_, channelType, _, text, _, fromDisplayName)
+    if channelType ~= CHAT_CHANNEL_PARTY or type(text) ~= "string" then return end
+    if type(fromDisplayName) ~= "string" or fromDisplayName == "" then return end
+    if fromDisplayName == GetUnitDisplayName("player") then return end
+    if not ShouldShow("lootSets", false) then return end
+    for itemLink in string.gmatch(text, LINK_PATTERN) do
+        local link = string.gsub(itemLink, "^|H%d:", "|H1:", 1)
+        if Kind(link) == "lootSets" and not SeenRecently(fromDisplayName, link) then
+            MarkSeen(fromDisplayName, link)
+            PrintLoot(UserName(fromDisplayName), link, 1, "lootSets", fromDisplayName, "linked")
+        end
+    end
 end
 
 --------------------------------------------------
@@ -421,7 +475,7 @@ function Loot:LinkUnwanted()
     end
     local left = #fresh - used
     if left > 0 then
-        Say(TRADE_FEATURE, Plural(left, "more item") .. ", use /tuw again.")
+        Say(TRADE_FEATURE, left .. " more to link. Type /tuw again.")
     end
     local text = table.concat(parts, " ")
     zo_callLater(function()
@@ -455,7 +509,7 @@ end
 function Loot:BindAll()
     if binding then return end
     if IsUnitInCombat("player") then
-        Say(BIND_FEATURE, "You can't bind items during combat.")
+        Say(BIND_FEATURE, "Can't bind in combat.")
         return
     end
     local list = BindCandidates()
@@ -500,26 +554,16 @@ function Loot:BindAll()
 end
 
 --------------------------------------------------
--- Commands
---------------------------------------------------
-local function RegisterCommands()
-    if not SLASH_COMMANDS then return end
-    local link = function() Loot:LinkUnwanted() end
-    local bind = function() Loot:BindAll() end
-    SLASH_COMMANDS["/tuw"] = link
-    SLASH_COMMANDS["/tradeunwanted"] = link
-    SLASH_COMMANDS["/bindall"] = bind
-end
-
---------------------------------------------------
 -- Apply
 --------------------------------------------------
 function Loot:Refresh()
     local on = SV().lootEnabled == true
     if on and not watching then
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "Received", EVENT_LOOT_RECEIVED, OnLootReceived)
+        EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "Linked", EVENT_CHAT_MESSAGE_CHANNEL, OnGroupChat)
     elseif not on and watching then
         EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Received", EVENT_LOOT_RECEIVED)
+        EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Linked", EVENT_CHAT_MESSAGE_CHANNEL)
     end
     watching = on
 end
@@ -566,8 +610,8 @@ function Loot:PageOption()
         type    = "submenu",
         name    = "Loot",
         tooltip = function()
-            return AllinOne:Bullets({ "Shows loot in chat", "Helps you trade set pieces" })
-                .. "\n\nType " .. AllinOne:TipName("/tuw") .. " in chat to link your tradeable set pieces from this trial or dungeon in group chat. Use it again for more.\n\n"
+            return "Puts loot in chat and helps you trade set pieces.\n\n"
+                .. "Type " .. AllinOne:TipName("/tuw") .. " in chat to link your tradeable set pieces from this trial or dungeon in group chat. Type it again for more.\n\n"
                 .. ME:SavedTip(scope, "loot")
         end,
         options = {
@@ -577,12 +621,12 @@ function Loot:PageOption()
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = defaults.lootEnabled,
-                tooltip = "Shows a message in chat for each item you or your group loot.\n\n"
-                       .. "When someone in your group loots a set piece you haven't collected, the message ends with " .. AllinOne:TipName("[Request]") .. ":\n"
+                tooltip = "Shows a chat message for each item you or your group loot.\n\n"
+                       .. "When someone in your group loots or links a set piece you don't have, the message ends with " .. AllinOne:TipName("[Request]") .. ":\n"
                        .. AllinOne:Bullets({
-                           "Highlight it in text chat and press Request to whisper them asking for it",
-                           "You still press send yourself",
-                       }),
+                           "Highlight it in text chat and press " .. ME:ActionButton("UI_SHORTCUT_PRIMARY", "A") .. " Request to whisper them for it",
+                           "You still send the whisper yourself",
+                       }) .. "\n\n" .. AllinOne:DefaultTip("No"),
                 getFunc = function() return SV().lootEnabled end,
                 setFunc = function(val)
                     SV().lootEnabled = val
@@ -595,13 +639,13 @@ function Loot:PageOption()
                 choices  = self.showChoices,
                 default  = DefaultValues(self.showChoices),
                 disabled = IsOff,
-                tooltip  = "Which items show in chat:\n" .. AllinOne:Bullets({
-                            "Missing Set Items: set pieces you haven't collected yet",
+                details  = "Which items show in chat:\n" .. AllinOne:Bullets({
+                            "Missing Set Items: set pieces not in your Set Collection yet",
                             "Collected Set Items: set pieces you already have",
-                            "Notable: motifs, recipes, style pages, runeboxes, scribing items, treasure maps and gold quality items",
+                            "Notable: motifs, recipes, style pages, runeboxes, scribing items, treasure maps and gold items",
                             "Materials: anything that goes in the craft bag, with how many you have",
                             "Everything Else: all other items",
-                        }),
+                        }) .. "\n\n" .. AllinOne:DefaultTip("Missing Set Items"),
                 getFunc  = function() return ChecklistValues(Loot.showChoices) end,
                 setFunc  = function(values) SaveChecklist(Loot.showChoices, values) end,
             },
@@ -611,10 +655,10 @@ function Loot:PageOption()
                 choices  = self.whoChoices,
                 default  = DefaultValues(self.whoChoices),
                 disabled = IsOff,
-                tooltip  = "Whose loot shows in chat:\n" .. AllinOne:Bullets({
+                details  = "Whose loot shows in chat:\n" .. AllinOne:Bullets({
                             "You: what you loot",
                             "Group: what your group members loot",
-                        }),
+                        }) .. "\n\n" .. AllinOne:DefaultTip("Both"),
                 getFunc  = function() return ChecklistValues(Loot.whoChoices) end,
                 setFunc  = function(values) SaveChecklist(Loot.whoChoices, values) end,
             },
@@ -624,7 +668,7 @@ function Loot:PageOption()
                 preset   = "YES_NO",
                 default  = defaults.lootHideLog,
                 disabled = function() return IsOff() or not SV().lootSelf end,
-                tooltip  = "Your loot that shows in chat doesn't show in the game's loot log.",
+                tooltip  = "Hides your own loot from the game's loot log, the pop-ups on the side of your screen, when it already shows in chat.\n\n" .. AllinOne:DefaultTip("Yes"),
                 getFunc  = function() return SV().lootHideLog end,
                 setFunc  = function(val) SV().lootHideLog = val end,
             },
@@ -636,7 +680,6 @@ end
 -- Lifecycle
 --------------------------------------------------
 function Loot:Init()
-    RegisterCommands()
     HookLootLog()
     EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "New", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnNewItem)
     EVENT_MANAGER:AddFilterForEvent(EVENT_NAME .. "New", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
@@ -648,7 +691,6 @@ function Loot:Init()
 end
 
 function Loot:OnPlayerActivated()
-    RegisterCommands()
     HookLootLog()
     CheckZone()
 end

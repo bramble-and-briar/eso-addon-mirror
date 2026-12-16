@@ -1,0 +1,8 @@
+## Title: LFTamrielMap-InkAndVellum
+## Description: An ink-and-vellum map of Tamriel with relief drawn from overland terrain surveys.
+## Author: @flyingparchment
+## Version: 0.5.0
+## AddOnVersion: 12
+## APIVersion: 101051 101052
+
+Tamriel.lua

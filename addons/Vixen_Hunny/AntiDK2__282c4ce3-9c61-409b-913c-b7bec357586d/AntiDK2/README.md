@@ -34,13 +34,33 @@ thin segments, and the only motion is a short fade. There are five accent themes
 **Ember**, **Mint**, **Mono**) and an adjustable background opacity. Frames hide in menus and ignore
 mouse clicks unless they're unlocked.
 
+### Layouts
+
+Settings → Layout → **UI layout** (reloads the UI), or `/antidk layout`:
+
+- **Clean** (default): the v2 look described above.
+- **Classic**: the v1.5 look. Plain floating text, a main panel with Wing Buffet counts plus whip and lash
+  stacks, and centered AVOID / ROLL NOW lines. It keeps its own colors, so theme and background opacity
+  aren't offered. The death recap, which v1.5 didn't have, is drawn in the same style.
+
+Both layouts share positions, scale, custom text and the show / hide settings. The settings panel only
+lists what applies to the layout in use.
+
+### Hiding frames
+
+Settings → **Frames** has a switch for each frame, plus **Hide all frames** and **Hide out of combat**.
+Hidden frames never show, not even while unlocked or previewing. Tracking and history keep running.
+Frames are also cleared on every zone change, and they lock themselves again after a reload.
+
 ## Commands
 
 | Command | Does |
 |---|---|
 | `/antidk` | Opens settings |
 | `/antidk test` | Shows every frame with sample data |
+| `/antidk hide` / `show` | Hides or shows every frame. Add `radar`, `corrosive`, `alerts` or `recap` for just one |
 | `/antidk unlock` / `lock` | Lets you drag the frames / locks them again |
+| `/antidk layout` | Switches between the Clean and Classic layouts and reloads the UI (`layout clean` / `layout classic` pick one) |
 | `/antidk history` | Lists the DKs that did the most damage to you |
 | `/antidk status` | Shows whether LibFights, LibESQL and history are working, and how many ability ids have been learned |
 | `/antidk reset` | Clears current tracking state |
@@ -72,6 +92,7 @@ src/UI/Radar.lua    DK radar
 src/UI/Corrosive.lua
 src/UI/Alerts.lua
 src/UI/Recap.lua
+src/UI/Classic.lua  the v1.5 look (radar, corrosive, alerts)
 src/Settings.lua    LibAddonMenu panel
 src/Init.lua        load order, slash commands
 legacy_v1.5/        the previous version, for reference (not loaded)

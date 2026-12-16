@@ -18,7 +18,7 @@
     "CorpseTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4941/",
-  "fingerprint": "3b51bd7ae39a53d7c3d2ae0c7ca35f80023e993e890eb8ae8c01c956ed8c3136",
+  "fingerprint": "070ba4a98ed3aa0967a1e56793644be9e46986bd2e77f89b8a572ffd938ae443",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18090.png",
     "https://cdn-eso.mmoui.com/preview/pvw17926.png"
@@ -29,11 +29,11 @@
   "source_id": "4941",
   "source_url": "https://www.esoui.com/downloads/info4941-CorpseTracker.html",
   "stats": {
-    "downloads": 130,
+    "downloads": 422,
     "favorites": 1,
-    "monthly_downloads": 122
+    "monthly_downloads": 182
   },
   "title": "CorpseTracker",
-  "updated_at": 1792623725000,
-  "version": "0.4.3"
+  "updated_at": 1797349950000,
+  "version": "0.5.5"
 }

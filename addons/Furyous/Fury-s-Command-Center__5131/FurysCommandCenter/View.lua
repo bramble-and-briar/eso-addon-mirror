@@ -368,22 +368,58 @@ local function LayoutInbox()
     markRead:SetWidth(140)
     clear:SetWidth(120)
 
+    -- 2026.12.11.01 (list standard): an Addon drop-down (tick several) and a search box on the
+    -- left, the two actions on the right.
     local list = CC.InboxList()
+    local total = #list
+    local choices, seen = { { id = "", label = "All addons" } }, {}
+    for _, item in ipairs(list) do
+        if not seen[item.addon] then
+            seen[item.addon] = true
+            choices[#choices + 1] = { id = item.addon, label = item.addon }
+        end
+    end
+    T.SortChoices(choices, "")
+    local bar = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxBar")
+    if not bar then
+        bar = WINDOW_MANAGER:CreateControl("FurysCommandCenterInboxBar", child, CT_CONTROL)
+        bar:SetDimensions(2 * CARD_W + GAP, 30)
+    end
+    local drop = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxAddon") or T.DropDown("FurysCommandCenterInboxAddon", child)
+    T.SetDrop(drop, { prefix = "Addon: ", choices = choices, value = CC.saved and CC.saved.inboxAddon or "", multi = true, allId = "",
+        tip = "Which addons' messages to show.",
+        onPick = function(value)
+            CC.saved.inboxAddon = value
+            CC.RefreshView()
+        end })
+    local search = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxSearch")
+        or T.SearchBox("FurysCommandCenterInboxSearch", child, 220, "Search", function() CC.RefreshView() end,
+            "Type part of a message or an addon's name to show only those messages.")
+    if total > 0 then
+        local picked, shown = drop.furyDrop.value, {}
+        for _, item in ipairs(list) do
+            if T.IsPicked(picked, item.addon, "") then shown[#shown + 1] = item end
+        end
+        list = T.SearchRows(shown, search:GetSearch(), function(item) return item.addon .. " " .. item.text end)
+    end
     if not CC.InboxOn() then
         intro:SetText("The inbox is turned off. Turn on \"Keep messages from your Fury addons\" in Settings > Addons > Fury's Command Center > Inbox: your Fury addons then leave a line here when something happens, like an automatic demotion, a watched player joining or research done, so you can catch up on what happened while you weren't looking.")
-    elseif #list == 0 then
+    elseif total == 0 then
         intro:SetText("No messages yet. Your Fury addons leave a line here when something happens.")
+    elseif #list == 0 then
+        intro:SetText("No message fits the Addon pick and the search box.")
     else
         intro:SetText("What happened, newest first. Click a line to open it. Kept for 14 days, at most 100.")
     end
     local y = intro:GetTextHeight() + 10
-    markRead:ClearAnchors()
-    clear:ClearAnchors()
-    markRead:SetHidden(#list == 0)
-    clear:SetHidden(#list == 0)
-    if #list > 0 then
-        markRead:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
-        clear:SetAnchor(LEFT, markRead, RIGHT, 8, 0)
+    markRead:SetHidden(total == 0)
+    clear:SetHidden(total == 0)
+    drop:SetHidden(total == 0)
+    search:SetHidden(total == 0)
+    if total > 0 then
+        bar:ClearAnchors()
+        bar:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
+        T.LayoutBar(bar, { drop, search }, { markRead, clear }, 8)
         y = y + 40
     end
     for i, item in ipairs(list) do

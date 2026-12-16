@@ -5,15 +5,18 @@ local Shared = QoL.share
 --------------------------------------------------
 -- Auto Claim
 --------------------------------------------------
+local ClaimSoon
+
 local function Claim(key, waitMs, confirm, text, name, ...)
     local now = GetFrameTimeMilliseconds()
     local untilMs = Shared.claimWait[key]
-    if untilMs and now < untilMs then return end
+    if untilMs and now < untilMs then return false end
     Shared.claimWait[key] = now + waitMs
-    if not ME:CallGame(name, ...) then return end
+    if not ME:CallGame(name, ...) then return false end
     zo_callLater(function()
         if confirm() then ME:Chat(ME:ChatPrefix(Shared.CLAIM_FEATURE) .. text) end
     end, Shared.CLAIM_CHECK_MS)
+    return true
 end
 
 local function IsClaimed(flags)
@@ -53,23 +56,42 @@ local function ClearTomeBanner()
     end
 end
 
+local function TomeIndex(id)
+    if not GetTimedActivityId then return id end
+    for index = 1, GetNumTimedActivities() do
+        if GetTimedActivityId(index) == id then return index end
+    end
+    return nil
+end
+
+local function CanClaimTome(index)
+    if GetTimedActivityCurrencyRewardInfo(index) ~= CURT_TOME_POINTS then return false end
+    local total = GetTimedActivityTotalNumTimesClaimable(index) or 0
+    if total > 0 and (GetTimedActivityNumTimesClaimed(index) or 0) >= total then return false end
+    local maxProgress = GetTimedActivityMaxProgress(index) or 0
+    return maxProgress > 0 and (GetTimedActivityProgress(index) or 0) >= maxProgress
+end
+
 local function ClaimTomePoints()
     if not (IsTimedActivitySystemAvailable and IsTimedActivitySystemAvailable()) or not CURT_TOME_POINTS then return end
     for index = 1, GetNumTimedActivities() do
-        if GetTimedActivityCurrencyRewardInfo(index) == CURT_TOME_POINTS then
-            local maxProgress = GetTimedActivityMaxProgress(index) or 0
-            local total = GetTimedActivityTotalNumTimesClaimable(index) or 0
+        if CanClaimTome(index) then
+            local id = GetTimedActivityId and GetTimedActivityId(index) or index
             local claimed = GetTimedActivityNumTimesClaimed(index) or 0
-            if maxProgress > 0 and (GetTimedActivityProgress(index) or 0) >= maxProgress and claimed < total then
-                local id = GetTimedActivityId and GetTimedActivityId(index) or index
-                local text = Shared.CurrencyIcon(CURT_TOME_POINTS)
-                    .. (CleanName(GetTimedActivityName(index)) or "Tamriel Tomes activity") .. "."
-                Claim("tome" .. tostring(id), Shared.CLAIM_WAIT_MS, function()
-                    local done = (GetTimedActivityNumTimesClaimed(index) or 0) > claimed
-                    if done then ClearTomeBanner() end
-                    return done
-                end, text, "ClaimTimedActivityReward", index)
-            end
+            local total = GetTimedActivityTotalNumTimesClaimable(index) or 0
+            local count = total > 1 and (" (" .. (claimed + 1) .. "/" .. total .. ")") or ""
+            local text = Shared.CurrencyIcon(CURT_TOME_POINTS)
+                .. (CleanName(GetTimedActivityName(index)) or "Tamriel Tomes activity") .. count .. "."
+            local fired = Claim("tome" .. tostring(id), Shared.CLAIM_WAIT_MS, function()
+                local now = TomeIndex(id)
+                local done = now ~= nil and (GetTimedActivityNumTimesClaimed(now) or 0) > claimed
+                if done then
+                    ClearTomeBanner()
+                    ClaimSoon()
+                end
+                return done
+            end, text, "ClaimTimedActivityReward", index)
+            if fired then return end
         end
     end
 end
@@ -159,7 +181,7 @@ function QoL:ClaimAll()
     if sv.qolClaimVeterancy then pcall(ClaimVeterancy) end
 end
 
-local function ClaimSoon()
+ClaimSoon = function()
     EVENT_MANAGER:UnregisterForUpdate(Shared.CLAIM_SOON)
     EVENT_MANAGER:RegisterForUpdate(Shared.CLAIM_SOON, Shared.CLAIM_DELAY_MS, function() QoL:ClaimAll() end)
 end

@@ -18,7 +18,7 @@
     "RuESO"
   ],
   "download_url": "https://www.esoui.com/downloads/dl1347/",
-  "fingerprint": "97938329d9ec90904cd68561e85edd4d74383d170516d7e7dc49b477eaea43e5",
+  "fingerprint": "658e423ccba7711094f1efa0237ab7d21b6e6fea90caf8d20112d2ec80817c19",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw8965.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw9536.jpg",
@@ -36,11 +36,11 @@
   "source_id": "1347",
   "source_url": "https://www.esoui.com/downloads/info1347-RuESO.html",
   "stats": {
-    "downloads": 873214,
+    "downloads": 875578,
     "favorites": 182,
-    "monthly_downloads": 592
+    "monthly_downloads": 982
   },
   "title": "RuESO",
-  "updated_at": 1790685323000,
-  "version": "48.0"
+  "updated_at": 1797020336000,
+  "version": "50.1"
 }

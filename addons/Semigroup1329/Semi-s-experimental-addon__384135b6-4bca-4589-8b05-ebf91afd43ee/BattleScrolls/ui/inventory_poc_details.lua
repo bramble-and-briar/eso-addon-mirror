@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-field, inject-field -- ESO Control/ZO_* stubs do not describe native UI fields completely
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 ---Item facts as tooltip lines, shared by the log and the pack view.
 ---@class InventoryPocDetails

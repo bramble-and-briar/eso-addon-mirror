@@ -1,5 +1,88 @@
 # LibFury changelog
 
+## 2026.12.15.02
+- **Slash commands set at load.** /fstealth and /furystealth are now set when LibFury loads, not when the file is read (ESOUI review). They work the same.
+- **One less check.** The Auto invite button no longer checks that the game's group window exists; it always does.
+- **License file** now names LibFury on its first line.
+
+## 2026.12.15.01
+- **Notes in boxes.** Guide and settings windows can put a note in a box of its own: a thin frame and a faint fill in blue, yellow, green or violet, with its own title. Each thought stands apart.
+
+## 2026.12.14.03
+- **Move my windows opens with the cursor.** Opened from the settings, the game counted leaving the menu as going back to the game and turned the cursor off, so the screen came up without the banner, the game's boxes or a pointer. The cursor now stays on until you press Done, Esc or the cursor key.
+
+## 2026.12.14.02
+- **Move my windows: one Esc ends it.** While the move screen is up, Esc and the cursor keys are handled by LibFury first: one press locks every window of every Fury addon and the game's boxes, and goes back to where you came from, the same as Done. Esc still closes an open pop-up first.
+
+## 2026.12.13.07
+- **New short name:** /fstealth turns Stealth mode on or off. It is only set when no other addon already uses it. /furystealth still works.
+
+## 2026.12.13.06
+- **New: Auto invite (invite by code)**, moved here from Fury's Guild Toolset so Fury's Quality of Life can show it too. Both addons show the same panel and share one setting and one listener, so nobody gets two invites. Your Guild Toolset settings (code, Fill to, kick offline) carry over.
+- **Listen in:** pick the chats where typing the code gets an invite: All, Public chat (say, yell and every zone channel), and each of your guilds (their officer chat too). Whispers always count. The first time you tick Public chat with a short code, a one-time note explains what that means.
+- **Code ad:** type your own line for Copy code ad. {code} becomes your code, so changing the code never breaks it. Default puts the first line back. A count shows its length (chat lines stop at 350).
+- **Group page button:** Auto invite on the game's Group page: a button at the top right says Auto invite: ON, OFF or FULL. Click it to turn Auto invite on or off; the gear next to it opens Auto invite. It shows only while Auto invite is turned on in Quality of Life or Guild Toolset.
+- For addon authors: LibFury.Invite (only added; nothing that was here changed).
+
+## 2026.12.13.03
+- **Now requires LibAsync:** a small library by votan, Sharlikran and Dack that many addons already use, so you may have it. In Minion, search for LibAsync (Minion 3 does not install libraries for you). Without it, LibFury and every Fury addon will not load.
+- **Settings windows:** the menu rows below the first screen are now made through LibAsync, one row per step, as many steps each frame as your computer has time for (it was 8 rows per frame on every computer). Nothing looks or works differently.
+
+## 2026.12.13.02
+- **Smaller download:** the worn window texture is now a compressed texture (256 KB instead of 1 MB; it looks the same). Nothing else changes.
+
+## 2026.12.13.01
+- **Settings windows open faster, and stay fast as features are added.** The menu rows you see first are made in the click that opens the window; the rest are made a few at a time over the next frames, out of sight below. Before, every row was made at once (about 260 controls for Quality of Life). Nothing looks or works differently.
+
+## 2026.12.12.08
+- **Fixed: Move my windows could open without the mouse cursor**, so nothing showed until you pressed the cursor key. It now always opens with the cursor on.
+- **Fixed: a Fury pop-up that opened by itself (like at login) had no mouse pointer**, and the pointer key did nothing. The pointer now stays on while a pop-up waits for your answer. For addon authors: T.ConfirmOpen() (only added).
+
+## 2026.12.12.07
+- **Move my windows ends as soon as you press Esc** (it waited for the screen to finish closing), so every window locks at once.
+
+## 2026.12.12.06
+- **Fixed: Done on Move my windows did nothing**, so you stayed on the move screen. The game windows' boxes covered the banner; the banner now sits above everything, and Done ends the screen itself (locks everything and takes you back) instead of waiting on the game.
+- For addon authors: T.StopMoving() (and LibFury:StopMoving). Only added.
+
+## 2026.12.12.05
+- **Fixed: Fury's Command Center gave a UI error at login** ("Strip.lua:957: function expected instead of nil"). The new move and back-to-the-game helpers were not handed to the Command Center. They are now (this also fixes the Command Center's strip menus not going back to the game).
+
+## 2026.12.12.04
+- **Move my windows:** an addon can put its own button on the move banner (Quality of Life uses it for its Game windows switch). The Game windows button that opened the game's Edit HUD is gone: Quality of Life now shows the game's windows on the same screen.
+- For addon authors: T.AddMoveButton(text, onClick, tip, width) (and LibFury:AddMoveButton). Only added: nothing an addon used before changed.
+
+## 2026.12.12.03
+- **Move my windows, for every Fury addon at once:** one screen that unlocks every Fury window on the game screen, from any addon, so you can place them all against each other. Done or Esc locks them and takes you back to the settings you came from. A Game windows button on its banner opens the game's own Edit HUD for the game's windows.
+- For addon authors: T.AddMover(set), T.StartMoving(back), T.IsMoving() (and LibFury:AddMover, :StartMoving, :IsMoving). Only added: nothing an addon used before changed.
+
+## 2026.12.12.02
+- **Back to the game after a Fury pop-up:** Yes/No pop-ups (like Quality of Life's "Start the combat log?") turned the cursor on and left it up. After you answer, the cursor goes away and you play on, unless a window is open.
+
+## 2026.12.12.01
+- **Back to the game after a pick:** a pick in a menu on the screen, or a line an addon puts in your chat box, no longer leaves the mouse cursor up once you are done. After the pick, or once you press Enter or Esc in the chat box, the cursor goes away and you play on. A pick made in a window keeps the cursor, as before.
+- For addon authors: T.BackToGame() and T.ChatThenGame(text, channel, target). Only added: nothing an addon used before changed.
+
+## 2026.12.11.05
+- **Important notices as pop-ups wait out a fight:** in combat the pop-up is held and shows when the fight ends. Several in one fight show as the newest, with "and N more" under it. The chat line still goes out at once.
+- **No screen tint in combat:** any Fury pop-up that shows mid-fight leaves the violet screen tint off, so the fight stays clear. Out of combat it looks as before. (T.Alert has a new 5th argument, tint, to keep it.)
+
+## 2026.12.11.04
+- **Chat messages levels for every Fury addon:** each line an addon prints can now say what it is: important (a warning, something that needs you) or minor (a receipt of something done on its own). The player picks All, Important only or None for all Fury addons, for one addon, or for one feature, each "Same as" the level above it. Lines without a kind (answers to a command or a click) always show. Saved once per PC.
+- **Important notices as pop-ups** (starts off): an important line also shows as the small Fury pop-up, even when chat is set to None.
+- For addon authors: T.Chat(text, feature, kind), T.ChatAs(name, text, feature, kind), T.ChatShows, T.ChatLevel, T.ChatOptions() (the settings box) and T.ChatLines(feature, tip) (one feature's drop-down). Only added: nothing an addon used before changed.
+
+## 2026.12.11.03
+- **Drop-downs that take several ticks stay open.** Each line is now one of the game's own menu check boxes: tick as many as you like, then click anywhere else to close the menu. Before, the menu closed after every tick.
+- **Fixed: Fury's Command Center gave a UI error on its Inbox tab** ("View.lua:382: function expected instead of nil"). The new list helpers were not handed to the Command Center. They are now.
+
+## 2026.12.11.02
+- **Fixed: buttons sized to their text could come out too narrow**, with the text cut off ("Copy for Dis"). The text is now measured on its own, not as it is drawn at that moment.
+
+## 2026.12.11.01
+- **New: one way to build lists:** drop-downs with a ticked pick (one tick or several), filters on the left and actions on the right, a search box, column sorting with arrows, rows picked with Ctrl-click and Shift-click, and actions on several rows run one at a time. Fury's addons use these from their 2026.12.11 builds on. Added only: nothing an addon already used was changed or removed.
+- **Tidy:** the library's own version number matches the addon version again (it had stayed at 2026.12.08.04).
+
 ## 2026.12.09.01
 - **Fixed: Fury's Command Center's Addons tab gave a UI error, and listed installed Fury addons under "More from Fury".** The 2026.12.08 builds dropped a field from the More from Fury list that the Command Center reads to tell which Fury addons you have. It is back.
 

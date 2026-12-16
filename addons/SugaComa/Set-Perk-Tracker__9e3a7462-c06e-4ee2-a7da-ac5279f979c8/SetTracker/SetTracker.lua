@@ -2,8 +2,50 @@ SetTracker = SetTracker or {}
 
 local ST = SetTracker
 local ADDON_NAME = "SetTracker"
-local VERSION = "0.3.0"
+local VERSION = "0.4.5"
 local MENU_PREVIEW_SECONDS = 6
+local GEM_SPLITTER_EVENT_WINDOW_SECONDS = 0.25
+
+-- Sets with more than one independently reported effect are described here.
+-- The HUD/state code below is definition-driven, so future sets can add effect
+-- metadata without adding another set-specific window or event handler.
+local SET_EFFECT_DEFINITIONS = {
+    {
+        setNames = { "Prowler's Talisman" },
+        effects = {
+            {
+                key = "invisibility",
+                label = "Invisibility Cooldown",
+                abilityIds = { [262234] = true },
+                iconAbilityId = 262234,
+                useSetDuration = true,
+                useSetCooldown = true,
+                trackingMode = "COOLDOWN",
+                cooldownAfterEffect = true,
+                hideWhileBattleSpiritActive = true,
+                showOutOfCombat = true,
+            },
+            {
+                key = "resources",
+                label = "Resources",
+                abilityIds = { [262317] = true },
+                useSetDuration = true,
+                useSetMaxStacks = true,
+                tooltipKey = "resources",
+                trackingMode = "STACK",
+            },
+            {
+                key = "recovery",
+                label = "Recovery",
+                abilityIds = { [262316] = true },
+                useSetDuration = true,
+                useSetMaxStacks = true,
+                tooltipKey = "recovery",
+                trackingMode = "STACK",
+            },
+        },
+    },
+}
 
 local BAR_BOTH = 0
 local BAR_FRONT = ACTIVE_WEAPON_PAIR_MAIN or 1
@@ -44,6 +86,7 @@ local DEFAULTS = {
     hideOutOfCombat = true,
     outOfCombatHideDelay = 3,
     sets = {},
+    learnedEffects = {},
 }
 
 ST.rows = {}
@@ -65,6 +108,7 @@ ST.gameInCombat = false
 ST.combatTransitionId = 0
 ST.previewKey = nil
 ST.previewUntil = 0
+ST.battleSpiritActive = false
 
 local function Lower(value)
     return zo_strlower(tostring(value or ""))
@@ -194,10 +238,11 @@ local function ExtractMaxStacks(description)
     local text = NormalizeDescription(description)
 
     local patterns = {
-        "stacks%s+up%s+to%s+(%d+)%s+times",
+        "stacks?%s+up%s+to%s+(%d+)%s+times",
         "up%s+to%s+(%d+)%s+stacks",
         "maximum%s+of%s+(%d+)%s+stacks",
         "(%d+)%s+stacks%s+max",
+        "at%s+(%d+)%s+stacks",
     }
     for _, pattern in ipairs(patterns) do
         local maximum = tonumber(string.match(text, pattern))
@@ -206,6 +251,30 @@ local function ExtractMaxStacks(description)
         end
     end
     return nil
+end
+
+local function ExtractStackClauses(description)
+    local clauses = {}
+    for clause in string.gmatch(NormalizeDescription(description) .. ".", "([^%.]+)%.") do
+        local maximumText, stacksText = string.match(clause, "up%s+to%s+([%d%,]+)%s+at%s+(%d+)%s+stacks")
+        local maximumValue = maximumText and tonumber((string.gsub(maximumText, ",", ""))) or nil
+        local maxStacks = tonumber(stacksText)
+        if maximumValue and maxStacks then
+            local key
+            if string.find(clause, "recovery", 1, true) then
+                key = "recovery"
+            elseif string.find(clause, "max magicka", 1, true) or string.find(clause, "max stamina", 1, true) then
+                key = "resources"
+            end
+            if key then
+                clauses[key] = {
+                    maximumValue = maximumValue,
+                    maxStacks = maxStacks,
+                }
+            end
+        end
+    end
+    return clauses
 end
 
 local function IsChanceBasedDescription(description)
@@ -356,6 +425,97 @@ local function NamesMatch(left, right)
         or string.find(normalizedRight, normalizedLeft, 1, true) ~= nil
 end
 
+local function GetStaticSetEffectDefinition(entry)
+    for _, definition in ipairs(SET_EFFECT_DEFINITIONS) do
+        for _, setName in ipairs(definition.setNames or {}) do
+            if NamesMatch(entry and entry.name, setName) then
+                return definition
+            end
+        end
+    end
+    return nil
+end
+
+local function GetLearnedSetEffectDefinition(entry)
+    local learnedBySet = ST.sv and ST.sv.learnedEffects
+        and ST.sv.learnedEffects[tostring(entry and entry.setId or "")]
+    if not learnedBySet or TableCount(learnedBySet) < 2 then
+        return nil
+    end
+
+    local abilityIds = {}
+    for abilityId in pairs(learnedBySet) do
+        abilityIds[#abilityIds + 1] = tonumber(abilityId)
+    end
+    table.sort(abilityIds)
+
+    local effects = {}
+    for _, abilityId in ipairs(abilityIds) do
+        local metadata = learnedBySet[tostring(abilityId)] or learnedBySet[abilityId]
+        if metadata then
+            local observedDuration = tonumber(metadata.observedDuration) or 0
+            local observedStacks = tonumber(metadata.maxObservedStacks) or 0
+            local normalizedEffectName = NormalizeName(metadata.name)
+            local tooltipKey = string.find(normalizedEffectName, "recovery", 1, true) and "recovery"
+                or (string.find(normalizedEffectName, "resource", 1, true) and "resources" or nil)
+            local stackClause = tooltipKey and entry.stackClauses and entry.stackClauses[tooltipKey] or nil
+            effects[#effects + 1] = {
+                key = string.format("ability_%d", abilityId),
+                label = string.format("%s (%d)", metadata.name or "Observed Effect", abilityId),
+                abilityIds = { [abilityId] = true },
+                effectDurationSeconds = observedDuration > 0 and observedDuration or nil,
+                maxStacks = observedStacks > 0 and ((stackClause and stackClause.maxStacks) or entry.maxStacks) or nil,
+                maximumStatValue = stackClause and stackClause.maximumValue or nil,
+                trackingMode = observedStacks > 0 and "STACK" or (observedDuration > 0 and "DURATION" or entry.trackingMode),
+            }
+        end
+    end
+    return #effects >= 2 and { effects = effects, learned = true } or nil
+end
+
+local function GetSetEffectDefinition(entry)
+    if entry.gemsplitter then return nil end
+    return GetStaticSetEffectDefinition(entry) or GetLearnedSetEffectDefinition(entry)
+end
+
+local function ExpandEffectEntries(baseEntries)
+    local expanded = {}
+    for baseKey, baseEntry in pairs(baseEntries or {}) do
+        local definition = GetSetEffectDefinition(baseEntry)
+        if definition and definition.effects and #definition.effects > 0 then
+            for effectIndex, effectDefinition in ipairs(definition.effects) do
+                local entry = {}
+                for field, value in pairs(baseEntry) do
+                    entry[field] = value
+                end
+                entry.parentKey = baseKey
+                entry.effectKey = effectDefinition.key
+                entry.effectIndex = effectIndex
+                entry.key = string.format("%s:effect:%s", baseKey, effectDefinition.key)
+                entry.name = string.format("%s — %s", baseEntry.name, effectDefinition.label)
+                entry.effectLabel = effectDefinition.label
+                entry.effectAbilityIds = effectDefinition.abilityIds
+                entry.effectDurationSeconds = effectDefinition.useSetDuration and baseEntry.effectDurationSeconds or effectDefinition.effectDurationSeconds
+                entry.procActivitySeconds = entry.effectDurationSeconds
+                entry.cooldownSeconds = effectDefinition.useSetCooldown and baseEntry.cooldownSeconds or effectDefinition.cooldownSeconds
+                entry.cooldownAfterEffect = effectDefinition.cooldownAfterEffect == true
+                entry.iconAbilityId = effectDefinition.iconAbilityId
+                entry.hideWhileBattleSpiritActive = effectDefinition.hideWhileBattleSpiritActive == true
+                entry.showOutOfCombat = effectDefinition.showOutOfCombat == true
+                local stackClause = effectDefinition.tooltipKey and baseEntry.stackClauses and baseEntry.stackClauses[effectDefinition.tooltipKey] or nil
+                entry.maxStacks = effectDefinition.useSetMaxStacks and ((stackClause and stackClause.maxStacks) or baseEntry.maxStacks) or effectDefinition.maxStacks
+                entry.maximumStatValue = effectDefinition.maximumStatValue or (stackClause and stackClause.maximumValue)
+                entry.trackingMode = effectDefinition.trackingMode
+                entry.trackable = true
+                expanded[entry.key] = entry
+            end
+        else
+            expanded[baseKey] = baseEntry
+        end
+    end
+    return expanded
+end
+
 local function AbilityAppearsInDescription(abilityName, description)
     local normalizedAbility = NormalizeName(abilityName)
     if string.len(normalizedAbility) < 5 then
@@ -409,18 +569,29 @@ local function EnsureSetConfig(entry)
     if not config then
         local index = ST.nextDefaultPosition
         ST.nextDefaultPosition = index + 1
+        local inherited = entry.parentKey and ST.sv.sets[entry.parentKey] or nil
+        local inheritedOffset = ((tonumber(entry.effectIndex) or 1) - 1) * 68
+        local inheritedEnabled = true
+        if inherited and inherited.enabled ~= nil then
+            inheritedEnabled = inherited.enabled
+        end
         config = {
             defaultIndex = index,
-            enabled = true,
-            x = -460 + ((index % 2) * 500),
-            y = -300 + (math.floor(index / 2) * 78),
-            scale = 100,
-            cooldownSeconds = 30,
+            enabled = inheritedEnabled,
+            x = inherited and inherited.x or (-460 + ((index % 2) * 500)),
+            y = inherited and ((inherited.y or 0) + inheritedOffset) or (-300 + (math.floor(index / 2) * 78)),
+            scale = inherited and inherited.scale or 100,
+            cooldownSeconds = entry.cooldownSeconds or 30,
         }
         ST.sv.sets[entry.key] = config
     elseif config.defaultIndex == nil then
         config.defaultIndex = ST.nextDefaultPosition
         ST.nextDefaultPosition = ST.nextDefaultPosition + 1
+    end
+    if entry.iconAbilityId and config.iconAbilityId ~= entry.iconAbilityId then
+        config.iconAbilityId = entry.iconAbilityId
+        config.buffIcon = GetAbilityIcon and GetAbilityIcon(entry.iconAbilityId) or nil
+        if config.buffIcon == "" then config.buffIcon = nil end
     end
     return config
 end
@@ -524,6 +695,13 @@ local ACTION_PROMPTS = {
             ACTION = "APPLY",
         }
 
+local function ShowOutOfCombat(entry, config)
+    if config.showOutOfCombat ~= nil then
+        return config.showOutOfCombat
+    end
+    return entry.showOutOfCombat == true
+end
+
 local function RefreshRow(entry, now)
     local row = CreateRow(entry)
     local config = EnsureSetConfig(entry)
@@ -534,7 +712,8 @@ local function RefreshRow(entry, now)
     local shouldShow = ST.sv.enabled
         and ((not menuOpen
             and config.enabled
-            and (not ST.sv.hideOutOfCombat or ST.inCombat))
+            and not (entry.hideWhileBattleSpiritActive and ST.battleSpiritActive)
+            and (not ST.sv.hideOutOfCombat or ST.inCombat or ShowOutOfCombat(entry, config)))
             or previewing)
     row.window:SetHidden(not shouldShow)
     if not shouldShow then
@@ -548,17 +727,21 @@ local function RefreshRow(entry, now)
         row.icon:SetTexture(texture)
         row.texture = texture
     end
-    if effect and effect.endTime and effect.endTime > now then
+    if entry.maxStacks or entry.trackingMode == "STACK" or entry.trackingMode == "STACK_COOLDOWN" then
+        local stacks = 0
+        if effect and not effect.isCooldown and (effect.endTime <= 0 or effect.endTime > now) then
+            stacks = math.max(0, tonumber(effect.stacks) or 0)
+        end
+        if entry.maxStacks and stacks >= entry.maxStacks then
+            row.status:SetText("MAX")
+        else
+            row.status:SetText(tostring(stacks))
+        end
+        row.status:SetColor(0.25, 0.94, 0.38, 1)
+    elseif effect and effect.endTime and effect.endTime > now then
         local remaining = effect.endTime - now
         if effect.isCooldown then
             row.status:SetText(tostring(math.max(1, math.ceil(remaining))))
-        elseif entry.maxStacks then
-            local stacks = math.max(0, tonumber(effect.stacks) or 0)
-            if stacks >= entry.maxStacks then
-                row.status:SetText("MAX")
-            else
-                row.status:SetText(tostring(stacks))
-            end
         elseif (effect.stacks or 0) > 0 then
             row.status:SetText(tostring(effect.stacks))
         else
@@ -572,9 +755,6 @@ local function RefreshRow(entry, now)
     elseif effect and effect.cooldownEnd and effect.cooldownEnd > now then
         row.status:SetText(tostring(math.max(1, math.ceil(effect.cooldownEnd - now))))
         row.status:SetColor(0.96, 0.20, 0.16, 1)
-    elseif entry.maxStacks then
-        row.status:SetText("0")
-        row.status:SetColor(0.25, 0.94, 0.38, 1)
     elseif entry.trackingMode == "DURATION" then
         row.status:SetText(ACTION_PROMPTS[entry.triggerKind] or "APPLY")
         row.status:SetColor(0.92, 0.72, 0.18, 1)
@@ -617,10 +797,64 @@ local function ResetSetPosition(entry)
     ApplyRowPosition(entry)
 end
 
+local SETTINGS_SIGNATURE = "|cFFD700Built on tea, toast and ADHD – tested live on PS5.|r\n"
+    .. "|cB427D3Su|c546D6Aga|c889764Co|cDA34CDma|r"
+local SETTINGS_CONTACT = "Found an error or need to contact me about SetTracker?\n\n"
+    .. "PlayStation User / PSN: SugaComa\n"
+    .. "Email: eso.addons@rik-sprint.co.uk or use the contact form at www.rik-sprint.co.uk/contact"
+
+local function RemoveSettingsFooter()
+    if not ST.settings or type(ST.settings.settings) ~= "table" then return end
+    for index = #ST.settings.settings, 1, -1 do
+        local setting = ST.settings.settings[index]
+        local label = setting.labelText or setting.label
+        local tooltip = setting.tooltipText or setting.tooltip
+        if label == SETTINGS_SIGNATURE or (label == "Contact" and tooltip == SETTINGS_CONTACT) then
+            if ST.settings.RemoveSettings then
+                ST.settings:RemoveSettings(index, 1)
+            else
+                table.remove(ST.settings.settings, index)
+            end
+        end
+    end
+end
+
+local function AddSettingsFooter()
+    if not ST.settings then return end
+    RemoveSettingsFooter()
+    ST.settings:AddSetting({
+        type = LibHarvensAddonSettings.ST_SECTION,
+        subMenu = false,
+        label = SETTINGS_SIGNATURE,
+    })
+    ST.settings:AddSetting({
+        type = LibHarvensAddonSettings.ST_LABEL,
+        label = "Contact",
+        tooltip = SETTINGS_CONTACT,
+    })
+end
+
+local function RemoveSetMenu(key)
+    local record = ST.menuSections[key]
+    if not ST.settings or type(record) ~= "table" or not record.firstSetting then
+        ST.menuSections[key] = nil
+        return
+    end
+    for index, setting in ipairs(ST.settings.settings or {}) do
+        if setting == record.firstSetting then
+            ST.settings:RemoveSettings(index, record.count or 1)
+            break
+        end
+    end
+    ST.menuSections[key] = nil
+end
+
 local function AddSetMenu(entry)
     if not ST.settings or ST.menuSections[entry.key] then
         return
     end
+    RemoveSettingsFooter()
+    local firstIndex = #(ST.settings.settings or {}) + 1
     ST.menuSections[entry.key] = true
     local key = entry.key
     local sectionLabel = string.format("%s — %s", entry.name, BarLabel(entry.barPair))
@@ -632,13 +866,27 @@ local function AddSetMenu(entry)
     ST.settings:AddSetting({
         type = LibHarvensAddonSettings.ST_CHECKBOX,
         label = "Show this HUD",
-        tooltip = "Show or hide this set without affecting any other detected set.",
+        tooltip = "Show or hide this effect without affecting any other detected set or effect.",
         getFunction = function() return EnsureSetConfig(ST.detected[key] or entry).enabled end,
         setFunction = function(value)
             EnsureSetConfig(ST.detected[key] or entry).enabled = value
             RefreshAllRows()
         end,
         default = true,
+    })
+    ST.settings:AddSetting({
+        type = LibHarvensAddonSettings.ST_CHECKBOX,
+        label = "Show outside combat",
+        tooltip = "Keep this HUD visible outside combat even when Hide HUD out of combat is on.",
+        getFunction = function()
+            local current = ST.detected[key] or entry
+            return ShowOutOfCombat(current, EnsureSetConfig(current))
+        end,
+        setFunction = function(value)
+            EnsureSetConfig(ST.detected[key] or entry).showOutOfCombat = value == true
+            RefreshAllRows()
+        end,
+        default = entry.showOutOfCombat == true,
     })
     ST.settings:AddSetting({
         type = LibHarvensAddonSettings.ST_SLIDER,
@@ -682,17 +930,17 @@ local function AddSetMenu(entry)
         end,
         default = 100,
     })
-    if IsProwler(entry) then
+    if entry.cooldownAfterEffect then
         ST.settings:AddSetting({
             type = LibHarvensAddonSettings.ST_SLIDER,
-            label = "Prowler cooldown",
-            tooltip = "Fallback cooldown used after the Prowler effect ends.",
+            label = "Invisibility cooldown fallback",
+            tooltip = "Seconds after invisibility ends, used when the cooldown cannot be read from the set tooltip.",
             min = 5,
             max = 60,
             step = 1,
             getFunction = function() return EnsureSetConfig(ST.detected[key] or entry).cooldownSeconds end,
             setFunction = function(value) EnsureSetConfig(ST.detected[key] or entry).cooldownSeconds = value end,
-            default = 30,
+            default = entry.cooldownSeconds or 30,
         })
     end
     ST.settings:AddSetting({
@@ -704,7 +952,11 @@ local function AddSetMenu(entry)
             PreviewSet(key)
         end,
     })
-
+    ST.menuSections[key] = {
+        firstSetting = ST.settings.settings[firstIndex],
+        count = #ST.settings.settings - firstIndex + 1,
+    }
+    AddSettingsFooter()
 end
 
 local function BuildDetectedUnion()
@@ -761,6 +1013,16 @@ local function BuildDetectedUnion()
             newDetected[backKey] = backEntry
         end
     end
+    newDetected = ExpandEffectEntries(newDetected)
+    local staleMenuKeys = {}
+    for key in pairs(ST.menuSections) do
+        if not newDetected[key] then
+            staleMenuKeys[#staleMenuKeys + 1] = key
+        end
+    end
+    for _, key in ipairs(staleMenuKeys) do
+        RemoveSetMenu(key)
+    end
     ST.detected = newDetected
 
     for key, entry in pairs(newDetected) do
@@ -799,21 +1061,26 @@ local function ScanEquippedSets(reason)
                 local cooldownSeconds = ExtractCooldownSeconds(finalDescription)
                 local maxStacks = ExtractMaxStacks(finalDescription)
                 local effectDurationSeconds = ExtractEffectDurationSeconds(finalDescription)
+                local stackClauses = ExtractStackClauses(finalDescription)
                 local trackable, filterType, trackingMode, ignoredReason = IsTrackableProcDescription(finalDescription, cooldownSeconds, maxStacks, effectDurationSeconds)
+                local normalizedName = NormalizeName(data.name)
+                local gemsplitter = normalizedName == "blackgemmonstrosity"
                 entry = {
                     setId = data.setId,
                     name = data.name,
-                    normalizedName = NormalizeName(data.name),
+                    normalizedName = normalizedName,
+                    gemsplitter = gemsplitter,
                     normalizedDescription = NormalizeName(finalDescription),
                     icon = data.icon,
                     equipped = totalEquipped,
                     required = required,
                     finalDescription = finalDescription,
-                    cooldownSeconds = cooldownSeconds,
+                    cooldownSeconds = cooldownSeconds or (gemsplitter and 6 or nil),
                     procActivitySeconds = effectDurationSeconds,
-                    effectDurationSeconds = effectDurationSeconds,
+                    effectDurationSeconds = effectDurationSeconds or (gemsplitter and 10 or nil),
                     maxStacks = maxStacks,
-                    trackable = trackable,
+                    stackClauses = stackClauses,
+                    trackable = trackable or gemsplitter,
                     filterType = filterType,
                     trackingMode = trackingMode,
                     triggerKind = GetUserTriggerKind(finalDescription),
@@ -831,7 +1098,8 @@ local function ScanEquippedSets(reason)
     local newBarSets = {}
     local newBothSets = {}
     for setId, entry in pairs(bySetId) do
-        if entry.required > 0 and entry.equipped >= entry.required and entry.trackable then
+        local hasEffectDefinition = GetSetEffectDefinition(entry) ~= nil
+        if entry.required > 0 and entry.equipped >= entry.required and (entry.trackable or hasEffectDefinition) then
             local weaponWeight = activeWeaponWeight[setId] or 0
             if weaponWeight > 0 and (entry.equipped - weaponWeight) < entry.required then
                 entry.barPair = activeBar
@@ -857,7 +1125,13 @@ local function ScanEquippedSets(reason)
     if ST.sv and ST.sv.debug then TaggedMessage(string.format("Scan complete (%s): %d complete set HUD(s)", tostring(reason or "manual"), TableCount(ST.detected))) end
 end
 
-local function EffectMatchesEntry(effectName, entry)
+local function EffectMatchesEntry(effectName, abilityId, entry)
+    if entry.gemsplitter then
+        return NormalizeName(effectName) == "blackgemsplitter"
+    end
+    if entry.effectAbilityIds then
+        return entry.effectAbilityIds[tonumber(abilityId) or 0] == true
+    end
     local effectLower = Lower(effectName)
     local setLower = Lower(entry.name)
     if effectLower == "" then
@@ -875,6 +1149,38 @@ local function EffectMatchesEntry(effectName, entry)
         or string.find(setLower, effectLower, 1, true) ~= nil
 end
 
+local function LearnObservedEffect(entry, effectName, abilityId, beginTime, endTime, stackCount, iconName)
+    abilityId = tonumber(abilityId) or 0
+    if abilityId <= 0 or entry.gemsplitter or entry.effectAbilityIds or GetStaticSetEffectDefinition(entry) then
+        return false
+    end
+
+    ST.sv.learnedEffects = ST.sv.learnedEffects or {}
+    local setKey = tostring(entry.setId)
+    local learnedBySet = ST.sv.learnedEffects[setKey]
+    if not learnedBySet then
+        learnedBySet = {}
+        ST.sv.learnedEffects[setKey] = learnedBySet
+    end
+
+    local abilityKey = tostring(abilityId)
+    local isNew = learnedBySet[abilityKey] == nil
+    local metadata = learnedBySet[abilityKey] or {}
+    metadata.name = effectName ~= "" and effectName or metadata.name
+    metadata.icon = iconName ~= "" and iconName or metadata.icon
+    local observedDuration = math.max(0, (tonumber(endTime) or 0) - (tonumber(beginTime) or 0))
+    if observedDuration > 0 and observedDuration < 3600 then
+        metadata.observedDuration = observedDuration
+    end
+    metadata.maxObservedStacks = math.max(tonumber(metadata.maxObservedStacks) or 0, tonumber(stackCount) or 0)
+    learnedBySet[abilityKey] = metadata
+
+    if isNew and ST.sv and ST.sv.debug then
+        TaggedMessage(string.format("Learned effect metadata for %s: %s (%d), %.1fs, observed stacks %d", entry.name, metadata.name or "unnamed", abilityId, tonumber(metadata.observedDuration) or 0, tonumber(metadata.maxObservedStacks) or 0))
+    end
+    return isNew and TableCount(learnedBySet) == 2
+end
+
 local function LearnBuffIcon(entry, iconName)
     if not iconName or iconName == "" then
         return
@@ -890,24 +1196,42 @@ end
 
 local function MatchEffectToEntries(effectName, abilityId, beginTime, endTime, stackCount, iconName)
     local matched = false
+    local effectModelChanged = false
     for key, entry in pairs(ST.detected) do
-        if (entry.barPair == BAR_BOTH or entry.barPair == ST.activeBar) and EffectMatchesEntry(effectName, entry) then
+        if (entry.barPair == BAR_BOTH or entry.barPair == ST.activeBar) and EffectMatchesEntry(effectName, abilityId, entry) then
+            if LearnObservedEffect(entry, effectName, abilityId, beginTime, endTime, stackCount, iconName) then
+                effectModelChanged = true
+            end
+            local now = GetFrameTimeSeconds()
+            local effectiveBeginTime = tonumber(beginTime) or now
+            local effectiveEndTime = tonumber(endTime) or 0
+            if (entry.cooldownAfterEffect or entry.gemsplitter) and effectiveBeginTime <= 0 then
+                effectiveBeginTime = now
+            end
+            if effectiveEndTime <= effectiveBeginTime and (entry.effectDurationSeconds or 0) > 0 then
+                effectiveEndTime = effectiveBeginTime + entry.effectDurationSeconds
+            end
             local previous = ST.effects[key] or {}
             local effect = {
                 name = effectName,
-                beginTime = beginTime or GetFrameTimeSeconds(),
-                endTime = endTime or 0,
-                stacks = tonumber(stackCount) or 0,
+                abilityId = abilityId,
+                beginTime = effectiveBeginTime,
+                endTime = effectiveEndTime,
+                stacks = entry.maxStacks and math.min(entry.maxStacks, tonumber(stackCount) or 0) or (tonumber(stackCount) or 0),
                 isCooldown = string.find(Lower(effectName), "cooldown", 1, true) ~= nil
                     or string.find(Lower(effectName), "cannot trigger", 1, true) ~= nil,
             }
             LearnBuffIcon(entry, iconName)
-            if IsProwler(entry) and previous.endTime and previous.endTime > 0 and effect.endTime <= GetFrameTimeSeconds() then
-                effect.cooldownEnd = GetFrameTimeSeconds() + (EnsureSetConfig(entry).cooldownSeconds or 30)
+            if entry.cooldownAfterEffect and effectiveEndTime > effectiveBeginTime then
+                effect.cooldownDuration = entry.cooldownSeconds or EnsureSetConfig(entry).cooldownSeconds or 30
+                effect.cooldownEnd = effectiveEndTime + effect.cooldownDuration
             else
                 effect.cooldownEnd = previous.cooldownEnd
             end
-            ST.effects[key] = effect
+            -- A rescan can still see the consumed buff before the effect list updates.
+            if not entry.gemsplitter or not previous.consumedAt or effectiveBeginTime > previous.consumedAt then
+                ST.effects[key] = effect
+            end
             if abilityId and abilityId > 0 then
                 ST.runtimeAbilityIds[abilityId] = key
             end
@@ -915,21 +1239,33 @@ local function MatchEffectToEntries(effectName, abilityId, beginTime, endTime, s
             if ST.sv and ST.sv.debug then TaggedMessage(string.format("Effect matched %s: %s (%d)", entry.name, effectName, tonumber(abilityId) or 0)) end
         end
     end
-    return matched
+    return matched, effectModelChanged
 end
 
 local function ScanPlayerEffects()
     local now = GetFrameTimeSeconds()
+    local effectModelChanged = false
     local previousEffects = ST.effects
     ST.effects = {}
+    ST.battleSpiritActive = false
     for key, effect in pairs(previousEffects or {}) do
-        if effect.cooldownEnd and effect.cooldownEnd > now then
+        if (effect.cooldownEnd and effect.cooldownEnd > now)
+            or (effect.earlyFadeAt and now - effect.earlyFadeAt <= GEM_SPLITTER_EVENT_WINDOW_SECONDS) then
             ST.effects[key] = effect
         end
     end
     for buffIndex = 1, GetNumBuffs("player") do
         local effectName, beginTime, endTime, _, stackCount, icon, _, _, _, _, abilityId = GetUnitBuffInfo("player", buffIndex)
-        MatchEffectToEntries(effectName, abilityId, beginTime, endTime, stackCount, icon)
+        if string.find(NormalizeName(effectName), "battlespirit", 1, true) then
+            ST.battleSpiritActive = true
+        end
+        local _, modelChanged = MatchEffectToEntries(effectName, abilityId, beginTime, endTime, stackCount, icon)
+        effectModelChanged = effectModelChanged or modelChanged
+    end
+    if effectModelChanged then
+        BuildDetectedUnion()
+        ScanPlayerEffects()
+        return
     end
     RefreshAllRows()
 end
@@ -939,24 +1275,44 @@ local function OnEffectChanged(_, changeType, _, effectName, unitTag, beginTime,
         return
     end
 
+    if string.find(NormalizeName(effectName), "battlespirit", 1, true) then
+        ST.battleSpiritActive = changeType ~= EFFECT_RESULT_FADED
+    end
+
     local key = ST.runtimeAbilityIds[abilityId]
     if changeType == EFFECT_RESULT_FADED and key and ST.detected[key] then
         local entry = ST.detected[key]
         local previous = ST.effects[key] or {}
-        local isProwlerInvisibility = IsProwler(entry)
-            and string.find(Lower(effectName), "invisib", 1, true) ~= nil
-        if isProwlerInvisibility then
-            previous.cooldownEnd = GetFrameTimeSeconds() + (EnsureSetConfig(entry).cooldownSeconds or 30)
+        if entry.gemsplitter then
+            if not EffectMatchesEntry(effectName, abilityId, entry) then return end
+            if beginTime and beginTime > 0 and previous.beginTime and beginTime < previous.beginTime then
+                return
+            end
+            local now = GetFrameTimeSeconds()
+            if previous.endTime and previous.endTime > now then
+                previous.earlyFadeAt = now
+            end
+            previous.endTime = 0
+        elseif entry.cooldownAfterEffect and previous.cooldownEnd then
+            if previous.endTime > 0 then
+                local endedAt = math.min(previous.endTime, GetFrameTimeSeconds())
+                previous.cooldownEnd = endedAt + previous.cooldownDuration
+            end
             previous.endTime = 0
             previous.stacks = 0
             ST.effects[key] = previous
-            if ST.sv and ST.sv.debug then TaggedMessage(string.format("Prowler invisibility ended; cooldown started for %s", entry.name)) end
-        elseif not IsProwler(entry) then
+            if ST.sv and ST.sv.debug then TaggedMessage(string.format("Effect ended; reuse cooldown for %s", entry.name)) end
+        else
             ST.effects[key] = nil
         end
         if ST.sv and ST.sv.debug then TaggedMessage(string.format("Effect ended for %s: %s (%d)", entry.name, effectName, tonumber(abilityId) or 0)) end
     elseif changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED then
-        MatchEffectToEntries(effectName, abilityId, beginTime, endTime, stackCount, iconName)
+        local _, modelChanged = MatchEffectToEntries(effectName, abilityId, beginTime, endTime, stackCount, iconName)
+        if modelChanged then
+            BuildDetectedUnion()
+            ScanPlayerEffects()
+            return
+        end
     end
     RefreshAllRows()
 end
@@ -970,7 +1326,26 @@ local function OnCombatEvent(eventCode, result, isError, abilityName, abilityGra
     local changed = false
     local normalizedAbility = NormalizeName(abilityName)
     for key, entry in pairs(ST.detected) do
-        if entry.barPair == BAR_BOTH or entry.barPair == ST.activeBar then
+        local onActiveBar = entry.barPair == BAR_BOTH or entry.barPair == ST.activeBar
+        if entry.gemsplitter and onActiveBar then
+            local effect = ST.effects[key]
+            local attack = abilityActionSlotType == ACTION_SLOT_TYPE_LIGHT_ATTACK
+                or abilityActionSlotType == ACTION_SLOT_TYPE_HEAVY_ATTACK
+            local damage = result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE
+                or result == ACTION_RESULT_BLOCKED_DAMAGE or result == ACTION_RESULT_DAMAGE_SHIELDED
+                or result == ACTION_RESULT_PRECISE_DAMAGE
+            -- Allow the player-buff fade and attack result to arrive in either order.
+            if effect and not effect.consumedAt and damage and (tonumber(hitValue) or 0) > 0
+                and (attack or normalizedAbility == "blackgemsplitter")
+                and (effect.endTime > now
+                    or (effect.earlyFadeAt and now - effect.earlyFadeAt <= GEM_SPLITTER_EVENT_WINDOW_SECONDS)) then
+                effect.endTime = 0
+                effect.earlyFadeAt = nil
+                effect.consumedAt = now
+                effect.cooldownEnd = now + entry.cooldownSeconds
+                changed = true
+            end
+        elseif not entry.gemsplitter and not entry.effectAbilityIds and onActiveBar then
             local config = EnsureSetConfig(entry)
             local learnedMatch = tonumber(config.procAbilityId) == tonumber(abilityId)
             local normalizedSet = entry.normalizedName or NormalizeName(entry.name)
@@ -1114,6 +1489,7 @@ local function AddSettings()
                 config.y = -300 + (math.floor(index / 2) * 78)
                 config.scale = 100
                 config.cooldownSeconds = 30
+                config.showOutOfCombat = nil
             end
             RefreshAllRows()
         end,
@@ -1161,7 +1537,7 @@ local function AddSettings()
     settings:AddSetting({
         type = LibHarvensAddonSettings.ST_CHECKBOX,
         label = "Hide HUD out of combat",
-        tooltip = "Keeps normal exploration clean by showing set trackers only during combat. Menu position previews still appear.",
+        tooltip = "Hide trackers outside combat unless their Show outside combat option is on. Menu position previews still appear.",
         getFunction = function() return ST.sv.hideOutOfCombat end,
         setFunction = function(value)
             ST.sv.hideOutOfCombat = value
@@ -1208,21 +1584,16 @@ local function AddSettings()
             ScanPlayerEffects()
         end,
     })
-    settings:AddSetting({
-        type = LibHarvensAddonSettings.ST_LABEL,
-        label = "|cFFD700Built on tea, toast and ADHD – tested live on PS5.|r\n"
-            .. "|cB427D3Su|c546D6Aga|c889764Co|cDA34CDma|r\n"
-            .. "|cAAAAAArik-sprint.co.uk/contact|r",
-    })
-
     for _, entry in pairs(ST.detected) do
         AddSetMenu(entry)
     end
+    AddSettingsFooter()
 end
 
 local function Initialize()
     ST.sv = ZO_SavedVars:NewAccountWide("SetTrackerSavedVariables", 2, nil, DEFAULTS)
     ST.sv.sets = ST.sv.sets or {}
+    ST.sv.learnedEffects = ST.sv.learnedEffects or {}
     ST.activeBar = GetActiveBar()
     ST.inCombat = IsUnitInCombat and IsUnitInCombat("player") or false
     ST.gameInCombat = ST.inCombat

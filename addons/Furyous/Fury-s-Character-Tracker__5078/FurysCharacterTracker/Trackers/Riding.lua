@@ -13,7 +13,7 @@ CT.Track({
         if c.riding >= c.ridingMax then
             c.ridingReadyAt = nil
         else
-            local ms = GetTimeUntilCanBeTrained() or 0
+            local ms = GetTimeUntilCanBeTrained()
             c.ridingReadyAt = ms > 0 and (GetTimeStamp() + math.ceil(ms / 1000)) or 0
         end
     end,

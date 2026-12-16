@@ -63,7 +63,7 @@ local runeSlots = {
 }
 
 -- Each row pairs an additive and subtractive glyph with their shared essence.
-local glyphPairs = {
+catalogue.glyphPairs = {
     { 45831, 26580, 43573 },  -- Oko
     { 45832, 26582, 45868 },  -- Makko
     { 45833, 26588, 45867 },  -- Deni
@@ -104,35 +104,9 @@ local function ItemLink(itemId)
     return itemLinks[itemId]
 end
 
-local function FallbackGlyphLink(itemId, level, qualityIndex)
+function catalogue.FallbackGlyphLink(itemId, level, qualityIndex)
     local subtype = level.linkBase + qualityIndex * (level.qualityStep or 1)
     return string.format(itemLinkFormat, itemId, subtype, level.linkLevel)
-end
-
-function catalogue.CaptureProbes()
-    local probes = {}
-    local function Add(pair, polarity, levelIndex, qualityIndex)
-        local level, quality = catalogue.levels[levelIndex], catalogue.qualities[qualityIndex]
-        probes[#probes + 1] = {
-            potency = level[polarity + 1], essence = pair[1], aspect = quality[2],
-            tier = level[1], quality = quality[1],
-            fallbackLink = FallbackGlyphLink(pair[polarity + 1], level, qualityIndex),
-        }
-    end
-
-    -- One entry per family at CP 160 Legendary, plus every tier/quality for Glyph of Health (additive Oko).
-    for _, pair in ipairs(glyphPairs) do
-        Add(pair, 1, 1, 5)
-        Add(pair, 2, 1, 5)
-    end
-    for levelIndex = 1, #catalogue.levels do
-        for qualityIndex = 1, #catalogue.qualities do
-            if levelIndex ~= 1 or qualityIndex ~= 5 then
-                Add(glyphPairs[1], 1, levelIndex, qualityIndex)
-            end
-        end
-    end
-    return probes
 end
 
 local function Name(link)
@@ -152,16 +126,20 @@ local function IsEnchantingLocked(bag, slot, operation)
     return check and check(bag, slot) or false
 end
 
+local function IsCreationLocked(bag, slot)
+    return IsItemPlayerLocked(bag, slot) or IsEnchantingLocked(bag, slot, "IsEnchantingCreationLocked")
+end
+
 local function IsExtractionLocked(bag, slot, link)
     return IsItemPlayerLocked(bag, slot)
         or IsItemLinkForcedNotDeconstructable(link)
         or IsEnchantingLocked(bag, slot, "IsEnchantingExtractionLocked")
 end
 
-local function Sort(entries, ownedFirst, runeSort)
+local function Sort(entries, availableFirst, runeSort)
     table.sort(entries, function(a, b)
-        if ownedFirst and (a.owned > 0) ~= (b.owned > 0) then
-            return a.owned > 0
+        if availableFirst and (a.available > 0) ~= (b.available > 0) then
+            return a.available > 0
         end
         if runeSort == "level" and a.levelIndex ~= b.levelIndex then
             -- Inventory can contain a potency rune whose tier is not yet catalogued.
@@ -177,7 +155,7 @@ local function Sort(entries, ownedFirst, runeSort)
     return entries
 end
 
-function catalogue.ScanRunes(wanted, previewOnly)
+function catalogue.ScanRunes(wanted)
     local runes = {}
     local slots = SHARED_INVENTORY:GenerateFullSlotData(nil, BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK, BAG_VIRTUAL)
     for _, entry in pairs(slots) do
@@ -187,9 +165,10 @@ function catalogue.ScanRunes(wanted, previewOnly)
             local runeSlot = runeSlots[GetItemType(bag, slot)]
             if runeSlot then
                 local count = GetSlotStackSize(bag, slot)
-                local locked = not previewOnly and (IsItemPlayerLocked(bag, slot)
-                    or IsEnchantingLocked(bag, slot, "IsEnchantingCreationLocked"))
+                local locked = IsCreationLocked(bag, slot)
                 local previous = runes[itemId]
+                -- Writ batches can use a different unlocked stack on each request.
+                local usable = (previous and previous.usable or 0) + (locked and 0 or count)
                 -- Keep a protected stack for previews if every copy is protected.
                 if count > 0 and (not previous or (previous.locked and not locked)
                     or (previous.locked == locked and count > previous.count)) then
@@ -199,6 +178,7 @@ function catalogue.ScanRunes(wanted, previewOnly)
                         requiredRank = runeSlot == 3 and aspectRank or (runeSlot == 1 and potencyRank or nil),
                     }
                 end
+                if runes[itemId] then runes[itemId].usable = usable end
             end
         end
     end
@@ -250,11 +230,10 @@ end
 
 local function RuneMaterial(itemId, location, quality)
     local link = location and GetItemLink(location.bag, location.slot, LINK_STYLE_DEFAULT) or ItemLink(itemId)
-    local backpack, bank, craftBag = GetItemLinkStacks(link)
     return {
         id = itemId, name = Name(link), link = link, icon = GetItemLinkInfo(link),
         quality = quality or GetItemLinkDisplayQuality(link),
-        owned = backpack + bank + craftBag, needed = 1, stackCount = location and location.count,
+        available = location and location.usable or 0, needed = 1, stackCount = location and location.count,
     }
 end
 
@@ -331,7 +310,7 @@ function catalogue.Runes(inventory, wanted, potencySort, aspectSort)
         Add(level[2], 1, level[4], nil, level[1] .. " · Additive", index)
         Add(level[3], 1, level[4], nil, level[1] .. " · Subtractive", index)
     end
-    for _, pair in ipairs(glyphPairs) do
+    for _, pair in ipairs(catalogue.glyphPairs) do
         Add(pair[1], 2, 0)
     end
     for _, aspect in ipairs(catalogue.qualities) do
@@ -359,7 +338,7 @@ function catalogue.RuneCombination(picks, byId, inventory)
         local rune = byId[picks[slot]]
         if rune then
             entry.materials[slot] = rune
-            if rune.owned == 0 then
+            if not rune.stackCount then
                 entry.limits[#entry.limits + 1] = "Missing " .. rune.name
             end
             if rune.requirement then
@@ -404,7 +383,7 @@ function catalogue.Glyphs(levelIndex, qualityIndex, runes)
         return materials[itemId]
     end
 
-    for _, pair in ipairs(glyphPairs) do
+    for _, pair in ipairs(catalogue.glyphPairs) do
         local essence = pair[1]
         for polarity = 1, 2 do
             local result, potency, aspect = pair[polarity + 1], level[polarity + 1], quality[2]
@@ -416,14 +395,14 @@ function catalogue.Glyphs(levelIndex, qualityIndex, runes)
                 limits[#limits + 1] = RuneRequirement(1, level[4], potencyRank, aspectRank, runes[potency])
                 limits[#limits + 1] = RuneRequirement(3, quality[3], potencyRank, aspectRank, runes[aspect])
                 for _, material in ipairs(required) do
-                    if material.owned == 0 then
+                    if not material.stackCount then
                         limits[#limits + 1] = "Missing " .. material.name
                     end
                 end
 
                 local link, maximum, discovery, runeArguments, limitReason =
                     EnchantingResult(runes[potency], runes[essence], runes[aspect], limits)
-                link = link or FallbackGlyphLink(result, level, qualityIndex)
+                link = link or catalogue.FallbackGlyphLink(result, level, qualityIndex)
                 local _, _, effect = GetItemLinkEnchantInfo(link)
                 entries[#entries + 1] = {
                     key = string.format("glyph:%d:%d:%d", result, potency, aspect),
@@ -440,13 +419,37 @@ function catalogue.Glyphs(levelIndex, qualityIndex, runes)
     return Sort(entries)
 end
 
+-- Recipes share ingredients. Check each relevant stack once per refresh,
+-- using the cached item type to skip unrelated slots before querying ESO.
+local function RefreshFurnitureStock(entries)
+    local types, stock = entries.types, entries.stock
+    if not next(stock) then return end
+    for _, item in pairs(stock) do
+        item.count = GetCurrentRecipeIngredientCount(item.list, item.index, item.ingredient)
+        item.available = 0
+    end
+    for _, bag in ipairs({ BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK, BAG_VIRTUAL }) do
+        for slot, data in pairs(SHARED_INVENTORY:GetOrCreateBagCache(bag)) do
+            if types[data.itemType] then
+                local item = stock[GetItemId(bag, slot)]
+                if item and item.available < item.count and not IsCreationLocked(bag, slot) then
+                    item.available = math.min(item.count, item.available + GetSlotStackSize(bag, slot))
+                end
+            end
+        end
+    end
+end
+
 local function RefreshFurniture(entry)
     local list, index = entry.recipeList, entry.recipeIndex
-    local limits = {}
-    for ingredient, material in ipairs(entry.materials) do
-        material.owned = GetCurrentRecipeIngredientCount(list, index, ingredient)
-        if material.owned < material.needed then
-            limits[#limits + 1] = "Missing " .. material.name
+    local limits, materialLimit = {}, math.huge
+    for _, material in ipairs(entry.materials) do
+        local item = material.stock
+        material.available = item.available
+        if material.available < material.needed then
+            limits[#limits + 1] = (item.count >= material.needed and "Protected " or "Missing ") .. material.name
+        elseif material.available < item.count then
+            materialLimit = math.min(materialLimit, math.floor(material.available / material.needed))
         end
     end
     for _, skill in ipairs(entry.skills) do
@@ -460,6 +463,9 @@ local function RefreshFurniture(entry)
     entry.maximum, entry.limits, entry.limitReason = 0, limits, nil
     if #limits == 0 then
         local maximum, reason = GetMaxIterationsPossibleForRecipe(list, index)
+        -- ESO chooses the actual stacks for a furnishing. We can limit
+        -- the quantity to unlocked stock but cannot specify the slots.
+        if materialLimit < maximum then maximum, reason = materialLimit, nil end
         entry.maximum, entry.limitReason = maximum, reason
         if maximum == 0 and reason then
             limits[#limits + 1] = GetString("SI_TRADESKILLRESULT", reason)
@@ -468,7 +474,7 @@ local function RefreshFurniture(entry)
     return entry
 end
 
-function catalogue.FurnitureRecipe(list, index)
+local function FurnitureRecipe(entries, list, index)
     local known, _, numIngredients, _, qualityRank = GetRecipeInfo(list, index)
     if not known then
         return nil
@@ -477,9 +483,15 @@ function catalogue.FurnitureRecipe(list, index)
     local materials, skills, labels = {}, {}, {}
     for ingredient = 1, numIngredients do
         local name, icon, needed = GetRecipeIngredientItemInfo(list, index, ingredient)
+        local ingredientLink = GetRecipeIngredientItemLink(list, index, ingredient, LINK_STYLE_DEFAULT)
+        local id = GetItemLinkItemId(ingredientLink)
+        if not entries.stock[id] then
+            entries.types[GetItemLinkItemType(ingredientLink)] = true
+            entries.stock[id] = { list = list, index = index, ingredient = ingredient }
+        end
         materials[ingredient] = {
             name = zo_strformat(SI_TOOLTIP_ITEM_NAME, name), icon = icon, needed = needed,
-            link = GetRecipeIngredientItemLink(list, index, ingredient, LINK_STYLE_DEFAULT),
+            link = ingredientLink, stock = entries.stock[id],
         }
     end
     for requirement = 1, GetNumRecipeTradeskillRequirements(list, index) do
@@ -488,29 +500,36 @@ function catalogue.FurnitureRecipe(list, index)
         labels[requirement] = string.format("%s %d", name, rank)
         skills[requirement] = { name = name, rank = rank, bonus = GetNonCombatBonusLevelTypeForTradeskillType(skill) }
     end
-    return RefreshFurniture({
+    return {
         key = "furniture:" .. GetItemLinkItemId(link),
         name = Name(link), subtitle = "Known praxis", icon = GetItemLinkInfo(link),
         quality = GetItemLinkFunctionalQuality(link), link = link,
         materials = materials, skills = skills, qualityRank = qualityRank or 0, recipeList = list, recipeIndex = index,
         effect = #labels > 0 and ("Requires " .. table.concat(labels, " · ")) or nil,
-    })
+    }
+end
+
+function catalogue.FurnitureRecipe(list, index)
+    local entries = { types = {}, stock = {} }
+    local entry = FurnitureRecipe(entries, list, index)
+    if not entry then return end
+    RefreshFurnitureStock(entries)
+    return RefreshFurniture(entry)
 end
 
 function catalogue.Furniture(previous)
-    if previous then
-        for _, entry in ipairs(previous) do
-            RefreshFurniture(entry)
+    local entries = previous or { types = {}, stock = {} }
+    if not previous then
+        for list = 1, GetNumRecipeLists() do
+            local index = GetNextKnownRecipeForCraftingStation(list, CRAFTING_TYPE_ENCHANTING)
+            while index and index > 0 do
+                entries[#entries + 1] = FurnitureRecipe(entries, list, index)
+                index = GetNextKnownRecipeForCraftingStation(list, CRAFTING_TYPE_ENCHANTING, index)
+            end
         end
-        return previous
+        Sort(entries)
     end
-    local entries = {}
-    for list = 1, GetNumRecipeLists() do
-        local index = GetNextKnownRecipeForCraftingStation(list, CRAFTING_TYPE_ENCHANTING)
-        while index and index > 0 do
-            entries[#entries + 1] = catalogue.FurnitureRecipe(list, index)
-            index = GetNextKnownRecipeForCraftingStation(list, CRAFTING_TYPE_ENCHANTING, index)
-        end
-    end
-    return Sort(entries)
+    RefreshFurnitureStock(entries)
+    for _, entry in ipairs(entries) do RefreshFurniture(entry) end
+    return entries
 end

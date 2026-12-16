@@ -44,7 +44,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Empyrean Dice](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manaphoenix/Empyrean-Dice__1891) | manaphoenix | PC / Mac | 4.2 |
 | [Enchant Maker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/facit/Enchant-Maker__544) | facit | PC / Mac | 2.1.6 |
 | [Enchant Maker+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fenixs/Enchant-Maker__2707) | Fenixs | PC / Mac | 1.1.7b-2 |
-| [Enchant+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Enchant__4800) | atharti | PC / Mac | 1.1 |
+| [Enchant+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Enchant__4800) | atharti | PC / Mac | 1.2 |
 | [Enchanted Quality](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Enchanted-Quality__1635) | Rhyono | PC / Mac | 1.35.1 |
 | [Enchanting Favorite Glyphs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Enchanting-Favorite-Glyphs__5182) | TenienteR | PC / Mac | 1.0.0 |
 | [Encounter Toggle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Turbo1/Encounter-Toggle__2842) | Turbo1 | PC / Mac | 1.1 |
@@ -52,6 +52,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Endeavor Chat Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Keldor/Endeavor-Chat-Tracker__3274) | Keldor | PC / Mac | 1.1.4 |
 | [Endeavor Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lari/Endeavor-Tracker__3154) | Lari | PC / Mac | 2.3.1 |
 | [Endless Archive Port](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Endless-Archive-Port__3746) | kawamonkey | PC / Mac | 1.0 |
+| [Enemy Taunt Icons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Enemy-Taunt-Icons__5238) | dragonskaterxx | PC / Mac | 0.7.4 |
 | [English POI and Keep Names](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Garkin/English-POI-and-Keep-Names__499) | Garkin | PC / Mac | 8.0.1b |
 | [English Tooltips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Crunatus/English-Tooltips__2678) | Crunatus | PC / Mac | 1.7.1 |
 | [Enhanced Bounties](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cirridyn/Enhanced-Bounties__3096) | Cirridyn | PC / Mac | 1.3.2 |
@@ -92,7 +93,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ESO-Database.com Export AddOn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Keldor/ESO-Database.com-Export-AddOn__916) | Keldor | PC / Mac | 4.6.18 |
 | [ESO-Database.com Game Data Export AddOn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Keldor/ESO-Database.com-Game-Data-Export-AddOn__2687) | Keldor | PC / Mac | 1.0.24 |
 | [ESO-Database.com Leaderboard Export AddOn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Keldor/ESO-Database.com-Leaderboard-Export-AddOn__3438) | Keldor | PC / Mac | 1.0.13 |
-| [ESO-Hub Trading](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Woeler/ESO-Hub-Trading__4095) | Woeler | PC / Mac | 2026.12.07.02.55 |
+| [ESO-Hub Trading](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Woeler/ESO-Hub-Trading__4095) | Woeler | PC / Mac | 2026.12.14.02.54 |
 | [ESO-Skillfactory.com Build Export](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Keldor/ESO-Skillfactory.com-Build-Export__2899) | Keldor | PC / Mac | 1.2.12 |
 | [ESO_BuildForge](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SremmurdDex/ESO_BuildForge__3ea08b32-8d76-48a9-8c15-7f6867883984) | SremmurdDex | Console | — |
 | [ESO_UnlimitedSkies \[WiP\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/devKyle/ESO_UnlimitedSkies-WiP__1781) | devKyle | PC / Mac | v0.00.000.01 |
@@ -129,7 +130,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Event Ticket Notifier](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ibex.rc/Event-Ticket-Notifier__2787) | ibex.rc | PC / Mac | 12 |
 | [Event Tickets (Clockwork City Event)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kafeijao/Event-Tickets-Clockwork-City-Event__2174) | kafeijao | PC / Mac | 2.0 |
 | [Event Tickets Warning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Smaxx/Event-Tickets-Warning__3307) | Smaxx | PC / Mac | 1.0.1 |
-| [Event Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kelinmiriel/Event-Tracker__2504) | Kelinmiriel | PC / Mac | 2.440 |
+| [Event Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kelinmiriel/Event-Tracker__2504) | Kelinmiriel | PC / Mac | 2.450 |
 | [EventBuffReminder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bluebuiy/EventBuffReminder__2993) | bluebuiy | PC / Mac | 4 |
 | [Eventor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ek1/Eventor__2793) | Ek1 | PC / Mac | 1049.260402 |
 | [EWPFinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/EWPFinder__bf9cbf1c-54ac-48f3-b489-a2aeda4996e8) | Vixen_Hunny | Console | — |

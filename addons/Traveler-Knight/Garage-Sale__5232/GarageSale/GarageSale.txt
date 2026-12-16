@@ -1,0 +1,13 @@
+## Title: Garage Sale
+## Description: Mark items, then post them all to the open guild store at prices that follow TTC / Master Merchant averages with some extra math on top, including a configurable % modification.
+## Author: Traveler Knight
+## Version: 0.6.2
+## SavedVariables: GarageSale_SavedVars
+## APIVersion: 101051
+## DependsOn: LibCustomMenu>=730
+## OptionalDependsOn: TamrielTradeCentre MasterMerchant LibGuildStore
+
+GarageSalePricing.lua
+GarageSale.lua
+GarageSaleUI.lua
+GarageSaleInventory.lua

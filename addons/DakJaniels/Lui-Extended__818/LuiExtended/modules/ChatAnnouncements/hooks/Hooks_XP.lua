@@ -35,6 +35,13 @@ local ChatOutput = LUIE.ChatOutput
 local string_format = string.format
 local table_insert = table.insert
 local windowManager = GetWindowManager()
+local PlaySound = PlaySound
+local zo_iconFormat = zo_iconFormat
+local ZO_PreHook = ZO_PreHook
+local zo_strformat = zo_strformat
+local CSA_CATEGORY_LARGE_TEXT = CSA_CATEGORY_LARGE_TEXT
+local UI_ALERT_CATEGORY_ALERT = UI_ALERT_CATEGORY_ALERT
+local SOUNDS = SOUNDS
 
 -- CenterScreenAnnounceHandlers.lua file locals (not game globals)
 local CHAMPION_UNLOCKED_LIFESPAN_MS = 12000
@@ -397,6 +404,7 @@ function ChatAnnouncements.Hooks.RegisterXP(ctx)
 
         local secondLine = ""
         if ChatAnnouncements.SV.XP.ExperienceLevelUpCA or ChatAnnouncements.SV.XP.ExperienceLevelUpCSA then
+            local secondLineParts = {}
             for pointType, amount in pairs(championPointsByType) do
                 if amount > 0 then
                     local disciplineData = CHAMPION_DATA_MANAGER:FindChampionDisciplineDataByType(pointType)
@@ -419,10 +427,12 @@ function ChatAnnouncements.Hooks.RegisterXP(ctx)
                         eventManager:RegisterForUpdate(moduleName .. "Printer", 25, ChatAnnouncements.PrintQueuedMessages, true)
                     end
                     if ChatAnnouncements.SV.XP.ExperienceLevelUpCSA then
-                        secondLine = secondLine .. zo_strformat(championPointTypeFormat2, amount, icon, disciplineName) .. "\n"
+                        secondLineParts[#secondLineParts + 1] = zo_strformat(championPointTypeFormat2, amount, icon, disciplineName)
+                        secondLineParts[#secondLineParts + 1] = "\n"
                     end
                 end
             end
+            secondLine = table.concat(secondLineParts)
         end
 
         if ChatAnnouncements.SV.XP.ExperienceLevelUpCSA then

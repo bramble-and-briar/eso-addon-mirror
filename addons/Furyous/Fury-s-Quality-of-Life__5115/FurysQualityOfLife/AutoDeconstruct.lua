@@ -1,0 +1,602 @@
+-- Fury's Quality of Life - Auto deconstruct (2026.12.13.05; bank and crafted gear 2026.12.13.06)
+-- When the player opens a deconstruct screen (a smithing station, an enchanting table or a
+-- deconstruction assistant) whose Select all tick is on, everything Select all would pick from
+-- the backpack is deconstructed, a batch at a time within the game's limits, through the game's
+-- own deconstruct call. By default a pop-up asks first. It has its own best quality (Fine to
+-- start), never above Select all's. Auto refine, when it runs too, goes first.
+
+local QOL = FurysQualityOfLife
+
+local EVENT_NAME = QOL.name .. "AutoDecon"
+
+local SMITHING = {
+    [CRAFTING_TYPE_BLACKSMITHING] = "atBlacksmith",
+    [CRAFTING_TYPE_CLOTHIER] = "atClothier",
+    [CRAFTING_TYPE_WOODWORKING] = "atWoodworking",
+    [CRAFTING_TYPE_JEWELRYCRAFTING] = "atJewelry",
+}
+
+
+-- the screen open now: { craft = craft type or nil (assistant), assistant = bool }, nil when none
+local here = nil
+local waitingForRefine = false
+local run = nil   -- this visit's work: counts by quality, tried items, left out
+
+local function Say(text, kind)
+    QOL.Msg(text, "decon", kind)
+end
+
+-- 2026.12.13.12 (Albert: say if it ran and, if not, why): every visit ends with a colored line.
+-- Green = ran, yellow = waiting, red = didn't run (important, so chat levels and pop-ups apply).
+local function Ran(text) Say("|c5EE6A0" .. text .. "|r", "minor") end
+local function Waiting(text) Say("|cE8C66B" .. text .. "|r", "minor") end
+local function DidNot(text) Say("|cFF8A8A" .. text .. "|r", "imp") end
+-- 2026.12.13.19 (Albert: Important = you need to act or something broke): red too, but informational
+-- when it didn't run because of your own setting or choice (passive not maxed, Not now, you left)
+local function Skipped(text) Say("|cFF8A8A" .. text .. "|r", "minor") end
+local writWaitingDecon = false
+local refineOnWrit = false   -- auto refine, which goes first, was waiting for a writ
+
+local function QualityName(q)
+    return QOL.QUALITY_NAMES[q] or tostring(q)
+end
+
+local function BestFor(kind)
+    local cap = QOL.SV().autoDeconQuality or ITEM_FUNCTIONAL_QUALITY_MAGIC
+    return zo_min(cap, QOL.BestQuality(kind))
+end
+
+-- nil when auto deconstruct may run here, else the reason for the "blocked" line (and true when the
+-- reason is bag room, the one that is important)
+local function BlockedBecause()
+    local sv = QOL.SV()
+    local C = QOL.CraftChecks
+    -- 2026.12.13.15: enchanting tables are checked too (Meticulous Disassembly, Runestone Extraction);
+    -- at the assistant each item is checked against its own craft in Collect
+    if sv.deconNeedMeticulous then
+        local why = C.MeticulousShort()
+        if why then return why end
+    end
+    if sv.deconNeedExtraction and here.craft then
+        local maxed, why = C.ExtractionMaxed(here.craft)
+        if not maxed then return why end
+    end
+    if sv.deconNeedRoom and not IsESOPlusSubscriber() then
+        local free = GetNumBagFreeSlots(BAG_BACKPACK)
+        if free < C.FREE_SLOTS then return "only " .. free .. " free bag slots", true end
+    end
+    return nil
+end
+
+local function KeyOf(bag, slot)
+    return Id64ToString(GetItemUniqueId(bag, slot))
+end
+
+-- 2026.12.13.06: the bags to look in; the bank (and ESO Plus bank) only with its switch on
+local function Bags()
+    if QOL.SV().deconBank then return { BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK } end
+    return { BAG_BACKPACK }
+end
+
+-- Everything that would be deconstructed now; `left` counts what was left out.
+local function Collect(left)
+    local list = {}
+    local skipCrafted = QOL.SV().deconSkipCrafted ~= false
+    local needExtraction = QOL.SV().deconNeedExtraction ~= false
+    for _, bag in ipairs(Bags()) do
+        for slot = 0, GetBagSize(bag) - 1 do
+            if CanItemBeDeconstructed(bag, slot, here.craft)
+                and not (run and run.tried[KeyOf(bag, slot)])
+                and not (run and run.only and not run.only[KeyOf(bag, slot)]) then
+                local reason = QOL.LeftOutBecause(bag, slot)
+                -- 2026.12.13.06: crafted gear stays out of auto deconstruct even when Select all takes it,
+                -- so items made for a writ are never deconstructed before they are handed in
+                if not reason and skipCrafted and IsItemLinkCrafted(GetItemLink(bag, slot)) then reason = "crafted" end
+                -- 2026.12.13.15: at the assistant, an item whose craft's extraction passive isn't maxed stays
+                if not reason and needExtraction and not here.craft then
+                    local c = QOL.CraftChecks.CraftOfItem(bag, slot)
+                    if c and not QOL.CraftChecks.ExtractionMaxed(c) then reason = "extraction" end
+                end
+                local quality = GetItemFunctionalQuality(bag, slot)
+                if not reason and quality > BestFor(QOL.ItemKind(bag, slot)) then reason = "quality" end
+                if reason then
+                    if left then left[reason] = (left[reason] or 0) + 1 end
+                else
+                    list[#list + 1] = { bag = bag, slot = slot, quality = quality }
+                end
+            end
+        end
+    end
+    return list
+end
+
+local function CountText(counts)
+    local total, parts = 0, {}
+    for q = ITEM_FUNCTIONAL_QUALITY_NORMAL, ITEM_FUNCTIONAL_QUALITY_LEGENDARY do
+        if counts[q] then
+            total = total + counts[q]
+            parts[#parts + 1] = counts[q] .. " " .. QualityName(q)
+        end
+    end
+    local items = total == 1 and "1 item" or (total .. " items")
+    return items, table.concat(parts, ", ")
+end
+
+local function LeftSuffix(left)
+    local leftText = QOL.LeftOutText(left or {})
+    if leftText == "" then return "" end
+    return " Left out: " .. leftText .. "."
+end
+
+local function Report()
+    if not run then return end
+    local kept = ""
+    if run.kept and run.kept > 0 then kept = " Kept " .. run.kept .. " you unticked." end
+    if run.done == 0 then
+        if run.busySince and not run.stopped then
+            Skipped("Auto deconstruct didn't run: you left while the station was still crafting.")
+            return
+        end
+        if not run.stopped then Ran("Auto deconstruct ran: nothing was deconstructed." .. kept .. LeftSuffix(run.left)) end
+        return
+    end
+    local items, split = CountText(run.counts)
+    Ran("Auto deconstruct ran: " .. items .. " (" .. split .. ")." .. kept .. LeftSuffix(run.left))
+end
+
+local function Finish()
+    EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_CRAFT_COMPLETED)
+    Report()
+    run = nil
+end
+
+-- One batch: as much as the game takes in one go. Returns true when a batch was sent.
+-- 2026.12.13.15: "busy" while crafting is still going (was false, which ended the run with
+-- "nothing was deconstructed" right after a writ finished).
+local function NextBatch()
+    if not here or not run then return false end
+    if QOL.CraftChecks.CraftBusy() then return "busy" end
+    if QOL.SV().deconNeedRoom and not IsESOPlusSubscriber()
+        and GetNumBagFreeSlots(BAG_BACKPACK) < QOL.CraftChecks.FREE_SLOTS then
+        run.stopped = true
+        local free = GetNumBagFreeSlots(BAG_BACKPACK)
+        local b = run.batches or 0
+        if b == 0 then
+            DidNot("Auto deconstruct didn't run: only " .. free .. " free bag slots.")
+        else
+            DidNot("Auto deconstruct stopped after " .. b .. (b == 1 and " batch" or " batches") .. ": only " .. free .. " free bag slots.")
+        end
+        return false
+    end
+    local list = Collect(nil)
+    if #list == 0 then return false end
+    local room = zo_min(MAX_ITEM_SLOTS_PER_DECONSTRUCTION, MAX_ITERATIONS_PER_DECONSTRUCTION)
+    PrepareDeconstructMessage()
+    local any = false
+    for i = 1, zo_min(#list, room) do
+        local item = list[i]
+        -- an item the game refuses, or that is still there after its batch, is never tried again
+        run.tried[KeyOf(item.bag, item.slot)] = true
+        if AddItemToDeconstructMessage(item.bag, item.slot, 1) then
+            any = true
+            run.done = run.done + 1
+            run.counts[item.quality] = (run.counts[item.quality] or 0) + 1
+        else
+            break
+        end
+    end
+    if any then
+        SendDeconstructMessage()
+        run.batches = (run.batches or 0) + 1
+    end
+    return any
+end
+
+-- 2026.12.13.15: one step at a time; a newer Schedule replaces an older one, so crafts from
+-- other addons can't start a second chain. While crafting is busy it tries again every half second.
+local tick = 0
+local Schedule
+local function Step()
+    if not run then return end
+    local C = QOL.CraftChecks
+    local r = NextBatch()
+    if r == "busy" then
+        local now = GetGameTimeMilliseconds()
+        run.busySince = run.busySince or now
+        if now - run.busySince < C.BUSY_GIVE_UP_MS then
+            Schedule(C.BUSY_RETRY_MS)
+            return
+        end
+        run.stopped = true
+        local b = run.batches or 0
+        if b == 0 then
+            DidNot("Auto deconstruct didn't run: the station was still crafting after 30 seconds. Open it again to try.")
+        else
+            DidNot("Auto deconstruct stopped after " .. b .. (b == 1 and " batch" or " batches") .. ": the station was still crafting after 30 seconds.")
+        end
+        Finish()
+        return
+    end
+    run.busySince = nil
+    if not r then Finish() end
+end
+Schedule = function(ms)
+    tick = tick + 1
+    local mine = tick
+    zo_callLater(function() if mine == tick then Step() end end, ms)
+end
+
+local function OnCraftCompleted()
+    -- a moment for the bag to update before the next batch is collected
+    Schedule(300)
+end
+
+-- `approved`: the keys of the items ticked in the pop-up (2026.12.13.09); nothing else is touched.
+-- nil when no pop-up was asked.
+local function Go(approved, kept)
+    if not here then return end
+    run = { counts = {}, tried = {}, left = run and run.left or {}, done = 0, only = approved, kept = kept, batches = 0 }
+    EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_CRAFT_COMPLETED, OnCraftCompleted)
+    Step()
+end
+
+------------------------------------------------------------------------------
+-- 2026.12.13.09 (Albert: "I can't figure out what these things are"): the pop-up names every item.
+-- One row per item: tick, icon, name in its quality color, type and trait, set name. Hover a row
+-- for the game's item tooltip. About 8 rows show at once; more scroll. Not now / Deconstruct N.
+------------------------------------------------------------------------------
+local POP_W, POP_PAD, ROW_H, ROWS_SHOWN = 600, 20, 44, 8
+local pop = nil
+
+local function QualityColor(quality)
+    return ZO_ColorDef:New(GetInterfaceColor(INTERFACE_COLOR_TYPE_ITEM_QUALITY_COLORS, quality))
+end
+
+-- "Medium, Head, Divines" / "Bow, Precise" / "Ring, Arcane" / the item type for glyphs
+local function KindText(bag, slot)
+    local parts = {}
+    local weapon = GetItemWeaponType(bag, slot)
+    local armor = GetItemArmorType(bag, slot)
+    local equip = GetItemEquipType(bag, slot)
+    if weapon ~= WEAPONTYPE_NONE then
+        parts[#parts + 1] = GetString("SI_WEAPONTYPE", weapon)
+    else
+        if armor ~= ARMORTYPE_NONE then parts[#parts + 1] = GetString("SI_ARMORTYPE", armor) end
+        if equip ~= EQUIP_TYPE_INVALID then
+            parts[#parts + 1] = GetString("SI_EQUIPTYPE", equip)
+        else
+            parts[#parts + 1] = GetString("SI_ITEMTYPE", GetItemType(bag, slot))
+        end
+    end
+    local trait = GetItemTrait(bag, slot)
+    if trait ~= ITEM_TRAIT_TYPE_NONE then parts[#parts + 1] = GetString("SI_ITEMTRAITTYPE", trait) end
+    return table.concat(parts, ", ")
+end
+
+local function Ticked()
+    local n = 0
+    for i = 1, #pop.list do
+        if ZO_CheckButton_IsChecked(pop.rows[i].check) then n = n + 1 end
+    end
+    return n
+end
+
+local function UpdateYes()
+    local n = Ticked()
+    pop.yes:SetText("Deconstruct " .. n)
+    pop.yes:SetEnabled(n > 0)
+end
+
+-- `left`: true when the station closed with the pop-up still open
+local function ClosePop(go, left)
+    if not pop or pop.win:IsHidden() then return end
+    ClearTooltip(ItemTooltip)
+    pop.win:SetHidden(true)
+    if go then
+        local approved, kept = {}, 0
+        for i, item in ipairs(pop.list) do
+            if ZO_CheckButton_IsChecked(pop.rows[i].check) then
+                approved[KeyOf(item.bag, item.slot)] = true
+            else
+                kept = kept + 1
+            end
+        end
+        pop.list = {}
+        Go(approved, kept)
+    else
+        local n = #pop.list
+        pop.list = {}
+        run = nil
+        if left then
+            Skipped("Auto deconstruct didn't run: you left before answering the pop-up.")
+        else
+            Skipped("Auto deconstruct didn't run: you chose Not now (" .. (n == 1 and "1 item" or (n .. " items")) .. " kept).")
+        end
+    end
+end
+
+local function MakeRow(index)
+    local T = QOL.Theme
+    local name = "FurysQualityOfLife_DeconPopRow" .. index
+    local row = WINDOW_MANAGER:CreateControl(name, pop.child, CT_CONTROL)
+    row:SetDimensions(POP_W - 2 * POP_PAD - 20, ROW_H)
+    row:SetAnchor(TOPLEFT, pop.child, TOPLEFT, 0, (index - 1) * ROW_H)
+    row:SetMouseEnabled(true)
+    local hl = T.Rect(name .. "Highlight", row, T.VIOLET, DL_BACKGROUND, 1)
+    hl:SetAnchorFill(row)
+    hl:SetAlpha(0.12)
+    hl:SetHidden(true)
+    local divider = T.Rect(name .. "Line", row, T.EDGE, DL_BACKGROUND, 1)
+    divider:SetAnchor(BOTTOMLEFT, row, BOTTOMLEFT, 0, 0)
+    divider:SetAnchor(BOTTOMRIGHT, row, BOTTOMRIGHT, 0, 0)
+    divider:SetHeight(1)
+    divider:SetAlpha(0.4)
+
+    local check = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Check", row, "ZO_CheckButton")
+    check:SetAnchor(LEFT, row, LEFT, 6, 0)
+    ZO_CheckButton_SetToggleFunction(check, UpdateYes)
+    local icon = WINDOW_MANAGER:CreateControl(name .. "Icon", row, CT_TEXTURE)
+    icon:SetDimensions(32, 32)
+    icon:SetAnchor(LEFT, row, LEFT, 34, 0)
+    local set = WINDOW_MANAGER:CreateControl(name .. "Set", row, CT_LABEL)
+    set:SetFont(T.FONT_SMALL)
+    set:SetDimensions(170, 20)
+    set:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    set:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    set:SetAnchor(RIGHT, row, RIGHT, -8, 0)
+    local label = WINDOW_MANAGER:CreateControl(name .. "Name", row, CT_LABEL)
+    label:SetFont(T.FONT_BODY)
+    label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    label:SetHeight(22)
+    label:SetAnchor(TOPLEFT, icon, TOPRIGHT, 10, -4)
+    label:SetAnchor(RIGHT, set, LEFT, -10, 0, ANCHOR_CONSTRAINS_X)
+    local sub = WINDOW_MANAGER:CreateControl(name .. "Sub", row, CT_LABEL)
+    sub:SetFont(T.FONT_SMALL)
+    sub:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    sub:SetHeight(18)
+    T.Paint(sub, T.MUTED)
+    sub:SetAnchor(TOPLEFT, label, BOTTOMLEFT, 0, 0)
+    sub:SetAnchor(RIGHT, set, LEFT, -10, 0, ANCHOR_CONSTRAINS_X)
+
+    row:SetHandler("OnMouseEnter", function()
+        hl:SetHidden(false)
+        local item = pop.list[index]
+        if not item then return end
+        InitializeTooltip(ItemTooltip, pop.win, RIGHT, -8, 0, LEFT)
+        ItemTooltip:SetBagItem(item.bag, item.slot)
+    end)
+    row:SetHandler("OnMouseExit", function()
+        hl:SetHidden(true)
+        ClearTooltip(ItemTooltip)
+    end)
+    -- a click anywhere on the row flips its tick
+    row:SetHandler("OnMouseUp", function(_, button, upInside)
+        if upInside and button == MOUSE_BUTTON_INDEX_LEFT then
+            ZO_CheckButton_SetCheckState(check, not ZO_CheckButton_IsChecked(check))
+            UpdateYes()
+        end
+    end)
+    return { control = row, check = check, icon = icon, label = label, sub = sub, set = set }
+end
+
+local function BuildPop()
+    local T = QOL.Theme
+    local name = "FurysQualityOfLife_DeconPop"
+    local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
+    win:SetDrawTier(DT_HIGH)
+    win:SetDrawLayer(DL_OVERLAY)
+    win:SetMouseEnabled(true)
+    win:SetMovable(true)
+    win:SetClampedToScreen(true)
+    win:SetWidth(POP_W)
+    win:SetAnchor(CENTER, GuiRoot, CENTER, 0, -40)
+    win:SetHidden(true)
+    local edge = T.Rect(name .. "Edge", win, T.EDGE, DL_BACKGROUND, 0)
+    edge:SetAnchorFill(win)
+    local fill = T.Rect(name .. "Fill", win, T.PANEL, DL_BACKGROUND, 1)
+    fill:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
+    fill:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -1, -1)
+    local line = T.Rect(name .. "TopLine", win, T.VIOLET, DL_BACKGROUND, 2)
+    line:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
+    line:SetAnchor(TOPRIGHT, win, TOPRIGHT, -1, 1)
+    line:SetHeight(2)
+
+    local title = WINDOW_MANAGER:CreateControl(name .. "Title", win, CT_LABEL)
+    title:SetFont(T.FONT_SECTION)
+    T.Paint(title, T.TEXT)
+    title:SetText("Auto deconstruct")
+    title:SetAnchor(TOPLEFT, win, TOPLEFT, POP_PAD, 16)
+    local summary = WINDOW_MANAGER:CreateControl(name .. "Summary", win, CT_LABEL)
+    summary:SetFont(T.FONT_BODY)
+    summary:SetWidth(POP_W - 2 * POP_PAD)
+    T.Paint(summary, T.SUB)
+    summary:SetAnchor(TOPLEFT, title, BOTTOMLEFT, 0, 8)
+
+    local scroll = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Scroll", win, "ZO_ScrollContainer")
+    scroll:SetAnchor(TOPLEFT, summary, BOTTOMLEFT, 0, 10)
+    scroll:SetWidth(POP_W - 2 * POP_PAD)
+
+    local yes = T.Button(name .. "Yes", win, "Deconstruct", function() ClosePop(true) end,
+        "Deconstructs the ticked items. This can't be undone.", "danger")
+    yes:SetDimensions(170, 30)
+    yes:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -POP_PAD, -16)
+    local no = T.Button(name .. "No", win, "Not now", function() ClosePop(false) end,
+        "Leaves everything as it is (Esc). Select all still works.")
+    no:SetDimensions(120, 30)
+    no:SetAnchor(RIGHT, yes, LEFT, -10, 0)
+
+    -- Esc: an invisible text box holds the keyboard while the pop-up is open
+    local keys = WINDOW_MANAGER:CreateControl(name .. "Keys", win, CT_EDITBOX)
+    keys:SetFont(T.FONT_BODY)
+    keys:SetDimensions(1, 1)
+    keys:SetAlpha(0)
+    keys:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)
+    keys:SetHandler("OnEscape", function() ClosePop(false) end)
+    keys:SetHandler("OnTextChanged", function(self) if self:GetText() ~= "" then self:SetText("") end end)
+    win:SetHandler("OnMouseUp", function() keys:TakeFocus() end)
+
+    pop = { win = win, summary = summary, scroll = scroll, child = GetControl(scroll, "ScrollChild"),
+        yes = yes, keys = keys, rows = {}, list = {} }
+end
+
+local function Ask(list)
+    if IsInGamepadPreferredMode() then
+        -- the gamepad keeps the plain question (this window is for mouse and keyboard)
+        local counts = {}
+        for _, item in ipairs(list) do counts[item.quality] = (counts[item.quality] or 0) + 1 end
+        local items, split = CountText(counts)
+        QOL.Theme.Confirm("Auto deconstruct", "Deconstruct " .. items .. "? " .. split .. ".", "Deconstruct",
+            function() Go(nil) end, function()
+                run = nil
+                Skipped("Auto deconstruct didn't run: you chose Not now (" .. items .. " kept).")
+            end, "danger")
+        return
+    end
+    if not pop then BuildPop() end
+    pop.list = list
+    local counts = {}
+    for i, item in ipairs(list) do
+        counts[item.quality] = (counts[item.quality] or 0) + 1
+        local row = pop.rows[i] or MakeRow(i)
+        pop.rows[i] = row
+        local bag, slot = item.bag, item.slot
+        local link = GetItemLink(bag, slot)
+        row.icon:SetTexture((GetItemInfo(bag, slot)))
+        row.label:SetText(zo_strformat("<<1>>", GetItemName(bag, slot)))
+        row.label:SetColor(QualityColor(item.quality):UnpackRGBA())
+        local where = ""
+        if bag ~= BAG_BACKPACK then where = " (bank)" end
+        row.sub:SetText(KindText(bag, slot) .. where)
+        local hasSet, setName = GetItemLinkSetInfo(link, false)
+        if hasSet then
+            row.set:SetText(zo_strformat("<<1>>", setName))
+            QOL.Theme.Paint(row.set, QOL.Theme.SUB)
+        elseif GetItemEquipType(bag, slot) ~= EQUIP_TYPE_INVALID then
+            row.set:SetText("No set")
+            QOL.Theme.Paint(row.set, QOL.Theme.MUTED)
+        else
+            row.set:SetText("")
+        end
+        ZO_CheckButton_SetCheckState(row.check, true)
+        row.control:SetHidden(false)
+    end
+    for i = #list + 1, #pop.rows do pop.rows[i].control:SetHidden(true) end
+
+    local items, split = CountText(counts)
+    pop.summary:SetText(items .. ": " .. split .. ". Untick any you want to keep. Hover one to see it.")
+    local listH = zo_min(#list, ROWS_SHOWN) * ROW_H
+    pop.child:SetHeight(#list * ROW_H)
+    pop.scroll:SetHeight(listH)
+    ZO_Scroll_ResetToTop(pop.scroll)
+    UpdateYes()
+    pop.win:SetHeight(16 + 30 + 8 + pop.summary:GetTextHeight() + 10 + listH + 16 + 30 + 16)
+    QOL.Theme.FadeIn(pop.win)
+    pop.win:SetHidden(false)
+    pop.keys:TakeFocus()
+end
+
+local function Start()
+    waitingForRefine = false
+    if not here then return end
+    -- 2026.12.13.06: a writ for this station goes first; auto deconstruct starts once its items are made
+    -- (not at a deconstruction assistant, where nothing is crafted)
+    -- 2026.12.13.14: the checks come first, then the writ wait (only "craft this" steps count)
+    local reason, room = BlockedBecause()
+    if reason then
+        writWaitingDecon = false
+        local line = "Auto deconstruct didn't run: " .. reason .. "."
+        if room then DidNot(line) else Skipped(line) end
+        return
+    end
+    local step = here.craft and QOL.CraftChecks.HasWrit(here.craft)
+    if step and QOL.CraftChecks.WhenWritDone("decon", here.craft, Start) then
+        local name = QOL.CraftChecks.CRAFT_NAMES[here.craft] or "enchanting"
+        writWaitingDecon = true
+        Waiting("Auto deconstruct waiting: your " .. name .. " writ still needs \"" .. step .. "\". It starts once that's made.")
+        return
+    end
+    writWaitingDecon = false
+    local left = {}
+    local list = Collect(left)
+    if #list == 0 then
+        Ran("Auto deconstruct ran: nothing to deconstruct." .. LeftSuffix(left))
+        return
+    end
+    run = { counts = {}, tried = {}, left = left, done = 0 }
+    if QOL.SV().deconAsk ~= false then
+        Ask(list)
+    else
+        Go(nil)
+    end
+end
+
+-- auto refine calls this when it finishes
+function QOL.AutoDeconAfterRefine()
+    if waitingForRefine then zo_callLater(Start, 300) end
+end
+
+-- nil at a station with nothing to deconstruct (alchemy, cooking...), else whether it is ticked
+local function StationTicked(craftType, assistant)
+    local sv = QOL.SV()
+    if assistant then return sv.atAssistant ~= false end
+    if craftType == CRAFTING_TYPE_ENCHANTING then return sv.atEnchanting ~= false end
+    local field = SMITHING[craftType]
+    if field == nil then return nil end
+    return sv[field] ~= false
+end
+
+local function OnStationOpened(_, craftType, _, craftMode)
+    local assistant = ZO_Smithing_IsUniversalDeconstructionCraftingMode(craftMode)
+    local ticked = StationTicked(craftType, assistant)
+    if ticked == nil then return end
+    if not ticked then
+        Skipped("Auto deconstruct didn't run: this station is unticked under Show the buttons at.")
+        return
+    end
+    here = { craft = (not assistant) and craftType or nil }
+    run = nil
+    -- after the station's own screens are up, and after auto refine has started
+    zo_callLater(function()
+        if not here then return end
+        if QOL.AutoRefineBusy and QOL.AutoRefineBusy() then
+            waitingForRefine = true
+            refineOnWrit = QOL.AutoRefineWritWaiting()
+            Waiting("Auto deconstruct waiting: auto refine goes first.")
+        else
+            Start()
+        end
+    end, 600)
+end
+
+local function OnStationClosed()
+    if pop then ClosePop(false, true) end
+    if here and (waitingForRefine or writWaitingDecon) then
+        if writWaitingDecon or refineOnWrit then
+            Skipped("Auto deconstruct didn't run: you left before your writ was crafted.")
+        else
+            Skipped("Auto deconstruct didn't run: you left while auto refine was still going.")
+        end
+    end
+    writWaitingDecon, refineOnWrit = false, false
+    here = nil
+    waitingForRefine = false
+    QOL.CraftChecks.StopWritWait("decon")
+    tick = tick + 1   -- drops any step still scheduled
+    if run then Finish() end
+end
+
+-- Listens only while the switch is on.
+local listening = false
+function QOL.RefreshAutoDecon()
+    local on = QOL.SV().autoDecon == true
+    if on == listening then return end
+    listening = on
+    if on then
+        EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_CRAFTING_STATION_INTERACT, OnStationOpened)
+        EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_END_CRAFTING_STATION_INTERACT, OnStationClosed)
+    else
+        EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_CRAFTING_STATION_INTERACT)
+        EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_END_CRAFTING_STATION_INTERACT)
+        OnStationClosed()
+    end
+end

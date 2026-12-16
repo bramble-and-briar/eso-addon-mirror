@@ -21,7 +21,7 @@ local wm = U.wm
 --     no ring      nothing seen, or what was seen had run out when Imperial City was entered
 -- No text and no boss names. A draining ring opens clockwise from the top; a filling one grows
 -- clockwise from the top.
--- Off until switched on (Appearance > IC Boss Timers).
+-- Always on in an Imperial City campaign; there is no setting for it.
 --
 -- A body says a boss died and nothing more. It can lie there long after the next boss is up, and its
 -- going says nothing either (James, 2026-12-03, who saw one beside the next boss: "if a body
@@ -53,7 +53,7 @@ PvPUA.icBosses = ICB
 local NS = PvPUA.name .. "_ICB"
 
 local RESPAWN_S           = 15 * 60
-local EVENT_RESPAWN_S     = 450     -- 7:30 in PvP events (Whitestrake's Mayhem): Settings > IC Boss Event Respawn
+local EVENT_RESPAWN_S     = 450     -- 7:30 in PvP events (Whitestrake's Mayhem): List > IC Boss Event Respawn
 local OVERDUE_S           = 15 * 60 -- past the respawn time: the red ring is full after this long, the amber one gone
 local ALIVE_S             = 15 * 60 -- the blue ring is empty this long after the boss was last seen alive
 local ALIVE_LOG_GAP_S     = 60      -- seen alive again after this long out of view: a Debug Log line
@@ -121,8 +121,6 @@ for i = BOSS_TAG_FIRST, BOSS_TAG_LAST do
     BOSS_TAGS[i] = "boss" .. i
     BOSS_TAG_LOG_KEYS[i] = "icbTag" .. i
 end
-local BODY_LOG_KEYS = {}
-for i = 1, #DISTRICTS do BODY_LOG_KEYS[i] = "icbBody" .. i end
 
 local function DLog(...)
     if PvPUA.DLog then PvPUA.DLog(...) end
@@ -144,11 +142,6 @@ local function Lookup(name)
     return nil
 end
 ICB.Lookup = Lookup
-
-function ICB:Enabled()
-    local sv = PvPUA.savedVariables
-    return sv ~= nil and sv.icBossTimers == true
-end
 
 function ICB:RespawnSeconds()
     local sv = PvPUA.savedVariables
@@ -359,23 +352,10 @@ local function SeeUnit(unitTag, now)
     if code == nil then return name, nil end
     if IsUnitDead(unitTag) then
         ICB:Kill(code, now, unitTag, true)
-        local i = math.floor(code / 10)
-        ICB:LogBody(i, now)
     else
         ICB:Alive(code, now, unitTag)
     end
     return name, code
-end
-
--- Field measurement, Debug Log only: how long a boss's body stays. One line per whole minute a body
--- is still seen after its kill (or after it was found), which bounds how old a found body can be.
-function ICB:LogBody(i, now)
-    local st = self.seen[DISTRICTS[i].key]
-    if st.k == 0 then return end
-    local minutes = math.floor((now - st.k) / 60)
-    if minutes < 1 then return end
-    DLogChange(BODY_LOG_KEYS[i], st.k * 100 + minutes, "ICB body %s still there %d min after %s", DISTRICTS[i].name, minutes,
-               st.body and "it was found" or "its kill")
 end
 
 function ICB:ScanBossTags(now)
@@ -612,12 +592,11 @@ function ICB:HideSlots()
 end
 
 --------------------------------------------------
--- Hooks (called from PvPUA.lua and the settings)
+-- Hooks (called from PvPUA.lua)
 --------------------------------------------------
--- Brings the events, the pinned rows and the rings in line with where the player is and the setting.
+-- Brings the events, the pinned rows and the rings in line with where the player is.
 function ICB:Apply()
-    local want = self.inIC == true and self:Enabled()
-    if want then
+    if self.inIC == true then
         self:Attach(not self.active)
         self:MapDistricts()
         if not self.active then
@@ -639,10 +618,6 @@ function PvPUA:ICBossesZone(inIC)
     ICB:Apply()
 end
 
-function PvPUA:ICBossesApply()
-    ICB:Apply()
-end
-
 -- CyroUpdateLoop, before the list is drawn: the rows to draw. In Imperial City that is every district,
 -- clockwise from Memorial, whatever is happening there; a row with nothing happening shows its owner and flag.
 -- A list capped below the number of districts (Cap List At) keeps the rows the cap would have left.
@@ -660,10 +635,8 @@ end
 -- CyroUpdateLoop, once a second, after the list is drawn.
 function PvPUA:ICBossesTick()
     if not ICB.active then return end
-    -- Reset All wipes the saved table: put the state back, it is still the truth. It also puts the
-    -- setting back to off.
+    -- Reset All wipes the saved table: put the state back, it is still the truth.
     if self.savedVariables.icBossState ~= ICB.store then self.savedVariables.icBossState = ICB.store end
-    if not ICB:Enabled() then return ICB:Apply() end
     local now = GetTimeStamp()
     ICB.store.beat = now -- when the saved table was last alive: read back at the next UI load
     if ICB.saveOwed then AskSave(now) end

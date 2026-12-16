@@ -2133,6 +2133,32 @@ local function CheckFoodAndTorteBuffs()
     return hasFood, hasTorte, hasXPScroll
 end
 
+local isFoodFragmentActive = false
+
+local function SetFoodHUDVisible(visible)
+    if not NC.FoodReminderFragment then return end
+
+    if visible then
+        if not isFoodFragmentActive then
+            HUD_SCENE:AddFragment(NC.FoodReminderFragment)
+            HUD_UI_SCENE:AddFragment(NC.FoodReminderFragment)
+            isFoodFragmentActive = true
+        end
+        if NC.FoodReminderFrame then NC.FoodReminderFrame:SetHidden(false) end
+    else
+        if isFoodFragmentActive then
+            HUD_SCENE:RemoveFragment(NC.FoodReminderFragment)
+            HUD_UI_SCENE:RemoveFragment(NC.FoodReminderFragment)
+            isFoodFragmentActive = false
+        end
+        if NC.FoodReminderFrame then NC.FoodReminderFrame:SetHidden(true) end
+        if NC.FoodReminderFoodIcon then NC.FoodReminderFoodIcon:SetHidden(true) end
+        if NC.FoodReminderTorteIcon then NC.FoodReminderTorteIcon:SetHidden(true) end
+        if NC.FoodReminderXPIcon then NC.FoodReminderXPIcon:SetHidden(true) end
+        if NC.FoodReminderPreview then NC.FoodReminderPreview:SetHidden(true) end
+    end
+end
+
 function NC.UpdateFoodReminderUI()
     if not NC.FoodReminderFrame or not NC.FoodReminderFragment then return end
     local sv = NC.savedVars
@@ -2142,13 +2168,8 @@ function NC.UpdateFoodReminderUI()
     NC.FoodReminderFrame:SetMovable(canMove)
     NC.FoodReminderFrame:SetMouseEnabled(canMove)
 
-    if sv.foodReminderEnabled then
-        HUD_SCENE:AddFragment(NC.FoodReminderFragment)
-        HUD_UI_SCENE:AddFragment(NC.FoodReminderFragment)
-    else
-        HUD_SCENE:RemoveFragment(NC.FoodReminderFragment)
-        HUD_UI_SCENE:RemoveFragment(NC.FoodReminderFragment)
-        NC.FoodReminderFrame:SetHidden(true)
+    if not sv.foodReminderEnabled then
+        SetFoodHUDVisible(false)
         return
     end
 
@@ -2180,7 +2201,7 @@ function NC.UpdateFoodReminder()
         NC.FoodReminderXPIcon:SetHidden(not showXP)
 
         if #previewIcons == 0 then
-            NC.FoodReminderFrame:SetHidden(true)
+            SetFoodHUDVisible(false)
             return
         end
 
@@ -2196,25 +2217,20 @@ function NC.UpdateFoodReminder()
 
         local totalWidth = (size * #previewIcons) + (spacing * (#previewIcons - 1))
         NC.FoodReminderFrame:SetDimensions(totalWidth, size)
-        NC.FoodReminderFrame:SetHidden(false)
+        SetFoodHUDVisible(true)
+        if NC.FoodReminderPreview then NC.FoodReminderPreview:SetHidden(false) end
         return
     end
 
     -- 2. БОЕВОЙ РЕЖИМ: зеленая рамка скрыта
     if NC.FoodReminderPreview then NC.FoodReminderPreview:SetHidden(true) end
 
-    -- Если открыты полноэкранные меню (инвентарь, карта и т.д.) — скрываем
-    if not NC.FoodReminderFragment or not NC.FoodReminderFragment:IsShowing() then
-        NC.FoodReminderFrame:SetHidden(true)
-        return
-    end
-
     local inFoodZone = IsInFoodCombatZone()
     local inTorteZone = IsInTortePvPZone()
     local inCombatZone = inFoodZone or inTorteZone
 
     if not inCombatZone then
-        NC.FoodReminderFrame:SetHidden(true)
+        SetFoodHUDVisible(false)
         return
     end
 
@@ -2234,7 +2250,7 @@ function NC.UpdateFoodReminder()
     NC.FoodReminderXPIcon:SetHidden(not needXPAlert)
 
     if #activeIcons == 0 then
-        NC.FoodReminderFrame:SetHidden(true)
+        SetFoodHUDVisible(false)
     else
         for i, iconCtrl in ipairs(activeIcons) do
             iconCtrl:SetDimensions(size, size)
@@ -2247,7 +2263,7 @@ function NC.UpdateFoodReminder()
         end
         local totalWidth = (size * #activeIcons) + (spacing * (#activeIcons - 1))
         NC.FoodReminderFrame:SetDimensions(totalWidth, size)
-        NC.FoodReminderFrame:SetHidden(false)
+        SetFoodHUDVisible(true)
     end
 end
 
@@ -2621,7 +2637,7 @@ end
 local function IsInArchiveZone()
     local zoneIndex = GetUnitZoneIndex("player")
     local zoneId = GetZoneId(zoneIndex)
-    if zoneId == 1438 or zoneId == 1439 then return true end
+    if zoneId == 1438 or zoneId == 1439 or zoneId == 1533 then return true end
     local zoneName = string.lower(GetZoneNameById(zoneId) or "")
     return string.find(zoneName, "архив") ~= nil or string.find(zoneName, "archive") ~= nil
 end
@@ -2743,19 +2759,43 @@ function NC.UpdateCurrencyTracker()
         }
 
         for _, d in ipairs(defs) do
-            if sv[d.opt] ~= false then
-                local passesZone = true
-                if isContext then
-                    if d.pvp and not inPvP then passesZone = false end
-                    if d.arc and not inArchive then passesZone = false end
+            local optVal = sv[d.opt]
+            local mode
+
+            if d.pvp or d.arc then
+                if optVal == "always" or optVal == "zone" or optVal == "off" then
+                    mode = optVal
+                elseif optVal == false then
+                    mode = "off"
+                else
+                    mode = isContext and "zone" or "always"
+                end
+            else
+                mode = (optVal ~= false and optVal ~= "off") and "always" or "off"
+            end
+
+            -- 1. Если валюта выключена — полный покой (никаких опросов банка и карманов)
+            if mode == "off" then
+                sv.currencyDailyStarts[d.id] = nil
+            else
+                -- 2. Для "always" и "zone" учёт идёт всегда в фоне
+                local currentAmount = GetAccountWideCurrency(d.id, d.curt)
+                if sv.currencyDailyStarts[d.id] == nil then
+                    sv.currencyDailyStarts[d.id] = currentAmount
+                end
+                local delta = currentAmount - (sv.currencyDailyStarts[d.id] or currentAmount)
+
+                -- 3. Вывод на экран в зависимости от режима и зоны
+                local shouldShow = false
+                if mode == "always" then
+                    shouldShow = true
+                elseif mode == "zone" then
+                    if (d.pvp and inPvP) or (d.arc and inArchive) then
+                        shouldShow = true
+                    end
                 end
 
-                if passesZone then
-                    local currentAmount = GetAccountWideCurrency(d.id, d.curt)
-                    if sv.currencyDailyStarts[d.id] == nil then
-                        sv.currencyDailyStarts[d.id] = currentAmount
-                    end
-                    local delta = currentAmount - (sv.currencyDailyStarts[d.id] or currentAmount)
+                if shouldShow then
                     local curIcon = d.customIcon or GetCurrencyKeyboardIcon(d.curt)
                     table.insert(activeItems, { icon = curIcon, delta = delta })
                 end
@@ -3238,6 +3278,30 @@ end
 NC.dungeonStartTime = 0
 NC.isDungeonTimerActive = false
 
+local isSpeedrunFragmentActive = false
+
+local function SetSpeedrunHUDVisible(visible)
+    if not NC.SpeedrunFragment then return end
+
+    if visible then
+        if not isSpeedrunFragmentActive then
+            HUD_SCENE:AddFragment(NC.SpeedrunFragment)
+            HUD_UI_SCENE:AddFragment(NC.SpeedrunFragment)
+            isSpeedrunFragmentActive = true
+        end
+        if NC.SpeedrunFrame then NC.SpeedrunFrame:SetHidden(false) end
+        if NC.SpeedrunBG then NC.SpeedrunBG:SetHidden(false) end
+    else
+        if isSpeedrunFragmentActive then
+            HUD_SCENE:RemoveFragment(NC.SpeedrunFragment)
+            HUD_UI_SCENE:RemoveFragment(NC.SpeedrunFragment)
+            isSpeedrunFragmentActive = false
+        end
+        if NC.SpeedrunFrame then NC.SpeedrunFrame:SetHidden(true) end
+        if NC.SpeedrunBG then NC.SpeedrunBG:SetHidden(true) end
+    end
+end
+
 function NC.UpdateSpeedrunHudUI()
     if not NC.SpeedrunFrame or not NC.SpeedrunFragment then return end
     local sv = NC.savedVars
@@ -3252,13 +3316,8 @@ function NC.UpdateSpeedrunHudUI()
     NC.SpeedrunFrame:SetMovable(unlocked)
     NC.SpeedrunFrame:SetMouseEnabled(unlocked)
 
-    if sv.speedrunHudEnabled then
-        HUD_SCENE:AddFragment(NC.SpeedrunFragment)
-        HUD_UI_SCENE:AddFragment(NC.SpeedrunFragment)
-    else
-        HUD_SCENE:RemoveFragment(NC.SpeedrunFragment)
-        HUD_UI_SCENE:RemoveFragment(NC.SpeedrunFragment)
-        NC.SpeedrunFrame:SetHidden(true)
+    if not sv.speedrunHudEnabled then
+        SetSpeedrunHUDVisible(false)
         return
     end
 
@@ -3274,7 +3333,7 @@ function NC.UpdateSpeedrunHud()
 
     -- Режим настройки: показываем аккуратный тестовый виджет
     if isUnlocked then
-        NC.SpeedrunFrame:SetHidden(false)
+        SetSpeedrunHUDVisible(true)
         NC.SpeedrunTimerLabel:SetText(string.format("%s |c66f2ff14:25|r |cAAAAAA/ 30:00|r", ICON_TIME))
         return
     end
@@ -3284,7 +3343,7 @@ function NC.UpdateSpeedrunHud()
     local isRaid = (IsRaidInProgress and IsRaidInProgress()) or (GetRaidDuration and GetRaidDuration() > 0)
 
     if not isInDungeon and not isRaid then
-        NC.SpeedrunFrame:SetHidden(true)
+        SetSpeedrunHUDVisible(false)
         return
     end
 
@@ -3293,7 +3352,7 @@ function NC.UpdateSpeedrunHud()
         local isVet = (GetCurrentZoneDungeonDifficulty and GetCurrentZoneDungeonDifficulty() == DUNGEON_DIFFICULTY_VETERAN) 
                    or (GetGroupDifficulty and GetGroupDifficulty() == DUNGEON_DIFFICULTY_VETERAN)
         if not isVet then
-            NC.SpeedrunFrame:SetHidden(true)
+            SetSpeedrunHUDVisible(false)
             return
         end
     end
@@ -3322,7 +3381,7 @@ function NC.UpdateSpeedrunHud()
         NC.SpeedrunTimerLabel:SetText(string.format("%s |c66f2ff%s|r", ICON_TIME, timeStr))
     end
 
-    NC.SpeedrunFrame:SetHidden(false)
+    SetSpeedrunHUDVisible(true)
 end
 
 function NC.CreateSpeedrunHudUI()
@@ -3346,6 +3405,7 @@ function NC.CreateSpeedrunHudUI()
     bg:SetAnchorFill(frame)
     bg:SetCenterColor(0, 0, 0, 0.55)
     bg:SetEdgeColor(0, 0, 0, 0)
+    bg:SetHidden(true)
 
     -- Таймер по центру аккуратной плашки
     local timerLabel = WINDOW_MANAGER:CreateControl("$(parent)Timer", frame, CT_LABEL)
@@ -5382,6 +5442,15 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
     -- 2. Старт по переходу в подзону (принудительный старт: Бастион, Ущелье Запаха Крови и т.д.)
     EVENT_MANAGER:RegisterForEvent(NC.name .. "_DungeonSubzone", EVENT_ZONE_CHANGED, function(eventCode, zoneName, subZoneName, newSubzone, zoneId, subZoneId)
         local currentZoneId = GetZoneId(GetUnitZoneIndex("player"))
+
+        -- Хранилище Ненайти (Зона 1533): старт в первом же боевом крыле (считает весь заход)
+        if currentZoneId == 1533 then
+            if subZoneId ~= 24732 and subZoneId > 0 then
+                StartDungeonTimerIfReady(true)
+            end
+            return
+        end
+
         local targetSubzone = NC.DungeonStartSubzones and NC.DungeonStartSubzones[currentZoneId]
         if targetSubzone and subZoneId == targetSubzone then
             StartDungeonTimerIfReady(true)

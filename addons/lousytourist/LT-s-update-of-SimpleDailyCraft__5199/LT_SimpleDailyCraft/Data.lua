@@ -55,11 +55,14 @@ SDC.TF = {
     for i = 1, #tables do
       for j = 1, #tables[i] do
         local itemName = GetItemLinkName(tables[i][j]):gsub("%^.+", ""):lower()
-        dict[itemName] = true
+        if itemName ~= "" then
+          dict[itemName] = true
+        end
       end
     end
     return dict
   end,
+
   
   --List link of box in bag
   BagBoxList = function()

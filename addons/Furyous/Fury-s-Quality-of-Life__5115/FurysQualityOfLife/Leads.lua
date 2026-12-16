@@ -12,7 +12,6 @@ local DAY, WEEK = 86400, 604800
 
 local built, open = false, false
 local win, list, fragment
-local drops = {}
 local heads = {}
 local zoneNames = {}      -- sorted zone names seen in the lead list
 local typeNames = {}      -- sorted type names seen in the lead list
@@ -28,12 +27,12 @@ local COLUMNS = {
     { key = "expires", text = "Expires",   x = 988, w = 80,  tip = "When the lead you hold runs out.", right = true },
 }
 
-local SHOW = {
+local SHOW = {   -- 2026.12.11.01: All first, then A to Z
+    { value = "all",   name = "All",             tip = "Every lead." },
     { value = "find",  name = "Can still find",  tip = "Leads you don't hold yet, without one-time leads you already dug." },
     { value = "held",  name = "Leads I hold",    tip = "Leads you hold now, with the time left." },
-    { value = "never", name = "Never dug",       tip = "Antiquities you have never dug up." },
     { value = "lore",  name = "Missing lore",    tip = "Antiquities with codex entries still missing." },
-    { value = "all",   name = "All",             tip = "Every lead." },
+    { value = "never", name = "Never dug",       tip = "Antiquities you have never dug up." },
 }
 
 local function S() return QOL.SV() end
@@ -210,8 +209,7 @@ local function PaintHeads()
     for _, col in ipairs(COLUMNS) do
         local b = heads[col.key]
         local text = col.text
-        if col.key == key then text = text .. (up and " ^" or " v") end
-        b:SetText(text)
+        b:SetText(T.HeadText(text, col.key == key, not up))   -- 2026.12.11.01: the arrow every Fury list uses
         b:SetNormalFontColor((col.key == key and T.VIOLET or T.BLUE):UnpackRGBA())
         b:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
     end
@@ -245,6 +243,7 @@ local function SetupRow(row, lead)
 end
 
 local FillTypes, FillZones
+local search                                -- the search box (2026.12.11.01)
 local filledTypes, filledZones = nil, nil   -- what the drop-downs hold now, so they are only refilled on change
 
 function QOL.RefreshLeads()
@@ -263,6 +262,12 @@ function QOL.RefreshLeads()
         end
         if Passes(lead, f) then rows[#rows + 1] = lead end
     end
+    -- 2026.12.11.01: the search box looks at the lead, zone, where it drops and type
+    if search then
+        rows = QOL.Theme.SearchRows(rows, search:GetSearch(), function(lead)
+            return table.concat({ lead.name or "", lead.zone or "", lead.where or "", lead.type or "" }, " ")
+        end)
+    end
     SortRows(rows)
     local data = ZO_ScrollList_GetDataList(list)
     ZO_ScrollList_Clear(list)
@@ -274,76 +279,89 @@ function QOL.RefreshLeads()
         #rows, day, week, ZO_CommaDelimitNumber(missing)))
 end
 
-local function SingleDrop(name, entries, current, onPick)
-    local drop = ZO_ComboBox_ObjectFromContainer(win:GetNamedChild(name))
-    drop:ClearItems()
-    drop:SetSortsItems(false)
-    local selected
-    for _, e in ipairs(entries) do
-        local item = drop:CreateItemEntry(e.name, function() onPick(e.value) end)
-        drop:AddItem(item, ZO_COMBOBOX_SUPPRESS_UPDATE)
-        if e.value == current then selected = item end
+-- 2026.12.11.01 (list standard): Show, Zone and Types are Fury drop-downs (LibFury): the button
+-- reads "Show: Can still find" with an arrow, and the menu has a ticked box in front of the pick.
+local function Drop(name)
+    local T = QOL.Theme
+    local button = win:GetNamedChild(name)
+    if not button.furyDropReady then
+        button.furyDropReady = true
+        T.SkinButton(button)
+        button:SetHandler("OnClicked", function(self)
+            local d = self.furyDrop
+            if d then
+                T.HideTip()
+                T.ShowChoices(self, d.choices, d.value, d.onPick, d)
+            end
+        end)
+        T.Tip(button, function()
+            local d = button.furyDrop
+            if not d then return nil end
+            return d.multi and (d.tip .. "\n" .. T.MULTI_HINT) or d.tip
+        end)
     end
-    drop:UpdateItems()
-    if selected then drop:SelectItem(selected, true) end
-    return drop
+    return button
 end
 
+local function SingleDrop(name, prefix, entries, current, onPick, tip, width)
+    local choices = {}
+    for i, e in ipairs(entries) do choices[i] = { id = e.value, label = e.name } end
+    local button = Drop(name)
+    QOL.Theme.SetDrop(button, { prefix = prefix, choices = choices, value = current, onPick = onPick, tip = tip })
+    button:SetWidth(width)
+    return button
+end
+
+local FillShow
 local function Pick(field)
     return function(value)
         S()[field] = value
+        FillShow()
+        FillZones()
         QOL.RefreshLeads()
     end
+end
+
+FillShow = function()
+    SingleDrop("Show", "Show: ", SHOW, S().leadsShow or "find", Pick("leadsShow"),
+        "What to show: Can still find, Leads I hold, Never dug, Missing lore or All.", 220)
 end
 
 FillZones = function()
     local entries = { { name = "All zones", value = "" }, { name = "Current zone", value = "current" } }
     for _, z in ipairs(zoneNames) do entries[#entries + 1] = { name = z, value = z } end
-    SingleDrop("Zone", entries, S().leadsZone or "", Pick("leadsZone"))
+    local button = SingleDrop("Zone", "Zone: ", entries, S().leadsZone or "", Pick("leadsZone"),
+        "All zones, the zone you are in, or one zone.", 220)
+    if button.furyDrop.value == "" then S().leadsZone = "" end   -- a zone that is no longer listed
 end
 
+-- Types takes several ticks: groups first (marked "group"), then every single type, A to Z.
 FillTypes = function()
-    local drop = drops.types
-    local shownTypes, shownGroups = S().leadsShowTypes or {}, S().leadsShowGroups or {}
-    drop:ClearItems()
-    local picked = {}
-    local function OnPick()
-        local types, groups = {}, {}
-        for _, item in ipairs(drop:GetSelectedItemData()) do
-            if item.group then groups[item.group] = true else types[item.value] = true end
-        end
-        S().leadsShowTypes, S().leadsShowGroups = types, groups
-        QOL.RefreshLeads()
-    end
-    -- groups first (A to Z, in violet), then every single type
+    local sv = S()
+    local choices, value = { { id = "", label = "All types" } }, {}
     for _, g in ipairs(GROUPS) do
-        local item = drop:CreateItemEntry("|cA08CFF" .. g.name .. "|r", OnPick)
-        item.group = g.key
-        drop:AddItem(item, ZO_COMBOBOX_SUPPRESS_UPDATE)
-        if shownGroups[g.key] then picked[#picked + 1] = item end
+        choices[#choices + 1] = { id = "g:" .. g.key, label = g.name, text = g.name .. " (group)" }
+        if (sv.leadsShowGroups or {})[g.key] then value["g:" .. g.key] = true end
     end
     for _, t in ipairs(typeNames) do
-        local item = drop:CreateItemEntry(t, OnPick)
-        item.value = t
-        drop:AddItem(item, ZO_COMBOBOX_SUPPRESS_UPDATE)
-        if shownTypes[t] then picked[#picked + 1] = item end
+        choices[#choices + 1] = { id = t, label = t }
+        if (sv.leadsShowTypes or {})[t] then value[t] = true end
     end
-    drop:UpdateItems()
-    for _, item in ipairs(picked) do drop:AddItemToSelected(item) end
-    drop:RefreshSelectedItemText()
-end
-
-local function MakeTypes()
-    local drop = ZO_ComboBox_ObjectFromContainer(win:GetNamedChild("Types"))
-    drop:SetSortsItems(false)
-    drop:SetFont(QOL.Theme.FONT_SMALL)
-    drop:EnableMultiSelect("<<1>> shown", "All types")
-    drop.RefreshSelectedItemText = function(self)
-        local names = {}
-        for _, item in ipairs(self:GetSelectedItemData()) do names[#names + 1] = item.name end
-        self:SetSelectedItemText(#names > 0 and table.concat(names, ", ") or "All types")
-    end
-    drops.types = drop
+    local button = Drop("Types")
+    QOL.Theme.SetDrop(button, { prefix = "Types: ", choices = choices, value = next(value) and value or "", multi = true, allId = "",
+        tip = "Tick the groups (at the top) or single types you want to see. None ticked shows every lead. The picks are remembered.",
+        onPick = function(now)
+            local types, groups = {}, {}
+            if type(now) == "table" then
+                for id in pairs(now) do
+                    local group = id:match("^g:(.+)$")
+                    if group then groups[group] = true else types[id] = true end
+                end
+            end
+            S().leadsShowTypes, S().leadsShowGroups = types, groups
+            FillTypes()
+            QOL.RefreshLeads()
+        end })
 end
 
 local function MakeHeads()
@@ -490,11 +508,10 @@ local function Build()
     ZO_ScrollList_EnableHighlight(list, "ZO_ThinListHighlight")
 
     MakeHeads()
-    MakeTypes()
-    SingleDrop("Show", SHOW, S().leadsShow or "find", Pick("leadsShow"))
-    T.Tip(win:GetNamedChild("Show"), "What to show: Can still find, Leads I hold, Never dug, Missing lore or All.")
-    T.Tip(win:GetNamedChild("Zone"), "All zones, the zone you are in, or one zone.")
-    T.Tip(win:GetNamedChild("Types"), "Show types: tick the groups (at the top, in violet) or single types you want to see. None ticked shows every lead. The picks are remembered.")
+    FillShow()
+    search = T.SearchBox("FurysQualityOfLifeLeadsSearch", win, 250, "Search", function() QOL.RefreshLeads() end,
+        "Type part of a lead, zone, source or type to show only those leads.")
+    search:SetAnchor(TOPRIGHT, win, TOPRIGHT, -16, 98)
     for name, field in pairs(BOXES) do
         local box = win:GetNamedChild(name)
         ZO_CheckButton_SetCheckState(box, S()[field] == true)

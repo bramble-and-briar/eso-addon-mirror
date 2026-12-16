@@ -1,0 +1,10 @@
+<!-- Copyright (c) 2026 @Montedono | SPDX-License-Identifier: MIT -->
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="DailyTracker">
+            <Action name="DAILYTRACKER_TOGGLE">
+                <Down>DailyTracker.ToggleUI()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

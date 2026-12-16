@@ -1,11 +1,11 @@
--- CombatStatMonitor v1.2.3
+-- CombatStatMonitor v1.2.8
 -- 自分のステータス(ダメージ・防御・貫通・クリティカル等)を変化した時だけ更新して表示する軽量アドオン。
 -- 常時ループ(OnUpdate)は使わない。色変化の演出中だけ短い更新タイマーを動かし、終わると自動で止める。
 
 CombatStatMonitor = CombatStatMonitor or {}
 local SM = CombatStatMonitor
 SM.name = "CombatStatMonitor"
-SM.version = "1.2.3"
+SM.version = "1.2.8"
 
 local EM = EVENT_MANAGER
 local WM = WINDOW_MANAGER
@@ -578,6 +578,7 @@ local function HookSceneClose()
     local function hook(scene)
         if scene and scene.RegisterCallback then
             scene:RegisterCallback("StateChange", function(_, newState)
+                if newState == SCENE_SHOWN and SM.SheetHideFromScene then SM.SheetHideFromScene() end
                 if newState == SCENE_SHOWN and previewOpen then
                     SM.sig.scene = SM.sig.scene + 1
                     SetPreview(false)
@@ -657,7 +658,6 @@ local function BuildMenu()
     local MODE_CHOICES = { "自動(高い方)", "物理(武器)", "魔法" }
     local LAYOUT_CHOICES = { "2列(格子)", "横一列", "縦一列" }
     local TIMING_CHOICES = { "常時表示", "戦闘中のみ表示", "戦闘外は薄く表示" }
-    local LANG_CHOICES = { "日本語", "English" }
     local COLOR_CHOICES = { "基準との比較 (上=緑 / 下=赤)", "変化の時だけ2秒光らせる", "色を変えない" }
     local ARROW_CHOICES = { "なし", "▲ ▼", "↑ ↓", "+ -" }
 
@@ -689,8 +689,27 @@ local function BuildMenu()
         registerForRefresh = true,
     }
 
+    local hudToggle = {
+            type = "button", name = "設定中のHUD表示 切替",
+            tooltip = "設定画面を開いている間だけ、実際のHUD表示を出す/隠す",
+            func = function()
+                SM.sig.btn = SM.sig.btn + 1
+                if not previewOpen then
+                    -- まだ出ていない時は、押すと必ず出す
+                    sv.previewShow = true
+                    SetPreview(true)
+                else
+                    sv.previewShow = not sv.previewShow
+                end
+                UpdateRootVisibility()
+                ApplyAlpha()
+                if SM.LogRefreshPreview then SM.LogRefreshPreview() end
+                d("[CombatStatMonitor] 設定中のHUD表示: " .. (sv.previewShow and "ON" or "OFF"))
+            end,
+        }
+
     local options = {
-        { type = "header", name = "表示する項目" },
+        { type = "header", name = "ステータス枠: 表示する項目" },
         { type = "description", text = "設定画面を開いている間は、実際のHUDと同じ位置に表示されます。スライダーを動かすとその場で動きます。" },
         {
             type = "checkbox", name = "ステータス表示を使う",
@@ -707,22 +726,11 @@ local function BuildMenu()
         ShowCheck("クリティカルダメージ (PS5未確認)", "showCritDmg", "取得できない場合は -- と表示されます。下の「取得確認」で確認できます。"),
         ShowCheck("クリティカル耐性", "showCritRes"),
 
-        { type = "header", name = "見た目と位置" },
+        { type = "header", name = "ステータス枠: 見た目と位置" },
         {
             type = "dropdown", name = "並び方", choices = LAYOUT_CHOICES,
             getFunc = function() return LAYOUT_CHOICES[sv.layout] or LAYOUT_CHOICES[1] end,
             setFunc = function(s) sv.layout = IndexOf(LAYOUT_CHOICES, s); Relayout(); Refresh() end,
-        },
-        {
-            type = "dropdown", name = "ラベルの表記 (日本語 / English)", choices = LANG_CHOICES,
-            tooltip = "枠の中の項目名を日本語か英語で表示します(戦闘ログ枠も同じ)",
-            getFunc = function() return LANG_CHOICES[sv.lang] or LANG_CHOICES[1] end,
-            setFunc = function(v)
-                sv.lang = IndexOf(LANG_CHOICES, v)
-                for _, c in ipairs(ui.cells) do c.label = nil end
-                Refresh()
-                if SM.LogApplyLang then SM.LogApplyLang() end
-            end,
         },
         {
             type = "dropdown", name = "表示するタイミング", choices = TIMING_CHOICES,
@@ -782,24 +790,6 @@ local function BuildMenu()
             setFunc = function(v) sv.opacity = v; ApplyAlpha() end,
         },
         {
-            type = "button", name = "設定中のHUD表示 切替",
-            tooltip = "設定画面を開いている間だけ、実際のHUD表示を出す/隠す",
-            func = function()
-                SM.sig.btn = SM.sig.btn + 1
-                if not previewOpen then
-                    -- まだ出ていない時は、押すと必ず出す
-                    sv.previewShow = true
-                    SetPreview(true)
-                else
-                    sv.previewShow = not sv.previewShow
-                end
-                UpdateRootVisibility()
-                ApplyAlpha()
-                if SM.LogRefreshPreview then SM.LogRefreshPreview() end
-                d("[CombatStatMonitor] 設定中のHUD表示: " .. (sv.previewShow and "ON" or "OFF"))
-            end,
-        },
-        {
             type = "button", name = "位置を初期化",
             func = function()
                 SM.ResetPosition()
@@ -816,6 +806,7 @@ local function BuildMenu()
         },
     }
 
+    -- 並び: 戦闘シート → HUD表示切替 → ステータス枠 → 戦闘ログ枠 → 確認用
     if SM.LogMenuOptions then
         local at = #options - 1
         for _, o in ipairs(SM.LogMenuOptions()) do
@@ -823,6 +814,10 @@ local function BuildMenu()
             at = at + 1
         end
     end
+    local top = SM.SheetMenuOptions and SM.SheetMenuOptions() or {}
+    top[#top + 1] = { type = "header", name = "位置調整" }
+    top[#top + 1] = hudToggle
+    for i, o in ipairs(top) do table.insert(options, i, o) end
 
     -- 設定項目の「値を読む/変える」操作も、設定画面が開いている合図にする
     for _, o in ipairs(options) do
@@ -859,7 +854,10 @@ local function BuildMenu()
         end
     end)
     CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
-        if PanelIsOurs(panel) then SetPreview(false) end
+        if PanelIsOurs(panel) then
+            SetPreview(false)
+            if SM.SheetHideFromScene then SM.SheetHideFromScene() end
+        end
     end)
 end
 
@@ -957,6 +955,7 @@ local function OnAddOnLoaded(_, addonName)
     end
     sv = ZO_SavedVars:NewAccountWide("CombatStatMonitor_SV", 1, nil, DEFAULTS)
     SM.sv = sv
+    sv.lang = 1   -- v1.2.5から日本語のみ
     if sv.posX == nil or sv.posY == nil then SM.ResetPosition() end
 
     BuildUI()

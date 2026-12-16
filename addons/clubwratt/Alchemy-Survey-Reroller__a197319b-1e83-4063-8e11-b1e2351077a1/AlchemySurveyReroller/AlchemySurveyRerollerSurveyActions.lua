@@ -55,14 +55,12 @@
 --           CLEARED, when enough wanted nodes stand there, and for what was looted. No sound.
 --   loot    what the player receives at the site while its nodes stand and just after: counted, priced, and each
 --           node's yield learned (Value).
--- Log (LogUtils.Event): one line per site found, SPAWN, RESET, CLEARED and loot; while a report is held and no set
--- stands, a "scan" line whenever the pin picture changes - why no site is seen is read from those.
 local Survey = {}
 
 local NodeUtils = AlchemySurveyReroller.NodeUtils
 local SiteUtils = AlchemySurveyReroller.SiteUtils
-local LogUtils = AlchemySurveyReroller.LogUtils
 local Detection = AlchemySurveyReroller.Detection
+local Chat = AlchemySurveyReroller.Chat
 local Utils = AlchemySurveyReroller.DetectionUtils
 local Bag = AlchemySurveyReroller.Bag
 local Value = AlchemySurveyReroller.Value
@@ -82,7 +80,6 @@ Survey.HARVEST_M = 10       -- the last node vanishing with the player this clos
 Survey.SIGHT_M = 185        -- farther than this the compass drops pins by itself (maxDistanceM 200)
 Survey.LOOT_SETTLE_MS = 1500 -- loot counts this long after the last node went; then it is announced
 local LOOT_EDGE_M = 15
-local SCAN_MS = 2000
 local FLASH_MS = 4000
 local DOT_HEIGHT_M = 1.0
 local HEIGHT_NEARER = 0.6    -- the site's height is taken again once the player is at this share of the distance it was taken at
@@ -113,10 +110,7 @@ local seenKeys = {}         -- node key -> true: every name read in the set that
 local alerted, judged, harvesting = false, false, false
 local tickCount = 0
 local flashUntil = 0
-local goneMs                -- when the last set went, frame ms
 local clearedMs             -- when the last set was harvested, until its loot is announced
-local lastCount = 0         -- how many nodes it had
-local scanKey, scanMs = "", 0  -- the last scan line's picture, and when the picture was last looked at
 local lootDirty = false     -- loot came in since the gold line was last worked out
 local taken = {}            -- node key -> nodes of that name whose loot is in the bag while their pin still stands
 local takenMs = {}          -- node key -> when that loot last came
@@ -337,13 +331,10 @@ local function Anchor(site, cur)
     end
     for i = #candidates, k + 1, -1 do candidates[i] = nil end
     table.sort(candidates, Nearer)
-    local snapped, far2, new = 0, 0, 0
     for i = 1, k do
         local c = candidates[i]
         if not anchorOf[c.node] and not occupant[c.anchor] then
             anchorOf[c.node], occupant[c.anchor] = c.anchor, c.node
-            snapped = snapped + 1
-            if c.d2 > far2 then far2 = c.d2 end
         end
         c.node, c.anchor = nil, nil
     end
@@ -353,12 +344,7 @@ local function Anchor(site, cur)
             local anchor = { x = x, z = z, m = m }
             anchors[#anchors + 1] = anchor
             anchorOf[node], occupant[anchor], createdBy[anchor] = anchor, node, node
-            new = new + 1
         end
-    end
-    if snapped > 0 or new > 0 then
-        LogUtils.Event("anchors: %d node(s) put on a known place (the farthest %.1fm from where the compass put it), %d new place(s); the site has %d",
-            snapped, math.sqrt(far2), new, #anchors)
     end
 end
 
@@ -378,7 +364,7 @@ local function Unanchor(site, node)
 end
 
 ---An anchor takes the place of the survey node on it when that is better known than its own: read from markedly
----nearer. One log line per move.
+---nearer.
 ---@param cur table<table, boolean> the site's nodes this tick
 local function PlaceAnchors(site, cur)
     for node in pairs(cur) do
@@ -386,18 +372,7 @@ local function PlaceAnchors(site, cur)
         if anchor and node.rich then
             local x, z, m = PlaceOf(node)
             if m and (not anchor.m or m <= anchor.m * NEARER) then
-                local moved = Dist(anchor.x, anchor.z, x, z)
-                local was = anchor.m
                 anchor.x, anchor.z, anchor.m = x, z, m
-                local index = 0
-                for i = 1, #site.anchors do if site.anchors[i] == anchor then index = i end end
-                if m == FIRST_M then
-                    LogUtils.Event("place %d: moved %.1fm, onto a first place by the game's distance", index, moved)
-                else
-                    LogUtils.Event("place %d: moved %.1fm, read from %.1fm (%s); the pin's scale said %.1fm, the camera %.1fm above the player",
-                        index, moved, m, was == nil and "was a first place by the pin's scale" or was == FIRST_M and "was a first place" or string.format("was read from %.1fm", was),
-                        node.bscale or 0, node.bup or 0)
-                end
             end
         end
     end
@@ -422,7 +397,7 @@ local function Reset()
     Survey.item = nil
     Survey.rolls = 0
     Survey.loot = Value.NewLoot()
-    goneMs, clearedMs, lastCount, lootDirty = nil, nil, 0, false
+    clearedMs, lootDirty = nil, false
     Wipe(anchorOf); Wipe(occupant); Wipe(createdBy)
     Wipe(taken); Wipe(takenMs); Wipe(prevCounts)
 end
@@ -433,7 +408,6 @@ local function AnnounceLoot()
     Value.Flush()
     local loot = Survey.loot
     if loot.count == 0 then
-        LogUtils.Event("LOOT: no loot seen for the set harvested")
         return
     end
     local sv = AlchemySurveyReroller.state.savedVars
@@ -443,8 +417,6 @@ local function AnnounceLoot()
     local z = sv.zoneGold[Survey.zoneId]
     if not z or nowS - z.t > ZONE_GOLD_S then z = { gold = 0, sites = 0, t = nowS }; sv.zoneGold[Survey.zoneId] = z end
     z.gold, z.sites, z.t = z.gold + loot.gold, z.sites + 1, nowS
-    LogUtils.Event("LOOT: %s; %d item(s), %d gold%s; %d gold in this zone over %d set(s)", Value.LootText(loot), loot.count, Round(loot.gold),
-        loot.unpriced > 0 and string.format(" (%d item(s) without a price)", loot.unpriced) or "", Round(z.gold), z.sites)
     -- said when the last node went; said again only if more came in since
     local text = string.upper(LootedText(loot))
     if Survey.flashText ~= text then Flash(text, 1.0, 0.85, 0.2) end
@@ -456,16 +428,11 @@ local function Enter(site, why)
     Survey.site = site
     Reset()
     site.spots = nil   -- 0.2.0 kept heights there; the anchors hold them now
-    LogUtils.Event("site %s at %.1f, %.1f, radius %dm; %s", why, site.x, site.z, Radius(site), Bag.Describe())
-    for _, known in ipairs(Bag.ResetMarkerSites()) do
-        LogUtils.Event("Reset Markers puts %s %dm from this site's centre", known.name, Round(Dist(known.x, known.z, site.x, site.z)))
-    end
 end
 
 local function Leave(why)
     if not Survey.site then return end
     if clearedMs then AnnounceLoot() end
-    LogUtils.Event("site left: %s", why)
     Survey.site = nil
     Reset()
     SetStatus(nil); SetValue(nil)
@@ -485,7 +452,6 @@ local function ResolveReport()
         usedSeen = used
         if used and site and harvesting and site.item ~= used.id then
             site.item = used.id
-            LogUtils.Event("this site's report is %s (%d): one was used while it was harvested", tostring(used.name), used.id)
         end
     end
     if not site then return end
@@ -497,7 +463,6 @@ local function ResolveReport()
         end
         if best then
             site.item = best.id
-            LogUtils.Event("this site's report is %s (%d): Reset Markers puts it %dm from the centre", best.name, best.id, Round(bestD))
         end
     end
     if site.item then Survey.item = site.item; return end
@@ -516,29 +481,6 @@ local function ResolveReport()
         end
     end
     Survey.item = not several and found or nil
-end
-
----While a report is held and no set stands: one line whenever the pin picture changes, so the log says why no
----site is seen (no pins, pins not located, nodes too far apart, names not read).
-local function Scan(px, pz, now)
-    if now - scanMs < SCAN_MS then return end
-    scanMs = now
-    local located, named, rich, nearest = Detection.locatedCount, 0, 0, nil
-    for _, node in pairs(Detection.located) do
-        if node.name then named = named + 1 end
-        if node.rich then rich = rich + 1 end
-        local d = Dist(px, pz, node.x, node.z)
-        if not nearest or d < nearest then nearest = d end
-    end
-    local n12 = SiteUtils.DensestGroup(Detection.located, Survey.CLUSTER_M)
-    local n30 = SiteUtils.DensestGroup(Detection.located, 30)
-    local n60 = SiteUtils.DensestGroup(Detection.located, 60)
-    local key = string.format("%d/%d/%d/%d/%d/%d/%d", Detection.liveCount, located, named, rich, n12, n30, n60)
-    if key == scanKey then return end
-    scanKey = key
-    LogUtils.Event("scan: %d pin(s), %d located (%d named, %d a survey node), nearest %s; most together: %d within %dm, %d within 30m, %d within 60m%s",
-        Detection.liveCount, located, named, rich, nearest and (Round(nearest) .. "m") or "none", n12, Survey.CLUSTER_M, n30, n60,
-        Survey.site and string.format("; site %dm away", Round(Survey.distance)) or "; no site")
 end
 
 ---Every 500 ms: is there a survey node or a cluster that is a site, or a remembered site near enough?
@@ -607,7 +549,6 @@ local function FindSite(px, pz, now)
     if Survey.count == 0 then
         local near = NearestSite(px, pz, Survey.NEAR_M)
         if near and near ~= site then Enter(near, "remembered") end
-        Scan(px, pz, now)
     end
 end
 
@@ -620,7 +561,6 @@ local function Refine(site, n, cx, cz)
     local least = (n >= Survey.FULL_SET or site.cluster) and Survey.SITE_M or Survey.LOOSE_M
     site.x, site.z, site.n = cx, cz, n
     site.r = math.min(Survey.MAX_SITE_M, math.max(least, math.ceil(spread + Survey.EDGE_M)))
-    LogUtils.Event("site placed by %d survey node(s): centre %.1f, %.1f, farthest %dm out, radius %dm", n, cx, cz, Round(spread), site.r)
 end
 
 ---100 ms: the active site's nodes, and what changed since the last tick.
@@ -652,13 +592,12 @@ local function Tick()
     -- time he is markedly nearer the centre than when it was last taken. Kept, so the dots stand still.
     if not site.hd or (site.hd > STAND_M and d <= site.hd * HEIGHT_NEARER) then
         site.h, site.hd = ph, d
-        LogUtils.Event("site height %.1f taken %dm from its centre", ph, Round(d))
     end
 
     local cur, counts, wantedKeys = spare, Survey.counts, s.wanted
     Wipe(cur); Wipe(counts)
-    local n, unread, wanted, first = 0, 0, 0, nil
-    local richN, richX, richZ, others, richIn, loose = 0, 0, 0, 0, 0, 0
+    local n, unread, wanted = 0, 0, 0
+    local richN, richX, richZ, richIn, loose = 0, 0, 0, 0, 0
     local r2, g2 = Radius(site) * Radius(site), Survey.GROUP_M * Survey.GROUP_M
     for _, node in pairs(Detection.located) do
         local dx, dz = node.x - site.x, node.z - site.z
@@ -669,7 +608,6 @@ local function Tick()
                 cur[node] = true
                 n = n + 1
                 if node.rich then richIn = richIn + 1 end
-                if not first or node.addMs < first.addMs then first = node end
                 if node.moved then
                     node.moved = nil
                     Unanchor(site, node)
@@ -690,19 +628,16 @@ local function Tick()
                 else
                     unread = unread + 1
                 end
-            else
-                others = others + 1
             end
         end
     end
     -- a set is six survey nodes: with six read, whatever else stands here is not the survey's
     if richIn >= Survey.FULL_SET and n > richIn then
-        local out = 0
         for node in pairs(cur) do
             if not node.rich then
                 node.outsider = true
                 cur[node] = nil
-                n, out = n - 1, out + 1
+                n = n - 1
                 local key = node.name
                 if key then
                     counts[key] = counts[key] > 1 and counts[key] - 1 or nil
@@ -712,7 +647,6 @@ local function Tick()
                 end
             end
         end
-        LogUtils.Event("%d survey nodes read: the set is whole, %d other node(s) here left out", richIn, out)
     end
     if loose > 0 then Anchor(site, cur) end
     PlaceAnchors(site, cur)
@@ -737,7 +671,6 @@ local function Tick()
         end
         Wipe(counts)
         n, unread, wanted = 0, 0, 0
-        LogUtils.Event("the set went (%d node(s) at once) and %d node(s) still stand here: not the survey's, left out", goneN, stay)
     end
     if richIn > 0 and site.plants == nil then
         -- what kind of survey this is, for telling its report from another's
@@ -747,7 +680,6 @@ local function Tick()
     end
     if richN > 0 and not site.rich then
         site.rich = true
-        LogUtils.Event("a survey prefix was read here: nodes named without one are left out from now on (%d such within the radius)", others)
     end
     if richN > (site.n or 0) then Refine(site, richN, richX / richN, richZ / richN) end
 
@@ -760,9 +692,6 @@ local function Tick()
     end
     Wipe(prevCounts)
     for key, k in pairs(counts) do prevCounts[key] = k end
-    if n > 0 and n < Survey.count - 1 and d > Radius(site) + LOOT_EDGE_M then
-        LogUtils.Event("partial: %d of %d node(s) gone at once, the rest still stand; player %dm from the site", Survey.count - n, Survey.count, Round(d))
-    end
     Survey.count, Survey.unread, Survey.wanted = n, unread, wanted
     if n > 0 and changed then Survey.tally = Tally() end
     -- prices arrive late (the price list loads after the UI), so the estimate is also looked at every five seconds
@@ -779,37 +708,28 @@ local function Tick()
         Survey.loot = Value.NewLoot()
         Wipe(seenKeys); Wipe(taken); Wipe(takenMs)
         for key in pairs(counts) do seenKeys[key] = true end
-        LogUtils.Event("SPAWN: %d node(s), set %d of this visit, handed over with the player %dm from the site, %s", n, Survey.rolls, Round(Dist(first.addX, first.addZ, site.x, site.z)),
-            goneMs and string.format("%.1fs after the last set went", (first.addMs - goneMs) / 1000) or "first sight")
         Flash(was == false and "SPAWNED" or "SURVEY SITE", 0.2, 1.0, 0.3)
     elseif n == 0 and was == true then
-        goneMs = now
         -- whatever stands on these spots next is read afresh: no pin inherits a name here
         Detection.ForgetLingeringNear(site.x, site.z, Radius(site))
-        local estimate = Survey.estimate
         -- how near the player stood to one of the nodes that just went: at one of them, he harvested it
         if not nearestGone then
             Survey.present = false
-            LogUtils.Event("no node of the site left: what stood here was read as ordinary nodes")
         elseif nearestGone <= Survey.HARVEST_M then
             Survey.present = false
             clearedMs = now
-            LogUtils.Event("CLEARED: last node gone with the player %dm from it, %dm from the site's centre (harvested)", Round(nearestGone), Round(d))
             -- what the player waits for is the total: it is said now (the loot is in the bag before the node goes)
             if Survey.loot.count > 0 then Flash(string.upper(LootedText(Survey.loot)), 1.0, 0.85, 0.2)
             else Flash("SITE CLEARED", 1, 1, 1) end
         elseif d > Survey.SIGHT_M then
             Survey.present = nil
-            LogUtils.Event("out of sight: nodes gone with the player %dm from the site, beyond compass range", Round(d))
         else
             Survey.present = false
-            LogUtils.Event("RESET: %d node(s) gone (%s)%s, player %dm from the site", lastCount, Survey.tally, estimate and (", " .. estimate) or "", Round(d))
             Flash("RESET", 1.0, 0.85, 0.2)
         end
     end
 
     if n > 0 then
-        lastCount = n
         if wanted >= s.alertAt and wanted > alertedN and not harvesting then
             -- said again each time another wanted node is read: two Columbine, then three
             alerted, alertedN = true, wanted
@@ -852,22 +772,6 @@ local function OnLoot(_, _, itemLink, quantity, _, lootType, isSelf)
     if key and (Survey.counts[key] or 0) > (taken[key] or 0) then
         if not (takenMs[key] and now - takenMs[key] < Value.MERGE_MS) then
             taken[key] = (taken[key] or 0) + 1
-            -- the player stands at the plant he harvests: how far from him does its dot stand? (The check of the
-            -- dots' places in the field: a plant is harvested from a metre or two.)
-            local px, pz = rx / 100, rz / 100
-            local best, bestD
-            for node in pairs(Survey.nodes) do
-                if node.name == key then
-                    local at = anchorOf[node] or node
-                    local dn = Dist(px, pz, at.bx or at.x, at.bz or at.z)
-                    if not bestD or dn < bestD then best, bestD = at, dn end
-                end
-            end
-            if best then
-                LogUtils.Event("harvest: %s, its dot %.1fm from the player (%s)", NodeUtils.Display(key), bestD,
-                    best.m == nil and (best.bm and string.format("no place of the site's, read from %.1fm", best.bm) or "a first place by the pin's scale")
-                    or best.m == FIRST_M and "a first place" or string.format("read from %.1fm", best.m))
-            end
         end
         takenMs[key] = now
     end
@@ -917,7 +821,7 @@ end
 ---SITE HERE: the site is where the player stands, as wide as the nodes around him.
 function Survey.MarkHere()
     if not Survey.zoneId then return end
-    if Survey.allianceWar then LogUtils.Log("no site set: no survey report leads into the Alliance War"); return end
+    if Survey.allianceWar then Chat("no site set: no survey report leads into the Alliance War"); return end
     local _, rx, ry, rz = GetUnitRawWorldPosition("player")
     local px, ph, pz = rx / 100, ry / 100, rz / 100
     local site = NearestSite(px, pz, Survey.SAME_SITE_M) or NewSite(px, pz)
@@ -927,7 +831,7 @@ function Survey.MarkHere()
     site.r = math.min(Survey.MAX_SITE_M, math.max(Survey.SITE_M, math.ceil(spread + Survey.EDGE_M)))
     if Survey.site == site then Survey.site = nil end
     Enter(site, "SET BY HAND")
-    LogUtils.Log("survey site set here, radius %dm", site.r)
+    Chat("survey site set here, radius %dm", site.r)
 end
 
 ---Forget every remembered site, in every zone.
@@ -936,54 +840,7 @@ function Survey.Forget()
     for zoneId in pairs(all) do all[zoneId] = nil end
     Survey.sites = nil
     Leave("sites forgotten")
-    LogUtils.Log("survey sites forgotten")
-end
-
----Write every pin to the log: where it is from the player, what it is called, how long it has been there.
-function Survey.Dump()
-    local _, rx, _, rz = GetUnitRawWorldPosition("player")
-    local px, pz = rx / 100, rz / 100
-    local now = GetFrameTimeMilliseconds()
-    local s = S()
-    local wasLog = s.log
-    s.log = true
-    Bag.Scan()
-    LogUtils.Event("dump: v%s, zone %s, player at %.1f, %.1f; %s; %s; %s", AlchemySurveyReroller.version, tostring(Survey.zoneId), px, pz, Bag.Describe(), Survey.Describe(),
-        Detection.paused and "detection resting" or "detection running")
-    LogUtils.Event("dump: pins shared with [%s]; prices %s", table.concat(Detection.chained, ", "), Value.Available() and "from TSC Price Fetcher" or "none (TSC Price Fetcher not loaded)")
-    for _, known in ipairs(Bag.ResetMarkerSites()) do
-        LogUtils.Event("dump: Reset Markers puts %s %dm from the player (%.1f, %.1f)", known.name, Round(Dist(known.x, known.z, px, pz)), known.x, known.z)
-    end
-    if Value.Available() then
-        local prices = {}
-        for i, name in ipairs(NodeUtils.FLOWERS) do
-            local price, loading = Value.Price(NodeUtils.Key(name))
-            prices[i] = name .. " " .. (price and tostring(Round(price)) or (loading and "loading" or "none"))
-        end
-        LogUtils.Event("dump: prices: %s", table.concat(prices, "; "))
-    end
-    local list, unlocated = {}, 0
-    for _, node in pairs(Detection.pins) do
-        if node.x then list[#list + 1] = node else unlocated = unlocated + 1 end
-    end
-    table.sort(list, function(a, b) return Dist(a.x, a.z, px, pz) < Dist(b.x, b.z, px, pz) end)
-    for i = 1, math.min(#list, 40) do
-        local node = list[i]
-        LogUtils.Event("dump: node %dm from the player at %+.1f, %+.1f: %s; pin %.1fs old", Round(Dist(node.x, node.z, px, pz)), node.x - px, node.z - pz,
-            node.name and (NodeUtils.Display(node.name) .. (node.rich and " (survey node)" or " (plain)")) or "unread", (now - node.addMs) / 1000)
-    end
-    LogUtils.Event("dump: %d located node(s)%s, %d pin(s) not located yet (never in view)", #list, #list > 40 and ", the nearest 40 listed" or "", unlocated)
-    LogUtils.Event("dump: distance %s", Detection.k and string.format("%.1f levels per cm, %d pin(s) agreed, %d not believed", Detection.k, Detection.kPairs, Detection.unbelieved) or "by the pins' scale: no pin has been under the compass centre in this zone")
-    local anchors = Survey.site and Survey.site.anchors
-    for i = 1, anchors and #anchors or 0 do
-        local anchor, on = anchors[i], occupant[anchors[i]]
-        LogUtils.Event("dump: place %d at %+.1f, %+.1f, %s; %s", i, anchor.x - px, anchor.z - pz,
-            anchor.m == nil and "a first place by the pin's scale" or anchor.m == FIRST_M and "a first place" or string.format("read from %.1fm", anchor.m),
-            on and string.format("the node on it was first put %.1fm from it, from %dm%s", Dist(on.x, on.z, anchor.x, anchor.z), Round(on.firstM or 0),
-                on.bm and string.format(", and best read %.1fm from it, from %.1fm", Dist(on.bx, on.bz, anchor.x, anchor.z), on.bm) or "") or "no node on it")
-    end
-    s.log = wasLog
-    LogUtils.Log("%d node(s) written to the log, %d pin(s) not located", #list, unlocated)
+    Chat("survey sites forgotten")
 end
 
 function Survey.Initialize()
@@ -997,13 +854,8 @@ function Survey.Initialize()
         -- Cyrodiil, and some chapters). So no site is there, whatever the pins look like: the user, 0.8.0, still
         -- saw one for a single Lush node in Cyrodiil.
         Survey.allianceWar = IsPlayerInAvAWorld()
-        if Survey.allianceWar then
-            local had = all[Survey.zoneId] and #all[Survey.zoneId] or 0
-            all[Survey.zoneId] = nil
-            LogUtils.Event("zone %s is the Alliance War: no survey report leads here, so no site is looked for; %d remembered site(s) forgotten", tostring(Survey.zoneId), had)
-        end
+        if Survey.allianceWar then all[Survey.zoneId] = nil end
         Survey.sites = all[Survey.zoneId]
-        scanKey = ""
     end)
     EVENT_MANAGER:RegisterForEvent(name .. "_SurveyDeactivated", EVENT_PLAYER_DEACTIVATED, function() Leave("area unloading") end)
     EVENT_MANAGER:RegisterForEvent(name .. "_SurveyLoot", EVENT_LOOT_RECEIVED, OnLoot)

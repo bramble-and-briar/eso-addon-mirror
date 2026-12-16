@@ -4,7 +4,7 @@
 -- One store, two sources: the game's own list of his listings at a guild (Begin, Add, End; Post adds one he
 -- posts), and a read of that guild's trader (Look, Shown, Looked: facts/Reads hands over each listing of his it
 -- shows, which it keeps out of the standing listings). A listing is one record whichever sources saw it: a shown
--- one is the record of the same item and kind, stack and price whose end is within an hour of its own, the nearest
+-- one is the record of the same item and kind, stack and price whose end is within MATCH_MIN of its own, the nearest
 -- first, each record matched once. The game's list makes a guild's list anew; a whole read of the trader that
 -- began after the list was last changed makes it anew too, as what it showed (those it did not show are gone, and
 -- nothing says they sold); any other read adds what it showed that the list lacks and takes nothing out. The
@@ -24,7 +24,8 @@
 --                                   one listing he has just posted is added to the guild's kept list
 --   Own.Open(guildId) -> n          how many listings the guild's list holds; the cursor is the module's
 --   Own.Read(i) -> item, kind, stack, price, ends
---                                   the cursor's i-th listing; its end is kept to the nearest hour
+--                                   the cursor's i-th listing; its end is kept to the minute (save audit rule B:
+--                                   a list read again after a lost save rebuilds the posting minute exactly)
 --   Own.At(guildId) -> seconds      when the guild's list was last made whole, from the game's list or a whole
 --                                   read of its trader; 0: never, or a listing has been taken out of it since
 --                                   (Own.Forget)
@@ -52,11 +53,17 @@
 --   Own.Forget(item) -> n           takes every listing of an item out (it was folded into another: its number
 --                                   and its kinds are no longer its own). The lists it stood in read as not
 --                                   current until the game's list is read again. Returns how many left
+--   Own.NotCurrent()                every kept list, of every world, reads as not current (Own.At 0) until the
+--                                   game's list or a whole read makes it again: the UI load before ended with no
+--                                   write after its last change (save audit rule A: a posting or a take-down since
+--                                   may be missing)
 --   Own.MOST                        100: the most listings one guild's list holds (the game lets a player post 30)
 --
--- What is saved, at world.own: by guild id, { at = minutes since 2026, list = one text of 15-byte records, by =
--- Own.SCAN where a read of the trader made it }: item 3 digits, kind 2, stack 2, price 5, end 3 (hours since 2026).
--- At world.ownRecognised: true once a read of a trader has shown a listing of his (Own.Shown took one); else nil.
+-- What is saved, at world.own: by guild id, { at = minutes since 2026, list = one text of 16-byte records, by =
+-- Own.SCAN where a read of the trader made it }: item 3 digits, kind 2, stack 2, price 5, end 4 (minutes since
+-- 2026). At world.ownRecognised: true once a read of a trader has shown a listing of his (Own.Shown took one); else
+-- nil. At world.ownMinutes: true once the lists are of 16-byte records; a tree an earlier build wrote (15-byte
+-- records, the end 3 digits of hours) is written over in the new records as it opens, each end at its hour.
 local GM = GuildMarket
 local Log = GM.Log
 local Digits = GM.Digits
@@ -67,9 +74,14 @@ local Own = {}
 Own.MOST = 100
 Own.GAME, Own.SCAN = 1, 2
 
-local WIDTH = 15
+local WIDTH = 16
+local OLD_WIDTH = 15            -- an earlier build's record: its end 3 digits of hours
+-- How far apart a shown listing's end and a kept one's may be and still be the same listing: the game gives each
+-- a time left in seconds, read at two moments (his list, a page of the trader), and an earlier build kept ends
+-- to the hour, so within an hour either way.
+local MATCH_MIN = 60
 local PLACES = 128              -- a listing's number: its guild's id times this, plus its place (past Own.MOST)
-local Put, Fits, Get2, Get3, Get5 = Digits.Put, Digits.Fits, Digits.Get2, Digits.Get3, Digits.Get5
+local Put, Fits, Get2, Get3, Get4, Get5 = Digits.Put, Digits.Fits, Digits.Get2, Digits.Get3, Digits.Get4, Digits.Get5
 
 local own = nil                 -- world.own
 local saved = nil               -- the world, which holds ownRecognised beside own
@@ -81,10 +93,31 @@ local cursor = ""
 local look = { guildId = nil, kept = nil, n = 0 }
 local sItem, sKind, sStack, sPrice, sEnds, sNew, met = {}, {}, {}, {}, {}, {}, {}
 
+-- An earlier build's list in the new records: each end from its hour to that hour's first minute.
+local function Widened(list)
+  local n = 0
+  for at = 1, #list - OLD_WIDTH + 1, OLD_WIDTH do
+    for b = 0, OLD_WIDTH - 4 do
+      buf[n + b + 1] = string.byte(list, at + b)
+    end
+    n = Put(buf, n + OLD_WIDTH - 3, Get3(list, at + 12) * 60, 4)
+  end
+  return Digits.Text(buf, 1, n)
+end
+
 Saved.Part("own", function(world)
   return (world.own == nil or type(world.own) == "table") and (world.ownRecognised == nil or world.ownRecognised == true)
+    and (world.ownMinutes == nil or world.ownMinutes == true)
 end, function(world)
   world.own = world.own or {}
+  if not world.ownMinutes then
+    local widened = {}          -- (made whole aside, then put in place with its flag: a throw leaves the old as it was)
+    for guildId, kept in pairs(world.own) do
+      widened[guildId] = type(kept) == "table" and type(kept.list) == "string"
+        and { at = kept.at, by = kept.by, list = Widened(kept.list) } or kept
+    end
+    world.own, world.ownMinutes = widened, true
+  end
   own, saved = world.own, world
   writing = nil
 end)
@@ -99,7 +132,7 @@ local function Unfit(item, kind, stack, price, ends)
     return "stack", stack
   elseif not Fits(price, 5) then
     return "price", price
-  elseif not (type(ends) == "number" and Fits(Saved.Hours(ends), 3)) then
+  elseif not (type(ends) == "number" and Fits(Saved.Minutes(ends), 4)) then
     return "end", ends
   end
   return nil
@@ -109,7 +142,7 @@ end
 local function Fit(item, kind, stack, price, ends)
   local field, value = Unfit(item, kind, stack, price, ends)
   if field then
-    Log.Once("own " .. field, "facts", "an own listing was refused: its %s %s has no place in the record", field,
+    Log.Once("own " .. field, "facts A01", "an own listing was refused: its %s %s has no place in the record", field,
       tostring(value))
   end
   return field == nil
@@ -120,7 +153,7 @@ local function Write(n, item, kind, stack, price, ends)
   n = Put(buf, n, kind, 2)
   n = Put(buf, n, stack, 2)
   n = Put(buf, n, price, 5)
-  return Put(buf, n, Saved.Hours(ends), 3)
+  return Put(buf, n, Saved.Minutes(ends), 4)
 end
 
 function Own.Begin(guildId, now)
@@ -161,7 +194,7 @@ end
 
 function Own.Read(i)
   local at = (i - 1) * WIDTH + 1
-  return Get3(cursor, at), Get2(cursor, at + 3), Get2(cursor, at + 5), Get5(cursor, at + 7), Saved.OfHours(Get3(cursor, at + 12))
+  return Get3(cursor, at), Get2(cursor, at + 3), Get2(cursor, at + 5), Get5(cursor, at + 7), Saved.OfMinutes(Get4(cursor, at + 12))
 end
 
 function Own.At(guildId)
@@ -190,15 +223,15 @@ function Own.Shown(item, kind, stack, price, ends)
   return true
 end
 
--- The kept record in `list` that shown listing s is: the same item, kind, stack and price, its end within an hour,
--- the nearest first, not matched before; nothing where none is.
+-- The kept record in `list` that shown listing s is: the same item, kind, stack and price, its end within
+-- MATCH_MIN, the nearest first, not matched before; nothing where none is.
 local function Match(list, s)
-  local best, gap, hour = nil, 2, Saved.Hours(sEnds[s])
+  local best, gap, minute = nil, MATCH_MIN + 1, Saved.Minutes(sEnds[s])
   for place = 1, #list / WIDTH do
     local at = (place - 1) * WIDTH + 1
     if not met[place] and Get3(list, at) == sItem[s] and Get2(list, at + 3) == sKind[s]
         and Get2(list, at + 5) == sStack[s] and Get5(list, at + 7) == sPrice[s] then
-      local off = math.abs(Get3(list, at + 12) - hour)
+      local off = math.abs(Get4(list, at + 12) - minute)
       if off < gap then
         best, gap = place, off
       end
@@ -239,10 +272,10 @@ function Own.Looked(whole, now)
     own[guildId] = { at = kept and kept.at or 0, by = kept and kept.by, list = list .. Digits.Text(buf, 1, n) }
   end
   if look.n > 0 or left > 0 then
-    Log.Add("scan", "own listings at guild %s: a %s read of its trader showed %s, %s new to his list, %s left it%s",
+    Log.Add("scan S04", "own listings at guild %s: a %s read of its trader showed %s, %s new to his list, %s left it%s",
       guildId, whole and "whole" or "partial", look.n, new, left, whole and not anew and " (his list changed during the read: nothing left it)" or "")
   elseif whole and not recognised and #list > 0 then
-    Log.Once("own unrecognised", "scan", "own listings at guild %s: a whole read of its trader showed 0 of his %s "
+    Log.Once("own unrecognised", "scan S04", "own listings at guild %s: a whole read of its trader showed 0 of his %s "
       .. "kept; no scan has yet recognised his name: nothing left his list", guildId, #list / WIDTH)
   end
   look.guildId, look.kept = nil, nil
@@ -289,7 +322,7 @@ function Own.Mine(mine)
   end
   local list, at = kept.list, (place - 1) * WIDTH + 1
   return guildId, Get3(list, at), Get2(list, at + 3), Get2(list, at + 5), Get5(list, at + 7),
-    Saved.OfHours(Get3(list, at + 12))
+    Saved.OfMinutes(Get4(list, at + 12))
 end
 
 function Own.Forget(item)
@@ -312,6 +345,20 @@ function Own.Forget(item)
     end
   end
   return left
+end
+
+local NONE = {}
+
+-- (Every world's lists: the end with no write may have been in another world than the one opened now.)
+function Own.NotCurrent()
+  local root = Saved.Root()
+  for _, world in pairs(root and type(root.worlds) == "table" and root.worlds or NONE) do
+    for _, kept in pairs(type(world) == "table" and type(world.own) == "table" and world.own or NONE) do
+      if type(kept) == "table" then
+        kept.at = 0
+      end
+    end
+  end
 end
 
 GM.Own = Own

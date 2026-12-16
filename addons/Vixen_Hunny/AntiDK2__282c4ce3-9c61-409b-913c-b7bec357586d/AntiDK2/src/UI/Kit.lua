@@ -36,7 +36,7 @@ function Kit.Rect(parent, color, layer, level)
     local t = WM:CreateControl(Name("Rect"), parent, CT_TEXTURE)
     t:SetDrawLayer(layer or DL_CONTROLS)
     t:SetDrawLevel(level or 1)
-    t:SetColor(ADK.RGB(color or C.WHITE))
+    t:SetColor(ADK.RGB(color or C.WHITE, 1))
     return t
 end
 
@@ -60,7 +60,7 @@ end
 function Kit.Label(parent, size, face, color, align)
     local l = WM:CreateControl(Name("Lbl"), parent, CT_LABEL)
     l:SetFont(ADK.Font(size or 14, face))
-    l:SetColor(ADK.RGB(color or C.TEXT))
+    l:SetColor(ADK.RGB(color or C.TEXT, 1))
     l:SetHorizontalAlignment(align or TEXT_ALIGN_LEFT)
     l:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     l:SetDrawLayer(DL_TEXT or DL_CONTROLS)
@@ -107,7 +107,7 @@ function Kit.Bar(parent, w, h, color)
     fill:SetWidth(0)
     bar.track, bar.fill = track, fill
 
-    function bar:SetFill(c, alpha) fill:SetColor(ADK.RGB(c, alpha)) end
+    function bar:SetFill(c, alpha) fill:SetColor(ADK.RGB(c, 1)) end
     function bar:ShowTrack(show) track:SetHidden(not show) end
     function bar:SetValue(frac)
         local width = math.floor(self:GetWidth() * zo_clamp(frac or 0, 0, 1) + 0.5)
@@ -131,7 +131,7 @@ function Kit.Segments(parent, count, segW, h, gap)
     end
     function row:Set(n, color)
         for i, s in ipairs(self.segs) do
-            if i <= n then s:SetColor(ADK.RGB(color)) else s:SetColor(ADK.RGB(C.TRACK)) end
+            if i <= n then s:SetColor(ADK.RGB(color, 1)) else s:SetColor(ADK.RGB(C.TRACK, 1)) end
         end
     end
     return row
@@ -146,26 +146,50 @@ local windows = {}
 -- landed just before the combat flag, the death recap after you died, a
 -- preview). Implemented as a scene-fragment condition, so it also stays
 -- hidden in menus.
+-- A frame the player switched off never shows, whatever else is going on.
 local frags, holdUntil = {}, {}
-local inCombat = false
+
+--- has the player left this frame switched on?
+function Kit.IsEnabled(key)
+    return not ADK.Get("hideAllFrames") and ADK.Get(ADK.WINDOWS[key].show) and true or false
+end
 
 local function ShouldShow(key)
-    if not ADK.Get("hideOutOfCombat") or inCombat or ADK.Get("unlocked") then return true end
-    return (holdUntil[key] or 0) > ADK.Now()
+    if not Kit.IsEnabled(key) then return false end
+    if not ADK.Get("hideOutOfCombat") or ADK.Get("unlocked") then return true end
+    -- asked live: a cached flag can stick when you zone out mid-fight
+    return IsUnitInCombat("player") or (holdUntil[key] or 0) > ADK.Now()
 end
 
 function Kit.RefreshVisibility()
     for key, f in pairs(frags) do
-        if f.frag and f.frag.Refresh then
-            f.frag:Refresh()
-        else
-            f.win:SetHidden(not ShouldShow(key))
+        local show = ShouldShow(key)
+        if show ~= f.shown then
+            f.shown = show
+            if f.frag then f.frag:Refresh() else f.win:SetHidden(not show) end
         end
     end
 end
 
-function Kit.SetInCombat(v)
-    inCombat = v and true or false
+-- one pending timer for all holds, re-armed while any is still running
+local holdTimer = false
+local function ArmHoldTimer()
+    if holdTimer then return end
+    local now, nextAt = ADK.Now(), nil
+    for _, at in pairs(holdUntil) do
+        if at > now and (not nextAt or at < nextAt) then nextAt = at end
+    end
+    if not nextAt then return end
+    holdTimer = true
+    zo_callLater(function()
+        holdTimer = false
+        Kit.RefreshVisibility()
+        ArmHoldTimer()
+    end, nextAt - now + 50)
+end
+
+function Kit.ClearHolds()
+    holdUntil = {}
     Kit.RefreshVisibility()
 end
 
@@ -178,7 +202,7 @@ function Kit.Hold(key, ms)
         for k in pairs(ADK.WINDOWS) do holdUntil[k] = math.max(holdUntil[k] or 0, untilAt) end
     end
     Kit.RefreshVisibility()
-    zo_callLater(Kit.RefreshVisibility, (ms or 3000) + 50)
+    ArmHoldTimer()
 end
 
 local function AddToHUDScenes(win, key)
@@ -227,7 +251,7 @@ function Kit.Window(key, w, h)
     guide:SetAnchorFill(win)
     guide:SetCenterColor(0, 0, 0, 0)
     guide:SetEdgeTexture("", 1, 1, 1, 0)
-    guide:SetEdgeColor(ADK.RGB(ADK.Theme().a1, 0.5))
+    guide:SetEdgeColor(ADK.RGB(ADK.Theme().a1, 1))
     guide:SetDrawLayer(DL_OVERLAY)
     guide:SetHidden(true)
     local tag = Kit.Label(guide, 11, "bold", ADK.Theme().a1)

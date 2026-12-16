@@ -26,17 +26,12 @@ end
 ---Whether the item link is an openable container (satchel, coffer, geode).
 ---This is the only kind of item the addon is ever allowed to buy -- it keeps
 ---a mis-hovered style page or motif from being purchased by the automation.
+---What counts as openable is the unboxer's own answer (BagUtils), so the
+---addon buys only what it would then open.
 ---@param itemLink string
 ---@return boolean
 function SatchelExchangeStoreUtils.IsContainerItemLink(itemLink)
-    local itemType, specializedItemType = GetItemLinkItemType(itemLink)
-    -- A style page is a container to the game, but using it learns the style.
-    if specializedItemType == SPECIALIZED_ITEMTYPE_CONTAINER_STYLE_PAGE then
-        return false
-    end
-    return itemType == ITEMTYPE_CONTAINER
-        or itemType == ITEMTYPE_CONTAINER_STACKABLE
-        or itemType == ITEMTYPE_CONTAINER_CURRENCY
+    return SatchelExchange.BagUtils.GetItemLinkContainerKind(itemLink) ~= nil
 end
 
 ---Re-resolve a store entry index by item link (indexes could shift between transactions)
@@ -51,7 +46,7 @@ function SatchelExchangeStoreUtils.FindEntryIndexByItemLink(itemLink)
     return nil
 end
 
----Snapshot everything relevant about a store entry for buy checks and logging
+---Snapshot everything relevant about a store entry for buy checks
 ---@param entryIndex integer
 ---@return SatchelExchangeEntryDiagnostics
 function SatchelExchangeStoreUtils.GetEntryDiagnostics(entryIndex)
@@ -105,27 +100,6 @@ function SatchelExchangeStoreUtils.GetBuyBlockReason(diagnostics)
     end
 
     return nil
-end
-
----Compact one-line description of an entry for logging
----@param diagnostics SatchelExchangeEntryDiagnostics
----@return string
-function SatchelExchangeStoreUtils.FormatEntryDiagnostics(diagnostics)
-    return string.format(
-        "%s | entryType=%d stack=%d maxBuyable=%d gold=%d curr1=%d x%d curr2=%d x%d meetsReqs=%s failure=%d errId=%d",
-        diagnostics.name,
-        diagnostics.entryType,
-        diagnostics.stack,
-        diagnostics.maxBuyable,
-        diagnostics.price,
-        diagnostics.currencyType1 or -1,
-        diagnostics.currencyQuantity1 or 0,
-        diagnostics.currencyType2 or -1,
-        diagnostics.currencyQuantity2 or 0,
-        tostring(diagnostics.meetsRequirementsToBuy),
-        diagnostics.buyStoreFailure or -1,
-        diagnostics.buyErrorStringId or -1
-    )
 end
 
 SatchelExchange.StoreUtils = SatchelExchangeStoreUtils

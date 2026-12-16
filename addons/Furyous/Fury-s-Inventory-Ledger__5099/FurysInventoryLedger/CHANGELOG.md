@@ -1,5 +1,89 @@
 # Changelog
 
+## 2026.12.15.01
+- **Review fixes (ESOUI addon check):** small code tidy-ups the ESOUI checker asks for (no needless fallbacks after game calls, no checks for game parts that always exist, slash commands and long table fields set up the standard way). Nothing changes in what the addon does.
+
+## 2026.12.13.13
+- **Slash commands have f names:** /fledger opens the summary and /fledgersettings the settings. Each one is only set when no other addon already uses it. The old /ledger and /ledgersettings still work. Chat lines, tips and the Start here guide now name the f commands.
+
+## 2026.12.13.12
+- **Now requires LibAsync:** a small library by votan, Sharlikran and Dack that many addons already use, so you may have it. In Minion, search for LibAsync (Minion 3 does not install libraries for you). Without it, this addon will not load.
+- **Background work sizes itself to your computer:** everything the addon does that nobody is waiting on (reading your bags, bank, craft bag and house storage after login and after changes, reading a guild bank, counting placed furniture, building the inventory window's list, making the Summary's rows ahead, the tooltip lists) now runs through LibAsync. The work is cut into very small steps (one bag slot, one item, one row), and LibAsync runs as many steps each frame as your computer's frame time has room for. Before, each of these had its own timer and did a fixed amount per turn (a whole bag, 250 items, 100 furniture pieces, 20 rows), sized for a slow computer.
+- **What you may notice:** nothing in normal play. The reading after login and the inventory window's list are ready sooner on a fast computer. LibAsync has one setting of its own, the frame rate it will not go below while work runs: /async stall followed by a number (its default is 15).
+- **A reading that is interrupted starts over:** an item or currency change, a fight or a crafting station opening in the middle of a reading drops what was read so far, and that part is read again from its start once it is calm. Nothing half-read is saved.
+- **Guild bank:** with Read guild banks on, the bank is read a slot at a time over a few frames (it was all 500 slots in one frame).
+- **Inventory window:** putting its list in name order is done in steps as well (it was one sort of the whole list in one frame).
+- **Sturdier:** if one of these background steps ever fails, it stops and the game shows the error once. The tooltip warm-up used to keep its timer running after a failure. Thanks to impda for the review.
+- **No more weak tables:** the addon kept some of its remembered work in "weak tables", a Lua feature where the game's memory cleaner removes entries by itself some time after a bag, bank or coffer was read again. Nothing in the game's own interface code uses that feature. The addon now clears those entries itself, at the moment a reading replaces an older one. Nothing you see changes. This is a possible cause of the game crashes some players reported, not a proven one.
+
+## 2026.12.13.11
+- **The inventory window's list is rebuilt:** it no longer uses the game's scrolling list. With thousands of items that list became one very tall scrolling area (about 250,000 pixels for 5,500 items). The window now has only as many rows as fit on screen; they stay in place and scrolling changes which items they show. Same rows, same hover tooltip, double-click and right-click. The scroll bar is a plain slider without the small arrow buttons, and the mouse wheel moves three rows at a time. This is aimed at the game crashes some players with large collections reported. Thanks to Dack for the pointer.
+- **Tidy (thanks to Dack):** two code clean-ups that change nothing in what the addon does.
+
+## 2026.12.13.10
+- **No more reading five minutes after a change:** the addon used to read your bags again five minutes after the first item or currency change, even while you stood still. That timed read is gone. What changed is read when an item tooltip or one of the addon's windows asks for it, and when you log out, switch character or reload.
+- **What you may notice:** nothing in normal play. If the game closes without a logout (Alt+F4, a lost connection), that character's last changes show up at its next login.
+
+## 2026.12.13.09
+- **Reads only when it is calm:** the addon no longer reads your bags, bank, craft bag or wallet while a crafting station is open, or within two seconds of an item or currency change or of a bank or storage chest opening. Those are the moments the game itself is busiest with your items, and a reading could start right in the middle of them (the tooltip line asked for one a tenth of a second after a hover, the list beside the bank in the frame the bank opened). The reading now waits and runs in small steps once things are quiet. This is aimed at the game crashes some players reported at banks and crafting stations.
+- **What you may notice:** the "You own" tooltip line can be behind while you craft and catches up two seconds after you leave the station. The list beside the bag, bank, guild bank or house storage catches up two seconds after the last item moved. Logging out, switching character and reloading still read everything at once, so nothing is lost.
+- **House storage:** a chest is read two seconds after it opens (or when it closes), not in the frame it opens, and no longer a second time at closing when nothing changed.
+
+## 2026.12.13.08
+- **Review fixes (ESOUI addon check):** the addon icon is now a compressed texture (4 KB instead of 16 KB; it looks the same). The guild store listings reader is now switched on from the addon's own load step instead of from the moment its file is read. Nothing changes in what the addon does.
+- **Needs LibFury 2026.12.12.08** (the current one). In Minion, update LibFury too.
+
+## 2026.12.13.07
+- **Companion gear counted once:** a companion's equipped gear is the same on every character, but it was saved once for each character that had that companion out, so one ring could count three times in the inventory window, the tooltip line and the summary. It is now kept once per account, and the extra copies are removed at your next login.
+
+## 2026.12.13.06
+- **Fixed:** in the inventory window, Worn (gray) in the quality drop-down could not be unticked and showed as picked next to Any quality. Gray can now be picked and unpicked like the others.
+
+## 2026.12.13.05
+- **Fixed:** the inventory window stayed empty (no items, blank Account and Trait drop-downs) in 2026.12.13.04 until something you own changed. That build was never released.
+
+## 2026.12.13.04
+- **Guild banks wait for the game:** with Read guild banks on, a guild bank is read once the game says that bank has loaded. It used to be read one second after the bank opened, loaded or not.
+- **Guild bank data fixed:** every guild bank item was saved in a bulky form and marked bound by mistake. New reads are saved right, and guild banks read by earlier builds are put right at your next login, which makes the saved file smaller.
+- **A read that finds nothing new changes nothing:** when your bags, a bank, your wallet or a guild bank are read again and hold the same things, the inventory window no longer builds its whole list again, the tooltip lists stay, and the daily totals are not counted again. A change in gold or another currency no longer makes the item lists build again either.
+- **Placed furniture in small steps:** the furniture in a house of your own is read 100 pieces at a time. It used to be read in one go (a large house can hold up to 700 pieces) a few seconds after you arrived.
+- **No furniture reading while you leave a house:** if you leave within a few seconds of arriving or of moving a piece, nothing is read during the loading screen any more. That house is read on your next visit.
+- **Lighter logout:** logging out, switching characters and reloading no longer add up the vendor value of everything you own. The item count and every currency total are still saved then, as before. The vendor value is saved each time you open the summary, and its change line now counts from the last day you opened the summary and names that day.
+- **Inventory window:** its list is built in smaller steps (250 items a step, it was 1,000).
+- **Fixed:** a possible error when you hover or click the coin in the inventory window.
+
+## 2026.12.13.03
+- **The Excel file is made only when you ask for it:** the **Keep the Excel file ready** switch is gone. It rebuilt the whole list and saved it every time you logged out, switched characters or reloaded, and it about doubled the addon's saved file. Click **Prepare the Excel file** (on the summary, in Inventory Ledger settings > Windows tools, or `/ledger export`) each time you want a fresh file, then run ExportToExcel.cmd as before.
+- **If you had the switch on:** the list it kept is removed from the saved file at your next login, so the file is about half the size from then on. Nothing else changes.
+
+## 2026.12.13.02
+- **Summary opens without the freeze:** on a character where the Summary's rows were not made ahead, opening it used to freeze the game for a second or more while about a thousand rows were made. Now the window opens at once and the rows fill in from the top over about a second. On a character that uses the Summary often it opens complete, as before.
+
+## 2026.12.13.01
+- **Lighter item tooltips:** with the tooltip line on, the first tooltip after any change to your bags, your gold or a guild bank used to read your bags again and rebuild one list of every item on every account, all inside that tooltip. Now each bag, bank and character keeps its own small list, a tooltip only looks up the one item it shows, and what changed is read a moment later in small steps. The line shows the same as before. Right after you move an item, the count can be one hover behind.
+- **Summary rows are no longer made on every character:** the rows the Summary needs were made ahead after every login. Now that only happens on characters that opened the Summary in the last seven days. On any other character the rows are made when you open it.
+- **Keep the Excel file ready, switched off:** the saved list is removed at once (it used to stay for a day), so the saved file is small again from your next logout. Prepare the Excel file makes it when you want it.
+- **The reading five minutes after a change** is done in small steps, never in a fight. It was done in one go.
+
+## 2026.12.12.02
+- **Renamed:** the Item tooltips box in the settings is now **Inventory tooltips**. Same switches, same settings.
+
+## 2026.12.12.01
+- **Lighter opening beside the bag and banks:** with the inventory window set to show beside your bag, bank, guild bank or house storage, it used to re-read what changed, rebuild its whole list and sort it in the very frame that screen opened. Now it waits a moment and works in small steps, and when nothing changed since last time it does nothing at all. Items you move while it shows are picked up the same way. Clicking a filter, a sort heading or Find still answers at once.
+- **Guild bank:** the bank is read one second after your last deposit or withdrawal (was half a second), so a run of them is read once.
+- **Made ahead after login in steps:** the list that is prepared 25 seconds after login is now built in small steps as well, and never during a fight.
+
+## 2026.12.11.02
+- **Chat messages** (new box in Inventory Ledger settings): pick which chat lines Fury's addons print. **All my addons** sets All, Important only or None for every Fury addon at once; the line below it sets this addon on its own (Same as all addons, or its own pick). **Important notices as pop-ups** (starts off) also shows each important line as a small pop-up, even with chat set to None. Answers to a command you type or a button you click always show. Nothing changes until you pick: everything starts on All. This addon only prints answers to your own commands, so they all keep showing; the box is here so every Fury addon has the same one.
+- **Needs LibFury 2026.12.11.04.**
+
+## 2026.12.11.01
+- **Same drop-downs as every Fury addon:** in the inventory window, Account, Place, Slot, Weight, Quality and Trait are now Fury drop-downs: tick as many as you like, the menu stays open while you tick, and the first line (All accounts, Any slot...) clears the others. Places and slots are listed A to Z; weight and quality keep their natural order.
+- **Remembered:** the six drop-downs stay as you left them, also after a reload. The Showing line still says what is on, and Clear takes everything off.
+- **Sort arrows:** the Name and Count headings show the same sort arrow as every Fury list.
+- **Export / Copy window:** List and Type are Fury drop-downs too (**List: Bank**, **Type: All item types**).
+- **Needs LibFury 2026.12.11.01.**
+
 ## 2026.12.08.22
 - **No hitch on the first item tooltip:** with the item tooltip line on, the list behind "You own" is now made ahead about 30 seconds after login, a little each frame and never in combat. Before, the first item tooltip after a login or reload froze the game for about 0.15 s while it was made.
 

@@ -291,8 +291,10 @@ local function cleanup()
                 BUI.AlternativeAttributes.SavePosition(key,control)
                 saved=saved+1
             end
-        elseif entry.saveName=='ALTGF_UnitFrames' then
-            if ALT_GROUP_FRAMES and ALT_GROUP_FRAMES.SaveLoc then ALT_GROUP_FRAMES:SaveLoc(); saved=saved+1 end
+        elseif entry.saveName=='JHUI_JoGroup' then
+            if JHUI_JoGroup and JHUI_JoGroup.SaveLoc then JHUI_JoGroup.SaveLoc(); saved=saved+1 end
+        elseif entry.saveName=='JHUI_Untaunted' then
+            if BUI.Untaunted and BUI.Untaunted.SaveLoc then BUI.Untaunted.SaveLoc(); saved=saved+1 end
         elseif entry.saveName=='MyUI_OffBalanceTracker' then
             local obt=OffBalanceTracker
             if obt and obt.SV then
@@ -328,11 +330,8 @@ function Editor:Close()
         if not ok then log('Hide scene: '..tostring(err)) end
     end
     cleanup()
-    if Editor.groupPreviewPrevious~=nil and ALT_GROUP_FRAMES and ALT_GROUP_FRAMES.SAVEVARS then
-        ALT_GROUP_FRAMES.SAVEVARS.PREVIEW_MODE=Editor.groupPreviewPrevious
-        Editor.groupPreviewPrevious=nil
-        ALT_GROUP_FRAMES:ApplySavedSettings(true,false)
-    end
+    if Editor.joPreview and JHUI_JoGroup then JHUI_JoGroup.Unlock(false); Editor.joPreview=nil end
+    if Editor.tauntPreview and BUI.Untaunted then BUI.Untaunted.SetPreview(false); Editor.tauntPreview=nil end
     if BUI.ApplyLayout then BUI.ApplyLayout() end
     -- Wait for transition to finish before restoring ordinary game input.
     local function finish()
@@ -383,6 +382,9 @@ local function ensureScene()
             if Editor.active and not Editor.closing then Editor:Close() end
         end
     end)
+    local jo=JHUI_JoGroup
+    if jo and jo.fragment then scene:AddFragment(jo.fragment) end
+    if BUI.Untaunted and BUI.Untaunted.fragment then scene:AddFragment(BUI.Untaunted.fragment) end
     Editor.scene=scene
     if BUI.AddStatTrackerEditorScene then BUI.AddStatTrackerEditorScene(scene) end
     return true
@@ -400,11 +402,6 @@ function Editor:Open()
     end
     for _,name in ipairs(FRAME_NAMES) do
         include(rawget(_G,name), nil, nil, nil)
-    end
-    if false and BUI.Vars and BUI.Vars.MyUI_AlternativeActive and BUI.AlternativeAttributes and BUI.AlternativeAttributes.GetBar then
-        for _, item in ipairs({{'health','Alternative Health'},{'magicka','Alternative Magicka'},{'stamina','Alternative Stamina'}}) do
-            include(BUI.AlternativeAttributes.GetBar(item[1]), 'MyUI_AltPosition_'..item[1], nil, item[2])
-        end
     end
     if BUI.MyUIChatLayout and BUI.MyUIChatLayout.GetControl then
         local chat=BUI.MyUIChatLayout.GetControl()
@@ -426,12 +423,17 @@ function Editor:Open()
         if obt.UpdateVisuals then obt.UpdateVisuals(1,4900,true) end
         include(obt.PARENT,'MyUI_OffBalanceTracker',nil,'Off Balance Tracker')
     end
-    local gf=ALT_GROUP_FRAMES
-    if gf and gf.SAVEVARS and gf.ApplySavedSettings then
-        self.groupPreviewPrevious=gf.SAVEVARS.PREVIEW_MODE
-        gf.SAVEVARS.PREVIEW_MODE=true
-        gf:ApplySavedSettings(true,false)
-        include(gf:GetControl(),'ALTGF_UnitFrames',nil,'Alternative Group Frames')
+    local jo=JHUI_JoGroup
+    if jo and jo.savedVars and jo.container then
+        jo.Unlock(true)
+        self.joPreview=true
+        include(jo.container,'JHUI_JoGroup',nil,'JoGroup Frames')
+    end
+    local taunt=BUI.Untaunted
+    if taunt and taunt.GetControl() then
+        taunt.SetPreview(true)
+        self.tauntPreview=true
+        include(taunt.GetControl(),'JHUI_Untaunted',nil,'Untaunted')
     end
     -- Actual NPC "X TALK" reticle prompt (distinct from player-to-player prompt).
     local npcPrompt=rawget(_G,'RETICLE') and RETICLE.interact
@@ -471,9 +473,9 @@ function Editor:Open()
             if BUI.Vars['Meter_'..tostring(name)] then include(rawget(_G,'BUI_Meter_'..tostring(name))) end
         end
     end
-    if #list==0 then log('Keine verschiebbaren Frames gefunden');return end
+    if #list==0 then log('Keine verschiebbaren Frames gefunden');self:Close();return end
     local ok,valid=pcall(ensureScene)
-    if not ok or not valid then log('Szene konnte nicht erzeugt werden');return end
+    if not ok or not valid then log('Szene konnte nicht erzeugt werden');self:Close();return end
     self.frames=list;self.index=1;self.dirty={};self.active=true
     createOverlay()
     for i,frameEntry in ipairs(list) do

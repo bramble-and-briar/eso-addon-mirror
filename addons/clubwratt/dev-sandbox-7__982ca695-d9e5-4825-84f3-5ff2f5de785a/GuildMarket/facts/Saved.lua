@@ -28,6 +28,16 @@
 --                               the purchase was made (`answered` is true), and in no other way. Only with it
 --                               is a listing taken out as bought and its going written
 --   Saved.IsPurchase(proof)     the value is that proof
+--   Saved.Covered(newestUnbroken) -> proof or nothing
+--                               the proof that a read of a trader not read whole covered an age range: its pages ran
+--                               newest first, unbroken, from the first page (`newestUnbroken` true), and in no other
+--                               way. Only with it does a read stopped short take out the listings inside that range
+--                               it did not show, and write their goings
+--   Saved.IsCovered(proof)      the value is that proof
+--   Saved.Sold(fromHistory) -> proof or nothing
+--                               the proof that a sale was read from a guild's own sales history (`fromHistory`
+--                               true: a sale Sales kept, which only that history feeds), and in no other way. Only with it is the one listing it ended taken out as gone
+--   Saved.IsSale(proof)         the value is that proof
 --   Saved.Touch(item)           notes an item whose facts a writer changed, for the flush to tell
 --   Saved.Hours(seconds), Saved.Minutes(seconds), Saved.Days(seconds)
 --                               a time (seconds since 1970) as the tree keeps it: whole hours (to the nearest),
@@ -52,6 +62,8 @@ Saved.EPOCH = 1767225600
 local EPOCH = Saved.EPOCH
 local WHOLE = {}        -- the one proof of a whole read; no other value is it
 local BOUGHT = {}       -- the one proof of a purchase
+local COVERED = {}      -- the one proof of a range read newest first
+local SOLD = {}         -- the one proof of a sale read from a guild's history
 
 local parts, partCount = {}, 0
 local stores, storeCount = {}, 0
@@ -142,7 +154,7 @@ function Saved.Open(root, worldName)
     end
     openRoot, openWorld = nil, nil
   end
-  Log.Add("saved", "the saved data was not read and is left as it is: %s", tostring(fault))
+  Log.Add("saved D03", "the saved data was not read and is left as it is: %s", tostring(fault))
   return false
 end
 
@@ -178,6 +190,22 @@ end
 
 function Saved.IsPurchase(proof)
   return proof == BOUGHT
+end
+
+function Saved.Covered(newestUnbroken)
+  return newestUnbroken == true and COVERED or nil
+end
+
+function Saved.IsCovered(proof)
+  return proof == COVERED
+end
+
+function Saved.Sold(fromHistory)
+  return fromHistory == true and SOLD or nil
+end
+
+function Saved.IsSale(proof)
+  return proof == SOLD
 end
 
 function Saved.Touch(item)

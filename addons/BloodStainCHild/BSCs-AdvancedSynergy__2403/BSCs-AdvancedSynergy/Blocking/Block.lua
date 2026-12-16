@@ -11,14 +11,20 @@ function BSCAS.BlockDebugMode()
 		BSCAS:PrintDebug("Debug Mode (Block Synergie) Enabled!")
 	end
 end
-local function PrintDebug(FormatedText)
-	if debug_mode then
-		BSCAS:PrintDebug(FormatedText)
-	end
+local function PrintDebug(text, ...)
+    if not debug_mode then return end
+
+    if select("#", ...) > 0 then
+        text = zo_strformat(text, ...)
+    end
+
+    BSCAS:PrintDebug(text)
 end
 
+local HRC_DIALOG = "BSC_ADVANCED_SYNERGY_CONFIRM" --/script ZO_Dialogs_ShowPlatformDialog("BSC_ADVANCED_SYNERGY_CONFIRM", nil)
+local HRC_UPDATE = "BSCAS_HRC_PlayersInRange"
+local hrcConfirmUntil = 0
 local PRIO_BLOCKED = 666
-local API_GE_101048 = GetAPIVersion() >= 101048
 
 ------------------------------------------------------------------------------
 -- Basic stuff
@@ -27,6 +33,8 @@ local default_setting =
 {
 	LOKKECHECK = false,
 	ALKOSHCHECK = false,
+	ALKOSH_REAPPLY = 3,
+	ALKOSH_BOSS_TARGET = false,
 	ONLYINCOMBAT = false,
 	NEW_BARCHECK = -1,
 	BERSERK_CHECK = false,
@@ -96,6 +104,7 @@ local default_setting =
 	WW_DEVOUR = true,
 	WW_DEVOUR_IGCHK = false,	
 	WW_DEVOUR_OOCB = false,
+	WW_DEVOUR_ULTCHK = 0,
 	-- Vamp
 	VAMP_EAT = true,	
 	VAMP_EAT_IGCHK = false,
@@ -116,7 +125,6 @@ local default_setting =
 	
 		
 	CR_PORTAL_IGCHK = true,
-	HRC_CONFIRM_IGCHK = true,
 	SS_PORTAL_IGCHK = true,
 	KA_PORTAL_IGCHK = true,
 	KA_EXECRATION_IGCHK = true,	
@@ -164,6 +172,7 @@ local default_setting =
 	-- item sets
 	ITEM_URSUS = true,
 	ITEM_KRAGLEN = true,
+	ITEM_KRAGLEN_ULTCHK = 0,
 	ITEM_SANGUINE = true,
 	ITEM_GPREPRISAL = true,
 	
@@ -178,6 +187,13 @@ local function deepcopy(t)
   local r = {}
   for k,v in pairs(t) do r[k] = deepcopy(v) end
   return r
+end
+
+-- Canonical schema used by LibGroupBroadcast preset sharing.
+-- Do not derive the sharing schema from SavedVariables: old presets can retain
+-- removed/legacy keys and would otherwise create different hashes per player.
+function BSCAS:GetBlockingShareSchemaTemplate()
+  return deepcopy(default_setting)
 end
 
 ------------------------------------------------------------------------------
@@ -196,10 +212,9 @@ local function isLowMagica()
 end
 local function lokkeCheck()	
 	if not BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET].LOKKECHECK then return true end	
-	local PLokke, NLokke = 0
-	_,_,_,PLokke = GetItemLinkSetInfo(BSCAS.LOKKE_ITEM[1], true)
-	_,_,_,NLokke = GetItemLinkSetInfo(BSCAS.LOKKE_ITEM[2], true)		
-	PrintDebug(zo_strformat("Wearing Set info (Normal)[<<1>>] (Perfekt)[<<2>>]", NLokke, PLokke)) -- Debug check
+	local PLokke = select(4, GetItemLinkSetInfo(BSCAS.LOKKE_ITEM[1], true))
+	local NLokke = select(4, GetItemLinkSetInfo(BSCAS.LOKKE_ITEM[2], true))		
+	PrintDebug("Wearing Set info (Normal)[<<1>>] (Perfect)[<<2>>]", NLokke, PLokke) -- Debug check
 	if (NLokke == 0) and (PLokke == 0) then return true end		-- if No lokke equiped and check is still on	
 	if (NLokke >= 1 and NLokke <= 2) or (PLokke >= 1 and PLokke <= 2) then 
 		ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, "Check your Lokke gear setup!!!") -- check if only one or 2 equpid and send warning!
@@ -211,9 +226,8 @@ end
 local function HasAlkosh()
 	if not BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET].ALKOSHCHECK then return true end
 	if BSCAS.AlkoshBuffActive then return false end	
-	local alkosh = 0
-	_,_,_,alkosh = GetItemLinkSetInfo(BSCAS.ALKOSH_ITEM, true)
-	PrintDebug(zo_strformat("Wearing Set info [<<1>>]", alkosh))	
+	local alkosh = select(4, GetItemLinkSetInfo(BSCAS.ALKOSH_ITEM, true))
+	PrintDebug("Wearing Set info [<<1>>]", alkosh)	
 	if (alkosh == 0) then return true end	
 	if (alkosh >= 1 and alkosh <= 2) then
 		ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, "Check your Alkosh gear setup!!!")
@@ -274,21 +288,11 @@ function BSCAS:CheckEquipment()
 		end
 	end
 	-- Item set for resource check	
-	if not BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET].RESOURCES_CHECK_SETS then 
-		CHECK_RESOURCES = false 
-		return
-	end	
-	if setItemCount_B >= 5 then
-		CHECK_RESOURCES = true	
-	elseif setItemCount_C >= 5 then
-		CHECK_RESOURCES = true
-	elseif setItemCount_MK >= 5 then
-		CHECK_RESOURCES = true
-	elseif setItemCount_Pearls >= 1 then
-		CHECK_RESOURCES = true
-	else 
-		CHECK_RESOURCES = false
-	end		
+	CHECK_RESOURCES =
+		setItemCount_B >= 5
+		or setItemCount_C >= 5
+		or setItemCount_MK >= 5
+		or setItemCount_Pearls >= 1	
 end
 ------------------------------------------------------------------------------
 -- Check Synergies
@@ -308,9 +312,20 @@ local function ensurePreset(name)
   if not p then
     p = deepcopy(default_setting)
     BSCAS.SV_acc.SETTING[name] = p
-  else
-    mergeDefaults(p, default_setting) -- nur fehlende Keys ergänzen
+    return
   end
+
+  -- ALKOSH_REAPPLY wurde früher char-spezifisch gespeichert. Den alten Wert
+  -- einmalig übernehmen, bevor die neuen Preset-Defaults ergänzt werden.
+  if p.ALKOSH_REAPPLY == nil then
+    local legacyReapply = BSCAS.SV and tonumber(BSCAS.SV.ALKOSH_REAPPLY)
+    p.ALKOSH_REAPPLY = legacyReapply or default_setting.ALKOSH_REAPPLY
+  end
+  if p.ALKOSH_BOSS_TARGET == nil then
+    p.ALKOSH_BOSS_TARGET = default_setting.ALKOSH_BOSS_TARGET
+  end
+
+  mergeDefaults(p, default_setting) -- nur fehlende Keys ergänzen
 end
 
 local function CheckPresets()
@@ -331,6 +346,7 @@ local enabled_synergie = { }
 local ignor_check = { }
 local check_hotbar = { }	-- (-1 = ALL, 0 = Primary, 1 = Backup)
 local out_of_combat = { } 
+local ultimate_check = { }
 
 -- Cache für GetString, damit wir nicht zigmal aufrufen
 local S = setmetatable({}, {
@@ -386,7 +402,7 @@ local SPEC = {
 
   -- WW
   { sids = {"SI_SYNERGY_ABILITY_HUNT"},                                        base="WW_HUNT" },
-  { sids = {"SI_SYNERGY_ABILITY_DEVOUR"},                                      base="WW_DEVOUR", has_ooc=true },
+  { sids = {"SI_SYNERGY_ABILITY_DEVOUR"},                                      base="WW_DEVOUR", has_ooc=true, has_ultimate=true },
 
   -- VAMP
   { sids = {"SI_SYNERGY_ABILITY_EAT"},                                         base="VAMP_EAT" },
@@ -417,14 +433,14 @@ local SPEC = {
 
   -- Items
   { sids = {"SI_SYNERGY_ABILITY_URSUS"},                                        base="ITEM_URSUS" },
-  { sids = {"SI_SYNERGY_ABILITY_KRAGLEN"},                                      base="ITEM_KRAGLEN" },
+  { sids = {"SI_SYNERGY_ABILITY_KRAGLEN"},                                      base="ITEM_KRAGLEN", has_ultimate=true },
   { sids = {"SI_SYNERGY_ABILITY_SANGUINE"},                                     base="ITEM_SANGUINE" },
   { sids = {"SI_SYNERGY_ABILITY_GPREPRISAL"},                                   base="ITEM_GPREPRISAL" },
 }
 
 -- Kern: befüllt die Tabellen aus einem Preset
 local function applyPresetToTables(preset)
-  wipe(enabled_synergie); wipe(ignor_check); wipe(check_hotbar); wipe(out_of_combat)
+  wipe(enabled_synergie); wipe(ignor_check); wipe(check_hotbar); wipe(out_of_combat); wipe(ultimate_check)
   for _, e in ipairs(SPEC) do
     for i, sidK in ipairs(e.sids) do
       local name = S[sidK]
@@ -440,11 +456,18 @@ local function applyPresetToTables(preset)
       if e.has_ooc then
         local ooc = preset[base .. "_OOCB"];   if ooc ~= nil then out_of_combat[name] = ooc end
       end
+
+      -- Optional Ultimate threshold. 0 disables the check.
+      if e.has_ultimate then
+        local threshold = tonumber(preset[base .. "_ULTCHK"]) or 0
+        threshold = math.max(0, math.min(500, math.floor(threshold)))
+        ultimate_check[name] = threshold
+      end
     end
   end
 end
 
--- Deine neue UpdateSetting:
+-- neue UpdateSetting:
 function BSCAS.UpdateSetting()
 	if not BSCAS:PresetExist(BSCAS.SV.SELECTED_PRESET) then
 		BSCAS.SV.SELECTED_PRESET = "Default"
@@ -601,84 +624,114 @@ end
 ------------------------------------------------------------------------------
 local function IgnoreCheck(synergyName)
 	if ignor_check[synergyName] ~= nil and ignor_check[synergyName] then
-		PrintDebug(zo_strformat("(IgnoreMode) Can Use Synergie[<<1>>]", synergyName))
+		PrintDebug("(IgnoreMode) Can Use Synergy[<<1>>]", synergyName)
 		return true
 	end
 	return false
 end
 
+local function UltimateCheck(synergyName)
+	local threshold = ultimate_check[synergyName] or 0
+	if threshold <= 0 then
+		return true -- 0 = check disabled
+	end
+
+	local currentUltimate = select(1, GetUnitPower("player", POWERTYPE_ULTIMATE)) or 0
+	if currentUltimate < threshold then
+		PrintDebug("(UltimateCheck) Can use Synergy[<<1>>] Ultimate[<<2>>/<<3>>]", synergyName, currentUltimate, threshold)
+		return true
+	end
+
+	PrintDebug("(UltimateCheck) Block Use Synergy[<<1>>] Ultimate[<<2>>/<<3>>]", synergyName, currentUltimate, threshold)
+	return false
+end
+
 local function CanUseSynergy(synergyName, iconFilename)
-	PrintDebug(zo_strformat("Can Use Start [<<1>>]", synergyName))
+	if BSCAS.SV.PVP_AREA_ENABLED == false
+        and (IsInCampaign() or IsActiveWorldBattleground())
+    then
+        return true
+    end
+	
+	PrintDebug("Can Use Start [<<1>>]", synergyName)
 	-- debug area, logg unknown names
 	if debug_mode then
 		if BSCAS.SV_acc.DEBUG_LIST[synergyName] == nil then
 			BSCAS.SV_acc.DEBUG_LIST[synergyName] = iconFilename
-			PrintDebug(zo_strformat("1 Unknown synergy added to Debug List[<<1>>]", synergyName))
-			return true
+			PrintDebug("1 Unknown synergy added to Debug List[<<1>>]", synergyName)
 		end
 	end
+	local preset = BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET]
 	-- HRC Confirm
-	if synergyName == GetString(SI_SYNERGY_ABILITY_DESTRUCTIVE_OUTBREAK) and BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET].HRC_CONFIRM then
-		if BSCAS.SHOW_DIALOG then
-			ZO_Dialogs_ShowPlatformDialog("BSC_ADVANCED_SYNERGY_CONFIRM")
-			return false			
+	if synergyName == GetString(SI_SYNERGY_ABILITY_DESTRUCTIVE_OUTBREAK) and preset.HRC_CONFIRM then
+		if GetFrameTimeMilliseconds() >= hrcConfirmUntil then
+			if not ZO_Dialogs_IsShowing(HRC_DIALOG) then
+				ZO_Dialogs_ShowPlatformDialog(HRC_DIALOG)
+			end
+			return false
 		end
 	end
 	-- unknown synergy always allowed
 	if enabled_synergie[synergyName] == nil then
 		BSCAS.SV_acc.DEBUG_LIST[synergyName] = iconFilename
-		PrintDebug(zo_strformat("2 Unknown synergy added to Debug List[<<1>>]", synergyName))	
+		PrintDebug("2 Unknown synergy added to Debug List[<<1>>]", synergyName)
 		return true 
 	end
 	-- only in combat
 	if not IsUnitInCombat('player') then
-		if BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET].ONLYINCOMBAT then
-			PrintDebug(zo_strformat("(CombatMode) Can't used Synergie[<<1>>]", synergyName))
-			if IgnoreCheck(synergyName) then return true end
+		if preset.ONLYINCOMBAT then
+			if IgnoreCheck(synergyName) then 
+				PrintDebug("(CombatMode) IgnoreCheck used Synergy[<<1>>]", synergyName)
+				return true 
+			end
+			PrintDebug("(CombatMode) Can't use Synergy[<<1>>]", synergyName)
 			return false
 		end
 	else
 		-- only out of combat
 		if out_of_combat[synergyName] ~= nil and out_of_combat[synergyName] then 			
-			PrintDebug(zo_strformat("(CombatMode) Can't used Synergie[<<1>>]", synergyName))
+			PrintDebug("(CombatMode) Can't use Synergy[<<1>>]", synergyName)
 			return false 
 		end
 	end	
 	-- check if enabled
 	if not enabled_synergie[synergyName] then
-		PrintDebug(zo_strformat("(EnableMode) Can't used Synergie[<<1>>]", synergyName))
+		PrintDebug("(EnableMode) Can't use Synergy[<<1>>]", synergyName)
 		return false							
 	end
 	-- Ignore every check below
 	if IgnoreCheck(synergyName) then return true end
+	-- check ultimate 
+	if not UltimateCheck(synergyName) then return false end	
 	-- check lokke
 	if not lokkeCheck() then
-		PrintDebug(zo_strformat("(LokkeMode) Can't use Synergie[<<1>>]", synergyName))	
+		PrintDebug("(LokkeMode) Can't use Synergy[<<1>>]", synergyName)
 		return false
 	end		
 	-- check Alkosh
 	if not HasAlkosh() then
-		PrintDebug(zo_strformat("(AlkoshMode) Can't used Synergie[<<1>>]", synergyName))	
+		PrintDebug("(AlkoshMode) Can't use Synergy[<<1>>]", synergyName)
 		return false
 	end			
 	-- check_hotbar = { }	-- (-1 = ALL, 0 = Primary, 1 = Backup)
 	local ActiveHotbar = GetActiveHotbarCategory()
 	if ActiveHotbar < 2 and check_hotbar[synergyName] ~= nil and check_hotbar[synergyName] ~= -1 and check_hotbar[synergyName] ~= ActiveHotbar then
-		PrintDebug(zo_strformat("(HotbarMode) Can't used Synergie [<<1>>] Hotbar[<<2>>]", synergyName, ActiveHotbar))
+		PrintDebug("(HotbarMode) Can't use Synergy [<<1>>] Hotbar[<<2>>]", synergyName, ActiveHotbar)
 		return false				
 	end			
 	-- check hotbar new			
-	if ActiveHotbar < 2 and BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET].NEW_BARCHECK ~= nil and BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET].NEW_BARCHECK ~= -1 and BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET].NEW_BARCHECK ~= ActiveHotbar then
-		PrintDebug(zo_strformat("(GHotbarMode) Can't used Synergie [<<1>>] Hotbar[<<2>>]", synergyName, ActiveHotbar))
+	if ActiveHotbar < 2 and preset.NEW_BARCHECK ~= nil and preset.NEW_BARCHECK ~= -1 and preset.NEW_BARCHECK ~= ActiveHotbar then
+		PrintDebug("(GHotbarMode) Can't use Synergy [<<1>>] Hotbar[<<2>>]", synergyName, ActiveHotbar)
 		return false				
 	end
 	-- Resources check
-	if BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET].RESOURCES_CHECK or CHECK_RESOURCES then
+	if preset.RESOURCES_CHECK or (preset.RESOURCES_CHECK_SETS and CHECK_RESOURCES) then
 		if not isLowStamina() and not isLowMagica() then
+			PrintDebug("(Resources check) Can't use Synergy")
 			return false
 		end
-	end	
-	PrintDebug(zo_strformat("Can Use End [<<1>>]", synergyName))	
+	end
+	PrintDebug("Can Use End [<<1>>]", synergyName)
 	return true
 end
 
@@ -688,9 +741,8 @@ end
 local function OnSynergyAbilityChanged_Base()
 	local hasSynergy, synergyName, iconFilename, prompt = GetCurrentSynergyInfo()
 	-- New toy from ESO devs
-	if API_GE_101048 then
-		BSCAS:UpdateAvailableSynergies()
-	end
+	BSCAS:UpdateAvailableSynergies()
+	
 	if hasSynergy then
 		synergyName = zo_strformat("<<1>>", synergyName)
 		if CanUseSynergy(synergyName, iconFilename) then
@@ -707,20 +759,18 @@ local function OnSynergyAbilityChanged_Base()
 		else
 			SHARED_INFORMATION_AREA:SetHidden(SYNERGY, true)
 			SYNERGY.lastSynergyName = nil -- is for playing sound..
-			-- Smart system to set blocked synergys to Prio 666 and change it again after 2 seconds so other synergies can be taken			
-			if API_GE_101048 then
-				local numSynergies = GetNumberOfAvailableSynergies()				
-				for synergyIndex = 1, numSynergies do
-					local _synergyName_, _iconFilename_, _prompt_, _priority_, _synergyAbilityId_, _canBeUsed_ = GetSynergyInfoAtIndex(synergyIndex)
-					if _canBeUsed_ and zo_strformat("<<1>>", _synergyName_) == synergyName then						
-						if GetSynergyPriorityOverride(_synergyAbilityId_) ~= PRIO_BLOCKED then
-							SetSynergyPriorityOverride(_synergyAbilityId_, PRIO_BLOCKED)
-							zo_callLater(function() 
-								SetSynergyPriorityOverride(_synergyAbilityId_, _priority_) 
-								PrintDebug(zo_strformat("Seet synergy Prio back to <<1>> <<2>>", _synergyAbilityId_, _priority_))
-								end, 
-							2000)	
-						end
+			-- Smart system to set blocked synergys to Prio 666 and change it again after 2 seconds so other synergies can be taken		
+			local numSynergies = GetNumberOfAvailableSynergies()				
+			for synergyIndex = 1, numSynergies do
+				local _synergyName_, _, _, _priority_, _synergyAbilityId_, _canBeUsed_ = GetSynergyInfoAtIndex(synergyIndex)
+				if _canBeUsed_ and zo_strformat("<<1>>", _synergyName_) == synergyName then						
+					if GetSynergyPriorityOverride(_synergyAbilityId_) ~= PRIO_BLOCKED then
+						SetSynergyPriorityOverride(_synergyAbilityId_, PRIO_BLOCKED)
+						zo_callLater(function() 
+							SetSynergyPriorityOverride(_synergyAbilityId_, _priority_) 
+							PrintDebug("Reset synergy Prio to <<1>> <<2>>", _synergyAbilityId_, _priority_)
+							end, 
+						2000)	
 					end
 				end
 			end
@@ -750,13 +800,22 @@ function BSCAS:GetListNames()
 	end	
 	return List
 end
+function BSCAS:BlockUpdateCombobox()
+	-- Settings controls are created lazily. Presets can be received through
+	-- LibGroupBroadcast before the settings menu has ever been opened.
+	local choices = BSCAS:GetListNames()
+	if BSCAS_PresetDropdown ~= nil then BSCAS_PresetDropdown:UpdateChoices(choices) end
+	if BSCAS_PresetDropdownTank ~= nil then BSCAS_PresetDropdownTank:UpdateChoices(choices) end
+	if BSCAS_PresetDropdownHeal ~= nil then BSCAS_PresetDropdownHeal:UpdateChoices(choices) end
+	if BSCAS_PresetDropdownDps ~= nil then BSCAS_PresetDropdownDps:UpdateChoices(choices) end
+end
 function BSCAS.AddSetting()
 	local name = BSCAS_PresetEditbox.editbox:GetText()
-	PrintDebug(zo_strformat("AddNewSetting[<<1>>]", name))
+	PrintDebug("AddNewSetting[<<1>>]", name)
 		
 	if name == "Default" then return end	
 	if BSCAS.SV_acc.SETTING[name] ~= nil then
-		PrintDebug("Preset ["..name.."] Already Exist!") 
+		PrintDebug("Preset [<<1>>] Already Exist!", name)
 		ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, "Preset ["..name.."] Already Exist!")
 		return 
 	end	
@@ -764,11 +823,8 @@ function BSCAS.AddSetting()
 		--BSCAS.SV_acc.SETTING[name] = default_setting
 		BSCAS.SV_acc.SETTING[name] = deepcopy(default_setting)
 		BSCAS.SV.SELECTED_PRESET = name
-		-- Update the dropbox
-		BSCAS_PresetDropdown:UpdateChoices(BSCAS:GetListNames())
-		BSCAS_PresetDropdownTank:UpdateChoices(BSCAS:GetListNames())
-		BSCAS_PresetDropdownHeal:UpdateChoices(BSCAS:GetListNames())
-		BSCAS_PresetDropdownDps:UpdateChoices(BSCAS:GetListNames())		
+		-- Update already-created settings controls.
+		BSCAS:BlockUpdateCombobox()
 		BSCAS.LoadSetting(name)	
 	else
 		d("BSCAS - Add Setting failed!")
@@ -776,7 +832,7 @@ function BSCAS.AddSetting()
 end
 function BSCAS.DeleteSelected()
 	local name = BSCAS_PresetDropdown.data.getFunc()
-	PrintDebug(zo_strformat("DeleteSelected[<<1>>]", name))
+	PrintDebug("DeleteSelected[<<1>>]", name)
 	
 	-- cannot delete default
 	if name == "Default" then 
@@ -796,19 +852,14 @@ function BSCAS.DeleteSelected()
 	
 	-- set back to default
 	BSCAS.LoadSetting("Default")
-	-- Update the dropbox
-	BSCAS_PresetDropdown:UpdateChoices(BSCAS:GetListNames())
-	
 	if BSCAS.SV.SELECTED_PRESET_TANK == name then BSCAS.SV.SELECTED_PRESET_TANK = "Default" end
-	BSCAS_PresetDropdownTank:UpdateChoices(BSCAS:GetListNames())
 	if BSCAS.SV.SELECTED_PRESET_HEAL == name then BSCAS.SV.SELECTED_PRESET_HEAL = "Default" end
-	BSCAS_PresetDropdownHeal:UpdateChoices(BSCAS:GetListNames())
 	if BSCAS.SV.SELECTED_PRESET_DPS == name then BSCAS.SV.SELECTED_PRESET_DPS = "Default" end
-	BSCAS_PresetDropdownDps:UpdateChoices(BSCAS:GetListNames())
+	BSCAS:BlockUpdateCombobox()
 	
 end
 function BSCAS.LoadSetting(name)
-	PrintDebug(zo_strformat("LoadSelected[<<1>>]", name))	
+	PrintDebug("LoadSelected[<<1>>]", name)
 	if BSCAS.SV_acc.SETTING[name] == nil then
 		ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK, GetString(SI_SYNERGY_ERROR_DELETE))
 		return
@@ -861,7 +912,6 @@ end
 local function HookRoleChange()
 	ZO_PreHook("UpdateSelectedLFGRole", 	
 	function(role)  
-		--BSCAS:PrintDebug(zo_strformat("role[<<1>>]", role))
 		if role == LFG_ROLE_TANK then
 			if BSCAS.SV.SELECTED_PRESET_TANK ~= "Default" then
 				BSCAS.SV.SELECTED_PRESET = BSCAS.SV.SELECTED_PRESET_TANK
@@ -922,7 +972,9 @@ local function OnEffectChanged_OC( _, changeType, _, _, unitTag, beginTime, endT
 			end
 		end
 	end
-	PrintDebug(zo_strformat("ID[<<1>>] Name[<<2>>] changeType[<<3>>] stackCount[<<4>>]", abilityId, GetAbilityName(abilityId), changeType, stackCount))
+	if debug_mode then
+		PrintDebug("ID[<<1>>] Name[<<2>>] changeType[<<3>>] stackCount[<<4>>]", abilityId, GetAbilityName(abilityId), changeType, stackCount)
+	end
 end
 ------------------------------------------------------------------------------
 -- COMBAT_EVENT for Blocking Portals
@@ -934,11 +986,15 @@ local function CombatEvent(_, result, _, _, _, _, _, _, targetName, _, hitValue,
 	if abilityId == BSCAS.VCR_PORT_DBUFF_ID then
 		if not BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET].CR_PORTAL_BLOCK_DB then return end
 		if result == ACTION_RESULT_EFFECT_GAINED then		
-			PrintDebug(zo_strformat("GAINED ID[<<1>>] Name[<<2>>] Duration[<<3>>] TargedNanme[<<4>>]", abilityId, GetAbilityName(abilityId), GetAbilityDuration(abilityId), targetName))
+			if debug_mode then
+				PrintDebug("GAINED ID[<<1>>] Name[<<2>>] Duration[<<3>>] TargetName[<<4>>]", abilityId, GetAbilityName(abilityId), GetAbilityDuration(abilityId), targetName)
+			end
 			enabled_synergie[GetString(SI_SYNERGY_ABILITY_GATEWAY)] = false	
 			PrintPortalInfo(GetString(SI_SYNERGY_ABILITY_GATEWAY), false)
 		elseif result == ACTION_RESULT_EFFECT_FADED then		
-			PrintDebug(zo_strformat("FADED ID[<<1>>] Name[<<2>>] TargedNanme[<<3>>]", abilityId, GetAbilityName(abilityId), targetName)) 		
+			if debug_mode then
+				PrintDebug("FADED ID[<<1>>] Name[<<2>>] TargetName[<<3>>]", abilityId, GetAbilityName(abilityId), targetName)
+			end 		
 			enabled_synergie[GetString(SI_SYNERGY_ABILITY_GATEWAY)] = true			
 			OnSynergyAbilityChanged()
 			PrintPortalInfo(GetString(SI_SYNERGY_ABILITY_GATEWAY), true)
@@ -948,8 +1004,10 @@ local function CombatEvent(_, result, _, _, _, _, _, _, targetName, _, hitValue,
 	--if register_hrc then
 	if abilityId == BSCAS.HRC_OUTBREAK_DBUFF_ID then
 		if result == ACTION_RESULT_EFFECT_FADED then			
-			PrintDebug(zo_strformat("FADED ID[<<1>>] Name[<<2>>]", abilityId, GetAbilityName(abilityId))) -- enable dialog again
-			BSCAS.SHOW_DIALOG = true
+			if debug_mode then
+				PrintDebug("FADED ID[<<1>>] Name[<<2>>]", abilityId, GetAbilityName(abilityId))
+			end -- enable dialog again
+			hrcConfirmUntil = 0
 		end
 	end
 	-- COMBAT_EVENT for DSR 	
@@ -957,7 +1015,9 @@ local function CombatEvent(_, result, _, _, _, _, _, _, targetName, _, hitValue,
 	if abilityId == BSCAS.DSR_INFESTATION then
 		if not BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET].DSR_SURGING_WATERS_BLOCK_DB then return end		
 		if result == ACTION_RESULT_EFFECT_GAINED then
-			PrintDebug(zo_strformat("FADED ID[<<1>>] Name[<<2>>] Duration[<<3>>] TargedNanme[<<4>>]", abilityId, GetAbilityName(abilityId), GetAbilityDuration(abilityId), targetName))	
+			if debug_mode then
+				PrintDebug("GAINED ID[<<1>>] Name[<<2>>] Duration[<<3>>] TargetName[<<4>>]", abilityId, GetAbilityName(abilityId), GetAbilityDuration(abilityId), targetName)
+			end	
 			-- Block 
 			enabled_synergie[GetString(SI_SYNERGY_ABILITY_DSR_SURGING_WATERS)] = false				
 			PrintPortalInfo(GetString(SI_SYNERGY_ABILITY_DSR_SURGING_WATERS), false)
@@ -1006,7 +1066,9 @@ local function CombatEvent(_, result, _, _, _, _, _, _, targetName, _, hitValue,
 				end, 
 			timeBlop)
 		end
-		PrintDebug(zo_strformat("ID[<<1>>] Name[<<2>>] changeType[<<3>>]", abilityId, GetAbilityName(abilityId), result))
+		if debug_mode then
+			PrintDebug("ID[<<1>>] Name[<<2>>] changeType[<<3>>]", abilityId, GetAbilityName(abilityId), result)
+		end
 	end
 	-- LC
 	if abilityId == ABILITYID_CD_LC_MIRROR then
@@ -1020,7 +1082,9 @@ local function CombatEvent(_, result, _, _, _, _, _, _, targetName, _, hitValue,
 			PrintPortalInfo(GetString(SI_SYNERGY_ABILITY_LC_MIRROR), false)	
 			OnSynergyAbilityChanged()		
 		end
-		PrintDebug(zo_strformat("ID[<<1>>] Name[<<2>>] changeType[<<3>>]", abilityId, GetAbilityName(abilityId), result))
+		if debug_mode then
+			PrintDebug("ID[<<1>>] Name[<<2>>] changeType[<<3>>]", abilityId, GetAbilityName(abilityId), result)
+		end
 	end				
 	-- OC Portals
 	if abilityId == BSCAS.OC_CARRION_PORTAL -- Portal end 
@@ -1048,7 +1112,7 @@ local function OnEffectChanged( _, changeType, _, _, unitTag, beginTime, endTime
 		OnSynergyAbilityChanged()
 	end	
 	if debug_mode then
-		BSCAS:PrintDebug(zo_strformat("ID[<<1>>] Name[<<2>>] changeType[<<3>>]", abilityId, GetAbilityName(abilityId), changeType))
+		PrintDebug("ID[<<1>>] Name[<<2>>] changeType[<<3>>]", abilityId, GetAbilityName(abilityId), changeType)
 	end
 end
 ------------------------------------------------------------------------------
@@ -1062,13 +1126,13 @@ local ZONE = {
   -- Cloudrest
   [1051] = function(on)
     if on then
-		d("cr load")
+		PrintDebug("Cloudrest loaded")
       EVENT_MANAGER:RegisterForEvent("BSCAS_CECloudrest", EVENT_COMBAT_EVENT, CombatEvent)
       EVENT_MANAGER:AddFilterForEvent("BSCAS_CECloudrest", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, BSCAS.VCR_PORT_DBUFF_ID)
       EVENT_MANAGER:AddFilterForEvent("BSCAS_CECloudrest", EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
       PrintPortalInfo(S.SI_SYNERGY_ABILITY_GATEWAY, BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET].CR_PORTAL)
     else
-		d("cr unload")
+		PrintDebug("Cloudrest unloaded")
       EVENT_MANAGER:UnregisterForEvent("BSCAS_CECloudrest", EVENT_COMBAT_EVENT)
     end
   end,
@@ -1178,7 +1242,7 @@ local function OnPlayerActivated()
 
 	-- PvP-Guard: Tabellen wipen statt neu binden
 	if BSCAS.SV.PVP_AREA_ENABLED == false and (IsInCampaign() or IsActiveWorldBattleground()) then
-		wipe(enabled_synergie); wipe(ignor_check); wipe(check_hotbar); wipe(out_of_combat)
+		wipe(enabled_synergie); wipe(ignor_check); wipe(check_hotbar); wipe(out_of_combat); wipe(ultimate_check)
 		if zoneId ~= current_zone then
 		  CHAT_ROUTER:AddSystemMessage(BSCAS.Name.." Now Disabled! (PvP)")
 		  current_zone = zoneId
@@ -1223,18 +1287,6 @@ end
 ------------------------------------------------------------------------------
 -- Get Players In Range for explosion
 ------------------------------------------------------------------------------
-local function GetDistance( unitTag1, unitTag2, useHeight )
-	local zone1, x1, y1, z1 = GetUnitWorldPosition(unitTag1)
-	local zone2, x2, y2, z2 = GetUnitWorldPosition(unitTag2)
-
-	if (zone1 == 0 or zone1 ~= zone2) then
-		return(-1)
-	elseif (useHeight) then
-		return(zo_sqrt((x1 - x2)^2 + (y1 - y2)^2 + (z1 - z2)^2) / 100)
-	else
-		return(zo_sqrt((x1 - x2)^2 + (z1 - z2)^2) / 100)
-	end
-end
 local function CheckUnit(unitTag)
 	if not IsUnitPlayer(unitTag) then 
 		return false
@@ -1255,14 +1307,12 @@ local function CheckUnit(unitTag)
 	else
 		return true
 	end
-	return true
 end
 local function GetPlayersInRange()
   if not IsUnitGrouped('player') then return 0 end
   local range, count = 15, 0
   local myIndex = GetGroupIndexByUnitTag('player')
-  local _, px, _, pz = GetUnitWorldPosition('player')
-  local pZone = select(1, GetUnitWorldPosition('player'))
+  local pZone, px, _, pz = GetUnitWorldPosition("player")
 
   for i = 1, GetGroupSize() do
     if i ~= myIndex then
@@ -1281,39 +1331,57 @@ local function GetPlayersInRange()
   return count
 end
 local function UpdatePlayerInRange()
-	if BSCAS.SHOW_DIALOG then
-		BSCAS_ConfirmationDialog:GetNamedChild("Text2"):SetText(zo_strformat("Players In Range: <<1>>", GetPlayersInRange()))
-	end
+    if not ZO_Dialogs_IsShowing(HRC_DIALOG) then
+        EVENT_MANAGER:UnregisterForUpdate(HRC_UPDATE)
+        return
+    end
+
+    BSCAS_ConfirmationDialog:GetNamedChild("Text2"):SetText(zo_strformat("Players In Range: <<1>>", GetPlayersInRange()))
 end
 ------------------------------------------------------------------------------
 -- Dialog functions for HRC outbreak check
 ------------------------------------------------------------------------------
-BSCAS.SHOW_DIALOG = true
 local function SetupConfirmDialog()
-  local customControl = BSCAS_ConfirmationDialog
-  ZO_Dialogs_RegisterCustomDialog("BSC_ADVANCED_SYNERGY_CONFIRM", {
-    gamepadInfo = { dialogType = GAMEPAD_DIALOGS.STATIC_LIST },
-    customControl = customControl,
-    canQueue = false,
-    title = { text = GetString(SI_SYNERGY_NAME_DESTRUCTIVE_OUTBREAK) },
-    mainText = { text = GetString(SI_SYNERGY_ALERT_HRC) },
-    setup = function(dialog)
-      customControl:GetNamedChild("Text2"):SetText(
-        zo_strformat("Players In Range: <<1>>", GetPlayersInRange())
-      )
-    end,
-    buttons = {
-      {
-        control = customControl:GetNamedChild("Confirm"),
-        text = SI_DIALOG_CONFIRM,
-        callback = function()
-          BSCAS.SHOW_DIALOG = false
-          zo_callLater(function() BSCAS.SHOW_DIALOG = true end, 5000)
-          OnSynergyAbilityChanged()
+    local customControl = BSCAS_ConfirmationDialog
+
+    ZO_Dialogs_RegisterCustomDialog(HRC_DIALOG, {
+        gamepadInfo = {
+            dialogType = GAMEPAD_DIALOGS.STATIC_LIST
+        },
+        customControl = customControl,
+        canQueue = false,
+
+        title = {
+            text = GetString(SI_SYNERGY_NAME_DESTRUCTIVE_OUTBREAK)
+        },
+
+        mainText = {
+            text = GetString(SI_SYNERGY_ALERT_HRC)
+        },
+
+        setup = function(dialog)
+			customControl:GetNamedChild("Skill"):SetHidden(false)
+			customControl:GetNamedChild("Text2"):SetHidden(false)
+            customControl:GetNamedChild("Text2"):SetText(zo_strformat("Players In Range: <<1>>", GetPlayersInRange()))
+            EVENT_MANAGER:RegisterForUpdate(HRC_UPDATE, 1000, UpdatePlayerInRange)
         end,
-      },
-    },
-  })
+
+        finishedCallback = function()
+            EVENT_MANAGER:UnregisterForUpdate(HRC_UPDATE)
+        end,
+
+        buttons = {
+            {
+                control = customControl:GetNamedChild("Confirm"),
+                text = SI_DIALOG_CONFIRM,
+
+                callback = function()
+                    hrcConfirmUntil = GetFrameTimeMilliseconds() + 5000
+                    OnSynergyAbilityChanged()
+                end,
+            },
+        },
+    })
 end
 
 function BSCAS:OSAC()
@@ -1361,6 +1429,4 @@ function BSCAS.BlockInit()
 		EVENT_MANAGER:AddFilterForEvent(eventName, EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, abilityId)
 		EVENT_MANAGER:AddFilterForEvent(eventName, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, 'player')
 	end
-	--
-	EVENT_MANAGER:RegisterForUpdate('BSCAS_BlockS', 1000, UpdatePlayerInRange)
 end

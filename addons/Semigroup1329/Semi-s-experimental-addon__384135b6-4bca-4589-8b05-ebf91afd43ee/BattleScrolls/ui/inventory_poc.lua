@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-field, inject-field -- ESO Control/ZO_* stubs do not describe native UI fields completely
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 local poc = BattleScrolls.inventoryPoc
 local SCENE_NAME = 'battleScrollsInventoryPoc'

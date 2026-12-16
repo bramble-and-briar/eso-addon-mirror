@@ -1,4 +1,4 @@
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 ---@alias InventoryPocBuildChoice 'healer'|'damage'|'pvp'
 ---@alias InventoryPocBuildStatus 'bank'|'armory'|'wardrobe'|'done'|'paused'|'missing'

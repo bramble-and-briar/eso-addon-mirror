@@ -85,7 +85,7 @@ local function SetPhase(slot, roll)
     slot.rolled = roll
     local color = roll and C.ROLL or C.DANGER
     slot.action:SetText(ADK.Text(roll and "textRoll" or "textAvoid"))
-    slot.action:SetColor(ADK.RGB(color))
+    slot.action:SetColor(ADK.RGB(color, 1))
     slot.bar:SetFill(color, 0.9)
     if roll then ADK.PlaySound("roll") end
 end
@@ -119,7 +119,7 @@ end
 
 --- opts: { abilityId, source, roll, title? }
 function M.Show(opts)
-    if not win then return end
+    if not win or not Kit.IsEnabled("avoid") then return end
     local key, now = tostring(opts.family or opts.abilityId) .. ":" .. tostring(opts.source), ADK.Now()
     for _, s in ipairs(active) do
         if s.key == key and now - s.start < MERGE_MS and not s.fading then return end

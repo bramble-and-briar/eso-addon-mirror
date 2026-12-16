@@ -37,8 +37,10 @@
 --                                shell has no place to open, or the game's trader screen is not as expected: the
 --                                cover is then not tried) one line says so and the scan begins at once, without it
 --
+--
 -- It ends once, with the trader's own screen as the game left it but for the Market where that went up:
---   "done"                       the Market is up and the scan began
+--   "done"                       the Market is up and the scan began: the scan reads on by itself, newest listings
+--                                first, as one run
 --   "left"                       the trader was left, at any step (also where the Buy List's round says so)
 --   "his search"                 he started a search here himself: it stands
 --   "a scan runs", "a read is open", "a flow has the trader"   the add-on is at work on this trader already (where
@@ -48,7 +50,8 @@
 --   "scan on arrival is off"     the setting: the Buy List's round has run and the Market is up; no scan follows
 --   "closed"                     the Market was taken off again before the scan's step (his Back)
 --   "no room"                    the Market is up; the scan did not begin for want of memory (Scan writes the line)
---   "filters"                    the Browse tab's filters could not be cleared: one alert says so, the Market is up
+--   "filters"                    the Browse tab's filters could not be cleared: one message says so (the scan he
+--                                expects did not begin, and he must act), the Market is up
 --   any other reason Scan.Start refuses with
 -- Flow writes one "flow:" line for every end but "done".
 --
@@ -85,6 +88,7 @@ local Scenes = GM.Scenes
 local Panel = GM.Panel
 local Stock = GM.TraderStock
 local TraderHost = GM.TraderHost
+local Alert = GM.Alert
 
 local Arrival = {}
 
@@ -97,8 +101,8 @@ local READ_WAIT_MS = 15000      -- the longest a read's writing is waited for: a
                                 -- the console (export 123, "search: a page" done after 1.0 to 1.3 s)
 local BEGIN, UP, SCAN = "arrival: begin", "trader: put the market up", "trader: start the scan"
 Arrival.UP, Arrival.SCAN = UP, SCAN
-local BUSY = { "buy", "handoff", "findDeals", "buyListRound" }
-local NO_CLEAR = "Guild Market: no scan on arrival: the Browse tab has filters set, and they could not be cleared. Reset Search, then Scan Trader."
+local BUSY = { "buy", "findDeals", "buyListRound" }
+local NO_CLEAR = "Could not scan: the Browse tab has filters set. Reset Search, then Scan Trader."
 
 Settings.Default("scanOnArrival", true)
 Signal.Declare("arrival up")
@@ -111,7 +115,7 @@ local function PutUp(context)
   end
   local up = Shell.Open(show.place, show.given, { host = TraderHost.NAME, cursor = show.cursor }) == true
   if up then
-    Log.Add("trader", "the place %s is put up inside the trader's scene on %s, for the Buy List's round", show.place,
+    Log.Add("trader T02", "the place %s is put up inside the trader's scene on %s, for the Buy List's round", show.place,
       tostring(show.words))
   end
   return up
@@ -132,12 +136,23 @@ local function Away(guildId)
   return nil
 end
 
--- Why the arrival does not go on at the trader open now; nothing where it may.
+-- Why the arrival does not go on at the trader open now; nothing where it may. The game reopens a trader on the
+-- Browse tab's search history or name list where the last visit left it there (tradinghouse_gamepad.lua:428-433:
+-- under a replaced header the Browse tab is not selected at the showing): that list is no search of this visit's,
+-- so the trader is turned to Browse the game's own way and the arrival begins as at any opening (James, 2026-12-12,
+-- back from the bank: "it should have prompted"). A tab he turned to since the opening ends it, with one line.
 local function Barred(context)
   local away = Away(context.guildId)
+  if away == "his search" and context.openedOn == "search" then
+    TradingHouse.ToBrowse()
+    Log.Add("trader T02", "the game reopened the trader on a search list of the last visit's: turned to Browse, the arrival begins")
+    away = Away(context.guildId)
+  end
   if away == "leaving the trader" then
     return "left"
   elseif away == "a tab switch" or away == "his search" then
+    Log.Add("trader T02", "the arrival ends on another tab: the trader opened on %s and shows %s now", tostring(context.openedOn),
+      tostring(TradingHouse.Tab()))
     return "another tab"
   elseif TradingHouse.Searched() > 0 then
     return "his search"
@@ -191,7 +206,7 @@ Flow.Step(UP, function(flow, context)
   end
   context.up = Stock.Attach() and PutUp(context)
   if not context.up then
-    Log.Add("trader", "the Market could not go up inside the trader's scene")
+    Log.Add("trader T02", "the Market could not go up inside the trader's scene")
   else
     context.shown = Shell.Place()
     Flow.Took(flow, TakeDown, flow)
@@ -212,7 +227,7 @@ Flow.Step(SCAN, function(flow, context, signal)
   elseif TradingHouse.Open() ~= context.guildId then
     return Flow.End("left")
   end
-  -- A search of the Buy List's round for its listing is the add-on's own: only a search of his own stands.
+  -- A search of the Buy List's round is the add-on's own: only a search of his own stands.
   local _, kind = TradingHouse.Search()
   local searched = TradingHouse.Searched() > 0
   if searched and kind == TradingHouse.OTHER and not context.asked then
@@ -229,14 +244,13 @@ Flow.Step(SCAN, function(flow, context, signal)
   end
   why = whose and (why .. ": " .. whose) or why
   if why == "filters" and not context.asked then
-    Log.Add("trader", "told: %s", NO_CLEAR)
-    ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, NO_CLEAR)
+    Alert.Tell("trader T02", NO_CLEAR)
   end
   return Flow.End(why or "no scan")
 end)
 
-Flow.Define(Arrival.FLOW, { BEGIN, "buylist: begin the round", UP, "buylist: take the next", "buylist: await its end", SCAN },
-  { whileRunning = "replace" })
+Flow.Define(Arrival.FLOW, { BEGIN, "buylist: begin the round", UP, "buylist: take the next", "buylist: await its end",
+  SCAN }, { whileRunning = "replace" })
 
 -- The arrival's one line: where he is, the game's two signs as they read, and what begins by itself there.
 local function Say(here)
@@ -248,13 +262,13 @@ local function Say(here)
     began = Settings.Get("scanOnArrival") == true and "the Market, the Buy List's round and the scan begin by itself"
       or "the Market and the Buy List's round begin by itself; Scan on arrival is off"
   end
-  Log.Add("trader", "arrival: %s: %s (%s): %s", guildName or tostring(guildId), Arrival.PLACES[where], sign, began)
+  Log.Add("trader T02", "arrival: %s: %s (%s): %s", guildName or tostring(guildId), Arrival.PLACES[where], sign, began)
 end
 
 Scan.Arrival(function(guildId, here)
   Say(here)
   if here then
-    Flow.Start(Arrival.FLOW, { guildId = guildId })
+    Flow.Start(Arrival.FLOW, { guildId = guildId, openedOn = TradingHouse.Tab() })
   end
 end)
 
@@ -302,7 +316,7 @@ Signal.On("flow ended", function(name, why, context)
   local up = {}
   if Shell.Place() then up[#up + 1] = "the place " .. Shell.Place().name end
   if Panel.Up() then up[#up + 1] = "a question" end
-  Log.Add("trader", "arrival cancelled by %s %s: %s", context.cancelledBy, context.stage,
+  Log.Add("trader T02", "arrival cancelled by %s %s: %s", context.cancelledBy, context.stage,
     #up == 0 and "nothing up" or "still up: " .. table.concat(up, ", "))
 end)
 

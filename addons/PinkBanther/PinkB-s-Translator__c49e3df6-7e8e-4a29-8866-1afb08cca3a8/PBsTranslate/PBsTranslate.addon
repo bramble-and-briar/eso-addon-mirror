@@ -1,10 +1,10 @@
 ## To release a new version, edit the version in the two lines below and nothing else.
 ## |cRRGGBB...|r in Title and Author colours them in the in-game add-on list; the version
 ## is read back through that markup, so it can sit inside or outside the colour.
-## Title: |cFF69B4PB’s Translate|r 1.9.2
+## Title: |cFF69B4PB’s Translate|r 1.22.0
 ## Author: |cFF69B4PinkBanther|r
-## Description: Shows a Japanese translation under English chat messages -- your own and other players'. Translation runs entirely inside the add-on, with a built-in dictionary of everyday English, chat shorthand, ESO terms and Cyrodiil PvP calls and a small grammar that reorders English into Japanese, so the result is a rough literal rendering. /jp <text> translates a line for you alone; /pbtr add english = 日本語 adds your own words.
-## Version: 1.9.2
+## Description: Shows a Japanese translation under English chat messages -- your own and other players'. Enable /pbtr ui on to also translate English story text, NPC dialogue, vendor item names, subtitles, and tooltips into Japanese. Use /pbtr crown after leaving the Crown Store to review accessible gamepad text. Translation runs entirely inside the add-on, with a built-in dictionary of everyday English, chat shorthand, ESO terms and Cyrodiil PvP calls and a small grammar that reorders English into Japanese, so the result is a rough literal rendering. /jp <text> translates a line for you alone; /pbtr add english = 日本語 adds your own words.
+## Version: 1.22.0
 ## APIVersion: 101050 101051
 ## OptionalDependsOn: LibHarvensAddonSettings>=20106 LibGroupBroadcast
 ## SavedVariables: PBsTranslate_Data
@@ -20,8 +20,16 @@ Grammar.lua
 Semantic.lua
 Context.lua
 ChatEngine.lua
+ChatPatterns.lua
+EnglishPatterns.lua
+EnglishChat.lua
+GuildChat.lua
+TradeChat.lua
+CyroChat.lua
+GroupChat.lua
 Syntax.lua
 SyntaxGen.lua
+Discourse.lua
 JaToEn.lua
 
 dict/Core.lua
@@ -35,6 +43,11 @@ dict/Cyrodiil.lua
 dict/Irregular.lua
 
 Main.lua
+Katakana.lua
+UISyntax.lua
+UIStrings.lua
+CrownReview.lua
+UITranslation.lua
 Settings.lua
 Outgoing.lua
 ShareSession.lua

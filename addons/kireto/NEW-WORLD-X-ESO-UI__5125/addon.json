@@ -22,7 +22,7 @@
     "NWInterfazPCConsole"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5125/",
-  "fingerprint": "8caab6439e939b3c2180ec17a3ab305d13cd1ef30317202568b97d65b8b68ca4",
+  "fingerprint": "7da2e4cab2d2dc96733dff9e49c596460ea3392d5440d13649446853802ee28c",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18965.png",
     "https://cdn-eso.mmoui.com/preview/pvw18966.png",
@@ -41,11 +41,11 @@
   "source_id": "5125",
   "source_url": "https://www.esoui.com/downloads/info5125-NEWWORLDXESOUI.html",
   "stats": {
-    "downloads": 231,
+    "downloads": 379,
     "favorites": 1,
-    "monthly_downloads": 224
+    "monthly_downloads": 348
   },
   "title": "NEW WORLD X ESO UI",
-  "updated_at": 1796706650000,
-  "version": "1.4.14"
+  "updated_at": 1797386784000,
+  "version": "1.4.23"
 }

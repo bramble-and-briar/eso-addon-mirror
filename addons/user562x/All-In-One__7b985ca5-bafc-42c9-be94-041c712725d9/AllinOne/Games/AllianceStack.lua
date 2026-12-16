@@ -18,21 +18,19 @@ local NAME         = ME.name .. "_Stack"
 local COLS         = 12
 local ROWS         = 18
 local TILE         = 36
-local AREA_W       = 1100
-local AREA_H       = 680
-local HEADER_H     = 84
-local GROUND_H     = 44
-local PANEL_H      = HEADER_H + AREA_H + GROUND_H
-local PANEL_CORNER = 18
+local AREA_W       = ME.GameFrame.WORLD_W
+local AREA_H       = ME.GameFrame.WORLD_H
 local BOARD_W      = COLS * TILE
 local BOARD_H      = ROWS * TILE
 local BOARD_X      = (AREA_W - BOARD_W) / 2
 local BOARD_Y      = (AREA_H - BOARD_H) / 2
 local BADGE_SIZE   = 24
-local NEXT_TILE    = 30
-local NEXT_BADGE   = 20
+local NEXT_TILE    = 46
+local NEXT_BADGE   = 30
 local NEXT_CELLS   = 4
 local SIDE_GAP     = 60
+local SIDE_MARGIN  = 40
+local SIDE_W       = BOARD_X - SIDE_GAP - SIDE_MARGIN
 
 local START_FALL     = 0.8
 local FALL_DOWN      = 0.85
@@ -53,8 +51,7 @@ local ALLIANCE_BONUS = 2
 local EMPTY_R, EMPTY_G, EMPTY_B = 0.05, 0.06, 0.09
 local GRID_R, GRID_G, GRID_B    = 0.11, 0.13, 0.18
 
-local FONT_SCORE   = "$(GAMEPAD_BOLD_FONT)|64|soft-shadow-thick"
-local FONT_SMALL   = "$(GAMEPAD_MEDIUM_FONT)|30|soft-shadow-thick"
+local FONT_SIDE    = "$(GAMEPAD_BOLD_FONT)|40|soft-shadow-thick"
 local FONT_MESSAGE = "$(GAMEPAD_BOLD_FONT)|40|soft-shadow-thick"
 
 local ALLIANCES = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }
@@ -192,25 +189,6 @@ local function Solid(name, parent, level)
     return c
 end
 
-local function Strip(name, panel, top, height, roundTop)
-    local box = ME:CreateRoundBox(name .. "Box", panel, 1)
-    box:SetCorner(PANEL_CORNER)
-    box:SetFillColor(0.02, 0.02, 0.03, 1)
-    box:SetEdgeColor(0, 0, 0, 0)
-    box.control:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, top)
-    box.control:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, top + height)
-    local square = Solid(name .. "Square", panel, 1)
-    square:SetCenterColor(0.02, 0.02, 0.03, 1)
-    local squareTop = roundTop and (top + height - PANEL_CORNER) or top
-    square:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, squareTop)
-    square:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, squareTop + PANEL_CORNER)
-    local line = Solid(name .. "Line", panel, 3)
-    line:SetCenterColor(0.45, 0.45, 0.45, 1)
-    local lineY = roundTop and (top + height - 2) or top
-    line:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, lineY)
-    line:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, lineY + 2)
-end
-
 local function NewLabel(name, parent, font)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
     label:SetFont(font)
@@ -259,32 +237,23 @@ end
 
 function AS:CreateScreen()
     if self.panel then return end
-    local panel = WINDOW_MANAGER:CreateTopLevelWindow(NAME .. "Panel")
-    panel:SetDimensions(AREA_W, PANEL_H)
-    panel:SetAnchor(CENTER, GuiRoot, CENTER, 0, -30)
-    panel:SetHidden(true)
-    panel:SetDrawTier(DT_HIGH)
-    self.panel = panel
-
-    local box = ME:CreateRoundBox(NAME .. "Box", panel, 0)
-    box.control:SetAnchorFill(panel)
-    box:SetFillColor(0, 0, 0, 0.88)
-    box:SetEdgeColor(0, 0, 0, 0)
-    box:SetCorner(PANEL_CORNER)
-
-    Strip(NAME .. "Header", panel, 0, HEADER_H, true)
-    Strip(NAME .. "Ground", panel, HEADER_H + AREA_H, GROUND_H, false)
-
-    local frame = ME:CreateRoundBox(NAME .. "Frame", panel, 11)
-    frame.control:SetAnchorFill(panel)
-    frame:SetFillColor(0, 0, 0, 0)
-    frame:SetCorner(PANEL_CORNER)
-
-    local area = WINDOW_MANAGER:CreateControl(NAME .. "Area", panel, CT_CONTROL)
-    area:SetDimensions(AREA_W, AREA_H)
-    area:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, HEADER_H)
-    area:SetDrawLevel(2)
+    local frame = ME.GameFrame:Create(NAME)
+    self.frame = frame
+    self.panel = frame.panel
+    local area = frame.area
     self.area = area
+
+    local leftBox = ME:CreateRoundBox(NAME .. "LeftBox", area, 2)
+    leftBox:SetCorner(16)
+    leftBox:SetFillColor(0.02, 0.02, 0.03, 0.78)
+    leftBox.control:SetAnchor(TOPLEFT, area, TOPLEFT, SIDE_MARGIN, BOARD_Y)
+    leftBox.control:SetDimensions(SIDE_W, BOARD_H)
+
+    local rightBox = ME:CreateRoundBox(NAME .. "RightBox", area, 2)
+    rightBox:SetCorner(16)
+    rightBox:SetFillColor(0.02, 0.02, 0.03, 0.78)
+    rightBox.control:SetAnchor(TOPLEFT, area, TOPLEFT, AREA_W - SIDE_MARGIN - SIDE_W, BOARD_Y)
+    rightBox.control:SetDimensions(SIDE_W, BOARD_H)
 
     local border = Solid(NAME .. "Border", area, 3)
     border:SetCenterColor(GRID_R, GRID_G, GRID_B, 1)
@@ -300,10 +269,11 @@ function AS:CreateScreen()
         end
     end
 
-    local nextX = BOARD_X + BOARD_W + SIDE_GAP
-    local nextY = BOARD_Y + 50
-    self.nextLabel = NewLabel(NAME .. "NextLabel", area, FONT_SMALL)
-    self.nextLabel:SetAnchor(BOTTOMLEFT, area, TOPLEFT, nextX, nextY - 8)
+    local nextX = SIDE_MARGIN + (SIDE_W - NEXT_CELLS * NEXT_TILE) / 2
+    local nextY = BOARD_Y + 110
+    self.nextLabel = NewLabel(NAME .. "NextLabel", area, FONT_SIDE)
+    self.nextLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    self.nextLabel:SetAnchor(BOTTOM, area, TOPLEFT, SIDE_MARGIN + SIDE_W / 2, nextY - 20)
     self.nextLabel:SetText("Next")
     self.nextCells = {}
     for r = 0, NEXT_CELLS - 1 do
@@ -313,33 +283,31 @@ function AS:CreateScreen()
         end
     end
 
-    self.scoreLabel = NewLabel(NAME .. "Score", panel, FONT_SCORE)
-    self.scoreLabel:SetAnchor(CENTER, panel, TOP, 0, HEADER_H / 2)
+    self.scoreLabel = frame.center
+    self.titleLabel = frame.title
+    self.bestLabel = frame.right
 
-    self.titleLabel = NewLabel(NAME .. "Title", panel, FONT_SMALL)
-    self.titleLabel:SetAnchor(LEFT, panel, TOPLEFT, 24, HEADER_H / 2)
+    local rightX = AREA_W - SIDE_MARGIN - SIDE_W / 2
+    self.levelLabel = NewLabel(NAME .. "Level", area, FONT_SIDE)
+    self.levelLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    self.levelLabel:SetAnchor(CENTER, area, TOPLEFT, rightX, BOARD_Y + BOARD_H * 0.35)
 
-    self.bestLabel = NewLabel(NAME .. "Best", panel, FONT_SMALL)
-    self.bestLabel:SetAnchor(RIGHT, panel, TOPRIGHT, -24, HEADER_H / 2)
+    self.rowsLabel = NewLabel(NAME .. "Rows", area, FONT_SIDE)
+    self.rowsLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    self.rowsLabel:SetAnchor(CENTER, area, TOPLEFT, rightX, BOARD_Y + BOARD_H * 0.65)
 
-    local groundY = HEADER_H + AREA_H + GROUND_H / 2
-    self.rowsLabel = NewLabel(NAME .. "Rows", panel, FONT_SMALL)
-    self.rowsLabel:SetAnchor(LEFT, panel, TOPLEFT, 24, groundY)
-
-    self.levelLabel = NewLabel(NAME .. "Level", panel, FONT_SMALL)
-    self.levelLabel:SetAnchor(RIGHT, panel, TOPRIGHT, -24, groundY)
-
-    self.messageLabel = NewLabel(NAME .. "Message", panel, FONT_MESSAGE)
+    self.messageLabel = NewLabel(NAME .. "Message", area, FONT_MESSAGE)
     self.messageLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     self.messageLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     self.messageLabel:SetAnchor(CENTER, area, CENTER, 0, 0)
-    self.messageLabel:SetDrawLevel(12)
+    self.messageLabel:SetDrawLevel(51)
 
     self.flashLabel = NewLabel(NAME .. "Flash", area, FONT_MESSAGE)
     self.flashLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    self.flashLabel:SetAnchor(CENTER, area, TOPLEFT, BOARD_X / 2, AREA_H / 2)
+    self.flashLabel:SetAnchor(CENTER, area, TOPLEFT, SIDE_MARGIN + SIDE_W / 2, BOARD_Y + BOARD_H * 0.68)
+    self.flashLabel:SetDrawLevel(20)
 
-    local shade = Solid(NAME .. "Shade", area, 11)
+    local shade = Solid(NAME .. "Shade", area, 50)
     shade:SetCenterColor(0, 0, 0, 0.8)
     shade:SetAnchor(TOPLEFT, self.messageLabel, TOPLEFT, -30, -16)
     shade:SetAnchor(BOTTOMRIGHT, self.messageLabel, BOTTOMRIGHT, 30, 16)
@@ -408,13 +376,13 @@ end
 function AS:RefreshText()
     local state = game.state
     self.scoreLabel:SetText(state == STATE_READY and "" or tostring(game.score))
-    self.bestLabel:SetText("Best: " .. Best())
-    self.levelLabel:SetText("Level " .. game.level)
-    self.rowsLabel:SetText("Rows: " .. game.rows)
+    ME.GameFrame:SetRight(self.frame, "Best: " .. Best())
+    self.levelLabel:SetText("Level\n" .. game.level)
+    self.rowsLabel:SetText("Rows\n" .. game.rows)
 
     local message = ""
     if state == STATE_READY then
-        message = "Move with the left stick or D-pad, and hold down to drop faster.\n"
+        message = "Move with " .. ME:Stick() .. " or the D-pad, and hold down to drop faster.\n"
             .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " turns the piece  ·  " .. ButtonIcon(KEY_GAMEPAD_BUTTON_3) .. " drops it straight down\n"
             .. "Fill a row from side to side to clear it.\nA row all in one alliance's color scores double."
     elseif state == STATE_OVER then
@@ -837,7 +805,7 @@ function AS:SubmenuOption()
                 buttonText = "Play",
                 tooltip    = function()
                     return "Starts Alliance Stack.\n" .. ME:Bullets({
-                            "Move with the left stick or D-pad, and hold down to drop faster",
+                            "Move with " .. ME:Stick() .. " or the D-pad, and hold down to drop faster",
                             "Press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to turn the piece",
                             "Press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_3) .. " to drop it straight down",
                             "Press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_2) .. " to quit",

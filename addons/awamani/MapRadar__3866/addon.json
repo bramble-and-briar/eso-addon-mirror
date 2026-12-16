@@ -1,11 +1,20 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/awamani/MapRadar__3866",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "awamani",
   "canonical_id": "esoui:3866",
   "category_id": "24",
   "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    },
     {
       "name": "Season Zero Pt.2",
       "version": "12.0.0"
@@ -69,7 +78,7 @@
     "MapRadar"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3866/",
-  "fingerprint": "fd4e2d902aaa8fa48a0fd655a9b3454257bde60dff8462056699f8554a04423e",
+  "fingerprint": "c97864f03afbf1921ed19879472553c715204828c11b0b19f6b6dbaf0d14d55e",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw13115.png",
     "https://cdn-eso.mmoui.com/preview/pvw13116.png",
@@ -84,11 +93,11 @@
   "source_id": "3866",
   "source_url": "https://www.esoui.com/downloads/info3866-MapRadar.html",
   "stats": {
-    "downloads": 15492,
+    "downloads": 16001,
     "favorites": 13,
-    "monthly_downloads": 325
+    "monthly_downloads": 160
   },
   "title": "MapRadar",
-  "updated_at": 1783273218000,
-  "version": "1.3.6"
+  "updated_at": 1797181654000,
+  "version": "2.0.0"
 }

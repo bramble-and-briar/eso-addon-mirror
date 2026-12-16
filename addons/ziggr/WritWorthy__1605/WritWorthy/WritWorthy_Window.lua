@@ -208,6 +208,7 @@ function WritWorthyUI_ToggleUI()
       local ss = string.format(fmt, GetUnitName("player"))
       t:SetText(ss)
     end
+    WritWorthyInventoryList.ApplyCraftCtColumn()
     WritWorthyUI_Refresh()
     WritWorthyInventoryList:UpdateAllCellWidths()
   end
@@ -435,10 +436,34 @@ function WritWorthyInventoryList:BuildMasterlist()
     u[inventory_data.unique_id] = inventory_data
   end
   self.inventory_data_by_unique_id = u
+  self:NoticeBackpackUse()
   -- This seems as good a place as any to
   -- make this once-a-day-or-so call.
   -- Certainly do not want it once-per-init().
   self:PurgeAncientSavedChariables()
+end
+
+-- Writs already announced this session, keyed by unique_id .. ":" .. claimed_count.
+local backpack_use_announced = {}
+
+-- Tell the user, once per writ per session, when food, drink, potions or
+-- poisons in the backpack were counted toward a writ. Done here, not in
+-- ScanInventoryForMasterWrits, because that scan also runs for other windows.
+function WritWorthyInventoryList:NoticeBackpackUse()
+  for _, inventory_data in ipairs(self.inventory_data_list) do
+    local parser = inventory_data.parser
+    if parser.result_is_consumable and parser.backpack_claimed_count and 0 < parser.backpack_claimed_count then
+      local announce_key = tostring(inventory_data.unique_id) .. ":" .. tostring(parser.backpack_claimed_count)
+      if not backpack_use_announced[announce_key] then
+        backpack_use_announced[announce_key] = true
+        WritWorthy.AddSystemMessage(
+          WW.Str("chat_backpack_used"),
+          parser.backpack_claimed_count,
+          parser.backpack_claimed_link or inventory_data.ui_type or ""
+        )
+      end
+    end
+  end
 end
 
 -- Populate the ScrollList's rows, using our data model as a source.
@@ -557,6 +582,12 @@ function WritWorthyInventoryList:CreateRowControlCells(row_control, header_contr
       -- Sealed Master Writ.
       cell_control:SetMouseEnabled(true)
       cell_control:SetHandler("OnMouseDown", WritWorthyInventoryList_Cell_OnMouseDown)
+
+      -- The Ct cell explains how much came from the backpack.
+      if cell_name == self.CELL_CRAFTCT then
+        cell_control:SetHandler("OnMouseEnter", WritWorthyInventoryList_Cell_OnMouseEnter)
+        cell_control:SetHandler("OnMouseExit", WritWorthyInventoryList_Cell_OnMouseExit)
+      end
     end
   end
 
@@ -595,6 +626,47 @@ end
 function WritWorthyInventoryList:UpdateAllCellWidths()
   for _, row_control in ipairs(self.row_control_list) do
     self:UpdateColumnWidths(row_control)
+  end
+end
+
+-- Is the Ct (craft count) column shown? Off until the user opts in.
+function WritWorthyInventoryList.IsCraftCtColumnShown()
+  return WritWorthy.savedVariables.enable_show_ct_column == true
+end
+
+-- Show or hide the Ct header, and give its width to Detail1 when hidden.
+-- Row cells follow their header's left edge (see UpdateColumnWidths), so
+-- moving the Detail1 header moves its cells too.
+-- Row cells are hidden per row in SetupRowControl.
+function WritWorthyInventoryList.ApplyCraftCtColumn()
+  local is_shown = WritWorthyInventoryList.IsCraftCtColumnShown()
+  local headers_control = WritWorthyUIInventoryListHeaders
+  if not headers_control then
+    return
+  end
+  local craft_ct_header = headers_control:GetNamedChild(WritWorthyInventoryList.CELL_CRAFTCT)
+  local detail1_header = headers_control:GetNamedChild(WritWorthyInventoryList.CELL_DETAIL1)
+  if craft_ct_header then
+    craft_ct_header:SetHidden(not is_shown)
+  end
+  local craft_ct_sort_header = WritWorthyInventoryList.list_header_controls[WritWorthyInventoryList.CELL_CRAFTCT]
+  if craft_ct_sort_header and craft_ct_sort_header ~= craft_ct_header then
+    craft_ct_sort_header:SetHidden(not is_shown)
+  end
+  if detail1_header then
+    -- Offsets copied from WritWorthy.xml: Detail1 left 210 (after Ct), right -735.
+    local detail1_left_offset = 210
+    if not is_shown then
+      detail1_left_offset = 160
+    end
+    detail1_header:ClearAnchors()
+    detail1_header:SetAnchor(TOPLEFT, headers_control, TOPLEFT, detail1_left_offset, 0)
+    detail1_header:SetAnchor(TOPRIGHT, headers_control, TOPRIGHT, -735, 0)
+  end
+  -- Do not leave the list sorted by a column the user cannot see.
+  local singleton = WritWorthyInventoryList.singleton
+  if (not is_shown) and singleton and singleton.currentSortKey == "ui_craft_ct" then
+    singleton.sortHeaderGroup:SelectHeaderByKey("ui_detail1")
   end
 end
 
@@ -687,7 +759,7 @@ function WritWorthyInventoryList:IsUseMimic(inventory_data)
 end
 
 function WritWorthyInventoryList:IsCompleted(inventory_data)
-  -- A holiday writ whose result items are already in the backpack.
+  -- A writ whose result items (crafted by this character) already cover it.
   if inventory_data and inventory_data.parser and inventory_data.parser.still_needed_count == 0 then
     return true
   end
@@ -737,6 +809,23 @@ function WritWorthyInventoryList:GetGoldPerVoucher(inventory_data)
   return mat_gold / voucher_ct
 end
 
+-- Tooltip text saying how much of this writ is covered by items already in the
+-- backpack, or nil when nothing was counted.
+function WritWorthyInventoryList.GetBackpackCountTooltip(parser)
+  if not (parser and parser.backpack_claimed_count and 0 < parser.backpack_claimed_count) then
+    return nil
+  end
+  if parser.still_needed_count == 0 then
+    return string.format(WW.Str("tooltip_ct_backpack_full"), parser.needed_count, parser.backpack_claimed_count)
+  end
+  return string.format(
+    WW.Str("tooltip_ct_backpack_used"),
+    parser.needed_count,
+    parser.backpack_claimed_count,
+    parser.still_needed_count
+  )
+end
+
 -- Can this row be queued in LibLazyCrafting?
 --
 -- If so, return true, "". If not, return false, "why not".  "Why not" here is
@@ -744,7 +833,12 @@ end
 -- writ's tooltip.
 function WritWorthyInventoryList:CanQueue(inventory_data)
   if self:IsCompleted(inventory_data) then
-    return false, "completed"
+    -- Explain a writ that is done only because of what is in the backpack.
+    local backpack_text = nil
+    if inventory_data.parser and inventory_data.parser.still_needed_count == 0 then
+      backpack_text = WritWorthyInventoryList.GetBackpackCountTooltip(inventory_data.parser)
+    end
+    return false, backpack_text or "completed"
   end
   if not inventory_data.llc_func then
     if inventory_data.parser and inventory_data.parser.mat_list_fail_reason then
@@ -909,9 +1003,10 @@ function WritWorthyInventoryList:PopulateUIFields(inventory_data)
       inventory_data.ui_type = GetString("SI_ITEMTYPE", parser.requested_item_type)
     end
     inventory_data.ui_detail1 = parser.requested_item_name
-    inventory_data.ui_craft_ct = parser.still_needed_count or 0
   end
-  if inventory_data.ui_craft_ct == nil then
+  if parser.still_needed_count ~= nil then
+    inventory_data.ui_craft_ct = parser.still_needed_count
+  else
     inventory_data.ui_craft_ct = -1
   end
   -- Since the point of these UI fields is to  drive the
@@ -1145,6 +1240,9 @@ function WritWorthyInventoryList:SetupRowControl(row_control, inventory_data)
     craft_ct_text = tostring(i_d.ui_craft_ct)
   end
   rc[self.CELL_CRAFTCT]:SetText(fn(c, craft_ct_text))
+  -- Rows are pooled, so set visibility and tooltip every time.
+  rc[self.CELL_CRAFTCT]:SetHidden(not self.IsCraftCtColumnShown())
+  rc[self.CELL_CRAFTCT].tooltip_text = self.GetBackpackCountTooltip(i_d.parser)
   rc[self.CELL_DETAIL1]:SetText(fn(c2, i_d.ui_detail1))
   rc[self.CELL_DETAIL2]:SetText(fn(c, i_d.ui_detail2))
   rc[self.CELL_DETAIL3]:SetText(fn(c, i_d.ui_detail3))
@@ -1351,13 +1449,10 @@ function WritWorthyInventoryList:GetLLC()
   local libLazyCrafting = LibLazyCrafting
   WritWorthyInventoryList.LibLazyCrafting_lib = libLazyCrafting
 
-  local llcInteraction = nil
-  if libLazyCrafting then
-    llcInteraction = libLazyCrafting:GetRequestingAddon(WritWorthy.name)
-  end
+  local llcInteraction = libLazyCrafting:GetRequestingAddon(WritWorthy.name)
 
   local registeredThisCall = false
-  if not llcInteraction and libLazyCrafting then
+  if not llcInteraction then
     llcInteraction = libLazyCrafting:AddRequestingAddon(
       WritWorthy.name, -- name
       true, -- autocraft
@@ -1422,7 +1517,7 @@ function WritWorthyInventoryList:GetLLC()
   -- exhaustion of crafting materials.
   -- LLC version 2.9 has reports of not infinite-looping.
   WritWorthy.Smithing.SCHOOL_JEWELRY.autocraft_not_implemented = true
-  if libLazyCrafting and libLazyCrafting.version and (2.91 <= libLazyCrafting.version) then
+  if libLazyCrafting.version and (2.91 <= libLazyCrafting.version) then
     WritWorthy.Smithing.SCHOOL_JEWELRY.autocraft_not_implemented = false
   end
 

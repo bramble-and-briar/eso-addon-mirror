@@ -169,6 +169,28 @@ function Roster:Hide(key)
     CT.Data().hidden[key] = true
 end
 
+-- Characters to track (2026.12.11.03, Settings > Characters to track): a character taken off the
+-- board is turned off. It is not read when you log in on it, so it stays off until you turn it on.
+-- Saved under its ID, or its name for a row read before 1.5.0.
+-- `data`: the saved data of the account (yours when left out). 2026.12.11.04: every account on this
+-- PC is listed; another account's choice is saved in its own data and counts when it logs in.
+function Roster:Tracked(id, name, data)
+    local hidden = (data or CT.sv).hidden or {}
+    return not ((id and hidden[id]) or (name and hidden[name]))
+end
+
+function Roster:SetTracked(id, name, on, data)
+    data = data or CT.sv
+    data.hidden = data.hidden or {}
+    local hidden = data.hidden
+    if on then
+        hidden[id] = nil
+        if name then hidden[name] = nil end
+    else
+        hidden[id or name] = true
+    end
+end
+
 function Roster:ShowAll()
     local hidden = CT.Data().hidden
     for key in pairs(hidden) do hidden[key] = nil end
@@ -264,9 +286,10 @@ end
 -- Every character on the account being viewed. Your own account, in game: asked from the game.
 -- Otherwise: what the account saved the last time it was played ("id|name|classId|class|raceId|
 -- race|level|allianceId|alliance"; "name|class|race|level|alliance" or only names before 1.5.0).
-function Roster:AccountRoster()
-    if CT.IsHome() then return self:GameCharacters() end
-    local account = CT.Data().account or {}
+function Roster:AccountRoster(data)
+    if not data and CT.IsHome() then return self:GameCharacters() end
+    if data and CT.live and data == CT.sv then return self:GameCharacters() end
+    local account = (data or CT.Data()).account or {}
     local list = {}
     if account.roster then
         for _, text in ipairs(account.roster) do

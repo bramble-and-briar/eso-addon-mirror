@@ -5,7 +5,7 @@ BSCASynergy = BSCASynergy or {}
 local BSCAS = BSCASynergy
 
 ---------------------------------------------------------------------------------------------------
--- 🔧 Helper
+-- Helper
 ---------------------------------------------------------------------------------------------------
 local s_choices, s_sounds = {}, {}
 
@@ -23,7 +23,7 @@ local function AddControl(data)
 end
 
 ---------------------------------------------------------------------------------------------------
--- ⚙️ Main Alkosh UI Settings
+-- Main Alkosh UI Settings
 ---------------------------------------------------------------------------------------------------
 function BSCAS:AddAlkoshSetting()
 	PopulateSounds()
@@ -37,7 +37,7 @@ function BSCAS:AddAlkoshSetting()
 		end,
 	})
 	AddControl({ type = "divider", })
-	-- 🔹 Automatische Erkennung
+	-- Automatische Erkennung
 	AddControl({
 		type = "checkbox",
 		name = GetString(SI_SYNERGY_ALKOSHUI_AUTO),
@@ -49,7 +49,7 @@ function BSCAS:AddAlkoshSetting()
 		end,
 	})
 
-	-- 🔹 Anzeige aktivieren
+	-- Anzeige aktivieren
 	AddControl({
 		type = "checkbox",
 		name = GetString(SI_SYNERGY_ALKOSHUI),
@@ -64,7 +64,7 @@ function BSCAS:AddAlkoshSetting()
 		end,
 	})
 
-	-- 🔹 UI sperren
+	-- UI sperren
 	AddControl({
 		type = "checkbox",
 		name = GetString(SI_SYNERGY_UI_LOCK),
@@ -76,7 +76,7 @@ function BSCAS:AddAlkoshSetting()
 		end,
 	})
 
-	-- 🔹 Breite / Höhe / Transparenz
+	-- Breite / Höhe / Transparenz
 	local function SizeUpdate()
 		BSCAS.AlkoshRefreshLayout()
 		BSCAS.AlkoshDummyList()
@@ -107,13 +107,13 @@ function BSCAS:AddAlkoshSetting()
 		setFunc = function(v) BSCAS.SV.UI_ALPHA = v SizeUpdate() end,
 	})
 
-	-- 🔹 Listengröße
+	-- Listengröße
 	AddControl({
 		type = "slider",
 		name = GetString(SI_SYNERGY_ALKOSH_LIST),
 		tooltip = GetString(SI_SYNERGY_ALKOSH_COUNT),
 		disabled = function() return not BSCAS.SV.ALKOSH_CHECK end,
-		min = (MAX_BOSSES - 1), max = 25, step = 1, default = 10,
+		min = BSCAS.MAX_BOSSES, max = 25, step = 1, default = 10,
 		getFunc = function() return BSCAS.SV.ALKOSH_LIST_COUNT end,
 		setFunc = function(v)
 			BSCAS.SV.ALKOSH_LIST_COUNT = v
@@ -122,7 +122,7 @@ function BSCAS:AddAlkoshSetting()
 	})
 
 	---------------------------------------------------------------------------------------------------
-	-- 🔊 Sound Settings
+	-- Sound Settings
 	---------------------------------------------------------------------------------------------------
 	AddControl({
 		type = "checkbox",
@@ -198,7 +198,7 @@ function BSCAS:AddAlkoshSetting()
 	})
 
 	---------------------------------------------------------------------------------------------------
-	-- 🧭 Boss Marker
+	-- Boss Marker
 	---------------------------------------------------------------------------------------------------
 	AddControl({
 		type = "checkbox",

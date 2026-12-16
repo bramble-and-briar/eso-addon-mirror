@@ -76,7 +76,7 @@ function Editor.ActiveList()
     if not activeListId then
         return nil
     end
-    return (ShoppingUtils.Find(Shopping.Store(), activeListId))
+    return Shopping.Find(activeListId)
 end
 
 ---Show only the furnishings on a list on the Place tab, or everything again.
@@ -118,7 +118,7 @@ local function RegisterDialog()
         local parametricList = dialog.info.parametricList
         ZO_ClearNumericallyIndexedTable(parametricList)
         local activeList = Editor.ActiveList()
-        local rows = EditorUtils.Rows(Shopping.Store(), activeList and activeList.id or nil, HeldIds())
+        local rows = EditorUtils.Rows(Shopping.Lists(), activeList and activeList.id or nil, HeldIds())
         for _, row in ipairs(rows) do
             local entryData = ZO_GamepadEntryData:New(row.label)
             entryData.shoppingList = row.list
@@ -175,7 +175,10 @@ end
 ---@return boolean shown
 function Editor.ShowPicker()
     pendingChoice = nil
-    if not Editor.ActiveList() and ShoppingUtils.NumListed(Shopping.Store()) == 0 then
+    if not Shopping.Require() then
+        return false
+    end
+    if not Editor.ActiveList() and ShoppingUtils.NumListed(Shopping.Lists()) == 0 then
         Shopping.Notify("Your shopping lists are empty. Add furnishings in the catalog: /furn")
         return false
     end

@@ -1,5 +1,41 @@
 # Changelog
 
+## 2026.12.15.01
+- **Review fixes (ESOUI addon check):** small code tidy-ups the ESOUI checker asks for (no needless fallbacks after game calls, no checks for game parts that always exist, slash commands and long table fields set up the standard way). Nothing changes in what the addon does.
+
+## 2026.12.13.02
+- **New short name:** /fcc opens or closes the Command Center, the same as /fury and /furycc. It is only set when no other addon already uses it. Stealth mode tips now name /fstealth (LibFury 2026.12.13.07); /furystealth still works.
+
+## 2026.12.13.01
+- **Review fixes (ESOUI addon check):** the addon icon is now a compressed texture (4 KB instead of 16 KB; it looks the same). Nothing changes in what the addon does.
+- **Needs LibFury 2026.12.12.08** (the current one). In Minion, update LibFury too.
+
+## 2026.12.12.03
+- **Fixed: a UI error at login** ("Strip.lua:957: function expected instead of nil"). Needs LibFury 2026.12.12.05, which hands the Command Center the helpers it was missing. This also makes the strip's right-click menu picks go back to the game as intended.
+
+## 2026.12.12.02
+- **Move my windows moves the strip too:** when any Fury addon's Move my windows screen is up (like Quality of Life's or Tank Tools'), the strip can be dragged there even if you locked it, so you can place it against your other windows. It locks again when you click Done or press Esc. Needs LibFury 2026.12.12.03.
+
+## 2026.12.12.01
+- **Back to the game after a strip menu pick:** after you pick something in a right-click menu on the strip, the cursor goes away and you play on. A pick that opens a window or a menu screen keeps the cursor, as before. Needs LibFury 2026.12.12.01.
+
+## 2026.12.11.06
+- **No changes in the game:** version number only.
+
+## 2026.12.11.04
+- **A tile can glow:** an addon can ask for a soft light that slowly fades in and out around its icon on the strip, for something you can act on right now. First user: Guild Toolset's anniversaries tile while someone on the list is online (Guild Toolset 2026.12.11.13). The glow only runs while the strip is on screen and stops as soon as the tile stops asking. In grouped mode the addon's icon glows.
+
+## 2026.12.11.03
+- **Chat messages** (new box in Command Center settings): pick which chat lines Fury's addons print. **All my addons** sets All, Important only or None for every Fury addon at once; the line below it sets this addon on its own (Same as all addons, or its own pick). **Important notices as pop-ups** (starts off) also shows each important line as a small pop-up, even with chat set to None. Answers to a command you type or a button you click always show. Nothing changes until you pick: everything starts on All. The Command Center prints no lines of its own; the box is here so the setting is also found here.
+- **Needs LibFury 2026.12.11.04.**
+
+## 2026.12.11.02
+- **Fixed: UI error on the Inbox tab** ("View.lua:382: function expected instead of nil"). The Inbox's new Addon drop-down and search box need LibFury 2026.12.11.03, which hands the list helpers to the Command Center too.
+
+## 2026.12.11.01
+- **Inbox: filter and search:** an **Addon** drop-down (tick one or several addons; remembered) and a search box sit above the messages on the left. Mark all read and Clear all moved to the right.
+- **Needs LibFury 2026.12.11.01.**
+
 ## 2026.12.08.03
 - **Tidy, nothing changes in the game:** the rows under "Needs you" and "Coming up" built their two text lines with the same code twice. They share one helper now.
 

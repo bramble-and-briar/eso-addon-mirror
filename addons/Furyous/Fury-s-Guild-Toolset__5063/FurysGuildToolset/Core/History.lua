@@ -56,7 +56,9 @@ History.CopyEventInfo = CopyEventInfo   -- also used by Modules/HistoryTab.lua
 -- (Modules/EventLog.lua) and the raffle (Modules/Raffle.lua) read that and add what they lack.
 -- C1: each module remembers, per guild and category, how far it has checked (GT.sv.gapChecked).
 --     After the first full read, a check only reads what is new since then (plus an hour).
--- C2: the reading is done in steps of a few hundred events per frame, never all at once.
+-- C2: the reading is done in small steps, never all at once. 2026.12.13.20: the steps are run
+--     by a LibAsync task, which does as many in a frame as this computer has time for (before:
+--     200 events every 50 ms on every computer).
 -- C3: it waits while you are in combat or on a loading screen.
 -- C4: one shared pass: each event is read once and handed to every module that wants it.
 --
@@ -71,9 +73,10 @@ History.CopyEventInfo = CopyEventInfo   -- also used by Modules/HistoryTab.lua
 local GAP_CHECK_MS = 10 * 60 * 1000   -- a new pass every ten minutes
 local GAP_FIRST_MS = 3000             -- the first pass, a few seconds after the first module is ready
 local GAP_OVERLAP_S = 3600            -- each pass reads back an hour before where the last one stopped
-local GAP_BUDGET = 200                -- events looked at per step
-local GAP_STEP_MS = 50                -- time between steps
+local GAP_BUDGET = 20                 -- events looked at per step (LibAsync decides how many steps fit in a frame)
+local GAP_WAIT_MS = 1000              -- in combat or on a loading screen: look again this much later
 local GAP_NAME = GT.name .. "_GapCheck"
+local gapTask = LibAsync:Create(GAP_NAME .. "Step")
 
 local gap = { users = {}, jobs = nil, paused = false }
 
@@ -139,7 +142,6 @@ local function GapFinishJob(job)
 end
 
 local function GapFinishPass()
-    EVENT_MANAGER:UnregisterForUpdate(GAP_NAME .. "Step")
     gap.jobs = nil
     for _, user in ipairs(gap.users) do
         local added = gap.added[user] or 0
@@ -151,10 +153,10 @@ end
 -- One step: up to GAP_BUDGET events of the first job, newest first. A step always ends between
 -- two timestamps, and the next one starts just below, so new events coming in (which change the
 -- index numbers) never make it skip or repeat any.
-local function GapStep()
-    if gap.paused or IsUnitInCombat("player") then return end
+-- Returns true while there is more to read (LibAsync then calls it again).
+local function GapRead()
     local job = gap.jobs and gap.jobs[1]
-    if not job then GapFinishPass() return end
+    if not job then GapFinishPass() return false end
     local g, c = job.guildId, job.category
     local guildData = GUILD_HISTORY_MANAGER:GetGuildData(g)
     local categoryData = guildData and guildData:GetEventCategoryData(c)
@@ -162,26 +164,42 @@ local function GapStep()
     if categoryData and job.newest >= job.from then
         newestIndex, oldestIndex = GetGuildHistoryEventIndicesForTimeRange(g, c, job.newest, job.from)
     end
-    if not newestIndex then GapFinishJob(job) return end
+    if not newestIndex then GapFinishJob(job) return true end
     local count, lastTs = 0, nil
     for index = newestIndex, oldestIndex do
         local ts = GetGuildHistoryEventTimestamp(g, c, index)
         if count >= GAP_BUDGET and ts ~= lastTs then
             job.newest = lastTs - 1
-            return
+            return true
         end
         GapEvent(job, categoryData, index, ts)
         count, lastTs = count + 1, ts
     end
     GapFinishJob(job)
+    return true
+end
+
+local function GapStep(task)
+    if gap.paused or IsUnitInCombat("player") then
+        task:Delay(GAP_WAIT_MS, GapStep)
+        return false
+    end
+    gap.busy = true
+    local more = GapRead()
+    gap.busy = false
+    return more
 end
 
 local function GapPass()
-    if gap.jobs then return end   -- the last pass is still going
+    -- The last pass is still going. (gap.busy still set here means a step stopped on an error,
+    -- which LibAsync has shown: that pass is dropped and a new one starts.)
+    if gap.jobs and not gap.busy then return end
+    gap.busy = false
     local jobs = GapQueue()
-    if #jobs == 0 then return end
+    if #jobs == 0 then gap.jobs = nil return end
     gap.jobs, gap.added = jobs, {}
-    EVENT_MANAGER:RegisterForUpdate(GAP_NAME .. "Step", GAP_STEP_MS, GapStep)
+    gapTask:Cancel()
+    gapTask:Call(GapStep)
 end
 
 function History:GapStart(user)
@@ -360,7 +378,9 @@ function History:StartProcessor(lib, guildId, def)
         return false
     end
 
-    local cursors = GT.sv.historyCursor
+    -- 2026.12.13.10: a reader can keep its places somewhere else (the Trader week's are shared
+    -- by all your accounts, with the totals they belong to).
+    local cursors = GT.readerCursors and GT.readerCursors[def.reader] or GT.sv.historyCursor
     -- The main reader keeps LibHistoire's key; other readers prefix it with their name.
     local key = processor:GetKey()
     if def.reader ~= MAIN_READER then key = def.reader .. ":" .. key end
@@ -537,7 +557,7 @@ function History:NoteRestart(guildId, category, readerName)
     if readerName ~= MAIN_READER then return end
     local reader = self:Reader(guildId, StreamKey(readerName, category))
     if reader.restarts > 1 then return end
-    GT.Util.Print("LibHistoire reset its saved %s history for %s. The Toolset restarted its reader and picks up where it stopped (/gt status).",
+    GT.Util.Print("LibHistoire reset its saved %s history for %s. The Toolset restarted its reader and picks up where it stopped (/fgt status).",
         CategoryName(category), GT.Util.GuildName(guildId))
 end
 

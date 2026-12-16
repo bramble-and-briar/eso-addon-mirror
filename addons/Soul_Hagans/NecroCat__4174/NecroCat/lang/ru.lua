@@ -363,6 +363,9 @@ ZO_CreateStringId("SI_NC_LAM_CUR_XP",                "Опыт за день (Da
 ZO_CreateStringId("SI_NC_LAM_CUR_EMBLEMS", "Эмблемы Неустрашимых")
 ZO_CreateStringId("SI_NC_LAM_CUR_RESET",             "Сбросить позицию строки")
 ZO_CreateStringId("SI_NC_LAM_FINANCE_ENABLE", "Включить бухгалтерию золота (учет расходов и доходов)")
+ZO_CreateStringId("SI_NC_LAM_CUR_MODE_ALWAYS",        "Всегда")
+ZO_CreateStringId("SI_NC_LAM_CUR_MODE_ZONE",          "Только в зоне")
+ZO_CreateStringId("SI_NC_LAM_CUR_MODE_OFF",           "Выключено")
 
 -- Бухгалтерия
 ZO_CreateStringId("SI_NC_FINANCE_TITLE", "Бухгалтерия NecroCat")

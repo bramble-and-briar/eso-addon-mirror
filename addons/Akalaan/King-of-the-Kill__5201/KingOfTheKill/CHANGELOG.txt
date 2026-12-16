@@ -1,0 +1,7 @@
+King of the Kill - Version 19.0
+Created by @Akalaan (PC EU)
+
+[MAJOR MILESTONE RELEASE — v19.0]
+- Group Scoreboard Class Icons Fix: Used ESO's native GetClassIcon() API so all 7 classes (including Necromancer) always display their official class icon instead of a "?" icon.
+- Real-Time Battleground Assists Tracking: Added live Battleground scoreboard polling for Assists so assists always update accurately in the Live HUD, Group Scoreboard, and Daily War Report across all BG game modes.
+- Full Cross-Version Group Compatibility (v18.0 through v19.0+), LibMapPing safe wrapper, 45s open-world repeat-target cooldown, Solo & BG milestone chat alerts, and Dual Chat Sharing.

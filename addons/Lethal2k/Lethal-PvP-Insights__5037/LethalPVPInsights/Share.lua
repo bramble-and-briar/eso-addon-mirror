@@ -518,7 +518,7 @@ end
 function Share:KeepSaved()
     local sv = PDI.sv
     sv.sharedKept = sv.sharedKept or {}
-    local shared = (PVPDataInsight_Shared and PVPDataInsight_Shared.players) or {}
+    local shared = (PVPDataInsight_Companion.Shared and PVPDataInsight_Companion.Shared.players) or {}
     local savedWho = {}
     for _, e in pairs(sv.saved or {}) do if type(e) == "table" and e.who then savedWho[e.who] = true end end
     for _, e in pairs(sv.savedBuilds or {}) do if type(e) == "table" and e.who then savedWho[e.who] = true end end
@@ -532,7 +532,7 @@ end
 -- The shared profile of a player: what the last download says, plus what was kept for saved players
 function Share:Shared(who, cls)
     if not who then return nil end
-    local S = PVPDataInsight_Shared or {}
+    local S = PVPDataInsight_Companion.Shared or {}
     local cur = S.players and S.players[who]
     -- one profile per class: players[who] is their newest class, byClass[who][cls] the others
     if cls and cls ~= 0 and cur and cur.cls and cur.cls ~= cls then
@@ -550,7 +550,7 @@ function Share:SharedSaved(...)
     local want = {}
     for _, k in ipairs({ ... }) do want[k] = true end
     local out = {}
-    local list = PVPDataInsight_Shared and PVPDataInsight_Shared.saved
+    local list = PVPDataInsight_Companion.Shared and PVPDataInsight_Companion.Shared.saved
     for _, w in ipairs(type(list) == "table" and list or {}) do
         if type(w) == "table" and want[w.kind] and w.who then out[#out + 1] = w end
     end
@@ -564,7 +564,7 @@ local function verParts(v)
     return t
 end
 function Share:NewerAddon()
-    local s = PVPDataInsight_Shared
+    local s = PVPDataInsight_Companion.Shared
     local latest = type(s) == "table" and s.latestAddon
     if type(latest) ~= "string" or latest == "" then return nil end
     local a, b = verParts(latest), verParts(PDI.version)
@@ -581,14 +581,14 @@ function Share:FormerAccounts(acct)
     local list, seen = {}, {}
     local function add(a) if a and a ~= acct and not seen[a] then seen[a] = true; list[#list + 1] = a end end
     for a in pairs((PDI.sv.formerAccts or {})[acct] or {}) do add(a) end
-    local s = PVPDataInsight_Shared
+    local s = PVPDataInsight_Companion.Shared
     for _, a in ipairs(type(s) == "table" and type(s.renamed) == "table" and s.renamed[acct] or {}) do add(a) end
     table.sort(list)
     return #list > 0 and list or nil
 end
 
 function Share:SharedInfo()
-    local s = PVPDataInsight_Shared
+    local s = PVPDataInsight_Companion.Shared
     if type(s) ~= "table" or not s.generated or s.generated == 0 then return nil end
     local n = 0
     for _ in pairs(s.players or {}) do n = n + 1 end

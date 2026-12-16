@@ -25,10 +25,11 @@ local function ItemPage(spec)
             name    = "Enabled",
             preset  = "YES_NO",
             default = Shared.DEFAULTS[spec.autoKey],
-            tooltip = spec.enabled,
+            tooltip = function() return spec.enabled() .. "\n\n" .. ME:DefaultTip("No") end,
             getFunc = function() return AC.savedVariables[spec.autoKey] end,
             setFunc = function(val)
                 AC.savedVariables[spec.autoKey] = val
+                AC:UpdateListening()
                 if val then spec.onEnable() end
             end,
         },
@@ -37,7 +38,7 @@ local function ItemPage(spec)
     options[#options + 1] = {
         type    = "dropdown",
         name    = "Item",
-        tooltip = spec.itemTip .. "\n\nDon't see yours? Press " .. ME:TipName("Scan Bag") .. " first.",
+        tooltip = spec.itemTip .. "\n\nDon't see yours? Use " .. ME:TipName("Scan Bag") .. " first.\n\n" .. ME:DefaultTip("None"),
         choices = spec.choices(),
         default = 0,
         getFunc = function() return AC.savedVariables[spec.itemKey] or 0 end,
@@ -46,7 +47,7 @@ local function ItemPage(spec)
             if AC.savedVariables[spec.itemKey] == id then return end
             AC.savedVariables[spec.itemKey] = id
             Shared.pending[spec.pendKey] = id
-            Shared.Notify(spec.chatName .. " set to " .. Shared.GetItemNameByID(id) .. ".")
+            Shared.Notify("Now using " .. Shared.GetItemNameByID(id) .. " for " .. spec.chatName .. ".")
             spec.check()
         end,
     }
@@ -54,14 +55,14 @@ local function ItemPage(spec)
         type       = "button",
         name       = "Scan Bag",
         buttonText = "Scan Bag",
-        tooltip    = "Checks your bag for items you can pick.\n\n" .. ME:TipWarn("This reloads your UI."),
+        tooltip    = "Checks your bag for items you can pick in " .. ME:TipName("Item") .. ".\n\n" .. ME:TipWarn("This reloads your UI, a short loading screen."),
         func       = function() AC:ScanBagAndReload() end,
     }
     return {
         type    = "submenu",
         name    = spec.name,
         icon    = Shared.ICON_GENERIC,
-        tooltip = function() return spec.about .. "\n\n" .. AC:LayoutTip() end,
+        tooltip = function() return spec.about() .. "\n\n" .. AC:LayoutTip() end,
         options = options,
     }
 end
@@ -72,19 +73,19 @@ function AC:SubmenuOption()
         {
             type    = "toggle",
             name    = "Character Settings",
-            tooltip = ME.CHARACTER_SETTINGS_TIP,
+            tooltip = ME.CHARACTER_SETTINGS_TIP .. "\n\n" .. ME:DefaultTip("Off"),
             getFunc = function() return AC:UsesCharacterSettings() end,
             setFunc = function(val) AC:SetUseCharacterSettings(val) end,
         },
 
         ItemPage({
             name      = "Food and Drink",
-            about     = "Eats or drinks for you so your food buff never runs out.",
-            enabled   = "Eats or drinks your pick when your food buff has your " .. ME:TipName("Minutes Left") .. " or less.",
+            about     = function() return "Eats or drinks for you so your " .. ME:GameIcon("food") .. "food buff never runs out." end,
+            enabled   = function() return "Eats or drinks your pick when your food buff has your " .. ME:TipName("Minutes Left") .. " or less." end,
             autoKey   = "autoFood",
             itemKey   = "foodID",
             pendKey   = "foodID",
-            choices   = function() return Shared.BuildChoices(Shared.cachedFoodChoices, Shared.cachedFoodVals) end,
+            choices   = function() Shared.EnsureBag() return Shared.BuildChoices(Shared.cachedFoodChoices, Shared.cachedFoodVals) end,
             itemTip   = "The food or drink it uses.",
             chatName  = "Food and Drink",
             check     = function() AC:ForceCheckFood() end,
@@ -111,12 +112,12 @@ function AC:SubmenuOption()
 
         ItemPage({
             name      = "XP Boost",
-            about     = "Uses your XP boost for you whenever you don't have one on.",
-            enabled   = "Uses your pick whenever you don't have an XP boost on.",
+            about     = function() return "Uses your " .. ME:GameIcon("xp") .. "XP boost for you whenever you don't have one on." end,
+            enabled   = function() return "Uses your pick whenever you don't have an XP boost on." end,
             autoKey   = "autoXP",
             itemKey   = "xpItemID",
             pendKey   = "xpItemID",
-            choices   = function() return Shared.BuildChoices(Shared.cachedXPChoices, Shared.cachedXPVals) end,
+            choices   = function() Shared.EnsureBag() return Shared.BuildChoices(Shared.cachedXPChoices, Shared.cachedXPVals) end,
             itemTip   = "The XP boost it uses.",
             chatName  = "XP Boost",
             check     = function() AC:CheckXP() end,
@@ -125,77 +126,17 @@ function AC:SubmenuOption()
 
         ItemPage({
             name      = "AP Boost",
-            about     = "Uses your AP boost for you whenever you don't have one on.",
-            enabled   = "Uses your pick whenever you don't have an AP boost on.",
+            about     = function() return "Uses your " .. ME:GameIcon("ap") .. "AP boost for you whenever you don't have one on." end,
+            enabled   = function() return "Uses your pick whenever you don't have an AP boost on." end,
             autoKey   = "autoAP",
             itemKey   = "apItemID",
             pendKey   = "apItemID",
-            choices   = function() return Shared.BuildChoices(Shared.cachedAPChoices, Shared.cachedAPVals) end,
+            choices   = function() Shared.EnsureBag() return Shared.BuildChoices(Shared.cachedAPChoices, Shared.cachedAPVals) end,
             itemTip   = "The AP boost it uses.",
             chatName  = "AP Boost",
             check     = function() AC:CheckAP() end,
             onEnable  = function() AC:CheckAP() end,
         }),
-
-        {
-            type    = "submenu",
-            name    = "Buff Icons",
-            icon    = Shared.ICON_GENERIC,
-            tooltip = function() return "Shows your food, XP and AP buffs on screen, with timers.\n\n" .. AC:LayoutTip() end,
-            options = {
-                {
-                    type    = "toggle",
-                    name    = "Enabled",
-                    preset  = "YES_NO",
-                    default = Shared.DEFAULTS.hudEnabled,
-                    tooltip = "Shows your food, XP and AP buffs on screen, with timers.",
-                    getFunc = function() return AC.savedVariables.hudEnabled end,
-                    setFunc = function(val)
-                        AC.savedVariables.hudEnabled = val
-                        if not val then AC:EndPreview() end
-                        if Shared.AC_HUD.updateScenes then
-                            Shared.AC_HUD.updateScenes()
-                        elseif Shared.AC_HUD.panel then
-                            Shared.AC_HUD.panel:SetHidden(not val)
-                        end
-                        AC:HUDRefresh()
-                    end,
-                },
-                {
-                    type     = "toggle",
-                    name     = "Preview",
-                    tooltip  = AllinOne:PreviewTip("your buff icons"),
-                    disabled = function() return not AC.savedVariables.hudEnabled end,
-                    getFunc  = function() return AC.previewing == true end,
-                    setFunc  = function(val)
-                        if val then AC:StartPreview() else AC:EndPreview() end
-                    end,
-                },
-                {
-                    type       = "button",
-                    name       = "Move / Scale",
-                    buttonText = "Move / Scale",
-                    tooltip    = AllinOne:MoveTip(),
-                    disabled   = function() return not AC.savedVariables.hudEnabled end,
-                    func       = function() AC:StartMove() end,
-                },
-                {
-                    type    = "dropdown",
-                    name    = "Layout",
-                    tooltip = "How your icons line up:\n" .. ME:Bullets({
-                        "Vertical: stacked in a column",
-                        "Horizontal: side by side in a row",
-                    }),
-                    choices = { "Vertical", "Horizontal" },
-                    default = "Vertical",
-                    getFunc = function() return AC.savedVariables.hudHorizontal and "Horizontal" or "Vertical" end,
-                    setFunc = function(val)
-                        AC.savedVariables.hudHorizontal = (val == "Horizontal")
-                        AC:HUDRefresh()
-                    end,
-                },
-            },
-        },
 
     }
 
@@ -203,7 +144,7 @@ function AC:SubmenuOption()
         type    = "submenu",
         name    = "AutoConsume",
         tooltip = function()
-            return "Uses these for you:\n" .. ME:Bullets({ "Food and drinks", "XP boosts", "AP boosts" })
+            return "Uses these for you so they never run out:\n" .. ME:Bullets({ ME:GameIcon("food") .. "Food and drinks", ME:GameIcon("xp") .. "XP boosts", ME:GameIcon("ap") .. "AP boosts" })
                 .. "\n\n" .. Shared.OLD_ADDON_TIP .. "\n\n" .. AC:LayoutTip()
         end,
         options = options,

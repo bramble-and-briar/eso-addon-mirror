@@ -282,7 +282,28 @@ local INTERJECTIONS = { sorry = true, thanks = true, hi = true, hello = true, he
 local DETERMINERS_AFTER_INTERJECTION = { my = true, our = true, their = true, his = true, your = true, the = true, this = true,
 	these = true, those = true, its = true }
 
-local function Tag(tokens)
+-- A UI word can be the regular plural of a common noun even if the PvP
+-- lexicon contains the exact spelling as a callout. Keep this choice local
+-- to the parse, including when chat is using Cyrodiil priority.
+T.UIPlaces = {farm="農場", mine="鉱山"}
+T.uiNouns = {
+	outfit={pos="n",ja="衣装"}, outfits={pos="n",ja="衣装"},
+	prisoner={pos="n",ja="囚人"}, prisoners={pos="n",ja="囚人たち"},
+	villager={pos="n",ja="村人"}, villagers={pos="n",ja="村人たち"},
+}
+function T.LookupUI(word)
+	if T.userLexicon[word] then return T.userLexicon[word], nil, word end
+	if T.uiNouns[word] then return T.uiNouns[word], nil, word end
+	if T.cyrodiilLexicon[word] then
+		if T.lexicon[word] then return T.lexicon[word], nil, word end
+		local entry,form,base = T.Lookup(word,true)
+		if entry and T.lexicon[base] then return entry,form,base end
+	end
+	return T.Lookup(word)
+end
+
+local function Tag(tokens, domain)
+	local lookup = domain == "ui" and T.LookupUI or T.Lookup
 	local items = {}
 	local i, count = 1, #tokens
 	while i <= count do
@@ -308,7 +329,7 @@ local function Tag(tokens)
 					end
 					if ok then
 						local key = table.concat(words, " ")
-						local entry = T.Exact(key)
+						local entry = domain=="ui" and (T.userLexicon[key] or T.uiNouns[key]) or T.Exact(key)
 						local inflection, base = nil, key
 						if not entry then
 							local _, firstInflection, firstBase = T.Lookup(words[1])
@@ -425,7 +446,7 @@ local function Tag(tokens)
 			if not matched then
 				local item = { kind = "word", w = token.w, orig = token.orig, base = token.w }
 				if not IsGrammarWord(token.w) or HAVE[token.w] or DO[token.w] then
-					local entry, inflection, base = T.Lookup(token.w)
+					local entry, inflection, base = lookup(token.w)
 					item.entry, item.infl, item.base = entry, inflection, base or token.w
 					-- "left" is a noun and leave's past; "saw" a noun and see's past.
 					local irregular = T.irregular[token.w]
@@ -741,8 +762,8 @@ local function MergePluralYou(items)
 	return out
 end
 
-T.Tag = function(tokens)
-	return MergePluralYou(Disambiguate(Tag(ExpandIts(tokens))))
+T.Tag = function(tokens, domain)
+	return MergePluralYou(Disambiguate(Tag(ExpandIts(tokens), domain)))
 end
 
 -- ---------------------------------------------------------------------------------------
@@ -2616,6 +2637,8 @@ end
 -- Structured readers never mutate the tokens or dictionary of another candidate.
 T.IsAnimateEntry = IsAnimate
 function T.ReadNominal(items, first, last)
+	-- Incomplete labels can end on an auxiliary or a verb with no object.
+	if first < 1 or last > #items or first > last then return nil end
 	local copy = {}
 	for i = first, last do
 		local item = {}
@@ -2806,7 +2829,7 @@ end
 --   "the more you practice, the easier it gets"
 --   "not only is it strong, but it is also easy to use"
 --   "whether you like it or not, we need a healer"
-local function TranslateCorrelativePair(seg1, seg2, stats, questionMark, contrast)
+local function TranslateCorrelativePair(seg1, seg2, stats, questionMark, contrast, readSegment)
 	if #seg1 < 3 or #seg2 < 2 then return nil end
 	if SegHasUserWord(seg1) or SegHasUserWord(seg2) then return nil end
 	local function SW(seg, idx)
@@ -2822,8 +2845,8 @@ local function TranslateCorrelativePair(seg1, seg2, stats, questionMark, contras
 	if SW(seg1, 1) == "whether" and #seg1 >= 5 and SW(seg1, #seg1 - 1) == "or" and SW(seg1, #seg1) == "not" then
 		local sub1 = { { kind = "word", w = "whether or not", base = "whether or not", orig = "whether or not", entry = T.Lookup("whether or not") } }
 		for i = 2, #seg1 - 2 do sub1[#sub1 + 1] = seg1[i] end
-		local t1 = TranslateSegment(sub1, stats, false, contrast, false)
-		local t2, q2 = TranslateSegment(seg2, stats, questionMark, contrast, true)
+		local t1 = readSegment(sub1, stats, false, contrast, false)
+		local t2, q2 = readSegment(seg2, stats, questionMark, contrast, true)
 		if t1 and t1 ~= "" and t2 and t2 ~= "" then
 			return t1 .. "、" .. t2, q2
 		end
@@ -2851,7 +2874,7 @@ local function TranslateCorrelativePair(seg1, seg2, stats, questionMark, contras
 		end
 		local sub1 = { BecauseItem() }
 		for _, it in ipairs(body1) do sub1[#sub1 + 1] = it end
-		local t1 = TranslateSegment(sub1, stats, false, contrast, false)
+		local t1 = readSegment(sub1, stats, false, contrast, false)
 		if t1 and t1 ~= "" and t1:sub(-6) == "ので" then
 			local head1 = t1:sub(1, -7) .. "だけでなく"
 			local body2 = seg2
@@ -2859,7 +2882,7 @@ local function TranslateCorrelativePair(seg1, seg2, stats, questionMark, contras
 				body2 = {}
 				for i = 2, #seg2 do body2[#body2 + 1] = seg2[i] end
 			end
-			local t2, q2 = TranslateSegment(body2, stats, questionMark, contrast, true)
+			local t2, q2 = readSegment(body2, stats, questionMark, contrast, true)
 			if t2 and t2 ~= "" then
 				return head1 .. "、" .. t2, q2
 			end
@@ -2901,7 +2924,7 @@ local function TranslateCorrelativePair(seg1, seg2, stats, questionMark, contras
 				sub1[#sub1 + 1] = { kind = "word", w = "less", base = "less", orig = "less", entry = { pos = "adv", ja = "少なく" } }
 			end
 		end
-		local t1 = TranslateSegment(sub1, stats, false, contrast, false)
+		local t1 = readSegment(sub1, stats, false, contrast, false)
 		if t1 and t1 ~= "" and t1:sub(-6) == "ので" then
 			local head1 = t1:sub(1, -7) .. "ほど"
 			local sub2 = {}
@@ -2930,7 +2953,7 @@ local function TranslateCorrelativePair(seg1, seg2, stats, questionMark, contras
 				-- "the fewer adds spawn" -> "fewer adds spawn"
 				for i = 2, #seg2 do sub2[#sub2 + 1] = seg2[i] end
 			end
-			local t2, q2 = TranslateSegment(sub2, stats, questionMark, contrast, true)
+			local t2, q2 = readSegment(sub2, stats, questionMark, contrast, true)
 			if t2 and t2 ~= "" then
 				return head1 .. "、" .. t2, q2
 			end
@@ -2940,16 +2963,58 @@ local function TranslateCorrelativePair(seg1, seg2, stats, questionMark, contras
 	return nil
 end
 
+-- Resolve only after dictionary phrase matching. Consecutive unknown names make
+-- one noun: splitting "Abnur Tharn" across a predicate loses the name in questions.
+local function ResolveUITerms(items, readTerm)
+	local result = {}
+	for _, item in ipairs(items) do
+		local reading
+		if item.kind == "word" and not item.entry and not IsGrammarWord(item.w) and not CONJUNCTIONS[item.w] then
+			reading = readTerm(item.orig or item.w)
+		end
+		local previous = result[#result]
+		if reading and previous and previous.reading then
+			previous.entry.ja = previous.entry.ja .. "・" .. reading
+			previous.orig = (previous.orig or previous.w) .. " " .. (item.orig or item.w)
+		else
+			if reading then
+				item.entry = { pos = "n", ja = reading }
+				item.reading = true
+			end
+			result[#result + 1] = item
+		end
+	end
+	return result
+end
+
 -- Translate a whole chat line. Returns the Japanese text and { known, unknown }.
-function T.Translate(text)
+function T.Translate(text, domain, unknownReading)
+	-- UI labels use the grammar without interpreting short replies against recent chat.
+	local readSegment = domain == "ui" and TranslateSegmentCore or TranslateSegment
 	T.ReclaimTemporaryMemory()
 	local stats = { known = 0, unknown = 0 }
 	if type(text) ~= "string" then return "", stats end
 	-- Chat input and analysis are bounded; never truncate names or link markup.
 	if #text > 4096 then return text, {known = 0, unknown = 1, limited = "bytes"} end
-	local tokens = T.Tokenize(text)
+	local tokens = T.Tokenize(text, domain)
 	if #tokens > 256 then return text, {known = 0, unknown = 1, limited = "tokens"} end
-	local items = T.Tag(tokens)
+	local items = T.Tag(tokens, domain)
+
+	if domain == "ui" and unknownReading then items = ResolveUITerms(items, unknownReading) end
+	if (not domain or domain == "linked") and T.ChatEngine and T.ChatEngine.ReadGroupLine then
+		local group, counts = T.ChatEngine.ReadGroupLine(text, items)
+		if group then
+			if counts then return group, counts end
+			for _, item in ipairs(items) do
+				if item.kind == "word" then stats.known = stats.known + 1 end
+			end
+			return group, stats
+		end
+	end
+
+	-- Only fully parsed ads can opt a message containing localized links into
+	-- translation. Keep the normal mixed-language guard for everything else.
+	if domain == "linked" then return "", stats end
 
 	-- Mark the first word of every sentence: capitalisation there says nothing about names.
 	local atStart = true
@@ -2985,7 +3050,7 @@ function T.Translate(text)
 			local contrast = #segments > 1 and HasContrast(leads, hasBut)
 			local ja
 			if #segments == 2 then
-				local pairJa, pairQ = TranslateCorrelativePair(segments[1], segments[2], stats, mark == "?", contrast)
+				local pairJa, pairQ = TranslateCorrelativePair(segments[1], segments[2], stats, mark == "?", contrast, readSegment)
 				if pairJa and pairJa ~= "" then
 					ja = pairJa
 					question = pairQ == true
@@ -2993,7 +3058,7 @@ function T.Translate(text)
 			end
 			if not ja then
 				for index, run in ipairs(segments) do
-					local segJa, isQuestion = TranslateSegment(run, stats, mark == "?", contrast, index == #segments)
+					local segJa, isQuestion = readSegment(run, stats, mark == "?", contrast, index == #segments)
 					-- 1.9.2: "ep pushing chal rn": a report of what is going on is 今, not 今すぐ (that is for requests)
 					if segJa:find("今すぐ", 1, true) then
 						local pieces = {}

@@ -18,7 +18,7 @@
     "TAT"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5191/",
-  "fingerprint": "ac39184cccfae9b9c37f65176d9808acf77c0c4d116bcef9ada843c5eedc0859",
+  "fingerprint": "b2d04a615f9241ef6b0646d9c32db2b0ca4889609f22b9b268711bc0c360f5cb",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19216.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5191",
   "source_url": "https://www.esoui.com/downloads/info5191-TAT-TinyAchievementTracker.html",
   "stats": {
-    "downloads": 6,
-    "favorites": 0,
-    "monthly_downloads": 3
+    "downloads": 58,
+    "favorites": 1,
+    "monthly_downloads": 53
   },
   "title": "TAT - Tiny Achievement Tracker",
-  "updated_at": 1796767844000,
-  "version": "0.1.10"
+  "updated_at": 1797187583000,
+  "version": "0.1.15"
 }

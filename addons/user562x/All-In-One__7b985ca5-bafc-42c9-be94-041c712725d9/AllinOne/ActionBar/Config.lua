@@ -220,7 +220,3 @@ Shared.glowRainbow  = false
 Shared.activeBar = HOTBAR_CATEGORY_PRIMARY
 Shared.backBar   = HOTBAR_CATEGORY_BACKUP
 
-Shared.tenthTexts   = {}
-Shared.numberTexts  = {}
-Shared.minuteTexts  = {}
-Shared.percentTexts = {}

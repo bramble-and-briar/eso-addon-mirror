@@ -1,4 +1,4 @@
-Lucent Lightning Timer 0.4.0
+Lucent Lightning Timer 0.4.2
 Autor: FiNk3--F13--
 
 EINSTELLUNGEN UEBER LIBHARVENSADDONSETTINGS
@@ -28,11 +28,18 @@ Leuchtende Zitadelle (Gebiet 1478), Fluctuating Current (Effekt 214597).
 Transparenter Ring aus ESOs eigener Kreisgrafik mit grosser Zahl exakt in der Mitte.
 Die gesamte Anzeige steht hoeher ueber dem Kopf. Bei groesserer Einstellung wird
 die Position mit angehoben, damit der Ring nicht in den Kopf hineinragt.
-Die Zahl zeigt die Tragezeit: 0, 1, 2 ... Ab 12 Sekunden blinkt sie rot/weiss,
-und der Kreis pulsiert rot. Die Anzeige zaehlt bei weiter aktivem Effekt auch
-ueber 15 Sekunden hinaus; sie ist keine garantierte Restlebenszeit.
-Beim gemeldeten Abnehmen wird die Anzeige des alten Traegers sofort entfernt.
-Der neue Traeger bekommt eine eigene Tragezeit ab seinem Effektbeginn.
+Nur beim Endboss Xoryn zeigt die Zahl die verbleibende Gesamtzeit des Blitz-Debuffs.
+Die Endzeit stammt aus den ESO-Effektdaten; es werden keine festen 60 Sekunden geraten.
+Gewinn und Verlust werden direkt ueber Effekt-Ereignisse erkannt; der Buffabgleich
+ist eine zusaetzliche Absicherung. Ganze Restsekunden werden ohne Aufrunden angezeigt:
+14,8 Sekunden ergeben 14 statt 15. Unter einer Sekunde steht bis zum Ablauf 0.
+Bei einer Uebergabe bleibt die gemeldete Restzeit erhalten, zum Beispiel:
+Erster Traeger 60 bis 46, naechster Traeger ab 46 weiter abwaerts.
+Die persoenliche Warnung startet weiterhin nach 12 Sekunden eigener Tragezeit:
+Zahl blinkt rot/weiss und der Kreis pulsiert rot. Bei der Uebergabe verschwindet
+seine Anzeige sofort; die persoenliche Warnzeit beginnt beim neuen Traeger neu.
+Doppelte Gewinn-/Update-Meldungen starten die Warnzeit nicht neu.
+Die Vorschau zeigt einen 15-Sekunden-Countdown. Lusterbeam bleibt unveraendert.
 Ein 250-ms-Buffabgleich bereinigt verpasste Verlustmeldungen nach einer kurzen
 Schonzeit von 0,5 Sekunden. Veraltete Buffdaten nach einer gemeldeten Abnahme
 duerfen die alte Anzeige nicht neu erzeugen. Doppelte Meldungen starten nicht neu.
@@ -63,7 +70,7 @@ Im vorhandenen LibHarvens-Menue:
 - Zwillingsbosse: Lusterbeam anzeigen (eigener gespeicherter Schalter).
 - Lusterbeam-Vorschau starten (15 Sekunden, in der Zitadelle).
 Die gemeinsame Groesseneinstellung gilt auch fuer diese Ringe.
-Xoryns Blitz zeigt unveraendert die Tragezeit ab 0; Lusterbeam zeigt die Restzeit.
+Xoryns Blitz zeigt die Gesamt-Restzeit; Lusterbeam zeigt seine eigene Restzeit.
 Keine neue eigene HUD-/Menue-Seite und kein Eintrag im Haupt-Einstellungsmenue.
 
 Auf PS5 noch nicht im Spiel getestet. Vor Freigabe auf beiden Seiten des
@@ -87,7 +94,7 @@ Nach Installation des Updates UI neu laden, damit der alte eigene Menue-Eintrag
 nicht mehr in der laufenden Sitzung angezeigt wird.
 
 PRUEFSTATUS
-110 automatisierte Pruefungen bestanden: Timer, eigenstaendiger Kopf-Renderer und
+117 automatisierte Pruefungen bestanden: Timer, eigenstaendiger Kopf-Renderer und
 simulierte ESO-/LibHarvens-API. Geprueft werden unter anderem Uebergaben,
 veraltete Meldungen, Porten, Speichern, Groessenregler, Ein/Aus, Vorschau,
 Standardwerte sowie das Fehlen eigener Menue-Szenen und Hauptmenue-Kategorien.

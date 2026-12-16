@@ -1,15 +1,23 @@
 -- RunsMerge: the merge of a Runs store (data/Runs.lua): its recent part folded into its base, in steps.
 --
---   RunsMerge.Begin(R [, sweep])  begins folding the recent part into the base; a sweep writes every block anew
+--   RunsMerge.Begin(R [, sweep [, owner]])  begins folding the recent part into the base; a sweep writes every
+--                               block anew; `owner`: who began it, for Drop
 --   RunsMerge.Step(R [, deadlineMs]) -> finished
 --                               one block's work, or work until Clock.Ms() reaches the deadline
 --   RunsMerge.Whole(R [, sweep])  a whole merge at once
+--   RunsMerge.Drop(R, owner) -> dropped   lets a merge under way go where `owner` began it: the saved tree is as it
+--                               was before it began. A merge another began is left to it
+--   RunsMerge.Cost(R) -> bytes    the most a merge of R makes: every text of the store written anew (a sweep writes
+--                               every block), each byte made twice: cut from its old text (Span, CloseRaw), then
+--                               joined into its new block (CloseBlock)
 --
 -- A merge builds the new base aside: a block no changed key falls in is shared with the old base as it is, the
 -- others are written anew, each once. At its end the store's saved table is replaced in one assignment by one
 -- that holds the new base and the recent blocks written since the merge began. Until then the saved tree holds
 -- the old base and all of `recent`, so it is whole at every step, and a merge cut short is simply not done.
 -- R.keep and R.swapped, set by the store's owner, are read here (data/Runs.lua says what each does).
+-- Everything a merge makes aside hangs from R.merge alone (its keys, its pieces, its new blocks), so the swap or a
+-- drop lets all of it go at once: nothing of it is kept on R from one merge to the next.
 local GM = GuildMarket
 local Digits = GM.Digits
 local Clock = GM.Clock
@@ -22,6 +30,7 @@ local Get1, Get3, Put = Digits.Get1, Digits.Get3, Digits.Put
 local KEY, HEAD, RUN_MOST = Runs.KEY, Runs.HEAD, Runs.RUN_MOST
 local LoadRecent, TakeBase, TakeRecent, Strike = Runs.LoadRecent, Runs.TakeBase, Runs.TakeRecent, Runs.Strike
 local TAIL_KEYS = 32                -- keys past the base's last that one step of a merge writes
+local COPIES = 2                    -- each byte a merge writes is made twice: cut, then joined (RunsMerge.Cost)
 
 -- The merge's writer. M.pieces holds the texts of the block under way and M.bytes their length; M.hp is the
 -- place among them of the header still open (its count is known when it closes), M.hkey and M.hcount its key
@@ -236,20 +245,15 @@ local function Finish(R, M)
   end
 end
 
-function RunsMerge.Begin(R, sweep)
+function RunsMerge.Begin(R, sweep, owner)
   if R.merge then
     return
   end
   Runs.Flush(R)
-  local keys, nk = R.keys, 0
+  local keys, nk = {}, 0
   for key in pairs(R.head) do
     nk = nk + 1
     keys[nk] = key
-  end
-  local stale = nk + 1
-  while keys[stale] do
-    keys[stale] = nil
-    stale = stale + 1
   end
   if nk == 0 and not (sweep and R.nb > 0) then
     return
@@ -260,10 +264,10 @@ function RunsMerge.Begin(R, sweep)
     keys = keys, nk = nk, ki = 1,                 -- the keys with recent entries, in rising order; the next one
     bi = 1, bp = 1,                               -- the old block the merge has reached, and the place in it
     limit = R.rc * R.cap, upto = R.rc,            -- the recent entries and blocks this merge takes
-    sweep = sweep and true or false,
+    sweep = sweep and true or false, owner = owner,
     blocks = {}, firsts = {}, count = 0,          -- the new base
     -- shed: the keys whose runs it wrote without a record that keep refused
-    shed = {}, pieces = R.pieces, np = 0, bytes = 0,
+    shed = {}, pieces = {}, np = 0, bytes = 0,
   }
 end
 
@@ -286,6 +290,25 @@ function RunsMerge.Step(R, deadlineMs)
     end
   until not deadlineMs or Clock.Ms() >= deadlineMs
   return false
+end
+
+function RunsMerge.Drop(R, owner)
+  if not R.merge or R.merge.owner ~= owner then
+    return false
+  end
+  R.merge, R.sealed, R.cn, R.ckey = nil, 0, 0, nil
+  return true
+end
+
+function RunsMerge.Cost(R)
+  local base, recent, bytes = R.s.base, R.s.recent, 0
+  for b = 1, R.nb do
+    bytes = bytes + #base[b]
+  end
+  for b = 1, R.rc do
+    bytes = bytes + #recent[b]
+  end
+  return bytes * COPIES
 end
 
 function RunsMerge.Whole(R, sweep)

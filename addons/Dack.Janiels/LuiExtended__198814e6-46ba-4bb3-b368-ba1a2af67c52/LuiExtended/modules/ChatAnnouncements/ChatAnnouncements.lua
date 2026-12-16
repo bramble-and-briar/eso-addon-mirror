@@ -8,6 +8,43 @@ local LUIE = LUIE
 
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
+local GetActiveCollectibleByType = GetActiveCollectibleByType
+local GetBagSize = GetBagSize
+local GetItemId = GetItemId
+local GetItemInfo = GetItemInfo
+local GetItemLink = GetItemLink
+local GetItemType = GetItemType
+local GetString = GetString
+local pairs = pairs
+local unpack = unpack
+local ZO_ColorDef = ZO_ColorDef
+local ZO_CommaDelimitDecimalNumber = ZO_CommaDelimitDecimalNumber
+local ZO_Currency_GetPlatformCurrencyIcon = ZO_Currency_GetPlatformCurrencyIcon
+local ZO_PreHook = ZO_PreHook
+local zo_strformat = zo_strformat
+local zo_strgsub = zo_strgsub
+local ACTIVITY_FINDER_STATUS_QUEUED = ACTIVITY_FINDER_STATUS_QUEUED
+local BAG_BACKPACK = BAG_BACKPACK
+local BAG_BANK = BAG_BANK
+local BAG_FURNITURE_VAULT = BAG_FURNITURE_VAULT
+local BAG_SUBSCRIBER_BANK = BAG_SUBSCRIBER_BANK
+local BAG_VIRTUAL = BAG_VIRTUAL
+local BAG_WORN = BAG_WORN
+local CENTER_SCREEN_ANNOUNCE_TYPE_COUNTDOWN = CENTER_SCREEN_ANNOUNCE_TYPE_COUNTDOWN
+local COLLECTIBLE_CATEGORY_TYPE_ABILITY_FX_OVERRIDE = COLLECTIBLE_CATEGORY_TYPE_ABILITY_FX_OVERRIDE
+local COLLECTIBLE_CATEGORY_TYPE_PLAYER_FX_OVERRIDE = COLLECTIBLE_CATEGORY_TYPE_PLAYER_FX_OVERRIDE
+local CURRENCY_CHANGE_REASON_KILL = CURRENCY_CHANGE_REASON_KILL
+local CURRENCY_CHANGE_REASON_LOOT = CURRENCY_CHANGE_REASON_LOOT
+local CURRENCY_CHANGE_REASON_PVP_KILL_TRANSFER = CURRENCY_CHANGE_REASON_PVP_KILL_TRANSFER
+local CURT_CROWN_GEMS = CURT_CROWN_GEMS
+local CURT_MONEY = CURT_MONEY
+local EVENT_INVENTORY_SINGLE_SLOT_UPDATE = EVENT_INVENTORY_SINGLE_SLOT_UPDATE
+local GAMEPLAY_ACTOR_CATEGORY_PLAYER = GAMEPLAY_ACTOR_CATEGORY_PLAYER
+local INVENTORY_UPDATE_REASON_DEFAULT = INVENTORY_UPDATE_REASON_DEFAULT
+local UI_ALERT_CATEGORY_ALERT = UI_ALERT_CATEGORY_ALERT
+local ZO_GAME_REPRESENTATIVE_TEXT = ZO_GAME_REPRESENTATIVE_TEXT
+local ZO_SELECTED_TEXT = ZO_SELECTED_TEXT
+local SOUNDS = SOUNDS
 
 local campaignBrowserQueuedFormat = GetString(SI_CAMPAIGN_BROWSER_QUEUED)
 local campaignBrowserReadyFormat = GetString(SI_CAMPAIGN_BROWSER_READY)
@@ -184,14 +221,14 @@ S.g_enchant_prefix_pos = {}
 S.g_enchant_prefix_neg = {}
 S.g_smithing_prefix_pos = {}
 S.g_smithing_prefix_neg = {}
-S.g_itemCounterGain = 0        -- Counter value for items created via crafting
-S.g_itemCounterGainTracker = 0 -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
-S.g_itemStringGain = ""        -- Counter value for items created via crafting
-S.g_itemCounterLoss = 0        -- Counter value for items removed via crafting
-S.g_itemCounterLossTracker = 0 -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
-S.g_itemStringLoss = ""        -- Combined string variable for items removed via crafting
-S.g_oldItem = {}               -- Saved old item for crafting upgrades
-S.g_improvementAttempt = nil   -- Slotted item captured when an improvement craft starts
+S.g_itemCounterGain = 0          -- Counter value for items created via crafting
+S.g_itemCounterGainTracker = 0   -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
+S.g_itemStringGain = ""          -- Counter value for items created via crafting
+S.g_itemCounterLoss = 0          -- Counter value for items removed via crafting
+S.g_itemCounterLossTracker = 0   -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
+S.g_itemStringLoss = ""          -- Combined string variable for items removed via crafting
+S.g_oldItem = {}                 -- Saved old item for crafting upgrades
+S.g_improvementAttempt = nil     -- Slotted item captured when an improvement craft starts
 S.g_improvementSucceeded = false -- Set when that slotted item's functional quality increases
 
 -- Mail
@@ -537,7 +574,7 @@ function ChatAnnouncements.Initialize(enabled)
     -- Load settings
     local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
     if isCharacterSpecific then
-        ChatAnnouncements.SV = ZO_SavedVars:New(LUIE.ModuleSavedVarNames.ChatAnnouncements, LUIE.SVVer, nil, ChatAnnouncements.Defaults, LUIE.SavedVarsProfile)
+        ChatAnnouncements.SV = LUIE.CreateCharacterSavedVars(LUIE.ModuleSavedVarNames.ChatAnnouncements, ChatAnnouncements.Defaults)
     else
         ChatAnnouncements.SV = ZO_SavedVars:NewAccountWide(LUIE.ModuleSavedVarNames.ChatAnnouncements, LUIE.SVVer, nil, ChatAnnouncements.Defaults, LUIE.SavedVarsProfile)
     end
@@ -668,6 +705,7 @@ function ChatAnnouncements.RegisterColorEvents()
     ColorizeColors.CurrencyTomePointCachesColorize = ZO_ColorDef:New(unpack(SV.Currency.CurrencyTomePointCachesColor))
     ColorizeColors.CurrencyTomeTokensColorize = ZO_ColorDef:New(unpack(SV.Currency.CurrencyTomeTokensColor))
     ColorizeColors.CurrencyTomeChallengeRerollsColorize = ZO_ColorDef:New(unpack(SV.Currency.CurrencyTomeChallengeRerollsColor))
+    ColorizeColors.CurrencyImperialFragmentsColorize = ZO_ColorDef:New(unpack(SV.Currency.CurrencyImperialFragmentsColor))
     ColorizeColors.DisguiseAlertColorize = ZO_ColorDef:New(unpack(SV.Notify.DisguiseAlertColor))
     ColorizeColors.AchievementColorize1 = ZO_ColorDef:New(unpack(SV.Achievement.AchievementColor1))
     ColorizeColors.AchievementColorize2 = ZO_ColorDef:New(unpack(SV.Achievement.AchievementColor2))
@@ -750,8 +788,15 @@ end
 
 function ChatAnnouncements.RegisterAbilityProgressionXpEvents()
     eventManager:UnregisterForEvent(moduleName, EVENT_ABILITY_PROGRESSION_XP_UPDATE)
+    eventManager:UnregisterForEvent(moduleName .. "AbilityXpSkills", EVENT_SKILLS_FULL_UPDATE)
     if ChatAnnouncements.SV.Skills.SkillAbilityXpCA or ChatAnnouncements.SV.Skills.SkillAbilityXpAlert then
         eventManager:RegisterForEvent(moduleName, EVENT_ABILITY_PROGRESSION_XP_UPDATE, ChatAnnouncements.OnAbilityProgressionXpUpdate)
+        eventManager:RegisterForEvent(moduleName .. "AbilityXpSkills", EVENT_SKILLS_FULL_UPDATE, function ()
+            ChatAnnouncements.MarkAbilityProgressionXpCacheDirty()
+            ChatAnnouncements.RefreshAbilityProgressionXpCache()
+        end)
+        ChatAnnouncements.RefreshAbilityProgressionXpCache()
+    else
         ChatAnnouncements.RefreshAbilityProgressionXpCache()
     end
 end
@@ -970,12 +1015,10 @@ function ChatAnnouncements.RegisterLootHistoryHooks()
     if ChatAnnouncements._lootHistoryHooksInstalled then
         return
     end
-    if ZO_LootHistory_Shared and ZO_LootHistory_Shared.AddAdventureZoneFactionReputation then
-        ZO_PostHook(ZO_LootHistory_Shared, "AddAdventureZoneFactionReputation", function (_, reputationAdded)
-            ChatAnnouncements.QueueAdventureZoneFactionReputationGain(reputationAdded)
-        end)
-        ChatAnnouncements._lootHistoryHooksInstalled = true
-    end
+    ZO_PostHook(ZO_LootHistory_Shared, "AddAdventureZoneFactionReputation", function (_, reputationAdded)
+        ChatAnnouncements.QueueAdventureZoneFactionReputationGain(reputationAdded)
+    end)
+    ChatAnnouncements._lootHistoryHooksInstalled = true
 end
 
 function ChatAnnouncements.RegisterDisguiseEvents()
@@ -983,7 +1026,7 @@ function ChatAnnouncements.RegisterDisguiseEvents()
     if ChatAnnouncements.SV.Notify.DisguiseCA or ChatAnnouncements.SV.Notify.DisguiseCSA or ChatAnnouncements.SV.Notify.DisguiseAlert or ChatAnnouncements.SV.Notify.DisguiseWarnCA or ChatAnnouncements.SV.Notify.DisguiseWarnCSA or ChatAnnouncements.SV.Notify.DisguiseWarnAlert then
         eventManager:RegisterForEvent(moduleName .. "Player", EVENT_DISGUISE_STATE_CHANGED, ChatAnnouncements.DisguiseState)
         eventManager:AddFilterForEvent(moduleName .. "Player", EVENT_DISGUISE_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-        S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) or 0 -- Get the currently equipped disguise itemId if any
+        S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) -- Get the currently equipped disguise itemId if any
         if S.g_activatedFirstLoad then
             S.g_disguiseState = 0
             S.g_activatedFirstLoad = false
@@ -1698,20 +1741,21 @@ function ChatAnnouncements.OnCurrencyUpdate(eventId, currency, currencyLocation,
     -- Descriptor table for currencies without throttle/filter (icon path uses |t16:16:...|t when CurrencyIcon is true)
     local SIMPLE_CURRENCY =
     {
-        [CURT_WRIT_VOUCHERS]          = { "CurrencyWVChange", "CurrencyWVColorize", ZO_Currency_GetPlatformCurrencyLootIcon(CURT_WRIT_VOUCHERS), "CurrencyWVName", "CurrencyWVShowTotal", "CurrencyMessageTotalWV" },
-        [CURT_STYLE_STONES]           = { "CurrencyOutfitTokenChange", "CurrencyOutfitTokenColorize", ZO_Currency_GetPlatformCurrencyLootIcon(CURT_STYLE_STONES), "CurrencyOutfitTokenName", "CurrencyOutfitTokenShowTotal", "CurrencyMessageTotalOutfitToken" },
-        [CURT_TRANSMUTE_CRYSTALS]     = { "CurrencyTransmuteChange", "CurrencyTransmuteColorize", ZO_Currency_GetPlatformCurrencyLootIcon(CURT_TRANSMUTE_CRYSTALS), "CurrencyTransmuteName", "CurrencyTransmuteShowTotal", "CurrencyMessageTotalTransmute" },
-        [CURT_UNDAUNTED_KEYS]         = { "CurrencyUndauntedChange", "CurrencyUndauntedColorize", ZO_Currency_GetPlatformCurrencyLootIcon(CURT_UNDAUNTED_KEYS), "CurrencyUndauntedName", "CurrencyUndauntedShowTotal", "CurrencyMessageTotalUndaunted" },
-        [CURT_UNDAUNTED_CRESTS]       = { "CurrencyUndauntedCrestsChange", "CurrencyUndauntedCrestsColorize", ZO_Currency_GetPlatformCurrencyLootIcon(CURT_UNDAUNTED_CRESTS), "CurrencyUndauntedCrestsName", "CurrencyUndauntedCrestsShowTotal", "CurrencyMessageTotalUndauntedCrests" },
+        [CURT_WRIT_VOUCHERS]          = { "CurrencyWVChange", "CurrencyWVColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_WRIT_VOUCHERS), "CurrencyWVName", "CurrencyWVShowTotal", "CurrencyMessageTotalWV" },
+        [CURT_STYLE_STONES]           = { "CurrencyOutfitTokenChange", "CurrencyOutfitTokenColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_STYLE_STONES), "CurrencyOutfitTokenName", "CurrencyOutfitTokenShowTotal", "CurrencyMessageTotalOutfitToken" },
+        [CURT_TRANSMUTE_CRYSTALS]     = { "CurrencyTransmuteChange", "CurrencyTransmuteColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_TRANSMUTE_CRYSTALS), "CurrencyTransmuteName", "CurrencyTransmuteShowTotal", "CurrencyMessageTotalTransmute" },
+        [CURT_UNDAUNTED_KEYS]         = { "CurrencyUndauntedChange", "CurrencyUndauntedColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_UNDAUNTED_KEYS), "CurrencyUndauntedName", "CurrencyUndauntedShowTotal", "CurrencyMessageTotalUndaunted" },
+        [CURT_UNDAUNTED_CRESTS]       = { "CurrencyUndauntedCrestsChange", "CurrencyUndauntedCrestsColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_UNDAUNTED_CRESTS), "CurrencyUndauntedCrestsName", "CurrencyUndauntedCrestsShowTotal", "CurrencyMessageTotalUndauntedCrests" },
         [CURT_CROWNS]                 = { "CurrencyCrownsChange", "CurrencyCrownsColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_CROWNS), "CurrencyCrownsName", "CurrencyCrownsShowTotal", "CurrencyMessageTotalCrowns" },
         [CURT_CROWN_GEMS]             = { "CurrencyCrownGemsChange", "CurrencyCrownGemsColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_CROWN_GEMS), "CurrencyCrownGemsName", "CurrencyCrownGemsShowTotal", "CurrencyMessageTotalCrownGems" },
-        [CURT_ARCHIVAL_FORTUNES]      = { "CurrencyEndlessChange", "CurrencyEndlessColorize", ZO_Currency_GetPlatformCurrencyLootIcon(CURT_ARCHIVAL_FORTUNES), "CurrencyEndlessName", "CurrencyEndlessShowTotal", "CurrencyMessageTotalEndless" },
-        [CURT_SEALS]                  = { "CurrencySealsChange", "CurrencySealsColorize", ZO_Currency_GetPlatformCurrencyLootIcon(CURT_SEALS), "CurrencySealsName", "CurrencySealsShowTotal", "CurrencyMessageTotalSeals" },
-        [CURT_TRADE_BARS]             = { "CurrencyTradeBarsChange", "CurrencyTradeBarsColorize", ZO_Currency_GetPlatformCurrencyLootIcon(CURT_TRADE_BARS), "CurrencyTradeBarsName", "CurrencyTradeBarsShowTotal", "CurrencyMessageTotalTradeBars" },
-        [CURT_TOME_POINTS]            = { "CurrencyTomePointsChange", "CurrencyTomePointsColorize", ZO_Currency_GetPlatformCurrencyLootIcon(CURT_TOME_POINTS), "CurrencyTomePointsName", "CurrencyTomePointsShowTotal", "CurrencyMessageTotalTomePoints" },
-        [CURT_TOME_POINT_CACHES]      = { "CurrencyTomePointCachesChange", "CurrencyTomePointCachesColorize", ZO_Currency_GetPlatformCurrencyLootIcon(CURT_TOME_POINT_CACHES), "CurrencyTomePointCachesName", "CurrencyTomePointCachesShowTotal", "CurrencyMessageTotalTomePointCaches" },
-        [CURT_TOME_TOKENS]            = { "CurrencyTomeTokensChange", "CurrencyTomeTokensColorize", ZO_Currency_GetPlatformCurrencyLootIcon(CURT_TOME_TOKENS), "CurrencyTomeTokensName", "CurrencyTomeTokensShowTotal", "CurrencyMessageTotalTomeTokens" },
-        [CURT_TOME_CHALLENGE_REROLLS] = { "CurrencyTomeChallengeRerollsChange", "CurrencyTomeChallengeRerollsColorize", ZO_Currency_GetPlatformCurrencyLootIcon(CURT_TOME_CHALLENGE_REROLLS), "CurrencyTomeChallengeRerollsName", "CurrencyTomeChallengeRerollsShowTotal", "CurrencyMessageTotalTomeChallengeRerolls" },
+        [CURT_ARCHIVAL_FORTUNES]      = { "CurrencyEndlessChange", "CurrencyEndlessColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_ARCHIVAL_FORTUNES), "CurrencyEndlessName", "CurrencyEndlessShowTotal", "CurrencyMessageTotalEndless" },
+        [CURT_SEALS]                  = { "CurrencySealsChange", "CurrencySealsColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_SEALS), "CurrencySealsName", "CurrencySealsShowTotal", "CurrencyMessageTotalSeals" },
+        [CURT_TRADE_BARS]             = { "CurrencyTradeBarsChange", "CurrencyTradeBarsColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_TRADE_BARS), "CurrencyTradeBarsName", "CurrencyTradeBarsShowTotal", "CurrencyMessageTotalTradeBars" },
+        [CURT_TOME_POINTS]            = { "CurrencyTomePointsChange", "CurrencyTomePointsColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_TOME_POINTS), "CurrencyTomePointsName", "CurrencyTomePointsShowTotal", "CurrencyMessageTotalTomePoints" },
+        [CURT_TOME_POINT_CACHES]      = { "CurrencyTomePointCachesChange", "CurrencyTomePointCachesColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_TOME_POINT_CACHES), "CurrencyTomePointCachesName", "CurrencyTomePointCachesShowTotal", "CurrencyMessageTotalTomePointCaches" },
+        [CURT_TOME_TOKENS]            = { "CurrencyTomeTokensChange", "CurrencyTomeTokensColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_TOME_TOKENS), "CurrencyTomeTokensName", "CurrencyTomeTokensShowTotal", "CurrencyMessageTotalTomeTokens" },
+        [CURT_TOME_CHALLENGE_REROLLS] = { "CurrencyTomeChallengeRerollsChange", "CurrencyTomeChallengeRerollsColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_TOME_CHALLENGE_REROLLS), "CurrencyTomeChallengeRerollsName", "CurrencyTomeChallengeRerollsShowTotal", "CurrencyMessageTotalTomeChallengeRerolls" },
+        [CURT_IMPERIAL_FRAGMENTS]     = { "CurrencyImperialFragmentsChange", "CurrencyImperialFragmentsColorize", ZO_Currency_GetPlatformCurrencyIcon(CURT_IMPERIAL_FRAGMENTS), "CurrencyImperialFragmentsName", "CurrencyImperialFragmentsShowTotal", "CurrencyMessageTotalImperialFragments" },
     }
 
     local function GetCurrencyDisplayInfo(currencyType, amountDelta, changeReason)
@@ -1735,7 +1779,7 @@ function ChatAnnouncements.OnCurrencyUpdate(eventId, currency, currencyLocation,
             return
             {
                 currencyTypeColor = ColorizeColors.CurrencyGoldColorize:ToHex(),
-                currencyIcon = currencySettings.CurrencyIcon and "|t16:16:/esoui/art/currency/currency_gold.dds|t" or "",
+                currencyIcon = currencySettings.CurrencyIcon and ("|t16:16:" .. ZO_Currency_GetPlatformCurrencyIcon(CURT_MONEY) .. "|t") or "",
                 currencyName = zo_strformat(ChatAnnouncements.GetCurrencyDisplayNameFormat("CurrencyGoldName"), amountDelta),
                 currencyTotal = currencySettings.CurrencyGoldShowTotal,
                 messageTotal = ChatAnnouncements.GetCurrencyMessageFormat("CurrencyMessageTotalGold"),
@@ -1757,7 +1801,7 @@ function ChatAnnouncements.OnCurrencyUpdate(eventId, currency, currencyLocation,
             return
             {
                 currencyTypeColor = ColorizeColors.CurrencyAPColorize:ToHex(),
-                currencyIcon = currencySettings.CurrencyIcon and "|t16:16:/esoui/art/currency/alliancepoints.dds|t" or "",
+                currencyIcon = currencySettings.CurrencyIcon and ("|t16:16:" .. ZO_Currency_GetPlatformCurrencyIcon(CURT_ALLIANCE_POINTS) .. "|t") or "",
                 currencyName = zo_strformat(ChatAnnouncements.GetCurrencyDisplayNameFormat("CurrencyAPName"), amountDelta),
                 currencyTotal = currencySettings.CurrencyAPShowTotal,
                 messageTotal = ChatAnnouncements.GetCurrencyMessageFormat("CurrencyMessageTotalAP"),
@@ -1779,7 +1823,7 @@ function ChatAnnouncements.OnCurrencyUpdate(eventId, currency, currencyLocation,
             return
             {
                 currencyTypeColor = ColorizeColors.CurrencyTVColorize:ToHex(),
-                currencyIcon = currencySettings.CurrencyIcon and "|t16:16:/esoui/art/currency/currency_telvar.dds|t" or "",
+                currencyIcon = currencySettings.CurrencyIcon and ("|t16:16:" .. ZO_Currency_GetPlatformCurrencyIcon(CURT_TELVAR_STONES) .. "|t") or "",
                 currencyName = zo_strformat(ChatAnnouncements.GetCurrencyDisplayNameFormat("CurrencyTVName"), amountDelta),
                 currencyTotal = currencySettings.CurrencyTVShowTotal,
                 messageTotal = ChatAnnouncements.GetCurrencyMessageFormat("CurrencyMessageTotalTV"),
@@ -2209,7 +2253,7 @@ function ChatAnnouncements.CurrencyGoldThrottlePrinter()
         local changeColor = ChatAnnouncements.SV.Currency.CurrencyContextColor and ColorizeColors.CurrencyUpColorize:ToHex() or ColorizeColors.CurrencyColorize:ToHex()
         local changeType = ZO_CommaDelimitDecimalNumber(S.g_currencyGoldThrottleValue)
         local currencyTypeColor = ColorizeColors.CurrencyGoldColorize:ToHex()
-        local currencyIcon = ChatAnnouncements.SV.Currency.CurrencyIcon and "|t16:16:/esoui/art/currency/currency_gold.dds|t" or ""
+        local currencyIcon = ChatAnnouncements.SV.Currency.CurrencyIcon and ("|t16:16:" .. ZO_Currency_GetPlatformCurrencyIcon(CURT_MONEY) .. "|t") or ""
         local currencyName = zo_strformat(ChatAnnouncements.GetCurrencyDisplayNameFormat("CurrencyGoldName"), S.g_currencyGoldThrottleValue)
         local currencyTotal = ChatAnnouncements.SV.Currency.CurrencyGoldShowTotal
         local messageTotal = ChatAnnouncements.GetCurrencyMessageFormat("CurrencyMessageTotalGold")
@@ -2227,7 +2271,7 @@ function ChatAnnouncements.CurrencyAPThrottlePrinter()
         local changeColor = ChatAnnouncements.SV.Currency.CurrencyContextColor and ColorizeColors.CurrencyUpColorize:ToHex() or ColorizeColors.CurrencyColorize:ToHex()
         local changeType = ZO_CommaDelimitDecimalNumber(S.g_currencyAPThrottleValue)
         local currencyTypeColor = ColorizeColors.CurrencyAPColorize:ToHex()
-        local currencyIcon = ChatAnnouncements.SV.Currency.CurrencyIcon and "|t16:16:/esoui/art/currency/alliancepoints.dds|t" or ""
+        local currencyIcon = ChatAnnouncements.SV.Currency.CurrencyIcon and ("|t16:16:" .. ZO_Currency_GetPlatformCurrencyIcon(CURT_ALLIANCE_POINTS) .. "|t") or ""
         local currencyName = zo_strformat(ChatAnnouncements.GetCurrencyDisplayNameFormat("CurrencyAPName"), S.g_currencyAPThrottleValue)
         local currencyTotal = ChatAnnouncements.SV.Currency.CurrencyAPShowTotal
         local messageTotal = ChatAnnouncements.GetCurrencyMessageFormat("CurrencyMessageTotalAP")
@@ -2245,7 +2289,7 @@ function ChatAnnouncements.CurrencyTVThrottlePrinter()
         local changeColor = ChatAnnouncements.SV.Currency.CurrencyContextColor and ColorizeColors.CurrencyUpColorize:ToHex() or ColorizeColors.CurrencyColorize:ToHex()
         local changeType = ZO_CommaDelimitDecimalNumber(S.g_currencyTVThrottleValue)
         local currencyTypeColor = ColorizeColors.CurrencyTVColorize:ToHex()
-        local currencyIcon = ChatAnnouncements.SV.Currency.CurrencyIcon and "|t16:16:/esoui/art/currency/currency_telvar.dds|t" or ""
+        local currencyIcon = ChatAnnouncements.SV.Currency.CurrencyIcon and ("|t16:16:" .. ZO_Currency_GetPlatformCurrencyIcon(CURT_TELVAR_STONES) .. "|t") or ""
         local currencyName = zo_strformat(ChatAnnouncements.GetCurrencyDisplayNameFormat("CurrencyTVName"), S.g_currencyTVThrottleValue)
         local currencyTotal = ChatAnnouncements.SV.Currency.CurrencyTVShowTotal
         local messageTotal = ChatAnnouncements.GetCurrencyMessageFormat("CurrencyMessageTotalTV")
@@ -2341,11 +2385,12 @@ function ChatAnnouncements.OnBuybackItem(eventId, itemName, quantity, money, ite
     local type = "LUIE_CURRENCY_VENDOR"
     local messageChange = (money ~= 0 and ChatAnnouncements.SV.Inventory.LootVendorCurrency) and ChatAnnouncements.GetContextMessage("CurrencyMessageBuyback") or ChatAnnouncements.GetContextMessage("CurrencyMessageBuybackNoV")
     local itemCount = quantity > 1 and (" |cFFFFFFx" .. quantity .. "|r") or ""
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
     local carriedItem
     if ChatAnnouncements.SV.BracketOptionItem == 1 then
-        carriedItem = (formattedIcon .. itemName .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. itemName .. itemCount)
     else
-        carriedItem = (formattedIcon .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
     end
 
     local carriedItemTotal = ""
@@ -2483,11 +2528,12 @@ function ChatAnnouncements.OnBuyItem(eventId, itemName, entryType, quantity, mon
     local type = "LUIE_CURRENCY_VENDOR"
     local messageChange = ((money ~= 0 or specialCurrencyQuantity1 ~= 0 or specialCurrencyQuantity2 ~= 0) and ChatAnnouncements.SV.Inventory.LootVendorCurrency) and ChatAnnouncements.GetContextMessage("CurrencyMessageBuy") or ChatAnnouncements.GetContextMessage("CurrencyMessageBuyNoV")
     local itemCount = quantity > 1 and (" |cFFFFFFx" .. quantity .. "|r") or ""
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
     local carriedItem
     if ChatAnnouncements.SV.BracketOptionItem == 1 then
-        carriedItem = (formattedIcon .. itemName .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. itemName .. itemCount)
     else
-        carriedItem = (formattedIcon .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
     end
 
     local carriedItemTotal = ""
@@ -2536,11 +2582,12 @@ function ChatAnnouncements.OnSellItem(eventId, itemName, quantity, money)
         messageChange = (money ~= 0 and ChatAnnouncements.SV.Inventory.LootVendorCurrency) and ChatAnnouncements.GetContextMessage("CurrencyMessageSell") or ChatAnnouncements.GetContextMessage("CurrencyMessageSellNoV")
     end
     local itemCount = quantity > 1 and (" |cFFFFFFx" .. quantity .. "|r") or ""
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
     local carriedItem
     if ChatAnnouncements.SV.BracketOptionItem == 1 then
-        carriedItem = (formattedIcon .. itemName .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. itemName .. itemCount)
     else
-        carriedItem = (formattedIcon .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
     end
 
     local carriedItemTotal = ""
@@ -2573,7 +2620,7 @@ end
 --- @param result integer
 function ChatAnnouncements.TradingHouseResponseReceived(eventId, TradingHouseResult, result)
     -- Bail if a pending item isn't being sold
-    if not TradingHouseResult == TRADING_HOUSE_RESULT_POST_PENDING then
+    if TradingHouseResult ~= TRADING_HOUSE_RESULT_POST_PENDING then
         return
     end
     -- If we don't have both a valid saved currency transaction and saved message then bail out.
@@ -2595,12 +2642,13 @@ function ChatAnnouncements.TradingHouseResponseReceived(eventId, TradingHouseRes
     local stack = S.g_savedItem.stack
     local itemCount = stack > 1 and (" |cFFFFFFx" .. stack .. "|r") or ""
     local itemName = S.g_savedItem.itemLink
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
 
     local carriedItem
     if ChatAnnouncements.SV.BracketOptionItem == 1 then
-        carriedItem = (formattedIcon .. itemName .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. itemName .. itemCount)
     else
-        carriedItem = (formattedIcon .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
     end
 
     local carriedItemTotal = ""
@@ -2664,11 +2712,7 @@ function I.IsGemExtractionShowing()
     if keyboard and not keyboard:IsHidden() then
         return true
     end
-    local gamepad = ZO_CrownGemification_GamepadTopLevel
-    if gamepad and not gamepad:IsHidden() then
-        return true
-    end
-    return false
+    return not ZO_CrownGemification_GamepadTopLevel:IsHidden()
 end
 
 function I.IsGemExtractionActive()
@@ -2702,10 +2746,11 @@ local function BuildGemExtractCarriedItem(savedItem)
     local stack = savedItem.stack or 1
     local itemCountPrefix = stack > 1 and ("|cFFFFFFx" .. stack .. "|r ") or ""
     local itemName = savedItem.itemLink or ""
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
     if ChatAnnouncements.SV.BracketOptionItem ~= 1 then
         itemName = zo_strgsub(itemName, "^|H0", "|H1", 1)
     end
-    return formattedIcon .. itemCountPrefix .. itemName
+    return formattedIcon .. collectionStatusPrefix .. itemCountPrefix .. itemName
 end
 
 local function SeedGemExtractCurrencyFromHook(gemCount)
@@ -3349,7 +3394,7 @@ function ChatAnnouncements.OnMailSuccess(eventId)
     local formattedValue = ZO_CommaDelimitDecimalNumber(I.GetCarriedCurrencyAmount(1))
     local changeColor = ChatAnnouncements.SV.Currency.CurrencyContextColor and ColorizeColors.CurrencyDownColorize:ToHex() or ColorizeColors.CurrencyColorize:ToHex()
     local currencyTypeColor = ColorizeColors.CurrencyGoldColorize:ToHex()
-    local currencyIcon = ChatAnnouncements.SV.Currency.CurrencyIcon and "|t16:16:/esoui/art/currency/currency_gold.dds|t" or ""
+    local currencyIcon = ChatAnnouncements.SV.Currency.CurrencyIcon and ("|t16:16:" .. ZO_Currency_GetPlatformCurrencyIcon(CURT_MONEY) .. "|t") or ""
     local currencyTotal = ChatAnnouncements.SV.Currency.CurrencyGoldShowTotal
     local messageTotal = ChatAnnouncements.GetCurrencyMessageFormat("CurrencyMessageTotalGold")
 
@@ -3878,6 +3923,7 @@ local PROMOTIONAL_EVENT_CURRENCY_CHANGE_ENABLED_KEYS =
     [CURT_TOME_POINT_CACHES] = "CurrencyTomePointCachesChange",
     [CURT_TOME_TOKENS] = "CurrencyTomeTokensChange",
     [CURT_TOME_CHALLENGE_REROLLS] = "CurrencyTomeChallengeRerollsChange",
+    [CURT_IMPERIAL_FRAGMENTS] = "CurrencyImperialFragmentsChange",
 }
 
 local function QueuePromotionalEventClaimMessage(rewardText)
@@ -3973,7 +4019,7 @@ local function GetPromotionalEventClaimedRewardText(claimedReward)
         end
         local iconMarkup = ""
         if ChatAnnouncements.SV.Currency.CurrencyIcon then
-            iconMarkup = "|t16:16:" .. GetCurrencyLootKeyboardIcon(currencyType) .. "|t "
+            iconMarkup = "|t16:16:" .. ZO_Currency_GetPlatformCurrencyIcon(currencyType) .. "|t "
         end
         local formattedAmount = ZO_CommaDelimitDecimalNumber(quantity)
         local currencyName = zo_strformat(currencyNameFormatFormat, GetCurrencyName(currencyType, quantity ~= 1, false))
@@ -4328,11 +4374,9 @@ function ChatAnnouncements.GetActiveGuildBankId()
     if guildId and guildId ~= 0 then
         return guildId
     end
-    if ZO_GUILD_SELECTOR_MANAGER and ZO_GUILD_SELECTOR_MANAGER.GetSelectedGuildBankId then
-        guildId = ZO_GUILD_SELECTOR_MANAGER:GetSelectedGuildBankId()
-        if guildId and guildId ~= 0 then
-            return guildId
-        end
+    guildId = ZO_GUILD_SELECTOR_MANAGER:GetSelectedGuildBankId()
+    if guildId and guildId ~= 0 then
+        return guildId
     end
     return S.g_selectedGuildBankId
 end
@@ -5154,7 +5198,7 @@ function ChatAnnouncements.DisguiseState(eventId, unitTag, disguiseState)
     end
 
     if S.g_disguiseState == 0 and (disguiseState == DISGUISE_STATE_DISGUISED or disguiseState == DISGUISE_STATE_DANGER or disguiseState == DISGUISE_STATE_SUSPICIOUS or disguiseState == DISGUISE_STATE_DISCOVERED) then
-        S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) or 0
+        S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME)
         local message = zo_strformat("<<1>> <<2>>", justiceDisguiseStateDisguisedText, Effects.GetDisguiseDisplayData(S.g_currentDisguise).description)
         if ChatAnnouncements.SV.Notify.DisguiseCA then
             ChatAnnouncements.QueuedMessages[ChatAnnouncements.QueuedMessagesCounter] = { message = message, type = "MESSAGE" }
@@ -5210,7 +5254,7 @@ function ChatAnnouncements.OnPlayerActivated(eventId)
                 return
             elseif S.g_disguiseState ~= 0 then
                 S.g_disguiseState = 1
-                S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) or 0
+                S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME)
                 local message = zo_strformat("<<1>> <<2>>", justiceDisguiseStateDisguisedText, Effects.GetDisguiseDisplayData(S.g_currentDisguise).description)
                 if ChatAnnouncements.SV.Notify.DisguiseCA then
                     ChatAnnouncements.QueuedMessages[ChatAnnouncements.QueuedMessagesCounter] = { message = message, type = "MESSAGE" }
@@ -5249,7 +5293,7 @@ function ChatAnnouncements.OnPlayerActivated(eventId)
                 return
             elseif S.g_disguiseState ~= 0 then
                 S.g_disguiseState = 1
-                S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) or 0
+                S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME)
                 return
             end
         end
@@ -5413,8 +5457,8 @@ function ChatAnnouncements.IndexGroupLoot()
     for i = 1, groupSize do
         local unitTag = "group" .. i
         local characterName = GetUnitName(unitTag)
-        local displayName = GetUnitDisplayName(unitTag) or ""
-        local platformDisplayName = GetUnitPlatformDisplayName(unitTag) or ""
+        local displayName = GetUnitDisplayName(unitTag)
+        local platformDisplayName = GetUnitPlatformDisplayName(unitTag)
         local entry = { characterName = characterName, displayName = displayName, platformDisplayName = platformDisplayName }
         S.g_groupLootIndex[characterName] = entry
         local formattedCharacterName = zo_strformat("<<C:1>>", characterName)
@@ -5440,7 +5484,7 @@ function ChatAnnouncements.GetGroupLootMemberEntry(receivedBy)
         local unitTag = "group" .. groupIndex
         local characterName = GetUnitName(unitTag)
         if characterName == receivedBy or characterName == formattedReceivedBy or zo_strformat("<<C:1>>", characterName) == formattedReceivedBy then
-            return { characterName = characterName, displayName = GetUnitDisplayName(unitTag) or "", platformDisplayName = GetUnitPlatformDisplayName(unitTag) or "" }
+            return { characterName = characterName, displayName = GetUnitDisplayName(unitTag), platformDisplayName = GetUnitPlatformDisplayName(unitTag) }
         end
     end
     return nil

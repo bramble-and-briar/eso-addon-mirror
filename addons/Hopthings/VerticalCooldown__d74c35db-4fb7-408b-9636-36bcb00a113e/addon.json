@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Hopthings/VerticalCooldown__d74c35db-4fb7-408b-9636-36bcb00a113e",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Hopthings",
+  "canonical_id": "bethesda:d74c35db-4fb7-408b-9636-36bcb00a113e",
+  "content_id": "d74c35db-4fb7-408b-9636-36bcb00a113e",
+  "deleted": false,
+  "fingerprint": "08d2f67ec6d16b07d113bee78ebb4815de3740db73997f114acd83030640d8d2",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "d74c35db-4fb7-408b-9636-36bcb00a113e",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/d74c35db-4fb7-408b-9636-36bcb00a113e",
+  "title": "VerticalCooldown"
+}

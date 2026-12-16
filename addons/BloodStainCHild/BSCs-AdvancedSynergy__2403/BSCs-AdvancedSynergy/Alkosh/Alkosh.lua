@@ -53,10 +53,10 @@ local function AlkoshCheckAllowed()
   return not preset or preset.ALKOSHCHECK ~= false
 end
 local function CheckTargetBossOption()
-  if not AlkoshCheckAllowed() then return end
-  if not BSCAS.SV_acc or not BSCAS.SV or not BSCAS.SV.SELECTED_PRESET then return true end
+  if not AlkoshCheckAllowed() then return false end
+  if not BSCAS.SV_acc or not BSCAS.SV or not BSCAS.SV.SELECTED_PRESET then return false end
   local preset = BSCAS.SV_acc.SETTING and BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET]
-  return not preset or preset.ALKOSH_BOSS_TARGET ~= false
+  return preset and preset.ALKOSH_BOSS_TARGET == true
 end
 
 local function SetAlkoshMode(enable, unitTag)
@@ -64,7 +64,9 @@ local function SetAlkoshMode(enable, unitTag)
   if BSCAS.AlkoshBuffActive == enable then return end
   BSCAS.AlkoshBuffActive = enable
   BSCAS:OSAC()
-  DebugPrintf("AlkoshBuffActive -> %s UnitTag[%s]", tostring(enable), unitTag)
+  if debug_mode then
+    DebugPrintf("AlkoshBuffActive -> %s UnitTag[%s]", tostring(enable), tostring(unitTag))
+  end
 end
 
 -- zentrale Metriken
@@ -399,28 +401,41 @@ end
 -- Reapply-Check
 -- ---------------------------------------------------------
 local function GetAlkoshReapplySeconds()
-  if not BSCAS.SV_acc or not BSCAS.SV or not BSCAS.SV.SELECTED_PRESET then return nil end
+  if not BSCAS.SV_acc or not BSCAS.SV or not BSCAS.SV.SELECTED_PRESET then return 0 end
   local preset = BSCAS.SV_acc.SETTING and BSCAS.SV_acc.SETTING[BSCAS.SV.SELECTED_PRESET]
-  if not preset then return nil end
-  return preset.ALKOSH_REAPPLY
+  if not preset then return 0 end
+  local reapply = tonumber(preset.ALKOSH_REAPPLY) or 0
+  return math.max(0, math.min(10, reapply))
 end
 
 local function ReApplyAlkosh()
   if not AlkoshCheckAllowed() then return end
-  local reapply = GetAlkoshReapplySeconds()
-  if reapply == nil then return end
 
+  local reapply = GetAlkoshReapplySeconds()
   local now = GetGameTimeMilliseconds() / 1000
-  for ident, row in pairs(ALKOSH.rows) do
+  local blockSynergy = false
+  local lastBossTag = nil
+
+  -- Globaler Blockstatus muss aus ALLEN aktuell getrackten Bossen entstehen.
+  -- Sonst könnte ein Boss im Reapply-Fenster einen zweiten Boss mit noch
+  -- langer Alkosh-Laufzeit fälschlich freigeben.
+  for _, row in pairs(ALKOSH.rows) do
     if row.isBoss then
       local remain = row.ends - now
-	  if remain > 0 and remain <= reapply then
-		DebugPrintf("remain=%s ALKOSH_REAPPLY=%s", remain, reapply)
-        SetAlkoshMode(false, row.unitTag)
-        return
+      if remain > 0 then
+        lastBossTag = row.unitTag
+        if reapply <= 0 or remain > reapply then
+          blockSynergy = true
+          break
+        end
       end
     end
   end
+
+  if debug_mode then
+	DebugPrintf("Alkosh block=%s ALKOSH_REAPPLY=%s", tostring(blockSynergy), tostring(reapply))
+  end
+  SetAlkoshMode(blockSynergy, lastBossTag)
 end
 
 -- ---------------------------------------------------------
@@ -436,9 +451,10 @@ local function AlkoshOnEffectChanged(_, changeType, _, _, unitTag, beginTime, en
       ALKOSH.rows[ident] = nil
       ALKOSH.needRebuild = true
     end
-    if isBoss then SetAlkoshMode(false, unitTag) end
-    DebugPrintf("FADED id=%s tag=%s name=%s", ident, tostring(unitTag), tostring(unitName))
-
+    if isBoss then ReApplyAlkosh() end
+	if debug_mode then
+		DebugPrintf("FADED id=%s tag=%s name=%s", ident, tostring(unitTag), tostring(unitName))
+	end
   elseif changeType == EFFECT_RESULT_UPDATED then
     local row = ALKOSH.rows[ident]
     if row then
@@ -461,8 +477,17 @@ local function AlkoshOnEffectChanged(_, changeType, _, _, unitTag, beginTime, en
       }
       ALKOSH.needRebuild = true
     end
-    DebugPrintf("UPDATED id=%s tag=%s name=%s", ident, tostring(unitTag), tostring(unitName))
 
+    -- Ein Refresh vor Ablauf kommt als UPDATED statt als GAINED. Solange die
+    -- Restzeit im Reapply-Fenster liegt, bleibt die Synergie freigegeben.
+    -- Nach einer echten Erneuerung (endTime wieder deutlich größer) wird sie
+    -- sofort wieder blockiert.
+    if isBoss then
+      ReApplyAlkosh()
+    end
+	if debug_mode then
+		DebugPrintf("UPDATED id=%s tag=%s name=%s", ident, tostring(unitTag), tostring(unitName))
+	end
   else -- EFFECT_RESULT_GAINED
     ALKOSH.rows[ident] = {
       id        = ident,
@@ -474,9 +499,11 @@ local function AlkoshOnEffectChanged(_, changeType, _, _, unitTag, beginTime, en
       playSound = true,
       _remain   = 0,
     }
-    if isBoss then SetAlkoshMode(true, unitTag) end
+    if isBoss then ReApplyAlkosh() end
     ALKOSH.needRebuild = true
-    DebugPrintf("GAINED id=%s tag=%s name=%s", ident, tostring(unitTag), tostring(unitName))
+	if debug_mode then
+		DebugPrintf("GAINED id=%s tag=%s name=%s", ident, tostring(unitTag), tostring(unitName))
+	end
   end
 
   CalcolatePlayerStat()
@@ -531,7 +558,7 @@ end
 
 local function CreateUI()
   bossUnitTags = {}
-  for i = 1, (tonumber(MAX_BOSSES) or 5) do bossUnitTags["boss"..i] = true end
+  for i = 1, (tonumber(BSCAS.MAX_BOSSES) or 7) do bossUnitTags["boss"..i] = true end
 
   ALKOSH.frame = BSCASAlkoshUI  -- aus XML
   -- OnMoveStop kommt aus XML: <OnMoveStop> BSCASynergy.AlkoshOnMoveStop() </OnMoveStop>
@@ -567,7 +594,6 @@ function BSCAS.AlkoshEnable()
 end
 
 function BSCAS.AlkoshDisable()
-  if not BSCAS.SV or not BSCAS.SV.ALKOSH_CHECK then return end
   if not ALKOSH.frame then return end
 
   ALKOSH.frame:SetHidden(true)
@@ -616,16 +642,6 @@ function BSCAS.AlkoshApplyMetrics()
   UpdateDragState()
 end
 
-function BSCAS.AlkoshSetHidden(hidden)
-  if not ALKOSH.frame then return end
-  if hidden then BSCAS.AlkoshDisable() else BSCAS.AlkoshEnable() end
-end
-
--- öffentlich, falls das Menü direkt nur Lock toggelt
-function BSCAS.AlkoshUpdateDragState()
-  UpdateDragState()
-end
-
 -- ---------------------------------------------------------
 -- Dummy-Daten
 -- ---------------------------------------------------------
@@ -633,7 +649,7 @@ function BSCAS.AlkoshDummyList(count, duration)
   count    = tonumber(count)    or 12
   duration = tonumber(duration) or 20
 
-  local nBosses = tonumber(MAX_BOSSES) or 5
+  local nBosses = tonumber(BSCAS.MAX_BOSSES) or 7
 
   if not ALKOSH or not ALKOSH.frame then
     if CreateUI then CreateUI() end

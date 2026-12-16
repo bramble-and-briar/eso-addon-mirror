@@ -26,6 +26,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [GammaScry](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Latetide/GammaScry__3991) | Latetide | PC / Mac | 1.0.2 |
 | [GampeadChatNoFade](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Baertram/GampeadChatNoFade__3224) | Baertram | PC / Mac | 2 |
 | [Gank Probability](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drako-Ei/Gank-Probability__3890) | Drako-Ei | PC / Mac | 1.0.0 |
+| [Garage Sale](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Traveler-Knight/Garage-Sale__5232) | Traveler Knight | PC / Mac | 0.6.2 |
 | [Gather Buddy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Everdeen77/Gather-Buddy__4791) | Everdeen77 | PC / Mac | 1.3 |
 | [GatherUp - Rapidly Gather Teammates for Trials](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MelanAster/GatherUp---Rapidly-Gather-Teammates-for-Trials__3906) | MelanAster | PC / Mac | 0.20 |
 | [GCD Weave Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BLKx777/GCD-Weave-Timer__902fc32f-1993-4f03-8d5c-0b17986d5681) | BLKx777 | Console | — |
@@ -64,7 +65,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Go Fast Don't Die](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drezzek/Go-Fast-Don-t-Die__3332) | Drezzek | PC / Mac | 1.4 |
 | [Go Home](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Go-Home__1604) | static_recharge | PC / Mac | 8.0.0 |
 | [GoA_DolgubonsLazyWritCreatorUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_DolgubonsLazyWritCreatorUAPatch__4703) | Iriya_Altmer | PC / Mac | 1.7 |
-| [GoA_ESO_UA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_ESO_UA__4702) | Iriya_Altmer | PC / Mac | 1.48.28 |
+| [GoA_ESO_UA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_ESO_UA__4702) | Iriya_Altmer | PC / Mac | 1.48.37 |
 | [GoA_FCOLockpickerUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_FCOLockpickerUAPatch__4733) | Iriya_Altmer | PC / Mac | 1.0 |
 | [GoA_HarvestMapUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_HarvestMapUAPatch__4707) | Iriya_Altmer | PC / Mac | 1.1 |
 | [GoA_TamrielTradeCentreUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_TamrielTradeCentreUAPatch__4705) | Iriya_Altmer | PC / Mac | 1.2 |
@@ -112,6 +113,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [GrimSuite](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/GrimGrin/GrimSuite__4848) | GrimGrin | PC / Mac | 1.3.0 |
 | [GrimUi](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/GrimGrin/GrimUi__4841) | GrimGrin | PC / Mac | 2.1 |
 | [Grind Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tirilance/Grind-Timer__1651) | Tirilance | PC / Mac | 1.13.8 |
+| [Ground Healing Markers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Ground-Healing-Markers__5233) | dragonskaterxx | PC / Mac | 1.7.4 |
 | [GroundPaint](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HeiKyoma/GroundPaint__4632) | HeiKyoma | PC / Mac | 1.3 |
 | [Group & Activity Finder Extensions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Panicida/Group-Activity-Finder-Extensions__2800) | Panicida | PC / Mac | 6.2.0 |
 | [Group Bearings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/absolventR3M/Group-Bearings__e67de641-75bf-4db4-a98c-86b854bc23f6) | absolventR3M | Console | — |
@@ -174,6 +176,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Guild Chat Thingy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mtechnik/Guild-Chat-Thingy__1565) | Mtechnik | PC / Mac | 1.21 |
 | [Guild Colors](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/attriel/Guild-Colors__2856) | attriel | PC / Mac | 1.0.12 |
 | [Guild Data Dump](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Guild-Data-Dump__1684) | Rhyono | PC / Mac | 1.23 |
+| [Guild Dues](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Khazaril/Guild-Dues__d04959ed-589a-4467-bfb0-94548f5ccb79) | Khazaril | Console | — |
 | [Guild Events Enhanced](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/g0dpain/Guild-Events-Enhanced__3105) | g0dpain | PC / Mac | 1.3.4.1 |
 | [Guild Events Improved - Kith's Build](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kitherel/Guild-Events-Improved---Kith-s-Build__2029) | kitherel | PC / Mac | 1 |
 | [Guild Events Revised](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Othric/Guild-Events-Revised__2052) | Othric | PC / Mac | 1.3.2 |
@@ -186,6 +189,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Guild Invite Blocker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Pyrowin/Guild-Invite-Blocker__4601) | Pyrowin | PC / Mac | 1.0.0 |
 | [Guild Items Stacker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Guild-Items-Stacker__97602269-0c8d-4bb7-aa31-33cde23e39b7) | Eldibabalo | Console | — |
 | [Guild Listing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lahouari/Guild-Listing__3485) | lahouari | PC / Mac | 1.0.1 |
+| [Guild Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Khazaril/Guild-Manager__60a6d469-d3fc-4f91-ab05-72fb092ca30c) | Khazaril | Console | — |
+| [Guild Market](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Guild-Market__f076557a-c4b7-4a9f-afb9-952e430dcdcc) | clubwratt | Console | — |
 | [Guild Member Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/uberswe/Guild-Member-Manager__3386) | uberswe | PC / Mac | 1.1 |
 | [Guild Name Ticker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Guild-Name-Ticker__cfca5ccd-3799-4e8b-9607-99f4f175a2df) | clubwratt | Console | — |
 | [Guild Notificator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ayantir/Guild-Notificator__780) | Ayantir | PC / Mac | 13 |

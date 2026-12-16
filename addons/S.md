@@ -51,6 +51,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Scry Master](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheGreyWolf98/Scry-Master__899e2487-496c-40d0-9a7e-dad95a1807fc) | TheGreyWolf98 | Console | — |
 | [Scryer’s Ledger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Scryer-s-Ledger__47f8828e-c68c-4a8d-ba6f-69a87c8539b8) | SugaComa | Console | — |
 | [ScrySpy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/ScrySpy__2647) | Sharlikran | PC / Mac | 1.44 |
+| [ScryWatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zostrich/ScryWatch__5215) | Zostrich | PC / Mac | 1.1 |
 | [ScuttleBuddy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/ScuttleBuddy__2719) | Sharlikran | PC / Mac | 1.14 |
 | [Seamstress](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Seamstress__8bc4c7c2-ee0d-488d-a3b5-ecab07912f95) | SugaComa | Console | — |
 | [SearchMemberNotesToo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Coorbin/SearchMemberNotesToo__2326) | Coorbin | PC / Mac | 1.2 |
@@ -63,7 +64,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [SencheGuild](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Somatariel/SencheGuild__3710) | Somatariel | PC / Mac | 1.0 |
 | [Separate Guild Trader Name Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/maximoz/Separate-Guild-Trader-Name-Display__2944) | maximoz | PC / Mac | 1.3 |
 | [Servant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zelenin/Servant__3200) | zelenin | PC / Mac | 0.2.3 |
-| [Server Info Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Server-Info-Display__4295) | sshogrin | PC / Mac | 1.2.4 |
+| [Server Info Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Server-Info-Display__4295) | sshogrin | PC / Mac | 1.2.5 |
 | [Session Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Session-Timer__2259) | Rhyono | PC / Mac | 1.11 |
 | [Set Collection Marker (Sticker Book)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/Set-Collection-Marker-Sticker-Book__2804) | Kyzeragon | PC / Mac | 3.0.0 |
 | [Set Container Collector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FirewoodDoge/Set-Container-Collector__4652) | FirewoodDoge | PC / Mac | 1.0.1 |
@@ -109,8 +110,9 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Sho's CKResearch Icons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Sho-s-CKResearch-Icons__5155) | sshogrin | PC / Mac | 1.0.1 |
 | [Sho's PvP Banker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Sho-s-PvP-Banker__4809) | sshogrin | PC / Mac | 1.0.1 |
 | [ShogrinUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/ShogrinUI__8e6dc008-7b2f-4d55-8a1b-3ee825b1de0f) | sshogrin | Console | — |
-| [ShogrinUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/ShogrinUI__3527) | sshogrin | PC / Mac | 1.1.7 |
+| [ShogrinUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/ShogrinUI__3527) | sshogrin | PC / Mac | 1.1.8 |
 | [Shopkeeper (Improved, Fixed and Updated)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dopiate/Shopkeeper-Improved-Fixed-and-Updated__864) | dopiate | PC / Mac | 1.0 (dOpiate Fix).7b |
+| [Shopping List](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Shopping-List__2c2744d5-acf2-46ce-a034-9a883845a8c8) | clubwratt | Console | — |
 | [Shopping List](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Shopping-List__f1ff5991-4d9f-4a14-9f81-0a1f8c323837) | clubwratt | Console | — |
 | [Shopping List](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gravvy/Shopping-List__4775) | Gravvy | PC / Mac | 0.19.4 |
 | [Show All Skill Lines](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/Show-All-Skill-Lines__5150) | DakJaniels | PC / Mac | 1.0.0 |
@@ -123,6 +125,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ShowApiVersion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FIG_BOT/ShowApiVersion__cf379dee-3395-4310-ab3f-433677ac7201) | FIG_BOT | Console | — |
 | [ShowBagSpace](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TankiestTank/ShowBagSpace__b288ca12-6f96-416d-8cc1-13397e5f997a) | TankiestTank | Console | — |
 | [ShowBlastbones](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Floliroy/ShowBlastbones__2414) | Floliroy | PC / Mac | 1.2 |
+| [ShowLootChat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PAGOOK/ShowLootChat__4771) | PAGOOK | PC / Mac | 1.0 |
 | [ShowMount](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phuein/ShowMount__2315) | Phuein | PC / Mac | 1.28 |
 | [ShowRepairCosts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PAGOOK/ShowRepairCosts__4034) | PAGOOK | PC / Mac | 1.0 |
 | [ShowTooltip - by Emundus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/emundus/ShowTooltip---by-Emundus__5061) | emundus | PC / Mac | 1.0.0 |
@@ -130,6 +133,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Shoyru's Classic CP - Show Champion Points Instead of Veterancy Rank](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shoyru/Shoyru-s-Classic-CP---Show-Champion-Points-Instead-of-Veterancy-Rank__4629) | Shoyru | PC / Mac | 1.0.0 |
 | [Shoyru's Crosshair - Custom FPS-Style Reticle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shoyru/Shoyru-s-Crosshair---Custom-FPS-Style-Reticle__4630) | Shoyru | PC / Mac | 1.0 |
 | [Shoyru's House](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shoyru/Shoyru-s-House__4549) | Shoyru | PC / Mac | 1 |
+| [Shrine Discipline](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Edricson/Shrine-Discipline__5225) | Edricson | PC / Mac | 1.5.0 |
 | [Shut Up, Rolis Hlaalu!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Traybair/Shut-Up-Rolis-Hlaalu__3539) | Traybair | PC / Mac | 1.0.6 |
 | [Shut Yer Trap - Mute NPCs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/remosito/Shut-Yer-Trap---Mute-NPCs__3429) | remosito | PC / Mac | 37.1 |
 | [Side Quest Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/0mniX/Side-Quest-Tracker__10077c6b-b1fb-4c9d-9cfe-26b16bd23b8d) | 0mniX | Console | — |
@@ -378,6 +382,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Survey Sidekick](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FoulMouthxAmazon/Survey-Sidekick__5050) | FoulMouthxAmazon | PC / Mac | 0.6.2-beta |
 | [Survey The World](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/Survey-The-World__1817) | manavortex | PC / Mac | 1.5a |
 | [Survey Zone List](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bulton-fr/Survey-Zone-List__2797) | bulton-fr | PC / Mac | 2.0.1 |
+| [SurvivalMode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Edricson/SurvivalMode__5226) | Edricson | PC / Mac | 1.0.2 |
 | [SurvivalMode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TankiestTank/SurvivalMode__79d39b6d-3f2c-48e3-a08f-b6c2c69751fd) | TankiestTank | Console | — |
 | [Sustain Monitor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Miguel/Sustain-Monitor__4396) | Miguel | PC / Mac | 1.5.4 |
 | [SWAPS Continued](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dopiate/SWAPS-Continued__947) | dopiate | PC / Mac | 2.7.4 |

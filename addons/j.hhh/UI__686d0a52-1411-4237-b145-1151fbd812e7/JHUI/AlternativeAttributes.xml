@@ -1,0 +1,32 @@
+<GuiXml><Controls>
+    <StatusBar name="JHUI_AttributeFill" inherits="ZO_PlayerAttributeStatusBar" virtual="true">
+        <OnInitialized>self.gloss = { SetMinMax = function() end, SetValue = function() end }</OnInitialized>
+    </StatusBar>
+    <Control name="JHUI_AttributeFrame" virtual="true">
+        <Controls>
+          <Control name="$(parent)Visual" inherits="ZO_PlayerAttributeContainer">
+            <Anchor point="CENTER"/>
+            <Controls>
+            <Control name="$(parent)BgContainer" inherits="ZO_PlayerAttributeBgContainer">
+                <Anchor point="LEFT"/><Anchor point="RIGHT"/>
+                <Controls>
+                    <Texture name="$(parent)BgLeft" inherits="ZO_PlayerAttributeBgLeft"/>
+                    <Texture name="$(parent)BgRight" inherits="ZO_PlayerAttributeBgRight"/>
+                    <Texture name="$(parent)BgCenter" inherits="ZO_PlayerAttributeBgCenter"/>
+                </Controls>
+            </Control>
+            <StatusBar name="$(parent)LeftFill" inherits="JHUI_AttributeFill" level="2" barAlignment="REVERSE"/>
+            <StatusBar name="$(parent)RightFill" inherits="JHUI_AttributeFill" level="2"/>
+            <Texture name="$(parent)LeftCore" textureFile="/JHUI/textures/attribute_contour.dds" hidden="true" tier="MEDIUM" level="2"/>
+            <Texture name="$(parent)LeftCap" textureFile="/JHUI/textures/attribute_contour.dds" hidden="true" tier="MEDIUM" level="2"/>
+            <Texture name="$(parent)RightCore" textureFile="/JHUI/textures/attribute_contour.dds" hidden="true" tier="MEDIUM" level="2"/>
+            <Texture name="$(parent)RightCap" textureFile="/JHUI/textures/attribute_contour.dds" hidden="true" tier="MEDIUM" level="2"/>
+            <Texture name="$(parent)FrameLeft" inherits="ZO_PlayerAttributeFrameLeft" level="3"/>
+            <Texture name="$(parent)FrameRight" inherits="ZO_PlayerAttributeFrameRight" level="3"/>
+            <Texture name="$(parent)FrameCenter" inherits="ZO_PlayerAttributeFrameCenter" level="3"/>
+            </Controls>
+          </Control>
+            <Label name="$(parent)Text" font="$(GAMEPAD_MEDIUM_FONT)|24|thick-outline" level="10" tier="1" horizontalAlignment="CENTER" verticalAlignment="CENTER"><AnchorFill/></Label>
+        </Controls>
+    </Control>
+</Controls></GuiXml>

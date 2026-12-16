@@ -49,12 +49,7 @@ local function GetTimerText(remaining)
     local tenths = math.floor(remaining * 10)
     if tenths < 0 then tenths = 0 end
 
-    local text = Shared.timerTexts[tenths]
-    if not text then
-        text = string.format("%.1f", tenths / 10)
-        Shared.timerTexts[tenths] = text
-    end
-    return text
+    return LibUser562.CachedText("%.1f", tenths / 10)
 end
 
 function VerticalBuffsDebuffs:GetNameFontSize(size)
@@ -354,6 +349,10 @@ local function BuildActiveList(source, now, list)
 end
 
 function VerticalBuffsDebuffs:RefreshDisplay()
+    local wanted = self:IsWanted()
+    self:SetActive(wanted)
+    if not wanted then return end
+
     local now = GetGameTimeSeconds()
 
     local sampleBuffs   = self.previewBuffs or (self.placing and self.savedVariables.showBuffs)

@@ -220,8 +220,28 @@ function Parser:ParseItemLink(item_link)
   end
   self.potency_rune = Enchanting.POTENCY_RUNES[self.glyph.add_sub][level_num]
   self.aspect_rune = Enchanting.ASPECT_RUNES[quality_num]
+  self.glyph_item_id = glyph_id
+  self.needed_count = 1
+  self.result_per_craft = 1
+  self:SetOwnedCount(0)
 
   return self
+end
+
+function Parser:DoesResultItemMatch(item_link)
+  if GetItemLinkItemId(item_link) ~= self.glyph_item_id then
+    return false
+  end
+  if GetItemLinkRequiredChampionPoints(item_link) ~= self.level then
+    return false
+  end
+  return self.quality_num <= GetItemLinkFunctionalQuality(item_link)
+end
+
+function Parser:SetOwnedCount(owned_count)
+  self.owned_count = owned_count
+  self.still_needed_count = zo_max(self.needed_count - owned_count, 0)
+  self.times_to_craft = self.still_needed_count
 end
 
 function Parser:ToMatList()
@@ -232,6 +252,13 @@ function Parser:ToMatList()
     MatRow:FromName(self.aspect_rune.name)
   }
   return ml
+end
+
+function Parser:ToCraftMatList()
+  if self.times_to_craft < 1 then
+    return {}
+  end
+  return self:ToMatList()
 end
 
 function Parser:ToKnowList()
@@ -245,6 +272,9 @@ function Parser:ToKnowList()
 end
 
 function Parser:ToDolRequest(unique_id)
+  if self.times_to_craft < 1 then
+    return nil
+  end
   local o = {}
   o[1] = self.potency_rune.item_id -- potency_item_id
   o[2] = self.glyph.essence_rune.item_id -- essence_item_id

@@ -1,11 +1,14 @@
 TacticalDisplay = TacticalDisplay or {}
 TacticalDisplay.Panel = TacticalDisplay.Panel or {}
 local _Panel = TacticalDisplay.Panel
+
 local _DoOpponentTimeTick = TacticalDisplay.Data.DoOpponentTimeTick
 local _OnOpponentUpdated = TacticalDisplay.Data.OnOpponentUpdated
-local _ResetOpponentProcs = TacticalDisplay.Data.ResetOpponentProcs
+
+local _ClearTable = TacticalDisplay.Utilities.ClearTable
 local _FillDefaults = TacticalDisplay.Utilities.FillDefaults
 local _SortedKeys = TacticalDisplay.Utilities.SortedKeys
+
 ---@diagnostic disable-next-line: undefined-global
 local _AbilityTooltip = AbilityTooltip
 
@@ -29,18 +32,13 @@ local CONTENT_PADDING_H = 8
 local MAX_VISIBLE_OPPONENTS = 12
 local OPPONENT_ROW_HEIGHT = 23
 local OPPONENT_SIGNATURE_CAP = 4
-local OPPONENT_MAX_NAME_LABEL_WIDTH = 200
+local OPPONENT_MAX_NAME_LABEL_WIDTH = 160
 local OPPONENT_DD_LABEL_WIDTH = 45
 local OPPONENT_TANK_LABEL_WIDTH = 25
 local OPPONENT_ATTACK_ICON_MARGIN = 6
 local OPPONENT_ATTACK_ICON_SIZE = 20
 
 local ROW_HIGHLIGHT_DEFAULT = { 0.0, 0.0, 0.0, 0.5 }
-local ROW_HIGHLIGHT_MAP = {
-    ["Corrosive Armor"] = { 0.2, 0.8, 0.2, 0.5 },
-    ["Onslaught"] = { 0.8, 0.4, 0.0, 0.5 },
-    ["Choking Pollen"] = { 0.0, 0.8, 0.4, 0.5 }, -- PvE test
-}
 
 local _visibleOpponentEntries = {} -- [index] = { opponent, isActive }
 
@@ -82,7 +80,7 @@ local function CreateRowAnimation(parent)
     scaleAnim:SetEasingFunction(ZO_EaseOutQuadratic)
 
     local fadeOutAnim = timeline:InsertAnimation(ANIMATION_ALPHA, parent, 0)
-    fadeOutAnim:SetAlphaValues(1, 0.33)
+    fadeOutAnim:SetAlphaValues(1, 0.4)
     fadeOutAnim:SetDuration(_opponentVisibleDuration * 1000 / 3 * 2)
 
     return timeline
@@ -137,7 +135,7 @@ local function CreateUI()
     _backdrop:SetExcludeFromResizeToFitExtents(true)
     _backdrop:SetAnchorFill(_window)
     _backdrop:SetDrawLayer(DL_BACKGROUND)
-    _backdrop:SetCenterColor(0.3, 0.3, 0.3, 0.3)
+    _backdrop:SetCenterColor(0.0, 0.0, 0.0, 0.4)
     _backdrop:SetEdgeColor(1.0, 1.0, 1.0, 0.5)
     _backdrop:SetEdgeTexture("EsoUI/Art/Tooltips/UI-Border.dds", 8, 8, 2, 0)
     _backdrop:SetMouseEnabled(false)
@@ -370,8 +368,8 @@ local function RenderRowContents(row, opponentEntry)
         ClearRowSignature(row, i)
     end
 
-    if (opponent.lastBaseDamage or 0) > 0 then
-        row.ddLabel:SetText(string.format("%d||", opponent.lastBaseDamage))
+    if (opponent.peakDps or 0) > 0 then
+        row.ddLabel:SetText(string.format("%.1fk||", opponent.peakDps / 1000))
         row.ddLabel:SetColor(1, 1, 1, 1.0)
     else
         row.ddLabel:SetText("0000||")
@@ -393,24 +391,24 @@ local function RenderRowContents(row, opponentEntry)
     local abilityName = nil
     local attackMarkupParts = {}
 
-    if opponent.lastDealtAttack then
-        local attack = opponent.lastDealtAttack
-        attackIcon = attack.abilityIcon
-        abilityName = attack.abilityName
+    local lastDealtAttack = opponent.lastDealtAttack
+    if lastDealtAttack.sessionTimeMs then
+        attackIcon = lastDealtAttack.abilityIcon
+        abilityName = lastDealtAttack.abilityName
 
         local abilityMarkup
-        if attack.isCritical then
+        if lastDealtAttack.isCritical then
             abilityMarkup = "|cFFFF00" .. abilityName .. "|r"
         else
             abilityMarkup = abilityName
         end
         attackMarkupParts[#attackMarkupParts + 1] = abilityMarkup
 
-        local damageText = tostring(attack.damage)
+        local damageText = tostring(lastDealtAttack.damage)
         local damageMarkup
-        if attack.isBlocked then
+        if lastDealtAttack.isBlocked then
             damageMarkup = "|c7F00FF" .. damageText .. "|r"
-        elseif attack.isShielded then
+        elseif lastDealtAttack.isShielded then
             damageMarkup = "|c00FF00" .. damageText .. "|r"
         else
             damageMarkup = damageText
@@ -433,8 +431,8 @@ local function RenderRowContents(row, opponentEntry)
         row.needsNotice = false
     end
 
-    for buffName, buff in pairs(opponent.buffs) do
-        local hlColor = ROW_HIGHLIGHT_MAP[buffName]
+    for _, buff in pairs(opponent.buffs) do
+        local hlColor = buff.def.color
         -- only support one buff for now and no overlap
         if hlColor and not row.highlight.tdTimeline:IsPlaying() then
             row.highlight:SetCenterColor(unpack(hlColor))
@@ -533,14 +531,15 @@ local function RemoveVisibleOpponentAt(index)
     end
 end
 
-local function InsertVisibleOpponentAtTop(opponent, activate)
+local function InsertVisibleOpponentAtTop(opponent, activate, pinned)
     if #_visibleOpponentEntries >= MAX_VISIBLE_OPPONENTS then
         RemoveVisibleOpponentAt(#_visibleOpponentEntries)
     end
 
     table.insert(_visibleOpponentEntries, 1, {
         opponent = opponent,
-        isActive = activate,
+        isActive = activate or false,
+        isPinned = pinned or false,
     })
     local row = table.remove(_opponentRows, #_visibleOpponentEntries)
     table.insert(_opponentRows, 1, row)
@@ -552,18 +551,22 @@ local function InsertVisibleOpponentAtTop(opponent, activate)
     end
 end
 
-local function AddOrUpdateVisibleOpponent(opponent, activate)
+local function AddOrUpdateVisibleOpponent(opponent, activate, pinned)
     for index, entry in ipairs(_visibleOpponentEntries) do
         if entry.opponent == opponent then
-            entry.isActive = activate
+            if activate ~= nil then
+                entry.isActive = activate
+            end
+            if pinned ~= nil then
+                entry.isPinned = pinned
+            end
             _opponentRows[index].needsRender = true
             _opponentRows[index].needsNotice = activate
             return index
         end
     end
 
-    _ResetOpponentProcs(opponent)
-    InsertVisibleOpponentAtTop(opponent)
+    InsertVisibleOpponentAtTop(opponent, activate, pinned)
 end
 
 -------------------------------------------------------------------------------
@@ -581,8 +584,8 @@ local function CleanupOpponentEntries()
         local opponentEntry = _visibleOpponentEntries[index]
         local opponent = opponentEntry and opponentEntry.opponent
         if not opponent
-            or not opponent.lastSeen
-            or now - opponent.lastSeen >= _opponentVisibleDuration then
+            or (not opponentEntry.isPinned
+                and now - opponent.lastSeen >= _opponentVisibleDuration) then
             RemoveVisibleOpponentAt(index)
             changed = true
         else
@@ -608,10 +611,22 @@ local function CleanupOpponentEntries()
     end
 end
 
-local OPPONENT_UPDATE_NAME = "TacticalDisplayPanel_Update"
-
 local function OnOpponentUpdated(opponent, activate)
-    AddOrUpdateVisibleOpponent(opponent, activate)
+    AddOrUpdateVisibleOpponent(opponent, activate, nil)
+    ScheduleRenderTask()
+end
+
+local function HideAllOpponents()
+    _ClearTable(_visibleOpponentEntries)
+    for _, row in ipairs(_opponentRows) do
+        row.needsAnchor = true
+        row.needsRender = true
+    end
+    ScheduleRenderTask()
+end
+
+local function PinOpponent(opponent)
+    AddOrUpdateVisibleOpponent(opponent, nil, true)
     ScheduleRenderTask()
 end
 
@@ -619,13 +634,18 @@ end
 -- Public functions
 -------------------------------------------------------------------------------
 
-function _Panel.Initialize(savedVars)
+_Panel.HideAllOpponents = HideAllOpponents
+_Panel.PinOpponent = PinOpponent
+
+function _Panel.Initialize(savedVars, debug)
     savedVars.panel = savedVars.panel or _defaults
     _config = savedVars.panel
     _FillDefaults(_config, _defaults)
 
     CreateUI()
 end
+
+local OPPONENT_UPDATE_NAME = "TacticalDisplay_Panel_Update"
 
 function _Panel.Enable()
     if _isPanelEnabled then

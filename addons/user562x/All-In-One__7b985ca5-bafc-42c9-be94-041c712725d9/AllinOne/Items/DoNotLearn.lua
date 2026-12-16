@@ -158,7 +158,7 @@ local function OnUseItem(bagId, slotIndex)
     local key = BlockedKey(bagId, slotIndex)
     if not key then return false end
     ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK,
-        BLOCK_TEXT[key] .. " blocked. Use " .. LEARN_ANYWAY .. " to learn it.")
+        BLOCK_TEXT[key] .. " blocked. Press " .. ME:ActionButton("UI_SHORTCUT_TERTIARY", "Y") .. " Actions → " .. LEARN_ANYWAY .. " to learn it.")
     return true
 end
 
@@ -201,21 +201,21 @@ function DNL:SubmenuOption()
     return {
         type    = "submenu",
         name    = "Do Not Learn",
-        tooltip = "Stops you from learning things by accident.",
+        tooltip = "Stops you from learning recipes, motifs and more by accident.",
         options = {
             {
                 type    = "checklist",
                 name    = "Block",
                 choices = self.blockChoices,
                 default = defaultValues,
-                tooltip = "Stops you from learning these when you use them:\n" .. AllinOne:Bullets({
+                details = "Stops you from learning these by accident when you use them:\n" .. AllinOne:Bullets({
                            "Recipes: food and drink recipes",
                            "Furnishing Plans: plans for every crafting type",
                            "Motifs: crafting motifs and their chapters",
                            "Scribing: grimoires and scripts",
                            "Collectible Items: style pages and other items that unlock a collectible",
                            "Runeboxes: runeboxes and other containers that unlock a collectible",
-                       }) .. "\n\nTo learn one anyway, highlight it in your inventory and pick " .. LEARN_ANYWAY .. ".",
+                       }) .. "\n\nTo learn one anyway, highlight it in your inventory, press " .. ME:ActionButton("UI_SHORTCUT_TERTIARY", "Y") .. " Actions and pick " .. LEARN_ANYWAY .. ".\n\n" .. AllinOne:DefaultTip("None"),
                 getFunc = function()
                     local sv = SV()
                     local values = {}

@@ -9,8 +9,9 @@ ZO_CreateStringId("SI_BINDING_NAME_MWB_TOGGLE", L.BINDING_TOGGLE)
 local CONTROL_TEXTS = {
   MasterWritsCompanion_KeyWindowTitle = "KEEP_MATERIALS", MasterWritsCompanion_KeyWindowHint = "KEEP_HINT",
   MasterWritsCompanion_TotalsWindowTitle = "SESSION_TOTALS", MasterWritsCompanion_TotalsWindowHint = "SESSION_TOTALS_HINT",
-  MasterWritsCompanion_SettingsWindowSubtitle = "SETTINGS", MasterWritsCompanion_SettingsWindowPriceTitle = "SETTINGS_PRICE",
+  MasterWritsCompanion_SettingsWindowTitle = "SETTINGS", MasterWritsCompanion_SettingsWindowPriceTitle = "SETTINGS_PRICE",
   MasterWritsCompanion_SettingsWindowFeedbackTitle = "FEEDBACK", MasterWritsCompanion_SettingsWindowFeedbackHint = "SETTINGS_FEEDBACK_HINT",
+  MasterWritsCompanion_SettingsWindowPriceHint = "SETTINGS_PRICE_HINT",
   MasterWritsCompanion_SettingsWindowFeedbackMail = "BUTTON_FEEDBACK_MAIL", MasterWritsCompanion_SettingsWindowFeedbackESOUI = "BUTTON_FEEDBACK_ESOUI",
   MasterWritsCompanion_WindowKeyItems = "KEEP_MATERIALS", MasterWritsCompanion_WindowDeselectUnprofitable = "DESELECT_KEPT",
   MasterWritsCompanion_WindowPanelStatsReset = "RESET_SESSION", MasterWritsCompanion_WindowPanelStatsTotals = "BUTTON_SESSION_TOTALS",
@@ -213,8 +214,27 @@ local function NameWithCounters(group, part)
   return text .. MasterWritsCompanion.Report.Warnings(group, true)
 end
 
--- Vouchers for one writ of the group ("40-47" when its writs differ), shown even for unqueued writs.
+-- Gold per voucher of one writ of the group: its materials at the chosen price source over its vouchers
+-- (their middle when its writs differ). nil without prices.
+local function GoldPerVoucher(group)
+  if not group.costPerWrit or not group.voucherMax then return nil end
+  local vouchers = (group.voucherMin + group.voucherMax) / 2
+  return vouchers > 0 and group.costPerWrit / vouchers or nil
+end
+
+-- The Vouchers column shows gold per voucher instead while the list is sorted by it (clicks 3 and 4 on its header).
+local function ShowsGoldPerVoucher()
+  local sort = MasterWritsCompanion.sv.sort
+  return sort ~= nil and sort.column == "Vouchers" and sort.goldPerVoucher == true
+end
+
+-- Vouchers for one writ of the group ("40-47" when its writs differ), shown even for unqueued writs; or its gold
+-- per voucher.
 local function VoucherText(group)
+  if ShowsGoldPerVoucher() then
+    local value = GoldPerVoucher(group)
+    return value and Number(value) or "—"
+  end
   if not group.voucherMax then return "—" end
   if group.voucherMin == group.voucherMax then return tostring(group.voucherMax) end
   return string.format("%d-%d", group.voucherMin, group.voucherMax)
@@ -337,9 +357,10 @@ end
 function MasterWritsCompanion.UI.OnStyleEnter(row, label)
   local group = row.group
   if not (group and group.styled) then return end
+  local stone = MasterWritsCompanion.ItemName(MasterWritsCompanion.LinkFromItemId(MasterWritsCompanion.Gear.MIMIC_STONE_ID))
   ZO_Tooltips_ShowTextTooltip(label, TOP, group.mimic
-    and L.MIMIC_ON
-    or L.MIMIC_OFF)
+    and string.format(L.MIMIC_ON, stone)
+    or string.format(L.MIMIC_OFF, stone))
 end
 
 -- Some price addons (ESO-Hub) don't read the tooltip but the row under the mouse, as an inventory row: its
@@ -548,15 +569,6 @@ function MasterWritsCompanion.UI.ShowRowMenu(row)
   ShowMenu(row)
 end
 
--- The full set, style and trait names, for cells too narrow to show them.
-local function AddGearLine(group)
-  if not group.setName then return end
-  local parts = { L.TOOLTIP_SET .. group.setName }
-  if group.styleName then table.insert(parts, L.TOOLTIP_STYLE .. group.styleName) end
-  table.insert(parts, L.TOOLTIP_TRAIT .. (group.traitName or "?"))
-  ItemTooltip:AddLine(L.TOOLTIP_PREFIX .. table.concat(parts, "  ·  "), "ZoFontGame", ZO_NORMAL_TEXT:UnpackRGB())
-end
-
 function MasterWritsCompanion.UI.OnRowEnter(row)
   if not (row.group or row.sealed) then return end
   row:GetNamedChild("Highlight"):SetHidden(false)
@@ -580,7 +592,6 @@ function MasterWritsCompanion.UI.OnRowEnter(row)
         or L.STATE_UNKNOWN,
     }
     ItemTooltip:AddLine(L.TOOLTIP_PREFIX .. lines[row.part], "ZoFontGame", ZO_ColorDef:New(TINT_HEX[RowTint(row.group, row.part)]):UnpackRGB())
-    AddGearLine(row.group)
   else
     local writ
     for _, candidate in ipairs(row.group.writs) do
@@ -590,7 +601,6 @@ function MasterWritsCompanion.UI.OnRowEnter(row)
       end
     end
     ItemTooltip:SetBagItem(writ.bag, writ.slot)
-    AddGearLine(row.group)
     if row.group.problem then
       ItemTooltip:AddLine(L.TOOLTIP_PREFIX .. row.group.problem, "ZoFontGame", ZO_ERROR_COLOR:UnpackRGB())
     end
@@ -909,18 +919,38 @@ local function StatColumn(column, writs, vouchers, materials)
   end
 end
 
--- Queued and ready: the writs of the current tab. Turned in: the session journal, for the same crafts.
-local function RefreshStats(totals)
+-- Every writ, whatever tab is open. Queued and ready: the plan's writs. Turned in: the session journal.
+local function RefreshStats(groups)
+  local totals = MasterWritsCompanion.Plan.Totals(groups)
   StatColumn(1, totals.writs, totals.vouchers, totals.materials)
   StatColumn(2, totals.ready, totals.readyVouchers, totals.readyMaterials)
-  local tab = MasterWritsCompanion.sv.tab
-  local count, vouchers, materials = MasterWritsCompanion.Journal.Completed(tab ~= "all" and { [tab] = true } or nil)
+  local count, vouchers, materials = MasterWritsCompanion.Journal.Completed()
   local gold = 0
   for _, material in pairs(materials) do
     gold = gold + material.amount * (MasterWritsCompanion.Price.Of(material.link) or 0)
   end
   StatColumn(3, count, vouchers, gold)
   panel:GetNamedChild("StatsSession"):SetText(MasterWritsCompanion.Session.Summary())
+  MasterWritsCompanion.UI.RefreshXpGained()
+end
+
+-- 3000636 -> "3,000,636", commas whatever the client's language.
+local function WithCommas(value)
+  local text, count = tostring(zo_round(value)), 0
+  repeat text, count = text:gsub("^(%d+)(%d%d%d)", "%1,%2") until count == 0
+  return text
+end
+
+-- Next to the session's start: the experience and gold writs gave since. Experience as the game shortens it,
+-- gold in full.
+function MasterWritsCompanion.UI.RefreshXpGained()
+  if not panel then return end
+  panel:GetNamedChild("StatsXp"):SetText(string.format("|t22:22:/esoui/art/icons/icon_experience.dds|t %s",
+    ZO_AbbreviateAndLocalizeNumber(MasterWritsCompanion.XpBonus.Gained(), 1, true)))
+  panel:GetNamedChild("StatsGold"):SetText(string.format("|t18:18:/esoui/art/currency/currency_gold.dds|t %s",
+    WithCommas(MasterWritsCompanion.XpBonus.GoldGained())))
+  panel:GetNamedChild("StatsVouchers"):SetText(string.format("|t18:18:/esoui/art/currency/currency_writvoucher.dds|t %s",
+    WithCommas(MasterWritsCompanion.XpBonus.VouchersGained())))
 end
 
 -- Turn-in panel
@@ -944,6 +974,9 @@ local function TurnInCell(parent, row, column)
   label:SetAnchor(TOPLEFT, parent, TOPLEFT, column.x, row * TURN_IN_ROW_HEIGHT)
   return label
 end
+
+-- Set on every Turn in refresh: Autodelivery has nothing to do (its box is disabled).
+local autodeliveryIdle = false
 
 local function InitTurnIn()
   local section = panel:GetNamedChild("TurnIn")
@@ -971,11 +1004,17 @@ local function InitTurnIn()
   local auto = section:GetNamedChild("AutoHandIn")
   ZO_CheckButton_SetLabelText(auto, L.AUTODELIVERY)
   auto:SetHandler("OnMouseEnter", function(self)
-    ZO_Tooltips_ShowTextTooltip(self, LEFT, L.AUTODELIVERY_TOOLTIP)
+    ZO_Tooltips_ShowTextTooltip(self, LEFT, L.AUTODELIVERY_TOOLTIP
+      .. (autodeliveryIdle and "\n\n" .. MasterWritsCompanion.Colorize(C.ORANGE, L.AUTODELIVERY_NOTHING) or ""))
   end)
   auto:SetHandler("OnMouseExit", ZO_Tooltips_HideTextTooltip)
   ZO_CheckButton_SetCheckState(auto, false)
   ZO_CheckButton_SetToggleFunction(auto, function(_, checked) MasterWritsCompanion.TurnIn.SetAutoHandIn(checked) end)
+  local open = section:GetNamedChild("OpenRewards")
+  ZO_CheckButton_SetLabelText(open, L.OPEN_REWARDS)
+  open:SetHandler("OnMouseEnter", function(self) ZO_Tooltips_ShowTextTooltip(self, LEFT, L.OPEN_REWARDS_TOOLTIP) end)
+  open:SetHandler("OnMouseExit", ZO_Tooltips_HideTextTooltip)
+  ZO_CheckButton_SetToggleFunction(open, function(_, checked) MasterWritsCompanion.Rewards.SetOn(checked) end)
 end
 
 -- The advice and its color: yellow = wait (something is running), green = go hand in at the mediator,
@@ -1142,7 +1181,12 @@ local function RefreshTurnIn(groups)
   section:GetNamedChild("Info"):SetText(string.format(L.TURNIN_INFO,
     questCount, unknown > 0 and string.format(L.TURNIN_UNKNOWN_CRAFT, unknown) or "", (MasterWritsCompanion.Journal.Completed())))
   MasterWritsCompanion.TurnIn.CheckFinished(totals, event)
-  ZO_CheckButton_SetCheckState(section:GetNamedChild("AutoHandIn"), MasterWritsCompanion.TurnIn.IsAutoHandIn())
+  local autoBox = section:GetNamedChild("AutoHandIn")
+  ZO_CheckButton_SetCheckState(autoBox, MasterWritsCompanion.TurnIn.IsAutoHandIn())
+  -- Nothing to deliver: it can't be switched on (it would go off at once), the tooltip says why.
+  autodeliveryIdle = not MasterWritsCompanion.TurnIn.IsAutoHandIn() and not MasterWritsCompanion.TurnIn.HasWork(totals, event)
+  ZO_CheckButton_SetEnableState(autoBox, not autodeliveryIdle)
+  ZO_CheckButton_SetCheckState(section:GetNamedChild("OpenRewards"), MasterWritsCompanion.Rewards.IsOn())
   local step, kind = NextTurnInStep(totals, event)
   -- The holiday quest's step: replaces an idle master writ step, else its own line (not for a merely ready writ).
   local eventStep = EventTurnInStep()
@@ -1183,6 +1227,7 @@ local function RefreshTurnIn(groups)
   local startable = MasterWritsCompanion.TurnIn.StartableCrafts(groups)
   SetButtonEnabled(section:GetNamedChild("Start"), not bankOpen and not busy and startable > 0)
   section:GetNamedChild("Start"):SetText(startable > 0 and string.format(L.BUTTON_START_COUNT, startable) or L.BUTTON_START)
+  MasterWritsCompanion.XpWindow.Refresh()
 end
 
 -- Layout
@@ -1269,6 +1314,7 @@ end
 
 function MasterWritsCompanion.UI.TogglePanel(name)
   MasterWritsCompanion.sv.panel = MasterWritsCompanion.sv.panel ~= name and name or nil
+  MasterWritsCompanion.XpWindow.Hide()
   LayoutPanel()
   MasterWritsCompanion.UI.Refresh("view")
 end
@@ -1420,7 +1466,11 @@ local SORT_VALUES = {
     return item.planned or 0
   end,
   Ready = function(item) return item.ready or -1 end,
-  Vouchers = function(item) return item.voucherMax or 0 end,
+  -- Vouchers, or gold per voucher (writs without a price last when the best come first).
+  Vouchers = function(item)
+    if ShowsGoldPerVoucher() then return GoldPerVoucher(item) or -1 end
+    return item.voucherMax or 0
+  end,
   QualitySort = function(item) return item.quality or 0 end,
 }
 local TEXT_COLUMNS = { Type = true, Name = true, Set = true, Style = true, Trait = true }
@@ -1455,6 +1505,9 @@ ApplyHeaderTitles = function()
   local sort = MasterWritsCompanion.sv.sort
   for child, text in pairs(headerTitles[MasterWritsCompanion.sv.tab == "sealed" and "sealed" or "writs"]) do
     local active = sort and sort.column == child
+    if child == "Vouchers" and text ~= "" and ShowsGoldPerVoucher() then
+      text = L.HEADER_GOLD_PER_VOUCHER
+    end
     if child == "Type" and text ~= "" then
       text = active and TYPE_SORT_ARROW[sort.desc] or TYPE_SORT_IDLE
     elseif active and text ~= "" then
@@ -1464,9 +1517,13 @@ ApplyHeaderTitles = function()
   end
 end
 
+-- A column again reverses its order. The Vouchers column goes round four: vouchers most first, fewest first,
+-- then gold per voucher most first, least first (its header and values switch to g/v), and back.
 function MasterWritsCompanion.UI.SortBy(column)
   local sort = MasterWritsCompanion.sv.sort
-  if sort and sort.column == column then
+  if sort and sort.column == column and column == "Vouchers" and not sort.desc then
+    sort.desc, sort.goldPerVoucher = true, not sort.goldPerVoucher or nil
+  elseif sort and sort.column == column then
     sort.desc = not sort.desc
   else
     MasterWritsCompanion.sv.sort = { column = column, desc = not TEXT_COLUMNS[column] }
@@ -1685,7 +1742,7 @@ function MasterWritsCompanion.UI.RefreshNow()
   if MasterWritsCompanion.sv.panel == "Materials" then
     RefreshMaterials(groups)
   elseif MasterWritsCompanion.sv.panel == "Stats" then
-    RefreshStats(totals)
+    RefreshStats(plan.groups)
   elseif MasterWritsCompanion.sv.panel == "TurnIn" then
     RefreshTurnIn(plan.groups)
   end
@@ -1779,6 +1836,7 @@ end
 
 function MasterWritsCompanion.UI.OnWindowHidden()
   MasterWritsCompanion.sv.windowOpen = false
+  MasterWritsCompanion.XpWindow.Hide()
   ClearTooltip(ItemTooltip)
 end
 
@@ -1978,6 +2036,12 @@ local function InitList()
   ApplyColumnWidths(header)
   InitColumnGrips(header)
   StyleHeader(header, headerTitles.writs, { "BG", "Quality", "TypeIcon", "Minus", "Plus", "ReadyBar", "ReadyFill" })
+  local vouchers = header:GetNamedChild("Vouchers")
+  vouchers:SetHandler("OnMouseEnter", function(self)
+    if MasterWritsCompanion.sv.tab ~= "sealed" then ZO_Tooltips_ShowTextTooltip(self, TOP,
+      string.format(L.SORT_VOUCHERS_TOOLTIP, SORT_ARROW[true], SORT_ARROW[false], SORT_ARROW[true], SORT_ARROW[false])) end
+  end)
+  vouchers:SetHandler("OnMouseExit", ZO_Tooltips_HideTextTooltip)
   for column in pairs(SORT_VALUES) do
     local label = header:GetNamedChild(column)
     label:SetMouseEnabled(true)
@@ -2095,7 +2159,7 @@ end
 
 local function RaisePopups()
   for _, name in ipairs({ "ItemTooltip", "InformationTooltip", "ComparativeTooltip1", "ComparativeTooltip2",
-      "PopupTooltip", "ZO_Menu" }) do
+      "PopupTooltip", "ZO_Menu", "ZO_ComboBoxDropdown_Singleton_Keyboard" }) do
     local control = _G[name]
     local owner = control and control.GetOwningWindow and control:GetOwningWindow()
     if owner then
@@ -2127,11 +2191,8 @@ local function VisibleTopLevels()
     -- Another addon may put a field of its own named IsHidden on its window (a boolean, say): such a window is
     -- skipped, never called.
     local isHidden = child and child.IsHidden
-    if type(isHidden) == "function" then
-      local ok, hidden = pcall(isHidden, child)
-      if ok and not hidden then
-        visible[child] = true
-      end
+    if type(isHidden) == "function" and not isHidden(child) then
+      visible[child] = true
     end
   end
   return visible

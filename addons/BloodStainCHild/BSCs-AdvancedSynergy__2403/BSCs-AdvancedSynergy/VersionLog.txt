@@ -1,3 +1,42 @@
+v 2.3.13 (11.12.2026)
++ Added optional Ultimate threshold (0-500) for Werewolf Devour and Kraglen synergy.
++ 0 disables the Ultimate check; otherwise the synergy is available only below the configured Ultimate value.
++ Synced CanUseSynergy debug fix.
++ Code Cleanup - removed unused old stuff
++ Fix on Priority role change select
++ fixed Keybinds
++ Improved performance by optimizing debug output.
++ Optimized HRC confirmation dialog and group range checks.
++ Replaced executable Lua preset imports with a safe data parser.
++ Improved preset validation and compatibility.
++ Blocking preset sharing requires matching addon schema versions.
+
+v 2.3.12
++ fixed LibGroupBroadcast Blocking schema mismatch caused by legacy SavedVariable keys
++ received Priority/Blocking presets show an add-confirmation dialog outside combat
++ confirmation dialog is suppressed/closed in combat; chat "Click here to add" remains available
+
+v 2.3.11
++ replaced Priority preset group-chat sharing with optional LibGroupBroadcast sharing
++ added LibGroupBroadcast sharing for Blocking presets
++ added local "Click here to add" import links for received Priority/Blocking presets
++ share buttons are disabled with an explanatory tooltip when LibGroupBroadcast is unavailable
++ added lazy-safe Blocking preset dropdown refresh for received presets
+
+v 2.3.10
++ fixed Priority dropdown update before settings controls are created
++ fixed U51 Priority preset group sharing transport
+
+v 2.3.9
++ Update 51 / API 101051
++ fixed Alkosh Allow reapply preset migration and reapply state
++ added group sharing for Priority presets
++ fixed legacy Priority preset conversion
+
+v 2.3.8
++ fixed share function imports
++ added Textbox for searching in known synergys at Priority System
+
 v 2.3.7
 + fixed loading issue with Wizzard Plugin
 + fixed werwolf synergy naming

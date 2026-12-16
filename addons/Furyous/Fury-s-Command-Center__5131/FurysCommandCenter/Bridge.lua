@@ -77,7 +77,7 @@ end
 -- Seconds until the weekly endeavors start over (0: not known). 1.0.18: the game gives the
 -- moment of the reset; a small number is taken as seconds left.
 local function WeeklyLeft()
-    local reset = GetTimedActivityTypeResetTimeS(TIMED_ACTIVITY_TYPE_WEEKLY) or 0
+    local reset = GetTimedActivityTypeResetTimeS(TIMED_ACTIVITY_TYPE_WEEKLY)
     if reset > 1000000000 then reset = reset - GetTimeStamp() end
     return zo_max(0, reset)
 end
@@ -199,7 +199,7 @@ local function BuiltinTimeline(now)
     -- 1.0.20: Fury's Character Tracker lists research and riding for every character; without
     -- it, the character you are on.
     if not FurysCharacterTracker then
-        local riding = GetTimeUntilCanBeTrained() or 0
+        local riding = GetTimeUntilCanBeTrained()
         if riding > 0 then
             list[#list + 1] = { at = now + zo_floor(riding / 1000), text = "Riding lesson ready", sub = zo_strformat("<<1>>", GetUnitName("player")) }
         end

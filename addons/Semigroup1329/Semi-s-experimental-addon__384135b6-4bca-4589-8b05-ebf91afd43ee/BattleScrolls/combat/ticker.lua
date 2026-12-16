@@ -4,7 +4,7 @@
 -- ArithmancerInstance across all tick listeners (meter, sender)
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

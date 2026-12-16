@@ -23,6 +23,8 @@ local PetNames = LuiData.Data.PetNames
 local pairs = pairs
 local table = table
 local table_insert = table.insert
+local COMBAT_MECHANIC_FLAGS_MAGICKA = COMBAT_MECHANIC_FLAGS_MAGICKA
+local COMBAT_MECHANIC_FLAGS_STAMINA = COMBAT_MECHANIC_FLAGS_STAMINA
 
 local function ApplyCustomPlayerHideBarLayout()
     UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)
@@ -345,39 +347,39 @@ function UnitFrames.CreateConsoleSettings()
             default = Defaults.DefaultIncTransparency,
         }
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_UF_DFRAMES_LABEL),
-            tooltip = GetString(LUIE_STRING_LAM_UF_DFRAMES_LABEL_TP),
-            items = formatDropdownItems,
-            getFunction = function ()
-                return formatDropdownGetData(Settings.Format)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.Format = item.data or item.name or value
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.Format),
-            disable = function ()
-                return not LUIE.SV.UnitFrames_Enabled
-            end,
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_UF_DFRAMES_LABEL),
+                tooltip = GetString(LUIE_STRING_LAM_UF_DFRAMES_LABEL_TP),
+                items = formatDropdownItems,
+                getFunction = function ()
+                    return formatDropdownGetData(Settings.Format)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.Format = item.data or item.name or value
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.Format),
+                disable = function ()
+                    return not LUIE.SV.UnitFrames_Enabled
+                end,
+            })
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_FONT),
-            tooltip = GetString(LUIE_STRING_LAM_UF_DFRAMES_FONT_TP),
-            items = SettingsAPI:GetFontsList(),
-            getFunction = function ()
-                return { data = Settings.DefaultFontFace }
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.DefaultFontFace = item.data or item.name or value
-                SettingsAPI:MarkUnitFramesFontDeferred("default")
-            end,
-            disable = function ()
-                return not LUIE.SV.UnitFrames_Enabled
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.DefaultFontFace),
-        })
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_FONT),
+                tooltip = GetString(LUIE_STRING_LAM_UF_DFRAMES_FONT_TP),
+                items = SettingsAPI:GetFontsList(),
+                getFunction = function ()
+                    return { data = Settings.DefaultFontFace }
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.DefaultFontFace = item.data or item.name or value
+                    SettingsAPI:MarkUnitFramesFontDeferred("default")
+                end,
+                disable = function ()
+                    return not LUIE.SV.UnitFrames_Enabled
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.DefaultFontFace),
+            })
         settings[#settings + 1] =
         {
             type = LHAS.ST_SLIDER,
@@ -399,23 +401,23 @@ function UnitFrames.CreateConsoleSettings()
             default = Defaults.DefaultFontSize,
         }
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_FONT_STYLE),
-            tooltip = GetString(LUIE_STRING_LAM_UF_DFRAMES_FONT_STYLE_TP),
-            items = defaultFramesFontStyleItems,
-            getFunction = function ()
-                return { data = Settings.DefaultFontStyle }
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.DefaultFontStyle = item.data or item.name or value
-                SettingsAPI:MarkUnitFramesFontDeferred("default")
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.DefaultFontStyle),
-            disable = function ()
-                return not LUIE.SV.UnitFrames_Enabled
-            end,
-        })
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_FONT_STYLE),
+                tooltip = GetString(LUIE_STRING_LAM_UF_DFRAMES_FONT_STYLE_TP),
+                items = defaultFramesFontStyleItems,
+                getFunction = function ()
+                    return { data = Settings.DefaultFontStyle }
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.DefaultFontStyle = item.data or item.name or value
+                    SettingsAPI:MarkUnitFramesFontDeferred("default")
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.DefaultFontStyle),
+                disable = function ()
+                    return not LUIE.SV.UnitFrames_Enabled
+                end,
+            })
         settings[#settings + 1] =
         {
             type = LHAS.ST_COLOR,
@@ -1208,42 +1210,42 @@ function UnitFrames.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_LEFT),
-            tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_LEFT_TP),
-            items = formatDropdownItems,
-            getFunction = function ()
-                return formatDropdownGetData(Settings.CustomFormatOnePlayer)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CustomFormatOnePlayer = item.data or item.name or value
-                UnitFrames.CustomFramesFormatLabels(true)
-                UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatOnePlayer),
-            disable = function ()
-                return not LUIE.SV.UnitFrames_Enabled
-            end,
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_LEFT),
+                tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_LEFT_TP),
+                items = formatDropdownItems,
+                getFunction = function ()
+                    return formatDropdownGetData(Settings.CustomFormatOnePlayer)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CustomFormatOnePlayer = item.data or item.name or value
+                    UnitFrames.CustomFramesFormatLabels(true)
+                    UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatOnePlayer),
+                disable = function ()
+                    return not LUIE.SV.UnitFrames_Enabled
+                end,
+            })
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_RIGHT),
-            tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_RIGHT_TP),
-            items = formatDropdownItems,
-            getFunction = function ()
-                return formatDropdownGetData(Settings.CustomFormatTwoPlayer)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CustomFormatTwoPlayer = item.data or item.name or value
-                UnitFrames.CustomFramesFormatLabels(true)
-                UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatTwoPlayer),
-            disable = function ()
-                return not LUIE.SV.UnitFrames_Enabled
-            end,
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_RIGHT),
+                tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_RIGHT_TP),
+                items = formatDropdownItems,
+                getFunction = function ()
+                    return formatDropdownGetData(Settings.CustomFormatTwoPlayer)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CustomFormatTwoPlayer = item.data or item.name or value
+                    UnitFrames.CustomFramesFormatLabels(true)
+                    UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatTwoPlayer),
+                disable = function ()
+                    return not LUIE.SV.UnitFrames_Enabled
+                end,
+            })
 
         settings[#settings + 1] =
         {
@@ -1462,6 +1464,25 @@ function UnitFrames.CreateConsoleSettings()
                 return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesPlayer and Settings.PlayerEnableAltbarXP)
             end,
             default = Defaults.PlayerChampionColour,
+        }
+
+        settings[#settings + 1] =
+        {
+            type = LHAS.ST_CHECKBOX,
+            label = GetString(LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR),
+            tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR_TP),
+            getFunction = function ()
+                return Settings.PlayerEnableAltbarVeterancy
+            end,
+            setFunction = function (value)
+                Settings.PlayerEnableAltbarVeterancy = value
+                UnitFrames.CustomFramesSetupAlternative()
+                UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)
+            end,
+            disable = function ()
+                return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesPlayer)
+            end,
+            default = Defaults.PlayerEnableAltbarVeterancy,
         }
 
         settings[#settings + 1] =
@@ -1721,42 +1742,42 @@ function UnitFrames.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_LEFT),
-            tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_LEFT_TP),
-            items = formatDropdownItems,
-            getFunction = function ()
-                return formatDropdownGetData(Settings.CustomFormatOneTarget)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CustomFormatOneTarget = item.data or item.name or value
-                UnitFrames.CustomFramesFormatLabels(true)
-                UnitFrames.CustomFramesApplyLayoutReticleoverFrame(false)
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatOneTarget),
-            disable = function ()
-                return not LUIE.SV.UnitFrames_Enabled
-            end,
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_LEFT),
+                tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_LEFT_TP),
+                items = formatDropdownItems,
+                getFunction = function ()
+                    return formatDropdownGetData(Settings.CustomFormatOneTarget)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CustomFormatOneTarget = item.data or item.name or value
+                    UnitFrames.CustomFramesFormatLabels(true)
+                    UnitFrames.CustomFramesApplyLayoutReticleoverFrame(false)
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatOneTarget),
+                disable = function ()
+                    return not LUIE.SV.UnitFrames_Enabled
+                end,
+            })
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_RIGHT),
-            tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_RIGHT_TP),
-            items = formatDropdownItems,
-            getFunction = function ()
-                return formatDropdownGetData(Settings.CustomFormatTwoTarget)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CustomFormatTwoTarget = item.data or item.name or value
-                UnitFrames.CustomFramesFormatLabels(true)
-                UnitFrames.CustomFramesApplyLayoutReticleoverFrame(false)
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatTwoTarget),
-            disable = function ()
-                return not LUIE.SV.UnitFrames_Enabled
-            end,
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_RIGHT),
+                tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_RIGHT_TP),
+                items = formatDropdownItems,
+                getFunction = function ()
+                    return formatDropdownGetData(Settings.CustomFormatTwoTarget)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CustomFormatTwoTarget = item.data or item.name or value
+                    UnitFrames.CustomFramesFormatLabels(true)
+                    UnitFrames.CustomFramesApplyLayoutReticleoverFrame(false)
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatTwoTarget),
+                disable = function ()
+                    return not LUIE.SV.UnitFrames_Enabled
+                end,
+            })
 
         settings[#settings + 1] =
         {
@@ -2460,24 +2481,24 @@ function UnitFrames.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_UF_CFRAMES_ALIGN_LABEL_CENTER_FORM),
-            tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMES_ALIGN_LABEL_CENTER_FORM),
-            items = formatDropdownItems,
-            getFunction = function ()
-                return formatDropdownGetData(Settings.CustomFormatCenterLabel)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CustomFormatCenterLabel = item.data or item.name or value
-                UnitFrames.CustomFramesFormatLabels(true)
-                UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)
-                UnitFrames.CustomFramesApplyLayoutReticleoverFrame(false)
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatCenterLabel),
-            disable = function ()
-                return not LUIE.SV.UnitFrames_Enabled
-            end,
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_UF_CFRAMES_ALIGN_LABEL_CENTER_FORM),
+                tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMES_ALIGN_LABEL_CENTER_FORM),
+                items = formatDropdownItems,
+                getFunction = function ()
+                    return formatDropdownGetData(Settings.CustomFormatCenterLabel)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CustomFormatCenterLabel = item.data or item.name or value
+                    UnitFrames.CustomFramesFormatLabels(true)
+                    UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)
+                    UnitFrames.CustomFramesApplyLayoutReticleoverFrame(false)
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatCenterLabel),
+                disable = function ()
+                    return not LUIE.SV.UnitFrames_Enabled
+                end,
+            })
     end)
 
     -- Build Additional Player Frame Display Options Section
@@ -2806,42 +2827,42 @@ function UnitFrames.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_LEFT),
-            tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_LEFT_TP),
-            items = formatDropdownItems,
-            getFunction = function ()
-                return formatDropdownGetData(Settings.CustomFormatOneGroup)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CustomFormatOneGroup = item.data or item.name or value
-                UnitFrames.CustomFramesFormatLabels(true)
-                UnitFrames.CustomFramesApplyLayoutGroup(false)
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatOneGroup),
-            disable = function ()
-                return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesGroup)
-            end,
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_LEFT),
+                tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_LEFT_TP),
+                items = formatDropdownItems,
+                getFunction = function ()
+                    return formatDropdownGetData(Settings.CustomFormatOneGroup)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CustomFormatOneGroup = item.data or item.name or value
+                    UnitFrames.CustomFramesFormatLabels(true)
+                    UnitFrames.CustomFramesApplyLayoutGroup(false)
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatOneGroup),
+                disable = function ()
+                    return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesGroup)
+                end,
+            })
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_RIGHT),
-            tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_RIGHT_TP),
-            items = formatDropdownItems,
-            getFunction = function ()
-                return formatDropdownGetData(Settings.CustomFormatTwoGroup)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CustomFormatTwoGroup = item.data or item.name or value
-                UnitFrames.CustomFramesFormatLabels(true)
-                UnitFrames.CustomFramesApplyLayoutGroup(false)
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatTwoGroup),
-            disable = function ()
-                return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesGroup)
-            end,
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_RIGHT),
+                tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_RIGHT_TP),
+                items = formatDropdownItems,
+                getFunction = function ()
+                    return formatDropdownGetData(Settings.CustomFormatTwoGroup)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CustomFormatTwoGroup = item.data or item.name or value
+                    UnitFrames.CustomFramesFormatLabels(true)
+                    UnitFrames.CustomFramesApplyLayoutGroup(false)
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatTwoGroup),
+                disable = function ()
+                    return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesGroup)
+                end,
+            })
 
         settings[#settings + 1] =
         {
@@ -3297,23 +3318,23 @@ function UnitFrames.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL),
-            tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_TP),
-            items = formatDropdownItems,
-            getFunction = function ()
-                return formatDropdownGetData(Settings.CustomFormatRaid)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CustomFormatRaid = item.data or item.name or value
-                UnitFrames.CustomFramesFormatLabels(true)
-                UnitFrames.CustomFramesApplyLayoutRaid(false)
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatRaid),
-            disable = function ()
-                return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesRaid)
-            end,
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL),
+                tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_TP),
+                items = formatDropdownItems,
+                getFunction = function ()
+                    return formatDropdownGetData(Settings.CustomFormatRaid)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CustomFormatRaid = item.data or item.name or value
+                    UnitFrames.CustomFramesFormatLabels(true)
+                    UnitFrames.CustomFramesApplyLayoutRaid(false)
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatRaid),
+                disable = function ()
+                    return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesRaid)
+                end,
+            })
 
         settings[#settings + 1] =
         {
@@ -3413,10 +3434,10 @@ function UnitFrames.CreateConsoleSettings()
             tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG_TP),
             items =
             {
-                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_COLUMN),      data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_COLUMN      },
-                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_TWO_COLUMN),  data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_TWO_COLUMN },
-                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_GRID),        data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_GRID        },
-                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_ROW),         data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_ROW         }
+                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_COLUMN),     data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_COLUMN     },
+                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_TWO_COLUMN), data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_TWO_COLUMN },
+                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_GRID),       data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_GRID       },
+                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_ROW),        data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_ROW        }
             },
             getFunction = function ()
                 -- Migrates pre-U51 "1 x 9" / "3 x 3" / "9 x 1" values to a shape
@@ -4632,23 +4653,23 @@ function UnitFrames.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL),
-            tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_TP),
-            items = formatDropdownItems,
-            getFunction = function ()
-                return formatDropdownGetData(Settings.CustomFormatCompanion)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CustomFormatCompanion = item.data or item.name or value
-                UnitFrames.CustomFramesFormatLabels(true)
-                UnitFrames.CustomFramesApplyLayoutCompanion(false)
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatCompanion),
-            disable = function ()
-                return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesCompanion)
-            end,
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL),
+                tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_TP),
+                items = formatDropdownItems,
+                getFunction = function ()
+                    return formatDropdownGetData(Settings.CustomFormatCompanion)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CustomFormatCompanion = item.data or item.name or value
+                    UnitFrames.CustomFramesFormatLabels(true)
+                    UnitFrames.CustomFramesApplyLayoutCompanion(false)
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatCompanion),
+                disable = function ()
+                    return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesCompanion)
+                end,
+            })
 
         settings[#settings + 1] =
         {
@@ -4881,9 +4902,13 @@ function UnitFrames.CreateConsoleSettings()
             end,
             setFunction = function (value)
                 Settings.CompanionAbilityTrack.enabled = value
+                if value and not UnitFrames.CompanionAbilityTrack.companionAbilityTrackData then
+                    UnitFrames.CompanionAbilityTrack.CreateCompanionAbilityTrackData()
+                    UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:Initialize()
+                end
                 UnitFrames.CustomFramesApplyLayoutCompanion(false)
-                if UnitFrames.companionAbilityTrack then
-                    UnitFrames.companionAbilityTrack:RefreshAll()
+                if UnitFrames.CompanionAbilityTrack.companionAbilityTrackData then
+                    UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
                 end
             end,
             disable = function ()
@@ -4923,9 +4948,7 @@ function UnitFrames.CreateConsoleSettings()
             end,
             setFunction = function (value)
                 Settings.CompanionAbilityTrack.showEffectTimer = value
-                if UnitFrames.companionAbilityTrack then
-                    UnitFrames.companionAbilityTrack:RefreshAll()
-                end
+                UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
             end,
             disable = function ()
                 return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesCompanion and Settings.CompanionAbilityTrack.enabled)
@@ -4943,9 +4966,7 @@ function UnitFrames.CreateConsoleSettings()
             end,
             setFunction = function (value)
                 Settings.CompanionAbilityTrack.showStacks = value
-                if UnitFrames.companionAbilityTrack then
-                    UnitFrames.companionAbilityTrack:RefreshAll()
-                end
+                UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
             end,
             disable = function ()
                 return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesCompanion and Settings.CompanionAbilityTrack.enabled)
@@ -5008,23 +5029,23 @@ function UnitFrames.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL),
-            tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_TP),
-            items = formatDropdownItems,
-            getFunction = function ()
-                return formatDropdownGetData(Settings.CustomFormatPet)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CustomFormatPet = item.data or item.name or value
-                UnitFrames.CustomFramesFormatLabels(true)
-                UnitFrames.CustomFramesApplyLayoutPet(false)
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatPet),
-            disable = function ()
-                return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesPet)
-            end,
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL),
+                tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_TP),
+                items = formatDropdownItems,
+                getFunction = function ()
+                    return formatDropdownGetData(Settings.CustomFormatPet)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CustomFormatPet = item.data or item.name or value
+                    UnitFrames.CustomFramesFormatLabels(true)
+                    UnitFrames.CustomFramesApplyLayoutPet(false)
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatPet),
+                disable = function ()
+                    return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesPet)
+                end,
+            })
 
         settings[#settings + 1] =
         {
@@ -5392,22 +5413,22 @@ function UnitFrames.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL),
-            tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_TP),
-            items = formatDropdownItems,
-            getFunction = function ()
-                return formatDropdownGetData(Settings.CustomFormatBoss)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CustomFormatBoss = item.data or item.name or value
-                UnitFrames.CustomFramesFormatLabels(true)
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatBoss),
-            disable = function ()
-                return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesBosses)
-            end,
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL),
+                tooltip = GetString(LUIE_STRING_LAM_UF_SHARED_LABEL_TP),
+                items = formatDropdownItems,
+                getFunction = function ()
+                    return formatDropdownGetData(Settings.CustomFormatBoss)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CustomFormatBoss = item.data or item.name or value
+                    UnitFrames.CustomFramesFormatLabels(true)
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.CustomFormatBoss),
+                disable = function ()
+                    return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesBosses)
+                end,
+            })
 
         settings[#settings + 1] =
         {

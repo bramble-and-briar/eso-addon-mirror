@@ -4,11 +4,11 @@
 -- The question its lines answer: which part of the saved tree holds the bytes the game loads at every login and
 -- writes at every menu's closing? (T6: the saved data's bytes by part.)
 --
---   saved: the saved data in memory, counted 20 s after arriving by walking GuildMarketSavedVars itself: about
+--   saved D04: the saved data in memory, counted 20 s after arriving by walking GuildMarketSavedVars itself: about
 --          4.52 MB in 31 parts (12,345 strings holding 3.90 MB of text, 220 tables of 13,000 entries); on disk,
 --          as the game gives it: every add-on 10.95 MB, this one 4.10 MB; counted in 35 ms over 6 steps, the
 --          longest 9 ms
---   saved: by part, largest first (1 of 2): listings 1.20 MB (712 strings, 1.18 MB of text, 3 tables), sales ...
+--   saved D04: by part, largest first (1 of 2): listings 1.20 MB (712 strings, 1.18 MB of text, 3 tables), sales ...
 --
 -- A part is a key of the world open (its listings, sales, items ...), every other key of the account's tree
 -- (settings, choices, answers ...), each other world as one, and each other account as one. "About": a part's
@@ -17,7 +17,8 @@
 --
 -- It runs where the game gives a pool reading as this file runs, as a BACKGROUND job begun at "settled": a step
 -- counts whole parts until its deadline, a part whole inside one step, so no table is left half walked across
--- frames while the add-on writes to it. Nothing of the tree is changed.
+-- frames while the add-on writes to it. Nothing of the tree is changed. It is begun only where the support log is
+-- on as the add-on settles (base/Log.On: LibConsoleLogger loaded and enabled as the add-on loaded, game/Logger).
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
@@ -173,13 +174,13 @@ local function Say(job)
   if #line > 0 then
     texts[#texts + 1] = line
   end
-  Log.Add("saved", "the saved data in memory, counted %.0f s after arriving by walking %s itself: about %s in %s " ..
+  Log.Add("saved D04", "the saved data in memory, counted %.0f s after arriving by walking %s itself: about %s in %s " ..
     "parts (%s strings holding %s of text, %s tables of %s entries); %s; counted in %.0f ms over %s steps, the " ..
     "longest %.0f ms", (Clock.Ms() - job.arrivedMs) / 1000, GM.savedName, Size(bytes), Text.Count(#parts),
     Text.Count(strings), Size(text), Text.Count(tables), Text.Count(entries), Disk(), job.ms, Text.Count(job.steps),
     job.longest)
   for i = 1, #texts do
-    Log.Add("saved", "by part, largest first (%s of %s): %s", Text.Count(i), Text.Count(#texts), texts[i])
+    Log.Add("saved D04", "by part, largest first (%s of %s): %s", Text.Count(i), Text.Count(#texts), texts[i])
   end
 end
 
@@ -221,7 +222,7 @@ local function Arrived(first)
 end
 
 local function Settled()
-  if counted or not Saved.Root() then
+  if counted or not Saved.Root() or not Log.On() then
     return
   end
   counted = true
@@ -231,7 +232,7 @@ end
 
 if Memory.Pool() then
   Signal.On(Loop.ARRIVED, Arrived)
-  Signal.On(Loop.SETTLED, Settled)
+  Loop.Settled("the census", Settled)
 end
 
 GM.Census = Census

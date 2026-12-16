@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-field, inject-field -- Native UI objects expose additional runtime fields
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 -- Personal playground module: the in-game checks of docs/inventory-addon/ui-taint.md
 -- behind one command. Addon code is untrusted exactly like a /script chunk, so

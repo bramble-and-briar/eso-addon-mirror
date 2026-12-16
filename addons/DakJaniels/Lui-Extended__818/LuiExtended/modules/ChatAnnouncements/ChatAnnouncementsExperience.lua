@@ -19,6 +19,9 @@ local ColorizeColors = ChatAnnouncements.Colors
 local string_format = string.format
 
 local eventManager = GetEventManager()
+local ZO_CommaDelimitDecimalNumber = ZO_CommaDelimitDecimalNumber
+local zo_strformat = zo_strformat
+local PROGRESS_REASON_KILL = PROGRESS_REASON_KILL
 
 local moduleName = LUIE.name .. "ChatAnnouncements"
 
@@ -33,6 +36,8 @@ local g_guildSkillThrottleLine = nil -- Grab the name for Fighter's Guild reputa
 
 -- Ability Progression XP cache, keyed by progressionIndex, storing the prior XP window to derive the gain.
 local g_abilityProgressionXpCache = {}
+local g_abilityProgressionXpCacheBuilt = false
+local g_abilityProgressionXpCacheDirty = false
 
 ------------------------------------------------
 -- FUNCTIONS -----------------------------------
@@ -64,7 +69,7 @@ end
 --- @param championPoints integer
 function ChatAnnouncements.OnExperienceGain(eventId, reason, level, previousExperience, currentExperience, championPoints)
     -- d("Experience Gain) previousExperience: " .. previousExperience .. " --- " .. "currentExperience: " .. currentExperience)
-    if ChatAnnouncements.SV.XP.Experience and (not (ChatAnnouncements.SV.XP.ExperienceHideCombat and reason == PROGRESS_REASON_KILL) or not reason == PROGRESS_REASON_KILL) then
+    if ChatAnnouncements.SV.XP.Experience and (not (ChatAnnouncements.SV.XP.ExperienceHideCombat and reason == PROGRESS_REASON_KILL) or reason ~= PROGRESS_REASON_KILL) then
         local change = currentExperience - previousExperience -- Change in Experience Points on gaining them
 
         -- If throttle is enabled, save value and end function here
@@ -242,12 +247,23 @@ function ChatAnnouncements.PrintBufferedGuildRep()
     g_guildSkillThrottleLine = ""
 end
 
-function ChatAnnouncements.RefreshAbilityProgressionXpCache()
-    g_abilityProgressionXpCache = {}
+function ChatAnnouncements.MarkAbilityProgressionXpCacheDirty()
+    g_abilityProgressionXpCacheDirty = true
+end
 
+function ChatAnnouncements.RefreshAbilityProgressionXpCache()
     if not (ChatAnnouncements.SV.Skills.SkillAbilityXpCA or ChatAnnouncements.SV.Skills.SkillAbilityXpAlert) then
+        g_abilityProgressionXpCache = {}
+        g_abilityProgressionXpCacheBuilt = false
+        g_abilityProgressionXpCacheDirty = false
         return
     end
+
+    if g_abilityProgressionXpCacheBuilt and not g_abilityProgressionXpCacheDirty then
+        return
+    end
+
+    g_abilityProgressionXpCache = {}
 
     local numSkillTypes = GetNumSkillTypes()
     for skillType = 1, numSkillTypes do
@@ -263,6 +279,9 @@ function ChatAnnouncements.RefreshAbilityProgressionXpCache()
             end
         end
     end
+
+    g_abilityProgressionXpCacheBuilt = true
+    g_abilityProgressionXpCacheDirty = false
 end
 
 --- @param progressionIndex integer

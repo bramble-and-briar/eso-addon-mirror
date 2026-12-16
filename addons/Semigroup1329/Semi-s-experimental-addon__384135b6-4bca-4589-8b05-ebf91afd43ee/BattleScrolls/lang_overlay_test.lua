@@ -1,4 +1,4 @@
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 local OVERLAY_LANGUAGE = 'sv'
 -- A language's own name, the same in every language (the game lists "Deutsch",

@@ -1,7 +1,7 @@
 -- ============================================================================
 -- True Imperial City
 -- Suivi des 6 quartiers de la Cité impériale, timers de réapparition des boss
--- et icônes 3D sur les échelles des bases d'alliance dans les égouts.
+-- et icônes + noms 3D sur les échelles des bases d'alliance dans les égouts.
 -- Mode Console / Gamepad uniquement : pré-allocation totale au chargement,
 -- zéro création/suppression de contrôles ou tables en combat, diffing UI.
 -- ============================================================================
@@ -10,27 +10,30 @@ local ADDON_NAME = "TrueImperialCity"
 local TIMER_LOOP_NAME = "TrueImperialCityTimerLoop"
 local LADDER_3D_LOOP_NAME = "TrueImperialCity3DLoop"
 
-local ZONE_ID_IC = 584          -- Cité impériale (surface)
-local ZONE_ID_SEWERS = 643      -- Égouts impériaux (bases d'alliance incluses)
+local ZONE_ID_IC = 584                  -- Cité impériale (surface)
+local ZONE_ID_SEWERS = 643              -- Égouts impériaux (bases d'alliance incluses)
 
 local BORDER_SIZE = 3
 local NUM_DISTRICTS = 6
 local NORMAL_RESPAWN_SECONDS = 900      -- 15:00
 local MAYHEM_RESPAWN_SECONDS = 450      -- 07:30
+local BOSS_UP_MAX_SECONDS = 1800        -- 30:00 max en "Boss spawned since" avant reset auto
 local BOSS_ENGAGE_TIMEOUT_SEC = 600     -- Durée de mémorisation d'engagement sur un boss (10 min)
 local KILL_DEDUP_SECONDS = 15           -- Évite un double déclenchement DIED + DIED_XP
 local MAX_BOSS_NAME_CACHE = 128         -- Plafond du cache des noms d'unités en combat
-local LADDER_MAX_DIST_SQ = 14400        -- 120 m au carré (masque les icônes 3D loin de la base)
+local LADDER_MAX_DIST_SQ = 3600         -- 60 m au carré pour les icônes 3D (avec depth buffer)
+local LADDER_TEXT_MAX_DIST_SQ = 1225    -- 35 m au carré pour le texte 3D (salle des échelles)
 local BURST_DEPTH_OFFSET_M = 0.08       -- Décalage arrière de 8 cm pour éviter le z-fighting 3D
+local TEXT_GAP_BELOW_ICON_M = 0.30      -- Marge de sécurité sous l'icône (zéro superposition)
 
 local TrueImperialCity = {
     name = ADDON_NAME,
-    version = "1.0",
-    timerInterval = 1000,       -- Rafraîchissement des timers toutes les 1 s (1 Hz)
-    loop3DInterval = 16,        -- Mise à jour fluide du billboarding 3D (~60 Hz dans les égouts)
+    version = "1.1",
+    timerInterval = 1000,               -- Rafraîchissement des timers toutes les 1 s (1 Hz)
+    loop3DInterval = 16,                -- Mise à jour fluide du billboarding 3D (~60 Hz dans les égouts)
     previewMode = false,
     testLadderOnSelf = false,
-    currentZoneType = 0,        -- 0 = hors CI, 1 = surface CI (584), 2 = égouts (643)
+    currentZoneType = 0,                -- 0 = hors CI, 1 = surface CI (584), 2 = égouts (643)
     playerAlliance = 0,
     keepEventsActive = false,
     combatEventsActive = false,
@@ -55,6 +58,7 @@ local string_find = string.find
 local string_gsub = string.gsub
 local type = type
 
+local GetCVar = GetCVar
 local GetTimeStamp = GetTimeStamp
 local GetZoneId = GetZoneId
 local GetUnitZoneIndex = GetUnitZoneIndex
@@ -64,29 +68,191 @@ local GetKeepAlliance = GetKeepAlliance
 local GetKeepUnderAttack = GetKeepUnderAttack
 local GetUnitRawWorldPosition = GetUnitRawWorldPosition
 local GetPlayerCameraHeading = GetPlayerCameraHeading
+local GetCameraForward = GetCameraForward
 local WorldPositionToGuiRender3DPosition = WorldPositionToGuiRender3DPosition
+local GuiRender3DPositionToWorldPosition = GuiRender3DPositionToWorldPosition
 local IsReticleHidden = IsReticleHidden
 local ZO_ClearTable = ZO_ClearTable
 local zo_sqrt = zo_sqrt
+local zo_atan2 = zo_atan2
 
 local BG_CONTEXT_LOCAL = BGQUERY_LOCAL or 1
 local UNIT_TYPE_PLAYER = COMBAT_UNIT_TYPE_PLAYER or 1
 local UNIT_TYPE_PLAYER_PET = COMBAT_UNIT_TYPE_PLAYER_PET or 2
 local UNIT_TYPE_GROUP = COMBAT_UNIT_TYPE_GROUP or 3
 
+-- Détection de la langue du client (français vs anglais par défaut)
+local IS_FR = (GetCVar and GetCVar("language.2") == "fr")
+
+-- Table unique des textes localisés (préserve la limite Lua 5.1)
+local L = IS_FR and {
+    HUD_TITLE = "CITÉ IMPÉRIALE",
+    BOSS_SPAWNED_PREFIX = "Boss apparu depuis ",
+    PREVIEW_MODE = "|c00FF00Mode Aperçu (Régler le HUD partout)|r",
+    PREVIEW_MODE_TT = "Affiche la fenêtre des quartiers avec des exemples n'importe où pour ajuster sa position et son style. Garde aussi les icônes 3D visibles dans le menu aux égouts.",
+
+    SUB_FEATURES = "Fonctionnalités (Activation indépendante)",
+    FEAT_HUD = "Activer la fenêtre HUD des quartiers",
+    FEAT_HUD_TT = "Affiche la fenêtre des 6 quartiers en Cité impériale et dans les égouts (indépendant des icônes 3D).",
+    FEAT_ALLIANCE_BG = "Activer les fonds colorés d'alliance",
+    FEAT_ALLIANCE_BG_TT = "Colore le fond de chaque ligne avec la couleur de l'alliance propriétaire du quartier.",
+    FEAT_HUD_ATTACK = "Activer l'icône « sous attaque » sur le HUD",
+    FEAT_HUD_ATTACK_TT = "Affiche l'icône d'attaque de la carte sur les quartiers actuellement attaqués.",
+    FEAT_TIMERS = "Activer les timers de réapparition des boss",
+    FEAT_TIMERS_TT = "Suit vos kills/participations sur les Horreurs en patrouille, affiche les timers et trie automatiquement les quartiers.",
+    FEAT_BOSS_UP = "Activer le compteur « Boss apparu depuis »",
+    FEAT_BOSS_UP_TT = "Lance un compteur jusqu'à 30:00 maximum une fois le boss réapparu. Si désactivé, le timer revient directement à --:--.",
+    FEAT_LADDERS_3D = "Activer les icônes 3D sur les échelles (Égouts)",
+    FEAT_LADDERS_3D_TT = "Affiche les icônes d'alliance des quartiers en 3D sur les 6 échelles de votre base aux égouts (indépendant du HUD).",
+    FEAT_LADDERS_BURST = "Activer le halo « sous attaque » sur les échelles 3D",
+    FEAT_LADDERS_BURST_TT = "Affiche le halo d'attaque derrière l'icône 3D lorsqu'un quartier est attaqué.",
+    FEAT_LADDERS_TEXT = "Activer les noms des quartiers sous les icônes 3D",
+    FEAT_LADDERS_TEXT_TT = "Affiche le nom centré du quartier en dessous de chaque icône 3D, dans la couleur de son alliance.",
+
+    SUB_TIMERS = "Paramètres des timers de boss",
+    MAYHEM_MODE = "Mode Carnage / Mayhem (7:30 au lieu de 15:00)",
+    MAYHEM_MODE_TT = "Passe le compte à rebours de réapparition de 15:00 à 7:30 pendant le Carnage de Blancserpent.",
+    SHOW_BOSS_UP = "Afficher « Boss apparu depuis » après spawn (30 min max)",
+    SHOW_BOSS_UP_TT = "Affiche le temps écoulé depuis la réapparition jusqu'à 30:00 maximum avant réinitialisation automatique.",
+    RESET_TIMERS = "Réinitialiser tous les timers",
+    RESET_TIMERS_TT = "Remet tous les timers de boss actifs à --:--.",
+
+    SUB_WINDOW = "Disposition et style de la fenêtre",
+    POS_X = "Position X",
+    POS_Y = "Position Y",
+    WIDTH = "Largeur",
+    ROW_HEIGHT = "Hauteur des lignes",
+    ROW_SPACING = "Espacement entre lignes",
+    WIN_BG_OPACITY = "Opacité du fond de fenêtre",
+    WIN_BG_OPACITY_TT = "Opacité du fond sombre derrière l'ensemble des lignes.",
+    ROW_BG_OPACITY = "Opacité du fond d'alliance par ligne",
+    ROW_BG_OPACITY_TT = "Opacité de la couleur d'alliance en fond sur chaque ligne de quartier (0.9 par défaut).",
+    SHOW_TITLE = "Afficher le titre d'en-tête",
+    BORDER_POS = "Position de la bordure",
+    BORDER_COLOR = "Couleur de bordure et du titre",
+    FONT_FAMILY = "Police",
+    FONT_STYLE = "Style de contour / ombre",
+    FONT_SIZE = "Taille de police",
+
+    SUB_COLORS = "Couleurs (Alliances et timers)",
+    COL_AD = "Couleur Domaine aldmeri",
+    COL_EP = "Couleur Pacte de Cœurébène",
+    COL_DC = "Couleur Alliance de Daguefilante",
+    COL_DISTRICT_NAME = "Couleur du nom des quartiers",
+    COL_TIMER_IDLE = "Couleur timer inactif (--:--)",
+    COL_TIMER_COUNTDOWN = "Couleur compte à rebours",
+    COL_TIMER_BOSS_UP = "Couleur « Boss apparu depuis »",
+
+    SUB_LADDERS = "Icônes et textes 3D sur les échelles (Égouts)",
+    TEST_LADDER = "|c00FF00Tester l'icône et le texte 3D sur soi|r",
+    TEST_LADDER_TT = "Affiche temporairement une icône de quartier (avec halo d'attaque et nom) sur votre position pour régler la taille, la hauteur et l'opacité partout.",
+    LADDER_SIZE = "Taille de l'icône (m)",
+    LADDER_OPACITY = "Opacité de l'icône",
+    LADDER_OPACITY_TT = "Règle la transparence des icônes 3D (0.50 = à moitié transparent).",
+    LADDER_HEIGHT = "Hauteur verticale (m)",
+    LADDER_HEIGHT_TT = "Hauteur de l'icône 3D au-dessus du sol de l'échelle.",
+    LADDER_BURST_SCALE = "Échelle du halo « sous attaque »",
+    LADDER_BURST_SCALE_TT = "Taille relative du halo d'attaque placé derrière l'icône du quartier.",
+    LADDER_TEXT_SCALE = "Taille du texte 3D",
+    LADDER_TEXT_SCALE_TT = "Échelle du nom du quartier affiché sous l'icône 3D (toujours placé sous l'icône sans superposition).",
+    LADDER_TEXT_OPACITY = "Opacité du texte 3D",
+    LADDER_TEXT_OPACITY_TT = "Opacité du nom du quartier affiché sous l'icône 3D.",
+
+    STYLE_CHOICES = { "Contour", "Ombre douce épaisse", "Ombre douce fine", "Ombre portée", "Aucun" },
+    BORDER_CHOICES = { "Gauche", "Droite", "Gauche et Droite", "Bas", "Haut", "Bas et Haut", "Masquée" },
+    FONT_CHOICES = { "Gamepad Moyen", "Gamepad Gras", "Moyen (Défaut)", "Gras", "Antique", "Tablette de pierre", "Police du chat" },
+} or {
+    HUD_TITLE = "IMPERIAL CITY",
+    BOSS_SPAWNED_PREFIX = "Boss spawned since ",
+    PREVIEW_MODE = "|c00FF00Preview Mode (Adjust HUD Anywhere)|r",
+    PREVIEW_MODE_TT = "Displays the District HUD with sample data anywhere to adjust position and style. Also keeps 3D ladder icons visible while in the menu inside the Sewers.",
+
+    SUB_FEATURES = "Features (Independent Toggles)",
+    FEAT_HUD = "Enable District HUD Window",
+    FEAT_HUD_TT = "Shows the 6-district window inside Imperial City and Imperial Sewers (independent of 3D ladder icons).",
+    FEAT_ALLIANCE_BG = "Enable Alliance Color Row Backgrounds",
+    FEAT_ALLIANCE_BG_TT = "Colors each district row background with its owning alliance color.",
+    FEAT_HUD_ATTACK = "Enable Under-Attack Icon On HUD Rows",
+    FEAT_HUD_ATTACK_TT = "Displays the map attack burst icon next to districts currently under attack.",
+    FEAT_TIMERS = "Enable Boss Respawn Timers",
+    FEAT_TIMERS_TT = "Tracks Patrolling Horror kills/participations, displays respawn timers, and dynamically sorts districts.",
+    FEAT_BOSS_UP = "Enable 'Boss spawned since' Counter",
+    FEAT_BOSS_UP_TT = "Counts up to 30:00 max once a boss has respawned. When disabled, expired timers reset back to --:--.",
+    FEAT_LADDERS_3D = "Enable 3D Sewer Ladder Icons",
+    FEAT_LADDERS_3D_TT = "Displays 3D alliance district icons on the 6 ladders inside your alliance sewer base (independent of the HUD window).",
+    FEAT_LADDERS_BURST = "Enable Under-Attack Burst On 3D Ladders",
+    FEAT_LADDERS_BURST_TT = "Shows the map attack burst behind 3D sewer ladder icons when a district is under attack.",
+    FEAT_LADDERS_TEXT = "Enable 3D District Names Under Ladder Icons",
+    FEAT_LADDERS_TEXT_TT = "Displays each district's name centered below its 3D ladder icon in its owning alliance color.",
+
+    SUB_TIMERS = "Boss Timers Settings",
+    MAYHEM_MODE = "Mayhem Mode (7:30 instead of 15:00)",
+    MAYHEM_MODE_TT = "Switches all district boss respawn timers from 15:00 to 7:30 for Whitestrake's Mayhem.",
+    SHOW_BOSS_UP = "Show 'Boss spawned since' After Spawn (30m max)",
+    SHOW_BOSS_UP_TT = "Displays elapsed time since respawn up to 30:00 max before automatically resetting.",
+    RESET_TIMERS = "Reset All Boss Timers",
+    RESET_TIMERS_TT = "Clears all active district boss timers back to --:--.",
+
+    SUB_WINDOW = "Window Layout & Style",
+    POS_X = "Position X",
+    POS_Y = "Position Y",
+    WIDTH = "Width",
+    ROW_HEIGHT = "Row Height",
+    ROW_SPACING = "Row Spacing",
+    WIN_BG_OPACITY = "Window Background Opacity",
+    WIN_BG_OPACITY_TT = "Opacity of the dark panel background behind all rows.",
+    ROW_BG_OPACITY = "Alliance Row Opacity",
+    ROW_BG_OPACITY_TT = "Opacity of each district row's owning alliance color background (default 0.9).",
+    SHOW_TITLE = "Show Header Title",
+    BORDER_POS = "Border Position",
+    BORDER_COLOR = "Border & Title Color",
+    FONT_FAMILY = "Font Family",
+    FONT_STYLE = "Font Outline / Shadow Style",
+    FONT_SIZE = "Font Size",
+
+    SUB_COLORS = "Colors (Alliances & Timers)",
+    COL_AD = "Aldmeri Dominion Color",
+    COL_EP = "Ebonheart Pact Color",
+    COL_DC = "Daggerfall Covenant Color",
+    COL_DISTRICT_NAME = "District Name Text Color",
+    COL_TIMER_IDLE = "Idle Timer Color (--:--)",
+    COL_TIMER_COUNTDOWN = "Countdown Timer Color",
+    COL_TIMER_BOSS_UP = "'Boss spawned since' Timer Color",
+
+    SUB_LADDERS = "Sewer Ladders 3D Icons & Labels",
+    TEST_LADDER = "|c00FF00Test 3D Ladder Icon & Name On Self|r",
+    TEST_LADDER_TT = "Temporarily spawns a sample district icon (with under-attack burst and name) at your location to adjust size, height, and opacity anywhere.",
+    LADDER_SIZE = "Icon Size (m)",
+    LADDER_OPACITY = "Icon Opacity",
+    LADDER_OPACITY_TT = "Adjusts transparency of the 3D ladder icons (0.50 = half-transparent).",
+    LADDER_HEIGHT = "Vertical Height Offset (m)",
+    LADDER_HEIGHT_TT = "Height of the 3D icon above the ladder base floor.",
+    LADDER_BURST_SCALE = "Under-Attack Burst Scale",
+    LADDER_BURST_SCALE_TT = "Relative scale of the under-attack starburst behind the district icon.",
+    LADDER_TEXT_SCALE = "3D District Name Size",
+    LADDER_TEXT_SCALE_TT = "Scale of the district name displayed below the 3D icon (automatically positioned below the icon without overlapping).",
+    LADDER_TEXT_OPACITY = "3D District Name Opacity",
+    LADDER_TEXT_OPACITY_TT = "Opacity of the district name displayed below the 3D icon.",
+
+    STYLE_CHOICES = { "Outline", "Thick Soft Shadow", "Thin Soft Shadow", "Drop Shadow", "None" },
+    BORDER_CHOICES = { "Left", "Right", "Left & Right", "Bottom", "Top", "Bottom & Top", "Hidden" },
+    FONT_CHOICES = { "Gamepad Medium", "Gamepad Bold", "Medium (Default)", "Bold", "Antique", "Stone Tablet", "Chat Font" },
+}
+
 -- Table regroupée des constantes statiques, textures, boss et coordonnées (préserve la limite Lua 5.1)
 local CFG = {
     TEX_DISTRICT = "EsoUI/Art/MapPins/AvA_imperialDistrict_Neutral.dds",
     TEX_ATTACK_BURST = "EsoUI/Art/MapPins/AvA_attackBurst_64.dds",
 
-    -- Ordre d'affichage fixe des 6 quartiers (keepId vérifiés en API 101051)
+    -- Ordre de base exact des 6 quartiers (sans timers actifs) :
+    -- 1. Memorial / Souvenirs, 2. Arena / Arène, 3. Arboretum, 4. Temple, 5. Nobles, 6. Elven Gardens / Jardins Elfiques
     DISTRICTS = {
-        [1] = { keepId = 143, name = "Arboretum" },
-        [2] = { keepId = 146, name = "Arena" },
-        [3] = { keepId = 148, name = "Elven Gardens" },
-        [4] = { keepId = 142, name = "Memorial" },
+        [1] = { keepId = 142, name = IS_FR and "Souvenirs" or "Memorial" },
+        [2] = { keepId = 146, name = IS_FR and "Arène" or "Arena" },
+        [3] = { keepId = 143, name = "Arboretum" },
+        [4] = { keepId = 147, name = "Temple" },
         [5] = { keepId = 141, name = "Nobles" },
-        [6] = { keepId = 147, name = "Temple" },
+        [6] = { keepId = 148, name = IS_FR and "Jardins Elfiques" or "Elven Gardens" },
     },
 
     -- Correspondance des 12 Horreurs en patrouille (FR + EN, insensible aux articles et accents)
@@ -135,14 +301,15 @@ local CFG = {
         },
     },
 
-    -- Données fictives pré-allouées pour le Mode Preview
+    -- Données fictives pré-allouées pour le Mode Aperçu (démontre aussi le tri dynamique)
+    -- Index aligné sur CFG.DISTRICTS : 1=Memorial, 2=Arena, 3=Arboretum, 4=Temple, 5=Nobles, 6=Elven Gardens
     PREVIEW_ROWS = {
-        [1] = { alliance = 1, underAttack = false, state = 1, secs = 702 }, -- Arboretum : AD, 11:42
-        [2] = { alliance = 1, underAttack = true,  state = 2, secs = 198 }, -- Arena : AD sous attaque, Boss Up since 03:18
-        [3] = { alliance = 2, underAttack = true,  state = 1, secs = 255 }, -- Elven Gardens : EP sous attaque, 04:15
-        [4] = { alliance = 2, underAttack = false, state = 0, secs = 0   }, -- Memorial : EP, --:--
-        [5] = { alliance = 3, underAttack = false, state = 2, secs = 45  }, -- Nobles : DC, Boss Up since 00:45
-        [6] = { alliance = 3, underAttack = false, state = 0, secs = 0   }, -- Temple : DC, --:--
+        [1] = { alliance = 2, underAttack = false, state = 0, secs = 0   }, -- Souvenirs / Memorial : sans timer
+        [2] = { alliance = 1, underAttack = true,  state = 2, secs = 198 }, -- Arène / Arena : spawn depuis 03:18
+        [3] = { alliance = 1, underAttack = false, state = 1, secs = 702 }, -- Arboretum : compte à rebours 11:42
+        [4] = { alliance = 3, underAttack = false, state = 0, secs = 0   }, -- Temple : sans timer
+        [5] = { alliance = 3, underAttack = false, state = 2, secs = 45  }, -- Nobles : spawn depuis 00:45
+        [6] = { alliance = 2, underAttack = true,  state = 1, secs = 155 }, -- Jardins Elfiques / Elven Gardens : 02:35 (tout en haut)
     },
 
     HUD_SCENE_NAMES = {
@@ -161,7 +328,7 @@ local CFG = {
         ["Stone Tablet"]     = "$(STONE_TABLET_FONT)",
         ["Chat Font"]        = "$(CHAT_FONT)",
     },
-    fontChoices = {
+    fontValues = {
         "Gamepad Medium", "Gamepad Bold", "Medium (Default)", "Bold", "Antique", "Stone Tablet", "Chat Font"
     },
     styleMapping = {
@@ -171,8 +338,8 @@ local CFG = {
         ["Drop Shadow"]       = "shadow",
         ["None"]              = "",
     },
-    availableStyleChoices = { "Outline", "Thick Soft Shadow", "Thin Soft Shadow", "Drop Shadow", "None" },
-    borderPositionChoices = { "Left", "Right", "Left & Right", "Bottom", "Top", "Bottom & Top", "Hidden" },
+    styleValues = { "Outline", "Thick Soft Shadow", "Thin Soft Shadow", "Drop Shadow", "None" },
+    borderValues = { "Left", "Right", "Left & Right", "Bottom", "Top", "Bottom & Top", "Hidden" },
 }
 
 -- Caches pré-alloués et bornés (zéro allocation en combat)
@@ -184,13 +351,14 @@ local CACHE = {
     engagedBossTime = {},
     knownBossKeepId = {},   -- Boss touchés par le joueur, son familier ou son groupe (pour DIED_XP en healer)
     knownBossTime = {},
-    mmssCache = {},
+    sortOrder = { 1, 2, 3, 4, 5, 6 },
+    mmssCache = {},         -- Pré-alloué 00:00 .. 30:00 (zéro string.format en combat)
 }
 
 for i = 1, NUM_DISTRICTS do
     CACHE.keepIdToRow[CFG.DISTRICTS[i].keepId] = i
 end
-for s = 0, NORMAL_RESPAWN_SECONDS do
+for s = 0, BOSS_UP_MAX_SECONDS do
     local m = math_floor(s / 60)
     local r = s % 60
     CACHE.mmssCache[s] = string_format("%02d:%02d", m, r)
@@ -203,9 +371,10 @@ local defaults = {
         allianceRowBg = true,         -- Fond coloré de l'alliance propriétaire sur chaque ligne
         hudUnderAttackIcon = true,    -- Icône "sous attaque" sur chaque ligne du HUD
         bossTimers = true,            -- Suivi & affichage des timers de réapparition des boss
-        showBossUpSince = true,       -- Affiche "Boss Up since ..." une fois le timer à 0
+        showBossUpSince = true,       -- Affiche "Boss spawned since ..." (30 min max avant reset)
         ladders3D = true,             -- Icônes 3D des quartiers sur les échelles des égouts
         ladders3DUnderAttack = true,  -- Halo "sous attaque" sur les icônes 3D des échelles
+        ladders3DText = true,         -- Noms des quartiers centrés sous les icônes 3D des échelles
     },
     general = {
         mayhemMode = false,           -- false = 15:00, true = 07:30 (Whitestrake's Mayhem)
@@ -213,13 +382,12 @@ local defaults = {
     window = {
         x = -620,
         y = -180,
-        width = 340,
+        width = 380,
         rowHeight = 28,
         rowSpacing = 2,
         bgOpacity = 0.9,
         rowBgOpacity = 0.9,           -- Opacité du fond d'alliance sur chaque ligne (0.9 par défaut)
         showTitle = true,
-        titleText = "IMPERIAL CITY",
         borderPosition = "Left",
         borderColor = { r = 0.95, g = 0.80, b = 0.15, a = 1 },
         font = "Gamepad Bold",
@@ -241,6 +409,8 @@ local defaults = {
         opacity = 0.50,               -- À moitié transparent par défaut
         heightOffset = 4.5,           -- Hauteur au-dessus du sol de l'échelle (en mètres)
         burstScale = 1.45,            -- Échelle relative du halo d'attaque derrière l'icône
+        textScale = 1.2,              -- Échelle du nom de quartier 3D sous l'icône
+        textOpacity = 0.90,           -- Opacité du nom de quartier 3D (bien lisible)
     },
     timers = {
         campaignId = 0,
@@ -319,16 +489,10 @@ end
 
 local function FormatDurationMMSS(totalSeconds)
     local secs = math_max(0, math_floor(totalSeconds))
-    if secs <= NORMAL_RESPAWN_SECONDS then
+    if secs <= BOSS_UP_MAX_SECONDS then
         return CACHE.mmssCache[secs]
     end
-    local hours = math_floor(secs / 3600)
-    local mins = math_floor((secs % 3600) / 60)
-    local rem = secs % 60
-    if hours > 0 then
-        return string_format("%d:%02d:%02d", hours, mins, rem)
-    end
-    return string_format("%02d:%02d", mins, rem)
+    return CACHE.mmssCache[BOSS_UP_MAX_SECONDS]
 end
 
 local function GetCurrentZoneType()
@@ -396,6 +560,12 @@ local function InitDistrictStates()
             alliance = 0,
             underAttack = false,
             killTimestamp = 0,
+            -- Champs de tri pré-alloués (mis à jour sur place, zéro allocation)
+            displayState = 0,   -- 0 = sans timer, 1 = compte à rebours, 2 = boss apparu depuis
+            displaySecs = 0,
+            sortMetric = 0,
+            effAlliance = 0,
+            effUnderAttack = false,
         }
     end
 end
@@ -489,7 +659,7 @@ local function CreateMainWindowUI()
         attackIcon:SetDrawLevel(5)
         attackIcon:SetHidden(true)
 
-        -- Nom du quartier (en anglais)
+        -- Nom du quartier (localisé FR ou EN)
         local nameLabel = wm:CreateControl(rPrefix .. "Name", rowBox, CT_LABEL)
         nameLabel:SetDrawTier(DT_HIGH)
         nameLabel:SetDrawLayer(DL_OVERLAY)
@@ -516,16 +686,17 @@ local function CreateMainWindowUI()
             nameLabel = nameLabel,
             timerLabel = timerLabel,
             iconSize = 18,
+            lastVisualPos = -1,
             lastBgKey = -99,
             lastLayoutKey = -1,
             lastTimerText = nil,
-            lastTimerState = -1, -- 0 = idle, 1 = countdown, 2 = boss up
+            lastTimerState = -1, -- 0 = idle, 1 = countdown, 2 = boss spawned since
         }
     end
 end
 
--- Pré-crée une paire 3D (halo d'attaque derrière + icône du quartier devant)
-local function CreateSingleLadder3D(wm, prefix, top)
+-- Pré-crée un bloc 3D d'échelle : halo d'attaque derrière + icône devant + nom centré dessous
+local function CreateSingleLadder3D(wm, prefix, top, districtName)
     local burstTex = wm:CreateControl(prefix .. "Burst", top, CT_TEXTURE)
     burstTex:Create3DRenderSpace()
     burstTex:SetTexture(CFG.TEX_ATTACK_BURST)
@@ -542,9 +713,31 @@ local function CreateSingleLadder3D(wm, prefix, top)
     iconTex:Set3DRenderSpaceOrigin(0, 0, 0)
     iconTex:SetHidden(true)
 
+    -- Conteneur SPACE_WORLD dédié au nom du quartier centré sous l'icône
+    local textRoot = wm:CreateControl(prefix .. "TextRoot", top, CT_CONTROL)
+    if textRoot.SetSpace and SPACE_WORLD then
+        textRoot:SetSpace(SPACE_WORLD)
+    end
+    textRoot:SetDimensions(420, 80)
+    textRoot:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
+    textRoot:SetTransformNormalizedOriginPoint(0.5, 0.5)
+    textRoot:SetScale(1 / 100)
+    textRoot:SetHidden(true)
+
+    local textLabel = wm:CreateControl(prefix .. "TextLabel", textRoot, CT_LABEL)
+    textLabel:SetAnchor(CENTER, textRoot, CENTER, 0, 0)
+    textLabel:SetDimensions(420, 80)
+    textLabel:SetFont("$(GAMEPAD_BOLD_FONT)|34|thick-outline")
+    textLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    textLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    textLabel:SetMaxLineCount(1)
+    textLabel:SetText(districtName or "")
+
     return {
         burstTex = burstTex,
         iconTex = iconTex,
+        textRoot = textRoot,
+        textLabel = textLabel,
         lastAlliance = -1,
     }
 end
@@ -558,13 +751,23 @@ local function CreateAll3DLadderControls()
     TrueImperialCity.root3D = top
 
     for i = 1, NUM_DISTRICTS do
-        TrueImperialCity.ladders3D[i] = CreateSingleLadder3D(wm, ADDON_NAME .. "Ladder3D_" .. i, top)
+        TrueImperialCity.ladders3D[i] = CreateSingleLadder3D(
+            wm,
+            ADDON_NAME .. "Ladder3D_" .. i,
+            top,
+            CFG.DISTRICTS[i].name
+        )
     end
-    TrueImperialCity.testLadder3D = CreateSingleLadder3D(wm, ADDON_NAME .. "TestLadder3D", top)
+    TrueImperialCity.testLadder3D = CreateSingleLadder3D(
+        wm,
+        ADDON_NAME .. "TestLadder3D",
+        top,
+        CFG.DISTRICTS[1].name
+    )
 end
 
 -- ============================================================================
--- STYLISATION DE LA FENÊTRE ET DES ICÔNES 3D D'ÉCHELLES
+-- STYLISATION DE LA FENÊTRE ET DES ÉLÉMENTS 3D D'ÉCHELLES
 -- ============================================================================
 
 local function ApplySideBorders(container, barA, barB, borderPos, r, g, b, a)
@@ -663,7 +866,7 @@ local function ApplyWindowVisuals()
 
     ui.titleLabel:SetFont(BuildFontString(cfg.font, titleFontSize, cfg.fontStyle))
     ui.titleLabel:SetColor(br, bg, bb, 0.95)
-    ui.titleLabel:SetText(cfg.titleText or "IMPERIAL CITY")
+    ui.titleLabel:SetText(L.HUD_TITLE)
 
     ui.rowsArea:ClearAnchors()
     if cfg.showTitle then
@@ -687,11 +890,6 @@ local function ApplyWindowVisuals()
 
     for i = 1, NUM_DISTRICTS do
         local rUI = TrueImperialCity.rowsUI[i]
-        local offY = (i - 1) * (rowH + rowGap)
-
-        rUI.rowBox:ClearAnchors()
-        rUI.rowBox:SetAnchor(TOPLEFT, ui.rowsArea, TOPLEFT, 0, offY)
-        rUI.rowBox:SetAnchor(TOPRIGHT, ui.rowsArea, TOPRIGHT, 0, offY)
         rUI.rowBox:SetHeight(rowH)
 
         rUI.iconSize = iconSz
@@ -709,7 +907,8 @@ local function ApplyWindowVisuals()
         rUI.nameLabel:SetColor(nr, ng, nb, na)
         rUI.nameLabel:SetHeight(rowH)
 
-        -- Invalide le diffing pour forcer le recalcul complet des couleurs et ancres
+        -- Invalide le diffing pour forcer le recalcul complet des positions, couleurs et ancres
+        rUI.lastVisualPos = -1
         rUI.lastBgKey = -99
         rUI.lastLayoutKey = -1
         rUI.lastTimerState = -1
@@ -723,6 +922,7 @@ local function ApplyLadders3DVisuals()
     local size = cfg.size or 2.2
     local burstSize = size * (cfg.burstScale or 1.45)
     local alpha = cfg.opacity or 0.50
+    local textScale = cfg.textScale or 1.2
 
     for i = 1, NUM_DISTRICTS do
         local l = TrueImperialCity.ladders3D[i]
@@ -732,6 +932,7 @@ local function ApplyLadders3DVisuals()
             l.burstTex:SetColor(1, 1, 1, alpha)
             l.iconTex:Set3DRenderSpaceUsesDepthBuffer(true)
             l.burstTex:Set3DRenderSpaceUsesDepthBuffer(true)
+            l.textLabel:SetTransformScale(textScale)
             l.lastAlliance = -1
         end
     end
@@ -743,78 +944,158 @@ local function ApplyLadders3DVisuals()
         tl.burstTex:SetColor(1, 1, 1, alpha)
         tl.iconTex:Set3DRenderSpaceUsesDepthBuffer(true)
         tl.burstTex:Set3DRenderSpaceUsesDepthBuffer(true)
+        tl.textLabel:SetTransformScale(textScale)
         tl.lastAlliance = -1
     end
 end
 
 -- ============================================================================
--- RENDU DES 6 LIGNES DE QUARTIERS (Alliance + Attaque + Timer Boss)
+-- TRI DYNAMIQUE & RENDU DES 6 LIGNES DE QUARTIERS
 -- ============================================================================
 
-local function RenderSingleRow(rowIndex, nowTimestamp)
+-- Priorité : 1 = Compte à rebours (le plus proche en haut), 2 = Boss apparu depuis, 3 = Sans timer (ordre de base)
+local function GetSortRank(displayState)
+    if displayState == 1 then return 1 end
+    if displayState == 2 then return 2 end
+    return 3
+end
+
+local function ShouldRowComeBefore(idxA, idxB)
+    local stA = TrueImperialCity.districtState[idxA]
+    local stB = TrueImperialCity.districtState[idxB]
+
+    local rankA = GetSortRank(stA.displayState)
+    local rankB = GetSortRank(stB.displayState)
+    if rankA ~= rankB then
+        return rankA < rankB
+    end
+
+    if rankA == 1 or rankA == 2 then
+        if stA.sortMetric ~= stB.sortMetric then
+            return stA.sortMetric < stB.sortMetric
+        end
+    end
+
+    return idxA < idxB
+end
+
+-- Met à jour l'état effectif (avec reset auto à 30:00) puis trie sans allocation
+local function ComputeStatesAndSortRows(nowTimestamp)
+    local feat = TrueImperialCity.savedVars.features
+    local svKills = TrueImperialCity.savedVars.timers.kills
+    local showTimers = (feat.bossTimers == true)
+    local showBossUp = (feat.showBossUpSince ~= false)
+    local respawnDuration = GetRespawnDurationSeconds()
+    local anyExpiredReset = false
+
+    for i = 1, NUM_DISTRICTS do
+        local st = TrueImperialCity.districtState[i]
+        if TrueImperialCity.previewMode then
+            local p = CFG.PREVIEW_ROWS[i]
+            st.effAlliance = p.alliance
+            st.effUnderAttack = p.underAttack
+            if not showTimers or p.state == 0 then
+                st.displayState = 0
+                st.displaySecs = 0
+                st.sortMetric = 0
+            elseif p.state == 1 then
+                st.displayState = 1
+                st.displaySecs = p.secs
+                st.sortMetric = p.secs
+            elseif showBossUp then
+                st.displayState = 2
+                st.displaySecs = p.secs
+                st.sortMetric = p.secs
+            else
+                st.displayState = 0
+                st.displaySecs = 0
+                st.sortMetric = 0
+            end
+        else
+            st.effAlliance = st.alliance
+            st.effUnderAttack = st.underAttack
+
+            if showTimers and st.killTimestamp and st.killTimestamp > 0 then
+                local elapsed = nowTimestamp - st.killTimestamp
+                if elapsed < 0 then elapsed = 0 end
+
+                if elapsed < respawnDuration then
+                    local remaining = respawnDuration - elapsed
+                    st.displayState = 1
+                    st.displaySecs = remaining
+                    st.sortMetric = remaining
+                else
+                    local sinceSpawn = elapsed - respawnDuration
+                    if showBossUp and sinceSpawn < BOSS_UP_MAX_SECONDS then
+                        st.displayState = 2
+                        st.displaySecs = sinceSpawn
+                        st.sortMetric = sinceSpawn
+                    else
+                        -- 30:00 atteintes (ou option désactivée) : reset automatique du timer
+                        st.killTimestamp = 0
+                        if svKills then
+                            svKills[st.keepId] = nil
+                        end
+                        st.displayState = 0
+                        st.displaySecs = 0
+                        st.sortMetric = 0
+                        anyExpiredReset = true
+                    end
+                end
+            else
+                st.displayState = 0
+                st.displaySecs = 0
+                st.sortMetric = 0
+            end
+        end
+
+        CACHE.sortOrder[i] = i
+    end
+
+    -- Tri par insertion sur 6 éléments (0 allocation)
+    for i = 2, NUM_DISTRICTS do
+        local keyIdx = CACHE.sortOrder[i]
+        local j = i - 1
+        while j >= 1 and ShouldRowComeBefore(keyIdx, CACHE.sortOrder[j]) do
+            CACHE.sortOrder[j + 1] = CACHE.sortOrder[j]
+            j = j - 1
+        end
+        CACHE.sortOrder[j + 1] = keyIdx
+    end
+
+    return anyExpiredReset
+end
+
+local function RenderSingleRowVisual(rowIndex, visualPos)
     local rUI = TrueImperialCity.rowsUI[rowIndex]
     local st = TrueImperialCity.districtState[rowIndex]
-    if not rUI or not st then return end
+    local winUI = TrueImperialCity.windowUI
+    if not rUI or not st or not winUI then return end
 
     local feat = TrueImperialCity.savedVars.features
     local winCfg = TrueImperialCity.savedVars.window
     local cols = TrueImperialCity.savedVars.colors
 
-    local showTimers = (feat.bossTimers == true)
-    local showBossUp = (feat.showBossUpSince ~= false)
-    local alliance, underAttack, timerState, timerText
-
-    if TrueImperialCity.previewMode then
-        local p = CFG.PREVIEW_ROWS[rowIndex]
-        alliance = p.alliance
-        underAttack = p.underAttack
-        timerState = p.state
-        if timerState == 1 then
-            timerText = FormatDurationMMSS(p.secs)
-        elseif timerState == 2 then
-            if showBossUp then
-                timerText = "Boss Up since " .. FormatDurationMMSS(p.secs)
-            else
-                timerState = 0
-                timerText = "--:--"
-            end
-        else
-            timerText = "--:--"
-        end
-    else
-        alliance = st.alliance
-        underAttack = st.underAttack
-
-        if showTimers and st.killTimestamp and st.killTimestamp > 0 then
-            local respawnDuration = GetRespawnDurationSeconds()
-            local elapsed = nowTimestamp - st.killTimestamp
-            if elapsed < 0 then elapsed = 0 end
-
-            if elapsed < respawnDuration then
-                timerState = 1
-                timerText = FormatDurationMMSS(respawnDuration - elapsed)
-            elseif showBossUp then
-                timerState = 2
-                timerText = "Boss Up since " .. FormatDurationMMSS(elapsed - respawnDuration)
-            else
-                timerState = 0
-                timerText = "--:--"
-            end
-        else
-            timerState = 0
-            timerText = "--:--"
-        end
+    -- 1. Position verticale dynamique (déplacée uniquement si l'ordre change)
+    if rUI.lastVisualPos ~= visualPos then
+        rUI.lastVisualPos = visualPos
+        local rowH = winCfg.rowHeight or 28
+        local rowGap = winCfg.rowSpacing or 2
+        local offY = (visualPos - 1) * (rowH + rowGap)
+        rUI.rowBox:ClearAnchors()
+        rUI.rowBox:SetAnchor(TOPLEFT, winUI.rowsArea, TOPLEFT, 0, offY)
+        rUI.rowBox:SetAnchor(TOPRIGHT, winUI.rowsArea, TOPRIGHT, 0, offY)
     end
 
-    -- 1. Couleur de fond de l'alliance propriétaire (activable indépendamment)
+    -- 2. Couleur de fond de l'alliance propriétaire (activable indépendamment)
     local rowOpacity = (winCfg.rowBgOpacity ~= nil) and winCfg.rowBgOpacity or 0.9
     local showAllianceBg = (feat.allianceRowBg == true) and (rowOpacity > 0)
-    local bgKey = showAllianceBg and alliance or -2
+    local bgKey = showAllianceBg and st.effAlliance or -2
 
     if rUI.lastBgKey ~= bgKey then
         rUI.lastBgKey = bgKey
         if showAllianceBg then
-            local ar, ag, ab = GetAllianceRGB(alliance)
+            local ar, ag, ab = GetAllianceRGB(st.effAlliance)
             rUI.rowBG:SetColor(ar, ag, ab, rowOpacity)
             SetHiddenIfChanged(rUI.rowBG, false)
         else
@@ -822,8 +1103,9 @@ local function RenderSingleRow(rowIndex, nowTimestamp)
         end
     end
 
-    -- 2. Icône "sous attaque" & visibilité du timer -> recalcul propre des ancres du nom
-    local showAttack = (feat.hudUnderAttackIcon == true) and (underAttack == true)
+    -- 3. Icône "sous attaque" & visibilité du timer -> recalcul propre des ancres du nom
+    local showTimers = (feat.bossTimers == true)
+    local showAttack = (feat.hudUnderAttackIcon == true) and (st.effUnderAttack == true)
     local layoutKey = (showAttack and 1 or 0) + (showTimers and 2 or 0)
 
     if rUI.lastLayoutKey ~= layoutKey then
@@ -844,8 +1126,18 @@ local function RenderSingleRow(rowIndex, nowTimestamp)
         end
     end
 
-    -- 3. Texte et couleur du timer (uniquement si la feature bossTimers est active)
+    -- 4. Texte et couleur du timer
     if showTimers then
+        local timerState = st.displayState
+        local timerText
+        if timerState == 1 then
+            timerText = FormatDurationMMSS(st.displaySecs)
+        elseif timerState == 2 then
+            timerText = L.BOSS_SPAWNED_PREFIX .. FormatDurationMMSS(st.displaySecs)
+        else
+            timerText = "--:--"
+        end
+
         if rUI.lastTimerText ~= timerText then
             rUI.lastTimerText = timerText
             rUI.timerLabel:SetText(timerText)
@@ -869,8 +1161,13 @@ end
 
 RenderAllRows = function()
     local now = GetTimeStamp()
-    for i = 1, NUM_DISTRICTS do
-        RenderSingleRow(i, now)
+    local anyExpired = ComputeStatesAndSortRows(now)
+    for visualPos = 1, NUM_DISTRICTS do
+        local rowIndex = CACHE.sortOrder[visualPos]
+        RenderSingleRowVisual(rowIndex, visualPos)
+    end
+    if anyExpired then
+        UpdateTimerLoopState()
     end
 end
 
@@ -891,10 +1188,20 @@ end
 local function SyncSavedTimersToMemory()
     local svTimers = TrueImperialCity.savedVars.timers
     local savedKills = svTimers and svTimers.kills
+    local now = GetTimeStamp()
+    local maxTotalAge = GetRespawnDurationSeconds() + BOSS_UP_MAX_SECONDS
+
     for i = 1, NUM_DISTRICTS do
         local st = TrueImperialCity.districtState[i]
         local ts = savedKills and savedKills[st.keepId] or 0
-        st.killTimestamp = (type(ts) == "number" and ts > 0) and ts or 0
+        if type(ts) == "number" and ts > 0 and (now - ts) < maxTotalAge then
+            st.killTimestamp = ts
+        else
+            st.killTimestamp = 0
+            if savedKills then
+                savedKills[st.keepId] = nil
+            end
+        end
     end
 end
 
@@ -937,7 +1244,7 @@ local function TriggerBossKillForKeep(keepId)
 
     st.killTimestamp = now
     TrueImperialCity.savedVars.timers.kills[keepId] = now
-    RenderSingleRow(rowIndex, now)
+    RenderAllRows()
     UpdateTimerLoopState()
 end
 
@@ -987,10 +1294,21 @@ UpdateTimerLoopState = function()
 end
 
 -- ============================================================================
--- BOUCLE 3D DES ICÔNES SUR LES ÉCHELLES (Égouts impériaux uniquement)
+-- BOUCLE 3D DES ICÔNES & NOMS SUR LES ÉCHELLES (Égouts impériaux uniquement)
 -- ============================================================================
 
-local function UpdateSingleLadder3D(ladderObj, wx, wy, wz, prx, pry, prz, heading, heightOffset, alpha, alliance, showBurst, checkRange)
+local function UpdateSingleLadder3D(
+    ladderObj,
+    wx, wy, wz,
+    prx, pry, prz,
+    sx, sz,
+    heading, camYaw,
+    heightOffset, textOffsetY,
+    iconAlpha, textAlpha,
+    alliance,
+    showIcon, showBurst, showText,
+    checkRange
+)
     local rx, ry, rz = WorldPositionToGuiRender3DPosition(wx, wy, wz)
     local iconY = ry + heightOffset
 
@@ -1002,31 +1320,50 @@ local function UpdateSingleLadder3D(ladderObj, wx, wy, wz, prx, pry, prz, headin
     if checkRange and distSq > LADDER_MAX_DIST_SQ then
         SetHiddenIfChanged(ladderObj.iconTex, true)
         SetHiddenIfChanged(ladderObj.burstTex, true)
+        SetHiddenIfChanged(ladderObj.textRoot, true)
         return
     end
 
     if ladderObj.lastAlliance ~= alliance then
         ladderObj.lastAlliance = alliance
         local r, g, b = GetAllianceRGB(alliance)
-        ladderObj.iconTex:SetColor(r, g, b, alpha)
+        ladderObj.iconTex:SetColor(r, g, b, iconAlpha)
+        ladderObj.textLabel:SetColor(r, g, b, textAlpha)
     end
 
-    ladderObj.iconTex:Set3DRenderSpaceOrientation(0, heading, 0)
-    ladderObj.iconTex:Set3DRenderSpaceOrigin(rx, iconY, rz)
-    SetHiddenIfChanged(ladderObj.iconTex, false)
+    -- 1. Icône 3D du quartier + halo d'attaque derrière
+    if showIcon then
+        ladderObj.iconTex:Set3DRenderSpaceOrientation(0, heading, 0)
+        ladderObj.iconTex:Set3DRenderSpaceOrigin(rx, iconY, rz)
+        SetHiddenIfChanged(ladderObj.iconTex, false)
 
-    if showBurst then
-        -- Place le halo d'attaque 8 cm derrière l'icône du quartier sur l'axe caméra -> échelle
-        local invDist = (distSq > 0.0001) and (BURST_DEPTH_OFFSET_M / zo_sqrt(distSq)) or 0
-        ladderObj.burstTex:Set3DRenderSpaceOrientation(0, heading, 0)
-        ladderObj.burstTex:Set3DRenderSpaceOrigin(
-            rx + (dx * invDist),
-            iconY + (dy * invDist),
-            rz + (dz * invDist)
-        )
-        SetHiddenIfChanged(ladderObj.burstTex, false)
+        if showBurst then
+            local invDist = (distSq > 0.0001) and (BURST_DEPTH_OFFSET_M / zo_sqrt(distSq)) or 0
+            ladderObj.burstTex:Set3DRenderSpaceOrientation(0, heading, 0)
+            ladderObj.burstTex:Set3DRenderSpaceOrigin(
+                rx + (dx * invDist),
+                iconY + (dy * invDist),
+                rz + (dz * invDist)
+            )
+            SetHiddenIfChanged(ladderObj.burstTex, false)
+        else
+            SetHiddenIfChanged(ladderObj.burstTex, true)
+        end
     else
+        SetHiddenIfChanged(ladderObj.iconTex, true)
         SetHiddenIfChanged(ladderObj.burstTex, true)
+    end
+
+    -- 2. Nom du quartier centré sous l'icône (strictement sans superposition, masqué > 35 m)
+    if showText and (not checkRange or distSq <= LADDER_TEXT_MAX_DIST_SQ) then
+        local ox = (wx - sx) * 0.01
+        local oy = (wy * 0.01) + textOffsetY
+        local oz = (wz - sz) * 0.01
+        ladderObj.textRoot:SetTransformOffset(ox, oy, oz)
+        ladderObj.textRoot:SetTransformRotation(0, camYaw, 0)
+        SetHiddenIfChanged(ladderObj.textRoot, false)
+    else
+        SetHiddenIfChanged(ladderObj.textRoot, true)
     end
 end
 
@@ -1036,12 +1373,14 @@ local function HideAll3DLadders()
         if l then
             SetHiddenIfChanged(l.iconTex, true)
             SetHiddenIfChanged(l.burstTex, true)
+            SetHiddenIfChanged(l.textRoot, true)
         end
     end
     local tl = TrueImperialCity.testLadder3D
     if tl then
         SetHiddenIfChanged(tl.iconTex, true)
         SetHiddenIfChanged(tl.burstTex, true)
+        SetHiddenIfChanged(tl.textRoot, true)
     end
 end
 
@@ -1051,8 +1390,10 @@ local function On3DLadderTick()
     local hudHidden = IsBaseHudSceneHidden()
 
     local inSewers = (TrueImperialCity.currentZoneType == 2)
+    local wantIcons = (feat.ladders3D == true)
+    local wantText = (feat.ladders3DText == true)
     local showBaseLadders = inSewers
-        and (feat.ladders3D == true)
+        and (wantIcons or wantText)
         and (TrueImperialCity.previewMode or not hudHidden)
     local showTestLadder = TrueImperialCity.testLadderOnSelf
 
@@ -1068,14 +1409,35 @@ local function On3DLadderTick()
     end
 
     local prx, pry, prz = WorldPositionToGuiRender3DPosition(px, py, pz)
+    local sx, _, sz = GuiRender3DPositionToWorldPosition(0, 0, 0)
+
     local heading = GetPlayerCameraHeading()
     if heading > math_pi then
         heading = heading - (2 * math_pi)
     end
 
+    local camYaw = heading
+    if GetCameraForward and SPACE_WORLD then
+        local fX, _, fZ = GetCameraForward(SPACE_WORLD)
+        camYaw = zo_atan2(fX, fZ) - math_pi
+    end
+
+    local size = cfg.size or 2.2
+    local burstScale = cfg.burstScale or 1.45
     local heightOffset = cfg.heightOffset or 4.5
-    local alpha = cfg.opacity or 0.50
+    local iconAlpha = cfg.opacity or 0.50
+    local textScale = cfg.textScale or 1.2
+    local textAlpha = cfg.textOpacity or 0.90
     local allowBurst = (feat.ladders3DUnderAttack == true)
+
+    -- Calcule la hauteur du texte sous le bord inférieur de l'icône (et de son halo) pour éviter toute superposition
+    local maxIconHalfH = 0
+    if wantIcons or showTestLadder then
+        local maxSpan = allowBurst and math_max(size, size * burstScale) or size
+        maxIconHalfH = maxSpan * 0.5
+    end
+    local textHalfH = 0.24 * textScale
+    local textOffsetY = heightOffset - maxIconHalfH - TEXT_GAP_BELOW_ICON_M - textHalfH
 
     -- 1. Les 6 échelles de la base d'alliance du joueur (Égouts uniquement)
     if showBaseLadders then
@@ -1090,11 +1452,14 @@ local function On3DLadderTick()
                         ladderObj,
                         coords[1], coords[2], coords[3],
                         prx, pry, prz,
-                        heading,
-                        heightOffset,
-                        alpha,
+                        sx, sz,
+                        heading, camYaw,
+                        heightOffset, textOffsetY,
+                        iconAlpha, textAlpha,
                         st.alliance,
+                        wantIcons,
                         allowBurst and st.underAttack,
+                        wantText,
                         true
                     )
                 end
@@ -1106,6 +1471,7 @@ local function On3DLadderTick()
             if l then
                 SetHiddenIfChanged(l.iconTex, true)
                 SetHiddenIfChanged(l.burstTex, true)
+                SetHiddenIfChanged(l.textRoot, true)
             end
         end
     end
@@ -1119,16 +1485,20 @@ local function On3DLadderTick()
                 tl,
                 px, py, pz,
                 prx, pry, prz,
-                heading,
-                heightOffset,
-                alpha,
+                sx, sz,
+                heading, camYaw,
+                heightOffset, textOffsetY,
+                iconAlpha, textAlpha,
                 testAlliance,
+                true,
                 allowBurst,
+                wantText,
                 false
             )
         else
             SetHiddenIfChanged(tl.iconTex, true)
             SetHiddenIfChanged(tl.burstTex, true)
+            SetHiddenIfChanged(tl.textRoot, true)
         end
     end
 end
@@ -1138,7 +1508,7 @@ Update3DLadderLoopState = function()
     local hudHidden = IsBaseHudSceneHidden()
 
     local needBaseLadders = (TrueImperialCity.currentZoneType == 2)
-        and (feat.ladders3D == true)
+        and (feat.ladders3D == true or feat.ladders3DText == true)
         and (TrueImperialCity.previewMode or not hudHidden)
     local needTestLadder = TrueImperialCity.testLadderOnSelf
 
@@ -1171,7 +1541,7 @@ local function OnKeepAllianceChanged(_, keepId, battlegroundContext, owningAllia
     if st.alliance ~= owningAlliance then
         st.alliance = owningAlliance or 0
         if not TrueImperialCity.previewMode then
-            RenderSingleRow(rowIndex, GetTimeStamp())
+            RenderAllRows()
         end
     end
 end
@@ -1186,7 +1556,7 @@ local function OnKeepUnderAttackChanged(_, keepId, battlegroundContext, underAtt
     if st.underAttack ~= flag then
         st.underAttack = flag
         if not TrueImperialCity.previewMode then
-            RenderSingleRow(rowIndex, GetTimeStamp())
+            RenderAllRows()
         end
     end
 end
@@ -1328,7 +1698,7 @@ RefreshEventSubscriptions = function()
     local inICOrSewers = (TrueImperialCity.currentZoneType ~= 0)
     local inICSurface = (TrueImperialCity.currentZoneType == 1)
 
-    local needKeeps = inICOrSewers and (feat.districtHud or feat.ladders3D)
+    local needKeeps = inICOrSewers and (feat.districtHud or feat.ladders3D or feat.ladders3DText)
     local needCombat = inICSurface and feat.bossTimers
 
     SetKeepEventsListening(needKeeps)
@@ -1401,7 +1771,7 @@ local function OnPlayerActivated()
 end
 
 -- ============================================================================
--- MENU DE CONFIGURATION LIBADDONMENU-2.0 (Visuel en anglais)
+-- MENU DE CONFIGURATION LIBADDONMENU-2.0 (Localisé FR / EN)
 -- ============================================================================
 
 local function BuildSettingsMenu()
@@ -1424,8 +1794,8 @@ local function BuildSettingsMenu()
     local options = {
         {
             type = "checkbox",
-            name = "|c00FF00Preview Mode (Adjust HUD Anywhere)|r",
-            tooltip = "Displays the District HUD with sample data anywhere to adjust position and style. Also keeps 3D ladder icons visible while in the menu inside the Sewers.",
+            name = L.PREVIEW_MODE,
+            tooltip = L.PREVIEW_MODE_TT,
             getFunc = function() return TrueImperialCity.previewMode end,
             setFunc = function(v)
                 TrueImperialCity.previewMode = v
@@ -1434,12 +1804,12 @@ local function BuildSettingsMenu()
         },
         {
             type = "submenu",
-            name = "Features (Independent Toggles)",
+            name = L.SUB_FEATURES,
             controls = {
                 {
                     type = "checkbox",
-                    name = "Enable District HUD Window",
-                    tooltip = "Shows the 6-district window inside Imperial City and Imperial Sewers (independent of 3D ladder icons).",
+                    name = L.FEAT_HUD,
+                    tooltip = L.FEAT_HUD_TT,
                     getFunc = function() return feat.districtHud end,
                     setFunc = function(v)
                         feat.districtHud = v
@@ -1449,8 +1819,8 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "checkbox",
-                    name = "Enable Alliance Color Row Backgrounds",
-                    tooltip = "Colors each district row background with its owning alliance color.",
+                    name = L.FEAT_ALLIANCE_BG,
+                    tooltip = L.FEAT_ALLIANCE_BG_TT,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return feat.allianceRowBg end,
                     setFunc = function(v)
@@ -1461,8 +1831,8 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "checkbox",
-                    name = "Enable Under-Attack Icon On HUD Rows",
-                    tooltip = "Displays the map attack burst icon next to districts currently under attack.",
+                    name = L.FEAT_HUD_ATTACK,
+                    tooltip = L.FEAT_HUD_ATTACK_TT,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return feat.hudUnderAttackIcon end,
                     setFunc = function(v)
@@ -1473,8 +1843,8 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "checkbox",
-                    name = "Enable Boss Respawn Timers",
-                    tooltip = "Tracks Patrolling Horror kills/participations and displays respawn timers on each district row.",
+                    name = L.FEAT_TIMERS,
+                    tooltip = L.FEAT_TIMERS_TT,
                     getFunc = function() return feat.bossTimers end,
                     setFunc = function(v)
                         feat.bossTimers = v
@@ -1485,8 +1855,8 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "checkbox",
-                    name = "Enable 'Boss Up since' Counter",
-                    tooltip = "Counts up once a boss timer reaches 00:00. When disabled, expired timers reset back to --:--.",
+                    name = L.FEAT_BOSS_UP,
+                    tooltip = L.FEAT_BOSS_UP_TT,
                     disabled = function() return not feat.bossTimers end,
                     getFunc = function() return feat.showBossUpSince end,
                     setFunc = function(v)
@@ -1496,8 +1866,8 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "checkbox",
-                    name = "Enable 3D Sewer Ladder Icons",
-                    tooltip = "Displays 3D alliance district icons on the 6 ladders inside your alliance sewer base (independent of the HUD window).",
+                    name = L.FEAT_LADDERS_3D,
+                    tooltip = L.FEAT_LADDERS_3D_TT,
                     getFunc = function() return feat.ladders3D end,
                     setFunc = function(v)
                         feat.ladders3D = v
@@ -1507,8 +1877,8 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "checkbox",
-                    name = "Enable Under-Attack Burst On 3D Ladders",
-                    tooltip = "Shows the map attack burst behind 3D sewer ladder icons when a district is under attack.",
+                    name = L.FEAT_LADDERS_BURST,
+                    tooltip = L.FEAT_LADDERS_BURST_TT,
                     disabled = function() return not feat.ladders3D end,
                     getFunc = function() return feat.ladders3DUnderAttack end,
                     setFunc = function(v)
@@ -1516,15 +1886,26 @@ local function BuildSettingsMenu()
                         Update3DLadderLoopState()
                     end,
                 },
+                {
+                    type = "checkbox",
+                    name = L.FEAT_LADDERS_TEXT,
+                    tooltip = L.FEAT_LADDERS_TEXT_TT,
+                    getFunc = function() return feat.ladders3DText end,
+                    setFunc = function(v)
+                        feat.ladders3DText = v
+                        RefreshEventSubscriptions()
+                        Update3DLadderLoopState()
+                    end,
+                },
             },
         },
         {
             type = "submenu",
-            name = "Boss Timers Settings",
+            name = L.SUB_TIMERS,
             controls = {
                 {
                     type = "checkbox",
-                    name = "Enable Boss Respawn Timers",
+                    name = L.FEAT_TIMERS,
                     getFunc = function() return feat.bossTimers end,
                     setFunc = function(v)
                         feat.bossTimers = v
@@ -1535,8 +1916,8 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "checkbox",
-                    name = "Mayhem Mode (7:30 instead of 15:00)",
-                    tooltip = "Switches all district boss respawn timers from 15:00 to 7:30 for Whitestrake's Mayhem.",
+                    name = L.MAYHEM_MODE,
+                    tooltip = L.MAYHEM_MODE_TT,
                     disabled = function() return not feat.bossTimers end,
                     getFunc = function() return sv.general.mayhemMode end,
                     setFunc = function(v)
@@ -1546,8 +1927,8 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "checkbox",
-                    name = "Show 'Boss Up since' After Respawn",
-                    tooltip = "Displays elapsed time since the boss respawned until the next kill.",
+                    name = L.SHOW_BOSS_UP,
+                    tooltip = L.SHOW_BOSS_UP_TT,
                     disabled = function() return not feat.bossTimers end,
                     getFunc = function() return feat.showBossUpSince end,
                     setFunc = function(v)
@@ -1557,8 +1938,8 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "button",
-                    name = "Reset All Boss Timers",
-                    tooltip = "Clears all active district boss timers back to --:--.",
+                    name = L.RESET_TIMERS,
+                    tooltip = L.RESET_TIMERS_TT,
                     disabled = function() return not feat.bossTimers end,
                     func = function()
                         ResetAllBossTimers()
@@ -1568,11 +1949,11 @@ local function BuildSettingsMenu()
         },
         {
             type = "submenu",
-            name = "Window Layout & Style",
+            name = L.SUB_WINDOW,
             controls = {
                 {
                     type = "checkbox",
-                    name = "Enable District HUD Window",
+                    name = L.FEAT_HUD,
                     getFunc = function() return feat.districtHud end,
                     setFunc = function(v)
                         feat.districtHud = v
@@ -1581,38 +1962,38 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "slider", name = "Position X", min = -1500, max = 1500, step = 5,
+                    type = "slider", name = L.POS_X, min = -1500, max = 1500, step = 5,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return sv.window.x end,
                     setFunc = function(v) sv.window.x = v; ApplyWindowVisuals(); RenderAllRows() end,
                 },
                 {
-                    type = "slider", name = "Position Y", min = -1000, max = 1000, step = 5,
+                    type = "slider", name = L.POS_Y, min = -1000, max = 1000, step = 5,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return sv.window.y end,
                     setFunc = function(v) sv.window.y = v; ApplyWindowVisuals(); RenderAllRows() end,
                 },
                 {
-                    type = "slider", name = "Width", min = 220, max = 560, step = 5,
+                    type = "slider", name = L.WIDTH, min = 240, max = 600, step = 5,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return sv.window.width end,
                     setFunc = function(v) sv.window.width = v; ApplyWindowVisuals(); RenderAllRows() end,
                 },
                 {
-                    type = "slider", name = "Row Height", min = 20, max = 56, step = 2,
+                    type = "slider", name = L.ROW_HEIGHT, min = 20, max = 56, step = 2,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return sv.window.rowHeight end,
                     setFunc = function(v) sv.window.rowHeight = v; ApplyWindowVisuals(); RenderAllRows() end,
                 },
                 {
-                    type = "slider", name = "Row Spacing", min = 0, max = 12, step = 1,
+                    type = "slider", name = L.ROW_SPACING, min = 0, max = 12, step = 1,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return sv.window.rowSpacing end,
                     setFunc = function(v) sv.window.rowSpacing = v; ApplyWindowVisuals(); RenderAllRows() end,
                 },
                 {
-                    type = "slider", name = "Window Background Opacity", min = 0, max = 1, step = 0.1, decimals = 1,
-                    tooltip = "Opacity of the dark panel background behind all rows.",
+                    type = "slider", name = L.WIN_BG_OPACITY, min = 0, max = 1, step = 0.1, decimals = 1,
+                    tooltip = L.WIN_BG_OPACITY_TT,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return sv.window.bgOpacity end,
                     setFunc = function(v)
@@ -1621,8 +2002,8 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "slider", name = "Alliance Row Opacity", min = 0, max = 1, step = 0.1, decimals = 1,
-                    tooltip = "Opacity of each district row's owning alliance color background (default 0.9).",
+                    type = "slider", name = L.ROW_BG_OPACITY, min = 0, max = 1, step = 0.1, decimals = 1,
+                    tooltip = L.ROW_BG_OPACITY_TT,
                     disabled = function() return not feat.districtHud or not feat.allianceRowBg end,
                     getFunc = function() return sv.window.rowBgOpacity end,
                     setFunc = function(v)
@@ -1632,19 +2013,21 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "checkbox", name = "Show Header Title",
+                    type = "checkbox", name = L.SHOW_TITLE,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return sv.window.showTitle end,
                     setFunc = function(v) sv.window.showTitle = v; ApplyWindowVisuals(); RenderAllRows() end,
                 },
                 {
-                    type = "dropdown", name = "Border Position", choices = CFG.borderPositionChoices,
+                    type = "dropdown", name = L.BORDER_POS,
+                    choices = L.BORDER_CHOICES,
+                    choicesValues = CFG.borderValues,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return sv.window.borderPosition end,
                     setFunc = function(v) sv.window.borderPosition = v; ApplyWindowVisuals(); RenderAllRows() end,
                 },
                 {
-                    type = "colorpicker", name = "Border & Title Color",
+                    type = "colorpicker", name = L.BORDER_COLOR,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return GetRGBA(sv.window.borderColor, 0.95, 0.80, 0.15, 1) end,
                     setFunc = function(r, g, b, a)
@@ -1653,19 +2036,23 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "dropdown", name = "Font Family", choices = CFG.fontChoices,
+                    type = "dropdown", name = L.FONT_FAMILY,
+                    choices = L.FONT_CHOICES,
+                    choicesValues = CFG.fontValues,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return sv.window.font end,
                     setFunc = function(v) sv.window.font = v; ApplyWindowVisuals(); RenderAllRows() end,
                 },
                 {
-                    type = "dropdown", name = "Font Outline / Shadow Style", choices = CFG.availableStyleChoices,
+                    type = "dropdown", name = L.FONT_STYLE,
+                    choices = L.STYLE_CHOICES,
+                    choicesValues = CFG.styleValues,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return sv.window.fontStyle end,
                     setFunc = function(v) sv.window.fontStyle = v; ApplyWindowVisuals(); RenderAllRows() end,
                 },
                 {
-                    type = "slider", name = "Font Size", min = 10, max = 28, step = 1,
+                    type = "slider", name = L.FONT_SIZE, min = 10, max = 28, step = 1,
                     disabled = function() return not feat.districtHud end,
                     getFunc = function() return sv.window.fontSize end,
                     setFunc = function(v) sv.window.fontSize = v; ApplyWindowVisuals(); RenderAllRows() end,
@@ -1674,10 +2061,10 @@ local function BuildSettingsMenu()
         },
         {
             type = "submenu",
-            name = "Colors (Alliances & Timers)",
+            name = L.SUB_COLORS,
             controls = {
                 {
-                    type = "colorpicker", name = "Aldmeri Dominion Color",
+                    type = "colorpicker", name = L.COL_AD,
                     getFunc = function() return GetRGBA(sv.colors.ad, 0.72, 0.56, 0.12, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.colors, "ad", r, g, b, a)
@@ -1687,7 +2074,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "colorpicker", name = "Ebonheart Pact Color",
+                    type = "colorpicker", name = L.COL_EP,
                     getFunc = function() return GetRGBA(sv.colors.ep, 0.72, 0.14, 0.14, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.colors, "ep", r, g, b, a)
@@ -1697,7 +2084,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "colorpicker", name = "Daggerfall Covenant Color",
+                    type = "colorpicker", name = L.COL_DC,
                     getFunc = function() return GetRGBA(sv.colors.dc, 0.16, 0.38, 0.74, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.colors, "dc", r, g, b, a)
@@ -1707,7 +2094,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "colorpicker", name = "District Name Text Color",
+                    type = "colorpicker", name = L.COL_DISTRICT_NAME,
                     getFunc = function() return GetRGBA(sv.colors.districtName, 1, 1, 1, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.colors, "districtName", r, g, b, a)
@@ -1715,7 +2102,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "colorpicker", name = "Idle Timer Color (--:--)",
+                    type = "colorpicker", name = L.COL_TIMER_IDLE,
                     getFunc = function() return GetRGBA(sv.colors.timerIdle, 0.75, 0.75, 0.78, 0.90) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.colors, "timerIdle", r, g, b, a)
@@ -1724,7 +2111,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "colorpicker", name = "Countdown Timer Color",
+                    type = "colorpicker", name = L.COL_TIMER_COUNTDOWN,
                     getFunc = function() return GetRGBA(sv.colors.timerCountdown, 1, 1, 1, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.colors, "timerCountdown", r, g, b, a)
@@ -1733,7 +2120,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "colorpicker", name = "Boss Up Timer Color",
+                    type = "colorpicker", name = L.COL_TIMER_BOSS_UP,
                     getFunc = function() return GetRGBA(sv.colors.timerBossUp, 0.25, 1.00, 0.35, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.colors, "timerBossUp", r, g, b, a)
@@ -1745,12 +2132,12 @@ local function BuildSettingsMenu()
         },
         {
             type = "submenu",
-            name = "Sewer Ladders 3D Icons",
+            name = L.SUB_LADDERS,
             controls = {
                 {
                     type = "checkbox",
-                    name = "Enable 3D Ladder Icons (Sewers Only)",
-                    tooltip = "Displays each district's alliance map icon in 3D on the 6 ladders inside your alliance sewer base. Always faces camera and never renders through walls.",
+                    name = L.FEAT_LADDERS_3D,
+                    tooltip = L.FEAT_LADDERS_3D_TT,
                     getFunc = function() return feat.ladders3D end,
                     setFunc = function(v)
                         feat.ladders3D = v
@@ -1760,8 +2147,8 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "checkbox",
-                    name = "Show Under-Attack Burst On 3D Ladders",
-                    tooltip = "Adds the map under-attack burst behind the 3D icon when a district is under attack.",
+                    name = L.FEAT_LADDERS_BURST,
+                    tooltip = L.FEAT_LADDERS_BURST_TT,
                     disabled = function() return not feat.ladders3D end,
                     getFunc = function() return feat.ladders3DUnderAttack end,
                     setFunc = function(v)
@@ -1771,8 +2158,19 @@ local function BuildSettingsMenu()
                 },
                 {
                     type = "checkbox",
-                    name = "|c00FF00Test 3D Ladder Icon On Self|r",
-                    tooltip = "Temporarily spawns a sample district icon at your location to adjust size, height, and opacity anywhere.",
+                    name = L.FEAT_LADDERS_TEXT,
+                    tooltip = L.FEAT_LADDERS_TEXT_TT,
+                    getFunc = function() return feat.ladders3DText end,
+                    setFunc = function(v)
+                        feat.ladders3DText = v
+                        RefreshEventSubscriptions()
+                        Update3DLadderLoopState()
+                    end,
+                },
+                {
+                    type = "checkbox",
+                    name = L.TEST_LADDER,
+                    tooltip = L.TEST_LADDER_TT,
                     getFunc = function() return TrueImperialCity.testLadderOnSelf end,
                     setFunc = function(v)
                         TrueImperialCity.testLadderOnSelf = v
@@ -1780,7 +2178,7 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "slider", name = "Icon Size (m)", min = 0.5, max = 6.0, step = 0.1, decimals = 1,
+                    type = "slider", name = L.LADDER_SIZE, min = 0.5, max = 6.0, step = 0.1, decimals = 1,
                     disabled = function() return not feat.ladders3D and not TrueImperialCity.testLadderOnSelf end,
                     getFunc = function() return sv.ladders3D.size end,
                     setFunc = function(v)
@@ -1789,8 +2187,8 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "slider", name = "Icon Opacity", min = 0.10, max = 1.00, step = 0.05, decimals = 2,
-                    tooltip = "Adjusts transparency of the 3D ladder icons (0.50 = half-transparent).",
+                    type = "slider", name = L.LADDER_OPACITY, min = 0.10, max = 1.00, step = 0.05, decimals = 2,
+                    tooltip = L.LADDER_OPACITY_TT,
                     disabled = function() return not feat.ladders3D and not TrueImperialCity.testLadderOnSelf end,
                     getFunc = function() return sv.ladders3D.opacity end,
                     setFunc = function(v)
@@ -1799,21 +2197,41 @@ local function BuildSettingsMenu()
                     end,
                 },
                 {
-                    type = "slider", name = "Vertical Height Offset (m)", min = 1.0, max = 10.0, step = 0.1, decimals = 1,
-                    tooltip = "Height of the 3D icon above the ladder base floor.",
-                    disabled = function() return not feat.ladders3D and not TrueImperialCity.testLadderOnSelf end,
+                    type = "slider", name = L.LADDER_HEIGHT, min = 1.0, max = 10.0, step = 0.1, decimals = 1,
+                    tooltip = L.LADDER_HEIGHT_TT,
+                    disabled = function() return not feat.ladders3D and not feat.ladders3DText and not TrueImperialCity.testLadderOnSelf end,
                     getFunc = function() return sv.ladders3D.heightOffset end,
                     setFunc = function(v)
                         sv.ladders3D.heightOffset = math_floor(v * 10 + 0.5) / 10
                     end,
                 },
                 {
-                    type = "slider", name = "Under-Attack Burst Scale", min = 1.00, max = 2.00, step = 0.05, decimals = 2,
-                    tooltip = "Relative scale of the under-attack starburst behind the district icon.",
+                    type = "slider", name = L.LADDER_BURST_SCALE, min = 1.00, max = 2.00, step = 0.05, decimals = 2,
+                    tooltip = L.LADDER_BURST_SCALE_TT,
                     disabled = function() return (not feat.ladders3D and not TrueImperialCity.testLadderOnSelf) or not feat.ladders3DUnderAttack end,
                     getFunc = function() return sv.ladders3D.burstScale end,
                     setFunc = function(v)
                         sv.ladders3D.burstScale = math_floor(v * 100 + 0.5) / 100
+                        ApplyLadders3DVisuals()
+                    end,
+                },
+                {
+                    type = "slider", name = L.LADDER_TEXT_SCALE, min = 0.4, max = 3.0, step = 0.1, decimals = 1,
+                    tooltip = L.LADDER_TEXT_SCALE_TT,
+                    disabled = function() return not feat.ladders3DText end,
+                    getFunc = function() return sv.ladders3D.textScale end,
+                    setFunc = function(v)
+                        sv.ladders3D.textScale = math_floor(v * 10 + 0.5) / 10
+                        ApplyLadders3DVisuals()
+                    end,
+                },
+                {
+                    type = "slider", name = L.LADDER_TEXT_OPACITY, min = 0.10, max = 1.00, step = 0.05, decimals = 2,
+                    tooltip = L.LADDER_TEXT_OPACITY_TT,
+                    disabled = function() return not feat.ladders3DText end,
+                    getFunc = function() return sv.ladders3D.textOpacity end,
+                    setFunc = function(v)
+                        sv.ladders3D.textOpacity = math_floor(v * 100 + 0.5) / 100
                         ApplyLadders3DVisuals()
                     end,
                 },

@@ -1,0 +1,491 @@
+<GuiXml>
+    <Controls>
+
+        <!-- ============================================================
+             古物线索主窗口
+
+             ══════════════════════════════════════════════════════════
+             双层结构
+             ══════════════════════════════════════════════════════════
+
+                OuterBG    铺满整个窗口，40% 不透明，亮边框
+                          → 窗口边界，缩放手柄在这一层
+
+                InnerBG    内缩 12px，72% 不透明
+                          → 内容区底色
+
+                Content    锚定到 InnerBG 范围
+                          → 所有内容都在这里面
+
+             ══════════════════════════════════════════════════════════
+             锚点规则（踩过的坑）
+             ══════════════════════════════════════════════════════════
+
+                固定尺寸控件（按钮）：
+                    只用一个角锚点 + Dimensions
+                    ✗ 不能同时用 RIGHT + CENTER —— 会互相冲突导致拉伸
+
+                横向拉伸控件（标签、列表）：
+                    TOPLEFT + BOTTOMRIGHT（或 LEFT + RIGHT）
+
+                一个控件最多两个锚点。
+             ============================================================ -->
+        <!-- ══════════════════════════════════════════════════════════
+             窗口层级
+
+             tier="HIGH"       高优先级层（默认 MEDIUM，会被很多 UI 盖住）
+             allowBringToTop   点击时自动置顶
+
+             ⚠ 不设 level，也不设 layer="OVERLAY"：
+               ComboBox 展开时会把下拉列表挂到 ZO_Menus，
+               并调用 ZO_Menus:BringWindowToTop()。
+               如果窗口层级设得比 ZO_Menus 高（比如 level="100000"），
+               下拉列表会被窗口盖住，表现为「显示在后面、点不到」。
+
+               只用 tier="HIGH" 已经能盖住大部分游戏 UI，
+               同时让 ZO_Menus 的下拉列表能正常显示在最上层。
+             ══════════════════════════════════════════════════════════ -->
+        <TopLevelControl name="AAA_LeadsWindow"
+                         hidden="true"
+                         movable="true"
+                         mouseEnabled="true"
+                         clampedToScreen="true"
+                         resizeHandleSize="10"
+                         tier="HIGH"
+                         allowBringToTop="true">
+            <DimensionConstraints minX="1080" minY="460" maxX="1600" maxY="1100" />
+            <Dimensions x="1100" y="720" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />
+
+            <Controls>
+
+                <!-- ══════════════════════════════════════════════
+                     外层：半透明 40%
+                     用 Texture 而不是 Backdrop：
+                       Backdrop 在高 tier 窗口里可能不渲染，
+                       Texture 一定可靠
+                     ══════════════════════════════════════════════ -->
+                <Texture name="$(parent)OuterBG" color="66000000">
+                    <AnchorFill />
+                </Texture>
+
+                <!-- 外层边框：四条细线围出边界 -->
+                <Texture name="$(parent)BorderTop"    color="99FFFFFF"><Anchor point="TOPLEFT"  /><Anchor point="TOPRIGHT" /><Dimensions y="1" /></Texture>
+                <Texture name="$(parent)BorderBottom" color="99FFFFFF"><Anchor point="BOTTOMLEFT" /><Anchor point="BOTTOMRIGHT" /><Dimensions y="1" /></Texture>
+                <Texture name="$(parent)BorderLeft"   color="99FFFFFF"><Anchor point="TOPLEFT"  /><Anchor point="BOTTOMLEFT" /><Dimensions x="1" /></Texture>
+                <Texture name="$(parent)BorderRight"  color="99FFFFFF"><Anchor point="TOPRIGHT" /><Anchor point="BOTTOMRIGHT" /><Dimensions x="1" /></Texture>
+
+                <!-- ══════════════════════════════════════════════
+                     内层：内缩 12px，72% 不透明
+                     ══════════════════════════════════════════════ -->
+                <Texture name="$(parent)InnerBG" color="B8080808">
+                    <Anchor point="TOPLEFT"     relativeTo="$(parent)" relativePoint="TOPLEFT"     offsetX="12" offsetY="12" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-12" offsetY="-12" />
+                </Texture>
+
+                <!-- ══════════════════════════════════════════════
+                     内容容器：四边锚定到【窗口】，用偏移量实现内缩
+                     ⚠ 不能锚定到 InnerBG —— 它是 Texture，
+                       控件不能以 Texture 作为锚点目标，锚点会失效，
+                       导致 Content 尺寸为 0、内容全挤到左上角。
+
+                     内缩量 = 外层 12px + 内容边距 12px = 24px
+                     ══════════════════════════════════════════════ -->
+                <Control name="$(parent)Content">
+                    <Anchor point="TOPLEFT"     relativeTo="$(parent)" relativePoint="TOPLEFT"     offsetX="24" offsetY="22" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-24" offsetY="-22" />
+
+                    <Controls>
+
+                        <!-- ══════════════════════════════════
+                             标题栏（高 52）
+                               标题：居中，42px
+                               关闭 / 刷新：右上角，中心对齐
+                             ══════════════════════════════════ -->
+                        <Control name="$(parent)Title">
+                            <Anchor point="TOPLEFT"  relativeTo="$(parent)" relativePoint="TOPLEFT"  />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
+                            <Dimensions y="52" />
+
+                            <Controls>
+                                <!-- 关闭按钮：右上角，26x26
+                                     距右边和上边都是 12px（offsetX/offsetY 相等） -->
+                                <Button name="$(parent)Close">
+                                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-12" offsetY="12" />
+                                    <Dimensions x="26" y="26" />
+                                    <Textures normal="/esoui/art/buttons/decline_up.dds"
+                                              pressed="/esoui/art/buttons/decline_down.dds"
+                                              mouseOver="/esoui/art/buttons/decline_over.dds" />
+                                    <OnClicked>
+                                        AAA_LeadsUI.Close()
+                                    </OnClicked>
+                                </Button>
+
+                                <!-- 刷新按钮：45x45，垂直中心与关闭按钮对齐
+                                     关闭按钮中心 y = 12 + 26/2 = 25
+                                     刷新按钮上边 = 25 - 45/2 = 2.5 → 3
+                                     右边缘距父控件右边 = 12(Close右边距) + 26(Close宽) + 10(间距) = 48 -->
+                                <Button name="$(parent)Refresh">
+                                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-48" offsetY="3" />
+                                    <Dimensions x="45" y="45" />
+
+                                    <Controls>
+                                        <Texture name="$(parent)Icon" textureFile="/esoui/art/help/help_tabicon_feedback_up.dds">
+                                            <AnchorFill />
+                                        </Texture>
+                                    </Controls>
+
+                                    <OnClicked>
+                                        AAA_LeadsUI.Refresh()
+                                    </OnClicked>
+                                </Button>
+
+                                <!-- 标题：按整个标题栏宽度居中
+                                     不锚到刷新按钮：那样右边会被两个按钮占掉，
+                                     文字居中时看起来偏左。这里左右都锚到标题栏，
+                                     标题真正位于窗口水平中线。 -->
+                                <Label name="$(parent)Label"
+                                       font="ZoFontWinH1|42|soft-shadow-thick"
+                                       color="66CCFF"
+                                       text=""
+                                       horizontalAlignment="CENTER"
+                                       verticalAlignment="CENTER">
+                                    <Anchor point="TOPLEFT"     relativeTo="$(parent)" relativePoint="TOPLEFT"     />
+                                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetY="3" />
+                                </Label>
+                            </Controls>
+                        </Control>
+
+                        <!-- ══════════════════════════════════
+                             筛选栏：五个下拉，宽度由 Lua 算
+                             ══════════════════════════════════ -->
+                        <!-- ══════════════════════════════════
+                             主体容器 Body
+
+                             标题栏（Title）以下的全部内容都放在这里面：
+                               筛选栏 / 搜索框 / 表头 / 列表 / 底部汇总
+
+                             这样左右边距只在这一处控制：
+                               子控件全部锚到 Body 的左右边缘（零间距），
+                               与窗口边缘的留白由 Body 自己的 offsetX 决定。
+                             改边距不用再逐个控件调。
+                             ══════════════════════════════════ -->
+                        <Control name="$(parent)Body">
+                            <Anchor point="TOPLEFT"     relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT"  offsetX="4" offsetY="6" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)"     relativePoint="BOTTOMRIGHT" offsetX="-4" />
+
+                            <Controls>
+                                <!-- 下面这些控件的左右边距都是 0，靠 Body 统一控制 -->
+
+                        <Control name="$(parent)Filters">
+                            <Anchor point="TOPLEFT"  relativeTo="$(parent)" relativePoint="TOPLEFT"  />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
+                            <Dimensions y="34" />
+
+                            <Controls>
+                                <Control name="$(parent)Zone"
+                                         inherits="ZO_ScrollableComboBox"
+                                         mouseEnabled="true">
+                                    <Anchor point="TOPLEFT"    relativeTo="$(parent)" relativePoint="TOPLEFT" />
+                                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" />
+                                    <Dimensions x="200" />
+                                    <OnShow>AAA_LeadsUI.SetupFilter(self, "zone")</OnShow>
+                                </Control>
+
+                                <Control name="$(parent)Quality"
+                                         inherits="ZO_ScrollableComboBox"
+                                         mouseEnabled="true">
+                                    <Anchor point="TOPLEFT"    relativeTo="$(parent)Zone" relativePoint="TOPRIGHT"   offsetX="8" />
+                                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Zone" relativePoint="BOTTOMRIGHT" offsetX="8" />
+                                    <Dimensions x="200" />
+                                    <OnShow>AAA_LeadsUI.SetupFilter(self, "quality")</OnShow>
+                                </Control>
+
+                                <Control name="$(parent)Type"
+                                         inherits="ZO_ScrollableComboBox"
+                                         mouseEnabled="true">
+                                    <Anchor point="TOPLEFT"    relativeTo="$(parent)Quality" relativePoint="TOPRIGHT"   offsetX="8" />
+                                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Quality" relativePoint="BOTTOMRIGHT" offsetX="8" />
+                                    <Dimensions x="200" />
+                                    <OnShow>AAA_LeadsUI.SetupFilter(self, "type")</OnShow>
+                                </Control>
+
+                                <Control name="$(parent)State"
+                                         inherits="ZO_ScrollableComboBox"
+                                         mouseEnabled="true">
+                                    <Anchor point="TOPLEFT"    relativeTo="$(parent)Type" relativePoint="TOPRIGHT"   offsetX="8" />
+                                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Type" relativePoint="BOTTOMRIGHT" offsetX="8" />
+                                    <Dimensions x="200" />
+                                    <OnShow>AAA_LeadsUI.SetupFilter(self, "state")</OnShow>
+                                </Control>
+
+                                <Control name="$(parent)Expiry"
+                                         inherits="ZO_ScrollableComboBox"
+                                         mouseEnabled="true">
+                                    <Anchor point="TOPLEFT"    relativeTo="$(parent)State" relativePoint="TOPRIGHT"   offsetX="8" />
+                                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)State" relativePoint="BOTTOMRIGHT" offsetX="8" />
+                                    <Dimensions x="200" />
+                                    <OnShow>AAA_LeadsUI.SetupFilter(self, "expiry")</OnShow>
+                                </Control>
+                            </Controls>
+                        </Control>
+
+                        <!-- ══════════════════════════════════
+                             搜索框：筛选栏下方，靠右的小方框
+                               输入关键词实时过滤
+                               匹配古物名 或 套装名
+
+                             背景：纯色 #373730，无描边
+                             占位提示：ZO_EditDefaultText 内置机制，
+                               聚焦时自动清空，不会遮挡输入
+
+                             ⚠ 锚定到 Filters 的右下角，不能锚 Expiry：
+                               Expiry 在 Filters 内部，
+                               用 $(parent)Expiry 会解析成 Content/Expiry（不存在），
+                               锚点失效导致控件跑到默认位置。
+                             ══════════════════════════════════ -->
+                        <Control name="$(parent)Search">
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)Filters" relativePoint="BOTTOMRIGHT" offsetX="-6" offsetY="6" />
+                            <Dimensions x="260" y="28" />
+
+                            <Controls>
+                                <!-- 纯色背景，无边框 -->
+                                <Texture name="$(parent)BG" color="373730">
+                                    <AnchorFill />
+                                </Texture>
+
+                                <!-- EditBox 高 24（游戏内单行输入框的通用高度）
+                                     容器 28，上下各留 2px 内边距 -->
+                                <EditBox name="$(parent)Box"
+                                         inherits="ZO_DefaultEditForBackdrop ZO_EditDefaultText"
+                                         font="ZoFontGame"
+                                         maxInputCharacters="60"
+                                         mouseEnabled="true">
+                                    <Anchor point="TOPLEFT"     relativeTo="$(parent)" relativePoint="TOPLEFT"     offsetX="8" offsetY="2" />
+                                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-8" offsetY="-2" />
+                                    <OnInitialized>
+                                        ZO_EditDefaultText_Initialize(self, AAA_LeadsUI.SearchHintText())
+                                    </OnInitialized>
+                                    <OnTextChanged>AAA_LeadsUI.OnSearchChanged(self)</OnTextChanged>
+                                </EditBox>
+                            </Controls>
+                        </Control>
+
+                        <!-- ══════════════════════════════════
+                             排序表头：列宽按百分比自适应
+
+                             宽度由 Lua 的 Window.ResizeColumns 统一设置：
+                               Name 25% / State 15% / SetType 25% / Zone 20% / Time 15%
+
+                             表头与行模板共用同一组宽度，
+                             所以表头和内容永远对齐。
+                             ══════════════════════════════════ -->
+                        <Control name="$(parent)Headers">
+                            <Anchor point="TOPLEFT"  relativeTo="$(parent)Filters" relativePoint="BOTTOMLEFT"  offsetY="40" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)Filters" relativePoint="BOTTOMRIGHT" offsetY="40" />
+                            <Dimensions y="32" />
+
+                            <Controls>
+                                <!-- 列顺序：名称/品质 → 套装/类型 → 区域 → 状态 → 时间
+
+                                     ⚠ 所有 ZO_SortHeader 必须是 Headers 的直接子控件：
+                                       ZO_SortFilterList 只扫描直接子级来注册排序组。
+
+                                     Name 与 Quality 共享第一列（50% / 50%），
+                                     宽度由 Lua 的 ResizeColumns 设置。
+
+                                     每个表头在 OnInitialized 里调 HeaderFrame
+                                     补一层半透明底 + 1px 边框，用来区分可点击区域。 -->
+                                <Control name="$(parent)Name" inherits="ZO_SortHeader">
+                                    <OnInitialized>
+                                        ZO_SortHeader_Initialize(self, AAA_LeadsUI.HeaderText("Name"), "name", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGame")
+                                        AAA_LeadsUI.HeaderFrame(self)
+                                    </OnInitialized>
+                                    <Anchor point="TOPLEFT" />
+                                    <Anchor point="BOTTOMLEFT" />
+                                    <Dimensions x="140" />
+                                </Control>
+
+                                <Control name="$(parent)Quality" inherits="ZO_SortHeader">
+                                    <OnInitialized>
+                                        ZO_SortHeader_Initialize(self, AAA_LeadsUI.HeaderText("Quality"), "quality", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGame")
+                                        AAA_LeadsUI.HeaderFrame(self)
+                                    </OnInitialized>
+                                    <Anchor point="TOPLEFT"    relativeTo="$(parent)Name" relativePoint="TOPRIGHT" />
+                                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Name" relativePoint="BOTTOMRIGHT" />
+                                    <Dimensions x="60" />
+                                </Control>
+
+                                <Control name="$(parent)SetType" inherits="ZO_SortHeader">
+                                    <OnInitialized>
+                                        ZO_SortHeader_Initialize(self, AAA_LeadsUI.HeaderText("SetType"), "settype", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGame")
+                                        AAA_LeadsUI.HeaderFrame(self)
+                                    </OnInitialized>
+                                    <Anchor point="TOPLEFT"    relativeTo="$(parent)Quality" relativePoint="TOPRIGHT" />
+                                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Quality" relativePoint="BOTTOMRIGHT" />
+                                    <Dimensions x="200" />
+                                </Control>
+
+                                <Control name="$(parent)Zone" inherits="ZO_SortHeader">
+                                    <OnInitialized>
+                                        ZO_SortHeader_Initialize(self, AAA_LeadsUI.HeaderText("Zone"), "zone", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGame")
+                                        AAA_LeadsUI.HeaderFrame(self)
+                                    </OnInitialized>
+                                    <Anchor point="TOPLEFT"    relativeTo="$(parent)SetType" relativePoint="TOPRIGHT" />
+                                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)SetType" relativePoint="BOTTOMRIGHT" />
+                                    <Dimensions x="160" />
+                                </Control>
+
+                                <Control name="$(parent)State" inherits="ZO_SortHeader">
+                                    <OnInitialized>
+                                        ZO_SortHeader_Initialize(self, AAA_LeadsUI.HeaderText("State"), "stateRank", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGame")
+                                        AAA_LeadsUI.HeaderFrame(self)
+                                    </OnInitialized>
+                                    <Anchor point="TOPLEFT"    relativeTo="$(parent)Zone" relativePoint="TOPRIGHT" />
+                                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Zone" relativePoint="BOTTOMRIGHT" />
+                                    <Dimensions x="120" />
+                                </Control>
+
+                                <Control name="$(parent)Time" inherits="ZO_SortHeader">
+                                    <OnInitialized>
+                                        ZO_SortHeader_Initialize(self, AAA_LeadsUI.HeaderText("Time"), "time", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGame")
+                                        AAA_LeadsUI.HeaderFrame(self)
+                                        AAA_LeadsUI.HeaderRightBorder(self)
+                                    </OnInitialized>
+                                    <Anchor point="TOPLEFT"     relativeTo="$(parent)State" relativePoint="TOPRIGHT" />
+                                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)"     relativePoint="BOTTOMRIGHT" />
+                                    <Dimensions y="32" />
+                                </Control>
+                            </Controls>
+                        </Control>
+
+                        <!-- ══════════════════════════════════
+                             底部行（高 28）
+                               左：统计文字
+                               右：刷新按钮（固定 64x24，贴右边）
+                             必须定义在 List 之前，List 要锚定它 ══════════════════════════════════ -->
+                        <Control name="$(parent)Footer">
+                            <Anchor point="BOTTOMLEFT"  relativeTo="$(parent)" relativePoint="BOTTOMLEFT"  />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" />
+                            <Dimensions y="28" />
+
+                            <Controls>
+                                <!-- 技能警告：右对齐，默认隐藏
+                                     当前角色没学满占卜 / 挖掘时显示，
+                                     提醒「已占卜待发掘」状态不可靠。
+
+                                     ⚠ 必须定义在 Stats 之前：
+                                       Stats 的右边界锚定到本控件，
+                                       ESO 的 XML 锚点目标必须已定义。 -->
+                                <Label name="$(parent)Warn"
+                                       font="ZoFontGame"
+                                       color="FF9955"
+                                       text=""
+                                       horizontalAlignment="RIGHT"
+                                       verticalAlignment="CENTER"
+                                       hidden="true">
+                                    <Anchor point="TOPRIGHT"     relativeTo="$(parent)" relativePoint="TOPRIGHT"    />
+                                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" />
+                                    <Dimensions x="600" />
+                                </Label>
+
+                                <!-- 统计文字：左对齐，右边界让给警告 -->
+                                <Label name="$(parent)Stats"
+                                       font="ZoFontGame"
+                                       color="CCCCCC"
+                                       text=""
+                                       verticalAlignment="CENTER">
+                                    <Anchor point="TOPLEFT"     relativeTo="$(parent)"      relativePoint="TOPLEFT"  />
+                                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)Warn" relativePoint="BOTTOMLEFT" offsetX="-12" />
+                                </Label>
+                            </Controls>
+                        </Control>
+
+                        <!-- ══════════════════════════════════
+                             滚动列表：四边锚定
+                               上：接表头底部
+                               下：接底部行顶部
+                               左右：跟表头同宽（Headers 本身左右锚定到 Filters）
+                             ══════════════════════════════════ -->
+                        <Control name="$(parent)List" inherits="ZO_ScrollList">
+                            <Anchor point="TOPLEFT"     relativeTo="$(parent)Headers" relativePoint="BOTTOMLEFT" offsetY="6" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)Footer"  relativePoint="TOPRIGHT"   offsetX="0" offsetY="6" />
+                        </Control>
+
+                        <!-- 空结果提示 -->
+                        <Label name="$(parent)EmptyHint"
+                               font="ZoFontGame"
+                               color="999999"
+                               text=""
+                               horizontalAlignment="CENTER"
+                               verticalAlignment="CENTER"
+                               hidden="true">
+                            <Anchor point="CENTER" relativeTo="$(parent)List" relativePoint="CENTER" />
+                            <Dimensions x="400" y="60" />
+                        </Label>
+
+                            </Controls>
+                        </Control>
+
+                    </Controls>
+                </Control>
+
+            </Controls>
+        </TopLevelControl>
+
+        <!-- ============================================================
+             列表行模板
+
+             列宽与排序表头严格一致：
+               Name 200 / SetType 200 / Zone 160 / State 120 / Time 弹性
+             ============================================================ -->
+        <Control name="AAA_LeadsRow" virtual="true">
+            <Dimensions y="28" />
+
+            <Controls>
+                <Label name="$(parent)Name"
+                       font="ZoFontGame"
+                       color="FFFFFF"
+                       wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="6" offsetY="2" />
+                    <Dimensions x="200" y="26" />
+                </Label>
+
+                <Label name="$(parent)SetType"
+                       font="ZoFontGame"
+                       color="FFFFFF"
+                       wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Name" relativePoint="TOPRIGHT" />
+                    <Dimensions x="200" y="26" />
+                </Label>
+
+                <Label name="$(parent)Zone"
+                       font="ZoFontGame"
+                       color="FFFFFF"
+                       wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)SetType" relativePoint="TOPRIGHT" />
+                    <Dimensions x="160" y="26" />
+                </Label>
+
+                <Label name="$(parent)State"
+                       font="ZoFontGame"
+                       color="FFFFFF"
+                       wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Zone" relativePoint="TOPRIGHT" />
+                    <Dimensions x="120" y="26" />
+                </Label>
+
+                <!-- 最后一列弹性 -->
+                <Label name="$(parent)Time"
+                       font="ZoFontGame"
+                       color="FFFFFF"
+                       wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT"     relativeTo="$(parent)State" relativePoint="TOPRIGHT" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)"     relativePoint="BOTTOMRIGHT" offsetX="-6" />
+                    <Dimensions y="26" />
+                </Label>
+            </Controls>
+        </Control>
+
+    </Controls>
+</GuiXml>

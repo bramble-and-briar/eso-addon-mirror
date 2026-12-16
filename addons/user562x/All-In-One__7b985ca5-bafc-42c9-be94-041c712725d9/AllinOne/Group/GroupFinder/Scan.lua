@@ -78,6 +78,12 @@ end
 
 local function FinishScan(commit)
     StopTimeout()
+    if Shared.hadTimeout then
+        Shared.backoff = zo_min((Shared.backoff or 0) + 1, Shared.BACKOFF_MAX)
+    else
+        Shared.backoff = 0
+    end
+    Shared.hadTimeout = false
     if commit then
         Shared.ClearArray(Shared.scanRows)
         Shared.completedScan = true
@@ -91,6 +97,7 @@ local function RunSearch()
     StopTimeout()
     local manager = GROUP_FINDER_SEARCH_MANAGER
     if not (manager and manager.ExecuteSearch) then return false end
+    Shared.quietUntil = Shared.Now() + Shared.SEARCH_WAIT_MS + Shared.QUIET_EXTRA_MS
     manager:ExecuteSearch()
     local state = manager:GetSearchState()
     local pending = state == ZO_GROUP_FINDER_SEARCH_STATES.WAITING or state == ZO_GROUP_FINDER_SEARCH_STATES.QUEUED
@@ -127,10 +134,13 @@ Shared.OnSearchTimeout = function()
     if not Shared.scanActive then return end
     local phase = Shared.scanPhase
     Shared.scanPhase = "timeout"
+    Shared.hadTimeout = true
+    Shared.quietUntil = Shared.Now() + Shared.QUIET_EXTRA_MS
     Shared.ClearSearchState()
     if phase == "monitor" then
+        Shared.scanFailed = true
         zo_callLater(function()
-            if Shared.scanActive and Shared.scanPhase == "timeout" then Shared.RunNextTask() end
+            if Shared.scanActive and Shared.scanPhase == "timeout" then Shared.BeginRestore() end
         end, 0)
     elseif phase == "restore" then
         FinishScan(not Shared.stopRequested and not Shared.scanFailed)

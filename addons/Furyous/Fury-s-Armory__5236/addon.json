@@ -1,0 +1,40 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Furyous/Fury-s-Armory__5236",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Furyous",
+  "canonical_id": "esoui:5236",
+  "category_id": "18",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5236",
+  "deleted": false,
+  "directories": [
+    "FurysArmory"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5236/",
+  "fingerprint": "d816a620ff838cf2cb9e3262be0f63ae084393142d3ea827c515ce7c46b5d7ef",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5236",
+  "source_url": "https://www.esoui.com/downloads/info5236-FurysArmory.html",
+  "stats": {
+    "downloads": 28,
+    "favorites": 1,
+    "monthly_downloads": 3
+  },
+  "title": "Fury's Armory",
+  "updated_at": 1797382502000,
+  "version": "2026.12.15.48"
+}

@@ -1,5 +1,6 @@
-TAT = TAT or {}
-TAT.L = {
+AlinayanTinyAchievementTracker = {}
+local AlinayanTinyAchievementTracker = AlinayanTinyAchievementTracker
+AlinayanTinyAchievementTracker.L = {
     addonDisplayName = "TAT - Tiny Achievement Tracker",
     emptyPanel = "No achievements pinned. Add one from the journal.",
     notFound = "Could not find this achievement.",
@@ -21,7 +22,7 @@ TAT.L = {
     currentCharacter = "Current character",
     on = "On",
     off = "Off",
-    scopeTooltip = "Account-wide achievements are shared. Character-only achievements remain on their character.",
+    scopeTooltip = "Account-wide pins are shared only on the current server. Character-only achievements stay on their character.",
     commandHelp = "/tat toggles the panel; /tat settings opens settings; /tat show and /tat hide show or hide it.",
-    loaded = "Loaded. Pin achievements from the journal; use /tat settings for options.",
+    toggleTracker = "Show/hide tracker",
 }

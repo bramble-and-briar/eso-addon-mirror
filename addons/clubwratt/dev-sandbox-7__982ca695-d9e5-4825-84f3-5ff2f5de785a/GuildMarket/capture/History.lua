@@ -1,10 +1,14 @@
 -- History: each of the player's guilds' trader sales read from the game's history into Sales, newest first, in
 -- small steps of a background job, each sale once. The player's purchases go to the journal and never to Sales; his
--- own sales go to Sales flagged as his, and to the journal. Asking the game for more is HistoryReader's.
+-- own sales go to Sales flagged as his, and to the journal. What is read is what the game holds and tells by itself:
+-- nothing here asks it for more.
 --
 --   History.READ   "history read" (guildId, events, kept, own, bought): a guild has nothing left unread; how many
 --                  events this pass read, how many sales it kept, how many of those were his own sales, and how many
 --                  events were his purchases. Not told for a pass that read nothing
+--   History.DONE   "history all read" (): the reading job has ended, nothing left unread but what waits for room
+--   History.ASKED  "history asked" (): an ask of the game for a guild's history went out, told by whoever made it (the
+--                  history fill alone makes one); the trail marks it, so a game that dies after leaves a step saying so
 --   History.Wake(guildId)   the guild's history may hold something unread: read it once the arrival has settled
 --   History.Reading()       the reading job is under way
 --   History.Pending(guildId)   the guild's history may hold something unread (woken, not yet read): while it is
@@ -24,14 +28,13 @@
 -- item of the link has a name. The player is the account the game names (Text.SameAccount).
 --
 -- When: nothing before "settled" (the first seconds after arrival belong to every add-on); then every guild once,
--- and each guild again when the game says its history changed. A step that Room refuses (Room.For(ROOM_MB)) ends the
--- job, and reading is tried again RETRY_MS later. While the job runs the bar says History.Say's words, its fraction
+-- and each guild again when the game says its history changed. With little room the job rests where it stands, as
+-- every background job does (Work's REST), and goes on as the room opens. While the job runs the bar says History.Say's words, its fraction
 -- the guilds read of those waiting, never falling back.
 --
 -- His own trades, once (world.historyOwn): a build that knew the player only by his name with its "@" read his
 -- trades as other people's. Where the mark is not set, at "settled" every event the game holds is walked once
--- more for his purchases and sales alone, which Trades.FromHistory keeps once each; one "capture:" line says how
--- many it wrote. Then the mark is set.
+-- more for his purchases and sales alone, which Trades.FromHistory keeps once each. Then the mark is set.
 --
 -- What is saved in the world: historyOwn, the mark.
 local GM = GuildMarket
@@ -52,15 +55,15 @@ local Trades = GM.Trades
 
 local History = {}
 
-History.READ = "history read"
+History.READ, History.DONE, History.ASKED = "history read", "history all read", "history asked"
 History.SLICE_MS, History.SLICE_EVENTS, History.SLICE_EVERY_MS = 3, 100, 100
 Signal.Declare(History.READ)
+Signal.Declare(History.DONE)
+Signal.Declare(History.ASKED)
 
 local SLICE_MS, SLICE_EVENTS, SLICE_EVERY_MS = History.SLICE_MS, History.SLICE_EVENTS, History.SLICE_EVERY_MS
 local DAYS = 28
 local KEPT_S = DAYS * 86400
-local ROOM_MB = 5            -- Room's limit less this is the pool at which reading waits: 80 MB
-local RETRY_MS = 30000
 local READING = "Reading guild sales"   -- the bar's word where History.Say's say nothing
 
 
@@ -217,12 +220,7 @@ local function Step(_, deadline)
   if now < nextSliceAt then
     return false
   end
-  if not Room.For(ROOM_MB) then
-    Events.Later("history again", RETRY_MS, Start)
-    return true
-  end
   nextSliceAt = now + SLICE_EVERY_MS
-  shown.label = Say() or READING
   local guildId = queue[1]
   if not guildId then
     return true
@@ -235,6 +233,7 @@ local function Step(_, deadline)
     count = count - 1
     Finished(guildId)
   end
+  shown.label = Say() or READING          -- (after the slice: what it read may have made a guild's days whole)
   return count == 0
 end
 
@@ -245,6 +244,7 @@ Start = function()
   job = Work.Add({ name = "history", rank = Work.BACKGROUND, step = Step, done = function()
     job = nil
     Work.Hide(shown)
+    Signal.Emit(History.DONE)
   end })
   readGuilds, shown.progress, shown.label = 0, 0, Say() or READING
   Work.Show(shown)
@@ -273,7 +273,7 @@ end
 
 -- The walk for his own trades alone (the file's top comment): a job, SLICE_EVENTS events a step at most.
 local OWN_MARK = 1
-local own = nil                -- the walk under way: { guilds, at, index, wrote }
+local own = nil                -- the walk under way: { guilds, at, index }
 
 local function OwnStep(_, deadline)
   local now = Clock.Seconds()
@@ -282,7 +282,6 @@ local function OwnStep(_, deadline)
     if not guildId then
       world.historyOwn = OWN_MARK
       Saved.Flush()
-      Log.Add("capture", "history: walked once more for his own trades: %s written to the journal", own.wrote)
       own = nil
       return true
     end
@@ -295,9 +294,8 @@ local function OwnStep(_, deadline)
       if (mine or sold) and not redacted and link and (quantity or 0) > 0 and (price or 0) > 0
           and time >= now - Journal.DAYS * 86400 then
         local item, kind = Trades.Item(link)
-        if item and Trades.FromHistory(mine and Journal.BOUGHT or Journal.SOLD, guildId, id, item, kind, quantity, price,
-            time) == "written" then
-          own.wrote = own.wrote + 1
+        if item then
+          Trades.FromHistory(mine and Journal.BOUGHT or Journal.SOLD, guildId, id, item, kind, quantity, price, time)
         end
       end
     end
@@ -313,7 +311,7 @@ Signal.On(Loop.LOADED, function()
   me = GuildHistory.Me() or ""
 end)
 
-Signal.On(Loop.SETTLED, function()
+Loop.Settled("history", function()
   settled = true
   if not Saved.World() then
     return
@@ -322,7 +320,7 @@ Signal.On(Loop.SETTLED, function()
     History.Wake(guilds[k])
   end
   if world.historyOwn ~= OWN_MARK and not own then
-    own = { guilds = {}, at = 1, index = 1, wrote = 0 }
+    own = { guilds = {}, at = 1, index = 1 }
     if GuildHistory.Guilds(own.guilds) > 0 then
       Work.Add({ name = "history: his own trades", rank = Work.BACKGROUND, step = OwnStep })
     else

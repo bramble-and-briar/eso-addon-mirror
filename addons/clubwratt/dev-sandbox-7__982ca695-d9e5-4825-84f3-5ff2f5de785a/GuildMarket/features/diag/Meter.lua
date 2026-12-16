@@ -9,26 +9,34 @@
 -- The question its lines answer: where did the pool go in this UI load, and how much of it was the add-on's?
 -- (T1: the pool's growth after the load event over a session; T2: the heap a door made.)
 --
---   mem: at the add-on's load event the pool stood at 45.30 MB and the Lua heap at 120.4 MB; the meter counts
---        from here
---   mem: arrived (the first arrival of this UI load): the pool 52.10 MB (+6.80 since the load event), the heap
+--   mem M01: Guild Market 1.0.21: at the add-on's load event the pool stood at 45.30 MB of 100 (the game's size; work
+--        rests from 80, halts from 85) and the Lua heap at 120.4 MB; the meter counts from here (the version is
+--        base/Root's, so an export says which build each UI load ran)
+--   mem M01: arrived (the first arrival of this UI load): the pool 52.10 MB (+6.80 since the load event), the heap
 --        131.0 MB
---   mem: settled, 20 s after arriving: the pool 57.40 MB (+5.30 since arriving, +12.10 since the load event), ...
---   mem: the pool rose 47.20 -> 48.35 MB (+1.15) in 34 s, 47.00 at its lowest between, +3.05 since the load
+--   mem M01: settled, 20 s after arriving: the pool 57.40 MB (+5.30 since arriving, +12.10 since the load event), ...
+--   mem M01: the pool rose 47.20 -> 48.35 MB (+1.15) in 34 s, 47.00 at its lowest between, +3.05 since the load
 --        event; the heap 121.0 -> 125.6 MB (+4.6); inside the add-on's doors +0.90 MB (heap +5.1) in 2,040
 --        entries of 61 ms: frame +0.70 (heap +4.0, 2,031 entries, 55 ms), arrived +0.20 (...); outside them
 --        +0.25 MB (heap -0.5); jobs under way 1 ("market reading")
---   mem: the UI goes: since the load event the pool 45.30 -> 61.20 MB (+15.90) in 1,812 s over 14 lines, the
+--   mem M01: the UI goes: since the load event the pool 45.30 -> 61.20 MB (+15.90) in 1,812 s over 14 lines, the
 --        heap 120.4 -> 140.2 MB; inside the add-on's doors +9.10 MB (heap +210.5) in 108,000 entries of 41.2 s:
 --        ...; outside them +6.80 MB
---   code: the pool stood at 15.20 MB as diag's first file ran (after 52 of the add-on's modules, every layer
+--   code K01: the pool stood at 15.20 MB as diag's first file ran (after 52 of the add-on's modules, every layer
 --        below the features) and at 45.30 MB at the add-on's load event (+30.10: the add-on's later files,
 --        every later add-on's files and every add-on's saved data)
 --
 -- A line is written where the pool stands STEP_MB over the last line's figure, or BACK_MB over its lowest since
--- that line after falling; it is looked at as each outermost door returns (the frame's update is one, so every
--- frame). A door makes no garbage: numbers summed into tables keyed by the doors' labels, the code's own texts.
+-- that line after falling, and LINE_GAP_MS at the least after the line before it: a pool that rises a megabyte a
+-- frame (the log's own View logs dialog made anew at every line: console.log 59058-59078, 22 lines in 22 frames,
+-- each line feeding the next) is one line with the whole rise. It is looked at as each outermost door returns (the
+-- frame's update is one, so every frame). A door makes no garbage: numbers summed into tables keyed by the doors' labels, the code's own texts.
 -- Where the game gives no pool reading as this file runs, nothing of the meter is set and it writes nothing.
+--
+-- It runs only where the support log is on (base/Log.On: LibConsoleLogger loaded and enabled as the add-on loaded,
+-- game/Logger). The doors are watched from this file on, so that the load event's own door is counted as it always
+-- was; at the load event, with the support log off, the watch is taken away, and from then on an entry into the
+-- add-on reads no pool and costs one comparison, and nothing is summed or written.
 --
 -- Meter publishes one function, for diag's own trail; nothing outside diag uses it, and the folder can be taken out
 -- whole:
@@ -43,11 +51,13 @@ local Signal = GM.Signal
 local Work = GM.Work
 local Loop = GM.Loop
 local Memory = GM.Memory
+local Room = GM.Room
 
 local Meter = {}
 
 local STEP_MB = 1           -- a line where the pool stands this far over the last line's figure
 local BACK_MB = 3           -- or this far over its lowest since that line, having fallen
+local LINE_GAP_MS = 10000   -- and this long after the line before it, at the least
 local DOORS_NAMED = 6       -- doors named on a line, the largest change of pool first
 local SESSION_NAMED = 10    -- and on the line as the UI goes
 local WITHIN_NAMED = 8      -- calls within the doors named on a line
@@ -77,6 +87,7 @@ local markPool, markHeap, markMs, low = nil, 0, 0, 0   -- the last line's figure
 local loadPool, loadHeap, loadMs = nil, 0, 0     -- at the load event
 local arrivePool = nil                           -- at the first arrival
 local lines = 0
+local lineMs = nil                               -- when the last line of a rise was written
 
 -- At diag's first file: the pool, the heap and how many of the add-on's modules had loaded before it.
 local filePool = Memory.Pool()
@@ -204,7 +215,7 @@ local function Line(said, pool)
   local text, inPool, inHeap, inMs, inCalls = Doors(stretch, DOORS_NAMED)
   Fold()
   lines = lines + 1
-  Log.Add("mem", "the pool %s %.2f -> %.2f MB (%+.2f) in %.0f s, %.2f at its lowest between, %+.2f since the load " ..
+  Log.Add("mem M01", "the pool %s %.2f -> %.2f MB (%+.2f) in %.0f s, %.2f at its lowest between, %+.2f since the load " ..
     "event; the heap %.1f -> %.1f MB (%+.1f); inside the add-on's doors %+.2f MB (heap %+.1f) in %s entries of " ..
     "%.0f ms: %s; within the doors, by call: %s; outside them %+.2f MB (heap %+.1f); jobs under way %s",
     said, markPool, pool, Mb(pool - markPool), (now - markMs) / 1000, low, Mb(pool - loadPool), markHeap, heap,
@@ -217,10 +228,13 @@ local function Look(pool)
   if pool < low then
     low = pool
   end
-  if pool - markPool >= STEP_MB then
-    Line("rose", pool)
-  elseif pool - low >= BACK_MB then
-    Line("came back up from its lowest", pool)
+  local rose = pool - markPool >= STEP_MB
+  if rose or pool - low >= BACK_MB then
+    local now = Clock.Ms()
+    if not lineMs or now - lineMs >= LINE_GAP_MS then
+      lineMs = now
+      Line(rose and "rose" or "came back up from its lowest", pool)
+    end
   end
 end
 
@@ -243,7 +257,8 @@ local function Leave(label)
   end
 end
 
-local function Loaded()
+-- The meter begins, at the add-on's load event.
+local function Begin()
   local pool = Memory.Pool()
   if not pool then
     return
@@ -251,44 +266,55 @@ local function Loaded()
   local heap = Heap(0)
   loadPool, loadHeap, loadMs = pool, heap, Clock.Ms()
   markPool, markHeap, markMs, low = pool, heap, loadMs, pool
-  Log.Add("mem", "at the add-on's load event the pool stood at %.2f MB and the Lua heap at %.1f MB; the meter " ..
-    "counts from here", pool, heap)
-  Log.Add("code", "the pool stood at %.2f MB as diag's first file ran (after %s of the add-on's modules, every " ..
-    "layer below the features) and at %.2f MB at the add-on's load event (%+.2f: the add-on's later files, every " ..
-    "later add-on's files and every add-on's saved data); the heap %.1f -> %.1f MB", filePool, Text.Count(fileModules),
-    pool, pool - filePool, fileHeap or 0, heap)
+  local size, given = Memory.Size()
+  Log.Add("mem M01", "Guild Market %s: at the add-on's load event the pool stood at %.2f MB of %.0f (%s; work rests "
+    .. "from %.0f, halts from %.0f) and the Lua heap at %.1f MB; the meter counts from here", GM.version, pool, size,
+    given and "the game's size" or "named: the game gives no size", Room.TIGHT_MB, Room.LIMIT_MB, heap)
+  Log.Add("code K01", "the pool stood at %.2f MB as diag's first file ran (after %s of the add-on's modules, every " ..
+    "layer below the features) and at %.2f MB at the add-on's load event (%+.2f: the add-on's later files, every "
+    .. "later add-on's files and every add-on's saved data); the heap %.1f -> %.1f MB", filePool,
+    Text.Count(fileModules), pool, pool - filePool, fileHeap or 0, heap)
+end
+
+-- The meter ends, at the load event where the support log is off: the doors' observer taken away.
+local function End()
+  Guard.Doors(nil, nil)
+  loadPool, markPool, atPool, withinPool = nil, nil, nil, nil
+  for label in pairs(within.calls) do
+    within.pool[label], within.calls[label] = nil, nil
+  end
 end
 
 local function Arrived(first)
-  local pool = Memory.Pool()
-  if not pool or not loadPool then
+  local pool = loadPool and Memory.Pool()
+  if not pool then
     return
   end
   if first then
     arrivePool = pool
   end
-  Log.Add("mem", "arrived (%s): the pool %.2f MB (%+.2f since the load event), the heap %.1f MB",
+  Log.Add("mem M01", "arrived (%s): the pool %.2f MB (%+.2f since the load event), the heap %.1f MB",
     first and "the first arrival of this UI load" or "again, after a loading screen", pool, pool - loadPool, Heap(0))
 end
 
 local function Settled()
-  local pool = Memory.Pool()
-  if not pool or not loadPool then
+  local pool = loadPool and Memory.Pool()
+  if not pool then
     return
   end
-  Log.Add("mem", "settled, %.0f s after arriving: the pool %.2f MB (%+.2f since arriving, %+.2f since the load " ..
+  Log.Add("mem M01", "settled, %.0f s after arriving: the pool %.2f MB (%+.2f since arriving, %+.2f since the load " ..
     "event), the heap %.1f MB", Loop.SETTLE_MS / 1000, pool, pool - (arrivePool or pool), pool - loadPool, Heap(0))
 end
 
 local function Goes()
-  local pool = Memory.Pool()
-  if not pool or not loadPool then
+  local pool = loadPool and Memory.Pool()
+  if not pool then
     return
   end
   Line("as the UI goes", pool)
   local text, inPool, inHeap, inMs, inCalls = Doors(session, SESSION_NAMED)
   local heap = Heap(loadHeap)
-  Log.Add("mem", "the UI goes: since the load event the pool %.2f -> %.2f MB (%+.2f) in %.0f s over %s lines, the " ..
+  Log.Add("mem M01", "the UI goes: since the load event the pool %.2f -> %.2f MB (%+.2f) in %.0f s over %s lines, the " ..
     "heap %.1f -> %.1f MB; inside the add-on's doors %+.2f MB (heap %+.1f) in %s entries of %.1f s: %s; outside " ..
     "them %+.2f MB (heap %+.1f)", loadPool, pool, Mb(pool - loadPool), (Clock.Ms() - loadMs) / 1000,
     Text.Count(lines), loadHeap, heap, Mb(inPool), HeapMb(inHeap), Text.Count(inCalls), inMs / 1000, text,
@@ -297,9 +323,15 @@ end
 
 if filePool then
   Guard.Doors(Enter, Leave, EnterWithin, LeaveWithin)
-  Signal.On(Loop.LOADED, Loaded)
+  Signal.On(Loop.LOADED, function()
+    if Log.On() then
+      Begin()
+    else
+      End()
+    end
+  end)
   Signal.On(Loop.ARRIVED, Arrived)
-  Signal.On(Loop.SETTLED, Settled)
+  Loop.Settled("the meter", Settled)
   Signal.On(Loop.GOES, Goes)
 end
 

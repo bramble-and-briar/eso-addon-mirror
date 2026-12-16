@@ -491,6 +491,40 @@ function Settings.Initialize()
         end,
     })
 
+    -- The lines drawn on the screen (LibConsoleLoggerScreenLog.lua): one item a place, made once.
+    local screenLog = LibConsoleLogger.ScreenLog
+    local screenItems = {}
+    for i, place in ipairs(screenLog.PLACES) do
+        screenItems[i] = { name = place.label, data = place.key }
+    end
+    panel:AddSetting({
+        type = LAS.ST_DROPDOWN,
+        label = "Show log on screen",
+        tooltip = "Draws the newest lines in a corner of the screen as they are logged, over the world and every menu, with a clock above them. A crash of the game loses the lines since its last save, but a recording of the game keeps what the screen showed: record, and the video's last frame holds the last thing logged. It shows the scope chosen above, and only while logging is enabled.",
+        items = screenItems,
+        ignoreDefault = true,
+        getFunction = function()
+            local key = screenLog.Get()
+            for i = 1, #screenItems do
+                if screenItems[i].data == key then
+                    return screenItems[i].name
+                end
+            end
+            return screenItems[1].name
+        end,
+        setFunction = function(_, name, item)
+            local key = item and item.data
+            if key == nil then
+                for i = 1, #screenItems do
+                    if screenItems[i].name == name then
+                        key = screenItems[i].data
+                    end
+                end
+            end
+            screenLog.Set(key or "")
+        end,
+    })
+
     panel:AddSetting({
         type = LAS.ST_BUTTON,
         label = "Clear buffered logs",

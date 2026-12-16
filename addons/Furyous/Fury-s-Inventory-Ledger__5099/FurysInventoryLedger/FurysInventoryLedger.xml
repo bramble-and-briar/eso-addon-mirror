@@ -24,24 +24,19 @@
                     <Anchor point="RIGHT" relativeTo="$(parent)Close" relativePoint="LEFT" offsetX="-10" />
                     <Textures normal="/esoui/art/chatwindow/chat_options_up.dds" pressed="/esoui/art/chatwindow/chat_options_down.dds" mouseOver="/esoui/art/chatwindow/chat_options_over.dds" />
                     <OnClicked>FurysInventoryLedger.OpenSettings()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Settings (also /ledger settings)")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Settings (also /fledger settings)")</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
-                <Label name="$(parent)FromLabel" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="B4B0D8" text="List">
-                    <Anchor point="TOPLEFT" offsetX="20" offsetY="58" />
-                </Label>
-                <Control name="$(parent)From" inherits="ZO_ComboBox">
+                <!-- 2026.12.11.01: List and Type are Fury drop-downs, filled in FurysInventoryLedger.lua -->
+                <Button name="$(parent)From" inherits="ZO_DefaultButton">
                     <Dimensions x="300" y="30" />
-                    <Anchor point="TOPLEFT" offsetX="60" offsetY="54" />
-                </Control>
-                <Label name="$(parent)TypeLabel" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="B4B0D8" text="Type">
-                    <Anchor point="TOPLEFT" offsetX="390" offsetY="58" />
-                </Label>
-                <Control name="$(parent)Type" inherits="ZO_ComboBox">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="54" />
+                </Button>
+                <Button name="$(parent)Type" inherits="ZO_DefaultButton">
                     <Dimensions x="300" y="30" />
-                    <Anchor point="TOPLEFT" offsetX="436" offsetY="54" />
-                </Control>
+                    <Anchor point="LEFT" relativeTo="$(parent)From" relativePoint="RIGHT" offsetX="8" />
+                </Button>
 
                 <Label name="$(parent)Info" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
                     <Dimensions x="860" y="24" />
@@ -87,7 +82,7 @@
                     <Dimensions x="140" y="30" />
                     <Anchor point="RIGHT" relativeTo="$(parent)SelectAll" relativePoint="LEFT" offsetX="-12" />
                     <OnClicked>FurysInventoryLedger.OpenSummary()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Back to the summary page (also /ledger).")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Back to the summary page (also /fledger).")</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 

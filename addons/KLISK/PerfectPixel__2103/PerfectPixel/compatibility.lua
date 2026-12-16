@@ -2,7 +2,7 @@ local CM = CALLBACK_MANAGER
 local tinsert = table.insert
 local tos = tostring
 
-local PP = PP ---@class PP
+local PP = PP ---@class (partial) PP
 
 PP.compatibilityFunctions = {}
 PP.compatibility = function ()
@@ -336,7 +336,7 @@ PP.compatibility = function ()
         -- ==AddonSelector==--
         if AddonSelector then
             local SV_VER = 0.1
-            local addonSV = ZO_SavedVars:NewAccountWide(PP.ADDON_NAME, SV_VER, "GameMenuScene", {}, GetWorldName())
+            local addonSV = PP:AddNewSavedVars(SV_VER, "GameMenuScene", {})
             if addonSV.addons_toggle then
                 local function reAnchorAddOnsUIForAddonSelectorNow()
 			        PP.Anchor(ZO_AddOns, --[[#1]] TOPLEFT, GuiRoot, TOPLEFT, 256, 35, --[[#2]] true, BOTTOMRIGHT, GuiRoot, BOTTOMLEFT, 1200, -80)
@@ -711,16 +711,6 @@ PP.compatibility = function ()
 
         -- ===============================================================================================--
 
-        -- ==LuiExtended==--
-        if LUIE then
-            PP:CreateBackground(LUIE_Changelog_Background, --[[#1]] nil, nil, nil, 0, 0, --[[#2]] nil, nil, nil, 0, 0)
-            PP.ScrollBar(LUIE_Changelog_ContainerScrollBar)
-            PP.Anchor(LUIE_Changelog_ContainerScrollBar, --[[#1]] nil, nil, nil, nil, nil, --[[#2]] true, nil, nil, nil, nil, nil)
-            ZO_Scroll_SetMaxFadeDistance(LUIE_Changelog_Container, PP.savedVars.ListStyle.list_fade_distance)
-            LUIE_Changelog_BackgroundMungeOverlay:SetHidden(true)
-        end
-
-        -- ===============================================================================================--
         -- ==displayleads==--
         if RDL then
             PP:CreateBackground(RDLMainWindowBG, --[[#1]] nil, nil, nil, 6, 6, --[[#2]] nil, nil, nil, -6, -6)

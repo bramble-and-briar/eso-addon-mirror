@@ -1,0 +1,11 @@
+## Title: ALTHI Guild and House Compass
+## Author: Roman / @Namorstradam
+## Version: 1.0.0
+## AddOnVersion: 100
+## APIVersion: 101051
+## Description: AI-assisted development. Searches loaded guild results, saves guild and house favorites, and offers trader and house travel.
+## SavedVariables: ESOAddonWorkshopGuildHelperSavedVariables
+lang/default.lua
+lang/$(language).lua
+ALTHIGuildHouseCompass.lua
+Bindings.xml

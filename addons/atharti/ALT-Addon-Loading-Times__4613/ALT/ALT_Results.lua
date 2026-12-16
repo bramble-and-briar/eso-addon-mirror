@@ -2,7 +2,7 @@ local ALT = AddonLoadingTimes
 
 local LEJ = LibExtendedJournal
 
-LEJ.Used = true
+if LEJ then LEJ.Used = true end
 
 function ALT.ColorizeText(text, hexColor)
 	return string.format("|c%s%s|r", hexColor, text)
@@ -30,6 +30,40 @@ function ALT.CreateResultsPanel()
 	local panel = WINDOW_MANAGER:CreateControlFromVirtual("ALT_ResultsPanel", GuiRoot, "ALT_ResultsPanel")
 	panel:SetHidden(true)
 
+	local dropdownContainer = panel:GetNamedChild("ViewModeDropdown")
+
+	local comboContainer = dropdownContainer:GetNamedChild("ComboBox")
+	local comboBox = ZO_ComboBox_ObjectFromContainer(comboContainer)
+	comboBox:SetSortsItems(false)
+
+	local function onSelectionChanged(_, entryText, entry)
+		ALT.SV.viewMode = entry.data or (entryText == "Libraries" and "LIBRARIES" or "ADDONS")
+		ALT.RefreshResultsList()
+	end
+
+	local addonsEntry = comboBox:CreateItemEntry("Addons", onSelectionChanged)
+	addonsEntry.data = "ADDONS"
+	comboBox:AddItem(addonsEntry)
+
+	local libsEntry = comboBox:CreateItemEntry("Libraries", onSelectionChanged)
+	libsEntry.data = "LIBRARIES"
+	comboBox:AddItem(libsEntry)
+
+	local customEntry = comboBox:CreateItemEntry("Custom", onSelectionChanged)
+	customEntry.data = "CUSTOM"
+	comboBox:AddItem(customEntry)
+
+	panel.modeDropdown = comboBox
+
+	local selectedText = "Addons"
+	if ALT.SV.viewMode == "LIBRARIES" then
+		selectedText = "Libraries"
+	elseif ALT.SV.viewMode == "CUSTOM" then
+		selectedText = "Custom"
+	end
+	comboBox:SetSelectedItem(selectedText)
+
+
 	local scrollList = panel:GetNamedChild("List")
 
 	ZO_ScrollList_Initialize(scrollList)
@@ -48,18 +82,29 @@ end
 
 function ALT.RefreshResultsList()
 	local panel = WINDOW_MANAGER:GetControlByName("ALT_ResultsPanel")
-	if not panel or not panel.scrollList then return end
 
 	ALT.CollectAddonsData()
 	ALT.BuildDependencyGraph()
 
+	local viewMode = ALT.SV.viewMode
+
+	local sourceResults
+	if viewMode == "LIBRARIES" then
+		sourceResults = ALT.SV.resultsLibraries
+	elseif viewMode == "CUSTOM" then
+		sourceResults = ALT.SV.customTestResults
+	else
+		sourceResults = ALT.SV.resultsAddons
+	end
+
 	local dataList = {}
 	local totalTime = 0
 	local totalMemoryKB = 0
+	local entryCount = 0
 
-	for addonName, data in pairs(ALT.SV.results) do
-		local timeContribution = math.max(0, data.time or 0)
-		local rawMem = math.max(0, data.memory or 0)
+	for addonName, data in pairs(sourceResults) do
+		local timeContribution = math.max(0, data.time)
+		local rawMem = math.max(0, data.memory)
 
 		local memContribution = rawMem
 		if (rawMem / 1024) < 2.0 then
@@ -68,13 +113,35 @@ function ALT.RefreshResultsList()
 
 		totalTime = totalTime + timeContribution
 		totalMemoryKB = totalMemoryKB + memContribution
+		entryCount = entryCount + 1
 
-		local resolvedGroup = ALT.ResolveAddonTestGroup(addonName)
 		local moduleList = {}
-		for _, depName in ipairs(resolvedGroup) do
-			local addonInfo = ALT.AddonsData[depName]
-			if depName ~= addonName and (not addonInfo or not addonInfo.isLibrary) then
-				table.insert(moduleList, depName)
+		if viewMode == "LIBRARIES" then
+			local deps = ALT.DependencyGraph.dependsOn[addonName]
+			for _, depName in ipairs(deps) do
+				local info = ALT.AddonsData[depName]
+				if depName ~= addonName and info and info.isLibrary then
+					table.insert(moduleList, depName)
+				end
+			end
+		elseif viewMode == "CUSTOM" then
+			local baseAddon = ALT.SV.customTestAddon
+			if baseAddon then
+				local resolvedGroup = ALT.ResolveAddonTestGroup(baseAddon)
+				for _, depName in ipairs(resolvedGroup) do
+					local addonInfo = ALT.AddonsData[depName]
+					if depName ~= baseAddon and (not addonInfo or not addonInfo.isLibrary) then
+						table.insert(moduleList, depName)
+					end
+				end
+			end
+		else
+			local resolvedGroup = ALT.ResolveAddonTestGroup(addonName)
+			for _, depName in ipairs(resolvedGroup) do
+				local addonInfo = ALT.AddonsData[depName]
+				if depName ~= addonName and (not addonInfo or not addonInfo.isLibrary) then
+					table.insert(moduleList, depName)
+				end
 			end
 		end
 
@@ -89,17 +156,21 @@ function ALT.RefreshResultsList()
 	local loadTimeLabel = panel:GetNamedChild("LoadTimeSummary")
 	local memoryLabel = panel:GetNamedChild("MemorySummary")
 
-	if loadTimeLabel then
-		loadTimeLabel:SetWidth(250)
-		local totalTimeSec = totalTime / 1000
-		loadTimeLabel:SetText(string.format("Load Time: |c33CCFF~%.2f sec|r", totalTimeSec))
+	local displayTime = totalTime
+	local displayMemoryKB = totalMemoryKB
+	if viewMode == "CUSTOM" and entryCount > 0 then
+		displayTime = totalTime / entryCount
+		displayMemoryKB = totalMemoryKB / entryCount
 	end
 
-	if memoryLabel then
-		memoryLabel:SetWidth(250)
-		local totalMemoryMB = totalMemoryKB / 1024
-		memoryLabel:SetText(string.format("Memory Usage: |c33CCFF~%.1f MB|r", totalMemoryMB))
-	end
+
+	loadTimeLabel:SetWidth(250)
+	local label = (viewMode == "CUSTOM") and "Avg Load Time: " or "Load Time: "
+	loadTimeLabel:SetText(string.format(label .. "|c33CCFF~%.2f sec|r", displayTime / 1000))
+
+	memoryLabel:SetWidth(250)
+	local label = (viewMode == "CUSTOM") and "Avg Memory Usage: " or "Memory Usage: "
+	memoryLabel:SetText(string.format(label .. "|c33CCFF~%.1f MB|r", displayMemoryKB / 1024))
 
 	local durationLabel = panel:GetNamedChild("TestDurationSummary")
 	if not durationLabel and loadTimeLabel then
@@ -110,20 +181,22 @@ function ALT.RefreshResultsList()
 		durationLabel:SetDimensions(350, 25)
 	end
 
-	if durationLabel then
-		local durationSec = ALT.SV.testDuration or 0
-		local durationMinutes = math.floor(durationSec / 60)
-		local durationSeconds = durationSec % 60
-
-		local formattedDuration
-		if durationMinutes > 0 then
-			formattedDuration = string.format("%dm %ds", durationMinutes, durationSeconds)
-		else
-			formattedDuration = string.format("%ds", durationSeconds)
-		end
-
-		durationLabel:SetText(string.format("Test Duration: |c33CCFF%s|r", formattedDuration))
+	local durationSec
+	if viewMode == "LIBRARIES" then
+		durationSec = ALT.SV.durationLibraries
+	elseif viewMode == "CUSTOM" then
+		durationSec = ALT.SV.durationCustom
+	else
+		durationSec = ALT.SV.durationAddons
 	end
+
+	local durationMinutes = math.floor(durationSec / 60)
+	local durationSeconds = durationSec % 60
+	local formattedDuration = (durationMinutes > 0)
+		and string.format("%dm %ds", durationMinutes, durationSeconds)
+		or	string.format("%ds", durationSeconds)
+
+	durationLabel:SetText(string.format("Test Duration: |c33CCFF%s|r", formattedDuration))
 
 	local baselineLabel = panel:GetNamedChild("BaselineSummary")
 	if not baselineLabel and memoryLabel then
@@ -134,76 +207,72 @@ function ALT.RefreshResultsList()
 		baselineLabel:SetDimensions(350, 25)
 	end
 
-	if baselineLabel then
-		local bTimeMs = ALT.SV.baselineTime or 0
-		local bTimeSec = bTimeMs / 1000
-		local bMemKB = ALT.SV.baselineMemory or 0
-		local bMemMB = bMemKB / 1024
-
-		baselineLabel:SetText(string.format(
-			"Baseline (Libs): |c33CCFF~%.2f sec|r / |c33CCFF%.1f MB|r",
-			bTimeSec, bMemMB
-		))
+	local b
+	if viewMode == "LIBRARIES" then
+		b = ALT.SV.baselineLibraries
+	elseif viewMode == "CUSTOM" then
+		b = ALT.SV.baselineCustom
+	else
+		b = ALT.SV.baselineAddons
 	end
 
-	table.sort(dataList, function(a, b) return a.time > b.time end)
+	local bTimeMs = b.time
+	local bMemKB  = b.memory
+
+	local prefix
+	if viewMode == "LIBRARIES" then prefix = "Baseline (Nothing): "
+	elseif viewMode == "CUSTOM" then prefix = "Baseline (Libs): "
+	else prefix = "Baseline (Libs): " end
+
+	baselineLabel:SetText(string.format(
+		prefix .. "|c33CCFF~%.2f sec|r / |c33CCFF%.1f MB|r",
+		bTimeMs / 1000, bMemKB / 1024
+	))
+
+	if viewMode == "CUSTOM" then
+		table.sort(dataList, function(a, b)
+			local aNum = tonumber(a.name:match("_(%d+)$"))
+			local bNum = tonumber(b.name:match("_(%d+)$"))
+			return aNum < bNum
+		end)
+	else
+		table.sort(dataList, function(a, b) return a.time > b.time end)
+	end
 
 	ZO_ScrollList_Clear(panel.scrollList)
 
 	local scrollData = ZO_ScrollList_GetDataList(panel.scrollList)
 	for i, data in ipairs(dataList) do
 		table.insert(scrollData, ZO_ScrollList_CreateDataEntry(1, {
-			rank = i,
-			name = data.name,
-			time = data.time,
-			memory = data.memory,
-			modules = data.modules,
-			panel = panel
+			rank = i, name = data.name, time = data.time,
+			memory = data.memory, modules = data.modules, panel = panel,
 		}))
-
 		if #data.modules > 0 then
 			for _, moduleName in ipairs(data.modules) do
 				table.insert(scrollData, ZO_ScrollList_CreateDataEntry(2, {
-					name = "  → " .. moduleName,
-					panel = panel
+					name = "  → " .. moduleName, panel = panel,
 				}))
 			end
 		end
 	end
-
 	ZO_ScrollList_Commit(panel.scrollList)
 end
 
 function ALT.ShowAddonTooltip(control, addonName)
-	local addonManager = GetAddOnManager()
-	local addonIndex = nil
-
-	for i = 1, addonManager:GetNumAddOns() do
-		local name = addonManager:GetAddOnInfo(i)
-		if name == addonName then
-			addonIndex = i
-			break
-		end
-	end
-
 	InitializeTooltip(InformationTooltip, control, RIGHT, -10, 0, LEFT)
 	InformationTooltip:ClearLines()
 
-	if addonIndex then
-		local numDeps = addonManager:GetAddOnNumDependencies(addonIndex)
-		if numDeps > 0 then
-			local lines = {}
-			for j = 1, numDeps do
-				local depName, exists, active, minVersion, version, isLib = addonManager:GetAddOnDependencyInfo(addonIndex, j)
-				if exists and depName then
-					local color = isLib and "66AAFF" or "FFFFFF"
-					table.insert(lines, string.format("|c%s%s|r", color, depName))
-				end
-			end
-			SetTooltipText(InformationTooltip, table.concat(lines, "\n"))
-		else
-			InformationTooltip:AddLine("|c666666No dependencies|r")
+	local addonInfo = ALT.AddonsData[addonName]
+	if addonInfo and #addonInfo.dependencies > 0 then
+		local lines = {}
+		for _, depName in ipairs(addonInfo.dependencies) do
+			local depInfo = ALT.AddonsData[depName]
+			local color = (depInfo and depInfo.isLibrary) and "66AAFF" or "FFFFFF"
+			table.insert(lines, string.format("|c%s%s|r", color, depName))
 		end
+		SetTooltipText(InformationTooltip, table.concat(lines, "\n"))
+	else
+		InformationTooltip:AddLine("|c666666No dependencies|r")
 	end
 end
 

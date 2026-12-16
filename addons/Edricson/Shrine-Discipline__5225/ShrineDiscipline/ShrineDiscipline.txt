@@ -1,0 +1,10 @@
+## Title: Shrine Discipline
+## Author: Edricson
+## Version: 1.5.0
+## AddOnVersion: 10500
+## APIVersion: 101049 101050
+## Description: Makes fast travel earned: wayshrines only work while you stand at one, only within your zone, and only once per hour. Teleport-ready HUD icon, plus a return-to-last-zone trip with map marker in Cyrodiil / Imperial City.
+## OptionalDependsOn: LibAddonMenu-2.0>=41
+## SavedVariables: ShrineDisciplineSV
+
+ShrineDiscipline.lua

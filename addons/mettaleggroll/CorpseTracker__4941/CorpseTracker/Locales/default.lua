@@ -1,25 +1,31 @@
 -- English defaults and globally unique ESO String IDs.
 local CT = CorpseTracker
-if CT.english then return end -- String IDs already exist for this UI load.
+if CT.stringIds then return end -- String IDs already exist for this UI load.
 local CreateStringId, GetString = ZO_CreateStringId, GetString
 local globals = _G
-CT.stringIds, CT.english = {}, {}
+local format, select = zo_strformat, select
+local english = {}
+CT.stringIds = {}
 local function Add(key, text)
     local name = "CORPSETRACKER_" .. key
     CreateStringId(name, text)
     local id = globals[name]
-    CT.stringIds[key], CT.english[key] = id, GetString(id)
+    CT.stringIds[key], english[key] = id, text
 end
 
-Add("AUTOMATIC", "Automatic")
-Add("LANGUAGE", "Interface language")
-Add("LANG_TIP", "Automatic uses the client language with English fallback. Choose a language to override it for this addon. Changes require /reloadui.")
-Add("SHOW", "Show counter")
-Add("SHOW_TIP", "Visible only in the game HUD; hidden in menus.")
+-- ESO loads just the client translation over these English String IDs.
+-- A missing key retains its base string. Guard empty native values too.
+function CT.T(key, ...)
+    local id = CT.stringIds[key]
+    local value = id and GetString(id)
+    if not value or value == "" then value = english[key] or key end
+    if select("#", ...) > 0 then return format(value, ...) end
+    return value
+end
+
 Add("DEBUG", "Debug mode")
-Add("DEBUG_TIP", "Extra unit observations during recording and yellow uncertainty highlighting in Extended mode. Does not change display, counting mode or recording.")
+Add("DEBUG_TIP", "Records additional unit observations and other group effects. This can fill the test log faster. Highlights uncertainty in yellow in Extended mode.")
 Add("SOURCES", "Corpse sources")
-Add("SOURCES_TIP", "Choose the sources shown by the counter. Your selection is saved. Custom rules are controlled separately under Diagnostics.")
 Add("RANGE", "Range filter")
 Add("RANGE_TIP", "Reads skill parameters by ID. Yard is only a player-distance limit, not proof of an area hit or line of sight. If API data is unavailable, filtering is suspended.")
 Add("RANGE_SIPHON", "Siphon: skill range")
@@ -33,16 +39,16 @@ Add("LOCK", "Lock position")
 Add("LOCK_TIP", "Unlocked: drag to move. Right-click opens settings.")
 Add("SIZE", "Square size")
 Add("COUNT_MODE", "Counting mode")
-Add("COUNT_TIP", "Light counts tracked creations, uses and expiry without distance checks. Extended adds experimental range and consumption estimates.")
+Add("COUNT_TIP", "Light uses the radius of Bitter Harvest or its morph on the active bar. Otherwise it uses Siphon range. Extended keeps your chosen filter.")
 Add("LIGHT", "Light")
 Add("EXTENDED", "Extended (experimental)")
 Add("VIEW", "Counter display")
 Add("VIEW_TIP", "Light always uses the square. Detailed panel is available in Extended; recording is independent of the display.")
 Add("COMPACT", "Square")
 Add("DETAILED", "Detailed panel")
-Add("LIGHT_INFO", "Estimate of tracked creations, uses and expiry. No distance checks.")
+Add("LIGHT_INFO", "Light estimates enemy corpses using Siphon, Bitter Harvest or, in groups, Restoring Tether on the active bar.")
 Add("DIAGNOSTICS", "Diagnostics")
-Add("RELOAD_REMINDER", "Loaded version: v<<1>>. After replacing addon files, run /reloadui before starting a new test. After stopping recording, run /reloadui or exit the game to save the log to disk.")
+Add("RELOAD_REMINDER", "Version <<1>>. After updating the add-on, restart ESO. After stopping a recording, use /reloadui to save it. Logs can include names, IDs and positions.")
 Add("CLEARLOG", "Clear log only")
 Add("CLEARLOG_TIP", "Does not reset the counter or change recording mode.")
 Add("CAPTURE", "Test recording")
@@ -59,11 +65,6 @@ Add("SOURCE_BB", "BB")
 Add("SOURCE_SKULL", "Flame Skull")
 Add("SOURCE_ARCHER", "Skeletal Mage")
 Add("SOURCE_SPIRIT", "Spirit Mender")
-Add("SOURCE_SPIRIT_TIP", "Controls Spirit Mender and all its morphs together. Recognized corpse events from Spirit Guardian and Intensive Mender are counted. Base Spirit Mender still needs validation.")
-Add("SOURCE_GUARDIAN", "Spirit Guardian")
-Add("SOURCE_MENDER", "Intensive Mender")
-Add("SOURCE_MENDER_TIP", "Include the corpse left by your Intensive Mender at natural expiry in combat. Default lifetime: 10 seconds after death. Other Mender variants are not yet verified.")
-Add("SOURCE_GUARDIAN_TIP", "Include the corpse left by your Spirit Guardian at its natural end. Default lifetime: 10 seconds after death. Recasting alone does not add a corpse.")
 Add("SOURCE_BANNER", "Banner — Class Flourish")
 Add("CORPSES", "CORPSES")
 Add("POSSIBLE", "[<<F:1>>–<<F:2>> possible]")
@@ -89,13 +90,10 @@ Add("RANGE_AVAILABLE", "<<1>>: <<f:2>>m || outside <<F:3>> || unknown: <<4>>")
 Add("RANGE_UNAVAILABLE", "Range unavailable: filter not applied")
 Add("INCLUDED", "included")
 Add("EXCLUDED", "excluded")
-Add("TOOLTIP_COUNTS", "Estimate <<F:1>>; possible <<F:2>>–<<F:3>>; unknown positions <<F:4>>")
-Add("TOOLTIP_RANGE", "Range: <<f:1>>m (<<2>>)")
-Add("TOOLTIP_HINT", "Number: estimated corpse count.\n~: estimated seconds until the next expiry.\n?: the remaining corpse count may be zero.")
+Add("TOOLTIP_HINT", "Number — estimated corpse count.\n~ — estimated seconds until the next expiry.\n? — the actual count may be lower.")
 Add("ENABLED", "ON")
 Add("DISABLED", "OFF")
 Add("AMBIGUOUS", "OFF (ambiguous)")
-Add("CHAT_DEPENDENCY", "Install and enable LibAddonMenu-2.0 to open settings.")
 Add("CHAT_CAPTURE", "Test recording: <<1>>")
 Add("CHAT_CLEARED", "Diagnostic log cleared.")
 Add("CHAT_RESET", "Ledger reset.")
@@ -109,18 +107,14 @@ Add("CHAT_SLOT", "<<1>>: <<2>> [<<3>>], usable=<<4>> targetFail=<<5>> rangeFail=
 Add("CHAT_STATUS1", "Sources=<<1>> estimate=<<F:2>> possible=<<F:3>>–<<F:4>>; BB=<<F:5>> Skull=<<F:6>> Other=<<F:7>>")
 Add("CHAT_STATUS2", "Created=<<F:1>> uses=<<F:2>> untracked=<<F:3>> expired=<<F:4>> unmatched=<<F:5>> ambiguous=<<F:6>>; records=<<F:7>>")
 Add("CHAT_STATUS3", "Yard casts=<<F:1>> consumed=<<F:2>> unconfirmed=<<F:3>>")
-Add("CHAT_READY", "v<<1>> experimental. /crpst settings — settings; /crpst test — new test.")
 Add("COMMANDS", "Commands (arguments stay in English):")
-
 
 Add("SOURCE_ARMOR", "Bone Armor")
 Add("SOURCE_PROMISE", "Malevolent Promise")
 Add("SOURCE_RULES", "Custom rules")
-Add("SOURCE_CHOICE_TIP", "Choose what the counter displays. Hidden sources remain tracked so their consumption does not incorrectly remove a selected resource.")
-Add("SOURCES_NOTICE", "Zero describes only the selected tracked sources. Corpses from killed enemies are not tracked; other resources may still be available.")
-
-Add("SOURCE_ARMOR_TIP", "Include tracked Living Corpse from Summoner's Armor in the counter.")
-Add("SOURCE_PROMISE_TIP", "Counts your observed Malevolent Promise marks on living enemies, using the effect expiry time. One mark per target; a refresh replaces its timer. This does not track corpses from killed enemies.")
+Add("SOURCES_NOTICE", "Only selected sources count. In Light, Harvest takes priority over Siphon. Hover over the counter to see extra corpses within Siphon range. The compact display stops at 6.")
+Add("SOURCE_ENEMY", "Corpses from slain enemies (experimental)")
+Add("SOURCE_ENEMY_TIP", "With Bitter Harvest or a morph on the active bar, recent deaths and your movement give an estimate marked ?. Siphon alone can show one possible enemy corpse. In Extended this requires the Siphon filter and unknown positions.")
 
 Add("NO_SOURCES", "No sources selected")
 
@@ -129,3 +123,7 @@ Add("RESEARCH_LIMIT", "Test recording reached its limit and stopped. Save with /
 Add("RESEARCH_IDLE", "Start a new recording with /crpst test.")
 Add("RESEARCH_MARK", "Test marker: <<1>>.")
 Add("RESEARCH_STATUS", "Test recording: <<1>>; <<F:2>> / <<F:3>> events.")
+Add("SOURCE_GHOST", "Ghostly Embrace")
+Add("SOURCE_GHOST_TIP", "Tracks the corpse by its own unit ID in combat. Multiple victims in one patch do not add extra corpses.")
+Add("HARVEST_RADIUS", "Harvest radius ≈ <<f:1>> m")
+Add("SIPHON_EXTRA", "Additional own corpses in Siphon range · <<F:1>>")

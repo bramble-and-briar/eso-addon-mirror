@@ -27,7 +27,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CanThisBeCraftedAtHome](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/CanThisBeCraftedAtHome__434ce5ca-211a-4a6b-8682-21f39dcb2d25) | Masteroshi430 | Console | — |
 | [CapsLOCK](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SkOODaT/CapsLOCK__653) | SkOODaT | PC / Mac | 101032.1 |
 | [Capybara Icons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wicked_prophet/Capybara-Icons__4176) | wicked_prophet | PC / Mac | 1.9.4 |
-| [CaracBuffDebuff](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/roccesar/CaracBuffDebuff__5002) | roccesar | PC / Mac | 1.9.6 |
+| [CaracBuffDebuff](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/roccesar/CaracBuffDebuff__5002) | roccesar | PC / Mac | 1.9.7 |
 | [CaracMarchandise](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/roccesar/CaracMarchandise__5052) | roccesar | PC / Mac | 1.2 |
 | [CaracTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/roccesar/CaracTracker__5038) | roccesar | PC / Mac | 1.1 |
 | [CaracVentes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/roccesar/CaracVentes__4995) | roccesar | PC / Mac | 1.3 |
@@ -41,7 +41,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Caro's Pre-Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Irniben/Caro-s-Pre-Crafter__3143) | Irniben | PC / Mac | 2.3.3 |
 | [Caro's Skill Point Saver (Respec Skill Lines, Champion Points, Gear, Quickslots, Appearances)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Irniben/Caro-s-Skill-Point-Saver-Respec-Skill-Lines-Champion-Points-Gear-Quickslots-Appe__2901) | Irniben | PC / Mac | 6.1.7 |
 | [Caro's Worn Sets](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Irniben/Caro-s-Worn-Sets__3478) | Irniben | PC / Mac | 1.1.4 |
-| [CASE - Character Addon Settings Editor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/CASE---Character-Addon-Settings-Editor__4036) | atharti | PC / Mac | 7.0 |
+| [CASE — Character Addon Settings Editor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/CASE-Character-Addon-Settings-Editor__4036) | atharti | PC / Mac | 7.0 |
 | [Cashier](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tarlac/Cashier__2040) | Tarlac | PC / Mac | 1.35 |
 | [Cast Skill IDs (CastIDs)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wendiga/Cast-Skill-IDs-CastIDs__4183) | Wendiga | PC / Mac | 1.1 |
 | [CastHelper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DesertMorfen/CastHelper__4928) | DesertMorfen | PC / Mac | 1.2.6 |
@@ -63,6 +63,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Chalutier](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sem/Chalutier__2934) | Sem | PC / Mac | 1.5 |
 | [Champion Point Import](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TaxTalis/Champion-Point-Import__3421) | TaxTalis | PC / Mac | 0.0.2 |
 | [Champion Point Respec](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iRogue32/Champion-Point-Respec__1903) | iRogue32 | PC / Mac | 2.4.3 |
+| [Champion Points Screen Defog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Champion-Points-Screen-Defog__5206) | dragonskaterxx | PC / Mac | 1.3 |
+| [Champion Points Screen Defog Upscale](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Champion-Points-Screen-Defog-Upscale__5207) | dragonskaterxx | PC / Mac | 1.5 |
 | [ChampionPointsSlots](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jodynn/ChampionPointsSlots__2126) | Jodynn | PC / Mac | 3.5.0 |
 | [ChampionUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hozec/ChampionUI__1136) | Hozec | PC / Mac | 2.0.0 |
 | [ChampionXPBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/ChampionXPBar__863227c7-d9fe-4803-b842-d9fb1aa79f16) | thewizadt | Console | — |
@@ -208,6 +210,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Companion Sidekick](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FoulMouthxAmazon/Companion-Sidekick__5072) | FoulMouthxAmazon | PC / Mac | 0.2.2-beta |
 | [Companion Stuff Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VisioTempus/Companion-Stuff-Tracker__3986) | VisioTempus | PC / Mac | 1.2.3 |
 | [Companion's Containers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Companion-s-Containers__4143) | atharti | PC / Mac | 2.0 |
+| [CompanionCheck](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/CompanionCheck__328cccc5-c71b-46b2-9d21-75d39cae6578) | Hopthings | Console | — |
 | [CompanionFix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/CompanionFix__3677) | sinnereso | PC / Mac | 2026.03.10 |
 | [CompanionInfo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SkOODaT/CompanionInfo__3093) | SkOODaT | PC / Mac | 101032.1 |
 | [CompanionPerkTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/CompanionPerkTracker__2ba17e7a-2f45-4f82-a82a-681663f5063e) | thewizadt | Console | — |
@@ -246,7 +249,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CoordsAndHeading Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jord56/CoordsAndHeading-Patch__2875) | Jord56 | PC / Mac | 1.0.1 |
 | [CoordsAndHeading Patch 1.0.2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jord56/CoordsAndHeading-Patch-1.0.2__2876) | Jord56 | PC / Mac | 1.0.2 |
 | [Coral Aerie Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/branddi/Coral-Aerie-Helper__3554) | branddi | PC / Mac | 1.0.2 |
-| [CorpseTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mettaleggroll/CorpseTracker__4941) | mettaleggroll | PC / Mac | 0.4.3 |
+| [CorpseTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mettaleggroll/CorpseTracker__4941) | mettaleggroll | PC / Mac | 0.5.5 |
 | [Cosmetic Cupboard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AnotherORC/Cosmetic-Cupboard__3329) | AnotherORC | PC / Mac | v3.4.1 |
 | [Cost Calculator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheBunnynator1001/Cost-Calculator__2530) | TheBunnynator1001 | PC / Mac | 1.0.0 |
 | [Countess Quester](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aarfie/Countess-Quester__2379) | Aarfie | PC / Mac | 1.3 |
@@ -287,7 +290,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Crafting Swit](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AssemblerManiac/Crafting-Swit__825) | AssemblerManiac | PC / Mac | 1.07 |
 | [Crafting Tracker 2.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/JRCandeias/Crafting-Tracker-2.0__1577) | JRCandeias | PC / Mac | 2.0.0 |
 | [Crafting Writ Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Argusus/Crafting-Writ-Assistant__1121) | Argusus | PC / Mac | .34b |
-| [CraftingDailyNotification](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eswagrom/CraftingDailyNotification__4808) | Eswagrom | PC / Mac | 1.2 |
+| [CraftingDailyNotification](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eswagrom/CraftingDailyNotification__4808) | Eswagrom | PC / Mac | 1.3 |
 | [CraftingHouse](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PrimeRibeye/CraftingHouse__3492) | PrimeRibeye | PC / Mac | 1.4 |
 | [CraftMaterialAssistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lesse83/CraftMaterialAssistant__949980bd-b411-4102-82d7-4e64ba17bc3a) | lesse83 | Console | — |
 | [CraftMaterialAssistant (Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lesse83/CraftMaterialAssistant-Beta__96d1c172-661c-4739-960f-fcf660401298) | lesse83 | Console | — |

@@ -4,5 +4,7 @@
         </TopLevelControl>
         <TopLevelControl name="TDAddon_fwcUi" hidden="true" inherits="ZO_HUDManager_Element" level="1">
         </TopLevelControl>
+        <TopLevelControl name="TDAddon_alertsUi" hidden="true" inherits="ZO_HUDManager_Element" level="1">
+        </TopLevelControl>
     </Controls>
 </GuiXml>

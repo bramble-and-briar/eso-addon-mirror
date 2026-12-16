@@ -165,13 +165,8 @@ end
 ------------------------------------------------------------------------------
 -- Daily snapshots for the change columns
 ------------------------------------------------------------------------------
-function FIL.RecordSnapshot(r)
-    local acct = FIL.GetAccount()
-    if not acct then return end
-    r = r or FIL.SummaryAggregate()
+local function SaveSnapshot(acct, snap)
     acct.history = acct.history or {}
-    local snap = { items = r.qty, value = r.value, cur = {} }
-    for name, c in pairs(r.cur) do snap.cur[name] = c.total end
     acct.history[Day(0)] = snap
     local cutoff = Day(HISTORY_DAYS)
     for day in pairs(acct.history) do
@@ -179,11 +174,49 @@ function FIL.RecordSnapshot(r)
     end
 end
 
--- Latest snapshot dated on or before the given day.
-local function Baseline(history, onOrBefore)
+-- Today's totals with the vendor value, from the Summary's own count (it has it all anyway).
+function FIL.RecordSnapshot(r)
+    local acct = FIL.GetAccount()
+    if not acct then return end
+    r = r or FIL.SummaryAggregate()
+    local snap = { items = r.qty, value = r.value, cur = {} }
+    for name, c in pairs(r.cur) do snap.cur[name] = c.total end
+    SaveSnapshot(acct, snap)
+end
+
+-- 2026.12.13.04: today's totals on the way out of the game (logout, character switch, quit,
+-- reload): how many items and how much of each currency, counted from the saved lists alone.
+-- The vendor value is left to the Summary (FIL.RecordSnapshot, each time it is drawn): adding it
+-- up means asking the game about every different item you own, and that was done here, in one
+-- frame, at every logout. A value the Summary saved earlier today is kept.
+function FIL.RecordTotals()
+    local acct = FIL.GetAccount()
+    if not acct then return end
+    local snap = { items = 0, cur = {} }
+    local function add(cont)
+        for _, it in ipairs(FIL.Items(cont)) do
+            if it.cur then
+                snap.cur[it.n] = (snap.cur[it.n] or 0) + it.q
+            else
+                snap.items = snap.items + it.q
+            end
+        end
+    end
+    for _, ch in pairs(acct.chars) do
+        for _, cont in pairs(ch.containers) do add(cont) end
+    end
+    for _, cont in pairs(acct.shared) do add(cont) end
+    local today = acct.history and acct.history[Day(0)]
+    snap.value = today and today.value
+    SaveSnapshot(acct, snap)
+end
+
+-- Latest snapshot dated on or before the given day. With `field`, the latest one that holds
+-- that total (2026.12.13.04: a day the Summary was not opened has no vendor value).
+local function Baseline(history, onOrBefore, field)
     local best
-    for day in pairs(history) do
-        if day <= onOrBefore and (not best or day > best) then best = day end
+    for day, snap in pairs(history) do
+        if day <= onOrBefore and (not best or day > best) and (not field or snap[field] ~= nil) then best = day end
     end
     return best and history[best], best
 end
@@ -207,9 +240,11 @@ end
 
 local function ResetCanvas()
     CONTENT_WIDTH = zo_max(BASE_WIDTH, zo_floor(FurysInventoryLedgerSummary:GetWidth()) - 60)
-    for i = 1, usedLabels do labels[i]:SetHidden(true) end
-    for i = 1, usedTextures do textures[i]:SetHidden(true) end
+    -- 2026.12.13.02: a place can be counted before its control is made (see "in chunks" below)
+    for i = 1, zo_min(usedLabels, #labels) do labels[i]:SetHidden(true) end
+    for i = 1, zo_min(usedTextures, #textures) do textures[i]:SetHidden(true) end
     usedLabels, usedTextures, y = 0, 0, 0
+    FIL.SummaryNewDraw()
 end
 
 -- 1.8.18: the labels and fills are made by these two, either while drawing or ahead of time
@@ -236,9 +271,49 @@ local function MakeRect(i)
     return t
 end
 
-local function NewLabel(x, top, width, height, text, font, color, align)
-    usedLabels = usedLabels + 1
-    local l = labels[usedLabels] or MakeLabel(usedLabels)
+-- 2026.12.13.02: in chunks. On a character where the rows were not made ahead, drawing the
+-- Summary had to make about a thousand controls in one frame (a freeze of a second or more).
+-- Now one drawing makes at most MAKE_FIRST new controls. Every row past that is noted and made
+-- over the next frames, top to bottom. Controls that already exist are used at once, as before,
+-- so a later drawing is complete in one go.
+-- 2026.12.13.12: the noted rows are made through LibAsync, one control per step, as many each
+-- frame as this computer's frame time has room for. It was 20 a frame on every computer.
+local MAKE_FIRST = 40
+local chunkTask = LibAsync:Create("FurysInventoryLedgerSummaryChunks")
+local waiting, nextWaiting = {}, 1
+local mayMake = MAKE_FIRST
+local SetLabel, SetRect
+
+-- Answers true while it wants to be called again (LibAsync's rule for a task function).
+local function MakeWaiting()
+    local w = waiting[nextWaiting]
+    if not w then
+        waiting, nextWaiting = {}, 1
+        FIL.NotePool()
+        return false
+    end
+    nextWaiting = nextWaiting + 1
+    if w.label then
+        SetLabel(labels[w.i] or MakeLabel(w.i), w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8])
+    else
+        SetRect(textures[w.i] or MakeRect(w.i), w[1], w[2], w[3], w[4], w[5])
+    end
+    return true
+end
+
+-- A new drawing starts: what the last one still had waiting is dropped.
+function FIL.SummaryNewDraw()
+    chunkTask:Cancel()
+    waiting, nextWaiting = {}, 1
+    mayMake = MAKE_FIRST
+end
+
+local function Wait(w)
+    if #waiting == 0 then chunkTask:Call(MakeWaiting) end
+    waiting[#waiting + 1] = w
+end
+
+function SetLabel(l, x, top, width, height, text, font, color, align)
     l:ClearAnchors()
     l:SetAnchor(TOPLEFT, child, TOPLEFT, x, top)
     l:SetDimensions(width, height)
@@ -247,18 +322,42 @@ local function NewLabel(x, top, width, height, text, font, color, align)
     l:SetHorizontalAlignment(align or TEXT_ALIGN_LEFT)
     l:SetText(text or "")
     l:SetHidden(false)
-    return l
 end
 
-local function NewRect(x, top, width, height, color)
-    usedTextures = usedTextures + 1
-    local t = textures[usedTextures] or MakeRect(usedTextures)
+local function NewLabel(x, top, width, height, text, font, color, align)
+    usedLabels = usedLabels + 1
+    local l = labels[usedLabels]
+    if not l then
+        if mayMake <= 0 or #waiting > 0 then
+            Wait({ label = true, i = usedLabels, x, top, width, height, text, font, color, align })
+            return
+        end
+        mayMake = mayMake - 1
+        l = MakeLabel(usedLabels)
+    end
+    SetLabel(l, x, top, width, height, text, font, color, align)
+end
+
+function SetRect(t, x, top, width, height, color)
     t:ClearAnchors()
     t:SetAnchor(TOPLEFT, child, TOPLEFT, x, top)
     t:SetDimensions(width, height)
     t:SetColor(color:UnpackRGBA())
     t:SetHidden(false)
-    return t
+end
+
+local function NewRect(x, top, width, height, color)
+    usedTextures = usedTextures + 1
+    local t = textures[usedTextures]
+    if not t then
+        if mayMake <= 0 or #waiting > 0 then
+            Wait({ i = usedTextures, x, top, width, height, color })
+            return
+        end
+        mayMake = mayMake - 1
+        t = MakeRect(usedTextures)
+    end
+    SetRect(t, x, top, width, height, color)
 end
 
 local function Section(title, note)
@@ -469,6 +568,9 @@ local function Draw()
     local history = acct.history or {}
     local yesterday, yDay = Baseline(history, Day(1))
     local lastWeek, wDay  = Baseline(history, Day(7))
+    -- 2026.12.13.04: the vendor value is only saved on days the Summary is opened, so its change
+    -- is counted from the last such day (the tile names the day when it is not yesterday).
+    local valueBase, vDay = Baseline(history, Day(1), "value")
 
     -- Characters on this account right now, to tell scanned, missing and deleted ones apart.
     local onAccount, numOnAccount = {}, GetNumCharacters()
@@ -501,16 +603,17 @@ local function Draw()
 
     -- Tiles
     -- Returns the "+12 since yesterday" text and the change itself (for its color).
-    local function vsYesterday(now, field, curName)
-        if not yesterday then return "" end
-        local before = curName and yesterday.cur and yesterday.cur[curName] or (not curName and yesterday[field])
+    local function vsYesterday(now, field, curName, base, baseDay)
+        base, baseDay = base or yesterday, baseDay or yDay
+        if not base then return "" end
+        local before = curName and base.cur and base.cur[curName] or (not curName and base[field])
         if not before then return "" end
-        return Signed(now - before) .. " since " .. SinceLabel(yDay, Day(1), "yesterday"), now - before
+        return Signed(now - before) .. " since " .. SinceLabel(baseDay, Day(1), "yesterday"), now - before
     end
     local itemsText, itemsDelta = vsYesterday(r.qty, "items")
     local goldText,  goldDelta  = vsYesterday(r.gold, nil, r.goldName)
     if LibFury:HidesGold() then goldText, goldDelta = "", nil end   -- 1.8.20: Stealth mode
-    local valueText, valueDelta = vsYesterday(r.value, "value")
+    local valueText, valueDelta = vsYesterday(r.value, "value", nil, valueBase, vDay)
     Tile(1, Num(r.qty),    "Items",           itemsText, itemsDelta)
     Tile(2, Num(r.unique), "Different items", "")
     Tile(3, Num(r.stacks), "Stacks",          "")
@@ -718,7 +821,7 @@ local function Draw()
         if c.gone then
             -- Still counted in the totals until the player drops it.
             charRows[#charRows + 1] = { dim = true,
-                cells = { c.name, Num(c.carried), "", Num(c.equipped), Gold(c.gold), "Deleted? /ledger forget " .. c.name } }
+                cells = { c.name, Num(c.carried), "", Num(c.equipped), Gold(c.gold), "Deleted? /fledger forget " .. c.name } }
         else
             charRows[#charRows + 1] = {
                 cells  = { c.name, Num(c.carried), FreeText(c.size, c.used), Num(c.equipped), Gold(c.gold), FIL.ShowTime(c.updated) },
@@ -753,6 +856,10 @@ function FIL.OpenSummary()
     if FIL.summaryResize then FIL.summaryResize:Fit() end   -- 1.8.14: saved size, inside the screen
     Draw()
     FIL.NotePool()
+    -- 2026.12.13.01: which characters open the Summary (WarmSummary makes rows ahead only for them)
+    local sv = FIL.GetSV()
+    sv.summaryUsed = sv.summaryUsed or {}
+    sv.summaryUsed[GetCurrentCharacterId()] = GetTimeStamp()
     ZO_Scroll_ResetToTop(scroll)
     SCENE_MANAGER:Show(FIL.SUMMARY_SCENE)
     FIL.WalkthroughIfPending()   -- 1.8.22: Start here, the first time on a new install
@@ -798,27 +905,37 @@ end
 -- 1.8.18: makes the Summary's labels and fills ahead, a few each frame and never in combat,
 -- so opening it later doesn't freeze the game while they are made. Only for players who have
 -- opened the Summary before: for anyone else this makes nothing.
-local WARM_NAME = "FurysInventoryLedgerWarm"
-local WARM_PER_FRAME = 8
+-- 2026.12.13.12: through LibAsync, one control per step (it was 8 a frame on every computer).
+local warmTask = LibAsync:Create("FurysInventoryLedgerWarm")
+local WARM_COMBAT_WAIT_MS = 1000
+local WARM_USED_S = 7 * 86400
 function FIL.WarmSummary()
     local pool = FIL.GetSV().summaryPool
     if not pool then return end
+    -- 2026.12.13.01: only on a character that opened the Summary in the last seven days. It used
+    -- to make about a thousand controls after every login of every character, also the ones
+    -- that never open it.
+    local used = FIL.GetSV().summaryUsed
+    local last = used and used[GetCurrentCharacterId()]
+    if not last or GetTimeStamp() - last > WARM_USED_S then return end
     local wantLabels, wantRects = pool.labels or 0, pool.rects or 0
     if #labels >= wantLabels and #textures >= wantRects then return end
     child = FurysInventoryLedgerSummary:GetNamedChild("Body"):GetNamedChild("ScrollChild")
-    EVENT_MANAGER:RegisterForUpdate(WARM_NAME, 0, function()
-        if IsUnitInCombat("player") then return end
-        for _ = 1, WARM_PER_FRAME do
-            if #labels < wantLabels then
-                MakeLabel(#labels + 1)
-            elseif #textures < wantRects then
-                MakeRect(#textures + 1)
-            else
-                EVENT_MANAGER:UnregisterForUpdate(WARM_NAME)
-                return
-            end
+    local function Step(task)
+        if IsUnitInCombat("player") then
+            task:Delay(WARM_COMBAT_WAIT_MS, Step)
+            return false
         end
-    end)
+        if #labels < wantLabels then
+            MakeLabel(#labels + 1)
+        elseif #textures < wantRects then
+            MakeRect(#textures + 1)
+        else
+            return false
+        end
+        return true
+    end
+    warmTask:Call(Step)
 end
 
 function FIL.CloseSummary()

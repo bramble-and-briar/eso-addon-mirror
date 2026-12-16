@@ -986,6 +986,10 @@ function A:SetPreview(on)
 	if self.CcPreview then
 		self:CcPreview(on and A.sv.style == 2)
 	end
+	-- Seething Fury's crystals: both designs (Fury.lua)
+	if self.FuryPreview then
+		self:FuryPreview(on)
+	end
 	-- the preview of the chosen style: Ember here, the tiles in Tiles.lua
 	if self.TilesPreview then
 		self:TilesPreview(on and A.sv.style == 2)
@@ -1020,6 +1024,9 @@ function A:StartTest()
 	if self.CcTest and A.sv.style == 2 then
 		self:CcTest()
 	end
+	if self.FuryTest then
+		self:FuryTest()
+	end
 	if A.sv.style == 2 then
 		return self:TilesTest()
 	end
@@ -1047,6 +1054,9 @@ function A:ApplyEnabled()
 	if self.CcLayout then
 		self:CcLayout()
 	end
+	if self.FuryLayout then
+		self:FuryLayout()
+	end
 end
 
 -- Called when the style changes: Ember leaves at once when the tiles take over.
@@ -1059,6 +1069,9 @@ function A:ApplyStyle()
 	-- the crowd-control face (CcFace.lua): only when on, and the Meru-Sawa Style's
 	if self.CcLayout then
 		self:CcLayout()
+	end
+	if self.FuryLayout then
+		self:FuryLayout()
 	end
 end
 

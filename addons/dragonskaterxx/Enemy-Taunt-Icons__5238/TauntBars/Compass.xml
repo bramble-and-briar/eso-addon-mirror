@@ -1,0 +1,61 @@
+<GuiXml>
+    <!-- One timeline per marker: it starts when the compass adds a pin and stops when the pin is removed.
+         That tells Pins.lua which markers are in use (idea: HarvestMap). -->
+    <Animations>
+        <AnimationTimeline name="TauntBarsPin1" playbackType="LOOP" loopCount="LOOP_INDEFINITELY">
+            <Animations><CustomAnimation delay="0" duration="1"/></Animations>
+            <OnPlay>TauntBars.Pins.Added(1, self:GetFirstAnimation():GetAnimatedControl())</OnPlay>
+            <OnStop>TauntBars.Pins.Removed(1, self:GetFirstAnimation():GetAnimatedControl())</OnStop>
+        </AnimationTimeline>
+        <AnimationTimeline name="TauntBarsPin2" playbackType="LOOP" loopCount="LOOP_INDEFINITELY">
+            <Animations><CustomAnimation delay="0" duration="1"/></Animations>
+            <OnPlay>TauntBars.Pins.Added(2, self:GetFirstAnimation():GetAnimatedControl())</OnPlay>
+            <OnStop>TauntBars.Pins.Removed(2, self:GetFirstAnimation():GetAnimatedControl())</OnStop>
+        </AnimationTimeline>
+        <AnimationTimeline name="TauntBarsPin3" playbackType="LOOP" loopCount="LOOP_INDEFINITELY">
+            <Animations><CustomAnimation delay="0" duration="1"/></Animations>
+            <OnPlay>TauntBars.Pins.Added(3, self:GetFirstAnimation():GetAnimatedControl())</OnPlay>
+            <OnStop>TauntBars.Pins.Removed(3, self:GetFirstAnimation():GetAnimatedControl())</OnStop>
+        </AnimationTimeline>
+        <AnimationTimeline name="TauntBarsPin4" playbackType="LOOP" loopCount="LOOP_INDEFINITELY">
+            <Animations><CustomAnimation delay="0" duration="1"/></Animations>
+            <OnPlay>TauntBars.Pins.Added(4, self:GetFirstAnimation():GetAnimatedControl())</OnPlay>
+            <OnStop>TauntBars.Pins.Removed(4, self:GetFirstAnimation():GetAnimatedControl())</OnStop>
+        </AnimationTimeline>
+        <AnimationTimeline name="TauntBarsPin5" playbackType="LOOP" loopCount="LOOP_INDEFINITELY">
+            <Animations><CustomAnimation delay="0" duration="1"/></Animations>
+            <OnPlay>TauntBars.Pins.Added(5, self:GetFirstAnimation():GetAnimatedControl())</OnPlay>
+            <OnStop>TauntBars.Pins.Removed(5, self:GetFirstAnimation():GetAnimatedControl())</OnStop>
+        </AnimationTimeline>
+        <AnimationTimeline name="TauntBarsPin6" playbackType="LOOP" loopCount="LOOP_INDEFINITELY">
+            <Animations><CustomAnimation delay="0" duration="1"/></Animations>
+            <OnPlay>TauntBars.Pins.Added(6, self:GetFirstAnimation():GetAnimatedControl())</OnPlay>
+            <OnStop>TauntBars.Pins.Removed(6, self:GetFirstAnimation():GetAnimatedControl())</OnStop>
+        </AnimationTimeline>
+        <AnimationTimeline name="TauntBarsPin7" playbackType="LOOP" loopCount="LOOP_INDEFINITELY">
+            <Animations><CustomAnimation delay="0" duration="1"/></Animations>
+            <OnPlay>TauntBars.Pins.Added(7, self:GetFirstAnimation():GetAnimatedControl())</OnPlay>
+            <OnStop>TauntBars.Pins.Removed(7, self:GetFirstAnimation():GetAnimatedControl())</OnStop>
+        </AnimationTimeline>
+        <AnimationTimeline name="TauntBarsPin8" playbackType="LOOP" loopCount="LOOP_INDEFINITELY">
+            <Animations><CustomAnimation delay="0" duration="1"/></Animations>
+            <OnPlay>TauntBars.Pins.Added(8, self:GetFirstAnimation():GetAnimatedControl())</OnPlay>
+            <OnStop>TauntBars.Pins.Removed(8, self:GetFirstAnimation():GetAnimatedControl())</OnStop>
+        </AnimationTimeline>
+    </Animations>
+    <Controls>
+        <!-- The game's own compass: its eight target marker pins get the timelines above and shrink with
+             distance, from 1.25 to 0.5 over 200 m. Everything else is as the game defines it.
+             (Version 0.1.0 had a second, invisible compass; the markers were missing on the real one then.) -->
+        <Compass name="ZO_CompassContainer" override="true">
+            <CompassPinType name="TARGET_MARKER_TYPE_ONE" pinTexture="$(COMPASS_PATH)Target_Blue_Square.dds" layer="OVERLAY" drawLevelOffsetBase="129" addedAnimation="TauntBarsPin1" allowUpdatesWhenAnimating="true" clamped="true" maxDistanceM="200" closeAlpha="1.0" farAlpha="0.75" farAlphaDistanceM="85" closeScale="1.25" closeScaleDistanceM="0" farScale="0.5" farScaleDistanceM="200"/>
+            <CompassPinType name="TARGET_MARKER_TYPE_TWO" pinTexture="$(COMPASS_PATH)Target_Gold_Star.dds" layer="OVERLAY" drawLevelOffsetBase="129" addedAnimation="TauntBarsPin2" allowUpdatesWhenAnimating="true" clamped="true" maxDistanceM="200" closeAlpha="1.0" farAlpha="0.75" farAlphaDistanceM="85" closeScale="1.25" closeScaleDistanceM="0" farScale="0.5" farScaleDistanceM="200"/>
+            <CompassPinType name="TARGET_MARKER_TYPE_THREE" pinTexture="$(COMPASS_PATH)Target_Green_Circle.dds" layer="OVERLAY" drawLevelOffsetBase="129" addedAnimation="TauntBarsPin3" allowUpdatesWhenAnimating="true" clamped="true" maxDistanceM="200" closeAlpha="1.0" farAlpha="0.75" farAlphaDistanceM="85" closeScale="1.25" closeScaleDistanceM="0" farScale="0.5" farScaleDistanceM="200"/>
+            <CompassPinType name="TARGET_MARKER_TYPE_FOUR" pinTexture="$(COMPASS_PATH)Target_Orange_Triangle.dds" layer="OVERLAY" drawLevelOffsetBase="129" addedAnimation="TauntBarsPin4" allowUpdatesWhenAnimating="true" clamped="true" maxDistanceM="200" closeAlpha="1.0" farAlpha="0.75" farAlphaDistanceM="85" closeScale="1.25" closeScaleDistanceM="0" farScale="0.5" farScaleDistanceM="200"/>
+            <CompassPinType name="TARGET_MARKER_TYPE_FIVE" pinTexture="$(COMPASS_PATH)Target_Pink_Moons.dds" layer="OVERLAY" drawLevelOffsetBase="129" addedAnimation="TauntBarsPin5" allowUpdatesWhenAnimating="true" clamped="true" maxDistanceM="200" closeAlpha="1.0" farAlpha="0.75" farAlphaDistanceM="85" closeScale="1.25" closeScaleDistanceM="0" farScale="0.5" farScaleDistanceM="200"/>
+            <CompassPinType name="TARGET_MARKER_TYPE_SIX" pinTexture="$(COMPASS_PATH)Target_Purple_Oblivion.dds" layer="OVERLAY" drawLevelOffsetBase="129" addedAnimation="TauntBarsPin6" allowUpdatesWhenAnimating="true" clamped="true" maxDistanceM="200" closeAlpha="1.0" farAlpha="0.75" farAlphaDistanceM="85" closeScale="1.25" closeScaleDistanceM="0" farScale="0.5" farScaleDistanceM="200"/>
+            <CompassPinType name="TARGET_MARKER_TYPE_SEVEN" pinTexture="$(COMPASS_PATH)Target_Red_Weapons.dds" layer="OVERLAY" drawLevelOffsetBase="129" addedAnimation="TauntBarsPin7" allowUpdatesWhenAnimating="true" clamped="true" maxDistanceM="200" closeAlpha="1.0" farAlpha="0.75" farAlphaDistanceM="85" closeScale="1.25" closeScaleDistanceM="0" farScale="0.5" farScaleDistanceM="200"/>
+            <CompassPinType name="TARGET_MARKER_TYPE_EIGHT" pinTexture="$(COMPASS_PATH)Target_White_Skull.dds" layer="OVERLAY" drawLevelOffsetBase="129" addedAnimation="TauntBarsPin8" allowUpdatesWhenAnimating="true" clamped="true" maxDistanceM="200" closeAlpha="1.0" farAlpha="0.75" farAlphaDistanceM="85" closeScale="1.25" closeScaleDistanceM="0" farScale="0.5" farScaleDistanceM="200"/>
+        </Compass>
+    </Controls>
+</GuiXml>

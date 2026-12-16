@@ -115,12 +115,8 @@ local LEVELS = {
 
 local ROWS         = 17
 local TILE         = 40
-local AREA_W       = 1100
+local AREA_W       = ME.GameFrame.WORLD_W
 local AREA_H       = ROWS * TILE
-local HEADER_H     = 84
-local GROUND_H     = 44
-local PANEL_H      = HEADER_H + AREA_H + GROUND_H
-local PANEL_CORNER = 18
 
 local PLAYER_W     = 0.7
 local PLAYER_H     = 0.9
@@ -167,8 +163,7 @@ local EDGE_LINE = 4
 local ICON_COIN  = "/esoui/art/currency/gold_mipmap.dds"
 local ICON_POWER = "/esoui/art/currency/alliancepoints.dds"
 
-local FONT_SCORE   = "$(GAMEPAD_BOLD_FONT)|64|soft-shadow-thick"
-local FONT_SMALL   = "$(GAMEPAD_MEDIUM_FONT)|30|soft-shadow-thick"
+local FONT_HUD     = "$(GAMEPAD_BOLD_FONT)|32|soft-shadow-thick"
 local FONT_MESSAGE = "$(GAMEPAD_BOLD_FONT)|40|soft-shadow-thick"
 
 local ALLIANCES = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }
@@ -292,25 +287,6 @@ local function Backdrop(name, parent, level)
     return c
 end
 
-local function Strip(name, panel, top, height, roundTop)
-    local box = ME:CreateRoundBox(name .. "Box", panel, 1)
-    box:SetCorner(PANEL_CORNER)
-    box:SetFillColor(0.02, 0.02, 0.03, 1)
-    box:SetEdgeColor(0, 0, 0, 0)
-    box.control:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, top)
-    box.control:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, top + height)
-    local square = Backdrop(name .. "Square", panel, 1)
-    square:SetCenterColor(0.02, 0.02, 0.03, 1)
-    local squareTop = roundTop and (top + height - PANEL_CORNER) or top
-    square:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, squareTop)
-    square:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, squareTop + PANEL_CORNER)
-    local line = Backdrop(name .. "Line", panel, 3)
-    line:SetCenterColor(0.45, 0.45, 0.45, 1)
-    local lineY = roundTop and (top + height - 2) or top
-    line:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, lineY)
-    line:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, lineY + 2)
-end
-
 local function NewLabel(name, parent, font)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
     label:SetFont(font)
@@ -349,30 +325,14 @@ end
 
 function AL:CreateScreen()
     if self.panel then return end
-    local panel = WINDOW_MANAGER:CreateTopLevelWindow(NAME .. "Panel")
-    panel:SetDimensions(AREA_W, PANEL_H)
-    panel:SetAnchor(CENTER, GuiRoot, CENTER, 0, -30)
-    panel:SetHidden(true)
-    panel:SetDrawTier(DT_HIGH)
-    self.panel = panel
+    local frame = ME.GameFrame:Create(NAME)
+    self.frame = frame
+    self.panel = frame.panel
+    local area = frame.area
 
-    local box = ME:CreateRoundBox(NAME .. "Box", panel, 0)
-    box.control:SetAnchorFill(panel)
-    box:SetFillColor(0, 0, 0, 0.88)
-    box:SetEdgeColor(0, 0, 0, 0)
-    box:SetCorner(PANEL_CORNER)
-
-    Strip(NAME .. "Header", panel, 0, HEADER_H, true)
-    Strip(NAME .. "Ground", panel, HEADER_H + AREA_H, GROUND_H, false)
-
-    local frame = ME:CreateRoundBox(NAME .. "Frame", panel, 11)
-    frame.control:SetAnchorFill(panel)
-    frame:SetFillColor(0, 0, 0, 0)
-    frame:SetCorner(PANEL_CORNER)
-
-    local view = WINDOW_MANAGER:CreateControl(NAME .. "View", panel, CT_SCROLL)
+    local view = WINDOW_MANAGER:CreateControl(NAME .. "View", area, CT_SCROLL)
     view:SetDimensions(AREA_W, AREA_H)
-    view:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, HEADER_H)
+    view:SetAnchor(TOPLEFT, area, TOPLEFT, 0, 0)
     self.view = view
 
     local world = WINDOW_MANAGER:CreateControl(NAME .. "World", view, CT_CONTROL)
@@ -394,29 +354,25 @@ function AL:CreateScreen()
     player:SetDrawLevel(9)
     self.player = player
 
-    self.scoreLabel = NewLabel(NAME .. "Score", panel, FONT_SCORE)
-    self.scoreLabel:SetAnchor(CENTER, panel, TOP, 0, HEADER_H / 2)
+    self.scoreLabel = frame.center
+    self.titleLabel = frame.title
+    self.bestLabel = frame.right
 
-    self.titleLabel = NewLabel(NAME .. "Title", panel, FONT_SMALL)
-    self.titleLabel:SetAnchor(LEFT, panel, TOPLEFT, 24, HEADER_H / 2)
+    self.livesLabel = NewLabel(NAME .. "Lives", area, FONT_HUD)
+    self.livesLabel:SetAnchor(TOPLEFT, area, TOPLEFT, 24, 16)
+    self.livesLabel:SetDrawLevel(20)
 
-    self.bestLabel = NewLabel(NAME .. "Best", panel, FONT_SMALL)
-    self.bestLabel:SetAnchor(RIGHT, panel, TOPRIGHT, -24, HEADER_H / 2)
+    self.levelLabel = NewLabel(NAME .. "Level", area, FONT_HUD)
+    self.levelLabel:SetAnchor(TOPRIGHT, area, TOPRIGHT, -24, 16)
+    self.levelLabel:SetDrawLevel(20)
 
-    local groundY = HEADER_H + AREA_H + GROUND_H / 2
-    self.livesLabel = NewLabel(NAME .. "Lives", panel, FONT_SMALL)
-    self.livesLabel:SetAnchor(LEFT, panel, TOPLEFT, 24, groundY)
-
-    self.levelLabel = NewLabel(NAME .. "Level", panel, FONT_SMALL)
-    self.levelLabel:SetAnchor(RIGHT, panel, TOPRIGHT, -24, groundY)
-
-    self.messageLabel = NewLabel(NAME .. "Message", panel, FONT_MESSAGE)
+    self.messageLabel = NewLabel(NAME .. "Message", area, FONT_MESSAGE)
     self.messageLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     self.messageLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     self.messageLabel:SetAnchor(CENTER, view, CENTER, 0, -60)
-    self.messageLabel:SetDrawLevel(12)
+    self.messageLabel:SetDrawLevel(51)
 
-    local shade = Backdrop(NAME .. "Shade", panel, 11)
+    local shade = Backdrop(NAME .. "Shade", area, 50)
     shade:SetCenterColor(0, 0, 0, 0.7)
     shade:SetAnchor(TOPLEFT, self.messageLabel, TOPLEFT, -30, -16)
     shade:SetAnchor(BOTTOMRIGHT, self.messageLabel, BOTTOMRIGHT, 30, 16)
@@ -575,7 +531,7 @@ end
 function AL:RefreshText()
     local state = game.state
     self.scoreLabel:SetText(state == STATE_READY and "" or tostring(game.score))
-    self.bestLabel:SetText("Best: " .. Best())
+    ME.GameFrame:SetRight(self.frame, "Best: " .. Best())
     self.levelLabel:SetText("Level " .. game.level .. " of " .. #LEVELS)
     local lives = {}
     local own = AllianceIcon(self.own)
@@ -584,7 +540,7 @@ function AL:RefreshText()
 
     local message = ""
     if state == STATE_READY then
-        message = "Move with the left stick.\nPress " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to jump, hold it to jump higher.\n"
+        message = "Move with " .. ME:Stick() .. ".\nPress " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to jump, hold it to jump higher.\n"
             .. "Jump on the other alliances and reach your banner.\n"
             .. zo_iconFormat(ICON_POWER, 36, 36) .. " makes you safe for a few seconds."
     elseif state == STATE_PAUSED then
@@ -937,7 +893,7 @@ function AL:SubmenuOption()
                 buttonText = "Play",
                 tooltip    = function()
                     return "Starts Alliance Leap.\n" .. ME:Bullets({
-                            "Move with the left stick",
+                            "Move with " .. ME:Stick(),
                             "Press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " to jump, hold it to jump higher",
                             "Press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_2) .. " to quit",
                         }) .. "\n\n" .. ME:TipGood("Best score: " .. Best())

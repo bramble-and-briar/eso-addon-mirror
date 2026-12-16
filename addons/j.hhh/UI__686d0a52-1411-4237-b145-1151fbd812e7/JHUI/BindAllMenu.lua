@@ -58,8 +58,7 @@ function BA.initMenu()
 		BA.savedVariables = BA.savedVariablesAccount
 	end
 	
-	local options=MyUIMover.extraOptions
-    options[#options+1]={type="header",name="BindAll"}
-    for _,option in ipairs(optionsData) do options[#options+1]=option end
-    options[#options+1]={type="button",name="Bind all uncollected items",func=function() BA.BindAllUnknown() end}
+	optionsData[#optionsData+1]={type="button",name="Bind all uncollected items",func=function() BA.BindAllUnknown() end}
+    local options=MyUIMover.extraOptions
+    options[#options+1]={type="submenu",name="BindAll",controls=optionsData}
 end

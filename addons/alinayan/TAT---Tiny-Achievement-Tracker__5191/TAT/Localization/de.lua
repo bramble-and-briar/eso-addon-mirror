@@ -1,5 +1,5 @@
-TAT = TAT or {}
-TAT.L = {
+local AlinayanTinyAchievementTracker = AlinayanTinyAchievementTracker
+AlinayanTinyAchievementTracker.L = {
     addonDisplayName = "TAT - Kleiner Erfolgstracker",
     emptyPanel = "Keine Erfolge angeheftet. Füge welche im Tagebuch hinzu.",
     notFound = "Dieser Erfolg wurde nicht gefunden.",
@@ -21,7 +21,7 @@ TAT.L = {
     currentCharacter = "Aktueller Charakter",
     on = "Ein",
     off = "Aus",
-    scopeTooltip = "Kontoweite Erfolge werden geteilt. Charaktergebundene Erfolge bleiben beim jeweiligen Charakter.",
+    scopeTooltip = "Kontoweite Markierungen gelten nur auf dem aktuellen Server. Charaktergebundene Erfolge bleiben beim jeweiligen Charakter.",
     commandHelp = "/tat blendet die Leiste ein oder aus; /tat settings öffnet die Einstellungen; /tat show und /tat hide schalten sie ein oder aus.",
-    loaded = "Geladen. Hefte Erfolge im Tagebuch an; mit /tat settings öffnest du die Einstellungen.",
+    toggleTracker = "Tracker ein-/ausblenden",
 }

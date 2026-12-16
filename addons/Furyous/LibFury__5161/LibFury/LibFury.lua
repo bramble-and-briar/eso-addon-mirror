@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026120804  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121502  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -137,24 +137,106 @@ function L:New(cfg)
     ------------------------------------------------------------------------------
     -- Chat: every line an addon prints starts with its name in violet, "[Guild Toolset] text".
     ------------------------------------------------------------------------------
+    -- 2026.12.11.04: Chat messages levels. A line with a `kind` ("imp" for important, "minor") follows
+    -- the player's level for its feature, then for this addon, then for all Fury addons
+    -- (All / Important only / None). A line without a kind (the answer to a command you typed or a
+    -- button you clicked) always shows. With "Important notices as pop-ups" on, an important line
+    -- also shows as a small pop-up. `feature` is a short id the addon picks ("food", "bank").
+    -- kind "alert" is an important line that the addon already shows on screen itself (no pop-up).
+    function T.ChatLevel(feature)
+        return L:ChatLevel(CHAT, feature)
+    end
+
+    function T.ChatShows(feature, kind)
+        if not kind then return true end
+        local level = L:ChatLevel(CHAT, feature)
+        if level == "none" then return false end
+        if level == "imp" then return kind ~= "minor" end
+        return true
+    end
+
+    -- 2026.12.11.05: an important notice as a pop-up. In combat it waits until the fight ends;
+    -- several held in one fight show as the newest, with "and N more" under it.
+    local held = {}
+    local HELD_EVENT = ADDON_NAME .. "FuryHeldNotices"
+
+    local function ShowHeld()
+        EVENT_MANAGER:UnregisterForEvent(HELD_EVENT, EVENT_PLAYER_COMBAT_STATE)
+        local count = #held
+        if count == 0 then return end
+        local last = held[count]
+        held = {}
+        local sub = last.name
+        if count > 1 then sub = sub .. ", and " .. (count - 1) .. " more" end
+        T.Alert(last.text, "warn", 6000, sub)
+    end
+
+    function T.Notice(text, name)
+        if not IsUnitInCombat("player") then
+            T.Alert(text, "warn", 6000, name)
+            return
+        end
+        held[#held + 1] = { text = text, name = name }
+        EVENT_MANAGER:RegisterForEvent(HELD_EVENT, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+            if not inCombat then ShowHeld() end
+        end)
+    end
+
     -- A line under another name (the Guild Crier inside the Guild Toolset).
-    function T.ChatAs(name, text)
+    function T.ChatAs(name, text, feature, kind)
         if PRIVATE and L:IsStealth() then return end   -- LIB 33: quiet in Stealth mode
         text = L:Scrub(text)
+        if kind == "imp" and L:ChatPopups() then T.Notice(text, name) end
+        if not T.ChatShows(feature, kind) then return end
         CHAT_ROUTER:AddSystemMessage(T.TAG .. "[" .. name .. "]|r " .. text)
     end
 
-    function T.Chat(text)
-        T.ChatAs(CHAT, text)
+    function T.Chat(text, feature, kind)
+        T.ChatAs(CHAT, text, feature, kind)
     end
 
     -- The one-time welcome line. `saved` is the addon's saved table and `field` the flag in it that
-    -- remembers the line was shown. Returns true the one time it prints.
+    -- remembers the line was shown. Returns true the one time it prints. (A minor line.)
     function T.Welcome(saved, field, text)
         if saved[field] then return false end
         saved[field] = true
-        T.Chat(text)
+        T.Chat(text, nil, "minor")
         return true
+    end
+
+    -- Settings for the levels. T.ChatOptions() gives the "Chat messages" box (a header that T.Boxes
+    -- turns into a box); T.ChatLines(feature) gives one feature's "Chat lines" drop-down, for that
+    -- feature's own box. Both save in LibFury_Saved, once per PC.
+    local LEVEL_NAMES = { "All", "Important only", "None" }
+    local LEVEL_IDS = { "all", "imp", "none" }
+
+    function T.ChatOptions()
+        return {
+            { type = "header", name = "Chat messages", tip = "Which chat lines Fury's addons print." },
+            { type = "dropdown", name = "All my addons", choices = LEVEL_NAMES, choicesValues = LEVEL_IDS,
+              getFunc = function() return L:GetChatLevel() end,
+              setFunc = function(v) L:SetChatLevel(nil, nil, v) end,
+              tooltip = "For every Fury addon at once. All: every line. Important only: warnings and things that need you. None: no lines on their own.\n\nAnswers to a command you type or a button you click always show." },
+            { type = "dropdown", name = CHAT, choices = { "Same as all addons", "All", "Important only", "None" },
+              choicesValues = { "same", "all", "imp", "none" },
+              getFunc = function() return L:GetChatLevel(CHAT) or "same" end,
+              setFunc = function(v) L:SetChatLevel(CHAT, nil, v) end,
+              tooltip = "Only " .. MENU_NAME .. ". Same as all addons follows the setting above." },
+            { type = "checkbox", name = "Important notices as pop-ups",
+              getFunc = function() return L:ChatPopups() end,
+              setFunc = function(v) L:SetChatPopups(v) end,
+              tooltip = "For every Fury addon at once. Important notices also show as a small pop-up, even when chat is set to None." },
+            { type = "description", text = "Answers to a command you type or a button you click always show." },
+        }
+    end
+
+    function T.ChatLines(feature, tip)
+        return { type = "dropdown", name = "Chat lines",
+            choices = { "Same as " .. CHAT, "All", "Important only", "None" },
+            choicesValues = { "same", "all", "imp", "none" },
+            getFunc = function() return L:GetChatLevel(CHAT, feature) or "same" end,
+            setFunc = function(v) L:SetChatLevel(CHAT, feature, v) end,
+            tooltip = (tip and (tip .. "\n\n") or "") .. "Same as " .. CHAT .. " follows the Chat messages box." }
     end
 
     -- Slash commands (LIB 40). `long` is the addon's own command ("/furygt"): no other addon
@@ -237,13 +319,31 @@ function L:New(cfg)
 
     local confirm   -- the window, made the first time it is needed
 
+    -- 2026.12.12.08 (Albert: a pop-up that came up by itself at login had no mouse pointer, and the
+    -- pointer key did nothing because the pop-up holds the keyboard for Enter and Esc): while a
+    -- pop-up is open, the pointer is put back whenever something else turned it off.
+    local CONFIRM_CURSOR = ADDON_NAME .. "ConfirmCursor"
+    local function ConfirmCursorOn()
+        if not IsGameCameraUIModeActive() then SetGameCameraUIMode(true) end
+    end
+    local function ConfirmKeepCursor(on)
+        EVENT_MANAGER:UnregisterForUpdate(CONFIRM_CURSOR)
+        if not on then return end
+        ConfirmCursorOn()
+        EVENT_MANAGER:RegisterForUpdate(CONFIRM_CURSOR, 250, ConfirmCursorOn)
+    end
+
     local function ConfirmAnswer(isYes)
         local job = confirm.job
         confirm.job = nil
+        ConfirmKeepCursor(false)
         confirm.win:SetHidden(true)
         T.HideTip()
         if not job then return end
         if isYes then job.onYes() elseif job.onNo then job.onNo() end
+        -- 2026.12.12.02 (Albert: the cursor stayed up after a pop-up): T.Confirm turns the cursor on
+        -- itself, so it puts it away again, unless a window or a menu screen is open.
+        T.BackToGame()
     end
 
     local function ConfirmWindow()
@@ -315,6 +415,11 @@ function L:New(cfg)
         T.Confirm(w.title, w.text, w.yes, w.onYes, w.onNo, w.kind)
     end
 
+    -- True while a Fury pop-up waits for an answer (2026.12.12.08). Only added.
+    function T.ConfirmOpen()
+        return confirm ~= nil and confirm.job ~= nil
+    end
+
     function T.Confirm(title, text, yes, onYes, onNo, kind)
         yes = yes or GetString(SI_DIALOG_CONFIRM)
         if IsUnitInCombat("player") and not IsGameCameraUIModeActive() then
@@ -338,8 +443,8 @@ function L:New(cfg)
         c.yes:SetText(yes)
         T.SkinButton(c.yes, kind == "danger" and "danger" or "main")
         c.win:SetHeight(16 + c.title:GetTextHeight() + 10 + c.text:GetTextHeight() + 22 + 30 + 16)
-        if not IsGameCameraUIModeActive() then SetGameCameraUIMode(true) end
         c.win:SetHidden(false)
+        ConfirmKeepCursor(true)
         c.keys:TakeFocus()
     end
 
@@ -928,7 +1033,7 @@ function L:New(cfg)
         local fade = timeline:InsertAnimation(ANIMATION_ALPHA, win, 0)
         fade:SetAlphaValues(1, 0)
         fade:SetDuration(T.ALERT_FADE_MS)
-        alert = { win = win, text = text, line = line, sub = sub, timeline = timeline, ends = 0, keep = false }
+        alert = { win = win, wash = wash, text = text, line = line, sub = sub, timeline = timeline, ends = 0, keep = false }
         timeline:SetHandler("OnStop", function()
             -- Stopped by a new alert: that one stays up. Played to the end: gone.
             if alert.keep then alert.keep = false else win:SetHidden(true) end
@@ -937,10 +1042,13 @@ function L:New(cfg)
         return alert
     end
 
-    function T.Alert(text, level, ms, sub)
+    -- 2026.12.11.05: in combat the screen tint is left off, so the fight stays clear; `tint` true keeps
+    -- it (the Tank Tools Qualification test, which is meant to show mid-fight).
+    function T.Alert(text, level, ms, sub, tint)
         if PRIVATE and L:IsStealth() then return end   -- LIB 33: quiet in Stealth mode
         text, sub = L:Scrub(text), L:Scrub(sub)
         local a = AlertBox()
+        a.wash:SetHidden(IsUnitInCombat("player") and not tint)
         if a.timeline:IsPlaying() then
             a.keep = true
             a.timeline:Stop()
@@ -1971,7 +2079,56 @@ function L:New(cfg)
                 page.refresh[#page.refresh + 1] = function() button:SetEnabled(not Off(option)) end
             end
 
+            -- 2026121501: a note in a box of its own (Albert: "I like the separation of thought").
+            -- option.box = true (blue), "warn", "good" or "accent" (violet). A thin frame in that
+            -- color and a faint fill; the note's title (if any) in that color, its text inside.
+            local BOX_COLORS = { warn = T.WARN, good = T.GOOD, accent = T.VIOLET }
+            local BOX_PAD = 10
+            local function AddBox(option, kind)
+                local color = BOX_COLORS[kind] or T.BLUE
+                local r, g, b = color:UnpackRGBA()
+                local frame = WINDOW_MANAGER:CreateControl(NewName(), page, CT_CONTROL)
+                frame:SetWidth(width)
+                local fill = T.Rect(NewName(), frame, ZO_ColorDef:New(r, g, b, 0.07), DL_BACKGROUND, 1)
+                fill:SetAnchorFill(frame)
+                local edge = ZO_ColorDef:New(r, g, b, 0.45)
+                local sides = {
+                    { TOPLEFT, TOPRIGHT, 0, 1 }, { BOTTOMLEFT, BOTTOMRIGHT, 0, 1 },
+                    { TOPLEFT, BOTTOMLEFT, 1, 0 }, { TOPRIGHT, BOTTOMRIGHT, 1, 0 },
+                }
+                for _, side in ipairs(sides) do
+                    local line = T.Rect(NewName(), frame, edge, DL_BACKGROUND, 2)
+                    line:SetAnchor(side[1], frame, side[1], 0, 0)
+                    line:SetAnchor(side[2], frame, side[2], 0, 0)
+                    if side[3] == 0 then line:SetHeight(1) else line:SetWidth(1) end
+                end
+                local inner = width - 2 * BOX_PAD
+                local head
+                local heading = Value(option.title)
+                if heading and heading ~= "" then
+                    head = Label(frame, T.FONT_HEADER, color, inner)
+                    head:SetText(Plain(heading))
+                    head:SetAnchor(TOPLEFT, frame, TOPLEFT, BOX_PAD, BOX_PAD - 2)
+                end
+                local label = Label(frame, T.FONT_BODY, T.SUB, inner)
+                if head then
+                    label:SetAnchor(TOPLEFT, head, BOTTOMLEFT, 0, 4)
+                else
+                    label:SetAnchor(TOPLEFT, frame, TOPLEFT, BOX_PAD, BOX_PAD - 2)
+                end
+                local function Fit()
+                    label:SetText(Value(option.text) or "")
+                    local h = label:GetTextHeight() + 2 * BOX_PAD - 4
+                    if head then h = h + head:GetTextHeight() + 4 end
+                    frame:SetHeight(h)
+                    return h
+                end
+                Place(frame, Fit(), 10)
+                if type(option.text) == "function" then page.refresh[#page.refresh + 1] = Fit end
+            end
+
             local function AddText(option)
+                if option.box then return AddBox(option, Value(option.box)) end
                 local heading = Value(option.title)
                 if heading and heading ~= "" then
                     local h = Label(page, T.FONT_HEADER, T.BLUE, width)
@@ -2339,7 +2496,33 @@ function L:New(cfg)
             menu:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, SW_PAD, -SW_PAD)
             menu:SetWidth(SW_MENU)
             menuChild = menu:GetNamedChild("ScrollChild")
-            for index, entry in ipairs(sw.entries) do sw.rows[index] = MenuRow(entry, index) end
+            -- 2026.12.13.01 (Albert: a settings window must not get slower to open as features are
+            -- added): the menu rows you see first are made at once, the rest (below the fold) a few
+            -- per frame. Before, every row was made in the click that opened the window.
+            -- 2026.12.13.03 (Albert: LibAsync is required, use it wherever work is done in parts):
+            -- the rest are made one row per step by a LibAsync task, which does as many steps in
+            -- a frame as this computer has time for. A row made that way stays hidden until the
+            -- last one is made; Filter then lays them all out.
+            local MENU_FIRST = 16
+            local made = 0
+            local function MakeRows(upTo)
+                while made < upTo and made < #sw.entries do
+                    made = made + 1
+                    local row = MenuRow(sw.entries[made], made)
+                    sw.rows[made] = row
+                    row.Refresh()
+                end
+            end
+            MakeRows(MENU_FIRST)
+            if made < #sw.entries then
+                LibAsync:Create(name .. "MenuRows"):Call(function()
+                    MakeRows(made + 1)
+                    sw.rows[made]:SetHidden(true)
+                    if made < #sw.entries then return true end
+                    Filter()
+                    return false
+                end)
+            end
             sw.empty = Label(menuChild, T.FONT_BODY, T.MUTED, SW_MENU - 20)
             sw.empty:SetText("Nothing found. Esc clears the search.")
             sw.empty:SetAnchor(TOPLEFT, menuChild, TOPLEFT, 12, 6)
@@ -2408,6 +2591,492 @@ function L:New(cfg)
 
         return sw
     end
+
+    -- 2026.12.11.03: the Lists part sits above the Command Center's early way out below, so the
+    -- Command Center gets these helpers too (its Inbox uses them).
+    -- Lists (2026.12.11.01): one way to filter, search, sort and select in every Fury list.
+    -- Taken from Fury's Guild Toolset 2026.12.11.08 (Albert: "standardize them across the board").
+    -- Everything here is new: nothing an addon already used was changed.
+    --
+    -- Drop-downs. A filter is a button that reads "Label: value" with an arrow and opens a menu;
+    -- the pick is marked with a ticked box, never by color alone. choices = { { id =, label =,
+    -- text = (optional: the menu line, e.g. with a count) }, ... }, "All" first, then A to Z.
+    --   local drop = T.DropDown(name, parent)
+    --   T.SetDrop(drop, { prefix = "Guild: ", choices = list, value = saved, tip = "...",
+    --                     multi = true, onPick = function(value) saved = value; Refresh() end })
+    -- With multi = true several lines can be ticked: value is then the first choice's id ("All")
+    -- or a set { [id] = true }. T.IsPicked(value, id, allId) answers for both kinds of value, so
+    -- a saved single pick from an older build keeps working.
+    -- T.LayoutBar(bar, left, right) puts filters on the left and actions on the right.
+    -- T.SearchBox(...) is the search box with its X; T.SearchRows and T.SortRows do the work.
+    -- T.Selection() keeps rows picked with Ctrl-click and Shift-click, by key (an @name), and
+    -- T.Paced runs an action on several of them one at a time.
+    ------------------------------------------------------------------------------
+    T.ARROW = "  |t14:14:EsoUI/Art/Miscellaneous/list_sortDown.dds|t"
+    T.SORT_DOWN = " |t14:14:EsoUI/Art/Miscellaneous/list_sortDown.dds:inheritcolor|t"
+    T.SORT_UP = " |t14:14:EsoUI/Art/Miscellaneous/list_sortUp.dds:inheritcolor|t"
+    local PICK_ON = "|t16:16:EsoUI/Art/Buttons/checkbox_checked.dds|t "
+    local PICK_OFF = "|t16:16:EsoUI/Art/Buttons/checkbox_unchecked.dds|t "
+    T.MULTI_HINT = "Tick as many as you like. The first line clears the others."
+
+    -- A menu line: a ticked box in front of the pick, an empty one in front of the others.
+    function T.Pick(label, chosen)
+        if chosen then return PICK_ON .. "|cA08CFF" .. label .. "|r" end
+        return PICK_OFF .. label
+    end
+
+    -- Is `id` shown under this pick? value = nil or allId (everything), one id, or a set of ids.
+    function T.IsPicked(value, id, allId)
+        if type(value) == "table" then return value[id] == true end
+        return value == nil or value == allId or value == id
+    end
+
+    -- Is anything picked other than "All"?
+    function T.HasPick(value, allId)
+        if type(value) == "table" then return next(value) ~= nil end
+        return value ~= nil and value ~= allId
+    end
+
+    -- The pick after a click on `id` in a menu that takes several ticks. "All" clears the rest,
+    -- and unticking the last one goes back to "All".
+    function T.TogglePick(value, id, allId)
+        if id == allId then return allId end
+        local set = {}
+        if type(value) == "table" then
+            for key in pairs(value) do set[key] = true end
+        elseif value ~= nil and value ~= allId then
+            set[value] = true
+        end
+        if set[id] then set[id] = nil else set[id] = true end
+        if next(set) == nil then return allId end
+        return set
+    end
+
+    -- Drops picks that are no longer offered (a guild you left). Nothing left means "All".
+    function T.CleanPick(choices, value, allId)
+        if type(value) ~= "table" then
+            for _, c in ipairs(choices) do if c.id == value then return value end end
+            return allId
+        end
+        local set = {}
+        for _, c in ipairs(choices) do
+            if c.id ~= allId and value[c.id] then set[c.id] = true end
+        end
+        if next(set) == nil then return allId end
+        return set
+    end
+
+    -- A to Z by label, with the choice whose id is allId kept first.
+    function T.SortChoices(choices, allId)
+        table.sort(choices, function(a, b)
+            if (a.id == allId) ~= (b.id == allId) then return a.id == allId end
+            return zo_strlower(a.label) < zo_strlower(b.label)
+        end)
+        return choices
+    end
+
+    -- What the button says after its label: the pick, "A, B" for two, "3 picked" for more.
+    function T.PickText(choices, value, allId)
+        local names, first = {}, nil
+        for _, c in ipairs(choices) do
+            if c.id == allId then first = c.label end
+            if type(value) == "table" then
+                if value[c.id] and c.id ~= allId then names[#names + 1] = c.label end
+            elseif c.id == value and c.id ~= allId then
+                names[#names + 1] = c.label
+            end
+        end
+        if #names == 0 then return first or (choices[1] and choices[1].label) or "" end
+        if #names <= 2 then return table.concat(names, ", ") end
+        return string.format("%d picked", #names)
+    end
+
+    -- Opens the menu under `anchor`. opts.allId: the "All" choice (default: the first one).
+    -- onPick(value) gets the id, or for opts.multi the new pick.
+    -- 2026.12.11.03: with opts.multi every line is one of the game's own menu check boxes, and
+    -- those do not close the menu: tick as many as you like, click anywhere else to close it.
+    -- (Before, the menu closed after each tick and was meant to come back by itself; it did not.)
+    function T.ShowChoices(anchor, choices, value, onPick, opts)
+        opts = opts or {}
+        local allId = opts.allId
+        if allId == nil and choices[1] then allId = choices[1].id end
+        ClearMenu()
+        if not opts.multi then
+            for _, c in ipairs(choices) do
+                local chosen
+                if c.id == allId then
+                    chosen = not T.HasPick(value, allId)
+                elseif type(value) == "table" then
+                    chosen = value[c.id] == true
+                else
+                    chosen = value == c.id
+                end
+                AddMenuItem(T.Pick(c.text or c.label, chosen), function() onPick(c.id) end)
+            end
+            ShowMenu(anchor)
+            return
+        end
+        local boxes = {}          -- choice id -> its check box in the open menu
+        local setting = true      -- true while this code sets boxes itself (not a click)
+        local function Ticked(id)
+            if id == allId then return not T.HasPick(value, allId) end
+            if type(value) == "table" then return value[id] == true end
+            return value == id
+        end
+        local function Sync()
+            setting = true
+            for id, box in pairs(boxes) do ZO_CheckButton_SetCheckState(box, Ticked(id)) end
+            setting = false
+        end
+        for _, c in ipairs(choices) do
+            local index = AddMenuItem(c.text or c.label, function()
+                if setting then return end
+                if c.id == allId then
+                    value = allId
+                else
+                    value = T.TogglePick(value, c.id, allId)
+                end
+                Sync()
+                onPick(value)
+            end, MENU_ADD_OPTION_CHECKBOX)
+            local entry = ZO_Menu.items[index]
+            if entry and entry.checkbox then boxes[c.id] = entry.checkbox end
+        end
+        Sync()
+        ShowMenu(anchor)
+    end
+
+    -- A button as wide as its text (plus room each side), never narrower than `min`.
+    function T.FitButton(button, min)
+        -- 2026.12.11.02: the text is measured on its own (GetStringWidth), not as it is drawn now.
+        -- A button narrower than its text draws the text cut off, and GetTextWidth then answers
+        -- with the cut width ("Copy for Dis").
+        local label = button:GetLabelControl()
+        local width = 0
+        if label then
+            local icons = 0
+            local text = tostring(label:GetText() or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+            text = text:gsub("|t(%d+):[^|]*|t", function(size) icons = icons + tonumber(size); return "" end)
+            width = math.max(label:GetStringWidth(text) + icons, label:GetTextWidth()) + 28
+        end
+        width = math.ceil(math.max(min or 80, width))
+        button:SetWidth(width)
+        return width
+    end
+
+    -- A drop-down button. Fill it (again, on every redraw) with T.SetDrop.
+    function T.DropDown(name, parent)
+        local button = T.Button(name, parent, "", function(self)
+            local d = self.furyDrop
+            if d and d.choices and #d.choices > 0 then
+                HideTip()
+                T.ShowChoices(self, d.choices, d.value, d.onPick, d)
+            end
+        end)
+        T.Tip(button, function()
+            local d = button.furyDrop
+            if not d then return nil end
+            if d.multi then return (d.tip and (d.tip .. "\n") or "") .. T.MULTI_HINT end
+            return d.tip
+        end)
+        return button
+    end
+
+    -- d = { prefix =, choices =, value =, onPick =, tip =, multi =, allId =, min = }
+    function T.SetDrop(button, d)
+        if d.allId == nil and d.choices[1] then d.allId = d.choices[1].id end
+        d.value = T.CleanPick(d.choices, d.value, d.allId)
+        button.furyDrop = d
+        button:SetText((d.prefix or "") .. T.PickText(d.choices, d.value, d.allId) .. T.ARROW)
+        T.FitButton(button, d.min)
+        return button
+    end
+
+    -- Filters from the left edge of `bar`, actions up to its right edge (the last one, Export /
+    -- copy by the standard, at the far right). Hidden controls are skipped.
+    function T.LayoutBar(bar, left, right, gap)
+        gap = gap or 6
+        local previous
+        for _, control in ipairs(left or {}) do
+            if not control:IsControlHidden() then
+                control:ClearAnchors()
+                if previous then
+                    control:SetAnchor(LEFT, previous, RIGHT, gap, 0)
+                else
+                    control:SetAnchor(LEFT, bar, LEFT, 0, 0)
+                end
+                previous = control
+            end
+        end
+        previous = nil
+        for i = #(right or {}), 1, -1 do
+            local control = right[i]
+            if not control:IsControlHidden() then
+                control:ClearAnchors()
+                if previous then
+                    control:SetAnchor(RIGHT, previous, LEFT, -gap, 0)
+                else
+                    control:SetAnchor(RIGHT, bar, RIGHT, 0, 0)
+                end
+                previous = control
+            end
+        end
+    end
+
+    -- The search box: a dark field with a violet edge, a grey hint and an X that empties it.
+    -- onChange(text) is called once you pause typing (at once when the box is emptied).
+    -- Returns the box; box.edit is the text field, box:GetSearch() the text in lower case.
+    T.SEARCH_DELAY_MS = 250
+    function T.SearchBox(name, parent, width, hintText, onChange, tip)
+        local back = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_EditBackdrop")
+        back:SetDimensions(width or 250, 30)
+        local edit = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Edit", back, "ZO_DefaultEditForBackdrop")
+        T.SkinEdit(back, edit, T.VIOLET)
+        edit:ClearAnchors()
+        edit:SetAnchor(TOPLEFT, back, TOPLEFT, 8, 5)
+        edit:SetAnchor(BOTTOMRIGHT, back, BOTTOMRIGHT, -30, -4)
+        edit:SetMaxInputChars(60)
+        local hint = WINDOW_MANAGER:CreateControl(name .. "Hint", back, CT_LABEL)
+        hint:SetFont(T.FONT_BODY)
+        Paint(hint, T.MUTED)
+        hint:SetText(hintText or "Search")
+        hint:SetAnchor(LEFT, back, LEFT, 10, 0)
+        hint:SetDrawLayer(DL_CONTROLS)
+        hint:SetDrawLevel(10)
+        local clear = WINDOW_MANAGER:CreateControl(name .. "Clear", back, CT_BUTTON)
+        clear:SetDimensions(22, 22)
+        clear:SetAnchor(RIGHT, back, RIGHT, -5, 0)
+        clear:SetNormalTexture("/esoui/art/buttons/decline_up.dds")
+        clear:SetPressedTexture("/esoui/art/buttons/decline_down.dds")
+        clear:SetMouseOverTexture("/esoui/art/buttons/decline_over.dds")
+        clear:SetDrawLayer(DL_CONTROLS)
+        clear:SetDrawLevel(11)
+        clear:SetAlpha(0.5)
+        clear:SetHandler("OnClicked", function()
+            edit:SetText("")
+            edit:LoseFocus()
+            HideTip()
+        end)
+        T.Tip(clear, "Clear the search")
+        local timer = name .. "Wait"
+        back.furyText = ""
+        edit:SetHandler("OnTextChanged", function(self)
+            local text = self:GetText() or ""
+            hint:SetHidden(text ~= "")
+            clear:SetAlpha(text == "" and 0.5 or 1)
+            if text == back.furyText then return end
+            back.furyText = text
+            EVENT_MANAGER:UnregisterForUpdate(timer)
+            if text == "" then
+                onChange(text)
+                return
+            end
+            EVENT_MANAGER:RegisterForUpdate(timer, T.SEARCH_DELAY_MS, function()
+                EVENT_MANAGER:UnregisterForUpdate(timer)
+                onChange(text)
+            end)
+        end)
+        edit:SetHandler("OnEscape", function(self)
+            if self:GetText() ~= "" then self:SetText("") else self:LoseFocus() end
+        end)
+        if tip then T.Tip(back, tip) end
+        back.edit = edit
+        function back:GetSearch() return zo_strlower(zo_strtrim(self.furyText or "")) end
+        return back
+    end
+
+    -- Text without color codes, icons and links (links become their plain names).
+    function T.PlainText(text)
+        text = tostring(text or "")
+        text = text:gsub("|H[^|]*|h(.-)|h", "%1")
+        text = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|t[^|]*|t", "")
+        text = text:gsub("[\r\n\t]+", " ")
+        return zo_strtrim(text)
+    end
+
+    -- Keeps the rows that hold what was typed. getText(row) gives a row's words; without it a
+    -- row's text and cells are read.
+    function T.SearchRows(rows, text, getText)
+        local search = zo_strlower(zo_strtrim(text or ""))
+        if search == "" then return rows end
+        local kept = {}
+        for _, row in ipairs(rows) do
+            local words
+            if getText then
+                words = getText(row)
+            elseif row.cells or row.text then
+                local parts = { tostring(row.text or "") }
+                for _, cell in pairs(row.cells or {}) do parts[#parts + 1] = tostring(cell) end
+                words = table.concat(parts, " ")
+            end
+            if words and zo_strlower(T.PlainText(words)):find(search, 1, true) then kept[#kept + 1] = row end
+        end
+        return kept
+    end
+
+    -- How a cell sorts, from what it says: numbers as numbers (1,000g, #12, 6.1%, 2k), dates as
+    -- dates, the rest as text. Returns kind (0 number, 1 text, 2 empty) and the value.
+    function T.SortKey(text)
+        if type(text) == "number" then return 0, text end
+        text = T.PlainText(text)
+        if text == "" then return 2, "" end
+        if text:find("^%d%d%d%d%-%d%d%-%d%d") then return 1, text end
+        local number, suffix = text:gsub(",", ""):match("^[#]?(%-?%d+%.?%d*)([kM]?)")
+        if number then return 0, tonumber(number) * (suffix == "M" and 1000000 or suffix == "k" and 1000 or 1) end
+        return 1, zo_strlower(text)
+    end
+
+    -- A sorted copy of rows. getValue(row) gives the cell (text or number). Empty cells go last
+    -- either way, and rows that tie keep their order.
+    function T.SortRows(rows, getValue, descending)
+        local keyed = {}
+        for i, row in ipairs(rows) do
+            local kind, key = T.SortKey(getValue(row))
+            keyed[i] = { row = row, kind = kind, key = key, at = i }
+        end
+        table.sort(keyed, function(a, b)
+            if (a.kind == 2) ~= (b.kind == 2) then return b.kind == 2 end
+            if a.kind ~= b.kind then
+                if descending then return a.kind > b.kind end
+                return a.kind < b.kind
+            end
+            if a.key == b.key then return a.at < b.at end
+            if descending then return a.key > b.key end
+            return a.key < b.key
+        end)
+        local sorted = {}
+        for i, entry in ipairs(keyed) do sorted[i] = entry.row end
+        return sorted
+    end
+
+    -- A column heading's text: the arrow shows which column the list is sorted by, and which way.
+    function T.HeadText(title, sorted, descending)
+        if not sorted then return title end
+        return title .. (descending and T.SORT_DOWN or T.SORT_UP)
+    end
+
+    -- Rows picked with the mouse. Ctrl-click adds or removes one row; Shift-click takes every
+    -- row from the last one clicked to this one. Rows are kept by key (an @name), so the
+    -- selection stays while the list is scrolled, sorted or searched.
+    --   local sel = T.Selection()
+    --   if sel:Click(key, keysInTheOrderShown) then Redraw() end   -- true: Ctrl or Shift was held
+    T.SELECT_ON = PICK_ON
+    T.SELECT_HINT = "Ctrl-click picks several rows, Shift-click a whole range."
+    function T.Selection()
+        local sel = { keys = {}, last = nil }
+        function sel:Has(key) return self.keys[key] == true end
+        function sel:Count()
+            local n = 0
+            for _ in pairs(self.keys) do n = n + 1 end
+            return n
+        end
+        function sel:List()
+            local list = {}
+            for key in pairs(self.keys) do list[#list + 1] = key end
+            table.sort(list, function(a, b) return zo_strlower(tostring(a)) < zo_strlower(tostring(b)) end)
+            return list
+        end
+        function sel:Clear()
+            self.keys, self.last = {}, nil
+        end
+        function sel:Toggle(key)
+            if self.keys[key] then self.keys[key] = nil else self.keys[key] = true end
+            self.last = key
+        end
+        -- Keeps only the keys in `valid` ({ [key] = true }): people who left the list drop out.
+        function sel:Keep(valid)
+            for key in pairs(self.keys) do
+                if not valid[key] then self.keys[key] = nil end
+            end
+        end
+        function sel:Click(key, ordered)
+            if IsShiftKeyDown() and self.last and ordered then
+                local from, to
+                for i, other in ipairs(ordered) do
+                    if other == self.last then from = i end
+                    if other == key then to = i end
+                end
+                if from and to then
+                    if from > to then from, to = to, from end
+                    for i = from, to do self.keys[ordered[i]] = true end
+                    self.last = key
+                    return true
+                end
+            end
+            if IsShiftKeyDown() or IsControlKeyDown() then
+                self:Toggle(key)
+                return true
+            end
+            return false
+        end
+        return sel
+    end
+
+    -- Runs each(item, index, count) on every item, one at a time, delayMs apart (default 1.5 s),
+    -- so the game's limits on roster actions are respected. onDone(count) is called at the end.
+    -- Returns the job: job.stopped = true stops it before the next item.
+    function T.Paced(items, each, delayMs, onDone)
+        local job = { stopped = false, at = 0 }
+        local count = #items
+        local function Step()
+            if job.stopped then return end
+            job.at = job.at + 1
+            if job.at > count then
+                if onDone then onDone(count) end
+                return
+            end
+            each(items[job.at], job.at, count)
+            zo_callLater(Step, delayMs or 1500)
+        end
+        Step()
+        return job
+    end
+
+    -- 2026.12.12.05: these helpers sit above the Command Center's early return below, so the
+    -- Command Center gets them too (they were after it: CC's T had no BackToGame or AddMover).
+    ------------------------------------------------------------------------------
+    -- Back to the game (2026.12.12.01). After a pick in a menu on the HUD, or once a chat box an
+    -- addon filled is sent or dropped, the cursor goes away and you play on, as when you close a
+    -- window. It uses the game's own check: nothing happens while a window, a menu screen or the
+    -- chat box is open, so a pick made in a window keeps the cursor. Without this the game often
+    -- left the cursor up, because it only puts it away when the mouse is over no window at all.
+    ------------------------------------------------------------------------------
+    function T.BackToGame()
+        zo_callLater(function()
+            if T.ConfirmOpen and T.ConfirmOpen() then return end   -- 2026.12.12.08: a pop-up keeps it
+            if SCENE_MANAGER:IsShowing("hudui") and not SCENE_MANAGER:GetNextScene() then
+                SCENE_MANAGER:ConsiderExitingUIMode(true)
+            end
+        end, 100)
+    end
+
+    -- StartChatInput, then back to the game once the box closes (Enter sends it, Esc drops it).
+    local CHAT_WATCH = ADDON_NAME .. "BackToGame"
+    function T.ChatThenGame(text, channel, target)
+        StartChatInput(text, channel, target)
+        EVENT_MANAGER:UnregisterForUpdate(CHAT_WATCH)
+        if not CHAT_SYSTEM:IsTextEntryOpen() then return end
+        EVENT_MANAGER:RegisterForUpdate(CHAT_WATCH, 200, function()
+            if CHAT_SYSTEM:IsTextEntryOpen() then return end
+            EVENT_MANAGER:UnregisterForUpdate(CHAT_WATCH)
+            T.BackToGame()
+        end)
+    end
+
+    ------------------------------------------------------------------------------
+    -- Move my windows (2026.12.12.03): one screen for every Fury window on the game screen, shared
+    -- by all Fury addons. See LibFury:AddMover below.
+    --   T.AddMover(set)     once while the addon loads; set(on) unlocks (true) or locks (false)
+    --                       every window this addon has on the game screen
+    --   T.StartMoving(back) the "Move my windows" button; back() runs after Done or Esc
+    --   T.IsMoving()        true while that screen is up
+    ------------------------------------------------------------------------------
+    function T.AddMover(set) L:AddMover(ADDON_NAME, set) end
+    function T.StartMoving(back) L:StartMoving(T, back) end
+    function T.IsMoving() return L:IsMoving() end
+    function T.StopMoving() L:StopMoving() end   -- 2026.12.12.06
+    -- 2026.12.12.04: a button of this addon's own on the move banner; onClick(button)
+    function T.AddMoveButton(text, onClick, tip, width) L:AddMoveButton(ADDON_NAME .. text, text, onClick, tip, width) end
 
     if cfg.isMenu then
         -- Fury's Command Center is that menu itself, so it lists itself nowhere and draws no
@@ -2564,7 +3233,204 @@ function L:New(cfg)
         ZO_PostHookHandler(win, "OnMoveStop", function() PlacePanel(win, panel) end)
     end
 
+    ------------------------------------------------------------------------------
     return T
+end
+
+--------------------------------------------------------------------------------
+-- Move my windows (2026.12.12.03)
+--
+-- One screen to place every Fury window on the game screen against each other, whichever addon
+-- it belongs to. Each addon hands over its windows once while it loads (T.AddMover). Any addon's
+-- "Move my windows" button (T.StartMoving) closes the menus, puts up the game screen with the
+-- cursor (the game's own "hudui"), unlocks the windows of every addon and shows a banner with
+-- Done. Done, Esc or the cursor key lock them all where they are, then back() runs, so the
+-- settings you came from open again. Opening another menu instead (inventory, map...) only locks
+-- them. 2026.12.12.04: an addon can add its own button to the banner (LibFury:AddMoveButton).
+--------------------------------------------------------------------------------
+L.movers = {}     -- { id, set } per addon, in load order
+L.moveButtons = {} -- { id, text, onClick, tip, width } per added banner button, in load order
+
+local MOVE = "LibFuryMoveMode"
+local moving = false
+local moveBack            -- what runs after Done or Esc (reopens the settings you came from)
+local moveBackNow = false -- true when the screen closed by Done, Esc or the cursor key
+local moveBanner, moveFragment
+local moveWatching = false
+
+function L:AddMover(id, set)
+    for i = 1, #L.movers do
+        if L.movers[i].id == id then
+            L.movers[i].set = set
+            return
+        end
+    end
+    L.movers[#L.movers + 1] = { id = id, set = set }
+end
+
+-- onClick(button) runs on a click; it may change the button's text with button:SetText(...).
+-- Add buttons while the addon loads: the banner is built the first time the screen opens.
+function L:AddMoveButton(id, text, onClick, tip, width)
+    for i = 1, #L.moveButtons do
+        if L.moveButtons[i].id == id then return end
+    end
+    L.moveButtons[#L.moveButtons + 1] = { id = id, text = text, onClick = onClick, tip = tip, width = width or 160 }
+end
+
+local function SetMovers(on)
+    for i = 1, #L.movers do L.movers[i].set(on) end
+end
+
+local function MakeMoveBanner(T)
+    if moveBanner then return end
+    moveBanner = WINDOW_MANAGER:CreateTopLevelWindow(MOVE)
+    moveBanner:SetDimensions(560, 44)
+    moveBanner:SetAnchor(TOP, GuiRoot, TOP, 0, 60)
+    moveBanner:SetMouseEnabled(true)
+    moveBanner:SetHidden(true)
+    -- 2026.12.12.06: above every box on the screen (the game windows' boxes covered Done)
+    moveBanner:SetDrawTier(DT_HIGH)
+    moveBanner:SetDrawLevel(100)
+    local hud = T.Hud(MOVE, moveBanner)
+    hud.Set(true, false)
+    local label = WINDOW_MANAGER:CreateControl(MOVE .. "Text", moveBanner, CT_LABEL)
+    label:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+    T.Paint(label, T.TEXT)
+    label:SetAnchor(LEFT, moveBanner, LEFT, 14, 0)
+    label:SetText("Moving windows: drag any of them. Esc when done.")
+    local done = T.Button(MOVE .. "Done", moveBanner, "Done",
+        -- leaving cursor mode is what Esc does too; on the game screen with the cursor, "hudui"
+        -- is the base scene, so ShowBaseScene would do nothing
+        function() L:StopMoving() end,
+        "Locks every window where it is and takes you back to where you were.", "main")
+    done:SetDimensions(90, 28)
+    done:SetAnchor(RIGHT, moveBanner, RIGHT, -10, 0)
+    -- 2026.12.12.04: the buttons addons added (LibFury:AddMoveButton), right to left before Done
+    local width = zo_ceil(label:GetTextWidth()) + 14 + 24 + 90 + 10
+    local last = done
+    for i = #L.moveButtons, 1, -1 do
+        local def = L.moveButtons[i]
+        local button
+        button = T.Button(MOVE .. "Extra" .. i, moveBanner, def.text, function() def.onClick(button) end, def.tip)
+        button:SetDimensions(def.width, 28)
+        button:SetAnchor(RIGHT, last, LEFT, -8, 0)
+        last = button
+        width = width + def.width + 8
+    end
+    moveBanner:SetWidth(width)
+    moveFragment = ZO_SimpleSceneFragment:New(moveBanner)
+end
+
+-- 2026.12.14.03 (Albert: Move my windows opened on the plain game screen, no cursor, no banner).
+-- Cause, in the game's own scene manager (ingamescenemanager.lua): leaving a menu for the cursor
+-- screen ("hudui", the base scene while the cursor is on) counts as going back to the game, so
+-- ConsiderExitingUIMode turns the cursor off and shows "hud". The click's mouse-up over the empty
+-- screen does the same (OnGlobalMouseUp). Both only happen while hudUISceneHidesAutomatically is
+-- true, the switch the game itself turns off for screens that must keep the cursor (housing
+-- editor). So it is off while the move screen is up and back as it was after. Only the flag is
+-- set: no scene is shown from here, nothing watches or repeats.
+local savedHidesAutomatically
+
+local function KeepCursor(on)
+    if on then
+        if savedHidesAutomatically == nil then
+            savedHidesAutomatically = SCENE_MANAGER.hudUISceneHidesAutomatically
+        end
+        SCENE_MANAGER.hudUISceneHidesAutomatically = false
+    elseif savedHidesAutomatically ~= nil then
+        SCENE_MANAGER.hudUISceneHidesAutomatically = savedHidesAutomatically
+        savedHidesAutomatically = nil
+    end
+end
+
+local function StopMoving()
+    if not moving then return end
+    moving = false
+    KeepCursor(false)
+    HUD_UI_SCENE:RemoveFragment(moveFragment)
+    moveBanner:SetHidden(true)
+    SetMovers(false)
+    local back = moveBackNow and moveBack
+    moveBack, moveBackNow = nil, false
+    if back then zo_callLater(back, 100) end
+end
+
+-- 2026.12.14.01 (Albert: Esc hid the game boxes but left his own windows unlocked, took the
+-- cursor away and needed Esc again, "." and Done to get out). The game handles Esc and the cursor
+-- key on the game screen in more than one way, and some of them never close "hudui" the normal
+-- way, so the screen could end half way. Now Esc and the cursor keys are taken first while the
+-- screen is up: one press locks every window, Fury's and the game's, and goes back to the
+-- settings you came from (as Done does). Esc still closes an open pop-up first.
+-- 2026.12.14.02: only the key presses are taken. The .01 watcher on the plain game screen
+-- ("hud") put the cursor screen back from inside the game's own scene change, which started the
+-- same change again, over and over (call depth error, then Error 318 from the cursor calls).
+-- Never show a scene from inside a scene's StateChange callback.
+local function TakeKey()
+    if not moving then return false end
+    if ZO_Dialogs_IsShowingDialog() then return false end
+    L:StopMoving()
+    return true
+end
+
+local function WatchMoving()
+    if moveWatching then return end
+    moveWatching = true
+    ZO_PreHook(SCENE_MANAGER, "OnToggleGameMenuBinding", TakeKey)   -- Esc
+    ZO_PreHook(SCENE_MANAGER, "OnToggleHUDUIBinding", TakeKey)      -- "." (cursor key)
+    ZO_PreHook(SCENE_MANAGER, "OnToggleUIModeBinding", TakeKey)     -- the other cursor key
+    HUD_UI_SCENE:RegisterCallback("StateChange", function(_, newState)
+        if not moving then return end
+        if newState == SCENE_HIDING then
+            -- Done, Esc and the cursor key all go back to the plain game screen ("hud").
+            -- 2026.12.12.07: ends right here (it waited for SCENE_HIDDEN)
+            moveBackNow = SCENE_MANAGER:IsShowingNext("hud")
+            StopMoving()
+        elseif newState == SCENE_HIDDEN then
+            StopMoving()
+        end
+    end)
+end
+
+function L:StartMoving(T, back)
+    if moving then return end
+    MakeMoveBanner(T)
+    WatchMoving()
+    moving, moveBack, moveBackNow = true, back, false
+    KeepCursor(true)
+    SetMovers(true)
+    HUD_UI_SCENE:AddFragment(moveFragment)
+    SCENE_MANAGER:Show("hudui")
+    -- 2026.12.12.08 (Albert): from some menus the game landed on the game screen WITHOUT the
+    -- cursor, so nothing showed until you pressed the cursor key. Turn the cursor on ourselves,
+    -- once now and once more after the menu has closed.
+    SCENE_MANAGER:SetInUIMode(true)
+    zo_callLater(function()
+        if moving and not SCENE_MANAGER:IsInUIMode() then
+            SCENE_MANAGER:SetInUIMode(true)
+            SCENE_MANAGER:Show("hudui")
+        end
+    end, 300)
+end
+
+function L:IsMoving()
+    return moving
+end
+
+-- 2026.12.12.06: Done (and an addon's own "move" command a second time) ends the screen itself:
+-- everything locks and back() runs at once, then the cursor goes away. Before, Done only asked
+-- the game to leave cursor mode and waited for the screen to close, which could leave you stuck.
+function L:StopMoving()
+    if not moving then return end
+    local back = moveBack
+    moveBackNow = false
+    moveBack = nil
+    StopMoving()
+    if back then
+        zo_callLater(back, 100)
+    else
+        SCENE_MANAGER:SetInUIMode(false)
+        if SCENE_MANAGER:IsShowing("hudui") then SCENE_MANAGER:Show("hud") end
+    end
 end
 
 --------------------------------------------------------------------------------
@@ -2776,10 +3642,60 @@ function L:SetStealth(on)
     ShowBadge()
     Changed()
     if on then
-        Say("Stealth mode is on: hidden accounts, gold amounts and your private addons are hidden. The same key, or /furystealth, turns it off.")
+        Say("Stealth mode is on: hidden accounts, gold amounts and your private addons are hidden. The same key, or /fstealth, turns it off.")
     else
         Say("Stealth mode is off. Everything shows again.")
     end
+end
+
+-- 2026.12.11.04: Chat messages levels, saved once per PC in LibFury_Saved.chat:
+--   all = "all" | "imp" | "none" (nil = "all"), pop = true | nil,
+--   addon[chatName] = level (nil = same as all), feature[chatName][id] = level (nil = same as addon).
+local function ChatSaved()
+    if not L.sv then return nil end
+    L.sv.chat = L.sv.chat or {}
+    return L.sv.chat
+end
+
+-- What the player picked at one level, nil for "Same as". No addon name = all addons ("all" if unset).
+function L:GetChatLevel(chatName, feature)
+    local c = L.sv and L.sv.chat
+    if not chatName then return (c and c.all) or "all" end
+    if not c then return nil end
+    if feature then return c.feature and c.feature[chatName] and c.feature[chatName][feature] end
+    return c.addon and c.addon[chatName]
+end
+
+function L:SetChatLevel(chatName, feature, level)
+    local c = ChatSaved()
+    if not c then return end
+    if level == "same" then level = nil end
+    if not chatName then
+        if level == "all" then level = nil end
+        c.all = level
+    elseif feature then
+        c.feature = c.feature or {}
+        c.feature[chatName] = c.feature[chatName] or {}
+        c.feature[chatName][feature] = level
+    else
+        c.addon = c.addon or {}
+        c.addon[chatName] = level
+    end
+end
+
+-- The level that counts for a line: the feature's, else the addon's, else all addons'.
+function L:ChatLevel(chatName, feature)
+    return (feature and L:GetChatLevel(chatName, feature)) or L:GetChatLevel(chatName) or L:GetChatLevel()
+end
+
+function L:ChatPopups()
+    return (L.sv and L.sv.chat and L.sv.chat.pop) == true
+end
+
+function L:SetChatPopups(on)
+    local c = ChatSaved()
+    if not c then return end
+    if on then c.pop = true else c.pop = nil end
 end
 
 function L:ToggleStealth()
@@ -2787,14 +3703,843 @@ function L:ToggleStealth()
 end
 
 ZO_CreateStringId("SI_BINDING_NAME_LIBFURY_STEALTH", "Turn Stealth mode on or off")
-SLASH_COMMANDS["/furystealth"] = function() L:ToggleStealth() end
 
 local function OnLoaded(_, name)
     if name ~= "LibFury" then return end
     EVENT_MANAGER:UnregisterForEvent("LibFury", EVENT_ADD_ON_LOADED)
+    -- 2026.12.15.02 (Baertram's review): slash commands are set here, at add-on loaded, not at file level.
+    SLASH_COMMANDS["/furystealth"] = function() L:ToggleStealth() end
+    -- 2026.12.13 (Albert, Z1/G3): f names for every slash command. The f name is only set when no other addon has it; the old name keeps working.
+    if SLASH_COMMANDS["/fstealth"] == nil then SLASH_COMMANDS["/fstealth"] = SLASH_COMMANDS["/furystealth"] end
     LibFury_Saved = LibFury_Saved or {}
     L.sv = LibFury_Saved
     ParseHidden(L.sv.hidden)
     ShowBadge()
 end
 EVENT_MANAGER:RegisterForEvent("LibFury", EVENT_ADD_ON_LOADED, OnLoaded)
+
+------------------------------------------------------------------------------
+-- Auto invite (2026.12.13.04, Albert): invite by code, once, for every Fury addon.
+--
+-- Anyone who types your code in a chat you listen in (your guilds, officer chats with their
+-- guild, and public chat if you tick it), or whispers it to you, gets a group invite while you
+-- lead the group or are solo. Fill to says how far it goes. Until now this lived in Fury's Guild
+-- Toolset (Events, "Auto group"); it moved here so Fury's Quality of Life can show it too
+-- without the Toolset. Both show the same panel and share one setting and one listener.
+--
+-- An addon that shows it:
+--   LibFury.Invite:AddHost({ name = "Guild Toolset", active = function() return on end,
+--       chat = function(text, kind) ... end, open = function() ... end })
+--     active  true while that addon's Auto invite is turned on (its setting)
+--     chat    prints one line as that addon (kind "minor" or nil); the first active host prints
+--     open    shows that addon's Auto invite page (the Command Center tile uses the first one)
+--   LibFury.Invite:HostChanged()        call after a host's active changes
+--   LibFury.Invite:SetEventSource(fn)   fn() -> nil or { title =, size =, minCP = }: a pasted
+--                                       event (Guild Toolset); adds "The event's group" to Fill to
+--   LibFury.Invite:Seed(t)              first-time settings from an older home (Guild Toolset)
+--   LibFury.Invite:Panel(T, parent, name, opts)   builds the panel with that addon's look
+--   LibFury.Invite:OnChange(fn)         fn() after any change (tab titles and the like)
+-- Settings are kept in LibFury_Saved.invite, once per PC. Being on is never saved: it starts
+-- turned off at every login and /reloadui, and turns off when you leave the group.
+------------------------------------------------------------------------------
+local I = { hosts = {}, panels = {}, watchers = {} }
+L.Invite = I
+
+local INVITE_EVENT = "LibFury_Invite"
+local KICK_EVENT = "LibFury_InviteKick"
+local KICK_CHECK_MS = 30000
+local MAX_GROUP = 12
+local CODE_MAX_CHARS = 30
+local AD_DEFAULT = "Want in? Type {code} in chat or whisper it to me for a group invite."
+local AD_MAX_CHARS = 350   -- a chat line's limit
+local FILL_SIZES = { ia = 2, group = 4, trial = 12 }
+local GUILD_CHANNELS = {
+    [CHAT_CHANNEL_GUILD_1] = 1, [CHAT_CHANNEL_GUILD_2] = 2, [CHAT_CHANNEL_GUILD_3] = 3,
+    [CHAT_CHANNEL_GUILD_4] = 4, [CHAT_CHANNEL_GUILD_5] = 5,
+    [CHAT_CHANNEL_OFFICER_1] = 1, [CHAT_CHANNEL_OFFICER_2] = 2, [CHAT_CHANNEL_OFFICER_3] = 3,
+    [CHAT_CHANNEL_OFFICER_4] = 4, [CHAT_CHANNEL_OFFICER_5] = 5,
+}
+local PUBLIC_CHANNELS = {
+    [CHAT_CHANNEL_SAY] = true, [CHAT_CHANNEL_YELL] = true, [CHAT_CHANNEL_ZONE] = true,
+    [CHAT_CHANNEL_ZONE_LANGUAGE_1] = true, [CHAT_CHANNEL_ZONE_LANGUAGE_2] = true,
+    [CHAT_CHANNEL_ZONE_LANGUAGE_3] = true, [CHAT_CHANNEL_ZONE_LANGUAGE_4] = true,
+    [CHAT_CHANNEL_ZONE_LANGUAGE_5] = true, [CHAT_CHANNEL_ZONE_LANGUAGE_6] = true,
+    [CHAT_CHANNEL_ZONE_LANGUAGE_7] = true,
+}
+local PUBLIC = "pub"   -- the Public chat pick in Listen in
+local ALL = "all"
+
+-- Saved settings: code, fill, kick, minutes, listen ("all" or a set of guildIds and "pub"),
+-- warned (the one-time public chat note was shown), seeded (settings were set at least once).
+local function S()
+    L.sv = L.sv or LibFury_Saved or {}
+    L.sv.invite = L.sv.invite or {}
+    return L.sv.invite
+end
+
+-- Runtime only: on, size (a picked size), dynamic, paused, pending, seen, offlineSince.
+local run = {}
+
+------------------------------------------------------------------------------
+-- Hosts, the event and change notes
+------------------------------------------------------------------------------
+function I:AddHost(host)
+    self.hosts[#self.hosts + 1] = host
+    if not self.groupWait then
+        self.groupWait = true
+        EVENT_MANAGER:RegisterForEvent("LibFury_InviteGroupPage", EVENT_PLAYER_ACTIVATED, function()
+            EVENT_MANAGER:UnregisterForEvent("LibFury_InviteGroupPage", EVENT_PLAYER_ACTIVATED)
+            I:HookGroupPage()
+        end)
+    end
+end
+
+function I:ActiveHost()
+    for _, host in ipairs(self.hosts) do
+        if host.active() then return host end
+    end
+    return nil
+end
+
+function I:HostChanged()
+    if run.on and not self:ActiveHost() then self:TurnOff("Auto invite is off (turned off in settings).") end
+    self:Changed()
+end
+
+function I:SetEventSource(fn)
+    self.eventSource = fn
+end
+
+function I:Event()
+    return self.eventSource and self.eventSource() or nil
+end
+
+function I:OnChange(fn)
+    self.watchers[#self.watchers + 1] = fn
+end
+
+function I:Changed()
+    for _, panel in ipairs(self.panels) do
+        if not panel.root:IsHidden() then panel:Update() end
+    end
+    for _, fn in ipairs(self.watchers) do fn() end
+end
+
+-- One chat line, from the first addon that has Auto invite turned on.
+function I:Say(text, kind)
+    local host = self:ActiveHost() or self.hosts[1]
+    if host then host.chat(text, kind) end
+end
+
+-- Older settings, the first time only (Guild Toolset hands over its Events settings).
+-- t = { code =, fill =, kick =, minutes =, guilds = { [guildId] = true } }
+function I:Seed(t)
+    local s = S()
+    if s.seeded then return end
+    s.seeded = true
+    s.code = t.code
+    s.fill = t.fill
+    s.kick = t.kick
+    s.minutes = t.minutes
+    if t.guilds and next(t.guilds) ~= nil then
+        local set = {}
+        for guildId in pairs(t.guilds) do set[guildId] = true end
+        s.listen = set
+    end
+end
+
+------------------------------------------------------------------------------
+-- Settings
+------------------------------------------------------------------------------
+function I:Code() return S().code or "X" end
+
+-- Code ad (2026.12.13.05): the line Copy code ad puts in the chat box. {code} is swapped for the code.
+function I:Ad() return S().ad or AD_DEFAULT end
+function I:AdText(template)
+    if type(template) ~= "string" then template = self:Ad() end
+    return (string.gsub(template, "{code}", function() return self:Code() end))
+end
+function I:SetAd(text)
+    text = zo_strtrim(text or "")
+    if text == "" or text == AD_DEFAULT then text = nil end
+    if text == S().ad then self:Changed() return end
+    S().ad = text
+    S().seeded = true
+    self:Changed()
+end
+function I:IsOn() return run.on == true end
+function I:IsPaused() return run.on == true and run.paused == true end
+function I:Kick() return S().kick == true end
+function I:Minutes() return S().minutes or 10 end
+
+-- "ON", "FULL (paused)" or "OFF".
+function I:StateText()
+    if run.on and run.paused then return "FULL (paused)" end
+    if run.on then return "ON" end
+    return "OFF"
+end
+
+-- Fill to: saved; with none saved, the event's group when there is an event, else Dynamic group.
+-- "event" with no event counts as Dynamic group.
+function I:Fill()
+    local fill = S().fill
+    local ev = self:Event()
+    if not fill then fill = ev and "event" or "dynamic" end
+    if fill == "event" and not ev then fill = "dynamic" end
+    return fill
+end
+
+function I:SetFill(id)
+    S().fill = id
+    S().seeded = true
+    if run.on then self:TurnOn() else self:Changed() end
+end
+
+function I:SetCode(text)
+    local code = zo_strtrim(text or "")
+    if code == "" or code == self:Code() then self:Changed() return end
+    S().code = code
+    S().seeded = true
+    self:Say(string.format("The invite code is now %s.", code))
+    self:Changed()
+end
+
+function I:SetKick(on)
+    S().kick = on
+    S().seeded = true
+    self:RegisterKick()
+    if on then
+        self:Say(string.format("Kick offline members is on: while Auto invite is on and you lead the group, anyone offline for %d minutes is removed from the group.", self:Minutes()))
+    else
+        self:Say("Kick offline members is off.")
+    end
+    self:Changed()
+end
+
+function I:SetMinutes(text)
+    local minutes = tonumber(text)
+    if minutes then
+        minutes = zo_clamp(math.floor(minutes), 1, 60)
+        if minutes ~= self:Minutes() then
+            S().minutes = minutes
+            S().seeded = true
+            self:Say(string.format("Kick offline members: after %d minutes offline.", minutes))
+        end
+    end
+    self:Changed()
+end
+
+-- Listen in: "all" (every guild and public chat) or a set of guildIds and "pub". Nothing saved:
+-- every guild, no public chat.
+function I:Listen()
+    local listen = S().listen
+    if listen == ALL or type(listen) == "table" then return listen end
+    local set = {}
+    for i = 1, GetNumGuilds() do set[GetGuildId(i)] = true end
+    return set
+end
+
+function I:ListensTo(key)
+    local listen = self:Listen()
+    return listen == ALL or listen[key] == true
+end
+
+function I:SetListen(value)
+    local hadPublic = self:ListensTo(PUBLIC)
+    S().listen = value
+    S().seeded = true
+    self:Changed()
+    if not hadPublic and self:ListensTo(PUBLIC) then self:PublicNote() end
+end
+
+-- The one-time note when public chat is first ticked with a short code (Albert 2026-12-14:
+-- people answer an LFG call in zone with a lone "x", which is the point of Dynamic group; the
+-- note says so, once, and says it won't show again).
+function I:PublicNote()
+    local s = S()
+    if s.warned or #self:Code() >= 3 or not self.noteT then return end
+    s.warned = true
+    local code = self:Code()
+    self.noteT.Confirm("Auto invite: public chat",
+        string.format("Your code is %s. In zone, say and yell, anyone who types %s gets an invite while Auto invite is on, also when they meant someone else's call. With Dynamic group that's often what you want. Cancel unticks Public chat again.\n\nYou'll only see this note once.", code, zo_strlower(code)),
+        "Keep it", function() end,
+        function()
+            local listen = I:Listen()
+            local set = {}
+            if listen == ALL then
+                for i = 1, GetNumGuilds() do set[GetGuildId(i)] = true end
+            else
+                for key in pairs(listen) do if key ~= PUBLIC then set[key] = true end end
+            end
+            S().listen = set
+            I:Changed()
+        end)
+end
+
+------------------------------------------------------------------------------
+-- On and off
+------------------------------------------------------------------------------
+local function GroupCount()
+    local count = GetGroupSize()
+    if count < 1 then count = 1 end
+    return count
+end
+
+-- How big the group may get: the picked size, the event's group, or a full group.
+function I:Limit()
+    if run.size then return run.size end
+    local ev = self:Event()
+    if ev and ev.size then return ev.size end
+    return MAX_GROUP
+end
+
+-- One line on what it does right now (the panel's status line and the "on" line).
+function I:Status()
+    local fill, ev = self:Fill(), self:Event()
+    if FILL_SIZES[fill] then
+        return string.format("It invites anyone who types it until your group has %d, then turns off.", FILL_SIZES[fill])
+    end
+    if fill == "event" and ev then
+        return string.format("It invites for %s: up to the event's group size (%d)%s, then turns off.", ev.title or "the event", ev.size or MAX_GROUP,
+            (ev.minCP or 0) > 0 and string.format(" and CP %d", ev.minCP) or "")
+    end
+    if ev then
+        return string.format("Dynamic group for %s: it invites up to the event's group size (%d), pauses while the group is full and invites again when a spot opens.", ev.title or "the event", ev.size or MAX_GROUP)
+    end
+    return "Dynamic group: it invites anyone who types it up to a full group, pauses while the group is full and invites again when a spot opens."
+end
+
+-- Turns it on as Fill to says (again, when it's already on).
+function I:TurnOn()
+    if not self:ActiveHost() then return end
+    local fill = self:Fill()
+    run.size, run.dynamic = nil, nil
+    if FILL_SIZES[fill] then
+        local have = GroupCount()
+        if have >= FILL_SIZES[fill] then
+            self:Say(string.format("Your group already has %d, so there's nobody to invite for a group of %d.", have, FILL_SIZES[fill]))
+            if run.on then self:TurnOff() end
+            return
+        end
+        run.size = FILL_SIZES[fill]
+    elseif fill == "dynamic" then
+        run.dynamic = true
+    end
+    run.on = true
+    run.paused = nil
+    run.seen = nil      -- a fresh start forgets who typed the code before (GT 2026.12.13.16)
+    run.pending = {}
+    self:Register()
+    self:Say(string.format("Auto invite is on. Code: %s. %s", self:Code(), self:Status()))
+    self:CheckSize()
+    self:Changed()
+end
+
+function I:TurnOff(message)
+    local was = run.on
+    run.on, run.size, run.dynamic, run.paused, run.pending, run.seen = nil, nil, nil, nil, nil, nil
+    self:Register()
+    if was or message then self:Say(message or "Auto invite is off.") end
+    self:Changed()
+end
+
+function I:Toggle()
+    if run.on then self:TurnOff() else self:TurnOn() end
+end
+
+-- Full group: pause (Dynamic group) or turn off (a picked size, the event's group).
+function I:CheckSize()
+    if not run.on then return end
+    local have, limit = GroupCount(), self:Limit()
+    if run.size and have >= run.size then
+        self:TurnOff(string.format("Your group has %d now, the size you picked. Auto invite is off.", have))
+        return
+    end
+    if not run.dynamic and have >= limit and self:Event() then
+        self:TurnOff(string.format("Your group has %d now, the event's full group. Auto invite is off.", have))
+        return
+    end
+    if have >= limit and not run.paused then
+        run.paused = true
+        self:Say(string.format("Your group has %d now, so it's full. Auto invite is paused and picks up again when someone leaves.", have), "minor")
+        self:Changed()
+    elseif have < limit and run.paused then
+        run.paused = nil
+        self:Say(string.format("A spot opened (%d of %d). Auto invite is inviting again. Code: %s.", have, limit, self:Code()), "minor")
+        self:Changed()
+    end
+end
+
+------------------------------------------------------------------------------
+-- Listening
+------------------------------------------------------------------------------
+local function Low(name) return zo_strlower(tostring(name or "")) end
+
+local function InGroup()
+    local group = {}
+    for i = 1, GetGroupSize() do
+        local tag = GetGroupUnitTagByIndex(i)
+        if tag then group[Low(GetUnitDisplayName(tag))] = true end
+    end
+    group[Low(GetDisplayName())] = true
+    return group
+end
+
+-- Chat text without the game's markup (icons, colors, links), for comparing.
+local function PlainChat(text)
+    text = tostring(text or "")
+    text = text:gsub("|t[^|]*|t", ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+    text = text:gsub("|H[^|]*|h(.-)|h", "%1")
+    return zo_strtrim(text)
+end
+
+-- The CP someone shows in a guild you share, or nil when unknown.
+local function GuildCP(name, guildId)
+    for i = 1, GetNumGuilds() do
+        local id = GetGuildId(i)
+        if not guildId or id == guildId then
+            local index = GetGuildMemberIndexFromDisplayName(id, name)
+            if index then
+                local _, _, _, _, _, _, championRank = GetGuildMemberCharacterInfo(id, index)
+                return championRank
+            end
+        end
+    end
+    return nil
+end
+
+function I:OnMessage(channelType, text, from)
+    if not run.on then return end
+    local code = zo_strlower(zo_strtrim(self:Code()))
+    if code == "" or zo_strlower(PlainChat(text)) ~= code then return end
+    if not from or from == "" or Low(from) == Low(GetDisplayName()) then return end
+    local guildId
+    local index = GUILD_CHANNELS[channelType]
+    if index then
+        if index > GetNumGuilds() then return end
+        guildId = GetGuildId(index)
+        if not self:ListensTo(guildId) then return end
+    elseif PUBLIC_CHANNELS[channelType] then
+        if not self:ListensTo(PUBLIC) then return end
+    elseif channelType ~= CHAT_CHANNEL_WHISPER then
+        return
+    end
+    local group = InGroup()
+    if group[Low(from)] then return end
+    -- One answer per person a minute, whatever it is (Albert likes it). A new run starts fresh.
+    run.seen = run.seen or {}
+    local now = GetTimeStamp()
+    if run.seen[from] and now - run.seen[from] < 60 then return end
+    run.seen[from] = now
+    local link = ZO_LinkHandler_CreateDisplayNameLink(from)
+    if not IsUnitSoloOrGroupLeader("player") then
+        self:Say(string.format("%s typed the invite code, but only the group leader can invite.", link), "minor")
+        return
+    end
+    -- Invites still waiting for an answer (up to a minute) count too, so a group of 4 doesn't get
+    -- 5 people when several type the code at once. Someone already in the group comes off the
+    -- waiting list (GT 2026.12.13.17).
+    local pending = 0
+    run.pending = run.pending or {}
+    for name, at in pairs(run.pending) do
+        if now - at > 60 or group[Low(name)] then run.pending[name] = nil else pending = pending + 1 end
+    end
+    if run.paused or GroupCount() + pending >= self:Limit() then
+        self:Say(string.format("%s typed the invite code, but the group is full%s. Not invited.", link, pending > 0 and " (counting invites not answered yet)" or ""), "minor")
+        return
+    end
+    local ev = self:Event()
+    local minCP = ev and ev.minCP or 0
+    local cp = GuildCP(from, guildId)
+    if minCP > 0 and cp and cp < minCP then
+        self:Say(string.format("%s typed the invite code, but has CP %d (the event needs %d). Not invited.", link, cp, minCP), "minor")
+        return
+    end
+    GroupInviteByName(from)
+    run.pending[from] = now
+    self:Say(string.format("Invited %s (typed the invite code%s).", link, cp and string.format(", CP %d", cp) or ""), "minor")
+end
+
+-- Listens only while it's on.
+function I:Register()
+    EVENT_MANAGER:UnregisterForEvent(INVITE_EVENT, EVENT_CHAT_MESSAGE_CHANNEL)
+    EVENT_MANAGER:UnregisterForEvent(INVITE_EVENT, EVENT_GROUP_MEMBER_JOINED)
+    EVENT_MANAGER:UnregisterForEvent(INVITE_EVENT, EVENT_GROUP_MEMBER_LEFT)
+    EVENT_MANAGER:UnregisterForEvent(INVITE_EVENT, EVENT_GROUP_INVITE_RESPONSE)
+    if run.on then
+        -- An invite that failed (in another group, declined, not found...) frees its spot at once.
+        EVENT_MANAGER:RegisterForEvent(INVITE_EVENT, EVENT_GROUP_INVITE_RESPONSE, function(_, _, response, displayName)
+            if not (run.pending and displayName) then return end
+            if response == GROUP_INVITE_RESPONSE_ACCEPTED or response == GROUP_INVITE_RESPONSE_INVITED
+                or response == GROUP_INVITE_RESPONSE_CONSIDERING_OTHER then return end
+            for name in pairs(run.pending) do
+                if Low(name) == Low(displayName) then run.pending[name] = nil end
+            end
+        end)
+        EVENT_MANAGER:RegisterForEvent(INVITE_EVENT, EVENT_CHAT_MESSAGE_CHANNEL, function(_, channelType, _, text, _, from)
+            I:OnMessage(channelType, text, from)
+        end)
+        -- The group's size can lag the event a moment, so check a bit later.
+        EVENT_MANAGER:RegisterForEvent(INVITE_EVENT, EVENT_GROUP_MEMBER_JOINED, function(_, _, displayName)
+            if run.pending and displayName then run.pending[displayName] = nil end
+            zo_callLater(function() I:CheckSize() end, 500)
+        end)
+        EVENT_MANAGER:RegisterForEvent(INVITE_EVENT, EVENT_GROUP_MEMBER_LEFT, function(_, _, _, isLocalPlayer, _, displayName)
+            if isLocalPlayer and run.on then
+                I:TurnOff("You left the group, or it broke up. Auto invite is off.")
+                return
+            end
+            if displayName and run.offlineSince then run.offlineSince[displayName] = nil end
+            zo_callLater(function() I:CheckSize() end, 500)
+        end)
+    end
+    self:RegisterKick()
+end
+
+-- Kick offline members (GT 1.25.6): while it's on (or paused) and you lead the group, a member
+-- offline for the set minutes is removed from the group. Checked every 30 seconds.
+function I:RegisterKick()
+    EVENT_MANAGER:UnregisterForUpdate(KICK_EVENT)
+    if run.on and self:Kick() then
+        run.offlineSince = run.offlineSince or {}
+        EVENT_MANAGER:RegisterForUpdate(KICK_EVENT, KICK_CHECK_MS, function() I:CheckOffline() end)
+        self:CheckOffline()
+    else
+        run.offlineSince = nil
+    end
+end
+
+function I:CheckOffline()
+    if not (run.on and self:Kick() and run.offlineSince) then return end
+    if not IsUnitGroupLeader("player") then return end
+    local now = GetTimeStamp()
+    local limit = self:Minutes() * 60
+    local seen = {}
+    for i = 1, GetGroupSize() do
+        local tag = GetGroupUnitTagByIndex(i)
+        if tag and not AreUnitsEqual(tag, "player") then
+            local name = GetUnitDisplayName(tag)
+            if name and name ~= "" then
+                seen[name] = true
+                if IsUnitOnline(tag) then
+                    run.offlineSince[name] = nil
+                else
+                    local since = run.offlineSince[name]
+                    if not since then
+                        run.offlineSince[name] = now
+                    elseif now - since >= limit then
+                        run.offlineSince[name] = nil
+                        GroupKick(tag)
+                        self:Say(string.format("Removed %s from the group: offline for %d minutes (Kick offline members).",
+                            ZO_LinkHandler_CreateDisplayNameLink(name), math.floor((now - since) / 60)), "minor")
+                    end
+                end
+            end
+        end
+    end
+    for name in pairs(run.offlineSince) do
+        if not seen[name] then run.offlineSince[name] = nil end
+    end
+end
+
+-- A line for the chat box telling people to type the code. You press Enter.
+function I:CopyAd()
+    if CHAT_SYSTEM:IsTextEntryOpen() then
+        self:Say("You're typing in chat. Send or close that first, then try again.")
+        return
+    end
+    StartChatInput(self:AdText())
+end
+
+------------------------------------------------------------------------------
+-- The game's Group page (2026.12.13.06): one button at the top right while Auto invite is turned
+-- on in an addon. Click turns Auto invite on or off; the gear opens Auto invite. It is a top-level
+-- control of our own, only anchored to the game's list and shown with its fragment: nothing is
+-- parented to or changed in the game's window.
+------------------------------------------------------------------------------
+local GEAR = "EsoUI/Art/ChatWindow/chat_options_%s.dds"
+
+local function ListenText()
+    local listen = I:Listen()
+    if listen == ALL then return "All" end
+    local parts = {}
+    if type(listen) == "table" then
+        if listen[PUBLIC] then parts[#parts + 1] = "Public chat" end
+        for i = 1, GetNumGuilds() do
+            local id = GetGuildId(i)
+            if listen[id] then parts[#parts + 1] = GetGuildName(id) end
+        end
+    end
+    if #parts == 0 then return "whispers only" end
+    return table.concat(parts, ", ")
+end
+
+local function GroupTip(control)
+    InitializeTooltip(InformationTooltip, control, TOPRIGHT, 0, 6, BOTTOMRIGHT)
+    SetTooltipText(InformationTooltip, string.format("Auto invite\nCode: %s\nListen in: %s (whispers always)\n\n%s\n\n%s",
+        I:Code(), ListenText(), I:Status(),
+        run.on and "Click to turn it off. The gear opens Auto invite." or "Click to turn it on. The gear opens Auto invite."))
+end
+
+local function BuildGroupBar()
+    local bar = WINDOW_MANAGER:CreateTopLevelWindow("LibFury_InviteGroupBar")
+    bar:SetDimensions(240, 30)
+    bar:SetDrawTier(DT_MEDIUM)
+    bar:SetAnchor(BOTTOMRIGHT, ZO_GroupList, TOPRIGHT, 0, -24)
+    bar:SetHidden(true)
+    local gear = WINDOW_MANAGER:CreateControl("LibFury_InviteGroupBarGear", bar, CT_BUTTON)
+    gear:SetDimensions(28, 28)
+    gear:SetAnchor(RIGHT, bar, RIGHT, 0, 0)
+    gear:SetNormalTexture(string.format(GEAR, "up"))
+    gear:SetPressedTexture(string.format(GEAR, "down"))
+    gear:SetMouseOverTexture(string.format(GEAR, "over"))
+    gear:SetHandler("OnClicked", function()
+        local host = I:ActiveHost()
+        if host then host.open() end
+    end)
+    gear:SetHandler("OnMouseEnter", function(control)
+        InitializeTooltip(InformationTooltip, control, TOPRIGHT, 0, 6, BOTTOMRIGHT)
+        SetTooltipText(InformationTooltip, "Open Auto invite: code, Fill to, Listen in, code ad.")
+    end)
+    gear:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+    local button = WINDOW_MANAGER:CreateControlFromVirtual("LibFury_InviteGroupBarToggle", bar, "ZO_DefaultButton")
+    button:SetDimensions(200, 30)
+    button:SetAnchor(RIGHT, gear, LEFT, -6, 0)
+    button:SetHandler("OnClicked", function(control)
+        I:Toggle()
+        GroupTip(control)
+    end)
+    button:SetHandler("OnMouseEnter", GroupTip)
+    button:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+    bar.button = button
+    return bar
+end
+
+function I:UpdateGroupButton()
+    local bar = self.groupBar
+    if not bar then return end
+    local state = self:StateText()
+    local word = (state == "ON" and "|c5EE6A0ON|r") or (state == "OFF" and "|cFFA45COFF|r") or "|cFFC857FULL|r"
+    bar.button:SetText("Auto invite: " .. word)
+end
+
+function I:ShowGroupButton(show)
+    if show and not self:ActiveHost() then show = false end
+    if not show then
+        if self.groupBar then self.groupBar:SetHidden(true) end
+        return
+    end
+    self.groupBar = self.groupBar or BuildGroupBar()
+    self:UpdateGroupButton()
+    self.groupBar:SetHidden(false)
+end
+
+function I:HookGroupPage()
+    if self.groupHooked then return end  -- GROUP_LIST_FRAGMENT is the game's own, always there by player activated
+    self.groupHooked = true
+    GROUP_LIST_FRAGMENT:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_FRAGMENT_SHOWING then
+            I:ShowGroupButton(true)
+        elseif newState == SCENE_FRAGMENT_HIDING then
+            I:ShowGroupButton(false)
+        end
+    end)
+    self.watchers[#self.watchers + 1] = function()
+        if I.groupBar and not I.groupBar:IsHidden() then I:ShowGroupButton(true) end
+    end
+end
+
+------------------------------------------------------------------------------
+-- Fury's Command Center: one tile, registered by the first addon that asks.
+------------------------------------------------------------------------------
+function I:Tile(cc, addonName)
+    if self.tiled then return end
+    self.tiled = true
+    cc:RegisterTile({
+        id = "LibFury.autoInvite",
+        addon = addonName,
+        name = "Auto invite",
+        glyph = "EsoUI/Art/MainMenu/menuBar_group_up.dds",
+        order = 30,
+        count = function()
+            if not run.on then return 0 end
+            return 1, "good"
+        end,
+        line = function()
+            if not run.on then return "Auto invite is off" end
+            return string.format("Auto invite %s (%d of %d), code %s", run.paused and "FULL" or "ON", GroupCount(), I:Limit(), I:Code())
+        end,
+        tip = "Lights while Auto invite is on: anyone who types your code where you listen gets a group invite. Click to open Auto invite.",
+        open = function()
+            local host = I:ActiveHost() or I.hosts[1]
+            if host then host.open() end
+        end,
+    })
+end
+
+------------------------------------------------------------------------------
+-- The panel, the same in every addon. T is that addon's look (LibFury:New); name the first part
+-- of its control names. opts.wide puts How it works beside the settings (else under them);
+-- opts.buttons adds Turn on and Copy code ad at the bottom (a window without a footer of its own).
+------------------------------------------------------------------------------
+local LEFT_W, ROW_LABEL = 540, 150
+
+function I:Panel(T, parent, name, opts)
+    opts = opts or {}
+    self.noteT = self.noteT or T
+    local root = WINDOW_MANAGER:CreateControl(name, parent, CT_CONTROL)
+    local p = { root = root, T = T }
+    local function Label(key, text, font, color)
+        local label = WINDOW_MANAGER:CreateControl("$(parent)" .. key, root, CT_LABEL)
+        label:SetFont(font or T.FONT_BODY)
+        label:SetText(text or "")
+        T.Paint(label, color or T.TEXT)
+        return label
+    end
+    local function Box(key, width, maxChars, tip)
+        local back = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. key, root, "ZO_SingleLineEditBackdrop_Keyboard")
+        back:SetDimensions(width, 28)
+        local box = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Box", back, "ZO_DefaultEditForBackdrop")
+        box:SetMaxInputChars(maxChars)
+        box:SetHandler("OnEnter", function(control) control:LoseFocus() end)
+        T.SkinEdit(back, box)
+        T.Tip(back, tip)
+        return back, box
+    end
+    local function Row(key, text, above, gap)
+        local label = Label(key, text, nil, T.SUB)
+        label:SetWidth(ROW_LABEL)
+        label:SetAnchor(TOPLEFT, above, BOTTOMLEFT, 0, gap)
+        return label
+    end
+
+    p.head = Label("Head", "Invite by code", T.FONT_HEADER, T.BLUE)
+    p.head:SetAnchor(TOPLEFT, root, TOPLEFT, 0, 0)
+    p.state = Label("State", "")
+    p.state:SetAnchor(LEFT, p.head, RIGHT, 14, 0)
+    p.onOff = T.Button("$(parent)OnOff", root, "Turn on", function() I:Toggle() end, function()
+        return string.format("Turns Auto invite on (as Fill to says) or off. While it's on, anyone who types %s (upper or lower case) in a chat you listen in, or whispers it to you, gets a group invite while you lead the group or are solo. Starts turned off at every login, and turns itself off when you leave the group or it breaks up.", I:Code())
+    end)
+    p.onOff:SetAnchor(LEFT, p.state, RIGHT, 14, 0)
+    p.status = Label("Status", "", T.FONT_SMALL, T.MUTED)
+    p.status:SetWidth(LEFT_W)
+    p.status:SetAnchor(TOPLEFT, p.head, BOTTOMLEFT, 0, 8)
+
+    local codeLabel = Row("CodeLabel", "Code", p.status, 16)
+    p.codeBack, p.codeBox = Box("Code", 160, CODE_MAX_CHARS, "The invite code: the whole chat message has to be this (upper or lower case). Type a new one and press Enter.")
+    p.codeBack:SetAnchor(LEFT, codeLabel, RIGHT, 0, 0)
+    p.codeBox:SetHandler("OnEscape", function(control)
+        control:SetText(I:Code())
+        control:LoseFocus()
+    end)
+    p.codeBox:SetHandler("OnFocusLost", function(control) I:SetCode(control:GetText()) end)
+
+    local fillLabel = Row("FillLabel", "Fill to", codeLabel, 20)
+    p.fill = T.DropDown("$(parent)Fill", root)
+    p.fill:SetAnchor(LEFT, fillLabel, RIGHT, 0, 0)
+
+    local listenLabel = Row("ListenLabel", "Listen in", fillLabel, 20)
+    p.listen = T.DropDown("$(parent)Listen", root)
+    p.listen:SetAnchor(LEFT, listenLabel, RIGHT, 0, 0)
+
+    local kickLabel = Row("KickLabel", "Offline members", listenLabel, 20)
+    p.kick = T.Button("$(parent)Kick", root, "", function() I:SetKick(not I:Kick()) end,
+        "Kick offline members: while Auto invite is on (or paused because the group is full) and you lead the group, anyone in the group offline for the minutes set here is removed from the group, so their spot opens for someone who types the code. A chat line says who and why. Starts turned off.")
+    p.kick:SetWidth(170)
+    p.kick:SetAnchor(LEFT, kickLabel, RIGHT, 0, 0)
+    local after = Label("KickAfter", "after")
+    after:SetAnchor(LEFT, p.kick, RIGHT, 10, 0)
+    p.minutesBack, p.minutesBox = Box("Minutes", 50, 2, "Minutes someone has to be offline before they're removed (1 to 60). Counted from when it first sees them offline. Press Enter to save.")
+    p.minutesBack:SetAnchor(LEFT, after, RIGHT, 8, 0)
+    p.minutesBox:SetTextType(TEXT_TYPE_NUMERIC_UNSIGNED_INT)
+    p.minutesBox:SetHandler("OnFocusLost", function(control) I:SetMinutes(control:GetText()) end)
+    local minutes = Label("KickMinutes", "minutes")
+    minutes:SetAnchor(LEFT, p.minutesBack, RIGHT, 8, 0)
+
+    local adLabel = Row("AdLabel", "Code ad", kickLabel, 20)
+    p.adBack, p.adBox = Box("AdText", LEFT_W - ROW_LABEL, AD_MAX_CHARS, "The line Copy code ad puts in the chat box. {code} becomes your code, so changing the code never breaks it. Press Enter to save; Esc puts it back.")
+    p.adBack:SetAnchor(LEFT, adLabel, RIGHT, 0, 0)
+    p.adCount = Label("AdCount", "", T.FONT_SMALL, T.MUTED)
+    p.adCount:SetAnchor(TOPLEFT, p.adBack, BOTTOMLEFT, 0, 8)
+    p.adDefault = T.Button("$(parent)AdDefault", root, "Default", function()
+        I:SetAd(nil)
+        p.adBox:SetText(I:Ad())
+    end, "Puts back the first line: " .. AD_DEFAULT)
+    p.adDefault:SetWidth(110)
+    p.adDefault:SetAnchor(TOPRIGHT, p.adBack, BOTTOMRIGHT, 0, 4)
+    local function Count(text)
+        p.adCount:SetText(string.format("{code} is your code. %d of %d letters", #I:AdText(text), AD_MAX_CHARS))
+    end
+    p.adBox:SetHandler("OnTextChanged", function(control) Count(control:GetText()) end)
+    p.adBox:SetHandler("OnEscape", function(control)
+        control:SetText(I:Ad())
+        control:LoseFocus()
+    end)
+    p.adBox:SetHandler("OnFocusLost", function(control) I:SetAd(control:GetText()) end)
+
+    p.how = Label("How", "", T.FONT_SMALL, T.MUTED)
+    if opts.wide then
+        p.how:SetAnchor(TOPLEFT, root, TOPLEFT, LEFT_W + 40, 4)
+        p.how:SetAnchor(TOPRIGHT, root, TOPRIGHT, 0, 4)
+    else
+        p.how:SetAnchor(TOPLEFT, adLabel, BOTTOMLEFT, 0, 62)
+        p.how:SetWidth(LEFT_W)
+    end
+
+    if opts.buttons then
+        p.turn = T.Button("$(parent)Turn", root, "Turn on", function() I:Toggle() end, "Turns Auto invite on (as Fill to says) or off.", "main")
+        p.turn:SetAnchor(BOTTOMLEFT, root, BOTTOMLEFT, 0, 0)
+        p.ad = T.Button("$(parent)Ad", root, "Copy code ad", function() I:CopyAd() end,
+            "Puts your Code ad in the chat box, with your code filled in. You can change it there, then press Enter.")
+        p.ad:SetWidth(150)
+        p.ad:SetAnchor(LEFT, p.turn, RIGHT, 10, 0)
+    end
+
+    function p:Update()
+        local state = I:StateText()
+        local color = (state == "ON" and "5EE6A0") or (state == "OFF" and "FFA45C") or "FFC857"
+        self.state:SetText(string.format("|c%s%s|r", color, state))
+        self.status:SetText(run.on and I:Status() or ("Off. Turn on: " .. I:Status()))
+        self.onOff:SetText(run.on and "Turn off" or "Turn on")
+        if self.turn then self.turn:SetText(run.on and "Turn off" or "Turn on") end
+        if not self.codeBox:HasFocus() then self.codeBox:SetText(I:Code()) end
+        local choices = {}
+        local ev = I:Event()
+        if ev then
+            choices[#choices + 1] = { id = "event", label = string.format("The event's group (%d), then off", ev.size or MAX_GROUP),
+                tip = "Fills " .. tostring(ev.title) .. "'s group, then turns off." }
+        end
+        choices[#choices + 1] = { id = "dynamic", label = "Dynamic group: keep it full" }
+        choices[#choices + 1] = { id = "ia", label = "IA (2), then off" }
+        choices[#choices + 1] = { id = "group", label = "Group (4), then off" }
+        choices[#choices + 1] = { id = "trial", label = "Trial (12), then off" }
+        T.SetDrop(self.fill, { value = I:Fill(), choices = choices, allId = false, min = 280,
+            tip = "How far Auto invite goes when you turn it on. Picked while it's on, it switches right away.",
+            onPick = function(id) I:SetFill(id) end })
+        local guilds = {}
+        for i = 1, GetNumGuilds() do
+            local id = GetGuildId(i)
+            guilds[#guilds + 1] = { id = id, label = GetGuildName(id) }
+        end
+        T.SortChoices(guilds)
+        local listen = { { id = ALL, label = "All" }, { id = PUBLIC, label = "Public chat (say, yell, zone)" } }
+        for _, c in ipairs(guilds) do listen[#listen + 1] = c end
+        T.SetDrop(self.listen, { value = I:Listen(), choices = listen, allId = ALL, multi = true, min = 240,
+            tip = "The chats where typing the code gets an invite: your guilds (their officer chat too) and public chat (say, yell and every zone channel). Whispers always count.",
+            onPick = function(value) I:SetListen(value) end })
+        self.kick:SetText(I:Kick() and "Kick offline: |c5EE6A0ON|r" or "Kick offline: |cFFA45COFF|r")
+        if not self.minutesBox:HasFocus() then self.minutesBox:SetText(tostring(I:Minutes())) end
+        if not self.adBox:HasFocus() then self.adBox:SetText(I:Ad()) end
+        self.adCount:SetText(string.format("{code} is your code. %d of %d letters", #I:AdText(self.adBox:GetText()), AD_MAX_CHARS))
+        self.how:SetText("|cECEAF8How it works|r\n"
+            .. "Anyone who types the code in a chat you listen in, or whispers it to you, gets a group invite while you lead the group or are solo. One answer per person a minute.\n\n"
+            .. "|cECEAF8Dynamic group|r: invites until the group is full, pauses (FULL) and starts again by itself when a spot opens, until you turn it off.\n"
+            .. (ev and "|cECEAF8The event's group|r: fills the pasted event's group (its size and CP), then turns off.\n" or "")
+            .. "|cECEAF8IA / Group / Trial|r: fills the group to 2 / 4 / 12, then turns off.\n\n"
+            .. "It always turns off when you leave the group or it breaks up, and at every login. Kick offline only works while it's on or paused.")
+    end
+
+    self.panels[#self.panels + 1] = p
+    p:Update()
+    return p
+end

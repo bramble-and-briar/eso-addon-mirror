@@ -1,0 +1,10 @@
+## Title: TCL - Tiny Companion Locker
+## Author: alinayan
+## Version: 1.0.1
+## AddOnVersion: 10001
+## APIVersion: 101051
+## DependsOn: LibCustomMenu>=730
+## OptionalDependsOn: LockedGear
+## SavedVariables: TCLSavedVariables
+TCL.lua
+LockedGearBridge.lua

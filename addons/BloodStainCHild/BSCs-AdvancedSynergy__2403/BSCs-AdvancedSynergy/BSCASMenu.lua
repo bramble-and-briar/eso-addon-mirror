@@ -1,7 +1,6 @@
 local BSCAS = BSCASynergy or {}
 BSCASynergy = BSCAS
 
-
 local WM = GetWindowManager()
 local LAM2 = LibAddonMenu2
 local tabButtons = {}
@@ -11,8 +10,6 @@ local controlPanel
 local controlPanelWidth
 local ActivePanelID = 1
 
-local apiVersion = GetAPIVersion()
-
 local tabNames = {
     GetString(SI_SYNERGY_MENU_TITLE_BLOCK),--"Blocking",
     GetString(SI_SYNERGY_MENU_TITLE_ALKOSH),--"Alkosh",
@@ -20,10 +17,8 @@ local tabNames = {
     GetString(SI_SYNERGY_MENU_TITLE_TRACKING),--"Tracking",
     GetString(SI_SYNERGY_MENU_TITLE_GTRACKING),--"Group Tracking",
     GetString(SI_SYNERGY_MENU_TITLE_TTRACKING),--"Target Tracking",
+	GetString(SI_SYNERGY_MENU_TITLE_PRIORITY),	-- "Priority" 
 }
-if apiVersion >= 101048 then
-    table.insert(tabNames, GetString(SI_SYNERGY_MENU_TITLE_PRIORITY)) -- "Priority" 
-end
 
 local headernames = {
 	GetString(SI_SYNERGY_NAME_BASE),
@@ -227,6 +222,17 @@ local function TabButtonOnClick(tabID)
 	ShowUIForCurrentTab()
 end
 
+local function GetTabTextWidth(text)
+    BSCAS._tabMeasureLabel = BSCAS._tabMeasureLabel or WM:CreateControl(nil, GuiRoot, CT_LABEL)
+    local label = BSCAS._tabMeasureLabel
+
+    label:SetFont("ZoFontWinH4")
+    label:SetText(text or "")
+    label:SetHidden(true)
+
+    return label:GetTextWidth() or 0
+end
+
 local function CreateTabs(parent)
     tabButtonsPanel = parent
     tabButtons = {}
@@ -240,9 +246,13 @@ local function CreateTabs(parent)
     -- 1) Button-Defs mit Breite vorbereiten (2-Pass-Layout)
     local defs = {}
     for i, name in ipairs(tabNames) do
-        local w = math.max(100, #name * 8) -- deine Breitenheuristik
-        defs[#defs+1] = { index=i, name=name, width=w }
-    end
+		local textWidth = GetTabTextWidth(name)
+
+		-- Extra Padding ist wichtig, weil ESO/LAM-Buttons Text + Shadow sonst leicht clippen.
+		local w = math.max(110, math.ceil(textWidth) + 36)
+
+		defs[#defs+1] = { index = i, name = name, width = w }
+	end
 
     -- 2) In Zeilen umbrechen
     local available = controlPanelWidth - StartOffset * 2
@@ -273,8 +283,15 @@ local function CreateTabs(parent)
                 func = function() TabButtonOnClick(d.index) end
             })
             btn:SetHeight(maxRowHeight)
-            btn:SetWidth(d.width)
-            btn.button:SetWidth(d.width)
+			btn:SetWidth(d.width)
+
+			btn.button:ClearAnchors()
+			btn.button:SetAnchor(TOPLEFT, btn, TOPLEFT, 2, 0)
+			btn.button:SetAnchor(BOTTOMRIGHT, btn, BOTTOMRIGHT, -2, 0)
+
+			if btn.label then
+				btn.label:SetMaxLineCount(1)
+			end
 
             btn:SetAnchor(TOPLEFT, tabButtonsPanel, TOPLEFT, xOffset, yOffset)
             tabButtons[d.index] = btn

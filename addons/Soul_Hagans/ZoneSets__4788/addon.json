@@ -26,11 +26,12 @@
     "ZoneSets"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4788/",
-  "fingerprint": "08312a1672fa924ae7faa53941783ac5f8a10329cbfad09e56398ca0528dbc71",
+  "fingerprint": "122328d56e39ef89190e642a9b13b7bc13749e15861cb73c5858306ebcbb3470",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw17084.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw17085.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw17086.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19347.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19348.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19350.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19349.png",
     "https://cdn-eso.mmoui.com/preview/pvw17087.jpg"
   ],
   "platform": "pc",
@@ -39,11 +40,11 @@
   "source_id": "4788",
   "source_url": "https://www.esoui.com/downloads/info4788-ZoneSets.html",
   "stats": {
-    "downloads": 211,
+    "downloads": 296,
     "favorites": 0,
-    "monthly_downloads": 50
+    "monthly_downloads": 61
   },
   "title": "ZoneSets",
-  "updated_at": 1794486872000,
-  "version": "1.4.0"
+  "updated_at": 1797176263000,
+  "version": "1.5.0"
 }

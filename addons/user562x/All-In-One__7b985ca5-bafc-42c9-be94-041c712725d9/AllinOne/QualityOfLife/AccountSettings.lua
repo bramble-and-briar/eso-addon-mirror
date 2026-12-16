@@ -481,7 +481,7 @@ local function OnOptionsHidden()
         if changed > 0 then
             Data().sync.saved = GetTimeStamp()
             Data().sync.from = CharacterName()
-            Say(string.format(changed == 1 and "Saved %d change for your other characters." or "Saved %d changes for your other characters.", changed))
+            Say(string.format(changed == 1 and "Copied %d change to your other characters." or "Copied %d changes to your other characters.", changed))
         end
     end, SAVE_DELAY_MS)
 end
@@ -725,7 +725,7 @@ local function ResultsTip(action)
         Colored(GOOD, "Green") .. ": changed",
         Colored(BAD, "Red") .. ": couldn't change",
         Colored(GREY, "Grey") .. ": already the same",
-    }) .. "\n\nScroll the list with the right stick."
+    }) .. "\n\nScroll the list with " .. ME:Stick(true) .. "."
 end
 
 local function MenuChoices()
@@ -782,16 +782,17 @@ function AS:SubmenuOption()
         type    = "submenu",
         name    = "Account Settings",
         tooltip = "Keeps your game Options the same on all your characters, and backs them up.\n\n"
-            .. "The game saves some Options separately on each character, so a new character starts with the defaults.",
+            .. "The game saves some Options per character, so a new character starts with the defaults.",
         options = {
             {
                 type    = "toggle",
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = defaults.asEnabled,
-                tooltip = "Copies your Options to this character every time you log in.\n\n"
-                    .. "The first time you turn it on, this character's Options are saved as the ones that get copied.\n\n"
-                    .. "To leave one character out, turn on " .. ME:TipName("Character Settings") .. " on that character and set this to No.",
+                tooltip = "Copies your saved Options to this character every time you log in.\n\n"
+                    .. "The first time you turn it on, this character's Options are the ones saved.\n\n"
+                    .. "To leave one character out, turn on " .. ME:TipName("Character Settings") .. " on it and set this to No.\n\n"
+                    .. ME:DefaultTip("No"),
                 getFunc = function() return SV().asEnabled end,
                 setFunc = function(val)
                     SV().asEnabled = val
@@ -803,14 +804,13 @@ function AS:SubmenuOption()
                 name     = "Options Menus",
                 choices  = MenuChoices(),
                 default  = MenusDefault(),
-                tooltip  = "The Options menus that get copied.\n\n"
-                    .. "Not copied:\n" .. ME:Bullets({
-                        "Video and Audio, except UI scale and subtitles",
+                details  = "Which Options menus get copied.\n\n"
+                    .. "Never copied, since the game already keeps them the same on all your characters:\n" .. ME:Bullets({
+                        "Video and Audio, except UI scale (how big the game's menus are) and subtitles",
                         "Accessibility",
                         "Controller settings, like camera sensitivity, vibration and dead zones",
-                        "Text Language",
-                    }) .. "\n\nAll but Text Language are already the same on all your characters.\n\n"
-                    .. ME:TipGood("Default is all of them."),
+                    }) .. "\n\nText Language is never copied either.\n\n"
+                    .. ME:DefaultTip("All of them"),
                 disabled = IsOff,
                 getFunc  = MenusGet,
                 setFunc  = MenusSet,
@@ -820,8 +820,8 @@ function AS:SubmenuOption()
                 name     = "Auto Save Changes",
                 preset   = "YES_NO",
                 default  = defaults.asAutoSave,
-                tooltip  = "When you change a copied Option on any character, your other characters get the change too.\n\n"
-                    .. "If this is No, press " .. ME:TipName("Use This Character") .. " after you change something.\n\n"
+                tooltip  = "When you change a copied Option on any character, your other characters get it too.\n\n"
+                    .. "If this is No, use " .. ME:TipName("Save This Character") .. " after you change something.\n\n"
                     .. ME:DefaultTip("Yes"),
                 disabled = IsOff,
                 getFunc  = function() return SV().asAutoSave end,
@@ -829,14 +829,14 @@ function AS:SubmenuOption()
             },
             {
                 type       = "button",
-                name       = "Use This Character",
+                name       = "Save This Character",
                 buttonText = "Save",
                 confirm    = function()
                     if not AS:HasShared() then return "Save this character's Options as the ones that get copied?" end
                     return "Save this character's Options as the ones that get copied? What was saved before will be replaced."
                 end,
                 tooltip    = function()
-                    return "Saves this character's Options as the ones that get copied to your other characters.\n\n"
+                    return "Saves this character's Options as the ones copied to your other characters.\n\n"
                         .. SavedInfo(Data().sync, "Nothing saved yet.") .. "\n\n"
                         .. ME:TipWarn("This replaces what was saved before.")
                 end,
@@ -848,7 +848,7 @@ function AS:SubmenuOption()
                 name       = "Sync Now",
                 buttonText = "Sync",
                 tooltip    = function()
-                    return ResultsTip("Copies the saved Options to this character now") .. "\n\n"
+                    return ResultsTip("Copies your saved Options to this character right now") .. "\n\n"
                         .. SavedInfo(Data().sync, "Nothing saved yet.")
                 end,
                 disabled   = function() return IsOff() or NoShared() end,
@@ -864,13 +864,13 @@ function AS:SubmenuOption()
                     return "Back up your Options now? Your old backup will be replaced."
                 end,
                 tooltip    = function()
-                    return "Saves all your Options, including Video, Audio and Accessibility.\n\n"
-                        .. "Use " .. ME:TipName("Restore") .. " to get them back after you reset your Options to default.\n\n"
+                    return "Saves a copy of all your Options, Video, Audio and Accessibility included.\n\n"
+                        .. "Use " .. ME:TipName("Restore") .. " to get them back, like after you reset your Options to default.\n\n"
                         .. "Not backed up:\n" .. ME:Bullets({
-                            "Your wheels: the game doesn't let add-ons fill them",
+                            "Your emote and quickslot wheels, since add-ons can't fill them",
                             "Text Language and the Account page",
                             "A few Options add-ons can't read, like brightness",
-                            "Add-on settings: each add-on saves its own",
+                            "Add-on settings, since each add-on saves its own",
                         }) .. "\n\n"
                         .. SavedInfo(Data().backup, "No backup yet.") .. "\n\n"
                         .. ME:TipWarn("Backing up again replaces your old backup.")

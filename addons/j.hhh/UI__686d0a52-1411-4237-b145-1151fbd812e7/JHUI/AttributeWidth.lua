@@ -30,7 +30,7 @@ local function Reflow(control, width)
 end
 
 function M.Apply()
-    if busy or not (BUI and BUI.Vars) then return end
+    if busy or not (BUI and BUI.Vars) or BUI.Vars.MyUI_AlternativeActive then return end
     busy = true
     local width = FIXED_GAMEPAD_WIDTH
     for _, name in ipairs(names) do

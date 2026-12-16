@@ -29,6 +29,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Quest Tracker Improved](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Quest-Tracker-Improved__4864) | atharti | PC / Mac | 2.6 |
 | [Quest Tracker Toggle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SkullElf/Quest-Tracker-Toggle__4040) | SkullElf | PC / Mac | 1.4 |
 | [QuestArrow](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alabuzya/QuestArrow__4833) | alabuzya | PC / Mac | 0.2.2 |
+| [QuestBoard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zostrich/QuestBoard__5224) | Zostrich | PC / Mac | 1.0.2 |
 | [Questbound - Tracker, Nav & Auto Skip](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brianmit/Questbound---Tracker-Nav-Auto-Skip__4893) | brianmit | PC / Mac | 1.1.0 |
 | [QuestSkipper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/helixanon/QuestSkipper__3062) | helixanon | PC / Mac | 1.4.0 |
 | [Queue Sounds](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Queue-Sounds__311a560b-a6b2-4545-ba13-2c6142e34001) | Vixen_Hunny | Console | — |

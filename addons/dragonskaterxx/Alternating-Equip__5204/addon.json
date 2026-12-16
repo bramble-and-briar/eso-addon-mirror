@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/dragonskaterxx/Alternating-Equip__5204",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "dragonskaterxx",
+  "canonical_id": "esoui:5204",
+  "category_id": "20",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5204",
+  "deleted": false,
+  "directories": [
+    "AlternatingEquip"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5204/",
+  "fingerprint": "3664db5658030cd82c7aa9a7eff5307096e6498851445adea59ea967871b2fb9",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5204",
+  "source_url": "https://www.esoui.com/downloads/info5204-AlternatingEquip.html",
+  "stats": {
+    "downloads": 24,
+    "favorites": 0,
+    "monthly_downloads": 18
+  },
+  "title": "Alternating Equip",
+  "updated_at": 1797400094000,
+  "version": "1.3"
+}

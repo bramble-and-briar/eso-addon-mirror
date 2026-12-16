@@ -1,0 +1,203 @@
+<GuiXml>
+    <Controls>
+        <!-- One effect in the left-hand list -->
+        <Control name="ArdysAlchemicalAssistant_EffectRow" virtual="true" mouseEnabled="true">
+            <Dimensions x="232" y="21" />
+            <Controls>
+                <Backdrop name="$(parent)BG">
+                    <AnchorFill />
+                    <Edge edgeSize="1" />
+                </Backdrop>
+                <Texture name="$(parent)Stripe" hidden="true">
+                    <Dimensions x="5" />
+                    <Anchor point="TOPLEFT" />
+                    <Anchor point="BOTTOMLEFT" />
+                </Texture>
+                <Label name="$(parent)Name" font="ZoFontGameSmall" verticalAlignment="CENTER" wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" offsetX="11" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-30" />
+                </Label>
+                <Label name="$(parent)Count" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+                    <Dimensions x="26" />
+                    <Anchor point="TOPRIGHT" offsetX="-5" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-5" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!-- One of the four effect "chips" on a reagent -->
+        <Control name="ArdysAlchemicalAssistant_Chip" virtual="true">
+            <Dimensions x="176" y="22" />
+            <Controls>
+                <Backdrop name="$(parent)BG">
+                    <AnchorFill />
+                    <Edge edgeSize="1" />
+                </Backdrop>
+                <Label name="$(parent)Text" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" offsetX="3" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-3" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!-- One reagent in the right-hand list -->
+        <Control name="ArdysAlchemicalAssistant_ReagentRow" virtual="true" mouseEnabled="true">
+            <Dimensions x="420" y="80" />
+            <Controls>
+                <Backdrop name="$(parent)BG">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                </Backdrop>
+                <Texture name="$(parent)Icon">
+                    <Dimensions x="40" y="40" />
+                    <Anchor point="TOPLEFT" offsetX="7" offsetY="8" />
+                </Texture>
+                <Label name="$(parent)Badge" font="ZoFontGameSmall" horizontalAlignment="CENTER" hidden="true">
+                    <Dimensions x="50" />
+                    <Anchor point="TOP" relativeTo="$(parent)Icon" relativePoint="BOTTOM" offsetY="4" />
+                </Label>
+                <Label name="$(parent)Name" font="ZoFontGameBold">
+                    <Anchor point="TOPLEFT" offsetX="56" offsetY="5" />
+                </Label>
+                <Label name="$(parent)Count" font="ZoFontGameSmall">
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Name" relativePoint="BOTTOMRIGHT" offsetX="12" offsetY="-1" />
+                </Label>
+                <Control name="$(parent)Chip1" inherits="ArdysAlchemicalAssistant_Chip">
+                    <Anchor point="TOPLEFT" offsetX="56" offsetY="30" />
+                </Control>
+                <Control name="$(parent)Chip2" inherits="ArdysAlchemicalAssistant_Chip">
+                    <Anchor point="TOPLEFT" offsetX="236" offsetY="30" />
+                </Control>
+                <Control name="$(parent)Chip3" inherits="ArdysAlchemicalAssistant_Chip">
+                    <Anchor point="TOPLEFT" offsetX="56" offsetY="54" />
+                </Control>
+                <Control name="$(parent)Chip4" inherits="ArdysAlchemicalAssistant_Chip">
+                    <Anchor point="TOPLEFT" offsetX="236" offsetY="54" />
+                </Control>
+            </Controls>
+        </Control>
+
+        <!-- One solvent in the middle column -->
+        <Control name="ArdysAlchemicalAssistant_SolventRow" virtual="true" mouseEnabled="true">
+            <Dimensions x="200" y="35" />
+            <Controls>
+                <Backdrop name="$(parent)BG">
+                    <AnchorFill />
+                    <Edge edgeSize="1" />
+                </Backdrop>
+                <Texture name="$(parent)Icon">
+                    <Dimensions x="28" y="28" />
+                    <Anchor point="LEFT" offsetX="4" />
+                </Texture>
+                <Label name="$(parent)Name" font="ZoFontGameSmall" wrapMode="ELLIPSIS">
+                    <Dimensions x="156" />
+                    <Anchor point="TOPLEFT" offsetX="38" offsetY="0" />
+                </Label>
+                <Label name="$(parent)Detail" font="ZoFontGameSmall" wrapMode="ELLIPSIS">
+                    <Dimensions x="156" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Name" relativePoint="BOTTOMLEFT" offsetY="-3" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!-- Main window -->
+        <TopLevelControl name="ArdysAlchemicalAssistantWindow" hidden="true" movable="true" mouseEnabled="true" clampedToScreen="true">
+            <Dimensions x="930" y="874" />
+            <Anchor point="LEFT" relativeTo="GuiRoot" relativePoint="LEFT" offsetX="40" />
+            <OnMoveStop>ArdysAlchemicalAssistant:SavePosition()</OnMoveStop>
+            <Controls>
+                <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop">
+                    <AnchorFill />
+                </Backdrop>
+
+                <Label name="$(parent)Title" font="ZoFontWinH3" text="Ardy's Alchemical Assistant">
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="12" />
+                </Label>
+                <Label name="$(parent)Version" font="ZoFontGame">
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMRIGHT" offsetX="8" offsetY="-3" />
+                </Label>
+                <Label name="$(parent)Hint" font="ZoFontGameSmall" wrapMode="ELLIPSIS">
+                    <Dimensions x="898" />
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="46" />
+                </Label>
+
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="14" />
+                </Button>
+                <Button name="$(parent)Clear" inherits="ZO_DefaultButton">
+                    <Dimensions x="110" y="28" />
+                    <Anchor point="TOPRIGHT" offsetX="-44" offsetY="8" />
+                </Button>
+                <Button name="$(parent)Mode" inherits="ZO_DefaultButton">
+                    <Dimensions x="130" y="28" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)Clear" relativePoint="TOPLEFT" offsetX="-6" />
+                </Button>
+                <Button name="$(parent)Owned" inherits="ZO_DefaultButton">
+                    <Dimensions x="130" y="28" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)Mode" relativePoint="TOPLEFT" offsetX="-6" />
+                </Button>
+
+                <Control name="$(parent)Effects">
+                    <Dimensions x="232" y="736" />
+                    <Anchor point="TOPLEFT" offsetX="14" offsetY="76" />
+                    <Controls>
+                        <Label name="$(parent)Header" font="ZoFontGameBold">
+                            <Anchor point="TOPLEFT" offsetX="2" />
+                        </Label>
+                    </Controls>
+                </Control>
+
+                <Control name="$(parent)Solvents">
+                    <Dimensions x="200" y="716" />
+                    <Anchor point="TOPLEFT" offsetX="258" offsetY="76" />
+                    <Controls>
+                        <Label name="$(parent)PotionHeader" font="ZoFontGameBold" text="Potion Solvents">
+                            <Anchor point="TOPLEFT" offsetX="2" />
+                        </Label>
+                        <Label name="$(parent)PoisonHeader" font="ZoFontGameBold" text="Poison Solvents">
+                            <Anchor point="TOPLEFT" offsetX="2" offsetY="363" />
+                        </Label>
+                    </Controls>
+                </Control>
+
+                <!-- Craft multiple -->
+                <Control name="$(parent)Craft">
+                    <Dimensions x="444" y="30" />
+                    <Anchor point="BOTTOMLEFT" offsetX="14" offsetY="-14" />
+                    <Controls>
+                        <Label name="$(parent)QuantityLabel" font="ZoFontGameBold" text="Quantity">
+                            <Anchor point="LEFT" offsetX="2" />
+                        </Label>
+                        <Backdrop name="$(parent)Box" inherits="ZO_SingleLineEditBackdrop_Keyboard">
+                            <Dimensions x="52" y="26" />
+                            <Anchor point="LEFT" relativeTo="$(parent)QuantityLabel" relativePoint="RIGHT" offsetX="8" />
+                            <Controls>
+                                <EditBox name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="3" textType="NUMERIC_UNSIGNED_INT" />
+                            </Controls>
+                        </Backdrop>
+                        <Button name="$(parent)MaxButton" inherits="ZO_DefaultButton">
+                            <Dimensions x="64" y="28" />
+                            <Anchor point="LEFT" relativeTo="$(parent)Box" relativePoint="RIGHT" offsetX="6" />
+                        </Button>
+                        <Label name="$(parent)Max" font="ZoFontGameSmall" wrapMode="ELLIPSIS">
+                            <Dimensions x="118" />
+                            <Anchor point="LEFT" relativeTo="$(parent)MaxButton" relativePoint="RIGHT" offsetX="6" />
+                        </Label>
+                        <Button name="$(parent)Create" inherits="ZO_DefaultButton">
+                            <Dimensions x="110" y="28" />
+                            <Anchor point="RIGHT" />
+                        </Button>
+                    </Controls>
+                </Control>
+
+                <Label name="$(parent)ReagentsHeader" font="ZoFontGameBold" text="Reagents">
+                    <Anchor point="TOPLEFT" offsetX="472" offsetY="76" />
+                </Label>
+                <Control name="$(parent)Reagents" inherits="ZO_ScrollContainer">
+                    <Anchor point="TOPLEFT" offsetX="470" offsetY="98" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-12" offsetY="-14" />
+                </Control>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

@@ -1,6 +1,6 @@
 ## Title: Tactical Display
 ## Author: moo
-## Version: 0.5.1
+## Version: 0.6.0
 ## APIVersion: 101051
 ## DependsOn: LibAddonMenu-2.0>=43
 ## OptionalDependsOn: LibScrollList>=2
@@ -8,8 +8,17 @@
 
 TacticalDisplayUtilities.lua
 TacticalDisplayBase.lua
+TacticalDisplayData_Buffs.lua
+TacticalDisplayData_Damages.lua
+TacticalDisplayData_Mitigation.lua
+TacticalDisplayData_Procs.lua
+TacticalDisplayData_Shield.lua
+TacticalDisplayData_Signature.lua
 TacticalDisplayData.lua
+TacticalDisplayInspector.xml
 TacticalDisplayInspector.lua
+TacticalDisplayNotice.lua
 TacticalDisplayPanel.lua
+TacticalDisplayRefresh.lua
 TacticalDisplaySettings.lua
 TacticalDisplay.lua

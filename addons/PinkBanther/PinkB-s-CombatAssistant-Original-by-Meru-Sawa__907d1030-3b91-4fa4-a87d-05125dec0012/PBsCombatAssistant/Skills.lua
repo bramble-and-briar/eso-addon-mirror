@@ -21,6 +21,17 @@
 -- ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 for the ultimate; HOTBAR_CATEGORY_PRIMARY / _BACKUP are the front and back bar.
 -- Not measured on a console: whether the back bar's cooldown is answered while the front bar is up, and whether the
 -- effect timer of a skill whose effect sits on an enemy (a DoT) is the one the slot answers.
+--
+-- THE PICKS FOLLOW THE SKILL SETUP: the tiles follow slots, but which slots are picked is remembered per setup of
+-- the two bars (per character, A.csv.setups). A setup is known by what sits in its twelve slots (GetSlotBoundId,
+-- joined: "id,id,...,id"). When the bars change (the Armory, PB's Equipment Changer, or by hand), the check waits
+-- until they have been still for SETTLE_MS (the Equipment Changer slots one skill at a time), then:
+--   a setup seen before   its picks are put back
+--   a new setup           it starts with the picks as they are now
+-- and a pick changed in the panel is saved for the setup on the bars. A morph or a rank changes a slot's ability
+-- id, so the setup counts as new (it starts from the picks as they were). At most MAX_SETUPS are kept; the one
+-- unused longest goes first. Empty bars (a loading screen) are not a setup. Unmeasured on a console: whether the
+-- slots read right while the Armory swaps, and whether SETTLE_MS is long enough.
 
 local A = PBS_COMBAT_ASSISTANT
 local em = EVENT_MANAGER
@@ -35,6 +46,10 @@ local PREVIEW_UNIT_MAX = 1.5
 local PREVIEW_MAX_W = 800 -- the free area at the right of the settings panel
 local DEMO_S = 14
 local ICON_COOLING = 0.55 -- the brightness of a cooling skill's icon
+local SETUP_NAME = A.name .. "Setup"
+local SETTLE_MS = 1500
+local MAX_SETUPS = 30
+A.MAX_SETUPS = MAX_SETUPS
 
 local floor, min, sin = math.floor, math.min, math.sin
 
@@ -53,6 +68,9 @@ local skills = {
 	-- counted for /pbca status
 	frames = 0,
 	pops = 0,
+	setupWaiting = false, -- the bars changed: the setup is checked once they are still
+	setupsLoaded = 0, -- picks put back for a setup seen before
+	setupsNew = 0, -- setups seen for the first time
 }
 A.skills = skills
 
@@ -103,6 +121,7 @@ local function Hotbar(slot)
 	end
 	return HOTBAR_CATEGORY_PRIMARY or 0
 end
+A.SkillSlotIndex, A.SkillHotbar = SlotIndex, Hotbar -- Fury.lua looks for Molten Whip on the bars
 
 -- Seconds of cooldown left on the slot (the global cooldown left out), nil = none.
 local function CooldownLeft(index, bar)
@@ -184,7 +203,7 @@ end
 local function Picked()
 	local n = 0
 	for _, slot in ipairs(A.SKILL_SLOTS) do
-		if A.sv[slot.key] and n < MAX_TILES then
+		if A:Get(slot.key) and n < MAX_TILES then
 			n = n + 1
 			skills.order[n] = slot
 		end
@@ -399,6 +418,143 @@ function A:SkillsTest()
 	return true
 end
 
+-- ---------------------------------------------------------------------------------------
+-- The picks per skill setup
+-- ---------------------------------------------------------------------------------------
+
+-- What sits in the twelve slots, as one string; nil = both bars empty (not a setup).
+function A.SkillSetupKey()
+	if not GetSlotBoundId then
+		return nil
+	end
+	local parts, any = {}, false
+	for i, slot in ipairs(A.SKILL_SLOTS) do
+		local index, bar = SlotIndex(slot), Hotbar(slot)
+		local id = GetSlotBoundId(index, bar)
+		if type(id) ~= "number" then
+			id = 0
+		end
+		if id ~= 0 then
+			any = true
+		end
+		parts[i] = tostring(id)
+	end
+	if not any then
+		return nil
+	end
+	return table.concat(parts, ",")
+end
+
+-- The picks as one string of twelve "0"/"1", in A.SKILL_SLOTS order, and back.
+function A:SkillPicksString()
+	local out = {}
+	for i, slot in ipairs(A.SKILL_SLOTS) do
+		out[i] = self:Get(slot.key) and "1" or "0"
+	end
+	return table.concat(out)
+end
+
+local function PutPicks(csv, picks)
+	for i, slot in ipairs(A.SKILL_SLOTS) do
+		csv[slot.key] = picks:sub(i, i) == "1"
+	end
+end
+
+-- Saves the picks for the setup on the bars (called when a pick changes in the panel).
+function A:SkillsSavePicks()
+	local csv = self.csv
+	if not csv or not csv.setup or not csv.setups then
+		return
+	end
+	local entry = csv.setups[csv.setup]
+	if entry then
+		entry.picks = self:SkillPicksString()
+	end
+end
+
+-- Drops the setups unused longest, down to MAX_SETUPS.
+local function Prune(setups)
+	local n = 0
+	for _ in pairs(setups) do
+		n = n + 1
+	end
+	while n > MAX_SETUPS do
+		local oldKey, oldUsed
+		for key, entry in pairs(setups) do
+			if oldUsed == nil or entry.used < oldUsed or (entry.used == oldUsed and key < oldKey) then
+				oldKey, oldUsed = key, entry.used
+			end
+		end
+		setups[oldKey] = nil
+		n = n - 1
+	end
+end
+
+-- The bars are still: the setup on them gets its picks back, or is remembered with the picks as they are.
+function A:SkillsCheckSetup()
+	local csv = self.csv
+	if not csv then
+		return false
+	end
+	local key = A.SkillSetupKey()
+	if not key then
+		return false
+	end
+	csv.setups = csv.setups or {}
+	csv.setupSeq = (csv.setupSeq or 0) + 1
+	local entry = csv.setups[key]
+	local changed = false
+	if entry then
+		entry.used = csv.setupSeq
+		if key ~= csv.setup then
+			if entry.picks ~= self:SkillPicksString() then
+				PutPicks(csv, entry.picks)
+				changed = true
+			end
+			skills.setupsLoaded = skills.setupsLoaded + 1
+		end
+	else
+		csv.setups[key] = { picks = self:SkillPicksString(), used = csv.setupSeq }
+		skills.setupsNew = skills.setupsNew + 1
+		Prune(csv.setups)
+	end
+	csv.setup = key
+	if changed then
+		self:SkillsUpdateState()
+		if self.panel and self.panel.UpdateControls and self.panel.selected then
+			self.panel:UpdateControls()
+		end
+	end
+	return changed
+end
+
+local function SetupSettled()
+	em:UnregisterForUpdate(SETUP_NAME)
+	skills.setupWaiting = false
+	local ok, err = pcall(A.SkillsCheckSetup, A)
+	if not ok then
+		A.errors = A.errors + 1
+		A.lastError = "skill setup: " .. tostring(err)
+	end
+end
+
+-- The bars changed: (re)starts the wait; the check runs once they have been still for SETTLE_MS.
+function A:SkillsBarsChanged()
+	skills.setupWaiting = true
+	em:RegisterForUpdate(SETUP_NAME, SETTLE_MS, SetupSettled)
+end
+
+-- For /pbca status.
+function A:SkillsSetupLine()
+	local csv = self.csv or {}
+	local n = 0
+	for _ in pairs(csv.setups or {}) do
+		n = n + 1
+	end
+	return string.format("skill setups: %d remembered (at most %d); picks put back %d, new setups %d; waiting for the bars %s",
+		n, MAX_SETUPS, skills.setupsLoaded, skills.setupsNew, skills.setupWaiting and "yes" or "no")
+end
+
 function A:InitSkills()
 	local window = _G[WINDOW_NAME]
 	if not window then
@@ -424,13 +580,23 @@ function A:InitSkills()
 	end)
 	HUD_SCENE:AddFragment(fragment)
 	HUD_UI_SCENE:AddFragment(fragment)
-	-- a skill slotted or taken off, the bars swapped: only a flag, the next update reads the icons
+	-- a skill slotted or taken off, the bars swapped: only a flag, the next update reads the icons; a slot's content
+	-- changed: the setup is checked once the bars are still (swapping bars changes no content)
 	local function dirty()
 		skills.iconsDirty = true
 	end
-	for i, event in ipairs({ EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, EVENT_ACTION_SLOT_UPDATED, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED }) do
-		if event then
-			em:RegisterForEvent(NS_BARS .. i, event, dirty)
+	local function content()
+		skills.iconsDirty = true
+		A:SkillsBarsChanged()
+	end
+	local handlers = {
+		{ EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, content },
+		{ EVENT_ACTION_SLOT_UPDATED, content },
+		{ EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, dirty },
+	}
+	for i, h in ipairs(handlers) do
+		if h[1] then
+			em:RegisterForEvent(NS_BARS .. i, h[1], h[2])
 		end
 	end
 	self:SkillsUpdateState()

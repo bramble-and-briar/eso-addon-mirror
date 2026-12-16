@@ -116,23 +116,58 @@ function UnchainedHelper.setupMenu()
         },
 
         {
+            type = "checkbox",
+            name = "Group death cause chat",
+            tooltip = "Core Unchained safety feature. In Blackrose Prison, immediately prints who died and the killing-blow source/mechanic to your local chat. Every group member running Unchained Helper receives their own local message. Enabled by default.",
+            getFunc = function() return UnchainedHelper.savedVars.showDeathCauseChat ~= false end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.showDeathCauseChat = value
+                if value then
+                    if UnchainedHelper.RegisterBRPDeathCauseChat then UnchainedHelper.RegisterBRPDeathCauseChat() end
+                else
+                    if UnchainedHelper.UnregisterBRPDeathCauseChat then UnchainedHelper.UnregisterBRPDeathCauseChat() end
+                end
+            end,
+            default = UnchainedHelper.defaults.showDeathCauseChat,
+        },
+
+        {
+            type = "checkbox",
+            name = "Leader death eject + reset",
+            tooltip = "Blackrose Prison only. OFF by default. If enabled on the crown/group leader, the first group death makes the crown broadcast an immediate exit request to all Unchained Helper users, then the crown resets BRP after everyone is outside. Followers never initiate the sequence. Requires LibGroupBroadcast on the participating clients.",
+            getFunc = function() return UnchainedHelper.savedVars.leaderDeathEjectReset == true end,
+            setFunc = function(value)
+                if value then
+                    local ready = UnchainedHelper.SetupBRPLeaderEjectBroadcast and UnchainedHelper.SetupBRPLeaderEjectBroadcast()
+                    if not ready then
+                        UnchainedHelper.savedVars.leaderDeathEjectReset = false
+                        d("Unchained Helper: Leader death eject/reset requires LibGroupBroadcast.")
+                        return
+                    end
+                end
+                UnchainedHelper.savedVars.leaderDeathEjectReset = value
+                if UnchainedHelper.IsInBlackrose and UnchainedHelper.IsInBlackrose() then
+                    if UnchainedHelper.RegisterBRPDeathCauseChat then UnchainedHelper.RegisterBRPDeathCauseChat() end
+                end
+            end,
+            default = UnchainedHelper.defaults.leaderDeathEjectReset,
+        },
+
+        {
             type = "header",
             name = "BRP split tracker",
         },
         {
-            type = "checkbox",
-            name = "Show BRP split tracker",
-            tooltip = "Optional Blackrose Prison-only run timer with 25 round splits, vitality and saved personal-best segment times. Off by default.",
-            getFunc = function() return UnchainedHelper.savedVars.showBRPSplitTracker == true end,
+            type = "dropdown",
+            name = "BRP split tracker mode",
+            tooltip = "Blackrose Prison only. Off disables the tracker. Lite keeps the current compact timer/PB view. Detailed shows all 25 round checkpoints with cumulative run time and learned +/- versus your historical average pace. Off by default.",
+            choices = { "Off", "Lite", "Detailed" },
+            choicesValues = { "off", "lite", "detailed" },
+            getFunc = function() return UnchainedHelper.GetBRPSplitMode and UnchainedHelper.GetBRPSplitMode() or "off" end,
             setFunc = function(value)
-                UnchainedHelper.savedVars.showBRPSplitTracker = value
-                if value then
-                    if UnchainedHelper.RegisterBRPSplitTracker then UnchainedHelper.RegisterBRPSplitTracker() end
-                else
-                    if UnchainedHelper.UnregisterBRPSplitTracker then UnchainedHelper.UnregisterBRPSplitTracker() end
-                end
+                if UnchainedHelper.SetBRPSplitMode then UnchainedHelper.SetBRPSplitMode(value) end
             end,
-            default = UnchainedHelper.defaults.showBRPSplitTracker,
+            default = UnchainedHelper.defaults.brpSplitMode,
         },
         {
             type = "slider",
@@ -172,6 +207,14 @@ function UnchainedHelper.setupMenu()
                 if UnchainedHelper.UpdateBRPSplitPosition then UnchainedHelper.UpdateBRPSplitPosition() end
             end,
             default = UnchainedHelper.defaults.brpSplitOffsetY,
+        },
+        {
+            type = "button",
+            name = "Reset learned split averages",
+            tooltip = "Clears the Detailed mode historical average pace for all 25 BRP checkpoints. Personal-best split times are not deleted.",
+            func = function()
+                if UnchainedHelper.ResetBRPAveragePaceData then UnchainedHelper.ResetBRPAveragePaceData() end
+            end,
         },
 
         {
@@ -426,7 +469,193 @@ function UnchainedHelper.setupMenu()
 
         {
             type = "header",
+            name = "Group Buff Outlines (test)",
+        },
+        {
+            type = "description",
+            text = "Flat green Olorime, gold Standard of Might and moving purple Spaulder of Ruin rings. Experimental: Standard requires a confirmed combat effect; Olorime requires a recognized proc after a supported self-centred cast. Ranged placement and reliable remote synchronization are not yet supported. English client names. Disabled by default.",
+        },
+        {
+            type = "checkbox",
+            name = "Enable group buff outlines",
+            tooltip = "Independent of boss markers and death reset.",
+            getFunc = function() return UnchainedHelper.savedVars.groupBuffOutlines == true end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.groupBuffOutlines = value
+                if UnchainedGroupBuffOutlines then UnchainedGroupBuffOutlines.Refresh() end
+            end,
+            default = UnchainedHelper.defaults.groupBuffOutlines,
+        },
+        {
+            type = "checkbox",
+            name = "Standard of Might outline",
+            tooltip = "Gold, adjustable visual radius, 15 seconds. Requires cast confirmation.",
+            getFunc = function() return UnchainedHelper.savedVars.groupBuffStandard == true end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.groupBuffStandard = value
+                if UnchainedGroupBuffOutlines then UnchainedGroupBuffOutlines.Refresh() end
+            end,
+            default = UnchainedHelper.defaults.groupBuffStandard,
+        },
+        {
+            type = "checkbox",
+            name = "Olorime outline (limited test)",
+            tooltip = "Green, 5 seconds. Requires wearer proc and supported self-centred cast; skips unknown ground positions.",
+            getFunc = function() return UnchainedHelper.savedVars.groupBuffOlorime == true end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.groupBuffOlorime = value
+                if UnchainedGroupBuffOutlines then UnchainedGroupBuffOutlines.Refresh() end
+            end,
+            default = UnchainedHelper.defaults.groupBuffOlorime,
+        },
+        {
+            type = "checkbox",
+            name = "Spaulder of Ruin outline",
+            tooltip = "Purple, 12 m radius. Follows the active wearer while Aura of Pride is enabled. Remote tracking depends on observed wearer effects.",
+            getFunc = function() return UnchainedHelper.savedVars.groupBuffSpaulder == true end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.groupBuffSpaulder = value
+                if UnchainedGroupBuffOutlines then UnchainedGroupBuffOutlines.Refresh() end
+            end,
+            default = UnchainedHelper.defaults.groupBuffSpaulder,
+        },
+        {
+            type = "slider",
+            name = "Standard visual radius (metres)",
+            tooltip = "Visual calibration only. Default 6.5 m based on console testing; actual skill radius is 8 m.",
+            min = 4, max = 10, step = 0.25,
+            getFunc = function() return UnchainedHelper.savedVars.groupBuffStandardRadius or 6.5 end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.groupBuffStandardRadius = value
+                if UnchainedGroupBuffOutlines then UnchainedGroupBuffOutlines.UpdateStandardVisual() end
+            end,
+            default = 6.5,
+        },
+        {
+            type = "checkbox",
+            name = "Standard terrain occlusion",
+            tooltip = "Off prevents terrain clipping and flicker; ring can be visible through terrain. On restores normal depth testing.",
+            getFunc = function() return UnchainedHelper.savedVars.groupBuffStandardDepth == true end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.groupBuffStandardDepth = value
+                if UnchainedGroupBuffOutlines then UnchainedGroupBuffOutlines.UpdateStandardVisual() end
+            end,
+            default = false,
+        },
+        {
+            type = "checkbox",
+            name = "Temporary buff diagnostics",
+            tooltip = "Optional 3-second capture after a cast, up to 14 unique event lines per window. Turn off after testing. Off by default.",
+            getFunc = function() return UnchainedHelper.savedVars.groupBuffDiagnostics == true end,
+            setFunc = function(value) UnchainedHelper.savedVars.groupBuffDiagnostics = value end,
+            default = false,
+        },
+        {
+            type = "slider",
+            name = "Olorime radius (metres, provisional)",
+            min = 2, max = 6, step = 0.5,
+            getFunc = function() return UnchainedHelper.savedVars.groupBuffOlorimeRadius end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.groupBuffOlorimeRadius = value
+                if UnchainedGroupBuffOutlines then UnchainedGroupBuffOutlines.Refresh() end
+            end,
+            default = UnchainedHelper.defaults.groupBuffOlorimeRadius,
+        },
+        {
+            type = "slider",
+            name = "Outline opacity (%)",
+            min = 20, max = 100, step = 5,
+            getFunc = function() return UnchainedHelper.savedVars.groupBuffOutlineOpacity end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.groupBuffOutlineOpacity = value
+                if UnchainedGroupBuffOutlines then UnchainedGroupBuffOutlines.Refresh() end
+            end,
+            default = UnchainedHelper.defaults.groupBuffOutlineOpacity,
+        },
+        {
+            type = "button",
+            name = "Preview group buff outlines",
+            tooltip = "Inside Blackrose only, out of combat. Displays sample rings at your feet; Spaulder preview lasts 10 seconds.",
+            func = function() if UnchainedGroupBuffOutlines then UnchainedGroupBuffOutlines.Preview() end end,
+        },
+
+        {
+            type = "header",
             name = "Markers",
+        },
+        {
+            type = "checkbox",
+            name = "Automatic native boss markers (test)",
+            tooltip = "Crown only. White skull, red crossed swords, purple Oblivion. Reticle must acquire boss; requests are rate limited. Disable independently of reset features.",
+            getFunc = function() return UnchainedHelper.savedVars.nativeBossMarkers == true end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.nativeBossMarkers = value
+                if UnchainedBossMarkers then
+                    UnchainedBossMarkers.Stop()
+                    if value and UnchainedHelper.savedVars.enabled and UnchainedHelper.IsInBlackrose() then UnchainedBossMarkers.Start(UnchainedHelper.savedVars) end
+                end
+            end,
+            default = UnchainedHelper.defaults.nativeBossMarkers,
+        },
+        {
+            type = "checkbox",
+            name = "Custom boss spawn icon",
+            tooltip = "Uses the crowned skull at existing boss spawn points. Off restores the original priority icon. Existing marker duration, size and height apply.",
+            getFunc = function() return UnchainedHelper.savedVars.bossSpawnMarkers == true end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.bossSpawnMarkers = value
+                UnchainedHelper.RedrawActiveMarkers()
+            end,
+            default = UnchainedHelper.defaults.bossSpawnMarkers,
+        },
+        {
+            type = "checkbox",
+            name = "Preserve manually assigned boss markers",
+            getFunc = function() return UnchainedHelper.savedVars.preserveManualMarkers ~= false end,
+            setFunc = function(value) UnchainedHelper.savedVars.preserveManualMarkers = value end,
+            default = true,
+        },
+        {
+            type = "slider",
+            name = "White skull marker ID (0 = auto)",
+            tooltip = "Only adjust if automatic detection fails. Use the native marker ID from the game. All three IDs must be distinct.",
+            min = 0, max = 8, step = 1,
+            getFunc = function() return (UnchainedHelper.savedVars.markerIds or {}).skull or 0 end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.markerIds = UnchainedHelper.savedVars.markerIds or {}
+                UnchainedHelper.savedVars.markerIds.skull = value
+                if UnchainedBossMarkers then UnchainedBossMarkers.Reset() end
+            end,
+            default = 0,
+            disabled = function() return not UnchainedHelper.savedVars.nativeBossMarkers end,
+        },
+        {
+            type = "slider",
+            name = "Red crossed swords marker ID (0 = auto)",
+            tooltip = "Only adjust if automatic detection fails. Use the native marker ID from the game. All three IDs must be distinct.",
+            min = 0, max = 8, step = 1,
+            getFunc = function() return (UnchainedHelper.savedVars.markerIds or {}).swords or 0 end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.markerIds = UnchainedHelper.savedVars.markerIds or {}
+                UnchainedHelper.savedVars.markerIds.swords = value
+                if UnchainedBossMarkers then UnchainedBossMarkers.Reset() end
+            end,
+            default = 0,
+            disabled = function() return not UnchainedHelper.savedVars.nativeBossMarkers end,
+        },
+        {
+            type = "slider",
+            name = "Purple Oblivion marker ID (0 = auto)",
+            tooltip = "Only adjust if automatic detection fails. Use the native marker ID from the game. All three IDs must be distinct.",
+            min = 0, max = 8, step = 1,
+            getFunc = function() return (UnchainedHelper.savedVars.markerIds or {}).oblivion or 0 end,
+            setFunc = function(value)
+                UnchainedHelper.savedVars.markerIds = UnchainedHelper.savedVars.markerIds or {}
+                UnchainedHelper.savedVars.markerIds.oblivion = value
+                if UnchainedBossMarkers then UnchainedBossMarkers.Reset() end
+            end,
+            default = 0,
+            disabled = function() return not UnchainedHelper.savedVars.nativeBossMarkers end,
         },
         {
             type = "checkbox",

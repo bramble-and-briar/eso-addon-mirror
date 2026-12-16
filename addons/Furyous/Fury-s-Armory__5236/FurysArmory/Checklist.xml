@@ -1,0 +1,28 @@
+<GuiXml>
+    <Controls>
+        <!-- the load checklist (2026.12.15.19): every load walks through its steps here -->
+        <TopLevelControl name="FurysArmoryChecklist" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="480" y="556" />
+            <Anchor point="CENTER" offsetX="360" />
+            <OnMoveStop>FurysArmory.ChecklistMoved()</OnMoveStop>
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 0.92)</OnInitialized>
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|24|soft-shadow-thick" color="ECEAF8" text="Loading">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>FurysArmory.HideChecklist()</OnClicked>
+                </Button>
+                <Label name="$(parent)Target" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="50" />
+                    <Anchor point="TOPRIGHT" offsetX="-18" offsetY="50" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

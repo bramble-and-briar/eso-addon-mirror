@@ -4121,6 +4121,21 @@ function FyrMM.HideCheck()
     end
 end
 
+-- A zone change that happens while Reloading is held by the world map / fast travel only sets ReloadPending,
+-- and nothing consumed it afterwards (updates stayed unregistered = frozen minimap). Consume it when the block ends.
+function FyrMM.ResumeAfterBlock()
+    if FyrMM.ReloadPending then
+        FyrMM.ReloadPending = false
+        zo_callLater(FyrMM.Reload, 150)
+    elseif FyrMM.Halted then
+        zo_callLater(function()
+            if FyrMM.Halted and not FyrMM.Reloading and not FyrMM.worldMapShowing and not Fyr_MM:IsHidden() then
+                FyrMM.RegisterUpdates()
+            end
+        end, 150)
+    end
+end
+
 function FyrMM.WorldMapShowHide()
     if ZO_WorldMap:IsHidden() then
         FyrMM.UnregisterUpdates()
@@ -4132,6 +4147,7 @@ function FyrMM.WorldMapShowHide()
         FyrMM.worldMapShowing = false
         FyrMM.Reloading = false
         zo_callLater(FyrMM.checkWaypoints, 150) -- after the map has been reset to the player location
+        FyrMM.ResumeAfterBlock()
     end
 end
 
@@ -8037,9 +8053,9 @@ function FyrMM.SetGroupPin(tag)
     end
 end
 
-function FyrMM.ClearGroupPins()
+function FyrMM.ClearGroupPins(fromIndex)
 
-    for i = 1, 24 do
+    for i = fromIndex or 1, 24 do
       local tag = "group"..i -- GetGroupUnitTagByIndex returns nil when not grouped anymore
 		  if tag then
 			local pin = GetControl("Fyr_MM_Scroll_Map_GroupPins_"..tag)
@@ -8193,6 +8209,9 @@ function FyrMM.RefreshGroup()
           FyrMM.SetGroupPin(tag)
         end
     end
+
+    -- tags above the current group size are never visited above: clear leftovers (pin + in-combat pin + label) of members who left
+    FyrMM.ClearGroupPins(groupSize + 1)
 
     if companion then 
         tag = "companion"
@@ -9557,6 +9576,7 @@ function FyrMM.LoadScreen() -- Initialize Player group events
     EVENT_MANAGER:RegisterForEvent("MiniMapOnGroupmemberLeft", EVENT_GROUP_MEMBER_LEFT, function() FyrMM.ClearGroupPins() FyrMM.GroupEvent() end)
     EVENT_MANAGER:RegisterForEvent("MiniMapOnGroupDisbanded", EVENT_GROUP_DISBANDED, FyrMM.GroupEvent)
     EVENT_MANAGER:RegisterForEvent("MiniMapOnLeaderUpdated", EVENT_LEADER_UPDATE, FyrMM.GroupEvent)
+    EVENT_MANAGER:RegisterForEvent("MiniMapOnGroupUpdate", EVENT_GROUP_UPDATE, FyrMM.GroupEvent) -- safety net: group state may settle after MEMBER_LEFT
 	  EVENT_MANAGER:RegisterForEvent("MiniMapOnUnitRenamed", EVENT_UNIT_CHARACTER_NAME_CHANGED, FyrMM.GroupEvent)
     FyrMM.GroupEvent()
     FyrMM.UpdateQuestPins()
@@ -9676,6 +9696,7 @@ function FyrMM.FastTravelInteraction(Interacting, Index, EventCode)
         --CurrentTasks = {}
         FyrMM.Reloading = false
         FyrMM.FastTravelOpen = false
+        FyrMM.ResumeAfterBlock()
     end
 end
 
@@ -10057,6 +10078,40 @@ local function OnInit() -- Initialize Map and Update events after add-on load
     }) do
         container:SetDrawLevel(1)
     end
+
+    -- Watchdog: self-heals a minimap stuck in Halted / Reloading state (e.g. after zoning)
+    local haltedSince, reloadingSince
+    EVENT_MANAGER:RegisterForUpdate("FyrMMWatchdog", 2000, function()
+        if not FyrMM.Initialized or not FyrMM.SV or FyrMM.worldMapShowing or FyrMM.FastTravelOpen
+            or FyrMM.manuallyHidden or Fyr_MM:IsHidden() or not FyrMM.Visible then
+            haltedSince, reloadingSince = nil, nil
+            return
+        end
+        local now = GetFrameTimeMilliseconds()
+
+        if FyrMM.Reloading then
+            reloadingSince = reloadingSince or now
+            if now - reloadingSince > 10000 then -- stuck reload (cleanup task or preload errored out)
+                reloadingSince, haltedSince = nil, nil
+                EVENT_MANAGER:UnregisterForUpdate("FyrMiniMapCleanupPinsTask")
+                FyrMM.Reloading = false
+                FyrMM.ReloadPending = false
+                zo_callLater(FyrMM.Reload, 100)
+            end
+            return
+        end
+        reloadingSince = nil
+
+        if FyrMM.Halted then
+            haltedSince = haltedSince or now
+            if now - haltedSince > 4000 then
+                haltedSince = nil
+                FyrMM.RegisterUpdates()
+            end
+        else
+            haltedSince = nil
+        end
+    end)
 
     -- keep the circular clip glued to the minimap when it is moved / re-anchored (cheap: only re-applies on change)
     EVENT_MANAGER:RegisterForUpdate("FyrMMCircularClipFollow", 50, function()

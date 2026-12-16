@@ -10,7 +10,7 @@ MapPins.pinTypes = {
         name = "TAMRIEL_RACES_MAP_COMPLETED",
         layout = {
             level = 48,
-            size = 28,
+            size = 52,
             texture = "/esoui/art/compass/quest_assistedareapin.dds",
             tint = ZO_ColorDef:New(0.65, 0.65, 0.65, 0.55),
         },
@@ -19,7 +19,7 @@ MapPins.pinTypes = {
         name = "TAMRIEL_RACES_MAP_FUTURE",
         layout = {
             level = 49,
-            size = 31,
+            size = 60,
             texture = "/esoui/art/compass/quest_assistedareapin.dds",
             tint = ZO_ColorDef:New(1, 0.2, 0.2, 0.9),
         },
@@ -28,8 +28,8 @@ MapPins.pinTypes = {
         name = "TAMRIEL_RACES_MAP_CURRENT",
         layout = {
             level = 50,
-            size = 42,
-            texture = "/esoui/art/compass/quest_assistedareapin.dds",
+            size = 76,
+            texture = "EsoUI/Art/Compass/Target_Green_Circle.dds",
             tint = ZO_ColorDef:New(0.2, 1, 0.2, 1),
         },
     },
@@ -66,20 +66,18 @@ local function GetStateTag(index, checkpoint)
     }
 end
 
-local function CreatePinsForState(stateName)
-    local LMP = LibMapPins
+local function CreatePinsForState(manager, stateName)
     local route = TR.State.route
     local definition = MapPins.pinTypes[stateName]
-    if not LMP or not definition or type(route) ~= "table" or #route == 0 then return end
-    if type(LMP.IsEnabled) == "function" and not LMP:IsEnabled(definition.name) then return end
+    if type(route) ~= "table" then return end
 
     local currentMapId = GetCurrentMapId and GetCurrentMapId() or nil
     for index, checkpoint in ipairs(route) do
         if GetVisualState(index) == stateName then
             local x, y = TR.Util.GetCheckpointMapPosition(checkpoint, currentMapId)
             if x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
-                LMP:CreatePin(
-                    definition.name,
+                manager:CreatePin(
+                    definition.id,
                     GetStateTag(index, checkpoint),
                     x,
                     y
@@ -90,47 +88,27 @@ local function CreatePinsForState(stateName)
 end
 
 function MapPins:Initialize()
-    local LMP = LibMapPins
-    if not LMP or type(LMP.AddPinType) ~= "function"
-        or type(LMP.CreatePin) ~= "function" then
-        TR.Diagnostics:Warn("LibMapPins unavailable; world-map race pins disabled")
-        return
+    local manager = ZO_WorldMap_GetPinManager and ZO_WorldMap_GetPinManager()
+    if not manager or self.registered then return end
+
+    for stateName, definition in pairs(self.pinTypes) do
+        local capturedState = stateName
+        manager:AddCustomPin(definition.name, function(pinManager)
+            CreatePinsForState(pinManager, capturedState)
+        end, nil, definition.layout)
+        -- ESO publishes the numeric ID globally and returns no value.
+        definition.id = _G[definition.name]
+        manager:SetCustomPinEnabled(definition.id, true)
     end
-
-    local ok, err = pcall(function()
-        for stateName, definition in pairs(self.pinTypes) do
-            local capturedState = stateName
-            definition.id = LMP:AddPinType(
-                definition.name,
-                function()
-                    CreatePinsForState(capturedState)
-                end,
-                nil,
-                definition.layout,
-                nil
-            )
-
-            if definition.id and type(LMP.SetEnabled) == "function" then
-                LMP:SetEnabled(definition.id, true)
-            end
-        end
-    end)
-
-    if not ok then
-        TR.Diagnostics:Warn("LibMapPins registration failed: " .. tostring(err))
-        return
-    end
-
+    self.manager = manager
     self.registered = true
     self:Refresh()
 end
 
 function MapPins:Refresh()
-    local LMP = LibMapPins
-    if not self.registered or not LMP or type(LMP.RefreshPins) ~= "function" then return end
-
+    if not self.registered then return self:Initialize() end
     for _, definition in pairs(self.pinTypes) do
-        pcall(function() LMP:RefreshPins(definition.name) end)
+        self.manager:RefreshCustomPins(definition.id)
     end
 end
 
@@ -141,6 +119,12 @@ function MapPins:OnRaceStarted() self:Refresh() end
 function MapPins:OnCheckpointAdvanced() self:Refresh() end
 function MapPins:OnRaceFinished() self:Refresh() end
 function MapPins:OnPlayerActivated() self:Refresh() end
-function MapPins:ShutdownRace() self:Refresh() end
+function MapPins:ShutdownRace()
+    -- The controller resets route state after notifying modules.
+    if not self.manager then return end
+    for _, definition in pairs(self.pinTypes) do
+        self.manager:RemovePins(definition.name)
+    end
+end
 
 TR.Controller:RegisterModule("MapPins", MapPins)

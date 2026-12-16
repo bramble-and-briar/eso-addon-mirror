@@ -1,8 +1,8 @@
--- Last Rites 1.1.6
-local NAME, TITLE, VERSION = "LastRites", "Last Rites", "1.1.6"
+-- Last Rites 1.1.7
+local NAME, TITLE, VERSION = "LastRites", "Last Rites", "1.1.7"
 local HISTORY_LIMIT = 10
 local SHIELD_MATCH_MS, ZERO_HIT_LIMIT = 100, 32
-local TRACE_LIMIT, TRACE_NAMESPACE = 24, NAME .. "ShieldTrace"
+local TRACE_LIMIT, TRACE_NAMESPACE = 120, NAME .. "ShieldTrace"
 local EVENT_LIMITS = {["30 events"] = 30, ["60 events"] = 60, ["90 events"] = 90, ["120 events"] = 120}
 local capacity = 30
 local CAPTURE_WINDOWS = {["5 seconds"] = 5000, ["10 seconds"] = 10000,
@@ -26,6 +26,7 @@ local ring, first, count = {}, 1, 0
 local zeroHits, zeroFirst, zeroCount, shieldSequence = {}, 1, 0, 0
 local lastZeroDropTime
 local shieldTrace, traceNext, traceCount = {}, 1, 0
+local lastTraceDropTime, debugHealth, debugMaxHealth
 local lastDroppedTime
 local observedPlayers, siegeAbilities = {}, {}
 local pending
@@ -102,9 +103,10 @@ end
 
 local function ResetCapture()
     ring, first, count = {}, 1, 0
-    zeroHits, zeroFirst, zeroCount, shieldSequence = {}, 1, 0, 0
+    zeroHits, zeroFirst, zeroCount = {}, 1, 0
     lastZeroDropTime = nil
     shieldTrace, traceNext, traceCount = {}, 1, 0
+    lastTraceDropTime = nil
     lastDroppedTime = nil
 end
 
@@ -173,18 +175,51 @@ local function IsCritical(result)
         or result == ACTION_RESULT_CRITICAL_HEAL or result == ACTION_RESULT_HOT_TICK_CRITICAL
 end
 
-local function AddShieldTrace(kind, ability, abilityId, source, value, maxValue)
-    if not saved.debugShieldMatching or saved.mode == "Off" or pending or IsUnitDead("player") then return end
-    local pvp = IsPvP()
+local function AddShieldTrace(kind, ability, abilityId, source, value, maxValue, oldValue, oldMaxValue)
+    if not saved.debugShieldMatching or saved.mode == "Off" then return end
+    local healthChange = kind == "HP changed"
+    -- The lethal HP notification can follow EVENT_PLAYER_DEAD.
+    if pending and not (healthChange and value == 0 and oldValue and oldValue > 0) then return end
+    if not healthChange and IsUnitDead("player") then return end
+    local pvp
+    if pending then pvp = pending.pvp else pvp = IsPvP() end
     if not CaptureEnabled(pvp) then return end
+    local now = GetGameTimeMilliseconds()
     shieldSequence = shieldSequence + 1
-    local entry = shieldTrace[traceNext] or {}
-    entry.kind, entry.time, entry.pvp = kind, GetGameTimeMilliseconds(), pvp
-    entry.shieldSequence, entry.ability, entry.abilityId = shieldSequence, ability, abilityId
-    entry.source, entry.value, entry.maxValue = source, value, maxValue
+    local entry = (not pending and shieldTrace[traceNext]) or {}
+    entry.kind, entry.ability, entry.abilityId, entry.source = kind, ability, abilityId, source
+    entry.value, entry.maxValue, entry.oldValue, entry.oldMaxValue = value, maxValue, oldValue, oldMaxValue
+    if pending then
+        local trace = pending.shieldTrace or {}
+        pending.shieldTrace = trace
+        if #trace == TRACE_LIMIT then
+            table.remove(trace, 1)
+            pending.debugTraceFull = true
+        end
+        entry.age, entry.shieldSequence = pending.time - now, shieldSequence
+        trace[#trace + 1] = entry
+        return
+    end
+    if traceCount == TRACE_LIMIT then lastTraceDropTime = shieldTrace[traceNext].time end
+    entry.time, entry.pvp, entry.shieldSequence = now, pvp, shieldSequence
     shieldTrace[traceNext] = entry
     traceNext = traceNext % TRACE_LIMIT + 1
     traceCount = math.min(traceCount + 1, TRACE_LIMIT)
+end
+
+local function OnShieldVisualUpdated(_, unitTag, visual, _, attribute, _, oldValue, newValue, oldMaxValue, newMaxValue)
+    if unitTag ~= "player" or visual ~= ATTRIBUTE_VISUAL_POWER_SHIELDING or attribute ~= ATTRIBUTE_HEALTH then return end
+    if oldValue == newValue and oldMaxValue == newMaxValue then return end
+    AddShieldTrace("Shield bar changed", nil, nil, nil, newValue, newMaxValue, oldValue, oldMaxValue)
+end
+
+local function OnHealthUpdate(_, unitTag, _, powerType, value, maxValue)
+    if unitTag ~= "player" or powerType ~= COMBAT_MECHANIC_FLAGS_HEALTH then return end
+    local oldValue, oldMaxValue = debugHealth, debugMaxHealth
+    debugHealth, debugMaxHealth = value, maxValue
+    if oldValue == nil or (oldValue == value and oldMaxValue == maxValue) then return end
+    if value > 0 and IsUnitDead("player") then return end
+    AddShieldTrace("HP changed", nil, nil, nil, value, maxValue, oldValue, oldMaxValue)
 end
 
 local function OnShieldVisual(event, unitTag, visual, _, attribute, _, value, maxValue)
@@ -206,18 +241,25 @@ end
 
 local function ConfigureShieldTrace(enabled)
     if enabled then
+        debugHealth, debugMaxHealth = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_HEALTH)
         EVENT_MANAGER:RegisterForEvent(TRACE_NAMESPACE, EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, OnShieldVisual)
         EVENT_MANAGER:RegisterForEvent(TRACE_NAMESPACE, EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnShieldVisual)
+        EVENT_MANAGER:RegisterForEvent(TRACE_NAMESPACE, EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, OnShieldVisualUpdated)
+        EVENT_MANAGER:RegisterForEvent(TRACE_NAMESPACE, EVENT_POWER_UPDATE, OnHealthUpdate)
+        EVENT_MANAGER:AddFilterForEvent(TRACE_NAMESPACE, EVENT_POWER_UPDATE,
+            REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
         EVENT_MANAGER:RegisterForEvent(TRACE_NAMESPACE, EVENT_EFFECT_CHANGED, OnShieldEffect)
         EVENT_MANAGER:RegisterForEvent(TRACE_NAMESPACE, EVENT_PLAYER_TELEPORTED_LOCALLY, function()
             if IsUnitInCombat("player") then AddShieldTrace("Local teleport notice") end
         end)
-        for _, event in ipairs({EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, EVENT_EFFECT_CHANGED}) do
+        for _, event in ipairs({EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED,
+            EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, EVENT_EFFECT_CHANGED}) do
             EVENT_MANAGER:AddFilterForEvent(TRACE_NAMESPACE, event, REGISTER_FILTER_UNIT_TAG, "player")
         end
     else
+        debugHealth, debugMaxHealth = nil, nil
         for _, event in ipairs({EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED,
-            EVENT_EFFECT_CHANGED, EVENT_PLAYER_TELEPORTED_LOCALLY}) do
+            EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, EVENT_POWER_UPDATE, EVENT_EFFECT_CHANGED, EVENT_PLAYER_TELEPORTED_LOCALLY}) do
             EVENT_MANAGER:UnregisterForEvent(TRACE_NAMESPACE, event)
         end
     end
@@ -249,7 +291,7 @@ local function OnCombat(_, result, isError, ability, _, slot, source, sourceType
     source = CleanName(source)
     ability = ability or ""
     if ability == "" and abilityId and abilityId > 0 then ability = GetAbilityName(abilityId) end
-    if trackPair then shieldSequence = shieldSequence + 1 end
+    if saved.debugShieldMatching then shieldSequence = shieldSequence + 1 end
     if fullyShieldedCandidate then
         TrimCapture(now)
         local position = (zeroFirst + zeroCount - 1) % ZERO_HIT_LIMIT + 1
@@ -284,7 +326,7 @@ local function OnCombat(_, result, isError, ability, _, slot, source, sourceType
         player = player, displayName = selfCast and CleanName(GetUnitDisplayName("player")) or nil,
         siege = pvp and (IsInAvAZone() or IsInImperialCity()) and IsSiege(abilityId, ability),
         critical = IsCritical(result),
-        shieldTarget = trackPair and targetId or nil, shieldSequence = trackPair and shieldSequence or nil,
+        shieldTarget = trackPair and targetId or nil, shieldSequence = saved.debugShieldMatching and shieldSequence or nil,
         slot = slot, abilityId = abilityId,
         health = health, maxHealth = maxHealth, physicalResist = physicalResist, spellResist = spellResist,
         eligible = not ownSource,
@@ -359,6 +401,7 @@ local function OnDeath()
         zone = GetUnitZone("player"), character = CleanName(GetUnitName("player")), pvp = pvp, hits = {}, excluded = 0, full = lastDroppedTime ~= nil and lastDroppedTime >= cutoff,
     }
     if saved.debugShieldMatching then
+        pending.debugTraceFull = lastTraceDropTime and lastTraceDropTime >= cutoff
         local coverageStart = math.max(cutoff, lastDroppedTime or cutoff, lastZeroDropTime or cutoff)
         pending.shieldMatchCoverageAge = now - coverageStart
         if traceCount > 0 then
@@ -442,7 +485,7 @@ end
 local function FindShieldPairs(death)
     local attacks, shields, paired, hidden = {}, {}, {}, {}
     for _, hit in ipairs(death.hits) do
-        if hit.shieldSequence then
+        if hit.shieldTarget and hit.shieldSequence then
             if hit.kind == "Shielded" then shields[#shields + 1] = hit
             elseif IsAttack(hit.kind) then attacks[#attacks + 1] = hit end
         end
@@ -562,7 +605,7 @@ local function BuildRows(death, sourceMode, order)
     if saved.debugShieldMatching and death.shieldTrace and #death.shieldTrace > 0 then
         local trace = BuildShieldTrace(death.shieldTrace)
         if sourceMode == "By attacker" or order == "By skill" then
-            rows[#rows + 1] = {heading = "Shield trace"}
+            rows[#rows + 1] = {heading = "Debug trace"}
             for _, entry in ipairs(trace) do rows[#rows + 1] = {trace = entry} end
         else
             local merged, index = {}, 1
@@ -675,13 +718,20 @@ local function FormatShieldTrace(entry)
     end
     if details and details ~= "" then title = title .. " · " .. details end
     if entry.source and entry.source ~= "" then title = title .. " · " .. entry.source end
-    if entry.value ~= nil then
+    if entry.oldValue ~= nil then
+        title = title .. " · " .. zo_strformat(SI_NUMBER_FORMAT, entry.oldValue)
+        if entry.oldMaxValue and entry.oldMaxValue ~= entry.maxValue then
+            title = title .. " / " .. zo_strformat(SI_NUMBER_FORMAT, entry.oldMaxValue)
+        end
+        title = title .. " → " .. zo_strformat(SI_NUMBER_FORMAT, entry.value)
+        if entry.maxValue then title = title .. " / " .. zo_strformat(SI_NUMBER_FORMAT, entry.maxValue) end
+    elseif entry.value ~= nil then
         title = title .. " · " .. zo_strformat(SI_NUMBER_FORMAT, entry.value)
         if entry.kind == "Shield bar removed" then
-            title = title .. " remaining"
             if entry.maxValue and entry.maxValue > 0 then
                 title = title .. " of " .. zo_strformat(SI_NUMBER_FORMAT, entry.maxValue)
             end
+            title = title .. " reported at removal"
         elseif entry.maxValue and entry.maxValue ~= entry.value then
             title = title .. " / " .. zo_strformat(SI_NUMBER_FORMAT, entry.maxValue)
         end
@@ -716,6 +766,7 @@ local function Refresh()
         status = string.format("%s  |  %s", context, death.pvp and "PvP" or "PvE")
         if view == "latest" then status = status .. string.format("  |  Page %d/%d", pageIndex, pageCount) end
         if death.full then status = status .. "  |  Buffer full" end
+        if saved.debugShieldMatching and death.debugTraceFull then status = status .. "  |  Debug trace full" end
         if #rows == 0 then status = status .. "  |  No matching hits" end
     end
     scroll:GetNamedChild("AttacksHeader"):SetText(status)
@@ -733,7 +784,7 @@ local function Refresh()
         local trace = hit.trace
         local snapshot = (heading or trace) and "" or FormatHitSnapshot(hit)
         row:SetHeight(heading and 42 or (snapshot == "" and 96 or 124))
-        card.source:SetText(heading and hit.heading or trace and "Shield trace" or SourceLabel(hit))
+        card.source:SetText(heading and hit.heading or trace and "Debug trace" or SourceLabel(hit))
         card.time:SetHidden(heading)
         card.amount:SetHidden(heading or trace ~= nil)
         card.skill:SetHidden(heading)
@@ -741,7 +792,8 @@ local function Refresh()
         card.snapshot:SetHidden(snapshot == "")
         card.snapshot:SetText(snapshot)
         if trace then
-            card.time:SetText(string.format("-%.3fs", trace.age / 1000))
+            local sign = trace.age < 0 and "+" or "-"
+            card.time:SetText(string.format("%s%.3fs", sign, math.abs(trace.age) / 1000))
             card.skill:SetText(FormatShieldTrace(trace))
         elseif not heading then
             local texture = hit.abilityId and hit.abilityId > 0 and GetAbilityIcon(hit.abilityId)
@@ -1080,7 +1132,7 @@ local function RegisterSettings()
     panel:AddSetting({type = library.ST_SECTION, subMenu = false, label = "Debug"})
     panel:AddSetting({
         type = library.ST_CHECKBOX, label = "Test shield hit matching",
-        tooltip = "Experimental. Pairs shield entries with nearby attacks and records shield and movement notices for investigation. Changing this setting restarts live capture. No chat output.",
+        tooltip = "Experimental. Pairs shield entries with nearby attacks and traces HP, shield and movement events. Changing this setting restarts live capture. No chat output.",
         default = defaults.debugShieldMatching,
         getFunction = function() return saved.debugShieldMatching end,
         setFunction = function(value)
@@ -1118,15 +1170,18 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addonName)
         FinishDeath()
         StopLive()
         ResetCapture()
+        if saved.debugShieldMatching then debugHealth, debugMaxHealth = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_HEALTH) end
         observedPlayers = {}
     end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEACTIVATED, function()
         FinishDeath()
         StopLive()
         ResetCapture()
+        debugHealth, debugMaxHealth = nil, nil
         observedPlayers = {}
     end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function()
+        if saved.debugShieldMatching then debugHealth, debugMaxHealth = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_HEALTH) end
         InstallJournalEntry()
         SyncDeathRecap()
     end)

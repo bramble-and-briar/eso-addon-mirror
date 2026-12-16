@@ -40,58 +40,6 @@ end
 
 local SV = { nocolors=false }
 
--- Attribute Bars
--- /ingame/playerattributebars/playerattributebars.lua
---------------------------------------------------------------------------------
-
-local function RefreshAttributeBar( bar )
-	local current, _, effectiveMax = GetUnitPower(bar:GetEffectiveUnitTag(), bar.powerType)
-	bar:UpdateResourceNumbersLabel(current, effectiveMax)
-end
-
-local function HookAttributeBars( )
-	local unitTag = "player"
-
-	local hookFunc = function( self, current, maximum )
-		if (self.control.resourceNumbersLabel) then
-			local shield,trauma
-            if self.powerType==COMBAT_MECHANIC_FLAGS_HEALTH then shield,trauma=GetCurrentShieldAndTrauma(unitTag) end
-            self.control.resourceNumbersLabel:SetText(FormatValues(false, current, maximum, shield, trauma))
-            self.control.resourceNumbersLabel:SetHidden(false)
-		end
-		return true
-	end
-
-	for _, bar in ipairs(PLAYER_ATTRIBUTE_BARS.bars) do
-		if (bar:GetEffectiveUnitTag() == unitTag and (bar.powerType == COMBAT_MECHANIC_FLAGS_HEALTH or bar.powerType == COMBAT_MECHANIC_FLAGS_MAGICKA or bar.powerType == COMBAT_MECHANIC_FLAGS_STAMINA)) then
-			ZO_PreHook(bar, "UpdateResourceNumbersLabel", hookFunc)
-
-			if (bar.powerType == COMBAT_MECHANIC_FLAGS_HEALTH) then
-				bar.iabShield, bar.iabTrauma = GetCurrentShieldAndTrauma(unitTag)
-				RegisterShieldAndTraumaUpdate(unitTag, function( eventCode, _, unitAttributeVisual, _, _, _, value, newValue )
-					if (unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING or unitAttributeVisual == ATTRIBUTE_VISUAL_TRAUMA) then
-						if (eventCode == EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED) then
-							value = 0
-						elseif (eventCode == EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED) then
-							value = newValue
-						end
-						if (unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING) then
-							bar.iabShield = value
-						else
-							bar.iabTrauma = value
-						end
-						RefreshAttributeBar(bar)
-					end
-				end)
-			end
-
-			RefreshAttributeBar(bar)
-		end
-	end
-end
-
-
---------------------------------------------------------------------------------
 -- Target Frame
 -- /esoui/ingame/unitframes/unitframes.lua
 -- /esoui/ingame/unitattributevisualizer/modules/powershield.lua
@@ -241,7 +189,6 @@ function BUI.InstallValues()
         local ok,err=pcall(fn)
         if not ok and d then d("MyUI Mover values "..key..": "..tostring(err)) end
     end
-    once("player",PLAYER_ATTRIBUTE_BARS and PLAYER_ATTRIBUTE_BARS.bars,HookAttributeBars)
     local frame=UNIT_FRAMES and UNIT_FRAMES:GetFrame("reticleover")
     once("target",frame and frame.healthBar and frame.healthBar.resourceNumbersLabel,HookTargetFrame)
     once("targetClass",frame and frame.frame and frame.rankIcon and frame.UpdateRank,HookTargetClassIcon)

@@ -2,8 +2,9 @@
 -- identity, and consumption have all been independently verified.
 CorpseTracker = CorpseTracker or {}
 local CT = CorpseTracker
-CT.name, CT.version = "CorpseTracker", "0.4.3"
+CT.name, CT.version = "CorpseTracker", "0.5.5"
 local math, table, string = math, table, string
+local GenerateList = ZO_GenerateCommaSeparatedListWithAnd
 local Ledger = {}
 Ledger.__index = Ledger
 
@@ -13,10 +14,10 @@ local function Finite(value)
 end
 
 -- Display selection only. Creation and consumption always retain every source.
-CT.sourceKeys = { "bb", "skull", "skeletal", "spirit", "armor", "promise", "banner", "rules" }
+CT.sourceKeys = { "bb", "skull", "skeletal", "spirit", "armor", "promise", "banner", "enemy", "ghost", "rules" }
 local defaultSources = { bb=true, skull=true }
 local sourceLabels = { bb="SOURCE_BB", skull="SOURCE_SKULL", skeletal="SOURCE_ARCHER", spirit="SOURCE_SPIRIT",
-    armor="SOURCE_ARMOR", promise="SOURCE_PROMISE", banner="SOURCE_BANNER", rules="SOURCE_RULES" }
+    armor="SOURCE_ARMOR", promise="SOURCE_PROMISE", banner="SOURCE_BANNER", enemy="SOURCE_ENEMY", ghost="SOURCE_GHOST", rules="SOURCE_RULES" }
 local function CopySelection(selection)
     local copy = {}
     for _, key in ipairs(CT.sourceKeys) do copy[key] = selection[key] == true end
@@ -68,18 +69,19 @@ function CT.SetSourceEnabled(key, enabled)
     CT.saved.sourceSelection = selection
     return true
 end
-local cachedSelection, cachedLanguage, cachedLabel
-function CT.SourceLabel()
+local cachedSelection, cachedLabel, cachedLines
+function CT.SourceLabel(multiline)
     local selection = CT.GetSourceSelection()
-    if selection ~= cachedSelection or CT.language ~= cachedLanguage then
+    if selection ~= cachedSelection then
         local labels = {}
         for _, key in ipairs(CT.sourceKeys) do
             if selection[key] then labels[#labels + 1] = CT.T(sourceLabels[key]) end
         end
-        cachedLabel = #labels > 0 and table.concat(labels, ", ") or CT.T("NO_SOURCES")
-        cachedSelection, cachedLanguage = selection, CT.language
+        cachedLabel = #labels > 0 and GenerateList(labels) or CT.T("NO_SOURCES")
+        cachedLines = #labels > 0 and table.concat(labels, "\n") or cachedLabel
+        cachedSelection = selection
     end
-    return cachedLabel
+    return multiline and cachedLines or cachedLabel
 end
 
 function CT.NewLedger(mode)
@@ -184,14 +186,16 @@ end
 local function Selected(body, mode)
     if type(mode) == "table" then
         local key = body.source == "blastbones" and "bb" or body.source == "skull?" and "skull" or
-            body.source == "skeletal?" and "skeletal" or
+            body.source == "ghost" and "ghost" or body.source == "skeletal?" and "skeletal" or
             (body.source == "guardian" or body.source == "mender") and "spirit" or
-            body.source == "banner" and "banner" or
+            body.source == "banner" and "banner" or body.source == "enemy" and "enemy" or
             (type(body.source) == "string" and body.source:match("^rule:") and "rules")
         return key ~= nil and mode[key] == true
     end
     return mode ~= "primary" or Primary(body)
 end
+
+CT.SourceSelected = Selected
 
 local function Signature(world)
     local ids = {}
@@ -255,8 +259,11 @@ function Ledger:Accept(key, now, window)
 end
 
 function Ledger:Expire(now)
+    local entriesExpired
     for id, body in pairs(self.entries) do
-        if body.expires <= now then self.entries[id] = nil end
+        if body.expires <= now then
+            self.entries[id], entriesExpired = nil, true
+        end
     end
     for i = #self.uncertainSpends, 1, -1 do
         if self.uncertainSpends[i].expires <= now then table.remove(self.uncertainSpends, i) end
@@ -267,7 +274,8 @@ function Ledger:Expire(now)
             self.expired = self.expired + 1
         end
     end
-    if not self.light then
+    -- Worlds only need to be rebuilt if a physical entry actually expired.
+    if not self.light and entriesExpired then
         local worlds, seen = {}, {}
         for _, world in ipairs(self.possibilities) do
             for i = #world, 1, -1 do
@@ -283,7 +291,8 @@ function Ledger:Expire(now)
         if now - stamp > 60 then self.seen[key] = nil end
     end
     for unitId, body in pairs(self.units) do
-        if now - body.expires > 60 then self.units[unitId] = nil end
+        if (body.source == "enemy" and now - body.created > 120) or
+                (body.source ~= "enemy" and now - body.expires > 60) then self.units[unitId] = nil end
     end
 end
 
@@ -311,12 +320,46 @@ function Ledger:Add(source, now, ttl, position, key, window, unitId)
     return true
 end
 
+-- Retain IDs, never extend the spendable lifetime of a guessed corpse.
+-- 94.30 s confirmed in Fungal Grotto. Two minutes bounds the history only.
+function Ledger:EnemyEvidence(now)
+    local recent
+    for _, body in pairs(self.units) do
+        if body.source == "enemy" and not body.exactConsumed and not body.spendEstimate and
+                now >= body.created and now - body.created <= 120 then
+            if body.expires > now then return "live" end
+            recent = "history"
+        end
+    end
+    return recent
+end
+
+function Ledger:ObserveEnemyDeath(unitId, now, ttl)
+    if not Finite(now) or not Finite(unitId) or unitId <= 0 or unitId ~= math.floor(unitId) then return false end
+    -- Both death results can describe the same unit. Keep the first age,
+    -- even if a later death callback arrives after a consumption.
+    local previous = self.units[unitId]
+    if previous and (previous.source ~= "enemy" or previous.expires > now) then return false end
+    return self:Add("enemy", now, ttl, nil, nil, nil, unitId)
+end
+
 -- Exact identity can invalidate several consecutive guesses. Move the
 -- assignments along an eligible chain; a later-born corpse is reached only
 -- through a later spend that actually had it available, never retroactively.
-function Ledger:ReconcileSpend(target)
+function Ledger:ReconcileSpend(target, allowExternal, preview)
     local active, visited = {}, { [target.id] = true }
     for index, body in ipairs(self.bodies) do active[body.id] = index end
+    local function Move(estimate, replacement)
+        if preview then return end
+        local previous = estimate.assigned
+        previous.spendEstimate = nil
+        estimate.assigned = replacement
+        if replacement then
+            replacement.spendEstimate = estimate
+        else
+            self.untrackedConsumed = self.untrackedConsumed + 1
+        end
+    end
     local function Assign(estimate)
         local candidates = {}
         for id in pairs(estimate.candidates) do
@@ -336,17 +379,40 @@ function Ledger:ReconcileSpend(target)
                 index = Assign(other)
             end
             if index then
-                local previous = estimate.assigned
-                if previous and previous.spendEstimate == estimate then
-                    previous.spendEstimate, previous.estimatedSpend = nil, nil
-                end
-                estimate.assigned = body
-                body.spendEstimate, body.estimatedSpend = estimate, estimate.candidates
+                Move(estimate, body)
                 return index
             end
         end
+        if allowExternal and estimate.allowUntracked then
+            Move(estimate, nil)
+            return 0 -- The earlier spend may have used a corpse outside the ledger.
+        end
     end
     return target.spendEstimate and Assign(target.spendEstimate)
+end
+
+function Ledger:CorrectSpend(target, now)
+    if not target.spendEstimate or target.exactConsumed or target.expires <= now then return false end
+    local pick = self:ReconcileSpend(target, false)
+    if not pick and (self.possibleExternalUntil or 0) > now then
+        pick = self:ReconcileSpend(target, true)
+    end
+    if not pick then return false end
+    if pick > 0 then table.remove(self.bodies, pick) end
+    return true
+end
+
+function Ledger:PossibleSurvivor(now, mode, include)
+    if (self.possibleExternalUntil or 0) <= now then return end
+    local expiry
+    for _, body in pairs(self.entries) do
+        local spend = body.spendEstimate
+        if spend and not body.exactConsumed and Selected(body, mode) and (not include or include(body)) and
+                (spend.allowUntracked or self:ReconcileSpend(body, true, true)) then
+            expiry = math.min(expiry or body.expires, body.expires)
+        end
+    end
+    return expiry
 end
 
 -- Unknown identity: oldest expiry is a heuristic, not the game's targeting rule.
@@ -354,17 +420,25 @@ end
 function Ledger:Consume(amount, now, key, ambiguous, targetUnitId, options)
     if not Finite(now) or not Finite(amount) or amount < 1 or amount > 10 then return false end
     self:Expire(now)
-    if not self:Accept(key, now) then return false end
-    amount = math.max(0, math.floor(amount or 0))
+    amount = math.floor(amount)
+    local target = amount == 1 and targetUnitId and self.units[targetUnitId]
+    if target and options and options.maxBodyId and target.id > options.maxBodyId then
+        return false, "late-target"
+    end
+    if not self:Accept(key, now, options and options.dedupeWindow) then return false end
     self.consumed = self.consumed + amount
     if ambiguous then self.guessed = self.guessed + amount end
-    local target = amount == 1 and targetUnitId and self.units[targetUnitId]
     if not target and options and options.strictTarget and
             type(targetUnitId) == "number" and targetUnitId > 0 then
         self.untrackedConsumed = self.untrackedConsumed + amount
         return true, "untracked"
     end
     if target then
+        if target.source == "enemy" and not target.exactConsumed and target.expires <= now then
+            target.exactConsumed = true
+            self.untrackedConsumed = self.untrackedConsumed + 1
+            return true, "enemy-after-estimate", target.source
+        end
         if self.light then
             for i, body in ipairs(self.bodies) do
                 if body.id == target.id then
@@ -376,13 +450,9 @@ function Ledger:Consume(amount, now, key, ambiguous, targetUnitId, options)
             -- An exact Siphon can prove that our earlier unidentified spend
             -- chose the wrong corpse. Reassign that estimate only to a body
             -- eligible at the original spend; never consume a later creation.
-            if target.estimatedSpend and not target.exactConsumed and target.expires > now then
-                local pick = self:ReconcileSpend(target)
-                if pick then
-                    table.remove(self.bodies, pick)
-                    target.estimatedSpend, target.exactConsumed = nil, true
-                    return true, "reconciled", target.source
-                end
+            if self:CorrectSpend(target, now) then
+                target.exactConsumed = true
+                return true, "reconciled", target.source
             end
             if target.expires > now then target.exactConsumed = true end
             self.unmatched = self.unmatched + 1
@@ -417,10 +487,7 @@ function Ledger:Consume(amount, now, key, ambiguous, targetUnitId, options)
         -- point estimate. Otherwise worlds[1] can be the untracked-consumption
         -- hypothesis and silently restore a corpse already paid for.
         -- Keep those wider possibilities for bounds, not as the point estimate.
-        if not found and target.estimatedSpend then
-            local pick = self:ReconcileSpend(target)
-            if pick then table.remove(self.bodies, pick); found = true end
-        end
+        if not found then found = self:CorrectSpend(target, now) end
         if not found and not self.boundsBroad then
             -- A later exact Siphon target can resolve an earlier ambiguous Yard
             -- choice and invalidate the FIFO point estimate.
@@ -429,11 +496,13 @@ function Ledger:Consume(amount, now, key, ambiguous, targetUnitId, options)
         end
         self.expired = math.max(0, self.created -
             (self.consumed - self.unmatched - self.untrackedConsumed) - #self.bodies)
-        target.estimatedSpend, target.exactConsumed = nil, true
+        target.spendEstimate, target.exactConsumed = nil, true
         return true, "identified", target.source
     end
+    local allowUntracked = options and options.allowUntracked
+    local maxBodyId = options and options.maxBodyId
     for _ = 1, amount do
-        self:AdvancePossibilities(options and options.allowUntracked, options and options.maxBodyId)
+        self:AdvancePossibilities(allowUntracked, maxBodyId)
         local candidates, candidateCount, lastExpiry
         do
             candidates, candidateCount, lastExpiry = {}, 0, now
@@ -441,8 +510,7 @@ function Ledger:Consume(amount, now, key, ambiguous, targetUnitId, options)
             -- Include all still-live creations, even if the point estimate
             -- removed one of them; exact consumers exclude their targets.
             for id, body in pairs(self.entries) do
-                if not body.exactConsumed and
-                        (not options or not options.maxBodyId or id <= options.maxBodyId) then
+                if not body.exactConsumed and (not maxBodyId or id <= maxBodyId) then
                     candidates[id] = true
                     candidateCount = candidateCount + 1
                     lastExpiry = math.max(lastExpiry, body.expires)
@@ -451,20 +519,26 @@ function Ledger:Consume(amount, now, key, ambiguous, targetUnitId, options)
         end
         local pick
         for i, corpse in ipairs(self.bodies) do
-            if (not options or not options.maxBodyId or corpse.id <= options.maxBodyId) and
+            if (not maxBodyId or corpse.id <= maxBodyId) and
                     (not pick or corpse.expires < self.bodies[pick].expires) then pick = i end
         end
         local estimate
         if candidateCount > 0 then
             estimate = { assigned = pick and self.bodies[pick], candidates = candidates,
-                expires = lastExpiry }
+                expires = lastExpiry, allowUntracked = allowUntracked }
             self.uncertainSpends[#self.uncertainSpends + 1] = estimate
+            if allowUntracked then
+                self.possibleExternalUntil = math.max(self.possibleExternalUntil or now, lastExpiry)
+            end
         end
         if pick then
             self.bodies[pick].spendEstimate = estimate
-            self.bodies[pick].estimatedSpend = candidates
             table.remove(self.bodies, pick)
-        else self.unmatched = self.unmatched + 1 end
+        elseif allowUntracked then
+            self.untrackedConsumed = self.untrackedConsumed + 1
+        else
+            self.unmatched = self.unmatched + 1
+        end
     end
     return true, "unknown"
 end
@@ -478,7 +552,8 @@ function Ledger:GuaranteedCount(now, mode, total, include)
     if total == 0 or #self.uncertainSpends == 0 then return total end
     local eligible, matched, live = {}, {}, 0
     for id, body in pairs(self.entries) do
-        if not body.exactConsumed and Selected(body, mode) and (not include or include(body)) then
+        if not body.exactConsumed and body.source ~= "enemy" and Selected(body, mode) and
+                (not include or include(body)) then
             eligible[id], live = true, live + 1
         end
     end
@@ -509,27 +584,52 @@ local function Location(body, player, radius)
     return dx * dx + dy * dy + dz * dz <= (radius * 100) ^ 2 and "inside" or "outside"
 end
 
+-- Only exclude a body when the player and corpse have comparable positions.
+function CT.OutsideRange(body, player, filter)
+    return filter and filter.enabled and Location(body, player, filter.range) == "outside"
+end
+
 function Ledger:Count(now, playerPosition, radiusMeters, mode, filter)
     self:Expire(now)
     if self.light then
-        local total, nextExpiry = 0, nil
+        local total, enemy, ghost, outside, nextExpiry = 0, 0, 0, 0, nil
+        local siphonExtra = filter and filter.siphonRange and 0 or nil
+        local function InReach(body)
+            return not CT.OutsideRange(body,playerPosition,filter)
+        end
         local breakdown = { bb = 0, skull = 0, other = 0 }
         for _, body in ipairs(self.bodies) do
             local category = body.source == "blastbones" and "bb" or
                 body.source == "skull?" and "skull" or "other"
             breakdown[category] = breakdown[category] + 1
             if Selected(body, mode) then
-                total = total + 1
-                nextExpiry = math.min(nextExpiry or body.expires, body.expires)
+                if InReach(body) then
+                    total = total + 1
+                    if body.source == "enemy" then enemy = enemy + 1 end
+                    if body.source == "ghost" then ghost = ghost + 1 end
+                    nextExpiry = math.min(nextExpiry or body.expires, body.expires)
+                else
+                    outside = outside + 1
+                    if siphonExtra and body.source ~= "enemy" and
+                            Location(body, playerPosition, filter.siphonRange) == "inside" then
+                        siphonExtra = siphonExtra + 1
+                    end
+                end
             end
         end
-        local guaranteed = self:GuaranteedCount(now, mode, total)
-        return { total = total, all = #self.bodies, inside = 0, outside = 0,
+        local guaranteed = self:GuaranteedCount(now, mode, total - enemy, InReach)
+        -- Keep the compact HUD useful when the point estimate reaches zero
+        -- but an earlier external spend leaves a selected corpse possible.
+        if total == 0 then
+            local expiry = self:PossibleSurvivor(now, mode, InReach)
+            if expiry then total, nextExpiry = 1, expiry end
+        end
+        return { total = total, all = #self.bodies, inside = 0, outside = outside, siphonExtra = siphonExtra,
             unknown = 0, minimum = guaranteed, maximum = total, boundsBroad = false,
-            light = true, uncertain = total > 0 and guaranteed == 0, breakdown = breakdown,
+            light = true, uncertain = total > 0 and guaranteed == 0, enemy = enemy, ghost = ghost, breakdown = breakdown,
             nextExpiry = nextExpiry and nextExpiry - now }
     end
-    local inside, outside, unknown, total, nextExpiry = 0, 0, 0, 0, nil
+    local inside, outside, unknown, total, enemy, ghost, nextExpiry = 0, 0, 0, 0, 0, 0, nil
     local function Included(body)
         if not Selected(body, mode) then return false end
         if not filter or not filter.enabled then return true end
@@ -549,20 +649,28 @@ function Ledger:Count(now, playerPosition, radiusMeters, mode, filter)
             else unknown = unknown + 1 end
             if Included(corpse) then
                 total = total + 1
+                if corpse.source == "enemy" then enemy = enemy + 1 end
+                if corpse.source == "ghost" then ghost = ghost + 1 end
                 nextExpiry = math.min(nextExpiry or corpse.expires, corpse.expires)
             end
         end
     end
     local minimum, maximum
     for _, world in ipairs(self.possibilities) do
-        local count = 0
-        for _, body in ipairs(world) do if Included(body) then count = count + 1 end end
-        minimum, maximum = math.min(minimum or count, count), math.max(maximum or count, count)
+        local count, confirmed = 0, 0
+        for _, body in ipairs(world) do
+            if Included(body) then
+                count = count + 1
+                if body.source ~= "enemy" then confirmed = confirmed + 1 end
+            end
+        end
+        minimum = math.min(minimum or confirmed, confirmed)
+        maximum = math.max(maximum or count, count)
     end
-    if self.boundsBroad then minimum = self:GuaranteedCount(now, mode, total, Included) end
+    if self.boundsBroad then minimum = self:GuaranteedCount(now, mode, total - enemy, Included) end
     return { total = total, all = #self.bodies, inside = inside, outside = outside,
         unknown = unknown, minimum = minimum, maximum = maximum,
-        boundsBroad = self.boundsBroad, breakdown = breakdown,
+        boundsBroad = self.boundsBroad, enemy = enemy, ghost = ghost, breakdown = breakdown,
         nextExpiry = nextExpiry and nextExpiry - now }
 end
 
@@ -618,9 +726,24 @@ function Promise:Relevant(now, unit)
     if unit and self.marks[unit] then return true end
     if not unit and next(self.marks) then return true end
     for _, mark in ipairs(self.recent) do
-        if not mark.used and (not unit or mark.unit == unit) and now - mark.at <= 0.25 then return true end
+        if not mark.used and not mark.diedAt and (not unit or mark.unit == unit) and
+                now - mark.at <= 0.25 then return true end
     end
     return false
+end
+
+function Promise:TargetDied(unit, now)
+    for _, mark in ipairs(self.recent) do
+        if mark.unit == unit then mark.diedAt = now end
+    end
+    local mark = self.marks[unit]
+    if not mark then return end
+    self.marks[unit] = nil
+    -- Keep already queued consumptions before the death eligible. A later
+    -- consumer with this same ID may target the physical corpse instead.
+    mark.at, mark.diedAt, mark.early, mark.expired = now, now, true, true
+    self.recent[#self.recent + 1] = mark
+    self.expired = self.expired + 1
 end
 function Promise:Size(now)
     self:Expire(now)
@@ -628,8 +751,8 @@ function Promise:Size(now)
     for _ in pairs(self.marks) do size = size + 1 end
     return size
 end
-function Promise:Snapshot(now)
-    self:Expire(now)
+function Promise:Snapshot(now, readOnly)
+    if not readOnly then self:Expire(now) end
     local marks = {}
     for _, mark in pairs(self.marks) do
         marks[#marks + 1] = { unit = mark.unit, beginning = mark.beginning,
@@ -644,6 +767,7 @@ function Promise:TryConsume(at, now, unit, cutoff)
         local age = math.abs(mark.at - at)
         if not mark.used and (not unit or mark.unit == unit) and
                 (not cutoff or mark.generation <= cutoff) and mark.beginning <= at and
+                (not mark.diedAt or at < mark.diedAt) and
                 age <= 0.25 and (mark.early or (unit and mark.ending > at)) and
                 (not distance or age < distance) then chosen, distance = mark, age end
     end
@@ -703,14 +827,28 @@ end
 
 -- Guardian helpers.
 do
--- Timed pets (Spirit Guardian / Intensive Mender): cache the own-pet summon,
--- then require a death callback
--- near its recorded end. Recasting/despawning alone never creates a corpse.
+-- Both spirits require a pet death. Only Spirit Guardian can also match
+-- a confirmed replacement while the old summon has under 8 s remaining.
 local CT = CorpseTracker
 local math, pairs, type = math, pairs, type
 local Tracker = {}
 Tracker.__index = Tracker
-local GRACE = 0.25
+local GRACE, GUARDIAN_REMAINING = 0.25, 8
+-- Pet effect 118913 can start 390 ms after owner effect 118912.
+-- Pair their timers only when both offsets agree, without widening the
+-- death grace or the recast window. Mender never supplies an owner cast.
+local MAX_PET_DELAY = 0.5
+-- Stone Garden: a frame delivered the confirmed Guardian death 251 ms
+-- after the pet end. Only allow extra lag AFTER a matched natural expiry.
+local GUARDIAN_LATE_DEATH = 0.5
+local function OwnerEnd(self, beginning, ending)
+    if not self.castAt then return end
+    local offset = beginning - self.castAt
+    if offset >= 0 and offset <= MAX_PET_DELAY and
+            math.abs(ending - self.ownerEnd - offset) <= 0.05 then
+        return self.ownerEnd
+    end
+end
 
 local function Finite(value)
     return type(value) == "number" and value == value and
@@ -732,25 +870,64 @@ function Tracker:Track(tag, unitId, beginning, ending, now)
             math.abs(previous.beginning - beginning) <= GRACE then
         -- Duplicate/updated effect routes must retain the death deduplication.
         previous.ending = ending
+        previous.ownerEnd = OwnerEnd(self, beginning, ending)
         return true
     end
-    self.tags[tag] = { unitId = unitId, beginning = beginning, ending = ending }
+    self.tags[tag] = { tag = tag, unitId = unitId, beginning = beginning, ending = ending,
+        ownerEnd = OwnerEnd(self, beginning, ending) }
     return true
 end
 
-function Tracker:Death(tag, now)
-    local summon = self.tags[tag]
-    if not summon or summon.counted or not Finite(now) then return nil end
-    summon.counted = true
-    if math.abs(now - summon.ending) > GRACE then return nil end
+-- Use the old owner's timer when available. Pet creation and death can
+-- each trail the corresponding player effect by a few frames. GRACE only
+-- pairs events, it never widens the strict eight-second window.
+local function MatchReplacement(self, summon)
+    local cast = self.castAt
+    if not cast or not self.castInCombat or math.abs(cast - summon.deathAt) > GRACE
+            or cast <= summon.beginning or summon.ending <= cast - GRACE then return end
+    local ending = summon.ownerEnd or summon.ending
+    if not summon.ownerEnd and self.priorEnd and math.abs(self.priorEnd - ending) <= GRACE then ending = self.priorEnd end
+    local remaining = ending - cast
+    if remaining <= 0 or remaining >= GUARDIAN_REMAINING then return end
+    summon.remaining = remaining
     return summon
 end
 
+function Tracker:GuardianCast(beginning, ending, now, fighting)
+    if not Finite(beginning) or not Finite(ending) or not Finite(now) or
+            math.abs(beginning - now) > GRACE or ending <= beginning or ending - beginning > 60 or
+            (self.castAt and beginning <= self.castAt) then return end
+    self.priorEnd, self.castAt, self.ownerEnd = self.ownerEnd, beginning, ending
+    self.castInCombat = fighting
+    local pending = self.pending
+    self.pending = nil
+    if pending and self.tags[pending.tag] == pending then
+        return MatchReplacement(self, pending)
+    end
+end
+
+function Tracker:Death(tag, now, allowReplacement)
+    local summon = self.tags[tag]
+    if not summon or summon.counted or not Finite(now) then return nil end
+    summon.counted, summon.deathAt = true, now
+    if math.abs(now - summon.ending) <= GRACE or
+            (summon.ownerEnd and math.abs(now - summon.ownerEnd) <= GRACE) then return summon end
+    if summon.ownerEnd and now >= summon.ending and now >= summon.ownerEnd
+            and now - summon.ownerEnd <= GUARDIAN_LATE_DEATH then return summon end
+    if not allowReplacement or now >= summon.ending or
+            summon.ending - now > GUARDIAN_REMAINING + GRACE then return nil end
+    if MatchReplacement(self, summon) then return summon end
+    -- A death can arrive just before the new owner effect.
+    self.pending = summon
+end
+
 function Tracker:Forget(tag)
+    if self.pending and self.pending.tag == tag then self.pending = nil end
     self.tags[tag] = nil
 end
 
 function Tracker:Cleanup(now)
+    if self.pending and now - self.pending.deathAt > GRACE then self.pending = nil end
     for tag, summon in pairs(self.tags) do
         if now > summon.ending + 60 then self.tags[tag] = nil end
     end

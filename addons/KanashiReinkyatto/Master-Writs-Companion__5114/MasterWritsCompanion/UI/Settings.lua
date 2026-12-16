@@ -4,7 +4,12 @@ MasterWritsCompanion.Settings = {}
 
 -- Settings (the gear next to the main window's title): the price source and feedback.
 local GOLD = { 0.77, 0.76, 0.62, 1 }
-local window
+-- The authors as in the manifest, each in their colour.
+local AUTHORS = "|cFF77CC@KanashiReinkyatto|r & |cFFD700@KuraidamaSetsuro|r"
+-- The price addons under the drop-down: in use, installed, missing.
+local USED, INSTALLED, MISSING = MasterWritsCompanion.COLOR.GREEN, "D0D0D0", "6B6B6B"
+local MARGIN, HEADING_GAP = 18, 8
+local window, sourceBox
 
 -- Feedback: an in-game mail to the author on their megaserver (only there: mail can't reach another server), or
 -- the comments on the addon's ESOUI page.
@@ -15,27 +20,52 @@ local function CanMail()
   return GetWorldName() == FEEDBACK_SERVER
 end
 
--- The drop-down shows Auto (and the addon it uses) or the addon picked; without any price addon it is greyed and
--- the hint names the supported ones. Under it: what Auto means, the order the addons are tried in.
+-- "TTC > ESO-Hub > MM > ATT": the order Auto tries them in, each coloured by what it is now.
+local function PriceChain(current)
+  local installed = {}
+  for _, source in ipairs(MasterWritsCompanion.Price.Sources()) do installed[source] = true end
+  local parts = {}
+  for _, source in ipairs(MasterWritsCompanion.Price.Known()) do
+    local color = source == current and USED or installed[source] and INSTALLED or MISSING
+    table.insert(parts, MasterWritsCompanion.Colorize(color, source.short))
+  end
+  return table.concat(parts, " > ")
+end
+
+-- The drop-down shows Auto (and the addon it uses) or the addon picked, over the chain of price addons; without
+-- any it is greyed and the supported ones are named instead.
 function MasterWritsCompanion.Settings.Refresh()
   if not window then return end
   local Price = MasterWritsCompanion.Price
   local source = Price.Current()
-  local box = window:GetNamedChild("PriceSource")
-  local text = box:GetNamedChild("Text")
+  sourceBox:SetEnabled(source ~= nil)
   if not source then
-    text:SetText(L.SETTINGS_PRICE_NONE)
-    text:SetColor(0.6, 0.6, 0.6, 1)
-    window:GetNamedChild("PriceHint"):SetText(string.format(L.SETTINGS_PRICE_SUPPORTED, Price.KnownNames()))
+    sourceBox:SetSelectedItemText(L.SETTINGS_PRICE_NONE)
+    window:GetNamedChild("PriceChain"):SetText(string.format(L.SETTINGS_PRICE_SUPPORTED, Price.KnownNames()))
   else
-    text:SetText(Price.IsAuto() and string.format(L.SETTINGS_PRICE_AUTO_OF, source.name) or source.name)
-    text:SetColor(1, 1, 1, 1)
-    window:GetNamedChild("PriceHint"):SetText(L.SETTINGS_PRICE_HINT)
+    sourceBox:SetSelectedItemText(Price.IsAuto() and string.format(L.SETTINGS_PRICE_AUTO_OF, source.name) or source.name)
+    window:GetNamedChild("PriceChain"):SetText(string.format(L.SETTINGS_PRICE_AUTO_HINT, PriceChain(source)))
   end
-  box:GetNamedChild("Arrow"):SetHidden(source == nil)
-  window:GetNamedChild("PriceAuto"):SetText(string.format(L.SETTINGS_PRICE_AUTO_HINT, Price.KnownNames(true, " > ")))
-  local mail = window:GetNamedChild("FeedbackMail")
-  mail:SetEnabled(CanMail())
+  window:GetNamedChild("FeedbackMail"):SetEnabled(CanMail())
+end
+
+-- The lines at a heading's sides reach from the window's margins to it.
+local function FitHeading(name)
+  local title = window:GetNamedChild(name)
+  local width = (window:GetWidth() - MARGIN * 2 - title:GetTextWidth()) / 2 - HEADING_GAP
+  for _, side in ipairs({ "Left", "Right" }) do
+    window:GetNamedChild(name .. side):SetWidth(math.max(0, width))
+  end
+end
+
+-- As tall as its content. Measured once laid out; nothing is anchored to the window's bottom.
+local function FitWindow()
+  FitHeading("PriceTitle")
+  FitHeading("FeedbackTitle")
+  local top, bottom = window:GetTop(), window:GetNamedChild("FeedbackMail"):GetBottom()
+  if top and bottom and bottom > top then
+    window:SetHeight(bottom - top + MARGIN)
+  end
 end
 
 function MasterWritsCompanion.Settings.IsShown()
@@ -45,7 +75,6 @@ end
 function MasterWritsCompanion.Settings.Hide()
   if window and not window:IsHidden() then
     window:SetHidden(true)
-    ClearMenu()
   end
 end
 
@@ -56,6 +85,7 @@ function MasterWritsCompanion.Settings.Toggle()
     window:SetHidden(false)
     window:BringWindowToTop()
     MasterWritsCompanion.UI.FitTexts(window)
+    FitWindow()
   else
     MasterWritsCompanion.Settings.Hide()
   end
@@ -69,37 +99,31 @@ end
 local function Pick(key)
   MasterWritsCompanion.Price.SetSource(key)
   MasterWritsCompanion.Settings.Refresh()
+  FitWindow()
   MasterWritsCompanion.UI.OnPriceSourceChanged()
 end
 
--- Auto, then the installed price addons, most popular first; the current choice in yellow.
-function MasterWritsCompanion.Settings.ShowPriceSourceMenu(control)
+-- The drop-down's items, made as it opens: Auto, then the installed price addons, most popular first; the current
+-- choice in yellow.
+local function FillSources()
   local Price = MasterWritsCompanion.Price
-  local sources = Price.Sources()
-  if #sources == 0 then return end
   local current = not Price.IsAuto() and Price.Current() or nil
-  local function Label(text, chosen)
-    return chosen and MasterWritsCompanion.Colorize(MasterWritsCompanion.COLOR.YELLOW, text) or text
+  local function Add(text, key, chosen)
+    local name = chosen and MasterWritsCompanion.Colorize(MasterWritsCompanion.COLOR.YELLOW, text) or text
+    sourceBox:AddItem(sourceBox:CreateItemEntry(name, function() Pick(key) end), ZO_COMBOBOX_SUPPRESS_UPDATE)
   end
-  ClearMenu()
-  AddMenuItem(Label(L.SETTINGS_PRICE_AUTO, current == nil), function() Pick(nil) end)
-  for _, source in ipairs(sources) do
-    AddMenuItem(Label(source.name, source == current), function() Pick(source.key) end)
-  end
-  ShowMenu(control)
-end
-
-function MasterWritsCompanion.Settings.OnPriceSourceEnter(control)
-  local highlight = control:GetNamedChild("Highlight")
-  highlight:SetColor(GOLD[1], GOLD[2], GOLD[3], 0.15)
-  highlight:SetHidden(MasterWritsCompanion.Price.Current() == nil)
-  ZO_Tooltips_ShowTextTooltip(control, BOTTOM,
-    string.format(L.SETTINGS_PRICE_SUPPORTED, MasterWritsCompanion.Price.KnownNames()))
-end
-
-function MasterWritsCompanion.Settings.OnPriceSourceExit(control)
-  control:GetNamedChild("Highlight"):SetHidden(true)
   ZO_Tooltips_HideTextTooltip()
+  sourceBox:ClearItems()
+  Add(L.SETTINGS_PRICE_AUTO, nil, current == nil)
+  for _, source in ipairs(Price.Sources()) do
+    Add(source.name, source.key, source == current)
+  end
+  -- ClearItems empties the box's text too.
+  MasterWritsCompanion.Settings.Refresh()
+end
+
+local function OnPriceSourceEnter(control)
+  ZO_Tooltips_ShowTextTooltip(control, TOP, string.format(L.SETTINGS_PRICE_SUPPORTED, MasterWritsCompanion.Price.KnownNames()))
 end
 
 function MasterWritsCompanion.Settings.MailAuthors()
@@ -129,7 +153,23 @@ end
 function MasterWritsCompanion.Settings.Init()
   window = MasterWritsCompanion_SettingsWindow
   window:GetNamedChild("Solid"):SetColor(0, 0, 0, 0.85)
-  window:GetNamedChild("Version"):SetText("v" .. MasterWritsCompanion.VERSION)
+  sourceBox = ZO_ComboBox_ObjectFromContainer(window:GetNamedChild("PriceSource"))
+  sourceBox:SetSortsItems(false)
+  sourceBox:SetPreshowDropdownCallback(FillSources)
+  sourceBox:SetMouseOverCallbacks(OnPriceSourceEnter, ZO_Tooltips_HideTextTooltip)
+  window:GetNamedChild("Addon"):SetText("MasterWrits Companion |c999999v" .. MasterWritsCompanion.VERSION .. "|r")
+  window:GetNamedChild("Authors"):SetText(AUTHORS)
+  for _, name in ipairs({ "PriceTitle", "FeedbackTitle" }) do
+    local title = window:GetNamedChild(name)
+    for side, points in pairs({ Left = { RIGHT, LEFT, -HEADING_GAP }, Right = { LEFT, RIGHT, HEADING_GAP } }) do
+      local line = WINDOW_MANAGER:CreateControl(title:GetName() .. side, window, CT_TEXTURE)
+      -- Over the window's dark fill, which would dim it.
+      line:SetDrawLayer(DL_OVERLAY)
+      line:SetColor(GOLD[1], GOLD[2], GOLD[3], 0.5)
+      line:SetDimensions(1, 1)
+      line:SetAnchor(points[1], title, points[2], points[3], 0)
+    end
+  end
   local sv = MasterWritsCompanion.sv
   if sv.settingsLeft then
     window:ClearAnchors()

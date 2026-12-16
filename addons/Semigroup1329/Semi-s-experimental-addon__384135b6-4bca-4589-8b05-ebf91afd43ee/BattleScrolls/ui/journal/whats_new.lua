@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-field, inject-field -- ESO UI control stubs are incomplete
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 local journal = BattleScrolls.journal
 

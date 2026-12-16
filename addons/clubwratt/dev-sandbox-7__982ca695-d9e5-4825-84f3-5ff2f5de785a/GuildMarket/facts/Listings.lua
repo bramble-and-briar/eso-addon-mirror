@@ -6,6 +6,12 @@
 --                                   the stack, the price of the whole stack, when it ends (seconds since 1970,
 --                                   kept to the nearest hour), the seller's place among that trader's sellers
 --                                   (0: none). A listing past its end is still read: the reader passes over it
+--                                   by Listings.Stands
+--   Listings.Stands(ends, now) -> true or false
+--                                   THE one rule for "this listing still stands at `now`": its end is after `now`;
+--                                   at its end it stands no more. Every reader of a listing's end asks it: the
+--                                   standing listings (ends on the hour), his own (Own, to the minute), the Buy
+--                                   List's entries
 --   Listings.Add(item, kind, trader, stack, price, ends, seller) -> true or false
 --                                   adds a listing. Refused (false, nothing written): a stack under 1 or over
 --                                   8,099, a price under 0 or over 5,904,899,999, a kind or trader outside 1 to
@@ -80,6 +86,10 @@ function Listings.Read(i)
   local text, at = Runs.At(R, i)
   return Get2(text, at), Get2(text, at + 2), Get2(text, at + 4), Get5(text, at + 6),
     EPOCH + Get3(text, at + 11) * 3600, Get2(text, at + 14)
+end
+
+function Listings.Stands(ends, now)
+  return ends > now
 end
 
 -- Writes one listing's record, its end given in hours, under the item.

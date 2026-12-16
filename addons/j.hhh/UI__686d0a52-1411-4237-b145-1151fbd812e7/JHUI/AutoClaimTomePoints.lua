@@ -68,8 +68,8 @@ MyUIMover.Register(function()
     AutoClaimTomePointsSavedVariables=type(AutoClaimTomePointsSavedVariables)=="table" and AutoClaimTomePointsSavedVariables or {}
     SV=AutoClaimTomePointsSavedVariables
     if SV.hideOnly==nil then SV.hideOnly=false end
-    local options=MyUIMover.extraOptions
-    options[#options+1]={type="header",name="Auto-Claim or Hide Tome Challenges"}
+    local options={}
+    MyUIMover.extraOptions[#MyUIMover.extraOptions+1]={type="submenu",name="Auto-Claim / Hide Tome Points",controls=options}
     options[#options+1]={type="checkbox",name="Hide instead of auto-claim",default=false,
         getFunc=function() return SV.hideOnly==true end,
         setFunc=function(value) SV.hideOnly=value==true; CheckOperationMode() end}

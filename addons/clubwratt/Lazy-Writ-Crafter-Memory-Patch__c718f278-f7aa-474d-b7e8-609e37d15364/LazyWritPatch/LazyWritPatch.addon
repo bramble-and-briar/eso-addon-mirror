@@ -1,0 +1,14 @@
+## Title: Lazy Writ Crafter (Memory Patch)
+## Author: clubwratt
+## Version: 0.2.1
+## AddOnVersion: 201
+## APIVersion: 101051
+## Description: Cuts the add-on memory Dolgubon's Lazy Writ Crafter wastes on console. It stops the writ crafter's hidden debug text, rebuilt on every change to your bags, and places its container-opening hook once a UI load instead of once more at every loading screen. Changes nothing you see. Needs Dolgubon's Lazy Writ Crafter.
+## DependsOn: DolgubonsLazyWritCreator
+## ProdId: c718f278-f7aa-474d-b7e8-609e37d15364
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+LazyWritPatch.lua
+LazyWritPatchActions.lua
+Main.lua

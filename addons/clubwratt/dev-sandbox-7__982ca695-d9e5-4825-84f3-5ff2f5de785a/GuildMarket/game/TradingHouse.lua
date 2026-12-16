@@ -20,6 +20,8 @@
 --   TradingHouse.Tab() -> tab              the list the trader's screen has turned to: "browse", "sell" or "listings"
 --                                          (its three tabs, :97-120), "search" (any other: the Browse tab's search
 --                                          history or name list, :408-426); nothing where the screen is not made
+--   TradingHouse.ToBrowse()                the Browse tab's own list in sight, by the game's own turn to it (what its
+--                                          Back does from the search history or the name list, :413-426)
 --   TradingHouse.Where() -> where, kiosk, stores   where the store open was opened: TradingHouse.STALL, a guild
 --                                          trader's stall he walked up to, or TradingHouse.BANKER, a guild store
 --                                          opened from a banker. The game's two signs, read as the store opens:
@@ -43,7 +45,10 @@
 --   "page came" (search, page, slots, more)   the answer came and the game's results list holds it: the page's
 --                                          number (the first is 0), how many slots it has (0: an answer with no
 --                                          listing) and whether the game says another page follows
---   "search failed" (search, why)          the request was "refused", "timed out" or "given up": no page comes
+--   "search failed" (search, why, words)   the request was "refused", "timed out" or "given up": no page comes; or
+--                                          "not sent": the game ended this add-on's own search without sending it
+--                                          (its name match found no item of the name, or the name was too short:
+--                                          tradinghouse_shared.lua:501-507), words saying which
 --   TradingHouse.Search() -> search, kind, plain, page, more, cameAt
 --                                          the search in hand (cameAt: when its last page came, seconds). plain: its filters were read, each one, and none
 --                                          narrows it (STORE, OTHER); for ITEM, none but the item's own (no price
@@ -66,8 +71,10 @@
 --                                          order is kept aside and is the search's again at his next search of his
 --                                          own and as the trader is left; until then the page on show, the search
 --                                          and the list's header agree
---   TradingHouse.SearchItem(link) -> true or false   the game's own search of one item (LoadSearchItem, then the
---                                          Browse tab's Search), in the player's order
+--   TradingHouse.SearchItem(link) -> true, filled; or false   the game's own search of one item (LoadSearchItem,
+--                                          then the Browse tab's Search), in the player's order, with the item
+--                                          category the game fills taken off (All Items: its exact name finds it in
+--                                          any): `filled` names the category it had filled, nothing for All
 --   TradingHouse.KeepFilters() -> kept     the Browse tab's filters as they stand, by the game's own table of
 --                                          them (CreateSearchTable), with the visit and the search in hand;
 --                                          nothing where no trader is open
@@ -92,11 +99,19 @@
 --                                          search (Find Deals). One already sent cannot be taken back: its answer is
 --                                          noted as awaited by nobody (TradingHouse.Unawaited) and comes as any
 --                                          page does. False where nothing of that kind waits unsent
+--   TradingHouse.Yield() -> true or false  makes way for a request of the player's own (a purchase): a search of
+--                                          this add-on's, whoever asked it, that the game still holds unsent is
+--                                          taken back, and its asker is told "search failed" (search, "withdrawn")
+--                                          so that it asks again when its turn comes. A search of his own stays.
+--                                          False where nothing of the add-on's waits unsent
 --   TradingHouse.Unawaited() -> kind, seconds   while the answer of such a request lands (from "page came" to
 --                                          the end of the game's own handling of it): its kind, and the seconds
 --                                          since its asker ended; nothing otherwise
 --   TradingHouse.Cooldown() -> ms          what is left of the search cooldown
---   TradingHouse.Free() -> true or false   the trader takes a request now (none awaited, the store open)
+--   TradingHouse.Free() -> true or false   the trader takes a request now: the store open, no answer awaited, and
+--                                          no search waiting inside the game to be sent (the game holds one back
+--                                          while its cooldown runs and sends it by itself, tradinghouse_shared.lua
+--                                          :466-472: a request sent meanwhile would go out beside it)
 --   TradingHouse.Awaits() -> what, seconds, lock, queued   what the game's trader awaits an answer to, by its own
 --                                          search object: "a search", "a purchase", "a posting", "a cancel", "his
 --                                          listings" or nothing; for how long; its screen's lock: "held", "undone"
@@ -112,6 +127,7 @@ local Clock = GM.Clock
 local Log = GM.Log
 local Signal = GM.Signal
 local Events = GM.Events
+local Loop = GM.Loop
 local Guard = GM.Guard
 
 local TradingHouse = {}
@@ -141,6 +157,7 @@ local s = { id = 0, kind = TradingHouse.OTHER, plain = false, page = 0, more = f
 local expect, expectLink, asking = nil, nil, false
 local others = 0
 local ownPage = false           -- a page this add-on asked for (AskPage) has not been sent yet
+local yielding = false          -- TradingHouse.Yield is taking a search back
 local theirs = { kept = false, field = nil, up = nil }
 local awaitedAt = 0             -- when the game last said it awaits an answer (ms)
 -- A request of the add-on's own whose asker ended while its answer was on the way (asked), and that answer while it
@@ -262,15 +279,29 @@ local function DropAsk()
   return false
 end
 
+-- The game's reason for a search it ended unsent, in words.
+local function Outcome(outcome)
+  if outcome == TRADING_HOUSE_SEARCH_OUTCOME_NO_NAME_MATCHES then
+    return "its name match found no item of that name"
+  elseif outcome == TRADING_HOUSE_SEARCH_OUTCOME_NAME_SEARCH_TOO_SHORT then
+    return "the name too short to search"
+  end
+  return "the game's outcome " .. tostring(outcome)
+end
+
 local function OnListFilled()
   local search = TRADING_HOUSE_SEARCH
   local state = search:GetSearchState()
   if state == TRADING_HOUSE_SEARCH_STATE_NONE then
     local dropped = DropAsk()
-    if s.awaiting or expect or dropped then
+    if (s.awaiting or expect or dropped) and not yielding then
       s.awaiting, expect, expectLink = false, nil, nil
       Signal.Emit("search failed", s.id, "given up")
     end
+  elseif state == TRADING_HOUSE_SEARCH_STATE_COMPLETE and expect and not s.awaiting and not yielding then
+    -- (the game ended the add-on's own search without a request: no page and no answer comes for it)
+    expect, expectLink = nil, nil
+    Signal.Emit("search failed", s.id, "not sent", Outcome(search:GetSearchOutcome()))
   elseif state == TRADING_HOUSE_SEARCH_STATE_COMPLETE and s.awaiting then
     s.awaiting, orphan.came, orphan.asked = false, orphan.asked, false
     s.page, s.more, s.slots, s.cameAt = search:GetPage(), search:HasNextPage() == true, search:GetNumItemsOnPage(), Clock.Seconds()
@@ -350,12 +381,12 @@ function Enter()
     if attachTries < ATTACH_FRAMES then
       return EnterLater()
     end
-    Log.Add("capture", "the game's trader screen was not shown %s frames after a trader opened: this visit is not read", attachTries)
+    Log.Add("capture C09", "the game's trader screen was not shown %s frames after a trader opened: this visit is not read", attachTries)
     return
   end
   local id, name = GetCurrentTradingHouseGuildDetails()
   if type(id) ~= "number" or id <= 0 then
-    Log.Add("capture", "a trader opened and the game names no guild for it: this visit is not read")
+    Log.Add("capture C09", "a trader opened and the game names no guild for it: this visit is not read")
     return
   end
   guildId, guildName = id, tostring(name or "")
@@ -366,6 +397,7 @@ end
 
 local function OnOpened()
   attachTries, others, inside = 0, 0, true
+  Loop.Need()                 -- (he has turned to trading: what waited for that begins)
   Signal.Emit("trader opening")
   Enter()
 end
@@ -418,6 +450,10 @@ function TradingHouse.Tab()
   return "search"
 end
 
+function TradingHouse.ToBrowse()
+  TRADING_HOUSE_GAMEPAD:SetCurrentListObject(GAMEPAD_TRADING_HOUSE_BROWSE)
+end
+
 function TradingHouse.Where()
   if not guildId then
     return nil
@@ -461,7 +497,8 @@ function TradingHouse.Cooldown()
 end
 
 function TradingHouse.Free()
-  return guildId ~= nil and attached and TRADING_HOUSE_SEARCH:CanDoCommonOperation() == true
+  local search = TRADING_HOUSE_SEARCH
+  return guildId ~= nil and attached and search:CanDoCommonOperation() == true and search.waitingToSearch ~= true
 end
 
 function TradingHouse.Awaits()
@@ -500,6 +537,26 @@ function TradingHouse.SearchStore(clear)
   return true
 end
 
+-- The category the game's own search of an item filled, taken off again: All Items, with the category's own
+-- filters, by the category's own Reset (what the Browse tab's Reset Search does). The game picks it from the item's
+-- link and can pick one the trader does not file the item under (James, 2026-12-12: a Companion's Necklace "sets
+-- the category filter to armor, even though it's supposed to be jewelry"); and its match of the item's name is
+-- narrowed by the filters applied (tradinghouse_shared.lua:273-278), so under a wrong one it matches nothing and the
+-- game ends the search unsent (:501-507), or the search finds nothing. The exact name alone finds the item in every
+-- category, as the game itself searches an item it can place in none (tradinghousecategories_shared.lua:143-145).
+-- The name of the category it had filled; nothing where it filled All.
+local function CategoryOff()
+  local features = TRADING_HOUSE_SEARCH.features
+  local category = type(features) == "table" and features.searchCategoryFeature or nil
+  local params = category and category:GetCategoryParams()
+  if not params or params:IsAllItemsCategory() then
+    return nil
+  end
+  local name = params:GetFormattedName()
+  category:ResetSearch()
+  return type(name) == "string" and name ~= "" and name or tostring(params:GetKey())
+end
+
 function TradingHouse.SearchItem(link)
   if not guildId or not attached or type(link) ~= "string" then
     return false
@@ -508,10 +565,11 @@ function TradingHouse.SearchItem(link)
   asking = true
   expect, expectLink = TradingHouse.ITEM, link
   TRADING_HOUSE_SEARCH:LoadSearchItem(link)
+  local filled = CategoryOff()
   Signal.Emit("search handed", TradingHouse.ITEM)
   TRADING_HOUSE_GAMEPAD:EnterBrowseResults()
   asking = false
-  return true
+  return true, filled
 end
 
 function TradingHouse.KeepFilters()
@@ -556,6 +614,20 @@ function TradingHouse.Withdraw(kind)
   expect, expectLink = nil, nil
   search:CancelPendingSearch()
   DropAsk()
+  return true
+end
+
+function TradingHouse.Yield()
+  local search = TRADING_HOUSE_SEARCH
+  if not attached or search.waitingToSearch ~= true or not (expect or ownPage) then
+    return false
+  end
+  expect, expectLink = nil, nil
+  yielding = true             -- (the game tells its list of the cancel: that is no search given up)
+  search:CancelPendingSearch()
+  yielding = false
+  DropAsk()
+  Signal.Emit("search failed", s.id, "withdrawn")
   return true
 end
 

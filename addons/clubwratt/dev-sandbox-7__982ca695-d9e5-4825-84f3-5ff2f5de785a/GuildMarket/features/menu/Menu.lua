@@ -16,27 +16,92 @@
 -- menu (no ZO_MENU_ENTRIES), nothing is added and nothing said; where it has one but the entry cannot be put under
 -- Inventory, one ui: line says why. Each press writes one ui: line with what the opening did.
 --
+-- Triangle held on the main menu opens the same (James: "When I open my main menu and hold down triangle, I want it
+-- to automatically open the market, similar to if we were hovered over an item ... or whatever tab we're on"): one
+-- button, "Market", wherever the cursor stands in the menu. It is put once, at the load, among the menu's own
+-- buttons (MAIN_MENU_GAMEPAD.keybindStripDescriptor, made as the menu is made: zo_mainmenu_gamepad.lua:922-953),
+-- so the game's own screen puts it on the strip and takes it off with its own, as its scene shows and hides
+-- (zo_gamepadparametricscrolllistscreen.lua:517-533, 553-565) and as a panel of the menu's takes the strip
+-- (:1102-1119): the add-on adds and removes nothing at the menu's changes (crash #96 came as
+-- the main menu closed, while the add-on took its button off the strip at each hiding). It is the lookup's hold
+-- (features/lookup: on an item, that item in the Market), so the one hold means the Market in both. Where another
+-- button holds that hold on the menu (added after the menu's own, it takes the hold: the strip keeps the later), one
+-- ui: line says so as the menu is shown, once a UI load; where the menu has no buttons of its own to join, one line
+-- at the load.
+--
 --   Menu.ID     "GuildMarketMarket", the entry's id
 --   Menu.NAME   "Market", its word in the menu
+--   Menu.ASKED, Menu.OPENED   signals, for the trail: the Market is asked for from the menu (a press or the hold),
+--               and the opening has returned
+--   Menu.SCENE (state), Menu.ADDED, Menu.HELD   signals, for the trail: the menu's scene changes ("showing" first,
+--               told before anything of this file's runs for it), the entry put into the menu (once a UI load),
+--               the held button put among the menu's own buttons (once a UI load)
 local GM = GuildMarket
+local Parts = GM.Parts
 local Log = GM.Log
 local Guard = GM.Guard
 local Signal = GM.Signal
 local Loop = GM.Loop
+local Scenes = GM.Scenes
+local Input = GM.Input
 local Shell = GM.Shell
 
 local Menu = {}
 
 Menu.ID = "GuildMarketMarket"
 Menu.NAME = "Market"
+Menu.ASKED, Menu.OPENED = "menu market asked", "menu market opened"
+Menu.SCENE, Menu.ADDED, Menu.HELD = "main menu scene", "menu market added", "menu market held put"
+Signal.Declare(Menu.ASKED)
+Signal.Declare(Menu.OPENED)
+Signal.Declare(Menu.SCENE)
+Signal.Declare(Menu.ADDED)
+Signal.Declare(Menu.HELD)
 -- The guild history's icon for a trader's sales: the menu's own store icon is the Crown Store's.
 local ICON = "EsoUI/Art/Guild/History/Gamepad/gp_guildHistory_trader.dds"
 local INVENTORY_SCENE = "gamepad_inventory_root"
+local MENU_SCENE = "mainMenuGamepad"
+
+-- Each opening from the menu is marked for the trail before and after (features/diag/Trail), so a game that dies
+-- there leaves the next UI load a line ending at the step it reached, once the game's own write has carried it
+-- (James, 2026-12-11: a crash "while quickly opening my menu, holding the market button", of which no line was
+-- left). The Market is asked for at once, in the press.
+local function Open(how)
+  Signal.Emit(Menu.ASKED)
+  local opened = Shell.Home()
+  Signal.Emit(Menu.OPENED)
+  Log.Add("ui U06", "the main menu's Market was %s: the Market %s", how, opened == false and "did not open" or "opened")
+end
 
 local Pressed = Guard.Wrap("the menu's Market", function()
-  local opened = Shell.Home()
-  Log.Add("ui", "the main menu's Market was pressed: the Market %s", opened == false and "did not open" or "opened")
+  Open("pressed")
 end)
+
+-- The held button (its press is entered through Guard by Input).
+local BUTTON = { button = "quinary", name = Menu.NAME, run = function() Open("held") end }
+local ours = nil                -- whether the strip's held button is the Market's, once it is among the menu's
+local passed = false            -- one line was written: another button holds the hold on the menu
+
+-- The menu's scene: told to the trail; as it is shown, read (never changed) whether the hold is the Market's.
+local function OnMenu(state)
+  Signal.Emit(Menu.SCENE, state)
+  if state == "shown" and ours and not passed and not ours() then
+    passed = true
+    Log.Add("ui U06", "the main menu has no held Market button: another button holds its hold there")
+  end
+end
+
+-- The held button put once among the menu's own buttons.
+local function Join()
+  local menu = rawget(_G, "MAIN_MENU_GAMEPAD")
+  local group = type(menu) == "table" and menu.keybindStripDescriptor or nil
+  if type(group) ~= "table" then
+    Log.Add("ui U06", "the main menu has no held Market button: the menu's own buttons are not there")
+    return
+  end
+  ours = Input.Join(group, "the menu's Market", BUTTON)
+  Signal.Emit(Menu.HELD)
+end
 
 -- The Inventory entry's place: by the game's id for it, else by the scene it opens.
 local function InventoryPlace(entries)
@@ -86,17 +151,25 @@ local function Add()
   end
   local under = InventoryPlace(entries)
   if not under then
-    Log.Add("ui", "the Market's entry was not added to the main menu: the menu has no Inventory entry")
+    Log.Add("ui U06", "the Market's entry was not added to the main menu: the menu has no Inventory entry")
     return
   end
   local entry, why = Entry()
   if not entry then
-    Log.Add("ui", "the Market's entry was not added to the main menu: %s", why)
+    Log.Add("ui U06", "the Market's entry was not added to the main menu: %s", why)
     return
   end
   table.insert(entries, under + 1, entry)
+  Signal.Emit(Menu.ADDED)
+  Join()
+  Scenes.Watch(MENU_SCENE, "the menu's Market", OnMenu)
 end
 
-Signal.On(Loop.LOADED, Add)
+-- The part placed at the load, its setting read by then (game/Parts: decided as the facts open).
+Signal.On(Loop.LOADED, function()
+  if Parts.menu then
+    Add()
+  end
+end)
 
 GM.Menu = Menu

@@ -172,7 +172,35 @@ local function MaterialLink(material, itemId)
 end
 
 -- Older sessions saved every link: the plain ones are dropped once, at load.
+-- Hand-ins of followed master writ quests were once counted twice (a "handin:" entry next to the quest's own, in
+-- the same seconds, with the same vouchers): the extra ones are dropped, once per session.
+local function DropDoubleHandIns()
+  local session = MasterWritsCompanion.sv.session
+  if session.doubleHandInsDropped then return end
+  session.doubleHandInsDropped = true
+  local entries = Entries()
+  local followed = {}
+  for _, entry in pairs(entries) do
+    if entry.state == "completed" and not tostring(entry.uid):find("^handin:") and entry.finishedAt then
+      table.insert(followed, entry)
+    end
+  end
+  for uid, entry in pairs(entries) do
+    if tostring(uid):find("^handin:") and entry.craft then
+      for index, other in ipairs(followed) do
+        if other.character == entry.character and other.craft == entry.craft and other.vouchers == entry.vouchers
+            and math.abs(other.finishedAt - (entry.finishedAt or 0)) <= 2 then
+          entries[uid] = nil
+          table.remove(followed, index)
+          break
+        end
+      end
+    end
+  end
+end
+
 function MasterWritsCompanion.Journal.Compact()
+  DropDoubleHandIns()
   for _, entry in pairs(MasterWritsCompanion.sv.session.journal or {}) do
     for id, material in pairs(entry.materials or {}) do
       material.link = SavedLink(material.link, id)
@@ -181,9 +209,8 @@ function MasterWritsCompanion.Journal.Compact()
 end
 
 -- Writ used and quest accepted: it lives here now, with its share of the group's materials.
-function MasterWritsCompanion.Journal.RecordAccepted(writ, group)
-  -- Holiday quests get no entry.
-  if group.event then return end
+-- One writ's share of its group's materials.
+local function MaterialsOf(group)
   local materials = {}
   local pending = math.max(group.selectedCount, 1)
   for _, ingredient in ipairs(group.ingredients) do
@@ -194,10 +221,66 @@ function MasterWritsCompanion.Journal.RecordAccepted(writ, group)
       }
     end
   end
+  return materials
+end
+
+function MasterWritsCompanion.Journal.RecordAccepted(writ, group)
+  -- Holiday quests: see EventAccepted.
+  if group.event then return end
+  local materials = MaterialsOf(group)
   Entries()[writ.uid] = {
     uid = writ.uid, link = writ.link, craft = writ.type, vouchers = writ.vouchers, character = CharacterId(),
     state = "accepting", acceptedAt = GetTimeStamp(), materials = materials,
   }
+end
+
+-- A holiday quest this addon started (one at a time): its craft and materials wait for its hand-in.
+function MasterWritsCompanion.Journal.EventAccepted(group)
+  MasterWritsCompanion.sv.session.eventStarted = {
+    craft = group.type, kind = group.event, materials = MaterialsOf(group), character = CharacterId(),
+  }
+end
+
+local handIns = 0
+-- A followed quest marked completed this many seconds before the game says so is the same hand-in.
+local HAND_IN_MATCH_S = 10
+local function HandInEntry(craft, vouchers, materials)
+  handIns = handIns + 1
+  local uid = string.format("handin:%s:%d:%d", CharacterId(), GetTimeStamp(), handIns)
+  local now = GetTimeStamp()
+  Entries()[uid] = {
+    uid = uid, craft = craft, vouchers = vouchers, character = CharacterId(), state = "completed",
+    acceptedAt = now, finishedAt = now, materials = materials or {},
+  }
+end
+
+-- Every writ handed in counts in the session, whoever started or handed it in: a holiday writ (with what this
+-- addon knows of it when it started the quest), or a master writ quest the journal doesn't follow (no materials
+-- known; one it follows is marked when its quest leaves the journal).
+function MasterWritsCompanion.Journal.RecordHandIn(questName, vouchers, isEvent)
+  if isEvent then
+    local session = MasterWritsCompanion.sv.session
+    local started = session.eventStarted
+    session.eventStarted = nil
+    if started and started.character ~= CharacterId() then started = nil end
+    HandInEntry(started and started.craft, vouchers, started and started.materials)
+    return
+  end
+  -- One the journal follows: still active, or just marked completed (the game takes the quest out of the journal
+  -- before it says it is complete, seen in game). Each such entry answers for one hand-in.
+  local now = GetTimeStamp()
+  for _, entry in pairs(Entries()) do
+    if entry.character == CharacterId() and entry.questName == questName and not entry.handInSeen
+        and (entry.state == "active"
+          or (entry.state == "completed" and now - (entry.finishedAt or 0) <= HAND_IN_MATCH_S)) then
+      entry.handInSeen = true
+      return
+    end
+  end
+  local crafts = MasterWritsCompanion.sv.questCrafts and MasterWritsCompanion.sv.questCrafts[questName] or {}
+  local craft, count = nil, 0
+  for name in pairs(crafts) do craft, count = name, count + 1 end
+  HandInEntry(count == 1 and craft or nil, vouchers)
 end
 
 -- The quest that the most recent "accepting" writ of the same craft produced.
@@ -318,7 +401,7 @@ function MasterWritsCompanion.Journal.Writs()
   local writs = {}
   for _, entry in pairs(Entries()) do
     if entry.character == CharacterId() then
-      local writ = MasterWritsCompanion.Writs.FromLink(entry.link, entry.uid)
+      local writ = entry.link and MasterWritsCompanion.Writs.FromLink(entry.link, entry.uid)
       if writ then
         writ.state = entry.state == "accepting" and "active" or entry.state
         table.insert(writs, writ)

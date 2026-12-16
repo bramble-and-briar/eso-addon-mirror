@@ -71,6 +71,7 @@ AS.RULES = {
     StudsGroupFinderTweaksVars             = "settings",
     SurveyZoneListSavedVariables           = "settings",
     Untaunted_Save                         = "settings",
+    VotansMiniMap_Data                     = "settings",   -- 2026.12.12.03: minimap place, size and look
     WhoPulledVariables                     = "settings",
     WritWorthyVars                         = "settings",
 

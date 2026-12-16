@@ -50,6 +50,64 @@ local function SkillEntry(skillData)
     return { l = lineData:GetId(), i = skillIndex, a = BaseAbility(skillData) }
 end
 
+--------------------------------------------------
+-- Compact Skills
+--------------------------------------------------
+local decoded = setmetatable({}, { __mode = "kv" })
+
+local function Num(text)
+    if text == "" then return nil end
+    return tonumber(text)
+end
+
+function Shared.EncodeSkills(skills)
+    local parts = {}
+    for i = 1, #skills do
+        local e = skills[i]
+        parts[i] = (e.l or "") .. "," .. (e.i or "") .. "," .. (e.a or "") .. "," .. (e.r or "") .. "," .. (e.m or "")
+    end
+    return table.concat(parts, ";")
+end
+
+local function DecodeSkills(text)
+    local skills = {}
+    for l, i, a, r, m in string.gmatch(text, "([^,;]*),([^,;]*),([^,;]*),([^,;]*),([^,;]*)") do
+        skills[#skills + 1] = { l = Num(l), i = Num(i), a = Num(a), r = Num(r), m = Num(m) }
+    end
+    return skills
+end
+
+function Shared.Skills(build)
+    if type(build) ~= "table" then return {} end
+    if type(build.skills) == "table" then return build.skills end
+    if type(build.skillText) ~= "string" then return {} end
+    local skills = decoded[build]
+    if not skills or skills.text ~= build.skillText then
+        skills = { text = build.skillText, list = DecodeSkills(build.skillText) }
+        decoded[build] = skills
+    end
+    return skills.list
+end
+
+function Shared.CompactBuild(build)
+    if type(build) ~= "table" or type(build.skills) ~= "table" then return end
+    build.skillText = Shared.EncodeSkills(build.skills)
+    build.skills = nil
+end
+
+function Shared.CompactAll()
+    local raw = rawget(_G, "AllinOne_CharVars")
+    local profile = type(raw) == "table" and raw.Default
+    local account = type(profile) == "table" and profile[GetDisplayName()]
+    if type(account) ~= "table" then return end
+    for _, data in pairs(account) do
+        local builds = type(data) == "table" and data.builds
+        if type(builds) == "table" then
+            for i = 1, #builds do Shared.CompactBuild(builds[i]) end
+        end
+    end
+end
+
 local function ReadSkills()
     local skills = {}
     Shared.EachSkill(function(skillData)
@@ -254,7 +312,7 @@ function Shared.Snapshot(name)
     return {
         name       = name,
         saved      = GetTimeStamp(),
-        skills     = ReadSkills(),
+        skillText  = Shared.EncodeSkills(ReadSkills()),
         lines      = Shared.ClassLines(),
         bars       = ReadBars(),
         attributes = ReadAttributes(),
@@ -273,7 +331,7 @@ function Shared.CleanBuild()
     return {
         name       = Shared.CLEAN_NAME,
         clean      = true,
-        skills     = {},
+        skillText  = "",
         bars       = { [HOTBAR_CATEGORY_PRIMARY] = {}, [HOTBAR_CATEGORY_BACKUP] = {} },
         attributes = attributes,
         mundus     = {},

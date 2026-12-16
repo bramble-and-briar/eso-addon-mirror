@@ -1,6 +1,6 @@
 ## Title: LiveBuffUptime2
 ## APIVersion: 101051
-## Version: 2.4.18
+## Version: 2.4.20-cmx-test
 ## Author: FiNk3--F13--
 ## Description: Freely positioned effect icons with duration, live uptime and combat statistics for players and enemies.
 ## DependsOn: LibHarvensAddonSettings
@@ -20,5 +20,6 @@ StackUptime.lua
 LiveUptime.lua
 BuffReports.xml
 BuffReports.lua
+CombatDashboard.lua
 GroupPanels.lua
 LiveBuffUptime2.lua

@@ -2,8 +2,13 @@
 
 local ChatLogPreserverActions = {}
 
-local MAX_RESTORE_ATTEMPTS = 10
-local RESTORE_RETRY_DELAY_MS = 200
+-- The saved lines are printed again a share of a frame at a time. The game stops every add-on for the rest
+-- of a frame once add-ons have run for 1,000 ms in it, and its gamepad chat menu lays out its whole list for
+-- each line it is given (ZO_ChatMenu_Gamepad:AddMessage), so a long history printed in the frame of arrival
+-- ran past that on every UI load. The share is the few milliseconds a frame that staged work takes on a
+-- console; a line is never cut, so a frame takes this and the one line that crosses it.
+local RESTORE_STEP_MS = 4
+local RESTORE_UPDATE_NAME = ChatLogPreserver.name .. "Restore"
 
 local function GetState()
     return ChatLogPreserver.state
@@ -32,13 +37,19 @@ local function NotifyLogDialog(history)
     end
 end
 
+-- Whether the line now passing through the chat is a saved one being printed again. The mark is the frame it
+-- was made in, so that one left behind by a line the game cut short ends with that frame.
+local function IsPrintingAgain(state)
+    return state.printingAgainFrame == GetFrameTimeMilliseconds()
+end
+
 local function ShouldCapture()
     local state = GetState()
     local settings = GetSettings()
     if not state or not settings then
         return false
     end
-    if state.isRestoring then
+    if IsPrintingAgain(state) then
         return false
     end
     return settings.enabled == true
@@ -87,58 +98,38 @@ local function OnFormattedChatMessage(message, category)
     AppendHistory(message, category)
 end
 
-local function ReprintFormattedMessage(message, category)
-    if not message or not category then
+local function PrintAgain(entry)
+    local message = ChatLogPreserver.Utils.MessageOf(entry)
+    if not message or not entry.category then
         return
     end
-    if CHAT_ROUTER and CHAT_ROUTER.FireCallbacks then
-        CHAT_ROUTER:FireCallbacks("FormattedChatMessage", message, category, nil, nil, nil, nil, nil)
-        return
-    end
-
-    local chatSystem = ZO_GetChatSystem()
-    if chatSystem and chatSystem.OnFormattedChatMessage then
-        chatSystem:OnFormattedChatMessage(message, category, nil, nil, nil, nil, nil)
-    end
+    local state = GetState()
+    state.printingAgainFrame = GetFrameTimeMilliseconds()
+    CHAT_ROUTER:FireCallbacks("FormattedChatMessage", message, entry.category)
+    state.printingAgainFrame = nil
 end
 
-local function RestoreHistoryInternal(attempt)
-    local state = GetState()
-    local savedVars = GetSavedVars()
-    local settings = GetSettings()
-    if not state or not savedVars or not settings then
-        return
-    end
-    if not settings.enabled then
-        return
-    end
-    if state.didRestore then
-        return
-    end
-
-    local history = savedVars.history
-    if not history or #history == 0 then
-        state.didRestore = true
-        return
-    end
-
+-- One frame's share of the lines to print again; the update handler until the last is printed.
+local function RestoreStep()
     local chatSystem = ZO_GetChatSystem()
     if not chatSystem or not chatSystem.loaded then
-        if attempt < MAX_RESTORE_ATTEMPTS then
-            zo_callLater(function()
-                RestoreHistoryInternal(attempt + 1)
-            end, RESTORE_RETRY_DELAY_MS)
-        end
         return
     end
 
-    state.isRestoring = true
-    for i = 1, #history do
-        local entry = history[i]
-        ReprintFormattedMessage(ChatLogPreserver.Utils.MessageOf(entry), entry.category)
-    end
-    state.isRestoring = false
-    state.didRestore = true
+    local state = GetState()
+    local lines = state.restoreLines
+    local stopAt = GetGameTimeMilliseconds() + RESTORE_STEP_MS
+    repeat
+        local index = state.restoreNext
+        if index > #lines then
+            EVENT_MANAGER:UnregisterForUpdate(RESTORE_UPDATE_NAME)
+            state.restoreLines = nil
+            return
+        end
+        -- Counted before it is printed: a line the game cuts short is passed over, never printed twice.
+        state.restoreNext = index + 1
+        PrintAgain(lines[index])
+    until GetGameTimeMilliseconds() >= stopAt
 end
 
 function ChatLogPreserverActions.RegisterChatCallback()
@@ -150,8 +141,24 @@ function ChatLogPreserverActions.RegisterChatCallback()
     state.isChatCallbackRegistered = true
 end
 
+---Starts printing the saved lines again, once in a UI load: as many of the newest as the game's chat holds,
+---oldest first. The lines are taken now, so what is said or trimmed while they come back changes nothing.
 function ChatLogPreserverActions.RestoreHistory()
-    RestoreHistoryInternal(1)
+    local state = GetState()
+    local savedVars = GetSavedVars()
+    local settings = GetSettings()
+    if not state or not savedVars or not settings then
+        return
+    end
+    if not settings.enabled or state.didRestore then
+        return
+    end
+    state.didRestore = true
+
+    local Utils = ChatLogPreserver.Utils
+    state.restoreLines = Utils.Newest(savedVars.history, Utils.GAME_CHAT_LINES)
+    state.restoreNext = 1
+    EVENT_MANAGER:RegisterForUpdate(RESTORE_UPDATE_NAME, 0, RestoreStep)
 end
 
 function ChatLogPreserverActions.EnforceMaxEntries()

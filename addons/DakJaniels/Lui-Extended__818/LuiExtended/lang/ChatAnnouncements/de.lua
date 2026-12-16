@@ -24,6 +24,7 @@ local strings =
     LUIE_STRING_CA_CURRENCY_UNDAUNTED = " <<1[Schlüssel der Unerschrockenen/Schlüssel der Unerschrockenen]>>",               -- Have to create singular strings here to use to prevent plural quantities from being double s
     LUIE_STRING_CA_CURRENCY_UNDAUNTED_CRESTS = " <<1[Wappen der Unerschrockenen/Wappen der Unerschrockenen]>>",              -- P51
     LUIE_STRING_CA_CURRENCY_ENDLESS = " <<1[Archival Fortune/Archival Fortunes]>>",                                          -- Have to create singular strings here to use to prevent plural quantities from being double s
+    LUIE_STRING_CA_CURRENCY_IMPERIAL_FRAGMENTS = " <<1[Kaiserfragment/Kaiserfragmente]>>",                                   -- Have to create singular strings here to use to prevent plural quantities from being double s
     LUIE_STRING_CA_DEBUG_MSG_CURRENCY = "Currency Change Reason <<1>> ausgelöst - Bitte poste in den LuiExtended Kommentaren auf ESOUI.com eine Beschreibung, was diesen Fehler ausgelöst hat. Danke!",
     LUIE_STRING_CA_DUEL_INVITE_ACCEPTED = "Duell-Herausforderung akzeptiert.",
     LUIE_STRING_CA_DUEL_INVITE_CANCELED = "Duell-Herausforderung zurückgezogen.",
@@ -326,6 +327,7 @@ local strings =
     LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALUNDAUNTED = "Schlüssel gesamt: %s",
     LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALUNDAUNTEDCRESTS = "Wappen gesamt: %s",
     LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALENDLESS = "Schicksale gesamt: %s",
+    LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALIMPERIALFRAGMENTS = "Fragmente gesamt: %s",
     LUIE_STRING_CA_STORAGE_RIDINGTYPE1 = "Verbesserung der Reitgeschwindigkeit",
     LUIE_STRING_CA_STORAGE_RIDINGTYPE2 = "Verbesserung der Reitkapazität",
     LUIE_STRING_CA_STORAGE_RIDINGTYPE3 = "Verbesserung der Reitausdauer",
@@ -532,6 +534,8 @@ local strings =
     LUIE_STRING_LAM_CA_CURRENCY_TOMECHALLENGEREROLLSTOTAL_MSG_TP = "Wähle die Syntax für die Gesamte-Tome-Neuwürfe-Nachricht.\nStandard: Gesamte Tome-Neuwürfe: %s",
     LUIE_STRING_LAM_CA_CURRENCY_ENDLESSTOTAL_MSG = "Syntax für Gesamte Archival-Schätze",
     LUIE_STRING_LAM_CA_CURRENCY_ENDLESSTOTAL_MSG_TP = "Wähle die Syntax für die Gesamte-Archival-Schätze-Nachricht.\nStandard: Gesamte Schätze: %s",
+    LUIE_STRING_LAM_CA_CURRENCY_IMPERIALFRAGMENTSTOTAL_MSG = "Syntax: Kaiserfragmente gesamt",
+    LUIE_STRING_LAM_CA_CURRENCY_IMPERIALFRAGMENTSTOTAL_MSG_TP = "Wähle den Syntax für die Nachricht der gesamten Kaiserfragmente.\nStandard: Fragmente gesamt: %s",
     LUIE_STRING_LAM_CA_CURRENCY_GOLD = "Goldänderungen anzeigen", -- TODO: Add Tooltip with finalized color value
     LUIE_STRING_LAM_CA_CURRENCY_GOLD_TP = "Drucke eine kontextsensitive Benachrichtigung in den Chat, wenn Gold gewonnen oder verloren wird.",
     LUIE_STRING_LAM_CA_CURRENCY_GOLDCOLOR = "Gold-Farbe",
@@ -810,6 +814,13 @@ local strings =
     LUIE_STRING_LAM_CA_CURRENCY_SHOWENDLESSNAME_TP = "Name für Archiv-Schätze anzeigen.\nStandard: <<1[Archiv-Schatz/Archiv-Schätze]>>",
     LUIE_STRING_LAM_CA_CURRENCY_SHOWENDLESSTOTAL = "Gesamte Archiv-Schätze als Suffix anzeigen",
     LUIE_STRING_LAM_CA_CURRENCY_SHOWENDLESSTOTAL_TP = "Zeigt die Gesamtanzahl der Archiv-Schätze nach der Änderung an.",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTS = "Kaiserfragment-Änderungen anzeigen",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTS_TP = "Druckt eine kontextsensitive Benachrichtigung in den Chat, wenn Kaiserfragmente belohnt oder ausgegeben werden.",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSCOLOR = "Kaiserfragment-Farbe",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSNAME = "Kaiserfragment-Name",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSNAME_TP = "Name für Kaiserfragmente anzeigen.\nStandard: <<1[Kaiserfragment/Kaiserfragmente]>>",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSTOTAL = "Gesamte Kaiserfragmente als Suffix anzeigen",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSTOTAL_TP = "Zeigt die Gesamtanzahl der Kaiserfragmente nach der Änderung an.",
     LUIE_STRING_LAM_CA_CURRENCY_SHOWICONS = "Währungssymbole anzeigen",
     LUIE_STRING_LAM_CA_CURRENCY_SHOWICONS_TP = "Zeigt ein Symbol für den jeweiligen Währungstyp an, wenn eine Benachrichtigung ausgegeben wird.",
     LUIE_STRING_LAM_CA_CURRENCY_SHOWTOKENS = "Outfit-Stil-Token-Änderungen anzeigen",
@@ -1508,6 +1519,9 @@ local strings =
     LUIE_STRING_LAM_CA_RUMOR_COMPLETE_TP = "Zeigt <<1>>, wenn ein Gerücht untersucht wurde.",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED = "Gerücht konnte nicht begonnen werden anzeigen - <<1>>",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED_TP = "Zeigt <<1>>, wenn ein Gerücht nicht begonnen werden kann.",
+    LUIE_STRING_LAM_CA_VENGEANCE_HEADER = "Vergeltung-Bekanntgaben",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED = "Vergeltung-Ausstattung ausgerüstet anzeigen - <<1>>",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP = "Zeigt <<1>>, wenn eine Vergeltung-Ausstattung ausgerüstet wird.",
 
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS = "Nachtmarkt-Belohnung-erhalten-Nachrichten anzeigen - <<1>>",
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS_TP = "Zeigt <<1>> für erhaltene Nachtmarkt-Belohnungen (jede Belohnungszeile wird explizit abgeglichen, z. B. Aracs Opfer erhalten).",
@@ -1537,7 +1551,7 @@ local strings =
     LUIE_STRING_LAM_CA_LCM_TIMEPREFIX = "LibChatMessage-Zeitpräfix",
     LUIE_STRING_LAM_CA_LCM_TIMEPREFIX_TP = "Zeitstempel vor Bibliotheks-Chatzeilen anzeigen.\\\\nWie /chatmessage time.",
     LUIE_STRING_LAM_CA_LOOT_SHOWCOLLECTIONSTATUS = "Sammlungsstatus anzeigen",
-    LUIE_STRING_LAM_CA_LOOT_SHOWCOLLECTIONSTATUS_TP = "Bei Beute-Bekanntgaben grünes Häkchen, wenn Sammlungsstück bekannt ist, oder rotes X, wenn nicht.",
+    LUIE_STRING_LAM_CA_LOOT_SHOWCOLLECTIONSTATUS_TP = "Bei Gegenstands-Bekanntgaben (Beute, Post, Handel, Händler, Bank usw.) grünes Häkchen, wenn Sammlungsstück, Rezept, Stilbuch, Buch, Grimoire oder Schreibskript bekannt ist, oder rotes X, wenn nicht.",
     LUIE_STRING_LAM_CA_MISC_PROGRESS = "<<2>>-Fortschritt anzeigen - <<1>>",
     LUIE_STRING_LAM_CA_MISC_PROGRESS_TP = "Zeigt <<1>>, wenn Fortschritt zum Abschluss von <<2>> gemacht wird.",
     LUIE_STRING_LAM_CA_QUEST_COUNTER_FILTER_ADD = "Filter hinzufügen",
@@ -1724,4 +1738,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

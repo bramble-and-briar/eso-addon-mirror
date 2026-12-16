@@ -9,13 +9,16 @@ local LUIE = LUIE
 -- Unit Frames namespace
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
+local AddMenuItem = AddMenuItem
+local GetString = GetString
+local MENU_ADD_OPTION_LABEL = MENU_ADD_OPTION_LABEL
 
 --- Small-group / raid unit backdrop or top-info strip (`control`, `topInfo`) - `defaultUnitTag` set in CustomFrames build and refreshed in `_MenuFunctions.lua`.
---- @class LUIE_GroupFrameInteractionControl : Control
+--- @class UnitFrames.GroupFrameInteractionControl : Control
 --- @field defaultUnitTag string
 
 -- Right Click function for group frames - updated to match ZOS implementation
---- @param self LUIE_GroupFrameInteractionControl
+--- @param self UnitFrames.GroupFrameInteractionControl
 --- @param button MouseButtonIndex Which mouse button was released; compare to MOUSE_BUTTON_INDEX_* constants.
 --- @param upInside boolean True when the mouse was released over this control.
 function UnitFrames.GroupFrames_OnMouseUp(self, button, upInside)

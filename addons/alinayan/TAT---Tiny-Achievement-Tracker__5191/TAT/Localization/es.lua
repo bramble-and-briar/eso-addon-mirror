@@ -1,5 +1,5 @@
-TAT = TAT or {}
-TAT.L = {
+local AlinayanTinyAchievementTracker = AlinayanTinyAchievementTracker
+AlinayanTinyAchievementTracker.L = {
     addonDisplayName = "TAT - Seguimiento de logros",
     emptyPanel = "No hay logros fijados. Añade alguno desde el diario.",
     notFound = "No se pudo encontrar este logro.",
@@ -21,7 +21,7 @@ TAT.L = {
     currentCharacter = "Personaje actual",
     on = "Sí",
     off = "No",
-    scopeTooltip = "Los logros de cuenta se comparten. Los logros del personaje permanecen en ese personaje.",
+    scopeTooltip = "Los logros fijados para la cuenta solo se comparten en el servidor actual. Los logros de personaje siguen vinculados a ese personaje.",
     commandHelp = "/tat muestra u oculta el panel; /tat settings abre los ajustes; /tat show y /tat hide lo muestran u ocultan.",
-    loaded = "Cargado. Fija logros desde el diario; usa /tat settings para abrir los ajustes.",
+    toggleTracker = "Mostrar u ocultar el panel",
 }

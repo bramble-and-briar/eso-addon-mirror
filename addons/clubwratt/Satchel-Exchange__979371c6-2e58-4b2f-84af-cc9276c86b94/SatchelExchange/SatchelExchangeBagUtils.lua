@@ -21,7 +21,7 @@ end
 ---@field label string The switch's label on the settings page
 ---@field itemName string|nil The item's English name in the game, for the tooltip
 
----@class SatchelExchangeUnopenedGroup A section of the settings page
+---@class SatchelExchangeUnopenedGroup A section (a folder on the console) of the settings page
 ---@field label string
 ---@field entries SatchelExchangeUnopenedEntry[]
 
@@ -46,31 +46,31 @@ SatchelExchangeBagUtils.UNOPENED_GROUPS = {
     {
         label = "Unopened survey reports",
         entries = {
-            { itemId = 219853, setting = "openSurveyAlchemist", label = "Open Alchemist surveys", itemName = "Unidentified Alchemist Survey Report" },
-            { itemId = 219849, setting = "openSurveyBlacksmith", label = "Open Blacksmith surveys", itemName = "Unidentified Blacksmith Survey Report" },
-            { itemId = 219850, setting = "openSurveyClothier", label = "Open Clothier surveys", itemName = "Unidentified Clothier Survey Report" },
-            { itemId = 219852, setting = "openSurveyEnchanter", label = "Open Enchanter surveys", itemName = "Unidentified Enchanter Survey Report" },
-            { itemId = 219854, setting = "openSurveyJewelry", label = "Open Jewelry Crafter surveys", itemName = "Unidentified Jewelry Crafter Survey Report" },
-            { itemId = 219851, setting = "openSurveyWoodworker", label = "Open Woodworker surveys", itemName = "Unidentified Woodworker Survey Report" },
+            { itemId = 219853, setting = "openSurveyAlchemist", label = "Alchemist surveys", itemName = "Unidentified Alchemist Survey Report" },
+            { itemId = 219849, setting = "openSurveyBlacksmith", label = "Blacksmith surveys", itemName = "Unidentified Blacksmith Survey Report" },
+            { itemId = 219850, setting = "openSurveyClothier", label = "Clothier surveys", itemName = "Unidentified Clothier Survey Report" },
+            { itemId = 219852, setting = "openSurveyEnchanter", label = "Enchanter surveys", itemName = "Unidentified Enchanter Survey Report" },
+            { itemId = 219854, setting = "openSurveyJewelry", label = "Jewelry Crafter surveys", itemName = "Unidentified Jewelry Crafter Survey Report" },
+            { itemId = 219851, setting = "openSurveyWoodworker", label = "Woodworker surveys", itemName = "Unidentified Woodworker Survey Report" },
         },
     },
     {
         label = "Unopened master writs",
         entries = {
-            { itemId = 217922, setting = "openWritAlchemy", label = "Open Alchemy writs", itemName = "Unknown Alchemy Writ" },
-            { itemId = 217917, setting = "openWritBlacksmithing", label = "Open Blacksmithing writs", itemName = "Unknown Blacksmithing Writ" },
-            { itemId = 217918, setting = "openWritClothier", label = "Open Clothier writs", itemName = "Unknown Clothier Writ" },
-            { itemId = 217920, setting = "openWritEnchanting", label = "Open Enchanting writs", itemName = "Unknown Enchanting Writ" },
-            { itemId = 217923, setting = "openWritJewelry", label = "Open Jewelry Crafter writs", itemName = "Unknown Jewelry Crafter Writ" },
-            { itemId = 217921, setting = "openWritProvisioning", label = "Open Provisioning writs", itemName = "Unknown Provisioning Writ" },
-            { itemId = 217919, setting = "openWritWoodworking", label = "Open Woodworking writs", itemName = "Unknown Woodworking Writ" },
+            { itemId = 217922, setting = "openWritAlchemy", label = "Alchemy writs", itemName = "Unknown Alchemy Writ" },
+            { itemId = 217917, setting = "openWritBlacksmithing", label = "Blacksmithing writs", itemName = "Unknown Blacksmithing Writ" },
+            { itemId = 217918, setting = "openWritClothier", label = "Clothier writs", itemName = "Unknown Clothier Writ" },
+            { itemId = 217920, setting = "openWritEnchanting", label = "Enchanting writs", itemName = "Unknown Enchanting Writ" },
+            { itemId = 217923, setting = "openWritJewelry", label = "Jewelry Crafter writs", itemName = "Unknown Jewelry Crafter Writ" },
+            { itemId = 217921, setting = "openWritProvisioning", label = "Provisioning writs", itemName = "Unknown Provisioning Writ" },
+            { itemId = 217919, setting = "openWritWoodworking", label = "Woodworking writs", itemName = "Unknown Woodworking Writ" },
         },
     },
     {
         label = "Unopened maps, leads and other",
         entries = {
-            { itemId = 224681, setting = "openTreasureMaps", label = "Open treasure maps", itemName = "Unopened Treasure Map" },
-            { itemId = nil, setting = UNOPENED_OTHER_SETTING, label = "Open leads and other unopened items", itemName = nil },
+            { itemId = 224681, setting = "openTreasureMaps", label = "Treasure maps", itemName = "Unopened Treasure Map" },
+            { itemId = nil, setting = UNOPENED_OTHER_SETTING, label = "Leads and other unopened items", itemName = nil },
         },
     },
 }
@@ -93,27 +93,82 @@ function SatchelExchangeBagUtils.GetUnopenedSetting(slotIndex)
     return unopenedSettingByItemId[GetItemId(BAG_BACKPACK, slotIndex)] or UNOPENED_OTHER_SETTING
 end
 
----What kind of openable container a backpack slot holds, or nil. Style pages
----are containers to the game but using one learns the style, so they are
----never openable here. "unopened" is the game's own name for its stackable
----container type: survey reports, master writs, treasure maps, tradeable
----antiquity leads and the Nowhere Key (which of them a slot holds is
+---The specialized types of a container (ITEMTYPE_CONTAINER) that is opened by
+---taking everything it holds, which is all the unboxer does: the plain
+---container and the event box. Every other specialized type stays shut, the
+---ones the game has yet to add included. Two are in use today: the style page
+---(using one learns the style) and the treasure map box (below). Of 1,743
+---containers in UESP's item database (esoitem.uesp.net, read 2026-12-11),
+---1,508 are plain, 231 are event boxes and 4 are treasure map boxes.
+---@type table<integer, boolean> specializedItemType -> true
+local OPENABLE_CONTAINER_TYPES = {
+    [SPECIALIZED_ITEMTYPE_CONTAINER] = true,
+    [SPECIALIZED_ITEMTYPE_CONTAINER_EVENT] = true,
+}
+
+---The Explorer's Pack treasure map boxes: given once per account at the
+---game's launch and drawn from one map at a time ("Once a map is removed, it
+---cannot be returned to the box!"), so players keep them boxed for years.
+---The game types them as containers of the treasure map kind
+---(SPECIALIZED_ITEMTYPE_TROPHY_TREASURE_MAP), which OPENABLE_CONTAINER_TYPES
+---already leaves shut; the ids hold should the game ever type them plain,
+---since emptying one cannot be undone. Ids and names are those of UESP's item
+---database (esoitem.uesp.net/itemLink.php?itemid=<id>, read 2026-12-11).
+---@type table<integer, string> itemId -> English item name
+local TREASURE_MAP_BOX_NAMES = {
+    [45879] = "Covenant Treasure Maps",
+    [45880] = "Dominion Treasure Maps",
+    [45881] = "Pact Treasure Maps",
+    [45882] = "Coldharbour Treasure Map",
+}
+
+---What kind of openable container an item is, or nil, from what the game
+---says of it. "unopened" is the game's own name for its stackable container
+---type: survey reports, master writs, treasure maps, tradeable antiquity
+---leads and the Nowhere Key (which of them a slot holds is
 ---GetUnopenedSetting's answer).
----@param slotIndex integer
+---@param itemType integer
+---@param specializedItemType integer
+---@param itemId integer
 ---@return string|nil kind "container" | "unopened" | "geode"
-function SatchelExchangeBagUtils.GetContainerKind(slotIndex)
-    local itemType, specializedItemType = GetItemType(BAG_BACKPACK, slotIndex)
-    if specializedItemType == SPECIALIZED_ITEMTYPE_CONTAINER_STYLE_PAGE then
+local function GetKind(itemType, specializedItemType, itemId)
+    if TREASURE_MAP_BOX_NAMES[itemId] then
         return nil
     end
     if itemType == ITEMTYPE_CONTAINER then
-        return "container"
+        return OPENABLE_CONTAINER_TYPES[specializedItemType] and "container" or nil
     elseif itemType == ITEMTYPE_CONTAINER_STACKABLE then
         return "unopened"
     elseif itemType == ITEMTYPE_CONTAINER_CURRENCY then
         return "geode"
     end
     return nil
+end
+
+---What kind of openable container a backpack slot holds, or nil.
+---@param slotIndex integer
+---@return string|nil kind "container" | "unopened" | "geode"
+function SatchelExchangeBagUtils.GetContainerKind(slotIndex)
+    local itemType, specializedItemType = GetItemType(BAG_BACKPACK, slotIndex)
+    return GetKind(itemType, specializedItemType, GetItemId(BAG_BACKPACK, slotIndex))
+end
+
+---The name of the item in a backpack slot as the game shows it: "<<t:1>>" is
+---the game's own item-name format (SI_TOOLTIP_ITEM_NAME), which title-cases
+---the raw name and drops its grammar markers.
+---@param slotIndex integer
+---@return string
+function SatchelExchangeBagUtils.GetItemDisplayName(slotIndex)
+    return zo_strformat("<<t:1>>", GetItemName(BAG_BACKPACK, slotIndex))
+end
+
+---What kind of openable container an item link names, or nil: the same answer
+---GetContainerKind gives for the item once it is in the backpack.
+---@param itemLink string
+---@return string|nil kind "container" | "unopened" | "geode"
+function SatchelExchangeBagUtils.GetItemLinkContainerKind(itemLink)
+    local itemType, specializedItemType = GetItemLinkItemType(itemLink)
+    return GetKind(itemType, specializedItemType, GetItemLinkItemId(itemLink))
 end
 
 ---Whether opening the container in a backpack slot puts items in the
@@ -238,39 +293,6 @@ function SatchelExchangeBagUtils.IsBlockedByItem(readiness)
     return not IsItemReady(readiness)
         and IsPlayerStateReady(readiness)
         and readiness.cooldownRemainMs == 0
-end
-
----A number that changes exactly when the set of blocking gates does (the
----cooldown counts as on or off, not by how much is left).
----@param readiness SatchelExchangeUseReadiness
----@return integer
-function SatchelExchangeBagUtils.GetBlockKey(readiness)
-    return (readiness.usable and 0 or 1)
-        + (readiness.usableOnlyFromActionSlot and 2 or 0)
-        + (readiness.canInteract and 0 or 4)
-        + (readiness.cooldownRemainMs > 0 and 8 or 0)
-        + (readiness.hudScene and 0 or 16)
-        + (readiness.inCombat and 32 or 0)
-        + (readiness.dead and 64 or 0)
-        + (readiness.looting and 128 or 0)
-        + (readiness.swimming and 256 or 0)
-        + readiness.interactionType * 512
-end
-
----@param readiness SatchelExchangeUseReadiness
----@return string
-function SatchelExchangeBagUtils.FormatUseReadiness(readiness)
-    return string.format("usable=%s onlyFromActionSlot=%s canInteract=%s cooldownMs=%d hudScene=%s interaction=%d inCombat=%s dead=%s swimming=%s looting=%s",
-        tostring(readiness.usable),
-        tostring(readiness.usableOnlyFromActionSlot),
-        tostring(readiness.canInteract),
-        readiness.cooldownRemainMs,
-        tostring(readiness.hudScene),
-        readiness.interactionType,
-        tostring(readiness.inCombat),
-        tostring(readiness.dead),
-        tostring(readiness.swimming),
-        tostring(readiness.looting))
 end
 
 SatchelExchange.BagUtils = SatchelExchangeBagUtils

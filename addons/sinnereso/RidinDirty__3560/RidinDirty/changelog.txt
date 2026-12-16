@@ -1,5 +1,7 @@
-2026.12.10
-- As expected wide open /tp was a little much and conflicting with housing so I have filtered housing out to give this a whirl.
+2026.12.11
+- Re-added the Teleport & EasyTravel /tp compatability check.
+- Fixed nil error if you typed /tp and nothing else.
+- Improved loot & junk manager performance.
 ** POSSIBLE FUTURE OPTIONS **
 - bank manager toggle oddities.
 - improve avt efficiency

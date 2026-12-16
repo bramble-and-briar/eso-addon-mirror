@@ -23,8 +23,11 @@ function T.Apply(records, tag, owner, started, ending, now)
 end
 
 function T.Text(record, now)
-    local elapsed = math.max(0, now - record.started)
-    return tostring(math.floor(elapsed)), elapsed >= 12
+    -- The effect expiry follows the current across holders; the warning is personal.
+    local remaining = math.max(0, record.ending - math.max(now, record.started))
+    local elapsed = math.max(0, now - (record.holdStarted or record.started))
+    -- Show completed remaining seconds, without adding a displayed second.
+    return tostring(math.floor(remaining)), elapsed >= 12
 end
 
 function T.Remaining(record, now)

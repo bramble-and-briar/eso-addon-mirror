@@ -1,0 +1,54 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Zostrich/QuestBoard__5224",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Zostrich",
+  "canonical_id": "esoui:5224",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    },
+    {
+      "name": "Season Zero Pt.2",
+      "version": "12.0.0"
+    },
+    {
+      "name": "Season Zero",
+      "version": "11.3.0"
+    }
+  ],
+  "content_id": "esoui:5224",
+  "deleted": false,
+  "directories": [
+    "QuestBoard"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5224/",
+  "fingerprint": "9f2964ec66728ecab1513fb56889a75500786e752154b6ec33d638d6e7138f70",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19343.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19342.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19344.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19345.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19346.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5224",
+  "source_url": "https://www.esoui.com/downloads/info5224-QuestBoard.html",
+  "stats": {
+    "downloads": 26,
+    "favorites": 1,
+    "monthly_downloads": 21
+  },
+  "title": "QuestBoard",
+  "updated_at": 1797347439000,
+  "version": "1.0.2"
+}

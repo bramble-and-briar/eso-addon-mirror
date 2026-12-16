@@ -1,0 +1,11 @@
+## Title: |c9B30FFArdy's Alchemical Assistant|r
+## Author: |cFF0800@giga'chad|r
+## Version: 1.0.1
+## AddOnVersion: 101
+## APIVersion: 101051 101052
+## Description: Pick up to 3 alchemy effects and instantly see which reagents have them.
+## SavedVariables: ArdysAlchemicalAssistant_SV
+
+Data.lua
+ArdysAlchemicalAssistant.lua
+ArdysAlchemicalAssistant.xml

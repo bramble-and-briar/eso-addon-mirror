@@ -117,13 +117,6 @@ local function MessageColor()
     return c.r or 1, c.g or 1, c.b or 1
 end
 
-local function DurationName(seconds)
-    for i = 1, #Streamer.durationChoices do
-        local choice = Streamer.durationChoices[i]
-        if choice.value == seconds then return choice.name end
-    end
-    return tostring(seconds)
-end
 
 local function IsForever()
     return SV().streamerDuration == 0
@@ -331,13 +324,13 @@ function Streamer:GetOptions()
             name    = "Streamer",
             icon    = SUBMENU_ICON,
             tooltip = function()
-                return "Puts your own message on screen for your viewers.\n\n" .. SavedTip()
+                return "Puts your own message on screen for your stream viewers.\n\n" .. SavedTip()
             end,
             options = {
                 {
                     type    = "toggle",
                     name    = "Character Settings",
-                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
+                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP .. "\n\n" .. AllinOne:DefaultTip("Off"),
                     getFunc = function() return Streamer:UsesCharacterSettings() end,
                     setFunc = function(val) Streamer:SetUseCharacterSettings(val) end,
                 },
@@ -345,7 +338,7 @@ function Streamer:GetOptions()
                     type    = "toggle",
                     name    = "Show Message",
                     preset  = "YES_NO",
-                    tooltip = "Puts your message on screen.\n\nIt turns itself off when your " .. ME:TipName("Duration") .. " runs out.",
+                    tooltip = "Puts your message on screen now.\n\nIt turns itself off when your " .. ME:TipName("Duration") .. " runs out.\n\n" .. ME:DefaultTip("No"),
                     getFunc = function() return Streamer.active end,
                     setFunc = function(val) Streamer:SetActive(val) end,
                 },
@@ -367,7 +360,7 @@ function Streamer:GetOptions()
                     type    = "editbox",
                     name    = "Text",
                     default = defaults.streamerText,
-                    tooltip = "Leave it empty to use the default:\n" .. DEFAULT_TEXT,
+                    tooltip = "The words your viewers see.\n\nLeave it empty to go back to the default.\n\n" .. ME:TipGood("Default is \"" .. DEFAULT_TEXT .. "\""),
                     getFunc = function() return SV().streamerText end,
                     setFunc = function(val)
                         if val == nil or val == "" then val = DEFAULT_TEXT end
@@ -380,12 +373,7 @@ function Streamer:GetOptions()
                     name    = "Duration",
                     choices = Streamer.durationChoices,
                     default = defaults.streamerDuration,
-                    details = function()
-                        if IsForever() then
-                            return "Stays on screen until you turn it off."
-                        end
-                        return "Stays on screen for " .. DurationName(SV().streamerDuration):lower() .. "."
-                    end,
+                    tooltip = "How long your message stays on screen, from 1 second to 30 minutes, or until you turn it off.\n\n" .. ME:DefaultTip("10 Seconds"),
                     getFunc = function() return SV().streamerDuration end,
                     setFunc = function(val)
                         SV().streamerDuration = val
@@ -395,7 +383,7 @@ function Streamer:GetOptions()
                 {
                     type     = "submenu",
                     name     = "Appearance",
-                    tooltip  = "Changes how your message looks:\n" .. ME:Bullets({ "Font", "Color", "Background" }),
+                    tooltip  = "Changes how your message looks:\n" .. ME:Bullets({ "Font", "Color", "Black box behind it" }),
                     options  = {
                         ME:FontOption({
                             default = defaults.streamerFont,
@@ -410,7 +398,7 @@ function Streamer:GetOptions()
                             type    = "colorpicker",
                             name    = ME.RainbowText("Text Color"),
                             default = defaults.streamerColor,
-                            tooltip = "The color of your message.",
+                            tooltip = "The color of your message.\n\n" .. ME:DefaultTip("White"),
                             sample  = Sample,
                             getFunc = function()
                                 local r, g, b = MessageColor()

@@ -1,0 +1,12 @@
+## License: BSD Zero Clause License
+## Copyright: 2026 flyingparchment
+## Title: LFStackOpener
+## Description: Open stacks of unknown master writs, unidentified survey reports and unopened treasure maps from your backpack.
+## Author: @flyingparchment
+## Version: 0.1.0
+## AddOnVersion: 1
+## APIVersion: 101051 101052
+## SavedVariables: LFStackOpenerSavedVariables
+## DependsOn: LibCustomMenu>=730
+
+LFStackOpener.lua

@@ -83,6 +83,25 @@ function Utils.Pieces(text, maxBytes)
     return pieces
 end
 
+---The head of a text, at most maxBytes of it and never cut inside a UTF-8 character; a text cut short ends " ...".
+---@param text string
+---@param maxBytes number
+---@return string
+function Utils.Head(text, maxBytes)
+    if #text <= maxBytes then
+        return text
+    end
+    local stop = maxBytes
+    while stop > 1 do
+        local following = string.byte(text, stop + 1)
+        if following < 128 or following >= 192 then
+            break
+        end
+        stop = stop - 1
+    end
+    return string.sub(text, 1, stop) .. " ..."
+end
+
 ---@param webExport table|nil
 ---@return boolean
 function Utils.HasConfiguredUrl(webExport)

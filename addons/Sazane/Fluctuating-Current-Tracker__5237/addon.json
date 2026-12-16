@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Sazane/Fluctuating-Current-Tracker__5237",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Sazane",
+  "canonical_id": "esoui:5237",
+  "category_id": "45",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5237",
+  "deleted": false,
+  "directories": [
+    "FluctuatingCurrent"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5237/",
+  "fingerprint": "067f444099983dd08f51e7769f88ca2156b0937de26c7768c9f2b865bf89408e",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5237",
+  "source_url": "https://www.esoui.com/downloads/info5237-FluctuatingCurrentTracker.html",
+  "stats": {
+    "downloads": 12,
+    "favorites": 0,
+    "monthly_downloads": 7
+  },
+  "title": "Fluctuating Current Tracker",
+  "updated_at": 1797370735000,
+  "version": "v1.0.2"
+}

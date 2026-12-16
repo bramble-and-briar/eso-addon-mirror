@@ -78,7 +78,10 @@ local st = { W = 0, targetW = 0, x = 0.5, y = 0.5, fade = 1 }
 local tiles, staticPins, dynPins, rimPins = {}, {}, {}, {}
 -- Cyrodiil: fortalezas y demás (avaPins), pergaminos que se mueven
 -- (avaObj) y caminos del transitus (avaLines)
-local avaPins, avaObj, avaLines = {}, {}, {}
+local avaPins, avaObj, avaKill, avaLines = {}, {}, {}, {}
+-- iconos que otros addons ponen en el mapa del juego, los de HarvestMap y
+-- las zonas de los yacimientos de antigüedades
+local extraPins, harvestPins, digPolys = {}, {}, {}
 local questTasks, questPins = {}, {}
 
 local function S() return NWUI.sv.minimap end
@@ -172,9 +175,10 @@ local function LayoutTiles()
         end
     end
     MM.map:SetDimensions(W, W)
-    for _, pool in ipairs({ staticPins, avaPins, avaObj }) do
+    for _, pool in ipairs({ staticPins, avaPins, avaObj, avaKill, extraPins }) do
         for _, p in ipairs(pool) do
             if not p:IsHidden() and p.nx then
+                p.cW = W
                 p:ClearAnchors()
                 p:SetAnchor(CENTER, MM.map, TOPLEFT, p.nx * W, p.ny * W)
             end
@@ -182,6 +186,7 @@ local function LayoutTiles()
     end
     for _, l in ipairs(avaLines) do
         if not l:IsHidden() and l.x1 then
+            l.cW = W
             ZO_Anchor_LineInContainer(l, MM.map, l.x1 * W, l.y1 * W, l.x2 * W, l.y2 * W)
         end
     end
@@ -231,48 +236,43 @@ local RESTRICTED_LINK_PIN = {
 local LINK_TEX = "EsoUI/Art/AvA/AvA_transitLine.dds"
 local LINK_COMBAT_TEX = "EsoUI/Art/AvA/AvA_transitLine_dashed.dds"
 
--- icono del mapa del juego (textura, tamaño, capa, color y animación)
-local function GamePin(pinType, x, y)
-    if not pinType or pinType == MAP_PIN_TYPE_INVALID then return nil end
+-- Coloca en pool[n] el icono del mapa del juego para pinType (textura,
+-- tamaño, capa, color y animación del juego). Devuelve true si lo puso.
+-- Sin tablas nuevas por icono (en Cyrodiil se repasa a menudo) y solo se
+-- toca lo que cambió (así el destello no se reinicia).
+local function AvaPlace(pool, n, pinType, x, y)
+    if not pinType or pinType == MAP_PIN_TYPE_INVALID then return false end
     local d = ZO_MapPin.PIN_DATA[pinType]
     if not d or type(d.texture) ~= "string" or d.texture == "" then
         MM.avaNoIcon = (MM.avaNoIcon or 0) + 1
-        return nil
+        return false
     end
+    local level = AvaLevel(d.level)
     local gameSize = type(d.size) == "number" and d.size or GAME_DEFAULT_SIZE
-    local e = { tex = d.texture, x = x, y = y, level = AvaLevel(d.level),
-        size = math.floor(PinSize() * gameSize / GAME_POI_SIZE + 0.5) }
-    if d.isAnimated then
-        e.frames, e.high, e.fps = d.framesWide or 32, d.framesHigh or 1, d.framesPerSecond or 32
-    end
-    if type(d.tint) == "table" and d.tint.UnpackRGBA then e.tint = { d.tint:UnpackRGBA() } end
-    return e
-end
-
-local function AvaPin(pool, n, e)
+    local size = math.floor(PinSize() * gameSize / GAME_POI_SIZE + 0.5)
     local p = pool[n]
     if not p then
-        p = NWUI.Tex(MM.map, nil, e.level)
+        p = NWUI.Tex(MM.map, nil, level)
         p:SetPixelRoundingEnabled(false)
         pool[n] = p
     end
-    if p.cLevel ~= e.level then p.cLevel = e.level; p:SetDrawLevel(e.level) end
-    -- solo se cambia lo que cambió (así el destello no se reinicia)
-    if p.cTex ~= e.tex then
-        p.cTex = e.tex
-        p:SetTexture(e.tex)
+    if p.cLevel ~= level then p.cLevel = level; p:SetDrawLevel(level) end
+    if p.cTex ~= d.texture then
+        p.cTex = d.texture
+        p:SetTexture(d.texture)
         Animate(p, nil)
         p:SetTextureCoords(0, 1, 0, 1)
-        if e.frames then Animate(p, e.frames, e.fps, e.high) end
+        if d.isAnimated then Animate(p, d.framesWide or 32, d.framesPerSecond or 32, d.framesHigh or 1) end
+        if type(d.tint) == "table" and d.tint.UnpackRGBA then p:SetColor(d.tint:UnpackRGBA()) else p:SetColor(1, 1, 1, 1) end
     end
-    NWUI.SetColor(p, e.tint or WHITE)
-    if p.cSize ~= e.size then p.cSize = e.size; p:SetDimensions(e.size, e.size) end
-    if p.nx ~= e.x or p.ny ~= e.y or p.cW ~= st.W then
-        p.nx, p.ny, p.cW = e.x, e.y, st.W
+    if p.cSize ~= size then p.cSize = size; p:SetDimensions(size, size) end
+    if p.nx ~= x or p.ny ~= y or p.cW ~= st.W then
+        p.nx, p.ny, p.cW = x, y, st.W
         p:ClearAnchors()
-        p:SetAnchor(CENTER, MM.map, TOPLEFT, e.x * st.W, e.y * st.W)
+        p:SetAnchor(CENTER, MM.map, TOPLEFT, x * st.W, y * st.W)
     end
     if p:IsHidden() then p:SetHidden(false) end
+    return true
 end
 
 -- camino del transitus: la plantilla de línea del mapa del juego
@@ -285,10 +285,16 @@ local function AvaLine(n, x1, y1, x2, y2, tex, r, g, b, a)
         l:SetDrawLevel(2)
         avaLines[n] = l
     end
+    -- solo se toca lo que cambió
     if l.cTex ~= tex then l.cTex = tex; l:SetTexture(tex) end
-    l:SetColor(r, g, b, a)
-    l.x1, l.y1, l.x2, l.y2 = x1, y1, x2, y2
-    ZO_Anchor_LineInContainer(l, MM.map, x1 * st.W, y1 * st.W, x2 * st.W, y2 * st.W)
+    if l.cR ~= r or l.cG ~= g or l.cB ~= b or l.cA ~= a then
+        l.cR, l.cG, l.cB, l.cA = r, g, b, a
+        l:SetColor(r, g, b, a)
+    end
+    if l.x1 ~= x1 or l.y1 ~= y1 or l.x2 ~= x2 or l.y2 ~= y2 or l.cW ~= st.W then
+        l.x1, l.y1, l.x2, l.y2, l.cW = x1, y1, x2, y2, st.W
+        ZO_Anchor_LineInContainer(l, MM.map, x1 * st.W, y1 * st.W, x2 * st.W, y2 * st.W)
+    end
     if l:IsHidden() then l:SetHidden(false) end
 end
 
@@ -315,10 +321,8 @@ local function RefreshAvAObjectives()
             if ZO_WorldMap_IsObjectiveShown(keepId, objectiveId, bgContext) then
                 local pinType, x, y, continuous = GetObjectivePinInfo(keepId, objectiveId, bgContext)
                 if x ~= 0 or y ~= 0 then
-                    local e = GamePin(pinType, x, y)
-                    if e then
+                    if AvaPlace(avaObj, n + 1, pinType, x, y) then
                         n = n + 1
-                        AvaPin(avaObj, n, e)
                         if continuous then moving = true end
                     end
                 end
@@ -329,6 +333,21 @@ local function RefreshAvAObjectives()
     MM.avaMoving = moving
     MM.avaCount = MM.avaCount or {}
     MM.avaCount.obj = n
+end
+
+-- peleas entre jugadores: el juego las avisa muy a menudo en Cyrodiil, así
+-- que van aparte y solo se repasan ellas (no todas las fortalezas)
+local function RefreshAvAKills()
+    local n = 0
+    if InAvA() then
+        for i = 1, GetNumKillLocations() do
+            local pinType, x, y = GetKillLocationPinInfo(i)
+            if AvaPlace(avaKill, n + 1, pinType, x, y) then n = n + 1 end
+        end
+    end
+    HideAva(avaKill, n + 1)
+    MM.avaCount = MM.avaCount or {}
+    MM.avaCount.kills = n
 end
 
 local function RefreshAvA()
@@ -354,8 +373,7 @@ local function RefreshAvA()
                         r, g, b, ZO_KeepNetwork.ALLIANCE_OWNER_ALPHA[owner])
                     count.links = count.links + 1
                     if owner == ALLIANCE_NONE and restricted ~= ALLIANCE_NONE then
-                        local e = GamePin(RESTRICTED_LINK_PIN[restricted], (x1 + x2) / 2, (y1 + y2) / 2)
-                        if e then n = n + 1; AvaPin(avaPins, n, e) end
+                        if AvaPlace(avaPins, n + 1, RESTRICTED_LINK_PIN[restricted], (x1 + x2) / 2, (y1 + y2) / 2) then n = n + 1 end
                     end
                 end
             end
@@ -366,33 +384,230 @@ local function RefreshAvA()
             local pinType, x, y = GetKeepPinInfo(keepId, bgContext)
             if pinType ~= MAP_PIN_TYPE_INVALID and (x ~= 0 or y ~= 0) then
                 if GetKeepUnderAttack(keepId, bgContext) then
-                    local a = GamePin(ZO_WorldMap_GetUnderAttackPinForKeepPin(pinType), x, y)
-                    if a then n = n + 1; AvaPin(avaPins, n, a); count.attack = count.attack + 1 end
+                    if AvaPlace(avaPins, n + 1, ZO_WorldMap_GetUnderAttackPinForKeepPin(pinType), x, y) then
+                        n = n + 1; count.attack = count.attack + 1
+                    end
                 end
-                local e = GamePin(pinType, x, y)
-                if e then n = n + 1; AvaPin(avaPins, n, e); count.keeps = count.keeps + 1 end
+                if AvaPlace(avaPins, n + 1, pinType, x, y) then n = n + 1; count.keeps = count.keeps + 1 end
             end
-        end
-        -- peleas entre jugadores
-        for i = 1, GetNumKillLocations() do
-            local pinType, x, y = GetKillLocationPinInfo(i)
-            local e = GamePin(pinType, x, y)
-            if e then n = n + 1; AvaPin(avaPins, n, e); count.kills = count.kills + 1 end
         end
         -- campamentos avanzados (los de tu alianza, como en el mapa)
         for i = 1, GetNumForwardCamps(AVA_CTX) do
             local pinType, x, y = GetForwardCampPinInfo(AVA_CTX, i)
-            local e = GamePin(pinType, x, y)
-            if e then n = n + 1; AvaPin(avaPins, n, e); count.camps = count.camps + 1 end
+            if AvaPlace(avaPins, n + 1, pinType, x, y) then n = n + 1; count.camps = count.camps + 1 end
         end
     end
     HideAva(avaPins, n + 1)
     for i = ln + 1, #avaLines do avaLines[i]:SetHidden(true) end
+    count.kills = MM.avaCount and MM.avaCount.kills or 0
+    count.obj = MM.avaCount and MM.avaCount.obj or 0
     MM.avaCount = count
+    RefreshAvAKills()
     RefreshAvAObjectives()
 end
 MM.RefreshAvA = RefreshAvA
 MM.RefreshAvAObjectives = RefreshAvAObjectives
+
+
+-- ---------------------------------------------------------------------
+-- Iconos que otros addons ponen en el mapa del juego (con LibMapPins: los
+-- jefes de mazmorras públicas de MapPins, fragmentos celestes, libros,
+-- puntos de recolección...). El mapa del juego los vuelve a crear cada
+-- vez que cambia el mapa, aunque esté cerrado; aquí solo se copian los
+-- que están cerca (los que caben en el minimapa), con su mismo icono,
+-- color y tamaño. Los iconos propios del juego ya se dibujan arriba.
+-- Se repasan al cambiar de mapa y cada 1,5 s mientras te mueves.
+-- ---------------------------------------------------------------------
+local EXTRA_MAX = 120          -- como mucho tantos a la vez (los más cercanos)
+local EXTRA_EVERY_MS = 1500
+-- Un icono es de otro addon si su tipo es un tipo propio registrado en el
+-- mapa (lo que usa LibMapPins) y está activado: lo dice el propio
+-- administrador de iconos del mapa (IsCustomPinEnabled). Los tipos del
+-- juego no son "propios" y no pasan. (No se recorre _G: tocar funciones
+-- privadas del juego da error.)
+local function IsAddonPin(pm, pinType)
+    return pm:IsCustomPinEnabled(pinType) == true
+end
+
+local function ExtraPlace(n, e, pool)
+    pool = pool or extraPins
+    local p = pool[n]
+    if not p then
+        p = NWUI.Tex(MM.map, nil, 4)
+        p:SetPixelRoundingEnabled(false)
+        pool[n] = p
+    end
+    if p.cTex ~= e.tex then p.cTex = e.tex; p:SetTexture(e.tex) end
+    p:SetColor(e.r, e.g, e.b, e.a)
+    if p.cSize ~= e.size then p.cSize = e.size; p:SetDimensions(e.size, e.size) end
+    if p.nx ~= e.x or p.ny ~= e.y or p.cW ~= st.W then
+        p.nx, p.ny, p.cW = e.x, e.y, st.W
+        p:ClearAnchors()
+        p:SetAnchor(CENTER, MM.map, TOPLEFT, e.x * st.W, e.y * st.W)
+    end
+    if p:IsHidden() then p:SetHidden(false) end
+end
+
+local function RefreshExtraPins()
+    MM.extraAt = GetFrameTimeMilliseconds()
+    local found = {}
+    local pm = ZO_WorldMap_GetPinManager()
+    local pins = pm and pm.GetActiveObjects and pm:GetActiveObjects()
+    local px, py = GetMapPlayerPosition("player")
+    if pins and px and st.W and st.W > 0 then
+        -- solo los que pueden caer dentro del círculo (con un poco de margen)
+        local range = (D() / 2) / st.W * 1.4
+        local range2 = range * range
+        for _, pin in pairs(pins) do
+            local pinType = pin.GetPinType and pin:GetPinType()
+            local bg = pin.backgroundControl
+            if pinType and bg and IsAddonPin(pm, pinType) then
+                local x, y = pin:GetNormalizedPosition()
+                local tex = bg:GetTextureFileName()
+                if x and y and tex and tex ~= "" then
+                    local dx, dy = x - px, y - py
+                    local d2 = dx * dx + dy * dy
+                    if d2 <= range2 then
+                        local d = ZO_MapPin.PIN_DATA[pinType]
+                        local gameSize = d and type(d.size) == "number" and d.size or GAME_DEFAULT_SIZE
+                        local r, g, b, a = bg:GetColor()
+                        found[#found + 1] = { d2 = d2, x = x, y = y, tex = tex, r = r, g = g, b = b, a = a,
+                            size = math.floor(PinSize() * gameSize / GAME_POI_SIZE + 0.5) }
+                    end
+                end
+            end
+        end
+    end
+    if #found > EXTRA_MAX then
+        table.sort(found, function(a, b) return a.d2 < b.d2 end)
+    end
+    local n = math.min(#found, EXTRA_MAX)
+    for i = 1, n do ExtraPlace(i, found[i]) end
+    HideFrom(extraPins, n + 1)
+    MM.extraCount = n
+end
+MM.RefreshExtraPins = RefreshExtraPins
+
+-- ---------------------------------------------------------------------
+-- HarvestMap: sus puntos de recolección (minerales, madera, plantas,
+-- runas, telas, agua, cofres, sacos...) con su mismo icono, color y tamaño
+-- que en el mapa grande. HarvestMap no usa LibMapPins: guarda los iconos
+-- del mapa actual en su propia lista (Harvest.pinController), que solo se
+-- lee. Respeta sus filtros y ajustes (lo que oculta allí no sale aquí).
+-- ---------------------------------------------------------------------
+local HARVEST_MAX = 150
+local harvestPos = { key = nil, byCache = {} }
+local function RefreshHarvestPins()
+    local n = 0
+    local pc = Harvest and Harvest.pinController   -- global de HarvestMap
+    local px, py = GetMapPlayerPosition("player")
+    if pc and type(pc.pinTypeManagers) == "table" and px and st.W and st.W > 0 then
+        -- las posiciones se calculan una vez por mapa (cambian solo con él)
+        if harvestPos.key ~= st.key then harvestPos.key, harvestPos.byCache = st.key, {} end
+        local range = (D() / 2) / st.W * 1.15
+        local range2 = range * range
+        local found = {}
+        for _, mgr in pairs(pc.pinTypeManagers) do
+            local cache, layout = mgr.mapCache, mgr.layout
+            if cache and layout and layout.texture and type(mgr.nodeId) == "table" then
+                local byNode = harvestPos.byCache[cache]
+                if not byNode then byNode = {}; harvestPos.byCache[cache] = byNode end
+                local r, g, b = 1, 1, 1
+                if layout.tint then r, g, b = layout.tint:UnpackRGB() end
+                local size = math.floor(PinSize() * (layout.size or GAME_DEFAULT_SIZE) / GAME_POI_SIZE + 0.5)
+                for _, nodeId in pairs(mgr.nodeId) do
+                    local pos = byNode[nodeId]
+                    if not pos then
+                        local x, y = cache:GetLocal(nodeId)
+                        pos = { x or -9, y or -9 }
+                        byNode[nodeId] = pos
+                    end
+                    local dx, dy = pos[1] - px, pos[2] - py
+                    local d2 = dx * dx + dy * dy
+                    if d2 <= range2 then
+                        found[#found + 1] = { d2 = d2, x = pos[1], y = pos[2], tex = layout.texture,
+                            r = r, g = g, b = b, a = 1, size = size }
+                    end
+                end
+            end
+        end
+        if #found > HARVEST_MAX then table.sort(found, function(a, b) return a.d2 < b.d2 end) end
+        n = math.min(#found, HARVEST_MAX)
+        for i = 1, n do ExtraPlace(i, found[i], harvestPins) end
+    end
+    HideFrom(harvestPins, n + 1)
+    MM.harvestCount = n
+end
+MM.RefreshHarvestPins = RefreshHarvestPins
+
+-- ---------------------------------------------------------------------
+-- Yacimientos de antigüedades: cuando una pista está en curso (ya la
+-- adivinaste), su zona de excavación se dibuja como en el mapa del juego:
+-- el mismo contorno, con sus colores (la que sigues, de otro color).
+-- (esoui/ingame/map/worldmap.lua: RefreshAllAntiquityDigSites)
+-- ---------------------------------------------------------------------
+local DIG_CENTER_ALPHA = 0.39   -- el relleno del juego
+local function DigPoly(n)
+    local p = digPolys[n]
+    if not p then
+        p = WM:CreateControl(nil, MM.map, CT_POLYGON)
+        p:SetDrawLayer(DL_BACKGROUND)
+        p:SetDrawLevel(2)
+        p:SetBorderThickness(2, 2, 0)
+        digPolys[n] = p
+    end
+    return p
+end
+
+local function RefreshDigSites()
+    local n = 0
+    if st.W and st.W > 0 then
+        local seen = {}
+        for ai = 1, GetNumInProgressAntiquities() do
+            for di = 1, GetNumDigSitesForInProgressAntiquity(ai) do
+                local id = GetInProgressAntiquityDigSiteId(ai, di)
+                if id and not seen[id] then
+                    seen[id] = true
+                    local _, _, shown = GetDigSiteNormalizedCenterPosition(id)
+                    local pts = shown and { GetDigSiteNormalizedBorderPoints(id) } or {}
+                    if #pts >= 6 then
+                        local minX, minY, maxX, maxY = math.huge, math.huge, -math.huge, -math.huge
+                        for i = 1, #pts - 1, 2 do
+                            local x, y = pts[i], pts[i + 1]
+                            if x < minX then minX = x end
+                            if x > maxX then maxX = x end
+                            if y < minY then minY = y end
+                            if y > maxY then maxY = y end
+                        end
+                        local w, h = maxX - minX, maxY - minY
+                        if w > 0 and h > 0 then
+                            n = n + 1
+                            local p = DigPoly(n)
+                            p:ClearPoints()
+                            for i = 1, #pts - 1, 2 do
+                                p:AddPoint((pts[i] - minX) / w, (pts[i + 1] - minY) / h)
+                            end
+                            p:SetDimensions(w * st.W, h * st.W)
+                            p:ClearAnchors()
+                            p:SetAnchor(TOPLEFT, MM.map, TOPLEFT, minX * st.W, minY * st.W)
+                            local center = IsDigSiteAssociatedWithTrackedAntiquity(id)
+                                and ZO_MAP_PIN_TRACKED_DIG_SITE_COLOR or ZO_MAP_PIN_DIG_SITE_COLOR
+                            local r, g, b = center:UnpackRGB()
+                            p:SetCenterColor(r, g, b, DIG_CENTER_ALPHA)
+                            p:SetBorderColor(ZO_MAP_PIN_DIG_SITE_BORDER_COLOR:UnpackRGBA())
+                            p:SetHidden(false)
+                        end
+                    end
+                end
+            end
+        end
+    end
+    for i = n + 1, #digPolys do digPolys[i]:SetHidden(true) end
+    MM.digCount = n
+    MM.digW = st.W
+end
+MM.RefreshDigSites = RefreshDigSites
+MM.harvestPins, MM.digPolys = harvestPins, digPolys   -- (para el diagnóstico y las pruebas)
 
 -- Iconos fijos del mapa: santuarios, mazmorras, casas y lugares de interés
 local function RefreshStatic()
@@ -450,6 +665,9 @@ local function RefreshStatic()
     HideFrom(staticPins, n + 1)
     MM.worldEvents = events
     RefreshAvA()
+    RefreshExtraPins()
+    RefreshHarvestPins()
+    RefreshDigSites()
     MM.dyn = MM.DynList and MM.DynList() or MM.dyn
     LayoutTiles()
     MM.staticDone = MM.staticStart
@@ -695,6 +913,7 @@ local function Update()
         MM.arrow:SetHidden(false)
         -- como el mapa del juego: la flecha mira hacia donde mira la cámara
         MM.arrow:SetTextureRotation(symbolic and 0 or GetPlayerCameraHeading())
+        if MM.EdgeWatch then MM.EdgeWatch(x, y) end
     else
         MM.arrow:SetHidden(true)
     end
@@ -720,6 +939,7 @@ local function Rebuild()
     MM.RefreshQuests()
     MM.dyn = DynList()
     st.key = MapKey()
+    st.mtype = GetMapType()
 end
 
 -- El mapa grande se considera abierto también mientras se está abriendo o
@@ -740,14 +960,107 @@ local function WorldMapOpen()
     return false
 end
 
+-- ---------------------------------------------------------------------
+-- Borde de los mapas pequeños (ciudades y subzonas): el juego sigue en el
+-- mapa de la ciudad hasta que sales de su zona, pero el círculo ya mostraba
+-- lo que hay fuera de ese mapa (una franja oscura). En cuanto el círculo
+-- llega al borde se pasa al mapa de la zona que la contiene (como alejar el
+-- mapa grande) y se vuelve al de la ciudad cuando estás bien dentro otra vez
+-- (con margen, para que no salte de uno a otro). Dónde acaba la ciudad
+-- dentro de la zona lo dice el juego (GetUniversallyNormalizedMapInfo): no
+-- hace falta cambiar de mapa para comprobarlo, solo unas cuentas.
+-- ---------------------------------------------------------------------
+local EDGE_OUT = 1.0    -- se aleja cuando el borde llega al círculo
+local EDGE_IN = 1.3     -- vuelve cuando el borde queda un 30 % más lejos
+local edge = { out = false, noParent = {} }
+MM.edge = edge
+
+local function EdgeRule()
+    local wasOut = edge.out
+    edge.out = false
+    if GetMapType() ~= MAPTYPE_SUBZONE or GetMapContentType() == MAP_CONTENT_DUNGEON then return end
+    local key = MapKey()
+    if edge.noParent[key] then return end
+    local x, y, _, shown = GetMapPlayerPosition("player")
+    if not shown then return end
+    local r = (D() / 2) / TargetW()
+    local m = math.min(x, 1 - x, y, 1 - y)
+    if m >= r * (wasOut and EDGE_IN or EDGE_OUT) then return end
+    local subId = GetCurrentMapId()
+    local sox, soy, ssx, ssy = GetUniversallyNormalizedMapInfo(subId)
+    local res = MapZoomOut()
+    local px, py, _, pshown = GetMapPlayerPosition("player")
+    local t = GetMapType()
+    if res == SET_MAP_RESULT_FAILED or not pshown or t == MAPTYPE_WORLD or t == MAPTYPE_COSMIC
+        or px < 0 or px > 1 or py < 0 or py > 1 then
+        -- no tiene un mapa de zona alrededor (casas, sitios aparte): se
+        -- queda en el suyo y no se vuelve a intentar con este mapa
+        SetMapToPlayerLocation()
+        edge.noParent[key] = true
+        return
+    end
+    local pox, poy, psx, psy = GetUniversallyNormalizedMapInfo(GetCurrentMapId())
+    if not (ssx and psx and ssx > 0 and psx > 0 and ssy > 0 and psy > 0) then
+        SetMapToPlayerLocation()
+        edge.noParent[key] = true
+        return
+    end
+    edge.out = true
+    edge.subId, edge.r, edge.ratio = subId, r, ssx / psx
+    edge.sub = { ox = sox, oy = soy, sx = ssx, sy = ssy }
+    edge.par = { ox = pox, oy = poy, sx = psx, sy = psy }
+end
+
 function MM.CheckMap(force)
     if not MM.root or WorldMapOpen() then return end
+    local wasOut, oldW, oldSub = edge.out, st.W, edge.subId
     local res = SetMapToPlayerLocation()
     MM.lastSetMap = res
+    EdgeRule()
     -- el juego (o otro addon) cambia a menudo el mapa actual y al volver
     -- dice "cambiado" aunque sea el mismo mapa: solo se redibuja si de
     -- verdad es otro (redibujar volvía a pedir las misiones y tardaban)
-    if force or MapKey() ~= st.key then Rebuild() end
+    if force or MapKey() ~= st.key then
+        -- entre la ciudad y su zona: el mapa nuevo empieza a la misma escala
+        -- que el que se veía (sin fundido) y luego se ajusta suavemente
+        local factor
+        if not force and oldW > 0 and edge.ratio then
+            if edge.out and not wasOut then
+                factor = 1 / edge.ratio
+            elseif wasOut and not edge.out and GetCurrentMapId() == oldSub then
+                factor = edge.ratio
+            end
+        end
+        Rebuild()
+        if factor then
+            st.W = oldW * factor
+            st.fade = 1
+            MM.map:SetAlpha(1)
+            LayoutTiles()
+        end
+        MM.edgeSwitches = (MM.edgeSwitches or 0) + (factor and 1 or 0)
+    end
+end
+
+-- Cada fotograma solo se hacen unas cuentas con tu posición (que ya se
+-- tiene); el mapa solo se cambia al cruzar el límite (como mucho 4 veces
+-- por segundo)
+function MM.EdgeWatch(x, y)
+    local now = GetFrameTimeMilliseconds()
+    if now - (edge.at or 0) < 250 then return end
+    if edge.out then
+        local sx = (edge.par.ox + x * edge.par.sx - edge.sub.ox) / edge.sub.sx
+        local sy = (edge.par.oy + y * edge.par.sy - edge.sub.oy) / edge.sub.sy
+        if math.min(sx, 1 - sx, sy, 1 - sy) > edge.r * EDGE_IN then
+            edge.at = now
+            MM.CheckMap()
+        end
+    elseif st.mtype == MAPTYPE_SUBZONE and not edge.noParent[st.key] then
+        if math.min(x, 1 - x, y, 1 - y) < (D() / 2) / st.targetW * EDGE_OUT then
+            edge.at = now
+            MM.CheckMap()
+        end
+    end
 end
 
 -- Al cruzar de una zona a otra el juego tarda un momento en saber en qué
@@ -774,6 +1087,12 @@ local function SlowTick()
     MM.slowAt = GetFrameTimeMilliseconds()
     MM.dyn = DynList()
     if MM.avaMoving then RefreshAvAObjectives() end
+    if GetFrameTimeMilliseconds() - (MM.extraAt or 0) >= EXTRA_EVERY_MS then
+        RefreshExtraPins()
+        RefreshHarvestPins()
+    end
+    -- zonas de yacimientos: si cambió el tamaño del mapa (zoom) se recolocan
+    if (MM.digCount or 0) > 0 and MM.digW ~= st.W then RefreshDigSites() end
     -- si el último dibujo de los iconos del mapa no terminó, se repite
     if MM.staticDone ~= MM.staticStart then RefreshStatic() end
 end
@@ -865,6 +1184,12 @@ function MM.Diag()
     local a = MM.avaCount or {}
     lines[#lines + 1] = string.format("cyrodiil=%s fortalezas=%d atacadas=%d peleas=%d pergaminos=%d campamentos=%d caminos=%d sinIcono=%d",
         tostring(IsInAvAZone()), a.keeps or 0, a.attack or 0, a.kills or 0, a.obj or 0, a.camps or 0, a.links or 0, MM.avaNoIcon or 0)
+    local noParent = 0
+    for _ in pairs(edge.noParent) do noParent = noParent + 1 end
+    lines[#lines + 1] = string.format("borde de ciudad: alejado=%s cambios=%d sinZona=%d",
+        tostring(edge.out), MM.edgeSwitches or 0, noParent)
+    lines[#lines + 1] = string.format("iconos de otros addons (cerca)=%d  HarvestMap=%s (cerca=%d)  yacimientos=%d",
+        MM.extraCount or 0, tostring(Harvest ~= nil and Harvest.pinController ~= nil), MM.harvestCount or 0, MM.digCount or 0)
     lines[#lines + 1] = string.format("iconos del mapa: dibujados=%d empezado hace %.1f s terminado=%s  revisión hace %.1f s",
         MM.staticRuns or 0, (now - (MM.staticStart or 0)) / 1000, tostring(MM.staticDone == MM.staticStart),
         (now - (MM.slowAt or 0)) / 1000)
@@ -950,11 +1275,9 @@ function MM.Init()
     clip:SetHandler("OnRectChanged", Clip)
 
     MM.fragment = NWUI.SafeFragment(tlw, 200)
-    HUD_SCENE:AddFragment(MM.fragment)
-    HUD_UI_SCENE:AddFragment(MM.fragment)
+    NWUI.AddToHud(MM.fragment)
     MM.topFragment = NWUI.SafeFragment(topw, 200)
-    HUD_SCENE:AddFragment(MM.topFragment)
-    HUD_UI_SCENE:AddFragment(MM.topFragment)
+    NWUI.AddToHud(MM.topFragment)
     -- solo trabaja mientras se ve
     MM.fragment:RegisterCallback("StateChange", function(_, new)
         if new == SCENE_FRAGMENT_SHOWING then
@@ -997,15 +1320,24 @@ function MM.Init()
     end
     for _, ev in ipairs({ "EVENT_KEEPS_INITIALIZED", "EVENT_KEEP_INITIALIZED", "EVENT_KEEP_ALLIANCE_OWNER_CHANGED",
         "EVENT_KEEP_UNDER_ATTACK_CHANGED", "EVENT_KEEP_GATE_STATE_CHANGED", "EVENT_FAST_TRAVEL_KEEP_NETWORK_UPDATED",
-        "EVENT_FAST_TRAVEL_KEEP_NETWORK_LINK_CHANGED", "EVENT_KILL_LOCATIONS_UPDATED", "EVENT_OBJECTIVES_UPDATED",
+        "EVENT_FAST_TRAVEL_KEEP_NETWORK_LINK_CHANGED", "EVENT_OBJECTIVES_UPDATED",
         "EVENT_OBJECTIVE_CONTROL_STATE", "EVENT_FORWARD_CAMPS_UPDATED", "EVENT_CURRENT_CAMPAIGN_CHANGED" }) do
         NWUI.On("NWUIC_MM_A_" .. ev, ev, AvA)
     end
+    NWUI.On("NWUIC_MM_A_Kills", "EVENT_KILL_LOCATIONS_UPDATED", function()
+        if MM.paused then return end
+        NWUI.Throttle("NWUIC_MM_AvAKills", 500, RefreshAvAKills)
+    end)
     local function Units() MM.dyn = DynList() end
     for _, ev in ipairs({ "EVENT_WORLD_EVENT_UNIT_CREATED", "EVENT_WORLD_EVENT_UNIT_DESTROYED",
         "EVENT_WORLD_EVENT_UNIT_CHANGED_PIN_TYPE", "EVENT_WORLD_EVENT_ACTIVATED", "EVENT_WORLD_EVENT_DEACTIVATED" }) do
         NWUI.On("NWUIC_MM_U_" .. ev, ev, Units)
     end
+    -- yacimientos: al adivinar una pista, al excavar y al cambiar la que sigues
+    -- (los mismos avisos que usa el mapa del juego)
+    NWUI.On("NWUIC_MM_DigTrack", "EVENT_ANTIQUITY_TRACKING_UPDATE", RefreshDigSites)
+    ANTIQUITY_DATA_MANAGER:RegisterCallback("AntiquitiesUpdated", RefreshDigSites)
+    ANTIQUITY_DATA_MANAGER:RegisterCallback("SingleAntiquityDigSitesUpdated", RefreshDigSites)
     NWUI.On("NWUIC_MM_EVENT_PLAYER_ACTIVATED", "EVENT_PLAYER_ACTIVATED", function() MM.CheckMap(true) end)
     NWUI.On("NWUIC_MM_EVENT_ZONE_CHANGED", "EVENT_ZONE_CHANGED", CheckSoon)
     -- si el juego (o el mapa al cerrarlo) cambia de mapa, se sigue

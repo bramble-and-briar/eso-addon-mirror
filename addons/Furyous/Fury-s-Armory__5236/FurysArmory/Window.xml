@@ -1,0 +1,108 @@
+<GuiXml>
+    <Controls>
+        <!-- one row of the variations list -->
+        <Control name="FurysArmoryRow" mouseEnabled="true" virtual="true">
+            <Dimensions y="28" />
+            <OnMouseEnter>FurysArmory.RowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysArmory.RowExit(self)</OnMouseExit>
+            <OnMouseUp>if upInside then FurysArmory.RowClick(self, button) end</OnMouseUp>
+            <OnMouseDoubleClick>FurysArmory.RowDoubleClick(self)</OnMouseDoubleClick>
+            <Controls>
+                <Texture name="$(parent)Pick" color="2D2566" hidden="true">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|17|soft-shadow-thin" color="ECEAF8" wrapMode="ELLIPSIS">
+                    <Dimensions x="250" y="24" />
+                    <Anchor point="LEFT" offsetX="6" />
+                </Label>
+                <Label name="$(parent)Base" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
+                    <Dimensions x="214" y="24" />
+                    <Anchor point="LEFT" offsetX="262" />
+                </Label>
+                <Label name="$(parent)Saved" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" horizontalAlignment="RIGHT">
+                    <Dimensions x="100" y="24" />
+                    <Anchor point="LEFT" offsetX="482" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!-- a base heading in the variations list (2026.12.15.01) -->
+        <Control name="FurysArmoryGroup" virtual="true">
+            <Dimensions y="30" />
+            <Controls>
+                <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|17|soft-shadow-thick" color="5CC2FF" wrapMode="ELLIPSIS">
+                    <Dimensions x="260" y="24" />
+                    <Anchor point="BOTTOMLEFT" offsetX="4" offsetY="-3" />
+                </Label>
+                <Label name="$(parent)Hint" font="$(ANTIQUE_FONT)|14|soft-shadow-thin" color="8A86B0" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS">
+                    <Dimensions x="316" y="22" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-6" offsetY="-3" />
+                </Label>
+                <Texture name="$(parent)Line" color="5CC2FF" alpha="0.35">
+                    <Dimensions y="1" />
+                    <Anchor point="BOTTOMLEFT" />
+                    <Anchor point="BOTTOMRIGHT" />
+                </Texture>
+            </Controls>
+        </Control>
+
+        <Button name="FurysArmoryHead" font="$(ANTIQUE_FONT)|17|soft-shadow-thick" virtual="true">
+            <Dimensions y="24" />
+            <OnMouseExit>FurysArmory.HideTip()</OnMouseExit>
+        </Button>
+
+        <TopLevelControl name="FurysArmoryWindow" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="1010" y="640" />
+            <Anchor point="CENTER" />
+            <OnMoveStop>FurysArmory.WindowMoved()</OnMoveStop>
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 1)</OnInitialized>
+                </Backdrop>
+
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="Fury's Armory">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
+                </Label>
+
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>FurysArmory.ToggleWindow()</OnClicked>
+                </Button>
+
+                <Label name="$(parent)Base" font="$(ANTIQUE_FONT)|17|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="64" />
+                    <Dimensions x="600" y="24" />
+                </Label>
+
+                <Control name="$(parent)Heads">
+                    <Dimensions x="600" y="24" />
+                    <Anchor point="TOPLEFT" offsetX="12" offsetY="134" />
+                </Control>
+
+                <Control name="$(parent)List" inherits="ZO_ScrollList">
+                    <Anchor point="TOPLEFT" offsetX="12" offsetY="162" />
+                    <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMLEFT" offsetX="612" offsetY="-84" />
+                </Control>
+
+                <!-- side panel: what the picked variation holds, or the armory backup -->
+                <Backdrop name="$(parent)Side" edgeColor="FF4A3D99">
+                    <Anchor point="TOPLEFT" offsetX="628" offsetY="134" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-84" />
+                    <Edge edgeSize="1" />
+                    <OnInitialized>self:SetCenterColor(0.043, 0.039, 0.102, 0.9)</OnInitialized>
+                </Backdrop>
+                <Control name="$(parent)SideScroll" inherits="ZO_ScrollContainer">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Side" offsetX="10" offsetY="8" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)Side" offsetX="-4" offsetY="-8" />
+                </Control>
+
+                <Label name="$(parent)Footer" font="$(ANTIQUE_FONT)|15|soft-shadow-thin" color="8A86B0" wrapMode="ELLIPSIS">
+                    <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-12" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-12" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

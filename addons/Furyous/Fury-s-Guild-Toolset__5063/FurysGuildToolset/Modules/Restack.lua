@@ -14,8 +14,8 @@
 -- before it starts and only ever puts back what came out of the bank. A merged stack that
 -- holds some of yours is split first.
 --
--- Lite mode: after you deposit something yourself, the part stacks of that one item are put
--- together, without asking.
+-- 2026.12.12.01 (Albert): lite mode (restack each item as you put it in) is gone. It pulled
+-- items back out while you were still depositing; put everything in, then press Restack.
 --
 -- Off means off: while the feature is off nothing is registered at all. While it is on, only
 -- the guild bank open/close events are, until you open a guild bank.
@@ -44,7 +44,7 @@ ZO_CreateStringId("SI_BINDING_NAME_FURYGMT_RESTACK", "Guild bank: restack part s
 Restack.defaults = {
     enabled = false,   -- every feature starts turned off on a new install (Albert's rule)
     ask = true,        -- confirm before a restack starts
-    lite = false,      -- after you deposit an item, put its part stacks together
+    last = {},         -- 2026.12.11.03: [guildId] = { ts, freed } of the last restack, for the Bank tab
 }
 
 function Restack:Initialize(sv)
@@ -73,7 +73,7 @@ function Restack:OnOpen()
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_ITEMS_READY, function() self:ScanSoon() end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_SELECTED, function() self:OnSelected() end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_REMOVED, function() self:ScanSoon() end)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_ADDED, function(_, slotId, byMe) self:OnItemAdded(slotId, byMe) end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_ADDED, function() self:ScanSoon() end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_TRANSFER_ERROR, function() self:OnBusy() end)
     if not self.keys then self:BuildKeys() end
     if not KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then KEYBIND_STRIP:AddKeybindButtonGroup(self.keys) end
@@ -230,14 +230,14 @@ function Restack:Ask()
     end
     local list, guildId = self.list, self.guildId
     if not self.sv.ask then
-        self:Start(list, guildId, false)
+        self:Start(list, guildId)
         return
     end
     local n = #list
     local body = string.format("%d %s sit in %d part stacks. Guild Toolset takes them out one item at a time and puts each back as full stacks: %d stacks become %d, %d slots freed.\n\nEach move shows in guild history as a withdrawal and a deposit by you. Items you carry stay yours: only what came out of the bank goes back in.",
         n, n == 1 and "item" or "items", self.stacks, self.stacks, self.after, self.stacks - self.after)
     GT.Theme.Confirm(string.format("Restack the %s guild bank?", U.GuildName(guildId)), body, "Restack", function()
-        if IsGuildBankOpen() and not self.run and GetSelectedGuildBankId() == guildId then self:Start(list, guildId, false) end
+        if IsGuildBankOpen() and not self.run and GetSelectedGuildBankId() == guildId then self:Start(list, guildId) end
     end)
 end
 
@@ -294,17 +294,17 @@ end
 ------------------------------------------------------------------------------
 -- Running a restack: one item at a time, one move at a time
 ------------------------------------------------------------------------------
--- run = { list, guildId, quiet, index, group, own, phase ("take" or "put"), takeIndex,
+-- run = { list, guildId, index, group, own, phase ("take" or "put"), takeIndex,
 --         expect (what Have() should read once the last move went through), since, tries,
 --         taken (stacks taken out), put (stacks put back), stacksBefore, stacksAfter, done }
 
-function Restack:Start(list, guildId, quiet)
+function Restack:Start(list, guildId)
     self.run = {
-        list = list, guildId = guildId, quiet = quiet, index = 0,
+        list = list, guildId = guildId, index = 0,
         stacksBefore = 0, stacksAfter = 0, done = 0,
         freeBefore = BankFree(),
     }
-    if not quiet then self:ShowWindow() end
+    self:ShowWindow()
     self:UpdateKeys()
     EVENT_MANAGER:RegisterForUpdate(NAME .. "Tick", TICK_MS, function() self:Tick() end)
     self:NextItem()
@@ -513,27 +513,6 @@ function Restack:OnBusy()
     if run and run.waiting then run.pauseUntil = GetGameTimeMilliseconds() + BUSY_MS end
 end
 
--- Lite mode: you put something in yourself, so put its part stacks together.
-function Restack:OnItemAdded(slotId, byMe)
-    if self.run then return end
-    if self.sv.lite and byMe then
-        local id = GetItemInstanceId(BAG_GUILDBANK, slotId)
-        zo_callLater(function()
-            if not IsGuildBankOpen() or self.run then return end
-            self:Scan()
-            self:UpdateKeys()
-            for _, group in ipairs(self.list or {}) do
-                if group.id == id and GetNumBagFreeSlots(BAG_BACKPACK) >= FREE_SLOTS then
-                    self:Start({ group }, self.guildId, true)
-                    return
-                end
-            end
-        end, 800)
-        return
-    end
-    self:ScanSoon()
-end
-
 -- Stop: the item in hand is put back first, then it ends.
 function Restack:Stop()
     local run = self.run
@@ -542,6 +521,22 @@ function Restack:Stop()
     run.reason = "you stopped it"
     self:UpdateKeys()
     self:UpdateWindow()
+end
+
+-- 2026.12.11.03 (Albert): the Bank tab shows each guild's last restack.
+function Restack:Remember(run)
+    if run.done == 0 then return end
+    self.sv.last = self.sv.last or {}
+    self.sv.last[run.guildId] = { ts = GetTimeStamp(), freed = run.stacksBefore - run.stacksAfter }
+    GT.Report:RefreshIfShown()
+end
+
+-- "Last restack 2d ago, 14 slots freed" for the Bank tab; nil while restack is off.
+function Restack:LastText(guildId)
+    if not self.sv.enabled then return nil end
+    local last = self.sv.last and self.sv.last[guildId]
+    if not last then return "Not restacked yet" end
+    return string.format("Last restack %s, %s freed", U.FormatAgo(last.ts), Plural(last.freed, "slot", "slots"))
 end
 
 function Restack:Summary(run)
@@ -554,13 +549,13 @@ end
 function Restack:Finish()
     local run = self.run
     self:End()
-    if run.done == 0 and run.quiet then return end
+    self:Remember(run)
     if run.reason then
         U.Print("Restack stopped (%s). %s", run.reason, self:Summary(run))
     else
         U.Print("Restack done. %s", self:Summary(run))
     end
-    if not run.quiet then self:ShowSummary(run) end
+    self:ShowSummary(run)
 end
 
 -- Ends at once (bank closed, another guild picked, the bank didn't answer). Anything from the
@@ -569,6 +564,7 @@ function Restack:Abort(reason)
     local run = self.run
     if not run then return end
     self:End()
+    self:Remember(run)
     U.Print("Restack stopped: %s. %s", reason, self:Summary(run))
     local group = run.group
     if not group then return end
@@ -684,7 +680,7 @@ end
 
 function Restack:UpdateWindow()
     local run = self.run
-    if not run or run.quiet or not self.win then return end
+    if not run or not self.win then return end
     local total = #run.list
     local index = math.min(math.max(run.index, 1), total)
     local group = run.list[index]
@@ -713,11 +709,6 @@ function Restack:BuildSettings(options)
         { type = "checkbox", name = "Ask before starting",
           tooltip = "Shows what will be restacked and asks first.",
           getFunc = function() return sv.ask end, setFunc = function(v) sv.ask = v end, default = d.ask,
-          disabled = function() return not sv.enabled end },
-        { type = "header", name = "When it runs" },
-        { type = "checkbox", name = "Lite mode: restack what I put in",
-          tooltip = "After you put an item in the guild bank yourself, its part stacks there are put together right away, without asking.",
-          getFunc = function() return sv.lite end, setFunc = function(v) sv.lite = v end, default = d.lite,
           disabled = function() return not sv.enabled end },
     }
     options[#options + 1] = { type = "submenu", name = "Guild bank restack", state = function() return sv.enabled end, controls = controls }

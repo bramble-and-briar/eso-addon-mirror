@@ -15,12 +15,8 @@ local SCENE_NAME   = ME.name .. "_AllianceRun"
 local UPDATE_NAME  = ME.name .. "_AllianceRunTick"
 local NAME         = ME.name .. "_Run"
 
-local AREA_W       = 1100
-local AREA_H       = 680
-local HEADER_H     = 84
-local GROUND_H     = 44
-local PANEL_H      = HEADER_H + AREA_H + GROUND_H
-local PANEL_CORNER = 18
+local AREA_W       = ME.GameFrame.WORLD_W
+local AREA_H       = ME.GameFrame.WORLD_H
 local LIFE_SIZE    = 28
 
 local HORIZON      = 230
@@ -38,6 +34,8 @@ local ROAD_W       = ROAD_HALF * 2
 local LANE_LINE    = 0.03
 local EDGE_LINE    = 0.06
 local SIDE_REACH   = 40
+local CORNER_R     = 2
+local CORNER_STEPS = 8
 
 local START_SPEED  = 9
 local SPEED_UP     = 0.1
@@ -49,7 +47,7 @@ local DIVE_SPEED   = 12
 local SLIDE_TIME   = 0.6
 local SHIELD_TIME  = 6
 local SAFE_TIME    = 1.5
-local TURN_TIME    = 0.45
+local TURN_TIME    = 0.9
 local MIN_DEPTH    = 0.5
 local ITEM_DEPTH   = 1.6
 local CHASE_TIME   = 5
@@ -57,12 +55,6 @@ local CHASE_NEAR   = -0.12
 local CHASE_FAR    = -1.7
 local CHASE_SPEED  = 3
 local CHASE_SIZE   = 0.45
-local BANNER_GAP   = 9
-local BANNER_SIDE  = ROAD_HALF + 0.55
-local POLE_H       = 2.2
-local FLAG_TOP     = 2.1
-local FLAG_BOTTOM  = 1.4
-local FLAG_W       = 0.5
 local LIP_DEPTH    = 0.18
 local MAX_STEP     = 0.05
 local SUBSTEP      = 0.02
@@ -73,7 +65,7 @@ local TURN_BEFORE  = 5
 local FIRST_ROAD   = 70
 local ROAD_MIN     = 45
 local ROAD_MAX     = 85
-local FIRST_ITEM   = 12
+local FIRST_ITEM   = 16
 local CORNER_CLEAR = 9
 local GAP_LENGTH   = 2.5
 local GAPS_AFTER   = 250
@@ -83,8 +75,8 @@ local HIT_WIDTH    = 0.7
 local STAND_H      = 1.0
 local SLIDE_H      = 0.4
 local LOW_H        = 0.5
-local HIGH_BOTTOM  = 1.1
-local HIGH_TOP     = 1.6
+local HIGH_BOTTOM  = 0.42
+local HIGH_TOP     = 0.92
 local WALL_H       = 1.5
 
 local PLAYER_SIZE  = 0.6
@@ -96,27 +88,19 @@ local COIN_POINTS  = 10
 local POWER_POINTS = 50
 local START_LIVES  = 3
 
-local GROUND_TOP                = HORIZON + 30
-local SKY_R, SKY_G, SKY_B       = 0.05, 0.07, 0.14
-local EARTH_R, EARTH_G, EARTH_B = 0.1, 0.09, 0.07
-local FOG_R, FOG_G, FOG_B       = 0.12, 0.12, 0.15
+local SKY_R, SKY_G, SKY_B       = 0.01, 0.01, 0.015
+local SKY_TINT                  = { 0.7, 0.7, 0.8 }
+local CLOUD_TINT                = { 0.5, 0.45, 0.65, 0.35 }
 local ROAD_A                    = { 0.2, 0.24, 0.34 }
 local ROAD_B                    = { 0.16, 0.19, 0.28 }
 local LINE_R, LINE_G, LINE_B    = 0.3, 0.35, 0.48
 local LIP_R, LIP_G, LIP_B       = 0.34, 0.4, 0.55
-local POLE_R, POLE_G, POLE_B    = 0.3, 0.2, 0.11
-local MOUNTAIN_FAR              = { 0.14, 0.16, 0.24 }
-local MOUNTAIN_NEAR             = { 0.09, 0.1, 0.15 }
-local MASSER                    = { x = 860, y = 70, r = 30, color = { 0.9, 0.85, 0.74 } }
-local SECUNDA                   = { x = 935, y = 112, r = 12, color = { 0.8, 0.7, 0.82 } }
-local MOUNTAINS_FAR             = { 0, 0.7, 0.05, 0.42, 0.11, 0.58, 0.17, 0.3, 0.24, 0.6, 0.31, 0.45, 0.38, 0.66, 0.46, 0.33, 0.54, 0.62, 0.61, 0.4, 0.69, 0.66, 0.77, 0.36, 0.85, 0.58, 0.92, 0.44, 1, 0.62 }
-local MOUNTAINS_NEAR            = { 0, 0.82, 0.08, 0.66, 0.15, 0.8, 0.23, 0.6, 0.33, 0.84, 0.42, 0.7, 0.5, 0.86, 0.58, 0.64, 0.67, 0.82, 0.75, 0.68, 0.84, 0.85, 0.93, 0.7, 1, 0.8 }
-local MOUNTAIN_TOP              = HORIZON - 120
-local WOOD_R, WOOD_G, WOOD_B    = 0.45, 0.3, 0.16
-local STONE_R, STONE_G, STONE_B = 0.4, 0.4, 0.44
+local METAL                     = { 0.78, 0.8, 0.86 }
+local METAL_DARK                = { 0.48, 0.5, 0.56 }
+local SPIKES                    = 4
+local SPIKE_HALF                = 0.45
 
-local FONT_SCORE   = "$(GAMEPAD_BOLD_FONT)|64|soft-shadow-thick"
-local FONT_SMALL   = "$(GAMEPAD_MEDIUM_FONT)|30|soft-shadow-thick"
+local FONT_HUD     = "$(GAMEPAD_BOLD_FONT)|32|soft-shadow-thick"
 local FONT_MESSAGE = "$(GAMEPAD_BOLD_FONT)|40|soft-shadow-thick"
 
 local ALLIANCES = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }
@@ -159,6 +143,9 @@ local game = {
     turned     = false,
     yaw        = 0,
     yawFrom    = 0,
+    turnFrom   = 0,
+    turnOffset = 0,
+    trail      = nil,
     turnStart  = 0,
     chaseEnd   = 0,
     chaseZ     = CHASE_FAR,
@@ -217,19 +204,23 @@ local function Enemies()
     return list
 end
 
+local function ViewX()
+    return game.player.x + game.turnOffset
+end
+
 local function Depth(x, z)
     if yawSin == 0 then return z + CAM_BACK end
-    return (x - game.player.x) * yawSin + z * yawCos + CAM_BACK
+    return (x - ViewX()) * yawSin + z * yawCos + CAM_BACK
 end
 
 local function Project(x, y, z)
-    local px = game.player.x
+    local px = ViewX()
     local rx, rz = x - px, z
     if yawSin ~= 0 then
         rx, rz = rx * yawCos - z * yawSin, rx * yawSin + z * yawCos
     end
     local scale = FOCAL / zo_max(rz + CAM_BACK, 0.05)
-    return AREA_W / 2 + (rx + px * (1 - CAM_FOLLOW)) * scale, HORIZON + (CAM_H - y) * scale, scale
+    return AREA_W / 2 + (rx + game.player.x * (1 - CAM_FOLLOW)) * scale, HORIZON + (CAM_H - y) * scale, scale
 end
 
 local function Clamp(v, low, high)
@@ -262,24 +253,7 @@ local function Layer(control, layer, level)
     return control
 end
 
-local function Strip(name, panel, top, height, roundTop)
-    local box = ME:CreateRoundBox(name .. "Box", panel, 1)
-    box:SetCorner(PANEL_CORNER)
-    box:SetFillColor(0.02, 0.02, 0.03, 1)
-    box:SetEdgeColor(0, 0, 0, 0)
-    box.control:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, top)
-    box.control:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, top + height)
-    local square = Solid(name .. "Square", panel, 1)
-    square:SetCenterColor(0.02, 0.02, 0.03, 1)
-    local squareTop = roundTop and (top + height - PANEL_CORNER) or top
-    square:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, squareTop)
-    square:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, squareTop + PANEL_CORNER)
-    local line = Solid(name .. "Line", panel, 3)
-    line:SetCenterColor(0.45, 0.45, 0.45, 1)
-    local lineY = roundTop and (top + height - 2) or top
-    line:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, lineY)
-    line:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, lineY + 2)
-end
+
 
 local function NewLabel(name, parent, font)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
@@ -298,40 +272,48 @@ local function NewQuad(name, parent, level, r, g, b)
     return quad
 end
 
-local function NewShape(name, parent, level, color, points)
-    local shape = WINDOW_MANAGER:CreateControl(name, parent, CT_POLYGON)
-    shape:SetAnchorFill(parent)
-    Layer(shape, DL_BACKGROUND, level)
-    shape:SetCenterColor(color[1], color[2], color[3], 1)
-    for i = 1, #points, 2 do shape:AddPoint(points[i], points[i + 1]) end
-    return shape
-end
-
-local function MountainPoints(heights)
-    local points = {}
-    for i = 1, #heights, 2 do
-        points[#points + 1] = heights[i]
-        points[#points + 1] = (MOUNTAIN_TOP + heights[i + 1] * (GROUND_TOP - MOUNTAIN_TOP)) / AREA_H
-    end
-    points[#points + 1] = 1
-    points[#points + 1] = (GROUND_TOP + 2) / AREA_H
-    points[#points + 1] = 0
-    points[#points + 1] = (GROUND_TOP + 2) / AREA_H
-    return points
-end
-
-local function MoonPoints(moon)
-    local points = {}
-    for i = 0, 23 do
-        local a = i / 24 * 2 * math.pi
-        points[#points + 1] = (moon.x + math.cos(a) * moon.r) / AREA_W
-        points[#points + 1] = (moon.y + math.sin(a) * moon.r) / AREA_H
-    end
-    return points
-end
-
 local function Point(quad, index, x, y)
     quad:SetPoint(index, Clamp(x, -2, AREA_W + 2) / AREA_W, Clamp(y, -AREA_H, AREA_H * 2) / AREA_H)
+end
+
+local function PlaceTriangle(tri, ax, ay, bx, by, cx, cy, z, level, color)
+    if Depth(ax, z) < ITEM_DEPTH or Depth(bx, z) < ITEM_DEPTH then
+        tri:SetHidden(true)
+        return
+    end
+    local x1, y1 = Project(ax, ay, z)
+    local x2, y2 = Project(bx, by, z)
+    local x3, y3 = Project(cx, cy, z)
+    Point(tri, 1, x1, y1)
+    Point(tri, 2, x2, y2)
+    Point(tri, 3, x3, y3)
+    tri:SetCenterColor(color[1], color[2], color[3], 1)
+    tri:SetDrawLevel(level)
+end
+
+local trailMap = nil
+
+local function GroundPoly(quad, x1, z1, x2, z2, x3, z3, x4, z4)
+    if trailMap then
+        x1, z1 = trailMap(x1, z1)
+        x2, z2 = trailMap(x2, z2)
+        x3, z3 = trailMap(x3, z3)
+        x4, z4 = trailMap(x4, z4)
+    end
+    if Depth(x1, z1) < MIN_DEPTH or Depth(x2, z2) < MIN_DEPTH
+        or Depth(x3, z3) < MIN_DEPTH or Depth(x4, z4) < MIN_DEPTH then
+        if not quad:IsHidden() then quad:SetHidden(true) end
+        return
+    end
+    local ax, ay = Project(x1, 0, z1)
+    local bx, by = Project(x2, 0, z2)
+    local cx, cy = Project(x3, 0, z3)
+    local dx, dy = Project(x4, 0, z4)
+    Point(quad, 1, ax, ay)
+    Point(quad, 2, bx, by)
+    Point(quad, 3, cx, cy)
+    Point(quad, 4, dx, dy)
+    quad:SetHidden(false)
 end
 
 local function GroundQuad(quad, xLeft, xRight, zNear, zFar)
@@ -364,6 +346,15 @@ local function Take(kind)
             Layer(item, DL_CONTROLS, 10)
             if kind == "coin" then item:SetTexture(ICON_COIN) end
             if kind == "power" then item:SetTexture(ICON_POWER) end
+        elseif kind == "spike" then
+            item = WINDOW_MANAGER:CreateControl(name, view, CT_POLYGON)
+            item:SetAnchorFill(view)
+            Layer(item, DL_CONTROLS, 10)
+            for _ = 1, 3 do item:AddPoint(0, 0) end
+        elseif kind == "arm" then
+            item = NewQuad(name, view, 9, 1, 1, 1)
+        elseif kind == "armLine" then
+            item = NewQuad(name, view, 10, 1, 1, 1)
         elseif kind == "gap" then
             item = NewQuad(name, view, 11, 0, 0, 0)
         elseif kind == "lip" then
@@ -413,74 +404,40 @@ end
 
 function AR:CreateScreen()
     if self.panel then return end
-    local panel = WINDOW_MANAGER:CreateTopLevelWindow(NAME .. "Panel")
-    panel:SetDimensions(AREA_W, PANEL_H)
-    panel:SetAnchor(CENTER, GuiRoot, CENTER, 0, -30)
-    panel:SetHidden(true)
-    panel:SetDrawTier(DT_HIGH)
-    self.panel = panel
+    local frame = ME.GameFrame:Create(NAME, { noSky = true })
+    self.frame = frame
+    self.panel = frame.panel
+    local area = frame.area
 
-    local box = ME:CreateRoundBox(NAME .. "Box", panel, 0)
-    box.control:SetAnchorFill(panel)
-    box:SetFillColor(0, 0, 0, 0.88)
-    box:SetEdgeColor(0, 0, 0, 0)
-    box:SetCorner(PANEL_CORNER)
-
-    Strip(NAME .. "Header", panel, 0, HEADER_H, true)
-    Strip(NAME .. "Ground", panel, HEADER_H + AREA_H, GROUND_H, false)
-
-    local frame = ME:CreateRoundBox(NAME .. "Frame", panel, 120)
-    frame.control:SetAnchorFill(panel)
-    frame:SetFillColor(0, 0, 0, 0)
-    frame:SetCorner(PANEL_CORNER)
-
-    local view = WINDOW_MANAGER:CreateControl(NAME .. "View", panel, CT_SCROLL)
+    local view = WINDOW_MANAGER:CreateControl(NAME .. "View", area, CT_SCROLL)
     view:SetDimensions(AREA_W, AREA_H)
-    view:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, HEADER_H)
+    view:SetAnchor(TOPLEFT, area, TOPLEFT, 0, 0)
     view:SetDrawLevel(2)
     self.view = view
 
     local skyBack = Layer(Solid(NAME .. "SkyBack", view, 1), DL_BACKGROUND, 1)
     skyBack:SetCenterColor(SKY_R, SKY_G, SKY_B, 1)
-    skyBack:SetAnchor(TOPLEFT, view, TOPLEFT, 0, 0)
-    skyBack:SetAnchor(BOTTOMRIGHT, view, TOPRIGHT, 0, GROUND_TOP)
+    skyBack:SetAnchorFill(view)
 
     local sky = Layer(WINDOW_MANAGER:CreateControl(NAME .. "Sky", view, CT_TEXTURE), DL_BACKGROUND, 2)
     sky:SetTexture(SKY_TEXTURE)
     sky:SetAddressMode(TEX_MODE_WRAP)
-    sky:SetAnchor(TOPLEFT, view, TOPLEFT, 0, 0)
-    sky:SetAnchor(BOTTOMRIGHT, view, TOPRIGHT, 0, GROUND_TOP)
+    sky:SetColor(SKY_TINT[1], SKY_TINT[2], SKY_TINT[3], 1)
+    sky:SetAnchorFill(view)
     self.sky = sky
 
     local cloud = Layer(WINDOW_MANAGER:CreateControl(NAME .. "Cloud", view, CT_TEXTURE), DL_BACKGROUND, 3)
     cloud:SetTexture(CLOUD_TEXTURE)
     cloud:SetAddressMode(TEX_MODE_WRAP)
     cloud:SetBlendMode(TEX_BLEND_MODE_ADD)
-    cloud:SetAlpha(0.35)
-    cloud:SetAnchor(TOPLEFT, view, TOPLEFT, 0, 0)
-    cloud:SetAnchor(BOTTOMRIGHT, view, TOPRIGHT, 0, GROUND_TOP)
+    cloud:SetColor(CLOUD_TINT[1], CLOUD_TINT[2], CLOUD_TINT[3], CLOUD_TINT[4])
+    cloud:SetAnchorFill(view)
     self.cloud = cloud
-
-    NewShape(NAME .. "Masser", view, 4, MASSER.color, MoonPoints(MASSER))
-    NewShape(NAME .. "Secunda", view, 4, SECUNDA.color, MoonPoints(SECUNDA))
-    NewShape(NAME .. "MountainsFar", view, 5, MOUNTAIN_FAR, MountainPoints(MOUNTAINS_FAR))
-    NewShape(NAME .. "MountainsNear", view, 6, MOUNTAIN_NEAR, MountainPoints(MOUNTAINS_NEAR))
-
-    local earth = Layer(Solid(NAME .. "Earth", view, 7), DL_BACKGROUND, 7)
-    earth:SetCenterColor(EARTH_R, EARTH_G, EARTH_B, 1)
-    earth:SetAnchor(TOPLEFT, view, TOPLEFT, 0, GROUND_TOP)
-    earth:SetAnchor(BOTTOMRIGHT, view, BOTTOMRIGHT, 0, 0)
-
-    local fog = Layer(Solid(NAME .. "Fog", view, 7), DL_BACKGROUND, 8)
-    fog:SetCenterColor(FOG_R, FOG_G, FOG_B, 1)
-    fog:SetAnchor(TOPLEFT, view, TOPLEFT, 0, GROUND_TOP)
-    fog:SetAnchor(BOTTOMRIGHT, view, TOPRIGHT, 0, GROUND_TOP + 14)
 
     self.stripes = {}
     for i = 1, NUM_STRIPES do
         self.stripes[i] = NewQuad(NAME .. "Stripe" .. i, view, 9, 1, 1, 1)
     end
-    self.cross = NewQuad(NAME .. "Cross", view, 9, ROAD_A[1], ROAD_A[2], ROAD_A[3])
     self.laneLines = {
         NewQuad(NAME .. "LaneLeft", view, 10, LINE_R, LINE_G, LINE_B),
         NewQuad(NAME .. "LaneRight", view, 10, LINE_R, LINE_G, LINE_B),
@@ -503,29 +460,23 @@ function AR:CreateScreen()
         self.chasers[i]:SetHidden(true)
     end
 
-    self.scoreLabel = NewLabel(NAME .. "Score", panel, FONT_SCORE)
-    self.scoreLabel:SetAnchor(CENTER, panel, TOP, 0, HEADER_H / 2)
+    self.scoreLabel = frame.center
+    self.titleLabel = frame.title
+    self.bestLabel = frame.right
 
-    self.titleLabel = NewLabel(NAME .. "Title", panel, FONT_SMALL)
-    self.titleLabel:SetAnchor(LEFT, panel, TOPLEFT, 24, HEADER_H / 2)
+    self.livesLabel = Layer(NewLabel(NAME .. "Lives", area, FONT_HUD), DL_OVERLAY, 112)
+    self.livesLabel:SetAnchor(TOPLEFT, area, TOPLEFT, 24, 16)
 
-    self.bestLabel = NewLabel(NAME .. "Best", panel, FONT_SMALL)
-    self.bestLabel:SetAnchor(RIGHT, panel, TOPRIGHT, -24, HEADER_H / 2)
+    self.distanceLabel = Layer(NewLabel(NAME .. "Distance", area, FONT_HUD), DL_OVERLAY, 112)
+    self.distanceLabel:SetAnchor(TOPRIGHT, area, TOPRIGHT, -24, 16)
 
-    local groundY = HEADER_H + AREA_H + GROUND_H / 2
-    self.livesLabel = NewLabel(NAME .. "Lives", panel, FONT_SMALL)
-    self.livesLabel:SetAnchor(LEFT, panel, TOPLEFT, 24, groundY)
-
-    self.distanceLabel = NewLabel(NAME .. "Distance", panel, FONT_SMALL)
-    self.distanceLabel:SetAnchor(RIGHT, panel, TOPRIGHT, -24, groundY)
-
-    self.messageLabel = NewLabel(NAME .. "Message", panel, FONT_MESSAGE)
+    self.messageLabel = NewLabel(NAME .. "Message", area, FONT_MESSAGE)
     self.messageLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     self.messageLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     self.messageLabel:SetAnchor(CENTER, view, TOPLEFT, AREA_W / 2, HORIZON - 40)
     Layer(self.messageLabel, DL_OVERLAY, 112)
 
-    local shade = Layer(Solid(NAME .. "Shade", panel, 111), DL_OVERLAY, 111)
+    local shade = Layer(Solid(NAME .. "Shade", area, 111), DL_OVERLAY, 111)
     shade:SetCenterColor(0, 0, 0, 0.75)
     shade:SetAnchor(TOPLEFT, self.messageLabel, TOPLEFT, -30, -16)
     shade:SetAnchor(BOTTOMRIGHT, self.messageLabel, BOTTOMRIGHT, 30, 16)
@@ -623,15 +574,20 @@ function AR:BuildRoad(length)
     end
 end
 
-function AR:NewRoad(direction)
+function AR:NewRoad(direction, offset)
     local length = ROAD_MIN + math.random() * (ROAD_MAX - ROAD_MIN)
     self:BuildRoad(length)
     if direction then
         game.yawFrom = -direction * math.pi / 2
         game.yaw = game.yawFrom
         game.turnStart = game.time
+        game.turnFrom = direction * (offset or 0)
+        game.turnOffset = game.turnFrom
     else
         game.yaw = 0
+        game.turnFrom = 0
+        game.turnOffset = 0
+        game.trail = nil
     end
     local player = game.player
     player.lane = 2
@@ -641,14 +597,118 @@ end
 --------------------------------------------------
 -- Drawing
 --------------------------------------------------
+function AR:ArmLine(x1, x2, z1, z2, r, g, b)
+    local zNear, zFar = z1, zo_min(z2, DRAW_DIST)
+    if zNear >= zFar then return end
+    local quad = Take("armLine")
+    quad:SetCenterColor(r or 1, g or 1, b or 1, 1)
+    GroundQuad(quad, x1, x2, zNear, zFar)
+end
+
+function AR:CurveBand(side, cornerZ, r1, r2, kind, color, step)
+    local cx, cz = side * (ROAD_HALF + CORNER_R), cornerZ - CORNER_R
+    local a1, a2 = (step - 1) / CORNER_STEPS * math.pi / 2, step / CORNER_STEPS * math.pi / 2
+    local c1, s1, c2, s2 = math.cos(a1), math.sin(a1), math.cos(a2), math.sin(a2)
+    local quad = Take(kind)
+    quad:SetCenterColor(color[1], color[2], color[3], 1)
+    GroundPoly(quad,
+        cx - side * c1 * r1, cz + s1 * r1,
+        cx - side * c2 * r1, cz + s2 * r1,
+        cx - side * c2 * r2, cz + s2 * r2,
+        cx - side * c1 * r2, cz + s1 * r2)
+end
+
+function AR:DrawCurve(side, cornerZ)
+    local own = { self.ownR, self.ownG, self.ownB }
+    local line = { LINE_R, LINE_G, LINE_B }
+    local inner, outer = CORNER_R, CORNER_R + ROAD_W
+    for step = 1, CORNER_STEPS do
+        local color = step % 2 == 0 and ROAD_A or ROAD_B
+        self:CurveBand(side, cornerZ, inner, outer, "arm", color, step)
+        self:CurveBand(side, cornerZ, inner, inner + EDGE_LINE, "armLine", own, step)
+        self:CurveBand(side, cornerZ, outer - EDGE_LINE, outer, "armLine", own, step)
+        self:CurveBand(side, cornerZ, inner + 1 - LANE_LINE, inner + 1 + LANE_LINE, "armLine", line, step)
+        self:CurveBand(side, cornerZ, inner + 2 - LANE_LINE, inner + 2 + LANE_LINE, "armLine", line, step)
+    end
+end
+
+function AR:DrawArm(side, cornerZ)
+    local zNear = zo_max(cornerZ, Z_NEAR)
+    local zFar = zo_min(cornerZ + ROAD_W, DRAW_DIST)
+    if zNear >= zFar then return end
+    local x = ROAD_HALF + CORNER_R
+    while x < SIDE_REACH do
+        local index = zo_floor(x / SEGMENT)
+        local stop = zo_min((index + 1) * SEGMENT, SIDE_REACH)
+        local color = index % 2 == 0 and ROAD_A or ROAD_B
+        local quad = Take("arm")
+        quad:SetCenterColor(color[1], color[2], color[3], 1)
+        if side > 0 then
+            GroundQuad(quad, x, stop, zNear, zFar)
+        else
+            GroundQuad(quad, -stop, -x, zNear, zFar)
+        end
+        x = stop
+    end
+    local inner, outer = ROAD_HALF + CORNER_R, SIDE_REACH
+    if side < 0 then inner, outer = -SIDE_REACH, -ROAD_HALF - CORNER_R end
+    local middle = cornerZ + ROAD_HALF
+    self:ArmLine(inner, outer, cornerZ, cornerZ + EDGE_LINE, self.ownR, self.ownG, self.ownB)
+    self:ArmLine(inner, outer, cornerZ + ROAD_W - EDGE_LINE, cornerZ + ROAD_W, self.ownR, self.ownG, self.ownB)
+    self:ArmLine(inner, outer, middle - 0.5 - LANE_LINE, middle - 0.5 + LANE_LINE, LINE_R, LINE_G, LINE_B)
+    self:ArmLine(inner, outer, middle + 0.5 - LANE_LINE, middle + 0.5 + LANE_LINE, LINE_R, LINE_G, LINE_B)
+end
+
+local TRAIL_BACK = 30
+
+function AR:DrawTrail()
+    local trail = game.trail
+    if not trail then return end
+    if game.s > ROAD_W + CORNER_R * 2 + CAM_BACK + 2 then
+        game.trail = nil
+        return
+    end
+    local side, corner, px = trail.side, trail.corner, trail.px
+    trailMap = function(x, z)
+        return -side * (z - (corner + ROAD_HALF)), side * (x - px) - game.s
+    end
+    local own = { self.ownR, self.ownG, self.ownB }
+    local line = { LINE_R, LINE_G, LINE_B }
+    local top = corner - CORNER_R
+    local z = top
+    local index = 0
+    while z > top - TRAIL_BACK do
+        local low = z - SEGMENT
+        local color = index % 2 == 0 and ROAD_A or ROAD_B
+        local quad = Take("arm")
+        quad:SetCenterColor(color[1], color[2], color[3], 1)
+        GroundPoly(quad, -ROAD_HALF, low, ROAD_HALF, low, ROAD_HALF, z, -ROAD_HALF, z)
+        z = low
+        index = index + 1
+    end
+    local bottom = top - TRAIL_BACK
+    local function Strip(x1, x2, color)
+        local quad = Take("armLine")
+        quad:SetCenterColor(color[1], color[2], color[3], 1)
+        GroundPoly(quad, x1, bottom, x2, bottom, x2, top, x1, top)
+    end
+    Strip(-ROAD_HALF, -ROAD_HALF + EDGE_LINE, own)
+    Strip(ROAD_HALF - EDGE_LINE, ROAD_HALF, own)
+    Strip(-0.5 - LANE_LINE, -0.5 + LANE_LINE, line)
+    Strip(0.5 - LANE_LINE, 0.5 + LANE_LINE, line)
+    self:DrawCurve(side, corner)
+    trailMap = nil
+end
+
 function AR:DrawRoad()
     local s = game.s
     local cornerZ = game.roadLen - s
-    local roadEnd = zo_min(DRAW_DIST, cornerZ + ROAD_W)
+    local roadEnd = zo_min(DRAW_DIST, cornerZ - CORNER_R)
+    local roadStart = game.trail and zo_max(Z_NEAR, game.trail.start - s) or Z_NEAR
     local first = zo_floor((s + Z_NEAR) / SEGMENT)
     for i = 1, NUM_STRIPES do
         local index = first + i - 1
-        local zNear = zo_max(index * SEGMENT - s, Z_NEAR)
+        local zNear = zo_max(index * SEGMENT - s, roadStart)
         local zFar = zo_min(index * SEGMENT - s + SEGMENT, roadEnd)
         local quad = self.stripes[i]
         if zNear >= zFar then
@@ -660,20 +720,23 @@ function AR:DrawRoad()
         end
     end
 
-    if cornerZ < DRAW_DIST then
-        local left = game.turnLeft and -SIDE_REACH or -ROAD_HALF
-        local right = game.turnRight and SIDE_REACH or ROAD_HALF
-        GroundQuad(self.cross, left, right, zo_max(cornerZ, Z_NEAR), zo_min(cornerZ + ROAD_W, DRAW_DIST))
-    else
-        self.cross:SetHidden(true)
+    if cornerZ - CORNER_R < DRAW_DIST then
+        if game.turnLeft then
+            self:DrawCurve(-1, cornerZ)
+            self:DrawArm(-1, cornerZ)
+        end
+        if game.turnRight then
+            self:DrawCurve(1, cornerZ)
+            self:DrawArm(1, cornerZ)
+        end
     end
 
-    local lineEnd = zo_min(DRAW_DIST, cornerZ)
-    if lineEnd > Z_NEAR then
-        GroundQuad(self.laneLines[1], -0.5 - LANE_LINE, -0.5 + LANE_LINE, Z_NEAR, lineEnd)
-        GroundQuad(self.laneLines[2], 0.5 - LANE_LINE, 0.5 + LANE_LINE, Z_NEAR, lineEnd)
-        GroundQuad(self.edgeLines[1], -ROAD_HALF, -ROAD_HALF + EDGE_LINE, Z_NEAR, lineEnd)
-        GroundQuad(self.edgeLines[2], ROAD_HALF - EDGE_LINE, ROAD_HALF, Z_NEAR, lineEnd)
+    local lineEnd = zo_min(DRAW_DIST, cornerZ - CORNER_R)
+    if lineEnd > roadStart then
+        GroundQuad(self.laneLines[1], -0.5 - LANE_LINE, -0.5 + LANE_LINE, roadStart, lineEnd)
+        GroundQuad(self.laneLines[2], 0.5 - LANE_LINE, 0.5 + LANE_LINE, roadStart, lineEnd)
+        GroundQuad(self.edgeLines[1], -ROAD_HALF, -ROAD_HALF + EDGE_LINE, roadStart, lineEnd)
+        GroundQuad(self.edgeLines[2], ROAD_HALF - EDGE_LINE, ROAD_HALF, roadStart, lineEnd)
     else
         for i = 1, 2 do
             self.laneLines[i]:SetHidden(true)
@@ -701,19 +764,23 @@ function AR:DrawItems()
             elseif kind == "power" then
                 PlaceIcon(Take("power"), item.x, COIN_HEIGHT + 0.1, z, POWER_SIZE * pulse, level)
             elseif kind == "low" then
-                local front = Take("box")
-                front:SetCenterColor(WOOD_R, WOOD_G, WOOD_B, 1)
-                PlaceBox(front, item.x - 0.45, item.x + 0.45, 0, LOW_H, z, level)
-                local top = Take("box")
-                top:SetCenterColor(WOOD_R * 0.6, WOOD_G * 0.6, WOOD_B * 0.6, 1)
-                PlaceBox(top, item.x - 0.45, item.x + 0.45, LOW_H - 0.08, LOW_H, z, level + 1)
+                local base = Take("box")
+                base:SetCenterColor(METAL_DARK[1] * 0.6, METAL_DARK[2] * 0.6, METAL_DARK[3] * 0.6, 1)
+                PlaceBox(base, item.x - SPIKE_HALF, item.x + SPIKE_HALF, 0, 0.06, z, level + 1)
+                local width = SPIKE_HALF * 2 / SPIKES
+                for n = 1, SPIKES do
+                    local left = item.x - SPIKE_HALF + (n - 1) * width
+                    local mid = left + width / 2
+                    PlaceTriangle(Take("spike"), left, 0, mid, 0, mid, LOW_H, z, level, METAL)
+                    PlaceTriangle(Take("spike"), mid, 0, left + width, 0, mid, LOW_H, z, level, METAL_DARK)
+                end
             elseif kind == "high" then
                 local r, g, b = AllianceColor(item.alliance)
                 local postLeft = Take("box")
-                postLeft:SetCenterColor(WOOD_R, WOOD_G, WOOD_B, 1)
+                postLeft:SetCenterColor(METAL[1], METAL[2], METAL[3], 1)
                 PlaceBox(postLeft, item.x - 0.47, item.x - 0.4, 0, HIGH_TOP, z, level)
                 local postRight = Take("box")
-                postRight:SetCenterColor(WOOD_R, WOOD_G, WOOD_B, 1)
+                postRight:SetCenterColor(METAL[1], METAL[2], METAL[3], 1)
                 PlaceBox(postRight, item.x + 0.4, item.x + 0.47, 0, HIGH_TOP, z, level)
                 local bar = Take("box")
                 bar:SetCenterColor(r * 0.8, g * 0.8, b * 0.8, 1)
@@ -725,7 +792,7 @@ function AR:DrawItems()
             elseif kind == "wall" then
                 local r, g, b = AllianceColor(item.alliance)
                 local pillar = Take("box")
-                pillar:SetCenterColor(STONE_R, STONE_G, STONE_B, 1)
+                pillar:SetCenterColor(r * 0.4, g * 0.4, b * 0.4, 1)
                 PlaceBox(pillar, item.x - 0.4, item.x + 0.4, 0, WALL_H, z, level)
                 local badge = Take("badge")
                 badge:SetTexture(AllianceIcon(item.alliance))
@@ -742,34 +809,6 @@ function AR:DrawItems()
     end
 end
 
-function AR:DrawBanners()
-    local s = game.s
-    local last = zo_min(s + DRAW_DIST, game.roadLen)
-    local first = math.ceil((s + Z_NEAR - 1) / BANNER_GAP)
-    for k = first, zo_floor(last / BANNER_GAP) do
-        local z = k * BANNER_GAP - s
-        local level = DepthLevel(z)
-        local alliance = ALLIANCES[k % #ALLIANCES + 1]
-        local r, g, b = AllianceColor(alliance)
-        for side = -1, 1, 2 do
-            local x = side * BANNER_SIDE
-            local pole = Take("box")
-            pole:SetCenterColor(POLE_R, POLE_G, POLE_B, 1)
-            PlaceBox(pole, x - 0.04, x + 0.04, 0, POLE_H, z, level)
-            local flagX = x - side * 0.04
-            local x1, x2 = flagX, flagX - side * FLAG_W
-            if x2 < x1 then x1, x2 = x2, x1 end
-            local flag = Take("box")
-            flag:SetCenterColor(r * 0.85, g * 0.85, b * 0.85, 1)
-            PlaceBox(flag, x1, x2, FLAG_BOTTOM, FLAG_TOP, z, level + 1)
-            local badge = Take("badge")
-            badge:SetTexture(AllianceIcon(alliance))
-            badge:SetColor(0, 0, 0, 0.4)
-            PlaceIcon(badge, (x1 + x2) / 2, (FLAG_BOTTOM + FLAG_TOP) / 2, z, 0.32, level + 2)
-        end
-    end
-end
-
 function AR:DrawChasers()
     local z = game.chaseZ
     local visible = z > CHASE_FAR + 0.05
@@ -779,7 +818,7 @@ function AR:DrawChasers()
         if visible then
             local side = i == 1 and -1 or 1
             local bob = math.abs(math.sin(game.time * 11 + i)) * 0.12
-            local cx, cy, scale = Project(player.x + side * 0.55, CHASE_SIZE / 2 + bob, z)
+            local cx, cy, scale = Project(ViewX() + side * 0.55, CHASE_SIZE / 2 + bob, z)
             local size = CHASE_SIZE * scale
             chaser:ClearAnchors()
             chaser:SetAnchor(CENTER, self.view, TOPLEFT, cx, cy)
@@ -793,16 +832,16 @@ end
 
 function AR:DrawSky()
     local drift = game.time * 0.004
-    self.sky:SetTextureCoords(drift, drift + 1.2, 0, 0.3)
+    self.sky:SetTextureCoords(drift, drift + 2, 0, 0.86)
     local cloudDrift = game.time * 0.012
-    self.cloud:SetTextureCoords(cloudDrift, cloudDrift + 1, 0, 0.5)
+    self.cloud:SetTextureCoords(cloudDrift, cloudDrift + 1, 0, 1)
 end
 
 function AR:DrawPlayer()
     local player = game.player
     local height = PlayerHeight()
     local size = PLAYER_SIZE
-    local cx, cy, scale = Project(player.x, player.y + size * height / 2, 0)
+    local cx, cy, scale = Project(ViewX(), player.y + size * height / 2, 0)
     local width = size * scale
     local tall = size * scale * height
     self.player:ClearAnchors()
@@ -816,7 +855,7 @@ function AR:DrawPlayer()
         self.player:SetColor(self.ownR, self.ownG, self.ownB, 1)
     end
 
-    local sx, sy, sScale = Project(player.x, 0, 0)
+    local sx, sy, sScale = Project(ViewX(), 0, 0)
     local shadowW = size * sScale * zo_max(0.4, 1 - player.y * 0.4)
     self.shadow:ClearAnchors()
     self.shadow:SetAnchor(CENTER, self.view, TOPLEFT, sx, sy)
@@ -828,8 +867,8 @@ function AR:Draw()
     yawCos, yawSin = math.cos(game.yaw), math.sin(game.yaw)
     if math.abs(yawSin) < 0.0001 then yawCos, yawSin = 1, 0 end
     self:DrawSky()
+    self:DrawTrail()
     self:DrawRoad()
-    self:DrawBanners()
     self:DrawItems()
     ReleaseAll()
     self:DrawPlayer()
@@ -853,7 +892,7 @@ end
 function AR:RefreshText()
     local state = game.state
     self:RefreshScore()
-    self.bestLabel:SetText("Best: " .. Best())
+    ME.GameFrame:SetRight(self.frame, "Best: " .. Best())
     local lives = {}
     local own = AllianceIcon(self.own)
     for i = 1, game.lives do lives[i] = zo_iconFormatInheritColor(own, LIFE_SIZE, LIFE_SIZE) end
@@ -861,8 +900,8 @@ function AR:RefreshText()
 
     local message = ""
     if state == STATE_READY then
-        message = "Left stick left/right changes lanes, and turns at corners.\n"
-            .. "Up or " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " jumps over fences and gaps.\n"
+        message = ME:Stick() .. " Left or right changes lanes, and turns at corners.\n"
+            .. "Up or " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " jumps over spikes and gaps.\n"
             .. "Down or " .. ButtonIcon(KEY_GAMEPAD_BUTTON_3) .. " slides under banners.\n"
             .. zo_iconFormat(ICON_POWER, 36, 36) .. " makes you safe for a few seconds."
     elseif state == STATE_PAUSED then
@@ -889,6 +928,9 @@ function AR:Reset()
     game.speed = START_SPEED
     game.distance = 0
     game.yaw = 0
+    game.turnOffset = 0
+    game.turnFrom = 0
+    game.trail = nil
     game.chaseEnd = 0
     game.chaseZ = CHASE_FAR
     game.shieldEnd = 0
@@ -965,8 +1007,11 @@ function AR:Side(direction)
     if game.state ~= STATE_PLAYING then return end
     if InTurnWindow() and ((direction < 0 and game.turnLeft) or (direction > 0 and game.turnRight)) then
         game.turned = true
-        game.distance = game.distance + zo_max(0, game.roadLen - game.s)
-        self:NewRoad(direction)
+        local ahead = zo_max(0, game.roadLen - game.s)
+        local px = game.player.x
+        game.distance = game.distance + ahead
+        self:NewRoad(direction, ahead + ROAD_HALF)
+        game.trail = { side = direction, corner = ahead, px = px, start = ROAD_HALF + CORNER_R - direction * px }
         PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
         return
     end
@@ -1008,7 +1053,7 @@ function AR:CheckItems()
     local player = game.player
     local s = game.s
     local height = PlayerHeight()
-    local bottom, top = player.y, player.y + height
+    local bottom, top = player.y, player.y + PLAYER_SIZE * height
     local safe = game.shieldEnd > game.time or game.safeEnd > game.time
     local items = game.items
     for i = 1, #items do
@@ -1071,7 +1116,7 @@ end
 function AR:Update(dt)
     game.speed = zo_min(START_SPEED + game.time * SPEED_UP, MAX_SPEED)
     local move = game.speed * dt
-    game.s = game.s + move
+    game.s = game.s + move * math.cos(game.yaw)
     game.distance = game.distance + move
 
     local player = game.player
@@ -1094,8 +1139,11 @@ function AR:Update(dt)
         local t = (game.time - game.turnStart) / TURN_TIME
         if t >= 1 then
             game.yaw = 0
+            game.turnOffset = 0
         else
-            game.yaw = game.yawFrom * (1 - t * (2 - t))
+            local ease = 1 - t * t * (3 - 2 * t)
+            game.yaw = game.yawFrom * ease
+            game.turnOffset = game.turnFrom * ease
         end
     end
 
@@ -1269,7 +1317,7 @@ function AR:SubmenuOption()
             return "Run down an endless road, dodging what the other alliances put in your way.\n"
                 .. ME:Bullets({
                     "Every meter is 1 point and gold is 10",
-                    "Jump over fences and gaps, slide under banners and go around pillars",
+                    "Jump over spikes and gaps, slide under banners and go around pillars",
                     "Turn at every corner or you run off the road",
                     "Clipping something while changing lanes brings the other alliances right behind you, and doing it again before they fall back gets you caught",
                     zo_iconFormat(ICON_POWER, 32, 32) .. " makes you safe for a few seconds",
@@ -1284,7 +1332,7 @@ function AR:SubmenuOption()
                 buttonText = "Play",
                 tooltip    = function()
                     return "Starts Alliance Run.\n" .. ME:Bullets({
-                            "Left stick left or right changes lanes, and turns at corners",
+                            ME:Stick() .. " Left or right changes lanes, and turns at corners",
                             "Up or " .. ButtonIcon(KEY_GAMEPAD_BUTTON_1) .. " jumps",
                             "Down or " .. ButtonIcon(KEY_GAMEPAD_BUTTON_3) .. " slides",
                             "Press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_2) .. " to quit",

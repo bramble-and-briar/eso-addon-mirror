@@ -23,8 +23,10 @@ function ChatLogPreserverState.Create()
     return {
         settingsDefaults = settingsDefaults,
         savedVars = savedVars,
-        isRestoring = false,
         didRestore = false,
+        restoreLines = nil,
+        restoreNext = 1,
+        printingAgainFrame = nil,
         isChatCallbackRegistered = false,
     }
 end

@@ -8,6 +8,10 @@
   "category_id": "40",
   "compatibility": [
     {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
       "name": "Season One",
       "version": "12.1.0"
     }
@@ -18,12 +22,14 @@
     "LFRuneCrafter"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5177/",
-  "fingerprint": "fe63ba3a4bae09b1de0d41e9b72a58df99f03ad05f4e1cb2df264f8b7d7fe9e3",
+  "fingerprint": "9a603acf52a17ef2da9a790b9cf7b4c298b00f1917514b2346f0fcfdda00862b",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19163.png",
     "https://cdn-eso.mmoui.com/preview/pvw19164.png",
     "https://cdn-eso.mmoui.com/preview/pvw19165.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19166.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19166.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19384.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19385.jpg"
   ],
   "platform": "pc",
   "published": true,
@@ -31,11 +37,11 @@
   "source_id": "5177",
   "source_url": "https://www.esoui.com/downloads/info5177-LFRuneCrafter.html",
   "stats": {
-    "downloads": 16,
+    "downloads": 55,
     "favorites": 0,
-    "monthly_downloads": 10
+    "monthly_downloads": 52
   },
   "title": "LFRuneCrafter",
-  "updated_at": 1796803879000,
-  "version": "0.1.14"
+  "updated_at": 1797256878000,
+  "version": "0.2.0"
 }

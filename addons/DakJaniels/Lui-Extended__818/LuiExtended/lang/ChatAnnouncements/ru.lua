@@ -24,6 +24,7 @@ local strings =
     LUIE_STRING_CA_CURRENCY_UNDAUNTED = " <<1[Ключ Неустрашимых/Ключи Неустрашимых]>>", -- Have to create singular strings here to use to prevent plural quantities from being double s
     LUIE_STRING_CA_CURRENCY_UNDAUNTED_CRESTS = " <<1[Герб Неустрашимых/Гербы Неустрашимых]>>", -- P51
     LUIE_STRING_CA_CURRENCY_ENDLESS = "<<1[Archival Fortune/Archival Fortunes]>>", -- Have to create singular strings here to use to prevent plural quantities from being double s
+    LUIE_STRING_CA_CURRENCY_IMPERIAL_FRAGMENTS = " <<1[Имперский фрагмент/Имперские фрагменты]>>", -- Have to create singular strings here to use to prevent plural quantities from being double s
     LUIE_STRING_CA_DEBUG_MSG_CURRENCY = "Сработало переключение валюты по причине <<1>> - Пожалуйста, сообщите об этом в комментарии в теме LuiExtended на ESOUI.com, описав события, при которых возникло данное сообщение. Спасибо!",
     LUIE_STRING_CA_DUEL_INVITE_ACCEPTED = "Вызов на дуэль принят.",
     LUIE_STRING_CA_DUEL_INVITE_CANCELED = "Вызов на дуэль отменён.",
@@ -326,6 +327,7 @@ local strings =
     LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALUNDAUNTED = "Всего ключей: %s",
     LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALUNDAUNTEDCRESTS = "Всего гербов: %s",
     LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALENDLESS = "Всего состояний: %s",
+    LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALIMPERIALFRAGMENTS = "Всего фрагментов: %s",
     LUIE_STRING_CA_STORAGE_RIDINGTYPE1 = "Скорость верховой езды увеличена",
     LUIE_STRING_CA_STORAGE_RIDINGTYPE2 = "Переносимый вес езд. животного увеличен",
     LUIE_STRING_CA_STORAGE_RIDINGTYPE3 = "Запас сил езд. животного увеличен",
@@ -621,6 +623,15 @@ local strings =
     LUIE_STRING_LAM_CA_CURRENCY_SHOWENDLESSTOTAL_TP = "Показывать общее количество Архивных Состояний после отображения изменений.",
     LUIE_STRING_LAM_CA_CURRENCY_ENDLESSTOTAL_MSG = "Синтаксис Total Archive Fortunes",
     LUIE_STRING_LAM_CA_CURRENCY_ENDLESSTOTAL_MSG_TP = "Выберите синтаксис сообщения Total Archival Fortunes.\nПо умолчанию: Всего состояний: %s",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTS = "Имперские фрагменты",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTS_TP = "Выводит соответствующее оповещение в чат при получении или трате Имперских фрагментов.",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSCOLOR = "Цвет Имперских фрагментов",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSNAME = "Имя Имперских фрагментов",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSNAME_TP = "Название для отображения Имперских фрагментов.\nПо умолчанию: <<1[Имперский фрагмент/Имперские фрагменты]>>",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSTOTAL = "Всего Имперских фрагментов",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSTOTAL_TP = "Показывает общее количество Имперских фрагментов после оповещения о каждом изменении.",
+    LUIE_STRING_LAM_CA_CURRENCY_IMPERIALFRAGMENTSTOTAL_MSG = "Синтаксис 'Всего Имперских фрагментов'",
+    LUIE_STRING_LAM_CA_CURRENCY_IMPERIALFRAGMENTSTOTAL_MSG_TP = "Выберите синтаксис для сообщения 'Всего Имперских фрагментов'.\nПо умолчанию: Всего фрагментов: %s",
     LUIE_STRING_LAM_CA_CURRENCY_SHOWCROWNS = "Кроны",
     LUIE_STRING_LAM_CA_CURRENCY_SHOWCROWNS_TP = "Выводит соответствующее оповещение в чат при получении или трате Крон.",
     LUIE_STRING_LAM_CA_CURRENCY_SHOWCROWNSCOLOR = "Цвет Крон", -- TODO: Add Tooltip with finalized color value
@@ -1515,6 +1526,9 @@ local strings =
     LUIE_STRING_LAM_CA_RUMOR_COMPLETE_TP = "Показывает <<1>>, когда слух разведан.",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED = "Показывать ошибку начала слуха - <<1>>",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED_TP = "Показывает <<1>>, когда слух не удаётся начать.",
+    LUIE_STRING_LAM_CA_VENGEANCE_HEADER = "Оповещения «Мести»",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED = "Показывать применение комплекта «Мести» - <<1>>",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP = "Показывает <<1>>, когда применяется комплект «Мести».",
 
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS = "Показывать сообщения о наградах Ночного рынка - <<1>>",
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS_TP = "Показывает <<1>> для полученных наград Ночного рынка (каждая строка сопоставляется явно, например «Жертва Арака получена»).",
@@ -1544,7 +1558,7 @@ local strings =
     LUIE_STRING_LAM_CA_LCM_TIMEPREFIX = "Префикс времени LibChatMessage",
     LUIE_STRING_LAM_CA_LCM_TIMEPREFIX_TP = "Показывать метку времени перед строками библиотечного чата.\\\\nКак /chatmessage time.",
     LUIE_STRING_LAM_CA_LOOT_SHOWCOLLECTIONSTATUS = "Показывать статус коллекции",
-    LUIE_STRING_LAM_CA_LOOT_SHOWCOLLECTIONSTATUS_TP = "В объявлениях добычи: зелёная галочка, если предмет коллекции известен, или красный крест.",
+    LUIE_STRING_LAM_CA_LOOT_SHOWCOLLECTIONSTATUS_TP = "В объявлениях о предметах (добыча, почта, обмен, торговцы, банк и т. д.): зелёная галочка, если предмет коллекции, рецепт, стиль, книга, гримуар или скрипт известны, или красный крест.",
     LUIE_STRING_LAM_CA_MISC_PROGRESS = "Показывать прогресс <<2>> - <<1>>",
     LUIE_STRING_LAM_CA_MISC_PROGRESS_TP = "Показывает <<1>>, когда есть прогресс к завершению <<2>>.",
     LUIE_STRING_LAM_CA_QUEST_COUNTER_FILTER_ADD = "Добавить фильтр",
@@ -1723,4 +1737,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

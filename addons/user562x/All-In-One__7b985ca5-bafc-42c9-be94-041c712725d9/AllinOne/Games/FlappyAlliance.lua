@@ -14,14 +14,11 @@ FA.moving = false
 local SCENE_NAME   = ME.name .. "_FlappyAlliance"
 local UPDATE_NAME  = ME.name .. "_FlappyAllianceTick"
 
-local AREA_W       = 1100
-local AREA_H       = 680
-local HEADER_H     = 84
-local GROUND_H     = 36
-local PANEL_H      = HEADER_H + AREA_H + GROUND_H
-local PANEL_CORNER = 18
+local AREA_W       = ME.GameFrame.WORLD_W
+local AREA_H       = ME.GameFrame.WORLD_H
 local PLAYER_SIZE  = 72
-local PLAYER_X     = 300
+local PLAYER_X     = 360
+local FIRST_COLUMN = 900
 local HIT_RADIUS   = PLAYER_SIZE * 0.36
 local ICON_SIZE    = 56
 local ICON_STEP    = 46
@@ -29,8 +26,8 @@ local PIPE_W       = 74
 local CAP_W        = 92
 local CAP_H        = 28
 local LINE         = 4
-local COLUMN_COUNT = 4
 local COLUMN_GAP   = 380
+local COLUMN_COUNT = math.ceil((AREA_W + CAP_W * 2) / COLUMN_GAP) + 1
 local ICONS_PER    = math.ceil(AREA_H / ICON_STEP) + 2
 
 local GRAVITY      = 2000
@@ -50,8 +47,6 @@ local RANGE_STEP   = 25
 local EDGE_MARGIN  = 50
 local LEVEL_EVERY  = 5
 
-local FONT_SCORE   = "$(GAMEPAD_BOLD_FONT)|64|soft-shadow-thick"
-local FONT_SMALL   = "$(GAMEPAD_MEDIUM_FONT)|30|soft-shadow-thick"
 local FONT_MESSAGE = "$(GAMEPAD_BOLD_FONT)|40|soft-shadow-thick"
 
 local ALLIANCES = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }
@@ -141,25 +136,6 @@ local function Solid(name, parent, level)
     return c
 end
 
-local function Strip(name, panel, top, height, roundTop)
-    local box = ME:CreateRoundBox(name .. "Box", panel, 1)
-    box:SetCorner(PANEL_CORNER)
-    box:SetFillColor(0.02, 0.02, 0.03, 1)
-    box:SetEdgeColor(0, 0, 0, 0)
-    box.control:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, top)
-    box.control:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, top + height)
-    local square = Solid(name .. "Square", panel, 1)
-    square:SetCenterColor(0.02, 0.02, 0.03, 1)
-    local squareTop = roundTop and (top + height - PANEL_CORNER) or top
-    square:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, squareTop)
-    square:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, squareTop + PANEL_CORNER)
-    local line = Solid(name .. "Line", panel, 3)
-    line:SetCenterColor(0.45, 0.45, 0.45, 1)
-    local lineY = roundTop and (top + height - 2) or top
-    line:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, lineY)
-    line:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, lineY + 2)
-end
-
 local function NewHalf(name, area)
     local half = { fills = {}, lines = {} }
     for i = 1, 2 do half.fills[i] = Solid(name .. "Fill" .. i, area, 2) end
@@ -169,33 +145,10 @@ end
 
 function FA:CreateScreen()
     if self.panel then return end
-    local panel = WINDOW_MANAGER:CreateTopLevelWindow(ME.name .. "_FlappyPanel")
-    panel:SetDimensions(AREA_W, PANEL_H)
-    panel:SetAnchor(CENTER, GuiRoot, CENTER, 0, -30)
-    panel:SetHidden(true)
-    panel:SetDrawTier(DT_HIGH)
-    self.panel = panel
-
-    local box = ME:CreateRoundBox(ME.name .. "_FlappyBox", panel, 0)
-    box.control:SetAnchorFill(panel)
-    box:SetFillColor(0, 0, 0, 0.88)
-    box:SetEdgeColor(0, 0, 0, 0)
-    box:SetCorner(PANEL_CORNER)
-    self.box = box
-
-    Strip(ME.name .. "_FlappyHeader", panel, 0, HEADER_H, true)
-    Strip(ME.name .. "_FlappyGround", panel, HEADER_H + AREA_H, GROUND_H, false)
-
-    local frame = ME:CreateRoundBox(ME.name .. "_FlappyFrame", panel, 11)
-    frame.control:SetAnchorFill(panel)
-    frame:SetFillColor(0, 0, 0, 0)
-    frame:SetCorner(PANEL_CORNER)
+    local frame = ME.GameFrame:Create(ME.name .. "_Flappy")
     self.frame = frame
-
-    local area = WINDOW_MANAGER:CreateControl(ME.name .. "_FlappyArea", panel, CT_CONTROL)
-    area:SetDimensions(AREA_W, AREA_H)
-    area:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, HEADER_H)
-    area:SetDrawLevel(2)
+    self.panel = frame.panel
+    local area = frame.area
     self.area = area
 
     for c = 1, COLUMN_COUNT do
@@ -217,30 +170,16 @@ function FA:CreateScreen()
     player:SetDrawLevel(9)
     self.player = player
 
-    local score = WINDOW_MANAGER:CreateControl(ME.name .. "_FlappyScore", panel, CT_LABEL)
-    score:SetFont(FONT_SCORE)
-    score:SetAnchor(CENTER, panel, TOP, 0, HEADER_H / 2)
-    score:SetDrawLevel(10)
-    self.scoreLabel = score
+    self.scoreLabel = frame.center
+    self.titleLabel = frame.title
+    self.bestLabel = frame.right
 
-    local title = WINDOW_MANAGER:CreateControl(ME.name .. "_FlappyTitle", panel, CT_LABEL)
-    title:SetFont(FONT_SMALL)
-    title:SetAnchor(LEFT, panel, TOPLEFT, 24, HEADER_H / 2)
-    title:SetDrawLevel(10)
-    self.titleLabel = title
-
-    local best = WINDOW_MANAGER:CreateControl(ME.name .. "_FlappyBest", panel, CT_LABEL)
-    best:SetFont(FONT_SMALL)
-    best:SetAnchor(RIGHT, panel, TOPRIGHT, -24, HEADER_H / 2)
-    best:SetDrawLevel(10)
-    self.bestLabel = best
-
-    local message = WINDOW_MANAGER:CreateControl(ME.name .. "_FlappyMessage", panel, CT_LABEL)
+    local message = WINDOW_MANAGER:CreateControl(ME.name .. "_FlappyMessage", area, CT_LABEL)
     message:SetFont(FONT_MESSAGE)
     message:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     message:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     message:SetAnchor(CENTER, area, CENTER, 0, 40)
-    message:SetDrawLevel(10)
+    message:SetDrawLevel(50)
     self.messageLabel = message
 end
 
@@ -353,7 +292,7 @@ local function ResetColumns()
     local previousY = nil
     for c = 1, COLUMN_COUNT do
         local column = game.columns[c]
-        column.x = AREA_W + CAP_W + (c - 1) * COLUMN_GAP
+        column.x = PLAYER_X + FIRST_COLUMN + (c - 1) * COLUMN_GAP
         NewGap(column, previousY)
         previousY = column.gapY
         PlaceColumn(column)
@@ -393,7 +332,7 @@ function FA:RefreshText()
         if game.newBest then lines[#lines + 1] = ME:Accent("New best!") end
         self.messageLabel:SetText(table.concat(lines, "\n"))
     end
-    self.bestLabel:SetText("Best: " .. Best())
+    ME.GameFrame:SetRight(self.frame, "Best: " .. Best())
     KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybinds)
 end
 

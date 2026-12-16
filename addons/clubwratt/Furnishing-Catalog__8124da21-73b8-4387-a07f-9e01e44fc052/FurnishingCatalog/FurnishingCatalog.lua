@@ -3,7 +3,7 @@
 FurnishingCatalog = {
     name = "FurnishingCatalog",
     displayName = "Furnishing Catalog",
-    version = "1.8.1",
+    version = "1.9.0",
     savedVarsName = "FurnishingCatalogSavedVars",
     savedVarsVersion = 2,
     state = {
@@ -27,9 +27,17 @@ FurnishingCatalog = {
             -- Present only while a pass is being stepped (ScanActions): found at load, it means
             -- the UI was torn down mid-pass.
             scanMarker = nil,
-            -- The shopping lists (ShoppingUtils); created with the default list on first use.
+            -- The shopping lists as 1.8.1 and earlier kept them (ShoppingUtils). The lists live in
+            -- the Shopping List add-on now; nothing writes this any more, and it is kept until a
+            -- later version lets it go (ARCHITECTURE.md, Data).
             ---@type FurnishingCatalogShoppingStore|nil
             shopping = nil,
+            -- What of the lists above has moved into the Shopping List add-on, per megaserver
+            -- (GetWorldName), per list (ShoppingUtils.NameKey): the item ids moved, found there or
+            -- let go: { ["NA Megaserver"] = { bedroom = { [90600] = true } } }. true where the build
+            -- of 2026-12-11 (694d3e5) moved them all: nothing moves there again.
+            ---@type table<string, table<string, table<integer, boolean>>|true>|nil
+            shoppingMoved = nil,
         },
     },
     diagnostics = {

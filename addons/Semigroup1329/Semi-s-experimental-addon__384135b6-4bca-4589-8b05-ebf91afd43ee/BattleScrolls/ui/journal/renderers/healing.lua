@@ -7,7 +7,7 @@
 -- on the list without needing a class instance.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

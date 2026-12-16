@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+- Raw style materials (e.g. Malachite Shard, Viridian Dust) are refined too — new option "Refine raw style materials" (on by default).
+- Raw jewelry trait gems (e.g. Pulverized Antimony) and raw jewelry plating grains are refined at the jewelry station.
+- "/manarecycling preview" at a station also lists the raw materials that are not refined there, with the reason.
+
 ## 1.0.3
 - New option "Keep ornate items" (on by default): gear with the Ornate trait (gold pouch icon) is not deconstructed, so it can be sold.
 

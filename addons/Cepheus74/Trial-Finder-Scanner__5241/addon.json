@@ -1,0 +1,44 @@
+{
+  "archive_error": "ESOUI returned an empty response",
+  "archive_path": "addons/Cepheus74/Trial-Finder-Scanner__5241",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archive_status": "unavailable",
+  "archived": false,
+  "author": "Cepheus74",
+  "canonical_id": "esoui:5241",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5241",
+  "deleted": false,
+  "directories": [
+    "TrialFinderScanner"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5241/",
+  "fingerprint": "e74b66ac916b518d848d34b6d7b35545fb0c423958955d6a227ac8abf95828b6",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19427.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19439.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19438.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19435.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19436.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19440.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5241",
+  "source_url": "https://www.esoui.com/downloads/info5241-TrialFinderScanner.html",
+  "stats": {
+    "downloads": 1,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Trial Finder Scanner",
+  "updated_at": 1797436490000,
+  "version": "0.51.42"
+}

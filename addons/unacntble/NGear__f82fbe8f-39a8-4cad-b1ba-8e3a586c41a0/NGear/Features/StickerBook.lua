@@ -1667,6 +1667,11 @@ local function RegisterSearchDialog()
             dialog:setupFunc()
         end,
         blockDialogReleaseOnPress = true,
+        noChoiceCallback = function()
+            searchDialogOpen = false
+            RefreshInputActivation()
+            RefreshHudKeybinds()
+        end,
         finishedCallback = function()
             searchDialogOpen = false
             RefreshInputActivation()
@@ -1691,13 +1696,18 @@ local function RegisterSearchDialog()
 end
 
 local function OpenSearchDialog()
-    if not ZO_Dialogs_ShowGamepadDialog then return end
+    if not ZO_Dialogs_ShowGamepadDialog or not dataReady then return end
     RegisterSearchDialog()
     if not searchDialogRegistered then return end
     searchDialogOpen = true
     RefreshInputActivation()
     RefreshHudKeybinds()
     ZO_Dialogs_ShowGamepadDialog(C.SEARCH_DIALOG_NAME, { searchText = searchText })
+    if ZO_Dialogs_IsShowing and not ZO_Dialogs_IsShowing(C.SEARCH_DIALOG_NAME) then
+        searchDialogOpen = false
+        RefreshInputActivation()
+        RefreshHudKeybinds()
+    end
 end
 
 hudKeybindGroup = {
@@ -1830,11 +1840,13 @@ function StickerBook.SetSettingsPanelVisible(value)
     if showing == settingsPanelVisible then return end
     settingsPanelVisible = showing
     if showing then
+        searchDialogOpen = false
         StartSetRecordsBuild()
         Refresh()
         return
     end
     if searchDialogOpen then ReleaseSearchDialog() end
+    searchDialogOpen = false
     HideHud()
     ClearSetData()
 end

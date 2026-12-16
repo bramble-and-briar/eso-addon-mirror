@@ -13,6 +13,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ZAM Stats Exp](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Seerah/ZAM-Stats-Exp__21) | Seerah | PC / Mac | 1.0.7 |
 | [ZAM Stats Quests](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Seerah/ZAM-Stats-Quests__22) | Seerah | PC / Mac | 1.0.6 |
 | [ZeebsOffTaunt](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zbzszzzt123/ZeebsOffTaunt__3756) | zbzszzzt123 | PC / Mac | 1.0 |
+| [Zen Mode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Zen-Mode__50f4bf90-eb23-4a49-bc11-f66647088d91) | clubwratt | Console | — |
 | [ZeraUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zerakthion/ZeraUI__5116) | Zerakthion | PC / Mac | 1.2.15 |
 | [Zero Panel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zero.esoui/Zero-Panel__4540) | zero.esoui | PC / Mac | R1.0.0 |
 | [Zeth's Experience Scroll Reminder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zetheras/Zeth-s-Experience-Scroll-Reminder__3107) | zetheras | PC / Mac | 1.02 |
@@ -34,10 +35,10 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Zone Mount and Pet Switcher](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MadeByQwerty/Zone-Mount-and-Pet-Switcher__03172246-c90c-4b8b-9821-06a74a01ce96) | MadeByQwerty | Console | — |
 | [Zone Mount and Pet Switcher](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MadeByQwerty/Zone-Mount-and-Pet-Switcher__4216) | MadeByQwerty | PC / Mac | 1.2.1 |
 | [Zone Name Alert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dorrino/Zone-Name-Alert__1383) | dorrino | PC / Mac | 1.15 |
-| [ZoneAchievements](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/ZoneAchievements__4262) | Soul_Hagans | PC / Mac | 2.2.1 |
+| [ZoneAchievements](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/ZoneAchievements__4262) | Soul_Hagans | PC / Mac | 2.2.2 |
 | [ZoneDailyTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/ZoneDailyTracker__722c9210-1e17-4104-b9d8-b3b79b069984) | thewizadt | Console | — |
 | [ZoneNameLogger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Coorbin/ZoneNameLogger__2194) | Coorbin | PC / Mac | 1.0 |
-| [ZoneSets](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/ZoneSets__4788) | Soul_Hagans | PC / Mac | 1.4.0 |
+| [ZoneSets](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/ZoneSets__4788) | Soul_Hagans | PC / Mac | 1.5.0 |
 | [ZoneSweep](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheGreyWolf98/ZoneSweep__442cb9b3-e5a9-4cf0-a01f-df3af415e92a) | TheGreyWolf98 | Console | — |
 | [ZoomInFurther](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/murphyx/ZoomInFurther__e748a1af-bca6-470d-be77-d5e7ab432006) | murphyx | Console | — |
 | [Zoruah's Gamepad Tuner](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/OfficialZoruah/Zoruah-s-Gamepad-Tuner__4606) | OfficialZoruah | PC / Mac | 2.0.0 |

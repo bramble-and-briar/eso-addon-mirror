@@ -1,0 +1,9 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="LootWatch">
+            <Action name="LOOTWATCH_TOGGLE_HUD">
+                <Up>LootWatch_ToggleHudKeybind()</Up>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

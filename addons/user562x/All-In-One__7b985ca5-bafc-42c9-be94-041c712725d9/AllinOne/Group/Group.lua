@@ -1,6 +1,7 @@
 local ME = AllinOne
 local DT = {}
 ME.DungeonsTrials = DT
+DT.featureName = "Dungeons & Trials"
 
 --------------------------------------------------
 -- Config
@@ -264,11 +265,11 @@ function DT:GetOptions()
             name    = "Enabled",
             preset  = "YES_NO",
             default = defaults.dungeonsHidePlayers,
-            tooltip = "Hides your group's characters so you only see yourself.\n\n"
-                   .. "They can reappear after loading screens, respawns and menus, and disappear again when they:\n"
-                   .. ME:Bullets({ "Bar swap", "Do something that updates their character" })
-                   .. "\n\nIf you have a Necromancer Siphon or Tether skill slotted, they show again "
-                   .. "when you enter combat so you can use corpses.",
+            tooltip = "Hides your group's characters so you only see yourself. Helps with lag and clutter.\n\n"
+                   .. "They can pop back in after loading screens, deaths and menus, and hide again when they:\n"
+                   .. ME:Bullets({ "Bar swap", "Do something that changes how they look" })
+                   .. "\n\nWith a Necromancer Siphon or Tether skill slotted, they show again "
+                   .. "in combat so you can use corpses.\n\n" .. ME:DefaultTip("No"),
             getFunc = function() return SV().dungeonsHidePlayers end,
             setFunc = function(val)
                 SV().dungeonsHidePlayers = val
@@ -280,7 +281,7 @@ function DT:GetOptions()
             name     = "Hide in",
             choices  = self.placeChoices,
             default  = { "dungeons", "trials" },
-            tooltip  = "Where it hides players:\n" .. ME:Bullets({ "Dungeons", "Trials" }),
+            details  = "Where it hides your group:\n" .. ME:Bullets({ "Dungeons", "Trials" }) .. "\n\n" .. ME:DefaultTip("Both"),
             disabled = IsOff,
             getFunc  = function()
                 local sv = SV()
@@ -311,7 +312,7 @@ function DT:GetOptions()
             name    = "Sort Alphabetically",
             preset  = "YES_NO",
             default = defaults.dungeonsSortFinder,
-            tooltip = "Lists the dungeons in the Dungeon Finder alphabetically.",
+            tooltip = "Lists the dungeons in the Dungeon Finder from A to Z, so they're easier to find.\n\n" .. ME:DefaultTip("No"),
             getFunc = function() return SV().dungeonsSortFinder end,
             setFunc = function(val)
                 SV().dungeonsSortFinder = val
@@ -331,17 +332,18 @@ function DT:GetOptions()
         end
     end
 
+    AddFeature(ME.GroupShare)
+
     Add({ type = "header", name = "Finding a Group" })
     if ME.GroupFinder then Add(AddCharacterOption(ME.GroupFinder:SubmenuOption(), "groupFinder")) end
-    Add(Page("Dungeon Finder", "dungeonFinder", "Sorts the Dungeon Finder.", dungeonFinder))
+    Add(Page("Dungeon Finder", "dungeonFinder", "Sorts the dungeons in the Dungeon Finder.", dungeonFinder))
     if ME.AutoReadyCheck and ME.QualityOfLife then
         Add(ME.QualityOfLife:AddCharacterOption(ME.AutoReadyCheck:SubmenuOption(), "readyCheck"))
     end
 
     Add({ type = "header", name = "In a Group" })
     AddFeature(ME.GroupFrames)
-    AddFeature(ME.GroupShare)
-    Add(Page("Hide Players", "hidePlayers", "Hides your group's characters in dungeons and trials.", hidePlayers))
+    Add(Page("Hide Players", "hidePlayers", "Hides your group's characters in dungeons and trials, so you only see yourself.", hidePlayers))
 
     Add({ type = "header", name = "Combat" })
     AddFeature(ME.Meter)
@@ -352,12 +354,12 @@ function DT:GetOptions()
             type    = "submenu",
             name    = "Group",
             icon    = SUBMENU_ICON,
-            tooltip = ME:Bullets({
+            tooltip = "Grouping, dungeons and trials:\n" .. ME:Bullets({
                 "Checks the Group Finder for you",
                 "Sorts the Dungeon Finder",
                 "Accepts queues and ready checks",
-                "Shows your own group frames",
-                "Shares info with your group, like ultimates",
+                "Your own group frames",
+                "Shares ults and more with your group",
                 "Hides other players",
                 "Shows your DPS and HPS",
                 "Times your trials and Infinite Archive runs",

@@ -2,9 +2,12 @@
 -- moves no cursor and no window: it draws the rows from the window's first row on, the headers, the cursor and the
 -- empty text, as they stand.
 --
---   TableDraw.Lay(tbl)                lays tbl's columns out across its row, for the view's columns: the cells'
---                                     and the headers' places and widths (Columns, below). Once a view; what each
---                                     cell's label shows is set anew at its next wording (Text)
+--   TableDraw.Lay(tbl)                lays tbl's columns out across its row, for the view's columns: the headers'
+--                                     words, the cells in use, the icon's place; the widths follow in the same
+--                                     drawing (Columns, below). Once a view, in the drawing its first list lands
+--                                     in (ui/Table.lua's Landing); each cell's words are set anew at its next wording
+--   TableDraw.Blank(tbl)              nothing on show: no row, no header (a showing begins: nothing of one before
+--                                     is left in sight until its first list lands)
 --   TableDraw.Paint(tbl)              paints tbl as it stands
 --   TableDraw.Laid(tbl)               the export's line on how the columns were laid out, after the first painting
 --                                     with a row in sight of a list whole (rows:Final): where the first column
@@ -12,6 +15,9 @@
 --                                     each column's width and its words' (TableWidths.Said); each column blank on every
 --                                     row in sight, with why (its cell failed, gave nothing, was worded "", or its
 --                                     label lost its words), so an export says whether a whole column showed blank
+--   TableDraw.Told(tbl)               the export's lines after a drawing: where a sort left the cursor and the window
+--                                     once its rows are in; where a place asked again moved them as its rows took the
+--                                     place of those on show, only where it did
 --
 -- Columns: ui/TableWidths.lua's rule shares the row among them by the words they hold and places each cell's and
 -- header's words by the column's kind; Text measures a cell's words as it sets them, and the drawing places the
@@ -22,10 +28,11 @@
 --
 -- The row controls are recycled as the window moves, so a scroll words only the row that came into sight. A row is
 -- worded when it comes into sight or its slot is marked stale, by calling each column's cell(row, place). Until the
--- reading is final every row is drawn dimmed, unless the table is steady (a place asked again). A row's frame, its
+-- reading is final a row in sight is drawn dimmed (a reading past ui/Table.lua's wait). A row's frame, its
 -- icon, whether it is a heading and whether a group's line runs along its top (TableSections.Line: asked of every
 -- row in sight at each painting, since the row above it may have changed) are set on its control only where they
--- differ from what the control shows; they are children of the row's control, so they move with it.
+-- differ from what the control shows; they are children of the row's control, so they move with it. Where the
+-- window stands in the list is shown by the fade at an edge with rows beyond (Fade) and the scroll bar (Bar).
 local GM = GuildMarket
 local Guard = GM.Guard
 local Log = GM.Log
@@ -145,8 +152,33 @@ function TableDraw.Lay(self)
     end
     self.headerLabels[c]:SetHidden(column == nil)
   end
+  for i = 1, self.visible do
+    local slot = self.slots[i]
+    slot.stale = true
+    if self.iconAt then
+      slot.parts.icon:ClearAnchors()
+      slot.parts.icon:SetAnchor(LEFT, slot.cells[self.iconAt], LEFT, 0, 0)
+    end
+  end
   Widths.Lay(self)
-  self.laid, self.markTold, self.fadeTold = true, false, false
+  self.lay, self.laid, self.markTold, self.fadeTold = false, true, false, false
+end
+
+function TableDraw.Blank(self)
+  for i = 1, self.visible do
+    local slot = self.slots[i]
+    if slot.shown then
+      slot.control:SetHidden(true)
+      slot.shown, slot.row = false, nil
+    end
+  end
+  for c = 1, #self.headerLabels do
+    self.headerLabels[c]:SetHidden(true)
+  end
+  self.arrow:SetHidden(true)
+  self.empty:SetHidden(true)
+  self.scrollBar:SetHidden(true)
+  self.barCount, self.barTop = nil, nil
 end
 
 -- The columns blank on every row in sight (a heading row left out), each with why: its cell failed, gave nothing,
@@ -181,6 +213,9 @@ local function Blanks(self)
     or string.format("; no column blank on all %.0f row(s) in sight", rows)
 end
 
+-- "placed again N": every placing of the columns after the view's first painting, its headers then on show with
+-- or without rows (a reading past the wait shows them over its reading text), so N is 0 only where nothing he saw
+-- moved before the line.
 -- Measured on a row in sight only: the engine places a hidden control only once it is shown, so a row not yet
 -- drawn reads where it stood before (the 0.1.11 exports' "span 1242 to 2452" and "-86 to 1124" on a page's first
 -- drawing, its rows not yet come). Until a row is in sight the line waits (self.laid stays).
@@ -207,9 +242,10 @@ function TableDraw.Laid(self)
         self.widths[c], self.needs[c])
     end
   end
-  Log.Add("ui", "the table at %s: its %.0f columns span %.0f to %.0f of its rows' %.0f, the rows %.0f in from the "
-    .. "screen's left%s; %s%s%s", tostring(self.place and self.place.name), self.columnCount,
-    cells[1]:GetLeft() - origin, cells[self.columnCount]:GetRight() - origin, rows:GetWidth(), origin, Widths.Said(self),
+  Log.Add("ui U12", "the table at %s: its %.0f columns span %.0f to %.0f of its rows' %.0f, the rows %.0f in from the "
+    .. "screen's left%s; placed again %.0f time(s) after it was first shown; %s%s%s",
+    tostring(self.place and self.place.name), self.columnCount, cells[1]:GetLeft() - origin,
+    cells[self.columnCount]:GetRight() - origin, rows:GetWidth(), origin, Widths.Said(self), self.moves,
     cut == "" and "every header's words fit" or "headers whose words do not fit:" .. cut,
     self.lack > 0 and string.format("; the row lacks %.0f for its headers' words", self.lack) or "", Blanks(self))
 end
@@ -325,7 +361,7 @@ local function DrawRow(self, slot, line, row, index)
     slot.control:SetHidden(false)
     slot.shown = true
   end
-  local bright = self.final or self.steady
+  local bright = self.final
   if slot.final ~= bright then
     slot.control:SetAlpha(bright and 1 or DIM)
     slot.final = bright
@@ -356,9 +392,57 @@ local function Fade(self)
   end
   if (top > 0 or bottom > 0) and not self.fadeTold then
     self.fadeTold = true
-    Log.Add("ui", "the table at %s fades at its %s: %.0f row(s) above the window, %.0f below; %.0f and %.0f long",
-      tostring(self.place and self.place.name), top > 0 and bottom > 0 and "top and bottom" or top > 0 and "top"
-      or "bottom", above, below, top, bottom)
+    Log.Add("ui U12", "the table at %s fades at its %s: %.0f row(s) above the window, %.0f below; %.0f and %.0f long; "
+      .. "the scroll bar's thumb %.0f of %.0f high, %.0f down", tostring(self.place and self.place.name),
+      top > 0 and bottom > 0 and "top and bottom" or top > 0 and "top" or "bottom", above, below, top, bottom,
+      self.barThumb, self.scrollBar:GetHeight(), self.barDown)
+  end
+end
+
+-- The scroll bar at the rows' right, as the game's own gamepad lists draw theirs and his older add-on's list had it
+-- (ZO_ScrollList_Gamepad's ScrollBar; ResizeScrollBar, libraries/zo_templates/scrolltemplates.lua:1777-1806): the
+-- thumb as high as the bar times the share of the list in sight, as far down the bar's free height as the window's
+-- first row stands down the rows it can move through, the bar hidden where the list fits the window
+-- (hideScrollBarOnDisabled, :334). The thumb is never less than THUMB, the game template's own thumbHeight
+-- (scrolltemplates_gamepad.xml:5), so a trader's 4903 listings keep a thumb in sight (13 of them would be 2 high).
+-- Drawn from the counts the table holds, and set only where the list's length or the window's first row changed.
+local THUMB = 32
+
+local function Bar(self)
+  local count, top = self.count, self.top
+  if count == self.barCount and top == self.barTop then
+    return
+  end
+  self.barCount, self.barTop = count, top
+  local beyond = count - self.visible
+  self.scrollBar:SetHidden(beyond <= 0)
+  if beyond <= 0 then
+    self.barThumb, self.barDown = 0, 0
+    return
+  end
+  local high = self.scrollBar:GetHeight()
+  self.barThumb = math.max(high * self.visible / count, THUMB)
+  self.barDown = (high - self.barThumb) * (top - 1) / beyond
+  self.thumb:SetHeight(self.barThumb)
+  self.thumb:ClearAnchors()
+  self.thumb:SetAnchor(TOP, self.scrollBar, TOP, 0, self.barDown)
+end
+
+function TableDraw.Told(self)
+  if self.sorted then
+    self.sorted = false
+    Log.Add("ui U13", "the table sorted by %s %s has its %.0f rows: the cursor on row %.0f%s, the window's first row %.0f%s",
+      self.sortColumn, self.sortOrder, self.count, self.cursor, self.onHeaders and " (from the headers)" or "",
+      self.top, self.moved and "; the player moved the cursor" or "")
+  end
+  local was = self.swapped
+  if was then
+    self.swapped = nil
+    if was.cursor ~= self.cursor or was.top ~= self.top then
+      Log.Add("ui U13", "the table read again at %s moved: the cursor from row %.0f to %.0f, the window's first row from "
+        .. "%.0f to %.0f (%.0f rows, were %.0f)", tostring(self.place and self.place.name), was.cursor, self.cursor,
+        was.top, self.top, self.count, was.count)
+    end
   end
 end
 
@@ -383,8 +467,10 @@ function TableDraw.Paint(self)
   if self.relay then
     Widths.Place(self)         -- a column's words grew past it, or a new list: the widths by the rule again
   end
+  self.seen = true             -- the view's columns on show, headers at least: a placing from here moves them
   DrawCursor(self)
   DrawEmpty(self)
+  Bar(self)
   Fade(self)
 end
 

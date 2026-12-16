@@ -21,6 +21,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [PantherXP](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rynzaii/PantherXP__3404) | Rynzaii | PC / Mac | v2.1.0 |
 | [PapaCrown Fixed and Improved](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/triase/PapaCrown-Fixed-and-Improved__1544) | triase | PC / Mac | 1.6.5 |
 | [ParlezPlus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/numpad0to9/ParlezPlus__2383) | numpad0to9 | PC / Mac | 1.3 |
+| [Parse Lens Beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EightPuppies/Parse-Lens-Beta__eb1ae14b-3197-4360-830d-3800df28cb70) | EightPuppies | Console | — |
 | [Patch BanditsUI for Select Dangeons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alezhu/Patch-BanditsUI-for-Select-Dangeons__5056) | alezhu | PC / Mac | 1.0.0 |
 | [Patch for "Provision's TeamFormation" : Necromancer/Arcanist Icon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DoonerSeraph/Patch-for-Provision-s-TeamFormation-Necromancer-Arcanist-Icon__2543) | DoonerSeraph | PC / Mac | 1.1.0 |
 | [Patcher for Bandits User Interface](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phuein/Patcher-for-Bandits-User-Interface__2480) | Phuein | PC / Mac | 1.02 |
@@ -54,9 +55,10 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Perfect Rockgrove](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/buldezir/Perfect-Rockgrove__3238) | buldezir | PC / Mac | 1.0.7 |
 | [Perfect Weave](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Perfect-Weave__2918) | andy.s | PC / Mac | 0.8 |
 | [Perfect Weave (bugfix)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Perfect-Weave-bugfix__4468) | code65536 | PC / Mac | 0.9 |
-| [PerfectPixel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KLISK/PerfectPixel__2103) | KLISK | PC / Mac | 0.13.41 |
+| [PerfectPixel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KLISK/PerfectPixel__2103) | KLISK | PC / Mac | 0.13.44 |
 | [PerfectWeavePort](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mYoda01/PerfectWeavePort__c0bb6f24-c2ad-470f-885d-34928944caba) | mYoda01 | Console | — |
 | [Performance Statz](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toirealach/Performance-Statz__3458) | Toirealach | PC / Mac | 1.0.13 |
+| [PerfWatch *Discontinued*](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/PerfWatch-Discontinued__5211) | dragonskaterxx | PC / Mac | 1.0 |
 | [PermAlmalexia: Permanent Mementos](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mouton/PermAlmalexia-Permanent-Mementos__3578) | Mouton | PC / Mac | 1.2.1 |
 | [Permanent Experience Bar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/positron/Permanent-Experience-Bar__2080) | positron | PC / Mac | 1.1.0 |
 | [Permanent Memento](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/Permanent-Memento__2aa223e9-ba88-45f7-90d3-0a47002c720c) | APH0NlC | Console | — |
@@ -187,7 +189,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Pit's Zenkosh Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Pit_Eso/Pit-s-Zenkosh-Tracker__4723) | Pit_Eso | PC / Mac | 1.0.0 |
 | [Pithka Localizer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/Pithka-Localizer__4258) | Soul_Hagans | PC / Mac | 4.0.4 |
 | [Pithka's Achievement Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/pithka/Pithka-s-Achievement-Tracker__2892) | pithka | PC / Mac | 9.17 |
-| [Pithka's Viewer Sync](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Pithka-s-Viewer-Sync__5154) | sshogrin | PC / Mac | 1.0.1 |
+| [Pithka's Viewer Sync](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Pithka-s-Viewer-Sync__5154) | sshogrin | PC / Mac | 1.0.3 |
 | [PL Patch for Arkadius' Trade Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Arkadius-Trade-Tools__3863) | EmiruTegryfon | PC / Mac | 2.0.0 |
 | [PL Patch for Dolgubon's Lazy Writ Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Dolgubon-s-Lazy-Writ-Crafter__1868) | EmiruTegryfon | PC / Mac | 36.23PL |
 | [PL Patch for Inventory Grid View](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Inventory-Grid-View__1892) | EmiruTegryfon | PC / Mac | 2.0.9.2.c |

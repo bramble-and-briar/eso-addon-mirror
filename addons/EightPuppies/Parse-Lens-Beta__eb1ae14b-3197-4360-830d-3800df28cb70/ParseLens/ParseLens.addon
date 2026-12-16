@@ -1,0 +1,14 @@
+## Title: Parse Lens Beta
+## Author: Eigh1 Puppies
+## Version: 0.1.1
+## AddOnVersion: 101
+## APIVersion: 101051 101052
+## Description: Account restricted test for a gamepad combat report and live DPS meter.
+## SavedVariables: ParseLensSettings
+
+Core.lua
+Report.lua
+Capture.lua
+Client.lua
+Bindings.xml
+

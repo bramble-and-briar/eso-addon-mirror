@@ -136,6 +136,7 @@ function StartPrompt:Add()
         nil,
         nil,
         nil,
+        "Tamriel Races", -- targetLabel precedes the accept callback
         AcceptStartRace
     )
 

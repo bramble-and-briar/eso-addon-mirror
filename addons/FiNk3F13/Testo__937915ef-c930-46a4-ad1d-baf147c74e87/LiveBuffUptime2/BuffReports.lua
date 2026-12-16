@@ -1928,3 +1928,21 @@ function Reports.Open()
     if nativeScreen then nativeScreen:SetCurrentList(nativeList) end
     if nativeList then nativeList:Activate() end
 end
+
+-- Open an existing report from the dashboard, retaining its original detail views.
+function Reports.OpenReport(report, section)
+    Reports.Open()
+    if not opened or not report then return end
+    for index, item in ipairs(saved and saved.uptimeHistory or {}) do
+        if item == report then
+            selectedFight, selectedZone = index, zoneKey(item)
+            listMode = "buffs"
+            category = section == "skills" and "skills" or section == "debuffs" and "debuffs" or "buffs"
+            selected, page, skillTarget = 1, 1, "all"
+            enemyTypeIndex, enemyTypePage = 1, 1
+            selectionChosen = true
+            Reports.Refresh()
+            return
+        end
+    end
+end

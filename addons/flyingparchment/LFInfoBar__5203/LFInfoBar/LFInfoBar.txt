@@ -1,0 +1,12 @@
+## Title: LFInfoBar
+## Author: @flyingparchment
+## Version: 0.2.0
+## AddOnVersion: 3
+## APIVersion: 101051 101052
+## Description: A compact, configurable HUD for performance and character information.
+## DependsOn: LibAddonMenu-2.0>=43
+## SavedVariables: LFInfoBarSavedVariables
+
+LFInfoBar.lua
+Meters.lua
+HUD.lua

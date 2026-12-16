@@ -2,8 +2,9 @@
 -- Export
 -- Builds self-contained binary export streams for online sharing.
 --
--- Wire format v8 (bytes, before URL transport):
---   u8  wireVersion (8 adds platform/world; storage v20 blob semantics:
+-- Wire format v9 (bytes, before URL transport):
+--   u8  wireVersion (9 adds the per-encounter Infinite Archive record; 8
+--       added platform/world; storage v20 blob semantics:
 --       24-bit section mask,
 --       ULTIMATE/RESURRECTIONS/CRUX/ZEN sections, attacker-name refs inside
 --       death recap attacks. Blobs otherwise keep the wire layout:
@@ -54,13 +55,25 @@
 --     varint encounterCount
 --     per encounter:
 --       u8 metaFlags: bit0 boss fight, bit1 player fight (duel),
---          bit2 dummy fight
+--          bit2 dummy fight, bit3 Infinite Archive record follows
+--          playerUnitId
 --       string displayName
 --       string gameVersion            ("" when unknown)
 --       varint timestampS
 --       varint durationMs
 --       varint playerUnitId           (the unit id the recorder attributed
 --         personal rows to; 0 = unknown (pre-v18 recordings))
+--       when metaFlags bit3: the Infinite Archive record, the run state the
+--         fight began with. Every fight carries its full boon set, so a
+--         fight reads without its neighbours; the body's DEFLATE pass
+--         removes most of the repetition between fights:
+--         varint arc
+--         u8 bits 0-2 cycle, bits 3-4 stage, bit5 a boon changed while the
+--            fight was still in combat
+--         varint verseCount, per Verse: varint abilityId gap (ascending
+--           distinct ids; the first gap is the id itself)
+--         varint visionCount, per Vision: varint abilityId gap (ascending
+--           ids), varint stackCount
 --       varint bossUnitCount, varint unitId ...            (bossesUnits)
 --       varint tagSeqCount, (varint unitId, string key) ...(bossTagSeqByUnitId)
 --       varint seqNameCount, (string key, string name) ... (bossSeqNames)
@@ -108,7 +121,7 @@
 -- and equip slot resolve from the item database by itemId on the viewer side.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 
@@ -118,7 +131,7 @@ BattleScrolls = BattleScrolls or {}
 local export = {}
 BattleScrolls.export = export
 
-export.WIRE_VERSION = 8
+export.WIRE_VERSION = 9
 export.PROFILE_VIEW = 1
 export.PROFILE_ARCHIVE = 2
 
@@ -449,6 +462,7 @@ end
 ---@field isBoss boolean
 ---@field isPlayerFight boolean
 ---@field isDummyFight boolean
+---@field infiniteArchive InfiniteArchiveRecord|nil Run state and boons the fight began with
 ---@field bossesUnits number[]
 ---@field bossTagSeqByUnitId table<number, string>
 ---@field bossSeqNames table<string, string>
@@ -536,6 +550,29 @@ local function factsBytes(info)
     return deliveryByte, mask % 256, math.floor(mask / 256)
 end
 
+---Writes the Infinite Archive record of one fight (layout in the header).
+---@param body ExportByteWriter
+---@param record InfiniteArchiveRecord
+local function writeArchiveRecord(body, record)
+    local verses, visions = BattleScrolls.binaryStorage.sortedArchiveBoons(record)
+    body:writeVarUInt(record.arc)
+    body:writeByte(math.min(record.cycle, 7) + math.min(record.stage, 3) * 8
+        + (record.changedInCombat and 32 or 0))
+    body:writeVarUInt(#verses)
+    local previousId = 0
+    for _, abilityId in ipairs(verses) do
+        body:writeVarUInt(abilityId - previousId)
+        previousId = abilityId
+    end
+    body:writeVarUInt(#visions)
+    previousId = 0
+    for _, vision in ipairs(visions) do
+        body:writeVarUInt(vision.abilityId - previousId)
+        body:writeVarUInt(vision.stackCount)
+        previousId = vision.abilityId
+    end
+end
+
 ---Decodes and re-encodes the given stored encounters against a fresh export
 ---registry, then frames everything into one wire body.
 ---@param instance InstanceStorage
@@ -614,6 +651,7 @@ local function buildStreamAsync(instance, encounters, profile)
                     isBoss = next(encounter.bossesUnits or {}) ~= nil,
                     isPlayerFight = encounter.isPlayerFight == true,
                     isDummyFight = encounter.isDummyFight == true,
+                    infiniteArchive = decoded.infiniteArchive,
                     bossesUnits = encounter.bossesUnits or {},
                     bossTagSeqByUnitId = encounter.bossTagSeqByUnitId or {},
                     bossSeqNames = encounter.bossSeqNames or {},
@@ -694,12 +732,16 @@ local function buildStreamAsync(instance, encounters, profile)
         for _, entry in ipairs(entries) do
             body:writeByte((entry.isBoss and 1 or 0)
                 + (entry.isPlayerFight and 2 or 0)
-                + (entry.isDummyFight and 4 or 0))
+                + (entry.isDummyFight and 4 or 0)
+                + (entry.infiniteArchive and 8 or 0))
             body:writeString(entry.displayName)
             body:writeString(entry.gameVersion)
             body:writeVarUInt(entry.timestampS)
             body:writeVarUInt(entry.durationMs)
             body:writeVarUInt(entry.playerUnitId)
+            if entry.infiniteArchive then
+                writeArchiveRecord(body, entry.infiniteArchive)
+            end
             body:writeVarUInt(#entry.bossesUnits)
             for _, unitId in ipairs(entry.bossesUnits) do
                 body:writeVarUInt(unitId)

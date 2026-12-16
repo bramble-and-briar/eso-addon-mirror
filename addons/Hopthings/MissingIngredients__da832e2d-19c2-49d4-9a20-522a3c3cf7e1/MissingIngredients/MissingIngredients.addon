@@ -1,0 +1,15 @@
+## Title: MissingIngredients
+## Description: A short list of what your quests and crafting writs want that you do not have. It counts your backpack, craft bag and bank; a line goes when you pick the item up, and the list disappears when nothing is missing. A recipe or style you do not know is named so you can go and find it.
+## Author: Hopthings
+## Version: 1.3.0
+## AddOnVersion: 5
+## APIVersion: 101047 101051
+## SavedVariables: MissingIngredientsSaved
+## OptionalDependsOn: LibHarvensAddonSettings
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc.
+; in the United States and/or other countries. All rights reserved.
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+MissingIngredients.lua

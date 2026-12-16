@@ -1,0 +1,21 @@
+## Title: Tamriel Splits
+## Description: Autosplitter with optional manual splits for any sort of content in the game.
+## Author: Sazane
+## Version: 2.30.8
+## AddOnVersion: 50008
+## APIVersion: 101051 101052
+## SavedVariables: TamrielSplitsSV
+## DependsOn: LibAddonMenu-2.0>=43 LibGroupBroadcast>=95
+
+Strings.lua
+Data.lua
+DefaultSplits.lua
+TamrielSplits.lua
+Editor.lua
+UI.lua
+GroupSync.lua
+HideGroup.lua
+SpotViz.lua
+SettingsWindow.lua
+Settings.lua
+Bindings.xml

@@ -1,5 +1,5 @@
-TAT = TAT or {}
-TAT.L = {
+local AlinayanTinyAchievementTracker = AlinayanTinyAchievementTracker
+AlinayanTinyAchievementTracker.L = {
     addonDisplayName = "TAT - Suivi des succès",
     emptyPanel = "Aucun succès épinglé. Ajoutez-en depuis le journal.",
     notFound = "Impossible de trouver ce succès.",
@@ -21,7 +21,7 @@ TAT.L = {
     currentCharacter = "Personnage actuel",
     on = "Activé",
     off = "Désactivé",
-    scopeTooltip = "Les succès de compte sont partagés. Les succès liés au personnage restent propres à celui-ci.",
+    scopeTooltip = "Les succès épinglés pour le compte sont partagés sur le serveur actuel uniquement. Les succès propres à un personnage restent liés à celui-ci.",
     commandHelp = "/tat affiche ou masque le panneau ; /tat settings ouvre les paramètres ; /tat show et /tat hide l'affichent ou le masquent.",
-    loaded = "Chargé. Épinglez des succès depuis le journal ; /tat settings ouvre les paramètres.",
+    toggleTracker = "Afficher/masquer le suivi",
 }

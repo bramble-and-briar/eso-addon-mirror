@@ -78,6 +78,32 @@ HE.PAPERS = {
     { key = "hircine",    label = "Hircine's hunt",          fit = true, medium = 5, page = "page_hircine.dds", textLeft = -205, textRight = 205, textTop = -400, textBottom = 400, ink = { 0.14, 0.12, 0.14, 1 } },
     { key = "playbill",   label = "Playbill",                fit = true, medium = 5, page = "page_playbill.dds", textLeft = -230, textRight = 230, textTop = -222, textBottom = 300, ink = { 0.15, 0.10, 0.08, 1 } },
     { key = "playbillold",label = "Playbill, final performance", fit = true, medium = 5, page = "page_playbill_old.dds", textLeft = -230, textRight = 230, textTop = -222, textBottom = 300, ink = { 0.30, 0.22, 0.16, 1 } },
+    -- 1.3.0 (user, Dec 14 2026: "goodies for our kit"); pictures from tools/make_papers13.py
+    { key = "treasuremap",label = "Treasure map",            fit = true, medium = 5, page = "page_treasuremap.dds", textLeft = -170, textRight = 175, textTop = -380, textBottom = 300, ink = { 0.30, 0.18, 0.08, 1 } },
+    { key = "witches",    label = "Witches Festival card",   fit = true, medium = 5, page = "page_witches.dds", textLeft = -195, textRight = 195, textTop = -350, textBottom = 400, ink = { 0.20, 0.08, 0.26, 1 }, titleInk = { 0.75, 0.35, 0.05, 1 } },
+    { key = "jester",     label = "Jester's Festival card",  fit = true, medium = 5, page = "page_jester.dds", textLeft = -195, textRight = 195, textTop = -350, textBottom = 400, ink = { 0.25, 0.10, 0.30, 1 }, titleInk = { 0.62, 0.10, 0.14, 1 } },
+    { key = "invitation", label = "Home tour invitation",    fit = true, medium = 5, page = "page_invitation.dds", textLeft = -195, textRight = 195, textTop = -297, textBottom = 380, ink = { 0.24, 0.18, 0.10, 1 }, titleInk = { 0.55, 0.42, 0.12, 1 } },
+    { key = "composer",   label = "Composer's draft",        fit = true, medium = 5, page = "page_composer.dds", textLeft = -205, textRight = 205, textTop = -190, textBottom = 360, ink = { 0.16, 0.11, 0.07, 1 } },
+    { key = "thankyou",   label = "Thank-you card",          fit = true, medium = 5, page = "page_thankyou.dds", textLeft = -195, textRight = 195, textTop = -297, textBottom = 360, ink = { 0.30, 0.24, 0.18, 1 } },
+    { key = "thankyou2",  label = "Thank-you card, rugged",  fit = true, medium = 5, page = "page_thankyou2.dds", textLeft = -195, textRight = 195, textTop = -272, textBottom = 380, ink = { 0.22, 0.13, 0.06, 1 } },
+    { key = "commendation", label = "Commendation",          fit = true, medium = 5, page = "page_commendation.dds", textLeft = -195, textRight = 195, textTop = -202, textBottom = 312, ink = { 0.12, 0.15, 0.28, 1 }, titleInk = { 0.55, 0.42, 0.12, 1 } },
+    -- condolence letters signed by each alliance's Grand Warlord in Cyrodiil (user, Dec 14 2026, "for a story about war")
+    { key = "condolence", label = "Our deepest condolences",   fit = true, medium = 5, page = "page_condolence.dds", textLeft = -195, textRight = 195, textTop = -132, textBottom = 400, ink = { 0.18, 0.18, 0.22, 1 } },
+    { key = "regretad", label = "We regret to inform you, Aldmeri Dominion", fit = true, medium = 5, page = "page_regret_dominion.dds", textLeft = -200, textRight = 200, textTop = -257, textBottom = 302, ink = { 0.14, 0.12, 0.11, 1 } },
+    { key = "regretdc", label = "We regret to inform you, Daggerfall Covenant", fit = true, medium = 5, page = "page_regret_covenant.dds", textLeft = -200, textRight = 200, textTop = -257, textBottom = 302, ink = { 0.14, 0.12, 0.11, 1 } },
+    { key = "regretep", label = "We regret to inform you, Ebonheart Pact", fit = true, medium = 5, page = "page_regret_pact.dds", textLeft = -200, textRight = 200, textTop = -257, textBottom = 302, ink = { 0.14, 0.12, 0.11, 1 } },
+    -- junk mail (user, Dec 14 2026: "joke time")
+    { key = "junkwarranty", label = "Junk mail: extended warranty", fit = true, medium = 5, page = "page_junk_warranty.dds", textLeft = -200, textRight = 200, textTop = -122, textBottom = 362, ink = { 0.11, 0.16, 0.42, 1 } },
+    { key = "junkprize", label = "Junk mail: you've won!", fit = true, medium = 5, page = "page_junk_prize.dds", textLeft = -200, textRight = 200, textTop = -122, textBottom = 362, ink = { 0.30, 0.10, 0.42, 1 } },
+    { key = "junkloan", label = "Junk mail: pre-approved loan", fit = true, medium = 5, page = "page_junk_loan.dds", textLeft = -200, textRight = 200, textTop = -122, textBottom = 362, ink = { 0.10, 0.32, 0.16, 1 } },
+    { key = "shopping",   label = "Shopping list",           fit = true, medium = 5, page = "page_shopping.dds", textLeft = -170, textRight = 220, textTop = -352, textBottom = 390, ink = { 0.20, 0.30, 0.52, 1 } },
+    { key = "deskmemo",   label = "From the desk of (title = the name)", fit = true, medium = 5, page = "page_deskmemo.dds", textLeft = -205, textRight = 205, textTop = -417, textBottom = 440, ink = { 0.16, 0.22, 0.38, 1 } },
+    { key = "librarycard", label = "Library card (title = the book)", fit = true, medium = 5, page = "page_librarycard.dds", textLeft = -210, textRight = 210, textTop = -362, textBottom = 28, ink = { 0.18, 0.14, 0.10, 1 } },
+    { key = "librarycard2", label = "Library card, Eyevea (Ulfsild's)", fit = true, medium = 5, page = "page_librarycard_eyevea.dds", textLeft = -210, textRight = 210, textTop = -362, textBottom = 28, ink = { 0.18, 0.14, 0.10, 1 } },
+    { key = "healer",     label = "Healer's case notes (title = the patient)", fit = true, medium = 5, page = "page_healer.dds", textLeft = -205, textRight = 205, textTop = -357, textBottom = 200, ink = { 0.16, 0.14, 0.12, 1 }, titleInk = { 0.12, 0.33, 0.36, 1 } },
+    { key = "apothecary", label = "Apothecary prescription (title = the patient)", fit = true, medium = 5, page = "page_apothecary.dds", textLeft = -120, textRight = 215, textTop = -347, textBottom = 212, ink = { 0.16, 0.14, 0.12, 1 }, titleInk = { 0.16, 0.40, 0.30, 1 } },
+    { key = "debt",       label = "Notice of debt",          fit = true, medium = 5, page = "page_debt.dds", textLeft = -205, textRight = 205, textTop = -335, textBottom = 210, ink = { 0.18, 0.12, 0.08, 1 }, titleInk = { 0.49, 0.08, 0.08, 1 } },
+    { key = "deed",       label = "Deed of ownership",       fit = true, medium = 5, page = "page_deed.dds", textLeft = -190, textRight = 190, textTop = -390, textBottom = 330, ink = { 0.20, 0.13, 0.07, 1 } },
 }
 
 -- Voices: a title font and a body font that suit each other. Sizes are in points.
@@ -161,6 +187,28 @@ HE.OVERLAYS = {
     { key = "warrant", label = "Stamp: WARRANT", tex = "stamp_warrant.dds" },
     { key = "nocheese", label = "Stamp: NO CHEESE", tex = "stamp_nocheese.dds" },
     { key = "morecheese", label = "Stamp: MORE CHEESE", tex = "stamp_morecheese.dds" },
+    -- 1.3.0 (user, Dec 14 2026: "goodies for our kit")
+    { key = "returnsender", label = "Stamp: RETURN TO SENDER", tex = "stamp_returnsender.dds" },
+    { key = "eyesonly", label = "Stamp: EYES ONLY", tex = "stamp_eyesonly.dds" },
+    { key = "eyesonlyad", label = "Stamp: EYES ONLY, Aldmeri Dominion", tex = "stamp_eyesonly_dominion.dds" },
+    { key = "eyesonlydc", label = "Stamp: EYES ONLY, Daggerfall Covenant", tex = "stamp_eyesonly_covenant.dds" },
+    { key = "eyesonlyep", label = "Stamp: EYES ONLY, Ebonheart Pact", tex = "stamp_eyesonly_pact.dds" },
+    { key = "overdue", label = "Stamp: OVERDUE", tex = "stamp_overdue.dds" },
+    { key = "paid", label = "Stamp: PAID", tex = "stamp_paid.dds" },
+    { key = "kiss", label = "Lipstick kiss", tex = "kiss.dds" },
+    { key = "tearing", label = "Tea-cup ring", tex = "tearing.dds" },
+    { key = "pawprints", label = "Muddy paw prints", tex = "pawprints.dds" },
+    { key = "fromdesk", label = "Stamp: FROM THE DESK OF", tex = "stamp_fromdesk.dds" },
+    { key = "urgent", label = "Stamp: URGENT", tex = "stamp_urgent.dds" },
+    { key = "confidential", label = "Stamp: CONFIDENTIAL", tex = "stamp_confidential.dds" },
+    { key = "received", label = "Stamp: RECEIVED", tex = "stamp_received.dds" },
+    { key = "void", label = "Stamp: VOID", tex = "stamp_void.dds" },
+    { key = "copy", label = "Stamp: COPY", tex = "stamp_copy.dds" },
+    { key = "quarantine", label = "Stamp: QUARANTINE", tex = "stamp_quarantine.dds" },
+    { key = "fit", label = "Stamp: FIT FOR DUTY", tex = "stamp_fit.dds" },
+    { key = "unfit", label = "Stamp: UNFIT FOR DUTY", tex = "stamp_unfit.dds" },
+    { key = "mageslibrary", label = "Stamp: PROPERTY OF THE MAGES GUILD LIBRARY", tex = "stamp_mageslibrary.dds" },
+    { key = "kitchen", label = "Kitchen stains", tex = "kitchenstains_tall.dds", full = true },   -- user: for recipes
 }
 
 -- where on the page an overlay sits (offsets from the page centre)
@@ -278,6 +326,9 @@ end
 -- Pages with rolled ends: whole-page overlays (burns, mold...) stop at the roll lines, so they look tucked
 -- under the rolls instead of drawn over them (user, Dec 8 2026). Measured from the pictures' roll lines.
 HE.PAGE_BODY = {
+    -- 1.3.0 festival cards: overlays stay on the cream panel inside the coloured border
+    ["page_witches.dds"] = { 0.070, 0.137, 0.930, 0.922 },
+    ["page_jester.dds"] = { 0.070, 0.137, 0.930, 0.922 },
     ["page_rolled.dds"] = { 0.086, 0.095, 0.914, 0.905 },
     ["page_rolled2.dds"] = { 0.086, 0.095, 0.914, 0.912 },
     ["page_scroll.dds"] = { 0.084, 0.146, 0.930, 0.860 },
@@ -294,6 +345,7 @@ HE.PAGE_BODY = {
 }
 
 HE.PAGE_BOUNDS = {
+    ["page_treasuremap.dds"] = { 0.050, 0.025, 0.950, 0.975 },   -- 1.3.0: torn edges
     ["page_bounty.dds"] = { 0.049, 0.024, 0.992, 0.975 },
     ["page_brass.dds"] = { 0.080, 0.031, 0.920, 0.969 },
     ["page_candystripe.dds"] = { 0.080, 0.035, 0.918, 0.966 },

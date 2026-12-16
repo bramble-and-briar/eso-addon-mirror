@@ -2,7 +2,7 @@ UnchainedHelper = UnchainedHelper or { }
 local UnchainedHelper = UnchainedHelper
 
 UnchainedHelper.name		= "UnchainedHelper"
-UnchainedHelper.version = "1.0.20"
+UnchainedHelper.version = "1.0.32"
 UnchainedHelper.varVersion 	= "9"
 
 UnchainedHelper.defaults	= {
@@ -11,11 +11,16 @@ UnchainedHelper.defaults	= {
     ["blockBlackroseSigils"] = false,
     ["sigilBlockNotice"] = true,
     ["showProgressCallouts"] = true,
-    ["showBRPSplitTracker"] = false,
+    ["showDeathCauseChat"] = true,
+    ["leaderDeathEjectReset"] = false,
+    ["showBRPSplitTracker"] = false, -- legacy mirror of brpSplitMode
+    ["brpSplitMode"] = "off", -- off / lite / detailed
+    ["brpSplitModeInitialized"] = false,
     ["brpSplitScale"] = 100,
     ["brpSplitOffsetX"] = 1540,
     ["brpSplitOffsetY"] = 610,
     ["brpBestSplits"] = {},
+    ["brpAverageCheckpoints"] = {}, -- cumulative checkpoint average + sample count
     ["showBRPMechanicTracker"] = false,
     ["brpMechanicScale"] = 100,
     ["brpMechanicOffsetX"] = 1510,
@@ -50,6 +55,19 @@ UnchainedHelper.defaults	= {
 	["legendOffsetY"] = 460,
 	["legendBackgroundAlpha"] = 72,
 	["showPriorityMarkers"] = true,
+    ["groupBuffOutlines"] = false,
+    ["groupBuffStandard"] = true,
+    ["groupBuffOlorime"] = true,
+    ["groupBuffSpaulder"] = true,
+    ["groupBuffOlorimeRadius"] = 4,
+    ["groupBuffStandardRadius"] = 6.5,
+    ["groupBuffStandardDepth"] = false,
+    ["groupBuffDiagnostics"] = false,
+    ["groupBuffOutlineOpacity"] = 100,
+    ["nativeBossMarkers"] = true,
+    ["bossSpawnMarkers"] = true,
+    ["markerIds"] = {},
+    ["preserveManualMarkers"] = true,
 	["showInterruptMarkers"] = true,
 	["showDangerMarkers"] = true,
 	["wavesInChat"]	= false,
@@ -118,6 +136,7 @@ UnchainedHelper.brpRunSplits = {}
 UnchainedHelper.brpNextSplitStep = 1
 UnchainedHelper.brpLastSplitText = ""
 UnchainedHelper.brpTrialState = 0
+UnchainedHelper.brpRunAverageDelta = {}
 
 UnchainedHelper.brpMechanicState = {}
 UnchainedHelper.brpMechanicStage = 0
@@ -132,8 +151,9 @@ UnchainedHelper.nextWave = 0
 
 
 
-local UH_LEGEND_ORDER = { "priority", "interrupt", "tank", "group", "danger" }
+local UH_LEGEND_ORDER = { "bossSpawn", "priority", "interrupt", "tank", "group", "danger" }
 local UH_LEGEND_INFO = {
+    bossSpawn = { texture = "UnchainedHelper/icons/boss_spawn.dds", label = "Boss Spawn" },
     priority = { texture = "UnchainedHelper/icons/raised_priority.dds", label = "Priority Kill" },
     interrupt = { texture = "UnchainedHelper/icons/raised_interrupt.dds", label = "Interrupt" },
     tank = { texture = "UnchainedHelper/icons/raised_tank.dds", label = "Tank Position" },
@@ -148,6 +168,8 @@ function UnchainedHelper.GetLegendCategory(markerType, portal)
         return "tank"
     elseif markerType == "chain" or portal == true then
         return "interrupt"
+    elseif markerType == "boss" and UnchainedHelper.savedVars.bossSpawnMarkers then
+        return "bossSpawn"
     elseif markerType == "boss" or markerType == "elite" then
         return "priority"
     elseif markerType == "nochain" then
@@ -174,7 +196,7 @@ end
 function UnchainedHelper.HideLegend()
     if UnchainedHelper.uiPreviewMode then return end
     if not UnchainedHelperLegend then return end
-    for i = 1, 5 do
+    for i = 1, #UH_LEGEND_ORDER do
         local row = _G["UnchainedHelperLegendRow" .. tostring(i)]
         if row then row:SetHidden(true) end
     end
@@ -215,13 +237,13 @@ function UnchainedHelper.RefreshLegend()
     local showOnlyActive = UnchainedHelper.savedVars.legendOnlyActive ~= false
     local rowIndex = 0
 
-    for i = 1, 5 do
+    for i = 1, #UH_LEGEND_ORDER do
         local row = _G["UnchainedHelperLegendRow" .. tostring(i)]
         if row then row:SetHidden(true) end
     end
 
     for _, key in ipairs(UH_LEGEND_ORDER) do
-        local include = showOnlyActive and activeTypes[key] or true
+        local include = not showOnlyActive or activeTypes[key]
         if include then
             rowIndex = rowIndex + 1
             local info = UH_LEGEND_INFO[key]
@@ -781,6 +803,8 @@ function UnchainedHelper.GetMarkerTexture(markerType, portal)
         return "UnchainedHelper/icons/raised_tank.dds"
     elseif markerType == "chain" then
         return "UnchainedHelper/icons/raised_interrupt.dds"
+    elseif markerType == "boss" and UnchainedHelper.savedVars.bossSpawnMarkers then
+        return "UnchainedHelper/icons/boss_spawn.dds"
     elseif markerType == "boss" or markerType == "elite" then
         return "UnchainedHelper/icons/raised_priority.dds"
     elseif markerType == "nochain" then
@@ -2423,6 +2447,7 @@ UnchainedHelper.brpRunSplits = {}
 UnchainedHelper.brpNextSplitStep = 1
 UnchainedHelper.brpLastSplitText = ""
 UnchainedHelper.brpTrialState = 0
+UnchainedHelper.brpRunAverageDelta = {}
 end
 
 function UnchainedHelper.DestroyCardinalMarkers()
@@ -3067,22 +3092,21 @@ function UnchainedHelper.LayoutBRPMechanicRows()
     local tracker = UnchainedHelperBRPMechanicTracker
     if not tracker then return end
 
-    -- Explicit runtime layout: every mechanic owns a fixed vertical row.
-    -- This avoids text collision on gamepad UI where inherited XML dimensions
-    -- can render tightly at larger console scales.
-    local panelWidth = 458
-    local rowWidth = 430
-    local rowHeight = 40
-    local rowGap = 6
-    local rowStartY = 54
+    -- Compact fixed-row layout for console readability. Each mechanic keeps its
+    -- own line, but the name/value columns stay close enough to read as one item.
+    local panelWidth = 372
+    local rowWidth = 344
+    local rowHeight = 34
+    local rowGap = 2
+    local rowStartY = 48
 
     tracker:SetWidth(panelWidth)
 
     local title = UnchainedHelperBRPMechanicTrackerTitle
     if title then
         title:ClearAnchors()
-        title:SetAnchor(TOPLEFT, tracker, TOPLEFT, 14, 10)
-        title:SetDimensions(rowWidth, 38)
+        title:SetAnchor(TOPLEFT, tracker, TOPLEFT, 14, 8)
+        title:SetDimensions(rowWidth, 34)
     end
 
     for i = 1, 5 do
@@ -3097,12 +3121,12 @@ function UnchainedHelper.LayoutBRPMechanicRows()
         if name and row then
             name:ClearAnchors()
             name:SetAnchor(LEFT, row, LEFT, 0, 0)
-            name:SetDimensions(260, rowHeight)
+            name:SetDimensions(214, rowHeight)
         end
         if value and row then
             value:ClearAnchors()
             value:SetAnchor(RIGHT, row, RIGHT, 0, 0)
-            value:SetDimensions(150, rowHeight)
+            value:SetDimensions(116, rowHeight)
         end
     end
 end
@@ -3110,7 +3134,7 @@ end
 local function UH_SetMechanicPanelHeight(rowCount)
     if not UnchainedHelperBRPMechanicTracker then return end
     rowCount = math.max(1, math.min(5, tonumber(rowCount) or 1))
-    UnchainedHelperBRPMechanicTracker:SetHeight(60 + (rowCount * 46))
+    UnchainedHelperBRPMechanicTracker:SetHeight(52 + (rowCount * 36))
 end
 
 function UnchainedHelper.UpdateBRPMechanicPosition()
@@ -3345,6 +3369,81 @@ function UnchainedHelper.ResetBRPRunSplits()
     UnchainedHelper.brpNextSplitStep = 1
     UnchainedHelper.brpLastSplitText = ""
     UnchainedHelper.brpTrialState = 0
+    UnchainedHelper.brpRunAverageDelta = {}
+end
+
+function UnchainedHelper.GetBRPSplitMode()
+    if not UnchainedHelper.savedVars then return "off" end
+    local mode = UnchainedHelper.savedVars.brpSplitMode
+    if mode ~= "lite" and mode ~= "detailed" then mode = "off" end
+    return mode
+end
+
+function UnchainedHelper.IsBRPSplitTrackerEnabled()
+    return UnchainedHelper.GetBRPSplitMode() ~= "off"
+end
+
+function UnchainedHelper.SetBRPSplitMode(mode)
+    if mode ~= "lite" and mode ~= "detailed" then mode = "off" end
+    if not UnchainedHelper.savedVars then return end
+    UnchainedHelper.savedVars.brpSplitMode = mode
+    UnchainedHelper.savedVars.brpSplitModeInitialized = true
+    UnchainedHelper.savedVars.showBRPSplitTracker = mode ~= "off"
+    if mode == "off" then
+        if UnchainedHelper.UnregisterBRPSplitTracker then UnchainedHelper.UnregisterBRPSplitTracker() end
+    else
+        if UnchainedHelper.RegisterBRPSplitTracker then UnchainedHelper.RegisterBRPSplitTracker() end
+    end
+    if UnchainedHelper.uiPreviewMode and UnchainedHelper.RefreshUIPreview then
+        UnchainedHelper.RefreshUIPreview()
+    end
+end
+
+function UnchainedHelper.GetBRPCheckpointAverage(step)
+    if not UnchainedHelper.savedVars then return nil, 0 end
+    local stats = UnchainedHelper.savedVars.brpAverageCheckpoints and UnchainedHelper.savedVars.brpAverageCheckpoints[step] or nil
+    if not stats then return nil, 0 end
+    local count = tonumber(stats.count) or 0
+    local average = tonumber(stats.average) or 0
+    if count <= 0 or average <= 0 then return nil, 0 end
+    return average, count
+end
+
+function UnchainedHelper.UpdateBRPCheckpointAverage(step, totalMs)
+    if not UnchainedHelper.savedVars then return end
+    UnchainedHelper.savedVars.brpAverageCheckpoints = UnchainedHelper.savedVars.brpAverageCheckpoints or {}
+    local stats = UnchainedHelper.savedVars.brpAverageCheckpoints[step]
+    if not stats then
+        stats = { average = totalMs, count = 1 }
+        UnchainedHelper.savedVars.brpAverageCheckpoints[step] = stats
+        return
+    end
+    local count = math.max(0, tonumber(stats.count) or 0)
+    local average = tonumber(stats.average) or 0
+    if count <= 0 or average <= 0 then
+        stats.average = totalMs
+        stats.count = 1
+        return
+    end
+    local newCount = count + 1
+    stats.average = average + ((totalMs - average) / newCount)
+    stats.count = newCount
+end
+
+function UnchainedHelper.ResetBRPAveragePaceData()
+    if UnchainedHelper.savedVars then
+        UnchainedHelper.savedVars.brpAverageCheckpoints = {}
+    end
+    UnchainedHelper.brpRunAverageDelta = {}
+    UnchainedHelper.UpdateBRPSplitTracker()
+end
+
+function UnchainedHelper.FormatBRPPaceDelta(deltaMs)
+    if deltaMs == nil then return "--" end
+    local value = math.floor(math.abs(deltaMs))
+    local prefix = deltaMs < 0 and "-" or "+"
+    if math.abs(deltaMs) < 100 then prefix = "±" end
+    return prefix .. UnchainedHelper.FormatBRPTime(value)
 end
 
 function UnchainedHelper.GetBRPDisplayStep()
@@ -3361,9 +3460,161 @@ function UnchainedHelper.GetBRPVitalityText()
     return string.format("VITALITY  %d/%d", current, maximum)
 end
 
+function UnchainedHelper.LayoutBRPDetailedSplitRows()
+    local detailed = UnchainedHelperBRPSplitTrackerDetailed
+    if not detailed then return end
+
+    -- The gamepad font renders taller than the old 19px row template. Anchor every
+    -- row explicitly so 25 checkpoints remain a clean vertical list at console scale.
+    local rowWidth = 430
+    local rowHeight = 24
+    local rowGap = 2
+    local stageGap = 5
+    local firstRowY = 58
+
+    detailed:SetDimensions(rowWidth, 730)
+
+    local pace = UnchainedHelperBRPSplitTrackerDetailedPace
+    if pace then
+        pace:ClearAnchors()
+        pace:SetAnchor(TOPLEFT, detailed, TOPLEFT, 0, 0)
+        pace:SetDimensions(rowWidth, 26)
+    end
+
+    local header = UnchainedHelperBRPSplitTrackerDetailedHeader
+    if header then
+        header:ClearAnchors()
+        header:SetAnchor(TOPLEFT, detailed, TOPLEFT, 0, 30)
+        header:SetDimensions(rowWidth, 24)
+    end
+
+    local y = firstRowY
+    for step = 1, 25 do
+        local row = _G["UnchainedHelperBRPSplitTrackerDetailedRow" .. tostring(step)]
+        local roundLabel = _G["UnchainedHelperBRPSplitTrackerDetailedRow" .. tostring(step) .. "Round"]
+        local timeLabel = _G["UnchainedHelperBRPSplitTrackerDetailedRow" .. tostring(step) .. "Time"]
+        local deltaLabel = _G["UnchainedHelperBRPSplitTrackerDetailedRow" .. tostring(step) .. "Delta"]
+        if row then
+            row:ClearAnchors()
+            row:SetAnchor(TOPLEFT, detailed, TOPLEFT, 0, y)
+            row:SetDimensions(rowWidth, rowHeight)
+        end
+        if roundLabel and row then
+            roundLabel:ClearAnchors()
+            roundLabel:SetAnchor(LEFT, row, LEFT, 0, 0)
+            roundLabel:SetDimensions(76, rowHeight)
+        end
+        if timeLabel and row then
+            timeLabel:ClearAnchors()
+            timeLabel:SetAnchor(LEFT, row, LEFT, 96, 0)
+            timeLabel:SetDimensions(142, rowHeight)
+        end
+        if deltaLabel and row then
+            deltaLabel:ClearAnchors()
+            deltaLabel:SetAnchor(RIGHT, row, RIGHT, 0, 0)
+            deltaLabel:SetDimensions(154, rowHeight)
+        end
+
+        y = y + rowHeight + rowGap
+        if step % 5 == 0 and step < 25 then
+            y = y + stageGap
+        end
+    end
+end
+
+function UnchainedHelper.SetBRPSplitLayout(mode)
+    if not UnchainedHelperBRPSplitTracker then return end
+    local detailed = mode == "detailed"
+    UnchainedHelperBRPSplitTracker:SetDimensions(detailed and 458 or 340, detailed and 842 or 190)
+    if UnchainedHelperBRPSplitTrackerCurrent then UnchainedHelperBRPSplitTrackerCurrent:SetHidden(detailed) end
+    if UnchainedHelperBRPSplitTrackerBest then UnchainedHelperBRPSplitTrackerBest:SetHidden(detailed) end
+    if UnchainedHelperBRPSplitTrackerLast then UnchainedHelperBRPSplitTrackerLast:SetHidden(detailed) end
+    if UnchainedHelperBRPSplitTrackerDetailed then UnchainedHelperBRPSplitTrackerDetailed:SetHidden(not detailed) end
+    if detailed then UnchainedHelper.LayoutBRPDetailedSplitRows() end
+end
+
+local function UH_SetBRPPaceColor(label, deltaMs)
+    if not label then return end
+    if deltaMs == nil then
+        label:SetColor(0.68, 0.68, 0.68, 1)
+    elseif deltaMs < -1000 then
+        label:SetColor(0.34, 1.00, 0.53, 1)
+    elseif deltaMs <= 1000 then
+        label:SetColor(0.95, 0.95, 0.95, 1)
+    elseif deltaMs <= 5000 then
+        label:SetColor(1.00, 0.64, 0.18, 1)
+    else
+        label:SetColor(1.00, 0.30, 0.30, 1)
+    end
+end
+
+function UnchainedHelper.UpdateBRPDetailedSplitRows(raidMs)
+    local rawNextStep = math.max(1, UnchainedHelper.brpNextSplitStep or 1)
+    local currentStep = rawNextStep <= 25 and rawNextStep or 0
+    local lastCompleted = math.max(0, math.min(25, rawNextStep - 1))
+    local lastDelta = lastCompleted > 0 and UnchainedHelper.brpRunAverageDelta[lastCompleted] or nil
+    if UnchainedHelperBRPSplitTrackerDetailedPace then
+        if lastCompleted <= 0 then
+            UnchainedHelperBRPSplitTrackerDetailedPace:SetText("PACE  LEARNING")
+            UH_SetBRPPaceColor(UnchainedHelperBRPSplitTrackerDetailedPace, nil)
+        elseif lastDelta == nil then
+            UnchainedHelperBRPSplitTrackerDetailedPace:SetText("PACE  BASELINE")
+            UH_SetBRPPaceColor(UnchainedHelperBRPSplitTrackerDetailedPace, nil)
+        else
+            UnchainedHelperBRPSplitTrackerDetailedPace:SetText("PACE  " .. UnchainedHelper.FormatBRPPaceDelta(lastDelta))
+            UH_SetBRPPaceColor(UnchainedHelperBRPSplitTrackerDetailedPace, lastDelta)
+        end
+    end
+
+    for step = 1, 25 do
+        local row = _G["UnchainedHelperBRPSplitTrackerDetailedRow" .. tostring(step)]
+        local roundLabel = _G["UnchainedHelperBRPSplitTrackerDetailedRow" .. tostring(step) .. "Round"]
+        local timeLabel = _G["UnchainedHelperBRPSplitTrackerDetailedRow" .. tostring(step) .. "Time"]
+        local deltaLabel = _G["UnchainedHelperBRPSplitTrackerDetailedRow" .. tostring(step) .. "Delta"]
+        if row then row:SetHidden(false) end
+        local stage = math.floor((step - 1) / 5) + 1
+        local round = ((step - 1) % 5) + 1
+        if roundLabel then roundLabel:SetText(string.format("S%d R%d", stage, round)) end
+
+        local total = UnchainedHelper.brpRunSplits[step]
+        local delta = UnchainedHelper.brpRunAverageDelta[step]
+        if total and total > 0 then
+            if timeLabel then
+                timeLabel:SetText(UnchainedHelper.FormatBRPTime(total))
+                timeLabel:SetColor(0.95, 0.95, 0.95, 1)
+            end
+            if deltaLabel then
+                deltaLabel:SetText(UnchainedHelper.FormatBRPPaceDelta(delta))
+                UH_SetBRPPaceColor(deltaLabel, delta)
+            end
+            if roundLabel then roundLabel:SetColor(0.88, 0.88, 0.88, 1) end
+        elseif step == currentStep and UnchainedHelper.brpTrialState == 1 then
+            if timeLabel then
+                timeLabel:SetText(UnchainedHelper.FormatBRPTime(raidMs))
+                timeLabel:SetColor(0.96, 0.82, 0.42, 1)
+            end
+            if deltaLabel then
+                deltaLabel:SetText("RUNNING")
+                deltaLabel:SetColor(0.96, 0.82, 0.42, 1)
+            end
+            if roundLabel then roundLabel:SetColor(0.96, 0.82, 0.42, 1) end
+        else
+            if timeLabel then
+                timeLabel:SetText("--:--.-")
+                timeLabel:SetColor(0.42, 0.42, 0.42, 1)
+            end
+            if deltaLabel then
+                deltaLabel:SetText("--")
+                deltaLabel:SetColor(0.42, 0.42, 0.42, 1)
+            end
+            if roundLabel then roundLabel:SetColor(0.48, 0.48, 0.48, 1) end
+        end
+    end
+end
+
 function UnchainedHelper.UpdateBRPSplitTracker()
     if UnchainedHelper.uiPreviewMode then return end
-    if not UnchainedHelper.savedVars or UnchainedHelper.savedVars.showBRPSplitTracker ~= true then
+    if not UnchainedHelper.IsBRPSplitTrackerEnabled() then
         UnchainedHelper.HideBRPSplitTracker()
         return
     end
@@ -3373,6 +3624,8 @@ function UnchainedHelper.UpdateBRPSplitTracker()
     end
     if not UnchainedHelperBRPSplitTracker then return end
 
+    local mode = UnchainedHelper.GetBRPSplitMode()
+    UnchainedHelper.SetBRPSplitLayout(mode)
     UnchainedHelper.UpdateBRPSplitPosition()
     local raidMs = GetRaidDuration and GetRaidDuration() or 0
     local stage = UnchainedHelper.GetCurrentStage and (UnchainedHelper.GetCurrentStage() or 0) or 0
@@ -3402,24 +3655,29 @@ function UnchainedHelper.UpdateBRPSplitTracker()
     if UnchainedHelperBRPSplitTrackerVitality then
         UnchainedHelperBRPSplitTrackerVitality:SetText(UnchainedHelper.GetBRPVitalityText())
     end
-    if UnchainedHelperBRPSplitTrackerCurrent then
-        UnchainedHelperBRPSplitTrackerCurrent:SetText("CURRENT  " .. UnchainedHelper.FormatBRPTime(currentSplitMs))
-    end
-    if UnchainedHelperBRPSplitTrackerBest then
-        if best and best > 0 then
-            UnchainedHelperBRPSplitTrackerBest:SetText("PB SPLIT  " .. UnchainedHelper.FormatBRPTime(best))
-        else
-            UnchainedHelperBRPSplitTrackerBest:SetText("PB SPLIT  --")
+
+    if mode == "detailed" then
+        UnchainedHelper.UpdateBRPDetailedSplitRows(raidMs)
+    else
+        if UnchainedHelperBRPSplitTrackerCurrent then
+            UnchainedHelperBRPSplitTrackerCurrent:SetText("CURRENT  " .. UnchainedHelper.FormatBRPTime(currentSplitMs))
         end
-    end
-    if UnchainedHelperBRPSplitTrackerLast then
-        UnchainedHelperBRPSplitTrackerLast:SetText(UnchainedHelper.brpLastSplitText or "")
+        if UnchainedHelperBRPSplitTrackerBest then
+            if best and best > 0 then
+                UnchainedHelperBRPSplitTrackerBest:SetText("PB SPLIT  " .. UnchainedHelper.FormatBRPTime(best))
+            else
+                UnchainedHelperBRPSplitTrackerBest:SetText("PB SPLIT  --")
+            end
+        end
+        if UnchainedHelperBRPSplitTrackerLast then
+            UnchainedHelperBRPSplitTrackerLast:SetText(UnchainedHelper.brpLastSplitText or "")
+        end
     end
     UnchainedHelperBRPSplitTracker:SetHidden(false)
 end
 
 function UnchainedHelper.RecordBRPSplit(durationMs)
-    if not UnchainedHelper.savedVars or UnchainedHelper.savedVars.showBRPSplitTracker ~= true then return end
+    if not UnchainedHelper.IsBRPSplitTrackerEnabled() then return end
     if not UnchainedHelper.IsInBlackrose or not UnchainedHelper.IsInBlackrose() then return end
 
     local step = UnchainedHelper.brpNextSplitStep or 1
@@ -3431,7 +3689,15 @@ function UnchainedHelper.RecordBRPSplit(durationMs)
     if totalMs <= previousMs then return end
     local splitMs = totalMs - previousMs
 
+    local historicalAverage = UnchainedHelper.GetBRPCheckpointAverage(step)
+    if historicalAverage then
+        UnchainedHelper.brpRunAverageDelta[step] = totalMs - historicalAverage
+    else
+        UnchainedHelper.brpRunAverageDelta[step] = nil
+    end
+
     UnchainedHelper.brpRunSplits[step] = totalMs
+    UnchainedHelper.UpdateBRPCheckpointAverage(step, totalMs)
     UnchainedHelper.savedVars.brpBestSplits = UnchainedHelper.savedVars.brpBestSplits or {}
     local oldBest = UnchainedHelper.savedVars.brpBestSplits[step]
 
@@ -3460,7 +3726,7 @@ function UnchainedHelper.IsBRPStandardSplitReason(reason)
 end
 
 function UnchainedHelper.BRPSplitScoreUpdate(eventCode, scoreUpdateReason, scoreAmount, totalScore)
-    if not UnchainedHelper.savedVars or UnchainedHelper.savedVars.showBRPSplitTracker ~= true then return end
+    if not UnchainedHelper.IsBRPSplitTrackerEnabled() then return end
     if not UnchainedHelper.IsInBlackrose or not UnchainedHelper.IsInBlackrose() then return end
 
     local step = UnchainedHelper.brpNextSplitStep or 1
@@ -3504,7 +3770,7 @@ function UnchainedHelper.RegisterBRPSplitTracker()
     EVENT_MANAGER:UnregisterForEvent(prefix .. "Vitality", EVENT_RAID_REVIVE_COUNTER_UPDATE)
     EVENT_MANAGER:UnregisterForUpdate(prefix .. "Update")
 
-    if not UnchainedHelper.savedVars or UnchainedHelper.savedVars.showBRPSplitTracker ~= true then
+    if not UnchainedHelper.IsBRPSplitTrackerEnabled() then
         UnchainedHelper.HideBRPSplitTracker()
         return
     end
@@ -3547,7 +3813,7 @@ function UnchainedHelper.ShowUIPreviewLegend()
     if not UnchainedHelperLegend or not UnchainedHelper.savedVars then return end
     UnchainedHelper.UpdateLegendPosition()
     if UnchainedHelperLegendTitle then UnchainedHelperLegendTitle:SetText("Marker Key") end
-    for i = 1, 5 do
+    for i = 1, #UH_LEGEND_ORDER do
         local category = UH_LEGEND_ORDER[i]
         local info = UH_LEGEND_INFO[category]
         local row = _G["UnchainedHelperLegendRow" .. tostring(i)]
@@ -3559,7 +3825,7 @@ function UnchainedHelper.ShowUIPreviewLegend()
             row:SetHidden(false)
         end
     end
-    UnchainedHelperLegend:SetHeight(36 + (5 * 26) + 12)
+    UnchainedHelperLegend:SetHeight(36 + (#UH_LEGEND_ORDER * 26) + 12)
     UnchainedHelperLegend:SetHidden(false)
 end
 
@@ -3599,16 +3865,51 @@ function UnchainedHelper.RefreshUIPreview()
     end
     if UnchainedHelperTotemTimer then UnchainedHelperTotemTimer:SetHidden(false) end
 
+    local previewSplitMode = UnchainedHelper.GetBRPSplitMode()
+    if previewSplitMode == "off" then previewSplitMode = "lite" end
+    UnchainedHelper.SetBRPSplitLayout(previewSplitMode)
     UnchainedHelper.UpdateBRPSplitPosition()
     if UnchainedHelperBRPSplitTrackerTitle then UnchainedHelperBRPSplitTrackerTitle:SetText("BRP SPLITS") end
     if UnchainedHelperBRPSplitTrackerTime then UnchainedHelperBRPSplitTrackerTime:SetText("TIME  24:18.6") end
     if UnchainedHelperBRPSplitTrackerProgress then UnchainedHelperBRPSplitTrackerProgress:SetText("STAGE 3/5  •  ROUND 5/5") end
     if UnchainedHelperBRPSplitTrackerVitality then UnchainedHelperBRPSplitTrackerVitality:SetText("VITALITY  15/15") end
-    if UnchainedHelperBRPSplitTrackerCurrent then UnchainedHelperBRPSplitTrackerCurrent:SetText("CURRENT  01:06.4") end
-    if UnchainedHelperBRPSplitTrackerBest then UnchainedHelperBRPSplitTrackerBest:SetText("PB SPLIT  01:03.8") end
-    if UnchainedHelperBRPSplitTrackerLast then
-        UnchainedHelperBRPSplitTrackerLast:SetText("LAST  01:04.9   +01.1")
-        UnchainedHelperBRPSplitTrackerLast:SetColor(1.0, 0.72, 0.25, 1)
+    if previewSplitMode == "detailed" then
+        if UnchainedHelperBRPSplitTrackerDetailedPace then
+            UnchainedHelperBRPSplitTrackerDetailedPace:SetText("PACE  -00:12.6")
+            UnchainedHelperBRPSplitTrackerDetailedPace:SetColor(0.34, 1.00, 0.53, 1)
+        end
+        for step = 1, 25 do
+            local stage = math.floor((step - 1) / 5) + 1
+            local round = ((step - 1) % 5) + 1
+            local roundLabel = _G["UnchainedHelperBRPSplitTrackerDetailedRow" .. tostring(step) .. "Round"]
+            local timeLabel = _G["UnchainedHelperBRPSplitTrackerDetailedRow" .. tostring(step) .. "Time"]
+            local deltaLabel = _G["UnchainedHelperBRPSplitTrackerDetailedRow" .. tostring(step) .. "Delta"]
+            if roundLabel then roundLabel:SetText(string.format("S%d R%d", stage, round)) end
+            if step <= 13 then
+                if timeLabel then timeLabel:SetText(UnchainedHelper.FormatBRPTime(60000 + (step * 69000))) timeLabel:SetColor(0.95, 0.95, 0.95, 1) end
+                if deltaLabel then
+                    local delta = (step % 3 == 0) and 2400 or -(1200 + step * 350)
+                    deltaLabel:SetText(UnchainedHelper.FormatBRPPaceDelta(delta))
+                    UH_SetBRPPaceColor(deltaLabel, delta)
+                end
+                if roundLabel then roundLabel:SetColor(0.88, 0.88, 0.88, 1) end
+            elseif step == 14 then
+                if timeLabel then timeLabel:SetText("24:18.6") timeLabel:SetColor(0.96, 0.82, 0.42, 1) end
+                if deltaLabel then deltaLabel:SetText("RUNNING") deltaLabel:SetColor(0.96, 0.82, 0.42, 1) end
+                if roundLabel then roundLabel:SetColor(0.96, 0.82, 0.42, 1) end
+            else
+                if timeLabel then timeLabel:SetText("--:--.-") timeLabel:SetColor(0.42, 0.42, 0.42, 1) end
+                if deltaLabel then deltaLabel:SetText("--") deltaLabel:SetColor(0.42, 0.42, 0.42, 1) end
+                if roundLabel then roundLabel:SetColor(0.48, 0.48, 0.48, 1) end
+            end
+        end
+    else
+        if UnchainedHelperBRPSplitTrackerCurrent then UnchainedHelperBRPSplitTrackerCurrent:SetText("CURRENT  01:06.4") end
+        if UnchainedHelperBRPSplitTrackerBest then UnchainedHelperBRPSplitTrackerBest:SetText("PB SPLIT  01:03.8") end
+        if UnchainedHelperBRPSplitTrackerLast then
+            UnchainedHelperBRPSplitTrackerLast:SetText("LAST  01:04.9   +01.1")
+            UnchainedHelperBRPSplitTrackerLast:SetColor(1.0, 0.72, 0.25, 1)
+        end
     end
     if UnchainedHelperBRPSplitTracker then UnchainedHelperBRPSplitTracker:SetHidden(false) end
 
@@ -3676,7 +3977,526 @@ function UnchainedHelper.UpdateTimer()
 end
 
 
+
+-- BRP group death cause chat.
+-- Event-driven and non-persistent. We resolve the dead group member by targetUnitId
+-- instead of relying on combat targetType, which is not reliable for every group event.
+UnchainedHelper.deathCauseLastAnnounced = UnchainedHelper.deathCauseLastAnnounced or {}
+UnchainedHelper.deathCauseLastVictimAt = UnchainedHelper.deathCauseLastVictimAt or {}
+UnchainedHelper.deathCauseUnitIdToTag = UnchainedHelper.deathCauseUnitIdToTag or {}
+UnchainedHelper.deathCauseTagToUnitId = UnchainedHelper.deathCauseTagToUnitId or {}
+UnchainedHelper.deathCauseNameToTag = UnchainedHelper.deathCauseNameToTag or {}
+
+local function UH_CleanCombatName(name)
+    if not name or name == "" then return "" end
+    if zo_strformat then
+        return zo_strformat("<<C:1>>", name)
+    end
+    return tostring(name):gsub("%^[%a]+$", "")
+end
+
+local function UH_IsDeathGroupTag(unitTag)
+    return unitTag == "player" or string.sub(unitTag or "", 1, 5) == "group"
+end
+
+local function UH_RebuildDeathNameCache()
+    UnchainedHelper.deathCauseNameToTag = {}
+
+    local function AddTag(unitTag)
+        if not unitTag or unitTag == "" then return end
+        local rawName = GetRawUnitName and GetRawUnitName(unitTag) or ""
+        local unitName = GetUnitName and GetUnitName(unitTag) or ""
+        rawName = UH_CleanCombatName(rawName)
+        unitName = UH_CleanCombatName(unitName)
+        if rawName ~= "" then UnchainedHelper.deathCauseNameToTag[rawName] = unitTag end
+        if unitName ~= "" then UnchainedHelper.deathCauseNameToTag[unitName] = unitTag end
+    end
+
+    AddTag("player")
+    local groupSize = GetGroupSize and GetGroupSize() or 0
+    for i = 1, groupSize do
+        local unitTag = GetGroupUnitTagByIndex and GetGroupUnitTagByIndex(i) or ("group" .. tostring(i))
+        AddTag(unitTag)
+    end
+end
+
+local function UH_CacheDeathUnitTag(eventCode, changeType, effectSlot, effectName, unitTag,
+        beginTime, endTime, stackCount, iconName, buffType, effectType, abilityType,
+        statusEffectType, unitName, unitId)
+    if not UH_IsDeathGroupTag(unitTag) then return end
+    if not unitId or unitId == 0 then return end
+
+    local oldId = UnchainedHelper.deathCauseTagToUnitId[unitTag]
+    if oldId and oldId ~= unitId then
+        UnchainedHelper.deathCauseUnitIdToTag[oldId] = nil
+    end
+    UnchainedHelper.deathCauseUnitIdToTag[unitId] = unitTag
+    UnchainedHelper.deathCauseTagToUnitId[unitTag] = unitId
+
+    local cleanName = UH_CleanCombatName(unitName)
+    if cleanName ~= "" then
+        UnchainedHelper.deathCauseNameToTag[cleanName] = unitTag
+    end
+end
+
+local function UH_GetDisplayNameFromDeathTag(unitTag)
+    if not unitTag or unitTag == "" then return "Group member" end
+    local displayName = GetUnitDisplayName and GetUnitDisplayName(unitTag) or ""
+    if displayName and displayName ~= "" then return displayName end
+    local unitName = GetUnitName and UH_CleanCombatName(GetUnitName(unitTag)) or ""
+    if unitName ~= "" then return unitName end
+    return "Group member"
+end
+
+local function UH_ResolveDeathUnitTag(targetUnitId, targetName)
+    if targetUnitId and targetUnitId ~= 0 then
+        local unitTag = UnchainedHelper.deathCauseUnitIdToTag[targetUnitId]
+        if unitTag and UH_IsDeathGroupTag(unitTag) then return unitTag end
+    end
+
+    local cleanTarget = UH_CleanCombatName(targetName)
+    if cleanTarget ~= "" then
+        local unitTag = UnchainedHelper.deathCauseNameToTag[cleanTarget]
+        if unitTag and UH_IsDeathGroupTag(unitTag) then return unitTag end
+    end
+
+    -- Group composition can change without a reload. Refresh names once before giving up.
+    UH_RebuildDeathNameCache()
+    if cleanTarget ~= "" then
+        local unitTag = UnchainedHelper.deathCauseNameToTag[cleanTarget]
+        if unitTag and UH_IsDeathGroupTag(unitTag) then return unitTag end
+    end
+    return nil
+end
+
+local function UH_PrintDeathCause(unitTag, sourceName, abilityName, abilityId)
+    local victim = UH_GetDisplayNameFromDeathTag(unitTag)
+    local now = GetGameTimeMilliseconds and GetGameTimeMilliseconds() or 0
+    local previous = UnchainedHelper.deathCauseLastVictimAt[victim] or 0
+    if previous > 0 and (now - previous) < 1500 then return true end
+
+    local killer = UH_CleanCombatName(sourceName)
+    local mechanic = ""
+    if abilityId and abilityId > 0 and GetAbilityName then
+        mechanic = UH_CleanCombatName(GetAbilityName(abilityId))
+    end
+    if mechanic == "" then mechanic = UH_CleanCombatName(abilityName) end
+
+    -- Do not let a content-free DIED event suppress a better KILLING_BLOW event
+    -- that may arrive immediately after it.
+    if killer == "" and mechanic == "" then return false end
+
+    UnchainedHelper.deathCauseLastVictimAt[victim] = now
+    local dedupeKey = tostring(unitTag) .. ":" .. victim
+    UnchainedHelper.deathCauseLastAnnounced[dedupeKey] = now
+
+    local message
+    if killer ~= "" and mechanic ~= "" then
+        message = string.format("|cFF5555Unchained:|r |cFFFFFF%s|r was killed by |cFFAA55%s|r - |cFF6666%s|r", victim, killer, mechanic)
+    elseif mechanic ~= "" then
+        message = string.format("|cFF5555Unchained:|r |cFFFFFF%s|r was killed by |cFF6666%s|r", victim, mechanic)
+    else
+        message = string.format("|cFF5555Unchained:|r |cFFFFFF%s|r was killed by |cFFAA55%s|r", victim, killer)
+    end
+
+    if CHAT_SYSTEM and CHAT_SYSTEM.AddMessage then
+        CHAT_SYSTEM:AddMessage(message)
+    else
+        d(message)
+    end
+    return true
+end
+
+-- EVENT_COMBAT_EVENT signature:
+-- eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType,
+-- sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType,
+-- log, sourceUnitId, targetUnitId, abilityId, overflow
+function UnchainedHelper.BRPDeathCauseCombatEvent(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType,
+        sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log,
+        sourceUnitId, targetUnitId, abilityId, overflow)
+    if isError then return end
+    if result ~= ACTION_RESULT_KILLING_BLOW and result ~= ACTION_RESULT_DIED then return end
+    if not UnchainedHelper.savedVars or UnchainedHelper.savedVars.showDeathCauseChat == false then return end
+    if not UnchainedHelper.IsInBlackrose or not UnchainedHelper.IsInBlackrose() then return end
+
+    local unitTag = UH_ResolveDeathUnitTag(targetUnitId, targetName)
+    if not unitTag then return end
+    UH_PrintDeathCause(unitTag, sourceName, abilityName, abilityId)
+end
+
+-- Leader-controlled BRP death eject/reset.
+-- The crown is the only client allowed to initiate the sequence. Group members running
+-- Unchained Helper respond only to a verified leader broadcast and never initiate it.
+local UH_BRP_EJECT_EVENT_ID = 39
+local UH_BRP_EJECT_EVENT_NAME = "UHBRPDeathEject"
+local UH_BRP_RESET_UPDATE = UnchainedHelper.name .. "_BRPResetDifficultyPoll"
+
+UnchainedHelper.brpEjectBroadcastReady = false
+UnchainedHelper.brpEjectBroadcastFire = nil
+UnchainedHelper.brpEjectBroadcastHandler = nil
+UnchainedHelper.brpEjectBroadcastCallback = nil
+UnchainedHelper.brpDeathResetActive = false
+UnchainedHelper.brpDeathResetPending = false
+UnchainedHelper.brpDeathResetOriginalVeteran = nil
+UnchainedHelper.brpDeathResetTriggeredAt = 0
+
+local function UH_BRPSystemMessage(text)
+    local message = "|cFF5555Unchained:|r " .. tostring(text or "")
+    if CHAT_SYSTEM and CHAT_SYSTEM.AddMessage then
+        CHAT_SYSTEM:AddMessage(message)
+    else
+        d(message)
+    end
+end
+
+local function UH_GetVeteranDifficultyState()
+    -- Instance resets are a group-level operation. Prefer the group's effective
+    -- difficulty while grouped so the crown restores exactly what the party was using.
+    if IsUnitGrouped and IsUnitGrouped("player") and IsGroupUsingVeteranDifficulty then
+        local value = IsGroupUsingVeteranDifficulty()
+        if value ~= nil then return value == true end
+    end
+    if IsUnitUsingVeteranDifficulty then
+        local value = IsUnitUsingVeteranDifficulty("player")
+        if value ~= nil then return value == true end
+    end
+    if ZO_GetEffectiveDungeonDifficulty then
+        return ZO_GetEffectiveDungeonDifficulty() == DUNGEON_DIFFICULTY_VETERAN
+    end
+    return nil
+end
+
+local function UH_TryExitBRP(attempt)
+    attempt = tonumber(attempt) or 0
+    if not UnchainedHelper.IsInBlackrose or not UnchainedHelper.IsInBlackrose() then return end
+    if (not CanExitInstanceImmediately) or CanExitInstanceImmediately() then
+        if ExitInstanceImmediately then ExitInstanceImmediately() end
+        return
+    end
+    if attempt < 20 then
+        zo_callLater(function() UH_TryExitBRP(attempt + 1) end, 250)
+    end
+end
+
+local function UH_AnyGroupMemberStillInBRP()
+    local groupSize = GetGroupSize and GetGroupSize() or 0
+    if groupSize <= 0 then return false end
+    for i = 1, groupSize do
+        local unitTag = GetGroupUnitTagByIndex and GetGroupUnitTagByIndex(i) or nil
+        if unitTag and unitTag ~= "" and DoesUnitExist and DoesUnitExist(unitTag) then
+            local zoneIndex = GetUnitZoneIndex and GetUnitZoneIndex(unitTag) or nil
+            if zoneIndex and zoneIndex > 0 and GetZoneId and GetZoneId(zoneIndex) == 1082 then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+function UnchainedHelper.IsBRPLeaderEjectBroadcastReady()
+    return UnchainedHelper.brpEjectBroadcastReady == true and type(UnchainedHelper.brpEjectBroadcastFire) == "function"
+end
+
+function UnchainedHelper.SetupBRPLeaderEjectBroadcast()
+    if UnchainedHelper.IsBRPLeaderEjectBroadcastReady() then return true end
+    local LGB = _G.LibGroupBroadcast
+    if not LGB or not LGB.RegisterHandler then return false end
+
+    local okHandler, handler = pcall(function()
+        return LGB:RegisterHandler("UnchainedHelperBRPReset", "UHBRPReset")
+    end)
+    if not okHandler or not handler then return false end
+
+    if handler.SetDisplayName then handler:SetDisplayName("Unchained Helper BRP Reset") end
+    if handler.SetDescription then handler:SetDescription("Leader-controlled Blackrose death eject and instance reset.") end
+
+    local okEvent, fireEvent = pcall(function()
+        return handler:DeclareCustomEvent(UH_BRP_EJECT_EVENT_ID, UH_BRP_EJECT_EVENT_NAME, {
+            displayName = "BRP death eject",
+            description = "Exit Blackrose when the current group leader triggers an Unchained reset.",
+            isRelevantInCombat = true,
+        })
+    end)
+    if not okEvent or type(fireEvent) ~= "function" then return false end
+
+    local callback = function(unitTag)
+        if not UnchainedHelper.savedVars or UnchainedHelper.savedVars.enabled == false then return end
+        if not unitTag or not IsUnitGroupLeader or not IsUnitGroupLeader(unitTag) then return end
+        if not UnchainedHelper.IsInBlackrose or not UnchainedHelper.IsInBlackrose() then return end
+        UH_TryExitBRP(0)
+    end
+
+    local okRegister, registered = pcall(function()
+        return LGB:RegisterForCustomEvent(UH_BRP_EJECT_EVENT_NAME, callback)
+    end)
+    if not okRegister or registered == false then return false end
+
+    UnchainedHelper.brpEjectBroadcastHandler = handler
+    UnchainedHelper.brpEjectBroadcastFire = fireEvent
+    UnchainedHelper.brpEjectBroadcastCallback = callback
+    UnchainedHelper.brpEjectBroadcastReady = true
+    return true
+end
+
+local function UH_FinishBRPDeathReset(success, reason)
+    EVENT_MANAGER:UnregisterForUpdate(UH_BRP_RESET_UPDATE)
+    UnchainedHelper.brpDeathResetActive = false
+    UnchainedHelper.brpDeathResetPending = false
+    UnchainedHelper.brpDeathResetOriginalVeteran = nil
+    if success then
+        UH_BRPSystemMessage("BRP instance reset complete.")
+    elseif reason and reason ~= "" then
+        UH_BRPSystemMessage("BRP reset stopped - " .. reason)
+    end
+end
+
+function UnchainedHelper.StartBRPDifficultyReset()
+    if not UnchainedHelper.brpDeathResetPending then return end
+    if not IsUnitGroupLeader or not IsUnitGroupLeader("player") then
+        UH_FinishBRPDeathReset(false, "you are no longer group leader")
+        return
+    end
+    if UnchainedHelper.IsInBlackrose and UnchainedHelper.IsInBlackrose() then return end
+
+    local canChange = true
+    if CanPlayerChangeGroupDifficulty then
+        canChange = select(1, CanPlayerChangeGroupDifficulty())
+    end
+    if canChange == false then return false end
+
+    local originalVeteran = UnchainedHelper.brpDeathResetOriginalVeteran
+    if originalVeteran == nil then originalVeteran = UH_GetVeteranDifficultyState() end
+    if originalVeteran == nil or not SetVeteranDifficulty then
+        UH_FinishBRPDeathReset(false, "dungeon difficulty state unavailable")
+        return true
+    end
+    UnchainedHelper.brpDeathResetOriginalVeteran = originalVeteran
+
+    local oppositeVeteran = not originalVeteran
+    local phase = "switch"
+    local restoreRequested = false
+    local phaseDeadline = (GetGameTimeMilliseconds and GetGameTimeMilliseconds() or 0) + 3000
+
+    SetVeteranDifficulty(oppositeVeteran)
+    EVENT_MANAGER:UnregisterForUpdate(UH_BRP_RESET_UPDATE)
+    EVENT_MANAGER:RegisterForUpdate(UH_BRP_RESET_UPDATE, 100, function()
+        if not UnchainedHelper.brpDeathResetPending then
+            EVENT_MANAGER:UnregisterForUpdate(UH_BRP_RESET_UPDATE)
+            return
+        end
+        local now = GetGameTimeMilliseconds and GetGameTimeMilliseconds() or 0
+        local currentVeteran = UH_GetVeteranDifficultyState()
+
+        if phase == "switch" then
+            if currentVeteran == oppositeVeteran then
+                phase = "restore"
+                phaseDeadline = now + 3000
+            elseif now > phaseDeadline then
+                UH_FinishBRPDeathReset(false, "difficulty switch timed out")
+            end
+            return
+        end
+
+        if phase == "restore" then
+            if currentVeteran == originalVeteran and restoreRequested then
+                UH_FinishBRPDeathReset(true)
+                return
+            end
+            if not restoreRequested then
+                local canRestore = true
+                if CanPlayerChangeGroupDifficulty then
+                    canRestore = select(1, CanPlayerChangeGroupDifficulty())
+                end
+                if canRestore ~= false then
+                    SetVeteranDifficulty(originalVeteran)
+                    restoreRequested = true
+                    phaseDeadline = now + 3000
+                end
+            elseif now > phaseDeadline then
+                UH_FinishBRPDeathReset(false, "difficulty restore timed out")
+            end
+        end
+    end)
+    return true
+end
+
+function UnchainedHelper.ProcessPendingBRPDeathReset()
+    if not UnchainedHelper.brpDeathResetPending then return end
+    if not IsUnitGroupLeader or not IsUnitGroupLeader("player") then
+        UH_FinishBRPDeathReset(false, "you are no longer group leader")
+        return
+    end
+    if UnchainedHelper.IsInBlackrose and UnchainedHelper.IsInBlackrose() then return end
+
+    local attempts = 0
+    local function TryResetWhenClear()
+        if not UnchainedHelper.brpDeathResetPending then return end
+        attempts = attempts + 1
+
+        if UH_AnyGroupMemberStillInBRP() then
+            if attempts < 30 then
+                zo_callLater(TryResetWhenClear, 500)
+            else
+                UH_FinishBRPDeathReset(false, "a group member is still inside Blackrose")
+            end
+            return
+        end
+
+        local started = UnchainedHelper.StartBRPDifficultyReset()
+        if started == false then
+            if attempts < 30 then
+                zo_callLater(TryResetWhenClear, 500)
+            else
+                UH_FinishBRPDeathReset(false, "group difficulty cannot be changed")
+            end
+        end
+    end
+
+    zo_callLater(TryResetWhenClear, 500)
+end
+
+function UnchainedHelper.InitiateBRPDeathEjectReset(triggerText)
+    if not UnchainedHelper.savedVars then return end
+    if UnchainedHelper.savedVars.leaderDeathEjectReset ~= true then return end
+    if not UnchainedHelper.savedVars.enabled then return end
+    if not UnchainedHelper.IsInBlackrose or not UnchainedHelper.IsInBlackrose() then return end
+    if not IsUnitGroupLeader or not IsUnitGroupLeader("player") then return end
+    if UnchainedHelper.brpDeathResetActive then return end
+
+    local now = GetGameTimeMilliseconds and GetGameTimeMilliseconds() or 0
+    if UnchainedHelper.brpDeathResetTriggeredAt > 0 and (now - UnchainedHelper.brpDeathResetTriggeredAt) < 5000 then return end
+
+    if not UnchainedHelper.SetupBRPLeaderEjectBroadcast() then
+        UH_BRPSystemMessage("leader eject/reset requires LibGroupBroadcast on the group clients.")
+        return
+    end
+
+    local handler = UnchainedHelper.brpEjectBroadcastHandler
+    if handler and handler.IsCustomEventEnabled and not handler:IsCustomEventEnabled(UH_BRP_EJECT_EVENT_ID) then
+        UH_BRPSystemMessage("BRP death eject broadcast is disabled in LibGroupBroadcast settings.")
+        return
+    end
+
+    UnchainedHelper.brpDeathResetTriggeredAt = now
+    UnchainedHelper.brpDeathResetActive = true
+    UnchainedHelper.brpDeathResetPending = true
+    UnchainedHelper.brpDeathResetOriginalVeteran = UH_GetVeteranDifficultyState()
+
+    local okSend, sendResult = pcall(UnchainedHelper.brpEjectBroadcastFire)
+    if not okSend or sendResult == false then
+        UH_FinishBRPDeathReset(false, "group eject broadcast could not be sent")
+        return
+    end
+
+    UH_BRPSystemMessage((triggerText or "reset trigger reached") .. " - crown ejecting group; BRP reset queued.")
+
+    -- Queue the broadcast first, then give it a short head start before the crown exits.
+    -- UH_TryExitBRP retries briefly if ESO has not made immediate exit available yet
+    -- (for example, during the death transition).
+    zo_callLater(function()
+        if not UnchainedHelper.brpDeathResetPending then return end
+        if UnchainedHelper.IsInBlackrose and not UnchainedHelper.IsInBlackrose() then
+            UnchainedHelper.ProcessPendingBRPDeathReset()
+            return
+        end
+        UH_TryExitBRP(0)
+    end, 750)
+end
+
+function UnchainedHelper.BRPDeathStateChanged(eventCode, unitTag, isDead)
+    if not isDead then return end
+    if not UnchainedHelper.savedVars then return end
+    if not UnchainedHelper.IsInBlackrose or not UnchainedHelper.IsInBlackrose() then return end
+    if unitTag ~= "player" and string.sub(unitTag or "", 1, 5) ~= "group" then return end
+
+    if UnchainedHelper.savedVars.leaderDeathEjectReset == true and IsUnitGroupLeader and IsUnitGroupLeader("player") then
+        UnchainedHelper.InitiateBRPDeathEjectReset("death detected")
+    end
+
+    if UnchainedHelper.savedVars.showDeathCauseChat == false then return end
+
+    local victim = UH_GetDisplayNameFromDeathTag(unitTag)
+    local deathAt = GetGameTimeMilliseconds and GetGameTimeMilliseconds() or 0
+
+    -- Give the direct ACTION_RESULT_KILLING_BLOW callback a fraction of a second to arrive.
+    -- Nothing is persisted; this is only a one-shot fallback for the current death.
+    zo_callLater(function()
+        if not UnchainedHelper.savedVars or UnchainedHelper.savedVars.showDeathCauseChat == false then return end
+        local announcedAt = UnchainedHelper.deathCauseLastVictimAt[victim] or 0
+        if announcedAt >= deathAt - 100 and announcedAt <= deathAt + 1000 then return end
+
+        local message = string.format("|cFF5555Unchained:|r |cFFFFFF%s|r died - cause unavailable", victim)
+        if CHAT_SYSTEM and CHAT_SYSTEM.AddMessage then
+            CHAT_SYSTEM:AddMessage(message)
+        else
+            d(message)
+        end
+        UnchainedHelper.deathCauseLastVictimAt[victim] = GetGameTimeMilliseconds and GetGameTimeMilliseconds() or deathAt
+    end, 450)
+end
+
+function UnchainedHelper.RegisterBRPDeathCauseChat()
+    UnchainedHelper.UnregisterBRPDeathCauseChat()
+    if not UnchainedHelper.savedVars then return end
+    local needDeathChat = UnchainedHelper.savedVars.showDeathCauseChat ~= false
+    local needLeaderReset = UnchainedHelper.savedVars.leaderDeathEjectReset == true
+    if not needDeathChat and not needLeaderReset then return end
+    if not UnchainedHelper.IsInBlackrose or not UnchainedHelper.IsInBlackrose() then return end
+
+    if needDeathChat then
+        UnchainedHelper.deathCauseUnitIdToTag = {}
+        UnchainedHelper.deathCauseTagToUnitId = {}
+        UnchainedHelper.deathCauseNameToTag = {}
+        UH_RebuildDeathNameCache()
+
+        -- Cache the transient unitId -> group unitTag relationship. Combat targetType is
+        -- not reliable enough to use as the victim filter, but targetUnitId is.
+        local groupCacheEvent = UnchainedHelper.name .. "_DeathCauseCacheGroup"
+        local playerCacheEvent = UnchainedHelper.name .. "_DeathCauseCachePlayer"
+        EVENT_MANAGER:RegisterForEvent(groupCacheEvent, EVENT_EFFECT_CHANGED, UH_CacheDeathUnitTag)
+        EVENT_MANAGER:AddFilterForEvent(groupCacheEvent, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+        EVENT_MANAGER:RegisterForEvent(playerCacheEvent, EVENT_EFFECT_CHANGED, UH_CacheDeathUnitTag)
+        EVENT_MANAGER:AddFilterForEvent(playerCacheEvent, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
+
+        -- Do not filter by TARGET_COMBAT_UNIT_TYPE here. Some valid group-member combat
+        -- events report an unexpected targetType; resolve targetUnitId against the cache.
+        local killingBlowEvent = UnchainedHelper.name .. "_DeathCauseKillingBlow"
+        local diedEvent = UnchainedHelper.name .. "_DeathCauseDied"
+        EVENT_MANAGER:RegisterForEvent(killingBlowEvent, EVENT_COMBAT_EVENT, UnchainedHelper.BRPDeathCauseCombatEvent)
+        EVENT_MANAGER:AddFilterForEvent(killingBlowEvent, EVENT_COMBAT_EVENT,
+            REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_KILLING_BLOW,
+            REGISTER_FILTER_IS_ERROR, false)
+        EVENT_MANAGER:RegisterForEvent(diedEvent, EVENT_COMBAT_EVENT, UnchainedHelper.BRPDeathCauseCombatEvent)
+        EVENT_MANAGER:AddFilterForEvent(diedEvent, EVENT_COMBAT_EVENT,
+            REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_DIED,
+            REGISTER_FILTER_IS_ERROR, false)
+    end
+
+    local playerDeathEvent = UnchainedHelper.name .. "_DeathStatePlayer"
+    local groupDeathEvent = UnchainedHelper.name .. "_DeathStateGroup"
+    EVENT_MANAGER:RegisterForEvent(playerDeathEvent, EVENT_UNIT_DEATH_STATE_CHANGED, UnchainedHelper.BRPDeathStateChanged)
+    EVENT_MANAGER:AddFilterForEvent(playerDeathEvent, EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
+    EVENT_MANAGER:RegisterForEvent(groupDeathEvent, EVENT_UNIT_DEATH_STATE_CHANGED, UnchainedHelper.BRPDeathStateChanged)
+    EVENT_MANAGER:AddFilterForEvent(groupDeathEvent, EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+end
+
+function UnchainedHelper.UnregisterBRPDeathCauseChat()
+    EVENT_MANAGER:UnregisterForEvent(UnchainedHelper.name .. "_DeathCauseKillingBlow", EVENT_COMBAT_EVENT)
+    EVENT_MANAGER:UnregisterForEvent(UnchainedHelper.name .. "_DeathCauseDied", EVENT_COMBAT_EVENT)
+    EVENT_MANAGER:UnregisterForEvent(UnchainedHelper.name .. "_DeathCauseCacheGroup", EVENT_EFFECT_CHANGED)
+    EVENT_MANAGER:UnregisterForEvent(UnchainedHelper.name .. "_DeathCauseCachePlayer", EVENT_EFFECT_CHANGED)
+    EVENT_MANAGER:UnregisterForEvent(UnchainedHelper.name .. "_DeathStatePlayer", EVENT_UNIT_DEATH_STATE_CHANGED)
+    EVENT_MANAGER:UnregisterForEvent(UnchainedHelper.name .. "_DeathStateGroup", EVENT_UNIT_DEATH_STATE_CHANGED)
+    UnchainedHelper.deathCauseLastAnnounced = {}
+    UnchainedHelper.deathCauseLastVictimAt = {}
+    UnchainedHelper.deathCauseUnitIdToTag = {}
+    UnchainedHelper.deathCauseTagToUnitId = {}
+    UnchainedHelper.deathCauseNameToTag = {}
+end
+
 function UnchainedHelper.UnregisterZoneEvents()
+    if UnchainedGroupBuffOutlines then UnchainedGroupBuffOutlines.Stop() end
+    if UnchainedBossMarkers then UnchainedBossMarkers.Stop() end
     UnchainedHelper.HideSpawnCallout()
     EVENT_MANAGER:UnregisterForEvent(UnchainedHelper.name .. "Ability" .. 114578, EVENT_COMBAT_EVENT)
     EVENT_MANAGER:UnregisterForEvent(UnchainedHelper.name .. "Announcement", EVENT_DISPLAY_ANNOUNCEMENT)
@@ -3687,6 +4507,7 @@ function UnchainedHelper.UnregisterZoneEvents()
     UnchainedHelper.ClearIcons(false, true)
     if UnchainedHelper.UnregisterBRPSplitTracker then UnchainedHelper.UnregisterBRPSplitTracker() end
     if UnchainedHelper.UnregisterBRPMechanicTracker then UnchainedHelper.UnregisterBRPMechanicTracker() end
+    if UnchainedHelper.UnregisterBRPDeathCauseChat then UnchainedHelper.UnregisterBRPDeathCauseChat() end
     UnchainedHelper.brpMechanicStage = 0
 end
 
@@ -3708,9 +4529,12 @@ function UnchainedHelper.PlayerActivated()
         EVENT_MANAGER:RegisterForEvent(UnchainedHelper.name .. "Announcement", EVENT_DISPLAY_ANNOUNCEMENT, UnchainedHelper.Announcement)
         EVENT_MANAGER:RegisterForUpdate(UnchainedHelper.name.."Update", 1000, UnchainedHelper.UpdateTimer)
 
+        if UnchainedBossMarkers then UnchainedBossMarkers.Start(UnchainedHelper.savedVars) end
+        if UnchainedGroupBuffOutlines then UnchainedGroupBuffOutlines.Start(UnchainedHelper.savedVars) end
         UnchainedHelper.RegisterTotemDetector()
         if UnchainedHelper.RegisterBRPSplitTracker then UnchainedHelper.RegisterBRPSplitTracker() end
         if UnchainedHelper.RegisterBRPMechanicTracker then UnchainedHelper.RegisterBRPMechanicTracker() end
+        if UnchainedHelper.RegisterBRPDeathCauseChat then UnchainedHelper.RegisterBRPDeathCauseChat() end
 
 
 
@@ -3733,6 +4557,9 @@ function UnchainedHelper.PlayerActivated()
 
         if UnchainedHelperLegend and not UnchainedHelper.uiPreviewMode then UnchainedHelperLegend:SetHidden(true) end
 
+        if UnchainedHelper.brpDeathResetPending and UnchainedHelper.ProcessPendingBRPDeathReset then
+            UnchainedHelper.ProcessPendingBRPDeathReset()
+        end
 
     end
 end
@@ -3744,6 +4571,24 @@ function UnchainedHelper.Init(event, addon)
 
 
     UnchainedHelper.savedVars = ZO_SavedVars:New(UnchainedHelper.name.."SavedVars", UnchainedHelper.varVersion, nil, UnchainedHelper.defaults)
+    -- Retire obsolete settings without changing the independent death-reset option.
+    UnchainedHelper.savedVars.leaderVitalityEjectReset = nil
+    UnchainedHelper.savedVars.leaderVitalityThreshold = nil
+    if not UnchainedHelper.savedVars.groupBuffStandardCalibration31 then
+        if UnchainedHelper.savedVars.groupBuffStandardRadius == 8 then
+            UnchainedHelper.savedVars.groupBuffStandardRadius = 6.5
+        end
+        UnchainedHelper.savedVars.groupBuffStandardCalibration31 = true
+    end
+    if UnchainedHelper.SetupBRPLeaderEjectBroadcast then UnchainedHelper.SetupBRPLeaderEjectBroadcast() end
+    if UnchainedHelper.savedVars.brpSplitModeInitialized ~= true then
+        UnchainedHelper.savedVars.brpSplitMode = UnchainedHelper.savedVars.showBRPSplitTracker == true and "lite" or "off"
+        UnchainedHelper.savedVars.brpSplitModeInitialized = true
+    end
+    if UnchainedHelper.savedVars.brpSplitMode ~= "lite" and UnchainedHelper.savedVars.brpSplitMode ~= "detailed" then
+        UnchainedHelper.savedVars.brpSplitMode = "off"
+    end
+    UnchainedHelper.savedVars.showBRPSplitTracker = UnchainedHelper.savedVars.brpSplitMode ~= "off"
     UnchainedHelper.uiPreviewMode = false
     UnchainedHelper.UpdateSpawnCalloutPosition()
     if UnchainedHelper.UpdateTotemAlertPosition then UnchainedHelper.UpdateTotemAlertPosition() end

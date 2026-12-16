@@ -1,7 +1,8 @@
 -- Purchases: a purchase by the player is booked from the game's own answer, and from nothing else. Whatever any
 -- flow is doing, and however late the answer comes, a purchase the game says was made takes its listing out of
--- the standing listings as bought (never as a sale) and off the Buy List where it is there (the same item, kind,
--- guild, stack and price), both before the one flush that tells the items touched, and is told; one the game never
+-- the standing listings as bought (never as a sale) and one entry of it off the Buy List where one is there
+-- (BuyList.Bought: of the same item, kind, guild, stack and price, the entry the Buy List's round has in hand first,
+-- else by the end and seller where the entry knows them; of alike entries, one a purchase), both before the one flush that tells the items touched, and is told; one the game never
 -- answers is never booked. Its one line says what the Buy List holds after it.
 --
 --   "purchase booked" (trader, item, kind, stack, price, time, id)
@@ -49,7 +50,7 @@ Signal.Declare("purchase refused")
 
 Signal.On("purchase answered", function(bought, guildId, link, stack, price, ends, seller, id, quality, name, guildName, why)
   if not bought then
-    Log.Add("buy", "the game refused a purchase at guild %s (%s): nothing is booked", guildId, why)
+    Log.Add("buy B01", "the game refused a purchase at guild %s (%s): nothing is booked", guildId, why)
     Signal.Emit("purchase refused", guildId, id, why)
     return
   end
@@ -59,17 +60,17 @@ Signal.On("purchase answered", function(bought, guildId, link, stack, price, end
     item, kind = Items.Resolve(link, quality, name)
   end
   local held = Reads.Bought(Saved.Purchase(true), guildId, link, stack, price, ends, seller, now, TraderTable.Rank, TraderTable.Near)
-  local listed = item and BuyList.Find(item, kind, guildId, stack, price)
+  local listed = item and BuyList.Bought(item, kind, guildId, stack, price, ends, seller)
   if listed then
     BuyList.Remove(listed)
   end
   Saved.Flush()
-  Log.Add("buy", "bought at guild %s: a stack of %s for %s%s; %s %s", guildId, stack, price,
+  Log.Add("buy B01", "bought at guild %s: a stack of %s for %s%s; %s %s", guildId, stack, price,
     held and "" or "; the listing was not among those kept", listed and "taken off the Buy List: it now holds" or "the Buy List now holds",
     BuyList.Count())
   local trader = Traders.Number(guildId) or Traders.Resolve(guildId, guildName or "")
   if not item or not trader then
-    Log.Add("buy", "the purchase is not told: its link is no item, or its trader could not be kept")
+    Log.Add("buy B01", "the purchase is not told: its link is no item, or its trader could not be kept")
     return
   end
   Saved.Flush()

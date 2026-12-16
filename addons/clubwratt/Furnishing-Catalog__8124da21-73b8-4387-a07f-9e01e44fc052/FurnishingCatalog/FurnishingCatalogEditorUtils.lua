@@ -55,16 +55,16 @@ end
 
 ---The rows of the "show which list" prompt. While a list is being shown the first row shows
 ---everything again; then the lists as created, each with how many of its furnishings are held.
----@param store FurnishingCatalogShoppingStore
+---@param lists FurnishingCatalogShoppingList[]
 ---@param activeListId integer|nil the list being shown
 ---@param heldIds table<integer, boolean>
 ---@return { label: string, list: FurnishingCatalogShoppingList|nil, showAll: boolean|nil }[]
-function EditorUtils.Rows(store, activeListId, heldIds)
+function EditorUtils.Rows(lists, activeListId, heldIds)
     local rows = {}
     if activeListId then
         rows[#rows + 1] = { label = EditorUtils.SHOW_ALL_LABEL, showAll = true }
     end
-    for _, list in ipairs(store.lists) do
+    for _, list in ipairs(lists) do
         local label = string.format("%s (%d of %d)", list.name, EditorUtils.NumHeld(list, heldIds), #list.items)
         if list.id == activeListId then
             label = label .. "  (showing)"

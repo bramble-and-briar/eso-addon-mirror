@@ -1,0 +1,23 @@
+## Title: Guild Dues
+## Description: Weekly, monthly or yearly guild dues without the hassle. Members pay into the guild bank; with this add-on they get a reminder and a one-press "Pay now?" at the bank, with up to three choices (for example a week, 4 weeks or a year). Only the officer who collects needs it: the officer's add-on reads the guild bank's gold history to see who paid on time, who paid late and who didn't (only exact dues amounts count, so raffle tickets aren't mistaken for dues), keeps an 8-week track record, mails a C.O.D. bill only to members still unpaid after the due day, and can move members between a paid (trader access) rank and an unpaid rank by one press or automatically. Find it useful? Gold donations by in-game mail to @DextrousDigits (Xbox NA or EU) are very welcome.
+## Author: DextrousDigits
+## Version: 0.2.0
+## AddOnVersion: 2
+## APIVersion: 101051
+## SavedVariables: ESOCGuildDues_SV
+## DependsOn: LibHarvensAddonSettings
+
+Core.lua
+Rules.lua
+Ledger.lua
+History.lua
+Mail.lua
+Bills.lua
+Pay.lua
+Ranks.lua
+Screen.lua
+Settings.lua
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls and related logos are registered trademarks or trademarks of ZeniMax Media Inc.
+; in the United States and/or other countries. All rights reserved.

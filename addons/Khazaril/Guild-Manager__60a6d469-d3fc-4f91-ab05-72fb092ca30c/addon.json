@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Khazaril/Guild-Manager__60a6d469-d3fc-4f91-ab05-72fb092ca30c",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Khazaril",
+  "canonical_id": "bethesda:60a6d469-d3fc-4f91-ab05-72fb092ca30c",
+  "content_id": "60a6d469-d3fc-4f91-ab05-72fb092ca30c",
+  "deleted": false,
+  "fingerprint": "4618e53f61ecba7c3cde27b97f0ab507e56117f51564a6c5e5f3b02d866d5bbf",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "60a6d469-d3fc-4f91-ab05-72fb092ca30c",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/60a6d469-d3fc-4f91-ab05-72fb092ca30c",
+  "title": "Guild Manager"
+}

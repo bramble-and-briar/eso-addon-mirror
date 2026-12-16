@@ -55,7 +55,7 @@ ZO_CreateStringId("SI_SYNERGY_NAME_RESOURCE_TIP_SET", "Wenn die Sets ausgerüste
 ZO_CreateStringId("SI_SYNERGY_NAME_ALKOSH", "Alkosh-Einstellungen")
 ZO_CreateStringId("SI_SYNERGY_ALKOSHUI", "Alkosh-Oberfläche aktivieren")
 ZO_CreateStringId("SI_SYNERGY_ALKOSH_LIST", "Alkosh-Liste")
-ZO_CreateStringId("SI_SYNERGY_ALKOSH_COUNT", "Min. "..(MAX_BOSSES-1).." = Nur Bosse")
+ZO_CreateStringId("SI_SYNERGY_ALKOSH_COUNT", "Min. "..(BSCASynergy.MAX_BOSSES).." = Nur Bosse")
 ZO_CreateStringId("SI_SYNERGY_SOUND_VOLL", "Lautstärke")
 ZO_CreateStringId("SI_SYNERGY_SOUND_TEST", "Sound testen")
 ZO_CreateStringId("SI_SYNERGY_UI_MARK_BOSS", " (nur für Bosse)")
@@ -77,7 +77,9 @@ ZO_CreateStringId("SI_SYNERGY_TARGET_ENABLE_CHAR", "Ziel-Tracking für diesen Sp
 -- synergy tooltip
 ZO_CreateStringId("SI_SYNERGY_TOOLTIP", "EIN = Synergie kann verwendet werden!")
 ZO_CreateStringId("SI_SYNERGY_IGNORE", "Überprüfungen ignorieren")
-ZO_CreateStringId("SI_SYNERGY_IGNORE_TT", "Ignoriert: im Kampf, Skillbar, Lokke-, Alkosh- und Ressourcenprüfungen für diese Synergie.")
+ZO_CreateStringId("SI_SYNERGY_IGNORE_TT", "Ignoriert: im Kampf, Skillbar, Ultimate-, Lokke-, Alkosh- und Ressourcenprüfungen für diese Synergie.")
+ZO_CreateStringId("SI_SYNERGY_ULTIMATE_CHECK", "Ultimate-Schwellwert")
+ZO_CreateStringId("SI_SYNERGY_ULTIMATE_CHECK_TT", "Die Synergie ist nur verfügbar, solange deine aktuellen Ultimate-Punkte unter diesem Wert liegen. 0 deaktiviert die Prüfung.")
 ZO_CreateStringId("SI_SYNERGY_MI_HOTBAR_INFO", "Synergie nur auf bestimmter Skillbar nutzen. ALL = Alle, PRIMARY = „Haupt-Skillbar“, BACKUP = „Sekundär-Skillbar“")
 
 -- Major Slayer UI
@@ -136,6 +138,16 @@ ZO_CreateStringId("SI_SYNERGY_UI_PRIO_PRIO_SELECT_TITLE", "Ausgewählte Gruppe")
 ZO_CreateStringId("SI_SYNERGY_UI_PRIO_NO_GROUPS", "Keine Gruppen definiert")
 ZO_CreateStringId("SI_SYNERGY_UI_PRIO_NO_GROUPS_A", "Keine Gruppen verfügbar")
 ZO_CreateStringId("SI_SYNERGY_UI_PRIO_UI_NAME", "Aktuelle Synergien")
+ZO_CreateStringId("SI_SYNERGY_NAME_PRE_SHARE", "Share active preset")
+ZO_CreateStringId("SI_SYNERGY_NAME_PRE_SHARE_TIP", "Teilt das aktive Preset direkt über LibGroupBroadcast mit der Gruppe. Gruppenmitglieder erhalten lokal einen anklickbaren \"Click here to add\"-Link. Es werden keine Gruppenchat-Nachrichten gesendet.")
+
+ZO_CreateStringId("SI_SYNERGY_SHARE_CLICK_ADD", "Click here to add")
+ZO_CreateStringId("SI_SYNERGY_SHARE_LGB_MISSING", "Für das Teilen von Presets wird LibGroupBroadcast benötigt. Die Library ist nicht installiert oder nicht aktiviert.")
+ZO_CreateStringId("SI_SYNERGY_SHARE_LGB_INIT_FAILED", "LibGroupBroadcast ist installiert, aber das BSCs-AS Sharing-Protokoll konnte nicht initialisiert werden.")
+ZO_CreateStringId("SI_SYNERGY_SHARE_NOT_GROUPED", "Du musst in einer Gruppe sein, um Presets zu teilen.")
+ZO_CreateStringId("SI_SYNERGY_SHARE_LGB_DISABLED", "Das Teilen von Presets ist in den LibGroupBroadcast-Einstellungen deaktiviert.")
+ZO_CreateStringId("SI_SYNERGY_SHARE_DIALOG_TITLE", "Geteiltes Preset")
+ZO_CreateStringId("SI_SYNERGY_SHARE_DIALOG_TEXT", "Empfangenes <<1>>-Preset '<<2>>' von <<3>> hinzufügen?")
 
 ------------------------------------------------------------------------------
 -- Undaunted

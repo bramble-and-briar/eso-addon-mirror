@@ -1232,16 +1232,12 @@ RenderTabContent = function(tabId)
             currentY
         )
 
-        currentY = CreateCheckbox(scrollChild, GetString(SI_NC_LAM_CURRENCY_CONTEXT),
-            function() return NC.savedVars and NC.savedVars.currencyTrackerContextOnly end,
-            function(v) 
-                if NC.savedVars then 
-                    NC.savedVars.currencyTrackerContextOnly = v 
-                    if NC.UpdateCurrencyTracker then NC.UpdateCurrencyTracker() end
-                end
-            end,
-            currentY
-        )
+        local curModeChoices = {
+            GetString(SI_NC_LAM_CUR_MODE_ALWAYS),
+            GetString(SI_NC_LAM_CUR_MODE_ZONE),
+            GetString(SI_NC_LAM_CUR_MODE_OFF),
+        }
+        local curModeValues = { "always", "zone", "off" }
 
         currentY = CreateCheckbox(scrollChild, GetString(SI_NC_LAM_CUR_GOLD),
             function() return NC.savedVars and NC.savedVars.currencyShowGold ~= false end,
@@ -1276,8 +1272,12 @@ RenderTabContent = function(tabId)
             currentY
         )
 
-        currentY = CreateCheckbox(scrollChild, GetString(SI_NC_LAM_CUR_AP),
-            function() return NC.savedVars and NC.savedVars.currencyShowAP ~= false end,
+        currentY = CreateDropdown(scrollChild, GetString(SI_NC_LAM_CUR_AP), curModeChoices, curModeValues,
+            function()
+                local v = NC.savedVars and NC.savedVars.currencyShowAP
+                if v == "always" or v == "zone" or v == "off" then return v end
+                return (v == false) and "off" or "always"
+            end,
             function(v) 
                 if NC.savedVars then 
                     NC.savedVars.currencyShowAP = v 
@@ -1287,8 +1287,12 @@ RenderTabContent = function(tabId)
             currentY
         )
 
-        currentY = CreateCheckbox(scrollChild, GetString(SI_NC_LAM_CUR_TELVAR),
-            function() return NC.savedVars and NC.savedVars.currencyShowTelVar ~= false end,
+        currentY = CreateDropdown(scrollChild, GetString(SI_NC_LAM_CUR_TELVAR), curModeChoices, curModeValues,
+            function()
+                local v = NC.savedVars and NC.savedVars.currencyShowTelVar
+                if v == "always" or v == "zone" or v == "off" then return v end
+                return (v == false) and "off" or "always"
+            end,
             function(v) 
                 if NC.savedVars then 
                     NC.savedVars.currencyShowTelVar = v 
@@ -1309,8 +1313,12 @@ RenderTabContent = function(tabId)
             currentY
         )
         
-        currentY = CreateCheckbox(scrollChild, GetString(SI_NC_LAM_CUR_ARCHIVE),
-            function() return NC.savedVars and NC.savedVars.currencyShowArchive ~= false end,
+        currentY = CreateDropdown(scrollChild, GetString(SI_NC_LAM_CUR_ARCHIVE), curModeChoices, curModeValues,
+            function()
+                local v = NC.savedVars and NC.savedVars.currencyShowArchive
+                if v == "always" or v == "zone" or v == "off" then return v end
+                return (v == false) and "off" or "always"
+            end,
             function(v) 
                 if NC.savedVars then 
                     NC.savedVars.currencyShowArchive = v 

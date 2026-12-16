@@ -1,8 +1,8 @@
 ## Title: Semi's Debug Playground
 ## Author: Semigroup1329
 ## APIVersion: 101050 101051
-## AddOnVersion: 610
-## Version: 0.0.610
+## AddOnVersion: 613
+## Version: 0.0.613
 ## IsLibrary: False
 ## DependsOn: LibGroupBroadcast LibAsync>=30100
 ## OptionalDependsOn: LibHarvensAddonSettings WizardsWardrobe LibCharacterKnowledge TSCPriceFetcher2 DolgubonsLazyWritCreator
@@ -13,8 +13,8 @@ lang/default.lua
 ; Client language override ($(language) = de, fr, es, ru, jp, zh, or en)
 lang/$(language).lua
 
-; Access control
-accesscheck.lua
+; Build environment (must load before every other code file)
+environment.lua
 
 ; Havok structures (must load before modules that use them)
 havok/structures.lua

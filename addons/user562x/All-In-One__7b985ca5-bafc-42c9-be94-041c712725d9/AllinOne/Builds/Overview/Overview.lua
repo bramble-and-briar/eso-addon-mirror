@@ -661,6 +661,8 @@ function Shared.FillOverview(build)
         if lineData then
             local icon = lineData.GetPlatformClassIcon and lineData:GetPlatformClassIcon()
             row.icon:SetTexture(icon or "")
+            local r, g, b = ME:ClassColor(lineData.GetClassId and lineData:GetClassId())
+            row.icon:SetColor(r, g, b, 1)
             row.icon:SetHidden(icon == nil)
             row.name:SetText(Shared.LineName(lineData))
             row.name:SetHidden(false)
@@ -670,13 +672,14 @@ function Shared.FillOverview(build)
         end
     end
 
-    local mastery, masteryIcon = {}, nil
+    local mastery, masteryIcon, masteryClass = {}, nil, nil
     if build.shared then
         for _, abilityId in ipairs(build.mastery or {}) do mastery[#mastery + 1] = abilityId end
         local lineData = build.masteryLine and SKILLS_DATA_MANAGER:GetSkillLineDataById(build.masteryLine)
         masteryIcon = lineData and lineData.GetPlatformClassIcon and lineData:GetPlatformClassIcon() or nil
+        masteryClass = lineData and lineData.GetClassId and lineData:GetClassId() or nil
     elseif not build.clean then
-        for _, entry in ipairs(build.skills or {}) do
+        for _, entry in ipairs(Shared.Skills(build)) do
             local lineData = entry.l and SKILLS_DATA_MANAGER:GetSkillLineDataById(entry.l)
             local isMastery = lineData and lineData.IsClassMastery and lineData:IsClassMastery()
             local skillData = isMastery and lineData:GetSkillDataByIndex(entry.i)
@@ -686,6 +689,7 @@ function Shared.FillOverview(build)
                 if abilityId and abilityId ~= 0 then
                     mastery[#mastery + 1] = abilityId
                     masteryIcon = masteryIcon or (lineData.GetPlatformClassIcon and lineData:GetPlatformClassIcon())
+                    masteryClass = masteryClass or (lineData.GetClassId and lineData:GetClassId())
                 end
             end
         end
@@ -703,7 +707,8 @@ function Shared.FillOverview(build)
         local abilityId = mastery[i]
         if abilityId then
             row.icon:SetTexture(masteryIcon or "")
-            row.icon:SetColor(1, 1, 1, 1)
+            local r, g, b = ME:ClassColor(masteryClass)
+            row.icon:SetColor(r, g, b, 1)
             row.icon:SetHidden(masteryIcon == nil)
             row.name:SetText(Shared.SkillName(abilityId) or "")
             row.name:SetColor(1, 1, 1, 1)

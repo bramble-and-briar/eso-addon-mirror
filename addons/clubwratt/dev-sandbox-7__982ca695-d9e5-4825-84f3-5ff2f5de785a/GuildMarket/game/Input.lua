@@ -2,23 +2,34 @@
 -- directional input.
 --
 --   Input.BUTTONS                      a button's plain word -> the game's keybind
+--   Input.ORDER                        a button's plain word -> its place on the strip, the same on every page
 --   Input.Buttons(label, specs, layer) puts a group of buttons on the strip; returns what takes it off, what
---                                      refreshes it (each button asks its name and shown again), and what says
+--                                      refreshes it (each button asks its name, shown and enabled again), and what says
 --                                      whether the group is on the strip now, where a press reaches it. A spec:
 --                                        button   a word of Input.BUTTONS
 --                                        name     text, or a function returning it; "back" left unnamed
 --                                                 takes the game's own word for Back
 --                                        shown    optional function: the button is in sight while it is true
+--                                        enabled  optional function: the button is greyed and takes no press
+--                                                 while it is false (the strip's own descriptor.enabled)
 --                                        run      the press
 --                                        silent   true: no button is drawn, the press still runs (the tabs'
 --                                                 shoulders, the triggers)
 --                                      Every name, shown and run is entered through Guard. Two buttons on one
 --                                      keybind is a fault of the caller: the strip keeps the later one
+--   Input.Join(group, label, spec)     puts one button (a spec as above) into a group of the game's own, once and
+--                                      for good: the game's screen shows it and takes it off with that group, at
+--                                      its own scene's changes, and the add-on never adds or removes it. Returns
+--                                      what says whether the strip's button on that keybind is this one now
+--                                      (another's added after the group takes the keybind: the strip keeps the
+--                                      later of two, zo_keybindstrip.lua:342-343)
 --   Input.BackLeaves(layer)            puts the game's own Back on the strip, alone: its press hides the scene on
 --                                      show from the game's own code. Returns what takes it off. This is every
 --                                      screen's way out that changes the scene; the add-on never hides a scene
 --   Input.Shown()                      whether the game's button strip is in sight: a screen of gamepad
 --                                      buttons is up, so a button put on the strip can be pressed
+--   Input.Taken(button)                whether a button on the strip now holds that keybind, the game's or
+--                                      anyone's: a held button is put only where its hold is free
 --   Input.Layer()                      sets every button now on the strip aside, as a dialog of the game's
 --                                      does, and returns the layer and what brings them back. Buttons for a
 --                                      panel over the screen are added with that layer; whatever the screen
@@ -138,7 +149,19 @@ Input.BUTTONS = {
   back = "UI_SHORTCUT_NEGATIVE",
   ["left shoulder"] = "UI_SHORTCUT_LEFT_SHOULDER", ["right shoulder"] = "UI_SHORTCUT_RIGHT_SHOULDER",
   ["left trigger"] = "UI_SHORTCUT_LEFT_TRIGGER", ["right trigger"] = "UI_SHORTCUT_RIGHT_TRIGGER",
+  -- D-pad Left as a button of the strip, as the game's own zone story screen has it
+  -- (worldmapzonestory_gamepad.lua:214; the binding hands the press to the strip: ingame/globals/bindings.xml:664).
+  ["d-pad left"] = "UI_SHORTCUT_INPUT_LEFT",
 }
+
+-- Where each button stands on the strip, left to right: one order on every page (James, 2026-12-11 21:35: "The order
+-- of the buttons on that page is not the same as the order of the buttons on other pages, so please make it
+-- consistent", and his lists: X, Back, Square, its hold, Triangle, its hold, D-pad Left, L3, R3). The game orders a
+-- gamepad strip by its own table of keybinds (zo_keybindstrip.lua:1010-1045), which puts Square's hold after
+-- Triangle and has no place for the D-pad (it comes first); a descriptor's gamepadOrder outranks that table (:1032).
+-- The game's own Back (BackLeaves) stands at 2 by that table.
+Input.ORDER = { primary = 1, back = 2, secondary = 3, quaternary = 4, tertiary = 5, quinary = 6, ["d-pad left"] = 7,
+  ["left stick"] = 8, ["right stick"] = 9 }
 
 local function Descriptor(label, spec)
   local keybind = Input.BUTTONS[spec.button]
@@ -147,6 +170,7 @@ local function Descriptor(label, spec)
   end
   local descriptor = {
     keybind = keybind,
+    gamepadOrder = Input.ORDER[spec.button],
     ethereal = spec.silent == true,
     callback = Guard.Wrap(label .. " button, " .. spec.button, function()
       spec.run()
@@ -166,6 +190,12 @@ local function Descriptor(label, spec)
     local shown = Guard.Wrap(label .. " button's showing, " .. spec.button, spec.shown)
     descriptor.visible = function()
       return shown() == true
+    end
+  end
+  if spec.enabled then
+    local enabled = Guard.Wrap(label .. " button's enabling, " .. spec.button, spec.enabled)
+    descriptor.enabled = function()
+      return enabled() == true
     end
   end
   return descriptor
@@ -196,6 +226,15 @@ function Input.Buttons(label, specs, layer)
   return Undo, Refresh, On
 end
 
+function Input.Join(group, label, spec)
+  local descriptor = Descriptor(label, spec)
+  group[#group + 1] = descriptor
+  return function()
+    local held = KEYBIND_STRIP.keybinds[descriptor.keybind]
+    return held ~= nil and (held == descriptor or held.keybindButtonDescriptor == descriptor)
+  end
+end
+
 function Input.BackLeaves(layer)
   -- Read anew each time: the descriptor and its callback are the game's own, made as its UI loaded.
   local group = { alignment = KEYBIND_STRIP_ALIGN_LEFT, KEYBIND_STRIP:GetDefaultGamepadBackButtonDescriptor() }
@@ -212,6 +251,12 @@ end
 
 function Input.Shown()
   return not ZO_KeybindStripControl:IsHidden()
+end
+
+function Input.Taken(button)
+  local keybind = Input.BUTTONS[button]
+  local preferred = KEYBIND_STRIP.keybindsByGamepadPreferredKeybind
+  return KEYBIND_STRIP.keybinds[keybind] ~= nil or (type(preferred) == "table" and preferred[keybind] ~= nil)
 end
 
 function Input.Layers()

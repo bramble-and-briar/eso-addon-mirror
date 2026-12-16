@@ -118,6 +118,18 @@ function ST.Init()
             end,
             default = 1,
         },
+        check(NWUI.T("o_mount"), "hud", "mountBar", Relayout, nil, NWUI.T("o_mount_tip")),
+        {
+            type = "dropdown", name = NWUI.T("o_mountcol"), tooltip = NWUI.T("o_mountcol_tip"),
+            choices = { NWUI.T("o_mcol_same"), NWUI.T("bpal1"), NWUI.T("bpal2"), NWUI.T("bpal3"), NWUI.T("bpal4"), NWUI.T("bpal5"), NWUI.T("bpal6") },
+            choicesValues = { 0, 1, 2, 3, 4, 5, 6 },
+            getFunc = function() return NWUI.sv.hud.mountColor or 0 end,
+            setFunc = function(v)
+                NWUI.sv.hud.mountColor = v
+                if NWUI.HUD and NWUI.HUD.UpdateMount then NWUI.HUD.UpdateMount() end
+            end,
+            default = 0,
+        },
         check(NWUI.T("o_bartext"), "hud", "showBarText", Relayout),
         {
             type = "dropdown", name = NWUI.T("o_barborder"),

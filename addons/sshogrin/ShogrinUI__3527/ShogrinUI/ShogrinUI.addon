@@ -6,17 +6,19 @@
 ; Change Log is in the CHANGELOG.MD file, with preferred/manual install/update instructions
 
 ## Title: |c2046e5ShogrinUI|r
-## Version: 1.1.7
+## Version: 1.1.8
 ## Author: |c2046e5sshogrin|r 
-## APIVersion: 101046 101047
-## AddOnVersion: 10107
-## OptionalDependsOn: LibAddonMenu-2.0>=30 LibSlashCommander>=7
+## APIVersion: 101051 101051
+## AddOnVersion: 10108
+## SavedVariables: ShogrinUISavedVars
+## OptionalDependsOn: LibAddonMenu-2.0>=43
 
 
 ## Description: Changes UI and icons to be more |c3200ccc|r|c640099o|r|c960066l|r|cc80033o|r|cfa0000r|r|cd85300f|r|cb2a700u|r|c8bfa00l|r 
 
-ShogrinUI.lua
 esouiart/esouiart.lua
+ShogrinUI.lua
+
 
 
 

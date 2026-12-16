@@ -12,11 +12,11 @@
 -- keeps the boons the fight began with and flags such a change.
 --
 -- Stored as a section of the fight's binary payload (storage/binary.lua).
--- Local only: the wire layout the web export encodes never carries the
--- section, and the group summary has its own payload.
+-- The web export carries the record in its per-encounter framing
+-- (network/export.lua). The group summary has its own payload, without it.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

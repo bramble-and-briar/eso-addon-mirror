@@ -31,7 +31,7 @@ local PA = PvPAlerts
 
 PA.name        = ADDON_NAME
 PA.displayName = "PvP Alerts"
-PA.version     = "0.5.2"
+PA.version     = "0.7.6"
 
 local SV_VERSION = 1
 
@@ -180,6 +180,18 @@ end
 -- Priority, most urgent first.
 local SLOTS = { "cc", "negate", "corrosive", "potion", "food" }
 local PRIORITY = { "preview", "cc", "negate", "corrosive", "potion", "food" }
+
+-- 0.5.7: true only while the normal game view is up (not a menu or the map).
+-- Same check as Crown Beam's CB:HudUp, which hides correctly on PS5.
+local HUD_SCENES = { hud = true, hudui = true, siegeBar = true, siegeBarUI = true }
+local function HudUp()
+    if not SCENE_MANAGER or not SCENE_MANAGER.IsShowing then return true end
+    for name in pairs(HUD_SCENES) do
+        if SCENE_MANAGER:IsShowing(name) then return true end
+    end
+    return false
+end
+
 local ALERT_FONT = "ZoFontGamepad54"
 local FALLBACK_FONT = "ZoFontWinH1"
 
@@ -215,10 +227,12 @@ function PA:CreateDisplay()
 
     self:ApplyLayout()
 
-    -- Show on the HUD only (hidden in menus, map, inventory).
-    local fragment = ZO_HUDFadeSceneFragment:New(self.tlw)
-    if HUD_SCENE then HUD_SCENE:AddFragment(fragment) end
-    if HUD_UI_SCENE then HUD_UI_SCENE:AddFragment(fragment) end
+    -- Show on the HUD only (hidden in menus, map, inventory). 0.5.7: our own
+    -- check (PA:UpdateHud) instead of a scene fragment, same as K:D Counter.
+    self.tlw:SetHidden(not HudUp())
+    if SCENE_MANAGER and SCENE_MANAGER.RegisterCallback then
+        SCENE_MANAGER:RegisterCallback("SceneStateChanged", function() self:UpdateHud() end)
+    end
     if BadBatch and BadBatch.scene then
         BadBatch.scene:AddFragment(ZO_SimpleSceneFragment:New(self.menuTlw))
     else
@@ -232,6 +246,12 @@ function PA:ApplyLayout()
         tlw:SetAnchor(CENTER, GuiRoot, CENTER, 0, self.sv.offsetY)
         tlw:SetScale((self.sv.scale or 100) / 100)
     end
+end
+
+function PA:UpdateHud()
+    if not self.tlw then return end
+    local hide = not HudUp()
+    if self.tlw:IsHidden() ~= hide then self.tlw:SetHidden(hide) end
 end
 
 -- Draws the most urgent active alert, or nothing.
@@ -431,6 +451,18 @@ end
 
 function PA:CheckPotion()
     if not self.sv.potion or not self:Active() then return end
+    -- 0.5.6: nothing to drink while dead (your health reads 0, which looked
+    -- like "low"), and a 3 second pause after you're back up.
+    local dead = IsUnitDead("player") or (IsUnitDeadOrReincarnating and IsUnitDeadOrReincarnating("player"))
+    if dead then
+        self.potionNextAt = Now() + 3
+        if not self.potionDead then
+            self.potionDead = true
+            self:Hide("potion")
+        end
+        return
+    end
+    self.potionDead = false
     if not IsUnitInCombat("player") then
         self.potionNextAt = 0
         self.warnedEmpty = false
@@ -686,6 +718,13 @@ function PA:RegisterEvents()
         end)
     em:AddFilterForEvent(ADDON_NAME .. "_Effect", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
 
+    if EVENT_PLAYER_DEAD then
+        em:RegisterForEvent(ADDON_NAME .. "_Dead", EVENT_PLAYER_DEAD, function()
+            self:Hide("potion")
+            self:Hide("food")
+        end)
+    end
+
     em:RegisterForEvent(ADDON_NAME .. "_Activated", EVENT_PLAYER_ACTIVATED, function()
         self:UpdateZone()
         self.foodNextAt = Now() + 10 -- give buffs a moment to load after a zone change
@@ -695,6 +734,7 @@ function PA:RegisterEvents()
     -- Light 4x-per-second tick for expiring lines; potion/food checks are cheap.
     local foodTimer = 0
     em:RegisterForUpdate(ADDON_NAME .. "_Tick", 250, function()
+        self:UpdateHud()
         self:ExpireLines()
         self:CheckPotion()
         foodTimer = foodTimer + 1

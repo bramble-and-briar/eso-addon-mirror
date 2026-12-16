@@ -1,0 +1,31 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/linuxhell/Trait-Research-Pro__5221",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "linuxhell",
+  "canonical_id": "esoui:5221",
+  "category_id": "18",
+  "compatibility": [],
+  "content_id": "esoui:5221",
+  "deleted": false,
+  "directories": [
+    "TraitResearchPro"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5221/",
+  "fingerprint": "462746b068e5c872a2785981ed9d9eb8e66f17f62af7f862ab6768b73b9f49c5",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5221",
+  "source_url": "https://www.esoui.com/downloads/info5221-TraitResearchPro.html",
+  "stats": {
+    "downloads": 19,
+    "favorites": 0,
+    "monthly_downloads": 16
+  },
+  "title": "Trait Research Pro",
+  "updated_at": 1797119883000,
+  "version": "1.2.3"
+}

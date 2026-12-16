@@ -24,6 +24,7 @@ local strings =
     LUIE_STRING_CA_CURRENCY_UNDAUNTED = " <<1[Clef des Indomptables/Clefs des Indomptables]>>",                   -- Have to create singular strings here to use to prevent plural quantities from being double s
     LUIE_STRING_CA_CURRENCY_UNDAUNTED_CRESTS = " <<1[Cimier des Indomptables/Cimiers des Indomptables]>>",        -- P51
     LUIE_STRING_CA_CURRENCY_ENDLESS = "<<1[Archival Fortune/Archival Fortunes]>>",                                -- Have to create singular strings here to use to prevent plural quantities from being double s
+    LUIE_STRING_CA_CURRENCY_IMPERIAL_FRAGMENTS = " <<1[Fragment impérial/Fragments impériaux]>>",                 -- Have to create singular strings here to use to prevent plural quantities from being double s
     LUIE_STRING_CA_DEBUG_MSG_CURRENCY = "Raison du changement de devise <<1>> déclenchée - Veuillez publier dans la section commentaires LuiExtended sur ESOUI.com décrivant la cause de ce message. Merci!",
     LUIE_STRING_CA_DUEL_INVITE_ACCEPTED = "Invitation au duel acceptée.",
     LUIE_STRING_CA_DUEL_INVITE_CANCELED = "Invitation au duel annulée.",
@@ -326,6 +327,7 @@ local strings =
     LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALUNDAUNTED = "Total de clefs: %s",
     LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALUNDAUNTEDCRESTS = "Total de cimiers: %s",
     LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALENDLESS = "Fortune totale : %s",
+    LUIE_STRING_CA_CURRENCY_MESSAGE_TOTALIMPERIALFRAGMENTS = "Total de fragments : %s",
     LUIE_STRING_CA_STORAGE_RIDINGTYPE1 = "Point de compétence d'équitation - Vitesse",
     LUIE_STRING_CA_STORAGE_RIDINGTYPE2 = "Point de compétence d'équitation - Capacité de port",
     LUIE_STRING_CA_STORAGE_RIDINGTYPE3 = "Point de compétence d'équitation - Vigueur",
@@ -621,6 +623,15 @@ local strings =
     LUIE_STRING_LAM_CA_CURRENCY_SHOWENDLESSTOTAL_TP = "Afficher le montant total de Fortunes d'archives après l'affichage du changement.",
     LUIE_STRING_LAM_CA_CURRENCY_ENDLESSTOTAL_MSG = "Syntaxe de Total Archival Fortunes",
     LUIE_STRING_LAM_CA_CURRENCY_ENDLESSTOTAL_MSG_TP = "Choisissez la syntaxe du message Total Archival Fortunes.\nPar défaut : Fortunes totales : %s",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTS = "Afficher les modifications des fragments impériaux",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTS_TP = "Imprimez une notification contextuelle dans le chat lorsque des fragments impériaux sont récompensés ou dépensés.",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSCOLOR = "Couleur des fragments impériaux",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSNAME = "Nom des fragments impériaux",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSNAME_TP = "Nom à afficher pour les fragments impériaux.\nPar défaut : <<1[Fragment impérial/Fragments impériaux]>>",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSTOTAL = "Afficher le suffixe total des fragments impériaux",
+    LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSTOTAL_TP = "Afficher le nombre total de fragments impériaux après l'affichage du changement.",
+    LUIE_STRING_LAM_CA_CURRENCY_IMPERIALFRAGMENTSTOTAL_MSG = "Syntaxe du total des fragments impériaux",
+    LUIE_STRING_LAM_CA_CURRENCY_IMPERIALFRAGMENTSTOTAL_MSG_TP = "Choisissez la syntaxe du message du total des fragments impériaux.\nPar défaut : Total de fragments : %s",
     LUIE_STRING_LAM_CA_CURRENCY_SHOWCROWNS = "Afficher les modifications de la couronne",
     LUIE_STRING_LAM_CA_CURRENCY_SHOWCROWNS_TP = "Imprimez une notification contextuelle pour discuter lorsque les couronnes sont récompensées ou dépensées.",
     LUIE_STRING_LAM_CA_CURRENCY_SHOWCROWNSCOLOR = "Couleur des couronnes", -- TODO: Add Tooltip with finalized color value
@@ -1515,6 +1526,9 @@ local strings =
     LUIE_STRING_LAM_CA_RUMOR_COMPLETE_TP = "Affiche <<1>> lorsqu'une enquête sur une rumeur est terminée.",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED = "Afficher l'échec de démarrage d'une rumeur - <<1>>",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED_TP = "Affiche <<1>> lorsqu'une rumeur ne peut pas être commencée.",
+    LUIE_STRING_LAM_CA_VENGEANCE_HEADER = "Annonces de Vengeance",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED = "Afficher Configuration de Vengeance équipée - <<1>>",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP = "Affiche <<1>> lorsqu'une configuration de Vengeance est équipée.",
 
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS = "Afficher les messages de récompense du Marché nocturne - <<1>>",
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS_TP = "Affiche <<1>> pour les récompenses obtenues du Marché nocturne (chaque ligne est comparée explicitement, par ex. Sacrifice d'Arac obtenu).",
@@ -1544,7 +1558,7 @@ local strings =
     LUIE_STRING_LAM_CA_LCM_TIMEPREFIX = "Préfixe horaire LibChatMessage",
     LUIE_STRING_LAM_CA_LCM_TIMEPREFIX_TP = "Affiche l'horodatage avant les lignes de chat de bibliothèque.\\\\nComme /chatmessage time.",
     LUIE_STRING_LAM_CA_LOOT_SHOWCOLLECTIONSTATUS = "Afficher le statut de collection",
-    LUIE_STRING_LAM_CA_LOOT_SHOWCOLLECTIONSTATUS_TP = "Sur les annonces de butin, coche verte si l'entrée de collection est connue, ou X rouge sinon.",
+    LUIE_STRING_LAM_CA_LOOT_SHOWCOLLECTIONSTATUS_TP = "Sur les annonces d'objets (butin, courrier, échange, marchand, banque, etc.), coche verte si l'entrée de collection, la recette, le motif, le livre, le grimoire ou le script de calligraphie est connu, ou X rouge sinon.",
     LUIE_STRING_LAM_CA_MISC_PROGRESS = "Afficher la progression <<2>> - <<1>>",
     LUIE_STRING_LAM_CA_MISC_PROGRESS_TP = "Affiche <<1>> lorsque la progression vers l'achèvement de <<2>> avance.",
     LUIE_STRING_LAM_CA_QUEST_COUNTER_FILTER_ADD = "Ajouter un filtre",
@@ -1723,4 +1737,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

@@ -56,7 +56,7 @@
 --   ultimate.newState()     -- Factory for UltimateState subtable
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

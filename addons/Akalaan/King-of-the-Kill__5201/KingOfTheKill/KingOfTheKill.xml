@@ -1,0 +1,145 @@
+<!-- King of the Kill (PvP Announcer) | Copyright (c) 2026 @Akalaan. All Rights Reserved. -->
+<GuiXml>
+  <Controls>
+    <TopLevelControl name="KOTKKillBorder" mouseEnabled="false" alpha="0" tier="HIGH">
+      <AnchorFill />
+      <Controls>
+        <Backdrop name="$(parent)Overlay" edgeColor="39EE31">
+          <AnchorFill />
+          <Center file="EsoUI/Art/HUD/UITelvarOverlayCenter.dds" />
+          <Edge file="EsoUI/Art/HUD/UITelvarOverlayEdge.dds" edgeFileWidth="2048" edgeFileHeight="256" />
+          <Insets left="256" top="256" right="-256" bottom="-256" />
+        </Backdrop>
+      </Controls>
+    </TopLevelControl>
+    <TopLevelControl name="SmiteAnnouncerUI" mouseEnabled="false" hidden="true">
+      <Dimensions x="720" y="190" />
+      <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="-210" />
+      <Controls>
+        <Texture name="$(parent)Glow" textureFile="EsoUI/Art/Miscellaneous/timerOverlay.dds" alpha="0.8">
+          <Dimensions x="128" y="128" /><Anchor point="TOP" offsetY="0" />
+        </Texture>
+        <Texture name="$(parent)Icon" textureFile="EsoUI/Art/AvA/AvA_rankIcon_50.dds">
+          <Dimensions x="96" y="96" /><Anchor point="CENTER" relativeTo="$(parent)Glow" relativePoint="CENTER" />
+        </Texture>
+        <Label name="$(parent)MainText" font="ZoFontWinH1" color="FFD700" horizontalAlignment="CENTER" text="PENTA KILL !">
+          <Anchor point="TOP" relativeTo="$(parent)Glow" relativePoint="BOTTOM" offsetY="-6" />
+        </Label>
+        <Label name="$(parent)SubText" font="ZoFontWinH4" color="FFFFFF" horizontalAlignment="CENTER" text="">
+          <Anchor point="TOP" relativeTo="$(parent)MainText" relativePoint="BOTTOM" offsetY="2" />
+        </Label>
+      </Controls>
+    </TopLevelControl>
+    <TopLevelControl name="KOTKUltimateUnlockUI" mouseEnabled="false" hidden="true" tier="HIGH">
+      <Dimensions x="900" y="220" />
+      <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="-40" />
+      <Controls>
+        <Texture name="$(parent)Sun" textureFile="EsoUI/Art/Miscellaneous/timerOverlay.dds" color="FFD700" alpha="0.75">
+          <Dimensions x="260" y="260" /><Anchor point="CENTER" offsetY="-10" />
+        </Texture>
+        <Texture name="$(parent)Banner" textureFile="EsoUI/Art/LevelUpRewards/levelUp_banner_bg.dds" color="FFD933" alpha="0.9">
+          <Dimensions x="760" y="120" /><Anchor point="CENTER" offsetY="0" />
+        </Texture>
+        <Label name="$(parent)Title" font="ZoFontCallout3" color="FFDC26" horizontalAlignment="CENTER" text="">
+          <Anchor point="CENTER" offsetY="-14" />
+        </Label>
+        <Label name="$(parent)Sub" font="ZoFontWinH2" color="FFFFFF" horizontalAlignment="CENTER" text="">
+          <Anchor point="TOP" relativeTo="$(parent)Title" relativePoint="BOTTOM" offsetY="6" />
+        </Label>
+      </Controls>
+    </TopLevelControl>
+        <TopLevelControl name="KOTKMvpUI" mouseEnabled="false" hidden="true" tier="HIGH">
+      <Dimensions x="860" y="240" />
+      <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="-60" />
+      <Controls>
+        <Texture name="$(parent)Aura" textureFile="EsoUI/Art/Miscellaneous/timerOverlay.dds" color="FFD700" alpha="0.85">
+          <Dimensions x="220" y="220" /><Anchor point="TOP" offsetY="0" />
+        </Texture>
+        <Texture name="$(parent)Icon" textureFile="EsoUI/Art/Campaign/campaign_tabIcon_emperor_up.dds">
+          <Dimensions x="96" y="96" /><Anchor point="CENTER" relativeTo="$(parent)Aura" relativePoint="CENTER" />
+        </Texture>
+        <Label name="$(parent)Header" font="ZoFontWinH3" color="00FF88" horizontalAlignment="CENTER" text="SESSION MVP">
+          <Anchor point="TOP" relativeTo="$(parent)Aura" relativePoint="BOTTOM" offsetY="-2" />
+        </Label>
+        <Label name="$(parent)Winner" font="ZoFontCallout3" color="FFD700" horizontalAlignment="CENTER" text="@Player">
+          <Anchor point="TOP" relativeTo="$(parent)Header" relativePoint="BOTTOM" offsetY="2" />
+        </Label>
+        <Label name="$(parent)Details" font="ZoFontWinH3" color="FFFFFF" horizontalAlignment="CENTER" text="">
+          <Anchor point="TOP" relativeTo="$(parent)Winner" relativePoint="BOTTOM" offsetY="4" />
+        </Label>
+      </Controls>
+    </TopLevelControl>
+<TopLevelControl name="KOTKLiveHud" clampedToScreen="true" mouseEnabled="true" movable="true" hidden="true">
+      <Dimensions x="380" y="64" />
+      <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="40" offsetY="220" />
+      <OnMoveStop>if KOTK_OnHudMoveStop then KOTK_OnHudMoveStop(self) end</OnMoveStop>
+      <Controls>
+        <Backdrop name="$(parent)Bg" centerColor="DD0D1117" edgeColor="FFCCA43B"><AnchorFill /><Edge edgeSize="1" /></Backdrop>
+        <Texture name="$(parent)Crest" textureFile="EsoUI/Art/Campaign/campaign_tabIcon_leaderboard_up.dds">
+          <Dimensions x="44" y="44" /><Anchor point="LEFT" offsetX="12" />
+        </Texture>
+        <Label name="$(parent)KillsVal" font="ZoFontWinH2" color="FFD700" horizontalAlignment="CENTER" text="0">
+          <Dimensions x="64" y="28" /><Anchor point="TOPLEFT" offsetX="66" offsetY="8" />
+        </Label>
+        <Label name="$(parent)KillsLbl" font="$(BOLD_FONT)|11|soft-shadow-thin" color="CCCCCC" horizontalAlignment="CENTER" text="KILLS">
+          <Dimensions x="86" y="18" /><Anchor point="TOP" relativeTo="$(parent)KillsVal" relativePoint="BOTTOM" offsetY="0" />
+        </Label>
+        <Label name="$(parent)StreakVal" font="ZoFontWinH2" color="FF5555" horizontalAlignment="CENTER" text="0">
+          <Dimensions x="64" y="28" /><Anchor point="LEFT" relativeTo="$(parent)KillsVal" relativePoint="RIGHT" offsetX="10" />
+        </Label>
+        <Label name="$(parent)StreakLbl" font="$(BOLD_FONT)|11|soft-shadow-thin" color="CCCCCC" horizontalAlignment="CENTER" text="STREAK">
+          <Dimensions x="86" y="18" /><Anchor point="TOP" relativeTo="$(parent)StreakVal" relativePoint="BOTTOM" offsetY="0" />
+        </Label>
+        <Label name="$(parent)AssistsVal" font="ZoFontWinH2" color="55CCFF" horizontalAlignment="CENTER" text="0">
+          <Dimensions x="68" y="28" /><Anchor point="LEFT" relativeTo="$(parent)StreakVal" relativePoint="RIGHT" offsetX="10" />
+        </Label>
+        <Label name="$(parent)AssistsLbl" font="$(BOLD_FONT)|11|soft-shadow-thin" color="CCCCCC" horizontalAlignment="CENTER" text="ASSISTS (BG)">
+          <Dimensions x="86" y="18" /><Anchor point="TOP" relativeTo="$(parent)AssistsVal" relativePoint="BOTTOM" offsetY="0" />
+        </Label>
+        <Label name="$(parent)CurrencyVal" font="ZoFontWinH2" color="44FF88" horizontalAlignment="CENTER" text="0">
+          <Dimensions x="76" y="28" /><Anchor point="LEFT" relativeTo="$(parent)AssistsVal" relativePoint="RIGHT" offsetX="10" />
+        </Label>
+        <Label name="$(parent)CurrencyLbl" font="$(BOLD_FONT)|11|soft-shadow-thin" color="CCCCCC" horizontalAlignment="CENTER" text="AP">
+          <Dimensions x="76" y="18" /><Anchor point="TOP" relativeTo="$(parent)CurrencyVal" relativePoint="BOTTOM" offsetY="0" />
+        </Label>
+      </Controls>
+    </TopLevelControl>
+    <TopLevelControl name="KOTKMainWindow" clampedToScreen="true" mouseEnabled="true" movable="true" hidden="true" tier="MEDIUM"><Dimensions x="780" y="585" />
+      <Anchor point="RIGHT" relativeTo="GuiRoot" relativePoint="RIGHT" offsetX="-35" offsetY="25" />
+      <Controls>
+        <Backdrop name="$(parent)Bg" centerColor="EE0B0E14" edgeColor="FFD4AF37"><AnchorFill /><Edge edgeSize="2" /></Backdrop>
+        <Label name="$(parent)Title" font="ZoFontWinH2" color="FFD700" text="KING OF THE KILL — PVP COMMAND CENTER">
+          <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
+        </Label>
+        <Button name="$(parent)CloseBtn" inherits="ZO_CloseButton">
+          <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+          <OnClicked>KOTKMainWindow:SetHidden(true); if SCENE_MANAGER and SCENE_MANAGER:IsShowing("KOTKDashboardScene") then SCENE_MANAGER:ShowBaseScene() end</OnClicked>
+        </Button>
+        <Button name="$(parent)TabGroup" inherits="ZO_DefaultButton" text="GROUP SESSION">
+          <Dimensions x="135" y="30" /><Anchor point="TOPLEFT" offsetX="20" offsetY="52" />
+          <OnClicked>if KOTK_SwitchTab then KOTK_SwitchTab(1) end</OnClicked>
+        </Button>
+        <Button name="$(parent)TabStats" inherits="ZO_DefaultButton" text="STATS (ALL-TIME)">
+          <Dimensions x="145" y="30" /><Anchor point="LEFT" relativeTo="$(parent)TabGroup" relativePoint="RIGHT" offsetX="10" />
+          <OnClicked>if KOTK_SwitchTab then KOTK_SwitchTab(2) end</OnClicked>
+        </Button>
+                <Button name="$(parent)TabMmr" inherits="ZO_DefaultButton" text="MMR &amp; ROLES">
+          <Dimensions x="155" y="30" /><Anchor point="LEFT" relativeTo="$(parent)TabStats" relativePoint="RIGHT" offsetX="8" />
+          <OnClicked>if KOTK_SwitchTab then KOTK_SwitchTab(3) end</OnClicked>
+        </Button>
+<Button name="$(parent)ShareBtn" hidden="true" inherits="ZO_DefaultButton" text="Share Stats"><Dimensions x="185" y="30" /><Anchor point="TOPRIGHT" offsetX="-20" offsetY="52" />
+          <OnClicked>if KOTK_OnShareBtnClick then KOTK_OnShareBtnClick() elseif KOTK_ShareStatsToChat then KOTK_ShareStatsToChat() end</OnClicked>
+        </Button>
+        <Button name="$(parent)ResetBtn" inherits="ZO_DefaultButton" text="Reset"><Dimensions x="125" y="30" /><Anchor point="TOPRIGHT" offsetX="-20" offsetY="52" />
+          <OnClicked>if KOTK_ResetSession then KOTK_ResetSession() end</OnClicked>
+        </Button>
+                        <Button name="$(parent)MvpBtn" inherits="ZO_DefaultButton" text="Submit MVP"><Dimensions x="125" y="30" /><Anchor point="RIGHT" relativeTo="$(parent)ResetBtn" relativePoint="LEFT" offsetX="-8" />
+          <OnClicked>if KOTK_StartMvpVote then KOTK_StartMvpVote() end</OnClicked>
+        </Button>
+<Control name="$(parent)ContentArea">
+          <Anchor point="TOPLEFT" offsetX="20" offsetY="94" /><Anchor point="BOTTOMRIGHT" offsetX="-20" offsetY="-18" />
+        </Control>
+      </Controls>
+    </TopLevelControl>
+  </Controls>
+</GuiXml>

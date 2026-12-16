@@ -1,0 +1,28 @@
+<GuiXml>
+    <Controls>
+        <!-- The newest lines over everything the game draws, for a recording of the game (LibConsoleLoggerScreenLog.lua).
+             The lines are the game's own text buffer, the control its chat windows are made of. -->
+        <TopLevelControl name="LibConsoleLoggerScreenLog_TL" hidden="true" mouseEnabled="false" tier="HIGH" level="ZO_HIGH_TIER_OVER_GAMEPAD_KEYBIND_STRIP">
+            <Dimensions x="900" y="236"/>
+            <OnInitialized>
+                LibConsoleLoggerScreenLog_OnInitialized(self)
+            </OnInitialized>
+
+            <Controls>
+                <Texture name="$(parent)Bg" color="000000" alpha="0.6" mouseEnabled="false">
+                    <AnchorFill/>
+                </Texture>
+
+                <Label name="$(parent)Header" font="ZoFontGamepad18" color="FFD640" horizontalAlignment="LEFT" verticalAlignment="TOP" maxLineCount="1" wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" offsetX="8" offsetY="4"/>
+                    <Anchor point="TOPRIGHT" offsetX="-8" offsetY="4"/>
+                </Label>
+
+                <TextBuffer name="$(parent)Lines" font="ZoFontGamepad18" maxHistoryLines="40" mouseEnabled="false" linkEnabled="false">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Header" relativePoint="BOTTOMLEFT" offsetY="2"/>
+                    <Anchor point="BOTTOMRIGHT" offsetX="-8" offsetY="-4"/>
+                </TextBuffer>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

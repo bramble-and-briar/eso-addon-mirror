@@ -6,12 +6,15 @@
 --                                       closes, whichever add-on showed it
 --   ConfirmButtonFixListing.lua         the guild trader's "begin a listing" function stays the
 --                                       game's own under TSC Price Fetcher's hook
+--   ConfirmButtonFixDialog.lua          the game's dialog function stays its own under an add-on's
+--                                       wrapper (Dolgubon's Lazy Writ Crafter), where it loads first
 local NAME = "ConfirmButtonFix"
 
 local ConfirmButtonFix = {
     name = NAME,
     promptButtons = nil,    -- set by ConfirmButtonFixPromptButtons.lua
     listing = nil,          -- set by ConfirmButtonFixListing.lua
+    dialog = nil,           -- set by ConfirmButtonFixDialog.lua
 }
 
 local logger = nil
@@ -34,7 +37,7 @@ end
 ---@return string what both parts have done, for another add-on or a test to read
 function ConfirmButtonFix.StateText()
     local parts = {}
-    for _, key in ipairs({ "promptButtons", "listing" }) do
+    for _, key in ipairs({ "promptButtons", "listing", "dialog" }) do
         local part = ConfirmButtonFix[key]
         parts[#parts + 1] = key .. ": " .. (type(part) == "table" and part.StateText() or "not loaded")
     end

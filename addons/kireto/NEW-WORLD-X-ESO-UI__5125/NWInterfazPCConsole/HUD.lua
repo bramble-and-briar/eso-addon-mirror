@@ -35,6 +35,7 @@ local FILL = {
 }
 
 local bars, animating = {}, {}
+HUD.powerBars = bars
 local lastT
 
 local function QSlot(i) return QS_MAP[i] or i end
@@ -293,6 +294,27 @@ local function RefreshPowers()
         SetBarValue(b, cur, eff or max)
         b.shown = b.target
         RenderBar(b)
+    end
+    UpdateShield()
+end
+HUD.RefreshPowers = RefreshPowers
+
+-- Las barras se fían de los avisos del juego, pero a veces uno no llega
+-- (al morir, al reaparecer o con un menú abierto) y la barra se quedaba a
+-- medias o con un trozo de color. Esto vuelve a leer el valor real del
+-- juego y corrige solo la barra que no coincida (con su animación normal;
+-- de golpe si "snap"). Es muy barato: 3 lecturas.
+function HUD.SyncPowers(snap)
+    for ptype, b in pairs(bars) do
+        local cur, max, eff = GetUnitPower("player", ptype)
+        local m = (eff and eff > 0) and eff or max
+        if cur ~= b.cur or ((m and m > 0) and m or 1) ~= b.max then
+            SetBarValue(b, cur, m)
+            if snap then b.shown = b.target; RenderBar(b) end
+        elseif snap and b.shown ~= b.target then
+            b.shown = b.target
+            RenderBar(b)
+        end
     end
     UpdateShield()
 end
@@ -957,12 +979,433 @@ function HUD.LayoutBackBar()
     HUD.UpdateBackBar()
 end
 
+-- =====================================================================
+-- Tiempos de habilidades (propuesta 3 ajustada)
+--   Barra activa: es el PROPIO número del juego (ActionButton.timerText),
+--   solo cambiado de sitio (abajo, dentro del recuadro), en negrita, blanco
+--   y amarillo cuando el juego marca que está por terminar. En los últimos
+--   2 s el recuadro brilla en amarillo.
+--   Barra inactiva: el número va arriba de cada habilidad, fuera del
+--   recuadro. Sale del mismo temporizador del juego (ZO_ActionBarTimer,
+--   que guarda cuándo termina en endTimeMS) y se escribe en el mismo
+--   momento en que el juego lo actualiza (cada fotograma, solo mientras
+--   dura). No hay temporizador propio: mismo tiempo de reacción que el
+--   juego, y las teclas no pasan por aquí.
+--   Se ven solo con los ajustes del juego: Combate › Temporizadores de la
+--   barra de habilidades (y Fila trasera para la barra inactiva).
+-- =====================================================================
+local TIMER_WHITE = { 1, 1, 1, 1 }
+local TIMER_YELLOW = { 1, 0.82, 0.29, 1 }
+local TIMER_GLOW_S = 2
+local timerButtons = {}   -- botón del juego (barra activa) -> ranura 3..8
+
+local function TimerFont(size)
+    return NWUI.FB .. "|" .. size .. "|thick-outline"
+end
+
+-- el juego da los decimales por debajo de su umbral de "por terminar"
+local function TimerText(secs)
+    return ZO_FormatTimeShowUnitOverThresholdShowDecimalUnderThreshold(secs, ZO_ONE_MINUTE_IN_SECONDS,
+        ZO_EFFECT_EXPIRATION_IMMINENCE_THRESHOLD_S, TIME_FORMAT_STYLE_SHOW_LARGEST_UNIT)
+end
+
+local function IsImminent(secs)
+    return secs < ZO_EFFECT_EXPIRATION_IMMINENCE_THRESHOLD_S or secs <= TIMER_GLOW_S
+end
+
+-- brillo amarillo (latiendo) sobre el recuadro del addon
+local function SetTimerGlow(c, on)
+    local f = c and frames[c]
+    if not f then return end
+    if on and not f.glow then
+        local g = WM:CreateControl(NWUI.UID("NWUIC_TimerGlow"), f, CT_CONTROL)
+        g:SetAnchorFill(f)
+        g.edges = {}
+        for i = 1, 4 do g.edges[i] = NWUI.Tex(g, TIMER_YELLOW, 3) end
+        g.anim = ANIMATION_MANAGER:CreateTimeline()
+        local a = g.anim:InsertAnimation(ANIMATION_ALPHA, g)
+        a:SetAlphaValues(0.35, 1)
+        a:SetDuration(450)
+        g.anim:SetPlaybackType(ANIMATION_PLAYBACK_PING_PONG, LOOP_INDEFINITELY)
+        g:SetHidden(true)
+        f.glow = g
+    end
+    local g = f.glow
+    if not g then return end
+    if on then
+        local t = math.max(NWUI.sv.hud.iconBorder or 2, 1) + 1
+        local e = g.edges
+        for _, edge in ipairs(e) do edge:ClearAnchors() end
+        e[1]:SetAnchor(TOPLEFT, g, TOPLEFT, 0, 0);       e[1]:SetAnchor(TOPRIGHT, g, TOPRIGHT, 0, 0);       e[1]:SetHeight(t)
+        e[2]:SetAnchor(BOTTOMLEFT, g, BOTTOMLEFT, 0, 0); e[2]:SetAnchor(BOTTOMRIGHT, g, BOTTOMRIGHT, 0, 0); e[2]:SetHeight(t)
+        e[3]:SetAnchor(TOPLEFT, g, TOPLEFT, 0, 0);       e[3]:SetAnchor(BOTTOMLEFT, g, BOTTOMLEFT, 0, 0);   e[3]:SetWidth(t)
+        e[4]:SetAnchor(TOPRIGHT, g, TOPRIGHT, 0, 0);     e[4]:SetAnchor(BOTTOMRIGHT, g, BOTTOMRIGHT, 0, 0); e[4]:SetWidth(t)
+        if g:IsHidden() then g:SetHidden(false); g.anim:PlayFromStart() end
+    elseif not g:IsHidden() then
+        g.anim:Stop()
+        g:SetHidden(true)
+    end
+end
+
+local function AnchorTimerText(b)
+    local n = timerButtons[b]
+    if not (n and b.timerText) then return end
+    b.timerText:ClearAnchors()
+    b.timerText:SetAnchor(BOTTOM, IconOf(b.slot, b), BOTTOM, 0, -1)
+end
+
+-- Un botón de habilidad que el juego creó o cambió después de colocar los
+-- tiempos (al cambiar de barra, por ejemplo): se le da el mismo estilo
+local function EnsureTimerButton(b)
+    if timerButtons[b] then return true end
+    local n = b and b.slot and b.slot.slotNum
+    if not (n and n >= 3 and n <= 8 and b.timerText and NWUI.sv.hud.moveActionBar) then return false end
+    timerButtons[b] = n
+    local s = NWUI.sv.hud
+    local sz = (n == 8) and s.ultSize or s.abilitySize
+    b.timerText:SetFont(TimerFont(math.max(12, math.floor(sz * 0.36 + 0.5))))
+    AnchorTimerText(b)
+    return true
+end
+HUD.EnsureTimerButton = EnsureTimerButton
+
+-- estado del número de la barra activa: 0 nada, 1 blanco, 2 amarillo,
+-- 3 amarillo y brillo. Solo se toca algo cuando cambia de estado.
+function HUD.TimerState(b, force)
+    if not timerButtons[b] then return end
+    local state = 0
+    if b.endTimeMS and b.showTimer then
+        local secs = (b.endTimeMS - GetFrameTimeMilliseconds()) / 1000
+        if secs > 0 then
+            state = secs <= TIMER_GLOW_S and 3 or (IsImminent(secs) and 2 or 1)
+        end
+    end
+    if state == b.nwTimerState and not force then return end
+    b.nwTimerState = state
+    if b.timerText then NWUI.SetColor(b.timerText, state >= 2 and TIMER_YELLOW or TIMER_WHITE) end
+    SetTimerGlow(b.slot, state == 3)
+end
+
+-- Red de seguridad (cada segundo): un número de tiempo que ya terminó no se
+-- queda a la vista, y las acumulaciones se vuelven a leer
+function HUD.TimerWatchdog()
+    local now = GetFrameTimeMilliseconds()
+    for b in pairs(timerButtons) do
+        local t = b.timerText
+        if t and not t:IsHidden() and not (b.showTimer and b.endTimeMS and b.endTimeMS > now) then
+            t:SetHidden(true)
+            HUD.TimerState(b, true)
+        end
+    end
+    HUD.RefreshBuffStacks()
+end
+
+function HUD.StyleTimers()
+    local s = NWUI.sv.hud
+    if not s.moveActionBar then return end
+    for n = 3, 8 do
+        local b = SlotObj(n)
+        if b and b.timerText then
+            timerButtons[b] = n
+            local sz = (n == 8) and s.ultSize or s.abilitySize
+            b.timerText:SetFont(TimerFont(math.max(12, math.floor(sz * 0.36 + 0.5))))
+            AnchorTimerText(b)
+            HUD.TimerState(b, true)
+            HUD.ProcState(b)
+        end
+    end
+    -- números de la barra inactiva
+    local r = HUD.backRow
+    if r then
+        local bsz = math.floor(s.abilitySize * BACK_SCALE + 0.5)
+        local fsize = math.max(11, math.floor(bsz * 0.5 + 0.5))
+        local font = TimerFont(fsize)
+        -- la caja del texto es más alta que los números: se baja un poco
+        -- para que queden cerca del icono, con unos 3 px de aire visibles
+        local drop = math.floor(fsize * 0.3 + 0.5)
+        for _, c in ipairs(r.slots) do
+            if not c.timer then
+                c.timer = NWUI.Label(c, font, TIMER_WHITE, "")
+                c.timer:SetHidden(true)
+            end
+            c.timer:SetFont(font)
+            c.timer:ClearAnchors()
+            c.timer:SetAnchor(BOTTOM, c, TOP, 0, drop)
+        end
+    end
+end
+
+-- Acumulaciones (p. ej. Latigazo fulminante del caballero dragón): el
+-- número que el juego da con SetStackCount, en negrita, arriba a la derecha
+-- dentro del recuadro, encima de todo. Mismas reglas que el juego: solo con
+-- acumulaciones y con los temporizadores del juego activados. El número del
+-- juego queda transparente para que no salga doble.
+-- Acumulaciones que el juego no manda a la casilla, para todas las clases:
+--  1) un efecto del jugador de esa misma habilidad (mismo id o nombre):
+--     Determinación despiadada, Concentración siniestra, Armamento ligado...
+--  2) un efecto del jugador que la propia descripción de la habilidad nombra:
+--     Crux en Tallador del destino o Runas cortantes, Furia hirviente en
+--     Latigazo fundido...
+--  3) un efecto de esa habilidad puesto por ti en tu objetivo: el sangrado
+--     de Trinchar, que se acumula en el enemigo
+local descCache = {}
+local function DescOf(id)
+    local d = descCache[id]
+    if not d then
+        d = (GetAbilityDescription(id) or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+        descCache[id] = d
+    end
+    return d
+end
+
+local function ScanStacks(unit, id, name, desc, mineOnly)
+    local byDesc = 0
+    for i = 1, GetNumBuffs(unit) do
+        local buffName, _, _, _, stacks, _, _, _, _, _, buffId, _, castByPlayer = GetUnitBuffInfo(unit, i)
+        if stacks and stacks > 0 and (not mineOnly or castByPlayer) then
+            local n = zo_strformat(SI_ABILITY_NAME, buffName)
+            if buffId == id or n == name then return stacks end
+            if desc and byDesc == 0 and #n >= 4 and desc:find(n, 1, true) then byDesc = stacks end
+        end
+    end
+    return byDesc
+end
+
+local function BuffStacks(slotNum)
+    local id = GetSlotBoundId(slotNum, GetActiveHotbarCategory())
+    if not id or id == 0 then return 0 end
+    local name = zo_strformat(SI_ABILITY_NAME, GetAbilityName(id))
+    local n = ScanStacks("player", id, name, DescOf(id), false)
+    if n > 0 then return n end
+    if DoesUnitExist("reticleover") then
+        return ScanStacks("reticleover", id, name, nil, true)
+    end
+    return 0
+end
+HUD.BuffStacks = BuffStacks
+
+-- Repasa las acumulaciones de todas las casillas (al cambiar un efecto del
+-- jugador o la barra activa)
+function HUD.RefreshBuffStacks()
+    for b in pairs(timerButtons) do
+        HUD.StackState(b, b.nwGameStack, true)
+        HUD.ProcState(b)
+    end
+end
+
+function HUD.StackState(b, count, fromBuffs)
+    if not EnsureTimerButton(b) then return end
+    if not fromBuffs then b.nwGameStack = count or 0 end
+    local f = b.slot and frames[b.slot]
+    if not f then return end
+    if not f.stack then
+        -- dentro del propio botón del juego (su ventana se dibuja encima de la
+        -- del HUD: colgado del marco, el icono lo tapaba)
+        f.stack = NWUI.Label(b.slot, TimerFont(14), TIMER_WHITE, "")
+        -- por encima de todo lo del botón, también del brillo que sale
+        -- cuando la habilidad está lista
+        f.stack:SetDrawTier(DT_HIGH)
+        f.stack:SetDrawLayer(DL_OVERLAY)
+        f.stack:SetDrawLevel(50)
+        f.stack:SetHidden(true)
+    end
+    local n = timerButtons[b]
+    local s = NWUI.sv.hud
+    local sz = (n == 8) and s.ultSize or s.abilitySize
+    local font = TimerFont(math.max(11, math.floor(sz * 0.3 + 0.5)))
+    if f.stack.cFont ~= font then f.stack.cFont = font; f.stack:SetFont(font) end
+    local t = s.iconBorder or 2
+    f.stack:ClearAnchors()
+    f.stack:SetAnchor(TOPRIGHT, f, TOPRIGHT, -t - 2, t)
+    if b.stackCountText then b.stackCountText:SetAlpha(0) end
+    -- el número del juego solo mientras el juego lo muestra (si lo deja de
+    -- mostrar, el nuestro también se va: no se queda pegado)
+    local game = b.stackCountText
+    local show = (b.nwGameStack or 0) > 0 and b.showTimer and not (game and game:IsHidden())
+    if not show then
+        -- sin número del juego: el de las pilas del efecto, si lo hay
+        count = BuffStacks(timerButtons[b])
+        show = count > 0
+    else
+        count = b.nwGameStack
+    end
+    if show then
+        f.stack:SetText(tostring(count))
+        f.stack:SetHidden(false)
+    else
+        f.stack:SetHidden(true)
+    end
+end
+
+-- Habilidades que cambian al llegar a sus acumulaciones o al activarse
+-- (Latigazo fulminante con 3 de furia, Fragmentos de cristal, etc.): es el
+-- efecto del propio juego (ActionButton:UpdateActivationHighlight, que
+-- decide con ActionSlotHasActivationHighlight y usa la animación que da
+-- GetSlotTexture). Vale para TODAS las clases sin listas propias: el juego
+-- dice cuándo y cuál. Se copia tal cual (misma textura, 64 cuadros a 30
+-- por segundo) encima del icono, en la capa del addon, y el del juego queda
+-- transparente para que no salga doble. Los iconos que se reemplazan
+-- (p. ej. Concentración sombría -> Voluntad del asesino) ya los cambia el
+-- juego en el propio botón.
+-- Habilidades que solo se pueden lanzar del todo al llegar a sus
+-- acumulaciones: el brillo de "lista" solo sale con las acumulaciones
+-- necesarias (Concentración siniestra y Resolución despiadada 5,
+-- Determinación despiadada 4)
+local STACK_READY = { [61902] = 5, [61927] = 5, [61919] = 4 }
+HUD.STACK_READY = STACK_READY
+
+local function NotReadyYet(n)
+    local need = STACK_READY[GetSlotBoundId(n, GetActiveHotbarCategory())]
+    return need ~= nil and HUD.BuffStacks(n) < need
+end
+
+function HUD.ProcState(b)
+    if not timerButtons[b] then return end
+    local src = b.activationHighlight
+    local f = b.slot and frames[b.slot]
+    if not (src and f) then return end
+    if not f.proc then
+        f.proc = NWUI.Tex(f, nil, 7)
+        f.proc:SetHidden(true)
+        f.proc.tl = ANIMATION_MANAGER:CreateTimeline()
+        local a = f.proc.tl:InsertAnimation(ANIMATION_TEXTURE, f.proc)
+        a:SetImageData(64, 1)
+        a:SetFramerate(30)
+        f.proc.tl:SetPlaybackType(ANIMATION_PLAYBACK_LOOP, LOOP_INDEFINITELY)
+    end
+    local p = f.proc
+    local t = NWUI.sv.hud.iconBorder or 2
+    p:ClearAnchors()
+    p:SetAnchor(TOPLEFT, f, TOPLEFT, t, t)
+    p:SetAnchor(BOTTOMRIGHT, f, BOTTOMRIGHT, -t, -t)
+    src:SetAlpha(0)
+    local show = not src:IsHidden() and not NotReadyYet(timerButtons[b])
+    local tex = show and src:GetTextureFileName()
+    if show and type(tex) == "string" and tex ~= "" then
+        if p.cTex ~= tex then p.cTex = tex; p:SetTexture(tex) end
+        p:SetBlendMode(src:GetBlendMode())
+        if p:IsHidden() then
+            p:SetHidden(false)
+            p.tl:PlayFromStart()
+        end
+    elseif not p:IsHidden() then
+        p.tl:Stop()
+        p:SetHidden(true)
+    end
+end
+
+-- Barra inactiva: se lee el tiempo con las MISMAS funciones y en el MISMO
+-- aviso que usa el juego (EVENT_ACTION_SLOT_EFFECT_UPDATE ->
+-- GetActionSlotEffectTimeRemaining / Duration de la barra inactiva) y se
+-- cuenta cada fotograma solo mientras quede algún tiempo. Se ve con el
+-- ajuste del juego "Temporizadores de la barra de habilidades" (no hace
+-- falta la fila trasera del juego: el addon ya tiene la suya).
+local MIN_SHOWN_MS = 1000   -- igual que el juego: no muestra efectos de menos de 1 s
+local backEnd = {}          -- ranura 3..8 -> fin (ms) del efecto en la barra inactiva
+
+local function BackTimersOn()
+    local s = NWUI.sv.hud
+    return s.moveActionBar and s.backBar ~= false and GetSetting_Bool(SETTING_TYPE_UI, UI_SETTING_SHOW_ACTION_BAR_TIMERS)
+end
+
+local function BackTick()
+    local r = HUD.backRow
+    local now = GetFrameTimeMilliseconds()
+    local any = false
+    for n = 3, 8 do
+        local c = r and r.slots[n - 2]
+        local lbl = c and c.timer
+        if lbl then
+            local fin = backEnd[n]
+            local secs = fin and (fin - now) / 1000
+            if not secs or secs <= 0 then
+                backEnd[n] = nil
+                if not lbl:IsHidden() then lbl:SetHidden(true); lbl.cText = nil end
+            else
+                any = true
+                local text = TimerText(secs)
+                if lbl.cText ~= text then lbl.cText = text; lbl:SetText(text) end
+                local yel = IsImminent(secs)
+                if lbl.cYel ~= yel then lbl.cYel = yel; NWUI.SetColor(lbl, yel and TIMER_YELLOW or TIMER_WHITE) end
+                if lbl:IsHidden() then lbl:SetHidden(false) end
+            end
+        end
+    end
+    if not any then EVENT_MANAGER:UnregisterForUpdate("NWUIC_HUD_BackTimers") end
+end
+HUD.BackTick = BackTick
+
+-- lee una ranura (o todas) de la barra inactiva
+function HUD.ReadBackTimer(n)
+    if not BackTimersOn() then
+        for k in pairs(backEnd) do backEnd[k] = nil end
+        BackTick()
+        return
+    end
+    local cat = InactiveCategory()
+    local from, to = n or 3, n or 8
+    local now = GetFrameTimeMilliseconds()
+    for i = from, to do
+        local left = GetActionSlotEffectTimeRemaining(i, cat) or 0
+        if left > MIN_SHOWN_MS then backEnd[i] = now + left else backEnd[i] = nil end
+    end
+    BackTick()
+    if next(backEnd) then EVENT_MANAGER:RegisterForUpdate("NWUIC_HUD_BackTimers", 0, BackTick) end
+end
+
+-- el juego dibuja su propia fila pequeña de la barra inactiva si tienes la
+-- "fila trasera"; el addon ya tiene la suya: la del juego queda transparente
+-- (sigue funcionando por dentro)
+function HUD.BackTimer(t)
+    local s = NWUI.sv.hud
+    if t.slot then t.slot:SetAlpha((s.moveActionBar and s.backBar ~= false) and 0 or 1) end
+end
+
 function HUD.AnchorWeaponBox()
     local wb, h = HUD.weaponBox, HUD.abilities
     if not (wb and h) then return end
     local dy = (HUD.swap and HUD.swap.dy) or 0
     wb:ClearAnchors()
     wb:SetAnchor(BOTTOMRIGHT, h, BOTTOMLEFT, HUD.wbX or 0, (HUD.wbY or -KEY_ROOM) + dy)
+end
+
+-- /nwui pilas: qué habilidades hay en la barra y qué efectos del jugador
+-- tienen acumulaciones (para ver por qué una no muestra su número)
+function HUD.DiagStacks()
+    local out = {}
+    local hotbar = GetActiveHotbarCategory()
+    local btnOf = {}
+    for b, n in pairs(timerButtons) do btnOf[n] = b end
+    for n = 3, 8 do
+        local id = GetSlotBoundId(n, hotbar)
+        if id and id ~= 0 then
+            local b = btnOf[n]
+            local f = b and b.slot and frames[b.slot]
+            local game = b and b.stackCountText
+            out[#out + 1] = string.format("casilla %d: %s (id %d) juego=%s%s addon=%s", n,
+                zo_strformat(SI_ABILITY_NAME, GetAbilityName(id)), id, tostring(b and b.nwGameStack or "-"),
+                (game and not game:IsHidden()) and "" or " (oculto)",
+                (f and f.stack and not f.stack:IsHidden()) and f.stack:GetText() or "-")
+        end
+    end
+    local found = 0
+    for i = 1, GetNumBuffs("player") do
+        local name, _, _, _, stacks, _, _, _, _, _, id = GetUnitBuffInfo("player", i)
+        if stacks and stacks > 0 then
+            found = found + 1
+            out[#out + 1] = string.format("efecto: %s (id %d) pilas=%d", zo_strformat(SI_ABILITY_NAME, name), id or 0, stacks)
+        end
+    end
+    if found == 0 then out[#out + 1] = "ningún efecto del jugador tiene pilas ahora" end
+    if DoesUnitExist("reticleover") then
+        for i = 1, GetNumBuffs("reticleover") do
+            local name, _, _, _, stacks, _, _, _, _, _, id, _, mine = GetUnitBuffInfo("reticleover", i)
+            if stacks and stacks > 0 and mine then
+                out[#out + 1] = string.format("en el objetivo: %s (id %d) pilas=%d", zo_strformat(SI_ABILITY_NAME, name), id or 0, stacks)
+            end
+        end
+    end
+    return out
 end
 
 -- /nwui arma: estado del icono del arma (para encontrar por qué no se ve)
@@ -1549,6 +1992,63 @@ local function CompanionActive()
     return HasActiveCompanion()
 end
 
+-- =====================================================================
+-- Estamina de la montura: encima de los objetos rápidos, solo montado
+-- =====================================================================
+local MOUNT_ICON = "EsoUI/Art/Icons/ServiceMapPins/servicepin_stable.dds"
+local MOUNT_H, MOUNT_BAR_H, MOUNT_PCT_W = 22, 10, 36
+
+-- Color: el del aguante de la paleta elegida, o el aguante de otra paleta
+function HUD.MountColor()
+    local p = NWUI.BAR_PALETTES[NWUI.sv.hud.mountColor or 0]
+    return p and p.stamina or NWUI.BarFill("stamina")
+end
+
+local function MountOn()
+    return NWUI.sv.hud.mountBar ~= false and IsMounted()
+end
+
+local function CreateMount(parent)
+    local m = WM:CreateControl("NWUIC_HUD_Mount", parent, CT_CONTROL)
+    m:SetHeight(MOUNT_H)
+    m.icon = NWUI.Tex(m, nil, 2)
+    m.icon:SetTexture(MOUNT_ICON)
+    m.icon:SetDimensions(MOUNT_H, MOUNT_H)
+    m.icon:SetAnchor(LEFT, m, LEFT, 0, 0)
+    m.pct = NWUI.Label(m, NWUI.FB .. "|13|soft-shadow-thick", C.text, "")
+    m.pct:SetAnchor(RIGHT, m, RIGHT, 0, 0)
+    local bar = WM:CreateControl("NWUIC_HUD_MountBar", m, CT_CONTROL)
+    bar:SetHeight(MOUNT_BAR_H)
+    bar:SetAnchor(LEFT, m.icon, RIGHT, 4, 0)
+    bar:SetAnchor(RIGHT, m, RIGHT, -MOUNT_PCT_W, 0)
+    m.bar = bar
+    m.edge = NWUI.Tex(bar, C.headerLine, 1)
+    m.edge:SetAnchorFill(bar)
+    m.track = NWUI.Tex(bar, { 0.04, 0.04, 0.05, 1 }, 2)
+    m.track:SetAnchor(TOPLEFT, bar, TOPLEFT, 1, 1)
+    m.track:SetAnchor(BOTTOMRIGHT, bar, BOTTOMRIGHT, -1, -1)
+    m.fill = NWUI.Tex(bar, HUD.MountColor(), 3)
+    m.fill:SetAnchor(TOPLEFT, bar, TOPLEFT, 1, 1)
+    m.fill:SetHeight(MOUNT_BAR_H - 2)
+    m:SetHidden(true)
+    return m
+end
+
+function HUD.UpdateMount()
+    local m = HUD.mount
+    if not m then return end
+    local on = MountOn()
+    m:SetHidden(not on)
+    if not on then return end
+    local cur, max = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA)
+    local pct = (max and max > 0) and zo_clamp((cur or 0) / max, 0, 1) or 0
+    NWUI.SetColor(m.fill, HUD.MountColor())
+    local w = math.floor((m.bar:GetWidth() - 2) * pct + 0.5)
+    m.fill:SetWidth(math.max(0, w))
+    m.fill:SetHidden(w <= 0)
+    m.pct:SetText(string.format("%d%%", math.floor(pct * 100 + 0.5)))
+end
+
 function HUD.LayoutConsumables()
     local s = NWUI.sv.hud
     local h = HUD.consumables
@@ -1575,6 +2075,16 @@ function HUD.LayoutConsumables()
         end
     end
 
+    -- montura: centrada encima de la fila, del ancho de los objetos rápidos
+    local m = HUD.mount
+    local mountUp = 0
+    if m then
+        m:ClearAnchors()
+        m:SetWidth(math.max(rowW, 150))
+        m:SetAnchor(BOTTOM, row, TOP, 0, -5)
+        if MountOn() then mountUp = MOUNT_H + 4 end
+    end
+
     local q = QuickslotCtrl()
     local useNative = q and s.moveActionBar
     local comp = CompanionCtrl()
@@ -1596,7 +2106,7 @@ function HUD.LayoutConsumables()
             -- definitiva del compañero: centrada encima de la fila
             comp:SetScale(cur / Base(true))
             comp:ClearAnchors()
-            comp:SetAnchor(BOTTOM, row, TOP, 0, -6)
+            comp:SetAnchor(BOTTOM, row, TOP, 0, -6 - mountUp)
             Flatten(comp)
         end
     elseif q and HUD.qHidden then
@@ -1615,6 +2125,7 @@ function HUD.LayoutConsumables()
     HUD.qsKey.label:SetText(QuickslotKeyText(useNative and q or nil))
     HUD.qsKey:SetWidth(math.max(20, HUD.qsKey.label:GetTextWidth() + 10))
     HUD.UpdateConsumables()
+    HUD.UpdateMount()
 end
 
 -- =====================================================================
@@ -1681,6 +2192,7 @@ function HUD.LayoutAll()
     end
     RefreshPowers()
     HUD.UpdateDeadIcons()
+    HUD.StyleTimers()
 end
 
 function HUD.SetUnlocked(state)
@@ -1692,8 +2204,7 @@ function HUD.SetUnlocked(state)
 end
 
 local function HideDefaultBars()
-    HUD_SCENE:RemoveFragment(PLAYER_ATTRIBUTE_BARS_FRAGMENT)
-    HUD_UI_SCENE:RemoveFragment(PLAYER_ATTRIBUTE_BARS_FRAGMENT)
+    for _, scene in ipairs(NWUI.HudScenes()) do scene:RemoveFragment(PLAYER_ATTRIBUTE_BARS_FRAGMENT) end
     ZO_PlayerAttribute:SetHidden(true)
 end
 
@@ -1772,6 +2283,7 @@ function HUD.Init()
     key.label = NWUI.Label(key, F.key, C.text, "Q")
     key.label:SetAnchor(CENTER, key, CENTER, 0, 0)
     HUD.qsKey = key
+    HUD.mount = CreateMount(cons)
     local curBox = WM:CreateControl("NWUIC_HUD_QSCurrent", cons, CT_CONTROL)
     NWUI.FlatBox(curBox, C.slotEmpty, ICON_BORDER, 2)
     curBox.icon = NWUI.Tex(curBox, nil, 3)
@@ -1845,14 +2357,18 @@ function HUD.Init()
     -- barra del juego no tape el icono del arma al volver de un menú
     if DL_CONTROLS and tlw.SetDrawLayer then tlw:SetDrawLayer(DL_CONTROLS) end
     HUD.fragment = NWUI.SafeFragment(tlw, 200)
+    -- al volver de un menú (o del mapa, la muerte...) las barras se ponen al
+    -- día con el valor real del juego, sin animación
+    HUD.fragment:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_FRAGMENT_SHOWING then lastT = nil; HUD.SyncPowers(true) end
+    end)
     HUD.fragment:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_FRAGMENT_SHOWN or newState == SCENE_FRAGMENT_SHOWING then
             HUD.LayoutBackBar()
             zo_callLater(function() HUD.LayoutBackBar() end, 250)
         end
     end)
-    HUD_SCENE:AddFragment(HUD.fragment)
-    HUD_UI_SCENE:AddFragment(HUD.fragment)
+    NWUI.AddToHud(HUD.fragment)
 
     if s.hideDefaultBars then HideDefaultBars() end
 
@@ -1888,6 +2404,19 @@ function HUD.Init()
     NWUI.On("NWUIC_HUD_Pad", "EVENT_GAMEPAD_PREFERRED_MODE_CHANGED", Relayout)
     -- iconos de la barra mientras estás muerto (ver HUD.UpdateDeadIcons)
     NWUI.On("NWUIC_HUD_Dead", "EVENT_PLAYER_DEAD", HUD.UpdateDeadIcons)
+    -- morir / revivir / cargar: las barras se ponen al día con el juego
+    for _, ev in ipairs({ "EVENT_PLAYER_DEAD", "EVENT_PLAYER_ALIVE", "EVENT_PLAYER_REINCARNATED", "EVENT_PLAYER_ACTIVATED" }) do
+        NWUI.On("NWUIC_HUD_Sync_" .. ev, ev, function()
+            HUD.SyncPowers(true)
+            -- y otra vez un momento después (el juego termina de mandar valores)
+            zo_callLater(function() HUD.SyncPowers(false) end, 600)
+        end)
+    end
+    -- red de seguridad: cada segundo se compara con el juego (3 lecturas)
+    EVENT_MANAGER:RegisterForUpdate("NWUIC_HUD_SyncPowers", 1000, function()
+        HUD.SyncPowers(false)
+        HUD.TimerWatchdog()
+    end)
     NWUI.On("NWUIC_HUD_Alive", "EVENT_PLAYER_ALIVE", HUD.UpdateDeadIcons)
     NWUI.On("NWUIC_HUD_AllBars", "EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED", function()
         Relayout()
@@ -1926,7 +2455,62 @@ function HUD.Init()
             end)
         end
         if ActionButton.ApplyStyle then SecurePostHook(ActionButton, "ApplyStyle", Relayout) end
+        -- tiempos de habilidades: se sigue al propio temporizador del juego
+        local function Tick(self) HUD.TimerState(self) end
+        if ActionButton.UpdateTimer then SecurePostHook(ActionButton, "UpdateTimer", Tick) end
+        if ActionButton.SetTimer then
+            SecurePostHook(ActionButton, "SetTimer", function(self)
+                -- el número siempre abajo, aunque el botón sea nuevo
+                if EnsureTimerButton(self) then AnchorTimerText(self) end
+                Tick(self)
+            end)
+        end
+        if ActionButton.UpdateActivationHighlight then
+            SecurePostHook(ActionButton, "UpdateActivationHighlight", function(self) HUD.ProcState(self) end)
+        end
+        if ActionButton.SetStackCount then
+            SecurePostHook(ActionButton, "SetStackCount", function(self, count) HUD.StackState(self, count) end)
+        end
+        if ActionButton.RefreshTimerTextAnchor then
+            SecurePostHook(ActionButton, "RefreshTimerTextAnchor", function(self) AnchorTimerText(self) end)
+        end
     end
+    if ZO_ActionBarTimer and SecurePostHook then
+        SecurePostHook(ZO_ActionBarTimer, "SetFillBar", function(self) HUD.BackTimer(self) end)
+    end
+    -- tiempos de la barra inactiva: el mismo aviso que usa el juego
+    NWUI.On("NWUIC_HUD_BackEff", "EVENT_ACTION_SLOT_EFFECT_UPDATE", function(_, hotbar, slot)
+        if hotbar == InactiveCategory() and slot >= 3 and slot <= 8 then HUD.ReadBackTimer(slot) end
+    end)
+    NWUI.On("NWUIC_HUD_BackClr", "EVENT_ACTION_SLOT_EFFECTS_CLEARED", function() HUD.ReadBackTimer() end)
+    -- al cambiar de barra, la inactiva es otra: se leen sus 6 ranuras
+    NWUI.On("NWUIC_HUD_BackSwap", "EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED", function() HUD.ReadBackTimer() end)
+    -- acumulaciones que llegan como efecto del jugador (solo los del jugador:
+    -- el juego filtra el resto)
+    -- como mucho cada 100 ms, aunque los efectos cambien sin parar en combate
+    local stacksPending = false
+    local function QueueStacks()
+        if stacksPending then return end
+        stacksPending = true
+        zo_callLater(function()
+            stacksPending = false
+            HUD.RefreshBuffStacks()
+        end, 100)
+    end
+    NWUI.On("NWUIC_HUD_BuffStacks", "EVENT_EFFECT_CHANGED", QueueStacks, REGISTER_FILTER_UNIT_TAG, "player")
+    NWUI.On("NWUIC_HUD_BuffStacksTarget", "EVENT_EFFECT_CHANGED", QueueStacks, REGISTER_FILTER_UNIT_TAG, "reticleover")
+    NWUI.On("NWUIC_HUD_BuffStacksTargetNew", "EVENT_RETICLE_TARGET_CHANGED", QueueStacks)
+    NWUI.On("NWUIC_HUD_BuffStacksBar", "EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED", QueueStacks)
+    NWUI.On("NWUIC_HUD_BuffStacksSlot", "EVENT_ACTION_SLOT_UPDATED", QueueStacks)
+    -- montura: al subir o bajar se recoloca; su estamina, solo la del jugador
+    NWUI.On("NWUIC_HUD_Mounted", "EVENT_MOUNTED_STATE_CHANGED", function() HUD.LayoutConsumables() end)
+    NWUI.On("NWUIC_HUD_MountPower", "EVENT_POWER_UPDATE", function() HUD.UpdateMount() end,
+        REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA, REGISTER_FILTER_UNIT_TAG, "player")
+    NWUI.On("NWUIC_HUD_BackPair", "EVENT_ACTIVE_WEAPON_PAIR_CHANGED", function() HUD.ReadBackTimer() end)
+    -- al cambiar los ajustes del juego (temporizadores sí/no)
+    NWUI.On("NWUIC_HUD_TimerSet", "EVENT_INTERFACE_SETTING_CHANGED", function()
+        zo_callLater(function() HUD.StyleTimers(); HUD.ReadBackTimer() end, 0)
+    end)
 
     -- Con la opción del juego "Barra de acción: Automático" el juego oculta
     -- las habilidades fuera de combate (esoui/ingame/contextual/contextual.lua).

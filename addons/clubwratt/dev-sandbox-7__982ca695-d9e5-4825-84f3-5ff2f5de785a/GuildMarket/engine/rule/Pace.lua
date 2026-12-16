@@ -158,7 +158,7 @@ local function AddGoings(In, Out)
       watched = watched > LEAST_H * weight and watched or LEAST_H * weight
       rate3[g], sold3[g] = rate3[g] + chance * 24 * weight / watched, sold3[g] + chance
     end
-    if age <= FLAT_H and In.traderOwn[trader] ~= 1 then
+    if age <= FLAT_H and In.goingOwn[i] ~= 1 then
       local watched = In.traderWatch28[trader] or 0
       watched = watched > window and watched or window
       watched = watched > LEAST_H and watched or LEAST_H

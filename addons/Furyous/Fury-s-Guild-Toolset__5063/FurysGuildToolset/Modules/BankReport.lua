@@ -936,7 +936,7 @@ end
 function BR:Open(displayName, guildId)
     displayName = zo_strtrim(displayName or "")
     if displayName == "" then
-        U.Print("Bank report: type an @name, for example /gt report @Someone")
+        U.Print("Bank report: type an @name, for example /fgt report @Someone")
         return
     end
     if displayName:sub(1, 1) ~= "@" then displayName = "@" .. displayName end

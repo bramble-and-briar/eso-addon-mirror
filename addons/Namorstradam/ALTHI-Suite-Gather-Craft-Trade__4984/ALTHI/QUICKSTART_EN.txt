@@ -1,0 +1,12 @@
+ALTHI Suite – Gather, Craft & Trade 2.3.0 – Quick start
+
+1. Install LibCustomMenu >=730 separately. Replace ALTHI folder; keep SavedVariables. Restart/reload. Do not keep private/public copies together.
+2. /althi settings opens settings/keybinding access; use the normal ESO cursor key.
+3. Catalogue: install LibCharacterKnowledge; open furniture icon or /althi recipes. Update records by logging into characters. Resize/minimize window, drag column dividers and use mouse wheel.
+4. Food/drink effect checkboxes combine with AND. Reset clears them. Strongest effect prioritizes selected maximum attributes, then recovery at ties.
+5. Need=required/owned. Total costs=missing materials only. Balance=estimated crafting-output sale value minus purchases and optional7% fees; owned ingredients are consumed too. Compare goods values to assess their value.
+6. LibFurnitureCatalogue adds available plan origins/costs. LibMapPins-1.0 + LibTreasure add known matching backpack-survey pins. Bank/envelopes excluded.
+7. Inventory ALTHI/NPC selectors choose price sort basis; native Value switches direction. Price-to-chat creates a draft, not an automatic message. Filleting starts explicitly by button/keybinding.
+8. Gather/fish/survey/refine and use diary/Gold as before. Preserve data; for a manual backup close ESO and COPY SavedVariables, never move/delete them.
+
+See README.md, KNOWN_ISSUES.md, AUTHORS.md and LICENSE.txt. Optional support: https://ko-fi.com/namorstradam .

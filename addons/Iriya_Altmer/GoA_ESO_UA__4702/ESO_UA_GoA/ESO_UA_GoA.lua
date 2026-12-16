@@ -1,7 +1,7 @@
 ESO_UA_GoA = {}
 local ESO_UA_GoA = ESO_UA_GoA
 ESO_UA_GoA.name  = "ESO_UA_GoA"
-ESO_UA_GoA.version = "1.08"
+ESO_UA_GoA.version = "1.09"
 ESO_UA_GoA.langString = nil
 ESO_UA_GoA.positionning = false
 ESO_UA_GoA.Flags = { "en", "ua" }
@@ -208,7 +208,7 @@ function ESO_UA_GoA.CloseWelcome()
 	SCENE_MANAGER:SetInUIMode(false)
 end
 
-ESO_UA_GoA.hintText = "Гру зараз запущено англійською.\n\nЩоб увімкнути український переклад, натисніть «Увімкнути українську» - гра перезавантажить інтерфейс.\n\nПізніше мову можна змінити прапорцями в правому нижньому куті екрана (відкрийте меню кнопкою ESC).\n\nGuards of Amber\nЗа український Тамріель!"
+ESO_UA_GoA.hintText = "Гру зараз запущено англійською.\n\nЩоб увімкнути український переклад, натисніть «Увімкнути українську» - гра перезавантажить інтерфейс.\n\nПізніше мову можна змінити: на ПК - прапорцями в правому нижньому куті екрана (меню ESC), на консолі - у головному меню (кнопка Menu) натисканням правого стіка (R3) або командою /lang.\n\nGuards of Amber\nЗа український Тамріель!"
 
 function ESO_UA_GoA.ShowEnglishHint()
 	if not ESO_UA_GoA.hintRegistered then
@@ -231,6 +231,7 @@ function ESO_UA_GoA.ShowEnglishHint()
 end
 
 function ESO_UA_GoA.OnPlayerActivated()
+	ESO_UA_GoA.RegisterMenuKeybind()
 	EVENT_MANAGER:UnregisterForEvent(ESO_UA_GoA.name .. "_Welcome", EVENT_PLAYER_ACTIVATED)
 	if GetCVar("language.2") ~= "ua" then
 		if not ESO_UA_GoA.settings.enHintHidden then
@@ -275,6 +276,51 @@ function ESO_UA_GoA:registerEvents(state)
 end
 
 SLASH_COMMANDS["/goa"] = ESO_UA_GoA.ShowWelcome
+
+-- Перемикач мови для консолей/геймпадів: діалог з вибором мови
+function ESO_UA_GoA.SwitchLanguage(lang)
+	ESO_UA_GoA.ChangeLanguage(lang)
+	zo_callLater(function() ReloadUI("ingame") end, 500)
+end
+
+function ESO_UA_GoA.ShowLanguageDialog()
+	if not ESO_UA_GoA.langDialogRegistered then
+		ZO_Dialogs_RegisterCustomDialog("ESO_UA_GOA_LANG", {
+			gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
+			canQueue = true,
+			title = { text = "GoA_ESO_UA" },
+			mainText = { text = "Мова гри / Game language\n\nПісля вибору інтерфейс перезавантажиться.\nAfter choosing, the interface will reload." },
+			buttons = {
+				{ text = "Українська", keybind = "DIALOG_PRIMARY", callback = function() ESO_UA_GoA.SwitchLanguage("ua") end },
+				{ text = "English", keybind = "DIALOG_SECONDARY", callback = function() ESO_UA_GoA.SwitchLanguage("en") end },
+				{ text = "Закрити / Close", keybind = "DIALOG_NEGATIVE" },
+			},
+		})
+		ESO_UA_GoA.langDialogRegistered = true
+	end
+	ZO_Dialogs_ShowPlatformDialog("ESO_UA_GOA_LANG")
+end
+
+-- Кнопка R3 у головному меню геймпада відкриває вибір мови
+ESO_UA_GoA.menuKeybind = {
+	alignment = KEYBIND_STRIP_ALIGN_CENTER,
+	{ name = "Мова / Language", keybind = "UI_SHORTCUT_RIGHT_STICK", callback = function() ESO_UA_GoA.ShowLanguageDialog() end },
+}
+function ESO_UA_GoA.RegisterMenuKeybind()
+	local scene = SCENE_MANAGER:GetScene("mainMenuGamepad")
+	if scene then
+		scene:RegisterCallback("StateChange", function(oldState, newState)
+			if newState == SCENE_SHOWING then
+				KEYBIND_STRIP:AddKeybindButtonGroup(ESO_UA_GoA.menuKeybind)
+			elseif newState == SCENE_HIDDEN then
+				KEYBIND_STRIP:RemoveKeybindButtonGroup(ESO_UA_GoA.menuKeybind)
+			end
+		end)
+	end
+end
+
+SLASH_COMMANDS["/lang"] = ESO_UA_GoA.ShowLanguageDialog
+
 
 EVENT_MANAGER:RegisterForEvent(ESO_UA_GoA.name, EVENT_ADD_ON_LOADED , function(_event, _name) if _name == ESO_UA_GoA.name then ESO_UA_GoA:OnInit(_event, _name) end end)
 

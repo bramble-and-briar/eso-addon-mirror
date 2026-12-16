@@ -1,36 +1,10 @@
-local mr = MapRadar
-local zoneData = MapRadarZoneData
-local getCurrentMapId = GetCurrentMapId
-
 local speedometer = nil
-local worldMap = ZO_WorldMap
-local getMapPlayerPosition = GetMapPlayerPosition
-local getUnitWorldPosition = GetUnitWorldPosition
 local getUnitRawWorldPosition = GetUnitRawWorldPosition
-local latestMapId = 0
+local getFrameTimeMilliseconds = GetFrameTimeMilliseconds
+
+-- The previous reading; ms is nil until the first one after switching on
 local data = {}
-
-local function getMeterCoefficient()
-    local zData = zoneData[getCurrentMapId()]
-    if zData ~= nil then
-        return zData
-    end
-
-    return 0
-end
-
-local function CreateLabel(anchorPoint, anchor, targetAnchorPoint, text)
-    local label, labelKey = labelPool:AcquireObject()
-    label:SetFont("$(BOLD_FONT)|16|outline")
-    label:SetColor(1, 1, 1, 1)
-    label:SetAnchor(anchorPoint, anchor, targetAnchorPoint)
-
-    if text ~= nil then
-        label:SetText(text)
-    end
-
-    return label;
-end
+local shownText = nil
 
 local function CreateSpeedometer()
 
@@ -64,21 +38,28 @@ local function EnableOrDisableSpeedometer()
     end
 
     if MapRadar.config.showSpeedometer then
+        -- Every /mr command and settings change comes here; only a new loop starts from scratch
+        if not EVENT_MANAGER:UnregisterForUpdate("MapRadar_Speedometer") then
+            data.ms = nil
+        end
         EVENT_MANAGER:RegisterForUpdate(
             "MapRadar_Speedometer", 200, function()
-                local zoneId, wx, wy, wz = getUnitRawWorldPosition("player");
+                local zoneId, wx, wy, wz = getUnitRawWorldPosition("player")
+                local ms = getFrameTimeMilliseconds()
                 local mps = 0
 
-                if (data.wx ~= nil and data.wy ~= nil and data.wz ~= nil) then
-                    local distance = zo_distance3D(data.wx, data.wy, data.wz, wx, wy, wz) / 100
-                    mps = distance * 5 -- Update triggers 5 times per second
+                -- The interval is only a minimum, so divide by the real time; a zone change (a port) isn't speed
+                if data.ms ~= nil and data.zoneId == zoneId and ms > data.ms then
+                    local metres = zo_distance3D(data.wx, data.wy, data.wz, wx, wy, wz) / 100
+                    mps = metres * 1000 / (ms - data.ms)
                 end
+                data.zoneId, data.wx, data.wy, data.wz, data.ms = zoneId, wx, wy, wz, ms
 
-                data.wx = wx
-                data.wy = wy
-                data.wz = wz
-
-                speedometer:SetText(zo_strformat("<<1>> m/s", mps))
+                local text = zo_strformat("<<1>> m/s", zo_roundToNearest(mps, 0.1))
+                if text ~= shownText then
+                    shownText = text
+                    speedometer:SetText(text)
+                end
             end)
     else
         EVENT_MANAGER:UnregisterForUpdate("MapRadar_Speedometer")

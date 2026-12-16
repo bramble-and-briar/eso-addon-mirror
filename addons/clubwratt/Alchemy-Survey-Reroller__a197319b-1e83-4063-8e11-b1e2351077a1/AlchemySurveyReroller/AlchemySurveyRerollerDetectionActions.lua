@@ -38,7 +38,6 @@ local Detection = {}
 
 local Utils = AlchemySurveyReroller.DetectionUtils
 local NodeUtils = AlchemySurveyReroller.NodeUtils
-local LogUtils = AlchemySurveyReroller.LogUtils
 
 Detection.pins = {}        -- control -> node (every live pin)
 Detection.located = {}     -- control -> node (subset with x/z)
@@ -74,7 +73,6 @@ local SCALE_M, SCALE_PER_M = 5, 0.15     -- the level's distance within 5 m + 15
 Detection.k = nil          -- draw levels per cm of camera distance; nil until a pin has been under the centre here
 Detection.kPairs = 0       -- calibrations that agreed with it
 Detection.unbelieved = 0   -- pins whose level distance was far from the scale's (since k was set)
-local kLogs = 0
 local prevFX, prevFY       -- the camera's forward at the last tick
 
 local function IsControl(c)
@@ -83,12 +81,11 @@ local function IsControl(c)
 end
 
 function Detection.OnPinAdded(control)
-    if not IsControl(control) then LogUtils.Event("pin rejected: type %s", type(control)); return end
+    if not IsControl(control) then return end
     if Detection.pins[control] then return end
     local _, ax, _, az = GetUnitRawWorldPosition("player")
     Detection.pins[control] = { control = control, samplesX = {}, samplesZ = {}, addX = (ax or 0) / 100, addZ = (az or 0) / 100, addMs = GetFrameTimeMilliseconds() }
     Detection.liveCount = Detection.liveCount + 1
-    LogUtils.Debug("pin + live=%d", Detection.liveCount)
 end
 
 function Detection.OnPinRemoved(control)
@@ -103,7 +100,6 @@ function Detection.OnPinRemoved(control)
         Detection.lingering[node] = GetFrameTimeMilliseconds() + Detection.GRACE_MS
     end
     Detection.liveCount = Detection.liveCount - 1
-    LogUtils.Debug("pin - live=%d located=%d%s", Detection.liveCount, Detection.locatedCount, node.x and string.format(" (was %.1f,%.1f)", node.x, node.z) or "")
 end
 
 local function ExpireLingering()
@@ -127,10 +123,6 @@ local function Calibrate(level, cm)
     for _, node in pairs(Detection.pins) do
         node.exact, node.bx, node.bz, node.bm, node.cx = nil, nil, nil, nil, nil
         node.samplesX[1], node.samplesX[2], node.samplesX[3] = nil, nil, nil
-    end
-    if kLogs < 20 then
-        kLogs = kLogs + 1
-        LogUtils.Event("distance: %.1f levels per cm, from a pin %.1fm off%s", k, cm / 100, old and string.format(" (was %.1f)", old) or "")
     end
 end
 
@@ -184,7 +176,6 @@ local function SamplePositions()
                 elseif not node.unbelieved then
                     node.unbelieved = true
                     Detection.unbelieved = Detection.unbelieved + 1
-                    if Detection.unbelieved <= 5 then LogUtils.Event("distance: a pin's level says %.1fm, its scale %.1fm: the scale's is used", slant, byScale) end
                 end
             end
             local dirX, dirY = forwardX + rightX * cot, forwardY + rightY * cot
@@ -213,7 +204,6 @@ local function SamplePositions()
                             end
                         end
                     end
-                    LogUtils.Debug("located node at %.1f, %.1f (%dm%s)", node.x, node.z, math.floor(distance + 0.5), exact and "" or ", by its scale")
                 end
             elseif exact and steady and cot >= -CENTRE_COT and cot <= CENTRE_COT and apart <= AMBIGUITY_M and distance >= MIN_M
                 and (not node.bm or distance <= node.bm * NEARER) then
@@ -255,7 +245,6 @@ local function NamePins()
                 end
                 if match then
                     match.name, match.rich = key, rich
-                    LogUtils.Debug("named '%s'%s", tostring(desc), rich and " (a survey node)" or "")
                 end
             end
         end
@@ -308,7 +297,6 @@ local function OnActivated()
     local r2 = GetRawNormalizedWorldPosition(zoneid2, x2 + 1000, y2, z2) - GetRawNormalizedWorldPosition(zoneid2, x2, y2, z2)
     Detection.distanceScale = (r1 and r1 ~= 0 and r2) and (r2 / r1) or 1
     Detection.k, Detection.kPairs, Detection.unbelieved = nil, 0, 0   -- measured anew in every zone
-    LogUtils.Debug("player activated: distanceScale %.3f, pins shared with [%s]", Detection.distanceScale, table.concat(Detection.chained, ", "))
     if not Detection.running then
         EVENT_MANAGER:RegisterForUpdate(AlchemySurveyReroller.name .. "_Sample", 50, SamplePositions)
         EVENT_MANAGER:RegisterForUpdate(AlchemySurveyReroller.name .. "_Name", 100, NamePins)

@@ -58,8 +58,6 @@
 ---@field needReport boolean              look for a site only while a survey report is in the bag
 ---@field dotSizeCm integer               apparent size of a dot 10 m away
 ---@field outline boolean                 black ring behind each dot
----@field log boolean                     site events into LibConsoleLogger's buffer (never chat)
----@field debug boolean                   every pin, sample and name into LibConsoleLogger's buffer
 
 ---@class AlchemySurveyRerollerSavedVars
 ---@field settings AlchemySurveyRerollerSettings

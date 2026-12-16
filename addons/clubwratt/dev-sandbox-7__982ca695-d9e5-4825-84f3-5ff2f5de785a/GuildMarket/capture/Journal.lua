@@ -3,7 +3,8 @@
 -- again later from that guild's history with him as the buyer: the two are one trade. An own sale comes from the
 -- history alone. A listing of his is written as he posts it (capture/Own's "own listing posted", booked live at
 -- that minute) and from each list of his listings facts/Own keeps ("own listings read"; "read ended", since a read
--- of a trader gives facts/Own the listings of his it shows; and once at "settled" for the lists kept before): a listing a list holds is the record of that guild, item, units and price put up within
+-- of a trader gives facts/Own the listings of his it shows; and once at "settled" for the lists kept before, as a
+-- background job, a few listings a frame: in one frame the walk took 301 ms, console.log 61867): a listing a list holds is the record of that guild, item, units and price put up within
 -- LIST_MATCH_S of its end less Listed.RUN_S (the end is kept to the hour), one record a listing. A listing he takes
 -- down at the trader (capture/Own's "own listing cancelled") has its record marked taken down at that minute (the
 -- record of that guild, item, units and price put up within LIST_MATCH_S of its end less the run, not marked yet;
@@ -226,16 +227,40 @@ local function Alike(j, item, stack, price, ends)
   return k
 end
 
+-- The j-th listing of the guild's kept list, which is open: its record written unless it stands. True where written.
+local function RememberAt(guildId, j, run)
+  local item, kind, stack, price, ends = Own.Read(j)
+  return Ensure(guildId, item, kind, stack, price, ends - run, Alike(j, item, stack, price, ends), false)
+end
+
 function Trades.Remember(guildId)
   local written, run = 0, RunS()
   for j = 1, Own.Open(guildId) do
-    local item, kind, stack, price, ends = Own.Read(j)
-    if Ensure(guildId, item, kind, stack, price, ends - run, Alike(j, item, stack, price, ends), false) then
+    if RememberAt(guildId, j, run) then
       written = written + 1
     end
     Own.Open(guildId)
   end
   return written
+end
+
+-- The lists kept before this UI load, a listing at a time: job.g the guild, job.j its listing.
+local function RememberStep(job, deadline)
+  local run = RunS()
+  while job.g <= job.count do
+    local guildId = job.guilds[job.g]
+    while job.j <= Own.Open(guildId) do
+      RememberAt(guildId, job.j, run)
+      job.j = job.j + 1
+      if Clock.Ms() >= deadline then
+        Saved.Flush()
+        return false
+      end
+    end
+    job.g, job.j = job.g + 1, 1
+  end
+  Saved.Flush()
+  return true
 end
 
 local function Posted(guildId, item, kind, stack, price)
@@ -330,7 +355,7 @@ local function NameStep(_, deadline)
       return false
     end
     Saved.Flush()
-    Log.Add("capture", "journal: %s record(s) of %s item(s) read; %s of the items had no name: %s named by the game, "
+    Log.Add("capture C05", "journal: %s record(s) of %s item(s) read; %s of the items had no name: %s named by the game, "
       .. "%s left nameless; %s seen twice and folded", walk.trades, walk.items, walk.nameless, walk.named,
       walk.nameless - walk.named, walk.folded)
     walk = nil
@@ -363,7 +388,7 @@ local function NameStep(_, deadline)
   return false
 end
 
-Signal.On(Loop.SETTLED, function()
+Loop.Needed("the journal", function()
   local newest = Saved.World() and Journal.Newest()
   if newest and not walk then
     walk = { first = newest, day = newest, last = newest - Journal.DAYS - 1, i = 1, trades = 0, items = 0,
@@ -371,13 +396,9 @@ Signal.On(Loop.SETTLED, function()
     Work.Add({ name = "journal: nameless items", rank = Work.BACKGROUND, step = NameStep })
   end
   if Saved.World() and rawget(GM, "Listed") then
-    local guilds, wrote = {}, 0
-    for g = 1, Own.Guilds(guilds) do
-      wrote = wrote + Trades.Remember(guilds[g])
-    end
-    if wrote > 0 then
-      Saved.Flush()
-    end
+    local guilds = {}
+    Work.Add({ name = "journal: the lists kept before", rank = Work.BACKGROUND, step = RememberStep, guilds = guilds,
+      count = Own.Guilds(guilds), g = 1, j = 1 })
   end
 end)
 

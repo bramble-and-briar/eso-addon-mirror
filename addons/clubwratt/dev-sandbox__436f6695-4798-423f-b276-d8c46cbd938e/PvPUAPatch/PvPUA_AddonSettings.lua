@@ -7,7 +7,7 @@ local PvPUA = PvPUAPatch
 -- Add-Ons), in place of upstream's own window with its entry in the main menu (James, 2026-12-03:
 -- "the PVP UA one has its own entry in the whole menu ... put it into LibHarvin's add-on settings").
 --
--- The menus stay as upstream writes them (PvPUA:AppearanceMenu() and the rest: trees of
+-- The menus stay as upstream writes them (PvPUA:ListMenu() and the rest: trees of
 -- { type, name, tooltip, getFunc, setFunc, ... }), so a merge from upstream brings its settings along.
 -- This file turns that tree into the library's rows:
 --     submenu               a section, which the library opens as a page of its own on a console; the

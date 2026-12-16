@@ -72,7 +72,6 @@ local ST = Matching.STATE
 local LOT = Matching.LOT
 local NONE = -2 ^ 52
 local KINDS = 8100
-local CHECK = 32
 local min, sort, lower = math.min, table.sort, string.lower
 local Round = Text.Round
 local MONEY = { [ST.BOUGHT] = Colours.HELD, [ST.RELISTED] = Colours.LISTED, [ST.FLIPPED] = Colours.MADE,
@@ -280,7 +279,7 @@ local function ReadJournal(job, deadline)
       Matching.Add(M, kind, guildId, into, into == item and itemKind or 0, units, price, time, fair, live, taken)
       job.read[kind] = job.read[kind] + 1
       i = i + 1
-      if i % CHECK == 0 and Clock.Ms() >= deadline then
+      if Clock.Ms() >= deadline then
         job.i = i
         return false
       end
@@ -372,7 +371,7 @@ local function Filter(job, deadline)
       end
     end
     slot = slot + 1
-    if slot % CHECK == 0 and Clock.Ms() >= deadline then
+    if Clock.Ms() >= deadline then
       job.at = slot
       return false
     end
@@ -420,7 +419,7 @@ local function SortStep(job, deadline)
           b[k], j = a[j], j + 1
         end
         k = k + 1
-        if k % 64 == 0 and Clock.Ms() >= deadline then
+        if Clock.Ms() >= deadline then
           job.mi, job.mj, job.mk = i, j, k
           return false
         end
@@ -439,7 +438,7 @@ local function Hand(job, deadline)
   while at <= job.m do
     rows:Add(job.order[at])
     at = at + 1
-    if at % CHECK == 0 and Clock.Ms() >= deadline then
+    if Clock.Ms() >= deadline then
       job.at = at
       return false
     end
@@ -448,7 +447,7 @@ local function Hand(job, deadline)
   rows:Final()
   job.progress = 1
   local split, lots, summed, purchases = Matching.Lots(job.M)
-  Log.Add("reading", "trades: %s: read %s purchase(s), %s sale(s), %s listing(s) (%s on his lists now); %s row(s) in "
+  Log.Add("reading R01", "trades: %s: read %s purchase(s), %s sale(s), %s listing(s) (%s on his lists now); %s row(s) in "
     .. "%s ms; %s purchase(s) split into %s lot(s); lots' units sum to their purchase's in %s of %s", job.M.show,
     job.read[BOUGHT], job.read[SOLD], job.read[LISTED], job.standing, job.m, Text.Whole(Clock.Ms() - job.began),
     split, lots, summed, purchases)

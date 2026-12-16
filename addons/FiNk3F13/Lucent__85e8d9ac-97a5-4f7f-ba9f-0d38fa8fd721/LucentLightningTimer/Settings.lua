@@ -27,7 +27,7 @@ function S.New(callbacks)
     self.panel:AddSettings({
         {
             type = lib.ST_LABEL,
-            label = "FiNk3--F13-- | Xoryn: Tragezeit. Zwillingsbosse: Lusterbeam-Restzeit.",
+            label = "FiNk3--F13-- | Xoryn: Blitz-Restzeit. Zwillingsbosse: Lusterbeam-Restzeit.",
         },
         {
             type = lib.ST_CHECKBOX,

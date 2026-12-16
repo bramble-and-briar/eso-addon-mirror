@@ -40,7 +40,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [MANA Bank](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Bank__5117) | Beardborn | PC / Mac | 1.0.3 |
 | [MANA Deals](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Deals__5158) | Beardborn | PC / Mac | 1.1.1 |
 | [MANA Junk](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Junk__5121) | Beardborn | PC / Mac | 1.1.1 |
-| [MANA Recycling](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Recycling__5122) | Beardborn | PC / Mac | 1.0.3 |
+| [MANA Recycling](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beardborn/MANA-Recycling__5122) | Beardborn | PC / Mac | 1.0.4 |
 | [Mansu's HouseBookmarks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KarimAG/Mansu-s-HouseBookmarks__4909) | KarimAG | PC / Mac | 1.0.0 |
 | [Mansu's InstanceReset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KarimAG/Mansu-s-InstanceReset__4900) | KarimAG | PC / Mac | 1.0.1 |
 | [Many Markers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dicen9/Many-Markers__59768602-717c-425b-a4ce-7ffc14887bc0) | dicen9 | Console | — |
@@ -52,7 +52,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Map Pins Texture Fix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gamer_sa22/Map-Pins-Texture-Fix__d081d271-bda5-4b78-a18c-251878246156) | Gamer_sa22 | Console | — |
 | [Map Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CaptainBlagbird/Map-Tools__1193) | CaptainBlagbird | PC / Mac | 1.1.13 |
 | [MapFix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fyrakin/MapFix__1049) | Fyrakin | PC / Mac | 1.04 |
-| [MapRadar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/awamani/MapRadar__3866) | awamani | PC / Mac | 1.3.6 |
+| [MapRadar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/awamani/MapRadar__3866) | awamani | PC / Mac | 2.0.0 |
 | [MapRightClickHouse](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/MapRightClickHouse__1800) | manavortex | PC / Mac | 1.1 |
 | [MapTables](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drakanwulf/MapTables__2338) | Drakanwulf | PC / Mac | 1.2.0 |
 | [Mara: M0R's Assorted Radial Actions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/M0R/Mara-M0R-s-Assorted-Radial-Actions__76d8e5e1-619c-48d4-b331-b3895b578dc6) | M0R | Console | — |
@@ -73,7 +73,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Master Merchant 3.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/Master-Merchant-3.0__2753) | Sharlikran | PC / Mac | 3.8.34 |
 | [Master Merchant RU Patch (for v1.9.2)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ForgottenLight/Master-Merchant-RU-Patch-for-v1.9.2__1450) | ForgottenLight | PC / Mac | 1.9.2.1 |
 | [Master Writ Inventory Marker (WritWorthy Extension)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Master-Writ-Inventory-Marker-WritWorthy-Extension__2887) | code65536 | PC / Mac | 4.0.4 |
-| [Master Writs Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KanashiReinkyatto/Master-Writs-Companion__5114) | KanashiReinkyatto | PC / Mac | 0.5.1b |
+| [Master Writs Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KanashiReinkyatto/Master-Writs-Companion__5114) | KanashiReinkyatto | PC / Mac | 0.5.2b |
 | [MasterThief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Adalan/MasterThief__1014) | Adalan | PC / Mac | 1.9 |
 | [MasterThief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/MasterThief__f3c99a31-b8b1-46d8-9717-1c3877f00995) | thewizadt | Console | — |
 | [MasterThief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/MasterThief__f7a31693-2690-4ce0-973f-0af5e5ce92f8) | thewizadt | Console | — |
@@ -126,7 +126,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Mini Clock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/hatsune681/Mini-Clock__1197) | hatsune681 | PC / Mac | 7.101035 |
 | [Mini Map Coordinate Block(PTS)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/snichols7778/Mini-Map-Coordinate-Block-PTS__5045) | snichols7778 | PC / Mac | 1.03 |
 | [MiniBars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LumpyLemon/MiniBars__3121) | LumpyLemon | PC / Mac | 0.3 |
-| [MiniMap by Fyrakin \[Masteroshi430's branch\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/MiniMap-by-Fyrakin-Masteroshi430-s-branch__3384) | Masteroshi430 | PC / Mac | 2026.12.04 |
+| [MiniMap by Fyrakin \[Masteroshi430's branch\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/MiniMap-by-Fyrakin-Masteroshi430-s-branch__3384) | Masteroshi430 | PC / Mac | 2026.12.11 |
 | [MiniMap Map API refences](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fyrakin/MiniMap-Map-API-refences__1131) | Fyrakin | PC / Mac | 1.0 |
 | [MiniMap_jpFix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/2ch/MiniMap_jpFix__1397) | 2ch | PC / Mac | 3.00.1 |
 | [MiniStats – Post-Combat Summary](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PossEU/MiniStats-Post-Combat-Summary__4222) | PossEU | PC / Mac | 0.1.0 |
@@ -138,6 +138,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [MirrorLand GuildHalls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/t.vicson/MirrorLand-GuildHalls__3016) | t.vicson | PC / Mac | 2.0.0 |
 | [Missing Food/Drink Buff CSA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dack.Janiels/Missing-Food-Drink-Buff-CSA__a8df6914-51e2-4059-8c77-a773a30bee81) | Dack.Janiels | Console | — |
 | [Missing Map Textures Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CaptainBlagbird/Missing-Map-Textures-Patch__1203) | CaptainBlagbird | PC / Mac | 1.2.13 |
+| [MissingBuffs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/MissingBuffs__70c1fc76-3d3a-4d68-a275-f59dc8a11a05) | Hopthings | Console | — |
+| [MissingIngredients](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/MissingIngredients__da832e2d-19c2-49d4-9a20-522a3c3cf7e1) | Hopthings | Console | — |
 | [MitigationFilter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lebiez/MitigationFilter__4767) | lebiez | PC / Mac | 1.00 |
 | [MMO Mouse Bar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DarkPhalanx/MMO-Mouse-Bar__2705) | DarkPhalanx | PC / Mac | 1.04 |
 | [moi necrotic orb synergy blocker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/moi-rah/moi-necrotic-orb-synergy-blocker__3183) | moi-rah | PC / Mac | 0.1.1 |

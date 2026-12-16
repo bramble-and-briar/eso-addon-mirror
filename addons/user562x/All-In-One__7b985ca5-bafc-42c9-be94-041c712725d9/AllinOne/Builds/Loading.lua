@@ -8,7 +8,7 @@ local Shared = Builds.share
 local function TargetMap(build)
     local targets = {}
     local missing = 0
-    for _, entry in ipairs(build.skills or {}) do
+    for _, entry in ipairs(Shared.Skills(build)) do
         local skillData = Shared.FindSkill(entry)
         if skillData and not Shared.IsCrafted(skillData) then
             targets[skillData] = entry
@@ -273,33 +273,33 @@ local function Finish()
     if report.skillError then Shared.Say(report.skillError) end
     local skillsLost = (report.skillsFailed or 0) + (report.skillsMissing or 0) + (report.barsFailed or 0)
     if skillsLost > 0 then
-        Shared.Say("Couldn't load " .. Shared.Plural(skillsLost, "skill") .. " from this build.")
+        Shared.Say(Shared.Plural(skillsLost, "skill") .. " didn't load. Load the build again.")
     end
     if report.attributeError then Shared.Say(report.attributeError) end
     if report.championNoGold then
         Shared.Say("You need " .. ZO_CommaDelimitNumber(report.championNoGold)
             .. " gold for a champion point respec, so your champion points weren't changed.")
     elseif report.championError then
-        Shared.Say("Couldn't load your champion points: " .. report.championError)
+        Shared.Say("Champion points didn't load: " .. report.championError)
     end
     for _, link in ipairs(report.gearMissing or {}) do
-        Shared.Say("Couldn't find " .. Shared.BracketLink(link) .. " in your inventory.")
+        Shared.Say("Can't find " .. Shared.BracketLink(link) .. " in your bag.")
     end
     if report.bagFull then
-        Shared.Say("Your inventory is full, so some gear couldn't be taken off.")
+        Shared.Say("Your bag is full, so some gear couldn't come off.")
     end
     if report.gearFailed and report.gearFailed > 0 then
-        Shared.Say("Couldn't equip " .. Shared.Plural(report.gearFailed, "item") .. ". Try loading the build again.")
+        Shared.Say(Shared.Plural(report.gearFailed, "item") .. " didn't equip. Load the build again.")
     end
     for _, item in ipairs(report.quickMissing or {}) do
-        Shared.Say("Couldn't find " .. Shared.BracketLink(item) .. " for your quickslots.")
+        Shared.Say("Can't find " .. Shared.BracketLink(item) .. " for your quickslot wheel.")
     end
     if report.quickFailed and report.quickFailed > 0 then
-        Shared.Say("Couldn't set " .. Shared.Plural(report.quickFailed, "quickslot") .. ".")
+        Shared.Say(Shared.Plural(report.quickFailed, "quickslot") .. " didn't set.")
     end
     if build.clean then
         if #Shared.ReadMundus() > 0 then
-            Shared.Say("Your mundus stone can't be removed, so you'll need to change it yourself.")
+            Shared.Say("Add-ons can't change your mundus stone, so change it yourself.")
         end
     else
         local stones = build.mundus or {}
@@ -308,7 +308,7 @@ local function Finish()
         for _, stone in ipairs(stones) do
             if not have[stone] then
                 local name = Shared.MundusName(stone)
-                Shared.Say("This build uses " .. name .. ". Visit " .. name .. " mundus stone to get it.")
+                Shared.Say("This build uses " .. name .. ". Go to " .. name .. " mundus stone to get it.")
             end
         end
         local warned = {}
@@ -322,7 +322,7 @@ local function Finish()
                     if not warned[craftedId] and ((saved[1] or 0) ~= a or (saved[2] or 0) ~= b or (saved[3] or 0) ~= c) then
                         warned[craftedId] = true
                         local name = ZO_CachedStrFormat("<<C:1>>", GetCraftedAbilityDisplayName(craftedId))
-                        Shared.Say("Your " .. name .. " uses different scripts than this build. Visit a scribing altar to change them.")
+                        Shared.Say(name .. " has different scripts than this build. Change them at a scribing altar.")
                     end
                 end
             end
@@ -1118,7 +1118,7 @@ local function LoadingLine(build)
     local attributeRespec = NeedsAttributeRespec(build)
     if not skillRespec and not attributeRespec then return end
     local wait = (skillRespec and attributeRespec) and "up to 30 seconds" or "a few seconds"
-    Shared.Say("Loading |c" .. Shared.NAME_COLOR .. build.name .. "|r. This can take " .. wait .. ".")
+    Shared.Say("Loading |c" .. Shared.NAME_COLOR .. build.name .. "|r. Takes " .. wait .. ".")
 end
 
 local function Begin(build)
@@ -1137,7 +1137,7 @@ end
 function Builds:Load(build)
     if not Shared.IsOn() or type(build) ~= "table" then return end
     if Shared.loading then
-        Shared.Say("Already loading a build.")
+        Shared.Say("Already loading a build. Wait for it to finish.")
         return
     end
     local reason = BlockReason(build)
@@ -1157,7 +1157,7 @@ function Builds:SaveNew(name)
     name = Shared.Trim(name)
     if name == "" then name = "Build " .. (#Shared.List() + 1) end
     if name:lower() == Shared.CLEAN_NAME:lower() or Shared.FindByName(name) then
-        Shared.Say("You already have a build named |c" .. Shared.NAME_COLOR .. name .. "|r.")
+        Shared.Say("You already have a build called |c" .. Shared.NAME_COLOR .. name .. "|r. Pick another name.")
         return
     end
     local builds = Shared.List()
@@ -1186,7 +1186,7 @@ function Builds:Rename(build, name)
     if name == "" or name == build.name then return end
     local other = Shared.FindByName(name)
     if name:lower() == Shared.CLEAN_NAME:lower() or (other and other ~= build) then
-        Shared.Say("You already have a build named |c" .. Shared.NAME_COLOR .. name .. "|r.")
+        Shared.Say("You already have a build called |c" .. Shared.NAME_COLOR .. name .. "|r. Pick another name.")
         return
     end
     build.name = name
@@ -1208,17 +1208,17 @@ end
 --------------------------------------------------
 function Shared.RespecGold()
     local cost = GetChampionRespecCost and GetChampionRespecCost() or 0
-    return ZO_CommaDelimitNumber(cost) .. " gold"
+    return ZO_CommaDelimitNumber(cost) .. " " .. ME:GameIcon("gold") .. "gold"
 end
 
 function Shared.BuildDetails(build)
     if build.clean then
-        return "Resets you like a brand-new character:\n" .. ME:Bullets({
+        return "Resets you like a brand-new character, a full respec:\n" .. ME:Bullets({
                 "Refunds all your skill, attribute and champion points",
                 "Empties both bars and your quickslots",
                 "Takes off all your gear",
-            }) .. "\n\n" .. ME:TipWarn("Refunding champion points costs " .. Shared.RespecGold() .. ".")
-            .. "\n\nAdd-ons can't remove your mundus stone, so you'll need to change it yourself."
+            }) .. "\n\n" .. ME:TipWarn("A CP respec costs " .. Shared.RespecGold() .. ".")
+            .. "\n\nAdd-ons can't change your " .. ME:GameIcon("mundus") .. "mundus stone, so change it yourself."
     end
     if build.saved then return "Saved: " .. GetDateStringFromTimestamp(build.saved) end
     return ""

@@ -81,7 +81,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [RecoveryTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/RecoveryTracker__c8397663-7bee-4e0b-89de-16dcf5c029d7) | Vixen_Hunny | Console | — |
 | [Red Ledger (Kill Counter + Visual Notifier)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/O-Range/Red-Ledger-Kill-Counter-Visual-Notifier__5070) | O-Range | PC / Mac | 0.6 |
 | [Red's Countess Travel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/redeven/Red-s-Countess-Travel__2623) | redeven | PC / Mac | 1.1.0 |
-| [Reef Guardian Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ratpack/Reef-Guardian-Helper__5107) | Ratpack | PC / Mac | 1.4.4 |
+| [Reef Guardian Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ratpack/Reef-Guardian-Helper__5107) | Ratpack | PC / Mac | 1.8.1 |
 | [Refinement Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/Refinement-Tracker__2130) | Kyzeragon | PC / Mac | 0.9.6 |
 | [Regrouper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Baertram/Regrouper__888) | Baertram | PC / Mac | 2.2 |
 | [Relationships](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Relationships__4758) | atharti | PC / Mac | 1.1 |
@@ -135,7 +135,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Rhythmos - ESO Combat Overhaul](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nickxon/Rhythmos---ESO-Combat-Overhaul__4586) | Nickxon | PC / Mac | 1.0 |
 | [Ride Along](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Ride-Along__e6c08a97-e33e-4716-83c6-a46ad3c43fbb) | clubwratt | Console | — |
 | [Ride Along](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Ride-Along__5092) | Schrodi | PC / Mac | 2.0.0 |
-| [RidinDirty](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/RidinDirty__3560) | sinnereso | PC / Mac | 2026.12.10 |
+| [RidinDirty](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/RidinDirty__3560) | sinnereso | PC / Mac | 2026.12.11 |
 | [Riding School](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Riding-School__2491) | Shadowfen | PC / Mac | 1.4.22 |
 | [RipFilter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kadeer/RipFilter__1844) | kadeer | PC / Mac | 0.75 |
 | [Riposte Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Riposte-Tracker__491c3ac5-72b5-4579-80fa-36d9e97a7f5b) | codeWarrior82 | Console | — |
@@ -187,7 +187,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [RU Patch for Asylum Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/qulilalti/RU-Patch-for-Asylum-Tracker__2636) | qulilalti | PC / Mac | 1.0 |
 | [RU Patch for Dolgubon's Lazy Writ Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/StrangerFull/RU-Patch-for-Dolgubon-s-Lazy-Writ-Crafter__1587) | StrangerFull | PC / Mac | 2.9.1ru31 |
 | [RU Patch for Dolgubon's Lazy Writ Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Torvard/RU-Patch-for-Dolgubon-s-Lazy-Writ-Crafter__4157) | Torvard | PC / Mac | 4.0.4.3.ru.48 |
-| [RuESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TERAB1T/RuESO__1347) | TERAB1T | PC / Mac | 48.0 |
+| [RuESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TERAB1T/RuESO__1347) | TERAB1T | PC / Mac | 50.1 |
 | [Rulebased Inventory](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TaxTalis/Rulebased-Inventory__2136) | TaxTalis | PC / Mac | 2.32 |
 | [Runenwerk](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Torfason/Runenwerk__4910) | Torfason | PC / Mac | 1.0.0 |
 | [RunesVoice](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nols1000/RunesVoice__2173) | Nols1000 | PC / Mac | 0.1.0 |

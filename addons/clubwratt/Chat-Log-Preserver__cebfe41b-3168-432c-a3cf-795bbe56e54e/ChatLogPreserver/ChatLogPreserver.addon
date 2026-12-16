@@ -1,6 +1,6 @@
 ## Title: Chat Log Preserver
 ## Author: clubwratt
-## Version: 0.0.3
+## Version: 0.0.4
 ## APIVersion: 101048
 ## Description: Preserves chat history across ReloadUI and provides a log viewer.
 ## ConsoleDependsOn: LibHarvensAddonSettings

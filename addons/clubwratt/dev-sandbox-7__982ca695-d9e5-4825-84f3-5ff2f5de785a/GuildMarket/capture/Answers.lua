@@ -18,8 +18,8 @@
 --                              show). While none does, a queued category is let go unasked as its turn comes,
 --                              and counts for nothing
 --   Questions.CategoriesLeft() how many more this session may queue
---   Questions.Icon(item, kind, at) -> path   the texture of the icon of an item's kind, for a row in sight on the
---                              place named `at`: ItemInfo.Icon's, asked of the game once an id a UI load and at most
+--   Questions.Icon(item, kind) -> path   the texture of the icon of an item's kind, for a row in sight:
+--                              ItemInfo.Icon's, asked of the game once an id a UI load and at most
 --                              ItemInfo.ICONS_MOST ids, so past that an id not yet asked has none. The link's text
 --                              is made only for an id not yet asked. nil for a kind the item does not have (nil)
 --
@@ -28,13 +28,16 @@
 -- this megaserver or another) is settled at once with nothing asked.
 -- What: only an id no answer is kept for. A failed or empty answer (the game holds no item of the id, a question
 -- that throws) is kept as nothing: the id is passed over for the rest of the session and asked again in the next.
--- At "settled" the items still waiting from earlier sessions are found by one walk of the items, in steps.
+-- At his first need of the add-on once settled (Loop.Needed) the items still waiting from earlier sessions are
+-- found by one walk of the items, in steps, then the answers kept with a retired category (base/Categories:
+-- recipes and furnishing plans as one, before they were told apart) by one walk of the answers, a bucket a step:
+-- each such id's item is asked again like the rest, and the game's new answer takes the old one's place. A UI
+-- load in which he only plays walks nothing.
 -- Folds that answers queue are done by a BACKGROUND job (Items.FoldStep), which waits while a whole read is open.
 --
--- The log: one "mem:" line for every SAY_EVERY ids asked, written as an asking job ends: how many since the line
--- before, how many this session, and the pool before and after them. For icons, once a UI load for each place, a
--- "ui:" line the frame after its first rows were drawn: how many of them carry an icon and how many icon ids this
--- UI load has asked of its most; and once, the line that the most is reached.
+-- The log: one "answers:" line where the walk of the answers found any to ask again; one "mem:" line for every
+-- SAY_EVERY ids asked, written as an asking job ends: how many since the line
+-- before, how many this session, and the pool before and after them. For icons, once, the line that the most this UI load may ask is reached.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
@@ -42,7 +45,6 @@ local Signal = GM.Signal
 local Work = GM.Work
 local Room = GM.Room
 local Loop = GM.Loop
-local Events = GM.Events
 local ItemInfo = GM.ItemInfo
 local Saved = GM.Saved
 local Items = GM.Items
@@ -56,6 +58,8 @@ Questions.A_STEP = 4
 local ROOM_MB = 1              -- what a step of questions may take of the pool, at most
 local SWEEP_A_PIECE = 64       -- items a piece of the walk looks at: about 1.6 ms on the console (LOG 53004: 25,271
                                -- items in 620 ms)
+local BUCKETS_A_PIECE = 16     -- buckets of answers a piece of the walk looks at: a sixteenth of the answers kept,
+                               -- each record one digit read
 
 local SORT = { plain = Items.PLAIN, gear = Items.GEAR, apart = Items.APART }
 local CODE = {}
@@ -66,13 +70,13 @@ end
 local waitItem, waitId, head, tail = {}, {}, 1, 0     -- the items waiting, by position
 local failed = {}              -- ids the game gave no answer for this session
 local wanted = {}              -- ids queued for their category though their items are settled
+local again = {}               -- ids queued to be asked again: their answer's category is retired
+local retired = {}             -- the walk's scratch: the ids of one bucket
 local categories, wanting = 0, false   -- how many of those this session; whether a screen wants them now
 local asked, settled = 0, false
 local asking, folding, sweeping = nil, nil, nil       -- the jobs under way
 local jobAsked, poolBefore = 0, nil     -- the ids asked since the log's last line of them, and the pool before them
 local SAY_EVERY = 250
-local drawn = { at = nil, rows = 0, icons = 0 }   -- the first rows drawn on a place: its name, rows, those with icons
-local toldIcons = {}           -- the places whose icons' line is written this UI load, by name
 
 function Questions.Asked()
   return asked
@@ -131,6 +135,14 @@ end
 local function Next()
   local item, itemId = waitItem[head], waitId[head]
   head = head + 1
+  if again[itemId] then
+    again[itemId] = nil
+    if failed[itemId] then
+      return false
+    end
+    Ask(item, itemId)
+    return true
+  end
   if wanted[itemId] and not wanting then
     wanted[itemId], categories = nil, categories - 1
     return false
@@ -149,7 +161,7 @@ end
 -- Whether asking must stop for this session's most or for want of room (the job then ends; the queue stays).
 local function Barred()
   if asked >= Questions.MOST_A_SESSION then
-    Log.Once("answers: the most asked", "capture", "answers: %s ids asked this session, the most; %s items wait for the next",
+    Log.Once("answers: the most asked", "capture C10", "answers: %s ids asked this session, the most; %s items wait for the next",
       asked, tail - head + 1)
     return true
   end
@@ -175,7 +187,7 @@ end
 local function AskDone()
   asking = nil
   if jobAsked >= SAY_EVERY then
-    Log.Add("mem", "answers: %s ids asked of the game (%s this session, at most %s); the pool %.2f -> %.2f MB",
+    Log.Add("mem M02", "answers: %s ids asked of the game (%s this session, at most %s); the pool %.2f -> %.2f MB",
       jobAsked, asked, Questions.MOST_A_SESSION, poolBefore or 0, Room.Pool() or 0)
     jobAsked = 0
   end
@@ -215,15 +227,7 @@ function Questions.Category(item)
   return true
 end
 
-local function Drawn()
-  if drawn.at then
-    Log.Add("ui", "icons at %s: %s of the %s rows first drawn carry one; %s icon ids asked of the game this UI load, of "
-      .. "the %s it may ask", drawn.at, drawn.icons, drawn.rows, ItemInfo.IconsAsked(), ItemInfo.ICONS_MOST)
-    toldIcons[drawn.at], drawn.at = true, nil
-  end
-end
-
-function Questions.Icon(item, kind, at)
+function Questions.Icon(item, kind)
   local path = nil
   if kind and kind >= 1 and kind <= Items.Kinds(item) then
     local id = Items.Key(item, kind)
@@ -232,24 +236,37 @@ function Questions.Icon(item, kind, at)
     if not known then
       path, known = ItemInfo.Icon(id, Items.Link(item, kind))
       if not known and ItemInfo.IconsAsked() >= ItemInfo.ICONS_MOST then
-        Log.Once("icons: the most asked", "ui", "icons: %s icon ids asked this UI load, the most: a row of an item not "
+        Log.Once("icons: the most asked", "ui U02", "icons: %s icon ids asked this UI load, the most: a row of an item not "
           .. "asked yet shows no icon until the UI is loaded again", ItemInfo.IconsAsked())
       end
     end
   end
-  if at and not toldIcons[at] then
-    if drawn.at ~= at then
-      drawn.at, drawn.rows, drawn.icons = at, 0, 0
-      Events.Later("icons drawn", 0, Drawn)
-    end
-    drawn.rows = drawn.rows + 1
-    drawn.icons = drawn.icons + (path and 1 or 0)
-  end
   return path
 end
 
--- The walk at "settled": every item still waiting for an answer, from earlier sessions, is queued, a piece at a time.
+-- BUCKETS_A_PIECE buckets of the answers: each id whose answer's category is retired, and whose item is that id's
+-- one item, is queued to be asked again.
+local function AgainPiece(job)
+  for bucket = job.bucket, math.min(job.bucket + BUCKETS_A_PIECE - 1, Answers.BUCKETS) do
+    for i = 1, Answers.Retired(bucket, retired) do
+      local itemId = retired[i]
+      local item = Items.OfId(itemId)
+      if item and not again[itemId] then
+        again[itemId], job.again = true, job.again + 1
+        Push(item, itemId)
+      end
+    end
+  end
+  job.bucket = job.bucket + BUCKETS_A_PIECE
+  return job.bucket > Answers.BUCKETS
+end
+
+-- The walk at his first need of the add-on once settled (Loop.Needed): every item still waiting for an answer, from
+-- earlier sessions, is queued, a piece at a time; then the answers to ask again, a bucket a piece.
 local function SweepPiece(job)
+  if job.bucket then
+    return AgainPiece(job)
+  end
   local count = Items.Count()
   local last = job.at + SWEEP_A_PIECE - 1
   if last > count then
@@ -262,11 +279,18 @@ local function SweepPiece(job)
     end
   end
   job.at = last + 1
-  return job.at > count
+  if job.at > count then
+    job.bucket = 1
+  end
+  return false
 end
 
-local function SweepDone()
+local function SweepDone(job)
   sweeping = nil
+  if job.again > 0 then
+    Log.Add("capture C12", "answers: %s item(s) answered before their category was split are asked again",
+      job.again)
+  end
   Start()
 end
 
@@ -280,9 +304,14 @@ Signal.On("item unknown", function(item, itemId)
   Start()
 end)
 
-Signal.On(Loop.SETTLED, function()
+Loop.Settled("answers", function()
   settled = true
-  sweeping = Work.Add({ name = "answers waiting", rank = Work.BACKGROUND, each = SweepPiece, done = SweepDone, at = 1 })
+  Start()
+end)
+
+Loop.Needed("answers waiting", function()
+  sweeping = Work.Add({ name = "answers waiting", rank = Work.BACKGROUND, each = SweepPiece, done = SweepDone, at = 1,
+    again = 0 })
 end)
 
 GM.Questions = Questions

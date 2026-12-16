@@ -1,0 +1,15 @@
+## Title: VerticalCooldown
+## Description: The global cooldown as a slim upright bar you can put beside the reticle. It fills as the cooldown runs, with a marker for when to weave a light attack. Your own colours, or the active bar's.
+## Author: Hopthings
+## Version: 1.0.1
+## AddOnVersion: 2
+## APIVersion: 101047 101051
+## SavedVariables: VerticalCooldownSaved
+## OptionalDependsOn: LibHarvensAddonSettings
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc.
+; in the United States and/or other countries. All rights reserved.
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+VerticalCooldown.lua

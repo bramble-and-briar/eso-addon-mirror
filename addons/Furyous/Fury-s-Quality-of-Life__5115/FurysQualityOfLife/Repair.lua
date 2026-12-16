@@ -90,16 +90,16 @@ local function WarnOut(lowest, ordinary)
     warnedOut = true
     QOL.OutOfKitsAlert()
     if ordinary then
-        QOL.Msg("Gear in your bag is down to " .. lowest .. "% and you have no ordinary repair kits left (a Crown Repair Kit only repairs what you have on).")
+        QOL.Msg("Gear in your bag is down to " .. lowest .. "% and you have no ordinary repair kits left (a Crown Repair Kit only repairs what you have on).", "repair", "imp")
     else
-        QOL.Msg("Your gear is down to " .. lowest .. "% and you have no repair kits left.")
+        QOL.Msg("Your gear is down to " .. lowest .. "% and you have no repair kits left.", "repair", "imp")
     end
 end
 
 local function UseCrown(crown, first)
     RepairItemWithRepairKit(BAG_WORN, first, BAG_BACKPACK, crown[1].slot)
     busyUntil = GetGameTimeMilliseconds() + BUSY_MS
-    QOL.Msg("Used a Crown Repair Kit: everything you have on is repaired (" .. (CountKits(crown) - 1) .. " left).")
+    QOL.Msg("Used a Crown Repair Kit: everything you have on is repaired (" .. (CountKits(crown) - 1) .. " left).", "repair", "minor")
 end
 
 local function Run()
@@ -139,7 +139,7 @@ local function Run()
     if repairedWorn > 0 then parts[#parts + 1] = repairedWorn .. (repairedWorn == 1 and " piece" or " pieces") .. " you have on" end
     if repairedBag > 0 then parts[#parts + 1] = repairedBag .. (repairedBag == 1 and " piece" or " pieces") .. " in your bag" end
     if #parts > 0 then
-        QOL.Msg("Repaired " .. table.concat(parts, " and ") .. " with repair kits (" .. CountKits(plain) .. " kits left).")
+        QOL.Msg("Repaired " .. table.concat(parts, " and ") .. " with repair kits (" .. CountKits(plain) .. " kits left).", "repair", "minor")
     end
     if repairedWorn < #worn then
         -- ran out of ordinary kits part way: a Crown Repair Kit does the rest of what you wear, else say so
@@ -161,12 +161,12 @@ local function OnOpenStore()
     local cost = GetRepairAllCost()
     if cost <= 0 then return end
     if cost > GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER) then
-        QOL.Msg("Repairing everything here costs " .. ZO_CommaDelimitNumber(cost) .. " gold, more than you carry.")
+        QOL.Msg("Repairing everything here costs " .. ZO_CommaDelimitNumber(cost) .. " gold, more than you carry.", "repair", "imp")
         return
     end
     RepairAll()
     PlaySound(SOUNDS.INVENTORY_ITEM_REPAIR)
-    QOL.Msg("Repaired everything (worn and in your bag) for " .. ZO_CommaDelimitNumber(cost) .. " gold.")
+    QOL.Msg("Repaired everything (worn and in your bag) for " .. ZO_CommaDelimitNumber(cost) .. " gold.", "repair", "minor")
 end
 
 -- Several events can come at once (each piece loses durability on its own): look once, shortly after.

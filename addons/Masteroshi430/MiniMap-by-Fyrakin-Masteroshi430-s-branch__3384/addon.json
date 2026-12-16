@@ -18,7 +18,7 @@
     "MiniMap"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3384/",
-  "fingerprint": "e151ede4897115e847c578785d29ac67388b8dfe5642f66afad129f960fb9854",
+  "fingerprint": "6433a7fb2181f4ff104fcb6e3ea5754acbdcc255afe6ff7b325fb9fe94a895ae",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw12275.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw11995.jpg",
@@ -37,11 +37,11 @@
   "source_id": "3384",
   "source_url": "https://www.esoui.com/downloads/info3384-MiniMapbyFyrakinMasteroshi430sbranch.html",
   "stats": {
-    "downloads": 1469127,
-    "favorites": 430,
-    "monthly_downloads": 16092
+    "downloads": 1474418,
+    "favorites": 431,
+    "monthly_downloads": 14580
   },
   "title": "MiniMap by Fyrakin [Masteroshi430's branch]",
-  "updated_at": 1796393964000,
-  "version": "2026.12.04"
+  "updated_at": 1797002503000,
+  "version": "2026.12.11"
 }

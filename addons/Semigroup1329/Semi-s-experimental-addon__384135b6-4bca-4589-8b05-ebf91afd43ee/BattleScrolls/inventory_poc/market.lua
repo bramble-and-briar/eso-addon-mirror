@@ -1,4 +1,4 @@
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 ---Progress for the work panel and a completed quote reusable for split stock.
 ---@class InventoryPocSearch

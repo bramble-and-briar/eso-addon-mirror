@@ -1,0 +1,16 @@
+## Title: DailiesTracker
+## Description: What dailies this character still has to do today. Those in your journal, crafting writs and Undaunted pledges, and the quest givers of the zone you are in; a full list, in the main menu, says what those in your journal still need, who is done, who is left, and why a thing is locked. Also the riding lesson, the random dungeon, the login reward and the day's challenges. Each character has a list of their own, and it starts again at your server's daily reset.
+## Author: Hopthings
+## Version: 1.2.0
+## AddOnVersion: 3
+## APIVersion: 101047 101051
+## SavedVariables: DailiesTrackerSaved
+## OptionalDependsOn: LibHarvensAddonSettings
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc.
+; in the United States and/or other countries. All rights reserved.
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+DailiesTracker_Givers.lua
+DailiesTracker.lua

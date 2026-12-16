@@ -10,6 +10,7 @@
 --   Locked item confirmation        CONFIRM typed in for you when you improve, retrait or enchant a locked item
 --   Looting while sneaking          the game's Auto Loot Stolen is on only while you are hidden
 --   Close books                     books, notes and letters you find in the world close at once
+--   Close motif books               the book page of a crafting motif you learn closes at once
 --   Open all and Fillet all         two buttons on the inventory screen; Auto fillet (1.0.53)
 --
 -- Off means off: nothing is hooked or registered until a switch is first turned on. The game's
@@ -35,44 +36,56 @@ local function InInstance()
     return IsActiveWorldBattleground() or IsActiveWorldGroupOwnable()
 end
 
+-- 2026.12.15 (ESOUI checker): named local functions, then a table of one-line fields (the
+-- checker reads multi-line `DIALOG_NAME = function(` fields as globals).
+local function SkipDeleteMail(data)
+    if not QOL.SV().mailNoAsk or not (data and data.confirmationCallback) then return false end
+    data.confirmationCallback(data.mailId)
+    return true
+end
+
+local function SkipGroupLeave()
+    local sv = QOL.SV()
+    if not sv.leaveNoAsk then return false end
+    if sv.leaveAskInstance and InInstance() then return false end
+    GroupLeave()
+    return true
+end
+
+local function SkipLargeGroupInvite(data)
+    if not QOL.SV().largeNoAsk or type(data) ~= "string" then return false end
+    GroupInviteByName(data)
+    ZO_Alert(ALERT, nil, zo_strformat(GetString("SI_GROUPINVITERESPONSE", GROUP_INVITE_RESPONSE_INVITED), ZO_FormatUserFacingDisplayName(data)))
+    return true
+end
+
+local function SkipFastTravel(data)
+    if not QOL.SV().wayshrineNoAsk or not (data and data.nodeIndex) then return false end
+    PlaySound(SOUNDS.MAP_WAYSHRINE_TELEPORT)
+    FastTravelToNode(data.nodeIndex)
+    SCENE_MANAGER:ShowBaseScene()
+    return true
+end
+
+-- From the map away from a wayshrine: only when it costs plain gold you have (no cooldown);
+-- otherwise the game's own box shows and explains.
+local function SkipRecall(data)
+    local sv = QOL.SV()
+    if not (sv.wayshrineNoAsk and sv.wayshrineRecall) or not (data and data.nodeIndex) then return false end
+    if GetRecallCooldown() ~= 0 then return false end
+    local cost = GetRecallCost(data.nodeIndex)
+    if cost > GetCurrencyAmount(GetRecallCurrency(data.nodeIndex), CURRENCY_LOCATION_CHARACTER) then return false end
+    FastTravelToNode(data.nodeIndex)
+    SCENE_MANAGER:ShowBaseScene()
+    return true
+end
+
 local SKIP = {
-    DELETE_MAIL = function(data)
-        if not QOL.SV().mailNoAsk or not (data and data.confirmationCallback) then return false end
-        data.confirmationCallback(data.mailId)
-        return true
-    end,
-    GROUP_LEAVE_DIALOG = function()
-        local sv = QOL.SV()
-        if not sv.leaveNoAsk then return false end
-        if sv.leaveAskInstance and InInstance() then return false end
-        GroupLeave()
-        return true
-    end,
-    LARGE_GROUP_INVITE_WARNING = function(data)
-        if not QOL.SV().largeNoAsk or type(data) ~= "string" then return false end
-        GroupInviteByName(data)
-        ZO_Alert(ALERT, nil, zo_strformat(GetString("SI_GROUPINVITERESPONSE", GROUP_INVITE_RESPONSE_INVITED), ZO_FormatUserFacingDisplayName(data)))
-        return true
-    end,
-    FAST_TRAVEL_CONFIRM = function(data)
-        if not QOL.SV().wayshrineNoAsk or not (data and data.nodeIndex) then return false end
-        PlaySound(SOUNDS.MAP_WAYSHRINE_TELEPORT)
-        FastTravelToNode(data.nodeIndex)
-        SCENE_MANAGER:ShowBaseScene()
-        return true
-    end,
-    -- From the map away from a wayshrine: only when it costs plain gold you have (no cooldown);
-    -- otherwise the game's own box shows and explains.
-    RECALL_CONFIRM = function(data)
-        local sv = QOL.SV()
-        if not (sv.wayshrineNoAsk and sv.wayshrineRecall) or not (data and data.nodeIndex) then return false end
-        if GetRecallCooldown() ~= 0 then return false end
-        local cost = GetRecallCost(data.nodeIndex)
-        if cost > GetCurrencyAmount(GetRecallCurrency(data.nodeIndex), CURRENCY_LOCATION_CHARACTER) then return false end
-        FastTravelToNode(data.nodeIndex)
-        SCENE_MANAGER:ShowBaseScene()
-        return true
-    end,
+    DELETE_MAIL = SkipDeleteMail,
+    FAST_TRAVEL_CONFIRM = SkipFastTravel,
+    GROUP_LEAVE_DIALOG = SkipGroupLeave,
+    LARGE_GROUP_INVITE_WARNING = SkipLargeGroupInvite,
+    RECALL_CONFIRM = SkipRecall,
 }
 
 -- Locked items: after the game shows its "type CONFIRM" box, the word is typed in. You still
@@ -158,6 +171,47 @@ local function OnShowBook(_, _, _, _, _, bookId)
 end
 
 ------------------------------------------------------------------------------
+-- Close motif books (2026.12.12.32): learning a crafting motif from the bag opens its book page.
+-- The game also sends EVENT_STYLE_LEARNED for it. A book that opens within 2 seconds of that (in
+-- either order) is closed the way the game's own Exit key does it, back to the bag. Every other
+-- book from the bag stays open. Goes by the event, not the title, so any language works.
+------------------------------------------------------------------------------
+local MOTIF_WINDOW_MS = 2000
+local motifLearnedAt, motifBookAt = nil, nil
+local READER_SCENES = {
+    loreReaderDefault = true, gamepad_loreReaderDefault = true,
+    loreReaderCustomKeyboard = true, loreReaderCustomGamepad = true,
+}
+
+local function CloseMotifBook()
+    motifLearnedAt, motifBookAt = nil, nil
+    zo_callLater(function()
+        local scene = SCENE_MANAGER:GetCurrentScene()
+        if scene and READER_SCENES[scene:GetName()] then
+            SCENE_MANAGER:HideCurrentScene()
+        end
+    end, 50)
+end
+
+local function OnMotifStyleLearned()
+    local now = GetGameTimeMilliseconds()
+    if motifBookAt and now - motifBookAt <= MOTIF_WINDOW_MS then
+        CloseMotifBook()
+    else
+        motifLearnedAt = now
+    end
+end
+
+local function OnMotifBook()
+    local now = GetGameTimeMilliseconds()
+    if motifLearnedAt and now - motifLearnedAt <= MOTIF_WINDOW_MS then
+        CloseMotifBook()
+    else
+        motifBookAt = now
+    end
+end
+
+------------------------------------------------------------------------------
 -- Looting while sneaking (1.0.57, the way Bandits does it, at Albert's ask): the game's own
 -- "Auto Loot Stolen" setting is turned on while you are hidden (crouched with the eye closed, or
 -- invisible) and off again the moment you are not. Unlike Bandits it is also put back to off when
@@ -212,10 +266,30 @@ local CONTAINER_TYPES = {
 
 local run   -- { kind, done, slot, count, startedAt, usedAt, readyAt, quiet }
 
+-- 2026.12.14.10: bonus containers opened as they land (idea from Kyzderp's Derps by Kyzeragon,
+-- credited on the ESOUI page only). By their English names, A to Z; each has its own tick (on).
+QOL.BONUS_CONTAINERS = {
+    { key = "bonusCrow",    name = "Crow-Touched Clockwork Coffer" },
+    { key = "bonusMirri",   name = "Mirri's Hidden Treasure Bag" },
+    { key = "bonusPelinal", name = "Pelinal's Boon Box" },
+    { key = "bonusToxin",   name = "Toxin Satchel" },
+    { key = "bonusGunny",   name = "Wet Gunny Sack" },
+    { key = "bonusBounty",  name = "Zenithar's Bounty" },
+    { key = "bonusParcel",  name = "Zenithar's Delightful Parcel" },
+}
+local BONUS_BY_NAME = {}
+for _, entry in ipairs(QOL.BONUS_CONTAINERS) do BONUS_BY_NAME[zo_strlower(entry.name)] = entry.key end
+
+local function IsBonus(slot)
+    local key = BONUS_BY_NAME[zo_strlower(zo_strformat("<<1>>", GetItemName(BAG_BACKPACK, slot)))]
+    return key ~= nil and QOL.SV()[key] ~= false
+end
+
 local function Wanted(kind, slot)
     if IsItemPlayerLocked(BAG_BACKPACK, slot) then return false end
     local itemType = GetItemType(BAG_BACKPACK, slot)
     if kind == "open" then return CONTAINER_TYPES[itemType] == true end
+    if kind == "bonus" then return CONTAINER_TYPES[itemType] == true and IsBonus(slot) end
     return itemType == ITEMTYPE_FISH
 end
 
@@ -235,21 +309,31 @@ end
 
 local function Words(kind, n)
     if kind == "open" then return n == 1 and "1 container" or n .. " containers" end
+    if kind == "bonus" then return n == 1 and "1 bonus container" or n .. " bonus containers" end
     return n == 1 and "1 fish" or n .. " fish"
 end
 
 local function Stop(reason)
     if not run then return end
     EVENT_MANAGER:UnregisterForUpdate(RUN_NAME)
-    local verb = run.kind == "open" and "Opened " or "Filleted "
+    local verb = run.kind == "fillet" and "Filleted " or "Opened "
     local text = verb .. Words(run.kind, run.done) .. "."
     if reason then text = text .. " Stopped: " .. reason end
-    -- Auto fillet stays quiet unless something stopped it
-    if not run.quiet or reason then QOL.Msg(text) end
-    if run.kind == "open" and run.done > 0 then QOL.BindAfterOpenAll() end
+    -- Auto fillet stays quiet unless something stopped it. 2026.12.13.19: that line follows the chat
+    -- levels (important); Open all and Fillet all are answers to a click and always show.
+    if run.kind == "bonus" then
+        -- 2026.12.14.10: bonus containers say what they opened as a normal line, a stop as important
+        if reason then QOL.Msg(text, "bonus", "imp") elseif run.done > 0 then QOL.Msg(text, "bonus", "minor") end
+    elseif not run.quiet then
+        QOL.Msg(text)
+    elseif reason then
+        QOL.Msg(text, "fillet", "imp")
+    end
+    if run.kind ~= "fillet" and run.done > 0 then QOL.BindAfterOpenAll() end
     run = nil
     QOL.RefreshOpenAllButtons()
     QOL.RefreshAutoFillet()
+    QOL.RefreshAutoBonus()
 end
 
 local function Step()
@@ -343,6 +427,53 @@ function QOL.RefreshAutoFillet()
     end
 end
 
+------------------------------------------------------------------------------
+-- Bonus containers (2026.12.14.10): one of the ticked containers landing in the bag is opened a
+-- second later, once you are out of combat and not talking to anyone or using a station, and only
+-- while the bag has more free slots than "Stop when free bag slots drop to". Registered only while
+-- the switch is on.
+------------------------------------------------------------------------------
+local BONUS_NAME = EVENT_NAME .. "AutoBonus"
+local bonusToldFull = false
+
+local function TryAutoBonus()
+    if run then return end   -- a run is going; the next check comes after it
+    if IsUnitInCombat("player") or IsUnitDead("player") or GetInteractionType() ~= INTERACTION_NONE then return end
+    EVENT_MANAGER:UnregisterForUpdate(BONUS_NAME)
+    if CountWanted("bonus") == 0 then return end
+    if GetNumBagFreeSlots(BAG_BACKPACK) <= QOL.SV().openAllSlots then
+        if not bonusToldFull then
+            bonusToldFull = true
+            QOL.Msg("Bonus containers wait: your bag is nearly full.", "bonus", "imp")
+        end
+        return
+    end
+    bonusToldFull = false
+    Start("bonus", true)
+end
+
+local function OnNewBonus(_, bagId, slot, _, _, _, stackCountChange)
+    if stackCountChange <= 0 or not CONTAINER_TYPES[GetItemType(bagId, slot)] or not IsBonus(slot) then return end
+    EVENT_MANAGER:UnregisterForUpdate(BONUS_NAME)
+    EVENT_MANAGER:RegisterForUpdate(BONUS_NAME, AUTO_WAIT_MS, TryAutoBonus)
+end
+
+function QOL.RefreshAutoBonus()
+    if QOL.SV().bonusOpen then
+        EVENT_MANAGER:RegisterForEvent(BONUS_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnNewBonus)
+        EVENT_MANAGER:AddFilterForEvent(BONUS_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
+    else
+        EVENT_MANAGER:UnregisterForEvent(BONUS_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+        EVENT_MANAGER:UnregisterForUpdate(BONUS_NAME)
+    end
+end
+
+-- "Open them now" (settings) and the bag check when the switch turns on
+function QOL.OpenBonusNow()
+    if CountWanted("bonus") == 0 then QOL.Msg("No bonus containers in your bag.") return end
+    Start("bonus")
+end
+
 -- The two buttons on the inventory screen, on a small window of their own like the lock buttons,
 -- under them so both pairs fit.
 local holder, fragment, openButton, filletButton
@@ -390,7 +521,8 @@ local function OnBagChanged()
 end
 
 function QOL.RefreshOpenAllButtons()
-    local on = QOL.SV().openAll
+    local openOn, filletOn = QOL.SV().openAll, QOL.SV().filletButton   -- 2026.12.12.11: a switch each
+    local on = openOn or filletOn
     if not holder then
         if not on then return end
         Build()
@@ -405,6 +537,14 @@ function QOL.RefreshOpenAllButtons()
         end
         openButton:SetText(ButtonText("open"))
         filletButton:SetText(ButtonText("fillet"))
+        openButton:SetHidden(not openOn)
+        filletButton:SetHidden(not filletOn)
+        filletButton:ClearAnchors()
+        if openOn then
+            filletButton:SetAnchor(TOPLEFT, openButton, BOTTOMLEFT, 0, 6)
+        else
+            filletButton:SetAnchor(TOPLEFT, holder, TOPLEFT, 0, 0)
+        end
     elseif fragment.furyAdded then
         scene:RemoveFragment(fragment)
         fragment.furyAdded = false
@@ -456,6 +596,17 @@ function QOL.RefreshBooks()
     end
 end
 
+function QOL.RefreshMotifBooks()
+    motifLearnedAt, motifBookAt = nil, nil
+    if QOL.SV().motifBooksClose then
+        EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "MotifBook", EVENT_SHOW_BOOK, OnMotifBook)
+        EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "MotifStyle", EVENT_STYLE_LEARNED, OnMotifStyleLearned)
+    else
+        EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "MotifBook", EVENT_SHOW_BOOK)
+        EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "MotifStyle", EVENT_STYLE_LEARNED)
+    end
+end
+
 function QOL.RefreshStolenLoot()
     local name = EVENT_NAME .. "Stealth"
     if QOL.SV().stolenSneak then
@@ -481,7 +632,9 @@ function QOL.InitAutomation()
     QOL.RefreshChatLines()
     QOL.RefreshLeaderPrompt()
     QOL.RefreshBooks()
+    QOL.RefreshMotifBooks()
     QOL.RefreshStolenLoot()
     QOL.RefreshOpenAllButtons()
     QOL.RefreshAutoFillet()
+    QOL.RefreshAutoBonus()   -- 2026.12.14.10
 end

@@ -1,5 +1,5 @@
-TAT = TAT or {}
-TAT.L = {
+local AlinayanTinyAchievementTracker = AlinayanTinyAchievementTracker
+AlinayanTinyAchievementTracker.L = {
     addonDisplayName = "TAT - 微型成就追踪器",
     emptyPanel = "尚未固定成就。请从日志中添加。",
     notFound = "找不到此成就。",
@@ -21,7 +21,7 @@ TAT.L = {
     currentCharacter = "当前角色",
     on = "开启",
     off = "关闭",
-    scopeTooltip = "账号成就会共享。角色专属成就仍仅属于该角色。",
+    scopeTooltip = "账号共享的成就仅在当前服务器的角色间共享。角色专属成就仅对该角色可见。",
     commandHelp = "/tat 切换面板显示；/tat settings 打开设置；/tat show 和 /tat hide 可显示或隐藏面板。",
-    loaded = "已加载。请从日志中固定成就；输入 /tat settings 打开设置。",
+    toggleTracker = "显示/隐藏追踪面板",
 }

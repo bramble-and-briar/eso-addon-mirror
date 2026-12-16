@@ -1,0 +1,22 @@
+v1.1.0  (2026-12-12)
+  - Guard tether now uses the same beam as your regular tethers. While Guard
+    is up it replaces that player's regular tether (in the Guard color, with
+    the range warning). It always shows when someone Guards you.
+  - Guard range warning is now clear steps: yellow at 9 m, red at 12 m
+    (Guard breaks at 15 m). The safe distance slider is gone.
+  - New on-screen Guard messages: "Guard Initiated" (you Guarded someone) or
+    "Guard Received" (someone Guarded you) in green, and "Guard Broken" or
+    "Guard Out of Range" in red when it drops. Can be turned off.
+  - Fixed the Guard tether sometimes not ending when Guard broke or went out
+    of range.
+  - Fixed the Guard tether vanishing when you move Guard straight to another
+    player.
+  - Removed the Rainbow Guard option and the range warning on regular tethers.
+  - New /tether debug command that prints Guard details to chat.
+
+v1.0.1  (2026-12-12)
+  - Beam texture is now DXT5 compressed and no longer loaded from the manifest.
+  - Guard tether now lets the game filter Guard events (faster).
+
+v1.0.0  (2026-12-11)
+  Initial release

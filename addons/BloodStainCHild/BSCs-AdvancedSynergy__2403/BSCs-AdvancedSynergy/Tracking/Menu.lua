@@ -5,7 +5,7 @@ BSCASynergy = BSCASynergy or {}
 local BSCAS = BSCASynergy
 
 ---------------------------------------------------------------------------------------------------
--- 🔧 Helper Functions
+-- Helper Functions
 ---------------------------------------------------------------------------------------------------
 local function AddControl(data)
 	BSCAS:AddControlToTab(4, data)
@@ -26,7 +26,7 @@ local function TrackUpdate()
 	BSCAS.TrackUpdateUI()
 end
 
--- 🔹 universelle Helferfunktion für Icon + Checkbox
+-- universelle Helferfunktion für Icon + Checkbox
 local function AddSynergy(icon, nameString, key, desc)
 	AddTexture(icon, desc)
 	AddControl({
@@ -43,7 +43,7 @@ local function AddSynergy(icon, nameString, key, desc)
 end
 
 ---------------------------------------------------------------------------------------------------
--- ⚙️ Basic UI Settings
+-- Basic UI Settings
 ---------------------------------------------------------------------------------------------------
 local function AddBasicSettings()
 
@@ -137,7 +137,7 @@ local function AddBasicSettings()
 end
 
 ---------------------------------------------------------------------------------------------------
--- ✏️ Font Settings
+-- Font Settings
 ---------------------------------------------------------------------------------------------------
 local function AddFontSettings()
 	AddControl({ type = "header", name = "Font Settings" })
@@ -194,7 +194,7 @@ local function AddFontSettings()
 end
 
 ---------------------------------------------------------------------------------------------------
--- 🧭 Tracking Categories (Synergies)
+-- Tracking Categories (Synergies)
 ---------------------------------------------------------------------------------------------------
 local function AddTrackingSettings()
 	-- Undaunted
@@ -236,7 +236,7 @@ local function AddTrackingSettings()
 
 	-- Werewolf
 	AddControl({ type = "header", name = GetString(SI_SYNERGY_NAME_TREE_WOLF) })
-	AddSynergy(ICON_WOLF, SI_SYNERGY_NAME_HUNT, "HOWLING")
+	AddSynergy(ICON_WOLF, SI_SYNERGY_NAME_FEEDING_FRENZY, "HOWLING")
 
 	-- Items
 	AddControl({ type = "header", name = GetString(SI_SYNERGY_NAME_ITEMS) })
@@ -266,7 +266,7 @@ local function AddTrackingSettings()
 end
 
 ---------------------------------------------------------------------------------------------------
--- 🚀 Init Menu
+-- Init Menu
 ---------------------------------------------------------------------------------------------------
 function BSCAS:InitTrackingMenu()
 	AddBasicSettings()

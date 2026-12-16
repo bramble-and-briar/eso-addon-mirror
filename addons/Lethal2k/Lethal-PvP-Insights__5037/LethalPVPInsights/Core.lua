@@ -10,7 +10,7 @@ function PDI.OpenCompanionPage()
     else PDI.Msg("Get the LPI Companion at |cFFFFFF" .. PDI.COMPANION_URL .. "|r") end
 end
 PDI.displayName = "Lethal PVP Insights"
-PDI.version = "1.13.0"
+PDI.version = "1.13.1"
 
 -- Retention
 PDI.OPPONENT_RETENTION_DAYS = 7    -- combat/opponent data (feature 3)
@@ -217,6 +217,23 @@ function PDI.SwitchServerData()
     zo_callLater(function()
         PDI.Msg(string.format("Showing your %s data (your %s data is kept apart).", world, from))
     end, 3000)
+end
+
+-- The Companion's files share one global table: PVPDataInsight_Companion (its status fields),
+-- PVPDataInsight_Companion.Imported (gear & bars from the encounter log) and .Shared (data from esopvp.com).
+-- Companion 2.4.0 and older wrote separate globals: they are moved in here and removed.
+function PDI.AdoptCompanionData()
+    local c = PVPDataInsight_Companion
+    if type(c) ~= "table" then c = {}; PVPDataInsight_Companion = c end
+    if PVPDataInsight_Imported ~= nil then
+        if c.Imported == nil then c.Imported = PVPDataInsight_Imported end
+        PVPDataInsight_Imported = nil
+    end
+    if PVPDataInsight_Shared ~= nil then
+        if c.Shared == nil then c.Shared = PVPDataInsight_Shared end
+        PVPDataInsight_Shared = nil
+    end
+    return c
 end
 
 function PDI.ShouldTrack()

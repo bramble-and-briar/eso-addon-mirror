@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Sazane/Tamriel-Splits__5235",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Sazane",
+  "canonical_id": "esoui:5235",
+  "category_id": "45",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5235",
+  "deleted": false,
+  "directories": [
+    "TamrielSplits"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5235/",
+  "fingerprint": "f5a1cad0d275ee894a6399e9088b7919bb6425a47f450951b14044fff9092d7e",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5235",
+  "source_url": "https://www.esoui.com/downloads/info5235-TamrielSplits.html",
+  "stats": {
+    "downloads": 16,
+    "favorites": 0,
+    "monthly_downloads": 6
+  },
+  "title": "Tamriel Splits",
+  "updated_at": 1797370265000,
+  "version": "v2.30.8"
+}

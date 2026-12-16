@@ -178,13 +178,13 @@ local function PushWords(tokens, phrase, orig)
 end
 
 -- One word as typed, possibly with an apostrophe, into one or more word tokens.
-local function PushWord(tokens, orig)
+local function PushWord(tokens, orig, domain)
 	local lower = T.Lower(orig)
 
 	-- Double contractions: couldn't've / I'd've / shouldn't've.
 	local compound = lower:match("^(.+'.+)'ve$")
 	if compound then
-		PushWord(tokens, compound)
+		PushWord(tokens, compound, domain)
 		PushWords(tokens, "have", orig)
 		return
 	end
@@ -239,7 +239,8 @@ local function PushWord(tokens, orig)
 		orig = lower
 	end
 
-	if T.userLexicon and T.userLexicon[lower] then
+	-- UI terms and proper names must not be autocorrected into chat abbreviations.
+	if domain == "ui" or (T.userLexicon and T.userLexicon[lower]) then
 		tokens[#tokens + 1] = { kind = "word", w = lower, orig = orig }
 		return
 	end
@@ -274,7 +275,7 @@ end
 
 local PUNCT = { ["."] = true, ["!"] = true, ["?"] = true, [","] = true, [";"] = true, [":"] = true }
 
-function T.Tokenize(text)
+function T.Tokenize(text, domain)
 	local tokens = {}
 	if type(text) ~= "string" then
 		return tokens
@@ -356,7 +357,7 @@ function T.Tokenize(text)
 					or text:match("^[A-Za-z][A-Za-z0-9]*", i)
 			end
 			if word then
-				PushWord(tokens, word)
+				PushWord(tokens, word, domain)
 				i = i + #word
 			end
 		elseif c:match("[0-9]") then
@@ -367,7 +368,7 @@ function T.Tokenize(text)
 			else
 				local word = text:match("^[0-9]+[A-Za-z][A-Za-z0-9]*", i)
 				if word then
-					PushWord(tokens, word)
+					PushWord(tokens, word, domain)
 					i = i + #word
 				else
 					local number = text:match("^[0-9]+[%.,]?[0-9]*", i)

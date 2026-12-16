@@ -8,6 +8,13 @@ local LUIE = LUIE
 
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
+local pairs = pairs
+local tostring = tostring
+local type = type
+local ATTRIBUTE_HEALTH = ATTRIBUTE_HEALTH
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
+local STAT_MITIGATION = STAT_MITIGATION
+local string = string
 
 -- -----------------------------------------------------------------------------
 -- * DEBUG FUNCTIONS *
@@ -277,10 +284,12 @@ local function ShowFrameForDebug(frameKey)
     if string.sub(frameKey, 1, 10) == "SmallGroup" then
         ApplyPositions()
         UnitFrames.CustomFramesApplyLayoutGroup(false)
+        UnitFrames.RefreshCustomFrameShields()
         if frame.tlw then frame.tlw:SetHidden(false) end
     elseif string.sub(frameKey, 1, 9) == "RaidGroup" then
         ApplyPositions()
         UnitFrames.CustomFramesApplyLayoutRaid(false, true)
+        UnitFrames.RefreshCustomFrameShields()
         if frame.tlw then frame.tlw:SetHidden(false) end
     elseif frameKey == "player" then
         ApplyPositions()
@@ -822,8 +831,8 @@ function UnitFrames.LogReticleTargetShowHide()
     end
     local unitExists = DoesUnitExist("reticleover")
     local reactionType = unitExists and GetUnitReaction("reticleover") or nil
-    local isPlayer = unitExists and IsUnitPlayer("reticleover") or false
-    local isDead = unitExists and IsUnitDead("reticleover") or false
+    local isPlayer = unitExists and IsUnitPlayer("reticleover")
+    local isDead = unitExists and IsUnitDead("reticleover")
     local showAvaPlayerTarget = UnitFrames.ShouldShowAvaPlayerTargetForReticleover(reactionType)
     local quickHideDead = GetReticleoverQuickHideDead(reactionType)
     local targetFrame = UnitFrames.CustomFrames["reticleover"]
@@ -838,15 +847,15 @@ function UnitFrames.LogReticleTargetShowHide()
     end
     local unitName = unitExists and GetUnitName("reticleover") or ""
     local signature = string.format("%s|%s|%s|%s|%s|%s|%s|%s|%s",
-        tostring(unitExists), tostring(reactionType), tostring(isPlayer), tostring(isDead),
-        tostring(showAvaPlayerTarget), tostring(quickHideDead), tostring(targetControlHidden), tostring(avaControlHidden), unitName)
+                                    tostring(unitExists), tostring(reactionType), tostring(isPlayer), tostring(isDead),
+                                    tostring(showAvaPlayerTarget), tostring(quickHideDead), tostring(targetControlHidden), tostring(avaControlHidden), unitName)
     if signature == lastReticleTargetLogSignature then
         return
     end
     lastReticleTargetLogSignature = signature
     LUIE:Log("Debug", string.format("[LUIE reticle] name=%s exists=%s reaction=%s player=%s dead=%s showAva=%s quickHide=%s targetHidden=%s avaHidden=%s",
-        unitName, tostring(unitExists), tostring(reactionType), tostring(isPlayer), tostring(isDead),
-        tostring(showAvaPlayerTarget), tostring(quickHideDead), tostring(targetControlHidden), tostring(avaControlHidden)))
+                                    unitName, tostring(unitExists), tostring(reactionType), tostring(isPlayer), tostring(isDead),
+                                    tostring(showAvaPlayerTarget), tostring(quickHideDead), tostring(targetControlHidden), tostring(avaControlHidden)))
 end
 
 local function ToggleReticleTargetLog()
@@ -871,19 +880,22 @@ local DEBUG_COMMANDS =
     ["/luireticlelog"]  = ToggleReticleTargetLog,
 }
 
-SLASH_COMMANDS["/luieufdebug"] = function (arg)
-    local frameArg, presetArg = arg:match("^(%S+)%s+(%S+)$")
-    if frameArg then
-        DebugAttributeVisuals(frameArg, presetArg)
-    else
-        DebugAttributeVisuals(arg, nil)
+--- Registered from UnitFrames.Initialize when the module is enabled (not at file load).
+function UnitFrames.RegisterDebugSlashCommands()
+    SLASH_COMMANDS["/luieufdebug"] = function (arg)
+        local frameArg, presetArg = arg:match("^(%S+)%s+(%S+)$")
+        if frameArg then
+            DebugAttributeVisuals(frameArg, presetArg)
+        else
+            DebugAttributeVisuals(arg, nil)
+        end
     end
-end
 
-for command, handler in pairs(DEBUG_COMMANDS) do
-    SLASH_COMMANDS[command] = handler
-end
+    for command, handler in pairs(DEBUG_COMMANDS) do
+        SLASH_COMMANDS[command] = handler
+    end
 
-SLASH_COMMANDS["/luiufbosshp"] = function (text)
-    DebugBossThresholdHp(text)
+    SLASH_COMMANDS["/luiufbosshp"] = function (text)
+        DebugBossThresholdHp(text)
+    end
 end

@@ -29,12 +29,21 @@
 -- across the weekly change of traders (James: "for new users, it would be useful to still have that 7 days of
 -- history"): a figure of the guild, not of the stall it stands at.
 --
+-- The figure of the stall is its sales in given hours: beside the sums each guild's sales are kept by the hour, his
+-- own left out, over the last HOURS hours before a making and those since, made and changed as the sums are. They
+-- are handed to the traders' table as its Known (TraderTable.Known: a guild's sales from one time to another, an
+-- hour cut counting its share), where a district's estimates are read against them; a making ends by telling it
+-- (TraderTable.Rescale), before MADE. Beside them each guild's newest sale kept is handed to the table as its Newest:
+-- for a guild he has left, the cut after which its trader is another's (TraderTable.Cut). Known answers only for
+-- hours its history holds whole:
+--   GuildSales.Covers(fn)       hands in fn(guildId, from, to) -> true where the days read hold every sale of the
+--                               guild in those seconds (capture's HistoryHeld.Covers, handed in by the wiring: the
+--                               engine uses nothing of capture). With none handed in, Known knows no hours
+--
 -- The kept sums: one set for the add-on, for each guild by its place: the sales and gold in the days counted from
 -- `since` (the clock at their making less the days counted), the sales and gold kept, and the time of its oldest
 -- sale. Every reader of a guild's sales reads them here; nothing else walks the items for them. What changes them:
 --   a sale added (Sales.ADDED)       added to its guild's sums: kept, and counted where its time is from `since`
---   a sale summed (Sales.SUMMED)     counted by the middle of its day instead of its time; the oldest becomes the
---                                    day's first second where that is earlier
 --   records shed by a merge (Sales.Shed: retention past 28 days, a forget of every sale)
 --                                    a walk; the kept sums show meanwhile. A walk that met a merge under way is
 --                                    made again at the next showing after it, since what a merge sheds goes only
@@ -46,11 +55,12 @@
 -- The moves of an item's fold change no guild's sales; a fold's moves made between two items' turns in a walk can
 -- count their sales twice or not at all until the next walk.
 --
--- A walk reads every item's sales once, CHUNK items between two looks at the clock, into sums of its own beside
--- the kept ones (shown meanwhile); a sale added or summed meanwhile goes into the walk's sums too where its item was
+-- A walk reads every item's sales once, looking at the clock after each item, into sums of its own beside
+-- the kept ones (shown meanwhile); a sale added meanwhile goes into the walk's sums too where its item was
 -- walked already. Its steps are the background job's, or those of a reading that waits for it. One log line as a
--- walk ends, where it walked any item (with no guild kept, none is walked): how long, how many items, why. Held: a few arrays of numbers by guild (44 at the most), nothing made
--- per item or per showing once warm.
+-- walk ends, where it walked any item (with no guild kept, none is walked): how long, how many items, why. Held: a few arrays of numbers by guild (44 at the most), and two arrays of
+-- HOURS numbers a guild and more, the kept hours (those since the making added) and the walk's; nothing made per
+-- item or per showing once warm.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
@@ -62,7 +72,9 @@ local Sales = GM.Sales
 local Rows = GM.Rows
 local Readings = GM.Readings
 
-local ceil = math.ceil
+local ceil, floor = math.ceil, math.floor
+
+local TraderTable = GM.TraderTable
 
 local GuildSales = {}
 
@@ -70,16 +82,20 @@ GuildSales.MADE = "guild sales made"
 Signal.Declare(GuildSales.MADE)
 
 local DAY = 86400
-local CHUNK = 64
 -- How long the window's start may lag the clock before a showing begins a walk: sales of the hour past the days
 -- counted stay counted until then, 1/168 of a week's sales. A walk costs about 1.15 s of the console's time for
 -- 22,000 items (export 108), so one an hour at the most is under 0.05% of it.
 local AGE_S = 3600
 local NONE = math.huge     -- the oldest sale of a guild with none
 local COLUMNS = { "guild", "sales", "gold", "days", "salesDay", "goldDay", "salesKept", "goldKept" }
+-- The hours a guild's sales are kept by the hour: the 28 days the store keeps sales (Sales.Retain) and their first
+-- hour. The traders' table takes a trader's lines as far back as its guild has stood where it stands, which can be
+-- weeks; no hour older than the sales kept can be known whole. Two arrays a guild of these: about 11 KB each.
+local HOURS = 28 * 24 + 1
 
 local function Sums()
-  return { sales = {}, gold = {}, salesKept = {}, goldKept = {}, oldest = {}, since = 0 }
+  return { sales = {}, gold = {}, salesKept = {}, goldKept = {}, oldest = {}, newest = {}, since = 0, hours = {},
+    base = 0 }
 end
 
 local K, W = Sums(), Sums()            -- the kept sums; the walk's
@@ -88,10 +104,19 @@ local kept = { whole = false, at = 0, days = 0, shed = 0, store = nil, lost = ni
 local walk = { on = false, at = 1, now = 0, days = 0, shed = 0, merging = false, store = nil, why = nil, items = 0,
   askedMs = 0, ownMs = 0, steps = 0 }
 local held = {}                        -- caller -> its reading's holder and job
+local covers = nil                     -- GuildSales.Covers's function
 local ids = {}                         -- scratch: Sales.Guilds
 
 local function Clear(S, p)
-  S.sales[p], S.gold[p], S.salesKept[p], S.goldKept[p], S.oldest[p] = 0, 0, 0, 0, NONE
+  S.sales[p], S.gold[p], S.salesKept[p], S.goldKept[p], S.oldest[p], S.newest[p] = 0, 0, 0, 0, NONE, 0
+  local a = S.hours[p] or {}
+  for h in pairs(a) do
+    a[h] = nil
+  end
+  for h = 1, HOURS do
+    a[h] = 0
+  end
+  S.hours[p] = a
 end
 
 local function Place(guildId)
@@ -114,18 +139,17 @@ local function Add(S, p, sales, gold, counted, time)
   if time < S.oldest[p] then
     S.oldest[p] = time
   end
+  if time > S.newest[p] then
+    S.newest[p] = time
+  end
 end
 
--- A single sale taken into its day's sum: counted by the middle of the day instead of its time.
-local function Summed(S, p, price, time, day)
-  if time >= S.since then
-    S.sales[p], S.gold[p] = S.sales[p] - 1, S.gold[p] - price
-  end
-  if day + DAY / 2 >= S.since then
-    S.sales[p], S.gold[p] = S.sales[p] + 1, S.gold[p] + price
-  end
-  if day < S.oldest[p] then
-    S.oldest[p] = day
+-- A single sale not his into its hour, where the hour is kept.
+local function Hour(S, p, time)
+  local h = floor(time / 3600) - S.base + 1
+  if h >= 1 then
+    local a = S.hours[p]
+    a[h] = (a[h] or 0) + 1
   end
 end
 
@@ -140,12 +164,18 @@ local function Reset(why)
   walk.on = false
 end
 
+-- One item's sales walked whole: a piece of the walk. Its run is opened once for it (the store's cursor follows the
+-- item's sales), so the piece is not cut: the busiest item's is the walk's longest piece.
 local function Item(item)
   local since = W.since
   for i = 1, Sales.Open(item) do
-    local _, guildId, quantity, price, time = Sales.Read(i)
+    local _, guildId, quantity, price, time, own = Sales.Read(i)
     if quantity > 0 then
-      Add(W, Place(guildId), 1, price, time >= since, time)
+      local p = Place(guildId)
+      Add(W, p, 1, price, time >= since, time)
+      if not own then
+        Hour(W, p, time)
+      end
     end
   end
   for i = 1, Sales.OpenSums(item) do
@@ -162,14 +192,16 @@ local function End(tell)
   walk.on = false
   for p = 1, guilds do
     K.sales[p], K.gold[p], K.salesKept[p], K.goldKept[p] = W.sales[p], W.gold[p], W.salesKept[p], W.goldKept[p]
-    K.oldest[p] = W.oldest[p]
+    K.oldest[p], K.newest[p] = W.oldest[p], W.newest[p]
   end
   K.since = W.since
+  K.hours, W.hours, K.base = W.hours, K.hours, W.base
   local _, merging = Sales.Shed()
   kept.whole, kept.at, kept.days, kept.lost = true, walk.now, walk.days, nil
   kept.shed = (walk.merging or merging) and -1 or walk.shed
+  TraderTable.Rescale()
   if walk.items > 0 then
-    Log.Add("engine", "guild sales: made whole in %.0f ms (its own %.0f ms in %.0f step(s)), %.0f items walked, "
+    Log.Add("engine N03", "guild sales: made whole in %.0f ms (its own %.0f ms in %.0f step(s)), %.0f items walked, "
       .. "%.0f guild(s); why: %s", Clock.Ms() - walk.askedMs, walk.ownMs, walk.steps, walk.items, guilds, walk.why)
   end
   if tell then
@@ -184,13 +216,9 @@ local function Walk(deadline, tell)
   end
   local began, last = Clock.Ms(), Items.Count()
   while walk.at <= last do
-    local to = walk.at + CHUNK - 1 < last and walk.at + CHUNK - 1 or last
-    for item = walk.at, to do
-      Item(item)
-    end
-    walk.items = walk.items + to - walk.at + 1
-    walk.at = to + 1
-    if Clock.Ms() >= deadline and walk.at <= last then
+    Item(walk.at)
+    walk.items, walk.at = walk.items + 1, walk.at + 1
+    if Clock.Ms() >= deadline then
       break
     end
   end
@@ -212,7 +240,7 @@ local function Begin(why)
   walk.shed, walk.merging = Sales.Shed()
   walk.days, walk.store = Settings.Get("daysCounted"), Sales.Store()
   walk.askedMs, walk.ownMs, walk.steps = Clock.Ms(), 0, 0
-  W.since = now - walk.days * DAY
+  W.since, W.base = now - walk.days * DAY, floor(now / 3600) - HOURS + 1
   for p = 1, guilds do
     Clear(W, p)
   end
@@ -330,30 +358,59 @@ function GuildSales.Slot(R, guildId)
   return nil
 end
 
-Signal.On(Sales.ADDED, function(item, guildId, price, time)
+Signal.On(Sales.ADDED, function(item, guildId, price, time, own)
   if kept.store ~= Sales.Store() then
     return
   end
   local p = Place(guildId)
   if kept.whole then
     Add(K, p, 1, price, time >= K.since, time)
+    if not own then
+      Hour(K, p, time)
+    end
   end
   if walk.on and item < walk.at then
     Add(W, p, 1, price, time >= W.since, time)
+    if not own then
+      Hour(W, p, time)
+    end
   end
 end)
 
-Signal.On(Sales.SUMMED, function(item, guildId, price, time, day)
-  if kept.store ~= Sales.Store() then
-    return
+function GuildSales.Covers(fn)
+  covers = fn
+end
+
+-- The guild's sales from `from` to `to` (seconds), his own left out, from the kept hours: an hour the span cuts
+-- counts its share, its sales taken as spread evenly over it. Nothing where the sums kept are not whole or of
+-- other facts, where `from` is older than the hours kept, or where its history read does not hold every sale of
+-- those seconds (covers): a gap would read as hours that sold nothing.
+local function Between(guildId, from, to)
+  local p = placeOf[guildId]
+  if not (kept.whole and kept.store == Sales.Store() and p and from >= K.base * 3600 and covers
+      and covers(guildId, from, to)) then
+    return nil
   end
-  local p = Place(guildId)
-  if kept.whole then
-    Summed(K, p, price, time, day)
+  local a, base, sales = K.hours[p], K.base, 0
+  for h = floor(from / 3600), floor((to - 1) / 3600) do
+    local start = h * 3600
+    local cut = ((start + 3600 < to and start + 3600 or to) - (start > from and start or from)) / 3600
+    sales = sales + (a[h - base + 1] or 0) * cut
   end
-  if walk.on and item < walk.at then
-    Summed(W, p, price, time, day)
+  return sales
+end
+
+-- The time of the guild's newest sale kept (0: none), from the kept sums; nothing where they are not whole or are
+-- of other facts.
+local function Newest(guildId)
+  if not (kept.whole and kept.store == Sales.Store()) then
+    return nil
   end
-end)
+  local p = placeOf[guildId]
+  return p and K.newest[p] or 0
+end
+
+TraderTable.Known(Between)
+TraderTable.Newest(Newest)
 
 GM.GuildSales = GuildSales

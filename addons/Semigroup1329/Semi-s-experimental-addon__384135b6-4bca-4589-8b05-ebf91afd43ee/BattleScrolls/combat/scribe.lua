@@ -10,7 +10,7 @@
 --   - Push encounters to storage
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

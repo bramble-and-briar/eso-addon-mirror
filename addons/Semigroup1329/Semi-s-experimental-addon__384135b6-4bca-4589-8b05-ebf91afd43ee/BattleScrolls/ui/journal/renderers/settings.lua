@@ -7,7 +7,7 @@
 -- require a refresh callback for list updates.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

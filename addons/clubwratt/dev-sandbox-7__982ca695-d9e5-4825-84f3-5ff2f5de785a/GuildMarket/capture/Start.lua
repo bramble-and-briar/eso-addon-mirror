@@ -22,7 +22,7 @@ Signal.On(Vars.READY, function(root, account, megaserver)
   end
   local opened = Saved.Open(root[account], megaserver)
   if not opened then
-    Log.Add("start", "the saved data of %s on %s was not read: nothing is collected this session", account, megaserver)
+    Log.Add("start O01", "the saved data of %s on %s was not read: nothing is collected this session", account, megaserver)
   end
   Signal.Emit(Start.OPENED, opened)
 end)

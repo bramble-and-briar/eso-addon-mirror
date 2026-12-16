@@ -228,7 +228,7 @@ function Builds:SyncRadial()
                     if current then
                         Builds:Load(current)
                     else
-                        Shared.Say("This character doesn't have a build " .. n .. ".")
+                        Shared.Say("No build " .. n .. " on this character.")
                     end
                 end,
                 "Loads build " .. n .. " on any character. On this character, that's " .. build.name .. ".")
@@ -240,7 +240,7 @@ function Builds:SyncRadial()
                     if current then
                         Builds:Load(current)
                     else
-                        Shared.Say("That build isn't on this character.")
+                        Shared.Say("That build is on a different character.")
                     end
                 end,
                 "Loads your " .. build.name .. " build.")
@@ -266,9 +266,9 @@ local function LoadOption(build)
         buttonText = "Load",
         disabled   = IsOff,
         tooltip    = function()
-            return "Loads this build.\n" .. ME:Bullets({
-                    "If your champion points need a respec, you need " .. Shared.RespecGold(),
-                    "Add-ons can't change your mundus stone, so you'll get a message if you need to visit a different one",
+            return "Puts this build on your character.\n" .. ME:Bullets({
+                    "If your CP needs a respec, it costs " .. Shared.RespecGold(),
+                    "Add-ons can't change your " .. ME:GameIcon("mundus") .. "mundus stone, so you get a message when you need a different one",
                 }) .. "\n\n" .. Shared.BuildDetails(build)
         end,
         func       = function() Builds:Load(build) end,
@@ -281,7 +281,7 @@ local function OverviewOption(build)
         name       = "Overview",
         buttonText = "Overview",
         disabled   = IsOff,
-        tooltip    = "Shows everything saved in this build.",
+        tooltip    = "Shows everything saved in this build on one screen.",
         func       = function() Builds:ShowOverview(build) end,
     }
 end
@@ -321,16 +321,18 @@ local function BuildPage(build)
                 buttonText = "Save",
                 disabled   = IsOff,
                 confirm    = function() return "Replace " .. build.name .. " with your current setup?" end,
-                tooltip    = "Replaces this build with your current setup.\n\n"
-                    .. "Your stats are saved too, including any buffs, debuffs and food you have, so save:\n"
-                    .. ME:Bullets({ "Out of combat", "With your usual food on" }),
+                tooltip    = function()
+                    return "Replaces this build with what you have on now.\n\n"
+                        .. "Your stats are saved too, buffs and food included, so save:\n"
+                        .. ME:Bullets({ "Out of combat", ME:GameIcon("food") .. "With your usual food on" })
+                end,
                 func       = function() Builds:Overwrite(build) end,
             },
             {
                 type     = "editbox",
                 name     = "Rename",
                 disabled = IsOff,
-                tooltip  = "Changes the name of this build.",
+                tooltip  = "Changes this build's name.",
                 getFunc  = function() return build.name end,
                 setFunc  = function(val) Builds:Rename(build, val) end,
             },
@@ -340,7 +342,7 @@ local function BuildPage(build)
                 buttonText = "Delete",
                 disabled   = IsOff,
                 confirm    = function() return "Delete " .. build.name .. "? This can't be undone." end,
-                tooltip    = "Deletes this build.\n\n" .. ME:TipWarn("This can't be undone."),
+                tooltip    = "Deletes this build for good.\n\n" .. ME:TipWarn("This can't be undone."),
                 func       = function() Builds:Delete(build) end,
             },
             OverviewOption(build),
@@ -349,11 +351,114 @@ local function BuildPage(build)
                 name       = "Share",
                 buttonText = "Share",
                 disabled   = IsOff,
-                tooltip    = "Shares this build with everyone in your group who has " .. ME:Brand("All In One") .. ".\n\n"
-                    .. "They'll find it in " .. ME:TipName("Builds → Shared Builds") .. ".",
+                tooltip    = "Sends this build to everyone in your group who has " .. ME:Brand("All In One") .. ".\n\n"
+                    .. "They find it in " .. ME:TipName("Builds → Shared Builds") .. ".",
                 func       = function() if ME.SharedBuilds then ME.SharedBuilds:ShareBuild(build) end end,
             },
         },
+    }
+end
+
+local function ClassMarkup(classId)
+    if not (classId and classId ~= 0 and ZO_GetGamepadClassIcon) then return "" end
+    local icon = ZO_GetGamepadClassIcon(classId)
+    if not icon or icon == "" then return "" end
+    return "|c" .. ME:ClassHex(classId) .. zo_iconFormatInheritColor(icon, 36, 36) .. "|r "
+end
+
+local function OtherCharacters()
+    local raw = AllinOne_CharVars
+    local profile = type(raw) == "table" and raw.Default
+    local account = type(profile) == "table" and profile[GetDisplayName()]
+    if type(account) ~= "table" then return {} end
+    local current = GetCurrentCharacterId()
+    local list = {}
+    for i = 1, GetNumCharacters() do
+        local name, _, _, classId, _, _, id = GetCharacterInfo(i)
+        if id and id ~= current then
+            local data = account[id]
+            local builds = type(data) == "table" and data.builds
+            if type(builds) == "table" and #builds > 0 then
+                list[#list + 1] = { name = zo_strformat("<<1>>", name), classId = classId, builds = builds }
+            end
+        end
+    end
+    table.sort(list, function(a, b) return a.name < b.name end)
+    return list
+end
+
+local function OtherBuildPage(character, build)
+    local function Details()
+        local text = "From " .. ME:Accent(character.name) .. "."
+        local saved = Shared.BuildDetails(build)
+        if saved ~= "" then text = text .. "\n" .. saved end
+        return text
+    end
+    return {
+        type     = "submenu",
+        name     = function() return tostring(build.name) end,
+        icon     = RADIAL_ICON,
+        disabled = IsOff,
+        tooltip  = Details,
+        options  = {
+            {
+                type       = "button",
+                name       = "Overview",
+                buttonText = "Overview",
+                disabled   = IsOff,
+                tooltip    = function() return "Shows everything saved in this build on one screen.\n\n" .. Details() end,
+                func       = function() Builds:ShowOverview(build) end,
+            },
+            {
+                type       = "button",
+                name       = "Share",
+                buttonText = "Share",
+                disabled   = IsOff,
+                tooltip    = "Sends this build to everyone in your group who has " .. ME:Brand("All In One") .. ".\n\n"
+                    .. "They find it in " .. ME:TipName("Builds → Shared Builds") .. ".",
+                func       = function() if ME.SharedBuilds then ME.SharedBuilds:ShareBuild(build) end end,
+            },
+        },
+    }
+end
+
+local function CharacterPage(character)
+    local count = #character.builds
+    return {
+        type     = "submenu",
+        name     = ClassMarkup(character.classId) .. character.name,
+        disabled = IsOff,
+        tooltip  = character.name .. " has " .. Shared.Plural(count, "saved build") .. ".",
+        options  = function()
+            local options = {}
+            for i = 1, #character.builds do
+                options[#options + 1] = OtherBuildPage(character, character.builds[i])
+            end
+            return options
+        end,
+    }
+end
+
+local function OtherCharactersOption()
+    return {
+        type     = "submenu",
+        name     = "Other Characters",
+        icon     = SUBMENU_ICON,
+        disabled = IsOff,
+        tooltip  = "Builds saved on your other characters. Open one to see its " .. ME:TipName("Overview") .. " or " .. ME:TipName("Share") .. " it with your group.\n\n"
+            .. ME:Bullets({
+                "You can't load them here, since they're for another character",
+                "They update when you log out of that character, or type /reloadui on it",
+            }),
+        options  = function()
+            local options = {}
+            local list = OtherCharacters()
+            if #list == 0 then
+                options[1] = { type = "header", name = "None of your other characters have saved builds yet." }
+            end
+            for i = 1, #list do options[#options + 1] = CharacterPage(list[i]) end
+            return options
+        end,
     }
 end
 
@@ -364,7 +469,7 @@ function Builds:PageOptions()
             name    = "Enabled",
             preset  = "YES_NO",
             default = Builds.charDefaults.buildsEnabled,
-            tooltip = "Lets you save and load builds.",
+            tooltip = "Lets you save and load builds.\n\n" .. ME:DefaultTip("No"),
             getFunc = function() return Shared.IsOn() end,
             setFunc = function(val)
                 Shared.CV().buildsEnabled = val
@@ -375,9 +480,11 @@ function Builds:PageOptions()
             type     = "editbox",
             name     = "Save New Build",
             disabled = IsOff,
-            tooltip  = "Saves your current setup as a new build.\n\n"
-                .. "Your stats are saved too, including any buffs, debuffs and food you have, so save:\n"
-                .. ME:Bullets({ "Out of combat", "With your usual food on" }),
+            tooltip  = function()
+                return "Type a name to save what you have on now as a new build.\n\n"
+                    .. "Your stats are saved too, buffs and food included, so save:\n"
+                    .. ME:Bullets({ "Out of combat", ME:GameIcon("food") .. "With your usual food on" })
+            end,
             getFunc  = function() return "" end,
             setFunc  = function(val) Builds:SaveNew(val) end,
         },
@@ -389,6 +496,7 @@ function Builds:PageOptions()
     for i = 1, #builds do
         options[#options + 1] = BuildPage(builds[i])
     end
+    options[#options + 1] = OtherCharactersOption()
     if ME.SharedBuilds then options[#options + 1] = ME.SharedBuilds:MenuOption() end
     return options
 end
@@ -400,16 +508,17 @@ function Builds:GetOptions()
             name    = "Builds",
             icon    = SUBMENU_ICON,
             tooltip = function()
-                return "Saves builds you can load again, as many as you want. Each build has your:\n" .. ME:Bullets({
-                        "Skills and bars",
+                return "Save as many builds as you want, no extra Armory slots needed. Each build has your:\n" .. ME:Bullets({
+                        "Skills on both bars",
                         "Attributes",
-                        "Champion points",
+                        "CP (champion points)",
                         "Gear",
                         "Quickslots",
                     }) .. "\n\nYou can also:\n" .. ME:Bullets({
                         "Load builds from the quickslot wheel, if you have LibRadialMenu",
-                        "Save armory builds from the Armory",
+                        "Save a build from the Armory",
                         "Share builds with your group, and see theirs in " .. ME:TipName("Shared Builds"),
+                        "See your other characters' builds in " .. ME:TipName("Other Characters"),
                     }) .. "\n\n" .. ME.SAVED_CHARACTER_TIP
             end,
             options = function() return Builds:PageOptions() end,
@@ -422,6 +531,7 @@ end
 -- Lifecycle
 --------------------------------------------------
 function Builds:Init()
+    Shared.CompactAll()
     self.clean = Shared.CleanBuild()
     self:SyncRadial()
     Shared.WatchArmory()

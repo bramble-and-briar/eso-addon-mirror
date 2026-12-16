@@ -1,4 +1,4 @@
--- Fury's Quality of Life - Dungeon Finder A to Z
+-- Fury's Quality of Life - Dungeon A to Z
 -- Idea from DungeonOrder by KrykiZZ (credited in the settings, README and ESOUI page). Our own code.
 --
 -- The game sorts the dungeon list of the group finder once, when the UI loads. With the switch

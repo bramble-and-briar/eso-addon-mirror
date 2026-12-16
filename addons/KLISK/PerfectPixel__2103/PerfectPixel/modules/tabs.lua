@@ -1,4 +1,4 @@
-local PP = PP ---@class PP
+local PP = PP ---@class (partial) PP
 
 PP.tabs = function()
 --===============================================================================================--
@@ -7,12 +7,13 @@ PP.tabs = function()
 		TopBarBG_toggle					= true,
 		MenuBarLabel_toggle				= true,
 	}
-	local SV = ZO_SavedVars:NewAccountWide(PP.ADDON_NAME, SV_VER, "Tabs", DEF, GetWorldName())
+	local SV = PP:AddNewSavedVars(SV_VER, "Tabs", DEF)
 	---------------------------------------------
 	table.insert(PP.optionsData,
 	{	type				= "submenu",
 		name				= GetString(PP_LAM_TABS),
 		controls = {
+	--[[ 2026-12-15 Baertram: Not used anywhere?
 			{	type				= "checkbox",
 				name				= GetString(PP_LAM_TABS_HIDE_MENU_BAR_LABEL),
 				getFunc				= function() return SV.MenuBarLabel_toggle end,
@@ -20,6 +21,7 @@ PP.tabs = function()
 				default				= DEF.MenuBarLabel_toggle,
 				requiresReload		= true,
 			},
+	]]
 			{	type				= "checkbox",
 				name				= GetString(PP_LAM_TABS_HIDE_TOP_BAR_BG),
 				getFunc				= function() return SV.TopBarBG_toggle end,

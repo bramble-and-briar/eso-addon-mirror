@@ -62,7 +62,11 @@ end
 
 local function base64dec(data)
     local b = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
-    local clean = data:gsub("[^" .. b .. "=]", "")
+    if type(data) ~= "string" or #data > 360000 then return nil end
+    local clean = data:gsub("%s", "")
+    if #clean == 0 or #clean % 4 ~= 0 or not clean:match("^[A-Za-z0-9+/]*=?=?$") then
+        return nil
+    end
     local t = {}
     local i = 1
 
@@ -92,15 +96,125 @@ local function base64dec(data)
     return table.concat(t)
 end
 
+-- Reads only the table literals produced by the preset exporters.
+local function parsePresetLiteral(text)
+    if type(text) ~= "string" or #text > 262144 then return nil end
+    local pos, len, count = 1, #text, 0
+    local function skip()
+        local _, last = text:find("^%s*", pos)
+        pos = last + 1
+    end
+    local function take(char)
+        skip()
+        if text:sub(pos, pos) ~= char then return false end
+        pos = pos + 1
+        return true
+    end
+    local function readString()
+        if not take('"') then return nil end
+        local parts = {}
+        local start = pos
+        while pos <= len do
+            local c = text:sub(pos, pos)
+            if c == '"' then
+                parts[#parts + 1] = text:sub(start, pos - 1)
+                pos = pos + 1
+                return table.concat(parts)
+            elseif c == "\\" then
+                parts[#parts + 1] = text:sub(start, pos - 1)
+                local esc = text:sub(pos + 1, pos + 1)
+                if esc ~= '"' and esc ~= "\\" then return nil end
+                parts[#parts + 1] = esc
+                pos = pos + 2
+                start = pos
+            else
+                pos = pos + 1
+            end
+        end
+        return nil
+    end
+    local readValue
+    local function readTable(depth)
+        if depth > 8 or not take("{") then return nil, false end
+        local result, seen, index = {}, {}, 1
+        if take("}") then return result, true end
+        while pos <= len do
+            skip()
+            local key, last = text:match("^([%a_][%w_]*)()", pos)
+            if key then
+                local saved = pos
+                pos = last
+                if not take("=") then key, pos = nil, saved end
+            end
+            if not key then key, index = index, index + 1 end
+            if seen[key] then return nil, false end
+            seen[key] = true
+            local value, ok = readValue(depth + 1)
+            if not ok then return nil, false end
+            result[key] = value
+            if take("}") then return result, true end
+            if not take(",") then return nil, false end
+            if take("}") then return result, true end
+        end
+        return nil, false
+    end
+    readValue = function(depth)
+        count = count + 1
+        if count > 32768 or depth > 8 then return nil, false end
+        skip()
+        local c = text:sub(pos, pos)
+        if c == "{" then return readTable(depth) end
+        if c == '"' then
+            local value = readString()
+            return value, value ~= nil
+        end
+        local word, last = text:match("^([%a_][%w_]*)()", pos)
+        if word then
+            pos = last
+            if word == "true" then return true, true end
+            if word == "false" then return false, true end
+            if word == "nil" then return nil, true end
+            return nil, false
+        end
+        local token, nextPos = text:match("^([%+%-%.%d][%d%.eE%+%-]*)()", pos)
+        if not token then return nil, false end
+        local number = tonumber(token)
+        if not number or number ~= number or math.abs(number) == math.huge then
+            return nil, false
+        end
+        pos = nextPos
+        return number, true
+    end
+    local result, ok = readValue(1)
+    skip()
+    if not ok or type(result) ~= "table" or pos <= len then return nil end
+    return result
+end
+
+local function isArray(value)
+    if type(value) ~= "table" then return false end
+    local count, maxIndex = 0, 0
+    for k in pairs(value) do
+        if type(k) ~= "number" or k < 1 or k % 1 ~= 0 then return false end
+        count = count + 1
+        if k > maxIndex then maxIndex = k end
+    end
+    return count == maxIndex
+end
+
 -- Blocking
--- Strenges Deserialisieren eines Settings-Objekts
 local function _deserialize_settings_from_lua_table(luaText)
-  local chunk, err = zo_loadstring("return " .. luaText)
-  if not chunk then return nil, "load:"..tostring(err) end
-  local ok, tbl = pcall(chunk)
-  if not ok or type(tbl) ~= "table" then return nil, "pcall" end
-  if tbl.version ~= 2 or type(tbl.settings) ~= "table" then return nil, "bad_hdr" end
-  return tbl
+    local tbl = parsePresetLiteral(luaText)
+    if not tbl or tbl.version ~= 2 or type(tbl.settings) ~= "table" then
+        return nil, "bad_hdr"
+    end
+    for k, v in pairs(tbl.settings) do
+        local kind = type(v)
+        if type(k) ~= "string" or (kind ~= "boolean" and kind ~= "number" and kind ~= "string") then
+            return nil, "bad_setting"
+        end
+    end
+    return tbl
 end
 
 -- Baut eine "Whitelist + erwartete Typen" aus dem aktuellen Preset
@@ -135,7 +249,7 @@ end
 
 -- Neuer Import: v2 bevorzugt, altes /key=value/ als Fallback
 function BSCAS:ImportBlocked(text)
-  if not text or text == "" then
+  if type(text) ~= "string" or text == "" or #text > 360000 then
     CHAT_ROUTER:AddSystemMessage("|cFF0000[AdvancedSynergy]|r Empty import.")
     return false
   end
@@ -146,7 +260,7 @@ function BSCAS:ImportBlocked(text)
     CHAT_ROUTER:AddSystemMessage("|cFF0000[AdvancedSynergy]|r Preset not found.")
     return false
   end
-  local schema = _build_schema_from_dest(dest)
+  local schema = _build_schema_from_dest(self:GetBlockingShareSchemaTemplate())
 
   -- 1) Neuer Container (Base64 + Lua-Table)
   do
@@ -161,7 +275,8 @@ function BSCAS:ImportBlocked(text)
             if vt == expected then
               dest[k] = v
             elseif expected == "number" and (vt == "string" and tonumber(v)) then
-              dest[k] = tonumber(v)
+              local n = tonumber(v)
+              if n == n and math.abs(n) ~= math.huge then dest[k] = n end
             elseif expected == "boolean" then
               if vt == "string" then
                 local s = v:lower()
@@ -185,16 +300,17 @@ function BSCAS:ImportBlocked(text)
   -- 2) Legacy-Format: /key=value/
   local matched = false
   for key, value in string.gmatch(text, "/(.-)=(.-)/") do
-    matched = true
     local expected = schema[key]
     if expected then
       if expected == "boolean" then
         local s = tostring(value):lower()
-        dest[key] = (s == "true" or s == "1")
+        if s == "true" or s == "1" then dest[key], matched = true, true
+        elseif s == "false" or s == "0" then dest[key], matched = false, true end
       elseif expected == "number" then
-        dest[key] = tonumber(value) or dest[key]
+        local n = tonumber(value)
+        if n and n == n and math.abs(n) ~= math.huge then dest[key], matched = n, true end
       else
-        dest[key] = value
+        dest[key], matched = value, true
       end
     end
   end
@@ -235,55 +351,23 @@ local function _serialize_preset_to_lua_table(presetName, preset)
     return table.concat(out)
 end
 
--- Parst das Lua-Tabellenliteral sicher zurück in ein Table
+-- Priority
 local function _deserialize_preset_from_lua_table(luaText)
-    -- Sicherheit: nur return <table>
-    local chunk, err = zo_loadstring("return " .. luaText)
-    if not chunk then
-        return nil, "load:" .. tostring(err)
+    local tbl = parsePresetLiteral(luaText)
+    if not tbl or tbl.version ~= 1 or type(tbl.name) ~= "string" or not isArray(tbl.groups) then
+        return nil, "bad_header"
     end
-    local ok, tbl = pcall(chunk)
-    if not ok then
-        return nil, "pcall:" .. tostring(tbl)
-    end
-    if type(tbl) ~= "table" then
-        return nil, "not_a_table"
-    end
-    -- Minimal-Validierung
-    if tbl.version ~= 1 then
-        return nil, "bad_version"
-    end
-    if type(tbl.name) ~= "string" then
-        return nil, "bad_name"
-    end
-    if type(tbl.groups) ~= "table" then
-        return nil, "bad_groups"
-    end
-    -- Feldformen der Gruppen prüfen
     for i, g in ipairs(tbl.groups) do
-        if type(g) ~= "table" then
-            return nil, "group_not_table@" .. i
+        if type(g) ~= "table" or type(g.name) ~= "string" then return nil, "bad_group" end
+        if g.uid ~= nil and (type(g.uid) ~= "number" or g.uid < 0 or g.uid % 1 ~= 0) then
+            return nil, "bad_uid"
         end
-        if type(g.name) ~= "string" then
-            return nil, "group_bad_name@" .. i
-        end
-        if g.uid ~= nil and type(g.uid) ~= "number" then
-            return nil, "group_bad_uid@" .. i
-        end
-        if type(g.synergies or {}) ~= "table" then
-            return nil, "group_bad_synergies@" .. i
-        end
-        -- alle Synergy-IDs numerisch machen
-        if g.synergies then
-            for si, v in ipairs(g.synergies) do
-                local n = tonumber(v)
-                if not n then
-                    return nil, "group_synergy_non_number@" .. i .. "/" .. si
-                end
-                g.synergies[si] = n
-            end
-        else
-            g.synergies = {}
+        if g.synergies == nil then g.synergies = {} end
+        if not isArray(g.synergies) then return nil, "bad_synergies" end
+        for si, v in ipairs(g.synergies) do
+            local n = tonumber(v)
+            if not n or n < 1 or n > 4294967295 or n % 1 ~= 0 then return nil, "bad_synergy_id" end
+            g.synergies[si] = n
         end
     end
     return tbl

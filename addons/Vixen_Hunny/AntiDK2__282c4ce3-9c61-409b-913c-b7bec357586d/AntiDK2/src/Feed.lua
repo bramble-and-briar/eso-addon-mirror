@@ -153,9 +153,10 @@ local function OnStunCombat(_, result, _, abilityName, _, _, sourceName, sourceT
 end
 
 -- the stun as a debuff on you, in case no combat event names it
-local function OnStunEffect(_, changeType, _, effectName, _, _, _, _, _, buffType, _, _, _, _, _, abilityId, sourceType)
+-- (arg 10 is the game's unused deprecatedBuffType; effectType is arg 11)
+local function OnStunEffect(_, changeType, _, effectName, _, _, _, _, _, _, effectType, _, _, _, _, abilityId, sourceType)
     if changeType ~= EFFECT_RESULT_GAINED then return end
-    if buffType ~= BUFF_EFFECT_TYPE_DEBUFF then return end       -- buffs are never a threat
+    if effectType ~= BUFF_EFFECT_TYPE_DEBUFF then return end       -- buffs are never a threat
     if FRIENDLY[sourceType] then return end                       -- yours / your group's
     local fam = FamilyOf(abilityId, effectName)
     if fam then T.OnDangerFamily(fam, abilityId, "") end
@@ -187,6 +188,7 @@ end
 local function OnTargetEffect(_, changeType, _, _, _, _, _, stackCount, _, _, _, _, _, unitName, _, abilityId)
     local name = ADK.CleanName(unitName)
     if name == "" or ADK.IsPlayerName(name) then return end
+    if not IsUnitAttackable("reticleover") then return end      -- a friendly DK is no threat
     local stacks = (changeType == EFFECT_RESULT_FADED) and 0 or (stackCount or 1)
     if abilityId == IDS.MOLTEN_WHIP then
         T.SetWhipStacks(name, stacks)
@@ -233,20 +235,32 @@ function Feed.EnsureLogging()
 end
 
 local function OnCombatState(_, inCombat)
-    ADK.UI.Kit.SetInCombat(inCombat)
+    ADK.UI.Kit.RefreshVisibility()
+    zo_callLater(ADK.UI.Kit.RefreshVisibility, 250)   -- in case the event beat IsUnitInCombat
     if inCombat then
+        T.DropTestData()
         Feed.EnsureLogging()
     else
         T.ScheduleHistoryFlush()
     end
 end
 
+-- Every zone change: nothing from the last zone may stay on screen.
+local function OnZoned() ADK.ClearFrames() end
+
+-- Before a reload / logout / zone change: close the running fight and write
+-- the buffered history while the old zone is still known.
+local function OnLeaving()
+    T.OnFightEnded()
+    T.FlushHistory()
+end
+
 function Feed.Init()
     RegisterStunWatch()   -- works with or without LibFights
-    ADK.UI.Kit.SetInCombat(IsUnitInCombat("player"))
+    EVENT_MANAGER:RegisterForEvent(ADK.name .. "_Zoned", EVENT_PLAYER_ACTIVATED, ADK.Guard("Zone change", OnZoned))
+    EVENT_MANAGER:RegisterForEvent(ADK.name .. "_Alive", EVENT_PLAYER_ALIVE, ADK.Guard("Revive", ADK.UI.Kit.RefreshVisibility))
     EVENT_MANAGER:RegisterForEvent(ADK.name .. "_CombatState", EVENT_PLAYER_COMBAT_STATE, ADK.Guard("Combat state", OnCombatState))
-    -- write buffered history before a reload / logout / zone change
-    EVENT_MANAGER:RegisterForEvent(ADK.name .. "_Deactivated", EVENT_PLAYER_DEACTIVATED, ADK.Guard("History", T.FlushHistory))
+    EVENT_MANAGER:RegisterForEvent(ADK.name .. "_Deactivated", EVENT_PLAYER_DEACTIVATED, ADK.Guard("History", OnLeaving))
     if not Feed.HasLibFights() then
         ADK.Msg(ADK.Colorize(ADK.COLORS.DANGER, "LibFights is missing or out of date - combat tracking is off."))
         return false

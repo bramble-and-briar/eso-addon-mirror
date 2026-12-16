@@ -48,7 +48,7 @@ end
 -- One line of how many times a kind written came again this UI load.
 local function Tell(k)
   told[k] = again[k]
-  Log.Add("error", "%s came again %.0f time(s) this UI load, written once above", (string.gsub(kinds[k], "\n", ": ")),
+  Log.Add("error E01", "%s came again %.0f time(s) this UI load, written once above", (string.gsub(kinds[k], "\n", ": ")),
     again[k])
 end
 
@@ -78,9 +78,9 @@ local function Report(label, err)
   end
   writtenCount = writtenCount + 1
   written[key], kinds[writtenCount], again[writtenCount], told[writtenCount] = writtenCount, key, 0, 0
-  Log.Add("error", "%s: %s", tostring(label), text)
+  Log.Add("error E01", "%s: %s", tostring(label), text)
   if writtenCount == REMEMBERED_MOST then
-    Log.Add("error", "%.0f different errors written: later ones are counted and not written", REMEMBERED_MOST)
+    Log.Add("error E01", "%.0f different errors written: later ones are counted and not written", REMEMBERED_MOST)
   end
 end
 

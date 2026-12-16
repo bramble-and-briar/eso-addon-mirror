@@ -6,7 +6,7 @@
 -- on the combat state for later sharing via encounter share.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

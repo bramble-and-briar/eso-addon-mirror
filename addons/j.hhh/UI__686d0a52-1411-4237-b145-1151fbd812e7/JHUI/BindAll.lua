@@ -16,71 +16,63 @@ for _, bagName in ipairs({ "BAG_GUILDBANK", "BAG_BUYBACK", "BAG_DELETE" }) do
     end
 end
 
-function BA.BindAllUnknown(bag)
-    if not MyUIMover.Vars or type(BindItem)~="function" or type(GetBagSize)~="function" or type(IsItemLinkSetCollectionPiece)~="function" or type(IsItemSetCollectionPieceUnlocked)~="function" then return end
-	
-	if bag == nil then
-        bag = type(GetBankingBag) == "function" and GetBankingBag() or nil
+-- Only bind a still-present, unprotected, uncollected piece. Never report an
+-- unconfirmed command as a success.
+local function inCombat() return IsUnitInCombat and IsUnitInCombat("player") end
+local pending={}
+local function bind(bag,slot,link,automatic)
+    if automatic and not (BA.savedVariables and BA.savedVariables.autoBind) then return end
+    if BA.IsItemProtected(bag,slot) or GetItemLink(bag,slot,LINK_STYLE_BRACKETS)~=link then return end
+    local id=GetItemLinkItemId(link)
+    if not id or not IsItemLinkSetCollectionPiece(link) or IsItemSetCollectionPieceUnlocked(id) then return end
+    if inCombat() then
+        -- Retry only the original backpack item, not an entire bank after it closes.
+        if bag==BAG_BACKPACK then pending[slot]={link=link,automatic=automatic}; return true end
+        return
     end
-    if type(bag) ~= "number" then bag = BAG_BACKPACK end
-    if type(bag) ~= "number" then return end
-	
-	-- filter bags
-	if BA.disabledBags[bag] ~= nil then bag = BAG_BACKPACK end
-	
-	-- also iterate the eso plus bank
-	if bag == BAG_BANK and type(BAG_SUBSCRIBER_BANK)=="number" and type(IsESOPlusSubscriber)=="function" and IsESOPlusSubscriber() == true then BA.BindAllUnknown(BAG_SUBSCRIBER_BANK) end
-	
-	local items = {}
-	
-	-- scan bag
-	for slot = 0, (tonumber(GetBagSize(bag)) or 0) - 1 do
-		local itemLink = GetItemLink(bag, slot, LINK_STYLE_BRACKETS)
-		if IsItemLinkSetCollectionPiece(itemLink) == true and IsItemSetCollectionPieceUnlocked(GetItemLinkItemId(itemLink)) == false then
-			local itemName = GetItemLinkItemId(itemLink)
-			if itemName~=nil and items[itemName] == nil then
-				items[itemName] = {}
-				items[itemName].link = itemLink
-				items[itemName].slot = slot
-			end
-		end
-	end
-	
-	-- bind items
-	for item, info in pairs(items) do
-		if BA.IsItemProtected(bag, info.slot) == false and GetItemLink(bag, info.slot, LINK_STYLE_BRACKETS)==info.link and not IsItemSetCollectionPieceUnlocked(GetItemLinkItemId(info.link)) then
-			BindItem(bag, info.slot)
-			if BA.savedVariables and BA.savedVariables.printToChat == true then
-				d("Item bound: " .. info.link)
-			end
-		end
-	end
+    local ok,result
+    if IsProtectedFunction and IsProtectedFunction("BindItem") and CallSecureProtected then
+        ok,result=pcall(CallSecureProtected,"BindItem",bag,slot)
+    else
+        ok,result=pcall(BindItem,bag,slot)
+    end
+    if not ok or result==false then return end
+    if BA.savedVariables and BA.savedVariables.printToChat then
+        zo_callLater(function()
+            if IsItemSetCollectionPieceUnlocked(id) then d("Item bound: "..link) end
+        end,1000)
+    end
+    return true
 end
-
-function BA.BindUnknown(bag, slot)
-    if not MyUIMover.Vars or type(BindItem)~="function" then return end
-	if BA.IsItemProtected(bag, slot) == false then
-		local itemLink = GetItemLink(bag, slot, LINK_STYLE_BRACKETS)
-		if IsItemLinkSetCollectionPiece(itemLink) == true and IsItemSetCollectionPieceUnlocked(GetItemLinkItemId(itemLink)) == false then
-			BindItem(bag, slot)
-			if BA.savedVariables and BA.savedVariables.printToChat == true then
-				d("Item bound: " .. itemLink)
-			end
-		end
-	end
+function BA.BindAllUnknown(bag,automatic)
+    if not MyUIMover.Vars or type(BindItem)~="function" or type(GetBagSize)~="function" or type(IsItemLinkSetCollectionPiece)~="function" or type(IsItemSetCollectionPieceUnlocked)~="function" then return end
+    if bag==nil then bag=GetBankingBag and GetBankingBag() end
+    if type(bag)~="number" or BA.disabledBags[bag] then bag=BAG_BACKPACK end
+    if type(bag)~="number" then return end
+    if bag==BAG_BANK and type(BAG_SUBSCRIBER_BANK)=="number" and IsESOPlusSubscriber and IsESOPlusSubscriber() then BA.BindAllUnknown(BAG_SUBSCRIBER_BANK,automatic) end
+    local seen={}
+    for slot=0,(tonumber(GetBagSize(bag)) or 0)-1 do
+        local link=GetItemLink(bag,slot,LINK_STYLE_BRACKETS)
+        if link and link~="" and IsItemLinkSetCollectionPiece(link) and not BA.IsItemProtected(bag,slot) then
+            local id=GetItemLinkItemId(link)
+            if id and not seen[id] and not IsItemSetCollectionPieceUnlocked(id) then
+                seen[id]=bind(bag,slot,link,automatic)
+            end
+        end
+    end
 end
-
-function BA.OnInventoryUpdate(_, bag, slot, isNew, _, updateReason, _)
-	if BA.savedVariables and BA.savedVariables.autoBind == true then
-        if type(bag) ~= "number" or bag~=BAG_BACKPACK or not isNew then return end
-        if BA.cumulativeBinding[bag] ~= true then
-			BA.cumulativeBinding[bag] = true
-			zo_callLater(function()
-				BA.cumulativeBinding[bag] = nil
-				BA.BindAllUnknown(bag)
-			end, 2000)
-		end
-	end
+function BA.BindUnknown(bag,slot)
+    local link=GetItemLink(bag,slot,LINK_STYLE_BRACKETS)
+    if link and link~="" then bind(bag,slot,link,false) end
+end
+function BA.OnInventoryUpdate(_,bag,slot,isNew)
+    if not (BA.savedVariables and BA.savedVariables.autoBind and bag==BAG_BACKPACK and isNew) then return end
+    if BA.cumulativeBinding[bag] then return end
+    BA.cumulativeBinding[bag]=true
+    zo_callLater(function()
+        BA.cumulativeBinding[bag]=nil
+        if BA.savedVariables and BA.savedVariables.autoBind then BA.BindAllUnknown(bag,true) end
+    end,2000)
 end
 
 function BA.IsItemProtected(bagId, slotIndex)
@@ -97,6 +89,13 @@ end
 function BA.Initialize()
 	
 	BA.initMenu()
+    if EVENT_PLAYER_COMBAT_STATE then
+        EVENT_MANAGER:RegisterForEvent(BA.name.."Retry",EVENT_PLAYER_COMBAT_STATE,function(_,active)
+            if active then return end
+            local queued=pending;pending={}
+            for slot,item in pairs(queued) do bind(BAG_BACKPACK,slot,item.link,item.automatic) end
+        end)
+    end
 	
 	if type(ZO_CreateStringId)=="function" then ZO_CreateStringId("SI_BINDING_NAME_JHUI_BINDALL", "Bind all not collected items") end
 	if SLASH_COMMANDS then SLASH_COMMANDS["/bindall"] = function() BA.BindAllUnknown() end end

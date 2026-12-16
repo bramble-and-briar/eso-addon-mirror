@@ -8,21 +8,32 @@
 --                                 2. the store whose recent part holds the most adds and removals, once it
 --                                    holds MERGE_AT, begins its merge
 --                                 3. once a day: every third day a sweep of each store (every block written
---                                    anew, shedding what retention names), then the summing of old sales
+--                                    anew, shedding what retention names)
 --   Upkeep.Merges(now, deadlineMs) -> finished
 --                               the same, for pieces 1 and 2 alone: the merges, with none of the day's work
 --   Upkeep.Due(now)             whether a step has anything to do
 --   Upkeep.Finish(now)          every piece to its end, at once (a test, an instrument)
+--   Upkeep.Cost(daily) -> bytes, name
+--                               the most the merges a step may make take (RunsMerge.Cost): the largest store's
+--                               merge of those due (daily: of every store, as the day's sweep may write each), and
+--                               its name. They run one after another, each in the room the one before let go
+--   Upkeep.Drop()               the merge upkeep began, let go where the job stepping it ended short of its end:
+--                               the saved tree is as it was, and a later step begins it anew. A merge someone else
+--                               began (a forget's, even one begun on a store whose merge upkeep began and the forget
+--                               stepped to its end) is theirs to end, with its retention
 --   Upkeep.MERGE_AT             8,000
 --
 -- What each store keeps is what the rule's windows read, and no more:
 --   listings   until an hour past the listing's end. A merge sheds a run-out listing from the runs it writes and
 --              the sweep from all; the trader is told how many (Traders.AddShed), so its next whole read counts
 --              them as there before and lapsed. A trader not read for 30 days (the longest a listing runs) is
---              dropped at a sweep: its listings, its counts and lists, its sellers' places
---   sales      single for 7 days (the window the guild figures count: lowest, highest and last need single
---              sales), then summed by kind, guild and day; a sale or a sum past 28 days is shed (the rule reads
---              sales back 28 days, a day's sum being as good as single sales past the first week)
+--              dropped at a sweep: its listings, its counts and lists, its sellers' places. Never one a read holds
+--              (Reads.Holds: open, or kept for its take-up), whenever that read began: it is not marked as the
+--              sweep begins, and one marked whose read began since is not dropped as the sweep ends; what the
+--              sweep shed of it is counted as any merge's shed, and the next sweep looks at it again
+--   sales      every sale single, its time to the minute, until it is past 28 days and shed (the rule reads
+--              sales back 28 days; the history reader asks the game for 28 days back). The day sums an earlier
+--              build made of sales past 7 days are shed at the same age, so none is left 28 days after the last
 --   goings     30 days: the window in which a going can count as a sale
 --   kinds, forms, names, settled, sellers: merged, nothing shed (an item, once numbered, keeps its number)
 --
@@ -30,8 +41,8 @@
 -- day; until then a reader passes over a listing past its end.
 --
 -- What is saved, at world.upkeep: `day` (the last day whose work was done), `swept` (the last day swept), `stage`
--- (0: no day's work under way; else the store the sweep has reached, or one past the last for the summing),
--- `item` (the last item whose sales were summed), `sweep` (1: this day's work sweeps).
+-- (0: no day's work under way; else the store the sweep has reached), `sweep` (1: this day's work sweeps). An
+-- earlier build's `item` (its summing's place) is left as it lies and read by nothing.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Runs = GM.Runs
@@ -42,7 +53,7 @@ local Sales = GM.Sales
 local Goings = GM.Goings
 local Sellers = GM.Sellers
 local Traders = GM.Traders
-local Items = GM.Items
+local Reads = GM.Reads
 
 local Upkeep = {}
 
@@ -56,9 +67,7 @@ Upkeep.MERGE_AT = 8000
 
 local MERGE_AT = Upkeep.MERGE_AT
 local SWEEP_DAYS = 3
-local SINGLE_DAYS = 7
 local TRADER_DAYS = 30
-local SUM_ITEMS = 32          -- items whose sales one piece of the summing looks at
 
 local state = nil             -- world.upkeep
 local merging = nil           -- the store whose merge is under way: an entry of Saved.Stores()
@@ -67,6 +76,11 @@ local gone = {}               -- the traders the listings' sweep under way drops
 
 -- The listings' merge has ended: the traders are told what it shed, and those dropped are emptied.
 local function ListingsSwapped()
+  for trader in pairs(gone) do
+    if Reads.Holds(trader) then
+      gone[trader] = nil
+    end
+  end
   for trader, count in pairs(Listings.Shed()) do
     if not gone[trader] then
       Traders.AddShed(trader, count)
@@ -85,7 +99,7 @@ Saved.Part("upkeep", function(world)
   local saved = world.upkeep
   return saved == nil or (type(saved) == "table" and type(saved.day) == "number" and type(saved.stage) == "number")
 end, function(world)
-  world.upkeep = world.upkeep or { day = 0, swept = 0, stage = 0, item = 0, sweep = 0 }
+  world.upkeep = world.upkeep or { day = 0, swept = 0, stage = 0, sweep = 0 }
   state = world.upkeep
   merging, sweeping = nil, false
   for trader in pairs(gone) do
@@ -94,7 +108,8 @@ end, function(world)
   Listings.Store().swapped = ListingsSwapped
 end)
 
--- Sets what a store's merge sheds, as of `now`; a sweep of the listings also drops the traders long unread.
+-- Sets what a store's merge sheds, as of `now` (nil: nothing); a sweep of the listings also drops the traders
+-- long unread.
 local function Retain(name, now, sweep)
   if name == "listings" then
     for trader in pairs(gone) do
@@ -102,7 +117,7 @@ local function Retain(name, now, sweep)
     end
     for trader = 1, sweep and Traders.Count() or 0 do
       local _, read = Traders.Info(trader)
-      if read > 0 and read < now - TRADER_DAYS * 86400 then
+      if read > 0 and read < now - TRADER_DAYS * 86400 and not Reads.Holds(trader) then
         gone[trader] = true
       end
     end
@@ -116,7 +131,7 @@ end
 
 local function Begin(store, now, sweep)
   Retain(store.name, now, sweep)
-  RunsMerge.Begin(store.runs, sweep)
+  RunsMerge.Begin(store.runs, sweep, Upkeep)
   merging = Runs.Merging(store.runs) and store or nil
   sweeping = sweep and merging ~= nil
 end
@@ -139,15 +154,14 @@ local function Fullest()
   return pick, false
 end
 
--- The day's work: the sweep of each store in turn where this day sweeps, then the summing of old sales. Returns
--- whether there was anything to do.
+-- The day's work: the sweep of each store in turn where this day sweeps. Returns whether there was anything to do.
 local function Daily(now)
   local today = Saved.Days(now)
   if state.stage == 0 then
     if today <= state.day then
       return false
     end
-    state.stage, state.item = 1, 0
+    state.stage = 1
     state.sweep = today >= state.swept + SWEEP_DAYS and 1 or 0
   end
   local stores, count = Saved.Stores()
@@ -160,17 +174,9 @@ local function Daily(now)
     end
     return true
   end
-  local last, cut = Items.Count(), now - SINGLE_DAYS * 86400
-  for _ = 1, SUM_ITEMS do
-    if state.item >= last then
-      state.stage, state.day = 0, today
-      if state.sweep == 1 then
-        state.swept = today
-      end
-      return true
-    end
-    state.item = state.item + 1
-    Sales.FoldOld(state.item, cut)
+  state.stage, state.day = 0, today     -- (a stage past the last, as an earlier build's summing left it, ends too)
+  if state.sweep == 1 then
+    state.swept = today
   end
   return true
 end
@@ -218,6 +224,28 @@ end
 
 function Upkeep.Due(now)
   return merging ~= nil or Fullest() ~= nil or state.stage ~= 0 or Saved.Days(now) > state.day
+end
+
+function Upkeep.Cost(daily)
+  local stores, count = Saved.Stores()
+  local most, name = 0, nil
+  for i = 1, count do
+    local runs = stores[i].runs
+    if daily or Runs.Merging(runs) or Runs.Waiting(runs) >= MERGE_AT then
+      local bytes = RunsMerge.Cost(runs)
+      if bytes > most then
+        most, name = bytes, stores[i].name
+      end
+    end
+  end
+  return most, name
+end
+
+function Upkeep.Drop()
+  if merging and RunsMerge.Drop(merging.runs, Upkeep) then
+    Retain(merging.name, nil, false)
+  end
+  merging, sweeping = nil, false
 end
 
 function Upkeep.Finish(now)

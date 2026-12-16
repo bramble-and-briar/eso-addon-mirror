@@ -1,4 +1,4 @@
-NEW WORLD x ESO UI P/C  v1.4.14  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
+NEW WORLD x ESO UI P/C  v1.4.23  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
 =====================================================================================
 
 NEW WORLD x ESO UI para teclado, mando y consola: el mismo HUD, inventario, vista de
@@ -68,9 +68,137 @@ DEPENDENCIAS
 CRÉDITOS
 --------
   Autor: Kireto. Discord en https://onitalring-mmo-network.netlify.app/
+  Menú de ajustes: LibAddonMenu-2.0 (Seerah y sirinsidiator) en PC y
+  LibHarvensAddonSettings (Harven) con mando y consola; los dos opcionales.
+  Precios: Tamriel Trade Centre y TTC Simple Price, si están instalados.
+  Iconos y líneas del minimapa e inventario: texturas del propio juego.
+  Datos de la API: wiki de ESOUI y código de la interfaz de ZeniMax.
+  Diseño inspirado en New World (Amazon Games); sin relación con Amazon
+  Games ni con ZeniMax.
   Tipografía de los números de las barras: DejaVu Sans Condensed Bold
   (licencia libre, fonts/LICENSE_DejaVu.txt).
-  Creado con ayuda de IA (Claude, de Anthropic).
+
+DIVULGACIÓN DE IA / AI DISCLOSURE
+---------------------------------
+  El código de este addon se escribió con ayuda de un asistente de IA
+  (Claude, de Anthropic), siguiendo los diseños del autor, que prueba cada
+  versión en el juego antes de publicarla.
+  This add-on's code was written with the help of an AI coding assistant
+  (Claude by Anthropic), following the author's designs; every release is
+  tested in game before upload.
+
+NOVEDADES 1.4.23
+- Minimapa compatible con HarvestMap: muestra sus puntos de recolección cercanos
+  (minerales, madera, plantas, runas, telas, agua, cofres, sacos...) con el
+  mismo icono, color y tamaño que en el mapa grande. Respeta los filtros y
+  ajustes de HarvestMap (si allí ocultas un tipo o sus iconos del mapa, aquí
+  tampoco salen). Como mucho los 150 más cercanos.
+- Minimapa: yacimientos de antigüedades. Cuando tienes una pista en curso (ya
+  adivinada), su zona de excavación se dibuja como en el mapa del juego, con
+  sus colores (la que sigues de otro color). Se quita al excavarla.
+- Minimapa en ciudades y subzonas: al acercarte al borde del mapa pequeño ya no
+  se ve la franja oscura; pasa al mapa de la zona que la contiene y vuelve al de
+  la ciudad cuando estás bien dentro (con margen para que no salte). El cambio
+  es suave: el mapa nuevo empieza a la misma escala, sin fundido a oscuro.
+- /nwuic minimapa también dice si HarvestMap está y cuántos iconos y zonas hay.
+
+NOVEDADES 1.4.22
+- Inventario y bancos: cada sección tiene un botón para enviarla entera al banco
+  abierto (propio o de la casa) o, desde el banco, a la mochila: todo de golpe,
+  juntando los montones del mismo objeto. Los objetos bloqueados también se
+  envían. Solo se ve con un banco abierto; si no cabe todo, avisa. En el banco
+  del gremio va uno a uno (el juego no deja mover varios a la vez).
+  Con mando: X sobre el título de la sección.
+- El número de objetos de cada sección se quita del título (sale en el botón).
+- Títulos de sección con letra más pequeña.
+- Arcón de mobiliario: se abre siempre con la interfaz original del juego (la de
+  mando con mando y la de teclado con teclado), con su opción "Guardar todo el
+  mobiliario". El banco y los almacenes de casa siguen con los paneles del addon.
+- El candado y las marcas de "se puede aprender" y de pieza de conjunto cambian
+  en la casilla al momento, como en el juego.
+
+NOVEDADES 1.4.21
+  · Estamina de la montura: barra encima de los objetos rápidos, solo
+    mientras vas montado, con el icono del establo del juego y el %. Su
+    color se elige en Ajustes (el aguante de cualquiera de las paletas).
+  · Grupo: en la votación "¿Listos?" cada jugador muestra su voto (listo,
+    no o aún no vota) al final de su fila, y arriba "¿LISTOS? 3 / 6".
+  · Acumulaciones de todas las clases arriba a la derecha de la habilidad,
+    aunque el juego no las mande a la casilla: las que llegan como efecto
+    sobre ti (Concentración siniestra y sus mejoras, Armamento ligado,
+    Calavera de llamas, Infección de recolector...), las que la habilidad
+    nombra en su descripción (Crux del Arcanista en Tallador del destino,
+    Runas cortantes...; Furia hirviente en Latigazo fundido) y las que
+    pones en tu objetivo (el sangrado de Trinchar). Comando /nwuic pilas
+    para ver qué detecta.
+  · Mando: al volver de abrir un cofre o de cargar un arma con una gema,
+    el marco sigue en esa casilla (o en la de al lado), no vuelve al
+    principio del inventario.
+  · Habilidades: el número de tiempo ya no se queda pegado (ni en el centro
+    del icono) cuando el efecto termina, y las acumulaciones siguen
+    exactamente al juego.
+
+NOVEDADES 1.4.20
+  · Arcón de artesanía: secciones fijas, como en el inventario (Herrería,
+    Carpintería, Encantamiento y Cocina a la izquierda; Sastrería, Mat.
+    joyería, Alquimia y Estilos a la derecha). También con un solo tipo
+    elegido en el botón de tipo.
+  · Aviso "!" en las secciones con objetos nuevos, junto al número (también
+    con la sección plegada). Se quita solo al ver los objetos nuevos.
+
+NOVEDADES 1.4.19
+  · Recuadro de los iconos de "se puede aprender" y "pieza de conjunto": el
+    texto ya no sale cortado ni con palabras juntas.
+
+NOVEDADES 1.4.18
+  · Descripción del manifiesto más corta (el juego no lee líneas de más
+    de 301 bytes).
+  · Limpieza de código según la revisión de ESOUI: sin comprobaciones
+    innecesarias de BAG_VIRTUAL y BAG_SUBSCRIBER_BANK.
+  · Joyería ya muestra su icono en la lista de tipos.
+  · Más filtros del juego en los eventos (vida del grupo, cambios del
+    inventario): el addon trabaja menos en combate.
+  · Créditos completos y aviso de IA también dentro del addon.
+
+NOVEDADES 1.4.17
+  · Barras de vida, magia y aguante: siempre al día con el juego. Ya no se
+    quedan a medias ni con un resto de color al morir, revivir o cerrar
+    un menú.
+  · Inventario y bancos: secciones fijas. El equipo (armas, armaduras,
+    joyería, compañero) va siempre en la columna izquierda y lo demás en la
+    derecha; al plegar una sección nada cambia de lado.
+  · Botón de tipo al lado de Buscar: muestra un solo tipo de objeto (Armas,
+    Armaduras, Joyería, Consumibles, Materiales, Contenedores, Mobiliario,
+    Varios, Basura). El tipo elegido se ve en dorado al lado (con "…" si no
+    cabe); "Todo" lo quita. Con mando, un botón cambia de tipo (sale en la
+    barra de botones de abajo).
+  · Cabecera más ordenada: búsqueda algo más corta y el orden (Calidad,
+    Nombre, Valor) más a la derecha y más junto.
+
+NOVEDADES 1.4.16
+  · Arma de asedio: al usarla ya no desaparecen las barras, las
+    habilidades, el minimapa ni el grupo del addon.
+  · Minimapa: también muestra los iconos que otros addons ponen en el mapa
+    del juego (p. ej. jefes de mazmorras públicas de MapPins, fragmentos
+    celestes, libros, puntos de recolección), con su mismo icono, color y
+    tamaño. Solo los cercanos (como mucho 120 a la vez).
+
+NOVEDADES 1.4.15
+  · Tiempos de habilidades. Barra activa: el propio número del juego,
+    abajo dentro del recuadro, en negrita; blanco mientras dura y amarillo
+    (con decimal) cuando el juego marca que está por terminar; en los
+    últimos 2 s el recuadro brilla en amarillo. Barra inactiva: el número
+    arriba de cada habilidad, fuera del recuadro. Mismo tiempo que el
+    juego (se lee con sus mismas funciones y en su mismo aviso) y sin
+    tocar las teclas. Se ven con el ajuste del juego: Combate ›
+    Temporizadores de la barra de habilidades.
+  · Acumulaciones: el número del juego (p. ej. Latigazo fulminante) arriba
+    a la derecha dentro del recuadro, en negrita.
+  · Habilidades que cambian al llegar a sus acumulaciones o al activarse
+    (todas las clases): se ve el mismo efecto animado del juego encima
+    del icono.
+  · Minimapa en Cyrodiil más ligero: las peleas se repasan aparte y solo se
+    toca lo que cambió.
 
 NOVEDADES 1.4.14
   · Minimapa en Cyrodiil, igual que el mapa del juego y sin dibujos

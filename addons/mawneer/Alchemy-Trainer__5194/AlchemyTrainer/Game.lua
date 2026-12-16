@@ -371,7 +371,7 @@ function Game.XpLines()
     for _, s in ipairs(Game.Solvents()) do
         local xp, info = NS.xpModel:Get(xpKey(s.id))
         if xp then
-            local how = info.builtIn and "built-in" or (info.predicted and "game prediction" or string.format("%d crafts", info.n))
+            local how = info.builtIn and "built-in" or (info.predicted and "game prediction" or string.format(info.n == 1 and "%d craft" or "%d crafts", info.n))
             lines[#lines + 1] = string.format("  %s: %s (%s%s)", s.name, Core.FormatNumber(xp), how,
                 info.rank and string.format(", at rank %d", info.rank) or "")
         end

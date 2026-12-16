@@ -294,7 +294,17 @@ local function OnMoved()
     S.surveysX, S.surveysY = zo_round(x), zo_round(y)
 end
 
+local function Anchor()
+    win:ClearAnchors()
+    if S.surveysY == -200 and S.surveysX == 0 then
+        win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 40, 220)
+    else
+        win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, S.surveysX, S.surveysY)
+    end
+end
+
 local function ApplyMove()
+    Anchor()   -- 2026.12.12.09: also after Reset places
     win:SetMovable(S.surveysMove)
     win:SetMouseEnabled(true)
     hud.Set(true, S.surveysMove)
@@ -334,8 +344,8 @@ local function Make()
     spotText:SetAnchor(LEFT, spotRow, LEFT, 0, 0)   -- 2026.12.08.22: no red X in the list either (Albert)
     spotRow:SetHidden(true)
     T.Tip(win, function()
-        return S.surveysMove and "Fury's Quality of Life: drag to move. Turn \"Move the list\" off in the Survey maps settings when it is where you want it."
-            or "Fury's Quality of Life: zones with survey reports and treasure maps (kinds - surveys / maps). /qol surveys or your key hides it."
+        return S.surveysMove and "Fury's Quality of Life: drag to move. Click Done or press Esc when it is where you want it."
+            or "Fury's Quality of Life: zones with survey reports and treasure maps (kinds - surveys / maps). /fqol surveys or your key hides it."
     end)
     fragment = ZO_HUDFadeSceneFragment:New(win)
     ApplyMove()

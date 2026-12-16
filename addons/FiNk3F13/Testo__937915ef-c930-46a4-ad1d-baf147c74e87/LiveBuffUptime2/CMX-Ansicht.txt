@@ -1,0 +1,24 @@
+LiveBuffUptime2 2.4.20-cmx-test
+
+Neue CMX-inspirierte Kampfauswertung: dunkles Fenster mit Kampfliste,
+DPS, Gesamtschaden, Schadenszeit und Kampfdauer sowie Skills/Buffs/Debuffs.
+Skill-DPS und Uptime verwenden dieselben gespeicherten Werte und
+Bezugszeiten wie die bisherige Auswertung. Fehlende Kritdaten zeigen --.
+Keine zusaetzliche Aufzeichnung und keine Kopie der Kampf-Historie.
+
+/lbu oeffnet/schliesst die neue Auswertung direkt.
+/lbu2 ohne Zusatz oeffnet/schliesst dieselbe Ansicht.
+Alte Unterbefehle wie /lbu2 uptime, move, reset und status bleiben erhalten.
+Wenn das originale LiveBuffUptime ebenfalls /lbu belegt, /lbu2 verwenden.
+
+L1/R1: Skills, Buffs und Debuffs wechseln.
+L2/R2: Gespeicherten Kampf wechseln.
+Rechter Stick: Tabelle scrollen.
+Kreuz: Bisherige Detailauswertung fuer gewaehlten Kampf/Bereich.
+Kreis: Schliessen. Mit Maus: Kaempfe/Tabs anklicken, Rad scrollt.
+Im Kampf wird die Auswertung nicht geoeffnet bzw. automatisch geschlossen,
+damit ihre Controller-Bedienung keine Kampftasten abfaengt.
+
+Benutzt vorhandene LiveBuffUptime2-Daten und LibHarvensAddonSettings.
+Autor unveraendert. Ausgangsversion: lokale PTS-Version 2.4.19.
+Mit simulierten ESO-Aufrufen geprueft; Konsolen-Livetest steht aus.

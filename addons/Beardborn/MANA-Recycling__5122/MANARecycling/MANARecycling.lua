@@ -11,7 +11,7 @@ local T = MR.T
 
 MR.name = "MANARecycling"
 MR.displayName = "MANA Recycling"
-MR.version = "1.0.3"
+MR.version = "1.0.4"
 MR.author = "Beardborn"
 
 local SV_VERSION = 1
@@ -25,6 +25,7 @@ local DEFAULTS = {
 
     refine = true,           -- refine raw materials (ore -> ingots etc.)
     refineFromBank = true,   -- also refine raw materials stored in the bank
+    refineStyle = true,      -- refine raw style materials (e.g. Malachite Shard -> Malachite)
 
     glyphs = true,           -- deconstruct glyphs at the enchanting station
     glyphMaxQuality = 2,     -- glyphs of this quality and below
@@ -230,7 +231,9 @@ end
 
 local RAW_TYPES = {}
 for _, constName in ipairs({ "ITEMTYPE_BLACKSMITHING_RAW_MATERIAL", "ITEMTYPE_CLOTHIER_RAW_MATERIAL",
-                             "ITEMTYPE_WOODWORKING_RAW_MATERIAL", "ITEMTYPE_JEWELRYCRAFTING_RAW_MATERIAL" }) do
+                             "ITEMTYPE_WOODWORKING_RAW_MATERIAL", "ITEMTYPE_JEWELRYCRAFTING_RAW_MATERIAL",
+                             "ITEMTYPE_JEWELRY_RAW_TRAIT",            -- e.g. Pulverized Antimony
+                             "ITEMTYPE_JEWELRYCRAFTING_RAW_BOOSTER" }) do  -- jewelry plating grains
     if _G[constName] then RAW_TYPES[_G[constName]] = true end
 end
 
@@ -258,7 +261,11 @@ local function CollectRaw(craftSkill)
     if sv.refineFromBank then bags[#bags + 1] = BAG_BANK end  -- stations can use raw materials from the bank
     for _, bag in ipairs(bags) do
         for slot in ZO_IterateBagSlots(bag) do
-            if RAW_TYPES[GetItemType(bag, slot)]
+            local itemType = GetItemType(bag, slot)
+            -- Raw style materials (item type "Raw Material", e.g. Malachite Shard, Viridian Dust)
+            -- are refined at blacksmithing, clothing and woodworking stations.
+            local isRaw = RAW_TYPES[itemType] or (sv.refineStyle and itemType == ITEMTYPE_RAW_MATERIAL)
+            if isRaw
                 and not IsItemJunk(bag, slot)
                 and not GetProtectionReason(bag, slot, "refine")
                 and CanItemBeSmithingExtractedOrRefined(bag, slot, craftSkill) then
@@ -450,6 +457,35 @@ function MR.Preview()
         for _, e in ipairs(raw) do
             d("  " .. GetItemLink(e.bag, e.slot) .. " x" .. e.qty .. (e.bag == BAG_BANK and T" (from bank)" or ""))
         end
+        -- Raw materials that are not refined here, with the reason.
+        local stackSize = RefineStackSize()
+        for _, bag in ipairs({ BAG_BACKPACK, BAG_BANK }) do
+            for slot in ZO_IterateBagSlots(bag) do
+                local itemType = GetItemType(bag, slot)
+                if RAW_TYPES[itemType] or itemType == ITEMTYPE_RAW_MATERIAL then
+                    local reason
+                    if itemType == ITEMTYPE_RAW_MATERIAL and not sv.refineStyle then
+                        reason = T"raw style materials are off"
+                    elseif bag == BAG_BANK and not sv.refineFromBank then
+                        reason = T"bank is off"
+                    elseif IsItemJunk(bag, slot) then
+                        reason = T"junk"
+                    elseif GetProtectionReason(bag, slot, "refine") then
+                        reason = GetProtectionReason(bag, slot, "refine")
+                    elseif not CanItemBeSmithingExtractedOrRefined(bag, slot, stationSkill) then
+                        reason = T"cannot be refined at this station"
+                    elseif GetSlotStackSize(bag, slot) < stackSize then
+                        reason = T"less than " .. stackSize
+                    end
+                    if reason then
+                        d("  |c888888" .. GetItemLink(bag, slot) .. " x" .. GetSlotStackSize(bag, slot)
+                            .. (bag == BAG_BANK and T" (from bank)" or "") .. " — " .. reason .. "|r")
+                    end
+                end
+            end
+        end
+    else
+        Say(T"Open a crafting station to see the raw materials to refine.")
     end
 end
 
@@ -506,7 +542,7 @@ local function CreateSettings()
           setFunc = function(v) sv.skipOrnate = v end },
         { type = "header", name = T"Raw materials" },
         { type = "checkbox", name = T"Refine raw materials",
-          tooltip = T"Ore, raw cloth and hides, rough wood and jewelry dust are refined at their station after gear is deconstructed. Only full tens are refined; junk-marked and locked raw materials are not touched.",
+          tooltip = T"Ore, raw cloth and hides, rough wood, jewelry dust, raw jewelry trait gems and plating grains are refined at their station after gear is deconstructed. Only full tens are refined; junk-marked and locked raw materials are not touched.",
           getFunc = function() return sv.refine end,
           setFunc = function(v) sv.refine = v end },
         { type = "checkbox", name = T"Refine raw materials from the bank",
@@ -514,6 +550,11 @@ local function CreateSettings()
           disabled = function() return not sv.refine end,
           getFunc = function() return sv.refineFromBank end,
           setFunc = function(v) sv.refineFromBank = v end },
+        { type = "checkbox", name = T"Refine raw style materials",
+          tooltip = T"Raw style materials such as Malachite Shards or Viridian Dust (10 → 1 style material) are refined at blacksmithing, clothing and woodworking stations.",
+          disabled = function() return not sv.refine end,
+          getFunc = function() return sv.refineStyle end,
+          setFunc = function(v) sv.refineStyle = v end },
 
         { type = "header", name = T"Glyphs" },
         { type = "checkbox", name = T"Deconstruct glyphs",

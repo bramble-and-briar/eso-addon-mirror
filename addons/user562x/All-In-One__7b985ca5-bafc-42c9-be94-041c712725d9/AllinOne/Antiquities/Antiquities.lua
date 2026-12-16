@@ -1,6 +1,7 @@
 local ME = AllinOne
 local AR = {}
 ME.Antiquity = AR
+AR.featureName = "Antiquities"
 AR.share = {}
 local Shared = AR.share
 
@@ -71,6 +72,8 @@ AR.defaults = {
     antiquityPosY         = POPUP_Y,
     antiquityAutoEye      = false,
     antiquityEyeStill     = true,
+    antiquityVendorMarks  = false,
+    antiquityShowMissing  = false,
 }
 
 AR.charDefaults = {
@@ -128,9 +131,11 @@ local function CharSettings()
 end
 
 local EYE_KEYS = { antiquityAutoEye = true, antiquityEyeStill = true }
+local MARK_KEYS = { antiquityVendorMarks = true, antiquityShowMissing = true }
 
 local function KeyGroup(key)
     if EYE_KEYS[key] then return "eye" end
+    if MARK_KEYS[key] then return "marks" end
     return "reminder"
 end
 
@@ -140,6 +145,9 @@ function AR:UsesCharacterSettings(group)
     if group == "eye" then
         if cv.antiquityEyeUseCharacter == nil then cv.antiquityEyeUseCharacter = cv.antiquityUseCharacter == true end
         return cv.antiquityEyeUseCharacter == true
+    end
+    if group == "marks" then
+        return cv.antiquityMarksUseCharacter == true
     end
     return cv.antiquityUseCharacter == true
 end
@@ -228,6 +236,16 @@ function AR:SetEnabled(value)
     self:ApplyTimer()
 end
 
+function AR:SetUseMarksCharacterSettings(value)
+    local cv = ME.charVariables
+    if not cv then return end
+    value = value == true
+    if self:UsesCharacterSettings("marks") == value then return end
+    cv.antiquityMarksUseCharacter = value
+    self:RefreshLeadMarks()
+    RefreshPanelPages()
+end
+
 function AR:SetUseEyeCharacterSettings(value)
     local cv = ME.charVariables
     if not cv then return end
@@ -268,7 +286,7 @@ function AR:SettingOptions()
             type    = "submenu",
             name    = "Lead Reminder",
             tooltip = function()
-                return "Shows a pop-up when your leads are about to expire.\n\n"
+                return "Shows a pop-up when your " .. ME:GameIcon("lead") .. "leads are about to expire.\n\n"
                     .. "To stop the pop-up for one antiquity, highlight it in Expiring Leads and press " .. Shared.BlockKey() .. ".\n\n"
                     .. SavedTip("reminder")
             end,
@@ -276,7 +294,7 @@ function AR:SettingOptions()
                 {
                     type    = "toggle",
                     name    = "Character Settings",
-                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
+                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP .. "\n\n" .. AllinOne:DefaultTip("Off"),
                     getFunc = function() return AR:UsesCharacterSettings("reminder") end,
                     setFunc = function(val) AR:SetUseCharacterSettings(val) end,
                 },
@@ -285,7 +303,9 @@ function AR:SettingOptions()
                     name    = "Enabled",
                     preset  = "YES_NO",
                     default = defaults.antiquityEnabled,
-                    tooltip = "Shows a pop-up when your leads are about to expire.",
+                    tooltip = function()
+                        return "Shows a pop-up when your " .. ME:GameIcon("lead") .. "leads are about to expire, so you can dig them up in time.\n\n" .. ME:DefaultTip("No")
+                    end,
                     getFunc = function() return Shared.SV().antiquityEnabled end,
                     setFunc = function(val) AR:SetEnabled(val) end,
                 },
@@ -302,11 +322,11 @@ function AR:SettingOptions()
                     name     = "Check When",
                     choices  = self.checkChoices,
                     default  = { "login" },
-                    tooltip  = "When it checks your leads:\n" .. ME:Bullets({
+                    details  = "When it checks your leads:\n" .. ME:Bullets({
                         "Login: when you log in",
                         "Zone Change: after each loading screen",
-                        "Timer: every " .. ME:TipName("Timer Interval") .. " while you play",
-                    }),
+                        "Timer: every few minutes while you play, set in " .. ME:TipName("Check Every"),
+                    }) .. "\n\n" .. ME:DefaultTip("Login"),
                     disabled = IsOff,
                     getFunc = function()
                         local sv = Shared.SV()
@@ -334,8 +354,7 @@ function AR:SettingOptions()
                     name    = "Days",
                     min     = 0, max = 30, step = 1,
                     default = defaults.antiquityDays,
-                    tooltip = "Leads with less time left than your " .. ME:TipName("Days") .. " and " .. ME:TipName("Hours") .. " show up in:\n"
-                           .. ME:Bullets({ "Expiring Leads", "The pop-up" }) .. "\n\n"
+                    tooltip = "Leads with less time left than your " .. ME:TipName("Days") .. " and " .. ME:TipName("Hours") .. " show up in Expiring Leads and in the pop-up.\n\n"
                            .. AllinOne:DefaultTip(defaults.antiquityDays),
                     getFunc = function() return Shared.SV().antiquityDays end,
                     setFunc = function(val)
@@ -349,8 +368,7 @@ function AR:SettingOptions()
                     name    = "Hours",
                     min     = 0, max = 23, step = 1,
                     default = defaults.antiquityHours,
-                    tooltip = "Leads with less time left than your " .. ME:TipName("Days") .. " and " .. ME:TipName("Hours") .. " show up in:\n"
-                           .. ME:Bullets({ "Expiring Leads", "The pop-up" }) .. "\n\n"
+                    tooltip = "Leads with less time left than your " .. ME:TipName("Days") .. " and " .. ME:TipName("Hours") .. " show up in Expiring Leads and in the pop-up.\n\n"
                            .. AllinOne:DefaultTip(defaults.antiquityHours),
                     getFunc = function() return Shared.SV().antiquityHours end,
                     setFunc = function(val)
@@ -361,11 +379,11 @@ function AR:SettingOptions()
                 },
                 {
                     type     = "slider",
-                    name     = "Timer Interval",
+                    name     = "Check Every",
                     min      = 5, max = 120, step = 5,
                     default  = defaults.antiquityTimerMinutes,
-                    tooltip  = "How often it checks while you play, in minutes.\n\n"
-                            .. "Only used when " .. ME:TipName("Timer") .. " is checked in " .. ME:TipName("Check When") .. ".\n\n"
+                    tooltip  = "How often it checks your leads while you play, in minutes.\n\n"
+                            .. "Only used when Timer is ticked in " .. ME:TipName("Check When") .. ".\n\n"
                             .. AllinOne:DefaultTip(defaults.antiquityTimerMinutes),
                     disabled = function() return IsOff() or not Shared.SV().antiquityCheckTimer end,
                     getFunc  = function() return Shared.SV().antiquityTimerMinutes end,
@@ -379,7 +397,7 @@ function AR:SettingOptions()
                     name     = "Pop-Up Duration",
                     min      = 10, max = 30, step = 1,
                     default  = defaults.antiquityPopupSeconds,
-                    tooltip  = "How long the pop-up stays on screen, in seconds.\n\n"
+                    tooltip  = "How many seconds the pop-up stays on screen.\n\n"
                             .. AllinOne:DefaultTip(defaults.antiquityPopupSeconds),
                     disabled = IsOff,
                     getFunc  = function() return Shared.SV().antiquityPopupSeconds end,
@@ -394,13 +412,13 @@ function AR:SettingOptions()
             type    = "submenu",
             name    = "Antiquarian's Eye",
             tooltip = function()
-                return "Uses your Antiquarian's Eye for you.\n\n" .. SavedTip("eye")
+                return "Uses your " .. ME:GameIcon("eye") .. "Antiquarian's Eye for you.\n\n" .. SavedTip("eye")
             end,
             options = {
                 {
                     type    = "toggle",
                     name    = "Character Settings",
-                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
+                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP .. "\n\n" .. AllinOne:DefaultTip("Off"),
                     getFunc = function() return AR:UsesCharacterSettings("eye") end,
                     setFunc = function(val) AR:SetUseEyeCharacterSettings(val) end,
                 },
@@ -409,10 +427,7 @@ function AR:SettingOptions()
                     name    = "Auto Use",
                     preset  = "YES_NO",
                     default = defaults.antiquityAutoEye,
-                    tooltip = "When you're tracking a lead:\n" .. ME:Bullets({
-                               "Uses your Antiquarian's Eye for you",
-                               "Hides the game's prompt to use it",
-                           }),
+                    tooltip = "When you're tracking a lead, uses your Antiquarian's Eye for you and hides the game's prompt to use it.\n\n" .. ME:DefaultTip("No"),
                     sampleIcon = function()
                         local icon = GetCollectibleIcon(Shared.EyeId())
                         if type(icon) == "string" and icon ~= "" then return icon, 96 end
@@ -428,12 +443,58 @@ function AR:SettingOptions()
                     name     = "Wait Until Still",
                     preset   = "YES_NO",
                     default  = defaults.antiquityEyeStill,
-                    tooltip  = "Only uses your Antiquarian's Eye while you're standing still, so you don't miss where it points.",
+                    tooltip  = "Only uses your Antiquarian's Eye while you're standing still, so you don't miss where it points.\n\n" .. ME:DefaultTip("Yes"),
                     disabled = function() return not Shared.SV().antiquityAutoEye end,
                     getFunc  = function() return Shared.SV().antiquityEyeStill end,
                     setFunc  = function(val)
                         Shared.SV().antiquityEyeStill = val
                         AR:TryEye()
+                    end,
+                },
+            },
+        },
+        {
+            type    = "submenu",
+            name    = "Lead Marks",
+            tooltip = function()
+                return "Marks " .. ME:GameIcon("lead") .. "leads so you don't buy or chase ones you don't need.\n\n" .. SavedTip("marks")
+            end,
+            options = {
+                {
+                    type    = "toggle",
+                    name    = "Character Settings",
+                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP .. "\n\n" .. AllinOne:DefaultTip("Off"),
+                    getFunc = function() return AR:UsesCharacterSettings("marks") end,
+                    setFunc = function(val) AR:SetUseMarksCharacterSettings(val) end,
+                },
+                {
+                    type    = "toggle",
+                    name    = "Vendor Marks",
+                    preset  = "YES_NO",
+                    default = defaults.antiquityVendorMarks,
+                    tooltip = function()
+                        return "Marks leads when you shop for them at a merchant:\n" .. ME:Bullets({
+                                zo_iconFormat(Shared.MARK_OWNED_ICON, 32, 32) .. " You already have this lead",
+                                "|c" .. ZO_SUCCEEDED_TEXT:ToHex() .. zo_iconFormatInheritColor(Shared.MARK_DUG_ICON, 32, 32) .. "|r You've already dug this one up",
+                            })
+                            .. "\n\nA lead can have both.\n\n" .. ME:DefaultTip("No")
+                    end,
+                    getFunc = function() return Shared.SV().antiquityVendorMarks end,
+                    setFunc = function(val) Shared.SV().antiquityVendorMarks = val end,
+                },
+                {
+                    type    = "toggle",
+                    name    = "Show Missing",
+                    preset  = "YES_NO",
+                    default = defaults.antiquityShowMissing,
+                    tooltip = function()
+                        return "Adds a Show Missing button to your Antiquities list in the Journal, on " .. ME:Button("RS")
+                            .. ". It shows only the antiquities you've never found, so you know which leads to go after.\n\n" .. ME:DefaultTip("No")
+                    end,
+                    getFunc = function() return Shared.SV().antiquityShowMissing end,
+                    setFunc = function(val)
+                        Shared.SV().antiquityShowMissing = val
+                        AR:RefreshLeadMarks()
                     end,
                 },
             },
@@ -454,6 +515,7 @@ function AR:Init()
     EVENT_MANAGER:RegisterForEvent(ME.name .. "_AntiquityTravel", EVENT_PLAYER_DEACTIVATED, Shared.OnPlayerDeactivated)
     self:ApplyTimer()
     self:InstallEye()
+    self:InstallLeadMarks()
 end
 
 local function CurrentZoneId()
@@ -510,4 +572,4 @@ function AR:OnReset()
     RefreshPanelPages()
 end
 
-AR.charTables = { "antiquityCharSettings", "antiquityEyeUseCharacter" }
+AR.charTables = { "antiquityCharSettings", "antiquityEyeUseCharacter", "antiquityMarksUseCharacter" }

@@ -88,7 +88,7 @@ local function PutAway(arrived)
             done[#done + 1] = "your companion " .. Name(companion)
         end
     end
-    if #done > 0 then QOL.Msg("Put away " .. table.concat(done, " and ") .. ".") end
+    if #done > 0 then QOL.Msg("Put away " .. table.concat(done, " and ") .. ".", "pets", "minor") end
 end
 
 local function BringBack()
@@ -112,7 +112,7 @@ local function BringBack()
             saved.companion = nil
         end
     end
-    if #done > 0 then QOL.Msg("Brought back " .. table.concat(done, " and ") .. ".") end
+    if #done > 0 then QOL.Msg("Brought back " .. table.concat(done, " and ") .. ".", "pets", "minor") end
 end
 
 function QOL.CheckPets()

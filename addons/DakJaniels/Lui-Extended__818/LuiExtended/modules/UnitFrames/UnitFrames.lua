@@ -9,8 +9,8 @@ local LUIE = LUIE
 -- Unit Frames namespace
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
---- @class LUIE_CustomFrameObject
-local FrameObject = LUIE_CustomFrameObject
+--- @class UnitFrames.CustomFrameObject
+local FrameObject = UnitFrames.CustomFrameObject
 
 local type = type
 local pairs = pairs
@@ -31,6 +31,24 @@ local leaderIcons =
 }
 
 local moduleName = UnitFrames.moduleName
+local DoesUnitExist = DoesUnitExist
+local GetUnitName = GetUnitName
+local IsUnitDead = IsUnitDead
+local zo_max = zo_max
+local zo_strsub = zo_strsub
+local BOSS_RANK_ITERATION_BEGIN = BOSS_RANK_ITERATION_BEGIN
+local BOSS_RANK_ITERATION_END = BOSS_RANK_ITERATION_END
+local BOTTOM = BOTTOM
+local CENTER = CENTER
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
+local COMBAT_MECHANIC_FLAGS_MAGICKA = COMBAT_MECHANIC_FLAGS_MAGICKA
+local COMBAT_MECHANIC_FLAGS_STAMINA = COMBAT_MECHANIC_FLAGS_STAMINA
+local LEFT = LEFT
+local RIGHT = RIGHT
+local TOP = TOP
+local TOPLEFT = TOPLEFT
+local UNIT_REACTION_HOSTILE = UNIT_REACTION_HOSTILE
+local coroutine = coroutine
 
 
 -- local group
@@ -131,7 +149,7 @@ function UnitFrames.Initialize(enabled)
     -- Load settings
     local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
     if isCharacterSpecific then
-        UnitFrames.SV = ZO_SavedVars:New(LUIE.ModuleSavedVarNames.UnitFrames, LUIE.SVVer, nil, UnitFrames.Defaults, LUIE.SavedVarsProfile)
+        UnitFrames.SV = LUIE.CreateCharacterSavedVars(LUIE.ModuleSavedVarNames.UnitFrames, UnitFrames.Defaults)
     else
         UnitFrames.SV = ZO_SavedVars:NewAccountWide(LUIE.ModuleSavedVarNames.UnitFrames, LUIE.SVVer, nil, UnitFrames.Defaults, LUIE.SavedVarsProfile)
     end
@@ -169,6 +187,9 @@ function UnitFrames.Initialize(enabled)
         return
     end
     UnitFrames.Enabled = true
+    UnitFrames.GetCustomFramesManager()
+    UnitFrames.RegisterDebugSlashCommands()
+    SLASH_COMMANDS["/luieaddpets"] = UnitFrames.AddCurrentPetsToWhitelist
 
     UnitFrames.InitializeBossThresholdCrutchCache()
 
@@ -207,11 +228,11 @@ function UnitFrames.Initialize(enabled)
     -- Increment so this doesn't occur again.
     coreAw.AdjustVarsUF = 2
 
-    if not UnitFrames.companionAbilityTrack then
-        UnitFrames.companionAbilityTrack = LUIE_CompanionAbilityTrack:New()
+    if UnitFrames.SV.CompanionAbilityTrack.enabled then
+        UnitFrames.CompanionAbilityTrack.CreateCompanionAbilityTrackData()
     end
     if not UnitFrames.companionRapportFlourish then
-        UnitFrames.companionRapportFlourish = LUIE_CompanionRapportFlourish:New()
+        UnitFrames.companionRapportFlourish = UnitFrames.CompanionRapportFlourish:New()
     end
 
     UnitFrames.CreateDefaultFrames()
@@ -221,7 +242,7 @@ function UnitFrames.Initialize(enabled)
     UnitFrames.UnregisterVanillaCompanionFrameCreation()
     UnitFrames.UnregisterUnusedVanillaUnitFrameRuntime()
     if not UnitFrames.dodgePrediction then
-        UnitFrames.dodgePrediction = LUIE_PlayerDodgePrediction:New()
+        UnitFrames.dodgePrediction = UnitFrames.PlayerDodgePrediction:New()
     end
 
     -- Initialize LibGroupBroadcast integrations if available
@@ -247,8 +268,8 @@ function UnitFrames.Initialize(enabled)
         UnitFrames.GroupFoodDrinkBuff.Initialize()
     end
 
-    if UnitFrames.companionAbilityTrack then
-        UnitFrames.companionAbilityTrack:Initialize()
+    if UnitFrames.SV.CompanionAbilityTrack.enabled then
+        UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:Initialize()
     end
 
     UnitFrames.ResetCompassBarMenu()
@@ -259,6 +280,7 @@ function UnitFrames.Initialize(enabled)
     -- Initialize visualizer coordinators for all tracked units
     -- Each coordinator registers its own attribute visual events with unit tag filtering
     UnitFrames.InitializeDefaultVisualizers()
+    UnitFrames.PlayerDamageShieldLayers.RegisterEvents()
 
     -- Set event handlers
     eventManager:RegisterForEvent(moduleName, EVENT_PLAYER_ACTIVATED, UnitFrames.OnPlayerActivated)
@@ -267,6 +289,7 @@ function UnitFrames.Initialize(enabled)
 
     -- Note: EVENT_UNIT_ATTRIBUTE_VISUAL_* events now handled per-unit by coordinator instances
     eventManager:RegisterForEvent(moduleName, EVENT_TARGET_CHANGED, UnitFrames.OnTargetChange)
+    eventManager:AddFilterForEvent(moduleName, EVENT_TARGET_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
     eventManager:RegisterForEvent(moduleName, EVENT_RETICLE_TARGET_CHANGED, UnitFrames.OnReticleTargetChanged)
     eventManager:RegisterForEvent(moduleName, EVENT_RETICLE_TARGET_PLAYER_CHANGED, UnitFrames.OnReticleTargetPlayerChanged)
     eventManager:RegisterForEvent(moduleName, EVENT_DISPOSITION_UPDATE, UnitFrames.OnDispositionUpdate)
@@ -286,7 +309,7 @@ function UnitFrames.Initialize(enabled)
     -- Next events make sense only for CustomFrames
     if UnitFrames.CustomFrames["player"] or UnitFrames.CustomFrames["reticleover"] or UnitFrames.CustomFrames["companion"] or UnitFrames.CustomFrames["SmallGroup1"] or UnitFrames.CustomFrames["RaidGroup1"] or UnitFrames.CustomFrames["boss1"] or UnitFrames.CustomFrames["PetGroup1"] then
         eventManager:RegisterForEvent(moduleName, EVENT_COMBAT_EVENT, UnitFrames.OnCombatEvent)
-        eventManager:AddFilterForEvent(moduleName, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, true)
+        eventManager:AddFilterForEvent(moduleName, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, true, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
 
         for _, unitTagPrefix in ipairs(UNIT_LIFETIME_EVENT_TAG_PREFIXES) do
             local namespace = moduleName .. "_UnitDestroyed_" .. unitTagPrefix
@@ -497,13 +520,13 @@ function UnitFrames.CompanionUpdate()
             UnitFrames.CustomFramesApplyCompanionInCombat(true)
             UnitFrames.UpdateCompanionCombatGlow()
         end
-        if UnitFrames.companionAbilityTrack then
-            UnitFrames.companionAbilityTrack:RefreshAll()
+        if UnitFrames.SV.CompanionAbilityTrack.enabled then
+            UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
         end
     else
         UnitFrames.CustomFrames[unitTag].control:SetHidden(true)
-        if UnitFrames.companionAbilityTrack then
-            UnitFrames.companionAbilityTrack:RefreshAll()
+        if UnitFrames.SV.CompanionAbilityTrack.enabled then
+            UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
         end
     end
 end
@@ -716,9 +739,7 @@ end
 --- @param eventId integer
 --- @param unitTag string
 function UnitFrames.OnTargetChange(eventId, unitTag)
-    if unitTag ~= "player" then
-        return
-    end
+    -- Registered with REGISTER_FILTER_UNIT_TAG = "player"
     UnitFrames.OnReticleTargetChanged(eventId)
 end
 
@@ -956,9 +977,8 @@ end
 -- Runs on the EVENT_DISPOSITION_UPDATE listener.
 -- Used to reread parameters of the target
 function UnitFrames.OnDispositionUpdate(eventCode, unitTag)
-    if unitTag == "reticleover" then
-        UnitFrames.OnReticleTargetChanged(eventCode)
-    end
+    -- Registered with REGISTER_FILTER_UNIT_TAG = "reticleover"
+    UnitFrames.OnReticleTargetChanged(eventCode)
 end
 
 -- Used to query initial values and display them in corresponding control
@@ -1048,6 +1068,8 @@ function UnitFrames.RefreshVeterancyOverlandFrameStaticControls()
     end
     if UnitFrames.CustomFrames["player"] then
         UnitFrames.UpdateStaticControls(UnitFrames.CustomFrames["player"])
+        -- Season / progression-zone changes can swap Veterancy alt bar vs XP/CP.
+        UnitFrames.CustomFramesSetupAlternative()
     end
     for i = 1, 12 do
         local unitTag = "group" .. i
@@ -1236,6 +1258,7 @@ function UnitFrames.OnGroupMemberRoleChange(eventCode, unitTag, dps, healer, tan
         UnitFrames.ReloadValues(unitTag)
         UnitFrames.CustomFramesApplyLayoutGroup(false)
         UnitFrames.CustomFramesApplyLayoutRaid(false)
+        UnitFrames.RefreshCustomFrameShields()
     end
 end
 
@@ -1268,7 +1291,7 @@ function UnitFrames.OnDeath(eventCode, unitTag, isDead)
     if isDead and UnitFrames.CustomFrames[unitTag] and UnitFrames.CustomFrames[unitTag][COMBAT_MECHANIC_FLAGS_HEALTH] then
         local thb = UnitFrames.CustomFrames[unitTag][COMBAT_MECHANIC_FLAGS_HEALTH] -- not a backdrop
         -- 1. Regen/degen
-        local regenModule = LUIE_RegenerationModule
+        local regenModule = UnitFrames.RegenerationModule
         regenModule:DisplayRegen(thb.regen1, false)
         regenModule:DisplayRegen(thb.regen2, false)
         regenModule:DisplayRegen(thb.degen1, false)
@@ -1333,6 +1356,7 @@ end
 function UnitFrames.OnLeaderUpdate(eventId, leaderTag)
     UnitFrames.CustomFramesApplyLayoutGroup(false)
     UnitFrames.CustomFramesApplyLayoutRaid(false)
+    UnitFrames.RefreshCustomFrameShields()
 end
 
 -- Runs on the EVENT_TARGET_MARKER_UPDATE listener.
@@ -1425,7 +1449,8 @@ end
 --- @param abilityId integer
 --- @param overflow integer
 function UnitFrames.OnCombatEvent(eventId, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
-    if isError and sourceType == COMBAT_UNIT_TYPE_PLAYER and targetType == COMBAT_UNIT_TYPE_PLAYER and UnitFrames.CustomFrames["player"] ~= nil and UnitFrames.CustomFrames["player"][powerType] ~= nil and UnitFrames.CustomFrames["player"][powerType].backdrop ~= nil and (powerType == COMBAT_MECHANIC_FLAGS_HEALTH or powerType == COMBAT_MECHANIC_FLAGS_STAMINA or powerType == COMBAT_MECHANIC_FLAGS_MAGICKA) then
+    -- Event is registered with source/target COMBAT_UNIT_TYPE_PLAYER filters; _UnitAttributeVisuals passes the same values directly.
+    if isError and UnitFrames.CustomFrames["player"] ~= nil and UnitFrames.CustomFrames["player"][powerType] ~= nil and UnitFrames.CustomFrames["player"][powerType].backdrop ~= nil and (powerType == COMBAT_MECHANIC_FLAGS_HEALTH or powerType == COMBAT_MECHANIC_FLAGS_STAMINA or powerType == COMBAT_MECHANIC_FLAGS_MAGICKA) then
         if UnitFrames.powerError[powerType] or IsUnitDead("player") then
             return
         end
@@ -1653,7 +1678,6 @@ function UnitFrames.CustomFramesGroupUpdate()
         end
     end
 
-    UnitFrames.RefreshCustomFrameShields()
     UnitFrames.UpdateGroupCombatGlow()
 
     -- Setup LibGroupBroadcast integrations on active frames
@@ -2459,42 +2483,142 @@ function UnitFrames.CustomFramesApplyAllLayouts(options)
     if options.includeBosses then
         UnitFrames.CustomFramesApplyLayoutBosses(unhidePlayer)
     end
+
+    if includeGroup or options.includeRaid then
+        UnitFrames.RefreshCustomFrameShields()
+    end
+end
+
+-- -----------------------------------------------------------------------------
+-- Shield / trauma refresh via Lua coroutine (work sliced across frames).
+-- RegisterForUpdate only resumes the coroutine; the work itself lives in the coroutine.
+-- -----------------------------------------------------------------------------
+
+local SHIELD_REFRESH_COROUTINE_UPDATE_NAME = moduleName .. "ShieldRefreshCoroutine"
+local SHIELD_REFRESH_UNITS_PER_FRAME = 4
+--- @type thread|nil
+local shieldRefreshCoroutine = nil
+-- When true, the worker returns on next resume so the thread becomes dead (profiler-safe close).
+local shieldRefreshCancelRequested = false
+
+--- @param unitTag string
+--- @param saved number[]
+local function RefreshCustomFrameShieldsForUnit(unitTag, saved)
+    UnitFrames.ForEachVisualizerForUnit(unitTag, function (visualizer)
+        local vizTag = visualizer.GetUnitTag and visualizer:GetUnitTag() or unitTag
+        if vizTag and DoesUnitExist(vizTag) then
+            UnitFrames.InvalidateAttributeVisualEffectCache(vizTag)
+            visualizer:OnUnitChanged()
+            return
+        end
+
+        if not visualizer.visualModules then
+            return
+        end
+
+        local shieldValue = saved[4] or 0
+        local traumaValue = saved[5] or 0
+        local healthEffectiveMax = saved[3] or 1
+        for module in pairs(visualizer.visualModules) do
+            if module.UpdateShield then
+                module:UpdateShield(unitTag, shieldValue, healthEffectiveMax)
+            end
+            if module.UpdateTrauma then
+                module:UpdateTrauma(unitTag, traumaValue, healthEffectiveMax)
+            end
+            if module.UpdateNoHealing then
+                module:UpdateNoHealing(unitTag, 0)
+            end
+        end
+    end)
+end
+
+-- ESO profiler leaves open/negative records if a thread is abandoned while suspended.
+-- Always resume until dead (cancel flag makes the body return immediately).
+local function CloseShieldRefreshCoroutine()
+    eventManager:UnregisterForUpdate(SHIELD_REFRESH_COROUTINE_UPDATE_NAME)
+    local worker = shieldRefreshCoroutine
+    shieldRefreshCoroutine = nil
+    if not worker then
+        shieldRefreshCancelRequested = false
+        return
+    end
+
+    if coroutine.status(worker) == "suspended" then
+        shieldRefreshCancelRequested = true
+        local success, err = coroutine.resume(worker)
+        shieldRefreshCancelRequested = false
+        if not success then
+            error(err)
+        end
+    end
+end
+
+local function ResumeShieldRefreshCoroutine()
+    local worker = shieldRefreshCoroutine
+    if not worker then
+        CloseShieldRefreshCoroutine()
+        return
+    end
+
+    local success, err = coroutine.resume(worker)
+    if not success then
+        shieldRefreshCoroutine = nil
+        eventManager:UnregisterForUpdate(SHIELD_REFRESH_COROUTINE_UPDATE_NAME)
+        error(err)
+        return
+    end
+
+    -- One more resume after the last yield is what flips suspended -> dead for the profiler.
+    if coroutine.status(worker) == "dead" then
+        shieldRefreshCoroutine = nil
+        eventManager:UnregisterForUpdate(SHIELD_REFRESH_COROUTINE_UPDATE_NAME)
+    end
 end
 
 -- Re-apply shield, trauma, and no-healing overlay visibility after shield mode or layout changes.
+-- Coalesces overlapping calls into one coroutine job; yields every few unitTags so activate/layout stays responsive.
 function UnitFrames.RefreshCustomFrameShields()
     if not UnitFrames.savedHealth then
         return
     end
-    for unitTag, saved in pairs(UnitFrames.savedHealth) do
-        UnitFrames.ForEachVisualizerForUnit(unitTag, function (visualizer)
-            local vizTag = visualizer.GetUnitTag and visualizer:GetUnitTag() or unitTag
-            if vizTag and DoesUnitExist(vizTag) then
-                UnitFrames.InvalidateAttributeVisualEffectCache(vizTag)
-                visualizer:OnUnitChanged()
-                return
-            end
 
-            if not visualizer.visualModules then
-                return
-            end
+    CloseShieldRefreshCoroutine()
 
-            local shieldValue = saved[4] or 0
-            local traumaValue = saved[5] or 0
-            local healthEffectiveMax = saved[3] or 1
-            for module in pairs(visualizer.visualModules) do
-                if module.UpdateShield then
-                    module:UpdateShield(unitTag, shieldValue, healthEffectiveMax)
-                end
-                if module.UpdateTrauma then
-                    module:UpdateTrauma(unitTag, traumaValue, healthEffectiveMax)
-                end
-                if module.UpdateNoHealing then
-                    module:UpdateNoHealing(unitTag, 0)
-                end
-            end
-        end)
+    -- Snapshot keys: pairs() across yields is unsafe if savedHealth mutates mid-job.
+    local unitTags = {}
+    for unitTag in pairs(UnitFrames.savedHealth) do
+        unitTags[#unitTags + 1] = unitTag
     end
+    local unitTagCount = #unitTags
+
+    shieldRefreshCoroutine = coroutine.create(function ()
+        local unitsThisFrame = 0
+        for unitIndex = 1, unitTagCount do
+            if shieldRefreshCancelRequested then
+                return
+            end
+
+            local unitTag = unitTags[unitIndex]
+            local saved = UnitFrames.savedHealth[unitTag]
+            if saved then
+                RefreshCustomFrameShieldsForUnit(unitTag, saved)
+            end
+
+            unitsThisFrame = unitsThisFrame + 1
+            -- Do not yield after the last unit: let this resume return and become dead.
+            if unitsThisFrame >= SHIELD_REFRESH_UNITS_PER_FRAME and unitIndex < unitTagCount then
+                unitsThisFrame = 0
+                coroutine.yield()
+                if shieldRefreshCancelRequested then
+                    return
+                end
+            end
+        end
+    end)
+    coroutine.setname(shieldRefreshCoroutine, "UnitFrames.RefreshCustomFrameShields")
+
+    eventManager:RegisterForUpdate(SHIELD_REFRESH_COROUTINE_UPDATE_NAME, 0, ResumeShieldRefreshCoroutine)
 end
 
 local function insertRole(list, currentRole)
@@ -2586,7 +2710,6 @@ function UnitFrames.CustomFramesApplyLayoutGroup(unhide)
     end
 
     UnitFrames.CustomFramesTryUnhideTlw("SmallGroup1", unhide)
-    UnitFrames.RefreshCustomFrameShields()
 end
 
 -- Raid layouts (12 player content): RaidLayout SV value -> { columns, rows }.
@@ -2781,7 +2904,7 @@ local COMPACT_NAME_TEXT_GAP = 4
 --- minimumGutter is the slider (0 when the frame has no clip slider).
 --- A visible health or dead/offline string wider than that gutter wins, plus the
 --- health label's right anchor and a small gap so the name stops before the text.
---- @param unitFrame LUIE_CustomFrameObject
+--- @param unitFrame UnitFrames.CustomFrameObject
 --- @param minimumGutter number
 --- @return number
 local function GetCompactNameRightReserve(unitFrame, minimumGutter)
@@ -2801,7 +2924,7 @@ local function GetCompactNameRightReserve(unitFrame, minimumGutter)
 end
 
 --- Size and anchor a compact name so extra bar width goes to the name, not into the health text.
---- @param unitFrame LUIE_CustomFrameObject
+--- @param unitFrame UnitFrames.CustomFrameObject
 --- @param captionCategory string
 --- @param barWidth number
 --- @param barHeight number
@@ -2836,7 +2959,7 @@ end
 --- Left of name: portrait is the leftmost icon, then that slot, then the name.
 --- Replace class: portrait takes the class slot and the name inset stays at compactRaidBaseNameInset.
 --- When the portrait is hidden, the name inset stays at that base (22 with a left icon, 5 without).
---- @param unitFrame LUIE_CustomFrameObject|nil
+--- @param unitFrame UnitFrames.CustomFrameObject|nil
 function UnitFrames.LayoutCompactRaidCustomIcon(unitFrame)
     if not unitFrame or unitFrame.raidTemplate == UnitFrames.RAID_FRAME_TEMPLATE_EXPANDED then
         return
@@ -2928,7 +3051,7 @@ function UnitFrames.LayoutCompactRaidCustomIcon(unitFrame)
     UnitFrames.ApplyRaidNameClip(unitFrame, baseInset + iconSize + COMPACT_RAID_CUSTOM_ICON_GAP)
 end
 
---- @param unitFrame LUIE_CustomFrameObject
+--- @param unitFrame UnitFrames.CustomFrameObject
 --- @param leftInset number|nil 22 with an icon, 5 without. Omitted calls keep the inset from the last layout.
 function UnitFrames.ApplyRaidNameClip(unitFrame, leftInset)
     -- Expanded template: the name lives in the top row, not on the health text row; only refit the font to the
@@ -3223,7 +3346,7 @@ end
 ---   bottom row : slot container LEFT -> row LEFT | resource container between container (+8) and stats label (-8) | stats RIGHT -> row RIGHT
 ---   resources  : two full-width 4px bars stacked in the container (1px gap), staminaFirst picks the top bar
 --- Safe to call repeatedly (layout pass, fonts, static controls, integration setup). No-op for Compact frames.
---- @param unitFrame LUIE_CustomFrameObject
+--- @param unitFrame UnitFrames.CustomFrameObject
 --- @param showPlaceholders boolean|nil true for the debug raid preview: show empty slot / resource backdrops for enabled integrations
 function UnitFrames.ApplyRaidExpandedMemberLayout(unitFrame, showPlaceholders)
     if not unitFrame or unitFrame.raidTemplate ~= UnitFrames.RAID_FRAME_TEMPLATE_EXPANDED then
@@ -3463,7 +3586,7 @@ end
 
 --- Re-apply the compact name clip after health or status text changes.
 --- Player, target, small group, and AvA names sit on the row above the bar.
---- @param unitFrame LUIE_CustomFrameObject|nil
+--- @param unitFrame UnitFrames.CustomFrameObject|nil
 function UnitFrames.RefreshCompactNameClip(unitFrame)
     if not unitFrame then
         return
@@ -3642,7 +3765,7 @@ function UnitFrames.CustomFramesApplyLayoutRaid(unhide, layoutAllRaidSlots)
             end
 
             -- Apply icon settings (uses RaidIconOptions, not unitTag-specific for iconOpt=2/3)
-            local role = unitTag and GetGroupMemberSelectedRole(unitTag) or nil
+            local role = unitTag and GetGroupMemberSelectedRole(unitTag)
             applyIconSettings(unitFrame, unitTag, role)
 
             -- Override for group leader (only when slot has a real, leadered member)
@@ -3686,7 +3809,6 @@ function UnitFrames.CustomFramesApplyLayoutRaid(unhide, layoutAllRaidSlots)
     end
 
     UnitFrames.CustomFramesTryUnhideTlw("RaidGroup1", unhide)
-    UnitFrames.RefreshCustomFrameShields()
 end
 
 -- Set dimensions of custom companion frame and anchors
@@ -3703,8 +3825,8 @@ function UnitFrames.CustomFramesApplyLayoutCompanion(unhide)
     local barWidth = UnitFrames.SV.CompanionWidth
     local shieldHeight = chb.shieldbackdrop and UnitFrames.SV.CustomShieldBarHeight or 0
     local abilityExtra = 0
-    if UnitFrames.companionAbilityTrack then
-        abilityExtra = UnitFrames.companionAbilityTrack:GetCompanionFrameExtraHeight()
+    if UnitFrames.SV.CompanionAbilityTrack.enabled then
+        abilityExtra = UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:GetCompanionFrameExtraHeight()
     end
     local totalHeight = barHeight + shieldHeight + abilityExtra
 
@@ -3722,8 +3844,8 @@ function UnitFrames.CustomFramesApplyLayoutCompanion(unhide)
     unitFrame[COMBAT_MECHANIC_FLAGS_HEALTH].label:SetDimensions(barWidth - 50, barHeight - 2)
     UnitFrames.ApplyCompactNameClip(unitFrame, "companion", barWidth, barHeight, UnitFrames.SV.CompanionNameClip or 0, COMPACT_NAME_LEFT_INSET)
 
-    if UnitFrames.companionAbilityTrack then
-        UnitFrames.companionAbilityTrack:ApplyLayout()
+    if UnitFrames.SV.CompanionAbilityTrack.enabled then
+        UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:ApplyLayout()
     end
 
     UnitFrames.CustomFramesTryUnhideTlw("companion", unhide)

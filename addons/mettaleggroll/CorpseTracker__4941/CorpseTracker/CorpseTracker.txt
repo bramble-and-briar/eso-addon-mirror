@@ -1,29 +1,23 @@
 ## Title: Corpse Tracker
 ## Description: Necromancer corpse count and expiry estimate. Includes optional diagnostics.
 ## Author: @mettaleggroll; AI assistance: ChatGPT (Codex)
-## Version: 0.4.3
-## AddOnVersion: 403
+## Version: 0.5.5
+## AddOnVersion: 505
 ## APIVersion: 101051
 ## DependsOn: LibAddonMenu-2.0>=43
 ## SavedVariables: CorpseTrackerSaved
 
-# This Add-on is not created by, affiliated with, or sponsored by,
+# This Add-on is not created by, affiliated with or sponsored by
 # ZeniMax Media Inc. or its affiliates.
 # The Elder Scrolls® and related logos are registered trademarks or trademarks
 # of ZeniMax Media Inc. in the United States and/or other countries.
 # All rights reserved.
 
 Engine.lua
-Localization.lua
-# Load English String IDs first; translation callbacks preserve manual choices.
+# English fallback first, then the client language if available.
 Locales/default.lua
-Locales/ru.lua
-Locales/de.lua
-Locales/fr.lua
-Locales/es.lua
-Locales/jp.lua
-Locales/zh.lua
-Locales/br.lua
+Locales/$(language).lua
 Abilities.lua
 Settings.lua
+Positions.lua
 CorpseTracker.lua

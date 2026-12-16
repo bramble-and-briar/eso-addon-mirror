@@ -523,7 +523,7 @@ function BankWatch:AlertUncovered(oldCases)
 end
 
 function BankWatch:AlertCase(case, escalated)
-    U.Alert(zo_strformat("<<1>> <<2>> withdrew <<3>> from <<4>> <<5>>. /gt bank to review.",
+    U.Alert(zo_strformat("<<1>> <<2>> withdrew <<3>> from <<4>> <<5>>. /fgt bank to review.",
         escalated and "Escalated:" or "Bank alert:", case.name, FormatAmount(case.kind, case.total, case.unit),
         case.guildName, self:PeriodText(case)), { tab = "bank", level = "bad" })
 end
@@ -648,9 +648,9 @@ function BankWatch:AutoNote(case, entry)
     entry.noteLine = line
     if ok then
         case.notedAt = GetTimeStamp()
-        U.Print("  Guild note: added \"%s\"", line)
+        U.Tell("auto", "minor", "  Guild note: added \"%s\"", line)
     else
-        U.Print("  Guild note: not added (%s). The Note button on /gt bank tries again.", reason)
+        U.Tell("auto", "imp", "  Guild note: not added (%s). The Note button on /fgt bank tries again.", reason)
     end
 end
 
@@ -693,10 +693,10 @@ function BankWatch:ShowLoginSummary()
             U.Print("%s %s took %s from %s", SEVERITY_LABEL[case.severity], case.name,
                 FormatAmount(case.kind, case.total, case.unit), case.guildName)
         end
-        if #newCases > 5 then U.Print("...and %d more. Type /gt bank to see them all.", #newCases - 5) end
+        if #newCases > 5 then U.Print("...and %d more. Type /fgt bank to see them all.", #newCases - 5) end
         if self.sv.openWindowOnLogin then GT.Report:Show("bank") end
     else
-        U.Print("Guild bank: %d %s you haven't looked at yet. Type /gt bank.", openCases, openCases == 1 and "alert" or "alerts")
+        U.Print("Guild bank: %d %s you haven't looked at yet. Type /fgt bank.", openCases, openCases == 1 and "alert" or "alerts")
     end
 end
 
@@ -1020,7 +1020,7 @@ function BankWatch:CountNew()
     return n
 end
 
--- Called when you leave the Bank alerts tab or close the window: what you saw is no longer new.
+-- Called when you leave the Bank tab or close the window: what you saw is no longer new.
 function BankWatch:MarkShownSeen()
     for _, case in ipairs(self:GetVisibleCases()) do case.seen = true end
 end
@@ -1072,27 +1072,62 @@ function BankWatch:TabExportLines()
     return lines
 end
 
+-- 2026.12.11.03: "Today 23 stacks taken, 6 put back" from the ledger (members your limits watch;
+-- ranks and names you ignore are not counted). nil while bank alerts are off.
+function BankWatch:TodayText(guildId)
+    if not self.sv.enabled then return nil end
+    local from, taken, back = DayStart(GetTimeStamp()), 0, 0
+    for _, entries in pairs(self.sv.ledger[guildId] or {}) do
+        for _, entry in ipairs(entries) do
+            if entry.kind == "items" and entry.ts >= from then
+                taken = taken + 1
+                if (entry.ret or 0) >= (entry.qty or 1) then back = back + 1 end
+            end
+        end
+    end
+    return string.format("Today %d %s taken, %d put back", taken, taken == 1 and "stack" or "stacks", back)
+end
+
+-- 2026.12.11.03 (Albert): one line per ticked guild: space, today's withdrawals, last restack.
+-- Each part only while its feature is on. Also the Command Center's "Guild banks" tile.
+function BankWatch:GuildLines()
+    local lines = {}
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        if GT:IsAlertGuild(guildId) then
+            local bits = { GT:GetModule("capacity"):SpaceText(guildId), self:TodayText(guildId), GT:GetModule("restack"):LastText(guildId) }
+            local line = {}
+            for i = 1, 3 do if bits[i] then line[#line + 1] = bits[i] end end
+            if #line > 0 then lines[#lines + 1] = U.GuildName(guildId) .. ": " .. table.concat(line, ".  ") .. "." end
+        end
+    end
+    return lines
+end
+
 function BankWatch:TabSummary()
     local parts = {}
     for _, guildId in ipairs(U.GetGuildIds()) do
         if GT:IsAlertGuild(guildId) then parts[#parts + 1] = U.GuildName(guildId) .. ": " .. self:DescribeLimits(guildId) end
     end
     if #parts == 0 then return "" end   -- the tab says so itself (GT:FeatureOffText)
-    return table.concat(parts, ".  ") .. ".  Stacks put back whole don't count. |c5CC2FFNEW|r = not seen yet. Hover a row for details."
+    local lines = self:GuildLines()
+    lines[#lines + 1] = table.concat(parts, ".  ") .. ".  Stacks put back whole don't count. |c5CC2FFNEW|r = not seen yet. Hover a row for details."
+    return table.concat(lines, "\n")
 end
 
 function BankWatch:RegisterTab()
     GT.Report:RegisterTab({
         id = "bank",
             GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "Bank alerts", true) end,
-        tip = "People who took more from the guild bank than your limits allow.",
-        title = function() return string.format("Bank alerts (%d new)", self:CountNew()) end,
+        tip = "Each guild bank: how full it is, today's withdrawals, the last restack, and people who took more than your limits allow.",
+        title = function() return string.format("Bank (%d new)", self:CountNew()) end,
         about = {
             "Lists members who took more from a guild bank in one day than your limits allow.",
             "Right-click an alert to warn, demote or kick the member, or to dismiss it. Each one asks first; nothing is automatic unless you turn on auto-demote.",
             "Stacks a member puts back whole don't count. Limits and who to ignore are set for each guild on the Guild rules settings page.",
+            "The top lines show each guild bank: how full it was when you last opened it (Bank space), stacks taken today and how many came back whole (members you ignore are not counted), and the last restack.",
         },
         emptyText = "No one is over your limits.",
+        searchable = "rows",   -- 2026.12.11.08: search box on every list tab
         OnLeave = function() self:MarkShownSeen() end,
         GetSummary = function() return self:TabSummary() end,
         columns = function() return self:TabColumns() end,

@@ -52,7 +52,7 @@ local PROBE_QUALITY_IDS = { 125550, 120648, 120652, 145417, 139122, 139214 }
 local PREPARING_TEXT = "Preparing the catalog."
 local SCANNING_TEXT = "Scanning the game for every furnishing. Leaving this screen pauses the scan; /furn scan continues it."
 local EMPTY_TEXT = "No furnishings found."
-local EMPTY_SHOPPING_LIST_TEXT = "Nothing on this list yet. Add to List puts the furnishing you are looking at on it."
+local EMPTY_SHOPPING_LIST_TEXT = "Nothing on this list yet. Add Item to List puts the furnishing you are looking at on it."
 
 ---@type table|nil the screen object, once created
 local screen = nil
@@ -398,6 +398,22 @@ local function ShoppingListView(shoppingList)
     }
 end
 
+---Whether the tooltip in sight is the furnishing's plan: the tooltip is set to the plan (Tooltip:
+---Plan) and the furnishing has one (Plans.Fill, as the tooltip reads it). Then the main button
+---puts the plan on a list (Add Plan to List); else the furnishing itself (Add Item to List).
+---@param showPlan boolean
+---@param item FurnishingCatalogItem
+---@return boolean
+local function PlanInSight(showPlan, item)
+    if not showPlan then
+        return false
+    end
+    if item.planId == nil then
+        Plans.Fill(item)
+    end
+    return item.planLink ~= nil
+end
+
 -- ---------------------------------------------------------------- the screen
 
 local Screen = ZO_Gamepad_ParametricList_Screen:Subclass()
@@ -466,9 +482,14 @@ function Screen:InitializeKeybindStripDescriptors()
     {
         alignment = KEYBIND_STRIP_ALIGN_LEFT,
         {
-            -- On a furnishing: put it on a shopping list, or take it off one. On any other row: open it.
+            -- On a furnishing: put what the tooltip shows on a shopping list: its plan on the
+            -- active list, or the furnishing on a list (or off one). On any other row: open it.
             name = function()
-                return self:TargetItem() and "Add to List" or GetString(SI_GAMEPAD_SELECT_OPTION)
+                local item = self:TargetItem()
+                if item then
+                    return PlanInSight(self.showPlan, item) and "Add Plan to List" or "Add Item to List"
+                end
+                return GetString(SI_GAMEPAD_SELECT_OPTION)
             end,
             keybind = "UI_SHORTCUT_PRIMARY",
             order = -500,
@@ -522,8 +543,7 @@ function Screen:InitializeKeybindStripDescriptors()
                 if self.viewing then
                     return self:TargetItem() ~= nil and (self.viewing.shoppingList ~= nil or ItemActions.CanLinkInChat())
                 elseif self.inLists then
-                    local shoppingList = self:TargetShoppingList()
-                    return shoppingList ~= nil and shoppingList.id ~= ShoppingUtils.DEFAULT_ID
+                    return self:TargetShoppingList() ~= nil
                 end
                 return self.catalog ~= nil and self.scanning == nil and self.probe == nil and self.searching == nil
             end),
@@ -532,7 +552,7 @@ function Screen:InitializeKeybindStripDescriptors()
                     self:ShowTargetActions()
                 elseif self.inLists then
                     self:DeleteTargetList()
-                else
+                elseif Shopping.Require() then
                     self:ShowLists(nil)
                 end
             end),
@@ -1168,7 +1188,9 @@ function Screen:OnPrimary()
     self:TrackCurrentAnchor()
     if self.viewing then
         local item = self:TargetItem()
-        if item then
+        if item and PlanInSight(self.showPlan, item) then
+            Shopping.AddPlan(item)
+        elseif item then
             Shopping.ShowAddDialog(item, FC.Guard("OnItemListed", function() self:OnItemListed(item) end))
         else
             self:OpenFolderTarget()
@@ -1191,7 +1213,7 @@ function Screen:BuildListsList(keepListId)
     local list = self.listsList
     list:Clear()
     local selectIndex = 1
-    for index, shoppingList in ipairs(Shopping.Store().lists) do
+    for index, shoppingList in ipairs(Shopping.Lists()) do
         local entry = ZO_GamepadEntryData:New(BrowseUtils.CountLabel(shoppingList.name, #shoppingList.items))
         entry.shoppingList = shoppingList
         list:AddEntry(FOLDER_TEMPLATE, entry)
@@ -1216,6 +1238,12 @@ function Screen:RefreshLists(keepListId)
     self:BuildListsList(keepListId)
     self:RefreshHeader()
     self:RefreshKeybinds()
+end
+
+---The lists changed (in this add-on or another): the list of lists shows them as they are now.
+function Screen:OnShoppingChanged()
+    local shoppingList = self:TargetShoppingList()
+    self:RefreshLists(shoppingList and shoppingList.id or nil)
 end
 
 ---Go to the list of shopping lists (from the root list, or back from a list's items).
@@ -1258,7 +1286,8 @@ end
 ---@param item FurnishingCatalogItem
 function Screen:DropItemRow(item)
     local view = self.viewing
-    view.count = #view.shoppingList.items
+    local current = Shopping.Find(view.shoppingList.id)
+    view.count = current and #current.items or 0
     -- view.items is in the order shown.
     local index = BrowseUtils.IndexOfId(view.items, item.id)
     if index then
@@ -1278,10 +1307,11 @@ end
 ---@param item FurnishingCatalogItem
 function Screen:RemoveFromList(item)
     local viewing = self.viewing
-    if not (viewing and viewing.shoppingList and ShoppingUtils.IndexOf(viewing.shoppingList, item.id)) then
+    local current = viewing and viewing.shoppingList and Shopping.Find(viewing.shoppingList.id)
+    if not (current and ShoppingUtils.IndexOf(current, item.id)) then
         return
     end
-    Shopping.RemoveItem(viewing.shoppingList, item)
+    Shopping.RemoveItem(current, item)
     self:DropItemRow(item)
 end
 
@@ -1332,7 +1362,8 @@ end
 ---@param item FurnishingCatalogItem
 function Screen:OnItemListed(item)
     local viewing = self.viewing
-    if viewing and viewing.shoppingList and not ShoppingUtils.IndexOf(viewing.shoppingList, item.id) then
+    local current = viewing and viewing.shoppingList and Shopping.Find(viewing.shoppingList.id)
+    if viewing and viewing.shoppingList and not (current and ShoppingUtils.IndexOf(current, item.id)) then
         self:DropItemRow(item)
     else
         self:RefreshKeybinds()
@@ -1472,7 +1503,7 @@ function Screen:RefreshHeader()
     elseif self.inLists then
         headerData.titleText = "Shopping Lists"
         headerData.data1HeaderText = "Lists"
-        headerData.data1Text = FormatNumber(#Shopping.Store().lists)
+        headerData.data1Text = FormatNumber(#Shopping.Lists())
     elseif self.scanning then
         headerData.titleText = FC.displayName
         headerData.data1HeaderText = self.scanning == "full" and "Scanning" or "Preparing"
@@ -1705,6 +1736,7 @@ local function CreateScreen()
 
     KeepOpenOnMountChange()
     FC.SafeCall("RegisterDialogs", Shopping.RegisterDialogs)
+    Shopping.OnChanged(function() createdScreen:OnShoppingChanged() end)
 
     screen = createdScreen
     FC.Log("catalog screen created (control from %s); %s", controlSource, FC.MemText())

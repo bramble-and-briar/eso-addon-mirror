@@ -8,6 +8,10 @@
   "category_id": "33",
   "compatibility": [
     {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
       "name": "Season One",
       "version": "12.1.0"
     },
@@ -22,7 +26,7 @@
     "NecroCatIcons"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4835/",
-  "fingerprint": "0bf072a47d4468fcd602fc09e63554b94cc0777949e03f30e04a26e63bf0c7f5",
+  "fingerprint": "39416518dd4a62702b88e37465623a0b96a65278f4a7bdf3d343d9630839768b",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17527.png"
   ],
@@ -32,11 +36,11 @@
   "source_id": "4835",
   "source_url": "https://www.esoui.com/downloads/info4835-NecroCatIconsIconpackforOdySupportIcons.html",
   "stats": {
-    "downloads": 278,
+    "downloads": 320,
     "favorites": 0,
-    "monthly_downloads": 109
+    "monthly_downloads": 133
   },
   "title": "NecroCatIcons  (Iconpack for OdySupportIcons)",
-  "updated_at": 1796815750000,
-  "version": "1.6.0"
+  "updated_at": 1797358993000,
+  "version": "1.6.1"
 }

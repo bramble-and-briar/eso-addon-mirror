@@ -12,9 +12,9 @@
 --   A deal               a margin at or over the floor, on an item whose group sells at the setting minTier or
 --                        faster. An item nothing is known to have sold of has tier 0 and is never a deal, however
 --                        many listings price it: listings alone are a queue.
---   The gold frame       a deal, on a price whose confidence is 70 or more, of a group that sells within the week
---                        or faster, leaving at least the setting frameGold and, where framePercent is set, at
---                        least that return.
+--   The gold frame       a deal, on a price whose confidence is at least the setting frameConf, of a group that
+--                        sells within the setting frameDays (its wait, Pace's, under that many days), leaving at
+--                        least the setting frameGold and, where framePercent is set, at least that return.
 --   The representative   every listing is judged, and the one that leaves the most stands for the item where
 --                        that is a profit and more than the cheapest leaves; else the cheapest for one stands.
 --                        Its group becomes the head: the item shows that group's price, confidence and pace.
@@ -46,10 +46,8 @@ local Deal = {}
 
 Deal.WHY_DEAL, Deal.WHY_NOTHING, Deal.WHY_FLOOR, Deal.WHY_PACE = 0, 1, 2, 3
 
--- The gold frame asks a confidence of this or more: the price known to within a tenth.
-local FRAME_CONF = 70
--- And a Sells tier of this or faster: within the week.
-local FRAME_TIER = 3
+-- A wait is in hours, the frame's setting frameDays in days.
+local HOURS_A_DAY = 24
 -- A scalp candidate has at most this many listings,
 local SCALP_MAX_LISTED = 5
 -- is priced at least this for one,
@@ -100,14 +98,18 @@ end
 
 -- Judges listing i against its own group: its margin, its return, 1 where it is a deal, why, and its floor.
 function Deal.Listing(In, Out, i)
-  local g = Out.listingGroup[i]
+  local stack = In.listingStack[i]
+  return Deal.Judge(In, Out, Out.listingGroup[i], stack, floor(In.listingEach[i] * stack + 0.5))
+end
+
+-- Judges a listing of `stack` units asking `total` against group g, as Deal.Listing judges a standing one: a listing
+-- of his own, which no standing listing counts, is judged by this one rule too.
+function Deal.Judge(In, Out, g, stack, total)
   local each = Out.by.price[g]
   local limit = FloorOf(In, Out.by.fast[g])
   if each <= 0 then
     return 0, 0, 0, Deal.WHY_NOTHING, limit
   end
-  local stack = In.listingStack[i]
-  local total = floor(In.listingEach[i] * stack + 0.5)
   local margin = Deal.Margin(total, stack, each, In.keep)
   local percent = Deal.Return(margin, total)
   if margin < limit then
@@ -179,8 +181,8 @@ function Deal.Of(In, Out)
   Evidence.Head(Out.listingGroup[rep])
   local margin, percent, deal, why, limit = Deal.Listing(In, Out, rep)
   Out.margin, Out.percent, Out.deal, Out.why, Out.floor = margin, percent, deal, why, limit
-  local framed = deal == 1 and Out.conf >= FRAME_CONF and Out.tier >= FRAME_TIER and margin >= In.frameGold
-    and (In.framePercent <= 0 or percent >= In.framePercent)
+  local framed = deal == 1 and Out.conf >= In.frameConf and Out.wait > 0 and Out.wait < In.frameDays * HOURS_A_DAY
+    and margin >= In.frameGold and (In.framePercent <= 0 or percent >= In.framePercent)
   Out.frame = framed and 1 or 0
   Out.scalp = Scalp(In, Out)
   local put = In.listingEnds[rep] - Evidence.LISTING_S

@@ -1,0 +1,12 @@
+ALTHI Suite – Gather, Craft & Trade 2.3.0 – Kurzanleitung
+
+1. LibCustomMenu >=730 separat installieren. ALTHI-Ordner ersetzen, SavedVariables behalten, neu starten/reload. Keine private und öffentliche Kopie gleichzeitig.
+2. /althi settings öffnet Einstellungen/Tastenbelegung; normale ESO-Mausfreigabetaste benutzen.
+3. Katalog: LibCharacterKnowledge installieren; Möbel-Icon oder /althi recipes. Charaktere für aktuelle Lerndaten einloggen. Fenster skalieren/minimieren, Spaltentrenner ziehen, Mausrad nutzen.
+4. Food-Wirkungshäkchen kombinieren mit UND. Reset setzt zurück. Stärkster Effekt: gewählte Maximalattribute zuerst, Regeneration bei Gleichstand.
+5. Bedarf=benötigt/vorhanden. Gesamtkosten=nur Nachkauf. Saldo=geschätzter Verkauf der Herstellung minus Nachkauf und optional7% Gebühren. Vorhandene Zutaten werden auch verbraucht; Warenwerte zum Vergleich verwenden.
+6. LibFurnitureCatalogue ergänzt bekannte Planherkünfte/Kosten. LibMapPins-1.0 + LibTreasure ergänzen bekannte Fundberichtspins bei passendem Bericht im Rucksack; Bank/Umschläge ausgeschlossen.
+7. Inventar ALTHI/NPC wählt Preisbasis der Sortierung, Wert wechselt Richtung. Preis-in-Chat ist nur ein Entwurf. Filetieren ausdrücklich mit Schalter/Taste starten.
+8. Sammeln/Angeln/Fundberichte/Veredelung/Feldtagebuch/Gold weiter wie gewohnt. Daten behalten; für manuelle Sicherung ESO schließen und SavedVariables KOPIEREN, nicht verschieben/löschen.
+
+Details in README.md, KNOWN_ISSUES.md, AUTHORS.md und LICENSE.txt. Freiwilliger Kaffee: https://ko-fi.com/namorstradam .

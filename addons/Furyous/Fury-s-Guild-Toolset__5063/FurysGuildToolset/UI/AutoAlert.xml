@@ -33,14 +33,14 @@
                     <Dimensions x="160" y="30" />
                     <Anchor point="TOPRIGHT" relativeTo="$(parent)Body" relativePoint="BOTTOM" offsetX="-6" offsetY="18" />
                     <OnClicked>FurysGuildToolset.AutoLog:OpenLogFromAlert()</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Closes this alert and opens the Auto tab with the full reason and every withdrawal (/gt auto).")</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Closes this alert and opens History > Auto with the full reason and every withdrawal (/fgt auto).")</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
                 <Button name="$(parent)Dismiss" inherits="ZO_DefaultButton" text="Close">
                     <Dimensions x="160" y="30" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Body" relativePoint="BOTTOM" offsetX="6" offsetY="18" />
                     <OnClicked>FurysGuildToolset.AutoLog:HideAlert()</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Closes this alert (Esc does the same). Everything stays in the Auto tab.")</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Closes this alert (Esc does the same). Everything stays in History > Auto.")</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
             </Controls>

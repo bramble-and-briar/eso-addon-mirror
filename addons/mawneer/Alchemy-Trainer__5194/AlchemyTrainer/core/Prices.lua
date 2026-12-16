@@ -5,10 +5,10 @@
 -- price (what a merchant charges, from Master Merchant's vendor table via LibPrice) is used when it
 -- is lower than the market price. A user override beats both.
 --
--- Source order: Tamriel Trade Centre first, then Arkadius Trade Tools, then Master Merchant. MM is
--- often off for alchemy items while TTC has plenty of data for them (the player's experience).
--- LibPrice ignores the order of the sources it is given and always tries MM, ATT, TTC in that
--- order, so each source is asked on its own.
+-- Source order, the priceOrder setting: Tamriel Trade Centre, then Arkadius Trade Tools, then Master
+-- Merchant by default (MM is often off for alchemy items while TTC has plenty of data for them, the
+-- player's experience); "mm" is LibPrice's own order, MM, ATT, TTC. LibPrice ignores the order of
+-- the sources it is given and always tries MM, ATT, TTC, so each source is asked on its own.
 
 local NS = TrainerCore_Target
 NS.Prices = NS.Prices or {}
@@ -22,11 +22,17 @@ function Prices.HasLibPrice()
     return LibPrice ~= nil and LibPrice.ItemLinkToPriceGold ~= nil
 end
 
-Prices.SOURCE_ORDER = { "ttc", "att", "mm" }
+Prices.ORDERS = { ttc = { "ttc", "att", "mm" }, mm = { "mm", "att", "ttc" } }
+local SOURCE_NAMES = { ttc = "Tamriel Trade Centre", att = "Arkadius Trade Tools", mm = "Master Merchant" }
+local SOURCE_ADDONS = { ttc = "TamrielTradeCentre", att = "ArkadiusTradeTools", mm = "MasterMerchant" }
+
+function Prices.SourceOrder()
+    return Prices.ORDERS[NS.settings and NS.settings.priceOrder] or Prices.ORDERS.ttc
+end
 
 local function market(link)
     if not Prices.HasLibPrice() then return nil end
-    for _, source in ipairs(Prices.SOURCE_ORDER) do
+    for _, source in ipairs(Prices.SourceOrder()) do
         local ok, gold = pcall(LibPrice.ItemLinkToPriceGold, link, source)
         if ok and type(gold) == "number" and gold > 0 then return gold, source end
     end
@@ -72,9 +78,9 @@ end
 function Prices.SourcesText()
     if not Prices.HasLibPrice() then return "LibPrice is not loaded: no market prices" end
     local names = {}
-    if TamrielTradeCentre then names[#names + 1] = "Tamriel Trade Centre" end
-    if ArkadiusTradeTools then names[#names + 1] = "Arkadius Trade Tools" end
-    if MasterMerchant then names[#names + 1] = "Master Merchant" end
+    for _, source in ipairs(Prices.SourceOrder()) do
+        if _G[SOURCE_ADDONS[source]] then names[#names + 1] = SOURCE_NAMES[source] end
+    end
     if #names == 0 then return "LibPrice found no price addon (TTC, ATT or Master Merchant)" end
     return "prices from " .. table.concat(names, ", then ")
 end

@@ -14,7 +14,6 @@
 local Value = {}
 
 local NodeUtils = AlchemySurveyReroller.NodeUtils
-local LogUtils = AlchemySurveyReroller.LogUtils
 
 Value.SEED = { avg = 9, min = 6, max = 12 }
 Value.LEARNED_N = 3            -- a yield is trusted from this many nodes on
@@ -140,7 +139,6 @@ local function Commit()
         if not pooled.min or p.qty < pooled.min then pooled.min = p.qty end
         if not pooled.max or p.qty > pooled.max then pooled.max = p.qty end
     end
-    LogUtils.Event("yield: one %s node gave %d (now %d node(s): %.1f on average, %d to %d)", NodeUtils.Display(p.key), p.qty, y.n, y.sum / y.n, y.min, y.max)
 end
 
 ---Close the node being looted once nothing more came from it: its yield is learned. Call every tick.
@@ -194,7 +192,6 @@ function Value.AddLoot(loot, link, quantity, nodeKeys, now)
             pending = { key = key, qty = quantity, ms = now }
         end
     end
-    LogUtils.Event("loot: %d x %s%s", quantity, name, price and string.format(" @ %d = %d gold", price, price * quantity) or " (no price)")
     return key
 end
 

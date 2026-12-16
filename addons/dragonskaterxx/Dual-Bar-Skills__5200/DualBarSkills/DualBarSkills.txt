@@ -1,0 +1,8 @@
+## Title: Dual Bar Skills
+## Author: You
+## Version: 1.3
+## APIVersion: 101050 101051
+## SavedVariables: DualBarSkillsSV
+## Description: Shows both the primary and back bar in the skills menu so you can drag skills onto either one without swapping.
+
+DualBarSkills.lua

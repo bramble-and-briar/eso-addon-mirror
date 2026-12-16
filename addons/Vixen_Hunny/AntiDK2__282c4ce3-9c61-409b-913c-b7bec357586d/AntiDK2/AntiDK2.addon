@@ -16,5 +16,6 @@ src/UI/Radar.lua
 src/UI/Corrosive.lua
 src/UI/Alerts.lua
 src/UI/Recap.lua
+src/UI/Classic.lua
 src/Settings.lua
 src/Init.lua

@@ -236,7 +236,7 @@ end
 -- well put it here in util.lua.
 function WritWorthy.LibSets()
   if not WritWorthy.lib_sets then
-    if LibSets and (not LibSets.IsSetsScanning()) and LibSets.AreSetsLoaded() then
+    if (not LibSets.IsSetsScanning()) and LibSets.AreSetsLoaded() then
       WritWorthy.lib_sets = LibSets
     end
   end
@@ -333,7 +333,7 @@ function WritWorthy.Util.CallSoonPoll(key, func)
   if not WritWorthy[key] then
     return
   end
-  local now = GetFrameTimeMilliseconds() or 0
+  local now = GetFrameTimeMilliseconds()
   if now <= WritWorthy[key] then
     WritWorthy.Log.Debug("CallSoonPoll k:%s fire", key)
     WritWorthy[key] = nil

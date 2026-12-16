@@ -1,5 +1,7 @@
 local CT = CorpseTracker
 local LAM = LibAddonMenu2
+CT.radiusMax, CT.ttlMax = 100, 60
+local GetAbilityRange, GetAbilityRadius = GetAbilityRange, GetAbilityRadius
 
 -- Query actual slotted morphs on both bars; base skill is a fallback only.
 function CT.ReadSkillRange(family)
@@ -29,14 +31,17 @@ function CT.ReadSkillRange(family)
     return best, bestId
 end
 
+function CT.OpenSettings()
+    LAM:OpenToPanel(CT.settingsPanel)
+end
+
 function CT.RegisterSettings()
-    if not LAM then return false end
     local function Set(key)
         return function(value)
             if key == "debugMode" then CT.SetDebugMode(value); return end
             if key == "displayMode" then CT.SetDisplayMode(value); return end
             if key == "countMode" then CT.SetCountMode(value); return end
-            if key == "capture" then CT.SetCapture(value); CT.ApplySettings(); return end
+            if key == "capture" then CT.SetCapture(value); return end
             CT.saved[key] = value
             CT.ApplySettings()
         end
@@ -61,30 +66,23 @@ function CT.RegisterSettings()
         end
         return option
     end
-    local function SourceCheckbox(key, label, default)
+    local function SourceCheckbox(key, label, default, tip)
         return { type="checkbox", name=Label(label),
             getFunc=function() return CT.GetSourceSelection()[key] == true end,
             setFunc=function(value) CT.SetSourceEnabled(key, value); CT.SourceSettingsChanged() end,
-            default=default, reference="CorpseTrackerOption_source_" .. key }
-    end
-    local languageChoices, languageValues = { CT.T("AUTOMATIC") }, { "auto" }
-    for i, code in ipairs(CT.languageCodes) do
-        languageChoices[#languageChoices + 1] = CT.languageNames[i]
-        languageValues[#languageValues + 1] = code
+            default=default, tooltip=tip and Label(tip), reference="CorpseTrackerOption_source_" .. key }
     end
     local options = {
-        { type = "dropdown", name = Label("LANGUAGE"), tooltip = Label("LANG_TIP"),
-            choices = languageChoices, choicesValues = languageValues,
-            getFunc = Get("language"), setFunc = function(value) CT.saved.language = value end,
-            default = "auto", requiresReload = true, reference = "CorpseTrackerOption_language" },
         { type = "header", name = Label("SOURCES"), reference = "CorpseTrackerOption_sources" },
         SourceCheckbox("bb", "SOURCE_BB", true),
         SourceCheckbox("skull", "SOURCE_SKULL", true),
+        SourceCheckbox("ghost", "SOURCE_GHOST", false, "SOURCE_GHOST_TIP"),
         SourceCheckbox("skeletal", "SOURCE_ARCHER", false),
         SourceCheckbox("spirit", "SOURCE_SPIRIT", false),
         SourceCheckbox("armor", "SOURCE_ARMOR", false),
         SourceCheckbox("promise", "SOURCE_PROMISE", false),
         SourceCheckbox("banner", "SOURCE_BANNER", false),
+        SourceCheckbox("enemy", "SOURCE_ENEMY", false, "SOURCE_ENEMY_TIP"),
         { type="description", text=Label("SOURCES_NOTICE") },
         Checkbox("LOCK", "locked", "LOCK_TIP", false),
         { type = "slider", name = Label("SIZE"), min = 40, max = 140, step = 4,
@@ -118,17 +116,18 @@ function CT.RegisterSettings()
             reference = "CorpseTrackerOption_manualRange" },
         Checkbox("UNKNOWN", "includeUnknown", "UNKNOWN_TIP", true),
         SourceCheckbox("rules", "SOURCE_RULES", false),
-        { type = "slider", name = Label("RADIUS"), tooltip = Label("RADIUS_TIP"), min = 1, max = 60, step = 1,
+        { type = "slider", name = Label("RADIUS"), tooltip = Label("RADIUS_TIP"), min = 1, max = CT.radiusMax, step = 1,
             getFunc = Get("radius"), setFunc = Set("radius"), default = 12 },
         { type = "description", title = Label("BANNER_UNAVAILABLE"), text = Label("BANNER_TIP") },
         Checkbox("PHYSICAL", "physicalOnly", "PHYSICAL_TIP", false),
     }
     for _, source in ipairs({ { "SOURCE_BB", "bbTTL", 5 }, { "SOURCE_SKULL", "skullTTL", 5 },
+            { "SOURCE_GHOST", "ghostTTL", 5 },
             { "SOURCE_ARCHER", "archerTTL", 10 }, { "SOURCE_SPIRIT", "spiritTTL", 10 },
-            { "SOURCE_BANNER", "bannerTTL", 5 } }) do
+            { "SOURCE_BANNER", "bannerTTL", 5 }, { "SOURCE_ENEMY", "enemyTTL", 8 } }) do
         local sourceKey = source[1]
         diagnostics[#diagnostics + 1] = { type = "slider", name = function() return CT.T("TTL", CT.T(sourceKey)) end,
-            min = 1, max = 60, step = 1, getFunc = Get(source[2]), setFunc = Set(source[2]), default = source[3],
+            min = 1, max = CT.ttlMax, step = 1, getFunc = Get(source[2]), setFunc = Set(source[2]), default = source[3],
             tooltip = Label("TTL_TIP"), reference = "CorpseTrackerOption_" .. source[2] }
     end
     -- LAM submenus start collapsed; opening one does not start diagnostics.

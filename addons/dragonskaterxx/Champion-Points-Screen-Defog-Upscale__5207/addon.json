@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/dragonskaterxx/Champion-Points-Screen-Defog-Upscale__5207",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "dragonskaterxx",
+  "canonical_id": "esoui:5207",
+  "category_id": "33",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5207",
+  "deleted": false,
+  "directories": [
+    "DeepSpace"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5207/",
+  "fingerprint": "19a1fd3fb0036ec2adc876452edc5b6dc3b37483d9120137f31778aad171c45d",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5207",
+  "source_url": "https://www.esoui.com/downloads/info5207-ChampionPointsScreenDefogUpscale.html",
+  "stats": {
+    "downloads": 45,
+    "favorites": 0,
+    "monthly_downloads": 39
+  },
+  "title": "Champion Points Screen Defog Upscale",
+  "updated_at": 1796982026000,
+  "version": "1.5"
+}

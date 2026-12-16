@@ -38,7 +38,7 @@ local ANCHOR = { day = 20795, maj = 3, glirion = 3, urgarlag = 22 }
 
 -- Pledges change at the daily reset: 10:00 UTC on the NA server, 03:00 UTC on EU.
 local function ResetHour()
-    if string.find(GetWorldName() or "", "EU", 1, true) then return 3 end
+    if string.find(GetWorldName(), "EU", 1, true) then return 3 end
     return 10
 end
 

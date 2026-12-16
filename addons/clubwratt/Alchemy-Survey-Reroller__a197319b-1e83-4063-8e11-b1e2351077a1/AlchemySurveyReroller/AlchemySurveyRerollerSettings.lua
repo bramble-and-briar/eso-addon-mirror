@@ -39,7 +39,7 @@ function Settings.Initialize()
     panel.author, panel.version = "clubwratt", AlchemySurveyReroller.version
     Settings.panel = panel
     local function Add(row) panel:AddSetting(row) end
-    local Survey, Value, LogUtils = AlchemySurveyReroller.Survey, AlchemySurveyReroller.Value, AlchemySurveyReroller.LogUtils
+    local Survey, Value = AlchemySurveyReroller.Survey, AlchemySurveyReroller.Value
 
     Add(Check(LAS, "SURVEY SITES", "enabled", "At a survey site: a dot on every node, the nodes counted by name under the compass, RESET and SPAWNED as the set is re-rolled, and what it is worth."))
     Add(Slider(LAS, "ALERT AT", "alertAt", 1, 6, 1, "Announce on screen when this many wanted plants stand at the site. RE-ROLL as soon as the set cannot reach this any more."))
@@ -55,7 +55,7 @@ function Settings.Initialize()
 
     Add(Section(LAS, "VALUE", "What a set is worth in gold, from TSC Price Fetcher's prices and from how many items your nodes have given."))
     Add(Check(LAS, "Show value", "showValue", "Under the tally: what the set that stands is worth (average, and the least and most its nodes may give), and after harvesting what you looted. Needs the add-on TSC Price Fetcher."))
-    Add(Button(LAS, "FORGET YIELDS", "Forget", "Forget how many items your nodes have given so far. Until three nodes are harvested again a plant counts as 6 to 12.", function() Value.ForgetYields(); LogUtils.Log("yields forgotten") end))
+    Add(Button(LAS, "FORGET YIELDS", "Forget", "Forget how many items your nodes have given so far. Until three nodes are harvested again a plant counts as 6 to 12.", function() Value.ForgetYields(); AlchemySurveyReroller.Chat("yields forgotten") end))
 
     Add(Section(LAS, "SITES", "A site is found by two nodes read with a survey prefix (Lush, Rich, Pristine, Protean) near one another, or by four nodes standing together."))
     Add(Button(LAS, "SITE HERE", "Set", "Put the survey site where you stand, for a site that is not found by itself. Stand in the middle of its nodes.", function() Survey.MarkHere() end))
@@ -69,11 +69,6 @@ function Settings.Initialize()
     Add(Color(LAS, "Other dot color", "otherColor", "A node read as a plant you do not want."))
     Add(Color(LAS, "Empty site dot color", "emptyColor", "The one dot on a site while no node stands there."))
 
-    Add(Section(LAS, "DEBUG"))
-    Add(Button(LAS, "LOG NODES NOW", "Log", "Write every node the compass knows of to the log: where it is, what it is called. For a site that is not found: stand in it, press this, then export.", function() Survey.Dump() end))
-    Add(Button(LAS, "EXPORT LOG", "Export", "Send the buffered log to the LibConsoleLogger receiver.", function() LogUtils.Export() end))
-    Add(Check(LAS, "Event log", "log", "Write what happens at a survey site to LibConsoleLogger (never to chat)."))
-    Add(Check(LAS, "Detection log", "debug", "Also write every compass pin, position and name read. Fills the log fast."))
 end
 
 AlchemySurveyReroller.Settings = Settings

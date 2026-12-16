@@ -1,24 +1,25 @@
-Locked Gear v1.4.1
-by alinayan
+AI assistance was used for the Lua code, interface icons and translations.
+Required dependency: LibFilters-3.0 (version 350 or newer). Install separately via Minion.
 
-Shows or hides locked items in the keyboard/mouse backpack list in The Elder Scrolls Online. The addon only changes visibility: it does not unlock, move, remove, or modify items, and does not free inventory slots.
+Locked Gear 1.5.3
+Locked Gear lets you hide locked items from supported lists with one click. Keep your saved sets locked and out of the way while sorting loot.
 
-REQUIREMENT
-LibFilters-3.0 (install separately through Minion).
+Click the padlock or type /lgt. If another add-on already owns /lgt, use the padlock. Plus (+) means locked items are visible. Minus (−) means they are hidden. The tooltip shows what the next click will do. One setting applies across supported panels and characters on the same server.
 
-INSTALLATION
-1. Install and enable LibFilters-3.0.
-2. Extract the LockedGear folder from this archive into:
-   Documents/Elder Scrolls Online/live/AddOns/
-3. Enable Locked Gear in ESO's Add-Ons menu, then run /reloadui.
+Supported keyboard/mouse lists
+- Backpack
+- Personal and guild banks, home storage chests and furniture vault (deposit and withdrawal)
+- Vendor and guild trader sales, fence sales and laundering
+- Mail attachments and player trades
+- Equipment and jewelry improvement, transmutation
 
-USAGE
-Open the backpack (I) and click the padlock icon in the inventory filter row:
-  Lock + : locked items are shown.
-  Lock - : locked items are hidden.
-You can also toggle using /lgt. Your choice is saved.
+The game still decides which items are eligible for each list. Showing locked items cannot override game restrictions. Equipped items are left alone. Hidden items still occupy space. The filter does not change item locks or prevent automated gear transfers. Gamepad, research and deconstruction screens are outside the scope of this version.
 
-LIMITATIONS
-Only the standard keyboard/mouse backpack list is filtered. Bank, vendor, crafting, and gamepad interfaces are not changed.
+Tooltips are available in English, Russian, German, French, Spanish, Japanese, Chinese, Polish and Portuguese. Other languages use English.
+
+Installation
+Extract LockedGear into Documents/Elder Scrolls Online/live/AddOns/. Enable both add-ons and run /reloadui. Keep your saved variables when updating.
 
 Author: alinayan
+LibFilters-3.0: Baertram, Randactyl, ingeniousclown and contributors.
+Thanks to Baertram for reviewing the dependency declaration.

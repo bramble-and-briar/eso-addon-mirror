@@ -23,7 +23,6 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
     local text    = isDebuff and "showDebuffText" or "showBuffText"
     local preview = isDebuff and "previewDebuffs" or "previewBuffs"
     local noun    = isDebuff and "debuff" or "buff"
-    local Noun    = isDebuff and "Debuff" or "Buff"
 
     local Nouns = isDebuff and "Debuffs" or "Buffs"
     local nouns = isDebuff and "debuffs" or "buffs"
@@ -37,7 +36,7 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
         name    = isDebuff and "|cFF3333Debuffs|r" or "|c33FF33Buffs|r",
         icon    = Shared.ICON_CATEGORY,
         tooltip = function()
-            return "Shows your " .. nouns .. " that have a minute or less left, with timers.\n\n" .. LayoutTip()
+            return "Lists your " .. nouns .. " with a minute or less left, each with a timer.\n\n" .. LayoutTip()
         end,
         options = {
             {
@@ -45,7 +44,7 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = self.layoutDefaults[shown],
-                tooltip = "Shows your " .. nouns .. " that have a minute or less left on screen, with timers.",
+                tooltip = "Lists your " .. nouns .. " with a minute or less left on screen, each with a timer.\n\n" .. ME:DefaultTip("No"),
                 getFunc = function() return self.savedVariables[shown] end,
                 setFunc = function(val)
                     self.savedVariables[shown] = val
@@ -74,10 +73,10 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
             },
             {
                 type    = "toggle",
-                name    = "Text",
+                name    = "Show Names",
                 preset  = "SHOW_HIDE",
                 default = self.layoutDefaults[text],
-                tooltip = "Shows each " .. noun .. "'s name next to its icon.",
+                tooltip = "Shows each " .. noun .. "'s name next to its icon.\n\n" .. ME:DefaultTip("Show"),
                 getFunc = function() return self.savedVariables[text] end,
                 setFunc = function(val)
                     self.savedVariables[text] = val
@@ -89,7 +88,7 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
                 name    = "Size",
                 min     = Shared.SIZE_MIN, max = Shared.SIZE_MAX, step = 1,
                 default = self.layoutDefaults[size],
-                tooltip = "How big the icons are.\n\n" .. AllinOne:DefaultTip(self.layoutDefaults[size]),
+                tooltip = "How big the " .. noun .. " icons are.\n\n" .. AllinOne:DefaultTip(self.layoutDefaults[size]),
                 getFunc = function() return self.savedVariables[size] end,
                 setFunc = function(val)
                     self.savedVariables[size] = val
@@ -98,14 +97,13 @@ function VerticalBuffsDebuffs:PanelMenu(isDebuff)
             },
             {
                 type    = "dropdown",
-                name    = "Cap At",
+                name    = "Max Shown",
                 choices = self.capChoices,
                 default = 0,
-                details = function()
-                    local count = tonumber(self.savedVariables[cap]) or 0
-                    if count <= 0 then return "Shows every " .. noun .. "." end
-                    return string.format("Shows at most %d %ss.\n\n%ss past that are hidden.", count, noun, Noun)
-                end,
+                tooltip = "The most " .. nouns .. " it lists at once. Any past that are hidden.\n" .. ME:Bullets({
+                    "All: no limit",
+                    "5, 10, 15 or 20: at most that many",
+                }) .. "\n\n" .. ME:DefaultTip("All"),
                 getFunc = function() return self.savedVariables[cap] end,
                 setFunc = function(val)
                     self.savedVariables[cap] = val
@@ -129,14 +127,14 @@ function VerticalBuffsDebuffs:GetOptions()
             type    = "submenu",
             name    = "Buffs & Debuffs",
             tooltip = function()
-                return "Shows your buffs and debuffs that have a minute or less left, with timers.\n\n"
+                return "Lists your buffs and debuffs with a minute or less left, each with a timer.\n\n"
                     .. Shared.OLD_ADDON_TIP .. "\n\n" .. LayoutTip()
             end,
             options = {
                 {
                     type    = "toggle",
                     name    = "Character Settings",
-                    tooltip = ME.CHARACTER_SETTINGS_TIP,
+                    tooltip = ME.CHARACTER_SETTINGS_TIP .. "\n\n" .. ME:DefaultTip("Off"),
                     getFunc = function() return self:UsesCharacterSettings() end,
                     setFunc = function(val) self:SetUseCharacterSettings(val) end,
                 },

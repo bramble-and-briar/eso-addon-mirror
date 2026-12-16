@@ -1,4 +1,4 @@
-local PP = PP ---@class PP
+local PP = PP ---@class (partial) PP
 
 PP:NewLayout('inventorySlot', {
 		default = {
@@ -309,6 +309,12 @@ PP:NewLayout('inventory', {
 		[ZO_EnchantingTopLevelInventory] = {
 			list = {
 				t_y = { [ENCHANTING_MODE_CREATION] = 130, [ENCHANTING_MODE_EXTRACTION] = 84 }
+			}
+		},
+		[ZO_AlchemyTopLevelInventory] = {
+			fragments = {
+				remove		= { RIGHT_PANEL_BG_FRAGMENT },
+				forceRemove	= { THIN_LEFT_PANEL_BG_FRAGMENT, MEDIUM_LEFT_PANEL_BG_FRAGMENT }
 			}
 		},
 		[ZO_ProvisionerTopLevel] = {

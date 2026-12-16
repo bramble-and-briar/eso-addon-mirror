@@ -1,7 +1,8 @@
 -- StatusParts: the parts of the status, each asked of the module that knows it, in the order written.
 --
---   add-on    the version and the megaserver whose facts are open, or that none are
---   memory    the add-on pool and the Lua heap now, and the throws caught since the add-on loaded
+--   add-on    the version and the megaserver whose saved data is read, or that none is
+--   memory    the memory of every add-on together and the game's script memory now, and the errors caught and
+--             set aside since the add-on loaded
 --   items     how many items are kept (facts/Items)
 --   traders   how many traders were seen and read whole, the listings believed to stand at them, and the newest
 --             read (facts/Traders)
@@ -9,7 +10,8 @@
 --   history   the guilds' history: being read now, and the last guild read this UI load with what it kept
 --             (capture/History and its signal "history read")
 --   outside   the outside price table: TSC Price Fetcher's state (game/Tsc), whether its table is read live, the
---             copy kept (facts/Outside) and whether a copy is being taken (capture/Outside)
+--             scan of it kept (facts/Outside) and whether one is under way (capture/Outside). A player reads it in
+--             chat, so it says scan, never copy (James, 2026-12-11), as capture/Standing does
 --   work      the jobs under way
 --
 -- The count of sales kept has no line: facts/Sales gives no count without walking every item's sales.
@@ -49,12 +51,13 @@ end)
 
 Status.Part("add-on", function()
   return Text.Format("Guild Market %s on %s; %s", tostring(GM.version), tostring(megaserver or "no megaserver yet"),
-    opened and "its facts are open" or "its facts are not open: nothing is collected")
+    opened and "its saved data is read" or "its saved data could not be read: nothing is kept this session")
 end)
 
 Status.Part("memory", function()
   local pool, heap = Memory.Pool(), Memory.Heap()
-  return Text.Format("the add-on pool %s, the Lua heap %s; %s throws caught since the add-on loaded",
+  return Text.Format("every add-on together %s, script memory %s with the game's own; %s errors caught and set "
+    .. "aside since the add-on loaded",
     pool and Text.Format("%.2f MB", pool) or "not read", heap and Text.Format("%.1f MB", heap) or "not read",
     Text.Count(Guard.Thrown()))
 end)
@@ -99,11 +102,11 @@ end)
 
 Status.Part("outside", function()
   local items, _, at = Outside.Copy()
-  local copy = items and Text.Format("a copy of %s items taken %s", Text.Count(items),
-    at and Text.Ago(Clock.Seconds() - at) or "at a time not kept") or "no copy kept"
+  local kept = items and Text.Format("%s items scanned %s", Text.Count(items),
+    at and Text.Ago(Clock.Seconds() - at) or "at a time not kept") or "not scanned yet"
   return Text.Format("TSC Price Fetcher %s; %s; %s%s", tostring(Tsc.State()),
-    Outside.Live() and "its table read live" or "its table not read live", copy,
-    Copying.Walking() and "; a copy being taken" or "")
+    Outside.Live() and "its table read live" or "its table not read live", kept,
+    Copying.Walking() and "; scanning now" or "")
 end)
 
 Status.Part("work", function()

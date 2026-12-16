@@ -10,6 +10,9 @@
 --   TextBlocks.Span(B, number) -> text, from, to
 --                                   where the text lies: the saved text that holds it and its first and last
 --                                   byte there (to < from for an empty text); nothing for a number not held
+--   TextBlocks.After(B, number, text, to) -> text, from, to
+--                                   as Span, where `text` and `to` are what Span or After gave for number - 1:
+--                                   a walk of every text in order, one find a text
 --   TextBlocks.Text(B, number)      the text itself, made as a new text: for showing or saving, not for a test
 --   TextBlocks.Is(B, number, text [, skip])
 --                                   the text, after its first `skip` bytes, equals `text`: compared in place
@@ -148,6 +151,15 @@ function TextBlocks.Span(B, number)
     end
   end
   return nil
+end
+
+-- Where text `number` lies, given where text number - 1 ended (`text`, `to`, as Span gave them): within one saved
+-- text, the next begins past the bar, so a walk of every text in order finds each with one find.
+function TextBlocks.After(B, number, text, to)
+  if text and (number - 1) % B.per > 0 and to + 2 <= #text then
+    return text, to + 2, find(text, SEP, to + 2, true) - 1
+  end
+  return TextBlocks.Span(B, number)
 end
 
 function TextBlocks.Text(B, number)

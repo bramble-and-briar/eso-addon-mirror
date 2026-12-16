@@ -114,6 +114,7 @@ addon.Print = Print
 
 local DEFAULTS = {
 	enabled = true,
+	translateUI = false,
 	translateOwn = true,
 	translateOthers = true,
 	translateZone = true,
@@ -209,7 +210,7 @@ end
 
 -- Inspect code points without depending on utf8 (unavailable in Lua 5.1) or locale.
 -- Han also occurs in Chinese; mixed Han/English chat is intentionally excluded.
-local function ContainsJapanese(text)
+function addon.ContainsJapanese(text)
 	local i = 1
 	while i <= #text do
 		local a, b, c, d = text:byte(i, i + 3)
@@ -285,14 +286,20 @@ function addon:TranslateLine(text)
 	if self:Direction() == "ja2en" then
 		return self:TranslateJaLine(text)
 	end
-	if ContainsJapanese(text) then
-		return nil, "contains Japanese"
+	local domain
+	if addon.ContainsJapanese(text) then
+		-- Localized item names are opaque parts of ESO links, not chat prose.
+		local visible = text:gsub("|H%d+:item:[^|]*|h[^|]*|h", ""):gsub("|H%d+:guild:[^|]*|h[^|]*|h", "")
+		visible = visible:gsub("|[cC]%x%x%x%x%x%x", ""):gsub("|r", "")
+		if addon.ContainsJapanese(visible) or not visible:find("[A-Za-z]") then return nil, "contains Japanese" end
+		domain = "linked"
 	end
 	if not text:find("[A-Za-z]") then
 		return nil, "no letters"
 	end
 
-	local ok, ja, stats = pcall(T.Translate, text)
+	local ok, ja, stats = pcall(T.Translate, text, domain)
+	if ok and domain and ja == "" then return nil, "contains Japanese" end
 	if not ok then
 		self.stats.errors = self.stats.errors + 1
 		self.lastError = tostring(ja)
@@ -449,7 +456,8 @@ function addon:SyncLiveContext(category)
 		if ok then inCombat = val == true end
 	end
 	T.SetContext({
-		channel = ChannelKind(category),
+		channel = ChannelKind(category) or false,
+		channelKey = category,
 		inCombat = inCombat,
 	})
 end
@@ -479,7 +487,7 @@ function addon:OnFormattedChatMessage(formattedText, category, _, fromDisplayNam
 		self:NoteDecision(category, fromDisplayName, rawMessageText, reason or "skipped")
 		return
 	end
-	if T.RecordChatContext then T.RecordChatContext(ChannelKind(category), rawMessageText, ja) end
+	if T.RecordChatContext then T.RecordChatContext(nil, rawMessageText, ja) end
 	self.stats.translated = self.stats.translated + 1
 	self:NoteDecision(category, fromDisplayName, rawMessageText, "translated")
 	self:OutputTranslation(ja, category, fromDisplayName)
@@ -524,7 +532,7 @@ function addon:ReplaceFormattedMessage(formatted, raw, category, sender, narrati
 	if not ReplaceBody(formatted, raw, "") then return end
 	self:SyncLiveContext(category)
 	local ja, reason = self:TranslateLine(raw)
-	if ja and T.RecordChatContext then T.RecordChatContext(ChannelKind(category), raw, ja) end
+	if ja and T.RecordChatContext then T.RecordChatContext(nil, raw, ja) end
 	local result = ja and ReplaceBody(formatted, raw, self:FormatTranslation(ja)) or formatted
 	local spoken = ja and (ReplaceBody(narration, raw, ja) or (narration and ja)) or narration
 	self.stats.seen = self.stats.seen + 1
@@ -620,6 +628,7 @@ end
 
 function addon:ApplyUserWords()
 	local ok = T.SetUserEntries(self.sv.userWords)
+	if ok and self.ClearUITranslations then self:ClearUITranslations() end
 	if not ok then Print("%s", GetString(SI_PBSTR_ERROR_WORD_BUDGET)) end
 	return ok
 end
@@ -760,6 +769,7 @@ function addon:PrintStatus()
 		OnOff(sv.translateZone), sv.minKnownPercent)
 	Print(GetString(SI_PBSTR_STATUS_DIRECTION), self:DirectionLabel())
 	Print(GetString(SI_PBSTR_STATUS_ONLY), OnOff(sv.translationOnly))
+	Print(GetString(SI_PBSTR_STATUS_UI), OnOff(sv.translateUI))
 	local userCount = 0
 	for _ in pairs(sv.userWords) do
 		userCount = userCount + 1
@@ -785,6 +795,8 @@ function addon:PrintHelp()
 		SI_PBSTR_HELP_KNOWN,
 		SI_PBSTR_HELP_COLOR,
 		SI_PBSTR_HELP_ONLY,
+		SI_PBSTR_HELP_UI,
+		SI_PBSTR_HELP_CROWN,
 		SI_PBSTR_HELP_ADD,
 		SI_PBSTR_HELP_REMOVE,
 		SI_PBSTR_HELP_LIST,
@@ -889,6 +901,20 @@ function addon:HandleCommand(argumentString)
 			self:RefreshPanel()
 		end
 		Print(GetString(SI_PBSTR_STATUS_DIRECTION), self:DirectionLabel())
+		return
+	end
+	if command == "crown" then
+		self:ReviewCrown(rest)
+		return
+	end
+	if command == "ui" then
+		if rest ~= "" then
+			local value = ParseSwitch(rest)
+			if value == nil then Print(GetString(SI_PBSTR_ERROR_ON_OR_OFF)); return end
+			self:SetUITranslation(value)
+			self:RefreshPanel()
+		end
+		Print(GetString(SI_PBSTR_STATUS_UI), OnOff(self.sv.translateUI))
 		return
 	end
 	if command == "only" then
@@ -1042,6 +1068,9 @@ local function OnAddOnLoaded(_, name)
 	end)
 	Step("typo index", function()
 		if T.Typo and T.Typo.Warmup then T.Typo.Warmup() end
+	end)
+	Step("UI translation", function()
+		addon:SetUITranslation(addon.sv.translateUI)
 	end)
 	Step("settings panel", function()
 		if addon.InitSettings then

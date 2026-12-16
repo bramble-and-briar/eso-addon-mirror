@@ -35,7 +35,7 @@ end
 local function Description(abilityId)
     local text = described[abilityId]
     if not text then
-        text = zo_strlower(GetAbilityDescription(abilityId) or "")
+        text = zo_strlower(GetAbilityDescription(abilityId))
         described[abilityId] = text
     end
     return text
@@ -65,7 +65,7 @@ end
 function QOL.SlotAbility(index, bar)
     if not IsSlotUsed(index, bar) then return 0 end
     if GetSlotType(index, bar) ~= ACTION_TYPE_ABILITY then return 0 end
-    return GetSlotBoundId(index, bar) or 0
+    return GetSlotBoundId(index, bar)
 end
 
 -- Puts the crux count on `label` when the skill uses crux and you have some. Used by our

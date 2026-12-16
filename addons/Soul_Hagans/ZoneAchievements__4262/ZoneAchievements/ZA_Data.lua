@@ -46,12 +46,12 @@ ZA.SPECIAL_TYPES = {
     [4015] = "VET",      [4014] = "SPEED",   [4016] = "NODEATH",  [4021] = "HM",       [4022] = "HM",       [4023] = "HM",       [4019] = "TRIFECTA",
 
     -- Костяная Клетка (Ossein Cage)
-    [4268] = "VET",      [4267] = "SPEED",   [4269] = "NODEATH",  [4274] = "HM",       [4275] = "HM",       [4276] = "HM",       [4272] = "TRIFECTA",
+    [4268] = "VET",     [4267] = "SPEED",   [4269] = "NODEATH", [4274] = "HM",      [4275] = "HM",      [4276] = "HM",       [4272] = "TRIFECTA",
 
 
     -- ==================== АРЕНЫ (ARENAS) ====================
     -- Вихревая арена (Maelstrom Arena)
-    [1305] = "VET",
+    [1305] = "VET",     [1330] = "NODEATH",
 
     -- Арена Драгонстара (Dragonstar Arena)
     [1140] = "VET",
@@ -60,7 +60,7 @@ ZA.SPECIAL_TYPES = {
     [2363] = "VET",      [2366] = "SPEED",   [2365] = "NODEATH",  [2364] = "HM",       [2368] = "TRIFECTA",
 
     -- Дебри Ватешранов (Vateshran Hollows)
-    [2908] = "VET",      [2913] = "NODEATH", [2912] = "TRIFECTA",
+    [2908] = "VET",      [2910] = "SPEED",   [2909] = "NODEATH",  [2912] = "TRIFECTA",
 
 
     -- ==================== СОЛО-ДАНЖИ (SOLO DUNGEONS) ====================
@@ -194,58 +194,63 @@ ZA.SPECIAL_TYPES = {
     [2550] = "VET",      [2552] = "SPEED",   [2553] = "NODEATH",  [2551] = "HM",       [2555] = "TRIFECTA",
 
     -- Каменный Сад (Stone Garden)
-    [2695] = "VET",      [2697] = "SPEED",   [2698] = "NODEATH",  [2755] = "HM",       [2701] = "TRIFECTA",
+    [2695] = "VET",     [2697] = "SPEED",   [2698] = "NODEATH", [2753] = "HM",      [2754] = "HM",      [2755] = "HM",      [2824] = "HM",      [2701] = "TRIFECTA",
 
     -- Замок Шипов (Castle Thorn)
     [2705] = "VET",      [2707] = "SPEED",   [2708] = "NODEATH",  [2706] = "HM",       [2710] = "TRIFECTA",
 
     -- Вилла Черного Змея (Black Drake Villa)
-    [2832] = "VET",      [2834] = "SPEED",   [2835] = "NODEATH",  [2833] = "HM",       [2838] = "TRIFECTA",
+    [2832] = "VET",     [2834] = "SPEED",   [2835] = "NODEATH", [2833] = "HM",      [2879] = "HM",      [2880] = "HM",      [2838] = "TRIFECTA",
 
     -- Котел (The Cauldron)
     [2842] = "VET",      [2844] = "SPEED",   [2845] = "NODEATH",  [2843] = "HM",       [2847] = "TRIFECTA",
 
     -- Оплот Алый Лепесток (Red Petal Bastion)
-    [3017] = "VET",      [3019] = "SPEED",   [3020] = "NODEATH",  [3018] = "HM",       [3023] = "TRIFECTA",
+    [3017] = "VET",     [3019] = "SPEED",   [3020] = "NODEATH", [3018] = "HM",      [3086] = "HM",      [3087] = "HM",      [3023] = "TRIFECTA",
 
     -- Ужасный Подвал (The Dread Cellar)
-    [3027] = "VET",      [3029] = "SPEED",   [3030] = "NODEATH",  [3028] = "HM",       [3032] = "TRIFECTA",
+    [3027] = "VET",     [3029] = "SPEED",   [3030] = "NODEATH", [3028] = "HM",      [3088] = "HM",      [3089] = "HM",      [3032] = "TRIFECTA",
 
     -- Коралловое гнездо (Coral Aerie)
-    [3105] = "VET",      [3107] = "SPEED",   [3108] = "NODEATH",  [3153] = "HM",       [3111] = "TRIFECTA",
+    [3105] = "VET",     [3107] = "SPEED",   [3108] = "NODEATH", [3106] = "HM",      [3153] = "HM",      [3225] = "HM",      [3226] = "HM",      [3111] = "TRIFECTA",
 
     -- Горе Корабела (Shipwright's Regret)
-    [3115] = "VET",      [3117] = "SPEED",   [3118] = "NODEATH",  [3154] = "HM",       [3120] = "TRIFECTA",
+    [3115] = "VET",     [3117] = "SPEED",   [3118] = "NODEATH", [3116] = "HM",      [3154] = "HM",      [3223] = "HM",      [3224] = "HM",      [3120] = "TRIFECTA",
 
     -- Анклав Земляного Корня (Earthen Root Enclave)
-    [3376] = "VET",      [3378] = "SPEED",   [3379] = "NODEATH",  [3377] = "HM",       [3381] = "TRIFECTA",
+    [3376] = "VET",     [3378] = "SPEED",   [3379] = "NODEATH", [3377] = "HM",      [3388] = "HM",      [3389] = "HM",      [3391] = "HM",      [3381] = "TRIFECTA",
 
     -- Могильная пучина (Graven Deep)
-    [3395] = "VET",      [3397] = "SPEED",   [3398] = "NODEATH",  [3396] = "HM",       [3400] = "TRIFECTA",
+    [3395] = "VET",     [3397] = "SPEED",   [3398] = "NODEATH", [3396] = "HM",      [3407] = "HM",      [3408] = "HM",      [3410] = "HM",      [3400] = "TRIFECTA",
 
     -- Бал-Суннар (Bal Sunnar)
-    [3469] = "VET",      [3471] = "SPEED",   [3472] = "NODEATH",  [3470] = "HM",       [3474] = "TRIFECTA",
+    [3469] = "VET",     [3471] = "SPEED",   [3472] = "NODEATH", [3470] = "HM",      [3481] = "HM",      [3482] = "HM",      [3484] = "HM",      [3474] = "TRIFECTA",
 
     -- Зал Книжников (Scrivener's Hall)
-    [3530] = "VET",      [3532] = "SPEED",   [3533] = "NODEATH",  [3531] = "HM",       [3535] = "TRIFECTA",
+    [3530] = "VET",     [3532] = "SPEED",   [3533] = "NODEATH", [3531] = "HM",      [3538] = "HM",      [3542] = "HM",      [3543] = "HM",      [3535] = "TRIFECTA",
 
     -- Храм верных Клятве (Oathsworn Pit)
-    [3811] = "VET",      [3813] = "SPEED",   [3814] = "NODEATH",  [3812] = "HM",       [3816] = "TRIFECTA",
+    [3811] = "VET",     [3813] = "SPEED",   [3814] = "NODEATH", [3812] = "HM",      [3823] = "HM",      [3824] = "HM",      [3826] = "HM",      [3816] = "TRIFECTA",
 
     -- Завеса Хаоса (Bedlam Veil)
-    [3852] = "VET",      [3854] = "SPEED",   [3855] = "NODEATH",  [3853] = "HM",       [3857] = "TRIFECTA",
+    [3852] = "VET",     [3854] = "SPEED",   [3855] = "NODEATH", [3853] = "HM",      [3864] = "HM",      [3865] = "HM",      [3867] = "HM",      [3857] = "TRIFECTA",
 
     -- Оплот Изгнания (Exiled Redoubt)
-    [4110] = "VET",      [4112] = "SPEED",   [4113] = "NODEATH",  [4111] = "HM",       [4115] = "TRIFECTA",
+    [4110] = "VET",     [4112] = "SPEED",   [4113] = "NODEATH", [4111] = "HM",      [4122] = "HM",      [4123] = "HM",      [4125] = "HM",      [4115] = "TRIFECTA",
 
     -- Леп-Секлуза (Lep Seclusa)
-    [4129] = "VET",      [4131] = "SPEED",   [4132] = "NODEATH",  [4130] = "HM",       [4134] = "TRIFECTA",
+    [4129] = "VET",     [4131] = "SPEED",   [4132] = "NODEATH", [4130] = "HM",      [4141] = "HM",      [4142] = "HM",      [4134] = "TRIFECTA",
 
     -- Надж Калдиш (Naj-Caldeesh)
-    [4312] = "VET",      [4314] = "SPEED",   [4315] = "NODEATH",  [4313] = "HM",       [4317] = "TRIFECTA",
+    [4312] = "VET",     [4314] = "SPEED",   [4315] = "NODEATH", [4313] = "HM",      [4324] = "HM",      [4325] = "HM",      [4327] = "HM",      [4317] = "TRIFECTA",
 
     -- Литейная Черного Камня (Black Gem Foundry)
-    [4335] = "VET",      [4337] = "SPEED",   [4338] = "NODEATH",  [4336] = "HM",       [4340] = "TRIFECTA",
+    [4335] = "VET",     [4337] = "SPEED",   [4338] = "NODEATH", [4336] = "HM",      [4347] = "HM",      [4348] = "HM",      [4350] = "HM",      [4340] = "TRIFECTA",
+
+    -- ==================== НОВЫЕ ДОБАВЛЕНИЯ ====================
+    -- Платиновое Горнило
+    [4485] = "NODEATH",
+
 }
 
 ZA.ZONE_ACHIEVEMENTS = {

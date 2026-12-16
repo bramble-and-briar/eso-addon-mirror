@@ -14,7 +14,7 @@
 -- default anchors before each refresh, so no manual cleanup is needed.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

@@ -379,12 +379,23 @@ local function buildOptions()
     return {
         -- -------------------------------------------------------------------
         {
-            type = LHAS.ST_SECTION, label = "Display",
-            tooltip = "Where the Threat Indicator sits, how big it is, and whether it shows at all.",
+            type = LHAS.ST_SECTION, label = "Threat Meter",
+            tooltip = "Where the Threat indicator sits, how big it is, and whether it shows at all.",
         },
         {
-            type = LHAS.ST_CHECKBOX, label = "Threat Indicator",
-            tooltip = "Master toggle. Set to Off to hide the Threat Indicator at all times and under all conditions.",
+            -- "What is this?" (0.6.0): first row of the page. Opens the
+            -- guide panel in UI/ThreatGuide.lua over the right half of the
+            -- screen while this menu is still open; a second press closes it.
+            type = LHAS.ST_BUTTON, label = "What is this?",
+            buttonText = "Show",
+            tooltip = "Shows an example of each threat level on screen for 20 seconds, from least threat on the left to most on the right, with what each one means. Press again to close it.",
+            clickHandler = function()
+                if UP.ThreatGuide and UP.ThreatGuide.Toggle then UP.ThreatGuide.Toggle() end
+            end,
+        },
+        {
+            type = LHAS.ST_CHECKBOX, label = "Master Switch",
+            tooltip = "Set to Off to hide the Threat meter at all times and under all conditions.",
             getFunction = function() return not (sv().hidden or false) end,
             setFunction = function(v)
                 sv().hidden = not v
@@ -394,7 +405,7 @@ local function buildOptions()
         },
         {
             type = LHAS.ST_CHECKBOX, label = "Always show indicator",
-            tooltip = "By default the Threat Indicator is hidden when you are out of combat or dead. Turn this on to keep it on screen at all times (subject to the master 'Threat Indicator' toggle above).",
+            tooltip = "By default the Threat Indicator is hidden when you are out of combat or dead. Turn this on to keep it on screen at all times.",
             getFunction = function() return sv().always_show == true end,
             setFunction = function(v)
                 sv().always_show = v
@@ -451,8 +462,8 @@ local function buildOptions()
 
         -- -------------------------------------------------------------------
         {
-            type = LHAS.ST_SECTION, label = "Attacker counter",
-            tooltip = "The number beside the Threat Indicator showing how many units are attacking you.",
+            type = LHAS.ST_SECTION, label = "Attacker count",
+            tooltip = "The number inside the Threat Indicator showing how many units are attacking you.",
         },
         {
             -- Wording deliberately tracks the published description (see
@@ -495,7 +506,7 @@ local function buildOptions()
             -- arbitrary pixel bounds. Values snap to the nearest font that
             -- actually exists on console, so the on-screen size moves in steps.
             min = UP.Fonts.MIN_SIZE, max = UP.Fonts.MAX_SIZE, step = 1, format = "%.0f",
-            tooltip = ("Size of the counter number. Snaps to the nearest available console font size, so small adjustments may not change anything visible. Default: %d."):format(UI_DEFAULT_COUNTER_FONT_SIZE),
+            tooltip = ("Size of the counter number. Snaps to the nearest available font size, so small adjustments may not change anything visible. Default: %d."):format(UI_DEFAULT_COUNTER_FONT_SIZE),
             getFunction = function() return sv().counter_font_size or UI_DEFAULT_COUNTER_FONT_SIZE end,
             setFunction = function(v)
                 sv().counter_font_size = v
@@ -513,7 +524,7 @@ local function buildOptions()
         },
         {
             type = LHAS.ST_LABEL,
-            label = "A ring appears just below your reticle whenever you are silenced, and stays until the silence ends. Silence blocks every ability, including the heal or shield you would normally answer trouble with.",
+            label = "A purple ring appears just below your reticle whenever you are silenced, and stays until the silence ends. Silence blocks most abilities, including the heal or shield you would normally answer trouble with.",
         },
         {
             -- Its own switch, NOT gated on the Threat Indicator master toggle:
@@ -625,7 +636,7 @@ local function buildOptions()
             -- migrated once in UnderPressure.lua. The report is RECORDED in
             -- History whichever of the three is chosen, "Hidden" included.
             type = LHAS.ST_DROPDOWN, label = "Explosion report",
-            tooltip = "Where the report goes when a Plaguebreak plague on you explodes. Chat: one line in the chat window. Death recap callout: a box with the Plague Carrier icon beside the death recap, so it is only seen when the explosion is part of your death. Hidden: nowhere. Every report is kept in the History at the bottom of this page whichever you choose. Default: Chat.",
+            tooltip = "Where the report goes when Plaguebreak explodes. Chat: in the chat window. Death recap callout: a box with the Plague Carrier icon beside the death recap, so it is only seen when the explosion is part of your death. Hidden: nowhere except the log on this Settings page. Default: Chat.",
             items = REPORT_MODE_ITEMS,
             default = REPORT_MODE_NAME_BY_VALUE["chat"],
             getFunction = function()
@@ -642,7 +653,7 @@ local function buildOptions()
             -- See the silence Preview button above for the mechanism.
             type = LHAS.ST_BUTTON, label = "Preview the plague indicators",
             buttonText = "Preview",
-            tooltip = "Shows the plague visuals you have switched on above (corner icons, centre icon, edge glow) for 10 seconds, without needing a Plaguebreak wearer to hit you. If all three are off, it shows the corner icons.",
+            tooltip = "Shows the plague visuals you have switched on above (corner icons, center icon, edge glow) for 10 seconds, without needing a Plaguebreak wearer to hit you. If all three are off, it shows the corner icons.",
             clickHandler = function()
                 if UP.PlagueTint and UP.PlagueTint.RunPreview then UP.PlagueTint.RunPreview() end
             end,
@@ -654,11 +665,11 @@ local function buildOptions()
         -- separate so either can be silenced.
         {
             type = LHAS.ST_LABEL,
-            label = "Experimental: groupmate plague detection. A plague on someone else in your group explodes on everyone within 8 metres of them if it is removed early. With this on, the add-on watches your group for Plague Carrier and tells you who has it, on screen and/or in chat. Off by default until it is proven on console.",
+            label = "Groupmate plague detection. A plague on someone else in your group explodes on everyone within 8 metres of them if it is removed early. With this on, the add-on watches your group for Plague Carrier and tells you who has it, on screen and/or in chat.",
         },
         {
-            type = LHAS.ST_CHECKBOX, label = "Groupmate plague detection (Experimental)",
-            tooltip = "Set to On to watch your group for Plague Carrier. Needs testing on console: the API audit under Debug shows whether group effect events are arriving. Default: Off.",
+            type = LHAS.ST_CHECKBOX, label = "Groupmate plague detection",
+            tooltip = "Set to On to watch your group for Plague Carrier.",
             getFunction = function() return sv().plague_group_detect == true end,
             setFunction = function(v)
                 sv().plague_group_detect = v
@@ -668,7 +679,7 @@ local function buildOptions()
         },
         {
             type = LHAS.ST_CHECKBOX, label = "On-screen message",
-            tooltip = "When a groupmate becomes a Plague Carrier, shows \"<name> tested positive for the plague!\" as a centre-screen announcement. Default: On.",
+            tooltip = "When a groupmate becomes a Plague Carrier, shows \"<name> has the plague! <time> left!\" as a centre-screen announcement. Default: On.",
             getFunction = function() return sv().plague_group_screen ~= false end,
             setFunction = function(v) sv().plague_group_screen = v end,
             default = true,
@@ -693,7 +704,7 @@ local function buildOptions()
         -- detected and Docs/PullDetection-*.md for the evidence.
         {
             type = LHAS.ST_SECTION, label = "Pull Indicator",
-            tooltip = "Warns you a moment before an enemy's Rush of Agony or Dark Convergence pulls you.",
+            tooltip = "Warns you a moment before an enemy's Rush of Agony or Dark Convergence pulls you. Scribing pull is not detected.",
         },
         {
             type = LHAS.ST_LABEL,
@@ -721,7 +732,7 @@ local function buildOptions()
             default = true,
         },
         {
-            type = LHAS.ST_CHECKBOX, label = "Pull centre icon",
+            type = LHAS.ST_CHECKBOX, label = "Pull center icon",
             tooltip = "Shows one pull warning icon just to the right of the reticle, pulsing, while a pull is incoming. Default: Off.",
             getFunction = function() return sv().pull_icon_center == true end,
             setFunction = function(v)

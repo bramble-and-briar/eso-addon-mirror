@@ -8,8 +8,64 @@
   "category_id": "95",
   "compatibility": [
     {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
       "name": "Season One",
       "version": "12.1.0"
+    },
+    {
+      "name": "Season Zero Pt.2",
+      "version": "12.0.0"
+    },
+    {
+      "name": "Season Zero",
+      "version": "11.3.0"
+    },
+    {
+      "name": "Seasons of the Worm Cult Pt2",
+      "version": "11.2.0"
+    },
+    {
+      "name": "Feast of Shadows",
+      "version": "11.1.0"
+    },
+    {
+      "name": " Seasons of the Worm Cult Pt1",
+      "version": "11.0.0"
+    },
+    {
+      "name": "Fallen Banners",
+      "version": "10.3.5"
+    },
+    {
+      "name": "Update 44",
+      "version": "10.2.0"
+    },
+    {
+      "name": "Update 43",
+      "version": "10.1.0"
+    },
+    {
+      "name": "Gold Road",
+      "version": "10.0.0"
+    },
+    {
+      "name": "Scions of Ithelia",
+      "version": "9.3.0"
+    },
+    {
+      "name": "Endless Archive",
+      "version": "9.2.5"
+    },
+    {
+      "name": "base-game patch",
+      "version": "9.1.5"
+    },
+    {
+      "name": "Necrom",
+      "version": "9.0.0"
     }
   ],
   "content_id": "esoui:5128",
@@ -18,7 +74,7 @@
     "GFTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5128/",
-  "fingerprint": "12354079f4c1a933fd68007f9f0a6c6f2c5a2e1e9bdc48861d389737f8380642",
+  "fingerprint": "7a719f4b6a5805693ef4543497e7f00caa413c6cb8a71a3ae2f530f70c68dd89",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,9 +82,9 @@
   "source_id": "5128",
   "source_url": "https://www.esoui.com/downloads/info5128-GFTracker.html",
   "stats": {
-    "downloads": 1,
-    "favorites": 0,
-    "monthly_downloads": 0
+    "downloads": 53,
+    "favorites": 1,
+    "monthly_downloads": 51
   },
   "title": "GF Tracker",
   "updated_at": 1795833618000,

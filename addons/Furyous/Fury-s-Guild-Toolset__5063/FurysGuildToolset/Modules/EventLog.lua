@@ -485,7 +485,7 @@ function EventLog:GapDone(added)
         if bank.sv.enabled then bank:AlertUncovered(oldCases) end   -- 2026.12.09.03: today's new alerts pop up
     end
     if hoppers and hoppers.sv then hoppers:RebuildFromLog(self.entries) end
-    U.Print("History gap check: %d %s LibHistoire skipped %s added from the game's own guild history.", added,
+    U.Tell("history", "minor", "History gap check: %d %s LibHistoire skipped %s added from the game's own guild history.", added,
         added == 1 and "event" or "events", added == 1 and "was" or "were")
     GT.Report:RefreshIfShown()
 end

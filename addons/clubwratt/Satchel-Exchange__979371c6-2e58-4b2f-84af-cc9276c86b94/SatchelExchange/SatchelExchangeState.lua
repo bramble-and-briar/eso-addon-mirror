@@ -13,7 +13,6 @@ function SatchelExchangeState.CreateRun()
         itemLink = nil,
         itemId = nil,
         entryName = nil,
-        startedAtMs = 0,
     }
 end
 
@@ -48,14 +47,24 @@ function SatchelExchangeState.Create()
             openWritWoodworking = false,
             openTreasureMaps = false,
             openUnopenedOther = false,
-            -- Contents can land beside a stack the bag already holds; merge them.
-            stackAfterOpening = true,
+            -- The player's list. A plain container or an event box is opened only
+            -- once its own item id is in openContainers; knownContainers names
+            -- every one the addon has met, which is what the settings page offers;
+            -- toldContainers holds the ones already announced as left shut, or
+            -- decided on in the settings, so each is announced once (ListActions).
+            openContainers = {},
+            knownContainers = {},
+            toldContainers = {},
+            announceKeptBoxed = true,
         },
         run = SatchelExchangeState.CreateRun(),
         session = {
             resumeItemLink = nil,
             resumeArmedAtMs = 0,
             buysThisSession = 0,
+        },
+        list = {
+            lastAnnouncedAtMs = nil,
         },
         unbox = {
             active = false,
@@ -68,16 +77,13 @@ function SatchelExchangeState.Create()
             inFlight = nil,
             resendSends = 0,
             resendUniqueId = nil,
-            startedAtMs = 0,
             openedCount = 0,
             lastOpenedAtMs = 0,
             stackSentAtMs = 0,
             stackGaveUp = false,
             attemptIntervalMs = 0,
             nextAttemptAtMs = 0,
-            attemptCount = 0,
             itemBlockSinceMs = 0,
-            lastBlockKey = nil,
             lootWatchUntilMs = 0,
         },
     }
@@ -92,8 +98,12 @@ end
 ---Unopened type (antiquity leads, the Nowhere Key) starts off: the old switch
 ---opened those too, but its label never named them. The old key is removed,
 ---so this happens once.
+---
+---Up to 0.15, stackAfterOpening switched the Stack All off; the backpack is
+---now always stacked, and the key is dropped.
 ---@param savedVars SatchelExchangeSavedVars
 function SatchelExchangeState.MigrateSavedVars(savedVars)
+    savedVars["stackAfterOpening"] = nil
     local openUnopened = savedVars["openUnopened"]
     if openUnopened == nil then
         return

@@ -6,6 +6,8 @@
 
 --- @class (partial) LuiExtended
 local LUIE = LUIE
+local ZO_NORMAL_TEXT = ZO_NORMAL_TEXT
+local GameTooltip = GameTooltip
 
 function LUIE.HookKeyboardStats()
     -- Hook STATS Screen Buffs & Debuffs - vanilla visibility; LUIE tooltips/icons on stats panel only.
@@ -113,16 +115,17 @@ function LUIE.HookKeyboardStats()
 
     -- Used to update Tooltips for Active Effects Window
     local function TooltipBottomLine(control, detailsLine)
-        -- Add bottom divider and info if present:
-        if LUIE.SpellCastBuffs.SV.TooltipAbilityId or LUIE.SpellCastBuffs.SV.TooltipBuffType then
+        -- Add bottom divider and info if present. SV is nil when SpellCastBuffs.Initialize did not run.
+        local spellCastBuffsSavedVars = LUIE.SpellCastBuffs and LUIE.SpellCastBuffs.SV
+        if spellCastBuffsSavedVars and (spellCastBuffsSavedVars.TooltipAbilityId or spellCastBuffsSavedVars.TooltipBuffType) then
             ZO_Tooltip_AddDivider(GameTooltip)
             GameTooltip:SetVerticalPadding(4)
             GameTooltip:AddLine("", "", ZO_NORMAL_TEXT:UnpackRGB())
             -- Add Ability ID Line
-            if LUIE.SpellCastBuffs.SV.TooltipAbilityId then
+            if spellCastBuffsSavedVars.TooltipAbilityId then
                 local labelAbilityId = control.effectId
                 if labelAbilityId == nil or false then
-                    labelAbilityId = "None"
+                    labelAbilityId = GetString(LUIE_STRING_BUFF_TOOLTIP_NONE)
                 end
                 if labelAbilityId == "Fake" then
                     control.artificial = true
@@ -132,17 +135,17 @@ function LUIE.HookKeyboardStats()
                     -- 4 Battleground Deserter, 5 Underdog Damage, 6 Underdog Healing, 7 Solo Queue XP, 8 Solo Queue AP.
                     labelAbilityId = LUIE.FormatStatsActiveEffectAbilityIdLabel(control.effectId, true)
                 end
-                GameTooltip:AddHeaderLine("Ability ID", "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
+                GameTooltip:AddHeaderLine(GetString(LUIE_STRING_BUFF_TOOLTIP_ABILITY_ID), "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
                 GameTooltip:AddHeaderLine(labelAbilityId, "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_RIGHT, 1, 1, 1)
                 detailsLine = detailsLine + 1
             end
 
             -- Add Buff Type Line
-            if LUIE.SpellCastBuffs.SV.TooltipBuffType then
+            if spellCastBuffsSavedVars.TooltipBuffType then
                 local buffTypeLookupId = control.isArtificial and nil or control.effectId
                 local buffType = LUIE.GetStatsActiveEffectTooltipBuffType(buffTypeLookupId, control.effectType)
-                GameTooltip:AddHeaderLine("Type", "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
-                GameTooltip:AddHeaderLine(LUIE.buffTypes[buffType], "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_RIGHT, 1, 1, 1)
+                GameTooltip:AddHeaderLine(GetString(LUIE_STRING_BUFF_TOOLTIP_TYPE), "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
+                GameTooltip:AddHeaderLine(LUIE.GetBuffTypeLabel(buffType), "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_RIGHT, 1, 1, 1)
                 detailsLine = detailsLine + 1
             end
         end

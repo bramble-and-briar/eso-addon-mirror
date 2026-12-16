@@ -38,6 +38,7 @@ function T.SetContext(patch)
 	if patch.inCombat ~= nil then Ctx.inCombat = patch.inCombat == true end
 	if patch.channel ~= nil then
 		Ctx.channel = patch.channel ~= false and patch.channel or nil
+		Ctx.channelKey = patch.channelKey
 	end
 end
 
@@ -48,6 +49,7 @@ function T.ResetContext()
 	Ctx.inBattleground = false
 	Ctx.inCombat = false
 	Ctx.channel = nil
+	Ctx.channelKey = nil
 	Ctx.history = {}
 end
 
@@ -57,6 +59,12 @@ end
 
 local function DetectTopic(rawText, jaText)
 	local low = T.Lower(rawText or "")
+	if low:find("^wt[bs]%s") or low:find("^buying ") or low:find("^selling ")
+		or low:find("^want to buy ") or low:find("^want to sell ") then return "trade" end
+	-- Keep guild invitations separate from a request for a trial group.
+	if (low:find("%f[%a]guild%f[%A]") or low:find("^[%[<]")) and
+		(low:find("recruit") or low:find("dues") or low:find("for inv") or low:find("looking for members")
+		or (jaText and jaText:find("募集", 1, true))) then return "guild" end
 	if low:find("%f[%a]lf[gmf1-9]") or low:find("looking for") or low:find("need 1") or low:find("need 2")
 		or low:find("need tank") or low:find("need heal") or low:find("need dps") or low:find("room for")
 		or low:find("spot open") or (jaText and (jaText:find("募集", 1, true) or jaText:find("枠", 1, true))) then
@@ -64,6 +72,8 @@ local function DetectTopic(rawText, jaText)
 	end
 	if low:find("%f[%a]wt[sb]%f[%A]") or low:find("%f[%a]pc%f[%A]") or low:find("price check")
 		or low:find("%f[%a]cod%f[%A]") or low:find("how much") or low:find("selling")
+		or (jaText and (jaText:find("値引き", 1, true) or jaText:find("値下げ", 1, true)
+			or (jaText:find("ゴールド", 1, true) and low:find("%d"))))
 		or (jaText and (jaText:find("売りたい", 1, true) or jaText:find("買いたい", 1, true) or jaText:find("相場", 1, true))) then
 		return "trade"
 	end
@@ -80,29 +90,119 @@ local function DetectTopic(rawText, jaText)
 	return nil
 end
 
-function T.RecordChatContext(channel, rawText, jaText)
-	local key = channel or Ctx.channel or "default"
-	local topic = DetectTopic(rawText, jaText)
-	if not topic then return end
-	local list = Ctx.history[key]
-	if not list then
-		list = {}
-		Ctx.history[key] = list
-	end
-	list[#list + 1] = { topic = topic, raw = rawText, ja = jaText }
-	if #list > Ctx.maxHistory then
-		table.remove(list, 1)
+-- A reply can only refer to the last message in this channel. Use the actual
+-- category for separate guilds. A whisper category is shared by different
+-- correspondents, so it cannot establish a safe conversation on its own.
+local function clock()
+	if type(GetFrameTimeSeconds) == "function" then return GetFrameTimeSeconds() end
+	return 0
+end
+
+local function lastMessage(channel)
+	if not channel and Ctx.channel == "whisper" then return end
+	local list = Ctx.history[channel or Ctx.channelKey or Ctx.channel or "default"]
+	local entry = list and list[#list]
+	if entry then
+		local age = clock() - entry.at
+		if age >= 0 and age <= 60 then return entry end
 	end
 end
 
-function Ctx.RecentTopic(channel)
-	local key = channel or Ctx.channel or "default"
-	local list = Ctx.history[key]
-	if list and #list > 0 then
-		return list[#list].topic
+local function question(raw)
+	local s = T.Lower(raw):gsub("[?!.]+$", ""):gsub("'", "")
+	if s == "ready" or s == "rdy" or s == "everyone ready" or s == "are we ready" then return "ready" end
+	if s:find("need the quest", 1, true) or s:find("share the quest", 1, true) then return "quest" end
+	if s:find("^anyone need ") or s:find("^anyone want ") or s:find("^does anyone need ") then
+		if s:find("ring") or s:find("staff") or s:find("necklace") or s:find("gear") or s:find("helm") then return "loot" end
 	end
-	return nil
+	if s:find("^can someone ") or s:find("^can anyone ") or s:find("^who can ") then
+		if s:find(" rez ") or s:find(" res ") then return "rez" end
+		if s:find(" tank$") then return "tank" end
+		if s:find(" heal$") then return "heal" end
+	end
 end
+
+local reply = {
+	quest = { me="クエストが必要です", ["me too"]="私もクエストが必要です", ["yes pls"]="はい、共有お願いします", ["got it"]="クエストを受け取りました" },
+	loot = { me="私が欲しいです", ["me pls"]="私にください", ["ill take it"]="私がもらいます", pass="今回は見送ります" },
+	ready = { ["not yet"]="まだ準備できていません", ["one sec"]="準備するので少し待ってください", ["yep"]="準備OK" },
+	rez = { ["i can"]="私が蘇生できます", ["on it"]="今蘇生しています", ["got it"]="私が蘇生します" },
+	tank = { ["i can"]="私がタンクを出せます", me="私がタンクを担当します" },
+	heal = { ["i can"]="私がヒーラーを出せます", me="私がヒーラーを担当します" },
+	lfg = { hm="ハードモードですか？", ["still open"]="まだ空きはありますか？", ["got room"]="まだ空きはありますか？", ["im in"]="参加します", ["what role"]="どのロールが必要ですか？" },
+	guild = {
+		["any reqs"]="加入条件はありますか？", ["reqs"]="加入条件は何ですか？", ["dues"]="会費はいくらですか？",
+		["any dues"]="会費はありますか？", ["inv pls"]="ギルドに招待してください", ["inv"]="ギルドに招待してください",
+		["still open"]="まだギルドに入れますか？", ["got room"]="まだギルドに空きはありますか？",
+		["mic required"]="マイクは必要ですか？", ["discord required"]="Discordへの参加は必要ですか？",
+	},
+	trade = {
+		["lowest"]="いくらまで値下げできますか？", ["how low"]="いくらまで値下げできますか？",
+		["for both"]="両方合わせてその値段ですか？", ["both"]="両方合わせてその値段ですか？",
+		["hm for both"]="両方でいくらですか？", ["per item"]="1個あたりですか？",
+		["negotiable"]="価格交渉はできますか？", ["any wiggle room"]="少し値下げできますか？",
+		["too steep"]="その値段だと高すぎます", ["too much"]="その値段だと高すぎます",
+		["per stack"]="1スタックあたりですか？", ["for all"]="全部でその値段ですか？",
+		["each"]="1個あたりですか？", ["firm"]="値下げはできませんか？", ["take offers"]="価格交渉はできますか？",
+		["hm ea"]="1個いくらですか？", ["hm for all"]="全部でいくらですか？", hm="いくらですか？", ["how much each"]="1個いくらですか？", ["ea"]="1個あたりですか？", ["cod"]="代金引換ですか？", ["still available"]="まだ買えますか？" },
+}
+
+function Ctx.EnglishReply(text)
+	if #text > 28 or not Ctx.channel then return end
+	local prev = lastMessage()
+	if not prev then return end
+	local key = T.Lower(T.Trim(text)):gsub("'", "")
+	if T.cyrodiilPriority and prev.cyroSubject then
+		local answer = T.CyroChat.Question(prev.cyroSubject, key)
+		if answer then return answer end
+	end
+	local choices = reply[prev.question] or reply[prev.topic]
+	if not choices then return end
+	local phrase = key:gsub("[?!]+$", "")
+	local value = choices[phrase]
+	if prev.buying then
+		if phrase == "lowest" or phrase == "how low" then return end
+		if phrase == "highest" or phrase == "how high" then value = "いくらまで出せますか？" end
+		if phrase == "still need" or phrase == "still buying" then value = "まだ買い取り中ですか？" end
+		if phrase == "still available" then value = "まだ買い取ってもらえますか？" end
+		if phrase == "i have some" then value = "いくつか売れます" end
+	end
+	-- Do not turn a question ("me?") into a statement or a command into a question.
+	if not value or (key:find("?$") and not value:find("？$")) then return end
+	if (key == "cod" or key == "ea") then return end
+	if key == "hm" and prev.topic == "lfg" then return end
+	return value
+end
+
+function T.RecordChatContext(channel, rawText, jaText)
+	if type(rawText) ~= "string" then return end
+	local key = channel or Ctx.channelKey or Ctx.channel or "default"
+	local topic, prompt = DetectTopic(rawText, jaText), question(rawText)
+	local subject
+	if T.cyrodiilPriority and not prompt and topic ~= "trade" and topic ~= "guild" then
+		subject = T.CyroChat.Subject(jaText)
+	end
+	if not topic and not prompt and not subject then
+		-- An unrelated line ends the previous exchange, even if it has no topic.
+		Ctx.history[key] = nil
+		return
+	end
+	local list = Ctx.history[key] or {}
+	Ctx.history[key] = list
+	local buying = false
+	if topic == "trade" then
+		local low = T.Lower(rawText)
+		buying = (low:find("^wtb ") or low:find("^buying ") or low:find("^want to buy ")) ~= nil
+	end
+	list[#list + 1] = { topic = topic, question = prompt, cyroSubject = subject, buying = buying, at = clock() }
+	if #list > Ctx.maxHistory then table.remove(list, 1) end
+end
+
+function Ctx.RecentTopic(channel)
+	local last = lastMessage(channel)
+	if last then return last.topic end
+end
+
 
 -- Resolve ultra-short replies ONLY when live chat context or channel history gives clear intent.
 -- Never overrides user lexicon entries.

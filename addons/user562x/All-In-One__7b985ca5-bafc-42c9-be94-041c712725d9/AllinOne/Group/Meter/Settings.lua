@@ -39,7 +39,7 @@ function MT:GetOptions()
             type    = "submenu",
             name    = "DPS / HPS Meter",
             tooltip = function()
-                return "Shows your damage and healing per second during a fight.\n\n" .. ME:SavedTip(Shared.scope, "meter")
+                return "Shows your DPS (damage per second) and HPS (healing per second) during a fight.\n\n" .. ME:SavedTip(Shared.scope, "meter")
             end,
             options = {
                 ME:CharacterOption(Shared.scope, "meter", function() MT:Refresh() end),
@@ -49,7 +49,7 @@ function MT:GetOptions()
                     preset  = "YES_NO",
                     default = Shared.SCOPED.meterShow,
                     tooltip = "Shows your DPS and HPS on screen when combat starts.\n\nCounts damage and healing from:\n"
-                        .. ME:Bullets({ "You", "Your pets", "Your companion" }),
+                        .. ME:Bullets({ "You", "Your pets", "Your companion" }) .. "\n\n" .. ME:DefaultTip("No"),
                     getFunc = function() return Shared.SV().meterShow end,
                     setFunc = function(val)
                         Shared.SV().meterShow = val
@@ -90,8 +90,8 @@ function MT:GetOptions()
                     name     = "Hide After Combat",
                     min      = 0, max = 60, step = 1,
                     default  = Shared.SCOPED.meterHideAfter,
-                    tooltip  = "How many seconds the meter stays on screen after combat ends, so you can read your numbers.\n\n"
-                            .. "0 hides it right away.\n\n" .. ME:DefaultTip(Shared.SCOPED.meterHideAfter),
+                    tooltip  = "How many seconds the meter stays up after combat ends, so you can read your numbers. 0 hides it right away.\n\n"
+                            .. ME:DefaultTip(Shared.SCOPED.meterHideAfter),
                     disabled = IsOff,
                     getFunc  = function() return Shared.SV().meterHideAfter end,
                     setFunc  = function(val) Shared.SV().meterHideAfter = val end,
@@ -99,17 +99,13 @@ function MT:GetOptions()
                 { type = "header", name = "What It Shows" },
                 {
                     type     = "dropdown",
-                    name     = "Solo Shows",
-                    tooltip  = "What the meter shows for you when you're solo or " .. ME:TipName("Show Group") .. " is off.\n\n" .. ME:DefaultTip("Auto"),
-                    details  = ME:Bullets({
-                                "Auto: your DPS, or your HPS when your raw healing is higher than your damage",
+                    name     = "When Solo",
+                    tooltip  = "What the meter shows for you when you're solo, or when " .. ME:TipName("Show Group") .. " is off:\n" .. ME:Bullets({
+                                "Auto: your DPS, or your HPS when you heal more than you hit",
                                 "DPS: always your DPS",
                                 "HPS: always your HPS",
                                 "Both: your DPS and HPS",
-                            }) .. "\n\nHPS shows as effective / raw:\n" .. ME:Bullets({
-                                "Effective leaves out overhealing",
-                                "Raw includes it",
-                            }),
+                            }) .. "\n\nHPS shows as effective / raw. Effective leaves out overhealing, raw counts it.\n\n" .. ME:DefaultTip("Auto"),
                     choices  = self.soloChoices,
                     default  = Shared.SCOPED.meterSolo,
                     disabled = IsOff,
@@ -124,8 +120,8 @@ function MT:GetOptions()
                     name     = "Show Fight Info",
                     preset   = "YES_NO",
                     default  = Shared.SCOPED.meterTimer,
-                    tooltip  = "Shows above the meter:\n" .. ME:Bullets({ "Your total damage", "How long the fight has lasted" }),
-                    details  = "When only your HPS shows, it shows your total healing instead.\n\nHealing totals leave out overhealing.",
+                    tooltip  = "Shows above the meter:\n" .. ME:Bullets({ "Your total damage", "How long the fight has lasted" })
+                            .. "\n\nWhen only your HPS shows, it shows your total healing instead, without overhealing.\n\n" .. ME:DefaultTip("Yes"),
                     disabled = IsOff,
                     getFunc  = function() return Shared.SV().meterTimer end,
                     setFunc  = function(val)
@@ -139,13 +135,11 @@ function MT:GetOptions()
                     name     = "Show Group",
                     preset   = "YES_NO",
                     default  = Shared.SCOPED.meterGroup,
-                    tooltip  = "Also shows group members who use " .. ME:Brand("All In One") .. ", ranked by DPS and HPS.\n\n"
-                            .. ME:TipWarn("Needs Group Sharing on for you and them."),
-                    details  = "Each fight:\n" .. ME:Bullets({
-                                "Anyone whose raw healing is higher than their damage shows under HPS",
+                    tooltip  = "Also shows group members who use " .. ME:Brand("All In One") .. ", ranked by DPS and HPS:\n" .. ME:Bullets({
+                                "Anyone who heals more than they hit shows under HPS",
                                 "Everyone else shows under DPS",
                                 "The icon shows the role they picked",
-                            }),
+                            }) .. "\n\n" .. ME:TipWarn("Needs Group Sharing on for you and them.") .. "\n\n" .. ME:DefaultTip("No"),
                     disabled = IsOff,
                     getFunc  = function() return Shared.SV().meterGroup end,
                     setFunc  = function(val)
@@ -159,12 +153,9 @@ function MT:GetOptions()
                     preset   = "YES_NO",
                     default  = Shared.SCOPED.meterShare,
                     tooltip  = "Shows how much of your group's damage you did, after your DPS, like 45.2K DPS (28%).\n"
-                            .. ME:Bullets({ "Only shows in a group", "Never shows in PvP (Cyrodiil, Imperial City and Battlegrounds)" }),
-                    details  = "Counts the damage the game reports for everyone in your group near you, so nobody else needs an add-on.\n"
-                            .. ME:Bullets({
-                                "Group members far away from you may not be counted",
-                                "In PvP, other groups and players hit the same enemies, so your share can't be counted right",
-                            }),
+                            .. ME:Bullets({ "Only in a group", "Never in PvP, since other players hit the same enemies" })
+                            .. "\n\nIt counts the damage the game reports for your group near you, so nobody else needs an add-on. Members far away may not be counted.\n\n"
+                            .. ME:DefaultTip("Yes"),
                     disabled = IsOff,
                     getFunc  = function() return Shared.SV().meterShare end,
                     setFunc  = function(val)
@@ -178,7 +169,7 @@ function MT:GetOptions()
                     name     = "Fight Summary",
                     preset   = "YES_NO",
                     default  = Shared.SCOPED.meterSummary,
-                    tooltip  = "Posts your fight time, DPS and HPS in chat when combat ends.\n\nOnly you can see it.",
+                    tooltip  = "Posts your fight time, DPS and HPS in chat when combat ends. Only you can see it.\n\n" .. ME:DefaultTip("No"),
                     disabled = IsOff,
                     getFunc  = function() return Shared.SV().meterSummary end,
                     setFunc  = function(val) Shared.SV().meterSummary = val end,
@@ -186,7 +177,7 @@ function MT:GetOptions()
                 {
                     type    = "submenu",
                     name    = "Appearance",
-                    tooltip = "Changes how the meter looks:\n" .. ME:Bullets({ "Font", "Name color", "Bar colors", "Background" }),
+                    tooltip = "Changes how the meter looks:\n" .. ME:Bullets({ "Font", "Name color", "Bar colors", "Black box behind it" }),
                     options = {
                         ME:FontOption({
                             default = Shared.SCOPED.meterFont,
@@ -201,14 +192,11 @@ function MT:GetOptions()
                         {
                             type    = "dropdown",
                             name    = "Name Color",
-                            tooltip = "The color of your name on the meter.",
-                            details = function()
-                                return ME:Bullets({
+                            tooltip = "The color of your name on the meter. Your group sees it too.\n" .. ME:Bullets({
                                         "Default: white",
                                         "Custom: the color you pick in " .. ME:TipName("Custom Name Color"),
                                         ME.RainbowText("Rainbow") .. ": every letter a different color",
-                                    }) .. "\n\n" .. ME.SAVED_ACCOUNT_TIP
-                            end,
+                                    }) .. "\n\n" .. ME.SAVED_ACCOUNT_TIP .. "\n\n" .. ME:DefaultTip("Default"),
                             choices = self.nameChoices,
                             default = Shared.ACCOUNT.meterNameColor,
                             sample  = Sample,
@@ -222,7 +210,7 @@ function MT:GetOptions()
                             type     = "colorpicker",
                             name     = ME.RainbowText("Custom Name Color"),
                             default  = Shared.ACCOUNT.meterNameCustom,
-                            tooltip  = "Your name's color when " .. ME:TipName("Name Color") .. " is Custom.",
+                            tooltip  = "Your name's color when " .. ME:TipName("Name Color") .. " is Custom.\n\n" .. ME:DefaultTip("White"),
                             disabled = function() return Shared.AccountSV().meterNameColor ~= "custom" end,
                             sample   = Sample,
                             getFunc  = function()
@@ -234,8 +222,8 @@ function MT:GetOptions()
                                 MT:Render()
                             end,
                         },
-                        ColorOption("DPS Bar Color", "meterDpsColor", "The color of your DPS bar."),
-                        ColorOption("HPS Bar Color", "meterHpsColor", "The color of your HPS bar."),
+                        ColorOption("DPS Bar Color", "meterDpsColor", "The color of your DPS bar.\n\n" .. ME:DefaultTip("Green")),
+                        ColorOption("HPS Bar Color", "meterHpsColor", "The color of your HPS bar.\n\n" .. ME:DefaultTip("Green")),
                         ME:BackgroundOption({
                             default = Shared.SCOPED.meterBackground,
                             what    = "the meter",

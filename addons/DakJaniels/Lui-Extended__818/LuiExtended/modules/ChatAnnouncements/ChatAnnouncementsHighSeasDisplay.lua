@@ -4,16 +4,11 @@
 -- Shown only in zone 1570 (Voyage on the Abecean Sea). Matches outside that zone are swallowed.
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
-
-local function BuildPrimaryTextLookup(stringIds)
-    local lookup = {}
-    for index = 1, #stringIds do
-        lookup[GetString(stringIds[index])] = true
-    end
-    return lookup
-end
 
 local HIGH_SEAS_STRING_IDS =
 {
@@ -51,7 +46,14 @@ local HIGH_SEAS_SUPPRESSED_SETTINGS =
     Alert = false,
 }
 
-local highSeasLookup = BuildPrimaryTextLookup(HIGH_SEAS_STRING_IDS)
+local highSeasLookup
+
+local function CreateHighSeasPrimaryTextLookup()
+    if highSeasLookup then
+        return
+    end
+    highSeasLookup = ChatAnnouncements.CreatePrimaryTextLookup(HIGH_SEAS_STRING_IDS)
+end
 
 --- @param primaryText string|nil
 --- @param secondaryText string|nil
@@ -61,6 +63,7 @@ function ChatAnnouncements.ResolveHighSeasDisplayAnnouncement(primaryText, secon
     if not primaryText then
         return nil
     end
+    CreateHighSeasPrimaryTextLookup()
     if not highSeasLookup[primaryText] then
         return nil
     end

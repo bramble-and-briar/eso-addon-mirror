@@ -2,10 +2,10 @@
   <Layer name="SI_KEYBINDINGS_CATEGORY_GENERAL">
     <Category name="RuESO">
       <Action name="RUESO_EN">
-        <Down>RuESO_Change("en")</Down>
+        <Down>RuESO.SwitchLanguage("en")</Down>
       </Action>
       <Action name="RUESO_RU">
-        <Down>RuESO_Change("ru")</Down>
+        <Down>RuESO.SwitchLanguage("ru")</Down>
       </Action>
     </Category>
   </Layer>

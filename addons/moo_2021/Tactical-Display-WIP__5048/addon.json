@@ -22,10 +22,11 @@
     "TacticalDisplay"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5048/",
-  "fingerprint": "7d913718589e083e6bbd44639804779756c2d8959dcefcd5bedc8d95abad440c",
+  "fingerprint": "c774440aa52a4edeb2de354a0c6056a06a86364bcb16ec739e3b35144ef7d108",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18913.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw18914.jpg"
+    "https://cdn-eso.mmoui.com/preview/pvw18914.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19408.jpg"
   ],
   "platform": "pc",
   "published": true,
@@ -33,11 +34,11 @@
   "source_id": "5048",
   "source_url": "https://www.esoui.com/downloads/info5048-TacticalDisplayWIP.html",
   "stats": {
-    "downloads": 58,
+    "downloads": 100,
     "favorites": 1,
-    "monthly_downloads": 57
+    "monthly_downloads": 83
   },
   "title": "Tactical Display (WIP)",
-  "updated_at": 1795955179000,
-  "version": "0.5.1"
+  "updated_at": 1797352154000,
+  "version": "0.6.0"
 }

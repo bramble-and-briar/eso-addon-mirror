@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/dragonskaterxx/Enemy-Taunt-Icons__5238",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "dragonskaterxx",
+  "canonical_id": "esoui:5238",
+  "category_id": "151",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5238",
+  "deleted": false,
+  "directories": [
+    "TauntBars"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5238/",
+  "fingerprint": "6b96c8514f7ee78ce66c4b159421b12e08c2bf3f737f50f8777b0f9f2a58397c",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19411.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5238",
+  "source_url": "https://www.esoui.com/downloads/info5238-EnemyTauntIcons.html",
+  "stats": {
+    "downloads": 12,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Enemy Taunt Icons",
+  "updated_at": 1797399361000,
+  "version": "0.7.4"
+}

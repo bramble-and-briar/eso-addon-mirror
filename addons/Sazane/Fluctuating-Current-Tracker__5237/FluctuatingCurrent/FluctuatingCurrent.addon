@@ -1,0 +1,13 @@
+## Title: Fluctuating Current
+## Description: Swap order, timers and pass/take calls for Xoryn's Fluctuating Current in Lucent Citadel.
+## Author: Sazane
+## Version: 1.0.2
+## AddOnVersion: 10002
+## APIVersion: 101051 101052
+## DependsOn: LibAddonMenu-2.0>=43
+## SavedVariables: FluctuatingCurrentSavedVars
+
+Tracker.lua
+Display.lua
+Settings.lua
+Main.lua

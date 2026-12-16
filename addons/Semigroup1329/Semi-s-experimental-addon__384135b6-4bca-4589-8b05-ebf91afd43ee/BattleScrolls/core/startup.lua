@@ -1,4 +1,4 @@
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 ---@class BattleScrollsStartup
 ---@field addonLoaded Fiber<nil>
@@ -10,7 +10,7 @@ BattleScrolls.startup = startup
 -- delivery; update callbacks can run before queued activation handlers.
 startup.addonLoaded = LibEffect.Events(function(events, resolve)
     events:On(EVENT_ADD_ON_LOADED, function(_, addonName)
-        if addonName ~= 'ESOSemisDebugPlayground' then return end
+        if addonName ~= BattleScrollsEnvironment.addonName then return end
         resolve(nil)
     end)
 end):Run()

@@ -7,7 +7,6 @@
 -- then (Bag.used) is that site's, and the header counts how many of it are left.
 local Bag = {}
 
-local LogUtils = AlchemySurveyReroller.LogUtils
 
 ---@type AlchemySurveyRerollerReport[]
 Bag.reports = {}
@@ -17,7 +16,6 @@ Bag.names = {}             -- item id -> its name, kept after the last one is us
 Bag.used = nil             -- { id, name }: the report one of which was last used up (a new table each time)
 local dirty = true
 local scanned = false
-local signature = ""
 
 ---Read the bag now.
 function Bag.Scan()
@@ -53,16 +51,10 @@ function Bag.Scan()
         end
         if usedId and not several then
             Bag.used = { id = usedId, name = Bag.names[usedId] }
-            LogUtils.Event("bag: one %s (%d) used, %d left", tostring(Bag.names[usedId]), usedId, byId[usedId] or 0)
         end
     end
     scanned = true
     Bag.reports, Bag.byId, Bag.count = reports, byId, total
-    local now = Bag.Describe()
-    if now ~= signature then
-        signature = now
-        LogUtils.Event("bag: %s", now)
-    end
 end
 
 ---Read the bag if it changed since the last read.

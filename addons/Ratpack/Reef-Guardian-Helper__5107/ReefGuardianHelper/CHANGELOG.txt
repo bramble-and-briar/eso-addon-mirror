@@ -7,6 +7,46 @@ Versionsschema: MAJOR.MINOR.PATCH
   PATCH = Fehlerbehebung / kleine Anpassung
 AddOnVersion im Manifest = MAJOR*10000 + MINOR*100 + PATCH (1.0.0 -> 10000, 1.2.3 -> 10203)
 
+1.8.1 (2026-12-13)
+  - Fehler behoben: /rgh (Hilfe) und die Acid-Anzeige brachen mit "operator .. is not supported
+    for nil" ab. Die Schwelle hatte denselben Namen wie eine alte Einstellung aus 1.2.0, die beim
+    Laden geloescht wird. Neuer Name: dodgeAt.
+
+1.8.0 (2026-12-13)
+  - Neu: Fenster "Acid Stacks" fuer den Debuff Acidic Vulnerability (174659) auf dir, den die
+    Saeure-Pfuetzen beim Kotzen der Guardians stapeln. Icon mit Stack-Zahl und Restzeit.
+    Ab 5 Stacks (einstellbar 1-12) roter Rahmen, blinkendes "DODGE" und ein Ping.
+    Einstellungen: /rgh acid <n> | on | off | sound | test, oder im Einstellungsfenster.
+    Verschieben mit /rgh unlock.
+
+1.7.2 (2026-12-09)
+  - Stand von 1.5.1 wiederhergestellt. Die Funktionen aus 1.6.0 (Gruppen-Signal ueber
+    LibGroupBroadcast) und 1.7.0 / 1.7.1 (Teleport-Karte erster Boss, Nummern auf dem Boden)
+    sind wieder entfernt. Neue Versionsnummer, damit sie hoeher ist als die bereits
+    verteilten 1.6.0 / 1.7.x.
+
+1.5.1 (2026-11-25)
+  - Riff-Meldung unten: Im Riff sieht man die Guardians oben oft nicht (ausser Reichweite,
+    im Log vom 25.11. bis zu 25 s ohne Daten). Bisher konnten sie dort faelschlich als "tot"
+    gelten (dann KILL statt WAIT) oder beim Wiederauftauchen nicht mehr zugeordnet werden.
+    Jetzt: unten nichts als tot werten, kein Kampf-Reset unten, laenger nicht gesehene
+    Guardians duerfen bei der Zuordnung deutlich weniger Leben haben.
+  - Tode der Guardians zusaetzlich ueber das Todes-Event.
+  - Diagnose-Protokoll in den SavedVariables (Riffe, Riff-Auswahl, Meldungen, Tode,
+    oben/unten), /rgh diag.
+
+1.5.0 (2026-11-25)
+  - Einstellungsfenster unter ESO > Einstellungen > Erweiterungen (mit LibAddonMenu-2.0, optional):
+    Fenster fixieren, ueberall anzeigen, Toetungssperre, Positionen zuruecksetzen,
+    wer die Meldungen sieht, STOP-DAMAGE-Schwelle, Wartezeit Riff von Medium 2,
+    Test-Schaltflaechen, Debug. Ohne LibAddonMenu bleibt alles ueber /rgh bedienbar.
+  - Fix Zuordnung Medium 1 / Medium 2: Neue Klone erscheinen ca. 0,5 s lang mit
+    falschen Werten (erst Grund-Leben, dann genau 66,7 %). Medium 2 wurde dadurch oft
+    fuer Medium 1 gehalten (der steht dann bei ~65 %), und Guardians landeten in der
+    falschen Klasse ("dead" bei nicht gespawnten). Folge: im Riff von Medium 2 kam
+    sofort "KILL" statt "WAIT". Klassen jetzt ueber das Verhaeltnis zum Large-Leben,
+    Spawn-Zwischenstaende werden uebersprungen (geprueft mit 4 Pulls vom 25.11.).
+
 1.4.4 (2026-11-25)
   - ESOUI-Pruefung: keine globale Tabelle mehr (alles lokal), Manifest-Beschreibung
     und README auf Englisch, Credit fuer Qcell's Dreadsail Reef Helper (Hoehenwerte Riff).

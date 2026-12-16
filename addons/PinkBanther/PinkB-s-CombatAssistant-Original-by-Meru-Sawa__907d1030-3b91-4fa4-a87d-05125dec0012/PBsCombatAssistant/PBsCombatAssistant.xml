@@ -25,5 +25,10 @@
 			<Dimensions x="300" y="210"/>
 			<Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="-220"/>
 		</TopLevelControl>
+		<!-- Seething Fury's three crystals (Fury.lua builds them in it). -->
+		<TopLevelControl name="PBsCombatAssistantFury" hidden="true" mouseEnabled="false" tier="HIGH">
+			<Dimensions x="216" y="64"/>
+			<Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="150"/>
+		</TopLevelControl>
 	</Controls>
 </GuiXml>

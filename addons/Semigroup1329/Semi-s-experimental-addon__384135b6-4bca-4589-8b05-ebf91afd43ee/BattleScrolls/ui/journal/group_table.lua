@@ -5,7 +5,7 @@
 -- ZO_GamepadInteractiveSortFilterList subclass.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 local journal = BattleScrolls.journal
 local utils = journal.utils

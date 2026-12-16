@@ -491,8 +491,17 @@ showOne = function(d)
         -- start from the game's own look for this style, then apply ours below
         t:SetFont(r.title:GetFont())
         b:SetFont(r.firstPage.body:GetFont())
-        t:SetColor(r.title:GetColor())
-        b:SetColor(r.firstPage.body:GetColor())
+        -- 1.2.4: take the game's ink colour but never its see-through-ness. The game fades its own page text in,
+        -- and on our pages it hides that text, so the first read of a session could copy a colour that was still
+        -- invisible: text gone until a change of paper redrew the page (GusThermopyle, Dec 12-13 2026, Rolled
+        -- parchment, worn with the paper's own ink, which has no ink of its own to cover it up).
+        local tr, tg, tb, ta = r.title:GetColor()
+        local br, bg, bb, ba = r.firstPage.body:GetColor()
+        t:SetColor(tr, tg, tb, 1); t:SetAlpha(1)
+        b:SetColor(br, bg, bb, 1); b:SetAlpha(1)
+        if HE.sv and HE.sv.fitDebug then
+            d_(string.format("|c9fd6ff[Ephemera]|r game ink on open: title alpha %.2f, body alpha %.2f (now forced to 1)", ta or -1, ba or -1))
+        end
         local left, right, top = d.textLeft or BOX.left, d.textRight or BOX.right, d.textTop or BOX.top
         local w = right - left
         t:ClearAnchors()
@@ -528,8 +537,10 @@ showOne = function(d)
         local t, b = ownText()
         t:SetFont(r.title:GetFont())
         b:SetFont(r.firstPage.body:GetFont())
-        t:SetColor(r.title:GetColor())
-        b:SetColor(r.firstPage.body:GetColor())
+        local tr, tg, tb = r.title:GetColor()           -- 1.2.4: the game's ink, never its fade (see above)
+        local br, bg, bb = r.firstPage.body:GetColor()
+        t:SetColor(tr, tg, tb, 1); t:SetAlpha(1)
+        b:SetColor(br, bg, bb, 1); b:SetAlpha(1)
         local left, right, top = d.textLeft, d.textRight, d.textTop
         local w = right - left
         t:ClearAnchors()

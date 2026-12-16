@@ -70,6 +70,26 @@ function ChatLogPreserverUtils.LongLineNote(message, pieces)
         #message, links, pieces, ChatLogPreserverUtils.Pieces(plain, 120)[1])
 end
 
+-- How many lines the game's chat holds, so how many of a longer history are worth printing again: its chat
+-- window keeps 200 (maxHistoryLines of ZO_ChatBufferLinkTemplate, sharedchatsystem.xml) and its gamepad chat
+-- menu 200 (ZO_CHAT_MENU_GAMEPAD_LOG_MAX_SIZE). The whole history stays in the saved log.
+ChatLogPreserverUtils.GAME_CHAT_LINES = 200
+
+---The newest `count` entries of a history, oldest first, as a list of its own.
+---@param history ChatLogPreserverSavedMessage[]|nil
+---@param count number
+---@return ChatLogPreserverSavedMessage[]
+function ChatLogPreserverUtils.Newest(history, count)
+    local newest = {}
+    if not history then
+        return newest
+    end
+    for i = math.max(1, #history - count + 1), #history do
+        newest[#newest + 1] = history[i]
+    end
+    return newest
+end
+
 ---@param history ChatLogPreserverSavedMessage[]|nil
 ---@param maxLines number|nil
 ---@param newestFirst boolean|nil

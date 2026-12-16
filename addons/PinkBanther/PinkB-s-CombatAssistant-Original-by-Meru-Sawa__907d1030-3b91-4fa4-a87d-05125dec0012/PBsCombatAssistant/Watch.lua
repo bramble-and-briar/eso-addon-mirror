@@ -159,10 +159,12 @@ end
 
 -- (eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType,
 --  effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType)
-local function OnEffectChanged(_, changeType, _, effectName, _, beginTime, endTime, _, _, _, effectType, abilityType, statusType, _, _, abilityId, sourceType)
+local function OnEffectChanged(_, changeType, _, effectName, _, beginTime, endTime, stackCount, _, _, effectType, abilityType, statusType, _, _, abilityId, sourceType)
 	watch.effects = watch.effects + 1
 	-- a CC or a slow on the player: its time for the crowd-control face (CcFace.lua)
 	A:CcEffect(changeType, effectName, beginTime, endTime, effectType, abilityType, statusType, abilityId, sourceType)
+	-- Seething Fury's stacks: the crystals (Fury.lua)
+	A:FuryEffect(changeType, effectName, beginTime, endTime, stackCount, abilityId)
 	local kind = Kind(abilityId, effectName)
 	if not kind then
 		return
@@ -470,6 +472,7 @@ local function OnCombatState(_, inCombat)
 	if watch.inCombat then
 		Rearm()
 		A:ScanBuffs()
+		A:FuryScan()
 		watch.hp = ReadHealth() or watch.hp
 	else
 		-- the fight is over: she leaves (unless she is allowed outside fights), and everything is armed again
@@ -480,11 +483,13 @@ local function OnCombatState(_, inCombat)
 	end
 	A:WatchUpdateState()
 	A:TilesUpdateState()
+	A:FuryUpdateState() -- the empty sockets are a fight's
 end
 
 local function OnDead()
 	watch.dead = true
 	A:CcClear()
+	A:FuryClear()
 	A:ClearReasons()
 	A:TilesUpdateState()
 end
@@ -494,6 +499,7 @@ local function OnAlive()
 	Rearm()
 	watch.hp = ReadHealth() or watch.hp
 	A:TilesUpdateState()
+	A:FuryUpdateState()
 end
 
 -- After a loading screen: read everything again.
@@ -501,6 +507,7 @@ function A:WatchSync()
 	watch.inCombat = IsUnitInCombat and IsUnitInCombat("player") and true or false
 	watch.dead = IsUnitDead and IsUnitDead("player") and true or false
 	self:ScanBuffs()
+	self:FuryScan()
 	watch.hp = ReadHealth()
 	Rearm()
 	self:WatchUpdateState()

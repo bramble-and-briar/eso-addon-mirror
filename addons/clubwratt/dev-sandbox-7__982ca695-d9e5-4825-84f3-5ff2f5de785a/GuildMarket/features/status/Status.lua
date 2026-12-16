@@ -59,7 +59,7 @@ local function Write()
     local part = parts[i]
     local ran, text = Guard.Call(labels[i], part.fn)
     if ran and text ~= nil then
-      Log.Add("status", "%s: %s", part.name, tostring(text))
+      Log.Add("status Q01", "%s: %s", part.name, tostring(text))
       Chat(part.name .. ": " .. tostring(text))
     end
   end

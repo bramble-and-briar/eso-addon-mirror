@@ -446,6 +446,14 @@ function Actions.Blacklist(guildId, displayName, note, silent)
     local result = AddToGuildBlacklistByDisplayName(guildId, displayName, note)
     if result == GUILD_BLACKLIST_RESPONSE_BLACKLIST_SUCCESSFULLY_ADDED then
         if not silent then U.Print("Blacklisted %s in %s.", displayName, U.GuildName(guildId)) end
+        GT:GetModule("blacklistby"):NoteOwn(guildId, displayName)   -- 2026.12.13.12: Bad Guys "Blacklisted by"
+        -- 2026.12.11.02: blacklisting moves someone up from Watch, so their watch entry goes.
+        local hoppers = GT:GetModule("hoppers")
+        if hoppers.sv and hoppers:GetWatch(displayName) then
+            hoppers:RemoveWatch(displayName)
+            -- The game's blacklist fills in after the server answers: redraw again so they show as Blacklisted.
+            zo_callLater(function() GT.Report:RefreshIfShown() end, 2000)
+        end
         return true
     elseif result == GUILD_BLACKLIST_RESPONSE_ALREADY_BLACKLISTED then
         if not silent then U.Print("%s is already on the %s blacklist.", displayName, U.GuildName(guildId)) end

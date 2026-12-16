@@ -1,5 +1,5 @@
-TAT = TAT or {}
-TAT.L = {
+local AlinayanTinyAchievementTracker = AlinayanTinyAchievementTracker
+AlinayanTinyAchievementTracker.L = {
     addonDisplayName = "TAT - Tiny Achievement Tracker",
     emptyPanel = "追跡中の実績はありません。ジャーナルから追加してください。",
     notFound = "この実績が見つかりませんでした。",
@@ -21,7 +21,7 @@ TAT.L = {
     currentCharacter = "現在のキャラクター",
     on = "オン",
     off = "オフ",
-    scopeTooltip = "アカウント実績は共有されます。キャラクター限定の実績は各キャラクターに保存されます。",
+    scopeTooltip = "アカウント共通の実績のピン留めは、同じサーバー内でのみ共有されます。キャラクター固有の実績はそのキャラクターにのみ表示されます。",
     commandHelp = "/tatでパネルの表示を切り替えます。/tat settingsで設定を開きます。/tat showと/tat hideで表示・非表示を切り替えます。",
-    loaded = "読み込みました。ジャーナルから実績を追加できます。設定は/tat settingsで開きます。",
+    toggleTracker = "トラッカーの表示切り替え",
 }

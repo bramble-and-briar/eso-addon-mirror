@@ -1,4 +1,4 @@
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 ---@class InventoryPocReturnsSaved
 ---@field stock table<string, table<string, number>>

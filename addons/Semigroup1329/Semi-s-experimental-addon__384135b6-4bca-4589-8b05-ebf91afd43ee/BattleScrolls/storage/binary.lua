@@ -1,4 +1,4 @@
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 
@@ -14,7 +14,7 @@ BattleScrolls.binaryStorage = binaryStorage
 
 local CURRENT_VERSION = 20
 -- Exposed for the migration's legacy scan; the wire version signals this to
--- the web decoder (wire v8 frames v20 blobs).
+-- the web decoder (wire v9 frames v20 blobs).
 binaryStorage.CURRENT_VERSION = CURRENT_VERSION
 
 -- Import BitEncoder/BitDecoder from bitcodec module
@@ -1389,20 +1389,13 @@ local function readZen(decoder, registry)
     return zen
 end
 
----Writes the Infinite Archive record: the arc, then one byte packing cycle,
----stage and whether a boon changed while still in combat, then the Verses
----and the Visions as ascending ability ids, each stored as the gap from the
----one before it; a Vision's stack count follows its id.
----@param encoder BitEncoder
+---Returns a record's boons in the order both encodings store them: Verses as
+---ascending distinct ability ids (they never stack, so a repeated id is one
+---Verse), Visions ascending by ability id.
 ---@param record InfiniteArchiveRecord
-local function writeInfiniteArchive(encoder, record)
-    encoder:writeVarUInt(record.arc)
-    writeCount(encoder, record.cycle, BITS.ARCHIVE_CYCLE)
-    writeCount(encoder, record.stage, BITS.ARCHIVE_STAGE)
-    encoder:writeBit(record.changedInCombat)
-    encoder:alignToByte()
-
-    -- Verses never stack: a repeated id is one Verse
+---@return number[] verses
+---@return InfiniteArchiveVision[] visions
+function binaryStorage.sortedArchiveBoons(record)
     local sorted = {}
     for i, abilityId in ipairs(record.verses) do
         sorted[i] = abilityId
@@ -1415,12 +1408,6 @@ local function writeInfiniteArchive(encoder, record)
             verses[#verses + 1] = abilityId
         end
     end
-    local verseCount = writeVarCount(encoder, #verses)
-    local previousId = 0
-    for i = 1, verseCount do
-        encoder:writeVarUInt(verses[i] - previousId)
-        previousId = verses[i]
-    end
 
     ---@type InfiniteArchiveVision[]
     local visions = {}
@@ -1428,6 +1415,31 @@ local function writeInfiniteArchive(encoder, record)
         visions[i] = vision
     end
     table.sort(visions, function(a, b) return a.abilityId < b.abilityId end)
+    return verses, visions
+end
+
+---Writes the Infinite Archive record: the arc, then one byte packing cycle,
+---stage and whether a boon changed while still in combat, then the Verses
+---and the Visions as ascending ability ids, each stored as the gap from the
+---one before it; a Vision's stack count follows its id. The web export
+---frames the same fields itself (network/export.lua).
+---@param encoder BitEncoder
+---@param record InfiniteArchiveRecord
+local function writeInfiniteArchive(encoder, record)
+    encoder:writeVarUInt(record.arc)
+    writeCount(encoder, record.cycle, BITS.ARCHIVE_CYCLE)
+    writeCount(encoder, record.stage, BITS.ARCHIVE_STAGE)
+    encoder:writeBit(record.changedInCombat)
+    encoder:alignToByte()
+
+    local verses, visions = binaryStorage.sortedArchiveBoons(record)
+    local verseCount = writeVarCount(encoder, #verses)
+    local previousId = 0
+    for i = 1, verseCount do
+        encoder:writeVarUInt(verses[i] - previousId)
+        previousId = verses[i]
+    end
+
     local visionCount = writeVarCount(encoder, #visions)
     previousId = 0
     for i = 1, visionCount do
@@ -3193,7 +3205,8 @@ local function encodeEncounterImpl(encounter, setupPooled, registry, wireDuratio
             [SECTION.RESURRECTIONS] = (encounter.resurrections or 0) > 0,
             [SECTION.CRUX] = encounter.crux ~= nil,
             [SECTION.ZEN] = encounter.zen ~= nil,
-            -- Local only: the web export encodes the wire layout
+            -- Storage layout only: the web export carries the record in its
+            -- per-encounter framing (network/export.lua), outside this blob
             [SECTION.INFINITE_ARCHIVE] = encounter.infiniteArchive ~= nil and wireDurationMs == nil,
         }
 

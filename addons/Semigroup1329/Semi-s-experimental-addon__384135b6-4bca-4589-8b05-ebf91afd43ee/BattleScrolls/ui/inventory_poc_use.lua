@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-field, inject-field -- Native UI objects expose additional runtime methods
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 ---@class InventoryPocUseUI
 local ui = {}

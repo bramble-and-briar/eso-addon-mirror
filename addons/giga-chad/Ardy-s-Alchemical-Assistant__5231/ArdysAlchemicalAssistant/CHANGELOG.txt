@@ -1,0 +1,7 @@
+v1.0.1  (2026-12-14)
+  - Added add-on version shown next to the title in the table
+  - Added a Quantity box to create multiple potions or poisons at once
+  - Removed unnecessary safety checks around game API calls
+
+v1.0.0  (2026-12-14)
+  Initial release

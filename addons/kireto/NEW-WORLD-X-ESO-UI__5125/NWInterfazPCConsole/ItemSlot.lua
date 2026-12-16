@@ -207,6 +207,7 @@ function Slot.ClearNew(c)
     if c.newBadge then c.newBadge:SetHidden(true); NWUI.Pulse(c.newBadge, false) end
     NWUI.Inventory.ForgetNew(d.bagId, d.slotIndex)
     NWUI.Inventory.QueueTabNew()
+    if c.panel then c.panel:QueueSecNew() end
     SHARED_INVENTORY:ClearNewStatus(d.bagId, d.slotIndex)
 end
 
@@ -301,12 +302,26 @@ local function MarkTip()
     t.label = NWUI.Label(t, TIP_FONT, C.text, "")
     t.label:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     t.label:SetAnchor(LEFT, t.icon, RIGHT, 10, 0)
+    -- etiqueta oculta solo para medir: nunca se le pone tamaño, así la
+    -- medida no sale recortada por el tamaño de la vez anterior
+    t.measure = NWUI.Label(t, TIP_FONT, C.text, "")
+    t.measure:SetHidden(true)
     markTip = t
     return t
 end
 
+-- Deja un solo espacio normal entre palabras: algunos textos del juego
+-- traen saltos de línea o espacios especiales, que juntaban palabras o
+-- impedían partir la frase
+function Slot.CleanText(text)
+    text = text:gsub("\194\160", " ")
+    text = text:gsub("%s+", " ")
+    return (text:gsub("^ ", ""):gsub(" $", ""))
+end
+
 -- Parte el texto en dos líneas por el espacio más cercano a la mitad
 function Slot.TwoLines(text)
+    text = Slot.CleanText(text)
     local half = #text / 2
     local best
     for i in text:gmatch("() ") do
@@ -323,19 +338,22 @@ function Slot.ShowMarkTip(kind, target, point, relPoint, ox, oy)
     t.icon:SetTexture(MarkTexture(kind))
     t.icon:SetColor(m.tint[1], m.tint[2], m.tint[3], m.tint[4])
     local full, a, b = Slot.TwoLines(Slot.MarkText(kind))
-    local L = t.label
+    local L, M = t.label, t.measure
     -- ancho de la línea más larga
-    L:SetText(a)
-    local w = L:GetTextWidth()
+    M:SetText(a)
+    local w = M:GetTextWidth()
     if b then
-        L:SetText(b)
-        w = math.max(w, L:GetTextWidth())
+        M:SetText(b)
+        w = math.max(w, M:GetTextWidth())
     end
     L:SetText(full)
     L:SetColor(m.text[1], m.text[2], m.text[3], m.text[4])
-    local h = L:GetFontHeight() * (b and 2 or 1)
-    L:SetDimensions(w + 2, h)
-    t:SetDimensions(TIP_PAD + TIP_ICON + 10 + w + 2 + TIP_PAD, math.max(TIP_ICON, h) + 2 * TIP_PAD)
+    -- margen de sobra para que el juego no corte la última letra ni
+    -- vuelva a partir la línea por su cuenta
+    w = math.ceil(w) + 8
+    local h = math.ceil(M:GetFontHeight()) * (b and 2 or 1) + 4
+    L:SetDimensions(w, h)
+    t:SetDimensions(TIP_PAD + TIP_ICON + 10 + w + TIP_PAD, math.max(TIP_ICON, h) + 2 * TIP_PAD)
     t:ClearAnchors()
     t:SetAnchor(point, target, relPoint, ox, oy)
     t:SetHidden(false)

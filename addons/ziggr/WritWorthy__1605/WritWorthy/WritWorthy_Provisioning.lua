@@ -161,11 +161,58 @@ function Parser:ParseItemLink(item_link)
   if not self.recipe then
     return nil
   end
+  self.requested_item_id = fields.writ1
+  local _, recipe_list_index, recipe_index = GetRecipeInfoFromItemId(fields.writ1)
+  if not (recipe_list_index and recipe_index) then
+    return nil
+  end
+  self.result_per_craft = GetRecipeResultQuantity(recipe_list_index, recipe_index, 1)
+  if self.result_per_craft < 1 then
+    return nil
+  end
+  -- Master provisioning writs ask for two crafts worth of food/drink.
+  self.needed_count = GetRecipeResultQuantity(recipe_list_index, recipe_index, 2)
+  if not self.needed_count or self.needed_count < 1 then
+    return nil
+  end
+  -- Food and drink: only counted from the backpack when the user opts in.
+  self.result_is_consumable = true
+  self:SetOwnedCount(0)
   return self
+end
+
+function Parser:DoesResultItemMatch(item_link)
+  return GetItemLinkItemId(item_link) == self.requested_item_id
+end
+
+function Parser:SetOwnedCount(owned_count)
+  self.owned_count = owned_count
+  self.still_needed_count = zo_max(self.needed_count - owned_count, 0)
+  self.times_to_craft = zo_ceil(self.still_needed_count / self.result_per_craft)
+  self.craft_mat_list = nil
 end
 
 function Parser:ToMatList()
   return self.recipe.mat_list
+end
+
+function Parser:ToCraftMatList()
+  if self.times_to_craft < 1 then
+    return {}
+  end
+  -- recipe.mat_list is built for 2 crafts; scale to remaining crafts.
+  if self.times_to_craft == 2 then
+    return self.recipe.mat_list
+  end
+  if not self.craft_mat_list then
+    local MatRow = WritWorthy.MatRow
+    self.craft_mat_list = {}
+    for _, mat_row in ipairs(self.recipe.mat_list) do
+      local craft_ct = (mat_row.ct / 2) * self.times_to_craft
+      table.insert(self.craft_mat_list, MatRow:FromLink(mat_row.link, craft_ct))
+    end
+  end
+  return self.craft_mat_list
 end
 
 function Parser:ToKnowList()
@@ -193,10 +240,12 @@ function Parser:ToKnowList()
 end
 
 function Parser:ToDolRequest(unique_id)
-  local mat_list = self:ToMatList()
+  if self.times_to_craft < 1 then
+    return nil
+  end
   local o = {}
   o[1] = self.recipe.recipe_item_id -- recipeId
-  o[2] = 2 -- timesToMake
+  o[2] = self.times_to_craft -- timesToMake
   o[3] = true -- autocraft
   o[4] = unique_id -- reference
   return {

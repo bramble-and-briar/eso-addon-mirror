@@ -1,11 +1,11 @@
 ## Title: Alchemy Survey Reroller
 ## Author: clubwratt
-## Version: 0.8.1
-## AddOnVersion: 801
+## Version: 0.8.2
+## AddOnVersion: 802
 ## APIVersion: 101051 101052
 ## Description: At a survey site: a dot on every node, the plants counted by name under the compass, RESET and SPAWNED as you ride out and back to re-roll them, and what the set is worth in gold (with TSC Price Fetcher).
 ## SavedVariables: AlchemySurveyRerollerSavedVars
-## OptionalDependsOn: LibConsoleLogger LibHarvensAddonSettings TSCPriceFetcher2
+## OptionalDependsOn: LibHarvensAddonSettings TSCPriceFetcher2
 ## DevId: a197319b-1e83-4063-8e11-b1e2351077a1
 
 ## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
@@ -14,7 +14,6 @@
 AlchemySurveyReroller.lua
 AlchemySurveyRerollerTypes.lua
 AlchemySurveyRerollerState.lua
-AlchemySurveyRerollerLogUtils.lua
 AlchemySurveyRerollerNodeUtils.lua
 AlchemySurveyRerollerDetectionUtils.lua
 AlchemySurveyRerollerSiteUtils.lua

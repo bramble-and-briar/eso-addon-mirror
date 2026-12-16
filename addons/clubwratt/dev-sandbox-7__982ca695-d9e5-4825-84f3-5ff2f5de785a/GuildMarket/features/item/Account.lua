@@ -6,7 +6,8 @@
 --   ItemAccount.Open(item)   asks for the item's account. Written as a job of the queue (rank BACKGROUND), a few
 --                            lines a step, never on a tooltip and never per frame. Asked again for an item whose
 --                            account was begun since the UI loaded, nothing. Asked for another item, the account
---                            under way stops
+--                            under way stops. Asked where the support log is off (base/Log.On: LibConsoleLogger
+--                            absent or switched off as the add-on loaded), nothing: no job, no figure worked out
 --
 -- The lines, each under the area "item" (base/Log.lua):
 --   the item: name, number, kinds, the level and quality shown
@@ -58,6 +59,7 @@ local TraderTable = GM.TraderTable
 local Evidence = GM.Evidence
 local Figures = GM.Figures
 local Own = GM.Own
+local Listings = GM.Listings
 local Sales = GM.Sales
 local Goings = GM.Goings
 local Stands = GM.Stands
@@ -116,13 +118,17 @@ local function Pick(weights, n)
   return count
 end
 
--- His listings of the item, in all his guilds' lists, and when the oldest of those lists was read (0: one never was).
+-- His listings of the item standing now (Listings.Stands), in all his guilds' lists, and when the oldest of those
+-- lists was read (0: one never was).
 local function His(item)
-  local n, oldest = 0, nil
+  local n, oldest, now = 0, nil, Clock.Seconds()
   local mine = Own.Next(item, 0)
   while mine do
-    local at = Own.At((Own.Mine(mine)))
-    n, oldest = n + 1, oldest and math.min(oldest, at) or at
+    local guildId, _, _, _, _, ends = Own.Mine(mine)
+    if Listings.Stands(ends, now) then
+      local at = Own.At(guildId)
+      n, oldest = n + 1, oldest and math.min(oldest, at) or at
+    end
     mine = Own.Next(item, mine)
   end
   return n, oldest or 0
@@ -361,7 +367,7 @@ local function LotLine(J, F)
   local function Margin(each)
     return each > 0 and Whole(Deal.Margin(F.repTotal, stack, each, In.keep)) or "-"
   end
-  Log.Add("item", "%s: a lot of %s: by units the Fair Price would be %s (held down by its sales: %s), today %s, the "
+  Log.Add("item I01", "%s: a lot of %s: by units the Fair Price would be %s (held down by its sales: %s), today %s, the "
     .. "outside figure %s (its units not kept: left out of the price by units); units standing under each %s, %s, %s; "
     .. "this lot's margin at each %s, %s, %s", J.called, Whole(stack), Whole(byUnits), bound == 1 and "yes" or "no",
     Whole(F.price), Whole(outside), Under(byUnits), Under(F.price), Under(outside), Margin(byUnits), Margin(F.price),
@@ -399,7 +405,7 @@ local function SellsLine(J, F)
     stood = Text.Format("stood: median %s, from %s to %s, harmonic mean weighed by chance %s", Hours(median),
       Hours(shortest), Hours(longest), inverse > 0 and Hours(chance / inverse) or "0h")
   end
-  Log.Add("item", "%s: sells against its goings: wait %sh (tier %s); %s going(s) it counts as sold (chance %s) %s%s",
+  Log.Add("item I01", "%s: sells against its goings: wait %sh (tier %s); %s going(s) it counts as sold (chance %s) %s%s",
     J.called, Share(F.wait), Whole(F.tier), Whole(count), Share(chance), stood,
     unknown > 0 and Text.Format("; %s more whose hours left are not known", Whole(unknown)) or "")
 end
@@ -407,22 +413,22 @@ end
 local function Head(J, F)
   local name = J.called
   local his, at = His(J.item)
-  Log.Add("item", "%s (item %s, %s kind(s)), shown at level %s quality %s", name, Whole(J.item), Whole(Items.Kinds(J.item)),
+  Log.Add("item I01", "%s (item %s, %s kind(s)), shown at level %s quality %s", name, Whole(J.item), Whole(Items.Kinds(J.item)),
     Whole(F.level), Whole(F.quality))
-  Log.Add("item", "%s: rows: %s listing(s), %s unit(s), at %s trader(s); cheapest %s for one (stack %s, trader %s); "
+  Log.Add("item I01", "%s: rows: %s listing(s), %s unit(s), at %s trader(s); cheapest %s for one (stack %s, trader %s); "
     .. "standing for it %s for one (stack %s, trader %s); on its Listings %s from scans, %s his own%s", name, Whole(F.count),
     Whole(F.units), Whole(F.traders), Whole(F.lowEach), Whole(F.lowStack), Whole(F.lowTrader), Whole(F.repEach),
     Whole(F.repStack), Whole(F.repTrader), Whole(F.listings), Whole(his), his == 0 and ""
     or at <= 0 and ", one of his lists not read yet" or ", his list read " .. Span(J.now - at) .. " ago at the oldest")
-  Log.Add("item", "%s: Fair Price %s, confidence %s, standing on %s; %s voice(s), spread %s, marks %s to %s; held down "
+  Log.Add("item I01", "%s: Fair Price %s, confidence %s, standing on %s; %s voice(s), spread %s, marks %s to %s; held down "
     .. "by its sales: %s%s", name, Whole(F.price), Whole(F.conf), HOW[F.how] or Whole(F.how), Share(F.voices),
     Share(F.spread), Whole(F.markLow), Whole(F.markHigh), F.bound == 1 and "yes" or "no", OnWords(J) .. AgesWords())
-  Log.Add("item", "%s: outside figure %s, %s", name, Whole(F.outside), F.outside <= 0 and "none"
+  Log.Add("item I01", "%s: outside figure %s, %s", name, Whole(F.outside), F.outside <= 0 and "none"
     or F.outsideFits == 1 and "of this item and quality: one voice" or "of another quality or a mixed lot: shown, prices nothing")
-  Log.Add("item", "%s: sells: tier %s, wait %sh; rate %s a day over %s day(s) of %s sale(s), proven %s; known in 28 "
+  Log.Add("item I01", "%s: sells: tier %s, wait %sh; rate %s a day over %s day(s) of %s sale(s), proven %s; known in 28 "
     .. "days %s, seen in the days counted %s at %s for one, fast %s", name, Whole(F.tier), Share(F.wait), Share(F.rate),
     Whole(F.days), Share(F.sold), Share(F.proven), Share(F.known), Whole(F.seen), Whole(F.seenEach), Whole(F.fast))
-  Log.Add("item", "%s: deal: margin %s, %s percent, floor %s, deal %s (why %s), frame %s, scalp %s", name,
+  Log.Add("item I01", "%s: deal: margin %s, %s percent, floor %s, deal %s (why %s), frame %s, scalp %s", name,
     Whole(F.margin), Whole(F.percent), Whole(F.floor), Whole(F.deal), Whole(F.why), Whole(F.frame), Whole(F.scalp))
   LotLine(J, F)
   SellsLine(J, F)
@@ -430,21 +436,21 @@ end
 
 local function ListingLine(J, i)
   local _, trader, stack, total, each, ends, _, margin, percent, deal, _, weight, level = Figures.Listing(i)
-  Log.Add("item", "%s: listing %s: %s for one, stack %s (%s), level %s, trader %s %s rank %s, ends in %s, weight %s, "
+  Log.Add("item I01", "%s: listing %s: %s for one, stack %s (%s), level %s, trader %s %s rank %s, ends in %s, weight %s, "
     .. "margin %s, %s percent, deal %s", J.called, Whole(i), Whole(each), Whole(stack), Whole(total), Whole(level),
     Whole(trader), select(2, Traders.Guild(trader)) or "", Share(TraderTable.Rank(trader)), Span(ends - J.now),
     Share(weight), Whole(margin), Whole(percent), Whole(deal))
 end
 
 local function SaleLine(J, i)
-  Log.Add("item", "%s: sale %s: %s for one, %s unit(s), %s sale(s), %s ago, guild %s, level %s; cheaper within reach: %s",
+  Log.Add("item I01", "%s: sale %s: %s for one, %s unit(s), %s sale(s), %s ago, guild %s, level %s; cheaper within reach: %s",
     J.called, Whole(i), Whole(In.saleEach[i]), Whole(In.saleUnits[i]), Whole(In.saleCount[i]),
     Span(J.now - In.saleTime[i]), Whole(In.saleGuild[i]), Whole(In.saleLevel[i]), SaleReach(J, i))
 end
 
 local function GoingLine(J, i)
   local _, trader, stack, _, each, when, how, window, clear, chance, level = Figures.Going(i)
-  Log.Add("item", "%s: going %s: %s for one, stack %s, level %s, trader %s rank %s, found gone %s ago, window %s, "
+  Log.Add("item I01", "%s: going %s: %s for one, stack %s, level %s, trader %s rank %s, found gone %s ago, window %s, "
     .. "%s, clear %s of 9, chance %s; cheaper within reach through its window: %s", J.called, Whole(i), Whole(each),
     Whole(stack), Whole(level), Whole(trader), Share(TraderTable.Rank(trader)), Span(J.now - when), Span(window),
     WENT[how > 5 and how - 4 or how] or Whole(how), Whole(clear), Share(chance), GoingReach(i))
@@ -465,7 +471,7 @@ local function Step(J, deadline)
       Head(J, F)
       J.stage, J.at, written = 1, 0, written + 8
     elseif J.stage == 4 then
-      Log.Add("item", "%s: the account ends: %s listing(s), %s sale(s), %s going(s); the %s weightiest of each written",
+      Log.Add("item I01", "%s: the account ends: %s listing(s), %s sale(s), %s going(s); the %s weightiest of each written",
         J.called, Whole(F.listings), Whole(In.sales), Whole(F.goings), Whole(TOP))
       return true
     elseif J.at == 0 then
@@ -490,7 +496,7 @@ local function Done()
 end
 
 function ItemAccount.Open(item)
-  if begun[item] then
+  if begun[item] or not Log.On() then
     return
   end
   if job then

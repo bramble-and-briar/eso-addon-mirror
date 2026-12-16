@@ -4,28 +4,31 @@
 -- specification names (R/features/spec.md, section 1).
 --
 --   Words.HEADERS              by column id: the header's text (the confidence column's is the game's check mark)
---   Words.Name(name, level, quality, starred)   the name in its quality's colour, a gear's level word in brackets
---                              after it, the Buy List's star before it
---   Words.Level(rank)          a gear's level as words from the rank the game answered: "CP 150", "Level 20";
---                              "" for the highest (CP 160), for none and for no answer
+--   Words.Name(name, level, quality, starred, listed)   the name in its quality's colour, a gear's level word in
+--                              brackets after it, its marks before it (Colours.Marked): the Buy List's star where
+--                              starred, the Shopping List's asterisk where listed
 --   Words.Conf(price, conf)    the confidence, coloured by its band; a grey "-" with no price
 --   Words.Count(n)             a count with separators
---   Words.Age(put, now)        how long a listing has been up; "" where its end is not known (put 0)
---   Words.Price(each, stack, price)   "600 (100) / 1.2K": the price for one, the stack where more than one, the
---                              Fair Price; the first figure alone with no Fair Price
---   Words.Profit(total, margin, price, plain)   what buying costs, then what it leaves, signed and coloured;
---                              the cost alone with no price. plain: no colour (a Buy List row)
---   Words.Percent(percent, deal, price, plain)  "31%", in the deal colour on a deal; "" with no price
---   Words.Sells(tier, plain)   the tier's word, in the deal colour at a day or faster
---   Words.Seen(at, now)        how long since it was seen: green inside half an hour, grey over a day
+-- A row's Age, Price, Profit, %, Sells and Seen, and a gear's level word, are base/Cells', as on every page. A Buy
+-- List row and a Shopping List row are worded as a Market row is, colours and all (James, 2026-12-12: "It should be
+-- nearly identical to the actual market page, like the coloring and everything").
 --   Words.GONE                 a Buy List entry's Seen where the facts no longer hold its listing standing
 --   Words.FILTERS              the view's filters, as Views.Declare takes them
---   Words.BuyListCount(count)  the Buy List tick's count, drawn after its label: "Buy List (3)"
---   Words.SeenWithin(id)       a Seen option's span in seconds; nil for any time
+--   Words.WITH_SHOPPING        the same with the Shopping List's tick after the Buy List's: the view's filters where
+--                              the Shopping List add-on is loaded
+--   Words.SHOPPING             that tick's id, the one the left stick's click toggles (Views: stick)
+--   Words.BuyListCount(count)  the Buy List tick's count, drawn after its label: "Buy List (3)"; the Shopping
+--                              List's alike
+--   Words.SeenWithin(id) -> seconds, fresh   a Seen option's span in seconds (nil for any time), and true for
+--                              Fresh: the listing the row stands for is likely still there (engine/Relevance's rule)
 --   Words.Kept(value, into)    the engine's names of the categories a value of the categories set keeps in, put in
---                              `into` (emptied first, filled in place); how many. 0 where none is left out
---   Words.On(filters)          the filters that are on, as the empty texts name them
---   Words.READING, NO_SCAN, FAILED, EMPTY_LIST; Words.NoRoom(poolMb); Words.NoMatch(words, on, named)
+--                              `into` (emptied first, filled in place); how many. 0 where none is left out. A
+--                              retired category (base/Categories) is kept in where any category split from it is, so
+--                              an item whose answer is still the old one shows until the game is asked again
+--   Words.On(filters)          the filters that are on, as the empty texts name them, in full words ("Seen in 6
+--                              Hours", "without Furnishings + Motifs"): the sentence that explains the row's short
+--                              "6h" and "-2"
+--   Words.READING, NO_SCAN, FAILED, EMPTY_LIST, EMPTY_SHOPPING; Words.NoRoom(poolMb); Words.NoMatch(words, on, named)
 --                              the texts of a table with no row. named is how many items the words alone find
 --                              (nil: not counted)
 --
@@ -33,35 +36,22 @@
 local GM = GuildMarket
 local Text = GM.Text
 local Colours = GM.Colours
+local Views = GM.Views
 local LeftOut = GM.Filters.LeftOut
 
 local Words = {}
-
-local TIERS = { [0] = "", "month", "2 wk", "week", "day", "hours", "minutes" }
-local DAY_TIER = 4
-local HIGHEST_RANK = 1160
 
 Words.HEADERS = {
   name = "Item", conf = "|t32:32:EsoUI/Art/Miscellaneous/check_icon_32.dds:inheritcolor|t", count = "Listings",
   age = "Age", price = "Price", profit = "Profit", percent = "%", sells = "Sells", seen = "Seen",
 }
 
-function Words.Level(rank)
-  if not rank or rank <= 0 or rank >= HIGHEST_RANK then
-    return ""
-  elseif rank > 1000 then
-    return "CP " .. Text.Whole(rank - 1000)
-  end
-  return "Level " .. Text.Whole(rank)
-end
-
-function Words.Name(name, level, quality, starred)
+function Words.Name(name, level, quality, starred, listed)
   local text = name
   if level ~= "" then
     text = text .. " (" .. level .. ")"
   end
-  text = Colours.Quality(text, quality)
-  return starred and Colours.Starred(text) or text
+  return Colours.Marked(Colours.Quality(text, quality), starred, listed)
 end
 
 function Words.Conf(price, conf)
@@ -75,83 +65,66 @@ function Words.Count(n)
   return Text.Count(n)
 end
 
-function Words.Age(put, now)
-  if put <= 0 then
-    return ""
-  end
-  return Text.Span(now - put)
-end
-
 Words.GONE = "Gone"
-
-function Words.Seen(at, now)
-  if at <= 0 then
-    return ""
-  end
-  return Colours.Seen(Text.Span(now - at), now - at)
-end
-
-function Words.Price(each, stack, price)
-  local text = Text.Gold(each)
-  if stack > 1 then
-    text = text .. " (" .. Text.Count(stack) .. ")"
-  end
-  if price > 0 then
-    text = text .. " / " .. Text.Gold(price)
-  end
-  return text
-end
-
-function Words.Profit(total, margin, price, plain)
-  local cost = Text.Gold(total)
-  if price <= 0 then
-    return cost
-  end
-  local signed = Text.SignedGold(margin)
-  return cost .. " " .. (plain and signed or Colours.Signed(signed))
-end
-
-function Words.Percent(percent, deal, price, plain)
-  if price <= 0 then
-    return ""
-  end
-  return Colours.Deal(Text.Percent(percent), deal == 1 and not plain)
-end
-
-function Words.Sells(tier, plain)
-  return Colours.Deal(TIERS[tier] or "", tier >= DAY_TIER and not plain)
-end
 
 -- ---------------------------------------------------------------- the filters
 
--- The categories, each by the engine's name (Figures.CATEGORIES); the set's value names those left out.
-local CATEGORIES = {
-  { id = "furnishing", label = "Furnishings" },
-  { id = "recipe", label = "Recipes & Plans" }, { id = "motif", label = "Motifs" },
-  { id = "gear", label = "Craftable Gear" }, { id = "setgear", label = "Bindable Gear" },
-  { id = "companion", label = "Companion Gear" }, { id = "material", label = "Craft Bag" },
-  { id = "consumable", label = "Consumables" }, { id = "other", label = "Other" },
-}
--- A Seen option: its words in the filter row after "Seen: ", its span, and how an empty text names it.
+-- The categories, each by the engine's name (base/Categories: those with a label, in its order); the set's value
+-- names those left out. An option split from a retired category carries its id (`was`: ui/Filters).
+local CATEGORIES = {}
+for _, row in ipairs(GM.Categories.LIST) do
+  if row.label then
+    CATEGORIES[#CATEGORIES + 1] = { id = row.id, label = row.label, was = row.was }
+  end
+end
+-- A Seen option: its span, how the page's sentence of the filters in force names it, and its words in the filter
+-- row after "Seen: " and in its list: the span as the add-on writes every span (Text.Span: "30m", "24h", "7d"), so
+-- the row has room (James: "[Seen] could use our shorthand, where it's like 30m or 6h instead of the full text").
 local SEEN = {
-  { id = "any", label = "Any Time" },
-  { id = "m30", label = "30 Minutes", seconds = 1800, said = "Seen in 30 Minutes" },
-  { id = "h2", label = "2 Hours", seconds = 7200, said = "Seen in 2 Hours" },
-  { id = "h6", label = "6 Hours", seconds = 21600, said = "Seen in 6 Hours" },
-  { id = "h24", label = "24 Hours", seconds = 86400, said = "Seen in 24 Hours" },
-  { id = "w1", label = "1 Week", seconds = 604800, said = "Seen in 1 Week" },
+  { id = "any", label = "Any" },
+  { id = "m30", seconds = 1800, said = "Seen in 30 Minutes" },
+  { id = "h2", seconds = 7200, said = "Seen in 2 Hours" },
+  { id = "h6", seconds = 21600, said = "Seen in 6 Hours" },
+  { id = "h24", seconds = 86400, said = "Seen in 24 Hours" },
+  { id = "w1", seconds = 604800, said = "Seen in 1 Week" },
 }
+for i = 2, #SEEN do
+  SEEN[i].label = Text.Span(SEEN[i].seconds)
+end
+SEEN[#SEEN + 1] = { id = "fresh", label = "Fresh", said = "Likely Still There", fresh = true }
 local TICKS = { { id = "deals", label = "Deals" }, { id = "fast", label = "Fast Sellers" }, { id = "scalp", label = "Scalp Candidates" } }
 
 Words.FILTERS = {
-  { id = "deals", kind = "tick", label = "Deals", default = true },
-  { id = "fast", kind = "tick", label = "Fast Sellers", default = false },
-  { id = "scalp", kind = "tick", label = "Scalp Candidates", default = false },
-  { id = "buyList", kind = "tick", label = "Buy List", default = false },
-  { id = "categories", kind = "set", label = "Category", options = CATEGORIES },
-  { id = "seen", kind = "choice", label = "Seen", default = "any", options = SEEN },
-  { id = "words", kind = "words", label = "Search" },
+  { id = "deals", kind = "tick", label = "Deals", default = true,
+    about = "Shows only items with a deal: a listing you could buy and sell again at the item's Fair Price, after the trader's fee, for at least the profit your settings ask, of an item that sells fast enough for them. A deal's percent figure is gold." },
+  -- In the row by their short words (James: "shorten 'fast sellers' to just 'fast' ... 'scalp candidates' to just
+  -- 'scalp'"); the log and the empty table's sentence (Words.On) keep the full names.
+  { id = "fast", kind = "tick", label = "Fast Sellers", short = "Fast", default = false,
+    about = "Shows only fast sellers: items your guilds' sales history holds many sales of in the last days (20 in 7 days unless you changed the settings). A fast seller needs less profit to be a deal." },
+  { id = "scalp", kind = "tick", label = "Scalp Candidates", short = "Scalp", default = false,
+    about = "Shows only items you could buy out and list again at your own price: 5 listings or fewer in all, a Fair Price of 10K or more, and a sale known in the last 28 days (or, with none, a TSC price and a listing put up in the last 14 days)." },
+  -- The two lists of the player's choose the rows alone, one at a time (Views: alone).
+  { id = "buyList", kind = "tick", label = "Buy List", default = false, alone = true,
+    about = "Shows only the listings you put on your Buy List (Add to Buy List on a listing's row), each a row of its own, to buy when you next stand at its trader. The count is how many it holds. While it is on, the other filters are set aside." },
+  { id = "categories", kind = "set", label = "Category", options = CATEGORIES, stays = true,   -- the click leaves them
+    about = "Which kinds of item show. Press one in its list to leave it out, and again to put it back; the row says how many are left out. Reset Search leaves your choice here as it is." },
+  { id = "seen", kind = "choice", label = "Seen", default = "any", options = SEEN,
+    about = "Shows only items with a listing seen within that long, by a scan of its trader or a search. Fresh shows only items with a listing likely still there: seen standing for longer than it has gone unseen since." },
+  Views.SEARCH,
 }
+-- The Shopping List's tick, after the Buy List's, by its whole name: at the row's longest with "Shopping List
+-- (12)" his console's 8.2 px a letter leaves 125 px before the search box (no short words needed: ui/Filters.lua's
+-- SEARCH_WIDTH was set for it); the stand-in's wider letters are its own guess.
+Words.SHOPPING = "shoppingList"
+Words.WITH_SHOPPING = {}
+for i = 1, #Words.FILTERS do
+  Words.WITH_SHOPPING[#Words.WITH_SHOPPING + 1] = Words.FILTERS[i]
+  if Words.FILTERS[i].id == "buyList" then
+    Words.WITH_SHOPPING[#Words.WITH_SHOPPING + 1] = { id = Words.SHOPPING, kind = "tick", label = "Shopping List",
+      default = false, alone = true,
+      about = "Shows only the items on your active Shopping List, with the best listing seen of each. The count is how many of them a trader has been seen to hold. While it is on, the other filters are set aside." }
+  end
+end
 
 local function Option(list, id)
   for i = 1, #list do
@@ -168,7 +141,16 @@ end
 
 function Words.SeenWithin(id)
   local option = Option(SEEN, id)
-  return option and option.seconds or nil
+  return option and option.seconds or nil, option and option.fresh or nil
+end
+
+local function Holds(list, value)
+  for i = 1, #list do
+    if list[i] == value then
+      return true
+    end
+  end
+  return false
 end
 
 function Words.Kept(value, into)
@@ -179,8 +161,12 @@ function Words.Kept(value, into)
     return 0
   end
   for i = 1, #CATEGORIES do
-    if not LeftOut(value, CATEGORIES[i].id) then
-      into[#into + 1] = CATEGORIES[i].id
+    local option = CATEGORIES[i]
+    if not LeftOut(value, option.id) then
+      into[#into + 1] = option.id
+      if option.was and not Holds(into, option.was) then
+        into[#into + 1] = option.was
+      end
     end
   end
   return #into
@@ -215,9 +201,11 @@ end
 Words.READING = "Reading the trader scans."
 Words.NO_SCAN = "No trader scan is kept. At a guild trader, or in a guild store of your own at a banker, search with "
   .. "nothing set and press Scan Trader: the listings it reads are what this list shows."
-Words.FAILED = "The Market could not be built: its reading met an error twice. Export the log (Settings, Export Log) "
-  .. "and send it; it is tried again when a scan changes or after a UI reload."
+Words.FAILED = "The Market could not be shown: deriving its list failed twice. It is tried again when a scan "
+  .. "changes, or after a UI reload."
 Words.EMPTY_LIST = "No item matches."
+Words.EMPTY_SHOPPING = "No item of your Shopping List has been seen at a trader yet. D-pad Left on a row of the Market "
+  .. "puts its item on the list."
 
 function Words.NoRoom(poolMb)
   return "Add-on memory is at " .. Text.Whole(poolMb) .. " of the 90 MB the game switches every add-on off at, so the "

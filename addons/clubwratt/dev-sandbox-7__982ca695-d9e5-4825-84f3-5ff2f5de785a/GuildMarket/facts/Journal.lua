@@ -172,7 +172,7 @@ local function Fits(sort, guildId, item, kind, units, price, minutes, eventId, t
   if not field then
     return true
   end
-  Log.Once("trade " .. field, "facts", "the journal refused a trade: its %s %s has no place in the record", field,
+  Log.Once("trade " .. field, "facts A01", "the journal refused a trade: its %s %s has no place in the record", field,
     tostring(value))
   return false
 end

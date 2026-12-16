@@ -21,6 +21,8 @@ local Clock = GM.Clock
 local Text = GM.Text
 local Where = GM.Where
 local Colours = GM.Colours
+local Cells = GM.Cells
+local ShoppingList = GM.ShoppingList
 local Room = GM.Room
 local Settings = GM.Settings
 local Items = GM.Items
@@ -99,7 +101,7 @@ local function NameCell(row)
     return ""
   end
   local _, quality = KindOf(M, row)
-  return Colours.Quality(Items.Name(M.item[row]) or "", quality)
+  return Colours.Marked(Colours.Quality(Items.Name(M.item[row]) or "", quality), false, ShoppingList.Holds(M.item[row]))
 end
 
 -- The icon of the row's kind of the item; of its first kind where the record's was folded into it (as Link).
@@ -109,7 +111,7 @@ local function IconCell(row, place)
     return nil
   end
   local kind = M.kind[row]
-  return Questions.Icon(M.item[row], kind > 0 and kind or 1, place.name)
+  return Questions.Icon(M.item[row], kind > 0 and kind or 1)
 end
 
 local function StateCell(row)
@@ -120,23 +122,15 @@ local function StateCell(row)
   return Colours.State(STATE[TradesReading.State(M, row)] or "", TradesReading.Money(M, row))
 end
 
--- The price its state speaks of for one, the units in brackets, then the item's Fair Price now: the Market's
--- wording (MarketWords.Price, ItemWords.Price), written here since one feature's folder never uses another's.
+-- The price its state speaks of for one, the units in brackets, then the item's Fair Price now: every page's
+-- wording of a price (Cells.Price).
 local function PriceCell(row)
   local M = Read(row)
   if not M then
     return ""
   end
   local each, units = TradesReading.Figures(M, row)
-  local text = Gold(each)
-  if units > 1 then
-    text = text .. " (" .. Count(units) .. ")"
-  end
-  local fair = TradesReading.FairNow(M, row)
-  if fair > 0 then
-    text = text .. " / " .. Gold(fair)
-  end
-  return text
+  return Cells.Price(each, units, TradesReading.FairNow(M, row))
 end
 
 -- What the units cost him, then the profit signed, coloured by the state of its money (Colours.Profit).
@@ -375,7 +369,8 @@ Views.Declare({
     { id = "icon", kind = "icon", header = "", width = 48, cell = IconCell,
       about = "The item's picture." },
     { id = "name", kind = "name", header = "Item", sorts = true, first = "up", cell = NameCell,
-      about = "The item's name, in the colour of its quality." },
+      about = "The item's name, in the colour of its quality"
+        .. (ShoppingList.Present() and "; a purple asterisk before it means it is on your Shopping List" or "") .. "." },
     { id = "state", kind = "words", header = "State", sorts = true, first = "up", cell = StateCell,
       about = "One word for what became of it: Bought, still yours; Relisted, on the market now; Flipped, sold; Listed and Sold, the same for what you did not buy; Cancelled, taken down; Expired, ran its 30 days. A purchase whose units went different ways has a row for each way. Green on the market, gold sold." },
     { id = "price", header = "Price", sorts = true, first = "down", cell = PriceCell,
@@ -391,13 +386,15 @@ Views.Declare({
   },
   sort = { column = "when", order = "down" },
   filters = {
-    { id = "show", kind = "choice", default = "all", options = {
+    { id = "show", kind = "choice", default = "all", title = "Show", options = {
       { id = "all", label = "All Trades" }, { id = "purchases", label = "Purchases" }, { id = "sales", label = "Sales" },
-      { id = "listings", label = "Listings" }, { id = "cancelled", label = "Cancelled" } } },
+      { id = "listings", label = "Listings" }, { id = "cancelled", label = "Cancelled" } },
+      about = "Which of your trades show. All Trades: everything you bought, listed or sold. Purchases: what you bought. Sales: what you sold. Listings: what you have on the market now. Cancelled: listings you took down." },
     { id = "when", kind = "choice", label = "When", default = "any", options = {
       { id = "any", label = "Any Time" }, { id = "day", label = "Last 24 Hours" }, { id = "days3", label = "Last 3 Days" },
-      { id = "days7", label = "Last 7 Days" }, { id = "days30", label = "Last 30 Days" } } },
-    { id = "words", kind = "words", label = "Search" },
+      { id = "days7", label = "Last 7 Days" }, { id = "days30", label = "Last 30 Days" } },
+      about = "Shows only trades whose latest step (bought, listed or sold) was within that long." },
+    Views.SEARCH,
   },
   read = TradesReading.Start,
   empty = Empty,

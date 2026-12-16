@@ -29,6 +29,11 @@ local windowManager = GetWindowManager()
 
 local GetString = GetString
 local zo_strformat = zo_strformat
+local GetAbilityDuration = GetAbilityDuration
+local GetAdvancedStatValue = GetAdvancedStatValue
+local IsInGamepadPreferredMode = IsInGamepadPreferredMode
+local type = type
+local zo_floor = zo_floor
 
 -- -----------------------------------------------------------------------------
 -- LFG Role --
@@ -190,6 +195,8 @@ do
     local numAddOns = addonManager:GetNumAddOns()
     -- Load state cannot change until ReloadUI. Store false so a missing or disabled addon is not scanned again.
     local enabledByAddOnName = {}
+    --- Manifest name -> AddOnManager index (built once; avoids O(n) GetAddOnInfo scans per unique name).
+    local addOnIndexByName = nil
 
     -- Addon manifest name to the global that holds its table, when those names differ.
     local ADDON_TABLE_GLOBAL_NAME =
@@ -199,6 +206,21 @@ do
         ["DolgubonsLazyWritCreator"] = "WritCreater",
         ["LibMapPins-1.0"] = "LibMapPins",
     }
+
+    local function GetAddOnIndexByNameMap()
+        if addOnIndexByName then
+            return addOnIndexByName
+        end
+        local indexByName = {}
+        for addOnIndex = 1, numAddOns do
+            local name = addonManager:GetAddOnInfo(addOnIndex)
+            if name then
+                indexByName[name] = addOnIndex
+            end
+        end
+        addOnIndexByName = indexByName
+        return indexByName
+    end
 
     --- Enabled state from AddOnManager, plus the addon table when istable confirms the global.
     --- The table is resolved on every call. A nil table is not cached: an addon that is not an
@@ -211,12 +233,10 @@ do
         if cachedEnabled == nil then
             local enabled = false
             if addonManager:WasAddOnDetected(addOnName) then
-                for addOnIndex = 1, numAddOns do
-                    local name, _, _, _, _, state = addonManager:GetAddOnInfo(addOnIndex)
-                    if name == addOnName and state == ADDON_STATE_ENABLED then
-                        enabled = true
-                        break
-                    end
+                local addOnIndex = GetAddOnIndexByNameMap()[addOnName]
+                if addOnIndex then
+                    local _, _, _, _, _, state = addonManager:GetAddOnInfo(addOnIndex)
+                    enabled = state == ADDON_STATE_ENABLED
                 end
             end
             enabledByAddOnName[addOnName] = enabled
@@ -339,9 +359,7 @@ function LUIE.SetupAlertFrameVisibility()
     if ZO_AlertTextNotification then
         ZO_AlertTextNotification:SetHidden(LUIE.SV.HideAlertFrame)
     end
-    if ZO_AlertTextNotificationGamepad then
-        ZO_AlertTextNotificationGamepad:SetHidden(LUIE.SV.HideAlertFrame)
-    end
+    ZO_AlertTextNotificationGamepad:SetHidden(LUIE.SV.HideAlertFrame)
     if not LUIE.SV.HideAlertFrame then
         LUIE.ApplyAlertFrameAlignment()
     end
@@ -412,8 +430,7 @@ end
 --- @param callback function: The callback function to be executed when the button is clicked.
 --- @return table identifier: The created dialogue button table.
 function LUIE.RegisterDialogueButton(identifier, title, text, callback)
-    -- Require GAMEPAD_DIALOGS (global ESO constant)
-    local dialogType = GAMEPAD_DIALOGS and GAMEPAD_DIALOGS.BASIC or 1
+    local dialogType = GAMEPAD_DIALOGS.BASIC
 
     ESO_Dialogs[identifier] =
     {
@@ -741,10 +758,10 @@ do
         local mode
         if IsInGamepadPreferredMode() == true then
             -- In Gamepad UI, use SMITHING_GAMEPAD.mode
-            mode = SMITHING_GAMEPAD and SMITHING_GAMEPAD.mode
+            mode = SMITHING_GAMEPAD.mode
         else
             -- For Keyboard UI, use SMITHING.mode
-            mode = SMITHING and SMITHING.mode
+            mode = SMITHING.mode
         end
         --- @cast mode SmithingMode
         -- At this point, mode should already be one of:
@@ -834,7 +851,7 @@ do
             return true
         end
 
-        if ZO_Smithing_IsUniversalDeconstructionCraftingMode and ZO_Smithing_IsUniversalDeconstructionCraftingMode() then
+        if ZO_Smithing_IsUniversalDeconstructionCraftingMode() then
             return true
         end
 
@@ -850,9 +867,9 @@ do
 
         local mode
         if IsInGamepadPreferredMode() == true then
-            mode = SMITHING_GAMEPAD and SMITHING_GAMEPAD.mode
+            mode = SMITHING_GAMEPAD.mode
         else
-            mode = SMITHING and SMITHING.mode
+            mode = SMITHING.mode
         end
 
         return mode == SMITHING_MODE_DECONSTRUCTION

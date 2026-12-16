@@ -1,0 +1,7 @@
+<GuiXml>
+    <Controls>
+        <!-- The lists screen: the stock gamepad list screen (header + parametric lists in quadrant 1).
+             Wired up in ShoppingListScreen.lua the first time it opens. -->
+        <TopLevelControl name="ShoppingList_GamepadTopLevel" inherits="ZO_Gamepad_ParametricList_Screen" />
+    </Controls>
+</GuiXml>

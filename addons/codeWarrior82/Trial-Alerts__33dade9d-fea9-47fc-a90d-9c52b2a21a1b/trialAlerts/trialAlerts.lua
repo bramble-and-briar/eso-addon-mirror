@@ -1,25 +1,32 @@
-local appVersion = 0 -- bump this on each update
+local appVersion = 0 -- bump this on each update TODO: change this at release to give hints and tips
 local nameOfAddon = "Trial Alerts"
 local info = "What's New:\nAdded some feature."
 local isLoaded = false
-local isMenuOpen = false
 local colourStartup
 local colourSet
 local notifyingNorm = false
 local notifyingLoud = false
 local isBoxActive = false
-
-
+local flagForMenu = false
+local activeNotifyToken = nil
+local notifyBoxTokens = {}
 
 --to use
 --trialAlerts.savedVariables.notificationType
 --trialAlerts.savedVariables.RoleType
 
-trialAlerts = {}
+trialAlerts = trialAlerts or {}
 
 trialAlerts.appName = "trialAlerts"
 
-trialAlerts.boxNotifySlotsInUse = 0--how many box slots will be used for constant messages, leave 1 line free and then the rest can be used for temporary messages
+lucentCitadel = lucentCitadel or {}
+kynesAegis = kynesAegis or {}
+
+trialAlerts.zoneDifficulty = "Unknown"
+
+trialAlerts.activeZoneId = nil --current active zone id
+trialAlerts.isTrackingZone = false --is zone being tracked
+
 
 trialAlerts.defaults = {
     xAxisTextNorm = 0,
@@ -56,15 +63,41 @@ trialAlerts.roleType = {
     "tank"
 }
 
+--TODO: add trials here
+trialAlerts.zones = {
+    [1478] = {
+        enabled = true,
+        name = lucentCitadel,
+    },
+    [1196] = {
+        enabled = true,
+        name = kynesAegis,
+    },
+}
+
 --print message to games chat box
 function trialAlerts.printMessage(msg)
     local chat = LibChatMessage(trialAlerts.appName, "MA")
     chat:Print(msg)
 end
 
---clean names, remove last 3 characters, ^Nx ^Mx ^Fx
-function trialAlerts.cleanName(str)
-    return str:sub(1, -4)
+--compiles and sorts boss health thresholds highest to lowest once at load time
+function trialAlerts.buildAllHealthNotifications(rawTable)
+    local compiled = {}
+    for bossName, modes in pairs(rawTable) do
+        compiled[bossName] = {}
+        for mode, thresholdMap in pairs(modes) do
+            local sorted = {}
+            for hp, fn in pairs(thresholdMap) do
+                table.insert(sorted, { hp = hp, fn = fn })
+            end
+            table.sort(sorted, function(a, b)
+                return a.hp > b.hp
+            end)
+            compiled[bossName][mode] = sorted
+        end
+    end
+    return compiled
 end
 
 --check if LibNotify is available
@@ -83,7 +116,8 @@ end
 
 --post to normal notification
 function trialAlerts.notifyNorm(text, time)
-
+    local myToken = {}
+    activeNotifyToken = myToken
     notifyingNorm = true
 
     if trialAlerts.savedVariables.shouldPlaySound then
@@ -93,16 +127,19 @@ function trialAlerts.notifyNorm(text, time)
     trialTrackNormNotify:SetHidden(false)
     trialTrackNormNotify:SetText(text)
 
-    zo_callLater(function ()
-        trialTrackNormNotify:SetHidden(true)
-        trialTrackNormNotify:SetText("")
-        notifyingNorm = false
+    zo_callLater(function()
+        if activeNotifyToken == myToken then
+            trialTrackNormNotify:SetHidden(true)
+            trialTrackNormNotify:SetText("")
+            notifyingNorm = false
+        end
     end, time)
 end
 
 --post to obnoxious notification
 function trialAlerts.notifyLoud(text, time)
-
+    local myToken = {}
+    activeNotifyToken = myToken
     notifyingLoud = true
 
     if trialAlerts.savedVariables.shouldPlaySound then
@@ -112,17 +149,50 @@ function trialAlerts.notifyLoud(text, time)
     trialTrackLoudNotify:SetHidden(false)
     trialTrackLoudNotify:SetText(text)
 
-        zo_callLater(function ()
-        trialTrackLoudNotify:SetHidden(true)
-        trialTrackLoudNotify:SetText("")
-        notifyingLoud = false
+    zo_callLater(function()
+        if activeNotifyToken == myToken then
+            trialTrackLoudNotify:SetHidden(true)
+            trialTrackLoudNotify:SetText("")
+            notifyingLoud = false
+        end
     end, time)
 end
 
---post to obnoxious notification
-function trialAlerts.updateBox(todo)
-    --todo: finish
+--post to the box notify lines
+function trialAlerts.updateBox(boxNumber, text, hasTimer, time)
+    isBoxActive = true
+    local box = _G["trialTrackBoxNotify" .. boxNumber]
+
+    if not box then return end
+
+    local token = {}
+    notifyBoxTokens[boxNumber] = token
+
+    box:SetText(text)
     trialTrackBox:SetHidden(false)
+
+    if hasTimer then
+        zo_callLater(function()
+            if notifyBoxTokens[boxNumber] == token then
+                box:SetText("")
+                notifyBoxTokens[boxNumber] = nil
+            end
+        end, time)
+    end
+end
+
+--delete a box notify line
+function trialAlerts.clearBoxEntry(boxNumber)
+    local box = _G["trialTrackBoxNotify" .. boxNumber]
+    if not box then return end
+
+    notifyBoxTokens[boxNumber] = nil
+    box:SetText("")
+
+    for i = 1, 10 do
+        if _G["trialTrackBoxNotify" .. i]:GetText() ~= "" then return end
+    end
+    trialAlerts.clearAllBox()
 end
 
 --gamepad positioning mode for the normal notification.
@@ -210,13 +280,16 @@ local function toggleBoxNotifyMover()
 end
 
 --helper function to clear all text fields in box
-local function clearAllBox()
+function trialAlerts.clearAllBox()
     for i = 1, 10 do
         local label = _G["trialTrackBoxNotify" .. i]
         if label then
             label:SetText("")
         end
+        notifyBoxTokens[i] = nil
     end
+    isBoxActive = false
+    trialTrackBox:SetHidden(true)
 end
 
 --helper function to populate the box with example text
@@ -242,7 +315,6 @@ end
 
 --when UI opens
 local function onMenuOpened()
-    isMenuOpen = true
     trialTrackLoudNotify:SetHidden(true)
     trialTrackNormNotify:SetHidden(true)
     trialTrackBox:SetHidden(true)
@@ -250,19 +322,17 @@ end
 
 --when UI closes
 local function onMenuClosed()
-    isMenuOpen = false
     --enable text field that is being used or clear text of any not in use
     if notifyingNorm then trialTrackNormNotify:SetHidden(false) else trialTrackNormNotify:SetText("") end
     if notifyingLoud then trialTrackLoudNotify:SetHidden(false) else trialTrackLoudNotify:SetText("") end
-    if isBoxActive then trialTrackBox:SetHidden(false) else clearAllBox() end
+    if isBoxActive then trialTrackBox:SetHidden(false) else trialAlerts.clearAllBox() end
 end
-
-local flagForMenu = false
 
 --scene state change, handle UI opening and closing
 local function onSceneStateChange(scene, oldState, newState)
     if isLoaded then
-        local sceneName = SCENE_MANAGER:GetCurrentScene():GetName()
+        local sceneName = scene:GetName()
+        --local sceneName = SCENE_MANAGER:GetCurrentScene():GetName()
 
         if sceneName == "hud" then
             if  newState == SCENE_HIDING then onMenuOpened()
@@ -270,8 +340,7 @@ local function onSceneStateChange(scene, oldState, newState)
             end
         elseif sceneName == "playerSubmenu" and newState == SCENE_SHOWN then
             if flagForMenu then
-                trialAlerts.notifyLoud("working", 1000)
-                --here is where player closes an addons options menu and returns to the main addon screen
+                --here is where this addons options menu is closed and returns to the main addon screen
                 --deactivate the right stick movement from normal adjustment
                 if normalNotifyMover.active then
                     DIRECTIONAL_INPUT:Deactivate(normalNotifyMover)
@@ -456,8 +525,12 @@ local function createOptions()
         {
             type = "button",
             name = "Show Colour",
-            tooltip = "Press X to show a short notification with the new colour you have set.",
+            tooltip = "Press X to show a short example notification with the new colour you have set.\nWill not work while in a trial.",
             func = function()
+
+                --if box if active do not show example box
+                if isBoxActive then return end
+
                 trialTrackNormNotify:SetText("Hello from NORMAL notify")
                 trialTrackNormNotify:SetHidden(false)
                 trialTrackLoudNotify:SetText("Hello from Loud Obnoxious")
@@ -466,11 +539,11 @@ local function createOptions()
                 trialTrackBox:SetHidden(false)
 
                 zo_callLater(function ()
-                    libNotifyNotifyStatic:SetText("")
+                    trialTrackNormNotify:SetText("")
                     trialTrackNormNotify:SetHidden(true)
                     trialTrackLoudNotify:SetText("")
                     trialTrackLoudNotify:SetHidden(true)
-                    clearAllBox()
+                    trialAlerts.clearAllBox()
                     trialTrackBox:SetHidden(true)
                 end, 2000)
              end,
@@ -490,7 +563,7 @@ local function createOptions()
         {
             type = "button",
             name = "Reset Settings",
-            tooltip = "Press X to restore all default settings, delete the addons saved variables for this character and Reload the UI.\n\n|cFF0000Use with Caution|r",
+            tooltip = "|cFF0000Use with Caution.\nAll your options will return to default.|r\n\nPress X to restore all default settings, delete the addons saved variables for this character and Reload the UI.",
             func = function()
                 trialAlerts.savedVariables:ResetToDefaults()
                 ReloadUI("ingame")
@@ -506,6 +579,59 @@ local function createOptions()
     LAM:RegisterOptionControls("Trial Alerts", optionsData)
 end
 
+--start tracking a trial
+local function startZoneTracking(zoneId)
+
+    local difficulty = GetCurrentZoneDungeonDifficulty()
+    if difficulty == DUNGEON_DIFFICULTY_VETERAN then
+        trialAlerts.zoneDifficulty = "Veteran"
+    elseif difficulty == DUNGEON_DIFFICULTY_NORMAL then
+        trialAlerts.zoneDifficulty = "Normal"
+    else trialAlerts.zoneDifficulty = "Unknown"
+    end
+
+    local zone = trialAlerts.zones[zoneId]
+    if not zone then return end
+    trialAlerts.isTrackingZone = true
+    zone.name.startTracking()
+end
+
+--stop tracking a trial
+local function stopZoneTracking(zoneId)
+
+    if not trialAlerts.isTrackingZone then return end
+    local zone = trialAlerts.zones[zoneId]
+    trialAlerts.isTrackingZone = false
+    if zone and zone.name and zone.name.stopTracking then
+        zone.name.stopTracking()
+    end
+end
+
+--check current zone, start or stop zone tracking based on zone id
+local function checkCurrentZone()
+    local zoneIndex = GetUnitZoneIndex("player")
+    local zoneId = GetZoneId(zoneIndex)
+
+    local zone = trialAlerts.zones[zoneId]
+
+    --already tracking this zone
+    if trialAlerts.activeZoneId == zoneId then
+        return
+    end
+
+    --stop tracking the previous zone
+    if trialAlerts.isTrackingZone then
+        stopZoneTracking(trialAlerts.activeZoneId)
+    end
+
+    trialAlerts.activeZoneId = zoneId
+
+    --only start tracking if this zone is enabled
+    if zone and zone.enabled then
+        startZoneTracking(zoneId)
+    end
+end
+
 --notify about update when player activates
 local function activated()
     --notify that there has been an update the first time addon is loaded and there is a mismatch in versions
@@ -514,7 +640,8 @@ local function activated()
         trialAlerts.savedVariables.lastSeenVersion = appVersion
     end
 
-    --todo: register and unregister notifications based on which trial player is in, if any
+    --run zone check function
+    checkCurrentZone()
 end
 
 --an addon has loaded
@@ -562,7 +689,7 @@ local function onAddOnLoaded(event, name)
     --setup box panel notification area
     trialTrackBox:SetMovable(true)
     setFontSizeBox(trialAlerts.savedVariables.uiSizeBox)
-    clearAllBox()
+    trialAlerts.clearAllBox()
     setBoxColour(colourStartup)
     trialTrackBox:SetHidden(true)
 

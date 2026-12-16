@@ -23,6 +23,7 @@ SlashCommandRegistry.RegistrationNamespace =
 local ipairs = ipairs
 local pairs = pairs
 local type = type
+local SLASH_COMMANDS = SLASH_COMMANDS
 
 --- @type table<string, { libSlashCommanderCommandObjects: table, registeredSlashCommandAliases: string[] }>
 local registeredSlashCommandsByNamespace = {}
@@ -78,10 +79,17 @@ local function RegisterSubCommandsOnLibSlashCommanderCommand(parentCommand, subC
     end
 end
 
+-- Addon enablement cannot change without ReloadUI.
+local libSlashCommanderAvailable = nil
+
 function SlashCommandRegistry.IsAvailable()
-    return IsKeyboardUISupported()
-        and LUIE.IsItEnabled("LibSlashCommander")
+    if libSlashCommanderAvailable ~= nil then
+        return libSlashCommanderAvailable
+    end
+    libSlashCommanderAvailable = IsKeyboardUISupported()
+        and LUIE.IsItEnabled("LibSlashCommander") == true
         and LibSlashCommander ~= nil
+    return libSlashCommanderAvailable
 end
 
 function SlashCommandRegistry.UnregisterAll(namespace)
@@ -89,7 +97,7 @@ function SlashCommandRegistry.UnregisterAll(namespace)
     if not registrationRecord then
         return
     end
-    if LUIE.IsItEnabled("LibSlashCommander") and LibSlashCommander then
+    if SlashCommandRegistry.IsAvailable() then
         for commandIndex = 1, #registrationRecord.libSlashCommanderCommandObjects do
             LibSlashCommander:Unregister(registrationRecord.libSlashCommanderCommandObjects[commandIndex])
         end

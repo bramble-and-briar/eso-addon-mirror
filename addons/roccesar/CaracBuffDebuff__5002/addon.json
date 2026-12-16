@@ -18,13 +18,14 @@
     "CaracBuffDebuff"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5002/",
-  "fingerprint": "8c8211427ea5bc5a21fdf7875a58ca88019834bf1e0bdb0d29501d85819638b6",
+  "fingerprint": "ec9de6703403106c85f12af5916a358c085d5d30803bf6fe5c8304b2d76307c9",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18313.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw18312.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw18311.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19337.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw18310.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw18314.jpg"
+    "https://cdn-eso.mmoui.com/preview/pvw18311.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw18312.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw18314.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw18313.jpg"
   ],
   "platform": "pc",
   "published": true,
@@ -32,11 +33,11 @@
   "source_id": "5002",
   "source_url": "https://www.esoui.com/downloads/info5002-CaracBuffDebuff.html",
   "stats": {
-    "downloads": 151,
+    "downloads": 242,
     "favorites": 3,
-    "monthly_downloads": 133
+    "monthly_downloads": 130
   },
   "title": "CaracBuffDebuff",
-  "updated_at": 1795942602000,
-  "version": "1.9.6"
+  "updated_at": 1797157024000,
+  "version": "1.9.7"
 }

@@ -1,0 +1,46 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/giga-chad/Ardy-s-Tether__5210",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "giga'chad",
+  "canonical_id": "esoui:5210",
+  "category_id": "25",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5210",
+  "deleted": false,
+  "directories": [
+    "ArdysTether"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5210/",
+  "fingerprint": "2dfb0eeb691c1b294663d005e53b2c3ab66efa615a9448624b2c509444f6ea32",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19279.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19280.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19281.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19282.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19283.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5210",
+  "source_url": "https://www.esoui.com/downloads/info5210-ArdysTether.html",
+  "stats": {
+    "downloads": 48,
+    "favorites": 1,
+    "monthly_downloads": 43
+  },
+  "title": "Ardy's Tether",
+  "updated_at": 1797118850000,
+  "version": "1.1.0"
+}

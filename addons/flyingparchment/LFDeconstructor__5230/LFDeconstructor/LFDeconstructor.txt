@@ -1,0 +1,14 @@
+## License: BSD Zero Clause License
+## Copyright: 2026 flyingparchment
+## Title: LFDeconstructor
+## Description: Filter and deconstruct equipment and glyphs at a deconstruction assistant.
+## Author: @flyingparchment
+## Version: 0.1.0
+## AddOnVersion: 1
+## APIVersion: 101051 101052
+## SavedVariables: LFDeconstructorSavedVariables
+## OptionalDependsOn: FCOItemSaver
+
+Catalogue.lua
+LFDeconstructor.xml
+LFDeconstructor.lua

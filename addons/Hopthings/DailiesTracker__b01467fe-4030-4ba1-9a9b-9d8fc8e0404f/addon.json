@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Hopthings/DailiesTracker__b01467fe-4030-4ba1-9a9b-9d8fc8e0404f",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Hopthings",
+  "canonical_id": "bethesda:b01467fe-4030-4ba1-9a9b-9d8fc8e0404f",
+  "content_id": "b01467fe-4030-4ba1-9a9b-9d8fc8e0404f",
+  "deleted": false,
+  "fingerprint": "1dc2ef980849f51d2bb0935883a5ff53873ba31e70c75ab4df41e2f4e6409bec",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "b01467fe-4030-4ba1-9a9b-9d8fc8e0404f",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/b01467fe-4030-4ba1-9a9b-9d8fc8e0404f",
+  "title": "DailiesTracker"
+}

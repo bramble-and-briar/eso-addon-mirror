@@ -126,7 +126,7 @@ handlers.buy = function()
     end)
 end
 
--- Leaving the station stops it (and the keybind toggles it).
+-- Leaving the station stops it (and the station's Stop levelling button).
 handlers.start = function() NS.Runner.Start() end
 
 -- Bonuses and XP per craft, what the game reports, and (alchemy) the trait discovery reasoning: in
@@ -156,6 +156,7 @@ local function setTarget(text)
     end
     NS.targetRank = (rank < 50) and rank or nil
     Core.Print("Target: rank %d (until you set another or reload the UI).", rank)
+    if NS.Runner.RefreshButton then NS.Runner.RefreshButton() end
     return true
 end
 
@@ -206,7 +207,7 @@ end
 local HELP = {
     { "plan [rank]", "the plan, its cost and what to check before starting (any time); a rank sets where it stops" },
     { "buy [rank]", "shopping list" },
-    { "start [rank]", "level up at the station, up to the rank if given (also a keybind); leaving the station stops it" },
+    { "start [rank]", "level up at the station, up to the rank if given (also the station's Start levelling button); leaving the station stops it" },
     { "info", "your inspiration bonus, XP per craft, and what the game reports" },
     { "price", "list overrides; price <item> <gold|clear> sets or removes one; price clear removes all" },
     { "set", "<name> <value>: settings (no value lists them)" },

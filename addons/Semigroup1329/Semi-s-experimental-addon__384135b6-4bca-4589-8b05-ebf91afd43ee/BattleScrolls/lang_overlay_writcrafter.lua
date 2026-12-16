@@ -1,4 +1,4 @@
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 -- Dolgubon's Lazy Writ Crafter recognises hireling mail by its subject and a
 -- crafting station by the name under the reticle, comparing both with text it

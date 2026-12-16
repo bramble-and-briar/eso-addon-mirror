@@ -22,8 +22,6 @@ function State.CreateSavedVarsDefaults()
             needReport = true,
             dotSizeCm = 55,
             outline = true,
-            log = true,
-            debug = false,
         },
     }
 end

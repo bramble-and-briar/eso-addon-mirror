@@ -1,0 +1,15 @@
+## License: BSD Zero Clause License
+## Copyright: 2026 flyingparchment
+## Title: LFProvisioner
+## Description: Find food and drinks by effect and craft recipes at a cooking fire.
+## Author: @flyingparchment
+## Version: 0.1.1
+## AddOnVersion: 2
+## APIVersion: 101051 101052
+## SavedVariables: LFProvisionerSavedVariables
+## DependsOn: LibFoodDrinkBuff>=19
+## OptionalDependsOn: CraftStoreFixedAndImproved
+
+Catalogue.lua
+LFProvisioner.xml
+LFProvisioner.lua

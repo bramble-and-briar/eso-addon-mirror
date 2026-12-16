@@ -18,7 +18,7 @@ local CT = FurysCharacterTracker
 
 CT.name = "FurysCharacterTracker"
 CT.displayName = "Fury's Character Tracker"
-CT.version = "2026.12.08.03"
+CT.version = "2026.12.15.01"
 -- The Windows tools (offline viewer, Excel export) can't ship in the ESOUI zip; this page has the download.
 CT.toolsUrl = "https://github.com/AlbertHoffpauir/FurysCharacterTracker#downloads"
 
@@ -93,6 +93,7 @@ local function Profile(entry)
     local world = FuryCT_SV and FuryCT_SV[entry.world]
     return world and world[entry.account] and world[entry.account]["$AccountWide"]
 end
+CT.Profile = Profile
 
 -- The saved data of the account being viewed (yours, unless you picked another one).
 function CT.Data()

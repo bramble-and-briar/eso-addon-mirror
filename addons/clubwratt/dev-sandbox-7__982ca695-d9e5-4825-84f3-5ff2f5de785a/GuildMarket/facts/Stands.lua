@@ -14,10 +14,20 @@
 --                        the newest week, or `now` is at or past that week's end
 --   Stands.Past(guildId, k) -> text, district   its place k weeks before the newest week kept (1 to 8); nothing
 --                        where none
+--   Stands.Weeks(now, out, each) -> n   for each guild with a stand kept, in the order kept: fills out[1] with its
+--                        place this week (the week `now` falls in) and out[k + 1] with its place k weeks before (to
+--                        8), each as its words (Place's first answer), false where none was noted for that week,
+--                        and calls each(guildId). Counted from `now`'s week, where Past counts from the newest week
+--                        kept. One walk of the stands kept; n the guilds walked
 --   Stands.Began(now) -> seconds         when the trader week `now` falls in began: the last weekly change at or
 --                        before `now` (the newest week's end less a week, or, past that end, a whole number of
 --                        weeks after it). Nothing where no week was ever noted: the add-on then knows of no change.
 --                        A reading taken before it is of another week, when a guild may have stood elsewhere
+--   Stands.Where(now, fit) -> guildId, words   of the guilds with a stand this week (as Place says) whose words
+--                        name his district, one standing at the place to which fit(words) gives the largest number
+--                        (nil or false: not that place), the first kept among equals; nothing where none. One look
+--                        at each place kept, then one walk of the stands: no text made beyond a place's words, made
+--                        once (Place's)
 --   Stands.Unread(now, out) -> n   fills `out` with the guilds that have a stand this week (as Place says) and
 --                        whose trader was never read, whole or in part (no trader number, or none read): the
 --                        traders on record this week that the Scans list as never scanned, in the order kept
@@ -71,7 +81,7 @@ Saved.Part("stands", function()
   return true
 end, function(w)
   if w.stands ~= nil and not Sound(w.stands) then
-    Log.Add("saved", "the traders' stands had another shape and are let go")
+    Log.Add("saved D01", "the traders' stands had another shape and are let go")
     w.stands = nil
   end
   w.stands = w.stands or { untilHours = 0, places = {}, rows = {} }
@@ -135,7 +145,7 @@ end
 
 function Stands.Note(guildId, place, untilTime, district)
   if not Digits.Fits(guildId, ID) then
-    Log.Once("stand guild id", "facts", "a stand was refused: its guild id %s has no place in the record", tostring(guildId))
+    Log.Once("stand guild id", "facts A01", "a stand was refused: its guild id %s has no place in the record", tostring(guildId))
     return false
   end
   local hours = Saved.Hours(untilTime)
@@ -204,6 +214,28 @@ function Stands.Past(guildId, k)
   return At(guildId, k + 1)
 end
 
+function Stands.Weeks(now, out, each)
+  if store.untilHours == 0 then
+    return 0
+  end
+  local ends = Saved.OfHours(store.untilHours)
+  local shift = now >= ends and floor((now - ends) / (WEEK_HOURS * 3600)) + 1 or 0
+  local n, rows = 0, store.rows
+  for k = 1, #rows do
+    local text = rows[k]
+    for at = 1, #text, SIZE do
+      for week = 1, WEEKS do
+        local kept = week - shift
+        local number = kept >= 1 and Get2(text, at + ID + (kept - 1) * 2) or 0
+        out[week] = number > 0 and (Words(store.places[number])) or false
+      end
+      n = n + 1
+      each(Get5(text, at))
+    end
+  end
+  return n
+end
+
 function Stands.Began(now)
   if store.untilHours == 0 then
     return nil
@@ -213,6 +245,37 @@ function Stands.Began(now)
     return ends - week
   end
   return ends + floor((now - ends) / week) * week
+end
+
+local fits = {}         -- by place number, fit's answer for the place during one Where (false: none), then emptied
+
+function Stands.Where(now, fit)
+  if store.untilHours == 0 or now >= Saved.OfHours(store.untilHours) then
+    return nil
+  end
+  local places, rows = store.places, store.rows
+  for n = 1, #places do
+    local words, district = Words(places[n])
+    fits[n] = district and fit(words) or false
+  end
+  local best, guildId, most = 0, nil, 0
+  for k = 1, #rows do
+    local text = rows[k]
+    for at = 1, #text, SIZE do
+      local number = Get2(text, at + ID)
+      local size = number > 0 and fits[number]
+      if size and size > most then
+        best, guildId, most = number, Get5(text, at), size
+      end
+    end
+  end
+  for n = 1, #fits do
+    fits[n] = nil
+  end
+  if not guildId then
+    return nil
+  end
+  return guildId, (Words(places[best]))
 end
 
 function Stands.Unread(now, out)

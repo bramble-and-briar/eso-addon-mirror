@@ -83,10 +83,11 @@ local function OnCombatState(_, inCombat)
     if inCombat then Reset() end
 end
 
--- True while the meter or the Battle Box shows the line, or fights are tracked for the tank page.
+-- True while the Battle Box shows the line, or fights are tracked for the tank page.
+-- 2026.12.10.07 (Albert): not on the Tank meter any more; the meter shows only your own stats.
 function TT.MissedTracking()
     local sv = TT.SV()
-    return (sv.meterOn and sv.meterMissed) or (sv.miniOn and sv.miniMissed) or sv.fightOn
+    return (sv.miniOn and sv.miniMissed) or sv.fightOn
 end
 
 -- Starts or stops listening to hits. Out of combat a changed setting applies at once; in a

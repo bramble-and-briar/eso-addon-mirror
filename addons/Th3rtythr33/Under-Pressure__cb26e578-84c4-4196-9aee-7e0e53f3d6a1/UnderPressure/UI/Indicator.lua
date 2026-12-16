@@ -281,7 +281,7 @@ local function refreshHudShown()
     end
     lastHudShown = shown
     UP.UI.UpdateVisibility()
-    -- One subscription, four consumers.
+    -- One subscription, five consumers.
     if UP.SilenceRing and UP.SilenceRing.UpdateVisibility then
         UP.SilenceRing.UpdateVisibility()
     end
@@ -290,6 +290,10 @@ local function refreshHudShown()
     end
     if UP.PlagueIcon and UP.PlagueIcon.UpdateVisibility then
         UP.PlagueIcon.UpdateVisibility()
+    end
+    -- The Threat Meter guide (0.6.0) closes when the HUD comes back.
+    if UP.ThreatGuide and UP.ThreatGuide.OnHudChanged then
+        UP.ThreatGuide.OnHudChanged(shown)
     end
 end
 

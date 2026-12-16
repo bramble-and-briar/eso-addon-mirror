@@ -1,6 +1,7 @@
 local ME = AllinOne
 local VerticalBuffsDebuffs = {}
 ME.BuffsDebuffs = VerticalBuffsDebuffs
+VerticalBuffsDebuffs.featureName = "Buffs & Debuffs"
 VerticalBuffsDebuffs.share = {}
 local Shared = VerticalBuffsDebuffs.share
 VerticalBuffsDebuffs.name = ME.name .. "_BuffsDebuffs"
@@ -43,7 +44,6 @@ Shared.boxCounter = 0
 
 Shared.fontCache   = {}
 Shared.numberFonts = {}
-Shared.timerTexts  = {}
 Shared.entryPool   = {}
 Shared.buffList    = {}
 Shared.debuffList  = {}
@@ -105,13 +105,12 @@ function VerticalBuffsDebuffs:OnEffectChanged(eventCode, changeType, effectSlot,
     local totalDuration = endTime - beginTime
 
     if changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED then
-        local entry = {
-            name          = effectName,
-            icon          = iconName,
-            endTime       = endTime,
-            isPermanent   = isPermanent,
-            totalDuration = totalDuration,
-        }
+        local entry = Shared.activeBuffs[effectSlot] or Shared.activeDebuffs[effectSlot] or {}
+        entry.name          = effectName
+        entry.icon          = iconName
+        entry.endTime       = endTime
+        entry.isPermanent   = isPermanent
+        entry.totalDuration = totalDuration
         if effectType == BUFF_EFFECT_TYPE_DEBUFF then
             Shared.activeDebuffs[effectSlot] = entry
             Shared.activeBuffs[effectSlot]   = nil
@@ -419,33 +418,45 @@ function VerticalBuffsDebuffs:Init()
     VerticalBuffsDebuffs:LoadProfile()
 
     VerticalBuffsDebuffs:CreatePanels()
-    VerticalBuffsDebuffs:BuildBoxPools()
 
     VerticalBuffsDebuffs:InitializeSceneHiding()
 
-    EVENT_MANAGER:RegisterForEvent(
-        VerticalBuffsDebuffs.name,
-        EVENT_EFFECT_CHANGED,
-        function(...) VerticalBuffsDebuffs:OnEffectChanged(...) end
-    )
+    VerticalBuffsDebuffs:RefreshDisplay()
+end
 
-    EVENT_MANAGER:AddFilterForEvent(
-        VerticalBuffsDebuffs.name,
-        EVENT_EFFECT_CHANGED,
-        REGISTER_FILTER_UNIT_TAG, "player"
-    )
+--------------------------------------------------
+-- Active
+--------------------------------------------------
+function VerticalBuffsDebuffs:IsWanted()
+    local sv = self.savedVariables
+    if not sv then return false end
+    return sv.showBuffs == true or sv.showDebuffs == true or self.previewBuffs == true or self.previewDebuffs == true
+end
 
-    EVENT_MANAGER:RegisterForUpdate(
-        VerticalBuffsDebuffs.name,
-        100,
-        function() VerticalBuffsDebuffs:RefreshDisplay() end
-    )
-
-    EVENT_MANAGER:RegisterForEvent(
-        VerticalBuffsDebuffs.name,
-        EVENT_PLAYER_ACTIVATED,
-        function() VerticalBuffsDebuffs:ScanExistingEffects() end
-    )
+function VerticalBuffsDebuffs:SetActive(on)
+    on = on == true
+    if on == (self.active == true) then return end
+    self.active = on
+    local name = VerticalBuffsDebuffs.name
+    if on then
+        if #Shared.buffBoxes == 0 then self:BuildBoxPools() end
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_EFFECT_CHANGED,
+            function(...) VerticalBuffsDebuffs:OnEffectChanged(...) end)
+        EVENT_MANAGER:AddFilterForEvent(name, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+        EVENT_MANAGER:RegisterForUpdate(name, 100, function() VerticalBuffsDebuffs:RefreshDisplay() end)
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_ACTIVATED, function() VerticalBuffsDebuffs:ScanExistingEffects() end)
+        self:ScanExistingEffects()
+    else
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_EFFECT_CHANGED)
+        EVENT_MANAGER:UnregisterForUpdate(name)
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_PLAYER_ACTIVATED)
+        Shared.activeBuffs   = {}
+        Shared.activeDebuffs = {}
+        for _, box in ipairs(Shared.buffBoxes) do box:SetHidden(true) end
+        for _, box in ipairs(Shared.debuffBoxes) do box:SetHidden(true) end
+        if self.buffPanel then self.buffPanel:SetHidden(true) end
+        if self.debuffPanel then self.debuffPanel:SetHidden(true) end
+    end
 end
 
 function VerticalBuffsDebuffs:OnSettingsState(newState)

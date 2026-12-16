@@ -14,6 +14,8 @@ X.LEGEND = "|cA08CFFViolet|r maxed  ·  bar = how far along  ·  |c8A86B0-|r non
 X.UNREAD = "Not read yet. Log in on this character once and its row fills in."
 X.UNREAD_TIP = "Not read yet. Log in on this character once, a few seconds is enough, and the addon reads everything about it.\nRight-click to take it off the board."
 X.SORT_TIP = "Click to sort by this column. Click again to reverse, a third time for your own order."
+X.SEARCH_HINT = "Search"
+X.SEARCH_TIP = "Type part of a name, or anything a column on this tab says, to show only those characters."
 X.ACCOUNT_TIP = "The account and megaserver on the board. Every account that plays on this PC shows up here after it logs in once with the addon on.\nOther accounts show what they saved at their last logout."
 X.SETTINGS_TIP = "Settings\n(also Settings > Addons > Fury's Character Tracker, or /fct settings)"
 X.START_TIP = "New here? A short guide through the first setup: getting your characters on the board, the alerts and what happens at login.\n(also /fct start)"
@@ -30,8 +32,6 @@ X.FOOTER = {
       tip = "Saves the board for the free Windows tools, which write the Excel file. It reloads the UI, and asks you first.\nNo reload needed: the offline viewer in the Windows tools has its own Save for Excel button." },
     { id = "scan", label = "Read this character",
       tip = "Reads the character you are on right now. It also happens by itself at login and after progress." },
-    { id = "removed", label = "Show removed",
-      tip = "Puts back every character you took off the board with right-click > Remove." },
 }
 
 X.EXPORT_TITLE = "Export to Excel"

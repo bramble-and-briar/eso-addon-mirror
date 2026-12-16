@@ -1,0 +1,6 @@
+## Title: Hide Default Attribute Bars
+## Description: Hides vanilla Health, Magicka and Stamina bars
+## Author: YourNameHere
+## Version: 1.0
+## APIVersion: 101048 101049
+HideDefaultAttributeBars.lua

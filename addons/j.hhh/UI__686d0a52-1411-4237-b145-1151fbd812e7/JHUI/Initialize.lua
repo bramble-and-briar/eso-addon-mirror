@@ -51,6 +51,8 @@ local function safe(fn) if fn then local ok,err=pcall(fn); if not ok and not M.l
 function M.ApplyLayout()
     if not M.Vars or (M.FrameEditor and M.FrameEditor.active) then return end
     safe(function() M.AttributeWidth.Apply() end)
+    safe(M.HideNativeAttributes)
+    if JHUI_JoGroup and JHUI_JoGroup.savedVars then safe(JHUI_JoGroup.ApplyNativeFrames) end
     safe(M.ApplyTargetWidth)
     safe(M.ApplyCompassWidth)
     for _,name in ipairs(trackerNames) do scale(_G[name],0.8) end
@@ -58,7 +60,7 @@ function M.ApplyLayout()
     safe(function() M.NPCInteraction.Apply() end)
     safe(function() M.MyUIChatLayout.Apply() end)
     for name in pairs(M.DefaultFrames) do
-        if name~="ZO_FocusedQuestTrackerPanel" and name~="ZO_BattlegroundHUDFragmentTopLevelBattlegroundScoreHud" and name~="ZO_EndDunHUDTrackerContainer" then safe(function() applyPosition(_G[name],M.Vars[name]) end) end
+        if not (M.Vars.MyUI_AlternativeActive and (name=="ZO_PlayerAttributeHealth" or name=="ZO_PlayerAttributeMagicka" or name=="ZO_PlayerAttributeStamina")) and name~="ZO_FocusedQuestTrackerPanel" and name~="ZO_BattlegroundHUDFragmentTopLevelBattlegroundScoreHud" and name~="ZO_EndDunHUDTrackerContainer" then safe(function() applyPosition(_G[name],M.Vars[name]) end) end
     end
     for _,name in ipairs({"ZO_ActiveCombatTips","ZO_LootHistoryControl_Gamepad"}) do safe(function() applyPosition(_G[name],M.Vars[name]) end) end
     local shared=ZO_HUDTrackers

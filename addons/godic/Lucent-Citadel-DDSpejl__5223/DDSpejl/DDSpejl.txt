@@ -1,0 +1,6 @@
+## Title: DDSpejl
+## Author: Godic
+## Version: 1.2
+## APIVersion: 101050
+
+DDSpejl.lua

@@ -1,5 +1,12 @@
 # LiveBuffUptime2 - Konsolenfassung mit eingebauter LibCombat
 
+2.4.19: Die regelmaessige Uptime-/Gruppen-Auswertung und Buff-Abfrage laeuft
+nur waehrend eines erfassten Kampfes. Im Leerlauf werden lediglich bekannte
+HUD-Timer weiter angezeigt; keine periodischen Buff-Scans, neuen Gruppenlisten
+oder Uptime-Prozentberechnungen. Echte Effekt-Ereignisse und Kampfabschluss
+bleiben aktiv, damit Prebuffs und die abschliessenden Kampfwerte erhalten bleiben.
+LibCombat bleibt als ereignisbasierte Kampf-/Effektquelle registriert.
+
 2.4.18: Zwei globale Einstellungen fuer Skill-Schaden (wirksam ab dem naechsten Kampf):
 - Skill-Schaden berechnen: deaktiviert eigene Skill-Aggregate; Buffs/Debuffs bleiben aktiv.
 - Skill-Schaden nur fuer Bosse: speichert nur Skill-Schaden an von ESO/LibCombat

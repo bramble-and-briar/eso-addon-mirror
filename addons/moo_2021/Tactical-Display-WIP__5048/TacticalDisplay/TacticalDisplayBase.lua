@@ -1,6 +1,7 @@
 TacticalDisplay = TacticalDisplay or {}
 TacticalDisplay.Base = TacticalDisplay.Base or {}
 local _Base = TacticalDisplay.Base
+
 local _ClearTable = TacticalDisplay.Utilities.ClearTable
 local _CopyTable = TacticalDisplay.Utilities.CopyTable
 local _CountTable = TacticalDisplay.Utilities.CountTable
@@ -9,6 +10,23 @@ local _LogError = TacticalDisplay.Utilities.LogError
 local _LogDebug = TacticalDisplay.Utilities.LogDebug
 
 local _debugLog -- boolean
+
+_Base.HIDDEN_TARGET_NAMES = {
+    ["Charged Atronach"] = true,
+    ["Eternal Guardian"] = true,
+    ["Feral Guardian"] = true,
+    ["Greater Storm Atronach"] = true,
+    ["Skeletal Archer"] = true,
+    ["Skeletal Arcanist"] = true,
+    ["Skeletal Mage"] = true,
+    ["Storm Atronach"] = true,
+    ["Twilight Matriarch"] = true,
+    ["Twilight Tormentor"] = true,
+    ["Unstable Clannfear"] = true,
+    ["Unstable Familiar"] = true,
+    ["Volatile Familiar"] = true,
+    ["Wild Guardian"] = true,
+}
 
 -- Hidden from current attack report and "recent" update.
 -- Can still be tracked if they're also signature abilities.
@@ -19,11 +37,13 @@ local HIDDEN_ABILITY_NAMES = {
     ["Atronach Lightning Strike"] = true,
     ["Avid Boneyard"] = true,
     ["Befouled Weapon"] = true,
+    ["Blighted Blastbones"] = true,
     ["Blockade of Frost"] = true,
     ["Blockade of Storms"] = true,
     ["Burning Embers"] = true,
     ["Burning Light"] = true,
     ["Burning"] = true,
+    ["Chaos Ball"] = true,
     ["Charged Weapon"] = true,
     ["Chilled"] = true,
     ["Combustion"] = true,
@@ -57,12 +77,14 @@ local HIDDEN_ABILITY_NAMES = {
     ["Soul Shatter"] = true,
     ["Static Reverberation"] = true,
     ["Summon Twilight Matriarch"] = true,
+    ["Summon Twilight Tormentor"] = true,
     ["Sundered"] = true,
+    ["Tri Focus"] = true,
     ["Unstable Clannfear"] = true,
     ["Unstable Core"] = true,
     ["Volatile Familiar"] = true,
 }
-local _HIDDEN_ABILITIES -- [ability id] = ability name
+local _HIDDEN_ABILITIES = {} -- [ability id] = ability name
 
 -- DoT abilities to register for combat events explicitly
 -- Because there are very few DoTs to track for now.
@@ -73,7 +95,7 @@ local TRACKED_DOT_ABILITY_NAMES = {
     ["Pyrebrand"] = true,
     ["Thrive in Chaos"] = true,
 }
-local _TRACKED_DOT_ABILITIES -- [ability id] = ability name
+local _TRACKED_DOT_ABILITIES = {} -- [ability id] = ability name
 
 -- To identify opponents' builds and track buildup/charges
 local SIGNATURE_ABILITY_NAMES = {
@@ -88,7 +110,7 @@ local SIGNATURE_ABILITY_NAMES = {
     ["Flame Lash"] = true,
     ["Molten Whip"] = true,
     -- Class: Dragonknight: Earthen Heart
-    ["Corrosive Armor"] = { ["duration"] = 10 },
+    ["Corrosive Armor"] = { ["duration"] = 10, ["color"] = { 0.2, 0.8, 0.2, 0.5 } },
     -- Class: Necromancer: Grave Lord
     ["Glacial Colossus"] = true,
     ["Pestilent Colossus"] = true,
@@ -130,7 +152,7 @@ local SIGNATURE_ABILITY_NAMES = {
     ["Power Slam"] = true,
     ["Reverberating Bash"] = true,
     -- Weapon: Two Handed
-    ["Onslaught"] = { ["duration"] = 8 },
+    ["Onslaught"] = { ["duration"] = 8, ["color"] = { 0.8, 0.4, 0.0, 0.5 } },
     ["Dizzying Swing"] = true,
     ["Wrecking Blow"] = true,
     -- World: Vampire
@@ -154,6 +176,7 @@ local SIGNATURE_ABILITY_NAMES = {
     ["Pyrebrand"] = true,
     ["Scavenging Maw"] = { ["procRate"] = 0.1, ["maxProcs"] = 1 },
     ["Sliver Assault"] = { ["procRate"] = 0.2, ["maxProcs"] = 1 },
+    ["Sload's Semblance"] = { ["procRate"] = 1.0 / 6, ["maxProcs"] = 1 },
     ["Tarnished Nightmare"] = { ["procRate"] = 0.125, ["maxProcs"] = 1 },
     ["Vicious Death"] = true,
     -- Proc Sets: Monster sets
@@ -166,13 +189,13 @@ local SIGNATURE_ABILITY_NAMES = {
     -- In Bangkorai: Bandit Leader
     ["Shock Aura"] = { ["procRate"] = 0.1, ["maxProcs"] = 1 },
     -- In Bangkorai: Lurchers
-    ["Choking Pollen"] = { ["duration"] = 4.5 },
+    ["Choking Pollen"] = { ["duration"] = 4.5, ["color"] = { 0.0, 0.8, 0.4, 0.5 } },
     -- In Bangkorai: Werewolf
     ["Crushing Leap"] = { ["procRate"] = 1.0 / 12, ["maxProcs"] = 1 },
 }
-local _SIGNATURE_ABILITIES -- [id] = {main = main ability id, name = ability name}
-local _SIGNATURE_BUFFS     -- [main id] = {name, duration}
-local _SIGNATURE_PROCS     -- [main id] = {name, procRate, maxProcs}
+local _SIGNATURE_ABILITIES = {} -- [id] = {main = main ability id, name = ability name}
+local _SIGNATURE_BUFFS = {}     -- [main id] = {name, duration}
+local _SIGNATURE_PROCS = {}     -- [main id] = {name, procRate, maxProcs}
 
 -- For mitigation measurement, id to player tooltip damage
 local MEASURABLE_PLAYER_ABILITY_NAMES = {
@@ -187,7 +210,7 @@ local MEASURABLE_PLAYER_ABILITY_NAMES = {
     ["Light Attack (Two Handed)"] = true,
     ["Light Attack (Werewolf)"] = true,
 }
-local _MEASURABLE_PLAYER_ABILITIES -- [ability id] = ability name
+local _MEASURABLE_PLAYER_ABILITIES = {} -- [ability id] = ability name
 
 local DEAD_ICON_PATH = "/esoui/art/icons/ability_mage_065.dds"
 
@@ -328,124 +351,40 @@ local function RebuildAbilityMaps()
 end
 
 -------------------------------------------------------------------------------
--- Measure player damage abilities for calculating opponent mitigations
--------------------------------------------------------------------------------
-
--- Ability id to player damage value.
--- Value 0 means it needs updating.
--- Only listed abilities are considered measurable.
-local _measurablePlayerDamageByAbility = {}
-
-local function ExtractDamageFromAbilityDescription(description)
-    if description == nil then
-        return nil
-    end
-
-    local numberText = description:match("%d+")
-    if numberText == nil then
-        return nil
-    end
-
-    return tonumber(numberText)
-end
-
-local function ResetMeasurablePlayerDamage()
-    _ClearTable(_measurablePlayerDamageByAbility)
-    for abilityId in pairs(_MEASURABLE_PLAYER_ABILITIES) do
-        _measurablePlayerDamageByAbility[abilityId] = 0
-    end
-end
-
-local REG_PLAYER_ACTIVATED = "TacticalDisplay_Base_PlayerActivated"
-local REG_BAR_SWAPPED = "TacticalDisplay_Base_BarSwapped"
-
-local function RegisterPlayerUpdate()
-    EVENT_MANAGER:RegisterForEvent(REG_PLAYER_ACTIVATED, EVENT_PLAYER_ACTIVATED, ResetMeasurablePlayerDamage)
-    EVENT_MANAGER:RegisterForEvent(REG_BAR_SWAPPED, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, ResetMeasurablePlayerDamage)
-end
-
-local function UnregisterPlayerUpdate()
-    EVENT_MANAGER:UnregisterForEvent(REG_PLAYER_ACTIVATED, EVENT_PLAYER_ACTIVATED)
-    EVENT_MANAGER:UnregisterForEvent(REG_BAR_SWAPPED, EVENT_ACTIVE_WEAPON_PAIR_CHANGED)
-end
-
-function _Base.GetMeasurablePlayerDamage(abilityId, abilityName)
-    local damage = _measurablePlayerDamageByAbility[abilityId]
-    if damage == nil then
-        return nil
-    elseif damage == 0 then
-        local descr = GetAbilityDescription(abilityId, nil, "player")
-        local newDamage = ExtractDamageFromAbilityDescription(descr)
-        if newDamage ~= nil and newDamage > 0 then
-            _measurablePlayerDamageByAbility[abilityId] = newDamage
-            if _debugLog then
-                _LogDebug(string.format("Refresh player ability %d %s = %d from: %s",
-                    abilityId, abilityName, newDamage, descr))
-            end
-            return newDamage
-        else
-            _LogError(string.format("Failed to refresh player ability %d %s from: %s",
-                abilityId, abilityName, descr))
-            return nil
-        end
-    else
-        return damage
-    end
-end
-
--------------------------------------------------------------------------------
 -- Public functions
 -------------------------------------------------------------------------------
 
-function _Base.Initialize(savedVars)
+_Base.HIDDEN_ABILITIES = _HIDDEN_ABILITIES
+_Base.TRACKED_DOT_ABILITIES = _TRACKED_DOT_ABILITIES
+_Base.SIGNATURE_ABILITIES = _SIGNATURE_ABILITIES
+_Base.SIGNATURE_BUFFS = _SIGNATURE_BUFFS
+_Base.SIGNATURE_PROCS = _SIGNATURE_PROCS
+_Base.MEASURABLE_PLAYER_ABILITIES = _MEASURABLE_PLAYER_ABILITIES
+
+function _Base.Initialize(savedVars, debug)
+    _debugLog = debug
+
     local serverName = GetWorldName()
     savedVars.base = savedVars.base or {}
-    savedVars.base[serverName] = savedVars.base[serverName] or {}
+    savedVars.base[serverName] = {}
     local db = savedVars.base[serverName]
 
-    db.HIDDEN_ABILITIES = db.HIDDEN_ABILITIES or {}
-    _HIDDEN_ABILITIES = db.HIDDEN_ABILITIES
-    _Base.HIDDEN_ABILITIES = db.HIDDEN_ABILITIES
-
-    db.TRACKED_DOT_ABILITIES = db.TRACKED_DOT_ABILITIES or {}
-    _TRACKED_DOT_ABILITIES = db.TRACKED_DOT_ABILITIES
-    _Base.TRACKED_DOT_ABILITIES = db.TRACKED_DOT_ABILITIES
-
-    db.SIGNATURE_ABILITIES = db.SIGNATURE_ABILITIES or {}
-    _SIGNATURE_ABILITIES = db.SIGNATURE_ABILITIES
-    _Base.SIGNATURE_ABILITIES = db.SIGNATURE_ABILITIES
-
-    db.SIGNATURE_BUFFS = db.SIGNATURE_BUFFS or {}
-    _SIGNATURE_BUFFS = db.SIGNATURE_BUFFS
-    _Base.SIGNATURE_BUFFS = db.SIGNATURE_BUFFS
-
-    db.SIGNATURE_PROCS = db.SIGNATURE_PROCS or {}
-    _SIGNATURE_PROCS = db.SIGNATURE_PROCS
-    _Base.SIGNATURE_PROCS = db.SIGNATURE_PROCS
-
-    db.MEASURABLE_PLAYER_ABILITIES = db.MEASURABLE_PLAYER_ABILITIES or {}
-    _MEASURABLE_PLAYER_ABILITIES = db.MEASURABLE_PLAYER_ABILITIES
-    _Base.MEASURABLE_PLAYER_ABILITIES = db.MEASURABLE_PLAYER_ABILITIES
+    if _debugLog then
+        db.HIDDEN_ABILITIES = _HIDDEN_ABILITIES
+        db.TRACKED_DOT_ABILITIES = _TRACKED_DOT_ABILITIES
+        db.SIGNATURE_ABILITIES = _SIGNATURE_ABILITIES
+        db.SIGNATURE_BUFFS = _SIGNATURE_BUFFS
+        db.SIGNATURE_PROCS = _SIGNATURE_PROCS
+        db.MEASURABLE_PLAYER_ABILITIES = _MEASURABLE_PLAYER_ABILITIES
+    end
 
     RebuildAbilityMaps()
 end
 
-local _enabled = false
-
 function _Base.Enable()
-    if _enabled then
-        return
-    end
-    RegisterPlayerUpdate()
-    _enabled = true
 end
 
 function _Base.Disable()
-    if not _enabled then
-        return
-    end
-    UnregisterPlayerUpdate()
-    _enabled = false
 end
 
 function _Base.UpdateParameters(debug)
@@ -454,5 +393,4 @@ end
 
 function _Base.RebuildDB()
     RebuildAbilityMaps()
-    ResetMeasurablePlayerDamage()
 end

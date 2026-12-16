@@ -6,7 +6,7 @@
 -- renderers with a single addEntry(list, spec) function.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

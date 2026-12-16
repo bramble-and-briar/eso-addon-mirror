@@ -78,11 +78,11 @@ function IC:Option()
         name    = "Instant Confirm",
         preset  = "YES_NO",
         default = DEFAULTS.qolInstantConfirm,
-        tooltip = "Skips the countdown before you can press Yes on a confirmation, like when you:\n" .. ME:Bullets({
-                   "Delete a gold item",
+        tooltip = "Skips the few-second wait before you can press Yes on a pop-up, like when you:\n" .. ME:Bullets({
+                   "Destroy a gold item",
                    "Send mail",
                    "Use the Armory",
-               }) .. "\n\nYou still press Yes once.",
+               }) .. "\n\nYou still press Yes yourself.\n\n" .. ME:DefaultTip("No"),
         getFunc = function() return SV().qolInstantConfirm end,
         setFunc = function(val)
             SV().qolInstantConfirm = val

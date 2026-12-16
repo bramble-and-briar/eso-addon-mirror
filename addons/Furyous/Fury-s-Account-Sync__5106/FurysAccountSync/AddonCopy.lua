@@ -357,6 +357,45 @@ function AS.CopyLayout(list, undo)
     return n
 end
 
+------------------------------------------------------------------------------
+-- The main account's other characters (2026.12.12.01): they take the main character's chat window,
+-- frame rate and ping meter and quest tracker. HUD positions are kept once per account, so they are
+-- the same on every character here already.
+------------------------------------------------------------------------------
+-- The main character's layout parts that differ on the character you're on: { key, name }.
+function AS.MainLayoutPlan()
+    local list = {}
+    local mainName = AS.MainCharName()
+    if not AS.IsMain() or AS.IsMainChar() or not mainName then return list end
+    local me = GetDisplayName()
+    local from, to = CharacterNode(me, mainName), CharacterNode(me, GetUnitName("player"))
+    if not from or not to or from == to then return list end
+    for _, part in ipairs(LAYOUT_PARTS) do
+        if not part.wide and type(from[part.key]) == "table" and not Same(from[part.key], to[part.key])
+            and not AlreadyCopied(LayoutKey(part), from[part.key]) then
+            list[#list + 1] = part
+        end
+    end
+    return list
+end
+
+-- Copies the parts MainLayoutPlan listed. Returns how many were copied.
+function AS.CopyMainLayout(list)
+    local mainName = AS.MainCharName()
+    local me = GetDisplayName()
+    local from, to = CharacterNode(me, mainName), CharacterNode(me, GetUnitName("player"))
+    if not from or not to then return 0 end
+    local n = 0
+    for _, part in ipairs(list) do
+        if type(from[part.key]) == "table" then
+            to[part.key] = Copy(from[part.key])
+            RememberCopy(LayoutKey(part), from[part.key])
+            n = n + 1
+        end
+    end
+    return n
+end
+
 -- Accounts that copied before 1.0.1 have no fingerprints yet. Once per account: what still shows as
 -- different although this account already copied it from the current snapshot (it has an undo
 -- record for it) counts as copied, so it doesn't ask for one more needless copy and reload.

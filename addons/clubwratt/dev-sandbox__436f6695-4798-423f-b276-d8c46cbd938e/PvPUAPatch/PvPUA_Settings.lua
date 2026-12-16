@@ -1,6 +1,7 @@
 local PvPUA = PvPUAPatch
 local U = PvPUA.util
 local SAVED_ACCOUNT_TIP = U.SAVED_ACCOUNT_TIP
+local EA_FONT_CHOICES = U.EA_FONT_CHOICES
 local PI = PvPUA.playerIcon
 
 --------------------------------------------------
@@ -65,6 +66,7 @@ function PvPUA:ResetAllSettings()
     self:RefreshBackdropColors()
     self:RefreshRankLabel()
     self:ApplyCreditVisibility()
+    self:ApplyBarLayout(true)
     self:EndSettingsPreviews()
     if self.AIStop then pcall(self.AIStop, self) end
     if self.AIKickStop then pcall(self.AIKickStop, self) end
@@ -117,7 +119,7 @@ function PvPUA:SettingsMenu()
           end },
         { type = "button", name = "|cFF3333Reset All|r",
           buttonText = "Reset All",
-          tooltip = function() return "Puts every " .. PVPUA_MENU_TITLE_COLORED .. " setting back to its default. Auto Invite and Icon are only reset on this character." end,
+          details = "Resets all categories to default.",
           confirm = function() return "Reset every " .. PVPUA_MENU_TITLE_COLORED .. " setting to its default? This can't be undone." end,
           func = function() self:ResetAllSettings() end },
           } }

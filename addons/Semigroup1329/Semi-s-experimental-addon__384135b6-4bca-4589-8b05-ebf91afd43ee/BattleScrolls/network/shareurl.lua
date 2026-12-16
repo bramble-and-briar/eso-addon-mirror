@@ -47,7 +47,7 @@
 -- notifies an observer (the journal) on every transition.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 
@@ -61,8 +61,9 @@ BattleScrolls = BattleScrolls or {}
 local shareUrl = {}
 BattleScrolls.shareUrl = shareUrl
 
-local BASE_URL = "https://bs.sheludchenkov.com/u"
-shareUrl.PRIVACY_URL = "https://bs.sheludchenkov.com/privacy"
+-- The playground build and the public release use separate web services
+local BASE_URL = BattleScrollsEnvironment.shareOrigin .. "/u"
+shareUrl.PRIVACY_URL = BattleScrollsEnvironment.shareOrigin .. "/privacy"
 -- Multiple of 4 so every part is independently valid base64; leaves ample
 -- headroom for the scheme/host/fragment params under the 32655
 -- Xbox cap

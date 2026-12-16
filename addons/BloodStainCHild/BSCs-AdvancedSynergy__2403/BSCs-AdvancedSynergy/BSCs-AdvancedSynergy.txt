@@ -1,12 +1,12 @@
 ## Title: |c00FF2BBSC's Advanced Synergy|r
 ## Description: Block/Priority/Track Synergys of your choice.
 ## Author: |cFF0000BloodStainChild666|r
-## Version: 2.3.8
-## APIVersion: 101050 101051
-## AddOnVersion: 30112025
+## Version: 2.3.13
+## APIVersion: 101051 101052
+## AddOnVersion: 11122026
 ## SavedVariables: BSCASSaved
-## DependsOn: LibAddonMenu-2.0>=40 LibAddonMenuOrderListBox>=013
-## OptionalDependsOn: CombatAlerts>=204050 LibBSCWizardBridge>=1
+## DependsOn: LibAddonMenu-2.0>=43 LibAddonMenuOrderListBox>=015
+## OptionalDependsOn: CombatAlerts>=207030 LibBSCWizardBridge>=1 LibGroupBroadcast>=95
 
 ; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
 ; The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries.
@@ -70,4 +70,5 @@ AlertUI.xml
 
 ## Export/Import
 BSCAS_EXIMPORT.lua
+BSCAS_GroupBroadcast.lua
 BSCASAPI.lua

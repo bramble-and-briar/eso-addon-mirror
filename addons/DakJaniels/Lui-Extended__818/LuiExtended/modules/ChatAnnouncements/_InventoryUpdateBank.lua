@@ -19,6 +19,11 @@ local string_format = string.format
 local table_insert = table.insert
 
 local eventManager = GetEventManager()
+local GetItemId = GetItemId
+local GetItemInfo = GetItemInfo
+local GetItemLink = GetItemLink
+local GetItemType = GetItemType
+local BAG_FURNITURE_VAULT = BAG_FURNITURE_VAULT
 
 local moduleName = LUIE.name .. "ChatAnnouncements"
 
@@ -282,7 +287,7 @@ function ChatAnnouncements.InventoryUpdateBank(eventId, bagId, slotId, isNewItem
         end
     end
 
-    if BAG_FURNITURE_VAULT and bagId == BAG_FURNITURE_VAULT then
+    if bagId == BAG_FURNITURE_VAULT then
         local gainOrLoss
         local logPrefix
         local icon

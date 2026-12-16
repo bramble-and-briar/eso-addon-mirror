@@ -1,71 +1,88 @@
--- FurnishingCatalogShoppingUtils.lua: pure helpers for the shopping lists (no game calls).
+-- FurnishingCatalogShoppingUtils.lua: pure helpers for the shopping lists (no game calls but
+-- zo_strlower, the game's lower case).
 --
--- The store is a plain table kept in saved variables:
+-- The lists live in the Shopping List add-on (ShoppingActions is the one adapter to it). The
+-- catalog sees each list as a plain table derived from the add-on's own:
+--   { id = <the add-on's list id>, name = "Bedroom", isActive = true|nil, items = { itemId, ... } }
+-- A furnishing is named by its item id: one id is one furnishing, whatever link it was added by.
+--
+-- Up to 1.8.1 the catalog kept its own lists in its saved variables (savedVars.shopping):
 --   { nextId = 2, lastUsedId = 1, lists = { { id = 1, name = "Default", items = { itemId, ... } }, ... } }
--- The list with DEFAULT_ID always exists and cannot be deleted. Items are unique within a list
--- and keep the order they were added in.
+-- Nothing writes that store any more; it is read at each load, to move into the Shopping List
+-- add-on what of it has not moved yet (MovePlan, MoveLeft).
 local FC = FurnishingCatalog
 
 local ShoppingUtils = {}
 
-ShoppingUtils.DEFAULT_ID = 1
-ShoppingUtils.DEFAULT_NAME = "Default"
+-- The old store's list 1, which it made by itself as "Default" and never let go.
+ShoppingUtils.OLD_DEFAULT_ID = 1
+ShoppingUtils.OLD_DEFAULT_NAME = "Default"
 ShoppingUtils.MAX_NAME_LENGTH = 30
 ShoppingUtils.MAX_LISTS = 25
 
----Bring whatever was saved into the store's shape, with the default list present.
----@param store any
----@return FurnishingCatalogShoppingStore
-function ShoppingUtils.Normalize(store)
-    if type(store) ~= "table" then
-        store = {}
-    end
-    if type(store.lists) ~= "table" then
-        store.lists = {}
-    end
-    local hasDefault = false
-    local highestId = ShoppingUtils.DEFAULT_ID
-    for _, list in ipairs(store.lists) do
-        if type(list.items) ~= "table" then
-            list.items = {}
-        end
-        if list.id == ShoppingUtils.DEFAULT_ID then
-            hasDefault = true
-        end
-        if type(list.id) == "number" and list.id > highestId then
-            highestId = list.id
+---A list among the lists, by id.
+---@param lists FurnishingCatalogShoppingList[]
+---@param listId integer|nil
+---@return FurnishingCatalogShoppingList|nil
+function ShoppingUtils.Find(lists, listId)
+    for _, list in ipairs(lists) do
+        if list.id == listId then
+            return list
         end
     end
-    if not hasDefault then
-        table.insert(store.lists, 1, { id = ShoppingUtils.DEFAULT_ID, name = ShoppingUtils.DEFAULT_NAME, items = {} })
-    end
-    if type(store.nextId) ~= "number" or store.nextId <= highestId then
-        store.nextId = highestId + 1
-    end
-    return store
+    return nil
 end
 
----@param store FurnishingCatalogShoppingStore
----@param listId integer|nil
----@return FurnishingCatalogShoppingList|nil list
----@return integer|nil index
-function ShoppingUtils.Find(store, listId)
-    for index, list in ipairs(store.lists) do
-        if list.id == listId then
-            return list, index
+---A list name as names are compared: without spaces at either end and without case. The game's
+---zo_strlower knows letters beyond A-Z (string.lower does not), so "KÜCHE" is "küche".
+---@param name any
+---@return string
+function ShoppingUtils.NameKey(name)
+    local trimmed = string.gsub(string.gsub(tostring(name or ""), "^%s+", ""), "%s+$", "")
+    local lower = rawget(_G, "zo_strlower") or string.lower
+    return lower(trimmed)
+end
+
+---A list among the lists, by name, compared as NameKey compares.
+---@param lists FurnishingCatalogShoppingList[]
+---@param name string
+---@return FurnishingCatalogShoppingList|nil
+function ShoppingUtils.FindByName(lists, name)
+    local key = ShoppingUtils.NameKey(name)
+    for _, list in ipairs(lists) do
+        if ShoppingUtils.NameKey(list.name) == key then
+            return list
         end
     end
-    return nil, nil
+    return nil
+end
+
+---One list as the catalog sees it, from the Shopping List add-on's list and entries: the item
+---ids in the entries' order, each once.
+---@param info { id: integer, name: string, isActive: boolean|nil }
+---@param entries { itemLink: string }[]
+---@param itemIdOf fun(itemLink: string): integer|nil
+---@return FurnishingCatalogShoppingList
+function ShoppingUtils.ListView(info, entries, itemIdOf)
+    local items, seen = {}, {}
+    for _, entry in ipairs(entries) do
+        local itemId = itemIdOf(entry.itemLink)
+        if itemId and itemId ~= 0 and not seen[itemId] then
+            seen[itemId] = true
+            items[#items + 1] = itemId
+        end
+    end
+    return { id = info.id, name = info.name, isActive = info.isActive or nil, items = items }
 end
 
 ---Check a list name: trimmed, 1 to MAX_NAME_LENGTH characters, not the name of another list
 ---(compared without case).
----@param store FurnishingCatalogShoppingStore
+---@param lists FurnishingCatalogShoppingList[]
 ---@param name any
 ---@param exceptId integer|nil the list being renamed, which may keep its own name
 ---@return string|nil cleanName
 ---@return string|nil reason "empty", "long" or "taken"
-function ShoppingUtils.ValidateName(store, name, exceptId)
+function ShoppingUtils.ValidateName(lists, name, exceptId)
     local clean = string.gsub(string.gsub(tostring(name or ""), "^%s+", ""), "%s+$", "")
     if clean == "" then
         return nil, "empty"
@@ -73,11 +90,9 @@ function ShoppingUtils.ValidateName(store, name, exceptId)
     if #clean > ShoppingUtils.MAX_NAME_LENGTH then
         return nil, "long"
     end
-    local lowered = string.lower(clean)
-    for _, list in ipairs(store.lists) do
-        if list.id ~= exceptId and string.lower(list.name) == lowered then
-            return nil, "taken"
-        end
+    local other = ShoppingUtils.FindByName(lists, clean)
+    if other and other.id ~= exceptId then
+        return nil, "taken"
     end
     return clean, nil
 end
@@ -94,72 +109,15 @@ function ShoppingUtils.ReasonText(reason)
         return "Another list already has that name."
     elseif reason == "full" then
         return string.format("There can be up to %d lists.", ShoppingUtils.MAX_LISTS)
-    elseif reason == "default" then
-        return "The default list stays."
     end
     return "That did not work."
 end
 
----@param store FurnishingCatalogShoppingStore
----@param name any
----@return FurnishingCatalogShoppingList|nil list
----@return string|nil reason "empty", "long", "taken" or "full"
-function ShoppingUtils.Create(store, name)
-    if #store.lists >= ShoppingUtils.MAX_LISTS then
-        return nil, "full"
-    end
-    local clean, reason = ShoppingUtils.ValidateName(store, name, nil)
-    if not clean then
-        return nil, reason
-    end
-    local list = { id = store.nextId, name = clean, items = {} }
-    store.nextId = store.nextId + 1
-    store.lists[#store.lists + 1] = list
-    return list, nil
-end
-
----@param store FurnishingCatalogShoppingStore
----@param listId integer
----@param name any
----@return FurnishingCatalogShoppingList|nil list
----@return string|nil reason
-function ShoppingUtils.Rename(store, listId, name)
-    local list = ShoppingUtils.Find(store, listId)
-    if not list then
-        return nil, "missing"
-    end
-    local clean, reason = ShoppingUtils.ValidateName(store, name, listId)
-    if not clean then
-        return nil, reason
-    end
-    list.name = clean
-    return list, nil
-end
-
----@param store FurnishingCatalogShoppingStore
----@param listId integer
----@return boolean deleted
----@return string|nil reason "default" or "missing"
-function ShoppingUtils.Delete(store, listId)
-    if listId == ShoppingUtils.DEFAULT_ID then
-        return false, "default"
-    end
-    local _, index = ShoppingUtils.Find(store, listId)
-    if not index then
-        return false, "missing"
-    end
-    table.remove(store.lists, index)
-    if store.lastUsedId == listId then
-        store.lastUsedId = ShoppingUtils.DEFAULT_ID
-    end
-    return true, nil
-end
-
----@param store FurnishingCatalogShoppingStore
+---@param lists FurnishingCatalogShoppingList[]
 ---@return integer numItems furnishings on all the lists together
-function ShoppingUtils.NumListed(store)
+function ShoppingUtils.NumListed(lists)
     local numItems = 0
-    for _, list in ipairs(store.lists) do
+    for _, list in ipairs(lists) do
         numItems = numItems + #list.items
     end
     return numItems
@@ -177,56 +135,73 @@ function ShoppingUtils.IndexOf(list, itemId)
     return nil
 end
 
----@param list FurnishingCatalogShoppingList
----@param itemId integer
----@return boolean added false when the item was on the list already
-function ShoppingUtils.Add(list, itemId)
-    if ShoppingUtils.IndexOf(list, itemId) then
-        return false
-    end
-    list.items[#list.items + 1] = itemId
-    return true
-end
-
----@param list FurnishingCatalogShoppingList
----@param itemId integer
----@return boolean removed
-function ShoppingUtils.Remove(list, itemId)
-    local index = ShoppingUtils.IndexOf(list, itemId)
-    if not index then
-        return false
-    end
-    table.remove(list.items, index)
-    return true
-end
-
----Put an item on a list that lacks it, take it off a list that has it.
----@param list FurnishingCatalogShoppingList
----@param itemId integer
----@return boolean listed the item is on the list now
-function ShoppingUtils.Toggle(list, itemId)
-    if ShoppingUtils.Remove(list, itemId) then
-        return false
-    end
-    return ShoppingUtils.Add(list, itemId)
-end
-
----The lists in the order the "add to" prompt offers them: the one used last first, then the
----rest as created.
----@param store FurnishingCatalogShoppingStore
+---The lists in the order the "add to" prompt offers them: the active one first (the one an item
+---was last put on), then the rest in their own order.
+---@param lists FurnishingCatalogShoppingList[]
 ---@return FurnishingCatalogShoppingList[]
-function ShoppingUtils.OfferOrder(store)
+function ShoppingUtils.OfferOrder(lists)
     local ordered = {}
-    local lastUsed = ShoppingUtils.Find(store, store.lastUsedId)
-    if lastUsed then
-        ordered[1] = lastUsed
-    end
-    for _, list in ipairs(store.lists) do
-        if list ~= lastUsed then
+    for _, list in ipairs(lists) do
+        if list.isActive then
+            table.insert(ordered, 1, list)
+        else
             ordered[#ordered + 1] = list
         end
     end
     return ordered
+end
+
+---What of the old store moves into the Shopping List add-on: every list with its name and item
+---ids, in order, except the old default list while it is empty and still named Default (the
+---store made it by itself; one the player renamed is his). Reads the store without changing it;
+---anything not in the old shape is passed over.
+---@param store any the old store, as saved
+---@return { name: string, items: integer[] }[]
+function ShoppingUtils.MovePlan(store)
+    local plan = {}
+    if type(store) ~= "table" or type(store.lists) ~= "table" then
+        return plan
+    end
+    for _, list in ipairs(store.lists) do
+        if type(list) == "table" and type(list.name) == "string" and list.name ~= "" then
+            local items = {}
+            for _, itemId in ipairs(type(list.items) == "table" and list.items or {}) do
+                if type(itemId) == "number" then
+                    items[#items + 1] = itemId
+                end
+            end
+            local madeByStore = list.id == ShoppingUtils.OLD_DEFAULT_ID and ShoppingUtils.NameKey(list.name) == ShoppingUtils.NameKey(ShoppingUtils.OLD_DEFAULT_NAME)
+            if #items > 0 or not madeByStore then
+                plan[#plan + 1] = { name = list.name, items = items }
+            end
+        end
+    end
+    return plan
+end
+
+---What of a move plan has not moved yet, by the record of what has: per list (by NameKey), the
+---item ids that are in the Shopping List add-on or were let go. A list not in the record is to
+---move whole, even empty; a list in it, only its ids not in it. A list with nothing left is left
+---out.
+---@param plan { name: string, items: integer[] }[] MovePlan's
+---@param moved table<string, table<integer, boolean>> the record
+---@return { name: string, key: string, items: integer[], movedBefore: boolean }[]
+function ShoppingUtils.MoveLeft(plan, moved)
+    local left = {}
+    for _, old in ipairs(plan) do
+        local key = ShoppingUtils.NameKey(old.name)
+        local done = moved[key]
+        local items = {}
+        for _, itemId in ipairs(old.items) do
+            if not (done and done[itemId]) then
+                items[#items + 1] = itemId
+            end
+        end
+        if not done or #items > 0 then
+            left[#left + 1] = { name = old.name, key = key, items = items, movedBefore = done ~= nil }
+        end
+    end
+    return left
 end
 
 FC.ShoppingUtils = ShoppingUtils

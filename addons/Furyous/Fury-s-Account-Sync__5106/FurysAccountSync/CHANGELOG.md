@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026.12.13.01
+- **Review fixes (ESOUI addon check):** the window icon is now a compressed texture (DXT5, 4 KB instead of 16 KB; looks the same). The champion star answer is only listened for while a build load waits for it, instead of from the moment the addon loads. One needless fallback in reading champion stars is gone, and a variable in the keybind copy has a clearer name. Nothing changes in what the addon does.
+- **Needs LibFury 2026.12.12.08** (the current one). In Minion, update LibFury too.
+
+## 2026.12.12.03
+- **Minimap on the list:** Votan's Minimap settings (place, size and look) can now be copied. Tick it in Account Sync settings > Which addons. Its per-character part (map shown or hidden) stays as each character has it.
+- **Windows tool 0.2.11** knows it too.
+
+## 2026.12.12.02
+- **Settings fit again:** the buttons in Account Sync settings have shorter names so they no longer get cut off, and the new switch has a shorter name too.
+- **Same chat window and meters on all your characters** (new, starts turned off): the game keeps the chat window's place and size, the frame rate and ping meter and the quest tracker per character, so on your main account each character could have them somewhere else. Tick "Same chat and meter spots on all characters" in Account Sync settings > Main account, and every other character there takes the main character's when you log in on it. A pop-up then asks to reload the UI so they show. `/fas windows` or the "Copy window spots here" button copies them right away. Your other accounts already got these with Apply.
+- **Windows tool 0.2.10:** the "Chat, meters, quest tracker, HUD" box now also covers the main account's other characters, not just the other accounts.
+
+## 2026.12.11.01
+- **Chat messages** (new box in Account Sync settings): pick which chat lines Fury's addons print. **All my addons** sets All, Important only or None for every Fury addon at once; the line below it sets this addon on its own (Same as all addons, or its own pick). **Important notices as pop-ups** (starts off) also shows each important line as a small pop-up, even with chat set to None. Answers to a command you type or a button you click always show. Nothing changes until you pick: everything starts on All.
+- **Important:** a copy at login that did not fully take, or another sync addon at work. **Minor:** the first-login hints and the "Copied from" line after an automatic copy. After Apply or /fas keys every line still shows.
+- **Needs LibFury 2026.12.11.04.**
+
 ## 2026.12.08.03
 - **Credits live on the addon page only:** thanks to the addons that gave this one its ideas are no longer shown in the game: the Thanks part of How it works and the Thanks line at the end of Start here are gone. Nothing else changes.
 

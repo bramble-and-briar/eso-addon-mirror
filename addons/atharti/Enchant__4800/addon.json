@@ -8,8 +8,8 @@
   "category_id": "18",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4800",
@@ -18,7 +18,7 @@
     "EnchantPlus"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4800/",
-  "fingerprint": "044a10770451b8108f23393739fa7d1b9544937a847ffabc9de7977425a649ad",
+  "fingerprint": "3c3de25e93315e99cedc45161794aed5fa48f4663b0c796ce68f75b51fbf8165",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17168.png",
     "https://cdn-eso.mmoui.com/preview/pvw17167.png"
@@ -29,11 +29,11 @@
   "source_id": "4800",
   "source_url": "https://www.esoui.com/downloads/info4800-Enchant.html",
   "stats": {
-    "downloads": 154,
+    "downloads": 349,
     "favorites": 3,
-    "monthly_downloads": 57
+    "monthly_downloads": 102
   },
   "title": "Enchant+",
-  "updated_at": 1792136841000,
-  "version": "1.1"
+  "updated_at": 1797160500000,
+  "version": "1.2"
 }

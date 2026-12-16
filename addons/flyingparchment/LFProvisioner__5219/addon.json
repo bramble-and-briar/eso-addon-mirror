@@ -1,0 +1,42 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/flyingparchment/LFProvisioner__5219",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "flyingparchment",
+  "canonical_id": "esoui:5219",
+  "category_id": "40",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5219",
+  "deleted": false,
+  "directories": [
+    "LFProvisioner"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5219/",
+  "fingerprint": "ad6eccd7b4a97d9e9dc235c183162bbd9345f325f12ce5081142c5e9f35d2b0e",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19316.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19317.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19319.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19320.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19318.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5219",
+  "source_url": "https://www.esoui.com/downloads/info5219-LFProvisioner.html",
+  "stats": {
+    "downloads": 48,
+    "favorites": 2,
+    "monthly_downloads": 45
+  },
+  "title": "LFProvisioner",
+  "updated_at": 1797111969000,
+  "version": "0.1.1"
+}

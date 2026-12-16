@@ -6,7 +6,7 @@
 -- and setupshare.lua can reuse them.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

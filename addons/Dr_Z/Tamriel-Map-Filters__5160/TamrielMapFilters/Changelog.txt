@@ -1,3 +1,5 @@
+v1.0.2 - December 14, 2026
+- Fixed Duplicate House Tootips and Travel choices when Votan's Minimaps "World Map Tweeks" was enabled.  
 
 v1.0.1 - December 8, 2026
 - Changed how the Map Menu no longer Defaults to FILTERS Tab,  Now Saves Users Last slected Menu TAB.

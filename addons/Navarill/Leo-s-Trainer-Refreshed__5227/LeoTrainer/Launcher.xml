@@ -1,0 +1,11 @@
+<GuiXml>
+	<Controls>
+		<Button name="LeoTrainer_Launcher" inherits="ZO_ButtonBehaviorClickSound" virtual="true">
+			<Dimensions x="35" y="35"/>
+			<Textures normal="esoui/art/icons/crafting_researchscrolls_allprofessions.dds" />
+			<OnMouseEnter>LeoTrainer.Launcher.OnMouseEnter(self)</OnMouseEnter>
+			<OnMouseExit>ClearTooltip(InformationTooltip)</OnMouseExit>
+			<OnClicked>LeoTrainer.Launcher.OnMouseClicked(self)</OnClicked>
+		</Button>
+	</Controls>
+</GuiXml>

@@ -1,0 +1,1 @@
+Added Alternative Attribute Bars text vertical offset slider. Existing width, height and font size sliders retained.

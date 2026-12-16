@@ -1,0 +1,22 @@
+## Title: |c9B30FFArdy's Tether|r
+## Description: Glowing beam tethers from you to up to five group members of your choice, each in its own color. Optional Guard tether.
+## Author: |cFF0800@giga'chad|r
+## DependsOn: LibAddonMenu-2.0>=43
+## APIVersion: 101051 101052
+## Version: 1.1.0
+## AddOnVersion: 110
+## SavedVariables: ArdysTetherSV
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries.
+; All rights reserved
+;
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+Core.lua
+Color.lua
+Beam.lua
+Roster.lua
+Guard.lua
+Loop.lua
+Menu.lua

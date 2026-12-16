@@ -4,16 +4,16 @@ local TR = TamrielRaces
 TR.Presentations = TR.Presentations or {}
 local Presentations = TR.Presentations
 
-local function IsSTARSJournalShowing()
+local function IsDragonWallShowing()
     if not SCENE_MANAGER or not SCENE_MANAGER.GetCurrentScene then return false end
     local scene = SCENE_MANAGER:GetCurrentScene()
     if not scene or not scene.GetName then return false end
-    return scene:GetName() == "starsJournalGamepad"
+    return scene:GetName() == "dragonWallGamepad"
 end
 
 local raceModule = {
     id = "tamriel_races",
-    name = "Tamriel Races - STARS Edition",
+    name = "Tamriel Races",
     version = TR.Config.version,
     apiVersion = 1,
     presentationType = "game",
@@ -96,7 +96,7 @@ function Presentations:GetRaceControlPresentation()
                 tostring(state.raceModeName or "Point-to-Point"),
                 tostring(difficultyName or "Unknown")
             )
-            lines[#lines + 1] = "Close STARS and hold Options to start."
+            lines[#lines + 1] = "Close Dragon Wall and hold Options to start."
             lines[#lines + 1] = "Press X here remains available as a fallback."
         else
             lines[#lines + 1] = "Fast travel is allowed while travelling to the start."
@@ -131,12 +131,16 @@ function Presentations:GetRaceControlPresentation()
     }
 end
 
+local function GetHistory()
+    return TR.sv.raceHistory or {}
+end
+
 function raceModule:GetEntryCount()
-    return 2
+    return 2 + #GetHistory()
 end
 
 function raceModule:ChangeEntry(delta)
-    self.entryIndex = ((tonumber(self.entryIndex) or 1) - 1 + delta) % 2 + 1
+    self.entryIndex = ((self.entryIndex or 1) - 1 + delta) % self:GetEntryCount() + 1
     return true
 end
 
@@ -146,7 +150,7 @@ function raceModule:GetActions()
         primary = {
             name = state.routeCreated and "Start Race" or "Create Race",
             visible = function()
-                if not IsSTARSJournalShowing() then return false end
+                if not IsDragonWallShowing() then return false end
                 if not TR.State.routeCreated then
                     return not TR.State.running and not TR.State.countdownActive
                 end
@@ -156,6 +160,7 @@ function raceModule:GetActions()
                 return not TR.State.routeCreated or TR.State.startReady == true
             end,
             callback = function()
+                raceModule.entryIndex = 2
                 if TR.State.routeCreated then
                     return TR.StartSequence:StartRace()
                 end
@@ -165,9 +170,10 @@ function raceModule:GetActions()
         secondary = {
             name = "Restart Race",
             visible = function()
-                return IsSTARSJournalShowing() and (TR.State:IsRaceActive() or TR.State.routeCreated)
+                return IsDragonWallShowing() and (TR.State:IsRaceActive() or TR.State.routeCreated)
             end,
             callback = function()
+                raceModule.entryIndex = 2
                 TR.RouteGenerator:CancelRoute("race restarted")
                 return TR.RouteGenerator:GenerateRoute()
             end,
@@ -175,17 +181,18 @@ function raceModule:GetActions()
         tertiary = {
             name = "Cancel Race",
             visible = function()
-                return IsSTARSJournalShowing() and (TR.State:IsRaceActive() or TR.State.routeCreated)
+                return IsDragonWallShowing() and (TR.State:IsRaceActive() or TR.State.routeCreated)
             end,
             callback = function() return TR.RouteGenerator:CancelRoute("race cancelled") end,
         },
         utility = {
             name = "New Route",
             visible = function()
-                return IsSTARSJournalShowing()
+                return IsDragonWallShowing()
                     and TR.State.routeCreated and not TR.State.running and not TR.State.countdownActive
             end,
             callback = function()
+                raceModule.entryIndex = 2
                 TR.RouteGenerator:CancelRoute("new route requested")
                 return TR.RouteGenerator:GenerateRoute()
             end,
@@ -197,22 +204,45 @@ function raceModule:GetPresentationData()
     if self.entryIndex == 1 then
         return Presentations:GetChroniclePresentation()
     end
-    return Presentations:GetRaceControlPresentation()
+    if self.entryIndex == 2 then
+        return Presentations:GetRaceControlPresentation()
+    end
+    local history = GetHistory()
+    local index = self.entryIndex - 2
+    local race = history[index]
+    if not race then
+        self.entryIndex = 1
+        return Presentations:GetChroniclePresentation()
+    end
+    return {
+        title = "TAMRIEL RACES",
+        subtitle = "RUN HISTORY",
+        entryIndex = index,
+        entryCount = #history,
+        lines = {
+            "Zone: " .. tostring(race.zone or "Unknown"),
+            "Route: " .. tostring(race.startName or "?") .. " → " .. tostring(race.finishName or "?"),
+            "Difficulty: " .. tostring(race.difficultyName or "Unknown"),
+            "Mount: " .. tostring(race.mountName or "Unknown"),
+            "Time: " .. TR.Util.FormatMs(race.time),
+            race.forfeited and ("Forfeited: " .. tostring(race.reason or "Race integrity violation")) or "Valid finish",
+        },
+    }
 end
 
 function Presentations:Initialize()
-    if not LibSTARSConnect or type(LibSTARSConnect.RegisterModule) ~= "function" then
-        TR.Diagnostics:Warn("LibSTARSConnect unavailable; race module not registered")
+    if not DragonWallReverb or type(DragonWallReverb.RegisterModule) ~= "function" then
+        TR.Diagnostics:Warn("DragonWallReverb unavailable; race module not registered")
         return
     end
 
-    local ok, err = LibSTARSConnect:RegisterModule(raceModule)
+    local ok, err = DragonWallReverb:RegisterModule(raceModule)
     if not ok then
-        TR.Diagnostics:Warn("STARS module registration failed: " .. tostring(err))
+        TR.Diagnostics:Warn("Dragon Wall module registration failed: " .. tostring(err))
         return
     end
 
-    TR.Diagnostics:Log("Tamriel Race module registered with STARS", true)
+    TR.Diagnostics:Log("Tamriel Race module registered with Dragon Wall", true)
 end
 
 function Presentations:OnRouteCreated()

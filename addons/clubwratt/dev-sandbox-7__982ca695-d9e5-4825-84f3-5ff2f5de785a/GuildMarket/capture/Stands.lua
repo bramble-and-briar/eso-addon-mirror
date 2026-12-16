@@ -19,7 +19,10 @@
 -- each stand of this week noted, NOTE_PIECE guilds a piece; then every trader given its place again,
 -- PLACE_PIECE traders a piece, and the facts saved. A change told while it runs begins it again as it ends. A
 -- change that names a guild (his kiosk's) notes that guild's stand and places its trader at once, as the change
--- is told. A trader read for the first time gets its place as its read ends ("read ended").
+-- is told. Each stand noted notes too, for later, the trader the guild hired and its member count (facts/Stalls).
+-- A trader read for the first time gets its place as its read ends ("read ended"). As the job ends the
+-- traders' table is due to be made anew at its next reading (TraderTable.Stale): after a weekly change its first
+-- making knew no stand of the new week, and a guild that kept its place shows its figures again without a scan.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Signal = GM.Signal
@@ -29,6 +32,8 @@ local SmartTrader = GM.SmartTrader
 local Saved = GM.Saved
 local Traders = GM.Traders
 local Stands = GM.Stands
+local Stalls = GM.Stalls
+local TraderTable = GM.TraderTable
 
 local Placing = {}
 
@@ -68,6 +73,8 @@ local function Note(id)
   local words, district = Placing.Words(city or nil, zone or nil, map or nil)
   if known and words then
     Stands.Note(id, words, untilTime, district)
+    local _, members, hired = SmartTrader.Guild(id)
+    Stalls.Note(id, hired, members, untilTime)        -- (kept for later: the stall's trader and the guild's size)
   end
 end
 
@@ -96,6 +103,7 @@ local function Piece()
     end
     at = last + 1
     if at > Traders.Count() then
+      TraderTable.Stale()
       Saved.Flush()
       return true
     end
@@ -148,7 +156,7 @@ Signal.On(Loop.LOADED, function()
   end
 end)
 
-Signal.On(Loop.SETTLED, function()
+Loop.Settled("stands", function()
   settled = true
   Start()
 end)

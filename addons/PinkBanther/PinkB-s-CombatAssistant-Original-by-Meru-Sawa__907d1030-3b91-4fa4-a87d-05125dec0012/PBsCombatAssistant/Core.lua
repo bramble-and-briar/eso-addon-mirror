@@ -8,7 +8,7 @@
 --   * the player is crowd controlled (stunned, knocked down, feared ...): a sound in both designs.
 -- Besides, a row of tiles shows the cooldowns of the skill slots the player picked (Skills.lua), and while the
 -- player is crowd controlled or slowed a blue face with a bar of the time left is on the screen (CcFace.lua), both
--- in both designs.
+-- in both designs; so are three crystals that light up with Molten Whip's Seething Fury stacks (Fury.lua).
 --
 -- ---------------------------------------------------------------------------------------
 -- WHERE THE INFORMATION COMES FROM
@@ -54,7 +54,7 @@ PBS_COMBAT_ASSISTANT = {
 	baseTitle = "PB’s Combat Assistant",
 	chatName = "PB’s Combat Assistant",
 	author = "PinkBanther",
-	version = "0.6.0",
+	version = "0.8.0",
 	slash = "/pbca",
 	aliasSlash = "/pbember", -- the command from when the add-on was called PB's Ember
 	savedVar = "PBsCombatAssistant_Data",
@@ -81,6 +81,10 @@ PBS_COMBAT_ASSISTANT = {
 		ccSize = { 50, 200 },
 		ccX = { -900, 900 },
 		ccY = { -500, 500 },
+		furyWarn = { 0, 9 },
+		furySize = { 50, 200 },
+		furyX = { -900, 900 },
+		furyY = { -500, 500 },
 	},
 	defaults = {
 		enabled = true,
@@ -125,8 +129,14 @@ PBS_COMBAT_ASSISTANT = {
 		skillSize = 100, -- percent
 		skillX = 0, -- from the middle of the screen, right is positive
 		skillY = 340, -- height above the bottom of the screen (above the buff tiles)
-		skillP1 = false, skillP2 = false, skillP3 = false, skillP4 = false, skillP5 = false, skillPU = false,
-		skillB1 = false, skillB2 = false, skillB3 = false, skillB4 = false, skillB5 = false, skillBU = false,
+		-- which slots the skill tiles follow is kept per character (A.csv, A:InitCharacter), not here
+		-- Seething Fury (Molten Whip's stacks), both designs: three crystals, one lit a stack (Fury.lua)
+		fury = true,
+		furyEmpty = true, -- the unlit crystals in a fight while Molten Whip is on a bar
+		furyWarn = 3, -- seconds left under which the lit crystals blink; 0 = never
+		furySize = 100, -- percent
+		furyX = 0, -- from the middle of the screen, right is positive
+		furyY = 150, -- from the middle of the screen, down is positive: below the reticle
 	},
 }
 local A = PBS_COMBAT_ASSISTANT
@@ -140,6 +150,94 @@ A.SKILL_SLOTS = {
 	{ key = "skillB1", back = true, n = 1 }, { key = "skillB2", back = true, n = 2 }, { key = "skillB3", back = true, n = 3 },
 	{ key = "skillB4", back = true, n = 4 }, { key = "skillB5", back = true, n = 5 }, { key = "skillBU", back = true },
 }
+A.SLOT_KEY = {} -- key -> true for the slot switches
+A.SLOT_DEFAULTS = {} -- the character's settings file starts with every slot off
+for _, slot in ipairs(A.SKILL_SLOTS) do
+	A.SLOT_KEY[slot.key] = true
+	A.SLOT_DEFAULTS[slot.key] = false
+end
+
+-- ---------------------------------------------------------------------------------------
+-- The skill slots, per character
+--
+-- Every character has its own skills, so the slots the skill tiles follow are kept per character, and within a
+-- character per skill setup on the bars (csv.setups, Skills.lua)
+-- (ZO_SavedVars:NewCharacterIdSettings, in the same saved file under the character's id, which a rename does not
+-- change; namespace "skillSlots"). Everything else stays account-wide.
+-- Up to 0.6.0 the slots were account-wide (A.sv.skillP1 ...). A character's own table, the first time it is made,
+-- takes those picks over, so nobody loses what they had picked; marked by "seeded", a key that is not among the
+-- defaults (ZO_SavedVars writes the defaults into the file, see Sanitize). Without a settings file (it failed to
+-- load) a plain table is used for the session.
+-- ---------------------------------------------------------------------------------------
+
+function A:InitCharacter()
+	local csv
+	if ZO_SavedVars and ZO_SavedVars.NewCharacterIdSettings then
+		csv = ZO_SavedVars:NewCharacterIdSettings(self.savedVar, 1, "skillSlots", self.SLOT_DEFAULTS)
+	end
+	if not csv then
+		csv = {}
+		for key, value in pairs(self.SLOT_DEFAULTS) do
+			csv[key] = value
+		end
+	end
+	self.csv = csv
+	if csv.seeded ~= 1 then
+		local sv = self.sv or {}
+		for _, slot in ipairs(self.SKILL_SLOTS) do
+			csv[slot.key] = sv[slot.key] == true
+		end
+		csv.seeded = 1
+	end
+	for _, slot in ipairs(self.SKILL_SLOTS) do
+		if type(csv[slot.key]) ~= "boolean" then
+			csv[slot.key] = false
+		end
+	end
+	self:SanitizeSetups()
+end
+
+-- The picks remembered per skill setup (Skills.lua): broken entries are dropped.
+function A:SanitizeSetups()
+	local csv = self.csv
+	if not csv then
+		return
+	end
+	if type(csv.setups) ~= "table" then
+		csv.setups = {}
+	end
+	for key, entry in pairs(csv.setups) do
+		local good = type(key) == "string" and type(entry) == "table" and type(entry.picks) == "string"
+			and #entry.picks == #self.SKILL_SLOTS and not entry.picks:find("[^01]")
+		if good and type(entry.used) ~= "number" then
+			entry.used = 0
+		end
+		if not good then
+			csv.setups[key] = nil
+		end
+	end
+	if type(csv.setupSeq) ~= "number" then
+		csv.setupSeq = 0
+	end
+	if csv.setup ~= nil and (type(csv.setup) ~= "string" or not csv.setups[csv.setup]) then
+		csv.setup = nil
+	end
+end
+
+-- The table a setting lives in: the character's for the slot switches, the account's for the rest.
+function A:Store(key)
+	if self.SLOT_KEY[key] then
+		if not self.csv then
+			self:InitCharacter()
+		end
+		return self.csv
+	end
+	return self.sv
+end
+
+function A:Get(key)
+	return self:Store(key)[key]
+end
 
 -- The version comes from the manifest, the same way PB's other add-ons read it.
 do
@@ -228,16 +326,19 @@ end
 -- Whatever is in the saved file (an older version, a hand edit) is brought back into range.
 function A:Sanitize()
 	local sv, defaults = self.sv, self.defaults
-	for _, key in ipairs({ "enabled", "major", "minor", "brutal", "hp", "combatOnly", "bubble", "sound", "preview", "rotFlip", "tileSound", "cc", "ccFace", "ccSlow" }) do
+	for _, key in ipairs({ "enabled", "major", "minor", "brutal", "hp", "combatOnly", "bubble", "sound", "preview", "rotFlip", "tileSound", "cc", "ccFace", "ccSlow", "fury", "furyEmpty" }) do
 		if type(sv[key]) ~= "boolean" then
 			sv[key] = defaults[key]
 		end
 	end
-	for _, slot in ipairs(A.SKILL_SLOTS) do
-		if type(sv[slot.key]) ~= "boolean" then
-			sv[slot.key] = false
+	if self.csv then
+		for _, slot in ipairs(A.SKILL_SLOTS) do
+			if type(self.csv[slot.key]) ~= "boolean" then
+				self.csv[slot.key] = false
+			end
 		end
 	end
+	self:SanitizeSetups()
 	for key, limits in pairs(self.LIMITS) do
 		sv[key] = Clamp(sv[key], limits, defaults[key])
 	end
@@ -283,6 +384,13 @@ function A:PlayCcSound(choice)
 end
 
 function A:Set(key, value)
+	if self.SLOT_KEY[key] then
+		self:Store(key)[key] = value and true or false
+		if self.SkillsSavePicks then
+			self:SkillsSavePicks() -- remembered for the skill setup on the bars (Skills.lua)
+		end
+		return
+	end
 	local limits = self.LIMITS[key]
 	if limits then
 		value = Clamp(value, limits, self.defaults[key])

@@ -1,40 +1,86 @@
 LFZoneMaps-InkAndVellum
 by flyingparchment
 
-Explore the overland zones, islands and other realms on ink-and-vellum
-maps. For town plans and city districts, you can also install
-LFSettlementMaps-InkAndVellum.
+## Disclosure
 
-This addon works on its own and alongside LFTamrielMap-ColourWash.
-Place names are printed in English. ESO draws the player marker and map
-pins over the artwork.
+This addon was written by an LLM.  (Review and testing was done by a human.)
 
-Installation
+## Installation
 
-Close ESO and extract the LFZoneMaps-InkAndVellum folder into
-your live/AddOns directory under Documents/Elder Scrolls Online.
-Launch ESO and enable LFZoneMaps-InkAndVellum in the Add-Ons menu.
-Disable the older LFZoneMaps addon if installed to avoid competing map
-textures.
+Install it from Minion (recommended).  Or, download the ZIP file, extract it,
+and copy the addon folder to your ESO AddOns folder.
 
-If you used the combined Ink and Vellum release (0.3.2 or earlier),
-close ESO and remove its LFZoneMaps-InkAndVellum folder before
-extracting either new addon. Install both ZIPs to keep both sets of maps.
+Required dependency: LibAddonMenu-2.0
+(https://www.esoui.com/downloads/info7-LibAddonMenu.html).
 
-Credits
+After installing or updating the addon, completely restart the game.
+Don't use /reloadui; it sometimes doesn't load updated textures properly.
 
-The geography comes from The Elder Scrolls Online by ZeniMax
-Online Studios. Elevations, shoreline registration and stock map
-details supply the cartography. ESOData by exyorha and UESP's
-EsoExtractData served as format references. The survey tools use pyooz
-to decompress the game data. The lettering uses Igino Marini's IM FELL
-English. The Stormhaven map at game-maps.com helped locate the names
-of local settlements and landmarks. The UESP ESO map and the Map Pins,
-Destinations and LibQuestData addons helped check label placement around
-in-game pins. The included LICENSE covers the
-addon code.
+## Description
 
-This Add-on is not created by, affiliated with or sponsored by ZeniMax
-Media Inc. or its affiliates. The Elder Scrolls® and related logos are
-registered trademarks or trademarks of ZeniMax Media Inc. in the United
-States and/or other countries. All rights reserved.
+Replace ESO's zone maps with new maps drawn in a fantasy-inspired "ink and
+vellum" style.  Terrain elevation is shown with cross-hatched detail and a
+subtle ink wash.
+
+The new maps have POI labels shown on the map.  This may be a spoiler if you
+haven't explored a zone yet; if you don't want these, you can turn them off
+in the addon settings.
+
+Due to ESOUI file size limits, this addon only includes the zone maps; if you
+want settlement maps (towns, etc.) drawn in the same style, also install
+LFSettlementMaps-InkAndVellum [1].  I highly recommend installing both addons
+together; this is how they're meant to be used.  But you can install just one
+of them if you prefer, everything will work fine.
+
+[1] https://www.esoui.com/downloads/info5198-LFSettlementMaps-InkAndVellum.html
+
+## Credits and license
+
+* The addon's Lua code is licensed under the zero-clause BSD license (see
+  below).
+
+* The heightmap data used to draw the terrain relief for each zone, including
+  the zone shapes and the water masks, was extracted mechanically from ESO's
+  game data files.  The design of the zones remains ZeniMax's intellectual
+  property and is not covered under the 0BSD license.
+
+* Some POI data, particularly the minor POIs, is from UESP's game map
+  (https://gamemap.uesp.net/eso/?world=tamriel).
+
+* The rendered map title and water labels, as well as the POI labels, are set
+  in IM Fell English [2] by Igino Marini.  This font is bundled with the addon
+  and is licensed under the SIL Open Font License, version 1.1 [3].
+
+  [2] https://fonts.google.com/specimen/IM+Fell+English?preview.script=Latn
+  [3] https://openfontlicense.org/open-font-license-official-text/
+
+* ESOData [4] by exyorha and UESP's EsoExtractData [5] served as a reference
+  for how to read the game data files.
+
+  [4] https://github.com/exyorha/ESOData
+  [5] https://www.esoui.com/downloads/info1258-EsoExtractData.html
+
+* Data from Destinations[6] was used to find the numeric identifiers for
+  localised POI names.
+
+  [6] https://www.esoui.com/downloads/info667-Destinations.html
+
+Zero-clause BSD license:
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+ZeniMax addon disclaimer:
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media
+Inc. or its affiliates.  The Elder Scrolls® and related logos are registered
+trademarks or trademarks of ZeniMax Media Inc. in the United States and/or
+other countries.  All rights reserved.

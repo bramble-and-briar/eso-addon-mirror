@@ -47,7 +47,7 @@ local function OnRestoreResponse(_, result, buildIndex)
     StopWatching()
     if not request or not request.started or buildIndex ~= request.buildIndex then return end
     if result ~= ARMORY_BUILD_RESTORE_RESULT_SUCCESS then
-        Shared.Say("Your armory build didn't equip, so it wasn't saved.")
+        Shared.Say("Armory build didn't equip, so it wasn't saved.")
         return
     end
     EVENT_MANAGER:RegisterForUpdate(EVENT_NAME .. "Save", SAVE_DELAY_MS, function()

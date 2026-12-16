@@ -21,37 +21,47 @@
         </TopLevelControl>
         <!--this is the trial lead box-->
         <TopLevelControl name="trialTrackBox">
-            <Dimensions x="440" y="100"/>
+            <Dimensions x="400" y="100"/>
             <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="400" offsetY="400"/>
                 <Controls>
                     <Label name="$(parent)Notify1" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" horizontalAlignment="LEFT">
+                        <Dimensions x="400" />
                         <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0"/>
                     </Label>
                     <Label name="$(parent)Notify2" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" horizontalAlignment="LEFT">
+                        <Dimensions x="400" />
                         <Anchor point="TOPLEFT" relativeTo="$(parent)Notify1" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="-10"/>
                     </Label>
                     <Label name="$(parent)Notify3" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" horizontalAlignment="LEFT">
+                        <Dimensions x="400" />
                         <Anchor point="TOPLEFT" relativeTo="$(parent)Notify2" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="-10"/>
                     </Label>
                     <Label name="$(parent)Notify4" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" horizontalAlignment="LEFT">
+                        <Dimensions x="400" />
                         <Anchor point="TOPLEFT" relativeTo="$(parent)Notify3" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="-10"/>
                     </Label>
                     <Label name="$(parent)Notify5" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" horizontalAlignment="LEFT">
+                        <Dimensions x="400" />
                         <Anchor point="TOPLEFT" relativeTo="$(parent)Notify4" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="-10"/>
                     </Label>
                     <Label name="$(parent)Notify6" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" horizontalAlignment="LEFT">
-                        <Anchor point="TOPLEFT" relativeTo="$(parent)Notify5" relativePoint="TOPLEFT" offsetX="0" offsetY="0"/>
+                        <Dimensions x="400" />
+                        <Anchor point="TOPLEFT" relativeTo="$(parent)Notify5" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="-10"/>
                     </Label>
                     <Label name="$(parent)Notify7" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" horizontalAlignment="LEFT">
+                        <Dimensions x="400" />
                         <Anchor point="TOPLEFT" relativeTo="$(parent)Notify6" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="-10"/>
                     </Label>
                     <Label name="$(parent)Notify8" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" horizontalAlignment="LEFT">
+                        <Dimensions x="400" />
                         <Anchor point="TOPLEFT" relativeTo="$(parent)Notify7" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="-10"/>
                     </Label>
                     <Label name="$(parent)Notify9" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" horizontalAlignment="LEFT">
+                        <Dimensions x="400" />
                         <Anchor point="TOPLEFT" relativeTo="$(parent)Notify8" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="-10"/>
                     </Label>
                     <Label name="$(parent)Notify10" inheritAlpha="true" color="FFFFFF" wrapMode="TRUNCATE" horizontalAlignment="LEFT">
+                        <Dimensions x="400" />
                         <Anchor point="TOPLEFT" relativeTo="$(parent)Notify9" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="-10"/>
                     </Label>
                 </Controls>

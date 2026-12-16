@@ -21,14 +21,14 @@ function AB:GetOptions()
             name    = "Action Bar",
             icon    = Shared.SUBMENU_ICON,
             tooltip = function()
-                return "Shows both of your bars at once.\n\n" .. ME:TipWarn("Turn off any other action bar add-on while this is on.")
+                return "Shows your front bar and back bar at the same time, with your ultimate and potion on the sides.\n\n" .. ME:TipWarn("Turn off any other action bar add-on, or they'll overlap.")
                     .. "\n\n" .. Shared.SavedTip()
             end,
             options = {
                 {
                     type    = "toggle",
                     name    = "Character Settings",
-                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP,
+                    tooltip = AllinOne.CHARACTER_SETTINGS_TIP .. "\n\n" .. AllinOne:DefaultTip("Off"),
                     getFunc = function() return AB:UsesCharacterSettings() end,
                     setFunc = function(val) AB:SetUseCharacterSettings(val) end,
                 },
@@ -37,7 +37,7 @@ function AB:GetOptions()
                     name    = "Enabled",
                     preset  = "YES_NO",
                     default = defaults.actionBarEnabled,
-                    tooltip = "Replaces the game's action bar with both of your bars at once.",
+                    tooltip = "Swaps the game's action bar for one that shows both bars at once.\n\n" .. ME:DefaultTip("No"),
                     getFunc = function() return Shared.SV().actionBarEnabled end,
                     setFunc = function(val) AB:SetEnabled(val) end,
                 },
@@ -61,10 +61,10 @@ function AB:GetOptions()
                     type     = "submenu",
                     name     = "Layout",
                     disabled = IsOff,
-                    tooltip  = "Where and how your action bar shows:\n" .. ME:Bullets({
+                    tooltip  = "Where your action bar sits and what's on it:\n" .. ME:Bullets({
                         "When it shows",
-                        "How your bars swap",
-                        "Skill buttons",
+                        "What happens when you bar swap",
+                        "Controller buttons",
                         "Health, magicka and stamina",
                         "Buffs and debuffs",
                     }),
@@ -74,12 +74,10 @@ function AB:GetOptions()
                             name     = "Show",
                             choices  = AB.showChoices,
                             default  = defaults.actionBarShow,
-                            details  = function()
-                                if Shared.SV().actionBarShow == "Combat" then
-                                    return "Only shows the action bar while you're in combat."
-                                end
-                                return "Always shows the action bar."
-                            end,
+                            tooltip  = "When your action bar shows:\n" .. ME:Bullets({
+                                "Always: all the time",
+                                "In Combat: only while you're fighting",
+                            }) .. "\n\n" .. ME:DefaultTip("Always"),
                             disabled = IsOff,
                             getFunc  = function() return Shared.SV().actionBarShow end,
                             setFunc  = function(val)
@@ -89,15 +87,13 @@ function AB:GetOptions()
                         },
                         {
                             type     = "toggle",
-                            name     = "Static Bars",
+                            name     = "Keep Front Bar on Top",
                             preset   = "YES_NO",
                             default  = defaults.actionBarStatic,
-                            details  = function()
-                                if Shared.SV().actionBarStatic then
-                                    return ME:Bullets({ "Your front bar stays on top", "The arrow moves to the bar you're using" })
-                                end
-                                return "The bar you're using moves to the top when you swap."
-                            end,
+                            tooltip  = "What happens when you bar swap:\n" .. ME:Bullets({
+                                "Yes: your front bar stays on top and the arrow points to the bar you're on",
+                                "No: the bar you're on moves to the top",
+                            }) .. "\n\n" .. ME:DefaultTip("Yes"),
                             disabled = IsOff,
                             getFunc  = function() return Shared.SV().actionBarStatic end,
                             setFunc  = function(val)
@@ -110,7 +106,8 @@ function AB:GetOptions()
                             name     = "Show Buttons",
                             preset   = "YES_NO",
                             default  = defaults.actionBarButtons,
-                            tooltip  = "Shows the button for:\n" .. ME:Bullets({ "Each skill", "Your potion", "Your ultimate" }),
+                            tooltip  = "Shows the controller button to press under:\n" .. ME:Bullets({ "Each skill", "Your potion", "Your ultimate" })
+                                .. "\n\n" .. ME:DefaultTip("Yes"),
                             disabled = IsOff,
                             getFunc  = function() return Shared.SV().actionBarButtons end,
                             setFunc  = function(val)
@@ -124,12 +121,10 @@ function AB:GetOptions()
                             choices  = AB.resourceChoices,
                             default  = defaults.actionBarResources,
                             disabled = IsOff,
-                            details  = function()
-                                if Shared.SV().actionBarResources == "Split" then
-                                    return ME:Bullets({ "Health sits above the action bar", "Magicka and stamina sit on each side" })
-                                end
-                                return "Health, magicka and stamina sit in a row above the action bar."
-                            end,
+                            tooltip  = "Where your health, magicka and stamina bars sit:\n" .. ME:Bullets({
+                                "Same Row: all three in a row above your skills",
+                                "Health on Top: health above your skills, magicka and stamina on each side",
+                            }) .. "\n\n" .. ME:DefaultTip("Same Row"),
                             getFunc  = function() return Shared.SV().actionBarResources end,
                             setFunc  = function(val)
                                 Shared.SV().actionBarResources = val
@@ -142,12 +137,10 @@ function AB:GetOptions()
                             choices  = AB.buffChoices,
                             default  = defaults.actionBarBuffs,
                             disabled = IsOff,
-                            details  = function()
-                                if Shared.SV().actionBarBuffs == "Below" then
-                                    return "Buffs and debuffs sit below the action bar."
-                                end
-                                return "Buffs and debuffs sit above your health, magicka and stamina."
-                            end,
+                            tooltip  = "Where the game's buffs and debuffs sit:\n" .. ME:Bullets({
+                                "Above Action Bar: above your health, magicka and stamina",
+                                "Below Action Bar: under your skills",
+                            }) .. "\n\n" .. ME:DefaultTip("Above Action Bar"),
                             getFunc  = function() return Shared.SV().actionBarBuffs end,
                             setFunc  = function(val)
                                 Shared.SV().actionBarBuffs = val
@@ -161,11 +154,13 @@ function AB:GetOptions()
                     type     = "submenu",
                     name     = "Ultimate & Potion",
                     disabled = IsOff,
-                    tooltip  = "Changes:\n" .. ME:Bullets({
-                        "Your ultimate number",
-                        "What shows around your potion",
-                        "How your potion and ultimate rings show they're ready",
-                    }),
+                    tooltip  = function()
+                        return "Changes:\n" .. ME:Bullets({
+                            ME:GameIcon("ultimate") .. "The number on your ultimate",
+                            ME:GameIcon("potion") .. "The timers around your potion",
+                            "How your rings show they're ready",
+                        })
+                    end,
                     options  = {
                         { type = "header", name = "Ultimate" },
                         {
@@ -173,15 +168,12 @@ function AB:GetOptions()
                             name     = "Ultimate Number",
                             choices  = AB.ultChoices,
                             default  = defaults.actionBarUltNumber,
-                            details  = function()
-                                if Shared.SV().actionBarUltNumber == "Percent" then
-                                    return "Shows your ultimate as a percentage of its cost.\n" .. ME:Bullets({
-                                        "Goes past 100% when you have more than enough, like 150%",
-                                        "The small ring shows your other bar's ultimate % too, since each ultimate costs a different amount",
-                                    })
-                                end
-                                return "Shows your ultimate points.\n\n"
-                                    .. "The small ring has no number, since both bars share the same points."
+                            tooltip  = function()
+                                return "What the number on your " .. ME:GameIcon("ultimate") .. "ultimate shows:\n" .. ME:Bullets({
+                                    "Points: your ult points",
+                                    "Percent: how full your ult is, like 150% when you have more than enough",
+                                }) .. "\n\nWith Percent, the small ring shows your back bar ult % too, since each ult costs a different amount.\n\n"
+                                    .. ME:DefaultTip("Points")
                             end,
                             disabled = IsOff,
                             getFunc  = function() return Shared.SV().actionBarUltNumber end,
@@ -207,11 +199,13 @@ function AB:GetOptions()
                                 end
                                 return table.concat(shown, "  ")
                             end,
-                            tooltip  = "Timers that show in the small rings around your potion:\n" .. ME:Bullets({
-                                "Food: your food or drink buff",
-                                "Delve Buff: your Cyrodiil delve buff",
-                                "Continuous Attack: your Continuous Attack buff",
-                            }) .. "\n\nDelve Buff and Continuous Attack only show in PvP.",
+                            tooltip  = function()
+                                return "Timers in the small rings around your " .. ME:GameIcon("potion") .. "potion:\n" .. ME:Bullets({
+                                    ME:GameIcon("food") .. "Food: your food or drink buff",
+                                    "Delve Buff: the Cyrodiil delve buff, PvP only",
+                                    "Continuous Attack: the Continuous Attack buff, PvP only",
+                                }) .. "\n\n" .. ME:DefaultTip("Food")
+                            end,
                             disabled = IsOff,
                             getFunc  = function()
                                 local values = {}
@@ -240,11 +234,11 @@ function AB:GetOptions()
                             name     = "When Ready",
                             choices  = AB.readyChoices,
                             default  = { "Pulsate" },
-                            tooltip  = "How your rings show they're ready to use in combat:\n" .. ME:Bullets({
+                            tooltip  = "How your rings show they're ready to use:\n" .. ME:Bullets({
                                 "Pulse: the ring grows and shrinks",
                                 "Glow: the ring glows in your " .. ME:TipName("Glow Color"),
                                 "Color Change: the ring turns your " .. ME:TipName("Ready Color"),
-                            }) .. "\n\nPick which rings use it in " .. ME:TipName("Apply to") .. ".",
+                            }) .. "\n\nPick which rings in " .. ME:TipName("Apply to") .. ".\n\n" .. ME:DefaultTip("Pulse"),
                             disabled = IsOff,
                             getFunc  = function()
                                 local values = {}
@@ -272,7 +266,12 @@ function AB:GetOptions()
                             name     = "Apply to",
                             choices  = AB.readyOnChoices,
                             default  = { "Ultimate" },
-                            tooltip  = "Which rings use your " .. ME:TipName("When Ready") .. " effects.",
+                            tooltip  = function()
+                                return "Which rings use your " .. ME:TipName("When Ready") .. " effects:\n" .. ME:Bullets({
+                                    ME:GameIcon("ultimate") .. "Ultimate",
+                                    ME:GameIcon("potion") .. "Potion",
+                                }) .. "\n\n" .. ME:DefaultTip("Ultimate")
+                            end,
                             disabled = function() return IsOff() or not Shared.AnyReady() end,
                             getFunc  = function()
                                 local values = {}
@@ -302,8 +301,7 @@ function AB:GetOptions()
                             name     = "Pulse Speed",
                             min      = 1, max = 10, step = 1,
                             default  = defaults.actionBarPulseSpeed,
-                            tooltip  = "How fast the rings pulse.\n" .. ME:Bullets({ "1 is the slowest", "10 is the fastest" })
-                                    .. "\n\n" .. ME:DefaultTip(defaults.actionBarPulseSpeed),
+                            tooltip  = "How fast the rings pulse, from 1 (slowest) to 10 (fastest).\n\n" .. ME:DefaultTip(defaults.actionBarPulseSpeed),
                             disabled = function() return IsOff() or not Shared.ReadyOn("Pulsate") end,
                             getFunc  = function() return Shared.SV().actionBarPulseSpeed end,
                             setFunc  = function(val)
@@ -319,17 +317,12 @@ function AB:GetOptions()
                             default      = defaults.actionBarGlowStyle,
                             colorDefault = { r = 1, g = 0.82, b = 0.2 },
                             disabled     = function() return IsOff() or not Shared.ReadyOn("Glow") end,
-                            details      = function()
-                                local style = Shared.SV().actionBarGlowStyle
-                                if style == "Custom" then
-                                    return "Your rings glow in the color you pick when they're ready to use."
-                                elseif style == "Rainbow" then
-                                    return "Your rings glow in every color of the rainbow when they're ready to use."
-                                elseif style == "Alliance" then
-                                    return "Your rings glow in your alliance color when they're ready to use."
-                                end
-                                return "Your rings glow gold when they're ready to use."
-                            end,
+                            tooltip      = "The color your rings glow when they're ready:\n" .. ME:Bullets({
+                                "Gold",
+                                "Rainbow: every color at once",
+                                "Alliance: your alliance color",
+                                "Custom: any color you pick",
+                            }) .. "\n\n" .. ME:DefaultTip("Gold"),
                             getFunc  = function() return Shared.SV().actionBarGlowStyle end,
                             setFunc  = function(val)
                                 Shared.SV().actionBarGlowStyle = val
@@ -353,20 +346,18 @@ function AB:GetOptions()
                             default      = defaults.actionBarReadyStyle,
                             colorDefault = { r = 1, g = 0.82, b = 0.2 },
                             disabled     = function() return IsOff() or not Shared.ReadyOn("Color") end,
-                            details      = function()
+                            tooltip      = function()
                                 local sv = Shared.SV()
-                                local style = sv.actionBarReadyStyle
-                                if style == "Custom" then
-                                    return "Your rings change to the color you pick when they're ready to use."
-                                elseif style == "Rainbow" then
-                                    return "Your rings change to every color of the rainbow when they're ready to use."
-                                elseif style == "Alliance" then
-                                    if sv.actionBarRingStyle ~= "Custom" then
-                                        return ME:TipWarn("Your rings already use your alliance color, so pick another color to see a change.")
-                                    end
-                                    return "Your rings change to your alliance color when they're ready to use."
+                                local text = "The color your rings turn when they're ready:\n" .. ME:Bullets({
+                                    "Gold",
+                                    "Rainbow: every color at once",
+                                    "Alliance: your alliance color",
+                                    "Custom: any color you pick",
+                                })
+                                if sv.actionBarReadyStyle == "Alliance" and sv.actionBarRingStyle ~= "Custom" then
+                                    text = text .. "\n\n" .. ME:TipWarn("Your rings already use your alliance color, so you won't see a change.")
                                 end
-                                return "Your rings change to gold when they're ready to use."
+                                return text .. "\n\n" .. ME:DefaultTip("Gold")
                             end,
                             getFunc  = function() return Shared.SV().actionBarReadyStyle end,
                             setFunc  = function(val)
@@ -389,7 +380,7 @@ function AB:GetOptions()
                     type     = "submenu",
                     name     = "Appearance",
                     disabled = IsOff,
-                    tooltip  = "Colors for your:\n" .. ME:Bullets({ "Rings", "Arrow", "Skill timers" }),
+                    tooltip  = "Colors for your rings, bar arrow and skill timers.",
                     options  = {
                         {
                             type         = "stylecolor",
@@ -399,12 +390,10 @@ function AB:GetOptions()
                             default      = defaults.actionBarRingStyle,
                             colorDefault = { r = 1, g = 1, b = 1 },
                             disabled     = IsOff,
-                            details      = function()
-                                if Shared.SV().actionBarRingStyle == "Custom" then
-                                    return "These use the color you pick:\n" .. ME:Bullets({ "Rings", "The arrow", "Proc borders" })
-                                end
-                                return "These use your alliance color:\n" .. ME:Bullets({ "Rings", "The arrow", "Proc borders" })
-                            end,
+                            tooltip      = "The color of your rings, the arrow that points to your bar, and the border that lights up when a skill procs:\n" .. ME:Bullets({
+                                "Alliance: your alliance color",
+                                "Custom: any color you pick",
+                            }) .. "\n\n" .. ME:DefaultTip("Alliance"),
                             getFunc  = function() return Shared.SV().actionBarRingStyle end,
                             setFunc  = function(val)
                                 Shared.SV().actionBarRingStyle = val
@@ -429,12 +418,10 @@ function AB:GetOptions()
                             colorDefault = { r = 1, g = 1, b = 1 },
                             disabled     = IsOff,
                             sample       = function() return "18", Shared.Font(40), Shared.numR, Shared.numG, Shared.numB end,
-                            details      = function()
-                                if Shared.SV().actionBarNumStyle == "Custom" then
-                                    return "Skill timers use the color you pick, then turn orange and red as they run out."
-                                end
-                                return "Skill timers use your alliance color, then turn orange and red as they run out."
-                            end,
+                            tooltip      = "The color of the timers on your skills. They turn orange, then red, as they run out.\n" .. ME:Bullets({
+                                "Alliance: your alliance color",
+                                "Custom: any color you pick",
+                            }) .. "\n\n" .. ME:DefaultTip("Alliance"),
                             getFunc  = function() return Shared.SV().actionBarNumStyle end,
                             setFunc  = function(val)
                                 Shared.SV().actionBarNumStyle = val

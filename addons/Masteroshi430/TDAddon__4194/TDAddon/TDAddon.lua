@@ -3,7 +3,7 @@ TDAddon.name = "TDAddon"
 -- Reused color constants (avoid allocating a new ZO_ColorDef per group member on every UI refresh)
 TDAddon.GreenColor = ZO_ColorDef:New("2FC821")
 TDAddon.RedColor = ZO_ColorDef:New("FF0000")
-TDAddon.version = "2026.11.14"
+TDAddon.version = "2026.12.16"
 TDAddon.defaults = {
   UltiWindowSelfPoint = CENTER, 
   UltiWindowAnchPoint = CENTER,
@@ -149,11 +149,11 @@ function TDAddon.CreateMenu()
 	                width = "full"
 			},
 			[12] = { type = "description",
-		            title = "|c5282BD|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAuto accept campaign queue\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tForward camp respawn timer\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAuto share ultimates\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAlternate synergy ready sounds\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tShare best quests to new group member\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAnti Cyrodiil keep door double click/tap\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tResurrect Soulgem Icons\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tPassenger Hop keybind (hop on the back of a multi rider mount)\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tRevive at closest Forward Camp keybind\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tRevive at Closest Keep in range keybind\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAuto respawn in Battlegrounds|r", 
+		            title = "|c5282BD|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAuto accept campaign queue\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tForward camp respawn timer\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAuto share ultimates\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAlternate synergy ready sounds\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tShare best quests to new group member\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAnti Cyrodiil keep door double click/tap\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tResurrect Soulgem Icons\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tPassenger Hop keybind (hop on the back of a multi rider mount)\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tRevive at closest Forward Camp keybind\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tRevive at Closest Keep in range keybind\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAuto respawn in Battlegrounds\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tNEGATED! and OILED! indicator|r", 
 					width = "half"
 			},
 			[13] = { type = "description",
-		            title = "|c5282BD|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tQuick Grand Warlord Dortene interactions & wanted scroll quest\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tCampaign queue position & ETA display\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tSigil Circle (don't miss the group leader)\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tRapids indicator\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tUse Keep Recall Stone or Sigil keybind\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAll in One keybind:\nIf alive uses Keep Recal Stone or Sigil, if dead tries to revive in closest forward camp if none tries to res in closest keep in range if none lets you choose on the map.\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAutomatically claims available Veterancy rewards once you leave combat (not in Imperial City)|r", 
+		            title = "|c5282BD|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tQuick Grand Warlord Dortene interactions & wanted scroll quest\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tCampaign queue position & ETA display\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tSigil Circle (don't miss the group leader)\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tRapids & Barrier indicator\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tUse Keep Recall Stone or Sigil keybind\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAll in One keybind:\nIf alive uses Keep Recal Stone or Sigil, if dead tries to revive in closest forward camp if none tries to res in closest keep in range if none lets you choose on the map.\n|t32:32:/esoui/art/miscellaneous/check_icon_32.dds|tAutomatically claims available Veterancy rewards once you leave combat (not in Imperial City)|r", 
 					width = "half"
 			},
 			[14] = {type = "header",
@@ -394,8 +394,17 @@ function TDAddon.ForwardCamploop()
 		end
 end
 
+
+function TDAddon.IsFlamingOil(AbilityId)
+	if AbilityId == 15774 or AbilityId == 15775 or AbilityId == 15776 then
+	    return true
+	else
+	    return false
+	end
+end
+
 function TDAddon.IsNegate(AbilityId)
-	if AbilityId == 27706 or AbilityId == 28348 or AbilityId == 28341 then
+	if AbilityId == 27706 or AbilityId == 28348 or AbilityId == 28341 then -- 27941 29823 29824 29826 99432 -- 99434 -- 44216
 	    return true
 	else
 	    return false
@@ -1015,41 +1024,46 @@ function TDAddon.GroupUltimateStateLoop()
 		 end
 	
     -- groupskills display 
-	local timeStamp = GetTimeStamp()
-    if TDAddon.rapidsEndTime > timeStamp and not doNotDisplay then 
-         local message = ""	
-	     
-		 if TDAddon.rapidsEndTime > timeStamp then
-		     local timeleft = math.floor(TDAddon.rapidsEndTime - timeStamp).."s"
-			     message = "|c2FC821Rapids "..timeleft.."|r" 
-		 end
-		 
-	     
-		 local groupSkillsTextControl = GetControl("groupSkillsTextControl")
-		 if not groupSkillsTextControl then
-			-- one-time setup (see ultOneIconControl above for rationale)
-			groupSkillsTextControl = WINDOW_MANAGER:CreateControl("groupSkillsTextControl", TDAddon.ultiUi, CT_LABEL)
-			groupSkillsTextControl:SetFont('$(MEDIUM_FONT)|$(KB_20)|thick-outline')
-			groupSkillsTextControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-			groupSkillsTextControl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-			groupSkillsTextControl:SetDrawLayer(1)
-			groupSkillsTextControl:SetDrawLevel(1)
-		 end 				 
-		 groupSkillsTextControl:ClearAnchors()
-	     if prevIndex == "" then
-             groupSkillsTextControl:SetAnchor(TOPLEFT, TDAddon.ultiUi, TOPLEFT, 0, 0)
-		 else
-			local prevControl = GetControl("ultOneIcon"..prevIndex)
-			groupSkillsTextControl:SetAnchor(TOP, prevControl, BOTTOM, 20, 5) -- 20
-		 end
-		 groupSkillsTextControl:SetText(message)
-		 groupSkillsTextControl:SetHidden(false)
+	  local timeStamp = GetTimeStamp()
+    if TDAddon.rapidsEndTime > timeStamp or TDAddon.barrierEndTime > timeStamp and not doNotDisplay then 
+       local message = ""	
+         
+       if TDAddon.rapidsEndTime > timeStamp then
+           local timeleft = math.floor(TDAddon.rapidsEndTime - timeStamp).."s"
+           message = "|c2FC821Rapids "..timeleft.."|r\n" 
+       end
+       
+       if TDAddon.barrierEndTime > timeStamp then
+           local timeleft = math.floor(TDAddon.barrierEndTime - timeStamp).."s"
+           message = message.."|c2FC821Barrier "..timeleft.."|r" 
+       end
+       
+         
+       local groupSkillsTextControl = GetControl("groupSkillsTextControl")
+       if not groupSkillsTextControl then
+          -- one-time setup (see ultOneIconControl above for rationale)
+          groupSkillsTextControl = WINDOW_MANAGER:CreateControl("groupSkillsTextControl", TDAddon.ultiUi, CT_LABEL)
+          groupSkillsTextControl:SetFont('$(MEDIUM_FONT)|$(KB_20)|thick-outline')
+          groupSkillsTextControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+          groupSkillsTextControl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+          groupSkillsTextControl:SetDrawLayer(1)
+          groupSkillsTextControl:SetDrawLevel(1)
+       end 
+       groupSkillsTextControl:ClearAnchors()
+       if prevIndex == "" then
+            groupSkillsTextControl:SetAnchor(TOPLEFT, TDAddon.ultiUi, TOPLEFT, 0, 0)
+       else
+            local prevControl = GetControl("ultOneIcon"..prevIndex)
+            groupSkillsTextControl:SetAnchor(TOP, prevControl, BOTTOM, 20, 5) -- 20
+       end
+       groupSkillsTextControl:SetText(message)
+       groupSkillsTextControl:SetHidden(false)
 	else
 	     local groupSkillsTextControl = GetControl("groupSkillsTextControl")
-		 if groupSkillsTextControl then
-			 groupSkillsTextControl:SetHidden(true)
-			 groupSkillsTextControl = nil
-		 end
+       if groupSkillsTextControl then
+         groupSkillsTextControl:SetHidden(true)
+         groupSkillsTextControl = nil
+       end
 	end
 	
 	if doNotDisplay then
@@ -1387,32 +1401,111 @@ function TDAddon.SigilCircle()
 end
 
 -- get skill used info
-function TDAddon.BuffCheck(_, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
+-- function TDAddon.BuffCheck(_, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
 	
-	-- successful
-	if result ~= 2240 then 
-	    return
-	end
+    -- -- successful 2240
+    -- if result ~= ACTION_RESULT_EFFECT_GAINED then 
+        -- return
+    -- end
 
+    -- local oneTriggered = false
+
+      -- -- Got rapids?
+    -- if abilityId == 61736 then
+      -- local majorExpeditionIndex
+      -- for i = 1, GetNumBuffs("player") do
+         -- local buffName, timeStarted, timeEnding, buffSlot, stackCount, iconFilename, deprecatedBuffType, effectType, abilityType, statusEffectType, abilityId, canClickOff, castByPlayer = GetUnitBuffInfo("player", i)
+         -- if abilityId == 61736 then
+          -- majorExpeditionIndex = i
+         -- end
+         -- if majorExpeditionIndex and majorExpeditionIndex == i-1 and abilityId == 61735 then
+            -- local duration = timeEnding - timeStarted
+                  -- TDAddon.rapidsEndTime = GetTimeStamp() + duration
+                  -- oneTriggered = true	
+         -- end
+      -- end
+    -- end
+
+	  -- if oneTriggered then
+	   -- TDAddon.GroupUltimateStateLoop()
+    -- end	
+-- end
+
+
+
+
+-- get applied effect - NEGATED! OILED! rapids & barrier 
+function TDAddon.OnEffectChanged(eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType)
+
+    -- negate 
+    if abilityType == ABILITY_TYPE_SILENCE then --abilityId == 47168 then 
+        if changeType == EFFECT_RESULT_GAINED then
+            -- You just entered an enemy Negate field
+            TDAddon.OnNegate = true 
+        elseif changeType == EFFECT_RESULT_FADED then
+            -- You left the Negate field or it expired
+            TDAddon.OnNegate = false 
+        end
+    elseif TDAddon.IsFlamingOil(abilityId) then 
+        if changeType == EFFECT_RESULT_GAINED then
+            -- You just entered a Flaming Oil field
+            TDAddon.OnFlamingOil = true
+        elseif changeType == EFFECT_RESULT_FADED then
+            -- You left the Flaming Oil field or it expired
+            TDAddon.OnFlamingOil = false
+        end
+    end
+    
+    if TDAddon.alertsControl then
+        if TDAddon.OnNegate and TDAddon.OnFlamingOil then
+                TDAddon.alertsControl:SetText("|cFF0000NEGATED!|r\n|cFFED29OILED!|r")
+                TDAddon.alertsControl:SetFont("EsoUI/Common/Fonts/Univers57.otf|50|soft-shadow-thick")
+                TDAddon.alertsControl:SetHidden(false)
+        elseif TDAddon.OnNegate then
+                TDAddon.alertsControl:SetText("|cFF0000NEGATED!|r")
+                TDAddon.alertsControl:SetFont("EsoUI/Common/Fonts/Univers57.otf|50|soft-shadow-thick")
+                TDAddon.alertsControl:SetHidden(false) 
+        elseif TDAddon.OnFlamingOil then
+                TDAddon.alertsControl:SetText("|cFFED29OILED!|r")
+                TDAddon.alertsControl:SetFont("EsoUI/Common/Fonts/Univers57.otf|50|soft-shadow-thick")
+                TDAddon.alertsControl:SetHidden(false)
+        else
+                TDAddon.alertsControl:SetHidden(true)
+        end
+    end
+    
+    
+    -- rapids & barrier system
     local oneTriggered = false
-
+    
     -- Got rapids?
-	if abilityId == 61736 then
-	    local majorExpeditionIndex
-		for i = 1, GetNumBuffs("player") do   	
-			 local buffName, timeStarted, timeEnding, buffSlot, stackCount, iconFilename, deprecatedBuffType, effectType, abilityType, statusEffectType, abilityId, canClickOff, castByPlayer = GetUnitBuffInfo("player", i)
-			 if abilityId == 61736 then
-				majorExpeditionIndex = i
-			 end
-			 if majorExpeditionIndex and majorExpeditionIndex == i-1 and abilityId == 61735 then
-			    local duration = timeEnding - timeStarted
-                TDAddon.rapidsEndTime = GetTimeStamp() + duration
-                oneTriggered = true	
-			 end
-		end
-	end
-
-	if oneTriggered then
+    if abilityId == 61736 then
+        oneTriggered = true
+        if changeType == EFFECT_RESULT_GAINED then
+            -- You have rapids
+            local duration = endTime - beginTime
+            TDAddon.rapidsEndTime = GetTimeStamp() + duration
+        elseif changeType == EFFECT_RESULT_FADED then
+            -- rapids ended
+            TDAddon.rapidsEndTime = 0
+        end
+    end
+    
+    -- Got barrier? 
+    if TDAddon.IsBarrier(abilityId) then
+        oneTriggered = true
+        if changeType == EFFECT_RESULT_GAINED then
+            -- You have barrier
+            local duration = endTime - beginTime
+            TDAddon.barrierEndTime = GetTimeStamp() + duration
+        elseif changeType == EFFECT_RESULT_FADED then
+            -- barrier ended
+            TDAddon.barrierEndTime = 0
+        end
+    end
+    
+    
+	  if oneTriggered then
 	   TDAddon.GroupUltimateStateLoop()
     end	
 end
@@ -1513,7 +1606,10 @@ function TDAddon.ShareQuests()
       shareableCyroQuests[GetQuestName(5491)] = true -- Speaking For The Dead
       shareableCyroQuests[GetQuestName(5501)] = true -- Watch Your Step
       shareableCyroQuests[GetQuestName(2759)] = true -- kill 20 enemies
-    end    
+    elseif IsInJerallPass() then 
+      shareableCyroQuests[GetQuestName(7631)] = true --Kill 100 Enemy Players in Jerall Pass
+      shareableCyroQuests[GetQuestName(7569)] = true --Capture Fanthor Keep
+    end
 
 
 	for i=1, MAX_JOURNAL_QUESTS do
@@ -1870,6 +1966,24 @@ local function OnAddonLoaded(event, addonName)
     TDAddon.fwcUi:SetDimensions(80, 80)
 		TDAddon.fwcUi:ClearAnchors()
     
+    -- alerts container + text control (created in Lua, no XML needed)
+    TDAddon.alertsUi = GetControl("TDAddon_alertsUi")
+    TDAddon.alertsUi:SetClampedToScreen(true)
+    TDAddon.alertsUi:SetDimensions(300, 60)
+    TDAddon.alertsUi:ClearAnchors()
+    TDAddon.alertsUi:SetHidden(false)
+    TDAddon.alertsControl = WINDOW_MANAGER:CreateControl("alerts", TDAddon.alertsUi, CT_LABEL)
+    TDAddon.alertsControl:SetFont('$(MEDIUM_FONT)|$(KB_36)|thick-outline')
+    TDAddon.alertsControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    TDAddon.alertsControl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    TDAddon.alertsControl:SetAnchorFill(TDAddon.alertsUi)
+    TDAddon.alertsControl:SetDrawLayer(1)
+    TDAddon.alertsControl:SetDrawLevel(1)
+    TDAddon.alertsControl:SetHidden(true)
+
+    HUD_MANAGER:RegisterKeyboardElement(TDAddon.alertsUi, "TDAddon alerts", { defaultAnchor = ZO_Anchor:New(TOP, nil, TOP, 0, 120) }, COMPASS_OPTIONS) -- for Keyboard UI
+    HUD_MANAGER:RegisterGamepadElement(TDAddon.alertsUi, "TDAddon alerts", { defaultAnchor = ZO_Anchor:New(TOP, nil, TOP, 0, 120) }, COMPASS_OPTIONS) --for Gamepad UI
+
     HUD_MANAGER:RegisterKeyboardElement(TDAddon.ultiUi, "TDAddon ultimate bar", { defaultAnchor = ZO_Anchor:New(TOP, nil, TOP, 0, 40) }, COMPASS_OPTIONS) -- for Keyboard UI 
     HUD_MANAGER:RegisterGamepadElement(TDAddon.ultiUi, "TDAddon ultimate bar", { defaultAnchor = ZO_Anchor:New(TOP, nil, TOP, 0, 40) }, COMPASS_OPTIONS) --for Gamepad UI
     
@@ -1893,16 +2007,15 @@ local function OnAddonLoaded(event, addonName)
 		end
 		
 	   EVENT_MANAGER:RegisterForEvent(TDAddon.name, EVENT_CAMPAIGN_QUEUE_STATE_CHANGED, TDAddon.AutoacceptQueue)
-	   --EVENT_QUEUE_FOR_CAMPAIGN_RESPONSE (*[QueueForCampaignResponseType|#QueueForCampaignResponseType]* _response_)
-	   -- Filter combat events natively (engine-side) so BuffCheck only fires for the
-	   -- one ability/result we actually care about, instead of every combat event
-	   -- in range (critical in large Cyrodiil fights where this event can fire
-	   -- thousands of times per second unfiltered).
-	   EVENT_MANAGER:AddFilterForEvent(TDAddon.name, EVENT_COMBAT_EVENT,
-	       REGISTER_FILTER_COMBAT_RESULT, 2240, -- matches the result check already inside BuffCheck
-	       REGISTER_FILTER_ABILITY_ID, 61736,
-	       REGISTER_FILTER_UNIT_TAG, "player")
-	   EVENT_MANAGER:RegisterForEvent(TDAddon.name, EVENT_COMBAT_EVENT, TDAddon.BuffCheck)
+
+	   -- EVENT_MANAGER:AddFilterForEvent(TDAddon.name, EVENT_COMBAT_EVENT,
+	       -- REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_GAINED, -- 2240 matches the result check already inside BuffCheck 
+         -- REGISTER_FILTER_ABILITY_ID, 61736,
+	       -- REGISTER_FILTER_UNIT_TAG, "player")
+	   -- EVENT_MANAGER:RegisterForEvent(TDAddon.name, EVENT_COMBAT_EVENT, TDAddon.BuffCheck)
+     
+     EVENT_MANAGER:RegisterForEvent(TDAddon.name, EVENT_EFFECT_CHANGED, TDAddon.OnEffectChanged)
+     EVENT_MANAGER:AddFilterForEvent(TDAddon.name, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
 	   
 	   -- ultimate share
 	   TDAddon.lgcs = LibGroupCombatStats.RegisterAddon(TDAddon.name,{"ULT"})
@@ -1952,6 +2065,7 @@ local function OnAddonLoaded(event, addonName)
 	   EVENT_MANAGER:RegisterForUpdate("CheckEverySecond", 1000, TDAddon.CheckEverySecond)
 	   TDAddon.isInGuild = IsPlayerInGuild(2897)
 	   TDAddon.rapidsEndTime = 0
+     TDAddon.barrierEndTime = 0
 
 	   -- auto claim veterancy rewards when leaving combat (guild members only)
 	   EVENT_MANAGER:RegisterForEvent(TDAddon.name .. "_VetRewards", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)

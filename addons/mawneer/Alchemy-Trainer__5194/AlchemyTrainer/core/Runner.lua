@@ -34,11 +34,56 @@ end
 
 function Runner.IsRunning() return state.running end
 
+-- A start/stop button on the station's own keybind strip, beside the game's Craft button. Its key is
+-- one the station leaves free (NS.stationKey, default UI_SHORTCUT_TERTIARY).
+local stationButtons
+
+local function refreshButton()
+    if stationButtons and KEYBIND_STRIP then KEYBIND_STRIP:UpdateKeybindButtonGroup(stationButtons) end
+end
+
+function Runner.RefreshButton() refreshButton() end
+
+local function buttonName()
+    if state.running then return "Stop levelling" end
+    if NS.targetRank then return string.format("Start levelling to rank %d", NS.targetRank) end
+    return "Start levelling"
+end
+
+-- The skill line is at its top rank: nothing left to level, so the button is greyed out.
+local function maxedOut()
+    local progress = NS.Skill.Progress()
+    return progress ~= nil and progress.rank >= progress.maxRank
+end
+
+local function addStationButton()
+    if not (NS.stationScene and KEYBIND_STRIP and SCENE_MANAGER) then return end
+    local scene = SCENE_MANAGER:GetScene(NS.stationScene)
+    if not scene then return end
+    stationButtons = {
+        alignment = KEYBIND_STRIP_ALIGN_CENTER,
+        {
+            name = buttonName,
+            keybind = NS.stationKey or "UI_SHORTCUT_TERTIARY",
+            callback = function() Runner.Toggle() end,
+            enabled = function() return state.running or not maxedOut() end,
+        },
+    }
+    scene:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_SHOWING then
+            KEYBIND_STRIP:AddKeybindButtonGroup(stationButtons)
+        elseif newState == SCENE_HIDDEN then
+            KEYBIND_STRIP:RemoveKeybindButtonGroup(stationButtons)
+        end
+    end)
+end
+
 function Runner.Stop(reason)
     if state.running and reason then Core.Print("Stopped: %s", reason) end
     state.running = false
     state.waiting = nil
     state.action = nil
+    refreshButton()
 end
 
 local function later(fn, ms)
@@ -90,6 +135,7 @@ function Runner.Step()
         state.action = action
         state.iterations = n
         state.waiting = "craft"
+        state.inFlight = { action = action, n = n } -- kept by Stop: a batch finishes even if the player leaves
         Core.Print("Crafting %d x %s", n, action.label)
         action.Craft(n)
         return
@@ -108,6 +154,13 @@ end
 local function onCraftCompleted(_, craftSkill)
     if craftSkill ~= NS.craftingType then return end
     local inspiration = GetLastCraftingResultTotalInspiration and GetLastCraftingResultTotalInspiration() or 0
+    local flight = state.inFlight
+    state.inFlight = nil
+    if state.waiting ~= "craft" and flight then
+        -- Our batch, completed after the runner stopped (the player left the station): still measure it.
+        if NS.Game.OnCraftCompleted then NS.Game.OnCraftCompleted(flight.action, flight.n, inspiration) end
+        return
+    end
     if state.waiting ~= "craft" then
         -- A craft made by hand (or by another addon): measure it too.
         local manual = state.manual
@@ -120,11 +173,11 @@ local function onCraftCompleted(_, craftSkill)
     state.waiting = nil
     local action, n = state.action, state.iterations
     state.action = nil
-    if not atStation() then return Runner.Stop("left the station") end
     if action and action.after then action.after(n, inspiration) end
     if action and NS.Game.OnCraftCompleted then
         NS.Game.OnCraftCompleted(action, n, inspiration)
     end
+    if not atStation() then return Runner.Stop("left the station") end
     later(Runner.Step)
 end
 
@@ -164,7 +217,8 @@ function Runner.Start(quiet)
     end
     state.running = true
     state.waiting = nil
-    if not quiet then Core.Print("Started. Leaving the station (or the keybind) stops it.") end
+    if not quiet then Core.Print("Started. Leaving the station (or Stop levelling) stops it.") end
+    refreshButton()
     Runner.Step()
 end
 
@@ -185,6 +239,7 @@ end
 
 function Runner.Init()
     hookManualCrafts()
+    addStationButton()
     EVENT_NS = NS.name .. "Runner"
     EVENT_MANAGER:RegisterForEvent(EVENT_NS, EVENT_CRAFTING_STATION_INTERACT, onStationOpen)
     EVENT_MANAGER:RegisterForEvent(EVENT_NS, EVENT_END_CRAFTING_STATION_INTERACT, onStationEnd)

@@ -22,9 +22,22 @@
 --                                          "other" (any other refusal); nothing for SUCCESS
 --   Dealings.Buy(id, price, link, stack, secondsLeft, seller [, quality, name]) -> true, or false and why
 --                                          the purchase's calls for a listing by the game's id of it: clear the
---                                          pending purchase, set it by id and price, confirm. Refused: "busy"
---                                          (the trader awaits another answer), "unanswered" (the purchase before
---                                          it was neither answered nor given up yet, this visit), "not pending"
+--                                          pending purchase, set it by id and price, confirm. His purchase goes
+--                                          first: a search of the add-on's own that the game still holds unsent
+--                                          is taken back before it (TradingHouse.Yield). Refused: "busy" (the
+--                                          trader awaits another answer, or holds a search of his unsent),
+--                                          "unanswered" (the game still awaits the answer of the purchase before
+--                                          it), "not pending"
+--   Dealings.Awaited() -> true or false    whether the game awaits the answer of a purchase confirmed at this
+--                                          visit and has not given it up: read off the game's own trader, never
+--                                          remembered, so nothing is held back for an answer the game itself no
+--                                          longer waits for
+--   Dealings.Trace() -> text               what the trader said from the last purchase's confirm on, each with its
+--                                          milliseconds after it (awaiting, answer, gave up, error, a search
+--                                          sent), led by what it awaited as the confirm was made: for the one line
+--                                          of a purchase's end. A QUESTION'S LINE, to go once it is answered: what
+--                                          becomes of a purchase the game never answers (console.log 60783-60797),
+--                                          and whether the game says it awaits a purchase inside the confirm
 --
 -- The account's own listings, read when the game has fetched them itself (a request of the add-on's own locks the
 -- trader's Search), and a listing as it is posted:
@@ -87,6 +100,52 @@ local buying = { live = false }
 
 local Key = TradingHouse.Key
 
+-- What the trader said since the last confirm: the words and the milliseconds after it, TRACE_MOST at most, while
+-- TRACE_MS last.
+local TRACE_MOST, TRACE_MS = 12, 60000
+local trace = { live = false, at = 0, count = 0, before = "", words = {}, ms = {}, byUs = false }
+-- A TRADING_HOUSE_RESULT_* that names a request, in a word.
+local function Kind(responseType)
+  return responseType == TRADING_HOUSE_RESULT_PURCHASE_PENDING and "purchase"
+    or responseType == TRADING_HOUSE_RESULT_SEARCH_PENDING and "search"
+    or responseType == TRADING_HOUSE_RESULT_POST_PENDING and "posting"
+    or responseType == TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING and "cancel"
+    or responseType == TRADING_HOUSE_RESULT_LISTINGS_PENDING and "his listings" or tostring(responseType)
+end
+
+-- (Called while trace.live: the words are made only for a purchase's own minute.)
+local function Note(word, value)
+  local after = Clock.Ms() - trace.at
+  if after > TRACE_MS or trace.count >= TRACE_MOST then
+    trace.live = false
+    return
+  end
+  trace.count = trace.count + 1
+  trace.words[trace.count], trace.ms[trace.count] = word .. " " .. value, after
+end
+
+-- Begun before the confirm where the add-on makes it (Dealings.Buy), so that what the trader awaited is read
+-- before the purchase; as it is seen made (the hook) where the game's own screen makes it.
+local function BeginTrace(byUs)
+  if trace.byUs and not byUs then
+    trace.byUs = false          -- (the hook of the confirm Dealings.Buy is making: begun already)
+    return
+  end
+  local what, _, lock, queued = TradingHouse.Awaits()
+  trace.live, trace.at, trace.count, trace.byUs = true, Clock.Ms(), 0, byUs
+  trace.before = string.format("the trader awaited %s%s, %s, its search cooldown at %.0f ms", what or "nothing",
+    lock and (" (" .. lock .. ")") or "", queued and "a search waiting to be sent" or "no search waiting",
+    TradingHouse.Cooldown() or 0)
+end
+
+function Dealings.Trace()
+  local text = "at the confirm " .. trace.before
+  for i = 1, trace.count do
+    text = text .. string.format("%s %s +%.0f ms", i == 1 and "; then" or ",", trace.words[i], trace.ms[i])
+  end
+  return trace.count == 0 and text .. "; then nothing" or text
+end
+
 local function Fill(record, link, stack, price, secondsLeft, seller, id, since, quality, name)
   local guildId, guildName = TradingHouse.Open()
   record.live, record.guildId, record.guildName, record.link, record.stack, record.price = true, guildId, guildName or "", link, stack, price
@@ -133,7 +192,7 @@ local function OnPendingById(id, price)
   if slot and FillFromSlot(pending, slot) then
     Signal.Emit("purchase pending")
   elseif not slot then
-    Log.Add("buy", "a purchase was made pending by a listing's id that the page on show does not hold: it cannot be booked")
+    Log.Add("buy B01", "a purchase was made pending by a listing's id that the page on show does not hold: it cannot be booked")
   end
 end
 
@@ -146,8 +205,9 @@ local function OnConfirmed()
     return
   end
   if sent.live then
-    Log.Add("buy", "a purchase was confirmed while the one before it was not answered: the answer books the later")
+    Log.Add("buy B01", "a purchase was confirmed while the one before it was not answered: the answer books the later")
   end
+  BeginTrace()
   Fill(sent, pending.link, pending.stack, pending.price, 0, pending.seller, pending.id, pending.ends, pending.quality,
     pending.name)
   sent.guildId, sent.guildName, sent.held = pending.guildId, pending.guildName, true
@@ -201,9 +261,9 @@ local function Cancelled()
   end
   cancelling.live = false
   if not cancelling.link then
-    Log.Add("capture", "a cancel went through and the listing sent could not be read: not caught")
+    Log.Add("capture C07", "a cancel went through and the listing sent could not be read: not caught")
   elseif cancelling.id and Holds(cancelling.id) then
-    Log.Add("capture", "a cancel went through and the listing read as it was sent is still on his list: not caught")
+    Log.Add("capture C07", "a cancel went through and the listing read as it was sent is still on his list: not caught")
   else
     Signal.Emit("listing cancelled", cancelling.guildId, cancelling.link, cancelling.stack, cancelling.price,
       cancelling.left, cancelling.quality, cancelling.name)
@@ -225,6 +285,9 @@ local function Refusal(result)
 end
 
 local function OnResponse(responseType, result)
+  if trace.live then
+    Note("answer " .. Kind(responseType), result == TRADING_HOUSE_RESULT_SUCCESS and "ok" or tostring(result))
+  end
   local ok = result == TRADING_HOUSE_RESULT_SUCCESS
   local guildId = TradingHouse.Open()
   if responseType == TRADING_HOUSE_RESULT_PURCHASE_PENDING then
@@ -233,13 +296,13 @@ local function OnResponse(responseType, result)
       Signal.Emit("purchase answered", ok, sent.guildId, sent.link, sent.stack, sent.price, sent.ends, sent.seller, sent.id,
         sent.quality, sent.name, sent.guildName, Refusal(result))
     else
-      Log.Add("buy", "a purchase was answered and no listing was known to be pending: not booked")
+      Log.Add("buy B01", "a purchase was answered and no listing was known to be pending: not booked")
     end
   elseif responseType == TRADING_HOUSE_RESULT_POST_PENDING then
     if ok and posting.live and posting.link then
       Signal.Emit("listing posted", posting.guildId, posting.link, posting.stack, posting.price, posting.quality, posting.name)
     elseif ok then
-      Log.Add("capture", "a posting went through and %s: not caught", posting.live and "the item sent could not be read"
+      Log.Add("capture C07", "a posting went through and %s: not caught", posting.live and "the item sent could not be read"
         or "no posting was seen sent")
     end
     posting.live = false
@@ -257,6 +320,9 @@ local function OnResponse(responseType, result)
 end
 
 local function OnTimeout(responseType)
+  if trace.live then
+    Note("gave up", Kind(responseType))
+  end
   if responseType == TRADING_HOUSE_RESULT_POST_PENDING then
     posting.live = false
   elseif responseType == TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING then
@@ -292,13 +358,37 @@ Signal.On("trader opened", Attach)
 Signal.On("trader left", Leave)
 Events.On(EVENT_TRADING_HOUSE_RESPONSE_RECEIVED, "trader answer: dealings", OnResponse)
 Events.On(EVENT_TRADING_HOUSE_RESPONSE_TIMEOUT, "trader silence: dealings", OnTimeout)
+Events.On(EVENT_TRADING_HOUSE_AWAITING_RESPONSE, "trader awaits: dealings", function(responseType)
+  if trace.live then
+    Note("awaiting", Kind(responseType))
+  end
+end)
+Events.On(EVENT_TRADING_HOUSE_ERROR, "trader error: dealings", function(code)
+  if trace.live then
+    Note("error", tostring(code))
+  end
+end)
+Signal.On("search asked", function(_, _, page)
+  if trace.live then
+    Note("a search sent, page", tostring(page))
+  end
+end)
+
+function Dealings.Awaited()
+  if not (sent.live and sent.held) then
+    return false
+  end
+  local what, _, lock = TradingHouse.Awaits()
+  return what == "a purchase" and lock ~= "given up"
+end
 
 function Dealings.Buy(id, price, link, stack, secondsLeft, seller, quality, name)
+  if Dealings.Awaited() then
+    return false, "unanswered"
+  end
+  TradingHouse.Yield()
   if not TradingHouse.Free() then
     return false, "busy"
-  end
-  if sent.live and sent.held then
-    return false, "unanswered"
   end
   local id64 = type(id) == "string" and StringToId64(id) or id
   buying.live, buying.link, buying.stack, buying.secondsLeft, buying.seller = true, link, stack, secondsLeft, seller
@@ -309,7 +399,9 @@ function Dealings.Buy(id, price, link, stack, secondsLeft, seller, quality, name
   if not pending.live then
     return false, "not pending"
   end
+  BeginTrace(true)
   ConfirmPendingItemPurchase()
+  trace.byUs = false
   return true
 end
 

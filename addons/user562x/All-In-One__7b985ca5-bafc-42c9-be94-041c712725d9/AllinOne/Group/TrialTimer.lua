@@ -2,6 +2,7 @@ local ME = AllinOne
 local DT = ME.DungeonsTrials
 local TT = {}
 ME.TrialTimer = TT
+TT.featureName = "Trial & Archive Timer"
 
 --------------------------------------------------
 -- Config
@@ -812,8 +813,8 @@ function TT:SubmenuOption()
     return {
         type    = "submenu",
         name    = "Trial & Archive Timer",
-        tooltip = "Shows on screen:\n" .. ME:Bullets({
-            "In trials: your time, vitality, deaths and score",
+        tooltip = "Shows a timer on screen:\n" .. ME:Bullets({
+            "In vet trials and arenas: your time, vitality, deaths and score",
             "In the Infinite Archive: your run and progress",
         }),
         options = {
@@ -823,8 +824,9 @@ function TT:SubmenuOption()
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = DEFAULTS.trialTimerShow,
-                tooltip = "Shows your trial's time, vitality, deaths and score on screen while you're in a trial.\n"
-                       .. ME:Bullets({ "Also works in arenas", "Stays up after the trial ends until you leave" }),
+                tooltip = "Shows your time, vitality, deaths and score on screen in a vet trial.\n"
+                       .. ME:Bullets({ "Also works in arenas", "Stays up after the trial ends until you leave" })
+                       .. "\n\n" .. ME:DefaultTip("No"),
                 getFunc = function() return SV().trialTimerShow end,
                 setFunc = function(val)
                     SV().trialTimerShow = val
@@ -842,7 +844,7 @@ function TT:SubmenuOption()
                 type       = "button",
                 name       = "Move / Scale",
                 buttonText = "Move / Scale",
-                tooltip    = "Moves and scales your timer for trials.\n\n" .. AllinOne:MoveTip(),
+                tooltip    = "Places your timer for trials.\n\n" .. AllinOne:MoveTip(),
                 func       = function() TT:StartMove("trial") end,
             },
             {
@@ -850,13 +852,13 @@ function TT:SubmenuOption()
                 name     = "Show",
                 choices  = self.trialChoices,
                 default  = AllValues(self.trialChoices),
-                tooltip  = "What your trial timer shows:\n" .. ME:Bullets({
+                details  = "What your trial timer shows:\n" .. ME:Bullets({
                             "Time: how long the trial has been going",
                             "Vitality: how many revives your group has left",
                             "Deaths: how many times your group has died",
                             "Score: your score so far",
                             "Best Score: your best score for this trial",
-                        }) .. "\n\n" .. ME:TipGood("Default is all of them."),
+                        }) .. "\n\n" .. ME:DefaultTip("All of them"),
                 disabled = TrialOff,
                 getFunc  = function() return ChecklistGet(TT.trialChoices, TRIAL_KEYS) end,
                 setFunc  = function(values) ChecklistSet(TRIAL_KEYS, values) end,
@@ -866,10 +868,10 @@ function TT:SubmenuOption()
                 name     = "Hide Game's Score",
                 preset   = "YES_NO",
                 default  = DEFAULTS.trialTimerHideGameScore,
-                tooltip  = "While your trial timer is showing, hides the game's own:\n" .. ME:Bullets({
+                tooltip  = "While your trial timer is up, hides the game's own:\n" .. ME:Bullets({
                             "Lives and score that pop up in the bottom left",
                             "Score in your loot log",
-                        }) .. "\n\nYour timer already shows them.",
+                        }) .. "\n\nYour timer already shows them.\n\n" .. ME:DefaultTip("No"),
                 disabled = TrialOff,
                 getFunc  = function() return SV().trialTimerHideGameScore end,
                 setFunc  = function(val)
@@ -883,20 +885,12 @@ function TT:SubmenuOption()
                 name    = "Enabled",
                 preset  = "YES_NO",
                 default = DEFAULTS.trialTimerArchive,
-                tooltip = "Shows your Infinite Archive run:\n" .. ME:Bullets({
-                    "Time",
-                    "Revives left",
-                    "Deaths",
-                    "Score",
+                tooltip = "Shows your Infinite Archive run on screen:\n" .. ME:Bullets({
+                    "Time, revives left, deaths and score",
                     "Your Arc, Cycle and Stage",
                     "Stages until the next Cycle Boss and Arc Boss",
-                }),
-                details = ME:Bullets({
-                    "Every Cycle is 3 stages, and the 3rd is the Cycle Boss",
-                    "After 5 Cycles you fight the Arc Boss, " .. ARCHIVE.arcBoss,
-                    "Cycle Bosses are random, so the game doesn't say which one is next",
-                    "Deaths count you and your duo partner",
-                }),
+                }) .. "\n\nEvery Cycle is 3 stages, and the 3rd is the Cycle Boss. After 5 Cycles comes the Arc Boss, " .. ARCHIVE.arcBoss
+                    .. ". Cycle Bosses are random, so it can't say which one is next.\n\n" .. ME:DefaultTip("No"),
                 getFunc = function() return SV().trialTimerArchive end,
                 setFunc = function(val)
                     SV().trialTimerArchive = val
@@ -914,7 +908,7 @@ function TT:SubmenuOption()
                 type       = "button",
                 name       = "Move / Scale",
                 buttonText = "Move / Scale",
-                tooltip    = "Moves and scales your timer for the Infinite Archive, separately from your trial timer.\n\n" .. AllinOne:MoveTip(),
+                tooltip    = "Places your timer for the Infinite Archive, separate from your trial timer.\n\n" .. AllinOne:MoveTip(),
                 func       = function() TT:StartMove("archive") end,
             },
             {
@@ -922,13 +916,13 @@ function TT:SubmenuOption()
                 name     = "Show",
                 choices  = self.archiveChoices,
                 default  = AllValues(self.archiveChoices),
-                tooltip  = "What your Infinite Archive timer shows:\n" .. ME:Bullets({
+                details  = "What your Infinite Archive timer shows:\n" .. ME:Bullets({
                             "Time: how long the run has been going",
                             "Revives: how many revives you have left",
-                            "Deaths: how many times you and your partner died",
+                            "Deaths: how many times you and your duo partner died",
                             "Score: your score so far",
                             "Progress: your Arc, Cycle and Stage, and stages until the next boss",
-                        }) .. "\n\n" .. ME:TipGood("Default is all of them."),
+                        }) .. "\n\n" .. ME:DefaultTip("All of them"),
                 disabled = ArchiveOff,
                 getFunc  = function() return ChecklistGet(TT.archiveChoices, ARCHIVE_KEYS) end,
                 setFunc  = function(values) ChecklistSet(ARCHIVE_KEYS, values) end,
@@ -938,10 +932,10 @@ function TT:SubmenuOption()
                 name     = "Hide Game's Score",
                 preset   = "YES_NO",
                 default  = DEFAULTS.trialTimerArchiveHideGameScore,
-                tooltip  = "While your Infinite Archive timer is showing, hides the game's own:\n" .. ME:Bullets({
+                tooltip  = "While your Infinite Archive timer is up, hides the game's own:\n" .. ME:Bullets({
                             "Lives and score that pop up in the bottom left",
                             "Score in your loot log",
-                        }) .. "\n\nYour timer already shows them.",
+                        }) .. "\n\nYour timer already shows them.\n\n" .. ME:DefaultTip("No"),
                 disabled = ArchiveOff,
                 getFunc  = function() return SV().trialTimerArchiveHideGameScore end,
                 setFunc  = function(val)
@@ -954,8 +948,8 @@ function TT:SubmenuOption()
                 name     = "Hide Archive Tracker",
                 preset   = "YES_NO",
                 default  = DEFAULTS.trialTimerHideArchiveTracker,
-                tooltip  = "While your Infinite Archive timer is showing, hides the game's Infinite Archive section under your quest tracker.\n\n"
-                        .. ME:Bullets({ "Your timer already shows your Arc, Cycle and Stage", "Your quests still show" }),
+                tooltip  = "While your Infinite Archive timer is up, hides the game's Infinite Archive box under your quest tracker. Your timer already shows your Arc, Cycle and Stage, and your quests still show.\n\n"
+                        .. ME:DefaultTip("No"),
                 disabled = ArchiveOff,
                 getFunc  = function() return SV().trialTimerHideArchiveTracker end,
                 setFunc  = function(val)
@@ -981,7 +975,7 @@ function TT:SubmenuOption()
                 type     = "colorpicker",
                 name     = ME.RainbowText("Text Color"),
                 default  = DEFAULTS.trialTimerColor,
-                tooltip  = "The color of your timer's text, for trials and the Infinite Archive.",
+                tooltip  = "The color of your timer's text, for trials and the Infinite Archive.\n\n" .. ME:DefaultTip("White"),
                 disabled = BothOff,
                 sample   = function()
                     local r, g, b = TextColor()

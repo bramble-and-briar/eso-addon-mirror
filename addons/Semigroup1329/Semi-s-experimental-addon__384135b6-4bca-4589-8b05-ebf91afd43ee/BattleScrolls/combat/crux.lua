@@ -24,7 +24,7 @@
 -- No class gate: Crux is reachable on any class via subclassing.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

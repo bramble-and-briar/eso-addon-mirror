@@ -9,7 +9,7 @@
 ---Decoded encounter is the fully expanded Encounter structure (not compact)
 ---@alias DecodedEncounter Encounter
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

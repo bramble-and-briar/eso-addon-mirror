@@ -107,7 +107,7 @@ local function WarnOut(lowest)
     if warnedOut or not QOL.SV().chargeWarn then return end
     warnedOut = true
     QOL.OutOfGemsAlert()
-    QOL.Msg("A weapon is down to " .. lowest .. "% charge and you have no filled soul gems left.")
+    QOL.Msg("A weapon is down to " .. lowest .. "% charge and you have no filled soul gems left.", "charge", "imp")
 end
 
 local function Run()
@@ -136,7 +136,7 @@ local function Run()
     if charged > 0 then
         local what = charged == 1 and "1 weapon" or (charged .. " weapons")
         local with = usedCrown == charged and "Crown soul gems" or (usedCrown > 0 and "soul gems (Crown ones too)" or "soul gems")
-        QOL.Msg("Charged " .. what .. " with " .. with .. " (" .. CountGems(plain) .. " soul gems and " .. CountGems(crown) .. " Crown soul gems left).")
+        QOL.Msg("Charged " .. what .. " with " .. with .. " (" .. CountGems(plain) .. " soul gems and " .. CountGems(crown) .. " Crown soul gems left).", "charge", "minor")
     end
     if charged < #weapons then WarnOut(lowest) end
 end

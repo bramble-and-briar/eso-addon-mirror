@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Hopthings/MissingIngredients__da832e2d-19c2-49d4-9a20-522a3c3cf7e1",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Hopthings",
+  "canonical_id": "bethesda:da832e2d-19c2-49d4-9a20-522a3c3cf7e1",
+  "content_id": "da832e2d-19c2-49d4-9a20-522a3c3cf7e1",
+  "deleted": false,
+  "fingerprint": "439d4e4420a33f5d55a0ae4a71c507e5b76874f105ed64bb4ba7bbe438a36c02",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "da832e2d-19c2-49d4-9a20-522a3c3cf7e1",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/da832e2d-19c2-49d4-9a20-522a3c3cf7e1",
+  "title": "MissingIngredients"
+}

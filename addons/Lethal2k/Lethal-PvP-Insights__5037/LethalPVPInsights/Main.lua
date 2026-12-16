@@ -228,6 +228,7 @@ local function OnLoaded(_, addonName)
 
     PDI.sv = ZO_SavedVars:NewAccountWide("PVPDataInsight_SV", 1, nil, PDI.defaults)
     PDI.SwitchServerData()             -- NA and EU data never mix: load this megaserver's
+    PDI.AdoptCompanionData()           -- the Companion's files: one global table
     -- the addon was renamed (folder PVPDataInsight -> LethalPVPInsights): the old copy must go
     pcall(function()
         local AM = GetAddOnManager()

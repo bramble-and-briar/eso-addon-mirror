@@ -92,13 +92,17 @@ function A:InitSettings()
 
 	-- disable: a function that greys the row out (rows that belong to the other style)
 	local function toggle(key, after, disable)
+		local default = self.defaults[key]
+		if default == nil then
+			default = self.SLOT_DEFAULTS[key]
+		end
 		panel:AddSetting({
 			type = L.ST_CHECKBOX,
 			label = S[key],
 			disable = disable,
-			default = self.defaults[key],
+			default = default,
 			getFunction = function()
-				return self.sv[key]
+				return self:Get(key)
 			end,
 			setFunction = function(value)
 				self:Set(key, value and true or false)
@@ -294,6 +298,24 @@ function A:InitSettings()
 	slider("skillSize", " %", 10, skillsLayout)
 	slider("skillX", " px", 10, skillsLayout)
 	slider("skillY", " px", 10, skillsLayout)
+
+	-- Seething Fury's crystals, both designs (Fury.lua)
+	panel:AddSetting({ type = SECTION, label = S.furySection })
+	local function furyLayout()
+		self:FuryLayout()
+	end
+	local function noFury()
+		return not self.sv.fury
+	end
+	toggle("fury", function()
+		furyLayout()
+		refresh()
+	end)
+	toggle("furyEmpty", furyLayout, noFury)
+	slider("furyWarn", " s", 1, furyLayout, noFury)
+	slider("furySize", " %", 10, furyLayout, noFury)
+	slider("furyX", " px", 10, furyLayout, noFury)
+	slider("furyY", " px", 10, furyLayout, noFury)
 
 	panel:AddSetting({ type = SECTION, label = S.emberSection })
 	slider("size", " %", 10, layout, emberOnly)

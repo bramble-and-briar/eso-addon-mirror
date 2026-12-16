@@ -1,6 +1,7 @@
 local ME = AllinOne
 local FS = {}
 ME.FriendsStatus = FS
+FS.featureName = "Friends' Status"
 
 --------------------------------------------------
 -- Config
@@ -14,14 +15,14 @@ local ONLINE_TEXT            = "<<1>> is |c33DD33online|r."
 local ONLINE_CHARACTER_TEXT  = "<<1>> (<<2>>) is |c33DD33online|r."
 local OFFLINE_TEXT           = "<<1>> is |cFF4444offline|r."
 local OFFLINE_CHARACTER_TEXT = "<<1>> (<<2>>) is |cFF4444offline|r."
-local SWITCH_TEXT            = "<<1>> is on <<2>>."
+local SWITCH_TEXT            = "<<1>> switched to <<2>>."
 local ARRIVAL_TEXT           = "<<1>> arrived in your zone."
 local ARRIVAL_CHARACTER_TEXT = "<<1>> (<<2>>) arrived in your zone."
 local ONLINE_ZONE_TEXT       = "<<1>> is |c33DD33online|r in your zone."
 local ONLINE_ZONE_CHARACTER_TEXT = "<<1>> (<<2>>) is |c33DD33online|r in your zone."
 local IN_ZONE_TEXT           = "<<1>> is in your zone."
 local IN_ZONE_CHARACTER_TEXT = "<<1>> (<<2>>) is in your zone."
-local SWITCH_ZONE_TEXT       = "<<1>> is on <<2>>, in your zone."
+local SWITCH_ZONE_TEXT       = "<<1>> switched to <<2>>, in your zone."
 local HERE_TEXT              = "In your zone: <<1>>."
 
 local SAMPLE_NAME      = "user562"
@@ -312,6 +313,20 @@ end
 --------------------------------------------------
 -- Friends List
 --------------------------------------------------
+local states    = {}
+local statePool = {}
+
+local function NewState(displayName)
+    local state = statePool[displayName]
+    if not state then
+        state = {}
+        statePool[displayName] = state
+    end
+    state.online, state.raw, state.alliance, state.zone, state.report, state.tag = false, "", nil, nil, false, nil
+    states[displayName] = state
+    return state
+end
+
 local function ReadFriends(states)
     if not (GetNumFriends and GetFriendInfo) then return end
     local showFavorites = ShowFavorites()
@@ -321,20 +336,19 @@ local function ReadFriends(states)
             local online = status ~= nil and status ~= PLAYER_STATUS_OFFLINE
             local raw, alliance, zoneId, zoneName = "", nil, nil, nil
             if online then raw, alliance, zoneId, zoneName = RawCharacter(friendIndex) end
-            states[displayName] = {
-                online   = online,
-                raw      = raw or "",
-                alliance = alliance,
-                zone     = ZoneKey(zoneId, zoneName),
-                report   = not showFavorites or IsFavorite(displayName),
-            }
+            local state = NewState(displayName)
+            state.online   = online
+            state.raw      = raw or ""
+            state.alliance = alliance
+            state.zone     = ZoneKey(zoneId, zoneName)
+            state.report   = not showFavorites or IsFavorite(displayName)
         end
     end
 end
 
 function FS:Check(silent)
     checkId = checkId + 1
-    local states = {}
+    for displayName in pairs(states) do states[displayName] = nil end
     ReadFriends(states)
     self:ReadGuilds(states)
 
@@ -344,6 +358,10 @@ function FS:Check(silent)
 
     for displayName, entry in pairs(people) do
         if entry.seen ~= checkId then people[displayName] = nil end
+    end
+
+    for displayName in pairs(statePool) do
+        if not states[displayName] then statePool[displayName] = nil end
     end
 end
 
@@ -373,20 +391,19 @@ function FS:ReadGuilds(states)
                     local zone = ZoneKey(zoneId, zoneName)
                     local state = states[displayName]
                     if not state then
-                        states[displayName] = { online = online, raw = raw, alliance = alliance, zone = zone, report = true, tag = tag }
+                        state = NewState(displayName)
+                        state.online, state.raw, state.alliance, state.zone, state.report, state.tag = online, raw, alliance, zone, true, tag
                     else
                         state.report = true
-                        if online and not state.online then
-                            state.online = true
-                            state.raw = raw
-                            state.alliance = alliance
-                            state.zone = zone
-                            state.tag = tag
-                        elseif online and state.raw == "" then
-                            state.raw = raw
+                        if not online then
+                            state.online = false
+                            state.raw = ""
+                            state.zone = nil
+                        elseif state.online then
+                            if state.raw == "" then state.raw = raw end
                             state.alliance = state.alliance or alliance
+                            if state.zone == nil then state.zone = zone end
                         end
-                        if online and state.zone == nil then state.zone = zone end
                     end
                 end
             end
@@ -395,6 +412,11 @@ function FS:ReadGuilds(states)
 end
 
 local function OnFriendEvent()
+    FS:Check()
+end
+
+local function OnGuildEvent(_, guildId, displayName)
+    if type(displayName) == "string" and not people[displayName] and not IsFavorite(displayName, guildId) then return end
     FS:Check()
 end
 
@@ -410,7 +432,7 @@ function FS:Refresh()
         end
         for i = 1, #GUILD_EVENTS do
             if GUILD_EVENTS[i] then
-                EVENT_MANAGER:RegisterForEvent(UPDATE_NAME .. "Guild" .. i, GUILD_EVENTS[i], OnFriendEvent)
+                EVENT_MANAGER:RegisterForEvent(UPDATE_NAME .. "Guild" .. i, GUILD_EVENTS[i], OnGuildEvent)
             end
         end
         EVENT_MANAGER:RegisterForUpdate(UPDATE_NAME, CHECK_INTERVAL, OnFriendEvent)
@@ -418,6 +440,8 @@ function FS:Refresh()
     elseif watching then
         watching = false
         people = {}
+        states = {}
+        statePool = {}
         for i = 1, #FRIEND_EVENTS do
             if FRIEND_EVENTS[i] then
                 EVENT_MANAGER:UnregisterForEvent(UPDATE_NAME .. i, FRIEND_EVENTS[i])
@@ -666,8 +690,8 @@ function FS:GetOptions()
             name    = "Friends' Status",
             icon    = SUBMENU_ICON,
             tooltip = function()
-                return "Tells you in chat when these people come online or go offline:\n"
-                    .. ME:Bullets({ "Your friends", "People you've favorited in your guilds" })
+                return "Tells you in chat when these people log on or off:\n"
+                    .. ME:Bullets({ "Your friends", ME:GameIcon("favorite") .. "People you've favorited in your guilds" })
                     .. "\n\n" .. ME:SavedTip(scope, "friends")
             end,
             options = {
@@ -677,8 +701,9 @@ function FS:GetOptions()
                     name    = "Enabled",
                     preset  = "YES_NO",
                     default = defaults.friendsStatusEnabled,
-                    tooltip = "Shows a message in chat when a friend or guild favorite comes online, goes offline, or arrives in your zone.\n\n"
-                       .. "Highlight one in text chat and press Select to see that player's options.",
+                    tooltip = "Shows a chat message when a friend or guild favorite logs on, logs off or arrives in your zone.\n\n"
+                       .. "Highlight one in text chat and press " .. ME:ActionButton("UI_SHORTCUT_PRIMARY", "A") .. " Select to see that player's options.\n\n"
+                       .. ME:DefaultTip("No"),
                     getFunc = function() return SV().friendsStatusEnabled end,
                     setFunc = function(val)
                         SV().friendsStatusEnabled = val
@@ -690,15 +715,13 @@ function FS:GetOptions()
                     name     = "Show",
                     choices  = FS.showChoices,
                     default  = defaults.friendsStatusShow,
-                    tooltip  = "Who you get messages about.\n\nTo favorite someone:\n" .. ME:Bullets({
-                                "Highlight them in your Friends list or a Guild Roster",
-                                "Press the left stick",
-                            }) .. "\n\nFavorites show a star next to their name.",
-                    details  = function()
-                        if ShowFavorites() then
-                            return "Only tells you about the people you've favorited in your Friends list and Guild Rosters."
-                        end
-                        return "Tells you about all your friends, plus anyone you've favorited in your Guild Rosters."
+                    tooltip  = function()
+                        return "Who you get messages about:\n" .. ME:Bullets({
+                                "All Friends: all your friends, plus your guild favorites",
+                                "Favorites: only people you've favorited",
+                            }) .. "\n\nTo favorite someone, highlight them in your Friends list or a Guild Roster and press "
+                            .. ME:ActionButton("UI_SHORTCUT_LEFT_STICK", "LS") .. ". Favorites get a " .. ME:GameIcon("favorite") .. "star.\n\n"
+                            .. ME:DefaultTip("All Friends")
                     end,
                     disabled = IsOff,
                     getFunc  = function() return SV().friendsStatusShow end,
@@ -712,7 +735,7 @@ function FS:GetOptions()
                     name     = "Show Online",
                     preset   = "YES_NO",
                     default  = defaults.friendsStatusOnline,
-                    tooltip  = "Shows a message when someone comes online.",
+                    tooltip  = "Shows a message when someone logs on.\n\n" .. ME:DefaultTip("Yes"),
                     sample   = function() return Sample(true) end,
                     disabled = IsOff,
                     getFunc  = function() return SV().friendsStatusOnline end,
@@ -723,7 +746,7 @@ function FS:GetOptions()
                     name     = "Show Offline",
                     preset   = "YES_NO",
                     default  = defaults.friendsStatusOffline,
-                    tooltip  = "Shows a message when someone goes offline.",
+                    tooltip  = "Shows a message when someone logs off.\n\n" .. ME:DefaultTip("Yes"),
                     sample   = function() return Sample(false) end,
                     disabled = IsOff,
                     getFunc  = function() return SV().friendsStatusOffline end,
@@ -736,10 +759,10 @@ function FS:GetOptions()
                     default  = defaults.friendsStatusArrival,
                     tooltip  = "Tells you when someone is in the same zone as you:\n" .. ME:Bullets({
                                 "They arrive in your zone, like when they travel to you",
-                                "They come online or switch characters while in your zone",
-                                "You arrive in a zone where they are: one line lists everyone there",
-                            }) .. "\n\nIt follows " .. ME:TipName("Show") .. ", so it's all your friends or just your favorites.\n\n"
-                            .. "The game only says the zone, not the instance, so they might be in a different copy of it.",
+                                "They log on or switch characters in your zone",
+                                "You arrive in a zone where they are, with one line listing everyone there",
+                            }) .. "\n\nIt follows " .. ME:TipName("Show") .. ". The game only says the zone, so they might be in another copy of it.\n\n"
+                            .. ME:DefaultTip("No"),
                     sample   = ArrivalSample,
                     disabled = IsOff,
                     getFunc  = function() return SV().friendsStatusArrival end,
@@ -750,10 +773,7 @@ function FS:GetOptions()
                     name     = "Show Character Name",
                     preset   = "YES_NO",
                     default  = defaults.friendsStatusCharacter,
-                    tooltip  = "Shows:\n" .. ME:Bullets({
-                                "Which character someone is on, next to their name",
-                                "When they switch characters",
-                            }),
+                    tooltip  = "Shows which character someone is on next to their name, and tells you when they switch characters.\n\n" .. ME:DefaultTip("Yes"),
                     sample   = function() return Sample(true) end,
                     disabled = IsOff,
                     getFunc  = function() return SV().friendsStatusCharacter end,

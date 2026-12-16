@@ -95,29 +95,14 @@ Win.Button = Button
 
 function Win:BuildTabs()
     self.tabs = {}
-    local parent, x = FurysCharacterTracker_WindowViews, 0
-    -- 1.7.0: with one more tab the row can run out of room, so the space around each title
-    -- shrinks until every tab fits.
-    local pad, textWidth, labels = 22, 0, {}
+    local parent = FurysCharacterTracker_WindowViews
     for i, view in ipairs(CT.VIEWS) do
-        local probe = WINDOW_MANAGER:CreateControl("FurysCharacterTracker_WindowTab" .. i, parent, CT_LABEL)
-        probe:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
-        probe:SetText(view.title)
-        textWidth = textWidth + zo_round(probe:GetTextWidth())
-        labels[i] = probe
-    end
-    local room = parent:GetWidth()
-    if room > 0 and textWidth + #CT.VIEWS * (pad + 2) > room then
-        pad = math.max(8, math.floor((room - textWidth) / #CT.VIEWS) - 2)
-    end
-    for i, view in ipairs(CT.VIEWS) do
-        local label = labels[i]
+        local label = WINDOW_MANAGER:CreateControl("FurysCharacterTracker_WindowTab" .. i, parent, CT_LABEL)
+        label:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
+        label:SetText(view.title)
         label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
         label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         label:SetMouseEnabled(true)
-        local width = zo_round(label:GetTextWidth()) + pad
-        label:SetDimensions(width, 30)
-        label:SetAnchor(LEFT, parent, LEFT, x, 0)
         -- The violet line under the tab you are on.
         local line = T.Rect("FurysCharacterTracker_WindowTab" .. i .. "Line", parent, T.VIOLET, DL_CONTROLS, 2)
         line:SetAnchor(BOTTOMLEFT, label, BOTTOMLEFT, 4, 2)
@@ -129,7 +114,42 @@ function Win:BuildTabs()
         SetTip(label, function() return view.tip end)
         label:SetHandler("OnMouseUp", function(_, _, upInside) if upInside then self:Show(view.id) end end)
         self.tabs[i] = tab
-        x = x + width + 2
+    end
+    self:LayoutTabs()
+end
+
+-- 2026.12.11.03: only the tabs turned on in Settings > Tabs to track sit in the row. Laid out again
+-- only when that list changes.
+function Win:LayoutTabs()
+    local shown, ids = {}, {}
+    for _, view in ipairs(Board.Views()) do shown[view.id] = true ids[#ids + 1] = view.id end
+    local key = table.concat(ids, ",")
+    if key == self.tabsKey then return end
+    self.tabsKey = key
+    local parent, x = FurysCharacterTracker_WindowViews, 0
+    -- 1.7.0: with many tabs the row can run out of room, so the space around each title
+    -- shrinks until every tab fits.
+    local pad, textWidth = 22, 0
+    for _, tab in ipairs(self.tabs) do
+        if shown[tab.view.id] then textWidth = textWidth + zo_round(tab.label:GetTextWidth()) end
+    end
+    local room = parent:GetWidth()
+    if room > 0 and textWidth + #ids * (pad + 2) > room then
+        pad = math.max(8, math.floor((room - textWidth) / #ids) - 2)
+    end
+    for _, tab in ipairs(self.tabs) do
+        local label = tab.label
+        label:ClearAnchors()
+        tab.shown = shown[tab.view.id] == true
+        label:SetHidden(not tab.shown)
+        if tab.shown then
+            local width = zo_round(label:GetTextWidth()) + pad
+            label:SetDimensions(width, 30)
+            label:SetAnchor(LEFT, parent, LEFT, x, 0)
+            x = x + width + 2
+        else
+            tab.line:SetHidden(true)
+        end
     end
 end
 
@@ -174,16 +194,13 @@ function Win:Initialize()
         copy = function() CT.TextWindow:ShowCopy(CT.Pages.DiscordTable(CurrentView().id)) end,
         export = function() CT.ConfirmExport() end,
         scan = function() CT.ReadNow() end,
-        removed = function() CT.Roster:ShowAll(); self:Refresh() end,
     }
-    local previous
+    -- 2026.12.11.01 (list standard): the Account drop-down and the search box sit on the left,
+    -- the actions on the right with Copy for Discord and Export to Excel last (Win:LayoutFooter).
     self.footer = {}
     for i, def in ipairs(X.FOOTER) do
-        local width = 44 + 8 * #def.label
-        local button = Button("FurysCharacterTracker_WindowFooter" .. i, FurysCharacterTracker_WindowFooter, def.label, width, def.tip, actions[def.id])
-        if previous then button:SetAnchor(LEFT, previous, RIGHT, 8, 0) else button:SetAnchor(LEFT, FurysCharacterTracker_WindowFooter, LEFT, 0, 0) end
+        local button = Button("FurysCharacterTracker_WindowFooter" .. i, FurysCharacterTracker_WindowFooter, def.label, 80, def.tip, actions[def.id])
         self.footer[def.id] = button
-        previous = button
     end
 
     FurysCharacterTracker_WindowLegend:SetText(X.LEGEND)
@@ -193,14 +210,16 @@ function Win:Initialize()
     SetTip(FurysCharacterTracker_WindowSummary, function() return self.summaryTip end)
 
     -- Which account and megaserver you are looking at.
-    local picker = Button("FurysCharacterTracker_WindowAccount", FurysCharacterTracker_Window, "", 300, X.ACCOUNT_TIP, function(control) Win.PickAccount(control) end)
-    picker:SetAnchor(TOPRIGHT, FurysCharacterTracker_Window, TOPRIGHT, -52, 12)
+    -- 2026.12.11.01: a standard drop-down (ticked pick), first on the left under the board.
+    local picker = T.DropDown("FurysCharacterTracker_WindowAccount", FurysCharacterTracker_WindowFooter)
     self.accountButton = picker
+    self.search = T.SearchBox("FurysCharacterTracker_WindowSearch", FurysCharacterTracker_WindowFooter, 190, X.SEARCH_HINT,
+        function() self:Refresh() end, X.SEARCH_TIP)
 
     -- Settings: the gear left of the account button.
     local gear = WINDOW_MANAGER:CreateControl("FurysCharacterTracker_WindowSettings", FurysCharacterTracker_Window, CT_BUTTON)
     gear:SetDimensions(32, 32)
-    gear:SetAnchor(RIGHT, picker, LEFT, -10, 0)
+    gear:SetAnchor(TOPRIGHT, FurysCharacterTracker_Window, TOPRIGHT, -52, 10)
     gear:SetNormalTexture("/esoui/art/chatwindow/chat_options_up.dds")
     gear:SetPressedTexture("/esoui/art/chatwindow/chat_options_down.dds")
     gear:SetMouseOverTexture("/esoui/art/chatwindow/chat_options_over.dds")
@@ -253,6 +272,8 @@ end
 
 function Win:Show(viewId)
     if viewId then CT.sv.lastView = viewId end
+    CT.sv.boardOpened = true   -- 2026.12.11.08: the board is made ready after login from now on
+    self:StopWarm()
     if FurysCharacterTracker_Window:IsHidden() and self.resize then self.resize:Fit() end
     SCENE_MANAGER:ShowTopLevel(FurysCharacterTracker_Window)
     CT.Raise(FurysCharacterTracker_Window)
@@ -413,18 +434,50 @@ end
 
 -- Menus -------------------------------------------------------------------------------
 
-local function Marked(label, isCurrent)
-    return isCurrent and ("|cA08CFF" .. label .. "  <|r") or label
+-- 2026.12.11.01: the pick has a ticked box in front of it (LibFury), not color and "<" alone.
+local Marked = T.Pick
+
+-- The accounts and megaservers for the Account drop-down (yours first, then A to Z), and the
+-- one on the board now.
+local function AccountChoices()
+    local choices, current = {}, 1
+    for i, entry in ipairs(CT.Accounts()) do
+        choices[i] = { id = i, label = CT.ViewLabel(entry), text = CT.ViewLabel(entry) .. (entry == CT.home and "  (you)" or ""), entry = entry }
+        if entry.world == CT.view.world and entry.account == CT.view.account then current = i end
+    end
+    return choices, current
 end
 
 -- Dropdown of accounts and megaservers.
 function Win.PickAccount(owner)
-    ClearMenu()
-    for _, entry in ipairs(CT.Accounts()) do
-        local label = CT.ViewLabel(entry) .. (entry == CT.home and "  (you)" or "")
-        AddMenuItem(Marked(label, entry.world == CT.view.world and entry.account == CT.view.account), function() CT.SetView(entry) end)
+    local choices, current = AccountChoices()
+    T.ShowChoices(owner, choices, current, function(id) CT.SetView(choices[id].entry) end)
+end
+
+-- Filters left, actions right, Copy for Discord and Export to Excel last.
+function Win:LayoutFooter()
+    local f = self.footer
+    -- 2026.12.11.02: every button as wide as its text (measured here, not when it was made), 8
+    -- between them, and the search box takes the room that is left (120 to 220 wide).
+    local GAP_X = 8
+    local right = { f.timers, f.brag, f.scan, f.copy, f.export }
+    local used = self.accountButton:GetWidth() + GAP_X
+    for _, button in ipairs(right) do
+        local width = T.FitButton(button, 80)
+        if not button:IsControlHidden() then used = used + width + GAP_X end
     end
-    ShowMenu(owner)
+    local room = FurysCharacterTracker_WindowFooter:GetWidth() - used - 16
+    self.search:SetWidth(math.max(120, math.min(220, room)))
+    T.LayoutBar(FurysCharacterTracker_WindowFooter, { self.accountButton, self.search }, right, GAP_X)
+end
+
+-- The rows that hold what is in the search box: the name or anything a column on this tab says.
+local function SearchEntries(entries, columns, text)
+    return T.SearchRows(entries, text, function(e)
+        local parts = { tostring(e.name or "") }
+        for _, column in ipairs(columns) do parts[#parts + 1] = tostring(Board.Cell(column, e).text or "") end
+        return table.concat(parts, " ")
+    end)
 end
 
 -- Dropdown for one of your picks. The current choice is marked.
@@ -468,7 +521,7 @@ RowMenu = function(e, unread)   -- 1.9.21: declared above CellClick
     AddMenuItem("Remove " .. name .. " from the board", function()
         CT.Roster:Hide(e and e.id or unread.key)
         Win:Refresh()
-        U.Print("Removed %s from the board. \"Show removed\" under the board puts it back; logging in on it does too.", name)
+        U.Print("Turned %s off: it left the board and is not read when you log in on it. Character Tracker settings > Characters to track turns it back on.", name)
     end)
     ShowMenu()
 end
@@ -537,6 +590,56 @@ function Win:SetupTotals(totals)
             cell.label:SetMouseEnabled(false)
         end
     end
+end
+
+-- 2026.12.11.08 (release checks: the board's first open took 0.8 s, most of it making cells):
+-- 30 s after login, with the board closed and out of combat, the rows that fit in the window
+-- and their cells are made one row per frame, so the first open only fills them in. Only for
+-- players who have opened the board before. Opening the board stops it at once.
+-- 2026.12.13.02: the rows are made by a LibAsync task, one row per step, as many steps in a
+-- frame as this computer has time for (before: one row per frame on every computer).
+local WARM = CT.name .. "Warm"
+local warmTask = LibAsync:Create(WARM)
+local warmKeys, warmPool
+
+function Win:StopWarm()
+    if not warmKeys then return end
+    warmTask:Cancel()
+    for _, key in ipairs(warmKeys) do warmPool:ReleaseObject(key) end
+    warmKeys, warmPool = nil, nil
+end
+
+function Win:Warm()
+    if self.warmed or not CT.sv.boardOpened or not self.control:IsHidden() then return end
+    self.warmed = true
+    local view = CurrentView()
+    local count = zo_max(#Board.Columns(view), 3)
+    local entries, unread = Board.Rows(view)
+    local fit = math.ceil(self.list:GetHeight() / ROW_HEIGHT) + 1
+    if fit < 2 then fit = 20 end
+    local rows = zo_min(#entries + #unread, fit)
+    local pool = ZO_ScrollList_GetDataTypeTable(self.list, ROW_TYPE).pool
+    local keys = {}
+    warmKeys, warmPool = keys, pool
+    EnsureCells(FurysCharacterTracker_WindowTotals, count)
+    local function Step(task)
+        if warmKeys ~= keys then return false end   -- the board was opened: StopWarm gave the rows back
+        if #keys >= rows or not self.control:IsHidden() then
+            for _, key in ipairs(keys) do pool:ReleaseObject(key) end
+            warmKeys, warmPool = nil, nil
+            return false
+        end
+        if IsUnitInCombat("player") then
+            task:Delay(1000, Step)
+            return false
+        end
+        local row, key = pool:AcquireObject()
+        keys[#keys + 1] = key
+        EnsureCells(row, count)
+        for _, cell in ipairs(row.cells) do HookCell(cell) end
+        return true
+    end
+    warmTask:Call(Step)
 end
 
 -- Refresh -----------------------------------------------------------------------------
@@ -619,14 +722,20 @@ end
 
 function Win:Refresh()
     HideTip()
+    self:LayoutTabs()
     local view = CurrentView()
     local columns = Board.Columns(view)
     for _, tab in ipairs(self.tabs) do
         tab.active = tab.view == view
-        self:PaintTab(tab)
+        if tab.shown then self:PaintTab(tab) end
     end
 
     local entries, unread = Board.Rows(view)
+    local searching = self.search:GetSearch() ~= ""
+    if searching then
+        entries = SearchEntries(entries, columns, self.search:GetSearch())
+        unread = T.SearchRows(unread, self.search:GetSearch(), function(info) return info.name end)
+    end
     columns = FitColumns(SpreadColumns(columns), entries)
     self.columns = columns
     local sort = Board.Sort(view)
@@ -667,9 +776,11 @@ function Win:Refresh()
     ZO_ScrollList_Commit(self.list)
     self:SetupTotals(Board.Totals(view, columns, entries))
 
-    self.footer.removed:SetHidden(not CT.Roster:AnyHidden())
     self.footer.scan:SetHidden(not CT.IsHome())
-    self.accountButton:SetText(CT.ViewLabel() .. "  v")
+    local choices, current = AccountChoices()
+    T.SetDrop(self.accountButton, { prefix = "Account: ", choices = choices, value = current, tip = X.ACCOUNT_TIP, min = 160,
+        onPick = function(id) CT.SetView(choices[id].entry) end })
+    self:LayoutFooter()
 
     local summary
     summary, self.summaryTip = Board.Summary(view, entries, unread)

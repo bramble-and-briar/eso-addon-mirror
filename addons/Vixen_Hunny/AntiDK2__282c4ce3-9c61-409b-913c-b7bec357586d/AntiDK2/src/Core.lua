@@ -99,6 +99,7 @@ ADK.THEMES = {
 ADK.THEME_NAMES = { "Pride", "Rose", "Ember", "Mint", "Mono" }
 
 function ADK.Theme()
+    if ADK.layout == "Classic" then return ADK.THEMES.Pride end   -- v1.5 had one palette
     return ADK.THEMES[ADK.Get("theme")] or ADK.THEMES.Pride
 end
 
@@ -141,10 +142,10 @@ end
 
 -- ── Movable windows ──────────────────────────────────────────────────────────
 ADK.WINDOWS = {
-    main      = { control = "AntiDK2MainPanel",      anchor = TOPLEFT, x = "mainPanelX",      y = "mainPanelY",      scale = "mainPanelScale" },
-    corrosive = { control = "AntiDK2CorrosivePanel", anchor = CENTER,  x = "corrosivePopupX", y = "corrosivePopupY", scale = "corrosiveScale", font = "corrosiveFontPreset", fontGroup = "corrosive" },
-    avoid     = { control = "AntiDK2StunPanel",      anchor = CENTER,  x = "avoidPopupX",     y = "avoidPopupY",     scale = "avoidScale",     font = "avoidFontPreset",     fontGroup = "avoid" },
-    recap     = { control = "AntiDK2RecapPanel",     anchor = CENTER,  x = "recapX",          y = "recapY",          scale = "recapScale" },
+    main      = { control = "AntiDK2MainPanel",      anchor = TOPLEFT, x = "mainPanelX",      y = "mainPanelY",      scale = "mainPanelScale", show = "showRadar" },
+    corrosive = { control = "AntiDK2CorrosivePanel", anchor = CENTER,  x = "corrosivePopupX", y = "corrosivePopupY", scale = "corrosiveScale", font = "corrosiveFontPreset", fontGroup = "corrosive", show = "showCorrosive" },
+    avoid     = { control = "AntiDK2StunPanel",      anchor = CENTER,  x = "avoidPopupX",     y = "avoidPopupY",     scale = "avoidScale",     font = "avoidFontPreset",     fontGroup = "avoid", show = "showAlerts" },
+    recap     = { control = "AntiDK2RecapPanel",     anchor = CENTER,  x = "recapX",          y = "recapY",          scale = "recapScale", show = "trackDeathRecap" },
 }
 
 -- ── Saved-variable defaults ──────────────────────────────────────────────────
@@ -158,7 +159,13 @@ ADK.defaults = {
     trackFossilize        = true,
     trackShiftingStandard = true,
     trackPetrify          = true,
-    trackDeathRecap       = true,
+    trackDeathRecap       = true,   -- also the death recap's show / hide switch
+
+    -- frames the player wants to see; hidden ones never show, not even in previews
+    hideAllFrames         = false,
+    showRadar             = true,
+    showCorrosive         = true,
+    showAlerts            = true,
 
     -- data
     autoStartLibFights    = true,   -- call Start_Logging() if nobody else has
@@ -174,12 +181,13 @@ ADK.defaults = {
     radarTimeout          = 12,
 
     -- look
+    uiLayout              = "Clean",   -- one of ADK.LAYOUTS; read once at load
     theme                 = "Pride",
     glassOpacity          = 0,      -- panel background opacity, percent (0 = transparent)
     playSounds            = true,
     radarAlwaysShow       = false,
     radarMaxRows          = 5,
-    unlocked              = false,
+    unlocked              = false,  -- session only: always locked again after a reload
     hideOutOfCombat       = true,   -- frames only show in combat (and for a moment after an alert)
 
     -- positions (v1.5 keys kept)
@@ -204,18 +212,31 @@ ADK.TEXTS = {
     { key = "textStandard",       default = "",                 name = "Alert title: Standard", tooltip = "Empty = the skill's own name." },
     { key = "textCorrosiveTitle", default = "CORROSIVE ARMOR",  name = "Corrosive card: title" },
     { key = "textCorrosiveHit",   default = "IN RANGE",         name = "Corrosive card: status" },
-    { key = "textCorrosiveCrit",  default = "CRITICAL",         name = "Corrosive card: crit status" },
-    { key = "textRadarTitle",     default = "DRAGONKNIGHTS",    name = "Radar: title" },
+    { key = "textCorrosiveCrit",  default = "CRITICAL",         classic = "CRITICAL HIT", name = "Corrosive card: crit status" },
+    { key = "textRadarTitle",     default = "DRAGONKNIGHTS",    classic = "Anti DK 2.0",  name = "Radar: title" },
     { key = "textKilledBy",       default = "KILLED BY",        name = "Death recap: caption" },
 }
-ADK.TEXT_DEFAULT = {}
-for _, t in ipairs(ADK.TEXTS) do ADK.TEXT_DEFAULT[t.key] = t.default end
+local textByKey = {}
+for _, t in ipairs(ADK.TEXTS) do textByKey[t.key] = t end
+
+-- "Clean" = the v2 cards, "Classic" = the v1.5 floating text (UI/Classic.lua).
+-- ADK.layout is the one actually loaded; the saved setting can differ until
+-- the next /reloadui.
+ADK.LAYOUTS = { "Clean", "Classic" }
+ADK.layout  = "Clean"
+
+--- default wording, which differs slightly between the two layouts
+function ADK.TextDefault(key)
+    local t = textByKey[key]
+    if not t then return "" end
+    return ADK.layout == "Classic" and t.classic or t.default
+end
 
 --- custom text for key, or its default when unset / empty
 function ADK.Text(key)
     local v = ADK.savedVars and ADK.savedVars[key]
     if type(v) == "string" and v ~= "" then return v end
-    return ADK.TEXT_DEFAULT[key] or ""
+    return ADK.TextDefault(key)
 end
 
 --- re-apply text to the frames after a change in Settings

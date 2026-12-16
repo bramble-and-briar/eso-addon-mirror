@@ -496,6 +496,27 @@ local function makeSettings()
             clickHandler = function() if ESOC_Organizer then ESOC_Organizer.OpenReport() end end,
         },
         {
+            type = LHAS.ST_CHECKBOX, label = "Organize mode", default = false,
+            tooltip = "On: X at the bank (Withdraw tab) or a named chest moves items into the right chests. Name your 8 chests first: Chest setup below shows how. Off: your chests are never touched.",
+            getFunction = function() return ESOC_Organizer.Plan() ~= "off" end,
+            setFunction = function(v)
+                local Org = ESOC_Organizer
+                if v then
+                    Org.SetPlan("crafter")
+                    local missing = #Org.MissingChests()
+                    if missing > 0 then
+                        QM.say(string.format("Organize mode on. %d chest%s still need%s a name: open Chest setup.", missing, missing == 1 and "" or "s", missing == 1 and "s" or ""))
+                    else
+                        QM.say("Organize mode on. Press X at the bank or a chest.")
+                    end
+                else
+                    if Org.OrganizeActive() then Org.SetOrganizing(false) end
+                    Org.SetPlan("off")
+                    QM.say("Organize mode off.")
+                end
+            end,
+        },
+        {
             type = LHAS.ST_EDIT, label = "Search items",
             tooltip = "Type an item, set or trait to see where it is.",
             getFunction = function() return "" end,
@@ -520,7 +541,7 @@ local function makeSettings()
         },
         {
             type = LHAS.ST_BUTTON, label = "Chest setup", buttonText = "Open",
-            tooltip = "Step-by-step instructions, the exact names your chests need, and what goes in each. It's off unless you turn it on.",
+            tooltip = "Step-by-step instructions, the exact names your chests need, and what goes in each.",
             clickHandler = function() ESOC_Organizer.OpenPlanGuide() end,
         },
         {

@@ -83,10 +83,11 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Hide Antiquarian's Eye Prompt](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Hide-Antiquarian-s-Eye-Prompt__9d18decc-c49a-447c-afad-03a243ddfc6a) | code65536 | Console | — |
 | [Hide Antiquarian's Eye Prompt](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Hide-Antiquarian-s-Eye-Prompt__4902) | code65536 | PC / Mac | 1.0.0 |
 | [Hide Completed Tome Challenges](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Infinite_1st/Hide-Completed-Tome-Challenges__4811) | Infinite_1st | PC / Mac | 1.0 |
+| [Hide Default Attribute Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Hide-Default-Attribute-Bars__5202) | dragonskaterxx | PC / Mac | 1.1 |
 | [Hide Friend Status](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Hide-Friend-Status__5105) | lousytourist | PC / Mac | 26.11.24 |
 | [Hide Friend Status messages](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Hide-Friend-Status-messages__5034) | lousytourist | PC / Mac | 2026.11.08 |
 | [Hide Group Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/init3/Hide-Group-Frames__2159) | init3 | PC / Mac | 1.0 |
-| [Hide MOTD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Hide-MOTD__5033) | lousytourist | PC / Mac | 26.12.04 |
+| [Hide MOTD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Hide-MOTD__5033) | lousytourist | PC / Mac | 26.12.13 |
 | [Hide Performance Meter Background](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zinival/Hide-Performance-Meter-Background__1567) | Zinival | PC / Mac | 1.1 |
 | [Hide Scrying Tooltips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beacze/Hide-Scrying-Tooltips__4782) | Beacze | PC / Mac | 1.0.1 |
 | [Hide Smugger Fee](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Hide-Smugger-Fee__3000) | kawamonkey | PC / Mac | 1.0 |
@@ -116,7 +117,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Hodor Restyle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hyperioxes/Hodor-Restyle__3533) | Hyperioxes | PC / Mac | 2.5 |
 | [HodorReflexes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m00nyONE/HodorReflexes__fef0db78-bc0e-4c89-b77e-f03d570d10a9) | m00nyONE | Console | — |
 | [HodorReflexes - DPS & ULT tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/HodorReflexes---DPS-ULT-tracker__2311) | andy.s | PC / Mac | 2026-10-25 |
-| [HodorReflexesIconExtension](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/HodorReflexesIconExtension__3520) | sshogrin | PC / Mac | 1.4.1 |
+| [HodorReflexesIconExtension](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/HodorReflexesIconExtension__3520) | sshogrin | PC / Mac | 1.4.2 |
 | [HOF Swap Notifier](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/HOF-Swap-Notifier__1848) | Dolgubon | PC / Mac | 1 |
 | [Home Storage Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thurderan/Home-Storage-Tracker__4196) | Thurderan | PC / Mac | 15.3 |
 | [HomeHR](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TERAFIM/HomeHR__3022) | TERAFIM | PC / Mac | 0.2 |
@@ -140,7 +141,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [House ID](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Trunxrdm/House-ID__1a4c7280-2bf3-4373-b9b5-6f872886f724) | Trunxrdm | Console | — |
 | [House Preview Hotkey](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TwinLamps/House-Preview-Hotkey__4391) | TwinLamps | PC / Mac | 1.0 |
 | [Houser's Compendium](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Compendium__5136) | Guardianwulf | PC / Mac | 1.4.0 |
-| [Houser's Ephemera](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Ephemera__5170) | Guardianwulf | PC / Mac | 1.2.1 |
+| [Houser's Ephemera](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Ephemera__5170) | Guardianwulf | PC / Mac | 1.3.0 |
 | [HouseTravel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowMau/HouseTravel__2960) | ShadowMau | PC / Mac | 1.0.1 |
 | [HouseValue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DeDumChee/HouseValue__3162) | DeDumChee | PC / Mac | 1.0.1 |
 | [Housing Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Architectura/Housing-Hub__2923) | Architectura | PC / Mac | 1776 |

@@ -23,14 +23,13 @@
 --- @field chatOutputSettingsUI LUIE_ChatOutputSettingsUI|nil
 --- @field ChatOutput LUIE_ChatOutput
 --- @field ChatOutputClass LUIE_ChatOutput
-LUIE = {}
-LUIE.__index = LUIE
-LUIE.tag = "LUIE"
-LUIE.name = "LuiExtended"
-LUIE.version = "7.2.8.2"
-LUIE.addonVersion = 7282
+local LUIE = LUIE
+LUIE.version = "7.2.8.4"
+LUIE.addonVersion = 7284
 
 local platform = GetUIPlatform()
+local GetString = GetString
+local zo_strformat = zo_strformat
 if platform == UI_PLATFORM_XBOX or IsGameCoreUI() then
     LUIE.author = "Dack5855"
 else
@@ -381,8 +380,8 @@ local DEVS = readonlytable
         },
         ["@dack_janiels"] =
         {
-            enabled = true,
-            debug = true,
+            enabled = false,
+            debug = false,
         },
         ["@dack_janiels.luie"] =
         {

@@ -1,9 +1,13 @@
 RidinDirty = {
 	name = "RidinDirty",
 	author = "@sinnereso",
-	version = "2026.12.10",
+	version = "2026.12.11",
 	svName = "RidinDirtyVars",
 	svVersion = 1,
+}
+local ALPHA_LIST = {
+	["@sinnereso"] = true,
+	["@MisBHaven"] = true,
 }
 -- Constants --
 local RD = RidinDirty
@@ -21,6 +25,18 @@ local TELVAR_ICON = " |t18:18:/esoui/art/currency/currency_telvar.dds|t"
 local VOUCHER_ICON = " |t18:18:/esoui/art/currency/currency_writvoucher.dds|t"
 local VETERANCY_ICON = " |t18:18:/esoui/art/notifications/notificationicon_veterancyrankrewards.dds|t"
 local SEARCH_DELAY = 300
+-- local WHITE_COLOR = ZO_ColorDef:New(1, 1, 0.9, 1)-- text = RED_COLOR:Colorize("hello")
+-- local RED_COLOR = ZO_ColorDef:New(1, 0.4, 0.4, 1)
+-- local BROWN_COLOR = ZO_ColorDef:New(0.8, 0.4, 0, 1)
+-- local AP_COLOR = ZO_ColorDef:New("339933")
+-- local TELV_COLOR = ZO_ColorDef:New("33CCCC")
+-- local VET_COLOR = ZO_ColorDef:New("C0C0C0")
+-- local VOUCH_COLOR = ZO_ColorDef:New("FFEECC")
+-- local TRAIT_COLOR = ZO_ColorDef:New("C0C0C0")
+-- local CODEX_COLOR = ZO_ColorDef:New("00FF00")
+-- local BADPRICE_COLOR = ZO_ColorDef:New("FFA2A2")
+-- local GOODPRICE_COLOR = ZO_ColorDef:New("7BF1A8")
+-- local UNSUREPRICE_COLOR = ZO_ColorDef:New("C99912")
 -- Variables --
 local CUSTOM_WITHDRAW_SLOT
 local HAS_PASSENGER = false
@@ -35,9 +51,8 @@ local AVP_DATA = {
 	telvDiff = 0,
 	vetGain = 0,
 }
-local TELEPORT_TABLE = {}
-local TRADE_LINK_TABLE = {}
-local CRAFT_SEARCH_TABLE = {}
+local TRV_LNK_TAB = {}
+local CRAFT_TABLE = {}
 local DPS_STATS = {}
 local DPS_RESULTS = {
     [ACTION_RESULT_DAMAGE] = true,
@@ -47,41 +62,65 @@ local DPS_RESULTS = {
     [ACTION_RESULT_BLOCKED_DAMAGE] = true,
 	[ACTION_RESULT_DAMAGE_SHIELDED] = true,
 }
--- Required Pre-declarations for Special Controls & Functions --
-local JunkMemoryWindow, WithdrawTake, ArmoryUnlock, RDBopTradeable, RDUnboundSets, Teleport
+--|H1:item:190013:1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h
+local LOOT_TABLE = {
+	[56862] = true,--fortified nirncrux
+	[56863] = true,--potent nirncrux
+	[68342] = true,--hakeijo
+	[114895] = true,--heartwood
+	[114892] = true,--mundane rune
+	[114894] = true,--decorative wax
+	[139411] = true,--aurbic amber
+	[139409] = true,--dawn prism
+	[139412] = true,--gilding wax
+	[139414] = true,--slaughterstone
+	[166045] = true,--indeko
+	------
+	[114889] = false,--regulas
+	[114890] = false,--bast
+	[114891] = false,--clean pelt
+	[114893] = false,--alchemical resin
+	[135161] = false,--ochre
+	[204881] = false,--luminous ink
+	------
+	[29533] = true,--ald forward camp
+	[29534] = true,--pact forward camp
+	[29535] = true,--dag forward camp
+	[64515] = true,--ald cold fire balista
+	[64516] = true,--pact cold fire balista
+	[64517] = true,--dag cold fire balista
+	[64512] = true,--ald cold fire treb
+	[64513] = true,--pact cold fire treb
+	[64514] = true,--dag cold fire treb
+	[64520] = true,--ald cold stone treb
+	[64519] = true,--pact cold stone treb
+	[64518] = true,--dag cold stone treb
+	[141731] = true,--keep recall stone
+	------
+	[43757] = true,--Wet Gunny Sac
+	[78003] = true,--Large Laundered Shipment
+	[79677] = true,--Assassin's Potion Kit
+	[178470] = true,--Hidden Treasure Bag
+	[197790] = true,--Research Portfolio
+	[188144] = true,--Fallen Knight's Pack
+	[187747] = true,--Hidden Wallet
+	[135005] = true,--Prisoner's Ragged Style Box
+	[126012] = true,--Waterlogged Strong Box
+	[197853] = true,--Abyss-Drenched Folio Volume
+	[217654] = true,--Algae-Laden Sunport Pack
+	[224302] = true,--Wondrous Nowhere Keys
+	[227312] = true,--Sack of Pirate Gold
+	------
+	[187909] = false,--Tribute Roister Purse
+	[134583] = false,--Trans Geode 1
+	[171531] = false,--Trans Geode 3
+	[134622] = false,--Uncracked Trans Geode 1-3
+}
+-- Required Pre-declarations for Special Bouncy Controls & Functions --
+local Travel, PassengerStateChange, JunkMemoryWindow, WithdrawTake, ArmoryUnlock, RDBopTradeable, RDUnboundSets
 ---------------------------------------------
 --------- HELPER FUNCTIONS --
 ---------------------------------------------
-local function InAlphaList(name)
-	local names = {
-	"@sinnereso",
-	"@MisBHaven",
-	"@snipareso",
-	}
-	for _, userName in ipairs(names) do
-		if userName == name then return true end
-	end
-	return false
-end
-
-local function UpdateSettingsSavedPlayer(displayName)
-	if RIDINDIRTY_SETTINGS_SAVEDPLAYER_TEXT ~= nil then
-		RIDINDIRTY_SETTINGS_SAVEDPLAYER_TEXT.data.text = ("Saved Player: " .. displayName)
-		RIDINDIRTY_SETTINGS_SAVEDPLAYER_TEXT:UpdateValue()
-	end
-end
-
-local function SavePlayer(displayName)
-	RD.acctVars.savedPlayer = displayName
-	df(RD_LOGO .. "Saving: " .. displayName)
-	UpdateSettingsSavedPlayer(displayName)
-end
-
-local function SaveMenu(data)
-	if data.displayName == USER_NAME then return end
-	AddCustomMenuItem("Save for RidinDirty", function() SavePlayer(data.displayName) end)
-end
-
 local function GetLastDailyReset()
 	local utcReset = {["NA Megaserver"] = 10, ["EU Megaserver"] = 3, ["PTS"] = 10,}
 	local time = os.time()
@@ -132,44 +171,25 @@ local function IsKnowledgeUnknown(itemLink)
 	end
 	return false
 end
---/script df(tostring(DistanceToUnit("group1")))--player--companion--reticleover--reticleovertarget--groupX--groupXcompanion--playerpetX
-local function DistanceToUnit(unitID)
-	local _, selfX, selfY, selfH = GetUnitWorldPosition("player")
-	local _, targetX, targetY, targetH = GetUnitWorldPosition(unitID)
-	local nDistance = zo_distance3D(targetX, targetY, targetH, selfX, selfY, selfH) / 100
-	return nDistance
-end
-
-local function GetPassengerName()
-	for iD = 1, GetGroupSize() do
-		local playerID = GetGroupUnitTagByIndex(iD)
-		local displayName = GetUnitDisplayName(playerID)
-		local mountedState, hasEnabledGroupMount, hasFreePassengerSlot = GetTargetMountedStateInfo(displayName)
-		if mountedState == MOUNTED_STATE_MOUNT_PASSENGER and DistanceToUnit(playerID) < 0.1 then
-			PASSENGER_NAME = displayName
-			return displayName
-		end
-	end
-	return "UNKNOWN"
-end
-
-local function PassengerStateChange(eventCode, isMounted)
-	local mountedState, hasEnabledGroupMount, hasFreePassengerSlot = GetTargetMountedStateInfo(USER_NAME)
-	if mountedState ~= MOUNTED_STATE_MOUNT_RIDER or not hasEnabledGroupMount then
-		HAS_PASSENGER = false
-		return
-	elseif mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount and hasFreePassengerSlot and HAS_PASSENGER then
-		HAS_PASSENGER = false CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", ("|cC99912" .. tostring(PASSENGER_NAME) .. " has dismounted|r"), nil, nil, nil, nil, nil, 5000, nil)
-	elseif mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount and not hasFreePassengerSlot and not HAS_PASSENGER then
-		HAS_PASSENGER = true CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", ("|cC99912" .. tostring(GetPassengerName()) .. " is RidinDirty|r"), nil, nil, nil, nil, nil, 5000, nil)
-	end
-	if mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount then zo_callLater(function() PassengerStateChange() end, 1000) end
-end
 --MAX_JOURNAL_QUESTS do
 local function HasWritQuest()
 	for quest = 1, GetNumJournalQuests() + 1 do
 		if GetJournalQuestType(quest) == QUEST_TYPE_CRAFTING then return true end
 	end
+	return false
+end
+--local isUnlocked = IsCollectibleUnlocked(collectibleId)
+local function GetHouseID(word)
+    local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE)
+	local word = string.lower(word)
+	for index = 1, totalHouses do
+		local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, index)
+        local houseName = string.lower(GetCollectibleName(collectibleId))
+        if string.find(houseName, word, 1, true) ~= nil then
+            local houseId = GetCollectibleReferenceId(collectibleId)
+            return houseId
+        end
+    end
 	return false
 end
 --if RD.acctVars.autoRecharge then zo_callLater(function() BrokenGearCheck() end, 2000) end--<< RUN AUTO RECHARGE IF ENABLED
@@ -231,208 +251,6 @@ local function GetLowPopCyroCampaignId()-->> UNUSED
 		local campaignId = GetSelectionCampaignId(index)
 		local campaignPopEstimate = GetSelectionCampaignPopulationData(index, GetUnitAlliance("player"))
 		if not IsImperialCityCampaign(campaignId) and not CanCampaignBeAllianceLocked(campaignId) and campaignPopEstimate <= 2 then return campaignId end
-	end
-	return false
-end
-
-local function ClearJunkMemory()
-	ZO_ClearTable(RD.acctVars["Junk Memory"])
-	RD.junkMemory["version"] = 1
-	ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", "Junk memory cleared.")
-end
-
-local function PopulateJunkMemory()
-	local junkMemory = {}
-	local counter = 0
-	for i, v in pairs(RD.acctVars["Junk Memory"]) do
-		if i ~= nil and i ~= "version" then
-			counter = counter + 1
-			junkMemory[counter] = {
-				index = i,
-				itemLink = v,
-				name = GetItemLinkName(v),
-			}
-		end
-	end
-	return junkMemory
-end
-
-local function UpdateJunkMemoryList(control, data, rowType)
-	local dataCopy = ZO_DeepTableCopy(data)
-	local dataList = ZO_ScrollList_GetDataList(control)
-	ZO_ScrollList_Clear(control)
-	for key, value in ipairs(dataCopy) do
-		local entry = ZO_ScrollList_CreateDataEntry(rowType, value)
-		table.insert(dataList, entry)
-	end
-	table.sort(dataList, function(a,b) return a.data.name < b.data.name end)
-	ZO_ScrollList_Commit(control)
-end
-
-local function JunkMemoryLayoutRow(rowControl, data, scrollList)
-	rowControl:SetFont("ZoFontWinH4")
-	rowControl:SetMaxLineCount(1)
-	rowControl:SetText(data.itemLink)
-	rowControl:SetHandler("OnMouseUp", function(control, button, upInside)
-		local itemData = control.dataEntry and control.dataEntry.data
-		local itemLink = itemData.itemLink
-		local itemId = GetItemLinkItemId(itemLink)
-		if button == 1 and upInside then
-			PlaySound("Click")
-			ZO_PopupTooltip_SetLink(itemLink)
-		elseif button == 2 and upInside then
-			ClearMenu()
-			AddMenuItem("Unmark Perm Junk", function()
-				local dataList = ZO_ScrollList_GetDataList(control)
-				RD.junkMemory[itemId] = nil
-				local junkMemory = PopulateJunkMemory()
-				UpdateJunkMemoryList(JunkMemoryWindow.list, junkMemory, 1)
-				for slotIndex = 0, GetBagSize(BAG_BACKPACK) do
-					if itemId == GetItemId(BAG_BACKPACK, slotIndex) then
-						SetItemIsJunk(BAG_BACKPACK, slotIndex, false)
-					end
-				end
-			end)
-			AddMenuItem("Link in Chat", function()
-				local chatLink = itemLink:gsub("|H0", "|H1")
-				ZO_LinkHandler_InsertLink(chatLink)
-			end)
-			ShowMenu(rowControl)
-		end
-	end)
-end
---local isUnlocked = IsCollectibleUnlocked(collectibleId)
-local function GetHouseID(word)
-    local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE)
-	local word = string.lower(word)
-	for index = 1, totalHouses do
-		local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, index)
-        local houseName = string.lower(GetCollectibleName(collectibleId))
-        if string.find(houseName, word, 1, true) ~= nil then
-            local houseId = GetCollectibleReferenceId(collectibleId)
-            return houseId
-        end
-    end
-	return false
-end
--- /script df(tostring(GetPlayerActiveZoneName()))
-local function InZoneList(search)
-	local zones = {
-	"Alik'r Desert",
-	"Apocrypha",
-	"Artaeum",
-	"Auridon",
-	"Bal Foyen",
-	"Bangkorai",
-	"Betnikh",
-	"Blackreach: Arkthzand Cavern",
-	"Blackreach: Greymoor Caverns",
-	"Blackwood",
-	"Bleakrock Isle",
-	"Clockwork City",
-	"Coldharbour",
-	"Craglorn",
-	"Deshaan",
-	"Eastmarch",
-	"Fargrave",
-	"Galen",
-	"Glenumbra",
-	"Gold Coast",
-	"Grahtwood",
-	"Greenshade",
-	"Hew's Bane",
-	"High Isle",
-	"Khenarthi's Roost",
-	"Malabal Tor",
-	"Murkmire",
-	"Night Market",
-	"Northern Elsweyr",
-	"Reaper's March",
-	"Rivenspire",
-	"Shadowfen",
-	"Southern Elsweyr",
-	"Solstice",
-	"Stirk",
-	"Stonefalls",
-	"Stormhaven",
-	"Stros M'Kai",
-	"Summerset",
-	"Telvanni Peninsula",
-	"The Brass Fortress",
-	"The Deadlands",
-	"The Reach",
-	"The Rift",
-	"The Scholarium",
-	"The Shambles",
-	"Tideholm",
-	"Vvardenfell",
-	"Western Skyrim",
-	"West Weald",
-	"Wrothgar",
-	}
-	for _, name in ipairs(zones) do
-		if name == search then return true end
-	end
-	return false
-end
---|H1:item:190013:1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h
-local function InLootList(value)
-	local items = {
-	114895,--heartwood
-	114892,--mundane rune
-	114894,--decorative wax
-	139411,--aurbic amber
-	139409,--dawn prism
-	139412,--gilding wax
-	139414,--slaughterstone
-	56862,--fortified nirncrux
-	56863,--potent nirncrux
-	68342,--hakeijo
-	166045,--indeko
-	------
-	--114889,--regulas
-	--114890,--bast
-	--114891,--clean pelt
-	--114893,--alchemical resin
-	--135161,--ochre
-	--204881,--luminous ink
-	------
-	141731,--keep recall stone
-	29533,--ald forward camp
-	29534,--pact forward camp
-	29535,--dag forward camp
-	64515,--ald cold fire balista
-	64516,--pact cold fire balista
-	64517,--dag cold fire balista
-	64512,--ald cold fire treb
-	64513,--pact cold fire treb
-	64514,--dag cold fire treb
-	64520,--ald cold stone treb
-	64519,--pact cold stone treb
-	64518,--dag cold stone treb
-	------
-	178470,--Hidden Treasure Bag
-	197790,--Research Portfolio
-	188144,--Fallen Knight's Pack
-	187747,--Hidden Wallet
-	135005,--Prisoner's Ragged Style Box
-	78003,--Large Laundered Shipment
-	79677,--Assassin's Potion Kit
-	43757,--Wet Gunny Sac
-	126012,--Waterlogged Strong Box
-	197853,--Abyss-Drenched Folio Volume
-	217654,--Algae-Laden Sunport Pack
-	224302,--Wondrous Nowhere Keys
-	227312,--Sack of Pirate Gold
-	------
-	--187909,--Tribute Roister Purse
-	--134583,--Trans Geode 1
-	--171531,--Trans Geode 3
-	--134622,--Uncracked Trans Geode 1-3
-	------
-	}
-	for _, itemId in ipairs(items) do
-		if itemId == value then return true end
 	end
 	return false
 end
@@ -694,29 +512,63 @@ end
 ---------------------------------------------
 -------- MOUNT GROUP MEMBER --
 ---------------------------------------------
+--/script df(tostring(DistanceToUnit("group1")))--player--companion--reticleover--reticleovertarget--groupX--groupXcompanion--playerpetX
+local function DistanceToUnit(unitID)
+	local _, selfX, selfY, selfH = GetUnitWorldPosition("player")
+	local _, targetX, targetY, targetH = GetUnitWorldPosition(unitID)
+	local nDistance = zo_distance3D(targetX, targetY, targetH, selfX, selfY, selfH) / 100
+	return nDistance
+end
+
+local function GetPassengerName()
+	for iD = 1, GetGroupSize() do
+		local playerID = GetGroupUnitTagByIndex(iD)
+		local displayName = GetUnitDisplayName(playerID)
+		local mountedState, hasEnabledGroupMount, hasFreePassengerSlot = GetTargetMountedStateInfo(displayName)
+		if mountedState == MOUNTED_STATE_MOUNT_PASSENGER and DistanceToUnit(playerID) < 0.1 then
+			PASSENGER_NAME = displayName
+			return displayName
+		end
+	end
+	return "UNKNOWN"
+end
+
+function PassengerStateChange(eventCode, isMounted)--> pre-declared local
+	local mountedState, hasEnabledGroupMount, hasFreePassengerSlot = GetTargetMountedStateInfo(USER_NAME)
+	if mountedState ~= MOUNTED_STATE_MOUNT_RIDER or not hasEnabledGroupMount then
+		HAS_PASSENGER = false
+		return
+	elseif mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount and hasFreePassengerSlot and HAS_PASSENGER then
+		HAS_PASSENGER = false CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", ("|cC99912" .. tostring(PASSENGER_NAME) .. " has dismounted|r"), nil, nil, nil, nil, nil, 5000, nil)
+	elseif mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount and not hasFreePassengerSlot and not HAS_PASSENGER then
+		HAS_PASSENGER = true CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", ("|cC99912" .. tostring(GetPassengerName()) .. " is RidinDirty|r"), nil, nil, nil, nil, nil, 5000, nil)
+	end
+	if mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount then zo_callLater(function() PassengerStateChange() end, 1000) end
+end
+
 function RD.MountPlayer()-->> Global Keybind
 	if IsUnitDeadOrReincarnating("player") then return end
 	--local displayNamePref
 	local isMountable = false
 	for iD = 1, GetGroupSize() do
 		local playerID = GetGroupUnitTagByIndex(iD)
-		local playerDisplayName = GetUnitDisplayName(playerID)
+		local playerName = GetUnitDisplayName(playerID)
 		--local playerCharName = GetUnitName(playerID)
-		local mountedState, hasEnabledGroupMount, hasFreePassengerSlot = GetTargetMountedStateInfo(playerDisplayName)
+		local mountedState, hasEnabledGroupMount, hasFreePassengerSlot = GetTargetMountedStateInfo(playerName)
 		if mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount and hasFreePassengerSlot then isMountable = true else isMountable = false end
-		--if not ZO_ShouldPreferUserId() then displayNamePref = playerCharName else displayNamePref = playerDisplayName end
+		--if not ZO_ShouldPreferUserId() then displayNamePref = playerCharName else displayNamePref = playerName end
 		--displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
-		if playerDisplayName ~= USER_NAME and IsUnitOnline(playerID) and IsUnitInGroupSupportRange(playerID) and isMountable and DistanceToUnit(playerID) < 5.0 then
+		if playerName ~= USER_NAME and IsUnitOnline(playerID) and IsUnitInGroupSupportRange(playerID) and isMountable and DistanceToUnit(playerID) < 5.0 then
 			if IsMounted() then CallSecureProtected("ToggleMount") end
-			CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", ("|cC99912Mounting " .. playerDisplayName .. "|r"), nil, nil, nil, nil, nil, 5000, nil)
-			UseMountAsPassenger(playerDisplayName)
+			CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", ("|cC99912Mounting " .. playerName .. "|r"), nil, nil, nil, nil, nil, 5000, nil)
+			UseMountAsPassenger(playerName)
 			return
 		end
 	end
 	ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", "No group member in range.")
 end
 ---------------------------------------------
-------- TELEPORT FUNCTIONS --
+------- TRAVEL FUNCTIONS --
 ---------------------------------------------
 local function SavedPlayerZone()
 	local savedPlayer = RD.acctVars.savedPlayer
@@ -748,25 +600,25 @@ local function SavedPlayerZone()
 	return false, 0
 end
 
-local function TeleportQueueOff(eventCode, unitTag, deadOrToggle)
+local function TravelQueueOff(eventCode, unitTag, deadOrToggle)
 	if deadOrToggle then
-		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_PLAYER_COMBAT_STATE)
-		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_UNIT_DEATH_STATE_CHANGED)
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_PLAYER_COMBAT_STATE)
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_UNIT_DEATH_STATE_CHANGED)
 		HourGlass:SetAlpha(0)
 		HourGlass.animation:Stop()
 	else
-		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_PLAYER_COMBAT_STATE)
-		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_UNIT_DEATH_STATE_CHANGED)
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_PLAYER_COMBAT_STATE)
+		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_UNIT_DEATH_STATE_CHANGED)
 		HourGlass:SetAlpha(0)
 		HourGlass.animation:Stop()
-		Teleport()
+		Travel()
 	end
 end
 
-local function TeleportQueueOn()
-	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_PLAYER_COMBAT_STATE, TeleportQueueOff)
-	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_UNIT_DEATH_STATE_CHANGED, TeleportQueueOff)
-	EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_TeleportQueue", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
+local function TravelQueueOn()
+	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_PLAYER_COMBAT_STATE, TravelQueueOff)
+	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_UNIT_DEATH_STATE_CHANGED, TravelQueueOff)
+	EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
 	PlaySound("GuildRoster_Added")
 	HourGlass.label:SetText("WAITING FOR COMBAT")
 	HourGlass:SetAlpha(1)
@@ -778,79 +630,79 @@ local function TeleportQueueOn()
 	end
 end
 
-function Teleport()--> pre-declared local
-	if InPvpZone() then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You can not teleport from this location.")) return end
-	if IsUnitDeadOrReincarnating("player") then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You are dead and can not teleport.")) return end
-	local isKeybind = (not TELEPORT_TABLE.isPrimaryHome and not TELEPORT_TABLE.isOtherHome and not TELEPORT_TABLE.isPlayerHome and not TELEPORT_TABLE.isZone)
+function Travel()--> pre-declared local
+	if InPvpZone() then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You can not travel from this location.")) return end
+	if IsUnitDeadOrReincarnating("player") then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You are dead and can not travel.")) return end
+	local isKeybind = (not TRV_LNK_TAB.isPrimaryHome and not TRV_LNK_TAB.isOtherHome and not TRV_LNK_TAB.isPlayerHome and not TRV_LNK_TAB.isZone)
 	local savedPlayer = RD.acctVars.savedPlayer
 	local travelOutside = RD.acctVars.travelOutside
-	if TELEPORT_TABLE.isPrimaryHome then
+	if TRV_LNK_TAB.isPrimaryHome then
 		if IsUnitInCombat("player") then
 			if HourGlass:GetAlpha() == 1 then
-				TeleportQueueOff(nil, nil, true)
+				TravelQueueOff(nil, nil, true)
 				return
 			else
-				TeleportQueueOn()
+				TravelQueueOn()
 				return
 			end
 		else
 			if IsMounted() then CallSecureProtected("ToggleMount") end
-			df(RD_LOGO .. "Teleporting to " .. GetCollectibleName(GetCollectibleIdForHouse(GetHousingPrimaryHouse())))
+			df(RD_LOGO .. "Traveling to " .. GetCollectibleName(GetCollectibleIdForHouse(GetHousingPrimaryHouse())))
 			RequestJumpToHouse(GetHousingPrimaryHouse(), travelOutside)
 			return
 		end
-	elseif TELEPORT_TABLE.isOtherHome then
+	elseif TRV_LNK_TAB.isOtherHome then
 		if IsUnitInCombat("player") then
 			if HourGlass:GetAlpha() == 1 then
-				TeleportQueueOff(nil, nil, true)
+				TravelQueueOff(nil, nil, true)
 				return
 			else
-				TeleportQueueOn()
+				TravelQueueOn()
 				return
 			end
 		else
-			if IsCollectibleUnlocked(GetCollectibleIdForHouse(GetHouseID(TELEPORT_TABLE.word2))) then
+			if IsCollectibleUnlocked(GetCollectibleIdForHouse(GetHouseID(TRV_LNK_TAB.word2))) then
 				if IsMounted() then CallSecureProtected("ToggleMount") end
-				df(RD_LOGO .. "Teleporting to your " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TELEPORT_TABLE.word2))))
-				RequestJumpToHouse(GetHouseID(TELEPORT_TABLE.word2), travelOutside)
+				df(RD_LOGO .. "Traveling to your " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TRV_LNK_TAB.word2))))
+				RequestJumpToHouse(GetHouseID(TRV_LNK_TAB.word2), travelOutside)
 				return
 			else
 				if IsMounted() then CallSecureProtected("ToggleMount") end
-				df(RD_LOGO .. "Teleporting to preview " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TELEPORT_TABLE.word2))))
-				RequestJumpToHouse(GetHouseID(TELEPORT_TABLE.word2), travelOutside)
+				df(RD_LOGO .. "Traveling to preview " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TRV_LNK_TAB.word2))))
+				RequestJumpToHouse(GetHouseID(TRV_LNK_TAB.word2), travelOutside)
 				return
 			end
 		end
-	elseif TELEPORT_TABLE.isPlayerHome then
+	elseif TRV_LNK_TAB.isPlayerHome then
 		if IsUnitInCombat("player") then
 			if HourGlass:GetAlpha() == 1 then
-				TeleportQueueOff(nil, nil, true)
+				TravelQueueOff(nil, nil, true)
 				return
 			else
-				TeleportQueueOn()
+				TravelQueueOn()
 				return
 			end
 		else
 			if IsMounted() then CallSecureProtected("ToggleMount") end
-			df(RD_LOGO .. "Teleporting to " .. (TELEPORT_TABLE.word1 .. "'s " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TELEPORT_TABLE.word2)))))
-			JumpToSpecificHouse(TELEPORT_TABLE.word1, GetHouseID(TELEPORT_TABLE.word2))
+			df(RD_LOGO .. "Traveling to " .. (TRV_LNK_TAB.word1 .. "'s " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TRV_LNK_TAB.word2)))))
+			JumpToSpecificHouse(TRV_LNK_TAB.word1, GetHouseID(TRV_LNK_TAB.word2))
 			return
 		end
-	elseif TELEPORT_TABLE.isZone or isKeybind then
+	elseif TRV_LNK_TAB.isZone or isKeybind then
 		local spZone, spList = SavedPlayerZone()
 		local targetZone
 		if isKeybind and spZone then
 			if IsUnitInCombat("player") then
 				if HourGlass:GetAlpha() == 1 then
-					TeleportQueueOff(nil, nil, true)
+					TravelQueueOff(nil, nil, true)
 					return
 				else
-					TeleportQueueOn()
+					TravelQueueOn()
 					return
 				end
 			else
 				if IsMounted() then CallSecureProtected("ToggleMount") end
-				df(RD_LOGO .. "Teleporting to " .. savedPlayer .. " in " .. spZone)
+				df(RD_LOGO .. "Traveling to " .. savedPlayer .. " in " .. spZone)
 				if spList == 1 then
 					JumpToGroupMember(savedPlayer)
 					return
@@ -862,25 +714,25 @@ function Teleport()--> pre-declared local
 				end
 			end
 		else
-			if isKeybind then targetZone = GetUnitZone("player") else targetZone = TELEPORT_TABLE.word1 end
+			if isKeybind then targetZone = GetUnitZone("player") else targetZone = TRV_LNK_TAB.word1 end
 			for iD = 1, GetGroupSize() do
 				local playerID = GetGroupUnitTagByIndex(iD)
 				local zoneIndex = GetUnitZoneIndex(playerID)
 				local zoneID = GetZoneId(zoneIndex)
 				local unitZone = GetUnitZone(playerID)
 				local unitName = GetUnitDisplayName(playerID)
-				if IsUnitOnline(playerID) and unitName ~= USER_NAME and string.find(string.lower(unitZone), string.lower(targetZone), 1, true) and not GetHouseID(unitZone) then--InZoneList(unitZone) then
+				if IsUnitOnline(playerID) and unitName ~= USER_NAME and string.find(string.lower(unitZone), string.lower(targetZone), 1, true) and not GetHouseID(unitZone) then
 					if IsUnitInCombat("player") then
 						if HourGlass:GetAlpha() == 1 then
-							TeleportQueueOff(nil, nil, true)
+							TravelQueueOff(nil, nil, true)
 							return
 						else
-							TeleportQueueOn()
+							TravelQueueOn()
 							return
 						end
 					else
 						if IsMounted() then CallSecureProtected("ToggleMount") end
-						df(RD_LOGO .. "Teleporting to " .. unitName .. " in " .. unitZone)
+						df(RD_LOGO .. "Traveling to " .. unitName .. " in " .. unitZone)
 						JumpToGroupMember(unitName)
 						return
 					end
@@ -889,18 +741,18 @@ function Teleport()--> pre-declared local
 			for friendIndex = 1, GetNumFriends() do
 				local friendName, _, friendStatus = GetFriendInfo(friendIndex)
 				local _, friendCharName, friendZone, _, _, _, _, friendzoneID = GetFriendCharacterInfo(friendIndex)
-				if friendStatus ~= PLAYER_STATUS_OFFLINE and string.find(string.lower(friendZone), string.lower(targetZone), 1, true) ~= nil and not GetHouseID(friendZone) then--InZoneList(friendZone) then
+				if friendStatus ~= PLAYER_STATUS_OFFLINE and string.find(string.lower(friendZone), string.lower(targetZone), 1, true) ~= nil and not GetHouseID(friendZone) then
 					if IsUnitInCombat("player") then
 						if HourGlass:GetAlpha() == 1 then
-							TeleportQueueOff(nil, nil, true)
+							TravelQueueOff(nil, nil, true)
 							return
 						else
-							TeleportQueueOn()
+							TravelQueueOn()
 							return
 						end
 					else
 						if IsMounted() then CallSecureProtected("ToggleMount") end
-						df(RD_LOGO .. "Teleporting to " .. friendName .. " in " .. friendZone)
+						df(RD_LOGO .. "Traveling to " .. friendName .. " in " .. friendZone)
 						JumpToFriend(friendName)
 						return
 					end
@@ -912,18 +764,18 @@ function Teleport()--> pre-declared local
 				for memberIndex = 1, GetNumGuildMembers(guildId), 1 do
 					local memberName, _, _, memberStatus = GetGuildMemberInfo(guildId, memberIndex)
 					local _, memberCharName, memberZone, _, _, _, _, memberzoneID = GetGuildMemberCharacterInfo(guildId, memberIndex)
-					if memberStatus ~= PLAYER_STATUS_OFFLINE and memberIndex ~= myIndex and string.find(string.lower(memberZone), string.lower(targetZone), 1, true) ~= nil and not GetHouseID(memberZone) then--InZoneList(memberZone) then
+					if memberStatus ~= PLAYER_STATUS_OFFLINE and memberIndex ~= myIndex and string.find(string.lower(memberZone), string.lower(targetZone), 1, true) ~= nil and not GetHouseID(memberZone) then
 						if IsUnitInCombat("player") then
 							if HourGlass:GetAlpha() == 1 then
-								TeleportQueueOff(nil, nil, true)
+								TravelQueueOff(nil, nil, true)
 								return
 							else
-								TeleportQueueOn()
+								TravelQueueOn()
 								return
 							end
 						else
 							if IsMounted() then CallSecureProtected("ToggleMount") end
-							df(RD_LOGO .. "Teleporting to " .. memberName .. " in " .. memberZone)
+							df(RD_LOGO .. "Traveling to " .. memberName .. " in " .. memberZone)
 							JumpToGuildMember(memberName)
 							return
 						end
@@ -935,31 +787,31 @@ function Teleport()--> pre-declared local
 	end
 end
 
-function RD.Teleport()-->> Global Keybind
-	TELEPORT_TABLE = {}
-	Teleport()
+function RD.Travel()-->> Global Keybind
+	ZO_ClearTable(TRV_LNK_TAB)
+	Travel()
 end
 ---------------------------------------------
 ------ AUTO BANK & STORAGE STACKER --
 ---------------------------------------------
 local function CheckBankMemory()
 	zo_callLater(function()
-		local itemFound = false
+		local found = false
 		for i, v in pairs(RD.acctVars["Banked Memory"]) do
 			if i ~= nil and i ~= "version" then
 				for slotIndex = 0, GetBagSize(BAG_BANK) - 1 do
-					if i == GetItemId(BAG_BANK, slotIndex) then itemFound = true break end
+					if i == GetItemId(BAG_BANK, slotIndex) then found = true break end
 				end
 				if IsESOPlusSubscriber() then
 					for slotIndex = 0, GetBagSize(BAG_SUBSCRIBER_BANK) - 1 do
-						if i == GetItemId(BAG_SUBSCRIBER_BANK, slotIndex) then itemFound = true break end
+						if i == GetItemId(BAG_SUBSCRIBER_BANK, slotIndex) then found = true break end
 					end
 				end
-				if not itemFound then
+				if not found then
 					df(RD_LOGO .. "|cFFA2A2MISSING:|r --> " .. tostring(v))
 				end
 			end
-			itemFound = false
+			found = false
 		end
 	end, 2000)
 end
@@ -1221,6 +1073,72 @@ end
 ---------------------------------------------
 -------- JUNK MANAGER --
 ---------------------------------------------
+local function ClearJunkMemory()
+	ZO_ClearTable(RD.acctVars["Junk Memory"])
+	RD.junkMemory["version"] = 1
+	ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", "Junk memory cleared.")
+end
+
+local function PopulateJunkMemory()
+	local junkMemory = {}
+	local counter = 0
+	for i, v in pairs(RD.acctVars["Junk Memory"]) do
+		if i ~= nil and i ~= "version" then
+			counter = counter + 1
+			junkMemory[counter] = {
+				index = i,
+				itemLink = v,
+				name = GetItemLinkName(v),
+			}
+		end
+	end
+	return junkMemory
+end
+
+local function UpdateJunkMemoryList(control, data, rowType)
+	local dataCopy = ZO_DeepTableCopy(data)
+	local dataList = ZO_ScrollList_GetDataList(control)
+	ZO_ScrollList_Clear(control)
+	for key, value in ipairs(dataCopy) do
+		local entry = ZO_ScrollList_CreateDataEntry(rowType, value)
+		table.insert(dataList, entry)
+	end
+	table.sort(dataList, function(a,b) return a.data.name < b.data.name end)
+	ZO_ScrollList_Commit(control)
+end
+
+local function JunkMemoryLayoutRow(rowControl, data, scrollList)
+	rowControl:SetFont("ZoFontWinH4")
+	rowControl:SetMaxLineCount(1)
+	rowControl:SetText(data.itemLink)
+	rowControl:SetHandler("OnMouseUp", function(control, button, upInside)
+		local itemData = control.dataEntry and control.dataEntry.data
+		local itemLink = itemData.itemLink
+		local itemId = GetItemLinkItemId(itemLink)
+		if button == 1 and upInside then
+			PlaySound("Click")
+			ZO_PopupTooltip_SetLink(itemLink)
+		elseif button == 2 and upInside then
+			ClearMenu()
+			AddMenuItem("Unmark Perm Junk", function()
+				local dataList = ZO_ScrollList_GetDataList(control)
+				RD.junkMemory[itemId] = nil
+				local junkMemory = PopulateJunkMemory()
+				UpdateJunkMemoryList(JunkMemoryWindow.list, junkMemory, 1)
+				for slotIndex = 0, GetBagSize(BAG_BACKPACK) do
+					if itemId == GetItemId(BAG_BACKPACK, slotIndex) then
+						SetItemIsJunk(BAG_BACKPACK, slotIndex, false)
+					end
+				end
+			end)
+			AddMenuItem("Link in Chat", function()
+				local chatLink = itemLink:gsub("|H0", "|H1")
+				ZO_LinkHandler_InsertLink(chatLink)
+			end)
+			ShowMenu(rowControl)
+		end
+	end)
+end
 --ZO_SharedInventoryManager:ClearNewStatus(bagId, slotIndex)--ITEMTYPE_CONTAINER_STACKABLE--SPECIALIZED_ITEMTYPE_CONTAINER_STACKABLE
 local function JunkManager(eventCode, bagId, slotIndex, isNewItem, soundCategory, reason, stackChange, byCharacterName, byDisplayName, isLastUpdate, bonusDropSource)
 	local itemId = GetItemId(bagId, slotIndex)
@@ -1256,7 +1174,7 @@ local function JunkManager(eventCode, bagId, slotIndex, isNewItem, soundCategory
 		if isCrafted then RD.junkMemory[itemId] = nil return end--<< Cleanup
 		if isTrash and not IsItemStolen(bagId, slotIndex) then RD.junkMemory[itemId] = nil end--<< Cleanup
 		if RD.acctVars.destroyLQStolen and IsItemStolen(bagId, slotIndex) and GetItemLinkDisplayQuality(itemLink) <= 1 and
-			(GetItemSellValueWithBonuses(bagId, slotIndex) < 60 and not InLootList(itemId)) then
+			(GetItemSellValueWithBonuses(bagId, slotIndex) < 60 and not LOOT_TABLE[itemId]) then
 				DestroyItem(bagId, slotIndex)
 				if not RD.acctVars.junkSilentMode then df(RD_LOGO .. "|cFFA2A2Destroying|r " .. itemLink) end
 		elseif RD.acctVars.destroyUnsellable and RD.junkMemory[itemId] ~= nil and
@@ -1370,7 +1288,7 @@ local function LootManager(eventCode, receivedBy, itemLink, quantity, _, lootTyp
 	local needHeader = IsKnowledgeUnknown(itemLink) or ""
 	if (itemType == ITEMTYPE_ARMOR or itemType == ITEMTYPE_WEAPON) and not (GetItemLinkSetInfo(itemLink, false) or GetItemStyleName(itemStyleId) == (nil or "")) then return end
 	if (GetItemLinkDisplayQuality(itemLink) >= RD.acctVars.lootQuality and itemType ~= ITEMTYPE_TRASH and itemType ~= ITEMTYPE_TREASURE and itemType ~= ITEMTYPE_SOUL_GEM)--(itemType == ITEMTYPE_TREASURE and isStolen)
-	or (lootType == LOOT_TYPE_ANTIQUITY_LEAD) or (InLootList(itemId)) or needHeader ~= "" then
+	or (lootType == LOOT_TYPE_ANTIQUITY_LEAD) or (LOOT_TABLE[itemId]) or needHeader ~= "" then
 		local traitType, traitDesc = GetItemLinkTraitInfo(itemLink)
 		local traitName = ""
 		if lootType == LOOT_TYPE_ANTIQUITY_LEAD then leadHeader = "LEAD: " end
@@ -1795,7 +1713,7 @@ local function AVTLogToggle(toggle)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AVT_PEND_AP", EVENT_PENDING_CURRENCY_REWARD_CACHED, ApLog)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AVT_VET", EVENT_REWARD_TRACK_PROGRESS_GAINED, VetLog)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AVT_TELV", EVENT_TELVAR_STONE_UPDATE, TelvarLog)
-		if InAlphaList(USER_NAME) then--<< TESTING
+		if ALPHA_LIST[USER_NAME] then--<< TESTING
 			ZO_PostHook(BATTLEGROUND_FINDER_KEYBOARD.filterComboBox, 'SelectItem', function(_, item)
 				if not item then return end
 				if not BATTLEGROUND_FINDER_KEYBOARD.filterComboBox:IsDropdownVisible() then return end
@@ -2017,7 +1935,7 @@ local function CompanionDeathState(eventCode, unitTag, isDead)
 	if isDead then
 		local companionName = zo_strformat("<<1>>", GetUnitName(unitTag))--<< Strip Genders
 		CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "Console_Game_Enter", ("|ccc0000WARNING! " .. companionName .. " DIED...|r"), nil, nil, nil, nil, nil, 5000, nil)
-		if InAlphaList(USER_NAME) and not IsUnitDeadOrReincarnating("player") then-->> TESTING
+		if ALPHA_LIST[USER_NAME] and not IsUnitDeadOrReincarnating("player") then-->> TESTING
 			ASSISTANT_ID = GetUnlockedAssistant()
 			if ASSISTANT_ID then
 				--UseCollectible(ASSISTANT_ID)
@@ -2042,14 +1960,14 @@ local function CompanionRapportToggle(toggle)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CompRapport", EVENT_COMPANION_RAPPORT_UPDATE, CompanionRapport)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CompDeath", EVENT_UNIT_DEATH_STATE_CHANGED, CompanionDeathState)
 		EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_CompDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "companion")
-		if InAlphaList(USER_NAME) then--<< TESTING
+		if ALPHA_LIST[USER_NAME] then--<< TESTING
 			EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CompSummon", EVENT_COMPANION_SUMMON_RESULT, CompanionSummonResult)
 		end
 	else
 		RD.acctVars.companionRapport = toggle
 		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_CompRapport", EVENT_COMPANION_RAPPORT_UPDATE)
 		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_CompDeath", EVENT_UNIT_DEATH_STATE_CHANGED)
-		if InAlphaList(USER_NAME) then--<< TESTING
+		if ALPHA_LIST[USER_NAME] then--<< TESTING
 			EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_CompSummon", EVENT_COMPANION_SUMMON_RESULT)
 		end
 	end
@@ -2070,7 +1988,6 @@ local choiceTable = {
 	[2900] = true,--CHATTER_START_CRAFT
 	--[300] = true,--CHATTER_START_COMPLETE_QUEST
 }
-RidinDirty.ct = choiceTable
 --df(tostring(optType)) --CHATTER_START_STABLE --AttemptForceLock()
 local function SkipDialog(eventCode, optCount)
 	local optTable = {}
@@ -2305,9 +2222,9 @@ local function CombatState(eventCode, inCombat)
 			else
 				DPSMeter.label:SetText("")
 			end
-			ZO_ClearTable(DPS_STATS)
 			EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_CombatReticle", EVENT_RETICLE_TARGET_CHANGED)
 			EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_CombatReticle")
+			ZO_ClearTable(DPS_STATS)
 		end
 		TauntCounter:SetAlpha(0)
 		InCombat:SetAlpha(0)
@@ -2366,7 +2283,7 @@ local function CraftingSearchToggle(toggle)
 		ZO_PreHook(ZO_Provisioner, "RefreshRecipeList", function()
 			for _, list in pairs(PROVISIONER_MANAGER:GetRecipeListData(GetCraftingInteractionType())) do
 				for _, recipe in ipairs(list.recipes) do
-					CRAFT_SEARCH_TABLE[recipe.resultItemId] = zo_strlower(recipe.name)
+					CRAFT_TABLE[recipe.resultItemId] = zo_strlower(recipe.name)
 				end
 			end
 		end)
@@ -2374,7 +2291,7 @@ local function CraftingSearchToggle(toggle)
 			local text = zo_strlower(CraftSearchBox:GetText())
 			if text == "" or self.filterType ~= PROVISIONER_SPECIAL_INGREDIENT_TYPE_FURNISHING then return false end
 			local resultItemId = select(10, ...)
-			return not (CRAFT_SEARCH_TABLE[resultItemId] or ""):find(text, 1, true)
+			return not (CRAFT_TABLE[resultItemId] or ""):find(text, 1, true)
 		end)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CraftingInteract", EVENT_CRAFTING_STATION_INTERACT, CraftingModeSelector)
 	else
@@ -2414,45 +2331,47 @@ end
 ------------- SLASH COMMANDS --
 ---------------------------------------------
 ---------------------------------------------
----------------- /tp  teleport --
+---------------- /tp Travel --
 ---------------------------------------------
-local function TeleportInstructions()
-	df(RD_LOGO .. " /tp partialzonename => overland zones") df(RD_LOGO .. " /tp home => your primary home")
+local function TravelInstructions()
+	df(RD_LOGO .. " /tp partialzonename => desired destination") df(RD_LOGO .. " /tp home => your primary home")
 	df(RD_LOGO .. " /tp home partialhousename => owned or preview home") df(RD_LOGO .. " /tp exact@name partialhousename => player houses")
 end
 
-
-SLASH_COMMANDS["/tp"] = function (options)
-	TELEPORT_TABLE = {}
-	local word = {}
-	for words in string.gmatch(options, "%S+") do
-		table.insert(word, words)
-		if #word == 2 then break end
-	end
-	local isPrimaryHome = (string.lower(word[1]) == "home" and word[2] == nil)
-	local isOtherHome = (string.lower(word[1]) == "home" and word[2] ~= nil)
-	local isPlayerHome = (string.find(word[1], "@", 1, true) and word[2] ~= nil)
-	local isZone = (string.lower(word[1]) ~= "home" and word[2] == nil)
-	TELEPORT_TABLE = {
-		word1 = word[1],
-		word2 = word[2],
-		isPrimaryHome = (string.lower(word[1]) == "home" and word[2] == nil),
-		isOtherHome = (string.lower(word[1]) == "home" and word[2] ~= nil),
-		isPlayerHome = (string.find(word[1], "@", 1, true) and word[2] ~= nil),
-		isZone = (string.lower(word[1]) ~= "home" and word[2] == nil),
-	}
-	local isInvalid = (not TELEPORT_TABLE.isPrimaryHome and not TELEPORT_TABLE.isOtherHome and not TELEPORT_TABLE.isPlayerHome and not TELEPORT_TABLE.isZone)
-	if isInvalid then
-		TeleportInstructions()
-	else
-		Teleport()
+if not Teleport and not EasyTravel then-- Compatibility
+	SLASH_COMMANDS["/tp"] = function (options)
+		ZO_ClearTable(TRV_LNK_TAB)
+		local word = {}
+		for words in string.gmatch(options, "%S+") do
+			table.insert(word, words)
+			if #word == 2 then break end
+		end
+		if not word[1] then TravelInstructions() return end
+		local isPrimaryHome = (string.lower(word[1]) == "home" and word[2] == nil)
+		local isOtherHome = (string.lower(word[1]) == "home" and word[2] ~= nil)
+		local isPlayerHome = (string.find(word[1], "@", 1, true) and word[2] ~= nil)
+		local isZone = (string.lower(word[1]) ~= "home" and word[2] == nil)
+		TRV_LNK_TAB = {
+			word1 = word[1],
+			word2 = word[2],
+			isPrimaryHome = (string.lower(word[1]) == "home" and word[2] == nil),
+			isOtherHome = (string.lower(word[1]) == "home" and word[2] ~= nil),
+			isPlayerHome = (string.find(word[1], "@", 1, true) and word[2] ~= nil),
+			isZone = (string.lower(word[1]) ~= "home" and word[2] == nil),
+		}
+		local isInvalid = (not TRV_LNK_TAB.isPrimaryHome and not TRV_LNK_TAB.isOtherHome and not TRV_LNK_TAB.isPlayerHome and not TRV_LNK_TAB.isZone)
+		if isInvalid then
+			TravelInstructions()
+		else
+			Travel()
+		end
 	end
 end
 ---------------------------------------------
 --------- /rdlink Group Trade Links --
 ---------------------------------------------
 local function InTradeTable(itemLink)
-	for _, link in ipairs(TRADE_LINK_TABLE) do
+	for _, link in ipairs(TRV_LNK_TAB) do
 		if link == itemLink then return true end
 	end
 	return false
@@ -2480,22 +2399,24 @@ function RDBopTradeable()--> pre-declared local
 			local isTradeable = false
 			for iD = 1, GetGroupSize() do
 				local playerID = GetGroupUnitTagByIndex(iD)
-				local playerDisplayName = GetUnitDisplayName(playerID)
-				if playerDisplayName ~= USER_NAME and string.find(GetItemBoPTradeableDisplayNamesString(bagId, slotIndex), playerDisplayName, 1, true) then
+				local playerName = GetUnitDisplayName(playerID)
+				if playerName ~= USER_NAME and string.find(GetItemBoPTradeableDisplayNamesString(bagId, slotIndex), playerName, 1, true) then
 					isTradeable = true
 					break
 				end
 			end
 			if isTradeable then
 				count = count + 1
-				table.insert(TRADE_LINK_TABLE, itemLink)
+				table.insert(TRV_LNK_TAB, itemLink)
 				links = (links .. itemLink)
 			end
 		end
 	end
 	local editControl = CHAT_SYSTEM.textEntry:GetEditControl()
 	if links == "" and editControl:GetText() == "" then
-		ZO_ClearTable(TRADE_LINK_TABLE) df(RD_LOGO .. "*Linking complete*") CHAT_SYSTEM.textEntry:GetEditControl():LoseFocus()
+		df(RD_LOGO .. "*Linking complete*")
+		CHAT_SYSTEM.textEntry:GetEditControl():LoseFocus()
+		--ZO_ClearTable(TRV_LNK_TAB)
 	else
 		StartChatInput(links, CHAT_CHANNEL_PARTY)
 		TradeLinkWait("bops")
@@ -2512,12 +2433,14 @@ function RDUnboundSets()--> pre-declared local
 		local itemType, specialType = GetItemType(bagId, slotIndex)
 		if count < 4 and not IsItemBound(bagId, slotIndex) and not IsItemBoPAndTradeable(bagId, slotIndex) and IsItemLinkSetCollectionPiece(itemLink) and IsItemSetCollectionPieceUnlocked(itemId) and not InTradeTable(itemLink) then
 			count = count + 1
-			table.insert(TRADE_LINK_TABLE, itemLink)
+			table.insert(TRV_LNK_TAB, itemLink)
 			if count == 1 then links = (links .. itemLink) else links = (links .. "-" .. itemLink) end
 		end
 	end
 	if links == "" then
-		ZO_ClearTable(TRADE_LINK_TABLE) df(RD_LOGO .. "*Linking complete*") CHAT_SYSTEM.textEntry:GetEditControl():LoseFocus()
+		df(RD_LOGO .. "*Linking complete*")
+		CHAT_SYSTEM.textEntry:GetEditControl():LoseFocus()
+		--ZO_ClearTable(TRV_LNK_TAB)
 	else
 		StartChatInput(links, CHAT_CHANNEL_PARTY)
 		TradeLinkWait("sets")
@@ -2525,9 +2448,10 @@ function RDUnboundSets()--> pre-declared local
 end
 
 SLASH_COMMANDS["/rdlink"] = function (option)
+	ZO_ClearTable(TRV_LNK_TAB)
 	local bagId = BAG_BACKPACK
 	for slotIndex = 0, GetBagSize(bagId) do
-		if IsItemBoPAndTradeable(bagId, slotIndex) and IsUnitInDungeon("player") then
+		if IsItemBoPAndTradeable(bagId, slotIndex) then--and IsUnitInDungeon("player") then
 			RDBopTradeable()
 			return
 		end
@@ -2580,7 +2504,7 @@ end
 ---------------------------------------------
 ------------- /admin slash stuff --
 ---------------------------------------------
-if InAlphaList(USER_NAME) then
+if ALPHA_LIST[USER_NAME] then
 	SLASH_COMMANDS["/rdadmin"] = function (option)--<< ADMIN INVENTORY DATA FUNCTION
 		if option ~= "" then
 			local links = ("|H1:item:" .. option .. ":1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h")
@@ -2618,6 +2542,24 @@ local function SettingsPanelCharacterList()
 		count = (count + 1)
 	end
 	return charList
+end
+
+local function UpdateSettingsSavedPlayer(displayName)
+	if RIDINDIRTY_SETTINGS_SAVEDPLAYER_TEXT ~= nil then
+		RIDINDIRTY_SETTINGS_SAVEDPLAYER_TEXT.data.text = ("Saved Player: " .. displayName)
+		RIDINDIRTY_SETTINGS_SAVEDPLAYER_TEXT:UpdateValue()
+	end
+end
+
+local function SavePlayer(displayName)
+	RD.acctVars.savedPlayer = displayName
+	df(RD_LOGO .. "Saving: " .. displayName)
+	UpdateSettingsSavedPlayer(displayName)
+end
+
+local function SaveMenu(data)
+	if data.displayName == USER_NAME then return end
+	AddCustomMenuItem("Save for RidinDirty", function() SavePlayer(data.displayName) end)
 end
 
 local function SaveBankMemory()
@@ -2677,7 +2619,7 @@ local function InitializeSettingsPanel()
 	local optionsData = {
     {
 		type = "header",
-		name = "|c999900TELEPORT SETTINGS|r",
+		name = "|c999900TRAVEL SETTINGS|r",
 		width = "full",
     },
     {
@@ -3259,7 +3201,7 @@ local function InitializeSettings()
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CompRapport", EVENT_COMPANION_RAPPORT_UPDATE, CompanionRapport)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CompDeath", EVENT_UNIT_DEATH_STATE_CHANGED, CompanionDeathState)
 		EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_CompDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "companion")
-		if InAlphaList(USER_NAME) then--<< TESTING
+		if ALPHA_LIST[USER_NAME] then--<< TESTING
 			EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CompSummon", EVENT_COMPANION_SUMMON_RESULT, CompanionSummonResult)
 		end
 	end
@@ -3300,7 +3242,7 @@ local function InitializeSettings()
 		ZO_PreHook(ZO_Provisioner, "RefreshRecipeList", function()
 			for _, list in pairs(PROVISIONER_MANAGER:GetRecipeListData(GetCraftingInteractionType())) do
 				for _, recipe in ipairs(list.recipes) do
-					CRAFT_SEARCH_TABLE[recipe.resultItemId] = zo_strlower(recipe.name)
+					CRAFT_TABLE[recipe.resultItemId] = zo_strlower(recipe.name)
 				end
 			end
 		end)
@@ -3308,7 +3250,7 @@ local function InitializeSettings()
 			local text = zo_strlower(CraftSearchBox:GetText())
 			if text == "" or self.filterType ~= PROVISIONER_SPECIAL_INGREDIENT_TYPE_FURNISHING then return false end
 			local resultItemId = select(10, ...)
-			return not (CRAFT_SEARCH_TABLE[resultItemId] or ""):find(text, 1, true)
+			return not (CRAFT_TABLE[resultItemId] or ""):find(text, 1, true)
 		end)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CraftingInteract", EVENT_CRAFTING_STATION_INTERACT, CraftingModeSelector)
 	end
@@ -3322,7 +3264,7 @@ local function InitializeSettings()
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AVT_PEND_AP", EVENT_PENDING_CURRENCY_REWARD_CACHED, ApLog)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AVT_VET", EVENT_REWARD_TRACK_PROGRESS_GAINED, VetLog)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AVT_TELV", EVENT_TELVAR_STONE_UPDATE, TelvarLog)
-		if InAlphaList(USER_NAME) then--<< TESTING
+		if ALPHA_LIST[USER_NAME] then--<< TESTING
 			ZO_PostHook(BATTLEGROUND_FINDER_KEYBOARD.filterComboBox, 'SelectItem', function(_, item)
 				if not item then return end
 				if not BATTLEGROUND_FINDER_KEYBOARD.filterComboBox:IsDropdownVisible() then return end

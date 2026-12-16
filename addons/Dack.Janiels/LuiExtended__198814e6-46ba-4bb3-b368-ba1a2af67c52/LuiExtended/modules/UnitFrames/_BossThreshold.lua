@@ -17,6 +17,11 @@ local table_insert = table.insert
 local table_sort = table.sort
 local string_format = string.format
 local zo_strformat = zo_strformat
+local BOSS_RANK_ITERATION_BEGIN = BOSS_RANK_ITERATION_BEGIN
+local BOSS_RANK_ITERATION_END = BOSS_RANK_ITERATION_END
+local BOTTOMLEFT = BOTTOMLEFT
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
+local TOPLEFT = TOPLEFT
 
 local pendingCrutchAlertsVersionWarning = false
 
@@ -588,10 +593,11 @@ local function ApplyBossThresholdMarkers(thresholdInfo)
         originX = firstBossThresholdContainer:GetLeft() - container:GetLeft()
     end
 
-    local columnSignature = ""
+    local columnSignatureParts = {}
     for _, thresholdColumn in ipairs(thresholdInfo.columns) do
-        columnSignature = columnSignature .. thresholdColumn.scope .. ":" .. tostring(thresholdColumn.bossIndex or 0) .. ":" .. thresholdColumn.percent .. ";"
+        columnSignatureParts[#columnSignatureParts + 1] = thresholdColumn.scope .. ":" .. tostring(thresholdColumn.bossIndex or 0) .. ":" .. thresholdColumn.percent .. ";"
     end
+    local columnSignature = table.concat(columnSignatureParts)
     if UnitFrames.lastBossThresholdColumnSig ~= columnSignature then
         UnitFrames.bossThresholdStageState = {}
         UnitFrames.lastBossThresholdColumnSig = columnSignature

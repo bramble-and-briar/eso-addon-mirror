@@ -42,6 +42,11 @@ local function OnAddonLoaded(_eventId, addonName)
         LibConsoleLogger.Settings.Initialize()
     end
 
+    -- The lines on the screen, where the saved setting has them on: the saved buffer is in, so its newest show.
+    if LibConsoleLogger.ScreenLog then
+        LibConsoleLogger.ScreenLog.Apply()      -- (guarded in itself: a throw there ends nothing here)
+    end
+
     if LibConsoleLogger.Errors and LibConsoleLogger.Errors.Register then
         LibConsoleLogger.Errors.Register()
     end

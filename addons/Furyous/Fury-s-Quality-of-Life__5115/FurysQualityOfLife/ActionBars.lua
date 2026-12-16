@@ -10,6 +10,11 @@
 -- top and brightens from the bottom up as your points near its cost, like the game's own bar;
 -- 1.0.39: the quickslot does the same while its cooldown runs, and its count matches the cost.
 -- Every slot shows how long its effect has left.
+-- 2026.12.14.19: werewolf form and other special bars show in the top row while they are up.
+-- 2026.12.14.07: toggles that are on play the game's gold swirl, a ready ultimate its green loop.
+-- 2026.12.14.06: skill styles (the icon of the style you equipped, like the game's Skills window),
+-- toggles that are on get a gold frame with a glow and the game's own gold swirl (.07), and a
+-- Timer look choice (Current stays the default).
 -- It only shows: your keys still fire the game's own buttons, so a back-bar skill or the
 -- back-bar ultimate needs a bar swap first (the game decides that, not addons). With "Hide the
 -- game's action bar" on, ours is the only one you see.
@@ -36,6 +41,24 @@ local PTS_CAPTION_SIZE = 14
 local FRAME = 2                                    -- frame width; a ready ultimate gets READY_FRAME
 local READY_FRAME = 4
 local ARROW = "EsoUI/Art/Buttons/large_rightArrow_up.dds"
+-- 2026.12.14.07: two of the game's own looping animations (64 frames in one row, added light):
+-- the gold swirl its bar plays when a skill procs, on toggles that are on, and the green loop its
+-- bar plays around a ready ultimate. Different color and motion, so the two never look alike.
+local SWIRL_ART = "EsoUI/Art/ActionBar/abilityHighlightAnimation.dds"
+local SWIRL_FPS = 30
+local SWIRL_ALPHA = 0.6              -- full strength washes the icon out
+local ULT_LOOP_ART = "EsoUI/Art/ActionBar/abilityHighlight_mage_med.dds"
+local ULT_LOOP_FPS = 32
+local TOGGLE_FRAME = 4
+local TOGGLE_GOLD = ZO_ColorDef:New(1, 0.83, 0.42, 1)   -- gold, never the green of a ready ultimate
+local GLOW = 4                                     -- how far the toggle glow reaches past the slot
+-- 2026.12.14.06: Timer look. "current" is the look the bar always had.
+local TIMER_LOOKS = {
+    current = { size = 22 },
+    bright  = { size = 22, color = ZO_ColorDef:New(1, 0.95, 0, 1), pill = true },
+    big     = { size = 28 },
+    corner  = { size = 16, corner = true },
+}
 
 local win, body, arrow, hud
 local points             -- 1.0.35: your ultimate points, shown once (points.value, points.caption)
@@ -117,6 +140,14 @@ local function MakeSlot(name, x, y)
     slot.timer:SetAnchor(CENTER, slot.control, CENTER, 0, 0)
     slot.timer:SetDrawLevel(5)
     Paint(slot.timer, T.TEXT)
+    -- 2026.12.14.06: the dark pill behind the timer for the Bright look; a child of the timer, so
+    -- it hides with it
+    slot.pill = WINDOW_MANAGER:CreateControl(name .. "TimerPill", slot.timer, CT_TEXTURE)
+    slot.pill:SetDrawLevel(4)
+    slot.pill:SetColor(0.03, 0.02, 0.05, 0.72)
+    slot.pill:SetAnchor(TOPLEFT, slot.timer, TOPLEFT, -5, 0)
+    slot.pill:SetAnchor(BOTTOMRIGHT, slot.timer, BOTTOMRIGHT, 5, 0)
+    slot.pill:SetHidden(true)
     -- bottom right number: points on an ultimate, the count on the quickslot
     slot.number = WINDOW_MANAGER:CreateControl(name .. "Number", slot.control, CT_LABEL)
     slot.number:SetFont("$(ANTIQUE_FONT)|" .. NUMBER_SIZE .. "|thick-outline")
@@ -124,7 +155,7 @@ local function MakeSlot(name, x, y)
     slot.number:SetDrawLevel(5)
     slot.control:SetHandler("OnMouseEnter", function() ShowTip(slot) end)
     slot.control:SetHandler("OnMouseExit", HideTip)
-    -- the slots take the mouse for their tips, so while "Move the action bar" is on a drag
+    -- the slots take the mouse for their tips, so while you move your windows a drag
     -- that starts on a slot moves the whole bar
     slot.control:SetHandler("OnMouseDown", function(_, button)
         if button == MOUSE_BUTTON_INDEX_LEFT and QOL.SV().barMove then
@@ -227,7 +258,24 @@ local function Make()
         slot.number:ClearAnchors()
         slot.number:SetAnchor(BOTTOMRIGHT, slot.control, BOTTOMRIGHT, -FRAME - 2, 0)
     end
-    for r = 1, 2 do MakeFill(rows[r].ult, PREFIX .. r .. "_Ult") end
+    for r = 1, 2 do
+        MakeFill(rows[r].ult, PREFIX .. r .. "_Ult")
+        rows[r].ult.loopName = PREFIX .. r .. "_UltReadyLoop"
+    end
+    -- 2026.12.14.06: a toggle that is on: gold glow around the slot (behind its frame) and the
+    -- game's own gold swirl over the icon (2026.12.14.07; made when first needed). Only the five
+    -- skills of each bar.
+    for r = 1, 2 do
+        for i = 1, 5 do
+            local slot, name = rows[r][i], PREFIX .. r .. "_" .. i
+            slot.glow = T.Rect(name .. "Glow", slot.control, TOGGLE_GOLD, DL_BACKGROUND, 0)
+            slot.glow:SetAlpha(0.4)
+            slot.glow:SetAnchor(TOPLEFT, slot.control, TOPLEFT, -GLOW, -GLOW)
+            slot.glow:SetAnchor(BOTTOMRIGHT, slot.control, BOTTOMRIGHT, GLOW, GLOW)
+            slot.glow:SetHidden(true)
+            slot.loopName = name .. "Toggled"
+        end
+    end
     MakeFill(quick, PREFIX .. "Quick")
     -- your points once, centered between the two ultimates, with "points" under it
     points = {}
@@ -247,7 +295,7 @@ local function Make()
     moveBox:SetAnchor(TOPLEFT, body, TOPLEFT, -4, -4)
     moveBox:SetAnchor(BOTTOMRIGHT, body, BOTTOMRIGHT, 4, 4)
     hud = QOL.Theme.Hud(PREFIX, moveBox)
-    QOL.Theme.Tip(win, "Fury's Quality of Life: both bars. Turn \"Move the action bar\" off in the settings when it is where you want it.")
+    QOL.Theme.Tip(win, "Fury's Quality of Life: both bars. Move them all with \"Move my windows\" at the top of the Quality of Life settings.")
     -- Only on the game screen (with or without the mouse cursor), never in menus.
     local fragment = ZO_HUDFadeSceneFragment:New(win)
     HUD_SCENE:AddFragment(fragment)
@@ -347,20 +395,6 @@ local function ShowIcon(slot, texture, active, unusable)
     end
 end
 
-local function RefreshSkills(r, bar, active)
-    for i = 1, 5 do
-        local slot = rows[r][i]
-        local index = FIRST + i - 1
-        local used = IsSlotUsed(index, bar)
-        ShowIcon(slot, used and GetSlotTexture(index, bar) or nil, active, used and Unusable(index, bar, active, false))
-        ShowTimer(slot, used and GetActionSlotEffectTimeRemaining(index, bar) or 0)
-        -- the crux count on skills that use crux (Crux.lua), else nothing
-        local abilityId = 0
-        if used and GetSlotType(index, bar) == ACTION_TYPE_ABILITY then abilityId = GetSlotBoundId(index, bar) end
-        QOL.ShowCrux(slot.number, abilityId)
-    end
-end
-
 -- 1.0.35: a ready ultimate gets a thicker frame, so ready shows by shape and not only by color.
 -- The icon, its dark back and the fill shade move in with the frame.
 local function SetFrameWidth(slot, width)
@@ -372,6 +406,90 @@ local function SetFrameWidth(slot, width)
     slot.icon:SetAnchor(BOTTOMRIGHT, slot.control, BOTTOMRIGHT, -width - 1, -width - 1)
     slot.inset = width + 1
     slot.seen.shadeH = nil   -- place the shade again for the new icon size
+end
+
+-- 2026.12.14.06: skill styles. The game's bar draws the plain icon (GetSlotTexture); the style you
+-- equipped is a collectible, and its icon is the styled skill icon, the same one the game's Skills
+-- window shows. Looked up once per skill and kept until a collectible changes.
+local styleIcons = {}   -- abilityId -> icon, or false for no style
+
+function QOL.ClearSkillStyles()
+    ZO_ClearTable(styleIcons)
+end
+
+local function StyleIcon(abilityId)
+    local icon = styleIcons[abilityId]
+    if icon == nil then
+        icon = false
+        local data = SKILLS_DATA_MANAGER:GetProgressionDataByAbilityId(abilityId)
+        if data and data.GetProgressionId then
+            local collectibleId = GetActiveProgressionSkillAbilityFxOverrideCollectibleId(data:GetProgressionId())
+            if collectibleId and collectibleId ~= 0 then
+                local styled = GetCollectibleIcon(collectibleId)
+                if styled and styled ~= "" then icon = styled end
+            end
+        end
+        styleIcons[abilityId] = icon
+    end
+    return icon
+end
+
+local function SlotTexture(index, bar)
+    if QOL.SV().barStyles and GetSlotType(index, bar) == ACTION_TYPE_ABILITY then
+        local icon = StyleIcon(GetSlotBoundId(index, bar))
+        if icon then return icon end
+    end
+    return GetSlotTexture(index, bar)
+end
+
+-- 2026.12.14.07: one of the game's looping animations over a slot's icon. Made the first time it
+-- shows (nothing is made while the switches are off); the timeline runs only while it shows.
+local function ShowLoop(slot, art, fps, alpha, on)
+    local loop = slot.loop
+    if not loop then
+        if not on then return end
+        loop = WINDOW_MANAGER:CreateControl(slot.loopName, slot.control, CT_TEXTURE)
+        loop:SetTexture(art)
+        loop:SetBlendMode(TEX_BLEND_MODE_ADD)
+        loop:SetAlpha(alpha)
+        loop:SetDrawLevel(4)
+        loop:SetAnchorFill(slot.icon)
+        local anim = CreateSimpleAnimation(ANIMATION_TEXTURE, loop)
+        anim:SetImageData(64, 1)
+        anim:SetFramerate(fps)
+        anim:GetTimeline():SetPlaybackType(ANIMATION_PLAYBACK_LOOP, LOOP_INDEFINITELY)
+        loop.timeline = anim:GetTimeline()
+        slot.loop = loop
+    end
+    loop:SetHidden(not on)
+    if on then loop.timeline:PlayFromStart() else loop.timeline:Stop() end
+end
+
+-- 2026.12.14.06: a toggle that is on (the game's own check): thick gold frame, glow, toggled art.
+local function ShowToggle(slot, on)
+    local seen = Seen(slot)
+    if seen.toggleOn == on then return end
+    seen.toggleOn = on
+    Paint(slot.frame, on and TOGGLE_GOLD or QOL.Theme.EDGE)
+    SetFrameWidth(slot, on and TOGGLE_FRAME or FRAME)
+    slot.glow:SetHidden(not on)
+    ShowLoop(slot, SWIRL_ART, SWIRL_FPS, SWIRL_ALPHA, on)   -- 2026.12.14.07: was the still art
+end
+
+local function RefreshSkills(r, bar, active)
+    local marks = QOL.SV().barToggles
+    for i = 1, 5 do
+        local slot = rows[r][i]
+        local index = FIRST + i - 1
+        local used = IsSlotUsed(index, bar)
+        ShowIcon(slot, used and SlotTexture(index, bar) or nil, active, used and Unusable(index, bar, active, false))
+        ShowToggle(slot, marks and used and IsSlotToggled(index, bar) == true or false)
+        ShowTimer(slot, used and GetActionSlotEffectTimeRemaining(index, bar) or 0)
+        -- the crux count on skills that use crux (Crux.lua), else nothing
+        local abilityId = 0
+        if used and GetSlotType(index, bar) == ACTION_TYPE_ABILITY then abilityId = GetSlotBoundId(index, bar) end
+        QOL.ShowCrux(slot.number, abilityId)
+    end
 end
 
 -- 1.0.38: the fill shade. `missing` is the share still to go (0 to 1): points still needed on
@@ -419,7 +537,7 @@ local function RefreshUltimate(r, bar, active, power)
     local slot = rows[r].ult
     local used = IsSlotUsed(ULT, bar)
     local cost = used and GetSlotAbilityCost(ULT, COMBAT_MECHANIC_FLAGS_ULTIMATE, bar) or 0
-    ShowIcon(slot, used and GetSlotTexture(ULT, bar) or nil, active, used and Unusable(ULT, bar, active, true))
+    ShowIcon(slot, used and SlotTexture(ULT, bar) or nil, active, used and Unusable(ULT, bar, active, true))
     ShowTimer(slot, used and GetActionSlotEffectTimeRemaining(ULT, bar) or 0)
     local ready = used and cost > 0 and power >= cost
     local seen = Seen(slot)
@@ -427,6 +545,12 @@ local function RefreshUltimate(r, bar, active, power)
     if seen.ready ~= ready then
         seen.ready = ready
         SetFrameWidth(slot, ready and READY_FRAME or FRAME)
+    end
+    -- 2026.12.14.07: the game's own ready-ultimate loop, with "Animate a ready ultimate" on
+    local loopOn = ready and sv.barUltLoop or false
+    if seen.ultLoop ~= loopOn then
+        seen.ultLoop = loopOn
+        ShowLoop(slot, ULT_LOOP_ART, ULT_LOOP_FPS, 1, loopOn)
     end
     ShowFill(slot, seen, (used and cost > 0 and power < cost) and (1 - power / cost) or 0)
     -- the cost on this ultimate: only with "Ultimate points" and "Points and cost" both on
@@ -539,22 +663,51 @@ local function HideGameBar(hide, quick)
 end
 
 local arrowRow = false          -- the row the arrow points at (false: not placed yet)
+local specialShown = false      -- 2026.12.14.19: a special bar (werewolf...) is in the top row
 
 local function Refresh()
     if not body or body:IsHidden() then return end
     local sv = QOL.SV()
-    local power = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE) or 0
+    local power = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE)
     local current = GetActiveHotbarCategory()
     local activeRow = nil
     local anyUltimate = false
+    -- 2026.12.14.19: a special bar the game swaps in (werewolf form, Volendrung and other
+    -- temporary weapon bars, the wisp in Lucent Citadel) shows in the top row while it is up, and the back row hides; when
+    -- it ends, both rows come back. Before, both rows stayed on your normal skills, dimmed.
+    -- Any bar that is not your front or back bar counts (Lucent Citadel's wisp form too), as long
+    -- as it holds a skill, so an empty bar the game switches to never blanks the top row.
+    local special = current ~= HOTBAR_CATEGORY_PRIMARY and current ~= HOTBAR_CATEGORY_BACKUP
+    if special then
+        special = false
+        for index = FIRST, ULT do
+            if IsSlotUsed(index, current) then
+                special = true
+                break
+            end
+        end
+    end
+    if special ~= specialShown then
+        specialShown = special
+        for i = 1, 5 do rows[2][i].control:SetHidden(special) end
+        rows[2].ult.control:SetHidden(special)
+    end
     for r, bar in ipairs(BARS) do
-        local active = bar == current
-        if active then activeRow = r end
-        RefreshSkills(r, bar, active)
-        if RefreshUltimate(r, bar, active, power) then anyUltimate = true end
+        if special then
+            if r == 1 then bar = current end
+        end
+        if not (special and r == 2) then
+            local active = bar == current
+            if active then activeRow = r end
+            -- hover tips follow the bar a row shows
+            for i = 1, 5 do rows[r][i].bar = bar end
+            rows[r].ult.bar = bar
+            RefreshSkills(r, bar, active)
+            if RefreshUltimate(r, bar, active, power) then anyUltimate = true end
+        end
     end
     RefreshPoints(power, anyUltimate)
-    -- the arrow points at the bar you are on (none on a special bar, such as werewolf);
+    -- the arrow points at the bar you are on (a special bar is in the top row);
     -- 1.0.10: moved only when you change bars
     if activeRow ~= arrowRow then
         arrowRow = activeRow
@@ -584,6 +737,18 @@ function QOL.RefreshActionBars()
         if body then
             body:SetHidden(true)
             win:SetMouseEnabled(false)
+            -- 2026.12.14.07: stop the animations; they start again when the bar comes back
+            local function Stop(slot)
+                if slot.loop then
+                    slot.loop.timeline:Stop()
+                    slot.loop:SetHidden(true)
+                end
+                if slot.seen then slot.seen.toggleOn, slot.seen.ultLoop = nil, nil end
+            end
+            for r = 1, 2 do
+                for i = 1, 5 do Stop(rows[r][i]) end
+                Stop(rows[r].ult)
+            end
         end
         return
     end
@@ -602,6 +767,26 @@ function QOL.RefreshActionBars()
     end
     body:SetHidden(false)
     quick.control:SetHidden(not sv.barQuickslot)
+    -- 2026.12.14.06: Timer look, and skill styles looked up again (the switch may have changed)
+    QOL.ClearSkillStyles()
+    local look = TIMER_LOOKS[sv.barTimerLook] or TIMER_LOOKS.current
+    local function Look(slot)
+        slot.timer:SetFont("$(ANTIQUE_FONT)|" .. look.size .. "|thick-outline")
+        slot.timer:ClearAnchors()
+        if look.corner then
+            slot.timer:SetAnchor(TOPLEFT, slot.control, TOPLEFT, 5, 2)
+        else
+            slot.timer:SetAnchor(CENTER, slot.control, CENTER, 0, 0)
+        end
+        Paint(slot.timer, look.color or QOL.Theme.TEXT)
+        slot.pill:SetHidden(not look.pill)
+        if slot.seen then slot.seen.texture = nil end   -- set the icon again (styles on or off)
+    end
+    Look(quick)
+    for r = 1, 2 do
+        for i = 1, 5 do Look(rows[r][i]) end
+        Look(rows[r].ult)
+    end
     -- the game shows and hides key labels itself when you rebind, so ours fade instead
     local keyAlpha = sv.barKeys and 1 or 0
     quick.key:SetAlpha(keyAlpha)
@@ -614,5 +799,8 @@ function QOL.RefreshActionBars()
 end
 
 function QOL.InitActionBars()
+    -- 2026.12.14.06: picking another skill style (or any collectible change) looks styles up again
+    ZO_COLLECTIBLE_DATA_MANAGER:RegisterCallback("OnCollectibleUpdated", QOL.ClearSkillStyles)
+    ZO_COLLECTIBLE_DATA_MANAGER:RegisterCallback("OnCollectionUpdated", QOL.ClearSkillStyles)
     QOL.RefreshActionBars()
 end

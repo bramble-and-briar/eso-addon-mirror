@@ -36,12 +36,8 @@ local MAZE = {
 local COLS         = #MAZE[1]
 local ROWS         = #MAZE
 local TILE         = 45
-local AREA_W       = 1100
-local AREA_H       = 680
-local HEADER_H     = 84
-local GROUND_H     = 44
-local PANEL_H      = HEADER_H + AREA_H + GROUND_H
-local PANEL_CORNER = 18
+local AREA_W       = ME.GameFrame.WORLD_W
+local AREA_H       = ME.GameFrame.WORLD_H
 local OFFSET_X     = (AREA_W - COLS * TILE) / 2
 local OFFSET_Y     = (AREA_H - ROWS * TILE) / 2
 
@@ -81,8 +77,7 @@ local RELEASE_GAPS   = { 0, 3, 6, 9 }
 
 local WALL_R, WALL_G, WALL_B = 0.16, 0.19, 0.28
 
-local FONT_SCORE   = "$(GAMEPAD_BOLD_FONT)|64|soft-shadow-thick"
-local FONT_SMALL   = "$(GAMEPAD_MEDIUM_FONT)|30|soft-shadow-thick"
+local FONT_SIDE    = "$(GAMEPAD_BOLD_FONT)|34|soft-shadow-thick"
 local FONT_MESSAGE = "$(GAMEPAD_BOLD_FONT)|40|soft-shadow-thick"
 
 local ALLIANCES = { ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }
@@ -212,25 +207,6 @@ local function Solid(name, parent, level)
     return c
 end
 
-local function Strip(name, panel, top, height, roundTop)
-    local box = ME:CreateRoundBox(name .. "Box", panel, 1)
-    box:SetCorner(PANEL_CORNER)
-    box:SetFillColor(0.02, 0.02, 0.03, 1)
-    box:SetEdgeColor(0, 0, 0, 0)
-    box.control:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, top)
-    box.control:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, top + height)
-    local square = Solid(name .. "Square", panel, 1)
-    square:SetCenterColor(0.02, 0.02, 0.03, 1)
-    local squareTop = roundTop and (top + height - PANEL_CORNER) or top
-    square:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, squareTop)
-    square:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, squareTop + PANEL_CORNER)
-    local line = Solid(name .. "Line", panel, 3)
-    line:SetCenterColor(0.45, 0.45, 0.45, 1)
-    local lineY = roundTop and (top + height - 2) or top
-    line:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, lineY)
-    line:SetAnchor(BOTTOMRIGHT, panel, TOPRIGHT, 0, lineY + 2)
-end
-
 local function NewLabel(name, parent, font)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
     label:SetFont(font)
@@ -289,32 +265,16 @@ end
 
 function AC:CreateScreen()
     if self.panel then return end
-    local panel = WINDOW_MANAGER:CreateTopLevelWindow(NAME .. "Panel")
-    panel:SetDimensions(AREA_W, PANEL_H)
-    panel:SetAnchor(CENTER, GuiRoot, CENTER, 0, -30)
-    panel:SetHidden(true)
-    panel:SetDrawTier(DT_HIGH)
-    self.panel = panel
-
-    local box = ME:CreateRoundBox(NAME .. "Box", panel, 0)
-    box.control:SetAnchorFill(panel)
-    box:SetFillColor(0, 0, 0, 0.88)
-    box:SetEdgeColor(0, 0, 0, 0)
-    box:SetCorner(PANEL_CORNER)
-
-    Strip(NAME .. "Header", panel, 0, HEADER_H, true)
-    Strip(NAME .. "Ground", panel, HEADER_H + AREA_H, GROUND_H, false)
-
-    local frame = ME:CreateRoundBox(NAME .. "Frame", panel, 11)
-    frame.control:SetAnchorFill(panel)
-    frame:SetFillColor(0, 0, 0, 0)
-    frame:SetCorner(PANEL_CORNER)
-
-    local area = WINDOW_MANAGER:CreateControl(NAME .. "Area", panel, CT_CONTROL)
-    area:SetDimensions(AREA_W, AREA_H)
-    area:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, HEADER_H)
-    area:SetDrawLevel(2)
+    local frame = ME.GameFrame:Create(NAME)
+    self.frame = frame
+    self.panel = frame.panel
+    local area = frame.area
     self.area = area
+
+    local backing = Solid(NAME .. "MazeBack", area, 1)
+    backing:SetCenterColor(0.01, 0.01, 0.02, 0.88)
+    backing:SetAnchor(TOPLEFT, area, TOPLEFT, OFFSET_X, OFFSET_Y)
+    backing:SetDimensions(COLS * TILE, ROWS * TILE)
 
     self:CreateWalls()
     self:CreateCoins()
@@ -331,29 +291,25 @@ function AC:CreateScreen()
     player:SetDrawLevel(9)
     self.player = player
 
-    self.scoreLabel = NewLabel(NAME .. "Score", panel, FONT_SCORE)
-    self.scoreLabel:SetAnchor(CENTER, panel, TOP, 0, HEADER_H / 2)
+    self.scoreLabel = frame.center
+    self.titleLabel = frame.title
+    self.bestLabel = frame.right
 
-    self.titleLabel = NewLabel(NAME .. "Title", panel, FONT_SMALL)
-    self.titleLabel:SetAnchor(LEFT, panel, TOPLEFT, 24, HEADER_H / 2)
+    self.livesLabel = NewLabel(NAME .. "Lives", area, FONT_SIDE)
+    self.livesLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    self.livesLabel:SetAnchor(CENTER, area, TOPLEFT, OFFSET_X / 2, AREA_H / 2)
 
-    self.bestLabel = NewLabel(NAME .. "Best", panel, FONT_SMALL)
-    self.bestLabel:SetAnchor(RIGHT, panel, TOPRIGHT, -24, HEADER_H / 2)
+    self.levelLabel = NewLabel(NAME .. "Level", area, FONT_SIDE)
+    self.levelLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    self.levelLabel:SetAnchor(CENTER, area, TOPLEFT, AREA_W - OFFSET_X / 2, AREA_H / 2)
 
-    local groundY = HEADER_H + AREA_H + GROUND_H / 2
-    self.livesLabel = NewLabel(NAME .. "Lives", panel, FONT_SMALL)
-    self.livesLabel:SetAnchor(LEFT, panel, TOPLEFT, 24, groundY)
-
-    self.levelLabel = NewLabel(NAME .. "Level", panel, FONT_SMALL)
-    self.levelLabel:SetAnchor(RIGHT, panel, TOPRIGHT, -24, groundY)
-
-    self.messageLabel = NewLabel(NAME .. "Message", panel, FONT_MESSAGE)
+    self.messageLabel = NewLabel(NAME .. "Message", area, FONT_MESSAGE)
     self.messageLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     self.messageLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     self.messageLabel:SetAnchor(CENTER, area, CENTER, 0, 0)
-    self.messageLabel:SetDrawLevel(12)
+    self.messageLabel:SetDrawLevel(51)
 
-    local shade = Solid(NAME .. "Shade", area, 11)
+    local shade = Solid(NAME .. "Shade", area, 50)
     shade:SetCenterColor(0, 0, 0, 0.7)
     shade:SetAnchor(TOPLEFT, self.messageLabel, TOPLEFT, -30, -16)
     shade:SetAnchor(BOTTOMRIGHT, self.messageLabel, BOTTOMRIGHT, 30, 16)
@@ -419,17 +375,17 @@ end
 function AC:RefreshText()
     local state = game.state
     self.scoreLabel:SetText(state == STATE_READY and "" or tostring(game.score))
-    self.bestLabel:SetText("Best: " .. Best())
-    self.levelLabel:SetText("Level " .. game.level)
+    ME.GameFrame:SetRight(self.frame, "Best: " .. Best())
+    self.levelLabel:SetText("Level\n" .. game.level)
     local lives = {}
     local alliance = GetUnitAlliance("player")
     local own = AllianceIcon(alliance)
     for i = 1, game.lives do lives[i] = zo_iconFormatInheritColor(own, LIFE_SIZE, LIFE_SIZE) end
-    self.livesLabel:SetText("Lives: |c" .. AllianceHex(alliance) .. table.concat(lives, " ") .. "|r")
+    self.livesLabel:SetText("Lives\n|c" .. AllianceHex(alliance) .. table.concat(lives, " ") .. "|r")
 
     local message = ""
     if state == STATE_READY then
-        message = "Move with the left stick or D-pad.\nCollect every coin and get away from the other alliances.\n"
+        message = "Move with " .. ME:Stick() .. " or the D-pad.\nCollect every coin and get away from the other alliances.\n"
             .. zo_iconFormat(ICON_POWER, 36, 36) .. " turns them white for a few seconds so you can chase them."
     elseif state == STATE_PAUSED then
         message = self.pauseText or ""
@@ -874,7 +830,7 @@ function AC:SubmenuOption()
                 buttonText = "Play",
                 tooltip    = function()
                     return "Starts Alliance Chase.\n" .. ME:Bullets({
-                            "Move with the left stick or D-pad",
+                            "Move with " .. ME:Stick() .. " or the D-pad",
                             "Press " .. ButtonIcon(KEY_GAMEPAD_BUTTON_2) .. " to quit",
                         }) .. "\n\n" .. ME:TipGood("Best score: " .. Best())
                 end,

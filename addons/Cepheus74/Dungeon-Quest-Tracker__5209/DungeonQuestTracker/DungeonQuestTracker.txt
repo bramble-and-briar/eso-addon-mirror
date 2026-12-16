@@ -1,0 +1,7 @@
+## Title: Dungeon Quest Tracker
+## Description: Lists incomplete 4-player group dungeon skill point quests for the logged-in character via /dquests
+## Author: AI / PE Cepheus74
+## Version: 1.51.2
+## APIVersion: 101051
+
+DungeonQuestTracker.lua

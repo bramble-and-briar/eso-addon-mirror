@@ -8,8 +8,8 @@
   "category_id": "96",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:4194",
@@ -18,7 +18,7 @@
     "TDAddon"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4194/",
-  "fingerprint": "5f5ae90f5e5cea6234878699cd1f46d05a0c80ef76d731f967baddceedcd9606",
+  "fingerprint": "02ec9c63216f7fae40959a25a52c2650fd24283120898d9e746ab8672ddb09f9",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw14343.jpg"
   ],
@@ -28,11 +28,11 @@
   "source_id": "4194",
   "source_url": "https://www.esoui.com/downloads/info4194-TDAddon.html",
   "stats": {
-    "downloads": 2930,
+    "downloads": 3112,
     "favorites": 2,
-    "monthly_downloads": 121
+    "monthly_downloads": 152
   },
   "title": "TDAddon",
-  "updated_at": 1794694039000,
-  "version": "2026.11.14"
+  "updated_at": 1797404524000,
+  "version": "2026.12.16"
 }

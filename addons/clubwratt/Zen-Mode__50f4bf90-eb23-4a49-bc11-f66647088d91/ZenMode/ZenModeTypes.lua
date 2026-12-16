@@ -1,0 +1,69 @@
+---@meta ZenModeTypes
+-- ZenModeTypes.lua: Centralized type definitions for ZenMode
+
+---What the player chose, saved account-wide.
+---@class ZenModeSavedVars
+---@field enabled boolean Hide the UI on the HUD
+---@field hideMethod string "fade": the root control's alpha; "engine": the game's SetGuiHidden
+---@field showInCombat boolean Bring the UI back while in combat
+---@field combatLingerSeconds number How long the UI stays after combat ends
+---@field showInPvp boolean Keep the UI in Cyrodiil, Imperial City and battlegrounds
+---@field showInteractPrompt boolean Keep the reticle's interact prompt drawn while the UI is faded
+---@field showChat boolean Draw new chat messages as bare lines while the UI is faded
+---@field chatFade boolean A chat line fades out after chatLineSeconds; off, it stays until newer lines push it out
+---@field chatLineSeconds number How long a chat line stays before it fades. 20 by default: how long the game keeps its own HUD chat text up after a message (ZO_GAMEPAD_CHAT_SYSTEM_SECONDS_VISIBLE_UNPINNED, gamepadchatsystem.lua:4)
+---@field hideNameplates boolean Switch the names over heads off while the UI is hidden
+---@field hideHealthBars boolean Switch the health bars over heads and the group markers off while the UI is hidden
+---@field nameplatesHeld ZenModeNameplates|nil The player's own settings, kept while this add-on has them switched off
+
+---The three settings of Options > Nameplates that the game's Screenshot Mode writes.
+---@class ZenModeNameplates
+---@field nameplates boolean All nameplates
+---@field healthBars boolean All health bars
+---@field groupIndicators boolean Group markers
+
+---Where the nameplate settings stand in this session.
+---@class ZenModeNameplateState
+---@field available boolean The game has what switching them takes
+---@field failed boolean A step did not go through: left alone until the UI reloads
+---@field busy boolean A step waits for the game's frame
+---@field known boolean The three below are what the settings are now
+---@field nameplates boolean
+---@field healthBars boolean
+---@field groupIndicators boolean
+
+---Where the chat lines stand in this session.
+---@class ZenModeChatLineState
+---@field available boolean The game has what drawing them takes
+---@field failed boolean An error stopped them: left alone until the UI reloads
+---@field shown boolean The lines' window is up, and takes messages
+---@field lines integer Messages drawn since the window was last shown
+
+---What the game says right now: the facts the UI's visibility is derived from.
+---One table, filled in place each tick.
+---@class ZenModeWorld
+---@field activated boolean The player is in the world (no loading screen)
+---@field onHud boolean The plain HUD scene is the one showing (no menu, no cursor mode)
+---@field dead boolean
+---@field dialog boolean A dialog is up
+---@field request boolean A request that runs out, or a group or trade invite, waits for an answer
+---@field wheel boolean A wheel is up or its button is being held
+---@field layer string|nil The reason of the first overlay key layer that is active
+---@field inPvpArea boolean
+---@field inCombat boolean
+---@field msSinceCombat number|nil Milliseconds since the player was last in combat; nil before the first fight
+
+---@class ZenModeState
+---@field savedVars ZenModeSavedVars
+---@field world ZenModeWorld
+---@field nameplates ZenModeNameplateState
+---@field chat ZenModeChatLineState
+---@field hiddenByUs boolean This add-on hid the UI and has not shown it again
+---@field promptKept boolean The reticle's interact prompt is taken out of the root control's alpha (AlphaActions)
+---@field hiddenSinceMs number When it was hidden
+---@field reticleFlips integer Times this add-on's refresh changed whether X interacts, since the UI was hidden
+---@field aimExists boolean|nil Whether the engine reported something under the reticle, as last logged
+---@field aimPromptHidden boolean|nil Whether X would jump, as last logged
+---@field lastCombatMs number|nil When the player was last seen in combat
+---@field ticking boolean The update is registered
+---@field failed boolean An error stopped the add-on for this session; the UI stays visible

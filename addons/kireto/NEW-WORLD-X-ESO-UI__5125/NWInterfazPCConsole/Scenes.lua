@@ -130,7 +130,11 @@ function SC.Init()
         local native = SCENE_MANAGER:GetScene(def.native)
         if native then
             native:RegisterCallback("StateChange", function(_, newState)
-                if newState == SCENE_SHOWING and SC.Enabled() then
+                -- el arcón de mobiliario se queda con la pantalla de mando del juego
+                -- (con su "Guardar todo el mobiliario"); con teclado ya se usa la
+                -- ventana del juego
+                if newState == SCENE_SHOWING and SC.Enabled()
+                    and not (def.mode == "bank" and IsFurnitureVault(GetBankingBag())) then
                     SetNativeAlpha(def, 0)
                     zo_callLater(function()
                         if SCENE_MANAGER:IsShowing(def.native) or SCENE_MANAGER:GetCurrentScene() == native then

@@ -1,12 +1,12 @@
 ## Title: Alchemy Trainer
-## Author: mounir
-## Version: 0.1.0
-## AddOnVersion: 100
+## Author: mawneer
+## Version: 1.0.0
+## AddOnVersion: 10000
 ## APIVersion: 101051
 ## Description: Levels Alchemy to 50 the cheapest way: plans every solvent breakpoint, prices ingredients with LibPrice, crafts at the station and spends the skill points.
 ## SavedVariables: AlchemyTrainer_SV
 ## DependsOn: LibPrice>=70530
-## OptionalDependsOn: LibDebugLogger LibAlchemy
+## OptionalDependsOn: LibAddonMenu-2.0>=41 LibDebugLogger LibAlchemy
 
 Namespace.lua
 core/Core.lua
@@ -22,9 +22,9 @@ core/Settings.lua
 core/Window.lua
 core/Runner.lua
 core/Commands.lua
+core/Panel.lua
 Data.lua
 XpDefaults.lua
 Logic/Candidates.lua
 Game.lua
 Main.lua
-bindings.xml

@@ -1,0 +1,43 @@
+<GuiXml>
+    <Controls>
+        <!-- Language switcher panel, visible in the game menu (ESC). -->
+        <TopLevelControl name="RuESOUI" mouseEnabled="true" movable="true" clampedToScreen="false" hidden="true">
+            <Dimensions x="195" y="50" />
+            <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" relativeTo="GuiRoot" offsetY="7" />
+            <OnMoveStop>
+                RuESO.LanguageSwitcher:SaveAnchor()
+            </OnMoveStop>
+            <Controls>
+                <Texture name="$(parent)Bg" textureFile="EsoUI/Art/Performance/StatusMeterMunge.dds">
+                    <Dimensions x="356" y="256" />
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER" />
+                </Texture>
+            </Controls>
+        </TopLevelControl>
+
+        <Button name="RuESO_FlagTemplate" virtual="true" mouseEnabled="true">
+            <Dimensions x="30" y="22" />
+            <Controls>
+                <Texture name="$(parent)Texture">
+                    <Anchor point="TOPLEFT" />
+                    <Anchor point="BOTTOMRIGHT" />
+                </Texture>
+            </Controls>
+        </Button>
+
+        <!-- Database update indicator. -->
+        <TopLevelControl name="RuESO_Progress" hidden="true" tier="HIGH">
+            <Dimensions x="520" y="40" />
+            <Anchor point="TOP" relativeTo="GuiRoot" relativePoint="TOP" offsetY="80" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" inherits="ZO_DefaultBackdrop">
+                    <AnchorFill />
+                </Backdrop>
+                <Label name="$(parent)Label" font="ZoFontWinH4" color="FFFFFF" horizontalAlignment="CENTER" verticalAlignment="CENTER" wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" offsetX="12" offsetY="4" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-12" offsetY="-4" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

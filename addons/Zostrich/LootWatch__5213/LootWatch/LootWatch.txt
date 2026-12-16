@@ -1,0 +1,9 @@
+## Title: LootWatch
+## Author: Zostrich
+## Version: 1.2
+## APIVersion: 101051
+## SavedVariables: LootWatchSavedVars
+## DependsOn: LibAddonMenu-2.0>=43
+
+LootWatch.lua
+Bindings.xml

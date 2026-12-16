@@ -25,7 +25,7 @@
 -- the time the GC cycle took.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

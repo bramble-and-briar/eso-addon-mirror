@@ -16,10 +16,6 @@ local Internal = ChatAnnouncements.Internal
 
 --- @param ctx CAHookContext
 function ChatAnnouncements.Hooks.RegisterVengeance(ctx)
-    if not ZO_VENGEANCE_MANAGER then
-        return
-    end
-
     local eventManager = ctx.eventManager
     local moduleName = ctx.moduleName
 
@@ -39,25 +35,24 @@ function ChatAnnouncements.Hooks.RegisterVengeance(ctx)
         local primaryText = zo_strformat(campaignVengeanceLoadoutEquipAnnouncementFormat, equippedLoadoutData:GetName())
         local secondaryText = campaignVengeanceLoadoutAnnouncementDecriptionText
         local formattedMessage = zo_strformat("<<1>>: <<2>>", primaryText, secondaryText)
+        local vengeanceSettings = ChatAnnouncements.SV.Vengeance
 
-        if ChatAnnouncements.SV.XP.ExperienceLevelUpCA then
+        if vengeanceSettings.LoadoutEquippedCA then
             ChatAnnouncements.QueuedMessages[ChatAnnouncements.QueuedMessagesCounter] = { message = formattedMessage, type = "EXPERIENCE" }
             ChatAnnouncements.QueuedMessagesCounter = ChatAnnouncements.QueuedMessagesCounter + 1
             eventManager:RegisterForUpdate(moduleName .. "Printer", 50, ChatAnnouncements.PrintQueuedMessages, true)
         end
 
-        if ChatAnnouncements.SV.XP.ExperienceLevelUpCSA then
+        if vengeanceSettings.LoadoutEquippedCSA then
             local messageParams = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT, SOUNDS.VENGEANCE_LOADOUT_EQUIPPED_ANNOUNCEMENT)
             messageParams:SetText(primaryText, secondaryText)
-            if CENTER_SCREEN_ANNOUNCE_TYPE_VENGEANCE_LOADOUT_EQUIPPED then
-                messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_VENGEANCE_LOADOUT_EQUIPPED)
-            end
+            messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_VENGEANCE_LOADOUT_EQUIPPED)
             CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
-        elseif SOUNDS.VENGEANCE_LOADOUT_EQUIPPED_ANNOUNCEMENT then
+        else
             PlaySound(SOUNDS.VENGEANCE_LOADOUT_EQUIPPED_ANNOUNCEMENT)
         end
 
-        if ChatAnnouncements.SV.XP.ExperienceLevelUpAlert then
+        if vengeanceSettings.LoadoutEquippedAlert then
             ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, formattedMessage)
         end
 

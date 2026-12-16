@@ -138,10 +138,10 @@ end
 -- A going is put in with its recency as its weight and, in Out.goingChance, the chance its own record gives it;
 -- Guess finishes both once the sales seen beside it are in order. One that cannot be a sale weighs nothing.
 local function AddGoings(In, Out)
-  local mid, now, own = In.turnMid, In.now, In.traderOwn
+  local mid, now, own = In.turnMid, In.now, In.goingOwn
   for i = 1, In.goings do
     local weight, chance = 0, 0
-    if In.goingHow[i] == Evidence.WENT_FREE and own[In.goingTrader[i]] ~= 1 then
+    if In.goingHow[i] == Evidence.WENT_FREE and own[i] ~= 1 then
       local days = (now - In.goingTime[i] + In.goingWindow[i] / 2) / DAY
       weight, chance = exp(-mid * (days > 0 and days or 0)), In.goingClear[i] / NINTHS
     end
@@ -214,7 +214,7 @@ local function Voices(In, first, last, salesOnly)
       squares = squares + w * w / (kind == SEEN and In.saleCount[pointFrom[p]] or 1)
     elseif w > 0 and (kind == GUESS or kind == LISTING and not salesOnly) then
       local trader = kind == LISTING and In.listingTrader[pointFrom[p]] or In.goingTrader[pointFrom[p]]
-      local place = In.traderPlace[trader] or 0
+      local place = kind == LISTING and (In.traderPlace[trader] or 0) or In.goingPlace[pointFrom[p]]
       local key = place > 0 and -place or trader
       if (voice[key] or 0) == 0 then
         spoke = spoke + 1
@@ -236,14 +236,15 @@ end
 
 -- The confidence in a price with `voices` behind it and `spread` around it (a share of the price). One voice
 -- shows no spread of its own, so the spread seen counts for the voices past the first and the usual spread for
--- DOUBT's one.
+-- DOUBT's one. Cut to a whole number, never rounded up: a figure never claims more than was computed (one voice
+-- computes 39.59 and reads 39, below the first band).
 local function Confidence(voices, spread)
   if voices <= 0 then
     return 1
   end
   local free = voices > 1 and voices - 1 or 0
   local usual = (free * spread + USUAL_SPREAD * DOUBT) / (free + DOUBT)
-  local conf = floor(100 * exp(-QUARTER_ERROR * usual / sqrt(voices) / S0) + 0.5)
+  local conf = floor(100 * exp(-QUARTER_ERROR * usual / sqrt(voices) / S0))
   return conf < 1 and 1 or conf > 99 and 99 or conf
 end
 

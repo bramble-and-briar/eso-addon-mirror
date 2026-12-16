@@ -8,6 +8,10 @@
   "category_id": "27",
   "compatibility": [
     {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
       "name": "Season One",
       "version": "12.1.0"
     }
@@ -18,7 +22,7 @@
     "EventTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl2504/",
-  "fingerprint": "3f6c06b72741b4b39bebb091a0f808ac88b5411905c97cece8cb0c27c2577d42",
+  "fingerprint": "d2b4386f15afb069c942ed146a1f4db5bebc1848e4e70f001855cafe919414c2",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw9098.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw9099.jpg",
@@ -33,11 +37,11 @@
   "source_id": "2504",
   "source_url": "https://www.esoui.com/downloads/info2504-EventTracker.html",
   "stats": {
-    "downloads": 255217,
-    "favorites": 129,
-    "monthly_downloads": 2015
+    "downloads": 257058,
+    "favorites": 130,
+    "monthly_downloads": 406
   },
   "title": "Event Tracker",
-  "updated_at": 1792382995000,
-  "version": "2.440"
+  "updated_at": 1797411474000,
+  "version": "2.450"
 }

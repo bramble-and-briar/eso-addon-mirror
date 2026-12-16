@@ -1,4 +1,4 @@
--- Houser's Ephemera 0.2 (glow retest: frost and ghost split apart, /ephemera glow next)
+-- Houser's Ephemera (file header from 0.2; glow retest: frost and ghost split apart, /ephemera glow next)
 -- Owners mark a book (or any note, poster, menu) already in their home with an invisible tilt.
 -- Marked pieces sparkle softly; visitors press E (or /ephemera read) and the paper opens in the game's book reader.
 local HE = HousersEphemera
@@ -75,6 +75,19 @@ function HE.GetPaper(n)
 end
 HE.HouseKey = houseKey
 
+-- 1.2.3: the paper number belongs to the home. Before, one number was shared by every home, so a new home's
+-- editor opened on paper 3 because the last paper written was number 3 somewhere else (user, Dec 12 2026).
+-- A home you haven't written in starts at 1; otherwise the last number you saved or marked there.
+function HE.NumberHere()
+    HE.sv.numberByHouse = HE.sv.numberByHouse or {}
+    return HE.sv.numberByHouse[houseKey()] or 1
+end
+function HE.SetNumberHere(n)
+    if GetCurrentZoneHouseId() == 0 then return end
+    HE.sv.numberByHouse = HE.sv.numberByHouse or {}
+    HE.sv.numberByHouse[houseKey()] = n
+end
+
 ---------------------------------------------------------------- owners: marking
 local lastTarget
 local function pollTarget()
@@ -101,11 +114,220 @@ function HE.HasLinkedPieces(id)
     return id and GetPlacedFurnitureChildren and GetPlacedFurnitureChildren(id) ~= nil or false
 end
 
+---------------------------------------------------------------- 1.2.4 self-check: Ephemera only turns, never slides
+-- (user, Dec 13 2026, after DreamerEternal's drift report) Every piece Ephemera turns is watched. Its position is
+-- noted before the first turn, and if it's later found somewhere else with the housing editor closed (and you
+-- haven't been editing), walk-in papers pause in that home and the owner is told. Only Ephemera's own pieces
+-- (marked papers and walk-in carriers) are watched, so a home without papers costs nothing. Positions are only
+-- compared within one visit: a friend with decorating rights may move things while you're away.
+local SC_CM = 1                 -- smallest move that counts (cm); it must show on two checks in a row
+
+-- Pieces that move by themselves are never turned, marked or watched (user, Dec 14 2026: "keep pets pathing out of
+-- it"): anything on a path, and mounts, non-combat pets and services/assistants, which wander. A watched piece
+-- that is later put on a path is simply dropped from the watch list, never reported.
+HE.MOVER_CATS = { [16] = "Mounts", [25] = "Services", [33] = "Non-Combat Pets" }    -- the game's category ids
+function HE.Moves(id)
+    if not id then return false end
+    if HousingEditorGetNumPathNodesForFurniture and (HousingEditorGetNumPathNodesForFurniture(id) or 0) > 0 then return true end
+    local _, _, dataId = GetPlacedHousingFurnitureInfo(id)
+    local cat = dataId and dataId ~= 0 and GetFurnitureDataInfo(dataId)
+    return cat and HE.MOVER_CATS[cat] ~= nil or false
+end
+local function scList(create)
+    local key = houseKey()
+    if create then
+        HE.sv.selfcheck = HE.sv.selfcheck or {}
+        HE.sv.selfcheck[key] = HE.sv.selfcheck[key] or {}
+    end
+    return HE.sv.selfcheck and HE.sv.selfcheck[key]
+end
+local function watchPiece(id)
+    if HE.sv.safetyOff or HE.Moves(id) then return end
+    local x, y, z = HousingEditorGetFurnitureWorldPosition(id)
+    if not x then return end
+    local list = scList(true)
+    local ids = Id64ToString(id)
+    if not list[ids] then list[ids] = { x = x, y = y, z = z } end    -- keep the position from before the first turn
+end
+
+-- 1.2.4 /ephemera homes (user, Dec 14 2026, after DreamerEternal asked how anyone could know which homes were
+-- affected): a lasting record of every home Ephemera has turned a piece in. Unlike marks and walk-in records it is
+-- never cleared when papers are removed or walk-in is turned off, so "which homes could it have touched?" always
+-- has an answer. Homes from before 1.2.4 are added from the marks and walk-in records still on file, date unknown.
+local function touchedHome(key, id)
+    HE.sv.touched = HE.sv.touched or {}
+    local t = HE.sv.touched[key]
+    if not t then t = { pieces = {} }; HE.sv.touched[key] = t end
+    t.pieces = t.pieces or {}
+    local now = GetTimeStamp()
+    if not t.first and not t.before then t.first = now end
+    t.last = now
+    if id then t.pieces[Id64ToString(id)] = true end
+end
+function HE.SeedTouched()
+    HE.sv.touched = HE.sv.touched or {}
+    local function seed(key, ids)
+        if type(key) ~= "string" or not key:find("/%d+$") then return end
+        local t = HE.sv.touched[key]
+        if not t then t = { pieces = {}, before = true }; HE.sv.touched[key] = t end
+        t.pieces = t.pieces or {}
+        for k in pairs(ids or {}) do if type(k) == "string" then t.pieces[k] = true end end
+    end
+    for key, m in pairs(HE.sv.marks or {}) do if next(m) then seed(key, m) end end
+    for key, rec in pairs(HE.sv.walkin or {}) do if type(rec) == "table" then seed(key, rec.orig) end end
+    for key, list in pairs(HE.sv.selfcheck or {}) do if next(list) then seed(key, list) end end
+end
+
+-- every turn Ephemera makes goes through here (marking, unmarking, restoring marks, walk-in tilts and putting back)
+function HE.Turn(id, p, y, r)
+    watchPiece(id)
+    touchedHome(houseKey(), id)
+    return HousingEditorRequestChangeOrientation(id, p, y, r)
+end
+
+local function houseLabel(key)
+    local owner, house = key:match("^(.-)/(%d+)$")
+    house = tonumber(house)
+    local name = house and GetCollectibleIdForHouse and GetCollectibleName(GetCollectibleIdForHouse(house)) or ""
+    if name == "" then name = "House " .. tostring(house) end
+    name = zo_strformat("<<1>>", name)
+    if owner and owner ~= GetDisplayName() then name = name .. " (" .. owner .. ")" end
+    return name
+end
+local function day(ts) return ts and GetDateStringFromTimestamp(ts) or "?" end
+
+-- /ephemera homes: every home Ephemera has ever turned a piece in, and what it is doing there now
+function HE.ListHomes()
+    local keys = {}
+    for key in pairs(HE.sv.touched or {}) do keys[#keys + 1] = key end
+    if #keys == 0 then
+        say("Ephemera hasn't turned a single piece in any home. Your decor everywhere is exactly as you placed it.")
+        return
+    end
+    table.sort(keys, function(a, b) return houseLabel(a) < houseLabel(b) end)
+    say(string.format("Homes where Ephemera has turned pieces (%d). Any home not listed has never been touched:", #keys))
+    local logs = {}
+    for _, line in ipairs(HE.sv.selfcheckLog or {}) do
+        for _, key in ipairs(keys) do if line:find(key, 1, true) then logs[key] = (logs[key] or 0) + 1 end end
+    end
+    for _, key in ipairs(keys) do
+        local t = HE.sv.touched[key]
+        local ever = 0
+        for _ in pairs(t.pieces or {}) do ever = ever + 1 end
+        local now = 0
+        for _ in pairs(HE.sv.marks[key] or {}) do now = now + 1 end
+        local wk = HE.sv.walkin and HE.sv.walkin[key]
+        for _ in pairs(wk and wk.orig or {}) do now = now + 1 end
+        local when = t.before and ("before 1.2.4" .. (t.last and (", last " .. day(t.last)) or ""))
+            or (day(t.first) .. (t.last and t.last ~= t.first and (" to " .. day(t.last)) or ""))
+        local status = now > 0 and string.format("%d turned now", now) or "all put back"
+        local flags = ""
+        if HE.sv.walkinPaused and HE.sv.walkinPaused[key] then flags = flags .. "  |cd0a050paused by the safety check|r" end
+        if logs[key] then flags = flags .. string.format("  |cff8080%d safety-check report%s|r", logs[key], logs[key] == 1 and "" or "s") end
+        say(string.format("  %s: %s; %d piece%s turned in all; %s%s", houseLabel(key), when, ever, ever == 1 and "" or "s", status, flags))
+    end
+    say("Ephemera only ever tilts pieces by a few millimetres. 1.2.0 could knock linked pieces loose; if a home above " ..
+        "was used then, check its linked pieces (/ephemera find <name> helps). /ephemera homes log shows safety-check reports.")
+end
+-- /ephemera safety on|off: the safety check's chat warnings and pauses (user, Dec 14 2026: an easy off switch)
+function HE.SafetyCommand(rest)
+    rest = zo_strlower(zo_strtrim(rest or ""))
+    if rest == "off" then
+        HE.sv.safetyOff = true
+        HE.sv.selfcheck = nil                               -- stop watching everywhere
+        local n = 0
+        for _ in pairs(HE.sv.walkinPaused or {}) do n = n + 1 end
+        HE.sv.walkinPaused = nil
+        say("Safety check off: no more watching or warnings." .. (n > 0 and string.format(" Walk-in papers carry on in the %d home%s it had paused.", n, n == 1 and "" or "s") or "") ..
+            " /ephemera safety on turns it back on.")
+    elseif rest == "on" then
+        HE.sv.safetyOff = nil
+        HE.scEditing = true                                 -- start from fresh positions
+        say("Safety check on: every piece Ephemera turns is watched, and you're told if one is ever found moved.")
+    else
+        say("Safety check is " .. (HE.sv.safetyOff and "off" or "on") .. ". /ephemera safety off stops it, /ephemera safety on starts it again.")
+    end
+end
+
+function HE.ListHomesLog()
+    local log = HE.sv.selfcheckLog or {}
+    if #log == 0 then say("No safety-check reports: no piece Ephemera turned has been found moved.") return end
+    say(string.format("Safety-check reports (%d, newest last):", #log))
+    for _, line in ipairs(log) do say("  " .. line) end
+end
+
+local function stillPlaced(id)
+    local name = GetPlacedHousingFurnitureInfo(id)
+    return name ~= nil and name ~= ""
+end
+
+function HE.SelfCheckFailed(ids, dist, dx, dy, dz)
+    local key = houseKey()
+    local name = itemName(StringToId64(ids))
+    HE.sv.selfcheckLog = HE.sv.selfcheckLog or {}
+    local log = HE.sv.selfcheckLog
+    log[#log + 1] = string.format("%s %s  %s  %s: moved %d cm (x %+d, y %+d up/down, z %+d)  editor closed, Ephemera 1.2.4",
+        GetDateStringFromTimestamp(GetTimeStamp()), GetTimeString(), key, name, zo_round(dist),
+        zo_round(dx), zo_round(dy), zo_round(dz))
+    while #log > 50 do table.remove(log, 1) end
+    HE.sv.walkinPaused = HE.sv.walkinPaused or {}
+    if HE.sv.walkinPaused[key] then return end
+    HE.sv.walkinPaused[key] = true
+    say(string.format("|cff8080Safety check:|r %s moved %d cm while the housing editor was closed. Ephemera had turned this piece, " ..
+        "and Ephemera should only ever turn pieces, never move them, so walk-in papers are paused in this home to be safe. " ..
+        "Please screenshot this and tell the addon's author. If you moved it yourself (for example with EHT), type /ephemera walkin on to carry on. " ..
+        "/ephemera safety off stops these checks.",
+        name, zo_round(dist)))
+end
+
+function HE.SelfCheck()
+    if HE.sv.safetyOff then return end                                  -- /ephemera safety off
+    if GetCurrentZoneHouseId() == 0 or not canEdit() then return end
+    if not GetNextPlacedHousingFurnitureId() then return end           -- the home's pieces aren't loaded yet
+    if GetHousingEditorMode() ~= HOUSING_EDITOR_MODE_DISABLED then HE.scEditing = true return end
+    local fresh = HE.scEditing
+    HE.scEditing = false
+    local key = houseKey()
+    if fresh then
+        -- after editing (or on arriving): take fresh positions, and start watching pieces turned by older versions
+        for ids in pairs(HE.sv.marks[key] or {}) do watchPiece(StringToId64(ids)) end
+        local wk = HE.sv.walkin and HE.sv.walkin[key]
+        for ids in pairs(wk and wk.orig or {}) do watchPiece(StringToId64(ids)) end
+    end
+    local list = scList()
+    if not list then return end
+    for ids, rec in pairs(list) do
+        local id = StringToId64(ids)
+        local x, y, z = HousingEditorGetFurnitureWorldPosition(id)
+        if not x or not stillPlaced(id) or HE.Moves(id) then
+            list[ids] = nil                                  -- picked up, or now on a path: nothing to watch
+        elseif fresh then
+            rec.x, rec.y, rec.z, rec.seen = x, y, z, nil
+        else
+            local dx, dy, dz = x - rec.x, y - rec.y, z - rec.z
+            local dist = zo_sqrt(dx * dx + dy * dy + dz * dz)
+            if dist >= SC_CM then
+                rec.seen = (rec.seen or 0) + 1
+                if rec.seen >= 2 then
+                    HE.SelfCheckFailed(ids, dist, dx, dy, dz)
+                    rec.x, rec.y, rec.z, rec.seen = x, y, z, nil
+                end
+            else
+                rec.seen = nil
+            end
+        end
+    end
+end
+
 function HE.Mark(id, n)
     if not canEdit() then say("You can only mark papers in a home you can decorate.") return end
     if not id then say("Open the housing editor and look at the book first (aim the crosshair at it).") return end
     if HE.HasLinkedPieces(id) then
         say("Other pieces are linked to this one, and turning it can knock them loose. Unlink them first, or mark a different book.")
+        return
+    end
+    if HE.Moves(id) then
+        say("This piece moves by itself (it's on a path, or it's a pet, mount or assistant), so it can't carry a paper. Mark a different piece.")
         return
     end
     n = tonumber(n) or 1
@@ -115,9 +337,19 @@ function HE.Mark(id, n)
     HE.sv.marks[key] = HE.sv.marks[key] or {}
     local ids = Id64ToString(id)
     if not HE.sv.marks[key][ids] then HE.sv.marks[key][ids] = { p = p, y = y, r = r } end  -- remember the true original
-    local res = HousingEditorRequestChangeOrientation(id, nudge(p, 3 * n), nudge(y, check(n)), nudge(r, MARK))
+    local res = HE.Turn(id, nudge(p, 3 * n), nudge(y, check(n)), nudge(r, MARK))
     if res ~= HOUSING_REQUEST_RESULT_SUCCESS then say("The game refused the change (" .. tostring(res) .. ").") return end
     HE.sv.marks[key][ids].n = n
+    HE.sv.marks[key][ids].gone = nil
+    HE.SetNumberHere(n)
+    -- the same paper on two pieces works (both open it), but is usually a slip: say so, and how to undo it
+    for otherIds, rec in pairs(HE.sv.marks[key]) do
+        if otherIds ~= ids and rec.n == n then
+            say(string.format("Paper %d is also on %s. To take it off one, aim at that piece in the housing editor and press Mark book again (or pick it up).",
+                n, itemName(StringToId64(otherIds))))
+            break
+        end
+    end
     local paper, sample = HE.GetPaper(n)
     say(string.format("Marked %s as paper %d%s.", itemName(id), n,
         paper and (": " .. (paper.title ~= "" and paper.title or sample or "untitled")) or " (no text yet)"))
@@ -135,7 +367,7 @@ function HE.Unmark(id)
     local p, y, r = HousingEditorGetFurnitureOrientation(id)
     if saved then p, y, r = saved.p, saved.y, saved.r
     else r = nudge(r, 0) end                       -- no record: just break the mark
-    HousingEditorRequestChangeOrientation(id, p, y, r)
+    HE.Turn(id, p, y, r)
     if saved then HE.sv.marks[key][ids] = nil end
     say("Unmarked " .. itemName(id) .. (saved and ", back to exactly how it was." or "."))
     zo_callLater(HE.Scan, 1200)
@@ -145,6 +377,7 @@ end
 function HE.MarkAimed(n)
     pollTarget()
     if not lastTarget or GetHousingEditorMode() == HOUSING_EDITOR_MODE_DISABLED then return false end
+    if HE.ReadMark(lastTarget) == tonumber(n) then HE.Unmark(lastTarget) return true end   -- 1.2.3: press again to unmark
     HE.Mark(lastTarget, n)
     return true
 end
@@ -153,12 +386,40 @@ function HE.ToggleMarkOnTarget()
     pollTarget()
     local id = lastTarget
     if not id then say("Open the housing editor and aim at a book first.") return end
-    if HE.ReadMark(id) then HE.Unmark(id) else HE.Mark(id, HE.sv.nextNumber or 1) end
+    if HE.ReadMark(id) then HE.Unmark(id) else HE.Mark(id, HE.NumberHere()) end
 end
 
 -- Moving or rotating a marked piece in the housing editor saves a fresh rotation and wipes the hidden mark.
 -- In homes you can decorate, once you're out of the editor, put the mark back on the piece's new rotation.
 -- (A piece picked up into the inventory and placed again is a new piece to the game, so it can't be followed.)
+-- 1.2.3: a marked piece picked up into the inventory gives up its paper. The game gives a piece back its old id
+-- when it's placed again, so before this the mark came back on its own and there was no way to take a paper off
+-- a book you'd marked by mistake (GusThermopyle, Dec 12 2026). Gone from the home on two checks in a row
+-- (the house rescans every 5 s, editor open or not) = picked up, so the record is dropped.
+function HE.ForgetPickedUp()
+    if GetCurrentZoneHouseId() == 0 or not canEdit() then return end
+    if not GetNextPlacedHousingFurnitureId() then return end           -- the home's pieces aren't loaded yet
+    -- only judge while nothing is in hand: a piece being moved must never count as picked up
+    local mode = GetHousingEditorMode()
+    if mode ~= HOUSING_EDITOR_MODE_DISABLED and mode ~= HOUSING_EDITOR_MODE_SELECTION
+        and mode ~= HOUSING_EDITOR_MODE_BROWSE then return end
+    local key = houseKey()
+    local marks = HE.sv.marks[key]
+    if not marks then return end
+    for ids, rec in pairs(marks) do
+        local name = GetPlacedHousingFurnitureInfo(StringToId64(ids))
+        if name == nil or name == "" then
+            rec.gone = (rec.gone or 0) + 1
+            if rec.gone >= 2 then
+                marks[ids] = nil
+                if rec.n then say(string.format("A piece marked as paper %d was picked up, so its mark is cleared. Placing it again won't bring the paper back (mark it again if you want it).", rec.n)) end
+            end
+        else
+            rec.gone = nil
+        end
+    end
+end
+
 function HE.RestoreMarks()
     if GetCurrentZoneHouseId() == 0 or not canEdit() then return end
     if GetHousingEditorMode() ~= HOUSING_EDITOR_MODE_DISABLED then return end
@@ -169,10 +430,10 @@ function HE.RestoreMarks()
         if rec.n and (not rec.lastFix or now - rec.lastFix > 15) then
             local id = StringToId64(ids)
             local p, y, r = HousingEditorGetFurnitureOrientation(id)
-            if p and HE.ReadMark(id) ~= rec.n and not HE.HasLinkedPieces(id) then
+            if p and not rec.gone and HE.ReadMark(id) ~= rec.n and not HE.HasLinkedPieces(id) then
                 rec.lastFix = now
                 rec.p, rec.y, rec.r = p, y, r          -- its new rotation becomes the one "unmark" goes back to
-                local res = HousingEditorRequestChangeOrientation(id, nudge(p, 3 * rec.n), nudge(y, check(rec.n)), nudge(r, MARK))
+                local res = HE.Turn(id, nudge(p, 3 * rec.n), nudge(y, check(rec.n)), nudge(r, MARK))
                 if res == HOUSING_REQUEST_RESULT_SUCCESS then
                     say(string.format("Restored the hidden mark on %s (paper %d).", itemName(id), rec.n))
                 end
@@ -186,6 +447,8 @@ HE.papers = {}     -- { id, n, x, y, z }
 function HE.Scan()
     HE.papers = {}
     if GetCurrentZoneHouseId() == 0 then return end
+    HE.ForgetPickedUp()
+    HE.SelfCheck()          -- 1.2.4: before anything is turned this round
     local id = GetNextPlacedHousingFurnitureId()
     while id do
         local n = HE.ReadMark(id)
@@ -1341,7 +1604,12 @@ local function update()
     near = e
     -- E-to-read: only for pieces that aren't books, only in the normal game view, only when E has nothing else to do
     local wantLayer = false
-    if e and inGameView() and not HE.sv.examinable[itemName(e.id)] then
+    -- 1.2.3: only while the cursor is hidden (plain "hud", not "hudui"). With the mouse out (our editor, the
+    -- game's menus) the reticle has nothing to interact with, so the E layer went on under the cursor and took
+    -- the mouse: arrows in the editor ignored clicks (user, Dec 12) and the cursor vanished until you moved
+    -- away (GusThermopyle, Dec 12).
+    local cursorOut = SCENE_MANAGER:IsShowing("hudui") or (IsGameCameraUIModeActive and IsGameCameraUIModeActive())
+    if e and SCENE_MANAGER:IsShowing("hud") and not cursorOut and not HE.sv.examinable[itemName(e.id)] then
         local _, name = GetGameCameraInteractableActionInfo()
         if not name then
             local _, px, _, pz = GetUnitRawWorldPosition("player")
@@ -1418,13 +1686,28 @@ local function markedBookNamed(title)
     return best
 end
 
+-- 1.2.2: a real lore book the visitor hasn't read yet makes the game open its own book
+-- (and learn it) a moment AFTER we've shown our paper, sometimes under the lore title
+-- rather than the furniture name. For 2.5 s after we open a paper, any game book that
+-- turns up (or a "lore book learned") is put back to our paper.
+HE._swap = HE._swap or {}
 local swapping = false
 local function onGameBook(title, how)
     if HE.sv.debug then say("game opened a book: '" .. tostring(title) .. "' (" .. how .. ")") end
     if swapping then return end
     local e = markedBookNamed(title)
+    if not e and HE._swap.e and GetFrameTimeMilliseconds() < (HE._swap.untilMs or 0) then e = HE._swap.e end
     if e then
+        HE._swap.e, HE._swap.untilMs = e, GetFrameTimeMilliseconds() + 2500
         zo_callLater(function() swapping = true; openPaper(e); swapping = false end, 50)
+    end
+end
+
+function HE.OnLoreLearned()
+    if HE.sv.debug then say("game: lore book learned") end
+    local e = HE._swap.e
+    if e and GetFrameTimeMilliseconds() < (HE._swap.untilMs or 0) then
+        zo_callLater(function() swapping = true; openPaper(e); swapping = false end, 150)
     end
 end
 
@@ -1439,8 +1722,16 @@ local function interactOnMarked()
             p and string.format("paper %d, %.1f m across, %.1f m up", p.n, zo_sqrt((p.x - px)^2 + (p.z - pz)^2) / 100, (p.y - py) / 100) or "none"))
     end
     local e = name and markedBookNamed(name)
-    if e and near and Id64ToString(e.id) == Id64ToString(near.id) or (e and not near) then
+    -- 1.2.2: looking at a marked book always reads it, even when the paper you're standing
+    -- by is a different one (before, the game's own book opened, and unread lore books got
+    -- learned instead). If the paper beside you has the same name, it's the one you mean.
+    if e and near and Id64ToString(e.id) ~= Id64ToString(near.id)
+        and zo_strlower(itemName(near.id)) == zo_strlower(zo_strformat("<<1>>", name)) then
+        e = near
+    end
+    if e then
         lastOpen = GetFrameTimeMilliseconds()
+        HE._swap.e, HE._swap.untilMs = e, GetFrameTimeMilliseconds() + 2500
         openPaper(e)
         return true
     end
@@ -1459,6 +1750,9 @@ end
 
 local function hookExamine()
     EVENT_MANAGER:RegisterForEvent(HE.name, EVENT_SHOW_BOOK, function(_, title) onGameBook(title, "event") end)
+    if EVENT_LORE_BOOK_LEARNED then
+        EVENT_MANAGER:RegisterForEvent(HE.name .. "Lore", EVENT_LORE_BOOK_LEARNED, function() HE.OnLoreLearned() end)
+    end
     if LORE_READER then
         ZO_PostHook(LORE_READER, "Show", function(_, title) if not HE._ownShow then onGameBook(title, "reader") end end)
     end
@@ -1523,6 +1817,8 @@ local function help()
     say("In the housing editor, aim at a book and type /ephemera mark <number> (or use the Mark key).")
     say("/ephemera unmark - remove the mark from the book you're aiming at")
     say("/ephemera list - marked papers in this home")
+    say("/ephemera safety on|off - the safety check that watches pieces Ephemera turns")
+    say("/ephemera homes - every home Ephemera has turned pieces in (/ephemera homes log for safety-check reports)")
     say("/ephemera glow - turn the glow on marked papers on or off; /ephemera glow <style> to preview a style")
     say("/ephemera read - read the paper next to you (or press E on a marked book)")
     say("/ephemera debug - show what the addon sees on the nearest piece")
@@ -1535,6 +1831,11 @@ local function slashCommand(arg)
     local cmd, rest = zo_strtrim(arg or ""):match("^(%S*)%s*(.-)$")
     cmd = zo_strlower(cmd or "")
     if HE.SUBCOMMANDS[cmd] then return HE.SUBCOMMANDS[cmd](rest or "") end
+    if cmd == "safety" then HE.SafetyCommand(rest) return end
+    if cmd == "homes" then
+        if zo_strlower(rest or "") == "log" then HE.ListHomesLog() else HE.ListHomes() end
+        return
+    end
     if cmd == "write" or cmd == "edit" then HE.Editor.Open(rest ~= "" and rest or nil)
     elseif cmd == "export" or cmd == "share" then HE.Share.OpenExport()
     elseif cmd == "import" then HE.Share.OpenImport()
@@ -1543,7 +1844,7 @@ local function slashCommand(arg)
     elseif cmd == "button" then
         if rest == "reset" then HE.sv.buttonPos = nil; say("Button position reset (takes effect after /reloadui).")
         else HE.sv.buttonHidden = not HE.sv.buttonHidden; say("On-screen button " .. (HE.sv.buttonHidden and "hidden." or "shown.")) end
-    elseif cmd == "mark" then pollTarget(); HE.Mark(lastTarget, rest ~= "" and rest or HE.sv.nextNumber)
+    elseif cmd == "mark" then pollTarget(); HE.Mark(lastTarget, rest ~= "" and rest or HE.NumberHere())
     elseif cmd == "unmark" then pollTarget(); HE.Unmark(lastTarget)
     elseif cmd == "list" then list()
     elseif cmd == "bloom" and (rest == "garden" or rest == "lilies") then
@@ -1582,6 +1883,7 @@ local function onActivated()
     announced = {}          -- a new visit: greet each paper once again
     HE.missingTold = nil    -- and mention missing words once again
     HE.walkinTried = nil    -- and read the decor again (the owner may have changed their papers)
+    HE.scEditing = true     -- 1.2.4: a new visit starts the safety check from fresh positions
     setNearLayer(false)
     HE.RefreshWorld()
     zo_callLater(HE.Scan, 1500)
@@ -1602,6 +1904,7 @@ EVENT_MANAGER:RegisterForEvent(HE.name, EVENT_ADD_ON_LOADED, function(_, addon)
     HE.sv.seen = HE.sv.seen or {}           -- seen["@owner/houseId"] = { [n] = true } (papers that home has)
     HE.sv.mine = HE.sv.mine or {}           -- papers you wrote: mine["@owner/houseId"][n] = spec
     HE.sv.imported = HE.sv.imported or {}   -- papers from other people's codes, same shape
+    HE.SeedTouched()                        -- 1.2.4: homes touched before the lasting record began
     ZO_CreateStringId("SI_BINDING_NAME_HOUSERSEPHEMERA_READ", "Read a paper")
     ZO_CreateStringId("SI_BINDING_NAME_HOUSERSEPHEMERA_MARK", "Mark / unmark a paper (housing editor)")
     ZO_CreateStringId("SI_BINDING_NAME_HOUSERSEPHEMERA_COLLECTION", "Open your collection")

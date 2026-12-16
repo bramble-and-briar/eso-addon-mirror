@@ -20,6 +20,8 @@ local zo_strformat = zo_strformat
 local table = table
 local table_insert = table.insert
 local unpack = unpack
+local ipairs = ipairs
+local IsTimedActivitySystemAvailable = IsTimedActivitySystemAvailable
 
 
 ---
@@ -1800,6 +1802,92 @@ function ChatAnnouncements.CreateConsoleSettings()
             default = Defaults.Currency.CurrencyMessageTotalTomeChallengeRerolls,
             disable = function ()
                 return not (LUIE.SV.ChatAnnouncements_Enable and Settings.Currency.CurrencyTomeChallengeRerollsChange and Settings.Currency.CurrencyTomeChallengeRerollsShowTotal)
+            end
+        }
+
+        -- Imperial Fragments
+        settings[#settings + 1] =
+        {
+            type = LHAS.ST_CHECKBOX,
+            label = GetString(LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTS),
+            tooltip = GetString(LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTS_TP),
+            getFunction = function ()
+                return Settings.Currency.CurrencyImperialFragmentsChange
+            end,
+            setFunction = function (value)
+                Settings.Currency.CurrencyImperialFragmentsChange = value
+            end,
+            default = Defaults.Currency.CurrencyImperialFragmentsChange,
+            disable = function ()
+                return not LUIE.SV.ChatAnnouncements_Enable
+            end
+        }
+
+        settings[#settings + 1] =
+        {
+            type = LHAS.ST_COLOR,
+            label = GetString(LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSCOLOR),
+            getFunction = function ()
+                return Settings.Currency.CurrencyImperialFragmentsColor[1], Settings.Currency.CurrencyImperialFragmentsColor[2], Settings.Currency.CurrencyImperialFragmentsColor[3], Settings.Currency.CurrencyImperialFragmentsColor[4]
+            end,
+            setFunction = function (r, g, b, a)
+                Settings.Currency.CurrencyImperialFragmentsColor = { r, g, b, a }
+                ChatAnnouncements.RegisterColorEvents()
+            end,
+            default = Defaults.Currency.CurrencyImperialFragmentsColor,
+            disable = function ()
+                return not (Settings.Currency.CurrencyImperialFragmentsChange and LUIE.SV.ChatAnnouncements_Enable)
+            end
+        }
+
+        settings[#settings + 1] =
+        {
+            type = LHAS.ST_EDIT,
+            label = GetString(LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSNAME),
+            tooltip = GetString(LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSNAME_TP),
+            getFunction = function ()
+                return Settings.Currency.CurrencyImperialFragmentsName
+            end,
+            setFunction = function (value)
+                Settings.Currency.CurrencyImperialFragmentsName = value
+            end,
+            default = Defaults.Currency.CurrencyImperialFragmentsName,
+            disable = function ()
+                return not (Settings.Currency.CurrencyImperialFragmentsChange and LUIE.SV.ChatAnnouncements_Enable)
+            end
+        }
+
+        settings[#settings + 1] =
+        {
+            type = LHAS.ST_CHECKBOX,
+            label = GetString(LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSTOTAL),
+            tooltip = GetString(LUIE_STRING_LAM_CA_CURRENCY_SHOWIMPERIALFRAGMENTSTOTAL_TP),
+            getFunction = function ()
+                return Settings.Currency.CurrencyImperialFragmentsShowTotal
+            end,
+            setFunction = function (value)
+                Settings.Currency.CurrencyImperialFragmentsShowTotal = value
+            end,
+            default = Defaults.Currency.CurrencyImperialFragmentsShowTotal,
+            disable = function ()
+                return not (Settings.Currency.CurrencyImperialFragmentsChange and LUIE.SV.ChatAnnouncements_Enable)
+            end
+        }
+
+        settings[#settings + 1] =
+        {
+            type = LHAS.ST_EDIT,
+            label = GetString(LUIE_STRING_LAM_CA_CURRENCY_IMPERIALFRAGMENTSTOTAL_MSG),
+            tooltip = GetString(LUIE_STRING_LAM_CA_CURRENCY_IMPERIALFRAGMENTSTOTAL_MSG_TP),
+            getFunction = function ()
+                return Settings.Currency.CurrencyMessageTotalImperialFragments
+            end,
+            setFunction = function (value)
+                Settings.Currency.CurrencyMessageTotalImperialFragments = value
+            end,
+            default = Defaults.Currency.CurrencyMessageTotalImperialFragments,
+            disable = function ()
+                return not (LUIE.SV.ChatAnnouncements_Enable and Settings.Currency.CurrencyImperialFragmentsChange and Settings.Currency.CurrencyImperialFragmentsShowTotal)
             end
         }
     end)
@@ -7777,6 +7865,53 @@ function ChatAnnouncements.CreateConsoleSettings()
         end
     end)
 
+    -- Build Vengeance Announcements Section
+    buildSectionSettings("Vengeance", function (settings)
+        settings[#settings + 1] =
+        {
+            type = LHAS.ST_LABEL,
+            label = GetString(LUIE_STRING_LAM_CA_VENGEANCE_HEADER),
+        }
+
+        settings[#settings + 1] =
+        {
+            type = LHAS.ST_LABEL,
+            label = GetString(LUIE_STRING_CONSOLE_SECTION_CA_VENGEANCE),
+        }
+
+        local vengeanceCheckboxRows =
+        {
+            { settingKey = "LoadoutEquippedCA",    label = LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED, tooltip = LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP, channel = "CA"    },
+            { settingKey = "LoadoutEquippedCSA",   label = LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED, tooltip = LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP, channel = "CSA"   },
+            { settingKey = "LoadoutEquippedAlert", label = LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED, tooltip = LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP, channel = "Alert" },
+        }
+        for _, vengeanceCheckboxRow in ipairs(vengeanceCheckboxRows) do
+            local channelShort = vengeanceCheckboxRow.channel == "CA" and LUIE_STRING_LAM_CA_SHARED_CA_SHORT
+                or vengeanceCheckboxRow.channel == "CSA" and LUIE_STRING_LAM_CA_SHARED_CSA_SHORT
+                or LUIE_STRING_LAM_CA_SHARED_ALERT_SHORT
+            local channelFull = vengeanceCheckboxRow.channel == "CA" and LUIE_STRING_LAM_CA_SHARED_CA
+                or vengeanceCheckboxRow.channel == "CSA" and LUIE_STRING_LAM_CA_SHARED_CSA
+                or LUIE_STRING_LAM_CA_SHARED_ALERT
+            local settingKey = vengeanceCheckboxRow.settingKey
+            settings[#settings + 1] =
+            {
+                type = LHAS.ST_CHECKBOX,
+                label = zo_strformat(GetString(vengeanceCheckboxRow.label), GetString(channelShort)),
+                tooltip = zo_strformat(GetString(vengeanceCheckboxRow.tooltip), GetString(channelFull)),
+                getFunction = function ()
+                    return Settings.Vengeance[settingKey]
+                end,
+                setFunction = function (value)
+                    Settings.Vengeance[settingKey] = value
+                end,
+                default = Defaults.Vengeance[settingKey],
+                disable = function ()
+                    return not LUIE.SV.ChatAnnouncements_Enable
+                end
+            }
+        end
+    end)
+
     -- Build Social Announcements Section
     buildSectionSettings("Social", function (settings)
         settings[#settings + 1] =
@@ -10588,6 +10723,7 @@ function ChatAnnouncements.CreateConsoleSettings()
     SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_QUEST_HEADER), sectionGroups["Quest"])
     SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_QUEST_COUNTER_FILTER_HEADER), sectionGroups["QuestCounterFilters"])
     SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_RUMOR_HEADER), sectionGroups["Rumors"])
+    SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_VENGEANCE_HEADER), sectionGroups["Vengeance"])
     SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_SOCIAL_HEADER), sectionGroups["Social"])
     SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_GROUP_HEADER), sectionGroups["Group"])
     SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_DISPLAY_HEADER), sectionGroups["Display"])

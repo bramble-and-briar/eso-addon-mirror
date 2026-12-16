@@ -7,7 +7,8 @@ local SETTINGS
 local BOSS_SLOT_COUNT = math.max(1, math.floor(tonumber(MAX_BOSSES) or tonumber(MAX_BOSS_UNITS) or 6))
 
 local ICONSIZE = math.max(8,(tonumber(ZO_COMPASS_FRAME_HEIGHT_KEYBOARD) or 30)-8)
-local BOSS_HEIGHT = 38
+local BOSS_HEIGHT = 30
+local BOSS_GAP = 3
 local HEALTH_TYPES = {}
 for _,name in ipairs({"POWERTYPE_HEALTH","COMBAT_MECHANIC_FLAGS_HEALTH"}) do
     local v=_G[name]; if type(v)=="number" and v~=HEALTH_TYPES[1] then HEALTH_TYPES[#HEALTH_TYPES+1]=v end
@@ -515,7 +516,7 @@ function ABB_BossBar:ApplyAnchors()
     self.control:ClearAnchors()
     if self.previousBar ~= nil then
         self.previousBar.nextBar = self
-        self.control:SetAnchor(TOP, self.previousBar.control, BOTTOM)
+        self.control:SetAnchor(TOP, self.previousBar.control, BOTTOM, 0, BOSS_GAP)
     else
         self.control:SetAnchor(TOP, self.parent, BOTTOM)
     end
@@ -526,7 +527,7 @@ function ABB_BossBar:ApplyStyle()
     self.control:SetHeight(BOSS_HEIGHT)
     local bg=GetControl(self.control,"RectBackground")
     bg:SetCenterColor(.09,.09,.09,1)
-    bg:SetEdgeColor(.53,.53,.53,1)
+    bg:SetEdgeColor(1,0,0,1)
     bg:SetEdgeTexture(nil,1,1,1)
     self:UpdateWidth()
     if self.lastMax>0 then self:SetHealthFill(self.lastHealth,self.lastMax,true) end
@@ -719,7 +720,7 @@ local function ApplyBossStackLayout()
     local function append(bar)
         if not bar or not bar.control or bar.control:IsHidden() then return end
         bar:UpdateWidth()
-        anchorOnce(bar.control, last or anchor, last and BOTTOM or TOP, last and 2 or 0)
+        anchorOnce(bar.control, last or anchor, last and BOTTOM or TOP, last and BOSS_GAP or 0)
         last=bar.control
     end
     for i=1,BOSS_SLOT_COUNT do append(bossBars["boss"..i]) end

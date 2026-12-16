@@ -1,19 +1,19 @@
--- Fury's Quality of Life - food: eat again before the food buff runs out, and a warning when
--- you arrive in a dungeon, trial, arena, the Endless Archive or a battleground without one.
+-- Fury's Quality of Life - food: eat again before the food buff runs out, and reminders to eat
+-- when you arrive somewhere without one.
 -- Idea for the auto eat from Wizard's Wardrobe by STUDLETON, ownedbynico and JN_Slevin
--- (credited in the settings, README and ESOUI page). Our own code.
+-- (credited on the ESOUI page and README). Our own code.
 --
--- Which food: the one whose buff is running out, found in the bag the way Wizard's Wardrobe
--- does it (each food and drink in the bag is matched to the running buff), so there is nothing
--- to set up. With no buff at all it eats the food this character ate last. It also remembers
--- each food it sees you eat, in case the game's item data doesn't name the buff.
+-- 2026.12.11.02: Auto eat never picks a food for you. It follows your food buff: when the buff
+-- gets low (or has run out), it eats the food that gives that same buff, a food it saw you eat.
+-- Eat a different food and it follows the new buff. With no buff it knows of, it reminds you to
+-- eat (3 times at most after each load screen) instead of guessing. "Instances only" forgets the
+-- buff when you leave the dungeon or trial, so each run starts fresh.
 --
 -- Which buffs count as food: LibFoodDrinkBuff (a required library since 1.0.40) knows nearly every
--- food and drink, so nothing has to be learned first. A food the addon saw you eat counts too.
+-- food and drink. A food the addon saw you eat counts too.
 --
--- 1.0.9: experience drinks and buffs (Psijic, Aetherial and Mythic Aetherial Ambrosia, experience
--- scrolls, event experience buffs) are never food: such a drink is not learned, not counted as
--- your food buff and never drunk by Auto eat. A food is also only learned from really eating it
+-- Experience drinks and buffs (Psijic, Aetherial and Mythic Aetherial Ambrosia, experience
+-- scrolls, event experience buffs) are never food. A food is only learned from really eating it
 -- (one left the bag while you were not at a merchant, bank, mailbox or the like).
 --
 -- Eating uses the game's UseItem, which addons may only call outside combat. So it never eats
@@ -23,7 +23,8 @@ local QOL = FurysQualityOfLife
 
 local EVENT_NAME = QOL.name .. "Food"
 local TICK_NAME = QOL.name .. "FoodTick"
-local NAG_NAME = QOL.name .. "FoodNag"   -- 1.0.16: the no-food warning again every few minutes
+local NAG_NAME = QOL.name .. "FoodNag"   -- the reminders to eat
+local REMINDERS = 3            -- reminders at most after each load screen
 local LONG_BUFF = 600          -- seconds; a food buff lasts 30 minutes or more
 local MATCH_MS = 3000          -- the bag change and the buff start must be this close
 local TRY_EVERY_MS = 5000
@@ -105,7 +106,7 @@ end
 local function SayOnce(key, text)
     if said[key] then return end
     said[key] = true
-    QOL.Msg(text)
+    QOL.Msg(text, "food", "imp")
 end
 
 local function WhereOk()
@@ -120,10 +121,9 @@ local function Match()
     if math.abs(eaten.at - gained.at) > MATCH_MS then return end
     local sv = QOL.SV()
     sv.foodLearned[gained.abilityId] = eaten.id
-    sv.foodLast[CharKey()] = eaten.id
     sv.foodLinks[eaten.id] = eaten.link
     if triedAt > 0 and GetGameTimeMilliseconds() - triedAt < MATCH_MS + 2000 then
-        QOL.Msg("Ate " .. eaten.link .. ".")
+        QOL.Msg("Ate " .. eaten.link .. ".", "food", "minor")
         triedAt = 0
     end
     eaten, gained = nil, nil
@@ -162,6 +162,41 @@ local function OnEffect(_, changeType, _, _, _, beginTime, endTime, _, _, _, _, 
 end
 
 ------------------------------------------------------------------------------
+-- Which buff to keep up
+------------------------------------------------------------------------------
+-- Per character, saved so a reload keeps it: the food buff auto eat keeps up, and (with
+-- "Instances only") the dungeon or trial it was in, so leaving forgets it.
+local function Keep()
+    return QOL.SV().foodKeep[CharKey()]
+end
+
+local function ZoneNow()
+    return GetZoneId(GetUnitZoneIndex("player"))
+end
+
+-- Called while auto eat runs: the buff you have now is the one to keep up.
+local function RememberBuff(abilityId)
+    local sv = QOL.SV()
+    local keep = sv.foodKeep[CharKey()]
+    local zone = QOL.InInstance() and ZoneNow() or nil
+    if not keep then
+        sv.foodKeep[CharKey()] = { buff = abilityId, zone = zone }
+    else
+        keep.buff = abilityId
+        keep.zone = zone or keep.zone
+    end
+end
+
+-- After a load screen: with "Instances only", leaving the dungeon or trial forgets the buff.
+local function ForgetOnLeave()
+    local sv = QOL.SV()
+    local keep = sv.foodKeep[CharKey()]
+    if keep and sv.foodWhere == "instance" and keep.zone and keep.zone ~= ZoneNow() then
+        sv.foodKeep[CharKey()] = nil
+    end
+end
+
+------------------------------------------------------------------------------
 -- Eating
 ------------------------------------------------------------------------------
 local function FindInBag(itemId)
@@ -169,18 +204,6 @@ local function FindInBag(itemId)
         if food.id == itemId and IsItemUsable(BAG_BACKPACK, slot) then return slot end
     end
     return nil
-end
-
--- The food in the bag that gives this buff, as Wizard's Wardrobe does it: look at every food and
--- drink in the bag and pick the one whose buff is the running one. Three ways, first match wins:
--- a pair the addon already saw (you ate it before), the item's own on-use ability being the buff,
--- or the item's on-use ability having the buff's name.
--- A name with only its letters and digits, lower case, "&" read as "and": so the buff
--- "Lava Foot Soup & Saltrice" and the item "Lava Foot Soup-and-Saltrice" come out the same.
-local function Plain(text)
-    text = zo_strlower(zo_strformat("<<1>>", text or ""))
-    text = string.gsub(text, "&", "and")
-    return (string.gsub(text, "[^%w]", ""))
 end
 
 -- 1.0.16: an ability name fit for chat. Crown foods carry the game's internal names, such as
@@ -206,75 +229,30 @@ local function NiceName(abilityId)
     return name
 end
 
-local function Description(text)
-    return Plain(string.gsub(text or "", "|c%x%x%x%x%x%x", ""))
-end
-
-local function SlotForBuff(abilityId)
-    local sv = QOL.SV()
-    local learned = sv.foodLearned[abilityId]
-    if learned then
-        local slot = FindInBag(learned)
-        if slot then return slot, "seen" end
-    end
-    local buffName = Plain(GetAbilityName(abilityId))
-    local buffText = Description(GetAbilityDescription(abilityId))
-    local byName, byText
-    for slot, food in pairs(foodSlots) do
-        if IsItemUsable(BAG_BACKPACK, slot) then
-            local useId = GetItemLinkOnUseAbilityId(food.link)
-            if useId == abilityId then return slot, "id" end
-            if not byName and buffName ~= "" and Plain(GetItemLinkName(food.link)) == buffName then byName = slot end
-            if not byText and buffText ~= "" then
-                local _, _, useText = GetItemLinkOnUseAbilityInfo(food.link)
-                if Description(useText) == buffText then byText = slot end
-            end
-        end
-    end
-    if byName then return byName, "name" end
-    if byText then return byText, "description" end
-    -- the food this character ate last, if it is in the bag
-    local last = sv.foodLast[CharKey()]
-    if last then
-        local slot = FindInBag(last)
-        if slot then return slot, "last eaten" end
-    end
-    return nil
-end
-
--- What to eat now: the food of the running buff, else the food this character ate last.
--- Returns the bag slot, or nil and why not.
-local function FoodToEat(abilityId)
-    local sv = QOL.SV()
-    if abilityId then
-        local slot = SlotForBuff(abilityId)
-        if slot then return slot end
-        return nil, "none", NiceName(abilityId)
-    end
-    local last = sv.foodLast[CharKey()]
-    if not last then return nil, "unknown" end
-    local slot = FindInBag(last)
-    if slot then return slot end
-    return nil, "out", sv.foodLinks[last] or "of your food"
-end
-
 local function Tick()
     local sv = QOL.SV()
     if not sv.foodEat or not WhereOk() then return end
     if IsUnitInCombat("player") or IsUnitDeadOrReincarnating("player") then return end
     local abilityId, left = QOL.CurrentFoodBuff()
-    if abilityId and left > sv.foodMinutes * 60 then return end
+    if abilityId then
+        RememberBuff(abilityId)
+        if left > sv.foodMinutes * 60 then return end
+    else
+        local keep = Keep()
+        abilityId = keep and keep.buff
+        if not abilityId then return end   -- no food yet: the reminders ask you to eat
+    end
     local now = GetGameTimeMilliseconds()
     if triedAt > 0 and now - triedAt < TRY_EVERY_MS then return end
-    local slot, why, what = FoodToEat(abilityId)
+    local itemId = sv.foodLearned[abilityId]
+    if not itemId then
+        SayOnce("unknown" .. abilityId, "Auto eat: it hasn't seen you eat the food that gives " .. NiceName(abilityId) ..
+            ", so it won't guess. Eat one and it keeps it going from there.")
+        return
+    end
+    local slot = FindInBag(itemId)
     if not slot then
-        if why == "unknown" then
-            SayOnce("unknown", "Auto eat: you have no food buff and this character hasn't eaten with it on yet, so it doesn't know which food you want. Eat one by hand.")
-        elseif why == "none" then
-            SayOnce("none" .. abilityId, "Auto eat: no food in your bag gives " .. what .. ".")
-        else
-            SayOnce("out" .. what, "Auto eat: no " .. what .. " left in your bag.")
-        end
+        SayOnce("out" .. itemId, "Auto eat: no " .. (sv.foodLinks[itemId] or NiceName(abilityId)) .. " left in your bag.")
         return
     end
     triedAt = now
@@ -282,28 +260,45 @@ local function Tick()
 end
 
 ------------------------------------------------------------------------------
--- Warning when you arrive without food
+-- Reminders to eat
 ------------------------------------------------------------------------------
 function QOL.NoFoodAlert()
     QOL.Alert("No food buff!", QOL.SV().foodWarnSound, 1000, "warn")
 end
 
--- /qol fooddebug: the running food buff and what each food in the bag gives, to check the match.
+-- /qol fooddebug: the running food buff, the one auto eat keeps up, and what each food in the bag gives.
 function QOL.FoodDebug()
     ScanBag()
+    local sv = QOL.SV()
     local abilityId, left = QOL.CurrentFoodBuff()
     if abilityId then
         QOL.Msg("Food buff: " .. NiceName(abilityId) .. " (" .. abilityId .. "), " .. zo_round(left / 60) .. " min left.")
-        local slot, how = SlotForBuff(abilityId)
-        QOL.Msg("It would eat: " .. (slot and (foodSlots[slot].link .. " (matched by " .. how .. ")") or "nothing (no match)"))
     else
         QOL.Msg("No food buff found.")
+    end
+    if abilityId then
+        local itemId = sv.foodLearned[abilityId]
+        QOL.Msg(itemId and ("It saw you eat " .. (sv.foodLinks[itemId] or itemId) .. " for this buff, so Auto eat can eat it again.")
+            or "It hasn't seen you eat the food for this buff yet, so Auto eat won't eat it again until you do.")
+    end
+    if not sv.foodEat then
+        QOL.Msg("Auto eat is off.")
+    elseif not WhereOk() then
+        QOL.Msg("Auto eat is set to Instances only and you're not in one, so it does nothing here. Your food buff counts once you go in.")
+    else
+        local keep = Keep()
+        if keep then
+            local itemId = sv.foodLearned[keep.buff]
+            QOL.Msg("Auto eat keeps up: " .. NiceName(keep.buff) .. " with " .. (itemId and (sv.foodLinks[itemId] or itemId) or "a food it hasn't seen you eat") ..
+                (sv.foodWhere == "instance" and ", until you leave this place." or ", until you eat something else."))
+        else
+            QOL.Msg("Auto eat keeps up: nothing yet. Eat a food and it keeps that one going.")
+        end
     end
     for _, food in pairs(foodSlots) do
         local useId = GetItemLinkOnUseAbilityId(food.link)
         QOL.Msg(food.link .. " gives " .. NiceName(useId) .. " (" .. useId .. ")")
     end
-    -- 1.0.9: what is left alone because it gives experience, not food
     for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
         local itemType = GetItemType(BAG_BACKPACK, slot)
         if (itemType == ITEMTYPE_FOOD or itemType == ITEMTYPE_DRINK) and not foodSlots[slot] then
@@ -324,36 +319,47 @@ function QOL.FoodDebug()
     end
 end
 
--- 1.0.16: after the arrival warning, it comes back every few minutes (you pick how many) until
--- you have a food buff or leave the place. Never in a fight or while dead: if the time comes
--- then, it waits for the fight to end.
+-- After each load screen, without a food buff: a reminder, then again every few minutes (you
+-- pick how often), 3 at most, until you eat. Never in a fight or while dead: then it waits.
+-- The No food warning gives them in dungeons, trials and the like, with a flash and sound;
+-- Auto eat gives them wherever it eats, as a chat line.
 local warnedAt = 0
+local remindLeft = 0
 
 local function StopNag()
     EVENT_MANAGER:UnregisterForUpdate(NAG_NAME)
 end
 
-local function Nag()
+local function RemindHere()
     local sv = QOL.SV()
-    if not sv.foodWarn or sv.foodWarnRepeat <= 0 or not QOL.InInstance() or QOL.CurrentFoodBuff() then
+    local warn = sv.foodWarn and QOL.InInstance()
+    local eat = sv.foodEat and WhereOk()
+    return warn or eat, warn, eat
+end
+
+local function Remind()
+    local any, warn, eat = RemindHere()
+    if not any or remindLeft <= 0 or QOL.CurrentFoodBuff() then
         StopNag()
-        return
+        return false
     end
-    if IsUnitInCombat("player") or IsUnitDeadOrReincarnating("player") then return end
-    if GetGameTimeMilliseconds() - warnedAt < sv.foodWarnRepeat * 60000 then return end
+    remindLeft = remindLeft - 1
     warnedAt = GetGameTimeMilliseconds()
-    QOL.NoFoodAlert()
-    QOL.Msg("You still have no food or drink buff.")
+    if warn then QOL.NoFoodAlert() end
+    QOL.Msg("You have no food or drink buff." .. (eat and " Eat one and Auto eat keeps it going from here." or ""), "food", "imp")
+    return true
+end
+
+local function Nag()
+    if IsUnitInCombat("player") or IsUnitDeadOrReincarnating("player") then return end
+    if GetGameTimeMilliseconds() - warnedAt < QOL.SV().foodWarnRepeat * 60000 then return end
+    Remind()
 end
 
 local function CheckArrival()
-    local sv = QOL.SV()
-    if not sv.foodWarn or not QOL.InInstance() then return end
-    if QOL.CurrentFoodBuff() then return end
-    QOL.NoFoodAlert()
-    QOL.Msg("You have no food or drink buff.")
-    warnedAt = GetGameTimeMilliseconds()
-    if sv.foodWarnRepeat > 0 then
+    remindLeft = REMINDERS
+    if not Remind() then return end
+    if QOL.SV().foodWarnRepeat > 0 and remindLeft > 0 then
         StopNag()
         EVENT_MANAGER:RegisterForUpdate(NAG_NAME, 5000, Nag)
     end
@@ -362,6 +368,7 @@ end
 local function OnActivated()
     said = {}
     StopNag()
+    ForgetOnLeave()
     -- give the game a moment to show your buffs, and Auto eat a chance to eat first
     zo_callLater(CheckArrival, 4000)
 end
@@ -392,24 +399,15 @@ end
 function QOL.InitFood()
     local sv = QOL.SV()
     sv.foodLearned = sv.foodLearned or {}
-    sv.foodLast = sv.foodLast or {}
     sv.foodLinks = sv.foodLinks or {}
-    -- 1.0.9: forget anything an earlier version learned from an experience buff or drink
+    sv.foodKeep = sv.foodKeep or {}
+    sv.foodLast = nil   -- 2026.12.11.02: "the food this character ate last" is no longer used
+    -- forget anything an earlier version learned from an experience buff or drink
     for abilityId, itemId in pairs(sv.foodLearned) do
         local link = sv.foodLinks[itemId]
         if IsXpBuff(abilityId) or (link and IsXpItem(itemId, link)) then
             sv.foodLearned[abilityId] = nil
-            for charId, lastId in pairs(sv.foodLast) do
-                if lastId == itemId then sv.foodLast[charId] = nil end
-            end
             sv.foodLinks[itemId] = nil
-        end
-    end
-    for charId, lastId in pairs(sv.foodLast) do
-        local link = sv.foodLinks[lastId]
-        if link and IsXpItem(lastId, link) then
-            sv.foodLast[charId] = nil
-            sv.foodLinks[lastId] = nil
         end
     end
     QOL.RefreshFood()

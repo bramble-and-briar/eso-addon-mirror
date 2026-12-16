@@ -1,8 +1,8 @@
-## Title: |cAA88FFLocked Gear v1.4.1|r
-## Description: Toggle visibility of locked backpack items (lock + / -). By alinayan.
+## Title: |cAA88FFLocked Gear v1.5.3|r
+## Description: Show or hide locked items in supported keyboard inventory lists. Toggle with /lgt.
 ## Author: alinayan
-## Version: 1.4.1
-## AddOnVersion: 6
+## Version: 1.5.3
+## AddOnVersion: 10
 ## APIVersion: 101051
 ## DependsOn: LibFilters-3.0>=350
 ## SavedVariables: LockedGearToggleSaved

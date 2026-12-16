@@ -31,11 +31,6 @@ local shownAt = 0
 
 local function Height(n) return TOP_H + (n > 0 and (Kit.GAP + n * LINE_H) or 0) + PAD end
 
-local function IsCrit(r)
-    return r.result == ACTION_RESULT_CRITICAL_DAMAGE or r.result == ACTION_RESULT_DOT_TICK_CRITICAL
-        or (type(r.resultName) == "string" and r.resultName:upper():find("CRIT") ~= nil)
-end
-
 local function Tick(now)
     local t = (now - shownAt) / HOLD_MS
     bar:SetValue(1 - t)
@@ -52,27 +47,17 @@ function M.Show(e, recap)
     if top then parts[#parts + 1] = ADK.Data.Name(top) end
     summary:SetText(table.concat(parts, ADK.Colorize(C.FAINT, "  ·  ")))
 
-    local hits = {}
-    if type(recap) == "table" then
-        for i = #recap, 1, -1 do
-            local r = recap[i]
-            if (r.hit or 0) > 0 and r.source and r.source ~= "" and not ADK.IsPlayerName(r.source) then
-                hits[#hits + 1] = r
-                if #hits >= LINES then break end
-            end
-        end
-    end
+    local hits = ADK.Trackers.RecapHits(recap, LINES)
     for i, line in ipairs(lines) do
         local r = hits[i]
         line.root:SetHidden(not r)
         if r then
-            local crit = IsCrit(r)
             line.icon:SetIcon(ADK.Data.Icon(r.abilityId))
-            line.name:SetText((r.abilityName and r.abilityName ~= "") and r.abilityName or ADK.Data.Name(r.abilityId))
-            line.name:SetColor(ADK.RGB(ADK.Data.IsDKAbility(r.abilityId) and C.TEXT or C.MUTED))
+            line.name:SetText(r.name)
+            line.name:SetColor(ADK.RGB(ADK.Data.IsDKAbility(r.abilityId) and C.TEXT or C.MUTED), 1)
             line.dmg:SetText(ADK.Short(r.hit))
-            line.dmg:SetColor(ADK.RGB(crit and C.DANGER or C.TEXT))
-            line.crit:SetHidden(not crit)
+            line.dmg:SetColor(ADK.RGB(r.crit and C.DANGER or C.TEXT))
+            line.crit:SetHidden(not r.crit)
         end
     end
     rule:SetHidden(#hits == 0)
@@ -90,15 +75,15 @@ function M.ApplyText()
     if capLbl then capLbl:SetText(ADK.Text("textKilledBy")) end
 end
 
+function M.Hide()
+    if not card then return end
+    Kit.StopTicker("recap")
+    Kit.StopFade(card)
+    card:SetHidden(true)
+end
+
 function M.Test()
-    ADK.Trackers.InjectTestData()
-    local IDS = ADK.IDS
-    local e = ADK.Trackers.GetEnemies()["Scalebreaker Vex"]
-    M.Show(e, {
-        { abilityId = IDS.SHATTERING_ROCKS, hit = 6120,  source = e.name },
-        { abilityId = IDS.POWER_LASH,       hit = 8333,  source = "Ash-in-the-Wind" },
-        { abilityId = IDS.MOLTEN_ATTACK,    hit = 12940, source = e.name, result = ACTION_RESULT_CRITICAL_DAMAGE },
-    })
+    M.Show(ADK.Trackers.TestRecap())
 end
 
 function M.Init()

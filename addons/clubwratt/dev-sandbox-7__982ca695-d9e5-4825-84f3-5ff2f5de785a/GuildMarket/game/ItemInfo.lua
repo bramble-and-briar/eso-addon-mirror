@@ -8,8 +8,9 @@
 --                           item
 --                   "apart" what goes by its key: a companion's gear, a potion, a poison, a glyph, a master writ
 --                   "plain" anything else: one item for its id, whatever form its link takes
---       category    the Market's: "furnishing", "recipe", "motif", "gear", "setgear", "companion", "material",
---                   "consumable" or "other"
+--       category    the Market's, an id of base/Categories (its types, specialized types and tabs name the game's
+--                   answers for each): "furnishing", "provisioning", "plan", "motif", "gear", "setgear",
+--                   "companion", "material", "consumable" or "other"
 --       own         the item goes for its own quality and level (gear, potions, poisons, glyphs, writs, a
 --                   companion's)
 --       companion   it is a companion's gear;  piece   it is a piece of the set collection (bindable gear)
@@ -42,13 +43,8 @@ local find = string.find
 local GEAR_TYPES = { "ITEMTYPE_WEAPON", "ITEMTYPE_ARMOR" }
 local OWN_TYPES = { "ITEMTYPE_POTION", "ITEMTYPE_POISON", "ITEMTYPE_GLYPH_WEAPON", "ITEMTYPE_GLYPH_ARMOR",
   "ITEMTYPE_GLYPH_JEWELRY", "ITEMTYPE_MASTER_WRIT" }
-local BY_TYPE = { ITEMTYPE_FURNISHING = "furnishing", ITEMTYPE_RECIPE = "recipe",
-  ITEMTYPE_RACIAL_STYLE_MOTIF = "motif" }
-local BY_FILTER = { ITEMFILTERTYPE_FURNISHING = "furnishing", ITEMFILTERTYPE_WEAPONS = "gear",
-  ITEMFILTERTYPE_ARMOR = "gear", ITEMFILTERTYPE_JEWELRY = "gear", ITEMFILTERTYPE_CRAFTING = "material",
-  ITEMFILTERTYPE_CONSUMABLE = "consumable" }
-
-local gear, own, byType, byFilter = nil, nil, nil, nil   -- by the game's numbers, made at the first question
+local gear, own, byType, bySpecialized, byFilter = nil, nil, nil, nil, nil   -- by the game's numbers, made at the
+                                                                             -- first question
 
 ItemInfo.ICONS_MOST = 1500
 local icons, iconCount = {}, 0   -- by item id: the icon's texture the game gave (false: none), and how many ids
@@ -65,10 +61,21 @@ local function Numbers(names, value)
   return out
 end
 
+-- The categories' table's names of the game's answers (a field of its rows), as a table of names to category ids.
+local function Named(field)
+  local out = {}
+  for _, row in ipairs(GM.Categories.LIST) do
+    for _, name in ipairs(row[field] or {}) do
+      out[name] = row.id
+    end
+  end
+  return out
+end
+
 local function Tables()
   if not gear then
     gear, own = Numbers(GEAR_TYPES, true), Numbers(OWN_TYPES, true)
-    byType, byFilter = Numbers(BY_TYPE), Numbers(BY_FILTER)
+    byType, bySpecialized, byFilter = Numbers(Named("types")), Numbers(Named("specialized")), Numbers(Named("filters"))
   end
 end
 
@@ -91,7 +98,7 @@ local function OfFilters(link)
   if not ok then
     return nil
   end
-  return byFilter[f1] or byFilter[f2] or byFilter[f3] or byFilter[f4] or byFilter[f5] or "other"
+  return byFilter[f1] or byFilter[f2] or byFilter[f3] or byFilter[f4] or byFilter[f5] or GM.Categories.OTHER
 end
 
 function ItemInfo.Ask(link)
@@ -99,7 +106,7 @@ function ItemInfo.Ask(link)
     return nil
   end
   Tables()
-  local typed, itemType = Call("GetItemLinkItemType", link)
+  local typed, itemType, specialized = Call("GetItemLinkItemType", link)
   if not typed or itemType == nil or itemType == rawget(_G, "ITEMTYPE_NONE") then
     return nil
   end
@@ -119,11 +126,11 @@ function ItemInfo.Ask(link)
   if companion then
     category = "companion"
   elseif virtual == true then
-    category = "material"
+    category = byType[itemType] or GM.Categories.BAG
   elseif isGear or filtered == "gear" then
     category = piece and "setgear" or "gear"
   else
-    category = byType[itemType] or filtered
+    category = specialized ~= nil and bySpecialized[specialized] or byType[itemType] or filtered
   end
   return sort, category, goesOwn, companion, piece
 end

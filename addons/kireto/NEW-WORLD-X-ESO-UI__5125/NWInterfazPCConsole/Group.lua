@@ -71,6 +71,11 @@ local function CreateRow(parent, i)
     r.name = NWUI.Label(r, NWUI.FB .. "|16|soft-shadow-thick", C.text, "")
     r.right = NWUI.Label(r, NWUI.FB .. "|12|soft-shadow-thin", C.text, "")
     r.right:SetAnchor(BOTTOMRIGHT, r, TOPRIGHT, 0, NAME_H)
+    -- voto de "¿Listos?": en el sitio del texto de la derecha
+    r.vote = NWUI.Tex(r, nil, 3)
+    r.vote:SetDimensions(18, 18)
+    r.vote:SetAnchor(BOTTOMRIGHT, r, TOPRIGHT, 0, NAME_H + 1)
+    r.vote:SetHidden(true)
     r.name:SetMaxLineCount(1)
     r.name:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     -- barra: marco dorado de 1 px, fondo oscuro y la vida
@@ -257,6 +262,33 @@ local function PreviewInfo(i)
     }
 end
 
+-- ---------------------------------------------------------------------
+-- Votación "¿Listos?" del juego: el voto de cada uno al final de su fila
+-- ---------------------------------------------------------------------
+local VOTE_TEX = {
+    yes = "NWInterfazPCConsole/textures/nw_voto_si.dds",
+    no = "NWInterfazPCConsole/textures/nw_voto_no.dds",
+    wait = "NWInterfazPCConsole/textures/nw_voto_espera.dds",
+}
+local VOTE_HOLD_MS = 5000   -- tras terminar, los votos se ven 5 s más
+local vote = { active = false, votes = {}, holdUntil = 0 }
+GR.vote = vote
+
+local function VoteOf(tag)
+    if not vote.active and GetFrameTimeMilliseconds() > vote.holdUntil then return nil end
+    return vote.votes[tag]
+end
+
+local function ApplyVote(r, tag)
+    local v = tag and VoteOf(tag)
+    r.vote:SetHidden(v == nil)
+    if v then
+        r.vote:SetTexture(VOTE_TEX[v])
+        r.right:SetText("")
+    end
+    return v ~= nil
+end
+
 local function PaintRow(r, m)
     local dead = m.dead and m.online
     r.icon:SetTexture(ROLE_TEX[m.role])
@@ -284,8 +316,9 @@ local function PaintRow(r, m)
         -- sin porcentaje: solo la barra
         r.right:SetText("")
     end
+    local voting = ApplyVote(r, m.tag)
     -- el nombre no pisa el texto de la derecha
-    local avail = BAR_W - (m.leader and 20 or 0) - r.right:GetTextWidth() - 8
+    local avail = BAR_W - (m.leader and 20 or 0) - (voting and 22 or r.right:GetTextWidth()) - 8
     r.name:SetWidth(math.max(40, avail))
     NWUI.SetColor(r.fill, (dead or not m.online) and DEAD_FILL or NWUI.BarFill("health"))
     local w = P((px.barW - 2 * px.line) * pct)
@@ -312,6 +345,58 @@ local function PerGroup()
     local n = NWUI.sv.group.perGroup or 6
     n = zo_clamp(n - n % 2, 2, MAX)
     return n
+end
+
+-- Lee los votos del juego (solo la votación de "¿Listos?")
+function GR.ReadVotes()
+    local _, timeLeft, descriptor = GetGroupElectionInfo()
+    local active = descriptor == ZO_GROUP_ELECTION_DESCRIPTORS.READY_CHECK and (timeLeft or 0) > 0
+    if active then
+        vote.active = true
+        local yes, total = 0, 0
+        for i = 1, GetGroupSize() do
+            local tag = GetGroupUnitTagByIndex(i)
+            if tag then
+                local c = GetGroupElectionVoteByUnitTag(tag)
+                local v = (c == GROUP_VOTE_CHOICE_FOR and "yes") or (c == GROUP_VOTE_CHOICE_AGAINST and "no") or "wait"
+                vote.votes[tag] = v
+                total = total + 1
+                if v == "yes" then yes = yes + 1 end
+            end
+        end
+        vote.yes, vote.total = yes, total
+    elseif vote.active then
+        -- terminó: se quedan a la vista unos segundos
+        vote.active = false
+        vote.holdUntil = GetFrameTimeMilliseconds() + VOTE_HOLD_MS
+        zo_callLater(function() GR.Layout() end, VOTE_HOLD_MS + 50)
+    end
+end
+
+function GR.UpdateVotes()
+    GR.ReadVotes()
+    GR.Layout()
+    -- mientras dura, se vuelve a mirar cada segundo (votos y fin por tiempo)
+    if vote.active then
+        EVENT_MANAGER:RegisterForUpdate("NWUIC_GroupVotes", 1000, function()
+            GR.ReadVotes()
+            GR.Layout()
+            if not vote.active then EVENT_MANAGER:UnregisterForUpdate("NWUIC_GroupVotes") end
+        end)
+    else
+        EVENT_MANAGER:UnregisterForUpdate("NWUIC_GroupVotes")
+    end
+end
+
+local function UpdateReadyLabel()
+    local lbl = GR.readyLabel
+    if not lbl then return end
+    local show = (vote.active or GetFrameTimeMilliseconds() <= vote.holdUntil) and (vote.total or 0) > 0 and GetGroupSize() > 0
+    lbl:SetHidden(not show)
+    if show then
+        lbl.text:SetText(NWUI.T("vote_ready") .. "  |cE3BD66" .. (vote.yes or 0) .. " / " .. vote.total .. "|r")
+        lbl:SetWidth(lbl.text:GetTextWidth() + 16)
+    end
 end
 
 function GR.Layout()
@@ -403,12 +488,12 @@ function GR.Layout()
         end
     end
     GR.root:SetDimensions(P(cols * colW + (cols - 1) * COL_GAP), totalH)
+    UpdateReadyLabel()
     if not NWUI.unlocked then SnapRoot() end
 end
 
 -- Solo la vida de un miembro (lo más frecuente)
-local function OnPower(_, tag, _, powerType)
-    if powerType ~= HEALTH then return end
+local function OnPower(_, tag)
     local r = byTag[tag]
     if not r or r:IsHidden() then return end
     if r.isComp then
@@ -456,6 +541,15 @@ function GR.Init()
     for i = 1, MAX do rows[i] = CreateRow(root, i) end
     for i = 1, MAX / 2 do blocks[i] = CreateBlock(root, i) end
     for i = 1, MAX do comps[i] = CreateCompRow(root, i) end
+    -- placa "¿LISTOS? 3 / 6" encima del grupo mientras hay votación
+    local rl = WM:CreateControl("NWUIC_GroupReady", root, CT_CONTROL)
+    rl:SetHeight(22)
+    rl:SetAnchor(BOTTOMLEFT, root, TOPLEFT, 0, -6)
+    NWUI.FlatBox(rl, { 0.08, 0.08, 0.09, 0.92 }, C.headerLine, 1)
+    rl.text = NWUI.Label(rl, NWUI.FB .. "|14|soft-shadow-thin", C.text, "")
+    rl.text:SetAnchor(CENTER, rl, CENTER, 0, 0)
+    rl:SetHidden(true)
+    GR.readyLabel = rl
     ApplyMetrics()
     NWUI.RegisterMovable(root, "group", function(c)
         c:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 40, 240)
@@ -468,12 +562,15 @@ function GR.Init()
     end)
 
     GR.fragment = NWUI.SafeFragment(tlw, 200)
-    HUD_SCENE:AddFragment(GR.fragment)
-    HUD_UI_SCENE:AddFragment(GR.fragment)
+    NWUI.AddToHud(GR.fragment)
 
     HideGameFrames()
     -- vida de miembros y compañeros (solo salud; el resto se descarta al momento)
-    NWUI.On("NWUIC_GroupPower", "EVENT_POWER_UPDATE", OnPower, REGISTER_FILTER_POWER_TYPE, HEALTH)
+    -- solo la vida del grupo, del jugador y de su compañero: el juego filtra
+    -- el resto (jefes, objetivo...) antes de llegar aquí
+    NWUI.On("NWUIC_GroupPower", "EVENT_POWER_UPDATE", OnPower, REGISTER_FILTER_POWER_TYPE, HEALTH, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+    NWUI.On("NWUIC_GroupPowerMe", "EVENT_POWER_UPDATE", OnPower, REGISTER_FILTER_POWER_TYPE, HEALTH, REGISTER_FILTER_UNIT_TAG, "player")
+    NWUI.On("NWUIC_GroupPowerComp", "EVENT_POWER_UPDATE", OnPower, REGISTER_FILTER_POWER_TYPE, HEALTH, REGISTER_FILTER_UNIT_TAG, "companion")
     NWUI.On("NWUIC_GroupUnitNew", "EVENT_UNIT_CREATED", OnUnit)
     NWUI.On("NWUIC_GroupUnitGone", "EVENT_UNIT_DESTROYED", OnUnit)
     for _, ev in ipairs({ "EVENT_GROUP_UPDATE", "EVENT_GROUP_MEMBER_JOINED", "EVENT_GROUP_MEMBER_LEFT",
@@ -484,6 +581,11 @@ function GR.Init()
             HideGameFrames()
             Relayout()
         end)
+    end
+    -- votación "¿Listos?"
+    for _, ev in ipairs({ "EVENT_GROUP_ELECTION_NOTIFICATION_ADDED", "EVENT_GROUP_ELECTION_PROGRESS_UPDATED",
+        "EVENT_GROUP_ELECTION_RESULT", "EVENT_GROUP_ELECTION_REQUESTED" }) do
+        NWUI.On("NWUIC_GroupVote_" .. ev, ev, function() GR.UpdateVotes() end)
     end
     GR.Layout()
 end

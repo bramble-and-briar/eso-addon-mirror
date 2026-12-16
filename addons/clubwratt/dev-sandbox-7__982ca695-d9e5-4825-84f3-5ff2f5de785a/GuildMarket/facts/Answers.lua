@@ -3,13 +3,17 @@
 -- the engine read here, and an id with no answer reads as none, never as a question.
 --
 --   Answers.PLAIN 1, Answers.GEAR 2, Answers.APART 3   the sort the game's answer gives an id (as Items' sorts)
---   Answers.CATEGORIES      the Market's categories, a code each from 1: furnishing, recipe, motif, gear, setgear,
---                           companion, material, consumable, other
+--   Answers.CATEGORIES      the Market's categories by code (base/Categories.NAMES)
 --   Answers.Put(itemId, sort, category, own, companion, piece) -> true or false
 --                           keeps one id's whole answer: its sort, its category's code, whether it goes for its own
 --                           quality, whether it is a companion's, whether it is a piece of the set collection. An id
---                           answered keeps its first answer (false); so does a value out of its range, which is
---                           written once a field in the log's `facts` area with its value
+--                           answered keeps its first answer (false), unless that answer is one to ask again
+--                           (base/Categories.Again: its category retired): the new answer then takes its place. A value out of its range
+--                           is refused too, and written once a field in the log's `facts` area with its value
+--   Answers.BUCKETS         256: the buckets the answers are kept in, by item id
+--   Answers.Retired(bucket, out) -> n
+--                           fills out[1..n] with the ids of one bucket whose answer is to be asked of the game
+--                           again (base/Categories.Again)
 --   Answers.Has(itemId)     the id has an answer
 --   Answers.Of(itemId) -> sort, category, own, companion, piece      nothing where the id has no answer
 --   Answers.Own(itemId)     true only where the answer says the item goes for its own quality
@@ -35,10 +39,11 @@ local Saved = GM.Saved
 local Answers = {}
 
 Answers.PLAIN, Answers.GEAR, Answers.APART = 1, 2, 3
-Answers.CATEGORIES = { "furnishing", "recipe", "motif", "gear", "setgear", "companion", "material", "consumable",
-  "other" }
+Answers.CATEGORIES = GM.Categories.NAMES
+Answers.BUCKETS = 256
 
-local byte, floor = string.byte, math.floor
+local floor, sub = math.floor, string.sub
+local Again = GM.Categories.Again
 local Get1, Get2, Get3, Put = Digits.Get1, Digits.Get2, Digits.Get3, Digits.Put
 
 local BUCKETS = 256
@@ -81,7 +86,7 @@ end, function(_, root)
   if held ~= nil and next(held) == nil then
     held = nil             -- the empty table a new tree is made with
   elseif held ~= nil and not Sound(held) then
-    Log.Add("saved", "the kept answers about items had another shape and are begun anew: their items are asked again")
+    Log.Add("saved D01", "the kept answers about items had another shape and are begun anew: their items are asked again")
     held = nil
   end
   if held == nil then
@@ -91,7 +96,8 @@ end, function(_, root)
   store = held
 end)
 
--- The place of the id's record in its bucket: the text and where the record begins; nothing where it has none.
+-- The place of the id's record in its bucket: the text, where the record begins and the text's place in the
+-- bucket; nothing where it has none.
 local function Find(itemId)
   local bucket = store.b[itemId % BUCKETS + 1]
   if not bucket or itemId > ID_MOST then
@@ -104,7 +110,7 @@ local function Find(itemId)
     local text = bucket[k]
     for at = 1, #text, SIZE do
       if Get1(text, at + 2) == c and Get1(text, at + 1) == b and Get1(text, at) == a then
-        return text, at
+        return text, at, k
       end
     end
   end
@@ -127,7 +133,7 @@ end
 
 -- Refuses an answer: false, and the log told once for each field.
 local function Refuse(field, value)
-  Log.Once("answer " .. field, "facts", "an answer was refused: its %s %s has no place in the record", field, tostring(value))
+  Log.Once("answer " .. field, "facts A01", "an answer was refused: its %s %s has no place in the record", field, tostring(value))
   return false
 end
 
@@ -138,7 +144,9 @@ function Answers.Put(itemId, sort, category, own, companion, piece)
     return Refuse("sort", sort)
   elseif not (Whole(category, #Answers.CATEGORIES) and category >= 1) then
     return Refuse("category", category)
-  elseif Find(itemId) then
+  end
+  local text, at, k = Find(itemId)
+  if text and not Again(Get1(text, at + 4), Get1(text, at + 5) % 2 == 1) then
     return false
   end
   local flags = (own and 1 or 0) + (companion and 2 or 0) + (piece and 4 or 0)
@@ -147,6 +155,10 @@ function Answers.Put(itemId, sort, category, own, companion, piece)
   n = Put(buf, n, category, 1)
   n = Put(buf, n, flags, 1)
   local index = itemId % BUCKETS + 1
+  if text then
+    store.b[index][k] = sub(text, 1, at - 1) .. Digits.Text(buf, 1, n) .. sub(text, at + SIZE)
+    return true
+  end
   local bucket = store.b[index]
   if not bucket then
     bucket = {}
@@ -155,6 +167,20 @@ function Answers.Put(itemId, sort, category, own, companion, piece)
   Append(bucket, Digits.Text(buf, 1, n))
   store.n = store.n + 1
   return true
+end
+
+function Answers.Retired(bucket, out)
+  local n = 0
+  for k = 1, store.b[bucket] and #store.b[bucket] or 0 do
+    local text = store.b[bucket][k]
+    for at = 1, #text, SIZE do
+      if Again(Get1(text, at + 4), Get1(text, at + 5) % 2 == 1) then
+        n = n + 1
+        out[n] = Get3(text, at)
+      end
+    end
+  end
+  return n
 end
 
 function Answers.Has(itemId)

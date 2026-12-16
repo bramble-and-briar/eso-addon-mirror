@@ -1,0 +1,11 @@
+## Title: JH Attribute Bars
+## Description: Standalone JH UI resource bars with independent console X/Y positioning
+## Author: BulDeZir, j.hhh
+## Version: 1.0.0
+## AddOnVersion: 10000
+## APIVersion: 101050 101051
+## SavedVariables: JHAttributeBarsSavedVariables
+## OptionalDependsOn: LibAddonMenu-2.0 LibStub LibGamepad
+
+AttributeBars.lua
+AttributeBars.xml

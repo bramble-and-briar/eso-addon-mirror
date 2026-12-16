@@ -16,7 +16,7 @@ local TT = FurysTankTools
 
 TT.name    = "FurysTankTools"
 TT.title   = "Fury's Tank Tools"
-TT.version = "2026.12.08.04"
+TT.version = "2026.12.15.01"
 
 -- Everything a new install starts with. Every feature is off.
 local defaults = {
@@ -38,7 +38,6 @@ local defaults = {
     meterBlock = false,        -- block mitigation and block cost
     meterMitigation = false,   -- damage stopped and the 100k hit, not blocking / blocking
     meterRegen = false,        -- stamina and magicka regen, red at 0
-    meterMissed = false,       -- the missed-blocks line on the meter
     meterWatchBar = false,     -- also call regen stopped when the bar isn't filling
     meterHide = {},            -- lines turned off one by one (key = true), inside the parts that are on
     meterCombatOnly = false,   -- hide the meter outside combat
@@ -190,19 +189,30 @@ end
 local Say = TT.Msg
 
 ------------------------------------------------------------------------------
--- Moving the crosshair icon and the meter. While moving, both show all the time so you can drag
--- them; nothing is saved about it, so a reload always starts locked.
+-- Moving the crosshair icon, the meter, the Battle Box and the taunt list. While moving, all show
+-- all the time so you can drag them; nothing is saved about it, so a reload always starts locked.
+-- 2026.12.12.01: one shared "Move my windows" screen for every Fury addon (LibFury), so these
+-- unlock together with the windows of your other Fury addons. Done or Esc locks them.
 ------------------------------------------------------------------------------
-function TT.ToggleMove()
-    sv.moving = not sv.moving
+function TT.SetMoving(on)
+    sv.moving = on
     TT.RefreshCrosshair()
     TT.RefreshMeter()
     TT.RefreshTaunts()
     TT.RefreshMini()
-    if sv.moving then
-        Say("Drag the crosshair icon, the meter, the Battle Box and the taunt list where you want them. Type /ftank move again (or use the switch in the settings) to lock them.")
+end
+
+-- back: what runs after Done or Esc (the settings button reopens the settings)
+function TT.StartMoving(back)
+    TT.Theme.StartMoving(back)
+end
+
+-- /ftank move and the key: start the move screen, or end it (as Done does)
+function TT.ToggleMove()
+    if TT.Theme.IsMoving() then
+        TT.Theme.StopMoving()
     else
-        Say("Locked in place.")
+        TT.StartMoving()
     end
 end
 
@@ -314,7 +324,7 @@ local START_SECTIONS = {
       lines = {
           "Click the gear at the top right, or open Settings > Addons > Fury's Tank Tools.",
           "Each feature has its own box in the settings: click its name to open it. Inside, what it shows comes first, then when it shows, then how it looks. Every switch has a hover tip that says what it does.",
-          "To place the crosshair icon, the meter and the taunt list, turn on \"Move them\" in the settings (or type /ftank move), drag them, then turn it off again.",
+          "To place the crosshair icon, the meter, the Battle Box and the taunt list, click Move my windows in the settings (or type /ftank move), drag them, then click Done or press Esc. Windows of your other Fury addons unlock with them.",
           "Settings are shared by all your characters at first. Under \"Characters\" at the top of the settings you can give one character its own settings instead; it starts with a copy of the shared ones.",
       } },
     { title = "2. Crosshair warning",
@@ -350,15 +360,15 @@ local START_SECTIONS = {
           "A small box of its own with live numbers about the fight you are in (the meter shows your stats; this box shows the fight): how long the fight has gone on, taunt uptime (all the mobs you taunted together), how much of the fight you held block, your average health, stamina and magicka (and how long each was under 25%), damage taken and healing in (this fight, and per second over the last 5 seconds), what the damage would have been with only your resistances (no block, Protection, champion stars or shields) and how much your active mitigation saved, damage your shields soaked up, how many enemy hits you blocked of all the hits on you, and the biggest hit.",
           "Two optional lines: debuff uptime on your target (Major Breach, Minor Breach, Minor Vulnerability, Off Balance; from anyone in your group) and missed blocks.",
           "The numbers start over when a new fight starts, and the last fight's numbers stay until then. Hover a line for what it means.",
-          "Turn it on in Tank Tools settings > Battle Box; place it with Move them. Its lines sit right under its switch, so you can turn each line on or off. It can show only in combat (or only in boss fights), or only while your group role is Tank.",
+          "Turn it on in Tank Tools settings > Battle Box; place it with Move my windows (Tank Tools settings > Place on screen, or /ftank move). Its lines sit right under its switch, so you can turn each line on or off. It can show only in combat (or only in boss fights), or only while your group role is Tank.",
           "When the meter or the Battle Box shows only in combat, \"After a fight\" in the settings can keep them up for a few minutes after the fight, or until you close them with the small X above them (press the mouse-cursor key to click it), /ftank close or its key. A new fight always brings them back.",
       } },
     { title = "6. Missed blocks",
       lines = {
-          "A line on the meter and/or the Battle Box that counts the big hits you took without blocking in this fight, with the damage of the last one. It turns red for 2 seconds after each miss. Hover it for the last few hits you missed.",
+          "A line in the Battle Box that counts the big hits you took without blocking in this fight, with the damage of the last one. It turns red for 2 seconds after each miss. Hover it for the last few hits you missed.",
           "The game doesn't mark which attacks are heavy, so you pick what counts as big, as a share of your max health (30% at first): a hit counts when you took more than that from it. The number is worked out when a fight starts, from your max health then, and stays the same for the whole fight. Set the % under Missed blocks in the settings, a little under what the boss's heavy attacks do to you.",
           "A hit that lands while you hold block is unblockable, so it doesn't count, unless you have blocked that same attack before: then your block came too late, and it counts as a late block. The hit that kills you always counts. Damage over time doesn't count. The count starts over when a fight starts; the tank page shows it under Your last fight.",
-          "Turn it on with \"Missed blocks\" under Tank meter, or \"Missed blocks in the Battle Box\" under Battle Box.",
+          "Turn it on with \"Missed blocks in the Battle Box\" under Battle Box. It is not on the Tank meter: the meter shows only your own stats.",
       } },
     { title = "7. Tank page",
       lines = {
@@ -373,7 +383,7 @@ local START_SECTIONS = {
           "\"Only track fights when my role is Tank\": fights are tracked only while the role you picked in the group finder is Tank, so fights you play as damage or healer don't replace your last tank fight on the page and in the Battle Box.",
           "Fight details (with \"Track fights for the page\" on), under Your last fight: a graph of your health, stamina, magicka, the boss's health and the damage you took; your hits split into normal, critical, blocked, over time and shielded; damage by attack (how many of each you blocked) and by enemy; the big hits; your deaths and the last hit before each; who healed you; stamina and magicka spent and got back; taunts a minute and the skills you cast; how often you were stunned or knocked down and broke free, and the synergies you took; whether the boss died or it was a wipe; your sets' own effects (read from your gear) on the boss, on you and on your group; and the Major and Minor buffs on your group.",
           "Name gives a saved fight a name. Post puts a short summary in your chat box (group chat in a group); nothing is sent until you press Enter.",
-          "Saving fights: under Your last fight, Save keeps the fight for good (up to 50; they stay until you delete them). Older and Newer step through your fights; each shows the boss, zone, date and every number of that fight. Delete removes one (it asks first).",
+          "Saving fights: under Your last fight, Save keeps the fight for good (up to 50; they stay until you delete them). The Fight drop-down picks which fight to look at; each shows the boss, zone, date and every number of that fight. Delete removes one (it asks first).",
           "With \"Hold my last boss fight\" on, your last boss fight is held for you until the next boss fight takes its place. With \"Keep my last fights\" on, your last few fights (boss fights only, or all) are kept too, the oldest dropping off. Save keeps any of them for good.",
           "Compare gear: \"Save for compare\" keeps your numbers; change gear and the page shows what got better (green) or worse (red).",
       } },
@@ -381,11 +391,12 @@ local START_SECTIONS = {
       lines = {
           "A tank test you can show off: hold the boss in veteran Asylum Sanctorium for 10 minutes, alone (no group, no companion out), with your taunt up the whole time and without dying. Type /ftank test. Nothing is recorded until you press Start qualification test, and the encounter log must be on (the window has a button for it).",
           "Pass and you get a Qualification Card: Basic, or Advanced with 3 of your buffs and debuffs up 50% or more of the time they could be up, or Expert with 5 of them up 80% or more. Only effects you put up count: Major and Minor debuffs, Crusher and Off Balance on the boss, your sets' debuffs on the boss, and buffs on you that your skills or sets give the whole group (like Major Resolve from Expansive Frost Cloak). Buffs that are for you alone don't count. When a worn set says an effect can happen only once every so many seconds, it is judged against the most it can be up: Stonehulk Domination's Major Vulnerability (12 seconds, once every 15) can be up 80% of the time, so 80% of that is enough.",
-          "Take a screenshot of the card, and use Copy text to paste it in Discord. Anyone with Tank Tools can check a card with /ftank verify CODE @account. The code catches an edited card; the encounter log of the fight is the real proof, so keep it until nobody doubts the card.",
+          "Keep your best cards: press Keep this card on a card (up to 5). New passes never push a kept card out, and your 10 newest cards stay too. My cards (on the card, in the test window, or /ftank cards) lists them all; click one to open it.",
+          "Take a screenshot of the card, and use Copy for Discord to paste it in Discord. Anyone with Tank Tools can check a card with /ftank verify CODE @account. The code catches an edited card; the encounter log of the fight is the real proof, so keep it until nobody doubts the card.",
       } },
     { title = "9. Commands and keys",
       lines = {
-          "/ftank opens the tank page. /ftank start opens this page. /ftank settings opens the settings. /ftank test opens the Qualification test, /ftank card your last card, /ftank verify CODE @account checks someone's card. /ftank move unlocks or locks the icon and the meter. /ftank close puts the meter and the Battle Box away after a fight. /ftank help lists the commands. /furytank does the same if another addon uses /ftank.",
+          "/ftank opens the tank page. /ftank start opens this page. /ftank settings opens the settings. /ftank test opens the Qualification test, /ftank card your last card, /ftank cards the list of your cards, /ftank verify CODE @account checks someone's card. /ftank move unlocks your windows to place them (Done or Esc locks them). /ftank close puts the meter and the Battle Box away after a fight. /ftank help lists the commands. /furytank does the same if another addon uses /ftank.",
           "Under Controls > Keybindings > Fury's Tank Tools you can give the tank page, this page, Move and putting the boxes away after a fight their own keys.",
       } },
 }
@@ -436,8 +447,9 @@ local function Help()
     Say("/ftank settings  open the settings")
     Say("/ftank test  the Qualification test (vAS, solo, 10 minutes)")
     Say("/ftank card  your last Qualification Card")
+    Say("/ftank cards  the list of your Qualification Cards (keep your best ones)")
     Say("/ftank verify CODE @account  check someone's Qualification Card")
-    Say("/ftank move  unlock or lock the crosshair icon, the meter and the taunt list")
+    Say("/ftank move  place the crosshair icon, the meter, the Battle Box and the taunt list (with your other Fury windows)")
     Say("/ftank close  put the meter and the Battle Box away after a fight (when they stay up after fights)")
     Say("/ftank target  turn on or off a watch that reports in chat what the game says about the mob under your crosshair (for testing)")
     Say("/ftank debug  print regen changes to chat (for testing)")
@@ -471,6 +483,8 @@ local function Slash(args)
         TT.Qualify.ShowTest()
     elseif cmd == "card" then
         TT.Qualify.ShowLastCard()
+    elseif cmd == "cards" then
+        TT.Qualify.ShowCards()
     elseif cmd == "move" then
         TT.ToggleMove()
     elseif cmd == "close" then
@@ -529,14 +543,19 @@ local function OnAddOnLoaded(_, name)
         sv.meterOn = (sv.meterResist or sv.meterExtra or sv.meterBlock or sv.meterMitigation
             or sv.meterRegen or sv.meterMissed) == true
     end
+    -- 2026.12.10.07 (Albert): missed blocks left the Tank meter (it shows only your own stats).
+    -- Had it on the meter: the Battle Box line takes over, once.
+    if sv.meterMissed then sv.miniMissed = true end
+    sv.meterMissed = nil
     for key, value in pairs(defaults) do
         if sv[key] == nil then sv[key] = value end
     end
     sv.moving = false
+    TT.Theme.AddMover(TT.SetMoving)   -- 2026.12.12.01: joins the shared Move my windows screen
 
     ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_PAGE", "Open/close the tank page")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE", "Open/close What each feature does")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_MOVE", "Unlock/lock the crosshair icon, the meter and the taunt list")
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_MOVE", "Move my windows (crosshair icon, meter, Battle Box, taunt list)")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE", "Put the meter and Battle Box away after a fight")
 
     TT.InitCrosshair()

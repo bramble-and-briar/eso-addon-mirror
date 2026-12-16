@@ -1,6 +1,7 @@
 local ME = AllinOne
 local AutoConsume = {}
 ME.AutoConsume = AutoConsume
+AutoConsume.featureName = "AutoConsume"
 AutoConsume.share = {}
 local Shared = AutoConsume.share
 AutoConsume.name = ME.name .. "_AutoConsume"
@@ -8,12 +9,6 @@ AutoConsume.savedVariables = nil
 AutoConsume.ready = false
 
 local AC = AutoConsume
-
-Shared.AC_HUD = {
-    panel  = nil,
-    rows   = {},
-    active = {},
-}
 
 --------------------------------------------------
 -- DEFAULTS
@@ -31,14 +26,9 @@ Shared.DEFAULTS = {
     apItemID = nil,
 
     bagScanned      = false,
-
-    hudEnabled    = false,
-    hudPosX       = 900,
-    hudPosY       = 500,
-    hudIconSize   = 40,
-    hudHorizontal = false,
-    hudStretch    = 100,
 }
+
+local REMOVED_KEYS = { "hudEnabled", "hudPosX", "hudPosY", "hudIconSize", "hudHorizontal", "hudStretch" }
 
 local SAVED_NAME     = "AllinOne_AutoConsume"
 local OLD_SAVED_NAME = "AutoConsume_SavedVars"
@@ -194,6 +184,7 @@ Shared.cachedAPChoices   = { "None" }
 Shared.cachedAPVals      = { 0 }
 
 function Shared.ScanBag()
+    Shared.bagLoaded = true
     Shared.cachedFoodChoices = { "None" }
     Shared.cachedFoodVals    = { 0 }
     Shared.cachedXPChoices   = { "None" }
@@ -225,6 +216,10 @@ function Shared.ScanBag()
     end
 end
 
+function Shared.EnsureBag()
+    if not Shared.bagLoaded then Shared.ScanBag() end
+end
+
 --------------------------------------------------
 -- PENDING SELECTIONS
 --------------------------------------------------
@@ -236,11 +231,6 @@ Shared.pending = {
 
 Shared.ICON_GENERIC  = "EsoUI/Art/Addons/Gamepad/gp_mod_listing_category_buffsAndDebuffs.dds"
 
-
-Shared.MOVE_SPEED  = 500
-Shared.SCALE_SPEED = 30
-Shared.SIZE_MIN    = 20
-Shared.SIZE_MAX    = 100
 
 
 function Shared.BuildChoices(names, values)
@@ -377,27 +367,36 @@ function AC:OnEffectChanged(eventCode, changeType, effectSlot, effectName,
     if unitTag ~= "player" then return end
     if not AC.ready then return end
 
-    AC:HUDOnEffect(changeType, effectSlot, effectName, effectType, abilityType, iconName, endTime, beginTime, abilityId)
-
     if changeType ~= EFFECT_RESULT_FADED then return end
 
-    local lower = (effectName or ""):lower()
+    local sv = AC.savedVariables
+    if not sv then return end
+    local wantXP = sv.autoXP and sv.xpItemID
+    local wantAP = sv.autoAP and sv.apItemID
 
-    for _, match in ipairs(Shared.XP_BUFF_NAMES) do
-        if lower:find(match, 1, true) then
-            zo_callLater(function() AC:CheckXP() end, 1500)
-            return
+    if wantXP or wantAP then
+        local lower = (effectName or ""):lower()
+
+        if wantXP then
+            for _, match in ipairs(Shared.XP_BUFF_NAMES) do
+                if lower:find(match, 1, true) then
+                    zo_callLater(function() AC:CheckXP() end, 1500)
+                    return
+                end
+            end
+        end
+
+        if wantAP then
+            for _, match in ipairs(Shared.AP_BUFF_NAMES) do
+                if lower:find(match, 1, true) then
+                    zo_callLater(function() AC:CheckAP() end, 1500)
+                    return
+                end
+            end
         end
     end
 
-    for _, match in ipairs(Shared.AP_BUFF_NAMES) do
-        if lower:find(match, 1, true) then
-            zo_callLater(function() AC:CheckAP() end, 1500)
-            return
-        end
-    end
-
-    if AC.savedVariables and AC.savedVariables.foodID then
+    if sv.autoFood and sv.foodID then
         if Shared.FOOD_BUFF_ABILITY_IDS[abilityId] or abilityType == ABILITY_TYPE_INTERACTIVES then
             zo_callLater(function() AC:ForceCheckFood() end, 1500)
             return
@@ -463,7 +462,6 @@ end
 function AC:SetUseCharacterSettings(value)
     value = value == true
     if AC:UsesCharacterSettings() == value then return end
-    AC:EndPreview()
     AC.characterVars.useCharacterSettings = value
     AC:LoadProfile()
 
@@ -475,10 +473,7 @@ function AC:SetUseCharacterSettings(value)
     EVENT_MANAGER:UnregisterForUpdate(TIMER_XP)
     EVENT_MANAGER:UnregisterForUpdate(TIMER_AP)
     AC:CheckAll()
-
-    AC:ApplyHUDPosition()
-    if Shared.AC_HUD.updateScenes then Shared.AC_HUD.updateScenes() end
-    AC:HUDRefresh()
+    AC:UpdateListening()
 
     local panel = ME.settingsPanel
     if panel and panel.Refresh then panel:Refresh() end
@@ -507,36 +502,21 @@ function AC:Init()
         Shared.DEFAULTS
     )
 
-    AC:LoadProfile()
+    for i = 1, #REMOVED_KEYS do
+        AC.characterVars[REMOVED_KEYS[i]] = nil
+        AC.accountVars[REMOVED_KEYS[i]] = nil
+    end
 
-    Shared.ScanBag()
+    AC:LoadProfile()
 
     Shared.pending.foodID   = AC.savedVariables.foodID
     Shared.pending.xpItemID = AC.savedVariables.xpItemID
     Shared.pending.apItemID = AC.savedVariables.apItemID
 
-    pcall(function() AC:HUDInit() end)
-
-    EVENT_MANAGER:RegisterForEvent(
-        AC.name,
-        EVENT_EFFECT_CHANGED,
-        function(...) AC:OnEffectChanged(...) end
-    )
-
-    EVENT_MANAGER:AddFilterForEvent(
-        AC.name,
-        EVENT_EFFECT_CHANGED,
-        REGISTER_FILTER_UNIT_TAG, "player"
-    )
-
     EVENT_MANAGER:RegisterForEvent(AC.name, EVENT_PLAYER_ACTIVATED, function()
         AC.ready = true
         AC:CheckAll()
-        pcall(function() AC:HUDInit() end)
-        pcall(function() AC:HUDScan() end)
-        EVENT_MANAGER:RegisterForUpdate("AllinOne_AutoConsumeHUDRefresh", 500, function()
-            AC:HUDRefresh()
-        end)
+        AC:UpdateListening()
         if AC.savedVariables.bagScanned then
             AC.savedVariables.bagScanned = false
             Shared.Notify("Bag scanned.")
@@ -549,16 +529,32 @@ function AC:Init()
     end)
 end
 
-function AC:OnSettingsState(newState)
-    if newState == SCENE_HIDDEN then
-        if AC.moving then return end
-        AC:EndPreview()
-    end
+--------------------------------------------------
+-- LISTENING
+--------------------------------------------------
+
+function AC:IsWanted()
+    local sv = AC.savedVariables
+    if not sv then return false end
+    return sv.autoFood == true or sv.autoXP == true or sv.autoAP == true
 end
 
-function AC:GetPreviewControls()
-    if Shared.AC_HUD.panel then return { Shared.AC_HUD.panel } end
-    return {}
+function AC:UpdateListening()
+    local sv = AC.savedVariables
+    if not sv then return end
+    local listen = AC:IsWanted()
+    if listen ~= (AC.listening == true) then
+        AC.listening = listen
+        if listen then
+            EVENT_MANAGER:RegisterForEvent(AC.name, EVENT_EFFECT_CHANGED, function(...) AC:OnEffectChanged(...) end)
+            EVENT_MANAGER:AddFilterForEvent(AC.name, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+        else
+            EVENT_MANAGER:UnregisterForEvent(AC.name, EVENT_EFFECT_CHANGED)
+        end
+    end
+    if not sv.autoFood then EVENT_MANAGER:UnregisterForUpdate(TIMER_FOOD) end
+    if not sv.autoXP then EVENT_MANAGER:UnregisterForUpdate(TIMER_XP) end
+    if not sv.autoAP then EVENT_MANAGER:UnregisterForUpdate(TIMER_AP) end
 end
 
 function AC:OnReset()
@@ -572,8 +568,6 @@ end
 
 function AC:ResetSettings()
     if not AC.savedVariables then return end
-
-    AC:EndPreview()
 
     for key, value in pairs(Shared.DEFAULTS) do
         if type(value) == "table" then
@@ -592,164 +586,8 @@ function AC:ResetSettings()
     Shared.pending.xpItemID = nil
     Shared.pending.apItemID = nil
 
-    AC:ApplyHUDPosition()
-    if Shared.AC_HUD.updateScenes then Shared.AC_HUD.updateScenes() end
-    AC:HUDRefresh()
-end
-
-function AC:HUDScan()
-    Shared.AC_HUD.active = {}
-    if not AC.savedVariables.hudEnabled then return end
-    local numBuffs = GetNumBuffs("player")
-    for i = 1, numBuffs do
-        local buffName, startTime, endTime, buffSlot, stackCount, iconName, buffType, effectType, abilityType, statusEffectType, abilityId = GetUnitBuffInfo("player", i)
-        if buffName and buffName ~= "" and endTime and endTime > 0 and effectType ~= BUFF_EFFECT_TYPE_DEBUFF then
-            local bType = nil
-            if AC.savedVariables.foodID and Shared.AcHudIsFood(abilityId, buffName) then
-                bType = "food"
-            elseif AC.savedVariables.xpItemID and Shared.AcHudIsXP(buffName) then
-                bType = "xp"
-            elseif AC.savedVariables.apItemID and Shared.AcHudIsAP(buffName) then
-                bType = "ap"
-            elseif Shared.AcHudIsDelve(abilityId) then
-                bType = "delve"
-            end
-            if bType then
-                Shared.AC_HUD.active[i] = {
-                    icon      = iconName,
-                    endTime   = endTime,
-                    startTime = startTime,
-                    buffType  = bType,
-                }
-            end
-        end
-    end
-end
-
-function AC:HUDOnEffect(changeType, effectSlot, buffName, effectType, abilityType, iconName, endTime, startTime, abilityId)
-    if not AC.savedVariables.hudEnabled then return end
-    if changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED then
-        if effectType == BUFF_EFFECT_TYPE_DEBUFF then return end
-        local bType = nil
-        if AC.savedVariables.foodID and Shared.AcHudIsFood(abilityId, buffName) then
-            bType = "food"
-        elseif AC.savedVariables.xpItemID and Shared.AcHudIsXP(buffName) then
-            bType = "xp"
-        elseif AC.savedVariables.apItemID and Shared.AcHudIsAP(buffName) then
-            bType = "ap"
-        elseif Shared.AcHudIsDelve(abilityId) then
-            bType = "delve"
-        end
-        if bType then
-            Shared.AC_HUD.active[effectSlot] = {
-                icon      = iconName,
-                endTime   = endTime,
-                startTime = startTime,
-                buffType  = bType,
-            }
-        end
-    elseif changeType == EFFECT_RESULT_FADED then
-        Shared.AC_HUD.active[effectSlot] = nil
-    end
-end
-
-function AC:HUDRefresh()
-    if not Shared.AC_HUD.panel then return end
-
-    if not AC.previewing and not AC.savedVariables.hudEnabled then
-        Shared.AC_HUD.panel:SetHidden(true)
-        return
-    end
-
-    AC:HUDScan()
-
-    local now        = GetGameTimeSeconds()
-    local iconSize   = AC.savedVariables.hudIconSize
-    local horizontal = AC.savedVariables.hudHorizontal
-
-    local entries = {}
-    if AC.previewing then
-        local icons = AC.previewIcons or {}
-        for i = 1, #icons do
-            entries[i] = {
-                icon      = icons[i],
-                endTime   = now + 3600,
-                startTime = now,
-                buffType  = "preview" .. i,
-            }
-        end
-    else
-        local foodEntry, xpEntry, apEntry, delveEntry = nil, nil, nil, nil
-        for slot, entry in pairs(Shared.AC_HUD.active) do
-            if entry.buffType == "food"  and not foodEntry  then foodEntry  = entry end
-            if entry.buffType == "xp"    and not xpEntry    then xpEntry    = entry end
-            if entry.buffType == "ap"    and not apEntry    then apEntry    = entry end
-            if entry.buffType == "delve" and not delveEntry then delveEntry = entry end
-        end
-
-        if foodEntry  then entries[#entries+1] = foodEntry  end
-        if xpEntry    then entries[#entries+1] = xpEntry    end
-        if apEntry    then entries[#entries+1] = apEntry    end
-        if delveEntry then entries[#entries+1] = delveEntry end
-    end
-
-    local offset = 0
-    for i = 1, 4 do
-        local row   = Shared.AC_HUD.rows[i]
-        local entry = entries[i]
-        if entry then
-            local remaining = math.max(0, entry.endTime - now)
-
-            row:ClearAnchors()
-            if horizontal then
-                row:SetAnchor(TOPLEFT, Shared.AC_HUD.panel, TOPLEFT, offset, 0)
-            else
-                row:SetAnchor(TOPLEFT, Shared.AC_HUD.panel, TOPLEFT, 0, offset)
-            end
-            local frameSize = Shared.AcHudSizeRow(row, iconSize)
-            row.icon:SetTexture(entry.icon)
-            row.icon:SetHidden(false)
-
-            Shared.AcHudUpdateRing(row, entry, now)
-
-            if remaining <= 60 then
-                local totalDur = entry.endTime - entry.startTime
-                local tr, tg, tb = Shared.GetHUDTimerColor(remaining, totalDur)
-                row.timer:SetText(string.format("%ds", math.ceil(remaining)))
-                row.timer:SetColor(tr, tg, tb, 1)
-                row.timer:SetHidden(false)
-            else
-                row.timer:SetHidden(true)
-            end
-
-            row:SetHidden(false)
-            offset = offset + frameSize + Shared.HUD_SIDE_MARGIN
-        else
-            row.ringActive = false
-            row.ringKey    = nil
-            row.radial:SetHidden(true)
-            row:SetHidden(true)
-        end
-    end
-
-    if #entries > 0 then
-        local frameSize = iconSize + Shared.HUD_FRAME_PAD
-        if horizontal then
-            Shared.AC_HUD.panel:SetDimensions(offset, frameSize)
-        else
-            Shared.AC_HUD.panel:SetDimensions(frameSize, offset)
-        end
-        if Shared.AC_HUD.hadEntries == false then
-            Shared.AC_HUD.hadEntries = true
-            if Shared.AC_HUD.updateScenes then Shared.AC_HUD.updateScenes() end
-        end
-        if AC.previewing then
-            Shared.AC_HUD.panel:SetHidden(false)
-        end
-    else
-        if Shared.AC_HUD.hadEntries ~= false then
-            Shared.AC_HUD.hadEntries = false
-        end
-        Shared.AC_HUD.panel:SetHidden(true)
-    end
+    EVENT_MANAGER:UnregisterForUpdate(TIMER_FOOD)
+    EVENT_MANAGER:UnregisterForUpdate(TIMER_XP)
+    EVENT_MANAGER:UnregisterForUpdate(TIMER_AP)
+    AC:UpdateListening()
 end

@@ -25,6 +25,8 @@
 --                                       registered with Tooltips.Lines as \"prices\")
 local GM = GuildMarket
 local Clock = GM.Clock
+local Cells = GM.Cells
+local Colours = GM.Colours
 local Text = GM.Text
 local Signal = GM.Signal
 local Links = GM.Links
@@ -37,12 +39,7 @@ local Tooltips = GM.Tooltips
 
 local TooltipLines = {}
 
-local GOLD, OFF = "|cDBC14D", "|r"
-local DEAL = "|cFFD640"
 local CHECK = "|t32:32:EsoUI/Art/Miscellaneous/check_icon_32.dds:inheritcolor|t"
-local BANDS = { { 90, "|cA12EF7" }, { 70, "|c3B91FF" }, { 40, "|c2EC40D" } }
-local TIERS = { "month", "2 wk", "week", "day", "hours", "minutes" }
-local DAY_TIER = 4
 
 local find, byte, floor = string.find, string.byte, math.floor
 
@@ -121,21 +118,15 @@ end
 -- One line of a price: each text is made by one joining, so the line is the only text left behind.
 local function Price(head, each, stack, note)
   if stack > 1 then
-    return head .. GOLD .. Text.Gold(each) .. OFF .. " (" .. GOLD .. Text.Gold(each * stack) .. OFF .. ")" .. (note or "")
+    return head .. Colours.Gold(Text.Gold(each)) .. " (" .. Colours.Gold(Text.Gold(each * stack)) .. ")" .. (note or "")
   end
-  return head .. GOLD .. Text.Gold(each) .. OFF .. (note or "")
+  return head .. Colours.Gold(Text.Gold(each)) .. (note or "")
 end
 
--- The confidence mark's texts, made once: a figure is 1 to 99.
+-- The confidence mark's texts, made once: a figure is 1 to 99, painted by its band (Colours.Conf, as every page).
 local marks = {}
 for conf = 1, 99 do
-  local mark = CHECK .. Text.Whole(conf)
-  marks[conf] = " " .. mark
-  for i = #BANDS, 1, -1 do
-    if conf >= BANDS[i][1] then
-      marks[conf] = " " .. BANDS[i][2] .. mark .. OFF
-    end
-  end
+  marks[conf] = " " .. Colours.Conf(CHECK .. Text.Whole(conf), conf)
 end
 
 local function Mark(conf)
@@ -172,11 +163,10 @@ function TooltipLines.Add(link, add, name)
     add(Price("TSC Price: ", outside, stack, fits == 0 and " (mismatch)" or nil))
   end
   if count > 0 then
-    add("Listings: " .. GOLD .. Text.Count(count) .. OFF)
+    add("Listings: " .. Colours.Gold(Text.Count(count)))
   end
   if tier > 0 then
-    local word = TIERS[tier]
-    add("Sells: " .. (tier >= DAY_TIER and (DEAL .. word .. OFF) or word))
+    add("Sells: " .. Cells.Sells(tier))
   end
 end
 

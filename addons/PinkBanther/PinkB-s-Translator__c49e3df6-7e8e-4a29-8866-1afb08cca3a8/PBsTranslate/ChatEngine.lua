@@ -22,6 +22,13 @@ local T = PBsTranslate
 local C = { enabled = true }
 T.ChatEngine = C
 
+-- Reuse learned slot translations when several ad clauses occur in one line.
+function C.SlotMap(key)
+	local out = {}
+	for _, pair in ipairs(T.ChatPatterns.slots[key]) do out[pair[1]] = pair[2] end
+	return out
+end
+
 -- ---------------------------------------------------------------------------------------
 -- Helpers & user-dictionary guard
 -- ---------------------------------------------------------------------------------------
@@ -43,6 +50,19 @@ local function HasUserWord(items, a, b)
 		end
 	end
 	return false
+end
+
+-- Read compact role lists before aliases such as 1h and ambiguous status
+-- words split the sentence. Never override a player-defined word or phrase.
+function C.ReadGroupLine(text, items)
+	if not C.enabled or not T.GroupChat or HasUserWord(items) then return end
+	local reply = T.Context and T.Context.EnglishReply(text)
+	if reply then return reply end
+	local value,counts=T.GroupChat.ReadEnglish(text)
+	if value then return value,counts end
+	if T.Discourse and T.Syntax.enabled and text:find(", ",1,true) then
+		return T.Discourse.Recover(text)
+	end
 end
 
 local function Slice(items, a, b)

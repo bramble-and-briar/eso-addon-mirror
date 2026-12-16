@@ -1,7 +1,7 @@
 ## Title: NGear
 ## Author: unacntble
 ## APIVersion: 101050 101051
-## AddOnVersion: 43
+## AddOnVersion: 44
 ## Description: Item locator and Sticker Book browser.
 ## SavedVariables: NGearSavedVariables NGearLanguageSettings
 ## OptionalDependsOn: LibHarvensAddonSettings>=20109

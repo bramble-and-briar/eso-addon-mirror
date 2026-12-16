@@ -1,0 +1,1 @@
+Based on BulDeZir Alternative Attribute Bars, JH UI 1.0.37 renderer, and supplied AltAttributes 2.10 independent X/Y controls. Modified standalone port. GPLv3. Do not enable with the embedded attribute module of JH UI 1.0.37 or with AltAttributes. Use JH UI 1.0.38 if using both. LibAddonMenu-2.0 needed for settings. Saved positions start fresh.

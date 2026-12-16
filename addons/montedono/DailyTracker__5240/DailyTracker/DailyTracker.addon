@@ -1,0 +1,40 @@
+## Title: DailyTracker
+## Description: Low-overhead multi-account daily, transmute, event, zone, skill-line, and mail-expiration tracker.
+## Author: @Montedono
+## APIVersion: 101051 101052
+## Version: 1.0.0
+## AddOnVersion: 100000
+## SavedVariables: DailyTrackerData
+## OptionalDependsOn: LibAddonMenu-2.0>=41 LibHarvensAddonSettings LibServerResetTime>=200000 LibExtendedJournal LibQuestData>=279 LibMultiAccountSets
+
+; Copyright (c) 2026 @Montedono
+; SPDX-License-Identifier: MIT
+;
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries.
+; All rights reserved.
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+DailyTracker.lua
+ResetTime.lua
+DataStore.lua
+DataStoreMigration.lua
+ViewConfig.lua
+QuestCatalog.lua
+Trackers.lua
+TrackersQuest.lua
+TrackersCrafting.lua
+TrackersMailAndZone.lua
+CellEvaluators.lua
+SetStationsView.lua
+StickerbookView.lua
+RowBuilder.lua
+UI.xml
+UI.lua
+UI_Menus.lua
+UI_DragDrop.lua
+UI_GridRenderer.lua
+UI_Gamepad.lua
+Settings.lua
+SettingsGamepad.lua
+Bindings.xml

@@ -1,0 +1,9 @@
+## Title: QuestBoard
+## Author: Zostrich
+## Version: 1.0.0
+## AddOnVersion: 100
+## APIVersion: 101051
+## SavedVariables: QuestBoardSavedVariables
+
+Bindings.xml
+QuestBoard.lua

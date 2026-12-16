@@ -1,4 +1,4 @@
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 -- Personal playground module, enabled with inventory automation.
 local ACCOUNTS = { ['@Semigroup'] = true, ['@Semigroup1329'] = true }

@@ -86,7 +86,7 @@ end
 local function Flush()
     if IsUnitInCombat("player") or IsUnitDead("player") then return end   -- waits for the fight to end
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Combat", EVENT_PLAYER_COMBAT_STATE)
-    for _, text in ipairs(pending.chat) do QOL.Msg(text) end
+    for _, text in ipairs(pending.chat) do QOL.Msg(text, "reminders", "imp") end
     if #pending.popup > 0 then
         local text = table.concat(pending.popup, "\n")
         ZO_Dialogs_ReleaseDialog(Dialog())

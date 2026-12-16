@@ -1,7 +1,7 @@
 local appName = "warmaskTracker"
-local appVersion = 0 -- bump this on each update
+local appVersion = 1 -- bump this on each update
 local name = "apps screen name"
-local info = "What's New:\nreason for update."
+local info = "What's New:\nFixed UI error that appeared when targeting certain enemies."
 local alreadyChecked = false
 local notFoundAlreadyChecked = false
 local maskBuffID = 252050
@@ -50,7 +50,8 @@ end
 
 --clean player names
 local function cleanName(str)
-    return str:sub(1, -4)
+	return zo_strformat("<<1>>", str)
+    --return str:sub(1, -4)
 end
 
 --check if LibNotify is available
@@ -91,20 +92,30 @@ end
 --handle who has debuff
 local function processDebuff(type, name)
 
-    local targetName
-
-    if type == 3 and name ~= "" then
-        targetName = cleanName(name)
-    elseif type == 4 and name ~= "" then
-        targetName = name
-    elseif type == 0 and name ~= "" then
-        targetName = name--todo clean the names from all type 0 enemies
-    elseif name == "" then
-        targetName = "unknown"
+    --nothing usable to show: bail out before touching anything
+    if name == nil or name == "" then
+		wmtAddonTextWLabel:SetText("")
         return
     end
 
-    if buffActive and timeRemaining >= 0 then
+    local targetName
+
+    if type == 3 then
+        targetName = cleanName(name)
+    elseif type == 4 then
+        targetName = name
+    elseif type == 0 then
+        targetName = cleanName(name) -- todo clean the names from all type 0 enemies
+    else
+        targetName = name -- any other type: fall back to the raw name
+    end
+
+    --cleanName could return nil/empty, so fall back to the raw name
+    if targetName == nil or targetName == "" then
+        targetName = name
+    end
+
+    if buffActive and timeRemaining ~= nil and timeRemaining >= 0 then
         wmtAddonTextWLabel:SetText(targetName .. "|c00FF00 is targeted|r")
     else
         wmtAddonTextWLabel:SetText("")

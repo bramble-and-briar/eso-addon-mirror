@@ -1,6 +1,6 @@
 AllinOne = {}
 AllinOne.name = "AllinOne"
-AllinOne.version = "20.7"
+AllinOne.version = "23.4"
 AllinOne.savedVariables = nil
 AllinOne.charVariables = nil
 AllinOne.defaults = {
@@ -26,9 +26,44 @@ AllinOne.coreKeys = CORE_KEYS
 
 LibUser562:MakeAddon(AllinOne)
 
+--------------------------------------------------
+-- Icon Colors
+--------------------------------------------------
+local CLASS_COLORS = {
+    [1]   = "E8742E",
+    [2]   = "9B6BFF",
+    [3]   = "D9383A",
+    [4]   = "4CAF50",
+    [5]   = "3FC1C9",
+    [6]   = "F2C94C",
+    [117] = "A4D65E",
+}
+local classColorDefs = {}
+
+function AllinOne:ClassColor(classId)
+    local hex = CLASS_COLORS[classId]
+    if not hex then return 1, 1, 1 end
+    local color = classColorDefs[classId]
+    if not color then
+        color = ZO_ColorDef:New(hex)
+        classColorDefs[classId] = color
+    end
+    return color:UnpackRGB()
+end
+
+function AllinOne:ClassHex(classId)
+    return CLASS_COLORS[classId] or "FFFFFF"
+end
+
+function AllinOne:AllianceColor(alliance)
+    local color = GetAllianceColor and GetAllianceColor(alliance)
+    if color then return color:UnpackRGB() end
+    return 1, 1, 1
+end
+
 local SOCIAL_MENU  = "Social"
 local HUD_MENU     = "HUD"
-local MENU_ORDER   = { "ActionBar", HUD_MENU, "Gear", "Builds", "Items", "DungeonsTrials", "QualityOfLife", SOCIAL_MENU, "Antiquity", "Games" }
+local MENU_ORDER   = { "ActionBar", HUD_MENU, "Gear", "Builds", "Items", "DungeonsTrials", "QualityOfLife", SOCIAL_MENU, "Antiquity", "Games", "Commands" }
 local HUD_ORDER    = { "Trackers", "BuffsDebuffs", "Streamer" }
 local SOCIAL_ORDER = { "FriendsStatus", "ChatTravel", "TitleLoop", "GuildLoop" }
 local NESTED       = { "Performance", "Meter", "GroupFrames", "GroupShare", "AutoConsume", "FlappyAlliance" }
@@ -101,13 +136,13 @@ function AllinOne:HudMenu()
         type    = "submenu",
         name    = "HUD",
         icon    = ICON_HUD,
-        tooltip = "Puts these on your screen:\n" .. AllinOne:Bullets({
-            "Trackers",
-            "Buffs and debuffs",
-            "Quest tracker",
-            "FPS, ping and Lua memory",
-            "A message for your viewers",
-        }) .. "\n\nEach one has its own page to turn it on and set it up.",
+        tooltip = "Things you can add to your HUD, the info on your screen while you play:\n" .. AllinOne:Bullets({
+            "Trackers for Crux and Warmask",
+            "Buffs and debuffs with timers",
+            "Your quest tracker, moved where you want",
+            "FPS, ping and add-on memory",
+            "A message for your stream viewers",
+        }) .. "\n\nEach one has its own page to turn it on.",
         options = options,
     }
 end
@@ -133,12 +168,11 @@ function AllinOne:SocialMenu()
         type    = "submenu",
         name    = "Social",
         icon    = ICON_SOCIAL,
-        tooltip = AllinOne:Bullets({
-            "Tells you when friends come online",
-            "Lets you travel to people from chat",
-            "Cycles your titles",
-            "Cycles your guilds",
-        }) .. "\n\nEach one has its own page to turn it on and set it up.",
+        tooltip = "Friends, guilds and titles:\n" .. AllinOne:Bullets({
+            "Tells you when friends log on or off",
+            "Travel to people straight from chat",
+            "Swaps your title and guild on a timer",
+        }) .. "\n\nEach one has its own page to turn it on.",
         options = options,
     }
 end
@@ -224,7 +258,7 @@ function AllinOne:CreateSettings()
         end
     end
     AddFeatures(extra)
-    local settingsPage = self:SettingsMenu(ICON_SETTINGS, { "Your saved builds", "Your Flappy Alliance best score", "Your saved game Options and backup from Account Settings", "Your blocked antiquities" })
+    local settingsPage = self:SettingsMenu(ICON_SETTINGS, { "Your saved builds", "Your Flappy Alliance best score", "Your game records", "Your saved game Options and backup from Account Settings", "Your blocked antiquities" })
     options[#options + 1] = settingsPage
     options[#options + 1] = self:InfoMenu(nil, true)
 

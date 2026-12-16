@@ -10,6 +10,25 @@
 ---@field unboxTimeoutMs integer Stop waiting for a bought satchel to arrive this long after the interaction ends
 ---@field autoOpenMode string "all" | "bound" | "off": which containers are opened the moment they arrive
 ---@field openGeodes boolean Transmute geodes count as openable (off keeps a hoard intact)
+---@field openSurveyAlchemist boolean Unidentified Alchemist Survey Reports count as openable (off keeps the stack; the same for every switch down to openUnopenedOther)
+---@field openSurveyBlacksmith boolean Unidentified Blacksmith Survey Reports
+---@field openSurveyClothier boolean Unidentified Clothier Survey Reports
+---@field openSurveyEnchanter boolean Unidentified Enchanter Survey Reports
+---@field openSurveyJewelry boolean Unidentified Jewelry Crafter Survey Reports
+---@field openSurveyWoodworker boolean Unidentified Woodworker Survey Reports
+---@field openWritAlchemy boolean Unknown Alchemy Writs
+---@field openWritBlacksmithing boolean Unknown Blacksmithing Writs
+---@field openWritClothier boolean Unknown Clothier Writs
+---@field openWritEnchanting boolean Unknown Enchanting Writs
+---@field openWritJewelry boolean Unknown Jewelry Crafter Writs
+---@field openWritProvisioning boolean Unknown Provisioning Writs
+---@field openWritWoodworking boolean Unknown Woodworking Writs
+---@field openTreasureMaps boolean Unopened Treasure Maps
+---@field openUnopenedOther boolean Every other item of the game's Unopened type: tradeable antiquity leads, the Nowhere Key, a kind a later update adds
+---@field openContainers table<integer, boolean> itemId -> true: the plain containers and event boxes the player has asked to have opened; every other one stays shut
+---@field knownContainers table<integer, string> itemId -> name as the game showed it: every plain container and event box met in the backpack (the settings page offers these)
+---@field toldContainers table<integer, boolean> itemId -> true: announced once as left shut, or switched on or off in the settings; never announced again
+---@field announceKeptBoxed boolean Say on screen when a container is left shut because its kind is not on the list
 
 ---@class SatchelExchangeRunState
 ---@field active boolean
@@ -19,12 +38,19 @@
 ---@field itemLink string|nil
 ---@field itemId integer|nil
 ---@field entryName string|nil
----@field startedAtMs integer
 
 ---@class SatchelExchangeSessionState
 ---@field resumeItemLink string|nil Item to auto-buy on the next store open (nil = disarmed)
 ---@field resumeArmedAtMs integer
 ---@field buysThisSession integer Total satchels bought since UI load
+
+---@class SatchelExchangeListState
+---@field lastAnnouncedAtMs integer|nil When the last "left shut" message for an arrival was shown; nil = none this session
+
+---@class SatchelExchangeListChoice One row of the settings page's list
+---@field itemId integer
+---@field name string
+---@field listed boolean
 
 ---@class SatchelExchangeUnboxInFlight The one UseItem awaiting its result
 ---@field slotIndex integer
@@ -34,6 +60,7 @@
 ---@field sentAtMs integer When the request was dispatched (dropped-request detection)
 ---@field sends integer Requests sent for this container so far
 ---@field lootAllAtMs integer|nil When Take All ran on the loot window this use opened
+---@field bagFull boolean The game reported the backpack full while this use was in flight
 
 ---@class SatchelExchangeUnboxState
 ---@field active boolean The loop is registered
@@ -46,13 +73,13 @@
 ---@field inFlight SatchelExchangeUnboxInFlight|nil The use awaiting its result (at most one; see UnboxActions)
 ---@field resendSends integer Sends already spent on the container about to be retried
 ---@field resendUniqueId string|nil The container those sends belong to
----@field startedAtMs integer When the run started (all diagnostics log "+Nms" from here)
 ---@field openedCount integer Containers opened this run
+---@field lastOpenedAtMs integer When the run's latest container opened; the run stacks the bag and ends a moment after it
+---@field stackSentAtMs integer When the Stack All in flight was sent; 0 = none in flight
+---@field stackGaveUp boolean A Stack All this run left the stacks split; no more are sent until the next run
 ---@field attemptIntervalMs integer Current send-attempt backoff (grows 16ms per blocked attempt, caps at 200ms)
 ---@field nextAttemptAtMs integer Earliest game time for the next send attempt
----@field attemptCount integer Blocked send attempts so far (diagnostics)
 ---@field itemBlockSinceMs integer When the container itself (not the player's state) started blocking; 0 = not blocked
----@field lastBlockKey integer|nil Key of the last logged set of blocking gates (log only on change)
 ---@field lootWatchUntilMs integer Loot windows opened before this time get Take All
 
 ---@class SatchelExchangeUseReadiness
@@ -71,6 +98,7 @@
 ---@field savedVars SatchelExchangeSavedVars
 ---@field run SatchelExchangeRunState
 ---@field session SatchelExchangeSessionState
+---@field list SatchelExchangeListState
 ---@field unbox SatchelExchangeUnboxState
 
 ---@class SatchelExchangeEntryDiagnostics

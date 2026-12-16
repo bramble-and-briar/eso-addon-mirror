@@ -18,7 +18,7 @@
     "LT_SimpleDailyCraft"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5199/",
-  "fingerprint": "d3c8cbaf87e8729693c74e547eb3cb63fa76f27ea3a38dafb39bfd889dd1fadf",
+  "fingerprint": "84dbbde9daae270f9774c46ea86a5894f90e766dcfa02d13f785c417b1a9ad77",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "5199",
   "source_url": "https://www.esoui.com/downloads/info5199-LTsupdateofSimpleDailyCraft.html",
   "stats": {
-    "downloads": 7,
+    "downloads": 98,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 94
   },
   "title": "LT's update of SimpleDailyCraft",
-  "updated_at": 1796854230000,
-  "version": "26.12.09"
+  "updated_at": 1797107349000,
+  "version": "26.12.12"
 }

@@ -1,0 +1,107 @@
+## Title: |c66ccffAethluna Antiquities Assistant|r
+## Author: Aethluna
+## APIVersion: 101051
+## AddOnVersion: 010100
+## Version: 1.1.0
+## Description: Assistant for antiquity-related features.
+## SavedVariables: AAA_SavedVars
+## DependsOn: LibAddonMenu-2.0>=43 libAddonKeybinds>=6
+
+# ===============================================================
+# 全局命名空间
+#
+# 必须是第一个加载的 Lua：
+#   Locales/*.lua、Core/Config.lua、Data/MergedMapData.lua 都往
+#   AethlunaAA 上挂东西，它们都在 Core/Init.lua 之前加载，
+#   需要这里先把表建出来。
+# ===============================================================
+Core/Namespace.lua
+
+# ===============================================================
+# 本地化
+#
+# 先加载英文（兜底），再按客户端语言加载对应文件：
+#   $(language) 由游戏替换成 en / zh / de / fr / ru / es / jp ...
+#
+# 客户端是中文 → 加载 en + zh
+# 客户端是英文 → 只加载 en（en.lua 被加载两次，第二次是空操作）
+# 客户端是德语 → 加载 en + de（de.lua 不存在时游戏跳过，仍可用英文）
+#
+# 语言跟随客户端，插件内不提供手动切换。
+# ===============================================================
+Locales/en.lua
+Locales/$(language).lua
+
+# ===============================================================
+# 按键绑定
+#   顺序很重要：先注册字符串，再解析 Bindings.xml
+#   游戏解析 XML 时会立即查 SI_BINDING_* 常量，
+#   查不到就不显示该分类 / 该按键项
+# ===============================================================
+Core/Bindings.lua
+UI/Bindings.xml
+
+# ===============================================================
+# Core —— 通用基础设施，未来所有模块共用
+# ===============================================================
+Core/Config.lua
+Core/Init.lua
+Core/Utils.lua
+Core/Callback.lua
+Core/Settings.lua
+Core/Commands.lua
+Core/Options.lua
+Core/KeybindText.lua
+Core/KeybindOpen.lua
+
+# ===============================================================
+# 模块：鉴宝者之眼助手（设置菜单中排在标点模块之前）
+# ===============================================================
+Modules/AntiquariansEye/AntiquariansEye.lua
+Modules/AntiquariansEye/UI/Controls.xml
+Modules/AntiquariansEye/EyeButton.lua
+Modules/AntiquariansEye/NativePrompt.lua
+Modules/AntiquariansEye/Options.lua
+
+# ===============================================================
+# 模块：古物地图标点
+# ===============================================================
+Modules/AntiquitiesMap/AntiquitiesMap.lua
+Data/MergedMapData.lua
+Modules/AntiquitiesMap/Data/Storage.lua
+Modules/AntiquitiesMap/Data/Index.lua
+Modules/AntiquitiesMap/Detect/DigDetection.lua
+Modules/AntiquitiesMap/Pins/Layout.lua
+Modules/AntiquitiesMap/Pins/CompassPins.lua
+Modules/AntiquitiesMap/Pins/WorldPins.lua
+Modules/AntiquitiesMap/Pins/PinsDriver.lua
+Modules/AntiquitiesMap/UI/Controls.xml
+Modules/AntiquitiesMap/UI/Options.lua
+
+# ===============================================================
+# 模块：古物线索
+#
+# 加载顺序说明：
+#   Data/ 下的文件按依赖排列 —— Scanner 产原始数据，
+#   State / Type / Quality / Expiry / Zones 各自独立，
+#   Index 汇总它们，Filter 做筛选排序。
+#   Expiry/ 和 UI/ 依赖 Data/，所以放在后面。
+# ===============================================================
+Modules/AntiquitiesLeads/AntiquitiesLeads.lua
+Modules/AntiquitiesLeads/Data/Scanner.lua
+Modules/AntiquitiesLeads/Data/State.lua
+Modules/AntiquitiesLeads/Data/Type.lua
+Modules/AntiquitiesLeads/Data/Quality.lua
+Modules/AntiquitiesLeads/Data/Expiry.lua
+Modules/AntiquitiesLeads/Data/Zones.lua
+Modules/AntiquitiesLeads/Data/Filter.lua
+Modules/AntiquitiesLeads/Data/Index.lua
+Modules/AntiquitiesLeads/Expiry/Notifier.lua
+Modules/AntiquitiesLeads/UI/Window.lua
+Modules/AntiquitiesLeads/UI/Controls.xml
+Modules/AntiquitiesLeads/UI/Options.lua
+Modules/AntiquitiesLeads/Commands.lua
+
+
+# This Add-on is not created by, affiliated with, or sponsored by, ZeniMax Media Inc. or its affiliates.
+# The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc.

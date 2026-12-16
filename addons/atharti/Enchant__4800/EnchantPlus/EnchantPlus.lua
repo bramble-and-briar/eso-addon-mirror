@@ -1,10 +1,14 @@
 local EnchantPlus = {}
+
 local EP = EnchantPlus
+local EM = EVENT_MANAGER
 EP.name = "EnchantPlus"
 
 local LCM = LibCustomMenu
 
-ZO_CreateStringId("SI_ENCHANTER_PLUS_OPTION", "Enchant+")
+ZO_CreateStringId("SI_ENCHANT_PLUS_OPTION", "Enchant+")
+
+local tempEntries = {}
 
 function EP.BuildGlyphEntries(bag, index)
 	local entries = {}
@@ -16,7 +20,8 @@ function EP.BuildGlyphEntries(bag, index)
 		end
 	)
 
-	local tempEntries = {}
+	ZO_ClearNumericallyIndexedTable(tempEntries)
+	
 	for _, itemInfo in pairs(itemList) do
 		local glyphBag = itemInfo.bag
 		local glyphSlot = itemInfo.index
@@ -79,7 +84,7 @@ function EP.ContextMenuCallback(inventorySlot, slotActions)
 	if #entries == 0 then return end
 
 	AddCustomSubMenuItem(
-		GetString(SI_ENCHANTER_PLUS_OPTION),
+		GetString(SI_ENCHANT_PLUS_OPTION),
 		function()
 			return entries
 		end
@@ -104,10 +109,10 @@ end
 -- =========================
 function EP.OnAddonLoaded(event, addonName)
 	if addonName ~= EP.name then return end
-	EVENT_MANAGER:UnregisterForEvent(EP.name, EVENT_ADD_ON_LOADED)
+	EM:UnregisterForEvent(EP.name, EVENT_ADD_ON_LOADED)
 
 	LCM:RegisterContextMenu(EP.ContextMenuCallback, LCM.CATEGORY_PRIMARY)
 	EP.HookRemoveDefaultEnchant()
 end
 
-EVENT_MANAGER:RegisterForEvent(EP.name, EVENT_ADD_ON_LOADED, EP.OnAddonLoaded)
+EM:RegisterForEvent(EP.name, EVENT_ADD_ON_LOADED, EP.OnAddonLoaded)

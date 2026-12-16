@@ -24,13 +24,13 @@ function MT:Summary(info)
     local parts = {}
     if Shared.fight.damage > 0 then
         local share = Shared.ShareText(info.share)
-        parts[#parts + 1] = Shared.Short(info.dps) .. " DPS (" .. Shared.Short(Shared.fight.damage) .. " damage" .. (share ~= "" and (", " .. zo_round(info.share) .. "% of your group's") or "") .. ")"
+        parts[#parts + 1] = Shared.Short(info.dps) .. " DPS (" .. Shared.Short(Shared.fight.damage) .. " damage" .. (share ~= "" and (", " .. zo_round(info.share) .. "% of group") or "") .. ")"
     end
     if Shared.fight.raw > 0 then
         parts[#parts + 1] = Shared.Short(info.hps) .. " HPS (" .. Shared.Short(info.raw) .. " raw)"
     end
     if #parts == 0 then return end
-    ME:Chat(ME:ChatPrefix(Shared.CHAT_TAG) .. Shared.Clock(info.seconds) .. " fight. " .. table.concat(parts, ", ") .. ".")
+    ME:Chat(ME:ChatPrefix(Shared.CHAT_TAG) .. "Fight " .. Shared.Clock(info.seconds) .. " · " .. table.concat(parts, " · "))
 end
 
 function MT:EndFight()

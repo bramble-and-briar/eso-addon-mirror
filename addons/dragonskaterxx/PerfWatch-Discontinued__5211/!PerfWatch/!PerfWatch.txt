@@ -1,0 +1,13 @@
+## Title: PerfWatch
+## Author: You
+## Description: Tracks load-screen times and ranks the enabled add-ons that cost the most CPU, memory churn, load time and saved data. Type /perfwatch.
+## Version: 1.0.0
+## AddOnVersion: 1
+## APIVersion: 101050 101051
+## SavedVariables: PerfWatch_SavedVars
+
+; The leading "!" makes this load before other add-ons so it can wrap their event handlers.
+Core.lua
+Analysis.lua
+UI.lua
+PerfWatch.xml

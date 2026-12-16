@@ -262,35 +262,60 @@ local function ShowingPreview()
     return GF.preview or GF.moving
 end
 
+local PAUSED_R, PAUSED_G, PAUSED_B = 0.82, 0.57, 0.24
+local BUSY_R, BUSY_G, BUSY_B       = 1, 0.67, 0.22
+local LIVE_R, LIVE_G, LIVE_B       = 0.39, 0.92, 0.55
+
+local function OwnListing()
+    return HasGroupListingForUserType ~= nil and GROUP_FINDER_GROUP_LISTING_USER_TYPE_CREATED_GROUP_LISTING ~= nil
+        and HasGroupListingForUserType(GROUP_FINDER_GROUP_LISTING_USER_TYPE_CREATED_GROUP_LISTING)
+end
+
+local function Countdown()
+    if not (Shared.timerQueued and Shared.nextScanAt) then return "" end
+    local seconds = zo_max(math.ceil((Shared.nextScanAt - Shared.Now()) / 1000), 0)
+    return string.format("  •  %d:%02d", zo_floor(seconds / 60), seconds % 60)
+end
+
 function GF:StatusText()
     if ShowingPreview() then
         local accent = Shared.AccentColor()
         return "Preview", accent[1], accent[2], accent[3]
-    elseif Shared.paused or Shared.CategoryCount() == 0 or (not Shared.scanActive and not Shared.completedScan) then
-        return "Paused", 0.82, 0.57, 0.24
+    elseif Shared.paused then
+        return "Paused  •  Not here", PAUSED_R, PAUSED_G, PAUSED_B
+    elseif Shared.CategoryCount() == 0 then
+        return "Paused", PAUSED_R, PAUSED_G, PAUSED_B
+    elseif OwnListing() then
+        return "Paused  •  Listed", PAUSED_R, PAUSED_G, PAUSED_B
     elseif Shared.scanActive then
         if Shared.scanPhase == "monitor" then
             local task = Shared.scanTasks[Shared.taskIndex]
-            if task then return "Checking " .. Shared.CategoryName(task.category) .. "...", 1, 0.67, 0.22 end
+            if task then return "Checking " .. Shared.CategoryName(task.category) .. "...", BUSY_R, BUSY_G, BUSY_B end
         end
-        return "Restoring your filters...", 1, 0.67, 0.22
+        return "Restoring your filters...", BUSY_R, BUSY_G, BUSY_B
+    elseif (Shared.backoff or 0) > 0 then
+        return "Retrying" .. Countdown(), BUSY_R, BUSY_G, BUSY_B
+    elseif not Shared.completedScan then
+        return "Starting" .. Countdown(), BUSY_R, BUSY_G, BUSY_B
     end
-    if Shared.timerQueued and Shared.nextScanAt then
-        local seconds = zo_max(math.ceil((Shared.nextScanAt - Shared.Now()) / 1000), 0)
-        return string.format("Live  •  %d:%02d", zo_floor(seconds / 60), seconds % 60), 0.39, 0.92, 0.55
-    end
-    return "Live", 0.39, 0.92, 0.55
+    return "Live" .. Countdown(), LIVE_R, LIVE_G, LIVE_B
 end
 
 function GF:EmptyText()
     if Shared.paused then
-        return "Paused"
+        return "The Group Finder can't be used here."
     elseif Shared.CategoryCount() == 0 then
         return "Pick at least one category."
+    elseif OwnListing() then
+        return "Paused while your group is listed."
     elseif Shared.scanActive and Shared.scanPhase ~= "monitor" then
         return "Restoring your filters..."
     elseif Shared.scanActive then
         return "Checking the Group Finder..."
+    elseif (Shared.backoff or 0) > 0 then
+        return "The Group Finder is slow right now. Trying again soon."
+    elseif not Shared.completedScan then
+        return "Checking the Group Finder soon..."
     end
     return "No matching groups found."
 end

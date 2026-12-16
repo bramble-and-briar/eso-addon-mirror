@@ -6,13 +6,18 @@
 --   Settings.Set(name, value)      saves a value; where it differs from what stood, the version rises
 --   Settings.Version()             a number that rises with every change, so that what was derived under the
 --                                  settings can tell it is stale
+--   Settings.CHANGED               "setting changed" (name): a saved value changed, told after Set
 --
 -- A value is a number, a text or true or false. Settings set by the player and values read from the game (the
 -- trader's cut) are kept alike.
 local GM = GuildMarket
+local Signal = GM.Signal
 local Saved = GM.Saved
 
 local Settings = {}
+
+Settings.CHANGED = "setting changed"
+Signal.Declare(Settings.CHANGED)
 
 local defaults = {}
 local saved = nil
@@ -56,6 +61,7 @@ function Settings.Set(name, value)
   end
   saved[name] = value
   version = version + 1
+  Signal.Emit(Settings.CHANGED, name)
 end
 
 function Settings.Version()

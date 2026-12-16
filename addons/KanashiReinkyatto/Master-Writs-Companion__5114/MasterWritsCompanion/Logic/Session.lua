@@ -15,7 +15,8 @@ end
 
 function MasterWritsCompanion.Session.Init()
   if not MasterWritsCompanion.sv.session then
-    MasterWritsCompanion.sv.session = { started = GetTimeStamp(), startVouchers = VoucherBalance(), excluded = {} }
+    MasterWritsCompanion.sv.session = { started = GetTimeStamp(), startVouchers = VoucherBalance(), excluded = {},
+      doubleHandInsDropped = true }
   end
 end
 

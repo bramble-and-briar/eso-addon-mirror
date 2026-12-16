@@ -72,7 +72,7 @@ local told = {}           -- chat lines already said this session, so none repea
 local function TellOnce(key, text)
     if told[key] then return end
     told[key] = true
-    QOL.Msg(text)
+    QOL.Msg(text, "fishing", "minor")
 end
 
 local function ChooseBait(holeName)
@@ -91,7 +91,7 @@ local function ChooseBait(holeName)
     end
     if GetFishingLure() ~= index then
         SetFishingLure(index)
-        QOL.Msg(water.name .. " water: bait set to " .. zo_strformat("<<1>>", name) .. " (" .. count .. " left).")
+        QOL.Msg(water.name .. " water: bait set to " .. zo_strformat("<<1>>", name) .. " (" .. count .. " left).", "fishing", "minor")
     end
 end
 
@@ -157,11 +157,11 @@ local function Bite()
             -- said once, and again only after the bag had room in between
             bagWarned = true
             if free == 0 then
-                QOL.Msg("Your bag is full. The next fish won't fit.")
+                QOL.Msg("Your bag is full. The next fish won't fit.", "fishing", "imp")
             elseif free == 1 then
-                QOL.Msg("Your bag is nearly full: 1 slot left.")
+                QOL.Msg("Your bag is nearly full: 1 slot left.", "fishing", "imp")
             else
-                QOL.Msg("Your bag is nearly full: " .. free .. " slots left.")
+                QOL.Msg("Your bag is nearly full: " .. free .. " slots left.", "fishing", "imp")
             end
             PlaySound(SOUNDS.NEW_NOTIFICATION)
         end
@@ -172,7 +172,7 @@ end
 local function RareFish(bag, slot)
     local name = zo_strformat("<<1>>", GetItemName(bag, slot))
     QOL.Alert("Rare fish: " .. name .. "!", QOL.SV().fishSound, 2500, "good")
-    QOL.Msg("Rare fish caught: " .. GetItemLink(bag, slot) .. ".")
+    QOL.Msg("Rare fish caught: " .. GetItemLink(bag, slot) .. ".", "fishing", "minor")
 end
 
 -- Only the backpack and the craft bag, and only real item changes (the event filters below).
@@ -246,7 +246,7 @@ function QOL.FishDebug()
     debugOn = not debugOn
     QOL.RefreshFishing()
     if debugOn then
-        QOL.Msg("Fishing check is on: every change in your bags and in your bait count is printed here. Catch a fish, then type /qol fishdebug again to turn it off.")
+        QOL.Msg("Fishing check is on: every change in your bags and in your bait count is printed here. Catch a fish, then type /fqol fishdebug again to turn it off.")
     else
         QOL.Msg("Fishing check is off.")
     end

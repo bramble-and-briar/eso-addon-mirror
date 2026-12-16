@@ -18,10 +18,14 @@ local WHIP_MAX, WHIP_DECAY_MS = 3, 12000
 local LASH_MAX, LASH_DECAY_MS = 5, 15000
 T.WHIP_MAX, T.LASH_MAX = WHIP_MAX, LASH_MAX
 T.WING_STAGGER_MS = 4000
+T.WING_SHOW_MS    = 8000  -- how long a Wing Buffet count stays on screen
+T.testUntil       = 0     -- sample data is on the radar until then
 
 local enemies    = {}     -- DKs seen this fight
 local incoming   = {}     -- [name] = { damage, hits } for every source this fight
 local lastDKName = nil    -- most recent DK that hit you (for self-reported effects)
+local lastDKAt   = 0
+local LAST_DK_MS = 15000  -- after this long, don't blame them for anything new
 local fightId    = nil
 
 -- Corrosive Armor state
@@ -53,11 +57,21 @@ end
 local function Touch(e, abilityId)
     e.lastSeen = ADK.Now()
     if abilityId then e.lastAbility = abilityId end
-    lastDKName = e.name
+    lastDKName, lastDKAt = e.name, e.lastSeen
     if Radar() then Radar().MarkDirty() end
 end
 
+local function LastDK()
+    if lastDKName and ADK.Now() - lastDKAt <= LAST_DK_MS then return lastDKName end
+    return nil
+end
+
 function T.GetEnemies() return enemies end
+
+--- Wing Buffet count to display: 0 once it's old news
+function T.WingsShown(e)
+    return (e.wings > 0 and ADK.Now() - e.wingsAt <= T.WING_SHOW_MS) and e.wings or 0
+end
 
 --- Enemies still on the radar, sorted by damage dealt to you.
 function T.GetActiveEnemies()
@@ -133,7 +147,7 @@ end
 function T.OnWingBuffet(sourceName)
     if not ADK.Get("trackWings") then return end
     -- The stagger is often self-reported (you as source); credit the last DK.
-    local name = (sourceName ~= "" and not ADK.IsPlayerName(sourceName)) and sourceName or lastDKName
+    local name = (sourceName ~= "" and not ADK.IsPlayerName(sourceName)) and sourceName or LastDK()
     local e = Enemy(name or "Unknown DK")
     if not e then return end
     e.wings, e.wingsAt = e.wings + 1, ADK.Now()
@@ -142,6 +156,11 @@ end
 
 function T.SetWhipStacks(sourceName, stacks)
     if not ADK.Get("trackMoltenWhip") then return end
+    if stacks <= 0 then   -- a buff running out is not a new sighting
+        local known = enemies[sourceName]
+        if known then known.whip = 0 end
+        return
+    end
     local e = Enemy(sourceName)
     if not e then return end
     e.whip, e.whipAt = zo_clamp(stacks, 0, WHIP_MAX), ADK.Now()
@@ -163,6 +182,11 @@ end
 
 function T.SetLashStacks(sourceName, stacks)
     if not ADK.Get("trackPowerLash") then return end
+    if stacks <= 0 then
+        local known = enemies[sourceName]
+        if known then known.lash = 0 end
+        return
+    end
     local e = Enemy(sourceName)
     if not e then return end
     e.lash, e.lashAt = zo_clamp(stacks, 0, LASH_MAX), ADK.Now()
@@ -206,7 +230,7 @@ end
 function T.OnDangerFamily(family, abilityId, sourceName)
     local a = FAMILIES[family]
     if not a or not ADK.Get(a.key) then return end
-    local name = (sourceName and sourceName ~= "" and not ADK.IsPlayerName(sourceName)) and sourceName or lastDKName
+    local name = (sourceName and sourceName ~= "" and not ADK.IsPlayerName(sourceName)) and sourceName or LastDK()
 
     -- sliding window: a stream of events (standing in a Standard, a DoT
     -- refreshing) keeps extending the window, so it alerts once, not every 3s
@@ -238,6 +262,25 @@ local function TopAbility(e)
 end
 T.TopAbility = TopAbility
 
+--- newest hits from a LibFights death recap: { abilityId, name, hit, crit }
+function T.RecapHits(recap, max)
+    local hits = {}
+    if type(recap) ~= "table" then return hits end
+    for i = #recap, 1, -1 do
+        local r = recap[i]
+        if (r.hit or 0) > 0 and r.source and r.source ~= "" and not ADK.IsPlayerName(r.source) then
+            hits[#hits + 1] = {
+                abilityId = r.abilityId, hit = r.hit,
+                name = (r.abilityName and r.abilityName ~= "") and r.abilityName or ADK.Data.Name(r.abilityId),
+                crit = r.result == ACTION_RESULT_CRITICAL_DAMAGE or r.result == ACTION_RESULT_DOT_TICK_CRITICAL
+                    or (type(r.resultName) == "string" and r.resultName:upper():find("CRIT") ~= nil),
+            }
+            if #hits >= max then break end
+        end
+    end
+    return hits
+end
+
 --- recap: LibFights death recap rows ({ abilityId, abilityName, hit, source, ... })
 function T.OnPlayerDeath(recap)
     local killer
@@ -253,7 +296,7 @@ function T.OnPlayerDeath(recap)
     local e = killer and enemies[killer]
     if e then e.killedMe = true end
 
-    if ADK.Get("trackDeathRecap") and ADK.UI.Recap and e then
+    if ADK.UI.Recap and e and ADK.UI.Kit.IsEnabled("recap") then
         ADK.UI.Recap.Show(e, recap)
         ADK.PlaySound("death")
     end
@@ -303,8 +346,8 @@ function T.OnFightEnded(id)
     for _, e in pairs(enemies) do
         local top = TopAbility(e)
         -- skip DKs carried over from the last fight that did nothing in this one
-        if e.damage > 0 or e.hits > 0 or e.wings > 0 or e.rocks > 0 or e.fossilize > 0
-            or (e.petrify or 0) > 0 or e.standard > 0 or e.killedMe then
+        if not e.test and (e.damage > 0 or e.hits > 0 or e.wings > 0 or e.rocks > 0 or e.fossilize > 0
+            or (e.petrify or 0) > 0 or e.standard > 0 or e.killedMe) then
         if #rows >= MAX_PENDING then table.remove(rows, 1) end
         rows[#rows + 1] = {
             at = now, zone = zone, enemy = e.name, damage = math.floor(e.damage), hits = e.hits,
@@ -321,12 +364,16 @@ end
 
 --- keepVisible: leave the radar up until its rows time out naturally
 function T.Reset(keepVisible)
-    if not keepVisible then enemies = {} else
+    if not keepVisible then
+        enemies, lastCast = {}, {}
+        lastDKName, T.testUntil = nil, 0
+        corrosive.active, corrosive.window = false, {}
+    else
         -- carry the DKs over with fresh counters so the radar doesn't blink
         local carry = {}
         local now, timeout = ADK.Now(), ADK.Get("radarTimeout") * 1000
         for name, e in pairs(enemies) do
-            if now - e.lastSeen <= timeout then
+            if now - e.lastSeen <= timeout and not e.test then
                 carry[name] = {
                     name = name, firstSeen = now, lastSeen = e.lastSeen, damage = 0, hits = 0,
                     abilityDamage = {}, lastAbility = e.lastAbility,
@@ -347,16 +394,38 @@ function T.InjectTestData()
     local now = ADK.Now()
     local function fake(name, dmg, hits, whip, lash, wings, last)
         enemies[name] = {
+            test = true,          -- never saved to history, dropped when a fight starts
             name = name, firstSeen = now, lastSeen = now, damage = dmg, hits = hits,
             abilityDamage = { [last] = dmg * 0.6 }, lastAbility = last,
             whip = whip, whipAt = now, whipsEmpowered = 1, lash = lash, lashAt = now, lashes = 2,
             wings = wings, wingsAt = wings > 0 and now or 0,
-            rocks = 1, fossilize = 0, standard = 0, corrosiveMs = 0, killedMe = false,
+            rocks = 1, fossilize = 0, petrify = 0, standard = 0, corrosiveMs = 0, killedMe = false,
         }
     end
     fake("Scalebreaker Vex", 48210, 31, 3, 2, 2, IDS.MOLTEN_ATTACK)
     fake("Ash-in-the-Wind",  21877, 18, 1, 5, 0, IDS.POWER_LASH)
     fake("Dovah Doe",         6420,  7, 0, 0, 1, IDS.SHATTERING_ROCKS)
-    lastDKName = "Scalebreaker Vex"
+    T.testUntil = now + 15000
+    if Radar() then Radar().MarkDirty() end
+end
+
+--- sample death recap: enemy entry, recap rows
+function T.TestRecap()
+    T.InjectTestData()
+    local e = enemies["Scalebreaker Vex"]
+    return e, {
+        { abilityId = IDS.SHATTERING_ROCKS, hit = 6120,  source = e.name },
+        { abilityId = IDS.POWER_LASH,       hit = 8333,  source = "Ash-in-the-Wind" },
+        { abilityId = IDS.MOLTEN_ATTACK,    hit = 12940, source = e.name, result = ACTION_RESULT_CRITICAL_DAMAGE },
+    }
+end
+
+--- take the sample DKs off the radar
+function T.DropTestData()
+    if T.testUntil == 0 then return end
+    T.testUntil = 0
+    for name, e in pairs(enemies) do
+        if e.test then enemies[name] = nil end
+    end
     if Radar() then Radar().MarkDirty() end
 end

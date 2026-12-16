@@ -29,35 +29,37 @@ GT.HistoryTab = HT
 
 local MAX_ROWS_SHOWN = 2000
 local LIVE_MAX_AGE = 120   -- seconds a category read from LibHistoire is reused before it's read again
-local BAR_HEIGHT = 28
-local CAT_FONT = "$(ANTIQUE_FONT)|15|soft-shadow-thin"
 
 local COLOR_OUT = "|cFFC857"
 local COLOR_IN = "|c5EE6A0"
 local COLOR_BAD = "|cFF6B86"
 local COLOR_SUB = "|cB4B0D8"
 local COLOR_DIM = "|c8A86B0"
-local COLOR_PICK = "|cA08CFF"
 
 -- Categories -------------------------------------------------------------------
 
+-- 2026.12.11.08 (Albert): All first, then A to Z (was the game's order). One Category drop-down.
 local CATS = {
     { id = "all", label = "All",
       tip = "Everything the Toolset watches in one list, newest first: roster, bank items and bank gold (with hired trader bids and heraldry).\nUnlocks, Customization, Alliance War and Trader have their own categories, so LibHistoire only downloads those when you ask for them." },
-    { id = "roster", label = "Roster",
-      tip = "Joins, leaves, kicks, invites, applications, promotions, demotions and the blacklist.\nFrom the Toolset's History log, kept for as many days as you set." },
-    { id = "items", label = "Bank items",
-      tip = "Items deposited in and withdrawn from the guild bank.\nEvery withdrawal is matched with what the same member put back, so you see what was really kept.\nFrom the Toolset's History log." },
-    { id = "gold", label = "Bank gold",
-      tip = "Gold deposited and withdrawn, plus hired trader bids, hires and refunds and heraldry.\nDeposits and withdrawals come from the Toolset's History log; hired trader and heraldry are read from LibHistoire." },
-    { id = "trader", label = "Trader",
-      tip = "Every sale at the guild's trader: seller, buyer, item, price and tax.\nRead from LibHistoire's saved history when you open it. Weekly totals are on the Trader and Member sales tabs." },
-    { id = "milestone", label = "Unlocks",
-      tip = "What the guild has unlocked as it grew (the game's Unlocks list).\nRead from LibHistoire's saved history when you open it." },
-    { id = "activity", label = "Customization",
-      tip = "Changes to the guild itself, like heraldry, ranks and the guild's texts (the game's Customization list).\nRead from LibHistoire's saved history when you open it." },
     { id = "ava", label = "Alliance War",
       tip = "Keeps the guild claimed and released in Cyrodiil (the game's Alliance War list).\nRead from LibHistoire's saved history when you open it." },
+    -- 2026.12.11.05 (Albert): the Auto tab is this category now. Its rows, columns and buttons
+    -- come from Modules/AutoLog.lua; the Type, When, Guild and View buttons don't apply to it.
+    { id = "auto", label = "Auto",
+      tip = "Everything the Toolset did by itself, with the reason: auto-demotes with the withdrawals behind them, whether the demotion mail was sent, and hoppers added to the watchlist.\nNEW = not reviewed yet." },
+    { id = "gold", label = "Bank gold",
+      tip = "Gold deposited and withdrawn, plus hired trader bids, hires and refunds and heraldry.\nDeposits and withdrawals come from the Toolset's History log; hired trader and heraldry are read from LibHistoire." },
+    { id = "items", label = "Bank items",
+      tip = "Items deposited in and withdrawn from the guild bank.\nEvery withdrawal is matched with what the same member put back, so you see what was really kept.\nFrom the Toolset's History log." },
+    { id = "activity", label = "Customization",
+      tip = "Changes to the guild itself, like heraldry, ranks and the guild's texts (the game's Customization list).\nRead from LibHistoire's saved history when you open it." },
+    { id = "roster", label = "Roster",
+      tip = "Joins, leaves, kicks, invites, applications, promotions, demotions and the blacklist.\nFrom the Toolset's History log, kept for as many days as you set." },
+    { id = "trader", label = "Trader",
+      tip = "Every sale at the guild's trader: seller, buyer, item, price and tax.\nRead from LibHistoire's saved history when you open it. Weekly totals are on the Trader tab." },
+    { id = "milestone", label = "Unlocks",
+      tip = "What the guild has unlocked as it grew (the game's Unlocks list).\nRead from LibHistoire's saved history when you open it." },
 }
 local CAT_BY_ID = {}
 for _, cat in ipairs(CATS) do CAT_BY_ID[cat.id] = cat end
@@ -110,6 +112,7 @@ local TYPE_CHOICES = {
     milestone = { { id = "all", label = "Everything" } },
     trader = { { id = "all", label = "All sales" } },
     ava = { { id = "all", label = "Everything" } },
+    auto = { { id = "all", label = "Everything" } },
 }
 
 local WHEN = {
@@ -146,6 +149,16 @@ local VIEWS_FOR = {
 }
 
 local DEFAULT_SORT = { events = "date", taken = "kept", members = "stacks", days = "day", sellers = "gold" }
+
+-- 2026.12.11.08 (Albert: All first, then A to Z): the first choice (All, Everything or
+-- Events) stays on top; the rest of each Type and View list goes A to Z. When keeps its order.
+local function SortTail(list)
+    local first = table.remove(list, 1)
+    table.sort(list, function(a, b) return zo_strlower(a.label) < zo_strlower(b.label) end)
+    table.insert(list, 1, first)
+end
+for _, list in pairs(TYPE_CHOICES) do SortTail(list) end
+SortTail(VIEWS)
 
 local function FindChoice(list, id)
     for _, choice in ipairs(list) do
@@ -208,31 +221,92 @@ function HT:Register(log)
     self.live = {}
     self:MigrateFilter()
     self.filter = self.sv.filter
+    -- 2026.12.15 (ESOUI checker): the tab's longer handlers are named local functions, not
+    -- multi-line table fields (the checker reads `UpperCaseName = function(` lines as globals).
+    local function TabOffText()
+        if self:IsAuto() then return nil end
+        return GT:FeatureOffText(self.sv.enabled, "The history log")
+    end
+    local function TabSummary()
+        if self:IsAuto() then return GT.AutoLog:TabSummary() end
+        local hint, summary = self:NewHint(), self:Summary()
+        if hint == "" then return summary end
+        return summary ~= "" and (hint .. "\n" .. summary) or hint
+    end
+    -- 2026.12.13.26 (Albert, C1): a click on the top line, while it names new automatic
+    -- actions, shows them.
+    local function TabSummaryClicked()
+        if not self:IsAuto() and GT.AutoLog:CountNew() > 0 then GT.AutoLog:ShowNew() end
+    end
     GT.Report:RegisterTab({
         id = "log",
-        GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "The history log") end,
+        GetOffText = TabOffText,
         tip = "The guild history of your ticked guilds in one place: roster, activity, milestones, bank items, bank gold, trader sales and Alliance War, like the game's guild history, with search, dates and the put back matching.",
-        title = "History",
+        title = function()
+            local n = GT.AutoLog:CountNew()
+            return n > 0 and string.format("History (%d new)", n) or "History"
+        end,
         about = {
-            "The guild history of the guilds you ticked under Guilds to get alerts from, laid out like the game's: pick a category in the row at the bottom.",
-            "The buttons below it pick the type of event, when, which guild, and how to show it. Quick views has ready-made setups.",
+            "The guild history of the guilds you ticked under Guilds to get alerts from, like the game's: pick a category with the Category drop-down at the bottom.",
+            "The drop-downs next to it pick the type of event, when, which guild, and how to show it. Quick views has ready-made setups.",
             "Bank items match every withdrawal with what the same member put back. View: Taken / put back sums it up per member and item.",
             "Export / copy gives you the same rows as text for Excel, Google Sheets or Discord.",
         },
-        emptyText = function() return self:EmptyText() end,
+        emptyText = function()
+            if self:IsAuto() and #GT.AutoLog.sv.entries > 0 then return "Nothing here matches Show, Guild and the search box." end
+            if self:IsAuto() then return "Nothing has been done automatically. Auto-demote and the automatic watchlist are turned on for each guild on the Guild rules settings page." end
+            return self:EmptyText()
+        end,
         searchable = true,
         searchText = self.filter.search or "",
         OnSearchChanged = function(text) self.filter.search = text end,
-        GetSummary = function() return self:Summary() end,
-        GetRows = function() return self:Rows() end,
-        columns = function() return self:Columns() end,
-        sortKey = function() return self.filter.sortKey or DEFAULT_SORT[self:View()], self.filter.sortDesc ~= false end,
-        OnSort = function(key) self:SortBy(key) end,
-        subBar = function() return self:SubBar() end,
-        UpdateSubBar = function() self:UpdateSubBar() end,
-        footer = function() return self:Footer() end,
-        GetExportLines = function() return self:ExportLines() end,
+        GetSummary = TabSummary,
+        GetExportSummary = function() return self:IsAuto() and GT.AutoLog:TabSummary() or self:Summary() end,
+        OnSummaryClicked = TabSummaryClicked,
+        summaryClickTip = function()
+            if self:IsAuto() or GT.AutoLog:CountNew() == 0 then return nil end
+            return "Click to show the automatic actions you haven't reviewed yet (Category: Auto, Show: New)."
+        end,
+        GetRows = function() return self:IsAuto() and GT.AutoLog:TabRows() or self:Rows() end,
+        columns = function() return self:IsAuto() and GT.AutoLog:TabColumns() or self:Columns() end,
+        sortKey = function()
+            if self:IsAuto() then return nil, false end
+            return self.filter.sortKey or DEFAULT_SORT[self:View()], self.filter.sortDesc ~= false
+        end,
+        OnSort = function(key) if not self:IsAuto() then self:SortBy(key) end end,
+        footer = function()
+            local list = self:IsAuto() and GT.AutoLog:Footer() or self:Footer()
+            table.insert(list, 1, self:CategoryButton())
+            return list
+        end,
+        GetExportLines = function() return self:IsAuto() and GT.AutoLog:TabExportLines() or self:ExportLines() end,
     })
+end
+
+-- 2026.12.13.26 (Albert, C1): the History tab's "(N new)" counts Auto entries not reviewed yet.
+-- On every other category the top line says so first, and a click on it shows them.
+function HT:NewHint()
+    local n = GT.AutoLog:CountNew()
+    if n == 0 then return "" end
+    local newest = GT.AutoLog:NewestNewText() or ""
+    local text
+    if n == 1 then
+        text = string.format("1 automatic action to review: %s.", newest)
+    else
+        text = string.format("%d automatic actions to review, newest: %s.", n, newest)
+    end
+    return "|c5CC2FFNEW|r  " .. text .. "  |c9FDCFFClick here to show it.|r"
+end
+
+function HT:IsAuto()
+    return self.filter.cat == "auto"
+end
+
+-- /gt auto and the automatic action alerts open the Auto category.
+function HT:ShowAuto()
+    local f = self.filter
+    f.cat, f.type = "auto", "all"
+    f.sortKey, f.sortDesc = nil, nil
 end
 
 -- Filters saved before 1.34.21 had group (all/items/gold/roster) and rangeIndex (1/7/30/90 days).
@@ -502,7 +576,7 @@ function HT:LoadLive(guildId, category, since, old)
         rec.list, rec.loading, rec.loadedAt = found, false, GetTimeStamp()
         -- Reaching the newest saved event is the normal end of the range (it ends at "now").
         rec.complete = (reason == LibHistoire.StopReason.ITERATION_COMPLETED or reason == LibHistoire.StopReason.LAST_CACHED_EVENT_REACHED)
-        if not rec.complete then rec.note = "LibHistoire lost its saved range; More > Reload" end
+        if not rec.complete then rec.note = "LibHistoire lost its saved range; Quick views > Reload" end
         self:Changed()
     end)
     if not started then
@@ -541,12 +615,14 @@ end
 
 -- Filtering ------------------------------------------------------------------------
 
+-- 2026.12.11.09: the Guild drop-down takes several ticks. This is the one guild picked, or nil
+-- for All guilds and for several; GuildIds lists the guilds shown.
 function HT:GuildFilter()
-    local wanted = self.filter.guildId
-    for _, guildId in ipairs(U.GetGuildIds()) do
-        if guildId == wanted then return guildId end
-    end
-    return nil
+    return GT.Report.OneGuild(self.filter.guildId)
+end
+
+function HT:GuildIds()
+    return GT.Report.GuildsShown(self.filter.guildId)
 end
 
 local function InCategory(cat, e)
@@ -562,8 +638,9 @@ end
 
 function HT:BuildFiltered()
     local f = self.filter
-    local guildId = self:GuildFilter()
-    local guildIds = guildId and { guildId } or U.GetGuildIds()
+    local guildIds = self:GuildIds()
+    local shown = {}
+    for _, id in ipairs(guildIds) do shown[id] = true end
     local since, before = self:TimeRange()
     local choice = FindChoice(TYPE_CHOICES[f.cat], f.type)
     local tab = GT.Report:GetTab("log")
@@ -573,7 +650,7 @@ function HT:BuildFiltered()
 
     local function Consider(e)
         if e.ts < since or e.ts >= before then return end
-        if guildId and e.g ~= guildId then return end
+        if not shown[e.g] then return end
         if not InCategory(f.cat, e) then return end
         if choice.types and not choice.types[e.t] then return end
         if choice.test and not choice.test(e, returns) then return end
@@ -710,7 +787,7 @@ function HT:MenuItems(e)
         local hoppers = GT:GetModule("hoppers")
         if not hoppers:GetWatch(name) then
             items[#items + 1] = { label = "Add " .. name .. " to the watchlist",
-                tip = "Puts them on your watchlist (shown on the Blacklist tab), with this event as the note.",
+                tip = "Puts them on your watchlist (shown on the Bad Guys tab), with this event as the note.",
                 fn = function()
                     hoppers:AddWatch(name, Plain(Sentence(e)) .. " (" .. U.FormatDate(e.ts) .. ")")
                     U.Print("%s is on the watchlist now.", name)
@@ -718,7 +795,7 @@ function HT:MenuItems(e)
         end
     end
     if e.t == "item_out" or e.t == "item_in" or e.t == "gold_out" or e.t == "gold_in" then
-        items[#items + 1] = { label = "Open Bank alerts", tip = "Switches to the Bank alerts tab.",
+        items[#items + 1] = { label = "Open Bank tab", tip = "Switches to the Bank tab.",
             fn = function() GT.Report:SelectTab("bank") end }
     end
     return items
@@ -1085,20 +1162,18 @@ function HT:FilterWords()
     local f = self.filter
     local cat = CAT_BY_ID[f.cat]
     local choice = FindChoice(TYPE_CHOICES[f.cat], f.type)
-    local guildId = self:GuildFilter()
     local _, _, when = self:TimeRange()
     local what = cat.label
     if choice.id ~= "all" then what = what .. ": " .. choice.label end
-    return string.format("%s, %s, %s", what, when, guildId and U.GuildName(guildId) or "all guilds")
+    return string.format("%s, %s, %s", what, when, GT.Report.GuildsText(self.filter.guildId, "all guilds"))
 end
 
 -- The oldest event in the History log, for "Log goes back to".
 function HT:OldestLogged()
     return GT.Report:Cached("log:oldest", function()
-        local guildId = self:GuildFilter()
         local oldest
         for _, e in ipairs(self.log.entries) do
-            if (not guildId or e.g == guildId) and (not oldest or e.ts < oldest) then oldest = e.ts end
+            if GT.Report.GuildShown(self.filter.guildId, e.g) and (not oldest or e.ts < oldest) then oldest = e.ts end
         end
         return oldest
     end)
@@ -1149,8 +1224,7 @@ function HT:Summary()
     end
     local categories = self:LiveCategories()
     if #categories > 0 then
-        local guildId = self:GuildFilter()
-        local note = self:LiveNote(guildId and { guildId } or U.GetGuildIds(), categories)
+        local note = self:LiveNote(self:GuildIds(), categories)
         if note ~= "" then text = text .. "  " .. note end
     end
     if f.cat == "all" or f.cat == "roster" or f.cat == "items" or f.cat == "gold" then
@@ -1176,51 +1250,28 @@ end
 local function Menu(button, entries, current, onPick)
     ClearMenu()
     for _, entry in ipairs(entries) do
-        AddCustomMenuItem((entry.id == current) and (COLOR_PICK .. entry.label .. "|r") or entry.label, function() onPick(entry) end)
+        AddCustomMenuItem(GT.Report.Pick(entry.label, entry.id == current), function() onPick(entry) end)
     end
     ShowMenu(button)
 end
 
--- 1.34.22 (Albert: every other tab has its menus at the bottom): the category row sits just
--- above the footer, and the drop-downs are footer buttons.
-function HT:SubBar()
-    if self.bar then return self.bar end
-    local bar = WINDOW_MANAGER:CreateControl("FurysGuildToolset_HistoryBar", FurysGuildToolset_Report, CT_CONTROL)
-    bar:SetDimensions(1160, BAR_HEIGHT)
-    bar:SetHidden(true)
-    self.catButtons = {}
-    local width = math.floor((1160 - 4 * (#CATS - 1)) / #CATS)
-    local previous
-    for i, cat in ipairs(CATS) do
-        local button = GT.Theme.Tab("FurysGuildToolset_HistoryCat" .. i, bar)
-        button:SetFont(CAT_FONT)
-        button:SetDimensions(width, BAR_HEIGHT)
-        if previous then
-            button:SetAnchor(LEFT, previous, RIGHT, 4, 0)
-        else
-            button:SetAnchor(LEFT, bar, LEFT, 0, 0)
-        end
-        button:SetText(cat.label)
-        button:SetHandler("OnClicked", function() self:SetCategory(cat.id) end)
-        GT.Report.SetTip(button, cat.tip)
-        self.catButtons[cat.id] = button
-        previous = button
+-- 2026.12.11.08 (Albert: "the mini tabs just clutter up the place"): the category row is one
+-- drop-down now, first in the footer. Auto shows its count of new entries.
+function HT:CategoryButton()
+    local n = GT.AutoLog:CountNew()
+    local choices = {}
+    for _, cat in ipairs(CATS) do
+        local c = { id = cat.id, label = cat.label }
+        if cat.id == "auto" and n > 0 then c.label = string.format("Auto (%d new)", n) end
+        choices[#choices + 1] = c
     end
-    -- A thin line over the categories, like the one under the tabs.
-    local line = GT.Theme.Rect("FurysGuildToolset_HistoryBarLine", bar, GT.Theme.EDGE, DL_BACKGROUND, 2)
-    line:SetAnchor(BOTTOMLEFT, bar, TOPLEFT, 0, -1)
-    line:SetAnchor(BOTTOMRIGHT, bar, TOPRIGHT, 0, -1)
-    line:SetHeight(1)
-    self.bar = bar
-    return bar
-end
-
-function HT:UpdateSubBar()
-    if not self.bar then return end
-    -- 1.34.58: the category buttons share the bar's width (the window can be resized).
-    local width = math.floor((self.bar:GetWidth() - 4 * (#CATS - 1)) / #CATS)
-    for _, button in pairs(self.catButtons) do button:SetWidth(width) end
-    for id, button in pairs(self.catButtons) do GT.Theme.TabActive(button, id == self.filter.cat) end
+    return GT.Report.ChoiceButton("Category: ", choices, self.filter.cat,
+        function()
+            local lines = { "Which part of the guild history to show. Click to pick:" }
+            for _, cat in ipairs(CATS) do lines[#lines + 1] = cat.label .. ": " .. cat.tip end
+            return table.concat(lines, "\n\n")
+        end,
+        function(id) self:SetCategory(id) end)
 end
 
 -- Quick views: one click sets every filter for a common question.
@@ -1254,7 +1305,7 @@ local QUICK = {
 function HT:QuickTip()
     local lines = { "Ready-made setups for common questions. Click to pick one:" }
     for i, q in ipairs(QUICK) do lines[#lines + 1] = string.format("%d. %s", i, q.label) end
-    lines[#lines + 1] = "More > Clear filters goes back to All, last 7 days."
+    lines[#lines + 1] = "At the bottom: Clear filters (back to All, last 7 days) and Reload from LibHistoire."
     return table.concat(lines, "\n")
 end
 
@@ -1262,6 +1313,15 @@ function HT:ShowQuickViews(button)
     ClearMenu()
     for _, q in ipairs(QUICK) do
         AddCustomMenuItem(q.label, function() self:ApplyQuick(q) end)
+    end
+    -- 2026.12.11.08: what the More button had, so the footer keeps room for the drop-downs.
+    AddCustomMenuItem("-", function() end)
+    AddCustomMenuItem("Clear filters", function()
+        self:ResetFilters()
+        self:Redraw()
+    end)
+    if #self:LiveCategories() > 0 then
+        AddCustomMenuItem("Reload from LibHistoire", function() self:ReloadLive() end)
     end
     ShowMenu(button)
 end
@@ -1284,24 +1344,11 @@ function HT:WhenLabel()
     return FindChoice(WHEN, f.when).label
 end
 
--- Reload and Clear filters, in one menu so the footer keeps room for the drop-downs.
-function HT:MoreMenu(button)
-    ClearMenu()
-    if #self:LiveCategories() > 0 then
-        AddCustomMenuItem("Reload from LibHistoire", function() self:ReloadLive() end)
-    end
-    AddCustomMenuItem("Clear filters", function()
-        self:ResetFilters()
-        self:Redraw()
-    end)
-    ShowMenu(button)
-end
-
 function HT:Footer()
     local f = self.filter
-    local guildId = self:GuildFilter()
     return {
         { label = "Type: " .. FindChoice(TYPE_CHOICES[f.cat], f.type).label, width = 250,
+          filter = true,
           tip = "Which events of " .. CAT_BY_ID[f.cat].label .. " to show. Click to pick.\nThese are the game's own subcategories, plus finer ones (like Withdrawals not put back).",
           fn = function(button)
               Menu(button, TYPE_CHOICES[f.cat], f.type, function(choice)
@@ -1309,7 +1356,7 @@ function HT:Footer()
                   self:Redraw()
               end)
           end },
-        { label = "When: " .. self:WhenLabel(), width = 180,
+        { label = "When: " .. self:WhenLabel(), width = 180, filter = true,
           tip = "How far back to look. Click to pick, or Pick dates... for exact dates on a calendar.\nEverything kept = as many days as the History log keeps (settings).",
           fn = function(button)
               Menu(button, WHEN, f.when, function(choice)
@@ -1321,28 +1368,16 @@ function HT:Footer()
                   end
               end)
           end },
-        { label = "Guild: " .. (guildId and U.GuildName(guildId) or "All guilds"), width = 180,
-          tip = "Which guild to show. Click to pick one, or all of them at once.",
-          fn = function(button)
-              local entries = { { id = 0, label = "All guilds" } }
-              for _, id in ipairs(U.GetGuildIds()) do entries[#entries + 1] = { id = id, label = U.GuildName(id) } end
-              Menu(button, entries, self:GuildFilter() or 0, function(entry)
-                  f.guildId = entry.id
-                  self:Redraw()
-              end)
-          end },
-        { label = "View: " .. FindChoice(VIEWS, self:View()).label, width = 180,
+        GT.Report.GuildChoiceButton(f.guildId, "Which guilds to show.", function(value) f.guildId = value end, true),
+        { label = "View: " .. FindChoice(VIEWS, self:View()).label, width = 180, filter = true,
           tip = function()
               local lines = { "How to show " .. CAT_BY_ID[f.cat].label .. ". Click to pick:" }
               for _, v in ipairs(self:ViewChoices()) do lines[#lines + 1] = v.label .. ": " .. v.tip end
               return table.concat(lines, "\n")
           end,
           fn = function(button) Menu(button, self:ViewChoices(), self:View(), function(v) self:SetView(v.id) end) end },
-        { label = "Quick views", width = 130, tip = function() return self:QuickTip() end,
+        { label = "Quick views", width = 130, menu = true, tip = function() return self:QuickTip() end,
           fn = function(button) self:ShowQuickViews(button) end },
-        { label = "More", width = 90,
-          tip = "Reload from LibHistoire (reads Trader, Unlocks, Customization, Alliance War and hired trader again), and Clear filters (back to All, last 7 days).",
-          fn = function(button) self:MoreMenu(button) end },
     }
 end
 

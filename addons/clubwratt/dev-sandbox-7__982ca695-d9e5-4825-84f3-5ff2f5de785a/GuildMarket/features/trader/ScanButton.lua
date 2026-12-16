@@ -1,34 +1,32 @@
--- TraderScan: the scan's button on the trader's own results, its words while a scan runs, and the few alerts
--- that answer a press.
+-- TraderScan: the scan's button on the trader's own results, its words while a scan runs, and the few messages
+-- that answer a press that did not begin a scan.
 --
 -- The button (tertiary, on the results; TraderStock) names what a press does now:
 --   "Stop Scan"               a scan runs: it stops where it stands, and what it read is kept
---   "Stop Reading"            the reading of a filtered search runs (FindDeals' flow "readSearch"): it stops
---   "Read Search"             the search in hand has filters set: its pages are read to the last (each page adds
---                             what it shows; no scan is made of a part of the store)
---   "Resume Scan (page N)"    a scan of this trader stopped short can be taken up (Scan.TakeUp): it goes on
+--   "Resume Scan (page N)"    a scan of this trader stopped short can be taken up (TakeUp.Page): it goes on
 --   "Scan Trader"             a scan of the whole store begins (the Browse tab's filters are cleared by the tab's
 --                             own Reset Search)
 -- Scan Trader and Resume Scan begin the scan the one way a scan begins at a trader, the flow TraderScan.FLOW of
 -- the arrival's two steps (Arrival.UP, Arrival.SCAN) with context.asked: the Market goes up over the trader, then
 -- the scan, so it is watched from the Market and Back there stops it (TraderHost); only who asked differs from the
 -- arrival's.
--- It is in sight on the results but while Find Deals turns pages or a hand-off shows its find.
+-- It is in sight on the results but while Find Deals turns pages, and not at all on a search of his with filters
+-- set (a part of the store: its pages are taken in as they come, capture/Search, with no button; James, 2026-12-12:
+-- "we should pretty much just have the triangle for "Scan Trader" if it was an empty search").
 --
--- Alerts, each "Guild Market: " and then:
---   "scan stopped at page N: Resume Scan takes it up."      a scan ended as "stopped" (this button, or Back on the
---                                                           Market over the trader) and can be taken up
---   "add-on memory is at N MB. Close the game and start it again before a scan: a UI reload leaves the memory
---    standing."                                             Scan Trader refused for want of room
---   "the game does not name this trader's guild: no scan."  Scan Trader with no store the game names
---   "this search has filters set, so it is not the whole store. Clear them and search again to scan."
---                                                           Scan Trader where the filters could not be cleared
--- A scan's start and its end are in the log and on the screen, not in an alert. A press that begins one writes one
+-- Messages, only where his press did not begin a scan (a scan's start, stop and take-up the bar and this button
+-- say; build 0.1.94 told four of those too, James 2026-12-12: "remove those alerts"):
+--   "Add-on memory is nearly full. Reload the UI, then scan."            Scan Trader refused for want of room
+--   "Could not scan: the game does not name this trader's guild."       Scan Trader with no store the game names
+--   "Could not scan: this search has filters set. Clear them and search again."
+--                                                                        the filters could not be cleared
+--   "Trader scans are being forgotten. Scan once that is done."          Scan Trader while Forget trader scans runs
+-- A scan's start and its end are in the log and on the screen, not in a message. A press that begins one writes one
 -- line as the scan begins: the button's words, the page and the search it was pressed on, and where the store was
 -- opened:
 --   "trader: Scan Trader pressed (triangle) on page 1 of an empty search at a guild store opened from the banker:
 --    the Market up, the scan began" ("the scan began" alone where the Market could not go up). A press that begins
---    none: Flow's own "flow:" line, and an alert where one is named above.
+--    none: Flow's own "flow:" line, and a message where one is named above.
 -- Every scan begun by hand begins here, wherever the store was opened; only what begins by itself differs by place
 -- (Scan's rule as each trader opens, Arrival).
 --
@@ -46,24 +44,19 @@ local Log = GM.Log
 local Text = GM.Text
 local Signal = GM.Signal
 local Flow = GM.Flow
-local Room = GM.Room
 local TradingHouse = GM.TradingHouse
 local Scan = GM.Scan
+local TakeUp = GM.TakeUp
 local Stock = GM.TraderStock
 local FindDeals = GM.FindDeals
 local Arrival = GM.Arrival
+local Alert = GM.Alert
 
 local TraderScan = {}
 
 TraderScan.FLOW = "scan trader"
 Flow.Define(TraderScan.FLOW, { Arrival.UP, Arrival.SCAN })
 
-local PREFIX = "Guild Market: "
-
-local function Tell(text)
-  Log.Add("trader", "told: %s", text)
-  ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, PREFIX .. text)
-end
 
 -- Whether the page on show is of a search with filters set: a part of the store.
 local function Filtered()
@@ -74,21 +67,18 @@ end
 local function Name()
   if Scan.Running() then
     return "Stop Scan"
-  elseif Flow.Running(FindDeals.READ) then
-    return "Stop Reading"
-  elseif Filtered() then
-    return "Read Search"
   end
-  local page = Scan.TakeUp()
+  local page = TakeUp.Page((TradingHouse.Open()))
   if page then
-    return "Resume Scan (page " .. Text.Whole(page + 1) .. ")"
+    return "Resume Scan (page " .. Text.Whole(page) .. ")"
   end
   return "Scan Trader"
 end
 
 local REFUSED = {
-  ["no trader"] = "the game does not name this trader's guild: no scan.",
-  filters = "this search has filters set, so it is not the whole store. Clear them and search again to scan.",
+  ["no trader"] = "Could not scan: the game does not name this trader's guild.",
+  filters = "Could not scan: this search has filters set. Clear them and search again.",
+  forgetting = "Trader scans are being forgotten. Scan once that is done.",
 }
 
 -- The search a page of results is of, in words.
@@ -105,12 +95,6 @@ local function Press()
   if Scan.Running() then
     return Scan.Stop("stopped")
   end
-  local reading = Flow.Running(FindDeals.READ)
-  if reading then
-    return Flow.Cancel(reading, "stopped")
-  elseif Filtered() then
-    return FindDeals.Read()
-  end
   local _, kind, plain, page = TradingHouse.Search()
   Flow.Start(TraderScan.FLOW, { guildId = (TradingHouse.Open()), asked = true, pressed = Name(),
     page = Text.Whole(page + 1), search = SearchWords(kind, plain),
@@ -120,18 +104,18 @@ end
 -- How a press's scan began, or why it did not.
 local function Ended(why, context)
   if why == "done" then
-    Log.Add("trader", "%s pressed (triangle) on page %s of %s at %s: %s", context.pressed, context.page, context.search,
+    Log.Add("trader T06", "%s pressed (triangle) on page %s of %s at %s: %s", context.pressed, context.page, context.search,
       context.place, context.up and "the Market up, the scan began" or "the scan began")
   elseif why == "no room" then
-    Tell("add-on memory is at " .. Text.Whole(Text.Round(Room.Pool() or 0)) .. " MB. Close the game and start it again before a scan: a UI reload leaves the memory standing.")
+    Alert.Tell("trader T06", "Add-on memory is nearly full. Reload the UI, then scan.")
   elseif REFUSED[why] then
-    Tell(REFUSED[why])
+    Alert.Tell("trader T06", REFUSED[why])
   end
 end
 
 Stock.Buttons("results", { { button = "tertiary", name = Name, run = Press,
   shown = function()
-    return (Scan.Running() ~= nil or Flow.Running(FindDeals.FLOW) == nil) and Flow.Running("handoff") == nil
+    return Scan.Running() ~= nil or (Flow.Running(FindDeals.FLOW) == nil and not Filtered())
   end } })
 
 Stock.Words(function()
@@ -145,9 +129,10 @@ Stock.Words(function()
 end)
 
 Stock.KeepOpen(function()
-  return Scan.Running() ~= nil or Flow.Running(FindDeals.FLOW) ~= nil or Flow.Running(FindDeals.READ) ~= nil
+  return Scan.Running() ~= nil or Flow.Running(FindDeals.FLOW) ~= nil
 end)
 
+-- (Where a scan begins, stops or is taken up the bar and this button say so: no message.)
 Signal.On("scan began", function()
   Stock.Words()
   Stock.Refresh()
@@ -156,18 +141,12 @@ Signal.On("scan page", function()
   Stock.Words()
 end)
 
-Signal.On("scan ended", function(guildId, whole, why)
-  local page = Scan.TakeUp()
-  if not whole and why == "stopped" and page and TradingHouse.Open() == guildId then
-    Tell("scan stopped at page " .. Text.Whole(page + 1) .. ": Resume Scan takes it up.")
-  end
+Signal.On("scan ended", function()
   Stock.Refresh()
 end)
 
 Signal.On("flow ended", function(name, why, context)
-  if name == "handoff" then
-    Stock.Refresh()
-  elseif name == TraderScan.FLOW then
+  if name == TraderScan.FLOW then
     Ended(why, context)
   end
 end)

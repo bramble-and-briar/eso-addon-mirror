@@ -11,7 +11,7 @@
 -- Wire formats (430 damage, 431 healing) are sent and received natively typed.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

@@ -7,7 +7,7 @@
 -- with dynamic column creation from the PivotResult columns.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

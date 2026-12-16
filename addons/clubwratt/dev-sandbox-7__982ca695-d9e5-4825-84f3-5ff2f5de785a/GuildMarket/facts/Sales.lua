@@ -1,5 +1,5 @@
--- Sales: the sales of the player's guilds, by item: the single sales, the sums of older ones by day, and each
--- guild's coverage of the game's event ids.
+-- Sales: the sales of the player's guilds, by item: every sale single, its time to the minute, for the 28 days
+-- kept; the day sums an earlier build left; and each guild's coverage of the game's event ids.
 --
 --   Sales.Add(item, kind, guildId, quantity, price, time, own) -> true or false
 --                                   adds one sale: the item's kind sold, the guild, the quantity, the price of
@@ -10,14 +10,10 @@
 --                                   with its value. A purchase by the player is no sale: it is not handed in
 --   Sales.Open(item) -> n           how many single sales; the cursor is the module's, good for this step
 --   Sales.Read(i) -> kind, guildId, quantity, price, time, own
---   Sales.OpenSums(item) -> n       how many sums (a second cursor)
+--   Sales.OpenSums(item) -> n       how many day sums (a second cursor)
 --   Sales.ReadSum(i) -> kind, guildId, sales, units, gold, day
 --                                   the sales of one kind in one guild on one day: how many, their units, their
 --                                   gold, and the day (its first second)
---   Sales.FoldOld(item, before) -> n
---                                   sums the item's single sales older than `before` by kind, guild and day,
---                                   joins a sum already kept for the same three, and takes the singles out, in
---                                   this one step; returns how many singles went
 --   Sales.Cover(guildId, lowId, highId)   notes that the guild's events of those ids were read (ids from 0 to 2^53)
 --   Sales.Covered(guildId, eventId)       whether an event id lies in what was read
 --   Sales.Ranges(guildId, out) -> n       the ranges read, as low and high ids in `out`, lowest first
@@ -27,19 +23,24 @@
 --                                         when 44 guilds are held)
 --   Sales.Move(from, into, raise, most) -> moved, left
 --   Sales.MoveSums(from, into, raise, most) -> moved, left
---                                   a fold's parts: move up to `most` records of one item to another, kinds
---                                   raised by `raise`, adding before removing, in this one step
+--                                   an item fold's parts: move up to `most` records of one item to another,
+--                                   kinds raised by `raise`, adding before removing, in this one step
 --   Sales.Retain(now)               sets what merges shed: a sale or a sum over 28 days old at `now` (the rule
---                                   reads sales back 28 days); nil: nothing
+--                                   reads sales back 28 days, the history reader asks the game for 28 days);
+--                                   nil: nothing
 --   Sales.Store(), Sales.SumStore() the two Runs stores, for upkeep's merges
 --
--- Add, FoldOld and the moves note the item for "item touched"; the caller ends its step with Saved.Flush.
+-- Add and the moves note the item for "item touched"; the caller ends its step with Saved.Flush.
 --
--- Signals, so that sums kept over every item's sales (engine/GuildSales) change by what changed and nothing more:
---   Sales.ADDED   "sale added" (item, guildId, price, time): a single sale kept by Add, its time as kept (to the
---                 minute)
---   Sales.SUMMED  "sale summed" (item, guildId, price, time, day): a single sale FoldOld took into the day's sum
---                 of its kind and guild, `day` the first second of that day
+-- A sale stays single, its time to the minute, until it is shed at 28 days. The day sums are what builds up to
+-- 0.1.79 made of an item's sales past 7 days; nothing makes one now. They are read, moved by an item fold and shed
+-- at 28 days as before, so his saved data holds none once its newest is 28 days old. What is here only for them,
+-- to go once none is left: the store `sums` (its Saved.Part, Store and Flush), OpenSums, ReadSum, MoveSums,
+-- SumStore, WriteSum, KeepSum and the sums' half of Held and Texts.
+--
+-- A signal, so that sums kept over every item's sales (engine/GuildSales) change by what changed and nothing more:
+--   Sales.ADDED   "sale added" (item, guildId, price, time, own, kind, quantity): a single sale kept by Add, its time
+--                 as kept (to the minute), whether the player was its seller, its kind and units
 -- The moves of a fold change no guild's sales and say nothing. What the merges shed is told by Sales.Shed:
 --   Sales.Shed() -> count, merging  how many records the merges of the two stores have left out so far (retention,
 --                                   a forget), counted as a merge refuses them, and whether a merge of either is
@@ -50,7 +51,7 @@
 --   sales   a `Runs` store by item of 14-byte records: kind 2 digits, guild slot plus 45 for an own sale 1,
 --           quantity 2, price 5, time 4 (minutes since 2026)
 --   sums    a `Runs` store by item of 16-byte records: kind 2, guild slot 1, day 2 (days since 2026), sales 2,
---           units 3, gold 6
+--           units 3, gold 6 (an earlier build's; nothing is added but by MoveSums)
 --   guilds  a list by slot of { id, cov }: the guild's id, and its coverage, a list of texts of at most 99 ranges
 --           each, lowest ids first, a range 18 bytes: its low id and its high id in 9 digits each. At most 400
 --           ranges (a console showed one guild's history held in 172), the lowest ids dropped first
@@ -63,9 +64,8 @@ local Saved = GM.Saved
 
 local Sales = {}
 
-Sales.ADDED, Sales.SUMMED = "sale added", "sale summed"
+Sales.ADDED = "sale added"
 Signal.Declare(Sales.ADDED)
-Signal.Declare(Sales.SUMMED)
 
 local Get1, Get2, Get3, Get4, Get5, Put = Digits.Get1, Digits.Get2, Digits.Get3, Digits.Get4, Digits.Get5, Digits.Put
 local floor = math.floor
@@ -86,9 +86,6 @@ local slotOf = {}             -- guild id -> slot
 local ranges = {}             -- slot -> the coverage as numbers: low, high, low, high ...; its `n` is how many numbers
 local saleCut, dayCut = 0, 0  -- what the merges shed under
 local shed = 0                -- records the merges' keep refused
-
--- A day's sums gathered by FoldOld: kind, slot, day, and the three totals, `groups` of them.
-local gKind, gSlot, gDay, gSales, gUnits, gGold, groups = {}, {}, {}, {}, {}, {}, 0
 
 local function KeepSale(text, at)
   if Get4(text, at + 10) >= saleCut then
@@ -205,7 +202,7 @@ end
 
 -- Refuses a sale: false, and the log told once for each field.
 local function Refuse(field, value)
-  Log.Once("sale " .. field, "facts", "a sale was refused: its %s %s has no place in the record", field, tostring(value))
+  Log.Once("sale " .. field, "facts A01", "a sale was refused: its %s %s has no place in the record", field, tostring(value))
   return false
 end
 
@@ -227,7 +224,7 @@ function Sales.Add(item, kind, guildId, quantity, price, time, own)
   end
   WriteSale(item, kind, slot + (own and OWN or 0), quantity, price, minutes)
   Saved.Touch(item)
-  Signal.Emit(Sales.ADDED, item, guildId, price, EPOCH + minutes * 60)
+  Signal.Emit(Sales.ADDED, item, guildId, price, EPOCH + minutes * 60, own and true or false, kind, quantity)
   return true
 end
 
@@ -253,60 +250,6 @@ function Sales.ReadSum(i)
   local text, at = Runs.At(U, i)
   return Get2(text, at), guilds[Get1(text, at + 2)].id, Get2(text, at + 5), Get3(text, at + 7),
     Digits.Get(text, at + 10, 6), EPOCH + Get2(text, at + 3) * 86400
-end
-
--- The gathered sum of that kind, guild and day that can still take the totals; a new one where there is none.
-local function Group(kind, slot, day, sales, units, gold)
-  for g = 1, groups do
-    if gKind[g] == kind and gSlot[g] == slot and gDay[g] == day and gSales[g] + sales <= Digits.Most(2)
-        and gUnits[g] + units <= Digits.Most(3) and gGold[g] + gold <= Digits.Most(6) then
-      return g
-    end
-  end
-  groups = groups + 1
-  gKind[groups], gSlot[groups], gDay[groups] = kind, slot, day
-  gSales[groups], gUnits[groups], gGold[groups] = 0, 0, 0
-  return groups
-end
-
-function Sales.FoldOld(item, before)
-  local cut = Saved.Minutes(before)
-  local folded = 0
-  groups = 0
-  for i = 1, Runs.Open(S, item) do
-    local text, at = Runs.At(S, i)
-    local minutes = Get4(text, at + 10)
-    if minutes < cut then
-      local quantity, price, slot = Get2(text, at + 3), Get5(text, at + 5), Get1(text, at + 2) % OWN
-      local g = Group(Get2(text, at), slot, floor(minutes / 1440), 1, quantity, price)
-      gSales[g], gUnits[g], gGold[g] = gSales[g] + 1, gUnits[g] + quantity, gGold[g] + price
-      Runs.Remove(S, i)
-      folded = folded + 1
-      Signal.Emit(Sales.SUMMED, item, guilds[slot].id, price, EPOCH + minutes * 60, EPOCH + gDay[g] * 86400)
-    end
-  end
-  if folded == 0 then
-    return 0
-  end
-  local fresh = groups      -- sums already kept join a group gathered above, never one another
-  for i = 1, Runs.Open(U, item) do
-    local text, at = Runs.At(U, i)
-    local kind, slot, day = Get2(text, at), Get1(text, at + 2), Get2(text, at + 3)
-    local sales, units, gold = Get2(text, at + 5), Get3(text, at + 7), Digits.Get(text, at + 10, 6)
-    for g = 1, fresh do
-      if gKind[g] == kind and gSlot[g] == slot and gDay[g] == day and gSales[g] + sales <= Digits.Most(2)
-          and gUnits[g] + units <= Digits.Most(3) and gGold[g] + gold <= Digits.Most(6) then
-        gSales[g], gUnits[g], gGold[g] = gSales[g] + sales, gUnits[g] + units, gGold[g] + gold
-        Runs.Remove(U, i)
-        break
-      end
-    end
-  end
-  for g = 1, groups do
-    WriteSum(item, gKind[g], gSlot[g], gDay[g], gSales[g], gUnits[g], gGold[g])
-  end
-  Saved.Touch(item)
-  return folded
 end
 
 function Sales.Move(from, into, raise, most)

@@ -1,14 +1,15 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/sshogrin/HodorReflexesIconExtension__3520",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "sshogrin",
   "canonical_id": "esoui:3520",
   "category_id": "147",
   "compatibility": [
     {
-      "name": "Feast of Shadows",
-      "version": "11.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:3520",
@@ -17,7 +18,7 @@
     "HodorReflexesIconExtension"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3520/",
-  "fingerprint": "3ec0a64fa19ac25fe67bacdcf08763bfd4dcad4bf7261545d3a48bf4a01348b8",
+  "fingerprint": "c5aca0a5cceb7f48301777c5ae0b64203acbdb552f2b49cc357ca3e145285992",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw11965.png",
     "https://cdn-eso.mmoui.com/preview/pvw11967.png",
@@ -33,11 +34,11 @@
   "source_id": "3520",
   "source_url": "https://www.esoui.com/downloads/info3520-HodorReflexesIconExtension.html",
   "stats": {
-    "downloads": 44042,
-    "favorites": 25,
-    "monthly_downloads": 207
+    "downloads": 45462,
+    "favorites": 24,
+    "monthly_downloads": 688
   },
   "title": "HodorReflexesIconExtension",
-  "updated_at": 1754406491000,
-  "version": "1.4.1"
+  "updated_at": 1797039055000,
+  "version": "1.4.2"
 }

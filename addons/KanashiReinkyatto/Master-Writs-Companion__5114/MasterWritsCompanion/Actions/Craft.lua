@@ -73,6 +73,15 @@ local function MaxByIngredients(group)
   return max
 end
 
+-- A recipe's crafts cut down to what finishes whole writs: items that complete none would only use materials up
+-- (4 writs wanting 12 each, materials for 8: nothing is crafted).
+local function WholeWritCrafts(group, crafts)
+  local perWrit, yield = group.perWrit, group.recipe.yield
+  if not perWrit or perWrit <= 0 or not yield or yield <= 0 then return crafts end
+  local writs = math.min(group.selectedCount, math.floor((group.have + crafts * yield) / perWrit))
+  return math.min(crafts, math.max(0, math.ceil((writs * perWrit - group.have) / yield)))
+end
+
 -- Crafting can only use materials from the craft bag or the backpack, never the bank.
 local function CraftSlot(itemId)
   local craftBagCount = GetSlotStackSize(BAG_VIRTUAL, itemId)
@@ -249,6 +258,7 @@ local function NextStep()
         and not run.skipped[group.key] then
       -- Alchemy may switch to another reagent combination at the station, so its stacks limit it there.
       local byIngredients = group.type == "alchemy" and math.huge or MaxByIngredients(group)
+      if FromRecipe(group) then byIngredients = WholeWritCrafts(group, byIngredients) end
       if group.kept then
         -- Keep materials is a veto: writs that would spend them are never crafted.
         run.skipped[group.key] = string.format(L.SKIP_SPENDS_KEPT, group.name)

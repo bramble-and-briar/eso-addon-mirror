@@ -3,7 +3,7 @@
 -- Centralized LGB handler registration for Battle Scrolls
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

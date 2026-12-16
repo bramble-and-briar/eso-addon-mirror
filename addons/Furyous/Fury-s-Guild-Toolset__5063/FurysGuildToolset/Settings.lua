@@ -20,6 +20,12 @@ function Settings:AddPage(id, title, controls, withDefaults)
         registerForRefresh = true,
         registerForDefaults = withDefaults,
     })
+    -- 2026.12.11: the page's "Chat lines" box (Chat messages levels, LibFury)
+    local chatFeature = ({ Events = "events", Raffle = "raffle", Recruit = "recruit" })[id]
+    if chatFeature then
+        controls[#controls + 1] = { type = "header", name = "Chat lines", tip = "Which of this page's chat lines show." }
+        controls[#controls + 1] = GT.Theme.ChatLines(chatFeature)
+    end
     LAM:RegisterOptionControls(name, self:Boxes(controls))   -- 1.34.32: in boxes
     GT.Theme.StylePanel(panel)   -- 1.34.48: glyph and Prose Antique title
     return panel
@@ -143,10 +149,10 @@ function Settings:AppendGuildRules(options)
     options[#options + 1] = { type = "description",
         text = "Every guild you ticked has its own rules here, so a strict trading guild and a relaxed social guild can run side by side. Open a guild's box, set it up, then copy it to the next guild. Only ticked guilds show: Guild Toolset settings > 1. Guilds to get alerts from." }
     options[#options + 1] = { type = "button", name = "Start here", width = "half",
-        tooltip = "Opens the short guide that gets you started (/gt start). Its steps Set up one guild and Each guild has its own rules are about this page.",
+        tooltip = "Opens the short guide that gets you started (/fgt start). Its steps Set up one guild and Each guild has its own rules are about this page.",
         func = function() GT:GetModule("setup"):ShowWalkthrough() end }
     options[#options + 1] = { type = "button", name = "Open the report window", width = "half",
-        tooltip = "Opens the report window (/gt).", func = function() GT.Report:Show() end }
+        tooltip = "Opens the report window (/fgt).", func = function() GT.Report:Show() end }
     options[#options + 1] = { type = "button", name = "Rescan alerts", width = "half",
         tooltip = "Rebuilds bank alerts and the hopper report from the History log using your current rules. No reload needed. Use it after changing limits or who to ignore.",
         func = function() GT:Rescan() end }
@@ -201,7 +207,7 @@ end
 -- is numbered, because you do it in that order; the others are A to Z. A box no group names
 -- (a new module) lands in "More", so nothing can go missing.
 local MAIN_GROUPS = {
-    { name = "Set up first", numbered = true, boxes = { "Guilds to get alerts from", "First scan and rescan" } },
+    { name = "Set up first", numbered = true, boxes = { "Guilds to get alerts from", "First scan and rescan", "Chat messages" } },
     { name = "Bank", boxes = { "Automatic actions", "Bank alerts", "Bank hoppers and watchlist", "Bank space", "Guild bank restack", "History log and export" } },
     { name = "Members and trader", boxes = { "Member anniversaries", "Members and inactivity", "Trader and sales" } },
     { name = "Pages of their own", boxes = { "Events", "Guild Crier", "Guild rules", "Raffle", "Recruiting" } },
@@ -251,15 +257,17 @@ function Settings:Build()
         registerForDefaults = true,
     }
     self.panel = LAM:RegisterAddonPanel("FurysGuildToolset_Settings", panelData)
+    -- 2026.12.13 (Albert, Z1/G3): f names for every slash command. The f name is only set when no other addon has it; the old name keeps working.
+    if SLASH_COMMANDS["/fgtsettings"] == nil then SLASH_COMMANDS["/fgtsettings"] = function() LAM:OpenToPanel(self.panel) end end
     GT.Theme.StylePanel(self.panel)   -- 1.34.48: glyph and Prose Antique title
 
     local top = {
-        { type = "description", text = "An officer's toolkit. /gt opens the report window. Alerts come to you in chat and on screen while you play, and nothing happens to a member without your click. Each feature below sits in its own box: click a box to open it." },
+        { type = "description", text = "An officer's toolkit. /fgt opens the report window. Alerts come to you in chat and on screen while you play, and nothing happens to a member without your click. Each feature below sits in its own box: click a box to open it." },
         { type = "button", name = "Start here", width = "half",
-          tooltip = "Opens a short guide that gets you started (/gt start): your guilds, the features you want, one guild's basics, the Guild rules page and LibHistoire. Every choice there is also here.",
+          tooltip = "Opens a short guide that gets you started (/fgt start): your guilds, the features you want, one guild's basics, the Guild rules page and LibHistoire. Every choice there is also here.",
           func = function() GT:GetModule("setup"):ShowWalkthrough() end },
         { type = "button", name = "Open the report window", width = "half",
-          tooltip = "Opens the report window (/gt), where you work: one tab per feature.",
+          tooltip = "Opens the report window (/fgt), where you work: one tab per feature.",
           func = function() GT.Report:Show() end },
     }
     local options = {}
@@ -272,6 +280,7 @@ function Settings:Build()
         tooltip = "Rebuilds bank alerts and the hopper report from the History log using your current settings. No reload needed. Use it after changing thresholds or ignored ranks.",
         func = function() GT:Rescan() end }
     GT:ForEachModule("BuildSettings", options)
+    for _, option in ipairs(GT.Theme.ChatOptions()) do options[#options + 1] = option end   -- 2026.12.11: Chat messages box
     -- 1.10.0: each guild's rules (limits, mails, auto-demote, inactivity, hoppers, bank space)
     -- moved to their own page.
     local rules = {}
@@ -281,7 +290,15 @@ function Settings:Build()
     options[#options + 1] = { type = "description", text = "Each guild you ticked has its own box of rules on its own page, \"Fury's Guild Toolset - Guild rules\" in the Add-Ons list: bank limits, who to ignore, actions and mail, put back, bank space, hoppers, inactive members and contact texts." }
     options[#options + 1] = { type = "button", name = "Open Guild rules settings", width = "half",
         tooltip = "Opens the Guild rules settings page.", func = function() self:OpenRules() end }
-    options = self:Group(top, self:Boxes(options, true))   -- 1.34.32: each feature in its own box; 1.34.84: in four groups
+    options = self:Boxes(options, true)
+    -- 2026.12.11: a "Chat lines" drop-down at the end of each box whose feature prints chat lines.
+    local CHAT_BOXES = { ["Automatic actions"] = "auto", ["Bank alerts"] = "bank", ["Member anniversaries"] = "anniv",
+                         ["History log and export"] = "history", ["Bank hoppers and watchlist"] = "watch" }
+    for _, option in ipairs(options) do
+        local feature = option.type == "submenu" and CHAT_BOXES[option.furyPlain]
+        if feature and option.controls then option.controls[#option.controls + 1] = GT.Theme.ChatLines(feature) end
+    end
+    options = self:Group(top, options)   -- 1.34.32: each feature in its own box; 1.34.84: in four groups
     GT.Theme.MoreOptions(options)   -- 1.31.2: the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysGuildToolset_Settings", options)
 end

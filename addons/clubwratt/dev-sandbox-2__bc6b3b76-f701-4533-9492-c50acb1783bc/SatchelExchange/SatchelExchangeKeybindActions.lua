@@ -46,7 +46,6 @@ end
 function SatchelExchangeKeybindActions.Initialize()
     local component = StoreUtils.GetBuyComponent()
     if not component or not component.keybindStripDescriptor then
-        SatchelExchange.Log("ERROR: gamepad store buy component not available; keybind not installed")
         return
     end
 

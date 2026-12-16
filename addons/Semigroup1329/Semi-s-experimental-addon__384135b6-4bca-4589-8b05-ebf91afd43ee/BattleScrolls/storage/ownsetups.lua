@@ -1,6 +1,6 @@
 -- Personal build identity is independent of the compact 16-bit sharing hash.
 -- Hash and compare encoded snapshots directly, without joining their chunks.
-if not SemisPlaygroundCheckAccess() then return end
+if not BattleScrollsEnvironment.enabled then return end
 
 ---@class OwnSetupPoolModule
 local ownSetupPool = {}

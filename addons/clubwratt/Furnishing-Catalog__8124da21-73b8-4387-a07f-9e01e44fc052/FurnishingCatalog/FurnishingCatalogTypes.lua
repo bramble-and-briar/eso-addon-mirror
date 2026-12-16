@@ -55,13 +55,15 @@
 ---@field groupOrder number|nil   set by BrowseUtils.Arrange
 ---@field header string|nil       set by BrowseUtils.Arrange: the header above the item, on the first item of a section
 
----One shopping list.
+---One shopping list as the catalog sees it, derived from the Shopping List add-on's
+---(ShoppingUtils.ListView).
 ---@class FurnishingCatalogShoppingList
----@field id integer      1 is the default list, which cannot be deleted
+---@field id integer      the Shopping List add-on's list id
 ---@field name string
+---@field isActive boolean|nil the Shopping List add-on's active list: offered first
 ---@field items integer[] item ids, unique, in the order added
 
----The shopping lists as kept in saved variables.
+---The shopping lists as 1.8.1 and earlier kept them in saved variables (savedVars.shopping).
 ---@class FurnishingCatalogShoppingStore
 ---@field nextId integer
 ---@field lastUsedId integer|nil the list an item was last put on: offered first

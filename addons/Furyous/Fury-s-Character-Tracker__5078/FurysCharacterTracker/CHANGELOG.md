@@ -1,5 +1,51 @@
 # Changelog
 
+## 2026.12.15.01
+- **Review fixes (ESOUI addon check):** small code tidy-ups the ESOUI checker asks for (no needless fallbacks after game calls, no checks for game parts that always exist, slash commands and long table fields set up the standard way). Nothing changes in what the addon does.
+
+## 2026.12.13.02
+- **Now requires LibAsync:** a small library by votan, Sharlikran and Dack that many addons already use, so you may have it. In Minion, search for LibAsync (Minion 3 does not install libraries for you). Without it, this addon will not load.
+- **The read after login is spread out:** the addon used to read everything it tracks about your character in one frame, a few seconds after login. It now reads one tracked thing per step through LibAsync, which runs as many steps each frame as your computer has time for. The same goes for the read after you make progress. The board is redrawn once, when the read is done. A fight in the middle makes it wait. /fct scan, logging out and loading screens still finish the read in one go, so nothing is lost.
+- **Getting the board ready after login** (its rows are made in the background 30 seconds in) runs through LibAsync as well: as many rows each frame as your computer has time for, instead of one row per frame. Opening the board stops it at once.
+- If one of these background steps ever fails, it stops and the game shows the error once.
+
+## 2026.12.13.01
+- **Review fixes (ESOUI addon check):** the addon icon is now a compressed texture (4 KB instead of 16 KB; it looks the same). The login read now starts from the addon's own load step instead of from the moment its file is read. Nothing changes in what the addon does.
+- **Needs LibFury 2026.12.12.08** (the current one). In Minion, update LibFury too.
+
+## 2026.12.11.08
+- Faster first open of the board: 30 seconds after you log in, with the board closed and out of combat, its rows are made a few at a time in the background, so the first open only fills them in. Only once you have opened the board before.
+
+## 2026.12.11.07
+- **Chat messages** (new box in Character Tracker settings): pick which chat lines Fury's addons print. **All my addons** sets All, Important only or None for every Fury addon at once; the line below it sets this addon on its own (Same as all addons, or its own pick). **Important notices as pop-ups** (starts off) also shows each important line as a small pop-up, even with chat set to None. Answers to a command you type or a button you click always show. Nothing changes until you pick: everything starts on All.
+- **Chat lines** drop-down in the Alerts while you play boxes: Same as the addon, All, Important only or None, for that feature alone. The research and riding lines are important ones.
+- **Needs LibFury 2026.12.11.04.**
+
+## 2026.12.11.06
+- **The Show removed button under the board is gone too.** Character Tracker settings > Characters to track puts characters back, one by one or with Turn all on.
+
+## 2026.12.11.05
+- **Settings: the Show removed characters button is gone from the Board box.** Characters to track does the same with Turn all on, and turns characters on one by one too.
+
+## 2026.12.11.04
+- **Characters to track lists every account on this PC,** each under its own name, not only the one you are on. Another account's list is the one it saved at its last logout; what you pick for it counts when that account logs in. Turn all on and Turn all off cover every account.
+
+## 2026.12.11.03
+- **Tabs to track (new box in Character Tracker settings):** pick the tabs you use. A tab you turn off leaves the board at once, and after a reload the addon stops reading what only that tab needs: no game events, no timers. Keep only Daily, for example, and the skill lines, collections and wallet are not read any more. What was read before is kept, so a tab you turn back on picks up where it left off. Every tab starts on, on new and existing installs. Turn all on and Turn all off buttons.
+- **Characters to track (new box in Character Tracker settings):** a checkbox for every character on the account, with Turn all on and Turn all off. A character you turn off leaves the board and is not read when you log in on it.
+- **Changed: right-click > Remove from board now turns the character off,** the same as unticking it. Before, logging in on a removed character put it back on the board; now it stays off until you turn it back on (Characters to track).
+- When you close the settings page after one of these changes, a pop-up asks to reload now or leave it for your next login.
+
+## 2026.12.11.02
+- **Fixed: the buttons under the board were too narrow.** "Copy for Discord" read "Copy for Dis", the Account drop-down lost its megaserver and arrow, and the buttons sat edge to edge. Every button is as wide as its text again, with room each side. Needs LibFury 2026.12.11.02.
+
+## 2026.12.11.01
+- **Same list controls as every Fury addon:** the account picker is now an **Account** drop-down at the bottom left, with a ticked box in front of the account on the board. The small menus in the cells (your own picks) mark the pick with a ticked box too, not by color alone.
+- **Search box:** beside the Account drop-down: type part of a name, or anything a column on the tab says, to show only those characters. The totals row counts what is shown.
+- **Buttons:** the actions sit on the right, with Copy for Discord and Export to Excel last.
+- **Research timers:** every heading sorts (click again to turn it around, a third click goes back to what needs you first; remembered), and the window has a search box.
+- **Needs LibFury 2026.12.11.01.**
+
 ## 2026.12.08.03
 - **Tidy, nothing changes in the game:** removed two leftover names a code checker (luacheck) pointed out that nothing used (Companions, Weekly).
 

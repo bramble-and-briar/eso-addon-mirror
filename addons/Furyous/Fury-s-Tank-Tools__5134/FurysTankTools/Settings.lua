@@ -81,11 +81,6 @@ local function Add(group, list)
     return group
 end
 
-local function GetMoving() return TT.SV().moving end
-local function SetMoving(value)
-    if TT.SV().moving ~= value then TT.ToggleMove() end
-end
-
 local function GetShape() return TT.SV().crossShape end
 local function SetShape(value)
     TT.SV().crossShape = value
@@ -158,8 +153,6 @@ function TT.InitSettings()
     Add(meterShows, { Off(Switch("meterMitigation", "Mitigation",
         "How much of a physical and of a spell hit you stop, and what a 100k hit becomes: not blocking / blocking. The same numbers as the tank page. Starts turned off.", TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterMitigation"))
-    Add(meterShows, { Off(Switch("meterMissed", "Missed blocks",
-        "Counts the big hits you took without blocking in this fight, with the damage of the last one; red for 2 seconds after each miss. What counts as big is set in Tank Tools settings > Missed blocks. Starts turned off.", function() TT.RefreshMissed(); TT.RefreshMeter() end)) })
     Add(meterShows, { Off(Switch("meterRegen", "Regen",
         "Stamina and magicka regen in combat. A line turns red and says Stopped when that regen is 0, for example the resource you block with. Starts turned off.", TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterRegen"))
@@ -169,7 +162,7 @@ function TT.InitSettings()
     local miniShows = { heading = "What it shows",
         tip = "The Battle Box itself and the lines it shows." }
     Add(miniShows, { Switch("miniOn", "Show the Battle Box",
-        "A small box of its own with live numbers about the fight: fight time, taunt uptime, block uptime, average health/stamina/magicka, damage taken and healing in (total and per second), shielded, hits blocked and the biggest hit. It starts over each fight. Place it with Tank Tools settings > Place on screen > Move them. Starts turned off.", TT.RefreshMiniAll) })
+        "A small box of its own with live numbers about the fight: fight time, taunt uptime, block uptime, average health/stamina/magicka, damage taken and healing in (total and per second), shielded, hits blocked and the biggest hit. It starts over each fight. Place it with Tank Tools settings > Place on screen > Move my windows. Starts turned off.", TT.RefreshMiniAll) })
     Add(miniShows, MiniLines(false))
     Add(miniShows, { Switch("miniMissed", "Missed blocks in the Battle Box",
         "Adds the missed-blocks line to the Battle Box: the big hits you took without blocking in this fight. What counts as big is set in Tank Tools settings > Missed blocks. Starts turned off.", function() TT.RefreshMissed(); TT.RefreshMini() end) })
@@ -230,10 +223,10 @@ function TT.InitSettings()
         }, "crossOn"),
 
         Box("Place on screen", "Move the crosshair icon, the meter, the Battle Box and the taunt list.", {
-            { { type = "checkbox", name = "Move them",
-              tooltip = "Shows the crosshair icon, the meter, the Battle Box and the taunt list all the time so you can drag them with the mouse (press the mouse-cursor key in game, or close the settings first). Turn it off to lock them. Also /ftank move. Always locked again after a reload.",
-              getFunc = GetMoving, setFunc = SetMoving, default = false },
-            { type = "button", name = "Reset places",
+            { { type = "button", name = "Move my windows", width = "half",
+              tooltip = "Closes the settings and shows the crosshair icon, the meter, the Battle Box and the taunt list, unlocked, so you can drag them where you want them. Windows of your other Fury addons unlock with them. Click Done or press Esc when you are done: they lock where they are and these settings open again. Also /ftank move.",
+              func = function() TT.StartMoving(TT.OpenSettings) end },
+            { type = "button", name = "Reset places", width = "half",
               tooltip = "Puts the crosshair icon, the meter, the Battle Box and the taunt list back where they first were.",
               func = TT.ResetPlaces } },
         }),
@@ -319,18 +312,18 @@ function TT.InitSettings()
 
         Box("Qualification test", "A 10-minute solo tank test in veteran Asylum Sanctorium, and a card to show for it.", {
             { { type = "description",
-                text = "Hold the boss in veteran Asylum Sanctorium for 10 minutes, alone, with your taunt up the whole time and without dying, and get a Qualification Card (Basic, Advanced or Expert) to screenshot and paste in Discord. Nothing runs until you press Start qualification test in its window. Also /ftank test; /ftank card shows your last card; /ftank verify CODE @account checks someone's card." },
+                text = "Hold the boss in veteran Asylum Sanctorium for 10 minutes, alone, with your taunt up the whole time and without dying, and get a Qualification Card (Basic, Advanced or Expert) to screenshot and paste in Discord. Nothing runs until you press Start qualification test in its window. Also /ftank test; /ftank card shows your last card, /ftank cards the list of your cards; /ftank verify CODE @account checks someone's card." },
               { type = "button", name = "Open the test",
                 tooltip = "Opens the Qualification test window: what it checks before you start, the rules, and the Start button.\n(also /ftank test)",
                 func = function() TT.Qualify.ShowTest() end, width = "half" },
-              { type = "button", name = "Show my last card",
-                tooltip = "Opens your last Qualification Card.\n(also /ftank card)",
-                func = function() TT.Qualify.ShowLastCard() end, width = "half" } },
+              { type = "button", name = "My cards",
+                tooltip = "The list of your Qualification Cards: the ones you keep, then your newest. Click one to open it.\n(also /ftank cards)",
+                func = function() TT.Qualify.ShowCards() end, width = "half" } },
         }),
 
-        Box("Missed blocks", "What counts as a big hit for the missed-blocks lines.", {
+        Box("Missed blocks", "What counts as a big hit for the missed-blocks line in the Battle Box.", {
             { { type = "description",
-                text = "The game doesn't mark which attacks are heavy, so you pick the size as a share of your max health: a hit counts as a missed block when you took more than that from it while not blocking. It is worked out when a fight starts and stays the same for the whole fight. Turn the line on in Tank Tools settings > Tank meter or > Battle Box. Use /ftank missdebug to see the big hits in chat." },
+                text = "The game doesn't mark which attacks are heavy, so you pick the size as a share of your max health: a hit counts as a missed block when you took more than that from it while not blocking. It is worked out when a fight starts and stays the same for the whole fight. Turn the line on in Tank Tools settings > Battle Box. Use /ftank missdebug to see the big hits in chat." },
               Slider("missPercent", "Big hit: more than (% of max health)",
                 "A hit counts when the damage you took from it (after your resistances) is more than this share of your max health. With 40,000 health, 30% means 12,000. Set when each fight starts, so buffs mid-fight don't change it. A change during a fight applies from the next one.",
                 5, 100, 1, TT.RefreshMissed, 30) },
@@ -356,7 +349,7 @@ function TT.InitSettings()
               { type = "description",
                 text = "Saving a fight is by hand: the Save button under Your last fight on the tank page. These keep some fights for you on their own:" },
               Switch("holdBoss", "Hold my last boss fight",
-                "Your last boss fight (one with a boss health bar) is held for you to look at later; the next boss fight takes its place. Find it on the tank page with Older. Starts turned off.", nil, false),
+                "Your last boss fight (one with a boss health bar) is held for you to look at later; the next boss fight takes its place. Find it on the tank page in the Fight drop-down. Starts turned off.", nil, false),
               Switch("autoOn", "Keep my last fights",
                 "Also keeps your last few fights (how many and which below); the oldest drops off when a new one comes in. Save on the tank page keeps one for good. Starts turned off.", nil, false),
               { type = "dropdown", name = "Which fights",
@@ -374,6 +367,7 @@ function TT.InitSettings()
                 func = function() TT.DeleteAllFights() end, width = "half" } },
         }, "fightOn"),
     }
+    for _, o in ipairs(TT.Theme.ChatOptions()) do options[#options + 1] = o end   -- 2026.12.11: Chat messages
     options = TT.Theme.Boxes(options)   -- 1.0.18: sorts the boxes A to Z
     TT.Theme.MoreOptions(options)
     LAM:RegisterOptionControls("FurysTankTools_Settings", options)

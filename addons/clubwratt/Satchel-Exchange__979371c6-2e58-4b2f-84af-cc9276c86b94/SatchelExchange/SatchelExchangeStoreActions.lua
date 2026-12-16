@@ -25,8 +25,6 @@ local EVENT_NAMESPACE = "SatchelExchangeEngine"
 local PERSISTENT_NAMESPACE = "SatchelExchangeSession"
 local RESUME_START_DELAY_MS = 400
 
-local Log = SatchelExchange.Log
-
 ---@return SatchelExchangeRunState
 local function GetRun()
     return SatchelExchange.state.run
@@ -48,16 +46,6 @@ local function DisarmSession()
     session.resumeArmedAtMs = 0
 end
 
----Disarm with a user-facing log line (no-op when already disarmed)
----@param reason string
-local function DisarmSessionWithLog(reason)
-    if not GetSession().resumeItemLink then
-        return
-    end
-    Log("Auto-exchange disarmed: " .. reason)
-    DisarmSession()
-end
-
 ---Arm the cross-interaction auto-resume for the current run's item
 local function ArmSession()
     local session = GetSession()
@@ -72,7 +60,6 @@ local function IsSessionFresh()
         return false
     end
     if GetGameTimeMilliseconds() - session.resumeArmedAtMs > GetSettings().resumeWindowMs then
-        Log("Auto-resume window expired")
         DisarmSession()
         return false
     end
@@ -97,7 +84,7 @@ local function RefreshKeybindStrip()
     end
 end
 
----@param reason string
+---@param reason string why the run ends: nothing reads it, it is what the call says of itself
 local function Stop(reason)
     local run = GetRun()
     if not run.active then
@@ -106,9 +93,6 @@ local function Stop(reason)
 
     -- Pending timers hold a reference to this table; flag it dead before swapping it out.
     run.active = false
-
-    local elapsedSeconds = (GetGameTimeMilliseconds() - run.startedAtMs) / 1000
-    Log(string.format("Run over (%s) after %.1fs", reason, elapsedSeconds))
 
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAMESPACE, EVENT_BUY_RECEIPT)
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAMESPACE, EVENT_STORE_FAILURE)
@@ -130,7 +114,7 @@ end
 
 ---End the run with the auto-resume armed, then exit the interaction so the
 ---unboxer can fire; the next Talk re-runs the whole flow.
----@param reason string
+---@param reason string why, as Stop's
 local function SettleAndExit(reason)
     ArmSession()
     -- Queue exactly one wait-for-the-satchel for the interaction-end events.
@@ -140,7 +124,6 @@ local function SettleAndExit(reason)
     Stop(reason)
 
     if GetSettings().autoCloseStore then
-        Log("Exiting the vendor; unboxer takes over, then Talk again to repeat")
         ExitVendorInteraction()
     end
 end
@@ -195,7 +178,6 @@ local function BeginBuy()
     local diagnostics = StoreUtils.GetEntryDiagnostics(entryIndex)
     local blockReason = StoreUtils.GetBuyBlockReason(diagnostics)
     if blockReason then
-        Log("Pre-buy check failed: " .. StoreUtils.FormatEntryDiagnostics(diagnostics))
         local heldSatchelBlock = (IsHeldSatchelFailure(diagnostics.buyStoreFailure) or diagnostics.maxBuyable < 1)
             and BagUtils.FindItemInBackpack(run.itemId) ~= nil
         if heldSatchelBlock then
@@ -220,26 +202,22 @@ local function OnBuyReceipt(_eventId, entryName)
 
     local session = GetSession()
     session.buysThisSession = session.buysThisSession + 1
-    Log(string.format("Bought '%s' (#%d this session)",
-        zo_strformat(SI_TOOLTIP_ITEM_NAME, entryName), session.buysThisSession))
 
     SettleAndExit("bought one satchel")
 end
 
-local function OnStoreFailure(_eventId, reason, errorStringId, reasonParam1)
+local function OnStoreFailure(_eventId, reason)
     local run = GetRun()
     if not run.active then
         return
     end
 
-    local errorText = ZO_StoreManager_GetRequiredToBuyErrorText(reason, errorStringId, reasonParam1)
-    local description = string.format("store failure %d: %s", reason, errorText or "?")
     local heldSatchelBlock = IsHeldSatchelFailure(reason)
         and BagUtils.FindItemInBackpack(run.itemId) ~= nil
     if heldSatchelBlock then
-        SettleAndExit(description)
+        SettleAndExit("the store refused the purchase: a satchel is still held")
     else
-        Stop(description)
+        Stop("the store refused the purchase")
     end
 end
 
@@ -268,22 +246,17 @@ function SatchelExchangeStoreActions.StartAtEntryIndex(entryIndex)
 
     local diagnostics = StoreUtils.GetEntryDiagnostics(entryIndex)
     if not diagnostics.itemLink or diagnostics.itemLink == "" then
-        Log("Cannot start: store entry " .. entryIndex .. " has no item link")
         return
     end
     if not StoreUtils.IsContainerItemLink(diagnostics.itemLink) then
-        Log("Cannot start: " .. diagnostics.name .. " is not a satchel/container")
         return
     end
 
     run.active = true
-    run.startedAtMs = GetGameTimeMilliseconds()
     run.entryIndex = entryIndex
     run.itemLink = diagnostics.itemLink
     run.itemId = GetItemLinkItemId(diagnostics.itemLink)
     run.entryName = diagnostics.name
-
-    Log("Buying " .. StoreUtils.FormatEntryDiagnostics(diagnostics))
 
     EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_BUY_RECEIPT, OnBuyReceipt)
     EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_STORE_FAILURE, OnStoreFailure)
@@ -301,11 +274,9 @@ function SatchelExchangeStoreActions.Start()
 
     local entryData = StoreUtils.GetSelectedBuyEntry()
     if not entryData or not entryData.slotIndex then
-        Log("Cannot start: no store entry selected")
         return
     end
     if entryData.entryType ~= STORE_ENTRY_TYPE_ITEM then
-        Log("Cannot start: selected entry is not an inventory item (entryType=" .. tostring(entryData.entryType) .. ")")
         return
     end
 
@@ -315,13 +286,8 @@ end
 ---User-initiated stop: also disarms the cross-interaction auto-resume
 ---@param reason string|nil
 function SatchelExchangeStoreActions.Stop(reason)
-    DisarmSessionWithLog(reason or "stopped by user")
+    DisarmSession()
     Stop(reason or "stopped by user")
-end
-
----Disarm the auto-resume without touching any active run (settings page hook)
-function SatchelExchangeStoreActions.Disarm()
-    DisarmSessionWithLog("disarmed from settings")
 end
 
 -- ---------------------------------------------------------------------------
@@ -343,7 +309,6 @@ local function OnChatterBeginPersistent()
 
     -- Select synchronously (the AutoInteract example does the same on console);
     -- deferring risks another dialogue addon ending the chatter first.
-    Log("Auto-opening the store from dialogue")
     SelectChatterOption(optionIndex)
 end
 
@@ -363,11 +328,9 @@ local function OnOpenStorePersistent()
         local entryIndex = StoreUtils.FindEntryIndexByItemLink(resumeLink)
         if not entryIndex then
             -- A different vendor; stay armed for the right one.
-            Log("This vendor does not sell the target item; auto-resume still armed")
             return
         end
 
-        Log("Auto-resuming buy (press the toggle keybind to stop)")
         SatchelExchangeStoreActions.StartAtEntryIndex(entryIndex)
     end, RESUME_START_DELAY_MS)
 end

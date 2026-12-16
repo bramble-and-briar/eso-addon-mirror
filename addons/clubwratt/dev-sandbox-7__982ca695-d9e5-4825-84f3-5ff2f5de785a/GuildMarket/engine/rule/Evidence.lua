@@ -11,7 +11,7 @@
 --   Pace.Of(In, Out)                       how fast every group sells
 --   Deal.Of(In, Out)                       the row's figures, the listing that represents the item, the deal
 --   Depth.Of(In, Out, each)                on demand: those ahead and the wait at a price, the trend
---   Sell.Of(In, Out, stack, level, quality)   on demand: the Create Listing figures for the kind held
+--   Sell.Of(In, Out, stack, level, quality, trader)   on demand: the Create Listing figures for the kind held
 --   Sell.At(In, Out, total, stack)         on demand: what a price in the box brings, and its wait
 --
 -- GROUPS. Evidence is pooled only over what sells alike. A group is the listings, sales and goings of one level
@@ -31,8 +31,10 @@
 --   quickGold           the same for a fast seller, gold (3,000)
 --   fastSales           sales seen in the days counted that make a fast seller; 0 switches it off (20)
 --   minTier             the least Sells tier of a deal, 0 to 6 (1)
---   frameGold           the least profit of a gold frame, gold (3,000)
---   framePercent        the least return of a gold frame, percent; 0 for any (0)
+--   frameConf           the least confidence of a gold frame's price, 1 to 99 (40)
+--   frameDays           a gold frame's item sells within this many days: its wait under it (7, a week)
+--   frameGold           the least profit of a gold frame, gold (10,000)
+--   framePercent        the least return of a gold frame, percent; 0 for any (10)
 --   daysCounted         the days the sales figures of a row count (7)
 --   listPercent         how far under its base a start price is put, percent (3)
 --   bumpPercent         how far one press moves a start price, percent of its base (1)
@@ -77,6 +79,13 @@
 --                       district) times how much cheaper it was, as a share of the going's price. 9 where nothing
 --                       cheaper stood elsewhere.
 --   goingTrader[i]      its trader's number
+--   goingPlace[i]       the district its trader's guild stood in (as traderPlace numbers them) in the trader week
+--                       the middle of its window fell in: for a window astride the weekly change, the week of its
+--                       longer part (TraderTable.DistrictAt); 0 where it stood alone
+--   goingOwn[i]         1 where the guilds' own history speaks for what went: its trader is of one of his guilds,
+--                       or of a guild he has left and the middle of its window lies at or before the cut (the
+--                       guild's newest sale read: TraderTable.Cut); 0 for any other. A going of 1 weighs nothing:
+--                       its sale, if it was one, is among the sales seen
 --   goingLevel[i], goingQuality[i]   its kind
 --   THE OUTSIDE FIGURES, one for each kind it is known for (outsides = how many)
 --   outsideEach[i]      the figure for one, gold
@@ -106,8 +115,8 @@ Evidence.WENT_BOTH = 5      -- a cheaper one stayed and it was put up again
 
 local In = {
   now = 0,
-  keep = 0.92, dealGold = 5000, quickGold = 3000, fastSales = 20, minTier = 1, frameGold = 3000, framePercent = 0,
-  daysCounted = 7, listPercent = 3, bumpPercent = 1, byQuality = 0,
+  keep = 0.92, dealGold = 5000, quickGold = 3000, fastSales = 20, minTier = 1, frameConf = 40, frameDays = 7,
+  frameGold = 10000, framePercent = 10, daysCounted = 7, listPercent = 3, bumpPercent = 1, byQuality = 0,
   traderRank = {}, traderTurn = {}, traderPlace = {}, traderWatch3 = {}, traderWatch28 = {}, traderOwn = {},
   turnMid = 0.08, watched = 0, recent = 0, ownGuilds = 1,
   listings = 0, listingEach = {}, listingStack = {}, listingLevel = {}, listingQuality = {}, listingTrader = {},
@@ -115,7 +124,7 @@ local In = {
   sales = 0, saleEach = {}, saleUnits = {}, saleCount = {}, saleTime = {}, saleGuild = {}, saleLevel = {},
   saleQuality = {},
   goings = 0, goingEach = {}, goingStack = {}, goingTime = {}, goingWindow = {}, goingHow = {}, goingClear = {},
-  goingTrader = {}, goingLevel = {}, goingQuality = {},
+  goingTrader = {}, goingPlace = {}, goingOwn = {}, goingLevel = {}, goingQuality = {},
   outsides = 0, outsideEach = {}, outsideFits = {}, outsideLevel = {}, outsideQuality = {},
 }
 
@@ -130,7 +139,8 @@ local Out = {
   -- Depth
   ahead = 0, cheaper = 0, tied = 0, waitAt = 0, tierAt = 0, trend = 0, trendKnown = 0, trendStep = 0,
   -- Sell
-  sellFair = 0, sellFairTotal = 0, sellQuick = 0, sellQuickTotal = 0, sellBeat = 0, sellEach = 0, sellBrings = 0,
+  sellFair = 0, sellFairTotal = 0, sellQuick = 0, sellQuickTotal = 0, sellBeat = 0, sellBeatAt = 0, sellBeatNear = 0,
+  sellEach = 0, sellBrings = 0,
 }
 
 Evidence.In, Evidence.Out = In, Out
@@ -168,11 +178,14 @@ function Evidence.Sale(each, units, count, time, guild, level, quality)
   In.saleGuild[i], In.saleLevel[i], In.saleQuality[i] = guild, level, quality
 end
 
-function Evidence.Going(each, stack, time, window, how, clear, trader, level, quality)
+-- `place`: goingPlace; nothing hands in its trader's district this week. `own`: goingOwn; nothing hands in its
+-- trader's traderOwn.
+function Evidence.Going(each, stack, time, window, how, clear, trader, level, quality, place, own)
   local i = In.goings + 1
   In.goings = i
   In.goingEach[i], In.goingStack[i], In.goingTime[i], In.goingWindow[i] = each, stack, time, window
   In.goingHow[i], In.goingClear[i], In.goingTrader[i] = how, clear, trader
+  In.goingPlace[i], In.goingOwn[i] = place or In.traderPlace[trader] or 0, own or In.traderOwn[trader] or 0
   In.goingLevel[i], In.goingQuality[i] = level, quality
 end
 

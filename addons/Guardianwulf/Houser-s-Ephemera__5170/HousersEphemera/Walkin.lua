@@ -362,14 +362,14 @@ local function enqueue(fn) queue[#queue + 1] = fn; if not busy then busy = true;
 local function setPiece(e, v, base) enqueue(function()
     if HousingEditorGetFurnitureOrientation(e.id) and not HE.IsLinked(e.id) and not HE.ReadMark(e.id) then
         local p, y, r = W.TargetOf(e, v, base)
-        HousingEditorRequestChangeOrientation(e.id, p, y, r)
+        HE.Turn(e.id, p, y, r)
     end
 end) end
 local function restorePiece(id, o) enqueue(function()
     -- a linked piece keeps its hair of tilt: turning it back could knock its linked pieces loose (Dec 9 2026)
     -- a paper keeps its mark: turning it back would erase the mark (Dec 9 2026, Catnip Tea at Lucky Cat)
     if HousingEditorGetFurnitureOrientation(id) and not HE.IsLinked(id) and not HE.ReadMark(id) then
-        HousingEditorRequestChangeOrientation(id, o.p, o.y, o.r)
+        HE.Turn(id, o.p, o.y, o.r)
     end
 end) end
 
@@ -459,6 +459,7 @@ local function verifyLater(key, list, place, scheme, auto)
                     say("Your papers are updated in your decor. Visitors will see the new words.")
                 end
                 rec.announce = nil
+                rec.freshTry = nil
             elseif rec.failTold ~= rec.text then
                 rec.failTold = rec.text
                 say("Hmm, the words didn't read back from your decor. Please tell the addon's author (type /ephemera walkin and screenshot it).")
@@ -468,6 +469,7 @@ local function verifyLater(key, list, place, scheme, auto)
         if round >= 3 then
             -- these pieces won't turn: step around them from now on
             rec.stubborn = rec.stubborn or {}
+            rec.stubbornVer = VERSION
             for _, pos in ipairs(wrong) do rec.stubborn[Id64ToString(list[pos].id)] = true end
             rec.text = nil                      -- forces a fresh layout on the next check
             zo_callLater(function() publish(auto, true) end, 500)
@@ -494,6 +496,9 @@ publish = function(auto, relayout)
         return
     end
     local rec = record(key)
+    -- 1.2.2: pieces remembered as "won't turn" under an older version (1.2.0 knocked linked pieces about, so many
+    -- were wrongly listed; Dec 9 2026 CeeCee had 49) are forgotten once and found again if they really won't turn
+    if rec.stubborn and rec.stubbornVer ~= VERSION then rec.stubborn, rec.stubbornVer = nil, nil end
     local mine = HE.sv.mine[key]
     if not mine or next(mine) == nil then
         -- no papers any more: give the decor back
@@ -518,6 +523,13 @@ publish = function(auto, relayout)
     end
     local place, list, scheme, used, need = W.Plan(mine, all, badFor(rec), base)
     if not place then
+        if list == "stubborn" and rec.stubborn and next(rec.stubborn) and not rec.freshTry then
+            -- a piece may only have refused for a moment (lag, the editor opening): forget the list once and try
+            -- again; if as many refuse a second time, they really won't turn
+            rec.stubborn, rec.stubbornVer, rec.freshTry, rec.text = nil, nil, true, nil
+            zo_callLater(function() publish(auto, true) end, 500)
+            return
+        end
         if rec.tooLong ~= text or not auto then
             rec.tooLong = text
             if list == "stubborn" then
@@ -612,8 +624,12 @@ function W.AskOptIn()
     ZO_Dialogs_ShowDialog("HOUSERSEPHEMERA_WALKIN_ASK")
 end
 
+local function paused() return HE.sv.walkinPaused and HE.sv.walkinPaused[HE.HouseKey()] end
+local function unpause() if HE.sv.walkinPaused then HE.sv.walkinPaused[HE.HouseKey()] = nil end end
+
 function W.Maintain()
-    if HE.sv.walkinOff or not optedIn() or not ready() then return end
+    -- 1.2.4: the safety check paused walk-in here (a piece Ephemera turned was found moved); nothing more is turned
+    if HE.sv.walkinOff or paused() or not optedIn() or not ready() then return end
     local now = GetFrameTimeSeconds()
     if now - lastCheck < 15 then return end
     lastCheck = now
@@ -639,6 +655,7 @@ function W.Maintain()
         -- or after an update that makes more room (Dec 8 2026: Seaveil's letter was "too long" under 1.1 and
         -- 1.2 never looked again)
         if rec.waitVer ~= VERSION or rec.waitPieces ~= #survey() then return publish(true) end
+        if rec.stubborn and rec.stubbornVer ~= VERSION then return publish(true) end   -- 1.2.2: stuck on an old list
         return
     end
     local list = W.Carriers(rec.scheme)
@@ -657,6 +674,7 @@ function W.Publish()
     end
     HE.sv.walkinOff = nil
     HE.sv.walkinOptIn = true
+    unpause()
     publish(false)
 end
 
@@ -705,6 +723,7 @@ local roomCache = {}
 function W.StatusText()
     if not IsOwnerOfCurrentHouse() then return "" end
     if HE.sv.walkinOff then return "|c999999Visitors need your code: walk-in papers are off (/ephemera walkin on).|r" end
+    if paused() then return "|cd0a050Walk-in papers are paused here by the safety check (a piece moved). /ephemera walkin on to carry on.|r" end
     local key = HE.HouseKey()
     local mine = HE.sv.mine[key]
     if not mine or next(mine) == nil then return "" end
@@ -745,6 +764,7 @@ HE.SUBCOMMANDS.walkin = function(rest)
     elseif rest == "on" then
         HE.sv.walkinOff = nil
         HE.sv.walkinOptIn = true
+        unpause()
         lastCheck = 0
         say("Walk-in papers are on.")
         if ready() then publish(false) end
@@ -763,6 +783,7 @@ HE.SUBCOMMANDS.walkin = function(rest)
         #W.Carriers(nil, all), papers and string.format("Read %d paper%s from the decor (%s).", n, n == 1 and "" or "s", tilt)
             or ("No words found (" .. tostring(got) .. ")."))
     say(line)
+    if paused() then say("Paused in this home by the safety check (a piece Ephemera turned was found moved). /ephemera walkin on to carry on.") end
     local mine = HE.sv.mine[HE.HouseKey()]
     if IsOwnerOfCurrentHouse() and mine and next(mine) then
         local rec = HE.sv.walkin and HE.sv.walkin[HE.HouseKey()]

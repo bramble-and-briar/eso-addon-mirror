@@ -52,6 +52,17 @@
 					<Dimensions x="400" y="25" />
 				</Label>
 
+				<Control name="$(parent)ViewModeDropdown">
+					<Anchor point="TOPRIGHT" offsetX="-30" offsetY="10" />
+					<Dimensions x="200" y="28" />
+					<Controls>
+						<Control name="$(parent)ComboBox" inherits="ZO_ComboBox">
+							<Anchor point="TOPLEFT" />
+							<Dimensions x="200" y="28" />
+						</Control>
+					</Controls>
+				</Control>
+
 				<Control name="$(parent)Headers">
 					<Anchor point="TOPLEFT" relativePoint="BOTTOMLEFT" relativeTo="$(parent)MemorySummary" offsetY="15" />
 					<Anchor point="TOPRIGHT" offsetX="-30" constrains="X" />

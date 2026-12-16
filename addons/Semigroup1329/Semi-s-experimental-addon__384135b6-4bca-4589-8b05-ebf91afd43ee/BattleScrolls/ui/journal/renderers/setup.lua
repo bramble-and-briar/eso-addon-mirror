@@ -5,7 +5,7 @@
 -- the Infinite Archive progression and boons the fight began with
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

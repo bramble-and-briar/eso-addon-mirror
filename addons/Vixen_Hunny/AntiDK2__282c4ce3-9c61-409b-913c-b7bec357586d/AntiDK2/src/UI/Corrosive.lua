@@ -37,7 +37,7 @@ end
 
 local function SetStatus(crit)
     status:SetText(ADK.Text(crit and "textCorrosiveCrit" or "textCorrosiveHit"))
-    status:SetColor(ADK.RGB(crit and C.DANGER or C.WARN))
+    status:SetColor(ADK.RGB(crit and C.DANGER or C.WARN, 1))
 end
 
 local function Meta(state)

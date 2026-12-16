@@ -1,0 +1,21 @@
+## Title: |c5BCEFAAnti|r |cF5A9B8DK|r 2.0
+## Description: Dragonknight counter-play for PvP: AVOID / ROLL NOW alerts, a Corrosive Armor card, a live DK radar, death recaps and encounter history. Built on LibFights and LibESQL.
+## APIVersion: 101049 101050
+## Author: Vixen Hunny
+## Version: 2.0
+## AddOnVersion: 20
+## DependsOn: LibFights>=10000 LibESQL>=10000 LibAddonMenu-2.0
+## SavedVariables: AntiDK2_SavedVars
+
+src/Core.lua
+src/Data.lua
+src/Trackers.lua
+src/Feed.lua
+src/UI/Kit.lua
+src/UI/Radar.lua
+src/UI/Corrosive.lua
+src/UI/Alerts.lua
+src/UI/Recap.lua
+src/UI/Classic.lua
+src/Settings.lua
+src/Init.lua

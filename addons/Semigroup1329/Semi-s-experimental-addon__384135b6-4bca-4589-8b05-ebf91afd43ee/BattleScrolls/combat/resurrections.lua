@@ -8,7 +8,7 @@
 -- accepts is their choice and not tracked.
 -----------------------------------------------------------
 
-if not SemisPlaygroundCheckAccess() then
+if not BattleScrollsEnvironment.enabled then
     return
 end
 

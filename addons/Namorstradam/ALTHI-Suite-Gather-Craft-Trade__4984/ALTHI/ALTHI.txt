@@ -1,0 +1,104 @@
+## Title: ALTHI Suite – Gather, Craft & Trade
+## Description: Gathering, fishing, surveys, refining, prices, gold and recipe catalogue
+## Author: Althi & Roman (@namorstradam & @bakaroobanzai)
+## Version: 2.3.0
+## AddOnVersion: 20300
+## APIVersion: 101051
+## SavedVariables: ALTHISavedVariables
+## DependsOn: LibCustomMenu>=730
+## OptionalDependsOn: LibAddonMenu-2.0 AwesomeGuildStore TamrielTradeCentre ArkadiusTradeTools MasterMerchant LibHistoire LibMapPins-1.0 LibCharacterKnowledge LibTreasure LibFurnitureCatalogue
+
+Catalog.lua
+ALTHI.lua
+lang/default.lua
+lang/$(language).lua
+LanguageChoices.lua
+Language.lua
+Resources.lua
+Selection.lua
+SourceData.lua
+Sources.lua
+Prices.lua
+Session.lua
+Harvest.lua
+Layout.lua
+UI.lua
+Windows.lua
+Notifications.lua
+Settings.lua
+PriceEditor.lua
+MainSettings.lua
+Fishing.lua
+KeyHints.lua
+Gold.lua
+GoldMail.lua
+GoldHistory.lua
+GoldTrades.lua
+GoldPeriods.lua
+GoldImport.lua
+GoldUI.lua
+SuiteUI.lua
+MailUI.lua
+SuiteTooltip.lua
+MaterialFilters.lua
+ProfessionUI.lua
+InteractionUI.lua
+OpacityUI.lua
+Surveys.lua
+SurveyOpening.lua
+SurveyWindow.lua
+SurveyHUD.lua
+SurveyTravel.lua
+SurveyGroups.lua
+SurveyPolish.lua
+SurveyRecall.lua
+SurveyPerformance.lua
+SurveyStatus.lua
+Refining.lua
+RefiningUI.lua
+SessionDisplay.lua
+SurveyFinish.lua
+TimedDisplay.lua
+SurveyQuotes.lua
+CartographySources.lua
+Cartography.lua
+CartographyPins.lua
+RefiningRemainder.lua
+SurveyAreaTravel.lua
+FishingBite.lua
+SessionYield.lua
+MaterialInfo.lua
+FarmRates.lua
+HeaderFarmToggle.lua
+WindowProfiles.lua
+Waymarks.lua
+WaymarkVolume.lua
+FarmExtras.lua
+FieldDiary.lua
+DiaryBook.lua
+DiaryPolish.lua
+DiaryControls.lua
+DiaryRecording.lua
+DiaryIdle.lua
+SurveyValue.lua
+SurveyValueTooltip.lua
+SurveyValueAuto.lua
+SurveyCaptureUI.lua
+WaymarkBuildMenu.lua
+InventoryPriceData.lua
+InventoryPriceUI.lua
+InventoryPriceSort.lua
+SettingsSetup.lua
+RecipeCatalog.lua
+RecipeFood.lua
+RecipeFoodValues.lua
+RecipeFoodFilterUI.lua
+RecipePricing.lua
+RecipeSalesCounts.lua
+RecipePresentation.lua
+RecipeCatalogUI.lua
+RecipeTradingTooltip.lua
+RecipeCraftingTooltip.lua
+SurveyOwnedPins.lua
+SurveyLibraryPins.lua
+Bindings.xml

@@ -1,6 +1,6 @@
 ## Title: Jump to Search
 ## Author: clubwratt
-## Version: 0.3.1
+## Version: 0.3.2
 ## AddOnVersion: 301
 ## APIVersion: 101050
 ## Description: Press D-pad Right in the inventory, bank, guild bank, guild store, vendor, mail or trade screen to focus the search box without scrolling to the top. Down returns to the item you were on.

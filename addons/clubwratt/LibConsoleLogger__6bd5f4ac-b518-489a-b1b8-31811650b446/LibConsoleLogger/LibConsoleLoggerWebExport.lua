@@ -351,6 +351,12 @@ function WebExport.BufferD(line)
     ring.lines[ring.tail] = s
     ring.bytes = ring.bytes + #s + 1
 
+    -- Drawn on the screen as well, where that is switched on (LibConsoleLoggerScreenLog.lua).
+    local screenLog = LibConsoleLogger.ScreenLog
+    if screenLog then
+        screenLog.Add(s)
+    end
+
     TrimExportBuffer(WebExport.GetMaxLines())
     if ring.lines == nil then
         return

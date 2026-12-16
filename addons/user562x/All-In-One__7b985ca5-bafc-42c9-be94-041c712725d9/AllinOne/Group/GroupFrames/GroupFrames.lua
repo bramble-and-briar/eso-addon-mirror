@@ -237,13 +237,16 @@ end
 function Shared.RoleIcon(role, alliance)
     if role and role ~= LFG_ROLE_INVALID then
         local icon = ZO_GetGamepadRoleIcon(role)
-        if icon then return icon end
+        if icon then return icon, 1, 1, 1 end
     end
-    return ZO_GetAllianceSymbolIcon(alliance or GetUnitAlliance("player")) or ""
+    alliance = alliance or GetUnitAlliance("player")
+    local r, g, b = ME:AllianceColor(alliance)
+    return ZO_GetAllianceSymbolIcon(alliance) or "", r, g, b
 end
 
 function Shared.ClassIcon(classId)
-    return ZO_GetGamepadClassIcon(classId) or ""
+    local r, g, b = ME:ClassColor(classId)
+    return ZO_GetGamepadClassIcon(classId) or "", r, g, b
 end
 
 function Shared.UltPercent(points, cost)

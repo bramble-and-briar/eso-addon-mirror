@@ -1,9 +1,23 @@
 local ALT = AddonLoadingTimes
 
 local LEJ = LibExtendedJournal
+local LAM = LibAddonMenu2
+
+local function BuildCustomAddonChoices()
+	local list = {}
+	ALT.CollectAddonsData()
+	ALT.BuildDependencyGraph()
+	for name, data in pairs(ALT.AddonsData) do
+		if not data.isLibrary and name ~= ALT.name and data.enabled then
+			table.insert(list, name)
+		end
+	end
+	table.sort(list)
+	return list, list
+end
 
 function ALT.RegisterSettingsPanel()
-	local LAM = LibAddonMenu2
+	local customChoices, customChoicesValues = BuildCustomAddonChoices()
 
 	local panelData = {
 		type = "panel",
@@ -33,22 +47,77 @@ function ALT.RegisterSettingsPanel()
 			setFunc = function(value)
 				ALT.SV.reloadDelay = value
 			end,
-			width = "half",
+			width = "full",
 		},
 
 		{
 			type = "button",
 			name = "Start Addons Test",
 			func = function()
-				if not ALT.AddonsData or next(ALT.AddonsData) == nil then
-					ALT.CollectAddonsData()
-				end
+				ALT.CollectAddonsData()
 				ALT.ShowTestConfirmationDialog()
 			end,
 			width = "half",
 			warning = "This will take a while. Move your character into a tavern room to minimize hardware impact on desync. The more addons you got, the longer tests will take.",
 		},
+		{
+			type = "button",
+			name = "Start Libraries Test",
+			func = function()
+				ALT.CollectAddonsData()
+				ALT.ShowTestConfirmationDialog("LIBRARIES")
+			end,
+			width = "half",
+			warning = "Disables ALL addons and libraries for the baseline, then tests libraries one by one. Results overwrite the addon results.",
+		},
 
+		{
+			type = "header",
+			name = "|t35:35:/esoui/art/treeicons/gamepad/gp_tools.dds|t Custom Test",
+		},
+
+		{
+			type = "dropdown",
+			name = "Addon",
+			tooltip = "Pick the addon to test repeatedly.",
+			choices = customChoices,
+			choicesValues = customChoicesValues,
+			getFunc = function() return ALT.SV.customTestAddon end,
+			setFunc = function(value) ALT.SV.customTestAddon = value end,
+			width = "full",
+			reference = "ALT_CUSTOM_ADDON_DROPDOWN",
+		},
+
+		{
+			type = "slider",
+			name = "Iterations",
+			tooltip = "How many times to test the addon.",
+			min = 1,
+			max = 30,
+			step = 1,
+			getFunc = function()
+				return ALT.SV.customTestIterations
+			end,
+			setFunc = function(value)
+				ALT.SV.customTestIterations = value
+			end,
+			width = "half",
+		},
+
+		{
+			type = "button",
+			name = "Start Custom Test",
+			func = function()
+				if not ALT.SV.customTestAddon then
+					d("[ALT] No addon selected for custom test.")
+					return
+				end
+				ALT.CollectAddonsData()
+				ALT.ShowCustomTestConfirmationDialog()
+			end,
+			width = "half",
+			warning = "Runs baseline 3 times, then N iterations of the selected addon. Each iteration = one reload.",
+		},
 		{
 			type = "header",
 			name = "|t35:35:/esoui/art/lfg/gamepad/gp_lfg_groupfinder_editlisting.dds|t Results Display",
@@ -69,8 +138,15 @@ function ALT.RegisterSettingsPanel()
 			name = "Clear Results",
 			tooltip = "Clears all stored test results from memory.",
 			func = function()
-					ALT.ClearTestData()
+					ALT.SV.resultsAddons = {}
+					ALT.SV.resultsLibraries = {}
 					ALT.SV.originalState = {}
+					ALT.SV.baselineAddons = { time = nil, memory = nil }
+					ALT.SV.baselineLibraries = { time = nil, memory = nil }
+					ALT.SV.durationAddons = 0
+					ALT.SV.durationLibraries = 0
+					ALT.SV.customTestResults = {}
+					ALT.SV.durationCustom = 0
 					ReloadUI()
 			end,
 			width = "half",
@@ -91,6 +167,14 @@ function ALT.RegisterSettingsPanel()
 		},
 	}
 
-	LAM:RegisterAddonPanel("ALT_SettingsPanel", panelData)
+	local mySettingsPanel = LAM:RegisterAddonPanel("ALT_SettingsPanel", panelData)
 	LAM:RegisterOptionControls("ALT_SettingsPanel", optionsData)
+
+	CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(panel)
+		if panel ~= mySettingsPanel then return end
+		local newChoices, newValues = BuildCustomAddonChoices()
+		local dropdown = ALT_CUSTOM_ADDON_DROPDOWN
+		dropdown:UpdateChoices(newChoices, newValues)
+		dropdown:UpdateValue()
+	end)
 end

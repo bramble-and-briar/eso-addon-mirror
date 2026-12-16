@@ -41,7 +41,7 @@ end
 
 function FocusBox.Said(box, words, what, rowPad)
   local origin = box:GetParent():GetLeft()
-  Log.Add("ui", "the box round %s: across %.0f to %.0f, the words %.0f to %.0f (%.0f in at the left, %.0f at the "
+  Log.Add("ui U12", "the box round %s: across %.0f to %.0f, the words %.0f to %.0f (%.0f in at the left, %.0f at the "
     .. "right)%s", what, box:GetLeft() - origin, box:GetRight() - origin, words:GetLeft() - origin,
     words:GetRight() - origin, words:GetLeft() - box:GetLeft(), box:GetRight() - words:GetRight(),
     rowPad and string.format("; a row's cursor leaves its words %.0f", rowPad) or "")

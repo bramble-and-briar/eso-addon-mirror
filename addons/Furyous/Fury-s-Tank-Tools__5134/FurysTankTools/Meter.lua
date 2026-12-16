@@ -148,9 +148,6 @@ local function Update()
         SetRow("physHit", Short(100000 * (1 - m.physOpen)) .. " / " .. Short(100000 * (1 - m.physBlock)), T.TEXT)
         SetRow("spellHit", Short(100000 * (1 - m.spellOpen)) .. " / " .. Short(100000 * (1 - m.spellBlock)), T.TEXT)
     end
-    if sv.meterMissed then
-        SetRow("missed", TT.MissedLine(false))
-    end
     if sv.meterRegen then
         RegenRow("stamina", "Stamina regen", STAT_STAMINA_REGEN_COMBAT, POWERTYPE_STAMINA, now)
         RegenRow("magicka", "Magicka regen", STAT_MAGICKA_REGEN_COMBAT, POWERTYPE_MAGICKA, now)
@@ -233,9 +230,6 @@ local function Layout()
         Row("physHit", "100k physical hit", "What is left of a 100,000 physical hit." .. both)
         Row("spellHit", "100k spell hit", "What is left of a 100,000 spell hit." .. both)
     end
-    if sv.meterMissed then
-        Row("missed", "Missed blocks", TT.MissedTip)
-    end
     if sv.meterRegen then
         Row("stamina", "Stamina regen", "Your stamina regen in combat. Red and Stopped when it is 0, for example while you block with stamina.")
         Row("magicka", "Magicka regen", "Your magicka regen in combat. Red and Stopped when it is 0, for example while you block with a destruction staff and Tri Focus.")
@@ -271,7 +265,7 @@ end
 
 -- Applies the saved parts, look and place, and starts or stops the reading.
 local Build
-local PARTS = { "meterResist", "meterExtra", "meterBlock", "meterMitigation", "meterRegen", "meterMissed" }
+local PARTS = { "meterResist", "meterExtra", "meterBlock", "meterMitigation", "meterRegen" }
 
 -- Is any part of the meter turned on? (1.0.27)
 function TT.MeterPartsOn()

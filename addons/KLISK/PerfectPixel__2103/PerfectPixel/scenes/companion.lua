@@ -1,10 +1,11 @@
-local PP = PP ---@class PP
+local PP = PP ---@class (partial) PP
 local namespace	= 'CompanionScene'
 
 PP.companionsScene = function()
 	--===============================================================================================--
 	local sv, def = PP:AddNewSavedVars(0.3, namespace, {
 		unwrappedSkillsTree	= true,
+		enableCompanionSkillsScenePPLook = true,
 	})
 	---------------------------------------------
 	table.insert(PP.optionsData,
@@ -13,18 +14,22 @@ PP.companionsScene = function()
 				 controls = {
 					 --Skills tree---------------------------------
 					 {	type				= "checkbox",
+						  name				= GetString(PP_LAM_ACTIVATE),
+						  getFunc				= function() return sv.enableCompanionSkillsScenePPLook end,
+						  setFunc				= function(value) sv.enableCompanionSkillsScenePPLook = value end,
+						  default				= def.enableCompanionSkillsScenePPLook,
+						  requiresReload		= true,
+					 },
+					 {	type				= "checkbox",
 						  name				= GetString(PP_LAM_SCENE_SKILLS_SKILLS_TREE_UNWRAPPED),
 						  getFunc				= function() return sv.unwrappedSkillsTree end,
 						  setFunc				= function(value) sv.unwrappedSkillsTree = value end,
 						  default				= def.unwrappedSkillsTree,
 						  requiresReload		= true,
+						  disabled 				= function() return not sv.enableCompanionSkillsScenePPLook end,
 					 },
 				 },
 			})
-
-	--===============================================================================================--
-	--Companion keyboard object
-	local companionKeyboard = COMPANION_KEYBOARD
 
 
 	--===============================================================================================--
@@ -33,6 +38,22 @@ PP.companionsScene = function()
 	local companionCharacterKeyboardScene = COMPANION_CHARACTER_KEYBOARD_SCENE
 	local companionCharacterKeyboardFragment = COMPANION_CHARACTER_KEYBOARD_FRAGMENT
 	--OnDeferredInit: No
+
+
+	--Disabled scene in settings?
+	if not sv.enableCompanionSkillsScenePPLook then
+		companionCharacterKeyboardFragment:RegisterCallback("StateChange", function(oldState, newState)
+			if newState == SCENE_SHOWN and HasActiveCompanion() then
+				ZO_SharedThinLeftPanelBackgroundLeft:SetHidden(false)
+				ZO_SharedThinLeftPanelBackgroundRight:SetHidden(false)
+			end
+		end)
+		return
+	end
+
+	--===============================================================================================--
+	--Companion keyboard object
+	local companionKeyboard = COMPANION_KEYBOARD
 
 	local onCompanionCharacterSceneDone = false
 	local function onCompanionCharacterSceneShown()

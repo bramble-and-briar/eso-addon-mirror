@@ -1,0 +1,11 @@
+## Title: |c3FA9F5Trait Research Pro|r
+## Author: Trait Research Pro
+## Version: 1.2.3
+## AddOnVersion: 123
+## APIVersion: 101047 101048
+## Description: Marks items with the traits you choose using FCO ItemSaver's research icon, unmarks traits already known or being researched, and auto-researches marked items at crafting stations.
+## SavedVariables: TraitResearchProSV
+## DependsOn: FCOItemSaver LibAddonMenu-2.0
+
+TraitResearchPro.lua
+Settings.lua

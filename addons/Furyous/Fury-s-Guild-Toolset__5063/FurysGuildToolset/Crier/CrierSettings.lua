@@ -70,11 +70,11 @@ local function TryReminder()
     GC.reminderPending = false
     GC.sv.timerLastAt = GetTimeStamp()     -- saved, so the next one is on time after logouts and reloads
     if GC.sv.timerAutoLoad then
-        GC.Say("Reminder: next rotation message loaded into chat. Press Enter to send.")
+        GC.Say("Reminder: next rotation message loaded into chat. Press Enter to send.", "crier", "imp")
         GC.Post(true)
     else
         ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEW_NOTIFICATION, "Guild Crier: time for a guild message!")
-        GC.Say("Time for a guild message! Use your rotation key or /crier next.")
+        GC.Say("Time for a guild message! Use your rotation key or /fcrier next.", "crier", "alert")
     end
 end
 
@@ -125,12 +125,12 @@ local panel
 
 -- Messages added since the last reload: they are in the menu and rotation, not on this panel yet.
 local addedSinceReload = 0
-local ADD_WARNING = "Does not reload the UI. The new message goes into the /crier menu and the rotation right away, but this settings page only lists it after you type /reloadui. Add as many as you like first."
+local ADD_WARNING = "Does not reload the UI. The new message goes into the /fcrier menu and the rotation right away, but this settings page only lists it after you type /reloadui. Add as many as you like first."
 
 local function Added(where)
     addedSinceReload = addedSinceReload + 1
     GC.MessagesChanged()
-    GC.Say(string.format("Added to %s. It's in the /crier menu and the rotation now. Type /reloadui to see it on this settings page (%d added since your last reload).",
+    GC.Say(string.format("Added to %s. It's in the /fcrier menu and the rotation now. Type /reloadui to see it on this settings page (%d added since your last reload).",
         where, addedSinceReload))
     if panel then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", panel) end
 end
@@ -170,7 +170,7 @@ local function CountLabel(prefix, text)
     return s
 end
 
-local ADD_NOTE = "|cFFC857New messages are in the /crier menu and the rotation as soon as you click Add, but they only show on this settings page after you type /reloadui. Pick the channel and weight here first, because they can only be changed on this page after the reload.|r"
+local ADD_NOTE = "|cFFC857New messages are in the /fcrier menu and the rotation as soon as you click Add, but they only show on this settings page after you type /reloadui. Pick the channel and weight here first, because they can only be changed on this page after the reload.|r"
 
 local function GuildChoices()
     local names, values = {}, {}
@@ -380,7 +380,7 @@ local function SectionSubmenu(cat)
     controls[#controls + 1] = {
         type = "button",
         name = "Add",
-        tooltip = "Adds the message typed above to this section, with the channel and weight picked above, and empties the box for the next one. No reload: it is in the /crier menu and rotation right away and shows on this page after /reloadui.",
+        tooltip = "Adds the message typed above to this section, with the channel and weight picked above, and empties the box for the next one. No reload: it is in the /fcrier menu and rotation right away and shows on this page after /reloadui.",
         width = "half",
         warning = ADD_WARNING,
         func = function()
@@ -577,6 +577,7 @@ local function BuildOptions()
         width = "half",
         func = function() GC.ResetRotation(); GC.Say("Rotation reset.") end,
     }
+    o[#o + 1] = GT.Theme.ChatLines("crier", "The reminder's chat line.")   -- 2026.12.11: Chat messages levels
 
     -- Messages
     local cats = GC.Categories()

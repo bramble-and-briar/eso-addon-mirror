@@ -15,6 +15,9 @@ Shared.STATUS_NAME     = EVENT_NAME .. "Status"
 local ONE_MS          = 30000
 local MANY_MS         = 60000
 Shared.SEARCH_WAIT_MS  = 30000
+Shared.QUIET_EXTRA_MS  = 30000
+Shared.BACKOFF_MAX     = 2
+Shared.BACKOFF_MS      = 120000
 Shared.STATUS_MS       = 1000
 Shared.MOVE_SPEED      = 500
 Shared.SCALE_SPEED     = 40
@@ -401,8 +404,32 @@ end
 function Shared.RefreshDelay()
     local count = Shared.CategoryCount()
     if count == 0 then return nil end
-    if count > 1 then return MANY_MS end
-    return ONE_MS
+    local delay = count > 1 and MANY_MS or ONE_MS
+    local backoff = Shared.backoff or 0
+    if backoff > 0 then delay = zo_min(zo_max(delay, ONE_MS * 2) * 2 ^ (backoff - 1), Shared.BACKOFF_MS) end
+    return delay
+end
+
+function Shared.MonitorSearching()
+    if Shared.GroupFinderShowing() then return false end
+    return Shared.scanActive or (Shared.quietUntil ~= nil and Shared.Now() < Shared.quietUntil)
+end
+
+local function HookAlerts()
+    if Shared.alertsHooked or not ZO_AlertText_GetHandlers then return end
+    local handlers = ZO_AlertText_GetHandlers()
+    if type(handlers) ~= "table" then return end
+    local function Quiet(eventId)
+        local original = eventId and handlers[eventId]
+        if type(original) ~= "function" then return end
+        handlers[eventId] = function(...)
+            if Shared.MonitorSearching() then return end
+            return original(...)
+        end
+    end
+    Quiet(EVENT_GROUP_FINDER_LONG_SEARCH_WARNING)
+    Quiet(EVENT_GROUP_FINDER_SEARCH_COMPLETE)
+    Shared.alertsHooked = true
 end
 
 function Shared.BuildTasks(tasks)
@@ -779,6 +806,7 @@ end
 --------------------------------------------------
 function GF:Init()
     if not Shared.ApiReady() then return end
+    HookAlerts()
     self:CreatePanel()
     SCENE_MANAGER:RegisterCallback("SceneStateChanged", OnSceneChanged)
     Shared.InstallKeybinds()

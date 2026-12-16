@@ -1,0 +1,32 @@
+<GuiXml>
+    <Controls>
+
+        <!-- ============================================================
+             罗盘标记（虚拟控件，由控件池复制）
+             ============================================================ -->
+        <Texture name="AAA_CompassPin"
+                 virtual="true"
+                 textureFile="AethlunaAntiquitiesAssistant/Textures/icon_shovel.dds"
+                 pixelRoundingEnabled="false"
+                 hidden="true" />
+
+        <!-- ============================================================
+             3D 世界光柱
+             ============================================================ -->
+        <Control name="AAA_WorldPin" virtual="true">
+            <Controls>
+                <Texture name="$(parent)Beam"
+                         textureFile="AethlunaAntiquitiesAssistant/Textures/beam.dds" />
+                <Texture name="$(parent)Icon"
+                         textureFile="AethlunaAntiquitiesAssistant/Textures/icon_shovel.dds" />
+            </Controls>
+        </Control>
+
+        <!-- 3D 光柱的容器（必须创建 3D 渲染空间） -->
+        <TopLevelControl name="AAA_WorldPins" layer="0" level="0" hidden="false">
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />
+            <Dimensions x="1" y="1" />
+        </TopLevelControl>
+
+    </Controls>
+</GuiXml>

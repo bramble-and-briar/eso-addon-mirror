@@ -1328,10 +1328,15 @@ end
 
 -- Translate. Returns the English, a list of the Japanese it could not read (empty when
 -- everything was understood), and how many pieces it did read.
-function T.TranslateJaToEn(text)
+function T.TranslateJaToEn(text, skipGroup)
 	T.ReclaimTemporaryMemory()
 	local out, unknown, known = {}, {}, 0
-	local pieces = T.JaSegment(tostring(text or ""))
+	text = tostring(text or "")
+	if not skipGroup and T.GroupChat and not CURATED[text] then
+		local line, missing, count = T.GroupChat.ReadJapanese(text)
+		if line then return line, missing, count end
+	end
+	local pieces = T.JaSegment(text)
 
 	-- The clause being read: who (は/が), what (を), the noun phrase still open, where.
 	local subject, object, phrase = nil, nil, {}

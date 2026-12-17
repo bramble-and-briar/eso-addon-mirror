@@ -21,7 +21,10 @@ HE.PAPERS = {
     { key = "scroll2",    label = "Scroll, ribboned",        medium = 5, page = "page_scroll2.dds", textLeft = -235, textRight = 235, textTop = -360 },
     { key = "crumbling",  label = "Crumbling fragment",      medium = 5, page = "page_crumbling.dds" },
     { key = "hide",       label = "Stretched hide",          medium = 5, page = "page_hide.dds", softBurn = true, textLeft = -185, textRight = 185, textTop = -320, textBottom = 320, ink = { 0.22, 0.12, 0.06, 1 } },
-    { key = "logbook",    label = "Ship's logbook",          medium = 5, page = "page_logbook.dds", textLeft = -165, textRight = 225, textTop = -362 },   -- start under the printed column headings (Dec 8)
+    { key = "logbook",    label = "Ship's logbook, torn-out page", medium = 5, page = "page_logbook.dds", textLeft = -165, textRight = 225, textTop = -362 },   -- start under the printed column headings (Dec 8). The heading reads backwards ON PURPOSE: it's the back of a page ripped out of a book, the printing showing through (user, Dec 14 2026: keep it)
+    { key = "ledger",     label = "Ledger (title = whose account)", fit = true, medium = 5, page = "page_ledger.dds", textLeft = -262, textRight = 112, textTop = -344, textBottom = 398, ink = { 0.18, 0.20, 0.16, 1 }, titleInk = { 0.20, 0.18, 0.30, 1 },
+      titleBox = { left = -150, right = 270, top = -440, bottom = -398 } },   -- 1.3.0, user Dec 14 2026: "an actual ledger page for our banker friend"; the title is written on the Account of line
+    { key = "captainslog",label = "Ship's log (captain's logbook)", fit = true, medium = 5, page = "page_captainslog.dds", textLeft = -185, textRight = 255, textTop = -326, textBottom = 420, ink = { 0.22, 0.15, 0.09, 1 } },   -- 1.3.0, user Dec 14 2026: "a proper ship's log"
     { key = "brass",      label = "Brass plate",             medium = 5, page = "page_brass.dds", textTop = -288,
       titleBox = { left = -158, right = 158, top = -436, bottom = -318 } },   -- title between the gears, above the rule (Dec 8)
     { key = "scouting",   label = "Scouting report",         medium = 5, page = "page_scouting.dds", textLeft = -220, textRight = 220, textTop = -335, textBottom = 290, ink = { 0.19, 0.14, 0.09, 1 } },
@@ -102,6 +105,8 @@ HE.PAPERS = {
     { key = "librarycard2", label = "Library card, Eyevea (Ulfsild's)", fit = true, medium = 5, page = "page_librarycard_eyevea.dds", textLeft = -210, textRight = 210, textTop = -362, textBottom = 28, ink = { 0.18, 0.14, 0.10, 1 } },
     { key = "healer",     label = "Healer's case notes (title = the patient)", fit = true, medium = 5, page = "page_healer.dds", textLeft = -205, textRight = 205, textTop = -357, textBottom = 200, ink = { 0.16, 0.14, 0.12, 1 }, titleInk = { 0.12, 0.33, 0.36, 1 } },
     { key = "apothecary", label = "Apothecary prescription (title = the patient)", fit = true, medium = 5, page = "page_apothecary.dds", textLeft = -120, textRight = 215, textTop = -347, textBottom = 212, ink = { 0.16, 0.14, 0.12, 1 }, titleInk = { 0.16, 0.40, 0.30, 1 } },
+    { key = "ayleid",     label = "Ayleid tablet",           fit = true, medium = 5, page = "page_ayleid_tablet.dds", textLeft = -205, textRight = 205, textTop = -392, textBottom = 395, ink = { 0.22, 0.26, 0.34, 1 }, titleInk = { 0.20, 0.42, 0.66, 1 } },
+    { key = "altmer",     label = "Altmer marble",           fit = true, medium = 5, page = "page_altmer_marble.dds", textLeft = -205, textRight = 205, textTop = -385, textBottom = 385, ink = { 0.20, 0.18, 0.14, 1 }, titleInk = { 0.55, 0.40, 0.10, 1 } },
     { key = "debt",       label = "Notice of debt",          fit = true, medium = 5, page = "page_debt.dds", textLeft = -205, textRight = 205, textTop = -335, textBottom = 210, ink = { 0.18, 0.12, 0.08, 1 }, titleInk = { 0.49, 0.08, 0.08, 1 } },
     { key = "deed",       label = "Deed of ownership",       fit = true, medium = 5, page = "page_deed.dds", textLeft = -190, textRight = 190, textTop = -390, textBottom = 330, ink = { 0.20, 0.13, 0.07, 1 } },
 }
@@ -128,6 +133,8 @@ HE.VOICES = {
     { key = "machine",  label = "Machine stamp",     t = "StalinistOne", ts = 30, b = "CinzelDecorative", bs = 24 },
     { key = "brush",    label = "Brush strokes",     t = "WaterBrush", ts = 44, b = "WaterBrush", bs = 32 },
     { key = "thin",     label = "Thin capitals",     t = "Aboreto", ts = 34, b = "Aboreto", bs = 24 },
+    { key = "ayleid",   label = "Ayleid script title", t = "HE_Ayleid", ts = 40, b = "CinzelDecorative", bs = 26 },
+    { key = "ayleidall",label = "Ayleid script, all of it", t = "HE_Ayleid", ts = 40, b = "HE_Ayleid", bs = 28 },
     { key = "runes",    label = "Nord runes title",  t = "NotoSansRunic", ts = 40, b = "UncialAntiqua", bs = 28, runes = true },
 }
 
@@ -149,6 +156,8 @@ HE.INKS = {
     { key = "ichor",  label = "Glowing ichor",  c = { 0.72, 0.95, 0.60, 1 } },
     { key = "gold",   label = "Gold leaf",      c = { 0.55, 0.42, 0.12, 1 } },
     { key = "royal",  label = "Royal purple",   c = { 0.30, 0.10, 0.40, 1 } },
+    { key = "welkynd",label = "Welkynd light",  c = { 0.55, 0.82, 1.00, 1 } },     -- 1.3.0, Ayleid: best on dark papers
+    { key = "meteoric",label = "Meteoric silver",c = { 0.50, 0.54, 0.60, 1 } },
 }
 
 HE.OVERLAYS = {

@@ -5,7 +5,6 @@
 
 local TravelWheelAcceptActions = {}
 
-local Log = TravelWheel.Log
 local Alert = TravelWheel.Alert
 local Utils = TravelWheel.AcceptUtils
 
@@ -39,9 +38,7 @@ local function Schedule(key, waitSeconds, label, stillReady, accept)
             return
         end
         pending[key] = DONE
-        local ready = stillReady()
-        Log(string.format("accept %s after %d s ready=%s", key, waitSeconds, tostring(ready)))
-        if ready then
+        if stillReady() then
             accept()
         end
     end
@@ -72,8 +69,6 @@ local function OnReadyCheckUpdated()
     local activityType, _, remainingSeconds = GetLFGReadyCheckNotificationInfo()
     local kind = Utils.ActivityKind(activityType)
     local waitSeconds = kind and Utils.WaitSeconds(TravelWheel.state.savedVars.accept[kind], remainingSeconds)
-    Log(string.format("ready check activityType=%s kind=%s remaining=%s wait=%s",
-        tostring(activityType), tostring(kind), tostring(remainingSeconds), tostring(waitSeconds)))
     if waitSeconds then
         Schedule(READY_CHECK_KEY, waitSeconds, kind, ReadyCheckStillReady, AcceptLFGReadyCheckNotification)
     end
@@ -94,8 +89,6 @@ local function OnCampaignQueueStateChanged(campaignId, isGroup, queueState)
 
     local remainingSeconds = GetCampaignQueueRemainingConfirmationSeconds(campaignId, isGroup)
     local waitSeconds = Utils.WaitSeconds(TravelWheel.state.savedVars.accept.campaign, remainingSeconds)
-    Log(string.format("campaign %d group=%s ready remaining=%s wait=%s",
-        campaignId, tostring(isGroup), tostring(remainingSeconds), tostring(waitSeconds)))
     if waitSeconds then
         Schedule(key, waitSeconds, "campaign", function()
             return GetCampaignQueueState(campaignId, isGroup) == CAMPAIGN_QUEUE_REQUEST_STATE_CONFIRMING

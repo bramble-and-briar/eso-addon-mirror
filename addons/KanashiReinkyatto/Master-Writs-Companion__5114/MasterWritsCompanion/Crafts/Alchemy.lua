@@ -238,20 +238,6 @@ function MasterWritsCompanion.Alchemy.Permutations(items)
   return result
 end
 
-local function HasAll(ids)
-  for _, itemId in ipairs(ids) do
-    if not SlotOf(itemId) then return false end
-  end
-  return true
-end
-
--- The first combination (they come ranked) whose reagents are all in the bag or craft bag, or nil.
-function MasterWritsCompanion.Alchemy.FirstAtHand(combos)
-  for _, combo in ipairs(combos) do
-    if HasAll(combo) then return combo end
-  end
-end
-
 -- Order key of an effect set ("1,3,29" -> "01,03,29"): same-name writs sort by effect ids, in any language.
 function MasterWritsCompanion.Alchemy.EffectOrder(effectKey)
   return (((effectKey or ""):gsub("%d+", function(id) return string.format("%02d", tonumber(id)) end)))

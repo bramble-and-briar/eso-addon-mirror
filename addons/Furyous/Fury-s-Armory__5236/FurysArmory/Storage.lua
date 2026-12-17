@@ -460,7 +460,7 @@ local function BankOpened()
     if pending.gear then
         target = { gear = pending.gear }
     else
-        local var = pending.id and c.vars[pending.id]
+        local var = pending.id and A.Var(pending.id)
         if not var or c.current ~= pending.id then return end
         target = var.snap
     end
@@ -471,7 +471,7 @@ local function BankOpened()
     local back = A.Storage().putBack and #A.BackMoves(pending.back, target, pending.id) or 0
     if out + back == 0 then return end
     -- 2026.12.15.47: asks first. This used to start by itself at every bank open, even days later.
-    local name = pending.name or c.vars[pending.id].name
+    local name = pending.name or A.Var(pending.id).name
     local function Count(n) return n == 1 and "1 piece" or (n .. " pieces") end
     local parts = {}
     if out > 0 then parts[#parts + 1] = Count(out) .. " out of the bank and on" end
@@ -504,7 +504,7 @@ end
 
 local function OnCloseBank()
     RememberClosingChest()
-    A.HideBankSide()
+    A.HideBankSide("bank")
 end
 
 -- Only while Fury's Armory and Gear storage are both on. Off means off: no events.
@@ -515,7 +515,7 @@ function A.StorageListen()
         EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_OPEN_BANK, OnOpenBank)
         EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_CLOSE_BANK, OnCloseBank)
     else
-        A.HideBankSide()
+        A.HideBankSide("bank")
     end
 end
 

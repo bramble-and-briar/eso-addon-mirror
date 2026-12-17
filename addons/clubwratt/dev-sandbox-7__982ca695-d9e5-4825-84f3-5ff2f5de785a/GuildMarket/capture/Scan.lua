@@ -17,10 +17,12 @@
 --                              begins a scan of the trader that is open. `asked`: the player asked for it (a
 --                              screen's button); without it a scan begins only while the player has started no
 --                              search of his own this visit. Refused: "no trader", "his search", "running",
+--                              "save error" (the game raised its save error in this game run: capture/SaveError),
 --                              "forgetting" (the trader scans are being forgotten: facts/Forget), "a read is open" (whose: "the last scan's end", "a page of a search of one item", "a
 --                              page of his search": the read being written), and whatever the flow's first step
 --                              ends as ("no room", "filters")
---   Scan.Stop(why)             ends the scan under way; what it read is kept
+--   Scan.Stop(why)             ends the scan under way; what it read is kept. The game's save error ends one so,
+--                              as "save error"
 --   Scan.ByItself(on)          whether anything may begin by itself as a trader opens (it may until told
 --                              otherwise: a test's switch)
 --   the one rule of what begins by itself at the store open (Here, below), from where he opened
@@ -123,12 +125,11 @@
 -- What stops it: the trader left ("left"), a search not its own ("his search"), a page asked for that the game
 -- gave up unsent ("given up": its pending search was cancelled), a page that never comes after
 -- TRIES_MOST asks ("no answer"), the pool near its limit ("no room": one line in the log), PAGES_MOST pages, a
--- page of a take-up by its record out of the order asked (TakeUp.DISORDERED: one line in the log), a cancel. However it ends, the read is ended once and "scan ended" is told once.
+-- page of a take-up by its record out of the order asked (TakeUp.DISORDERED), a cancel. However it ends, the read is ended once and "scan ended" is told once.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
 local Signal = GM.Signal
-local Text = GM.Text
 local Flow = GM.Flow
 local Work = GM.Work
 local Room = GM.Room
@@ -142,6 +143,7 @@ local TakeUp = GM.TakeUp
 local ScanBar = GM.ScanBar
 local Items = GM.Items
 local Forget = GM.Forget
+local SaveError = GM.SaveError
 
 local Scan = {}
 
@@ -359,7 +361,6 @@ Flow.Step("scan: begin", function(flow)
   c.guildId, c.guildName, c.began, c.beganS = guildId, guildName, Clock.Ms(), Clock.Seconds()
   local takeUp, why = TakeUp.Of(guildId)
   if why then
-    Log.Add("scan S03", "%s: begins at the first page, not taken up: %s", guildName, why)
     c.notWhy = why
   end
   if not takeUp then
@@ -389,10 +390,6 @@ Flow.Step("scan: begin", function(flow)
   ScanBar.Begin(c, guildId)
   AddJob("gather", "scan: the known listings", GatherStep)
   Signal.Emit("scan began", guildId, c.takenUp == true, c.takenUp and (c.jump or from) or 0, not c.takenUp and c.notWhy or nil)
-  if c.takenUp then
-    Log.Add("scan S03", "%s: the scan stopped %s min before goes on from page %s, %s", guildName, c.upMin,
-      Text.Whole((c.jump or from) + 1), c.same and "on its own read" or "by its record (its read was let go since)")
-  end
   return Flow.NEXT
 end)
 
@@ -581,6 +578,9 @@ function Scan.Start(asked)
   if not asked and TradingHouse.Searched() > 0 then
     return nil, "his search"
   end
+  if SaveError.Heard() then
+    return nil, "save error"
+  end
   if Forget.Running() then
     return nil, "forgetting"
   end
@@ -661,6 +661,12 @@ end)
 
 Signal.On("trader left", function()
   Scan.Stop("left")
+end)
+
+Signal.On(SaveError.HEARD, function(_, _, stops)
+  if stops then
+    Scan.Stop("save error")
+  end
 end)
 
 -- A request went out: the scan's own search is learned by it, and one that is not its own stops it.

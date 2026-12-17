@@ -1,22 +1,29 @@
--- Scans: the Scans tab (the specification's section 2) and Your Guilds. A row is a trader (TraderRows), or a guild
--- never scanned; a press opens the guild's Sales and Square held its Listings (Nav's `press` and `hold` on the places
--- `scans` and `guilds`: the two pages of the guild's overlay); the action `yourGuilds` opens Your Guilds.
+-- Scans: the Scans tab (the specification's section 2), the Districts and a district's Stalls. A row of the Scans is
+-- a trader (TraderRows), or a guild never scanned; a press opens the guild's Sales and Square held its Listings (Nav's
+-- `press` and `hold` on the places `scans` and `stalls`: the two pages of the guild's overlay); the action
+-- `districts` opens the Districts, where a press on a district opens its Stalls.
 --
 --   view   "scans"       columns name, listings, where, items, sellers, full, updated, soldPerDay; first sorted by
 --                        Full, newest first; no filters. Its reading reads no listing. The rows: every trader on
 --                        record, and every guild on record this week whose trader was never read, in three groups
 --                        with a line between two (TraderRows.Read), the sort inside each
---   view   "guilds"      Your Guilds: the same view, its rows those of his guilds alone (James, 2026-12-12: "the
---                        'your guilds' page needs to show guilds the same way with the stars and the samr data as
---                        any other guild on the scan page"); the figures of his guild's sales are in the words
---                        beside its row, on both pages (YourGuilds.Words)
---   action "yourGuilds"  left stick (L3; James, 2026-12-11 21:35: "L3 your guilds"), "Your Guilds", rowless: Shell.Open("guilds")
+--                        The figures of his guild's sales are in the words beside its row (YourGuilds.Words)
+--   view   "districts"   the Scans by place (features/scans/Districts): columns district, traders, listings, sellers,
+--                        updated, soldPerDay, sellRate; first sorted by Sell Rate, the highest first (James,
+--                        2026-12-16: "strip out the L3 (your guilds view) and change that view on pressing L3 into
+--                        this district view, which should still be sortable and everything")
+--   view   "stalls"      a district's Stalls: the Scans' rows of the traders standing at ask.given.place, made by the
+--                        one row maker, so a guild shows there as on the Scans; columns stall (the trader it hired),
+--                        name (headed Guild), listings, sellers, updated, soldPerDay, sellRate; first sorted by Sell
+--                        Rate (his: "it shows specific stall information rather than guild information. It can show
+--                        you who owns that stall for the current week")
+--   action "districts"   left stick (L3; it was Your Guilds'), "Districts", rowless: Shell.Open("districts")
 --   action "reloadUI"    quinary (Triangle held; James, 2026-12-11 21:35: "I want holding Triangle to be Reload UI
---                        rather than just a press"), "Reload UI", rowless, on the Scans and on Your Guilds: the game's own reload,
+--                        rather than just a press"), "Reload UI", rowless, on these three pages: the game's own reload,
 --                        ReloadUI("ingame"), at once and with no question, as the game's add-on manager reloads
 --                        (zo_addonmanager_gamepad.lua:609); one ui: line first, which the log library keeps across it
 --   status               two lines above the table, where other pages have their filter row (capture/Standing), on
---                        both views: where his guilds' sales history stands; TSC Price Fetcher's prices with what he
+--                        the three views: where his guilds' sales history stands; TSC Price Fetcher's prices with what he
 --                        can do next. Beside them the add-ons' memory as a gauge (ui/Gauge; James, 2026-12-12: "Show
 --                        the addon memory like green yellow and red on bar, anything below 60 is green. Make it look
 --                        cool, like a gradient"; and of 0.1.94's: "Make the addon memory bar thinner, lets just use
@@ -26,7 +33,7 @@
 --                        read and the gauge drawn as the lines are made
 --
 -- The Scans open on their first row however he comes to them, as every place does (ui/Shell.lua); Back from a
--- guild's pages returns to the row pressed. While the Scans or Your Guilds is on show, a scan's beginning, each of its pages, its end, a trader opened, a
+-- guild's pages returns to the row pressed. While the Scans, the Districts or the Stalls are on show, a scan's beginning, each of its pages, its end, a trader opened, a
 -- guild's history read, its days read come whole (HistoryHeld.WHOLE: the timer after its name becomes the star),
 -- his guilds' sums made whole anew (GuildSales.MADE) and a move of TSC's prices (Standing.MOVED) ask the reading and
 -- the status lines again, so the trader
@@ -37,7 +44,7 @@
 -- "Here" (Here, through TraderRows.Here) is learned as a store opens at a guild trader's stall he walked up to, by the
 -- place TradingHouse.Where reads: a guild store opened from a banker says nothing of where he stands, and leaves it as
 -- it was. It is learned too from the game's names as he arrives or walks into another place (Here.MOVED), which reads
--- the Scans and Your Guilds again with the cursor where it was.
+-- the page on show again with the cursor where it was.
 local GM = GuildMarket
 local Signal = GM.Signal
 local Loop = GM.Loop
@@ -49,6 +56,7 @@ local History = GM.History
 local HistoryHeld = GM.HistoryHeld
 local Clock = GM.Clock
 local TraderRows = GM.TraderRows
+local Districts = GM.Districts
 local Here = GM.Here
 local TradingHouse = GM.TradingHouse
 local Standing = GM.Standing
@@ -110,44 +118,93 @@ local function Column(id, header, first, kind, about)
     about = about }
 end
 
--- The Scans' view, and Your Guilds as the same view narrowed to his guilds (`mine`): one declaration, so a guild of
--- his shows on both with the same columns, cells, marks, words beside and status lines.
-local function Declare(name, mine)
-  Views.Declare({
-    name = name,
-    columns = {
-      Column("name", "Trader", "up", "name",
-        "The guild that holds this trader; after yours, a gold star once its last 28 days of sales are held, a timer while fewer are, a grey Leave Guild icon once you left it. Its colour is how long ago its store was scanned whole: green within 6 hours, white today, orange in 3 days, red older, grey never."),
-      Column("listings", "Listings", "down", "figure",
-        "How many listings its store held at its last full scan."),
-      Column("where", "Where", "up", "words",
-        "Where the trader stands this week."),
-      Column("items", "Items", "down", "figure",
-        "How many different items its store held at its last full scan."),
-      Column("sellers", "Sellers", "down", "figure",
-        "How many different sellers had listings there at its last full scan."),
-      Column("full", "Full", "down", "figure",
-        "How long ago its whole store was last scanned, every page to the end; \"never\" if it never has been."),
-      Column("updated", "Updated", "down", "figure",
-        "How long ago new listings were last read there, by a full scan or one that stopped early."),
-      Column("soldPerDay", "Sold/Day", "down", "figure",
-        "About how many listings sell there a day. \"~\" marks an estimate from two full scans of this trader week more than 2 hours apart; on your own guild, its real figure from its sales history follows in parentheses, or stands alone where there is no estimate yet. Gold where the trader is busy."),
-    },
-    sort = { column = "full", order = "down" },
-    read = function(ask, rows) return TraderRows.Read(CALLER, ask, rows, mine) end,
-    group = function(row) return TraderRows.Group(row) end,
-    empty = mine and "No guild of yours is on record yet." or "No trader matches.",
-    beside = function(row) return TraderRows.Beside(row) end,
-    get = function(row, name) return TraderRows.Get(row, name) end,
-    status = Status,
-  })
+-- The columns of a trader's row, each declared once: the Scans show eight of them, a district's Stalls six with the
+-- stall before them and the sell rate after, so a guild shows on both with the same cells, marks and words.
+local NAME = "The guild that holds this trader; after yours, a gold star once its last 28 days of sales are held, a timer while fewer are, a grey Leave Guild icon once you left it. Its colour is how long ago its store was scanned whole: green within 6 hours, orange in 3 days, red older, grey never."
+local LISTINGS = Column("listings", "Listings", "down", "figure", "How many listings its store held at its last full scan.")
+local SELLERS = Column("sellers", "Sellers", "down", "figure",
+  "How many different sellers have listings there: set at its last full scan, then raised by a new seller any later scan "
+    .. "meets.")
+local UPDATED = Column("updated", "Updated", "down", "figure",
+  "How long ago new listings were last read there, by a full scan or one that stopped early.")
+local SOLD = Column("soldPerDay", "Sold/Day", "down", "figure",
+  "About how many listings sell there a day. \"~\" marks an estimate from two full scans of this trader week more than 2 hours apart; on your own guild, its real figure from its sales history follows in parentheses, or stands alone where there is no estimate yet. Gold where the trader is busy.")
+-- What every sell rate's sentence begins with: the one place that says what the figure is.
+local RATE = "Of every 100 listings standing there, about how many sell a day. "
+
+Views.Declare({
+  name = "scans",
+  columns = {
+    Column("name", "Trader", "up", "name", NAME),
+    LISTINGS,
+    Column("where", "Where", "up", "words", "Where the trader stands this week."),
+    Column("items", "Items", "down", "figure", "How many different items its store held at its last full scan."),
+    SELLERS,
+    Column("full", "Full", "down", "figure",
+      "How long ago its whole store was last scanned, every page to the end; \"never\" if it never has been."),
+    UPDATED,
+    SOLD,
+  },
+  sort = { column = "full", order = "down" },
+  read = function(ask, rows) return TraderRows.Read(CALLER, ask, rows) end,
+  group = function(row) return TraderRows.Group(row) end,
+  empty = "No trader matches.",
+  beside = function(row) return TraderRows.Beside(row) end,
+  get = function(row, name) return TraderRows.Get(row, name) end,
+  status = Status,
+})
+
+Views.Declare({
+  name = "stalls",
+  columns = {
+    { id = "stall", header = "Stall", sorts = true, first = "up", kind = "name", cell = Districts.Stall,
+      about = "The trader this guild hired this week: the stall it sells from. Smart Trader names it; \"not known\" where it names none." },
+    Column("name", "Guild", "up", "words", NAME),
+    LISTINGS,
+    SELLERS,
+    UPDATED,
+    SOLD,
+    { id = "sellRate", header = "Sell Rate", sorts = true, first = "down", kind = "figure", cell = Districts.Rate,
+      about = RATE .. "The stall's own, over every guild scanned there in 28 days, once a guild other than its holder has been; until then its holder's Sold/Day over its listings." },
+  },
+  sort = { column = "sellRate", order = "down" },
+  read = function(ask, rows) return TraderRows.Read(CALLER, ask, rows, ask.given and ask.given.place or "") end,
+  group = function(row) return TraderRows.Group(row) end,
+  empty = "No trader is on record there this week.",
+  beside = function(row) return Districts.StallBeside(row) end,
+  get = function(row, name) return TraderRows.Get(row, name) end,
+  status = Status,
+})
+
+local function Of(id, header, first, kind, about)
+  return { id = id, header = header, sorts = true, first = first, kind = kind, cell = Districts.Cell(id), about = about }
 end
 
-Declare("scans", false)
-Declare("guilds", true)
+Views.Declare({
+  name = "districts",
+  columns = {
+    Of("district", "District", "up", "name",
+      "A place where guild traders stand this week, as Smart Trader names it; your own district first. A city's outlaws' refuge is a district of its own."),
+    Of("traders", "Traders", "down", "figure", "How many guilds' traders stand there this week on record."),
+    Of("listings", "Listings", "down", "figure", "The listings of the stores there, summed over those scanned whole."),
+    Of("sellers", "Sellers", "down", "figure", "The sellers of the stores there, summed over those scanned whole."),
+    Of("updated", "Updated", "down", "figure", "How long ago new listings were last read at any trader there."),
+    Of("soldPerDay", "Sold/Day", "down", "figure",
+      "About how many listings sell a day at all its traders together. \"~\" where every trader there is measured; \"?\" where a part is a guess; \"+\" where a trader there has no figure yet, so the district sells at least this."),
+    Of("sellRate", "Sell Rate", "down", "figure",
+      RATE .. "The middle one of the stores measured there, so one very large guild does not speak for the district."),
+  },
+  sort = { column = "sellRate", order = "down" },
+  read = function(ask, rows) return Districts.Read(CALLER, ask, rows) end,
+  group = function(row) return Districts.Group(row) end,
+  empty = "No trader is on record yet.",
+  beside = function(row) return Districts.Beside(row) end,
+  get = function(row, name) return Districts.Get(row, name) end,
+  status = Status,
+})
 
-Actions.Declare({ id = "yourGuilds", label = "Your Guilds", button = "left stick", rowless = true,
-  run = function() Shell.Open("guilds") end })
+Actions.Declare({ id = "districts", label = "Districts", button = "left stick", rowless = true,
+  run = function() Shell.Open("districts") end })
 
 Actions.Declare({ id = "reloadUI", label = "Reload UI", button = "quinary", rowless = true,
   run = function(_, place)
@@ -157,7 +214,7 @@ Actions.Declare({ id = "reloadUI", label = "Reload UI", button = "quinary", rowl
 
 local function AgainAt(cursor)
   local place = Shell.Place()
-  if place and (place.view == "scans" or place.view == "guilds") then
+  if place and (place.view == "scans" or place.view == "districts" or place.view == "stalls") then
     Shell.Again(cursor)
   end
 end

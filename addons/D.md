@@ -95,6 +95,10 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [dev sandbox](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox__436f6695-4798-423f-b276-d8c46cbd938e) | clubwratt | Console | — |
 | [dev sandbox 11](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-11__e4eb48bf-8903-4e63-b182-92e1c3f7f74b) | clubwratt | Console | — |
 | [dev sandbox 12](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-12__ac2d85ca-1d2d-4d30-9ceb-ccbdf4045063) | clubwratt | Console | — |
+| [dev sandbox 13](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-13__fdf1aa00-6b69-4397-9f27-dbb4a7900071) | clubwratt | Console | — |
+| [dev sandbox 14](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-14__53a25219-d928-4503-9bb8-3443e1186940) | clubwratt | Console | — |
+| [dev sandbox 15](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-15__7454045b-23ca-4848-9230-b585e1aabe15) | clubwratt | Console | — |
+| [dev sandbox 17](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-17__05371631-0f6c-4d8c-8655-dd2bf32439ba) | clubwratt | Console | — |
 | [dev sandbox 2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-2__bc6b3b76-f701-4533-9492-c50acb1783bc) | clubwratt | Console | — |
 | [dev sandbox 3](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-3__3a4024fc-1465-4e5e-a96f-6d6b6a781497) | clubwratt | Console | — |
 | [dev sandbox 4](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-4__f16394fb-891b-4101-b0ac-d3611ec1b527) | clubwratt | Console | — |

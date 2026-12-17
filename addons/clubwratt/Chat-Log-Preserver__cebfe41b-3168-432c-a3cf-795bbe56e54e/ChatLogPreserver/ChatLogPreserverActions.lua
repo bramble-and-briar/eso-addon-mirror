@@ -55,17 +55,7 @@ local function ShouldCapture()
     return settings.enabled == true
 end
 
--- A line saved in pieces is rare and worth knowing of: it goes to LibConsoleLogger's buffer (never chat)
--- when that library is installed, which is the author's own debugging set-up.
-local function NoteLongLine(message, pieces)
-    local library = rawget(_G, "LibConsoleLogger")
-    if not library or not library.For then
-        return
-    end
-    library:For(ChatLogPreserver.name):Buffer(ChatLogPreserver.Utils.LongLineNote(message, pieces))
-end
-
-local function AppendHistory(message, category)
+local function AppendHistory(entry)
     local savedVars = GetSavedVars()
     local settings = GetSettings()
     if not savedVars or not settings then
@@ -76,37 +66,58 @@ local function AppendHistory(message, category)
         savedVars.history = {}
     end
 
-    local entry = ChatLogPreserver.Utils.SavedEntry(message, category)
     savedVars.history[#savedVars.history + 1] = entry
 
     ChatLogPreserver.Utils.TrimHistory(savedVars.history, settings.maxEntries or 0)
     NotifyLogDialog(savedVars.history)
-    -- Last, so the history is whole whatever the library does with the note.
-    if entry.parts then
-        NoteLongLine(message, #entry.parts)
-    end
 end
 
-local function OnFormattedChatMessage(message, category)
-    -- Both are saved: the game sends text and a numbered category, and anything else stays out.
+-- A line's own colour, as hex: the game gives one only to the kill feed (ZO_WHITE, chathandlers.lua:295).
+local function ColorHexOf(overrideColorDef)
+    if type(overrideColorDef) == "table" and type(overrideColorDef.ToARGBHex) == "function" then
+        return overrideColorDef:ToARGBHex()
+    end
+    return nil
+end
+
+-- The router's seven values (chathandlers.lua:416). The narration is not saved: a replay reads nothing aloud.
+local function OnFormattedChatMessage(message, category, targetChannel, fromDisplayName, rawMessageText, _narration,
+                                      overrideColorDef)
+    -- The game sends text and a numbered category, and anything else stays out.
     if type(message) ~= "string" or type(category) ~= "number" then
         return
     end
     if not ShouldCapture() then
         return
     end
-    AppendHistory(message, category)
+    local entry = ChatLogPreserver.Utils.SavedEntry(message, category, targetChannel, fromDisplayName,
+        type(rawMessageText) == "string", ColorHexOf(overrideColorDef))
+    AppendHistory(entry)
 end
 
+-- What a replay hands the chat as the narration: the chat window reads a line aloud through
+-- SCREEN_NARRATION_MANAGER:NarrateChatMessage, which reads nothing for an empty text
+-- (gamepadchatsystem.lua:111-112, screennarrationmanager.lua:1523-1529). The history's rows keep it unread.
+local NO_NARRATION = ""
+
 local function PrintAgain(entry)
-    local message = ChatLogPreserver.Utils.MessageOf(entry)
-    if not message or not entry.category then
+    local message, category, targetChannel, fromDisplayName, rawText, colorHex = ChatLogPreserver.Utils.ReplayValues(entry)
+    if not message or not category then
         return
     end
+    local color = colorHex and ZO_ColorDef:New(colorHex) or nil
     local state = GetState()
     state.printingAgainFrame = GetFrameTimeMilliseconds()
-    CHAT_ROUTER:FireCallbacks("FormattedChatMessage", message, entry.category)
+    -- The router's "FormattedChatMessage" alone: its "TargetAddedToChannel", which makes a whisper's sender the
+    -- reply target, is left out (chathandlers.lua:411-414).
+    CHAT_ROUTER:FireCallbacks("FormattedChatMessage", message, category, targetChannel, fromDisplayName, rawText,
+        NO_NARRATION, color)
     state.printingAgainFrame = nil
+end
+
+local function FinishRestore(state)
+    EVENT_MANAGER:UnregisterForUpdate(RESTORE_UPDATE_NAME)
+    state.restoreLines = nil
 end
 
 -- One frame's share of the lines to print again; the update handler until the last is printed.
@@ -119,17 +130,20 @@ local function RestoreStep()
     local state = GetState()
     local lines = state.restoreLines
     local stopAt = GetGameTimeMilliseconds() + RESTORE_STEP_MS
+    local done = false
     repeat
         local index = state.restoreNext
         if index > #lines then
-            EVENT_MANAGER:UnregisterForUpdate(RESTORE_UPDATE_NAME)
-            state.restoreLines = nil
-            return
+            done = true
+            break
         end
         -- Counted before it is printed: a line the game cuts short is passed over, never printed twice.
         state.restoreNext = index + 1
         PrintAgain(lines[index])
     until GetGameTimeMilliseconds() >= stopAt
+    if done then
+        FinishRestore(state)
+    end
 end
 
 function ChatLogPreserverActions.RegisterChatCallback()

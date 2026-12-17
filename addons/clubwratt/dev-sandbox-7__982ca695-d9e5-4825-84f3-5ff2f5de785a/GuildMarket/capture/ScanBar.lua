@@ -27,6 +27,10 @@
 --                              the bar opened: the stretch at the axis's start that no read can have covered, known
 --                              to the second where a day's points are too coarse to say it; 0 where it was never read
 --                              (every day is unseen then)
+--   picture.covered[1..hours]  true where a proving read had covered a listing put up at an age in that hour of the
+--                              axis as the bar opened (Still.Covered at the hour's youngest second, its middle and
+--                              its oldest second, so a read whose cover begins inside the hour counts): the hours a
+--                              going can be placed at (AgeHour), so the drawing paints none of them green
 --   picture.days, picture.span DAYS, and the seconds of listing age the axis spans (RUN_S)
 --   picture.changes            a count that grows each time the picture does (as it opens, each page): the drawing
 --                              lays it again only then
@@ -126,10 +130,11 @@ local TARGET = "scanTarget"     -- the setting: how deep in listing age, in days
 Settings.Default(TARGET, 0)     -- (0, off: James, 2026-12-16, "make that setting for the scan target default to 0")
 
 local unseen = {}               -- the picture's days, filled in place at each opening
+local covered = {}              -- its hours of age a read had covered, filled in place at each opening
 local sold, gone = {}, {}       -- its goings by hour of age, emptied in place at each opening
 local listed = {}               -- its listings of Shopping List items by hour of age, emptied in place at each opening
-local picture = { now = 0, span = RUN_S, target = 0, unseen = unseen, fresh = 0, days = DAYS, hours = HOURS,
-  sold = sold, gone = gone, listed = listed, ms = 0, changes = 0, slices = 0, most = 0 }
+local picture = { now = 0, span = RUN_S, target = 0, unseen = unseen, covered = covered, fresh = 0, days = DAYS,
+  hours = HOURS, sold = sold, gone = gone, listed = listed, ms = 0, changes = 0, slices = 0, most = 0 }
 local above = 0                 -- the page before's reach: a page's goings are of the listings ending at or under it
 local landed = 0                -- when the page before came (Clock.Ms), or the scan asked its first
 
@@ -227,6 +232,11 @@ local function Picture(trader, now)
       end
     end
     unseen[day] = seen * 2 <= QUARTERS
+  end
+  for h = 1, HOURS do
+    local young = now - (h - 1) * HOUR      -- (the put-up of the hour's youngest second of age)
+    covered[h] = trader ~= nil and (Still.Covered(trader, young) > 0 or Still.Covered(trader, young - HOUR / 2) > 0
+      or Still.Covered(trader, young - HOUR + 1) > 0)
   end
 end
 

@@ -42,7 +42,7 @@ local TICK_MS = 50
 -- Called every tick: without one of these the add-on does not start.
 local TICK_FUNCTIONS = {
     "GetFrameTimeMilliseconds", "IsPlayerActivated", "IsUnitDead", "IsUnitInCombat", "IsPlayerInAvAWorld",
-    "IsActiveWorldBattleground", "IsActionLayerActiveByName", "SetFloatingMarkerGlobalAlpha",
+    "IsActiveWorldBattleground", "IsActionLayerActiveByName",
 }
 -- The engine's own way to stop drawing the UI.
 local ENGINE_HIDE_FUNCTIONS = { "SetGuiHidden", "GetGuiHidden" }
@@ -181,14 +181,6 @@ local function ReadWorld(state, nowMs)
     world.msSinceCombat = state.lastCombatMs and (nowMs - state.lastCombatMs) or nil
 end
 
----The quest markers that float in the world are drawn by the engine, not the
----UI. The game hides them with the HUD (ZO_HUDFragment:UpdateVisibility in
----ingame/scenes/hudscene.lua); this puts back what that function would set.
-local function RestoreFloatingMarkers()
-    local shown = HUD_FRAGMENT:IsShowing() and not IsUnitDead("player")
-    SetFloatingMarkerGlobalAlpha(shown and 1 or 0)
-end
-
 ---Have what draws through a faded UI follow whether this add-on has it faded.
 ---@param state ZenModeState
 local function FollowFade(state)
@@ -198,21 +190,16 @@ local function FollowFade(state)
 end
 
 ---@param state ZenModeState
----@param reason string
-local function Show(state, reason)
+local function Show(state)
     if not state.hiddenByUs then
         return
     end
     state.hiddenByUs = false
     hider.SetHidden(false)
-    RestoreFloatingMarkers()
-    ZenMode.Log(string.format("show: %s, after %.1f s hidden, reticle changed by the add-on %d times",
-        reason, (GetFrameTimeMilliseconds() - state.hiddenSinceMs) / 1000, state.reticleFlips))
 end
 
 ---@param state ZenModeState
----@param nowMs number
-local function Hide(state, nowMs)
+local function Hide(state)
     if hider.IsHidden() then
         -- Ours already, or hidden by someone else, whose it stays.
         return
@@ -224,51 +211,28 @@ local function Hide(state, nowMs)
         return
     end
     hider.SetHidden(true)
-    SetFloatingMarkerGlobalAlpha(0)
     state.hiddenByUs = true
-    state.hiddenSinceMs = nowMs
-    state.reticleFlips = 0
-    state.aimExists, state.aimPromptHidden = nil, nil
-    local keepsPrompt = hider == HIDERS.fade and state.savedVars.showInteractPrompt == true
-    ZenMode.Log("hide by " .. hider.name .. (keepsPrompt and ", the interact prompt kept" or ""))
 end
 
 ---Run the reticle's own update, which decides whether X interacts or jumps.
----@param state ZenModeState
-local function RefreshReticle(state)
-    local prompt = RETICLE.interact
-    local wasHidden = prompt:IsHidden()
+local function RefreshReticle()
     RETICLE:UpdateInteractText(GetFrameTimeSeconds())
-    local isHidden = prompt:IsHidden()
-    if isHidden ~= wasHidden then
-        -- The game's own update had not done it: counted for the log.
-        state.reticleFlips = state.reticleFlips + 1
-    end
-    -- What the engine says is under the reticle while the UI is hidden, and
-    -- what X does with it: a line when either changes, the first right after
-    -- hiding. Kept while the way of hiding is still being settled on the console.
-    local exists = GetGameCameraInteractableInfo() == true
-    if exists ~= state.aimExists or isHidden ~= state.aimPromptHidden then
-        state.aimExists, state.aimPromptHidden = exists, isHidden
-        ZenMode.Log(string.format("aim: the engine reports %s, X would %s",
-            exists and "something to interact with" or "nothing", isHidden and "jump" or "interact"))
-    end
 end
 
 local function Evaluate()
     local state = ZenMode.state
     local nowMs = GetFrameTimeMilliseconds()
     ReadWorld(state, nowMs)
-    local reason = Utils.ShowReason(state.world, state.savedVars)
-    if reason then
-        Show(state, reason)
+    if Utils.ShowReason(state.world, state.savedVars) then
+        Show(state)
     else
-        Hide(state, nowMs)
+        Hide(state)
     end
     FollowFade(state)
     ZenMode.NameplateActions.Follow()
+    ZenMode.MarkerActions.Follow()
     if state.hiddenByUs and canRefreshReticle then
-        RefreshReticle(state)
+        RefreshReticle()
     end
 end
 
@@ -287,8 +251,9 @@ local function Stop(why)
         hider.SetHidden(false)
     end
     FollowFade(state)
-    -- Nameplates back as the player has them: the tick that would do it is gone.
+    -- Nameplates and quest markers back as the player has them: the tick that would do it is gone.
     pcall(ZenMode.NameplateActions.Follow)
+    pcall(ZenMode.MarkerActions.Follow)
     ZenMode.Alert("stopped until the UI reloads. " .. why)
 end
 
@@ -326,7 +291,6 @@ end
 function ZenModeVisibilityActions.SetEnabled(enabled)
     local state = ZenMode.state
     state.savedVars.enabled = enabled
-    ZenMode.Log("enabled: " .. tostring(enabled))
     ZenModeVisibilityActions.ApplyEnabled()
 end
 
@@ -337,10 +301,9 @@ function ZenModeVisibilityActions.SetHideMethod(method)
     if state.failed then
         return
     end
-    Show(state, "the way of hiding changed")
+    Show(state)
     state.savedVars.hideMethod = method
     hider = ChosenHider(state)
-    ZenMode.Log("hiding by " .. hider.name)
     ZenModeVisibilityActions.Update()
 end
 
@@ -357,12 +320,8 @@ function ZenModeVisibilityActions.Initialize()
     closed = FirstClosedFunction(ENGINE_HIDE_FUNCTIONS)
     engineHideOpen = closed == nil
     hider = ChosenHider(ZenMode.state)
-    ZenMode.Log("hiding by " .. hider.name .. (closed and (": " .. closed .. " is closed to add-ons") or ""))
     closed = FirstClosedFunction(RETICLE_FUNCTIONS)
     canRefreshReticle = closed == nil
-    if closed then
-        ZenMode.Log("reticle not refreshed while hidden: " .. closed .. " is closed to add-ons")
-    end
 
     AddOverlayLayer("RadialMenu")
     AddOverlayLayer(GetString(SI_KEYBINDINGS_LAYER_INSTANCE_KICK_WARNING))

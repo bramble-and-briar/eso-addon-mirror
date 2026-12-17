@@ -28,7 +28,7 @@ local AA = AutoAccept
 
 AA.name        = ADDON_NAME
 AA.displayName = "Auto Accept"
-AA.version     = "0.7.6"
+AA.version     = "1.0.6"
 
 local SV_VERSION = 1
 
@@ -93,40 +93,133 @@ end
 -- On-screen notice
 ---------------------------------------------------------------------------
 
+-- 0.8.1 style guide: the notice is a card (#1A110E, round corners, 4 px blue
+-- line on top): small label, big JOINING CYRODIIL, a plain sub-line, and the
+-- countdown as a big gold number on the right.
+local CARD_W_MIN, CARD_H, PAD, COUNT_W, CARD_R = 520, 132, 26, 130, 14
+local C_CARD = { 0.102, 0.067, 0.055, 0.92 }
+local C_BLUE = { 0.435, 0.659, 0.863, 1 }
+local C_RED  = { 0.878, 0.404, 0.361, 1 }
+local C_TEXT = { 0.957, 0.937, 0.918, 1 }
+local C_FAINT = { 0.702, 0.612, 0.565, 1 } -- muted #B39C90 reads better than faint on the HUD
+local C_GOLD = { 1, 0.875, 0.431, 1 }
+local C_EDGE = { 0.165, 0.102, 0.078, 1 }
+
+local function GameFont(name, fallback) return _G[name] and name or fallback end
+
 function AA:CreateNotice()
     local wm = WINDOW_MANAGER
     local tlw = wm:CreateTopLevelWindow(ADDON_NAME .. "_TLW")
-    tlw:SetDimensions(1400, 130)
+    tlw:SetDimensions(1400, CARD_H)
     tlw:SetAnchor(TOP, GuiRoot, TOP, 0, 150)
     tlw:SetMouseEnabled(false)
     tlw:SetMovable(false)
     tlw:SetDrawTier(DT_HIGH)
     tlw:SetDrawLayer(DL_OVERLAY)
 
-    local title = wm:CreateControl(ADDON_NAME .. "_Title", tlw, CT_LABEL)
-    title:SetFont(_G.ZoFontGamepad54 and "ZoFontGamepad54" or "ZoFontWinH1")
-    title:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    title:SetAnchor(TOP, tlw, TOP, 0, 0)
-    title:SetDimensions(1400, 70)
+    local style = BadBatch and BadBatch.style
+    local card
+    if style and style.RBox then
+        card = style.RBox(ADDON_NAME .. "_Card", tlw, CARD_R, C_CARD, 0)
+    else
+        card = wm:CreateControl(ADDON_NAME .. "_Card", tlw, CT_TEXTURE)
+        card:SetColor(C_CARD[1], C_CARD[2], C_CARD[3], C_CARD[4])
+    end
+    card:SetAnchor(TOP, tlw, TOP, 0, 0)
+    card:SetHeight(CARD_H)
 
-    local sub = wm:CreateControl(ADDON_NAME .. "_Sub", tlw, CT_LABEL)
-    sub:SetFont(_G.ZoFontGamepad34 and "ZoFontGamepad34" or "ZoFontWinH3")
-    sub:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    sub:SetAnchor(TOP, title, BOTTOM, 0, 2)
-    sub:SetDimensions(1400, 50)
+    local line = wm:CreateControl(ADDON_NAME .. "_Line", card, CT_TEXTURE)
+    line:SetHeight(4)
+    line:SetAnchor(TOPLEFT, card, TOPLEFT, CARD_R, 0)
+    line:SetAnchor(TOPRIGHT, card, TOPRIGHT, -CARD_R, 0)
+    line:SetDrawLevel(1)
 
-    tlw.title, tlw.sub = title, sub
+    local function Lbl(suffix, font, fallback, color, align)
+        local l = wm:CreateControl(ADDON_NAME .. suffix, card, CT_LABEL)
+        l:SetFont(GameFont(font, fallback))
+        l:SetColor(color[1], color[2], color[3], color[4])
+        l:SetHorizontalAlignment(align or TEXT_ALIGN_LEFT)
+        l:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        l:SetDrawLevel(2)
+        return l
+    end
+    local kicker = Lbl("_Kicker", "ZoFontGamepad20", "ZoFontWinH5", C_BLUE)
+    kicker:SetAnchor(TOPLEFT, card, TOPLEFT, PAD, 14)
+    kicker:SetHeight(26)
+    local title = Lbl("_Title", "ZoFontGamepad42", "ZoFontWinH1", C_TEXT)
+    title:SetAnchor(TOPLEFT, card, TOPLEFT, PAD, 38)
+    title:SetHeight(52)
+    local sub = Lbl("_Sub", "ZoFontGamepad20", "ZoFontWinH5", C_FAINT)
+    sub:SetAnchor(TOPLEFT, card, TOPLEFT, PAD, 92)
+    sub:SetHeight(26)
+
+    local divider = wm:CreateControl(ADDON_NAME .. "_Divider", card, CT_TEXTURE)
+    divider:SetColor(C_EDGE[1], C_EDGE[2], C_EDGE[3], 1)
+    divider:SetWidth(2)
+    divider:SetAnchor(TOPRIGHT, card, TOPRIGHT, -COUNT_W, 20)
+    divider:SetAnchor(BOTTOMRIGHT, card, BOTTOMRIGHT, -COUNT_W, -20)
+    divider:SetDrawLevel(1)
+    local count = Lbl("_Count", "ZoFontGamepad54", "ZoFontWinH1", C_GOLD, TEXT_ALIGN_CENTER)
+    count:SetAnchor(TOPRIGHT, card, TOPRIGHT, 0, 18)
+    count:SetDimensions(COUNT_W, 70)
+    local countLabel = Lbl("_CountLabel", "ZoFontGamepad20", "ZoFontWinH5", C_FAINT, TEXT_ALIGN_CENTER)
+    countLabel:SetAnchor(TOPRIGHT, card, TOPRIGHT, 0, 88)
+    countLabel:SetDimensions(COUNT_W, 26)
+    countLabel:SetText("SECONDS")
+
+    -- Never-sized label, only to measure text.
+    local ruler = wm:CreateControl(ADDON_NAME .. "_Ruler", tlw, CT_LABEL)
+    ruler:SetAnchor(TOPLEFT, tlw, TOPLEFT, 0, 0)
+    ruler:SetHidden(true)
+
+    tlw.card, tlw.line, tlw.kicker, tlw.title, tlw.sub = card, line, kicker, title, sub
+    tlw.divider, tlw.count, tlw.countLabel, tlw.ruler = divider, count, countLabel, ruler
     tlw:SetHidden(true)
     self.tlw = tlw
     self.noticeUntil = 0
 end
 
-function AA:ShowNotice(title, sub, seconds)
+function AA:TextWidth(font, fallback, text, perChar)
+    local r = self.tlw.ruler
+    r:SetFont(GameFont(font, fallback))
+    r:SetText(text or "")
+    local w = r.GetTextWidth and r:GetTextWidth() or 0
+    local guess = #(text or "") * perChar -- GUESS: rough width if the game can't tell us
+    if not w or w <= 0 then return guess end
+    return math.max(w, guess * 0.5)
+end
+
+-- opts (all optional): kicker = small label, count = seconds shown big, bad = true for a problem.
+function AA:ShowNotice(title, sub, seconds, opts)
     if not self.tlw then return end
     if not (self.sv.notice or self.previewing) then return end
-    self.tlw.title:SetText("|c" .. COL_GOLD .. title .. "|r")
-    self.tlw.sub:SetText(sub and ("|c" .. COL_MUTED .. sub .. "|r") or "")
-    self.tlw:SetHidden(false)
+    opts = opts or {}
+    local t = self.tlw
+    local accent = opts.bad and C_RED or C_BLUE
+    local kicker = zo_strupper(opts.kicker or "Auto Accept")
+    t.kicker:SetText(kicker)
+    t.kicker:SetColor(accent[1], accent[2], accent[3], 1)
+    t.line:SetColor(accent[1], accent[2], accent[3], 1)
+    t.title:SetText(title or "")
+    t.sub:SetText(sub or "")
+    local hasCount = opts.count ~= nil
+    t.count:SetHidden(not hasCount)
+    t.countLabel:SetHidden(not hasCount)
+    t.divider:SetHidden(not hasCount)
+    t.count:SetText(hasCount and tostring(opts.count) or "")
+    t.countLabel:SetText(opts.count == 1 and "SECOND" or "SECONDS")
+    local textW = math.max(
+        self:TextWidth("ZoFontGamepad42", "ZoFontWinH1", title, 22),
+        self:TextWidth("ZoFontGamepad20", "ZoFontWinH5", sub, 10),
+        self:TextWidth("ZoFontGamepad20", "ZoFontWinH5", kicker, 11))
+    local w = math.max(CARD_W_MIN, textW + 2 * PAD + (hasCount and (COUNT_W + 10) or 0))
+    w = math.min(w, 1400)
+    local textRoom = w - 2 * PAD - (hasCount and COUNT_W or 0)
+    t.kicker:SetWidth(textRoom)
+    t.title:SetWidth(textRoom)
+    t.sub:SetWidth(textRoom)
+    t.card:SetWidth(w)
+    t:SetHidden(false)
     self.noticeUntil = GetFrameTimeSeconds() + (seconds or 3)
     self:StartTick()
 end
@@ -157,10 +250,11 @@ function AA:Accept(p)
         self.sv.accepted = (tonumber(self.sv.accepted) or 0) + 1
         self.lastText = p.name .. " (" .. AreaName(p.campaignId) .. ")"
         self.lastError = nil
-        self:ShowNotice("JOINING " .. zo_strupper(AreaName(p.campaignId)), p.name, 3)
+        self:ShowNotice("JOINING " .. zo_strupper(AreaName(p.campaignId)), "Accepted for you", 3,
+            { kicker = "Auto Accept  ·  " .. p.name })
     else
         self.lastError = tostring(err or "blocked")
-        self:ShowNotice("ACCEPT THE CAMPAIGN POP-UP", "Bad Batch could not accept it for you", 4)
+        self:ShowNotice("ACCEPT THE POP-UP", "Bad Batch could not accept it for you", 4, { bad = true })
     end
     Refresh()
 end
@@ -180,8 +274,10 @@ function AA:OnTick()
             self:Accept(p)
         else
             local secs = math.max(1, math.ceil(wait))
-            local line = inCombat and wait <= 0 and "Waiting for combat to end" or ("Accepting in " .. secs .. "  ·  Decline to stay")
-            self:ShowNotice("JOINING " .. zo_strupper(AreaName(p.campaignId)), p.name .. "  ·  " .. line, 1)
+            local waiting = inCombat and wait <= 0
+            self:ShowNotice("JOINING " .. zo_strupper(AreaName(p.campaignId)),
+                waiting and "Waiting for the fight to end. Decline on the pop-up to stay." or "Press Decline on the pop-up to stay",
+                1, { kicker = "Auto Accept  ·  " .. p.name, count = (not waiting) and secs or nil })
         end
     end
     if self.noticeUntil > 0 and now >= self.noticeUntil then
@@ -271,7 +367,7 @@ end
 
 function AA:Preview()
     self.previewing = true
-    self:ShowNotice("JOINING CYRODIIL", "Preview  ·  Accepting in 3  ·  Decline to stay", 5)
+    self:ShowNotice("JOINING CYRODIIL", "Press Decline on the pop-up to stay", 5, { kicker = "Auto Accept  ·  Preview", count = 3 })
 end
 
 ---------------------------------------------------------------------------
@@ -328,9 +424,8 @@ function AA:RegisterBadBatchMenu()
                     { type = "button", label = "Preview", buttonText = "PREVIEW",
                       tooltip = "Shows the on-screen notice for 5 seconds. Close the menu to see it.",
                       onClick = function() self:Preview() end },
-                    { type = "info", label = "Status", value = function() return self:StatusText() end,
-                      tooltip = "Ready means it will accept your next pop-up. If it says Blocked, the console stopped the add-on from pressing Accept: please tell us." },
-                    -- Info footer
+                    -- Info footer (for bug reports)
+                    { type = "info", label = "Status", diag = true, value = function() return self:StatusText() end },
                     { type = "info", label = "Queue", diag = true, value = function() return self:QueueText() end },
                     { type = "info", label = "Last accepted", diag = true, value = function() return self.lastText or "None yet" end },
                     { type = "info", label = "Accepted so far", diag = true, value = function() return tostring(tonumber(sv.accepted) or 0) end },

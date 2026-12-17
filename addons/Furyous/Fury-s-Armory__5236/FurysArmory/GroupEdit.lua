@@ -42,6 +42,23 @@ local function Draw()
         note:SetText("Each list holds the gear sets you saved for that location. The group points at the sets: change a set later and the group follows.")
     end
     win:SetHeight(ROWS_Y + #rows * ROW_H + 12 + zo_max(40, note:GetTextHeight()) + 62)
+    -- 2026.12.15.49 (Albert: "fill in the name with abbr of the sets in the group ... let the user
+    -- change it still"): a new group's name follows its sets until you type one of your own
+    if not st.id then
+        local now = nameBox.edit:GetText()
+        if now == "" or now == st.auto then
+            local name = A.GroupAutoName(st.sets)
+            local taken = {}
+            for _, other in pairs(A.Groups()) do taken[zo_strlower(other.name)] = true end
+            local try, n = name, 1
+            while name ~= "" and taken[zo_strlower(try)] do
+                n = n + 1
+                try = name .. " " .. n
+            end
+            if try ~= now then nameBox.edit:SetText(try) end
+            st.auto = try ~= "" and try or nil
+        end
+    end
 end
 
 local function FromWorn()
@@ -103,7 +120,7 @@ local function MakeNameBox()
     nameHint = WINDOW_MANAGER:CreateControl("FurysArmoryGroupEditNameHint", back, CT_LABEL)
     nameHint:SetFont(T().FONT_BODY)
     nameHint:SetColor(T().MUTED:UnpackRGBA())
-    nameHint:SetText("For example: Off tank")
+    nameHint:SetText("Fills in when you pick a set")
     nameHint:SetAnchor(LEFT, back, LEFT, 10, 0)
     nameHint:SetDrawLayer(DL_CONTROLS)
     nameHint:SetDrawLevel(10)

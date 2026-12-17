@@ -4,19 +4,22 @@
 --
 --   Relevance.FILTERS            by id, the filters' declarations (Views.Declare's shape) a page lists in its order,
 --                                each but Relevant with its sentence for the card beside the page (about):
---     relevant   tick, lit by default: a listing likely still there (Still.There), his own always; its count
---                (the rows shown of all) told in the log as it changes (ui/Page: told). It hides by a page's own
---                rows (a listing, an item's best listing, a sale, an item's sales), so each page words its
---                sentence: Relevance.Tick(about)
+--     relevant   tick, off until he ticks it, and left as he set it by the right stick's click (Views: stays;
+--                James, 2026-12-16: 'R3 should not mess with the setting on any view where the user set it'): a
+--                listing likely still there (Still.There), his own always; its count (the rows shown of all) told in
+--                the log as it changes (ui/Page: told). It hides by a page's own rows (a listing, an item's best
+--                listing, a sale, an item's sales), so each page words its sentence: Relevance.Tick(about)
 --     age        choice Any, 1d, 3d, 7d, 14d: a listing put up within that
 --     busy       tick "Busy Traders" ("Busy"): a listing or a sale at a busy trader (TraderTable.Busy)
 --     seller     choice All, Others, Yours: whose listing or sale
---     followed   tick "Followed Up": a listing a proving read covered after the one that found it
---                (Still.Followups 2 or more); his own always
 --     status     set Sold, Likely Sold, Unlikely, Removed, Relisted, You Bought: a sale's or a going's status
 --                (Relevance.Status)
---   Relevance.Tick(about) -> the Relevant tick's declaration with a page's sentence for it: a table made as
---                                the page's view is declared, once
+--   Relevance.Tick(about) -> the Relevant tick's declaration with a page's sentence for it, and the sentence the
+--                                Market's Category ends on, that Reset Search leaves it: a table made as the
+--                                page's view is declared, once
+--   Relevance.Shown(values, those) -> text   how to see again the rows of a page whose filters hide all of them:
+--                                with Relevant on, untick it to show `those` (the rows it hides, in the page's
+--                                words), since the click leaves it; else the click shows them
 --   Relevance.Listing(values, put, seen, now, trader, own) -> true or false
 --                                whether a listing passes every filter in `values` (a page's filter values by id;
 --                                a filter the page lacks is nil and hides nothing). `put` its put-up, `seen`
@@ -36,8 +39,7 @@
 --                                his sale as seller)
 --   Relevance.Followed(followups) -> true or false
 --                                whether a listing covered by `followups` proving reads (Still.Followups) was followed
---                                up: 2 or more, a read after the one that found it. The Followed Up tick and the words
---                                beside a row read it
+--                                up: 2 or more, a read after the one that found it. The words beside a row read it
 --   Relevance.Counted(shown, of) -> text   the Relevant tick's count, the rows the filters show of all the page's
 --                                rows: "37 of 40"
 local GM = GuildMarket
@@ -60,24 +62,33 @@ local STATUSES = { { id = "sold", label = "Sold" }, { id = "likely", label = "Li
   { id = "unlikely", label = "Unlikely" }, { id = "removed", label = "Removed" }, { id = "relisted", label = "Relisted" },
   { id = "bought", label = "You Bought" } }         -- a proving read after the one that found it: two in all
 
--- The Busy Traders tick's sentence, with the busy line as it stands now (TraderTable.BusyLine): worded as the card
--- is laid, one text a laying.
+-- The Busy Traders tick's sentence: the rule in a player's words, then the busy line as it stands now and how many
+-- it makes busy (and that it will move a little, while his guilds' sales are still being read), or why none stands
+-- (TraderTable.BusyLine: too few traders measured, or every one selling the same): worded as the card is laid, one
+-- text a laying.
 local function BusyAbout()
-  local line = TraderTable.BusyLine()
-  return "Shows only what is at a busy trader: one of the busiest third of the traders your scans have measured, by what each sells a day (the Scans' Sold/Day). A busy trader's guild is teal on these pages. "
-    .. (line and "Right now a trader is busy from " .. Text.Gold(line) .. " sold a day."
-      or "No trader is busy until scans have measured three.")
+  local line, busy, voters, settled = TraderTable.BusyLine()
+  local now
+  if line then
+    now = Text.Format("Right now a trader is busy from %s sold a day: %s of the %s traders measured.", Text.Gold(line),
+      Text.Count(busy), Text.Count(voters))
+      .. (settled and "" or " The line settles once your guilds' sales are read.")
+  elseif voters < TraderTable.BUSY_FROM then
+    now = Text.Format("No trader is busy until scans have measured %s traders.", Text.Count(TraderTable.BUSY_FROM))
+  else
+    now = Text.Format("No trader is busy now: the %s traders measured all sell the same.", Text.Count(voters))
+  end
+  return "Shows only what is at a busy trader. The traders your scans have measured split into two groups by what each sells a day (the Scans' Sold/Day; your own guilds' by their real sales), each group as alike inside as it can be: the upper group is busy, and its guilds are teal on these pages. "
+    .. now
 end
 
 Relevance.FILTERS = {
-  relevant = { id = "relevant", kind = "tick", label = "Relevant", default = true, told = true },
+  relevant = { id = "relevant", kind = "tick", label = "Relevant", default = false, stays = true, told = true },
   age = { id = "age", kind = "choice", label = "Age", default = "any", options = AGES,
     about = "Shows only listings put up within that long: a day, 3, 7 or 14 days. Any shows every age." },
   busy = { id = "busy", kind = "tick", label = "Busy Traders", short = "Busy", default = false, about = BusyAbout },
   seller = { id = "seller", kind = "choice", label = "Seller", default = "all", options = SELLERS,
     about = "Whose rows show: everyone's (All), other players' (Others) or your own (Yours)." },
-  followed = { id = "followed", kind = "tick", label = "Followed Up", default = false,
-    about = "Shows only listings a later scan has checked on: after the scan that first found the listing, at least one more scan of its trader reached it, so it was seen standing more than once. A listing seen by one scan alone reads \"never followed up\" beside its row. Your own listings always show." },
   status = { id = "status", kind = "set", label = "Status", options = STATUSES,
     about = "Which rows show, by what became of the listing. Sold: a sale your guild's history holds. Likely Sold and Unlikely: a listing that vanished between two scans, by whether it more likely sold or was taken down. Removed: your guild's history shows it did not sell. Relisted: put up again. You Bought: you bought it. Press one to leave it out." },
 }
@@ -85,7 +96,14 @@ Relevance.FILTERS = {
 function Relevance.Tick(about)
   local relevant = Relevance.FILTERS.relevant
   return { id = relevant.id, kind = relevant.kind, label = relevant.label, default = relevant.default,
-    told = relevant.told, about = about }
+    stays = relevant.stays, told = relevant.told, about = about .. " Reset Search leaves your choice here as it is." }
+end
+
+function Relevance.Shown(values, those)
+  if values.relevant then
+    return "Untick Relevant to show " .. those .. "; R3 puts the other filters back."
+  end
+  return "R3 shows them again."
 end
 
 local function Within(id)
@@ -103,7 +121,6 @@ function Relevance.Listing(values, put, seen, now, trader, own)
   local shown = (values.relevant ~= true or relevant) and (not within or now - put <= within)
     and (values.busy ~= true or (trader > 0 and TraderTable.Busy(trader) == true))
     and (values.seller ~= "others" or not own) and (values.seller ~= "yours" or own)
-    and (values.followed ~= true or own or Relevance.Followed(Still.Followups(trader, put)))
   return shown and true or false
 end
 

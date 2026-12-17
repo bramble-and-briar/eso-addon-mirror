@@ -11,7 +11,7 @@
 -- same, "5d"; a listing that went: from its age as it was last seen to its age as it was found gone, its age known
 -- from the hours it had left; one he bought, or a sale of his whose listing his journal holds: one figure; anything
 -- else "-"), Sold (a sale: how long ago; a day's sum: the day's span, "9d-10d"; a listing that went: the window it
--- went in, "2h-15h"; one he bought: how long ago; coloured by its nearer end as the Market's Seen), Guild (a sale:
+-- went in, "2h-15h"; one he bought: how long ago; dim from a week, as a sale's age: Colours.Age), Guild (a sale:
 -- the guild, "<guild> (yours)" for his own (ItemWords.Yours), a day's sum "<guild> (<n> sales that day)"; a
 -- listing that went: "<guild> (<word>)", the word "you bought", "relisted" or "sold or removed"). Duration stands
 -- left of Sold (James, 2026-12-11: "duration should be to the left of sold"). Sorts: Sold
@@ -477,9 +477,8 @@ end
 local function Empty(ask)
   local period = Period(ask.filters and ask.filters.period)
   if shown.of > 0 then
-    return "The filters hide all " .. Text.Count(shown.of) .. " rows of " .. string.lower(period.label)
-      .. (ask.filters.relevant and " (Relevant hides a listing that went and more likely did not sell)" or "")
-      .. ". R3 shows them again."
+    return "The filters hide all " .. Text.Count(shown.of) .. " rows of " .. string.lower(period.label) .. ". "
+      .. Relevance.Shown(ask.filters, "the listings that went and more likely did not sell")
   elseif ask.given and ask.given.guild then
     return EmptyAt(ask, period)
   elseif period.seconds == 0 then

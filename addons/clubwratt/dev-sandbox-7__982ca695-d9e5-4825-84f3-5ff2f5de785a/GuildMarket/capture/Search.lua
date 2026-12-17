@@ -129,14 +129,12 @@ local function Step(_, deadlineMs)
     if Reads.Open() then
       s.waited = s.waited + 1
       if s.waited > WAIT_FRAMES then
-        Log.Add("capture C08", "a page of a search was not read: another read was being written")
         Signal.Emit("search not read", s.search, "another read was being written")
         return true
       end
       return false
     end
     if Forget.Running() then
-      Log.Add("capture C08", "a page of a search was not read: the trader scans were being forgotten")
       Signal.Emit("search not read", s.search, "the trader scans were being forgotten")
       return true
     end
@@ -160,7 +158,6 @@ Signal.On("page came", function(search, page, slots, more)
     return
   end
   if job then
-    Log.Add("capture C08", "a page of a search was not read: the page before it was still being taken")
     Signal.Emit("search not read", search, "the page before it was still being taken")
     return
   end

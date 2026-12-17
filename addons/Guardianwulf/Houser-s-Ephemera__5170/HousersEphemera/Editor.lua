@@ -137,7 +137,7 @@ function E.GuildLabel()
     for k = 1, GetNumGuilds() do
         if GetGuildId(k) == id then
             name = GetGuildName(id)
-            local listed = GetGuildRecruitmentStatus and GetGuildRecruitmentStatus(id) == GUILD_RECRUITMENT_STATUS_ATTRIBUTE_VALUE_LISTED
+            local listed = GetGuildRecruitmentStatus(id) == GUILD_RECRUITMENT_STATUS_ATTRIBUTE_VALUE_LISTED
             return listed and name or (name .. " |cc06040(not in Guild Finder)|r")
         end
     end
@@ -204,7 +204,12 @@ function E.Save()
     HE.SetNumberHere(E.n)
     E.dirty = false
     controls.save:SetText("Save")
-    status("Saved paper " .. E.n .. ". Now aim at its book in the housing editor and press Mark.")
+    -- 1.3.1: an edit to a paper that's already on a book needs no second Mark (pressing it would take the paper off)
+    if HE.IsMarkedHere and HE.IsMarkedHere(E.n) then
+        status("Saved paper " .. E.n .. ". It's already on its book here, so there's nothing else to do.")
+    else
+        status("Saved paper " .. E.n .. ". Now aim at its book in the housing editor and press Mark.")
+    end
     HE.Scan()
     if HE.Walkin and HE.Walkin.AskOptIn then HE.Walkin.AskOptIn() end   -- once: hide papers in the decor? (Dec 8 2026)
 end
@@ -218,7 +223,7 @@ end
 
 function E.Close()
     if win then win:SetHidden(true) end
-    if SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui") then SetGameCameraUIMode(false) end
+    HE.CursorOff()
     if E.dirty then say("Closed without saving paper " .. E.n .. " (open /ephemera write to go back to it).") end
 end
 

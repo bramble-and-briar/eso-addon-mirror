@@ -44,7 +44,7 @@ local function getPAJunkProfileList()
     -- for profileNo = 1, PASavedVars.Junk.profileCounter do
     local highestProfileNo = _getHighestPAJunkProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Junk[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Junk[profileNo]) then
             table.insert(profiles, PA.SavedVars.Junk[profileNo].name)
         end
     end
@@ -62,7 +62,7 @@ local function getPAJunkProfileListValues()
     -- for profileNo = 1, PASavedVars.Junk.profileCounter do
     local highestProfileNo = _getHighestPAJunkProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Junk[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Junk[profileNo]) then
             table.insert(profileValues, profileNo)
         end
     end
@@ -80,7 +80,7 @@ local function getPAJunkInactiveProfileList()
     -- for profileNo = 1, PASavedVars.Junk.profileCounter do
     local highestProfileNo = _getHighestPAJunkProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Junk[profileNo]) and profileNo ~= PA.SavedVars.Profile.Junk.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Junk[profileNo]) and profileNo ~= PA.SavedVars.Profile.Junk.activeProfile then
             table.insert(profiles, PA.SavedVars.Junk[profileNo].name)
         end
     end
@@ -95,7 +95,7 @@ local function getPAJunkInactiveProfileListValues()
     -- for profileNo = 1, PASavedVars.Junk.profileCounter do
     local highestProfileNo = _getHighestPAJunkProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Junk[profileNo]) and profileNo ~= PA.SavedVars.Profile.Junk.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Junk[profileNo]) and profileNo ~= PA.SavedVars.Profile.Junk.activeProfile then
             table.insert(profileValues, profileNo)
         end
     end
@@ -142,7 +142,7 @@ local function initPAJunkDefaultProfile()
         -- at least one profile is existing, check with others
         local highestProfileNo = _getHighestPAJunkProfileNo()
         for profileNo = 1, highestProfileNo do
-            if istable(PAJSavedVars[profileNo]) then
+            if PA.HelperFunctions.istable(PAJSavedVars[profileNo]) then
                 -- profile exists, make sure it has all default values
                 PAZO_SavedVars.CopyDefaults(PAJSavedVars[profileNo], PA.MenuDefaults.PAJunk)
             end
@@ -181,7 +181,7 @@ end
 ---------------------------------
 local function getPAJunkActiveProfile()
     local activeProfile = PA.SavedVars.Profile.Junk.activeProfile
-    if (istable(PA.SavedVars.Junk[activeProfile])) then
+    if (PA.HelperFunctions.istable(PA.SavedVars.Junk[activeProfile])) then
         -- activeProfile is valid, return it
         PA.Junk.activeProfile = activeProfile
         return activeProfile
@@ -206,7 +206,7 @@ end
 ---------------------------------
 local function getPAJunkActiveProfileName()
     local activeProfile = PA.SavedVars.Profile.Junk.activeProfile
-    if not istable(PA.SavedVars.Junk[activeProfile]) then return end
+    if not PA.HelperFunctions.istable(PA.SavedVars.Junk[activeProfile]) then return end
     return PA.SavedVars.Junk[activeProfile].name
 end
 
@@ -320,7 +320,7 @@ local function _getPAJunkCurrentProfileCount()
     local profileCount = 0
     local PASavedVars = PA.SavedVars
     for profileNo = 1, PASavedVars.Junk.profileCounter do
-        if istable(PASavedVars.Junk[profileNo]) then
+        if PA.HelperFunctions.istable(PASavedVars.Junk[profileNo]) then
             profileCount = profileCount + 1
         end
     end

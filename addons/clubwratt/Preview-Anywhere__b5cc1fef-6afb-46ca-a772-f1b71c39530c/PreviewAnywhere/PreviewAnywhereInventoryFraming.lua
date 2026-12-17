@@ -68,25 +68,19 @@ end
 function InventoryFraming.Apply()
     local scene = rawget(_G, "GAMEPAD_INVENTORY_ROOT_SCENE") or SCENE_MANAGER:GetScene("gamepad_inventory_root")
     if not scene then
-        PA.Log("inventory framing: scene missing")
         return false
     end
     local wantVendor = PA.state.savedVars.enabled and PA.state.savedVars.inventoryFraming ~= false
     local applied = true
     for _, swap in ipairs(Swaps()) do
-        local label, stock, vendor = swap[1], swap[2], swap[3]
+        local stock, vendor = swap[2], swap[3]
         if stock and vendor then
-            local changed
             if wantVendor then
-                changed = ReplaceFragmentInPlace(scene, stock, vendor)
+                ReplaceFragmentInPlace(scene, stock, vendor)
             else
-                changed = ReplaceFragmentInPlace(scene, vendor, stock)
-            end
-            if changed then
-                PA.Log("inventory %s -> %s", label, wantVendor and "vendor layout" or "stock")
+                ReplaceFragmentInPlace(scene, vendor, stock)
             end
         else
-            PA.Log("inventory framing: %s fragment missing", label)
             applied = false
         end
     end

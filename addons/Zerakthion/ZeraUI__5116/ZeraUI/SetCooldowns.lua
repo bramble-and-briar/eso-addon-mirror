@@ -396,7 +396,8 @@ function C:OnDeathStateChanged(dead)
             if s.rule.toggle then
                 s.toggle=false; s.toggleTarget=nil; s.targets=nil; s.auraHolders=nil; s.stacks=0; disarmMarkedDeath(self,s)
                 if s.rule.toggle=="self" then saveSelfToggleState(self,false) end
-            elseif s.rule.mark then s.activeEnd=nil; s.markTarget=nil; s.markStart=nil; disarmMarkedDeath(self,s) end
+            elseif s.rule.mark then s.activeEnd=nil; s.markTarget=nil; s.markStart=nil; disarmMarkedDeath(self,s)
+            elseif s.rule.ghost then s.ghostEnd=0 end
         end
         self:PaintNow()
     else
@@ -1298,6 +1299,37 @@ local function ensurePill(self,t)
     t.pill=pill
     return pill
 end
+-- Dedicated horizontal soul-lifetime bar directly under the icon for Sul-Xan
+-- (matches Cooldowns: main icon tracks only the 30s buff; soul drains below).
+local function ensureGhostBar(self,t)
+    if t.ghostBar then return t.ghostBar end
+    local u,p=self.ui,t.p
+    local bar={}
+    bar.bg=u.texture(p,u.path.."square.dds",48,12,0,50,3)
+    bar.bg:SetColor(.03,.035,.035,.9); bar.bg:SetHidden(true)
+    bar.fill=u.texture(p,u.path.."fill.dds",1,10,1,51,4)
+    bar.fill:SetHidden(true)
+    bar.shown=false
+    t.ghostBar=bar
+    return bar
+end
+local function setGhostBar(t,fraction)
+    local bar=t.ghostBar
+    if not bar then return end
+    local show=type(fraction)=="number" and fraction>0
+    if bar.shown~=show then
+        bar.shown=show
+        bar.bg:SetHidden(not show)
+        bar.fill:SetHidden(not show)
+    end
+    if not show then bar.fillW=nil; return end
+    local clamped=fraction>1 and 1 or fraction
+    local w=math.max(1,math.floor((bar.innerW or 46)*clamped+.5))
+    if bar.fillW~=w then
+        bar.fillW=w
+        bar.fill:SetWidth(w)
+    end
+end
 local function place(c,p,w,h,x,y)
     c:SetDimensions(w,h); c:ClearAnchors(); c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y)
 end
@@ -1399,6 +1431,18 @@ function C:Layout()
         elseif t.pill then
             self:SetPill(t,nil)
         end
+        if s and s.rule.ghost~=nil then
+            local gb=ensureGhostBar(self,t)
+            local barH=math.max(10,math.min(15,math.floor(size*.20+.5)))
+            place(gb.bg,t.p,size,barH,ix,iy+size+2)
+            place(gb.fill,t.p,math.max(1,size-2),math.max(1,barH-2),ix+1,iy+size+3)
+            gb.innerW=math.max(1,size-2); gb.fillW=nil
+            local ac=(override and override.activeColor) or cfg.setCooldownActiveColor or {.36,1,.32,1}
+            gb.fill:SetColor(ac[1],ac[2],ac[3],ac[4] or 1)
+            if not gb.shown then gb.bg:SetHidden(true); gb.fill:SetHidden(true) end
+        elseif t.ghostBar then
+            setGhostBar(t,0)
+        end
         place(t.nameBg,t.p,nameW,nameH,nx,ny)
         place(t.name,t.p,nameW,nameH,nx,ny)
         local align=(pos=="Right" or pos=="Left") and TEXT_ALIGN_LEFT or TEXT_ALIGN_CENTER
@@ -1429,6 +1473,7 @@ function C:Layout()
         local t=self.pool[i]
         self:SetLoop(t,false)
         if t.pill then self:SetPill(t,nil) end
+        if t.ghostBar then setGhostBar(t,0) end
         t.p:SetHidden(true); t.hidden=true
     end
 end
@@ -1644,6 +1689,7 @@ function C:StopEffects()
     for _,t in ipairs(self.pool) do
         self:SetLoop(t,false)
         if t.pill then self:SetPill(t,nil) end
+        if t.ghostBar then setGhostBar(t,0) end
     end
 end
 function C:ApplyEffects(t,s,now,mode,demo,hide,isAvailable,cd,active,stacks,inCombat)
@@ -1725,6 +1771,7 @@ function C:Update(now,snapshot,skipSpecial)
             local cd=math.max(0,(s.cdEnd or 0)-now)
             local stacks=(s.rule.toggle and not s.toggle) and 0 or (s.stacks or 0)
             local ghost=math.max(0,(s.ghostEnd or 0)-now)
+            if (s.ghostEnd or 0)>0 and s.ghostEnd<=now then s.ghostEnd=0 end
             if (s.activeEnd or 0)>0 and s.activeEnd<=now then
                 s.activeEnd=0
                 if s.markTarget~=nil then s.markTarget=nil; disarmMarkedDeath(self,s) end
@@ -1734,10 +1781,10 @@ function C:Update(now,snapshot,skipSpecial)
             local dynamic=s.rule.power or s.rule.zen or s.rule.toggle
             local zenActive=s.rule.zen and s.zenApplied
             local mode=zenActive and ((s.zenDots or 0)>=4 and "active" or (s.zenDots or 0)>=2 and "zenMedium" or "zenLow") or
-                (active>0 or ghost>0 or (stacks>0 and not s.rule.opportunist and not s.rule.toggle) or s.toggle) and "active" or cd>0 and "cooldown" or not isAvailable and "offbar" or
+                (active>0 or (stacks>0 and not s.rule.opportunist and not s.rule.toggle) or s.toggle) and "active" or cd>0 and "cooldown" or not isAvailable and "offbar" or
                 (s.valueReady and not s.rule.martial) and "active" or dynamic and "value" or "ready"
             self:BindTileIcon(t,s)
-            local hide=not demo and ((mode=="ready" and not cfg.setCooldownReady) or (mode=="offbar" and cfg.setCooldownOffBar==false))
+            local hide=not demo and ((mode=="ready" and not cfg.setCooldownReady and ghost<=0) or (mode=="offbar" and cfg.setCooldownOffBar==false and ghost<=0))
             if t.hidden~=hide then t.p:SetHidden(hide); t.hidden=hide end
             if not demo then
                 local old=s.lastDisplayMode
@@ -1765,6 +1812,7 @@ function C:Update(now,snapshot,skipSpecial)
                 end
             end
             if hide then
+                if t.ghostBar then setGhostBar(t,0) end
                 self:ApplyEffects(t,s,now,mode,demo,hide,isAvailable,cd,active,stacks,inCombat)
             else
                 if t.mode~=mode then
@@ -1795,8 +1843,6 @@ function C:Update(now,snapshot,skipSpecial)
                     end
                 elseif active>0 then
                     timeKind,timeVal=fmtKey(active,decimal)
-                elseif ghost>0 then
-                    timeKind,timeVal=fmtKey(ghost,decimal)
                 elseif cd>0 and not s.rule.martial then
                     timeKind,timeVal=fmtKey(cd,decimal)
                 elseif isAvailable and not s.rule.martial and value then
@@ -1844,8 +1890,6 @@ function C:Update(now,snapshot,skipSpecial)
                 local secKind,secVal=0,""
                 if s.rule.martial and cd>0 then
                     secKind,secVal=fmtKey(cd,decimal)
-                elseif active>0 and ghost>0 then
-                    secKind,secVal=fmtKey(ghost,decimal)
                 elseif active>0 and cd>0 and cfg.setCooldownBoth then
                     secKind,secVal=fmtKey(cd,decimal)
                 elseif cfg.setCooldownRODuration~=false and s.preview then
@@ -1869,8 +1913,8 @@ function C:Update(now,snapshot,skipSpecial)
                 local cleanName=s.cleanName
                 if not cleanName then cleanName=(s.name or ""):gsub("%^.*$",""); s.cleanName=cleanName end
                 self.ui.setText(t.name,cleanName)
-                local remain=active>0 and active or ghost>0 and ghost or cd
-                local total=active>0 and (phaseActive and s.triggerLength or s.activeLength) or ghost>0 and s.ghostLength or s.cdLength
+                local remain=active>0 and active or cd
+                local total=active>0 and (phaseActive and s.triggerLength or s.activeLength) or s.cdLength
                 local fraction=remain>0 and total and total>0 and math.max(0,math.min(1,remain/total)) or (isAvailable or zenActive) and s.progress or 0
                 local inner=t.inner or 42
                 local height=cfg.setCooldownShowFill~=false and math.floor(inner*fraction+.5) or 0
@@ -1879,6 +1923,11 @@ function C:Update(now,snapshot,skipSpecial)
                     local fillHidden=height==0
                     if t.fillHidden~=fillHidden then t.fillHidden=fillHidden; t.fill:SetHidden(fillHidden) end
                     if height>0 then t.fill:SetHeight(height); t.fill:SetTextureCoords(0,1,1-fraction,1) end
+                end
+                if s.rule.ghost and t.ghostBar then
+                    setGhostBar(t,(ghost>0 and (s.ghostLength or 0)>0) and (ghost/s.ghostLength) or 0)
+                elseif t.ghostBar then
+                    setGhostBar(t,0)
                 end
             end
         end

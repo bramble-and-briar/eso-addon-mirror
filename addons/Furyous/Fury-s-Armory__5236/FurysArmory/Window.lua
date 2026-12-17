@@ -20,9 +20,10 @@ local live            -- what you have on, read when the list is drawn
 local TidyClassSkills -- below, with Update
 
 local COLUMNS = {
-    { key = "name",  text = "Variation", x = 6,   w = 250, tip = "The variation's name. The worn-gear mark in front: you have it on now." },
-    { key = "base",  text = "Base",      x = 262, w = 214, tip = "The curse and mundus it was saved on. The list is grouped by base: yours first, then Clean, then the rest A to Z. Dimmed: not the base you are on now." },
-    { key = "saved", text = "Saved",     x = 482, w = 100, tip = "When it was saved.", right = true },
+    { key = "name",  text = "Variation", x = 6,   w = 214, tip = "The variation's name. The worn-gear mark in front: you have it on now. Shared builds sit at the top, with their variations under them." },
+    { key = "class", text = "Class",     x = 224, w = 100, tip = "The class it was made on. Dimmed: another class (it still loads; class skills you can't use are left off)." },
+    { key = "base",  text = "Base",      x = 328, w = 168, tip = "The curse and mundus it was saved on. The list is grouped by base: yours first, then Clean, then the rest A to Z. Dimmed: not the base you are on now. Shared builds go on any base." },
+    { key = "saved", text = "Saved",     x = 500, w = 84,  tip = "When it was saved.", right = true },
 }
 
 local function T() return A.Theme end
@@ -44,6 +45,7 @@ local function SortRows(rows)
     table.sort(rows, function(a, b)
         local va, vb
         if key == "saved" then va, vb = a.var.at or 0, b.var.at or 0
+        elseif key == "class" then va, vb = A.ClassName(A.VarClass(a.var)), A.ClassName(A.VarClass(b.var))
         else va, vb = zo_strlower(a.var.name), zo_strlower(b.var.name) end
         if va == vb then return zo_strlower(a.var.name) < zo_strlower(b.var.name) end
         if up then return va < vb end
@@ -67,11 +69,17 @@ local function SetupRow(row, data)
     local var = data.var
     local nameLabel = row:GetNamedChild("Name")
     -- 2026.12.14.09: a game icon, not "●" (the font has no such letter: it showed as a box)
-    nameLabel:SetText((data.same and "|t18:18:EsoUI/Art/Inventory/inventory_icon_equipped.dds|t " or "") .. var.name
+    -- 2026.12.16.02 (SB1, SB3): shared builds carry a violet Shared mark, their variations sit indented under them
+    -- (indented, no line-drawing letter: the game's book font may not have one)
+    nameLabel:SetText((data.kid and "      " or "")
+        .. (data.same and "|t18:18:EsoUI/Art/Inventory/inventory_icon_equipped.dds|t " or "") .. var.name
+        .. (data.shared and not data.kid and " |cA08CFF(Shared)|r" or "")
         .. (data.changed and " |cFFC857(changed)|r" or ""))
-    local dim = not data.sameBase
+    local dim = not data.sameBase or data.otherClass
     nameLabel:SetColor((dim and T().MUTED or T().TEXT):UnpackRGBA())
-    row:GetNamedChild("Base"):SetText(A.BaseText(var.snap))
+    row:GetNamedChild("Class"):SetText(A.ClassName(A.VarClass(var)))
+    row:GetNamedChild("Class"):SetColor((dim and T().MUTED or T().SUB):UnpackRGBA())
+    row:GetNamedChild("Base"):SetText(var.snap.anyBase and "any base" or A.BaseText(var.snap))
     row:GetNamedChild("Base"):SetColor((dim and T().MUTED or T().SUB):UnpackRGBA())
     row:GetNamedChild("Saved"):SetText(T().Ago(var.at))
     row:GetNamedChild("Pick"):SetHidden(data.id ~= picked)
@@ -88,6 +96,37 @@ local function SetupGroup(row, data)
     hint:SetColor((data.current and T().GOOD or T().MUTED):UnpackRGBA())
 end
 
+-- 2026.12.15.58 (Albert: role pick in the side panel): the picked variation's role, set
+-- without loading it. Shown only under a picked variation; the side text makes room for it.
+local roleDrop
+local ROLE_CHOICES = {
+    { id = "none", label = "None saved" },
+    { id = LFG_ROLE_DPS,  label = zo_strformat("<<1>>", GetString("SI_LFGROLE", LFG_ROLE_DPS)) },
+    { id = LFG_ROLE_HEAL, label = zo_strformat("<<1>>", GetString("SI_LFGROLE", LFG_ROLE_HEAL)) },
+    { id = LFG_ROLE_TANK, label = zo_strformat("<<1>>", GetString("SI_LFGROLE", LFG_ROLE_TANK)) },
+}
+
+local function ShowRole(var)
+    local show = var ~= nil and not A.SetsPageOn()
+    roleDrop:SetHidden(not show)
+    local scroll = win:GetNamedChild("SideScroll")
+    local side = win:GetNamedChild("Side")
+    scroll:ClearAnchors()
+    scroll:SetAnchor(TOPLEFT, side, TOPLEFT, 10, 8)
+    scroll:SetAnchor(BOTTOMRIGHT, side, BOTTOMRIGHT, -4, show and -44 or -8)
+    if not show then return end
+    local id = picked
+    T().SetDrop(roleDrop, { prefix = "Role: ", choices = ROLE_CHOICES, value = var.snap.role or "none", min = 200,
+        tip = "The group finder role this variation sets when it loads. Pick it here without loading the variation. Save new and Update take the role you have selected.",
+        onPick = function(role)
+            local v = A.Var(id)
+            if not v then return end
+            v.snap.role = role ~= "none" and role or nil
+            A.Msg(v.name .. ": role " .. A.RoleName(v.snap.role) .. ".")
+            if picked == id then A.SidePicked() end
+        end })
+end
+
 function A.ShowText(text)
     if not built or not open then
         pendingText = text or ""
@@ -96,12 +135,16 @@ function A.ShowText(text)
     end
     sideLabel:SetText(text or "")
     sideIsPicked = false
+    ShowRole(nil)
     ZO_Scroll_ResetToTop(win:GetNamedChild("SideScroll"))
 end
 
+function A.RoleOff() if built then ShowRole(nil) end end
+
 local function ShowPicked()
-    local var = picked and Vars()[picked]
+    local var = A.Var(picked)
     sideIsPicked = true
+    ShowRole(var)
     if var then
         -- 2026.12.14.11: picking a variation checks the base you are on
         local warn = ""
@@ -110,7 +153,15 @@ local function ShowPicked()
             warn = "|cFFC857Not your base now: you are on " .. A.BaseText(now) .. ". " .. A.BaseHint(var.snap) .. "|r\n\n"
         end
         -- 2026.12.15.35: with Gear storage on, each piece says where it is now
-        sideLabel:SetText(var.name .. "\n\n" .. warn .. A.Describe(var.snap, A.StorageOn() and A.GearWhere(var.snap) or nil))
+        -- 2026.12.16.02: who a shared build is for, and what it was based on
+        local head = ""
+        if var.snap.anyBase then
+            head = "|cA08CFFShared with all characters. Made on " .. A.ClassName(A.VarClass(var)) .. (var.who and (" (" .. var.who .. ")") or "") .. ".|r\n"
+            local parent = var.parent and A.Var("s" .. var.parent)
+            if parent then head = head .. "Based on " .. parent.name .. ".\n" end
+            head = head .. "\n"
+        end
+        sideLabel:SetText(var.name .. "\n\n" .. head .. warn .. A.Describe(var.snap, A.StorageOn() and A.GearWhere(var.snap) or nil))
     else
         sideLabel:SetText("Pick a variation on the left to see what it holds.\n\n"
             .. "To start: put on your skills, bars, attributes, gear and champion bar the way you want them, type a name in the box above the list and press Save new.\n\n"
@@ -126,7 +177,7 @@ end
 
 -- 2026.12.15.36: what the Gear sets page hides while it shows, and the way back
 function A.PageControls()
-    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer") }
+    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer"), roleDrop }
     for _, b in pairs(buttons) do out[#out + 1] = b end
     return out
 end
@@ -135,8 +186,11 @@ function A.SidePicked() ShowPicked() end
 function A.SideShows(text) return sideLabel:GetText() == text end
 
 local function UpdateButtons()
-    local has = picked ~= nil and Vars()[picked] ~= nil
+    local has = A.Var(picked) ~= nil
     for _, name in ipairs({ "Load", "SaveOver", "Rename", "Delete" }) do buttons[name]:SetEnabled(has) end
+    buttons.Share:SetEnabled(has)
+    -- 2026.12.16.09: on a shared build the same button unshares it
+    buttons.Share:SetText(A.IsSharedId(picked) and "Unshare" or "Share")
     buttons.Undo:SetEnabled(A.Char().undo ~= nil)
 end
 
@@ -145,12 +199,22 @@ function A.RefreshWindow()
     TidyClassSkills()
     live = A.Capture()
     local rows = {}
+    local myClass = GetUnitClassId("player")
     for id, var in pairs(Vars()) do
         local same = A.Same(var.snap, live)
         rows[#rows + 1] = { id = id, var = var, same = same, sameBase = A.SameBase(var.snap, live),
                             changed = not same and id == A.Char().current }
     end
-    rows = T().SearchRows(rows, search:GetSearch(), function(r) return r.var.name .. " " .. A.BaseText(r.var.snap) end)
+    local function RowText(r) return r.var.name .. " " .. A.BaseText(r.var.snap) .. " " .. A.ClassName(A.VarClass(r.var)) end
+    rows = T().SearchRows(rows, search:GetSearch(), RowText)
+    -- 2026.12.16.02 (SB1): shared builds first, each with its variations under it
+    local shared = {}
+    for id, var in pairs(A.SharedVars()) do
+        local same = A.Same(var.snap, live)
+        shared[#shared + 1] = { id = id, var = var, same = same, sameBase = true, shared = true,
+                                otherClass = A.VarClass(var) ~= myClass, changed = not same and id == A.Char().current }
+    end
+    shared = T().SearchRows(shared, search:GetSearch(), RowText)
     -- 2026.12.15.01 (Albert): grouped by base. Your base first (green, loads in one click), then
     -- Clean, then the other bases A to Z, each heading saying where to get that base.
     local groups, order = {}, {}
@@ -170,6 +234,29 @@ function A.RefreshWindow()
     local armory = A.ArmoryBases()
     local data = ZO_ScrollList_GetDataList(list)
     ZO_ScrollList_Clear(list)
+    if #shared > 0 then
+        data[#data + 1] = ZO_ScrollList_CreateDataEntry(GROUP_TYPE, { text = "Shared with all characters", hint = "any base: loads on the base you are on", current = false })
+        local tops, kids, shown = {}, {}, {}
+        for _, r in ipairs(shared) do shown[r.id] = true end
+        for _, r in ipairs(shared) do
+            local parentId = r.var.parent and ("s" .. r.var.parent)
+            if parentId and shown[parentId] then
+                kids[parentId] = kids[parentId] or {}
+                r.kid = true
+                table.insert(kids[parentId], r)
+            else
+                tops[#tops + 1] = r
+            end
+        end
+        SortRows(tops)
+        for _, r in ipairs(tops) do
+            data[#data + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, r)
+            if kids[r.id] then
+                SortRows(kids[r.id])
+                for _, k in ipairs(kids[r.id]) do data[#data + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, k) end
+            end
+        end
+    end
     for _, g in ipairs(order) do
         local hint = g.current and "your base now: loads in one click" or A.BaseShort(g.snap, armory)
         data[#data + 1] = ZO_ScrollList_CreateDataEntry(GROUP_TYPE, { text = g.key, hint = hint, current = g.current })
@@ -192,7 +279,9 @@ function A.RowEnter(row)
     ZO_ScrollList_MouseEnter(list, row)
     local data = row.data
     if not data then return end
-    local lines = { "Base: " .. A.BaseText(data.var.snap), "Saved: " .. T().DateTime(data.var.at) }
+    local lines = { "Base: " .. (data.var.snap.anyBase and "any base (shared builds go on the base you are on)" or A.BaseText(data.var.snap)), "Saved: " .. T().DateTime(data.var.at) }
+    if data.shared then lines[#lines + 1] = "Shared with all characters. Made on " .. A.ClassName(A.VarClass(data.var)) .. "." end
+    if data.otherClass then lines[#lines + 1] = "Another class: it still loads; class skills you can't use are left off." end
     if data.same then lines[#lines + 1] = "You have this on now." end
     if data.changed then lines[#lines + 1] = "Loaded last, and you changed something since. Update keeps the changes." end
     if not data.sameBase then
@@ -238,10 +327,23 @@ local function FindByName(name)
     for id, var in pairs(Vars()) do
         if zo_strlower(var.name) == low then return id end
     end
+    for id, var in pairs(A.SharedVars()) do
+        if zo_strlower(var.name) == low then return id end
+    end
 end
 
 local function SaveNew()
     local c = A.Char()
+    -- 2026.12.16.02 (SB3): with a shared build picked, a variation of it, saved under it
+    if A.IsSharedId(picked) and A.Var(picked) then
+        A.SharedSaveNew(picked, TypedName(), function(id)
+            picked = id
+            nameBox.edit:SetText("")
+            ShowPicked()
+            A.RefreshWindow()
+        end)
+        return
+    end
     local name = TypedName()
     if name == "" then name = c.lastArmory or zo_strformat("Variation <<1>>", c.nextId) end
     if FindByName(name) then
@@ -251,10 +353,14 @@ local function SaveNew()
     local id = c.nextId
     c.nextId = id + 1
     c.vars[id] = { name = name, snap = A.Capture(), at = os.time() }
+    if A.LookOn() then c.vars[id].snap.look = A.LookCapture() end
+    if A.QuickOn() then c.vars[id].snap.quick = A.QuickCapture() end
     c.current = id
     picked = id
     nameBox.edit:SetText("")
     A.Msg("Saved " .. name .. " (" .. A.BaseText(c.vars[id].snap) .. ").")
+    A.LockSaved(true)
+    A.RefreshMarks()
     ShowPicked()
     A.RefreshWindow()
 end
@@ -359,9 +465,17 @@ end
 
 local function SaveOver()
     local id = picked
+    -- 2026.12.16.02 (SB4): a shared build asks first, then changes for every character
+    if A.IsSharedId(id) then
+        A.SharedUpdate(id, function() ShowPicked() A.RefreshWindow() end)
+        return
+    end
     local var = id and Vars()[id]
     if not var then return end
     local now = A.Capture()
+    -- 2026.12.15.59: the look comes along when Look is on; otherwise the saved one stays
+    if A.LookOn() then now.look = A.LookCapture() else now.look = var.snap.look end
+    if A.QuickOn() then now.quick = A.QuickCapture() else now.quick = var.snap.quick end
     local changes = A.Changes(var.snap, now)
     if #changes == 0 then A.Msg(var.name .. " already matches what you have on.") return end
     local added = A.NewPoints(var.snap, now)
@@ -370,6 +484,8 @@ local function SaveOver()
         var.snap, var.at = now, os.time()
         A.Char().current = id
         A.Msg("Updated " .. var.name .. ": " .. table.concat(changes, "; ") .. ".")
+        A.LockSaved(true)
+        A.RefreshMarks()
         ShowPicked()
         A.RefreshWindow()
         local plan, per, varCount = PlanOthers(id, added)
@@ -389,7 +505,7 @@ local function SaveOver()
 end
 
 local function Rename()
-    local var = picked and Vars()[picked]
+    local var = A.Var(picked)
     if not var then return end
     local name = TypedName()
     if name == "" then
@@ -407,6 +523,14 @@ local function Rename()
 end
 
 local function Delete()
+    if A.IsSharedId(picked) then
+        A.SharedDelete(picked, function()
+            picked = nil
+            ShowPicked()
+            A.RefreshWindow()
+        end)
+        return
+    end
     local var = picked and Vars()[picked]
     if not var then return end
     T().Confirm("Delete", "Delete " .. var.name .. "? This can't be undone.", "Delete", function()
@@ -426,6 +550,19 @@ local BUTTONS = {
       tip = "Saves what you have on now as a new variation, under the name in the box. With the box empty it takes the name of the armory build you loaded last." },
     { key = "SaveOver", text = "Update", fn = SaveOver,
       tip = "Keeps the changes you made to the picked variation (new skill points, a rank, attributes, champion bar, a piece of gear). Shows what changed first. New skills and passive ranks can go to your other variations too." },
+    { key = "Share", text = "Share", fn = function()
+        if picked and A.IsSharedId(picked) then
+            A.UnshareVar(picked, function(id) picked = id ShowPicked() A.RefreshWindow() end)
+        elseif picked then
+            A.ShareVar(picked, function(id) picked = id ShowPicked() A.RefreshWindow() end)
+        end
+    end,
+      tip = function()
+          if picked and A.IsSharedId(picked) then
+              return "Moves the picked shared build into the list of the character you are on. Your other characters stop seeing it. Variations saved under it stay shared. Asks first."
+          end
+          return "Moves the picked variation to \"Shared with all characters\": every character on every account on this PC can load it, on whatever base they are on. Its gear is found by description, so each character uses its own copies. Asks first."
+      end },
     { key = "Rename", text = "Rename", fn = Rename,
       tip = "Gives the picked variation the name in the box. Right-click a row to put its name in the box." },
     { key = "Delete", text = "Delete", kind = "danger", fn = Delete,
@@ -434,13 +571,19 @@ local BUTTONS = {
       tip = "Which bases (curse and mundus) your variations need, which your armory already has, which to add, and the champion stars each still needs, in a window you can copy from. Clean needs no slot." },
     { key = "Undo", text = "Undo", fn = function() A.Undo() end,
       tip = "Puts back what you had on before the last load." },
-    { key = "Backup", text = "Back up armory", top = true, w = 136, fn = function() A.BackupArmory() end,
+    { key = "Backup", text = "Back up armory", top = true, w = 132, fn = function() A.BackupArmory() end,
       tip = "Saves a written copy of every armory build (name, curse, mundus, bars, champion bar, attributes, points, outfit, gear) and shows it on the right. Your first copy is always kept: /farmory first." },
-    { key = "FromArmory", text = "From armory", top = true, w = 112, fn = function() A.ConfirmArmoryToVariations() end,
+    { key = "FromArmory", text = "From armory", top = true, w = 108, fn = function() A.ConfirmArmoryToVariations() end,
       tip = "Makes one variation from each armory build: both bars with morphs, attributes, champion bar, gear and base. The armory doesn't tell which passives a build bought, so those stay as you have them when you load one. For a full copy, load the slot at the armory and press Save new." },
-    { key = "Copy", text = "Copy backup", top = true, w = 110, fn = function() A.ShowCopy("latest") end,
+    { key = "Copy", text = "Copy backup", top = true, w = 108, fn = function() A.ShowCopy("latest") end,
       tip = "Shows your latest armory backup in a window you can copy from (Select all, then Ctrl+C). It pastes into a spreadsheet. /farmory copyfirst shows your first copy." },
+    -- 2026.12.16.01 (EH1): ESO-Hub import and export
+    { key = "Hub", text = "ESO-Hub", arrow = true, top = true, w = 108, fn = function(self) A.HubMenu(buttons.Hub, A.Var(picked) or A.Var(A.Char().current)) end,
+      tip = "Import a build from ESO-Hub as a new variation, or send the picked variation (or, with none picked, the one you have on) to ESO-Hub: open it in ESO-Hub's build editor, or copy its build string." },
 }
+
+-- the variation picked in the list (or nil)
+function A.PickedVar() return A.Var(picked) end
 
 ------------------------------------------------------------------------------
 -- Building the window
@@ -496,17 +639,18 @@ end
 local function MakeButtons()
     local prev, prevTop
     for _, def in ipairs(BUTTONS) do
-        local b = T().Button("FurysArmoryWindowBtn" .. def.key, win, def.text, def.fn, def.tip, def.kind)
+        -- 2026.12.16.03: the drop-down arrow is the game's own picture (the book font has no ▼)
+        local b = T().Button("FurysArmoryWindowBtn" .. def.key, win, def.text .. (def.arrow and T().ARROW or ""), def.fn, def.tip, def.kind)
         if def.top then
             b:SetDimensions(def.w, 30)
             if prevTop then
                 b:SetAnchor(LEFT, prevTop, RIGHT, 4, 0)
             else
-                b:SetAnchor(TOPLEFT, win, TOPLEFT, 628, 96)
+                b:SetAnchor(TOPLEFT, win, TOPLEFT, 530, 96)
             end
             prevTop = b
         else
-            b:SetDimensions(124, 30)
+            b:SetDimensions(112, 30)
             if prev then
                 b:SetAnchor(LEFT, prev, RIGHT, 8, 0)
             else
@@ -518,18 +662,74 @@ local function MakeButtons()
     end
 end
 
+-- 2026.12.15.52 (Albert: "can you just make the main window popup instead of a special new
+-- window?"): at the bank, a storage chest or the inventory the window can't open as its own
+-- scene (that would close the bank), so it shows on top of that screen instead and closes with
+-- it. over = showing that way. It keeps its own place there.
+local OVER_SCENES = { "bank", "houseBank", "inventory" }
+local over, sideWas = false, false
+
+local function HostScene()
+    for _, name in ipairs(OVER_SCENES) do
+        if SCENE_MANAGER:IsShowing(name) then return name end
+    end
+end
+
 local function Place()
-    local spot = A.SV().spot
+    local spot = A.SV()[over and "spotOver" or "spot"]
     win:ClearAnchors()
     if spot then
         win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, spot.x, spot.y)
+    elseif over then
+        win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 30, 140)
     else
         win:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
     end
 end
 
 function A.WindowMoved()
-    if open then A.SV().spot = { x = zo_round(win:GetLeft()), y = zo_round(win:GetTop()) } end
+    if open then A.SV()[over and "spotOver" or "spot"] = { x = zo_round(win:GetLeft()), y = zo_round(win:GetTop()) } end
+end
+
+local function Shown()
+    open = true
+    Place()
+    A.RefreshWindow()
+    if pendingText then
+        sideLabel:SetText(pendingText)
+        sideIsPicked = false
+        pendingText = nil
+    elseif not A.SetsPageOn() then
+        ShowPicked()
+    end
+    A.RefreshSets()
+end
+
+local function Hidden()
+    open = false
+    T().HideTip()
+    A.HideSetWindows()
+end
+
+-- again = true: the small side window comes back if it was showing before.
+function A.CloseOver(again)
+    if not over then return end
+    over = false
+    EVENT_MANAGER:UnregisterForUpdate(A.name .. "Over")
+    win:SetHidden(true)
+    Hidden()
+    if again and sideWas then A.SideAgain() end
+end
+
+local function OpenOver()
+    over = true
+    sideWas = A.BankSideShowing()
+    A.HideBankSide()
+    win:SetHidden(false)
+    Shown()
+    EVENT_MANAGER:RegisterForUpdate(A.name .. "Over", 250, function()
+        if not HostScene() then A.CloseOver() end
+    end)
 end
 
 local function Build()
@@ -561,10 +761,14 @@ local function Build()
     sideLabel:SetColor(T().TEXT:UnpackRGBA())
     sideLabel:SetAnchor(TOPLEFT, child, TOPLEFT, 0, 0)
     sideLabel:SetWidth(330)
+    roleDrop = T().DropDown("FurysArmoryWindowRole", win)
+    roleDrop:SetHeight(30)
+    roleDrop:SetAnchor(BOTTOMLEFT, win:GetNamedChild("Side"), BOTTOMLEFT, 8, -7)
+    roleDrop:SetHidden(true)
 
     MakeHeads()
     MakeNameBox()
-    search = T().SearchBox("FurysArmoryWindowSearch", win, 282, "Search", function() A.RefreshWindow() end,
+    search = T().SearchBox("FurysArmoryWindowSearch", win, 192, "Search", function() A.RefreshWindow() end,
         "Type part of a variation's name or base to show only those.")
     search:SetAnchor(TOPLEFT, win, TOPLEFT, 330, 96)
     MakeButtons()
@@ -574,26 +778,24 @@ local function Build()
     fragment = ZO_SimpleSceneFragment:New(win)
     fragment:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_FRAGMENT_SHOWING then
-            open = true
-            Place()
-            A.RefreshWindow()
-            if pendingText then
-                sideLabel:SetText(pendingText)
-                sideIsPicked = false
-                pendingText = nil
-            elseif not A.SetsPageOn() then
-                ShowPicked()
-            end
-            A.RefreshSets()
+            Shown()
         elseif newState == SCENE_FRAGMENT_HIDDEN then
-            open = false
-            T().HideTip()
-            A.HideSetWindows()
+            Hidden()
         end
     end)
     local scene = ZO_Scene:New(A.SCENE, SCENE_MANAGER)
     scene:AddFragmentGroup(FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW)
     scene:AddFragment(fragment)
+end
+
+-- Closes the window, wherever it shows (2026.12.16.03: before the game's own pop-ups).
+function A.CloseWindow()
+    if not built then return end
+    if over then
+        A.CloseOver(true)
+    elseif SCENE_MANAGER:IsShowing(A.SCENE) then
+        SCENE_MANAGER:Hide(A.SCENE)
+    end
 end
 
 function A.ConfirmArmoryToVariations()
@@ -603,8 +805,12 @@ end
 
 function A.ToggleWindow()
     Build()
-    if SCENE_MANAGER:IsShowing(A.SCENE) then
+    if over then
+        A.CloseOver(true)
+    elseif SCENE_MANAGER:IsShowing(A.SCENE) then
         SCENE_MANAGER:Hide(A.SCENE)
+    elseif HostScene() then
+        OpenOver()
     else
         SCENE_MANAGER:Show(A.SCENE)
     end

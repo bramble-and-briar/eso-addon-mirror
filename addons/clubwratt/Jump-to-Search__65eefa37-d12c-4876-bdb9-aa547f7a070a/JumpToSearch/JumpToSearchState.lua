@@ -9,10 +9,9 @@ function JumpToSearchState.Create()
         savedVars = {
             enabled = true,
             openKeyboard = true,
-            debug = false,
         },
         layerPushed = false,
-        activeTarget = nil,
+        activeTargets = {},
         jumpedScreen = nil,
         jumpedList = nil,
         jumpedIndex = nil,

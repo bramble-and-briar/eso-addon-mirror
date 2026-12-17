@@ -1,4 +1,4 @@
--- Fury's Armory (alpha 1, 2026.12.15.48)
+-- Fury's Armory (alpha 1, 2026.12.16.09)
 --   The game's armory keeps only what nothing else can change: your curse and your mundus (the
 --   "base"). Everything else is a "variation" kept by this addon: skills and morphs, both bars,
 --   attributes, gear and the champion bar. Loading a variation uses the game's own free respec.
@@ -9,7 +9,7 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.15.48",
+    version = "2026.12.16.09",
 }
 local A = FurysArmory
 local sv
@@ -93,6 +93,9 @@ function A.Listen(on)
         EVENT_MANAGER:UnregisterForEvent(name, EVENT_PLAYER_DEACTIVATED)
     end
     A.StorageListen()   -- Gear storage watches the bank only while both are on
+    A.BagSideListen()   -- and the inventory only while its side window is on
+    A.MarksListen()     -- the mark on saved gear, only once that is turned on
+    if on then zo_callLater(function() A.LockSaved(true) end, 10000) end
 end
 
 -- Right after you load an armory build (see A.Listen): the variation made from it gets every

@@ -1,0 +1,23 @@
+<GuiXml>
+    <Controls>
+        <!-- 2026.12.16.01: import a build from ESO-Hub (paste, read what fits, save as a variation) -->
+        <TopLevelControl name="FurysArmoryHub" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="780" y="640" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 1)</OnInitialized>
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="Import from ESO-Hub">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>FurysArmory.HideHubImport()</OnClicked>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

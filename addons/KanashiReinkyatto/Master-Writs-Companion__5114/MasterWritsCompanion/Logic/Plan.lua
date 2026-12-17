@@ -157,9 +157,10 @@ local function FillCrafting(group, recipe)
   end
 end
 
-local function FillProvisioning(group, recipes)
+-- taken: item id -> { bag, bank } other writs of the same food (a master and a holiday one) already count.
+local function FillProvisioning(group, taken)
   local foodItemId = group.writs[1].foodItemId
-  local recipe = foodItemId and recipes[foodItemId]
+  local recipe = foodItemId and MasterWritsCompanion.Recipes.Of(foodItemId)
   local foodLink = recipe and recipe.resultLink or MasterWritsCompanion.LinkFromItemId(foodItemId)
   -- Holiday writs (food or furnishings, made the same way from a recipe) want their own count.
   local perWrit = group.writs[1].eventCount or MasterWritsCompanion.Plan.ITEMS_PER_PROVISIONING_WRIT
@@ -172,9 +173,15 @@ local function FillProvisioning(group, recipes)
   group.typeIcon = isDrink and DRINK_ICON or FOOD_ICON
   group.required = group.selectedCount * perWrit
 
-  local have, haveBag, haveBank = 0, 0, 0
+  local have, haveBag, haveBank, _ = 0, 0, 0
   if foodItemId then
-    have, haveBag, haveBank = MasterWritsCompanion.Plan.CountItem(foodItemId)
+    _, haveBag, haveBank = MasterWritsCompanion.Plan.CountItem(foodItemId)
+    local used = taken[foodItemId] or { bag = 0, bank = 0 }
+    taken[foodItemId] = used
+    haveBag, haveBank = haveBag - used.bag, haveBank - used.bank
+    have = haveBag + haveBank
+    local fromBag = math.min(haveBag, group.required)
+    used.bag, used.bank = used.bag + fromBag, used.bank + math.min(haveBank, group.required - fromBag)
   end
   group.have = have
   group.readyBag = math.floor(haveBag / perWrit)
@@ -191,51 +198,75 @@ local function FillProvisioning(group, recipes)
   end
 end
 
--- Combinations best first: no kept reagent, fully owned, cheapest (at the chosen price source), fewest reagents.
+-- The reagent combinations of a potion, cheapest first: { combo, cost (one craft, nil when a reagent has no
+-- price), kept (needs a Keep materials reagent), enough (owned for that many crafts) }. Those without a full
+-- price come after the priced ones, the usable ones first.
 function MasterWritsCompanion.Plan.RankCombos(combos, crafts, links)
   links = links or {}
   local ranked = {}
   for _, combo in ipairs(combos) do
-    local enough, cost, kept = true, 0, false
+    local entry = { combo = combo, cost = 0, kept = false, enough = true, order = table.concat(combo, ",") }
     for _, id in ipairs(combo) do
       local link = links[id] or MasterWritsCompanion.LinkFromItemId(id)
-      if Owned(link) < crafts then
-        enough = false
-      end
-      if MasterWritsCompanion.KeyItems.IsEnabled(MasterWritsCompanion.KeyItems.ItemKey(id)) then
-        kept = true
-      end
-      cost = cost + (PriceOf(link) or 0)
+      local price = PriceOf(link)
+      entry.cost = entry.cost and price and entry.cost + price or nil
+      entry.enough = entry.enough and Owned(link) >= crafts
+      entry.kept = entry.kept or MasterWritsCompanion.KeyItems.IsEnabled(MasterWritsCompanion.KeyItems.ItemKey(id))
     end
-    table.insert(ranked, { combo = combo, enough = enough, cost = cost, kept = kept })
+    table.insert(ranked, entry)
   end
   table.sort(ranked, function(a, b)
+    if a.cost ~= b.cost then
+      if not (a.cost and b.cost) then return a.cost ~= nil end
+      return a.cost < b.cost
+    end
     if a.kept ~= b.kept then return not a.kept end
     if a.enough ~= b.enough then return a.enough end
-    if a.cost ~= b.cost then return a.cost < b.cost end
-    return #a.combo < #b.combo
+    if #a.combo ~= #b.combo then return #a.combo < #b.combo end
+    return a.order < b.order
   end)
-  local result = {}
-  for _, entry in ipairs(ranked) do
-    table.insert(result, entry.combo)
-  end
-  return result
+  return ranked
 end
 
--- The combinations with no reagent from Keep materials, in their order.
-function MasterWritsCompanion.Plan.WithoutKept(combos)
-  local result = {}
-  for _, combo in ipairs(combos) do
-    local kept = false
+-- Another combination may stand in for the cheapest one: the player's setting. Without a price addon nothing is
+-- known to be cheapest, so whatever the player has will do.
+function MasterWritsCompanion.Plan.MayReplaceReagents()
+  return MasterWritsCompanion.sv.replaceReagents == true or not MasterWritsCompanion.Price.Available()
+end
+
+-- For this many crafts: the cheapest combination, and the cheapest one the player can make now without Keep
+-- materials (the same one, or nil). The third result: every combination, ranked.
+function MasterWritsCompanion.Plan.ReagentChoices(effectKey, crafts, links)
+  local ranked = MasterWritsCompanion.Plan.RankCombos(MasterWritsCompanion.Alchemy.UsableCombos(effectKey), crafts, links)
+  for _, entry in ipairs(ranked) do
+    if entry.enough and not entry.kept then return ranked[1], entry, ranked end
+  end
+  return ranked[1], nil, ranked
+end
+
+-- What a replacement changed, for the blue mark in the list: reagents left out (and whether they are kept or
+-- short), reagents used instead, and the gold it adds per writ (nil without both prices).
+local function Replacement(cheapest, chosen, crafts, craftsPerWrit, links)
+  local function Without(combo, other)
+    local has, result = {}, {}
+    for _, id in ipairs(other) do has[id] = true end
     for _, id in ipairs(combo) do
-      if MasterWritsCompanion.KeyItems.IsEnabled(MasterWritsCompanion.KeyItems.ItemKey(id)) then
-        kept = true
-      end
+      if not has[id] then table.insert(result, id) end
     end
-    if not kept then
-      table.insert(result, combo)
+    return result
+  end
+  local result = { out = {}, used = {}, kept = {}, short = {} }
+  for _, id in ipairs(Without(cheapest.combo, chosen.combo)) do table.insert(result.out, links[id] or MasterWritsCompanion.LinkFromItemId(id)) end
+  for _, id in ipairs(Without(chosen.combo, cheapest.combo)) do table.insert(result.used, links[id] or MasterWritsCompanion.LinkFromItemId(id)) end
+  for _, id in ipairs(cheapest.combo) do
+    local link = links[id] or MasterWritsCompanion.LinkFromItemId(id)
+    if MasterWritsCompanion.KeyItems.IsEnabled(MasterWritsCompanion.KeyItems.ItemKey(id)) then
+      table.insert(result.kept, link)
+    elseif Owned(link) < crafts then
+      table.insert(result.short, link)
     end
   end
+  result.extra = cheapest.cost and chosen.cost and (chosen.cost - cheapest.cost) * craftsPerWrit or nil
   return result
 end
 
@@ -270,23 +301,35 @@ local function FillAlchemy(group, potionIndex, links)
   local yield = MasterWritsCompanion.Alchemy.Yield(isPoison)
   local crafts = math.ceil(math.max(0, group.required - group.have) / yield)
   local solventId = MasterWritsCompanion.Alchemy.SolventItemId(isPoison)
-  local ranked = MasterWritsCompanion.Plan.RankCombos(MasterWritsCompanion.Alchemy.UsableCombos(group.effectKey), crafts, links)
-  if #ranked == 0 then
+  local cheapest, atHand, ranked = MasterWritsCompanion.Plan.ReagentChoices(group.effectKey, crafts, links)
+  if not cheapest then
     group.problem = #MasterWritsCompanion.Alchemy.Combos(group.effectKey) > 0 and L.PROBLEM_THREE_REAGENTS
       or L.PROBLEM_NO_COMBINATION
     return
   end
-  -- Kept reagents are never used; the reagents last crafted with come first.
-  local allowed = MasterWritsCompanion.Plan.WithoutKept(ranked)
-  if #allowed == 0 then
-    group.problem = L.PROBLEM_ONLY_KEPT_REAGENTS
-    return
-  end
+  local chosen = cheapest
   local crafted = MasterWritsCompanion.sv.alchemyCrafted and MasterWritsCompanion.sv.alchemyCrafted[group.key]
-  if crafted and MasterWritsCompanion.Alchemy.ResultKey(crafted) == group.effectKey then
-    allowed = MasterWritsCompanion.Plan.WithoutKept({ crafted, unpack(allowed) })
+  if crafts == 0 then
+    -- All made: the session history counts the reagents really crafted with.
+    if crafted and MasterWritsCompanion.Alchemy.ResultKey(crafted) == group.effectKey then chosen = { combo = crafted } end
+  elseif (cheapest.kept or not cheapest.enough) and MasterWritsCompanion.Plan.MayReplaceReagents() then
+    -- Nothing at hand to replace with: the cheapest without Keep materials, to buy.
+    chosen = atHand
+    for _, entry in ipairs(chosen and {} or ranked) do
+      if not entry.kept then
+        chosen = entry
+        break
+      end
+    end
+    if not chosen then
+      group.problem = L.PROBLEM_ONLY_KEPT_REAGENTS
+      return
+    end
+    if chosen ~= cheapest and MasterWritsCompanion.Price.Available() then
+      group.replaced = Replacement(cheapest, chosen, crafts, perWrit / yield, links)
+    end
   end
-  local combo = allowed[1]
+  local combo = chosen.combo
 
   local ingredients = { { itemId = solventId, link = links[solventId] or MasterWritsCompanion.LinkFromItemId(solventId), quantity = 1 } }
   for _, id in ipairs(combo) do
@@ -294,6 +337,45 @@ local function FillAlchemy(group, potionIndex, links)
   end
   group.recipe = { known = true, yield = yield, ingredients = ingredients }
   FillCrafting(group, group.recipe)
+  -- For MarkShort: what finishes the next writ, and whether another recipe the player allows could.
+  group.nextWrit = math.ceil((perWrit - group.have % perWrit) / yield)
+  for _, entry in ipairs(crafts > 0 and MasterWritsCompanion.Plan.MayReplaceReagents() and ranked or {}) do
+    local enough = not entry.kept
+    for _, id in ipairs(entry.combo) do enough = enough and Owned(links[id] or MasterWritsCompanion.LinkFromItemId(id)) >= group.nextWrit end
+    group.otherRecipe = group.otherRecipe or enough
+  end
+end
+
+-- Alchemy writs short of reagents: group.short = { one = too few even for one writ } or { all = enough for one, but not
+-- for every queued writ that takes them }, each a list of { link, have, need }. Nothing is shared out between the
+-- writs: which of them to make is the player's choice. Writs held back for Keep materials count for nothing.
+local function MarkShort(groups)
+  local demand = {}
+  local function Each(fn)
+    for _, group in ipairs(groups) do
+      if group.type == "alchemy" and (group.crafts or 0) > 0 and group.recipe and not group.kept then fn(group) end
+    end
+  end
+  Each(function(group)
+    for _, ingredient in ipairs(group.ingredients) do
+      local id = GetItemLinkItemId(ingredient.link)
+      demand[id] = (demand[id] or 0) + ingredient.need
+    end
+  end)
+  Each(function(group)
+    local one, all = {}, {}
+    for i, ingredient in ipairs(group.ingredients) do
+      local need = group.recipe.ingredients[i].quantity * group.nextWrit
+      local total = demand[GetItemLinkItemId(ingredient.link)]
+      if ingredient.have < need then table.insert(one, { link = ingredient.link, have = ingredient.have, need = need }) end
+      if ingredient.have < total then table.insert(all, { link = ingredient.link, have = ingredient.have, need = total }) end
+    end
+    if #one > 0 and not group.otherRecipe then
+      group.short = { one = one }
+    elseif #all > 0 then
+      group.short = { all = all }
+    end
+  end)
 end
 
 -- "Craft a Rubedite Dagger; Quality: Epic; Trait: Defending; Set: ...; Style: ..." -> item plus set, trait, style.
@@ -397,6 +479,84 @@ local function FillEnchanting(group, glyphIndex, links)
   end
   group.recipe = { known = true, yield = MasterWritsCompanion.Enchanting.YIELD, stackSize = MasterWritsCompanion.Enchanting.STACK_SIZE, ingredients = ingredients }
   FillCrafting(group, group.recipe)
+end
+
+-- Where a material stands in a writ's tooltip, told by its type: the style material or the solvent, then what the item
+-- is made of, then the rest.
+local MATERIAL_RANK = {
+  [ITEMTYPE_STYLE_MATERIAL] = 1, [ITEMTYPE_POTION_BASE] = 1, [ITEMTYPE_POISON_BASE] = 1,
+  [ITEMTYPE_BLACKSMITHING_MATERIAL] = 2, [ITEMTYPE_CLOTHIER_MATERIAL] = 2, [ITEMTYPE_WOODWORKING_MATERIAL] = 2,
+  [ITEMTYPE_JEWELRYCRAFTING_MATERIAL] = 2, [ITEMTYPE_FURNISHING_MATERIAL] = 2,
+}
+
+-- One writ's recipe for its tooltip, nothing made yet: { materials = { { link, need, have, kept, quality } }, cost (nil
+-- without any price), partial (some have none) }. perCraft: what one craft takes.
+-- The cost is the writ's exact share, as in the G/V column.
+-- byPrice: the rest goes by price alone (alchemy), else by quality first.
+local function RecipeView(perCraft, perWrit, yield, byPrice)
+  local view = { materials = {} }
+  for order, ingredient in ipairs(perCraft) do
+    local price = PriceOf(ingredient.link)
+    if price then
+      view.cost = (view.cost or 0) + price * ingredient.quantity * perWrit / yield
+    else
+      view.partial = true
+    end
+    table.insert(view.materials, {
+      link = ingredient.link, need = ingredient.quantity * math.ceil(perWrit / yield), have = Owned(ingredient.link),
+      kept = MasterWritsCompanion.KeyItems.IsEnabled(MasterWritsCompanion.KeyItems.ItemKey(GetItemLinkItemId(ingredient.link))),
+      quality = GetItemLinkFunctionalQuality(ingredient.link), order = order,
+      rank = MATERIAL_RANK[(GetItemLinkItemType(ingredient.link))] or 3,
+      -- Without a price first: nothing says it is dear.
+      price = price or 0,
+    })
+  end
+  -- White to gold, the cheaper first; else as in the recipe.
+  table.sort(view.materials, function(a, b)
+    if a.rank ~= b.rank then return a.rank < b.rank end
+    if not byPrice and a.quality ~= b.quality then return a.quality < b.quality end
+    if a.price ~= b.price then return a.price < b.price end
+    return a.order < b.order
+  end)
+  return view
+end
+
+-- What a writ takes (RecipeView), nil when unknown. For alchemy the cheapest reagents, and a second recipe when
+-- those are missing or kept: the cheapest the player can make now.
+function MasterWritsCompanion.Plan.WritRecipe(writ)
+  local Link = MasterWritsCompanion.LinkFromItemId
+  if writ.foodItemId then
+    local recipe = MasterWritsCompanion.Recipes.Of(writ.foodItemId)
+    return recipe and RecipeView(recipe.ingredients, writ.eventCount or MasterWritsCompanion.Plan.ITEMS_PER_PROVISIONING_WRIT,
+      recipe.yield)
+  elseif writ.type == "alchemy" then
+    local isPoison = MasterWritsCompanion.Alchemy.IsPoison(writ.fields[1])
+    local perWrit, yield = MasterWritsCompanion.Alchemy.ITEMS_PER_WRIT, MasterWritsCompanion.Alchemy.Yield(isPoison)
+    local function View(entry)
+      local perCraft = { { link = Link(MasterWritsCompanion.Alchemy.SolventItemId(isPoison)), quantity = 1 } }
+      for _, id in ipairs(entry.combo) do table.insert(perCraft, { link = Link(id), quantity = 1 }) end
+      return RecipeView(perCraft, perWrit, yield, true)
+    end
+    local cheapest, atHand = MasterWritsCompanion.Plan.ReagentChoices(MasterWritsCompanion.Alchemy.EffectKeyOf(writ),
+      math.ceil(perWrit / yield))
+    if not cheapest then return nil end
+    return View(cheapest), atHand and atHand ~= cheapest and View(atHand) or nil
+  elseif writ.type == "enchanting" then
+    local spec = MasterWritsCompanion.Enchanting.Recipe(writ)
+    if not spec then return nil end
+    local perCraft = {}
+    for _, id in ipairs(spec.runes) do table.insert(perCraft, { link = Link(id), quantity = 1 }) end
+    return RecipeView(perCraft, 1, 1)
+  end
+  local perItem = {}
+  for _, link in ipairs({ MasterWritsCompanion.KeyItems.StyleMaterial(writ.fields[6]) or false,
+      MasterWritsCompanion.KeyItems.TraitStone(writ.fields[5]) or false }) do
+    if link then table.insert(perItem, { link = link, quantity = 1 }) end
+  end
+  for _, material in ipairs(MasterWritsCompanion.Gear.Materials(writ.type, writ.fields)) do
+    table.insert(perItem, { link = Link(material.itemId), quantity = material.quantity })
+  end
+  return #perItem > 0 and RecipeView(perItem, 1, 1) or nil
 end
 
 -- A group with nothing left to do (history only): row display and item key only, nothing computed.
@@ -754,11 +914,19 @@ local function BuildPart(craftWrits)
   end
 
   local potionIndex, glyphIndex, gearIndex, links
-  for _, group in ipairs(groups) do
+  local foodTaken = {}
+  -- Open quests first: crafted items that several kinds of writs could take are theirs.
+  local order = {}
+  for _, active in ipairs({ true, false }) do
+    for _, group in ipairs(groups) do
+      if (group.activeCount > 0) == active then table.insert(order, group) end
+    end
+  end
+  for _, group in ipairs(order) do
     if group.selectedCount == 0 and group.inventoryCount == 0 then
       FillHistory(group)
     elseif group.type == "provisioning" or (group.event and group.type ~= "alchemy") then
-      FillProvisioning(group, MasterWritsCompanion.Recipes.Build())
+      FillProvisioning(group, foodTaken)
     elseif group.type == "alchemy" then
       potionIndex = potionIndex or MasterWritsCompanion.Alchemy.PotionIndex()
       links = links or OwnedLinks()
@@ -795,6 +963,7 @@ local function BuildPart(craftWrits)
     end
     group.costPerWrit = priced and perWrit or nil
   end
+  MarkShort(groups)
   return groups
 end
 
@@ -872,7 +1041,7 @@ end
 -- Largest number of this group's writs that the owned ingredients can cover on their own.
 function MasterWritsCompanion.Plan.MaxAffordable(group)
   local recipe = group.recipe
-  if not recipe then return 0 end
+  if not recipe or not recipe.known then return 0 end
   local perWrit = group.perWrit
   for count = group.writCount, 1, -1 do
     local crafts = math.ceil(math.max(0, count * perWrit - group.have) / recipe.yield)

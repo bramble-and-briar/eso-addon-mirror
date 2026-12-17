@@ -1,4 +1,4 @@
--- SnipersFriendSlashUtils.lua: Pure helpers for slash commands and logging
+-- SnipersFriendSlashUtils.lua: Pure helpers for slash commands and their chat replies
 
 local SlashUtils = {}
 
@@ -29,22 +29,7 @@ end
 ---@param ... any
 function SlashUtils.Log(fmt, ...)
     local msg = select("#", ...) > 0 and string.format(fmt, ...) or fmt
-    local line = string.format("[%s] %s", SnipersFriend.displayName, msg)
-    local CL = _G["LibConsoleLogger"]
-    if CL and CL.Log then
-        CL:Log(line)
-    else
-        d(line)
-    end
-end
-
----@param fmt string
----@param ... any
-function SlashUtils.Debug(fmt, ...)
-    local state = SnipersFriend.state
-    if state and state.savedVars and state.savedVars.debug then
-        SlashUtils.Log(fmt, ...)
-    end
+    d(string.format("[%s] %s", SnipersFriend.displayName, msg))
 end
 
 SnipersFriend.SlashUtils = SlashUtils

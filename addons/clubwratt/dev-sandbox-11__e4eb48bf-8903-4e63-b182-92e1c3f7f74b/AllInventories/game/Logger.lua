@@ -1,9 +1,10 @@
 -- Logger: what the log needs of the game beside its lines (AI.Log, AI.Say: LibConsoleLogger's buffer, and chat):
 -- the add-on memory pool and the Lua heap, the export, and the lines a slot at a time behind `/ai log on`.
+-- LibConsoleLogger is optional: without it the export does nothing and the lines go nowhere (AI.Logging).
 --
 --   Logger.Pool() -> MB          GetTotalUserAddOnMemoryPoolUsageMB: every add-on's pool
 --   Logger.Heap() -> KB          collectgarbage("count"): the whole Lua heap, the game's UI included
---   Logger.Export()              LibConsoleLogger:Export()
+--   Logger.Export()              LibConsoleLogger:Export(), where it is installed
 --   Logger.Build() -> number     the add-on's AddOnVersion as the game read it from the manifest (0 if the game's
 --                                list does not name the add-on), so a log says which build wrote it
 --   Logger.Detail(fmt, ...)      a line only while detail is on, and at most DETAIL_MOST of them for each time it
@@ -38,7 +39,10 @@ function Logger.Build()
 end
 
 function Logger.Export()
-  LibConsoleLogger:Export()
+  local library = rawget(_G, "LibConsoleLogger")
+  if library then
+    library:Export()
+  end
 end
 
 function Logger.SetDetail(on)

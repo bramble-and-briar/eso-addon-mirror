@@ -25,14 +25,14 @@
 --                         context.verdict = "busy" and the flow goes to context.missed
 --   "handoff: search"     sends the game's own search of the item (capture's Search.Item, which stops a scan
 --                         under way: context.scanStopped is then true), the category the game fills for it
---                         taken off (TradingHouse.SearchItem: a wrong one found nothing; where the listing is
---                         then found, one "trader:" line names the category the game had filled), and waits for its page, ANSWER_MS at most
+--                         taken off (TradingHouse.SearchItem: a wrong one found nothing), and waits for its
+--                         page, ANSWER_MS at most
 --                         from its handing, then for capture's read of that page to be over (its "search read"
 --                         or "search not read", READ_MS at most: context.read says whether it was read); then the
 --                         next step (context.searched is true). Else context.verdict = "refused", "no answer",
 --                         "given up" (the search was cancelled before it was sent: the player's Back on the
 --                         results), "withdrawn", or "not sent" (the game ended it unsent, or still held it unsent
---                         SEND_MS after it was handed: then it is taken back), one "trader:" line says why, and
+--                         SEND_MS after it was handed: then it is taken back), and
 --                         the flow goes to context.missed. So whatever the game does with it, the search is over
 --                         within ANSWER_MS and READ_MS, and a flow that searched goes on with no read of its page
 --                         still being written
@@ -46,7 +46,6 @@
 -- page"), "trader busy" ("handoff: wait for the trader" found it not yet free: an answer awaited or its cooldown)
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Signal = GM.Signal
 local Flow = GM.Flow
 local TradingHouse = GM.TradingHouse
@@ -139,11 +138,6 @@ Flow.Step("handoff: look on the page", function(flow, context)
     context.listing = { id = id, price = price, link = link, stack = stack, secondsLeft = secondsLeft, seller = seller,
       quality = quality, name = name }
     context.verdict = nil
-    if context.filled then
-      Log.Add("trader T10", "the search of %s found it with the category taken off: the game had filled %s",
-        Items.Name(seek.item) or "an item", context.filled)
-      context.filled = nil
-    end
     Signal.Emit("listing found")
   else
     context.verdict = context.verdict or PageVerdict(context)
@@ -169,15 +163,9 @@ Flow.Step("handoff: wait for the trader", function(flow, context, signal)
   return Flow.Wait(WAIT_MS)
 end)
 
--- Why the search did not come, in the log's words; the verdict the flow goes on with.
-local WHY = { ["not sent"] = "the game ended it unsent", ["no answer"] = "no answer", refused = "the game refused it",
-  ["given up"] = "the game gave it up", withdrawn = "taken back for a purchase of his" }
-
-local function Missed(context, verdict, words, how)
+-- The verdict the flow goes on with, where the search did not come.
+local function Missed(context, verdict)
   context.verdict = verdict
-  Log.Add("trader T10", "the search of %s did not come: %s%s, %.1f s after it was handed to the game",
-    Items.Name(context.seek.item) or "an item", how or WHY[verdict] or verdict, words and (" (" .. words .. ")") or "",
-    (Clock.Ms() - context.handedAt) / 1000)
   return Flow.To(context.missed)
 end
 
@@ -189,12 +177,11 @@ Flow.Step("handoff: search", function(flow, context, signal, first, why, ...)
     local seek = context.seek
     context.scanStopped = context.scanStopped or Scan.Running() ~= nil
     context.verdict, context.link, context.came, context.read = nil, Items.Link(seek.item, seek.kind), nil, false
-    local handed, filled = Search.Item(context.link)
+    local handed = Search.Item(context.link)
     if not handed then
       context.verdict = "refused"
       return Flow.To(context.missed)
     end
-    context.filled = filled
     context.searched, context.searchSent, context.handedAt = true, false, now
     return Flow.Wait(SEND_MS, WAITS[1], WAITS[2], WAITS[3])
   end
@@ -213,16 +200,15 @@ Flow.Step("handoff: search", function(flow, context, signal, first, why, ...)
     context.came, context.readBy = search, now + READ_MS
     return Flow.Wait(READ_MS, "search read", "search not read")
   elseif signal == "search failed" then
-    local words = select(1, ...)
-    return Missed(context, why == "timed out" and "no answer" or why, why == "timed out" and "the game's own time-out" or words)
+    return Missed(context, why == "timed out" and "no answer" or why)
   elseif signal == "search asked" and why == TradingHouse.ITEM then
     context.searchSent = true
   elseif signal == Flow.TIMEOUT and not context.searchSent then
     -- (held unsent past SEND_MS: taken back, so that it never goes out after the flow has gone on)
     TradingHouse.Withdraw(TradingHouse.ITEM)
-    return Missed(context, "not sent", "its match of the item's name not over: taken back", "the game held it unsent")
+    return Missed(context, "not sent")
   elseif now >= context.handedAt + ANSWER_MS then
-    return Missed(context, "no answer", nil)
+    return Missed(context, "no answer")
   elseif signal == Flow.TIMEOUT then
     return Flow.Wait(context.handedAt + ANSWER_MS - now, WAITS[1], WAITS[2], WAITS[3])
   end

@@ -31,7 +31,7 @@ local SE = Sensitivity
 
 SE.name        = ADDON_NAME
 SE.displayName = "Sensitivity"
-SE.version     = "0.7.6"
+SE.version     = "1.0.6"
 
 local SV_VERSION = 1
 
@@ -204,12 +204,9 @@ function SE:RegisterBadBatchMenu()
                       get = function() return sv.top end,
                       set = function(v) sv.top = v; self:Update() end,
                       disabled = Off },
-                    { type = "info", label = "How to set your speed", value = WhereText, tooltip = how },
-                    { type = "info", label = "Your speed now", value = SpeedText,
-                      tooltip = "Your current camera speed from the game. 1.0x is the game's normal maximum." },
-                    { type = "info", label = "Status", value = function() return self:StatusText() end,
-                      tooltip = "Ready means the game's sliders are raised. Working means your speed is above 1.0x and the game kept it. If it falls back to 1.0x after a load screen, tell us: the game may not keep faster speeds." },
-                    -- Info footer
+                    -- Info footer (for bug reports)
+                    { type = "info", label = "Speed", diag = true, value = SpeedText },
+                    { type = "info", label = "Status", diag = true, value = function() return self:StatusText() end },
                     { type = "info", label = "Game slider top", diag = true,
                       value = function() return self.raised and MultText(tonumber(sv.top) or 10) or "1.0x" end },
                 },

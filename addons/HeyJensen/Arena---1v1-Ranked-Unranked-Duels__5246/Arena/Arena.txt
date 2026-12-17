@@ -1,0 +1,17 @@
+## Title: |cFFDB8CArena|r - 1v1 Ranked & Unranked
+## Description: Queue for 1v1 duels from the Group menu. Ranked matches are best of 3 with an Elo rating and an official leaderboard website (synced by Arena Companion); unranked matches are best of 1. Both players need Arena installed.
+## Author: Jensen
+## Version: 0.2.0
+## AddOnVersion: 200
+## APIVersion: 101051 101052
+## SavedVariables: ArenaSV
+
+Core.lua
+Protocol.lua
+Rating.lua
+Ladder.lua
+Matchmaker.lua
+Match.lua
+UI.lua
+Data/LeaderboardData.lua
+Arena.xml

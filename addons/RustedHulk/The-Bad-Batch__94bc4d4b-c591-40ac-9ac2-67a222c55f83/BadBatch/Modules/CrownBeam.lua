@@ -32,7 +32,7 @@ local CB = CrownBeam
 
 CB.name        = ADDON_NAME
 CB.displayName = "Crown Beam"
-CB.version     = "0.7.6"
+CB.version     = "1.0.6"
 
 local SV_VERSION = 1
 
@@ -45,21 +45,22 @@ local TEX_CROWN = "BadBatch/textures/crownbeam_crown.dds"
 local YAW_OFFSET = 0
 local CROWN_ABOVE_FEET = 3.2   -- metres from the leader's feet to the crown's centre
 
-local COLORS = {
-    { name = "Gold",   data = "gold",   hex = "FFDF6E" },
-    { name = "White",  data = "white",  hex = "FFFFFF" },
-    { name = "Blue",   data = "blue",   hex = "6FB7FF" },
-    { name = "Cyan",   data = "cyan",   hex = "4FF0FF" },
-    { name = "Green",  data = "green",  hex = "5CFF7A" },
-    { name = "Red",    data = "red",    hex = "FF4433" },
-    { name = "Orange", data = "orange", hex = "FF9A3C" },
-    { name = "Purple", data = "purple", hex = "C77DFF" },
-}
+-- 0.8.1 style guide: the brand accents from the menu (BadBatch.style).
+-- "cyan" (dropped) reads as blue.
+local COLORS = {}
+do
+    local style = BadBatch and BadBatch.style
+    for _, c in ipairs(style and style.accents or {}) do
+        COLORS[#COLORS + 1] = { name = c.name, data = c.data, hex = c.hex }
+    end
+    if #COLORS == 0 then COLORS[1] = { name = "Gold", data = "gold", hex = "FFDF6E" } end
+end
+local OLD_COLOR = { cyan = "blue", yellow = "gold" }
 
 CB.defaults = {
     enabled       = true,
-    style         = "both",   -- "beam", "crown" or "both"
-    color         = "gold",
+    style         = "beam",   -- "beam", "crown" or "both" (0.8.3 first-time default: beam)
+    color         = "red",    -- 0.8.3 first-time default
     opacity       = 85,       -- %
     beamHeight    = 40,       -- metres
     beamWidth     = 1.5,      -- metres
@@ -72,6 +73,7 @@ CB.defaults = {
 }
 
 local function ColorOf(key)
+    key = OLD_COLOR[key] or key
     for _, c in ipairs(COLORS) do
         if c.data == key then
             local hex = c.hex
@@ -158,6 +160,9 @@ function CB:Rebuild(reason)
     self.rebuilds = (self.rebuilds or 0) + 1
     self.lastRebuild = reason
     self.lastJumpCheck = nil
+    -- 0.7.7: start the map scale's next sample afresh (keeps the scale itself).
+    if self.cal then self.cal.anchor = nil end
+    self.fresh = nil
     self:ApplyStyle()
 end
 
@@ -216,6 +221,134 @@ function CB:TargetTag()
 end
 
 ---------------------------------------------------------------------------
+-- Leader position (0.7.7)
+---------------------------------------------------------------------------
+
+-- 0.7.7 (reports of the marker vanishing, or getting stuck in one place):
+-- GUESS: the game only streams a player's exact 3D position while they are
+-- near you. Further away, GetUnitRawWorldPosition can keep returning the
+-- last spot it knew (marker stuck there) or nothing (marker gone). The map
+-- position of group members keeps updating across the whole zone, so:
+--   * The leader's 3D position counts as "frozen" when it hasn't changed
+--     for 1.5 s while their map pin has moved.
+--   * When it is frozen or missing, the marker is placed from the map
+--     instead: your own position plus the map distance between you,
+--     converted to metres with a scale learned as you (or the leader, while
+--     close) move. Height is taken from you, which the tall beam hides.
+--   * With no usable map scale yet, the marker is hidden rather than left
+--     stuck in the wrong place.
+local FROZEN_MS = 1500
+
+local function MapPos(tag)
+    if not GetMapPlayerPosition then return nil end
+    local nx, ny, _, shown = GetMapPlayerPosition(tag)
+    if shown == false or not nx or (nx == 0 and ny == 0) then return nil end
+    return nx, ny
+end
+
+local function MapKey()
+    if GetCurrentMapId then return GetCurrentMapId() end
+    if GetMapTileTexture then return GetMapTileTexture() end
+    return "map"
+end
+
+-- Learns map-to-world scale (cm per map unit, per axis) from two points
+-- whose world and map positions are both known.
+function CB:LearnScale(dwx, dwz, dnx, dny, minCm)
+    local cal = self.cal
+    minCm = minCm or 3000
+    -- A whole map is somewhere between 200 m and 2000 km across; anything
+    -- else is a bad sample (map pin not caught up yet).
+    local function Plausible(v) return math.abs(v) > 20000 and math.abs(v) < 200000000 end
+    if math.abs(dwx) > minCm and math.abs(dnx) > 1e-5 then
+        local sx = dwx / dnx
+        if Plausible(sx) and (not cal.sx or (sx > 0) == (cal.sx > 0)) then
+            cal.sx = cal.sx and (cal.sx * 0.7 + sx * 0.3) or sx
+        end
+    end
+    if math.abs(dwz) > minCm and math.abs(dny) > 1e-5 then
+        local sz = dwz / dny
+        if Plausible(sz) and (not cal.sz or (sz > 0) == (cal.sz > 0)) then
+            cal.sz = cal.sz and (cal.sz * 0.7 + sz * 0.3) or sz
+        end
+    end
+end
+
+function CB:Calibrate(px, pz, pnx, pny)
+    local key = MapKey()
+    if not self.cal or self.cal.map ~= key then
+        self.cal = { map = key } -- different map, different scale
+    end
+    if not pnx then return end
+    local a = self.cal.anchor
+    if not a then
+        self.cal.anchor = { px, pz, pnx, pny }
+        return
+    end
+    local dwx, dwz = px - a[1], pz - a[2]
+    if dwx * dwx + dwz * dwz > 3000 * 3000 then -- moved 30 m since the anchor
+        self:LearnScale(dwx, dwz, pnx - a[3], pny - a[4])
+        self.cal.anchor = { px, pz, pnx, pny }
+    end
+end
+
+-- Returns x, y, z (world cm) for the tag and how it was found ("live" or
+-- "map"), or nil and a reason.
+function CB:LeaderPosition(tag, px, py, pz)
+    local zoneId, x, y, z = GetPosition(tag)
+    local myZone = GetPosition("player")
+    local pnx, pny = MapPos("player")
+    self:Calibrate(px, pz, pnx, pny)
+    if tag == "player" then return px, py, pz, "live" end
+
+    local lnx, lny = MapPos(tag)
+    local now = GetFrameTimeMilliseconds()
+    local rawOk = zoneId and zoneId == myZone and not (x == 0 and y == 0 and z == 0)
+
+    -- Track when the 3D position last changed, and where the map pin was then.
+    local f = self.fresh
+    if not f or f.tag ~= tag then
+        f = { tag = tag }
+        self.fresh = f
+    end
+    local frozen = false
+    if rawOk then
+        if f.x ~= x or f.y ~= y or f.z ~= z then
+            f.x, f.y, f.z, f.since, f.nx, f.ny = x, y, z, now, lnx, lny
+            -- While it is live, the leader teaches the scale too, but only
+            -- from 100 m+ apart (their map pin can lag a little behind).
+            if lnx and pnx then self:LearnScale(x - px, z - pz, lnx - pnx, lny - pny, 10000) end
+        elseif lnx and not f.nx then
+            f.nx, f.ny = lnx, lny
+        elseif lnx and f.nx and now - (f.since or now) > FROZEN_MS then
+            local dnx, dny = lnx - f.nx, lny - f.ny
+            local moved
+            if self.cal.sx and self.cal.sz then
+                local mx, mz = dnx * self.cal.sx, dny * self.cal.sz
+                moved = mx * mx + mz * mz > 800 * 800 -- pin moved 8 m
+            else
+                moved = math.abs(dnx) + math.abs(dny) > 0.002
+            end
+            frozen = moved
+        elseif not lnx and pnx and now - (f.since or now) > 10000 then
+            -- Not moved for 10 s and gone from the map (e.g. a load screen
+            -- on their side): the 3D position is likely left over.
+            return nil, "leader not on the map"
+        end
+    end
+
+    if rawOk and not frozen then return x, y, z, "live" end
+
+    -- Fall back to the map.
+    if lnx and pnx and self.cal.sx and self.cal.sz then
+        self.mapUses = (self.mapUses or 0) + (self.lastSource ~= "map" and 1 or 0)
+        return px + (lnx - pnx) * self.cal.sx, py, pz + (lny - pny) * self.cal.sz, "map"
+    end
+    if frozen then return nil, "position frozen, learning map scale" end
+    return nil, "no position for " .. tag
+end
+
+---------------------------------------------------------------------------
 -- Per-frame update
 ---------------------------------------------------------------------------
 
@@ -227,14 +360,7 @@ function CB:OnUpdate()
     local tag = self:TargetTag()
     if not tag then self.status = "no leader to mark" self:HideAll() return end
 
-    local zoneId, x, y, z = GetPosition(tag)
-    local myZone, px, py, pz = GetPosition("player")
-    if not zoneId or zoneId ~= myZone or (x == 0 and y == 0 and z == 0) then
-        self.status = "no position for " .. tag
-        self:HideAll() -- different zone, or the game isn't sending their position
-        return
-    end
-    self.status, self.statusTag = "marking", tag
+    local _, px, py, pz = GetPosition("player")
 
     -- A big jump in your own position (teleport, respawn, wayshrine) can
     -- shift the game's 3D space: rebuild once to be safe.
@@ -248,6 +374,14 @@ function CB:OnUpdate()
     end
     self.lastJumpCheck = self.lastJumpCheck or {}
     self.lastJumpCheck[1], self.lastJumpCheck[2], self.lastJumpCheck[3] = px, py, pz
+
+    local x, y, z, source = self:LeaderPosition(tag, px, py, pz)
+    if not x then
+        self.status, self.lastSource = y, nil
+        self:HideAll() -- different zone, or the game isn't sending their position
+        return
+    end
+    self.status, self.statusTag, self.lastSource = "marking", tag, source
 
     local sv = self.sv
     local rx, ry, rz = WorldPositionToGuiRender3DPosition(x, y, z)
@@ -334,7 +468,8 @@ function CB:StatusText()
     if self.status == "marking" then
         local name = GetUnitDisplayName(self.statusTag) or self.statusTag or ""
         if self.statusTag == "player" then name = "you" end
-        return string.format("Marking %s, %d m away", name, zo_round(self.statusDist or 0))
+        return string.format("Marking %s, %d m away%s", name, zo_round(self.statusDist or 0),
+            self.lastSource == "map" and " (from map)" or "")
     end
     return "Running: " .. (self.status or "starting")
 end
@@ -343,6 +478,9 @@ end
 function CB:RepairText()
     local text = string.format("Repairs: %d", self.rebuilds or 0)
     if self.lastRebuild then text = text .. " (last: " .. self.lastRebuild .. ")" end
+    if self.mapUses and self.mapUses > 0 then
+        text = text .. string.format(" - map fallbacks: %d", self.mapUses)
+    end
     if self.errors and self.errors > 0 then
         text = text .. string.format(" - errors: %d", self.errors)
     end
@@ -441,10 +579,10 @@ function CB:RegisterBadBatchMenu()
             disabled = disabled,
         }
     end
-    local function Slider(key, label, tooltip, min, max, step, disabled)
+    local function Slider(key, label, tooltip, min, max, step, disabled, unit, valueText)
         return {
             type = "slider", label = label, tooltip = tooltip, default = def[key],
-            min = min, max = max, step = step,
+            min = min, max = max, step = step, unit = unit, valueText = valueText,
             get = function() return sv[key] end,
             set = function(value) sv[key] = value; Apply() end,
             disabled = disabled,
@@ -489,21 +627,21 @@ function CB:RegisterBadBatchMenu()
                       get = function() return sv.color end,
                       set = function(value) sv.color = value; Apply() end,
                       disabled = Off },
-                    Slider("opacity", "Opacity (%)", "How strong the marker is.", 20, 100, 5, Off),
+                    Slider("opacity", "Opacity", "How strong the marker is.", 20, 100, 5, Off, "%"),
                     { type = "button", label = "Reset marker", buttonText = "RESET",
                       tooltip = "Rebuilds the marker if it ever stops showing. No /reloadui needed.",
                       onClick = function() self:Reset() end },
                     { type = "info", label = "Status", diag = true, value = function() return self:StatusText() end },
-                    { type = "info", label = "Repairs", diag = true, value = function() return self:RepairText() end },
+                    { type = "info", label = "", diag = true, value = function() return self:RepairText() end },
                 },
             },
             {
                 name = "Size",
                 description = "How big the beam and crown are, in metres.",
                 options = {
-                    Slider("beamHeight", "Beam height (m)", "How tall the beam is.", 10, 100, 5, NoBeam),
-                    Slider("beamWidth", "Beam width (m)", "How wide the beam is.", 0.5, 5, 0.5, NoBeam),
-                    Slider("crownSize", "Crown size (m)", "Size of the crown up close.", 1, 4, 0.5, NoCrown),
+                    Slider("beamHeight", "Beam height", "How tall the beam is.", 10, 100, 5, NoBeam, " m"),
+                    Slider("beamWidth", "Beam width", "How wide the beam is.", 0.5, 5, 0.5, NoBeam, " m"),
+                    Slider("crownSize", "Crown size", "Size of the crown up close.", 1, 4, 0.5, NoCrown, " m"),
                     Toggle("crownReadable", "Grow crown with distance", "Makes the crown bigger when the leader is far away, so it stays easy to see.", NoCrown),
                 },
             },
@@ -513,7 +651,8 @@ function CB:RegisterBadBatchMenu()
                 options = {
                     Toggle("pvpOnly", "Only in PvP zones", "Only in Cyrodiil, Imperial City and battlegrounds.", Off),
                     Toggle("throughWalls", "Show through walls", "Draws the marker over walls and hills. Off hides it behind them.", Off),
-                    Slider("dimNear", "Dim when closer than (m)", "Fades the marker when you're near the crown. 0 never dims.", 0, 20, 1, Off),
+                    Slider("dimNear", "Dim when closer than", "Fades the marker when you're near the crown. 0 never dims.", 0, 20, 1, Off, " m",
+                        function(v) v = zo_round(v or 0) return v == 0 and "Never" or (v .. " m") end),
                     Toggle("showOnSelf", "Show on me when I'm the crown", "Shows the marker on you when you lead the group.", Off),
                 },
             },
@@ -527,6 +666,7 @@ end
 
 function CB:Initialize()
     self.sv = ZO_SavedVars:NewAccountWide("CrownBeam_SV", SV_VERSION, nil, self.defaults)
+    if OLD_COLOR[self.sv.color] then self.sv.color = OLD_COLOR[self.sv.color] end -- 0.8.1 brand colours
     local validStyle = { beam = true, crown = true, both = true }
     if not validStyle[self.sv.style] then self.sv.style = self.defaults.style end
 

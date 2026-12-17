@@ -32,7 +32,7 @@ local function Help()
         Log("-- direct values (allowed on this platform) --")
         Log("/sf sens <x> [y] | dist <n> [siege] | height <n> | offset <n> | fov <n> | lock on|off")
     end
-    Log("/sf save | apply | reset | status | probe | debug   (save = remember current camera values)")
+    Log("/sf save | apply | reset   (save = remember current camera values)")
 end
 
 ---@param words string[]
@@ -215,25 +215,6 @@ handlers.reset = function()
     end
     SnipersFriend.CameraActions.ApplyAll()
     Log("camera settings and limits reset to defaults")
-end
-
-handlers.status = function()
-    for _, line in ipairs(SnipersFriend.CameraActions.ReadBackStatus()) do
-        Log(line)
-    end
-    Log("dot: %s, style %s, size %d", Reticle().enabled and "on" or "off", Reticle().style, Reticle().size)
-end
-
-handlers.probe = function()
-    for _, line in ipairs(CameraUtils.ProbeApi()) do
-        Log(line)
-    end
-end
-
-handlers.debug = function()
-    local sv = SnipersFriend.state.savedVars
-    sv.debug = not sv.debug
-    Log("debug %s", sv.debug and "on" or "off")
 end
 
 ---@param args string

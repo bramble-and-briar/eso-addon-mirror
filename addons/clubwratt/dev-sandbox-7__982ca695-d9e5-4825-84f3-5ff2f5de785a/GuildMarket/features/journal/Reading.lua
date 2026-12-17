@@ -19,9 +19,10 @@
 --                                   a sale or listing with the units it drew, a thing he never bought), in
 --                                   Purchases Matching.LOT.THING (the purchase's thing), else nil (a record)
 --   TradesReading.State(M, row), When(M, row), Guild(M, row)
---                                   what the row's cells say, as numbers: its state (Matching.STATE), the time and
---                                   guild of its latest step (a lot's: its thing's, so a purchase's lots stand
---                                   together)
+--                                   what the row's cells say, as numbers: its state (Matching.STATE), and the
+--                                   time and guild of the row's own step: a sale's, a listing's, a held lot's
+--                                   purchase; of a thing in one row (one never bought; a purchase in Purchases) its
+--                                   latest record's
 --   TradesReading.Figures(M, row) -> each, units, cost, profit, money
 --                                   the row's price for one (the price its state speaks of: what he paid, what it
 --                                   is or was listed at, what it sold for; in Purchases what he paid, in the other
@@ -115,14 +116,16 @@ function TradesReading.Money(M, row)
   return MONEY[TradesReading.State(M, row)]
 end
 
--- A row of All Trades or Purchases: its thing's latest step (so the lots of one purchase stand together); a record's
--- own in the other views.
+-- A thing in one row (one he never bought; a purchase in Purchases): its latest record's time. Every other row its
+-- own record's: a sale's, a listing's, and a held lot's purchase, so a lot keeps its place when another lot of its
+-- purchase is listed or sold after it (LOG 100940, 100962: a stack of 10 he bought, 9 sold over the week; the last
+-- one's listing dated all ten rows "now").
 function TradesReading.When(M, row)
-  return TradesReading.Lot(M, row) and M.last[M.head[row]] or M.time[row]
+  return TradesReading.Lot(M, row) == LOT.THING and M.last[row] or M.time[row]
 end
 
 function TradesReading.Guild(M, row)
-  return TradesReading.Lot(M, row) and M.lastGuild[M.head[row]] or M.guild[row]
+  return TradesReading.Lot(M, row) == LOT.THING and M.lastGuild[row] or M.guild[row]
 end
 
 -- What units of a purchase not sold would make: those on the market at their listings' price after fees, the rest

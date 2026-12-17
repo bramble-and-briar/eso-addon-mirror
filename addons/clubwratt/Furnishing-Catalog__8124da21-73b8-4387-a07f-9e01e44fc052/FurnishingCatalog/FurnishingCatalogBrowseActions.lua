@@ -35,20 +35,6 @@ local FOLDER_TEMPLATE = "ZO_GamepadMenuEntryTemplate"
 local NO_ICON = nil
 local ITEM_TEMPLATE = "ZO_GamepadItemSubEntryTemplate"
 local ITEM_TEMPLATE_WITH_HEADER = ITEM_TEMPLATE .. "WithHeader"
-local PREVIEW_LOG_LIMIT = 8
-local PREVIEW_SAMPLE_DELAYS_MS = { 300, 1200 }   -- when a logged preview is asked whether it is showing
-
--- /furn probe: links tried one after another on the open screen, to learn from one export which
--- link forms this client renders here. The first two are verbatim links that rendered on console
--- before (Preview Anywhere logs: a chat link in its own preview scene, a recipe result in a store).
-local PROBE_STEP_MS = 1600
-local PROBE_SAMPLE_DELAYS_MS = { 250, 800, 1400 }
-local PROBE_KNOWN_CHAT_LINK = "|H1:item:125550:5:1:0:0:0:0:0:0:0:0:0:0:0:65:0:0:1:0:0:0|h|h"
-local PROBE_KNOWN_STORE_LINK = "|H0:item:120648:2:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h"
-local PROBE_BED_ID = 139214      -- 'Alinor Bed, Canopy Full': the 0.2.0 preview that did not report as showing
-local PROBE_FLOWERS_ID = 125550  -- 'Flowers, Lava Blooms': the furnishing of the known chat link
-local PROBE_QUALITY_IDS = { 125550, 120648, 120652, 145417, 139122, 139214 }
-
 local PREPARING_TEXT = "Preparing the catalog."
 local SCANNING_TEXT = "Scanning the game for every furnishing. Leaving this screen pauses the scan; /furn scan continues it."
 local EMPTY_TEXT = "No furnishings found."
@@ -58,12 +44,11 @@ local EMPTY_SHOPPING_LIST_TEXT = "Nothing on this list yet. Add Item to List put
 local screen = nil
 local creationError = nil
 local fullScanRequested = false -- /furn scan asked for a full scan on the next show
-local probeRequested = false    -- /furn probe asked for the preview test on the next show
 local jumpToSearchState = "not asked yet (the catalog has not been opened)"
 local jumpToSearchRegistered = false
 
----Open a web page in the system browser (on console: the built-in one), the way
----LibConsoleLogger's export does: through the secure call where the function is protected.
+---Open a web page in the system browser (on console: the built-in one): through the secure
+---call where the function is protected.
 ---@param url string
 ---@return boolean asked the client took the request
 local function OpenUrl(url)
@@ -104,10 +89,7 @@ end
 
 function LinkPreviewType:Apply(variationIndex)
     FC.Count("previewApply")
-    local ok, err = pcall(PreviewItemLink, self.itemLink, variationIndex)
-    if not ok then
-        FC.Log("ERROR PreviewItemLink(%s): %s", tostring(self.itemLink), tostring(err))
-    end
+    pcall(PreviewItemLink, self.itemLink, variationIndex)
 end
 
 function LinkPreviewType:GetNumVariations()
@@ -121,27 +103,6 @@ function LinkPreviewType:GetVariationName(variationIndex)
         return name
     end
     return tostring(variationIndex)
-end
-
-local previewLogs = 0
-local lastLoggedPreviewId = nil
-
----What the preview system reports right now, for a diagnostic line.
----@return string
-local function PreviewStateLine()
-    local preview = ITEM_PREVIEW_GAMEPAD
-    local okShowing, fragmentShowing = pcall(function() return preview.fragment:IsShowing() end)
-    return FC.Fmt("available=%s modeEnabled=%s previewing=%s waiting=%s fragmentShowing=%s applies=%s", FC.CallText("IsCharacterPreviewingAvailable"),
-        FC.CallText("GetPreviewModeEnabled"), FC.CallText("IsCurrentlyPreviewing"), tostring(preview.waitingForPreviewBegin), okShowing and tostring(fragmentShowing) or "?",
-        tostring(FC.diagnostics.counters.previewApply or 0))
-end
-
----Where the player is and what the character is doing: the things a preview may depend on.
----@return string
-local function ContextLine()
-    return FC.Fmt("zone=%s '%s' avaWorld=%s house=%s interaction=%s combat=%s dead=%s mounted=%s", FC.CallText("GetUnitWorldPosition", "player"), FC.CallText("GetUnitZone", "player"),
-        FC.CallText("IsPlayerInAvAWorld"), FC.CallText("GetCurrentZoneHouseId"), FC.CallText("GetInteractionType"), FC.CallText("IsUnitInCombat", "player"),
-        FC.CallText("IsUnitDead", "player"), FC.CallText("IsMounted"))
 end
 
 local NOTE_NO_PREVIEW = "Not available"
@@ -159,17 +120,6 @@ local function PreviewItem(item)
         preview:SharedPreviewSetup(Browse.PREVIEW_TYPE, item.link)
     else
         preview:EndCurrentPreview()
-    end
-    if previewLogs < PREVIEW_LOG_LIMIT and item.id ~= lastLoggedPreviewId and FC.IsDebug() then
-        previewLogs = previewLogs + 1
-        lastLoggedPreviewId = item.id
-        local id = item.id
-        FC.Log("preview #%d: %d '%s' canPreview=%s %s | %s", previewLogs, id, item.name, tostring(item.canPreview), item.link, PreviewStateLine())
-        for _, delayMs in ipairs(PREVIEW_SAMPLE_DELAYS_MS) do
-            zo_callLater(function()
-                FC.Log("  +%dms %d: %s", delayMs, id, PreviewStateLine())
-            end, delayMs)
-        end
     end
     if not item.canPreview then
         return NOTE_NO_PREVIEW
@@ -250,18 +200,6 @@ local function ReadCategories(tree)
         AddCategory(categoryId, nil)
     end
     return BrowseUtils.SortCategories(categories)
-end
-
----The game's category tree exactly as its enumeration hands it out, one log line per category.
-local function LogGameTree()
-    for categoryIndex = 1, GetNumFurnitureCategories() do
-        local categoryId = GetFurnitureCategoryId(categoryIndex)
-        local ids = {}
-        for subcategoryIndex = 1, GetNumFurnitureSubcategories(categoryIndex) do
-            ids[#ids + 1] = tostring(GetFurnitureSubcategoryId(categoryIndex, subcategoryIndex))
-        end
-        FC.Log("  game tree %d: category %s '%s' lists %d subcategories: %s", categoryIndex, tostring(categoryId), tostring((GetFurnitureCategoryInfo(categoryId))), #ids, table.concat(ids, ","))
-    end
 end
 
 ---Everything the item list shows for the furnishings of a view, read from the game now.
@@ -459,9 +397,6 @@ function Screen:Initialize(control, scene)
     self.filteredCategories = nil -- FurnishingCatalogCategory[] of that tree
     self.searching = nil        -- the search text while its pass runs
     self.searchProgressText = ""
-    self.probe = nil            -- the preview test while it runs: { steps, index }
-    self.probeSummary = nil     -- its result, shown in the header until the screen closes
-    self.gameTreeLogged = false
     self.resume = nil           -- where a link was taken to chat from: { view, inLists }, until the screen shows again
     self.awaitingShown = false  -- back from chat on that view: its tooltip and preview wait for the scene to be shown
 end
@@ -500,7 +435,7 @@ function Screen:InitializeKeybindStripDescriptors()
                 elseif self.inLists then
                     return self.listsList:GetTargetData() ~= nil
                 end
-                return self.probe == nil and self.searching == nil and self.rootList:GetTargetData() ~= nil
+                return self.searching == nil and self.rootList:GetTargetData() ~= nil
             end),
             callback = FC.Guard("Primary", function() self:OnPrimary() end),
         },
@@ -545,7 +480,7 @@ function Screen:InitializeKeybindStripDescriptors()
                 elseif self.inLists then
                     return self:TargetShoppingList() ~= nil
                 end
-                return self.catalog ~= nil and self.scanning == nil and self.probe == nil and self.searching == nil
+                return self.catalog ~= nil and self.scanning == nil and self.searching == nil
             end),
             callback = FC.Guard("Tertiary", function()
                 if self.viewing then
@@ -647,7 +582,7 @@ end
 ---Whether the root list is in a state to be acted on.
 ---@return boolean
 function Screen:IsRootReady()
-    return not self.viewing and not self.inLists and self.catalog ~= nil and self.scanning == nil and self.probe == nil and self.searching == nil
+    return not self.viewing and not self.inLists and self.catalog ~= nil and self.scanning == nil and self.searching == nil
 end
 
 ---@return boolean
@@ -776,15 +711,12 @@ function Screen:OnShowing()
         -- A search cut short by closing the screen runs again.
         self:OnSearchTextChanged()
         self:RefreshHeader()
-        FC.Log("catalog showing: catalog=%s scanning=%s | %s | %s", tostring(self.catalog ~= nil), tostring(self.scanning), PreviewStateLine(), FC.MemText())
-        FC.Log("  context: %s", ContextLine())
         if resume then
             -- A link was taken to chat from a furnishing. Back from the Text Chat screen, the
             -- list it was on shows again, the cursor on that furnishing; opened any other
             -- way, the catalog starts at its categories as always.
             local previousScene = SCENE_MANAGER.GetPreviousSceneName and SCENE_MANAGER:GetPreviousSceneName() or nil
-            local back = previousScene == ItemActions.CHAT_SCENE and self.catalog ~= nil and not self.scanning and not probeRequested
-            FC.Log("back from scene %s: %s %s", tostring(previousScene), back and "reopening" or "not reopening", resume.view.id)
+            local back = previousScene == ItemActions.CHAT_SCENE and self.catalog ~= nil and not self.scanning
             if back then
                 self.inLists = resume.inLists
                 -- The preview system switches on as the scene's fragments show, which is
@@ -792,11 +724,6 @@ function Screen:OnShowing()
                 self.awaitingShown = true
                 self:OpenView(resume.view)
             end
-        end
-        if probeRequested then
-            probeRequested = false
-            -- Once the scene has settled and the preview system has had time to switch on.
-            zo_callLater(FC.Guard("StartProbe", function() self:StartProbe() end), PROBE_STEP_MS)
         end
     end)
 end
@@ -823,13 +750,7 @@ function Screen:OnHiding()
             Search.Cancel()
             self.searching = nil
         end
-        if self.probe then
-            FC.Log("probe stopped at step %d of %d: the screen closed", self.probe.index, #self.probe.steps)
-            self.probe = nil
-        end
-        self.probeSummary = nil
         GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
-        FC.Log("catalog hiding: %s", FC.MemText())
     end)
 end
 
@@ -851,7 +772,6 @@ end
 function Screen:LoadOrBuild()
     local catalog = Scan.GetCatalog()
     if catalog then
-        FC.Log("catalog from saved variables: %d furnishings (%s), stamp %s", catalog.total, tostring(catalog.source), tostring(catalog.stamp))
         self:SetCatalog(catalog)
         return
     end
@@ -933,19 +853,6 @@ function Screen:SetCatalog(catalog)
     -- A search belongs to the catalog it ran on: run it again on this one.
     self.filter = nil
     self.filteredCategories = nil
-    if FC.IsDebug() and not self.gameTreeLogged then
-        self.gameTreeLogged = true
-        FC.SafeCall("LogGameTree", LogGameTree)
-    end
-    for _, category in ipairs(self.categories) do
-        local largest = 0
-        for _, subcategory in ipairs(category.subcategories) do
-            if subcategory.count > largest then
-                largest = subcategory.count
-            end
-        end
-        FC.Log("  category %d '%s': %d in %d subcategories (largest %d)", category.id, category.name, category.count, #category.subcategories, largest)
-    end
     if SCENE_MANAGER:IsShowing(Browse.SCENE_NAME) then
         self:BuildRootList()
         self:OnSearchTextChanged()
@@ -974,7 +881,6 @@ function Screen:OnSearchTextChanged()
     if not wanted then
         self.filter = nil
         self.filteredCategories = nil
-        FC.Log("search cleared")
         self:BuildRootList()
         self:RefreshHeader()
         self:RefreshKeybinds()
@@ -985,7 +891,7 @@ function Screen:OnSearchTextChanged()
     Search.Start(self.catalog.tree, wanted, words,
         FC.Guard("OnSearchProgress", function(fraction)
             self.searchProgressText = FC.Fmt("%d%%", math.floor(fraction * 100))
-            if self.viewing == nil and not self.probe then
+            if self.viewing == nil then
                 self:RefreshHeader()
             end
         end),
@@ -1062,7 +968,6 @@ function Screen:BuildFolders()
         end
         list:Commit()
     end)
-    FC.Log("folders %s '%s': subcategories=%d index=%d", view.id, view.name, #rows, index)
 end
 
 ---Open the subcategory folder the cursor is on: the category's long list, the cursor in that
@@ -1074,14 +979,12 @@ function Screen:OpenFolderTarget()
     if not (view and view.folders and section) then
         return
     end
-    local startedMs = GetGameTimeMilliseconds()
     view.folders = false
     view.detail = BrowseUtils.DETAIL_PLAIN
     self.anchors[view.id] = { rowKey = self.lastItemIn[section.key], folderKey = section.key }
     self:BuildView()
     self:RefreshTarget()
     self:RefreshKeybinds()
-    FC.Log("long list %s opened from its folders in %d ms; %s", view.id, GetGameTimeMilliseconds() - startedMs, FC.MemText())
 end
 
 ---Fill the item list with the current view's long list in the saved Sort mode, under
@@ -1136,13 +1039,11 @@ function Screen:BuildView()
         end
         list:Commit()
     end)
-    FC.Log("long list %s '%s': mode=%s detail=%d items=%d headers=%d index=%d", view.id, view.name, mode, view.detail, #items, numHeaders, index)
 end
 
 ---Show a view's long list in the item list.
 ---@param view FurnishingCatalogView
 function Screen:OpenView(view)
-    local startedMs = GetGameTimeMilliseconds()
     self.viewing = view
     self:BuildView()
     -- The search box belongs to the root list.
@@ -1151,7 +1052,6 @@ function Screen:OpenView(view)
     self:RefreshHeader()
     self:RefreshTarget()
     self:RefreshKeybinds()
-    FC.Log("long list %s opened in %d ms; %s", view.id, GetGameTimeMilliseconds() - startedMs, FC.MemText())
 end
 
 ---Open the category the root list is on: that category alone, its subcategories as folders,
@@ -1375,7 +1275,6 @@ end
 function Screen:ToggleShowPlan()
     self.showPlan = not self.showPlan
     FC.state.savedVars.showPlan = self.showPlan
-    FC.Log("tooltip: %s", self.showPlan and "plan" or "furnishing")
     self:RefreshTarget()
     self:RefreshKeybinds()
 end
@@ -1388,7 +1287,6 @@ function Screen:LookUpOnline()
     end
     local url = BrowseUtils.WebUrl(item.name)
     local asked = url ~= nil and OpenUrl(url)
-    FC.Log("look up online: %d '%s' -> %s (%s)", item.id, item.name, tostring(url), asked and "asked the browser" or "could not ask")
     if not asked then
         Shopping.Notify("The web browser could not be opened.")
     end
@@ -1493,13 +1391,6 @@ function Screen:RefreshHeader()
         end
         Field("Plan", self.planText)
         Field("Preview", self.previewNote)
-    elseif self.probe then
-        local step = self.probe.steps[self.probe.index]
-        headerData.titleText = "Preview test"
-        headerData.data1HeaderText = "Step"
-        headerData.data1Text = FC.Fmt("%d of %d", self.probe.index, #self.probe.steps)
-        headerData.data2HeaderText = "Trying"
-        headerData.data2Text = step and step.label or ""
     elseif self.inLists then
         headerData.titleText = "Shopping Lists"
         headerData.data1HeaderText = "Lists"
@@ -1521,136 +1412,8 @@ function Screen:RefreshHeader()
             headerData.data1HeaderText = "Furnishings"
             headerData.data1Text = FormatNumber(self.catalog and self.catalog.total or 0)
         end
-        if self.probeSummary then
-            headerData.data2HeaderText = "Preview test"
-            headerData.data2Text = self.probeSummary
-        end
     end
     ZO_GamepadGenericHeader_Refresh(self.header, headerData)
-end
-
--- ---------------------------------------------------------------- preview test (/furn probe)
-
----@return { label: string, link: string }[]
-local function ProbeSteps()
-    local function Quality(itemId)
-        return GetItemLinkDisplayQuality(ScanUtils.BareLink(itemId)) or 0
-    end
-    local bed, flowers = PROBE_BED_ID, PROBE_FLOWERS_ID
-    return {
-        { label = "flowers, chat link", link = PROBE_KNOWN_CHAT_LINK },
-        { label = "boulder, store link", link = PROBE_KNOWN_STORE_LINK },
-        { label = "bed, as the list builds it", link = ScanUtils.Link(bed, Quality(bed)) },
-        { label = "bed, plain link", link = ScanUtils.BareLink(bed) },
-        { label = "bed, quality + 1", link = ScanUtils.Link(bed, Quality(bed) + 1) },
-        { label = "flowers, as the list builds it", link = ScanUtils.Link(flowers, Quality(flowers)) },
-        { label = "flowers, plain link", link = ScanUtils.BareLink(flowers) },
-    }
-end
-
----What quality the game reports for a furnishing under each link subtype 0-6.
-local function LogQualityBySubtype()
-    for _, itemId in ipairs(PROBE_QUALITY_IDS) do
-        local display, functional = {}, {}
-        for subtype = 0, 6 do
-            local link = subtype == 0 and ScanUtils.BareLink(itemId) or ScanUtils.Link(itemId, subtype)
-            display[#display + 1] = FC.CallText("GetItemLinkDisplayQuality", link)
-            functional[#functional + 1] = FC.CallText("GetItemLinkFunctionalQuality", link)
-        end
-        FC.Log("  quality of %d '%s' by link subtype 0-6: display %s | functional %s", itemId, tostring(GetItemLinkName(ScanUtils.BareLink(itemId))), table.concat(display, ","),
-            table.concat(functional, ","))
-    end
-end
-
----The add-ons that are switched on: they share the memory pool.
-local function LogEnabledAddOns()
-    local manager = GetAddOnManager()
-    local names = {}
-    local total = manager:GetNumAddOns()
-    for index = 1, total do
-        local name, _, _, _, enabled = manager:GetAddOnInfo(index)
-        if enabled then
-            names[#names + 1] = tostring(name)
-        end
-    end
-    FC.Log("  add-ons switched on: %d of %d", #names, total)
-    for first = 1, #names, 12 do
-        FC.Log("    %s", table.concat(names, ", ", first, math.min(first + 11, #names)))
-    end
-end
-
-function Screen:StartProbe()
-    if self.probe or not SCENE_MANAGER:IsShowing(Browse.SCENE_NAME) then
-        return
-    end
-    if self.viewing or self.inLists then
-        self:ShowRoot()
-    end
-    self.probe = { steps = ProbeSteps(), index = 0 }
-    self.probeSummary = nil
-    FC.Log("probe started: %s | %s", PreviewStateLine(), FC.MemText())
-    FC.Log("  context: %s", ContextLine())
-    FC.SafeCall("LogQualityBySubtype", LogQualityBySubtype)
-    FC.SafeCall("LogEnabledAddOns", LogEnabledAddOns)
-    self:RefreshKeybinds()
-    self:ProbeNext()
-end
-
----Show the next link of the test and ask a few times whether the game says it is showing.
-function Screen:ProbeNext()
-    local probe = self.probe
-    if not probe then
-        return
-    end
-    probe.index = probe.index + 1
-    local index = probe.index
-    local step = probe.steps[index]
-    if not step then
-        self:FinishProbe()
-        return
-    end
-    local link = step.link
-    EndPreview()
-    FC.Log("probe %d/%d '%s' %s: name='%s' type=%s canPreview=%s quality=%s variations=%s", index, #probe.steps, step.label, link, tostring(GetItemLinkName(link)),
-        tostring(GetItemLinkItemType(link)), tostring(CanItemLinkBePreviewed(link)), tostring(GetItemLinkDisplayQuality(link)), FC.CallText("GetNumItemLinkPreviewVariations", link))
-    self:RefreshHeader()
-    ITEM_PREVIEW_GAMEPAD:SharedPreviewSetup(Browse.PREVIEW_TYPE, link)
-    for _, delayMs in ipairs(PROBE_SAMPLE_DELAYS_MS) do
-        zo_callLater(FC.Guard("ProbeSample", function()
-            if self.probe ~= probe or probe.index ~= index then
-                return
-            end
-            if IsCurrentlyPreviewing() then
-                step.showing = true
-            end
-            FC.Log("  probe %d +%dms: %s", index, delayMs, PreviewStateLine())
-        end), delayMs)
-    end
-    zo_callLater(FC.Guard("ProbeNext", function()
-        if self.probe == probe and probe.index == index then
-            self:ProbeNext()
-        end
-    end), PROBE_STEP_MS)
-end
-
-function Screen:FinishProbe()
-    local probe = self.probe
-    self.probe = nil
-    EndPreview()
-    local results = {}
-    local numShowing = 0
-    for index, step in ipairs(probe.steps) do
-        results[#results + 1] = FC.Fmt("%d=%s", index, step.showing and "yes" or "no")
-        if step.showing then
-            numShowing = numShowing + 1
-        end
-    end
-    FC.Log("probe result (the game reported a preview showing): %s", table.concat(results, " "))
-    FC.Log("  after the probe: %s", FC.MemText())
-    self.probeSummary = FC.Fmt("done: %d of %d reported showing", numShowing, #probe.steps)
-    FC.Chat(FC.Fmt("preview test %s. /furn export sends the details.", self.probeSummary))
-    self:RefreshHeader()
-    self:RefreshKeybinds()
 end
 
 -- ---------------------------------------------------------------- scene
@@ -1665,7 +1428,6 @@ local function KeepOpenOnMountChange()
     local manager = SCENE_MANAGER
     local original = manager.DoesCurrentSceneOverrideMountStateChange
     if type(original) ~= "function" then
-        FC.Log("scene manager has no DoesCurrentSceneOverrideMountStateChange: a preview while mounted will close the catalog")
         return
     end
     manager.DoesCurrentSceneOverrideMountStateChange = function(self, ...)
@@ -1675,11 +1437,6 @@ local function KeepOpenOnMountChange()
         end
         return original(self, ...)
     end
-    EVENT_MANAGER:RegisterForEvent(FC.name .. "_Mount", EVENT_MOUNTED_STATE_CHANGED, function(_event, mounted)
-        if SCENE_MANAGER:IsShowing(Browse.SCENE_NAME) then
-            FC.Log("mount state changed while the catalog is showing: mounted=%s | %s", tostring(mounted), PreviewStateLine())
-        end
-    end)
 end
 
 ---Let Jump to Search (optional; 0.3.0 takes other add-ons' screens) send D-pad Right to the
@@ -1688,7 +1445,6 @@ local function RegisterWithJumpToSearch()
     if jumpToSearchRegistered then
         return
     end
-    local before = jumpToSearchState
     local jumpToSearch = rawget(_G, "JumpToSearch")
     if type(jumpToSearch) ~= "table" then
         jumpToSearchState = "not installed"
@@ -1703,19 +1459,13 @@ local function RegisterWithJumpToSearch()
             jumpToSearchState = "refused (" .. tostring(registered) .. ")"
         end
     end
-    if jumpToSearchState ~= before then
-        FC.Log("jump to search: %s", jumpToSearchState)
-    end
 end
 
 local function CreateScreen()
-    FC.Log("creating the catalog screen; %s", FC.MemText())
     local control = rawget(_G, Browse.CONTROL_NAME)
-    local controlSource = "xml"
     if not control then
         -- The XML did not load: build the same control from the stock template.
         control = CreateControlFromVirtual(Browse.CONTROL_NAME, GuiRoot, "ZO_Gamepad_ParametricList_Screen")
-        controlSource = "lua"
     end
 
     ITEM_PREVIEW_GAMEPAD.previewTypeObjects[Browse.PREVIEW_TYPE] = LinkPreviewType:New()
@@ -1739,7 +1489,6 @@ local function CreateScreen()
     Shopping.OnChanged(function() createdScreen:OnShoppingChanged() end)
 
     screen = createdScreen
-    FC.Log("catalog screen created (control from %s); %s", controlSource, FC.MemText())
 end
 
 ---@return boolean created the screen exists
@@ -1758,7 +1507,6 @@ local function EnsureScreen()
     if not ok then
         creationError = tostring(err)
         table.insert(FC.diagnostics.errors, "CreateScreen: " .. creationError)
-        FC.Log("ERROR CreateScreen: %s", creationError)
         return false
     end
     return true
@@ -1780,7 +1528,6 @@ function Browse.Open(fromMenu)
         return true
     end
     FC.SafeCall("RegisterWithJumpToSearch", RegisterWithJumpToSearch)
-    FC.Log("opening from scene %s", tostring(SCENE_MANAGER:GetCurrentScene() and SCENE_MANAGER:GetCurrentScene():GetName()))
     if fromMenu then
         SCENE_MANAGER:Push(Browse.SCENE_NAME)
     else
@@ -1798,18 +1545,6 @@ function Browse.FullScan()
     fullScanRequested = true
     if not Browse.Open() then
         fullScanRequested = false
-    end
-end
-
----Run the preview test: on the open screen at once, otherwise as the screen opens.
-function Browse.Probe()
-    if screen and SCENE_MANAGER:IsShowing(Browse.SCENE_NAME) then
-        screen:StartProbe()
-        return
-    end
-    probeRequested = true
-    if not Browse.Open() then
-        probeRequested = false
     end
 end
 

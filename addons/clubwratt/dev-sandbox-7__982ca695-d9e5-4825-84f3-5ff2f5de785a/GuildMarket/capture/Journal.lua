@@ -41,13 +41,12 @@
 -- Trades kept with a nameless item (builds to 0.1.11 asked the game no name): at each "settled", a background job
 -- walks the journal once and names each such item through Trades.Item. It then folds each purchase kept twice: a
 -- purchase read from the history with no live booking, and a live booking with no event id, that Twin's key now
--- finds the same (two items since folded into one). One "capture:" line says what it read, named and folded.
+-- finds the same (two items since folded into one).
 -- Where every item has a name it asks the game nothing.
 -- Subscribes to "purchase booked" as the add-on loads (capture/Purchases, GM.Purchases, loads after this file and
 -- declares it; where the add-on has no GM.Purchases nothing is subscribed); sets the journal's retention then.
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Signal = GM.Signal
 local Work = GM.Work
 local Loop = GM.Loop
@@ -303,8 +302,8 @@ function Trades.SetFair(sort, guildId, item, units, price, time, eventId, fair)
   return false
 end
 
--- The walk naming the journal's nameless items, then folding purchases kept twice: { day, last, i, trades, items,
--- nameless, named, seen, twins, folded }.
+-- The walk naming the journal's nameless items, then folding purchases kept twice: { first, day, last, i, seen,
+-- twins }.
 local walk = nil
 
 -- A purchase booked live with no event id that the history's purchase at (day, i) of the open cursor is, by Twin's
@@ -334,7 +333,7 @@ local function TwinStep(deadline)
       local sort, _, _, _, _, _, _, eventId, _, live = Journal.Read(walk.i)
       if sort == BOUGHT and eventId ~= 0 and not live then
         if FoldTwin(walk.day, walk.i) then
-          walk.folded, walk.i = walk.folded + 1, 0
+          walk.i = 0
         end
         n = Journal.Open(walk.day)
       end
@@ -355,9 +354,6 @@ local function NameStep(_, deadline)
       return false
     end
     Saved.Flush()
-    Log.Add("capture C05", "journal: %s record(s) of %s item(s) read; %s of the items had no name: %s named by the game, "
-      .. "%s left nameless; %s seen twice and folded", walk.trades, walk.items, walk.nameless, walk.named,
-      walk.nameless - walk.named, walk.folded)
     walk = nil
     return true
   end
@@ -365,15 +361,12 @@ local function NameStep(_, deadline)
     local n = Journal.Open(walk.day)
     while walk.i <= n do
       local _, _, item, kind = Journal.Read(walk.i)
-      walk.i, walk.trades = walk.i + 1, walk.trades + 1
+      walk.i = walk.i + 1
       local into = Items.Into(item)
       if not walk.seen[into] then
-        walk.seen[into], walk.items = true, walk.items + 1
+        walk.seen[into] = true
         if not Items.Named(into) then
-          walk.nameless = walk.nameless + 1
-          local link = Items.Link(into, into == item and kind or 1)
-          local _, _, named = Trades.Item(link or "")
-          walk.named = walk.named + (named and 1 or 0)
+          Trades.Item(Items.Link(into, into == item and kind or 1) or "")
         end
       end
       if Clock.Ms() >= deadline then
@@ -391,8 +384,8 @@ end
 Loop.Needed("the journal", function()
   local newest = Saved.World() and Journal.Newest()
   if newest and not walk then
-    walk = { first = newest, day = newest, last = newest - Journal.DAYS - 1, i = 1, trades = 0, items = 0,
-      nameless = 0, named = 0, seen = {}, twins = false, folded = 0 }
+    walk = { first = newest, day = newest, last = newest - Journal.DAYS - 1, i = 1, seen = {},
+      twins = false }
     Work.Add({ name = "journal: nameless items", rank = Work.BACKGROUND, step = NameStep })
   end
   if Saved.World() and rawget(GM, "Listed") then

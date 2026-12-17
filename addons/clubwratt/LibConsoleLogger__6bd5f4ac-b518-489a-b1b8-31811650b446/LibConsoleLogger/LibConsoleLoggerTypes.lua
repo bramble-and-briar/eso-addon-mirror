@@ -51,7 +51,7 @@ LibConsoleLogger.name = "LibConsoleLogger"
 -- The scope the game's own Lua errors are recorded under (LibConsoleLoggerErrors.lua)
 LibConsoleLogger.errorsScope = "Errors"
 -- Keep in sync with ## Version in LibConsoleLogger.addon
-LibConsoleLogger.version = "0.9.0"
+LibConsoleLogger.version = "0.9.1"
 
 LibConsoleLogger.savedVarsName = "LibConsoleLoggerSavedVars"
 LibConsoleLogger.savedVarsVersion = 1

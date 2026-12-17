@@ -160,18 +160,10 @@ local function AddDirectSection(panel, LAS)
     })
 end
 
-local function AddGeneralSection(panel, LAS)
-    panel:AddSetting({ type = LAS.ST_SECTION, label = "General" })
-    panel:AddSetting(SU.CheckboxParams("Debug logging", nil,
-        function() return SnipersFriend.state.savedVars.debug end,
-        function(v) SnipersFriend.state.savedVars.debug = v end))
-end
-
 ---@return boolean
 function SettingsActions.Initialize()
     local LAS = _G["LibHarvensAddonSettings"]
     if not (LAS and LAS.AddAddon) then
-        SnipersFriend.SlashUtils.Debug("LibHarvensAddonSettings not present - use /sf commands")
         return false
     end
     local panel = LAS:AddAddon(SnipersFriend.displayName, { allowRefresh = true })
@@ -183,7 +175,6 @@ function SettingsActions.Initialize()
     AddReticleSection(panel, LAS)
     AddLimitsSection(panel, LAS)
     AddDirectSection(panel, LAS)
-    AddGeneralSection(panel, LAS)
     return true
 end
 

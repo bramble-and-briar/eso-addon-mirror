@@ -38,6 +38,7 @@
 --   GearCheck.lua  gear check on arrival: empty slots, set pieces, mundus, armor weight for your role
 --   QuickPicker.lua  a clickable box for each slot of the quickslot wheel
 --   BossTimer.lua  overland boss respawn timers
+--   Tome.lua       claim Tome challenge points at once (2026.12.16.03)
 --   (bonus containers opened as they land: Automation.lua)
 
 FurysQualityOfLife = {}
@@ -45,7 +46,7 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "2026.12.15.01"
+QOL.version = "2026.12.16.04"
 
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
@@ -333,6 +334,7 @@ local defaults = {
     trackerDungeons = false,   -- ...and in group dungeons and arenas
     rapportLines = false,      -- a chat line when companion rapport changes
     rapportTotal = true,       -- ...with the new total and level
+    tomeClaim = false,         -- 2026.12.16.03: claim Tome challenge points at once
     gearCheck = false,         -- gear check on arriving in a group dungeon, trial or arena
     gearOnQueue = true,        -- ...and when the queue pops (chat and a flash)
     gearEmpty = true,          -- what it checks: empty slots
@@ -437,7 +439,7 @@ local START_SECTIONS = {
     { box = "Fishing", title = "The right bait",
       lines = {
           "When you look at a fishing hole, the bait that fits its water is chosen for you: Crawlers or Fish Roe for foul water, Insect Parts or Shad for rivers, Guts or Minnow for lakes, Worms or Chub for salt water. If you carry both baits for that water, the one you have the most of is used.",
-          "With neither in the bag, Simple Bait is used if you have any. A chat line says what was chosen.",
+          "With neither in the bag, Simple Bait is used if you have any. The New Life Festival holes take any bait: Simple Bait is used there, or without it the bait you have the most of. At a hole whose water is not known, Simple Bait is used, since it works in any water. A chat line says what was chosen.",
           "The bait is chosen once each time you look at a hole. If you then pick another bait by hand, yours stays until you look away.",
           "The water is read from the English name of the fishing hole, so this part needs the game in English.",
       } },
@@ -685,6 +687,11 @@ local START_SECTIONS = {
       lines = {
           "One chat line each time your companion likes or dislikes something you did, for example \"Mirri liked that: rapport up 45 (1,250, Friendly).\" The new total and level are their own tick.",
       } },
+    { box = "Tome challenges",
+      lines = {
+          "When a Tamriel Tomes challenge (weekly or seasonal) is done, its Tome Points are claimed at once, so the \"claim your reward\" prompt doesn't stay on screen. Anything left to claim when you log in is claimed too.",
+          "One chat line says what was claimed, for example \"Claimed 2 Tome challenges: 300 Tome Points.\" The game may still play its reward sound for a moment before the claim goes through.",
+      } },
     { box = "Gear check",
       lines = {
           "When you arrive in a group dungeon, trial or arena, one small pop-up lists anything about your gear that looks wrong: an empty slot, a set one piece short (4 of 5) or over (6 of 5), no mundus stone. When nothing is wrong, you see nothing.",
@@ -929,6 +936,7 @@ local function OnAddOnLoaded(_, name)
     QOL.InitGearCheck()
     QOL.InitQuickPicker()
     QOL.InitBossTimer()
+    QOL.InitTome()   -- 2026.12.16.03
     QOL.InitSettings()
 
     QOL.Theme.Slash(Slash, "/furyqol", "/fqol", "/qol")   -- 2026.12.08.01: /qol only when it is free

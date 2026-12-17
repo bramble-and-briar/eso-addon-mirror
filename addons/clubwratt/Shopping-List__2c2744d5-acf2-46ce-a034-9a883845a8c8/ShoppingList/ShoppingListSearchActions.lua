@@ -125,7 +125,6 @@ local function Finish(outcome)
     EVENT_MANAGER:UnregisterForUpdate(WATCH_NAME)
     EVENT_MANAGER:UnregisterForUpdate(READY_NAME)
     ClearPending()
-    SL.Log("search: ended at item %d of %d: %s", ended.index, #ended.entries, outcome)
     SL.SafeCall("Tell", Tell, ended, outcome)
     if SL.Trader and SL.Trader.Refresh then
         SL.Trader.Refresh()
@@ -143,7 +142,6 @@ local function EndEntry(status)
         return
     end
     run.current = nil
-    SL.Log("search: %s: %s, %d page(s)", tostring(tally.entry.itemLink), status, tally.pages)
     if not run.untilFound then
         Finish(status == "searched" and "picked" or status)
         return
@@ -278,7 +276,6 @@ local function Again(reason, waitMs)
         return
     end
     tally.tries = tally.tries + 1
-    SL.Log("search: page %d of %s %s (try %d of %d)", tally.wanted + 1, tostring(tally.entry.itemLink), reason, tally.tries, MAX_TRIES)
     if tally.tries >= MAX_TRIES then
         run.ready = nil
         EVENT_MANAGER:UnregisterForUpdate(READY_NAME)
@@ -464,13 +461,11 @@ local function Start(entries, untilFound, listName)
     local canStart, reason = CanStart()
     if not canStart or #entries == 0 then
         reason = reason or "the list is empty"
-        SL.Log("search: not started: %s", reason)
         SL.Alert(SL.Fmt("no search: %s", reason))
         return false, reason
     end
     run = { untilFound = untilFound, listName = listName, entries = entries, index = 0,
         current = nil, setting = false, entering = false }
-    SL.Log("search: %s, %d item(s)", untilFound and ("until found over " .. tostring(listName)) or "one item", #entries)
     EVENT_MANAGER:RegisterForUpdate(WATCH_NAME, WATCH_MS, SL.Guard("SearchWatch", Watch))
     local ok, err = pcall(NextEntry)
     if not ok then
@@ -532,7 +527,6 @@ function Search.Counterpart(itemLink)
     else
         return false, "no counterpart"
     end
-    SL.Log("search: %s of %s", kind, tostring(itemLink))
     return Start({ sought }, true, label)
 end
 
@@ -567,7 +561,6 @@ end
 function Search.Initialize()
     local search = GameSearch()
     if not (search and search.RegisterCallback) then
-        SL.Log("search: the trader's search object is not there")
         return
     end
     -- Registered at add-on load, so after the game's own listeners (the results list, the trader

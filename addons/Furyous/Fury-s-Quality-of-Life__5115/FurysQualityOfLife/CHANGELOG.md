@@ -1,5 +1,15 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.16.04
+- **Fix: Tome challenges are claimed.** A finished challenge was not claimed: Quality of Life waited for a "done" signal that the game only gives once a challenge is already claimed. It now checks the challenge's progress against its goal.
+
+## 2026.12.16.03
+- **New: Tome challenges.** Turn on "Claim Tome points at once" (World and game) and a finished Tamriel Tomes challenge is claimed right away, so the claim prompt doesn't sit on screen. Anything left to claim when you log in is claimed too. One chat line says how many challenges and Tome Points. Off to begin with.
+
+## 2026.12.16.02
+- **Fix: The right bait at New Life Festival fishing holes.** Quality of Life did not know these holes and left your bait alone. They take any bait, so Simple Bait is now used there, which saves your good bait for the other holes. Without Simple Bait, the bait you have the most of is used.
+- **Simple Bait when in doubt.** At a fishing hole whose water Quality of Life does not know, Simple Bait is now used, since it works in any water. Without it, your bait stays as it is.
+
 ## 2026.12.15.01
 - **Review fixes (ESOUI addon check):** small code tidy-ups the ESOUI checker asks for (no needless fallbacks after game calls, no checks for game parts that always exist, slash commands and long table fields set up the standard way). Nothing changes in what the addon does.
 

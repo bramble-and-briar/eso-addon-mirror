@@ -1,0 +1,16 @@
+## License: BSD Zero Clause License
+## Copyright: 2026 flyingparchment
+## Title: LFAlchemist
+## Description: Mix potions and poisons, discover traits, craft furniture and fulfil daily and master writs.
+## Author: @flyingparchment
+## Version: 0.1.1
+## AddOnVersion: 2
+## APIVersion: 101051 101052
+## SavedVariables: LFAlchemistSavedVariables
+## DependsOn: LibLFCrafting>=1
+## OptionalDependsOn: FCOItemSaver LibAddonMenu-2.0
+
+Catalogue.lua
+Writs.lua
+LFAlchemist.xml
+LFAlchemist.lua

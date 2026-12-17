@@ -9,7 +9,8 @@
 -- Columns: the item's icon, Item (the name in its quality's colour, the Buy List's star where the listing is on
 -- it), Age (since it was put up: its end
 -- less the 30 days a listing runs), Price ("600 (100) / 1.2K"), Profit ("1.2K +12K"), % (gold for a deal), Seen
--- (since it was last seen standing: the reading's `seen`, grey where it has more likely gone: Still.There), Guild (whose trader it stands at). Sorts: Profit (most
+-- (since it was last seen standing: the reading's `seen`, in the colour of its age, faded where it has more likely
+-- gone: Cells.Seen, Still.There), Guild (whose trader it stands at). Sorts: Profit (most
 -- first, the default: the order the Market picks an item's row by, so the listing its row stands for comes
 -- first; with no Fair Price, the cheapest for one first), Price (cheapest first), Age (oldest first), % (most
 -- first), Seen (newest first) and Guild (A first) through the reading; Item by its words, in the rows in hand.
@@ -145,8 +146,8 @@ local function Guild(row)
   return guildId
 end
 
--- Seen by the reading's clock, dim where the listing has more likely gone (Still.There); his own plain: when his
--- list there was read.
+-- Seen by the reading's clock, in the colour of its age, dim where the listing has more likely gone (Still.There);
+-- his own never dim: when his list there was read, in that age's colour.
 local function SeenCell(row)
   local seen = Value(row, "seen")
   return Cells.Seen(seen, R.now, His(row) ~= nil or Still.There(Value(row, "ends") - LISTING_S, seen, R.now))
@@ -216,7 +217,8 @@ local function Words(row, place, add)
     if seller then
       add("Seller: " .. seller)
     end
-    add("Scanned " .. Text.Ago(now - R.seen[row]) .. ", " .. Text.Span(ends - now) .. " left")
+    add("Scanned " .. Cells.Ago(R.seen[row], now, Still.There(ends - LISTING_S, R.seen[row], now)) .. ", "
+      .. Text.Span(ends - now) .. " left")
     local followups = Still.Followups(trader, ends - LISTING_S)       -- (his item 9: never followed up)
     add("Seen by " .. Text.Count(followups) .. (followups == 1 and " scan" or " scans") .. " since it was put up"
       .. (Relevance.Followed(followups) and "" or ", never followed up"))
@@ -427,7 +429,7 @@ Views.Declare({
       about = "That profit as a share of what you pay. Gold when the listing is a deal; never gold on your own listing." },
     { id = "seen", header = "Seen", sorts = true, first = "down",
       cell = SeenCell,
-      about = "How long ago the listing was last seen standing, by a scan of its trader or a search: grey where it has more likely gone than not (it went unseen for longer than it had been seen standing). Your own: when your listings there were last read." },
+      about = "How long ago the listing was last seen standing, by a scan of its trader or a search: green within 6 hours, orange in 3 days, red older; faded where it has more likely gone than not. Your own: when your listings there were last read." },
     { id = "guild", kind = "words", header = "Guild", sorts = true, first = "up",
       cell = GuildCell,
       about = "The guild whose trader holds this listing; \"(yours)\" after it on a listing of your own." },
@@ -435,14 +437,13 @@ Views.Declare({
   sort = { column = "profit", order = "down" },
   reset = { column = "profit", order = "down" },
   filters = { Relevance.Tick("Hides a listing that has more likely gone than not: one that has gone unseen for longer than it had been seen standing (its Seen is grey). Your own listings always show. The count is the listings shown, of all kept. Turn it off to see every one."),
-    Relevance.FILTERS.age, Relevance.FILTERS.busy, Relevance.FILTERS.seller, Relevance.FILTERS.followed },
+    Relevance.FILTERS.age, Relevance.FILTERS.busy, Relevance.FILTERS.seller },
   read = Read,
   reading = "Reading the trader scans.",
   empty = function(ask)
     if shown.of > 0 then
-      return "The filters hide all " .. Text.Count(shown.of) .. " listings of this item"
-        .. (ask.filters.relevant and " (Relevant hides those more likely gone than not)" or "")
-        .. ". R3 shows them again."
+      return "The filters hide all " .. Text.Count(shown.of) .. " listings of this item. "
+        .. Relevance.Shown(ask.filters, "those more likely gone than not")
     elseif ask.given and ask.given.guild and Traders.Count() > 0 then
       return "None of the scans kept lists this item at " .. (ask.given.guildName or "this guild") .. ". All Guilds shows every guild's."
     end

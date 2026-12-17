@@ -217,7 +217,6 @@ function Screen.Open()
         local ok, err = pcall(CreateScreen)
         if not ok then
             creationError = tostring(err)
-            SL.Log("ERROR creating the screen: %s", creationError)
             SL.Chat("the lists screen could not be made: " .. creationError)
             return false
         end
@@ -227,17 +226,7 @@ function Screen.Open()
 end
 
 function Screen.Initialize()
-    SLASH_COMMANDS["/shoplist"] = SL.Guard("/shoplist", function(argument)
-        if argument == "export" then
-            -- The debug log to LibConsoleLogger's receiver, when both are there.
-            local lib = rawget(_G, "LibConsoleLogger")
-            if lib and lib.Export then
-                lib:Export()
-            else
-                SL.Chat("LibConsoleLogger is not installed")
-            end
-            return
-        end
+    SLASH_COMMANDS["/shoplist"] = SL.Guard("/shoplist", function()
         Screen.Open()
     end)
 end

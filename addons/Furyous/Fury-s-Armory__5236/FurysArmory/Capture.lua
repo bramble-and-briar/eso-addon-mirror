@@ -336,6 +336,13 @@ function A.PackAll()
     for _, c in pairs(A.SV().chars or {}) do
         if not (c == mine and A.IsLoading()) then A.Rest(c) end
     end
+    -- 2026.12.16.02: shared builds keep their skills as text too (they stay out of A.Rest)
+    if not A.IsLoading() then
+        for _, var in pairs((A.SV().shared or {}).vars or {}) do
+            var.snap.gear = {}   -- picked again by description at every load
+            A.PackSnap(var.snap)
+        end
+    end
     unpacked = {}
 end
 
@@ -364,9 +371,56 @@ function A.TidySaved()
     unpacked = {}
 end
 
+-- The scripts on every scribed skill you have bought: { ["line:index"] = "script:script:script" }.
+function A.LiveScripts()
+    local out = {}
+    for _, typeData in SKILLS_DATA_MANAGER:SkillTypeIterator() do
+        for _, line in typeData:SkillLineIterator() do
+            for _, skill in line:SkillIterator() do
+                if skill:IsCraftedAbility() and skill:IsPurchased() then
+                    local a, b, c = GetCraftedAbilityActiveScriptIds(skill:GetCraftedAbilityId())
+                    if a ~= 0 or b ~= 0 or c ~= 0 then out[line:GetId() .. ":" .. skill:GetSkillIndex()] = a .. ":" .. b .. ":" .. c end
+                end
+            end
+        end
+    end
+    return out
+end
+
+-- "Pull, Druid's Resurgence, Cowardice"
+function A.ScriptText(text)
+    local names = {}
+    for id in (text or ""):gmatch("%d+") do
+        local n = tonumber(id)
+        if n ~= 0 then names[#names + 1] = Clean(GetCraftedAbilityScriptDisplayName(n)) end
+    end
+    return table.concat(names, ", ")
+end
+
+-- The scribed skills whose scripts differ from what a build saved. The game only changes
+-- scripts at a scribing altar, so a load names them instead of changing them.
+function A.ScriptNotes(s)
+    if not s or not s.scripts then return nil end
+    local live, out = A.LiveScripts(), {}
+    for key, want in pairs(s.scripts) do
+        if live[key] and live[key] ~= want then
+            local l, i = key:match("(%d+):(%d+)")
+            local skill = A.SkillData(tonumber(l), tonumber(i))
+            local name = skill and Clean(GetCraftedAbilityDisplayName(skill:GetCraftedAbilityId())) or "?"
+            out[#out + 1] = name .. " (" .. A.ScriptText(want) .. ")"
+        end
+    end
+    if #out == 0 then return nil end
+    table.sort(out)
+    return "Scribed with other scripts than saved: " .. table.concat(out, "; ") .. ". Change them at a scribing altar."
+end
+
 function A.Capture()
     local s = { at = os.time(), curse = GetPlayerCurseType(), mundus = A.LiveMundus(),
                 skills = {}, lines = {}, bars = {}, attr = {}, gear = {}, cp = {} }
+    -- 2026.12.15.58 (Albert: "do variations save roles too?"): the group finder role you have selected
+    local role = GetSelectedLFGRole()
+    if role and role ~= LFG_ROLE_INVALID then s.role = role end
     for _, typeData in SKILLS_DATA_MANAGER:SkillTypeIterator() do
         for _, line in typeData:SkillLineIterator() do
             if line:IsAvailable() then
@@ -374,6 +428,14 @@ function A.Capture()
                 if line:IsClassSkillLine() and line:IsActive() then s.lines[#s.lines + 1] = lineId end
                 for _, skill in line:SkillIterator() do
                     if skill:IsPurchased() then
+                        -- 2026.12.16.06 (Albert, A3): the three scripts on each scribed skill
+                        if skill:IsCraftedAbility() then
+                            local x, y, z = GetCraftedAbilityActiveScriptIds(skill:GetCraftedAbilityId())
+                            if x ~= 0 or y ~= 0 or z ~= 0 then
+                                s.scripts = s.scripts or {}
+                                s.scripts[lineId .. ":" .. skill:GetSkillIndex()] = x .. ":" .. y .. ":" .. z
+                            end
+                        end
                         s.skills[#s.skills + 1] = {
                             l = lineId, i = skill:GetSkillIndex(),
                             k = skill:GetCurrentSkillProgressionKey() or 0,   -- scribed skills have no key
@@ -570,10 +632,27 @@ local function SkillMap(s)
     return m
 end
 
+-- The game's own name for a group role ("Damage", "Healer", "Tank").
+function A.RoleName(role)
+    if not role or role == LFG_ROLE_INVALID then return "none saved" end
+    return zo_strformat("<<1>>", GetString("SI_LFGROLE", role))
+end
+
 function A.Changes(old, new)
     local out = {}
     local function Add(text) out[#out + 1] = text end
     if not A.SameBase(old, new) then Add("Base: " .. A.BaseText(old) .. " -> " .. A.BaseText(new)) end
+    if new.quick and A.QuickKey(old.quick) ~= A.QuickKey(new.quick) then Add(old.quick and "Quickslots changed" or "Quickslots saved (new)") end
+    if new.look and A.LookKey(old.look) ~= A.LookKey(new.look) then Add(old.look and "Look changed" or "Look saved (new)") end
+    if new.role and old.role ~= new.role then Add("Role: " .. A.RoleName(old.role) .. " -> " .. A.RoleName(new.role)) end
+    -- 2026.12.16.07 (Albert: Update said "already matches" and kept no scripts): scribing scripts count
+    local function ScriptsKey(x)
+        local parts = {}
+        for key, text in pairs(x or {}) do parts[#parts + 1] = key .. "=" .. text end
+        table.sort(parts)
+        return table.concat(parts, ",")
+    end
+    if new.scripts and ScriptsKey(old.scripts) ~= ScriptsKey(new.scripts) then Add(old.scripts and "Scribing scripts changed" or "Scribing scripts saved (new)") end
     if not old.partial then
         local o, n = SkillMap(old), SkillMap(new)
         local bought, ranked, dropped = {}, {}, {}
@@ -657,6 +736,8 @@ function A.BaseText(s)
 end
 
 function A.SameBase(a, b)
+    -- 2026.12.16.02: a shared build goes on any base
+    if a.anyBase or b.anyBase then return true end
     return a.curse == b.curse and A.MundusText(a.mundus) == A.MundusText(b.mundus)
 end
 
@@ -665,7 +746,10 @@ local ATTR_NAMES = { "Health", "Magicka", "Stamina" }
 -- A plain text summary of a snapshot, for the window's side panel.
 -- where (optional): a tag per equip slot saying where that piece is now (A.GearWhere).
 function A.Describe(s, where)
-    local lines = { "Base: " .. A.BaseText(s), "" }
+    local lines = { "Base: " .. A.BaseText(s), "Role: " .. A.RoleName(s.role) }
+    if A.LookOn() or s.look then lines[#lines + 1] = A.LookText(s.look) end
+    if A.QuickOn() or s.quick then lines[#lines + 1] = A.QuickText(s.quick) end
+    lines[#lines + 1] = ""
     for _, cat in ipairs(A.BARS) do
         local bar = (s.bars or {})[cat]
         if cat ~= HOTBAR_CATEGORY_WEREWOLF or A.BarHasAny(bar) then
@@ -684,6 +768,25 @@ function A.Describe(s, where)
     end
     lines[#lines + 1] = ""
     lines[#lines + 1] = "Gear:"
+    -- 2026.12.16.01 (EH6): an ESO-Hub variation names its pieces by description; the piece of
+    -- yours that fits best is shown under each (orange: a close match)
+    if s.hubGear then
+        local _, rows = A.HubMatch(s.hubGear)
+        for _, row in ipairs(rows) do
+            lines[#lines + 1] = "   " .. A.SlotName(row.d.e) .. ": " .. A.HubPieceText(row.d)
+            if not row.item then
+                lines[#lines + 1] = "      |cFF6B86No piece found|r"
+            elseif #row.why > 0 then
+                lines[#lines + 1] = "      |cFFA45C" .. Clean(GetItemLinkName(row.item.link)) .. " (" .. table.concat(row.why, ", ") .. "), " .. (row.where or "") .. "|r"
+            else
+                lines[#lines + 1] = "      |c5EE6A0" .. Clean(GetItemLinkName(row.item.link)) .. ", " .. (row.where or "") .. "|r"
+            end
+        end
+        if s.hubMundus then lines[#lines + 1] = "" lines[#lines + 1] = "ESO-Hub's mundus: " .. A.MundusText(s.hubMundus) end
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = zo_strformat("Skills bought: <<1>>", #A.Skills(s))
+        return table.concat(lines, "\n")
+    end
     for _, g in ipairs(s.gear or {}) do
         lines[#lines + 1] = "   " .. Clean(GetString("SI_EQUIPSLOT", g.e)) .. ": " .. Clean(GetItemLinkName(g.link))
             .. (where and where[g.e] and ("  " .. where[g.e]) or "")
@@ -694,5 +797,18 @@ function A.Describe(s, where)
     end
     lines[#lines + 1] = ""
     lines[#lines + 1] = zo_strformat("Skills bought: <<1>>", #A.Skills(s))
+    -- 2026.12.16.06: the saved scripts of each scribed skill
+    local scribed = {}
+    for key, text in pairs(s.scripts or {}) do
+        local l, i = key:match("(%d+):(%d+)")
+        local skill = A.SkillData(tonumber(l), tonumber(i))
+        if skill then scribed[#scribed + 1] = "   " .. Clean(GetCraftedAbilityDisplayName(skill:GetCraftedAbilityId())) .. ": " .. A.ScriptText(text) end
+    end
+    if #scribed > 0 then
+        table.sort(scribed)
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = "Scribed skills:"
+        for _, line in ipairs(scribed) do lines[#lines + 1] = line end
+    end
     return table.concat(lines, "\n")
 end

@@ -1,0 +1,22 @@
+## Title: Chat Log Preserver
+## Author: clubwratt
+## Version: 0.0.5
+## APIVersion: 101048
+## Description: Preserves chat history across ReloadUI and provides a log viewer.
+## ConsoleDependsOn: LibHarvensAddonSettings
+## OptionalDependsOn: LibConsoleLogger
+## SavedVariables: ChatLogPreserverSavedVars
+## DevId: fdf1aa00-6b69-4397-9f27-dbb4a7900071
+## ProdId: cebfe41b-3168-432c-a3cf-795bbe56e54e
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls(R) and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+ChatLogPreserver.lua
+ChatLogPreserverTypes.lua
+ChatLogPreserverState.lua
+ChatLogPreserverUtils.lua
+ChatLogPreserverActions.lua
+ChatLogPreserverLogDialog.lua
+ChatLogPreserverLogDialog.xml
+ChatLogPreserverSettings.lua
+Main.lua

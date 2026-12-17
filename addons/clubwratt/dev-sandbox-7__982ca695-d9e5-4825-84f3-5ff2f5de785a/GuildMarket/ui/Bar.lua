@@ -46,7 +46,6 @@ local Signal = GM.Signal
 local Colours = GM.Colours
 local Work = GM.Work
 local Controls = GM.Controls
-local Log = GM.Log
 local Scenes = GM.Scenes
 local ScanPicture = GM.ScanPicture
 
@@ -130,15 +129,11 @@ local function Words(label)
   return string.match(label, "^(.-):") or label
 end
 
--- away: a scene not the world's hides it (one line names the scene, once a hiding).
-local function HideWidget(away)
+local function HideWidget()
   if widget and widget.shown then
     widget.control:SetHidden(true)
     widget.spin:Stop()
     widget.shown = false
-    if away then
-      Log.Add("ui U10", "the work widget hides for %s", Scenes.Next() or Scenes.Current() or "no scene")
-    end
   end
 end
 
@@ -247,11 +242,11 @@ local function Draw(job, fraction)
       Hide(screen)
     end
   elseif not (shown and outside and Switches.scenes) then
-    HideWidget(false)
+    HideWidget()
   elseif Scenes.World() then
     ShowWidget(text, filled)
   else
-    HideWidget(true)
+    HideWidget()
   end
 end
 

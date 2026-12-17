@@ -37,6 +37,9 @@
 --               in with a splash, leaving ripple rings.
 --   firefly     "Lightning bug" (user, Dec 14 2026): one firefly slowly circles the paper, in front of it and behind,
 --               its tail blinking yellow-green: a slow glow, then dark, with a faint trail while it's lit.
+--   feather     "Drifting feather" (user, Dec 14 2026): a barred gryphon feather hovers over the book, swinging side to
+--               side like a falling feather on a light breeze (rising a little at each end of the swing, tipping as
+--               it goes), and now and then slowly turning so you see it edge-on.
 --   bee         "Honeybee" (user, Dec 14 2026: "our fat happy honeybee buzzing around a book trailing pollen dust"):
 --               a plump bumblebee loops round the book in lazy figure-eights, wings a blur, golden pollen
 --               drifting down behind it.
@@ -64,11 +67,17 @@ HE.GLOWS.shielddc   = { pulse = 0.3, depth = 0.10, layers = { {0.45, 0.62, 1.00,
 HE.GLOWS.shieldep   = { pulse = 0.3, depth = 0.10, layers = { {1.00, 0.40, 0.30, 0.07, ADD}, {1.00, 0.80, 0.45, 0.04, ADD}, {1.00, 0.50, 0.35, 0.05, ADD} } }
 HE.GLOWS.trout      = { pulse = 0.4, depth = 0.10, layers = { {0.45, 0.70, 1.00, 0.07, ADD}, {0.55, 0.85, 1.00, 0.05, ADD}, {0.40, 0.65, 0.95, 0.04, ADD} } }
 HE.GLOWS.firefly    = { pulse = 0.3, depth = 0.10, layers = { {0.75, 1.00, 0.40, 0.04, ADD}, {0.90, 1.00, 0.50, 0.03, ADD}, {0.60, 0.90, 0.35, 0.02, ADD} } }
+HE.GLOWS.welkynd    = { pulse = 0.5, depth = 0.14, layers = { {0.55, 0.80, 1.00, 0.10, ADD}, {0.40, 0.65, 1.00, 0.07, ADD}, {0.80, 0.92, 1.00, 0.05, ADD} } }
+HE.GLOWS.varla      = { pulse = 0.5, depth = 0.16, layers = { {0.95, 0.95, 1.00, 0.10, ADD}, {0.85, 0.80, 1.00, 0.07, ADD}, {1.00, 0.92, 0.85, 0.05, ADD} } }
+HE.GLOWS.starlight  = { pulse = 0.3, depth = 0.10, layers = { {0.80, 0.88, 1.00, 0.07, ADD}, {0.65, 0.75, 1.00, 0.05, ADD}, {0.95, 0.95, 1.00, 0.04, ADD} } }
+HE.GLOWS.glyphs     = { pulse = 0.4, depth = 0.12, layers = { {0.50, 0.78, 1.00, 0.08, ADD}, {0.40, 0.65, 1.00, 0.06, ADD}, {0.75, 0.90, 1.00, 0.04, ADD} } }
+HE.GLOWS.feather    = { pulse = 0.3, depth = 0.10, layers = { {1.00, 0.95, 0.85, 0.05, ADD}, {0.95, 0.88, 0.75, 0.04, ADD}, {1.00, 0.97, 0.90, 0.03, ADD} } }
 HE.GLOWS.bee        = { pulse = 0.5, depth = 0.10, layers = { {1.00, 0.85, 0.35, 0.07, ADD}, {1.00, 0.75, 0.25, 0.05, ADD}, {1.00, 0.92, 0.55, 0.04, ADD} } }
 HE.GLOWS.moons      = { pulse = 0.3, depth = 0.15, layers = { {0.70, 0.78, 1.00, 0.07, ADD}, {0.85, 0.75, 0.80, 0.05, ADD}, {0.65, 0.72, 1.00, 0.04, ADD} } }
 local NAMES = { { "autumn", "Fall leaves" }, { "cornucopia", "Cornucopia" }, { "kitty", "Ghost kitty paw prints" },
                 { "sun", "Little sun" }, { "candle", "Candlelight" }, { "moons", "Twin moons" }, { "bee", "Honeybee" }, { "oven", "Fresh from the oven" }, { "coin", "Gold coin" }, { "hollowjack", "Hollowjack" }, { "toad", "Toad and fly" }, { "paint", "Paintbrush" }, { "testtube", "Spilled test tube" }, { "music", "Dancing notes" }, { "pipe", "Pipe and saucer" }, { "shieldad", "Alliance shield, Aldmeri Dominion" },
-                { "shielddc", "Alliance shield, Daggerfall Covenant" }, { "shieldep", "Alliance shield, Ebonheart Pact" }, { "trout", "Leaping trout" }, { "firefly", "Lightning bug" } }
+                { "shielddc", "Alliance shield, Daggerfall Covenant" }, { "shieldep", "Alliance shield, Ebonheart Pact" }, { "trout", "Leaping trout" }, { "firefly", "Lightning bug" }, { "feather", "Drifting feather" },
+                { "welkynd", "Welkynd stone" }, { "varla", "Varla stone" }, { "starlight", "Starlight of the Ayleids" }, { "glyphs", "Ring of Ayleid glyphs" } }
 local MINE = {}
 for _, n in ipairs(NAMES) do
     MINE[n[1]] = true
@@ -202,6 +211,15 @@ local function slotFor(i)
     s.ffBody = make3D("season_firefly.dds", MIX, 4)
     s.ffLight = make3D("glow.dds", ADD, 5)
     s.ffHalo = make3D("glow.dds", ADD, 2)
+    s.feather = make3D("season_feather.dds", MIX, 4)
+    -- Ayleid set (1.3.0, user Dec 14 2026)
+    s.crystal = make3D("ayleid_welkynd.dds", MIX, 4)
+    s.crystalBack = make3D("ayleid_welkynd.dds", ADD, 3)
+    s.aStars = {}
+    for k = 1, 14 do s.aStars[k] = make3D("ayleid_star.dds", ADD, 4) end
+    s.aGlyphs = {}
+    for k = 1, 8 do s.aGlyphs[k] = make3D("ayleid_glyph" .. k .. ".dds", ADD, 4) end
+    s.featherHalo = make3D("glow.dds", ADD, 2)
     s.wingBack = make3D("season_wing.dds", ADD, 3)
     s.beeBody = make3D("season_bee.dds", MIX, 4)
     s.wingFront = make3D("season_wing.dds", ADD, 5)
@@ -717,6 +735,95 @@ local function draw()
                     put(S.ffHalo, bs * gs + tail, bu * gs, 12 * gs, 12 * gs, 0, bf * gs - 0.1)
                 end
                 pool(S.pool, 0.75, 1, 0.40, 0.04 + 0.10 * glow, 34, 14)
+
+            elseif key == "welkynd" or key == "varla" then
+                -- a crystal hovering over the book, turning slowly (its width follows the turn) and pulsing;
+                -- motes of light drift up into it. Varla: whiter, its colours shifting, a bright flare now and then
+                local varla = key == "varla"
+                S.crystal:SetTexture(HE.TEX .. (varla and "ayleid_varla.dds" or "ayleid_welkynd.dds"))
+                S.crystalBack:SetTexture(HE.TEX .. (varla and "ayleid_varla.dds" or "ayleid_welkynd.dds"))
+                local a = (now + i * 2.1) * (2 * math.pi / 11)
+                local c = math.cos(a)
+                local up = (21 + 1.4 * math.sin(now * 0.8 + i)) * gs
+                local w = (0.45 + 0.55 * math.abs(c)) * 5.2 * gs
+                local beat = 0.75 + 0.25 * math.sin(now * 2.2 + i)
+                local flare = 0
+                if varla then
+                    local u = ((now + i * 1.3) % 7) / 0.9
+                    if u < 1 then flare = math.sin(u * math.pi) end
+                end
+                if c >= 0 then S.crystal:SetTextureCoords(0, 1, 0, 1) else S.crystal:SetTextureCoords(1, 0, 0, 1) end
+                local r, g, b = 1, 1, 1
+                if varla then
+                    local h = now * 0.6 + i
+                    r, g, b = 0.88 + 0.12 * math.sin(h), 0.88 + 0.12 * math.sin(h + 2.1), 0.88 + 0.12 * math.sin(h + 4.2)
+                end
+                S.crystal:SetColor(r, g, b, 1); S.crystal:SetAlpha(math.min(1, bright))
+                put(S.crystal, 0, up, w, 10.5 * gs, 0, 0)
+                -- its light: a soft additive copy behind, breathing with the pulse
+                S.crystalBack:SetColor(varla and 1 or 0.55, varla and 1 or 0.80, 1, 1)
+                S.crystalBack:SetAlpha(math.min(1, (0.35 * beat + 0.6 * flare) * bright))
+                put(S.crystalBack, 0, up, w * 1.5, 14 * gs, 0, -0.2)
+                -- motes rising from the book into the crystal
+                for k = 1, 8 do
+                    local m = S.aStars[k]
+                    local u = ((now * 0.25 + k / 8 + i * 0.37) % 1)
+                    local ang = k * 2.4 + i
+                    local rad = (1 - u) * 7
+                    m:SetColor(varla and 1 or 0.65, varla and 0.95 or 0.88, 1, 1)
+                    m:SetAlpha(math.min(1, math.sin(u * math.pi) * 0.8 * bright))
+                    put(m, rad * math.sin(ang) * gs, (4 + u * (up / gs - 4)) * gs, 1.4 * gs, 1.4 * gs, now, rad * math.cos(ang) * gs)
+                end
+                for k = 9, 14 do S.aStars[k]:SetHidden(true) end
+                if flare > 0.05 then
+                    S.glint:SetColor(1, 1, 1, 1); S.glint:SetAlpha(math.min(1, flare * bright))
+                    put(S.glint, 0, up, 12 * gs * flare, 12 * gs * flare, now * 0.3, 0.3)
+                end
+                pool(S.pool, varla and 0.95 or 0.55, varla and 0.92 or 0.80, 1, 0.16 + 0.08 * beat + 0.2 * flare, 34, 14)
+
+            elseif key == "starlight" then
+                -- the Ayleids worshipped the light of the stars: starlight spirals up from the pages and fades
+                for k = 1, 14 do
+                    local m = S.aStars[k]
+                    local u = ((now / 9) + k / 14 + i * 0.21) % 1                   -- each rises over 9 s
+                    local ang = u * 5.5 + k * 0.45 + i
+                    local rad = (2 + 7 * u)
+                    local tw = 0.7 + 0.3 * math.sin(now * 5 + k * 1.7)                -- a twinkle
+                    m:SetColor(0.78 + 0.22 * ((k % 3) / 2), 0.86, 1, 1)
+                    m:SetAlpha(math.min(1, math.sin(u * math.pi) ^ 0.8 * tw * bright))
+                    local sz = (1.0 + 1.6 * (1 - math.abs(u - 0.4))) * gs
+                    put(m, rad * math.sin(ang) * gs, (3 + 30 * u) * gs, sz, sz, now * 0.2 + k, rad * math.cos(ang) * gs)
+                end
+                pool(S.pool, 0.75, 0.85, 1, 0.14, 34, 14)
+
+            elseif key == "glyphs" then
+                -- a ring of softly lit Ayleid glyphs circling the book, each brightening in turn
+                for k = 1, 8 do
+                    local m = S.aGlyphs[k]
+                    local ang = (now * (2 * math.pi / 24)) + k * (2 * math.pi / 8) + i
+                    local lit = 0.45 + 0.55 * math.max(0, math.sin(now * 1.1 - k * 0.8)) ^ 2
+                    local front = math.cos(ang)
+                    m:SetColor(0.55, 0.82, 1, 1)
+                    m:SetAlpha(math.min(1, lit * (0.55 + 0.45 * (front + 1) / 2) * bright))
+                    put(m, 15 * math.sin(ang) * gs, (11 + 0.8 * math.sin(now * 1.3 + k)) * gs, 4.2 * gs, 4.2 * gs, 0, 15 * front * gs)
+                end
+                pool(S.pool, 0.50, 0.78, 1, 0.16, 38, 16)
+
+            elseif key == "feather" then
+                -- the swing: a slow pendulum, about 5 s each way and back, its ends a little higher than its middle
+                local a = (now + i * 1.9) * (2 * math.pi / 5.2)
+                local side = 7 * math.sin(a) * gs
+                local up = (22 + 2.2 * (1 - math.cos(2 * a)) / 2 + 1.0 * math.sin(now * 0.37 + i)) * gs
+                local tip = -0.38 * math.sin(a) + 0.05 * math.sin(now * 2.1)          -- tipping into the swing
+                -- the turn: a slow quarter-turn and back now and then, so it shows its edge
+                local spin = math.cos((now + i * 3.3) * (2 * math.pi / 17))
+                local w = (0.25 + 0.75 * math.abs(spin)) * 3.6 * gs
+                if spin >= 0 then S.feather:SetTextureCoords(0, 1, 0, 1) else S.feather:SetTextureCoords(1, 0, 0, 1) end
+                S.featherHalo:SetColor(1, 0.95, 0.82, 1); S.featherHalo:SetAlpha(math.min(1, 0.22 * bright))
+                put(S.featherHalo, side, up, 18 * gs, 22 * gs, 0, -0.3)
+                S.feather:SetColor(1, 1, 1, 1); S.feather:SetAlpha(math.min(1, bright))
+                put(S.feather, side, up, w, 14 * gs, tip, 0)
+                pool(S.pool, 1, 0.95, 0.82, 0.10, 34, 14)
 
             elseif key == "bee" then
                 -- a lazy figure-eight round the book: side to side, up and down, and in front of it and behind

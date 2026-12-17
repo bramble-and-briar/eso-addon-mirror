@@ -5,7 +5,8 @@
 -- shortened it by a cancel (CANCEL_SALE_PENDING), and replaces the guild's listings whole; a listing expires at the
 -- time read plus the time remaining (30 days from its posting), checked at each arrival; a guild left drops its
 -- listings. The add-on never asks the trader for anything: a request of its own locks the trader's Search.
--- A listing sold stays counted until the guild's listings are read again or it expires: sales are a later piece.
+-- A listing sold stays counted until the guild's listings are read again or it expires, or until the guild's sales
+-- history shows it sold where LibSalesHistory is installed (Sold).
 --
 --   Trade.Start()            the handlers registered; the hooks are placed as the first trader opens
 --   Trade.ExpireStep(state)  a job's step: listings past their expiry removed (state.expired counts them)

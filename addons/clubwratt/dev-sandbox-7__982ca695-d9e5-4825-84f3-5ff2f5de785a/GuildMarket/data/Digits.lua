@@ -13,8 +13,6 @@
 --   Digits.Get1 .. Digits.Get5(text, at)  the same for one width, a little faster
 --   Digits.Same(a, i, b, j, n)          the n bytes of text a from i equal the n bytes of text b from j
 --   Digits.Sum(text, at, n)             one number made of the n bytes from `at`: equal bytes give equal numbers
---   Digits.LONGEST                      1,799: the most bytes one saved text may have (the console fails a save
---                                       that holds a text of about 2,000; every writer keeps under 1,800)
 --
 -- A writer fills a buffer (a plain array of byte codes, reused from one record to the next) and makes one text
 -- of it; a reader reads the digits where they lie with string.byte. So reading makes no garbage, and writing
@@ -25,8 +23,6 @@ local Digits = {}
 
 local byte, char, floor = string.byte, string.char, math.floor
 local concat = table.concat
-
-Digits.LONGEST = 1799
 
 -- How many values one call may carry on the console is 200; a text is made of pieces of this many bytes.
 local PIECE = 150

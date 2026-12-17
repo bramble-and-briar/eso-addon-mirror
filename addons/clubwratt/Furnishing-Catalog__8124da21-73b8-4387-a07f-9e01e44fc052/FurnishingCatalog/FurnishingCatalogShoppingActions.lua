@@ -138,7 +138,6 @@ function Shopping.ToggleItem(list, item)
     if listed then
         local added, reason = library.AddItem(Shopping.LinkOf(item.id), current.id)
         if not added then
-            FC.Log("shopping: Shopping List refused %d '%s' on list %d: %s", item.id, item.name, current.id, tostring(reason))
             Shopping.Notify(ShoppingUtils.ReasonText(nil))
             return false
         end
@@ -148,7 +147,6 @@ function Shopping.ToggleItem(list, item)
     library.SetActiveList(current.id)
     local after = Shopping.Find(current.id)
     Shopping.Notify(FC.Fmt(listed and "%s added to %s" or "%s removed from %s", item.name, current.name))
-    FC.Log("shopping: %s %d '%s' %s list %d '%s' (%d on it)", listed and "added" or "removed", item.id, item.name, listed and "to" or "from", current.id, current.name, after and #after.items or 0)
     return listed
 end
 
@@ -172,7 +170,6 @@ function Shopping.AddPlan(item)
     else
         Shopping.Notify(ShoppingUtils.ReasonText(nil))
     end
-    FC.Log("shopping: plan %s of %d '%s' to list %s '%s': %s", tostring(item.planId), item.id, item.name, tostring(list and list.id), listName, tostring(reason))
     return added == true
 end
 
@@ -188,7 +185,6 @@ function Shopping.RemoveItem(list, item)
     RemoveEntries(library, list.id, item.id)
     local after = Shopping.Find(list.id)
     Shopping.Notify(FC.Fmt("%s removed from %s", item.name, list.name))
-    FC.Log("shopping: removed %d '%s' from list %d '%s' (%d on it)", item.id, item.name, list.id, list.name, after and #after.items or 0)
 end
 
 ---Call one of the Shopping List add-on's functions, an error being a refusal.
@@ -213,8 +209,7 @@ end
 ---new one; a furnishing already on it is recorded, not added. A list that moved before and is no
 ---longer in the add-on was deleted or renamed by the player: what is left of it is let go. The
 ---record and the add-on's lists change in the same Lua call and are written by the same save, so
----they are lost together or kept together. The old store is only read. One log line says what
----moved, only where something did or was refused.
+---they are lost together or kept together. The old store is only read.
 ---@param library table the Shopping List add-on
 function Shopping.MoveSavedLists(library)
     local savedVars = FC.state.savedVars
@@ -279,10 +274,6 @@ function Shopping.MoveSavedLists(library)
             end
         end
     end
-    FC.Log("shopping: moved the catalog's %d list(s) into Shopping List on %s: %d furnishing(s) added, %d already there; lists made: %s; joined to a list of that name: %s; %s%s",
-        #left, world, numAdded, numThere, #made > 0 and table.concat(made, ", ") or "none", #joined > 0 and table.concat(joined, ", ") or "none",
-        #gone > 0 and ("left out, their list is no longer in Shopping List: " .. table.concat(gone, ", ") .. "; ") or "",
-        #notMoved == 0 and "done (the catalog's own copy is kept)" or ("not moved, tried again next load: " .. table.concat(notMoved, ", ")))
 end
 
 ---Subscribe to the Shopping List add-on's change event and move the old lists into it. Called
@@ -290,13 +281,13 @@ end
 function Shopping.Initialize()
     local library = Shopping.Library()
     if not library then
-        FC.Log("shopping: the Shopping List add-on is not installed (or older than API %d): no lists", Shopping.LIBRARY_API)
         return
     end
     library.RegisterCallback(library.EVENT_CHANGED, OnLibraryChanged)
     lists = nil
     Shopping.MoveSavedLists(library)
-    FC.Log("shopping: kept in Shopping List %s, %d list(s)", tostring(library.version), #Shopping.Lists())
+    -- Read the lists once now, as the load always has.
+    Shopping.Lists()
 end
 
 ---@return string
@@ -408,7 +399,6 @@ local function RegisterNameDialog()
             Shopping.Notify(ShoppingUtils.ReasonText(reason))
             return
         end
-        FC.Log("shopping: list %d %s '%s'", list.id, data.list and "renamed to" or "created as", list.name)
         ZO_Dialogs_ReleaseDialogOnButtonPress(Shopping.NAME_DIALOG)
         if data.item then
             Shopping.ToggleItem(list, data.item)
@@ -507,7 +497,6 @@ local function RegisterDeleteDialog()
                         Shopping.Notify(library and ShoppingUtils.ReasonText(nil) or Shopping.UNAVAILABLE_TEXT)
                         return
                     end
-                    FC.Log("shopping: list %d '%s' deleted", data.list.id, data.list.name)
                     if data.onDone then
                         data.onDone()
                     end
@@ -528,7 +517,6 @@ function Shopping.RegisterDialogs()
         return true
     end
     if not (rawget(_G, "ZO_Dialogs_RegisterCustomDialog") and rawget(_G, "GAMEPAD_DIALOGS")) then
-        FC.Log("shopping: the gamepad dialog system is not there; lists cannot be edited")
         return false
     end
     RegisterAddDialog()

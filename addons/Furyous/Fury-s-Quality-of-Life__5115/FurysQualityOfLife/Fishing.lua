@@ -20,8 +20,13 @@ local WATERS = {
     { id = "river", name = "River", holes = { "river" }, baits = { "insect parts", "shad" } },
     { id = "lake", name = "Lake", holes = { "lake" }, baits = { "guts", "minnow" } },
     { id = "salt", name = "Salt", holes = { "saltwater", "salt water", "ocean" }, baits = { "worms", "chub" } },
+    -- 2026.12.16: the New Life Festival holes in Shadowfen take any bait, so Simple Bait is used
+    -- to save the good bait; without it, the bait you have the most of.
+    { id = "newlife", name = "New Life", holes = { "new life" }, baits = {}, anyBait = true },
 }
 local ANY_WATER_BAIT = "simple bait"
+-- 2026.12.16.02: a hole whose water is not known gets Simple Bait, which works in any water.
+local UNKNOWN_WATER = { id = "unknown", name = "Unknown", holes = {}, baits = {} }
 
 local function Plain(text)
     return zo_strlower(zo_strformat("<<1>>", text))
@@ -47,6 +52,7 @@ end
 ------------------------------------------------------------------------------
 -- The bait to use for a water: of the baits that fit, the one with the most in the bag. With
 -- none of them, Simple Bait if there is any. Returns lure index, name, count, isSimple.
+-- For a water that takes any bait: Simple Bait first, then the bait with the most in the bag.
 local function BestBait(water)
     local best, bestName, bestCount = nil, nil, 0
     local simple, simpleName, simpleCount = nil, nil, 0
@@ -54,13 +60,14 @@ local function BestBait(water)
         local name, _, stack = GetFishingLureInfo(index)
         if stack > 0 then
             local text = Plain(name)
-            if Contains(text, water.baits) then
-                if stack > bestCount then best, bestName, bestCount = index, name, stack end
-            elseif string.find(text, ANY_WATER_BAIT, 1, true) then
+            if string.find(text, ANY_WATER_BAIT, 1, true) then
                 simple, simpleName, simpleCount = index, name, stack
+            elseif (water.anyBait or Contains(text, water.baits)) and stack > bestCount then
+                best, bestName, bestCount = index, name, stack
             end
         end
     end
+    if water.anyBait and simple then return simple, simpleName, simpleCount, false end
     if best then return best, bestName, bestCount, false end
     return simple, simpleName, simpleCount, true
 end
@@ -78,7 +85,13 @@ end
 local function ChooseBait(holeName)
     local water = WaterOf(holeName)
     if not water then
-        TellOnce("hole:" .. holeName, "I don't know which bait fits \"" .. zo_strformat("<<1>>", holeName) .. "\", so your bait stays as it is.")
+        local index, name, count = BestBait(UNKNOWN_WATER)
+        if not index then
+            TellOnce("hole:" .. holeName, "I don't know which bait fits \"" .. zo_strformat("<<1>>", holeName) .. "\" and you have no Simple Bait, so your bait stays as it is.")
+        elseif GetFishingLure() ~= index then
+            SetFishingLure(index)
+            QOL.Msg("I don't know the water of \"" .. zo_strformat("<<1>>", holeName) .. "\": bait set to " .. zo_strformat("<<1>>", name) .. ", which works in any water (" .. count .. " left).", "fishing", "minor")
+        end
         return
     end
     local index, name, count, isSimple = BestBait(water)

@@ -2,7 +2,7 @@
     <Controls>
         <!-- the load checklist (2026.12.15.19): every load walks through its steps here -->
         <TopLevelControl name="FurysArmoryChecklist" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
-            <Dimensions x="480" y="556" />
+            <Dimensions x="480" y="614" />
             <Anchor point="CENTER" offsetX="360" />
             <OnMoveStop>FurysArmory.ChecklistMoved()</OnMoveStop>
             <Controls>

@@ -65,7 +65,6 @@ local function Step()
     end
     local onDone = j.onDone
     Stop()
-    FC.Log("search '%s': %d of %d names match; %d ms over %d frames; %s", j.text, j.total, j.numIds, GetGameTimeMilliseconds() - j.startedMs, j.frames, FC.MemText())
     if onDone then
         onDone({ text = j.text, tree = j.tree, total = j.total })
     end
@@ -76,7 +75,6 @@ local function GuardedStep()
     if not ok then
         Stop()
         table.insert(FC.diagnostics.errors, "search: " .. tostring(err))
-        FC.Log("ERROR search stopped: %s", tostring(err))
     end
 end
 
@@ -107,7 +105,6 @@ end
 ---Drop the search being stepped, if any.
 function Search.Cancel()
     if job then
-        FC.Log("search '%s' dropped at %d of %d", job.text, job.checked, job.numIds)
         Stop()
     end
 end

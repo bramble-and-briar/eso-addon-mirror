@@ -13,7 +13,6 @@ local NAMEPLATES_ENTRY_ICON = "EsoUI/Art/Options/Gamepad/gp_options_nameplates.d
 function ZenModeRadialActions.Initialize()
     local radialMenu = _G["LibRadialMenu"]
     if type(radialMenu) ~= "table" or not radialMenu.RegisterAddon or not radialMenu.RegisterEntry then
-        ZenMode.Log("LibRadialMenu not available; no wheel entry (the settings page has the switch)")
         return
     end
 
@@ -28,7 +27,6 @@ function ZenModeRadialActions.Initialize()
         function()
             local settings = ZenMode.state.savedVars
             settings.hideNameplates = not settings.hideNameplates
-            ZenMode.Log("hide nameplates: " .. tostring(settings.hideNameplates))
             ZenMode.VisibilityActions.Update()
         end,
         "Hide the names over heads with the UI, or leave them.")

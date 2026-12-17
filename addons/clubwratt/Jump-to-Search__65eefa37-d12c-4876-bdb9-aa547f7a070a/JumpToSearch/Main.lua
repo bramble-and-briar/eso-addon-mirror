@@ -1,5 +1,4 @@
 -- Main.lua: entry point; wires saved vars, slash command, and scene hooks
-local Log = JumpToSearch.LogUtils
 local ScreenUtils = JumpToSearch.ScreenUtils
 local FocusActions = JumpToSearch.FocusActions
 
@@ -9,21 +8,34 @@ SLASH_COMMANDS["/jts"] = function(args)
 end
 SLASH_COMMANDS["/jumptosearch"] = SLASH_COMMANDS["/jts"]
 
----Subscribe to one target's scene, once.
+-- Scenes listened to, by name. One listener a scene, however many targets share it: a scene's listeners are one
+-- list every add-on shares, and the game sorts the whole list in no dependable order when one is added with a
+-- priority (zo_callbackobject.lua:9-19, 54-60), so each listener more is a chance that another add-on's runs
+-- ahead of the game's own on that scene.
+local hookedScenes = {}
+
+---Follow a target's scene: its one listener hands each state to every hooked target of that scene.
 ---@param target JumpToSearchScreenTarget
 ---@return boolean hooked
 local function HookTargetScene(target)
     if target.hooked then
         return true
     end
-    local scene = SCENE_MANAGER:GetScene(target.sceneName)
-    if not scene then
-        Log.Debug("scene '%s' (%s) not registered; skipped", target.sceneName, target.name)
-        return false
+    local sceneName = target.sceneName
+    if not hookedScenes[sceneName] then
+        local scene = SCENE_MANAGER:GetScene(sceneName)
+        if not scene then
+            return false
+        end
+        scene:RegisterCallback("StateChange", function(_oldState, newState)
+            for _, each in ipairs(ScreenUtils.TARGETS) do
+                if each.sceneName == sceneName and each.hooked then
+                    FocusActions.OnTargetSceneStateChanged(each, newState)
+                end
+            end
+        end)
+        hookedScenes[sceneName] = true
     end
-    scene:RegisterCallback("StateChange", function(_oldState, newState)
-        FocusActions.OnTargetSceneStateChanged(target, newState)
-    end)
     target.hooked = true
     return true
 end
@@ -40,8 +52,10 @@ local function HookTargetScenes()
     return hooked
 end
 
----Public: let another add-on's gamepad screen take the jump. The screen has to be built on the
----stock search header (ZO_Gamepad_ParametricList_Screen:AddSearch) and its scene has to exist.
+---Public: let another add-on's gamepad screen take the jump. The screen answers the stock search header's
+---surface (ScreenUtils.AddTarget says which), as one built with ZO_Gamepad_ParametricList_Screen:AddSearch does,
+---and its scene has to exist. The scene may be another target's: a tab of the game's Inventory registers on the
+---Inventory's scene, its getScreen giving the screen only while the tab is in front.
 ---Call it once the scene is created; calling before this add-on has loaded works too.
 ---@param name string short label for logs
 ---@param sceneName string
@@ -69,7 +83,6 @@ function JumpToSearch.RegisterScreen(name, sceneName, getScreen, getList)
         if scene and scene:GetState() == SCENE_SHOWN then
             FocusActions.OnTargetSceneStateChanged(target, SCENE_SHOWN)
         end
-        Log.Debug("screen '%s' registered for scene '%s'", name, sceneName)
     end
     return true
 end
@@ -85,8 +98,7 @@ local function Initialize()
         JumpToSearch.state.savedVars
     )
 
-    local hooked = HookTargetScenes()
-    Log.Debug("Loaded v%s; hooked %d/%d scenes", JumpToSearch.version, hooked, #ScreenUtils.TARGETS)
+    HookTargetScenes()
 end
 
 EVENT_MANAGER:RegisterForEvent(JumpToSearch.name, EVENT_ADD_ON_LOADED, function(_eventId, addonName)

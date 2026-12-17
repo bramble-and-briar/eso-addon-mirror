@@ -5,10 +5,10 @@
 
 ## Title: |cFFD700P|rersonal|cFFD700A|rssistant |cFFD700B|ranking
 ## Description: PABanking follows defined rules to deposit items and currencies to the bank, or withdraw from there.
-## Version: 2026.09.27
-## AddOnVersion: 20260927
+## Version: 2026.12.16
+## AddOnVersion: 20261216
 ## Author: Klingo, |c3CB371@Masteroshi430|r
-## APIVersion: 101051 
+## APIVersion: 101052 
 ## SavedVariables: PersonalAssistantBanking_SavedVariables
 ## DependsOn: PersonalAssistant
 ## OptionalDependsOn: PersonalAssistantIntegration

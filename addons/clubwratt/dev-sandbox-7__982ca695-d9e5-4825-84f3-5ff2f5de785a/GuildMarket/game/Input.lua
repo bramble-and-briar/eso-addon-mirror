@@ -39,6 +39,14 @@
 --                                      taken while another's is up is taken off by that other's pop (the
 --                                      trader's screen sets the strip aside from each request to its answer),
 --                                      so a panel is put up only on a strip nobody has set aside
+--   Input.Clear(lone)                  takes every group of buttons on the strip now off it, the game's and any
+--                                      add-on's, for a cover: the add-on's screen inside a game scene then puts
+--                                      its own on a strip that holds no keybind of theirs (the strip drops the
+--                                      older of two buttons on one keybind: zo_keybindstrip.lua:322-344); and
+--                                      lone, a button the game screen puts on the strip alone (AddKeybindButton,
+--                                      in no group), where it is there. Returns what puts each back that is not
+--                                      on the strip by then, lone where its keybind is free; a group set aside
+--                                      under a layer stays where it is
 --   Input.Pad(control, way, label, next, previous)   steps of the left stick and the D-pad: way "vertical"
 --                                      (next is down) or "horizontal" (next is right). next() and previous()
 --                                      return true where something moved (the game's menu sound plays then).
@@ -261,6 +269,31 @@ end
 
 function Input.Layers()
   return KEYBIND_STRIP:GetTopKeybindStateIndex() - 1
+end
+
+function Input.Clear(lone)
+  local off = {}
+  for _, group in pairs(KEYBIND_STRIP.keybindGroups) do
+    off[#off + 1] = group
+  end
+  for i = 1, #off do
+    KEYBIND_STRIP:RemoveKeybindButtonGroup(off[i])
+  end
+  local held = lone and KEYBIND_STRIP.keybinds[lone.keybind]
+  local single = held and held.keybindButtonDescriptor == lone and lone or nil
+  if single then
+    KEYBIND_STRIP:RemoveKeybindButton(single)
+  end
+  return function()
+    for i = 1, #off do
+      if not KEYBIND_STRIP:HasKeybindButtonGroup(off[i]) then
+        KEYBIND_STRIP:AddKeybindButtonGroup(off[i])
+      end
+    end
+    if single and not KEYBIND_STRIP:HasKeybindButton(single) then
+      KEYBIND_STRIP:AddKeybindButton(single)
+    end
+  end
 end
 
 function Input.Layer()

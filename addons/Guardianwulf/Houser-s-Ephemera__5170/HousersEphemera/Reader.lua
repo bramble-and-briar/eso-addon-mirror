@@ -206,16 +206,18 @@ local function navBar()
     local function link(name, text, anchor, fn)
         local l = WINDOW_MANAGER:CreateControl("HousersEphemeraNav" .. name, nav, CT_LABEL)
         l:SetFont("ZoFontWinH4"); l:SetText(text); l:SetAnchor(anchor, nav, anchor, 0, 0)
-        l:SetColor(0.30, 0.20, 0.12, 1); l:SetMouseEnabled(true); l:SetDrawLevel(6)
-        l:SetHandler("OnMouseEnter", function(self) self:SetColor(0.55, 0.32, 0.10, 1) end)
-        l:SetHandler("OnMouseExit", function(self) self:SetColor(0.30, 0.20, 0.12, 1) end)
+        -- 1.3.0 (user, Dec 14 2026: "hard to see these"): the bar sits below the book on the dark backdrop, so it's
+        -- light parchment gold like the game's own buttons (it was dark ink brown, meant for paper)
+        l:SetColor(0.93, 0.82, 0.55, 1); l:SetMouseEnabled(true); l:SetDrawLevel(6)
+        l:SetHandler("OnMouseEnter", function(self) self:SetColor(1.00, 0.95, 0.75, 1) end)
+        l:SetHandler("OnMouseExit", function(self) self:SetColor(0.93, 0.82, 0.55, 1) end)
         l:SetHandler("OnMouseUp", function(_, _, upInside) if upInside then fn() end end)
         return l
     end
     nav.prev = link("Prev", "< Previous", LEFT, function() HE.ShowPage(HE._pageIndex - 1) end)
     nav.next = link("Next", "Next >", RIGHT, function() HE.ShowPage(HE._pageIndex + 1) end)
     nav.label = WINDOW_MANAGER:CreateControl("HousersEphemeraNavLabel", nav, CT_LABEL)
-    nav.label:SetFont("ZoFontWinH5"); nav.label:SetAnchor(CENTER, nav, CENTER, 0, 0); nav.label:SetColor(0.35, 0.25, 0.16, 1)
+    nav.label:SetFont("ZoFontWinH5"); nav.label:SetAnchor(CENTER, nav, CENTER, 0, 0); nav.label:SetColor(0.85, 0.80, 0.68, 1)
     nav.label:SetDrawLevel(6)
     return nav
 end
@@ -232,6 +234,133 @@ function HE.SplitPages(body)
     return pages
 end
 
+---------------------------------------------------------------- title pages (1.3.0, user idea Dec 14 2026)
+-- "The book cover is limited and our scholastic friends like to flood a page with words": the cover keeps
+-- its short title, and a page that starts with a line [title page] is laid out as a proper title page:
+--     [title page]
+--     On Caring for Gryphons                         <- the full title, big, in the title's font and ink
+--     Being a Practical Treatise for Keepers ...     <- any lines before the "by" line: subtitle, smaller
+--     by Keeper Ilwarin                              <- the line starting "by": the author, under an ornament
+--     Alinor, 2E 582                                 <- any lines after it: set at the foot of the page
+--     ---                                            <- then the book goes on as usual
+-- It lives in the writing itself, so share codes and walk-ins carry it with no change, and an older Ephemera
+-- just shows the lines as an ordinary page.
+-- ornaments under the title (the writer picks; ink-coloured unless "gold"): name -> texture (false: none)
+HE.TP_ORNAMENTS = { flourish = "tp_flourish.dds", rule = "tp_rule.dds", stars = "tp_stars.dds", vine = "tp_vine.dds",
+    knot = "tp_knot.dds", none = false }
+function HE.ParseTitlePage(text)
+    if not text then return nil end
+    local head, rest = text:match("^%s*%[([^%]\n]*)%]%s*\n(.*)$")
+    if not head then head = text:match("^%s*%[([^%]\n]*)%]%s*$"); rest = "" end
+    if not head then return nil end
+    local low = head:lower()
+    if not low:match("^%s*title page") then return nil end
+    -- the writer's choice of ornament, after a colon: [title page: vine], [title page: stars gold], ...
+    local orn, gold = "flourish", false
+    for word in (low:match(":(.*)$") or ""):gmatch("%a+") do
+        if word == "gold" or word == "gilded" or word == "gilt" then gold = true
+        elseif HE.TP_ORNAMENTS[word] ~= nil then orn = word end
+    end
+    local lines = {}
+    for raw in (rest .. "\n"):gmatch("([^\n]*)\n") do
+        local L = raw:gsub("^%s+", ""):gsub("%s+$", "")
+        if L ~= "" then lines[#lines + 1] = L end
+    end
+    local tp = { title = lines[1] or "", subs = {}, foot = {}, orn = orn, gold = gold }
+    for k = 2, #lines do
+        local L = lines[k]
+        if not tp.by and L:match("^[Bb][Yy]%s") then tp.by = L
+        elseif tp.by then tp.foot[#tp.foot + 1] = L
+        else tp.subs[#tp.subs + 1] = L end
+    end
+    return tp
+end
+
+local function titlePageParts()
+    if not HE._tpTitle then
+        local book = ZO_LoreReaderBookContainer
+        local function label(name)
+            local L = WINDOW_MANAGER:CreateControl("HousersEphemeraTP" .. name, book, CT_LABEL)
+            L:SetHorizontalAlignment(TEXT_ALIGN_CENTER); L:SetDrawLevel(6); L:SetHidden(true)
+            return L
+        end
+        HE._tpTitle, HE._tpSub, HE._tpBy, HE._tpFoot = label("Title"), label("Sub"), label("By"), label("Foot")
+        HE._tpOrn = WINDOW_MANAGER:CreateControl("HousersEphemeraTPOrn", book, CT_TEXTURE)
+        HE._tpOrn:SetDrawLevel(6); HE._tpOrn:SetHidden(true)
+    end
+    return HE._tpTitle, HE._tpSub, HE._tpBy, HE._tpFoot, HE._tpOrn
+end
+function HE.HideTitlePage()
+    if HE._tpTitle then
+        for _, c in ipairs({ HE._tpTitle, HE._tpSub, HE._tpBy, HE._tpFoot, HE._tpOrn }) do c:SetHidden(true) end
+    end
+end
+local function drawTitlePage(d)
+    local tp = d.titlePage
+    local book = ZO_LoreReaderBookContainer
+    local T, S, B, F, O = titlePageParts()
+    local left, right = d.textLeft or BOX.left, d.textRight or BOX.right
+    local top, bottom = d.textTop or BOX.top, d.textBottom or 400
+    local w, h = right - left, bottom - top
+    local cx = (left + right) / 2
+    -- the ink: the paper's own title and body colours, as the page was just drawn with them
+    local tr, tg, tb = HE._ownTitle:GetColor()
+    local br, bg, bb = HE._ownBody:GetColor()
+    local tFont, bFont = d.titleFont or d.bodyFont, d.bodyFont or d.titleFont
+    local bSize = d.bodySize or 28
+    local function look(L, fontName, size, r, g, b)
+        if fontName then L:SetFont(font(fontName, size, d.effect)) else L:SetFont(HE._ownBody:GetFont()) end
+        L:SetColor(r, g, b, 1); L:SetAlpha(1)
+        if d.styleColor then L:SetStyleColor(unpack(d.styleColor)) end
+        L:SetWidth(w)
+    end
+    -- the title: as big as the page allows, up to well above the cover title's size
+    T:SetWidth(w)
+    local tSize = (d.titleSize or 40) + 8
+    if tFont then tSize = HE.FitTitleSize(T, tp.title, tFont, tSize, d.effect, w, h * 0.38) end
+    look(T, tFont, tSize, tr, tg, tb)
+    T:SetText(tp.title)
+    T:ClearAnchors(); T:SetAnchor(TOP, book, CENTER, cx, top + h * 0.12)
+    local above = T
+    if #tp.subs > 0 then
+        look(S, bFont, math.max(16, math.floor(bSize * 0.85)), br, bg, bb)
+        S:SetText(table.concat(tp.subs, "\n"))
+        S:ClearAnchors(); S:SetAnchor(TOP, T, BOTTOM, 0, 22)
+        S:SetHidden(false); above = S
+    else
+        S:SetHidden(true)
+    end
+    local ornTex = HE.TP_ORNAMENTS[tp.orn or "flourish"]
+    local ow = math.min(w * 0.6, 240)
+    O:ClearAnchors(); O:SetAnchor(TOP, above, BOTTOM, 0, 30)
+    if ornTex then
+        O:SetTexture(TEX .. ornTex)
+        O:SetDimensions(ow, ow / 4)
+        if tp.gold then O:SetColor(0.86, 0.68, 0.30, 1) else O:SetColor(tr, tg, tb, 0.9) end
+        O:SetHidden(false)
+    else
+        O:SetDimensions(ow, 4)          -- no ornament: just a little space before the author
+        O:SetHidden(true)
+    end
+    if tp.by then
+        look(B, bFont, bSize, br, bg, bb)
+        B:SetText(tp.by)
+        B:ClearAnchors(); B:SetAnchor(TOP, O, BOTTOM, 0, 30)
+        B:SetHidden(false)
+    else
+        B:SetHidden(true)
+    end
+    if #tp.foot > 0 then
+        look(F, bFont, math.max(16, math.floor(bSize * 0.8)), br, bg, bb)
+        F:SetText(table.concat(tp.foot, "\n"))
+        F:ClearAnchors(); F:SetAnchor(BOTTOM, book, CENTER, cx, bottom - 10)
+        F:SetHidden(false)
+    else
+        F:SetHidden(true)
+    end
+    T:SetHidden(false)
+end
+
 local showOne
 function HE.ShowPage(i)
     local pages = HE._pages
@@ -241,11 +370,35 @@ function HE.ShowPage(i)
     local d = {}
     for k, v in pairs(HE._pageDoc) do d[k] = v end
     d.body = pages[i]
-    if i > 1 then d.title = "" end
+    local tp = HE.ParseTitlePage(d.body)
+    if i > 1 then
+        d.title = ""
+        -- 1.3.0 (user, Dec 14 2026: "multi page books have stamps only on page 1"): stamps and other overlays set in
+        -- one spot (splatter, thumbprints, a kiss) show on the first page only; whole-page ones (burns, grime, mold,
+        -- water stains, margin sketches) are the state of the whole paper and stay on every page
+        if not d.overlayFull then d.overlay = nil end
+        if d.overlay2 and not d.overlay2.full then d.overlay2 = nil end
+        -- and the wax seal (user, Dec 14 2026: "make seals follow the same rule"): on the first page only
+        d.seal, d.sealEmblem = nil, nil
+    end
     local sheet = not d.page and HE.GAME_SHEET[d.medium or 0]
     if sheet then
         d.sheet = sheet
         d.textLeft, d.textRight, d.textTop, d.textBottom = sheet.left, sheet.right, sheet.top, sheet.bottom
+    end
+    if tp then
+        if d.page or d.sheet then
+            -- the title page stands in for the cover title on this page; the illuminated first letter waits for
+            -- the first page of writing
+            d.title, d.body, d.titlePage, d.illum = "", "", tp, nil
+        else
+            -- the game's own open book lays out its own pages: the title page becomes a plain centred-ish page
+            local parts = {}
+            for _, L in ipairs(tp.subs) do parts[#parts + 1] = L end
+            if tp.by then parts[#parts + 1] = "\n" .. tp.by end
+            for _, L in ipairs(tp.foot) do parts[#parts + 1] = L end
+            d.title, d.body = tp.title, table.concat(parts, "\n")
+        end
     end
     local showGuild = d.guild and i == #pages and (d.isPreview or not inGuild(d.guild))
     local showStory = d.story and i == #pages
@@ -267,6 +420,7 @@ function HE.ShowPage(i)
     HE._turning = true
     showOne(d)
     HE._turning = false
+    if d.titlePage then drawTitlePage(d) else HE.HideTitlePage() end
     if showGuild then
         local g = guildBar()
         g.guildId, g.guildName = d.guild, d.guildName
@@ -456,8 +610,7 @@ function HE.FitTitleSize(label, text, fontName, want, effect, width, maxH)
             if not ok then break end
         end
         if ok and maxH then
-            local okH, fh = pcall(label.GetFontHeight, label)
-            if okH and fh and lines * fh > maxH then ok = false end
+            if lines * label:GetFontHeight() > maxH then ok = false end
         end
         if ok then return size end
     end

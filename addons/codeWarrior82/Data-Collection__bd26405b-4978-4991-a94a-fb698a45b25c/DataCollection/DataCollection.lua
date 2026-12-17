@@ -34,9 +34,145 @@ end
 local MAX_SECTIONS = 20
 local MAX_UNIQUE_IDS_PER_PART = 80
 
+-- /dc vka mode: larger parts, plus a hard cap on lines so a part never gets too long to read on screen.
+local MAX_UNIQUE_IDS_PER_PART_VKA = 100
+local MAX_EVENT_LINES_PER_PART_VKA = 500
+
+-- "normal" for /dc start, "vka" for /dc vka (runtime only; each saved segment also stores its own mode)
+local recordingMode = "normal"
+
+-- /dc vka watch list: in vka mode ONLY events matching this list are recorded.
+-- An event matches if its ability ID is in `ids`, OR its abilityName / effectName / sourceName /
+-- targetName / unitName equals OR CONTAINS an entry in `names` (not case sensitive).
+local VKA_WATCHLIST = {
+    ids = {
+        [134196] = true,
+        [134197] = true,
+        [132473] = true,
+        [132468] = true,
+        [133936] = true,
+        [132513] = true,
+        [133510] = true,
+        [133515] = true,
+        [133045] = true,
+        [133513] = true,
+        [133546] = true,
+        [136559] = true,
+        [136381] = true,
+        [140606] = true,
+        [132571] = true,
+        [136961] = true,
+        [133808] = true,
+        [133756] = true,
+        [134023] = true,
+        [133913] = true,
+        [135991] = true,
+        [140230] = true,
+        [133685] = true,
+        [140231] = true,
+        [140941] = true,
+        [134880] = true,
+        [136965] = true,
+        [136953] = true,
+        [140294] = true,
+        [133334] = true,
+        [136482] = true,
+        [136548] = true,
+        [133294] = true,
+        [141615] = true,
+        [140183] = true,
+        [140184] = true,
+        [140185] = true,
+        [136622] = true,
+        [133428] = true,
+        [140944] = true,
+        [132927] = true,
+    },
+    names = {
+        ["Crashing Wave"] = true,
+        ["Sanguine Prison"] = true,
+        ["Exploding Spear"] = true,
+        ["Toxic Tide"] = true,
+        ["Fiery Grip"] = true,
+        ["Sundering Strike"] = true,
+        ["Shatter"] = true,
+        ["Hailstone"] = true,
+        ["Totem"] = true,
+        ["Lightning Strike"] = true,
+        ["Gargoyle"] = true,
+        ["Slam"] = true,
+        ["Gust"] = true,
+        ["Meteor"] = true,
+        ["Sundered"] = true,
+        ["Sanguine"] = true,
+        ["Leap"] = true,
+        ["Uppercut"] = true,
+        ["Yandir's Fire Shaman"] = true,
+        ["Frigid Fog"] = true,
+        ["Thunderous Bash"] = true,
+        ["Meteors"] = true,
+        ["Shocking Harpoon"] = true,
+        ["Sharpened Conduit"] = true,
+        ["Storm Twin"] = true,
+        ["Vrolsworn Conjurer"] = true,
+        ["Vrolsworn Fire Shaman"] = true,
+        ["Quick Strike"] = true,
+        ["Portal"] = true,
+        ["Summon"] = true,
+        ["Summoning"] = true,
+        ["Toppling Blow"] = true,
+        ["Heavy Strike"] = true,
+        ["Shield Bash"] = true,
+        ["Javelin"] = true,
+        ["Tempest"] = true,
+        ["Apothecary Healing"] = true,
+        ["Claw"] = true,
+        ["Conduit"] = true,
+        ["Cross Swipe"] = true,
+        ["Blood Spear"] = true,
+        ["Instability"] = true,
+        ["Grievous Pulse"] = true,
+        ["Proximity Lightning"] = true,
+        ["Blood Cleave"] = true,
+        ["Blood Step"] = true,
+        ["Vampiric Grip"] = true,
+        ["Sanguine Grasp"] = true,
+        ["Frenzied Cleave"] = true,
+        ["Blood Fountain"] = true,
+        ["Blood Counter"] = true,
+        ["Ichor Eruption"] = true,
+        ["Ichor Timer"] = true,
+        ["Pool of Ichor"] = true,
+        ["Corrupted Ichor"] = true,
+        ["Crimson Prison"] = true,
+        ["Lightning Conduit"] = true,
+        ["Lieutenant Njordal"] = true,
+        ["Bitter Knight"] = true,
+        ["Blood Knight"] = true,
+        ["Crimson Knight"] = true,
+        ["Torturer"] = true,
+        ["Incorporeal Fiend"] = true,
+        ["Call Lightning"] = true,
+        ["Unstable Energy"] = true,
+        ["Open the doors"] = true,
+        ["Cowardice"] = true,
+        ["Banishment"] = true,
+    },
+}
+
 -- Player skill / buff / effect blacklist (kept in file, unreferenced during recording).
 local DataCollectionPlayerAbilityBlacklist = {
     names = {
+	
+--[[
+TO ADD:
+Sacred Ground
+Overflowing Altar
+Blue Betty
+Harvest
+Born From Shadow
+]]
+	
         -- Effects / Buffs / Status Effects
         ["Minor Heroism"] = true,
         ["Major Heroism"] = true,
@@ -896,14 +1032,22 @@ local function CreateNextPart(segment)
     return part
 end
 
+local function CountPartEventLines(part)
+    return #(part.combatEvents or {}) + #(part.effectEvents or {}) + #(part.healthEvents or {})
+end
+
 local function GetCurrentPart(segment, abilityId, isCombat)
     local part = segment.parts[#segment.parts]
+    local maxUniqueIds = segment.maxUniqueIds or MAX_UNIQUE_IDS_PER_PART
+    local maxEventLines = segment.maxEventLines -- nil for normal recordings (no line cap)
 
     if segment.startAbilityPartAfterBoss then
         part = CreateNextPart(segment)
         segment.startAbilityPartAfterBoss = false
+    elseif maxEventLines and CountPartEventLines(part) >= maxEventLines then
+        part = CreateNextPart(segment)
     elseif isCombat and abilityId and not part.uniqueCombatIds[abilityId]
-        and CountEntries(part.uniqueCombatIds) >= MAX_UNIQUE_IDS_PER_PART then
+        and CountEntries(part.uniqueCombatIds) >= maxUniqueIds then
         part = CreateNextPart(segment)
     end
     return part
@@ -1058,22 +1202,27 @@ local function IsSelfOrGroupMember(sourceName, sourceType)
 end
 
 -- Returns true if an event should NOT be recorded.
--- sourceName may be nil for events that have no source (effect events).
-local function ShouldSkipEvent(abilityId, rawAbilityName, sourceName, checkSource, sourceType)
+-- Combat events pass sourceName and targetName (checkSource = true).
+-- Effect events have no source, so they pass nil, false, nil and the unit name as targetName.
+local function ShouldSkipEvent(abilityId, rawAbilityName, sourceName, checkSource, sourceType, targetName)
     -- abilityId is 0 / nil
     if abilityId == nil or abilityId == 0 then return true end
 
-    -- abilityName is Unknown (resolved the same way it will be recorded)
+    -- Unknown names: only skipped when ability name, source name and target name are ALL unknown
+    -- (abilityName is resolved the same way it will be recorded)
     local abilityName = GetAbilityName(abilityId, rawAbilityName)
-    if IsUnknownName(abilityName) then return true end
+    local allUnknown = IsUnknownName(abilityName) and IsUnknownName(targetName)
+    if checkSource then
+        allUnknown = allUnknown and IsUnknownName(sourceName)
+    end
+    if allUnknown then return true end
 
-    -- abilityName appears in the blacklist
-    local cleanName = zo_strformat and zo_strformat("<<1>>", abilityName) or abilityName
-    local names = DataCollectionPlayerAbilityBlacklist.names
-    if names[abilityName] or names[cleanName] then return true end
-
-    -- sourceName is Unknown
-    if checkSource and IsUnknownName(sourceName) then return true end
+    -- abilityName appears in the blacklist (not used in vka mode, which uses the watch list instead)
+    if recordingMode ~= "vka" then
+        local cleanName = zo_strformat and zo_strformat("<<1>>", abilityName) or abilityName
+        local names = DataCollectionPlayerAbilityBlacklist.names
+        if names[abilityName] or names[cleanName] then return true end
+    end
 
     -- sourceName is myself, a player in my group, or one of their pets
     if checkSource and IsSelfOrGroupMember(sourceName, sourceType) then return true end
@@ -1089,6 +1238,49 @@ local SeenEffectEvents = {}
 local function ResetSeenEvents()
     SeenCombatEvents = {}
     SeenEffectEvents = {}
+end
+
+-- vka mode: lower-case watch list entries plus a cache of results per name (built when a recording starts).
+local watchEntries = nil
+local watchNameCache = {}
+
+local function NameMatchesWatchlist(name)
+    local lowered = tostring(name):lower()
+    local cached = watchNameCache[lowered]
+    if cached ~= nil then return cached end
+
+    local cleaned = CleanName(name):lower()
+    local matched = false
+    for _, entry in ipairs(watchEntries) do
+        -- plain "contains" search (also covers an exact match)
+        if lowered:find(entry, 1, true) or cleaned:find(entry, 1, true) then
+            matched = true
+            break
+        end
+    end
+    watchNameCache[lowered] = matched
+    return matched
+end
+
+local function MatchesWatchlist(abilityId, ...)
+    if abilityId and VKA_WATCHLIST.ids[abilityId] then return true end
+
+    if not watchEntries then
+        watchEntries = {}
+        watchNameCache = {}
+        for name in pairs(VKA_WATCHLIST.names) do
+            local entry = tostring(name):lower()
+            if entry ~= "" then table.insert(watchEntries, entry) end
+        end
+    end
+
+    for i = 1, select("#", ...) do
+        local name = select(i, ...)
+        if name and name ~= "" and NameMatchesWatchlist(name) then
+            return true
+        end
+    end
+    return false
 end
 
 -- Returns true if an identical combat event (same ability, result, source, hit value, power type) was already recorded.
@@ -1120,7 +1312,11 @@ local function OnCombatEvent(
     sourceUnitId, targetUnitId, abilityId, overflow
 )
     if not DataCollection.active then return end
-    if ShouldSkipEvent(abilityId, abilityName, sourceName, true, sourceType) then return end
+    if ShouldSkipEvent(abilityId, abilityName, sourceName, true, sourceType, targetName) then return end
+    if recordingMode == "vka"
+        and not MatchesWatchlist(abilityId, GetAbilityName(abilityId, abilityName), sourceName, targetName) then
+        return
+    end
     if IsDuplicateCombatEvent(abilityId, result, sourceName, hitValue, powerType) then return end
 
     local segment = DataCollection.currentSegment
@@ -1166,7 +1362,11 @@ local function OnEffectChanged(
     unitId, abilityId, sourceType
 )
     if not DataCollection.active then return end
-    if ShouldSkipEvent(abilityId, effectName, nil, false) then return end
+    if ShouldSkipEvent(abilityId, effectName, nil, false, nil, unitName) then return end
+    if recordingMode == "vka"
+        and not MatchesWatchlist(abilityId, GetAbilityName(abilityId, effectName), unitName) then
+        return
+    end
     if IsDuplicateEffectEvent(abilityId, changeType, beginTime, endTime, stackCount, effectType) then return end
 
     local segment = DataCollection.currentSegment
@@ -1256,21 +1456,29 @@ local function PrintLine(message)
     printMessage(message)
 end
 
-local function StartCollection()
+local function StartCollection(mode)
+    mode = (mode == "vka") and "vka" or "normal"
     if DataCollection.active then
         PrintLine("Recording is already active. Use /dc stop to save this section.")
         return
     end
 
     local sectionNumber = DataCollection.nextSectionNumber
+    recordingMode = mode
+    watchEntries = nil -- rebuild the watch list entries for each recording
     ResetSeenEvents()
     DataCollection.currentSegment = {
         number = sectionNumber,
+        mode = mode,
         parts = { CreatePart() },
         totalCombatEvents = 0,
         totalEffectEvents = 0,
         bossNames = {},
     }
+    if mode == "vka" then
+        DataCollection.currentSegment.maxUniqueIds = MAX_UNIQUE_IDS_PER_PART_VKA
+        DataCollection.currentSegment.maxEventLines = MAX_EVENT_LINES_PER_PART_VKA
+    end
 
     CaptureBossNames(DataCollection.currentSegment, false)
     DataCollection.active = true
@@ -1278,7 +1486,14 @@ local function StartCollection()
     EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_Effects", EVENT_EFFECT_CHANGED, OnEffectChanged)
     EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_BossHealth", EVENT_UNIT_ATTRIBUTE_UPDATE, OnUnitAttributeUpdate)
     EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_BossesChanged", EVENT_BOSSES_CHANGED, OnBossesChanged)
-    PrintLine("Recording Section " .. sectionNumber .. ".1 started. Use /dc stop to save it.")
+    if mode == "vka" then
+        PrintLine("VKA recording Section " .. sectionNumber .. ".1 started. Only watch list events are recorded. Use /dc stop to save it.")
+        if next(VKA_WATCHLIST.ids) == nil and next(VKA_WATCHLIST.names) == nil then
+            PrintLine("Warning: the VKA watch list is empty, so nothing will be recorded.")
+        end
+    else
+        PrintLine("Recording Section " .. sectionNumber .. ".1 started. Use /dc stop to save it.")
+    end
 
     DataCollection.nextSectionNumber = (sectionNumber % MAX_SECTIONS) + 1
     SavePersistentData()
@@ -1291,6 +1506,7 @@ local function StopCollection()
     end
 
     DataCollection.active = false
+    recordingMode = "normal"
     EVENT_MANAGER:UnregisterForEvent(DataCollection.name .. "_Combat", EVENT_COMBAT_EVENT)
     EVENT_MANAGER:UnregisterForEvent(DataCollection.name .. "_Effects", EVENT_EFFECT_CHANGED)
     EVENT_MANAGER:UnregisterForEvent(DataCollection.name .. "_BossHealth", EVENT_UNIT_ATTRIBUTE_UPDATE)
@@ -1664,7 +1880,9 @@ SLASH_COMMANDS["/dc"] = function(argument)
     argument = (argument or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
 
     if argument == "start" then
-        StartCollection()
+        StartCollection("normal")
+    elseif argument == "vka" then
+        StartCollection("vka")
     elseif argument == "stop" then
         StopCollection()
     elseif argument == "sections" then
@@ -1672,7 +1890,7 @@ SLASH_COMMANDS["/dc"] = function(argument)
     elseif argument == "delete" then
         DeleteAllData()
     else
-        PrintLine("Commands: /dc start | stop | sections | delete")
+        PrintLine("Commands: /dc start | vka | stop | sections | delete")
     end
 end
 

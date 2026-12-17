@@ -5,7 +5,7 @@
 -- saved as live arrays by the pass and frozen with the rest, which is the whole of a character switch. At a later
 -- arrival, and at the game's full update, the live places are checked by numbers only. An arrival inside an owned
 -- house begins a visit (Visit), which the next departure ends. Every arrival removes the listings past their
--- expiry (Trade).
+-- expiry (Trade), then runs the reading of the guilds' sales for listings sold (Sold).
 --
 --   Session.Start(root)        the saved root as the game handed it; the handlers registered
 --   Session.Character() -> id  the character played (nil before the first arrival)
@@ -14,7 +14,7 @@ local AI = AllInventories
 local Store, Arrival, Kinds, Saved, Items, Postings = AI.Store, AI.Arrival, AI.Kinds, AI.Saved, AI.Items, AI.Postings
 local Bags, Characters, Currencies, Guilds, Houses, Logger = AI.Bags, AI.Characters, AI.Currencies, AI.Guilds,
   AI.Houses, AI.Logger
-local Jobs, Live, Visit, Trade = AI.Jobs, AI.Live, AI.Visit, AI.Trade
+local Jobs, Live, Visit, Trade, Sold = AI.Jobs, AI.Live, AI.Visit, AI.Trade, AI.Sold
 
 local Session = {}
 
@@ -131,11 +131,12 @@ local function Attach()
   end
   numCharacters = Fill(ids, Characters.Count(), Characters.IdAt)
   numGuilds = Fill(guilds, Guilds.Count(), Guilds.IdAt)
-  AI.Log("load: build %d (screen: kept on for build %s, on trial until %s, failed on build %s), saved format %s%s, "
-    .. "megaserver %s, character %s, %d saved places, the game lists %d characters and %d guilds%s, pool %.1f MB",
-    Logger.Build(), tostring(root.screen), tostring(root.trial), tostring(root.failed), tostring(found), found == Saved.FORMAT and "" or (" replaced by format " .. Saved.FORMAT),
+  AI.Log("load: build %d (screen %s), saved format %s%s, "
+    .. "megaserver %s, character %s, %d saved places, the game lists %d characters and %d guilds%s, pool %.1f MB; "
+    .. "LibSalesHistory %s",
+    Logger.Build(), tostring(root.screen or "on"), tostring(found), found == Saved.FORMAT and "" or (" replaced by format " .. Saved.FORMAT),
     world, character, places, numCharacters, numGuilds,
-    (numCharacters == 0 or numGuilds == 0) and " (a list of 0 drops nothing)" or "", Logger.Pool())
+    (numCharacters == 0 or numGuilds == 0) and " (a list of 0 drops nothing)" or "", Logger.Pool(), Sold.Found())
 end
 
 local function Arrived()
@@ -147,6 +148,7 @@ local function Arrived()
   else
     Check("travel")
   end
+  Sold.Run()
   local houseId = Houses.Owned()
   if houseId then
     Visit.Begin(houseId)

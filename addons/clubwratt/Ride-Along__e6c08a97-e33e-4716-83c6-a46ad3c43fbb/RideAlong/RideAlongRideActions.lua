@@ -88,7 +88,7 @@ end
 
 function RideAlongRideActions.Initialize()
     if not RETICLE or not INTERACTIVE_WHEEL_MANAGER then
-        RideAlong.Log("ERROR: RETICLE or INTERACTIVE_WHEEL_MANAGER not available; ride prompt not installed")
+        RideAlong.Chat("ERROR: RETICLE or INTERACTIVE_WHEEL_MANAGER not available; ride prompt not installed")
         return
     end
 

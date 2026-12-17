@@ -1,0 +1,61 @@
+## Title: All Inventories
+## Author: clubwratt
+## Version: 0.3.17
+## AddOnVersion: 119
+## APIVersion: 101051 101052
+## Description: Where every item on your account is: an Inventory tab and counts on item tooltips.
+## OptionalDependsOn: JumpToSearch LibSalesHistory LibConsoleLogger
+## SavedVariables: AllInventoriesSaved
+## DevId: e4eb48bf-8903-4e63-b182-92e1c3f7f74b
+## ProdId: 2b0de121-1291-4256-8a2d-8f764aa7e71c
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+AllInventories.lua
+data/Digits.lua
+data/Record.lua
+data/Link.lua
+data/Items.lua
+data/Postings.lua
+data/Kinds.lua
+data/Saved.lua
+data/Policy.lua
+data/Forms.lua
+data/Store.lua
+data/Arrival.lua
+game/Events.lua
+game/Bags.lua
+game/Characters.lua
+game/Houses.lua
+game/Currencies.lua
+game/Guilds.lua
+game/Trader.lua
+game/GuildHistory.lua
+game/SalesHistory.lua
+game/Frame.lua
+game/Vars.lua
+game/Logger.lua
+game/ItemFacts.lua
+game/Names.lua
+game/Tips.lua
+game/Rows.lua
+game/SearchBox.lua
+game/Tab.lua
+game/JumpToSearch.lua
+game/Trust.lua
+game/Health.lua
+game/Close.lua
+work/Jobs.lua
+capture/Live.lua
+capture/Visit.lua
+capture/Trade.lua
+capture/Sold.lua
+capture/Session.lua
+capture/Diagnose.lua
+api/API.lua
+ui/Categories.lua
+ui/Lists.lua
+ui/Where.lua
+ui/Money.lua
+ui/Screen.lua
+main/Main.lua

@@ -61,8 +61,6 @@ local function Initialize()
             end
         end)
     end
-
-    SnipersFriend.SlashUtils.Debug("Loaded v%s", SnipersFriend.version)
 end
 
 EVENT_MANAGER:RegisterForEvent(SnipersFriend.name, EVENT_ADD_ON_LOADED, function(_eventId, addonName)

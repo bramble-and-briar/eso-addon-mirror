@@ -291,7 +291,6 @@ function TravelWheelSettingsActions.SetSavedName(text)
     end
     destination.name = TypedName(text) or destination.defaultName
     TravelWheel.WheelActions.Add(destination)
-    TravelWheel.Log(string.format("renamed %s to %s", destination.id, destination.name))
 end
 
 ---Tick or untick a battleground queue for the saved entry picked. The name
@@ -347,7 +346,6 @@ function TravelWheelSettingsActions.AddCurrent()
     table.insert(settings.destinations, destination)
     TravelWheel.WheelActions.Add(destination)
     form.savedId = destination.id
-    TravelWheel.Log(string.format("added %s kind=%s name=%s", destination.id, destination.kind, destination.name))
     return string.format("Added: %s. Assign it to a slot in Lib Radial Menu.", destination.name)
 end
 
@@ -360,7 +358,6 @@ function TravelWheelSettingsActions.RemoveCurrent()
             table.remove(settings.destinations, index)
             TravelWheel.WheelActions.Remove(destination.id)
             form.savedId = nil
-            TravelWheel.Log(string.format("removed %s name=%s", destination.id, destination.name))
             return string.format("Removed: %s.", destination.name)
         end
     end
@@ -576,7 +573,6 @@ end
 function TravelWheelSettingsActions.Initialize()
     local LAS = _G["LibHarvensAddonSettings"]
     if not LAS or not LAS.AddAddon then
-        TravelWheel.Log("LibHarvensAddonSettings not available; settings page disabled")
         return
     end
 
@@ -629,13 +625,6 @@ function TravelWheelSettingsActions.Initialize()
                     form.kind = item.data
                     form.choiceName = nil
                     AskForFavoritesWhenEmpty()
-                    if form.kind == "activity" then
-                        -- What the tick rows are made from, for the log.
-                        TravelWheel.Log(string.format("battleground queues: %d listed", #Catalog.Battlegrounds()))
-                        for _, line in ipairs(Catalog.DescribeBattlegroundFinder()) do
-                            TravelWheel.Log(line)
-                        end
-                    end
                     DestinationChanged(addSection:Row("type"))
                 end
             end,

@@ -1,0 +1,25 @@
+## Title: dev sandbox 14
+## Author: clubwratt
+## Version: 0.2.2
+## AddOnVersion: 4
+## APIVersion: 101051 101052
+## IsLibrary: true
+## Description: Dev Sandbox 14
+## OptionalDependsOn: LibConsoleLogger
+## SavedVariables: LibSalesHistorySavedVars
+## DevId: 53a25219-d928-4503-9bb8-3443e1186940
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+Lib.lua
+Game.lua
+Log.lua
+Guard.lua
+Record.lua
+Know.lua
+Lane.lua
+Reach.lua
+Tell.lua
+Fill.lua
+Api.lua
+Main.lua

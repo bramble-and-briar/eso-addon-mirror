@@ -29,7 +29,7 @@ local KD = KDCounter
 
 KD.name        = ADDON_NAME
 KD.displayName = "K:D Counter"
-KD.version     = "0.7.6"
+KD.version     = "1.0.6"
 
 local SV_VERSION = 1
 
@@ -76,8 +76,8 @@ end
 local C_BG    = Hex("0B0706", 0.80)
 local C_RUST  = Hex("700500")
 local C_GOLD  = Hex("FFDF6E")
-local C_GREEN = Hex("5CFF7A")
-local C_RED   = Hex("FF4433")
+local C_GREEN = Hex("7BC47F") -- 0.8.1 style guide: brand green / red, no neon
+local C_RED   = Hex("E0675C")
 
 local FONT_NUM   = "ZoFontGamepad34"
 local FONT_POP   = "ZoFontGamepad27"
@@ -530,6 +530,14 @@ local function SinceText(stamp)
     return string.format("%d h %d min ago", math.floor(mins / 60), mins % 60)
 end
 
+-- Short form for the menu tile: "42 min", "1 h 23 min".
+local function SinceShort(stamp)
+    if not stamp or stamp == 0 then return "-" end
+    local mins = math.floor(GetDiffBetweenTimeStamps(GetTimeStamp(), stamp) / 60)
+    if mins < 60 then return string.format("%d min", mins) end
+    return string.format("%d h %d m", math.floor(mins / 60), mins % 60)
+end
+
 function KD:RegisterBadBatchMenu()
     if not (BadBatch and BadBatch.RegisterTool) then return end
     local sv, def = self.sv, self.defaults
@@ -624,17 +632,17 @@ function KD:RegisterBadBatchMenu()
                       get = function() return sv.align end,
                       set = function(v) sv.align = v; self:ApplyLayout() end,
                       disabled = Off },
-                    { type = "slider", label = "Horizontal position (%)", default = def.posX, min = 0, max = 100, step = 1,
+                    { type = "slider", label = "Horizontal position", default = def.posX, min = 0, max = 100, step = 1, unit = "%",
                       tooltip = "Left to right across the screen. 0 is the left edge, 50 the middle, 100 the right edge.",
                       get = function() return sv.posX end,
                       set = function(v) sv.posX = v; self:ApplyLayout() end,
                       disabled = Off },
-                    { type = "slider", label = "Vertical position (%)", default = def.posY, min = 0, max = 95, step = 1,
+                    { type = "slider", label = "Vertical position", default = def.posY, min = 0, max = 95, step = 1, unit = "%",
                       tooltip = "Top to bottom. 0 is the top edge. 9 sits just under the compass.",
                       get = function() return sv.posY end,
                       set = function(v) sv.posY = v; self:ApplyLayout() end,
                       disabled = Off },
-                    { type = "slider", label = "Size (%)", default = def.scale, min = 60, max = 150, step = 10,
+                    { type = "slider", label = "Size", default = def.scale, min = 60, max = 150, step = 10, unit = "%",
                       tooltip = "How big the counter is.",
                       get = function() return sv.scale end,
                       set = function(v) sv.scale = v; self:ApplyLayout() end,

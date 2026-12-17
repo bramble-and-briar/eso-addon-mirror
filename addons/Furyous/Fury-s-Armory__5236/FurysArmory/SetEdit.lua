@@ -82,13 +82,55 @@ end
 ------------------------------------------------------------------------------
 -- Drawing
 ------------------------------------------------------------------------------
+-- A name for the set: the game set most of the pieces belong to. Body sets get just that name;
+-- any other location is added ("Pearlescent Ward jewelry"), since one game set often makes
+-- several gear sets. A name already taken gets a number.
+local function SuggestName(gear)
+    local count, best, bestCount = {}, nil, 0
+    for _, g in ipairs(gear) do
+        local set = A.PieceInfo(g.link).set
+        if set then
+            count[set] = (count[set] or 0) + 1
+            if count[set] > bestCount then best, bestCount = set, count[set] end
+        end
+    end
+    if not best then best = A.PieceInfo(gear[1].link).name end
+    local name = (st.loc == "body" or st.loc == "mythic") and best or (best .. " " .. zo_strlower(A.LocName(st.loc)))
+    local taken = {}
+    for id, other in pairs(A.Sets()) do
+        if id ~= st.id then taken[zo_strlower(other.name)] = true end
+    end
+    local try, n = name, 1
+    while taken[zo_strlower(try)] do
+        n = n + 1
+        try = name .. " " .. n
+    end
+    return try
+end
+
+-- 2026.12.15.49 (Albert: "auto fill in the name of the set with the set picked ... let the user
+-- change it still"): a new set's name fills in from its pieces and follows them while you pick.
+-- Once you type a name of your own it is left alone. st.auto = the name that was filled in.
+local function AutoName()
+    if st.id then return end
+    local now = nameBox.edit:GetText()
+    if now ~= "" and now ~= st.auto then return end
+    local gear = {}
+    for _, e in ipairs(st.slots) do
+        if st.pick[e] then gear[#gear + 1] = st.pick[e] end
+    end
+    local name = #gear > 0 and SuggestName(gear) or ""
+    if name ~= now then nameBox.edit:SetText(name) end
+    st.auto = name ~= "" and name or nil
+end
+
 local function Draw()
     backButton:SetHidden(not CanBars())
     T().SetDrop(backButton, { prefix = "Weapons: ", choices = BAR_CHOICES, value = st.bars or "both", min = 190,
         tip = "The bars this set's weapons go on. Both bars: the same set on the front and the back bar. Back bar: only there, for a set you keep on your back bar. Front bar: only there.",
         onPick = function(bars) A.SetEditBars(bars) end })
     T().SetDrop(locDrop, { choices = A.SET_LOCS, value = st.loc, min = 150,
-        tip = "The set location this set is for. It decides which slots the set has (see Set locations on the Gear sets page).",
+        tip = "The set location this set is for. It decides which slots the set has (see Set locations on the Gear sets page). Find a piece picks it for you; change it here any time.",
         onPick = function(loc) A.SetEditLoc(loc) end })
     for _, tag in ipairs(TAGS) do
         tagButtons[tag.key]:SetText(T().Pick(tag.text, st.tags[tag.key] == true))
@@ -115,7 +157,9 @@ local function Draw()
         end
     end
     local count = #st.slots
-    if count == 0 then
+    if count == 0 and st.loc == "mythic" then
+        note:SetText("|cFFC857You own no mythic item, so there is nothing to pick for a Mythic set.|r")
+    elseif count == 0 then
         note:SetText("|cFFC857No slot is marked " .. A.LocName(st.loc) .. " yet. On the Gear sets page press Set locations and give it a slot, then come back.|r")
     else
         note:SetText("Pick one piece and the other slots fill in with pieces of the same set you own. Change any of them as you like. \"None owned\": you own no piece of that set for the slot.")
@@ -123,6 +167,7 @@ local function Draw()
     note:ClearAnchors()
     note:SetAnchor(TOPLEFT, win, TOPLEFT, 18, ROWS_Y + count * ROW_H + 8)
     win:SetHeight(ROWS_Y + count * ROW_H + 8 + 44 + 60)
+    AutoName()
 end
 
 ------------------------------------------------------------------------------
@@ -193,6 +238,14 @@ local function ShowPieces(row)
         AddMenuItem(zo_strformat("<<1>> more. Type part of the name in Find a piece.", #list - MAX_MENU), function() filterBox.edit:TakeFocus() end)
     elseif #list == 0 then
         AddMenuItem(filter ~= "" and "Nothing you own fits here with that in its name" or "Nothing you own fits here", function() end)
+        -- the pieces with that name sit in another set location: say so, one click switches
+        if filter ~= "" then
+            for _, o in ipairs(A.PiecesElsewhere(pool, filter, st.loc)) do
+                AddMenuItem(zo_strformat("<<1>> with that name <<2>>. Click to switch this set to <<3>>.",
+                    o.n == 1 and "1 piece" or (o.n .. " pieces"), o.n == 1 and "is " .. A.LocName(o.loc) or "are " .. A.LocName(o.loc), A.LocName(o.loc)),
+                    function() A.SetEditLoc(o.loc) end)
+            end
+        end
     end
     ShowMenu(row.button)
 end
@@ -200,7 +253,7 @@ end
 function A.SetEditLoc(loc)
     if not st or st.loc == loc then return end
     st.loc = loc
-    st.base = A.SlotsFor(loc)
+    st.base = A.BaseSlots(loc, pool)
     st.bars = BarsOf(st.base, true)
     ApplyBars()
     local keep = {}
@@ -210,6 +263,24 @@ function A.SetEditLoc(loc)
     end
     st.none = {}
     Draw()
+end
+
+-- 2026.12.15.54 (Albert: "it should pick the slot based on the name I search for"): Find a piece
+-- picks the set location. While no piece is picked yet and nothing with that name fits the
+-- location shown, the editor moves to the location most of the matching pieces belong to (a
+-- mythic: Mythic). With a piece picked, the location stays; the slot lists offer the switch.
+function A.SetEditFound()
+    if not st then return end
+    local filter = filterBox:GetSearch()
+    if not filter or filter == "" or next(st.pick) then return end
+    local best
+    for _, o in ipairs(A.PiecesElsewhere(pool, filter)) do
+        if o.loc == st.loc then return end
+        -- the back bar only when nothing else takes the piece
+        local n = o.loc == "back" and o.n - 0.5 or o.n
+        if not best or n > best.n then best = { loc = o.loc, n = n } end
+    end
+    if best then A.SetEditLoc(best.loc) end
 end
 
 -- The bars were picked: the weapon slots of a bar that joins the set fill in with weapons of the
@@ -256,20 +327,6 @@ end
 ------------------------------------------------------------------------------
 -- Saving
 ------------------------------------------------------------------------------
--- A name when the box is empty: the set most of the pieces belong to, plus the location.
-local function SuggestName(gear)
-    local count, best, bestCount = {}, nil, 0
-    for _, g in ipairs(gear) do
-        local set = A.PieceInfo(g.link).set
-        if set then
-            count[set] = (count[set] or 0) + 1
-            if count[set] > bestCount then best, bestCount = set, count[set] end
-        end
-    end
-    if not best then best = A.PieceInfo(gear[1].link).name end
-    return best .. " " .. zo_strlower(A.LocName(st.loc))
-end
-
 local function Save()
     local gear = {}
     for _, e in ipairs(st.slots) do
@@ -328,7 +385,7 @@ local function MakeNameBox()
     nameHint = WINDOW_MANAGER:CreateControl("FurysArmorySetEditNameHint", back, CT_LABEL)
     nameHint:SetFont(T().FONT_BODY)
     nameHint:SetColor(T().MUTED:UnpackRGBA())
-    nameHint:SetText("Empty: named after its set")
+    nameHint:SetText("Fills in when you pick a piece")
     nameHint:SetAnchor(LEFT, back, LEFT, 10, 0)
     nameHint:SetDrawLayer(DL_CONTROLS)
     nameHint:SetDrawLevel(10)
@@ -384,8 +441,8 @@ local function Build()
         tagButtons[tag.key] = b
     end
     Caption("FurysArmorySetEditCapFind", "Find a piece", 160)
-    filterBox = T().SearchBox("FurysArmorySetEditFind", win, 360, "Part of a piece or set name", function() end,
-        "Shortens the lists the slot buttons open: type part of a piece's or a set's name, then click a slot.")
+    filterBox = T().SearchBox("FurysArmorySetEditFind", win, 360, "Part of a piece or set name", function() A.SetEditFound() end,
+        "Type part of a piece's or a set's name. The set location follows what you find (until you pick a piece), and the slot buttons list only the pieces with that name.")
     filterBox:SetAnchor(TOPLEFT, win, TOPLEFT, 150, 156)
     for i = 1, #A.SET_SLOTS do MakeRow(i) end
     note = WINDOW_MANAGER:CreateControl("FurysArmorySetEditNote", win, CT_LABEL)
@@ -423,7 +480,7 @@ function A.ShowSetEdit(id)
         nameBox.edit:SetText(set.name)
         win:GetNamedChild("Title"):SetText("Edit gear set")
     else
-        st = { loc = "body", tags = {}, base = A.SlotsFor("body"), pick = {}, none = {} }
+        st = { loc = "body", tags = {}, base = A.BaseSlots("body", pool), pick = {}, none = {} }
         st.bars = BarsOf(st.base, true)
         nameBox.edit:SetText("")
         win:GetNamedChild("Title"):SetText("New gear set")

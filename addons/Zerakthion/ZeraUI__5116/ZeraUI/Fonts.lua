@@ -119,6 +119,7 @@ function ZeraUI.AttachFonts(A,UI)
     function A:ApplyNativeFont(label,resolved,size,style,compactOutline,prevalidated)
         local fallback=FONTS[DEFAULT_FONT]
         local strong=compactOutline=="strong"
+        local noNudge=compactOutline=="attribute-center"
         local generation=self.fontGeneration or 0
         if label.vabFontGeneration==generation and label.vabFontPath==resolved and label.vabFontSize==size and label.vabFontStyle==style and label.vabFontOutline==compactOutline then return true end
         label.vabFontGeneration=nil
@@ -143,7 +144,7 @@ function ZeraUI.AttachFonts(A,UI)
             end
             if valid then
                 label.vabFontGeneration=generation; label.vabFontPath=resolved; label.vabFontSize=size; label.vabFontStyle=style; label.vabFontOutline=compactOutline; label.vabAppliedFont=face
-                setLabelNudge(label,self:FontVerticalNudge(resolved,size))
+                setLabelNudge(label,noNudge and 0 or self:FontVerticalNudge(resolved,size))
                 return true
             end
         end
@@ -188,7 +189,7 @@ function ZeraUI.AttachFonts(A,UI)
                 verified[face]=actual
             end
         end
-        setLabelNudge(label,resolved and self:FontVerticalNudge(resolved,size) or 0)
+        setLabelNudge(label,(resolved and not noNudge) and self:FontVerticalNudge(resolved,size) or 0)
         return resolved~=nil
     end
 

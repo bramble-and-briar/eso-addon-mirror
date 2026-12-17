@@ -1,6 +1,6 @@
 AllinOne = {}
 AllinOne.name = "AllinOne"
-AllinOne.version = "23.4"
+AllinOne.version = "23.5"
 AllinOne.savedVariables = nil
 AllinOne.charVariables = nil
 AllinOne.defaults = {

@@ -23,7 +23,7 @@
 -- It works only where this file runs before the hooking add-on's: the console runs add-ons' files in the order
 -- of its add-on list, with each one's dependencies pulled ahead of it. The load-first placeholder (an add-on
 -- named HomeStationMarker, which LibLazyCrafting names and the writ crafter requires) names this add-on so it
--- is pulled ahead of both. Where it runs too late it changes nothing and says so.
+-- is pulled ahead of both. Where it runs too late it changes nothing and its state text says so.
 local NAME = "ConfirmButtonFixDialog"
 local PARENT = "ConfirmButtonFix"
 local TARGET = "ZO_Dialogs_ShowDialog"
@@ -57,13 +57,6 @@ local function Trusted(fn)
     return result == true
 end
 
-local function Log(fmt, ...)
-    local parent = rawget(_G, PARENT)
-    if type(parent) == "table" and type(parent.Log) == "function" then
-        parent.Log("dialogs: " .. fmt, ...)
-    end
-end
-
 ---Step 2: the game's function back in its place, what was hooked onto the stand-in after it.
 ---@param reason string
 local function Restore(reason)
@@ -80,16 +73,11 @@ local function Restore(reason)
             if not ok then
                 Patch.chainErrors = Patch.chainErrors + 1
                 Patch.lastChainError = tostring(err)
-                if Patch.chainErrors == 1 then
-                    Log("a hook placed on the stand-in raised: %s", Patch.lastChainError)
-                end
             end
         end)
     end
     Patch.state = string.format("the game's dialog function is back (%s); %s", reason,
         Patch.hooksKept and "the add-ons' hooks run after it" or "no add-on had hooked it")
-    Log("%s; the game's function trusted=%s, what the game now calls trusted=%s; called before this %d time(s)", Patch.state,
-        tostring(Trusted(original)), tostring(Trusted(rawget(_G, TARGET))), Patch.calledEarly)
 end
 
 ---Whether an add-on has wrapped the function again since (looked at each later arrival).
@@ -99,7 +87,6 @@ local function CheckStillTrusted()
     end
     Patch.wrappedAgain = true
     Patch.state = Patch.state .. "; WRAPPED AGAIN by an add-on after the world was entered"
-    Log("the dialog function was wrapped again by an add-on after the world was entered: prompts are untrusted once more")
 end
 
 local function OnPlayerActivated()
@@ -118,10 +105,6 @@ elseif type(rawget(_G, "SecurePostHook")) ~= "function" then
 elseif Trusted(original) == false then
     -- An add-on wrapped it as its own file ran, ahead of this one: the game's function is out of reach.
     Patch.state = "the dialog function was wrapped before this add-on's file ran: nothing done (install the load-first placeholder)"
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function()
-        EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_PLAYER_ACTIVATED)
-        Log("%s", Patch.state)
-    end)
 else
     standIn = function(...)
         if Patch.restored then

@@ -1,4 +1,4 @@
--- ShoppingList.lua: the add-on's one global table, its log, its error guard and its change event.
+-- ShoppingList.lua: the add-on's one global table, its error guard and its change event.
 --
 -- Every other file adds a part to this table (Store, Search, Trader, Screen, Settings). Other add-ons call
 -- the public functions documented in README.md, "API" (ShoppingList.AddItem and the rest, defined
@@ -9,7 +9,7 @@ local SL = ShoppingList
 
 SL.name = "ShoppingList"            -- the add-on's folder and manifest name, as EVENT_ADD_ON_LOADED reports it
 SL.displayName = "Shopping List"
-SL.version = "1.1.0"
+SL.version = "1.1.1"
 SL.savedVarsName = "ShoppingListSavedVars"
 SL.savedVarsVersion = 1
 -- The API's number: raised whenever a function or the change event changes what it takes or gives
@@ -20,7 +20,7 @@ SL.API = 2
 -- sees no lists and a change is refused (ShoppingListStore.lua).
 SL.state = { savedVars = nil, errors = {} }
 
----string.format that never throws: a log line with a wrong argument must not break the caller.
+---string.format that never throws: a line with a wrong argument must not break the caller.
 ---@param fmt string
 ---@return string
 function SL.Fmt(fmt, ...)
@@ -32,33 +32,6 @@ function SL.Fmt(fmt, ...)
         return text
     end
     return tostring(fmt)
-end
-
----LibConsoleLogger when it is installed and the Debug log setting is on; nil otherwise. The
----library is optional (## OptionalDependsOn), so it is looked up by rawget at every use.
-local function Logger()
-    local savedVars = SL.state.savedVars
-    if not (savedVars and savedVars.debugLog) then
-        return nil
-    end
-    local lib = rawget(_G, "LibConsoleLogger")
-    if type(lib) ~= "table" or type(lib.For) ~= "function" then
-        return nil
-    end
-    if not SL.logger then
-        SL.logger = lib:For(SL.name)
-    end
-    return SL.logger
-end
-
----One line in LibConsoleLogger's buffer (never in chat: the buffer is shared and chat is the
----player's). Lines are written per search and per change, never per frame.
----@param fmt string
-function SL.Log(fmt, ...)
-    local logger = Logger()
-    if logger and logger.Buffer then
-        logger:Buffer(SL.Fmt(fmt, ...))
-    end
 end
 
 ---A line in the player's chat, for what the player asked for (a search's summary).
@@ -87,7 +60,6 @@ local function RecordError(label, err)
     if #errors > 20 then
         table.remove(errors, 1)
     end
-    SL.Log("ERROR %s", line)
 end
 
 ---Run fn in a protected call, recording a failure. The console swallows Lua errors, and a throw

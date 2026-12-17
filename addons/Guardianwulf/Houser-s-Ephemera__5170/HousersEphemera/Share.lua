@@ -219,7 +219,7 @@ local function build()
     end)
     btn("Close", "Close", 470, function()
         win:SetHidden(true)
-        if SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui") then SetGameCameraUIMode(false) end
+        HE.CursorOff()
     end)
 end
 

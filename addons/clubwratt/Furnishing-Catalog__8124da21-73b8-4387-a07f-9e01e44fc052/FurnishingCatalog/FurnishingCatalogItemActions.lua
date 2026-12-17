@@ -62,7 +62,7 @@ end
 
 ---The message box of the game's Text Chat screen, where this client has text chat.
 ---@return table|nil edit the box's edit control
----@return string state for /furn status
+---@return string state how a link reaches chat right now
 ---@return boolean|nil built the game has shown the screen in this UI session, so its buttons are its own
 local function ChatEdit()
     local available = rawget(_G, "IsChatSystemAvailableForCurrentPlatform")
@@ -99,7 +99,6 @@ function ItemActions.LinkInChat(link)
     local edit, state, built = ChatEdit()
     if not edit then
         Shopping.Notify("Text chat is not available here.")
-        FC.Log("link in chat: %s", state)
         return false
     end
     local existing = edit:GetText() or ""
@@ -112,8 +111,6 @@ function ItemActions.LinkInChat(link)
     else
         Shopping.Notify("The chat message has no room for another link. Send it first.")
     end
-    FC.Log("link in chat: %s -> message box %d -> %d characters (%s); Text Chat screen %s", link, #existing, #(text or existing), text and "written" or "no room",
-        built and "shown by the game before: opening it" or "not shown in this session: left closed")
     if not built then
         if text then
             Shopping.Notify("Link added to your Text Chat message. Open Text Chat from the main menu to send it; after that, links open it for you.")
@@ -124,7 +121,7 @@ function ItemActions.LinkInChat(link)
     return true
 end
 
----For /furn status: how a link reaches chat right now.
+---How a link reaches chat right now.
 ---@return string
 function ItemActions.StateText()
     local _, state = ChatEdit()
@@ -204,7 +201,6 @@ function ItemActions.Show(item, actions)
         return false
     end
     if not RegisterDialog() then
-        FC.Log("actions: the gamepad dialog system is not there; no prompt")
         return false
     end
     ZO_Dialogs_ShowGamepadDialog(ItemActions.DIALOG, { item = item, actions = actions })

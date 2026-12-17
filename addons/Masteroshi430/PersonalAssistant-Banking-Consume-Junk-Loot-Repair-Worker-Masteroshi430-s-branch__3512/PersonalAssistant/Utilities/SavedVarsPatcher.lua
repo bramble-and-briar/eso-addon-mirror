@@ -111,7 +111,7 @@ local function _applyPatch_2_0_3(savedVarsVersion, _, patchPAB, _, _, _, _)
             -- 3) migrate:      PABanking.Crafting.ItemTypes
             local oldItemTypes = PASavedVars.Banking[profileNo].Crafting.ItemTypes
             for itemTypeId, moveConfig in pairs(oldItemTypes) do
-                if istable(moveConfig) then
+                if PA.HelperFunctions.istable(moveConfig) then
                     PASavedVars.Banking[profileNo].Crafting.ItemTypes[itemTypeId] = moveConfig.moveMode
                 end
             end
@@ -127,7 +127,7 @@ local function _applyPatch_2_1_0(savedVarsVersion, patchPAG, patchPAB, _, patchP
         -- 1) initialize three new profiles with default values
         local PAMenuDefaults = PA.MenuDefaults
         for profileNo = 6, 8 do
-            if not istable(PASavedVars.General[profileNo]) then
+            if not PA.HelperFunctions.istable(PASavedVars.General[profileNo]) then
                 if patchPAB then PASavedVars.Banking[profileNo] = PAMenuDefaults.PABanking end
                 if patchPAJ then PASavedVars.Junk[profileNo] = PAMenuDefaults.PAJunk end
                 if patchPAL then PASavedVars.Loot[profileNo] = PAMenuDefaults.PALoot end
@@ -209,7 +209,7 @@ local function _applyPatch_2_3_0(savedVarsVersion, _, patchPAB, _, _, _, _)
             -- 1) migrate   PABanking.Individual.ItemIds
             local oldItemIdConfigs = PASavedVars.Banking[profileNo].Individual.ItemIds
             for itemId, moveConfig in pairs(oldItemIdConfigs) do
-                if istable(moveConfig) then
+                if PA.HelperFunctions.istable(moveConfig) then
                     PASavedVars.Banking[profileNo].Individual.ItemIds[itemId].bagAmount = moveConfig.backpackAmount
                     PASavedVars.Banking[profileNo].Individual.ItemIds[itemId].backpackAmount = nil
                 end
@@ -218,7 +218,7 @@ local function _applyPatch_2_3_0(savedVarsVersion, _, patchPAB, _, _, _, _)
             -- 2) migrate   PABanking.AvA.CrossAllianceItemIds
             local oldAvACrossAllianceItemIdConfigs = PASavedVars.Banking[profileNo].AvA.CrossAllianceItemIds
             for itemId, moveConfig in pairs(oldAvACrossAllianceItemIdConfigs) do
-                if istable(moveConfig) then
+                if PA.HelperFunctions.istable(moveConfig) then
                     PASavedVars.Banking[profileNo].AvA.CrossAllianceItemIds[itemId].bagAmount = moveConfig.backpackAmount
                     PASavedVars.Banking[profileNo].AvA.CrossAllianceItemIds[itemId].backpackAmount = nil
                 end
@@ -227,7 +227,7 @@ local function _applyPatch_2_3_0(savedVarsVersion, _, patchPAB, _, _, _, _)
             -- 3) migrate   PABanking.AvA.ItemIds
             local oldAvAItemIdConfigs = PASavedVars.Banking[profileNo].AvA.ItemIds
             for itemId, moveConfig in pairs(oldAvAItemIdConfigs) do
-                if istable(moveConfig) then
+                if PA.HelperFunctions.istable(moveConfig) then
                     PASavedVars.Banking[profileNo].AvA.ItemIds[itemId].bagAmount = moveConfig.backpackAmount
                     PASavedVars.Banking[profileNo].AvA.ItemIds[itemId].backpackAmount = nil
                 end
@@ -245,7 +245,7 @@ local function _applyPatch_2_4_0(savedVarsVersion, _, patchPAB, _, _, _, _)
             -- 1) migrate   PABanking.Individual.ItemIds
             local oldItemIdConfigs = PASavedVars.Banking[profileNo].Individual.ItemIds
             for itemId, moveConfig in pairs(oldItemIdConfigs) do
-                if istable(moveConfig) then
+                if PA.HelperFunctions.istable(moveConfig) then
                     -- only migrate if the item had a rule defined (and if e.g. generics had a bagAmount)
                     if moveConfig.operator ~= PAC.OPERATOR.NONE and moveConfig.bagAmount then
                         PASavedVars.Banking[profileNo].Custom.ItemIds[itemId] = {
@@ -403,7 +403,7 @@ local function _applyPatch_2_4_18(savedVarsVersion, patchPAG, patchPAB, patchPAI
         -- 1) initialize two new profiles with default values
         local PAMenuDefaults = PA.MenuDefaults
         for profileNo = 9, 10 do
-            if not istable(PASavedVars.General[profileNo]) then
+            if not PA.HelperFunctions.istable(PASavedVars.General[profileNo]) then
                 if patchPAB then PASavedVars.Banking[profileNo] = PAMenuDefaults.PABanking end
                 if patchPAI then PASavedVars.Integration[profileNo] = PAMenuDefaults.PAIntegration end
                 if patchPAJ then PASavedVars.Junk[profileNo] = PAMenuDefaults.PAJunk end
@@ -435,7 +435,7 @@ local function _applyPatch_2_4_19(savedVarsVersion, _, patchPAB, _, patchPAJ, _,
             end
             if oldItemIdConfigs ~= nil then -- in case player did not had 10 profiles?
                 for itemId, moveConfig in pairs(oldItemIdConfigs) do
-                    if istable(moveConfig) then
+                    if PA.HelperFunctions.istable(moveConfig) then
                         local paItemId = PAHF.getPAItemLinkIdentifier(moveConfig.itemLink)
                         PASavedVars.Banking[profileNo].Custom.PAItemIds[paItemId] = moveConfig
                     end
@@ -459,7 +459,7 @@ local function _applyPatch_2_4_19(savedVarsVersion, _, patchPAB, _, patchPAJ, _,
             end
             if oldItemIdConfigs ~= nil then -- in case player did not had 10 profiles?
                 for itemId, moveConfig in pairs(oldItemIdConfigs) do
-                    if istable(moveConfig) then
+                    if PA.HelperFunctions.istable(moveConfig) then
                         local paItemId = PAHF.getPAItemLinkIdentifier(moveConfig.itemLink)
                         PASavedVars.Junk[profileNo].Custom.PAItemIds[paItemId] = moveConfig
                     end
@@ -487,7 +487,7 @@ local function _applyPatch_2_5_1(savedVarsVersion, _, _, _, patchPAJ, _, _)
     if patchPAJ and PA.Junk then
         local PASavedVars = PA.SavedVars
         for profileNo = 1, PASavedVars.General.profileCounter do
-            if istable(PASavedVars.Junk[profileNo]) then
+            if PA.HelperFunctions.istable(PASavedVars.Junk[profileNo]) then
                 PASavedVars.Junk[profileNo].ignoreCraftedItems = true
                 -- As of Version 2.5.11, this needs to be skipped because "PAC.ITEM_ACTION" was decommissioned
             end
@@ -500,7 +500,7 @@ local function _applyPatch_2_5_4(savedVarsVersion, _, patchPAB, _, _, _, _)
     if patchPAB and PA.Banking then
         local PASavedVars = PA.SavedVars
         for profileNo = 1, PASavedVars.General.profileCounter do
-            if istable(PASavedVars.Banking[profileNo]) then
+            if PA.HelperFunctions.istable(PASavedVars.Banking[profileNo]) then
                 -- 1) Migrate Survey Reports
                 local currSurveySetting = PASavedVars.Banking[profileNo].Advanced.SpecializedItemTypes[SPECIALIZED_ITEMTYPE_TROPHY_SURVEY_REPORT]
                 PASavedVars.Banking[profileNo].Advanced.SpecializedItemTypes[SPECIALIZED_ITEMTYPE_TROPHY_SURVEY_REPORT] = {
@@ -531,9 +531,9 @@ local function _applyPatch_2_5_5(savedVarsVersion, _, patchPAB, _, _, _, _)
     if patchPAB and PA.Banking then
         local PASavedVars = PA.SavedVars
         for profileNo = 1, PASavedVars.General.profileCounter do
-            if istable(PASavedVars.Banking[profileNo]) then
+            if PA.HelperFunctions.istable(PASavedVars.Banking[profileNo]) then
                 -- 1) Make sure Advanced.HolidayWrits is properly initialized!
-                if not istable(PASavedVars.Banking[profileNo].Advanced.HolidayWrits) then
+                if not PA.HelperFunctions.istable(PASavedVars.Banking[profileNo].Advanced.HolidayWrits) then
                     PASavedVars.Banking[profileNo].Advanced.HolidayWrits = {
                         [SPECIALIZED_ITEMTYPE_HOLIDAY_WRIT] = PAC.MOVE.IGNORE,
                     }
@@ -552,7 +552,7 @@ local function _applyPatch_2_5_10(savedVarsVersion, _, _, _, patchPAJ, _, _)
         local PASavedVars = PA.SavedVars
         local PAMenuDefaults = PA.MenuDefaults
         for profileNo = 1, PASavedVars.General.profileCounter do
-            if istable(PASavedVars.Junk[profileNo]) then
+            if PA.HelperFunctions.istable(PASavedVars.Junk[profileNo]) then
                 -- 1) Make sure Miscellaneous.autoMarkGlyphQualityThreshold is numeric!
                 if not (tonumber(PASavedVars.Junk[profileNo].Miscellaneous.autoMarkGlyphQualityThreshold)) then
                     PASavedVars.Junk[profileNo].Miscellaneous.autoMarkGlyphQualityThreshold = PAMenuDefaults.PAJunk.Miscellaneous.autoMarkGlyphQualityThreshold
@@ -571,13 +571,13 @@ local function _applyPatch_2025_04_18(savedVarsVersion, _, patchPAB, _, _, _, _)
         local PASavedVars = PA.SavedVars
         for profileNo = 1, PASavedVars.Banking.profileCounter do
 		    if PASavedVars.Banking and PASavedVars.Banking[profileNo] then
-				if istable(PASavedVars.Banking[profileNo]["Advanced"]["SpecializedItemTypes"][3250])then
+				if PA.HelperFunctions.istable(PASavedVars.Banking[profileNo]["Advanced"]["SpecializedItemTypes"][3250])then
 					PASavedVars.Banking[profileNo]["Advanced"]["SpecializedItemTypes"][3250] = nil
 				end
-				if istable(PASavedVars.Banking[profileNo]["Advanced"]["SpecializedItemTypes"][3251]) then
+				if PA.HelperFunctions.istable(PASavedVars.Banking[profileNo]["Advanced"]["SpecializedItemTypes"][3251]) then
 					PASavedVars.Banking[profileNo]["Advanced"]["SpecializedItemTypes"][3251] = nil
 				end
-				if istable(PASavedVars.Banking[profileNo]["Advanced"]["SpecializedItemTypes"][3252]) then
+				if PA.HelperFunctions.istable(PASavedVars.Banking[profileNo]["Advanced"]["SpecializedItemTypes"][3252]) then
 					PASavedVars.Banking[profileNo]["Advanced"]["SpecializedItemTypes"][3252] = nil
 				end
 			end

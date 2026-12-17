@@ -26,6 +26,12 @@ local function T() return A.Theme end
 
 function A.BankSideOn() return A.StorageOn() and A.Storage().side ~= false end
 
+-- 2026.12.15.50 (Albert: "I would like to be able to look at armory while my inventory is open
+-- too"): the same window next to the inventory. Its own switch, off until you turn it on; it
+-- does not need Gear storage. at = where the window is showing: "bank" or "bag".
+local at
+function A.BagSideOn() return A.IsOn() and A.SV().sideBag == true end
+
 local function Show()
     local sv = A.SV()
     return sv.sideShow or "groups"
@@ -197,11 +203,12 @@ function A.RefreshBankSide()
     buttons.Wear:SetText(show == "vars" and "Load" or "Wear")
     buttons.Wear:SetEnabled(has and not A.IsLoading())
     buttons.Store:SetEnabled(has and not A.IsLoading())
+    buttons.Store:SetHidden(#A.OpenBags() == 0)   -- nothing to store into away from the bank
     DrawDetail(items)
     if #rows == 0 and not has then
-        detail:SetText(show == "vars" and "No variations yet. Save one in the main window (/farmory)."
-            or (show == "groups" and "No groups yet. Make one in the main window (/farmory), on the Groups tab."
-            or "No gear sets yet. Make one in the main window (/farmory), on the Gear sets tab."))
+        detail:SetText(show == "vars" and "No variations yet. Press Full window to save one."
+            or (show == "groups" and "No groups yet. Press Full window and make one on the Groups tab."
+            or "No gear sets yet. Press Full window and make one on the Gear sets tab."))
     end
 end
 
@@ -331,8 +338,9 @@ end
 ------------------------------------------------------------------------------
 -- The window
 ------------------------------------------------------------------------------
+-- The window keeps one place at the bank and another at the inventory.
 function A.BankSideMoved()
-    if built then A.SV().sideSpot = { x = zo_round(win:GetLeft()), y = zo_round(win:GetTop()) } end
+    if built then A.SV()[at == "bag" and "sideBagSpot" or "sideSpot"] = { x = zo_round(win:GetLeft()), y = zo_round(win:GetTop()) } end
 end
 
 local function Build()
@@ -340,7 +348,7 @@ local function Build()
     built = true
     win = FurysArmoryBank
     T().Window(win, { small = true })
-    T().CloseTip(win:GetNamedChild("Close"), "Close. It opens again the next time you open the bank.")
+    T().CloseTip(win:GetNamedChild("Close"), "Close. It opens again the next time you open the bank, or your inventory when that is turned on.")
     detail = win:GetNamedChild("Detail")
     showDrop = T().DropDown("FurysArmoryBankShow", win)
     showDrop:SetHeight(30)
@@ -360,13 +368,18 @@ local function Build()
         "Puts the picked row's pieces into the open bank or chest, after showing you which: the ones in your bag, and the ones you wear (those are named apart, and come off only if you confirm).")
     buttons.Store:SetDimensions(150, 30)
     buttons.Store:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
+    -- 2026.12.15.52: the whole Fury's Armory window, right here, to make or change things
+    buttons.Full = T().Button("FurysArmoryBankFull", win, "Full window", function() A.ToggleWindow() end,
+        "Opens the whole Fury's Armory window right here, without closing the bank or your inventory: make and change gear sets, groups and variations. This small window comes back when you close it.")
+    buttons.Full:SetDimensions(116, 26)
+    buttons.Full:SetAnchor(TOPRIGHT, win, TOPRIGHT, -44, 11)
     T().SkinAll(win)
 end
 
-function A.ShowBankSide()
-    if not A.BankSideOn() or #A.OpenBags() == 0 then return end
+local function Open(where)
     Build()
-    local spot = A.SV().sideSpot
+    at = where
+    local spot = A.SV()[at == "bag" and "sideBagSpot" or "sideSpot"]
     win:ClearAnchors()
     if spot then
         win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, spot.x, spot.y)
@@ -377,6 +390,47 @@ function A.ShowBankSide()
     A.RefreshBankSide()
 end
 
-function A.HideBankSide()
-    if built then win:SetHidden(true) end
+function A.ShowBankSide()
+    if not A.BankSideOn() or #A.OpenBags() == 0 then return end
+    Open("bank")
+end
+
+-- where = "bank" or "bag": only a window opened there is closed (nil: closed either way).
+function A.HideBankSide(where)
+    if built and (not where or where == at) then win:SetHidden(true) end
+end
+
+function A.BankSideShowing() return built and not win:IsHidden() end
+
+-- Back after the full window closed: at the bank, or at the inventory.
+function A.SideAgain()
+    if #A.OpenBags() > 0 then
+        A.ShowBankSide()
+    elseif A.BagSideOn() and SCENE_MANAGER:IsShowing("inventory") then
+        Open("bag")
+    end
+end
+
+-- The inventory opened or closed (only listened to while the switch is on).
+local function OnInventory(_, newState)
+    if newState == SCENE_SHOWN then
+        if A.BagSideOn() then Open("bag") end
+    elseif newState == SCENE_HIDDEN then
+        A.HideBankSide("bag")
+    end
+end
+
+local listening = false
+function A.BagSideListen()
+    local on = A.BagSideOn()
+    if on == listening then return end
+    listening = on
+    local scene = SCENE_MANAGER:GetScene("inventory")
+    if on then
+        scene:RegisterCallback("StateChange", OnInventory)
+        if scene:IsShowing() then Open("bag") end
+    else
+        scene:UnregisterCallback("StateChange", OnInventory)
+        A.HideBankSide("bag")
+    end
 end

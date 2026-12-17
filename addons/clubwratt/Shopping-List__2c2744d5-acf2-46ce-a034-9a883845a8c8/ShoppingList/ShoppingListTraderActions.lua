@@ -132,7 +132,6 @@ local function SetupPicker(dialog)
             dialog.entryList:SetSelectedIndexWithoutAnimation(selectIndex, ALLOW_EVEN_IF_DISABLED)
         end)
     end
-    SL.Log("trader: Shopping Lists with %d item(s)", numRows)
 end
 
 ---A button of the prompt: what it chose is kept, and run once the prompt has closed.
@@ -314,7 +313,6 @@ local function Hook()
         end)
     end
     Trader.state = table.concat(notes, "; ")
-    SL.Log("trader: %s", Trader.state)
 end
 
 ---Refresh the add-on's buttons where they are on the strip (their names change with the list and the search).

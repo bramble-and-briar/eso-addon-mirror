@@ -1,5 +1,5 @@
--- GuildSold: the view `guildSales`, a guild's Sales: X on a row of the Scans or of Your Guilds, and the right page of
--- the guild's overlay (Nav's "guild": Guild Listings, Guild Sales). Given `guild` (its id). A row is an item that
+-- GuildSold: the view `guildSales`, a guild's Sales: X on a row of the Scans or of a district's Stalls, and the right
+-- page of the guild's overlay (Nav's "guild": Guild Listings, Guild Sales). Given `guild` (its id). A row is an item that
 -- sold there in the Period (the item's number, as the Market's row: the same row after the page is walked again),
 -- with what sold of it added up: its slot in the engine's walk of every item's sales and goings for that guild
 -- (GuildItems.Sales). The single sales are one press down: the item's Sales, given the guild and the Period on show
@@ -322,8 +322,8 @@ local function Empty(ask)
   elseif R.failed then
     return FAILED
   elseif R.n > 0 then
-    return ask.filters.relevant and "No item matches. Relevant hides an item with no sale and no listing gone that "
-      .. "more likely sold; R3 shows it." or "No item matches."
+    return ask.filters.relevant and "No item matches. " .. Relevance.Shown(ask.filters, "the items with no sale and "
+      .. "no listing gone that more likely sold") or "No item matches."
   elseif not R.trader and not held.kept then
     return NOTHING_KEPT
   end

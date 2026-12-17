@@ -44,7 +44,7 @@ local function getPAIntegrationProfileList()
     -- for profileNo = 1, PASavedVars.Integration.profileCounter do
     local highestProfileNo = _getHighestPAIntegrationProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Integration[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Integration[profileNo]) then
             table.insert(profiles, PA.SavedVars.Integration[profileNo].name)
         end
     end
@@ -62,7 +62,7 @@ local function getPAIntegrationProfileListValues()
     -- for profileNo = 1, PASavedVars.Integration.profileCounter do
     local highestProfileNo = _getHighestPAIntegrationProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Integration[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Integration[profileNo]) then
             table.insert(profileValues, profileNo)
         end
     end
@@ -80,7 +80,7 @@ local function getPAIntegrationInactiveProfileList()
     -- for profileNo = 1, PASavedVars.Integration.profileCounter do
     local highestProfileNo = _getHighestPAIntegrationProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Integration[profileNo]) and profileNo ~= PA.SavedVars.Profile.Integration.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Integration[profileNo]) and profileNo ~= PA.SavedVars.Profile.Integration.activeProfile then
             table.insert(profiles, PA.SavedVars.Integration[profileNo].name)
         end
     end
@@ -95,7 +95,7 @@ local function getPAIntegrationInactiveProfileListValues()
     -- for profileNo = 1, PASavedVars.Integration.profileCounter do
     local highestProfileNo = _getHighestPAIntegrationProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Integration[profileNo]) and profileNo ~= PA.SavedVars.Profile.Integration.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Integration[profileNo]) and profileNo ~= PA.SavedVars.Profile.Integration.activeProfile then
             table.insert(profileValues, profileNo)
         end
     end
@@ -142,7 +142,7 @@ local function initPAIntegrationDefaultProfile()
         -- at least one profile is existing, check with others
         local highestProfileNo = _getHighestPAIntegrationProfileNo()
         for profileNo = 1, highestProfileNo do
-            if istable(PAISavedVars[profileNo]) then
+            if PA.HelperFunctions.istable(PAISavedVars[profileNo]) then
                 -- profile exists, make sure it has all default values
                 PAZO_SavedVars.CopyDefaults(PAISavedVars[profileNo], PA.MenuDefaults.PAIntegration)
             end
@@ -179,7 +179,7 @@ end
 ---------------------------------
 local function getPAIntegrationActiveProfile()
     local activeProfile = PA.SavedVars.Profile.Integration.activeProfile
-    if (istable(PA.SavedVars.Integration[activeProfile])) then
+    if (PA.HelperFunctions.istable(PA.SavedVars.Integration[activeProfile])) then
         -- activeProfile is valid, return it
         PA.Integration.activeProfile = activeProfile
         return activeProfile
@@ -204,7 +204,7 @@ end
 ---------------------------------
 local function getPAIntegrationActiveProfileName()
     local activeProfile = PA.SavedVars.Profile.Integration.activeProfile
-    if not istable(PA.SavedVars.Integration[activeProfile]) then return end
+    if not PA.HelperFunctions.istable(PA.SavedVars.Integration[activeProfile]) then return end
     return PA.SavedVars.Integration[activeProfile].name
 end
 
@@ -315,7 +315,7 @@ local function _getPAIntegrationCurrentProfileCount()
     local profileCount = 0
     local PASavedVars = PA.SavedVars
     for profileNo = 1, PASavedVars.Integration.profileCounter do
-        if istable(PASavedVars.Integration[profileNo]) then
+        if PA.HelperFunctions.istable(PASavedVars.Integration[profileNo]) then
             profileCount = profileCount + 1
         end
     end

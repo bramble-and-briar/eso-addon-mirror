@@ -1,7 +1,7 @@
 PvPUAPatch = PvPUAPatch or {} -- build.sh: private global, coexists with the unpatched PvPUA
 local PvPUA = PvPUAPatch
 PvPUA.name = "PvPUAPatch" -- build.sh: must match the addon folder (EVENT_ADD_ON_LOADED)
-PvPUA.version = "5.32.0" -- Patch: build.sh writes VERSION here; only used in the debug log
+PvPUA.version = "5.32.1" -- Patch: build.sh writes VERSION here
 
 --------------------------------------------------
 -- Config
@@ -143,7 +143,7 @@ PvPUA.constants.iconChoices = {
     { name = "Default 2",  category = "other",     isDefault = true, defaultSlot = 2 },
 }
 
-PvPUA.defaults = { posX = 100, posY = 450, timerColor = { r = 1, g = 1, b = 1, a = 1 }, enableAPChat = true, consolidateAPChat = false, consolidateRepairDelay = 5, consolidateCombatDelay = 10, alertsEnabled = false, alertLifespan = 10, font = "EsoUI/Common/Fonts/FTN57.otf", backdropStyle = "Alliance", backdropColor = { r = 0, g = 0, b = 0, a = 1 }, backdropOpacity = 25, settingsFontSize = 30, settingsFont = "EsoUI/Common/Fonts/FTN57.otf", settingsOpacity = 100, settingsHighlight = "Alliance", settingsHighlightColor = { r = 1, g = 1, b = 1, a = 1 }, settingsRemember = true, listSize = "Default", uiScale = 1.0, barMode = "AP", showMilegates = true, showBridges = true, showTowns = true, showResources = true, showScrollCarriers = true, showVolendrungRow = true, showCredit = false --[[ patch: upstream default is true ]], showListInMenus = false, showListWhileSieging = false, showListWhileDead = true, showListInCombat = true, listLayout = "Full List", barOrientation = "Horizontal", showListDeadRepair = false, listCap = 0, showKillTally = true, debugLog = false --[[ patch: LibConsoleLogger diagnostics ]], stuckAlarm = true --[[ patch: Stuck alarm ]], icBossEventRespawn = false --[[ patch: IC boss rings, 7:30 respawn in PvP events ]] }
+PvPUA.defaults = { posX = 100, posY = 450, timerColor = { r = 1, g = 1, b = 1, a = 1 }, enableAPChat = true, consolidateAPChat = false, consolidateRepairDelay = 5, consolidateCombatDelay = 10, alertsEnabled = false, alertLifespan = 10, font = "EsoUI/Common/Fonts/FTN57.otf", backdropStyle = "Alliance", backdropColor = { r = 0, g = 0, b = 0, a = 1 }, backdropOpacity = 25, settingsFontSize = 30, settingsFont = "EsoUI/Common/Fonts/FTN57.otf", settingsOpacity = 100, settingsHighlight = "Alliance", settingsHighlightColor = { r = 1, g = 1, b = 1, a = 1 }, settingsRemember = true, listSize = "Default", uiScale = 1.0, barMode = "AP", showMilegates = true, showBridges = true, showTowns = true, showResources = true, showScrollCarriers = true, showVolendrungRow = true, showCredit = false --[[ patch: upstream default is true ]], showListInMenus = false, showListWhileSieging = false, showListWhileDead = true, showListInCombat = true, listLayout = "Full List", barOrientation = "Horizontal", showListDeadRepair = false, listCap = 0, showKillTally = true, stuckAlarm = true --[[ patch: Stuck alarm ]], icBossEventRespawn = false --[[ patch: IC boss rings, 7:30 respawn in PvP events ]] }
 
 PvPUA.capChoices = {
     { name = "All", value = 0  },
@@ -1353,86 +1353,6 @@ local function FireKeepUA(keepId, name, owningAlliance)
 end
 
 --------------------------------------------------
--- Debug log (Patch) - optional LibConsoleLogger
---------------------------------------------------
--- Field diagnostics for the kill-marker / kill-feed listing. Everything goes to LibConsoleLogger's
--- export buffer only (never chat) and only while Settings > "Debug Log" is on AND the library is
--- installed and enabled in its own settings; without the library every call is a nil check.
--- Lines are event-driven and change-only (no per-tick output), so a fight is a few hundred lines.
--- Export: Settings > "Export Debug Log" (or the library's own Export). Cap the buffer in the
--- library's "Buffer size" setting to keep an export to a few browser round trips.
-local DL = { last = {}, logger = nil }
-
-local function DLLib()
-    local lib = rawget(_G, "LibConsoleLogger")
-    if type(lib) ~= "table" or type(lib.For) ~= "function" then return nil end
-    return lib
-end
-
-function PvPUA:DebugLogAvailable()
-    return DLLib() ~= nil
-end
-
-function PvPUA:DebugLogEnabled()
-    local sv = self.savedVariables
-    return sv ~= nil and sv.debugLog == true and DLLib() ~= nil
-end
-
-local function DLAlliance(alliance)
-    if alliance == ALLIANCE_DAGGERFALL_COVENANT then return "DC" end
-    if alliance == ALLIANCE_ALDMERI_DOMINION then return "AD" end
-    if alliance == ALLIANCE_EBONHEART_PACT then return "EP" end
-    return tostring(alliance)
-end
-
-local function DLItemName(item)
-    if item == nil then return "none" end
-    return tostring(item.name or ("#" .. tostring(item.id)))
-end
-
--- Buffer one formatted line, stamped with the game clock in seconds.
-local function DLog(fmt, ...)
-    if not PvPUA:DebugLogEnabled() then return end
-    local logger = DL.logger
-    if logger == nil then
-        local lib = DLLib()
-        local ok, scoped = pcall(lib.For, lib, PvPUA.name)
-        if not ok or scoped == nil then return end
-        logger = scoped
-        DL.logger = logger
-    end
-    local ok, msg = pcall(string.format, fmt, ...)
-    if not ok then msg = tostring(fmt) end
-    pcall(logger.Buffer, logger, string.format("%8.1f %s", GetGameTimeMilliseconds() / 1000, msg))
-end
-
--- Same, but only when `value` differs from the last value logged under `key` (state lines).
-local function DLogChange(key, value, fmt, ...)
-    if DL.last[key] == value then return end
-    if not PvPUA:DebugLogEnabled() then return end -- not remembered either, so it is logged once enabled
-    DL.last[key] = value
-    DLog(fmt, ...)
-end
-
-PvPUA.DLog, PvPUA.DLogChange = DLog, DLogChange -- patch: the debug log, for PvPUA_ICBosses.lua
-
-function PvPUA:DebugLogClear()
-    local lib = DLLib()
-    if lib and lib.Clear then pcall(lib.Clear, lib) end
-    DL.last = {}
-end
-
--- Returns ok, reason (reason is one of the library's: "disabled", "no-url", "empty", "busy", ...).
-function PvPUA:DebugLogExport()
-    local lib = DLLib()
-    if lib == nil then return false, "LibConsoleLogger not installed" end
-    DLog("export requested (v%s)", tostring(self.version or "?"))
-    local ok, result, reason = pcall(lib.Export, lib)
-    if not ok then return false, tostring(result) end
-    return result == true, reason
-end
-
---------------------------------------------------
 -- Kill Tally
 --------------------------------------------------
 -- Accumulates the game's "Battle Victories" kill markers into the locations they sit on. Kill
@@ -1813,15 +1733,7 @@ end
 
 function PvPUA:KillFeedOnDeath(killLocation, killerDisplayName, killerCharacterName, killerAlliance,
                                victimDisplayName, victimCharacterName)
-    -- Debug log: one line per event, "KF <where> <killer>(<alliance>) > <victim>: <outcome>".
-    -- Built only while logging, so a big fight's kill feed costs no string garbage with the log off.
-    local kfHead = ""
-    if self:DebugLogEnabled() then
-        kfHead = string.format('KF "%s" %s(%s) > %s:', tostring(killLocation), tostring(killerDisplayName or killerCharacterName),
-                               DLAlliance(killerAlliance), tostring(victimDisplayName or victimCharacterName))
-    end
     if not self.initializedItems or self.killTally == nil then
-        DLog("%s ignored, items not initialized", kfHead)
         return
     end
     local chat = self.killTally.chat
@@ -1836,28 +1748,21 @@ function PvPUA:KillFeedOnDeath(killLocation, killerDisplayName, killerCharacterN
         if gameTime - t > dedupeMs then chat.seen[key] = nil end
     end
     if chat.seen[pairKey] ~= nil then
-        DLog("%s dup (%.1fs after first)", kfHead, (gameTime - chat.seen[pairKey]) / 1000)
         return
     end
     chat.seen[pairKey] = gameTime
 
-    local how = "name"
     local item = KTChatResolveByName(self, killLocation)
     if item == nil then
-        how = "player"
         item = KTChatResolveByPlayer(self)
         if item == nil then
             local u = chat.unresolved
             u[#u + 1] = killLocation or ""
             if #u > 20 then table.remove(u, 1) end
-            local okPos, px, py = pcall(GetMapPlayerPosition, "player")
-            DLog("%s unresolved (no name match; player %s,%s avaMap=%s)", kfHead,
-                 okPos and tostring(px) or "?", okPos and tostring(py) or "?", tostring(KTOnAvAZoneMap()))
             return
         end
     end
     if not KTKillsMakeInteresting(self, item) then
-        DLog("%s -> %s by %s, not an objective (bridge/milegate), ignored", kfHead, DLItemName(item), how)
         return
     end
 
@@ -1868,14 +1773,11 @@ function PvPUA:KillFeedOnDeath(killLocation, killerDisplayName, killerCharacterN
     local known = false
     for a = 1, #KT_ALLIANCES do if KT_ALLIANCES[a] == killerAlliance then known = true end end
     if not known then
-        DLog("%s -> %s by %s, listed, alliance %s unknown so not tallied", kfHead, DLItemName(item), how, tostring(killerAlliance))
         return
     end
     local recent = chat.recent[item.id] and chat.recent[item.id][killerAlliance]
     if recent and recent.n > 0 and gameTime - recent.t <= PvPUA.constants.chatKillMarkerLeadMs then
         recent.n = recent.n - 1
-        DLog("%s -> %s by %s, listed, already in a marker delta %.1fs ago (not tallied)", kfHead, DLItemName(item), how,
-             (gameTime - recent.t) / 1000)
         return
     end
     local tally = KTEnsureTally(self, item, gameTime)
@@ -1887,8 +1789,6 @@ function PvPUA:KillFeedOnDeath(killLocation, killerDisplayName, killerCharacterN
     local maxAge = PvPUA.constants.chatKillReconcileMs
     while #list > 0 and gameTime - list[1] > maxAge do table.remove(list, 1) end
     list[#list + 1] = gameTime
-    DLog("%s -> %s by %s, listed, tally %s=%s (already on list: %s)", kfHead, DLItemName(item), how, DLAlliance(killerAlliance),
-         tostring(tally.counts[killerAlliance]), item.interestingSince ~= nil and "yes" or "no")
 end
 
 -- Diff the live kill markers against the last snapshot and credit the deltas to the locations they sit on.
@@ -1899,29 +1799,17 @@ function PvPUA:KillTallyUpdate()
     -- Patch: always scan (the kill-activity list entries don't depend on the tally column);
     -- the Kill Tally toggle only hides the column (KillTallyText).
     if not self.initializedItems then
-        DLogChange("ktSkip", "init", "KT skip: items not initialized")
         return
     end
     if not KTOnAvAZoneMap() then
-        local okC, content = pcall(function() return GetMapContentType() end)
-        local okT, mapType = pcall(function() return GetMapType() end)
-        DLogChange("ktSkip", "map", "KT skip: current map is not the AvA zone map (content=%s type=%s); markers not read until it is",
-                   okC and tostring(content) or "?", okT and tostring(mapType) or "?")
         return
     end
-    DLogChange("ktSkip", false, "KT scanning (AvA zone map)")
     local kt = self.killTally
     local previous = kt.snapshot
     local markers = KTReadMarkers()
     local gameTime = GetGameTimeMilliseconds()
     -- Patch: markers already on the map at a fresh init are history, not activity.
     local countAsActivity = kt.baselined
-    local logging = self:DebugLogEnabled()
-    if DL.last.ktMarkers ~= #markers then -- (pre-check keeps the per-tick cost at one comparison when unchanged)
-        DLogChange("ktMarkers", #markers, "KT markers: %d (api n=%s, events so far %d)%s", #markers,
-                   tostring(GetNumKillLocations and GetNumKillLocations() or "n/a"), kt.eventCount or 0,
-                   countAsActivity and "" or " - BASELINE, not activity")
-    end
     -- Pass 1: match every marker to its previous self. The snapshot is current from here on, so a
     -- tally started in pass 2 (KillTallySeed) claims the history of this scan's markers.
     local prevOf = {}
@@ -1942,9 +1830,7 @@ function PvPUA:KillTallyUpdate()
         -- by its UA! flag at init) takes them now; any other keeps them for its first tally.
         local credit = item ~= nil and (countAsActivity or item.killTally ~= nil)
         if not countAsActivity and not credit then m.baseline = KTCopyCounts(m.counts) end
-        local credited = false
         local activity = prev == nil -- a brand-new marker is activity even at 0 kills
-        local deltaText = nil
         for a = 1, #KT_ALLIANCES do
             local alliance = KT_ALLIANCES[a]
             local now = m.counts[alliance]
@@ -1952,35 +1838,18 @@ function PvPUA:KillTallyUpdate()
             if delta < 0 then delta = now end
             if delta > 0 then
                 activity = true
-                local rawDelta = delta
                 -- Patch: chat kills already in the tally are not counted a second time.
                 if countAsActivity then delta = KTChatAbsorb(self, item, alliance, delta, gameTime) end
                 if delta > 0 and credit then
                     local tally = KTEnsureTally(self, item, gameTime)
                     tally.counts[alliance] = tally.counts[alliance] + delta
                     tally.dirty = true
-                    credited = true
-                end
-                if logging then
-                    deltaText = (deltaText and (deltaText .. " ") or "") .. string.format("%s+%d%s", DLAlliance(alliance), rawDelta,
-                                rawDelta ~= delta and string.format("(%d chat-absorbed)", rawDelta - delta) or "")
                 end
             end
-        end
-        if activity and logging then
-            DLog("KT marker %d at %.3f,%.3f -> %s: %s%s%s", i, m.x, m.y, DLItemName(item),
-                 prev == nil and "NEW " or "", deltaText or "no count change",
-                 (not countAsActivity) and " [baseline]" or (item == nil and " [no objective within attach radius]"
-                 or (not KTKillsMakeInteresting(self, item)) and " [bridge/milegate, not listed]"
-                 or string.format(" [listed; tally %s]", credited and "credited" or "none yet")))
         end
         if activity and countAsActivity and KTKillsMakeInteresting(self, item) then
             item.lastKillSeen = gameTime
         end
-    end
-    for i = 1, logging and #previous or 0 do
-        local p = previous[i]
-        if not p.consumed then DLog("KT marker gone at %.3f,%.3f (%s)", p.x, p.y, DLItemName(p.item)) end
     end
     kt.baselined = true
     kt.lastUpdateMs = gameTime
@@ -1991,7 +1860,6 @@ end
 -- Event handler: coalesce bursts; the 1s tick is the backstop anyway.
 local KT_EVENT_MIN_INTERVAL_MS = 250
 function PvPUA:KillTallyOnEvent()
-    if self.killTally then self.killTally.eventCount = (self.killTally.eventCount or 0) + 1 end
     local last = self.killTally and self.killTally.lastUpdateMs or 0
     if GetGameTimeMilliseconds() - last < KT_EVENT_MIN_INTERVAL_MS then return end
     self:KillTallyUpdate()
@@ -2078,7 +1946,6 @@ function PvPUA:UpdateItem(items, gameTime)
     local itemsOfInterest = {}
     for key, item in pairs(items) do
         local itemOfInterest = false
-        local wasListed = item.interestingSince ~= nil -- Patch: for the debug log's join/leave lines
         local previousOwningAlliance = item.owningAlliance
         item.owningAlliance = GetKeepAlliance(key, BGQUERY_LOCAL)
         local previousAttackState = item.isUnderAttack
@@ -2153,10 +2020,8 @@ function PvPUA:UpdateItem(items, gameTime)
         end
         -- Patch: a kill tally that is still running holds its location on the list (unflagged places
         -- included), so the row stays for as long as its count is kept. The UA! timer keeps running.
-        local heldByTally = false
         if itemOfInterest == false and self:KillTallyHoldsListing(item, gameTime) then
             itemOfInterest = true
-            heldByTally = true
             if item.interestingSince == nil then item.interestingSince = gameTime end
             item.underAttackFor = gameTime - item.interestingSince
         end
@@ -2183,26 +2048,6 @@ function PvPUA:UpdateItem(items, gameTime)
             item.interestingSince = nil
         end
         self:KillTallySync(item, gameTime, listedByOwnReason)
-        -- Debug log: list membership changes only (never per tick), with why it is / was on the list.
-        local isListed = item.interestingSince ~= nil
-        if isListed ~= wasListed then
-            if isListed then
-                local why = {}
-                if item.isUnderAttack then why[#why + 1] = "UA" end
-                if item.owningAlliance ~= previousOwningAlliance then why[#why + 1] = "flipped" end
-                if item.siegeWeapons and ((item.siegeWeapons.AD or 0) + (item.siegeWeapons.DC or 0) + (item.siegeWeapons.EP or 0)) > 0 then
-                    why[#why + 1] = "siege"
-                end
-                if item.lastKillSeen ~= nil then why[#why + 1] = "kills" end
-                if heldByTally then why[#why + 1] = "tally" end
-                local t = item.killTally
-                DLog("list + %s (%s) tally DC=%d AD=%d EP=%d", DLItemName(item), #why > 0 and table.concat(why, ",") or "?",
-                     t and t.counts[ALLIANCE_DAGGERFALL_COVENANT] or 0, t and t.counts[ALLIANCE_ALDMERI_DOMINION] or 0,
-                     t and t.counts[ALLIANCE_EBONHEART_PACT] or 0)
-            else
-                DLog("list - %s%s", DLItemName(item), itemOfInterest == true and " (hidden by Show List setting)" or "")
-            end
-        end
     end
     return itemsOfInterest
 end
@@ -3029,7 +2874,7 @@ end
 -- The add-on reports and leaves the queue itself to the player: queueing again, leaving and relogging are his.
 -- A failure belongs to a queue the game still lists, however long that queue has been quiet, or to one
 -- dropped within CQ_WINDOW_MS (CQRecentQueue).
--- Every queue / jump event goes to the Debug Log as a "Q ..." line; chat gets the stuck mark's one line.
+-- Chat gets the stuck mark's one line.
 local CQ_WINDOW_MS = 60000 -- a failure this soon after an unlisted queue was last seen belongs to it
 local CQ_DROP_MS   = 10000 -- a LEFT this soon after a failure is the game dropping the entry, not the player
 local CQ_ALARM_MS  = 3000  -- Stuck alarm: the error sound repeats this often
@@ -3043,8 +2888,6 @@ local function CQConstNames(prefix, names)
     return out
 end
 
-local CQ_STATE_NAMES = CQConstNames("CAMPAIGN_QUEUE_REQUEST_STATE_", { "WAITING", "PENDING_JOIN", "PENDING_LEAVE",
-    "PENDING_ACCEPT", "CONFIRMING", "FINISHED", "CAMPAIGN_CLOSED" })
 local CQ_FULL_JUMP = CQConstNames("JUMP_RESULT_JUMP_FAILED_", { "INSTANCE_FULL", "INSTANCE_CAP_REACHED" })
 local CQ_FULL_QUEUE = CQConstNames("QUEUE_FOR_CAMPAIGN_RESULT_", { "DESTINATION_WORLD_FULL", "CAMPAIGN_FULL" })
 
@@ -3055,10 +2898,6 @@ function PvPUA:StuckAlarmEnabled()
     return sv == nil or sv.stuckAlarm ~= false
 end
 
-local function CQStateName(state)
-    if state == nil then return "nil" end
-    return CQ_STATE_NAMES[state] or tostring(state)
-end
 
 local function CQChat(msg)
     if not (CHAT_ROUTER and CHAT_ROUTER.AddSystemMessage) then return end
@@ -3116,7 +2955,6 @@ function PvPUA:CQSetStuck(last)
     local new = not self:CQStuckIs(last.campaignId, last.asGroup)
     cq.stuck = { campaignId = last.campaignId, asGroup = last.asGroup, position = position,
         atMs = GetGameTimeMilliseconds() }
-    DLog("Q stuck %s #%d", CQCampaignLabel(last.campaignId, last.asGroup), position)
     if new then
         EVENT_MANAGER:UnregisterForUpdate(PvPUA.name .. "_CqAlarm")
         EVENT_MANAGER:RegisterForUpdate(PvPUA.name .. "_CqAlarm", CQ_ALARM_MS, function() pcall(PvPUA.CQAlarmTick, PvPUA) end)
@@ -3166,7 +3004,6 @@ function PvPUA:CQClearStuck(why)
     if stuck == nil then return end
     self.campaignQueue.stuck = nil
     EVENT_MANAGER:UnregisterForUpdate(PvPUA.name .. "_CqAlarm")
-    DLog("Q unstuck %s: %s", CQCampaignLabel(stuck.campaignId, stuck.asGroup), why)
     self:RefreshQueueWindow()
 end
 
@@ -3187,8 +3024,6 @@ function PvPUA:CQOnJoined(campaignId, isGroup, willLockToAlliance)
     local last = self:CQRemember(campaignId, isGroup)
     last.position = nil -- a new entry has no position yet
     if self:CQStuckIs(campaignId, isGroup) then self:CQClearStuck("queued again") end
-    DLog("Q joined %s c=%s group=%s lock=%s", CQCampaignLabel(campaignId, isGroup), tostring(campaignId),
-        tostring(isGroup), tostring(willLockToAlliance))
 end
 
 function PvPUA:CQOnLeft(campaignId, isGroup)
@@ -3196,8 +3031,6 @@ function PvPUA:CQOnLeft(campaignId, isGroup)
     local now = GetGameTimeMilliseconds()
     local last = cq.last
     if last ~= nil and last.campaignId == campaignId and last.asGroup == (isGroup == true) then last.leftMs = now end
-    DLog("Q left c=%s group=%s inCampaign=%s", tostring(campaignId), tostring(isGroup),
-        tostring(CQInCampaign(campaignId)))
     if self:CQStuckIs(campaignId, isGroup) and now - cq.stuck.atMs > CQ_DROP_MS then
         self:CQClearStuck("left the queue")
     end
@@ -3206,9 +3039,6 @@ end
 function PvPUA:CQOnPosition(campaignId, isGroup, position)
     local last = self:CQRemember(campaignId, isGroup)
     last.position = position
-    local secs = GetSecondsInCampaignQueue and GetSecondsInCampaignQueue(campaignId, isGroup) or -1
-    DLog("Q pos c=%s group=%s #%s (%s s in queue)", tostring(campaignId), tostring(isGroup), tostring(position),
-        tostring(secs))
     if self:CQStuckIs(campaignId, isGroup) and type(position) == "number" and position > 0
         and position ~= self.campaignQueue.stuck.position then
         self:CQClearStuck("position moved to #" .. tostring(position))
@@ -3218,10 +3048,6 @@ end
 function PvPUA:CQOnState(campaignId, isGroup, state)
     local last = self:CQRemember(campaignId, isGroup)
     last.state = state
-    local confirmLeft = GetCampaignQueueRemainingConfirmationSeconds
-        and GetCampaignQueueRemainingConfirmationSeconds(campaignId, isGroup) or -1
-    DLog("Q state c=%s group=%s %s (confirm %s s left)", tostring(campaignId), tostring(isGroup), CQStateName(state),
-        tostring(confirmLeft))
     if self:CQStuckIs(campaignId, isGroup) and state ~= nil
         and state == rawget(_G, "CAMPAIGN_QUEUE_REQUEST_STATE_CONFIRMING") then
         self:CQClearStuck("entry offered")
@@ -3234,7 +3060,7 @@ end
 --   the remembered queue within CQ_WINDOW_MS of its last event (the game dropped it around the failure);
 --   any queue the game lists when none is remembered (after a /reloadui).
 -- A failure with none of these is not about a campaign queue (a wayshrine jump to a full instance, say):
--- logged, nothing else.
+-- nothing is done.
 function PvPUA:CQRecentQueue()
     local last = self.campaignQueue.last
     if last ~= nil then
@@ -3248,33 +3074,19 @@ end
 
 function PvPUA:CQOnQueueResponse(response, parameter)
     local text = GetString and GetString("SI_QUEUEFORCAMPAIGNRESPONSETYPE", response) or ""
-    DLog("Q response %s '%s' param=%s", tostring(response), tostring(text), tostring(parameter))
     if response == rawget(_G, "QUEUE_FOR_CAMPAIGN_RESULT_SUCCESS") then return end
     if CQ_FULL_QUEUE[response] then return self:CQFailure("queue", response, text) end
 end
 
 function PvPUA:CQOnJumpFailed(result)
     local text = GetString and GetString("SI_JUMPRESULT", result) or ""
-    DLog("Q jump failed %s '%s'", tostring(result), tostring(text))
     if CQ_FULL_JUMP[result] then return self:CQFailure("jump", result, text) end
-end
-
-function PvPUA:CQOnLeaveResponse(response)
-    local text = GetString and GetString("SI_LEAVECAMPAIGNQUEUERESPONSETYPE", response) or ""
-    DLog("Q leave response %s '%s'", tostring(response), tostring(text))
 end
 
 function PvPUA:CQOnPlayerActivated()
     local cq = self.campaignQueue
-    local current = GetCurrentCampaignId and GetCurrentCampaignId() or 0
-    local inAvA = IsPlayerInAvAWorld ~= nil and IsPlayerInAvAWorld() == true
-    local n = GetNumCampaignQueueEntries and GetNumCampaignQueueEntries() or 0
-    DLog("Q activated campaign=%s avaWorld=%s queueEntries=%s home=%s zone=%s", tostring(current), tostring(inAvA),
-        tostring(n), tostring(GetAssignedCampaignId and GetAssignedCampaignId()),
-        tostring(GetUnitZone and GetUnitZone("player")))
     local last = cq.last
     if last ~= nil and CQInCampaign(last.campaignId) then
-        DLog("Q entered %s", CQCampaignLabel(last.campaignId, last.asGroup))
         cq.last = nil
         self:CQClearStuck("entered the campaign")
     end
@@ -3282,12 +3094,8 @@ end
 
 -- A full-type failure: the queue it belongs to is marked STUCK and named in chat, once per mark.
 function PvPUA:CQFailure(kind, code, text)
-    local cq = self.campaignQueue
     local last = self:CQRecentQueue()
-    DLog("Q failure %s %s: last queue event %s s ago", kind, tostring(code),
-        cq.last and string.format("%.1f", (GetGameTimeMilliseconds() - (cq.last.seenMs or 0)) / 1000) or "?")
     if last == nil then
-        DLog("Q failure %s %s: no campaign queue listed or within %d s", kind, tostring(code), CQ_WINDOW_MS / 1000)
         return
     end
     if self:CQSetStuck(last) then
@@ -3300,8 +3108,7 @@ function PvPUA:RegisterCampaignQueueEvents()
     local function on(suffix, eventId, handler)
         if eventId == nil then return end
         EVENT_MANAGER:RegisterForEvent(PvPUA.name .. suffix, eventId, function(_, ...)
-            local ok, err = pcall(handler, PvPUA, ...)
-            if not ok then DLog("Q error in %s: %s", suffix, tostring(err)) end
+            pcall(handler, PvPUA, ...)
         end)
     end
     on("_CqJoined",      EVENT_CAMPAIGN_QUEUE_JOINED,           PvPUA.CQOnJoined)
@@ -3309,7 +3116,6 @@ function PvPUA:RegisterCampaignQueueEvents()
     on("_CqPosition",    EVENT_CAMPAIGN_QUEUE_POSITION_CHANGED, PvPUA.CQOnPosition)
     on("_CqState",       EVENT_CAMPAIGN_QUEUE_STATE_CHANGED,    PvPUA.CQOnState)
     on("_CqResponse",    EVENT_QUEUE_FOR_CAMPAIGN_RESPONSE,     PvPUA.CQOnQueueResponse)
-    on("_CqLeaveResp",   EVENT_LEAVE_CAMPAIGN_QUEUE_RESPONSE,   PvPUA.CQOnLeaveResponse)
     on("_CqJumpFail",    EVENT_JUMP_FAILED,                     PvPUA.CQOnJumpFailed)
     on("_CqActivated",   EVENT_PLAYER_ACTIVATED,                PvPUA.CQOnPlayerActivated)
 end
@@ -3960,12 +3766,10 @@ function PvPUA:CyroUpdateLoop()
         -- Patch: in Imperial City the list is every district, in a fixed order (PvPUA_ICBosses.lua).
         local okRows, rows = pcall(self.ICBossesRows, self, itemsOfInterest)
         if okRows and rows ~= nil then itemsOfInterest = rows end
-        if not okRows then DLogChange("icbRowsError", tostring(rows), "ICB rows error: %s", tostring(rows)) end
         self:OnUiUpdate(itemsOfInterest)
         self:ApplyListVisibility()
         -- Patch: Imperial City boss rings (PvPUA_ICBosses.lua). Last, so a fault there leaves the list whole.
-        local okBosses, errBosses = pcall(self.ICBossesTick, self)
-        if not okBosses then DLogChange("icbTickError", tostring(errBosses), "ICB tick error: %s", tostring(errBosses)) end
+        pcall(self.ICBossesTick, self)
     end
 end
 
@@ -4093,28 +3897,22 @@ function PvPUA:ZoneCheck()
                 function(...) PvPUA:OnArtifactScrollStateChanged(...) end)
             EVENT_MANAGER:RegisterForEvent(PvPUA.name .. "_ArtifactCtrl", EVENT_ARTIFACT_CONTROL_STATE,
                 function(...) PvPUA:OnArtifactControlState(...) end)
-            local regKT, regKF = "no event", "no event"
             if EVENT_KILL_LOCATIONS_UPDATED then
-                regKT = tostring(EVENT_MANAGER:RegisterForEvent(PvPUA.name .. "_KillTally", EVENT_KILL_LOCATIONS_UPDATED,
-                    function() pcall(function() PvPUA:KillTallyOnEvent() end) end))
+                EVENT_MANAGER:RegisterForEvent(PvPUA.name .. "_KillTally", EVENT_KILL_LOCATIONS_UPDATED,
+                    function() pcall(function() PvPUA:KillTallyOnEvent() end) end)
             end
             -- Own namespace: upstream's KAD counter already holds PvPUA.name .. "_KillFeed" for this event
             -- (registered at load), and a second RegisterForEvent with the same name+event is rejected.
             if EVENT_PVP_KILL_FEED_DEATH then
-                regKF = tostring(EVENT_MANAGER:RegisterForEvent(PvPUA.name .. "_KillTallyFeed", EVENT_PVP_KILL_FEED_DEATH,
+                EVENT_MANAGER:RegisterForEvent(PvPUA.name .. "_KillTallyFeed", EVENT_PVP_KILL_FEED_DEATH,
                     function(_, killLocation, killerDisplayName, killerCharacterName, killerAlliance, _killerRank,
                              victimDisplayName, victimCharacterName)
-                        local ok, err = pcall(function()
+                        pcall(function()
                             PvPUA:KillFeedOnDeath(killLocation, killerDisplayName, killerCharacterName, killerAlliance,
                                                   victimDisplayName, victimCharacterName)
                         end)
-                        if not ok then DLog("KF handler error: %s", tostring(err)) end
-                    end))
+                    end)
             end
-            DL.last = {} -- fresh zone: state lines log again
-            DLog("v%s %s: registered EVENT_KILL_LOCATIONS_UPDATED=%s EVENT_PVP_KILL_FEED_DEATH=%s; api GetNumKillLocations=%s GetKillLocationPinInfo=%s GetNumKillLocationAllianceKills=%s",
-                 tostring(PvPUA.version), zoneKind, regKT, regKF, type(GetNumKillLocations), type(GetKillLocationPinInfo),
-                 type(GetNumKillLocationAllianceKills))
             if EVENT_REWARD_TRACK_PROGRESS_GAINED then
                 EVENT_MANAGER:RegisterForEvent(PvPUA.name .. "_VetTrack", EVENT_REWARD_TRACK_PROGRESS_GAINED,
                     function(_, trackType)
@@ -4150,7 +3948,6 @@ function PvPUA:ZoneCheck()
             end
             EVENT_MANAGER:UnregisterForUpdate(PvPUA.name)
             self.registeredCyroEvents = false
-            DLog("left Cyrodiil/IC: kill events unregistered")
         end
         self.initializedItems = false
         self.volendrung = nil

@@ -3,7 +3,6 @@ local SL = ShoppingList
 
 local defaults = {
     worlds = {},          -- the lists, one book per megaserver (ShoppingListStore.lua)
-    debugLog = false,     -- write lines to LibConsoleLogger's buffer (off: that buffer is shared by every add-on)
 }
 
 -- Each part is set up in its own protected call, so one that fails leaves the others working.
@@ -27,7 +26,8 @@ local function OnLoaded(_event, addonName)
             SL.SafeCall(name .. ".Initialize", part.Initialize)
         end
     end
-    SL.Log("loaded %s: %d list(s) on %s", SL.version, #SL.Store.Book().lists, tostring(GetWorldName()))
+    -- This megaserver's book exists from load on, as it always has (Store.Book makes it).
+    SL.Store.Book()
 end
 
 EVENT_MANAGER:RegisterForEvent(SL.name, EVENT_ADD_ON_LOADED, OnLoaded)

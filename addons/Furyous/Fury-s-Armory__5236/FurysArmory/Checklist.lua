@@ -34,6 +34,7 @@ local STEPS = {
     { key = "skills",     name = "Skills and bars" },
     { key = "gear",       name = "Gear" },
     { key = "attributes", name = "Attributes" },
+    { key = "role",       name = "Role" },
 }
 
 -- What each step shows: state = "done", "skip" (not needed) or "todo", and how to do it.
@@ -43,14 +44,17 @@ local function Evaluate(target, live)
     for _, b in ipairs(A.ArmoryBases()) do
         if A.SameBase(b, target) then slot = b break end
     end
-    local curseOk = live.curse == target.curse
+    -- 2026.12.16.02 (SB6): a shared build goes on whatever base you are on
+    local curseOk = target.anyBase or live.curse == target.curse
     local stones = A.MundusText(target.mundus)
-    local mundusOk = #(target.mundus or {}) == 0 or A.MundusText(live.mundus) == stones
+    local mundusOk = target.anyBase or #(target.mundus or {}) == 0 or A.MundusText(live.mundus) == stones
     local baseOk = curseOk and mundusOk
     st.baseOk = baseOk
 
     -- armory: the first two slots are free, so the base lives there when it can
-    if baseOk then
+    if target.anyBase then
+        st.armory = { state = "done", how = "Any base: a shared build goes on the base you are on." }
+    elseif baseOk then
         st.armory = { state = "done", how = "You are on its base: " .. A.BaseText(target) .. "." }
     elseif slot then
         st.armory = { state = "todo", how = zo_strformat("Load armory build <<1>> (slot <<2>>) at an armory station or your armory assistant. It sets curse and mundus in one go.", slot.name, slot.slot)
@@ -72,7 +76,13 @@ local function Evaluate(target, live)
 
     -- mundus
     st.travel = false
-    if #(target.mundus or {}) == 0 then
+    -- 2026.12.16.01/.02 (EH3, SB6): a build from ESO-Hub or another character names the mundus it
+    -- was made with; a reminder only, never in the way of the load
+    if target.hubMundus and A.MundusText(live.mundus) ~= A.MundusText(target.hubMundus) then
+        st.mundus = { state = "skip", how = "This build was made with " .. A.MundusText(target.hubMundus) .. ". Visit that stone if you want it; yours stays as it is." }
+    elseif target.anyBase then
+        st.mundus = { state = "done", how = "Any base: you have " .. A.MundusText(live.mundus) .. "." }
+    elseif #(target.mundus or {}) == 0 then
         st.mundus = { state = "skip", how = "Saved with no mundus." }
     elseif mundusOk then
         st.mundus = { state = "done", how = "You have " .. stones .. "." }
@@ -150,6 +160,17 @@ local function Evaluate(target, live)
         st.attributes = { state = "todo", how = "Free respec, about 10 seconds after the skill respec. Starts by itself." }
     else
         st.attributes = { state = "todo", how = "Free respec, starts by itself." }
+    end
+
+    -- role (2026.12.15.58)
+    if not target.role then
+        st.role = { state = "skip", how = "No role saved. Pick one for it in the Fury's Armory window, or press Update." }
+    elseif GetSelectedLFGRole() == target.role then
+        st.role = { state = "done", how = "You are " .. A.RoleName(target.role) .. "." }
+    elseif CanUpdateSelectedLFGRole() then
+        st.role = { state = "todo", how = A.RoleName(target.role) .. ": set by itself at the end." }
+    else
+        st.role = { state = "todo", how = A.RoleName(target.role) .. ": the game won't change it right now (in a queue?). Set it in the Group window after." }
     end
     return st
 end
@@ -256,7 +277,7 @@ local st, lastLook, lastSigns, lastSignsAt = nil, 0, nil, 0
 -- Cheap to read, and they change with everything the window waits for you to do by hand: the
 -- curse, the mundus, an armory load (skill points), the bank opening, and gear going on.
 local function Signs()
-    local parts = { GetPlayerCurseType(), table.concat(A.LiveMundus(), ","), GetAvailableSkillPoints(), tostring(IsBankOpen()), tostring(A.IsLoading()) }
+    local parts = { GetPlayerCurseType(), table.concat(A.LiveMundus(), ","), GetAvailableSkillPoints(), GetSelectedLFGRole(), tostring(IsBankOpen()), tostring(A.IsLoading()) }
     for _, e in ipairs(A.GEAR) do
         local id = GetItemUniqueId(BAG_WORN, e)
         parts[#parts + 1] = id and Id64ToString(id) or "-"
@@ -266,7 +287,7 @@ end
 
 -- Draws the rows from the last look plus the running load (countdown, notes).
 local function Draw()
-    local var = targetId and A.Char().vars[targetId]
+    local var = targetId and A.Var(targetId)
     if not var or not st then return end
     local load = A.LoadState()
     if load and load.id ~= targetId then load = nil end
@@ -323,7 +344,7 @@ end
 -- fast = look at what you have on right now (a load step just changed something)
 function A.RefreshChecklist(fast)
     if not built or win:IsHidden() then return end
-    local var = targetId and A.Char().vars[targetId]
+    local var = targetId and A.Var(targetId)
     if not var then A.HideChecklist() return end
     local now = GetFrameTimeSeconds()
     -- the signs are read once a second, the countdown and bar draw four times a second
@@ -368,7 +389,7 @@ end
 
 -- Opens the checklist for a saved variation; the load starts from here.
 function A.ShowChecklist(id)
-    local var = A.Char().vars[id]
+    local var = A.Var(id)
     if not var then return end
     Build()
     targetId, started, finished, lastNotes, closeAt, st = id, false, false, nil, nil, nil

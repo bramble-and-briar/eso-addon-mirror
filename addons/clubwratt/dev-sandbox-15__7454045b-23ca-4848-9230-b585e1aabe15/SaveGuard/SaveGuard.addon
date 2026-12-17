@@ -1,0 +1,12 @@
+## Title: dev sandbox 15
+## Author: clubwratt
+## Version: 0.1.1
+## AddOnVersion: 2
+## APIVersion: 101051 101052
+## Description: Dev Sandbox 15
+## OptionalDependsOn: LibConsoleLogger
+## DevId: 7454045b-23ca-4848-9230-b585e1aabe15
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+SaveGuard.lua

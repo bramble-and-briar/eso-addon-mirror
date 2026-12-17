@@ -47,16 +47,6 @@ local function TargetKey(target)
     return PA.Fmt("slot:%s:%s", tostring(target.bagId), tostring(target.slotIndex))
 end
 
-local function TargetName(target)
-    if not target then
-        return "nil"
-    end
-    if target.link then
-        return tostring(GetItemLinkName(target.link))
-    end
-    return tostring(GetItemName(target.bagId, target.slotIndex))
-end
-
 ---Whether the engine previews this bag slot as a slot (PreviewInventoryItem).
 ---@param bagId integer|nil
 ---@param slotIndex integer|nil
@@ -106,18 +96,6 @@ end
 
 local function IsCamPreviewing()
     return camPreview.active or IsInteractionPreviewOn()
-end
-
----Availability context, logged whenever a preview is attempted.
-local function AvailabilityLine()
-    local function Try(fn, ...)
-        if not fn then return "n/a" end
-        local ok, v = pcall(fn, ...)
-        return ok and tostring(v) or ("ERR " .. tostring(v))
-    end
-    return PA.Fmt("available=%s mounted=%s combat=%s interaction=%s interactCam=%s houseId=%s bankingBag=%s",
-        Try(IsCharacterPreviewingAvailable), Try(IsMounted), Try(IsUnitInCombat, "player"),
-        Try(GetInteractionType), Try(IsInteractionUsingInteractCamera), Try(GetCurrentZoneHouseId), Try(GetBankingBag))
 end
 
 -- Hosts ----------------------------------------------------------------------
@@ -289,7 +267,6 @@ local function SetCamPreviewEnabled(host, enabled)
         camPreview.active = enabled
         return
     end
-    PA.Log("%s camera preview -> %s | %s", host and host.label or "?", tostring(enabled), ProbeUtils.PreviewStateLine())
     PA.SafeCall("SetHostBlurActive", SetHostBlurActive, host, not enabled)
     PA.SafeCall("SetInteractionCameraPreviewEnabled", function()
         ITEM_PREVIEW_GAMEPAD:SetInteractionCameraPreviewEnabled(enabled, FRAMING_TARGET_FRAGMENT, FRAMING_FRAGMENT, OPTIONS_FRAGMENT)
@@ -298,7 +275,6 @@ local function SetCamPreviewEnabled(host, enabled)
     if not enabled then
         camPreview.targetKey = nil
     end
-    PA.DebugLater(300, "  +300ms: %s")
 end
 
 local function PreviewCamTarget(target)
@@ -311,7 +287,6 @@ local function PreviewCamTarget(target)
     if not renderable then
         return
     end
-    PA.Debug("preview %s '%s'%s", key, TargetName(target), renderable ~= target and " through its link" or "")
     PA.SafeCall("PreviewTarget", function()
         ITEM_PREVIEW_GAMEPAD:ClearPreviewCollection()
         if renderable.link then
@@ -320,7 +295,6 @@ local function PreviewCamTarget(target)
             ITEM_PREVIEW_GAMEPAD:PreviewInventoryItem(renderable.bagId, renderable.slotIndex)
         end
     end)
-    PA.DebugLater(500, "  +500ms: %s")
 end
 
 ---Re-evaluate the R3 label right away (the game only does so on selection change). Only when the
@@ -331,7 +305,6 @@ local function RefreshHostKeybinds(host)
     end
     local scene = SCENE_MANAGER:GetScene(host.sceneName)
     if not scene or scene:GetState() ~= SCENE_SHOWN then
-        PA.Debug("skip %s keybind refresh (scene state %s)", host.label, tostring(scene and scene:GetState()))
         return
     end
     local ok, group = pcall(host.GetKeybindGroup, host)
@@ -341,15 +314,12 @@ local function RefreshHostKeybinds(host)
 end
 
 local function StartCamPreview(host, target)
-    PA.Count("camPreviewStarts")
-    PA.Log("start %s preview '%s': %s", host and host.label or "?", TargetName(target), AvailabilityLine())
     SetCamPreviewEnabled(host, true)
     PreviewCamTarget(target)
     RefreshHostKeybinds(host)
 end
 
 local function StopCamPreview(host)
-    PA.Count("camPreviewStops")
     PA.SafeCall("EndCurrentPreview", function() ITEM_PREVIEW_GAMEPAD:EndCurrentPreview() end)
     SetCamPreviewEnabled(host, false)
     RefreshHostKeybinds(host)
@@ -359,20 +329,15 @@ end
 local function ToggleCamPreview()
     local host = GetCurrentHost()
     if IsCamPreviewing() then
-        PA.Log("R3: End Preview (%s)", host and host.label or "?")
         StopCamPreview(host)
         return
     end
     if not host then
-        PA.Log("R3: no preview host for scene %s", ProbeUtils.CurrentSceneName())
         return
     end
     local ok, target = pcall(host.GetTarget, host)
     if ok and CanPreviewTarget(target) then
-        PA.Log("R3: Preview (%s) %s", host.label, TargetKey(target))
         StartCamPreview(host, target)
-    else
-        PA.Log("R3: nothing previewable selected (%s)", host.label)
     end
 end
 
@@ -419,18 +384,15 @@ local function OnHostSelectionChanged(host)
     if ok and CanPreviewTarget(target) then
         PreviewCamTarget(target)
     else
-        PA.Debug("%s selection not previewable; ending preview", host.label)
         StopCamPreview(host)
     end
 end
 
 local function OnHostSceneStateChange(host, newState)
-    PA.Debug("%s state %s | %s", host.sceneName, tostring(newState), ProbeUtils.PreviewStateLine())
     if newState == SCENE_SHOWING and host.OnSceneShowing then
         host.OnSceneShowing(host)
     elseif newState == SCENE_HIDING and IsCamPreviewing() then
         -- Restore the interact camera before the interaction tears down (store buy does the same).
-        PA.Log("%s hiding while previewing; ending preview", host.sceneName)
         StopCamPreview(host)
     elseif newState == SCENE_HIDDEN then
         camPreview.active = false
@@ -458,13 +420,11 @@ local function AddR3ToGroup(group, label)
     end
     for _, descriptor in ipairs(group) do
         if descriptor.keybind == "UI_SHORTCUT_RIGHT_STICK" then
-            PA.Log("%s: R3 already taken; preview keybind not added", label)
             return false
         end
     end
     group.previewAnywhereAdded = true
     table.insert(group, NewR3Descriptor())
-    PA.Debug("%s: R3 preview added", label)
     return true
 end
 
@@ -473,7 +433,6 @@ end
 local function WrapBankUpgradeKeybind(banking)
     local group = banking and banking.mainKeybindStripDescriptor
     if type(group) ~= "table" then
-        PA.Log("bank keybind group missing; R3 preview not installed")
         return false
     end
     for _, descriptor in ipairs(group) do
@@ -524,11 +483,9 @@ local function WrapBankUpgradeKeybind(banking)
                 end
                 PA.SafeCall("ToggleCamPreview", ToggleCamPreview)
             end
-            PA.Debug("wrapped bank R3 (upgrade) keybind")
             return true
         end
     end
-    PA.Log("bank R3 keybind not found in group; R3 preview not installed")
     return false
 end
 
@@ -546,7 +503,6 @@ end
 ---the game's own R3 preview.
 local function AddStoreKeybinds(store)
     if not (store and store.components) then
-        PA.Log("store components missing; vendor R3 preview not installed")
         return
     end
     for mode, component in pairs(store.components) do
@@ -572,7 +528,6 @@ local function InstallTraderSell(host)
     end))
     sell:GetFragment():RegisterCallback("StateChange", PA.Guard("TraderSellTabStateChange", function(_oldState, newState)
         if newState == SCENE_FRAGMENT_HIDING and IsCamPreviewing() and GetCurrentHost() == host then
-            PA.Log("guild trader Sell tab hiding while previewing; ending preview")
             StopCamPreview(host)
         end
     end))
@@ -589,17 +544,13 @@ local function RefreshInventoryKeybinds()
 end
 
 local function StartInventoryPreview(bagId, slotIndex)
-    PA.Count("inventoryPreviewStarts")
-    PA.Log("inventory PreviewInventoryItem(%d, %d) '%s' | %s", bagId, slotIndex, tostring(GetItemName(bagId, slotIndex)), ProbeUtils.PreviewStateLine())
     PA.SafeCall("GAMEPAD_INVENTORY:PreviewInventoryItem", function()
         GAMEPAD_INVENTORY:PreviewInventoryItem(bagId, slotIndex)
         RefreshInventoryKeybinds() -- not RefreshKeybinds(): that rebuilds slot actions on our stack
     end)
-    PA.DebugLater(500, "  +500ms: %s")
 end
 
 local function StopInventoryPreview()
-    PA.Count("inventoryPreviewStops")
     PA.SafeCall("GAMEPAD_INVENTORY:EndPreview", function()
         GAMEPAD_INVENTORY:EndPreview()
         RefreshInventoryKeybinds()
@@ -607,9 +558,6 @@ local function StopInventoryPreview()
 end
 
 -- Actions menu hook -----------------------------------------------------------
-
-local discoveryLogs = 0
-local lastDiscoveryKey = nil
 
 ---Secure post-hook for ZO_InventorySlot_DiscoverSlotActionsFromActionList: runs every time the
 ---game (re)builds the slot actions for the selected row; the gamepad Actions dialog lists every
@@ -623,26 +571,14 @@ local function AddPreviewSlotAction(inventorySlot, slotActions)
         return
     end
     local sceneName = ProbeUtils.CurrentSceneName()
-    PA.Count("discover:" .. sceneName)
-    local discoveryKey = sceneName .. ":" .. tostring(bagId) .. ":" .. tostring(slotIndex)
-    if discoveryLogs < 30 and discoveryKey ~= lastDiscoveryKey then
-        lastDiscoveryKey = discoveryKey
-        discoveryLogs = discoveryLogs + 1
-        PA.Debug("discover #%d scene=%s bag=%s slot=%s '%s' canPreview=%s camPreview=%s | %s",
-            discoveryLogs, sceneName, tostring(bagId), tostring(slotIndex), tostring(GetItemName(bagId, slotIndex)),
-            tostring(CanPreviewSlot(bagId, slotIndex)), tostring(IsInteractionPreviewOn()), AvailabilityLine())
-    end
-
     local host = HOSTS[sceneName]
     if host then
         if IsCamPreviewing() then
             slotActions:AddSlotAction(SI_CRAFTING_EXIT_PREVIEW_MODE, function()
-                PA.Log("Actions: End Preview (%s)", host.label)
                 StopCamPreview(host)
             end)
         elseif CanPreviewTarget({ bagId = bagId, slotIndex = slotIndex }) then
             slotActions:AddSlotAction(SI_ITEM_ACTION_PREVIEW, function()
-                PA.Log("Actions: Preview (%s) bag %d slot %d", host.label, bagId, slotIndex)
                 -- Let the dialog finish closing before we swap camera fragments.
                 zo_callLater(function() StartCamPreview(host, { bagId = bagId, slotIndex = slotIndex }) end, 100)
             end)
@@ -650,12 +586,10 @@ local function AddPreviewSlotAction(inventorySlot, slotActions)
     elseif sceneName == INVENTORY_SCENE and rawget(_G, "GAMEPAD_INVENTORY") then
         if IsCurrentlyPreviewing() then
             slotActions:AddSlotAction(SI_CRAFTING_EXIT_PREVIEW_MODE, function()
-                PA.Log("Actions: End Preview (inventory)")
                 StopInventoryPreview()
             end)
         elseif CanPreviewSlot(bagId, slotIndex) then
             slotActions:AddSlotAction(SI_ITEM_ACTION_PREVIEW, function()
-                PA.Log("Actions: Preview (inventory) bag %d slot %d | %s", bagId, slotIndex, AvailabilityLine())
                 zo_callLater(function() StartInventoryPreview(bagId, slotIndex) end, 100)
             end)
         end
@@ -699,7 +633,6 @@ function SlotPreview.Initialize()
     if rawget(_G, "ZO_GamepadStoreComponent") then
         PA.SecureHook(ZO_GamepadStoreComponent, "Hide", PA.Guard("StoreComponentHide", function()
             if IsCamPreviewing() and GetCurrentHost() == HOSTS.gamepad_store then
-                PA.Log("vendor tab hidden while previewing; ending preview")
                 StopCamPreview(HOSTS.gamepad_store)
             end
         end))
@@ -718,19 +651,10 @@ function SlotPreview.Initialize()
         PA.SecureHook(ZO_GamepadStoreManager, "AddComponent", PA.Guard("AddStoreKeybinds", function(self) AddStoreKeybinds(self) end))
     end
 
-    -- Tracing (debug mode only; the fragment state is the clearest sign the engine took a preview).
-    ITEM_PREVIEW_GAMEPAD:GetFragment():RegisterCallback("StateChange", function(_old, newState)
-        if PA.IsDebug() then
-            PA.Debug("preview fragment %s | %s", tostring(newState), ProbeUtils.PreviewStateLine())
-        end
-    end)
-
     for sceneName, host in pairs(HOSTS) do
         local scene = SCENE_MANAGER:GetScene(sceneName)
         if scene then
             scene:RegisterCallback("StateChange", PA.Guard("OnHostSceneStateChange", function(_old, newState) OnHostSceneStateChange(host, newState) end))
-        else
-            PA.Log("scene %s not found; no auto-exit for it", sceneName)
         end
     end
 end

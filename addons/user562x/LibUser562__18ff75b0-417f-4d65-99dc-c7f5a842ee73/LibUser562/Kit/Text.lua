@@ -97,9 +97,27 @@ local function ShowOnScreenChat(text)
     if chat.StartVisibilityTimer then chat:StartVisibilityTimer() end
 end
 
+local function LatestChatEntry()
+    local entries = CHAT_MENU_GAMEPAD and CHAT_MENU_GAMEPAD.messageEntries
+    if type(entries) ~= "table" then return nil end
+    return entries[#entries]
+end
+
+local function AddChatLinks(entry, text)
+    if not entry or type(entry.data) ~= "table" or entry.data.links then return end
+    if type(ZO_ExtractLinksFromText) ~= "function" or type(ZO_VALID_LINK_TYPES_CHAT) ~= "table" then return end
+    local links = {}
+    ZO_ExtractLinksFromText(text, ZO_VALID_LINK_TYPES_CHAT, links)
+    if #links == 0 then return end
+    entry.data.links = links
+end
+
 function L:Chat(text)
     if CHAT_ROUTER and CHAT_ROUTER.AddSystemMessage then
+        local before = LatestChatEntry()
         CHAT_ROUTER:AddSystemMessage(text)
+        local after = LatestChatEntry()
+        if after and after ~= before then pcall(AddChatLinks, after, text) end
     elseif CHAT_SYSTEM and CHAT_SYSTEM.AddMessage then
         CHAT_SYSTEM:AddMessage(text)
     else

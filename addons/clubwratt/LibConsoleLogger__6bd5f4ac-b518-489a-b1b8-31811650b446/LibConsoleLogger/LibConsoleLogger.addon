@@ -1,11 +1,11 @@
 ## Title: LibConsoleLogger
 ## Author: clubwratt
-## Version: 0.9.0
-## AddOnVersion: 900
+## Version: 0.9.1
+## AddOnVersion: 901
 ## APIVersion: 101051 101052
 ## IsLibrary: true
 ## Description: Shared console logger: chat output, export buffer, and webview export. Exposes global LibConsoleLogger for other addons.
-## OptionalDependsOn: LibHarvensAddonSettings ErrorCatcher
+## OptionalDependsOn: LibHarvensAddonSettings
 ## SavedVariables: LibConsoleLoggerSavedVars
 ## DevId: 6bd5f4ac-b518-489a-b1b8-31811650b446
 ## ProdId: 6bd5f4ac-b518-489a-b1b8-31811650b446
@@ -17,6 +17,7 @@ LibConsoleLoggerDeflate.lua
 LibConsoleLoggerWebExport.lua
 LibConsoleLoggerActions.lua
 LibConsoleLoggerErrors.lua
+LibConsoleLoggerAddOns.lua
 LibConsoleLoggerLogDialog.lua
 LibConsoleLoggerLogDialog.xml
 LibConsoleLoggerScreenLog.lua

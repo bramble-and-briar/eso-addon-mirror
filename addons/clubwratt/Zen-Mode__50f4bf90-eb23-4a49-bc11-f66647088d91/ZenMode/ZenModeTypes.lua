@@ -15,6 +15,12 @@
 ---@field hideNameplates boolean Switch the names over heads off while the UI is hidden
 ---@field hideHealthBars boolean Switch the health bars over heads and the group markers off while the UI is hidden
 ---@field nameplatesHeld ZenModeNameplates|nil The player's own settings, kept while this add-on has them switched off
+---@field showActiveQuestMarkers boolean The markers of the quest followed show while the UI is hidden
+---@field showOtherQuestMarkers boolean The markers of every other accepted quest show while the UI is hidden
+---@field showQuestGiverMarkers boolean The markers over quest givers show while the UI is hidden
+---@field showRepeatableQuestMarkers boolean Repeatable (daily) quests' markers show while the UI is hidden
+---@field showZoneStoryMarkers boolean Zone story quests' markers show while the UI is hidden
+---@field showDoorMarkers boolean The markers at doors and passages on the way to a target show while the UI is hidden
 
 ---The three settings of Options > Nameplates that the game's Screenshot Mode writes.
 ---@class ZenModeNameplates
@@ -32,12 +38,28 @@
 ---@field healthBars boolean
 ---@field groupIndicators boolean
 
+---A quest marker as the game sets it for one pin type (floatingmarkers.lua), and what it is for.
+---@class ZenModeMarker
+---@field pinType integer A MAP_PIN_TYPE_
+---@field role string "active": the quest followed; "other": another accepted quest; "giver": a quest on offer
+---@field quest string "plain", "repeatable" or "zoneStory"
+---@field primary string The texture over the target
+---@field secondary string The texture at doors and passages on the way; "" for none
+---@field pulses boolean|nil
+
+---What the quest markers are set to now, as far as this add-on and the game have written them.
+---@class ZenModeMarkerState
+---@field available boolean The game lets an add-on set them
+---@field hidden boolean They are set for the UI hidden, by the settings below; false: the game's own
+---@field primary table<integer, string> By pin type
+---@field secondary table<integer, string> By pin type
+---@field settings table<string, boolean> The settings they were set by
+
 ---Where the chat lines stand in this session.
 ---@class ZenModeChatLineState
 ---@field available boolean The game has what drawing them takes
 ---@field failed boolean An error stopped them: left alone until the UI reloads
 ---@field shown boolean The lines' window is up, and takes messages
----@field lines integer Messages drawn since the window was last shown
 
 ---What the game says right now: the facts the UI's visibility is derived from.
 ---One table, filled in place each tick.
@@ -57,13 +79,10 @@
 ---@field savedVars ZenModeSavedVars
 ---@field world ZenModeWorld
 ---@field nameplates ZenModeNameplateState
+---@field markers ZenModeMarkerState
 ---@field chat ZenModeChatLineState
 ---@field hiddenByUs boolean This add-on hid the UI and has not shown it again
 ---@field promptKept boolean The reticle's interact prompt is taken out of the root control's alpha (AlphaActions)
----@field hiddenSinceMs number When it was hidden
----@field reticleFlips integer Times this add-on's refresh changed whether X interacts, since the UI was hidden
----@field aimExists boolean|nil Whether the engine reported something under the reticle, as last logged
----@field aimPromptHidden boolean|nil Whether X would jump, as last logged
 ---@field lastCombatMs number|nil When the player was last seen in combat
 ---@field ticking boolean The update is registered
 ---@field failed boolean An error stopped the add-on for this session; the UI stays visible

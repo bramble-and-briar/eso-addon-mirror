@@ -1,0 +1,46 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/flyingparchment/LFAlchemist__5244",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "flyingparchment",
+  "canonical_id": "esoui:5244",
+  "category_id": "40",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5244",
+  "deleted": false,
+  "directories": [
+    "LFAlchemist"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5244/",
+  "fingerprint": "d87484105557421a1910f9225589d3a71a0d57c4190b039d5fd2ee977dbd9d31",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19449.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19450.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19451.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19452.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19453.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5244",
+  "source_url": "https://www.esoui.com/downloads/info5244-LFAlchemist.html",
+  "stats": {
+    "downloads": 13,
+    "favorites": 1,
+    "monthly_downloads": 3
+  },
+  "title": "LFAlchemist",
+  "updated_at": 1797460677000,
+  "version": "0.1.1"
+}

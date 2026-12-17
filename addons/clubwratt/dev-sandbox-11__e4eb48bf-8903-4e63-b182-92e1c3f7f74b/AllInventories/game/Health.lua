@@ -1,7 +1,8 @@
--- Health (SCAFFOLDING: it goes once the tab has opened well on the console over ordinary play). On 0.3.0 and 0.3.1
--- the Inventory came up empty with no button working, twice, and the game had to be closed, which loses every log
--- line since the last loading screen: nothing said why. So the screen is tried under a watch: this file reads
--- whether the game's Inventory stands as the game leaves it once shown, and reloads the UI, which saves the log.
+-- Health: what the screen's fail-safe (src/ui/Screen.lua's head) reads of the game. On 0.3.0 and 0.3.1 the Inventory
+-- came up empty with no button working, twice, and the game had to be closed, which loses every log line since the
+-- last loading screen. So while the screen is on a watch reads whether the game's Inventory stands as the game
+-- leaves it once shown, and on a failed opening reloads the UI, which saves the log and leaves the Inventory the
+-- game's alone. Listeners and Sort are for the log line as the screen is placed.
 --
 --   Health.Inventory() -> "away" | "showing" | "well" | "empty"   the Inventory's scene hidden or hiding; still
 --                              coming up; shown with a list of the game's own current; shown with none (as the tab
@@ -14,15 +15,10 @@
 --   Health.Sort() -> text      what the game's sort does to a list of listeners: for 2 to 12 listeners without a
 --                              priority (a the first added) and then one with, their order after the sort the
 --                              game runs. `ab abc ...` is a sort that keeps their order; anything else moves them
---   Health.Now() -> seconds    GetTimeStamp, the wall clock: it runs on across a restart of the game
 --   Health.Reload()            ReloadUI("ingame"): the game writes every saved variable, the log among them
 local AI = AllInventories
 
 local Health = {}
-
-function Health.Now()
-  return GetTimeStamp()
-end
 
 function Health.Reload()
   ReloadUI("ingame")

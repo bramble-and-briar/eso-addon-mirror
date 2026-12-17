@@ -1,12 +1,12 @@
 ## Title: Shopping List
 ## Author: clubwratt
-## Version: 1.1.0
-## AddOnVersion: 203
+## Version: 1.1.1
+## AddOnVersion: 204
 ## APIVersion: 101051 101052
 ## Description: Shopping lists for guild traders. L3 at a trader searches your list; other add-ons keep their lists here.
 ## SavedVariables: ShoppingListSavedVars
 ## ProdId: 2c2744d5-acf2-46ce-a034-9a883845a8c8
-## OptionalDependsOn: LibHarvensAddonSettings LibConsoleLogger
+## OptionalDependsOn: LibHarvensAddonSettings
 
 ## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
 

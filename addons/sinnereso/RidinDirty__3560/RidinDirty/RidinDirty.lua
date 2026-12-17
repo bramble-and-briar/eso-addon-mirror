@@ -1,7 +1,7 @@
 RidinDirty = {
 	name = "RidinDirty",
 	author = "@sinnereso",
-	version = "2026.12.11",
+	version = "2026.12.16",
 	svName = "RidinDirtyVars",
 	svVersion = 1,
 }
@@ -12,56 +12,38 @@ local ALPHA_LIST = {
 -- Constants --
 local RD = RidinDirty
 local ADDON_NAME = RidinDirty.name
-local ADDON_AUTHOR = RidinDirty.author
-local USER_NAME = GetUnitDisplayName("player")
 local LAM2 = LibAddonMenu2
 local LCM = LibCustomMenu
 local TTC = TamrielTradeCentre
 local LCK = LibCharacterKnowledge
 local RD_LOGO = "|c6666FF[RD]|r "
+local USER_NAME = GetUnitDisplayName("player")
 local GOLD_ICON = " |t18:18:/esoui/art/currency/currency_gold.dds|t"
 local AP_ICON = " |t18:18:/esoui/art/currency/alliancepoints.dds|t"
 local TELVAR_ICON = " |t18:18:/esoui/art/currency/currency_telvar.dds|t"
 local VOUCHER_ICON = " |t18:18:/esoui/art/currency/currency_writvoucher.dds|t"
 local VETERANCY_ICON = " |t18:18:/esoui/art/notifications/notificationicon_veterancyrankrewards.dds|t"
+-- Colors --
+--CREAM_DEF:UnpackRGBA() text = --CREAM_DEF:Colorize(zo_strformat("hello"))
+local CTRLPNL_DEF = ZO_ColorDef:New(0.6,0.6,0,1)
+--local WHITE_DEF = ZO_ColorDef:New(1,1,1,1)
+local CREAM_DEF = ZO_ColorDef:New(1,1,0.9,1)
+local LTGREY_DEF = ZO_ColorDef:New(0.75,0.75,0.75,1)
+local RED_DEF = ZO_ColorDef:New(1,0,0,1)
+local LTRED_DEF = ZO_ColorDef:New(1,0.5,0.5,1)
+local YELLOW_DEF = ZO_ColorDef:New(1,1,0,1)
+local GREEN_DEF = ZO_ColorDef:New(0,1,0,1)
+local LTGREEN_DEF = ZO_ColorDef:New(0.4,0.8,0.4,1)
+local ORNG_DEF = ZO_ColorDef:New(1,0.4,0,1)
+local BROWN_DEF = ZO_ColorDef:New(0.7,0.4,0.1,1)
+local AP_DEF = ZO_ColorDef:New(0.17,0.93,0.17,1)
+local TELV_DEF = ZO_ColorDef:New(0.35,0.71,1,1)
 local SEARCH_DELAY = 300
--- local WHITE_COLOR = ZO_ColorDef:New(1, 1, 0.9, 1)-- text = RED_COLOR:Colorize("hello")
--- local RED_COLOR = ZO_ColorDef:New(1, 0.4, 0.4, 1)
--- local BROWN_COLOR = ZO_ColorDef:New(0.8, 0.4, 0, 1)
--- local AP_COLOR = ZO_ColorDef:New("339933")
--- local TELV_COLOR = ZO_ColorDef:New("33CCCC")
--- local VET_COLOR = ZO_ColorDef:New("C0C0C0")
--- local VOUCH_COLOR = ZO_ColorDef:New("FFEECC")
--- local TRAIT_COLOR = ZO_ColorDef:New("C0C0C0")
--- local CODEX_COLOR = ZO_ColorDef:New("00FF00")
--- local BADPRICE_COLOR = ZO_ColorDef:New("FFA2A2")
--- local GOODPRICE_COLOR = ZO_ColorDef:New("7BF1A8")
--- local UNSUREPRICE_COLOR = ZO_ColorDef:New("C99912")
 -- Variables --
-local CUSTOM_WITHDRAW_SLOT
-local HAS_PASSENGER = false
-local PASSENGER_NAME = ""
 local CHAT_HOOK = false
 local TRADER_HOOK = false
-local AVP_PROCESSING = false
-local TICK_REASON = nil
-local REASON_INFO = nil
-local AVP_DATA = {
-	apGain = 0,
-	telvDiff = 0,
-	vetGain = 0,
-}
-local TRV_LNK_TAB = {}
-local CRAFT_TABLE = {}
-local DPS_STATS = {}
-local DPS_RESULTS = {
-    [ACTION_RESULT_DAMAGE] = true,
-    [ACTION_RESULT_CRITICAL_DAMAGE] = true,
-    [ACTION_RESULT_DOT_TICK] = true,
-    [ACTION_RESULT_DOT_TICK_CRITICAL] = true,
-    [ACTION_RESULT_BLOCKED_DAMAGE] = true,
-	[ACTION_RESULT_DAMAGE_SHIELDED] = true,
-}
+-- Special Bouncy Controls & Functions --
+local Travel, PassengerStateChange, JunkMemoryWindow, WithdrawTake, ArmoryUnlock, RDBopTradeable, RDUnboundSets, CUS_WTD_SLT
 --|H1:item:190013:1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h
 local LOOT_TABLE = {
 	[56862] = true,--fortified nirncrux
@@ -116,12 +98,20 @@ local LOOT_TABLE = {
 	[171531] = false,--Trans Geode 3
 	[134622] = false,--Uncracked Trans Geode 1-3
 }
--- Required Pre-declarations for Special Bouncy Controls & Functions --
-local Travel, PassengerStateChange, JunkMemoryWindow, WithdrawTake, ArmoryUnlock, RDBopTradeable, RDUnboundSets
 ---------------------------------------------
 --------- HELPER FUNCTIONS --
 ---------------------------------------------
-local function GetLastDailyReset()
+function GetLastDailyReset()-->> TESTING
+	local nextReset = GetTimeUntilNextDailyLoginRewardClaimS()
+	local now = GetTimeStamp()
+	local lastReset = (now + nextReset) - 86400
+	--df(tostring(os.date("%Y-%m-%d %H:%M:%S", lastReset)))
+	--df(tostring(lastReset))
+	return lastReset
+end
+--* GetTimeUntilNextDailyLoginRewardClaimS()
+--** _Returns:_ *integer* _timeUntilNextRewardClaimS_
+function GetLastDailyResetOLD()
 	local utcReset = {["NA Megaserver"] = 10, ["EU Megaserver"] = 3, ["PTS"] = 10,}
 	local time = os.time()
 	local local_table = os.date("*t", time)
@@ -135,6 +125,7 @@ local function GetLastDailyReset()
 	local lastReset = os.time({year = t.year, month = t.month, day = t.day, hour = t.hour, min = 0, sec = 0})
 	if lastReset > time then lastReset = lastReset - 86400 end
 	--df("Last Reset: " .. tostring(os.date("%Y-%m-%d %H:%M:%S", lastReset)) .. ", Stamp: " .. tostring(lastReset) .. ", Timezone: (" .. tostring(offset) .. ")")
+	--df(tostring(lastReset))
 	return lastReset
 end
 
@@ -148,25 +139,25 @@ end
 local function IsKnowledgeUnknown(itemLink)
 	local itemId = GetItemLinkItemId(itemLink)
 	local itemType, specialType = GetItemLinkItemType(itemLink)
-	if IsItemLinkSetCollectionPiece(itemLink) and not IsItemSetCollectionPieceUnlocked(itemId) then return "|cFB2C36(+)|r" end
+	if IsItemLinkSetCollectionPiece(itemLink) and not IsItemSetCollectionPieceUnlocked(itemId) then return RED_DEF:Colorize(zo_strformat("(+)")) end
 	if LCK then
-		if specialType == SPECIALIZED_ITEMTYPE_COLLECTIBLE_STYLE_PAGE and CanItemLinkBeUsedToLearn(itemLink) then return "|cFB2C36(+)|r" end
-		if LCK.GetItemKnowledgeForCharacter(itemId, nil, GetCurrentCharacterId()) == LCK.KNOWLEDGE_UNKNOWN then return "|cFB2C36(+)|r" end
+		if specialType == SPECIALIZED_ITEMTYPE_COLLECTIBLE_STYLE_PAGE and CanItemLinkBeUsedToLearn(itemLink) then return RED_DEF:Colorize(zo_strformat("(+)")) end
+		if LCK.GetItemKnowledgeForCharacter(itemId, nil, GetCurrentCharacterId()) == LCK.KNOWLEDGE_UNKNOWN then return RED_DEF:Colorize(zo_strformat("(+)")) end
 		local characters = LCK.GetItemKnowledgeList(itemLink)
 		for i = 1, GetNumCharacters() do
 			local charName, charGender, charLevel, charClassID, charRaceID, charAlliance, charID, charLocatonID = GetCharacterInfo(i)
 			for c, character in ipairs(characters) do
 				if (character.id == charID) then
-					if LCK.GetItemKnowledgeForCharacter(itemId, nil, charID) == LCK.KNOWLEDGE_UNKNOWN then return "|cff8000(+)|r" end
+					if LCK.GetItemKnowledgeForCharacter(itemId, nil, charID) == LCK.KNOWLEDGE_UNKNOWN then return ORNG_DEF:Colorize(zo_strformat("(+)")) end
 				end
 			end
 		end
 	else
-		if CanItemLinkBeUsedToLearn(itemLink) then return "|cFB2C36(+)|r" end
+		if CanItemLinkBeUsedToLearn(itemLink) then return RED_DEF:Colorize(zo_strformat("(+)")) end
 		if itemType == ITEMTYPE_CRAFTED_ABILITY_SCRIPT then
 			local isItemUseTypeCraftedAbilityScript = GetItemLinkItemUseType(itemLink) == ITEM_USE_TYPE_CRAFTED_ABILITY_SCRIPT
 			local craftedAbilityScriptId = isItemUseTypeCraftedAbilityScript and GetItemLinkItemUseReferenceId(itemLink) or 0
-			if not IsCraftedAbilityScriptUnlocked(craftedAbilityScriptId) then return "|cFB2C36(+)|r" end
+			if not IsCraftedAbilityScriptUnlocked(craftedAbilityScriptId) then return RED_DEF:Colorize(zo_strformat("(+)")) end
 		end
 	end
 	return false
@@ -179,13 +170,13 @@ local function HasWritQuest()
 	return false
 end
 --local isUnlocked = IsCollectibleUnlocked(collectibleId)
-local function GetHouseID(word)
+local function GetHouseID(search)
     local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE)
-	local word = string.lower(word)
+	local search = string.lower(search)
 	for index = 1, totalHouses do
 		local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, index)
         local houseName = string.lower(GetCollectibleName(collectibleId))
-        if string.find(houseName, word, 1, true) ~= nil then
+        if string.find(houseName, search, 1, true) ~= nil then
             local houseId = GetCollectibleReferenceId(collectibleId)
             return houseId
         end
@@ -268,11 +259,11 @@ HourGlass.image:SetAnchorFill(HourGlass)
 HourGlass.image:SetTexture("/esoui/art/miscellaneous/wait_icon.dds")
 HourGlass.label = WINDOW_MANAGER:CreateControl("HourGlassLabel", HourGlass, CT_LABEL)
 HourGlass.label:SetAnchor(BOTTOM, HourGlass, TOP, 0, 0)
-HourGlass.label:SetColor(1,1,0.9,0.9)
+--HourGlass.label:SetColor(CREAM_DEF:UnpackRGBA())
 HourGlass.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 HourGlass.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 HourGlass.label:SetFont("ZoFontWinH2")
-HourGlass.label:SetText ("")
+HourGlass.label:SetText("")
 HourGlass.animation = ANIMATION_MANAGER:CreateTimelineFromVirtual("LoadIconAnimation", HourGlass.image)
 HourGlass.animation:GetFirstAnimation():SetDuration(6000)
 --HourGlass:SetTopmost()
@@ -288,7 +279,7 @@ InCombat.image = WINDOW_MANAGER:CreateControl("InCombatImage", InCombat, CT_TEXT
 InCombat.image:SetAnchorFill(InCombat)
 InCombat.image:SetTexture("/esoui/art/mainmenu/menubar_map_up.dds")
 InCombat.image:SetTransformRotationZ(math.rad(45))
-InCombat.image:SetColor(1,0,0,0.9)
+InCombat.image:SetColor(RED_DEF:UnpackRGBA())
 --InCombat:SetTopmost()
 local combatFrag = ZO_SimpleSceneFragment:New(InCombat)
 InCombat:SetHidden(true)
@@ -300,11 +291,11 @@ TauntCounter:SetAnchor(CENTER, GuiRoot, CENTER)
 TauntCounter:SetDimensions(32,32)
 TauntCounter.label = WINDOW_MANAGER:CreateControl("TauntCounterLabel", TauntCounter, CT_LABEL)
 TauntCounter.label:SetAnchor(CENTER, TauntCounter, CENTER, 0, 0)
-TauntCounter.label:SetColor(1,1,0.9,0.9)
+--TauntCounter.label:SetColor(CREAM_DEF:UnpackRGBA())
 TauntCounter.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 TauntCounter.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 TauntCounter.label:SetFont("ZoFontWinH3")
-TauntCounter.label:SetText ("")
+TauntCounter.label:SetText("")
 --TauntCounter:SetTopmost()
 local tauntFrag = ZO_SimpleSceneFragment:New(TauntCounter)
 TauntCounter:SetHidden(true)
@@ -317,7 +308,7 @@ DPSMeter.label = WINDOW_MANAGER:CreateControl("DPSLabel", DPSMeter, CT_LABEL)
 DPSMeter.label:SetAnchorFill(DPSMeter)
 DPSMeter.label:SetFont("ZoFontWinH3")
 DPSMeter.label:SetText("")
-DPSMeter.label:SetColor(1,1,0.9,0.9)
+--DPSMeter.label:SetColor(CREAM_DEF:UnpackRGBA())
 local dpsFrag = ZO_SimpleSceneFragment:New(DPSMeter)
 DPSMeter:SetHidden(true)
 -- for movable remove frags here and below and SetHidden false
@@ -336,11 +327,11 @@ TraderListingCounter:SetParent(ZO_TradingHouse)
 TraderListingCounter:SetDimensions(64,64)
 TraderListingCounter.label = WINDOW_MANAGER:CreateControl("TraderListingCounterLabel", TraderListingCounter, CT_LABEL)
 TraderListingCounter.label:SetAnchor(CENTER, TraderListingCounter, CENTER, 0, 0)
-TraderListingCounter.label:SetColor(1,1,0.9,1)
+--TraderListingCounter.label:SetColor(WHITE_DEF:UnpackRGBA())
 TraderListingCounter.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 TraderListingCounter.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 TraderListingCounter.label:SetFont("ZoFontWinH2")
-TraderListingCounter.label:SetText ("")
+TraderListingCounter.label:SetText("")
 --TraderListingCounter:SetTopmost()
 local traderListingFrag = ZO_SimpleSceneFragment:New(TraderListingCounter)
 TraderListingCounter:SetHidden(true)
@@ -353,11 +344,11 @@ TraderSalesTotal:SetParent(ZO_TradingHouse)
 TraderSalesTotal:SetDimensions(64,64)
 TraderSalesTotal.label = WINDOW_MANAGER:CreateControl("TraderSalesTotalLabel", TraderSalesTotal, CT_LABEL)
 TraderSalesTotal.label:SetAnchor(CENTER, TraderSalesTotal, CENTER, 0, 0)
-TraderSalesTotal.label:SetColor(1,1,0.9,1)
+--TraderSalesTotal.label:SetColor(WHITE_DEF:UnpackRGBA())
 TraderSalesTotal.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 TraderSalesTotal.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 TraderSalesTotal.label:SetFont("ZoFontWinH2")
-TraderSalesTotal.label:SetText ("")
+TraderSalesTotal.label:SetText("")
 --TraderSalesTotal:SetTopmost()
 local traderSalesFrag = ZO_SimpleSceneFragment:New(TraderSalesTotal)
 TraderSalesTotal:SetHidden(true)
@@ -409,14 +400,14 @@ CustomWithdrawBox:SetClampedToScreen(true)
 CustomWithdrawBox:SetDrawTier(DT_HIGH)
 CustomWithdrawBox.label = WINDOW_MANAGER:CreateControl("CustomWithdrawBoxlabel", CustomWithdrawBox, CT_LABEL)
 CustomWithdrawBox.label:SetFont("ZoFontGameLarge")
-CustomWithdrawBox.label:SetText("- WITHDRAW -")
-CustomWithdrawBox.label:SetColor(0.9,0.9,0.8,0.9)
+--CustomWithdrawBox.label:SetText(BROWN_DEF:Colorize(zo_strformat("- WITHDRAW -")))
+--CustomWithdrawBox.label:SetColor(BROWN_DEF:UnpackRGBA())
 CustomWithdrawBox.label:SetAnchor(TOP, CustomWithdrawBox, TOP, 0, 6)
 CustomWithdrawBox.BG = WINDOW_MANAGER:CreateControl("CustomWithdrawBoxBG", CustomWithdrawBox, CT_BACKDROP)
 CustomWithdrawBox.BG:SetAnchorFill(CustomWithdrawBox)
 CustomWithdrawBox.BG:SetCenterColor(0,0,0,1)
-CustomWithdrawBox.BG:SetEdgeColor(0.9,0.9,0.8,0.8)
-CustomWithdrawBox.BG:SetEdgeTexture(nil,2,2,2)
+CustomWithdrawBox.BG:SetEdgeColor(BROWN_DEF:UnpackRGBA())
+CustomWithdrawBox.BG:SetEdgeTexture(nil,2,2,4)
 CustomWithdrawBox.editbox = WINDOW_MANAGER:CreateControlFromVirtual("CustomWithdrawBoxEditBox", CustomWithdrawBox.BG, "ZO_DefaultEdit")
 CustomWithdrawBox.editbox:ClearAnchors()
 CustomWithdrawBox.editbox:SetAnchor(BOTTOM, CustomWithdrawBox, BOTTOM, 0, -8)
@@ -425,12 +416,12 @@ CustomWithdrawBox.editbox:SetMaxInputChars(4)
 CustomWithdrawBox.editbox:SetDimensions(36, 20)
 CustomWithdrawBox.editbox:SetDefaultText(" Qty:")
 CustomWithdrawBox.editbox:SetHandler("OnEnter", function(self)
-	local bagId, slotIndex = ZO_Inventory_GetBagAndIndex(CUSTOM_WITHDRAW_SLOT)
+	local bagId, slotIndex = ZO_Inventory_GetBagAndIndex(CUS_WTD_SLT)
 	local stackCount = GetSlotStackSize(bagId, slotIndex)
 	local text = tonumber(self:GetText()) or 0
 	local amount = math.min(text, stackCount - 1)
 	if amount > 0 then
-		WithdrawTake(CUSTOM_WITHDRAW_SLOT, amount)
+		WithdrawTake(CUS_WTD_SLT, amount)
 	end
 	self:LoseFocus()
 	CustomWithdrawBox:SetHidden(true)
@@ -479,16 +470,16 @@ local function OnPlayerActivated()
 				local itemNeeded = IsKnowledgeUnknown(itemLink)
 				if itemNeeded then return (itemNeeded .. itemLink) else return itemLink end
 			end)
-			local formattedText, saveTarget, _, originalText = origFormat(channelType, fromName, text, isCustomerService, fromDisplayName)
-			return formattedText, saveTarget, fromDisplayName, originalText
+			local fText, saveTarget, _, originalText = origFormat(channelType, fromName, text, isCustomerService, fromDisplayName)
+			return fText, saveTarget, fromDisplayName, originalText
 		end)
 	elseif not CHAT_HOOK and RD.acctVars.spamFilter then
 		CHAT_HOOK = true
 		local origFormat = CHAT_ROUTER:GetRegisteredMessageFormatters()[EVENT_CHAT_MESSAGE_CHANNEL]
 		CHAT_ROUTER:RegisterMessageFormatter(EVENT_CHAT_MESSAGE_CHANNEL, function(channelType, fromName, text, isCustomerService, fromDisplayName)
 			text = string.gsub(text, ".-(|H.:guild:.-|h.-|h).*", "[SPAM]: %1")
-			local formattedText, saveTarget, _, originalText = origFormat(channelType, fromName, text, isCustomerService, fromDisplayName)
-			return formattedText, saveTarget, fromDisplayName, originalText
+			local fText, saveTarget, _, originalText = origFormat(channelType, fromName, text, isCustomerService, fromDisplayName)
+			return fText, saveTarget, fromDisplayName, originalText
 		end)
 	end
 	if ARMORY_KEYBOARD.keybindStripDescriptor[2].enabled and RD.acctVars.lockArmory then
@@ -512,6 +503,8 @@ end
 ---------------------------------------------
 -------- MOUNT GROUP MEMBER --
 ---------------------------------------------
+local HAS_PASSENGER = false
+local PASSENGER_NAME = ""
 --/script df(tostring(DistanceToUnit("group1")))--player--companion--reticleover--reticleovertarget--groupX--groupXcompanion--playerpetX
 local function DistanceToUnit(unitID)
 	local _, selfX, selfY, selfH = GetUnitWorldPosition("player")
@@ -539,9 +532,9 @@ function PassengerStateChange(eventCode, isMounted)--> pre-declared local
 		HAS_PASSENGER = false
 		return
 	elseif mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount and hasFreePassengerSlot and HAS_PASSENGER then
-		HAS_PASSENGER = false CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", ("|cC99912" .. tostring(PASSENGER_NAME) .. " has dismounted|r"), nil, nil, nil, nil, nil, 5000, nil)
+		HAS_PASSENGER = false CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", CREAM_DEF:Colorize(zo_strformat(PASSENGER_NAME .. " has dismounted")), nil, nil, nil, nil, nil, 5000, nil)
 	elseif mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount and not hasFreePassengerSlot and not HAS_PASSENGER then
-		HAS_PASSENGER = true CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", ("|cC99912" .. tostring(GetPassengerName()) .. " is RidinDirty|r"), nil, nil, nil, nil, nil, 5000, nil)
+		HAS_PASSENGER = true CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", CREAM_DEF:Colorize(zo_strformat(PASSENGER_NAME .. " is RidinDirty")), nil, nil, nil, nil, nil, 5000, nil)
 	end
 	if mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount then zo_callLater(function() PassengerStateChange() end, 1000) end
 end
@@ -558,9 +551,9 @@ function RD.MountPlayer()-->> Global Keybind
 		if mountedState == MOUNTED_STATE_MOUNT_RIDER and hasEnabledGroupMount and hasFreePassengerSlot then isMountable = true else isMountable = false end
 		--if not ZO_ShouldPreferUserId() then displayNamePref = playerCharName else displayNamePref = playerName end
 		--displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
-		if playerName ~= USER_NAME and IsUnitOnline(playerID) and IsUnitInGroupSupportRange(playerID) and isMountable and DistanceToUnit(playerID) < 5.0 then
+		if playerName ~= USER_NAME and IsUnitOnline(playerID) and IsUnitInGroupSupportRange(playerID) and isMountable and DistanceToUnit(playerID) <= 5.0 then
 			if IsMounted() then CallSecureProtected("ToggleMount") end
-			CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", ("|cC99912Mounting " .. playerName .. "|r"), nil, nil, nil, nil, nil, 5000, nil)
+			CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", CREAM_DEF:Colorize(zo_strformat("Mounting " .. playerName)), nil, nil, nil, nil, nil, 5000, nil)
 			UseMountAsPassenger(playerName)
 			return
 		end
@@ -570,6 +563,7 @@ end
 ---------------------------------------------
 ------- TRAVEL FUNCTIONS --
 ---------------------------------------------
+local TRAVEL_TAB = {}
 local function SavedPlayerZone()
 	local savedPlayer = RD.acctVars.savedPlayer
 	for iD = 1, GetGroupSize() do
@@ -620,7 +614,7 @@ local function TravelQueueOn()
 	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_UNIT_DEATH_STATE_CHANGED, TravelQueueOff)
 	EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
 	PlaySound("GuildRoster_Added")
-	HourGlass.label:SetText("WAITING FOR COMBAT")
+	HourGlass.label:SetText(CREAM_DEF:Colorize(zo_strformat("WAITING FOR COMBAT")))
 	HourGlass:SetAlpha(1)
 	HourGlass.animation:PlayForward()
 	if SCENE_MANAGER:GetCurrentScene() == HUD_SCENE and GetUnitGender("player") == GENDER_MALE then
@@ -633,10 +627,10 @@ end
 function Travel()--> pre-declared local
 	if InPvpZone() then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You can not travel from this location.")) return end
 	if IsUnitDeadOrReincarnating("player") then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You are dead and can not travel.")) return end
-	local isKeybind = (not TRV_LNK_TAB.isPrimaryHome and not TRV_LNK_TAB.isOtherHome and not TRV_LNK_TAB.isPlayerHome and not TRV_LNK_TAB.isZone)
+	local isKeybind = (not TRAVEL_TAB.isPrimaryHome and not TRAVEL_TAB.isOtherHome and not TRAVEL_TAB.isPlayerHome and not TRAVEL_TAB.isZone)
 	local savedPlayer = RD.acctVars.savedPlayer
 	local travelOutside = RD.acctVars.travelOutside
-	if TRV_LNK_TAB.isPrimaryHome then
+	if TRAVEL_TAB.isPrimaryHome then
 		if IsUnitInCombat("player") then
 			if HourGlass:GetAlpha() == 1 then
 				TravelQueueOff(nil, nil, true)
@@ -651,7 +645,7 @@ function Travel()--> pre-declared local
 			RequestJumpToHouse(GetHousingPrimaryHouse(), travelOutside)
 			return
 		end
-	elseif TRV_LNK_TAB.isOtherHome then
+	elseif TRAVEL_TAB.isOtherHome then
 		if IsUnitInCombat("player") then
 			if HourGlass:GetAlpha() == 1 then
 				TravelQueueOff(nil, nil, true)
@@ -661,19 +655,19 @@ function Travel()--> pre-declared local
 				return
 			end
 		else
-			if IsCollectibleUnlocked(GetCollectibleIdForHouse(GetHouseID(TRV_LNK_TAB.word2))) then
+			if IsCollectibleUnlocked(GetCollectibleIdForHouse(GetHouseID(TRAVEL_TAB.word2))) then
 				if IsMounted() then CallSecureProtected("ToggleMount") end
-				df(RD_LOGO .. "Traveling to your " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TRV_LNK_TAB.word2))))
-				RequestJumpToHouse(GetHouseID(TRV_LNK_TAB.word2), travelOutside)
+				df(RD_LOGO .. "Traveling to your " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TRAVEL_TAB.word2))))
+				RequestJumpToHouse(GetHouseID(TRAVEL_TAB.word2), travelOutside)
 				return
 			else
 				if IsMounted() then CallSecureProtected("ToggleMount") end
-				df(RD_LOGO .. "Traveling to preview " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TRV_LNK_TAB.word2))))
-				RequestJumpToHouse(GetHouseID(TRV_LNK_TAB.word2), travelOutside)
+				df(RD_LOGO .. "Traveling to preview " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TRAVEL_TAB.word2))))
+				RequestJumpToHouse(GetHouseID(TRAVEL_TAB.word2), travelOutside)
 				return
 			end
 		end
-	elseif TRV_LNK_TAB.isPlayerHome then
+	elseif TRAVEL_TAB.isPlayerHome then
 		if IsUnitInCombat("player") then
 			if HourGlass:GetAlpha() == 1 then
 				TravelQueueOff(nil, nil, true)
@@ -684,11 +678,11 @@ function Travel()--> pre-declared local
 			end
 		else
 			if IsMounted() then CallSecureProtected("ToggleMount") end
-			df(RD_LOGO .. "Traveling to " .. (TRV_LNK_TAB.word1 .. "'s " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TRV_LNK_TAB.word2)))))
-			JumpToSpecificHouse(TRV_LNK_TAB.word1, GetHouseID(TRV_LNK_TAB.word2))
+			df(RD_LOGO .. "Traveling to " .. (TRAVEL_TAB.word1 .. "'s " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TRAVEL_TAB.word2)))))
+			JumpToSpecificHouse(TRAVEL_TAB.word1, GetHouseID(TRAVEL_TAB.word2))
 			return
 		end
-	elseif TRV_LNK_TAB.isZone or isKeybind then
+	elseif TRAVEL_TAB.isZone or isKeybind then
 		local spZone, spList = SavedPlayerZone()
 		local targetZone
 		if isKeybind and spZone then
@@ -714,7 +708,7 @@ function Travel()--> pre-declared local
 				end
 			end
 		else
-			if isKeybind then targetZone = GetUnitZone("player") else targetZone = TRV_LNK_TAB.word1 end
+			if isKeybind then targetZone = GetUnitZone("player") else targetZone = TRAVEL_TAB.word1 end
 			for iD = 1, GetGroupSize() do
 				local playerID = GetGroupUnitTagByIndex(iD)
 				local zoneIndex = GetUnitZoneIndex(playerID)
@@ -788,31 +782,28 @@ function Travel()--> pre-declared local
 end
 
 function RD.Travel()-->> Global Keybind
-	ZO_ClearTable(TRV_LNK_TAB)
+	ZO_ClearTable(TRAVEL_TAB)
 	Travel()
 end
 ---------------------------------------------
 ------ AUTO BANK & STORAGE STACKER --
 ---------------------------------------------
+--if IsESOPlusSubscriber() then
 local function CheckBankMemory()
 	zo_callLater(function()
-		local found = false
-		for i, v in pairs(RD.acctVars["Banked Memory"]) do
-			if i ~= nil and i ~= "version" then
-				for slotIndex = 0, GetBagSize(BAG_BANK) - 1 do
-					if i == GetItemId(BAG_BANK, slotIndex) then found = true break end
-				end
-				if IsESOPlusSubscriber() then
-					for slotIndex = 0, GetBagSize(BAG_SUBSCRIBER_BANK) - 1 do
-						if i == GetItemId(BAG_SUBSCRIBER_BANK, slotIndex) then found = true break end
-					end
-				end
-				if not found then
-					df(RD_LOGO .. "|cFFA2A2MISSING:|r --> " .. tostring(v))
-				end
-			end
-			found = false
+		local bankList ={}
+		for slotIndex = 0, GetBagSize(BAG_BANK) - 1 do
+			bankList[GetItemId(BAG_BANK, slotIndex)] = GetItemLink(BAG_BANK, slotIndex, LINK_STYLE_BRACKETS)
 		end
+		for slotIndex = 0, GetBagSize(BAG_SUBSCRIBER_BANK) - 1 do
+			bankList[GetItemId(BAG_SUBSCRIBER_BANK, slotIndex)] = GetItemLink(BAG_SUBSCRIBER_BANK, slotIndex, LINK_STYLE_BRACKETS)
+		end
+		for i, v in pairs(RD.acctVars["Banked Memory"]) do
+			if i and i ~= "version" and not bankList[i] then
+				df(RD_LOGO .. LTRED_DEF:Colorize(zo_strformat("MISSING:")) .. " --> " .. tostring(v))
+			end
+		end
+		bankList = nil
 	end, 2000)
 end
 
@@ -835,25 +826,25 @@ local function DepositCurrency(eventCode, bagId)
 	end
 	if RD.acctVars.apDeposit then
 		if (carriedAP < apReserve) and ((apReserve - carriedAP) < GetBankedCurrencyAmount(CURT_ALLIANCE_POINTS)) then
-			df(RD_LOGO .. "Withdrew:" .. AP_ICON .. "|c339933" .. ZO_LocalizeDecimalNumber(apReserve - carriedAP) .. "|r")
+			df(RD_LOGO .. "Withdrew:" .. AP_ICON .. AP_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(apReserve - carriedAP))))
 			WithdrawCurrencyFromBank(CURT_ALLIANCE_POINTS, apReserve - carriedAP)
 		elseif (carriedAP > apReserve) then
-			df(RD_LOGO .. "Deposited:" .. AP_ICON .. "|c339933" .. ZO_LocalizeDecimalNumber(carriedAP - apReserve) .. "|r")
+			df(RD_LOGO .. "Deposited:" .. AP_ICON .. AP_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(carriedAP - apReserve))))
 			DepositCurrencyIntoBank(CURT_ALLIANCE_POINTS, carriedAP - apReserve)
 		end
 	end
 	if RD.acctVars.telvarDeposit then
 		if (carriedTelvar < telvarReserve) and ((telvarReserve - carriedTelvar) < GetBankedCurrencyAmount(CURT_TELVAR_STONES)) then
-			df(RD_LOGO .. "Withdrew:" .. TELVAR_ICON .. "|c33CCCC" .. ZO_LocalizeDecimalNumber(telvarReserve - carriedTelvar) .. "|r")
+			df(RD_LOGO .. "Withdrew:" .. TELVAR_ICON .. TELV_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(telvarReserve - carriedTelvar))))
 			WithdrawCurrencyFromBank(CURT_TELVAR_STONES, telvarReserve - carriedTelvar)
 		elseif (carriedTelvar > telvarReserve) then
-			df(RD_LOGO .. "Deposited:" .. TELVAR_ICON .. "|c33CCCC" .. ZO_LocalizeDecimalNumber(carriedTelvar - telvarReserve) .. "|r")
+			df(RD_LOGO .. "Deposited:" .. TELVAR_ICON .. TELV_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(carriedTelvar - telvarReserve))))
 			DepositCurrencyIntoBank(CURT_TELVAR_STONES, carriedTelvar - telvarReserve)
 		end
 	end
 	if RD.acctVars.voucherDeposit then
 		if (carriedVoucher > 0) then
-			df(RD_LOGO .. "Deposited:" .. VOUCHER_ICON .. "|cFFEECC" .. ZO_LocalizeDecimalNumber(carriedVoucher) .. "|r")
+			df(RD_LOGO .. "Deposited:" .. VOUCHER_ICON .. CREAM_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(carriedVoucher))))
 			DepositCurrencyIntoBank(CURT_WRIT_VOUCHERS, carriedVoucher)
 		end
 	end
@@ -1042,17 +1033,20 @@ end
 
 local function WithdrawMenu(inventorySlot, slotActions)
 	if not ValidWithdrawContainer(inventorySlot, 1) then return end
-	CUSTOM_WITHDRAW_SLOT = inventorySlot
+	CUS_WTD_SLT = inventorySlot
 	AddCustomMenuItem("Withdraw 1", function()
 		WithdrawTake(inventorySlot, 1)
 	end)
 	if ValidWithdrawContainer(inventorySlot, 2) then
 		AddCustomMenuItem("Withdraw ?", function()
+			local bagId, slotIndex = ZO_Inventory_GetBagAndIndex(inventorySlot)
+			local iconPath = GetItemInfo(bagId, slotIndex)
 			local x, y = GetUIMousePosition()
 			CustomWithdrawBox:ClearAnchors()
 			CustomWithdrawBox:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x - (CustomWithdrawBox:GetWidth() / 2), y - (CustomWithdrawBox:GetHeight() * 2))
-			CustomWithdrawBox:SetHidden(false)
+			CustomWithdrawBox.label:SetText(BROWN_DEF:Colorize(zo_strformat("- WITHDRAW -\n  |t24:24:" .. iconPath .. "|t")))
 			CustomWithdrawBox.editbox:SetText("")
+			CustomWithdrawBox:SetHidden(false)
 			CustomWithdrawBox.editbox:TakeFocus()
 		end)
 	end
@@ -1166,7 +1160,7 @@ local function JunkManager(eventCode, bagId, slotIndex, isNewItem, soundCategory
 			end
 		end
 		if stolenValue > 0 then
-			df(RD_LOGO .. "|cFFA2A2*PREMIUM EXPORTS*|r -->" .. GOLD_ICON .. ZO_LocalizeDecimalNumber(stolenValue)
+			df(RD_LOGO .. LTRED_DEF:Colorize(zo_strformat("*PREMIUM EXPORTS*:")) .. " --> " .. GOLD_ICON .. ZO_LocalizeDecimalNumber(stolenValue)
 				.. " (+" .. (GetItemSellValueWithBonuses(bagId, slotIndex) * ((GetTotalFenceHagglingBonus() + 100) / 100)) .. ")")
 		end
 	end
@@ -1176,11 +1170,11 @@ local function JunkManager(eventCode, bagId, slotIndex, isNewItem, soundCategory
 		if RD.acctVars.destroyLQStolen and IsItemStolen(bagId, slotIndex) and GetItemLinkDisplayQuality(itemLink) <= 1 and
 			(GetItemSellValueWithBonuses(bagId, slotIndex) < 60 and not LOOT_TABLE[itemId]) then
 				DestroyItem(bagId, slotIndex)
-				if not RD.acctVars.junkSilentMode then df(RD_LOGO .. "|cFFA2A2Destroying|r " .. itemLink) end
+				if not RD.acctVars.junkSilentMode then df(RD_LOGO .. LTRED_DEF:Colorize(zo_strformat("DESTROYING: ")) .. itemLink) end
 		elseif RD.acctVars.destroyUnsellable and RD.junkMemory[itemId] ~= nil and
 			GetItemSellInformation(bagId, slotIndex) == ITEM_SELL_INFORMATION_CANNOT_SELL then
 				DestroyItem(bagId, slotIndex)
-				if not RD.acctVars.junkSilentMode then df(RD_LOGO .. "|cFFA2A2Destroying|r " .. itemLink) end
+				if not RD.acctVars.junkSilentMode then df(RD_LOGO .. LTRED_DEF:Colorize(zo_strformat("DESTROYING: ")) .. itemLink) end
 		else
 			SetItemIsJunk(bagId, slotIndex, true)
 			if not RD.acctVars.junkSilentMode then df(RD_LOGO .. "Moved " .. itemLink .. " to junk!") end
@@ -1292,7 +1286,7 @@ local function LootManager(eventCode, receivedBy, itemLink, quantity, _, lootTyp
 		local traitType, traitDesc = GetItemLinkTraitInfo(itemLink)
 		local traitName = ""
 		if lootType == LOOT_TYPE_ANTIQUITY_LEAD then leadHeader = "LEAD: " end
-		if traitType ~= 0 then traitName = (" |cC0C0C0[" .. string.lower(GetString("SI_ITEMTRAITTYPE", traitType)) .. "]|r") end
+		if traitType ~= 0 then traitName = LTGREY_DEF:Colorize(zo_strformat("[" .. string.lower(GetString("SI_ITEMTRAITTYPE", traitType)) .. "]")) end
 		if quantity > 1 then quantity = (" x" .. quantity) else quantity = "" end
 		if isSelf then receivedBy = "" else receivedBy = (" --> " .. ZO_LinkHandler_CreatePlayerLink(zo_strformat("<<1>>", receivedBy))) end
 		df(zo_strformat(RD_LOGO .. leadHeader .. needHeader .. itemLink .. traitName .. quantity .. receivedBy))
@@ -1314,7 +1308,7 @@ local function TooltipLeadInfo(control, slot)
 		control:AddLine(("Collected: " .. tostring(numAcquired) .. " / " .. tostring(numEntries)), "ZoFontWinH4", r, g, b)
 	else
 		control:AddLine("")
-		control:AddLine("|c00FF00Use to add to your codex library.|r")
+		control:AddLine(GREEN_DEF:Colorize(zo_strformat("Use to add to your codex library.")))
 		ZO_Tooltip_AddDivider(control)
 		control:AddLine(("Collected: " .. tostring(numAcquired) .. " / " .. tostring(numEntries)), "ZoFontWinH4", r, g, b)
 	end
@@ -1368,20 +1362,20 @@ local function NeedsAndPrice(control, slot)
 	if itemData.purchasePrice and RD.acctVars.traderEnhance then
 		if itemData.stackCount > 1 and TRADING_HOUSE:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then
 			if itemData.purchasePrice > (TTCStackPrice * 1.2) then
-				SellPriceControl:SetText("|cFFA2A2" .. ZO_LocalizeDecimalNumber(itemData.purchasePrice) .. "|r" .. GOLD_ICON .. "\n@ " .. ZO_LocalizeDecimalNumber(zo_roundToNearest((tonumber(itemData.purchasePrice) / tonumber(itemData.stackCount)), 1)))
+				SellPriceControl:SetText(LTRED_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(itemData.purchasePrice))) .. GOLD_ICON .. "\n@ " .. ZO_LocalizeDecimalNumber(zo_roundToNearest((tonumber(itemData.purchasePrice) / tonumber(itemData.stackCount)), 1)))
 			else
 				SellPriceControl:SetText(ZO_LocalizeDecimalNumber(itemData.purchasePrice) .. GOLD_ICON .. "\n@ " .. ZO_LocalizeDecimalNumber(zo_roundToNearest((tonumber(itemData.purchasePrice) / tonumber(itemData.stackCount)), 1)))
 			end
 		elseif itemData.purchasePrice > (TTCStackPrice * 1.2) then
-			SellPriceControl:SetText("|cFFA2A2" .. ZO_LocalizeDecimalNumber(itemData.purchasePrice) .. "|r" .. GOLD_ICON)
+			SellPriceControl:SetText(LTRED_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(itemData.purchasePrice))) .. GOLD_ICON)
 		elseif itemData.purchasePrice < (TTCStackPrice * 0.95) and TRADING_HOUSE:GetCurrentMode() ~= ZO_TRADING_HOUSE_MODE_LISTINGS then
-			SellPriceControl:SetText("|c7BF1A8" .. ZO_LocalizeDecimalNumber(itemData.purchasePrice) .. "|r" .. GOLD_ICON)
+			SellPriceControl:SetText(LTGREEN_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(itemData.purchasePrice))) .. GOLD_ICON)
 		end
 	elseif TRADING_HOUSE:GetCurrentMode() ~= ZO_TRADING_HOUSE_MODE_BROWSE and TRADING_HOUSE:GetCurrentMode() ~= ZO_TRADING_HOUSE_MODE_LISTINGS then
 		if itemData.stackCount > 1 then
-			SellPriceControl:SetText("|cC99912" .. tostring(ZO_LocalizeDecimalNumber(zo_roundToNearest(TTCStackPrice, 1))) .. GOLD_ICON .. "\n@ " .. tostring(ZO_LocalizeDecimalNumber(zo_roundToNearest(TTCPrice, 1))))
+			SellPriceControl:SetText(BROWN_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(zo_roundToNearest(TTCStackPrice, 1)) .. GOLD_ICON .. "\n@ " .. ZO_LocalizeDecimalNumber(zo_roundToNearest(TTCPrice, 1)))))
 		else
-			SellPriceControl:SetText("|cC99912" .. tostring(ZO_LocalizeDecimalNumber(zo_roundToNearest(TTCStackPrice, 1))) .. "|r" .. GOLD_ICON)
+			SellPriceControl:SetText(BROWN_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(zo_roundToNearest(TTCStackPrice, 1)) .. GOLD_ICON)))
 		end
 	end
 end
@@ -1518,7 +1512,7 @@ local function TraderEnhanceToggle(toggle)
 			if mode == ZO_TRADING_HOUSE_MODE_LISTINGS then
 				zo_callLater(function()
 					if TRADING_HOUSE:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then
-						TraderSalesTotal.label:SetText (tostring(ZO_LocalizeDecimalNumber(GetTotalListingsValue())) .. " " .. GOLD_ICON .. " TOTAL")
+						TraderSalesTotal.label:SetText(CREAM_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(GetTotalListingsValue()) .. " " .. GOLD_ICON .. " TOTAL")))
 						TraderSalesTotal:SetAlpha(1)
 					end
 				end, SEARCH_DELAY)
@@ -1528,11 +1522,11 @@ local function TraderEnhanceToggle(toggle)
 		end)
 		SecurePostHook(TRADING_HOUSE, "UpdateForGuildChange", function()
 			local count, countmax = GetTradingHouseListingCounts()
-			TraderListingCounter.label:SetText ("Listings " .. tostring(count) .. " of " .. tostring(countmax))
+			TraderListingCounter.label:SetText(CREAM_DEF:Colorize(zo_strformat("Listings " .. count .. " of " .. countmax)))
 			if TRADING_HOUSE:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then
 				zo_callLater(function()
 					if TRADING_HOUSE:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then
-						TraderSalesTotal.label:SetText (tostring(ZO_LocalizeDecimalNumber(GetTotalListingsValue())) .. " " .. GOLD_ICON .. " TOTAL")
+						TraderSalesTotal.label:SetText(CREAM_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(GetTotalListingsValue()) .. " " .. GOLD_ICON .. " TOTAL")))
 						TraderSalesTotal:SetAlpha(1)
 					end
 				end, SEARCH_DELAY)
@@ -1543,11 +1537,11 @@ local function TraderEnhanceToggle(toggle)
 		SecurePostHook(TRADING_HOUSE, "OnResponseReceived", function(responseType, result)
 			if result == TRADING_HOUSE_RESULT_POST_PENDING or result == TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING then
 				local count, countmax = GetTradingHouseListingCounts()
-				TraderListingCounter.label:SetText ("Listings " .. tostring(count) .. " of " .. tostring(countmax))
+				TraderListingCounter.label:SetText(CREAM_DEF:Colorize(zo_strformat("Listings " .. count .. " of " .. countmax)))
 				if TRADING_HOUSE:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then
 					zo_callLater(function()
 						if TRADING_HOUSE:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then
-							TraderSalesTotal.label:SetText (tostring(ZO_LocalizeDecimalNumber(GetTotalListingsValue())) .. " " .. GOLD_ICON .. " TOTAL")
+							TraderSalesTotal.label:SetText(CREAM_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(GetTotalListingsValue()) .. " " .. GOLD_ICON .. " TOTAL")))
 							TraderSalesTotal:SetAlpha(1)
 						end
 					end, SEARCH_DELAY)
@@ -1579,11 +1573,20 @@ end
 ---------------------------------------------
 -------- AP, VET & TELVAR LOG TO CHAT --
 ---------------------------------------------
+local AVP_PROCESSING = false
+local TICK_REASON = nil
+local REASON_INFO = nil
+local AVP_DATA = {
+	apGain = 0,
+	telvDiff = 0,
+	vetGain = 0,
+}
+
 local function OutputAVPData()
 	local dataReady = AVP_DATA.apGain > RD.acctVars.minimumAVT or
 		AVP_DATA.telvDiff > RD.acctVars.minimumAVT or AVP_DATA.telvDiff < -RD.acctVars.minimumAVT or
 			AVP_DATA.vetGain > RD.acctVars.minimumAVT
-	local formattedText = ""
+	local fText = ""
 	local tickReason = "Gained: "
 	if dataReady and AVP_DATA.apGain ~= 0 then
 		if TICK_REASON and REASON_INFO and TICK_REASON == CURRENCY_CHANGE_REASON_OFFENSIVE_KEEP_REWARD then
@@ -1594,20 +1597,20 @@ local function OutputAVPData()
 			tickReason = (GetKeepName(REASON_INFO) .. " Repair: ")
 		end
 		tickReason = tickReason:gsub("Castle ", ""):gsub("Fort ", ""):gsub(" Keep", ""):gsub(" Outpost", ""):gsub(" District", "")
-		formattedText = tostring(RD_LOGO .. tickReason .. AP_ICON .. "|c339933" .. ZO_LocalizeDecimalNumber(AVP_DATA.apGain) .. "|r")
+		fText = tostring(RD_LOGO .. tickReason .. AP_ICON .. AP_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.apGain))))
 	end
 	if dataReady and AVP_DATA.telvDiff ~= 0 then
-		if formattedText == "" then
+		if fText == "" then
 			if AVP_DATA.telvDiff > 0 then
-				formattedText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. "|c33CCCC" .. ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]|r")
+				fText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. TELV_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]")))
 			else
-				formattedText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. "|ccc0000" .. ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]|r")
+				fText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. LTRED_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]")))
 			end
 		else
 			if AVP_DATA.telvDiff > 0 then
-				formattedText = tostring(formattedText .. " " .. TELVAR_ICON .. "|c33CCCC" .. ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]|r")
+				fText = tostring(fText .. " " .. TELVAR_ICON .. TELV_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]")))
 			else
-				formattedText = tostring(formattedText .. " " .. TELVAR_ICON .. "|ccc0000" .. ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]|r")
+				fText = tostring(fText .. " " .. TELVAR_ICON .. LTRED_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]")))
 			end
 		end
 	end
@@ -1617,15 +1620,15 @@ local function OutputAVPData()
 		local rewardTrackId = GetRewardTrackIdFromReferenceTrackId(trackType, GetActiveReferenceTrackIdsForRewardTrackType(trackType))
 		local totalNeeded = GetTotalProgressAtRewardTrackTier(rewardTrackId, currTierIndex)
 		local percent = (currProgress / totalNeeded) * 100
-		if formattedText == "" then
+		if fText == "" then
 			if percent > 100 then percent = percent - (math.floor(percent / 100) * 100) end
-			formattedText = tostring(RD_LOGO .. tickReason .. VETERANCY_ICON .. "|cC0C0C0" .. zo_roundToNearest(percent, 0.01) .. "%%|r")
+			fText = tostring(RD_LOGO .. tickReason .. VETERANCY_ICON .. LTGREY_DEF:Colorize(zo_strformat(zo_roundToNearest(percent, 0.01) .. "%%")))
 		else
 			if percent > 100 then percent = percent - (math.floor(percent / 100) * 100) end
-			formattedText = tostring(formattedText .. " " .. VETERANCY_ICON .. "|cC0C0C0" .. zo_roundToNearest(percent, 0.01) .. "%%|r")
+			fText = tostring(fText .. " " .. VETERANCY_ICON .. LTGREY_DEF:Colorize(zo_strformat(zo_roundToNearest(percent, 0.01) .. "%%")))
 		end
 	end
-	if formattedText ~= "" then
+	if fText ~= "" then
 		if TICK_REASON and (TICK_REASON == CURRENCY_CHANGE_REASON_OFFENSIVE_KEEP_REWARD or TICK_REASON == CURRENCY_CHANGE_REASON_DEFENSIVE_KEEP_REWARD) then
 			PlaySound("Duel_Accepted")
 		else
@@ -1636,7 +1639,7 @@ local function OutputAVPData()
 		AVP_DATA.vetGain = 0
 		TICK_REASON = nil
 		REASON_INFO = nil
-		df(tostring(formattedText))
+		df(tostring(fText))
 		AVP_PROCESSING = false
 	else
 		AVP_DATA.apGain = 0
@@ -1744,17 +1747,17 @@ local function PvpKillFeed(eventCode, killLoc, killDispName, killCharName, killA
 		PlaySound("Ability_Companion_Ultimate_Ready_Sound")
 		if GetSetting_Bool(SETTING_TYPE_UI, UI_SETTING_SHOW_PVP_KILL_FEED_NOTIFICATIONS) then return end
 		if GetUnitDisplayName('player') == killDispName then
-			df(RD_LOGO .. " |cCC6600You killed " .. tostring(vicDispName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. " / " .. tostring(zo_round((RD.acctVars.pvpKills / math.max(1, RD.acctVars.pvpDeaths)) * 100)) .. "%%]|r")
+			df(RD_LOGO .. BROWN_DEF:Colorize(zo_strformat("You killed " .. vicDispName .. " [K-" .. RD.acctVars.pvpKills .. " / D-" .. RD.acctVars.pvpDeaths .. " / " .. zo_round((RD.acctVars.pvpKills / math.max(1, RD.acctVars.pvpDeaths)) * 100) .. "%%]")))
 		else
-			df(RD_LOGO .. " |cCC6600" .. killDispName .. " killed " .. tostring(vicDispName) .. "|r")
+			df(RD_LOGO .. BROWN_DEF:Colorize(zo_strformat(killDispName .. " killed " .. tostring(vicDispName))))
 		end
 	elseif (GetUnitDisplayName('player') == vicDispName or IsPlayerInGroup(vicDispName)) and not isKillLoc then
 		if GetUnitDisplayName('player') == vicDispName then RD.acctVars.pvpDeaths = (RD.acctVars.pvpDeaths + 1) end
 		if GetSetting_Bool(SETTING_TYPE_UI, UI_SETTING_SHOW_PVP_KILL_FEED_NOTIFICATIONS) then return end
 		if GetUnitDisplayName('player') == vicDispName then
-			df(RD_LOGO .. "|cCC6600Killed by " .. tostring(killDispName) .. " [K-" .. tostring(RD.acctVars.pvpKills) .. " / D-" .. tostring(RD.acctVars.pvpDeaths) .. "]|r")
+			df(RD_LOGO .. BROWN_DEF:Colorize(zo_strformat("Killed by " .. killDispName .. " [K-" .. RD.acctVars.pvpKills .. " / D-" .. RD.acctVars.pvpDeaths .. "]")))
 		else
-			df(RD_LOGO .. "|cCC6600" .. vicDispName .. " killed by " .. tostring(killDispName) .. "|r")
+			df(RD_LOGO .. BROWN_DEF:Colorize(zo_strformat(vicDispName .. " killed by " .. killDispName)))
 		end
 	end
 end
@@ -1778,7 +1781,7 @@ local function SetClearKillFeed(isSetting)
 		local whole_days = math.floor(diff_days)
 		local wholedays_secs = whole_days * ONE_DAY
 		RD.acctVars.pvpKillsReset = RD.acctVars.pvpKillsReset + wholedays_secs
-		zo_callLater(function() df(RD_LOGO .. "|cCC6600PvP Kill Feed *DAILY RESET*|r") end, 7000)
+		zo_callLater(function() df(RD_LOGO .. BROWN_DEF:Colorize(zo_strformat("PvP Kill Feed *DAILY RESET*"))) end, 7000)
 	end
 	RD.acctVars.pvpKills = 0
 	RD.acctVars.pvpDeaths = 0
@@ -1934,7 +1937,7 @@ end
 local function CompanionDeathState(eventCode, unitTag, isDead)
 	if isDead then
 		local companionName = zo_strformat("<<1>>", GetUnitName(unitTag))--<< Strip Genders
-		CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "Console_Game_Enter", ("|ccc0000WARNING! " .. companionName .. " DIED...|r"), nil, nil, nil, nil, nil, 5000, nil)
+		CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "Console_Game_Enter", LTRED_DEF:Colorize(zo_strformat("WARNING! " .. companionName .. " DIED...")), nil, nil, nil, nil, nil, 5000, nil)
 		if ALPHA_LIST[USER_NAME] and not IsUnitDeadOrReincarnating("player") then-->> TESTING
 			ASSISTANT_ID = GetUnlockedAssistant()
 			if ASSISTANT_ID then
@@ -1980,6 +1983,7 @@ end
 --isQuestAdvance = (i == 1 and choice == CHATTER_START_ADVANCE_COMPLETABLE_QUEST_CONDITIONS)
 --isQuestCompletion = (i == 1 and choice == CHATTER_START_COMPLETE_QUEST)
 --isBankerNPC = (i == 3 and choice == CHATTER_START_TRADINGHOUSE)
+local SKP_DLG_TAB = {}
 local choiceTable = {
 	[1200] = true,--CHATTER_START_BANK
 	[600] = true,--CHATTER_START_SHOP
@@ -1990,18 +1994,18 @@ local choiceTable = {
 }
 --df(tostring(optType)) --CHATTER_START_STABLE --AttemptForceLock()
 local function SkipDialog(eventCode, optCount)
-	local optTable = {}
 	for i = 1, optCount do
         local optStr, optType = GetChatterOption(i)
-        optTable[i] = optType
+        SKP_DLG_TAB[i] = optType
 	end
-	if choiceTable[optTable[1]] and (optTable[2] == nil or optTable[2] == CHATTER_START_GUILDKIOSK_BID) then
+	if choiceTable[SKP_DLG_TAB[1]] and (SKP_DLG_TAB[2] == nil or SKP_DLG_TAB[2] == CHATTER_START_GUILDKIOSK_BID) then
 		if HasWritQuest() then
 			ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", "Skip dialogs disabled while writs active.")
 		else
 			SelectChatterOption(1)
 		end
 	end
+	ZO_ClearTable(SKP_DLG_TAB)
 end
 
 local function SkipDialogsToggle(toggle)
@@ -2042,7 +2046,7 @@ end
 local function PvPAutoQueue(eventCode, id, isGroup, state)
 	if state == CAMPAIGN_QUEUE_REQUEST_STATE_CONFIRMING then
 		PlaySound("GuildRoster_Added")
-		HourGlass.label:SetText ("ENTERING: " .. GetCampaignName(id))
+		HourGlass.label:SetText(CREAM_DEF:Colorize(zo_strformat("ENTERING: " .. GetCampaignName(id))))
 		HourGlass:SetAlpha(1)
 		HourGlass.animation:PlayForward()
 		ConfirmCampaignEntry(id, isGroup, true)
@@ -2149,7 +2153,7 @@ local function CombatReticle()
 			end
 		end
 		if immuneEnd ~= 0 then
-			TauntCounter.label:SetColor(1,0,0,0.9)
+			TauntCounter.label:SetColor(LTRED_DEF:UnpackRGBA())
 			TauntCounter.label:SetText("IMMUNE")
 			InCombat:SetAlpha(0)
 			TauntCounter:SetAlpha(1)
@@ -2158,12 +2162,12 @@ local function CombatReticle()
 			local timeLeft = zo_roundToNearest(tauntEnd - GetFrameTimeSeconds(), 1)
 			if playerTaunt then
 				if timeLeft <= 3 then
-					TauntCounter.label:SetColor(1,1,0,0.9)
+					TauntCounter.label:SetColor(YELLOW_DEF:UnpackRGBA())
 				else
-					TauntCounter.label:SetColor(0,1,0,0.9)
+					TauntCounter.label:SetColor(GREEN_DEF:UnpackRGBA())
 				end
 			else
-				TauntCounter.label:SetColor(1,1,0.9,0.9)
+				TauntCounter.label:SetColor(CREAM_DEF:UnpackRGBA())
 			end
 			TauntCounter.label:SetText(timeLeft)
 			InCombat:SetAlpha(0)
@@ -2178,18 +2182,28 @@ local function CombatReticle()
 	end
 end
 
+local DPS_STATS = {}
+local DPS_RESULTS = {
+    [ACTION_RESULT_DAMAGE] = true,
+    [ACTION_RESULT_CRITICAL_DAMAGE] = true,
+    [ACTION_RESULT_DOT_TICK] = true,
+    [ACTION_RESULT_DOT_TICK_CRITICAL] = true,
+    [ACTION_RESULT_BLOCKED_DAMAGE] = true,
+	[ACTION_RESULT_DAMAGE_SHIELDED] = true,
+}
+
 local function CollectDamage(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType,
 	sourceName, sourceUnitType, targetName, targetUnitType, hitValue, powerType, damageType, somelog, sourceUnitId, targetUnitId, abilityId, overflow)
 		if not InPvpZone() then
 			if targetType == COMBAT_UNIT_TYPE_PLAYER or isError or not DPS_RESULTS[result] or (overflow > 0 and not IsUnitInCombat("player")) then return end
-			if DPS_STATS.damageDone == nil then DPS_STATS.startTime = GetGameTimeMilliseconds() else DPS_STATS.endTime = GetGameTimeMilliseconds() end
+			if not DPS_STATS.damageDone then DPS_STATS.startTime = GetGameTimeMilliseconds() else DPS_STATS.endTime = GetGameTimeMilliseconds() end
 			DPS_STATS.damageDone = (DPS_STATS.damageDone or 0) + hitValue
 		end
 end
 
 local function UpdateDPS()
 	if (DPS_STATS.damageDone or 0) > 0 then
-		DPSMeter.label:SetText("DPS: " .. tostring(ZO_LocalizeDecimalNumber(zo_roundToNearest(DPS_STATS.damageDone / (GetGameTimeMilliseconds() - DPS_STATS.startTime), 0.1))) .. "K")
+		DPSMeter.label:SetText(CREAM_DEF:Colorize(zo_strformat("DPS: " .. ZO_LocalizeDecimalNumber(zo_roundToNearest(DPS_STATS.damageDone / (GetGameTimeMilliseconds() - DPS_STATS.startTime), 0.1)) .. "K")))
 	end
 end
 
@@ -2206,7 +2220,7 @@ local function CombatState(eventCode, inCombat)
 			EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_CombatReticle", 500, CombatReticle)
 			EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CombatReticle", EVENT_RETICLE_TARGET_CHANGED, CombatReticle)
 			DPSMeter.label:SetText("")
-			DPSMeter.label:SetColor(1,1,0.9,0.9)
+			--DPSMeter.label:SetColor(CREAM_DEF:UnpackRGBA())
 			EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_DpsMeter", 1000, UpdateDPS)
 		else
 			InCombat:SetAlpha(1)
@@ -2216,9 +2230,9 @@ local function CombatState(eventCode, inCombat)
 		if not InPvpZone() then
 			EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_DpsMeter")
 			if not IsUnitDead("player") and (DPS_STATS.damageDone or 0) > 0 then
-				DPSMeter.label:SetText("DPS: " .. tostring(ZO_LocalizeDecimalNumber(zo_roundToNearest(DPS_STATS.damageDone / ((DPS_STATS.endTime or DPS_STATS.startTime + 1000) - DPS_STATS.startTime), 0.1))) .. "K")
-				DPSMeter.label:SetColor(0,1,0,0.9)
-				EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_DpsMeterOff", 8000, ShutDownDPS)
+				DPSMeter.label:SetText(GREEN_DEF:Colorize(zo_strformat("DPS: " .. ZO_LocalizeDecimalNumber(zo_roundToNearest(DPS_STATS.damageDone / ((DPS_STATS.endTime or DPS_STATS.startTime + 1000) - DPS_STATS.startTime), 0.1)) .. "K")))
+				--DPSMeter.label:SetColor(GREEN_DEF:UnpackRGBA())
+				EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_DpsMeterOff", 10000, ShutDownDPS)
 			else
 				DPSMeter.label:SetText("")
 			end
@@ -2256,6 +2270,7 @@ end
 ---------------------------------------------
 --------- FURNISHING CRAFTING SEARCH BAR --
 ---------------------------------------------
+local CRAFT_TAB = {}
 local function CraftingModeSelector(eventCode, stationType, sameStation, craftMode)
 	if not sameStation and CraftSearchBox:GetText() ~= "" then
 		if stationType == CRAFTING_TYPE_ALCHEMY then
@@ -2283,7 +2298,7 @@ local function CraftingSearchToggle(toggle)
 		ZO_PreHook(ZO_Provisioner, "RefreshRecipeList", function()
 			for _, list in pairs(PROVISIONER_MANAGER:GetRecipeListData(GetCraftingInteractionType())) do
 				for _, recipe in ipairs(list.recipes) do
-					CRAFT_TABLE[recipe.resultItemId] = zo_strlower(recipe.name)
+					CRAFT_TAB[recipe.resultItemId] = zo_strlower(recipe.name)
 				end
 			end
 		end)
@@ -2291,7 +2306,7 @@ local function CraftingSearchToggle(toggle)
 			local text = zo_strlower(CraftSearchBox:GetText())
 			if text == "" or self.filterType ~= PROVISIONER_SPECIAL_INGREDIENT_TYPE_FURNISHING then return false end
 			local resultItemId = select(10, ...)
-			return not (CRAFT_TABLE[resultItemId] or ""):find(text, 1, true)
+			return not (CRAFT_TAB[resultItemId] or ""):find(text, 1, true)
 		end)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CraftingInteract", EVENT_CRAFTING_STATION_INTERACT, CraftingModeSelector)
 	else
@@ -2340,7 +2355,7 @@ end
 
 if not Teleport and not EasyTravel then-- Compatibility
 	SLASH_COMMANDS["/tp"] = function (options)
-		ZO_ClearTable(TRV_LNK_TAB)
+		ZO_ClearTable(TRAVEL_TAB)
 		local word = {}
 		for words in string.gmatch(options, "%S+") do
 			table.insert(word, words)
@@ -2351,7 +2366,7 @@ if not Teleport and not EasyTravel then-- Compatibility
 		local isOtherHome = (string.lower(word[1]) == "home" and word[2] ~= nil)
 		local isPlayerHome = (string.find(word[1], "@", 1, true) and word[2] ~= nil)
 		local isZone = (string.lower(word[1]) ~= "home" and word[2] == nil)
-		TRV_LNK_TAB = {
+		TRAVEL_TAB = {
 			word1 = word[1],
 			word2 = word[2],
 			isPrimaryHome = (string.lower(word[1]) == "home" and word[2] == nil),
@@ -2359,7 +2374,8 @@ if not Teleport and not EasyTravel then-- Compatibility
 			isPlayerHome = (string.find(word[1], "@", 1, true) and word[2] ~= nil),
 			isZone = (string.lower(word[1]) ~= "home" and word[2] == nil),
 		}
-		local isInvalid = (not TRV_LNK_TAB.isPrimaryHome and not TRV_LNK_TAB.isOtherHome and not TRV_LNK_TAB.isPlayerHome and not TRV_LNK_TAB.isZone)
+		word = nil
+		local isInvalid = (not TRAVEL_TAB.isPrimaryHome and not TRAVEL_TAB.isOtherHome and not TRAVEL_TAB.isPlayerHome and not TRAVEL_TAB.isZone)
 		if isInvalid then
 			TravelInstructions()
 		else
@@ -2371,23 +2387,23 @@ end
 --------- /rdlink Group Trade Links --
 ---------------------------------------------
 local function InTradeTable(itemLink)
-	for _, link in ipairs(TRV_LNK_TAB) do
+	for _, link in ipairs(TRD_LNK_TAB) do
 		if link == itemLink then return true end
 	end
 	return false
 end
 
-local function TradeLinkWait(decision)
+local function TradeLinkWait(TRD_LNK_TAB, gType)
 	if CHAT_SYSTEM.textEntry:GetEditControl():GetText() ~= "" then
-		zo_callLater(function() TradeLinkWait(decision) end, 1000)
-	elseif decision == "sets" then
-		RDUnboundSets()
-	elseif decision == "bops" then
-		RDBopTradeable()
+		zo_callLater(function() TradeLinkWait(TRD_LNK_TAB, gType) end, 1000)
+	elseif gType == 2 then
+		RDUnboundSets(TRD_LNK_TAB)
+	elseif gType == 1 then
+		RDBopTradeable(TRD_LNK_TAB)
 	end
 end
 
-function RDBopTradeable()--> pre-declared local
+function RDBopTradeable(TRD_LNK_TAB)--> pre-declared local
 	local bagId = BAG_BACKPACK
 	local count = 0
 	local links = ""
@@ -2407,7 +2423,7 @@ function RDBopTradeable()--> pre-declared local
 			end
 			if isTradeable then
 				count = count + 1
-				table.insert(TRV_LNK_TAB, itemLink)
+				table.insert(TRD_LNK_TAB, itemLink)
 				links = (links .. itemLink)
 			end
 		end
@@ -2416,14 +2432,15 @@ function RDBopTradeable()--> pre-declared local
 	if links == "" and editControl:GetText() == "" then
 		df(RD_LOGO .. "*Linking complete*")
 		CHAT_SYSTEM.textEntry:GetEditControl():LoseFocus()
-		--ZO_ClearTable(TRV_LNK_TAB)
+		--ZO_ClearTable(TRD_LNK_TAB)
+		TRD_LNK_TAB = nil
 	else
 		StartChatInput(links, CHAT_CHANNEL_PARTY)
-		TradeLinkWait("bops")
+		TradeLinkWait(TRD_LNK_TAB, 1)
 	end
 end
 
-function RDUnboundSets()--> pre-declared local
+function RDUnboundSets(TRD_LNK_TAB)--> pre-declared local
 	local bagId = BAG_BACKPACK
 	local count = 0
 	local links = ""
@@ -2433,30 +2450,32 @@ function RDUnboundSets()--> pre-declared local
 		local itemType, specialType = GetItemType(bagId, slotIndex)
 		if count < 4 and not IsItemBound(bagId, slotIndex) and not IsItemBoPAndTradeable(bagId, slotIndex) and IsItemLinkSetCollectionPiece(itemLink) and IsItemSetCollectionPieceUnlocked(itemId) and not InTradeTable(itemLink) then
 			count = count + 1
-			table.insert(TRV_LNK_TAB, itemLink)
+			table.insert(TRD_LNK_TAB, itemLink)
 			if count == 1 then links = (links .. itemLink) else links = (links .. "-" .. itemLink) end
 		end
 	end
 	if links == "" then
 		df(RD_LOGO .. "*Linking complete*")
 		CHAT_SYSTEM.textEntry:GetEditControl():LoseFocus()
-		--ZO_ClearTable(TRV_LNK_TAB)
+		--ZO_ClearTable(TRD_LNK_TAB)
+		TRD_LNK_TAB = nil
 	else
 		StartChatInput(links, CHAT_CHANNEL_PARTY)
-		TradeLinkWait("sets")
+		TradeLinkWait(TRD_LNK_TAB, 2)
 	end
 end
 
 SLASH_COMMANDS["/rdlink"] = function (option)
-	ZO_ClearTable(TRV_LNK_TAB)
+	local TRD_LNK_TAB = {}
+	--ZO_ClearTable(TRD_LNK_TAB)
 	local bagId = BAG_BACKPACK
 	for slotIndex = 0, GetBagSize(bagId) do
 		if IsItemBoPAndTradeable(bagId, slotIndex) then--and IsUnitInDungeon("player") then
-			RDBopTradeable()
+			RDBopTradeable(TRD_LNK_TAB)
 			return
 		end
 	end
-	RDUnboundSets()
+	RDUnboundSets(TRD_LNK_TAB)
 end
 ---------------------------------------------
 ------ /rdpvp Performance Mode Selector --
@@ -2619,7 +2638,7 @@ local function InitializeSettingsPanel()
 	local optionsData = {
     {
 		type = "header",
-		name = "|c999900TRAVEL SETTINGS|r",
+		name = CTRLPNL_DEF:Colorize(zo_strformat("TRAVEL SETTINGS")),
 		width = "full",
     },
     {
@@ -2644,7 +2663,7 @@ local function InitializeSettingsPanel()
 	},
 	{
 		type = "submenu",
-		name = "|c999900STORAGE MANAGER|r",
+		name = CTRLPNL_DEF:Colorize(zo_strformat("STORAGE MANAGER")),
 		controls = {
 			{
 				type = "checkbox",
@@ -2705,7 +2724,7 @@ local function InitializeSettingsPanel()
 			},
 			{
 				type = "header",
-				name = "|c999900CURRENCY SETTINGS|r",
+				name = CTRLPNL_DEF:Colorize(zo_strformat("CURRENCY SETTINGS")),
 				width = "full",
 			},
 			{
@@ -2784,7 +2803,7 @@ local function InitializeSettingsPanel()
 	},
 	{
 		type = "submenu",
-		name = "|c999900JUNK MANAGER|r",
+		name = CTRLPNL_DEF:Colorize(zo_strformat("JUNK MANAGER")),
 		controls = {
 			{
 				type = "checkbox",
@@ -2890,7 +2909,7 @@ local function InitializeSettingsPanel()
 	},
 	{
 		type = "submenu",
-        name = "|c999900LOOT MANAGER|r",
+        name = CTRLPNL_DEF:Colorize(zo_strformat("LOOT MANAGER")),
         controls = {
 			{
 				type = "checkbox",
@@ -2941,7 +2960,7 @@ local function InitializeSettingsPanel()
 	},
 	{
 		type = "submenu",
-		name = "|c999900PvP MANAGER|r",
+		name = CTRLPNL_DEF:Colorize(zo_strformat("PvP MANAGER")),
 		controls = {
 			{
 				type = "checkbox",
@@ -3011,7 +3030,7 @@ local function InitializeSettingsPanel()
 	},
 	{
 		type = "header",
-		name = "|c999900ADDITIONAL FEATURES|r",
+		name = CTRLPNL_DEF:Colorize(zo_strformat("ADDITIONAL FEATURES")),
 		width = "full",
     },
 	{
@@ -3097,7 +3116,7 @@ local function InitializeSettingsPanel()
 	},
 	{
 		type = "header",
-		name = "|c999900SLASH FUNCTIONS|r",
+		name = CTRLPNL_DEF:Colorize(zo_strformat("SLASH FUNCTIONS")),
 		width = "full",
     },
 	{
@@ -3140,8 +3159,8 @@ local function InitializeSettingsPanel()
 	JunkMemoryWindow.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 	JunkMemoryWindow.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 	JunkMemoryWindow.label:SetFont("ZoFontWinH2")
-	JunkMemoryWindow.label:SetColor(1, 1, 0.9, 1)
-	JunkMemoryWindow.label:SetText ("Junk Memory")
+	--JunkMemoryWindow.label:SetColor(CREAM_DEF:UnpackRGBA())
+	JunkMemoryWindow.label:SetText(CREAM_DEF:Colorize(zo_strformat("JUNK MEMORY")))
 	JunkMemoryWindow.BG = WINDOW_MANAGER:CreateControlFromVirtual("JunkMemoryWindowBG", JunkMemoryWindow, "ZO_DefaultBackdrop")
 	JunkMemoryWindow.BG:SetCenterColor(0, 0, 0, 0.9)
 	JunkMemoryWindow.BG:SetEdgeColor(0, 0, 0, 0)
@@ -3242,7 +3261,7 @@ local function InitializeSettings()
 		ZO_PreHook(ZO_Provisioner, "RefreshRecipeList", function()
 			for _, list in pairs(PROVISIONER_MANAGER:GetRecipeListData(GetCraftingInteractionType())) do
 				for _, recipe in ipairs(list.recipes) do
-					CRAFT_TABLE[recipe.resultItemId] = zo_strlower(recipe.name)
+					CRAFT_TAB[recipe.resultItemId] = zo_strlower(recipe.name)
 				end
 			end
 		end)
@@ -3250,7 +3269,7 @@ local function InitializeSettings()
 			local text = zo_strlower(CraftSearchBox:GetText())
 			if text == "" or self.filterType ~= PROVISIONER_SPECIAL_INGREDIENT_TYPE_FURNISHING then return false end
 			local resultItemId = select(10, ...)
-			return not (CRAFT_TABLE[resultItemId] or ""):find(text, 1, true)
+			return not (CRAFT_TAB[resultItemId] or ""):find(text, 1, true)
 		end)
 		EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CraftingInteract", EVENT_CRAFTING_STATION_INTERACT, CraftingModeSelector)
 	end
@@ -3365,7 +3384,7 @@ local function InitializeSettings()
 			if mode == ZO_TRADING_HOUSE_MODE_LISTINGS then
 				zo_callLater(function()
 					if TRADING_HOUSE:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then
-						TraderSalesTotal.label:SetText (tostring(ZO_LocalizeDecimalNumber(GetTotalListingsValue())) .. " " .. GOLD_ICON .. " TOTAL")
+						TraderSalesTotal.label:SetText(CREAM_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(GetTotalListingsValue()) .. " " .. GOLD_ICON .. " TOTAL")))
 						TraderSalesTotal:SetAlpha(1)
 					end
 				end, SEARCH_DELAY)
@@ -3375,11 +3394,11 @@ local function InitializeSettings()
 		end)
 		SecurePostHook(TRADING_HOUSE, "UpdateForGuildChange", function()
 			local count, countmax = GetTradingHouseListingCounts()
-			TraderListingCounter.label:SetText ("Listings " .. tostring(count) .. " of " .. tostring(countmax))
+			TraderListingCounter.label:SetText(CREAM_DEF:Colorize(zo_strformat("Listings " .. count .. " of " .. countmax)))
 			if TRADING_HOUSE:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then
 				zo_callLater(function()
 					if TRADING_HOUSE:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then
-						TraderSalesTotal.label:SetText (tostring(ZO_LocalizeDecimalNumber(GetTotalListingsValue())) .. " " .. GOLD_ICON .. " TOTAL")
+						TraderSalesTotal.label:SetText(CREAM_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(GetTotalListingsValue()) .. " " .. GOLD_ICON .. " TOTAL")))
 						TraderSalesTotal:SetAlpha(1)
 					end
 				end, SEARCH_DELAY)
@@ -3390,11 +3409,11 @@ local function InitializeSettings()
 		SecurePostHook(TRADING_HOUSE, "OnResponseReceived", function(responseType, result)
 			if result == TRADING_HOUSE_RESULT_POST_PENDING or result == TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING then
 				local count, countmax = GetTradingHouseListingCounts()
-				TraderListingCounter.label:SetText ("Listings " .. tostring(count) .. " of " .. tostring(countmax))
+				TraderListingCounter.label:SetText(CREAM_DEF:Colorize(zo_strformat("Listings " .. count .. " of " .. countmax)))
 				if TRADING_HOUSE:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then
 					zo_callLater(function()
 						if TRADING_HOUSE:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then
-							TraderSalesTotal.label:SetText (tostring(ZO_LocalizeDecimalNumber(GetTotalListingsValue())) .. " " .. GOLD_ICON .. " TOTAL")
+							TraderSalesTotal.label:SetText(CREAM_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(GetTotalListingsValue()) .. " " .. GOLD_ICON .. " TOTAL")))
 							TraderSalesTotal:SetAlpha(1)
 						end
 					end, SEARCH_DELAY)

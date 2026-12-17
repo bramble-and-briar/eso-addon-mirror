@@ -15,7 +15,7 @@ QOL.GROUPS = {
     { name = "Gear and bags", "Armor lock", "Armory style", "Auto confirm", "Containers", "Deconstruct", "Gear check", "Refine all", "Stickerbook bind" },
     { name = "Groups and dungeons", "Auto invite", "Chest and heavy sack", "Cloudrest bar swap", "Dismiss pets and companions", "Dungeon A to Z", "Group @names", "Group companions", "Group frames", "Group notifications", "Queue alert", "Quest tracker in trials", "Stickerbook queue", "Travel to group leader" },
     { name = "Upkeep", "Auto charge weapons", "Auto repair", "Food", "Research reminder", "Riding reminder" },
-    { name = "World and game", "Boss timer", "Chat windows", "Close books", "Close motif books", "Companion rapport", "Fishing", "Friends notification", "Hidden game settings", "Leads", "Mail notifications", "Side panel", "Sneak auto loot", "Survey maps", "Wayshrine confirmation" },
+    { name = "World and game", "Boss timer", "Chat windows", "Close books", "Close motif books", "Companion rapport", "Fishing", "Friends notification", "Hidden game settings", "Leads", "Mail notifications", "Side panel", "Sneak auto loot", "Survey maps", "Tome challenges", "Wayshrine confirmation" },
 }
 
 -- Puts the features under their group headings. What comes before the first feature stays on top;
@@ -1289,6 +1289,10 @@ function QOL.InitSettings()
           disabled = function() return not QOL.SV().rapportLines end,
           getFunc = function() return QOL.SV().rapportTotal end,
           setFunc = function(value) QOL.SV().rapportTotal = value end },
+
+        { type = "header", name = "Tome challenges", state = On("tomeClaim") },
+        Switch("tomeClaim", "Claim Tome points at once",
+            "When a Tamriel Tomes challenge is done, its Tome Points are claimed at once, so the claim prompt doesn't stay on screen. Also claims anything left over when you log in. One chat line says what was claimed.", QOL.RefreshTome),
 
         { type = "header", name = "Gear check", state = On("gearCheck") },
         { type = "description",

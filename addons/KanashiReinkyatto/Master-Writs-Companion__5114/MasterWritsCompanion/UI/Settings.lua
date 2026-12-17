@@ -2,14 +2,14 @@ local MasterWritsCompanion = MasterWritsCompanion
 local L = MasterWritsCompanion.L
 MasterWritsCompanion.Settings = {}
 
--- Settings (the gear next to the main window's title): the price source and feedback.
+-- Settings (the gear next to the main window's title): the price source, writ options and feedback.
 local GOLD = { 0.77, 0.76, 0.62, 1 }
 -- The authors as in the manifest, each in their colour.
 local AUTHORS = "|cFF77CC@KanashiReinkyatto|r & |cFFD700@KuraidamaSetsuro|r"
 -- The price addons under the drop-down: in use, installed, missing.
 local USED, INSTALLED, MISSING = MasterWritsCompanion.COLOR.GREEN, "D0D0D0", "6B6B6B"
 local MARGIN, HEADING_GAP = 18, 8
-local window, sourceBox
+local window, sourceBox, iconBox
 
 -- Feedback: an in-game mail to the author on their megaserver (only there: mail can't reach another server), or
 -- the comments on the addon's ESOUI page.
@@ -32,6 +32,9 @@ local function PriceChain(current)
   return table.concat(parts, " > ")
 end
 
+-- An icon as text: the button's drop-down shows pictures only.
+local function IconText(path) return zo_iconFormat(path, 24, 24) end
+
 -- The drop-down shows Auto (and the addon it uses) or the addon picked, over the chain of price addons; without
 -- any it is greyed and the supported ones are named instead.
 function MasterWritsCompanion.Settings.Refresh()
@@ -46,6 +49,11 @@ function MasterWritsCompanion.Settings.Refresh()
     sourceBox:SetSelectedItemText(Price.IsAuto() and string.format(L.SETTINGS_PRICE_AUTO_OF, source.name) or source.name)
     window:GetNamedChild("PriceChain"):SetText(string.format(L.SETTINGS_PRICE_AUTO_HINT, PriceChain(source)))
   end
+  ZO_CheckButton_SetCheckState(window:GetNamedChild("Replace"), MasterWritsCompanion.sv.replaceReagents == true)
+  ZO_CheckButton_SetCheckState(window:GetNamedChild("WritTooltip"), MasterWritsCompanion.WritTooltip.IsOn())
+  ZO_CheckButton_SetCheckState(window:GetNamedChild("ShowButton"), MasterWritsCompanion.OpenButton.IsOn())
+  ZO_CheckButton_SetCheckState(window:GetNamedChild("LockButton"), MasterWritsCompanion.OpenButton.IsLocked())
+  iconBox:SetSelectedItemText(IconText(MasterWritsCompanion.OpenButton.Icon()))
   window:GetNamedChild("FeedbackMail"):SetEnabled(CanMail())
 end
 
@@ -61,15 +69,13 @@ end
 -- As tall as its content. Measured once laid out; nothing is anchored to the window's bottom.
 local function FitWindow()
   FitHeading("PriceTitle")
+  FitHeading("WritsTitle")
+  FitHeading("ButtonTitle")
   FitHeading("FeedbackTitle")
   local top, bottom = window:GetTop(), window:GetNamedChild("FeedbackMail"):GetBottom()
   if top and bottom and bottom > top then
     window:SetHeight(bottom - top + MARGIN)
   end
-end
-
-function MasterWritsCompanion.Settings.IsShown()
-  return window ~= nil and not window:IsHidden()
 end
 
 function MasterWritsCompanion.Settings.Hide()
@@ -122,6 +128,15 @@ local function FillSources()
   MasterWritsCompanion.Settings.Refresh()
 end
 
+local function FillIcons()
+  iconBox:ClearItems()
+  for _, path in ipairs(MasterWritsCompanion.OpenButton.Icons()) do
+    iconBox:AddItem(iconBox:CreateItemEntry(IconText(path), function() MasterWritsCompanion.OpenButton.SetIcon(path) end),
+      ZO_COMBOBOX_SUPPRESS_UPDATE)
+  end
+  MasterWritsCompanion.Settings.Refresh()
+end
+
 local function OnPriceSourceEnter(control)
   ZO_Tooltips_ShowTextTooltip(control, TOP, string.format(L.SETTINGS_PRICE_SUPPORTED, MasterWritsCompanion.Price.KnownNames()))
 end
@@ -159,7 +174,24 @@ function MasterWritsCompanion.Settings.Init()
   sourceBox:SetMouseOverCallbacks(OnPriceSourceEnter, ZO_Tooltips_HideTextTooltip)
   window:GetNamedChild("Addon"):SetText("MasterWrits Companion |c999999v" .. MasterWritsCompanion.VERSION .. "|r")
   window:GetNamedChild("Authors"):SetText(AUTHORS)
-  for _, name in ipairs({ "PriceTitle", "FeedbackTitle" }) do
+  local replace, writTooltip = window:GetNamedChild("Replace"), window:GetNamedChild("WritTooltip")
+  ZO_CheckButton_SetLabelText(replace, L.REPLACE_REAGENTS)
+  ZO_CheckButton_SetToggleFunction(replace, function(_, checked)
+    MasterWritsCompanion.sv.replaceReagents = checked == true
+    MasterWritsCompanion.UI.Refresh()
+    MasterWritsCompanion.UI.RefreshTotals()
+  end)
+  ZO_CheckButton_SetLabelText(writTooltip, L.WRIT_TOOLTIP)
+  ZO_CheckButton_SetToggleFunction(writTooltip, function(_, checked) MasterWritsCompanion.WritTooltip.SetOn(checked) end)
+  iconBox = ZO_ComboBox_ObjectFromContainer(window:GetNamedChild("ButtonIcon"))
+  iconBox:SetSortsItems(false)
+  iconBox:SetPreshowDropdownCallback(FillIcons)
+  local show, lock = window:GetNamedChild("ShowButton"), window:GetNamedChild("LockButton")
+  ZO_CheckButton_SetLabelText(show, L.OPEN_BUTTON_SHOW)
+  ZO_CheckButton_SetToggleFunction(show, function(_, checked) MasterWritsCompanion.OpenButton.SetOn(checked) end)
+  ZO_CheckButton_SetLabelText(lock, L.OPEN_BUTTON_LOCK)
+  ZO_CheckButton_SetToggleFunction(lock, function(_, checked) MasterWritsCompanion.OpenButton.SetLocked(checked) end)
+  for _, name in ipairs({ "PriceTitle", "WritsTitle", "ButtonTitle", "FeedbackTitle" }) do
     local title = window:GetNamedChild(name)
     for side, points in pairs({ Left = { RIGHT, LEFT, -HEADING_GAP }, Right = { LEFT, RIGHT, HEADING_GAP } }) do
       local line = WINDOW_MANAGER:CreateControl(title:GetName() .. side, window, CT_TEXTURE)

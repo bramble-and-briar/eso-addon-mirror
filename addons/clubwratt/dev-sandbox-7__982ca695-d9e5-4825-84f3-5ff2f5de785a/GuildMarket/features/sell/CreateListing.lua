@@ -39,7 +39,17 @@
 --   (ListingLayout.Page) a frame after it shows, and the dial (ListingLayout.DialText) a frame after it first opens
 --   buttons: tertiary (to the other start), left and right shoulder (the price down or up by bumpPercent of the
 --   base), where TSC Price Fetcher's own bumpers are not there; left and right stick on a stack ("-1 Each",
---   "+1 Each": the price for one to the next whole gold down or up)
+--   "+1 Each": the price for one to the next whole gold down or up); quaternary, Square held, "View Listings"
+--   with an item on the screen: the item's Listings, as Square held is on the Sell tab under it, by the item
+--   feature's action Actions.Get("listingsOf"), inside this screen's scene (the shell's host "createListing", whose
+--   cover is ListingLayout.Cover): no scene changes, so Back from the page gives the screen back as he left it,
+--   the item, the stack and the price he set (nothing begins a listing again: sell P02 is not written). James,
+--   2026-12-16: "holding square is unused. If the user were to accidentally just click the square button,
+--   there's still a confirmation that has to happen anyway". Square pressed stays the game's List: a press and
+--   a hold of one button are two keybinds of the game's (UI_SHORTCUT_SECONDARY, UI_SHORTCUT_QUATERNARY:
+--   ingame/globals/bindings.xml:585-596), the game's own screens put both on one strip
+--   (tradinghouse_browseresults_gamepad.lua:373-389: Preview pressed, Search From Item held), and on the console
+--   a hold fires the held keybind and not the pressed one (Triangle's, eso-console-debugging, 2026-12-05)
 local GM = GuildMarket
 local Text = GM.Text
 local Clock = GM.Clock
@@ -61,8 +71,15 @@ local ListingLayout = GM.ListingLayout
 local Evidence = GM.Evidence
 local Traders = GM.Traders
 local TradingHouse = GM.TradingHouse
+local Actions = GM.Actions
+local Shell = GM.Shell
+local Still = GM.Still
 
 local CreateListing = {}
+
+local HOST = "createListing"    -- the game's Create Listing scene as a host of the shell's (Shell.Host)
+local SCENE = "gamepad_trading_house_create_listing"
+local LISTINGS = "listingsOf"   -- the item feature's action: Square held on an item of the game's screens
 
 local TEMPLATE = "ZO_TradingHouse_CreateListing_PriceTemplate"
 local ROWS = { "Mode", "Each", "Flip", "Listed", "Tsc", "Guild", "Wait", "Ahead", "Trend" }
@@ -194,10 +211,15 @@ local function AgainstFair(F)
   return whole == 0 and "At Fair Price" or (Text.Percent(math.abs(whole)) .. (whole > 0 and " over" or " under") .. " Fair Price")
 end
 
--- " 1h ago": when the cheapest listing was last seen standing; "" where the record does not hold it.
+-- " 1h ago": when the cheapest listing was last seen standing, in the colour of that age (Cells.Ago); "" where the
+-- record does not hold it.
 local function LowSeen(F, now)
   local i = F.lowEach > 0 and Figures.Find(F.lowKind, F.lowTrader, F.lowStack, F.lowTotal)
-  return i and (" " .. Text.Ago(now - Figures.Seen(i))) or ""
+  if not i then
+    return ""
+  end
+  local seen = Figures.Seen(i)
+  return " " .. Cells.Ago(seen, now, Still.There(Evidence.In.listingEnds[i] - Evidence.LISTING_S, seen, now))
 end
 
 -- What he paid for the units listed and the flip at the game's Profit: "Flip, bought 120 (360)", "+240".
@@ -405,6 +427,20 @@ local function CanBump()
   return current.item ~= nil and current.base > 0
 end
 
+-- The link of the item on the screen, as the game holds it (its SetupListing); nil with none.
+local function Listed()
+  local screen = Screen()
+  local link = screen and screen.itemBag and screen.itemIndex and GetItemLink(screen.itemBag, screen.itemIndex) or nil
+  return link ~= "" and link or nil
+end
+
+local function ViewListings()
+  local link = Listed()
+  if link then
+    Actions.Get(LISTINGS).run(link, { name = "Create Listing", host = HOST })
+  end
+end
+
 local function Append(screen)
   local group = screen.keybindStripDescriptor
   if appended or type(group) ~= "table" then
@@ -419,6 +455,8 @@ local function Append(screen)
       callback = Guard.Wrap("sell: a gold less for one", function() Step(-1) end) },
     { name = "+1 Each", keybind = "UI_SHORTCUT_RIGHT_STICK", visible = CanStep,
       callback = Guard.Wrap("sell: a gold more for one", function() Step(1) end) },
+    { name = "View Listings", keybind = "UI_SHORTCUT_QUATERNARY", visible = function() return Listed() ~= nil end,
+      callback = Guard.Wrap("sell: View Listings", ViewListings) },
   }
   -- The shoulders only where TSC Price Fetcher's own bumpers are not: its group holds both, and a second button on
   -- a key pushes the first off the strip (zo_keybindstrip.lua:322-344) whether it is shown or not.
@@ -432,16 +470,11 @@ local function Append(screen)
   for _, descriptor in ipairs(group) do
     taken[descriptor.keybind or ""] = true
   end
-  local skipped = 0
   for _, descriptor in ipairs(buttons) do
-    if taken[descriptor.keybind] then
-      skipped = skipped + 1
-    else
+    if not taken[descriptor.keybind] then
       group[#group + 1] = descriptor
     end
   end
-  Log.Add("sell P03", "the Create Listing screen's buttons were added: %s of %s (the game holds the keys of the rest)",
-    Text.Whole(#buttons - skipped), Text.Whole(#buttons))
 end
 
 -- The rows under the price stand under the dial's frame while it is open; the log's line of the dial a frame
@@ -468,6 +501,10 @@ local function Hide()
     measure = nil
   end
 end
+
+-- The game's Create Listing scene as a place the add-on's screen may sit inside: a scene shown over it would end the
+-- trader's visit, as over the trader's own (features/trader/Host).
+Shell.Host(HOST, { scene = SCENE, cover = ListingLayout.Cover, first = true })
 
 Signal.On(Loop.LOADED, function()
   local class = rawget(_G, "ZO_GamepadTradingHouse_CreateListing")

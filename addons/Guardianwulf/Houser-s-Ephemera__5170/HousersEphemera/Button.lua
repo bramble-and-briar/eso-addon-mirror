@@ -91,6 +91,16 @@ local function build()
             showMenu()
         end
     end)
+    -- 1.3.0 (DreamerEternal888, Dec 14 2026: with the UI hidden for a screenshot, the icon stayed on screen,
+    -- "blinking like crazy"). The button showed and hid itself, so it never knew the game had hidden the UI, and
+    -- every refresh switched it back on. Now it's a HUD fragment, like the game's own HUD pieces: the game shows
+    -- it only in the normal game view and hides it with everything else; we only say whether it's wanted here.
+    if ZO_HUDFadeSceneFragment and HUD_SCENE and HUD_UI_SCENE then
+        B.frag = ZO_HUDFadeSceneFragment:New(btn)
+        B.frag:SetHiddenForReason("HousersEphemera", true)
+        HUD_SCENE:AddFragment(B.frag)
+        HUD_UI_SCENE:AddFragment(B.frag)
+    end
 end
 
 -- shown in a home that has papers you can read, or in a home you can decorate; only in the normal game view
@@ -102,9 +112,16 @@ function B.Refresh()
     local inHome = GetCurrentZoneHouseId() ~= 0
     local found, total = 0, 0
     if inHome then found, total = tally() end
-    local view = SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
-    local show = inHome and view and not HE.sv.buttonHidden and (total > 0 or canEdit())
-    btn:SetHidden(not show)
+    local wanted = inHome and not HE.sv.buttonHidden and (total > 0 or canEdit())
+    local show
+    if B.frag then
+        B.frag:SetHiddenForReason("HousersEphemera", not wanted)
+        show = wanted
+    else
+        local view = SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
+        show = wanted and view
+        btn:SetHidden(not show)
+    end
     if show then
         if total > 0 then
             btn.count:SetText(string.format("%s%d/%d|r", found >= total and "|cffd27f" or "|cffffff", found, total))

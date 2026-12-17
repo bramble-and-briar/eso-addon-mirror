@@ -184,6 +184,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Alkosh Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Alkosh-Timer__e1b107d5-082e-4ed1-9cfc-81b9a42e0528) | Eldibabalo | Console | — |
 | [alkoshtracker by jh](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j.hhh/alkoshtracker-by-jh__bbcaa320-b3ca-4c85-ba00-3d61f3f60360) | j.hhh | Console | — |
 | [All In One](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/All-In-One__7b985ca5-bafc-42c9-be94-041c712725d9) | user562x | Console | — |
+| [All Inventories](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/All-Inventories__2b0de121-1291-4256-8a2d-8f764aa7e71c) | clubwratt | Console | — |
 | [All The Collectibles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/All-The-Collectibles__4638) | DakJaniels | PC / Mac | 2.2 |
 | [AllAP](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ace-r/AllAP__2086) | Ace'r | PC / Mac | 1.3.3 |
 | [AllAP](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ace.r/AllAP__c0c82f16-9b5b-4707-bf96-be0f3c78a77a) | Ace.r | Console | — |
@@ -303,6 +304,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Ardy's Tether](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/giga-chad/Ardy-s-Tether__5210) | giga'chad | PC / Mac | 1.1.0 |
 | [Are We Mounted](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DaWeedle/Are-We-Mounted__4134) | DaWeedle | PC / Mac | 1.0.0 |
 | [Are we there yet?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mitaa/Are-we-there-yet__2682) | Mitaa | PC / Mac | 0.6.4 |
+| [Arena - 1v1 Ranked & Unranked Duels](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HeyJensen/Arena---1v1-Ranked-Unranked-Duels__5246) | HeyJensen | PC / Mac | 0.2.0 |
 | [AreYouSlow? (Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Th3rtythr33/AreYouSlow-Beta__11615176-cc74-452d-a5b3-cd3fe5272a2a) | Th3rtythr33 | Console | — |
 | [Aries Logs Encounter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aries13th/Aries-Logs-Encounter__4633) | Aries13th | PC / Mac | 1.0.1 |
 | [ArkaCruX - pour Arcaniste](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Takadol/ArkaCruX---pour-Arcaniste__4467) | Takadol | PC / Mac | 1.6 |

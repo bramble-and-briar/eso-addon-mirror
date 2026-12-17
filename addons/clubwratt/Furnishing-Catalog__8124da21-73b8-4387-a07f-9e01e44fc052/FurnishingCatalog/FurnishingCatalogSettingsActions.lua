@@ -93,7 +93,6 @@ function Settings.Initialize()
                     state = "the Add-Ons menu entry opens a page with an Open button (this add-on's row was not found)"
                 end
                 menuScene:UnregisterCallback("StateChange", OnMenuState)
-                FC.Log("settings: %s", state)
             end
         end)
         menuScene:RegisterCallback("StateChange", OnMenuState)

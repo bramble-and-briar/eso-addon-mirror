@@ -271,13 +271,6 @@ function Own.Looked(whole, now)
   elseif new > 0 and #list + n <= Own.MOST * WIDTH then
     own[guildId] = { at = kept and kept.at or 0, by = kept and kept.by, list = list .. Digits.Text(buf, 1, n) }
   end
-  if look.n > 0 or left > 0 then
-    Log.Add("scan S04", "own listings at guild %s: a %s read of its trader showed %s, %s new to his list, %s left it%s",
-      guildId, whole and "whole" or "partial", look.n, new, left, whole and not anew and " (his list changed during the read: nothing left it)" or "")
-  elseif whole and not recognised and #list > 0 then
-    Log.Once("own unrecognised", "scan S04", "own listings at guild %s: a whole read of its trader showed 0 of his %s "
-      .. "kept; no scan has yet recognised his name: nothing left his list", guildId, #list / WIDTH)
-  end
   look.guildId, look.kept = nil, nil
   return look.n, new, left
 end

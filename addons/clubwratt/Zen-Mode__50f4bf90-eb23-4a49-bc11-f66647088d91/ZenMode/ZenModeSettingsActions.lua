@@ -8,6 +8,40 @@ local HIDE_METHOD_ITEMS = {
     { name = "Stop drawing it", data = "engine" },
 }
 
+-- The quest markers floating over targets in the world: one row per kind the game sets apart (MarkerUtils).
+local MARKER_ROWS = {
+    {
+        setting = "showActiveQuestMarkers",
+        label = "Show the active quest's markers",
+        tooltip = "On: while the UI is hidden, the markers over the targets of the quest you follow still show, as with the UI up. Off: they go with the UI and come back with it.",
+    },
+    {
+        setting = "showOtherQuestMarkers",
+        label = "Show other quests' markers",
+        tooltip = "On: while the UI is hidden, the markers over the targets of every other quest you have accepted still show, as with the UI up. Off: they go with the UI and come back with it.",
+    },
+    {
+        setting = "showQuestGiverMarkers",
+        label = "Show quest givers' markers",
+        tooltip = "On: while the UI is hidden, the markers over those who offer you a quest still show, as with the UI up. Off: they go with the UI and come back with it.",
+    },
+    {
+        setting = "showRepeatableQuestMarkers",
+        label = "Show repeatable quests' markers",
+        tooltip = "On: daily and other repeatable quests keep their markers while the UI is hidden, by the rows above. Off: theirs go with the UI, whichever quest they belong to.",
+    },
+    {
+        setting = "showZoneStoryMarkers",
+        label = "Show zone story markers",
+        tooltip = "On: the zone's story quests keep their markers while the UI is hidden, by the rows above. Off: theirs go with the UI, whichever quest they belong to.",
+    },
+    {
+        setting = "showDoorMarkers",
+        label = "Show markers on doors",
+        tooltip = "On: the markers on doors and passages that lead to a quest's target still show while the UI is hidden, for the quests the game's Compass Active Quests option gives them. Off: they go with the UI.",
+    },
+}
+
 ---@return ZenModeSavedVars
 local function GetSettings()
     return ZenMode.state.savedVars
@@ -16,7 +50,6 @@ end
 function ZenModeSettingsActions.Initialize()
     local LAS = _G["LibHarvensAddonSettings"]
     if not LAS or not LAS.AddAddon then
-        ZenMode.Log("LibHarvensAddonSettings not available; settings page disabled")
         return
     end
 
@@ -140,6 +173,23 @@ function ZenModeSettingsActions.Initialize()
             ZenMode.VisibilityActions.Update()
         end,
     })
+
+    if ZenMode.state.markers.available then
+        for _, row in ipairs(MARKER_ROWS) do
+            panel:AddSetting({
+                type = LAS.ST_CHECKBOX,
+                label = row.label,
+                tooltip = row.tooltip,
+                getFunction = function()
+                    return GetSettings()[row.setting]
+                end,
+                setFunction = function(value)
+                    GetSettings()[row.setting] = value
+                    ZenMode.VisibilityActions.Update()
+                end,
+            })
+        end
+    end
 
     panel:AddSetting({
         type = LAS.ST_CHECKBOX,

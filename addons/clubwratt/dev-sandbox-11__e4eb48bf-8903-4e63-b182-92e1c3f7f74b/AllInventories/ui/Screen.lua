@@ -10,28 +10,44 @@
 -- categories, "Banked: <section>" over the items) and the text of an empty list. A list is made by a
 -- job (Lists); until it stands the list reads READING. A tooltip is drawn for the row the player stops on, not for
 -- each row passed.
+-- The search is the tab's own box over its rows (src/game/SearchBox.lua), reached as the game's own is on its tabs
+-- (zo_gamepadparametricscrolllistscreen.lua:421-514): Up from the first row enters it, with no text entry, as the
+-- game's Up. D-pad Right is Jump to Search's, where it is installed: the tab's search is registered with it
+-- (src/game/JumpToSearch.lua), and from any row, with one row or none, it enters the search here as on the game's
+-- screens and opens the text entry. The tab binds no Right of its own. Cross opens the keyboard (the game's Select);
+-- Down or Back returns to the rows, Down only where there are rows to return to (the game's CanLeaveHeader). Up and
+-- Down are the d-pad's and the left stick's, polled once for the rows and the search together (Rows.Steer), so a
+-- Down held on the search leaves it and goes on down the rows, as on the game's own. Its text is the box's: each
+-- view is made again under it, the categories counting the items whose names hold it (a guild's row its listings
+-- so), the items those whose names hold it, in their order
+-- and sections (Lists). One line as the search is entered, one as Jump to Search asks for the text entry, one as a
+-- text is applied.
 --
--- The screen is on trial (SCAFFOLDING, with src/game/Health.lua). On 0.3.0 and 0.3.1 the Inventory came up empty
--- with no button working and the game had to be closed, twice, with nothing left in the log to say why. So the
--- tab and the tooltip counts are placed only where the saved root says so:
---   root.screen = build    kept on: an Inventory opened well under that build, and under every build since (a new
---                          build keeps what an earlier one earned, so an update asks no command of the player;
---                          the watch below still takes the screen off where an opening fails)
---   root.trial = seconds   on trial where the UI loads before that wall-clock time: `/ai screen on` sets it
---                          TRIAL_SECONDS ahead and reloads the UI. A game that hangs and is closed comes back
---                          past that time, so off
---   root.failed = build    an opening failed under this build (told on the load line)
--- While on, each frame reads the Inventory: shown with no list of the game's current and the tab not up for
--- EMPTY_MS, or still coming up after SHOWING_MS, is a failed opening: one line says what the Inventory holds, the
--- root is set off and the UI reloaded, which saves the log and leaves the Inventory as the game alone makes it.
+-- The tab and the tooltip counts are on unless switched off, by the player (`/ai screen off`: there is no settings
+-- page) or by the fail-safe below. The saved root's one field says which; nothing there is on, the default:
+--   root.screen = nil        on
+--   root.screen = "off"      switched off by the player; `/ai screen on` puts it back
+--   root.screen = "failed"   switched off by the fail-safe, the player not yet told: told once in chat at the first
+--                            arrival of the next UI load, then "off"
+-- Saved data of 0.3.16 and before kept the screen's state in three fields of the same root (screen = a build: on;
+-- trial = a time: the player asked for it on; failed = a build: the fail-safe switched it off). Read() turns them
+-- into the one field at the load and removes them. Their "off" after `/ai screen off` was the same empty root as a
+-- player who never asked, so it reads on.
+-- The fail-safe (with src/game/Health.lua). On 0.3.0 and 0.3.1 the Inventory came up empty with no button working
+-- and the game had to be closed, twice. While on, each frame reads the Inventory: shown with no list of the game's
+-- current and the tab not up for EMPTY_MS, or still coming up after SHOWING_MS, is a failed opening: one line says
+-- what the Inventory holds, the root is set "failed" and the UI reloaded, which saves the log and leaves the
+-- Inventory as the game alone makes it.
 --
 --   Screen.Start(root)   where the root says on: the tab placed, the counts on every item tooltip switched on
---   Screen.Word(rest)    `/ai screen on`, `/ai screen off`, `/ai screen` (Main hands the word to the command)
+--   Screen.Word(rest)    `/ai screen off`, `/ai screen on`, `/ai screen` (Main hands the word to the command)
 --   Screen.HELP          the word's line under /ai help
 local AI = AllInventories
 local Categories, Lists, Where, Money = AI.Categories, AI.Lists, AI.Where, AI.Money
 local Rows, Tab, Tips, Trust, Names, Frame, Currencies, Logger, Health = AI.Rows, AI.Tab, AI.Tips, AI.Trust,
   AI.Names, AI.Frame, AI.Currencies, AI.Logger, AI.Health
+local Characters = AI.Characters
+local SearchBox = AI.SearchBox
 
 local Screen = {}
 
@@ -43,10 +59,6 @@ Screen.SETTLE_MS = 60
 -- deposit of everything) is one refresh. A named parameter.
 Screen.REFRESH_MS = 1000
 
--- A trial is read once, at the UI load its command asks for, so its time has only to outlast that reload (well
--- under a minute on the console) and to be past by the time a hung game has been closed, started and logged in
--- again (minutes). Sixty seconds of wall clock; a named parameter, no measurement.
-Screen.TRIAL_SECONDS = 60
 -- The Inventory's scene comes up in well under a second (export 108: `the Inventory showing` to `shown` in 200 ms);
 -- five seconds of showing is an opening that stopped half way, not a slow one.
 Screen.SHOWING_MS = 5000
@@ -70,9 +82,12 @@ local opened, openKind, openRef = 1, nil, nil   -- the categories row the items 
 local settle, settleAt = nil, 0           -- the row a tooltip is owed for, and when
 local stale, staleAt = false, 0
 local scratch = {}
-local categoriesGroup, itemsGroup = nil, nil
+local categoriesGroup, itemsGroup, searchGroup = nil, nil, nil
+local searching = false                   -- the cursor on the search box, the rows let go
+local applying, applyingRows = nil, 0     -- a text applied: when, and the rows before it
+local searchLines = 0
 local began, beganPool, lines = 0, 0, 0   -- the view being made: when it was asked for, and the pool then
-local root, build, onTrial = nil, 0, false  -- the saved root, this build, and whether the screen is on trial
+local root, on = nil, false               -- the saved root, and whether the screen is on in this UI load
 local unwellSince, unwellAs = nil, nil    -- since when the Inventory has read showing or empty, and which
 
 local function SourceName()
@@ -87,6 +102,16 @@ local function Made(what, rows, filled)
     AI.Log("view: %s under %s: %d rows in %d ms (the rows drawn in %d ms), pool %.2f -> %.2f MB", what,
       SourceName(), rows, now - began, now - filled, beganPool, Logger.Pool())
   end
+end
+
+-- The line of a text applied, once its view stands.
+local function Applied(rows)
+  if applying and searchLines < Screen.LINES_MOST then
+    searchLines = searchLines + 1
+    AI.Log("search: applied a text of %d characters to the %s: %d rows before, %d after, in %d ms",
+      Lists.Chars(SearchBox.Text()), showing, applyingRows, rows, Frame.Clock() - applying)
+  end
+  applying = nil
 end
 
 local function Blank()
@@ -107,11 +132,16 @@ local function GuildRows(n)
   while place do
     local kind, guildId = AI.PlaceInfo(place)
     if kind == AI.KIND.LISTED then
-      local listings = AI.Listings(guildId, scratch)
-      if listings > 0 then
+      local listings, held = AI.Listings(guildId, scratch), 0
+      for k = 1, listings do
+        if Lists.Holds(scratch[5 * k - 4]) then
+          held = held + 1
+        end
+      end
+      if held > 0 then
         n = n + 1
         rowKind[n], rowRef[n] = "guild", guildId
-        Rows.Add(Names.Guild(guildId), TRADER_ICON, listings, nil, header)
+        Rows.Add(Names.Guild(guildId), TRADER_ICON, held, nil, header)
         header = nil
       end
     end
@@ -139,6 +169,7 @@ local function FillCategories()
   showing = "categories"
   Rows.End(math.min(opened, n))
   Made("categories", n, filled)
+  Applied(n)
 end
 
 local function FillItems(select)
@@ -152,8 +183,11 @@ local function FillItems(select)
     last = section
   end
   showing = "items"
-  Rows.End(math.min(select, math.max(1, Lists.Size())), "Nothing here under " .. SourceName())
+  local words = SearchBox.Text()
+  Rows.End(math.min(select, math.max(1, Lists.Size())), Lists.Chars(words) >= Lists.WORDS_LEAST
+    and ("No item's name here holds \"" .. words .. "\"") or ("Nothing here under " .. SourceName()))
   Made(openKind == "category" and Categories.LIST[openRef].name or "a guild's listings", Lists.Size(), filled)
+  Applied(Lists.Size())
 end
 
 local function Failed()
@@ -169,11 +203,11 @@ local function Show(select)
   if not AI.Ready() then
     stale = true -- the arrival pass is under way: the view is made when it has ended (Tick)
   elseif view == "categories" then
-    Lists.Start(source, nil, nil, FillCategories, Failed)
+    Lists.Start(source, nil, nil, FillCategories, Failed, SearchBox.Text())
   else
     Lists.Start(source, openKind == "category" and openRef or nil, openKind == "guild" and openRef or nil, function()
       FillItems(select or 1)
-    end, Failed)
+    end, Failed, SearchBox.Text())
   end
 end
 
@@ -200,26 +234,19 @@ local function OnSelected(index)
   end
 end
 
--- An opening that failed: told, the screen set off in the saved root, the UI reloaded (which saves the log).
+-- An opening that failed: logged, the screen set off by the fail-safe in the saved root, the UI reloaded (which
+-- saves the log); the player is told at the next UI load (Told).
 local function Failed(why)
   AI.Log("screen: the Inventory did not open (%s): %s; the tab and the tooltip counts are switched off and the UI "
     .. "reloads", why, Health.Detail())
-  root.screen, root.trial, root.failed = nil, nil, build
+  root.screen = "failed"
   Health.Reload()
 end
 
 -- The watch over the Inventory while the screen is on (the file's head).
 local function Watch(now)
   local state = Health.Inventory()
-  if state == "well" or (state == "empty" and Tab.Up()) then
-    unwellSince = nil
-    if onTrial then
-      onTrial = false
-      root.screen, root.trial, root.failed = build, nil, nil
-      AI.Log("screen: the Inventory opened well under build %d: the screen is kept on; its scene's listeners as "
-        .. "called: %s", build, Health.Listeners())
-    end
-  elseif state == "away" then
+  if state == "away" or state == "well" or (state == "empty" and Tab.Up()) then
     unwellSince = nil
   else
     if unwellAs ~= state or not unwellSince then
@@ -282,19 +309,89 @@ local function CanOpen()
   return showing == "categories" and index ~= nil and rowKind[index] ~= "money"
 end
 
-local function ListMade(control)
+-- Up on the first row, or Jump to Search's Right on any row: the cursor to the search box. `way` names it for the log.
+local function Enter(way)
+  if searching or not Tab.Up() then
+    return
+  end
+  searching = true
+  Rows.Deactivate()
+  SearchBox.Focus(true)
+  Rows.Show(searchGroup)
+  if searchLines < Screen.LINES_MOST then
+    searchLines = searchLines + 1
+    AI.Log("search: entered by %s from the %s (%d rows)", way, showing or "list being made", Rows.Count())
+  end
+end
+
+local function EnterByUp()
+  Enter("Up")
+end
+
+local function EnterByJump()
+  Enter("Jump to Search")
+end
+
+-- Jump to Search asks for the text entry on the box, as it opens it on the game's own (`/jts keyboard on`).
+local function TypeByJump()
+  SearchBox.Type()
+  if searchLines < Screen.LINES_MOST then
+    searchLines = searchLines + 1
+    AI.Log("search: the text entry asked for by Jump to Search: %s", SearchBox.Typing() and "open" or "not open")
+  end
+end
+
+-- The cursor back to the rows, their buttons back on the strip.
+local function Leave()
+  searching = false
+  SearchBox.Focus(false)
+  Rows.Activate()
+  Rows.Show(view == "items" and itemsGroup or categoriesGroup)
+end
+
+-- Down on the search, the first move of a press or a hold (the rest of a hold moves the rows): where there are rows
+-- to go to, or a view still being made.
+local function SearchDown()
+  if searching and (Rows.Count() > 0 or not showing) then
+    Leave()
+  end
+end
+
+-- Back: to the rows; from items no text left a row of, on to the categories, as Back on those items goes.
+local function SearchBack()
+  local none = showing == "items" and Rows.Count() == 0
+  Leave()
+  if none then
+    Back()
+  end
+end
+
+local function TextChanged()
+  if Tab.Up() then
+    applying, applyingRows = Frame.Clock(), Rows.Count()
+    Show(view == "items" and 1 or nil)
+  end
+end
+
+local function ListMade(control, box)
   Rows.Make(control)
   Rows.OnSelected(OnSelected)
+  SearchBox.Make(box, TextChanged)
+  Rows.Search(SearchBox.Header(), SearchDown, EnterByUp)
   local next = { key = "SECONDARY", name = NextSourceName, press = NextSource }
   categoriesGroup = Rows.Group({ { key = "PRIMARY", name = "Select", press = Open, visible = CanOpen }, next })
   itemsGroup = Rows.Group({ next }, Back)
+  searchGroup = Rows.Group({ { key = "PRIMARY", name = "Select", press = SearchBox.Type } }, SearchBack, true)
   Trust.Own(categoriesGroup)
   Trust.Own(itemsGroup)
+  Trust.Own(searchGroup)
 end
 
 local function Entered()
-  view, opened = "categories", 1
+  view, opened, searching = "categories", 1, false
+  SearchBox.Show(true)
   Rows.Activate()
+  Rows.Steer(true)
   Rows.Show(categoriesGroup)
   Show()
   Trust.Soon("the tab was entered")
@@ -302,10 +399,13 @@ end
 
 local function Left()
   Lists.Stop()
+  SearchBox.Focus(false)
+  SearchBox.Show(false)
   Rows.Deactivate()
+  Rows.Steer(false)
   Rows.Show(nil)
   Rows.Trim()
-  showing, settle, stale = nil, nil, false
+  showing, settle, stale, searching, applying = nil, nil, false, false, nil
   Trust.Soon("the tab was left")
 end
 
@@ -315,32 +415,56 @@ local function Changed()
   end
 end
 
-Screen.HELP = "/ai screen on, /ai screen off: the All Inventories tab and the tooltip counts"
+Screen.HELP = "/ai screen off, /ai screen on: the All Inventories tab and the tooltip counts out, or back in"
 
 function Screen.Word(rest)
-  if rest == "on" then
-    root.trial, root.failed = Health.Now() + Screen.TRIAL_SECONDS, nil
-    AI.Say("screen: on trial; the UI reloads now. Then open the Inventory: it keeps the tab if it opens well")
-    Health.Reload()
-  elseif rest == "off" then
-    root.screen, root.trial = nil, nil
-    AI.Say("screen: off; the UI reloads now")
-    Health.Reload()
+  if rest == "on" or rest == "off" then
+    root.screen = rest == "off" and "off" or nil
+    if on == (rest == "on") then
+      AI.Say("screen: %s already", rest)
+    else
+      AI.Say("screen: %s; the UI reloads now", rest)
+      Health.Reload()
+    end
   else
-    AI.Say("screen: %s. /ai screen on tries the tab and the tooltip counts; /ai screen off takes them out",
-      root.screen and "kept on" or onTrial and "on trial" or "off")
+    AI.Say("screen: %s. /ai screen off takes the tab and the tooltip counts out; /ai screen on puts them back",
+      on and "on" or "off")
+  end
+end
+
+-- Saved data of 0.3.16 and before, read into the one field (the file's head). SCAFFOLDING for the update from
+-- those builds: it goes once no saved data of theirs can remain.
+local function Read(saved)
+  if type(saved.screen) == "number" or saved.trial ~= nil then
+    saved.screen = nil
+  elseif saved.failed ~= nil and saved.screen == nil then
+    saved.screen = "failed"
+  end
+  saved.trial, saved.failed = nil, nil
+end
+
+-- The fail-safe's word to the player, once, as the world is entered after the reload it asked for.
+local function Told()
+  if root.screen == "failed" then
+    root.screen = "off"
+    AI.Say("the Inventory did not open well with the All Inventories tab, so the tab and the tooltip counts are "
+      .. "switched off. /ai screen on puts them back")
   end
 end
 
 function Screen.Start(savedRoot)
-  root, build = savedRoot, Logger.Build()
-  local kept = root.screen ~= nil
-  onTrial = not kept and root.trial ~= nil and Health.Now() < root.trial
-  if not (kept or onTrial) then
+  root = savedRoot
+  Read(root)
+  if root.screen == "failed" then
+    Characters.OnArrived(Told, "screen told")
+  end
+  on = root.screen == nil
+  if not on then
     return
   end
-  AI.Log("screen: on (%s); the Inventory's scene has these listeners as this add-on loads: %s; the game's sort of "
-    .. "listeners: %s", kept and "kept" or "on trial", Health.Listeners(), Health.Sort())
+  local jump = AI.JumpToSearch.Offer(EnterByJump, TypeByJump)
+  AI.Log("screen: on; the Inventory's scene has these listeners as this add-on loads: %s; the game's sort of "
+    .. "listeners: %s; jump to search: %s", Health.Listeners(), Health.Sort(), jump)
   Tips.Row(Where.Row)
   Tab.Start(TAB, { Made = ListMade, Entered = Entered, Left = Left })
   AI.RegisterForChange("screen", Changed)

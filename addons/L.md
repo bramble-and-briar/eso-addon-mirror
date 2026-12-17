@@ -70,6 +70,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Let's Talk Later](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saleand/Let-s-Talk-Later__4304) | Saleand | PC / Mac | 0.1.4 |
 | [Lethal PvP Insights](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lethal2k/Lethal-PvP-Insights__5037) | Lethal2k | PC / Mac | 1.13.1 |
 | [LetsFurnish!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/NzuriL/LetsFurnish__5076) | NzuriL | PC / Mac | 0.6.3 |
+| [LFAlchemist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFAlchemist__5244) | flyingparchment | PC / Mac | 0.1.1 |
 | [LFDeconstructor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFDeconstructor__5230) | flyingparchment | PC / Mac | 0.1.0 |
 | [LFG Auto Accept](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/gitright/LFG-Auto-Accept__1754) | gitright | PC / Mac | 1.2.019 |
 | [LFGrimFocus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFGrimFocus__5176) | flyingparchment | PC / Mac | 0.6.2 |
@@ -179,7 +180,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibFsCommons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FelipeS11/LibFsCommons__2439) | FelipeS11 | PC / Mac | 3.0 |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/killerkev77/LibFurnitureCatalogue__f3fd583d-fcc3-4b4b-a454-8f3743390934) | killerkev77 | Console | — |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wookiefriseur/LibFurnitureCatalogue__4804) | wookiefriseur | PC / Mac | 1.4.0 |
-| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 2026.12.15.02 |
+| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 2026.12.16.01 |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__37661fa7-7702-4eeb-b3ed-7e840aa17647) | YeOldeDragon | Console | — |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__4441) | YeOldeDragon | PC / Mac | 1.0.8 |
 | [LibGamepadOptions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/OfficialZoruah/LibGamepadOptions__4614) | OfficialZoruah | PC / Mac | 0.2.4 |
@@ -224,6 +225,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibLazyCrafting](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/LibLazyCrafting__60c046e9-d8e1-4cb9-8df9-fafeebb3c000) | Dolgubon | Console | — |
 | [LibLazyCrafting](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/LibLazyCrafting__1594) | Dolgubon | PC / Mac | 4.042 |
 | [LibLeadDrop](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thevoidcousine/LibLeadDrop__4413) | thevoidcousine | PC / Mac | 1.0.0 |
+| [LibLFCrafting](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LibLFCrafting__5243) | flyingparchment | PC / Mac | 0.1.0 |
 | [LibLoadedAddons - OBSOLETE, Please remove from addons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/uladz/LibLoadedAddons---OBSOLETE-Please-remove-from-addons__1266) | uladz | PC / Mac | 999 - OBSOLETE |
 | [LibLootSummary](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/silvereyes/LibLootSummary__2363) | silvereyes | PC / Mac | 3.1.6 |
 | [LibLoreLibraryCesarska](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tomkolp/LibLoreLibraryCesarska__35674482-a2ce-4dfb-86f8-519b941a350a) | tomkolp | Console | — |
@@ -284,6 +286,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibResearch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Baertram/LibResearch__517) | Baertram | PC / Mac | 4.0r3 |
 | [LibResurrection](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/LibResurrection__1312) | sirinsidiator | PC / Mac | r2 |
 | [LibRunebox](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyoma/LibRunebox__2317) | Kyoma | PC / Mac | 5 |
+| [LibSalesHistory](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/LibSalesHistory__ed22aa69-ba04-4e31-a49f-5a08a3ba1d2c) | clubwratt | Console | — |
 | [LibSavedVars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen7/LibSavedVars__d1a95060-4ee7-4fc9-a0f1-681fe479c5b9) | Shadowfen7 | Console | — |
 | [LibSavedVars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/silvereyes/LibSavedVars__2161) | silvereyes | PC / Mac | 6.1.1 |
 | [LibSaveToDisk](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tomtomhotep/LibSaveToDisk__1993) | tomtomhotep | PC / Mac | 1.3g r6 |

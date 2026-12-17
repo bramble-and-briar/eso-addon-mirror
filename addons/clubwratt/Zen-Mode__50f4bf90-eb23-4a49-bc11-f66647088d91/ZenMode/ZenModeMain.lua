@@ -4,7 +4,7 @@
 local ZenMode = ZenMode
 
 ---Start a part the hiding does without. They read the game's own tables, as its source has them: where a console
----has one otherwise, the part is left out, said on screen and logged, and the rest starts.
+---has one otherwise, the part is left out, said on screen, and the rest starts.
 ---@param what string
 ---@param initialize fun()
 local function StartOptional(what, initialize)
@@ -24,15 +24,13 @@ local function Initialize()
     )
 
     ZenMode.NameplateActions.Initialize()
+    ZenMode.MarkerActions.Initialize()
     StartOptional("the chat bubble and the quest name are", ZenMode.AlphaActions.Initialize)
     StartOptional("the chat channels are", ZenMode.ChatChannelActions.Initialize)
     StartOptional("the chat lines are", ZenMode.ChatLineActions.Initialize)
     ZenMode.VisibilityActions.Initialize()
     ZenMode.RadialActions.Initialize()
     ZenMode.SettingsActions.Initialize()
-
-    ZenMode.Log(string.format("Loaded v%s, enabled %s",
-        ZenMode.version, tostring(ZenMode.state.savedVars.enabled)))
 end
 
 EVENT_MANAGER:RegisterForEvent(ZenMode.name .. "_Load", EVENT_ADD_ON_LOADED, function(_eventId, addonName)

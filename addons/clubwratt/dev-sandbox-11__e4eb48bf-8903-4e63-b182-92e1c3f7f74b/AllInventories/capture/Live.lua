@@ -72,9 +72,7 @@ function Live.Timed(fn)
     local done = fn(state)
     local took = Frame.Clock() - began
     state.steps = (state.steps or 0) + 1
-    if took > (state.longest or 0) then
-      state.longest = took
-    end
+    state.longest = math.max(state.longest or 0, took)
     return done
   end
 end

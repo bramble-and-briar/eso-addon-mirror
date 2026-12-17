@@ -1,0 +1,35 @@
+<Bindings>
+    <!-- Shown under Controls > Keybindings -->
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Huntsman Bash Guard">
+            <Action name="HBG_BYPASS">
+                <Down>HuntsmanBashGuard.SetBypass(true)</Down>
+                <Up>HuntsmanBashGuard.SetBypass(false)</Up>
+            </Action>
+            <Action name="HBG_TOGGLE">
+                <Down>HuntsmanBashGuard.Toggle()</Down>
+            </Action>
+            <Action name="HBG_ALLOW_TARGET">
+                <Down>HuntsmanBashGuard.ToggleAllowTarget()</Down>
+            </Action>
+        </Category>
+    </Layer>
+
+    <!--
+        Not player facing. Sits directly above the General layer while the mythic is worn.
+        Returning true from a handler consumes the key press; returning false lets it fall through to the
+        game's own action below. PerformInterrupt/PrepareAttack are private, so they are never called or hooked.
+    -->
+    <Layer name="HuntsmanBashGuardLayer">
+        <Category>
+            <Action name="HBG_INTERCEPT_INTERRUPT" hideAction="true" rebindable="false" inheritsBindFrom="SPECIAL_MOVE_INTERRUPT">
+                <Down>return HuntsmanBashGuard.OnBashKeyDown()</Down>
+                <Up>return HuntsmanBashGuard.OnBashKeyUp()</Up>
+            </Action>
+            <Action name="HBG_INTERCEPT_ATTACK" hideAction="true" rebindable="false" inheritsBindFrom="SPECIAL_MOVE_ATTACK" holdAndChordInteraction="RUN_ANYWAY">
+                <Down>return HuntsmanBashGuard.OnAttackKeyDown()</Down>
+                <Up>return HuntsmanBashGuard.OnAttackKeyUp()</Up>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

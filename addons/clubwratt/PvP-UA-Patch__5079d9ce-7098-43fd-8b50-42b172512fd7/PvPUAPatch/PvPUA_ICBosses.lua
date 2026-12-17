@@ -43,8 +43,7 @@ local wm = U.wm
 -- A crash gives back what the game last wrote. A console writes at a loading screen, a
 -- reload, a logout and when certain menus close, and otherwise only when its autosave is marked dirty,
 -- so every change of a ring (a kill, a body found, a boss newly seen alive) marks it:
--- see AskSave. The saved table carries the time of its last tick, so the Debug Log says at each UI
--- load how old the state it found is. On entering
+-- see AskSave. On entering
 -- Imperial City a full red ring, an amber one past its growing and a blue one that has run out are
 -- dropped. Nothing runs outside an Imperial City campaign: the events are registered on entering and
 -- removed on leaving, and the tick rides the list's own 1 s update.
@@ -56,7 +55,7 @@ local RESPAWN_S           = 15 * 60
 local EVENT_RESPAWN_S     = 450     -- 7:30 in PvP events (Whitestrake's Mayhem): List > IC Boss Event Respawn
 local OVERDUE_S           = 15 * 60 -- past the respawn time: the red ring is full after this long, the amber one gone
 local ALIVE_S             = 15 * 60 -- the blue ring is empty this long after the boss was last seen alive
-local ALIVE_LOG_GAP_S     = 60      -- seen alive again after this long out of view: a Debug Log line
+local ALIVE_SAVE_GAP_S    = 60      -- seen alive again after this long out of view: a save
 local KILL_DEDUPE_S       = 90      -- one death reaches us through several signals
 local ALIVE_AFTER_KILL_S  = 20      -- a dying boss can still read alive for a moment
 local WATCHED_S           = 10      -- seen alive this recently: its body found now died just now
@@ -116,18 +115,9 @@ BOSS_CODE["Screeching Matron"] = BOSS_CODE["The Screeching Matron"] -- the game 
 
 local BOSS_TAG_FIRST = BOSS_RANK_ITERATION_BEGIN or 1
 local BOSS_TAG_LAST  = BOSS_RANK_ITERATION_END or 12
-local BOSS_TAGS, BOSS_TAG_LOG_KEYS = {}, {}
+local BOSS_TAGS = {}
 for i = BOSS_TAG_FIRST, BOSS_TAG_LAST do
     BOSS_TAGS[i] = "boss" .. i
-    BOSS_TAG_LOG_KEYS[i] = "icbTag" .. i
-end
-
-local function DLog(...)
-    if PvPUA.DLog then PvPUA.DLog(...) end
-end
-
-local function DLogChange(...)
-    if PvPUA.DLogChange then PvPUA.DLogChange(...) end
 end
 
 -- A unit name as the game hands it over ("King Khrogo", or "Name^M" with grammar markup).
@@ -157,8 +147,8 @@ end
 --        a = last seen alive at, b = which of the district's two bosses that sighting, dead or alive,
 --        was of (0: not on record), known = { when the first boss's body was counted, the second's } }
 -- At most one of k and a is set (the later sighting); 0 is unset.
--- The store itself also holds beat = the last tick's time and asked = the last priority save request's,
--- for the Debug Log line at the first attach of a UI load.
+-- The store itself also holds beat = the last tick's time and asked = the last priority save request's
+-- (read by nothing since the debug log went; still written, so the saved data keeps its shape).
 -- `entering` is true when Imperial City is being entered (as against a second zone check during the
 -- same stay): only then are full red rings and run-out blue ones dropped, in every campaign, and with
 -- them a campaign that has no ring left; and the bodies counted are forgotten, so the first body seen
@@ -203,23 +193,6 @@ function ICB:Attach(entering)
         seen = {}
         for i = 1, #DISTRICTS do seen[DISTRICTS[i].key] = { k = 0, body = false, b = 0, a = 0, known = { 0, 0 } } end
         store.campaigns[campaignKey] = seen
-    end
-    if self.campaignKey ~= campaignKey then DLog("ICB campaign %s", campaignKey) end
-    if self.store == nil then
-        -- The first attach of this UI load: what the game had on disk. After a reload or a logout in Imperial
-        -- City the last tick is the moment of leaving; after a crash it is the game's last write.
-        local rings = 0
-        for i = 1, #DISTRICTS do
-            local st = seen[DISTRICTS[i].key]
-            if st.k > 0 or st.a > 0 then rings = rings + 1 end
-        end
-        local beat, asked = tonumber(store.beat), tonumber(store.asked)
-        if beat == nil then
-            DLog("ICB saved state: no tick on record, %d of 6 districts with a sighting", rings)
-        else
-            DLog("ICB saved state: its last tick came %d s before this UI load%s, %d of 6 districts with a sighting", now - beat,
-                 asked and string.format(" and %d s after the last priority save request", math.max(0, beat - asked)) or "", rings)
-        end
     end
     self.store, self.seen, self.campaignKey = store, seen, campaignKey
 end
@@ -280,8 +253,6 @@ function ICB:Kill(code, now, source, isBody)
             if st.k > 0 and now - st.k < respawn then return false end
             watched = st.a > 0 and now - st.a <= WATCHED_S
         elseif (st.a > 0 and now - st.a < respawn) or (st.k > 0 and not st.body and now - st.k < respawn) then
-            DLog("ICB body %s: %s, an old one: %s %s %d s ago", DISTRICTS[i].name, DISTRICTS[i].bosses[b], DISTRICTS[i].bosses[st.b],
-                 st.a > 0 and "was seen alive" or "died", now - math.max(st.a, st.k))
             return false
         end
     else
@@ -291,8 +262,6 @@ function ICB:Kill(code, now, source, isBody)
     st.k = now
     st.b = b
     st.a = 0
-    DLog("ICB kill %s: %s via %s%s", DISTRICTS[i].name, DISTRICTS[i].bosses[b], tostring(source),
-         st.body and " (body found, time of the kill unknown)" or "")
     AskSave(now)
     return true
 end
@@ -302,11 +271,8 @@ function ICB:Alive(code, now, source)
     if st.k > 0 and now - st.k < ALIVE_AFTER_KILL_S then return false end
     -- A sighting that changes the ring (not one more tick of a boss kept in view) is worth a save.
     if st.k > 0 then
-        DLog("ICB alive %s: %s via %s, %d s after %s", DISTRICTS[i].name, DISTRICTS[i].bosses[b], tostring(source), now - st.k,
-             st.body and "its body was found" or "its kill")
         AskSave(now)
-    elseif st.a == 0 or now - st.a > ALIVE_LOG_GAP_S then
-        DLog("ICB alive %s: %s via %s", DISTRICTS[i].name, DISTRICTS[i].bosses[b], tostring(source))
+    elseif st.a == 0 or now - st.a > ALIVE_SAVE_GAP_S then
         AskSave(now)
     end
     st.a = now
@@ -362,19 +328,14 @@ function ICB:ScanBossTags(now)
     for i = BOSS_TAG_FIRST, BOSS_TAG_LAST do
         local tag = BOSS_TAGS[i]
         if DoesUnitExist(tag) then
-            local name = SeeUnit(tag, now)
-            DLogChange(BOSS_TAG_LOG_KEYS[i], name, "ICB %s is %s", tag, tostring(name))
+            SeeUnit(tag, now)
         end
     end
 end
 
 function ICB:CheckReticle(now)
     if not DoesUnitExist("reticleover") or IsUnitPlayer("reticleover") then return end
-    local name, code = SeeUnit("reticleover", now)
-    -- Field check of the name table: a boss-grade unit this table does not know, once per name.
-    if code == nil and PvPUA:DebugLogEnabled() and GetUnitDifficulty("reticleover") == MONSTER_DIFFICULTY_DEADLY then
-        DLogChange("icbUnknownReticle", name, "ICB reticle: deadly unit not in the boss table: %s", tostring(name))
-    end
+    SeeUnit("reticleover", now)
 end
 
 -- A death as it happens, for a boss tag or the unit under the reticle.
@@ -474,7 +435,6 @@ function ICB:PlayerDistrict()
         end
     end
     self.here = here
-    DLog("ICB location %s: %s", tostring(name), here and DISTRICTS[here].name or "no district")
     return here
 end
 
@@ -602,13 +562,11 @@ function ICB:Apply()
         if not self.active then
             self.active = true
             self:RegisterEvents()
-            DLog("ICB on: respawn %d s", self:RespawnSeconds())
         end
     elseif self.active then
         self.active = false
         self:UnregisterEvents()
         self:HideSlots()
-        DLog("ICB off")
     end
 end
 

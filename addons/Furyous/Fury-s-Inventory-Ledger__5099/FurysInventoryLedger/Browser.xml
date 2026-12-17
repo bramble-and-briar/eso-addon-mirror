@@ -16,6 +16,11 @@
                     <Dimensions x="70" y="24" />
                     <Anchor point="RIGHT" offsetX="-8" />
                 </Label>
+                <!-- 2026.12.16.01: market value of the row (Inventory Ledger settings > Market value); placed in Browser.lua -->
+                <Label name="$(parent)Worth" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" color="ECEAF8" horizontalAlignment="RIGHT" hidden="true">
+                    <Dimensions x="100" y="24" />
+                    <Anchor point="RIGHT" offsetX="-8" />
+                </Label>
                 <!-- 2026.12.08.07: both anchors on the top edge with a fixed height (a bare RIGHT anchor
                      centred the label in the row, so name and where line sat on top of each other) -->
                 <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|17|soft-shadow-thin" wrapMode="ELLIPSIS">
@@ -155,11 +160,28 @@
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
+                <!-- 2026.12.16.01: shown with Market value on (Browser.lua places it) -->
+                <Button name="$(parent)SortWorth" font="$(ANTIQUE_FONT)|17|soft-shadow-thick" horizontalAlignment="RIGHT" hidden="true">
+                    <Dimensions x="110" y="24" />
+                    <Anchor point="TOPRIGHT" offsetX="-30" offsetY="252" />
+                    <OnClicked>FurysInventoryLedger.SortBrowser("worth")</OnClicked>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Sort by market value, most first. Click again to turn the order around.")</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
+                </Button>
+
                 <Control name="$(parent)List" mouseEnabled="true">
                     <Anchor point="TOPLEFT" offsetX="12" offsetY="280" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-12" offsetY="-38" />
                 </Control>
 
+                <!-- 2026.12.16.01: what the items shown are worth, and notes on the prices (Market value on) -->
+                <Label name="$(parent)Worth" font="$(ANTIQUE_FONT)|15|soft-shadow-thin" color="ECEAF8" wrapMode="ELLIPSIS" mouseEnabled="true" hidden="true">
+                    <Dimensions y="42" />
+                    <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-34" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-34" />
+                    <OnMouseEnter>FurysInventoryLedger.BrowserWorthTip(self)</OnMouseEnter>
+                    <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
+                </Label>
                 <Label name="$(parent)Footer" font="$(ANTIQUE_FONT)|15|soft-shadow-thin" color="8A86B0" wrapMode="ELLIPSIS">
                     <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-12" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-12" />

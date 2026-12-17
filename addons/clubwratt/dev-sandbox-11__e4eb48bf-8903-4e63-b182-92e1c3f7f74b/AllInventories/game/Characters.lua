@@ -4,7 +4,7 @@
 --   Characters.Current() -> id         GetCurrentCharacterId (a string)
 --   Characters.World() -> name         GetWorldName: the megaserver, the saved root's key
 --   Characters.Count(); Characters.IdAt(i) -> id   GetNumCharacters; GetCharacterInfo's seventh return
---   Characters.OnArrived(fn)           EVENT_PLAYER_ACTIVATED
+--   Characters.OnArrived(fn, label)    EVENT_PLAYER_ACTIVATED; one handler a label ("arrived" unless named)
 --   Characters.OnLeaving(fn)           EVENT_PLAYER_DEACTIVATED: the game writes the saved data after it
 local AI = AllInventories
 local Events = AI.Events
@@ -27,8 +27,8 @@ function Characters.IdAt(i)
   return (select(7, GetCharacterInfo(i)))
 end
 
-function Characters.OnArrived(fn)
-  Events.On("arrived", EVENT_PLAYER_ACTIVATED, fn)
+function Characters.OnArrived(fn, label)
+  Events.On(label or "arrived", EVENT_PLAYER_ACTIVATED, fn)
 end
 
 function Characters.OnLeaving(fn)

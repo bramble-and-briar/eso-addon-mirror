@@ -33,7 +33,7 @@ local function _applyPatch_2_5_11(savedVarsVersion, isPatchingNeeded)
         _setLocalProfileCounter(PASavedVars)
         -- then loop through all profiles and copy the profileName
         for profileNo = 1, PASavedVars.General.profileCounter do
-            if istable(PASavedVars.Banking[profileNo]) then
+            if PA.HelperFunctions.istable(PASavedVars.Banking[profileNo]) then
                 PASavedVars.Banking[profileNo].name = PASavedVars.General[profileNo].name
             end
         end

@@ -1,0 +1,35 @@
+## Title: Smart Trader
+## Author: clubwratt
+## Version: 2.2.1
+## AddOnVersion: 20201
+## APIVersion: 101051 101052
+## Description: Changes reticle color based on trader guild size. Green = Gigantic, Yellow = Large, Red = Small/Medium. Clears trader locations on Tuesday trader flip (sizes preserved).
+## SavedVariables: SmartTraderSavedVars
+## DevId: 05371631-0f6c-4d8c-8655-dd2bf32439ba
+## ProdId: d9742ac5-f315-4712-8383-b1a170801ba9
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+; Root namespace and type definitions
+SmartTrader.lua
+SmartTraderTypes.lua
+
+; Pure functional modules (no side effects)
+SmartTraderState.lua
+GuildUtils.lua
+ReticleUtils.lua
+ScanUtils.lua
+
+; Imperative action modules (have side effects)
+GuildActions.lua
+ReticleActions.lua
+ScanActions.lua
+MapActions.lua
+LookupTables.lua
+LookupActions.lua
+
+; What other add-ons read (SmartTrader.API): after everything it reads from, before Main
+SmartTraderAPI.lua
+
+; Main orchestration
+Main.lua

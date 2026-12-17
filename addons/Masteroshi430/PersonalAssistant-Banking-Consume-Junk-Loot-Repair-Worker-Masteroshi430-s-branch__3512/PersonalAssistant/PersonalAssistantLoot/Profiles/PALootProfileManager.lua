@@ -45,7 +45,7 @@ local function getPALootProfileList()
     -- for profileNo = 1, PASavedVars.Loot.profileCounter do
     local highestProfileNo = _getHighestPALootProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Loot[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Loot[profileNo]) then
             table.insert(profiles, PA.SavedVars.Loot[profileNo].name)
         end
     end
@@ -63,7 +63,7 @@ local function getPALootProfileListValues()
     -- for profileNo = 1, PASavedVars.Loot.profileCounter do
     local highestProfileNo = _getHighestPALootProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Loot[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Loot[profileNo]) then
             table.insert(profileValues, profileNo)
         end
     end
@@ -81,7 +81,7 @@ local function getPALootInactiveProfileList()
     -- for profileNo = 1, PASavedVars.Loot.profileCounter do
     local highestProfileNo = _getHighestPALootProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Loot[profileNo]) and profileNo ~= PA.SavedVars.Profile.Loot.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Loot[profileNo]) and profileNo ~= PA.SavedVars.Profile.Loot.activeProfile then
             table.insert(profiles, PA.SavedVars.Loot[profileNo].name)
         end
     end
@@ -96,7 +96,7 @@ local function getPALootInactiveProfileListValues()
     -- for profileNo = 1, PASavedVars.Loot.profileCounter do
     local highestProfileNo = _getHighestPALootProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Loot[profileNo]) and profileNo ~= PA.SavedVars.Profile.Loot.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Loot[profileNo]) and profileNo ~= PA.SavedVars.Profile.Loot.activeProfile then
             table.insert(profileValues, profileNo)
         end
     end
@@ -143,7 +143,7 @@ local function initPALootDefaultProfile()
         -- at least one profile is existing, check with others
         local highestProfileNo = _getHighestPALootProfileNo()
         for profileNo = 1, highestProfileNo do
-            if istable(PALSavedVars[profileNo]) then
+            if PA.HelperFunctions.istable(PALSavedVars[profileNo]) then
                 -- profile exists, make sure it has all default values
                 PAZO_SavedVars.CopyDefaults(PALSavedVars[profileNo], PA.MenuDefaults.PALoot)
             end
@@ -182,7 +182,7 @@ end
 ---------------------------------
 local function getPALootActiveProfile()
     local activeProfile = PA.SavedVars.Profile.Loot.activeProfile
-    if (istable(PA.SavedVars.Loot[activeProfile])) then
+    if (PA.HelperFunctions.istable(PA.SavedVars.Loot[activeProfile])) then
         -- activeProfile is valid, return it
         PA.Loot.activeProfile = activeProfile
         return activeProfile
@@ -207,7 +207,7 @@ end
 ---------------------------------
 local function getPALootActiveProfileName()
     local activeProfile = PA.SavedVars.Profile.Loot.activeProfile
-    if not istable(PA.SavedVars.Loot[activeProfile]) then return end
+    if not PA.HelperFunctions.istable(PA.SavedVars.Loot[activeProfile]) then return end
     return PA.SavedVars.Loot[activeProfile].name
 end
 
@@ -321,7 +321,7 @@ local function _getPALootCurrentProfileCount()
     local profileCount = 0
     local PASavedVars = PA.SavedVars
     for profileNo = 1, PASavedVars.Loot.profileCounter do
-        if istable(PASavedVars.Loot[profileNo]) then
+        if PA.HelperFunctions.istable(PASavedVars.Loot[profileNo]) then
             profileCount = profileCount + 1
         end
     end

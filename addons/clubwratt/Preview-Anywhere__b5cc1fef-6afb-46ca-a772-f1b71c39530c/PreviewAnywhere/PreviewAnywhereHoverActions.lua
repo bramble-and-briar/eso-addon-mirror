@@ -87,7 +87,6 @@ local hoverDescriptor = {
     callback = function()
         PA.SafeCall("HoverPreview", function()
             local link, tooltipType = CurrentHoveredLink()
-            PA.Log("hover Preview pressed in %s: %s '%s'", ProbeUtils.CurrentSceneName(), tostring(tooltipType), link and GetItemLinkName(link) or "nil")
             if link and ProbeUtils.CanPreviewLink(link) then
                 PA.LinkPreview.ShowLink(link)
             end
@@ -121,15 +120,12 @@ local function TryAddHoverButton()
         return
     end
     if KEYBIND_STRIP.keybinds and KEYBIND_STRIP.keybinds[keybind] ~= nil then
-        PA.Debug("hover: %s taken in %s; no hover preview button", keybind, sceneName)
         suppressedForScene = sceneName
         return
     end
     hoverDescriptor.keybind = keybind
     KEYBIND_STRIP:AddKeybindButton(hoverDescriptor)
     buttonAdded = true
-    PA.Count("hoverButtonAdds")
-    PA.Debug("hover: preview button added in %s on %s", sceneName, keybind)
 end
 
 local function RefreshHoverButton()
@@ -138,14 +134,8 @@ local function RefreshHoverButton()
     end
 end
 
-local hoverLogs = 0
 local function OnTooltipItem(tooltipType, itemLink)
     shownLinks[tooltipType] = itemLink
-    if hoverLogs < 20 and itemLink and itemLink ~= "" then
-        hoverLogs = hoverLogs + 1
-        PA.Debug("hover #%d %s in %s: '%s' canPreview=%s", hoverLogs, tooltipType, ProbeUtils.CurrentSceneName(),
-            tostring(GetItemLinkName(itemLink)), tostring(ProbeUtils.CanPreviewLink(itemLink)))
-    end
     -- The hover button is registered lazily, the first time an item tooltip appears in a scene,
     -- so screens that never show items never get a stray button. Dialog tooltips never add it.
     if tooltipType ~= GAMEPAD_LEFT_DIALOG_TOOLTIP then
@@ -240,14 +230,12 @@ function Hover.Initialize()
         PA.SecureHook(ZO_ScrollTooltip_Gamepad, "ClearLines", PA.Guard("TooltipClearLines", OnAnyContainerClearLines))
     end
 
-    local alreadyInitialized = {}
     for _, tooltipTypeName in ipairs(TOOLTIP_TYPES) do
         local tooltipKey = rawget(_G, tooltipTypeName)
         if tooltipKey then
             local ok, container = pcall(function() return GAMEPAD_TOOLTIPS:GetTooltipContainer(tooltipKey) end)
             local tip = ok and container and container.tip
             if tip and tip.initialized then
-                alreadyInitialized[#alreadyInitialized + 1] = tooltipTypeName
                 if type(tip.ClearLines) == "function" then
                     ZO_PostHook(tip, "ClearLines", PA.Guard("TooltipClearLines", function(self) OnAnyContainerClearLines(self) end))
                 end
@@ -258,7 +246,6 @@ function Hover.Initialize()
         end
     end
     SCENE_MANAGER:RegisterCallback("SceneStateChanged", PA.Guard("HoverSceneStateChanged", OnSceneStateChanged))
-    PA.Debug("hover: class hooks installed; tooltips already initialized before load: %s", #alreadyInitialized > 0 and table.concat(alreadyInitialized, ", ") or "none")
 end
 
 PA.Hover = Hover

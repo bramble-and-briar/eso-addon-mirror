@@ -1,0 +1,43 @@
+{
+  "archive_error": "ESOUI returned an empty response",
+  "archive_path": "addons/sinisterpoet/KoS-Gaming-Hub__5247",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archive_status": "unavailable",
+  "archived": false,
+  "author": "sinisterpoet",
+  "canonical_id": "esoui:5247",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5247",
+  "deleted": false,
+  "directories": [
+    "KoSGamingHub"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5247/",
+  "fingerprint": "6966d3455209aed8159c490cf7a34d510a6bafc45814b8a1290e831d6bf1ab21",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19459.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19456.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19457.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19458.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19460.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5247",
+  "source_url": "https://www.esoui.com/downloads/info5247-KoSGamingHub.html",
+  "stats": {
+    "downloads": 0,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "KoS Gaming Hub",
+  "updated_at": 1797485181000,
+  "version": "1.0.1"
+}

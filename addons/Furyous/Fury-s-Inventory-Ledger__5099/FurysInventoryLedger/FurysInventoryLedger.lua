@@ -7,7 +7,7 @@ local FIL = FurysInventoryLedger
 
 FIL.name    = "FurysInventoryLedger"
 FIL.title   = "Fury's Inventory Ledger"
-FIL.version = "2026.12.15.01"
+FIL.version = "2026.12.16.03"
 -- The Windows tools (Excel export) can't ship in the ESOUI zip; this page has the download.
 FIL.toolsUrl = "https://github.com/AlbertHoffpauir/FurysInventoryLedger#downloads"
 FIL.COPY_SCENE    = "FurysInventoryLedgerCopy"
@@ -1390,6 +1390,9 @@ local function BuildSettings()
     })
     -- 2026.12.13 (Albert, Z1/G3): f names for every slash command. The f name is only set when no other addon has it; the old name keeps working.
     if SLASH_COMMANDS["/fledgersettings"] == nil then SLASH_COMMANDS["/fledgersettings"] = function() LAM:OpenToPanel(settingsPanel) end end
+    -- 2026.12.16.01: the price add-ons installed, for Market value > Prices from
+    local marketNames, marketKeys = FIL.Price.Choices()
+    if #marketKeys == 0 then marketNames, marketKeys = { "None installed" }, { "none" } end
     local options = {
         { type = "description",
           text = "Every item you own in one list. /fledger opens the summary. New here? Start here walks you through the first setup. " ..
@@ -1459,6 +1462,40 @@ local function BuildSettings()
         { type = "button", name = "Reset place and size",
           tooltip = "Drag the window by its title to move it, and by its edges or corners to resize it, beside the bag and on its own alike. This puts it back beside the bag panel, and in the middle of the screen when open on its own, at the first size.",
           func = function() FIL.ResetBrowserSpot() end },
+
+        -- 2026.12.16.01: market value (Price.lua)
+        { type = "header", name = "Market value", tip = "What your items would sell for to other players.",
+          state = function() return SV.settings.market == true end },
+        { type = "description",
+          text = "Adds what your items would sell for to other players: a Market value tile and column on the summary, and a Worth column and total in the inventory window. " ..
+                 "Only items that are not bound or stolen count. When Tamriel Trade Centre prices are more than 2 days old, the summary and the inventory window say so. " ..
+                 "Items with no price show \"no price\" and are left out of the totals." },
+        { type = "checkbox", name = "Show market value",
+          tooltip = "Turns on the Market value tile and column on the summary and the Worth column in the inventory window. Needs Tamriel Trade Centre, or LibPrice with Master Merchant or Arkadius' Trade Tools. Starts turned off.",
+          getFunc = function() return SV.settings.market == true end,
+          setFunc = function(value)
+              SV.settings.market = value or nil
+              if not value then FIL.Price.Stop() end
+              FIL.MarketChanged()
+          end },
+        { type = "dropdown", name = "Prices from",
+          tooltip = "Which price add-on the prices come from. Only the ones you have turned on are listed. With LibPrice you can pick Tamriel Trade Centre, Master Merchant or Arkadius' Trade Tools; without it, Tamriel Trade Centre works on its own. " ..
+                    "Tamriel Trade Centre gives its sale average, or its suggested price for items with no recent sales. The other two give their average sale price.",
+          choices = marketNames, choicesValues = marketKeys,
+          disabled = function() return not SV.settings.market or marketKeys[1] == "none" end,
+          getFunc = function() return FIL.Price.Source() or "none" end,
+          setFunc = function(value)
+              if value ~= "none" then SV.settings.marketSource = value end
+              FIL.MarketChanged()
+          end },
+        { type = "checkbox", name = "Worth column in the inventory window",
+          tooltip = "Shows what each row is worth, a Worth heading to sort by, and the total of what the window shows.",
+          disabled = function() return not SV.settings.market end,
+          getFunc = function() return not SV.settings.marketNoColumn end,
+          setFunc = function(value)
+              SV.settings.marketNoColumn = (not value) or nil
+              FIL.MarketChanged()
+          end },
 
         { type = "header", name = "Scanning", tip = "Reading this character and your storage again." },
         { type = "button", name = "Rescan now",

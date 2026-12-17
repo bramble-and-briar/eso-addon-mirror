@@ -68,7 +68,6 @@
 ---@field camera SnipersFriendCameraSettings
 ---@field groundTarget nil  Removed in 0.9.0; cleared on load
 ---@field aimLine nil       Removed in 0.9.0; cleared on load
----@field debug boolean
 
 ---@class SnipersFriendState
 ---@field savedVars SnipersFriendSavedVars
@@ -117,7 +116,6 @@
 ---@field NATIVE table<string, {min: number, max: number}>
 ---@field LIMIT_RANGES table<string, {min: number, max: number, step: number}>
 ---@field RANGES table<string, {min: number, max: number, step: number, default: number}>
----@field API_NAMES string[]
 ---@field FormatCVar fun(v: number): string
 ---@field ReadCVarNumber fun(name: string): number|nil
 ---@field Clamp fun(v: number, lo: number, hi: number): number
@@ -130,7 +128,6 @@
 ---@field BuildSliderOverrides fun(limits: SnipersFriendCameraLimits): {system: number, settingId: number, min: number, max: number}[]
 ---@field BuildInjectedCameraEntries fun(limits: SnipersFriendCameraLimits): table<number, table>
 ---@field BuildInjectedGamepadRows fun(): {panel: number, system: number, settingId: number}[]
----@field ProbeApi fun(): string[]
 
 ---@class SnipersFriendCameraActions
 ---@field ApplyAll fun()
@@ -149,7 +146,6 @@
 ---@field UnlockNativeSliders fun()
 ---@field RestoreNativeSliders fun()
 ---@field UpdateDistanceLock fun()
----@field ReadBackStatus fun(): string[]
 
 ---@class SnipersFriendSettingsUtils
 ---@field SliderParams fun(label: string, tooltip: string|nil, range: {min: number, max: number, step: number}, fmt: string, getFn: fun(): number, setFn: fun(v: number)): table
@@ -161,7 +157,6 @@
 ---@field ParseCommand fun(args: string|nil): string, string
 ---@field SplitWords fun(s: string): string[]
 ---@field Log fun(fmt: string, ...: any)
----@field Debug fun(fmt: string, ...: any)
 
 ---@class SnipersFriendSlashActions
 ---@field HandleCommand fun(args: string)

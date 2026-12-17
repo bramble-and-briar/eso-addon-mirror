@@ -1,8 +1,8 @@
 -- Saved: the one account-wide saved table, keyed by megaserver, with a format number. No migration: a root with
 -- another format number is emptied in place and begun again (design section 5).
 --
---   root = { format = Saved.FORMAT, megaservers = { [megaserver] = server } }, and while the screen is on trial
---          (src/ui/Screen.lua) the three fields it keeps there: screen, trial, failed
+--   root = { format = Saved.FORMAT, megaservers = { [megaserver] = server } }, and the screen's switch
+--          (src/ui/Screen.lua) where it is off: screen
 --   server = { places = { [key] = place }, currencies = { [characterId] = { [currencyType] = amount } } }
 --   a place is in one of the two forms of Forms
 --

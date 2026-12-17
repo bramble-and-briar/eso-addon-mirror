@@ -70,7 +70,7 @@ end
 
 ---The categories a message can arrive under on this platform: the system's, and those of the channels the game
 ---formats a message for (ChannelInfo in chatdata.lua, read by the router at chathandlers.lua:45-47). A console
----has no entry for the zone's language channels (chatdata.lua:380), so it gets no row for them.
+---has no entry for the zone's language channels (chatdata.lua:375), so it gets no row for them.
 ---@return table<integer, boolean>
 local function ReachableCategories()
     local reachable = { [CHAT_CATEGORY_SYSTEM] = true }
@@ -190,9 +190,6 @@ function ZenModeChatChannelActions.SetChannelOn(channel, on)
     for index = 1, #channel.categories do
         container:SetWindowFilterEnabled(tabIndex, channel.categories[index], on)
     end
-    ZenMode.Log(string.format("chat channel %s (category %d) on tab %d: %s",
-        type(channel.name) == "function" and channel.name() or channel.name, channel.categories[1], tabIndex,
-        on and "on" or "off"))
 end
 
 ---@return string|nil missing In words what this client lacks for it; nil where all is there
@@ -219,7 +216,6 @@ end
 function ZenModeChatChannelActions.Initialize()
     local missing = Missing()
     if missing then
-        ZenMode.Log("chat channels left alone: " .. missing)
         return
     end
     BuildChannels()

@@ -488,7 +488,7 @@ end
 -- ---------------------------------------------------------------------------------------------------------------------
 
 local function _canWeaponArmorJewelryBeMarkedAsJunk(savedVarsGroup, itemLink, itemQuality)
-    if savedVarsGroup ~= nil and istable(savedVarsGroup) then
+    if savedVarsGroup ~= nil and PA.HelperFunctions.istable(savedVarsGroup) then
         local qualityThreshold = savedVarsGroup.autoMarkQualityThreshold
         if qualityThreshold ~= PAC.ITEM_QUALITY.DISABLED and itemQuality <= qualityThreshold then
             -- quality threshold would be reached, check other includes now
@@ -625,6 +625,12 @@ local function _OnInventorySingleSlotUpdateInternal(bagId, slotIndex, itemLink, 
                         PAHF.debuglnAuthor("Skipped %s because needed for Quest", itemLink)
                     end
                 end
+            elseif PAHF.isItemForCompanion(bagId, slotIndex) then
+                -- must be checked BEFORE the weapon/armor branch, as companion items are of type WEAPON/ARMOR
+                local companionThreshold = PAJunkSavedVars.Miscellaneous.autoMarkCompanionItemsQualityThreshold
+                if companionThreshold ~= PAC.ITEM_QUALITY.DISABLED and itemQuality <= companionThreshold then
+                    _marked = _markItemAsJunkOrAutoDestroyIfPossible(bagId, slotIndex, itemLink, SI_PA_CHAT_JUNK_MARKED_AS_JUNK_QUALITY)
+                end
             elseif itemType == ITEMTYPE_WEAPON or itemType == ITEMTYPE_ARMOR then
                 local itemTrait = GetItemTrait(bagId, slotIndex)
                 -- check if it has the [Ornate] trait and can be marked as junk or not
@@ -663,10 +669,6 @@ local function _OnInventorySingleSlotUpdateInternal(bagId, slotIndex, itemLink, 
             elseif (itemType == ITEMTYPE_GLYPH_ARMOR or itemType == ITEMTYPE_GLYPH_JEWELRY or itemType == ITEMTYPE_GLYPH_WEAPON) and
                     PAJunkSavedVars.Miscellaneous.autoMarkGlyphQualityThreshold ~= PAC.ITEM_QUALITY.DISABLED then
                 if itemQuality <= PAJunkSavedVars.Miscellaneous.autoMarkGlyphQualityThreshold then
-                    _marked = _markItemAsJunkOrAutoDestroyIfPossible(bagId, slotIndex, itemLink, SI_PA_CHAT_JUNK_MARKED_AS_JUNK_QUALITY)
-                end
-            elseif PAHF.isItemForCompanion(bagId, slotIndex) and PAJunkSavedVars.Miscellaneous.autoMarkCompanionItemsQualityThreshold ~= PAC.ITEM_QUALITY.DISABLED then
-                if itemQuality <= PAJunkSavedVars.Miscellaneous.autoMarkCompanionItemsQualityThreshold then
                     _marked = _markItemAsJunkOrAutoDestroyIfPossible(bagId, slotIndex, itemLink, SI_PA_CHAT_JUNK_MARKED_AS_JUNK_QUALITY)
                 end
             elseif itemType == ITEMTYPE_TREASURE and specializedItemType == SPECIALIZED_ITEMTYPE_TREASURE and PAJunkSavedVars.Miscellaneous.autoMarkTreasure then
@@ -708,19 +710,22 @@ end
 -- -----------------------------------------------
 -- Sell all Companions items (to remove when ZoS will allow set companion items as junk)
 local function SellCompanionItems()
-     local PAJunkSavedVars = PAJ.SavedVars
-     if PAJunkSavedVars.Miscellaneous.autoMarkCompanionItemsQualityThreshold ~= PAC.ITEM_QUALITY.DISABLED then
-		 local bagpack = SHARED_INVENTORY.bagCache[BAG_BACKPACK]
-		 for _, slotData in pairs(bagpack) do
-		     if PAHF.isItemForCompanion(slotData.bagId, slotData.slotIndex) then
-			     local itemQuality = GetItemFunctionalQuality(slotData.bagId, slotData.slotIndex) 
-			     if itemQuality <= PAJunkSavedVars.Miscellaneous.autoMarkCompanionItemsQualityThreshold then
-				     local quantity,_ = GetSlotStackSize(slotData.bagId, slotData.slotIndex) or 1
-				     SellInventoryItem(slotData.bagId, slotData.slotIndex, quantity)
-			     end
-		     end
-		 end   
-     end	 
+    local PAJunkSavedVars = PAJ.SavedVars
+    local soldCount = 0
+    if PAJunkSavedVars.Miscellaneous.autoMarkCompanionItemsQualityThreshold ~= PAC.ITEM_QUALITY.DISABLED then
+        local bagpack = SHARED_INVENTORY.bagCache[BAG_BACKPACK]
+        for _, slotData in pairs(bagpack) do
+            if PAHF.isItemForCompanion(slotData.bagId, slotData.slotIndex) then
+                local itemQuality = GetItemFunctionalQuality(slotData.bagId, slotData.slotIndex)
+                if itemQuality <= PAJunkSavedVars.Miscellaneous.autoMarkCompanionItemsQualityThreshold then
+                    local quantity = GetSlotStackSize(slotData.bagId, slotData.slotIndex) or 1
+                    SellInventoryItem(slotData.bagId, slotData.slotIndex, quantity)
+                    soldCount = soldCount + 1
+                end
+            end
+        end
+    end
+    return soldCount
 end
 
 -- -----------------------------------------------
@@ -887,20 +892,22 @@ local function OnShopOpen()
             -- either FCOIS or PAIntegration is NOT running, or not setting is turned on; take the default logic
             PAJ.debugln("OnShopOpen withOUT PAIntegration and FCOIS")
             if autoSellJunk then
+                -- store current amount of money
+                local moneyBefore = GetCurrentMoney()
+                local itemCountInBagBefore = GetNumBagUsedSlots(BAG_BACKPACK)
+                -- Sell all Companions items (companion items cannot be marked as junk; independent of other junk)
+                local soldCompanionCount = SellCompanionItems()
                 -- check if there is junk to sell (exclude stolen items = true)
-                if HasAnyJunk(BAG_BACKPACK, true) then
-                    -- store current amount of money
-                    local moneyBefore = GetCurrentMoney();
-                    local itemCountInBagBefore = GetNumBagUsedSlots(BAG_BACKPACK)
-					
-					-- Sell all Companions items (to remove when ZoS will allow set companion items as junk)
-					SellCompanionItems()
+                local hasJunk = HasAnyJunk(BAG_BACKPACK, true)
+                if hasJunk then
                     -- Sell all items marked as junk
                     SellAllJunk()
-                    -- after calling SellAllJunk(), give feedback about the changes
+                end
+                if hasJunk or soldCompanionCount > 0 then
+                    -- after selling, give feedback about the changes
                     _giveDelayedDiffSoldItemsFeedback(moneyBefore, itemCountInBagBefore)
                 else
-                    -- if there is no junk, immediately fire the callback event for PARepair (if PARepair is enabled)
+                    -- if there is nothing to sell, immediately fire the callback event for PARepair (if PARepair is enabled)
                     if PA.Repair then
                         PAEM.FireCallbacks(PA.Repair.AddonName, EVENT_OPEN_STORE, "OpenStore")
                     end

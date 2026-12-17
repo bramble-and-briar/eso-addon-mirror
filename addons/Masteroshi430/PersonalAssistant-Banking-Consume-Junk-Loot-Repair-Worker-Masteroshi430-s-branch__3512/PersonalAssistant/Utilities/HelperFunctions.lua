@@ -8,6 +8,10 @@ local PAC = PA.Constants
 -- == INTEGRATION FUNCTIONS == --
 -- -----------------------------------------------------------------------------------------------------------------
 
+local function istable(t)
+    return type(t) == "table"
+end
+
 local function IsBookKnown(itemLink)
     local PALCK = PA.Libs.CharacterKnowledge
     if PALCK.IsInstalled() and PALCK.IsEnabled() then
@@ -1052,6 +1056,7 @@ end
 
 -- Export
 PA.HelperFunctions = {
+    istable = istable,
     IsBookKnown = IsBookKnown,
     IsRecipeKnown = IsRecipeKnown,
 	  IsScribingScriptKnown = IsScribingScriptKnown,

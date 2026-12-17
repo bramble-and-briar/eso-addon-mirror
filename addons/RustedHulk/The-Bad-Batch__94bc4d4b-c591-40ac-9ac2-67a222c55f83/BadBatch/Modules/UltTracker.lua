@@ -38,7 +38,7 @@ local UT = UltTracker
 
 UT.name        = ADDON_NAME
 UT.displayName = "Ult Tracker"
-UT.version     = "0.7.6"
+UT.version     = "1.0.6"
 
 local SV_VERSION = 1
 
@@ -61,10 +61,10 @@ local MAX_GROUP = 12
 UT.defaults = {
     enabled  = true,      -- show the pills
     share    = true,      -- send my own charge to the group
-    flagMode = "crown",   -- who sees "Get BB": "crown", "all" or "off"
+    flagMode = "off",     -- who sees "Get BB": "crown", "all" or "off" (0.8.3 first-time default: off)
     pvpOnly  = true,      -- show only in Cyrodiil, Imperial City and battlegrounds
     scale    = 100,       -- % size of the pills
-    place    = "auto",    -- "auto", "inside" or "beside" the game's frame (0.6.5)
+    place    = "inside",  -- "auto", "inside" or "beside" the game's frame (0.6.5; 0.8.3 first-time default: inside)
 }
 
 local function Hex(hex, a)
@@ -74,7 +74,7 @@ local C_BG    = Hex("0B0706", 0.85)
 local C_RUST  = Hex("700500")
 local C_GOLD  = Hex("FFDF6E")
 local C_DARK  = Hex("2A0A06")
-local C_TEXT  = Hex("D9CFC8")
+local C_TEXT  = Hex("F4EFEA") -- 0.8.1 style guide: brand text white
 local C_MUTED = Hex("B39C90")
 
 local FONT     = "ZoFontGamepad18"
@@ -361,7 +361,7 @@ function UT:Render()
                     pill.check:SetHidden(true)
                     pill.text:SetHidden(false)
                     pill.text:SetText("Get BB")
-                    pill.text:SetColor(1, 1, 1, 1)
+                    Paint(pill.text, C_TEXT)
                 else
                     pill:Fill(C_BG)
                     pill.check:SetHidden(true)
@@ -455,6 +455,22 @@ function UT:SendersText()
     return s
 end
 
+-- Players sending ult data, for the menu tile: have, total, missing names.
+function UT:SenderCounts()
+    if not IsUnitGrouped("player") then return nil end
+    local t, have, total, missing = Now(), 1, 1, {}
+    for i = 1, GetGroupSize() do
+        local tag = GetGroupUnitTagByIndex(i)
+        local name = tag and GetUnitDisplayName(tag)
+        if name and name ~= GetDisplayName() then
+            total = total + 1
+            local d = self.data[name]
+            if d and t - d.t <= STALE_S then have = have + 1 else missing[#missing + 1] = name end
+        end
+    end
+    return have, total, missing
+end
+
 function UT:RegisterBadBatchMenu()
     if not (BadBatch and BadBatch.RegisterTool) then return end
     local sv, def = self.sv, self.defaults
@@ -500,7 +516,7 @@ function UT:RegisterBadBatchMenu()
                       get = function() return sv.place end,
                       set = function(v) sv.place = v; self:Render() end,
                       disabled = Off },
-                    { type = "slider", label = "Size (%)", default = def.scale, min = 60, max = 150, step = 10,
+                    { type = "slider", label = "Size", default = def.scale, min = 60, max = 150, step = 10, unit = "%",
                       tooltip = "How big the pills are.",
                       get = function() return sv.scale end,
                       set = function(v) sv.scale = v; self:Render() end,
@@ -513,7 +529,7 @@ function UT:RegisterBadBatchMenu()
                     -- Info footer
                     { type = "info", label = "Sharing", diag = true, value = function()
                         return self.keyStatus or "Starting..." end },
-                    { type = "info", label = "Players sending", diag = true, value = function() return self:SendersText() end },
+                    { type = "info", label = "Sending", diag = true, value = function() return self:SendersText() end },
                     { type = "info", label = "My ult", diag = true, value = function()
                         local pct, full = self:MyUlt()
                         return full and "full" or (tostring(pct) .. "%") end },

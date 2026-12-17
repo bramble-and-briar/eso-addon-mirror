@@ -53,7 +53,6 @@ local function ListFor(listId)
 end
 
 local function Changed(change, listId, itemLink)
-    SL.Log("list %s: %s %s", tostring(listId), change, tostring(itemLink or ""))
     SL.Fire(SL.EVENT_CHANGED, change, listId, itemLink)
 end
 

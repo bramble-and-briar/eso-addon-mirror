@@ -14,7 +14,8 @@
 --   ItemWords.Read(at, scanned, ends, now)  the words beside a listing of his own on when his list was made:
 --                                    "Your Listings at this guild read 2h ago, 12d left", or for one a scan of the
 --                                    trader made, "Your listings at this guild seen by a scan 2h ago, 12d left";
---                                    "Your Listings at this guild not read yet, 12d left" for 0
+--                                    "Your Listings at this guild not read yet, 12d left" for 0; the age in the
+--                                    colour of how long ago it was read (Cells.Ago, as his listing's Seen)
 -- Every colour is chosen by Colours, the one rule of an item row's look on every page.
 local GM = GuildMarket
 local Text = GM.Text
@@ -86,9 +87,9 @@ function ItemWords.Read(at, scanned, ends, now)
   if at <= 0 then
     return "Your Listings at this guild not read yet, " .. left
   elseif scanned then
-    return "Your listings at this guild seen by a scan " .. Text.Ago(now - at) .. ", " .. left
+    return "Your listings at this guild seen by a scan " .. Cells.Ago(at, now, true) .. ", " .. left
   end
-  return "Your Listings at this guild read " .. Text.Ago(now - at) .. ", " .. left
+  return "Your Listings at this guild read " .. Cells.Ago(at, now, true) .. ", " .. left
 end
 
 GM.ItemWords = ItemWords

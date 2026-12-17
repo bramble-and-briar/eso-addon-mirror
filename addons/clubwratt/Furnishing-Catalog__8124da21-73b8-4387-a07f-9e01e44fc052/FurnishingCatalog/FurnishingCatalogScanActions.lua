@@ -7,8 +7,7 @@
 --   full scan  - /furn scan walks every item id (no "list all furnishings" call exists) to find
 --                what the built-in list lacks, and every furnishing plan with the furnishing it
 --                makes. Its progress lives in saved variables, so leaving the screen pauses it
---                and /furn scan continues. Its summary says how the game's own answer stands to
---                the built-in list.
+--                and /furn scan continues.
 -- Every lookup builds an item-link string that is garbage right after, so each frame does a small
 -- fixed amount of work, asks the collector for a step, and forces a full collection whenever
 -- memory has grown GARBAGE_LIMIT_KB over its low-water mark.
@@ -36,14 +35,7 @@ local GC_STEP_KB = 256            -- collector work requested per frame
 local GARBAGE_LIMIT_KB = 2048     -- growth over the low-water mark that forces a full collection
 local PROGRESS_INTERVAL_MS = 250
 local MARKER_INTERVAL_MS = 1000
-local COLLECT_LOG_LIMIT = 10
 local POOL_RESERVE_MB = 25        -- the full scan pauses itself while this much of the add-on pool is still free
-local POOL_LOG_EVERY_IDS = 10000  -- the full scan logs the pool this often: what an id costs
-local MISSING_LOG_LIMIT = 40      -- built-in ids that are no furnishing here, logged per seed pass
-
--- Furnishings whose real links were seen in a console log: the summary logs what a subtype-0
--- link reports for them (quality in the real link: 5, 2, 5, 2, 3, 2).
-local KNOWN_SAMPLE_IDS = { 125550, 120648, 140456, 120652, 145417, 139122 }
 
 ---@type FurnishingCatalogScanProgress|nil the pass being stepped right now
 local run = nil
@@ -51,11 +43,10 @@ local seedIds = nil      -- the built-in list, expanded, during a seed pass
 local onProgress = nil
 local onDone = nil
 local onPaused = nil     -- the full scan paused itself to keep the add-on pool's reserve
-local nextPoolLogId = 0
 local activeSinceMs = 0
 local lastProgressMs = 0
 local lastMarkerMs = 0
-local memory = { lowKb = nil, stepWorks = true, collectLogs = 0 }
+local memory = { lowKb = nil, stepWorks = true }
 
 ---@return string
 function Scan.Stamp()
@@ -156,15 +147,10 @@ local function ControlGarbage(r)
         r.peakMemoryKb = kb
     end
     if kb - memory.lowKb > GARBAGE_LIMIT_KB then
-        local startedMs = GetGameTimeMilliseconds()
         collectgarbage("collect")
         local afterKb = Scan.MemoryKb() or kb
         memory.lowKb = afterKb
         r.fullCollects = (r.fullCollects or 0) + 1
-        if memory.collectLogs < COLLECT_LOG_LIMIT then
-            memory.collectLogs = memory.collectLogs + 1
-            FC.Log("full collection #%d: %d KB -> %d KB in %d ms (step works: %s)", r.fullCollects, kb, afterKb, GetGameTimeMilliseconds() - startedMs, tostring(memory.stepWorks))
-        end
     end
 end
 
@@ -226,63 +212,21 @@ local function StopStepping()
     onPaused = nil
 end
 
----The full scan, once a frame: log what the ids cost, and pause while the pool's reserve is
----still free. Progress stays in saved variables, so /furn scan continues in a later session.
+---The full scan, once a frame: pause while the pool's reserve is still free. Progress stays in saved variables, so /furn scan continues in a later session.
 ---@param r FurnishingCatalogScanProgress
 ---@return boolean paused
 local function KeepPoolReserve(r)
-    if r.nextId >= nextPoolLogId then
-        nextPoolLogId = (math.floor(r.nextId / POOL_LOG_EVERY_IDS) + 1) * POOL_LOG_EVERY_IDS
-        FC.Log("  full scan at id %d: %d ids held an item, %d furnishings, %d plans; %s", r.nextId, r.valid or 0, r.total, math.floor(#(r.plans or {}) / 2), FC.MemText())
-    end
     local hasRoom, text = Scan.FullScanRoom()
     if hasRoom then
         return false
     end
     local percent = math.floor(ScanUtils.FullScanFraction(r.nextId, r.lastValidId) * 100)
-    FC.Log("full scan paused itself at id %d (%d%%, %d found) after %d frames: %s", r.nextId, percent, r.total, r.frames, FC.MemText())
     local paused = onPaused
     StopStepping()
     if paused then
         paused(FC.Fmt("Scan paused at %d%%: %s", percent, text))
     end
     return true
-end
-
-local function LogSummary(r, catalog)
-    local _, numCategories, numSubcategories = ScanUtils.CountTree(catalog.tree)
-    FC.Log("%s done: %d furnishings in %d categories / %d subcategories; %d ms over %d frames; %d unnamed, %d not in this client; %d full collections; peak %s KB, now %s KB",
-        r.kind == "seed" and "seed pass" or "full scan", catalog.total, numCategories, numSubcategories, catalog.scanMs, catalog.scanFrames, r.unnamed, r.missing,
-        r.fullCollects or 0, tostring(r.peakMemoryKb and math.floor(r.peakMemoryKb)), tostring(Scan.MemoryKb() and math.floor(Scan.MemoryKb())))
-    FC.Log("  memory after the pass: %s", FC.MemText())
-    if r.kind == "full" then
-        FC.Log("full scan walked ids %d-%d, last item id %d, resumed %d time(s)", ScanUtils.FIRST_ID, r.nextId - 1, r.lastValidId, r.resumes or 0)
-        -- The game's own answer beside the built-in list: could the list be dropped?
-        local found = {}
-        for _, subcategories in pairs(catalog.tree) do
-            for _, ids in pairs(subcategories) do
-                for _, itemId in ipairs(ids) do
-                    found[#found + 1] = itemId
-                    found[#found + 1] = 1
-                end
-            end
-        end
-        local listed = {}
-        for _, itemId in ipairs(ScanUtils.ExpandRanges(FC.Seed and FC.Seed.ranges or {})) do
-            listed[#listed + 1] = itemId
-            listed[#listed + 1] = 1
-        end
-        local furnishings = ScanUtils.ComparePairs(ScanUtils.SortedPairs(found), listed)
-        FC.Log("  scan vs built-in list, furnishings: %d in both, %d only in the scan, %d only in the list (%s)", furnishings.same, furnishings.onlyOurs, furnishings.onlyTheirs, table.concat(furnishings.examples, ", "))
-        local plans = ScanUtils.ComparePairs(catalog.plans or {}, FC.Seed and FC.Seed.plans or {})
-        FC.Log("  scan vs built-in list, plans: %d found; %d the same, %d naming another plan, %d only in the scan, %d only in the list (%s)", math.floor(#(catalog.plans or {}) / 2),
-            plans.same, plans.different, plans.onlyOurs, plans.onlyTheirs, table.concat(plans.examples, ", "))
-    end
-    for _, itemId in ipairs(KNOWN_SAMPLE_IDS) do
-        local link = ScanUtils.BareLink(itemId)
-        FC.Log("  sample %d '%s' type=%s quality(subtype 0)=%s canPreview=%s furnitureDataId=%s", itemId, tostring(GetItemLinkName(link)),
-            tostring(GetItemLinkItemType(link)), tostring(GetItemLinkDisplayQuality(link)), tostring(CanItemLinkBePreviewed(link)), tostring(GetItemLinkFurnitureDataId(link)))
-    end
 end
 
 ---@param r FurnishingCatalogScanProgress
@@ -307,7 +251,6 @@ local function Finish(r)
     if r.kind == "full" then
         FC.state.savedVars.scanProgress = nil
     end
-    FC.SafeCall("scan summary", LogSummary, r, catalog)
     if done then
         done(catalog)
     end
@@ -326,9 +269,6 @@ local function StepSeed(r)
             Record(r, itemId, link)
         else
             r.missing = r.missing + 1
-            if r.missing <= MISSING_LOG_LIMIT then
-                FC.Log("  built-in id %d is no furnishing here: type=%s name='%s'", itemId, tostring(itemType), tostring(GetItemLinkName(link)))
-            end
         end
     end
     r.nextIndex = lastIndex + 1
@@ -406,7 +346,6 @@ local function GuardedStep()
         local position = run and (run.kind == "seed" and run.nextIndex or run.nextId)
         StopStepping()
         table.insert(FC.diagnostics.errors, "scan: " .. tostring(err))
-        FC.Log("ERROR scan stopped at %s: %s", tostring(position), tostring(err))
         FC.Chat(string.format("scan failed: %s", tostring(err)))
     end
 end
@@ -420,10 +359,8 @@ local function BeginStepping(r, progressCallback, doneCallback)
     activeSinceMs, lastProgressMs, lastMarkerMs = now, now, now
     -- Start from a clean heap and take the low-water mark there, before the first frame's
     -- garbage: taken a frame later it sits a frame's worth too high, and so does the limit.
-    local memoryBefore = FC.MemText()
     pcall(collectgarbage, "collect")
     memory.lowKb = Scan.MemoryKb()
-    FC.Log("  memory before the pass: %s; after a full collection (%d ms): %s", memoryBefore, GetGameTimeMilliseconds() - now, FC.MemText())
     r.startMemoryKb = r.startMemoryKb or memory.lowKb
     EVENT_MANAGER:RegisterForUpdate(UPDATE_NAME, 0, GuardedStep)
 end
@@ -440,7 +377,6 @@ function Scan.StartSeed(progressCallback, doneCallback)
         StopStepping()
     end
     seedIds = ScanUtils.ExpandRanges(FC.Seed and FC.Seed.ranges or {})
-    FC.Log("seed pass started: %d ids of list %s (stamp %s, memory %s KB)", #seedIds, Scan.SeedVersion(), Scan.Stamp(), tostring(Scan.MemoryKb() and math.floor(Scan.MemoryKb())))
     BeginStepping({
         kind = "seed", stamp = Scan.Stamp(), nextIndex = 1, total = 0, unnamed = 0, missing = 0, frames = 0, elapsedMs = 0, maxFurnishingId = 0, tree = {},
     }, progressCallback, doneCallback)
@@ -466,24 +402,20 @@ function Scan.StartFull(progressCallback, doneCallback, pausedCallback)
     end
     if progress then
         progress.resumes = (progress.resumes or 0) + 1
-        FC.Log("full scan resumed at id %d (%d found so far, resume #%d, memory %s KB)", progress.nextId, progress.total, progress.resumes, tostring(Scan.MemoryKb() and math.floor(Scan.MemoryKb())))
     else
         progress = {
             kind = "full", stamp = Scan.Stamp(), nextId = ScanUtils.FIRST_ID, lastValidId = 0, total = 0, unnamed = 0, missing = 0, frames = 0, elapsedMs = 0,
             maxFurnishingId = 0, resumes = 0, tree = {}, plans = {},
         }
         FC.state.savedVars.scanProgress = progress
-        FC.Log("full scan started at id %d (stamp %s, memory %s KB)", progress.nextId, Scan.Stamp(), tostring(Scan.MemoryKb() and math.floor(Scan.MemoryKb())))
     end
     BeginStepping(progress, progressCallback, doneCallback)
     onPaused = pausedCallback
-    nextPoolLogId = progress.nextId
 end
 
 ---Stop stepping (the screen closed). A full scan stays in saved variables for /furn scan.
 function Scan.Pause()
     if run then
-        FC.Log("%s paused at %s", run.kind == "seed" and "seed pass" or "full scan", tostring(run.kind == "seed" and run.nextIndex or run.nextId))
         StopStepping()
     end
 end

@@ -66,14 +66,10 @@ end
 function TravelWheelWheelActions.Initialize()
     local radialMenu = RadialMenu()
     if not radialMenu then
-        TravelWheel.Log("LibRadialMenu not available; no wheel entries (the settings page still travels)")
         return
     end
     radialMenu:RegisterAddon(ADDON_ID, TravelWheel.title)
-    local moved = MoveSlots(radialMenu)
-    if moved > 0 then
-        TravelWheel.Log(string.format("wheel slots from before 0.14.0: %d moved to the new id", moved))
-    end
+    MoveSlots(radialMenu)
     for _, destination in ipairs(TravelWheel.state.savedVars.destinations) do
         TravelWheelWheelActions.Add(destination)
     end

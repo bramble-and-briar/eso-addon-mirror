@@ -2,7 +2,7 @@
 JumpToSearch = {
     name = "JumpToSearch",
     displayName = "Jump to Search",
-    version = "0.3.2",
+    version = "0.3.4",
     savedVarsName = "JumpToSearchSavedVars",
     savedVarsVersion = 1,
     actionLayerName = "JumpToSearchLayer",

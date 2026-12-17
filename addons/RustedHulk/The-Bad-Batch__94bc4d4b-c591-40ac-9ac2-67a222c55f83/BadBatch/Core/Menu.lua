@@ -32,6 +32,7 @@
         description = "One line for the Details panel.",
         picture     = "BadBatch/textures/bb_pic_x.dds", -- optional, square store picture shown above the About text
         order       = 10,                   -- not used: tools are listed alphabetically
+        -- kind (0.8.1 tool colour) is no longer used (0.9.1)
         pages = {
             {
                 name        = "Announce",
@@ -47,7 +48,10 @@
                     { type = "button", label = "...", buttonText = "RUN", onClick = function() end },
                     { type = "info",   label = "...", value = function() return "text" end },
                     -- slider extra (0.5.9): valueText = function(v) return "2.5x" end changes how the value reads
+                    -- slider extra (0.8.1): unit = "%" is added after the number ("120%")
                 },
+                -- 0.8.1 status tiles (tiles = {...}) were removed from every page in 0.8.5
+                -- (RustedHulk: cluttered; pages show just the settings). Support is kept here.
             },
         },
     })
@@ -61,7 +65,7 @@ BB.name        = "BadBatch"          -- folder / manifest name, do not change
 BB.displayName = "The Bad Batch"
 BB.tagline     = "Cyrodiil PvP Tools"
 BB.author      = "RustedHulk"
-BB.version     = "0.7.6"
+BB.version     = "1.0.6"
 BB.icon        = "BadBatch/textures/badbatch_icon_64.dds"
 BB.tools       = BB.tools or {}
 
@@ -101,7 +105,47 @@ local COLOR = {
     shadow   = Hex("000000", 0.45),
     cardOff  = Hex("1A110E", 0.55),   -- tool that is switched off
     pillFocus = Hex("FFFFFF", 0.16),
+    -- Brand style guide (0.8.1, from the Build page): see STYLE-GUIDE.md
+    tile     = Hex("2A1A14"),
+    soft     = Hex("E6DCD4"),
+    faint    = Hex("8A766C"),
+    dark     = Hex("0B0706"),
+    red      = Hex("E0675C"),
+    orange   = Hex("E8833A"),
+    green    = Hex("7BC47F"),
+    blue     = Hex("6FA8DC"),
 }
+-- 0.8.1 style guide: middle panel and rows use the card and tile colours.
+COLOR.midPanel = COLOR.card
+COLOR.rowBg    = COLOR.tile
+
+-- 0.9.1 (RustedHulk): no more tool colours by kind; every tool uses gold
+-- headings and white icons. RegisterTool's kind field is ignored.
+
+-- Shared with the tools, so every module uses the same brand colours.
+BB.style = {
+    Hex = Hex,
+    color = COLOR,
+    -- Colour choices for alerts and markers. Keys stay the same as before
+    -- (old saves keep working); "yellow" and "cyan" were dropped in 0.8.1.
+    accents = {
+        { name = "Red",    data = "red",    hex = "E0675C" },
+        { name = "Orange", data = "orange", hex = "E8833A" },
+        { name = "Gold",   data = "gold",   hex = "FFDF6E" },
+        { name = "Green",  data = "green",  hex = "7BC47F" },
+        { name = "Blue",   data = "blue",   hex = "6FA8DC" },
+        { name = "Purple", data = "purple", hex = "B48CE8" },
+        { name = "White",  data = "white",  hex = "F4EFEA" },
+    },
+    oldAccent = { yellow = "gold", cyan = "blue" },
+}
+function BB.style.AccentRGB(key)
+    key = BB.style.oldAccent[key] or key
+    for _, c in ipairs(BB.style.accents) do
+        if c.data == key then return Hex(c.hex) end
+    end
+    return nil
+end
 
 local FONT_TITLE  = "ZoFontGamepad42"
 local FONT_BIG    = "ZoFontGamepad34"
@@ -162,8 +206,9 @@ local function ValueText(opt)
     elseif t == "slider" then
         local v = opt.get() or 0
         if opt.valueText then return opt.valueText(v) end
-        if opt.step and opt.step < 1 then return string.format("%.1f", v) end
-        return tostring(zo_round(v))
+        -- 0.8.1: units go on the value ("120%"), not the label
+        if opt.step and opt.step < 1 then return string.format("%.1f", v) .. (opt.unit or "") end
+        return tostring(zo_round(v)) .. (opt.unit or "")
     elseif t == "choice" then
         local choice = (opt.choices or {})[ChoiceIndex(opt)]
         return choice and choice.name or ""
@@ -231,11 +276,16 @@ local L_BG, L_SHADOW, L_CARD, L_ACCENT, L_RING, L_ROW, L_PILL, L_BAR, L_ICON, L_
 -- Layout (UI units; the gamepad UI is 1920 wide)
 local SIDE, TOP, BOTTOM, GAP = 60, 150, -110, 28
 local LEFT_W, RIGHT_W = 380, 460
-local CARD_H, CARD_GAP, CARD_R, CARD_SHIFT = 76, 12, 16, 10
+local CARD_H, CARD_GAP, CARD_R, CARD_SHIFT = 76, 12, 16, 0 -- 0.9.1: selected card no longer shifts right (RustedHulk)
 local CARDS_TOP = TOP + 40
 local MAX_TOOLS = 8
 local PANEL_R = 22
 local TABS_Y, TAB_H, TAB_GAP, MAX_TABS = 28, 42, 10, 8
+-- 0.8.1 style guide: tool name heading, status tiles, accent line
+local TITLE_Y, TITLE_H = 20, 50
+local TILE_H, TILE_GAP, MAX_TILES, TILE_R = 128, 14, 3, 14
+local SECTION_H = 30
+local ACCENT_H = 4
 local HINT_H, FOOTER_H = 30, 46
 local SWITCH_W, SWITCH_H, KNOB, KNOB_INSET = 66, 36, 26, 5
 local ROW_R = 12
@@ -336,6 +386,7 @@ end
 local function PaintBox(box, color)
     for _, t in ipairs(box.parts) do Paint(t, color) end
 end
+BB.style.RBox, BB.style.PaintBox, BB.style.Paint = RBox, PaintBox, Paint -- for tools' on-screen pieces
 
 -- true / false once the game has had time to load our textures, nil before.
 local function TextureLoaded(control)
@@ -386,7 +437,7 @@ local function Card(name, parent, radius, color, shadowDrop)
     c.bg:SetAnchorFill(c)
     -- gold line along the straight part of the top edge (selected / focused)
     c.accent = Tex(name .. "Accent", c, COLOR.gold, L_ACCENT)
-    c.accent:SetHeight(2)
+    c.accent:SetHeight(ACCENT_H)
     c.accent:SetAnchor(TOPLEFT, c, TOPLEFT, radius, 0)
     c.accent:SetAnchor(TOPRIGHT, c, TOPRIGHT, -radius, 0)
     c.accent:SetHidden(true)
@@ -436,6 +487,40 @@ local function MakeTab(name, parent)
     t.label = Label(name .. "Label", t, FONT_SMALL, COLOR.muted, TEXT_ALIGN_CENTER)
     t.label:SetAnchorFill(t)
     OneLine(t.label)
+    return t
+end
+
+-- 0.8.1 status tile (style guide: small caps label, big number, faint sub-line;
+-- or a status pill; or a few lines of small text).
+local function MakeTile(name, parent)
+    local t = wm:CreateControl(name, parent, CT_CONTROL)
+    t:SetHeight(TILE_H)
+    t.bg = RBox(name .. "Bg", t, TILE_R, COLOR.dark, L_ROW)
+    t.bg:SetAnchorFill(t)
+    t.label = Label(name .. "Label", t, FONT_SMALL, COLOR.gold)
+    t.label:SetAnchor(TOPLEFT, t, TOPLEFT, 18, 10)
+    t.label:SetAnchor(TOPRIGHT, t, TOPRIGHT, -18, 10)
+    t.label:SetHeight(26)
+    OneLine(t.label)
+    t.value = Label(name .. "Value", t, FONT_TITLE, COLOR.text)
+    t.value:SetAnchor(TOPLEFT, t, TOPLEFT, 18, 38)
+    t.value:SetAnchor(TOPRIGHT, t, TOPRIGHT, -18, 38)
+    t.value:SetHeight(50)
+    OneLine(t.value)
+    t.sub = Label(name .. "Sub", t, FONT_SMALL, COLOR.faint)
+    t.sub:SetAnchor(BOTTOMLEFT, t, BOTTOMLEFT, 18, -8)
+    t.sub:SetAnchor(BOTTOMRIGHT, t, BOTTOMRIGHT, -18, -8)
+    t.sub:SetHeight(26)
+    OneLine(t.sub)
+    t.pill = RBox(name .. "Pill", t, 18, COLOR.gold, L_PILL)
+    t.pill:SetHeight(36)
+    t.pill:SetAnchor(TOPLEFT, t, TOPLEFT, 18, 46)
+    t.pillText = Label(name .. "PillText", t, FONT_SMALL, COLOR.dark, TEXT_ALIGN_CENTER)
+    t.pillText:SetAnchorFill(t.pill)
+    t.text = Label(name .. "Text", t, FONT_SMALL, COLOR.soft)
+    t.text:SetAnchor(TOPLEFT, t, TOPLEFT, 18, 38)
+    t.text:SetAnchor(BOTTOMRIGHT, t, BOTTOMRIGHT, -18, -8)
+    t.text:SetVerticalAlignment(TEXT_ALIGN_TOP)
     return t
 end
 
@@ -586,6 +671,20 @@ function BB:CreateScreen()
     local mid = Card("BadBatchMenuOptions", tlw, PANEL_R, COLOR.midPanel, 8)
     mid:SetAnchor(TOPLEFT, tlw, TOPLEFT, SIDE + LEFT_W + GAP, TOP)
     mid:SetAnchor(BOTTOMRIGHT, tlw, BOTTOMRIGHT, -(SIDE + RIGHT_W + GAP), BOTTOM)
+    mid.title = Label("BadBatchMenuMidTitle", mid, FONT_BIG, COLOR.gold)
+    mid.title:SetAnchor(TOPLEFT, mid, TOPLEFT, 32, TITLE_Y)
+    mid.title:SetAnchor(TOPRIGHT, mid, TOPRIGHT, -32, TITLE_Y)
+    mid.title:SetHeight(TITLE_H - 6)
+    OneLine(mid.title)
+    mid.tiles = {}
+    for i = 1, MAX_TILES do
+        local t = MakeTile("BadBatchMenuTile" .. i, mid)
+        t:SetHidden(true)
+        mid.tiles[i] = t
+    end
+    mid.section = Label("BadBatchMenuSection", mid, FONT_SMALL, COLOR.muted)
+    mid.section:SetHeight(SECTION_H)
+    mid.section:SetText("SETTINGS")
     self.tabs = {}
     for i = 1, MAX_TABS do
         local t = MakeTab("BadBatchMenuTab" .. i, mid)
@@ -605,7 +704,7 @@ function BB:CreateScreen()
     mid.footerRule:SetHeight(1)
     mid.footerRule:SetAnchor(BOTTOMLEFT, mid, BOTTOMLEFT, 32, -FOOTER_H)
     mid.footerRule:SetAnchor(BOTTOMRIGHT, mid, BOTTOMRIGHT, -32, -FOOTER_H)
-    mid.footer = Label("BadBatchMenuFooter", mid, FONT_SMALL, COLOR.disabled)
+    mid.footer = Label("BadBatchMenuFooter", mid, FONT_SMALL, COLOR.faint)
     mid.footer:SetAnchor(TOPLEFT, mid.footerRule, BOTTOMLEFT, 0, 4)
     mid.footer:SetAnchor(BOTTOMRIGHT, mid, BOTTOMRIGHT, -32, -8)
     mid.footer:SetVerticalAlignment(TEXT_ALIGN_TOP)
@@ -698,9 +797,11 @@ function BB:FooterText()
     local page = self:CurrentPage()
     local parts = {}
     for _, opt in ipairs(page and page.options or {}) do
-        if opt.diag then parts[#parts + 1] = (opt.label or "") .. ": " .. ValueText(opt) end
+        if opt.diag then parts[#parts + 1] = (opt.label or "") .. " " .. ValueText(opt) end
     end
-    return table.concat(parts, "     ")
+    if #parts == 0 then return "" end
+    -- 0.8.1 style guide: tech numbers live in one faint line
+    return "For bug reports:  " .. table.concat(parts, "  ·  ")
 end
 
 function BB:ToolIsOn(tool)
@@ -714,6 +815,80 @@ function BB:ToolSubtitle(tool)
     if tool.subtitle then return tool.subtitle end
     if not tool.pinned and not self:IsEnabled() then return "Off (all tools off)" end
     return self:ToolIsOn(tool) and "On" or "Off"
+end
+
+-- Heading and accent-line colour for a tool's pages (0.9.1: gold for all).
+function BB:ToolColor(tool)
+    if not tool or tool.pinned then return COLOR.text end
+    return COLOR.gold
+end
+
+local PILL_COLORS = {
+    good = { COLOR.gold, COLOR.dark },
+    info = { COLOR.tile, COLOR.muted },
+    bad  = { COLOR.rust, COLOR.text },
+}
+
+local function Call(v)
+    if type(v) == "function" then
+        local ok, a, b = pcall(v)
+        if ok then return a, b end
+        return "?", "info"
+    end
+    return v
+end
+
+-- Status tiles at the top of a page. Returns the y where the rows start.
+function BB:DrawTiles(page, y, accent)
+    local tiles = page and page.tiles or {}
+    local n = math.min(#tiles, MAX_TILES)
+    local w = self:MiddleWidth() - 48
+    local tileW = n > 0 and (w - (n - 1) * TILE_GAP) / n or 0
+    for i, t in ipairs(self.mid.tiles) do
+        local def = tiles[i]
+        if def and i <= n then
+            t:SetHidden(false)
+            t:ClearAnchors()
+            t:SetAnchor(TOPLEFT, self.mid, TOPLEFT, 24 + (i - 1) * (tileW + TILE_GAP), y)
+            t:SetWidth(tileW)
+            t.label:SetText(zo_strupper(def.label or ""))
+            Paint(t.label, accent)
+            local value = Call(def.value)
+            local pillText, pillKind = Call(def.pill)
+            local text = Call(def.text)
+            t.value:SetHidden(value == nil)
+            t.value:SetText(value or "")
+            t.pill:SetHidden(pillText == nil)
+            t.pillText:SetHidden(pillText == nil)
+            if pillText then
+                local pc = PILL_COLORS[pillKind or "good"] or PILL_COLORS.good
+                t.pillText:SetText(zo_strupper(pillText))
+                t.pill:SetWidth(zo_clamp(self:TextWidth(zo_strupper(pillText), FONT_SMALL) + 36, 80, tileW - 36))
+                PaintBox(t.pill, pc[1])
+                Paint(t.pillText, pc[2])
+            end
+            t.text:SetHidden(text == nil)
+            t.text:SetText(text or "")
+            local sub = Call(def.sub)
+            t.sub:SetHidden(sub == nil or text ~= nil)
+            t.sub:SetText(sub or "")
+        else
+            t:SetHidden(true)
+        end
+    end
+    local hasRows = #self:CurrentOptions() > 0
+    if n == 0 then
+        self.mid.section:SetHidden(true)
+        return y
+    end
+    y = y + TILE_H + 12
+    self.mid.section:SetHidden(not hasRows)
+    if hasRows then
+        self.mid.section:ClearAnchors()
+        self.mid.section:SetAnchor(TOPLEFT, self.mid, TOPLEFT, 32, y)
+        y = y + SECTION_H + 4
+    end
+    return y
 end
 
 function BB:DrawToolCards()
@@ -730,16 +905,17 @@ function BB:DrawToolCards()
             self:SetIcon(c.icon, tool.icon)
             c.name:SetText(tool.name)
             c.sub:SetText(self:ToolSubtitle(tool))
+            -- 0.9.1: all icons white (RustedHulk), On in gold
             if selected then
                 PaintBox(c.bg, inOptions and COLOR.chosen or COLOR.rust)
-                Paint(c.icon, on and COLOR.gold or COLOR.disabled)
+                Paint(c.icon, on and COLOR.text or COLOR.disabled)
                 Paint(c.name, COLOR.text)
                 Paint(c.sub, on and COLOR.gold or COLOR.muted)
             elseif on then
                 PaintBox(c.bg, COLOR.card)
-                Paint(c.icon, COLOR.muted)
+                Paint(c.icon, COLOR.text)
                 Paint(c.name, COLOR.text)
-                Paint(c.sub, COLOR.muted)
+                Paint(c.sub, COLOR.gold)
             else
                 -- Off: dimmed card, grey icon
                 PaintBox(c.bg, COLOR.cardOff)
@@ -773,7 +949,7 @@ function BB:DrawTabs(pages, current)
             local selected = i == current
             tab:SetHidden(false)
             tab:ClearAnchors()
-            tab:SetAnchor(TOPLEFT, self.mid, TOPLEFT, 32 + tx, TABS_Y)
+            tab:SetAnchor(TOPLEFT, self.mid, TOPLEFT, 32 + tx, TITLE_Y + TITLE_H)
             tab:SetWidth(ws[i])
             tab.label:SetText(page.name or "")
             PaintBox(tab.bg, selected and COLOR.rust or COLOR.pillOff)
@@ -861,8 +1037,8 @@ local function DefaultText(opt)
     if t == "toggle" then return opt.default and "On" or "Off" end
     if t == "slider" then
         if opt.valueText then return opt.valueText(opt.default) end
-        if opt.step and opt.step < 1 then return string.format("%.1f", opt.default) end
-        return tostring(zo_round(opt.default))
+        if opt.step and opt.step < 1 then return string.format("%.1f", opt.default) .. (opt.unit or "") end
+        return tostring(zo_round(opt.default)) .. (opt.unit or "")
     end
     if t == "choice" then
         for _, choice in ipairs(opt.choices or {}) do
@@ -891,7 +1067,17 @@ function BB:Refresh()
     s.option = zo_clamp(s.option, 1, math.max(1, #items))
 
     self:DrawTabs(pages, s.page)
-    local y = (#pages > 1) and (TABS_Y + TAB_H + 14) or TABS_Y
+    -- 0.8.1: tool name heading in the tool's colour, accent line on top
+    local accent = self:ToolColor(tool)
+    self.mid.title:SetText(zo_strupper(tool and tool.name or self.displayName))
+    Paint(self.mid.title, accent)
+    -- 0.9.3 (RustedHulk): no coloured line on top of the panels
+    self.mid.accent:SetHidden(true)
+    self.right.accent:SetHidden(true)
+    Paint(self.dKicker, accent)
+
+    local y = TITLE_Y + TITLE_H
+    if #pages > 1 then y = y + TAB_H + 14 end
     local hint = page and page.description or ""
     self.mid.hint:ClearAnchors()
     self.mid.hint:SetAnchor(TOPLEFT, self.mid, TOPLEFT, 32, y)
@@ -899,6 +1085,7 @@ function BB:Refresh()
     self.mid.hint:SetText(hint)
     self.mid.hint:SetHidden(hint == "")
     if hint ~= "" then y = y + HINT_H + 10 end
+    y = self:DrawTiles(page, y, accent)
     self.rowsTop = y
 
     local footer = self:FooterText()
@@ -1284,7 +1471,7 @@ function BB:RegisterMasterSwitch()
                       set = function(value) self:SetEnabled(value) end },
                     -- Info footer (grey text under the rows, not settings)
                     { type = "info", label = "Version", diag = true, value = function() return self.version end },
-                    { type = "info", label = "Tools loaded", diag = true, value = function() return tostring(#self.tools - 1) .. " of 6" end },
+                    { type = "info", label = "Tools loaded", diag = true, value = function() return tostring(#self.tools - 1) .. " of 7" end },
                     { type = "info", label = "Menu pictures", diag = true, value = function() return self:TextureStatus() end },
                 },
             },

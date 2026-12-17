@@ -18,8 +18,7 @@
 --                         readies the ranks for a reading by name, a piece of work at a time until Clock.Ms()
 --                         reaches the deadline, false until the last piece: the first time, ranks every item;
 --                         later, spaces them anew where due, and places the items named since. True, at once, where
---                         nothing is to do. The ranks before stand until the new are whole. The first making of a
---                         UI load writes one line (engine N04)
+--                         nothing is to do. The ranks before stand until the new are whole
 --   NameOrder.Pages() -> P   the ranks by item number (data/Pages), nil before the first making
 --   NameOrder.Rank(item)     the item's rank; 0 where it has none
 --   NameOrder.Texts(ta, fa, za, tb, fb, zb) -> -1, 0, 1
@@ -38,9 +37,7 @@
 -- So a run of names that share a long beginning ("Blueprint: Alinor ...") costs a level a WIDTH letters of it.
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Pages = GM.Pages
-local Collector = GM.Collector
 local Items = GM.Items
 
 local NameOrder = {}
@@ -71,7 +68,6 @@ local order, m = nil, 0          -- the items named at the making (or the spacin
 local fresh, freshRank = {}, {}  -- the items placed since, as they came, and their ranks
 local due = false                -- a gap is used up: the ranks are spaced anew before the next reading by name
 local cap = nil                  -- (Reset's upTo)
-local said = false               -- the first making's line is written
 local S = nil                    -- the making under way
 
 function NameOrder.Pages()
@@ -125,9 +121,7 @@ end
 
 local function Begin()
   return { count = Items.Count(), level = 0, at = 1, m = 0, text = nil, to = nil, order = {}, buf = {}, key = {},
-    same = {}, segs = {}, segCount = 0, seg = 1, next = {}, nextCount = 0, members = 0, walk = false, phase = "codes",
-    startMs = Clock.Ms(),
-    heap = Collector.Heap(), pieces = 0 }
+    same = {}, segs = {}, segCount = 0, seg = 1, next = {}, nextCount = 0, members = 0, walk = false, phase = "codes" }
 end
 
 -- Phase 1, and the codes of a level past the first: the codes of up to `budget` items. The first level, and one
@@ -398,14 +392,6 @@ function NameOrder.Place(item)
   return r
 end
 
-local function Said()
-  said = true
-  local heap = Collector.Heap()
-  Log.Add("engine N04", "the name order: %.0f item(s) ranked by name, %.0f with no name, in %.0f ms and %.0f piece(s) " ..
-    "of work; %.0f level(s) of codes; the heap %s", S.m, S.count - S.m, Clock.Ms() - S.startMs, S.pieces + 1, S.level + 1,
-    heap and S.heap and string.format("%+.0f KB over it", (heap - S.heap) * 1024) or "unread")
-end
-
 -- The next piece: the making or the spacing anew under way, begun where due; else the next item named since.
 -- False where nothing is left to do.
 local function Next()
@@ -420,15 +406,10 @@ local function Next()
     if Piece() then
       local since = fresh
       rank, built, order, m, fresh, freshRank = S.rank, built > S.count and built or S.count, S.order, S.m, {}, {}
-      if not said then
-        Said()
-      end
       S = nil
       for i = 1, #since do
         Place(since[i])        -- (placed during the spacing anew: placed again in the new ranks)
       end
-    else
-      S.pieces = S.pieces + 1
     end
     return true
   elseif built < (cap or Items.Count()) then
@@ -452,7 +433,7 @@ end
 -- `keep` lifts it and keeps them, so that the yardstick can time the placing of the rest.
 function NameOrder.Reset(upTo, keep)
   if not keep then
-    rank, built, said, S, order, m, fresh, freshRank, due = nil, 0, false, nil, nil, 0, {}, {}, false
+    rank, built, S, order, m, fresh, freshRank, due = nil, 0, nil, nil, 0, {}, {}, false
   end
   cap = upTo
 end

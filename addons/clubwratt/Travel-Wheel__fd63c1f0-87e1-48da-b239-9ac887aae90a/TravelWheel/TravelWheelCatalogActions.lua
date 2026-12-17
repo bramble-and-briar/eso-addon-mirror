@@ -137,26 +137,17 @@ function TravelWheelCatalogActions.FavoriteHouses()
     return Utils.SortByName(houses)
 end
 
----@param what string
-local function LogFavorites(what)
-    TravelWheel.Log(string.format("house tours favorites: %s status=%s state=%s cooldown=%s listings=%d kept=%d", what,
-        tostring(GetHouseToursStatus()), tostring(HOUSE_TOURS_SEARCH_MANAGER:GetSearchState(HOUSE_TOURS_LISTING_TYPE_FAVORITE)),
-        tostring(IsHouseToursSearchOnCooldown()), GetNumHouseToursSearchListings(HOUSE_TOURS_LISTING_TYPE_FAVORITE),
-        #TravelWheelCatalogActions.FavoriteHouses()))
-end
-
 ---Ask the server for the player's House Tours favorites, through the game's
 ---search manager. Nothing is sent while House Tours is not up (its status
 ---event asks again) or while a search waits out the cooldown (the manager
 ---sends that one itself).
----@param reason string For the log
+---@param reason string Why it was asked; names the call site, nothing reads it
 ---@param evenWhileWaiting boolean|nil Ask although an earlier search has not been answered: the player is looking at an empty list, and that answer may never come
 function TravelWheelCatalogActions.RequestFavoriteHouses(reason, evenWhileWaiting)
     local state = HOUSE_TOURS_SEARCH_MANAGER:GetSearchState(HOUSE_TOURS_LISTING_TYPE_FAVORITE)
     local send = GetHouseToursStatus() == HOUSE_TOURS_STATUS_READY
         and state ~= ZO_HOUSE_TOURS_SEARCH_STATES.QUEUED
         and (state ~= ZO_HOUSE_TOURS_SEARCH_STATES.WAITING or evenWhileWaiting == true)
-    LogFavorites(string.format("request (%s) send=%s", reason, tostring(send)))
     if send then
         HOUSE_TOURS_SEARCH_MANAGER:ExecuteSearch(HOUSE_TOURS_LISTING_TYPE_FAVORITE)
     end
@@ -204,26 +195,6 @@ function TravelWheelCatalogActions.Battlegrounds()
     return queues
 end
 
----Everything the finder holds under battlegrounds, for the log: what it
----offers and what this addon left out, when the two lists disagree in game.
----@return string[] lines
-function TravelWheelCatalogActions.DescribeBattlegroundFinder()
-    local lines = {}
-    for _, activityType in ipairs(BattlegroundActivityTypes()) do
-        local sets, arenas = {}, 0
-        for _, location in ipairs(ZO_ACTIVITY_FINDER_ROOT_MANAGER:GetLocationsData(activityType) or {}) do
-            if location:IsSetEntryType() then
-                sets[#sets + 1] = string.format("%d %s active=%s level=%s locked=%s", location:GetId(), tostring(location:GetRawName()),
-                    tostring(location:IsActive()), tostring(location:DoesPlayerMeetLevelRequirements()), tostring(location:IsLocked()))
-            else
-                arenas = arenas + 1
-            end
-        end
-        lines[#lines + 1] = string.format("battleground finder type=%d arenas=%d sets: %s", activityType, arenas, table.concat(sets, " | "))
-    end
-    return lines
-end
-
 function TravelWheelCatalogActions.Initialize()
     local name = TravelWheel.name .. "_Catalog"
     EVENT_MANAGER:RegisterForEvent(name, EVENT_FAST_TRAVEL_NETWORK_UPDATED, function()
@@ -248,7 +219,6 @@ function TravelWheelCatalogActions.Initialize()
     end)
     HOUSE_TOURS_SEARCH_MANAGER:RegisterCallback("OnSearchStateChanged", function(_, listingType)
         if listingType == HOUSE_TOURS_LISTING_TYPE_FAVORITE then
-            LogFavorites("search state")
             for _, listener in ipairs(favoriteListeners) do
                 listener()
             end

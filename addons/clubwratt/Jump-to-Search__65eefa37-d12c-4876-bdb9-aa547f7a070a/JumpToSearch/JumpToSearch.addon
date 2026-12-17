@@ -1,11 +1,10 @@
 ## Title: Jump to Search
 ## Author: clubwratt
-## Version: 0.3.2
-## AddOnVersion: 301
-## APIVersion: 101050
+## Version: 0.3.4
+## AddOnVersion: 304
+## APIVersion: 101051 101052
 ## Description: Press D-pad Right in the inventory, bank, guild bank, guild store, vendor, mail or trade screen to focus the search box without scrolling to the top. Down returns to the item you were on.
 ## SavedVariables: JumpToSearchSavedVars
-## OptionalDependsOn: LibConsoleLogger
 ## DevId: 65eefa37-d12c-4876-bdb9-aa547f7a070a
 
 ## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

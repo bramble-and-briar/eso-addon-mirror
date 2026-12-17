@@ -1,15 +1,15 @@
 ## Title: Guild Market
 ## Author: clubwratt
-## Version: 1.0.26
-## AddOnVersion: 245
+## Version: 1.0.50
+## AddOnVersion: 269
 ## APIVersion: 101051 101052
 ## Description: Guild trader prices for gamepad: scans traders, reads your guilds' sales, prices every item.
 ## SavedVariables: GuildMarketSavedVars
 ## DevId: 982ca695-d9e5-4825-84f3-5ff2f5de785a
 ## ProdId: f076557a-c4b7-4a9f-afb9-952e430dcdcc
-## DependsOn: SmartTrader ShoppingList
+## DependsOn: SmartTrader ShoppingList LibSalesHistory>=2
 ## ConsoleDependsOn: LibHarvensAddonSettings
-## OptionalDependsOn: LibConsoleLogger TSCPriceFetcher2
+## OptionalDependsOn: LibConsoleLogger TSCPriceFetcher2 LibRadialMenu
 
 ## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
 

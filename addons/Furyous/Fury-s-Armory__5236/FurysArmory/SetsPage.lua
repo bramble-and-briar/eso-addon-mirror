@@ -256,6 +256,8 @@ end
 function A.SetSaved(id)
     pickedId.sets = id
     A.RefreshSets(true)
+    A.LockSaved(true)
+    A.RefreshMarks()
 end
 
 function A.GroupSaved(id)
@@ -331,6 +333,7 @@ local function ShowPage(which)
     T().HideTip()
     A.HideSetWindows()
     if sets then
+        A.RoleOff()   -- the role pick belongs to the Variations page
         search.edit:SetText("")
         A.RefreshSets(true)
     else

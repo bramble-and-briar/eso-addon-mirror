@@ -44,7 +44,7 @@ local function getPAWorkerProfileList()
     -- for profileNo = 1, PASavedVars.Worker.profileCounter do
     local highestProfileNo = _getHighestPAWorkerProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Worker[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Worker[profileNo]) then
             table.insert(profiles, PA.SavedVars.Worker[profileNo].name)
         end
     end
@@ -62,7 +62,7 @@ local function getPAWorkerProfileListValues()
     -- for profileNo = 1, PASavedVars.Worker.profileCounter do
     local highestProfileNo = _getHighestPAWorkerProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Worker[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Worker[profileNo]) then
             table.insert(profileValues, profileNo)
         end
     end
@@ -80,7 +80,7 @@ local function getPAWorkerInactiveProfileList()
     -- for profileNo = 1, PASavedVars.Worker.profileCounter do
     local highestProfileNo = _getHighestPAWorkerProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Worker[profileNo]) and profileNo ~= PA.SavedVars.Profile.Worker.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Worker[profileNo]) and profileNo ~= PA.SavedVars.Profile.Worker.activeProfile then
             table.insert(profiles, PA.SavedVars.Worker[profileNo].name)
         end
     end
@@ -95,7 +95,7 @@ local function getPAWorkerInactiveProfileListValues()
     -- for profileNo = 1, PASavedVars.Worker.profileCounter do
     local highestProfileNo = _getHighestPAWorkerProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Worker[profileNo]) and profileNo ~= PA.SavedVars.Profile.Worker.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Worker[profileNo]) and profileNo ~= PA.SavedVars.Profile.Worker.activeProfile then
             table.insert(profileValues, profileNo)
         end
     end
@@ -142,7 +142,7 @@ local function initPAWorkerDefaultProfile()
         -- at least one profile is existing, check with others
         local highestProfileNo = _getHighestPAWorkerProfileNo()
         for profileNo = 1, highestProfileNo do
-            if istable(PAWSavedVars[profileNo]) then
+            if PA.HelperFunctions.istable(PAWSavedVars[profileNo]) then
                 -- profile exists, make sure it has all default values
                 PAZO_SavedVars.CopyDefaults(PAWSavedVars[profileNo], PA.MenuDefaults.PAWorker)
             end
@@ -181,7 +181,7 @@ end
 ---------------------------------
 local function getPAWorkerActiveProfile()
     local activeProfile = PA.SavedVars.Profile.Worker.activeProfile
-    if (istable(PA.SavedVars.Worker[activeProfile])) then
+    if (PA.HelperFunctions.istable(PA.SavedVars.Worker[activeProfile])) then
         -- activeProfile is valid, return it
         PA.Worker.activeProfile = activeProfile
         return activeProfile
@@ -206,7 +206,7 @@ end
 ---------------------------------
 local function getPAWorkerActiveProfileName()
     local activeProfile = PA.SavedVars.Profile.Worker.activeProfile
-    if not istable(PA.SavedVars.Worker[activeProfile]) then return end
+    if not PA.HelperFunctions.istable(PA.SavedVars.Worker[activeProfile]) then return end
     return PA.SavedVars.Worker[activeProfile].name
 end
 
@@ -320,7 +320,7 @@ local function _getPAWorkerCurrentProfileCount()
     local profileCount = 0
     local PASavedVars = PA.SavedVars
     for profileNo = 1, PASavedVars.Worker.profileCounter do
-        if istable(PASavedVars.Worker[profileNo]) then
+        if PA.HelperFunctions.istable(PASavedVars.Worker[profileNo]) then
             profileCount = profileCount + 1
         end
     end

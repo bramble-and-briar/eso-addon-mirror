@@ -3,7 +3,7 @@
 SnipersFriend = {
     name = "SnipersFriend",
     displayName = "Snipers Friend",
-    version = "0.9.0",
+    version = "0.9.1",
     savedVarsName = "SnipersFriendSavedVars",
     savedVarsVersion = 1,
     ---@type SnipersFriendState|nil

@@ -180,6 +180,8 @@ local function AddOne(b, place, it)
         entry.places[#entry.places + 1] = p
     end
     p.qty = p.qty + it.q
+    -- 2026.12.16.01: how many of them could be sold (market value): not bound, not stolen, not a guild bank's
+    if place.kind ~= "guildbank" and FIL.Price.Sellable(it) then p.sell = (p.sell or 0) + it.q end
     if info.traitName and info.traitName ~= "" then b.traits[info.traitName] = true end
 end
 
@@ -456,7 +458,70 @@ local function SetupRow(row, data)
     if not data.where then data.where = WhereText(data.places) end
     row:GetNamedChild("Where"):SetText(data.where)
     row:GetNamedChild("Count"):SetText(ZO_CommaDelimitNumber(data.qty))
+    -- 2026.12.16.01: market value (blank when none of them can be sold: bound, stolen or a guild bank's)
+    local worth = row:GetNamedChild("Worth")
+    local T = FIL.Theme
+    if data.worth == nil then
+        worth:SetText(data.sell > 0 and "..." or "")
+        worth:SetColor(T.MUTED:UnpackRGBA())
+    elseif data.worth == false then
+        worth:SetText("no price")
+        worth:SetColor(T.WARN:UnpackRGBA())
+    else
+        worth:SetText(ZO_CommaDelimitNumber(data.worth))
+        worth:SetColor(T.TEXT:UnpackRGBA())
+    end
     row.data = data
+end
+
+------------------------------------------------------------------------------
+-- 2026.12.16.01: the Worth column and line (Inventory Ledger settings > Market value)
+------------------------------------------------------------------------------
+local rowControls = {}    -- the rows on screen, top to bottom (2026.12.16.02: declared above LayOutWorth, which uses it)
+local worthLaidOut = false   -- the rows and headings are placed for the Worth column
+
+local function WorthWanted()
+    local P = FIL.Price
+    return P.On() and P.Source() ~= nil and not FIL.GetSettings().marketNoColumn
+end
+
+-- Places a row's labels with or without the Worth column.
+local function LayOutRow(row, on)
+    local count, worth = row:GetNamedChild("Count"), row:GetNamedChild("Worth")
+    local name, where = row:GetNamedChild("Name"), row:GetNamedChild("Where")
+    local right = on and -194 or -84
+    count:ClearAnchors()
+    count:SetAnchor(RIGHT, row, RIGHT, on and -116 or -8, 0)
+    worth:SetHidden(not on)
+    name:ClearAnchors()
+    name:SetAnchor(TOPLEFT, row, TOPLEFT, 48, 2)
+    name:SetAnchor(TOPRIGHT, row, TOPRIGHT, right, 2)
+    where:ClearAnchors()
+    where:SetAnchor(TOPLEFT, row, TOPLEFT, 48, 25)
+    where:SetAnchor(TOPRIGHT, row, TOPRIGHT, right, 25)
+end
+
+local function LayOutWorth(on)
+    if worthLaidOut == on then return end
+    worthLaidOut = on
+    for _, row in ipairs(rowControls) do LayOutRow(row, on) end
+    local countB = win:GetNamedChild("SortCount")
+    countB:ClearAnchors()
+    countB:SetAnchor(TOPRIGHT, win, TOPRIGHT, on and -138 or -30, 252)
+    countB:SetWidth(on and 100 or 140)
+    win:GetNamedChild("SortWorth"):SetHidden(not on)
+    win:GetNamedChild("Worth"):SetHidden(not on)
+    list:ClearAnchors()
+    list:SetAnchor(TOPLEFT, win, TOPLEFT, 12, 280)
+    list:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -12, on and -80 or -38)
+    if not on and sortKey == "worth" then sortKey, sortUp = "name", true end
+end
+
+function FIL.BrowserWorthTip(label)
+    local P = FIL.Price
+    FIL.Theme.ShowTip(label, { title = "Market value",
+        text = P.HowText() .. ".\nOnly items that are not bound or stolen count, and guild bank items never do. " ..
+               "Prices are looked up a few at a time when the window shows. Change it in Inventory Ledger settings > Market value." })
 end
 
 -- 2026.12.13.11: the list no longer uses the game's scroll list. That one lays every item out in
@@ -466,7 +531,6 @@ end
 local BAR_W = 16
 local WHEEL_ROWS = 3
 local shown = {}          -- the items to show, filtered and sorted
-local rowControls = {}    -- the rows on screen, top to bottom
 local topIndex = 0        -- how many items are scrolled away above the first row
 local bar                 -- the scroll bar
 local settingBar = false  -- true while this file moves the scroll bar itself
@@ -489,6 +553,7 @@ local function PaintRows()
         row.highlight = WINDOW_MANAGER:CreateControlFromVirtual(row:GetName() .. "Highlight", row, "ZO_ThinListHighlight")
         row:SetHandler("OnMouseWheel", function(_, delta) FIL.BrowserWheel(delta) end)
         rowControls[i] = row
+        if worthLaidOut then LayOutRow(row, true) end
     end
     local maxTop = zo_max(0, #shown - fit)
     topIndex = zo_clamp(topIndex, 0, maxTop)
@@ -599,7 +664,18 @@ end
 
 local function SortRows(rows)
     local up = sortUp
-    if sortKey == "count" then
+    if sortKey == "worth" then
+        -- 2026.12.16.01: most first; no price and nothing to sell at the end
+        local function W(row) return row.worth or -1 end
+        table.sort(rows, function(a, b)
+            local x, y = W(a), W(b)
+            if x ~= y then
+                if up then return x > y end
+                return x < y
+            end
+            return a.entry.info.lowName < b.entry.info.lowName
+        end)
+    elseif sortKey == "count" then
         table.sort(rows, function(a, b)
             if a.qty ~= b.qty then
                 if up then return a.qty > b.qty end
@@ -640,6 +716,10 @@ local function PaintSortHeads()
     countB:SetNormalFontColor((sortKey == "count" and T.VIOLET or T.BLUE):UnpackRGBA())
     nameB:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
     countB:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
+    local worthB = win:GetNamedChild("SortWorth")   -- 2026.12.16.01
+    worthB:SetText(T.HeadText("Worth", sortKey == "worth", sortUp))
+    worthB:SetNormalFontColor((sortKey == "worth" and T.VIOLET or T.BLUE):UnpackRGBA())
+    worthB:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
 end
 
 ------------------------------------------------------------------------------
@@ -758,6 +838,12 @@ function FIL.RefreshBrowser()
     FillPlaces()
     local f = CurrentFilters()
     local rows, pieces = {}, 0
+    -- 2026.12.16.01: market value of each row, when it is on
+    local P = FIL.Price
+    local worthOn = WorthWanted()
+    LayOutWorth(worthOn)
+    if worthOn then P.Begin() end
+    local total, reading, noPrice = 0, false, 0
     for _, entry in ipairs(all) do
         if Matches(entry, f) then
             local qty, places = 0, entry.places
@@ -773,7 +859,24 @@ function FIL.RefreshBrowser()
                 for _, p in ipairs(places) do qty = qty + p.qty end
             end
             if qty > 0 then
-                rows[#rows + 1] = { entry = entry, qty = qty, places = places }
+                local row = { entry = entry, qty = qty, places = places, sell = 0 }
+                if worthOn then
+                    for _, p in ipairs(places) do row.sell = row.sell + (p.sell or 0) end
+                    if row.sell > 0 then
+                        local worth = P.Worth(entry.link, row.sell)
+                        if worth == nil then
+                            P.Want(entry.link)
+                            reading = true
+                        elseif P.Get(entry.link) == false then
+                            row.worth = false
+                            noPrice = noPrice + 1
+                        else
+                            row.worth = worth
+                            total = total + worth
+                        end
+                    end
+                end
+                rows[#rows + 1] = row
                 pieces = pieces + qty
             end
         end
@@ -782,6 +885,24 @@ function FIL.RefreshBrowser()
     shown = rows
     PaintRows()   -- 2026.12.13.11: fixed rows, no scrolling area (see PaintRows)
     win:GetNamedChild("Showing"):SetText(ShowingText(f))
+    if worthOn then
+        local T = FIL.Theme
+        local lines = {}
+        if reading then
+            lines[1] = "Worth: reading prices..."
+        else
+            lines[1] = "Worth about " .. T.GOLD:Colorize(ZO_CommaDelimitNumber(total)) .. " gold"
+        end
+        local old = P.OldText()
+        if old then lines[#lines + 1] = T.WARN:Colorize(old) end
+        if noPrice > 0 and not reading then
+            lines[#lines + 1] = T.WARN:Colorize(zo_strformat("<<1>> items have no price and are not in the total.", ZO_CommaDelimitNumber(noPrice)))
+        end
+        win:GetNamedChild("Worth"):SetText(table.concat(lines, "  "))
+        if reading then
+            P.Warm("browser", function() if open then FIL.RefreshBrowser() end end)
+        end
+    end
     win:GetNamedChild("Footer"):SetText(zo_strformat("<<1>> items, <<2>> pieces.  Double-click: link in chat.  Right-click: more.",
         ZO_CommaDelimitNumber(#rows), ZO_CommaDelimitNumber(pieces)))
     PaintSortHeads()

@@ -21,7 +21,7 @@ end
 -- ---------------------------------------------------------------------------------------------------------------------
 
 local function _canWeaponArmorJewelryBeDeconstructed(savedVarsGroup, itemLink, itemQuality, bagId, slotIndex)
-   if savedVarsGroup ~= nil and istable(savedVarsGroup) then
+   if savedVarsGroup ~= nil and PA.HelperFunctions.istable(savedVarsGroup) then
         local qualityThreshold = savedVarsGroup.autoMarkQualityThreshold
         if qualityThreshold ~= PAC.ITEM_QUALITY.DISABLED and itemQuality <= qualityThreshold then
             -- quality threshold would be reached, check other includes now
@@ -468,7 +468,7 @@ local function StartCraftingInterraction(craftSkill, sameStation, craftMode, aut
 	if not autoDeconstruct and not autoRefine then -- autoDeconstruct and autoRefine are both off so we abort
 	    if autoResearchTrait then
 		   PAW.StartResearchTrait(PAW.hasCraftedSomething)
-		else
+		elseif PA.MenuFunctions.PAWorker.getAutoExitCraftingSetting() then -- only leave the station if the user enabled auto exit
 		    zo_callLater(function() CALLBACK_MANAGER:FireCallbacks("PersonalAssistant_AutomaticCraftingStationClose") SCENE_MANAGER:ShowBaseScene() ReenableLWCExitCraftStation() PAW.hasCraftedSomething = false PAW.hasDeconstructedSomething = false end, 1000)  -- exit crafting table
 		end
       EVENT_MANAGER:UnregisterForEvent("PArefine", EVENT_CRAFT_COMPLETED)

@@ -50,35 +50,6 @@ function Plans.NameOf(planId)
     return zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(ScanUtils.BareLink(planId)))
 end
 
--- Does the game itself say whether a furnishing has a plan? GetRecipeInfoFromItemId takes the
--- item a recipe makes; the first few furnishings looked at, with a built-in plan and without,
--- are logged with its answer beside the built-in list's, so a console export settles it.
-local RECIPE_LOG_LIMIT = 6 -- of each kind
-local recipesLogged = { [true] = 0, [false] = 0 }
-
----@param item FurnishingCatalogItem
-local function LogGameRecipe(item)
-    local hasPlan = item.planLink ~= nil
-    if recipesLogged[hasPlan] >= RECIPE_LOG_LIMIT or not FC.IsDebug() then
-        return
-    end
-    recipesLogged[hasPlan] = recipesLogged[hasPlan] + 1
-    local game = "GetRecipeInfoFromItemId missing"
-    local lookup = rawget(_G, "GetRecipeInfoFromItemId")
-    if type(lookup) == "function" then
-        local ok, station, listIndex, recipeIndex = pcall(lookup, item.id)
-        if not ok then
-            game = "error: " .. tostring(station)
-        elseif listIndex and recipeIndex then
-            local okInfo, known, name = pcall(GetRecipeInfo, listIndex, recipeIndex)
-            game = FC.Fmt("station=%s list=%s recipe=%s known=%s name='%s'", tostring(station), tostring(listIndex), tostring(recipeIndex), tostring(okInfo and known), tostring(okInfo and name))
-        else
-            game = FC.Fmt("no recipe (station=%s)", tostring(station))
-        end
-    end
-    FC.Log("recipe check %d '%s': built-in plan=%s known=%s | game: %s", item.id, tostring(item.name), tostring(item.planId), tostring(item.planLink ~= nil and IsItemLinkRecipeKnown(item.planLink) == true), game)
-end
-
 ---Read an item's plan into it, once: item.planId (false when it has none), item.planLink and
 ---item.planState. Whether the plan is known is read each time, since a plan can be learned
 ---while the catalog is open.
@@ -89,7 +60,6 @@ function Plans.Fill(item)
         local planId = Plans.IdOf(item.id)
         item.planId = planId or false
         item.planLink = planId and Plans.LinkOf(planId) or nil
-        LogGameRecipe(item)
     end
     local known = item.planLink ~= nil and IsItemLinkRecipeKnown(item.planLink) == true
     item.planState = PlanUtils.State(item.planLink ~= nil, known)

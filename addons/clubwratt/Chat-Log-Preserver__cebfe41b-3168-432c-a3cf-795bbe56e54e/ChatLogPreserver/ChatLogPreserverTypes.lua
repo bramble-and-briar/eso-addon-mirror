@@ -20,6 +20,10 @@
 ---@field message string|nil the chat line, when it is short enough to save as one string
 ---@field parts string[]|nil the chat line in pieces, when it is not (ChatLogPreserverUtils.MessageOf joins them)
 ---@field category number
+---@field raw boolean|nil whether the game gave the line raw text; nil on a line saved by 0.0.4 or earlier
+---@field from string|nil the sender's account name
+---@field to number|nil the channel of an incoming whisper
+---@field color string|nil the line's own colour, as ZO_ColorDef:ToARGBHex gives it
 
 ---@class ChatLogPreserverSettingsData
 ---@field enabled boolean
@@ -46,11 +50,11 @@
 ---@field TrimHistory fun(history: ChatLogPreserverSavedMessage[]|nil, maxEntries: number)
 ---@field MAX_SAVED_STRING_BYTES number
 ---@field Pieces fun(text: string, maxBytes: number): string[]
----@field SavedEntry fun(message: string, category: number): ChatLogPreserverSavedMessage
+---@field SavedEntry fun(message: string, category: number, targetChannel: number|nil, fromDisplayName: string|nil, hasRaw: boolean, colorHex: string|nil): ChatLogPreserverSavedMessage
+---@field ReplayValues fun(entry: ChatLogPreserverSavedMessage): string, number, number|nil, string|nil, string|nil, string|nil
 ---@field MessageOf fun(entry: ChatLogPreserverSavedMessage): string
 ---@field GAME_CHAT_LINES number
 ---@field Newest fun(history: ChatLogPreserverSavedMessage[]|nil, count: number): ChatLogPreserverSavedMessage[]
----@field LongLineNote fun(message: string, pieces: number): string
 
 ---@class ChatLogPreserverActions
 ---@field OnAddonLoaded fun()

@@ -10,7 +10,7 @@
 local CameraUtils = {}
 
 -- CVars (PC capture in env/reference/cvars/UserSettings.txt). Only used where the
--- engine lets us call Set/GetCVar (PC). Kept for the direct path + /sf status.
+-- engine lets us call Set/GetCVar (PC). Kept for the direct path.
 CameraUtils.CVARS = {
     sensitivityX = "GamepadSensitivityThirdPersonX",
     sensitivityY = "GamepadSensitivityThirdPersonY",
@@ -53,12 +53,8 @@ CameraUtils.RANGES = {
     fov = { min = 10, max = 150, step = 1, default = 50 },
 }
 
--- Engine functions this addon may call. Calling a private one raises an
--- uncatchable error, so every call site checks IsCallable first.
-CameraUtils.API_NAMES = {
-    "SetCVar", "GetCVar", "SetSetting", "GetSetting",
-    "IsGameCameraUnitHighlightedAttackable",
-}
+-- Calling a private engine function raises an uncatchable error, so every call
+-- site checks IsCallable first.
 
 ---Console lesson (2026-10-02): merely INDEXING a private function - _G["SetSetting"],
 ---type(SetSetting), rawget(_G, ...) - raises "Attempt to access a private function
@@ -187,27 +183,6 @@ function CameraUtils.BuildInjectedGamepadRows()
         { panel = SETTING_PANEL_CAMERA, system = SETTING_TYPE_CAMERA, settingId = CAMERA_SETTING_DISTANCE_UNSHEATHED },
         { panel = SETTING_PANEL_CAMERA, system = SETTING_TYPE_CAMERA, settingId = CAMERA_SETTING_DISTANCE_SYNCED },
     }
-end
-
----Report private/protected status of every engine function we touch.
----Private names are never indexed (see IsCallable).
----@return string[]
-function CameraUtils.ProbeApi()
-    local lines = {}
-    for _, name in ipairs(CameraUtils.API_NAMES) do
-        local kind
-        if type(IsPrivateFunction) == "function" and IsPrivateFunction(name) then
-            kind = "PRIVATE"
-        elseif type(_G[name]) ~= "function" then
-            kind = "missing"
-        elseif CameraUtils.IsProtected(name) then
-            kind = "protected"
-        else
-            kind = "ok"
-        end
-        lines[#lines + 1] = string.format("%s: %s", name, kind)
-    end
-    return lines
 end
 
 SnipersFriend.CameraUtils = CameraUtils

@@ -147,6 +147,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CloakTracker - Is Shadowy Disguise toggled on???](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toirealach/CloakTracker---Is-Shadowy-Disguise-toggled-on__3984) | Toirealach | PC / Mac | 1.0.8 |
 | [Clock - Tamriel Standard Time](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tyx/Clock---Tamriel-Standard-Time__2536) | Tyx | PC / Mac | 2.2.7 |
 | [Clock - Tamriel Standard Time - Legacy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tyx/Clock---Tamriel-Standard-Time---Legacy__241) | Tyx | PC / Mac | 1.0.1 |
+| [Close Scenes for Activity Finder Ready Check (Tribute Queue Bug Fix)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Close-Scenes-for-Activity-Finder-Ready-Check-Tribute-Queue-Bug-Fix__5248) | code65536 | PC / Mac | 1.0.0 |
 | [Cloudrest Bane Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/init3/Cloudrest-Bane-Tracker__2177) | init3 | PC / Mac | 1.1.1 |
 | [Cloudrest Mini Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/aldericon/Cloudrest-Mini-Helper__3015) | aldericon | PC / Mac | 1.1 |
 | [Cloudrest Portal Safe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/akasha167/Cloudrest-Portal-Safe__3784) | akasha167 | PC / Mac | 1.0.5 |
@@ -160,7 +161,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Collect Them All](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Springpeace2575/Collect-Them-All__75167780-fb8c-479c-86be-c0a208443b97) | Springpeace2575 | Console | — |
 | [CollectablesTesting](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brossin13/CollectablesTesting__9cb042d4-e427-4f0c-9c9c-48e1a355c970) | brossin13 | Console | — |
 | [Collectible Toggler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Collectible-Toggler__2699) | MrPikPik | PC / Mac | 1.2 |
-| [Collectibles Tracker (formerly Event Collectibles)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Collectibles-Tracker-formerly-Event-Collectibles__2588) | code65536 | PC / Mac | 3.6.6.1 |
+| [Collectibles Tracker (formerly Event Collectibles)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Collectibles-Tracker-formerly-Event-Collectibles__2588) | code65536 | PC / Mac | 3.6.7 |
 | [Collection bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jarth/Collection-bars__2339) | Jarth | PC / Mac | 1.1.14 |
 | [Color Blind Mode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/attriel/Color-Blind-Mode__2981) | attriel | PC / Mac | 1.0.12 |
 | [Colorblind](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Colorblind__5032) | lousytourist | PC / Mac | 2026.11.23 |
@@ -290,7 +291,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Crafting Swit](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AssemblerManiac/Crafting-Swit__825) | AssemblerManiac | PC / Mac | 1.07 |
 | [Crafting Tracker 2.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/JRCandeias/Crafting-Tracker-2.0__1577) | JRCandeias | PC / Mac | 2.0.0 |
 | [Crafting Writ Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Argusus/Crafting-Writ-Assistant__1121) | Argusus | PC / Mac | .34b |
-| [CraftingDailyNotification](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eswagrom/CraftingDailyNotification__4808) | Eswagrom | PC / Mac | 1.3 |
+| [CraftingDailyNotification](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eswagrom/CraftingDailyNotification__4808) | Eswagrom | PC / Mac | 1.4 |
 | [CraftingHouse](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PrimeRibeye/CraftingHouse__3492) | PrimeRibeye | PC / Mac | 1.4 |
 | [CraftMaterialAssistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lesse83/CraftMaterialAssistant__949980bd-b411-4102-82d7-4e64ba17bc3a) | lesse83 | Console | — |
 | [CraftMaterialAssistant (Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lesse83/CraftMaterialAssistant-Beta__96d1c172-661c-4739-960f-fcf660401298) | lesse83 | Console | — |

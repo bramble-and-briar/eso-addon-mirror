@@ -64,6 +64,8 @@ PAR.SiegeWeapons[ALLIANCE_EBONHEART_PACT] =
 -- ---------------------------------------------------------------------------------------------------------------------
 
 local _repairItemList
+-- gold/AP committed during the current shop visit; GetCurrencyAmount() does not reflect it until the server answers
+local _pendingSpend = {}
 
 -- a comparator that returns all items that have durability, and that durability is below the provided threshold
 local function _getItemHasDurabilityBelowThresholdComparator(threshold)
@@ -92,7 +94,7 @@ local function _repairItems(bagId, threshold)
         local repairedItemCount = 0
         local notRepairedItemCount = 0
         local notRepairedItemsCost = 0
-        local currentMoney = GetCurrentMoney()
+        local currentMoney = GetCurrentMoney() - (_pendingSpend[CURT_MONEY] or 0)
         _repairItemList = {}
 
         -- loop through all items of the corresponding bagId
@@ -135,6 +137,7 @@ local function _repairItems(bagId, threshold)
         end
 
         -- show output to chat
+        _pendingSpend[CURT_MONEY] = (_pendingSpend[CURT_MONEY] or 0) + repairCost
         local repairCostFmt = PAHF.getFormattedCurrency(repairCost * -1) -- to be converted to a negative amount
         if notRepairedItemCount > 0 then
             local missingGold = notRepairedItemsCost - currentMoney
@@ -157,42 +160,53 @@ end
 -- ---------------------------------------------------------------------------------------------------------------------
 
 local function _buyItem(itemId, amount, currency, currencyTwo)
-        for i = 1, GetNumStoreItems() do
-            local itemLink = GetStoreItemLink(i,LINK_STYLE_BRACKETS)
-			if itemLink and itemLink ~= "" then
-			   local storeItemId = GetItemLinkItemId(itemLink)
-			   local _,_,_, price,_,meetsRequirementsToBuy,meetsRequirementsToUse,_,_,itemCurrency, itemCurrencyAmount = GetStoreEntryInfo(i)
-			   local recalculatedAmount = 0
-			   if storeItemId == itemId and (itemCurrency == currency or (currency == CURT_MONEY and price > 0)) and meetsRequirementsToBuy and meetsRequirementsToUse then
-			      local max = GetStoreEntryMaxBuyable(i)
-				  recalculatedAmount = amount
-			      if max < recalculatedAmount then
-				      recalculatedAmount = max
-				  end
-				  
-				  local currentCurrency = GetCurrencyAmount(currency, CURRENCY_LOCATION_CHARACTER) 
-				  
-				  if price > 0 and itemCurrencyAmount == 0 then
-                      itemCurrencyAmount = price
-                  end				  
-				  
-				  if currentCurrency < itemCurrencyAmount then
-				      PAR.println(SI_PA_CHAT_BUY_SUMMARY_MISSING, itemLink, PAHF.getFormattedCurrency(itemCurrencyAmount, currency, true), PAHF.getFormattedCurrency(itemCurrencyAmount - currentCurrency, currency, true))
-					  if currencyTwo then
-					      _buyItem(itemId, amount, currencyTwo)
-					  end
-				      return
-				  elseif currentCurrency < itemCurrencyAmount * recalculatedAmount then
-				      while currentCurrency < itemCurrencyAmount * recalculatedAmount do
-					      recalculatedAmount = recalculatedAmount - 1 
-					  end
-				  end
-				  
-			      BuyStoreItem(i, recalculatedAmount)
-				  PAR.println(SI_PA_CHAT_BUY_SUMMARY_BOUGHT, recalculatedAmount, itemLink, PAHF.getFormattedCurrency(itemCurrencyAmount * recalculatedAmount, currency, true))
-			   end
-			end   
+    local entryFound = false
+    for i = 1, GetNumStoreItems() do
+        local itemLink = GetStoreItemLink(i, LINK_STYLE_BRACKETS)
+        if itemLink and itemLink ~= "" then
+            local storeItemId = GetItemLinkItemId(itemLink)
+            local _,_,_, price,_,meetsRequirementsToBuy,meetsRequirementsToUse,_,_,itemCurrency, itemCurrencyAmount = GetStoreEntryInfo(i)
+            if storeItemId == itemId and (itemCurrency == currency or (currency == CURT_MONEY and price > 0)) and meetsRequirementsToBuy and meetsRequirementsToUse then
+                entryFound = true
+
+                -- gold entries expose their cost via price, not via currencyQuantity1
+                if price > 0 and itemCurrencyAmount == 0 then
+                    itemCurrencyAmount = price
+                end
+
+                local available = GetCurrencyAmount(currency, CURRENCY_LOCATION_CHARACTER) - (_pendingSpend[currency] or 0)
+
+                -- cap by stock / free bag space, then by what we can still afford
+                local buyAmount = math.min(amount, GetStoreEntryMaxBuyable(i))
+                if itemCurrencyAmount > 0 then
+                    buyAmount = math.min(buyAmount, zo_floor(available / itemCurrencyAmount))
+                end
+
+                if buyAmount <= 0 then
+                    if available < itemCurrencyAmount then
+                        PAR.println(SI_PA_CHAT_BUY_SUMMARY_MISSING, itemLink, PAHF.getFormattedCurrency(itemCurrencyAmount, currency, true), PAHF.getFormattedCurrency(itemCurrencyAmount - available, currency, true))
+                        if currencyTwo then
+                            _buyItem(itemId, amount, currencyTwo)
+                        end
+                    else
+                        -- affordable, but nothing can be bought (bag full / sold out): never call BuyStoreItem with 0
+                        PAR.debugln("Nothing to buy for itemId %d (max buyable = 0)", itemId)
+                    end
+                    return
+                end
+
+                BuyStoreItem(i, buyAmount)
+                _pendingSpend[currency] = (_pendingSpend[currency] or 0) + itemCurrencyAmount * buyAmount
+                PAR.println(SI_PA_CHAT_BUY_SUMMARY_BOUGHT, buyAmount, itemLink, PAHF.getFormattedCurrency(itemCurrencyAmount * buyAmount, currency, true))
+                return -- one purchase per call, so a duplicate store entry cannot double-buy
+            end
         end
+    end
+
+    -- merchant does not sell it in this currency at all -> use the second currency
+    if not entryFound and currencyTwo then
+        _buyItem(itemId, amount, currencyTwo)
+    end
 end
 
 local function _countInventoryItem(itemId)
@@ -347,6 +361,8 @@ local function OnShopOpen()
 	   return
 	end 
 	
+    _pendingSpend = {}
+
     if PARProfileManager.hasActiveProfile() then
         -- check if store can repair and if there is something to repair
         if CanStoreRepair() and GetRepairAllCost() > 0 then

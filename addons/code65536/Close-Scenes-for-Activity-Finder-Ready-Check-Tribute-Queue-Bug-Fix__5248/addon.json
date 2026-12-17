@@ -1,0 +1,41 @@
+{
+  "archive_error": "ESOUI returned an empty response",
+  "archive_path": "addons/code65536/Close-Scenes-for-Activity-Finder-Ready-Check-Tribute-Queue-Bug-Fix__5248",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archive_status": "unavailable",
+  "archived": false,
+  "author": "code65536",
+  "canonical_id": "esoui:5248",
+  "category_id": "27",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5248",
+  "deleted": false,
+  "directories": [
+    "CloseScenesForActivityFinderReadyCheck"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5248/",
+  "fingerprint": "d3d18daf08b00726c9f466262abd0d19d5f591a7624498f92eddcd6bdde6cf33",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5248",
+  "source_url": "https://www.esoui.com/downloads/info5248-CloseScenesforActivityFinderReadyCheckTributeQueueBugFix.html",
+  "stats": {
+    "downloads": 0,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Close Scenes for Activity Finder Ready Check (Tribute Queue Bug Fix)",
+  "updated_at": 1797502663000,
+  "version": "1.0.0"
+}

@@ -15,13 +15,4 @@ function ZenModeNameplateUtils.WhileHidden(own, settings)
         own.groupIndicators and not settings.hideHealthBars
 end
 
----@param nameplates boolean
----@param healthBars boolean
----@param groupIndicators boolean
----@return string
-function ZenModeNameplateUtils.Describe(nameplates, healthBars, groupIndicators)
-    return string.format("nameplates %s, health bars %s, group markers %s",
-        nameplates and "on" or "off", healthBars and "on" or "off", groupIndicators and "on" or "off")
-end
-
 ZenMode.NameplateUtils = ZenModeNameplateUtils

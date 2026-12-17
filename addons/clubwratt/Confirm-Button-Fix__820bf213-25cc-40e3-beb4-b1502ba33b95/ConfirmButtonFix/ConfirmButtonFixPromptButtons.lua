@@ -19,7 +19,6 @@
 -- of its free list. An add-on's own prompt works as before, its buttons built for it each time.
 local PARENT = "ConfirmButtonFix"
 local RELEASE = "ReleaseAllObjects"
-local MAX_LOGGED_DISCARDS = 20
 
 local Buttons = {
     state = "not set up",
@@ -30,13 +29,6 @@ local Buttons = {
     errors = 0,
     lastError = nil,
 }
-
-local function Log(fmt, ...)
-    local parent = rawget(_G, PARENT)
-    if type(parent) == "table" and type(parent.Log) == "function" then
-        parent.Log(fmt, ...)
-    end
-end
 
 ---@param fn any
 ---@return boolean|nil trusted nil where the game has no way to ask
@@ -94,11 +86,6 @@ local function OnPromptClosed(pool)
     Buttons.discarded = Buttons.discarded + discarded
     Buttons.state = string.format("%d untrusted prompt button(s) thrown away over %d of %d prompt(s) closed",
         Buttons.discarded, Buttons.discards, Buttons.closes)
-    if Buttons.discards <= MAX_LOGGED_DISCARDS then
-        Log("prompt closed: %d untrusted button(s) thrown away, %d trusted kept; the next prompt builds its own (#%d this UI load%s)",
-            discarded, kept, Buttons.discards,
-            Buttons.discards == MAX_LOGGED_DISCARDS and ", the last one logged" or "")
-    end
 end
 
 ---After ZO_ObjectPool:ReleaseAllObjects, for every pool of the game until the prompts' own is seen.
@@ -109,7 +96,6 @@ local function AfterReleaseAll(pool)
     elseif Buttons.pool == nil and type(pool) == "table" and IsPromptButtonPool(pool) then
         Buttons.pool = pool
         Buttons.state = "the prompt buttons' pool is watched; none untrusted so far"
-        Log("the prompt buttons' pool was found as the first prompt closed")
         OnPromptClosed(pool)
     end
 end
@@ -125,9 +111,6 @@ local function Guarded(pool)
     if not ok then
         Buttons.errors = Buttons.errors + 1
         Buttons.lastError = tostring(err)
-        if Buttons.errors == 1 then
-            Log("the prompt button watch raised: %s", Buttons.lastError)
-        end
     end
 end
 

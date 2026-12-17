@@ -11,7 +11,10 @@ function A.SetOn(on)
     A.Listen(on)
     if on then
         A.Msg("Fury's Armory is on. Type /farmory to open it.")
-    elseif SCENE_MANAGER:IsShowing(A.SCENE) then
+        return
+    end
+    A.CloseOver()
+    if SCENE_MANAGER:IsShowing(A.SCENE) then
         SCENE_MANAGER:Hide(A.SCENE)
     end
 end
@@ -81,12 +84,60 @@ function A.InitSettings()
           getFunc = function() return A.Storage().side ~= false end,
           setFunc = function(v)
               A.Storage().side = v
-              if v then A.ShowBankSide() else A.HideBankSide() end
+              if v then A.ShowBankSide() else A.HideBankSide("bank") end
           end,
           default = true, disabled = function() return not A.StorageOn() end,
           tooltip = "A small Fury's Armory window opens next to your bank or a storage chest and closes with it. Pick a gear set, a group or a variation there and it goes on without leaving the bank. Store puts a set's pieces from your bag into the bank." },
+        -- 2026.12.15.50/.51: the same window next to the inventory, off until you turn it on; works without Gear storage
+        { type = "checkbox", name = "Side window at the inventory",
+          getFunc = function() return A.SV().sideBag == true end,
+          setFunc = function(v)
+              A.SV().sideBag = v
+              A.BagSideListen()
+          end,
+          default = false, disabled = function() return not A.IsOn() end,
+          tooltip = "The same small window opens next to your inventory and closes with it, so you can look at your gear sets, groups and variations while you go through your bag. Wear puts on what is in your bag. It does not need Gear storage." },
         { type = "description",
-          text = "Duplicate sets: keep as many copies in the bank as you like, so several characters can use the same build. Fury's Armory takes the copy it saved if it is there, otherwise any copy that matches (same item, trait, quality and enchant) and is still in the bank. Two identical rings take two copies." },
+          text = "Duplicate sets: keep as many copies in the bank as you like, so several characters can use the same build. Fury's Armory takes the copy it saved if it is there, otherwise any copy that matches (same item, trait, quality, enchant and level) and is still in the bank. Two identical rings take two copies." },
+        -- 2026.12.15.59: the look with each variation, off until you turn it on
+        { type = "header", name = "Look", state = function() return A.SV().look == true end },
+        { type = "description",
+          text = "Save new and Update also keep your look: the skill style on every skill the variation has, your outfit, title, costume, hat, hair, skin, polymorph, markings, adornments, personality, mount and pet. Loading the variation puts them back at the end, one at a time. If you have an addon that puts your look back when you load an armory build, it still works for the base; this covers each variation." },
+        { type = "checkbox", name = "Save and put back my look",
+          getFunc = function() return A.SV().look == true end,
+          setFunc = function(v) A.SV().look = v end,
+          default = false, disabled = function() return not A.IsOn() end,
+          tooltip = "Variations saved before you turn this on have no look yet: load one, put on its look, and press Update. Nothing changes in a fight or while you talk to someone; it carries on once you step away." },
+        -- 2026.12.15.59: the quickslot wheel with each variation, off until you turn it on
+        { type = "header", name = "Quickslots", state = function() return A.SV().quick == true end },
+        { type = "description",
+          text = "Save new and Update also keep your quickslot wheel: potions, food, mementos and the rest. Loading the variation puts the same things back in the same slots, so a tank and a damage variation on the same base each get their own." },
+        { type = "checkbox", name = "Save and put back my quickslots",
+          getFunc = function() return A.SV().quick == true end,
+          setFunc = function(v) A.SV().quick = v end,
+          default = false, disabled = function() return not A.IsOn() end,
+          tooltip = "An item is taken from your bag: the exact one you saved first, otherwise another of the same kind. One you have none of is named in chat and its slot is left as it is. Variations saved before you turn this on have no quickslots yet: load one, set its quickslots, and press Update." },
+        -- 2026.12.15.55: locks and marks on saved gear, both off until you turn them on
+        { type = "header", name = "Saved gear", state = function() return A.SV().lockSaved == true or A.SV().markSaved == true end },
+        { type = "description",
+          text = "For the pieces saved in this character's gear sets and variations. If you have an addon that locks or marks your gear, pick one of the two so they don't get in each other's way." },
+        { type = "checkbox", name = "Lock saved gear",
+          getFunc = function() return A.SV().lockSaved == true end,
+          setFunc = function(v)
+              A.SV().lockSaved = v
+              if v then A.LockSaved() end
+          end,
+          default = false, disabled = function() return not A.IsOn() end,
+          tooltip = "Every piece you save in a gear set or a variation gets the game's own lock, so it can't be sold, taken apart or traded by mistake. Pieces on you, in your bag and in your bank are locked when you save, when you log in and when you turn this on. Fury's Armory never unlocks a piece: right-click it and choose Unlock when you want it free again." },
+        { type = "checkbox", name = "Mark saved gear in my bag and bank",
+          getFunc = function() return A.SV().markSaved == true end,
+          setFunc = function(v)
+              A.SV().markSaved = v
+              A.MarksListen()
+              A.RefreshMarks()
+          end,
+          default = false, disabled = function() return not A.IsOn() end,
+          tooltip = "Saved pieces show a small violet armory icon on the corner of their picture in your bag, bank and storage chest lists." },
     }
     options = A.Theme.Boxes(options, true)
     A.Theme.MoreOptions(options)

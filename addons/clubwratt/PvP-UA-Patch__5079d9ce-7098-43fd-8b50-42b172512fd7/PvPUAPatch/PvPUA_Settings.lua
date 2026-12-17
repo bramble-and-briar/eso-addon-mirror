@@ -95,28 +95,6 @@ function PvPUA:SettingsMenu()
           tooltip = "When a campaign queue breaks (\"The destination is full.\" and the like), its row in the queue window turns red and reads STUCK. With this on, an error sound also plays every 3 seconds while the row reads STUCK, until you queue again, the queue moves, or you log out.",
           getFunc = function() return self.savedVariables.stuckAlarm ~= false end,
           setFunc = function(v) self.savedVariables.stuckAlarm = v == true end },
-        -- Patch: kill-marker / kill-feed diagnostics through the optional LibConsoleLogger (buffer only, no chat).
-        { type = "toggle", name = "Debug Log", preset = "YES_NO",
-          default = PvPUA.defaults.debugLog,
-          tooltip = function()
-              if not self:DebugLogAvailable() then
-                  return "Needs the LibConsoleLogger add-on (not installed). Records why places are or aren't listed from battle markers and kill-feed chat lines, and every campaign queue / jump event, for bug reports."
-              end
-              return "Records why places are or aren't listed from battle markers and kill-feed chat lines, and every campaign queue / jump event, into LibConsoleLogger's buffer (never chat). Also enable logging in LibConsoleLogger's own settings, and cap its Buffer size (300 is plenty) so an export is only a few browser round trips."
-          end,
-          getFunc = function() return self.savedVariables.debugLog == true end,
-          setFunc = function(v)
-              self.savedVariables.debugLog = v == true
-          end },
-        { type = "button", name = "Export Debug Log",
-          buttonText = "Export",
-          tooltip = "Sends LibConsoleLogger's buffer to the Export URL set in its settings (opens the in-game browser once per chunk). Same as that add-on's own Export button.",
-          func = function()
-              local ok, reason = self:DebugLogExport()
-              local text = ok and "Debug log export started." or ("Debug log export failed: " .. tostring(reason or "?"))
-              if CHAT_ROUTER and CHAT_ROUTER.AddSystemMessage then pcall(CHAT_ROUTER.AddSystemMessage, CHAT_ROUTER, text)
-              elseif d then d(text) end
-          end },
         { type = "button", name = "|cFF3333Reset All|r",
           buttonText = "Reset All",
           details = "Resets all categories to default.",

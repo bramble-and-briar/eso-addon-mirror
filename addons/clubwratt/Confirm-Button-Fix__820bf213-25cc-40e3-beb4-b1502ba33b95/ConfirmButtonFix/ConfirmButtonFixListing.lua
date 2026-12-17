@@ -52,13 +52,6 @@ local function Trusted(fn)
     return result == true
 end
 
-local function Log(fmt, ...)
-    local parent = rawget(_G, PARENT)
-    if type(parent) == "table" and type(parent.Log) == "function" then
-        parent.Log("trader listing: " .. fmt, ...)
-    end
-end
-
 ---Step 2: the game's function back in its place, what was hooked onto the stand-in after it.
 ---@param reason string
 local function Restore(reason)
@@ -75,16 +68,11 @@ local function Restore(reason)
             if not ok then
                 Patch.chainErrors = Patch.chainErrors + 1
                 Patch.lastChainError = tostring(err)
-                if Patch.chainErrors == 1 then
-                    Log("a hook placed on the stand-in raised: %s", Patch.lastChainError)
-                end
             end
         end)
     end
     Patch.state = string.format("the game's function is back (%s); %s", reason,
         Patch.hooksKept and "the add-ons' hooks run after it" or "no add-on had hooked it")
-    Log("%s; the game's function trusted=%s, what the game now calls trusted=%s; called before this %d time(s)", Patch.state,
-        tostring(Trusted(original)), tostring(Trusted(rawget(_G, TARGET))), Patch.calledEarly)
 end
 
 ---Whether a later add-on has wrapped the function again (looked at when a guild store opens).
@@ -96,7 +84,6 @@ local function CheckStillTrusted()
     if Trusted(now) == false and not Patch.wrappedAgain then
         Patch.wrappedAgain = true
         Patch.state = Patch.state .. "; WRAPPED AGAIN by an add-on after the world was entered"
-        Log("the function was wrapped again by an add-on after the world was entered: the Create Listing screen is untrusted once more")
     end
 end
 

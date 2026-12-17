@@ -42,15 +42,28 @@
 --                                     of the add-on's screen out again (below)
 --   Stock.Covered()                   true from the cover to its giving back
 --
--- The cover. It makes the active list inactive (the results, or the tab's own list), takes the tabs off the
--- shoulders, stops the screen following the stick on the Sell tab, clears the tab's own tooltip, gives back a
--- lock already held, and puts six controls out of sight: the screen, its header, the tab's own list, the results,
--- the two backgrounds. The header and the tab's list are hidden by their own flags, since the game's own unlock
--- after a request asks each its own IsHidden before it makes the tabs and the list active again. Each is
+-- The cover, of the shared pieces (ui/Cover) and the trader's own. It makes the active list inactive (the results,
+-- or the tab's own list), takes the tabs off the shoulders, stops the screen following the stick on the Sell tab, clears the tab's own tooltip, gives back a
+-- lock already held, and puts seven controls out of sight: the screen, its header, the header's search box, the
+-- tab's own list, the results, the two backgrounds. The header and the tab's list are hidden by their own flags,
+-- since the game's own unlock after a request asks each its own IsHidden before it makes the tabs and the list
+-- active again. Each is
 -- given back by its undo; a list is made active again, and the tabs and the stick taken up again, only while the
 -- trader's scene is still shown (as it hides, its input is the game's own to end). The list given back is the one
 -- he had before the cover, the results only where they were it: the pages a scan read under the cover were never
 -- his to back out of.
+--
+-- The search box is put out of sight by its own control too, where it is in sight: on the Sell tab alone, the game
+-- showing it as that tab is turned to and hiding it on the others (tradinghouse_gamepad.lua:370-380, :536-543).
+-- Whether the trader has a search to enter is read from that control's own flag (IsTextSearchEntryHidden, :181-187),
+-- by the game's RequestEnterHeader (:250) and by another add-on's way into a search (Jump to Search, on right on the
+-- D-pad while the trader's scene shows, which it still does under the cover). With the flag left as it was, right
+-- on a Market row over the Sell tab also put the hidden trader into its search header, its Select and Back on the
+-- strip over the Market's and its keyboard asked for (test/features/trader/jumptosearch_test.lua), as at the banks
+-- (features/lookup/Bank). It is given back in sight on the tab it was hidden on: the tab under the cover is the one
+-- he left, since the cover holds the tabs (their shoulders off, the header hidden by its own flag so the game's
+-- unlock leaves them off: :581-583) and the tab's list and buttons, and the add-on turns no tab of the trader's
+-- while its screen is up.
 --
 -- While covered, three things the game does to its own screen are put back after its call (the old add-on stood
 -- in front of each with a pre-hook):
@@ -79,6 +92,7 @@ local Log = GM.Log
 local Events = GM.Events
 local Controls = GM.Controls
 local Input = GM.Input
+local Cover = GM.Cover
 local TradingHouse = GM.TradingHouse
 
 local Stock = {}
@@ -221,13 +235,9 @@ local function AfterActivate(trader)
   if covered and results then
     results:Deactivate()
   elseif results and TradingHouse.Unawaited() then
-    local kind, seconds = TradingHouse.Unawaited()
     givingBack = true
     trader:DeactivateBrowseResults()
     givingBack = false
-    Log.Add("trader T08", "a page of the add-on's own %s (page %s) came %.1f s after what asked for it ended, with nothing "
-      .. "awaiting it: not read, and the %s tab's own list given back", kind == TradingHouse.ITEM and "search of an item"
-      or kind == TradingHouse.STORE and "search of the whole store" or "page-turning of his search", select(4, TradingHouse.Search()) + 1, seconds, tostring(TradingHouse.Tab()))
   end
 end
 
@@ -387,16 +397,6 @@ local function Uncovered()
   covered, layAgain = false, nil
 end
 
-local function ShowAgain(control)
-  control:SetHidden(false)
-end
-
-local function HeaderBack(trader)
-  if Shown() then
-    ZO_GamepadGenericHeader_Activate(trader.header)
-  end
-end
-
 local function StickBack(trader)
   if Shown() and trader:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_SELL and not DIRECTIONAL_INPUT:IsListening(trader) then
     DIRECTIONAL_INPUT:Activate(trader, trader.control)
@@ -437,13 +437,6 @@ local function GroupBack(group)
   Regroup("results")
 end
 
-local function Hide(take, control)
-  if control and not control:IsHidden() then
-    control:SetHidden(true)
-    take(ShowAgain, control)
-  end
-end
-
 function Stock.Cover(take, again)
   local trader, results = Trader(), Results()
   if not attached or not trader or not results then
@@ -462,21 +455,18 @@ function Stock.Cover(take, again)
   end
   GroupAside(results.keybindStripDescriptor)
   take(GroupBack, results.keybindStripDescriptor)
-  local tabBar = trader.header and trader.header.tabBar
-  if type(tabBar) == "table" and tabBar.active then
-    ZO_GamepadGenericHeader_Deactivate(trader.header)
-    take(HeaderBack, trader)
-  end
+  Cover.Header(take, TRADING_HOUSE_GAMEPAD_SCENE, trader.header)
   if trader:GetCurrentMode() == ZO_TRADING_HOUSE_MODE_SELL and DIRECTIONAL_INPUT:IsListening(trader) then
     DIRECTIONAL_INPUT:Deactivate(trader)
     take(StickBack, trader)
   end
-  Hide(take, trader.control)
-  Hide(take, trader.header)
-  Hide(take, type(trader.currentListObject) == "table" and trader.currentListObject.control or nil)
-  Hide(take, results.control)
-  Hide(take, ZO_SharedGamepadNavQuadrant_1_Background)
-  Hide(take, ZO_SharedGamepadNavQuadrant_2_3_Background)
+  Cover.Hide(take, trader.control)
+  Cover.Hide(take, trader.header)
+  Cover.Hide(take, trader.textSearchHeaderControl)
+  Cover.Hide(take, type(trader.currentListObject) == "table" and trader.currentListObject.control or nil)
+  Cover.Hide(take, results.control)
+  Cover.Hide(take, ZO_SharedGamepadNavQuadrant_1_Background)
+  Cover.Hide(take, ZO_SharedGamepadNavQuadrant_2_3_Background)
   covered, layAgain = true, again
   take(Uncovered)
 end

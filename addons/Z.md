@@ -14,7 +14,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ZAM Stats Quests](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Seerah/ZAM-Stats-Quests__22) | Seerah | PC / Mac | 1.0.6 |
 | [ZeebsOffTaunt](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zbzszzzt123/ZeebsOffTaunt__3756) | zbzszzzt123 | PC / Mac | 1.0 |
 | [Zen Mode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Zen-Mode__50f4bf90-eb23-4a49-bc11-f66647088d91) | clubwratt | Console | — |
-| [ZeraUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zerakthion/ZeraUI__5116) | Zerakthion | PC / Mac | 1.2.15 |
+| [ZeraUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zerakthion/ZeraUI__5116) | Zerakthion | PC / Mac | 1.2.16 |
 | [Zero Panel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zero.esoui/Zero-Panel__4540) | zero.esoui | PC / Mac | R1.0.0 |
 | [Zeth's Experience Scroll Reminder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zetheras/Zeth-s-Experience-Scroll-Reminder__3107) | zetheras | PC / Mac | 1.02 |
 | [zFeder Gamepad Camera Boost](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zFeder/zFeder-Gamepad-Camera-Boost__4617) | zFeder | PC / Mac | 1.0.2 |

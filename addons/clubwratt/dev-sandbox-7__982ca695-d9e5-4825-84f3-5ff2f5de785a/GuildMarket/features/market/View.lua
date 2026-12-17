@@ -679,7 +679,7 @@ Views.Declare({
     Column("sells", SellsCell, "down",
       "About how long the item takes to sell: minutes, hours, a day, a week, two weeks or a month. Gold when it sells within a day."),
     Column("seen", SeenCell, "down",
-      "How long ago the listing was last seen standing, by a scan of its trader or a search: grey where it has more likely gone than not."),
+      "How long ago the listing was last seen standing, by a scan of its trader or a search: green within 6 hours, orange in 3 days, red older; faded where it has more likely gone than not."),
   },
   sort = { column = "sells", order = "down" },
   reset = { column = "seen", order = "down" },

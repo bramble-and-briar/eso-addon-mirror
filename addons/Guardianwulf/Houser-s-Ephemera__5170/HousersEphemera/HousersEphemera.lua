@@ -21,7 +21,7 @@ local function nudge(a, target)
 end
 
 local function say(msg) d("|c9fd6ff[Ephemera]|r " .. msg) end
-local function itemName(id) return zo_strformat("<<1>>", (GetPlacedHousingFurnitureInfo(id)) or "?") end
+local function itemName(id) return zo_strformat("<<1>>", (GetPlacedHousingFurnitureInfo(id))) end
 
 -- The game can come back one step off (seen on yaw: asked 159, got 160), so every check allows +/-1 step,
 -- and the paper number is stored as 3 x n so a one-step slip still rounds back to the right number.
@@ -40,7 +40,7 @@ function HE.ReadMark(id)
     return n
 end
 
-local function houseKey() return (GetCurrentHouseOwner() or "?") .. "/" .. tostring(GetCurrentZoneHouseId()) end
+local function houseKey() return GetCurrentHouseOwner() .. "/" .. GetCurrentZoneHouseId() end
 
 -- find the paper for number n in this house: the built-in library first, then papers you wrote,
 -- then papers you imported from someone else's code. Saved papers store only their choices;
@@ -98,7 +98,7 @@ local function pollTarget()
 end
 
 local function canEdit()
-    return IsOwnerOfCurrentHouse() or (HasAnyEditingPermissionsForCurrentHouse and HasAnyEditingPermissionsForCurrentHouse())
+    return IsOwnerOfCurrentHouse() or HasAnyEditingPermissionsForCurrentHouse()
 end
 
 -- Pieces joined with the game's own furniture linking (a parent with pieces linked to it). Dec 9 2026: turning a
@@ -106,12 +106,12 @@ end
 -- church (hutch, cabinet, table) and Hakkvild's. Ephemera never turns a linked piece.
 function HE.IsLinked(id)
     if not id then return false end
-    if GetPlacedFurnitureParent and GetPlacedFurnitureParent(id) then return true end
-    if GetPlacedFurnitureChildren and GetPlacedFurnitureChildren(id) then return true end
+    if GetPlacedFurnitureParent(id) then return true end
+    if GetPlacedFurnitureChildren(id) then return true end
     return false
 end
 function HE.HasLinkedPieces(id)
-    return id and GetPlacedFurnitureChildren and GetPlacedFurnitureChildren(id) ~= nil or false
+    return id and GetPlacedFurnitureChildren(id) ~= nil or false
 end
 
 ---------------------------------------------------------------- 1.2.4 self-check: Ephemera only turns, never slides
@@ -128,7 +128,7 @@ local SC_CM = 1                 -- smallest move that counts (cm); it must show 
 HE.MOVER_CATS = { [16] = "Mounts", [25] = "Services", [33] = "Non-Combat Pets" }    -- the game's category ids
 function HE.Moves(id)
     if not id then return false end
-    if HousingEditorGetNumPathNodesForFurniture and (HousingEditorGetNumPathNodesForFurniture(id) or 0) > 0 then return true end
+    if HousingEditorGetNumPathNodesForFurniture(id) > 0 then return true end
     local _, _, dataId = GetPlacedHousingFurnitureInfo(id)
     local cat = dataId and dataId ~= 0 and GetFurnitureDataInfo(dataId)
     return cat and HE.MOVER_CATS[cat] ~= nil or false
@@ -188,7 +188,7 @@ end
 local function houseLabel(key)
     local owner, house = key:match("^(.-)/(%d+)$")
     house = tonumber(house)
-    local name = house and GetCollectibleIdForHouse and GetCollectibleName(GetCollectibleIdForHouse(house)) or ""
+    local name = house and GetCollectibleName(GetCollectibleIdForHouse(house)) or ""
     if name == "" then name = "House " .. tostring(house) end
     name = zo_strformat("<<1>>", name)
     if owner and owner ~= GetDisplayName() then name = name .. " (" .. owner .. ")" end
@@ -426,12 +426,17 @@ function HE.RestoreMarks()
     local marks = HE.sv.marks[houseKey()]
     if not marks then return end
     local now = GetFrameTimeSeconds()
+    -- 1.3.1 (Dec 16 2026): a mark that won't take is tried 5 times per visit, not every 15 seconds for as long as you're home
+    HE.markTries = HE.markTries or {}
+    local tries = HE.markTries
     for ids, rec in pairs(marks) do
-        if rec.n and (not rec.lastFix or now - rec.lastFix > 15) then
+        if tries[ids] and HE.ReadMark(StringToId64(ids)) == rec.n then tries[ids] = nil end
+        if rec.n and (tries[ids] or 0) < 5 and (not rec.lastFix or now - rec.lastFix > 15) then
             local id = StringToId64(ids)
             local p, y, r = HousingEditorGetFurnitureOrientation(id)
             if p and not rec.gone and HE.ReadMark(id) ~= rec.n and not HE.HasLinkedPieces(id) then
                 rec.lastFix = now
+                tries[ids] = (tries[ids] or 0) + 1
                 rec.p, rec.y, rec.r = p, y, r          -- its new rotation becomes the one "unmark" goes back to
                 local res = HE.Turn(id, nudge(p, 3 * rec.n), nudge(y, check(rec.n)), nudge(r, MARK))
                 if res == HOUSING_REQUEST_RESULT_SUCCESS then
@@ -443,7 +448,64 @@ function HE.RestoreMarks()
 end
 
 ---------------------------------------------------------------- visitors: finding and reading
-HE.papers = {}     -- { id, n, x, y, z }
+HE.papers = {}     -- { id, n, x, y, z }  (x, y, z: where its glow sits; px, py, pz: the piece's own anchor)
+
+-- 1.3.0 (user and GusThermopyle, Dec 14 2026): the glows were drawn a book's height above the piece's anchor,
+-- which is at its base. On a pile of books, or a piece sunk into the floor with one book showing, the glow ended
+-- up inside the pile or underground. Now, on any piece taller than a book, the glow sits on the piece's highest
+-- part instead, worked out from its size and tilt, so it does the same for every visitor with no setup. Ordinary
+-- books and papers are left exactly where they were.
+local BOOK_TOP = 6          -- cm: about how far a lying book's top is above its anchor; the glows were tuned to that
+local function glowSpot(id, x, y, z)
+    local x1, y1, z1, x2, y2, z2 = HousingEditorGetFurnitureLocalBounds(id)
+    if not x1 then return x, y, z end
+    local pitch, yaw, roll = HousingEditorGetFurnitureOrientation(id)
+    pitch, yaw, roll = pitch or 0, yaw or 0, roll or 0
+    local cp, sp, cy, sy, cr, sr = math.cos(pitch), math.sin(pitch), math.cos(yaw), math.sin(yaw), math.cos(roll), math.sin(roll)
+    -- the piece's corners turned as the piece is (roll, then pitch, then yaw), in cm from its anchor
+    local pts = {}
+    for _, a in ipairs({ x1, x2 }) do for _, b in ipairs({ y1, y2 }) do for _, c in ipairs({ z1, z2 }) do
+        local px, py, pz = a * 100, b * 100, c * 100
+        px, py = px * cr - py * sr, px * sr + py * cr
+        py, pz = py * cp - pz * sp, py * sp + pz * cp
+        px, pz = px * cy + pz * sy, -px * sy + pz * cy
+        pts[#pts + 1] = { px, py, pz }
+    end end end
+    local top, bottom = -1e9, 1e9
+    for _, q in ipairs(pts) do top = math.max(top, q[2]); bottom = math.min(bottom, q[2]) end
+    if top <= 10 then return x, y, z end                     -- a book or a paper: as before
+    -- 1.3.1 (GusThermopyle, Dec 15 2026): a low stack of books (10 to 25 cm) still glowed at its foot
+    if top <= 25 then return x, y + top - BOOK_TOP, z end
+    -- across: the middle of its highest part (the corners in its top quarter)
+    local band, sx, sz, n = top - 0.25 * (top - bottom), 0, 0, 0
+    for _, q in ipairs(pts) do if q[2] >= band then sx, sz, n = sx + q[1], sz + q[3], n + 1 end end
+    return x + sx / n, y + top - BOOK_TOP, z + sz / n
+end
+HE.GlowSpot = glowSpot
+
+-- moved by hand (/ephemera moveglow): cm in the world's own directions, per home and piece. Kept on this
+-- computer for now; visitors will see it once the walk-in format carries it (planned with 1.2.5)
+local function nudgeFor(id)
+    local h = HE.sv and HE.sv.glowNudge and HE.sv.glowNudge[houseKey()]
+    return h and h[Id64ToString(id)]
+end
+
+-- A ghost: 1.3.1 (Dec 15 2026, GusThermopyle's Mountain Top Retreat). Any piece tilted by hand has about 1 chance in
+-- 7,000 of landing on the paper mark's angles, so a home built from hundreds of tilted rocks can show a paper nobody
+-- made. A mark with no words, that you didn't make, on something nobody reads (rocks and plants, structures, effects,
+-- mounts, services, pets, or anything over 3 m) is left out: no glow, no message. Once it has words it counts.
+local GHOST_CATS = { [12] = true, [13] = true, [14] = true, [16] = true, [25] = true, [33] = true }
+local GHOST_SIZE = 3
+function HE.IsGhost(e)
+    if HE.GetPaper(e.n) then return false end
+    local mine = HE.sv.marks[houseKey()]
+    if mine and mine[Id64ToString(e.id)] then return false end
+    local _, _, dataId = GetPlacedHousingFurnitureInfo(e.id)
+    if dataId and dataId ~= 0 and GHOST_CATS[GetFurnitureDataInfo(dataId)] then return true end
+    local x1, y1, z1, x2, y2, z2 = HousingEditorGetFurnitureLocalBounds(e.id)
+    return x1 ~= nil and math.max(x2 - x1, y2 - y1, z2 - z1) > GHOST_SIZE
+end
+
 function HE.Scan()
     HE.papers = {}
     if GetCurrentZoneHouseId() == 0 then return end
@@ -454,7 +516,13 @@ function HE.Scan()
         local n = HE.ReadMark(id)
         if n then
             local x, y, z = HousingEditorGetFurnitureWorldPosition(id)
-            table.insert(HE.papers, { id = id, n = n, x = x, y = y, z = z })
+            local gx, gy, gz = x, y, z
+            if x then
+                gx, gy, gz = glowSpot(id, x, y, z)
+                local nd = nudgeFor(id)
+                if nd then gx, gy, gz = gx + (nd[1] or 0), gy + (nd[2] or 0), gz + (nd[3] or 0) end
+            end
+            table.insert(HE.papers, { id = id, n = n, x = gx, y = gy, z = gz, px = x, py = y, pz = z })
         end
         id = GetNextPlacedHousingFurnitureId(id)
     end
@@ -477,6 +545,7 @@ function HE.Scan()
             if next(seen) then HE.sv.seen[houseKey()] = seen end
         end
     end
+    for i = #HE.papers, 1, -1 do if HE.IsGhost(HE.papers[i]) then table.remove(HE.papers, i) end end
     -- a visitor in a home whose papers they don't have the words for yet: say so once per visit,
     -- so it never looks like the addon is broken (walk-in reading found nothing: too long for the decor, or the owner
     -- hasn't been home since installing 1.1)
@@ -495,6 +564,16 @@ function HE.Scan()
             end
         end
     end
+end
+
+-- is paper n on a piece in this home right now?
+function HE.IsMarkedHere(n)
+    local id = GetNextPlacedHousingFurnitureId()
+    while id do
+        if HE.ReadMark(id) == n then return true end
+        id = GetNextPlacedHousingFurnitureId(id)
+    end
+    return false
 end
 
 local near     -- the paper you are standing next to
@@ -1544,6 +1623,15 @@ local function drawSparkles()
     end
 end
 
+-- 1.3.1: put the cursor away when one of our windows closes, the way the game's own cursor key does it.
+-- Before, we called SetGameCameraUIMode(false) ourselves. If the window had been opened with the cursor out (from the
+-- parchment button, say), the camera went back to normal but the game still believed its cursor screen ("hudui")
+-- was up. The crosshair showed, but the cursor key did nothing, E couldn't read papers and the housing editor
+-- opened without its controls, until another menu (ALT) was opened (GusThermopyle, Dec 12-16).
+function HE.CursorOff()
+    if SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui") then SCENE_MANAGER:SetInUIMode(false) end
+end
+
 -- only in the normal game view (not in menus, the editor or a book)
 inGameView = function()
     return SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
@@ -1750,33 +1838,31 @@ end
 
 local function hookExamine()
     EVENT_MANAGER:RegisterForEvent(HE.name, EVENT_SHOW_BOOK, function(_, title) onGameBook(title, "event") end)
-    if EVENT_LORE_BOOK_LEARNED then
-        EVENT_MANAGER:RegisterForEvent(HE.name .. "Lore", EVENT_LORE_BOOK_LEARNED, function() HE.OnLoreLearned() end)
-    end
-    if LORE_READER then
-        ZO_PostHook(LORE_READER, "Show", function(_, title) if not HE._ownShow then onGameBook(title, "reader") end end)
-    end
-    -- pressing E (interact) while looking at a marked book opens our paper
-    if FISHING_MANAGER then
-        ZO_PreHook(FISHING_MANAGER, "StartInteraction", function()
-            if HE.sv.debug then say("E pressed (interaction hook)") end
-            return interactOnMarked()
-        end)
-    end
-    if FISHING_GAMEPAD then
-        ZO_PreHook(FISHING_GAMEPAD, "StartInteraction", function() return interactOnMarked() end)
-    end
+    EVENT_MANAGER:RegisterForEvent(HE.name .. "Lore", EVENT_LORE_BOOK_LEARNED, function() HE.OnLoreLearned() end)
+    ZO_PostHook(LORE_READER, "Show", function(_, title) if not HE._ownShow then onGameBook(title, "reader") end end)
+    -- (gamepad) pressing the interact button while looking at a marked book opens our paper
+    ZO_PreHook(FISHING_GAMEPAD, "StartInteraction", function() return interactOnMarked() end)
     -- and say "Read" instead of "Examine" on marked books
-    if RETICLE then
-        ZO_PostHook(RETICLE, "TryHandlingInteraction", function(self, possible)
-            if not possible then return end
-            local _, name = GetGameCameraInteractableActionInfo()
-            if name and markedBookNamed(name) then
-                HE.sv.examinable[zo_strformat("<<1>>", name)] = true
-                if self.interactKeybindButton then self.interactKeybindButton:SetText("Read") end
+    ZO_PostHook(RETICLE, "TryHandlingInteraction", function(self, possible)
+        if not possible then return end
+        local _, name = GetGameCameraInteractableActionInfo()
+        local e = name and markedBookNamed(name)
+        if e then
+            HE.sv.examinable[zo_strformat("<<1>>", name)] = true
+            if self.interactKeybindButton then self.interactKeybindButton:SetText("Read") end
+            -- 1.3.0 (GusThermopyle, Dec 14 2026): show the paper's own title in the prompt, not the
+            -- furnishing's name ("Read  On Caring for Gryphons", not "Read  Home Owner's Handbook").
+            -- /ephemera prompt off goes back to the furnishing's name.
+            local paper = HE.sv.promptTitle ~= false and HE.GetPaper(e.n)
+            local t = paper and paper.title or ""
+            t = t:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%s*\n.*$", "")
+            t = zo_strtrim(t)
+            if t ~= "" and self.interactContext then
+                if #t > 48 then t = t:sub(1, 45):gsub("[\128-\191]+$", ""):gsub("[\192-\255]$", "") .. "..." end
+                self.interactContext:SetText(t)
             end
-        end)
-    end
+        end
+    end)
 end
 
 local function debug()
@@ -1821,6 +1907,8 @@ local function help()
     say("/ephemera homes - every home Ephemera has turned pieces in (/ephemera homes log for safety-check reports)")
     say("/ephemera glow - turn the glow on marked papers on or off; /ephemera glow <style> to preview a style")
     say("/ephemera read - read the paper next to you (or press E on a marked book)")
+    say("/ephemera prompt on|off - show the paper's title (or the furnishing's name) when you look at it")
+    say("/ephemera moveglow - move the nearest paper's glow by hand (arrows, as you see it)")
     say("/ephemera debug - show what the addon sees on the nearest piece")
     say("/ephemera sample <name> - preview a sample page, /ephemera samples for the list")
 end
@@ -1832,6 +1920,12 @@ local function slashCommand(arg)
     cmd = zo_strlower(cmd or "")
     if HE.SUBCOMMANDS[cmd] then return HE.SUBCOMMANDS[cmd](rest or "") end
     if cmd == "safety" then HE.SafetyCommand(rest) return end
+    if cmd == "prompt" then
+        local r = zo_strlower(zo_strtrim(rest or ""))
+        HE.sv.promptTitle = (r ~= "off")
+        say(HE.sv.promptTitle and "Marked papers show their own title when you look at them." or "Marked papers show the furnishing's own name when you look at them.")
+        return
+    end
     if cmd == "homes" then
         if zo_strlower(rest or "") == "log" then HE.ListHomesLog() else HE.ListHomes() end
         return
@@ -1878,6 +1972,51 @@ local function slashCommand(arg)
     else help() end
 end
 
+---------------------------------------------------------------- long text in the saved file (1.3.0)
+-- The game can't save a piece of text longer than 2,000 characters: it writes nil instead, and the words are gone
+-- after the next reload or logout (user, Dec 14 2026: "the writing went away... it WAS there before reload"; the
+-- saved file said "invalid string value (was your string larger than 2000 characters?)"). Papers may hold 4,000. So
+-- just before the game saves (the player is "deactivated" for a reload, logout or zone change), every long text
+-- in the saved table is cut into pieces under the limit, kept beside it under "<key>__parts"; when the player is
+-- active again (and when the addon loads) the pieces are joined back. Pieces are cut between characters, never
+-- inside one, so accented letters survive.
+local LONG, PIECE = 1900, 1500
+local function cutText(v)
+    local parts, i, n = {}, 1, #v
+    while i <= n do
+        local j = math.min(n, i + PIECE - 1)
+        -- don't end a piece in the middle of a character: back up while the next byte continues one
+        while j < n and j > i do
+            local b = v:byte(j + 1)
+            if b < 128 or b >= 192 then break end
+            j = j - 1
+        end
+        parts[#parts + 1] = v:sub(i, j)
+        i = j + 1
+    end
+    return parts
+end
+local function packLong(t, depth)
+    if depth > 12 then return end
+    local cut = {}
+    for k, v in pairs(t) do
+        if type(v) == "table" then packLong(v, depth + 1)
+        elseif type(k) == "string" and type(v) == "string" and #v > LONG then cut[k] = v end
+    end
+    for k, v in pairs(cut) do t[k] = nil; t[k .. "__parts"] = cutText(v) end
+end
+local function unpackLong(t, depth)
+    if depth > 12 then return end
+    local joined = {}
+    for k, v in pairs(t) do
+        if type(k) == "string" and type(v) == "table" and k:sub(-7) == "__parts" then joined[k] = table.concat(v)
+        elseif type(v) == "table" then unpackLong(v, depth + 1) end
+    end
+    for k, v in pairs(joined) do t[k] = nil; t[k:sub(1, -8)] = v end
+end
+HE.PackLongText = function() if HE.sv then packLong(HE.sv, 0) end end
+HE.UnpackLongText = function() if HE.sv then unpackLong(HE.sv, 0) end end
+
 ---------------------------------------------------------------- start up
 local function onActivated()
     announced = {}          -- a new visit: greet each paper once again
@@ -1889,11 +2028,29 @@ local function onActivated()
     zo_callLater(HE.Scan, 1500)
 end
 
+-- 1.3.1 (Baertram's review, Dec 14 2026): each megaserver (NA, EU, PTS) keeps its own papers and settings, since the
+-- same account can own the same house on each. Saved data from 1.3.0 and earlier had no server in it, so the first
+-- time you log in on a server it starts with a copy of that. The old data itself is never changed or removed.
+function HE.OpenSaved()
+    HousersEphemera_SV = HousersEphemera_SV or {}
+    local root, world = HousersEphemera_SV, GetWorldName()
+    root.servers = root.servers or {}
+    if not root.servers[world] then
+        local mine = {}
+        for k, v in pairs(root) do
+            if k ~= "servers" then mine[k] = type(v) == "table" and ZO_DeepTableCopy(v) or v end
+        end
+        root.servers[world] = mine
+    end
+    return root.servers[world]
+end
+
 EVENT_MANAGER:RegisterForEvent(HE.name, EVENT_ADD_ON_LOADED, function(_, addon)
     if addon ~= HE.name then return end
     EVENT_MANAGER:UnregisterForEvent(HE.name, EVENT_ADD_ON_LOADED)
-    HousersEphemera_SV = HousersEphemera_SV or {}
-    HE.sv = HousersEphemera_SV
+    HE.sv = HE.OpenSaved()
+    HE.Walkin.RegisterEvents()
+    HE.UnpackLongText()                     -- 1.3.0: long papers were saved in pieces; join them back
     SLASH_COMMANDS["/ephemera"] = slashCommand
     HE.sv.debug = false
     -- test previews never outlive a session: a forgotten "/ephemera glow mimic" must not hide every paper's own glow
@@ -1913,6 +2070,9 @@ EVENT_MANAGER:RegisterForEvent(HE.name, EVENT_ADD_ON_LOADED, function(_, addon)
     if HE.sv.sparkles == nil then HE.sv.sparkles = true end
     makeWorld()
     EVENT_MANAGER:RegisterForEvent(HE.name, EVENT_PLAYER_ACTIVATED, onActivated)
+    -- 1.3.0: cut long text into pieces just before the game saves, and join it again when play resumes
+    EVENT_MANAGER:RegisterForEvent(HE.name .. "LongText", EVENT_PLAYER_DEACTIVATED, function() HE.PackLongText() end)
+    EVENT_MANAGER:RegisterForEvent(HE.name .. "LongText", EVENT_PLAYER_ACTIVATED, function() HE.UnpackLongText() end)
     hookExamine()
     ensureEBound()
     EVENT_MANAGER:RegisterForUpdate(HE.name .. "Tick", 250, update)
@@ -1955,7 +2115,7 @@ do
     end
     local function update()
         local now = GetFrameTimeSeconds()
-        if now > untilT or not GetCurrentZoneHouseId or GetCurrentZoneHouseId() == 0 then hideAll(); return end
+        if now > untilT or GetCurrentZoneHouseId() == 0 then hideAll(); return end
         local heading = GetPlayerCameraHeading()
         for i, h in ipairs(hits) do
             local b = beam(i)
@@ -1997,5 +2157,117 @@ do
         say("Look for the pink beacons (they shine through walls and floors) for the next 2 minutes. /ephemera find off clears them.")
         untilT = GetFrameTimeSeconds() + 120
         EVENT_MANAGER:RegisterForUpdate("HousersEphemeraFinder", 0, update)
+    end
+end
+
+---------------------------------------------------------------- /ephemera moveglow (1.3.0, user and GusThermopyle, Dec 14 2026)
+-- A small panel to move the nearest paper's glow by hand, for pieces where the part you see isn't over the
+-- piece's middle (a pile sunk into the ground with one book poking out to the side). Arrows are as you see
+-- them from where you stand; the glow moves while you click. Owner only.
+do
+    local win, label, target, step = nil, nil, nil, 5
+    local function sayM(m) d("|c9fd6ff[Ephemera]|r " .. m) end
+    local function store()
+        if not target then return nil end
+        HE.sv.glowNudge = HE.sv.glowNudge or {}
+        local hk = HE.HouseKey()
+        HE.sv.glowNudge[hk] = HE.sv.glowNudge[hk] or {}
+        local key = Id64ToString(target.id)
+        HE.sv.glowNudge[hk][key] = HE.sv.glowNudge[hk][key] or { 0, 0, 0 }
+        return HE.sv.glowNudge[hk][key], hk, key
+    end
+    local function show()
+        local n = store()
+        if label and n then
+            local across = math.floor(math.sqrt(n[1] ^ 2 + n[3] ^ 2) + 0.5)
+            label:SetText(string.format("Moved %d cm sideways or in/out, %d cm %s. Steps of %d cm.",
+                across, math.abs(n[2]), n[2] < 0 and "down" or "up", step))
+        end
+    end
+    -- the paper list is rebuilt every scan; always move the current entry for this piece
+    local function fresh()
+        if not target then return nil end
+        local key = Id64ToString(target.id)
+        for _, e in ipairs(HE.papers or {}) do if Id64ToString(e.id) == key then target = e; return e end end
+        return target
+    end
+    local function move(side, up, toward)
+        if not fresh() then return end
+        local n = store()
+        local _, px, _, pz = GetUnitRawWorldPosition("player")
+        local dx, dz = px - target.x, pz - target.z
+        local len = math.max(1, math.sqrt(dx * dx + dz * dz))
+        local fx, fz, rx, rz = dx / len, dz / len, dz / len, -dx / len      -- toward you; to your right
+        local mx, my, mz = (rx * side + fx * toward) * step, up * step, (rz * side + fz * toward) * step
+        n[1], n[2], n[3] = n[1] + mx, n[2] + my, n[3] + mz
+        target.x, target.y, target.z = target.x + mx, target.y + my, target.z + mz
+        show()
+    end
+    local function reset()
+        if not fresh() then return end
+        local n, hk, key = store()
+        target.x, target.y, target.z = target.x - n[1], target.y - n[2], target.z - n[3]
+        HE.sv.glowNudge[hk][key] = nil
+        show(); sayM("This glow is back where Ephemera puts it on its own.")
+    end
+    local function close()
+        if win then win:SetHidden(true) end
+        if target then
+            local hk = HE.HouseKey()
+            local h = HE.sv.glowNudge and HE.sv.glowNudge[hk]
+            local n = h and h[Id64ToString(target.id)]
+            if n and n[1] == 0 and n[2] == 0 and n[3] == 0 then h[Id64ToString(target.id)] = nil end
+        end
+        target = nil
+        HE.CursorOff()
+    end
+    local function build()
+        win = WINDOW_MANAGER:CreateTopLevelWindow("HousersEphemeraMoveGlow")
+        win:SetDimensions(420, 250)
+        win:SetAnchor(RIGHT, GuiRoot, RIGHT, -60, 0)
+        win:SetMovable(true); win:SetMouseEnabled(true); win:SetClampedToScreen(true); win:SetHidden(true)
+        local bg = WINDOW_MANAGER:CreateControlFromVirtual("HousersEphemeraMoveGlowBG", win, "ZO_DefaultBackdrop")
+        bg:SetAnchorFill(win)
+        local title = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
+        title:SetFont("ZoFontWinH3"); title:SetAnchor(TOPLEFT, win, TOPLEFT, 18, 12); title:SetText("Move this glow")
+        label = WINDOW_MANAGER:CreateControl(nil, win, CT_LABEL)
+        label:SetFont("ZoFontGameSmall"); label:SetAnchor(TOPLEFT, win, TOPLEFT, 18, 44); label:SetWidth(384)
+        local k = 0
+        local function btn(text, col, row, fn)
+            k = k + 1
+            local b = WINDOW_MANAGER:CreateControlFromVirtual("HousersEphemeraMoveGlowBtn" .. k, win, "ZO_DefaultButton")
+            b:SetDimensions(124, 28); b:ClearAnchors()
+            b:SetAnchor(TOPLEFT, win, TOPLEFT, 14 + col * 132, 78 + row * 36)
+            b:SetText(text); b:SetHandler("OnClicked", fn)
+            return b
+        end
+        btn("Up", 1, 0, function() move(0, 1, 0) end)
+        btn("Left", 0, 1, function() move(-1, 0, 0) end)
+        btn("Right", 2, 1, function() move(1, 0, 0) end)
+        btn("Down", 1, 2, function() move(0, -1, 0) end)
+        btn("Closer", 0, 0, function() move(0, 0, 1) end)
+        btn("Further", 2, 0, function() move(0, 0, -1) end)
+        local stepBtn
+        stepBtn = btn("Small steps", 1, 1, function()
+            step = (step == 5) and 25 or 5
+            stepBtn:SetText(step == 5 and "Small steps" or "Big steps"); show()
+        end)
+        btn("Start over", 0, 3, reset)
+        btn("Done", 2, 3, close)
+    end
+    HE.SUBCOMMANDS["moveglow"] = function()
+        if not canEdit() then sayM("Only the home's owner (or someone with decorating rights) can move a glow.") return end
+        local _, px, py, pz = GetUnitRawWorldPosition("player")
+        local best, bestD
+        for _, e in ipairs(HE.papers or {}) do
+            local d2 = math.sqrt(((e.px or e.x) - px) ^ 2 + ((e.pz or e.z) - pz) ^ 2)
+            if not bestD or d2 < bestD then best, bestD = e, d2 end
+        end
+        if not best or bestD > 800 then sayM("Stand near the marked paper whose glow you want to move, then try again.") return end
+        target = best
+        if not win then build() end
+        show(); win:SetHidden(false)
+        SetGameCameraUIMode(true)
+        sayM("Moving the glow on the nearest paper. Click the arrows (as you see it from where you stand), then Done.")
     end
 end

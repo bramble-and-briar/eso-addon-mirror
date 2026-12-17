@@ -25,17 +25,11 @@ local function Initialize()
         destination.defaultName = destination.defaultName or destination.name
         destination.defaultIcon = destination.defaultIcon or destination.icon
     end
-    local dropped = TravelWheel.SettingsUtils.MigrateBattlegroundEntries(
+    TravelWheel.SettingsUtils.MigrateBattlegroundEntries(
         TravelWheel.state.savedVars.destinations, TravelWheel.state.savedVars.battlegroundQueues)
     TravelWheel.state.savedVars.battlegroundQueues = nil
-    if dropped > 0 then
-        TravelWheel.Log(string.format("battleground entries from before 0.11.0: %d dropped, one kept", dropped))
-    end
 
-    local unmarked = TravelWheel.SettingsUtils.MigrateGroupEntries(TravelWheel.state.savedVars.destinations)
-    if unmarked > 0 then
-        TravelWheel.Log(string.format("campaign entries from 0.16.0: %d no longer hold solo or group", unmarked))
-    end
+    TravelWheel.SettingsUtils.MigrateGroupEntries(TravelWheel.state.savedVars.destinations)
 
     TravelWheel.CatalogActions.Initialize()
     TravelWheel.TravelActions.Initialize()
@@ -44,14 +38,10 @@ local function Initialize()
     TravelWheel.SettingsActions.Initialize()
 
     -- Get Me Unstuck hears the game's Lua errors for the one that says the game
-    -- refused its prompt. None is written to the log from here: LibConsoleLogger
-    -- records every Lua error itself.
+    -- refused its prompt.
     EVENT_MANAGER:RegisterForEvent(TravelWheel.name .. "_LuaError", EVENT_LUA_ERROR, function(_, errorText)
         TravelWheel.TravelActions.OnLuaError(tostring(errorText))
     end)
-
-    TravelWheel.Log(string.format("Loaded v%s with %d destinations",
-        TravelWheel.version, #TravelWheel.state.savedVars.destinations))
 end
 
 EVENT_MANAGER:RegisterForEvent(TravelWheel.name .. "_Load", EVENT_ADD_ON_LOADED, function(_eventId, addonName)

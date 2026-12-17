@@ -466,7 +466,7 @@ local function makeMeter(parent,x,y,size,key,isUltimate)
     m.base = texture(p,PATH .. "circle.dds",size,size,0,0,0)
     -- Crop arbitrary game textures to a disc using native circular clipping
     -- when supported and matching UV strips otherwise.
-    local iconSize = math.floor(size*.84)
+    local iconSize = math.floor(size*.76)
     local origin=(size-iconSize)/2
     m.icon=panel(p,iconSize,iconSize,origin,origin)
     m.iconHidden=false
@@ -504,8 +504,8 @@ local function makeMeter(parent,x,y,size,key,isUltimate)
     end
     glowControls(m,p,size/2,size/2,size+20,true)
     m.value = text(p,math.floor(size*.26),size,size,0,0,15)
-    m.sub = text(p,12,size,16,0,size*.73,15)
-    m.key = text(p,13,size,18,0,size+2)
+    m.sub = text(p,12,size,16,0,size*.65,15)
+    m.key = text(p,13,size,18,0,size+5)
     m.key:SetText(key or "")
     A.hotkeys[#A.hotkeys+1]=m.key
     return m
@@ -600,15 +600,84 @@ local function ultimateRing(m,active,charge,ready,toggleGroup)
     meterAura(m,active or (ready and not overload),c[1],c[2],c[3],gold and .95 or (active and .45 or .68))
     A:SetTogglePulse(m.aura,gold and A.settings.ringBloom,1)
 end
--- The engine may return the current weapon's elemental icon for an inactive
--- destruction-staff bar. Preserve the actual icon observed on that bar while
--- it was active, including any equipped skill style. Never reuse it after a
--- different wall morph or weapon type is equipped.
+-- The engine may return the current weapon's (or generic base) icon for an
+-- inactive destruction-staff bar across both skill slots (3-7) and ultimate
+-- slot 8. Preserve the actual icon observed on that bar while it was active,
+-- including any equipped skill style, keyed by canonical progression identity
+-- and main-hand staff type. Never reuse it after a skill or staff change, and
+-- never freeze non-Destruction-Staff proc morphs (Focus, Fragments, Power Lash).
 local WALL_ICON_FAMILY={
     [28858]=1,[28807]=1,[28854]=1,[28849]=1,
     [39052]=2,[39053]=2,[39073]=2,[39067]=2,
     [39011]=3,[39012]=3,[39018]=3,[39028]=3,
 }
+local destroSkillType,destroSkillLine
+local function destroLine()
+    if destroSkillLine~=nil then return destroSkillType,destroSkillLine end
+    if GetSpecificSkillAbilityKeysByAbilityId then
+        local kind,line=GetSpecificSkillAbilityKeysByAbilityId(28858)
+        if kind and kind~=SKILL_TYPE_NONE and kind~=0 and line and line>0 then
+            destroSkillType,destroSkillLine=kind,line
+            return kind,line
+        end
+    end
+    local sdm=SKILLS_DATA_MANAGER
+    if sdm and sdm.GetProgressionDataByAbilityId and (not sdm.IsDataReady or sdm:IsDataReady()) then
+        local pd=sdm:GetProgressionDataByAbilityId(28858)
+        if pd and pd.GetIndices then
+            local kind,line=pd:GetIndices()
+            if kind and kind~=SKILL_TYPE_NONE and kind~=0 and line and line>0 then
+                destroSkillType,destroSkillLine=kind,line
+                return kind,line
+            end
+        end
+    end
+    return nil,nil
+end
+local function staffIconInfo(id,category)
+    if type(id)~="number" or id<=0 then return nil,nil end
+    if GetAbilityCraftedAbilityId and (GetAbilityCraftedAbilityId(id) or 0)>0 then return nil,nil end
+    local sdm=SKILLS_DATA_MANAGER
+    local dType,dLine=destroLine()
+    if sdm and sdm.GetProgressionDataByAbilityId and (not sdm.IsDataReady or sdm:IsDataReady()) then
+        local pd=sdm:GetProgressionDataByAbilityId(id)
+        if pd and pd.GetAbilityId then
+            local base=pd:GetAbilityId()
+            if base and base>0 then
+                local isDestro=WALL_ICON_FAMILY[id]~=nil or WALL_ICON_FAMILY[base]~=nil
+                if not isDestro and dType and dLine then
+                    local kind,line
+                    if pd.GetIndices then kind,line=pd:GetIndices() end
+                    if (not kind or kind==0 or not line or line<=0) and GetSpecificSkillAbilityKeysByAbilityId then
+                        kind,line=GetSpecificSkillAbilityKeysByAbilityId(base)
+                    end
+                    isDestro=kind==dType and line==dLine
+                end
+                if isDestro then
+                    local eff=category~=nil and pd.GetEffectiveAbilityId and pd:GetEffectiveAbilityId(category) or nil
+                    if (not eff or eff<=0) and category~=nil and GetEffectiveAbilityIdForAbilityOnHotbar then
+                        eff=GetEffectiveAbilityIdForAbilityOnHotbar(base,category)
+                    end
+                    return base,eff
+                end
+            end
+        end
+    end
+    if dType and dLine and GetSpecificSkillAbilityKeysByAbilityId then
+        local kind,line=GetSpecificSkillAbilityKeysByAbilityId(id)
+        if kind==dType and line==dLine then
+            local wall=WALL_ICON_FAMILY[id]
+            local eff=category~=nil and GetEffectiveAbilityIdForAbilityOnHotbar and GetEffectiveAbilityIdForAbilityOnHotbar(id,category) or nil
+            return wall and -wall or id,eff
+        end
+    end
+    local wall=WALL_ICON_FAMILY[id]
+    if wall then
+        local eff=category~=nil and GetEffectiveAbilityIdForAbilityOnHotbar and GetEffectiveAbilityIdForAbilityOnHotbar(id,category) or nil
+        return -wall,eff
+    end
+    return nil,nil
+end
 local function wallWeapon(category)
     if not GetItemWeaponType or BAG_WORN==nil then return end
     local equip=category==PRIMARY and EQUIP_SLOT_MAIN_HAND or category==BACKUP and EQUIP_SLOT_BACKUP_MAIN
@@ -627,6 +696,27 @@ local function setIcon(s,slot,category,warmOnly,sampledRaw,sampledTexture)
         -- reliable than an outgoing texture sample. Settlement revalidates.
         if not warmOnly and A.swapPending and bank.category==category and bank.path then icon=bank.path
         elseif icon==nil then icon=GetSlotTexture(slot,category) end
+        if not warmOnly and (category==PRIMARY or category==BACKUP) and slot==8 then
+            local id=GetSlotBoundId and (sampledRaw or GetSlotBoundId(slot,category))
+            local key,eff=staffIconInfo(id,category)
+            local weapon=key and wallWeapon(category)
+            local cache=A.ultStaffIcons
+            local cached=cache and cache[category]
+            if cached and (cached.key~=key or cached.weapon~=weapon) then
+                cache[category]=nil; cached=nil
+            end
+            if key and weapon then
+                if category==A.active and not A.swapPending and icon and icon~="" then
+                    if not cache then cache={}; A.ultStaffIcons=cache end
+                    cache[category]={key=key,weapon=weapon,icon=icon}
+                elseif cached then
+                    icon=cached.icon
+                elseif eff and eff>0 and eff~=id and GetAbilityIcon then
+                    local alt=GetAbilityIcon(eff)
+                    if alt and alt~="" then icon=alt end
+                end
+            end
+        end
         if icon and icon~="" then
             if bank.path~=icon then
                 for _,piece in ipairs(bank.slices) do
@@ -653,17 +743,20 @@ local function setIcon(s,slot,category,warmOnly,sampledRaw,sampledTexture)
     end
     if icon==nil then icon=GetSlotTexture(slot,category) end
     local id=(category==PRIMARY or category==BACKUP) and slot>=3 and slot<=7 and GetSlotBoundId and (sampledRaw or GetSlotBoundId(slot,category))
-    local family=id and WALL_ICON_FAMILY[id]
-    local weapon=family and wallWeapon(category)
+    local key,eff=staffIconInfo(id,category)
+    local weapon=key and wallWeapon(category)
     local cached=s.wallIcon
-    if cached and (cached.family~=family or cached.weapon~=weapon or cached.category~=category) then
+    if cached and (cached.key~=key or cached.weapon~=weapon or cached.category~=category) then
         s.wallIcon=nil; cached=nil
     end
-    if family and weapon then
+    if key and weapon then
         if category==A.active and not A.swapPending and icon and icon~="" then
-            s.wallIcon={family=family,weapon=weapon,category=category,icon=icon}
+            s.wallIcon={key=key,weapon=weapon,category=category,icon=icon}
         elseif cached then
             icon=cached.icon
+        elseif eff and eff>0 and eff~=id and GetAbilityIcon then
+            local alt=GetAbilityIcon(eff)
+            if alt and alt~="" then icon=alt end
         end
     end
     if icon and icon ~= "" then
@@ -1013,7 +1106,7 @@ function A:RefreshHotkeys()
     if self.ultimate and self.ultimate.key then
         local uk=self.ultimate.key
         if uk.SetWidth then uk:SetWidth(gp and 110 or 82) end
-        reposition(uk,self.ultimate.container,gp and -14 or 0,84)
+        reposition(uk,self.ultimate.container,gp and -14 or 0,87)
         setText(uk,gp and formatGamepadKey("GAMEPAD_ACTION_BUTTON_8","R") or "R")
     end
     if self.synergy and self.synergy.key then
@@ -1122,8 +1215,9 @@ local CORPSE_REQUIRED={
     [26821]=true, -- Repentance
 }
 -- Use the game's target metadata, not a list of all hostile abilities.
--- Compare localized descriptions against known enemy (117624) and ally (61511)
--- skills as well as English fallbacks. Area, ground, self and cone are not strict targets.
+-- Prefer ESO's native localized target-type string constants (falling back to
+-- known enemy/ally/area anchor skills when unavailable) plus English fallbacks.
+-- Area, ground, self and cone are not strict unit targets.
 local function targetDescription(id,skipCache)
     if not id then return nil end
     if Tracker and Tracker.TargetDescription then
@@ -1134,6 +1228,20 @@ local function targetDescription(id,skipCache)
     local value=GetAbilityTargetDescription(id,nil,"player")
     return type(value)=="string" and string.lower(value:match("^%s*(.-)%s*$")) or nil
 end
+local function targetLabel(siConst,fallbackId)
+    if Tracker and Tracker.TargetLabel then
+        local value=Tracker.TargetLabel(siConst,fallbackId)
+        return value~="" and value or nil
+    end
+    if type(GetString)=="function" and siConst~=nil then
+        local raw=GetString(siConst)
+        if type(raw)=="string" and raw~="" then
+            local value=string.lower(raw:match("^%s*(.-)%s*$") or "")
+            if value~="" then return value end
+        end
+    end
+    return targetDescription(fallbackId)
+end
 local function targetKind(id,effective,isCrafted,description)
     if not id then return nil end
     if description==nil then
@@ -1141,10 +1249,10 @@ local function targetKind(id,effective,isCrafted,description)
         if not description and effective and effective~=id then description=targetDescription(id,isCrafted) end
     end
     if not description or description=="" then return nil end
-    local enemy=targetDescription(117624)
+    local enemy=targetLabel(SI_TARGETTYPE0,117624)
     if description=="enemy" or (enemy and description==enemy) then return "enemy" end
-    local ally=targetDescription(61511)
-    if ally and (ally==enemy or ally==targetDescription(61507) or ally==targetDescription(61503) or ally==targetDescription(33376) or ally==targetDescription(20917)) then
+    local ally=targetLabel(SI_TARGETTYPE1,61511)
+    if ally and (ally==enemy or ally==targetLabel(SI_TARGETTYPE2,61507) or ally==targetLabel(SI_ABILITY_TOOLTIP_TARGET_TYPE_AREA,61503) or ally==targetLabel(SI_ABILITY_TOOLTIP_TARGET_TYPE_GROUND,33376) or ally==targetLabel(SI_ABILITY_TOOLTIP_TARGET_TYPE_CONE,20917)) then
         ally=nil
     end
     if description=="ally" or description=="target" or description=="friendly target" or (ally and description==ally) then return "unit" end
@@ -1220,57 +1328,6 @@ local function confirmedCostFailure(self,slot,category,now)
     return insufficient(self,slot,category,now,mag) or insufficient(self,slot,category,now,stam)
         or insufficient(self,slot,category,now,hp),true
 end
--- Weapon requirements are properties of a skill line and the equipment set
--- assigned to its hotbar, not of the physical action button's failure bits.
--- Resolve weapon line indices from canonical skills at refresh time; no
--- localized names or hardcoded line ordering. Elemental runtime variants
--- sometimes have no progression metadata, so map those aliases explicitly.
-local WEAPON_LINE_ANCHORS={twohand={38814,28297},shield={28306,28304},dual={28607,28379},bow={28869,28879},destro={46340,29173},resto={37243,31531}}
-local WEAPON_VARIANT={}
-for family,ids in pairs(WEAPON_LINE_ANCHORS) do for _,id in ipairs(ids) do WEAPON_VARIANT[id]=family end end
-for id in pairs(WALL_ICON_FAMILY) do WEAPON_VARIANT[id]="destro" end
-for _,id in ipairs({
-    29091,29073,29089,29078,38984,38985,38993,38989,38990,38937,38944,38978,38970,
-    28800,28794,28799,28798,39143,39145,39147,39146,39161,39162,39167,39163,
-    83619,83625,83628,83630,85130}) do WEAPON_VARIANT[id]="destro" end
-local function abilityLine(id)
-    if type(id)~="number" or id<=0 then return end
-    if GetSpecificSkillAbilityKeysByAbilityId then
-        local kind,line=GetSpecificSkillAbilityKeysByAbilityId(id)
-        if kind and kind~=SKILL_TYPE_NONE and kind~=0 and line and line>0 then return kind,line end
-    end
-    if GetAbilityProgressionXPInfoFromAbilityId and GetSkillAbilityIndicesFromProgressionIndex then
-        local has,index=GetAbilityProgressionXPInfoFromAbilityId(id)
-        if has and index and index>0 then return GetSkillAbilityIndicesFromProgressionIndex(index) end
-    end
-    local sdm=SKILLS_DATA_MANAGER
-    if sdm and sdm.GetProgressionDataByAbilityId and (not sdm.IsDataReady or sdm:IsDataReady()) then
-        local pd=sdm:GetProgressionDataByAbilityId(id)
-        if pd and pd.GetIndices then
-            local kind,line=pd:GetIndices()
-            if kind and kind~=SKILL_TYPE_NONE and kind~=0 and line and line>0 then return kind,line end
-        end
-    end
-end
-local function matchesWeapon(kind,...)
-    if kind==nil then return false end
-    for i=1,select("#",...) do if kind==select(i,...) then return true end end
-    return false
-end
-local function oneHand(kind)
-    return matchesWeapon(kind,WEAPONTYPE_AXE,WEAPONTYPE_HAMMER,WEAPONTYPE_SWORD,WEAPONTYPE_DAGGER)
-end
-local function equippedFamily(main,off)
-    if main==nil then return nil end
-    if matchesWeapon(main,WEAPONTYPE_TWO_HANDED_AXE,WEAPONTYPE_TWO_HANDED_HAMMER,WEAPONTYPE_TWO_HANDED_SWORD) then return "twohand" end
-    if matchesWeapon(main,WEAPONTYPE_FIRE_STAFF,WEAPONTYPE_FROST_STAFF,WEAPONTYPE_LIGHTNING_STAFF) then return "destro" end
-    if matchesWeapon(main,WEAPONTYPE_HEALING_STAFF) then return "resto" end
-    if matchesWeapon(main,WEAPONTYPE_BOW) then return "bow" end
-    if oneHand(main) and off==nil then return nil end
-    if oneHand(main) and matchesWeapon(off,WEAPONTYPE_SHIELD) then return "shield" end
-    if oneHand(main) and oneHand(off) then return "dual" end
-    return "none"
-end
 -- Oakensoul Ring (set 658, LibSets) disables weapon swapping: show one bar.
 local OAKENSOUL_SET_ID=658
 local function isOakensoulRing(slot)
@@ -1285,43 +1342,42 @@ function A:RefreshOakensoul()
     self.oakensoulEquipped=equipped
     return changed
 end
-function A:RefreshWeaponLoadouts()
-    self.weaponLoadouts=self.weaponLoadouts or {}
-    local gear=self.weaponLoadouts
-    local oldPrimary,oldBackup=gear[PRIMARY],gear[BACKUP]
-    if GetItemWeaponType and BAG_WORN~=nil and EQUIP_SLOT_MAIN_HAND~=nil and EQUIP_SLOT_OFF_HAND~=nil and EQUIP_SLOT_BACKUP_MAIN~=nil and EQUIP_SLOT_BACKUP_OFF~=nil then
-        gear[PRIMARY]=equippedFamily(GetItemWeaponType(BAG_WORN,EQUIP_SLOT_MAIN_HAND),GetItemWeaponType(BAG_WORN,EQUIP_SLOT_OFF_HAND))
-        gear[BACKUP]=equippedFamily(GetItemWeaponType(BAG_WORN,EQUIP_SLOT_BACKUP_MAIN),GetItemWeaponType(BAG_WORN,EQUIP_SLOT_BACKUP_OFF))
-    else gear[PRIMARY]=nil; gear[BACKUP]=nil end
-    if oldPrimary~=gear[PRIMARY] or oldBackup~=gear[BACKUP] then
-        for _,row in ipairs(self.slots) do for _,s in ipairs(row) do s.appearanceDirty=true end end
-    end
+-- Weapon requirements are evaluated directly by ESO's hotbar usability API
+-- (verified live on both active and inactive bars, including cross-bar
+-- weapon mismatches and resolved Scribing ability IDs). Cached per slot
+-- and refreshed only on slot bind or worn-equipment / bar-loadout changes.
+local function slotWeaponBlocked(s,category)
+    if not (s and s.abilityId and CanAbilityBeUsedFromHotbar) then return false end
+    if category~=PRIMARY and category~=BACKUP then return false end
+    local id=(s.bindingEffective and s.bindingEffective>0) and s.bindingEffective or s.abilityId
+    return CanAbilityBeUsedFromHotbar(id,category)==false
 end
-function A:RefreshWeaponLines()
-    self.weaponLines={}
-    if not SKILL_TYPE_WEAPON then return end
-    for family,ids in pairs(WEAPON_LINE_ANCHORS) do
-        for _,id in ipairs(ids) do
-            local kind,line=abilityLine(id)
-            if kind==SKILL_TYPE_WEAPON and line and line>0 then self.weaponLines[line]=family; break end
+function A:RefreshWeaponChecks()
+    if not (self.slots and self.categories) then return end
+    for row=1,2 do
+        local category=self.categories[row]
+        local slots=self.slots[row]
+        if slots then
+            for i=1,6 do
+                local s=slots[i]
+                if s then
+                    local blocked=category and slotWeaponBlocked(s,category) or false
+                    if s.weaponBlocked~=blocked then
+                        s.weaponBlocked=blocked
+                        if i<=5 then s.appearanceDirty=true end
+                    end
+                end
+            end
         end
     end
 end
-function A:SkillWeaponFamily(s,slot,category,raw)
-    if not s.abilityId or (category~=PRIMARY and category~=BACKUP) then return nil end
-    local crafted=s.abilityKey and tonumber(s.abilityKey:match("^c:(%d+):"))
-    if not crafted and ACTION_TYPE_CRAFTED_ABILITY and GetSlotType and GetSlotType(slot,category)==ACTION_TYPE_CRAFTED_ABILITY then crafted=raw end
-    if not crafted and GetAbilityCraftedAbilityId then local id=GetAbilityCraftedAbilityId(s.abilityId); if id and id>0 then crafted=id end end
-    local kind,line
-    if crafted and crafted>0 and GetSkillAbilityIndicesFromCraftedAbilityId then kind,line=GetSkillAbilityIndicesFromCraftedAbilityId(crafted) end
-    if not kind or kind==SKILL_TYPE_NONE or kind==0 or not line or line<=0 then kind,line=abilityLine(s.abilityId) end
-    if (not kind or kind==SKILL_TYPE_NONE or kind==0 or not line or line<=0) and not crafted and raw~=s.abilityId then kind,line=abilityLine(raw) end
-    if kind==SKILL_TYPE_WEAPON and line and self.weaponLines[line] then return self.weaponLines[line] end
-    if not crafted then return WEAPON_VARIANT[s.abilityId] or WEAPON_VARIANT[raw] end
-end
 function A:WrongWeapon(s,category)
-    local equipped=self.weaponLoadouts and self.weaponLoadouts[category]
-    return self.settings.showUnavailable and s and s.weaponFamily~=nil and equipped~=nil and s.weaponFamily~=equipped or false
+    if not (self.settings.showUnavailable and s and s.abilityId) then return false end
+    if category~=PRIMARY and category~=BACKUP then return false end
+    if s.weaponBlocked~=nil then return s.weaponBlocked end
+    local blocked=slotWeaponBlocked(s,category)
+    s.weaponBlocked=blocked
+    return blocked
 end
 -- Only use explicit target/range flags for an actual unit-target ability.
 -- A weapon-slot failure makes the slot snapshot ambiguous after a swap.
@@ -1534,7 +1590,11 @@ function A:UpdateSlotAppearance(s,slot,category,now,sample)
         local recentCast=s.lastCastEvent and now-s.lastCastEvent<=750 or false
         if not s.lastCastEvent or now-s.lastCastEvent>self.settings.pressMs then clearFlash(s) end
         -- Only reasons known on both bars switch the glow here (see SkillLoopReady).
-        if reason=="WEAPON" or reason=="STACKS" then self:SetProc(s,false); self:SetGoldLoop(s,false,active and recentCast or false) end; if not s.fillHidden then s.fillHidden=true; s.fill:SetHidden(true) end; mapSet(self.fillSlots,s,nil,"fillCount")
+        if reason=="WEAPON" or reason=="STACKS" then self:SetProc(s,false); self:SetGoldLoop(s,false,active and recentCast or false) end
+    end
+    if disabled and (reason=="WEAPON" or reason=="STACKS" or reason=="COOLDOWN") then
+        if not s.fillHidden then s.fillHidden=true; s.fill:SetHidden(true) end
+        mapSet(self.fillSlots,s,nil,"fillCount")
     end
 end
 -- Skill tooltip durations are read only when a binding changes or a cast is
@@ -1659,7 +1719,7 @@ function A:RefreshSlot(s,i,category,force,settled,verifyOnly,raw)
         if oldKey~=s.abilityKey or oldCategory~=category then s.corpseBlocked=nil; s.siphonCorpseReady=nil; s.lastSacrificeCorpseAt=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil; s.slotCooldownEnd=nil end
         s.boundCategory=category
         s.boundRaw=raw
-        s.weaponFamily=self:SkillWeaponFamily(s,i+2,category,raw)
+        s.weaponBlocked=s.abilityId and slotWeaponBlocked(s,category) or nil
         local name=s.abilityId and GetSlotName(i+2,category) or ""
         if s.corpseName~=name or s.corpseAbility~=s.abilityId then
             s.corpseName,s.corpseAbility=name,s.abilityId
@@ -1727,6 +1787,7 @@ function A:RefreshSlots(deferBindings,snapshot)
     if metadataDirty then self:ForgetPassives(); self.tracker.syncDirty=true; self.skillRefreshPending=nil end
     local rankDirty,modifierDirty=self.skillRankRefreshPending,self.skillModifierRefreshPending
     self.skillRankRefreshPending,self.skillModifierRefreshPending=nil,nil
+    if metadataDirty or modifierDirty then self.tracker:ResetChainSpecs() end
     local rankAffected
     if rankDirty then
         rankAffected=function(s)
@@ -1750,8 +1811,7 @@ function A:RefreshSlots(deferBindings,snapshot)
         and not allSlots and not listDirty and not dirtySlots and not self.tracker.syncDirty and not wardChanged
     local bindingsUpdated=force
     self.costDirty=true
-    if not self.weaponLoadouts or (not self.wornGearEvents and (force or settled or categoryChanged)) then self:RefreshWeaponLoadouts() end
-    if force or not self.weaponLines then self:RefreshWeaponLines() end
+    if not self.wornGearEvents and (force or settled or categoryChanged) then self:RefreshWeaponChecks() end
     local other = active == PRIMARY and BACKUP or PRIMARY
     if not normal then other = nil end
     local isSingle=not self.preview and not normal
@@ -1772,7 +1832,7 @@ function A:RefreshSlots(deferBindings,snapshot)
                 local s=self.slots[row][i]
                 local slot=i+2
                 local raw=GetSlotBoundId(slot,category)
-                if raw==s.boundRaw and not (s.abilityKey and s.abilityKey:sub(1,2)=="c:") and not (WALL_ICON_FAMILY[raw] and not s.wallIcon) then
+                if raw==s.boundRaw and not (s.abilityKey and s.abilityKey:sub(1,2)=="c:") and not (staffIconInfo(raw) and not s.wallIcon) then
                     if s.nativeTimer then s.nativeTimer.valid=false end
                     if s.flameSlot then self.tracker:ObservePowerLashSlot(slot,category,now,category==active,raw or 0) end
                     if category==active or s.appearanceDirty then self:UpdateSlotAppearance(s,slot,category,now,sample) end
@@ -1791,7 +1851,7 @@ function A:RefreshSlots(deferBindings,snapshot)
                     bindingsUpdated=true
                     self:CacheSkillDuration(state)
                     state.nativeTimer=nil
-                    state.weaponFamily=self:SkillWeaponFamily(state,8,category,raw)
+                    state.weaponBlocked=state.abilityId and slotWeaponBlocked(state,category) or nil
                 end
                 if state.nativeTimer then state.nativeTimer.valid=false end
             end
@@ -1807,9 +1867,9 @@ function A:RefreshSlots(deferBindings,snapshot)
                     local forceBind=force or (rankAffected~=nil and rankAffected(s))
                     local raw=GetSlotBoundId(i+2,category)
                     if self:RefreshSlot(s,i,category,forceBind,settled,verifyList and not marked,raw) then bindingsUpdated=true
-                    elseif modifierDirty then self:CacheSkillDuration(s) end
+                    elseif modifierDirty then self:CacheSkillDuration(s); self.tracker:RefreshSlotChain(s) end
                 end
-            else self:SetSlotBoxHidden(s,true); s.hideWhenAnimDone=nil; s.hasActiveDisplay=nil; mapSet(self.fillSlots,s,nil,"fillCount"); mapSet(self.iconTransitions,s,nil,"iconTransCount"); s.desatTarget=nil; s.track=nil; s.trackKey=nil; s.skillDuration=nil; s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil; s.slotCooldownEnd=nil; s.boundCategory=nil; s.boundRaw=nil; s.targetKind=nil; s.expiryActive={}; s.timerWholeSec=nil; s.timerTenth=nil; s.timerTextMode=nil; s.stackCacheGen=nil; s.auxCacheValue=nil; s.skillOptGen=nil; s.lastTargetCountGen=nil; s.loopExpireUntil=nil; self:SetProc(s,false); self:SetGoldLoop(s,false); self:SetToggle(s,false) end
+            else self:SetSlotBoxHidden(s,true); s.hideWhenAnimDone=nil; s.hasActiveDisplay=nil; mapSet(self.fillSlots,s,nil,"fillCount"); mapSet(self.iconTransitions,s,nil,"iconTransCount"); s.desatTarget=nil; s.track=nil; s.trackKey=nil; s.skillDuration=nil; s.corpseBlocked=nil; s.targetBlocked=nil; s.targetBlockReason=nil; s.resourceBlocked=nil; s.requirementBlocked=nil; s.weaponBlocked=nil; s.appearanceHasStack=nil; s.appearanceFocusReady=nil; s.appearanceEnemy=nil; s.slotCooldownEnd=nil; s.boundCategory=nil; s.boundRaw=nil; s.targetKind=nil; s.expiryActive={}; s.timerWholeSec=nil; s.timerTenth=nil; s.timerTextMode=nil; s.stackCacheGen=nil; s.auxCacheValue=nil; s.skillOptGen=nil; s.lastTargetCountGen=nil; s.loopExpireUntil=nil; self:SetProc(s,false); self:SetGoldLoop(s,false); self:SetToggle(s,false) end
         end
         local state=self.slots[row][6]
         if category then
@@ -1828,11 +1888,11 @@ function A:RefreshSlots(deferBindings,snapshot)
                     bindingsUpdated=true
                     self:CacheSkillDuration(state)
                     state.nativeTimer=nil
-                    state.weaponFamily=self:SkillWeaponFamily(state,8,category,raw)
-                elseif modifierDirty then self:CacheSkillDuration(state) end
+                    state.weaponBlocked=state.abilityId and slotWeaponBlocked(state,category) or nil
+                elseif modifierDirty then self:CacheSkillDuration(state); self.tracker:RefreshSlotChain(state) end
                 if settled and state.nativeTimer then state.nativeTimer.valid=false end
             end
-        else state.track=nil; state.trackKey=nil; state.skillDuration=nil; state.nativeTimer=nil; state.expiryActive={}; state.weaponFamily=nil; state.boundRaw=nil end
+        else state.track=nil; state.trackKey=nil; state.skillDuration=nil; state.nativeTimer=nil; state.expiryActive={}; state.weaponBlocked=nil; state.boundRaw=nil end
     end
     end
     if not self.swapPending and not self.bannerTogglePending then
@@ -2650,7 +2710,7 @@ function A:FlushEquipmentChanged()
     if self.armoryRestore then self.armoryRestore.gear=true; return end
     Tracker.ResetFormTrust()
     self.tracker:GearChanged()
-    self:RefreshWeaponLoadouts()
+    self:RefreshWeaponChecks()
     if self:RefreshOakensoul() then self:RequestSlotRefresh() end
     self:SkillModifiersChanged(); self.setCooldowns:Refresh()
 end
@@ -2695,7 +2755,7 @@ function A:ArmoryResponse(result,buildIndex)
         return
     end
     self.characterRefreshAfterCombat=nil; self:ForgetPassives()
-    self.weaponLoadouts=nil; self.oakensoulEquipped=nil; self.quickDirty=true
+    self:RefreshWeaponChecks(); self.oakensoulEquipped=nil; self.quickDirty=true
     self.tracker:ResetRuntime(); self.effectHUD:Invalidate(); self.setCooldowns:ResetPA(false)
     self:RefreshSlots()
     self.tracker:ScanUnit("player"); self.tracker:ScanUnit("reticleover")
@@ -3524,7 +3584,7 @@ function A:UpdateSkillTimers(now,active)
             -- Native on/off state is independent of duration and usability.
             -- Never paint a permanently active toggle as an all-green timer.
             local procActive=tracker.procEnabled and s.canProc and tracker:ProcActive(s,now) or false
-            local hideFill=(not cfg.showFill or remain<=0 or toggled or s.unavailable or procActive or s.suppressFill or s.noDurationFill or s.noExpiryGlow or whipKind=="charges" or whipKind=="balance" or whipKind=="immune" or whipKind=="cooldown") and true or false
+            local hideFill=(not cfg.showFill or remain<=0 or toggled or (s.unavailable and (s.unavailableReason=="WEAPON" or s.unavailableReason=="STACKS" or s.unavailableReason=="COOLDOWN")) or procActive or s.suppressFill or s.noDurationFill or s.noExpiryGlow or whipKind=="charges" or whipKind=="balance" or whipKind=="immune" or whipKind=="cooldown") and true or false
             if s.fillHidden~=hideFill then s.fillHidden=hideFill; s.fill:SetHidden(hideFill) end
             local wantFill=not hideFill and duration and duration>0 and true or nil
             if self.fillSlots[s]~=wantFill then mapSet(self.fillSlots,s,wantFill,"fillCount") end
@@ -4284,7 +4344,7 @@ function A:Build()
         self.slots[r][6]=ultSlot -- invisible ultimate tracking state, one per hotbar
     end
     self.skillKeys={}
-    for i=1,5 do local l=text(self.root,14,SIZE,20,111+(i-1)*PITCH,164); l:SetText(tostring(i)); self.hotkeys[#self.hotkeys+1]=l; self.skillKeys[i]=l end
+    for i=1,5 do local l=text(self.root,14,SIZE,20,111+(i-1)*PITCH,168); l:SetText(tostring(i)); self.hotkeys[#self.hotkeys+1]=l; self.skillKeys[i]=l end
     self.passiveTimer=text(self.root,14,400,20,75,14,15)
     color(self.passiveTimer,1,.82,.35)
     self.arrow=texture(self.root,PATH .. "arrow.dds",14,20,94,56,5)
@@ -4314,11 +4374,11 @@ function A:Build()
     self.ultimate.valueBacking:SetDrawTier(DT_LOW)
     self.ultimate.valueBacking:ClearAnchors()
     self.ultimate.valueBacking:SetAnchor(CENTER,self.ultimate.container,CENTER,0,0)
-    self.secondary=makeMeter(self.ultGroup,54,54,42,"",true)
+    self.secondary=makeMeter(self.ultGroup,51,48,40,"",true)
     self:BindSkillTooltip(self.ultimate.container,8,function() return self.active end)
     self:BindSkillTooltip(self.secondary.container,8,function() return self.otherCategory end)
     self.ultimate.duration=text(self.ultimate.container,self.settings.ultDurationSize,82,32,0,-23+self.settings.ultDurationOffset,15)
-    self.secondary.duration=text(self.secondary.container,13,46,18,-2,-12+self.settings.ultDurationOffset,15)
+    self.secondary.duration=text(self.secondary.container,13,44,18,-2,-12+self.settings.ultDurationOffset,15)
     self.ultimate.target=text(self.ultimate.container,14,23,18,6,4,18)
     self.secondary.target=text(self.secondary.container,11,16,15,0,0,18)
     -- The small back-bar ultimate is a foreground inset, not interleaved
@@ -4333,9 +4393,9 @@ function A:Build()
         self.secondary.key,self.secondary.duration,self.secondary.target}) do lift(c) end
     for _,bank in ipairs(self.secondary.iconBanks) do for _,c in ipairs(bank.slices) do lift(c) end end
     self.ultimate.duration:SetHidden(true); self.secondary.duration:SetHidden(true)
-    self.primaryCost=text(self.ultGroup,20,54,24,83,26,15)
+    self.primaryCost=text(self.ultGroup,20,54,24,84,26,15)
     self.primaryCost:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
-    self.secondaryCost=text(self.ultGroup,15,48,22,99,64,15)
+    self.secondaryCost=text(self.ultGroup,15,48,22,94,58,15)
     self.secondaryCost:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     self.secondary.value:SetHidden(true); self.secondary.sub:SetHidden(true)
     self.cast=panel(self.root,CAST.w,CAST.h,111,0)
@@ -4435,7 +4495,7 @@ function A:PositionArrow()
     local hideStripR=off or not both
     local hideArrowR=off or not both
     if not hideClassic then
-        local c,x,y=self.arrow,left-17,rowTop+(s.skillSize-20)/2
+        local c,x,y=self.arrow,left-19,rowTop+(s.skillSize-20)/2
         if c.vabArrowX~=x or c.vabArrowY~=y then
             c.vabArrowX,c.vabArrowY=x,y
             if c.SetAnchorOffsets then c:SetAnchorOffsets(x,y) else reposition(c,self.root,x,y) end
@@ -4492,7 +4552,7 @@ function A:PositionElements()
     local keyTop=single and (singleRowTop(self,s,top)+s.skillSize) or (top+span)
     self:AnchorHudRoot()
     self:PositionSlotRows(left,top)
-    for i,key in ipairs(self.skillKeys) do reposition(key,self.root,left+(i-1)*(s.skillSize+s.gapX),keyTop) end
+    for i,key in ipairs(self.skillKeys) do reposition(key,self.root,left+(i-1)*(s.skillSize+s.gapX),keyTop+4) end
     self:PositionArrow()
     local clear=self:ArrowLayout(s,left,top,width)
     reposition(self.quick.container,self.root,left-95+clear.quickX,top+(span-80)/2+s.quickY)
@@ -4573,7 +4633,7 @@ function A:ApplyLayout()
     end end
     for i,key in ipairs(self.skillKeys) do
         key:SetWidth(s.skillSize)
-        reposition(key,self.root,left+(i-1)*(s.skillSize+s.gapX),keyTop)
+        reposition(key,self.root,left+(i-1)*(s.skillSize+s.gapX),keyTop+4)
         font(key,s.keySize)
     end
     local px,py,pw,ph,passiveSize=self:PassiveTimerLayout(s,left,top,width)
@@ -4606,9 +4666,9 @@ function A:ApplyLayout()
     local countPosition=s.quickCountPosition or "Inside bottom"
     local countHeight=math.max(16,countSize+4)
     local countWidth=44
-    local qx,qy=(80-countWidth)/2,80*.73
+    local qx,qy=(80-countWidth)/2,80*.65
     -- Bottom and Top sit outside the ring; Bottom moves the key label down.
-    local keyY=80+2
+    local keyY=80+5
     if countPosition=="Top" then qy=-countHeight-1
     elseif countPosition=="Bottom" then qy=80+1; keyY=qy+countHeight
     elseif countPosition=="Left" then qx,qy=-countWidth+9,(80-countHeight)/2
@@ -4823,6 +4883,7 @@ function A:RefreshExternalIcons()
             end
         end
     end
+    if self.ultStaffIcons and self.active then self.ultStaffIcons[self.active]=nil end
     for _,m in ipairs({self.ultimate,self.secondary}) do
         if m and m.iconBanks then
             for _,b in ipairs(m.iconBanks) do b.path=nil end
@@ -4983,7 +5044,8 @@ function A:SyncRuntimeEvents()
                                 local castAt=slot==8 and self.ultimate and self.ultimate.lastCastEvent or s.lastCastEvent
                                 local castWindow=s.groundTimer and 2000 or 600
                                 local rawNow=s.boundRaw and GetSlotBoundId and GetSlotBoundId(slot,category) or nil
-                                local rawMatch=rawNow~=nil and (rawNow==s.boundRaw or (WALL_ICON_FAMILY[rawNow]~=nil and WALL_ICON_FAMILY[rawNow]==WALL_ICON_FAMILY[s.boundRaw]))
+                                local kNow,kBound=staffIconInfo(rawNow),staffIconInfo(s.boundRaw)
+                                local rawMatch=rawNow~=nil and (rawNow==s.boundRaw or (kNow~=nil and kNow==kBound))
                                 if castAt and now-castAt<=castWindow and s.abilityId and not s.noNativeTimer and not self.preview
                                     and rawMatch and GetActionSlotEffectTimeRemaining then
                                     local rem=GetActionSlotEffectTimeRemaining(slot,category) or 0
@@ -5254,7 +5316,7 @@ function A:SyncRuntimeEvents()
             self:InvalidateNativeTimers(); self:ResetCorpseState(); self:ClearCast()
         end
         self.powerAt=nil; self.furyAt=nil; self.costDirty=true; self.quickDirty=true; self.quickCooldownDirty=true; self.resourcePools=nil
-        self:ForgetPassives(); Tracker.ResetFormTrust(); self.weaponLoadouts=nil; self.oakensoulEquipped=nil
+        self:ForgetPassives(); Tracker.ResetFormTrust(); self:RefreshWeaponChecks(); self.oakensoulEquipped=nil
         self.tracker.syncDirty=true
         self:RefreshSlots()
         self:SyncWerewolfMode()
@@ -5332,7 +5394,7 @@ function A:Initialize()
         end
         self.pendingActivated=nil; self.pendingActivatedInitial=nil; self.pendingSetInitial=nil
         self:SyncCanvasScale()
-        if self.editing then self:FinishEdit(false) end; self:CloseTrackMenu(); self.setCooldowns:ResetPA(false); self.weaponLoadouts=nil; self.oakensoulEquipped=nil
+        if self.editing then self:FinishEdit(false) end; self:CloseTrackMenu(); self.setCooldowns:ResetPA(false); self:RefreshWeaponChecks(); self.oakensoulEquipped=nil
         self:ResetCombatSession()
         self:EnsureSettings(); self.finder:Stop("Zone changed")
         self.powerAt=nil; self.furyAt=nil; self.quickDirty=true; self.quickCooldownDirty=true; self.swapPending=nil; self.swapTimerUntil=nil

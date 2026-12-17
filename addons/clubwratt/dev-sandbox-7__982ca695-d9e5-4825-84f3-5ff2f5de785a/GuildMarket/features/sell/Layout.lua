@@ -29,8 +29,21 @@
 --                                          what overlaps ("none" where nothing does), from the panel's top
 --   ListingLayout.DialText(screen) -> text the log's line of the dial as the game laid it out: its frame's size
 --                                          and place against Total Price and the row under it
+--   ListingLayout.Cover(take)              the cover of the host of Create Listing (features/sell/CreateListing),
+--                                          of the shared pieces (ui/Cover): the screen out of sight and out of the
+--                                          strip's way while the add-on's screen sits inside its scene: its control
+--                                          and the first quadrant's backdrop hidden (the scene's fragments:
+--                                          gamepadingamescenes.lua:449-457), the item's tooltip on the left cleared
+--                                          (its Showing laid it: tradinghouse_createlisting_gamepad.lua:220), every
+--                                          group of buttons taken off the strip (the screen's own with the add-on's
+--                                          in it, and another add-on's, TSC Price Fetcher's shoulders and triggers).
+--                                          The strip and the tooltip are given back only while the scene still
+--                                          shows (as it hides, the game's own Hiding takes them off), the controls
+--                                          always. Nothing of the listing is
+--                                          touched: the item, the stack and the price stay the game's screen's own
 local GM = GuildMarket
 local Text = GM.Text
+local Cover = GM.Cover
 
 local ListingLayout = {}
 
@@ -152,6 +165,17 @@ function ListingLayout.DialText(screen)
   return Text.Format("the price dial opened: its frame %.0fx%.0f at %s, the dial %s, Total Price %s, Listing Fee %s",
     frame:GetRight() - frame:GetLeft(), frame:GetBottom() - frame:GetTop(), Down(frame, top),
     Down(screen.priceSelectorControl, top), Down(screen.listingPriceControl, top), Down(screen.listingFeeControl, top))
+end
+
+function ListingLayout.Cover(take)
+  local screen = rawget(_G, "TRADING_HOUSE_CREATE_LISTING_GAMEPAD")
+  local scene = rawget(_G, "TRADING_HOUSE_CREATE_LISTING_GAMEPAD_SCENE")
+  Cover.Strip(take, scene)
+  Cover.Hide(take, screen.control)
+  Cover.Hide(take, rawget(_G, "ZO_SharedGamepadNavQuadrant_1_Background"))
+  Cover.Tooltip(take, scene, function()
+    GAMEPAD_TOOLTIPS:LayoutBagItem(GAMEPAD_LEFT_TOOLTIP, screen.itemBag, screen.itemIndex)
+  end)
 end
 
 GM.ListingLayout = ListingLayout

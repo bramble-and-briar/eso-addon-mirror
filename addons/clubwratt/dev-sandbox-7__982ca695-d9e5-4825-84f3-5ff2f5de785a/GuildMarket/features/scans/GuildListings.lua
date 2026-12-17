@@ -1,5 +1,5 @@
--- GuildListings: a guild's Listings, Square held on a row of the Scans or of Your Guilds, and the left page of the
--- guild's overlay (Nav's "guild": Guild Listings, Guild Sales). Given `guild` (its id). A row is an item the
+-- GuildListings: a guild's Listings, Square held on a row of the Scans or of a district's Stalls, and the left page
+-- of the guild's overlay (Nav's "guild": Guild Listings, Guild Sales). Given `guild` (its id). A row is an item the
 -- guild's trader lists, standing for its best listing there with a count of its listings there, as the Market's row
 -- stands for an item (James: "a row is represented by, I think, the most profitable listing that we've seen"): a
 -- slot of the engine's reading of that trader (ItemReadings.Trader), good until the next ask. Its cells are worded
@@ -8,7 +8,7 @@
 -- down: the item's Listings, given the guild (Nav).
 --
 --   view "guildListings"    columns icon, name, count, age, price, profit, percent, sells; first sorted by Price,
---                           cheapest first; the filters Relevant (lit: a row stands for the best listing likely
+--                           cheapest first; the filters Relevant (ticked: a row stands for the best listing likely
 --                           still there, and an item with none is hidden; its count the rows shown of the items
 --                           listed) and Age (engine/Relevance, the rule an item's Listings hides a listing by), and
 --                           `words` (the item's name holds every word typed). Read again when a read ends
@@ -206,8 +206,8 @@ local function Empty(ask)
     return NEVER
   end
   if held.R and held.R.all > 0 and held.R.n == 0 then
-    return "The filters hide every one of the " .. Text.Count(held.R.all) .. " items this guild lists"
-      .. (ask.filters.relevant and " (Relevant hides a listing more likely gone than not)" or "") .. ". R3 shows them again."
+    return "The filters hide every one of the " .. Text.Count(held.R.all) .. " items this guild lists. "
+      .. Relevance.Shown(ask.filters, "the items whose listings have more likely gone than not")
   end
   return "No listing matches."
 end

@@ -83,15 +83,15 @@ local function showStaticDebugInformationWindow()
     debugEditControl:InsertBreak()
 
     -- SavedVars
-    debugEditControl:InsertLine(table.concat({"PAGeneral.SavedVars=", tostring(PA.General and istable(PA.General.SavedVars)), " - ", PA.SavedVars.General and PA.SavedVars.General.savedVarsVersion}))
-    debugEditControl:InsertLine(table.concat({"PABanking.SavedVars=", tostring(PA.Banking and istable(PA.Banking.SavedVars)), " - ", PA.SavedVars.Banking and PA.SavedVars.Banking.savedVarsVersion}))
-    debugEditControl:InsertLine(table.concat({"PAIntegration.SavedVars=", tostring(PA.Integration and istable(PA.Integration.SavedVars)), " - ", PA.SavedVars.Integration and PA.SavedVars.Integration.savedVarsVersion}))
-    debugEditControl:InsertLine(table.concat({"PAJunk.SavedVars=", tostring(PA.Junk and istable(PA.Junk.SavedVars)), " - ", PA.SavedVars.Junk and PA.SavedVars.Junk.savedVarsVersion}))
-    debugEditControl:InsertLine(table.concat({"PALoot.SavedVars=", tostring(PA.Loot and istable(PA.Loot.SavedVars)), " - ", PA.SavedVars.Loot and PA.SavedVars.Loot.savedVarsVersion}))
-    debugEditControl:InsertLine(table.concat({"PAMail.SavedVars=", tostring(PA.Mail and istable(PA.Mail.SavedVars)), " - ", PA.SavedVars.Mail and PA.SavedVars.Mail.savedVarsVersion}))
-    debugEditControl:InsertLine(table.concat({"PARepair.SavedVars=", tostring(PA.Repair and istable(PA.Repair.SavedVars)), " - ", PA.SavedVars.Repair and PA.SavedVars.Repair.savedVarsVersion}))
-	debugEditControl:InsertLine(table.concat({"PAConsume.SavedVars=", tostring(PA.Consume and istable(PA.Consume.SavedVars)), " - ", PA.SavedVars.Consume and PA.SavedVars.Consume.savedVarsVersion}))
-	debugEditControl:InsertLine(table.concat({"PAWorker.SavedVars=", tostring(PA.Worker and istable(PA.Worker.SavedVars)), " - ", PA.SavedVars.Worker and PA.SavedVars.Worker.savedVarsVersion}))
+    debugEditControl:InsertLine(table.concat({"PAGeneral.SavedVars=", tostring(PA.General and PA.HelperFunctions.istable(PA.General.SavedVars)), " - ", PA.SavedVars.General and PA.SavedVars.General.savedVarsVersion}))
+    debugEditControl:InsertLine(table.concat({"PABanking.SavedVars=", tostring(PA.Banking and PA.HelperFunctions.istable(PA.Banking.SavedVars)), " - ", PA.SavedVars.Banking and PA.SavedVars.Banking.savedVarsVersion}))
+    debugEditControl:InsertLine(table.concat({"PAIntegration.SavedVars=", tostring(PA.Integration and PA.HelperFunctions.istable(PA.Integration.SavedVars)), " - ", PA.SavedVars.Integration and PA.SavedVars.Integration.savedVarsVersion}))
+    debugEditControl:InsertLine(table.concat({"PAJunk.SavedVars=", tostring(PA.Junk and PA.HelperFunctions.istable(PA.Junk.SavedVars)), " - ", PA.SavedVars.Junk and PA.SavedVars.Junk.savedVarsVersion}))
+    debugEditControl:InsertLine(table.concat({"PALoot.SavedVars=", tostring(PA.Loot and PA.HelperFunctions.istable(PA.Loot.SavedVars)), " - ", PA.SavedVars.Loot and PA.SavedVars.Loot.savedVarsVersion}))
+    debugEditControl:InsertLine(table.concat({"PAMail.SavedVars=", tostring(PA.Mail and PA.HelperFunctions.istable(PA.Mail.SavedVars)), " - ", PA.SavedVars.Mail and PA.SavedVars.Mail.savedVarsVersion}))
+    debugEditControl:InsertLine(table.concat({"PARepair.SavedVars=", tostring(PA.Repair and PA.HelperFunctions.istable(PA.Repair.SavedVars)), " - ", PA.SavedVars.Repair and PA.SavedVars.Repair.savedVarsVersion}))
+	debugEditControl:InsertLine(table.concat({"PAConsume.SavedVars=", tostring(PA.Consume and PA.HelperFunctions.istable(PA.Consume.SavedVars)), " - ", PA.SavedVars.Consume and PA.SavedVars.Consume.savedVarsVersion}))
+	debugEditControl:InsertLine(table.concat({"PAWorker.SavedVars=", tostring(PA.Worker and PA.HelperFunctions.istable(PA.Worker.SavedVars)), " - ", PA.SavedVars.Worker and PA.SavedVars.Worker.savedVarsVersion}))
     debugEditControl:InsertBreak()
 
     -- Global values
@@ -118,7 +118,7 @@ local function showStaticDebugInformationWindow()
         debugEditControl:InsertLine(table.concat({"RepairInventory.repairWithGold=", tostring(PARepairSavedVars.RepairInventory.repairWithGold), " - ", tostring(PARepairSavedVars.RepairInventory.repairWithGoldDurabilityThreshold)}))
     end
     local PARMenuFunctions = PA.MenuFunctions.PARepair
-    debugEditControl:InsertLine("PARMenuFunctions="..tostring(istable(PARMenuFunctions)))
+    debugEditControl:InsertLine("PARMenuFunctions="..tostring(PA.HelperFunctions.istable(PARMenuFunctions)))
     debugEditControl:InsertLine("getAutoRepairEquippedEnabledSetting="..tostring(PARMenuFunctions.getAutoRepairEquippedEnabledSetting() or ""))
     debugEditControl:InsertLine("getRepairEquippedWithGoldSetting="..tostring(PARMenuFunctions.getRepairEquippedWithGoldSetting() or ""))
     debugEditControl:InsertLine("getAutoRepairInventoryEnabledSetting="..tostring(PARMenuFunctions.getAutoRepairInventoryEnabledSetting() or ""))
@@ -126,7 +126,7 @@ local function showStaticDebugInformationWindow()
     debugEditControl:InsertBreak()
 
     local PAJMenuFunctions = PA.MenuFunctions.PAJunk
-    debugEditControl:InsertLine("PAJMenuFunctions="..tostring(istable(PAJMenuFunctions)))
+    debugEditControl:InsertLine("PAJMenuFunctions="..tostring(PA.HelperFunctions.istable(PAJMenuFunctions)))
     debugEditControl:InsertLine("getAutoSellJunkSetting="..tostring(PAJMenuFunctions and PAJMenuFunctions.getAutoSellJunkSetting()))
 
     -- show the window

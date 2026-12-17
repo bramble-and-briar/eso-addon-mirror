@@ -30,7 +30,7 @@ local function Take(control)
 end
 
 ---The quest tracker draws these outside their parents' alpha in gamepad mode only (GetPlatformConstants,
----questtracker.lua:118): in keyboard mode they are left as they are, since giving back sets the flag off.
+---questtracker.lua:119): in keyboard mode they are left as they are, since giving back sets the flag off.
 local function TakeQuestTracker()
     if not IsInGamepadPreferredMode() then
         return
@@ -50,10 +50,8 @@ local function TakeAll()
     if questTracker then
         -- Known from the game's source alone, not yet from a console: where it is not as read there, the quest
         -- name is left on the screen and the hiding goes on.
-        local ok, err = pcall(TakeQuestTracker)
-        if not ok then
+        if not pcall(TakeQuestTracker) then
             questTracker = nil
-            ZenMode.Log("the quest tracker's header is left alone: " .. string.sub(tostring(err), 1, 300))
         end
     end
 end
@@ -83,20 +81,16 @@ function ZenModeAlphaActions.Follow(faded)
 end
 
 function ZenModeAlphaActions.Initialize()
-    local found = {}
     local chat = rawget(_G, "GAMEPAD_CHAT_SYSTEM")
     if type(chat) == "table" and chat.chatBubble ~= nil then
         chatBubble = chat.chatBubble
-        found[#found + 1] = "the chat bubble"
     end
     local tracker = rawget(_G, "FOCUSED_QUEST_TRACKER")
     if type(tracker) == "table" and tracker.assistedTexture ~= nil and type(tracker.headerPool) == "table"
         and type(tracker.headerPool.GetActiveObjects) == "function"
         and not IsPrivateFunction("IsInGamepadPreferredMode") and not IsProtectedFunction("IsInGamepadPreferredMode") then
         questTracker = tracker
-        found[#found + 1] = "the quest tracker's header"
     end
-    ZenMode.Log("faded, put under the root control's alpha: " .. (#found > 0 and table.concat(found, ", ") or "nothing found"))
 end
 
 ZenMode.AlphaActions = ZenModeAlphaActions

@@ -160,6 +160,17 @@ local function EventRecord(link, event, uid, bag, slot)
   return writ
 end
 
+-- Any writ link, master or holiday, as a record: for showing only, nothing is remembered.
+function MasterWritsCompanion.Writs.Describe(link)
+  local writType = MasterWritsCompanion.Writs.TypeOf(link)
+  if writType then return Record(link, writType) end
+  local event = MasterWritsCompanion.Writs.EventOf(link)
+  if not event then return nil end
+  local writ = Record(link, event.craft)
+  writ.event, writ.eventCount, writ.foodItemId = event.kind, event.count, event.itemId
+  return writ
+end
+
 -- The kind of holiday writ that asks for this (from the holiday writs seen in the bags), or nil.
 local EVENT_KINDS = { "witches", "newlife", "deepwinter", "imperial" }
 

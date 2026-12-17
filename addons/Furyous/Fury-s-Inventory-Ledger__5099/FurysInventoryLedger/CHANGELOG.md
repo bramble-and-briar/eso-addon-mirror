@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.16.03
+- **New: Market value (starts turned off):** what your items would sell for to other players. Turn it on in Inventory Ledger settings > Market value. It needs a price addon you may already have: Tamriel Trade Centre on its own, or LibPrice with Tamriel Trade Centre, Master Merchant or Arkadius' Trade Tools (pick one under Prices from).
+- **Summary:** a Market value tile next to Vendor value, with the change since the last day you opened the summary, and a Market value column in Where it is, By item type and By quality. Your craft bag row answers "what are my crafting materials worth".
+- **Inventory window:** a Worth column you can sort by, and under the list what everything the filters show is worth. A second switch hides the column.
+- **Which price:** Tamriel Trade Centre's sale average, or its suggested price for items with no recent sales. Master Merchant and Arkadius' Trade Tools give their average sale price. Only items that are not bound or stolen count, and guild bank items never do.
+- **You are told when a price is missing or old:** items with no price show "no price" and are left out of the totals, and the summary and the window say how many. When Tamriel Trade Centre prices are more than 2 days old, both say so and remind you to run the TTC Client.
+- **Light on the game:** prices are looked up only when the summary or the inventory window shows, a few at a time through LibAsync, never in a fight, at a crafting station or right after items move, and kept until you log out.
+
 ## 2026.12.15.01
 - **Review fixes (ESOUI addon check):** small code tidy-ups the ESOUI checker asks for (no needless fallbacks after game calls, no checks for game parts that always exist, slash commands and long table fields set up the standard way). Nothing changes in what the addon does.
 

@@ -25,6 +25,9 @@
 --                                 "row" (on how.row) or "kept"
 --   tbl:Step(n)                   the cursor n rows down, or up for less than 0; up from the first row is the
 --                                 headers. True where it moved
+--   tbl:Headers()                 the cursor onto the headers, the row it returns to kept, as a step up from the
+--                                 first row puts it: the table's top stop, where a step down into the table from
+--                                 the part above it lands (ui/Page.lua). False where the table has no columns
 --   tbl:Side(n)                   on the headers: to the next column that sorts, right or left. True where moved
 --   tbl:Jump("first" | "last")    the cursor to an end of the rows
 --   tbl:Section(n)                the cursor to the first row of the next section (n over 0), or of its own
@@ -571,6 +574,13 @@ local function Margin(self, n)
   end
 end
 
+-- Coming down onto the table from above moves no row: a beginning's standing of the rows holds (Standing).
+function Table:Headers()
+  self.onHeaders = self.columnCount > 0
+  Mark(self)
+  return self.onHeaders
+end
+
 -- A step is the player's move only where it moved the cursor: a press that moves nothing (at an end, over no rows,
 -- or before the view's first list has landed, the place before still standing) leaves a beginning's standing as
 -- it was, the row sought included.
@@ -585,9 +595,8 @@ function Table:Step(n)
     end
     return false
   end
-  if n < 0 and self.cursor <= math.max(1, Rest(self, 1, 1)) and self.columnCount > 0 then
-    self.onHeaders, self.moved = true, true
-    Mark(self)
+  if n < 0 and self.cursor <= math.max(1, Rest(self, 1, 1)) and self:Headers() then
+    self.moved = true
     return true
   end
   local to = Rest(self, math.max(1, math.min(self.count, self.cursor + n)), n > 0 and 1 or -1)

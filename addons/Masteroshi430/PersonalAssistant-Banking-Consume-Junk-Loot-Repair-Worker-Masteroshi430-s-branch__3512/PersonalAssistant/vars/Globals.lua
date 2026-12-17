@@ -1,10 +1,4 @@
 -- PersonalAssistant - Prepare all Global Tables
-if not istable then
-    function istable(val)
-        return type(val) == "table"
-    end
-end
-
 PersonalAssistant = {}
 PersonalAssistant.ZO_SavedVars = {}
 PersonalAssistant.SavedVars = {}

@@ -36,7 +36,14 @@
 -- (Work.Count), `frame` the add-on's longest frame since it (heard from Meter's frame door) and `job` the
 -- label of the last call inside the add-on's frame (the caller's own text, kept by reference), `open` true while the
 -- add-on is in the world (Unclean below); at a trader's
--- close, `list`, `here` and `resume` (Due below). A step makes no table and no text.
+-- close, `list`, `here` and `resume` (Due below); `gap` the longest stretch in seconds between two of the game's save
+-- starts heard in one stay in the world, the most seen across UI loads (Between below). A step makes no table and no
+-- text.
+--
+--   Trail.UNCLEAN   "unclean end" (stamp, gap): told as the add-on loads after an end with no write of its end
+--                   (Unclean below): `stamp` the calendar second of the last step the disk holds, which the game's
+--                   save start marks (so the last save on disk began then), and `gap` the longest stretch kept, nil
+--                   where none is (features/savewatch's line gives the stretch the disk may lack beside it)
 --
 local GM = GuildMarket
 local Clock = GM.Clock
@@ -63,7 +70,8 @@ local SLOTS = 16
 local TRADER_SCENE = "gamepad_trading_house"   -- (the game's trader scene: features/trader's TraderHost.SCENE)
 -- (A step's number is what the saved trail holds: new steps go at the end, so a trail saved by an earlier build
 -- reads as it was meant. So a step no longer marked keeps its place: the Shopping List's round's two, which builds
--- to 1.0.25 marked, before the scan.)
+-- to 1.0.25 marked, before the scan; and a history ask out and the sales fill's two, which Guild Market's own fill
+-- marked until LibSalesHistory took the filling over.)
 local STEPS = { "the UI loaded", "arrived", "the trader's scene shown", "the trader's screen hiding", "the trader's screen hidden",
   "the trader left", "a search sent", "a page came", "a search failed", "the game's answer to the purchase",
   "a purchase given up", "a scan began", "a scan ended", "the Market down", "a history request made",
@@ -72,17 +80,20 @@ local STEPS = { "the UI loaded", "arrived", "the trader's scene shown", "the tra
   "the purchase confirmed", "the scan's first page asked", "the trader busy, the search held back", "the item's page read",
   "the listing found on it", "the purchase set pending", "an item's search handed to the game",
   "the scan's search handed to the game", "the Market asked for from the main menu",
-  "the Market's opening over the menu returned", "a history ask out", "the Market's screen asked up",
+  "the Market's opening returned", "a history ask out", "the Market's screen asked up",
   "the add-on's panel asked up", "a place shown", "the Buy List's round ended",
   "the Shopping List's round begun", "the Shopping List's round ended", "the sales fill begun", "the sales fill ended",
   "the index's making begun", "the index's making ended", "a purchase begun", "a listing made", "a listing cancelled",
   "an item's preview asked", "the Market asked for on an item", "the main menu showing", "the main menu shown",
   "the main menu hiding", "the main menu hidden", "the Market's entry added to the main menu",
-  "the Market's held button put on the main menu" }
+  "the Market's held button put on the main menu", "the Market asked for from the wheel" }
 local FLOWS = { "scan", "scan trader", "arrival", "buy", "buyListRound", "findDeals", "lookup" }
 
 local trail = nil               -- root.trail, from its reading out at the load on
 local watched = false
+local lastStart = nil           -- the calendar second of the last save start in this stay in the world
+Trail.UNCLEAN = "unclean end"
+Signal.Declare(Trail.UNCLEAN)
 local opened = nil              -- the guild of the trader opened last: its screen may hide after it is left
 
 local function Mark(step)
@@ -166,10 +177,13 @@ end
 -- last write is lost, so his kept listing lists read as not current until the game's list is read again. One line
 -- says so. A stopped scan is taken up after it as after any end (James: "anytime it is closed, we save the
 -- progress"): its record and the listings kept were written together.
-local function Unclean()
+local function Unclean(stamp)
   Own.NotCurrent()
   Log.Add("start O02", "unclean end: the UI load before ended with no write of its end (a crash, or the game closed from "
     .. "the home screen): his kept listing lists read as not current until the game's list is read")
+  if type(stamp) == "number" then
+    Signal.Emit(Trail.UNCLEAN, stamp, type(trail.gap) == "number" and trail.gap or nil)
+  end
 end
 
 -- The kept trail said where the support log is on; then it is emptied in place for this UI load.
@@ -177,6 +191,7 @@ local function ReadOut()
   local root = Saved.Root()
   trail = root and root.trail or nil
   local unclean = trail and trail.open == true
+  local stamp = trail and trail.stamp     -- (the disk's: the first Mark below writes over it)
   if trail then
     trail.open = nil            -- (set again at the arrival: a load that never arrives changed nothing)
   end
@@ -186,7 +201,7 @@ local function ReadOut()
     end
     Mark(1)
     if unclean then
-      Unclean()
+      Unclean(stamp)
     end
     return
   end
@@ -194,7 +209,7 @@ local function ReadOut()
     Say()
   end
   if unclean then
-    Unclean()
+    Unclean(stamp)
   end
   for i = 1, SLOTS do
     trail[i] = 0
@@ -263,6 +278,7 @@ Signal.On(Loop.ARRIVED, function()
 end)
 Signal.On(Loop.GOES, function()
   Mark(19)
+  lastStart = nil
   if trail then
     trail.open = nil
   end
@@ -303,8 +319,19 @@ Signal.On(GuildHistory.CHANGED, function(_, answered)
     Mark(17)
   end
 end)
+-- The stretch since the save start before, in this stay in the world, kept where it is the longest yet (`gap`):
+-- what an end with no write of its end costs in ordinary play is at most the stretch since the last save start.
+local function Between()
+  local now = Clock.Seconds()
+  if trail and lastStart and now - lastStart > (type(trail.gap) == "number" and trail.gap or 0) then
+    trail.gap = now - lastStart
+  end
+  lastStart = now
+end
+
 Events.On(EVENT_SAVE_DATA_START, "save data start, for the trail", function()
   Mark(18)
+  Between()
 end)
 -- The features' own signals, declared by files that load after this one: heard from the first load on.
 local heard = false
@@ -317,8 +344,8 @@ Signal.On(Loop.LOADED, function()
     On("trader busy", 28)
     On("listing found", 30)
     On("menu market asked", 34)
+    On("wheel market asked", 58)
     On("menu market opened", 35)
-    On("history asked", 36)
   end
 end)
 

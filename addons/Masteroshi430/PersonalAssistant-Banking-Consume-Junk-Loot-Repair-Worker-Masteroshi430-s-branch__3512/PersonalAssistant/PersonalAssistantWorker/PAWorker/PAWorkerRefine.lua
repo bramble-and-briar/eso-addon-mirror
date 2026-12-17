@@ -230,7 +230,16 @@ local function StartRefining(autoResearchTrait, hasDeconstructedBefore, refining
        if autoResearchTrait then
 		      PAW.StartResearchTrait(hasWorkedBefore)
        elseif PA.MenuFunctions.PAWorker.getAutoExitCraftingSetting() and hasWorkedBefore then
-             CALLBACK_MANAGER:FireCallbacks("PersonalAssistant_AutomaticCraftingStationClose") SCENE_MANAGER:ShowBaseScene() ReenableLWCExitCraftStation() PAW.hasCraftedSomething = false PAW.hasDeconstructedSomething = false  -- exit crafting table
+             -- delayed exit (like every other exit path) so a running deconstruction / refine can finish first
+             zo_callLater(function()
+                 if PAW.currentCraftingStation == "None" then return end -- already left the station
+                 CALLBACK_MANAGER:FireCallbacks("PersonalAssistant_AutomaticCraftingStationClose")
+                 SCENE_MANAGER:ShowBaseScene()
+                 ReenableLWCExitCraftStation()
+                 PAW.hasCraftedSomething = false
+                 PAW.hasDeconstructedSomething = false
+                 PAW.hasRefined = false
+             end, 1000) -- exit crafting table
 		   end
        EVENT_MANAGER:UnregisterForEvent("PArefine", EVENT_CRAFT_COMPLETED)
 	     return

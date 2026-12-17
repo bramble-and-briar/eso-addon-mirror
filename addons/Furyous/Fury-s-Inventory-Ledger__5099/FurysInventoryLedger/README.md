@@ -26,6 +26,8 @@ with running currency totals, copy it in game, or export it to Excel.
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
+**Optional, for Market value:** a price addon: Tamriel Trade Centre on its own, or LibPrice with Tamriel Trade Centre, Master Merchant or Arkadius' Trade Tools. In Minion, search for its name.
+
 
 ## What it lists
 
@@ -123,6 +125,18 @@ or open on its own with `/fledger window` or a key you bind.
   link it in chat, right-click to link it, show only that item or show that set.
 - Hover or click the coin for every currency on all accounts (and gold per account); hover the bag for bag and bank space.
 - **One line per place** (Inventory tooltips box, starts off): the tooltip lists each place on its own line with a symbol.
+
+## Market value (starts turned off)
+
+What your items would sell for to other players. Turn it on in Inventory Ledger settings > Market value, and pick where prices come from under **Prices from** (only the price addons you have are listed).
+
+- **Summary:** a Market value tile next to Vendor value, with the change since the last day you opened the summary, and a Market value column in Where it is, By item type and By quality. The craft bag row tells you what your crafting materials are worth.
+- **Inventory window:** a Worth column you can sort by, and under the list what everything the filters show is worth. A second switch in the same box hides the column.
+- **Which price:** Tamriel Trade Centre's sale average, or its suggested price for items with no recent sales. Master Merchant and Arkadius' Trade Tools give their average sale price.
+- **What counts:** only items that are not bound and not stolen. Guild bank items never count.
+- **Missing prices:** items with no price show "no price" and are left out of the totals; the summary and the window say how many.
+- **Old prices:** when Tamriel Trade Centre prices were downloaded more than 2 days ago, the summary and the window say so. Run the TTC Client to update them.
+- **Light on the game:** prices are looked up only while the summary or the inventory window shows, a few at a time, never in a fight, at a crafting station or right after items move, and kept until you log out.
 
 ## Settings
 

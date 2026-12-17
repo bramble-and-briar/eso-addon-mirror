@@ -77,7 +77,6 @@ local function ShouldCategorize(slotData)
     return ok and bankBag ~= nil and IsFurnitureVault(bankBag)
 end
 
-local fallbackLogs = 0
 ---Header for a slot: furniture category when it applies, else whatever `fallback` says.
 ---@param slotData table
 ---@param fallback function
@@ -87,10 +86,6 @@ local function Categorize(slotData, fallback)
         local header = FurnitureHeader(slotData.bagId, slotData.slotIndex)
         if header then
             return header
-        end
-        if fallbackLogs < 10 then
-            fallbackLogs = fallbackLogs + 1
-            PA.Debug("vault categories: no furniture category for '%s' (bag %s slot %s)", tostring(slotData.name), tostring(slotData.bagId), tostring(slotData.slotIndex))
         end
     end
     return fallback(slotData)
@@ -107,7 +102,6 @@ local function InstallOnList(list, label)
         return Categorize(slotData, original)
     end
     installedLists[list] = true
-    PA.Log("vault categories installed on %s list", label)
 end
 
 local function InstallOnBanking(banking)
@@ -131,7 +125,7 @@ function VaultCategories.Refresh()
     end
 end
 
----One line for /pva status and /pva vault status.
+---One line for /pva vault status.
 ---@return string
 function VaultCategories.StatusLine()
     local sv = PA.state.savedVars

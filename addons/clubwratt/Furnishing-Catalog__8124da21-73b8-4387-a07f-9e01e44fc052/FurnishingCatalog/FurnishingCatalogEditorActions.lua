@@ -101,7 +101,6 @@ function Editor.Show(listId)
     if KEYBIND_STRIP:HasKeybindButtonGroup(searchButtons) then
         KEYBIND_STRIP:UpdateKeybindButtonGroup(searchButtons)
     end
-    FC.Log("editor: the Place tab shows %s", list and FC.Fmt("list %d '%s' (%d on it)", list.id, list.name, #list.items) or "everything")
 end
 
 -- ---------------------------------------------------------------- the prompt
@@ -127,7 +126,6 @@ local function RegisterDialog()
             table.insert(parametricList, { template = "ZO_GamepadItemEntryTemplate", entryData = entryData })
         end
         dialog:setupFunc()
-        FC.Log("editor: prompt with %d row(s), showing %s", #rows, activeList and activeList.name or "everything")
     end
 
     ZO_Dialogs_RegisterCustomDialog(Editor.PICK_DIALOG,
@@ -183,7 +181,6 @@ function Editor.ShowPicker()
         return false
     end
     if not RegisterDialog() then
-        FC.Log("editor: the gamepad dialog system is not there; no prompt")
         return false
     end
     ZO_Dialogs_ShowGamepadDialog(Editor.PICK_DIALOG, {})
@@ -328,14 +325,12 @@ end
 ---Set up at load; tried again each time the housing editor changes mode, until it holds.
 function Editor.Initialize()
     SetUp()
-    FC.Log("editor: %s", hookState)
     if not hooked then
         EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_HOUSING_EDITOR_MODE_CHANGED, function()
             local ok, isHooked = FC.SafeCall("EditorSetUp", SetUp)
             if ok and isHooked then
                 EVENT_MANAGER:UnregisterForEvent(EVENT_NAMESPACE, EVENT_HOUSING_EDITOR_MODE_CHANGED)
             end
-            FC.Log("housing editor changed mode: %s", hookState)
         end)
     end
 end

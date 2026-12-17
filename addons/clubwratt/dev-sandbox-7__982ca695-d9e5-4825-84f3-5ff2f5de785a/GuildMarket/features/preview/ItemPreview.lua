@@ -22,30 +22,21 @@
 --                     preview put into the scene (Preview.Show). Where the screen cannot be set aside the flow ends
 --                     at once with nothing taken
 --   "preview: up"     waits for its end: Back, the shell bringing the screen back itself (it goes down: the scene
---                     hides, a loading screen; a place is opened), the trader left, the UI going. Half a second
---                     after the ask it says once whether the game previews
+--                     hides, a loading screen; a place is opened), the trader left, the UI going
 -- Every thing taken is recorded on the flow as it is taken (Flow.Took), so each way out, and a throw at any step,
 -- gives back all of it, newest first: the preview's fragments, the scene's framing, the preview type, the share of
 -- the frame, Back, and last the screen in sight with its buttons. (The answer on a mount is the screen's, kept while
 -- the add-on's own scene shows: Scenes.KeepOnMount.)
---
--- Its lines ("ui:"), one an event: as a preview is asked (the item, the place, inside which scene, whether a
--- trader is open and a scan runs); half a second later, whether the game previews; as it ends, how, after how
--- long, and what of the game's is still held (Input.Held, Preview.Held) or that everything was given back, then
--- "; the game still previews" where the game says so at that moment (it may, a moment after the end).
+
 local GM = GuildMarket
-local Log = GM.Log
 local Signal = GM.Signal
-local Clock = GM.Clock
 local Flow = GM.Flow
 local Loop = GM.Loop
 local Input = GM.Input
 local Scenes = GM.Scenes
 local Tooltips = GM.Tooltips
 local Preview = GM.Preview
-local TradingHouse = GM.TradingHouse
 local Items = GM.Items
-local Scan = GM.Scan
 local Views = GM.Views
 local Actions = GM.Actions
 local Shell = GM.Shell
@@ -100,20 +91,13 @@ local function Run(row, place)
   if not (item and item == askedItem and kind == askedKind and render) then
     return
   end
-  local context = { item = item, name = tostring(Items.Name(item)), link = render, plan = plan,
-    place = place.name, took = 0, at = Clock.Ms() }
-  local guildId, guildName = TradingHouse.Open()
-  Log.Add("ui U07", "preview: %s asked from %s (%s), %s, %s, %s", context.name, tostring(place.name),
-    plan and "a plan, previewed as what it makes" or "the item", place.host and "inside the scene of the "
-    .. tostring(place.host) or "in the add-on's own scene", guildId and "a trader open (" .. tostring(guildName) .. ")"
-    or "no trader open", Scan.Running() and "a scan running" or "no scan running")
+  local context = { item = item, link = render, plan = plan }
   Flow.Start(ItemPreview.FLOW, context)
 end
 
 Flow.Step(SHOW, function(flow, context)
   local function Take(undo, value)
     Flow.Took(flow, undo, value)
-    context.took = context.took + 1
   end
   context.mark = Input.Mark()
   local layer, back = Shell.Aside(function(why)
@@ -134,41 +118,24 @@ Flow.Step(SHOW, function(flow, context)
   return Flow.NEXT
 end)
 
-Flow.Step(UP, function(_, context, signal, why)
+Flow.Step(UP, function(_, context, signal)
   if context.refused or context.returned then
-    context.ended = context.refused and ("not shown: " .. context.refused) or context.returned
     return Flow.NEXT
   elseif signal == nil then
     return Flow.Wait(CHECK_MS, ENDS, "trader left", Loop.GOES)
   elseif signal == Flow.TIMEOUT then
-    if not context.checked then
-      context.checked = true
-      local previews, available = Preview.Showing()
-      Log.Add("ui U07", "preview: %s: %s, by %s, %.1f s after the ask (the game %s a preview)", context.name, previews
-        and "the game previews it" or "the game previews nothing", tostring(context.how),
-        (Clock.Ms() - context.at) / 1000, available and "allows" or "does not allow")
-    end
     return Flow.Wait(UP_MS, ENDS, "trader left", Loop.GOES)
   end
-  context.ended = signal == ENDS and why or signal == "trader left" and "the trader closed" or "the UI went"
   return Flow.NEXT
 end)
 
 Flow.Define(ItemPreview.FLOW, { SHOW, UP })
 
-Signal.On("flow ended", function(name, reason, context)
-  if name ~= ItemPreview.FLOW then
-    return
+-- As the flow ends, Input lets go of the claims given back since its start (Input.Held prunes them).
+Signal.On("flow ended", function(name, _, context)
+  if name == ItemPreview.FLOW then
+    Input.Held(context.mark or Input.Mark())
   end
-  local held = Input.Held(context.mark or Input.Mark())
-  local game = Preview.Held()
-  for i = 1, #game do
-    held[#held + 1] = game[i]
-  end
-  local previews = Preview.Showing()
-  Log.Add("ui U07", "preview: %s ended (%s) after %.1f s: %s%s", context.name, tostring(context.ended or reason),
-    (Clock.Ms() - context.at) / 1000, #held == 0 and "the " .. context.took .. " things it took given back"
-    or "still held: " .. table.concat(held, ", "), previews and "; the game still previews" or "")
 end)
 
 Actions.Declare({ id = "preview", label = "Preview", button = "secondary", shows = Shows, run = Run })

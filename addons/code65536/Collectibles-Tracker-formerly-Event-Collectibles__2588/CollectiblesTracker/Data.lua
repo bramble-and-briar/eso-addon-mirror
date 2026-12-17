@@ -628,6 +628,7 @@ function DataGen.ec() return {
 			10720, -10722, 10724, -10726, -- Evergreen
 			11817, -11823, -- Morningstar Frostwear
 			13641, -13647, -- Fish Boon Pioneer
+			15250, -15256, -- Born Anew Guardian
 		},
 	},
 

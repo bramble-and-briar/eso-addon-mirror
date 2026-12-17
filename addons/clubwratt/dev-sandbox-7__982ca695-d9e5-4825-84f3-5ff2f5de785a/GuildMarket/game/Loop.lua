@@ -18,7 +18,7 @@
 --                   they were handed in, each guarded under "settled: <name>" or "needed: <name>" so that the
 --                   memory meter names each. No frame carries them all (in one frame ten took 298 ms, console.log
 --                   58748). A start begins whatever rests: it is each start's own work, a job, that rests for
---                   want of room. A start that took SLOW_MS or more is named in one "work:" line
+--                   want of room.
 --   Loop.GOES       "ui goes": the world is left (a loading screen, a UI reload, a logout); the game writes the
 --                   saved data next. The game gives the same event for each, so a zone change says it too, and
 --                   "arrived" follows it when the UI stays. Guard.Tally is called after its listeners
@@ -66,13 +66,11 @@ local stopLoaded = nil
 
 Clock.Set(GetGameTimeMilliseconds, GetTimeStamp)
 
-local SLOW_MS = 50                  -- a start this long is named: three frames
 -- What begins by itself, a label and a function each, in the order handed in: `atSettle` once the arrival has
 -- settled, `atNeed` at his first need after that.
 local atSettle, atNeed = { count = 0 }, { count = 0 }
 local due, dueAt, dueCount = {}, 1, 0       -- the starts due, a label then a function: the frame makes one
 local settled, needed = false, false
-local slow = nil                    -- the starts that took SLOW_MS or more, in words
 
 local function Hand(list, label, fn)
   if type(fn) ~= "function" then
@@ -101,16 +99,7 @@ end
 local function StartOne()
   local label, fn = due[dueAt], due[dueAt + 1]
   dueAt = dueAt + 2
-  local began = Clock.Ms()
   Guard.Call(label, fn)
-  local took = Clock.Ms() - began
-  if took >= SLOW_MS then
-    slow = (slow and slow .. ", " or "") .. string.format("%s %.0f ms", label, took)
-  end
-  if dueAt > dueCount and slow then
-    Log.Add("work W03", "of the starts made a frame each, these took %.0f ms or more: %s", SLOW_MS, slow)
-    slow = nil
-  end
 end
 
 local function Frame()

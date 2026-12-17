@@ -73,8 +73,8 @@ local function MaxByIngredients(group)
   return max
 end
 
--- A recipe's crafts cut down to what finishes whole writs: items that complete none would only use materials up
--- (4 writs wanting 12 each, materials for 8: nothing is crafted).
+-- Crafts cut down to what finishes whole writs: items that complete none would only use materials up (4 writs
+-- wanting 12 each, materials for 8: nothing is crafted). Whatever the limit: materials, what is in the bag, its room.
 local function WholeWritCrafts(group, crafts)
   local perWrit, yield = group.perWrit, group.recipe.yield
   if not perWrit or perWrit <= 0 or not yield or yield <= 0 then return crafts end
@@ -102,39 +102,51 @@ local function CraftSlot(itemId)
   end
 end
 
--- Planned reagents first, then other combinations with the right effects, cheapest first: the first all in the
--- bag or craft bag. The reagent table decides (no trait knowledge, no station preview). Returns slots (solvent
--- first) and craft count, or nil and why.
+-- The planned reagents; with replacing allowed (Plan.MayReplaceReagents) then the other combinations, cheapest
+-- first, never with Keep materials: the first whose stacks in the bag or craft bag finish a whole writ. The
+-- reagent table decides (no trait knowledge, no station preview). Returns slots (solvent first) and craft count,
+-- or nil and why.
 local function AlchemySlots(group, amount)
-  local solventId = MasterWritsCompanion.Alchemy.SolventItemId(group.isPoison)
-  local solventBag, solventSlot, solventCount = CraftSlot(solventId)
-  if not solventBag then return nil, string.format(L.IN_BAG_OR_CRAFT_BAG, MasterWritsCompanion.ItemName(MasterWritsCompanion.LinkFromItemId(solventId))) end
   local planned = {}
   for i = 2, #group.recipe.ingredients do
     table.insert(planned, group.recipe.ingredients[i].itemId)
   end
-  local combos = { planned }
-  for _, combo in ipairs(MasterWritsCompanion.Plan.RankCombos(MasterWritsCompanion.Alchemy.UsableCombos(group.effectKey), amount)) do
-    table.insert(combos, combo)
+  local combos, leftOut = { planned }, false
+  local mayReplace = MasterWritsCompanion.Plan.MayReplaceReagents()
+  if mayReplace then
+    for _, entry in ipairs(MasterWritsCompanion.Plan.RankCombos(MasterWritsCompanion.Alchemy.UsableCombos(group.effectKey), amount)) do
+      if entry.kept then leftOut = true else table.insert(combos, entry.combo) end
+    end
   end
-  -- Reagents from Keep materials are never used.
-  local allowed = MasterWritsCompanion.Plan.WithoutKept(combos)
-  local order = MasterWritsCompanion.Alchemy.FirstAtHand(allowed)
-  if not order then
-    -- Keep materials are named only when leaving their reagents out ruled something out.
-    return nil, #allowed < #combos and string.format(L.PROBLEM_NO_REAGENTS_WITHOUT_KEPT, group.name)
-      or L.PROBLEM_NO_EXACT_POTION
+  local function Missing(itemId)
+    return string.format(L.IN_BAG_OR_CRAFT_BAG, MasterWritsCompanion.ItemName(MasterWritsCompanion.LinkFromItemId(itemId)))
   end
-  -- What is really crafted with: the plan and the session history follow it from now on.
-  MasterWritsCompanion.sv.alchemyCrafted = MasterWritsCompanion.sv.alchemyCrafted or {}
-  MasterWritsCompanion.sv.alchemyCrafted[group.key] = order
-  local slots, count = { { solventBag, solventSlot } }, math.min(amount, solventCount)
-  for _, itemId in ipairs(order) do
-    local bag, slot, stack = CraftSlot(itemId)
-    table.insert(slots, { bag, slot })
-    count = math.min(count, stack)
+  local solventId = MasterWritsCompanion.Alchemy.SolventItemId(group.isPoison)
+  local solventBag, solventSlot, solventCount = CraftSlot(solventId)
+  if not solventBag or WholeWritCrafts(group, solventCount) == 0 then return nil, Missing(solventId) end
+  local firstMissing
+  for _, combo in ipairs(combos) do
+    local slots, count = { { solventBag, solventSlot } }, solventCount
+    for _, itemId in ipairs(combo) do
+      local bag, slot, stack = CraftSlot(itemId)
+      if not bag or WholeWritCrafts(group, stack) == 0 then
+        firstMissing = firstMissing or itemId
+        slots = nil
+        break
+      end
+      table.insert(slots, { bag, slot })
+      count = math.min(count, stack)
+    end
+    if slots then
+      -- What is really crafted with: the session history follows it.
+      MasterWritsCompanion.sv.alchemyCrafted = MasterWritsCompanion.sv.alchemyCrafted or {}
+      MasterWritsCompanion.sv.alchemyCrafted[group.key] = combo
+      return slots, math.min(amount, WholeWritCrafts(group, count))
+    end
   end
-  return slots, count
+  if not mayReplace then return nil, Missing(firstMissing) end
+  -- Keep materials are named only when leaving their reagents out ruled something out.
+  return nil, leftOut and string.format(L.PROBLEM_NO_REAGENTS_WITHOUT_KEPT, group.name) or L.PROBLEM_NO_EXACT_POTION
 end
 
 -- Returns how many crafts were requested, or 0 and why not; a third value true means only this writ is
@@ -144,7 +156,7 @@ local function StartCraft(group, amount)
     -- Only the bag and the craft bag count at a station (the plan counts the bank too): as many crafts as those cover.
     for _, ingredient in ipairs(group.recipe.ingredients) do
       local backpack, _, craftBag = GetItemLinkStacks(ingredient.link)
-      amount = math.min(amount, math.floor((backpack + craftBag) / ingredient.quantity))
+      amount = WholeWritCrafts(group, math.min(amount, math.floor((backpack + craftBag) / ingredient.quantity)))
       if amount == 0 then
         return 0, MasterWritsCompanion.ItemName(ingredient.link)
       end
@@ -266,13 +278,16 @@ local function NextStep()
         run.skipped[group.key] = string.format(L.SKIP_MISSING_MATERIALS, group.name)
       else
         local fit = math.floor(BackpackRoom(group) / recipe.yield)
-        if fit == 0 then
+        if WholeWritCrafts(group, math.min(group.crafts, fit)) == 0 then
           MasterWritsCompanion.Craft.Stop(L.BAG_FULL_CRAFT)
           return
         end
         local before = CountResult(group)
         local potionsBefore = group.type == "alchemy" and MasterWritsCompanion.Alchemy.PotionIndex() or nil
-        local crafted, missing, skipOnly = StartCraft(group, math.min(group.crafts, allowed, byIngredients, fit))
+        local amount = WholeWritCrafts(group, math.min(group.crafts, allowed, byIngredients, fit))
+        -- The run's cap leaves less than a writ: told at the end.
+        if amount == 0 then break end
+        local crafted, missing, skipOnly = StartCraft(group, amount)
         if crafted == 0 and skipOnly then
           -- The station's preview rules this writ out: the other writs still get crafted.
           run.skipped[group.key] = string.format("%s (%s)", group.name, missing)
@@ -369,7 +384,7 @@ function MasterWritsCompanion.Craft.Start()
   -- Hard cap for the whole run (the plan's count at the start) against endless crafting if counting goes wrong.
   local total = 0
   for _, group in ipairs(MasterWritsCompanion.Plan.Build().groups) do
-    if Craftable(group, writType, eventOnly) and group.recipe and group.crafts > 0 then
+    if Craftable(group, writType, eventOnly) and group.recipe and group.recipe.known and group.crafts > 0 then
       total = total + group.crafts
     end
   end

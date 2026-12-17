@@ -31,7 +31,7 @@ local PA = PvPAlerts
 
 PA.name        = ADDON_NAME
 PA.displayName = "PvP Alerts"
-PA.version     = "0.7.6"
+PA.version     = "1.0.6"
 
 local SV_VERSION = 1
 
@@ -516,8 +516,13 @@ end
 local FOOD_MIN_SECONDS = 15 * 60
 local FOOD_MAX_SECONDS = 3 * 60 * 60
 local FOOD_IDS_MAX = 200
+-- 0.7.7: Cyrodiil's Ayleid Well buff (Max Health, about 30 minutes) was taken
+-- for food, so REBUFF FOOD showed when the well buff was ending. Added
+-- "ayleid" here, and when more than one buff looks like food the
+-- one with the longest total time wins (real food lasts 1 to 2 hours).
 local NOT_FOOD_WORDS = { "experience", "skill line", "alliance", "scroll", "pelinal", "battle spirit",
-                         "boon", "ambrosia", "mundus", "vampir", "lycanthrop", "werewolf" }
+                         "boon", "ambrosia", "mundus", "vampir", "lycanthrop", "werewolf",
+                         "ayleid" }
 
 -- All buffs on the player. "timed" is false when the game sends no timer.
 local function GetPlayerBuffs()
@@ -551,19 +556,27 @@ end
 function PA:FindFoodBuff()
     local t = Now()
     local ids = self:KnownFoodIds()
-    local byId
+    local byId, best, bestLength
     for _, buff in ipairs(GetPlayerBuffs()) do
-        if not NameMatches(buff.name, NOT_FOOD_WORDS) then
+        if NameMatches(buff.name, NOT_FOOD_WORDS) then
+            -- 0.7.7: forget a buff that was wrongly learned as food (Ayleid Well).
+            if buff.id and ids[buff.id] then ids[buff.id] = nil end
+        else
             if buff.timed then
                 local length = math.max(buff.ending - buff.started, buff.ending - t)
                 if (length >= FOOD_MIN_SECONDS and length <= FOOD_MAX_SECONDS) or ids[buff.id] then
-                    self:RememberFood(buff.id)
-                    return buff
+                    if not best or length > bestLength then
+                        best, bestLength = buff, length
+                    end
                 end
             elseif ids[buff.id] and not byId then
                 byId = buff
             end
         end
+    end
+    if best then
+        self:RememberFood(best.id)
+        return best
     end
     return byId
 end
@@ -852,10 +865,10 @@ function PA:RegisterBadBatchMenu()
             disabled = disabled,
         }
     end
-    local function Slider(key, label, tooltip, min, max, step, onSet, disabled)
+    local function Slider(key, label, tooltip, min, max, step, onSet, disabled, unit)
         return {
             type = "slider", label = label, tooltip = tooltip, default = def[key],
-            min = min, max = max, step = step,
+            min = min, max = max, step = step, unit = unit,
             get = function() return sv[key] end,
             set = function(value) sv[key] = value; if onSet then onSet() end end,
             disabled = disabled,
@@ -869,7 +882,7 @@ function PA:RegisterBadBatchMenu()
     local function Colour(key, label, previewId, disabled)
         return {
             type = "choice", label = label, default = def[key], choices = colorChoices,
-            tooltip = "Colour of this alert. It previews as you change it.",
+            tooltip = "Left or right changes the colour and shows the alert for 3 seconds, so you see it as you pick.",
             get = function() return sv[key] end,
             set = function(value) sv[key] = value; self:Preview(previewId) end,
             disabled = disabled,
@@ -914,8 +927,8 @@ function PA:RegisterBadBatchMenu()
                     Toggle("pvpOnly", "Only in PvP zones", "Alerts only in Cyrodiil and Imperial City (plus battlegrounds if on)."),
                     Toggle("battlegrounds", "Include battlegrounds", "Also alert in battlegrounds.", function() return not sv.pvpOnly end),
                     Toggle("sound", "Play sounds", "Plays a sound with each alert."),
-                    Slider("scale", "Size (%)", "Size of every alert. Previews as you change it.", 50, 200, 5, ApplyLayout),
-                    Slider("offsetY", "Vertical position", "Where alerts show, in pixels from screen centre. Negative is higher. Previews as you change it.", -500, 500, 10, ApplyLayout),
+                    Slider("scale", "Size", "Size of every alert. Previews as you change it.", 50, 200, 5, ApplyLayout, nil, "%"),
+                    Slider("offsetY", "Vertical position", "Where alerts show, in pixels from screen centre. Negative is higher. Previews as you change it.", -500, 500, 10, ApplyLayout, nil, " px"),
                 },
             },
             {
@@ -924,10 +937,8 @@ function PA:RegisterBadBatchMenu()
                 options = {
                     Toggle("corrosive", "Corrosive Armor", "When an enemy Dragonknight's Corrosive Armor aura is hitting you."),
                     Toggle("negate", "Negate", "When you are inside an enemy Negate Magic, Suppression Field or Absorption Field."),
-                    Colour("colCorrosive", "Corrosive colour", "corrosive", NoCorrosive),
-                    PreviewButton("Preview ENEMY CORROSIVE", "corrosive", NoCorrosive),
-                    Colour("colNegate", "Negate colour", "negate", NoNegate),
-                    PreviewButton("Preview ENEMY NEGATE", "negate", NoNegate),
+                    Colour("colCorrosive", "ENEMY CORROSIVE colour", "corrosive", NoCorrosive),
+                    Colour("colNegate", "ENEMY NEGATE colour", "negate", NoNegate),
                 },
             },
             {
@@ -937,12 +948,10 @@ function PA:RegisterBadBatchMenu()
                     Toggle("cc", "Crowd control alerts", "Tells you to Break Free, Dodge Roll or move when you are CC'd."),
                     Toggle("ccSnare", "Include snares", "Snares are constant in Cyrodiil, so this is off by default.", NoCC),
                     Toggle("ccStagger", "Include staggers", "Staggers are short and can't be broken.", NoCC),
-                    Slider("ccSeconds", "CC alert time (sec)", "How long the alert stays up when the game doesn't say when the CC ends.", 1, 6, 0.5, nil, NoCC),
-                    Slider("lowStamPct", "Low stamina warning (%)", "Adds LOW STAMINA to Break Free alerts below this.", 0, 80, 5, nil, NoCC),
-                    Colour("colBreak", "Break Free colour", "break", NoCC),
-                    PreviewButton("Preview BREAK FREE", "break", NoCC),
-                    Colour("colRoll", "Dodge Roll colour", "roll", NoCC),
-                    PreviewButton("Preview DODGE ROLL", "roll", NoCC),
+                    Slider("ccSeconds", "CC alert time", "How long the alert stays up when the game doesn't say when the CC ends.", 1, 6, 0.5, nil, NoCC, " sec"),
+                    Slider("lowStamPct", "Low stamina warning", "Adds LOW STAMINA to Break Free alerts below this.", 0, 80, 5, nil, NoCC, "%"),
+                    Colour("colBreak", "BREAK FREE colour", "break", NoCC),
+                    Colour("colRoll", "DODGE ROLL colour", "roll", NoCC),
                 },
             },
             {
@@ -959,11 +968,10 @@ function PA:RegisterBadBatchMenu()
                       get = function() return sv.potionMode end,
                       set = function(value) sv.potionMode = value end,
                       disabled = NoPotion },
-                    Slider("potionLowPct", "Low threshold (%)", "Health, stamina or magicka below this.", 10, 90, 5, nil,
-                        function() return not sv.potion or sv.potionMode ~= "low" end),
-                    Slider("potionRepeat", "Repeat every (sec)", "Seconds between reminders while the potion stays ready.", 3, 60, 1, nil, NoPotion),
-                    Colour("colPotion", "Potion colour", "potion", NoPotion),
-                    PreviewButton("Preview USE POTION", "potion", NoPotion),
+                    Slider("potionLowPct", "Low threshold", "Health, stamina or magicka below this.", 10, 90, 5, nil,
+                        function() return not sv.potion or sv.potionMode ~= "low" end, "%"),
+                    Slider("potionRepeat", "Repeat every", "Seconds between reminders while the potion stays ready.", 3, 60, 1, nil, NoPotion, " sec"),
+                    Colour("colPotion", "USE POTION colour", "potion", NoPotion),
                 },
             },
             {
@@ -971,10 +979,9 @@ function PA:RegisterBadBatchMenu()
                 description = "Warns when your food buff is running out, or missing.",
                 options = {
                     Toggle("food", "Food reminder", "Warns when your food is running out, or you have none."),
-                    Slider("foodWarnMinutes", "Rebuff warning (min left)", "Shows REBUFF FOOD when your food buff has this many minutes left. When it runs out you get the EAT FOOD alert.", 1, 30, 1, nil, NoFood),
-                    Slider("foodRepeat", "No-food reminder every (sec)", "Seconds between EAT FOOD reminders (out of combat only).", 30, 600, 30, nil, NoFood),
-                    Colour("colFood", "Food colour", "food", NoFood),
-                    PreviewButton("Preview EAT FOOD", "food", NoFood),
+                    Slider("foodWarnMinutes", "Rebuff warning", "Shows REBUFF FOOD when your food buff has this many minutes left. When it runs out you get the EAT FOOD alert.", 1, 30, 1, nil, NoFood, " min left"),
+                    Slider("foodRepeat", "No-food reminder every", "Seconds between EAT FOOD reminders (out of combat only).", 30, 600, 30, nil, NoFood, " sec"),
+                    Colour("colFood", "Food alerts colour", "food", NoFood),
                     PreviewButton("Preview REBUFF FOOD", "rebuff", NoFood),
                     { type = "button", label = "Check food detection", buttonText = "LIST BUFFS",
                       tooltip = "Prints your timed buffs to chat and which one counts as food.",

@@ -4,7 +4,6 @@
 
 local TravelWheelTravelActions = {}
 
-local Log = TravelWheel.Log
 local Alert = TravelWheel.Alert
 local Utils = TravelWheel.TravelUtils
 local CatalogUtils = TravelWheel.CatalogUtils
@@ -36,7 +35,6 @@ local function GoNode(destination)
         cost = cost,
         gold = GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER),
     })
-    Log(string.format("node %d known=%s cost=%d blocked=%s", destination.nodeIndex, tostring(known), cost, tostring(blocked)))
     if blocked then
         Alert(string.format("%s: %s", destination.name, blocked))
         return false
@@ -67,7 +65,6 @@ local function GoHouse(destination)
         -- Another player's house, favorited in House Tours: visited the way
         -- House Tours visits it, which is inside.
         local FROM_HOUSE_TOURS = true
-        Log(string.format("house %d of %s", houseId, destination.owner))
         JumpToSpecificHouse(destination.owner, houseId, FROM_HOUSE_TOURS)
         return true
     end
@@ -75,7 +72,6 @@ local function GoHouse(destination)
     -- this addon does not travel to: an entry saved for one says so.
     local owned = IsCollectibleUnlocked(GetCollectibleIdForHouse(houseId))
     local outside = destination.outside == true
-    Log(string.format("house %d owned=%s outside=%s", houseId, tostring(owned), tostring(outside)))
     if not owned then
         Alert(string.format("%s: you do not own this house", destination.name))
         return false
@@ -131,7 +127,6 @@ end
 ---@param asGroup boolean
 ---@param reason string|nil Why a player in a group can only queue alone
 local function SendQueue(data, grouped, asGroup, reason)
-    Log(string.format("campaign %d queue: as %s reason=%s", data.id, asGroup and "group" or "solo", tostring(reason)))
     Alert(Utils.CampaignQueueMessage(data.name, grouped, asGroup, reason))
     CAMPAIGN_BROWSER_MANAGER:ContinueQueueForCampaignFlow(data, ZO_CAMPAIGN_QUEUE_STEP_SELECT_QUEUE_TYPE,
         asGroup and CAMPAIGN_QUEUE_TYPE_GROUP or CAMPAIGN_QUEUE_TYPE_INDIVIDUAL)
@@ -215,8 +210,6 @@ local function AskSoloOrGroup(data)
     ZO_Dialogs_ShowGamepadDialog(QUEUE_DIALOG, { campaignData = data },
         { mainTextParams = { GetString("SI_CAMPAIGNRULESETTYPE", data.rulesetType), data.name } })
     local shown = ZO_Dialogs_IsShowing(QUEUE_DIALOG)
-    Log(string.format("campaign %d queue: asking solo or group, shown=%s scene showing=%s next scene=%s other prompt up=%s",
-        data.id, tostring(shown), tostring(sceneShowing), tostring(nextScene), tostring(otherPrompt)))
     if shown then
         return true
     end
@@ -255,7 +248,6 @@ local function QueueCampaign(campaignId)
     for _, isGroup in ipairs({ false, true }) do
         if IsQueuedForCampaign(campaignId, isGroup) then
             local queueState = GetCampaignQueueState(campaignId, isGroup)
-            Log(string.format("campaign %d already queued group=%s state=%s", campaignId, tostring(isGroup), tostring(queueState)))
             if queueState == CAMPAIGN_QUEUE_REQUEST_STATE_CONFIRMING then
                 ConfirmCampaignEntry(campaignId, isGroup, true)
                 return true
@@ -274,8 +266,6 @@ local function QueueCampaign(campaignId)
     local expected = grouped and GetExpectedGroupQueueResult() or nil
     local stop = GameFlowStop(data)
     local gamePrompt = ESO_Dialogs[ZO_GAMEPAD_CAMPAIGN_QUEUE_DIALOG] ~= nil
-    Log(string.format("campaign %d queue: grouped=%s leader=%s expected group result=%s stop=%s the game's solo or group prompt registered=%s",
-        campaignId, tostring(grouped), tostring(leader), tostring(expected), tostring(stop), tostring(gamePrompt)))
     if stop then
         if stop == STOP_ABOUT_TO_LOCK and grouped and not gamePrompt then
             -- The game's flow asks solo or group itself after its warning,
@@ -343,28 +333,22 @@ end
 local function GoActivity(destination)
     if IsCurrentlySearchingForGroup() then
         local names = FinderQueueNames()
-        Log(string.format("battleground queue: the finder is searching requests=%d for=[%s]", GetNumActivityRequests(), names))
         Alert(names ~= "" and ("already queued for " .. names) or "already in an Activity Finder queue")
         return false
     end
     local queues = Catalog.Battlegrounds()
     local join, reason = Utils.QueuesToJoin(queues, destination.queues or {})
     if #join == 0 then
-        Log(string.format("battleground queue: nothing to join offered=%d reason=%s", #queues, tostring(reason)))
-        for _, line in ipairs(Catalog.DescribeBattlegroundFinder()) do
-            Log(line)
-        end
         Alert(string.format("%s: %s", destination.name, reason))
         return false
     end
     -- The finder's own three steps (ZO_ACTIVITY_FINDER_ROOT_MANAGER:StartSearch),
-    -- made here so the result is in hand for the log.
+    -- made here so the result is in hand.
     ClearActivityFinderSearch()
     for _, queue in ipairs(join) do
         AddActivityFinderSetSearchEntry(queue.setId)
     end
     local result = StartActivityFinderSearch()
-    Log(string.format("battleground queue: offered=%d join=[%s] result=%s", #queues, Utils.QueueNames(join), tostring(result)))
     if result ~= ACTIVITY_QUEUE_RESULT_SUCCESS then
         -- The game's own words for why, as its finder shows them.
         ZO_AlertEvent(EVENT_ACTIVITY_QUEUE_RESULT, result)
@@ -380,43 +364,6 @@ end
 -- registers them by (help_root_gamepad.lua).
 local UNSTUCK_CONFIRM_DIALOG = "GAMEPAD_UNSTUCK_CONFIRM_DIALOG"
 local UNSTUCK_COOLDOWN_DIALOG = "GAMEPAD_UNSTUCK_COOLDOWN_DIALOG"
-
-local WITNESS = TravelWheel.name .. "_UnstuckWitness"
-local WITNESS_EVERY_MS, WITNESS_FOR_MS = 100, 3000
-
----Whether the game trusts the Accept button of the prompt now shown: the
----engine's own answer, read off the keybind strip once the prompt's buttons
----are in it (they are built as its fragment shows, frames after the call).
----@param dialogName string
----@return string|nil words nil until the prompt's Accept is in the strip
-local function AcceptTrust(dialogName)
-    local keybinds = KEYBIND_STRIP and KEYBIND_STRIP.keybinds
-    local entry = keybinds and keybinds.DIALOG_PRIMARY
-    local button = entry and entry.keybindButtonDescriptor
-    local dialog = type(button) == "table" and button.dialog
-    if type(dialog) ~= "table" or dialog.name ~= dialogName or type(button.callback) ~= "function" then
-        return nil
-    end
-    local ok, trusted = pcall(IsTrustedFunction, button.callback)
-    if not ok then
-        return "unknown (IsTrustedFunction raised)"
-    end
-    return trusted and "trusted" or "UNTRUSTED"
-end
-
----Logs the engine's answer for the prompt's Accept, a few seconds at most.
----@param dialogName string
-local function WitnessAccept(dialogName)
-    local startedMs = GetFrameTimeMilliseconds()
-    EVENT_MANAGER:UnregisterForUpdate(WITNESS)
-    EVENT_MANAGER:RegisterForUpdate(WITNESS, WITNESS_EVERY_MS, function()
-        local trust = AcceptTrust(dialogName)
-        if trust or GetFrameTimeMilliseconds() - startedMs > WITNESS_FOR_MS then
-            EVENT_MANAGER:UnregisterForUpdate(WITNESS)
-            Log(string.format("unstuck: %s's Accept is %s", dialogName, trust or "not seen in the keybind strip"))
-        end
-    end)
-end
 
 ---Open the game's own Get Me Unstuck prompt, the one the Help menu opens.
 ---The player confirms there and the game does the rest: an addon may not
@@ -439,22 +386,14 @@ local function GoUnstuck(destination)
     local dialogName = cooldownMs > 0 and UNSTUCK_COOLDOWN_DIALOG or UNSTUCK_CONFIRM_DIALOG
     local missing = TravelWheel.GameEntry.Missing()
     if missing then
-        Log(string.format("unstuck: %s, so the prompt cannot be opened as the game's", missing))
         Alert("use Help, Get Me Unstuck: the wheel cannot open it on this client")
         return false
     end
-    Log(string.format("unstuck: the game's next frame opens %s cooldownMs=%d", dialogName, cooldownMs))
     TravelWheel.state.unstuckAsked = true
     TravelWheel.GameEntry.CallOnNextFrame(ZO_Dialogs_ShowGamepadDialog, { { dialogName } }, function(ran)
         if not ran then
             TravelWheel.state.unstuckAsked = false
-            Log(string.format("unstuck: the game's frame did not open %s within a second", dialogName))
             Alert("the Get Me Unstuck prompt did not open: use Help, Get Me Unstuck")
-            return
-        end
-        Log(string.format("unstuck: the game's frame opened %s", dialogName))
-        if dialogName == UNSTUCK_CONFIRM_DIALOG then
-            WitnessAccept(UNSTUCK_CONFIRM_DIALOG)
         end
     end)
     return true
@@ -497,23 +436,12 @@ function TravelWheelTravelActions.Go(id)
         Alert("that destination was removed")
         return false
     end
-    Log(string.format("go %s kind=%s name=%s", id, destination.kind, destination.name))
     return GO_BY_KIND[destination.kind](destination)
 end
 
 function TravelWheelTravelActions.Initialize()
-    -- What the server answered to a queue request, whoever made it: the log
-    -- shows why a battleground queue did not start.
-    EVENT_MANAGER:RegisterForEvent(TravelWheel.name .. "_Travel", EVENT_ACTIVITY_QUEUE_RESULT, function(_, result)
-        Log(string.format("activity queue result=%s %s", tostring(result), tostring(GetString("SI_ACTIVITYQUEUERESULT", result))))
-    end)
-    -- And to a campaign queue request; the game itself says a refusal on screen.
-    EVENT_MANAGER:RegisterForEvent(TravelWheel.name .. "_Travel", EVENT_QUEUE_FOR_CAMPAIGN_RESPONSE, function(_, response, parameter)
-        Log(string.format("campaign queue response=%s %s param=%s", tostring(response),
-            tostring(GetString("SI_QUEUEFORCAMPAIGNRESPONSETYPE", response)), tostring(parameter)))
-    end)
+    -- The game began the unstuck: a later Lua error is no refusal of the prompt.
     EVENT_MANAGER:RegisterForEvent(TravelWheel.name .. "_Travel", EVENT_STUCK_BEGIN, function()
-        Log(string.format("unstuck: the game began it, asked from the wheel=%s", tostring(TravelWheel.state.unstuckAsked)))
         TravelWheel.state.unstuckAsked = false
     end)
 end

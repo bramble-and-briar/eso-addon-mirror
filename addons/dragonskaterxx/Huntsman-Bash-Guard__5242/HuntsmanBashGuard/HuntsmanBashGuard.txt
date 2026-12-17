@@ -1,0 +1,11 @@
+## Title: Huntsman Bash Guard
+## Description: While Huntsman's Warmask is worn, blocks bashes that are not aimed at the boss and warns you.
+## Version: 1.7.1
+## AddOnVersion: 18
+## APIVersion: 101050 101051
+## SavedVariables: HuntsmanBashGuardSV
+## OptionalDependsOn: LibAddonMenu-2.0>=32
+
+HuntsmanBashGuard.lua
+Settings.lua
+Bindings.xml

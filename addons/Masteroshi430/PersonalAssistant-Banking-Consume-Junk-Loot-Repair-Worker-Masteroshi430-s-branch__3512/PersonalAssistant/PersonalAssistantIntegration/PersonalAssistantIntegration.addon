@@ -5,10 +5,10 @@
 
 ## Title: |cFFD700P|rersonal|cFFD700A|rssistant |cFFD700I|rntegration
 ## Description: PAIntegration can bring additional features by integrating other addons such as FCO ItemSaver
-## Version: 2026.09.27
-## AddOnVersion: 20260927
+## Version: 2026.12.16
+## AddOnVersion: 20261216
 ## Author: Klingo, |c3CB371@Masteroshi430|r
-## APIVersion: 101051 
+## APIVersion: 101052 
 ## SavedVariables: PersonalAssistantIntegration_SavedVariables
 ## DependsOn: PersonalAssistant
 ## OptionalDependsOn: DolgubonsLazyWritCreator FCOItemSaver>=221 LibCharacterKnowledge>=11

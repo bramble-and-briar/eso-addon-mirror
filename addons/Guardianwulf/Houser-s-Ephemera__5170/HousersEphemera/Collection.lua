@@ -20,13 +20,23 @@ C.RANKS = {
 
 local function count(t) local n = 0 for _ in pairs(t or {}) do n = n + 1 end return n end
 
+-- How many papers a home has, for "2 of 5 found": the ones there now, plus any you found that have since been taken
+-- away (1.3.1: those used to be left out, so a home could say "2 of 1 found"). 0 = not known.
+local function totalFor(key, found)
+    local seen = HE.sv.seen[key]
+    local total = count(seen)
+    if total == 0 then return 0 end
+    for n in pairs(found) do if not seen[n] then total = total + 1 end end
+    return total
+end
+
 function C.Stats()
     local homes, papers, complete = 0, 0, 0
     for key, found in pairs(HE.sv.found) do
         local n = count(found)
         if n > 0 then
             homes, papers = homes + 1, papers + n
-            local total = count(HE.sv.seen[key])
+            local total = totalFor(key, found)
             if total > 0 and n >= total then complete = complete + 1 end
         end
     end
@@ -88,7 +98,7 @@ local function homesList()
             local name, owner = homeName(key)
             local last = 0
             for _, f in pairs(found) do last = math.max(last, f.t or 0) end
-            list[#list + 1] = { key = key, name = name, owner = owner, found = n, total = count(HE.sv.seen[key]), last = last }
+            list[#list + 1] = { key = key, name = name, owner = owner, found = n, total = totalFor(key, found), last = last }
         end
     end
     table.sort(list, function(a, b) return a.last > b.last end)       -- most recently found first
@@ -228,7 +238,7 @@ end
 
 function C.Close()
     if win then win:SetHidden(true) end
-    if SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui") then SetGameCameraUIMode(false) end
+    HE.CursorOff()
 end
 
 function C.Toggle() if win and not win:IsHidden() then C.Close() else C.Open() end end

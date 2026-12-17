@@ -1,20 +1,17 @@
 -- RideAlong.lua: Root namespace
 RideAlong = {
     name = "RideAlong",
-    version = "0.1.0",
+    version = "0.1.1",
     savedVarsName = "RideAlongSavedVars",
     savedVarsVersion = 1,
     ---@type RideAlongState
     state = nil,
 }
 
----Log through LibConsoleLogger when available, otherwise to the chat router.
+---Tell the player something in chat (command replies and setup errors).
 ---@param message string
-function RideAlong.Log(message)
-    local line = string.format("[%s] %s", RideAlong.name, message)
-    if LibConsoleLogger then
-        LibConsoleLogger:Log(line)
-    elseif CHAT_ROUTER then
-        CHAT_ROUTER:AddSystemMessage(line)
+function RideAlong.Chat(message)
+    if CHAT_ROUTER then
+        CHAT_ROUTER:AddSystemMessage(string.format("[%s] %s", RideAlong.name, message))
     end
 end

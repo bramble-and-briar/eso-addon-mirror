@@ -22,7 +22,7 @@
     "FurysArmory"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5236/",
-  "fingerprint": "d816a620ff838cf2cb9e3262be0f63ae084393142d3ea827c515ce7c46b5d7ef",
+  "fingerprint": "b5342288031a801f23d3c723ad6741db95ddd440046c126fdd6fc40b219e846c",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "5236",
   "source_url": "https://www.esoui.com/downloads/info5236-FurysArmory.html",
   "stats": {
-    "downloads": 28,
+    "downloads": 44,
     "favorites": 1,
-    "monthly_downloads": 3
+    "monthly_downloads": 31
   },
   "title": "Fury's Armory",
-  "updated_at": 1797382502000,
-  "version": "2026.12.15.48"
+  "updated_at": 1797469164000,
+  "version": "2026.12.16.09"
 }

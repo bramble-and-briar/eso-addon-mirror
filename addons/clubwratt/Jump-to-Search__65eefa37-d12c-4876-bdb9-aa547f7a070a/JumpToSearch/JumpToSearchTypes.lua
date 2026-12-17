@@ -4,7 +4,6 @@
 ---@class JumpToSearchSavedVars
 ---@field enabled boolean Master toggle for the D-pad Right jump
 ---@field openKeyboard boolean Also open the text entry (virtual keyboard) on jump, not just highlight the header
----@field debug boolean Verbose logging to chat
 
 ---@class JumpToSearchScreenTarget
 ---@field name string Short label used in logs
@@ -16,7 +15,7 @@
 ---@class JumpToSearchState
 ---@field savedVars JumpToSearchSavedVars
 ---@field layerPushed boolean Whether our action layer is currently on the stack
----@field activeTarget JumpToSearchScreenTarget|nil Target whose scene is showing
+---@field activeTargets JumpToSearchScreenTarget[] Targets whose scene is showing, in the order their scene's showing reached them (the order they were hooked)
 ---@field jumpedScreen table|nil Screen whose header we entered via D-pad Right (nil once the header is left)
 ---@field jumpedList table|nil List that was active at jump time
 ---@field jumpedIndex integer|nil Selected index of jumpedList at jump time

@@ -1,12 +1,10 @@
 ## Title: Preview Anywhere
 ## Author: clubwratt
-## Version: 1.4.1
-## AddOnVersion: 10401
-## APIVersion: 101050 101051
+## Version: 1.4.3
+## AddOnVersion: 10403
+## APIVersion: 101051 101052
 ## Description: 3D item preview where the gamepad UI lacks it: R3 in the bank, house bank, Furnishing Vault, guild bank, vendor Sell/Buyback/Repair tabs and the guild trader's Sell tab; hold Square on item links in chat, mail and guild text; D-pad Left on any other item tooltip (trade, mail attachments, crafting), R3 in the set-piece grids (Collections, Reconstruct). Also frames the inventory's own hold-Square preview beside the tooltip instead of behind it, and groups the Furnishing Vault by furniture category and subcategory instead of one Furnishing list. Furnishings, plans, gear. /pva for commands.
 ## SavedVariables: PreviewAnywhereSavedVars
-## OptionalDependsOn: LibConsoleLogger
-## DevId: bc6b3b76-f701-4533-9492-c50acb1783bc
 ## ProdId: b5cc1fef-6afb-46ca-a772-f1b71c39530c
 
 ## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
@@ -18,5 +16,4 @@ PreviewAnywhereSlotPreviewActions.lua
 PreviewAnywhereHoverActions.lua
 PreviewAnywhereInventoryFraming.lua
 PreviewAnywhereVaultCategories.lua
-PreviewAnywhereProbeActions.lua
 Main.lua

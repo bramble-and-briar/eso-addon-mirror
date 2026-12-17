@@ -6,8 +6,8 @@
 --
 --   saved D04: the saved data in memory, counted 20 s after arriving by walking GuildMarketSavedVars itself: about
 --          4.52 MB in 31 parts (12,345 strings holding 3.90 MB of text, 220 tables of 13,000 entries); on disk,
---          as the game gives it: every add-on 10.95 MB, this one 4.10 MB; counted in 35 ms over 6 steps, the
---          longest 9 ms
+--          as the game gives it: every add-on 10.95 MB, this one 4.10 MB; the longest saved string 1,782 bytes (in
+--          index; the console fails a save that holds one of 2,000); counted in 35 ms over 6 steps, the longest 9 ms
 --   saved D04: by part, largest first (1 of 2): listings 1.20 MB (712 strings, 1.18 MB of text, 3 tables), sales ...
 --
 -- A part is a key of the world open (its listings, sales, items ...), every other key of the account's tree
@@ -33,6 +33,7 @@ local Census = {}
 
 local DEPTH = 12            -- levels walked below a part; the saved tree has five
 local LINE_BYTES = 1000     -- a line of parts ends before this many bytes
+local FAILS_AT = 2000       -- a saved string this long fails the console's whole save (console-facts, Saved variables)
 local MB = 1048576
 
 local function Size(bytes)
@@ -58,6 +59,9 @@ local function Count(value, part, depth)
   local kind = type(value)
   if kind == "string" then
     part.strings, part.text = part.strings + 1, part.text + #value
+    if #value > part.longest then
+      part.longest = #value
+    end
   elseif kind == "table" and depth <= DEPTH then
     local whole, highest, keyed = 0, 0, 0
     for key, inner in pairs(value) do
@@ -70,6 +74,9 @@ local function Count(value, part, depth)
         keyed = keyed + 1
         if type(key) == "string" then
           part.strings, part.text = part.strings + 1, part.text + #key
+          if #key > part.longest then
+            part.longest = #key
+          end
         end
       end
       Count(inner, part, depth + 1)
@@ -90,7 +97,8 @@ local function Bytes(part)
 end
 
 local function Part(list, name, value)
-  list[#list + 1] = { name = tostring(name), value = value, strings = 0, text = 0, tables = 0, entries = 0, slots = 0 }
+  list[#list + 1] = { name = tostring(name), value = value, strings = 0, text = 0, tables = 0, entries = 0, slots = 0,
+    longest = 0 }
 end
 
 -- The parts of the saved global, the open account's and world's by key.
@@ -159,10 +167,13 @@ local function Say(job)
   local parts = job.parts
   table.sort(parts, Larger)
   local strings, text, tables, entries, bytes = 0, 0, 0, 0, 0
-  local texts, line = {}, ""
+  local texts, line, longest, where = {}, "", 0, "none"
   for i = 1, #parts do
     local part = parts[i]
     strings, text, tables, entries = strings + part.strings, text + part.text, tables + part.tables, entries + part.entries
+    if part.longest > longest then
+      longest, where = part.longest, part.name
+    end
     bytes = bytes + Bytes(part)
     local said = Text.Format("%s %s (%s strings, %s of text, %s tables)", part.name, Size(Bytes(part)),
       Text.Count(part.strings), Size(part.text), Text.Count(part.tables))
@@ -175,10 +186,11 @@ local function Say(job)
     texts[#texts + 1] = line
   end
   Log.Add("saved D04", "the saved data in memory, counted %.0f s after arriving by walking %s itself: about %s in %s " ..
-    "parts (%s strings holding %s of text, %s tables of %s entries); %s; counted in %.0f ms over %s steps, the " ..
-    "longest %.0f ms", (Clock.Ms() - job.arrivedMs) / 1000, GM.savedName, Size(bytes), Text.Count(#parts),
-    Text.Count(strings), Size(text), Text.Count(tables), Text.Count(entries), Disk(), job.ms, Text.Count(job.steps),
-    job.longest)
+    "parts (%s strings holding %s of text, %s tables of %s entries); %s; the longest saved string %s bytes (in %s; " ..
+    "the console fails a save that holds one of %s); counted in %.0f ms over %s steps, the longest %.0f ms",
+    (Clock.Ms() - job.arrivedMs) / 1000, GM.savedName, Size(bytes), Text.Count(#parts), Text.Count(strings),
+    Size(text), Text.Count(tables), Text.Count(entries), Disk(), Text.Count(longest), where, Text.Count(FAILS_AT),
+    job.ms, Text.Count(job.steps), job.longest)
   for i = 1, #texts do
     Log.Add("saved D04", "by part, largest first (%s of %s): %s", Text.Count(i), Text.Count(#texts), texts[i])
   end

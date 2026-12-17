@@ -1,0 +1,27 @@
+## License: BSD Zero Clause License
+## Copyright: 2026 flyingparchment
+## Title: LibLFCrafting
+## Description: Shared furniture crafting, item previews, deconstruction and writ handling for crafting addons.
+## Author: @flyingparchment
+## Version: 0.1.0
+## AddOnVersion: 1
+## APIVersion: 101051 101052
+## IsLibrary: true
+## SavedVariables: LibLFCraftingSavedVariables
+## OptionalDependsOn: FCOItemSaver DolgubonsLazyWritCreator LibAddonMenu-2.0
+
+LibLFCrafting.lua
+Deconstruction.lua
+DeconstructionPanel.lua
+Extraction.lua
+Furniture.lua
+FurniturePanel.lua
+Preview.lua
+Progress.lua
+Rewards.lua
+Crafting.lua
+DailyWrits.lua
+Settings.lua
+Tracker.lua
+Writs.lua
+MasterWrits.lua

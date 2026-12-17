@@ -12,6 +12,9 @@ R.groundTimers={}
 for _,id in ipairs({28858,28807,28854,28849,39052,39053,39073,39067,39011,39012,39018,39028,
     33376,40242,40255,23182,23205,23200,26188,26858,26869,21752,21755,21758,
     28876,38689,38695,38788,117805,117850,117854}) do R.groundTimers[id]=true end
+-- Ground-targeted teleports whose tracked duration is a self aura/fatigue,
+-- never a placed ground AoE (Mist Form, Elusive Mist, Blood Mist).
+R.selfTimers={[32986]=true,[38963]=true,[38965]=true}
 local function effect(ability,id,placement)
     R.duration["a:"..ability]={{effect=id,mode="effect",duration=0,nativeFallback=true,placement=placement}}
 end
@@ -228,7 +231,11 @@ shared({[38814]=131562,[38807]=61745,[28304]=61723,[38268]=61723,[38264]=61708,
     [122174]=106754,[122388]=106754,[122391]=106754})
 -- Exact, non-shared effect IDs can use the usual observation path.
 effects({[25375]=234617,[25380]=234617,[32633]=137257,[39114]=137312,
-    [39075]=32455,[39076]=32455,[38965]=49268})
+    [39075]=32455,[39076]=32455,
+    [32986]=106208,[38963]=106209,[23234]=51392,[23236]=51392,[23277]=51392})
+-- Blood Mist (38965): 20s self aura (49268) outlives the 4s Fatigue debuff (49247).
+-- Never fall back to ESO's native slot timer, which only reports the 4s debuff.
+R.duration["a:38965"]={{effect=49268,mode="auto",duration=20}}
 -- Only known Goading variants; crafted scripts are checked before binding.
 R.craftedTaunt={ [217180]=true,[219972]=true,[222966]=true,[216674]=true }
 R.tauntRule={{effect=38254,mode="effect",duration=0,nativeFallback=true,shared=true}}

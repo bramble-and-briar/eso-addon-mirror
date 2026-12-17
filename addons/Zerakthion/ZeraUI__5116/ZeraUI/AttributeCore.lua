@@ -388,7 +388,7 @@ function ZeraUI.AttachAttributeCore(A,UI)
         local s=self.settings
         local padding=math.min(12,w*.08)
         local nw=w-2*padding
-        local ts=math.min(s.attrTextSize,math.max(10,math.floor(h*.85)))
+        local ts=math.max(8,math.floor((s.attrTextSize or 20)+.5))
         local sample=(s.attrFormat=="Full / Max" and "88888 / 88888") or (s.attrFormat=="Full" and "88888") or "88.8k"
         if s.attrShieldValue~=false then sample=sample.." (88.8k)" end
         if s.attrPercent then sample=sample.." 100%" end
@@ -405,21 +405,26 @@ function ZeraUI.AttachAttributeCore(A,UI)
             return type(width)=="number" and width>0 and width+pad or nil
         end
         if self.MeasureStringUIWidth or number.GetStringWidth then
-            self:ApplyNativeFont(number,face,numberSize,style,"attribute")
+            self:ApplyNativeFont(number,face,numberSize,style,"attribute-center")
             local width=measured()
             local tries=0
             while width and width>nw and numberSize>8 and tries<10 do
                 numberSize=math.max(8,math.min(numberSize-1,math.floor(numberSize*nw/width)))
-                self:ApplyNativeFont(number,face,numberSize,style,"attribute")
+                self:ApplyNativeFont(number,face,numberSize,style,"attribute-center")
                 width=measured(); tries=tries+1
             end
         else
             local chars=#sample
             numberSize=math.min(ts,math.max(10,math.floor(nw/(chars*.58))))
         end
-        self:ApplyNativeFont(number,face,numberSize,style,"attribute")
+        self:ApplyNativeFont(number,face,numberSize,style,"attribute-center")
+        -- Match ESO's own ZO_PlayerAttributeBarText: auto-size the single-line
+        -- label (0,0) to its exact live GetTextHeight()/GetFontHeight() and
+        -- center it directly on the bar so every font face and size stays
+        -- centered with zero top-clamping and zero size-dependent drift.
         local offsetY=s.attrTextOffsetY or 0
-        number:SetDimensions(nw,h)
+        if number.SetMaxLineCount then number:SetMaxLineCount(1) end
+        number:SetDimensions(0,0)
         number:ClearAnchors()
         number:SetAnchor(CENTER,anchorTo,CENTER,0,offsetY)
     end

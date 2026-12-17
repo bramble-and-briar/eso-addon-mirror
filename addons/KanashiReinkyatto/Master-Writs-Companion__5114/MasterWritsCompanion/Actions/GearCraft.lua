@@ -87,6 +87,17 @@ local function MissingReason(group, fields, pattern, materialIndex, quantity)
   return L.PROBLEM_GAME_REFUSES
 end
 
+-- What lacks to bring an item of this quality to the writ's, or nil: a piece that can't be finished isn't begun.
+local function MissingBoosters(group, quality)
+  for step = quality, group.writs[1].fields[3] - 1 do
+    local name, _, owned = GetSmithingImprovementItemInfo(run.craftType, step)
+    local need = MasterWritsCompanion.Gear.BoostersForStep(group.type, step)
+    if (owned or 0) < need then
+      return string.format(L.PROBLEM_NOT_ENOUGH, zo_strformat("<<1>>", name or "?"), need, owned or 0)
+    end
+  end
+end
+
 -- Everything needed to craft one item for the group, or nil and the reason it can't be crafted here.
 local function Prepare(group)
   local fields = group.writs[1].fields
@@ -117,6 +128,8 @@ local function Prepare(group)
       preview ~= "" and GetItemLinkRequiredChampionPoints(preview) or 0, expected, MasterWritsCompanion.Gear.REQUIRED_CP)
     return nil, string.format(L.PROBLEM_WRONG_ITEM, preview ~= "" and preview or L.PROBLEM_NOTHING), true
   end
+  local missing = MissingBoosters(group, GetItemLinkFunctionalQuality(preview))
+  if missing then return nil, missing end
   return { craft = craft, preview = preview }
 end
 
@@ -271,17 +284,19 @@ NextStep = function()
       run.skipped[group.key] = string.format(L.SKIP_SPENDS_KEPT, group.name)
     elseif group.type == run.writType and left > 0 and not run.skipped[group.key] then
       local unfinishedId, unfinishedLink = FindUnfinished(group, readyKeys)
-      if unfinishedId then
+      local missing = unfinishedId and MissingBoosters(group, GetItemLinkFunctionalQuality(unfinishedLink))
+      if unfinishedId and not missing then
         Log("Resume %s: improving %s crafted earlier", group.name, unfinishedLink)
         run.current = { group = group, phase = "improve", id = unfinishedId }
         Improve()
         return
       end
-      if GetNumBagFreeSlots(BAG_BACKPACK) == 0 then
+      if not missing and GetNumBagFreeSlots(BAG_BACKPACK) == 0 then
         MasterWritsCompanion.GearCraft.Stop(L.BAG_FULL_CRAFT)
         return
       end
-      local job, reason = Prepare(group)
+      local job, reason = nil, missing
+      if not missing then job, reason = Prepare(group) end
       if not job then
         run.skipped[group.key] = string.format(L.SKIP_REASON, group.name, reason)
       else

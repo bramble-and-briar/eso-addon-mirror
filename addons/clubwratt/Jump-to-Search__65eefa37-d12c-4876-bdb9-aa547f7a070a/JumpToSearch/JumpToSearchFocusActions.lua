@@ -31,7 +31,6 @@
 -- raises "Attempt to access a private function from insecure code" every frame (0.1.0 bug).
 
 local ScreenUtils = JumpToSearch.ScreenUtils
-local Log = JumpToSearch.LogUtils
 
 local FocusActions = {}
 
@@ -71,7 +70,6 @@ local function InstallMovePreviousOverride(screen, target, list)
 
     rawset(list, "MovePrevious", function(self, ...)
         if state.jumpedScreen == screen and screen.IsHeaderActive and screen:IsHeaderActive() then
-            Log.Debug("%s: up in header held (index %s stays)", target.name, tostring(ScreenUtils.GetSelectedIndex(self)))
             return false
         end
         -- Not our situation (should not happen: the override is removed on header deactivate).
@@ -94,7 +92,6 @@ local function EnsureHeaderHooks(screen, target)
     if headerFocus and headerFocus.RegisterCallback then
         headerFocus:RegisterCallback("FocusDeactivated", function()
             if state.jumpedScreen == screen then
-                Log.Debug("%s: header deactivated; jump cleared", target.name)
                 state.counters.returns = state.counters.returns + 1
                 ClearJump()
             end
@@ -104,22 +101,12 @@ local function EnsureHeaderHooks(screen, target)
     state.hookedScreens[screen] = true
 end
 
----Enter the search header of the active screen from wherever the list selection is.
+---Enter one target's search header from wherever its list selection is.
+---@param target JumpToSearchScreenTarget
+---@param screen table a screen ScreenUtils.CanJump allows
 ---@return boolean jumped
-function FocusActions.TryJump()
+local function Jump(target, screen)
     local state = State()
-    local target = state.activeTarget
-    if not target then
-        return false
-    end
-
-    local screen = target.getScreen()
-    local canJump, reason = ScreenUtils.CanJump(screen)
-    if not canJump or not screen then
-        Log.Debug("%s: no jump (%s)", target.name, reason)
-        return false
-    end
-
     local list = target.getList(screen)
     local index = ScreenUtils.GetSelectedIndex(list)
 
@@ -127,7 +114,6 @@ function FocusActions.TryJump()
     ClearJump()
     screen:RequestEnterHeader()
     if not screen:IsHeaderActive() then
-        Log.Debug("%s: RequestEnterHeader refused (CanEnterHeader false)", target.name)
         return false
     end
 
@@ -138,13 +124,26 @@ function FocusActions.TryJump()
         InstallMovePreviousOverride(screen, target, list)
     end
     state.counters.jumps = state.counters.jumps + 1
-    Log.Debug("%s: jumped to search from index %s of %s", target.name, tostring(index), tostring(ScreenUtils.GetNumItems(list)))
 
     if state.savedVars.openKeyboard then
         screen:SetTextSearchFocused(true)
     end
     PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
     return true
+end
+
+---Enter the search header of the screen in front, from wherever its list selection is. A scene may hold several
+---targets (a tab of another add-on's in the game's Inventory): the first whose search can be entered takes the jump.
+---@return boolean jumped
+function FocusActions.TryJump()
+    for _, target in ipairs(State().activeTargets) do
+        local screen = target.getScreen()
+        local canJump, reason = ScreenUtils.CanJump(screen)
+        if canJump and screen then
+            return Jump(target, screen)
+        end
+    end
+    return false
 end
 
 ---Bindings.xml <Down>. Return true to consume D-pad Right, false to let the screen's own D-pad Right keybind (if any) run.
@@ -185,20 +184,21 @@ function FocusActions.OnTargetSceneStateChanged(target, newState)
         -- Push at SHOWN, not SHOWING: the game's UI-shortcut action layer fragment (which owns
         -- the stock UI_SHORTCUT_INPUT_RIGHT handler) re-pushes itself while the scene is SHOWING, and whichever layer
         -- is pushed last gets the button first.
-        state.activeTarget = target
+        if not ScreenUtils.IndexOf(state.activeTargets, target) then
+            table.insert(state.activeTargets, target)
+        end
         if not state.layerPushed then
             PushActionLayerByName(JumpToSearch.actionLayerName)
             state.layerPushed = true
-            Log.Debug("%s shown; action layer pushed", target.name)
         end
     elseif newState == SCENE_HIDING or newState == SCENE_HIDDEN then
         if state.layerPushed then
             RemoveActionLayerByName(JumpToSearch.actionLayerName)
             state.layerPushed = false
-            Log.Debug("%s hidden; action layer removed", target.name)
         end
-        if state.activeTarget == target then
-            state.activeTarget = nil
+        local index = ScreenUtils.IndexOf(state.activeTargets, target)
+        if index then
+            table.remove(state.activeTargets, index)
         end
         ClearJump()
     end

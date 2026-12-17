@@ -274,6 +274,10 @@ A small window lists the overland bosses you saw die in the zone you are in and 
 
 One chat line each time your companion likes or dislikes something you did, for example "Mirri liked that: rapport up 45 (1,250, Friendly)." The new total and level are their own switch. Starts turned off.
 
+## Tome challenges
+
+When a Tamriel Tomes challenge (weekly or seasonal) is done, its Tome Points are claimed at once, so the "claim your reward" prompt doesn't stay on screen. Anything left to claim when you log in is claimed too. One chat line says what was claimed, for example "Claimed 2 Tome challenges: 300 Tome Points." Starts turned off.
+
 ## Auto invite
 
 Invite by code, in a small window (Quality of Life settings > Auto invite, starts turned off). Anyone who types your code in a chat you listen in, or whispers it to you, gets a group invite while you lead the group or are solo. **Fill to**: **Dynamic group** keeps the group full (it pauses while full and starts again when someone leaves), or **IA**, **Group** or **Trial** fill to 2, 4 or 12 and turn it off. **Listen in**: All, Public chat (say, yell, zone) and your guilds; whispers always count. **Kick offline members** opens the spot of anyone offline too long. **Copy code ad** puts a line in the chat box for you to send. It starts turned off at every login and turns off when you leave the group. If you also use Fury's Guild Toolset, its Auto invite tab is the same thing: one setting for both. `/fautoinvite` or a key opens it; `/fautoinvite on` and `/fautoinvite off` turn it on and off.

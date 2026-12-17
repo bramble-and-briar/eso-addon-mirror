@@ -1,4 +1,4 @@
-Houser's Ephemera  1.3.0
+Houser's Ephemera  1.3.1
 by Guardianwulf & Claude
 
 Leave stories in your home. Visitors find them, read them, and collect them.
@@ -36,6 +36,9 @@ WRITING A PAPER
 1. Click Write a paper (or type /ephemera write).
 2. Give it a title and the text (up to 4,000 characters).
    Tip: a line with just --- on it starts a new page.
+   On a paper with several pages, stamps and other spot overlays (a
+   splatter, thumbprints, a kiss) show on the first page only; whole-page
+   ones (burns, grime, mold, water stains) show on every page.
 3. Choose the paper (91 to pick from: parchment, letters, wanted posters, a
    bounty notice, scouting reports, a stretched hide, illuminated manuscript
    pages, Dibella's page, Vows of Mara, Hircine's hunt, playbills, a brass
@@ -103,6 +106,8 @@ WHAT IT TOUCHES (full disclosure)
 - Don't want a particular piece used? Aim at it in the housing editor and
   type /ephemera walkin leave. (/ephemera walkin use puts it back in play.)
 - /ephemera walkin off puts every piece back exactly how it was.
+- After you save a paper, stay home for a minute while the words go into your
+  decor. If you leave early nothing is lost: it starts again next visit (1.3.1).
 - Safety check (1.2.4): every piece the addon turns is watched. If one is
   ever found moved (not just turned) while the housing editor is closed,
   walk-in papers pause in that home and you're told in chat. If you moved
@@ -166,7 +171,8 @@ notes dancing up off the book (for bards), and a pipe resting on a
 teacup saucer, its smoke wafting lazily up, and a slowly revolving
 alliance shield for each alliance (lovely with the condolence letters),
 a rainbow trout leaping out of the book with a splash (for lodges), and
-a lightning bug slowly circling the paper, blinking.
+a lightning bug slowly circling the paper, blinking, and a gryphon
+feather drifting and turning on a light breeze.
 
 ------------------------------------------------------------
 READING AND COLLECTING
@@ -215,29 +221,30 @@ users will ask visitors to sign in).
 Houser's Ephemera isn't affiliated with AO3.
 
 ------------------------------------------------------------
-THE COLLECTION (version 1.3.0)
-Everything you can choose in the paper editor. ★ = new in 1.3.0.
+THE COLLECTION (version 1.3.1)
+Everything you can choose in the paper editor. ★ = new in 1.3.0 or 1.3.1.
 ------------------------------------------------------------
-Papers (91): Bound book · Old journal · Scrap of paper · Elven page ·
+Papers (95): Bound book · Old journal · Scrap of paper · Elven page ·
   Darkened book · Folded letter · Pocket note · Letter, wax sealed · Letter,
   black seal · Letter, Black Hand · Rolled parchment · Rolled parchment,
   worn · Scroll · Scroll, ribboned · Crumbling fragment · Stretched hide ·
-  Ship's logbook · Brass plate · Scouting report · Guild communiqué · Bounty
-  notice · Wanted, Black Hand (a few words) · Apocrypha page · Apocrypha
-  page, inked · Doodled notes · School note · School note, reply · Frosted
-  page · Festival of Lights (Hanukkah) · Diwali card · Kwanzaa card · Lunar
-  New Year card · Dragonguard banner · Summerset gryphon paper · Holly card
-  · Wish list, blank · Wish list · Gift tag · Recipe card · Candy-stripe
-  card · Last will · Warning notice · Lost notice · Found notice · Help
-  wanted · For sale · Menu · Menu, fine dining · Menu, tavern · Chalkboard ·
-  Price list · Thieves' job board · Thieves' ledger · Illuminated page, blue
-  · Illuminated page, red · Illuminated page, green · Illuminated page,
-  purple · Illuminated page, black · Illuminated page, banded, blue ·
-  Illuminated page, banded, red · Illuminated page, floral, blue ·
-  Illuminated page, floral, red · Dibella's page · Vows of Mara · Mara's
-  blessing · Hircine's hunt · Playbill · Playbill, final performance ·
-  Treasure map ★ · Witches Festival card ★ · Jester's Festival card ★ · Home
-  tour invitation ★ · Composer's draft ★ · Thank-you card ★ · Thank-you
+  Ship's logbook, torn-out page ★ · Ledger (title = whose account) ★ ·
+  Ship's log (captain's logbook) ★ · Brass plate · Scouting report · Guild
+  communiqué · Bounty notice · Wanted, Black Hand (a few words) · Apocrypha
+  page · Apocrypha page, inked · Doodled notes · School note · School note,
+  reply · Frosted page · Festival of Lights (Hanukkah) · Diwali card ·
+  Kwanzaa card · Lunar New Year card · Dragonguard banner · Summerset
+  gryphon paper · Holly card · Wish list, blank · Wish list · Gift tag ·
+  Recipe card · Candy-stripe card · Last will · Warning notice · Lost notice
+  · Found notice · Help wanted · For sale · Menu · Menu, fine dining · Menu,
+  tavern · Chalkboard · Price list · Thieves' job board · Thieves' ledger ·
+  Illuminated page, blue · Illuminated page, red · Illuminated page, green ·
+  Illuminated page, purple · Illuminated page, black · Illuminated page,
+  banded, blue · Illuminated page, banded, red · Illuminated page, floral,
+  blue · Illuminated page, floral, red · Dibella's page · Vows of Mara ·
+  Mara's blessing · Hircine's hunt · Playbill · Playbill, final performance
+  · Treasure map ★ · Witches Festival card ★ · Jester's Festival card ★ ·
+  Home tour invitation ★ · Composer's draft ★ · Thank-you card ★ · Thank-you
   card, rugged ★ · Commendation ★ · Our deepest condolences ★ · We regret to
   inform you, Aldmeri Dominion ★ · We regret to inform you, Daggerfall
   Covenant ★ · We regret to inform you, Ebonheart Pact ★ · Junk mail:
@@ -245,9 +252,10 @@ Papers (91): Bound book · Old journal · Scrap of paper · Elven page ·
   loan ★ · Shopping list ★ · From the desk of (title = the name) ★ · Library
   card (title = the book) ★ · Library card, Eyevea (Ulfsild's) ★ · Healer's
   case notes (title = the patient) ★ · Apothecary prescription (title = the
-  patient) ★ · Notice of debt ★ · Deed of ownership ★
+  patient) ★ · Ayleid tablet ★ · Altmer marble ★ · Notice of debt ★ · Deed
+  of ownership ★
 
-Glows (59): Gold · Ghost · Sinister · Ooze · Mora's tentacles · Frost,
+Glows (64): Gold · Ghost · Sinister · Ooze · Mora's tentacles · Frost,
   glistening · Frost, glowing · Frost, glow + glisten · Snowfall · Arcane ·
   Fire · Festive, confetti · Festive, sparkler · Festive, fireworks · The
   Green, vines · The Green, heartwood knot · Water drop · Sea, galleon ·
@@ -262,7 +270,8 @@ Glows (59): Gold · Ghost · Sinister · Ooze · Mora's tentacles · Frost,
   Hollowjack ★ · Toad and fly ★ · Paintbrush ★ · Spilled test tube ★ ·
   Dancing notes ★ · Pipe and saucer ★ · Alliance shield, Aldmeri Dominion ★
   · Alliance shield, Daggerfall Covenant ★ · Alliance shield, Ebonheart Pact
-  ★ · Leaping trout ★ · Lightning bug ★
+  ★ · Leaping trout ★ · Lightning bug ★ · Drifting feather ★ · Welkynd stone
+  ★ · Varla stone ★ · Starlight of the Ayleids ★ · Ring of Ayleid glyphs ★
 
 Overlays and stamps (53): Claw marks, bloody · Claw marks · Blood splatter ·
   Blood splatter, no drips · Blood, drips from the top · Black handprint ·
@@ -285,15 +294,16 @@ Seals (17): Red wax, half · Red wax, broken · Black wax · Black wax, half ·
   Approved · Aldmeri Dominion · Daggerfall Covenant · Ebonheart Pact · Mages
   Guild · Fighters Guild · Dragonguard · Summerset gryphon · Undaunted
 
-Voices (handwriting) (21): The game's own · Old print · Celtic scribe ·
+Voices (handwriting) (23): The game's own · Old print · Celtic scribe ·
   Church · Hasty scrawl · Sea-worn hand · Elegant script · Grandmother's
   hand · Carved stone · Ornate capitals · Blackletter · Gothic · Storybook ·
   Whimsical · Dripping horror · Scratched · Flourished · Machine stamp ·
-  Brush strokes · Thin capitals · Nord runes title
+  Brush strokes · Thin capitals · Ayleid script title ★ · Ayleid script, all
+  of it ★ · Nord runes title
 
-Inks (12): Paper's own · Black · Sepia · Dried blood · Crimson · Apocrypha
+Inks (14): Paper's own · Black · Sepia · Dried blood · Crimson · Apocrypha
   green · Ice blue · Slate grey · Chalk white · Glowing ichor · Gold leaf ·
-  Royal purple
+  Royal purple · Welkynd light ★ · Meteoric silver ★
 
 ------------------------------------------------------------
 SLASH COMMANDS (for those who like them)
@@ -333,14 +343,60 @@ NOTES
 - This addon's code was written by Claude, an AI by Anthropic, working with
   Guardianwulf, who designed and tested every feature in game. The art was
   made for the addon. Fonts are free open-licence fonts (licences in fonts\).
+- The first glows were inspired by the effects in Essential Housing Tools (EHT)
+  by @Cardinal05 and @Architectura, and drawing pictures in the 3D world
+  follows the way EHT does it. With thanks to them both.
+- Your papers and settings are saved separately for each server (NA, EU, PTS).
 
 ------------------------------------------------------------
+
+
+
+GLOWS ON PILES AND SUNKEN PIECES (new in 1.3.1)
+On anything taller than a book (a stack or pile of books, a piece sunk into the floor with one book
+showing), the glow now sits on the piece's highest part instead of down at its base. Ordinary books
+and papers are unchanged. If the part you see is off to one side, stand near it and type
+/ephemera moveglow: a small panel opens, and its arrows (Up, Down, Left, Right, Closer, Further,
+as you see it from where you stand) move the glow while you watch. "Start over" puts it back.
+For now a glow you move by hand shows for you; visitors see Ephemera's own placement until a coming
+update carries your change to them too. Thanks to GusThermopyle for spotting it.
+
+Looking at a marked paper now shows the paper's own title in the prompt ("Read  On Caring for
+Gryphons") instead of the furnishing's name. /ephemera prompt off goes back to the furnishing's name.
+
+THE AYLEID SET (new in 1.3.1)
+Papers: Ayleid tablet (ancient, worn white marble with faded blue inlay and a band of glyphs) and
+Altmer marble (polished, gold inlay). Inks: Welkynd light (pale glowing blue, best on dark papers)
+and Meteoric silver. Voices: Ayleid script title, and Ayleid script, all of it (for a tablet nobody
+can read). Glows: Welkynd stone, Varla stone, Starlight of the Ayleids, Ring of Ayleid glyphs.
+The Ayleid letters are Houser's Ephemera's own, drawn in the spirit of the Ayleid script in the game.
+
+TITLE PAGES (new in 1.3.1)
+The cover only has room for a short title. For a proper title page, start the book with a line
+[title page], then the full title, any subtitle lines, the author's line starting with "by", and
+any lines for the foot of the page (a place, a date). End it with a line of just --- and the
+book carries on as usual:
+
+  [title page: vine]
+  On Caring for Gryphons
+  Being a Practical Treatise for Keepers of the Alinor Sanctuary
+  by Keeper Ilwarin
+  Alinor, 2E 582
+  ---
+
+Pick the ornament under the title after the colon: flourish (the default), rule, stars, vine,
+knot or none. Add "gold" to gild it ([title page: stars gold]); otherwise it is in the paper's
+own ink. The title and lines use the paper's own title and body fonts. Stamps and seals land on
+the title page (page 1); whole-page wear (grime, burns, stains, margin doodles) stays on every page.
+
 THANK YOU, TESTERS
 ------------------------------------------------------------
 Every fix below started with a houser who took the time to tell us.
   GusThermopyle     Bug Hunter. Found the double-marked book (fixed in
                     1.2.3) and the vanishing ink: a paper's text missing on
-                    the first read after logging in (fixed in 1.2.4).
+                    the first read after logging in (fixed in 1.2.4). Also
+                    found the runaway character count and the glows at the
+                    foot of book piles (both fixed in 1.3.1).
   CeeCee            First visitor tests: share codes in two houses (1.0) and
                     the walk-in tests that shaped 1.1 and 1.2.
   DreamerEternal888 A careful report of furniture shifting by a centimetre

@@ -53,13 +53,17 @@ ScreenUtils.TARGETS = {
     { name = "furniture",  sceneName = "gamepad_housing_furniture_scene",  getScreen = Global("GAMEPAD_HOUSING_FURNITURE_BROWSER"), getList = CurrentList },
 }
 
----Add a screen of another add-on to the targets. The screen has to be built on the stock search
----header (ZO_Gamepad_ParametricList_Screen:AddSearch), like the built-in ones.
----@param name string short label for logs
+---Add a screen of another add-on to the targets. The screen answers the stock search header's surface, as every
+---ZO_Gamepad_ParametricList_Screen with AddSearch does: RequestEnterHeader, IsHeaderActive, IsTextSearchEntryHidden,
+---SetTextSearchFocused and the field textSearchHeaderFocus; headerFocus (a callback object firing
+---"FocusDeactivated") where it has one. A scene may hold several targets, as a tab of the game's Inventory shares
+---the Inventory's scene: each answers only while its screen is the one in front (getScreen nil, or its search box
+---hidden, otherwise), and on D-pad Right the first of the shown scene's targets that can take the jump takes it.
+---@param name string short label for logs; one target a name
 ---@param sceneName string scene whose SHOWN / HIDDEN states gate the jump
----@param getScreen fun(): table|nil the screen object, nil while it does not exist
+---@param getScreen fun(): table|nil the screen object, nil while it does not exist or is not in front
 ---@param getList (fun(screen: table): table|nil)|nil the list the selection is in (default: screen:GetCurrentList())
----@return JumpToSearchScreenTarget|nil target nil when the arguments are unusable or the scene is a target already
+---@return JumpToSearchScreenTarget|nil target nil when the arguments are unusable or the name is a target already
 function ScreenUtils.AddTarget(name, sceneName, getScreen, getList)
     if type(name) ~= "string" or type(sceneName) ~= "string" or type(getScreen) ~= "function" then
         return nil
@@ -67,7 +71,7 @@ function ScreenUtils.AddTarget(name, sceneName, getScreen, getList)
     if getList ~= nil and type(getList) ~= "function" then
         return nil
     end
-    if ScreenUtils.FindTargetBySceneName(sceneName) then
+    if ScreenUtils.FindTargetByName(name) then
         return nil
     end
     local target = { name = name, sceneName = sceneName, getScreen = getScreen, getList = getList or CurrentList }
@@ -75,12 +79,24 @@ function ScreenUtils.AddTarget(name, sceneName, getScreen, getList)
     return target
 end
 
----@param sceneName string
+---@param name string
 ---@return JumpToSearchScreenTarget|nil
-function ScreenUtils.FindTargetBySceneName(sceneName)
+function ScreenUtils.FindTargetByName(name)
     for _, target in ipairs(ScreenUtils.TARGETS) do
-        if target.sceneName == sceneName then
+        if target.name == name then
             return target
+        end
+    end
+    return nil
+end
+
+---@param targets JumpToSearchScreenTarget[]
+---@param target JumpToSearchScreenTarget
+---@return integer|nil index
+function ScreenUtils.IndexOf(targets, target)
+    for index, candidate in ipairs(targets) do
+        if candidate == target then
+            return index
         end
     end
     return nil

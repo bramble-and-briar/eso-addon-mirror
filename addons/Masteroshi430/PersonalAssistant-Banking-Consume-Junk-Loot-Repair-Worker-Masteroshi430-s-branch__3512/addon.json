@@ -8,8 +8,8 @@
   "category_id": "20",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:3512",
@@ -18,7 +18,7 @@
     "PersonalAssistant"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3512/",
-  "fingerprint": "cedc3dac32e0e2c26deac6f7792874245a9ceb9f4940680b6ceb67a8af793eb6",
+  "fingerprint": "44e7cf1192abd83de832edf481c916ff9b576980271f8b2045d74ea386a3b242",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw12182.png",
     "https://cdn-eso.mmoui.com/preview/pvw12181.png",
@@ -34,11 +34,11 @@
   "source_id": "3512",
   "source_url": "https://www.esoui.com/downloads/info3512-PersonalAssistantBankingConsumeJunkLootRepairWorkerMasteroshi430sbranch.html",
   "stats": {
-    "downloads": 520047,
-    "favorites": 175,
-    "monthly_downloads": 6014
+    "downloads": 527935,
+    "favorites": 177,
+    "monthly_downloads": 1912
   },
   "title": "PersonalAssistant (Banking, Consume, Junk, Loot, Repair, Worker) [Masteroshi430's branch]",
-  "updated_at": 1790513371000,
-  "version": "2026.09.27"
+  "updated_at": 1797450201000,
+  "version": "2026.12.16"
 }

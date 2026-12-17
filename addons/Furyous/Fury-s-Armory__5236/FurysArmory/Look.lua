@@ -1,0 +1,269 @@
+-- Fury's Armory: your look with each variation (2026.12.15.59, Albert: "it should also be saving
+-- skill styles and more ... QoL only applies to the base, it won't save skill styles for skills
+-- that aren't there and the base has none of them. Fix it").
+--   Saved with a variation (Save new, Update): the skill style on every skill it has bought,
+--   your outfit, your title, and what you have out of costume, hat, hair, skin, polymorph,
+--   markings, adornments, personality, mount (and random mount) and non-combat pet.
+--   Loading the variation puts them back at the end, one at a time: each waits until the game
+--   confirms it. Nothing is changed in a fight or while you talk to someone (a banker, the
+--   armory); it carries on once you step away. A pet or mount the game won't take where you are
+--   is skipped. Off until you turn it on.
+--   The way of putting things back is the one Quality of Life's armory style uses, tested there.
+local A = FurysArmory
+
+local STEP = A.name .. "LookStep"
+local WATCH = A.name .. "LookWatch"
+local PLAYER = GAMEPLAY_ACTOR_CATEGORY_PLAYER
+local WAIT_MS, GAP_MS = 3000, 250
+
+local KIND_NAMES = {
+    { "COSTUME", "costume" }, { "HAT", "hat" }, { "HAIR", "hair" }, { "SKIN", "skin" },
+    { "POLYMORPH", "polymorph" }, { "HEAD_MARKING", "head markings" }, { "BODY_MARKING", "body markings" },
+    { "FACIAL_HAIR_HORNS", "facial hair or horns" }, { "FACIAL_ACCESSORY", "major adornment" },
+    { "PIERCING_JEWELRY", "minor adornment" }, { "PERSONALITY", "personality" },
+    { "MOUNT", "mount" }, { "VANITY_PET", "pet" },
+}
+local KINDS = {}
+for _, kind in ipairs(KIND_NAMES) do
+    local value = _G["COLLECTIBLE_CATEGORY_TYPE_" .. kind[1]]
+    if value then KINDS[#KINDS + 1] = { type = value, words = kind[2] } end
+end
+
+function A.LookOn() return A.IsOn() and A.SV().look == true end
+
+local function Name(id) return ZO_CachedStrFormat(SI_COLLECTIBLE_NAME_FORMATTER, GetCollectibleName(id)) end
+local function Data(id) return ZO_COLLECTIBLE_DATA_MANAGER:GetCollectibleDataById(id) end
+
+local function TitleName()
+    local index = GetCurrentTitleIndex()
+    if index == nil or index == 0 then return "" end
+    return GetTitle(index)
+end
+
+-- The game hides your pet in a house (and Cyrodiil): the quick read then says "none", but the
+-- pet still counts as out. Each owned one is asked the way the Collections window does.
+local function ActiveHidden(kindType)
+    for _, data in ZO_COLLECTIBLE_DATA_MANAGER:CollectibleIterator({ function(d)
+        return d:IsCategoryType(kindType) and d:IsUnlocked() and d:IsActive(PLAYER)
+    end }) do
+        return data:GetId()
+    end
+    return 0
+end
+
+------------------------------------------------------------------------------
+-- Saving
+------------------------------------------------------------------------------
+-- { c = { [kind] = id }, random, outfit (0 = none), title (by name), styles = { [progressionId] = id (0 = none) } }
+function A.LookCapture()
+    local look = { c = {}, random = GetRandomMountType(PLAYER), outfit = GetEquippedOutfitIndex(PLAYER) or 0,
+                   title = TitleName(), styles = {} }
+    for _, kind in ipairs(KINDS) do
+        local id = GetActiveCollectibleByType(kind.type, PLAYER)
+        if id == 0 and (kind.type == COLLECTIBLE_CATEGORY_TYPE_VANITY_PET or kind.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
+            id = ActiveHidden(kind.type)
+        end
+        look.c[kind.type] = id
+    end
+    -- every skill bought that has styles, on the bars or not
+    for _, typeData in SKILLS_DATA_MANAGER:SkillTypeIterator() do
+        for _, line in typeData:SkillLineIterator() do
+            for _, skill in line:SkillIterator() do
+                if skill:IsPurchased() and not skill:IsPassive() then
+                    -- scribed skills have no progression (and no styles)
+                    local pid = skill.GetProgressionId and skill:GetProgressionId()
+                    if pid and pid ~= 0 and GetNumProgressionSkillAbilityFxOverrides(pid) > 0 then
+                        look.styles[pid] = GetActiveProgressionSkillAbilityFxOverrideCollectibleId(pid)
+                    end
+                end
+            end
+        end
+    end
+    return look
+end
+
+-- One line of text per look, for comparing two of them.
+function A.LookKey(look)
+    if not look then return "" end
+    local parts = { tostring(look.random), tostring(look.outfit), look.title or "" }
+    for _, kind in ipairs(KINDS) do parts[#parts + 1] = tostring((look.c or {})[kind.type]) end
+    local styles = {}
+    for pid, id in pairs(look.styles or {}) do styles[#styles + 1] = pid .. "=" .. id end
+    table.sort(styles)
+    parts[#parts + 1] = table.concat(styles, ",")
+    return table.concat(parts, "|")
+end
+
+-- For the side panel: what the look holds.
+function A.LookText(look)
+    if not look then return "Look: not saved (Fury's Armory settings > Look, then Update)." end
+    local parts = {}
+    if (look.outfit or 0) > 0 then parts[#parts + 1] = "outfit " .. look.outfit end
+    if look.title and look.title ~= "" then parts[#parts + 1] = "title " .. look.title end
+    for _, kind in ipairs(KINDS) do
+        local id = (look.c or {})[kind.type]
+        if id and id ~= 0 then parts[#parts + 1] = kind.words .. " " .. Name(id) end
+    end
+    local k = 0
+    for _, id in pairs(look.styles or {}) do
+        if id ~= 0 then k = k + 1 end
+    end
+    if k > 0 then parts[#parts + 1] = k .. (k == 1 and " skill style" or " skill styles") end
+    return "Look: " .. (#parts > 0 and table.concat(parts, ", ") or "nothing out")
+end
+
+------------------------------------------------------------------------------
+-- Putting it back
+------------------------------------------------------------------------------
+local queue, current, putBack, wantRandom, lastDid, forName = {}, nil, 0, nil, nil, nil
+local NextStep
+
+local function IsDone(step)
+    if step.style then return (GetActiveProgressionSkillAbilityFxOverrideCollectibleId(step.style)) == step.id end
+    if step.id ~= 0 and IsCollectibleActive(step.id, PLAYER) then return true end
+    return (GetActiveCollectibleByType(step.type, PLAYER)) == step.id
+end
+
+local function KindWords(kindType)
+    for _, kind in ipairs(KINDS) do
+        if kind.type == kindType then return kind.words end
+    end
+    return "?"
+end
+
+local function StopWatch()
+    EVENT_MANAGER:UnregisterForUpdate(WATCH)
+    EVENT_MANAGER:UnregisterForEvent(WATCH, EVENT_COLLECTIBLE_USE_RESULT)
+    lastDid = nil
+end
+
+local function OnUseResult(_, result)
+    if result == COLLECTIBLE_USAGE_BLOCK_REASON_NOT_BLOCKED or not lastDid then return end
+    A.Msg("Look: the game refused " .. lastDid .. ".")
+end
+
+local function SetRandom(randomType)
+    if GetRandomMountType(PLAYER) == randomType then return end
+    local data = ZO_RandomMountCollectibleData:New(randomType)
+    if randomType ~= RANDOM_MOUNT_TYPE_NONE and data:IsBlocked(PLAYER) then
+        wantRandom = nil
+        return
+    end
+    lastDid = "the random mount setting"
+    SetRandomMountType(randomType, PLAYER)
+end
+
+local function Finish()
+    EVENT_MANAGER:UnregisterForEvent(STEP, EVENT_COLLECTIBLE_UPDATED)
+    if wantRandom ~= nil then SetRandom(wantRandom) end
+    wantRandom = nil
+    if putBack > 0 then
+        A.Msg(zo_strformat("Look for <<1>>: <<2>> put back.", forName or "this variation", putBack == 1 and "1 thing" or (putBack .. " things")))
+    end
+    putBack = 0
+    EVENT_MANAGER:UnregisterForUpdate(WATCH)
+    EVENT_MANAGER:RegisterForUpdate(WATCH, 5000, StopWatch)
+end
+
+local function Later(ms)
+    EVENT_MANAGER:UnregisterForUpdate(STEP)
+    EVENT_MANAGER:RegisterForUpdate(STEP, ms, function()
+        EVENT_MANAGER:UnregisterForUpdate(STEP)
+        NextStep()
+    end)
+end
+
+NextStep = function()
+    if current then
+        if IsDone(current) then putBack = putBack + 1 end
+        current = nil
+    end
+    if IsUnitInCombat("player") or GetInteractionType() ~= INTERACTION_NONE then
+        Later(1000)
+        return
+    end
+    local step = table.remove(queue, 1)
+    while step and IsDone(step) do step = table.remove(queue, 1) end
+    if not step then
+        Finish()
+        return
+    end
+    if step.style and step.id == 0 then
+        -- no style on this skill: using the one that is on takes it off, as the game's window does
+        local data = Data(GetActiveProgressionSkillAbilityFxOverrideCollectibleId(step.style))
+        if not data or data:IsBlocked(PLAYER) or not data:IsUsable(PLAYER) then Later(GAP_MS) return end
+        lastDid = "taking off the skill style " .. data:GetFormattedName()
+        data:Use(PLAYER)
+    elseif step.id == 0 and (step.type == COLLECTIBLE_CATEGORY_TYPE_VANITY_PET or step.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
+        -- a pet is put away by using the one that is out; a mount stays
+        local data = Data(GetActiveCollectibleByType(step.type, PLAYER))
+        if step.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT or not data or data:IsBlocked(PLAYER) or not data:IsUsable(PLAYER) then
+            Later(GAP_MS)
+            return
+        end
+        lastDid = "putting away your pet " .. data:GetFormattedName()
+        data:Use(PLAYER)
+    elseif step.id == 0 then
+        lastDid = "taking off your " .. KindWords(step.type)
+        SetCollectibleCategoryTypeToDefault(step.type, PLAYER)
+    else
+        local data = Data(step.id)
+        if not data or not data:IsUnlocked() or data:IsBlocked(PLAYER) then Later(GAP_MS) return end
+        if (data:GetCooldownAndDurationMs()) > 0 then
+            table.insert(queue, 1, step)
+            Later(1000)
+            return
+        end
+        if not data:IsUsable(PLAYER) then
+            A.Msg("Look: skipped " .. Name(step.id) .. ", the game won't let you use it right now.")
+            Later(GAP_MS)
+            return
+        end
+        lastDid = Name(step.id) .. (step.style and " (skill style)" or "")
+        data:Use(PLAYER)
+    end
+    current = step
+    Later(WAIT_MS)
+end
+
+local function OnCollectibleUpdated()
+    if current and IsDone(current) then Later(GAP_MS) end
+end
+
+-- Puts a saved look back (after a variation loaded). name = the variation, for the chat line.
+function A.LookPut(look, name)
+    if not look or not A.LookOn() then return end
+    forName = name
+    queue, current, putBack = {}, nil, 0
+    -- a random mount setting goes back, not the one mount that happened to be out
+    local random = look.random ~= nil and look.random ~= RANDOM_MOUNT_TYPE_NONE
+    for _, kind in ipairs(KINDS) do
+        local id = (look.c or {})[kind.type]
+        if id ~= nil and not (random and kind.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
+            queue[#queue + 1] = { type = kind.type, id = id }
+        end
+    end
+    for pid, id in pairs(look.styles or {}) do queue[#queue + 1] = { style = pid, id = id } end
+    -- outfit and title take no waiting
+    local outfit = GetEquippedOutfitIndex(PLAYER) or 0
+    if look.outfit ~= nil and look.outfit ~= outfit then
+        if look.outfit == 0 then UnequipOutfit(PLAYER) else EquipOutfit(PLAYER, look.outfit) end
+        putBack = putBack + 1
+    end
+    if look.title ~= nil and TitleName() ~= look.title then
+        if look.title == "" then
+            SelectTitle(nil)
+        else
+            for i = 1, GetNumTitles() do
+                if GetTitle(i) == look.title then SelectTitle(i) break end
+            end
+        end
+        putBack = putBack + 1
+    end
+    StopWatch()
+    EVENT_MANAGER:RegisterForEvent(WATCH, EVENT_COLLECTIBLE_USE_RESULT, OnUseResult)
+    wantRandom = look.random
+    if look.random ~= nil then SetRandom(look.random) end
+    EVENT_MANAGER:RegisterForEvent(STEP, EVENT_COLLECTIBLE_UPDATED, OnCollectibleUpdated)
+    Later(GAP_MS)
+end

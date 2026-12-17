@@ -5,10 +5,10 @@
 
 ## Title: |cFFD700P|rersonal|cFFD700A|rssistant
 ## Description: Contains core functions, must be enabled to use any other PersonalAssistant Add-On.
-## Version: 2026.09.27
-## AddOnVersion: 20260927
+## Version: 2026.12.16
+## AddOnVersion: 20261216
 ## Author: Klingo, |c3CB371@Masteroshi430|r
-## APIVersion: 101051 
+## APIVersion: 101052 
 ## SavedVariables: PersonalAssistant_SavedVariables
 ## DependsOn: LibAddonMenu-2.0>=40 LibMainMenu-2.0>=40400 LibCustomMenu>=711
 ## OptionalDependsOn: LibChatMessage>=105 LibCharacterKnowledge>=11 

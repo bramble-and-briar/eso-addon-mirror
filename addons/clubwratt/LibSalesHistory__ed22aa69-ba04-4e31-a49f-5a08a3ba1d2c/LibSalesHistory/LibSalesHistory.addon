@@ -1,0 +1,26 @@
+## Title: LibSalesHistory
+## Author: clubwratt
+## Version: 0.2.3
+## AddOnVersion: 5
+## APIVersion: 101051 101052
+## IsLibrary: true
+## Description: Keeps the game's own guild sales history filled for every guild you are in, 28 days back.
+## OptionalDependsOn: LibConsoleLogger
+## SavedVariables: LibSalesHistorySavedVars
+## DevId: 53a25219-d928-4503-9bb8-3443e1186940
+## ProdId: ed22aa69-ba04-4e31-a49f-5a08a3ba1d2c
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+Lib.lua
+Game.lua
+Log.lua
+Guard.lua
+Record.lua
+Know.lua
+Lane.lua
+Reach.lua
+Tell.lua
+Fill.lua
+Api.lua
+Main.lua

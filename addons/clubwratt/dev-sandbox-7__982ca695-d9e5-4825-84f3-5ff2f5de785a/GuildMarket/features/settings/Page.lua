@@ -258,8 +258,10 @@ local function PartRows(page)
     .. "on the tooltip of every item you look at. Off: the game's item tooltips are left as the game makes them, and "
     .. "Market button on items is off too." .. AFTER)
   Switch(page, "Market button on items", PARTS.lookup, function()
-    return "On: on an item in your inventory, your bank, a vendor or a crafting station, holding the Market "
-      .. "button at the bottom of the screen shows that item in the Market. It needs Prices on item tooltips"
+    return "On: on an item in your inventory or your bank, holding the Market button at the bottom of the screen "
+      .. "shows that item in the Market, and at a vendor or a crafting station its card; in the chat, holding the Market "
+      .. "button on an item someone posted shows it in the Market, and holding View Listings, where no other add-on uses "
+      .. "that button, shows its listings. It needs Prices on item tooltips"
       .. (Settings.Get(PARTS.tooltips) == true and "." or ", which is off, so this is off too.") .. AFTER
   end)
   Switch(page, "Market in the main menu", PARTS.menu, "On: the main menu has a Market entry under Inventory, and "

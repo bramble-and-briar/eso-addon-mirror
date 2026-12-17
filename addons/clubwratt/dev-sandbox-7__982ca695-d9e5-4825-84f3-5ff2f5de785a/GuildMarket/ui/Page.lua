@@ -31,11 +31,12 @@
 --                              default). Returns into
 --   Page.Keep(place, values)   keeps values[id] for each filter of the place's view as if he had chosen it there
 --                              (nil takes the choice back); the place's next opening shows them
---   Page.Vertical(n)           the pad, down for n over 0: the rows, above them the headers, above those the
---   Page.Side(n)               filters; aside, a header or a filter, right from a row the search box with
---                              the keyboard open (down returns to the row), and left from a row the row's Actions
---                              list where one of the place's menu entries shows for it. True where the cursor
---                              moved or the list opened
+--   Page.Vertical(n)           the pad, down for n over 0, one stop at a time: the rows, above them the headers,
+--   Page.Side(n)               above those the filters; down from the filters lands on the headers however the
+--                              cursor came there, and the next down on the row the table kept. Aside, a header or
+--                              a filter, right from a row the search box with the keyboard open, and left from a
+--                              row the row's Actions list where one of the place's menu entries shows for it. True
+--                              where the cursor moved or the list opened
 --
 -- Where the cursor stands as a reading's rows come (Table:Begin): a place opened lands on its row (entry.seek,
 -- else where the reading lands it, else the first row); a new list (a sort, by a reading or by a column's text, a
@@ -734,6 +735,7 @@ function Page.Vertical(n)
       return moved
     end
     if n > 0 then
+      tbl:Headers()             -- the stop under the filter row, however the cursor came to the row
       SetBand("table")
       return true
     end
@@ -758,8 +760,8 @@ function Page.Side(n)
     OnFilters()
     return moved
   end
-  -- D-pad right on a row (not on the headers): to the search box, the keyboard open, as the old add-on did; D-pad
-  -- down from the filter row returns to the row, which the table kept.
+  -- D-pad right on a row (not on the headers): to the search box, the keyboard open, as the old add-on did; down
+  -- from the filter row is the headers, then the row, which the table kept.
   if n > 0 and tbl:Header() == nil and filters:Search(true) then
     SetBand("filters")
     return true

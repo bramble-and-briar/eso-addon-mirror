@@ -15,9 +15,12 @@
 --   Cells.Profit(total, margin, price)   "1.2K +12K": what the stack costs, then the margin signed, in the deal gold
 --                                    above 0, dim below; the cost alone with no Fair Price; "" with no listing
 --   Cells.Percent(percent, deal, price)  "31%", in the deal gold for a deal (deal 1); "" with no Fair Price
---   Cells.Seen(at, now, fresh)       how long since a listing was last seen standing, compact: as it is where it is
---                                    likely still there (`fresh`: Still.There), dim where not (Colours.Still); ""
---                                    for 0
+--   Cells.Seen(at, now, fresh)       how long since a listing was last seen standing, compact, in the colour of
+--                                    that age as the Scans colour a read's (Colours.Seen: green under 6 hours,
+--                                    orange under 3 days, red from 3 days); faded where it is more likely gone than
+--                                    not (`fresh` false: Still.There), as the Relevant filter hides it; "" for 0
+--   Cells.Ago(at, now, fresh)        the same in a line of words ("3h ago", "just now"), in the same colour: the
+--                                    card's and Create Listing's "seen ... ago", a listing's "Scanned ... ago"
 --   Cells.Tier(tier)                 the Sells word of a tier (engine/rule/Pace: 6 under an hour ... 1 beyond two
 --                                    weeks): "minutes", "hours", "day", "week", "2 wk", "month"; "" for 0
 --   Cells.Sells(tier)                the Sells cell: that word in the deal gold at a day or faster
@@ -81,7 +84,14 @@ function Cells.Seen(at, now, fresh)
   if at <= 0 then
     return ""
   end
-  return Colours.Still(Text.Span(now - at), fresh)
+  return Colours.Seen(Text.Span(now - at), now - at, not fresh)
+end
+
+function Cells.Ago(at, now, fresh)
+  if at <= 0 then
+    return ""
+  end
+  return Colours.Seen(Text.Ago(now - at), now - at, not fresh)
 end
 
 function Cells.Tier(tier)

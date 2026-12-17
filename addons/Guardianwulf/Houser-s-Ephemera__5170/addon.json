@@ -18,7 +18,7 @@
     "HousersEphemera"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5170/",
-  "fingerprint": "f950606545823584ea09d90c06fa27ef186791d43cdd92d5fb23e82b97e20ee7",
+  "fingerprint": "97db3a846e7a96539bf2134be48ef9045905ac952935678c1920f5ddcffe5469",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19145.png",
     "https://cdn-eso.mmoui.com/preview/pvw19153.png",
@@ -37,11 +37,11 @@
   "source_id": "5170",
   "source_url": "https://www.esoui.com/downloads/info5170-HousersEphemera.html",
   "stats": {
-    "downloads": 164,
+    "downloads": 174,
     "favorites": 1,
-    "monthly_downloads": 160
+    "monthly_downloads": 170
   },
   "title": "Houser's Ephemera",
-  "updated_at": 1797284834000,
-  "version": "1.3.0"
+  "updated_at": 1797457079000,
+  "version": "1.3.1"
 }

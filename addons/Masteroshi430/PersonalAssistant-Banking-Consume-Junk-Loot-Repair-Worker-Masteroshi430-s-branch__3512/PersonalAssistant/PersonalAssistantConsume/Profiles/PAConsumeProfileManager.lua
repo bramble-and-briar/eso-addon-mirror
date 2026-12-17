@@ -44,7 +44,7 @@ local function getPAConsumeProfileList()
     -- for profileNo = 1, PASavedVars.Consume.profileCounter do
     local highestProfileNo = _getHighestPAConsumeProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Consume[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Consume[profileNo]) then
             table.insert(profiles, PA.SavedVars.Consume[profileNo].name)
         end
     end
@@ -62,7 +62,7 @@ local function getPAConsumeProfileListValues()
     -- for profileNo = 1, PASavedVars.Consume.profileCounter do
     local highestProfileNo = _getHighestPAConsumeProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Consume[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Consume[profileNo]) then
             table.insert(profileValues, profileNo)
         end
     end
@@ -80,7 +80,7 @@ local function getPAConsumeInactiveProfileList()
     -- for profileNo = 1, PASavedVars.Consume.profileCounter do
     local highestProfileNo = _getHighestPAConsumeProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Consume[profileNo]) and profileNo ~= PA.SavedVars.Profile.Consume.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Consume[profileNo]) and profileNo ~= PA.SavedVars.Profile.Consume.activeProfile then
             table.insert(profiles, PA.SavedVars.Consume[profileNo].name)
         end
     end
@@ -95,7 +95,7 @@ local function getPAConsumeInactiveProfileListValues()
     -- for profileNo = 1, PASavedVars.Consume.profileCounter do
     local highestProfileNo = _getHighestPAConsumeProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Consume[profileNo]) and profileNo ~= PA.SavedVars.Profile.Consume.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Consume[profileNo]) and profileNo ~= PA.SavedVars.Profile.Consume.activeProfile then
             table.insert(profileValues, profileNo)
         end
     end
@@ -142,7 +142,7 @@ local function initPAConsumeDefaultProfile()
         -- at least one profile is existing, check with others
         local highestProfileNo = _getHighestPAConsumeProfileNo()
         for profileNo = 1, highestProfileNo do
-            if istable(PACOSavedVars[profileNo]) then
+            if PA.HelperFunctions.istable(PACOSavedVars[profileNo]) then
                 -- profile exists, make sure it has all default values
                 PAZO_SavedVars.CopyDefaults(PACOSavedVars[profileNo], PA.MenuDefaults.PAConsume)
             end
@@ -181,7 +181,7 @@ end
 ---------------------------------
 local function getPAConsumeActiveProfile()
     local activeProfile = PA.SavedVars.Profile.Consume.activeProfile
-    if (istable(PA.SavedVars.Consume[activeProfile])) then
+    if (PA.HelperFunctions.istable(PA.SavedVars.Consume[activeProfile])) then
         -- activeProfile is valid, return it
         PA.Consume.activeProfile = activeProfile
         return activeProfile
@@ -206,7 +206,7 @@ end
 ---------------------------------
 local function getPAConsumeActiveProfileName()
     local activeProfile = PA.SavedVars.Profile.Consume.activeProfile
-    if not istable(PA.SavedVars.Consume[activeProfile]) then return end
+    if not PA.HelperFunctions.istable(PA.SavedVars.Consume[activeProfile]) then return end
     return PA.SavedVars.Consume[activeProfile].name
 end
 
@@ -320,7 +320,7 @@ local function _getPAConsumeCurrentProfileCount()
     local profileCount = 0
     local PASavedVars = PA.SavedVars
     for profileNo = 1, PASavedVars.Consume.profileCounter do
-        if istable(PASavedVars.Consume[profileNo]) then
+        if PA.HelperFunctions.istable(PASavedVars.Consume[profileNo]) then
             profileCount = profileCount + 1
         end
     end

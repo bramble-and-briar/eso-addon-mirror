@@ -26,11 +26,8 @@ local ItemLinkPreviewType = ZO_ItemPreviewType:Subclass()
 ---previewable); anything else renders as-is. Forced probes pass links the engine rejected.
 function ItemLinkPreviewType:SetStaticParameters(itemLink)
     self.itemLink = itemLink
-    local resolved, viaRecipe = ProbeUtils.ResolvePreviewLink(itemLink)
+    local resolved = ProbeUtils.ResolvePreviewLink(itemLink)
     self.renderLink = resolved or itemLink
-    if viaRecipe then
-        PA.Debug("recipe '%s' previews as result '%s'", tostring(GetItemLinkName(itemLink)), tostring(GetItemLinkName(self.renderLink)))
-    end
 end
 
 function ItemLinkPreviewType:ResetStaticParameters()
@@ -43,13 +40,7 @@ function ItemLinkPreviewType:HasStaticParameters(itemLink)
 end
 
 function ItemLinkPreviewType:Apply(variationIndex)
-    PA.Count("linkApply")
-    local ok, err = pcall(PreviewItemLink, self.renderLink, variationIndex)
-    PA.Log("PreviewItemLink(%s, %s) -> %s%s", tostring(self.renderLink), tostring(variationIndex), ok and "called" or "ERROR", ok and "" or (" " .. tostring(err)))
-    PA.Debug("  after apply: %s", ProbeUtils.PreviewStateLine())
-    -- Did the engine accept it? IsCurrentlyPreviewing flips once the preview collection is applied.
-    PA.DebugLater(400, "  +400ms: %s")
-    PA.DebugLater(1500, "  +1500ms: %s")
+    pcall(PreviewItemLink, self.renderLink, variationIndex)
 end
 
 function ItemLinkPreviewType:GetNumVariations()
@@ -78,17 +69,13 @@ local backKeybinds =
 }
 
 local function OnSceneStateChange(_oldState, newState)
-    PA.Debug("link scene state %s | %s", tostring(newState), ProbeUtils.PreviewStateLine())
     if newState == SCENE_SHOWING then
         KEYBIND_STRIP:AddKeybindButtonGroup(backKeybinds)
     elseif newState == SCENE_SHOWN then
         if pending and #pending.links > 0 then
-            PA.Log("link scene shown; previewing %d link(s) starting at %d", #pending.links, pending.index)
             PA.SafeCall("PreviewList", function()
                 ITEM_PREVIEW_LIST_HELPER_GAMEPAD:PreviewList(LinkPreview.PREVIEW_TYPE, pending.links, pending.index)
             end)
-        else
-            PA.Log("link scene shown with nothing pending")
         end
     elseif newState == SCENE_HIDDEN then
         KEYBIND_STRIP:RemoveKeybindButtonGroup(backKeybinds)
@@ -119,16 +106,14 @@ local function GetSceneNameForCurrentContext()
     local key = tostring(interactionInfo.type or interactionInfo)
     if not interactScenes[key] then
         local name = LinkPreview.SCENE_NAME .. "_" .. key
-        local ok, err = pcall(function()
+        local ok = pcall(function()
             local scene = ZO_InteractScene:New(name, SCENE_MANAGER, interactionInfo)
             AddPreviewFragments(scene)
         end)
         if not ok then
-            PA.Log("could not create interact preview scene for %s: %s", key, tostring(err))
             return nil
         end
         interactScenes[key] = name
-        PA.Debug("created interact link preview scene %s", name)
     end
     return interactScenes[key]
 end
@@ -138,7 +123,6 @@ end
 ---@param startIndex integer|nil
 function LinkPreview.Show(links, startIndex)
     if not sceneCreated then
-        PA.Log("link preview scene not available (init failed)")
         return
     end
     local sceneName = GetSceneNameForCurrentContext()
@@ -146,7 +130,6 @@ function LinkPreview.Show(links, startIndex)
         return
     end
     pending = { links = links, index = startIndex or 1 }
-    PA.Log("pushing %s from %s", sceneName, ProbeUtils.CurrentSceneName())
     SCENE_MANAGER:Push(sceneName)
 end
 
@@ -176,8 +159,15 @@ end
 
 ---Secure post-hook body for ZO_GamepadLinks:AddKeybinds: append our Preview button to the
 ---instance's group once; the group is already registered on the first pass, so register the new
----button directly this time (RemoveKeybinds later removes the whole group, ours included).
+---button directly this time (RemoveKeybinds later removes the whole group, ours included:
+---ZO_KeybindStrip:RemoveKeybindButtonGroup walks every descriptor in the group).
 ---QUATERNARY ("hold Square" on PS) is unclaimed by the chat menu, mail inbox and guild hub hosts.
+---The button carries its own alignment, LEFT, beside the screen's own buttons: the strip reads a
+---descriptor's alignment before its group's (GetValueFromRawOrFunction in zo_keybindstrip.lua), and
+---the group's is the game's choice for its link buttons (RIGHT in the chat menu and mail inbox,
+---CENTER in the guild hub), which they keep. A button added alone (the first pass) has no group
+---and would fall to the strip's default, RIGHT. Its place among the left buttons is the strip's
+---ordinary order (on gamepad, by key: QUATERNARY after TERTIARY), so other add-ons' buttons fit.
 local function InjectLinkKeybind(gamepadLinks)
     if PA.Hover then
         PA.Hover.OnGamepadLinksKeybinds()
@@ -186,16 +176,14 @@ local function InjectLinkKeybind(gamepadLinks)
         return
     end
     gamepadLinks.previewAnywhereInjected = true
-    PA.Count("linkHostsInjected")
-    PA.Debug("ZO_GamepadLinks instance injected (scene %s)", ProbeUtils.CurrentSceneName())
 
     local descriptor = {
+        alignment = KEYBIND_STRIP_ALIGN_LEFT,
         order = 30,
         keybind = "UI_SHORTCUT_QUATERNARY",
         name = GetString(SI_ITEM_ACTION_PREVIEW),
         callback = function()
             local links, startIndex = GetPreviewableLinks(gamepadLinks)
-            PA.Log("link Preview pressed: %d previewable of %d links", #links, gamepadLinks:GetNumLinks())
             if #links > 0 then
                 LinkPreview.Show(links, startIndex)
             end
@@ -208,17 +196,6 @@ local function InjectLinkKeybind(gamepadLinks)
             local can = linkData ~= nil and ProbeUtils.CanPreviewLink(linkData.link)
             if linkData and linkData.linkType == ITEM_LINK_TYPE then
                 PA.state.lastHoveredLink = linkData.link
-            end
-            if linkData and linkData.link ~= gamepadLinks.previewAnywhereLastLogged then
-                gamepadLinks.previewAnywhereLastLogged = linkData.link
-                -- Raw engine answers, separately, so the gate can be told apart from a link-type mismatch.
-                local okType, engineType = pcall(GetLinkType, linkData.link)
-                local okCan, engineCan = pcall(CanItemLinkBePreviewed, linkData.link)
-                local okVar, variations = pcall(GetNumItemLinkPreviewVariations, linkData.link)
-                PA.Debug("link shown: parsedType=%s GetLinkType=%s CanItemLinkBePreviewed=%s variations=%s ourCan=%s '%s' itemType=%s %s",
-                    tostring(linkData.linkType), okType and tostring(engineType) or ("ERR " .. tostring(engineType)),
-                    okCan and tostring(engineCan) or ("ERR " .. tostring(engineCan)), okVar and tostring(variations) or ("ERR " .. tostring(variations)),
-                    tostring(can), tostring(GetItemLinkName(linkData.link)), tostring(GetItemLinkItemType(linkData.link)), tostring(linkData.link))
             end
             return can
         end,
@@ -240,14 +217,12 @@ function LinkPreview.KeepOpenOnMountChange()
     local manager = SCENE_MANAGER
     local original = manager.DoesCurrentSceneOverrideMountStateChange
     if type(original) ~= "function" then
-        PA.Log("scene manager has no DoesCurrentSceneOverrideMountStateChange: a link preview while mounted will close")
         return
     end
     manager.DoesCurrentSceneOverrideMountStateChange = function(self, ...)
         local current = self:GetCurrentScene()
         local name = current and current:GetName()
         if name and string.find(name, LinkPreview.SCENE_NAME, 1, true) == 1 and self:IsShowing(name) then
-            PA.Count("mountChangeKept")
             return true
         end
         return original(self, ...)

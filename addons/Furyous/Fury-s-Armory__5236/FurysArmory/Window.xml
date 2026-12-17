@@ -12,16 +12,21 @@
                     <AnchorFill />
                 </Texture>
                 <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|17|soft-shadow-thin" color="ECEAF8" wrapMode="ELLIPSIS">
-                    <Dimensions x="250" y="24" />
+                    <Dimensions x="214" y="24" />
                     <Anchor point="LEFT" offsetX="6" />
                 </Label>
+                <!-- 2026.12.16.02 (SB8): the class a variation was made on -->
+                <Label name="$(parent)Class" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
+                    <Dimensions x="100" y="24" />
+                    <Anchor point="LEFT" offsetX="224" />
+                </Label>
                 <Label name="$(parent)Base" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
-                    <Dimensions x="214" y="24" />
-                    <Anchor point="LEFT" offsetX="262" />
+                    <Dimensions x="168" y="24" />
+                    <Anchor point="LEFT" offsetX="328" />
                 </Label>
                 <Label name="$(parent)Saved" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" horizontalAlignment="RIGHT">
-                    <Dimensions x="100" y="24" />
-                    <Anchor point="LEFT" offsetX="482" />
+                    <Dimensions x="84" y="24" />
+                    <Anchor point="LEFT" offsetX="500" />
                 </Label>
             </Controls>
         </Control>

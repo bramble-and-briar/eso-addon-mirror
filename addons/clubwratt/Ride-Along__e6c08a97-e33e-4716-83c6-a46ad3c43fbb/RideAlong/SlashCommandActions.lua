@@ -3,7 +3,7 @@ local SlashCommandActions = {}
 ---@param enabled boolean
 local function SetEnabled(enabled)
     RideAlong.state.savedVars.enabled = enabled
-    RideAlong.Log(string.format("Ride prompt %s", enabled and "enabled" or "disabled"))
+    RideAlong.Chat(string.format("Ride prompt %s", enabled and "enabled" or "disabled"))
 end
 
 ---@param args string Raw command arguments
@@ -17,7 +17,7 @@ function SlashCommandActions.HandleCommand(args)
     elseif command == "" then
         SetEnabled(not RideAlong.state.savedVars.enabled)
     else
-        RideAlong.Log(string.format("Unknown command: %s (usage: /ral [on|off])", command))
+        RideAlong.Chat(string.format("Unknown command: %s (usage: /ral [on|off])", command))
     end
 end
 

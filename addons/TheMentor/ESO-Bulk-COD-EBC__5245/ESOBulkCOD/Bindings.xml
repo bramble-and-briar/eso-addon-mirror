@@ -1,0 +1,9 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="ESO Bulk COD">
+            <Action name="ESOBULKCOD_TOGGLE_WINDOW">
+                <Down>ESOBulkCOD.ToggleWindow()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

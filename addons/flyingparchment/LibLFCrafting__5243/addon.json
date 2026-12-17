@@ -1,0 +1,40 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/flyingparchment/LibLFCrafting__5243",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "flyingparchment",
+  "canonical_id": "esoui:5243",
+  "category_id": "53",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5243",
+  "deleted": false,
+  "directories": [
+    "LibLFCrafting"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5243/",
+  "fingerprint": "2e61ef8459a40c0d2734633183bd45c6121bf6aea7cd38b53d95c62fbfe29d9b",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5243",
+  "source_url": "https://www.esoui.com/downloads/info5243-LibLFCrafting.html",
+  "stats": {
+    "downloads": 14,
+    "favorites": 0,
+    "monthly_downloads": 5
+  },
+  "title": "LibLFCrafting",
+  "updated_at": 1797457293000,
+  "version": "0.1.0"
+}

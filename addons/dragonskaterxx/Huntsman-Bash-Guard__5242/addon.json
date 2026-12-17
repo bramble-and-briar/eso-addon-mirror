@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/dragonskaterxx/Huntsman-Bash-Guard__5242",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "dragonskaterxx",
+  "canonical_id": "esoui:5242",
+  "category_id": "149",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5242",
+  "deleted": false,
+  "directories": [
+    "HuntsmanBashGuard"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5242/",
+  "fingerprint": "af81e9718e0911327ef6c03a44582f13aaa798482dd11de2e76e7d970810bc13",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5242",
+  "source_url": "https://www.esoui.com/downloads/info5242-HuntsmanBashGuard.html",
+  "stats": {
+    "downloads": 4,
+    "favorites": 0,
+    "monthly_downloads": 2
+  },
+  "title": "Huntsman Bash Guard",
+  "updated_at": 1797451887000,
+  "version": "1.7.1"
+}

@@ -27,8 +27,9 @@
 --                       (OTHERS, below)
 --   Work.Count()        how many jobs have not ended
 --   Work.Doing(what)    what the player is doing, as the game's adapter (game/Scenes) tells it: Work.WORLD (moving
---                       in the world), Work.MENU (a menu, the add-on's screen or a trader up) or Work.COMBAT. The
---                       share of a frame follows it (below). Work.WORLD until told
+--                       in the world), Work.MENU (a menu, the add-on's screen or a trader up), Work.COMBAT or
+--                       Work.MAP (the game's world map on show). The share of a frame follows it (below).
+--                       Work.WORLD until told
 --   Work.Show(activity) puts on the bar something long that is no job (a flow that waits on the game between
 --                       its pieces of work): a table the caller makes with a `label`, a `rank` and, where it
 --                       knows how far it is, a `progress`; the caller changes label and progress as it goes.
@@ -48,7 +49,8 @@
 --                       jobs) that has been there Work.SHOW_AFTER_MS, so work over in a moment never flickers on
 --                       the bar; nil with none. Where none of the work that runs shows and work rests (below),
 --                       it is the rest that shows, a label and no fraction: Work.PAUSED for want of room, else
---                       Work.WAITING for combat's end. Away, nothing shows. The
+--                       Work.WAITING, in the words of what it waits for (combat's end, the map's closing: the
+--                       situation's `waits`, SHARES). Away, nothing shows. The
 --                       signal "work shown" (shown, fraction) tells when that, its label or its fraction
 --                       changes, or Work.Behind's fraction does, once a frame at most
 --   Work.Behind() -> job, fraction   while an activity holds the bar: the first other job or activity Work.Shown
@@ -63,8 +65,8 @@
 -- where it stands and with all it holds: at Room.TIGHT the BACKGROUND jobs (what the add-on does by itself) get
 -- no step; at Room.FULL only a SCREEN job does. Nothing is cancelled: as the room opens the jobs go on. A rank that
 -- rests is not there for the frame: not in its order, not for the floor below, not on the bar.
--- In combat, too, only a SCREEN job runs (the share above), and the bar says that the rest waits for its end
--- (James: "It should probably just say that somewhere in the UI that it's waiting for that").
+-- In combat and while the world map shows, too, only a SCREEN job runs (the share above), and the bar says that the
+-- rest waits for its end (James: "It should probably just say that somewhere in the UI that it's waiting for that").
 --
 -- AWAY. Where the add-on is set to work only while he is at it (game/Parts, background off), the game's adapter
 -- says when he is away from it: neither a trader's screen nor a screen of the add-on's is up. Away, a frame does
@@ -89,9 +91,9 @@
 -- one step, until the frame's share of time is spent. The share follows what the player is doing (SHARES): a job
 -- of rank SCREEN, which a screen on show waits for, has SCREEN_MS whatever he does; the others share what is left
 -- of the frame up to the situation's own share: the whole SCREEN_MS at a menu, WORLD_MS while he moves in the world,
--- none in combat. So a step that returns early without finishing gives the time left to the next job in order, and
--- work that waits loses nothing: it runs when he stops. A frame in combat with no SCREEN job runs nothing, not even
--- the collector, and a full collection owed (a frame of 40 to 95 ms) waits for a menu.
+-- none in combat or on the map. So a step that returns early without finishing gives the time left to the next job
+-- in order, and work that waits loses nothing: it runs when he stops. A frame in combat or on the map with no SCREEN
+-- job runs nothing, not even the collector, and a full collection owed (a frame of 40 to 95 ms) waits for a menu.
 --
 -- OTHERS. The share is of the frame's add-on time, every add-on's: the time already used in the frame when
 -- Work.Frame is called (the game's own count, handed in by its adapter) comes off the share first, so a frame in
@@ -128,7 +130,7 @@
 -- alone: it wrote a third of the log's lines, console.log 82948-85102), writes one "work:" line as it ends with its name, how it ended, its seconds,
 -- its frames, its own milliseconds, its longest frame and, where a step returned past its deadline, the most it did. Work.Tally (Loop
 -- calls it as the world is left) writes one "work:" line of the frames since the last: for each of what he did
--- (world, menu, combat) its seconds, the ms of work in it, its longest frame (steps, the collector's pacing and a
+-- (world, menu, combat, map) its seconds, the ms of work in it, its longest frame (steps, the collector's pacing and a
 -- full collection together) and how many frames passed its share by over a millisecond; for each job its longest
 -- step and how many of its steps returned over a millisecond past their deadline; and starts the count again. The
 -- same line is written as he opens a menu from the world or from combat (an export is made from a menu: the
@@ -143,7 +145,7 @@
 -- before is that frame's whole length, the game's drawing and every add-on included. A frame of SLOW_MS or more is
 -- slow, one of HITCH_MS or more a hitch; each is counted as carrying the add-on's work (a step, the collector's
 -- pacing or a full collection ran in it, with the ms they took) or carrying none. They are counted by what he did
--- (world, menu, combat), and again in two windows: the LEFT_MS after a menu is left for the world (a trader's screen
+-- (world, menu, combat, map), and again in two windows: the LEFT_MS after a menu is left for the world (a trader's screen
 -- hiding is one), and the ASKED_MS after a screen asked for its figures (a SCREEN job added: a change of tab or
 -- place on the add-on's screen, a trader's page judged). The first SETTLE_MS of frames after a UI load or a
 -- loading screen are the arrival's, every add-on's at once, and are not counted. Per frame that is one clock read,
@@ -167,18 +169,21 @@ Work.FRESH = 2
 Work.BACKGROUND = 3
 local RANKS = 3
 
-Work.WORLD, Work.MENU, Work.COMBAT = "world", "menu", "combat"
+Work.WORLD, Work.MENU, Work.COMBAT, Work.MAP = "world", "menu", "combat", "map"
 -- The share of a frame, ms. A frame at the console's 57 to 60 a second (Error Catcher's frame counts, LOG 51428 to
 -- 53241) is 16.7 ms. SCREEN_MS is the share a SCREEN job had before ("a menu is up then and a longer frame is not
 -- seen"): at a menu every job has it, since he waits there for figures and the frame is the menu's, so the session's
 -- first pricing (8,452 ms of work, LOG 52167) takes about 12 s instead of 40. WORLD_MS: while he moved, the sweep
 -- took 4 ms of every frame for 40 s and he felt the game chop (James, 2026-12-09); half of that is an eighth of a
--- frame, and nothing he looks at waits on it.
+-- frame, and nothing he looks at waits on it. The map waits as combat does (James, 2026-12-16: "right after a scan,
+-- sometimes I'll open the map, and I'll be scrolling somewhere, and it's really choppy. While the full map is up, I
+-- think we should halt the background stuff temporarily"); `waits`, where none is handed: the words of the wait.
 local SCREEN_MS, WORLD_MS = 12, 2
 local SHARES = {
   [Work.MENU] = { screen = SCREEN_MS, rest = SCREEN_MS },
   [Work.WORLD] = { screen = SCREEN_MS, rest = WORLD_MS },
-  [Work.COMBAT] = { screen = SCREEN_MS, rest = 0 },
+  [Work.COMBAT] = { screen = SCREEN_MS, rest = 0, waits = "Paused until combat ends" },
+  [Work.MAP] = { screen = SCREEN_MS, rest = 0, waits = "Paused while the map is open" },
 }
 local doing = Work.WORLD
 local DOWN = 0.25           -- how far a learned rate comes down at a step that shows it lower
@@ -195,7 +200,7 @@ local LOOK_FRAMES = 60          -- the room is looked at once in this many frame
 -- What the bar shows while work rests and none that runs shows. A UI reload gives the pool back (console.log
 -- 60970: 81 MB to 37.4 across one).
 Work.PAUSED = { label = "Paused: add-on memory is nearly full. Reload the UI to free it." }
-Work.WAITING = { label = "Paused until combat ends" }
+Work.WAITING = { label = SHARES[Work.COMBAT].waits }   -- (its label the situation's, as Work.Doing is told it)
 
 Signal.Declare("work shown")
 Work.AWAY = "work away"
@@ -227,7 +232,7 @@ local lessFrames, asideFrames, usedMost = 0, 0, 0
 local doingMs, doingWork, doingWorst, doingOver = {}, {}, {}, {}
 local doingSince = nil          -- the clock as `doing` began (its first frame's, at a UI load)
 local tallyText = {}            -- the tally's parts, reused
-local DOINGS = { "world", "menu", "combat" }
+local DOINGS = { "world", "menu", "combat", "map" }
 for i = 1, #DOINGS do
   doingMs[DOINGS[i]], doingWork[DOINGS[i]], doingWorst[DOINGS[i]], doingOver[DOINGS[i]] = 0, 0, 0, 0
 end
@@ -241,7 +246,7 @@ local ASKED_MS = 1000           -- a tab's rows and card are drawn again within 
 local SETTLE_MS = 20000         -- the arrival: Loop.SETTLE_MS, and the 20 s Error Catcher leaves out of its frames
 local SAY_EVERY_MS = 60000      -- the line at a menu's opening: at most one a minute
 local LEFT, ASKED = "left", "asked"
-local WINDOWS = { "world", "menu", "combat", LEFT, ASKED }
+local WINDOWS = { "world", "menu", "combat", "map", LEFT, ASKED }
 local frames, slow, slowWith, slowWork, hitch, hitchWith = {}, {}, {}, {}, {}, {}
 local lastAt, lastDoing, lastWork, lastLeft, lastAsked = nil, nil, nil, false, false   -- the frame before
 local countFrom = 0             -- frames that began before this are the arrival's
@@ -336,8 +341,9 @@ end
 
 function Work.Doing(what)
   if not SHARES[what] then
-    error("Work.Doing: \"" .. tostring(what) .. "\" is none of Work.WORLD, Work.MENU, Work.COMBAT", 2)
+    error("Work.Doing: \"" .. tostring(what) .. "\" is none of Work.WORLD, Work.MENU, Work.COMBAT, Work.MAP", 2)
   end
+  Work.WAITING.label = SHARES[what].waits or Work.WAITING.label
   local now = Clock.Ms()
   saidAt = saidAt or now          -- (the minute runs from the first word of what he does)
   if doing == Work.MENU and what == Work.WORLD then
@@ -442,7 +448,7 @@ local function First(since, to, but, fractions)
   return nil, nil
 end
 
--- The ranks whose work shows now: in combat a screen's work alone runs.
+-- The ranks whose work shows now: in combat and on the map a screen's work alone runs.
 local function ShowsTo()
   return SHARES[doing].rest == 0 and Work.SCREEN or runTo
 end
@@ -636,7 +642,7 @@ end
 function Say()
   local now = Clock.Ms()
   doingMs[doing], doingSince, saidAt = doingMs[doing] + now - (doingSince or now), now, now
-  local slowAny = slow.world + slow.menu + slow.combat
+  local slowAny = slow.world + slow.menu + slow.combat + slow.map
   if Log.On() and (jobN > 0 or slowAny > 0) then
     for i = 1, #DOINGS do
       local d = DOINGS[i]
@@ -652,7 +658,7 @@ function Say()
       local name = jobNames[k]
       tallyText[parts + k] = string.format("\"%s\" %.0f ms, %.0f", name, jobWorst[name], jobOver[name])
     end
-    Log.Add("work W02", "frames (shares: menu %.0f ms, world %.0f, combat 0, a screen's work %.0f; slow: %.0f ms or more, "
+    Log.Add("work W02", "frames (shares: menu %.0f ms, world %.0f, combat 0, map 0, a screen's work %.0f; slow: %.0f ms or more, "
       .. "a hitch: %.0f or more): %s; add-on time used before its work: %.0f frame(s) took less for it and %.0f stood "
       .. "aside, the most used before it in one frame %.0f ms; by job, its longest step and its steps past their "
       .. "deadline: %s", SHARES[Work.MENU].rest, SHARES[Work.WORLD].rest, SCREEN_MS, SLOW_MS, HITCH_MS,

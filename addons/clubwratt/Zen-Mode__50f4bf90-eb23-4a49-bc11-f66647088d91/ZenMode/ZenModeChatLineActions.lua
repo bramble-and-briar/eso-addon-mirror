@@ -70,14 +70,12 @@ local function ShowWindow()
     buffer:SetFont(container:GetChatFontFormatString(GAMEPAD_CHAT_SYSTEM:GetFontSizeFromSetting()))
     buffer:SetLineFade(staySeconds, fadeSeconds)
     window:SetHidden(false)
-    ZenMode.state.chat.lines = 0
     return true
 end
 
 local function HideWindow()
     window:SetHidden(true)
     buffer:Clear()
-    ZenMode.Log(string.format("chat lines: %d drawn while the UI was hidden", ZenMode.state.chat.lines))
 end
 
 ---@param faded boolean
@@ -125,8 +123,6 @@ local function AddLine(message, category, overrideColorDef)
         r, g, b = GetChatCategoryColor(category)
     end
     buffer:AddMessage(message, r, g, b, category)
-    local live = ZenMode.state.chat
-    live.lines = live.lines + 1
 end
 
 ---Every chat message, formatted, as the game's own chat gets it (ZO_ChatRouter:FormatAndAddChatMessage,
@@ -166,7 +162,6 @@ end
 function ZenModeChatLineActions.Initialize()
     local missing = Missing()
     if missing then
-        ZenMode.Log("chat lines left alone: " .. missing)
         return
     end
     CHAT_ROUTER:RegisterCallback("FormattedChatMessage", OnFormattedChatMessage)

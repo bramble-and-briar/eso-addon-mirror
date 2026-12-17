@@ -214,13 +214,44 @@ end
 -- corner, and it moves to the centre when the first phase ends. Durations
 -- are read once per binding from the game's own (localised) tooltip text.
 local SECOND_UNITS={"second","sekunde","seconde","segundo","сек","秒"}
+local resolvedSecondUnits
+local function resolveSecondUnits()
+    if resolvedSecondUnits then return resolvedSecondUnits end
+    local units,raw={},{}
+    for i=1,#SECOND_UNITS do units[i]=SECOND_UNITS[i]; raw[i]=SECOND_UNITS[i] end
+    if type(GetString)=="function" and SI_TIME_FORMAT_SECONDS_DESC~=nil and type(zo_strformat)=="function" then
+        local fmt=GetString(SI_TIME_FORMAT_SECONDS_DESC)
+        if type(fmt)=="string" and fmt~="" then
+            for _,sample in ipairs({1,2,5}) do
+                local text=zo_strformat(fmt,sample)
+                if type(text)=="string" and text~="" and not text:find("<<",1,true) and not text:find("$d",1,true) then
+                    text=text:gsub("|c%x%x%x%x%x%x",""):gsub("|r",""):lower()
+                    text=text:gsub("[%d%.,]+",""):gsub("\194\160"," "):match("^%s*(.-)%s*$") or ""
+                    if text~="" then
+                        local covered=false
+                        for i=1,#raw do
+                            if text==raw[i] or text:sub(1,#raw[i])==raw[i] then covered=true; break end
+                        end
+                        if not covered then
+                            raw[#raw+1]=text
+                            units[#units+1]=text:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])","%%%1")
+                        end
+                    end
+                end
+            end
+        end
+    end
+    resolvedSecondUnits=units
+    return units
+end
 local function durationsIn(text,limit)
     if type(text)~="string" or text=="" then return nil end
     text=text:gsub("|c%x%x%x%x%x%x",""):gsub("|r",""):lower()
+    local units=resolveSecondUnits()
     local found,pos={},1
     while #found<(limit or 4) do
         local best,stop,value
-        for _,unit in ipairs(SECOND_UNITS) do
+        for _,unit in ipairs(units) do
             local s,e,num=text:find("(%d+[%.,]?%d*)[%s\194\160]*"..unit,pos)
             if s and (not best or s<best) then best,stop,value=s,e,num end
         end
@@ -258,11 +289,22 @@ local function scriptName(id)
     local n=GetCraftedAbilityScriptDisplayName and GetCraftedAbilityScriptDisplayName(id) or ""
     return type(n)=="string" and n:gsub("%^.*$","") or ""
 end
+local SCRIBING_SLOTS={SCRIBING_SLOT_PRIMARY or 1,SCRIBING_SLOT_SECONDARY or 2,SCRIBING_SLOT_TERTIARY or 3}
 local function contingencyPhases(key,id)
     local crafted,a,b,c=key:match("^c:(%d+):(%d+):(%d+):(%d+)$")
+    local scripts=crafted and {tonumber(a),tonumber(b),tonumber(c)} or nil
     local list={}
-    if crafted and GetCraftedAbilityScriptDescription then
-        for _,script in ipairs({tonumber(a),tonumber(b),tonumber(c)}) do
+    if id and GenerateCraftedAbilityScriptSlotDescriptionForAbilityDescription then
+        for i=1,3 do
+            local script=scripts and scripts[i]
+            local desc=GenerateCraftedAbilityScriptSlotDescriptionForAbilityDescription(id,SCRIBING_SLOTS[i],"player")
+            local d=durationsIn(desc,1)
+            if d and d[1] then list[#list+1]={d[1],script and script>0 and scriptName(script) or ""} end
+        end
+    end
+    if #list==0 and crafted and GetCraftedAbilityScriptDescription then
+        for i=1,3 do
+            local script=scripts[i]
             if script and script>0 then
                 local d=durationsIn(GetCraftedAbilityScriptDescription(tonumber(crafted),script),1)
                 if d and d[1] then list[#list+1]={d[1],scriptName(script)} end
@@ -271,7 +313,7 @@ local function contingencyPhases(key,id)
     end
     if #list==0 and id and GetAbilityDescription then
         -- The first duration of the full tooltip is the rune itself.
-        local all=durationsIn(GetAbilityDescription(id),5) or {}
+        local all=durationsIn(GetAbilityDescription(id,nil,"player"),5) or {}
         for i=2,#all do list[#list+1]={all[i],""} end
     end
     return sortedPhases(list)
@@ -594,14 +636,15 @@ function T:ClearRule(key,index)
     end
 end
 
--- Classify the actual slot target at bind time. Localized descriptions for
--- Self and Enemy can be anchored to two known skills in the same client.
+-- Classify the actual slot target at bind time. Prefer ESO's native localized
+-- target-type string constants and fall back to anchor skills when unavailable.
 local targetEnemyDescription,targetSelfDescription,targetGroundDescription,targetAreaDescription,targetConeDescription
 local targetDescCache,targetDescCount={},0
 local function clearTargetDescCache()
     for k in pairs(targetDescCache) do targetDescCache[k]=nil end
     targetDescCount=0
     targetEnemyDescription,targetSelfDescription,targetGroundDescription,targetAreaDescription,targetConeDescription=nil,nil,nil,nil,nil
+    resolvedSecondUnits=nil
 end
 T.ResetTargetDescriptionCache=clearTargetDescCache
 local function timerTargetDescription(ability,skipCache)
@@ -619,25 +662,38 @@ local function timerTargetDescription(ability,skipCache)
     return value
 end
 T.TargetDescription=timerTargetDescription
+local function nativeTargetLabel(siConst,fallbackId)
+    if type(GetString)=="function" and siConst~=nil then
+        local raw=GetString(siConst)
+        if type(raw)=="string" and raw~="" then
+            local value=normalizedName(raw):match("^%s*(.-)%s*$") or ""
+            if value~="" then return value end
+        end
+    end
+    return fallbackId and timerTargetDescription(fallbackId) or ""
+end
+T.TargetLabel=nativeTargetLabel
 local function timerTargetScope(id,category,effective,isCrafted)
     if not id then return nil end
     if BUILTIN.groundTimers[id] then return "ground" end
+    if BUILTIN.selfTimers and BUILTIN.selfTimers[id] then return "self" end
     if not GetAbilityTargetDescription then return nil end
     if effective==nil then effective=GetEffectiveAbilityIdForAbilityOnHotbar and GetEffectiveAbilityIdForAbilityOnHotbar(id,category) end
     if BUILTIN.groundTimers[effective] then return "ground" end
+    if BUILTIN.selfTimers and BUILTIN.selfTimers[effective] then return "self" end
     local value=timerTargetDescription(effective and effective>0 and effective or id,isCrafted)
     if value=="" and effective and effective~=id then value=timerTargetDescription(id,isCrafted) end
     if value=="" then return nil,value end
-    if not targetEnemyDescription then local enemy=timerTargetDescription(117624); if enemy~="" then targetEnemyDescription=enemy end end
+    if not targetEnemyDescription then local enemy=nativeTargetLabel(SI_TARGETTYPE0,117624); if enemy~="" then targetEnemyDescription=enemy end end
     if value=="enemy" or value==targetEnemyDescription then return "enemy",value end
-    if not targetSelfDescription then local own=timerTargetDescription(61507); if own~="" then targetSelfDescription=own end end
+    if not targetSelfDescription then local own=nativeTargetLabel(SI_TARGETTYPE2,61507); if own~="" then targetSelfDescription=own end end
     if value=="self" or value==targetSelfDescription then return "self",value end
-    -- Localized anchors: Caltrops is placed on the ground, Vigor is an area
-    -- cast, Dragonfire Breath is a cone. Never equate a ground label with
-    -- area/cone if a client reports identical descriptions for both.
-    if not targetGroundDescription then local v=timerTargetDescription(33376); if v~="" then targetGroundDescription=v end end
-    if not targetAreaDescription then local v=timerTargetDescription(61503); if v~="" then targetAreaDescription=v end end
-    if not targetConeDescription then local v=timerTargetDescription(20917); if v~="" then targetConeDescription=v end end
+    -- Prefer ESO's native localized target-type constants (falling back to
+    -- Caltrops / Vigor / Fiery Breath anchors). Never equate a ground label
+    -- with area/cone if a client reports identical descriptions for both.
+    if not targetGroundDescription then local v=nativeTargetLabel(SI_ABILITY_TOOLTIP_TARGET_TYPE_GROUND,33376); if v~="" then targetGroundDescription=v end end
+    if not targetAreaDescription then local v=nativeTargetLabel(SI_ABILITY_TOOLTIP_TARGET_TYPE_AREA,61503); if v~="" then targetAreaDescription=v end end
+    if not targetConeDescription then local v=nativeTargetLabel(SI_ABILITY_TOOLTIP_TARGET_TYPE_CONE,20917); if v~="" then targetConeDescription=v end end
     if value=="ground" or (value==targetGroundDescription and value~=targetAreaDescription and value~=targetConeDescription) then return "ground",value end
     if value=="area" or value=="cone" or value==targetAreaDescription or value==targetConeDescription then return "area",value end
     return "other",value
@@ -649,7 +705,7 @@ local function isSelfTargetEffect(id)
     if cached~=nil then return cached end
     local value=timerTargetDescription(id)
     if value=="" then return false end
-    if not targetSelfDescription then local own=timerTargetDescription(61507); if own~="" then targetSelfDescription=own end end
+    if not targetSelfDescription then local own=nativeTargetLabel(SI_TARGETTYPE2,61507); if own~="" then targetSelfDescription=own end end
     local result=(value=="self" or value==targetSelfDescription)
     if selfTargetCount>=256 then
         for k in pairs(selfTargetEffects) do selfTargetEffects[k]=nil end
@@ -796,7 +852,10 @@ function T:Bind(slot,index,category,reuse,lockMode,sampledRaw)
         end
     end
     slot.focusRequired=BUILTIN.focusRequired[id]
-    slot.noDurationFill=BUILTIN.noDurationFill[id] or slot.noExpiryGlow or slot.stackEffect==267744 or slot.procEffect~=nil or slot.readyEffects~=nil or false
+    -- Active proc glows already suppress the fill dynamically via procActive
+    -- (ZeraUI.lua); do not lock Contingency or Fetcher Infection out of green
+    -- duration fills once triggered into their active countdown phase.
+    slot.noDurationFill=BUILTIN.noDurationFill[id] or slot.noExpiryGlow or slot.stackEffect==267744 or false
     slot.focusTarget=BUILTIN.focusTarget[id] or false
     slot.noNativeTimer=BUILTIN.noNativeTimer[id] or BUILTIN.topRightTimer[id] or slot.stackOnlyPrimary or
         BUILTIN.stackOnlyEffects[slot.stackEffect] or false
@@ -863,6 +922,13 @@ function T:ChainSpec(key,id,ignoreCustom)
     self.chainSpecs[key]=spec
     return spec or nil
 end
+function T:ResetChainSpecs()
+    self.chainSpecs={}
+end
+function T:RefreshSlotChain(slot)
+    if not slot or not slot.abilityKey or not slot.abilityId then return end
+    slot.chain=self:ChainSpec(slot.abilityKey,slot.abilityId,slot.ruleLock and not slot.customTimer)
+end
 function T:StartChain(key,spec,at)
     if not key or not spec or #spec.phases==0 then return end
     local state=self.chainState[key] or {}
@@ -880,7 +946,12 @@ end
 function T:TriggerPrimed(at)
     local p=self.primed
     self.primed=nil
-    if p then self:StartChain(p.key,self.chainSpecs[p.key] or nil,at) end
+    if p then
+        local spec=self.chainSpecs[p.key]
+        if spec==nil and p.id then spec=self:ChainSpec(p.key,p.id) end
+        if not spec then spec=p.spec end
+        self:StartChain(p.key,spec or nil,at)
+    end
 end
 function T:ObserveCast(key,now)
     local p=self.primed
@@ -2116,7 +2187,7 @@ function T:OnEffect(_,change,effectSlot,_,unitTag,beginTime,endTime,stackCount,_
             r.gainAt=GetFrameTimeMilliseconds()
             r.isTarget=isTarget
             r.isArea=areaGround
-            r.isDebuff=not areaGround and (debuff or (not BUFF_EFFECT_TYPE_DEBUFF and unitTag=="reticleover"))
+            r.isDebuff=not areaGround and unitTag~="player" and (debuff or (not BUFF_EFFECT_TYPE_DEBUFF and unitTag=="reticleover"))
             r.isGroup=(unitTag and unitTag:match("^group%d+$")~=nil) or (self.groupNames and self.groupNames[cleanName])
             r.groupName=groupName or cleanName
             bucket[key]=r
@@ -3282,8 +3353,8 @@ local function resetTrackingState(self,full)
     self.tauntStolenAt=nil; self.tauntOwnEnd=nil; self.tauntOwnBegin=nil; self.tauntOwnSlot=nil; self.tauntOwnGainAt=nil; self.stackSpent=nil
     self.effectSeen={}; self.nativeFallbackScanned={}; self.phaseSeen={}; self.recoveryAt=nil; self.recoveryPending=nil; self.effectAt=nil
     self.primeRecover=true; self.syncDirty=true
-    -- Skill data may not have been ready when a lookup came back empty.
-    for key,spec in pairs(self.chainSpecs) do if spec==false then self.chainSpecs[key]=nil end end
+    -- Skill data and player duration modifiers may have changed.
+    self.chainSpecs={}
     self.toggleGame={}; self.procGame={}
     self.groupNames=nil; self.playerName=nil; self.groupAliases=nil; self.playerDisplayName=nil; self.groupRosterKnown=false; self.groupKeyByName=nil
     self:ClearNothingWasted()
@@ -3311,6 +3382,7 @@ end
 function T:GearChanged()
     self.effectSeen={}
     self.nativeFallbackScanned={}
+    self.chainSpecs={}
     self.stateGen=(self.stateGen or 1)+1
 end
 function T:ResetRuntime()
@@ -3550,7 +3622,7 @@ function T:OnCast(slot,now)
         local consumed=old and old.key==slot.abilityKey and now-old.castAt>100 and now<=old.untilTime
         if consumed then self:TriggerPrimed(now) end
         -- The replaced rune's fade arrives late; it must not end the new one.
-        self.primed={key=slot.abilityKey,castAt=now,untilTime=now+(chain.rune or 22000),replacedEnd=consumed and old.gameEnd or nil}
+        self.primed={key=slot.abilityKey,id=slot.abilityId,spec=chain,castAt=now,untilTime=now+(chain.rune or 22000),replacedEnd=consumed and old.gameEnd or nil}
     end
     local entries,key=slot.track,slot.trackKey
     if not self.enabled or not entries then return end

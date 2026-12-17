@@ -120,7 +120,9 @@
 -- (the search box sits at the row's end).
 -- The right stick's click (Reset Search, as the game's own trader names it) puts every filter back to its default
 -- and empties the words, then puts the cursor in the search box; a filter declared with stays = true is left as it
--- is (the Market's categories: James, "I don't think it should mess with the categories"). The words always go.
+-- is (the Market's categories: James, "I don't think it should mess with the categories"; the Relevant tick of
+-- engine/Relevance, 2026-12-16: "R3 should not mess with the setting on any view where the user set it"). The words
+-- always go.
 -- The click is on the strip of every page with a search box, whatever is set; on a page with none, while it would
 -- change something.
 -- A reading may hand a count for a tick or a choice: rows:Counted(id, text) draws it after the label or the
@@ -146,7 +148,7 @@ local Filters = GM.Filters
 Views.COLUMNS_MOST = 10
 -- The search box as every page with one declares it, the last of its filters: one declaration, one sentence.
 Views.SEARCH = { id = "words", kind = "words", label = "Search",
-  about = "Shows only items whose name holds every word you type; part of a word is enough. Click the right stick to empty it and put the filters back as they were." }
+  about = "Shows only items whose name holds every word you type; part of a word is enough. Click the right stick to empty it and put the filters back as they were; a filter whose own words say Reset Search leaves it keeps your choice." }
 
 local KINDS = { tick = true, choice = true, set = true, words = true }
 local COLUMN_KINDS = { name = true, words = true, figure = true, symbol = true, icon = true }

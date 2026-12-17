@@ -42,7 +42,6 @@ function SnipersFriendState.Defaults()
                 fovMax = 110,
             },
         },
-        debug = false,
     }
 end
 

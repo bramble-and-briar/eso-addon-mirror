@@ -7,8 +7,6 @@
 --                  events this pass read, how many sales it kept, how many of those were his own sales, and how many
 --                  events were his purchases. Not told for a pass that read nothing
 --   History.DONE   "history all read" (): the reading job has ended, nothing left unread but what waits for room
---   History.ASKED  "history asked" (): an ask of the game for a guild's history went out, told by whoever made it (the
---                  history fill alone makes one); the trail marks it, so a game that dies after leaves a step saying so
 --   History.Wake(guildId)   the guild's history may hold something unread: read it once the arrival has settled
 --   History.Reading()       the reading job is under way
 --   History.Pending(guildId)   the guild's history may hold something unread (woken, not yet read): while it is
@@ -55,11 +53,10 @@ local Trades = GM.Trades
 
 local History = {}
 
-History.READ, History.DONE, History.ASKED = "history read", "history all read", "history asked"
+History.READ, History.DONE = "history read", "history all read"
 History.SLICE_MS, History.SLICE_EVENTS, History.SLICE_EVERY_MS = 3, 100, 100
 Signal.Declare(History.READ)
 Signal.Declare(History.DONE)
-Signal.Declare(History.ASKED)
 
 local SLICE_MS, SLICE_EVENTS, SLICE_EVERY_MS = History.SLICE_MS, History.SLICE_EVENTS, History.SLICE_EVERY_MS
 local DAYS = 28

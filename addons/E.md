@@ -28,6 +28,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [EisherzGuildIcons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SamoAquila/EisherzGuildIcons__4495) | SamoAquila | PC / Mac | 1.0.2 |
 | [Elden Ring UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geldis/Elden-Ring-UI__4623) | Geldis | PC / Mac | 2.1.1 |
 | [Elden Ring UI - Cmx Module](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geldis/Elden-Ring-UI---Cmx-Module__4624) | Geldis | PC / Mac | 1.0.1 |
+| [Elder Almanac](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/karmapharmacy/Elder-Almanac__5239) | karmapharmacy | PC / Mac | 2.2.1 |
 | [ElderScrollsOfAlts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Echomap/ElderScrollsOfAlts__2070) | Echomap | PC / Mac | 2.00.10 |
 | [ElderScrollsOfAlts 1.00.53.beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Echomap/ElderScrollsOfAlts-1.00.53.beta__3969) | Echomap | PC / Mac | 1.00.53.beta |
 | [ElderTurks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MahlukatGuluGulu/ElderTurks__2468) | MahlukatGuluGulu | PC / Mac | 1.4.3 |
@@ -69,6 +70,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ESO Assistant by ESO-hub.com](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ESO-Hub/ESO-Assistant-by-ESO-hub.com__3b053cc9-5963-4eb9-96b7-de3d29a5fa8b) | ESO-Hub | Console | — |
 | [ESO Build Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/ESO-Build-Companion__5fd04a8a-63d6-40ce-bc42-fe09c6da3fee) | Hopthings | Console | — |
 | [ESO Build Tracker - Prototype](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ItsCraniBaby1/ESO-Build-Tracker---Prototype__23c4dbd3-8273-4fc3-8416-f6c79eeb76ab) | ItsCraniBaby1 | Console | — |
+| [ESO Bulk COD (EBC)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheMentor/ESO-Bulk-COD-EBC__5245) | TheMentor | PC / Mac | 1.0.0 (build 919) |
 | [ESO Calendar Reborn: RP Edition](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Priapia/ESO-Calendar-Reborn-RP-Edition__1685) | Priapia | PC / Mac | 1.0 |
 | [ESO Character Audit (ECA)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheMentor/ESO-Character-Audit-ECA__5132) | TheMentor | PC / Mac | 8.1.0 |
 | [ESO Combat Lock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/solaegis/ESO-Combat-Lock__4754) | solaegis | PC / Mac | 1.2.0 |

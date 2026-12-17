@@ -5,10 +5,10 @@
 
 ## Title: |cFFD700P|rersonal|cFFD700A|rssistant |cFFD700R|repair
 ## Description: PARepair repairs your worn equipment at vendors or on the field, and recharges the weapons too.
-## Version: 2026.09.27
-## AddOnVersion: 20260927
+## Version: 2026.12.16
+## AddOnVersion: 20261216
 ## Author: Klingo, |c3CB371@Masteroshi430|r
-## APIVersion: 101051 
+## APIVersion: 101052 
 ## SavedVariables: PersonalAssistantRepair_SavedVariables
 ## DependsOn: PersonalAssistant
 ## OptionalDependsOn: PersonalAssistantJunk

@@ -1,5 +1,6 @@
 -- Diagnose: the one diagnostic command, /ai. SCAFFOLDING: it serves the console runs of a dev build and goes (or
--- shrinks) once their questions are answered. Every answer goes to chat and to the log.
+-- shrinks) once their questions are answered. Every answer goes to chat, and to the log where LibConsoleLogger is
+-- installed; without it `/ai export` and `/ai log` say they need it and do nothing else.
 --   /ai             a status line: ready, items, postings, places by kind, the last arrival job's steps and longest
 --                   step, pool and heap; then the faults of this UI load, counted (AI.Faults)
 --   /ai check       a job, a place a step: every item's count at every place made from the places from nothing and
@@ -128,6 +129,8 @@ local function Command(text)
     else
       AI.Say("check: one is under way")
     end
+  elseif (word == "export" or word == "log") and not AI.Logging() then
+    AI.Say("%s: needs LibConsoleLogger, which is not installed: the log is written there", word)
   elseif word == "export" then
     AI.Say("export: the log is on its way to the receiver")
     Logger.Export()
@@ -139,8 +142,8 @@ local function Command(text)
   else
     AI.Say("/ai: what All Inventories holds now, and any fault of this session")
     AI.Say("/ai check: counts every item again and compares; should end in 0 differ")
-    AI.Say("/ai export: sends the log to the receiver")
-    AI.Say("/ai log on, /ai log off: a line for every slot change, for a debugging session")
+    AI.Say("/ai export: sends the log to the receiver (needs LibConsoleLogger)")
+    AI.Say("/ai log on, /ai log off: a line for every slot change, for a debugging session (needs LibConsoleLogger)")
     for i = 1, #alsoHelp do
       AI.Say(alsoHelp[i])
     end

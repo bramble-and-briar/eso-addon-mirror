@@ -67,6 +67,7 @@ local kItem, kKind, kStack, kPrice, kHour, kSeller, kState = K.item, K.kind, K.s
 local kNext, first, toGather, newItems, sellerAt, placeOf = K.next, K.first, K.toGather, K.newItems, K.sellerAt, K.placeOf
 local Like, Empty = K.Like, K.Empty
 local sorts = {}                      -- a range's end: how many it took out by how they went (the log line)
+local selling = {}                    -- scratch, by a seller's place: it has a listing standing (Close; emptied there)
 local Lapses                          -- (below)
 
 -- Writes out what the listings taken since the last page changed.
@@ -259,10 +260,12 @@ local function Bands(shed)
 end
 
 -- A whole read's last step: its line, and the trader's counts, items and time. A search of one item leaves a
--- sighting instead: it is no read of the trader.
+-- sighting instead: it is no read of the trader. The counts are of what stands: its listings, its different items
+-- and its different sellers (James, 2026-12-16: "the sellers column should update"; until then a seller once met
+-- stayed counted, since a page only ever adds the sellers new to the trader).
 local function Close()
   local trader, proof, now = r.trader, r.proof, r.now
-  local standing, lowest = 0, nil
+  local standing, lowest, sell = 0, nil, 0
   for i = 1, r.known do
     local state = kState[i]
     if state == STAYED or state == NEW or state == PAIRED or state == SHOWN_BEFORE then
@@ -270,9 +273,14 @@ local function Close()
       toGather[standing] = kItem[i]
       local each = kPrice[i] / kStack[i]
       lowest = (not lowest or each < lowest) and each or lowest
+      local place = kSeller[i]
+      if place > 0 and not selling[place] then
+        selling[place], sell = true, sell + 1
+      end
     end
   end
-  local _, _, listings, items, _, shed = Traders.Info(trader)
+  Empty(selling)
+  local _, _, listings, items, sellers, shed = Traders.Info(trader)
   if r.scope then
     Traders.Counted(trader, -(r.went + r.lapsed), 0, 0)
     if lowest then
@@ -304,7 +312,7 @@ local function Close()
       + (splitting and Traders.SPLIT or 0) + (r.wholeBefore > 0 and Traders.AFTER_WHOLE or 0), r.likely + rk, Bands(shed))
   end
   local _, different = Traders.SetItems(proof, trader, toGather, standing)
-  Traders.Counted(trader, standing - listings, different - items, 0)
+  Traders.Counted(trader, standing - listings, different - items, sell - sellers)
   Traders.Whole(proof, trader, now)
 end
 

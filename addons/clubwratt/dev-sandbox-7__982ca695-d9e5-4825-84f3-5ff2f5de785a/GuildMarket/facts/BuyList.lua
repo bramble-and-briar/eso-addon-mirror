@@ -100,7 +100,7 @@ end, function(w)
   local held = w.buyList
   local sound = type(held) == "table"
   for _, text in pairs(sound and held or {}) do
-    sound = sound and type(text) == "string" and #text >= HEAD and #text < Digits.LONGEST
+    sound = sound and type(text) == "string" and #text >= HEAD and #text < GM.Text.LONGEST
   end
   if held ~= nil and not sound then
     Log.Add("saved D01", "the Buy List had another shape and is let go")

@@ -27,6 +27,17 @@
 --                                        line of its own, the one that lost (unscaled): the at-least figure under
 --                                        a guess shown, or the guess under an at-least figure shown; else nothing
 --   TraderTable.Kept(trader)             true where its guild stood this week where it stood last week
+--   TraderTable.Since(trader) -> seconds  from when its lines are taken (below: the stall its guild stands at);
+--                                        nothing where every line is (no week known)
+--   TraderTable.Span(trader, from, to, mid) -> sold, hours   what its lines of a span say, by the traffic's own
+--                                        lines and rule: the listings likely sold and the hours watched over the
+--                                        newest lines whose read before began at or after `from` (with `mid`: whose
+--                                        longer part lies at or after it; `from` nothing: every line) and whose
+--                                        longer part lies before `to`; nothing where no line is taken. Of the span
+--                                        from Since on (`to` math.huge), 24 x sold / hours is its lines' traffic.
+--                                        A line it takes brings the table's next making forward to the hour that
+--                                        line turns 28 days old, as a line of the traffic's does
+--   TraderTable.FLAT_H                   the hours back from a making that a line is taken from: 28 days
 --   TraderTable.Raised(trader)           true where its measured traffic was raised by its open window
 --   TraderTable.Compares(trader, i)      true where the trader's line i compares its whole read with the whole
 --                                        read before it (below), so what went between them went from the store
@@ -38,15 +49,19 @@
 --   TraderTable.Sold(trader) -> figure, scale   what it sells a day as the Scans show it: its traffic, times its
 --                                        district's scale where it has one (below); `scale` nil where it was not
 --                                        scaled. An estimate either way; nothing with no traffic
---   TraderTable.Busy(trader) -> true or false   whether its Sold is at or above the busy line: the lowest Sold
---                                        of the busiest third of the traders whose figure scans saw (MEASURED or
---                                        ATLEAST: the old add-on's rule); false for any other, and for every
---                                        trader while fewer than three have one
---   TraderTable.BusyLine() -> figure      that line, what a trader sells a day to be busy; nothing while fewer than
---                                        three traders have a figure scans saw
---   TraderTable.Known(fn)                hands in fn(guildId, from, to) -> the guild's sales in those seconds, his
---                                        own left out, or nothing where its history kept does not hold them all:
---                                        the engine's (GuildSales), a layer above, hands it in as it loads
+--   TraderTable.Busy(trader) -> true or false   whether it is in the upper group of the natural break of what
+--                                        the traders whose figure scans saw (MEASURED or ATLEAST) sell a day: at
+--                                        or above the busy line; false for any other, and for every trader where
+--                                        no line stands (facts/TraderScale says how, and when)
+--   TraderTable.BusyLine() -> line, busy, voters, settled   that line, what a trader sells a day to be busy
+--                                        (nothing where none stands), how many are busy, how many vote, and
+--                                        whether the figures are settled (false from a UI load's first making
+--                                        until the guilds' sales are walked: the line is of unscaled figures then)
+--   TraderTable.BUSY_FROM                the voters a line needs
+--   TraderTable.Known(fn, whole)         hands in fn(guildId, from, to) -> the guild's sales in those seconds, his
+--                                        own left out, or nothing where its history kept does not hold them all,
+--                                        and whole() -> true where the sums fn reads are made for the facts open:
+--                                        the engine's (GuildSales), a layer above, hands them in as it loads
 --   TraderTable.Rescale()                works the districts' scales out anew from the figures held and Known: as
 --                                        Make ends, and as the guilds' sales Known reads were made anew; where
 --                                        those moved the cut of a guild he has left (Newest), or a guild was
@@ -163,7 +178,7 @@
 --             to a twentieth: a trader that passes another, or a new trader among them, then moves the rank of
 --             the few that cross a twentieth and not of every trader between
 --   district  the number of the first trader whose place text is the same, where two or more share it; else 0
---   scale     Sold and the busy line: facts/TraderScale says how
+--   scale     Sold, the votes and the busy line: facts/TraderScale says how
 --   watch3    over its lines, the hours of [at - window, at] inside the last 72, x share, each hour weighed
 --             e^(-hours ago / 48); share is 1, or min(1, before / (stayed + new)) on a line with a partial read
 --             before it; and its open window's hours x the most of the store one of its stopped scans showed
@@ -203,6 +218,7 @@ local TURN_MID = 0.08         -- the median turnover where no trader has one
 local LEAST_H = 3             -- a line's window, in hours rounded up, that a traffic takes: a watch of over 2 hours
 local COVER = 0.9             -- the share of the store the oldest flagged line must have known to compare whole reads
 local TAU_H, HORIZON_H, FLAT_H = 48, 72, 28 * 24
+TraderTable.FLAT_H = FLAT_H
 local UNKNOWN_RANK = 0.5
 local TURN_STEP = math.log(1.5)   -- a town's turnover, taken by a trader with none of its own, is held to steps of
                                   -- x1.5 (below)
@@ -261,7 +277,7 @@ function TraderTable.Traffic(trader)
 end
 
 TraderTable.Sold, TraderTable.Busy, TraderTable.Known = TraderScale.Sold, TraderScale.Busy, TraderScale.Known
-TraderTable.BusyLine = TraderScale.Line
+TraderTable.BusyLine, TraderTable.BUSY_FROM = TraderScale.Line, TraderScale.BUSY_FROM
 
 function TraderTable.Source(trader)
   return source[trader]
@@ -351,17 +367,18 @@ end
 
 -- A trader's turnover and traffic from its newest lines of the stall its guild stands at (since: the header says
 -- which), or, given `to`, from its lines from `from` whose longer part lies before `to` (a going's district is taken
--- so too: DistrictAt); never a line more than 28 days older than the
+-- so too: DistrictAt; with `mid`, `from` too is held against a line's longer part, so a span that ends where
+-- another begins leaves a line astride them to one of the two); never a line more than 28 days older than the
 -- making (FLAT_H). Also the hours and lines the traffic rests on; nil for a figure it has no such line for.
 -- A line's window is whole hours rounded up, so its time less its window is at or before the read before it.
-local function OfLines(trader, n, taken, from, to)
+local function OfLines(trader, n, taken, from, to, mid)
   local movedSum, exposure, turnsTaken = 0, 0, 0
   local sold, hours, pairs = 0, 0, 0
   from = to and from or since[trader]
   local oldest = madeAt - FLAT_H * 3600
   for i = 1, n do
     local at, window, before, stayed, went, _, new, flags, likely = Traders.Line(trader, i)
-    if from and at - window * 3600 < from or at < oldest then
+    if from and at - window * (mid and 1800 or 3600) < from or at < oldest then
       break
     end
     local inside = not to or at - window * 1800 < to   -- (given `to`: the longer part before it, as DistrictAt)
@@ -399,6 +416,18 @@ function TraderTable.Basis(trader, taken)
   end
   local _, _, hours, pairs = OfLines(trader, Traders.Lines(trader), taken)
   return hours, pairs
+end
+
+function TraderTable.Since(trader)
+  return since[trader]
+end
+
+function TraderTable.Span(trader, from, to, mid)
+  local _, _, hours, pairs, sold = OfLines(trader, Traders.Lines(trader), nil, from, to, mid)
+  if pairs == 0 then
+    return nil
+  end
+  return sold, hours
 end
 
 function TraderTable.Raised(trader)
@@ -738,7 +767,6 @@ function TraderTable.Make(now)
   end
   Count(TraderGuess.All(turns) or TURN_MID, guilds > 1 and guilds or 1)
   TraderScale.Make(count)
-  TraderTell.Sources(count, source, traffic, measured, TraderScale.Line())
   if began and began ~= toldWeek and Log.On() then
     TellWeek(now)
   end

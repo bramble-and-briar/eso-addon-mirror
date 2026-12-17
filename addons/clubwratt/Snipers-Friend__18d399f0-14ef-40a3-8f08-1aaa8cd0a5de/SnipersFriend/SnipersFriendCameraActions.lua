@@ -24,12 +24,6 @@ local function Limits()
     return SnipersFriend.state.savedVars.camera.limits
 end
 
----@param fmt string
----@param ... any
-local function Debug(fmt, ...)
-    SnipersFriend.SlashUtils.Debug(fmt, ...)
-end
-
 -- ---------------------------------------------------------------- direct writes (PC)
 
 ---@param name string
@@ -41,8 +35,7 @@ local function PushCVar(name, value)
     if Utils.IsProtected("SetCVar") then
         return CallSecureProtected("SetCVar", name, str) == true
     end
-    local ok, err = pcall(SetCVar, name, str)
-    if not ok then Debug("SetCVar(%s) failed: %s", name, tostring(err)) end
+    local ok = pcall(SetCVar, name, str)
     return ok
 end
 
@@ -55,8 +48,7 @@ local function PushCameraSetting(settingId, value)
     if Utils.SetSettingIsProtected() then
         return CallSecureProtected("SetSetting", SETTING_TYPE_CAMERA, settingId, str) == true
     end
-    local ok, err = pcall(SetSetting, SETTING_TYPE_CAMERA, settingId, str)
-    if not ok then Debug("SetSetting(%d) failed: %s", settingId, tostring(err)) end
+    local ok = pcall(SetSetting, SETTING_TYPE_CAMERA, settingId, str)
     return ok
 end
 
@@ -248,7 +240,6 @@ function CameraActions.SnapshotFromEngine()
             end
         end
     end
-    if changed then Debug("snapshot: engine camera values saved") end
     return changed
 end
 
@@ -269,7 +260,6 @@ function CameraActions.OnPlayerActivated()
     if not s.synced then
         CameraActions.SnapshotFromEngine()
         s.synced = true
-        Debug("first load: adopted engine camera values")
     end
     CameraActions.ApplyAll()
     if not s.applyOnLoad then return end
@@ -300,42 +290,6 @@ function CameraActions.ApplyAll()
         CameraActions.PushValues()
     end
     CameraActions.UpdateDistanceLock()
-end
-
----@param settingId number
----@return string
-local function ReadCameraSetting(settingId)
-    if not Utils.IsCallable("GetSetting") then return "? (GetSetting private)" end
-    local ok, v = pcall(GetSetting, SETTING_TYPE_CAMERA, settingId)
-    return ok and tostring(v) or "n/a"
-end
-
----Read what the engine actually holds, for /sf status. Never calls a private function.
----@return string[]
-function CameraActions.ReadBackStatus()
-    local lines = {}
-    local L = Limits()
-    lines[#lines + 1] = string.format("SetCVar: %s | SetSetting: %s",
-        Utils.CanSetCVar() and "ok" or "PRIVATE", Utils.CanSetSetting() and "ok" or "PRIVATE")
-    lines[#lines + 1] = string.format("native slider limits: sens max %.2f | dist max %.2f | height %.2f..%.2f | offset +/-%.2f | fov %d..%d%s",
-        L.sensitivityMax, L.distanceMax, L.heightMin, L.heightMax, L.offsetMax, L.fovMin, L.fovMax,
-        Settings().unlockNativeSliders and "" or " (DISABLED)")
-    lines[#lines + 1] = "distance rows injected into Settings > Camera: " .. tostring(SnipersFriend.state.distanceInjected == true)
-    if Utils.IsCallable("GetCVar") then
-        local keys = {}
-        for key in pairs(CVARS) do keys[#keys + 1] = key end
-        table.sort(keys)
-        for _, key in ipairs(keys) do
-            local v = Utils.ReadCVarNumber(CVARS[key])
-            lines[#lines + 1] = string.format("%s = %s", key, v and string.format("%.2f", v) or "n/a")
-        end
-    end
-    lines[#lines + 1] = "height (engine) = " .. ReadCameraSetting(CAMERA_SETTING_THIRD_PERSON_VERTICAL_OFFSET)
-    lines[#lines + 1] = "distance (engine) = " .. ReadCameraSetting(CAMERA_SETTING_DISTANCE)
-    local s = Settings()
-    lines[#lines + 1] = string.format("saved (re-applied on load%s): sens %.2f/%.2f, dist %.2f/%.2f, siege %.2f, height %.2f, fov %d",
-        s.applyOnLoad and "" or " - OFF", s.sensitivityX, s.sensitivityY, s.distance, s.distanceSheathed, s.distanceSiege, s.height, s.fov)
-    return lines
 end
 
 SnipersFriend.CameraActions = CameraActions

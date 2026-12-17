@@ -50,7 +50,8 @@
           <Dimensions x="40" y="34" />
           <Anchor point="LEFT" offsetX="26" />
         </Label>
-        <Texture name="$(parent)TypeIcon" mouseEnabled="true">
+        <!-- Above the row's own layer, or the row may take the mouse instead of it and its hint never shows. -->
+        <Texture name="$(parent)TypeIcon" mouseEnabled="true" layer="TEXT">
           <Dimensions x="28" y="28" />
           <Anchor point="LEFT" offsetX="32" />
           <OnMouseEnter>if self.tooltipText then ZO_Tooltips_ShowTextTooltip(self, TOP, self.tooltipText) end</OnMouseEnter>
@@ -60,9 +61,13 @@
           <Dimensions x="4" y="18" />
           <Anchor point="LEFT" offsetX="66" />
         </Texture>
+        <Label name="$(parent)GoldPerVoucher" inherits="MasterWritsCompanion_Cell" horizontalAlignment="RIGHT">
+          <Dimensions x="55" y="34" />
+          <Anchor point="RIGHT" offsetX="-8" />
+        </Label>
         <Label name="$(parent)Vouchers" inherits="MasterWritsCompanion_Cell" horizontalAlignment="RIGHT">
           <Dimensions x="40" y="34" />
-          <Anchor point="RIGHT" offsetX="-8" />
+          <Anchor point="RIGHT" relativeTo="$(parent)GoldPerVoucher" relativePoint="LEFT" offsetX="-14" />
         </Label>
         <Label name="$(parent)Ready" inherits="MasterWritsCompanion_Cell">
           <Dimensions x="90" y="20" />
@@ -368,8 +373,45 @@
           <Anchor point="TOPLEFT" relativeTo="$(parent)PriceSource" relativePoint="BOTTOMLEFT" offsetY="6" />
         </Label>
 
-        <Label name="$(parent)FeedbackTitle" font="ZoFontWinH4" color="D4B477">
+        <Label name="$(parent)WritsTitle" font="ZoFontWinH4" color="D4B477">
           <Anchor point="TOP" relativeTo="$(parent)PriceChain" relativePoint="BOTTOM" offsetY="14" />
+        </Label>
+        <Button name="$(parent)Replace" inherits="ZO_CheckButton">
+          <Anchor point="TOPLEFT" relativeTo="$(parent)PriceChain" relativePoint="BOTTOMLEFT" offsetY="46" />
+        </Button>
+        <Label name="$(parent)ReplaceHint" font="ZoFontGameSmall" color="999999">
+          <Dimensions x="344" />
+          <Anchor point="TOPLEFT" relativeTo="$(parent)Replace" relativePoint="BOTTOMLEFT" offsetY="6" />
+        </Label>
+        <Button name="$(parent)WritTooltip" inherits="ZO_CheckButton">
+          <Anchor point="TOPLEFT" relativeTo="$(parent)ReplaceHint" relativePoint="BOTTOMLEFT" offsetY="10" />
+        </Button>
+        <Label name="$(parent)TooltipHint" font="ZoFontGameSmall" color="999999">
+          <Dimensions x="344" />
+          <Anchor point="TOPLEFT" relativeTo="$(parent)WritTooltip" relativePoint="BOTTOMLEFT" offsetY="6" />
+        </Label>
+
+        <!-- The button at stations and banks: shown, locked in place, and its icon at the right. -->
+        <Label name="$(parent)ButtonTitle" font="ZoFontWinH4" color="D4B477">
+          <Anchor point="TOP" relativeTo="$(parent)TooltipHint" relativePoint="BOTTOM" offsetY="14" />
+        </Label>
+        <Button name="$(parent)ShowButton" inherits="ZO_CheckButton">
+          <Anchor point="TOPLEFT" relativeTo="$(parent)TooltipHint" relativePoint="BOTTOMLEFT" offsetY="46" />
+        </Button>
+        <Button name="$(parent)LockButton" inherits="ZO_CheckButton">
+          <Anchor point="TOPLEFT" relativeTo="$(parent)ShowButton" relativePoint="BOTTOMLEFT" offsetY="10" />
+        </Button>
+        <Control name="$(parent)ButtonIcon" inherits="ZO_ComboBox">
+          <Dimensions x="84" y="31" />
+          <Anchor point="TOPRIGHT" relativeTo="$(parent)TooltipHint" relativePoint="BOTTOMRIGHT" offsetY="52" />
+        </Control>
+        <Label name="$(parent)ButtonHint" font="ZoFontGameSmall" color="999999">
+          <Dimensions x="344" />
+          <Anchor point="TOPLEFT" relativeTo="$(parent)LockButton" relativePoint="BOTTOMLEFT" offsetY="6" />
+        </Label>
+
+        <Label name="$(parent)FeedbackTitle" font="ZoFontWinH4" color="D4B477">
+          <Anchor point="TOP" relativeTo="$(parent)ButtonHint" relativePoint="BOTTOM" offsetY="14" />
         </Label>
         <Label name="$(parent)FeedbackHint" font="ZoFontGameSmall" color="999999" horizontalAlignment="CENTER">
           <Dimensions x="344" />
@@ -387,6 +429,25 @@
           <Dimensions x="166" y="32" />
           <Anchor point="TOPLEFT" relativeTo="$(parent)FeedbackHint" relativePoint="BOTTOM" offsetX="6" offsetY="8" />
           <OnClicked>MasterWritsCompanion.Settings.OpenESOUI()</OnClicked>
+        </Button>
+      </Controls>
+    </TopLevelControl>
+
+    <!-- The icon at stations and banks that opens the window (OpenButton.lua). -->
+    <TopLevelControl name="MasterWritsCompanion_OpenButton" tier="HIGH" layer="OVERLAY" level="0" hidden="true" clampedToScreen="true">
+      <Dimensions x="48" y="48" />
+      <Anchor point="TOP" offsetY="90" />
+      <OnMoveStop>MasterWritsCompanion.OpenButton.SavePosition()</OnMoveStop>
+      <Controls>
+        <!-- Unlocked: exactly the area that takes clicks. -->
+        <Backdrop name="$(parent)Border" hidden="true">
+          <AnchorFill />
+        </Backdrop>
+        <Button name="$(parent)Icon">
+          <AnchorFill />
+          <OnClicked>MasterWritsCompanion.UI.Toggle()</OnClicked>
+          <OnMouseEnter>ZO_Tooltips_ShowTextTooltip(self, BOTTOM, "MasterWrits Companion")</OnMouseEnter>
+          <OnMouseExit>ZO_Tooltips_HideTextTooltip()</OnMouseExit>
         </Button>
       </Controls>
     </TopLevelControl>

@@ -10,6 +10,7 @@ local function Format(fmt, ...)
     return ok and text or tostring(fmt)
 end
 
+-- LibConsoleLogger is optional (the manifest's OptionalDependsOn): without it nothing is logged.
 -- A line in LibConsoleLogger's buffer only, under the tag [AllInventories].
 function AI.Log(fmt, ...)
     if logger then
@@ -17,11 +18,20 @@ function AI.Log(fmt, ...)
     end
 end
 
--- A line in the buffer and in chat: the answer to a command the player typed.
+-- The answer to a command the player typed, or a word the player needs: in chat as the game's own slash commands
+-- answer (CHAT_ROUTER:AddSystemMessage, slashcommands_shared.lua:3-5), and the same line in the buffer.
+local CHAT_PREFIX = "All Inventories: "
 function AI.Say(fmt, ...)
+    local text = Format(fmt, ...)
+    CHAT_ROUTER:AddSystemMessage(CHAT_PREFIX .. text)
     if logger then
-        logger:Log(Format(fmt, ...))
+        logger:Buffer(text)
     end
+end
+
+-- Whether LibConsoleLogger is installed: a command that serves only its log says it needs it.
+function AI.Logging()
+    return logger ~= nil
 end
 
 -- Faults: each label's texts logged the first time they occur in a UI load, then counted, so a fault that repeats
@@ -98,7 +108,7 @@ function AI.Guard(label, fn)
     end
 end
 
--- Runs fn once the add-on has loaded (the logger exists then).
+-- Runs fn once the add-on has loaded (LibConsoleLogger, where installed, has loaded before it).
 function AI.OnLoaded(fn)
     loadedCallbacks[#loadedCallbacks + 1] = fn
 end
@@ -108,7 +118,8 @@ local function OnAddOnLoaded(_, name)
         return
     end
     EVENT_MANAGER:UnregisterForEvent(AI.name, EVENT_ADD_ON_LOADED)
-    logger = LibConsoleLogger:For(AI.name)
+    local library = rawget(_G, "LibConsoleLogger")
+    logger = library and library:For(AI.name) or nil
     for index = 1, #loadedCallbacks do
         loadedCallbacks[index]()
     end

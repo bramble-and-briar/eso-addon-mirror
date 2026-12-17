@@ -132,8 +132,8 @@ Traders.AGE_H = { 24, 72, 168, 336 }
 local PARTIAL, PARTIALS_MOST = 10, 20
 local SIGHT, SIGHTS_MOST = 12, 100
 local LIST_BYTES = 1500
--- The most items waiting to be judged at a trader: what one text holds (Digits.LONGEST) of 3-digit items.
-local PEND_MOST = math.floor((Digits.LONGEST - 1) / 3)
+-- The most items waiting to be judged at a trader: what one text holds (Text.LONGEST) of 3-digit items.
+local PEND_MOST = math.floor((GM.Text.LONGEST - 1) / 3)
 local FAR = 89                -- in a list: the next item is written whole
 local MOST2 = Digits.Most(2)
 

@@ -1,5 +1,10 @@
 # LibFury changelog
 
+## 2026.12.16.01
+- **Game pop-ups show in front.** Fury windows now sit on the same layer as the game's own windows (inventory, guild roster, mail), so the game's pop-ups (like Edit note, or the "open this website?" question), the chat box, menus and tooltips show over them and can be clicked. Clicking a Fury window still brings it in front of the other Fury windows.
+- **Fury yes/no pop-ups** sit on the same layer as the game's pop-ups.
+- **License file** on GitHub names LibFury on its first line.
+
 ## 2026.12.15.02
 - **Slash commands set at load.** /fstealth and /furystealth are now set when LibFury loads, not when the file is read (ESOUI review). They work the same.
 - **One less check.** The Auto invite button no longer checks that the game's group window exists; it always does.

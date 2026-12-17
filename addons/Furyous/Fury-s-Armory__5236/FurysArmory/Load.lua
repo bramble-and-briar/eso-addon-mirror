@@ -11,7 +11,7 @@ local A = FurysArmory
 local EVENTS = A.name .. "Load"
 -- 2026.12.15.19: champion bar first (free, instant), then skills, then gear while the game's respec
 -- cooldown runs, then attributes once it is over
-local STEPS = { "champion", "skills", "gear", "attributes" }
+local STEPS = { "champion", "skills", "gear", "attributes", "role" }
 local job
 local RESPEC_GAP_MS = 10000   -- the game's respec cooldown (Albert: "on cooldown, last respec 3 seconds ago")
 local COOLDOWN_TRIES = 3     -- 2026.12.15.21: a respec turned down for cooldown is tried again this many times
@@ -104,6 +104,8 @@ local function AssignBars(target)
         for _, e in ipairs(A.BarUsable(cat) and saved or {}) do
             if e.keep then
                 -- a slot the armory build holds but this addon can't read (left as it is)
+            elseif e.l and job and job.offLine and job.offLine[e.l] then
+                -- 2026.12.16.08: a skill of a class line that stays home (named in the notes)
             elseif e.l then
                 local skill = A.SkillData(e.l, e.i)
                 if skill then
@@ -197,6 +199,13 @@ end
 -- only knows its bar skills: the lines those come from, plus your other lines as far as room goes.
 local function WantedLines(target)
     local want = {}
+    -- 2026.12.16.02: a build from ESO-Hub or another character may name class lines you can't
+    -- switch to: only the usable ones count, and your own lines fill the rest
+    -- 2026.12.16.08: the game's subclassing rules (one of your own lines, one per other class)
+    -- and the lines picked in the pop-up (Lines.lua)
+    if target.hub or target.anyBase then
+        return A.LineWant(target, job and job.linePicks)
+    end
     if not target.partial then
         for _, id in ipairs(target.lines or {}) do want[id] = true end
         return want
@@ -225,12 +234,33 @@ local function FillSkills()
     local short = {}
     -- everything is cleared first, so the points are free to buy the saved skills
     SKILL_POINT_ALLOCATION_MANAGER:ClearPointsOnAllSkillLines()
-    SetClassLines(WantedLines(target))
+    local want = WantedLines(target)
+    SetClassLines(want)
+    -- 2026.12.16.08: skills of class lines that stay home are left off and named once
+    local offNames, offLines, offSeen = {}, {}, {}
+    job.offLine = {}
+    local function LeftHome(e)
+        if not (target.hub or target.anyBase) then return false end
+        local line = SKILLS_DATA_MANAGER:GetSkillLineDataById(e.l)
+        if not (line and line.IsClassSkillLine and line:IsClassSkillLine()) or want[e.l] then return false end
+        job.offLine[e.l] = true
+        local label = A.SkillLabel(e)
+        offNames[label] = true
+        local name = Clean(line:GetName())
+        if not offSeen[name] then offSeen[name] = true offLines[#offLines + 1] = name end
+        return true
+    end
     -- the variation's skills first (with their morphs), then everything else you had bought
     -- again, as far as the points go: a variation made from an armory build only knows its bar
     -- skills (2026.12.15.07), and skills you bought ahead stay bought (2026.12.15.19)
     for _, e in ipairs(A.Skills(target)) do
-        if not BuyEntry(e) then short[#short + 1] = A.SkillLabel(e) end
+        if not LeftHome(e) and not BuyEntry(e) then short[#short + 1] = A.SkillLabel(e) end
+    end
+    if #offLines > 0 then
+        local n = 0
+        for _ in pairs(offNames) do n = n + 1 end
+        table.sort(offLines)
+        Note(zo_strformat("Left off with <<1>>: <<2>>.", table.concat(offLines, ", "), n == 1 and "1 skill" or (n .. " skills")))
     end
     local live, mine = job.before or A.Capture(), {}
     for _, e in ipairs(A.Skills(target)) do mine[e.l .. ":" .. e.i] = true end
@@ -251,7 +281,7 @@ local function FillSkills()
             #lost == 1 and "1 skill" or (#lost .. " skills"), #lost == 1 and "wasn't" or "weren't", table.concat(lost, ", ")))
     end
     local barMissing = AssignBars(target)
-    for _, n in ipairs(barMissing) do short[#short + 1] = n end
+    for _, n in ipairs(barMissing) do if not offNames[n] then short[#short + 1] = n end end
     local emptied = ClearUnbought()
     -- named only if they still can't be bought after the second pass (class mastery passives
     -- can only be bought once the pure class lines are saved)
@@ -284,7 +314,7 @@ local function SecondPass()
         for _, e in ipairs(A.Capture().skills) do have[e.l .. ":" .. e.i] = e.k or 0 end
         for _, e in ipairs(A.Skills(job.target)) do
             local now = have[e.l .. ":" .. e.i]
-            if now == nil or now ~= (e.k or 0) then
+            if (now == nil or now ~= (e.k or 0)) and not (job.offLine and job.offLine[e.l]) then
                 if not BuyEntry(e) then failed[#failed + 1] = A.SkillLabel(e) end
             end
         end
@@ -568,10 +598,96 @@ local function OpenPath(id, pending)
     return true
 end
 
+-- 2026.12.16.01 (EH5, ESO-Hub imports): when the points don't reach, the slotted stars and their
+-- paths go in first, then the other stars in the build's order until each tree's unspent points
+-- run out (the last one may get part of its points). Returns pending and the stars left out.
+local function JumpFit(id, most)
+    if not DoesChampionSkillHaveJumpPoints(id) then return most end
+    local fit = 0
+    for _, p in ipairs({ GetChampionSkillJumpPoints(id) }) do
+        if p <= most and p > fit then fit = p end
+    end
+    return fit
+end
+
+local function FillPending(target)
+    local pending, left = {}, {}
+    local function Fits(p)
+        local add = {}
+        for id, want in pairs(p) do
+            local tree = A.StarTree(id) or 0
+            add[tree] = (add[tree] or 0) + zo_max(0, want - GetNumPointsSpentOnChampionSkill(id))
+        end
+        for tree, n in pairs(add) do
+            if n > GetNumUnspentChampionPoints(tree) then return false end
+        end
+        return true
+    end
+    local function Copy()
+        local p = {}
+        for id, v in pairs(pending) do p[id] = v end
+        return p
+    end
+    local function Try(fn)
+        local p = Copy()
+        if fn(p) ~= false and Fits(p) then pending = p return true end
+        return false
+    end
+    for _, c in ipairs(target.cp or {}) do
+        if c.id ~= 0 and CanChampionSkillTypeBeSlotted(GetChampionSkillType(c.id)) and not OpenWith(c.id, pending) then
+            if not Try(function(p) return OpenPath(c.id, p) end) then left[#left + 1] = Clean(GetChampionSkillName(c.id)) end
+        end
+    end
+    -- 2026.12.16.05 (Albert: "I don't want them to be bought if someone doesn't have the cp"):
+    -- slottable stars that are not on the bar do nothing, so they come last
+    local onBar, first, last = {}, {}, {}
+    for _, c in ipairs(target.cp or {}) do if c.id ~= 0 then onBar[c.id] = true end end
+    for _, e in ipairs(A.Spent(target) or {}) do
+        local idle = not onBar[e.id] and CanChampionSkillTypeBeSlotted(GetChampionSkillType(e.id))
+        table.insert(idle and last or first, e)
+    end
+    for _, e in ipairs(last) do first[#first + 1] = e end
+    for _, e in ipairs(first) do
+        if PointsOn(e.id, pending) < e.p then
+            local done = Try(function(p)
+                if not OpenWith(e.id, p) and not IsChampionSkillRootNode(e.id) and not OpenPath(e.id, p) then return false end
+                p[e.id] = zo_max(PointsOn(e.id, p), e.p)
+            end)
+            if not done then
+                -- part of its points: what is left in its tree once its path is paid
+                local p = Copy()
+                local tree = A.StarTree(e.id) or 0
+                if OpenWith(e.id, p) or IsChampionSkillRootNode(e.id) or OpenPath(e.id, p) then
+                    local used = 0
+                    for id, want in pairs(p) do
+                        if (A.StarTree(id) or 0) == tree and id ~= e.id then used = used + zo_max(0, want - GetNumPointsSpentOnChampionSkill(id)) end
+                    end
+                    local room = GetNumUnspentChampionPoints(tree) - used
+                    local now = GetNumPointsSpentOnChampionSkill(e.id)
+                    local give = JumpFit(e.id, zo_min(e.p, now + zo_max(0, room)))
+                    if give > PointsOn(e.id, pending) then
+                        p[e.id] = give
+                        if Fits(p) then pending = p end
+                    end
+                end
+                left[#left + 1] = Clean(GetChampionSkillName(e.id))
+            end
+        end
+    end
+    return pending, left
+end
+
 local function DoChampion()
     local target = job.target
     local pending = {}
-    if IsChampionSystemUnlocked() then
+    if IsChampionSystemUnlocked() and target.cpFill then
+        local left
+        pending, left = FillPending(target)
+        if #left > 0 then
+            Note(zo_strformat("Champion points ran out: <<1>> not (fully) bought yet: <<2>>. Load this variation again when you have more points.",
+                #left == 1 and "1 star" or (#left .. " stars"), table.concat(left, ", ")))
+        end
+    elseif IsChampionSystemUnlocked() then
         for _, e in ipairs(A.Spent(target) or {}) do
             if GetNumPointsSpentOnChampionSkill(e.id) < e.p then pending[e.id] = e.p end
         end
@@ -847,7 +963,21 @@ end
 ------------------------------------------------------------------------------
 -- Running the steps
 ------------------------------------------------------------------------------
-local DO = { skills = DoSkills, attributes = DoAttributes, champion = DoChampion, gear = DoGear }
+-- 2026.12.15.58: the group finder role last. The game won't change it while you are queued.
+local function DoRole()
+    local role = job.target.role
+    if role and GetSelectedLFGRole() ~= role then
+        if CanUpdateSelectedLFGRole() then
+            UpdateSelectedLFGRole(role)
+            job.did[#job.did + 1] = "role"
+        else
+            Note("Role: the game won't change it right now (in a queue?). Set " .. A.RoleName(role) .. " in the Group window after.")
+        end
+    end
+    Next()
+end
+
+local DO = { skills = DoSkills, attributes = DoAttributes, champion = DoChampion, gear = DoGear, role = DoRole }
 
 local function Finish()
     local j = job
@@ -865,6 +995,12 @@ local function Finish()
         j.stepNotes.skills = j.stepNotes.skills or {}
         table.insert(j.stepNotes.skills, text)
     end
+    -- 2026.12.15.59: the look goes back last, one piece at a time, after the load is done
+    if not j.gearOnly and j.target.look then A.LookPut(j.target.look, j.name) end
+    if not j.gearOnly and j.target.quick then A.QuickPut(j.target.quick, j.name) end
+    -- 2026.12.16.06 (A3): scribed skills whose scripts differ are named (only an altar changes them)
+    local scriptNote = not j.gearOnly and A.ScriptNotes(j.target)
+    if scriptNote then j.notes[#j.notes + 1] = scriptNote end
     local nothing = #j.did == 0 and #j.notes == 0
     local first = nothing and (j.name .. " is already on.") or ("Loaded " .. j.name .. ".")
     if j.gearOnly then first = j.wear and (j.name .. ": done.") or ("Gear for " .. j.name .. " is done.") end
@@ -921,18 +1057,22 @@ function A.Load(id)
         if not c.undo then A.Msg("Nothing to undo yet.") return end
         target, name = c.undo.snap, "Before last load"
     else
-        local var = c.vars[id]
+        local var = A.Var(id)
         if not var then return end
         target, name = var.snap, var.name
     end
+    -- 2026.12.16.01 (EH6): an ESO-Hub variation picks its pieces again from what you have now
+    local hubNote = A.HubResolve(target)
     c.undo = { snap = A.Capture(), at = os.time(), from = c.current }
     -- 2026.12.15.47: at an open bank or chest the gear goes first. The skill respec opens the Skills
     -- window, which closes the bank, and the pieces in it would have been left waiting.
     local steps = STEPS
-    if A.StorageOn() and #A.OpenBags() > 0 then steps = { "gear", "champion", "skills", "attributes" } end
-    job = { steps = steps, stepNotes = {}, before = c.undo.snap, id = id ~= "undo" and id or nil, name = name, target = target, step = 0, notes = {}, did = {}, started = GetFrameTimeSeconds() }
+    if A.StorageOn() and #A.OpenBags() > 0 then steps = { "gear", "champion", "skills", "attributes", "role" } end
+    job = { steps = steps, stepNotes = {}, before = c.undo.snap, id = id ~= "undo" and id or nil, name = name, target = target, step = 0, notes = {}, did = {}, started = GetFrameTimeSeconds(),
+            linePicks = id ~= "undo" and A.linePicks and A.linePicks[id] or nil }
     -- Gear storage (2026.12.15.35): what may go back into the bank is the gear of the variation
     -- you are leaving, plus what an earlier load left waiting. Nothing else is ever put back.
+    if hubNote then job.notes[#job.notes + 1] = hubNote end
     job.back = {}
     if A.StorageOn() and A.Storage().putBack then
         for u, link in pairs((c.pending and c.pending.back) or {}) do job.back[u] = link end
@@ -948,7 +1088,7 @@ function A.LoadGear(id)
     DropStale()
     if job then return end
     local c = A.Char()
-    local var = c.vars[id]
+    local var = A.Var(id)
     if not var then return end
     job = { gearOnly = true, steps = { "gear" }, stepNotes = {}, before = A.Capture(), id = id, name = var.name, target = var.snap, step = 0,
             notes = {}, did = {}, started = GetFrameTimeSeconds(), back = (c.pending and c.pending.back) or {} }
@@ -973,11 +1113,13 @@ end
 -- every load opens the checklist. With the right base it runs at once; otherwise it starts by
 -- itself as soon as the base ticks.
 function A.TryLoad(id)
-    local var = A.Char().vars[id]
+    local var = A.Var(id)
     if not var then return end
+    A.HubResolve(var.snap)
     DropStale()
     if job then A.Msg("Still loading " .. job.name .. ".") return end
-    A.ShowChecklist(id)
+    -- 2026.12.16.02 (SB5): a shared build made on another class says first what comes along
+    A.SharedCheck(id, function() A.ShowChecklist(id) end)
 end
 
 function A.Undo()

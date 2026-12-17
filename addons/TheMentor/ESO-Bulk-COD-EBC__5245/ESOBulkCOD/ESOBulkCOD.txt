@@ -1,0 +1,30 @@
+## Title: ESO Bulk COD
+## Author: TheMentor
+## Version: 1.0.0
+## AddOnVersion: 919
+## APIVersion: 101051
+## SavedVariables: ESOBulkCOD_Data
+## OptionalDependsOn: TamrielTradeCentre
+## Description: By TheMentor. Backpack pricing, saved packages, COD shipment previews and transaction history. Assisted COD and Help Center.
+
+Core/Constants.lua
+Localization/en.lua
+Storage/Migrations.lua
+Storage/SavedVariables.lua
+Core/Diagnostics.lua
+Adapters/InventoryAdapter.lua
+Engines/InventoryEngine.lua
+Adapters/TTCAdapter.lua
+Engines/PricingEngine.lua
+Engines/PackageEngine.lua
+Engines/ShipmentEngine.lua
+Adapters/MailAdapter.lua
+Engines/SafetyEngine.lua
+Engines/MailEngine.lua
+Engines/TransactionEngine.lua
+Engines/RecoveryEngine.lua
+Engines/AdvertisingEngine.lua
+UI/HelpContent.lua
+UI/MainWindow.lua
+ESOBulkCOD.lua
+Bindings.xml

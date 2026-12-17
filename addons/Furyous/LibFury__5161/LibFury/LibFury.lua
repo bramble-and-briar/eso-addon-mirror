@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121502  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121601  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -350,7 +350,10 @@ function L:New(cfg)
         if confirm then return confirm end
         local name = ADDON_NAME .. "FuryConfirm"
         local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
-        win:SetDrawTier(DT_HIGH)
+        -- 2026.12.16.01: the game's pop-up layer (medium, level 20, like ZO_Dialogs), over the Fury
+        -- windows and under the game's menus and tooltips.
+        win:SetDrawTier(T.POPUP_TIER)
+        win:SetDrawLevel(T.POPUP_LEVEL)
         win:SetDrawLayer(DL_OVERLAY)
         win:SetMouseEnabled(true)
         win:SetClampedToScreen(true)
@@ -765,7 +768,7 @@ function L:New(cfg)
         -- and T.OnTop gives it the window's place in the order.
         local frame = WINDOW_MANAGER:CreateTopLevelWindow(win:GetName() .. "FuryGripFrame")
         frame:SetMouseEnabled(false)
-        frame:SetDrawTier(DT_HIGH)
+        frame:SetDrawTier(win:GetDrawTier())
         frame:SetDrawLevel(win:GetDrawLevel())
         frame:SetAnchor(TOPLEFT, win, TOPLEFT, -GRIP_OUT, -GRIP_OUT)
         frame:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, GRIP_OUT, GRIP_OUT)
@@ -887,6 +890,16 @@ function L:New(cfg)
     local TOP_BASE = 20
     L.open = L.open or {}
 
+    -- 2026.12.16.01 (Albert: the game's Edit note pop-up showed behind Guild Toolset and would not
+    -- come forward). The game draws in three tiers, and a higher tier is always drawn over a lower
+    -- one; clicking only changes the order inside a tier. The game's own windows (inventory, guild
+    -- roster, mail) are LOW; its pop-ups (ZO_Dialogs) and the chat box are MEDIUM; menus, dropdown
+    -- lists and tooltips are HIGH. Fury windows were HIGH, so they covered every game pop-up.
+    -- Now they sit in the game windows' tier, and Fury's own pop-ups in the game pop-ups' place.
+    T.WINDOW_TIER = DT_LOW
+    T.POPUP_TIER = DT_MEDIUM
+    T.POPUP_LEVEL = ZO_MEDIUM_TIER_KEYBOARD_STANDARD_DIALOG
+
     function T.OnTop(win)
         local list, kept = L.open, {}
         for i = 1, #list do
@@ -895,13 +908,13 @@ function L:New(cfg)
         end
         kept[#kept + 1] = win
         L.open = kept
-        win:SetDrawTier(DT_HIGH)
+        win:SetDrawTier(T.WINDOW_TIER)
         for i = 1, #kept do
             local w = kept[i]
             w:SetDrawLevel(TOP_BASE + i)
             -- LIB 39: the window's resize frame keeps the window's place in the order.
             if w.furyGripFrame then
-                w.furyGripFrame:SetDrawTier(DT_HIGH)
+                w.furyGripFrame:SetDrawTier(T.WINDOW_TIER)
                 w.furyGripFrame:SetDrawLevel(TOP_BASE + i)
             end
         end
@@ -2361,7 +2374,7 @@ function L:New(cfg)
         local function BuildWalk()
             win = WINDOW_MANAGER:CreateTopLevelWindow(name)
             win:SetDimensions(WK_W, WK_H)
-            win:SetDrawTier(DT_HIGH)
+            win:SetDrawTier(T.WINDOW_TIER)
             win:SetMouseEnabled(true)
             win:SetMovable(true)
             win:SetClampedToScreen(true)
@@ -2417,7 +2430,7 @@ function L:New(cfg)
         local function Build()
             win = WINDOW_MANAGER:CreateTopLevelWindow(name)
             win:SetDimensions(SW_W, SW_H)
-            win:SetDrawTier(DT_HIGH)
+            win:SetDrawTier(T.WINDOW_TIER)
             win:SetMouseEnabled(true)
             win:SetMovable(true)
             win:SetClampedToScreen(true)

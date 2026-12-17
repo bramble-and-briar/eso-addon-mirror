@@ -32,6 +32,9 @@
 --   price, expires, seen) -> index; Store.RemoveListing(p, index) (the later listings move down one);
 --   Store.NumListings(p);
 --   Store.Listing(p, index) -> count, price, expires, seen
+--   Store.SoldMark(p) -> time, eventId     the last sale of the guild's history read for its listings (capture/Sold),
+--   Store.SetSoldMark(p, time, eventId)    0, 0 where none; saved with the listings. The event id is saved as its
+--        decimal digits: an id of the game's may pass 2^31, which no saved number here reaches (design review D1)
 -- Currencies: Store.WriteCurrency(characterId, currencyType, value) (0 removes it); Store.Currency(...) -> amount
 local AI = AllInventories
 local Saved, Kinds, Record, Link, Items, Postings, Forms, Policy =
@@ -480,6 +483,16 @@ end
 function Store.Listing(p, index)
   local t = tbl[p]
   return t.c[index], t.price[index], t.expires[index], t.seen[index]
+end
+
+function Store.SoldMark(p)
+  local t = tbl[p]
+  return t.soldTime or 0, tonumber(t.soldId) or 0
+end
+
+function Store.SetSoldMark(p, time, eventId)
+  local t = tbl[p]
+  t.soldTime, t.soldId = time, string.format("%.0f", eventId)
 end
 
 function Store.ListingItem(p, index)

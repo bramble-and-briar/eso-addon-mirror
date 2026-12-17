@@ -125,7 +125,7 @@ function Runs.Attach(parent, field, width, options)
     parent[field] = { base = {}, recent = {} }
   end
   local stride = KEY + width
-  local cap = floor((Digits.LONGEST - 1) / stride)
+  local cap = floor((GM.Text.LONGEST - 1) / stride)
   local fresh = floor(((options and options.recent or RECENT_BYTES) - 1) / stride)
   local R = {
     parent = parent, field = field, s = parent[field], w = width, stride = stride,

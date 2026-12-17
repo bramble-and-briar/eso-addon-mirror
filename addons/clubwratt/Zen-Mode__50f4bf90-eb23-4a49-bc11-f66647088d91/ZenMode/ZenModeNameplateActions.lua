@@ -27,9 +27,6 @@ local GameEntry = ZenMode.GameEntryActions
 
 local STATE_CHANGE = "StateChange"
 
--- Whether add-on code may read the settings, to say in the log what a write left behind.
-local readBackOpen = false
-
 ---@return string|nil missing In words what this client lacks for it; nil where all is there
 local function MissingScreenshotMode()
     local screen = rawget(_G, "SCREENSHOT_MODE_GAMEPAD")
@@ -62,17 +59,6 @@ local function Guarded(after)
             pcall(Fail, "Error: " .. string.sub(tostring(err), 1, 300))
         end
     end
-end
-
----@return string
-local function ReadBack()
-    if not readBackOpen then
-        return ""
-    end
-    return ", read back as " .. Utils.Describe(
-        GetSetting_Bool(SETTING_TYPE_NAMEPLATES, NAMEPLATE_TYPE_ALL_NAMEPLATES),
-        GetSetting_Bool(SETTING_TYPE_NAMEPLATES, NAMEPLATE_TYPE_ALL_HEALTHBARS),
-        GetSetting_Bool(SETTING_TYPE_NAMEPLATES, NAMEPLATE_TYPE_GROUP_INDICATORS))
 end
 
 ---A step is made: take the next one, and have the visibility tick hide again a UI the listener showed.
@@ -109,7 +95,6 @@ local function Read()
         state.savedVars.nameplatesHeld = { nameplates = nameplates, healthBars = healthBars, groupIndicators = groupIndicators }
         live.known, live.nameplates, live.healthBars, live.groupIndicators = true, nameplates, healthBars, groupIndicators
         live.busy = false
-        ZenMode.Log("nameplates: the player's own are " .. Utils.Describe(nameplates, healthBars, groupIndicators))
         AfterStep()
     end))
 end
@@ -134,7 +119,6 @@ local function Write(nameplates, healthBars, groupIndicators)
         end
         live.known, live.nameplates, live.healthBars, live.groupIndicators = true, nameplates, healthBars, groupIndicators
         live.busy = false
-        ZenMode.Log("nameplates: set to " .. Utils.Describe(nameplates, healthBars, groupIndicators) .. ReadBack())
         AfterStep()
     end))
 end
@@ -184,14 +168,9 @@ function ZenModeNameplateActions.Initialize()
     local live = ZenMode.state.nameplates
     local missing = GameEntry.Missing() or MissingScreenshotMode()
     if missing then
-        ZenMode.Log("nameplates left alone: " .. missing)
         return
     end
     live.available = true
-    readBackOpen = not (IsPrivateFunction("GetSetting_Bool") or IsProtectedFunction("GetSetting_Bool"))
-    ZenMode.Log(string.format(
-        "nameplates: switched by the game's own code on its frame (to add-ons SetSetting is %s, GetSetting_Bool is %s)",
-        IsPrivateFunction("SetSetting") and "closed" or "open", readBackOpen and "open" or "closed"))
 end
 
 ZenMode.NameplateActions = ZenModeNameplateActions

@@ -1,4 +1,4 @@
--- TraderDetours: from the trader's own screens into the add-on's. Four buttons, three on Triangle held (quinary),
+-- TraderDetours: from the trader's own screens into the add-on's. Five buttons, three on Triangle held (quinary),
 -- each on a group of the game's own (TraderStock):
 --   on a results row      "View Listings": the row's item
 --   on the Sell tab       "Market": the item under the cursor of his bag; and "View Listings" on Square held
@@ -9,27 +9,26 @@
 --                         tending to hold Square to look for the listings", and of the game's search kept on Square
 --                         pressed: "Thats not something we want, we shouldnt need to search within the base game
 --                         trader UI"
---   on the Listings tab   "Market": the item of his listing under the cursor
+--   on the Listings tab   "Market": the item of his listing under the cursor; and "View Listings" on Square held,
+--                         the same press, the game's "Search For Item" taken off there as well
+--                         (tradinghouse_listings_gamepad.lua:155-169): James, 2026-12-16: "when I'm looking at my
+--                         listings, there's still a place where Holding Square is searching the trader rather
+--                         than opening up our own listings. I want Holding Square to show our own listings"
 -- Placed at the load where the part is on (game/Parts, Parts.trader); off, the tabs keep the game's own buttons.
 -- A press opens the place "itemListings" with given = { item, kind } (the facts' numbers of the link under the
--- cursor, as the item feature's own View Listings gives them), inside the trader's scene (the host "trader"); the
--- shell's Back returns to the tab or the results. Where no screen opens (Nav has no such place, or the shell
--- refuses) the item's card is
--- asked for by its action's id, Actions.Get("card").run(link, place), where a feature declares one: from a
--- results row the place handed over is { given = { total, stack } } of that listing, which the card words as its
--- "Here:" line. An item the facts hold nothing of has neither: one line says so.
+-- cursor) inside the trader's scene (the host "trader"), by the item feature's action of Square held on an item
+-- met on the game's screens, Actions.Get("listingsOf").run(link, from); the shell's Back returns to the tab or the
+-- results. Where no screen opens the action shows the item's card: from a results row the place handed over gives
+-- { total, stack } of that listing, which the card words as its "Here:" line. An item the facts hold nothing of has
+-- neither: one line says so.
 --
 -- View Listings is in sight with a listing under the results' cursor and no scan and no page turning under way;
 -- Market with an item under the tab's cursor.
 local GM = GuildMarket
-local Log = GM.Log
 local Flow = GM.Flow
 local TradingHouse = GM.TradingHouse
-local Items = GM.Items
 local Scan = GM.Scan
 local Actions = GM.Actions
-local Nav = GM.Nav
-local Shell = GM.Shell
 local Stock = GM.TraderStock
 local TraderHost = GM.TraderHost
 local FindDeals = GM.FindDeals
@@ -39,22 +38,12 @@ local Parts = GM.Parts
 
 local TraderDetours = {}
 
-TraderDetours.PLACE = "itemListings"
+local LISTINGS = "listingsOf"   -- the item feature's action: Square held on an item of the game's screens
 
 local function Open(link, from, here)
-  if not link then
-    return
+  if link then
+    Actions.Get(LISTINGS).run(link, { name = from, host = TraderHost.NAME, given = here and here.given })
   end
-  local item, kind = Items.Find(link)
-  if item and Nav.Place(TraderDetours.PLACE) and Shell.Open(TraderDetours.PLACE, { item = item, kind = kind }, { host = TraderHost.NAME }) then
-    return
-  end
-  local card = Actions.Get("card")
-  if item and card then
-    Log.Add("trader T03", "no screen for the item under the cursor of %s: its card", from)
-    return card.run(link, here)
-  end
-  Log.Add("trader T03", "no screen and no card for the item under the cursor of %s", from)
 end
 
 local function Sold()
@@ -63,6 +52,14 @@ end
 
 local function Sell()
   Open(Stock.SellItem(), "the Sell tab")
+end
+
+local function Listed()
+  return Stock.ListedItem() ~= nil
+end
+
+local function Listing()
+  Open(Stock.ListedItem(), "the Listings tab")
 end
 
 Signal.On(Loop.LOADED, function()
@@ -83,9 +80,9 @@ Signal.On(Loop.LOADED, function()
   Stock.Buttons("sell", { { button = "quinary", name = "Market", shown = Sold, run = Sell },
     { button = "quaternary", name = "View Listings", shown = Sold, run = Sell,
       takes = true } })
-  Stock.Buttons("listings", { { button = "quinary", name = "Market",
-    shown = function() return Stock.ListedItem() ~= nil end,
-    run = function() Open(Stock.ListedItem(), "the Listings tab") end } })
+  Stock.Buttons("listings", { { button = "quinary", name = "Market", shown = Listed, run = Listing },
+    { button = "quaternary", name = "View Listings", shown = Listed, run = Listing,
+      takes = true } })
 end)
 
 GM.TraderDetours = TraderDetours

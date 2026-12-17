@@ -4,6 +4,8 @@
 --   Signal.On(name, fn)        fn(...) hears every emit from the next one on; adding it twice changes nothing
 --   Signal.Off(name, fn)       fn hears no emit after the one under way
 --   Signal.Emit(name, ...)     calls every listener with the values, in the order they were added
+--   Signal.Has(name)           whether the signal is declared: a listener of a part that may be left out
+--                              (features/diag, removable whole) asks before it listens
 --
 -- A name that was not declared is an error at the call, so a misspelt name is found where it is written.
 -- Each listener runs guarded: one that throws is written to the log once and the rest still hear.
@@ -26,6 +28,10 @@ local function Declared(name)
     error("signal \"" .. tostring(name) .. "\" was not declared", 3)
   end
   return signal
+end
+
+function Signal.Has(name)
+  return signals[name] ~= nil
 end
 
 function Signal.Declare(name)

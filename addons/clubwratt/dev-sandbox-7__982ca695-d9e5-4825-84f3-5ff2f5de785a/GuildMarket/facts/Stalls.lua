@@ -1,6 +1,7 @@
 -- Stalls: whom each guild hired as its trader and how many members it counted, by trader week, as Smart Trader
 -- gives them (game/SmartTrader.Guild), kept for later: a stall's volume by its hired trader (James: "certain stalls
--- people go to first in that district") and a store's size by its members. Nothing reads it but the dump.
+-- people go to first in that district") and a store's size by its members. The hired trader is read by a stall's sell
+-- rate and the Stalls' Stall cell (docs/METRICS.md 6.12, 7.3); the members by nothing yet.
 --
 --   Stalls.Note(guildId, hired, members, untilTime) -> true or false   the guild's of the trader week that ends at
 --                                 untilTime (Stands.Note's): the hired trader's name (nothing: not known) and its
@@ -8,6 +9,15 @@
 --                                 older week than the newest kept, an id with no place, no room for a new name)
 --   Stalls.Of(guildId, k) -> hired, members   k weeks before the newest week kept (0 for it, to 8); nothing for
 --                                 either not known
+--   Stalls.Hired(guildId, now) -> hired         the trader it hired in the week `now` falls in; nothing where not
+--                                 known
+--   Stalls.Weeks(now, out, each) -> n   for each guild with a record kept, in the order kept: fills out[1] with the
+--                                 number of the trader it hired this week (the week `now` falls in) and out[k + 1]
+--                                 with that of k weeks before (to 8), 0 where none was noted, and calls
+--                                 each(guildId). Counted from `now`'s week, as Stands.Weeks. A hired trader's number
+--                                 stands for its name for good, so two guilds of one number hired one trader: they
+--                                 held one stall. One walk; n the guilds walked
+--   Stalls.Version() -> a count that rises whenever what is kept moved
 --
 -- What is saved, at world.stalls: { untilHours, names, rows }. `names`: the hired traders' names, each once, a
 -- name's number its position (the game's traders are a fixed few hundred). `rows`: texts of at most 1,763 bytes of
@@ -33,6 +43,7 @@ local MOST2 = Digits.Most(2)
 
 local store = nil
 local buf = {}
+local version = 0
 
 local function Sound(s)
   if type(s) ~= "table" or type(s.untilHours) ~= "number" or type(s.names) ~= "table" or type(s.rows) ~= "table" then
@@ -59,7 +70,7 @@ end, function(w)
     w.stalls = nil
   end
   w.stalls = w.stalls or { untilHours = 0, names = {}, rows = {} }
-  store = w.stalls
+  store, version = w.stalls, version + 1
 end)
 
 -- The guild's record: its text, where it begins and the text's place in `rows`; nothing where it has none.
@@ -121,7 +132,7 @@ function Stalls.Note(guildId, hired, members, untilTime)
     if store.untilHours > 0 then
       Roll(floor((hours - store.untilHours) / WEEK_HOURS + 0.5))
     end
-    store.untilHours = hours
+    store.untilHours, version = hours, version + 1
   end
   local count = type(members) == "number" and members > 0 and (members < MOST2 and floor(members) or MOST2) or 0
   local n = Put(buf, 0, number, 2)
@@ -129,9 +140,12 @@ function Stalls.Note(guildId, hired, members, untilTime)
   local week = Digits.Text(buf, 1, n)
   local text, at, k = Find(guildId)
   if text then
-    store.rows[k] = sub(text, 1, at + ID - 1) .. week .. sub(text, at + ID + 4)
+    if sub(text, at + ID, at + ID + 3) ~= week then
+      store.rows[k], version = sub(text, 1, at + ID - 1) .. week .. sub(text, at + ID + 4), version + 1
+    end
     return true
   end
+  version = version + 1
   n = Put(buf, 0, guildId, ID)
   for _ = 1, 4 * (WEEKS - 1) do
     n = Put(buf, n, 0, 1)
@@ -153,6 +167,42 @@ function Stalls.Of(guildId, k)
   end
   local number, members = Get2(text, at + ID + k * 4), Get2(text, at + ID + k * 4 + 2)
   return number > 0 and store.names[number] or nil, members > 0 and members or nil
+end
+
+-- How many weeks the week `now` falls in lies past the newest week kept (0: it is that week).
+local function Shift(now)
+  local ends = Saved.OfHours(store.untilHours)
+  return now >= ends and floor((now - ends) / (WEEK_HOURS * 3600)) + 1 or 0
+end
+
+function Stalls.Hired(guildId, now)
+  if store.untilHours == 0 then
+    return nil
+  end
+  return (Stalls.Of(guildId, -Shift(now)))
+end
+
+function Stalls.Weeks(now, out, each)
+  if store.untilHours == 0 then
+    return 0
+  end
+  local shift, n, rows = Shift(now), 0, store.rows
+  for k = 1, #rows do
+    local text = rows[k]
+    for at = 1, #text, SIZE do
+      for week = 1, WEEKS do
+        local kept = week - shift
+        out[week] = kept >= 1 and Get2(text, at + ID + (kept - 1) * 4) or 0
+      end
+      n = n + 1
+      each(Get5(text, at))
+    end
+  end
+  return n
+end
+
+function Stalls.Version()
+  return version
 end
 
 GM.Stalls = Stalls

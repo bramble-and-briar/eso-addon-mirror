@@ -59,7 +59,7 @@ end
 -- ---------------------------------------------------------------------------------------------------------------------
 
 local function getTextIfRequiredAddonNotRunning(textKeyIfNotRunning, addonTableToCheck)
-    if istable(addonTableToCheck) then return nil end
+    if PA.HelperFunctions.istable(addonTableToCheck) then return nil end
     return GetString(textKeyIfNotRunning)
 end
 

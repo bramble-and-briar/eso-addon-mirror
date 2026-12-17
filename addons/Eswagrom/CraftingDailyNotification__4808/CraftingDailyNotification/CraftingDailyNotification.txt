@@ -2,7 +2,7 @@
 ## APIVersion: 101051
 ## Author: |c00FF00@Eswagrom & lousytourist + AI help|r
 ## Version: 1.0
-## AddOnVersion: 1.2
+## AddOnVersion: 1.4
 ## DependsOn: LibAddonMenu-2.0>=43
 ## SavedVariables: CraftingDailyNotificationSavedVariables 
 

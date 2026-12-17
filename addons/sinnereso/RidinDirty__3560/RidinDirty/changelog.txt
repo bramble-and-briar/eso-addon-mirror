@@ -1,7 +1,7 @@
-2026.12.11
-- Re-added the Teleport & EasyTravel /tp compatability check.
-- Fixed nil error if you typed /tp and nothing else.
-- Improved loot & junk manager performance.
+2026.12.16
+- Standardized most chat and visual onscreen element colors. Will be reviewing/tweaking this for some time as there were many changes here.
+- Added item icon to custom withdraw window so you can see what your withdrawing.
+- More efficiency tweaks around inventory and banking.
 ** POSSIBLE FUTURE OPTIONS **
 - bank manager toggle oddities.
 - improve avt efficiency

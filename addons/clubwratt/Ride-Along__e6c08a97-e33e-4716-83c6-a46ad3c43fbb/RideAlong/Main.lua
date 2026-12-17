@@ -15,8 +15,6 @@ local function Initialize()
     SLASH_COMMANDS["/ridealong"] = RideAlong.SlashCommandActions.HandleCommand
 
     RideAlong.RideActions.Initialize()
-
-    RideAlong.Log(string.format("Loaded v%s", RideAlong.version))
 end
 
 EVENT_MANAGER:RegisterForEvent(RideAlong.name, EVENT_ADD_ON_LOADED, function(_eventId, addonName)

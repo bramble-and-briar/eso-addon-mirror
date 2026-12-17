@@ -1,7 +1,7 @@
 ## Title: Snipers Friend
 ## Author: clubwratt
-## Version: 0.9.0
-## APIVersion: 101049 101050
+## Version: 0.9.1
+## APIVersion: 101051 101052
 ## Description: Reticle dot in place of the crosshair, and unlocked camera sensitivity, height and distance. Settings via the Add-Ons menu (LibHarvensAddonSettings) or /sf.
 ## SavedVariables: SnipersFriendSavedVars
 ## OptionalDependsOn: LibHarvensAddonSettings

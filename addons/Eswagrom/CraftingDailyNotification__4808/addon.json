@@ -15,10 +15,10 @@
   "content_id": "esoui:4808",
   "deleted": false,
   "directories": [
-    "CraftingDailyNotification v1.3"
+    "CraftingDailyNotification"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4808/",
-  "fingerprint": "63cc3a7cdabde9f44c8c21bf1787e7988e313c6fe5d2d7f6f15f75f735be9d46",
+  "fingerprint": "b59e8c943be6c984c65eb3229e8963872694daf81b3df6bb8691f990e062f7f5",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17247.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw17248.jpg",
@@ -31,11 +31,11 @@
   "source_id": "4808",
   "source_url": "https://www.esoui.com/downloads/info4808-CraftingDailyNotification.html",
   "stats": {
-    "downloads": 262,
+    "downloads": 294,
     "favorites": 0,
-    "monthly_downloads": 59
+    "monthly_downloads": 76
   },
   "title": "CraftingDailyNotification",
-  "updated_at": 1797413265000,
-  "version": "1.3"
+  "updated_at": 1797445678000,
+  "version": "1.4"
 }

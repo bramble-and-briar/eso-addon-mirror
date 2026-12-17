@@ -7,8 +7,8 @@
 ## Title: Collectibles Tracker
 ## Description: Improved interface for tracking the collection of collectibles
 ## Author: @code65536
-## Version: 3.6.6.1
-## AddOnVersion: 306061
+## Version: 3.6.7
+## AddOnVersion: 306070
 ## APIVersion: 101051 101052
 ## SavedVariables: CollectiblesTrackerSavedVariables ACACUC_CollectiblesTracker
 ## DependsOn: LibExtendedJournal>=206000

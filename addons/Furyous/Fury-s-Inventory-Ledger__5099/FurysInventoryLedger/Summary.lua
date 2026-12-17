@@ -62,15 +62,16 @@ end
 ------------------------------------------------------------------------------
 -- Aggregation
 ------------------------------------------------------------------------------
-local function Bump(tbl, key, qty, value)
+local function Bump(tbl, key, qty, value, market)
     local e = tbl[key]
     if not e then
-        e = { name = key, qty = 0, stacks = 0, value = 0 }
+        e = { name = key, qty = 0, stacks = 0, value = 0, market = 0 }
         tbl[key] = e
     end
     e.qty    = e.qty + qty
     e.stacks = e.stacks + 1
     e.value  = e.value + value
+    e.market = e.market + market
     return e
 end
 
@@ -92,8 +93,15 @@ function FIL.SummaryAggregate()
     local goldName = zo_strformat("<<1>>", GetCurrencyName(CURT_MONEY, false, false))
     local furnType = GetString("SI_ITEMTYPE", ITEMTYPE_FURNISHING)
 
+    -- 2026.12.16.01: market value (Price.lua), when it is turned on and a price addon is there.
+    -- A price not looked up yet is noted (P.Want) and r.reading is set: the Summary draws again
+    -- once the prices are in (Draw starts that).
+    local P = FIL.Price
+    local market = P.On() and P.Source() ~= nil
+    if market then P.Begin() end
     local r = {
         qty = 0, stacks = 0, value = 0, unique = 0,
+        market = 0, marketOn = market, reading = false, noPrice = 0, noPriceSeen = {},
         byLoc = {}, byType = {}, byQuality = {}, byItem = {}, cur = {}, chars = {},
         goldName = goldName,
     }
@@ -119,15 +127,26 @@ function FIL.SummaryAggregate()
                 local itype = info and info.itype or furnType
                 if itype == "" then itype = "Other" end
                 local value = (info and info.value or 0) * it.q
-
-                r.qty, r.stacks, r.value = r.qty + it.q, r.stacks + 1, r.value + value
-                Bump(r.byLoc, cont.location, it.q, value)
-                Bump(r.byType, itype, it.q, value)
-                if info and info.qnum then
-                    Bump(r.byQuality, info.quality, it.q, value).order = info.qnum
+                local key = info and (itype .. ":" .. tostring(info.id)) or ("name:" .. tostring(it.n))
+                local worth = 0
+                if market and P.Sellable(it) then
+                    worth = P.Worth(it.l, it.q)
+                    if worth == nil then
+                        P.Want(it.l)
+                        r.reading, worth = true, 0
+                    elseif P.Get(it.l) == false and not r.noPriceSeen[key] then
+                        r.noPriceSeen[key] = true
+                        r.noPrice = r.noPrice + 1
+                    end
                 end
 
-                local key = info and (itype .. ":" .. tostring(info.id)) or ("name:" .. tostring(it.n))
+                r.qty, r.stacks, r.value, r.market = r.qty + it.q, r.stacks + 1, r.value + value, r.market + worth
+                Bump(r.byLoc, cont.location, it.q, value, worth)
+                Bump(r.byType, itype, it.q, value, worth)
+                if info and info.qnum then
+                    Bump(r.byQuality, info.quality, it.q, value, worth).order = info.qnum
+                end
+
                 local item = r.byItem[key]
                 if not item then
                     item = { name = info and info.name or it.n or "?", itype = itype, qty = 0, stacks = 0, value = 0, places = {} }
@@ -181,6 +200,13 @@ function FIL.RecordSnapshot(r)
     r = r or FIL.SummaryAggregate()
     local snap = { items = r.qty, value = r.value, cur = {} }
     for name, c in pairs(r.cur) do snap.cur[name] = c.total end
+    -- 2026.12.16.01: the market value, once every price is in (a half-read total is not saved)
+    local today = acct.history and acct.history[Day(0)]
+    if r.marketOn and not r.reading then
+        snap.market = r.market
+    else
+        snap.market = today and today.market
+    end
     SaveSnapshot(acct, snap)
 end
 
@@ -208,6 +234,7 @@ function FIL.RecordTotals()
     for _, cont in pairs(acct.shared) do add(cont) end
     local today = acct.history and acct.history[Day(0)]
     snap.value = today and today.value
+    snap.market = today and today.market   -- 2026.12.16.01
     SaveSnapshot(acct, snap)
 end
 
@@ -458,8 +485,11 @@ local function Table(cols, rows)
     end
 end
 
-local function Tile(index, value, caption, change, delta, valueColor)
-    local width, gap = 145, 10
+-- 2026.12.16.01: seven tiles with Market value on; they get narrower to fit the page.
+local tileCount = 6
+local function Tile(index, value, caption, change, delta, valueColor, changeColor)
+    local gap = 10
+    local width = zo_min(145, zo_floor((CONTENT_WIDTH - (tileCount - 1) * gap) / tileCount))
     local x = (index - 1) * (width + gap)
     NewRect(x, y, width, 86, T.STRIPE)
     NewRect(x, y, width, 2, T.VIOLET)
@@ -469,7 +499,7 @@ local function Tile(index, value, caption, change, delta, valueColor)
     if TextWidth(font, value) > width - 16 then font = "$(ANTIQUE_FONT)|17|soft-shadow-thick" end
     NewLabel(x + 8, y + 8, width - 16, 34, value, font, valueColor or T.TEXT, TEXT_ALIGN_CENTER)
     NewLabel(x + 8, y + 42, width - 16, 20, caption, "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.SUB, TEXT_ALIGN_CENTER)
-    NewLabel(x + 8, y + 60, width - 16, 20, change or "", "$(ANTIQUE_FONT)|16|soft-shadow-thin", ChangeColor(delta), TEXT_ALIGN_CENTER)
+    NewLabel(x + 8, y + 60, width - 16, 20, change or "", "$(ANTIQUE_FONT)|16|soft-shadow-thin", changeColor or ChangeColor(delta), TEXT_ALIGN_CENTER)
 end
 
 ------------------------------------------------------------------------------
@@ -564,6 +594,12 @@ local function Draw()
     local acct = FIL.GetAccount()
     local r = FIL.SummaryAggregate()
     FIL.RecordSnapshot(r)
+    -- 2026.12.16.01: prices still to look up are looked up in steps; then the page is drawn again
+    if r.reading then
+        FIL.Price.Warm("summary", function()
+            if SCENE_MANAGER:IsShowing(FIL.SUMMARY_SCENE) then FIL.RefreshSummary() end
+        end)
+    end
 
     local history = acct.history or {}
     local yesterday, yDay = Baseline(history, Day(1))
@@ -571,6 +607,8 @@ local function Draw()
     -- 2026.12.13.04: the vendor value is only saved on days the Summary is opened, so its change
     -- is counted from the last such day (the tile names the day when it is not yesterday).
     local valueBase, vDay = Baseline(history, Day(1), "value")
+    local marketBase, mDay = Baseline(history, Day(1), "market")   -- 2026.12.16.01
+    local P = FIL.Price
 
     -- Characters on this account right now, to tell scanned, missing and deleted ones apart.
     local onAccount, numOnAccount = {}, GetNumCharacters()
@@ -614,14 +652,48 @@ local function Draw()
     local goldText,  goldDelta  = vsYesterday(r.gold, nil, r.goldName)
     if LibFury:HidesGold() then goldText, goldDelta = "", nil end   -- 1.8.20: Stealth mode
     local valueText, valueDelta = vsYesterday(r.value, "value", nil, valueBase, vDay)
+    tileCount = r.marketOn and 7 or 6
     Tile(1, Num(r.qty),    "Items",           itemsText, itemsDelta)
     Tile(2, Num(r.unique), "Different items", "")
     Tile(3, Num(r.stacks), "Stacks",          "")
     Tile(4, Gold(r.gold),  r.goldName,        goldText, goldDelta, T.GOLD)
     Tile(5, Num(r.value),  "Vendor value",    valueText, valueDelta)
-    Tile(6, zo_strformat("<<1>>/<<2>>", scanned, numOnAccount), "Characters read",
+    -- 2026.12.16.01: Market value, with how old the prices are when they are out of date
+    if r.marketOn then
+        if r.reading then
+            Tile(6, "...", "Market value", "reading prices", nil, nil, T.MUTED)
+        elseif P.IsOld() then
+            Tile(6, Num(r.market), "Market value", zo_strformat("<<1>> days old", P.AgeDays()), nil, nil, T.WARN)
+        else
+            local marketText, marketDelta = vsYesterday(r.market, "market", nil, marketBase, mDay)
+            Tile(6, Num(r.market), "Market value", marketText, marketDelta)
+        end
+    end
+    Tile(tileCount, zo_strformat("<<1>>/<<2>>", scanned, numOnAccount), "Characters read",
         (scanned < numOnAccount) and "log in on the rest" or "all read")
     y = y + 86
+
+    -- 2026.12.16.01: where the market value comes from, and what to know about it
+    if P.On() then
+        local small = "$(ANTIQUE_FONT)|16|soft-shadow-thin"
+        y = y + 6
+        if not r.marketOn then
+            NewLabel(0, y, CONTENT_WIDTH, 20, P.NEED_TEXT, small, T.WARN)
+            y = y + 22
+        else
+            local old = P.OldText()
+            if old then
+                NewLabel(0, y, CONTENT_WIDTH, 20, old, small, T.WARN)
+                y = y + 22
+            end
+            NewLabel(0, y, CONTENT_WIDTH, 20, "Market value: " .. P.HowText() .. ". Only unbound items that are not stolen count.", small, T.MUTED)
+            y = y + 22
+            if r.noPrice > 0 and not r.reading then
+                NewLabel(0, y, CONTENT_WIDTH, 20, zo_strformat("<<1>> kinds of item have no price and are left out of the total. The inventory window shows them as \"no price\".", Num(r.noPrice)), small, T.WARN)
+                y = y + 22
+            end
+        end
+    end
 
     -- Still to read: only drawn while something is missing, so a new player sees what to do next.
     local todo = {}
@@ -697,19 +769,40 @@ local function Draw()
 
     GoldChart(history, r.goldName)
 
+    -- 2026.12.16.01: the Market value column, when it is on
+    local function MarketCell(e)
+        if r.reading then return "..." end
+        return Num(e.market)
+    end
+    local function Cols(first)
+        if r.marketOn then
+            return {
+                { first, 250, LEFT }, { "Items", 120, RIGHT }, { "Stacks", 110, RIGHT },
+                { "Vendor value", 150, RIGHT }, { "Market value", 160, RIGHT }, { "Share of items", 130, RIGHT },
+            }
+        end
+        return {
+            { first, 300, LEFT }, { "Items", 150, RIGHT }, { "Stacks", 150, RIGHT },
+            { "Vendor value", 170, RIGHT }, { "Share of items", 150, RIGHT },
+        }
+    end
+    local function Cells(name, e)
+        if r.marketOn then
+            return { name, Num(e.qty), Num(e.stacks), Num(e.value), MarketCell(e), Pct(e.qty, r.qty) }
+        end
+        return { name, Num(e.qty), Num(e.stacks), Num(e.value), Pct(e.qty, r.qty) }
+    end
+
     -- Where it is
     local locRows = {}
     for _, name in ipairs(LOCATION_ORDER) do
         local e = r.byLoc[name]
         if e then
-            locRows[#locRows + 1] = { cells = { name, Num(e.qty), Num(e.stacks), Num(e.value), Pct(e.qty, r.qty) } }
+            locRows[#locRows + 1] = { cells = Cells(name, e) }
         end
     end
     Section("Where it is")
-    Table({
-        { "Location", 300, LEFT }, { "Items", 150, RIGHT }, { "Stacks", 150, RIGHT },
-        { "Vendor value", 170, RIGHT }, { "Share of items", 150, RIGHT },
-    }, locRows)
+    Table(Cols("Location"), locRows)
 
     -- Space left: the bank and storage here, each character's bag in the Characters table.
     local spaceRows = {}
@@ -742,24 +835,18 @@ local function Draw()
     -- By item type
     local typeRows = {}
     for _, e in ipairs(SortedValues(r.byType, ByQtyDesc)) do
-        typeRows[#typeRows + 1] = { cells = { e.name, Num(e.qty), Num(e.stacks), Num(e.value), Pct(e.qty, r.qty) } }
+        typeRows[#typeRows + 1] = { cells = Cells(e.name, e) }
     end
     Section("By item type", zo_strformat("<<1>> types", #typeRows))
-    Table({
-        { "Item type", 300, LEFT }, { "Items", 150, RIGHT }, { "Stacks", 150, RIGHT },
-        { "Vendor value", 170, RIGHT }, { "Share of items", 150, RIGHT },
-    }, typeRows)
+    Table(Cols("Item type"), typeRows)
 
     -- By quality
     local qualRows = {}
     for _, e in ipairs(SortedValues(r.byQuality, function(a, b) return a.order < b.order end)) do
-        qualRows[#qualRows + 1] = { cells = { e.name, Num(e.qty), Num(e.stacks), Num(e.value), Pct(e.qty, r.qty) } }
+        qualRows[#qualRows + 1] = { cells = Cells(e.name, e) }
     end
     Section("By quality")
-    Table({
-        { "Quality", 300, LEFT }, { "Items", 150, RIGHT }, { "Stacks", 150, RIGHT },
-        { "Vendor value", 170, RIGHT }, { "Share of items", 150, RIGHT },
-    }, qualRows)
+    Table(Cols("Quality"), qualRows)
 
     -- Most owned
     local itemRows = {}

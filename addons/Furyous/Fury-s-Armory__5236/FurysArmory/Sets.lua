@@ -91,6 +91,29 @@ function A.SlotsFor(loc)
     return out
 end
 
+-- 2026.12.15.54 (Albert: Mythic said "No slot is marked Mythic yet" while he owns Oakensoul Ring):
+-- the slots a set of this location starts with. Mythic works without marking a slot first: with
+-- none marked, it gets the slots your own mythics go in (a ring: Ring 2).
+function A.BaseSlots(loc, pool)
+    local out = A.SlotsFor(loc)
+    if loc ~= "mythic" or #out > 0 then return out end
+    local has = {}
+    for _, it in ipairs(pool or {}) do
+        if A.PieceInfo(it.link).mythic then
+            -- the last slot it fits (2026.12.15.56: this read the slot table before it existed)
+            local last
+            for _, e in ipairs(A.SET_SLOTS) do
+                if A.PieceFits(it.link, e) then last = e end
+            end
+            if last then has[last] = true end
+        end
+    end
+    for _, e in ipairs(A.SET_SLOTS) do
+        if has[e] then out[#out + 1] = e end
+    end
+    return out
+end
+
 -- This character's gear sets: { [id] = { id, name, loc, tags = { dps, heal, tank }, slots, gear, at } }.
 function A.Sets()
     local c = A.Char()
@@ -207,6 +230,36 @@ function A.PieceChoices(pool, e, filter, used)
         return A.PieceInfo(a.link).quality > A.PieceInfo(b.link).quality
     end)
     return list
+end
+
+-- 2026.12.15.53 (Albert searched "night terror" in a Body set and every slot said nothing fits:
+-- his three pieces are jewelry): where the pieces with that in their name do fit. Returns
+-- { { loc = "jewelry", n = 3 }, ... } in the order of A.SET_LOCS, without the location skip.
+function A.PiecesElsewhere(pool, filter, skip)
+    local count = {}
+    for _, it in ipairs(pool) do
+        local info = A.PieceInfo(it.link)
+        if zo_plainstrfind(zo_strlower(info.name .. " " .. (info.set or "") .. " " .. info.trait), filter) then
+            if info.mythic then
+                -- a mythic is a Mythic set, whatever its slot is marked
+                count.mythic = (count.mythic or 0) + 1
+            else
+                local seen = {}
+                for _, slot in ipairs(FITS[info.et] or {}) do
+                    local loc = A.SlotLoc(slot)
+                    if loc and not seen[loc] then
+                        seen[loc] = true
+                        count[loc] = (count[loc] or 0) + 1
+                    end
+                end
+            end
+        end
+    end
+    local out = {}
+    for _, l in ipairs(A.SET_LOCS) do
+        if l.id ~= skip and count[l.id] then out[#out + 1] = { loc = l.id, n = count[l.id] } end
+    end
+    return out
 end
 
 -- Auto-fill: the best piece of a set you own for a slot. A worn one first, then your bag, then
@@ -654,6 +707,52 @@ function A.GroupWhere(group, items)
 end
 
 -- The names of a group's sets, in the editor's order.
+-- 2026.12.15.49: a short form of a set's name for a group's name. Several words: their first
+-- letters ("Lucent Echoes" = LE, small words stay small: "Claw of Yolnahkriin" = CoY). One word:
+-- its first six letters ("Tremorscale" = Tremor).
+local SMALL = { of = true, the = true, ["and"] = true, a = true, an = true, ["in"] = true, to = true }
+function A.Abbrev(name)
+    local words = {}
+    for word in string.gmatch(name, "[^%s%-]+") do words[#words + 1] = word end
+    if #words == 0 then return "" end
+    if #words == 1 then return string.sub(words[1], 1, 6) end
+    local out = {}
+    for _, word in ipairs(words) do
+        local first = string.match(word, "^[%z\1-\127\194-\244][\128-\191]*") or ""
+        out[#out + 1] = SMALL[zo_strlower(word)] and zo_strlower(first) or zo_strupper(first)
+    end
+    return table.concat(out)
+end
+
+-- The game set most pieces of a gear set belong to (its own name when none does).
+function A.SetMainName(set)
+    local count, best, bestCount = {}, nil, 0
+    for _, g in ipairs(set.gear or {}) do
+        local name = A.PieceInfo(g.link).set
+        if name then
+            count[name] = (count[name] or 0) + 1
+            if count[name] > bestCount then best, bestCount = name, count[name] end
+        end
+    end
+    return best or set.name
+end
+
+-- A name for a group from its sets, in the order of the set locations: "LE / PW / Tremor".
+function A.GroupAutoName(picks)
+    local parts, seen = {}, {}
+    for _, loc in ipairs(A.GROUP_LOCS) do
+        local set = picks[loc] and A.Sets()[picks[loc]]
+        if set then
+            local short = A.Abbrev(A.SetMainName(set))
+            if short ~= "" and not seen[short] then
+                seen[short] = true
+                parts[#parts + 1] = short
+            end
+        end
+    end
+    return table.concat(parts, " / ")
+end
+
 function A.GroupSetNames(group)
     local all, names = A.Sets(), {}
     for _, loc in ipairs(A.GROUP_LOCS) do

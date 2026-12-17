@@ -1,8 +1,8 @@
-## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v2026.12.15.01|r
+## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v2026.12.16.04|r
 ## Description: Small comforts: select all, fishing, queue alert, gear lock, dungeons, combat log, @names, callouts, who pulled, both bars, stacks, armory, binding, auto eat, repair, charge, fewer pop-ups, leads, chat windows, group frames, resource bars, side panel, auto invite. All start off.
 ## Author: Furyous
-## Version: 2026.12.15.01
-## AddOnVersion: 2026121501
+## Version: 2026.12.16.04
+## AddOnVersion: 2026121604
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysQualityOfLife_SV
 ## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026121403 LibFoodDrinkBuff>=19
@@ -52,6 +52,7 @@ AutoInvite.xml
 AutoInvite.lua
 QuestTracker.lua
 Rapport.lua
+Tome.lua
 GearCheck.lua
 QuickPicker.lua
 BossTimer.lua

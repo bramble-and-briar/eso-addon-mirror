@@ -44,7 +44,7 @@ local function getPARepairProfileList()
     -- for profileNo = 1, PASavedVars.Repair.profileCounter do
     local highestProfileNo = _getHighestPARepairProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Repair[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Repair[profileNo]) then
             table.insert(profiles, PA.SavedVars.Repair[profileNo].name)
         end
     end
@@ -62,7 +62,7 @@ local function getPARepairProfileListValues()
     -- for profileNo = 1, PASavedVars.Repair.profileCounter do
     local highestProfileNo = _getHighestPARepairProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Repair[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Repair[profileNo]) then
             table.insert(profileValues, profileNo)
         end
     end
@@ -80,7 +80,7 @@ local function getPARepairInactiveProfileList()
     -- for profileNo = 1, PASavedVars.Repair.profileCounter do
     local highestProfileNo = _getHighestPARepairProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Repair[profileNo]) and profileNo ~= PA.SavedVars.Profile.Repair.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Repair[profileNo]) and profileNo ~= PA.SavedVars.Profile.Repair.activeProfile then
             table.insert(profiles, PA.SavedVars.Repair[profileNo].name)
         end
     end
@@ -95,7 +95,7 @@ local function getPARepairInactiveProfileListValues()
     -- for profileNo = 1, PASavedVars.Repair.profileCounter do
     local highestProfileNo = _getHighestPARepairProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Repair[profileNo]) and profileNo ~= PA.SavedVars.Profile.Repair.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Repair[profileNo]) and profileNo ~= PA.SavedVars.Profile.Repair.activeProfile then
             table.insert(profileValues, profileNo)
         end
     end
@@ -142,7 +142,7 @@ local function initPARepairDefaultProfile()
         -- at least one profile is existing, check with others
         local highestProfileNo = _getHighestPARepairProfileNo()
         for profileNo = 1, highestProfileNo do
-            if istable(PARSavedVars[profileNo]) then
+            if PA.HelperFunctions.istable(PARSavedVars[profileNo]) then
                 -- profile exists, make sure it has all default values
                 PAZO_SavedVars.CopyDefaults(PARSavedVars[profileNo], PA.MenuDefaults.PARepair)
             end
@@ -181,7 +181,7 @@ end
 ---------------------------------
 local function getPARepairActiveProfile()
     local activeProfile = PA.SavedVars.Profile.Repair.activeProfile
-    if (istable(PA.SavedVars.Repair[activeProfile])) then
+    if (PA.HelperFunctions.istable(PA.SavedVars.Repair[activeProfile])) then
         -- activeProfile is valid, return it
         PA.Repair.activeProfile = activeProfile
         return activeProfile
@@ -206,7 +206,7 @@ end
 ---------------------------------
 local function getPARepairActiveProfileName()
     local activeProfile = PA.SavedVars.Profile.Repair.activeProfile
-    if not istable(PA.SavedVars.Repair[activeProfile]) then return end
+    if not PA.HelperFunctions.istable(PA.SavedVars.Repair[activeProfile]) then return end
     return PA.SavedVars.Repair[activeProfile].name
 end
 
@@ -320,7 +320,7 @@ local function _getPARepairCurrentProfileCount()
     local profileCount = 0
     local PASavedVars = PA.SavedVars
     for profileNo = 1, PASavedVars.Repair.profileCounter do
-        if istable(PASavedVars.Repair[profileNo]) then
+        if PA.HelperFunctions.istable(PASavedVars.Repair[profileNo]) then
             profileCount = profileCount + 1
         end
     end

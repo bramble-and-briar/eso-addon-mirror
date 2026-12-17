@@ -44,7 +44,7 @@ local function getPABankingProfileList()
     -- for profileNo = 1, PASavedVars.Banking.profileCounter do
     local highestProfileNo = _getHighestPABankingProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Banking[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Banking[profileNo]) then
             table.insert(profiles, PA.SavedVars.Banking[profileNo].name)
         end
     end
@@ -62,7 +62,7 @@ local function getPABankingProfileListValues()
     -- for profileNo = 1, PASavedVars.Banking.profileCounter do
     local highestProfileNo = _getHighestPABankingProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Banking[profileNo]) then
+        if PA.HelperFunctions.istable(PA.SavedVars.Banking[profileNo]) then
             table.insert(profileValues, profileNo)
         end
     end
@@ -80,7 +80,7 @@ local function getPABankingInactiveProfileList()
     -- for profileNo = 1, PASavedVars.Banking.profileCounter do
     local highestProfileNo = _getHighestPABankingProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Banking[profileNo]) and profileNo ~= PA.SavedVars.Profile.Banking.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Banking[profileNo]) and profileNo ~= PA.SavedVars.Profile.Banking.activeProfile then
             table.insert(profiles, PA.SavedVars.Banking[profileNo].name)
         end
     end
@@ -95,7 +95,7 @@ local function getPABankingInactiveProfileListValues()
     -- for profileNo = 1, PASavedVars.Banking.profileCounter do
     local highestProfileNo = _getHighestPABankingProfileNo()
     for profileNo = 1, highestProfileNo do
-        if istable(PA.SavedVars.Banking[profileNo]) and profileNo ~= PA.SavedVars.Profile.Banking.activeProfile then
+        if PA.HelperFunctions.istable(PA.SavedVars.Banking[profileNo]) and profileNo ~= PA.SavedVars.Profile.Banking.activeProfile then
             table.insert(profileValues, profileNo)
         end
     end
@@ -142,7 +142,7 @@ local function initPABankingDefaultProfile()
         -- at least one profile is existing, check with others
         local highestProfileNo = _getHighestPABankingProfileNo()
         for profileNo = 1, highestProfileNo do
-            if istable(PABSavedVars[profileNo]) then
+            if PA.HelperFunctions.istable(PABSavedVars[profileNo]) then
                 -- profile exists, make sure it has all default values
                 PAZO_SavedVars.CopyDefaults(PABSavedVars[profileNo], PA.MenuDefaults.PABanking)
             end
@@ -181,7 +181,7 @@ end
 ---------------------------------
 local function getPABankingActiveProfile()
     local activeProfile = PA.SavedVars.Profile.Banking.activeProfile
-    if (istable(PA.SavedVars.Banking[activeProfile])) then
+    if (PA.HelperFunctions.istable(PA.SavedVars.Banking[activeProfile])) then
         -- activeProfile is valid, return it
         PA.Banking.activeProfile = activeProfile
         return activeProfile
@@ -206,7 +206,7 @@ end
 ---------------------------------
 local function getPABankingActiveProfileName()
     local activeProfile = PA.SavedVars.Profile.Banking.activeProfile
-    if not istable(PA.SavedVars.Banking[activeProfile]) then return end
+    if not PA.HelperFunctions.istable(PA.SavedVars.Banking[activeProfile]) then return end
     return PA.SavedVars.Banking[activeProfile].name
 end
 
@@ -320,7 +320,7 @@ local function _getPABankingCurrentProfileCount()
     local profileCount = 0
     local PASavedVars = PA.SavedVars
     for profileNo = 1, PASavedVars.Banking.profileCounter do
-        if istable(PASavedVars.Banking[profileNo]) then
+        if PA.HelperFunctions.istable(PASavedVars.Banking[profileNo]) then
             profileCount = profileCount + 1
         end
     end

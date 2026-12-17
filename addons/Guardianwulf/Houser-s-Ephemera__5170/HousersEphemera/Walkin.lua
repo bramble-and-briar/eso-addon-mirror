@@ -13,6 +13,7 @@ HE.Walkin = W
 
 local STEP = 2 * math.pi / 65536
 local MAGIC = { 1, 0, 1, 1, 0, 0, 1 }      -- 7 bits that say "walk-in papers start here"
+local STUBGEN = 131                        -- 1.3.1: lists of "won't turn" pieces made before this are forgotten
 local VERSION = 4                          -- 3 bits. 2 = 1.1 (small decor, 19 bits each); 3 = 1.2 (size-aware, every size)
                                            -- 4 = 1.2.1: as 3, but linked furniture (parent or child) never carries words
 local MAXLEN = 131071                      -- 17-bit length
@@ -29,7 +30,7 @@ W.EXCLUDE_CATS = { [13] = "Structures", [16] = "Mounts", [25] = "Services", [33]
 local function say(msg) d("|c9fd6ff[Ephemera]|r " .. msg) end
 local function steps(a) return zo_round((a or 0) / STEP) end
 local function canEdit()
-    return IsOwnerOfCurrentHouse() or (HasAnyEditingPermissionsForCurrentHouse and HasAnyEditingPermissionsForCurrentHouse())
+    return IsOwnerOfCurrentHouse() or HasAnyEditingPermissionsForCurrentHouse()
 end
 local LOG2 = math.log(2)
 
@@ -54,7 +55,7 @@ local function survey()
             local _, _, dataId = GetPlacedHousingFurnitureInfo(id)
             if dataId and dataId ~= 0 then
                 local cat = GetFurnitureDataInfo(dataId)
-                local onPath = HousingEditorGetNumPathNodesForFurniture and (HousingEditorGetNumPathNodesForFurniture(id) or 0) > 0
+                local onPath = HousingEditorGetNumPathNodesForFurniture(id) > 0
                 if not (cat and W.EXCLUDE_CATS[cat]) and not onPath then
                     local x1, y1, z1, x2, y2, z2 = HousingEditorGetFurnitureLocalBounds(id)
                     if x1 then
@@ -352,6 +353,10 @@ local function record(key)
 end
 
 local function pump()
+    -- 1.3.1 (GusThermopyle, Dec 15 2026): nothing is turned while the housing editor is open; the jobs wait for it
+    if queue[1] and GetCurrentZoneHouseId() ~= 0 and GetHousingEditorMode() ~= HOUSING_EDITOR_MODE_DISABLED then
+        zo_callLater(pump, 1000) return
+    end
     local job = table.remove(queue, 1)
     if not job then busy = false; if W.onDone then local f = W.onDone; W.onDone = nil; f() end return end
     job()
@@ -438,14 +443,28 @@ local publish
 
 -- after writing: read every piece back, retry the ones that didn't take; pieces that still refuse are
 -- remembered as stubborn and the words are laid out again around them
+-- 1.3.1 (GusThermopyle, Dec 15 2026: "about 2201 characters too long" with about 1,500 written). Leaving the home, or
+-- anything that kept the game from turning pieces for a moment, made every piece look as if it refused; they were
+-- all written off for good, which left no room and blamed the writer. Now: no verdict unless the owner is still in
+-- that home with the editor closed; when many refuse together it's the game, not the pieces, so nothing is written
+-- off and it tries again later.
+local MANY = 8
+local RETRY = { 60, 300, 900 }           -- seconds to wait after the 1st, 2nd and 3rd failure; then stop for this visit
 local function verifyLater(key, list, place, scheme, auto)
     local round = 0
     local function verify()
+        if HE.HouseKey() ~= key or not IsOwnerOfCurrentHouse() then
+            local rec = HE.sv.walkin and HE.sv.walkin[key]
+            if rec then rec.text = nil end              -- laid out again on the next visit
+            return
+        end
+        if GetHousingEditorMode() ~= HOUSING_EDITOR_MODE_DISABLED then zo_callLater(verify, 2000) return end
         round = round + 1
         local rec = record(key)
         local wrong = {}
         for pos, v in pairs(place) do if W.ReadPiece(list[pos]) ~= v then wrong[#wrong + 1] = pos end end
         if #wrong == 0 then
+            W.fails = nil
             local papers, got = W.ReadHome()
             if papers and sameScheme(got, scheme) then
                 if not HE.sv.walkinExplained then
@@ -466,13 +485,29 @@ local function verifyLater(key, list, place, scheme, auto)
             end
             return
         end
+        if round >= 3 and #wrong > MANY then
+            rec.text = nil                      -- try the whole layout again later
+            -- 1.3.1 (Dec 16 2026): not forever. After 1, 5 and 15 minutes it stops until the owner's next visit, so a
+            -- home where the game won't turn pieces never keeps sending requests to the server
+            if W.gaveUp == key or GetFrameTimeSeconds() < (W.holdUntil or 0) then return end      -- an overlapping check already counted this one
+            W.fails = (W.fails or 0) + 1
+            local wait = RETRY[W.fails]
+            if wait then
+                W.holdUntil = GetFrameTimeSeconds() + wait
+            else
+                W.gaveUp = key
+                say("The game isn't letting Ephemera turn your decor right now, so it has stopped trying. Your papers are safe. " ..
+                    "It will try again on your next visit.")
+            end
+            return
+        end
         if round >= 3 then
             -- these pieces won't turn: step around them from now on
             rec.stubborn = rec.stubborn or {}
-            rec.stubbornVer = VERSION
+            rec.stubbornVer = STUBGEN
             for _, pos in ipairs(wrong) do rec.stubborn[Id64ToString(list[pos].id)] = true end
             rec.text = nil                      -- forces a fresh layout on the next check
-            zo_callLater(function() publish(auto, true) end, 500)
+            zo_callLater(function() if HE.HouseKey() == key and IsOwnerOfCurrentHouse() then publish(auto, true) end end, 500)
             return
         end
         local orig = rec.orig
@@ -498,7 +533,7 @@ publish = function(auto, relayout)
     local rec = record(key)
     -- 1.2.2: pieces remembered as "won't turn" under an older version (1.2.0 knocked linked pieces about, so many
     -- were wrongly listed; Dec 9 2026 CeeCee had 49) are forgotten once and found again if they really won't turn
-    if rec.stubborn and rec.stubbornVer ~= VERSION then rec.stubborn, rec.stubbornVer = nil, nil end
+    if rec.stubborn and rec.stubbornVer ~= STUBGEN then rec.stubborn, rec.stubbornVer, rec.freshTry = nil, nil, nil end
     local mine = HE.sv.mine[key]
     if not mine or next(mine) == nil then
         -- no papers any more: give the decor back
@@ -527,11 +562,12 @@ publish = function(auto, relayout)
             -- a piece may only have refused for a moment (lag, the editor opening): forget the list once and try
             -- again; if as many refuse a second time, they really won't turn
             rec.stubborn, rec.stubbornVer, rec.freshTry, rec.text = nil, nil, true, nil
-            zo_callLater(function() publish(auto, true) end, 500)
+            zo_callLater(function() if HE.HouseKey() == key and IsOwnerOfCurrentHouse() then publish(auto, true) end end, 500)
             return
         end
         if rec.tooLong ~= text or not auto then
             rec.tooLong = text
+            rec.why = list
             if list == "stubborn" then
                 say("Too many pieces of decor here won't take the hidden words, so visitors will need your code for now (/ephemera share).")
             else
@@ -545,7 +581,7 @@ publish = function(auto, relayout)
         rec.waitVer, rec.waitPieces = VERSION, #all   -- (or the addon gets more room in an update)
         return
     end
-    rec.tooLong = nil
+    rec.tooLong, rec.why = nil, nil
     local inUse, changes = {}, 0
     for pos, v in pairs(place) do
         local e = list[pos]
@@ -627,13 +663,33 @@ end
 local function paused() return HE.sv.walkinPaused and HE.sv.walkinPaused[HE.HouseKey()] end
 local function unpause() if HE.sv.walkinPaused then HE.sv.walkinPaused[HE.HouseKey()] = nil end end
 
+-- 1.3.0 (user, Dec 14 2026: having to relog after every piece added or stowed, "the game is still trying to resolve
+-- a moved piece", chat flickering). Adding or removing one piece shifts the list of pieces that carry the words, so
+-- every change set off a rewrite of the whole layout, many small moves at once, again after each piece. Now the
+-- background rewrite waits until the owner has stopped decorating: no housing editor, no piece placed or stowed,
+-- for QUIET seconds. (/ephemera publish still writes at once.)
+local QUIET = 180
+local quietUntil = 0
+local function decorating() quietUntil = GetFrameTimeSeconds() + QUIET end
+W.Decorating = decorating
+-- called from the main file's EVENT_ADD_ON_LOADED
+function W.RegisterEvents()
+    local name = "HousersEphemeraWalkin"
+    EVENT_MANAGER:RegisterForEvent(name, EVENT_HOUSING_EDITOR_MODE_CHANGED, decorating)
+    EVENT_MANAGER:RegisterForEvent(name, EVENT_HOUSING_FURNITURE_PLACED, decorating)
+    EVENT_MANAGER:RegisterForEvent(name, EVENT_HOUSING_FURNITURE_REMOVED, decorating)
+    EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_ACTIVATED, function() W.triedHere, W.fails, W.gaveUp, W.holdUntil, HE.markTries = nil, nil, nil, nil, nil end)   -- every arrival is a new visit
+end
+
 function W.Maintain()
     -- 1.2.4: the safety check paused walk-in here (a piece Ephemera turned was found moved); nothing more is turned
     if HE.sv.walkinOff or paused() or not optedIn() or not ready() then return end
+    if GetFrameTimeSeconds() < math.max(quietUntil, W.holdUntil or 0) then return end
     local now = GetFrameTimeSeconds()
     if now - lastCheck < 15 then return end
     lastCheck = now
     local key = HE.HouseKey()
+    if W.gaveUp == key then return end          -- too many refusals this visit (see RETRY)
     if markMissing(key) then
         if HE.RestoreMarks then HE.RestoreMarks() end
         return
@@ -654,8 +710,13 @@ function W.Maintain()
         -- too long / too stubborn: try again when the papers change (above), when pieces are added or removed,
         -- or after an update that makes more room (Dec 8 2026: Seaveil's letter was "too long" under 1.1 and
         -- 1.2 never looked again)
+        -- 1.3.1: pieces that wouldn't turn get a fresh chance on every visit
+        if rec.why == "stubborn" and W.triedHere ~= key then
+            W.triedHere = key; rec.stubborn, rec.stubbornVer, rec.freshTry = nil, nil, nil
+            return publish(true)
+        end
         if rec.waitVer ~= VERSION or rec.waitPieces ~= #survey() then return publish(true) end
-        if rec.stubborn and rec.stubbornVer ~= VERSION then return publish(true) end   -- 1.2.2: stuck on an old list
+        if rec.stubborn and rec.stubbornVer ~= STUBGEN then return publish(true) end   -- 1.2.2: stuck on an old list
         return
     end
     local list = W.Carriers(rec.scheme)
@@ -675,6 +736,7 @@ function W.Publish()
     HE.sv.walkinOff = nil
     HE.sv.walkinOptIn = true
     unpause()
+    W.fails, W.gaveUp, W.holdUntil = nil, nil, nil
     publish(false)
 end
 
@@ -731,11 +793,17 @@ function W.StatusText()
     local text = W.PapersToText(mine)
     local now = GetFrameTimeSeconds()
     if roomCache.key ~= key or roomCache.text ~= text or now - (roomCache.t or 0) > 20 then
-        roomCache = { key = key, text = text, t = now, left = W.Room(mine, nil, rec and badFor(rec)) }
+        -- an old "won't turn" list (before 1.3.1) is about to be forgotten, so it doesn't count
+        local current = rec and (not rec.stubborn or rec.stubbornVer == STUBGEN)
+        roomCache = { key = key, text = text, t = now, left = W.Room(mine, nil, current and badFor(rec)) }
     end
     local left = roomCache.left
     local room = left >= 0 and string.format("\n|c999999Room for about %d more characters here.|r", left)
         or string.format("\n|cd0a050About %d characters too long for this home.|r", -left)
+    if rec and rec.tooLong and rec.tooLong == text and rec.why == "stubborn" then
+        return "|cd0a050Some decor here wouldn't turn, so your papers aren't hidden yet. It's not your writing: " ..
+            "the addon tries again next time you visit. Until then visitors need your code (Share).|r"
+    end
     if rec and rec.tooLong and rec.tooLong == text then
         return "|cd0a050Too long to hide in this home's decor: visitors need your code (Share), or shorten a paper.|r" .. room
     end
@@ -787,7 +855,10 @@ HE.SUBCOMMANDS.walkin = function(rest)
     local mine = HE.sv.mine[HE.HouseKey()]
     if IsOwnerOfCurrentHouse() and mine and next(mine) then
         local rec = HE.sv.walkin and HE.sv.walkin[HE.HouseKey()]
-        local left = W.Room(mine, all, rec and badFor(rec))
+        local left = W.Room(mine, all, rec and (not rec.stubborn or rec.stubbornVer == STUBGEN) and badFor(rec))
+        local off = 0
+        for _ in pairs(rec and rec.stubborn or {}) do off = off + 1 end
+        if off > 0 then say(string.format("%d pieces of decor wouldn't turn, so they're being stepped around.", off)) end
         say(left >= 0 and string.format("Room for about %d more characters in this home.", left)
             or string.format("About %d characters too long for this home.", -left))
     end

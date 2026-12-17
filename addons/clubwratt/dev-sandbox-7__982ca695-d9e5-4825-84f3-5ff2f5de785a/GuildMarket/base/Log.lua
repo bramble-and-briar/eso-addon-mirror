@@ -50,7 +50,6 @@ Log.AREAS = {
   "sell",     -- the Create Listing screen: a listing's start price, the buttons added to the screen
   "trader",   -- the add-on on the trader's own screen: its buttons and marks placed, an alert told there
   "step",     -- a step of the add-on's, put on the trail and the saved data asked to be written at once
-  "dump",     -- the market data written by /gm export data, in plain numbers (features/probe)
   "sale",     -- the counts a sale model is checked on, once a UI load (engine/SaleCount)
 }
 

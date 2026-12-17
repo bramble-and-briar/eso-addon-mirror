@@ -55,9 +55,9 @@ function ZeraUI.AttachEditor(A,UI)
         local px,py,pw,ph=self:PassiveTimerLayout(s,left,top,width)
         local clear=raw and {quickX=s.quickX,ultX=s.ultX} or self:ArrowLayout(s,left,top,width) -- frames follow the drawn Q/R
         local geometry={
-            ["Action bar"]={left,top,width,height+20},
-            ["Ultimate"]={left+width+17+clear.ultX,top+(height-82)/2+s.ultY,150*s.ultScale,111*s.ultScale},
-            ["Potion"]={left-95+clear.quickX,top+(height-80)/2+s.quickY,80*s.quickScale,100*s.quickScale},
+            ["Action bar"]={left,top,width,height+24},
+            ["Ultimate"]={left+width+17+clear.ultX,top+(height-82)/2+s.ultY,144*s.ultScale,108*s.ultScale},
+            ["Potion"]={left-95+clear.quickX,top+(height-80)/2+s.quickY,80*s.quickScale,103*s.quickScale},
             ["Cast bar"]={left+width/2-164*s.castScale+s.castX,top-55+s.castY,328*s.castScale,31*s.castScale},
             ["Synergy"]={left+width/2-100*s.synergyScale+s.synergyX,top+2*s.skillSize+s.gapY+12+s.synergyY,200*s.synergyScale,88*s.synergyScale},
             ["Class ultimate-generation cooldowns"]={px,py,pw,ph},

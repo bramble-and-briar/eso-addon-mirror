@@ -106,6 +106,12 @@ local EMPTY_CHOICES = {
     { id = "show", label = "Empty days: No events" },
 }
 local NO_EVENTS = "No events"
+-- 2026.12.17.09 (Albert: "trader name and location"): a Trader: line under the heading, off by
+-- default. The game's text already says where it is ("Zulgozu in Daggerfall"), as on its Home page.
+local TRADER_CHOICES = {
+    { id = "off", label = "Trader: Leave out" },
+    { id = "show", label = "Trader: Under the heading" },
+}
 local ZONE_CHOICES = {
     { id = "Central", label = "Central" }, { id = "Eastern", label = "Eastern" },
     { id = "Mountain", label = "Mountain" }, { id = "Pacific", label = "Pacific" },
@@ -232,7 +238,7 @@ end
 -- weekOnly keeps today and the 7 days after it (the same weekday next week included).
 -- notes = this week's lines for the top ("Special: ..."), guildName fills {guild}.
 -- Returns subject, body, the number of events in it.
-function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedFirst, pastedLast)
+function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedFirst, pastedLast, trader)
     tpl = tpl or DEFAULT_TEMPLATE
     local from = DayNumber(today.y, today.m, today.d)
     local kept, lo, hi = {}, nil, nil
@@ -265,6 +271,9 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
     heading = Trim(heading:gsub("%[%s*:%s*", "[ "))   -- "{guild}: " with no guild name
     if heading ~= "" then
         parts[#parts + 1] = (iconCode and (iconCode .. " ") or "") .. Color(headHex, heading)
+    end
+    if tpl.trader == "show" and trader and trader ~= "" then
+        parts[#parts + 1] = Color(noteHex, "Trader:") .. " " .. trader
     end
 
     -- This week's notes, each its own paragraph; "Label: text" gets a colored label.
@@ -705,7 +714,8 @@ function Events:MailRead(quiet)
         return
     end
     local guildId = self:MailGuild()
-    local subject, body, count = Events.MailText(events, self:MailTemplate(guildId), today, m.week, m.notes, guildId and U.GuildName(guildId), pastedFirst, pastedLast)
+    local subject, body, count = Events.MailText(events, self:MailTemplate(guildId), today, m.week, m.notes, guildId and U.GuildName(guildId),
+        pastedFirst, pastedLast, self:MailTraderText(guildId))
     m.subject, m.body = subject, body
     self:MailFillBoxes()
     if count == 0 and not quiet then
@@ -974,6 +984,8 @@ function Events:MailTemplateWindow()
     local zoneLabel = Row("Zone", "Time zone", subjectLabel, 20)
     ui.zone = T.DropDown("$(parent)ZoneDrop", win)
     ui.zone:SetAnchor(LEFT, zoneLabel, RIGHT, 0, 0)
+    ui.trader = T.DropDown("$(parent)TraderDrop", win)
+    ui.trader:SetAnchor(LEFT, ui.zone, RIGHT, 8, 0)
     local footLabel = Row("Foot", "Last lines", zoneLabel, 20)
     ui.footBack, ui.foot = EditBox("$(parent)Foot", win, true, 400,
         "The lines at the end of the mail. {invite} becomes your Discord invite; a line with {invite} is left out while the invite is empty.")
@@ -1033,6 +1045,7 @@ function Events:OpenMailTemplate()
     ui.heading:SetText(t.heading)
     ui.layoutValue = t.layout
     ui.emptyValue = t.emptyDays or "skip"
+    ui.traderValue = t.trader or "off"
     -- Old templates (one Colors choice, icon on/off) open with what they meant.
     ui.headValue = t.headColor or (t.colors == "fury" and "violet") or (t.colors == "none" and "none") or "gold"
     ui.noteValue = t.noteColor or (t.colors == "none" and "none") or "sky"
@@ -1057,6 +1070,9 @@ function Events:OpenMailTemplate()
         T.SetDrop(ui.empty, { value = ui.emptyValue, choices = EMPTY_CHOICES, allId = false, min = 205,
             tip = "Days with no events (every day the paste covers): leave them out, or show them with \"No events\" so the mail covers the whole week. Each shown empty day costs about 25 of the 700 characters.",
             onPick = function(id) ui.emptyValue = id; SetLook() end })
+        T.SetDrop(ui.trader, { value = ui.traderValue, choices = TRADER_CHOICES, allId = false, min = 230,
+            tip = "A Trader: line under the heading with this week's guild trader and where it is, as the guild's Home page shows it (Zulgozu in Daggerfall). No trader this week: no line.",
+            onPick = function(id) ui.traderValue = id; SetLook() end })
         T.SetDrop(ui.headColor, { value = ui.headValue, choices = ColorChoices("Heading: "), allId = false, min = 205,
             tip = "The color of the heading line, the day headers and the subject. The last lines are always dimmed gray. Every color costs the same characters.",
             onPick = function(id) ui.headValue = id; SetLook() end })
@@ -1092,12 +1108,21 @@ function Events:SaveMailTemplate()
     t.heading = Trim(ui.heading:GetText())
     t.layout = ui.layoutValue or "day"
     t.emptyDays = ui.emptyValue or "skip"
+    t.trader = ui.traderValue or "off"
     t.headColor = ui.headValue or "gold"
     t.noteColor = ui.noteValue or "sky"
     t.iconId = ui.iconValue or "calendar"
     t.iconSize = ui.sizeValue or 32
     SCENE_MANAGER:HideTopLevel(ui.win)
     if Trim(self:MailSV().paste) ~= "" then self:MailRead() end
+end
+
+-- This week's trader for the mail, as the game words it ("Zulgozu in Daggerfall"), or nil.
+function Events:MailTraderText(guildId)
+    if not guildId then return nil end
+    local name = GetGuildOwnedKioskInfo(guildId)
+    if not name or name == "" then return nil end
+    return zo_strformat("<<1>>", name)
 end
 
 -- The reminder ------------------------------------------------------------------------------------

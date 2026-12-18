@@ -172,6 +172,19 @@ function Shared.GetItemNameByID(itemID)
     return "None"
 end
 
+function Shared.GetItemChatTextByID(itemID)
+    if not itemID then return "None" end
+    for slotId = 0, GetBagSize(BAG_BACKPACK) - 1 do
+        if GetItemId(BAG_BACKPACK, slotId) == itemID then
+            local link = GetItemLink(BAG_BACKPACK, slotId)
+            if type(link) == "string" and link ~= "" then
+                return ME:Icon(GetItemLinkIcon(link)) .. link
+            end
+        end
+    end
+    return Shared.GetItemNameByID(itemID)
+end
+
 --------------------------------------------------
 -- BAG SCAN
 --------------------------------------------------

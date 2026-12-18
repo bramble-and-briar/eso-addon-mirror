@@ -4,7 +4,9 @@
 --
 -- The action "buyList" (the quinary button; the action "buy" hands its label, showing and press on to it by name
 -- wherever the row's listing cannot be bought, so a place lists "buy" alone): on a row whose listing stands at
--- another trader than the one open, or with no trader open, and on every entry of the list itself. "Add to Buy
+-- another trader than the one open, or with no trader open, or at the trader open where the screen is not inside the
+-- trader's own scene (Create Listing's: Buy stands only inside the trader's, features/buy/Buy), and on every entry
+-- of the list itself. "Add to Buy
 -- List" puts the row's listing on the list, "Remove from Buy List" takes it off; no box, no search, never a
 -- purchase. A row is read only through its view's get(row, name): `what`, `item`, `kind`, `trader`, `guild`,
 -- `guildName`, `stack`, `total`, `ends`, `seller`, `alike` (which of the listings alike to it in all of that the
@@ -108,7 +110,11 @@ local function Words(name, stack, price)
 end
 
 -- The row's view's get where the row holds a listing for the list, and its `what`. Nothing where the row has no
--- listing, or where a listing (not an entry of the list) stands at the trader open: there the button is Buy.
+-- listing, or where a listing (not an entry of the list) stands at the trader open with the screen inside the
+-- trader's own scene (the shell's host "trader", features/trader/Host; features share no module, so the name is
+-- repeated here as in features/buy/Buy): there the button is Buy. So one of the two always stands on such a row.
+local TRADER = "trader"
+
 local function ForList(row, place)
   local view = row ~= nil and Views.Get(place.view) or nil
   local get = view and view.get
@@ -117,7 +123,7 @@ local function ForList(row, place)
     return nil
   end
   local guildId, total = get(row, "guild"), get(row, "total")
-  if not guildId or not total or (what ~= "entry" and guildId == TradingHouse.Open()) then
+  if not guildId or not total or (what ~= "entry" and guildId == TradingHouse.Open() and place.host == TRADER) then
     return nil
   end
   return get, what
@@ -227,9 +233,7 @@ local function TakeOffEnded(round)
     local ends = BuyList.Ends(place)
     if ends and not Listings.Stands(ends, now) then
       local _, _, _, price, stack = BuyList.Read(place)
-      local words, seller = Words(BuyList.Name(place), stack, price), BuyList.Seller(place)
-      Log.Add("buy B04", "the Buy List: %s%s not sought: its end passed %s", words, seller and (" from " .. seller) or "",
-        Text.Ago(now - ends))
+      local words = Words(BuyList.Name(place), stack, price)
       BuyList.Remove(place)
       round.gone = round.gone + 1
       SaidGone(words, "its end passed")
@@ -290,27 +294,10 @@ local function Over(context, why)
   return Flow.To(BuyRound.STEPS[3])
 end
 
--- The line of how the entry in hand was found on the trader's page: by its seller's name; by the five values, with
--- the name it keeps and the names the page gives its alike listings; or not found.
-local function Found(round, reason, bought)
-  local words, seller = Words(round.name, round.stack, round.price), round.seller
-  local seen = (bought.sellers or "") ~= "" and bought.sellers or "none"
-  if bought.by == "seller" then
-    Log.Add("buy B04", "the Buy List: %s from %s found by its seller's name", words, seller)
-  elseif bought.by == "alike" then
-    Log.Add("buy B04", "the Buy List: %s found by the five values: %s; the page's other alike from %s", words,
-      seller and ("its seller " .. seller .. " not on the page") or "the entry keeps no seller", seen)
-  else
-    Log.Add("buy B04", "the Buy List: %s%s not found (%s%s); the page's alike from %s", words,
-      seller and (" from " .. seller) or "", reason, bought.verdict and (", " .. bought.verdict) or "", seen)
-  end
-end
-
 -- Acts on the end of the purchase's flow for the listing in hand: the step to go on with.
 local function Ended(context, reason, bought)
   local round = context.round
   BuyList.Hand(nil)
-  Found(round, reason, bought)
   local place = BuyList.Seek(round.key)
   local gone = (reason == "not found" and bought.verdict == "gone") or (reason == "refused" and bought.why == "already gone")
   round.searches = round.searches + (bought.searched and 1 or 0)

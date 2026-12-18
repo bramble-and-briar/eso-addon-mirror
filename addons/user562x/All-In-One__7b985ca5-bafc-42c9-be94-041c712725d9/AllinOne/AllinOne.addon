@@ -1,13 +1,14 @@
 ## Title: |cD65AD6All In One|r
 ## Author: user|cD65AD6562|r
-## Version: 23.5
+## Version: 23.9
 ## APIVersion: 101048 101049 101050 101051
 ## SavedVariables: AllinOne_SavedVars AllinOne_CharVars AllinOne_AutoConsume AllinOne_VerticalBuffsDebuffs
-## DependsOn: LibUser562>=38
-## OptionalDependsOn: LibRadialMenu AutoConsume VerticalBuffsDebuffs
+## DependsOn: LibUser562>=41
+## OptionalDependsOn: AutoConsume VerticalBuffsDebuffs
 
 AllinOne.xml
 AllinOne.lua
+PageIcons.lua
 HUD/Trackers.lua
 HUD/BuffsDebuffs/BuffsDebuffs.lua
 HUD/BuffsDebuffs/Display.lua
@@ -41,6 +42,7 @@ Builds/Armory.lua
 Builds/Overview/Overview.lua
 Builds/Overview/Navigation.lua
 Builds/SharedBuilds.lua
+Wheel/Wheel.lua
 HUD/Streamer.lua
 HUD/FPSPing.lua
 Group/Meter/Meter.lua

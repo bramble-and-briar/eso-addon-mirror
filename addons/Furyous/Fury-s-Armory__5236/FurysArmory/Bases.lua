@@ -160,6 +160,119 @@ function A.ArmoryCpSpent(slot)
     return total
 end
 
+-- 2026.12.17.15 (Albert: "make the base check also check to insure nothing but curse and mundus
+-- are there"): what else an armory build holds, as short phrases ({} when only curse + mundus).
+function A.ArmoryExtras(slot)
+    local out = {}
+    local skills = GetArmoryBuildSkillsTotalSpentPoints(slot)
+    if skills > 0 then out[#out + 1] = skills .. " skill points" end
+    local cp = A.ArmoryCpSpent(slot)
+    if cp > 0 then out[#out + 1] = cp .. " champion points" end
+    local attrs = 0
+    for _, a in ipairs(A.ATTRS) do attrs = attrs + GetArmoryBuildAttributeSpentPoints(slot, a) end
+    if attrs > 0 then out[#out + 1] = attrs .. " attribute points" end
+    local gear = 0
+    for _, e in ipairs(A.GEAR) do
+        if GetArmoryBuildEquipSlotInfo(slot, e) ~= ARMORY_BUILD_EQUIP_SLOT_STATE_EMPTY then gear = gear + 1 end
+    end
+    if gear > 0 then out[#out + 1] = gear == 1 and "1 piece of gear" or (gear .. " pieces of gear") end
+    return out
+end
+
+-- One line for the checklist when a base holds more than curse and mundus, or nil.
+function A.ArmoryExtrasText(slot)
+    local extras = A.ArmoryExtras(slot.slot)
+    if #extras == 0 then return nil end
+    return zo_strformat("A base should hold only curse and mundus. Armory build <<1>> also has <<2>>: take those off (respec, gear off) and save it again at the armory.",
+        slot.name, table.concat(extras, ", "))
+end
+
+-- 2026.12.17.16 (Albert: "have it check the skill point ... first"): what a saved skill costs,
+-- the way the game counts it (auto granted ranks free, morph one more, class mastery apart).
+local function EntryCost(e)
+    local skill = A.SkillData(e.l, e.i)
+    if not skill or skill:IsCraftedAbility() then return 0 end
+    local line = skill:GetSkillLineData()
+    if not line or line:IsClassMastery() then return 0 end
+    local n
+    if e.p then
+        n = (e.k or 0) - (skill:IsAutoGrant() and 1 or 0)
+    else
+        n = (skill:IsAutoGrant() and 0 or 1) + (((e.k or 0) ~= MORPH_SLOT_BASE) and 1 or 0)
+    end
+    return zo_max(n, 0) * skill:GetSkillPointCostMultiplier()
+end
+
+-- Skill points: does the variation fit in all the points you have? { total, need, short }
+function A.SkillFit(target)
+    local total = GetAvailableSkillPoints()
+    for _, typeData in SKILLS_DATA_MANAGER:SkillTypeIterator() do
+        for _, line in typeData:SkillLineIterator() do
+            if not line:IsClassMastery() then total = total + line:GetNumPointsAllocated() end
+        end
+    end
+    local need = 0
+    for _, e in ipairs(A.Skills(target)) do need = need + EntryCost(e) end
+    return { total = total, need = need, short = zo_max(0, need - total) }
+end
+
+-- 2026.12.16.16 (Albert, AP2-AP5): every star the variation spent points on, tree by tree,
+-- against what you have unspent. stuck = points on stars the variation doesn't use (or more than
+-- it uses); an armory load of a base saved with no points spent gives them back for free.
+-- Returns { trees = { { name, need, free, stuck, full, total, reset } }, short, reset }.
+function A.CpCheck(target)
+    local out = { trees = {}, short = false, reset = false }
+    if not IsChampionSystemUnlocked() then return out end
+    local spent = A.Spent(target)
+    if not spent or #spent == 0 then return out end
+    local want, byTree, order = {}, {}, {}
+    local function Tree(tree)
+        if not byTree[tree] then
+            byTree[tree] = { name = Clean(GetChampionDisciplineName(tree)), need = 0, full = 0, stuck = 0,
+                free = GetNumUnspentChampionPoints(tree), total = GetNumUnspentChampionPoints(tree) + GetNumSpentChampionPoints(tree) }
+            order[#order + 1] = tree
+        end
+        return byTree[tree]
+    end
+    for _, e in ipairs(spent) do want[e.id] = e.p end
+    for id, p in pairs(want) do
+        local tree = StarTree(id)
+        if tree then
+            local t = Tree(tree)
+            t.need = t.need + zo_max(0, p - GetNumPointsSpentOnChampionSkill(id))
+            t.full = t.full + p
+        end
+    end
+    for d = 1, GetNumChampionDisciplines() do
+        local tree = GetChampionDisciplineId(d)
+        if byTree[tree] then
+            for k = 1, GetNumChampionDisciplineSkills(d) do
+                local id = GetChampionSkillId(d, k)
+                local now = GetNumPointsSpentOnChampionSkill(id)
+                if now > (want[id] or 0) then byTree[tree].stuck = byTree[tree].stuck + now - (want[id] or 0) end
+            end
+        end
+    end
+    table.sort(order, function(a, b) return (treeOrder[a] or 99) < (treeOrder[b] or 99) end)
+    for _, tree in ipairs(order) do
+        local t = byTree[tree]
+        if t.need > t.free then
+            out.short = true
+            t.reset = t.full <= t.total and t.stuck > 0
+            if t.reset then out.reset = true end
+            out.trees[#out.trees + 1] = t
+        end
+    end
+    return out
+end
+
+-- The armory slot that holds a base (curse and mundus), or nil.
+function A.ArmorySlotFor(snap)
+    for _, b in ipairs(A.ArmoryBases()) do
+        if b.curse == snap.curse and A.MundusText(b.mundus) == A.MundusText(snap.mundus) then return b end
+    end
+end
+
 -- One line on what buying them takes: free from unspent points, or a cost.
 function A.StarsAdvice(need)
     if #need.stars == 0 then return nil end

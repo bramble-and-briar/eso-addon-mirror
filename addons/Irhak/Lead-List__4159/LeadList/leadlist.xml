@@ -21,22 +21,22 @@
 								ILeadList.AlertsMouseExit(self)
 							</OnMouseExit>
 						</Label>
-						<Control name="ILL_DropdownMajor" inherits="ZO_ScrollableComboBox" mouseEnabled="true" >
+						<Control name="ILL.DropdownMajor" inherits="ZO_ScrollableComboBox" mouseEnabled="true" >
 							<Anchor point="TOPLEFT"   relativeTo="$(parent)Alerts" relativePoint="TOPRIGHT" offsetX="25" offsetY="-2"/>
 							<Dimensions x="275" y="28" />
 							<OnShow>    ILeadList.SetupDropdown(self)</OnShow>
 							<OnMouseEnter>  ILeadList.DropdownShowTooltip(self, "major", true)</OnMouseEnter>
 							<OnMouseExit>  ILeadList.DropdownHideTooltip(self)</OnMouseExit>
 						</Control>
-						<Control name="ILL_DropdownZone" inherits="ZO_ScrollableComboBox" mouseEnabled="true" >
-							<Anchor point="TOPLEFT"   relativeTo="ILL_DropdownMajor" relativePoint="TOPRIGHT" offsetX="30"/>
+						<Control name="ILL.DropdownZone" inherits="ZO_ScrollableComboBox" mouseEnabled="true" >
+							<Anchor point="TOPLEFT"   relativeTo="ILL.DropdownMajor" relativePoint="TOPRIGHT" offsetX="30"/>
 							<Dimensions x="274" y="28" />
 							<OnShow>    ILeadList.SetupDropdown(self)</OnShow>
 							<OnMouseEnter>  ILeadList.DropdownShowTooltip(self, "zone", true)</OnMouseEnter>
 							<OnMouseExit>  ILeadList.DropdownHideTooltip(self)</OnMouseExit>
 						</Control>
-						<Control name="ILL_DropdownSetType" inherits="ZO_ScrollableComboBox" mouseEnabled="true">
-							<Anchor point="TOPLEFT"   relativeTo="ILL_DropdownZone" relativePoint="TOPRIGHT" offsetX="30"/>
+						<Control name="ILL.DropdownSetType" inherits="ZO_ScrollableComboBox" mouseEnabled="true">
+							<Anchor point="TOPLEFT"   relativeTo="ILL.DropdownZone" relativePoint="TOPRIGHT" offsetX="30"/>
 							<Dimensions x="275" y="28" />
 							<OnShow>    ILeadList.SetupDropdown(self)</OnShow>
 							<OnMouseEnter>  ILeadList.DropdownShowTooltip(self, "settype", true)</OnMouseEnter>

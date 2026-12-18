@@ -18,19 +18,22 @@
     "SkyshardTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5169/",
-  "fingerprint": "afecfcc2596a051c7ab780414c3f082afa6c526829f99c18785fb7d64d3dbaf4",
-  "images": [],
+  "fingerprint": "50d9b6fa9cd34fd95787fbcf6c30cb5fb2b4d916fe6615b0f4df927875d9333b",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19161.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19162.jpg"
+  ],
   "platform": "pc",
   "published": true,
   "source": "esoui",
   "source_id": "5169",
   "source_url": "https://www.esoui.com/downloads/info5169-SkyShardTracker.html",
   "stats": {
-    "downloads": 35,
+    "downloads": 211,
     "favorites": 0,
-    "monthly_downloads": 8
+    "monthly_downloads": 194
   },
   "title": "SkyShard Tracker",
-  "updated_at": 1796651913000,
-  "version": "0.51.04"
+  "updated_at": 1797530188000,
+  "version": "0.51.48"
 }

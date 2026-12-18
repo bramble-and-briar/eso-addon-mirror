@@ -25,14 +25,26 @@
 -- (:1102-1119): the add-on adds and removes nothing at the menu's changes (crash #96 came as
 -- the main menu closed, while the add-on took its button off the strip at each hiding). It is the lookup's hold
 -- (features/lookup: on an item, that item in the Market), so the one hold means the Market in both. Where another
--- button holds that hold on the menu (added after the menu's own, it takes the hold: the strip keeps the later), one
--- ui: line says so as the menu is shown, once a UI load; where the menu has no buttons of its own to join, one line
--- at the load.
+-- button holds that hold on the menu (added after the menu's own, it takes the hold: the strip keeps the later),
+-- the Market is still the menu's entry.
+--
+-- The quick wheel's entry opens the same (James, 2026-12-16: "create a quick wheel slot that will open the market"):
+-- one entry, "Market", with the menu's icon, put once at the load on LibRadialMenu's list where that library is
+-- loaded (game/RadialMenu), so it is on the wheel in whichever slot he puts it on the library's page; where it is not,
+-- one ui: line says the entry is absent. Chosen, it is the same opening as a press here, and one ui: line says what
+-- it did. The wheel opens only over the world (the game's PrepareForInteraction, utilitywheel_shared.lua: only while
+-- the scene hud shows), and as an interaction begins under it the game closes it and calls the entry under the
+-- stick (zo_radialmenucontroller.lua:107-108, :81): in an interaction the Market is not asked for, since a scene
+-- shown there would end what he is doing (the lookup refuses it for the same reason, features/lookup). In combat
+-- and dead it opens as the menu's entry does, which the menu
+-- disables in neither (no disableWhen in its data: zo_mainmenu_gamepad.lua:844-862). It is no part of Parts: the
+-- library shows it only in a slot he chose for it, so it is placed on no screen unbidden; where the saved data did
+-- not open (Parts.failed) it is not put on the list, as no part is placed.
 --
 --   Menu.ID     "GuildMarketMarket", the entry's id
 --   Menu.NAME   "Market", its word in the menu
---   Menu.ASKED, Menu.OPENED   signals, for the trail: the Market is asked for from the menu (a press or the hold),
---               and the opening has returned
+--   Menu.ASKED, Menu.WHEEL, Menu.OPENED   signals, for the trail: the Market is asked for from the menu (a press or
+--               the hold), or from the wheel, and the opening has returned
 --   Menu.SCENE (state), Menu.ADDED, Menu.HELD   signals, for the trail: the menu's scene changes ("showing" first,
 --               told before anything of this file's runs for it), the entry put into the menu (once a UI load),
 --               the held button put among the menu's own buttons (once a UI load)
@@ -45,14 +57,16 @@ local Loop = GM.Loop
 local Scenes = GM.Scenes
 local Input = GM.Input
 local Shell = GM.Shell
+local RadialMenu = GM.RadialMenu
 
 local Menu = {}
 
 Menu.ID = "GuildMarketMarket"
 Menu.NAME = "Market"
-Menu.ASKED, Menu.OPENED = "menu market asked", "menu market opened"
+Menu.ASKED, Menu.WHEEL, Menu.OPENED = "menu market asked", "wheel market asked", "menu market opened"
 Menu.SCENE, Menu.ADDED, Menu.HELD = "main menu scene", "menu market added", "menu market held put"
 Signal.Declare(Menu.ASKED)
+Signal.Declare(Menu.WHEEL)
 Signal.Declare(Menu.OPENED)
 Signal.Declare(Menu.SCENE)
 Signal.Declare(Menu.ADDED)
@@ -62,33 +76,32 @@ local ICON = "EsoUI/Art/Guild/History/Gamepad/gp_guildHistory_trader.dds"
 local INVENTORY_SCENE = "gamepad_inventory_root"
 local MENU_SCENE = "mainMenuGamepad"
 
--- Each opening from the menu is marked for the trail before and after (features/diag/Trail), so a game that dies
--- there leaves the next UI load a line ending at the step it reached, once the game's own write has carried it
--- (James, 2026-12-11: a crash "while quickly opening my menu, holding the market button", of which no line was
--- left). The Market is asked for at once, in the press.
-local function Open(how)
-  Signal.Emit(Menu.ASKED)
+-- Each opening from the menu or the wheel is marked for the trail before (`asked`: Menu.ASKED or Menu.WHEEL) and
+-- after (features/diag/Trail), so a game that dies there leaves the next UI load a line ending at the step it
+-- reached, once the game's own write has carried it (James, 2026-12-11: a crash "while quickly opening my menu,
+-- holding the market button", of which no line was left). The Market is asked for at once, in the press. Returns
+-- what the opening did, in words.
+local function Open(asked)
+  Signal.Emit(asked)
   local opened = Shell.Home()
   Signal.Emit(Menu.OPENED)
-  Log.Add("ui U06", "the main menu's Market was %s: the Market %s", how, opened == false and "did not open" or "opened")
+  return opened == false and "did not open" or "opened"
+end
+
+local function FromMenu()
+  Open(Menu.ASKED)
 end
 
 local Pressed = Guard.Wrap("the menu's Market", function()
-  Open("pressed")
+  FromMenu()
 end)
 
 -- The held button (its press is entered through Guard by Input).
-local BUTTON = { button = "quinary", name = Menu.NAME, run = function() Open("held") end }
-local ours = nil                -- whether the strip's held button is the Market's, once it is among the menu's
-local passed = false            -- one line was written: another button holds the hold on the menu
+local BUTTON = { button = "quinary", name = Menu.NAME, run = FromMenu }
 
--- The menu's scene: told to the trail; as it is shown, read (never changed) whether the hold is the Market's.
+-- The menu's scene: told to the trail.
 local function OnMenu(state)
   Signal.Emit(Menu.SCENE, state)
-  if state == "shown" and ours and not passed and not ours() then
-    passed = true
-    Log.Add("ui U06", "the main menu has no held Market button: another button holds its hold there")
-  end
 end
 
 -- The held button put once among the menu's own buttons.
@@ -96,10 +109,9 @@ local function Join()
   local menu = rawget(_G, "MAIN_MENU_GAMEPAD")
   local group = type(menu) == "table" and menu.keybindStripDescriptor or nil
   if type(group) ~= "table" then
-    Log.Add("ui U06", "the main menu has no held Market button: the menu's own buttons are not there")
     return
   end
-  ours = Input.Join(group, "the menu's Market", BUTTON)
+  Input.Join(group, "the menu's Market", BUTTON)
   Signal.Emit(Menu.HELD)
 end
 
@@ -134,14 +146,14 @@ end
 local function Entry()
   local class = rawget(_G, "ZO_GamepadEntryData")
   if type(class) ~= "table" or type(class.New) ~= "function" then
-    return nil, "the game's entry class is not there"
+    return nil
   end
   local entry = class:New(Menu.NAME, ICON)
   entry:SetIconTintOnSelection(true)
   entry:SetIconDisabledTintOnSelection(true)
   entry.id = Menu.ID
   entry.data = { name = Menu.NAME, icon = ICON, activatedCallback = Pressed }
-  return entry, nil
+  return entry
 end
 
 local function Add()
@@ -151,12 +163,10 @@ local function Add()
   end
   local under = InventoryPlace(entries)
   if not under then
-    Log.Add("ui U06", "the Market's entry was not added to the main menu: the menu has no Inventory entry")
     return
   end
-  local entry, why = Entry()
+  local entry = Entry()
   if not entry then
-    Log.Add("ui U06", "the Market's entry was not added to the main menu: %s", why)
     return
   end
   table.insert(entries, under + 1, entry)
@@ -165,10 +175,38 @@ local function Add()
   Scenes.Watch(MENU_SCENE, "the menu's Market", OnMenu)
 end
 
--- The part placed at the load, its setting read by then (game/Parts: decided as the facts open).
+-- The wheel's entry, chosen (entered through Guard by game/RadialMenu). Read from the game here, beside the
+-- adapters, as the lookup reads it: GetInteractionType (public).
+local function Chosen()
+  local interaction = rawget(_G, "GetInteractionType")
+  if interaction and interaction() ~= INTERACTION_NONE then
+    Log.Add("ui U21", "the wheel's Market was chosen in an interaction: the Market was not asked for")
+    return
+  end
+  local opened = Open(Menu.WHEEL)
+  Log.Add("ui U21", "the wheel's Market was chosen: the Market %s", opened)
+end
+
+local WHEEL = { id = "market", name = Menu.NAME, icon = ICON, run = Chosen,
+  description = "Open the Market on the tab you last left." }
+
+local function Wheel()
+  local added, why = RadialMenu.Add(WHEEL)
+  if added then
+    Log.Add("ui U21", "the wheel's Market is on LibRadialMenu's list")
+  else
+    Log.Add("ui U21", "the wheel's Market is absent: %s", why)
+  end
+end
+
+-- The part placed at the load, its setting read by then (game/Parts: decided as the facts open); the wheel's entry
+-- with it, where the saved data opened.
 Signal.On(Loop.LOADED, function()
   if Parts.menu then
     Add()
+  end
+  if not Parts.failed then
+    Wheel()
   end
 end)
 

@@ -271,8 +271,9 @@ local function PartRows(page)
     .. "Off: it listens to none of the game's screens and shows no spinner; it works as at a menu at a guild "
     .. "trader and on its own screens, and as in the world everywhere else." .. AFTER)
   Switch(page, "Work in the background", PARTS.background, "On: Guild Market keeps working while you are away from "
-    .. "guild traders and its own screens (reading your guilds' sales, working out prices). Off: it works only while "
-    .. "a guild trader or one of its screens is open; what it was doing waits there for you." .. AFTER)
+    .. "guild traders and its own screens (reading your guilds' sales, working out prices), a little each frame; "
+    .. "what would hold a frame waits for a guild trader or one of its screens. Off: it works only while a guild "
+    .. "trader or one of its screens is open; what it was doing waits there for you." .. AFTER)
   Switch(page, "Market buttons at guild traders", PARTS.trader, "On: at a guild store, holding the Market button on "
     .. "an item of a search, of your bag to sell or of your listings shows that item's listings in Guild Market, and on "
     .. "the Sell tab so does holding Square, in the place of the game's Search For Item. Off: the guild store's "

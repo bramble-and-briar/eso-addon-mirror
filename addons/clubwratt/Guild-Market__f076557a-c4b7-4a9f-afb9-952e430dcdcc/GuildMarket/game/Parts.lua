@@ -4,8 +4,9 @@
 -- screens that we don't own), I think that would be good ... for the sake of testing and for the sake of a user".
 --
 --   Parts.menu        the Market entry and the held Market button of the main menu (features/menu)
---   Parts.lookup      the held Market button at an item in the inventory, bank, vendors, stations (features/lookup);
---                     it reads the tooltips, so it is off wherever they are
+--   Parts.lookup      the held Market button at an item in the inventory, bank, vendors, stations, and View
+--                     Listings on Square held at an item of the chat's history (features/lookup); it reads the
+--                     tooltips, so it is off wherever they are
 --   Parts.tooltips    the hooks on every item tooltip of the game's, and the price lines they add (game/Tooltips)
 --   Parts.scenes      the listener of every scene change of the game's, and the work widget in the world, which is
 --                     drawn by it (game/Scenes, ui/Bar)

@@ -30,22 +30,12 @@ end
 
 -- The external FCOIS checks specify the relevant panel even when the
 -- assistant's current tab contains items from several crafting skills.
-local function Protected(category, bag, slot)
-    if not FCOIS then return false end
+local function Protected(category, bag, slot, protection)
+    protection = protection or LibLFCrafting.FCOIS()
 
-    local check = FCOIS.IsDeconstructionLocked
+    if category == "enchantments" then return protection:Extraction(bag, slot) end
 
-    if category == "enchantments" then
-        check = FCOIS.IsEnchantingExtractionLocked or FCOIS.IsEnchantingLocked
-    elseif category == "jewelry" then
-        check = FCOIS.IsJewelryDeconstructionLocked or check
-    end
-
-    if not check then return true end
-
-    local ok, locked = pcall(check, bag, slot)
-
-    return not ok or locked ~= false
+    return protection:Gear("Deconstruction", category == "jewelry", bag, slot)
 end
 
 -- Return the eligible crafting type, using assistant rules when station is nil.
@@ -66,18 +56,18 @@ end
 
 -- Check lock, armoury and deconstruction restrictions for a glyph using
 -- its current link. Callers still need to check station eligibility.
-function catalogue.GlyphProtected(bag, slot, link)
+function catalogue.GlyphProtected(bag, slot, link, protection)
     return IsItemPlayerLocked(bag, slot) or IsItemInArmory(bag, slot)
-        or link == "" or IsItemLinkForcedNotDeconstructable(link) or Protected("enchantments", bag, slot)
+        or link == "" or IsItemLinkForcedNotDeconstructable(link) or Protected("enchantments", bag, slot, protection)
 end
 
 -- Build a selection record only for an eligible, identifiable stack.
-local function ReadSlot(bag, slot, station)
+local function ReadSlot(bag, slot, station, protection)
     local skill = DeconstructionSkill(bag, slot, station)
     if not skill or IsItemInArmory(bag, slot) then return end
 
     local category = Category(bag, slot)
-    if not category or Protected(category, bag, slot) then return end
+    if not category or Protected(category, bag, slot, protection) then return end
 
     local link = GetItemLink(bag, slot, LINK_STYLE_DEFAULT)
     local uid = GetItemUniqueId(bag, slot)
@@ -103,14 +93,14 @@ end
 
 -- Return sorted, eligible backpack stacks. Pass true for bank to include
 -- both banks. Supply a station crafting type or omit it for the assistant.
-function catalogue.Scan(bank, station)
+function catalogue.Scan(bank, station, protection)
     local bags = { BAG_BACKPACK }
     if bank then bags = { BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK } end
 
     local items = {}
 
     for _, data in pairs(SHARED_INVENTORY:GenerateFullSlotData(nil, unpack(bags))) do
-        local item = ReadSlot(data.bagId, data.slotIndex, station)
+        local item = ReadSlot(data.bagId, data.slotIndex, station, protection)
 
         if item then items[#items + 1] = item end
     end
@@ -202,7 +192,7 @@ end
 
 -- Recheck every stack and both batch limits immediately before Send.
 -- Use the same bank flag and station crafting type as Scan.
-function catalogue.Validate(items, bank, station)
+function catalogue.Validate(items, bank, station, protection)
     local quantity, seen = 0, {}
     if #items == 0 or #items > MAX_ITEM_SLOTS_PER_DECONSTRUCTION then return false end
 
@@ -216,7 +206,7 @@ function catalogue.Validate(items, bank, station)
             return false
         end
 
-        local current = ReadSlot(bag, item.slot, station)
+        local current = ReadSlot(bag, item.slot, station, protection)
         if not catalogue.Same(item, current) then return false end
 
         quantity = quantity + item.count
@@ -226,8 +216,8 @@ function catalogue.Validate(items, bank, station)
 end
 
 -- Validate at the point of use. Never submit stale or protected stacks.
-function catalogue.Send(items, bank, station)
-    if not catalogue.Validate(items, bank, station) then return false end
+function catalogue.Send(items, bank, station, protection)
+    if not catalogue.Validate(items, bank, station, protection) then return false end
 
     return LibLFCrafting.Crafting.SendDeconstructMessage(items)
 end

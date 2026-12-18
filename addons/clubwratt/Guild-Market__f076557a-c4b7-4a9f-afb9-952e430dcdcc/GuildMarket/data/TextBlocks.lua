@@ -5,8 +5,8 @@
 --                                   reads the list saved at parent[field] (made empty where there is none)
 --   TextBlocks.Count(B)             how many texts
 --   TextBlocks.Add(B, text) -> number
---                                   adds a text at the end. A text is cut at 600 bytes, and a bar in it is kept
---                                   as a comma, since the bar ends a text in a block
+--                                   adds a text at the end. A text is cut at 600 bytes, at a whole character,
+--                                   and a bar in it is kept as a comma, since the bar ends a text in a block
 --   TextBlocks.Span(B, number) -> text, from, to
 --                                   where the text lies: the saved text that holds it and its first and last
 --                                   byte there (to < from for an empty text); nothing for a number not held
@@ -25,16 +25,18 @@
 --
 -- What is saved, at parent[field]: `n`, how many texts, and `blocks`. Block b holds texts (b - 1) * 32 + 1 to
 -- b * 32, so a text's block is found by arithmetic and the text by walking the bars before it. A full block is
--- one text, each of its texts ended by a bar; where that would pass 1,700 bytes it is a list of such texts
--- instead. The last block, while it fills, is a list with one entry a text, so adding a text rewrites nothing.
+-- one text, each of its texts ended by a bar; where that would pass 1,700 bytes as the saved file writes them
+-- (Text.Written: a quote or a backslash in a name counts two) it is a list of such texts instead. The last block,
+-- while it fills, is a list with one entry a text, so adding a text rewrites nothing.
 local GM = GuildMarket
+local Text = GM.Text
 
 local TextBlocks = {}
 
 local find, sub, floor, concat = string.find, string.sub, math.floor, table.concat
 
 local PER = 32            -- texts a block
-local BLOCK_BYTES = 1700  -- the most bytes of one saved text
+local BLOCK_BYTES = 1700  -- the most bytes of one saved text, as written (under Text.LONGEST)
 local TEXT_MOST = 600     -- the most bytes of one text
 local SEP = "|"
 
@@ -78,7 +80,7 @@ end
 local function Seal(open, per, limit)
   local parts, count, from, size = nil, 0, 1, 0
   for i = 1, per do
-    local length = #open[i] + 1
+    local length = Text.Written(open[i]) + 1
     if size + length > limit and i > from then
       parts = parts or {}
       count = count + 1
@@ -96,9 +98,7 @@ local function Seal(open, per, limit)
 end
 
 function TextBlocks.Add(B, text)
-  if #text > TEXT_MOST then
-    text = sub(text, 1, TEXT_MOST)
-  end
+  text = Text.Cut(text, TEXT_MOST)
   if find(text, SEP, 1, true) then
     text = string.gsub(text, "|", ",")
   end

@@ -1,7 +1,7 @@
 ## Title: All Inventories
 ## Author: clubwratt
-## Version: 0.3.17
-## AddOnVersion: 119
+## Version: 0.3.18
+## AddOnVersion: 120
 ## APIVersion: 101051 101052
 ## Description: Where every item on your account is: an Inventory tab and counts on item tooltips.
 ## OptionalDependsOn: JumpToSearch LibSalesHistory LibConsoleLogger

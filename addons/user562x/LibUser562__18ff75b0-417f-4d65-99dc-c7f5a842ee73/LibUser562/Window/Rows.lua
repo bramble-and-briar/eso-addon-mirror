@@ -6,15 +6,18 @@ local P = L.parts.window
 local S = P.S
 local TRACK_CENTER = P.TRACK_CENTER
 local DISABLED_ALPHA = P.DISABLED_ALPHA
-local NAME_WIDTH = P.NAME_WIDTH
-local NAME_WIDTH_WIDE = P.NAME_WIDTH_WIDE
 local SLIDER_TRACK_W = P.SLIDER_TRACK_W
 local HORIZONTAL = P.HORIZONTAL
-local SWATCH_ROW_OFFSET = P.SWATCH_ROW_OFFSET
 local ACCENT = P.ACCENT
-local POINTER_INSET = P.POINTER_INSET
-local POINTER_INDENT = P.POINTER_INDENT
-local POINTER_SPACE = P.POINTER_SPACE
+local VALUE_ON = P.VALUE_ON
+local VALUE_OFF = P.VALUE_OFF
+local LINE_COLOR = P.LINE_COLOR
+local BOX_COLOR = P.BOX_COLOR
+local TEXT_FOCUSED = P.TEXT_FOCUSED
+local VALUE_RIGHT = P.VALUE_RIGHT
+local VALUE_PAD = P.VALUE_PAD
+local NAME_MIN_WIDTH = P.NAME_MIN_WIDTH
+local LIST_WIDTH = P.LIST_WIDTH
 local Resolve = P.Resolve
 local ResolveText = P.ResolveText
 local IsDisabled = P.IsDisabled
@@ -28,36 +31,49 @@ local IsChooseToggle = P.IsChooseToggle
 local ChecklistText = P.ChecklistText
 local SliderNumberText = P.SliderNumberText
 local SetLabelColor = P.SetLabelColor
-local ROW_CORNER = P.ROW_CORNER
+local VALUE_CORNER = P.VALUE_CORNER
 local SetBoxColors = P.SetBoxColors
 local ApplyRowBackdrop = P.ApplyRowBackdrop
 
 --------------------------------------------------
 -- Rows
 --------------------------------------------------
+local NAME_LEFT     = 24
+local ICON_GAP      = 14
+local PART_GAP      = 14
+local BOX_MAX_WIDTH = 420
+local SWATCH_WIDTH  = 96
+local LINE_GAP      = 18
+
 local function RowParts(control)
     local parts = control.libParts
     if parts then return parts end
-    local area = control:GetNamedChild("Value")
-    local track = area:GetNamedChild("Track")
+    local box = control:GetNamedChild("Box")
+    local track = control:GetNamedChild("Track")
     parts = {
         bg      = control:GetNamedChild("Bg"),
+        bar     = control:GetNamedChild("Bar"),
         icon    = control:GetNamedChild("RowIcon"),
         name    = control:GetNamedChild("Label"),
+        line    = control:GetNamedChild("Line"),
         chevron = control:GetNamedChild("Chevron"),
-        left    = area:GetNamedChild("Left"),
-        right   = area:GetNamedChild("Right"),
-        text    = area:GetNamedChild("Text"),
+        left    = control:GetNamedChild("Left"),
+        right   = control:GetNamedChild("Right"),
+        box     = box,
+        text    = box:GetNamedChild("Text"),
         track   = track,
         fill    = track:GetNamedChild("Fill"),
-        number  = area:GetNamedChild("Number"),
-        swatch  = area:GetNamedChild("Swatch"),
-        preview = area:GetNamedChild("Preview"),
+        swatch  = control:GetNamedChild("Swatch"),
+        preview = control:GetNamedChild("Preview"),
     }
     parts.track:SetCenterColor(TRACK_CENTER[1], TRACK_CENTER[2], TRACK_CENTER[3], TRACK_CENTER[4])
     parts.track:SetEdgeColor(0, 0, 0, 0)
     parts.fill:SetEdgeColor(0, 0, 0, 0)
+    parts.bar:SetEdgeColor(0, 0, 0, 0)
+    parts.line:SetEdgeColor(0, 0, 0, 0)
+    parts.line:SetCenterColor(LINE_COLOR[1], LINE_COLOR[2], LINE_COLOR[3], LINE_COLOR[4])
     parts.swatch:SetEdgeColor(1, 1, 1, 0.9)
+    control:SetWidth(LIST_WIDTH)
     control.libParts = parts
     return parts
 end
@@ -65,18 +81,41 @@ end
 local function HideValueParts(parts)
     parts.left:SetHidden(true)
     parts.right:SetHidden(true)
-    parts.text:SetHidden(true)
+    parts.box:SetHidden(true)
     parts.track:SetHidden(true)
-    parts.number:SetHidden(true)
     parts.swatch:SetHidden(true)
     parts.preview:SetHidden(true)
     parts.chevron:SetHidden(true)
+    parts.line:SetHidden(true)
 end
 
-local function ShowValueText(parts, text, focused)
-    parts.text:SetText(text or "")
-    SetLabelColor(parts.text, focused)
-    parts.text:SetHidden(false)
+local function ValueColor(data, focused)
+    if data.libOnOff == true then return VALUE_ON end
+    if data.libOnOff == false then return VALUE_OFF end
+    return TEXT_FOCUSED
+end
+
+local function ShowBox(parts, text, data, focused)
+    local label = parts.text
+    label:SetWidth(BOX_MAX_WIDTH)
+    label:SetText(text or "")
+    local width = math.ceil(label:GetTextWidth() or 0) + 4
+    if width > BOX_MAX_WIDTH then width = BOX_MAX_WIDTH end
+    if width < 1 then width = 1 end
+    label:SetWidth(width)
+    local c = ValueColor(data, focused)
+    label:SetColor(c[1], c[2], c[3], c[4])
+    local boxW = width + VALUE_PAD * 2
+    parts.box:SetWidth(boxW)
+    SetBoxColors(parts.box, VALUE_CORNER, BOX_COLOR[1], BOX_COLOR[2], BOX_COLOR[3], BOX_COLOR[4], 0, 0, 0, 0)
+    parts.box:SetHidden(false)
+    return boxW
+end
+
+local function PlaceAt(control, parent, right, width)
+    control:ClearAnchors()
+    control:SetAnchor(RIGHT, parent, RIGHT, -right, 0)
+    return right + width
 end
 
 local function RowCache(data)
@@ -94,9 +133,12 @@ local function RowCache(data)
     data.libTexture = nil
     data.libDetails = nil
     data.libCustom = nil
+    data.libOnOff = nil
 
     if kind == "toggle" then
-        data.libText = ToggleText(opt, GetValue(opt) == true)
+        local on = GetValue(opt) == true
+        data.libText = ToggleText(opt, on)
+        data.libOnOff = on
 
     elseif kind == "slider" then
         local min, max = opt.min or 0, opt.max or 100
@@ -135,37 +177,94 @@ local function RowCache(data)
     end
 end
 
+local function SetupHeader(control, parts, data)
+    local font = S.fonts.header
+    if font and control.libHeaderFont ~= font then
+        control.libHeaderFont = font
+        control.libFont = nil
+        parts.name:SetFont(font)
+    end
+    ApplyRowBackdrop(parts.bg, false, false, ACCENT)
+    parts.bar:SetHidden(true)
+    parts.icon:SetHidden(true)
+    parts.name:ClearAnchors()
+    parts.name:SetAnchor(BOTTOMLEFT, control, BOTTOMLEFT, NAME_LEFT, -4)
+    control.libNameAnchored = nil
+    parts.name:SetWidth(LIST_WIDTH - NAME_LEFT * 2)
+    parts.name:SetText(data.libName)
+    local width = math.ceil(parts.name:GetTextWidth() or 0) + 2
+    if width > LIST_WIDTH - NAME_LEFT * 2 then width = LIST_WIDTH - NAME_LEFT * 2 end
+    parts.name:SetWidth(width)
+    parts.name:SetHeight(control:GetHeight())
+    parts.name:SetVerticalAlignment(TEXT_ALIGN_BOTTOM)
+    parts.name:SetColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
+    local lineLeft = NAME_LEFT + width + LINE_GAP
+    if lineLeft < LIST_WIDTH - 40 then
+        parts.line:ClearAnchors()
+        parts.line:SetAnchor(BOTTOMLEFT, control, BOTTOMLEFT, lineLeft, -math.floor(control:GetHeight() * 0.3))
+        parts.line:SetAnchor(BOTTOMRIGHT, control, BOTTOMRIGHT, -10, -math.floor(control:GetHeight() * 0.3))
+        parts.line:SetHeight(2)
+        parts.line:SetHidden(false)
+    end
+end
+
 local function SettingRowSetup(control, data, selected, reselectingDuringRebuild, enabled, active)
     RowCache(data)
     local parts = RowParts(control)
-    local rowFont = S.fonts.row
-    if rowFont and control.libFont ~= rowFont then
-        control.libFont = rowFont
-        parts.name:SetFont(rowFont)
-        parts.text:SetFont(rowFont)
-        parts.number:SetFont(rowFont)
-    end
     local opt = data.libOption
     local kind = opt.type
     local disabled = IsDisabled(opt)
     local focused = selected and active
 
-    ApplyRowBackdrop(parts.bg, selected, active, ACCENT)
+    HideValueParts(parts)
     control:SetAlpha(disabled and DISABLED_ALPHA or 1)
+
+    if kind == "header" then
+        SetupHeader(control, parts, data)
+        return
+    end
+
+    local rowFont = S.fonts.row
+    if rowFont and control.libFont ~= rowFont then
+        control.libFont = rowFont
+        control.libHeaderFont = nil
+        parts.name:SetFont(rowFont)
+        parts.text:SetFont(S.fonts.value or rowFont)
+    end
+    parts.name:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    parts.name:SetHeight(control:GetHeight())
+    local boxH = S.boxHeight or 44
+    if parts.box.libH ~= boxH then
+        parts.box.libH = boxH
+        parts.box:SetHeight(boxH)
+        parts.text:SetHeight(boxH)
+        parts.swatch:SetHeight(boxH - 8)
+    end
+
+    ApplyRowBackdrop(parts.bg, selected, active, ACCENT)
+    if focused then
+        parts.bar:SetCenterColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
+        parts.bar:SetHeight(math.floor(control:GetHeight() * 0.6))
+        parts.bar:SetHidden(false)
+    else
+        parts.bar:SetHidden(true)
+    end
 
     local iconTexture = data.libIcon
     local hasIcon = iconTexture ~= nil
-    local indent = focused and POINTER_INDENT or 0
-    if control.libIconShown ~= hasIcon or control.libIndent ~= indent then
+    local iconSize = S.rowIconSize or 38
+    if control.libIconShown ~= hasIcon or not control.libNameAnchored or parts.icon.libSize ~= iconSize then
         control.libIconShown = hasIcon
-        control.libIndent = indent
+        control.libNameAnchored = true
+        parts.icon.libSize = iconSize
+        parts.icon:SetDimensions(iconSize, iconSize)
         parts.name:ClearAnchors()
         if hasIcon then
             parts.icon:ClearAnchors()
-            parts.icon:SetAnchor(LEFT, control, LEFT, 14 + indent, 0)
-            parts.name:SetAnchor(LEFT, parts.icon, RIGHT, 14, 0)
+            parts.icon:SetAnchor(LEFT, control, LEFT, NAME_LEFT, 0)
+            parts.name:SetAnchor(LEFT, parts.icon, RIGHT, ICON_GAP, 0)
         else
-            parts.name:SetAnchor(LEFT, control, LEFT, 20 + indent, 0)
+            parts.name:SetAnchor(LEFT, control, LEFT, NAME_LEFT, 0)
         end
     end
     if iconTexture then
@@ -174,140 +273,70 @@ local function SettingRowSetup(control, data, selected, reselectingDuringRebuild
     else
         parts.icon:SetHidden(true)
     end
-    local wide = kind == "submenu" or kind == "button" or kind == "header"
-    parts.name:SetWidth((wide and NAME_WIDTH_WIDE or NAME_WIDTH) - indent)
-    parts.name:SetText(data.libName)
-    SetLabelColor(parts.name, focused)
-
-    HideValueParts(parts)
-
-    if kind == "header" then
-        SetBoxColors(parts.bg, ROW_CORNER, 0, 0, 0, 0, 0, 0, 0, 0)
-        parts.name:SetColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
-        return
-    end
-
-    local swatchRight = kind == "stylecolor"
-    if control.libSwatchRight ~= swatchRight then
-        control.libSwatchRight = swatchRight
-        parts.swatch:ClearAnchors()
-        if swatchRight then
-            parts.swatch:SetAnchor(RIGHT, parts.swatch:GetParent(), RIGHT, SWATCH_ROW_OFFSET, 0)
-        else
-            parts.swatch:SetAnchor(CENTER, parts.swatch:GetParent(), CENTER, 0, 0)
-        end
-    end
 
     local showArrows = focused and HORIZONTAL[kind] and not disabled and not IsChooseToggle(opt)
-    parts.left:SetHidden(not showArrows)
     parts.right:SetHidden(not showArrows)
 
+    local used = 0
+    local right = VALUE_RIGHT
+
     if kind == "slider" then
+        local boxW = ShowBox(parts, data.libText, data, focused)
+        right = PlaceAt(parts.box, control, right, boxW) + PART_GAP
         local width = math.floor(SLIDER_TRACK_W * (data.libPct or 0) + 0.5)
         parts.fill:SetCenterColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
         parts.fill:SetWidth(width > 0 and width or 1)
         parts.fill:SetHidden(width <= 0)
+        right = PlaceAt(parts.track, control, right, SLIDER_TRACK_W)
         parts.track:SetHidden(false)
-        parts.number:SetText(data.libText or "")
-        SetLabelColor(parts.number, focused)
-        parts.number:SetHidden(false)
+        used = right
 
     elseif kind == "colorpicker" then
         parts.swatch:SetCenterColor(data.libR or 1, data.libG or 1, data.libB or 1, 1)
+        parts.swatch:SetWidth(SWATCH_WIDTH)
+        used = PlaceAt(parts.swatch, control, right, SWATCH_WIDTH)
         parts.swatch:SetHidden(false)
 
     elseif kind == "iconpicker" then
         if data.libTexture then
             parts.preview:SetTexture(data.libTexture)
+            used = PlaceAt(parts.preview, control, right, 48)
             parts.preview:SetHidden(false)
         end
 
     elseif kind == "stylecolor" then
-        ShowValueText(parts, data.libText, focused)
+        local boxW = ShowBox(parts, data.libText, data, focused)
+        used = PlaceAt(parts.box, control, right, boxW)
         if data.libCustom then
             parts.swatch:SetCenterColor(data.libR or 1, data.libG or 1, data.libB or 1, 1)
+            parts.swatch:SetWidth(70)
+            used = PlaceAt(parts.swatch, control, used + PART_GAP, 70)
             parts.swatch:SetHidden(false)
         end
 
     elseif kind == "submenu" then
         parts.chevron:SetHidden(false)
+        used = 60
 
     elseif data.libText then
-        ShowValueText(parts, data.libText, focused)
-    end
-end
-
-local CATEGORY_ROW_WIDTH  = 353
-local CATEGORY_ICON_SIZE  = 38
-local CATEGORY_ICON_GAP   = 12
-local CATEGORY_LABEL_MAX  = 279
-
-local function CenterCategoryRow(control, parts, hasIcon, pointed)
-    local reserve = pointed and POINTER_SPACE or 0
-    local iconSpace = hasIcon and (CATEGORY_ICON_SIZE + CATEGORY_ICON_GAP) or 0
-    local maxWidth = CATEGORY_LABEL_MAX
-    if pointed then
-        maxWidth = math.min(maxWidth, CATEGORY_ROW_WIDTH - reserve - POINTER_INSET - iconSpace)
-    end
-    parts.label:SetWidth(CATEGORY_LABEL_MAX)
-    local width = math.ceil(parts.label:GetTextWidth() or 0) + 2
-    if width > maxWidth then width = maxWidth end
-    if width < 1 then width = 1 end
-    local total = width + iconSpace
-    local startX = reserve + math.floor((CATEGORY_ROW_WIDTH - reserve - total) / 2 + 0.5)
-    if control.libStartX == startX and control.libLabelW == width and control.libHasIcon == hasIcon then
-        parts.label:SetWidth(width)
-        return
-    end
-    control.libStartX, control.libLabelW, control.libHasIcon = startX, width, hasIcon
-    parts.label:SetWidth(width)
-    parts.label:ClearAnchors()
-    if hasIcon then
-        parts.icon:ClearAnchors()
-        parts.icon:SetAnchor(LEFT, control, LEFT, startX, 0)
-        parts.label:SetAnchor(LEFT, parts.icon, RIGHT, CATEGORY_ICON_GAP, 0)
-    else
-        parts.label:SetAnchor(LEFT, control, LEFT, startX, 0)
-    end
-end
-
-local function CategoryParts(control)
-    local parts = control.libParts
-    if parts then return parts end
-    parts = {
-        bg    = control:GetNamedChild("Bg"),
-        icon  = control:GetNamedChild("RowIcon"),
-        label = control:GetNamedChild("Label"),
-    }
-    control.libParts = parts
-    return parts
-end
-
-local function CategoryRowSetup(control, data, selected, reselectingDuringRebuild, enabled, active)
-    local parts = CategoryParts(control)
-    local bg, icon, label = parts.bg, parts.icon, parts.label
-    local opt = data.libOption
-    local rowFont = S.fonts.row
-    if rowFont and control.libFont ~= rowFont then
-        control.libFont = rowFont
-        label:SetFont(rowFont)
+        local boxW = ShowBox(parts, data.libText, data, focused)
+        used = PlaceAt(parts.box, control, right, boxW)
     end
 
-    ApplyRowBackdrop(bg, selected, active, ACCENT)
-    control:SetAlpha(IsDisabled(opt) and DISABLED_ALPHA or 1)
-
-    local texture = Resolve(opt.icon)
-    local hasIcon = type(texture) == "string" and texture ~= ""
-    if hasIcon then
-        icon:SetTexture(texture)
-        icon:SetHidden(false)
-    else
-        icon:SetHidden(true)
+    if showArrows and used > 0 then
+        parts.left:ClearAnchors()
+        parts.left:SetAnchor(RIGHT, control, RIGHT, -(used + 6), 0)
+        parts.left:SetHidden(false)
+        used = used + 32
     end
 
-    label:SetText(ResolveText(opt.name))
-    SetLabelColor(label, selected and active)
-    CenterCategoryRow(control, parts, hasIcon, selected and active)
+    local nameLeft = NAME_LEFT + (hasIcon and (iconSize + ICON_GAP) or 0)
+    local nameWidth = LIST_WIDTH - nameLeft - used - PART_GAP
+    if used == 0 then nameWidth = LIST_WIDTH - nameLeft - NAME_LEFT end
+    if nameWidth < NAME_MIN_WIDTH then nameWidth = NAME_MIN_WIDTH end
+    parts.name:SetWidth(nameWidth)
+    parts.name:SetText(data.libName)
+    SetLabelColor(parts.name, focused)
 end
 
 --------------------------------------------------
@@ -316,5 +345,3 @@ end
 P.RowParts = RowParts
 P.RowCache = RowCache
 P.SettingRowSetup = SettingRowSetup
-P.CategoryParts = CategoryParts
-P.CategoryRowSetup = CategoryRowSetup

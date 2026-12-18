@@ -11,10 +11,14 @@
 --               its end (a list's or a scan's: its end less 30 days, the end kept to the hour) may read up to the
 --               margin `matchS` before the posting itself, so for such a listing "before" is its time plus that
 --               margin; one caught as he posted it has its own minute. It joins the thing of the first it covers.
---               One no purchase covers joins the thing of his latest earlier listing of the item and units that
---               is off the market unsold (a relist: taken down and put up again at another price); else it is a
---               thing of its own
---   a sale      ends the listing of the same guild, units and price it falls within the 30 days of (the earliest);
+--               One no purchase covers takes its units from his earlier listings of the item that are off the
+--               market unsold and have units not yet up again (goods taken down and put up again, at another
+--               price, another trader or in other stacks): first the latest with exactly its units left, else
+--               the latest first, up to its units. It joins the thing of the first it took from; one that took
+--               none is a thing of its own
+--   a sale      ends the listing of the same guild, units and price it falls within the 30 days of: the earliest
+--               that is off his list now, and one on his list only where no other is (a list not read since the
+--               sale: of two alike listings the one still on his list is the one that did not sell);
 --               it takes units first from the purchases that listing covered (the units listed are the units
 --               sold), then from his purchases made by that listing's time (with its margin; with no listing
 --               found, by its own), latest first ("the last one I purchased"), and joins each thing it took from.
@@ -33,7 +37,10 @@
 --               no more than the purchase has left unsold and unallotted, then a listing still short of its units
 --               takes them from his other purchases made by its time with units held, latest first; so every unit
 --               of a purchase is in one lot only: its held units, its sales' units and its listings' units sum to its units. A listing on the
---               market or a sale that drew none and is not a thing's first is a lot of its own (not bought here)
+--               market or a sale that drew none and is not a thing's first is a lot of its own (not bought here);
+--               so is each sale and each listing on the market in a thing he never bought, beyond the one its
+--               row speaks of. A thing he never bought whose latest listing is off the market with all its
+--               units up again in another thing has no row: its goods' row is there
 --   a thing's state, one word for the whole of it, the least advanced of its units:
 --               a thing he bought: FLIPPED (every unit sold), RELISTED (every unit sold or on the market now, some
 --               on the market), else BOUGHT (a listing of it that was taken down or ran out gave its units back);
@@ -61,6 +68,10 @@
 --   Matching.Draws(M, slot, i) -> purchase, units   the lot's i-th draw on a purchase (nil past the last): a held
 --                                   lot its own purchase and units held; a drawn lot each purchase it drew on
 --   Matching.Held(M, purchase) -> units   its units listed nowhere and not sold
+--   M.again[slot]                   a listing's units put up again by later listings no purchase covers
+--   Matching.Stepped(M, slot) -> seconds  when the record's latest step was, once matched: a listing seen taken
+--                                   down, that minute; one run out, its end; any other record its own time (a
+--                                   listing gone from his list unseen has no time of its going: when it went up)
 --   Matching.Lots(M) -> split, lots, summed, purchases   once matched: the purchases whose units went more than one
 --                                   way, the lots they went into, and of every purchase, how many have the units of
 --                                   the lots drawing on it summing to its units (summed from the lots, apart from
@@ -98,7 +109,7 @@ Matching.LOT = { HELD = LOT_HELD, DRAWN = LOT_DRAWN, THING = LOT_THING }
 
 local FIELDS = { "sort", "guild", "item", "kind", "units", "price", "time", "fair", "slack", "taken", "after", "standing",
   "head", "state", "listing", "sold", "up", "paid", "covered", "cost", "profit", "net", "last", "lastGuild", "shown",
-  "ends", "linkFirst", "linkLast", "spent", "made", "recFirst", "recLast", "lot", "parts", "drawn" }
+  "ends", "linkFirst", "linkLast", "spent", "made", "recFirst", "recLast", "lot", "parts", "drawn", "again" }
 
 local min, sort = math.min, table.sort
 local Round = Text.Round
@@ -219,7 +230,7 @@ local function Start(M, s)
   M.covered[s], M.cost[s], M.profit[s], M.net[s], M.shown[s] = 0, 0, 0, 0, s
   M.last[s], M.lastGuild[s], M.ends[s], M.linkFirst[s], M.linkLast[s] = M.time[s], M.guild[s], 0, 0, 0
   M.spent[s], M.made[s] = 0, 0
-  M.recFirst[s], M.recLast[s], M.lot[s], M.parts[s], M.drawn[s] = 0, 0, 0, 0, 0
+  M.recFirst[s], M.recLast[s], M.lot[s], M.parts[s], M.drawn[s], M.again[s] = 0, 0, 0, 0, 0, 0
 end
 
 -- The purchases listing l (the i-th record in order) may cover, latest first, into `can`: those made by its time
@@ -253,6 +264,41 @@ local function Cover(M, l, p, want)
   return c, M.price[p] * c / M.units[p]
 end
 
+-- An earlier listing whose goods listing l may be: known off the market (taken down, run out, or its guild's list
+-- read since it went up without it), and not ended after l went up, since goods still up then were not in l.
+local function Freed(M, old, l)
+  local ended = M.taken[old] > 0 and M.taken[old] or (M.ends[old] <= M.now and M.ends[old] or nil)
+  if ended then
+    return ended <= M.time[l] + M.slack[l]
+  end
+  return (M.listRead[M.guild[old]] or 0) > M.time[old]
+end
+
+-- Goods taken down and put up again: listing l, which no purchase covers, takes its units from his earlier
+-- listings off the market unsold (Freed) with units not yet up again (M.again counts those that are), latest
+-- first: on the first pass only from one with exactly its units left. It joins the thing of the first it took from.
+local function Again(M, l)
+  local want, first = M.units[l], true
+  for pass = 1, 2 do
+    for o = nl, 1, -1 do
+      if want == 0 then
+        return
+      end
+      local old = listed[o]
+      local left = M.units[old] - M.again[old]
+      if left > 0 and (left == want or pass == 2) and M.listing[old] == 0 and not M.standing[old]
+          and Freed(M, old, l) then
+        local took = min(want, left)
+        if first then
+          M.head[l], first = M.head[old], false
+          Link(M, M.head[old], l, 0)
+        end
+        M.again[old], want = M.again[old] + took, want - took
+      end
+    end
+  end
+end
+
 local function Listing(M, l, i, n)
   local want, paid = M.units[l], 0
   M.ends[l] = M.time[l] + M.runS
@@ -276,31 +322,31 @@ local function Listing(M, l, i, n)
   if M.covered[l] > 0 then
     M.paid[l] = paid / M.covered[l]
   else
-    for o = nl, 1, -1 do        -- a relist: his latest earlier listing of the units, off the market unsold
-      local old = listed[o]
-      if M.units[old] == M.units[l] and M.listing[old] == 0 and not M.standing[old] then
-        M.head[l] = M.head[old]
-        Link(M, M.head[old], l, 0)
-        break
-      end
-    end
+    Again(M, l)
   end
   nl = nl + 1
   listed[nl] = l
 end
 
--- The listing a sale ends: same guild, units and price, the sale within its days; the earliest open.
+-- The listing a sale ends: same guild, units and price, the sale within its days; the earliest open that is off
+-- his list now, else the earliest on it.
 local function Ended(M, s)
-  local t = M.time[s]
+  local t, onList = M.time[s], nil
   for i = 1, nl do
     local l = listed[i]
     if M.listing[l] == 0 and M.guild[l] == M.guild[s] and M.units[l] == M.units[s] and M.price[l] == M.price[s]
         and M.time[l] <= t and t <= M.ends[l] + M.matchS and (M.taken[l] == 0 or t <= M.taken[l]) then
-      M.listing[l] = S_SOLD
-      return l
+      if not M.standing[l] then
+        M.listing[l] = S_SOLD
+        return l
+      end
+      onList = onList or l
     end
   end
-  return nil
+  if onList then
+    M.listing[onList] = S_SOLD
+  end
+  return onList
 end
 
 -- Sale s takes up to `want` units of purchase p not yet sold: one link a purchase a sale, however it took them.
@@ -376,6 +422,14 @@ local function ListingState(M, l)
   return S_CANCELLED
 end
 
+function Matching.Stepped(M, slot)
+  local state = M.sort[slot] == LISTED and M.listing[slot]
+  if state == S_CANCELLED and M.taken[slot] > 0 then
+    return M.taken[slot]
+  end
+  return state == S_EXPIRED and M.ends[slot] or M.time[slot]
+end
+
 -- A listing on the market draws on the purchases it covered, each no more than it has left unsold and not drawn
 -- on by a listing on the market put up before it: so no unit of a purchase is on the market twice.
 local function Allot(M, l)
@@ -426,7 +480,7 @@ end
 -- A thing's state, latest record, and the record its state speaks of, from its first record and its links.
 local function Settle(M, h)
   local onMarket, lastListing, lastSale = nil, nil, nil
-  local last, lastGuild = M.time[h], M.guild[h]
+  local last, lastGuild = 0, M.guild[h]
   local up = 0
   local slot, k, units = h, M.linkFirst[h], 0
   while slot do
@@ -441,8 +495,9 @@ local function Settle(M, h)
     elseif sort == SOLD then
       lastSale = slot
     end
-    if M.time[slot] >= last then
-      last, lastGuild = M.time[slot], M.guild[slot]
+    local stepped = Matching.Stepped(M, slot)
+    if stepped >= last then
+      last, lastGuild = stepped, M.guild[slot]
     end
     slot, units = k ~= 0 and M.kRec[k] or nil, k ~= 0 and M.kUnits[k] or 0
     k = k ~= 0 and M.kNext[k] or 0
@@ -502,8 +557,10 @@ local function Mark(M, s)
     end
     M.parts[s], M.lot[s] = parts, held > 0 and LOT_HELD or 0
   elseif M.head[s] == s then
-    M.lot[s] = LOT_THING
-  elseif Fate(M, s) and (M.covered[s] > 0 or M.sort[M.head[s]] == BOUGHT) then
+    local last, state = M.shown[s], M.state[s]        -- (off the market with every unit up again elsewhere: no row)
+    local elsewhere = (state == S_CANCELLED or state == S_EXPIRED) and M.again[last] >= M.units[last]
+    M.lot[s] = elsewhere and 0 or LOT_THING
+  elseif Fate(M, s) and (M.covered[s] > 0 or M.sort[M.head[s]] == BOUGHT or M.shown[M.head[s]] ~= s) then
     M.lot[s] = LOT_DRAWN
   end
 end

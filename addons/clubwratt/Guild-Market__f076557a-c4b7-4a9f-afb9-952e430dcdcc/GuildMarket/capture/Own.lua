@@ -9,6 +9,16 @@
 --   "own listings read" (guildId, count)     the guild's list was written anew from the game's
 --   "own listing posted" (guildId, item, kind, stack, price)
 --                                            a listing he posted was added to the guild's list
+--   "own listing sold" (guildId, item, kind, stack, price)
+--                                            a listing of his left his list as his sale of it was read from the
+--                                            guild's history (capture/Journal's "trade kept", told once a sale):
+--                                            the listing of that item, units and price that was up at the sale,
+--                                            the earliest of several alike, with one line in the `capture` area.
+--                                            Only a sale later than the list was last made whole: a list the game
+--                                            handed over after a sale no longer holds what it sold, so that sale
+--                                            would take an alike listing still up. Until this was heard, a listing
+--                                            sold stood on his list, and on its item's Listings, until the game's
+--                                            own list of the guild was read again
 --   "own listing cancelled" (guildId, item, kind, stack, price, ends)
 --                                            a listing he took down at the trader is gone: told as the game says so,
 --                                            with one line in the `capture` area ("a cancel caught: ..."); the
@@ -31,6 +41,8 @@ local Dealings = GM.Dealings
 local Saved = GM.Saved
 local Items = GM.Items
 local Own = GM.Own
+local Journal = GM.Journal
+local Loop = GM.Loop
 
 local Listed = {}
 
@@ -39,6 +51,7 @@ Listed.RUN_S = 30 * 86400
 Signal.Declare("own listings read")
 Signal.Declare("own listing posted")
 Signal.Declare("own listing cancelled")
+Signal.Declare("own listing sold")
 
 Signal.On("own listings came", function(guildId, count)
   local now = Clock.Seconds()
@@ -83,6 +96,29 @@ Signal.On("listing cancelled", function(guildId, link, stack, price, secondsLeft
   Log.Add("capture C07", "a cancel caught: %s x%s for %s at guild %s (the game's answer to his cancel)", Items.Name(item)
     or name, stack, Text.Count(price), guildId)
   Signal.Emit("own listing cancelled", guildId, item, kind, stack, price, Clock.Seconds() + secondsLeft)
+end)
+
+-- How far before its posting a listing's end less the run may read: an end an earlier build kept to the hour.
+local END_MARGIN_S = 3600
+-- A list made in the sale's own minute may be from before or after it (its time is kept to the minute): no listing
+-- is taken on that sale.
+local MINUTE_S = 60
+
+local function Kept(sort, guildId, item, kind, units, price, time)
+  if sort ~= Journal.SOLD or Own.At(guildId) + MINUTE_S > time then
+    return
+  end
+  kind = Own.Take(guildId, item, kind, units, price, time, time + Listed.RUN_S + END_MARGIN_S)
+  if kind then
+    Log.Add("capture C07", "a sale of his caught: %s x%s for %s at guild %s (the guild's history): the listing leaves his list",
+      Items.Name(item) or "an item", units, Text.Count(price), guildId)
+    Signal.Emit("own listing sold", guildId, item, kind, units, price)
+  end
+end
+
+-- Heard from the add-on's load: capture/Journal, which declares "trade kept", loads after this file.
+Signal.On(Loop.LOADED, function()
+  Signal.On("trade kept", Kept)
 end)
 
 local guilds = {}

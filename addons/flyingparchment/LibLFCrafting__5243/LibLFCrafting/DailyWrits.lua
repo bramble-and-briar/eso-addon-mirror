@@ -136,16 +136,34 @@ function daily.Read(index, entry)
     return entry
 end
 
+local lazyWrits = LibLFCrafting.Integration("LibLFCrafting", "Lazy Writ Crafter", {
+    id = "DolgubonsLazyWritCreator", api = "WritCreater", method = true, required = true,
+    message = "LibLFCrafting couldn't read the third-party addon Lazy Writ Crafter's settings. "
+        .. "To avoid doing the same work twice, LF crafting addons will pause automatic writ pickup, "
+        .. "crafting, hand-in and reward opening until the settings are available again.",
+    validate = function(profile)
+        -- GetSettings returns false while the addon is loading.
+        if profile ~= false and type(profile) ~= "table" then return "Expected a settings table" end
+    end,
+})
+
+local function LazyWritPickup(settings, skill)
+    return settings and settings.autoAccept and settings[skill] ~= false
+end
+
 -- Return a warning for pickup, craft, handIn or openRewards if Lazy Writ
 -- Crafter handles that action, otherwise nil. Read its active profile each
 -- time. autoAccept covers both ends, but only pickup checks the craft.
 function daily.LazyWritWarning(skill, action)
-    if not action or type(WritCreater) ~= "table" or type(WritCreater.GetSettings) ~= "function" then return end
+    if not action or not WritCreater then return end
 
-    local settings = WritCreater:GetSettings()
-    if type(settings) ~= "table" then return end
+    local settings = lazyWrits:Call("GetSettings")
 
-    if action == "pickup" and settings.autoAccept and settings[skill] ~= false then
+    if not settings then
+        return "Automation paused until Lazy Writ Crafter's settings are available."
+    end
+
+    if action == "pickup" and LazyWritPickup(settings, skill) then
         return "Lazy Writ Crafter automatically accepts writs for this craft."
     elseif action == "craft" and settings.autoCraft and settings[skill] then
         -- Alchemy also supports taking the quest without crafting it.
@@ -195,10 +213,12 @@ end
 local function ProgressPreference(value, pickup, rewards, skill)
     if value ~= nil then return value == true end
     if pickup == true or pickup == "progress" then return true end
+    if rewards ~= true then return false end
 
-    -- Reward opening alone used to show the panel too, except when the
-    -- player had explicitly hidden progress under LWC.
-    return rewards == true and not daily.LazyWritWarning(skill, "pickup")
+    -- Reward opening used to show progress unless LWC handled pickup.
+    -- A temporary pause while its settings load mustn't become a saved opt-out.
+    local settings = WritCreater and lazyWrits:Call("GetSettings")
+    return not LazyWritPickup(settings, skill)
 end
 
 -- Preserve nil for missing settings so old profiles can inherit progress.
@@ -350,12 +370,13 @@ function Options:Get(skill, key)
     return self.settings[key]
 end
 
--- Return whether to open the daily tab and whether to start crafting.
--- Pass true only on a new station visit so a refresh or stock UI handoff
--- cannot resume an interrupted sequence.
-function Options:Entry(entering)
-    local level = entering and self:Get(self.skill, "dailyAutomation") or 0
-    return level >= 1, level >= 2 and not daily.LazyWritWarning(self.skill, "craft")
+-- A manual return from the stock UI can select the daily tab again.
+-- Only a fresh station visit can start a craft or arm automatic closing.
+function Options:Entry(entering, fromStock)
+    local level = self:Get(self.skill, "dailyAutomation")
+    local open = (entering == true or fromStock == true) and level >= 1
+    local craft = entering == true and level >= 2 and not daily.LazyWritWarning(self.skill, "craft")
+    return open, craft
 end
 
 -- For an automatic run started with closing enabled, return a function

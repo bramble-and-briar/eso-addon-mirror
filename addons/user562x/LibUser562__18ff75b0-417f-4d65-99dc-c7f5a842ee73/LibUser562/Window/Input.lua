@@ -9,8 +9,6 @@ local CHECKLIST_DIALOG = P.CHECKLIST_DIALOG
 local TEXT_DIALOG = P.TEXT_DIALOG
 local DEFAULTS_DIALOG = P.DEFAULTS_DIALOG
 local CONFIRM_DIALOG = P.CONFIRM_DIALOG
-local PANE_CATEGORIES = P.PANE_CATEGORIES
-local PANE_SETTINGS = P.PANE_SETTINGS
 local SLIDER_BIG_STEPS = P.SLIDER_BIG_STEPS
 local HORIZONTAL = P.HORIZONTAL
 local Resolve = P.Resolve
@@ -22,49 +20,9 @@ local GetStyleColor = P.GetStyleColor
 local IsChooseToggle = P.IsChooseToggle
 
 --------------------------------------------------
--- Focus
---------------------------------------------------
-function S.FocusSettings()
-    if S.pane == PANE_SETTINGS then return end
-    if not S.settingsList or S.settingsList:GetNumItems() == 0 then return end
-    S.pane = PANE_SETTINGS
-    S.categoryList:Deactivate()
-    S.settingsList:Activate()
-    S.waitRelease = true
-    PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD)
-    S.RefreshPaneVisuals()
-    S.RefreshAll()
-end
-
-function S.FocusCategories()
-    if S.pane == PANE_CATEGORIES then return end
-    local top = S.CurrentPage()
-    if top then top.index = S.settingsList:GetSelectedIndex() end
-    S.pane = PANE_CATEGORIES
-    S.settingsList:Deactivate()
-    S.categoryList:Activate()
-    PlaySound(SOUNDS.GAMEPAD_MENU_BACK)
-    S.RefreshPaneVisuals()
-    S.RefreshAll()
-end
-
-function S.OnCategorySelected(data)
-    if not data then return end
-    if S.pane ~= PANE_CATEGORIES then return end
-    if data.libIndex ~= S.categoryIndex or #S.stack == 0 then
-        S.ResetToCategory(data.libIndex)
-    end
-    S.RefreshDetails()
-    S.RefreshKeybinds()
-end
-
---------------------------------------------------
 -- Primary
 --------------------------------------------------
 function S.PrimaryVisible()
-    if S.pane == PANE_CATEGORIES then
-        return S.settingsList ~= nil and S.settingsList:GetNumItems() > 0
-    end
     local opt = S.SelectedOption()
     if not opt then return false end
     if opt.type == "header" then return false end
@@ -73,7 +31,6 @@ function S.PrimaryVisible()
 end
 
 function S.PrimaryName()
-    if S.pane == PANE_CATEGORIES then return GetString(SI_GAMEPAD_SELECT_OPTION) end
     local opt = S.SelectedOption()
     if not opt then return "" end
     if opt.type == "toggle" then
@@ -86,16 +43,11 @@ function S.PrimaryName()
 end
 
 function S.PrimaryEnabled()
-    if S.pane == PANE_CATEGORIES then return true end
     local opt = S.SelectedOption()
     return opt ~= nil and not IsDisabled(opt)
 end
 
 function S.OnPrimary()
-    if S.pane == PANE_CATEGORIES then
-        S.FocusSettings()
-        return
-    end
     local opt = S.SelectedOption()
     if not opt or IsDisabled(opt) then return end
     local kind = opt.type
@@ -139,12 +91,8 @@ function S.OnPrimary()
 end
 
 function S.OnBack()
-    if S.pane == PANE_SETTINGS then
-        if #S.stack > 1 then
-            S.PopPage()
-        else
-            S.FocusCategories()
-        end
+    if #S.stack > 1 then
+        S.PopPage()
         return
     end
     SCENE_MANAGER:HideCurrentScene()
@@ -154,15 +102,13 @@ end
 -- Keybinds
 --------------------------------------------------
 function S.IsSliderSelected()
-    if S.pane ~= PANE_SETTINGS then return false end
+    if not S.settingsList then return false end
     local opt = S.SelectedOption()
     return opt ~= nil and opt.type == "slider" and not IsDisabled(opt)
 end
 
 local function ActiveList()
-    if S.pane == PANE_SETTINGS then return S.settingsList end
-    if S.pane == PANE_CATEGORIES then return S.categoryList end
-    return nil
+    return S.settingsList
 end
 
 local function SectionStarts(list)
@@ -216,7 +162,7 @@ end
 function S.PageMode()
     local list = ActiveList()
     if not list then return nil end
-    if S.pane == PANE_SETTINGS and #SectionStarts(list) >= 2 then return "sections" end
+    if #SectionStarts(list) >= 2 then return "sections" end
     local count = list:GetNumItems()
     if count < 2 then return nil end
     local first = list:FindSelectable(1, 1)
@@ -274,7 +220,7 @@ function S.PageMove(direction)
 end
 
 S.keybinds = {
-    alignment = KEYBIND_STRIP_ALIGN_LEFT,
+    alignment = KEYBIND_STRIP_ALIGN_CENTER,
     {
         name = function() return S.PrimaryName() end,
         keybind = "UI_SHORTCUT_PRIMARY",
@@ -289,18 +235,18 @@ S.keybinds = {
         callback = function() ZO_Dialogs_ShowGamepadDialog(DEFAULTS_DIALOG) end,
     },
     {
-        name = "Categories",
+        name = "Previous Category",
         keybind = "UI_SHORTCUT_LEFT_SHOULDER",
-        visible = function() return S.pane == PANE_SETTINGS end,
-        callback = function() S.FocusCategories() end,
+        ethereal = true,
+        visible = function() return #S.categories > 1 end,
+        callback = function() S.SwitchCategory(-1) end,
     },
     {
-        name = "Settings",
+        name = "Next Category",
         keybind = "UI_SHORTCUT_RIGHT_SHOULDER",
-        visible = function()
-            return S.pane == PANE_CATEGORIES and S.settingsList ~= nil and S.settingsList:GetNumItems() > 0
-        end,
-        callback = function() S.FocusSettings() end,
+        ethereal = true,
+        visible = function() return #S.categories > 1 end,
+        callback = function() S.SwitchCategory(1) end,
     },
     {
         name = function()
@@ -407,8 +353,7 @@ end
 --------------------------------------------------
 local function VerticalMove(delta)
     if ZO_Dialogs_IsShowingDialog() then return end
-    local list = S.pane == PANE_CATEGORIES and S.categoryList or S.settingsList
-    list:Move(delta)
+    S.settingsList:Move(delta)
 end
 
 local function IsFreshPress(controller)
@@ -422,7 +367,6 @@ local function HorizontalMove(delta)
     end
 
     if ZO_Dialogs_IsShowingDialog() then return end
-    if S.pane ~= PANE_SETTINGS then return end
 
     local opt = S.SelectedOption()
     if not opt or not HORIZONTAL[opt.type] then return end

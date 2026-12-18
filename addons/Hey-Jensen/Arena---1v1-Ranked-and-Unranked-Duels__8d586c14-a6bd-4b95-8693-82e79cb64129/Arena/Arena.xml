@@ -1,0 +1,12 @@
+<GuiXml>
+    <Controls>
+        <!-- The Arena page inside the Group menu. It uses the same content area as the
+             game's own Group List and Group Finder pages. Everything inside it is built in UI.lua. -->
+        <TopLevelControl name="ArenaAddonPanel" inherits="ZO_GroupMenuKeyboard_ContentAnchors" hidden="true" />
+
+        <!-- Row template for the Arena lists (lobby, leaderboard, history). Cells are added in UI.lua. -->
+        <Control name="ArenaAddon_ListRow" virtual="true" mouseEnabled="true">
+            <Dimensions y="26" />
+        </Control>
+    </Controls>
+</GuiXml>

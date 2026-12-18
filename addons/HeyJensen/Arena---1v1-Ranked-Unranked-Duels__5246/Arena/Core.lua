@@ -14,6 +14,7 @@
     Files
       Core.lua        namespace, saved variables, helpers, start-up, slash commands
       Protocol.lua    the "[AR1:...]" tag carried by listings and applications
+      Sync.lua        optional authenticated sync for the official website ladder
       Rating.lua      Elo maths and tiers
       Ladder.lua      leaderboard built from players seen in the queue and in matches
       Matchmaker.lua  queueing through the Group Finder
@@ -25,7 +26,7 @@ ArenaAddon = ArenaAddon or {}
 local A = ArenaAddon
 
 A.name = "Arena"
-A.version = "0.2.0"
+A.version = "0.3.0"
 
 -- Matchmaking protocol. Bump PROTOCOL only if the tag format changes incompatibly.
 A.PROTOCOL = 1
@@ -63,6 +64,12 @@ A.defaults = {
     roundsLost = 0,
     history = {},
     players = {},
+    -- Sync (optional, see Sync.lua): the identity this client signs results with,
+    -- and the queue of records waiting for Arena Companion to upload. Gameplay
+    -- never depends on either.
+    identity = nil,
+    outbox = {},
+    outboxSeq = 0,
     settings = {
         autoTravel = true,
         autoAcceptDuel = true,
@@ -238,6 +245,7 @@ function A.PrintHelp()
     d("  /arena status - your rating and what Arena is doing")
     d("  /arena travel | duel - travel to / challenge your opponent")
     d("  /arena hud - show or hide the HUD")
+    d("  /arena sync - sync identity and outbox status (informational only)")
     d("  /arena demo - preview the HUD and announcements (nothing is recorded)")
     d("  /arena debug - toggle debug messages")
     d("  /arena resetstats - wipe your rating and match history")
@@ -263,6 +271,9 @@ function A.ResetStats(confirmed)
     sv.unrankedWins, sv.unrankedLosses = 0, 0
     sv.roundsWon, sv.roundsLost = 0, 0
     sv.history = {}
+    -- Deliberately NOT wiped: sv.identity and sv.outbox. The identity is this
+    -- client's sync key (resetting it would orphan every result it signed), and
+    -- the outbox may hold match records the companion has not uploaded yet.
     A.Print("Your Arena stats were reset.")
     A.UI.Refresh()
 end
@@ -287,6 +298,12 @@ function A.SlashCommand(text)
         A.LeaveAll()
     elseif cmd == "status" then
         A.PrintStatus()
+    elseif cmd == "sync" then
+        if A.Sync then
+            A.Sync.PrintStatus()
+        else
+            A.Print("Sync is not loaded.")
+        end
     elseif cmd == "travel" then
         A.Match.TravelToOpponent(false)
     elseif cmd == "duel" or cmd == "challenge" then
@@ -339,6 +356,13 @@ local function OnAddOnLoaded(_, addonName)
     A.sv.addonVersion = A.version   -- read by Arena Companion when it uploads results
 
     A.Ladder.Init()
+    -- Sync is optional: a failure here must never stop the addon starting.
+    if A.Sync then
+        local ok, err = pcall(A.Sync.Init)
+        if not ok then
+            A.Debug("Sync init failed: " .. tostring(err))
+        end
+    end
     A.UI.Init()
     A.MM.Init()
     A.Match.Init()

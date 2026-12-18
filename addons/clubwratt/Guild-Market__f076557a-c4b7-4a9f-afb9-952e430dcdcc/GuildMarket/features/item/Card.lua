@@ -31,6 +31,8 @@ local Card = GM.Card
 local ItemWords = GM.ItemWords
 local Cells = GM.Cells
 local ItemSales = GM.ItemSales
+local Still = GM.Still
+local Evidence = GM.Evidence
 
 local ItemCard = {}
 
@@ -86,8 +88,9 @@ local function SalesLines(F, out)
 end
 
 local function ListingLine(slot)
+  local seen, now = L.seen[slot], asked.now
   local line = Cells.Price(L.each[slot], L.stack[slot], 0) .. "  " .. ItemWords.Guild(L.trader[slot]) .. "  seen "
-    .. Text.Ago(asked.now - L.seen[slot])
+    .. Cells.Ago(seen, now, Still.There(L.ends[slot] - Evidence.LISTING_S, seen, now))
   if L.deal[slot] == 1 then
     return line .. "  " .. Text.SignedGold(L.margin[slot])
   end

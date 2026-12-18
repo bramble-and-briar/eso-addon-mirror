@@ -80,6 +80,8 @@ new snapshot.
 
 ## Character builds
 
+**Moving to [Fury's Armory](https://www.esoui.com/downloads/info5236-FurysArmory.html)**, which has better build features. With Fury's Armory on, your builds are brought over to it as shared builds and this section steps aside. Your saved builds here are never changed.
+
 Turn on **Character builds** in Account Sync settings to get a builds section in `/fas`:
 
 - **Save build** saves this character's front and back skill bars, champion point stars, quickslot wheel and worn gear under a name.
@@ -115,10 +117,12 @@ A keybind to open the window is under Controls > Keybindings > Fury's Account Sy
 
 ## More from Fury
 
+- [Fury's Armory](https://www.esoui.com/downloads/info5236-FurysArmory.html): more builds than the armory has slots: unlimited variations of skills, bars, attributes, gear and champion points, loaded with a step-by-step checklist.
+- [Fury's Character Tracker](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
 - [Fury's Command Center](https://www.esoui.com/downloads/info5131.html): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
 - [Fury's Guild Toolset](https://www.esoui.com/downloads/info5063.html): an officer's toolkit: bank alerts, member and inactivity reports, trader week totals, raffles, event sign-ups and recruiting.
-- [Fury's Character Tracker](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
 - [Fury's Inventory Ledger](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
 - [Fury's Quality of Life](https://www.esoui.com/downloads/info5115.html): small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.
+- [Fury's Tank Tools](https://www.esoui.com/downloads/info5134-FurysTankTools.html): for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter, a page with your mitigation against the caps, and a full breakdown of every fight you can save.
 
 All free on ESOUI and in Minion.

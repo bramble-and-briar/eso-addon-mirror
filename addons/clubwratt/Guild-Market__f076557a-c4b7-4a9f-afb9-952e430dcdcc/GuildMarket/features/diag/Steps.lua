@@ -14,6 +14,7 @@
 --   menu market held put       the Market's held button put among the menu's own buttons (once a UI load, at the
 --                              load: the menu's screen shows it and takes it off with its own)
 --   menu market asked          the Market asked for from the main menu (before the screen is asked for)
+--   wheel market asked         the Market asked for from the wheel (before the screen is asked for)
 --   flow began: screen, panel  the Market's screen asked up; the add-on's panel asked up (a question, a card, the
 --                              Actions list)
 --   place shown (name)         a place (a page, an item's overlay) shown, before its page is entered
@@ -22,7 +23,6 @@
 --   flow began/ended: scan     a scan began; a scan ended (whole or stopped: the scan's own lines say which)
 --   buy list round, flow step  the Buy List's round begun; ended where its flow reaches a step of another part, or
 --                              ends
---   flow began/ended: history fill   the sales fill begun and ended (the flow's name: no file of the fill is read)
 --   index begun, index settled the index's making begun (a round of its sweep asked) and ended
 --   flow began: buy; purchase pending; purchase booked   a purchase begun, set pending, booked
 --   own listing posted, own listing cancelled   a listing made, cancelled
@@ -94,7 +94,6 @@ local FLOWS = {
   screen = { "the Market's screen asked up", false, true, true },
   panel = { "the add-on's panel asked up", false, true, true },
   scan = { "a scan began", "a scan ended", false, false },
-  ["history fill"] = { "the sales fill begun", "the sales fill ended", true, false },
   buy = { "a purchase begun", false, true, true },
   preview = { "an item's preview asked", false, true, false },
   lookup = { "the Market asked for on an item", false, true, false },
@@ -144,6 +143,7 @@ Signal.On(Loop.LOADED, function()
   Hear("menu market added", "the Market's entry added to the main menu", true, true)
   Hear("menu market held put", "the Market's held button put on the main menu", true, true)
   Hear("menu market asked", "the Market asked for from the main menu", false, true)
+  Hear("wheel market asked", "the Market asked for from the wheel", false, true)
   Signal.On("main menu scene", function(state)
     local words = MENU[state]
     if words then

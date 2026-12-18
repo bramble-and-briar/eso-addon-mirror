@@ -172,7 +172,7 @@ function ARC:SubmenuOption()
             },
             {
                 type    = "toggle",
-                name    = "AvA Campaigns",
+                name    = "Cyro & IC Queues",
                 preset  = "YES_NO",
                 default = DEFAULTS.arcCampaign,
                 tooltip = "Enters your campaign for you when your Cyrodiil or Imperial City queue pops.\n\n" .. ME:DefaultTip("No"),

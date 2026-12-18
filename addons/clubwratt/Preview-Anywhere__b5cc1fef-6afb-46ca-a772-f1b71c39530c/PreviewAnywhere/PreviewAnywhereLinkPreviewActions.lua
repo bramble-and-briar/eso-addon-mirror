@@ -157,17 +157,84 @@ local function GetPreviewableLinks(gamepadLinks)
     return links, startIndex
 end
 
----Secure post-hook body for ZO_GamepadLinks:AddKeybinds: append our Preview button to the
----instance's group once; the group is already registered on the first pass, so register the new
----button directly this time (RemoveKeybinds later removes the whole group, ours included:
----ZO_KeybindStrip:RemoveKeybindButtonGroup walks every descriptor in the group).
----QUATERNARY ("hold Square" on PS) is unclaimed by the chat menu, mail inbox and guild hub hosts.
----The button carries its own alignment, LEFT, beside the screen's own buttons: the strip reads a
----descriptor's alignment before its group's (GetValueFromRawOrFunction in zo_keybindstrip.lua), and
----the group's is the game's choice for its link buttons (RIGHT in the chat menu and mail inbox,
----CENTER in the guild hub), which they keep. A button added alone (the first pass) has no group
----and would fall to the strip's default, RIGHT. Its place among the left buttons is the strip's
----ordinary order (on gamepad, by key: QUATERNARY after TERTIARY), so other add-ons' buttons fit.
+local SQUARE, SQUARE_HELD = "UI_SHORTCUT_SECONDARY", "UI_SHORTCUT_QUATERNARY"
+
+---Whether the link the carousel is on is an item the preview can render, with the add-on on.
+local function Previews(gamepadLinks)
+    if not PA.state.savedVars.enabled then
+        return false
+    end
+    local linkData = gamepadLinks:GetCurrentLink()
+    local can = linkData ~= nil and ProbeUtils.CanPreviewLink(linkData.link)
+    if linkData and linkData.linkType == ITEM_LINK_TYPE then
+        PA.state.lastHoveredLink = linkData.link
+    end
+    return can
+end
+
+local function Preview(gamepadLinks)
+    local links, startIndex = GetPreviewableLinks(gamepadLinks)
+    if #links > 0 then
+        LinkPreview.Show(links, startIndex)
+    end
+end
+
+---Square pressed: the links' own "Use" button doubles as Preview. The game shows that button only
+---on a link it has an action for (a guild, a help page, a house: LINK_ACTION_NAMES,
+---zo_gamepadlinks.lua:2-7), never on an item, and the strip keeps one button a keybind (a second
+---on Square would put the game's off the strip), so the one descriptor is wrapped, as the player
+---bank's R3 is (WrapBankUpgradeKeybind): on an item the preview can render it reads Preview, on the
+---left with the screen's own buttons, and its press previews; on any other link every field
+---answers as the game's own, where the game put it.
+local function ShareUseKeybind(gamepadLinks, use)
+    local origName, origVisible, origCallback, origAlignment = use.name, use.visible, use.callback, use.alignment
+    local function Original(value, ...)
+        if type(value) == "function" then
+            return value(...)
+        end
+        return value
+    end
+    use.name = function(...)
+        if Previews(gamepadLinks) then
+            return GetString(SI_ITEM_ACTION_PREVIEW)
+        end
+        return Original(origName, ...)
+    end
+    use.visible = function(...)
+        return Previews(gamepadLinks) or Original(origVisible, ...)
+    end
+    use.callback = function(...)
+        if Previews(gamepadLinks) then
+            Preview(gamepadLinks)
+            return
+        end
+        return origCallback(...)
+    end
+    use.alignment = function(descriptor, group)
+        if Previews(gamepadLinks) then
+            return KEYBIND_STRIP_ALIGN_LEFT
+        end
+        if origAlignment ~= nil then
+            return Original(origAlignment, descriptor, group)
+        end
+        return group and group.alignment
+    end
+end
+
+---Secure post-hook body for ZO_GamepadLinks:AddKeybinds: Preview joins the instance's link buttons,
+---once. Where the links' own "Use" button is on Square pressed (the chat's history, the guild hub)
+---Preview shares it (ShareUseKeybind), so Square held is left free there for another add-on's
+---button. Where the screen moved "Use" to another key because Square pressed is its own (the mail
+---inbox: Delete on Square, "Use" on the left stick, mailinbox_gamepad.lua:59, :481-494), Preview is
+---a button of its own on Square held (QUATERNARY), appended to the instance's group; the group is
+---already registered on the first pass, so the new button is registered directly this time
+---(RemoveKeybinds later removes the whole group, ours included: ZO_KeybindStrip:RemoveKeybindButtonGroup
+---walks every descriptor in the group). That button carries its own alignment, LEFT, beside the
+---screen's own buttons: the strip reads a descriptor's alignment before its group's
+---(GetValueFromRawOrFunction in zo_keybindstrip.lua), and the group's is the game's choice for its
+---link buttons, which they keep. A button added alone (the first pass) has no group and would fall
+---to the strip's default, RIGHT. Its place among the left buttons is the strip's ordinary order (on
+---gamepad, by key), so other add-ons' buttons fit.
 local function InjectLinkKeybind(gamepadLinks)
     if PA.Hover then
         PA.Hover.OnGamepadLinksKeybinds()
@@ -177,27 +244,25 @@ local function InjectLinkKeybind(gamepadLinks)
     end
     gamepadLinks.previewAnywhereInjected = true
 
+    local use = gamepadLinks.keybindStripDescriptor[1]
+    if use.keybind == SQUARE then
+        ShareUseKeybind(gamepadLinks, use)
+        if gamepadLinks.registeredKeybinds then
+            KEYBIND_STRIP:UpdateKeybindButton(use)
+        end
+        return
+    end
+
     local descriptor = {
         alignment = KEYBIND_STRIP_ALIGN_LEFT,
         order = 30,
-        keybind = "UI_SHORTCUT_QUATERNARY",
+        keybind = SQUARE_HELD,
         name = GetString(SI_ITEM_ACTION_PREVIEW),
         callback = function()
-            local links, startIndex = GetPreviewableLinks(gamepadLinks)
-            if #links > 0 then
-                LinkPreview.Show(links, startIndex)
-            end
+            Preview(gamepadLinks)
         end,
         visible = function()
-            if not PA.state.savedVars.enabled then
-                return false
-            end
-            local linkData = gamepadLinks:GetCurrentLink()
-            local can = linkData ~= nil and ProbeUtils.CanPreviewLink(linkData.link)
-            if linkData and linkData.linkType == ITEM_LINK_TYPE then
-                PA.state.lastHoveredLink = linkData.link
-            end
-            return can
+            return Previews(gamepadLinks)
         end,
     }
     table.insert(gamepadLinks.keybindStripDescriptor, descriptor)

@@ -575,7 +575,7 @@ function furniture.Create(host)
     view.requirements:SetMaxLineCount(2)
     view.owned = Line(root, 526, 246, 450, 22, "", "ZoFontGameSmall", muted)
     view.heading = Line(root, 526, 273, 220, 22, "Ingredients", "ZoFontGameSmall", gold)
-    view.countHeading = Line(root, 750, 273, 202, 22, "Required  /  Available", "ZoFontGameSmall", gold)
+    view.countHeading = Line(root, 750, 273, 202, 22, "Needed / available", "ZoFontGameSmall", gold)
     view.countHeading:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     view.details = CreateList("Details", 526, 297, 450, 142, true)
 

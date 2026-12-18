@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Rogue0rbit/AW-Test__c4de2daa-9d9b-4dbb-acd7-08ba095db57e",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Rogue0rbit",
+  "canonical_id": "bethesda:c4de2daa-9d9b-4dbb-acd7-08ba095db57e",
+  "content_id": "c4de2daa-9d9b-4dbb-acd7-08ba095db57e",
+  "deleted": false,
+  "fingerprint": "241bc21b45931cbdd110c22ff73f81374ca1d8c8f9eb76b5c72603f5807dfc27",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "c4de2daa-9d9b-4dbb-acd7-08ba095db57e",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/c4de2daa-9d9b-4dbb-acd7-08ba095db57e",
+  "title": "AW Test"
+}

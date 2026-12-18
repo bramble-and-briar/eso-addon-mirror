@@ -29,7 +29,8 @@ TraderHost.SCENE = "gamepad_trading_house"
 
 local inside = false            -- the add-on's screen is up inside the trader's scene
 
-Shell.Host(TraderHost.NAME, { scene = TraderHost.SCENE, cover = function(take)
+-- (first: a trader's screen is given back before the game's own listeners hear its scene hiding)
+Shell.Host(TraderHost.NAME, { scene = TraderHost.SCENE, first = true, cover = function(take)
   Stock.Cover(take, Shell.Beside)
   inside = true
 end })

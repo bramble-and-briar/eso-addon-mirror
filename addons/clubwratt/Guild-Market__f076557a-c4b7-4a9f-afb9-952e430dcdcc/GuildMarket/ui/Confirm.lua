@@ -55,8 +55,6 @@ function Confirm.Ask(question)
   local function Yes()
     if Clock.Ms() >= takesYesAt then
       Panel.Close("yes")
-    else
-      Log.Add("ui U11", "the box's %s was pressed %.0f ms before it takes one", yes, takesYesAt - Clock.Ms())
     end
   end
   local function No()

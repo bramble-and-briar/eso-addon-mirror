@@ -4,11 +4,6 @@
 
 ShowRepairCosts = {}
 
-function ShowRepairCosts.OnAddOnLoaded(event, addonName)
-  if addonName == ShowRepairCosts.name then
-  end
-end
-
 -- Fenster
 local window = WINDOW_MANAGER:CreateTopLevelWindow("ShowRepairCostsWindow")
 	ShowRepairCostsWindow:SetDimensions(230, 70)
@@ -75,7 +70,7 @@ local function PlayerEinloggen()
 					RepairAll()
 			end
 			if totalRepairKits == 0 then
-			df("Repair Kits|r: |cf82121%d |r", totalRepairKits)
+			df("Repair Kits|r: |cFFFFFF%d |r", totalRepairKits)
 
 		else 
 			df("Repair Kits|r: |cFFFFFF%d |r", totalRepairKits)
@@ -92,7 +87,7 @@ function Label_RepairAllCost()
 		Label:SetText(string.format("|cffffffRepair costs: |cf82121") .. GetRepairAllCost(repairCost) .. string.format(" ") .. GoldIcon)
 
 		if (GetRepairAllCost(repairCost) == 0) then
-			Label:SetText(string.format("|cffffffRepair costs: |cffffff") .. GetRepairAllCost(repairCost) .. string.format(" ") .. GoldIcon)
+			Label:SetText(string.format(""))
 	end
 end
 
@@ -102,6 +97,60 @@ local function LabelEinAusblenden()
 end
 
 SLASH_COMMANDS["/src"] = LabelEinAusblenden
+
+function ShowRepairCosts.OnAddOnLoaded(event, addonName)
+  if addonName == ShowRepairCosts.name then
+  end
+end
+
+-- Beschädigte Rüstung anzeigen
+local function BeschaedigteGegenstaende()
+    local lines = {}
+		for slotId = EQUIP_SLOT_MIN_VALUE, EQUIP_SLOT_MAX_VALUE do
+		if slotId ~= EQUIP_SLOT_NECK and slotId ~= EQUIP_SLOT_RING1 and slotId ~= EQUIP_SLOT_RING2 and slotId ~= EQUIP_SLOT_MAIN_HAND and slotId ~= EQUIP_SLOT_OFF_HAND and slotId ~= EQUIP_SLOT_BACKUP_MAIN and slotId ~= EQUIP_SLOT_BACKUP_OFF then
+			local haltbarkeit = GetItemCondition(BAG_WORN, slotId)
+			local itemName = GetItemName(BAG_WORN, slotId)
+				if itemName and itemName ~= "" then
+					-- Rot (Haltbarkeit < 40%)
+					if haltbarkeit < 41 then
+						table.insert(lines, string.format("%s: |cf82121%d|cFFFFFF %%|r", zo_strformat(SI_TOOLTIP_ITEM_NAME, itemName), haltbarkeit))
+					-- Orange (Haltbarkeit < 75%)
+					elseif haltbarkeit < 76 then
+						table.insert(lines, string.format("%s: |cFFA500%d|cFFFFFF %%|r", zo_strformat(SI_TOOLTIP_ITEM_NAME, itemName), haltbarkeit))
+				-- Grün (Haltbarkeit < 100%)
+				else table.insert(lines, string.format("%s: |c2dc50e%d|cFFFFFF %%|r", zo_strformat(SI_TOOLTIP_ITEM_NAME, itemName), haltbarkeit))
+			end
+		end
+	end
+end
+    return table.concat(lines, "\n")
+end
+
+-- Fenster (Ausrüstung)
+local window = WINDOW_MANAGER:CreateTopLevelWindow("window_ausruestung", GuiRoot, CT_BACKDROP)
+	window_ausruestung:SetDimensions(170, 0)
+
+-- Label (Ausrüstung)
+local window_ausruestung_label = WINDOW_MANAGER:CreateControl("Label2", window_ausruestung, CT_LABEL)
+window_ausruestung_label:SetAnchor(TOPLEFT, window_ausruestung, TOPLEFT, 0, 0)
+window_ausruestung_label:SetFont("ZoFontGame")
+
+Label:SetMouseEnabled(true)
+
+-- Maus fährt über das Label
+Label:SetHandler("OnMouseEnter", function(control)
+    window_ausruestung_label:SetText(BeschaedigteGegenstaende())
+    window_ausruestung:ClearAnchors()
+    window_ausruestung:SetAnchor(TOP, control, BOTTOM, 0, 4)
+    window_ausruestung:SetDrawTier(DT_HIGH)
+    window_ausruestung:SetDrawLayer(DL_OVERLAY)
+    window_ausruestung:SetHidden(false)
+end)
+
+-- Maus verlässt das Label
+Label:SetHandler("OnMouseExit", function()
+    window_ausruestung:SetHidden(true)
+end)
 
 EVENT_MANAGER:RegisterForEvent("ShowRepairCosts", EVENT_ADD_ON_LOADED, ShowRepairCosts.OnAddOnLoaded)
 EVENT_MANAGER:RegisterForEvent("ShowRepairCosts", EVENT_PLAYER_ACTIVATED, PlayerEinloggen)

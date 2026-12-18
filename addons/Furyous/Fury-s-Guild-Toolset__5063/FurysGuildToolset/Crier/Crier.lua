@@ -717,10 +717,13 @@ end
 -- menu) and Guild mail (the weekly guild mail, GT.Events in EventsMail.lua).
 local SECTIONS = {
     { id = "messages", label = "Saved messages", width = 170, tip = "Your guild, zone and whisper messages. Click one to load it into chat." },
-    { id = "mail", label = "Guild mail", width = 150, tip = "The week's events from the sesh calendar as one guild mail, with a template per guild and a reminder." },
+    { id = "mail", label = "Guild mail", width = 150, tip = "Guild mail: every mail still out in the guild, a new message of your own, and the week's events from the sesh calendar as one mail." },
 }
 
 local function Section() return GT.sv.commSection == "mail" and "mail" or "messages" end
+-- 2026.12.17.05: the Guild mail section has views (Modules/GuildMail.lua): Active mails, Any
+-- message, Weekly events (the sesh calendar mail, EventsMail.lua).
+local function MailView() return Section() == "mail" and GT.GuildMail:View() or nil end
 
 function module:SectionBar()
     if self.sectionBar then return self.sectionBar end
@@ -753,28 +756,63 @@ function module:UpdateSectionBar()
 end
 
 function module:CommPanelShown(shown, area)
-    local mail = shown and Section() == "mail"
-    if mail then
+    local view = shown and MailView() or nil
+    if view then
         if GC.active and GC.window then GC.Undock() end
-        return GT.Events:MailPanelShown(true, area)
+        GT.Events:MailPanelShown(false)
+        GT.GuildMail:PanelShown(false)
+        if view == "weekly" then return GT.Events:MailPanelShown(true, area) end
+        if view == "any" then return GT.GuildMail:PanelShown(true, area) end
+        return false   -- Active mails: the window's own list
     end
     GT.Events:MailPanelShown(false)
+    GT.GuildMail:PanelShown(false)
     return self:TabSetPanelShown(shown, area)
 end
 
 function module:RegisterTab()
+    -- 2026.12.17.05: named local functions (the ESOUI checker reads `UpperCaseName = function(` lines as globals).
+    local function CommGetSummary()
+        local view = MailView()
+        if view == "active" then return GT.GuildMail:ActiveSummary() end
+        if view == "any" then return GT.GuildMail:AnySummary() end
+        if view then return GT.Events:MailSummary() end
+        return self:TabSummary()
+    end
+    local function CommGetRows()
+        local view = MailView()
+        if view == "active" then return GT.GuildMail:ActiveRows() end
+        if view then return {} end
+        return self:TabRows()
+    end
+    local function CommGetExportLines()
+        local view = MailView()
+        if view == "active" then return GT.GuildMail:ActiveExportLines() end
+        if view == "any" then return GT.GuildMail:AnyExportLines() end
+        if view then return GT.Events:MailExportLines() end
+        return self:TabExportLines()
+    end
     GT.Report:RegisterTab({
         id = "crier",
         title = "Communications",
-        tip = "Saved messages: your guild, zone and whisper messages; click one to load it into chat. Guild mail: the week's events as one guild mail.",
-        GetSummary = function() if Section() == "mail" then return GT.Events:MailSummary() end return self:TabSummary() end,
+        tip = "Saved messages: your guild, zone and whisper messages; click one to load it into chat. Guild mail: every guild mail still out, a new message of your own, and the week's events as one guild mail.",
+        GetSummary = CommGetSummary,
         -- Saved messages shows the Crier menu itself instead of a list; Guild mail its own page.
         SetPanelShown = function(shown, area) return self:CommPanelShown(shown, area) end,
-        GetRows = function() if Section() == "mail" then return {} end return self:TabRows() end,
+        GetRows = CommGetRows,
+        columns = function() if MailView() == "active" then return GT.GuildMail.COLUMNS end return nil end,
+        emptyText = function() if MailView() == "active" then return "No guild mail out in this guild right now." end return nil end,
         sectionBar = function() return self:SectionBar() end,
         UpdateSectionBar = function() self:UpdateSectionBar() end,
         footer = function()
-            if Section() == "mail" then return GT.Events:MailFooter() end
+            local view = MailView()
+            if view == "active" then return GT.GuildMail:ActiveFooter() end
+            if view == "any" then return GT.GuildMail:AnyFooter() end
+            if view then
+                local footer = GT.Events:MailFooter()
+                table.insert(footer, 1, GT.GuildMail:ViewButton())
+                return footer
+            end
             if not GC.active then return {} end
             return {
                 { label = "Pop out menu", tip = "Opens the Crier menu in its own small window.",
@@ -785,7 +823,7 @@ function module:RegisterTab()
                   fn = function() GC.OpenSettings() end },
             }
         end,
-        GetExportLines = function() if Section() == "mail" then return GT.Events:MailExportLines() end return self:TabExportLines() end,
+        GetExportLines = CommGetExportLines,
     })
 end
 

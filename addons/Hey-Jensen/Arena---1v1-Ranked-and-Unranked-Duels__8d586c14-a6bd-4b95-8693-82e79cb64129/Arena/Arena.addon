@@ -1,0 +1,18 @@
+## Title: |cFFDB8CArena|r - 1v1 Ranked & Unranked
+## Description: Queue for 1v1 duels from the Group menu. Ranked matches are best of 3 with an Elo rating and an official leaderboard website (synced by Arena Companion); unranked matches are best of 1. Both players need Arena installed. Version 0.3.0 adds authenticated companion sync: the addon generates its own identity in game (no manual keys) and signs every finished match with an in-game duel code, so only results from duels that actually happened can reach the official ladder. Sync is optional - the addon is fully playable without the companion.
+## Author: Jensen
+## Version: 0.3.0
+## AddOnVersion: 300
+## APIVersion: 101051 101052
+## SavedVariables: ArenaSV
+
+Core.lua
+Protocol.lua
+Sync.lua
+Rating.lua
+Ladder.lua
+Matchmaker.lua
+Match.lua
+UI.lua
+Data/LeaderboardData.lua
+Arena.xml

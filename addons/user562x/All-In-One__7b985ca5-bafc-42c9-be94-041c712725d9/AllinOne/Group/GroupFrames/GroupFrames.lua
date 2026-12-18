@@ -112,12 +112,12 @@ GF.effectChoices = {
 GF.effectOnChoices = {
     { name = "Only Me",           value = "me"       },
     { name = "Everyone",          value = "everyone" },
-    { name = "Watched Ultimates", value = "watched"  },
+    { name = "Watched Ults", value = "watched"  },
 }
 
 GF.textChoices = {
-    { name = "Ultimate Percent", value = "ultPercent" },
-    { name = "Ultimate Points",  value = "ultPoints"  },
+    { name = "Ult %", value = "ultPercent" },
+    { name = "Ult Points",  value = "ultPoints"  },
     { name = "Health",           value = "health"     },
 }
 

@@ -8,12 +8,22 @@
             <OnMouseUp>if upInside then FurysArmory.RowClick(self, button) end</OnMouseUp>
             <OnMouseDoubleClick>FurysArmory.RowDoubleClick(self)</OnMouseDoubleClick>
             <Controls>
+                <!-- 2026.12.17.01 (Albert: "favorite builds, make them highlighted"): a faint gold row under a favorite -->
+                <Texture name="$(parent)Fav" color="F2C94C" alpha="0.12" hidden="true">
+                    <AnchorFill />
+                </Texture>
                 <Texture name="$(parent)Pick" color="2D2566" hidden="true">
                     <AnchorFill />
                 </Texture>
+                <!-- the star in front of the name: click it to favorite or unfavorite -->
+                <!-- 2026.12.17.03: the row takes the click (a click on the star's own control never arrived) -->
+                <Texture name="$(parent)Star" textureFile="EsoUI/Art/Collections/Favorite_StarOnly.dds">
+                    <Dimensions x="22" y="22" />
+                    <Anchor point="LEFT" offsetX="4" />
+                </Texture>
                 <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|17|soft-shadow-thin" color="ECEAF8" wrapMode="ELLIPSIS">
-                    <Dimensions x="214" y="24" />
-                    <Anchor point="LEFT" offsetX="6" />
+                    <Dimensions x="192" y="24" />
+                    <Anchor point="LEFT" offsetX="28" />
                 </Label>
                 <!-- 2026.12.16.02 (SB8): the class a variation was made on -->
                 <Label name="$(parent)Class" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">

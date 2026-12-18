@@ -1,8 +1,9 @@
 -- PreviewAnywhereHoverActions.lua: "preview whatever item tooltip is on screen", on the gamepad
 -- screens named in SCENE_KEYBIND. Every other screen has no button: the hosts (bank / guild bank /
 -- vendor / guild trader Sell tab) offer R3 themselves, the game covers its own (inventory: hold
--- Square; chat / mail / guild hub links: hold Square via ZO_GamepadLinks; guild trader: Preview on
--- the search results), and an unnamed screen may navigate with the D-pad.
+-- Square; guild trader: Preview on the search results), the links of the chat, the guild hub and
+-- the mail have Preview among their own buttons (PreviewAnywhereLinkPreviewActions), and an unnamed
+-- screen may navigate with the D-pad.
 --
 -- Every gamepad item tooltip (bag rows, trade offers, mail attachments, crafting lists, quest
 -- rewards, ...) funnels through ZO_Tooltip:LayoutItem(itemLink, ...) on one

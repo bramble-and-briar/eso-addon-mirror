@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121601  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121706  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -400,7 +400,7 @@ function L:New(cfg)
         keys:SetHandler("OnTextChanged", function(self) if self:GetText() ~= "" then self:SetText("") end end)
         win:SetHandler("OnMouseUp", function() keys:TakeFocus() end)
 
-        confirm = { win = win, title = title, text = text, yes = yes, keys = keys }
+        confirm = { win = win, title = title, text = text, yes = yes, no = no, keys = keys }
         T.FadeIn(win)
         return confirm
     end
@@ -445,6 +445,9 @@ function L:New(cfg)
         c.text:SetText(L:Scrub(text))
         c.yes:SetText(yes)
         T.SkinButton(c.yes, kind == "danger" and "danger" or "main")
+        -- 2026.12.17.06 (Albert: an info pop-up showed Cancel next to Got it): kind "info" is a
+        -- message with one button; Esc closes it too. Only added: every other kind is as before.
+        c.no:SetHidden(kind == "info")
         c.win:SetHeight(16 + c.title:GetTextHeight() + 10 + c.text:GetTextHeight() + 22 + 30 + 16)
         c.win:SetHidden(false)
         ConfirmKeepCursor(true)
@@ -1614,21 +1617,24 @@ function L:New(cfg)
     T.MORE_FOOT = "All free on ESOUI and in Minion: search for \"Fury's\"."
 
     local MORE = {
+        { global = "FurysAccountSync", name = "Fury's Account Sync", short = "Account Sync",
+          about = "make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.",
+          url = "https://www.esoui.com/downloads/info5106.html" },
+        { global = "FurysArmory", name = "Fury's Armory", short = "Armory",
+          about = "more builds than the armory has slots: unlimited variations of skills, bars, attributes, gear and champion points, loaded with a step-by-step checklist.",
+          url = "https://www.esoui.com/downloads/info5236-FurysArmory.html" },
+        { global = "FurysCharacterTracker", name = "Fury's Character Tracker", short = "Character Tracker",
+          about = "every character on one board: skill lines, crafting, research, daily writs, wallet and gear.",
+          url = "https://www.esoui.com/downloads/info5078.html" },
         { global = "FurysCommandCenter", name = "Fury's Command Center", short = "Command Center",
           about = "one small strip and one page for all your Fury addons: what needs you right now, in each of them.",
           url = "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html" },
         { global = "FurysGuildToolset", name = "Fury's Guild Toolset", short = "Guild Toolset",
           about = "an officer's toolkit: bank alerts, member and inactivity reports, trader week totals, raffles, event sign-ups and recruiting.",
           url = "https://www.esoui.com/downloads/info5063.html" },
-        { global = "FurysCharacterTracker", name = "Fury's Character Tracker", short = "Character Tracker",
-          about = "every character on one board: skill lines, crafting, research, daily writs, wallet and gear.",
-          url = "https://www.esoui.com/downloads/info5078.html" },
         { global = "FurysInventoryLedger", name = "Fury's Inventory Ledger", short = "Inventory Ledger",
           about = "every item you own in one list, across all your characters, the bank and your houses, with export to Excel.",
           url = "https://www.esoui.com/downloads/info5099.html" },
-        { global = "FurysAccountSync", name = "Fury's Account Sync", short = "Account Sync",
-          about = "make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.",
-          url = "https://www.esoui.com/downloads/info5106.html" },
         { global = "FurysQualityOfLife", name = "Fury's Quality of Life", short = "Quality of Life",
           about = "small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.",
           url = "https://www.esoui.com/downloads/info5115.html" },
@@ -2011,6 +2017,73 @@ function L:New(cfg)
                 page.refresh[#page.refresh + 1] = Refresh
             end
 
+            -- 2026.12.17.01: a dropdown that keeps several picks (only added; single pick is unchanged)
+            local function AddMultiDropdown(option, row, combo, drop)
+                drop:EnableMultiSelect(option.multiSelectTextFormatter or GetString(SI_COMBO_BOX_DEFAULT_MULTISELECTION_TEXT_FORMATTER),
+                    option.multiSelectNoSelectionText or GetString(SI_COMBO_BOX_DEFAULT_NO_SELECTION_TEXT))
+                local function Save()
+                    if Off(option) then return end
+                    local picked = {}
+                    for _, item in ipairs(drop:GetSelectedItemData()) do picked[#picked + 1] = item.value end
+                    option.setFunc(picked)
+                    Changed()
+                end
+                local choices = Value(option.choices) or {}
+                local values = Value(option.choicesValues) or choices
+                for i, choice in ipairs(choices) do
+                    local item = drop:CreateItemEntry(choice, Save)
+                    item.value = values[i]
+                    drop:AddItem(item, ZO_COMBOBOX_SUPRESS_UPDATE)
+                end
+                drop:UpdateItems()
+                local enabled   -- what SetEnabled was last given
+                local function Refresh()
+                    -- 2026.12.17.03: leave the list alone when it already shows the saved picks, so an
+                    -- open list stays open while you tick (resetting it after each tick closed it)
+                    local saved, shown, same = {}, {}, true
+                    for _, v in ipairs(option.getFunc() or {}) do saved[v] = true end
+                    for _, item in ipairs(drop:GetSelectedItemData()) do
+                        shown[item.value] = true
+                        if not saved[item.value] then same = false end
+                    end
+                    for v in pairs(saved) do
+                        if not shown[v] then same = false end
+                    end
+                    if not same then
+                        -- 2026.12.17.02: SetSelectedItemByEval picks only the first match, so one call
+                        -- per saved value (as LibAddonMenu does)
+                        drop:ClearAllSelections()
+                        for _, wanted in ipairs(option.getFunc() or {}) do
+                            drop:SetSelectedItemByEval(function(item) return item.value == wanted end, true)
+                        end
+                        drop:RefreshSelectedItemText()
+                    end
+                    local on = not Off(option)
+                    if on ~= enabled then
+                        enabled = on
+                        drop:SetEnabled(on)
+                    end
+                    Paint(row.label, on and T.TEXT or T.MUTED)
+                end
+                combo:SetHandler("OnMouseUp", function(_, button, upInside)
+                    if button ~= MOUSE_BUTTON_INDEX_RIGHT or not upInside or Off(option) then return end
+                    ClearMenu()
+                    AddMenuItem("Tick all", function()
+                        drop:ClearAllSelections()
+                        for index = 1, #drop.m_sortedItems do drop:SetSelected(index, true) end
+                        drop:RefreshSelectedItemText()
+                        Save()
+                    end)
+                    AddMenuItem("Clear all", function()
+                        drop:ClearAllSelections()
+                        Save()
+                    end)
+                    ShowMenu(combo)
+                end, "FurySettings")
+                T.Tip(combo, function() return TipOf(option) end)
+                page.refresh[#page.refresh + 1] = Refresh
+            end
+
             local function AddDropdown(option)
                 local row = Row(option)
                 -- LIB 27: the game's own dropdown, with the game's own list.
@@ -2020,6 +2093,12 @@ function L:New(cfg)
                 local drop = ZO_ComboBox_ObjectFromContainer(combo)
                 drop:SetSortsItems(false)
                 drop:SetFont(T.FONT_BODY)
+                -- 2026.12.17.01: multiSelect = true, the game's own multi-pick list (like LibAddonMenu's):
+                -- getFunc returns a list of choicesValues, setFunc gets one. Right-click: all or none.
+                if Value(option.multiSelect) then
+                    AddMultiDropdown(option, row, combo, drop)
+                    return
+                end
                 local filled   -- the choices the list holds now, as one text
                 local function Refresh()
                     local choices = Value(option.choices) or {}

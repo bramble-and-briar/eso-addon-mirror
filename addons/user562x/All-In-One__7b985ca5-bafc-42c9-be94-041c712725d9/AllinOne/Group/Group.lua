@@ -179,6 +179,15 @@ function DT:Apply(force)
     end
 end
 
+function DT:IsHiding()
+    return IsOn()
+end
+
+function DT:SetHiding(value)
+    SV().dungeonsHidePlayers = value == true
+    self:Apply()
+end
+
 function DT:OnCombatState(inCombat)
     if not (inCombat and hiding) then return end
     if not UsesCorpses() then return end
@@ -343,11 +352,13 @@ function DT:GetOptions()
 
     Add({ type = "header", name = "In a Group" })
     AddFeature(ME.GroupFrames)
+
+    Add({ type = "header", name = "Dungeons & Trials" })
     Add(Page("Hide Players", "hidePlayers", "Hides your group's characters in dungeons and trials, so you only see yourself.", hidePlayers))
+    if ME.TrialTimer then Add(AddCharacterOption(ME.TrialTimer:SubmenuOption(), "trialTimer")) end
 
     Add({ type = "header", name = "Combat" })
     AddFeature(ME.Meter)
-    if ME.TrialTimer then Add(AddCharacterOption(ME.TrialTimer:SubmenuOption(), "trialTimer")) end
 
     return {
         {
@@ -361,8 +372,8 @@ function DT:GetOptions()
                 "Your own group frames",
                 "Shares ults and more with your group",
                 "Hides other players",
-                "Shows your DPS and HPS",
                 "Times your trials and Infinite Archive runs",
+                "Shows your DPS and HPS",
             }),
             options = options,
         },

@@ -47,7 +47,7 @@ local function ItemPage(spec)
             if AC.savedVariables[spec.itemKey] == id then return end
             AC.savedVariables[spec.itemKey] = id
             Shared.pending[spec.pendKey] = id
-            Shared.Notify("Now using " .. Shared.GetItemNameByID(id) .. " for " .. spec.chatName .. ".")
+            Shared.Notify("Now using " .. Shared.GetItemChatTextByID(id) .. " for " .. spec.chatName .. ".")
             spec.check()
         end,
     }

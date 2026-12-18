@@ -32,7 +32,7 @@ local CB = CrownBeam
 
 CB.name        = ADDON_NAME
 CB.displayName = "Crown Beam"
-CB.version     = "1.0.6"
+CB.version     = "1.2.0"
 
 local SV_VERSION = 1
 
@@ -98,20 +98,28 @@ local function New3DTexture(parent, name, texture)
     return tex
 end
 
+-- 1.1.9: a /reloadui always brought a vanished marker back, and re-making
+-- the 3D surfaces on the same controls (0.5.6) did not. A reload makes
+-- brand-new controls, so every rebuild now does the same: a new window and
+-- new textures with fresh names, and the old set is hidden and left unused.
+-- (Controls can't be deleted in ESO; one set is 4 small controls.)
 function CB:CreateDisplay()
+    self.generation = (self.generation or 0) + 1
+    local gen = self.generation
     local wm = WINDOW_MANAGER
-    local tlw = wm:CreateTopLevelWindow(ADDON_NAME .. "_TLW")
+    local tlw = wm:CreateTopLevelWindow(ADDON_NAME .. "_TLW" .. gen)
     tlw:SetMouseEnabled(false)
     tlw:SetDrawLayer(DL_BACKGROUND)
     tlw:Create3DRenderSpace()
     tlw:Set3DRenderSpaceOrigin(0, 0, 0)
+    tlw:SetHidden(false)
     self.tlw = tlw
 
     -- Two crossed planes, so the beam looks solid from any side even if
     -- the camera-facing turn is off.
     self.beams = {
-        New3DTexture(tlw, ADDON_NAME .. "_Beam1", TEX_BEAM),
-        New3DTexture(tlw, ADDON_NAME .. "_Beam2", TEX_BEAM),
+        New3DTexture(tlw, ADDON_NAME .. "_Beam1_" .. gen, TEX_BEAM),
+        New3DTexture(tlw, ADDON_NAME .. "_Beam2_" .. gen, TEX_BEAM),
     }
     for _, beam in ipairs(self.beams) do
         -- 0.4.1: plain alpha blending. Additive ("glow") blending was one of
@@ -120,13 +128,13 @@ function CB:CreateDisplay()
             beam:SetBlendMode(TEX_BLEND_MODE_ALPHA)
         end
     end
-    self.crown = New3DTexture(tlw, ADDON_NAME .. "_Crown", TEX_CROWN)
+    self.crown = New3DTexture(tlw, ADDON_NAME .. "_Crown_" .. gen, TEX_CROWN)
 
     -- 0.5.6: shown and hidden by our own per-frame check (CB:HudUp) instead
     -- of a scene fragment. A fragment can get stuck hidden after some screen
-    -- changes, which looked like the beam "randomly going away" until a
-    -- /reloadui. Also shows while you're on a siege weapon.
-
+    -- changes. 1.1.9: the window itself now stays shown; only the beam and
+    -- crown textures are hidden in menus (hiding a 3D window is a suspect).
+    self.builtAt = GetFrameTimeMilliseconds()
     self:ApplyStyle()
 end
 
@@ -145,25 +153,20 @@ end
 -- changes, big jumps (teleports) and from the "Reset marker" button.
 function CB:Rebuild(reason)
     if not self.tlw then return end
-    local all = { self.beams[1], self.beams[2], self.crown }
-    for _, tex in ipairs(all) do
+    -- Retire the old set.
+    for _, tex in ipairs({ self.beams[1], self.beams[2], self.crown }) do
+        tex:SetHidden(true)
         if tex.Destroy3DRenderSpace then tex:Destroy3DRenderSpace() end
     end
+    self.tlw:SetHidden(true)
     if self.tlw.Destroy3DRenderSpace then self.tlw:Destroy3DRenderSpace() end
-    self.tlw:Create3DRenderSpace()
-    self.tlw:Set3DRenderSpaceOrigin(0, 0, 0)
-    for _, tex in ipairs(all) do
-        tex:Create3DRenderSpace()
-        tex:SetTexture(tex.bbTexture)
-        tex:SetHidden(true)
-    end
+    self:CreateDisplay()
     self.rebuilds = (self.rebuilds or 0) + 1
     self.lastRebuild = reason
     self.lastJumpCheck = nil
     -- 0.7.7: start the map scale's next sample afresh (keeps the scale itself).
     if self.cal then self.cal.anchor = nil end
     self.fresh = nil
-    self:ApplyStyle()
 end
 
 -- Re-loads a picture if the game dropped it.
@@ -354,8 +357,30 @@ end
 
 function CB:OnUpdate()
     local hudUp = self:HudUp()
-    self.tlw:SetHidden(not hudUp)
-    if not hudUp then return end -- a menu or the map is open: keep the last status
+    if not hudUp then
+        -- A menu or the map is open: hide the marker, keep the last status.
+        if not self.inMenuSince then
+            self.inMenuSince = GetFrameTimeMilliseconds()
+            self:HideAll()
+        end
+        return
+    end
+    if self.inMenuSince then
+        -- 1.1.9: back from a menu, the map, a store or the like: make a fresh
+        -- marker, as a /reloadui would (only after more than a second away).
+        local away = GetFrameTimeMilliseconds() - self.inMenuSince
+        self.inMenuSince = nil
+        if away > 1000 then
+            self:Rebuild("back from menu")
+            return
+        end
+    end
+    -- 1.1.9: and a fresh marker every 2 minutes while marking, so a marker
+    -- that stopped drawing without any menu or event comes back by itself.
+    if self.status == "marking" and GetFrameTimeMilliseconds() - (self.builtAt or 0) > 120000 then
+        self:Rebuild("timed refresh")
+        return
+    end
 
     local tag = self:TargetTag()
     if not tag then self.status = "no leader to mark" self:HideAll() return end
@@ -605,7 +630,7 @@ function CB:RegisterBadBatchMenu()
         pages = {
             {
                 name = "Marker",
-                description = "What the crown's marker looks like.",
+                description = "What the crown's marker looks like. If the beam goes missing, press RESET below. If it still doesn't come back, type /reloadui in chat.",
                 options = {
                     Toggle("enabled", "Enabled", "Marks your group leader (the crown) so you can find them."),
                     { type = "button", label = "Preview on me", buttonText = "PREVIEW",
@@ -629,7 +654,7 @@ function CB:RegisterBadBatchMenu()
                       disabled = Off },
                     Slider("opacity", "Opacity", "How strong the marker is.", 20, 100, 5, Off, "%"),
                     { type = "button", label = "Reset marker", buttonText = "RESET",
-                      tooltip = "Rebuilds the marker if it ever stops showing. No /reloadui needed.",
+                      tooltip = "Rebuilds the marker if it ever stops showing. If the beam still doesn't come back, type /reloadui in chat.",
                       onClick = function() self:Reset() end },
                     { type = "info", label = "Status", diag = true, value = function() return self:StatusText() end },
                     { type = "info", label = "", diag = true, value = function() return self:RepairText() end },

@@ -3,7 +3,7 @@ TDAddon.name = "TDAddon"
 -- Reused color constants (avoid allocating a new ZO_ColorDef per group member on every UI refresh)
 TDAddon.GreenColor = ZO_ColorDef:New("2FC821")
 TDAddon.RedColor = ZO_ColorDef:New("FF0000")
-TDAddon.version = "2026.12.16"
+TDAddon.version = "2026.12.18"
 TDAddon.defaults = {
   UltiWindowSelfPoint = CENTER, 
   UltiWindowAnchPoint = CENTER,
@@ -601,7 +601,8 @@ function TDAddon.GroupUltimateStateLoop()
            local isStealthed = GetUnitStealthState(unitTag) ~= STEALTH_STATE_NONE 
            local isSwimming = IsUnitSwimming(unitTag)
            local isOffline = not IsUnitOnline(unitTag) 
-           local isInRemoteRegion = IsGroupMemberInRemoteRegion(unitTag) 
+           local isInRemoteRegion = IsGroupMemberInRemoteRegion(unitTag)
+           local isPlagued = TDAddon.isPlagued(displayName)
            
            local isInLoadingScreen = false
            local role = GetGroupMemberSelectedRole(unitTag)
@@ -611,16 +612,16 @@ function TDAddon.GroupUltimateStateLoop()
               if DclassID ~= 0 and not isInRemoteRegion then 
               else 
                  -- no role + no class = player is porting
-                 isInLoadingScreen = true                
+                 isInLoadingScreen = true
               end
-           end         
+           end
            
            
            
            
            
-           if inCombat or dead or beingResurrected or isMounted or isStealthed or isSwimming or isOffline or isInRemoteRegion or isInLoadingScreen or reincarnating then
-               local inCombatControl = GetControl("inCombatControl"..index)
+           if inCombat or dead or beingResurrected or isMounted or isStealthed or isSwimming or isOffline or isInRemoteRegion or isInLoadingScreen or reincarnating or isPlagued then
+             local inCombatControl = GetControl("inCombatControl"..index)
              if not inCombatControl then
               -- one-time setup (see ultOneIconControl above for rationale)
               inCombatControl = WINDOW_MANAGER:CreateControl("inCombatControl"..index, TDAddon.ultiUi, CT_TEXTURE)
@@ -646,6 +647,8 @@ function TDAddon.GroupUltimateStateLoop()
                  inCombatControl:SetTexture("TDAddon/Textures/ghost.dds")
              elseif dead then
                  inCombatControl:SetTexture("/esoui/art/compass/target_white_skull.dds")
+             elseif isPlagued then
+                 inCombatControl:SetTexture("TDAddon/Textures/plagued.dds")
              elseif inCombat then
                  inCombatControl:SetTexture("esoui/art/mappins/ava_attackburst_32.dds")
             elseif isStealthed then
@@ -1400,45 +1403,67 @@ function TDAddon.SigilCircle()
 	end
 end
 
--- get skill used info
--- function TDAddon.BuffCheck(_, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
-	
-    -- -- successful 2240
-    -- if result ~= ACTION_RESULT_EFFECT_GAINED then 
-        -- return
-    -- end
+-- plague carriers (Plague Carrier 159612, plaguebreak): [@displayName] = true when plagued
+-- own state comes from OnEffectChanged (player only), other members' state is received through LibGroupBroadcast
+TDAddon.plaguedUsers = {}
 
-    -- local oneTriggered = false
+function TDAddon.isPlagued(userId)
+    return TDAddon.plaguedUsers[userId] == true
+end
 
-      -- -- Got rapids?
-    -- if abilityId == 61736 then
-      -- local majorExpeditionIndex
-      -- for i = 1, GetNumBuffs("player") do
-         -- local buffName, timeStarted, timeEnding, buffSlot, stackCount, iconFilename, deprecatedBuffType, effectType, abilityType, statusEffectType, abilityId, canClickOff, castByPlayer = GetUnitBuffInfo("player", i)
-         -- if abilityId == 61736 then
-          -- majorExpeditionIndex = i
-         -- end
-         -- if majorExpeditionIndex and majorExpeditionIndex == i-1 and abilityId == 61735 then
-            -- local duration = timeEnding - timeStarted
-                  -- TDAddon.rapidsEndTime = GetTimeStamp() + duration
-                  -- oneTriggered = true	
-         -- end
-      -- end
-    -- end
+-- send our own plague state to the group
+function TDAddon.SendPlague(isPlagued)
+    local protocol = TDAddon.plagueProtocol
+    if protocol and IsUnitGrouped("player") and protocol:IsEnabled() then
+        protocol:Send({ isPlagued = isPlagued and true or false })
+    end
+end
 
-	  -- if oneTriggered then
-	   -- TDAddon.GroupUltimateStateLoop()
-    -- end	
--- end
+-- keep only our own entry (we left the group)
+function TDAddon.ClearOtherPlagued()
+    local me = GetDisplayName()
+    local mine = TDAddon.plaguedUsers[me]
+    TDAddon.plaguedUsers = {}
+    TDAddon.plaguedUsers[me] = mine
+    TDAddon.UpdatePlaguedMessage()
+    TDAddon.UpdateAlerts()
+end
 
+-- builds the alert text ("names PLAGUED!") from plaguedUsers, "" when nobody is plagued
+function TDAddon.UpdatePlaguedMessage()
+    local names = {}
+    for name, plagued in pairs(TDAddon.plaguedUsers) do
+        if plagued then names[#names + 1] = name end
+    end
+    if #names == 0 then
+        TDAddon.plaguedMessage = ""
+    else
+        table.sort(names)
+        TDAddon.plaguedMessage = "|t48:48:TDAddon/Textures/plagued.dds|t "..table.concat(names, ", ").." |c0dd144PLAGUED!|r"
+    end
+end
 
-
+-- NEGATED! / OILED! / PLAGUED! alert
+function TDAddon.UpdateAlerts()
+    if not TDAddon.alertsControl then return end
+    local lines = {}
+    if TDAddon.OnNegate then lines[#lines + 1] = "|cFF0000NEGATED!|r" end
+    if TDAddon.OnFlamingOil then lines[#lines + 1] = "|cFFED29OILED!|r" end
+    if TDAddon.plaguedMessage and TDAddon.plaguedMessage ~= "" then lines[#lines + 1] = TDAddon.plaguedMessage end
+    if #lines == 0 then
+        TDAddon.alertsControl:SetHidden(true)
+    else
+        TDAddon.alertsControl:SetText(table.concat(lines, "\n"))
+        TDAddon.alertsControl:SetFont("EsoUI/Common/Fonts/Univers57.otf|50|soft-shadow-thick")
+        TDAddon.alertsControl:SetHidden(false)
+    end
+end
 
 -- get applied effect - NEGATED! OILED! rapids & barrier 
 function TDAddon.OnEffectChanged(eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType)
 
     -- negate 
-    if abilityType == ABILITY_TYPE_SILENCE then --abilityId == 47168 then 
+    if abilityType == ABILITY_TYPE_SILENCE then -- abilityId == 47168 
         if changeType == EFFECT_RESULT_GAINED then
             -- You just entered an enemy Negate field
             TDAddon.OnNegate = true 
@@ -1456,23 +1481,15 @@ function TDAddon.OnEffectChanged(eventCode, changeType, effectSlot, effectName, 
         end
     end
     
-    if TDAddon.alertsControl then
-        if TDAddon.OnNegate and TDAddon.OnFlamingOil then
-                TDAddon.alertsControl:SetText("|cFF0000NEGATED!|r\n|cFFED29OILED!|r")
-                TDAddon.alertsControl:SetFont("EsoUI/Common/Fonts/Univers57.otf|50|soft-shadow-thick")
-                TDAddon.alertsControl:SetHidden(false)
-        elseif TDAddon.OnNegate then
-                TDAddon.alertsControl:SetText("|cFF0000NEGATED!|r")
-                TDAddon.alertsControl:SetFont("EsoUI/Common/Fonts/Univers57.otf|50|soft-shadow-thick")
-                TDAddon.alertsControl:SetHidden(false) 
-        elseif TDAddon.OnFlamingOil then
-                TDAddon.alertsControl:SetText("|cFFED29OILED!|r")
-                TDAddon.alertsControl:SetFont("EsoUI/Common/Fonts/Univers57.otf|50|soft-shadow-thick")
-                TDAddon.alertsControl:SetHidden(false)
-        else
-                TDAddon.alertsControl:SetHidden(true)
-        end
+    -- Plague Carrier 159612 (plaguebreak)
+    if abilityId == 159612 and (changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_FADED) then
+        local gained = changeType == EFFECT_RESULT_GAINED
+        TDAddon.plaguedUsers[GetDisplayName()] = gained or nil
+        TDAddon.UpdatePlaguedMessage()
+        TDAddon.SendPlague(gained)
     end
+
+    TDAddon.UpdateAlerts()
     
     
     -- rapids & barrier system
@@ -1950,8 +1967,10 @@ end
 
 local function OnAddonLoaded(event, addonName)
 	if addonName == TDAddon.name then
-       TDAddon.vars = ZO_SavedVars:NewAccountWide("TDAVars", 2, nil, TDAddon.defaults)
-       TDAddon.CreateConfiguration()
+    TDAddon.vars = ZO_SavedVars:NewAccountWide("TDAVars", 2, nil, TDAddon.defaults)
+    TDAddon.CreateConfiguration()
+    
+    TDAddon.plaguedMessage = ""
 	   
 		TDAddon.ultiUi = GetControl("TDAddon_ultiUi")
 		TDAddon.ultiUi:SetDimensions(80, 480)
@@ -1976,7 +1995,9 @@ local function OnAddonLoaded(event, addonName)
     TDAddon.alertsControl:SetFont('$(MEDIUM_FONT)|$(KB_36)|thick-outline')
     TDAddon.alertsControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     TDAddon.alertsControl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    TDAddon.alertsControl:SetAnchorFill(TDAddon.alertsUi)
+    TDAddon.alertsControl:ClearAnchors()
+    -- no fill: the label sizes itself to its text (names + 50px font would be clipped in the 300x60 container)
+    TDAddon.alertsControl:SetAnchor(CENTER, TDAddon.alertsUi, CENTER, 0, 0)
     TDAddon.alertsControl:SetDrawLayer(1)
     TDAddon.alertsControl:SetDrawLevel(1)
     TDAddon.alertsControl:SetHidden(true)
@@ -2007,13 +2028,6 @@ local function OnAddonLoaded(event, addonName)
 		end
 		
 	   EVENT_MANAGER:RegisterForEvent(TDAddon.name, EVENT_CAMPAIGN_QUEUE_STATE_CHANGED, TDAddon.AutoacceptQueue)
-
-	   -- EVENT_MANAGER:AddFilterForEvent(TDAddon.name, EVENT_COMBAT_EVENT,
-	       -- REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_GAINED, -- 2240 matches the result check already inside BuffCheck 
-         -- REGISTER_FILTER_ABILITY_ID, 61736,
-	       -- REGISTER_FILTER_UNIT_TAG, "player")
-	   -- EVENT_MANAGER:RegisterForEvent(TDAddon.name, EVENT_COMBAT_EVENT, TDAddon.BuffCheck)
-     
      EVENT_MANAGER:RegisterForEvent(TDAddon.name, EVENT_EFFECT_CHANGED, TDAddon.OnEffectChanged)
      EVENT_MANAGER:AddFilterForEvent(TDAddon.name, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
 	   
@@ -2062,6 +2076,45 @@ local function OnAddonLoaded(event, addonName)
 		   end
        end)
 	   
+	   -- plague share (LibGroupBroadcast)
+	   local LGB = LibGroupBroadcast
+	   if LGB then
+	      local PLAGUE_PROTOCOL_ID = 392 -- reserved for TDAddon in the LGB protocol registry
+	      local handler = LGB:RegisterHandler("TDAddon")
+	      handler:SetDisplayName("TDAddon")
+	      handler:SetDescription("Shares plague carrier state with group")
+	      local protocol = handler:DeclareProtocol(PLAGUE_PROTOCOL_ID, "TDAddon_Plague")
+	      protocol:AddField(LGB.CreateFlagField("isPlagued"))
+	      protocol:OnData(function(unitTag, data)
+	          local name = GetUnitDisplayName(unitTag)
+	          if name and name ~= "" then
+	              TDAddon.plaguedUsers[name] = data.isPlagued and true or nil
+	              TDAddon.UpdatePlaguedMessage()
+	              TDAddon.UpdateAlerts()
+	          end
+	      end)
+	      -- Finalize returns false on invalid setup; Send would assert on a non-finalized protocol
+	      if protocol:Finalize({ isRelevantInCombat = true }) then
+	          TDAddon.plagueProtocol = protocol
+	      end
+	   end
+	   EVENT_MANAGER:RegisterForEvent(TDAddon.name .. "_PlagueLeft", EVENT_GROUP_MEMBER_LEFT, function(_, _, _, isLocalPlayer, _, displayName)
+	       if isLocalPlayer then
+	           TDAddon.ClearOtherPlagued()
+	       elseif displayName then
+	           TDAddon.plaguedUsers[displayName] = nil
+	           TDAddon.UpdatePlaguedMessage()
+	           TDAddon.UpdateAlerts()
+	       end
+	   end)
+	   EVENT_MANAGER:RegisterForEvent(TDAddon.name .. "_PlagueGroup", EVENT_GROUP_UPDATE, function()
+	       if not IsUnitGrouped("player") then TDAddon.ClearOtherPlagued() end
+	   end)
+	   -- new members don't know our current state: resend
+	   EVENT_MANAGER:RegisterForEvent(TDAddon.name .. "_PlagueJoined", EVENT_GROUP_MEMBER_JOINED, function()
+	       if TDAddon.plaguedUsers[GetDisplayName()] then TDAddon.SendPlague(true) end
+	   end)
+
 	   EVENT_MANAGER:RegisterForUpdate("CheckEverySecond", 1000, TDAddon.CheckEverySecond)
 	   TDAddon.isInGuild = IsPlayerInGuild(2897)
 	   TDAddon.rapidsEndTime = 0

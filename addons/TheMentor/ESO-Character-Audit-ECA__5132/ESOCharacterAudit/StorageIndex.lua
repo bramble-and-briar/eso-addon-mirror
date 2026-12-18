@@ -1,8 +1,10 @@
 -- Unified read-only storage view; cached location age is unknown unless separately recorded.
-ESOCharacterAudit_Storage={}
-local S=ESOCharacterAudit_Storage
-local P=ESOCharacterAudit_Presentation
-local D=ESOCharacterAudit_State
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.Storage={}
+local S=ECA.Storage
+local P=ECA.Presentation
+local D=ECA.State
 local function valid(n) return type(n)=='number' and n>0 and n%1==0 end
 function S.ItemId(link) return type(link)=='string' and tonumber(link:match('^|H%d*:item:(%d+):')) or nil end
 function S.Signature(setId,equip,armor,weapon)
@@ -40,10 +42,10 @@ function S.SelectCache(r,storage)
   if st.characterId==r.characterId then rows=st.cachedLearnables end
   if not rows and r.storageCacheTime==t then rows=r.cachedLearnables end
   if r.liveLearnables and r.liveLearnables.cacheStamp==t then rows=r.liveLearnables.rows end
-  return st.iifa,t,ESOCharacterAudit_Live.FilterLearnables(rows)
+  return st.iifa,t,ECA.Live.FilterLearnables(rows)
  end
  local rows=r.cachedLearnables;if r.liveLearnables and r.liveLearnables.cacheStamp==stamp then rows=r.liveLearnables.rows end
- return r.iifa,S.HasCache(r.iifa) and stamp or nil,ESOCharacterAudit_Live.FilterLearnables(rows)
+ return r.iifa,S.HasCache(r.iifa) and stamp or nil,ECA.Live.FilterLearnables(rows)
 end
 -- Pure migration: promote the latest complete world-wide snapshot before clearing
 -- redundant complete character copies. Partial snapshots are not promoted or erased.

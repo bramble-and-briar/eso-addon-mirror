@@ -39,7 +39,18 @@
 -- what the Inventory holds, the root is set "failed" and the UI reloaded, which saves the log and leaves the
 -- Inventory as the game alone makes it.
 --
+-- Another add-on's screen may sit over the tab, inside the Inventory's scene (Guild Market's Market, opened on the
+-- item under the tab's cursor): it puts the Inventory's control out of sight, the tab's list and box with it, and
+-- takes every group of buttons off the strip, the tab's among them, and puts each back as it goes. What only the
+-- tab can take is the tab's: AllInventories.StepAside() takes the rows and the search off the pad (the d-pad and
+-- the stick would move the rows under the other screen) and stops the tab's tooltips and refreshes, and returns
+-- what gives them back: the cursor where it was, on the rows or the search, and the row's tooltips drawn again.
+--
 --   Screen.Start(root)   where the root says on: the tab placed, the counts on every item tooltip switched on
+--   AllInventories.TabUp() -> true while the tab is the one shown
+--   AllInventories.StepAside() -> back | nil   (above); nil where the tab is not up, or stands aside already.
+--                        back() is safe to call once the Inventory has closed: the tab's leaving ended the standing
+--                        aside, and it does nothing
 --   Screen.Word(rest)    `/ai screen off`, `/ai screen on`, `/ai screen` (Main hands the word to the command)
 --   Screen.HELP          the word's line under /ai help
 local AI = AllInventories
@@ -89,6 +100,7 @@ local searchLines = 0
 local began, beganPool, lines = 0, 0, 0   -- the view being made: when it was asked for, and the pool then
 local root, on = nil, false               -- the saved root, and whether the screen is on in this UI load
 local unwellSince, unwellAs = nil, nil    -- since when the Inventory has read showing or empty, and which
+local aside = false                       -- another add-on's screen sits over the tab (AllInventories.StepAside)
 
 local function SourceName()
   return Categories.SOURCES[source].name
@@ -262,7 +274,7 @@ end
 local function Tick()
   Tab.Frame()
   Watch(Frame.Clock())
-  if not Tab.Up() then
+  if not Tab.Up() or aside then
     return
   end
   local now = Frame.Clock()
@@ -405,8 +417,41 @@ local function Left()
   Rows.Steer(false)
   Rows.Show(nil)
   Rows.Trim()
-  showing, settle, stale, searching, applying = nil, nil, false, false, nil
+  showing, settle, stale, searching, applying, aside = nil, nil, false, false, nil, false
   Trust.Soon("the tab was left")
+end
+
+function AI.TabUp()
+  return Tab.Up()
+end
+
+local function BackFromAside()
+  if not aside then
+    return
+  end
+  aside = false
+  Rows.Steer(true)
+  if searching then
+    SearchBox.Focus(true)
+  else
+    Rows.Activate()
+  end
+  settle, settleAt = Rows.Selected() or 0, Frame.Clock()
+end
+
+function AI.StepAside()
+  if not Tab.Up() or aside then
+    return nil
+  end
+  aside = true
+  if searching then
+    SearchBox.Focus(false)
+  else
+    Rows.Deactivate()
+  end
+  Rows.Steer(false)
+  settle = nil
+  return AI.Guard("back from aside", BackFromAside)
 end
 
 local function Changed()

@@ -623,10 +623,11 @@ function Report:Initialize()
     end
 
     -- Tab order (1.27.0, Albert): grouped by job. With seven tabs to a row, the top row is
-    -- people and trade and the bottom row is the bank and the Crier. A tab not listed here
+    -- people and trade and the bottom row is the bank and the Crier. 2026.12.17.05: Guild first.
+    -- A tab not listed here
     -- comes after these, in the order its module loads.
     local FIRST = {
-        members = 1, inactive = 2, recruit = 3, events = 4, raffle = 5, trader = 6, sales = 7,
+        guild = 0, members = 1, inactive = 2, recruit = 3, events = 4, raffle = 5, trader = 6, sales = 7,
         bank = 8, watchlist = 11, auto = 12, log = 13, crier = 14,
     }
     for i, tab in ipairs(self.tabs) do tab.loadOrder = i end

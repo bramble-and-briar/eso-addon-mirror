@@ -15,7 +15,7 @@
 --                        Market's reading calls it before its first pass, so the first reading of a UI load
 --                        finds the numbers and a UI load in which he never trades reads nothing
 --   IndexKept.Write()    as the UI goes (features/wiring, at "ui goes"): writes the blocks that changed, in that
---                        one call, and says so in one line. Nothing where the index is not whole (below)
+--                        one call. Nothing where the index is not whole (below)
 --   the setting keepMarket   true: the copy is kept. false: nothing is read or written, and a copy held is let
 --                        go as the tree opens, at the next reading, when the index next settles or as the UI
 --                        goes. The index's makings are heard only while it is true, as it stood when the tree
@@ -35,7 +35,7 @@
 -- there the strings made stay in the pool until the next reload (one write's worth: the next reuses their room).
 --
 -- What it costs, measured on the owner's world (19,035 items; the Mac with the JIT off, the console some 13 times
--- the times; nothing here is measured on the console but what the two lines will say):
+-- the times; nothing here is measured on the console; read back in 202 ms on it, console.log 104770):
 --   kept      27 bytes an item in the saved tree, held in memory for the whole UI load and written by the game
 --             with the rest at every menu's close: 0.5 MB, 0.8 MB at 30,000 items
 --   read      13 to 16 ms (ten runs by two measurers, medians 13.2 and 13.8): at 30,000 items some 0.3 s of
@@ -63,7 +63,7 @@ local Index = GM.Index
 local IndexKept = {}
 
 local WIDTH = 27              -- the digits of an item: three numbers of nine
-local PER = 66                -- items a block: 1,782 bytes, under the 1,799 a saved text may have (Digits.LONGEST)
+local PER = 66                -- items a block: 1,782 bytes, under the 1,799 a saved text may have (Text.LONGEST)
 local SPLIT = 90 ^ 4          -- a number under 2^53 is two that Digits holds: under 90^5 over this, under 90^4 the rest
 
 local floor, ceil = math.floor, math.ceil
@@ -74,7 +74,6 @@ Settings.Default("keepMarket", true)
 local world = nil
 local kept = nil              -- world.index, where a copy is held
 local read, readAt = false, 1 -- whether the copy was read back in this UI load, and the next block to read
-local readItems, readMs, readSteps = 0, 0, 0
 local whole = false           -- a round of the sweep has ended in this UI load: the index holds every item
 local changed, changedCount = {}, 0     -- [block] = true: the blocks to write
 local buf = {}
@@ -111,7 +110,7 @@ Saved.Part("index", function()
   return true
 end, function(w)
   world, kept = w, nil
-  read, readAt, readItems, readMs, readSteps = false, 1, 0, 0, 0
+  read, readAt = false, 1
   for block in pairs(changed) do
     changed[block] = nil
   end
@@ -133,16 +132,14 @@ end
 
 -- One block's items handed to the index; returns how many it held.
 local function Give(block, text, count)
-  local item, held = (block - 1) * PER, 0
+  local item = (block - 1) * PER
   for at = 1, #text, WIDTH do
     item = item + 1
     if item > count then
       break
     end
     Index.Take(item, Number(text, at), Number(text, at + 9), Number(text, at + 18))
-    held = held + 1
   end
-  return held
 end
 
 function IndexKept.Read(deadlineMs)
@@ -153,29 +150,20 @@ function IndexKept.Read(deadlineMs)
   if kept and not On() then
     LetGo()
   end
-  local began = Clock.Ms()
   local count = Items.Count()
   local last = kept and ceil(count / PER) or 0
-  readSteps = readSteps + 1
   while readAt <= last do
     local text = kept.blocks[readAt]
     if type(text) == "string" and #text % WIDTH == 0 then
-      readItems = readItems + Give(readAt, text, count)
+      Give(readAt, text, count)
     end
     readAt = readAt + 1
     if readAt <= last and Clock.Ms() >= deadlineMs then
-      readMs = readMs + Clock.Ms() - began
       return false
     end
   end
   read = true
-  if last == 0 then
-    return true
-  end
-  Log.Add("engine N02", "index: the numbers of %.0f item(s) of %.0f, kept from before this UI load, were read back in " ..
-    "%.0f ms over %.0f step(s) of the first reading; the sweep makes each anew", readItems, count,
-    readMs + Clock.Ms() - began, readSteps)
-  return false
+  return last == 0
 end
 
 local function PutNumber(n, value)
@@ -207,7 +195,7 @@ function IndexKept.Write()
   if not whole then
     return
   end
-  local began, blocks = Clock.Ms(), ceil(Items.Count() / PER)
+  local blocks = ceil(Items.Count() / PER)
   if not kept then
     -- Nothing is held: every block there is an item for is written.
     kept = { form = Index.KEPT, blocks = {} }
@@ -216,7 +204,6 @@ function IndexKept.Write()
       Note(item)
     end
   end
-  local wrote = changedCount
   for block = 1, blocks do
     if changed[block] then
       changed[block] = nil
@@ -224,10 +211,6 @@ function IndexKept.Write()
     end
   end
   changedCount = 0
-  if wrote > 0 then
-    Log.Add("engine N02", "index: %.0f block(s) of %.0f of the items' numbers written as the UI went, to be kept across " ..
-      "a UI load, in %.0f ms", wrote, blocks, Clock.Ms() - began)
-  end
 end
 
 Signal.On("index settled", function(swept)

@@ -12,12 +12,52 @@ local built, win, targetId
 local started, finished, lastNotes, closeAt
 local rows = {}
 local nowBtn, travelBtn, bankerBtn
+-- 2026.12.17.05 (Albert: "when it gets to that step on the checklist, I want the store brought up
+-- to the cure"): the Crown Store opens once per load, searched for the cure. Addons can't buy or
+-- claim there: you press the button yourself.
+local storeBtn, cureShown
+-- 2026.12.17.18 (Albert: "the store kills the checklist window"): the Crown Store is its own
+-- screen; the checklist waits while it is up and comes back when it closes
+local open = false
+local function InStore() return SCENE_MANAGER:IsShowing("market") end
+-- 2026.12.17.08 (Albert: "check for armory assistant ... an option to auto summon it and put a
+-- button to summon it on that part of the checklist like banker")
+local helperBtn, helperCalled
+
+-- Your armory assistant (an assistant collectible that names the armory), or nil.
+function A.ArmoryHelperOwned()
+    for i = 1, GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT) do
+        local id = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, i)
+        if IsCollectibleUnlocked(id) then
+            local text = zo_strlower(GetCollectibleName(id) .. " " .. GetCollectibleDescription(id))
+            if text:find("armory", 1, true) or text:find("armoury", 1, true) then return id end
+        end
+    end
+end
+
+local function SummonHelper()
+    local id = A.ArmoryHelperOwned()
+    if id and GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, GAMEPLAY_ACTOR_CATEGORY_PLAYER) ~= id then
+        UseCollectible(id, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
+    end
+end
+local CURE_SEARCH = "vampire/werewolf cure"   -- 2026.12.17.06 (Albert): the product's own name
+-- 2026.12.17.04 (Albert: "add an option on the checklist to bypass things ... by default try to
+-- use everything as was originally saved"): steps you skip for this load. base = Armory, Curse
+-- and Mundus together (it loads on the base you are on). Skills can't be skipped.
+local skip = {}
+local skipBtns = {}
+local SKIPPABLE = { armory = "base", champion = "champion", gear = "gear", attributes = "attributes", role = "role" }
 local gearCount, gearBar, gearFill
 local BAR_W = 110
 local POLL = A.name .. "Checklist"
 local CHECKED = "EsoUI/Art/Buttons/checkbox_checked.dds"
 local UNCHECKED = "EsoUI/Art/Buttons/checkbox_unchecked.dds"
-local ROW_TOP, ROW_H, WIDTH = 82, 58, 480
+local ROW_TOP, ROW_H, WIDTH = 82, 58, 560
+-- 2026.12.17.09 (Albert: "formatting issues"): the rows stack to fit their text (Layout), and the
+-- buttons sit on the step's title line, measured from its box: RIGHT = the window's right edge
+local ROW_GAP = 12
+local RIGHT = WIDTH - 16 - 40
 -- 2026.12.15.47: the full look (every skill, the bag, the bank) used to run every 2 seconds while
 -- the window was open. Now it runs when a load step says so, when one of the cheap signs below
 -- changes, and otherwise every 10 seconds as a safety net.
@@ -40,25 +80,33 @@ local STEPS = {
 -- What each step shows: state = "done", "skip" (not needed) or "todo", and how to do it.
 local function Evaluate(target, live)
     local st = {}
-    local slot
-    for _, b in ipairs(A.ArmoryBases()) do
-        if A.SameBase(b, target) then slot = b break end
-    end
+    -- 2026.12.17.04: a shared build waits for the base it was made on, like your own variations
+    -- (Skip base loads it on the base you are on). Only one saved with no base goes on any base.
+    local free = target.anyBase and target.curse == nil
+    local slot = not free and A.ArmorySlotFor(target) or nil
     -- 2026.12.16.02 (SB6): a shared build goes on whatever base you are on
-    local curseOk = target.anyBase or live.curse == target.curse
+    local curseOk = free or live.curse == target.curse
     local stones = A.MundusText(target.mundus)
-    local mundusOk = target.anyBase or #(target.mundus or {}) == 0 or A.MundusText(live.mundus) == stones
-    local baseOk = curseOk and mundusOk
+    local mundusOk = free or #(target.mundus or {}) == 0 or A.MundusText(live.mundus) == stones
+    local baseOk = (curseOk and mundusOk) or skip.base == true
     st.baseOk = baseOk
 
     -- armory: the first two slots are free, so the base lives there when it can
-    if target.anyBase then
-        st.armory = { state = "done", how = "Any base: a shared build goes on the base you are on." }
+    if free then
+        -- 2026.12.16.16 (AP1): the base it was made on, as a recommendation
+        local made = target.curse ~= nil and A.ArmorySlotFor(target)
+        st.armory = { state = "done", how = "Any base: a shared build goes on the base you are on. Recommended: "
+            .. A.BaseText(target) .. (made and (" (armory build " .. made.name .. ")") or "") .. ", the base it was made on." }
     elseif baseOk then
         st.armory = { state = "done", how = "You are on its base: " .. A.BaseText(target) .. "." }
+        -- 2026.12.17.15: say so when the base holds more than curse and mundus
+        local extra = slot and A.ArmoryExtrasText(slot)
+        if extra then st.armory.how = st.armory.how .. " " .. extra end
     elseif slot then
+        st.armorySlot = slot.slot   -- 2026.12.17.02: for Auto load the base at the armory
+        local extra = A.ArmoryExtrasText(slot)
         st.armory = { state = "todo", how = zo_strformat("Load armory build <<1>> (slot <<2>>) at an armory station or your armory assistant. It sets curse and mundus in one go.", slot.name, slot.slot)
-            .. (A.ArmoryCpSpent(slot.slot) == 0 and " It also gives your champion points back unspent, so this variation gets its stars for free." or " Tip: save that build again with no champion points spent, so every variation gets its stars for free.") }
+            .. (extra and (" " .. extra) or " It also gives your champion points back unspent, so this variation gets its stars for free.") }
     else
         st.armory = { state = "skip", how = "None of your armory builds holds this base. Bases shows which one to save it in; for now, curse and mundus below." }
     end
@@ -66,10 +114,16 @@ local function Evaluate(target, live)
     -- curse: getting one from the armory is far easier than getting bitten again
     if curseOk then
         st.curse = { state = "done", how = "You are " .. A.CurseName(live.curse) .. "." }
+        -- 2026.12.17.21 (Albert: it "did finish the rest of the work with the store open"): the
+        -- load waits for the Crown Store to close, and says so
+        if cureShown and not started and InStore() then
+            st.curse.how = st.curse.how .. " Close the Crown Store (Esc or Alt) to go on."
+        end
     elseif slot then
         st.curse = { state = "todo", how = A.CurseName(target.curse) .. ": comes with the armory build." }
     elseif target.curse == CURSE_TYPE_NONE then
-        st.curse = { state = "todo", how = "Crown Store: " .. A.CurseName(live.curse) .. " Cure (free). Then this ticks itself." }
+        st.cure = true
+        st.curse = { state = "todo", how = "Crown Store: Vampire/Werewolf Cure (free). The store opens to it: claim it there, then this ticks itself." }
     else
         st.curse = { state = "todo", how = "Needs " .. A.CurseName(target.curse) .. ". Save it in an armory build once (Bases shows which), then the armory swaps it for you." }
     end
@@ -78,9 +132,9 @@ local function Evaluate(target, live)
     st.travel = false
     -- 2026.12.16.01/.02 (EH3, SB6): a build from ESO-Hub or another character names the mundus it
     -- was made with; a reminder only, never in the way of the load
-    if target.hubMundus and A.MundusText(live.mundus) ~= A.MundusText(target.hubMundus) then
+    if target.hubMundus and not target.anyBase and A.MundusText(live.mundus) ~= A.MundusText(target.hubMundus) then
         st.mundus = { state = "skip", how = "This build was made with " .. A.MundusText(target.hubMundus) .. ". Visit that stone if you want it; yours stays as it is." }
-    elseif target.anyBase then
+    elseif free then
         st.mundus = { state = "done", how = "Any base: you have " .. A.MundusText(live.mundus) .. "." }
     elseif #(target.mundus or {}) == 0 then
         st.mundus = { state = "skip", how = "Saved with no mundus." }
@@ -94,7 +148,31 @@ local function Evaluate(target, live)
     end
 
     -- champion points
-    if not IsChampionSystemUnlocked() then
+    -- 2026.12.16.16 (Albert, AP2-AP5): with the base right, a tree short of points because they
+    -- sit on stars this variation doesn't use waits for a free armory load (or Load the rest now)
+    local cp = baseOk and A.CpCheck(target) or { short = false }
+    st.cpWait = false
+    if cp.short then
+        local lines, slot = {}, A.ArmorySlotFor(target) or A.ArmorySlotFor(live)
+        for _, t in ipairs(cp.trees) do
+            if t.reset then
+                lines[#lines + 1] = zo_strformat("<<1>>: <<2>> points are on stars this variation doesn't use.", t.name, t.stuck)
+            else
+                lines[#lines + 1] = zo_strformat("<<1>>: needs <<2>>, you have <<3>> in all. Not enough champion points: the load spends what it can.", t.name, t.full, t.total)
+            end
+        end
+        if cp.reset then
+            st.cpWait = true
+            -- 2026.12.17.02: auto load only a build saved with no points spent (that is what frees them)
+            if slot and A.ArmoryCpSpent(slot.slot) == 0 then st.cpSlot = slot.slot end
+            local where = slot and ("armory build " .. slot.name .. " (slot " .. slot.slot .. ")") or "your base"
+            local zero = slot and A.ArmoryCpSpent(slot.slot) == 0
+            lines[#lines + 1] = "Load " .. where .. " at the armory (free) to get them back, then this starts by itself."
+                .. ((slot and not zero) and " That build has points spent: save it with none spent first." or "")
+                .. " Or press Load the rest now."
+        end
+        st.champion = { state = "todo", how = table.concat(lines, " ") }
+    elseif not IsChampionSystemUnlocked() then
         st.champion = { state = "skip", how = "No champion points yet: nothing to do." }
     elseif A.CpKey(target) == A.CpKey(live) and A.CpSpentOk(target) then
         st.champion = { state = "done", how = "Champion points and bar match." }
@@ -114,9 +192,18 @@ local function Evaluate(target, live)
     if A.SkillsMatch(target, live) and A.BarsMatch(target, live) then
         st.skills = { state = "done", how = "Skills, morphs and both bars match." }
     elseif respec then
-        st.skills = { state = "todo", how = "Free respec, starts by itself. Afterwards the game waits about 10 seconds before the next respec." }
+        st.skills = { state = "todo", how = "Free respec, starts by itself. Afterwards the game waits about 7 seconds before the next respec." }
     else
         st.skills = { state = "todo", how = "Bars only: no respec, instant. Everything it uses is already bought." }
+    end
+
+    -- 2026.12.17.16 (Albert: "check the skill point and the champion points first"): a respec
+    -- gives exactly the variation's skills, so only a variation bigger than all your points is short
+    if respec then
+        local fit = A.SkillFit(target)
+        if fit.short > 0 then
+            st.skills.how = zo_strformat("Needs about <<1>> skill points, you have <<2>> in all: the load buys what it can.", fit.need, fit.total)
+        end
     end
 
     -- gear
@@ -154,10 +241,22 @@ local function Evaluate(target, live)
     end
 
     -- attributes
-    if A.AttrKey(target) == A.AttrKey(live) then
+    local add, addAll = 0, true
+    for i, attr in ipairs(A.ATTRS) do
+        local d = ((target.attr or {})[i] or 0) - GetAttributeSpentPoints(attr)
+        if d < 0 then addAll = false end
+        add = add + zo_max(d, 0)
+    end
+    if target.noAttr then
+        -- 2026.12.17.22: a build from Account Sync saved no attributes
+        st.attributes = { state = "done", how = "Not saved in this build: yours stay as they are." }
+    elseif A.AttrKey(target) == A.AttrKey(live) then
         st.attributes = { state = "done", how = "Attributes match." }
+    elseif addAll and add <= GetAttributeUnspentPoints() then
+        -- 2026.12.17.12: only adding points is plain spending, no respec and no wait
+        st.attributes = { state = "todo", how = "Spends your unspent points: no respec, no wait." }
     elseif respec then
-        st.attributes = { state = "todo", how = "Free respec, about 10 seconds after the skill respec. Starts by itself." }
+        st.attributes = { state = "todo", how = "Free respec, about 7 seconds after the skill respec. Starts by itself." }
     else
         st.attributes = { state = "todo", how = "Free respec, starts by itself." }
     end
@@ -172,6 +271,19 @@ local function Evaluate(target, live)
     else
         st.role = { state = "todo", how = A.RoleName(target.role) .. ": the game won't change it right now (in a queue?). Set it in the Group window after." }
     end
+
+    -- 2026.12.17.04: what you skipped for this load
+    if skip.base then
+        for _, key in ipairs({ "armory", "curse", "mundus" }) do
+            st[key] = { state = "skip", byYou = true, how = "Skipped: it loads on the base you are on, " .. A.BaseText(live) .. "." }
+        end
+        st.travel, st.armorySlot, st.cure = false, nil, false
+    end
+    for _, key in ipairs({ "champion", "gear", "attributes", "role" }) do
+        if skip[key] then st[key] = { state = "skip", byYou = true, how = "Skipped: left as you have it." } end
+    end
+    if skip.champion then st.cpWait, st.cpSlot = false, nil end
+    if skip.gear then st.banker = false end
     return st
 end
 
@@ -179,7 +291,7 @@ local function MakeRow(i, step)
     local y = ROW_TOP + (i - 1) * ROW_H
     local num = WINDOW_MANAGER:CreateControl("FurysArmoryChecklistNum" .. i, win, CT_LABEL)
     num:SetFont(T().FONT_BODY)
-    num:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y)
+    num:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y)   -- moved next to its box by Layout
     num:SetText(i .. ".")
     local box = WINDOW_MANAGER:CreateControl("FurysArmoryChecklistBox" .. i, win, CT_TEXTURE)
     box:SetDimensions(24, 24)
@@ -193,7 +305,7 @@ local function MakeRow(i, step)
     how:SetAnchor(TOPLEFT, name, BOTTOMLEFT, 0, 0)
     how:SetWidth(WIDTH - 72 - 18)
     how:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    how:SetMaxLineCount(2)
+    how:SetMaxLineCount(3)
     how:SetMouseEnabled(true)
     -- the whole text on hover, for long gear lists and star advice
     how:SetHandler("OnMouseEnter", function(self)
@@ -201,6 +313,20 @@ local function MakeRow(i, step)
     end)
     how:SetHandler("OnMouseExit", function() T().HideTip() end)
     rows[step.key] = { num = num, box = box, name = name, how = how, y = y }
+    -- 2026.12.17.04: Skip (or Undo skip) for this load, until the load starts
+    local what = SKIPPABLE[step.key]
+    if what then
+        local b = T().Button("FurysArmoryChecklistSkip" .. i, win, "Skip", function()
+            if started or finished then return end
+            skip[what] = not skip[what] or nil
+            A.RefreshChecklist(true)
+        end, what == "base"
+            and "Skips the base (armory, curse and mundus) for this load: it loads on the base you are on. Click again to undo."
+            or "Skips this step for this load: it stays as you have it. Click again to undo.")
+        b:SetWidth(what == "base" and 110 or 90)
+        b:SetAnchor(TOPRIGHT, box, TOPLEFT, RIGHT, -4)
+        skipBtns[what] = b
+    end
 end
 
 local function Build()
@@ -218,23 +344,43 @@ local function Build()
     win:SetDrawLevel(120)
     T().CloseTip(win:GetNamedChild("Close"))
     for i, step in ipairs(STEPS) do MakeRow(i, step) end
+    -- 2026.12.17.18: back on screen when the Crown Store closes, if the load is still open
+    local market = SCENE_MANAGER:GetScene("market")
+    if market then
+        market:RegisterCallback("StateChange", function(_, newState)
+            if newState ~= SCENE_HIDDEN or not open then return end
+            win:SetHidden(false)
+            A.RefreshChecklist(true)
+        end)
+    end
     travelBtn = T().Button("FurysArmoryChecklistTravel", win, "Travel to nUber Guild Hall", function()
         JumpToSpecificHouse(GUILD_HALL_OWNER, GUILD_HALL_HOUSE)
     end, "Travels to Fury's guild hall. It has every mundus stone.")
     travelBtn:SetWidth(220)
-    travelBtn:SetAnchor(TOPRIGHT, win, TOPRIGHT, -16, rows.mundus.y - 4)
+    travelBtn:SetAnchor(TOPRIGHT, rows.mundus.box, TOPLEFT, RIGHT, -4)
     travelBtn:SetHidden(true)
     -- 2026.12.15.35 (Gear storage): your banker assistant when gear waits in the bank, and how far
     -- a run of bank moves is ("3 of 5" with a bar) on the Gear row
+    helperBtn = T().Button("FurysArmoryChecklistHelper", win, "Summon armory assistant", function() SummonHelper() end,
+        "Calls your armory assistant. Talk to it to load the armory build this step names.")
+    helperBtn:SetWidth(220)
+    helperBtn:SetAnchor(TOPRIGHT, rows.armory.box, TOPLEFT, RIGHT - 110 - 8, -4)   -- left of Skip base
+    helperBtn:SetHidden(true)
+    storeBtn = T().Button("FurysArmoryChecklistStore", win, "Open Crown Store", function()
+        ShowMarketAndSearch(CURE_SEARCH, MARKET_OPEN_OPERATION_DIRECT)
+    end, "Opens the Crown Store searched for the cure (free). Claim it there; the step ticks itself.")
+    storeBtn:SetWidth(180)
+    storeBtn:SetAnchor(TOPRIGHT, rows.curse.box, TOPLEFT, RIGHT, -4)
+    storeBtn:SetHidden(true)
     bankerBtn = T().Button("FurysArmoryChecklistBanker", win, "Summon banker assistant", function() A.SummonBanker() end,
         "Calls your banker assistant. Talk to it to open your bank, and a pop-up asks to take the gear out.")
     bankerBtn:SetWidth(220)
-    bankerBtn:SetAnchor(TOPRIGHT, win, TOPRIGHT, -16, rows.gear.y - 4)
+    bankerBtn:SetAnchor(TOPRIGHT, rows.gear.box, TOPLEFT, RIGHT - 90 - 8, -4)   -- left of Skip
     bankerBtn:SetHidden(true)
     gearCount = WINDOW_MANAGER:CreateControl("FurysArmoryChecklistGearCount", win, CT_LABEL)
     gearCount:SetFont(T().FONT_BODY)
     gearCount:SetColor(T().WARN:UnpackRGBA())
-    gearCount:SetAnchor(TOPRIGHT, win, TOPRIGHT, -18, rows.gear.y - 2)
+    gearCount:SetAnchor(TOPRIGHT, rows.gear.box, TOPLEFT, RIGHT - 2, -2)
     gearBar = WINDOW_MANAGER:CreateControl("FurysArmoryChecklistGearBar", win, CT_TEXTURE)
     gearBar:SetDimensions(BAR_W, 6)
     gearBar:SetColor(0.133, 0.118, 0.267, 1)
@@ -246,10 +392,10 @@ local function Build()
     gearFill:SetDrawLevel(1)
     nowBtn = T().Button("FurysArmoryChecklistNow", win, "Load the rest now", function()
         if targetId and not A.IsLoading() then
-            A.Load(targetId)
+            A.Load(targetId, skip)
             started = A.IsLoading() or finished
         end
-    end, "Loads everything after the base now, without waiting for it. Do the base after.")
+    end, "Loads everything after the base now, without waiting for the base or a free champion point reset at the armory. What doesn't fit is named.")
     nowBtn:SetWidth(180)
     nowBtn:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
     local stop = T().Button("FurysArmoryChecklistStop", win, "Close", function() A.HideChecklist() end,
@@ -278,11 +424,30 @@ local st, lastLook, lastSigns, lastSignsAt = nil, 0, nil, 0
 -- curse, the mundus, an armory load (skill points), the bank opening, and gear going on.
 local function Signs()
     local parts = { GetPlayerCurseType(), table.concat(A.LiveMundus(), ","), GetAvailableSkillPoints(), GetSelectedLFGRole(), tostring(IsBankOpen()), tostring(A.IsLoading()) }
+    -- 2026.12.16.16: unspent champion points, so a free armory load ticks the step at once
+    if IsChampionSystemUnlocked() then
+        for d = 1, GetNumChampionDisciplines() do parts[#parts + 1] = GetNumUnspentChampionPoints(GetChampionDisciplineId(d)) end
+    end
     for _, e in ipairs(A.GEAR) do
         local id = GetItemUniqueId(BAG_WORN, e)
         parts[#parts + 1] = id and Id64ToString(id) or "-"
     end
     return table.concat(parts, "|")
+end
+
+-- 2026.12.17.09: each row starts below the text of the one above; the window fits the last row
+local function Layout()
+    local y = ROW_TOP
+    for _, step in ipairs(STEPS) do
+        local r = rows[step.key]
+        r.box:ClearAnchors()
+        r.box:SetAnchor(TOPLEFT, win, TOPLEFT, 40, y)
+        r.num:ClearAnchors()
+        r.num:SetAnchor(TOPRIGHT, r.box, TOPLEFT, -4, -2)
+        local textH = r.how:GetText() ~= "" and r.how:GetTextHeight() or 0
+        y = y + 24 + textH + ROW_GAP
+    end
+    win:SetHeight(y + 60)
 end
 
 -- Draws the rows from the last look plus the running load (countdown, notes).
@@ -315,13 +480,19 @@ local function Draw()
         if not lit and (state == "run" or (state == "todo" and not load)) then isLit, lit = true, true end
         r.box:SetTexture(state == "done" and CHECKED or UNCHECKED)
         r.box:SetAlpha(state == "skip" and 0.35 or 1)
-        r.how:SetText(state == "skip" and ("Not needed. " .. how) or how)
+        r.how:SetText((state == "skip" and not s.byYou) and ("Not needed. " .. how) or how)
         local color = state == "done" and T().GOOD or (isLit and T().WARN or (state == "skip" and T().MUTED or T().TEXT))
         r.name:SetColor(color:UnpackRGBA())
         r.num:SetColor(color:UnpackRGBA())
         r.how:SetColor((isLit and T().WARN or T().MUTED):UnpackRGBA())
     end
     travelBtn:SetHidden(not st.travel)
+    storeBtn:SetHidden(not st.cure)
+    helperBtn:SetHidden(not st.helper or started or finished)
+    for what, b in pairs(skipBtns) do
+        b:SetHidden(started or finished)
+        b:SetText(skip[what] and (what == "base" and "Undo skip" or "Undo") or (what == "base" and "Skip base" or "Skip"))
+    end
     local progress = load and load.step == "gear" and load.progress
     bankerBtn:SetHidden(not st.banker or load ~= nil)
     gearCount:SetHidden(not progress)
@@ -331,13 +502,14 @@ local function Draw()
         gearCount:SetText(progress)
         gearFill:SetWidth(BAR_W * zo_clamp(load.progressAt, 0, 1))
     end
-    nowBtn:SetHidden(st.baseOk or started)
+    nowBtn:SetHidden((st.baseOk and not st.cpWait) or started)
     local title = win:GetNamedChild("Title")
     if finished then
         title:SetText(all and (var.name .. " is on") or ("Loaded " .. var.name))
     else
         title:SetText("Loading " .. var.name)
     end
+    Layout()
     return all
 end
 
@@ -355,10 +527,21 @@ function A.RefreshChecklist(fast)
         local live = A.Capture()
         st = Evaluate(var.snap, live)
         lastLook = now
+        -- 2026.12.17.08: the armory step waits on an armory build: your armory assistant can help
+        st.helper = st.armory.state == "todo" and st.armorySlot ~= nil and A.ArmoryHelperOwned() ~= nil
+        if st.helper and A.SV().autoHelper and not helperCalled and not started and not IsUnitInCombat("player") then
+            helperCalled = true
+            SummonHelper()
+        end
+        -- 2026.12.17.05: the cure step is up: the store opens to it once
+        if st.cure and not cureShown and not started and not IsUnitInCombat("player") then
+            cureShown = true
+            ShowMarketAndSearch(CURE_SEARCH, MARKET_OPEN_OPERATION_DIRECT)
+        end
         win:GetNamedChild("Target"):SetText("Base: " .. A.BaseText(var.snap) .. ". You are on " .. A.BaseText(live) .. ".")
         -- the load starts by itself once the base is right
-        if st.baseOk and not started and not finished and not A.IsLoading() and not IsUnitInCombat("player") then
-            A.Load(targetId)
+        if st.baseOk and not st.cpWait and not started and not finished and not InStore() and not A.IsLoading() and not IsUnitInCombat("player") then
+            A.Load(targetId, skip)
             started = A.IsLoading() or finished
             st = Evaluate(var.snap, A.Capture())
         end
@@ -369,7 +552,7 @@ function A.RefreshChecklist(fast)
     elseif not all then
         closeAt = nil
     end
-    if closeAt and now >= closeAt then A.HideChecklist() end
+    if closeAt and now >= closeAt and not InStore() then A.HideChecklist() end
 end
 
 local function Tick() A.RefreshChecklist(false) end
@@ -381,6 +564,7 @@ function A.ChecklistFinished(j)
 end
 
 function A.HideChecklist()
+    open = false
     EVENT_MANAGER:UnregisterForUpdate(POLL)
     closeAt = nil
     if win then win:SetHidden(true) end
@@ -393,8 +577,68 @@ function A.ShowChecklist(id)
     if not var then return end
     Build()
     targetId, started, finished, lastNotes, closeAt, st = id, false, false, nil, nil, nil
+    skip, cureShown, helperCalled, open = {}, false, false, true
     win:SetHidden(false)
     A.RefreshChecklist(true)
     EVENT_MANAGER:UnregisterForUpdate(POLL)
     EVENT_MANAGER:RegisterForUpdate(POLL, 250, Tick)
+end
+
+------------------------------------------------------------------------------
+-- 2026.12.17.02 (Albert: "you open the armory and the addon picks and loads the correct base",
+-- "make that an option", "after the base loads, clear the confirmation popup from the game too"):
+-- Auto load the base at the armory. Off until turned on; off means no callback and no event.
+-- It acts only while a load waits on its base (the checklist's Armory step, or champion points
+-- waiting on a free armory load) and loads the armory build the checklist names.
+------------------------------------------------------------------------------
+-- The armory build a waiting load wants, or nil.
+function A.ArmoryWant()
+    if not built or win:IsHidden() or started or finished or not st then return nil end
+    if st.armory and st.armory.state == "todo" and st.armorySlot then return st.armorySlot end
+    if st.cpWait and st.cpSlot then return st.cpSlot end
+end
+
+function A.AutoBaseOn() return A.IsOn() and A.SV().autoBase == true end
+
+local autoSlot
+local AUTO_EVENT = A.name .. "AutoBase"
+
+local function OnArmoryShown(_, newState)
+    if newState ~= SCENE_FRAGMENT_SHOWN then return end
+    local slot = A.ArmoryWant()
+    if not slot or ZO_ARMORY_MANAGER:IsBuildOperationInProgress() or IsUnitInCombat("player") then return end
+    autoSlot = slot
+    local var = A.Var(targetId)
+    A.Msg(zo_strformat("Loading armory build <<1>> for <<2>>.", GetArmoryBuildName(slot), var and var.name or ""))
+    RestoreArmoryBuild(slot)
+end
+
+local function OnRestored(_, result, buildIndex)
+    if buildIndex ~= autoSlot then return end
+    autoSlot = nil
+    if result == ARMORY_BUILD_RESTORE_RESULT_SUCCESS then
+        -- the game's "Build Equipped" pop-up opens right after this event (or after another pop-up
+        -- in the queue): close it once it is up, looking for up to 3 seconds
+        local tries = 0
+        local function Close()
+            tries = tries + 1
+            if not ZO_Dialogs_ReleaseDialog("ARMORY_BUILD_RESTORE_SUCCESS_DIALOG") and tries < 10 then zo_callLater(Close, 300) end
+        end
+        zo_callLater(Close, 300)
+    end
+end
+
+local autoListening = false
+function A.AutoBaseListen()
+    local on = A.AutoBaseOn()
+    if on == autoListening then return end
+    autoListening = on
+    if on then
+        ARMORY_KEYBOARD_FRAGMENT:RegisterCallback("StateChange", OnArmoryShown)
+        EVENT_MANAGER:RegisterForEvent(AUTO_EVENT, EVENT_ARMORY_BUILD_RESTORE_RESPONSE, OnRestored)
+    else
+        ARMORY_KEYBOARD_FRAGMENT:UnregisterCallback("StateChange", OnArmoryShown)
+        EVENT_MANAGER:UnregisterForEvent(AUTO_EVENT, EVENT_ARMORY_BUILD_RESTORE_RESPONSE)
+        autoSlot = nil
+    end
 end

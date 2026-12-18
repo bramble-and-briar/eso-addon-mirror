@@ -1,3 +1,10 @@
+ESO CHARACTER AUDIT | 8.1.1
+- Require the previously tested library build versions; correct optional dependency declarations.
+- Consolidate runtime modules into one namespace; retain the SavedVariables name/schema.
+- Cache successful API and library lookups within each scan; retain fail-closed classification and diagnostic error handling.
+- Filter slot-update events by observed bag, with an unfiltered fallback if native filtering is unavailable.
+- Simplify standard UI/API checks and improve diagnostics for read failures.
+
 ESO CHARACTER AUDIT | 8.1.0
 - First release candidate: character progress, collection, inventory and planning dashboard.
 - Version label on all dashboard tabs and consistent runtime version reporting.

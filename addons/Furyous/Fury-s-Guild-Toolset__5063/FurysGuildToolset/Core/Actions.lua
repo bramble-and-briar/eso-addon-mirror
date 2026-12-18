@@ -75,6 +75,24 @@ local function NeedMember(guildId, displayName)
     return false
 end
 
+-- 2026.12.17.02 (Albert: he kicked someone whose note said they were on vacation): a member's
+-- guild note, trimmed, or "" when there is none. Every kick confirm shows it.
+function Actions.MemberNote(guildId, displayName)
+    local index = GetGuildMemberIndexFromDisplayName(guildId, displayName)
+    if not index then return "" end
+    local _, note = GetGuildMemberInfo(guildId, index)
+    note = zo_strtrim(note or "")
+    if #note > 300 then note = note:sub(1, 300) .. "..." end
+    return note
+end
+
+-- The warning line added to a kick confirm, or "" when they have no note.
+function Actions.NoteWarning(guildId, displayName)
+    local note = Actions.MemberNote(guildId, displayName)
+    if note == "" then return "" end
+    return "\n\n|cFFC040They have a member note. Read it before you kick:|r\n" .. note
+end
+
 -- Fills the mail compose window. Works whether or not it's already open
 -- (ComposeMailTo alone does nothing useful when the window is already showing).
 local function FillMail(displayName, subject, body)
@@ -660,6 +678,7 @@ function Actions.ConfirmRemove(job)
         title = "Blacklist"
         body = zo_strformat("Add <<1>> to the <<2>> blacklist?", job.name, guild)
     end
+    if job.kick then body = body .. Actions.NoteWarning(job.guildId, job.name) end
     if job.canMail then
         body = body .. "\n\n" .. (job.blacklist and "The mail tells them the reason. Hover Send mail to read it."
             or "The mail tells them why and that they're welcome back. Hover Send mail to read it.")

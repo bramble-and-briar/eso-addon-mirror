@@ -1,20 +1,22 @@
 -- Saved-snapshot planning with read-only LibTreasure lookups. No transactions or map changes during planning.
-ESOCharacterAudit_Farming={}
-local F=ESOCharacterAudit_Farming
-local Z,Q,S,Guide=ESOCharacterAudit_Zones,ESOCharacterAudit_Quests,ESOCharacterAudit_Shopping,ESOCharacterAudit_Guide
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.Farming={}
+local F=ECA.Farming
+local Z,Q,S,Guide=ECA.Zones,ECA.Quests,ECA.Shopping,ECA.Guide
 local function norm(v) return type(v)=='string' and v:gsub('%^%a+',''):gsub('^%s+',''):gsub('%s+$',''):lower() or '' end
 local function settings(r) local t=r.shopping or {}; return S.Settings({budget=t.budget,ceiling=t.ceiling,tolerance=t.tolerance,saved=t.saved or {}}) end
 local function add(t,x) t[#t+1]=x end
 -- LibTreasure consumer contract verified in LostTreasure source (item ID lookup,
 -- map ID + local coordinates). Never copy the catalog or infer coordinates from names.
-local Storage=ESOCharacterAudit_Storage
+local Storage=ECA.Storage
 local function validId(v) return type(v)=='number' and v>0 and v<math.huge and v%1==0 end
 local function coordinate(v) return type(v)=='number' and v==v and v>=0 and v<=1 end
 function F.LookupMap(id)
  if type(LibTreasure_GetItemIdData)~='function' then return nil,'LibTreasure unavailable' end
  if not validId(id) then return nil,'Invalid item ID' end
  local ok,p=pcall(LibTreasure_GetItemIdData,id)
- if not ok then return nil,'LibTreasure lookup failed' end
+ if not ok then if ECA.ReportReadFailure then ECA.ReportReadFailure('LibTreasure_GetItemIdData',p) end; return nil,'LibTreasure lookup failed' end
  if p==nil or p==false then return nil,'Not in LibTreasure' end
  if type(p)~='table' or p.itemId~=id then return nil,'Unrecognized LibTreasure record' end
  if p.pinType~='treasure' and p.pinType~='survey' then return nil,'Not a treasure map or survey' end
@@ -44,7 +46,7 @@ local function maps(r,b)
   if kind then
    local row={name=x.name,id=id,link=x.link,qty=x.qty,slots=x.slots,location=Storage.Label(p),kind=kind,waypoint=loc,carried=p.direct==true and p.key=='char:'..tostring(r.characterId or (r.profile or {}).name or r.character or '?')..':pack'}
    if loc then
-    local mapName=mapNames[loc.mapId];if mapName==nil then local ok,v=pcall(function() return F.ReadMapName and F.ReadMapName(loc.mapId) end);mapName=ok and type(v)=='string' and v or false;mapNames[loc.mapId]=mapName end
+    local mapName=mapNames[loc.mapId];if mapName==nil then local v=F.ReadMapName and F.ReadMapName(loc.mapId);mapName=type(v)=='string' and v or false;mapNames[loc.mapId]=mapName end
     row.mapName=mapName or ('Map ID '..loc.mapId)
    end
    if p.category=='guild' or p.category=='unknown' then row.reason='Permission / ownership unverified';row.waypoint=nil;add(verify,row)

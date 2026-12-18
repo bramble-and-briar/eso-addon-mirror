@@ -28,7 +28,7 @@ end
 -- Return eligible glyphs grouped by link and source, with count and
 -- locations for each group. Set bank to include both banks. The optional
 -- eligible(bag, slot) applies station rules before protection checks.
-function extraction.Scan(bank, eligible)
+function extraction.Scan(bank, eligible, protection)
     local typeLabels = {}
 
     for _, info in ipairs(GlyphTypes()) do typeLabels[info.id] = info.label end
@@ -47,7 +47,7 @@ function extraction.Scan(bank, eligible)
             local id = uid and Id64ToString(uid)
             local count = GetSlotStackSize(bag, slot)
 
-            if count > 0 and id and id ~= "0" and not LibLFCrafting.Deconstruction.GlyphProtected(bag, slot, link) then
+            if count > 0 and id and id ~= "0" and not LibLFCrafting.Deconstruction.GlyphProtected(bag, slot, link, protection) then
                 local banked = bag ~= BAG_BACKPACK
                 local key = link .. (banked and ":bank" or ":backpack")
                 local glyph = groups[key]
@@ -224,6 +224,7 @@ end
 -- as RGBA arrays and muted and gold as colour objects.
 function extraction.Create(host)
     local window, name = host.parent, host.name
+    local protection = LibLFCrafting.FCOIS(name)
     local ui = LibLFCrafting.UI.PanelStyle(host.ui)
     local wm = WINDOW_MANAGER
     local NAME = name .. "Extract"
@@ -515,7 +516,7 @@ function extraction.Create(host)
     end
 
     local function Scan()
-        items = extraction.Scan(host.bank(), host.eligible)
+        items = extraction.Scan(host.bank(), host.eligible, protection)
     end
 
     -- Rescan on inventory changes. Keep confirmation only if the same
@@ -744,6 +745,10 @@ function extraction.Create(host)
         ListData(view.list, {}, true)
         ListData(view.details, {}, true)
     end
+
+    protection:Watch(window, function()
+        if shown and not host.pending() then panel:Finish("", true) end
+    end)
 
     return panel
 end

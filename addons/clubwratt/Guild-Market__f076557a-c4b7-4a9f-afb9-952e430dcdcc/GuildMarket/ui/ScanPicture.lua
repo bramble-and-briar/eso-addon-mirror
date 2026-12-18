@@ -24,11 +24,15 @@
 --   the target     over everything
 -- The slices: the axis in slices LEAST_PX wide, edge to edge from its start, shown as far as the fraction reaches
 -- (the last one shown as wide as is left to it). Each stands on the bar's bottom edge (GROWS) in the bar's green
--- where its middle's age lies in an unseen day, else the bar's gold (Bar.COLOURS[Work.GOLD], the shade the bar had
--- before 1.0.20). Its height is the bar's own plus its swell: where listings likely sold at its ages (picture.sold,
--- counted by slice), the bar's height times its count over the most of any slice (SWELL bars at the most), at least
--- STEP_PX; then no slice stands more than STEP_PX under its neighbour (a pass each way), so a peak reads as a swell;
--- nowhere sold and no rise near, the plain bar. No slice is ever shorter than the bar (James, 2026-12-16: "It should
+-- where its middle's age lies in an unseen day or the stretch since the trader's newest scan (picture.fresh) and it
+-- holds no hour of age a read had covered (picture.covered: the hours a going can stand at, by the slice that holds
+-- each hour, as the goings are counted), else the bar's gold (Bar.COLOURS[Work.GOLD], the shade the bar had before
+-- 1.0.20). A green slice is the bar's height: nothing can have been seen to sell there (James, 2026-12-16: "the green
+-- part where it's scanning new listings should always be flat"). A gold slice's height is the bar's own plus its
+-- swell: where listings likely sold at its ages (picture.sold, counted by slice), the bar's height times its count
+-- over the most of any slice (SWELL bars at the most), at least STEP_PX; then no gold slice stands more than STEP_PX
+-- under its neighbour (a pass each way), so a peak reads as a swell, and a swell meets the green with a step; nowhere
+-- sold and no rise near, the plain bar. No slice is ever shorter than the bar (James, 2026-12-16: "It should
 -- only ever expand, or the bar comes back down to its regular height").
 -- It moves by the engine: one timeline a bar, made once, a size animation a slice inserted as its texture is made (as
 -- the game's particle system inserts an animation a particle into one timeline and moves its start,
@@ -79,7 +83,7 @@ local GROWS = BOTTOMLEFT        -- the point a slice stands on, its own and the 
                                 -- upward and the bar's bottom edge stays one line over the marks (LEFT: both ways)
 local UNSEEN_ALPHA = 0.35       -- the days no scan had covered: the bar's green, faint over the track (1.0.20's)
 local GONE = ScanPicture.Shade("|c" .. Colours.DIM)   -- a gone otherwise mark
-local sliceSold, swell, slotCount = {}, {}, {}          -- by slice and by slot, filled in place at each drawing
+local sliceSold, swell, green, slotCount = {}, {}, {}, {}  -- by slice and by slot, filled in place at each drawing
 
 function ScanPicture.New(control, colours)
   return { control = control, colours = colours, unseen = {}, behind = {}, slices = {}, gone = {}, listed = {},
@@ -198,16 +202,37 @@ local function DrawTabs(drawn, list, name, level, counts, hours, shade, across, 
   HideAll(list, down + 1)
 end
 
+-- The slice of the axis's `count`, `axis` pixels, that holds hour `h` of `hours`: a going's, a covered hour's.
+local function SliceOf(h, hours, count, axis)
+  return math.min(count, math.floor(axis * (h - 0.5) / hours / LEAST_PX) + 1)
+end
+
+-- Each slice's colour (above): green where its middle's age lies in an unseen day or the stretch since the newest
+-- scan and it holds no hour a read had covered (picture.covered).
+local function Greens(picture, count, axis)
+  local unseen, days, hours, covered = picture.unseen, picture.days, picture.hours, picture.covered
+  for k = 1, count do
+    local middle = math.min(1, (k - 0.5) * LEAST_PX / axis)   -- (the slice's middle, as a share of the axis)
+    green[k] = unseen[math.min(days, math.floor(days * middle) + 1)] or middle * picture.span < (picture.fresh or 0)
+  end
+  for h = 1, hours do
+    if covered[h] then
+      green[SliceOf(h, hours, count, axis)] = false
+    end
+  end
+end
+
 -- The listings likely sold summed by slice over the axis's `count` slices, `axis` pixels; and each slice's swell
--- (above), `most` pixels at the most. Gives how many slices hold a sale and the most in one.
+-- (above), `most` pixels at the most, none on a green slice. Gives how many slices hold a sale and the most in one.
 local function Swells(picture, count, axis, most)
   local hours, sold = picture.hours, picture.sold
+  Greens(picture, count, axis)
   for k = 1, count do
     sliceSold[k] = 0
   end
   for h = 1, hours do
     if sold[h] > 0 then
-      local k = math.min(count, math.floor(axis * (h - 0.5) / hours / LEAST_PX) + 1)
+      local k = SliceOf(h, hours, count, axis)
       sliceSold[k] = sliceSold[k] + sold[h]
     end
   end
@@ -217,13 +242,14 @@ local function Swells(picture, count, axis, most)
     holding = holding + (sliceSold[k] > 0 and 1 or 0)
   end
   for k = 1, count do
-    swell[k] = sliceSold[k] > 0 and math.max(STEP_PX, math.floor(most * sliceSold[k] / top + 0.5)) or 0
+    swell[k] = sliceSold[k] > 0 and not green[k] and math.max(STEP_PX, math.floor(most * sliceSold[k] / top + 0.5)) or 0
   end
+  -- (a swell's side falls inside the gold: a green slice keeps the bar's height, so a swell meets it with a step)
   for k = 2, count do
-    swell[k] = math.max(swell[k], swell[k - 1] - STEP_PX)
+    swell[k] = green[k] and 0 or math.max(swell[k], swell[k - 1] - STEP_PX)
   end
   for k = count - 1, 1, -1 do
-    swell[k] = math.max(swell[k], swell[k + 1] - STEP_PX)
+    swell[k] = green[k] and 0 or math.max(swell[k], swell[k + 1] - STEP_PX)
   end
   return holding, top
 end
@@ -285,7 +311,7 @@ local function DrawSlices(drawn, picture, across, filled, high, ms, at)
   if drawn.wave then
     drawn.wave:Stop()
   end
-  local colours, unseen, days, played = drawn.colours, picture.unseen, picture.days, false
+  local colours, played = drawn.colours, false
   for k = 1, math.max(shown, drawn.made) do
     if k > shown then
       if drawn.slices[k] then
@@ -295,9 +321,7 @@ local function DrawSlices(drawn, picture, across, filled, high, ms, at)
       local slice = Slice(drawn, k)
       local x = (k - 1) * LEAST_PX
       local width, height = math.min(LEAST_PX, reach - x), high + swell[k]
-      local middle = (x + width / 2) / across         -- (the slice's middle, as a share of the axis)
-      local shade = (unseen[math.min(days, math.floor(days * middle) + 1)] or middle * picture.span < (picture.fresh or 0))
-        and colours[Work.GREEN] or colours[Work.GOLD]
+      local shade = green[k] and colours[Work.GREEN] or colours[Work.GOLD]
       local standing = slice.fh and math.floor(slice.fh + (slice.th - slice.fh) * Run(drawn, slice, at) + 0.5)
       if ms <= 0 or (k <= inSight and standing == height) then
         Ask(drawn, slice, width, width, height, height, 0, slice.ms)   -- (a play moves it nowhere)

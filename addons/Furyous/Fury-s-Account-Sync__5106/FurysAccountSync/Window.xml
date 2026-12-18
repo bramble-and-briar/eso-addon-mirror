@@ -78,7 +78,7 @@
                         <Label name="$(parent)Header" font="$(ANTIQUE_FONT)|22|soft-shadow-thick" color="ECEAF8" text="Character builds">
                             <Anchor point="TOPLEFT" />
                         </Label>
-                        <Label name="$(parent)Hint" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="8A86B0" text="Skill bars, champion stars, quickslots and gear. Anything this character can't use is skipped.">
+                        <Label name="$(parent)Hint" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="FFC857" text="Moving to Fury's Armory, which does builds better. It takes these over by itself.">
                             <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Header" relativePoint="BOTTOMRIGHT" offsetX="12" offsetY="-4" />
                         </Label>
 

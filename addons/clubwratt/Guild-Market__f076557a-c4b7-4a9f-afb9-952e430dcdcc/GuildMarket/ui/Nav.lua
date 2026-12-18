@@ -89,12 +89,14 @@ local SAME_ITEM = { item = "given.item", guild = "given.guild", guildName = "giv
 local PLACES = {
   market = { view = "market", tab = "Market", actions = { "buy", "viewListings", "preview" }, keep = true,
     press = { open = "itemSales", label = "View Sales", filter = { item = "row.item" } } },
-  scans = { view = "scans", tab = "Scans", actions = { "yourGuilds", "viewListings", "reloadUI" },
+  scans = { view = "scans", tab = "Scans", actions = { "districts", "viewListings", "reloadUI" },
     press = { open = "guildSales", label = "View Sales", filter = GUILD },
     hold = { open = "guildListings", needs = "guild", filter = GUILD } },
   trades = { view = "trades", tab = "Trades", actions = { "viewListings", "preview" },
     press = { open = "itemSales", label = "View Sales", filter = { item = "row.item", period = "row.period" } } },
-  guilds = { view = "guilds", title = "Your Guilds", actions = { "traderScans", "viewListings", "reloadUI" },
+  districts = { view = "districts", title = "Districts", actions = { "traderScans", "reloadUI" },
+    press = { open = "stalls", label = "View Stalls", filter = { place = "row.place" } } },
+  stalls = { view = "stalls", title = "Stalls", note = { "given.place" }, actions = { "viewListings", "reloadUI" },
     press = { open = "guildSales", label = "View Sales", filter = GUILD },
     hold = { open = "guildListings", needs = "guild", filter = GUILD } },
   guildListings = { view = "guildListings", lens = "Guild Listings", overlay = "guild", note = { "given.guildName" },
@@ -118,6 +120,8 @@ local PLACES = {
 local APART = {
   buyList = "the Buy List's add and remove: the action \"buy\" hands its button on to it by its id",
   card = "the item card: run by its id where no screen can open (the lookup, the trader's own screens)",
+  listingsOf = "Square held on an item of a screen of the game's: run by its id (the trader's results and tabs, Create Listing, the lookup's scenes)",
+  marketOf = "Triangle held on an item of a screen of the game's whose item is no tooltip's: run by its id (the trader's results and tabs, Create Listing)",
 }
 
 local places, tabs, apart, overlays = {}, {}, nil, {}

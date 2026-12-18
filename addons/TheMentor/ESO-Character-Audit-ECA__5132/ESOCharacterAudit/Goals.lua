@@ -1,14 +1,16 @@
 -- V7.1: snapshot-only decision support. No ESO API, library calls, or game actions.
-ESOCharacterAudit_Goals={}
-local G=ESOCharacterAudit_Goals
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.Goals={}
+local G=ECA.Goals
 local function text(v) return type(v)=='string' and v:gsub('%^%a+','') or '' end
 local function norm(v) return text(v):lower():gsub('^%s+',''):gsub('%s+$','') end
 local function num(v) return type(v)=='number' and v or 0 end
 local function join(v) return table.concat(v or {},', ') end
 local function addUnique(t,v) if v and v~='' then for _,x in ipairs(t) do if x==v then return end end; t[#t+1]=v end end
 local function idFrom(link) return type(link)=='string' and tonumber(link:match('item:(%d+)')) or nil end
-local guide=ESOCharacterAudit_Guide
-local I=ESOCharacterAudit_Integrations
+local guide=ECA.Guide
+local I=ECA.Integrations
 local definitions={
  {'storage','Collect from storage','Check all recorded storage before spending gold or farming. Guild access is unverified.','green'},
  
@@ -26,7 +28,7 @@ local motifDetails={
  ['dreadhorn']={zone='Falkreath Hold',where='Falkreath Hold group dungeon (Craglorn)',who='Domihaus the Bloody-Horned (final boss)',task='Complete the dungeon and loot the final boss.',requires='Access to Horns of the Reach content; group recommended.',reward='Dreadhorn motif chapter may drop; not guaranteed.',source='ESO Hub Falkreath Hold; BenevolentBowd motif 55'},
 }
 local function motifInfo(s) return motifDetails[norm(s.name)] end
-local Storage=ESOCharacterAudit_Storage
+local Storage=ECA.Storage
 local function quote(p)
  local t=p and p.ttc; if type(t)~='table' then return end
  local v=t.suggested or t.average or t.saleAverage
@@ -43,7 +45,7 @@ local snapshot,cache
 function G.Build(r)
  if snapshot==r and cache then return cache end
  local b={shared={}}; local seenLearnables={}; for _,d in ipairs(definitions) do b[d[1]]={} end
- local zone=norm(ESOCharacterAudit_State.CurrentZone(r))
+ local zone=norm(ECA.State.CurrentZone(r))
  local function push(k,x) b[k][#b[k]+1]=x; if k=='storage' then local id=x.kind=='recipe' and x.piece.sourceItemId or x.kind=='motif' and x.piece.id; if id then seenLearnables[tostring(id)]=true end end end
  local function localMatch(z) return zone~='' and norm(z)==zone end
  local function item(kind,s,p,name,z,loc,summary)
@@ -85,23 +87,23 @@ function G.Build(r)
   for _,p in ipairs(l.recipes or {}) do if p.known==false then local loc,shared=Storage.Locations(r,p.sourceItemId); local x=item('recipe',l,p,text(p.name),'',loc,'Recipe | exact acquisition unverified'); x.shared=shared; if #shared>0 then push('shared',x) end; if #loc>0 or #shared>0 then push('storage',x) end; if #loc==0 and #shared==0 and x.price then push('buy',x) elseif #loc==0 and #shared==0 then push('other',x) end end end
  end
  local function learnable(name,link,kind,known)
-  local id=Storage.ItemId(link);if known~=false or not id or seenLearnables[tostring(id)] or ESOCharacterAudit_Live.IsMap(name) then return end
+  local id=Storage.ItemId(link);if known~=false or not id or seenLearnables[tostring(id)] or ECA.Live.IsMap(name) then return end
   local loc,shared=Storage.Locations(r,id);if #loc+#shared==0 then return end
   seenLearnables[tostring(id)]=true
   local x=item('learnable',{}, {id=id,link=link,known=false},text(name),'',loc,'Known-status read from item link; exact catalog entry not mapped');x.shared=shared;x.learnableKind=kind
   push('storage',x);if #shared>0 then push('shared',x) end
  end
- local sc=ESOCharacterAudit_Progress.Scribing(r)
+ local sc=ECA.Progress.Scribing(r)
  for id in pairs(sc.mappedItems) do seenLearnables[tostring(id)]=true end
  for _,p in ipairs(r.cachedLearnables or {}) do learnable(p.name,p.link,p.kind,p.known) end
  for k,c in pairs(r.crafting or {}) do for li,l in ipairs(c.research or {}) do for ti,p in ipairs(l.traits or {}) do if p.known==false and num(p.remaining)<=0 then
-  local a=ESOCharacterAudit_Progress.ResearchMatches(r,c.id,li,ti)
+  local a=ECA.Progress.ResearchMatches(r,c.id,li,ti)
   local x=item('trait',l,p,text(l.name)..' - '..(text(p.name)~='' and text(p.name) or 'Trait '..tostring(p.type or '?')),k:gsub('CRAFTING_TYPE_',''),a.own,'Find matching gear; verify research slot is free.'); x.shared=a.shared;x.researchItems=a.items;push('research',x)
  end end end end
  local c=r.questNavigator or {};local seenQuest={}
  for _,q in ipairs(c.journal or r.quests or {}) do
   if type(q.id)=='number' and q.id>0 and not seenQuest[q.id] then
-   seenQuest[q.id]=true;local v=ESOCharacterAudit_Quests.Resolve(q,c)
+   seenQuest[q.id]=true;local v=ECA.Quests.Resolve(q,c)
    local x=item('quest',{},v,text(v.name),text(v.zone),{},text(q.step)~='' and text(q.step) or 'Quest objective not reported');push('quests',x)
   end
  end
@@ -134,13 +136,13 @@ function G.Root(r)
  return t
 end
 function G.Category(r,k)
- if k=='buy' then return ESOCharacterAudit_Shopping.Build(r,r.shopping).buy end
+ if k=='buy' then return ECA.Shopping.Build(r,r.shopping).buy end
  return G.Build(r)[k] or {}
 end
 -- One daily projection over the existing recommendation engines. No persistence or scans.
 -- Priorities are policy, not estimates of time, cost, loot or reward value.
 function G.Today(r,only)
- local S=ESOCharacterAudit_Shopping;local Q=ESOCharacterAudit_Quests;local F=ESOCharacterAudit_Farming;local Z=ESOCharacterAudit_Zones
+ local S=ECA.Shopping;local Q=ECA.Quests;local F=ECA.Farming;local Z=ECA.Zones
  local b=G.Build(r);local out={};local st=S.Settings(r.shopping)
  local function section(key,name,detail,items,target,color)
   if not only or only==key then out[#out+1]={key=key,name=name,detail=detail,items=items or {},target=target,color=color or 'blue'} end
@@ -177,7 +179,7 @@ function G.Today(r,only)
 end
 -- Reference counts, not additional actionable targets: each specialized view verifies its own data.
 function G.ProgressSummary(r)
- local P=ESOCharacterAudit_Progress;local mythic,seen=0,{}
+ local P=ECA.Progress;local mythic,seen=0,{}
  for _,s in ipairs((r.stickerBook or {}).sets or {}) do
   if s.id and not seen[s.id] and guide.SetSource(s).kind=='Mythic' then
    seen[s.id]=true;local _,missing=count(s.pieces,'unlocked');if missing>0 then mythic=mythic+1 end
@@ -233,7 +235,7 @@ function G.Card(x)
  local function row(name,value) if value and value~='' then t[#t+1]={name=name,detail=value} end end
  local loc=x.loc or {}; local full=x.full or {}
  if #loc>0 or #full>0 then
-  local equipped=false;for _,v in ipairs(loc) do if ESOCharacterAudit_Presentation.IsEquipped(v) then equipped=true end end
+  local equipped=false;for _,v in ipairs(loc) do if ECA.Presentation.IsEquipped(v) then equipped=true end end
   row('First action',equipped and 'Equipped match reported. Verify Sticker Book and item identity; do not remove or bind equipped gear just to complete a collection.' or 'Check the matching storage item before farming or buying.')
   row('02. Where to look',join(#loc>0 and loc or full)); row('03. Verify','Cache may be stale. Check ownership, exact item and permissions. Do not bind or learn valuable trade stock unintentionally.')
  end

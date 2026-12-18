@@ -35,7 +35,7 @@
 -- load in which he only plays walks nothing.
 -- Folds that answers queue are done by a BACKGROUND job (Items.FoldStep), which waits while a whole read is open.
 --
--- The log: one "answers:" line where the walk of the answers found any to ask again; one "mem:" line for every
+-- The log: one "mem:" line for every
 -- SAY_EVERY ids asked, written as an asking job ends: how many since the line
 -- before, how many this session, and the pool before and after them. For icons, once, the line that the most this UI load may ask is reached.
 local GM = GuildMarket
@@ -252,7 +252,7 @@ local function AgainPiece(job)
       local itemId = retired[i]
       local item = Items.OfId(itemId)
       if item and not again[itemId] then
-        again[itemId], job.again = true, job.again + 1
+        again[itemId] = true
         Push(item, itemId)
       end
     end
@@ -285,12 +285,8 @@ local function SweepPiece(job)
   return false
 end
 
-local function SweepDone(job)
+local function SweepDone()
   sweeping = nil
-  if job.again > 0 then
-    Log.Add("capture C12", "answers: %s item(s) answered before their category was split are asked again",
-      job.again)
-  end
   Start()
 end
 
@@ -310,8 +306,7 @@ Loop.Settled("answers", function()
 end)
 
 Loop.Needed("answers waiting", function()
-  sweeping = Work.Add({ name = "answers waiting", rank = Work.BACKGROUND, each = SweepPiece, done = SweepDone, at = 1,
-    again = 0 })
+  sweeping = Work.Add({ name = "answers waiting", rank = Work.BACKGROUND, each = SweepPiece, done = SweepDone, at = 1 })
 end)
 
 GM.Questions = Questions

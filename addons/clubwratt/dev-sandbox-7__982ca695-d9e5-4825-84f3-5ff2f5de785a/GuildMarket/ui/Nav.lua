@@ -120,7 +120,8 @@ local PLACES = {
 local APART = {
   buyList = "the Buy List's add and remove: the action \"buy\" hands its button on to it by its id",
   card = "the item card: run by its id where no screen can open (the lookup, the trader's own screens)",
-  listingsOf = "Square held on an item of a screen of the game's: run by its id (the trader's tabs, Create Listing, the chat)",
+  listingsOf = "Square held on an item of a screen of the game's: run by its id (the trader's results and tabs, Create Listing, the lookup's scenes)",
+  marketOf = "Triangle held on an item of a screen of the game's whose item is no tooltip's: run by its id (the trader's results and tabs, Create Listing)",
 }
 
 local places, tabs, apart, overlays = {}, {}, nil, {}

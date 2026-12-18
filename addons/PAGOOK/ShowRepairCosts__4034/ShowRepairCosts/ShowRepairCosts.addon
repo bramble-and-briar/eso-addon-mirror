@@ -1,8 +1,8 @@
 ## Title: ShowRepairCosts
 ## Version: 1.0
-## Author: |c29c530|PAGOOK
+## Author: |c29c530|P A G O O K
 ## Description: This add-on shows the repair costs on the display and activated or deactivated automatic-repair. For show or hidden the Label type command: /src
-## APIVersion: 101050 101051
+## APIVersion: 101051 101052
 
 ShowRepairCosts.lua
 ShowRepairCosts.xml

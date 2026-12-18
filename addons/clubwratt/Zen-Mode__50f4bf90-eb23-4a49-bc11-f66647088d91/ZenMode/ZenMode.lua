@@ -2,7 +2,7 @@
 ZenMode = {
     name = "ZenMode",
     title = "Zen Mode",
-    version = "0.4.2",
+    version = "0.4.3",
     savedVarsName = "ZenModeSavedVars",
     savedVarsVersion = 1,
     ---@type ZenModeState

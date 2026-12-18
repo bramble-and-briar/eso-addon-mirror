@@ -211,7 +211,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Skyrim Merchant Marines Guildhall teleport button](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Doomzday/Skyrim-Merchant-Marines-Guildhall-teleport-button__3847) | Doomzday | PC / Mac | 1.0 |
 | [Skyrim Style UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Half-Dead/Skyrim-Style-UI__1511) | Half-Dead | PC / Mac | 1.34 |
 | [Skyrim Style Vibration](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Doodlezoid/Skyrim-Style-Vibration__2448) | Doodlezoid | PC / Mac | 1.0 |
-| [SkyShard Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/SkyShard-Tracker__5169) | Cepheus74 | PC / Mac | 0.51.04 |
+| [SkyShard Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/SkyShard-Tracker__5169) | Cepheus74 | PC / Mac | 0.51.48 |
 | [SkyShards](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AssemblerManiac/SkyShards__128) | AssemblerManiac | PC / Mac | 10.64 |
 | [Skyshards](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/Skyshards__e0335eb7-8445-4bde-9db4-1a4ace8ee8b1) | Sharlikran | Console | — |
 | [SkyShardStatus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SkOODaT/SkyShardStatus__651) | SkOODaT | PC / Mac | 101032.1 |
@@ -279,6 +279,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Sorry, Not Sorry!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/worb13/Sorry-Not-Sorry__2434) | worb13 | PC / Mac | 0.1.0 |
 | [Sort By Quantity](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PacificOshie/Sort-By-Quantity__2305) | PacificOshie | PC / Mac | 21 |
 | [Sorted Dungeons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dack.Janiels/Sorted-Dungeons__a045f9eb-2dd4-4d17-8be7-ce5f6da4d386) | Dack.Janiels | Console | — |
+| [Soul Beacon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Soul-Beacon__5251) | dragonskaterxx | PC / Mac | 1.6.0 |
 | [Soul Bombardment Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/goron_spice/Soul-Bombardment-Patch__c786f4ab-0ae9-4067-bfd7-5d9ec9b2705b) | goron_spice | Console | — |
 | [Soulgem, Parchment, Clippers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Philgo68/Soulgem-Parchment-Clippers__1904) | Philgo68 | PC / Mac | 1.0.2 |
 | [Sous Chef - Provisioning Helper (Recipe helper/search)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wobin/Sous-Chef---Provisioning-Helper-Recipe-helper-search__163) | Wobin | PC / Mac | v2.31 |

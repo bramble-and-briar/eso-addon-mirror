@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.15.02"
+GT.version = "2026.12.17.13"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -292,6 +292,8 @@ function GT.RegisterSlashCommands()
             GT.Report:Show("trader")
         elseif arg == "recruit" then
             GT.Report:Show("recruit")
+        elseif arg == "guild" or arg == "motd" or arg == "ranks" then
+            GT.Report:Show("guild")   -- 2026.12.17.05: the Guild tab
         elseif arg == "events" or arg == "event" then
             GT.Report:Show("events")
         elseif arg == "tour" then
@@ -326,7 +328,7 @@ function GT.RegisterSlashCommands()
             GT.Util.Print("/fgt  open the report window")
             GT.Util.Print("/fgt start  open the Start here guide: your guilds, your features and the first settings")
             -- No "|" here: ESO treats it as a text-formatting character and hides it.
-            GT.Util.Print("/fgt bank, /fgt badguys, /fgt history, /fgt space, /fgt members, /fgt inactive, /fgt trader, /fgt sales, /fgt auto, /fgt recruit, /fgt events  open a specific tab")
+            GT.Util.Print("/fgt guild, /fgt bank, /fgt badguys, /fgt history, /fgt space, /fgt members, /fgt inactive, /fgt trader, /fgt sales, /fgt auto, /fgt recruit, /fgt events  open a specific tab")
             GT.Util.Print("/fgt report @name  the Bank report: everything they took from and put in a guild bank, ready to copy for a ZOS ticket or Discord")
             GT.Util.Print("/fgt tour  start or stop the recruiting zone tour")
             GT.Util.Print("/fgt congrats  put the next member anniversary congratulation in chat")

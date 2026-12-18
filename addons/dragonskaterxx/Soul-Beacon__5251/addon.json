@@ -1,0 +1,39 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/dragonskaterxx/Soul-Beacon__5251",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "dragonskaterxx",
+  "canonical_id": "esoui:5251",
+  "category_id": "149",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5251",
+  "deleted": false,
+  "directories": [
+    "SoulBeacon"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5251/",
+  "fingerprint": "92677437dcdb8cc9ccf6fcd600c9b9580ad7d9514c8c6a0b6898c578e9a19575",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19465.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19466.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5251",
+  "source_url": "https://www.esoui.com/downloads/info5251-SoulBeacon.html",
+  "stats": {
+    "downloads": 5,
+    "favorites": 0,
+    "monthly_downloads": 2
+  },
+  "title": "Soul Beacon",
+  "updated_at": 1797542379000,
+  "version": "1.6.0"
+}

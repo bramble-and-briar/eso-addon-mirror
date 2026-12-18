@@ -257,7 +257,13 @@ local function ThingWords(M, row, add)
   while k ~= 0 do
     local slot = M.kRec[k]
     local onMarket = M.sort[slot] == LISTED and M.listing[slot] == ST.LISTED
-    if M.kUnits[k] > 0 or M.sort[head] ~= BOUGHT or not (onMarket or M.sort[slot] == SOLD) then   -- (else its own row)
+    local own
+    if M.sort[head] == BOUGHT then
+      own = M.kUnits[k] == 0 and (onMarket or M.sort[slot] == SOLD)
+    else
+      own = M.lot[slot] == LOT.DRAWN
+    end
+    if not own then   -- (else its own row)
       Step(M, head, slot, M.kUnits[k], add)
       standing = onMarket and slot or standing
     end

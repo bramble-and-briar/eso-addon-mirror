@@ -38,7 +38,7 @@ local UT = UltTracker
 
 UT.name        = ADDON_NAME
 UT.displayName = "Ult Tracker"
-UT.version     = "1.0.6"
+UT.version     = "1.2.0"
 
 local SV_VERSION = 1
 
@@ -65,6 +65,7 @@ UT.defaults = {
     pvpOnly  = true,      -- show only in Cyrodiil, Imperial City and battlegrounds
     scale    = 100,       -- % size of the pills
     place    = "inside",  -- "auto", "inside" or "beside" the game's frame (0.6.5; 0.8.3 first-time default: inside)
+    bigBars  = true,      -- 1.0.7: use the large-group bar look for groups of 2-4 too
 }
 
 local function Hex(hex, a)
@@ -392,18 +393,85 @@ function UT:Tick()
 end
 
 ---------------------------------------------------------------------------
+-- 1.0.7 Large-group bars for small groups (RustedHulk asked for it)
+--
+-- The game picks its group-frame look in unitframes.lua (ESOUI source, Nov
+-- 2026): every choice is "UNIT_FRAMES:GetCombinedGroupSize() >
+-- STANDARD_GROUP_SIZE_THRESHOLD (4)" -> slim raid bars in two columns, else
+-- the tall small-group cards. We give the UNIT_FRAMES object its own
+-- GetCombinedGroupSize that adds 3 while you're in a group, so 2-4 players
+-- count as "large". It stays strictly increasing (2->5 ... 12->15) so the
+-- game still notices people leaving and rebuilds the frames properly.
+-- Only the unit frames code calls this method; GetGroupSize() is untouched.
+-- GUESS: assigning a field on UNIT_FRAMES is allowed on PS5 (it's a plain
+-- Lua table, not a protected function).
+---------------------------------------------------------------------------
+
+local BIG_BARS_OFFSET = 3
+
+local function BigBarsWanted()
+    local sv = UT.sv
+    if not (sv and sv.bigBars) then return false end
+    return not (BadBatch and BadBatch.IsEnabled) or BadBatch:IsEnabled()
+end
+
+local function BigBarsSize(self)
+    local n = (self.groupSize or 0) + (self.companionGroupSize or 0)
+    if (self.groupSize or 0) >= 2 then n = n + BIG_BARS_OFFSET end
+    return n
+end
+
+-- Swap the method in or out, then make the game rebuild its group frames now.
+function UT:ApplyBigBars()
+    local uf = UNIT_FRAMES
+    if not (uf and ZO_UnitFrames_Manager and ZO_UnitFrames_Manager.GetCombinedGroupSize) then
+        self.bigBarsStatus = "game frames not found"
+        return
+    end
+    local want = BigBarsWanted()
+    local has = rawget(uf, "GetCombinedGroupSize") == BigBarsSize
+    if want == has then
+        self.bigBarsStatus = want and "on" or "off"
+        return
+    end
+    local ok, err = pcall(function()
+        local realSize = uf.groupSize
+        uf.GetCombinedGroupSize = want and BigBarsSize or nil
+        -- The game rebuilds everything when the group flips between small and
+        -- large. Pretend the old size was the other kind, mark the group dirty
+        -- and run the game's own update once.
+        if IsUnitGrouped("player") and (realSize or 0) >= 2 then
+            uf.groupSize = want and 0 or 99
+            uf:SetGroupIndexDirty(1)
+            if ZO_UnitFrames_OnUpdate then ZO_UnitFrames_OnUpdate() end
+            if uf.groupSize ~= realSize then uf.groupSize = GetGroupSize() end
+        end
+        if uf.UpdateGroupAnchorFrames then uf:UpdateGroupAnchorFrames() end
+    end)
+    if ok then
+        self.bigBarsStatus = want and "on" or "off"
+    else
+        self.bigBarsStatus = "error"
+        self.lastError = "Big bars: " .. tostring(err)
+        if rawget(uf, "GetCombinedGroupSize") == BigBarsSize and not want then uf.GetCombinedGroupSize = nil end
+    end
+    for _, p in ipairs(self.pills or {}) do p.anchoredTo = nil end
+end
+
+---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
 
 function UT:RegisterEvents()
     local em = EVENT_MANAGER
-    if BadBatch and BadBatch.OnEnabledChanged then BadBatch:OnEnabledChanged(function() self:Render() end) end
+    if BadBatch and BadBatch.OnEnabledChanged then BadBatch:OnEnabledChanged(function() self:ApplyBigBars(); self:Render() end) end
 
     em:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED, function()
         -- Every add-on has loaded by now, so a library that wants the
         -- broadcast key has already taken it. Ask only if it's free.
         self:ClaimKey()
         self.lastSent = nil
+        self:ApplyBigBars()
         self:Render()
     end)
 
@@ -521,6 +589,10 @@ function UT:RegisterBadBatchMenu()
                       get = function() return sv.scale end,
                       set = function(v) sv.scale = v; self:Render() end,
                       disabled = Off },
+                    { type = "toggle", label = "Large group bars", default = def.bigBars,
+                      tooltip = "Uses the game's slim large-group bars (two columns, top left) for groups of 2 to 4 as well. Works even with the pills turned off.",
+                      get = function() return sv.bigBars end,
+                      set = function(v) sv.bigBars = v; self:ApplyBigBars(); self:Render() end },
                     { type = "toggle", label = "Only in PvP zones", default = def.pvpOnly,
                       tooltip = "Shows the pills only in Cyrodiil, Imperial City and battlegrounds. Sharing works everywhere.",
                       get = function() return sv.pvpOnly end,
@@ -536,6 +608,8 @@ function UT:RegisterBadBatchMenu()
                     { type = "info", label = "Sent / received", diag = true, value = function()
                         return string.format("%d / %d (packets seen %d, last result %s)", self.sentCount or 0,
                             self.ourPackets or 0, self.packetsSeen or 0, tostring(self.lastResult or "-")) end },
+                    { type = "info", label = "Large group bars", diag = true, value = function()
+                        return self.bigBarsStatus or "not applied yet" end },
                     { type = "info", label = "Last error", diag = true, value = function() return self.lastError or "none" end },
                 },
             },
@@ -557,6 +631,7 @@ function UT:Initialize()
     self:CreateDisplay()
     self:RegisterBadBatchMenu()
     self:RegisterEvents()
+    self:ApplyBigBars()
 end
 
 local HOST_ADDON = "BadBatch"

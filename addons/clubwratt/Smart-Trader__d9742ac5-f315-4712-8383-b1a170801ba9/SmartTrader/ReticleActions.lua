@@ -9,11 +9,6 @@ ZO_ReticleContainerInteractContext = ZO_ReticleContainerInteractContext
 
 local ReticleActions = {}
 
--- Statistics
-local setTextCallCount = 0
-local cacheHitCount = 0
-local cacheMissCount = 0
-local cacheFetchCount = 0
 ---Initialize reticle text hooking
 local function InitializeReticleHook()
     local ReticleUtils = SmartTrader.ReticleUtils
@@ -22,8 +17,6 @@ local function InitializeReticleHook()
     local originalSetText = ZO_ReticleContainerInteractContext.SetText
 
     ZO_ReticleContainerInteractContext.SetText = function(self, text)
-        setTextCallCount = setTextCallCount + 1
-
         -- Keep the raw incoming text for dedupe; formatted text will differ
         local incomingText = text
 
@@ -44,7 +37,6 @@ local function InitializeReticleHook()
         local guildDataByTraderName = SmartTrader.state.savedVars.guildDataByTraderName
         local data = guildDataByTraderName[incomingText]
         if data then
-            cacheHitCount = cacheHitCount + 1
             local formattedText = GuildUtils.FormatGuildDisplayText(data, nil)
             if formattedText then
                 text = formattedText
@@ -95,7 +87,6 @@ local function InitializeReticleHook()
 
         if cachedData then
             -- Cache hit - use cached data
-            cacheHitCount = cacheHitCount + 1
 
             -- If this entry survived a flip (sizes preserved but locations cleared), patch in the observed
             -- traderName/city and reseed the trader-name lookup.
@@ -113,10 +104,8 @@ local function InitializeReticleHook()
             end
         else
             -- Cache miss - fetch data if we haven't just checked this guild
-            cacheMissCount = cacheMissCount + 1
 
             if reticleState.lastCheckedGuildId ~= guildId then
-                cacheFetchCount = cacheFetchCount + 1
                 reticleState.lastCheckedGuildId = guildId
 
                 -- Get all available data from the kiosk
@@ -245,16 +234,6 @@ function ReticleActions.Initialize()
     zo_callLater(function()
         InitializeUnitFrameHook()
     end, 1000)
-end
-
----Get statistics
-function ReticleActions.GetStats()
-    return {
-        setTextCalls = setTextCallCount,
-        cacheHits = cacheHitCount,
-        cacheMisses = cacheMissCount,
-        cacheFetches = cacheFetchCount
-    }
 end
 
 SmartTrader.ReticleActions = ReticleActions

@@ -4,7 +4,7 @@ local CombatBar = CombatBar
 -----------------------------[    Constants   ]--------------------------------
 -------------------------------------------------------------------------------
 local NAME = "CombatBar"
-local VERSION = "3.4.0"
+local VERSION = "3.5.0"
 local slashCommand = "/combatbar"
 local EM = GetEventManager()
 local WM = GetWindowManager()
@@ -6068,9 +6068,9 @@ local function OnActiveWeaponPairChanged(eventCode, activeWeaponPair)
         -- バー切り替え音(実際に表裏が切り替わったときだけ鳴らす)
         if SV.swapSoundOn and previousPair ~= nil then
             if activeWeaponPair == ACTIVE_WEAPON_PAIR_MAIN then
-                CombatBar.PlayResourceWarning(SV.swapSoundFront)
+                CombatBar.PlayResourceWarning(SV.swapSoundFront, "swapSoundFront")
             elseif activeWeaponPair == ACTIVE_WEAPON_PAIR_BACKUP then
-                CombatBar.PlayResourceWarning(SV.swapSoundBack)
+                CombatBar.PlayResourceWarning(SV.swapSoundBack, "swapSoundBack")
             end
         end
     end
@@ -7186,7 +7186,7 @@ local function OnResourceWarnUpdate(_, unitTag, _, powerType, powerValue, powerM
             if (not SV.warnCombatOnly or IsUnitInCombat("player")) and (now - (warnLastTime[powerType] or 0)) > 1500 then
                 warnArmed[powerType] = false
                 warnLastTime[powerType] = now
-                CombatBar.PlayResourceWarning(SV[cfg.sound])
+                CombatBar.PlayResourceWarning(SV[cfg.sound], cfg.sound)
             end
         end
     elseif pct >= math.min(100, threshold + 10) then

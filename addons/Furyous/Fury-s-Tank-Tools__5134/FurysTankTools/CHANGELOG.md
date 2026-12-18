@@ -1,5 +1,13 @@
 # Fury's Tank Tools changelog
 
+## 2026.12.17.02
+- **Ready for Update 52 area taunts:** the taunt list, the fight numbers and the tank page count area taunts (Unstoppable and its morphs, Tormentor) like any taunt. If an area taunt puts a taunt of its own kind on the mobs, Tank Tools learns it the first time you use it and counts it from then on.
+- **New: Count mobs ready for an area taunt** (Tank Tools settings > Taunt list, starts off): the list's title says how many of your mobs an area taunt would take right now, for example "Taunts   4 ready for area taunt": mobs with no taunt or 5 seconds or less left, not taunt immune.
+
+## 2026.12.17.01
+- **New: Timers box** (Tank Tools settings > Timers, starts off). **On the boss:** one bar per debuff you put on the boss (Major and Minor debuffs, Crusher, and the debuffs of the sets you wear) with the time left, orange in the last 3 seconds; a debuff you put up earlier in the fight that has dropped shows a red "off". Off Balance and its immunity share one bar: violet while it is up, grey while the boss is immune. **Your sets:** one row per proc set you wear, "ready" in green or the seconds until it can proc again (from the set's own "once every N seconds" text, or learned from two procs). Only in combat (ticked to begin with), only as Tank, size, and Move my windows.
+- **New: Combat warning** (Tank Tools settings > Combat warning, starts off): a big Block, Dodge or Interrupt word in the middle of the screen whenever the game gives that combat tip, in place of the game's own small tip. Pick its size, place, sound and how many times the sound plays (addons can't set the volume); Test shows it. Needs the game's Active Combat Tips setting on (Settings > Combat).
+
 ## 2026.12.15.01
 - **Review fixes (ESOUI addon check):** small code tidy-ups the ESOUI checker asks for (no needless fallbacks after game calls, no checks for game parts that always exist, slash commands and long table fields set up the standard way). Nothing changes in what the addon does.
 

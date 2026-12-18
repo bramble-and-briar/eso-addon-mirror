@@ -1,0 +1,13 @@
+## Title: Ranked API
+## Author: you
+## Version: 0.4.0
+## APIVersion: 101051 101052
+## SavedVariables: RankedApi_SV
+## OptionalDependsOn: LibHarvensAddonSettings>=20201
+
+Crypto.lua
+Core.lua
+Queue.lua
+Gamepad.xml
+Gamepad.lua
+Settings.lua

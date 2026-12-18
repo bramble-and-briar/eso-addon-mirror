@@ -280,7 +280,7 @@ local function Finish()
         Shared.Say("You need " .. ZO_CommaDelimitNumber(report.championNoGold)
             .. " gold for a champion point respec, so your champion points weren't changed.")
     elseif report.championError then
-        Shared.Say("Champion points didn't load: " .. report.championError)
+        Shared.Say("CP didn't load: " .. report.championError)
     end
     for _, link in ipairs(report.gearMissing or {}) do
         Shared.Say("Can't find " .. Shared.BracketLink(link) .. " in your bag.")
@@ -299,17 +299,20 @@ local function Finish()
     end
     if build.clean then
         if #Shared.ReadMundus() > 0 then
-            Shared.Say("Add-ons can't change your mundus stone, so change it yourself.")
+            Shared.Say(ME:GameIcon("mundus") .. "Add-ons can't remove your mundus.")
         end
     else
         local stones = build.mundus or {}
         local have = {}
         for _, stone in ipairs(Shared.ReadMundus()) do have[stone] = true end
+        local needed = {}
         for _, stone in ipairs(stones) do
             if not have[stone] then
-                local name = Shared.MundusName(stone)
-                Shared.Say("This build uses " .. name .. ". Go to " .. name .. " mundus stone to get it.")
+                needed[#needed + 1] = ME:TipWarn(Shared.MundusName(stone))
             end
+        end
+        if #needed > 0 then
+            Shared.Say(ME:GameIcon("mundus") .. "Mundus needed: " .. table.concat(needed, ", "))
         end
         local warned = {}
         for _, category in ipairs(Shared.BAR_CATEGORIES) do
@@ -1171,10 +1174,10 @@ function Builds:Overwrite(build)
     local index = Shared.IndexOf(build)
     if not index then return end
     local fresh = Shared.Snapshot(build.name)
-    local radialKey, number = build.key, build.num
+    local savedKey, number = build.key, build.num
     for key in pairs(build) do build[key] = nil end
     for key, value in pairs(fresh) do build[key] = value end
-    build.key = radialKey
+    build.key = savedKey
     build.num = number
     Shared.CV().lastBuild = build.name
     Shared.Say("Saved |c" .. Shared.NAME_COLOR .. build.name .. "|r.")

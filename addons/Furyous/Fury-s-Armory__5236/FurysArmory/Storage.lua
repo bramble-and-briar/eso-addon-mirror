@@ -12,7 +12,7 @@
 local A = FurysArmory
 local EVENTS = A.name .. "Storage"
 local BANKERS = { 267, 6376, 8994, 9743, 11097, 12413 }   -- the banker assistants
-local MOVE_MS = 350
+local MOVE_MS = 200   -- for the wait estimate only: each move waits for the game's answer
 local chests = {}   -- house storage chests opened this session: [bag] = { name, items }
 
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
@@ -263,9 +263,52 @@ end
 ------------------------------------------------------------------------------
 -- The pieces you wear that belong to the variation you are leaving: { [item id] = link }. Only
 -- these can ever go back into the bank.
+-- 2026.12.16.15 (Albert: "keep some in the bag for fast swaps and some in the bank"): each
+-- variation says where its gear stays when you load another one: the bank (put back, the
+-- default) or your bag. Own variations keep it on the variation (var.keep = "bag"); shared
+-- builds per character (c.keepBag[id]), since each character keeps its own copies.
+function A.KeepBag(id)
+    if id == nil then return false end
+    if A.IsSharedId(id) then return (A.Char().keepBag or {})[id] == true end
+    local var = A.Char().vars[id]
+    return var ~= nil and var.keep == "bag"
+end
+
+function A.SetKeepBag(id, on)
+    if A.IsSharedId(id) then
+        local c = A.Char()
+        c.keepBag = c.keepBag or {}
+        c.keepBag[id] = on or nil
+        if not next(c.keepBag) then c.keepBag = nil end
+        return
+    end
+    local var = A.Char().vars[id]
+    if var then var.keep = on and "bag" or nil end
+end
+
+-- Is the piece part of a variation that keeps its gear in the bag? (AO4: handy wins)
+local function InBagVariation(u, link)
+    local sig = A.ItemSig(link)
+    local c = A.Char()
+    local function Has(var)
+        for _, g in ipairs((var and var.snap and var.snap.gear) or {}) do
+            if g.u == u or (g.link and A.ItemSig(g.link) == sig) then return true end
+        end
+        return false
+    end
+    for _, var in pairs(c.vars) do
+        if var.keep == "bag" and Has(var) then return true end
+    end
+    for id in pairs(c.keepBag or {}) do
+        if Has(A.Var(id)) then return true end
+    end
+    return false
+end
+
 function A.LeaveList(prevId, before)
     local out = {}
-    local var = prevId and A.Char().vars[prevId]
+    if A.KeepBag(prevId) then return out end
+    local var = prevId and A.Var(prevId)
     if not var then return out end
     local ids, copies = {}, {}
     for _, g in ipairs(var.snap.gear or {}) do
@@ -291,7 +334,8 @@ local function UsedByOther(u, link, id)
 end
 
 -- The put-back pieces that are in your bag now (taken off), as moves. Pieces the variation you
--- are on uses stay, and with "keep gear other variations use" so do those.
+-- are on uses stay, and with "keep gear other variations use" so do those. Pieces of a variation
+-- set to keep its gear in the bag stay too (2026.12.16.15).
 function A.BackMoves(back, target, id)
     local moves = {}
     if not back or not next(back) then return moves end
@@ -302,7 +346,7 @@ function A.BackMoves(back, target, id)
         local link = GetItemLink(BAG_BACKPACK, slot)
         if link ~= "" then
             local u = Id64ToString(GetItemUniqueId(BAG_BACKPACK, slot))
-            if back[u] and not wanted[u] and not (keepShared and UsedByOther(u, link, id)) then
+            if back[u] and not wanted[u] and not (keepShared and UsedByOther(u, link, id)) and not InBagVariation(u, link) then
                 moves[#moves + 1] = { bag = BAG_BACKPACK, slot = slot, u = u, name = Clean(GetItemLinkName(link)) }
             end
         end
@@ -346,7 +390,7 @@ end
 --   alive() says whether the run is still wanted (the load or Store that started it is still on).
 local storing = false   -- a Store run from the side window (no load is running then)
 local storingAt = 0
-local ANSWER_MS, LOOK_MS = 3000, 100
+local ANSWER_MS, LOOK_MS = 3000, 50   -- 2026.12.17.10: looks twice as often, so the next move starts sooner
 
 function A.RunMoves(moves, dest, each, done, alive)
     local at = 0

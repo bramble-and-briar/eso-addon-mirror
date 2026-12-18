@@ -63,26 +63,14 @@ local function Clean(value)
     return Text(text)
 end
 
--- A function of the API: `body` run inside pcall, `fallback` answered when it throws. The first
--- error of each function goes to the log (LibConsoleLogger, when installed) and the rest stay quiet.
-local reported = {}
-local function Report(name, err)
-    if reported[name] then
-        return
-    end
-    reported[name] = true
-    pcall(function()
-        SmartTrader.GetLogger():Log("[SmartTrader] API " .. tostring(name) .. " failed: " .. string.sub(tostring(err), 1, 300))
-    end)
-end
-
+-- A function of the API: `body` run inside pcall, `fallback` answered when it throws. The error
+-- stays quiet: nothing is logged.
 local function Guarded(name, body, fallback)
     return function(first, second)
         local ok, result = pcall(body, first, second)
         if ok then
             return result
         end
-        Report(name, result)
         return fallback
     end
 end
@@ -507,8 +495,8 @@ end, false)
 API.IsScanning = Guarded("IsScanning", function()
     local state = SmartTrader.state
     local scanState = type(state) == "table" and state.scanState or nil
-    -- A scan the player stopped keeps `active` set (ScanActions.CancelScan); no answer follows it.
-    return type(scanState) == "table" and scanState.active == true and scanState.cancelled ~= true
+    -- A scan ends, whatever ends it, in ScanActions' EndScan: `active` goes false there, before "scan" fires.
+    return type(scanState) == "table" and scanState.active == true
 end, false)
 
 API.GetGuildById = Guarded("GetGuildById", function(guildId, into)
@@ -600,7 +588,6 @@ end, nil)
 -- registered again while held keeps its place, one registered again after its removal goes last.
 
 local callbackKeys, callbackFunctions, callbackCount = {}, {}, 0
-local callbackFailed = {}
 local firing, removedWhileFiring = 0, false -- rounds of callbacks running now; one was removed meanwhile
 
 ---Close the gaps removed callbacks left, so the list is as long as the callbacks it holds. Never
@@ -660,7 +647,7 @@ end, false)
 ---Tell every registered callback. Called by the single lines in GuildActions and ScanActions
 ---that follow a change; not part of the API (it sits on SmartTrader, not on SmartTrader.API).
 ---Each callback runs inside pcall: a consumer's error neither reaches Smart Trader's own work
----nor keeps the callbacks after it from running. Its first error is logged under its key.
+---nor keeps the callbacks after it from running. Its error stays quiet.
 ---@param reason string
 ---@param guildId number|nil
 function SmartTrader.FireAPICallbacks(reason, guildId)
@@ -668,11 +655,7 @@ function SmartTrader.FireAPICallbacks(reason, guildId)
     for slot = 1, callbackCount do -- the count as the round begins: one registered meanwhile waits for the next change
         local callback = callbackFunctions[slot]
         if callback then
-            local ok, err = pcall(callback, reason, guildId)
-            if not ok and not callbackFailed[callbackKeys[slot]] then
-                callbackFailed[callbackKeys[slot]] = true
-                Report("callback " .. tostring(callbackKeys[slot]), err)
-            end
+            pcall(callback, reason, guildId)
         end
     end
     firing = firing - 1

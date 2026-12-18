@@ -20,6 +20,21 @@
 
 local QOL = FurysQualityOfLife
 
+-- 2026.12.16.05: Armory style has moved to Fury's Armory. While Fury's Armory is installed and
+-- turned on, it does this job (with a copy of these settings and saved looks), so everything here
+-- steps aside: every switch reads as off, and nothing is written. Quality of Life's own saved
+-- settings and looks are never changed, so turning Fury's Armory off brings this back as it was.
+function QOL.ArmoryMoved()
+    local fa = FurysArmory
+    return fa ~= nil and fa.SV ~= nil and fa.SV() ~= nil and fa.IsOn ~= nil and fa.IsOn()
+end
+
+local OFF = {}
+local function S()
+    if QOL.ArmoryMoved() then return OFF end
+    return QOL.SV()
+end
+
 local EVENT_NAME = QOL.name .. "Armory"
 local STEP = QOL.name .. "ArmoryStep"
 local PLAYER = GAMEPLAY_ACTOR_CATEGORY_PLAYER
@@ -47,7 +62,7 @@ local putBack = 0
 local wantRandom = nil -- random mount setting to put back once the queue is done
 
 local function Store()
-    local sv = QOL.SV()
+    local sv = S()
     local char = GetCurrentCharacterId()
     sv.armory = sv.armory or {}
     sv.armory[char] = sv.armory[char] or {}
@@ -109,7 +124,7 @@ local function ActiveHidden(kindType)
 end
 
 local function Snapshot(buildIndex)
-    local sv = QOL.SV()
+    local sv = S()
     local look = { collectibles = {}, randomMount = GetRandomMountType(PLAYER) }
     for _, kind in ipairs(KINDS) do
         look.collectibles[kind.type] = GetActiveCollectibleByType(kind.type, PLAYER)
@@ -144,7 +159,7 @@ local loadedLabel
 local RefreshEntries   -- the armory screen parts (defined further down)
 
 local function Remember(buildIndex)
-    local sv = QOL.SV()
+    local sv = S()
     sv.armoryLastLoaded = sv.armoryLastLoaded or {}
     sv.armoryLastLoaded[GetCurrentCharacterId()] = buildIndex
 end
@@ -234,7 +249,7 @@ end
 -- The build you have on now, or nil when none matches (shown as UNK). When two builds
 -- hold the very same things, the one you last loaded or saved wins.
 local function CurrentBuild()
-    local sv = QOL.SV()
+    local sv = S()
     local last = sv.armoryLastLoaded and sv.armoryLastLoaded[GetCurrentCharacterId()]
     local numBuilds = GetNumUnlockedArmoryBuilds()
     if last and last <= numBuilds and IsWearing(last) then return last end
@@ -246,7 +261,7 @@ end
 
 local function RefreshLoaded()
     if not loadedLabel then return end
-    local sv = QOL.SV()
+    local sv = S()
     if not sv.armoryLoaded then
         loadedLabel:SetHidden(true)
         return
@@ -291,7 +306,7 @@ end
 -- group role it was saved with (for sorting). The game keeps no dates for builds, so these
 -- start the first time a build is saved or loaded with Sort on.
 local function Stamp(buildIndex, saved)
-    local sv = QOL.SV()
+    local sv = S()
     if not sv.armorySort and not sv.armoryNames then return end
     local char = GetCurrentCharacterId()
     sv.armoryTimes = sv.armoryTimes or {}
@@ -313,7 +328,7 @@ local function OnSaved(_, result, buildIndex)
     Stamp(buildIndex, true)
     Remember(buildIndex)
     RefreshLoaded()
-    if not QOL.SV().armoryStyle then return end
+    if not S().armoryStyle then return end
     local look, kept = Snapshot(buildIndex)
     Store()[buildIndex] = look
     RefreshEntries()
@@ -360,7 +375,7 @@ local parts = {}       -- expanded build entry control -> our controls on it
 local partCount = 0
 
 local function Locks()
-    local sv = QOL.SV()
+    local sv = S()
     local char = GetCurrentCharacterId()
     sv.armoryLocks = sv.armoryLocks or {}
     sv.armoryLocks[char] = sv.armoryLocks[char] or {}
@@ -368,7 +383,7 @@ local function Locks()
 end
 
 local function IsLocked(buildIndex)
-    if not QOL.SV().armoryLock or buildIndex == nil then return false end
+    if not S().armoryLock or buildIndex == nil then return false end
     return Locks()[buildIndex] == true
 end
 
@@ -424,7 +439,7 @@ end
 -- lock and role buttons when that addon is on
 local function RightReserve()
     local right = 10 + 16 + 12
-    if QOL.SV().armoryLock then right = right + LOCK_SIZE + 12 end
+    if S().armoryLock then right = right + LOCK_SIZE + 12 end
     if ArmoryStyleManager ~= nil then right = right + 100 end
     return right
 end
@@ -492,7 +507,7 @@ local function MakeParts(control)
 end
 
 RefreshEntry = function(control)
-    local sv = QOL.SV()
+    local sv = S()
     local p = parts[control]
     if not p and (sv.armoryShowLook or sv.armoryLock) then p = MakeParts(control) end
     if not p then return end
@@ -607,7 +622,7 @@ local ROLE_ORDER = { [LFG_ROLE_TANK] = 1, [LFG_ROLE_HEAL] = 2, [LFG_ROLE_DPS] = 
 local sortLabel
 
 local function SortInfo()
-    local key = QOL.SV().armorySortBy or "game"
+    local key = S().armorySortBy or "game"
     for _, sort in ipairs(SORTS) do
         if sort.key == key then return sort end
     end
@@ -615,7 +630,7 @@ local function SortInfo()
 end
 
 local function Times(buildIndex)
-    local sv = QOL.SV()
+    local sv = S()
     local all = sv.armoryTimes and sv.armoryTimes[GetCurrentCharacterId()]
     return (all and all[buildIndex]) or {}
 end
@@ -645,7 +660,7 @@ local function Before(key, a, b)
 end
 
 local function SortList(scrollToSelected)
-    local sv = QOL.SV()
+    local sv = S()
     if not sv.armorySort then return end
     local key = SortInfo().key
     if key == "game" then return end
@@ -672,7 +687,7 @@ end
 
 local function RefreshSortLabel()
     if not sortLabel then return end
-    sortLabel:SetHidden(not QOL.SV().armorySort)
+    sortLabel:SetHidden(not S().armorySort)
     sortLabel:SetText("Sort: " .. SortInfo().words .. "  " .. zo_iconFormat("EsoUI/Art/Buttons/scrollbox_downArrow_up.dds", 16, 16))
 end
 
@@ -695,7 +710,7 @@ local function MakeSortLabel()
         ClearMenu()
         for _, sort in ipairs(SORTS) do
             AddMenuItem(sort.words, function()
-                QOL.SV().armorySortBy = sort.key
+                S().armorySortBy = sort.key
                 RefreshSortLabel()
                 ARMORY_KEYBOARD:RefreshBuilds(true)
             end)
@@ -936,7 +951,7 @@ local function HookScreen()
 end
 
 local function RefreshScreen()
-    local sv = QOL.SV()
+    local sv = S()
     if sv.armoryShowLook or sv.armoryLock or sv.armorySort or sv.armoryLoaded then HookScreen() end
     if sv.armorySort then MakeSortLabel() end
     if sv.armoryNames then MakeNameLink() end
@@ -1123,7 +1138,7 @@ local function OnRestored(_, result, buildIndex)
     Stamp(buildIndex, false)
     Remember(buildIndex)
     RefreshLoaded()
-    local sv = QOL.SV()
+    local sv = S()
     if not sv.armoryStyle then return end
     local look = Store()[buildIndex]
     if not look then
@@ -1201,7 +1216,7 @@ end
 local fragmentHooked = false
 
 function QOL.RefreshArmory()
-    local sv = QOL.SV()
+    local sv = S()
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_ARMORY_BUILD_SAVE_RESPONSE)
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_ARMORY_BUILD_RESTORE_RESPONSE)
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_PLAYER_ACTIVATED)
@@ -1220,6 +1235,9 @@ function QOL.RefreshArmory()
     RefreshScreen()
 end
 
+-- 2026.12.16.05: Fury's Armory calls QOL.RefreshArmory when it loads and when it is turned on or
+-- off, so this steps aside (or comes back) whichever addon loads first. Fury's Armory's own pop-up
+-- says what was brought over the first time.
 function QOL.InitArmory()
     QOL.RefreshArmory()
 end

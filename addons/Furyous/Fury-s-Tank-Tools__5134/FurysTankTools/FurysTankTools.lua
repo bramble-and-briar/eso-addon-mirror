@@ -10,13 +10,15 @@
 --   MissedBlocks.lua  counts the big hits you took without blocking
 --   FightDetails.lua  the deeper fight tables and graph on the tank page
 --   Page.lua       the tank page: mitigation, caps, effective health, buffs, fight summary
+--   Timers.lua     time left on your debuffs on the boss, and your proc sets' cooldowns
+--   Warn.lua       a big Block / Dodge / Interrupt word when the game gives that combat tip
 
 FurysTankTools = {}
 local TT = FurysTankTools
 
 TT.name    = "FurysTankTools"
 TT.title   = "Fury's Tank Tools"
-TT.version = "2026.12.15.01"
+TT.version = "2026.12.17.02"
 
 -- Everything a new install starts with. Every feature is off.
 local defaults = {
@@ -51,6 +53,8 @@ local defaults = {
     listPriority = false,      -- only bosses and big adds
     listMax = 6,               -- most rows shown
     tauntStolenBlue = false,   -- 1.0.15: a taunt another tank took flashes blue ("Taken") instead of red
+    listAreaReady = false,     -- 2026.12.17.02: "N ready for area taunt" in the list's title
+    tauntIdsLearned = {},      -- 2026.12.17.02: taunt effect ids learned in game (area taunts)
     tauntSoundOn = false,      -- a sound when one of your taunts has 5 seconds left
     tauntSound = "DUEL_BOUNDARY_WARNING",   -- which game sound (a key of the game's SOUNDS list)
     listX = -560, listY = -60, -- top left corner, from the middle of the screen
@@ -63,6 +67,22 @@ local defaults = {
     miniBossOnly = false,      -- with miniCombatOnly: only in boss fights
     miniTankOnly = false,      -- show it only while your group role is Tank
     miniMissed = false,        -- the missed-blocks line in the Battle Box
+
+    -- Timers box (2026.12.17.01)
+    timersOn = false,          -- the box
+    timersBoss = true,         -- part: your debuffs on the boss, and Off Balance
+    timersSets = true,         -- part: your proc sets' cooldowns
+    timersCombatOnly = true,   -- only in combat
+    timersTankOnly = false,    -- only while your group role is Tank
+    timersScale = 100,
+    timersX = -560, timersY = 140,   -- top left corner, from the middle of the screen
+
+    -- Combat warning (2026.12.17.01)
+    warnOn = false,            -- a big word when the game gives a combat tip
+    warnSize = 100,            -- %
+    warnSound = "ACTIVE_COMBAT_TIP_SHOWN",   -- a key of the game's SOUNDS list, or "none"
+    warnTimes = 1,             -- how many times the sound plays (1-3)
+    warnX = 0, warnY = 120,    -- middle, from the middle of the screen
 
     -- After a fight (for the meter and the Battle Box when they show only in combat)
     afterFight = "hide",       -- "hide" right away, "minutes" for afterMinutes, "click" until closed
@@ -200,6 +220,8 @@ function TT.SetMoving(on)
     TT.RefreshMeter()
     TT.RefreshTaunts()
     TT.RefreshMini()
+    TT.RefreshTimers()
+    TT.RefreshWarn()
 end
 
 -- back: what runs after Done or Esc (the settings button reopens the settings)
@@ -223,9 +245,13 @@ function TT.ResetPlaces()
     TT.RefreshCrosshair()
     TT.RefreshMeter()
     sv.miniX, sv.miniY = defaults.miniX, defaults.miniY
+    sv.timersX, sv.timersY = defaults.timersX, defaults.timersY
+    sv.warnX, sv.warnY = defaults.warnX, defaults.warnY
     TT.RefreshTaunts()
     TT.RefreshMini()
-    Say("The crosshair icon, the meter, the Battle Box and the taunt list are back in their first places.")
+    TT.RefreshTimers()
+    TT.RefreshWarn()
+    Say("The crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning are back in their first places.")
 end
 
 ------------------------------------------------------------------------------
@@ -324,7 +350,7 @@ local START_SECTIONS = {
       lines = {
           "Click the gear at the top right, or open Settings > Addons > Fury's Tank Tools.",
           "Each feature has its own box in the settings: click its name to open it. Inside, what it shows comes first, then when it shows, then how it looks. Every switch has a hover tip that says what it does.",
-          "To place the crosshair icon, the meter, the Battle Box and the taunt list, click Move my windows in the settings (or type /ftank move), drag them, then click Done or press Esc. Windows of your other Fury addons unlock with them.",
+          "To place the crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning, click Move my windows in the settings (or type /ftank move), drag them, then click Done or press Esc. Windows of your other Fury addons unlock with them.",
           "Settings are shared by all your characters at first. Under \"Characters\" at the top of the settings you can give one character its own settings instead; it starts with a copy of the shared ones.",
       } },
     { title = "2. Crosshair warning",
@@ -353,6 +379,7 @@ local START_SECTIONS = {
           "When your taunt drops (it runs out, or another taunt or a mechanic takes it away), the row flashes red and says Lost for 3 seconds, then goes away. With \"Flash blue when my taunt is taken\" on, a taunt another tank took from you flashes blue and says Taken instead, so you can tell it from one that ran out. Dead mobs leave the list at once, and the list empties when the fight ends.",
           "x3 is the mob's taunt counter: how many times it was taunted recently. When the counter is full the mob becomes taunt immune; the row then says Immune and how long. Taunting it then is wasted. One tank adds only one to the counter, so it fills when two tanks (or more) taunt the same mob.",
           "Sound: with \"Sound when a taunt has 5 seconds left\" on, a sound plays once when one of your taunts on a living mob gets to 5 seconds (when its bar turns orange), so you can re-taunt without watching the list. Pick the sound in the settings; picking one plays it. It works with the list hidden too.",
+          "\"Count mobs ready for an area taunt\" (Update 52) adds to the list's title how many of your mobs an area taunt would take now: no taunt, or 5 seconds or less left, and not immune. Those are the orange, red and blue rows. Area taunts themselves are counted like any taunt.",
           "\"Only bosses and big adds\" leaves out the small trash. A mob's size is read when you taunt it while looking at it, or from the boss bar.",
       } },
     { title = "5. Battle Box",
@@ -394,7 +421,14 @@ local START_SECTIONS = {
           "Keep your best cards: press Keep this card on a card (up to 5). New passes never push a kept card out, and your 10 newest cards stay too. My cards (on the card, in the test window, or /ftank cards) lists them all; click one to open it.",
           "Take a screenshot of the card, and use Copy for Discord to paste it in Discord. Anyone with Tank Tools can check a card with /ftank verify CODE @account. The code catches an edited card; the encounter log of the fight is the real proof, so keep it until nobody doubts the card.",
       } },
-    { title = "9. Commands and keys",
+    { title = "9. Timers and combat warning",
+      lines = {
+          "Timers box: a small box with live timers. On the boss: one bar per debuff you put on the boss (Major and Minor debuffs, Crusher, and the debuffs of the sets you wear) with the time left, orange in the last 3 seconds. A debuff you put up earlier in the fight that has dropped shows a red \"off\", so you know to put it back. Off Balance (from anyone) and its immunity share one bar: violet while it is up, grey while the boss is immune.",
+          "Your sets: one row per proc set you wear, \"ready\" in green or the seconds until it can proc again. The cooldown comes from the set's own text; a set whose text gives none shows up once it has procced twice.",
+          "Combat warning: a big word in the middle of the screen (Block, Dodge, Interrupt and the like) whenever the game gives that combat tip, in place of the game's own small tip. It needs the game's Active Combat Tips setting on (Settings > Combat; Always is best). Pick its size, its sound and how many times the sound plays in the settings; Test shows it.",
+          "Turn them on in Tank Tools settings > Timers and > Combat warning. Place both with Move my windows; each has its own size.",
+      } },
+    { title = "10. Commands and keys",
       lines = {
           "/ftank opens the tank page. /ftank start opens this page. /ftank settings opens the settings. /ftank test opens the Qualification test, /ftank card your last card, /ftank cards the list of your cards, /ftank verify CODE @account checks someone's card. /ftank move unlocks your windows to place them (Done or Esc locks them). /ftank close puts the meter and the Battle Box away after a fight. /ftank help lists the commands. /furytank does the same if another addon uses /ftank.",
           "Under Controls > Keybindings > Fury's Tank Tools you can give the tank page, this page, Move and putting the boxes away after a fight their own keys.",
@@ -555,7 +589,7 @@ local function OnAddOnLoaded(_, name)
 
     ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_PAGE", "Open/close the tank page")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE", "Open/close What each feature does")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_MOVE", "Move my windows (crosshair icon, meter, Battle Box, taunt list)")
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_MOVE", "Move my windows (crosshair icon, meter, Battle Box, taunt list, Timers, combat warning)")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE", "Put the meter and Battle Box away after a fight")
 
     TT.InitCrosshair()
@@ -565,6 +599,8 @@ local function OnAddOnLoaded(_, name)
     TT.InitMini()
     TT.InitMissed()
     TT.InitDetails()
+    TT.InitTimers()
+    TT.InitWarn()
     TT.InitSettings()
     TT.WatchAfterFight()
 

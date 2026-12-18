@@ -18,7 +18,7 @@
     "LeadList"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4159/",
-  "fingerprint": "9f3fc6e98b3005a897d6b795743d3320a1bc5e27ba1cab4a10ca4abe03352c03",
+  "fingerprint": "9a39f191306b694220aac0c5971b290d4d129b0f129a23c06cf8c353668d316a",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw14304.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw14303.jpg"
@@ -29,11 +29,11 @@
   "source_id": "4159",
   "source_url": "https://www.esoui.com/downloads/info4159-LeadList.html",
   "stats": {
-    "downloads": 33124,
-    "favorites": 39,
-    "monthly_downloads": 2778
+    "downloads": 38149,
+    "favorites": 44,
+    "monthly_downloads": 1080
   },
   "title": "Lead List",
-  "updated_at": 1790798571000,
-  "version": "U51.0.1"
+  "updated_at": 1797530050000,
+  "version": "U51.0.2"
 }

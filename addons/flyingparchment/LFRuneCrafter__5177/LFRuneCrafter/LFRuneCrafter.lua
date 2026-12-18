@@ -17,48 +17,47 @@ local NAME = "LFRuneCrafter"
 local catalogue = LFRuneCrafterCatalogue
 local writs = catalogue.writs
 local wm = WINDOW_MANAGER
-local WIDTH, HEIGHT = 1000, 640
-local DEFAULT_OFFSET_X = 240
+local UI = LibLFCrafting.UI
+local protection = LibLFCrafting.FCOIS and LibLFCrafting.FCOIS(NAME)
+local Place, Label, Panel, Icon = UI.Place, UI.Label, UI.Panel, UI.Icon
+local Button, SetButton = UI.Button, UI.SetButton
+local gold, ivory, muted, warning = UI.gold, UI.ivory, UI.muted, UI.warning
+local active, idle = UI.active, UI.idle
+local HEIGHT = 640
+local FAVOURITE_TEXTURE = "EsoUI/Art/Collections/Favorite_StarOnly.dds"
+local emptyRuneIcons = {
+    "EsoUI/Art/Crafting/enchantment_tabIcon_potency_up.dds",
+    "EsoUI/Art/Crafting/enchantment_tabIcon_essence_up.dds",
+    "EsoUI/Art/Crafting/enchantment_tabIcon_aspect_up.dds",
+}
 local LIST_WIDTH, DETAIL_WIDTH = 458, 430
 local FILTER_BUTTON_WIDTH, FILTER_BUTTON_STEP = 106, 112
 local FILTER_WIDTH = 3 * FILTER_BUTTON_STEP + FILTER_BUTTON_WIDTH
 local GLYPH_OPTIONS_Y, GLYPH_LIST_Y = 250, 299
+local SUBTITLE_TOP, EFFECT_TOP, EFFECT_MIN_HEIGHT = 196, 225, 54
 local LIST_BOTTOM_MARGIN = 20
-local DAILY_ROW_HEIGHT = 32
--- Store the number of consecutive options checked, as in LFGearCrafter.
-local dailyOptions = {
-    "Automatically open this tab when a writ is active",
-    "Craft the writ",
-    "Then close the window",
-}
+local dailyOptions
 local FOOTER_HEIGHT, FOOTER_BOTTOM_MARGIN = 119, 18
 local ROW_PADDING, COLUMN_GAP = 8, 8
 local COUNT_WIDTH = 156
 local SUBTITLE_Y, SUBTITLE_HEIGHT = 20, 14
-local gold = ZO_ColorDef:New(0.92, 0.73, 0.45)
-local ivory = ZO_ColorDef:New(0.95, 0.91, 0.84)
-local muted = ZO_ColorDef:New(0.75, 0.70, 0.64)
-local warning = ZO_ColorDef:New(1, 0.63, 0.51)
-local active = { 0.24, 0.18, 0.11, 1 }
-local idle = { 0.11, 0.10, 0.08, 1 }
 local transparent = { 0, 0, 0, 0 }
 
 local view, settings, accountSettings
 local mode, glyphType = "glyphs", 0
-local selected, checked, visibleEntries = {}, {}, {}
-local byMode, runes, furniture = {}
-local runeSlot, runePicks, runesById, undiscoveredOnly = 1, {}, {}, false
+local selected, visibleEntries = {}, {}
+local byMode, runes = {}
+local runeSlot, runePicks, runesById = 1, {}, {}
+local undiscoveredOnly = {}
 local runeSortOptions = {
     [1] = { setting = "potencySort", default = "level", label = "Level" },
     [3] = { setting = "aspectSort", default = "quality", label = "Quality" },
 }
 local limit, refreshPending = 0, false
 local review, pendingAction
--- The journal can lag behind a successful craft, even across station
--- visits. Keep the submitted daily separate from the current window.
-local dailyRequest
+local dailyRequests = LibLFCrafting.Crafting.Requests(writs.channel)
 local writPlan, writSelection, sortWritsByName = nil, {}, false
-local favouritesOnly, availableOnly, includeCrafted = false, false, false
+local favouritesOnly, availableOnly = false, false
 local stockControls, stockKeybinds
 local useDefaultUI = false
 local runeNamePlayer
@@ -69,106 +68,26 @@ local function WritMode()
     return mode == "daily" or mode == "master"
 end
 
-local function Place(control, parent, x, y, width, height)
-    control:SetAnchor(TOPLEFT, parent, TOPLEFT, x, y)
-    control:SetDimensions(width, height)
-    return control
-end
-
-local function Label(parent, x, y, width, height, text, font, color)
-    local control = Place(wm:CreateControl(nil, parent, CT_LABEL), parent, x, y, width, height)
-    control:SetFont(font or "ZoFontGame")
-    control:SetColor((color or ivory):UnpackRGBA())
-    control:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    control:SetText(text or "")
-    return control
-end
-
-local function Panel(parent, x, y, width, height, fill)
-    local control = Place(wm:CreateControl(nil, parent, CT_BACKDROP), parent, x, y, width, height)
-    control:SetDrawLayer(DL_BACKGROUND)
-    control:SetCenterColor(unpack(fill))
-    control:SetEdgeColor(0.30, 0.24, 0.18, 1)
-    control:SetMouseEnabled(false)
-    return control
-end
-
-local function Icon(parent, x, y, size, texture)
-    local control = Place(wm:CreateControl(nil, parent, CT_TEXTURE), parent, x, y, size, size)
-    control:SetMouseEnabled(false)
-    if texture then
-        control:SetTexture(texture)
-    end
-    return control
-end
-
-local function SetButton(button, isActive, isEnabled)
-    button.selected = isActive
-    button:SetEnabled(isEnabled ~= false)
-    button:SetAlpha(isEnabled == false and 0.48 or 1)
-    button.backdrop:SetCenterColor(unpack(isActive and active or idle))
-    button.label:SetColor((isActive and gold or ivory):UnpackRGBA())
-end
-
 local function RefreshActionButton()
+    if mode == "extract" then return view.extraction:UpdateAction() end
+    if mode == "furniture" then return view.furniture:UpdateAction() end
     local batch = pendingAction and pendingAction.batch
+    if batch and batch.sequence then
+        return batch.sequence:Draw(view.action, view.message)
+    end
     if batch and mode == "master" then
-        view.action.label:SetText("Stop after this step")
-        SetButton(view.action, false, not batch.stop)
+        UI.StopButton(view.action, pendingAction.request:IsStopped())
         return
     end
-    local enabled = limit > 0 and not pendingAction and not ZO_CraftingUtils_IsPerformingCraftProcess()
-    SetButton(view.action, true, enabled)
+    if pendingAction then return UI.Working(view.action) end
+    local idle = not ZO_CraftingUtils_IsPerformingCraftProcess()
+    SetButton(view.action, true, limit > 0 and idle)
 end
 
 local function OnCraftingStateChanged()
     if stockControls then
         RefreshActionButton()
     end
-end
-
-local function ShowButtonTooltip(button)
-    InitializeTooltip(InformationTooltip, button, BOTTOMRIGHT, 0, -8, TOPRIGHT)
-    SetTooltipText(InformationTooltip, button.tooltipText)
-end
-
-local function ClearButtonTooltip(button)
-    if InformationTooltip:GetOwner() == button then
-        ClearTooltip(InformationTooltip)
-    end
-end
-
-local function Button(parent, x, y, width, height, text, onClick, texture, tooltipText)
-    local control = Place(wm:CreateControl(nil, parent, CT_BUTTON), parent, x, y, width, height)
-    control:SetMouseEnabled(true)
-    control.backdrop = Panel(control, 0, 0, width, height, idle)
-    local offset = texture and 32 or 0
-    if texture then
-        Icon(control, 6, (height - 22) / 2, 22, texture)
-    end
-    control.label = Label(control, offset, 0, width - offset, height, text)
-    control.label:SetHorizontalAlignment(texture and TEXT_ALIGN_LEFT or TEXT_ALIGN_CENTER)
-    control.tooltipText = tooltipText
-    control:SetHandler("OnClicked", onClick)
-    control:SetHandler("OnMouseEnter", function()
-        local state = control:GetState()
-        if state ~= BSTATE_DISABLED and state ~= BSTATE_DISABLED_PRESSED then
-            control.backdrop:SetCenterColor(unpack(active))
-            if tooltipText then
-                ShowButtonTooltip(control)
-            end
-        end
-    end)
-    control:SetHandler("OnMouseExit", function()
-        control.backdrop:SetCenterColor(unpack(control.selected and active or idle))
-        if tooltipText then
-            ClearButtonTooltip(control)
-        end
-    end)
-    if tooltipText then
-        control:SetHandler("OnEffectivelyHidden", ClearButtonTooltip)
-    end
-    return control
 end
 
 local function Edit(parent, x, y, width, defaultText, flat)
@@ -196,7 +115,7 @@ local function Dropdown(parent, name, x, y, width, entries, selectedIndex, onSel
         backdrop:SetCenterColor(unpack(idle))
     end)
     if not view.dropdown then
-        -- Both filters use this popup instead of ESO's shared keyboard popup.
+        -- All filters use this popup instead of ESO's shared keyboard popup.
         local popup = wm:CreateControlFromVirtual(NAME .. "DropdownPopup", GuiRoot, "ZO_ComboBoxDropdown_Keyboard_Template")
         popup:GetNamedChild("BG"):SetHidden(true)
         local popupBackdrop = Panel(popup, 0, 0, 0, 0, idle)
@@ -240,28 +159,6 @@ local function ListData(list, entries, reset)
     end
 end
 
-local function SelectedBatch()
-    local batch, total = {}, 0
-    for _, glyph in ipairs(visibleEntries) do
-        if checked[glyph.key] and not glyph.locked then
-            batch[#batch + 1] = glyph
-            total = total + glyph.count
-        end
-    end
-    return batch, total
-end
-
-local function ExtractionSubtitle(glyph)
-    local subtitle = glyph.subtitle .. (glyph.crafted and " · Crafted" or " · Looted")
-    if glyph.banked then
-        subtitle = subtitle .. " · Bank"
-    end
-    if glyph.locked then
-        subtitle = subtitle .. " · Protected"
-    end
-    return subtitle
-end
-
 local function CraftLimitText(entry)
     local prefix = "Can craft up to " .. entry.maximum .. " · "
     local reason = entry.limitReason
@@ -289,18 +186,62 @@ local function CraftLimitText(entry)
     return prefix .. string.format("ESO batch limit (%d free backpack %s)", slots, slots == 1 and "slot" or "slots")
 end
 
+local function GlyphSignature(entry, count)
+    if not entry or not entry.key then return end
+    local parts = { count }
+    for _, rune in ipairs(entry.materials) do
+        parts[#parts + 1] = rune.id
+        parts[#parts + 1] = rune.available
+    end
+    return table.concat(parts, ":")
+end
+
+-- Let long enchantments take space from the top of the materials list.
+-- Keep the footer fixed and preserve the compact layout on the writ tabs.
+local function LayoutDetails()
+    -- A completed rune combination frees up the space used by the prompt.
+    local effectTop = mode == "runes" and view.subtitle:GetText() == "" and SUBTITLE_TOP or EFFECT_TOP
+    if view.effectTop ~= effectTop then
+        view.effectTop = effectTop
+        view.effect:ClearAnchors()
+        view.effect:SetAnchor(TOPLEFT, view.content, TOPLEFT, 526, effectTop)
+    end
+
+    local detailTop
+    if WritMode() then
+        view.effect:SetHeight(EFFECT_MIN_HEIGHT)
+        detailTop = mode == "daily" and 254 or 293
+    else
+        -- Measure at the label's fixed width without the previous height limit.
+        view.effect:SetHeight(0)
+        local height = math.max(EFFECT_MIN_HEIGHT, math.ceil(view.effect:GetTextHeight()))
+        view.effect:SetHeight(height)
+        detailTop = math.max(EFFECT_TOP + EFFECT_MIN_HEIGHT, effectTop + height) + 8 + 27
+    end
+
+    if view.detailTop == detailTop then return end
+    view.detailTop = detailTop
+    view.detailHeading:ClearAnchors()
+    view.detailHeading:SetAnchor(TOPLEFT, view.root, TOPLEFT, 526, detailTop - 27)
+    view.detailList:ClearAnchors()
+    view.detailList:SetAnchor(TOPLEFT, view.root, TOPLEFT, 526, detailTop)
+    view.detailList:SetAnchor(BOTTOMLEFT, view.root, BOTTOMLEFT, 526, -FOOTER_HEIGHT - FOOTER_BOTTOM_MARGIN - 2)
+end
+
 local function RefreshDetail(resetScroll)
     local entry = selected[mode]
-    local extracting, choosingRunes = mode == "extract", mode == "runes"
+    local choosingRunes = mode == "runes"
     local requestedQuantity = Quantity()
     local rows, quantity, showQuantity = {}, requestedQuantity, true
     local showCounts = false
     local title, subtitle, description, rowHeading, status
     local titleIcon, itemLink, quality
+    if not WritMode() and review and (not entry or quantity > entry.maximum
+        or review ~= GlyphSignature(entry, quantity)) then ClearReview() end
     if WritMode() then
         local plan = writPlan
         title, subtitle, status = plan.title, plan.subtitle, plan.problem or plan.hint
-        titleIcon = view.tabs[mode].texturePath
+        if title ~= "" then titleIcon = view.tabs[mode].texturePath end
         rows, showQuantity = plan.materials, false
         showCounts = #rows > 0
         limit = plan.problem and 0 or plan.total
@@ -308,29 +249,7 @@ local function RefreshDetail(resetScroll)
         if mode == "master" then
             description = "Backpack slots · " .. plan.free .. " free · " .. plan.total .. " needed"
         end
-        view.action.label:SetText(review and plan.confirm or plan.action)
-    elseif extracting then
-        local batch, total = SelectedBatch()
-        limit = total
-        quantity = math.min(quantity, math.max(1, limit))
-        if #batch ~= 1 then
-            quantity = total
-            showQuantity = false
-        end
-        title = total > 0 and "Review extraction" or "Select glyphs to extract"
-        subtitle = total > 0 and string.format("%d selected · %d glyphs", #batch, total) or "Choose individual stacks or select visible glyphs."
-        description = total > 0 and "Extraction consumes these glyphs." or ""
-        rowHeading = total > 0 and "Glyphs to extract" or ""
-        for _, glyph in ipairs(batch) do
-            rows[#rows + 1] = {
-                name = glyph.name, icon = glyph.icon, link = glyph.link, quality = glyph.quality,
-                subtitle = ExtractionSubtitle(glyph),
-                value = tostring(#batch == 1 and quantity or glyph.count),
-            }
-        end
-        status = total > 0 and "Locked glyphs are excluded." or ""
-        view.action.label:SetText(total == 0 and "Extract" or
-            string.format("%s %d", review and "Confirm extract" or "Extract", quantity))
+        UI.SetActionText(view.action, review and plan.confirm or plan.action, not plan.complete)
     elseif entry then
         limit = entry.maximum
         showQuantity = not choosingRunes or entry.key ~= nil
@@ -347,16 +266,16 @@ local function RefreshDetail(resetScroll)
             local role = entry.roles and entry.roles[i] or nil
             local row = {
                 name = material.name, icon = material.icon, link = material.link, quality = material.quality,
-                subtitle = role, runeSlot = choosingRunes and i or nil, known = material.known,
+                runeSlot = choosingRunes and i or nil, known = material.known,
             }
-            if not material.placeholder then
+            if material.placeholder then
+                row.icon, row.placeholder = emptyRuneIcons[i], true
+            else
                 showCounts = true
                 local needed = quantity * material.needed
                 row.needed, row.available = needed, material.available
                 row.short = material.available < needed
-                if choosingRunes then
-                    row.subtitle = role .. " · " .. material.discoveryText
-                end
+                row.subtitle = choosingRunes and (role .. " · " .. material.discoveryText) or role
             end
             rows[#rows + 1] = row
         end
@@ -367,10 +286,10 @@ local function RefreshDetail(resetScroll)
         else
             status = CraftLimitText(entry)
         end
-        view.action.label:SetText(limit > 0 and "Craft " .. quantity or "Craft")
+        UI.SetActionText(view.action, UI.CraftLabel(review, limit > 0 and quantity or 0, "glyph"), true)
     else
         title, limit, showQuantity = "No item selected", 0, false
-        view.action.label:SetText("Craft")
+        UI.SetActionText(view.action, "Craft", true)
     end
 
     view.title:SetWidth(WritMode() and 398 or 328)
@@ -384,10 +303,11 @@ local function RefreshDetail(resetScroll)
     view.subtitle:SetText(subtitle or "")
     view.effect:SetText(description or "")
     view.effect:SetColor((mode == "master" and writPlan.free < writPlan.total and warning or ivory):UnpackRGBA())
+    LayoutDetails()
     view.detailHeading:SetText(rowHeading or "")
     view.countHeading:SetHidden(not showCounts)
     ListData(view.detailList, rows, resetScroll)
-    local favouritable = not extracting and not choosingRunes and entry ~= nil
+    local favouritable = not choosingRunes and entry ~= nil
     view.favourite:SetHidden(not favouritable)
     view.clearRunes:SetHidden(not choosingRunes)
     if choosingRunes then
@@ -395,8 +315,9 @@ local function RefreshDetail(resetScroll)
     end
     if favouritable then
         local isFavourite = settings.favourites[entry.key] == true
-        view.favourite.label:SetText(isFavourite and "★" or "☆")
-        view.favourite.tooltipText = isFavourite and "Remove from favourites" or "Add to favourites"
+        view.favourite.icon:SetDesaturation(isFavourite and 0 or 1)
+        view.favourite.icon:SetAlpha(isFavourite and 1 or 0.55)
+        view.favourite.tooltipText = isFavourite and "Remove from favorites" or "Add to favorites"
         SetButton(view.favourite, isFavourite)
         if InformationTooltip:GetOwner() == view.favourite then
             InformationTooltip:ClearLines()
@@ -412,9 +333,9 @@ local function RefreshDetail(resetScroll)
     view.quantity:SetEditEnabled(limit > 0)
     SetButton(view.max, false, limit > 0)
     RefreshActionButton()
-    view.cancel:SetHidden(not review)
+    view.confirmation(review)
     view.status:SetText(status or "")
-    local blocked = WritMode() and writPlan.problem or (limit == 0 and not extracting and entry)
+    local blocked = WritMode() and writPlan.problem or (limit == 0 and entry)
     view.status:SetColor((blocked and warning or muted):UnpackRGBA())
 end
 
@@ -436,42 +357,55 @@ local function MatchesSearch(entry, query)
     return false
 end
 
+local function DailyStationStatus()
+    if not stockControls or mode ~= "daily" or not writPlan then return end
+    if pendingAction and pendingAction.mode == "daily" then return true, false end
+    for _, material in ipairs(writPlan.materials) do
+        if material.short then return false, true end
+    end
+end
+
 local function RefreshWrits(resetScroll)
     visibleEntries = byMode[mode]
     writPlan = writs.Plan(mode, visibleEntries, writSelection, sortWritsByName)
     if mode == "master" then
         writSelection = writPlan.selected
-        SetButton(view.selectWrits, false, writPlan.selectAll and not pendingAction)
+        view.selectWrits.label:SetText("Select all (" .. writPlan.selectable .. ")")
+        SetButton(view.selectWrits, false, writPlan.total < writPlan.selectable and not pendingAction)
         SetButton(view.clearWrits, false, writPlan.total > 0 and not pendingAction)
         SetButton(view.writQuality, not sortWritsByName, not pendingAction)
         SetButton(view.writName, sortWritsByName, not pendingAction)
-        if review and (writPlan.problem or not writs.SameJobs(review, writPlan.jobs)) then
-            ClearReview()
-            view.message:SetText("Inventory changed. Review the updated selection.")
-        end
+    else
+        view.empty:SetText(writPlan.empty or "")
+        LibLFCrafting.Tracker.Refresh(CRAFTING_TYPE_ENCHANTING)
+    end
+    if review and (writPlan.problem or not writs.SameJobs(review, writPlan.jobs)) then
+        ClearReview()
+        view.message:SetText("Inventory changed. Review the updated selection.")
     end
     ListData(view.list, visibleEntries, resetScroll)
     view.empty:SetHidden(#visibleEntries > 0)
     RefreshDetail(resetScroll)
 end
 
-local function RefreshList(resetScroll, resetExtractionQuantity)
+local function RefreshList(resetScroll)
+    if mode == "extract" then return view.extraction:Refresh() end
+    if mode == "furniture" then return view.furniture:Refresh() end
     if WritMode() then return RefreshWrits(resetScroll) end
     local previous = selected[mode]
     local entryKey = previous and previous.key
     local query = zo_strlower(view.search:GetText())
-    local extracting, choosingRunes = mode == "extract", mode == "runes"
-    local availableToSelect, newSelection = false, nil
-    local eligible = {}
+    local choosingRunes = mode == "runes"
+    local hideKnown = undiscoveredOnly[runeSlot] == true
+    local newSelection
+    local filterType = mode == "glyphs" and glyphType or 0
     visibleEntries = {}
     local entries = choosingRunes and byMode.runes[runeSlot] or byMode[mode]
     for _, entry in ipairs(entries or {}) do
-        local typeMatches = mode ~= "glyphs" or glyphType == 0 or entry.type == glyphType
+        local typeMatches = filterType == 0 or entry.type == filterType
         local filterMatches
-        if extracting then
-            filterMatches = (includeCrafted or not entry.crafted) and (settings.showBankedGlyphs or not entry.banked)
-        elseif choosingRunes then
-            filterMatches = not undiscoveredOnly or not entry.known
+        if choosingRunes then
+            filterMatches = not hideKnown or not entry.known
         else
             filterMatches = (not favouritesOnly or settings.favourites[entry.key])
                 and (not availableOnly or entry.maximum > 0)
@@ -481,26 +415,10 @@ local function RefreshList(resetScroll, resetExtractionQuantity)
             if entry.key == entryKey or (previous and previous.glyphId and entry.glyphId == previous.glyphId) then
                 newSelection = entry
             end
-            if extracting and not entry.locked then
-                eligible[entry.key] = true
-                if not checked[entry.key] then
-                    availableToSelect = true
-                end
-            end
         end
     end
-    if extracting then
-        for key in pairs(checked) do
-            if not eligible[key] then
-                checked[key] = nil
-                resetExtractionQuantity = true
-            end
-        end
-        if resetExtractionQuantity then
-            local batch, total = SelectedBatch()
-            WriteQuantity(#batch == 1 and total or 1)
-        end
-    elseif choosingRunes then
+    if choosingRunes then
+        SetButton(view.discoveryFilter, hideKnown)
         local option = runeSortOptions[runeSlot]
         view.runeSort:SetHidden(option == nil)
         if option then
@@ -517,7 +435,6 @@ local function RefreshList(resetScroll, resetExtractionQuantity)
     end
     ListData(view.list, visibleEntries, resetScroll)
     view.empty:SetHidden(#visibleEntries > 0)
-    SetButton(view.selectVisible, false, availableToSelect)
     RefreshDetail(resetScroll)
 end
 
@@ -525,19 +442,11 @@ local function InvalidateCatalogue()
     byMode, runes = {}, nil
 end
 
-local function UpdateDailyRequest()
-    if dailyRequest then
-        local _, glyphPending = writs.DailyReady(dailyRequest)
-        if not glyphPending then dailyRequest = nil end
-    end
-end
-
 local function EnsureCatalogue()
     if WritMode() then
         runes = runes or catalogue.ScanRunes()
         if mode == "daily" then
-            UpdateDailyRequest()
-            byMode.daily = writs.Daily(runes, dailyRequest and dailyRequest.key)
+            byMode.daily = writs.Daily(runes, dailyRequests)
         else
             byMode.master = writs.Master(runes)
         end
@@ -550,45 +459,46 @@ local function EnsureCatalogue()
         byMode.glyphs = catalogue.Glyphs(settings.level, settings.quality, runes)
     elseif mode == "runes" and not byMode.runes then
         byMode.runes, runesById = catalogue.Runes(runes, nil, settings.potencySort, settings.aspectSort)
-    elseif mode == "extract" and not byMode.extract then
-        byMode.extract = catalogue.ExtractionGlyphs()
-    elseif mode == "furniture" and not byMode.furniture then
-        furniture = catalogue.Furniture(furniture)
-        byMode.furniture = furniture
     end
 end
 
 local function ChangeMode(nextMode)
     if pendingAction and pendingAction.batch then return end
+    if mode == "extract" then view.extraction:Hide() end
+    view.furniture:Hide()
+    local leavingDaily = mode == "daily" and nextMode ~= "daily"
     mode = nextMode
+    if leavingDaily then LibLFCrafting.Tracker.Refresh(CRAFTING_TYPE_ENCHANTING) end
     local glyphs, extracting, choosingRunes = mode == "glyphs", mode == "extract", mode == "runes"
     for name, tab in pairs(view.tabs) do
         SetButton(tab, name == mode)
     end
+    local shared = extracting or mode == "furniture"
+    view.content:SetHidden(shared)
+    if shared then
+        view.search:LoseFocus()
+        view.quantity:LoseFocus()
+        view.countHeading:SetHidden(true)
+        view.favourite:SetHidden(true)
+        ClearReview()
+        if extracting then return view.extraction:Show() end
+        return view.furniture:Show(CRAFTING_TYPE_ENCHANTING)
+    end
     view.glyphFilters:SetHidden(not glyphs)
-    view.extractFilters:SetHidden(not extracting)
     view.runeFilters:SetHidden(not choosingRunes)
     view.searchBG:SetHidden(WritMode())
     if WritMode() then view.search:LoseFocus() end
     view.writTools:SetHidden(mode ~= "master")
-    for _, box in ipairs(view.dailyOptions) do box:SetHidden(mode ~= "daily") end
-    view.empty:SetText(mode == "master" and "No sealed enchanting writs in your backpack."
-        or mode == "daily" and "No active daily enchanting writ." or "No matches.")
-    view.craftFilters:SetHidden(extracting or choosingRunes or WritMode())
+    view.empty:SetText(mode == "master" and "No active quest or sealed enchanting writs." or "No matches.")
+    view.craftFilters:SetHidden(choosingRunes or WritMode())
     view.craftFilters:ClearAnchors()
     view.craftFilters:SetAnchor(TOPLEFT, view.root, TOPLEFT, 24, glyphs and GLYPH_OPTIONS_Y or 171)
     local listTop = glyphs and GLYPH_LIST_Y or (choosingRunes and 262 or 220)
     if WritMode() then listTop = mode == "master" and 173 or 158 end
     view.list:ClearAnchors()
     view.list:SetAnchor(TOPLEFT, view.root, TOPLEFT, 24, listTop)
-    local bottom = LIST_BOTTOM_MARGIN + (mode == "daily" and #dailyOptions * DAILY_ROW_HEIGHT or 0)
+    local bottom = LIST_BOTTOM_MARGIN + dailyOptions:Show(mode == "daily")
     view.list:SetAnchor(BOTTOMLEFT, view.root, BOTTOMLEFT, 24, -bottom)
-    local detailTop = mode == "daily" and 254 or (mode == "master" and 293 or 314)
-    view.detailHeading:ClearAnchors()
-    view.detailHeading:SetAnchor(TOPLEFT, view.root, TOPLEFT, 526, detailTop - 27)
-    view.detailList:ClearAnchors()
-    view.detailList:SetAnchor(TOPLEFT, view.root, TOPLEFT, 526, detailTop)
-    view.detailList:SetAnchor(BOTTOMLEFT, view.root, BOTTOMLEFT, 526, -FOOTER_HEIGHT - FOOTER_BOTTOM_MARGIN - 2)
     view.listHeader:ClearAnchors()
     view.listHeader:SetAnchor(BOTTOMLEFT, view.list, TOPLEFT, 2, -5)
     view.listHeader:SetHidden(mode == "master")
@@ -596,13 +506,12 @@ local function ChangeMode(nextMode)
         view.listHeader:SetText("Requirement")
         view.listCount:SetText("Progress")
     elseif mode ~= "master" then
-        view.listHeader:SetText(choosingRunes and "Rune" or (mode == "furniture" and "Furnishing" or "Glyph"))
-        view.listCount:SetText((extracting or choosingRunes) and "Available" or "Can craft")
+        view.listHeader:SetText(choosingRunes and "Rune" or "Glyph")
+        view.listCount:SetText(choosingRunes and "Available" or "Can craft")
     end
     view.changingMode = true
     local searchText = {
         glyphs = "Search glyphs or runes", runes = "Search runes",
-        extract = "Search owned glyphs", furniture = "Search furniture",
     }
     view.search:SetDefaultText(searchText[mode] or "")
     ClearReview()
@@ -610,7 +519,7 @@ local function ChangeMode(nextMode)
     EnsureCatalogue()
     view.search:SetText("")
     view.changingMode = false
-    RefreshList(true, extracting)
+    RefreshList(true)
 end
 
 local function SelectRuneSlot(slot)
@@ -623,10 +532,11 @@ local function SelectRuneSlot(slot)
     RefreshList(true)
 end
 
-local function ShowTooltip(control, link)
+local function ShowTooltip(control, link, details)
     if link and link ~= "" then
         InitializeTooltip(ItemTooltip, control, TOPLEFT, 6, 0, TOPRIGHT)
         ItemTooltip:SetLink(link)
+        LibLFCrafting.MasterWrits.AddDetails(details, warning)
     end
 end
 
@@ -649,7 +559,7 @@ local function SetupRow(control, entry, detail, width, height)
             if not detail or row.data.runeSlot then
                 row.fill:SetCenterColor(unpack(active))
             end
-            ShowTooltip(row, row.data.link)
+            ShowTooltip(row, row.data.link or row.data.preview, row.data.details)
         end)
         control:SetHandler("OnMouseExit", function(row)
             row.fill:SetCenterColor(unpack(row.highlight and active or transparent))
@@ -664,6 +574,7 @@ local function SetupRow(control, entry, detail, width, height)
         end)
         if not detail then
             control.checkbox = Icon(control, 8, 10, 20)
+            control.star = Icon(control, 44, 2, 18, FAVOURITE_TEXTURE)
             control:SetHandler("OnMouseUp", function(row, button, inside)
                 if not inside then
                     return
@@ -675,9 +586,7 @@ local function SetupRow(control, entry, detail, width, height)
                     if WritMode() and pendingAction then return end
                     ClearReview()
                     if mode == "master" then
-                        writSelection[current.key] = not writSelection[current.key] and current.link or nil
-                    elseif mode == "extract" then
-                        checked[current.key] = not checked[current.key] or nil
+                        LibLFCrafting.MasterWrits.Toggle(current, writSelection)
                     elseif mode == "runes" then
                         WriteQuantity(1)
                         local firstPick = runePicks[current.runeSlot] == nil
@@ -694,7 +603,7 @@ local function SetupRow(control, entry, detail, width, height)
                         WriteQuantity(1)
                         selected[mode] = current
                     end
-                    RefreshList(false, mode == "extract")
+                    RefreshList(false)
                 end
             end)
         else
@@ -706,12 +615,15 @@ local function SetupRow(control, entry, detail, width, height)
         end
     end
 
-    local extracting = not detail and mode == "extract"
     local choosingRunes = not detail and mode == "runes"
     local master = not detail and mode == "master"
     local value, valueWidth = entry.value or "", 84
-    local valueColor = (entry.short or entry.requirement) and warning or entry.ready and gold or muted
+    local valueColour = (entry.short or entry.requirement) and warning or entry.ready and gold or muted
     if detail then
+        -- A recycled slot can switch between a single prompt and a two-line item.
+        control.icon:SetAlpha(entry.placeholder and 0.55 or 1)
+        control.nameLabel:SetHeight(entry.placeholder and height - 1 or 22)
+
         if entry.needed then
             value, valueWidth = entry.needed .. " / " .. entry.available, COUNT_WIDTH
         else
@@ -722,38 +634,45 @@ local function SetupRow(control, entry, detail, width, height)
         if batch and batch.active[entry.key] then value = "Crafting…" end
         -- ESO measures text in pixels, while row anchors use UI units.
         valueWidth = math.ceil(control.value:GetStringWidth(value) / GetUIGlobalScale()) + 2
-    elseif extracting then
-        value = tostring(entry.locked and 0 or entry.count)
     elseif choosingRunes then
         value = tostring(entry.available)
     elseif mode ~= "daily" then
         value = entry.maximum > 0 and tostring(entry.maximum) or "—"
     end
-    local selectable = extracting or master
-    local marked = extracting and checked[entry.key] or master and writSelection[entry.key] == entry.link
-    local nameOffset = selectable and 70 or 44
+    local marked = master and entry.marked
+    local starred = not detail and mode == "glyphs" and settings.favourites[entry.key]
+    local starWidth = starred and 22 or 0
+    local nameOffset = master and 70 or 44
     local textWidth = width - nameOffset - ROW_PADDING
     local subtitleWidth = textWidth - (valueWidth > 0 and valueWidth + COLUMN_GAP or 0)
+    if ItemTooltip:GetOwner() == control and control.data then
+        if control.data.link ~= entry.link or control.data.key ~= entry.key then
+            ClearTooltip(ItemTooltip)
+        elseif control.data.details ~= entry.details then
+            ShowTooltip(control, entry.link or entry.preview, entry.details)
+        end
+    end
     control.data = entry
     control.highlight = not detail and (marked
         or (choosingRunes and runePicks[entry.runeSlot] == entry.id)
-        or (not extracting and not choosingRunes and selected[mode] == entry))
+        or (not choosingRunes and selected[mode] == entry))
     control.fill:SetCenterColor(unpack(control.highlight and active or transparent))
     control.icon:SetTexture(entry.icon or "")
     if not detail then
-        control.checkbox:SetHidden(not selectable or entry.locked)
-        if selectable then
+        control.star:SetHidden(not starred)
+        control.checkbox:SetHidden(not master or entry.locked)
+        if master then
             control.checkbox:SetTexture(marked and "EsoUI/Art/Buttons/checkbox_checked.dds"
                 or "EsoUI/Art/Buttons/checkbox_unchecked.dds")
         end
         control.icon:ClearAnchors()
-        control.icon:SetAnchor(TOPLEFT, control, TOPLEFT, selectable and 36 or 10, 6)
+        control.icon:SetAnchor(TOPLEFT, control, TOPLEFT, master and 36 or 10, 6)
         control.nameLabel:ClearAnchors()
-        control.nameLabel:SetAnchor(TOPLEFT, control, TOPLEFT, nameOffset, 0)
+        control.nameLabel:SetAnchor(TOPLEFT, control, TOPLEFT, nameOffset + starWidth, 0)
         control.subtitle:ClearAnchors()
         control.subtitle:SetAnchor(TOPLEFT, control, TOPLEFT, nameOffset, SUBTITLE_Y)
     end
-    control.nameLabel:SetWidth(master and textWidth or subtitleWidth)
+    control.nameLabel:SetWidth(master and textWidth or subtitleWidth - starWidth)
     control.subtitle:SetWidth(subtitleWidth)
     control.value:ClearAnchors()
     control.value:SetAnchor(TOPLEFT, control, TOPLEFT, width - valueWidth - ROW_PADDING, master and SUBTITLE_Y or 0)
@@ -761,15 +680,15 @@ local function SetupRow(control, entry, detail, width, height)
     control.value:SetHidden(valueWidth == 0)
     control.nameLabel:SetText(entry.name)
     control.nameLabel:SetColor((entry.locked and not WritMode() and muted or entry.quality and GetItemQualityColor(entry.quality) or ivory):UnpackRGBA())
-    local subtitle = extracting and ExtractionSubtitle(entry) or entry.subtitle or ""
+    local subtitle = entry.subtitle or ""
     control.subtitle:SetText(subtitle)
     control.subtitle:SetColor((entry.known == false and gold or muted):UnpackRGBA())
     control.value:SetText(value)
-    control.value:SetColor(valueColor:UnpackRGBA())
+    control.value:SetColor(valueColour:UnpackRGBA())
 end
 
 local function CreateList(name, x, y, width, bottomMargin, detail)
-    local list = wm:CreateControlFromVirtual(NAME .. name, view.root, "ZO_ScrollList")
+    local list = wm:CreateControlFromVirtual(NAME .. name, view.content, "ZO_ScrollList")
     list:SetAnchor(TOPLEFT, view.root, TOPLEFT, x, y)
     list:SetAnchor(BOTTOMLEFT, view.root, BOTTOMLEFT, x, -bottomMargin)
     list:SetWidth(width)
@@ -782,48 +701,17 @@ local function CreateList(name, x, y, width, bottomMargin, detail)
     return list
 end
 
-local function ExtractionPlan()
-    local batch, total = SelectedBatch()
-    local count = #batch == 1 and math.min(Quantity(), total) or total
-    local plan = {}
-    for _, glyph in ipairs(batch) do
-        local remaining = #batch == 1 and count or glyph.count
-        for _, location in ipairs(glyph.locations) do
-            local quantity = math.min(location.count, remaining)
-            plan[#plan + 1] = { key = glyph.key, location = location, quantity = quantity }
-            remaining = remaining - quantity
-            if remaining == 0 then
-                break
-            end
-        end
-    end
-    return plan, count
-end
-
-local function SameExtraction(before, after)
-    if #before ~= #after then
-        return false
-    end
-    for i, item in ipairs(after) do
-        local old = before[i]
-        local a, b = old.location, item.location
-        if old.key ~= item.key or old.quantity ~= item.quantity
-            or a.bag ~= b.bag or a.slot ~= b.slot or a.count ~= b.count or a.id ~= b.id then
-            return false
-        end
-    end
-    return true
-end
-
 local function ReloadPage()
     InvalidateCatalogue()
     EnsureCatalogue()
     RefreshList(false)
 end
 
-local function FinishAction(message)
+local function FinishAction(message, clearExtraction)
     pendingAction = nil
     if stockControls then
+        if mode == "furniture" then return view.furniture:Finish(message) end
+        if mode == "extract" then return view.extraction:Finish(message, clearExtraction) end
         if WritMode() then ReloadPage() else RefreshDetail(false) end
         view.message:SetText(message)
     end
@@ -831,6 +719,13 @@ end
 
 local function CanShowKeyboardStation()
     return not IsInGamepadPreferredMode() and (not CraftStoreFixed_Rune or CraftStoreFixed_Rune:IsHidden())
+end
+
+local function SuppressWritResult(link)
+    local batch = pendingAction and pendingAction.mode == "master" and pendingAction.batch
+    return batch and batch.current and stockControls and not useDefaultUI and CanShowKeyboardStation()
+        and ENCHANTING_SCENE:IsShowing() and GetCraftingInteractionType() == CRAFTING_TYPE_ENCHANTING
+        and writs.MatchesResult(batch.current, link)
 end
 
 local function SuppressStationRuneVoices()
@@ -858,15 +753,35 @@ local writGlyphRequesters = {
     DolgubonsLazyWritCreatorMultiplicator = true,
 }
 
+local writSounds = LibLFCrafting.Integration and LibLFCrafting.Integration(NAME, "LibLazyCrafting", {
+    method = true,
+    message = "LFRuneCrafter couldn't check which addon submitted a glyph through the third-party library "
+        .. "LibLazyCrafting. It will skip rune name sounds for those glyphs. Crafting can continue.",
+    validate = function(active, kind, requester)
+        if active and (active ~= true or type(kind) ~= "string" or type(requester) ~= "string") then
+            return "Invalid active crafting request"
+        end
+    end,
+})
+
+local function ActiveRequest()
+    if writSounds then return writSounds:Call("IsPerformingCraftProcess") end
+
+    return LibLazyCrafting:IsPerformingCraftProcess()
+end
+
 local function OnWritGlyphSubmitted(pBag, pSlot, eBag, eSlot, aBag, aSlot)
-    if pendingAction and pendingAction.mode == "master" then return end
+    -- Our own writs already handled their audio before submitting the glyph.
+    if pendingAction and pendingAction.batch then return end
     if not accountSettings.playWritRuneNameSounds or not LibLazyCrafting
         or not SuppressStationRuneVoices() then return end
-    local active, kind, requester = LibLazyCrafting:IsPerformingCraftProcess()
+    local active, kind, requester = ActiveRequest()
     if active and kind == "enchanting" and writGlyphRequesters[requester] then
         PlayRuneNames(requester == "DolgubonsLazyWritCreatorMaster", pBag, pSlot, eBag, eSlot, aBag, aSlot)
     end
 end
+
+local ContinueMaster, ScheduleRefresh
 
 local function BeginAction(batch)
     -- The stock results UI can take over before ESO reports that the craft started.
@@ -877,30 +792,70 @@ local function BeginAction(batch)
     local action = { mode = mode, batch = batch }
     pendingAction = action
     local daily = batch and mode == "daily" and batch.jobs[1]
-    if daily then dailyRequest = daily end
-    if batch then RefreshWrits(false) else RefreshDetail(false) end
-    if batch and mode == "master" then
+    if daily then
+        -- Enchanting has one craftable objective. Stop still cancels
+        -- closing the station while ESO is crediting the glyph.
+        batch.sequence = LibLFCrafting.Crafting.Sequence({
+            count = 1, questIndex = daily.questIndex, questId = daily.questId,
+            matches = function() return writs.MatchesDailyResult(daily) end,
+            current = function() return pendingAction == action end,
+            active = function()
+                return stockControls and mode == "daily" and CanShowKeyboardStation()
+                    and ENCHANTING_SCENE:IsShowing() and GetCraftingInteractionType() == CRAFTING_TYPE_ENCHANTING
+            end,
+            autoClose = dailyOptions:AutoClose(batch.automatic),
+            ready = function() return writs.DailyReady(daily) end,
+            finish = function(message) FinishAction(message or "Crafting finished.") end,
+        })
+        local started = dailyRequests:Begin(batch.sequence, { key = daily.condition, expire = function(unanswered)
+            if unanswered and pendingAction ~= action and stockControls and WritMode() then ReloadPage() end
+        end })
+        if not started then
+            FinishAction("Waiting for journal update.")
+            return false
+        end
+        return RefreshWrits(false)
+    elseif batch and mode == "master" then
+        local row = batch.current
+        local expected = row.made + batch.copies
+        action.request = writs.channel:Begin({
+            key = row.product,
+            current = function() return pendingAction == action end,
+            active = function()
+                return stockControls and mode == "master" and CanShowKeyboardStation()
+                    and ENCHANTING_SCENE:IsShowing() and GetCraftingInteractionType() == CRAFTING_TYPE_ENCHANTING
+            end,
+            verify = function() return writs.Owned(row) >= expected end,
+            advance = function(_, stopped) ContinueMaster(batch, stopped) end,
+            finish = FinishAction, refresh = ScheduleRefresh,
+        })
+        if not action.request then
+            FinishAction("Waiting for the previous glyph.")
+            return false
+        end
+        RefreshWrits(false)
         local first, last = batch.finished + 1, batch.finished + batch.copies
         local progress = first == last and "glyph " .. first or "glyphs " .. first .. "–" .. last
         view.message:SetText("Crafting " .. progress .. " of " .. #batch.jobs .. "…")
-    else
-        view.message:SetText(mode == "extract" and "Extracting glyphs…" or "Crafting…")
+        return
+    elseif mode ~= "extract" and mode ~= "furniture" then
+        RefreshDetail(false)
+        view.message:SetText("Crafting…")
     end
     zo_callLater(function()
-        local timedOut = daily and dailyRequest == daily and not daily.succeeded
-        if timedOut then dailyRequest = nil end
         if pendingAction == action then
-            FinishAction("Check your inventory for the result.")
-        elseif timedOut and stockControls and mode == "daily" then
-            ReloadPage()
+            FinishAction("Check your inventory for the result.", action.mode == "extract")
         end
     end, 15000)
 end
 
 local function CraftGlyph(recipe, count, batch)
     local pBag, pSlot, eBag, eSlot, aBag, aSlot = unpack(recipe.runeArguments)
-    BeginAction(batch)
-    PlayRuneNames(mode == "master", pBag, pSlot, eBag, eSlot, aBag, aSlot)
+    if BeginAction(batch) == false then return end
+    local automatic = batch and batch.automatic
+    if not automatic or accountSettings.playWritRuneNameSounds then
+        PlayRuneNames(mode == "master", pBag, pSlot, eBag, eSlot, aBag, aSlot)
+    end
     CraftEnchantingItem(pBag, pSlot, eBag, eSlot, aBag, aSlot, count)
 end
 
@@ -930,7 +885,7 @@ local function CraftWrits(automatic)
         view.message:SetText("Writs changed. Review the requirements.")
         return
     end
-    if mode == "master" and not review then
+    if not automatic and writPlan.confirm and not review then
         review = writPlan.jobs
         RefreshDetail(false)
         return
@@ -939,102 +894,33 @@ local function CraftWrits(automatic)
     SubmitWrit({ jobs = writPlan.jobs, finished = 0, automatic = automatic })
 end
 
--- Completion can precede the backpack update and the end of crafting
--- animations. Never resubmit while waiting for the expected result.
-local function CheckWritResult(action, attempts)
-    if pendingAction ~= action then return end
-    if not stockControls or not CanShowKeyboardStation() or not ENCHANTING_SCENE:IsShowing()
-        or GetCraftingInteractionType() ~= CRAFTING_TYPE_ENCHANTING then
-        return FinishAction("Crafting stopped.")
-    end
-    local batch = action.batch
-    local row = batch.current
-    if not ZO_CraftingUtils_IsPerformingCraftProcess() then
-        if mode == "daily" then
-            local close, glyphPending
-            if batch.automatic and settings.dailyAutomation == 3 then
-                close, glyphPending = writs.DailyReady(batch.jobs[1])
-            end
-            -- The journal may still show the glyph after the animation
-            -- ends. Give it up to one second to register the craft.
-            if glyphPending and (action.journalChecks or 0) < 10 then
-                action.journalChecks = (action.journalChecks or 0) + 1
-                zo_callLater(function() CheckWritResult(action, attempts + 1) end, 100)
-                return
-            end
-            FinishAction("Crafting finished.")
-            if close then SCENE_MANAGER:ShowBaseScene() end
-            return
-        end
-        InvalidateCatalogue()
-        EnsureCatalogue()
-        local made = byMode.master.made[row.product] or 0
-        if made >= row.made + batch.copies then
-            for key in pairs(batch.active) do writSelection[key] = nil end
-            batch.finished = batch.finished + batch.copies
-            if batch.finished == #batch.jobs then return FinishAction("Crafting finished.") end
-            if batch.stop then return FinishAction("Stopped after " .. batch.finished .. " of " .. #batch.jobs .. ".") end
-            RefreshWrits(false)
-            if writPlan.problem or not writs.SameJobs(batch.jobs, writPlan.jobs, batch.finished) then
-                return FinishAction("Writs or materials changed. Check your backpack.")
-            end
-            return SubmitWrit(batch)
-        end
-    end
-    if attempts >= 100 then return FinishAction("Could not verify the glyph. Check your backpack.") end
-    zo_callLater(function() CheckWritResult(action, attempts + 1) end, 100)
-end
+ContinueMaster = function(batch, stopped)
+    for key in pairs(batch.active) do writSelection[key] = nil end
+    batch.finished = batch.finished + batch.copies
+    if batch.finished == #batch.jobs then return FinishAction("Crafting finished.") end
+    if stopped then return FinishAction("Stopped after " .. batch.finished .. " of " .. #batch.jobs .. ".") end
 
-local function ReviewOrExtract()
-    local plan, count = ExtractionPlan()
-    if count == 0 then
-        if review then
-            review = nil
-            RefreshDetail(false)
-            view.message:SetText("Inventory changed. Select glyphs to extract.")
-        end
-        return
+    pendingAction = nil
+    ReloadPage()
+    if writPlan.problem or not writs.SameJobs(batch.jobs, writPlan.jobs, batch.finished) then
+        return view.message:SetText("Writs or materials changed. Check your backpack.")
     end
-    if #plan > MAX_ITEM_SLOTS_PER_DECONSTRUCTION or count > MAX_ITERATIONS_PER_DECONSTRUCTION then
-        review = nil
-        RefreshDetail(false)
-        view.message:SetText("This batch exceeds ESO’s extraction limit. Select fewer glyphs.")
-        return
-    end
-    if not (review and SameExtraction(review, plan)) then
-        local changed = review ~= nil
-        review = plan
-        RefreshDetail(false)
-        view.message:SetText(changed and "Inventory changed. Review the updated selection." or "")
-        return
-    end
-
-    review = nil
-    PrepareDeconstructMessage()
-    for _, item in ipairs(plan) do
-        local location = item.location
-        if not AddItemToDeconstructMessage(location.bag, location.slot, item.quantity) then
-            -- Discard the whole message if ESO rejects any of the selected stacks.
-            PrepareDeconstructMessage()
-            RefreshDetail(false)
-            view.message:SetText("ESO rejected a selected stack. Review the selection and try again.")
-            return
-        end
-    end
-    BeginAction()
-    if not SendDeconstructMessage() and pendingAction then
-        FinishAction("ESO rejected the extraction request.")
-    end
+    return SubmitWrit(batch)
 end
 
 local function PerformAction()
+    if pendingAction and pendingAction.batch and pendingAction.batch.sequence then
+        pendingAction.batch.sequence:Stop()
+        return RefreshActionButton()
+    end
     if pendingAction and pendingAction.batch and mode == "master" then
-        pendingAction.batch.stop = true
+        pendingAction.request:Stop()
         view.message:SetText("Stopping after the current step…")
         RefreshActionButton()
         return
     end
-    if not stockControls or pendingAction or GetCraftingInteractionType() ~= CRAFTING_TYPE_ENCHANTING then
+    if not stockControls or pendingAction or view.previewController:IsActive()
+        or GetCraftingInteractionType() ~= CRAFTING_TYPE_ENCHANTING then
         return
     end
     if ZO_CraftingUtils_IsPerformingCraftProcess() then
@@ -1043,13 +929,6 @@ local function PerformAction()
         return
     end
     if WritMode() then return CraftWrits() end
-    if mode == "extract" then
-        byMode.extract = catalogue.ExtractionGlyphs()
-        RefreshList(false)
-        ReviewOrExtract()
-        return
-    end
-
     local previous, count = selected[mode], math.min(Quantity(), limit)
     if not previous or not previous.key or count <= 0 then
         return
@@ -1057,35 +936,31 @@ local function PerformAction()
 
     -- Resolve just this recipe again. A mark or skill can change between
     -- drawing the button and receiving the click, even without an inventory event.
-    local entry
-    if mode == "furniture" then
-        entry = catalogue.FurnitureRecipe(previous.recipeList, previous.recipeIndex)
-        if entry and entry.key ~= previous.key then
-            entry = nil
-        end
-    else
-        local picks, wanted = {}, {}
-        for i, material in ipairs(previous.materials) do
-            picks[i] = material.id
-            wanted[material.id] = true
-        end
-        local inventory = catalogue.ScanRunes(wanted)
-        local _, byId = catalogue.Runes(inventory, wanted)
-        entry = catalogue.RuneCombination(picks, byId, inventory)
+    local picks, wanted = {}, {}
+    for i, material in ipairs(previous.materials) do
+        picks[i] = material.id
+        wanted[material.id] = true
     end
-    if not entry or count > entry.maximum then
+    local inventory = catalogue.ScanRunes(wanted)
+    local _, byId = catalogue.Runes(inventory, wanted)
+    local entry = catalogue.RuneCombination(picks, byId, inventory)
+    if not entry or count > entry.maximum or GlyphSignature(entry, count) ~= (review or GlyphSignature(previous, count)) then
+        ClearReview()
         InvalidateCatalogue()
         EnsureCatalogue()
         RefreshList(false)
         view.message:SetText("Crafting availability changed. Check the selected recipe and quantity.")
         return
     end
-    if mode == "furniture" then
-        BeginAction()
-        CraftProvisionerItem(entry.recipeList, entry.recipeIndex, count)
-    else
-        CraftGlyph(entry, count)
+
+    -- On Glyphs and Runes, only batches need confirmation, regardless of quality.
+    if not review and LibLFCrafting.NeedsConfirmation(count) then
+        review = GlyphSignature(entry, count)
+        RefreshDetail(false)
+        return
     end
+    ClearReview()
+    CraftGlyph(entry, count)
 end
 
 local function HideStockFragments()
@@ -1113,7 +988,7 @@ local function RestoreStockFragments(whileAtStation)
     removedRecipePanel = false
 end
 
-local function ScheduleRefresh()
+ScheduleRefresh = function()
     if not stockControls or refreshPending then
         return
     end
@@ -1122,13 +997,8 @@ local function ScheduleRefresh()
     zo_callLater(function()
         if stockControls == session then
             refreshPending = false
-            if pendingAction and pendingAction.batch then return end
+            if view.previewController:IsActive() or (pendingAction and pendingAction.batch) then return end
             ReloadPage()
-            if mode == "extract" and review and not SameExtraction(review, ExtractionPlan()) then
-                ClearReview()
-                RefreshDetail(false)
-                view.message:SetText("Inventory changed. Review the updated selection.")
-            end
         end
     end, 100)
 end
@@ -1137,29 +1007,32 @@ local inventoryBags = { BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK, BAG_VIRTUAL
 
 local function WatchInventory(enable)
     -- Bag filters on the same event need separate registration namespaces.
+    local events = { EVENT_INVENTORY_SINGLE_SLOT_UPDATE, EVENT_INVENTORY_SLOT_LOCKED, EVENT_INVENTORY_SLOT_UNLOCKED }
     for _, bag in ipairs(inventoryBags) do
         local namespace = NAME .. "Bag" .. bag
-        if enable then
-            EVENT_MANAGER:RegisterForEvent(namespace, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ScheduleRefresh)
-            EVENT_MANAGER:AddFilterForEvent(namespace, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, bag)
-        else
-            EVENT_MANAGER:UnregisterForEvent(namespace, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+        for _, event in ipairs(events) do
+            if enable then
+                EVENT_MANAGER:RegisterForEvent(namespace, event, ScheduleRefresh)
+                EVENT_MANAGER:AddFilterForEvent(namespace, event, REGISTER_FILTER_BAG_ID, bag)
+            else
+                EVENT_MANAGER:UnregisterForEvent(namespace, event)
+            end
         end
     end
-    for _, event in ipairs({ EVENT_INVENTORY_FULL_UPDATE, EVENT_INVENTORY_SLOT_LOCKED, EVENT_INVENTORY_SLOT_UNLOCKED }) do
-        if enable then
-            EVENT_MANAGER:RegisterForEvent(NAME, event, ScheduleRefresh)
-        else
-            EVENT_MANAGER:UnregisterForEvent(NAME, event)
-        end
+    if enable then
+        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_INVENTORY_FULL_UPDATE, ScheduleRefresh)
+    else
+        EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_INVENTORY_FULL_UPDATE)
     end
 end
 
 local function RestoreStock(whileAtStation)
+    view.previewController:Close()
+    view.furniture:Hide()
     useDefaultUI = whileAtStation
     runeNamePlayer:ForceStop()
     view.root:SetHidden(true)
-    view.returnButton:SetHidden(not whileAtStation)
+    view.back:SetHidden(not whileAtStation)
     if not stockControls then
         return
     end
@@ -1177,13 +1050,14 @@ local function RestoreStock(whileAtStation)
     WatchInventory(false)
     refreshPending = false
     stockControls, stockKeybinds = nil, nil
+    if mode == "daily" then LibLFCrafting.Tracker.Refresh(CRAFTING_TYPE_ENCHANTING) end
     view.search:LoseFocus()
     view.quantity:LoseFocus()
     ClearTooltip(ItemTooltip)
     ClearReview()
     if pendingAction and pendingAction.batch then pendingAction = nil end
     writSelection, writPlan = {}, nil
-    checked = {}
+    view.extraction:Hide(true)
     runePicks = {}
     SetButton(view.runeSlots[runeSlot], false)
     runeSlot = 1
@@ -1191,40 +1065,7 @@ local function RestoreStock(whileAtStation)
     WriteQuantity(1)
 end
 
-local function FitWindowToScreen()
-    local width, height = GuiRoot:GetDimensions()
-    local availableHeight = math.max(1, height - 108)
-    local scale = math.min(1, math.max(1, width - 32) / WIDTH, availableHeight / HEIGHT)
-    local maxHeight = math.max(HEIGHT, availableHeight / scale)
-    view.root:SetScale(scale)
-    view.root:SetDimensionConstraints(WIDTH, HEIGHT, WIDTH, maxHeight)
-    view.root:SetHeight(math.max(HEIGHT, math.min(settings.height or HEIGHT, maxHeight)))
-    local position = settings.position
-    view.root:ClearAnchors()
-    view.root:SetAnchor(CENTER, GuiRoot, CENTER, position.x or math.min(DEFAULT_OFFSET_X, width * 0.14), position.y or 0)
-end
-
-local function SaveWindowPosition(root, position)
-    local x, y = root:GetCenter()
-    local centerX, centerY = GuiRoot:GetCenter()
-    position.x, position.y = x - centerX, y - centerY
-end
-
-local function MakeDraggable(root, header)
-    header:SetMouseEnabled(true)
-    header:SetHandler("OnMouseDown", function(_, button)
-        if button == MOUSE_BUTTON_INDEX_LEFT then
-            root:StartMoving()
-        end
-    end)
-    header:SetHandler("OnMouseUp", function(_, button)
-        if button == MOUSE_BUTTON_INDEX_LEFT then
-            root:StopMovingOrResizing()
-        end
-    end)
-end
-
-local function ShowAddon(enteringStation)
+local function ShowAddon(enteringStation, fromStock)
     if stockControls or not ENCHANTING_SCENE:IsShowing() then
         return
     end
@@ -1248,14 +1089,13 @@ local function ShowAddon(enteringStation)
             keybinds[#keybinds + 1] = group
         end
     end
-    furniture = nil
     InvalidateCatalogue()
-    FitWindowToScreen()
-    local level = settings.dailyAutomation
-    local automate = enteringStation and level >= 1
-    if automate and writs.HasPendingDaily() then
+    view.fit()
+    stockControls, stockKeybinds = controls, keybinds
+    local open, automatic = dailyOptions:Entry(enteringStation, fromStock)
+    if open and writs.HasPendingDaily() then
         ChangeMode("daily")
-    elseif automate and mode == "daily" then
+    elseif open and mode == "daily" then
         ChangeMode("glyphs")
     else
         ChangeMode(mode)
@@ -1266,14 +1106,15 @@ local function ShowAddon(enteringStation)
     for _, group in ipairs(keybinds) do
         KEYBIND_STRIP:RemoveKeybindButtonGroup(group)
     end
-    stockControls, stockKeybinds = controls, keybinds
     useDefaultUI = false
     WatchInventory(true)
-    view.returnButton:SetHidden(true)
+    view.back:SetHidden(true)
     view.root:SetHidden(false)
     -- Only submit on station entry. Refreshes and UI switches must never
     -- retry a blocked craft or resume a stopped one.
-    if automate and mode == "daily" and level >= 2 and limit > 0
+    if protection and protection:IsDisabled() then return end
+
+    if automatic and mode == "daily" and limit > 0
         and not pendingAction and not ZO_CraftingUtils_IsPerformingCraftProcess() then
         CraftWrits(true)
     end
@@ -1281,16 +1122,30 @@ end
 
 local function CreateFilters(root)
     view.glyphFilters = Place(wm:CreateControl(nil, root, CT_CONTROL), root, 24, 173, FILTER_WIDTH, 71)
-    for index, glyph in ipairs(catalogue.types) do
-        view.types[glyph.id] = Button(view.glyphFilters, (index - 1) * FILTER_BUTTON_STEP, 0, FILTER_BUTTON_WIDTH, 31, glyph.label, function()
-            SetButton(view.types[glyphType], false)
-            glyphType = glyph.id
-            SetButton(view.types[glyphType], true)
-            ClearReview()
-            RefreshList(true)
-        end, glyph.icon)
+
+    local function SelectType(id)
+        SetButton(view.types[glyphType], false)
+        glyphType = id
+        SetButton(view.types[glyphType], true)
+        ClearReview()
+        RefreshList(true)
     end
+
+    if UI.GlyphTypeSelector then
+        view.types = UI.GlyphTypeSelector(view.glyphFilters, SelectType)
+    else
+        view.types = {}
+
+        for index, glyph in ipairs(catalogue.types) do
+            local x = (index - 1) * FILTER_BUTTON_STEP
+            view.types[glyph.id] = Button(view.glyphFilters, x, 0, FILTER_BUTTON_WIDTH, 31, glyph.label, function()
+                SelectType(glyph.id)
+            end, glyph.icon)
+        end
+    end
+
     SetButton(view.types[glyphType], true)
+
     local levels, qualities = {}, {}
     for index, level in ipairs(catalogue.levels) do
         levels[index] = level[1]
@@ -1318,16 +1173,34 @@ local function CreateFilters(root)
     end)
 
     view.runeFilters = Place(wm:CreateControl(nil, root, CT_CONTROL), root, 24, 173, FILTER_WIDTH, 71)
-    for slot, label in ipairs(catalogue.runeLabels) do
-        view.runeSlots[slot] = Button(view.runeFilters, (slot - 1) * 150, 0, 142, 31, label, function()
-            ClearReview()
-            SelectRuneSlot(slot)
-        end)
+
+    local function SelectRuneType(slot)
+        ClearReview()
+        SelectRuneSlot(slot)
     end
+
+    if UI.TypeSelector then
+        local options = {}
+
+        for slot, label in ipairs(catalogue.runeLabels) do
+            options[slot] = { slot, label }
+        end
+
+        view.runeSlots = UI.TypeSelector(view.runeFilters, options, SelectRuneType)
+    else
+        view.runeSlots = {}
+
+        for slot, label in ipairs(catalogue.runeLabels) do
+            view.runeSlots[slot] = Button(view.runeFilters, (slot - 1) * 150, 0, 142, 31, label, function()
+                SelectRuneType(slot)
+            end)
+        end
+    end
+
     SetButton(view.runeSlots[runeSlot], true)
-    Button(view.runeFilters, 0, 39, 163, 23, "Undiscovered only", function(button)
-        undiscoveredOnly = not undiscoveredOnly
-        SetButton(button, undiscoveredOnly)
+
+    view.discoveryFilter = Button(view.runeFilters, 0, 39, 163, 23, "Undiscovered only", function()
+        undiscoveredOnly[runeSlot] = not undiscoveredOnly[runeSlot]
         ClearReview()
         RefreshList(true)
     end)
@@ -1351,7 +1224,7 @@ local function CreateFilters(root)
     end)
 
     view.craftFilters = Place(wm:CreateControl(nil, root, CT_CONTROL), root, 24, GLYPH_OPTIONS_Y, FILTER_WIDTH, 23)
-    local favouriteFilter = Button(view.craftFilters, 0, 0, 104, 23, "Favourites", function(button)
+    local favouriteFilter = Button(view.craftFilters, 0, 0, 104, 23, "Favorites", function(button)
         favouritesOnly = not favouritesOnly
         SetButton(button, favouritesOnly)
         ClearReview()
@@ -1364,133 +1237,116 @@ local function CreateFilters(root)
         RefreshList(true)
     end)
     SetButton(favouriteFilter, false)
-    view.extractFilters = Place(wm:CreateControl(nil, root, CT_CONTROL), root, 24, 171, FILTER_WIDTH, 23)
-    Button(view.extractFilters, 0, 0, 155, 23, "Include crafted", function(button)
-        includeCrafted = not includeCrafted
-        SetButton(button, includeCrafted)
-        ClearReview()
-        RefreshList(true)
-    end)
-    local bankedFilter = Button(view.extractFilters, 163, 0, 126, 23, "Show banked", function(button)
-        settings.showBankedGlyphs = not settings.showBankedGlyphs
-        SetButton(button, settings.showBankedGlyphs)
-        ClearReview()
-        RefreshList(true)
-    end)
-    SetButton(bankedFilter, settings.showBankedGlyphs)
-    view.selectVisible = Button(view.extractFilters, 297, 0, 127, 23, "Select visible", function()
-        for _, entry in ipairs(visibleEntries) do
-            if not entry.locked then
-                checked[entry.key] = true
-            end
-        end
-        ClearReview()
-        RefreshList(false, true)
-    end)
-end
-
-local function CreateDailyOptions(root)
-    view.dailyOptions = {}
-    local function Update()
-        for i, box in ipairs(view.dailyOptions) do
-            ZO_CheckButton_SetCheckState(box, settings.dailyAutomation >= i)
-            ZO_CheckButton_SetEnableState(box, settings.dailyAutomation >= i - 1)
-        end
-    end
-    for i, text in ipairs(dailyOptions) do
-        local box = wm:CreateControlFromVirtual(NAME .. "DailyOption" .. i, root, "ZO_CheckButton")
-        box:SetDimensions(20, 20)
-        box:SetAnchor(BOTTOMLEFT, root, BOTTOMLEFT, 24 + (i - 1) * 20,
-            -LIST_BOTTOM_MARGIN - (#dailyOptions - i) * DAILY_ROW_HEIGHT)
-        ZO_CheckButton_SetLabelText(box, text)
-        ZO_CheckButton_SetToggleFunction(box, function(_, checked)
-            if not stockControls or mode ~= "daily" then return end
-            settings.dailyAutomation = checked and i or i - 1
-            Update()
-        end)
-        view.dailyOptions[i] = box
-    end
-    Update()
 end
 
 local function CreateWritTools(root)
-    view.writTools = Place(wm:CreateControl(nil, root, CT_CONTROL), root, 24, 134, LIST_WIDTH, 30)
+    view.writTools = Place(wm:CreateControl(nil, root, CT_CONTROL), root, 24, UI.selectionTop, LIST_WIDTH, 30)
     local function UpdateWrits(selection, byName)
         if pendingAction then return end
         writSelection, sortWritsByName = selection, byName
         ClearReview()
         RefreshWrits(true)
     end
-    view.selectWrits = Button(view.writTools, 0, 0, 116, 30, "Select visible", function()
+    view.selectWrits, view.clearWrits = UI.SelectionButtons(view.writTools, 0, 0, function()
         UpdateWrits(writPlan.available, sortWritsByName)
-    end)
-    view.clearWrits = Button(view.writTools, 122, 0, 116, 30, "Clear selection", function()
+    end, function()
         UpdateWrits({}, sortWritsByName)
     end)
-    Label(view.writTools, 245, 0, 64, 30, "Sort by"):SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-    view.writQuality = Button(view.writTools, 315, 0, 74, 30, "Quality", function()
-        UpdateWrits(writSelection, false)
-    end)
-    view.writName = Button(view.writTools, 388, 0, 68, 30, "Name", function()
-        UpdateWrits(writSelection, true)
+    view.writQuality, view.writName = UI.WritSort(view.writTools, function(byName)
+        UpdateWrits(writSelection, byName)
     end)
 end
 
 local function CreateView()
-    local root = wm:CreateTopLevelWindow(NAME .. "Window")
-    root:SetDimensions(WIDTH, HEIGHT)
-    root:SetResizeHandleSize(14)
-    root:SetMovable(true)
-    root:SetClampedToScreen(true)
-    root:SetDrawTier(DT_MEDIUM)
-    root:SetMouseEnabled(true)
-    root:SetHidden(true)
-    view = { root = root, tabs = {}, types = {}, runeSlots = {} }
-    FitWindowToScreen()
-    root:SetHandler("OnMoveStop", function() SaveWindowPosition(root, settings.position) end)
-    root:SetHandler("OnResizeStop", function()
-        settings.height = root:GetDesiredHeight()
-        SaveWindowPosition(root, settings.position)
-    end)
-    local background = Panel(root, 0, 0, WIDTH, HEIGHT, { 0.10, 0.087, 0.073, 1 })
-    background:ClearAnchors()
-    background:SetAnchorFill(root)
-    local detailBackground = Panel(root, 504, 122, 495, HEIGHT - 123, { 0.069, 0.062, 0.055, 1 })
-    detailBackground:SetAnchor(BOTTOMLEFT, root, BOTTOMLEFT, 504, -1)
-    local resizeGrip = Panel(root, 0, 0, 34, 2, idle)
-    resizeGrip:SetCenterColor(0.42, 0.35, 0.28, 1)
-    resizeGrip:ClearAnchors()
-    resizeGrip:SetAnchor(BOTTOM, root, BOTTOM, 0, -6)
-    local header = Place(wm:CreateControl(nil, root, CT_CONTROL), root, 0, 0, 816, 76)
-    MakeDraggable(root, header)
-    Label(header, 24, 12, 300, 22, "LFRuneCrafter", "ZoFontGameSmall", gold)
-    Label(header, 24, 34, 300, 38, "Enchanting", "ZoFontWinH2")
-    view.returnButton = Button(ENCHANTING.control, 0, 0, 158, 32, "Use LFRuneCrafter", function() ShowAddon() end)
-    view.returnButton:ClearAnchors()
-    view.returnButton:SetAnchor(RIGHT, ENCHANTING.modeBarLabel, LEFT, -16, 0)
-    view.returnButton:SetHidden(true)
-    Button(root, 827, 26, 149, 32, "Use default UI", function()
-        RestoreStock(true)
-    end)
+    view = UI.StationFrame({
+        name = NAME, settings = settings, minHeight = HEIGHT, title = "Enchanting",
+        stock = ENCHANTING, backWidth = 158,
+        onReturn = ShowAddon, onDefault = function() RestoreStock(true) end,
+    })
+
+    if protection then
+        protection:Watch(view.root, function()
+            if not stockControls then return end
+            if mode == "extract" then return InvalidateCatalogue() end
+
+            if pendingAction and pendingAction.batch then
+                (pendingAction.batch.sequence or pendingAction.request):Stop()
+            end
+
+            if mode == "furniture" then view.furniture:Invalidate() end
+
+            ClearReview()
+            ReloadPage()
+        end, true)
+    end
+
+    local root = view.root
+
+    if writSounds then writSounds:Watch(root) end
+
     local tabs = {
         { "glyphs", "Glyphs", "EsoUI/Art/Crafting/smithing_tabIcon_creation_up.dds" },
         { "runes", "Runes", "EsoUI/Art/Crafting/enchantment_tabicon_aspect_up.dds" },
         { "extract", "Extract", "EsoUI/Art/Crafting/enchantment_tabIcon_deconstruction_up.dds" },
-        { "furniture", "Furniture", "EsoUI/Art/Crafting/provisioner_indexIcon_furnishings_up.dds" },
-        { "daily", "Daily writs", "EsoUI/Art/Inventory/inventory_tabIcon_quest_up.dds", 116 },
-        { "master", "Master writs", "EsoUI/Art/TradingHouse/Tradinghouse_Master_Writ_Up.dds", 138 },
     }
     local tabX = 24
     for _, info in ipairs(tabs) do
         local width = info[4] or FILTER_BUTTON_WIDTH
-        view.tabs[info[1]] = Button(root, tabX, 81, width, 32, info[2], function()
+        view.tabs[info[1]] = Button(root, tabX, 80, width, 32, info[2], function()
             ChangeMode(info[1])
         end, info[3])
         view.tabs[info[1]].texturePath = info[3]
         tabX = tabX + width + 6
     end
+    UI.CraftingTabs(root, view.tabs, ChangeMode, {
+        furniture = "furniture", daily = "daily", master = "master",
+    })
 
-    local searchBG, search = Edit(root, 24, 136, FILTER_WIDTH, "Search glyphs or runes", true)
+    if UI.StyleTabs then UI.StyleTabs(view) end
+
+    view.extraction = LibLFCrafting.Extraction.Create({
+        parent = root, name = NAME,
+        typeSelector = UI.GlyphTypeSelector,
+        active = function()
+            return stockControls and mode == "extract" and GetCraftingInteractionType() == CRAFTING_TYPE_ENCHANTING
+        end,
+        pending = function() return pendingAction ~= nil end,
+        bank = function() return settings.showBankedGlyphs end,
+        setBank = function(value) settings.showBankedGlyphs = value end,
+        begin = function() BeginAction() end,
+        failed = FinishAction,
+    })
+    view.content = wm:CreateControl(nil, root, CT_CONTROL)
+    view.content:SetAnchorFill(root)
+    local content = view.content
+    local function ReturnToFurniture()
+        root:SetHidden(false)
+        ReloadPage()
+    end
+    view.previewController = LibLFCrafting.Preview.Create({
+        name = NAME, scene = ENCHANTING_SCENE,
+        active = function()
+            return stockControls and mode == "furniture" and not pendingAction and CanShowKeyboardStation()
+                and GetCraftingInteractionType() == CRAFTING_TYPE_ENCHANTING
+        end,
+        closed = ReturnToFurniture,
+        failed = function()
+            ReturnToFurniture()
+            view.furniture:PreviewFailed()
+        end,
+    })
+    view.furniture = LibLFCrafting.Furniture.Create({
+        parent = view.root, name = NAME,
+        preview = view.previewController, favourites = settings.favourites,
+        keyPrefix = "furniture:", locked = catalogue.IsCreationLocked,
+        active = function()
+            return stockControls and mode == "furniture" and CanShowKeyboardStation()
+                and GetCraftingInteractionType() == CRAFTING_TYPE_ENCHANTING
+        end,
+        pending = function() return pendingAction end,
+        begin = function() BeginAction() end,
+    })
+    local searchBG, search = Edit(content, 24, 136, FILTER_WIDTH, "Search glyphs or runes", true)
     view.searchBG, view.search = searchBG, search
     search:SetMaxInputChars(100)
     search:SetHandler("OnTextChanged", function()
@@ -1500,19 +1356,23 @@ local function CreateView()
         end
     end)
 
-    CreateFilters(root)
-    CreateWritTools(root)
-    CreateDailyOptions(root)
+    CreateFilters(content)
+    CreateWritTools(content)
+    dailyOptions:Create(content, NAME, {
+        width = LIST_WIDTH, margin = LIST_BOTTOM_MARGIN,
+        active = function() return stockControls and mode == "daily" and CanShowKeyboardStation() end,
+    })
     view.list = CreateList("Items", 24, GLYPH_LIST_Y, LIST_WIDTH, LIST_BOTTOM_MARGIN, false)
     local headerWidth = view.list:GetNamedChild("Contents"):GetWidth() - ROW_PADDING - 2
-    view.listHeader = Label(root, 0, 0, headerWidth, 18, "Glyph", "ZoFontGameSmall", muted)
+    view.listHeader = Label(content, 0, 0, headerWidth, 18, "Glyph", "ZoFontGameSmall", muted)
     view.listCount = Label(view.listHeader, headerWidth - 100, 0, 100, 18, "Can craft", "ZoFontGameSmall", muted)
     view.listCount:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     view.empty = Label(view.list, 4, 4, LIST_WIDTH - 16, 32, "No matches.", nil, muted)
 
-    view.titleIcon = Icon(root, 526, 144, 38)
-    view.title = Label(root, 575, 133, 328, 58, "", "ZoFontWinH3")
+    view.titleIcon = Icon(content, 526, 144, 38)
+    view.title = Label(content, 575, 133, 328, 58, "", "ZoFontWinH3")
     view.title:SetMaxLineCount(2)
+    view.title:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     view.title:SetMouseEnabled(true)
     view.title:SetHandler("OnMouseEnter", function(control) ShowTooltip(control, view.titleLink) end)
     view.title:SetHandler("OnMouseExit", function() ClearTooltip(ItemTooltip) end)
@@ -1521,30 +1381,28 @@ local function CreateView()
             ZO_LinkHandler_InsertLink(view.titleLink)
         end
     end)
-    view.subtitle = Label(root, 526, 196, 440, 26, "", "ZoFontGame", muted)
-    view.effect = Label(root, 526, 225, 442, 54, "", "ZoFontGame", ivory)
-    view.effect:SetMaxLineCount(3)
-    view.favourite = Button(root, 925, 147, 44, 32, "☆", function()
+    view.subtitle = Label(content, 526, SUBTITLE_TOP, 440, 26, "", "ZoFontGame", muted)
+    view.effect = Label(content, 526, EFFECT_TOP, 442, EFFECT_MIN_HEIGHT, "", "ZoFontGame", ivory)
+    view.favourite = Button(content, 925, 147, 44, 32, "", function()
         local entry = selected[mode]
         settings.favourites[entry.key] = not settings.favourites[entry.key] or nil
         ClearReview()
         RefreshList(false)
-    end, nil, "Add to favourites")
-    view.clearRunes = Button(root, 913, 147, 56, 32, "Clear", function()
+    end, nil, "Add to favorites")
+    view.favourite.icon = Icon(view.favourite, 10, 4, 24, FAVOURITE_TEXTURE)
+    view.clearRunes = Button(content, 913, 147, 56, 32, "Clear", function()
         runePicks = {}
         WriteQuantity(1)
         ClearReview()
         SelectRuneSlot(1)
     end)
-    view.detailHeading = Label(root, 526, 287, 440, 23, "", "ZoFontGameSmall", gold)
+    view.detailHeading = Label(content, 526, 287, 440, 23, "", "ZoFontGameSmall", gold)
     view.detailList = CreateList("Details", 526, 314, DETAIL_WIDTH, FOOTER_HEIGHT + FOOTER_BOTTOM_MARGIN + 2, true)
     local right = view.detailList:GetNamedChild("Contents"):GetWidth() - ROW_PADDING
     view.countHeading = Label(view.detailHeading, right - COUNT_WIDTH, 0, COUNT_WIDTH, 23,
-        "needed / available", "ZoFontGameSmall", gold)
+        "Needed / available", "ZoFontGameSmall", gold)
     view.countHeading:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-    local footer = wm:CreateControl(nil, root, CT_CONTROL)
-    footer:SetAnchor(BOTTOMLEFT, root, BOTTOMLEFT, 526, -FOOTER_BOTTOM_MARGIN)
-    footer:SetDimensions(443, FOOTER_HEIGHT)
+    local footer = UI.Footer(content, view.root)
     view.status = Label(footer, 0, 0, 440, 37, "", "ZoFontGameSmall", muted)
     view.status:SetMaxLineCount(2)
     view.quantityLabel = Label(footer, 0, 49, 68, 30, "Quantity", "ZoFontGameSmall", muted)
@@ -1565,11 +1423,12 @@ local function CreateView()
         WriteQuantity(limit)
         RefreshDetail(false)
     end)
-    view.cancel = Button(footer, 189, 49, 67, 30, "Cancel", function()
+    view.cancel = Button(footer, 202, 45, UI.actionWidth, UI.actionHeight, "Cancel", function()
         ClearReview()
         RefreshDetail(false)
     end)
-    view.action = Button(footer, 264, 49, 179, 30, "Craft", PerformAction)
+    view.action = UI.CraftButton(footer, { onClick = PerformAction })
+    view.confirmation = UI.Confirmation(footer, view.action, view.cancel, 202, 45, 3, view.status)
     view.message = Label(footer, 0, 89, 442, 30, "", "ZoFontGameSmall", gold)
     WriteQuantity(1)
 end
@@ -1577,29 +1436,19 @@ end
 local DEFAULT_MARK_COMPLETED = true
 local function RegisterSettings()
     local applyMarkers = writs.InitializeInventoryMarkers(settings)
-    local menu = LibAddonMenu2
-    if not menu then return end
-
-    local panelName = NAME .. "Settings"
-    menu:RegisterAddonPanel(panelName, {
-        type = "panel", name = NAME, registerForDefaults = true, registerForRefresh = true,
-    })
-    menu:RegisterOptionControls(panelName, {
-        {
-            type = "checkbox",
-            name = "Mark completed writs in inventory",
-            tooltip = "Show a green tick on sealed enchanting writs when your backpack contains a matching glyph made by this character.",
-            default = DEFAULT_MARK_COMPLETED,
-            getFunc = function() return settings.markCompleted end,
-            setFunc = function(value)
-                settings.markCompleted = value
-                applyMarkers()
-            end,
-        },
+    LibLFCrafting.DailyWrits.RegisterSettings(NAME, dailyOptions, {
+        type = "checkbox", default = DEFAULT_MARK_COMPLETED,
+        tooltip = "Show a green tick on sealed enchanting writs when you have a matching glyph left after covering accepted writs.",
+        getFunc = function() return settings.markCompleted end,
+        setFunc = function(value)
+            settings.markCompleted = value
+            applyMarkers()
+        end,
+    }, {
         {
             type = "checkbox",
             name = "Play rune name sounds",
-            tooltip = "Speak rune names when crafting glyphs. Turn this off to mute rune names for all your characters, including Lazy Writ Crafter writs.",
+            tooltip = "Speak rune names when crafting glyphs. Turn this off to mute both manual and automated crafting on all your characters.",
             default = true,
             getFunc = function() return accountSettings.playRuneNameSounds end,
             setFunc = function(value)
@@ -1609,8 +1458,8 @@ local function RegisterSettings()
         },
         {
             type = "checkbox",
-            name = "Play rune names for Lazy Writ Crafter",
-            tooltip = "Also speak rune names for Lazy Writ Crafter daily writs. Master writs are always silent.",
+            name = "Play rune sounds for automated crafting",
+            tooltip = "Speak rune names when LFRuneCrafter or Lazy Writ Crafter automatically crafts a daily writ. Master writs are always silent.",
             default = false,
             disabled = function() return not accountSettings.playRuneNameSounds end,
             getFunc = function() return accountSettings.playWritRuneNameSounds end,
@@ -1626,7 +1475,7 @@ end
 local function LoadSettings()
     local defaults = {
         level = 1, quality = 4, favourites = {}, position = {},
-        height = HEIGHT, showBankedGlyphs = true, markCompleted = DEFAULT_MARK_COMPLETED,
+        height = HEIGHT, showBankedGlyphs = false, markCompleted = DEFAULT_MARK_COMPLETED,
     }
     settings = ZO_SavedVars:NewCharacterIdSettings(NAME .. "SavedVariables", 1, nil, defaults)
     if not IsFiniteNumber(settings.height) or settings.height < HEIGHT then
@@ -1652,10 +1501,7 @@ local function LoadSettings()
     if type(settings.markCompleted) ~= "boolean" then
         settings.markCompleted = defaults.markCompleted
     end
-    local level = settings.dailyAutomation
-    if not IsFiniteNumber(level) or level < 0 or level > #dailyOptions or level % 1 ~= 0 then
-        settings.dailyAutomation = 0
-    end
+    dailyOptions = LibLFCrafting.DailyWrits.Options({ settings = settings, skill = CRAFTING_TYPE_ENCHANTING })
     if not catalogue.levels[settings.level] then
         settings.level = defaults.level
     end
@@ -1686,11 +1532,13 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addon)
     end
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ADD_ON_LOADED)
     LoadSettings()
+    dailyOptions:Register(CRAFTING_TYPE_ENCHANTING, { station = DailyStationStatus })
+    LibLFCrafting.MasterWrits.RegisterResultFilter(NAME, SuppressWritResult)
     runeNamePlayer = ZO_QueuedSoundPlayer:New()
     ZO_PreHook(CRAFTING_RESULTS.enchantSoundPlayer, "PlaySound", SuppressStationRuneVoices)
     SecurePostHook("CraftEnchantingItem", OnWritGlyphSubmitted)
-    RegisterSettings()
     CreateView()
+    RegisterSettings()
     ENCHANTING_SCENE:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_SHOWING and CanShowKeyboardStation() then
             -- ESO refreshes the scene's fragments after the showing callbacks return.
@@ -1709,28 +1557,50 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addon)
         if stockControls then
             RestoreStock(true)
         elseif ENCHANTING_SCENE:IsShowing() then
-            ShowAddon()
+            ShowAddon(nil, true)
         else
             d("LFRuneCrafter: Open an enchanting station in keyboard mode.")
         end
     end
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_SCREEN_RESIZED, FitWindowToScreen)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_RECIPE_LEARNED, function()
-        furniture, byMode.furniture = nil, nil
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_SCREEN_RESIZED, function()
+        view.fit()
+        if stockControls and (mode == "glyphs" or mode == "runes") then LayoutDetails() end
+    end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function()
+        if not ENCHANTING_SCENE:IsShowing() then return end
+        if IsInGamepadPreferredMode() then
+            if stockControls then
+                RestoreStock(true)
+                useDefaultUI = false
+            else
+                RestoreStockFragments(true)
+            end
+            view.back:SetHidden(true)
+        elseif useDefaultUI then
+            view.back:SetHidden(false)
+        else
+            ShowAddon()
+        end
+    end)
+    local function RecipesLearnt()
+        view.furniture:Invalidate()
         if mode == "furniture" then
             ScheduleRefresh()
         end
-    end)
+    end
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_RECIPE_LEARNED, RecipesLearnt)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_MULTIPLE_RECIPES_LEARNED, RecipesLearnt)
     local function QuestChanged(_, index)
-        if dailyRequest and index == dailyRequest.questIndex then UpdateDailyRequest() end
-        if mode == "daily" then ScheduleRefresh() end
+        dailyRequests:QuestChanged(index)
+        if WritMode() then ScheduleRefresh() end
     end
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_QUEST_CONDITION_COUNTER_CHANGED, QuestChanged)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_QUEST_ADVANCED, QuestChanged)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_QUEST_LIST_UPDATED, QuestChanged)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_QUEST_ADDED, QuestChanged)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_QUEST_REMOVED, function(_, _, index)
-        if dailyRequest and index == dailyRequest.questIndex then dailyRequest = nil end
-        if mode == "daily" then ScheduleRefresh() end
+        dailyRequests:Remove(index)
+        if WritMode() then ScheduleRefresh() end
     end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_CRAFT_STARTED, OnCraftingStateChanged)
     CALLBACK_MANAGER:RegisterCallback("CraftingAnimationsStarted", OnCraftingStateChanged)
@@ -1741,30 +1611,26 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addon)
         end
     end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_CRAFT_COMPLETED, function(_, skill)
-        if dailyRequest and not dailyRequest.succeeded and skill == CRAFTING_TYPE_ENCHANTING then
-            dailyRequest.succeeded = true
-            UpdateDailyRequest()
+        if skill == CRAFTING_TYPE_ENCHANTING then
+            local handled = writs.channel:Complete()
+            dailyRequests:Check()
+            if handled then return end
         end
         if pendingAction and pendingAction.batch then
-            local action = pendingAction
             if skill ~= CRAFTING_TYPE_ENCHANTING then return FinishAction("Another craft started.") end
-            if not action.completed then
-                action.completed = true
-                zo_callLater(function() CheckWritResult(action, 0) end, 100)
-            end
             return
         end
         if pendingAction and (skill == CRAFTING_TYPE_ENCHANTING
             or (pendingAction.mode == "furniture" and skill == CRAFTING_TYPE_PROVISIONING)) then
-            FinishAction(pendingAction.mode == "extract" and "Extraction finished." or "Crafting finished.")
+            local extracted = pendingAction.mode == "extract"
+            FinishAction(extracted and "Extraction finished." or "Crafting finished.", extracted)
         end
         ScheduleRefresh()
     end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_CRAFT_FAILED, function(_, result)
-        if dailyRequest and not dailyRequest.succeeded then dailyRequest = nil end
-        if pendingAction then
-            FinishAction(GetString("SI_TRADESKILLRESULT", result))
-        end
+        local message = GetString("SI_TRADESKILLRESULT", result)
+        writs.channel:Fail(message)
+        if pendingAction and not pendingAction.request then FinishAction(message) end
         ScheduleRefresh()
     end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_NON_COMBAT_BONUS_CHANGED, function()

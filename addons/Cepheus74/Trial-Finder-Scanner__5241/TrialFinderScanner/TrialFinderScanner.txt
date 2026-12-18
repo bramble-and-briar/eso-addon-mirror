@@ -1,0 +1,9 @@
+## Title: Trial Finder Scanner
+## Description: Scans ESO Group Finder across Normal and Veteran trials for all open groups looking for specific roles, with auto-scan, auto-disable, and debug tools.
+## Author: AI / PE @Cepheus74
+## Version: 0.51.49
+## APIVersion: 101051
+## SavedVariables: TrialFinderScannerSV
+## OptionalDependsOn: LibAddonMenu-2.0
+
+TrialFinderScanner.lua

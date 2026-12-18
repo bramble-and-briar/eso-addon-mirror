@@ -788,7 +788,7 @@ local function SaveShared(from, values)
             table.remove(list, i)
             table.insert(list, 1, build)
             Say(ME:Accent(from) .. " updated |c" .. NAME_COLOR .. build.name
-                .. "|r. It's in Builds → Shared Builds.")
+                .. "|r. It's in Builds > Shared Builds.")
             local parts = Parts()
             if parts then parts.Refresh() end
             return
@@ -797,7 +797,7 @@ local function SaveShared(from, values)
     table.insert(list, 1, build)
     while #list > MAX_SHARED do table.remove(list) end
     Say(ME:Accent(from) .. " shared |c" .. NAME_COLOR .. build.name
-        .. "|r with you. It's in Builds → Shared Builds.")
+        .. "|r with you. It's in Builds > Shared Builds.")
     local parts = Parts()
     if parts then parts.Refresh() end
 end

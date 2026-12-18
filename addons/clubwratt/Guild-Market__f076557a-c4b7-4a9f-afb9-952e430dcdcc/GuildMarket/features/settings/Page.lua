@@ -258,8 +258,10 @@ local function PartRows(page)
     .. "on the tooltip of every item you look at. Off: the game's item tooltips are left as the game makes them, and "
     .. "Market button on items is off too." .. AFTER)
   Switch(page, "Market button on items", PARTS.lookup, function()
-    return "On: on an item in your inventory, your bank, a vendor or a crafting station, holding the Market "
-      .. "button at the bottom of the screen shows that item in the Market. It needs Prices on item tooltips"
+    return "On: on an item in your inventory or your bank, holding the Market button at the bottom of the screen "
+      .. "shows that item in the Market, and at a vendor or a crafting station its card; in the chat, holding the Market "
+      .. "button on an item someone posted shows it in the Market, and holding View Listings, where no other add-on uses "
+      .. "that button, shows its listings. It needs Prices on item tooltips"
       .. (Settings.Get(PARTS.tooltips) == true and "." or ", which is off, so this is off too.") .. AFTER
   end)
   Switch(page, "Market in the main menu", PARTS.menu, "On: the main menu has a Market entry under Inventory, and "
@@ -269,8 +271,9 @@ local function PartRows(page)
     .. "Off: it listens to none of the game's screens and shows no spinner; it works as at a menu at a guild "
     .. "trader and on its own screens, and as in the world everywhere else." .. AFTER)
   Switch(page, "Work in the background", PARTS.background, "On: Guild Market keeps working while you are away from "
-    .. "guild traders and its own screens (reading your guilds' sales, working out prices). Off: it works only while "
-    .. "a guild trader or one of its screens is open; what it was doing waits there for you." .. AFTER)
+    .. "guild traders and its own screens (reading your guilds' sales, working out prices), a little each frame; "
+    .. "what would hold a frame waits for a guild trader or one of its screens. Off: it works only while a guild "
+    .. "trader or one of its screens is open; what it was doing waits there for you." .. AFTER)
   Switch(page, "Market buttons at guild traders", PARTS.trader, "On: at a guild store, holding the Market button on "
     .. "an item of a search, of your bag to sell or of your listings shows that item's listings in Guild Market, and on "
     .. "the Sell tab so does holding Square, in the place of the game's Search For Item. Off: the guild store's "

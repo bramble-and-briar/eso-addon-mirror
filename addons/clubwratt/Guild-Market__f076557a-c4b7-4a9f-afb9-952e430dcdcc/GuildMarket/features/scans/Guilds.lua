@@ -1,7 +1,8 @@
--- YourGuilds: the words of his guilds' sales, which the rows of the Scans and of Your Guilds say, and the action back
--- from Your Guilds to the Scans. Your Guilds itself is the Scans' view narrowed to his guilds (features/scans/Scans:
--- the view `guilds`), so a guild of his shows there exactly as on the Scans, made by the one row maker (TraderRows).
+-- YourGuilds: the words of his guilds' sales and of an estimate, which the rows of the Scans, of the Districts and of
+-- a district's Stalls say, and the action back from the Districts to the Scans.
 --
+--   YourGuilds.Marked(text, source) -> text   a figure's words marked by where it came from (TraderTable.Source): the
+--                         one place that says the marks, for a sold a day and for a sell rate alike
 --   YourGuilds.Sold(estimate, rate, source) -> text or nil   a sales a day in words, by where the estimate came
 --                         from (TraderTable.Source): "~E" measured by his full scans, "E+" at least what his scans
 --                         stopped early found, "E?" a guess from its town; with his guild's real rate R, "~E (R)"
@@ -13,7 +14,7 @@
 --                         guilds". The words beside his guild's row say its own, then all of them where he has more
 --                         than one (James, 2026-12-12: "It was nice seeing my guilds total \"take\" ... maybe on the
 --                         tooltip cards now?")
---   action "traderScans"  left stick (L3), "Trader Scans", rowless: Shell.Back()
+--   action "traderScans"  left stick (L3), "Trader Scans", rowless, on the Districts: Shell.Back()
 local GM = GuildMarket
 local Text = GM.Text
 local Actions = GM.Actions
@@ -30,8 +31,12 @@ local WORDS = "%s: %s sold in the last %s for %s gold, about %s a day and %s gol
 local MEASURED, ATLEAST, GUESSED = GM.TraderTable.MEASURED, GM.TraderTable.ATLEAST, GM.TraderTable.GUESSED
 local BEFORE = { [MEASURED] = "~", [ATLEAST] = "", [GUESSED] = "" }
 local AFTER = { [MEASURED] = "", [ATLEAST] = "+", [GUESSED] = "?" }
+function YourGuilds.Marked(text, source)
+  return BEFORE[source] .. text .. AFTER[source]
+end
+
 local function Estimated(estimate, source)
-  return BEFORE[source] .. Text.Gold(estimate) .. AFTER[source]
+  return YourGuilds.Marked(Text.Gold(estimate), source)
 end
 
 -- What a trader sells a day in words, in the Scans' Sold/Day: the estimate, then his guild's real rate in

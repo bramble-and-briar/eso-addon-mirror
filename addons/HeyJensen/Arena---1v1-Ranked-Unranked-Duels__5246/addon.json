@@ -18,7 +18,7 @@
     "Arena"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5246/",
-  "fingerprint": "16d01a5642541bc640c9bf6bc5de3ae86a91b313390bc7d40d764f02bead11be",
+  "fingerprint": "0bf40c18d44b8395243738992ad1fbf8f063269137cacc36f5d3009998cf5443",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19455.png",
     "https://cdn-eso.mmoui.com/preview/pvw19454.png"
@@ -29,11 +29,11 @@
   "source_id": "5246",
   "source_url": "https://www.esoui.com/downloads/info5246-Arena-1v1RankedUnrankedDuels.html",
   "stats": {
-    "downloads": 5,
+    "downloads": 32,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 23
   },
   "title": "Arena - 1v1 Ranked & Unranked Duels",
-  "updated_at": 1797468965000,
-  "version": "0.2.0"
+  "updated_at": 1797534865000,
+  "version": "0.3.0"
 }

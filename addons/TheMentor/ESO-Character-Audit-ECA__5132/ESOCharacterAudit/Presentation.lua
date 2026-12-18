@@ -1,6 +1,8 @@
 -- Presentation only: never changes persisted raw data or game items.
-ESOCharacterAudit_Presentation={}
-local P=ESOCharacterAudit_Presentation
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.Presentation={}
+local P=ECA.Presentation
 local bags={BAG_WORN='Equipped gear',BAG_BACKPACK='Backpack',BAG_BANK='Personal bank',BAG_SUBSCRIBER_BANK='ESO Plus bank',BAG_VIRTUAL='Craft bag',BAG_GUILDBANK='Guild bank',BAG_COMPANION_WORN='Companion equipment',BAG_FURNITURE_VAULT='Furniture vault',BAG_BUYBACK='Buyback',BAG_VENGEANCE='Vengeance inventory'}
 local numbers={ONE=1,TWO=2,THREE=3,FOUR=4,FIVE=5,SIX=6,SEVEN=7,EIGHT=8,NINE=9,TEN=10}
 function P.Bag(k)
@@ -40,6 +42,7 @@ function P.AchievementName(v)
  if type(zo_strformat)=='function' then
   local ok,formatted=pcall(zo_strformat,raw)
   if ok and type(formatted)=='string' and formatted~='' and not formatted:find('<<',1,true) then return formatted end
+  if not ok and ECA.ReportReadFailure then ECA.ReportReadFailure('zo_strformat',formatted) end
  end
  -- If the native formatter is unavailable, show both supplied forms rather than raw markup.
  local readable=raw:gsub('<<player{([^{}<>]+)}>>',function(forms) return (forms:gsub('/', ' / ')) end)

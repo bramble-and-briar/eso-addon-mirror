@@ -6,6 +6,19 @@
 
 local AS = FurysAccountSync
 
+-- 2026.12.17.01 (Albert: the same way as the Quality of Life armory move): character builds move
+-- to Fury's Armory. While it is on, Fury's Armory brings these builds over (once, as shared
+-- builds) and this builds section steps aside. Nothing here is changed or deleted.
+function AS.BuildsMoved()
+    local FA = FurysArmory
+    return FA ~= nil and FA.SV ~= nil and FA.SV() ~= nil and FA.IsOn ~= nil and FA.IsOn()
+end
+
+-- Is the builds section in use: turned on, and not handed to Fury's Armory.
+function AS.BuildsShown()
+    return AS.SV().builds_on == true and not AS.BuildsMoved()
+end
+
 local BARS          = {
     { category = HOTBAR_CATEGORY_PRIMARY },
     { category = HOTBAR_CATEGORY_BACKUP },

@@ -21,6 +21,9 @@
 --   "Could not scan: this search has filters set. Clear them and search again."
 --                                                                        the filters could not be cleared
 --   "Trader scans are being forgotten. Scan once that is done."          Scan Trader while Forget trader scans runs
+--   "Not scanning: the game had a problem with its save file, so what is scanned now may not be saved. Close the
+--    game and start it again to scan."                                   Scan Trader after the game's save error
+--                                                                        in this game run (capture/SaveError)
 -- A scan's start and its end are in the log and on the screen, not in a message. A press that begins one writes one
 -- line as the scan begins: the button's words, the page and the search it was pressed on, and where the store was
 -- opened:
@@ -79,6 +82,8 @@ local REFUSED = {
   ["no trader"] = "Could not scan: the game does not name this trader's guild.",
   filters = "Could not scan: this search has filters set. Clear them and search again.",
   forgetting = "Trader scans are being forgotten. Scan once that is done.",
+  ["save error"] = "Not scanning: the game had a problem with its save file, so what is scanned now may not be saved. "
+    .. "Close the game and start it again to scan.",
 }
 
 -- The search a page of results is of, in words.

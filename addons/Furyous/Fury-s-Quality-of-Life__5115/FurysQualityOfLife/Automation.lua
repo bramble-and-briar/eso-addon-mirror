@@ -246,8 +246,10 @@ end
 
 ------------------------------------------------------------------------------
 -- Open all and Fillet all: one item at a time, waiting until the game has handled each one.
--- Addons can only use items outside combat. Stops in combat, at the free bag slots you pick, when
--- an item doesn't open, or when the button is pressed again.
+-- Addons can only use items outside combat. Stops in combat, at the free bag slots you pick, or
+-- when the button is pressed again. 2026.12.17.03: an item that doesn't open is skipped (named in
+-- the last line) instead of stopping the run, and a runebox whose collectible you already own is
+-- left alone, like the game's tooltip "Already in your collection".
 ------------------------------------------------------------------------------
 local RUN_NAME = EVENT_NAME .. "Run"
 local STEP_MS = 250
@@ -264,7 +266,7 @@ local CONTAINER_TYPES = {
     [ITEMTYPE_CONTAINER_STACKABLE] = true,
 }
 
-local run   -- { kind, done, slot, count, startedAt, usedAt, readyAt, quiet }
+local run   -- { kind, done, slot, count, startedAt, usedAt, readyAt, quiet, skip, skipped }
 
 -- 2026.12.14.10: bonus containers opened as they land (idea from Kyzderp's Derps by Kyzeragon,
 -- credited on the ESOUI page only). By their English names, A to Z; each has its own tick (on).
@@ -285,12 +287,23 @@ local function IsBonus(slot)
     return key ~= nil and QOL.SV()[key] ~= false
 end
 
+-- 2026.12.17.03: a runebox (or other container that grants a collectible) you already own can't
+-- be opened ("You've already unlocked that collectible."). Same check as the game's item tooltip.
+local function AlreadyOwned(slot)
+    local collectibleId = GetItemLinkContainerCollectibleId(GetItemLink(BAG_BACKPACK, slot))
+    if collectibleId == 0 then return false end
+    if IsCollectibleOwnedByDefId(collectibleId) then return true end
+    return GetCollectibleCategoryType(collectibleId) == COLLECTIBLE_CATEGORY_TYPE_COMBINATION_FRAGMENT
+        and not CanCombinationFragmentBeUnlocked(collectibleId)
+end
+
 local function Wanted(kind, slot)
     if IsItemPlayerLocked(BAG_BACKPACK, slot) then return false end
+    if run and run.skip[slot] then return false end
     local itemType = GetItemType(BAG_BACKPACK, slot)
-    if kind == "open" then return CONTAINER_TYPES[itemType] == true end
-    if kind == "bonus" then return CONTAINER_TYPES[itemType] == true and IsBonus(slot) end
-    return itemType == ITEMTYPE_FISH
+    if kind == "fillet" then return itemType == ITEMTYPE_FISH end
+    if not CONTAINER_TYPES[itemType] or AlreadyOwned(slot) then return false end
+    return kind == "open" or IsBonus(slot)
 end
 
 local function CountWanted(kind)
@@ -318,6 +331,7 @@ local function Stop(reason)
     EVENT_MANAGER:UnregisterForUpdate(RUN_NAME)
     local verb = run.kind == "fillet" and "Filleted " or "Opened "
     local text = verb .. Words(run.kind, run.done) .. "."
+    if #run.skipped > 0 then text = text .. " Skipped (didn't open): " .. table.concat(run.skipped, ", ") .. "." end
     if reason then text = text .. " Stopped: " .. reason end
     -- Auto fillet stays quiet unless something stopped it. 2026.12.13.19: that line follows the chat
     -- levels (important); Open all and Fillet all are answers to a click and always show.
@@ -356,7 +370,11 @@ local function Step()
             run.slot = nil
             run.readyAt = GetGameTimeMilliseconds() + SETTLE_MS   -- let the game catch up
         elseif waited > GIVE_UP_MS then
-            Stop(zo_strformat("<<1>> didn't open.", GetItemName(BAG_BACKPACK, run.slot)))
+            -- 2026.12.17.03: skip it and go on with the rest (it used to stop the whole run)
+            run.skip[run.slot] = true
+            table.insert(run.skipped, zo_strformat("<<1>>", GetItemName(BAG_BACKPACK, run.slot)))
+            run.slot = nil
+            run.readyAt = GetGameTimeMilliseconds() + SETTLE_MS
         elseif GetGameTimeMilliseconds() - run.usedAt > RETRY_MS then
             run.usedAt = GetGameTimeMilliseconds()
             CallSecureProtected("UseItem", BAG_BACKPACK, run.slot)   -- the game ignored it: once more
@@ -386,7 +404,7 @@ local function Start(kind, quiet)
         QOL.Msg(kind == "open" and "No containers in your bag." or "No fish in your bag.")
         return
     end
-    run = { kind = kind, done = 0, quiet = quiet }
+    run = { kind = kind, done = 0, quiet = quiet, skip = {}, skipped = {} }
     QOL.RefreshOpenAllButtons()
     EVENT_MANAGER:RegisterForUpdate(RUN_NAME, STEP_MS, Step)
     Step()
@@ -627,6 +645,73 @@ function QOL.RefreshStolenLoot()
     end
 end
 
+------------------------------------------------------------------------------
+-- Skip the first dialog (2026.12.17.04; .05 Deconstruct in, Guild bank + Guild store out; .06 Fence
+-- and Launder in): talking to a banker, merchant and so on opens what they offer at once, one switch
+-- per service (all off to begin with). Not when they have a quest for you, and never while Shift is
+-- held. When a person offers more than one switched-on service, the first in this list wins.
+-- Registered only while at least one switch is on.
+------------------------------------------------------------------------------
+local SKIP_NAME = EVENT_NAME .. "SkipDialog"
+QOL.SKIP_DIALOG = { "skipBank", "skipMerchant", "skipFence", "skipLaunder", "skipArmory", "skipDecon", "skipStable" }   -- the order they win
+local QUEST_CHATTER = {
+    [CHATTER_START_NEW_QUEST_BESTOWAL] = true,
+    [CHATTER_START_COMPLETE_QUEST] = true,
+    [CHATTER_START_ADVANCE_COMPLETABLE_QUEST_CONDITIONS] = true,
+    [CHATTER_START_GIVE_ITEM] = true,
+}
+
+-- Which switched-on services this person offers, as switch -> option number.
+-- A fence is a store whose list also has a Launder option (the game's own word, any language);
+-- there the Merchant switch stays out, the Fence switch takes the store and Launder the launder.
+local function Offered(optionCount)
+    local launderWord = zo_strlower(GetString(SI_FENCE_LAUNDER_TAB))
+    local deconText = GetString(SI_INTERACT_OPTION_UNIVERSAL_DECONSTRUCTION)
+    local found, shop, launder = {}, nil, nil
+    for index = 1, optionCount do
+        local optionText, optionType, _, isImportant = GetChatterOption(index)
+        if isImportant or QUEST_CHATTER[optionType] then return nil end   -- a quest: show the dialog
+        if optionType == CHATTER_START_BANK then found.skipBank = found.skipBank or index
+        elseif optionType == CHATTER_START_ARMORY then found.skipArmory = found.skipArmory or index
+        elseif optionType == CHATTER_START_STABLE then found.skipStable = found.skipStable or index
+        elseif optionText == deconText then found.skipDecon = found.skipDecon or index
+        elseif zo_strlower(optionText):find(launderWord, 1, true) then launder = launder or index
+        elseif optionType == CHATTER_START_SHOP then shop = shop or index
+        end
+    end
+    if launder then
+        found.skipLaunder, found.skipFence = launder, shop
+    else
+        found.skipMerchant = shop
+    end
+    return found
+end
+
+local function OnChatterBegin(_, optionCount)
+    if IsShiftKeyDown() then return end
+    local found = Offered(optionCount)
+    if not found then return end
+    local sv = QOL.SV()
+    for _, key in ipairs(QOL.SKIP_DIALOG) do
+        if sv[key] and found[key] then
+            SelectChatterOption(found[key])
+            return
+        end
+    end
+end
+
+function QOL.RefreshSkipDialog()
+    local sv, on = QOL.SV(), false
+    for _, key in ipairs(QOL.SKIP_DIALOG) do
+        if sv[key] then on = true end
+    end
+    if on then
+        EVENT_MANAGER:RegisterForEvent(SKIP_NAME, EVENT_CHATTER_BEGIN, OnChatterBegin)
+    else
+        EVENT_MANAGER:UnregisterForEvent(SKIP_NAME, EVENT_CHATTER_BEGIN)
+    end
+end
+
 function QOL.InitAutomation()
     QOL.RefreshPopups()
     QOL.RefreshChatLines()
@@ -637,4 +722,5 @@ function QOL.InitAutomation()
     QOL.RefreshOpenAllButtons()
     QOL.RefreshAutoFillet()
     QOL.RefreshAutoBonus()   -- 2026.12.14.10
+    QOL.RefreshSkipDialog()  -- 2026.12.17.04
 end

@@ -147,16 +147,40 @@ local function Texture(kind)
     return nil
 end
 
+local function CurrencyTexture(currency)
+    local data = rawget(_G, "ZO_CURRENCIES_DATA")
+    local entry = type(data) == "table" and data[currency]
+    local texture = type(entry) == "table" and entry.keyboardTexture
+    if type(texture) == "string" and texture ~= "" then return texture end
+    return nil
+end
+
+function L:GameTexture(kind)
+    local currency = rawget(_G, CURRENCIES[kind] or "")
+    if type(currency) == "number" then return CurrencyTexture(currency) end
+    local ok, texture = pcall(Texture, kind)
+    if ok and type(texture) == "string" and texture ~= "" then return texture end
+    return nil
+end
+
 function L:GameIcon(kind)
     local currency = rawget(_G, CURRENCIES[kind] or "")
-    if type(currency) == "number" and type(ZO_Currency_GetPlatformFormattedCurrencyIcon) == "function" then
-        local ok, icon = pcall(ZO_Currency_GetPlatformFormattedCurrencyIcon, currency)
-        if ok and type(icon) == "string" and icon ~= "" then return icon .. " " end
+    if type(currency) == "number" then
+        local texture = CurrencyTexture(currency)
+        if texture then return L:Icon(texture) end
+        if type(ZO_Currency_GetPlatformFormattedCurrencyIcon) == "function" then
+            local ok, icon = pcall(ZO_Currency_GetPlatformFormattedCurrencyIcon, currency)
+            if ok and type(icon) == "string" and icon ~= "" then return icon .. " " end
+        end
         return ""
     end
-    local ok, texture = pcall(Texture, kind)
-    if not ok or type(texture) ~= "string" or texture == "" then return "" end
+    local texture = L:GameTexture(kind)
+    if not texture then return "" end
     return L:Icon(texture)
+end
+
+function Kit:GameTexture(kind)
+    return L:GameTexture(kind)
 end
 
 function Kit:GameIcon(kind)

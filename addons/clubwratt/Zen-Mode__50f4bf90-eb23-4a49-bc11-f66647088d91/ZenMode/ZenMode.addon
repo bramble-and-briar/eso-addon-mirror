@@ -1,12 +1,11 @@
 ## Title: Zen Mode
 ## Author: clubwratt
-## Version: 0.4.2
+## Version: 0.4.3
 ## APIVersion: 101051 101052
 ## Description: Play with nothing on the screen: the whole UI is hidden, like Options > Video > Screenshot Mode, but everything still works: move, fight, interact, open menus. The interact prompt can stay, chat can stay as bare lines of text from the channels you pick, and nameplates and health bars can go with the UI. The UI comes back for menus, dialogs, wheels, requests, death and (if you want) combat and PvP areas. Toggle it from the wheel (LibRadialMenu) or settings.
 ## SavedVariables: ZenModeSavedVars
 ## DependsOn: LibHarvensAddonSettings
 ## OptionalDependsOn: LibRadialMenu
-## DevId: 0779d78f-06ed-4203-844a-09f95aedccea
 ## ProdId: 50f4bf90-eb23-4a49-bc11-f66647088d91
 
 ## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls(R) and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

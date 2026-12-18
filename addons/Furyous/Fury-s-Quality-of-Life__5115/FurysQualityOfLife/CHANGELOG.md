@@ -1,5 +1,22 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.17.06
+- **New: Skip the first dialog.** Quality of Life settings > Skip the first dialog. Talking to a banker, merchant and so on opens what they offer at once, without their greeting. One switch per service: Armory, Bank, Deconstruct, Fence, Launder, Merchant, Stables. Assistants count too. All start turned off. Hold Shift as you start talking to see the full dialog. Someone with a quest for you always shows the dialog.
+
+## 2026.12.17.03
+- **Fix: Open all keeps going when one item won't open.** It used to stop the whole run. Now that item is skipped, the rest are opened, and the last chat line names what was skipped.
+- **Runeboxes you already have are left alone.** A runebox for a collectible you already own can't be opened ("You've already unlocked that collectible."), so Open all skips it and doesn't count it on the button.
+
+## 2026.12.17.02
+- **New: Traits to keep.** Quality of Life settings > Deconstruct > Also leave out has a new list of every trait, A to Z. Tick the ones you want to keep (Ornate, Nirnhoned, anything you like) and gear with those traits is left out by Select all, Keep the slot filled and auto deconstruct. Click a trait to tick or untick it; right-click the list to tick all or clear all. Armor, weapons and jewelry with the same trait name count as one. Nothing is ticked to begin with, so nothing changes until you pick.
+- **The Intricate gear and Ornate gear switches are now part of Traits to keep.** If you had one turned on, that trait starts ticked.
+- **The chat line names the traits:** "Left out 3: 2 Ornate, 1 Nirnhoned (traits you keep)."
+- **The auto deconstruct "Ask me first" pop-up** now sits on the game's pop-up layer, so the game's own pop-ups show in front of it.
+- Needs LibFury 2026.12.17.02 or newer.
+
+## 2026.12.16.07
+- **Armory style is moving to Fury's Armory.** With Fury's Armory installed and turned on, Armory style runs there (Fury's Armory settings > Armory style), with your settings and saved looks brought over by themselves. Here the switches are greyed out and do nothing while Fury's Armory is on, and /fqol styles and /fqol armorycheck point to /farmory. Your Quality of Life settings and saved looks are kept as they were, so turning Fury's Armory off brings it all back here. Without Fury's Armory nothing changes.
+
 ## 2026.12.16.04
 - **Fix: Tome challenges are claimed.** A finished challenge was not claimed: Quality of Life waited for a "done" signal that the game only gives once a challenge is already claimed. It now checks the challenge's progress against its goal.
 

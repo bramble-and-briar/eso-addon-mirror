@@ -1,16 +1,27 @@
 local ST = {
     name = "SkyshardTracker",
     displayName = "Skyshard Tracker",
-    version = "1.0.5",
+    version = "0.51.48",
     author = "AI / PE Cepheus74",
     dbVersion = 1,
     hasPrintedOnLoad = false,
     rescanAfterReset = false,
+    collectUpdateDelayMs = 1500, -- 1 to 2 second delay (1000ms - 2000ms)
+    pendingCollectionTimerActive = false,
+    pendingPrevSnapshot = nil,
+    pendingPrevTotalCollected = 0,
 }
 
 local defaults = {
     characters = {},
     muteLoginReport = false,
+    ignorePvpZones = false,
+}
+
+-- Known ESO PvP zone IDs (Cyrodiil = 181, Imperial City = 584) used as a fallback if IsZoneInPvP is unavailable
+local KNOWN_PVP_ZONE_IDS = {
+    [181] = true,
+    [584] = true,
 }
 
 local function DeepCopy(orig)
@@ -24,8 +35,57 @@ local function DeepCopy(orig)
     return copy
 end
 
+local function ClampCollectDelayMs(delayMs)
+    local num = tonumber(delayMs) or 1500
+    if num < 1000 then
+        return 1000
+    end
+    if num > 2000 then
+        return 2000
+    end
+    return math.floor(num)
+end
+
+local function ScheduleLater(fn, delayMs)
+    if type(fn) ~= "function" then
+        return
+    end
+    local delay = math.max(0, tonumber(delayMs) or 0)
+    if type(zo_callLater) == "function" then
+        zo_callLater(fn, delay)
+    else
+        fn()
+    end
+end
+
+local function IsPvpZone(zoneId)
+    if not zoneId or zoneId <= 0 then
+        return false
+    end
+    if type(IsZoneInPvP) == "function" then
+        if IsZoneInPvP(zoneId) then
+            return true
+        end
+    end
+    if KNOWN_PVP_ZONE_IDS[zoneId] then
+        return true
+    end
+    if type(GetZoneId) == "function" and type(GetUnitZoneIndex) == "function" then
+        local playerZoneId = GetZoneId(GetUnitZoneIndex("player"))
+        if playerZoneId == zoneId then
+            if type(IsInAvAZone) == "function" and IsInAvAZone() then
+                return true
+            end
+            if type(IsPlayerInAvAWorld) == "function" and IsPlayerInAvAWorld() then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 local function GetServerName()
-    local server = GetWorldName()
+    local server = (type(GetWorldName) == "function") and GetWorldName() or nil
     if not server or server == "" then
         return "UnknownServer"
     end
@@ -45,6 +105,23 @@ end
 
 local function GetCharKey(server, charId)
     return string.format("%s:%s", server, tostring(charId))
+end
+
+local function GetCurrentCharKey()
+    local server = GetServerName()
+    local charId = (type(GetCurrentCharacterId) == "function") and NormalizeCharId(GetCurrentCharacterId()) or nil
+    if not server or not charId then
+        return nil
+    end
+    return GetCharKey(server, charId)
+end
+
+local function FormatCharLabel(charRecord, fallbackKey)
+    local label = tostring((charRecord and charRecord.characterName) or fallbackKey or "Unknown")
+    if charRecord and charRecord.server and charRecord.server ~= "" then
+        label = string.format("%s (%s)", label, tostring(charRecord.server))
+    end
+    return label
 end
 
 -- Removes duplicate records for the same character (by charId or same server + characterName),
@@ -119,6 +196,9 @@ local function EnsureDB()
         if ST.db.muteLoginReport == nil then
             ST.db.muteLoginReport = false
         end
+        if ST.db.ignorePvpZones == nil then
+            ST.db.ignorePvpZones = false
+        end
         DeduplicateCharacters(ST.db, nil, nil, nil)
     end
     return ST.db
@@ -127,6 +207,7 @@ end
 function ST:ResetSavedVariables(rescanCurrent)
     local db = EnsureDB()
     local preserveMute = db.muteLoginReport and true or false
+    local preserveIgnorePvp = db.ignorePvpZones and true or false
     local freshDefaults = DeepCopy(defaults)
 
     for k in pairs(db) do
@@ -136,6 +217,7 @@ function ST:ResetSavedVariables(rescanCurrent)
         db[k] = v
     end
     db.muteLoginReport = preserveMute
+    db.ignorePvpZones = preserveIgnorePvp
 
     if rescanCurrent then
         self:SaveByCharacterAndZone()
@@ -149,8 +231,8 @@ end
 function ST:SaveByCharacterAndZone()
     local db = EnsureDB()
 
-    local charId = NormalizeCharId(GetCurrentCharacterId())
-    local rawCharName = GetUnitName("player")
+    local charId = (type(GetCurrentCharacterId) == "function") and NormalizeCharId(GetCurrentCharacterId()) or nil
+    local rawCharName = (type(GetUnitName) == "function") and GetUnitName("player") or nil
     local charName = (rawCharName and rawCharName ~= "") and zo_strformat("<<1>>", rawCharName) or nil
 
     -- Avoid saving incomplete/fallback character records before ESO finishes loading character state
@@ -160,28 +242,35 @@ function ST:SaveByCharacterAndZone()
 
     local server = GetServerName()
     local charKey = GetCharKey(server, charId)
-    local gender = GetUnitGender("player")
-    local classId = GetUnitClassId("player")
-    local className = zo_strformat("<<1>>", GetClassName(gender, classId))
-    local level = GetUnitLevel("player")
-    local cp = GetUnitChampionPoints("player")
+    local gender = (type(GetUnitGender) == "function") and GetUnitGender("player") or nil
+    local classId = (type(GetUnitClassId) == "function") and GetUnitClassId("player") or nil
+    local className = (type(GetClassName) == "function" and gender and classId)
+        and zo_strformat("<<1>>", GetClassName(gender, classId))
+        or "Unknown"
+    local level = (type(GetUnitLevel) == "function") and GetUnitLevel("player") or 0
+    local cp = (type(GetUnitChampionPoints) == "function") and GetUnitChampionPoints("player") or 0
+    local ignorePvp = db.ignorePvpZones and true or false
 
     local byZone = {}
     local totalCollected = 0
     local totalSkyshards = 0
 
     local completionType = ZONE_COMPLETION_TYPE_SKYSHARDS
-    local numZones = GetNumZones()
+    local numZones = (type(GetNumZones) == "function") and GetNumZones() or 0
 
     for zoneIndex = 1, numZones do
-        local zoneId = GetZoneId(zoneIndex)
-        if zoneId and zoneId > 0 then
-            local total = GetNumZoneActivitiesForZoneCompletionType(zoneId, completionType) or 0
+        local zoneId = (type(GetZoneId) == "function") and GetZoneId(zoneIndex) or nil
+        if zoneId and zoneId > 0 and not (ignorePvp and IsPvpZone(zoneId)) then
+            local total = (type(GetNumZoneActivitiesForZoneCompletionType) == "function")
+                and (GetNumZoneActivitiesForZoneCompletionType(zoneId, completionType) or 0)
+                or 0
             if total > 0 then
-                local collected = GetNumCompletedZoneActivitiesForZoneCompletionType(zoneId, completionType) or 0
+                local collected = (type(GetNumCompletedZoneActivitiesForZoneCompletionType) == "function")
+                    and (GetNumCompletedZoneActivitiesForZoneCompletionType(zoneId, completionType) or 0)
+                    or 0
                 local remaining = math.max(0, total - collected)
 
-                local rawZoneName = GetZoneNameById(zoneId)
+                local rawZoneName = (type(GetZoneNameById) == "function") and GetZoneNameById(zoneId) or nil
                 local zoneName = (rawZoneName and rawZoneName ~= "")
                     and zo_strformat("<<1>>", rawZoneName)
                     or ("Zone " .. tostring(zoneId))
@@ -201,6 +290,8 @@ function ST:SaveByCharacterAndZone()
         end
     end
 
+    local lastUpdated = (type(GetTimeStamp) == "function") and GetTimeStamp() or 0
+
     db.characters[charKey] = {
         charKey = charKey,
         characterId = charId,
@@ -209,7 +300,7 @@ function ST:SaveByCharacterAndZone()
         class = className,
         level = level,
         championPoints = cp,
-        lastUpdated = GetTimeStamp(),
+        lastUpdated = lastUpdated,
         totalCollected = totalCollected,
         totalRemaining = math.max(0, totalSkyshards - totalCollected),
         totalSkyshards = totalSkyshards,
@@ -244,42 +335,27 @@ local function GetSortedCharRecords(db, onlyCharKey)
     return list
 end
 
-local function GetTopLeastRemainingZones(charRecord, maxCount)
-    local candidates = {}
-    for zoneName, zStats in pairs(charRecord.byZone or {}) do
-        if type(zStats) == "table" and (zStats.remaining or 0) > 0 then
-            table.insert(candidates, {
-                name = tostring(zoneName),
-                stats = zStats,
-            })
-        end
+local function ShouldIncludeZone(zStats, ignorePvp)
+    if type(zStats) ~= "table" then
+        return false
     end
-
-    table.sort(candidates, function(a, b)
-        local remA = a.stats.remaining or 0
-        local remB = b.stats.remaining or 0
-        if remA ~= remB then
-            return remA < remB
-        end
-        return a.name < b.name
-    end)
-
-    local top = {}
-    local limit = math.min(maxCount or 4, #candidates)
-    for i = 1, limit do
-        table.insert(top, candidates[i])
+    if ignorePvp and IsPvpZone(zStats.zoneId) then
+        return false
     end
-    return top
+    return true
 end
 
-local function GetTopMostCollectedZones(charRecord, maxCount)
+-- Incomplete zones ordered by: most collected first, then fewest remaining, then zone name
+local function GetIncompleteZonesMostCollectedFewestRemaining(charRecord, maxCount, ignorePvp)
     local candidates = {}
-    for zoneName, zStats in pairs(charRecord.byZone or {}) do
-        if type(zStats) == "table" and (zStats.remaining or 0) > 0 then
-            table.insert(candidates, {
-                name = tostring(zoneName),
-                stats = zStats,
-            })
+    if type(charRecord) == "table" and type(charRecord.byZone) == "table" then
+        for zoneName, zStats in pairs(charRecord.byZone) do
+            if ShouldIncludeZone(zStats, ignorePvp) and (zStats.remaining or 0) > 0 then
+                table.insert(candidates, {
+                    name = tostring(zoneName),
+                    stats = zStats,
+                })
+            end
         end
     end
 
@@ -297,6 +373,39 @@ local function GetTopMostCollectedZones(charRecord, maxCount)
         return a.name < b.name
     end)
 
+    if not maxCount or maxCount <= 0 or maxCount >= #candidates then
+        return candidates
+    end
+
+    local top = {}
+    for i = 1, maxCount do
+        table.insert(top, candidates[i])
+    end
+    return top
+end
+
+local function GetTopLeastRemainingZones(charRecord, maxCount, ignorePvp)
+    local candidates = {}
+    if type(charRecord) == "table" and type(charRecord.byZone) == "table" then
+        for zoneName, zStats in pairs(charRecord.byZone) do
+            if ShouldIncludeZone(zStats, ignorePvp) and (zStats.remaining or 0) > 0 then
+                table.insert(candidates, {
+                    name = tostring(zoneName),
+                    stats = zStats,
+                })
+            end
+        end
+    end
+
+    table.sort(candidates, function(a, b)
+        local remA = a.stats.remaining or 0
+        local remB = b.stats.remaining or 0
+        if remA ~= remB then
+            return remA < remB
+        end
+        return a.name < b.name
+    end)
+
     local top = {}
     local limit = math.min(maxCount or 4, #candidates)
     for i = 1, limit do
@@ -305,8 +414,96 @@ local function GetTopMostCollectedZones(charRecord, maxCount)
     return top
 end
 
+function ST:PrintSkyshardCollectedReport(previousRecord, currentRecord, isManualTest)
+    if type(currentRecord) ~= "table" then
+        return
+    end
+
+    local db = EnsureDB()
+    local ignorePvp = db.ignorePvpZones and true or false
+    local charLabel = FormatCharLabel(currentRecord, currentRecord.charKey)
+    local prevByZone = (type(previousRecord) == "table" and type(previousRecord.byZone) == "table")
+        and previousRecord.byZone
+        or {}
+
+    local gainedZones = {}
+    for zoneName, currStats in pairs(currentRecord.byZone or {}) do
+        if ShouldIncludeZone(currStats, ignorePvp) then
+            local prevStats = prevByZone[zoneName]
+            local prevCol = (type(prevStats) == "table" and prevStats.collected) or 0
+            local currCol = currStats.collected or 0
+            if currCol > prevCol then
+                table.insert(gainedZones, {
+                    name = tostring(zoneName),
+                    gained = currCol - prevCol,
+                    stats = currStats,
+                })
+            end
+        end
+    end
+
+    table.sort(gainedZones, function(a, b)
+        if a.gained ~= b.gained then
+            return a.gained > b.gained
+        end
+        return a.name < b.name
+    end)
+
+    local totalCol = currentRecord.totalCollected or 0
+    local totalShards = currentRecord.totalSkyshards or 0
+    local totalRem = currentRecord.totalRemaining or math.max(0, totalShards - totalCol)
+
+    if #gainedZones > 0 then
+        for _, z in ipairs(gainedZones) do
+            local col = z.stats.collected or 0
+            local tot = z.stats.total or 0
+            local rem = z.stats.remaining or math.max(0, tot - col)
+            local completeTag = (rem == 0) and " |c55FF55(COMPLETE!)|r" or ""
+            d(string.format(
+                "|c00FF88[SkyshardTracker]|r New skyshard collected for |cFFFFFF%s|r in |cFFCC44%s|r (+%d): %d/%d collected, %d remaining%s",
+                charLabel, z.name, z.gained, col, tot, rem, completeTag
+            ))
+        end
+    elseif isManualTest then
+        d(string.format(
+            "|c00FF88[SkyshardTracker]|r Test report for |cFFFFFF%s|r (no new shard delta since last scan).",
+            charLabel
+        ))
+    else
+        d(string.format(
+            "|c00FF88[SkyshardTracker]|r Skyshard collected for |cFFFFFF%s|r.",
+            charLabel
+        ))
+    end
+
+    d(string.format(
+        "|c00FF88[SkyshardTracker]|r |cFFFFFF%s|r updated total: %d/%d collected (%d remaining).",
+        charLabel, totalCol, totalShards, totalRem
+    ))
+
+    local incompleteZones = GetIncompleteZonesMostCollectedFewestRemaining(currentRecord, 5, ignorePvp)
+    if #incompleteZones == 0 then
+        d(string.format("  |c55FF55%s has completed all tracked skyshards!|r", charLabel))
+    else
+        d(string.format(
+            "  Incomplete zones for |cFFFFFF%s|r (most collected, then fewest remaining):",
+            charLabel
+        ))
+        for i, zEntry in ipairs(incompleteZones) do
+            local col = zEntry.stats.collected or 0
+            local tot = zEntry.stats.total or 0
+            local rem = zEntry.stats.remaining or math.max(0, tot - col)
+            d(string.format(
+                "  %d. |cFFCC44%s|r: %d/%d collected (%d remaining)",
+                i, zEntry.name, col, tot, rem
+            ))
+        end
+    end
+end
+
 function ST:PrintTopZones(onlyCharKey)
     local db = EnsureDB()
+    local ignorePvp = db.ignorePvpZones and true or false
     local chars = GetSortedCharRecords(db, onlyCharKey)
 
     if #chars == 0 then
@@ -320,18 +517,13 @@ function ST:PrintTopZones(onlyCharKey)
 
     for _, entry in ipairs(chars) do
         local charRecord = entry.record
-        local charLabel = tostring(charRecord.characterName or entry.charKey)
-        if charRecord.server and charRecord.server ~= "" then
-            charLabel = string.format("%s (%s)", charLabel, tostring(charRecord.server))
-        end
+        local charLabel = FormatCharLabel(charRecord, entry.charKey)
 
-        local topZones = GetTopLeastRemainingZones(charRecord, 4)
-        d(string.format("|c00FF88[SkyshardTracker]|r %s - Top %d zones with fewest remaining:",
-            charLabel, #topZones))
-
+        local topZones = GetTopLeastRemainingZones(charRecord, 4, ignorePvp)
         if #topZones == 0 then
-            d("  |c55FF55No zones with remaining skyshards (> 0).|r")
+            d(string.format("|c00FF88[SkyshardTracker]|r %s - |c55FF55No zones with remaining skyshards (> 0).|r", charLabel))
         else
+            d(string.format("|c00FF88[SkyshardTracker]|r %s - Top %d zones with fewest remaining:", charLabel, #topZones))
             for i, zEntry in ipairs(topZones) do
                 local rem = zEntry.stats.remaining or 0
                 local col = zEntry.stats.collected or 0
@@ -345,6 +537,7 @@ end
 
 function ST:PrintMostCollectedZones(onlyCharKey)
     local db = EnsureDB()
+    local ignorePvp = db.ignorePvpZones and true or false
     local chars = GetSortedCharRecords(db, onlyCharKey)
 
     if #chars == 0 then
@@ -358,18 +551,16 @@ function ST:PrintMostCollectedZones(onlyCharKey)
 
     for _, entry in ipairs(chars) do
         local charRecord = entry.record
-        local charLabel = tostring(charRecord.characterName or entry.charKey)
-        if charRecord.server and charRecord.server ~= "" then
-            charLabel = string.format("%s (%s)", charLabel, tostring(charRecord.server))
-        end
+        local charLabel = FormatCharLabel(charRecord, entry.charKey)
 
-        local topZones = GetTopMostCollectedZones(charRecord, 4)
-        d(string.format("|c00FF88[SkyshardTracker]|r %s - Top %d incomplete zones with most collected:",
-            charLabel, #topZones))
-
+        local topZones = GetIncompleteZonesMostCollectedFewestRemaining(charRecord, 4, ignorePvp)
         if #topZones == 0 then
-            d("  |c55FF55No incomplete zones with remaining skyshards (> 0).|r")
+            d(string.format("|c00FF88[SkyshardTracker]|r %s - |c55FF55No incomplete zones with remaining skyshards (> 0).|r", charLabel))
         else
+            d(string.format(
+                "|c00FF88[SkyshardTracker]|r %s - Top %d incomplete zones (most collected, then fewest remaining):",
+                charLabel, #topZones
+            ))
             for i, zEntry in ipairs(topZones) do
                 local rem = zEntry.stats.remaining or 0
                 local col = zEntry.stats.collected or 0
@@ -386,9 +577,8 @@ function ST:PrintAllCharactersTopZones()
 end
 
 function ST:PrintCurrentCharacterTopZones()
-    local server = GetServerName()
-    local charId = NormalizeCharId(GetCurrentCharacterId())
-    self:PrintTopZones(charId and GetCharKey(server, charId) or nil)
+    local charKey = GetCurrentCharKey()
+    self:PrintTopZones(charKey)
 end
 
 function ST:PrintAllCharactersMostCollectedZones()
@@ -396,9 +586,8 @@ function ST:PrintAllCharactersMostCollectedZones()
 end
 
 function ST:PrintCurrentCharacterMostCollectedZones()
-    local server = GetServerName()
-    local charId = NormalizeCharId(GetCurrentCharacterId())
-    self:PrintMostCollectedZones(charId and GetCharKey(server, charId) or nil)
+    local charKey = GetCurrentCharKey()
+    self:PrintMostCollectedZones(charKey)
 end
 
 local function InitAddonMenu()
@@ -422,7 +611,20 @@ local function InitAddonMenu()
     local optionsData = {
         {
             type = "header",
-            name = "Chat & Login Output",
+            name = "Zone & Chat Options",
+        },
+        {
+            type = "checkbox",
+            name = "Ignore PvP Zones",
+            tooltip = "Exclude PvP zones (such as Cyrodiil and Imperial City) from tracked skyshard counts and reports.",
+            getFunc = function()
+                return EnsureDB().ignorePvpZones
+            end,
+            setFunc = function(value)
+                local db = EnsureDB()
+                db.ignorePvpZones = value and true or false
+                ST:SaveByCharacterAndZone()
+            end,
         },
         {
             type = "checkbox",
@@ -432,7 +634,7 @@ local function InitAddonMenu()
                 return EnsureDB().muteLoginReport
             end,
             setFunc = function(value)
-                EnsureDB().muteLoginReport = value
+                EnsureDB().muteLoginReport = value and true or false
             end,
         },
         {
@@ -451,7 +653,7 @@ local function InitAddonMenu()
                 return ST.rescanAfterReset
             end,
             setFunc = function(value)
-                ST.rescanAfterReset = value
+                ST.rescanAfterReset = value and true or false
             end,
         },
         {
@@ -477,10 +679,118 @@ local function InitAddonMenu()
     LAM:RegisterOptionControls(panelName, optionsData)
 end
 
+local function RunDelayedCollectionUpdate(hasRetried)
+    local prevSnapshot = ST.pendingPrevSnapshot
+    local prevTotalCollected = ST.pendingPrevTotalCollected or 0
+
+    local updatedRecord = ST:SaveByCharacterAndZone()
+    if not updatedRecord then
+        ST.pendingCollectionTimerActive = false
+        ST.pendingPrevSnapshot = nil
+        ST.pendingPrevTotalCollected = 0
+        return
+    end
+
+    local updatedTotal = updatedRecord.totalCollected or 0
+    if updatedTotal <= prevTotalCollected and not hasRetried then
+        ScheduleLater(function()
+            RunDelayedCollectionUpdate(true)
+        end, 500)
+        return
+    end
+
+    ST.pendingCollectionTimerActive = false
+    ST.pendingPrevSnapshot = nil
+    ST.pendingPrevTotalCollected = 0
+
+    ST:PrintSkyshardCollectedReport(prevSnapshot, updatedRecord, false)
+end
+
+local function TriggerSkyshardCollectionUpdate()
+    if ST.pendingCollectionTimerActive then
+        return
+    end
+
+    local db = EnsureDB()
+    local charKey = GetCurrentCharKey()
+    local existingRecord = (charKey and db.characters[charKey]) or ST:SaveByCharacterAndZone()
+    local prevSnapshot = existingRecord and DeepCopy(existingRecord) or nil
+    local prevTotalCollected = (prevSnapshot and prevSnapshot.totalCollected) or 0
+    local delayMs = ClampCollectDelayMs(ST.collectUpdateDelayMs)
+
+    ST.pendingCollectionTimerActive = true
+    ST.pendingPrevSnapshot = prevSnapshot
+    ST.pendingPrevTotalCollected = prevTotalCollected
+
+    ScheduleLater(function()
+        RunDelayedCollectionUpdate(false)
+    end, delayMs)
+end
+
+local function OnZoneCompletionUpdated(eventCode, zoneId, completionType)
+    if completionType and completionType ~= ZONE_COMPLETION_TYPE_SKYSHARDS then
+        return
+    end
+    TriggerSkyshardCollectionUpdate()
+end
+
+local function OnSkyshardRelatedEvent()
+    TriggerSkyshardCollectionUpdate()
+end
+
+local function RegisterSkyshardEvents()
+    if not EVENT_MANAGER or type(EVENT_MANAGER.RegisterForEvent) ~= "function" then
+        return
+    end
+
+    if EVENT_ZONE_COMPLETION_TYPE_COMPLETED then
+        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_ZONE_COMPLETION_TYPE_COMPLETED, OnZoneCompletionUpdated)
+    end
+    if EVENT_ZONE_COMPLETION_ACTIVITY_COMPLETED then
+        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_ZONE_COMPLETION_ACTIVITY_COMPLETED, OnZoneCompletionUpdated)
+    end
+    if EVENT_ACHIEVEMENT_UPDATED then
+        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_ACHIEVEMENT_UPDATED, OnSkyshardRelatedEvent)
+    end
+    if EVENT_ACHIEVEMENT_AWARDED then
+        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_ACHIEVEMENT_AWARDED, OnSkyshardRelatedEvent)
+    end
+    if EVENT_SKILL_POINTS_CHANGED then
+        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_SKILL_POINTS_CHANGED, OnSkyshardRelatedEvent)
+    end
+    if EVENT_SKYSHARD_USE_SUCCESS then
+        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_SKYSHARD_USE_SUCCESS, OnSkyshardRelatedEvent)
+    end
+end
+
 local function RegisterSlashCommands()
+    if type(SLASH_COMMANDS) ~= "table" then
+        return
+    end
+
     SLASH_COMMANDS["/shardtracker"] = function(args)
-        ST:SaveByCharacterAndZone()
         local normalized = args and string.lower(zo_strtrim(args)):gsub("%s+", " ") or ""
+        if normalized == "pvp" then
+            local db = EnsureDB()
+            db.ignorePvpZones = not (db.ignorePvpZones and true or false)
+            ST:SaveByCharacterAndZone()
+            d(string.format(
+                "|c00FF88[SkyshardTracker]|r Ignore PvP Zones is now %s.",
+                db.ignorePvpZones and "|c55FF55ENABLED|r" or "|cFF5555DISABLED|r"
+            ))
+            ST:PrintCurrentCharacterTopZones()
+            return
+        elseif normalized == "test" then
+            local updatedRecord = ST:SaveByCharacterAndZone()
+            if updatedRecord then
+                ST:PrintSkyshardCollectedReport(updatedRecord, updatedRecord, true)
+            else
+                d("|c00FF88[SkyshardTracker]|r Unable to read current character data yet.")
+            end
+            return
+        end
+
+        ST:SaveByCharacterAndZone()
         if normalized == "me" then
             ST:PrintCurrentCharacterTopZones()
         elseif normalized == "most" then
@@ -491,12 +801,6 @@ local function RegisterSlashCommands()
             ST:PrintAllCharactersTopZones()
         end
     end
-end
-
-local function OnSkyshardUsed()
-    zo_callLater(function()
-        ST:SaveByCharacterAndZone()
-    end, 500)
 end
 
 local function OnPlayerActivated()
@@ -520,12 +824,18 @@ local function OnAddOnLoaded(event, addonName)
     if addonName ~= ST.name then
         return
     end
-    EVENT_MANAGER:UnregisterForEvent(ST.name, EVENT_ADD_ON_LOADED)
+    if EVENT_MANAGER and type(EVENT_MANAGER.UnregisterForEvent) == "function" then
+        EVENT_MANAGER:UnregisterForEvent(ST.name, EVENT_ADD_ON_LOADED)
+    end
     EnsureDB()
     InitAddonMenu()
     RegisterSlashCommands()
-    EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
-    EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_SKYSHARD_USE_SUCCESS, OnSkyshardUsed)
+    if EVENT_MANAGER and type(EVENT_MANAGER.RegisterForEvent) == "function" and EVENT_PLAYER_ACTIVATED then
+        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
+    end
+    RegisterSkyshardEvents()
 end
 
-EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)
+if EVENT_MANAGER and type(EVENT_MANAGER.RegisterForEvent) == "function" and EVENT_ADD_ON_LOADED then
+    EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)
+end

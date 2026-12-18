@@ -22,14 +22,14 @@
     "LFRuneCrafter"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5177/",
-  "fingerprint": "9a603acf52a17ef2da9a790b9cf7b4c298b00f1917514b2346f0fcfdda00862b",
+  "fingerprint": "bfb2e26297d931bca7e33e083daa52e863c1596db2d92193b73639d01e49cc51",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw19163.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19164.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19165.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19166.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19384.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw19385.jpg"
+    "https://cdn-eso.mmoui.com/preview/pvw19467.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19468.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19469.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19470.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19471.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19472.jpg"
   ],
   "platform": "pc",
   "published": true,
@@ -37,11 +37,11 @@
   "source_id": "5177",
   "source_url": "https://www.esoui.com/downloads/info5177-LFRuneCrafter.html",
   "stats": {
-    "downloads": 55,
+    "downloads": 91,
     "favorites": 0,
-    "monthly_downloads": 52
+    "monthly_downloads": 72
   },
   "title": "LFRuneCrafter",
-  "updated_at": 1797256878000,
-  "version": "0.2.0"
+  "updated_at": 1797541789000,
+  "version": "0.3.0"
 }

@@ -9,6 +9,7 @@ local strings = {
     TRADEQR_LABEL_ITEM = "Oggetto",
     TRADEQR_LABEL_QUANTITY = "Quantità",
     TRADEQR_LABEL_PRICE = "Prezzo",
+    TRADEQR_LABEL_NET = "Netto",
     TRADEQR_LABEL_BUYER = "Acquirente",
     TRADEQR_LABEL_DATE = "Data",
     TRADEQR_LABEL_LISTING_FEE = "Costo inserzione",

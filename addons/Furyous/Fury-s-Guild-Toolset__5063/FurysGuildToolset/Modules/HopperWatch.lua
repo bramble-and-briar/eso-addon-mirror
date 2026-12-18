@@ -585,6 +585,61 @@ HopperWatch.watchColumns = {
     { title = "When", width = 110, sort = "added", tip = "The newest of: when they were blacklisted, their last hop, or when you started watching them. Empty when they were blacklisted before your saved guild history starts." },
 }
 
+-- 2026.12.17.05 (Albert, G7): Edit blacklist note and Remove from blacklist, like the game's
+-- Blacklist screen, for each guild blacklist they are on where your rank has Manage Blacklist.
+-- The entry is looked up by name at the click: the list can change while the menu is open.
+local function BlacklistIndex(guildId, name)
+    local wanted = zo_strlower(name)
+    for i = 1, GetNumGuildBlacklistEntries(guildId) do
+        local accountName = GetGuildBlacklistInfoAt(guildId, i)
+        if zo_strlower(accountName or "") == wanted then return i end
+    end
+    return nil
+end
+
+local function BlacklistResult(guildId, name, result, what)
+    if ZO_GuildRecruitment_Manager.IsBlacklistResultSuccessful(result) then
+        U.Print("%s %s in %s.", name, what, U.GuildName(guildId))
+    else
+        U.Print("%s: %s", U.GuildName(guildId), GetString("SI_GUILDBLACKLISTRESPONSE", result))
+    end
+    zo_callLater(function() GT.Report:RefreshIfShown() end, 500)
+end
+
+function HopperWatch:BlacklistEditItems(name, bans)
+    local items = {}
+    local several = #bans > 1
+    for _, ban in ipairs(bans) do
+        local guildId = ban.guildId
+        if U.HasPermission(guildId, GUILD_PERMISSION_MANAGE_BLACKLIST) then
+            local where = several and (" (" .. U.GuildName(guildId) .. ")") or ""
+            items[#items + 1] = { label = "Edit blacklist note" .. where,
+                tip = "Opens the game's Edit Note box for " .. name .. "'s blacklist note in " .. U.GuildName(guildId) .. ".",
+                fn = function()
+                    local index = BlacklistIndex(guildId, name)
+                    if not index then U.Print("%s is no longer on the %s blacklist.", name, U.GuildName(guildId)) return end
+                    local _, current = GetGuildBlacklistInfoAt(guildId, index)
+                    ZO_Dialogs_ShowDialog("EDIT_NOTE", { displayName = name, note = current or "", changedCallback = function(_, newNote)
+                        local i = BlacklistIndex(guildId, name)   -- again: the list can change while the box is open
+                        if not i then U.Print("%s is no longer on the %s blacklist. Nothing was written.", name, U.GuildName(guildId)) return end
+                        BlacklistResult(guildId, name, SetGuildBlacklistNote(guildId, i, newNote), "has a new blacklist note")
+                    end })
+                end }
+            items[#items + 1] = { label = "Remove from blacklist" .. where .. " (asks first)",
+                tip = "Takes " .. name .. " off the " .. U.GuildName(guildId) .. " blacklist, so they can apply and be invited again.",
+                fn = function()
+                    GT.Theme.Confirm("Remove from blacklist?", string.format("Take %s off the %s blacklist?\n\nNote: %s", name, U.GuildName(guildId),
+                        ban.note ~= "" and ban.note or "none"), "Remove", function()
+                        local index = BlacklistIndex(guildId, name)
+                        if not index then U.Print("%s is no longer on the %s blacklist.", name, U.GuildName(guildId)) return end
+                        BlacklistResult(guildId, name, RemoveFromGuildBlacklist(guildId, index), "is off the blacklist")
+                    end)
+                end }
+        end
+    end
+    return items
+end
+
 function HopperWatch:WatchlistTabRows()
     local rows = {}
     for _, e in ipairs(self:GetShownEntries()) do
@@ -609,6 +664,7 @@ function HopperWatch:WatchlistTabRows()
         -- once the blacklist worked (Actions.Blacklist).
         local note = open[1] and self:BlacklistNote(open[1]) or e.watch and e.watch.reason or nil
         for _, item in ipairs(GT.Report.ContactItems(name, { note = note })) do actions[#actions + 1] = item end
+        for _, item in ipairs(self:BlacklistEditItems(name, e.bans)) do actions[#actions + 1] = item end
         local tip = {}
         for _, ban in ipairs(e.bans) do
             local by = ban.who and string.format(" by %s on %s", ban.who, U.FormatDate(ban.ts)) or " (by whom is unknown)"

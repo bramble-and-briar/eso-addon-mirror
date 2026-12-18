@@ -1,15 +1,18 @@
 -- Tooltips: the game's gamepad item tooltips. Two uses: lines of the add-on's on every item tooltip the game
 -- lays out, and the tooltip beside the screen for the row under the cursor.
 --
---   Tooltips.Lines(label, fn)   registers a feature's lines: fn(itemLink, add, name) is called for each item
---                               tooltip the game lays out, and add(text, divided) adds one line under the game's
---                               own; divided true draws the game's divider line above it, and add then returns
---                               whether it is drawn (false where the game gives no divider's texture).
---                               name is the title's name as the game handed it, "Rosin (200)" where the tooltip
---                               is of a stack (the game's SI_TOOLTIP_ITEM_NAME_WITH_QUANTITY), nil where the game
---                               handed none. Returns
---                               what takes the feature's lines away. fn answers from what is held ready: it
---                               runs inside the frame that draws the tooltip
+--   Tooltips.Lines(label, fn)   registers a feature's lines: fn(itemLink, add, name, stack) is called for each
+--                               item tooltip the game lays out, and add(text, divided) adds one line under the
+--                               game's own; divided true draws the game's divider line above it, and add then
+--                               returns whether it is drawn (false where the game gives no divider's texture).
+--                               name is the title's name as the game handed it, "Rosin (200)" where it gave a count
+--                               (the game's SI_TOOLTIP_ITEM_NAME_WITH_QUANTITY), nil where the game handed none.
+--                               stack is the count in the bag slot the tooltip is of, where that slot is known
+--                               (below); nil else. Returns what takes the feature's lines away. fn answers from
+--                               what is held ready: it runs inside the frame that draws the tooltip
+--   Tooltips.Selected(label, kind, fn)   a screen that lays its entry's tooltip in the tooltip of type kind
+--                               (GAMEPAD_LEFT_TOOLTIP): fn() -> bag, slot of the entry that tooltip is of while the
+--                               screen is on show, nothing else. Its word on its own tooltip outranks the game's
 --   Tooltips.Held()             the link of the item whose gamepad tooltip is in sight now (the item under the
 --                               cursor of a screen of the game's); nil with none
 --   Tooltips.Hear(label, fn)    fn() whenever an item tooltip was laid out or a tooltip that held an item was
@@ -52,6 +55,24 @@
 -- the style "dividerLine" (esoui publicallingames/tooltip/itemtooltips.lua:657, ingame/tooltip/championtooltips.lua:104;
 -- the style common/tooltip/tooltipstyles.lua:1401, the texture common/globals/commontextures.lua:1).
 --
+-- Which bag slot a tooltip is of. The count in the title is not the slot's: the game's LayoutBagItem writes there
+-- the item's count in the whole of a bag (GetItemLinkInventoryCount of the backpack, the bank or the craft bag, the
+-- backpack's for any other bag: publicallingames/tooltip/itemtooltips.lua:1882-1904, :1848-1874), so two stacks of
+-- one item, or a stack on Create Listing, read as all of it. Two words say which slot, the first that holds the
+-- title's link (GetItemLink) taken, its stack GetItemInfo's (where over 0: the count the game's own lists show for
+-- every bag, the craft bag's included, sharedinventory.lua:748, :788); with neither, the title's count:
+--   a screen's own   the entry its tooltip of that type is of, from a screen that registered with Selected (the
+--                    Inventory's, the banks': features/lookup). It goes first: the Inventory hands every layout one
+--                    extraData table (gamepadinventory.lua:27-30, :1454) that the game leaves as it was for a craft
+--                    bag row, so the game's word there is the backpack slot hovered before
+--   the game's       LayoutBagItem hands the slot in extraData (bagId, slotIndex: :1917-1923) to the item's layout,
+--                    which lays the top section with it before the title (AddTopSection then AddItemTitle,
+--                    :860-862 and every layout but vendor trash's, :936-943); a SecurePostHook on AddTopSection keeps
+--                    it for that tooltip until its title, and a clear forgets it. It names no slot of the guild bank,
+--                    the buyback, a companion's worn items and the craft bag (:1917)
+-- Two questions to the game a tooltip of a slot as a rule (four at most), none where no slot is named, and no
+-- table. A craft bag row's slot holds all of the item, the count its title gives.
+--
 -- How the item in sight is known: the same hook keeps the link by tooltip, a second one on ZO_Tooltip:ClearLines
 -- (the game clears a tooltip before every layout and as it takes it off) forgets it, and Held asks the game's
 -- tooltips which of them has its fragment showing. One text a tooltip is all that is held.
@@ -74,6 +95,8 @@ local heldBy = setmetatable({}, { __mode = "k" })   -- a tooltip -> the item lin
 local hearers = {}              -- { label, fn }
 local lastLaid = nil            -- what the add-on's card last laid is of (an item's link, words' title): laid again
                                 -- of the same, it keeps its scroll
+local slotTip, slotBag, slotIndex = nil, nil, nil   -- the tooltip whose top section the game named a slot to, and it
+local selections = {}           -- { label, kind, fn } in the order registered (Selected)
 
 local function Tell()
   for i = 1, #hearers do
@@ -82,6 +105,9 @@ local function Tell()
 end
 
 local function OnClear(tooltip)
+  if slotTip == tooltip then
+    slotTip = nil
+  end
   if heldBy[tooltip] then
     heldBy[tooltip] = nil
     Tell()
@@ -102,13 +128,47 @@ local function Add(text, above)
   return divided[count]
 end
 
+local function OnTopSection(tooltip, _, _, _, extraData)
+  if type(extraData) == "table" and extraData.bagId ~= nil and extraData.slotIndex ~= nil then
+    slotTip, slotBag, slotIndex = tooltip, extraData.bagId, extraData.slotIndex
+  elseif slotTip == tooltip then
+    slotTip = nil
+  end
+end
+
+-- The slot's stack where the slot holds the link; nil else.
+local function InSlot(bag, slot, itemLink)
+  if bag ~= nil and slot ~= nil and GetItemLink(bag, slot) == itemLink then
+    local _, stack = GetItemInfo(bag, slot)
+    return stack > 0 and stack or nil
+  end
+  return nil
+end
+
+-- The stack in the bag slot this tooltip is of (the header's "Which bag slot"), or nil.
+local function Stack(tooltip, itemLink)
+  for i = 1, #selections do
+    local each = selections[i]
+    local container = GAMEPAD_TOOLTIPS:GetTooltipContainer(each.kind)
+    if container and container.tip and container.tip.tooltip == tooltip then
+      local ok, bag, slot = Guard.Call(each.label, each.fn)
+      local stack = ok and InSlot(bag, slot, itemLink)
+      if stack then
+        return stack
+      end
+    end
+  end
+  return slotTip == tooltip and InSlot(slotBag, slotIndex, itemLink) or nil
+end
+
 local function OnItemTitle(tooltip, itemLink, name)
   heldBy[tooltip] = itemLink
   Tell()
   count = 0
+  local stack = Stack(tooltip, itemLink)
   for i = 1, #features do
     local before = count
-    if not Guard.Call(features[i].label, features[i].fn, itemLink, Add, name) then
+    if not Guard.Call(features[i].label, features[i].fn, itemLink, Add, name, stack) then
       count = before
     end
   end
@@ -137,6 +197,10 @@ function Tooltips.Lines(label, fn)
       end
     end
   end
+end
+
+function Tooltips.Selected(label, kind, fn)
+  selections[#selections + 1] = { label = "a screen's entry, " .. label, kind = kind, fn = fn }
 end
 
 function Tooltips.Held()
@@ -217,6 +281,7 @@ end
 -- are made at their first use (zo_tooltip_gamepad.lua, GetAndInitializeTooltipContainerTip), after the arrival.
 Signal.On(Parts.DECIDED, function()
   if Parts.tooltips then
+    Events.Hook(ZO_Tooltip, "AddTopSection", "a tooltip's slot", OnTopSection)
     Events.Hook(ZO_Tooltip, "AddItemTitle", "the add-on's tooltip lines", OnItemTitle)
     Events.Hook(ZO_Tooltip, "ClearLines", "a tooltip cleared", OnClear)
   end

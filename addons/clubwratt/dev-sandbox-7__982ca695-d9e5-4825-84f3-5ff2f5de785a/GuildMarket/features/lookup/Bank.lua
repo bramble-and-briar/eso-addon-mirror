@@ -20,6 +20,11 @@
 --   LookupBank.GUILD_HOST, LookupBank.GUILD_SCENE  "guild bank", "gamepad_guild_bank"
 --                                                  each the shell's host (Shell.Host), no priority over its scene's
 --                                                  other listeners
+--   LookupBank.Groups() -> groups or nil           the bank's own group of buttons, once the game has made it
+--                                                  (mainKeybindStripDescriptor, banking_gamepad.lua:492-607, on both
+--                                                  its tabs), which holds Square held, for Stow All Furniture, in
+--                                                  sight on the furnishing vault's deposit side alone (:545-554).
+--                                                  The guild bank's buttons hold no Square held
 --   LookupBank.Busy(host) -> words or nil          why the Market may not sit inside that host now: the guild bank
 --                                                  still fetching its guild's items (below); nil otherwise
 --
@@ -62,6 +67,7 @@ local Loop = GM.Loop
 local Events = GM.Events
 local Cover = GM.Cover
 local Shell = GM.Shell
+local Tooltips = GM.Tooltips
 
 local LookupBank = {}
 
@@ -104,8 +110,28 @@ local function BankCover(bank)
   end
 end
 
+-- The entry under a bank's cursor, whose tooltip it lays on the left (LayoutBankingEntryTooltip,
+-- bankingcommon_gamepad.lua:768-783), for the price lines' stack (game/Tooltips, Selected): the game names no slot
+-- of the guild bank's own items (itemtooltips.lua:1917), nor of vendor trash (:936-943).
+local function Entry(bank)
+  return function()
+    local screen, scene = rawget(_G, bank.screen), rawget(_G, bank.object)
+    local data = scene and scene:IsShowing() and screen:GetTargetData()
+    if data then
+      return data.bagId, data.slotIndex
+    end
+  end
+end
+
 for host, bank in pairs(BANKS) do
   Shell.Host(host, { scene = bank.scene, cover = BankCover(bank) })
+  Tooltips.Selected("the " .. host .. "'s", GAMEPAD_LEFT_TOOLTIP, Entry(bank))
+end
+
+function LookupBank.Groups()
+  local screen = rawget(_G, BANKS[LookupBank.HOST].screen)
+  local group = type(screen) == "table" and screen.mainKeybindStripDescriptor
+  return type(group) == "table" and { group } or nil
 end
 
 function LookupBank.Busy(host)

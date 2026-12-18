@@ -158,7 +158,7 @@ local function OnUseItem(bagId, slotIndex)
     local key = BlockedKey(bagId, slotIndex)
     if not key then return false end
     ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NEGATIVE_CLICK,
-        BLOCK_TEXT[key] .. " blocked. Press " .. ME:ActionButton("UI_SHORTCUT_TERTIARY", "Y") .. " Actions → " .. LEARN_ANYWAY .. " to learn it.")
+        BLOCK_TEXT[key] .. " blocked. Press " .. ME:ActionButton("UI_SHORTCUT_TERTIARY", "Y") .. " Actions > " .. LEARN_ANYWAY .. " to learn it.")
     return true
 end
 

@@ -1,7 +1,7 @@
 ## Title: JH UI
 ## Description: Combat reticle, HUD editor, boss bar, JoGroup, Untaunted, stat trackers and utility modules
 ## Author: Satuve, j.hhh
-## Version: 1.0.46
+## Version: 1.0.57
 ## SavedVariables: MyUIReticleVars MyUIMoverVars OffBalanceTrackerVariables AltBossBarSavedVariables AutoClaimTomePointsSavedVariables BASV JHUIAttributeVars JHUIDialogVars JHUIJoGroupVars JHUIUntauntedVars
 ## OptionalDependsOn: LibAddonMenu-2.0 LibStub LibGamepad CrutchAlerts FCOItemSaver
 ## APIVersion: 101050 101051
@@ -73,5 +73,14 @@ Untaunted/lang/fr.lua
 Untaunted/lang/de.lua
 Untaunted/Untaunted.lua
 Untaunted/Untaunted.xml
+FAB/lang/en.lua
+FAB/init.lua
+FAB/presets.lua
+FAB/ui_templates.xml
+FAB/main.lua
+FAB/config.lua
+FAB/debuffs.lua
+FAB/menu.lua
+FAB/ui.xml
 Initialize.lua
 JHUI.lua

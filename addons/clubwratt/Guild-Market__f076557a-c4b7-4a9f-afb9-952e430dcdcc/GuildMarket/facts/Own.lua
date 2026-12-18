@@ -41,6 +41,12 @@
 --                                   the list. Writes one line in the log's `scan` area where it showed or took out
 --                                   any; and, once a UI load, where a whole read showed none of his while the
 --                                   guild's list holds some and no read has yet recognised one of his
+--   Own.Take(guildId, item, kind, stack, price, from, to) -> kind or nothing
+--                                   takes one listing out of the guild's kept list: of that item, stack and price,
+--                                   its end within from..to (seconds), one of that kind before one of another kind,
+--                                   then the earliest end first (it sold). The list
+--                                   stays as it was made, when and by which: what is left still stands. Returns the
+--                                   kind of the one taken; nothing where none is such
 --   Own.Guilds(out) -> n            fills `out` with the guilds that have a list
 --   Own.Next(item, mine) -> mine or nothing
 --                                   the item's next listing after `mine` (0: its first) in any guild's list, as a
@@ -271,15 +277,29 @@ function Own.Looked(whole, now)
   elseif new > 0 and #list + n <= Own.MOST * WIDTH then
     own[guildId] = { at = kept and kept.at or 0, by = kept and kept.by, list = list .. Digits.Text(buf, 1, n) }
   end
-  if look.n > 0 or left > 0 then
-    Log.Add("scan S04", "own listings at guild %s: a %s read of its trader showed %s, %s new to his list, %s left it%s",
-      guildId, whole and "whole" or "partial", look.n, new, left, whole and not anew and " (his list changed during the read: nothing left it)" or "")
-  elseif whole and not recognised and #list > 0 then
-    Log.Once("own unrecognised", "scan S04", "own listings at guild %s: a whole read of its trader showed 0 of his %s "
-      .. "kept; no scan has yet recognised his name: nothing left his list", guildId, #list / WIDTH)
-  end
   look.guildId, look.kept = nil, nil
   return look.n, new, left
+end
+
+function Own.Take(guildId, item, kind, stack, price, from, to)
+  local kept = own and own[guildId]
+  local list = kept and kept.list or ""
+  local first, last, best, bestEnd, bestKind = Saved.Minutes(from), Saved.Minutes(to), nil, nil, false
+  for at = 1, #list, WIDTH do
+    local ends = Get4(list, at + 12)
+    if Get3(list, at) == item and Get2(list, at + 5) == stack and Get5(list, at + 7) == price and ends >= first
+        and ends <= last then
+      local same = Get2(list, at + 3) == kind
+      if not best or (same and not bestKind) or (same == bestKind and ends < bestEnd) then
+        best, bestEnd, bestKind = at, ends, same
+      end
+    end
+  end
+  if not best then
+    return nil
+  end
+  own[guildId] = { at = kept.at, by = kept.by, list = string.sub(list, 1, best - 1) .. string.sub(list, best + WIDTH) }
+  return Get2(list, best + 3)
 end
 
 function Own.Guilds(out)

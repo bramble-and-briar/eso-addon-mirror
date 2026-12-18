@@ -1,5 +1,5 @@
 local NAME = "AntiClankerAddonConsortiumUpdateChecker"
-local VERSION = 65
+local VERSION = 66
 
 if type(_G[NAME]) == "number" and _G[NAME] >= VERSION then return end
 _G[NAME] = VERSION
@@ -11,7 +11,7 @@ local KNOWN_VERSIONS = {
 
     -- code65536
     ["CharacterKnowledge"]    = 301070,
-    ["CollectiblesTracker"]   = 306070,
+    ["CollectiblesTracker"]   = 306080,
     ["CombatAlerts"]          = 207040,
     ["GroupBuffPanels"]       = 203030,
     ["ItemBrowser"]           = 407030,

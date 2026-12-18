@@ -2,7 +2,9 @@
 -- directly, places come through a stateless iterator and listings into the caller's own table, so a call costs the
 -- caller nothing; nothing hands out a stored table. An item handle and a place handle are valid for the session.
 --
---   AllInventories.API                      raised when a signature changes
+--   AllInventories.API                      raised when a signature changes, or a function is added (2: TabUp and
+--                                           StepAside, the screen's own, src/ui/Screen.lua's head, for an add-on
+--                                           whose screen sits over the tab)
 --   AllInventories.KIND.<NAME>              the kinds of place, by name: BAG, WORN, BANK, STORAGE, VAULT, CHARACTER,
 --                                           HOUSE, LISTED, and CRAFT_BAG (answered live, no place): PlaceInfo's kind,
 --                                           CountByKind's; a screen's source filter is a set of these
@@ -38,7 +40,7 @@
 local AI = AllInventories
 local Store, Items, Postings, Record, Kinds, Jobs = AI.Store, AI.Items, AI.Postings, AI.Record, AI.Kinds, AI.Jobs
 
-AI.API = 1
+AI.API = 2
 
 AI.KIND = { BAG = Kinds.BAG, WORN = Kinds.WORN, BANK = Kinds.BANK, STORAGE = Kinds.STORAGE, VAULT = Kinds.VAULT,
   CHARACTER = Kinds.CHARACTER, HOUSE = Kinds.HOUSE, LISTED = Kinds.LISTED, CRAFT_BAG = Kinds.CRAFT_BAG }

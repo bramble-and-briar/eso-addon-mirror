@@ -4,17 +4,14 @@ L.parts = L.parts or {}
 L.parts.window = L.parts.window or {}
 local P = L.parts.window
 local S = P.S
-local PANE_CATEGORIES = P.PANE_CATEGORIES
-local PANE_SETTINGS = P.PANE_SETTINGS
 local ACCENT = P.ACCENT
-local POINTER_TEXTURE = P.POINTER_TEXTURE
-local POINTER_SIZE = P.POINTER_SIZE
-local POINTER_INSET = P.POINTER_INSET
 local LiftContent = P.LiftContent
 
 --------------------------------------------------
 -- Lists
 --------------------------------------------------
+local SCROLL_MIN_THUMB = 40
+
 local function SetReleasable(texture)
     if texture and texture.SetTextureReleaseOption and RELEASE_TEXTURE_AT_ZERO_REFERENCES then
         texture:SetTextureReleaseOption(RELEASE_TEXTURE_AT_ZERO_REFERENCES)
@@ -31,49 +28,54 @@ end
 local FixedList = {}
 FixedList.__index = FixedList
 
-function FixedList.New(control, template, rowHeight, rowGap, upArrow, downArrow)
+function FixedList.New(control, template, rowHeight, rowGap, scrollTrack, scrollThumb)
     local list = setmetatable({}, FixedList)
     list.control = control
     list.template = template
     list.rowHeight = rowHeight
+    list.headerHeight = rowHeight
     list.rowGap = rowGap
-    list.upArrow = upArrow
-    list.downArrow = downArrow
+    list.height = rowHeight
+    list.scrollTrack = scrollTrack
+    list.scrollThumb = scrollThumb
     list.rows = {}
     list.entries = {}
     list.selectedIndex = 0
     list.firstIndex = 1
     list.visibleRows = 1
+    list.shownRows = 0
     list.active = false
     list.canSelect = nil
-    local name = control:GetName() .. "Pointer"
-    local pointer = GetControl(name) or WINDOW_MANAGER:CreateControl(name, control, CT_TEXTURE)
-    pointer:SetTexture(POINTER_TEXTURE)
-    pointer:SetDimensions(POINTER_SIZE, POINTER_SIZE)
-    pointer:SetDrawLevel(10)
-    pointer:SetHidden(true)
-    list.pointer = pointer
+    if scrollTrack then
+        scrollTrack:SetEdgeColor(0, 0, 0, 0)
+        scrollTrack:SetCenterColor(1, 1, 1, 0.08)
+    end
+    if scrollThumb then scrollThumb:SetEdgeColor(0, 0, 0, 0) end
     return list
 end
 
-function FixedList:RefreshPointer()
-    local pointer = self.pointer
-    if not pointer then return end
-    local controlling = self.active
-    if S.pane ~= nil then
-        controlling = (self == S.categoryList and S.pane == PANE_CATEGORIES)
-            or (self == S.settingsList and S.pane == PANE_SETTINGS)
+function FixedList:SetRowHeights(rowHeight, headerHeight)
+    self.rowHeight = rowHeight
+    self.headerHeight = headerHeight or rowHeight
+    self:SetHeight(self.height)
+end
+
+function FixedList:HeightOf(index)
+    if self:IsSelectable(index) then return self.rowHeight end
+    return self.headerHeight
+end
+
+function FixedList:LastFitting(first)
+    local count = #self.entries
+    local used = 0
+    local last = first - 1
+    for i = first, count do
+        local h = self:HeightOf(i)
+        if used + h > self.height and i > first then break end
+        used = used + h + self.rowGap
+        last = i
     end
-    local slot = self.selectedIndex - self.firstIndex + 1
-    local row = controlling and slot >= 1 and slot <= self.visibleRows and self.rows[slot]
-    if not row or row:IsHidden() then
-        pointer:SetHidden(true)
-        return
-    end
-    pointer:ClearAnchors()
-    pointer:SetAnchor(LEFT, row, LEFT, POINTER_INSET, 0)
-    pointer:SetColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
-    pointer:SetHidden(false)
+    return last
 end
 
 function FixedList:SetCanSelect(callback)
@@ -112,8 +114,6 @@ function FixedList:EnsureRow(index)
     local row = self.rows[index]
     if row then return row end
     row = WINDOW_MANAGER:CreateControlFromVirtual(self.control:GetName() .. "Row" .. index, self.control, self.template)
-    row:ClearAnchors()
-    row:SetAnchor(TOPLEFT, self.control, TOPLEFT, 0, (index - 1) * (self.rowHeight + self.rowGap))
     row:SetHidden(true)
     if self.onRowCreated then self.onRowCreated(row) end
     LiftContent(row)
@@ -122,12 +122,10 @@ function FixedList:EnsureRow(index)
 end
 
 function FixedList:SetHeight(height)
+    self.height = height
     self.control:SetHeight(height)
     local count = math.floor((height + self.rowGap) / (self.rowHeight + self.rowGap))
     if count < 1 then count = 1 end
-    for i = count + 1, #self.rows do
-        self.rows[i]:SetHidden(true)
-    end
     self.visibleRows = count
     self:KeepSelectionVisible()
     self:RefreshVisible()
@@ -183,23 +181,43 @@ function FixedList:Deactivate()
 end
 
 function FixedList:KeepSelectionVisible()
+    local count = #self.entries
     local selected = self.selectedIndex
-    if selected < 1 then
+    if selected < 1 or count == 0 then
         self.firstIndex = 1
         return
     end
-    if selected < self.firstIndex then
-        self.firstIndex = selected
-    elseif selected >= self.firstIndex + self.visibleRows then
-        self.firstIndex = selected - self.visibleRows + 1
+    local first = self.firstIndex
+    if first < 1 then first = 1 end
+    if selected < first then
+        first = selected
+    elseif self:LastFitting(first) < selected then
+        first = selected
+        local used = self:HeightOf(selected) + self.rowGap
+        while first > 1 do
+            local h = self:HeightOf(first - 1)
+            if used + h > self.height then break end
+            used = used + h + self.rowGap
+            first = first - 1
+        end
     end
-    if selected > 1 and selected == self.firstIndex and not self:IsSelectable(selected - 1) then
-        self.firstIndex = selected - 1
+    if selected > 1 and selected == first and not self:IsSelectable(selected - 1) then
+        first = selected - 1
+        while first < selected and self:LastFitting(first) < selected do
+            first = first + 1
+        end
     end
-    local maxFirst = #self.entries - self.visibleRows + 1
-    if maxFirst < 1 then maxFirst = 1 end
-    if self.firstIndex > maxFirst then self.firstIndex = maxFirst end
-    if self.firstIndex < 1 then self.firstIndex = 1 end
+    local maxFirst = count
+    local used = self:HeightOf(count) + self.rowGap
+    while maxFirst > 1 do
+        local h = self:HeightOf(maxFirst - 1)
+        if used + h > self.height then break end
+        used = used + h + self.rowGap
+        maxFirst = maxFirst - 1
+    end
+    if first > maxFirst then first = maxFirst end
+    if first < 1 then first = 1 end
+    self.firstIndex = first
 end
 
 function FixedList:SetSelectedIndexWithoutAnimation(index)
@@ -224,24 +242,61 @@ function FixedList:Move(delta)
     return true
 end
 
+function FixedList:RefreshScrollBar()
+    local track, thumb = self.scrollTrack, self.scrollThumb
+    if not (track and thumb) then return end
+    local count = #self.entries
+    local shown = self.shownRows
+    if count == 0 or shown >= count then
+        track:SetHidden(true)
+        thumb:SetHidden(true)
+        return
+    end
+    local trackH = self.height
+    track:SetHeight(trackH)
+    local thumbH = math.floor(trackH * shown / count + 0.5)
+    if thumbH < SCROLL_MIN_THUMB then thumbH = SCROLL_MIN_THUMB end
+    if thumbH > trackH then thumbH = trackH end
+    local range = count - shown
+    local pos = (self.firstIndex - 1) / range
+    if pos > 1 then pos = 1 end
+    if pos < 0 then pos = 0 end
+    thumb:SetHeight(thumbH)
+    thumb:ClearAnchors()
+    thumb:SetAnchor(TOP, track, TOP, 0, math.floor((trackH - thumbH) * pos + 0.5))
+    thumb:SetCenterColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
+    track:SetHidden(false)
+    thumb:SetHidden(false)
+end
+
 function FixedList:RefreshVisible()
     local setup = self.setup
     local first = self.firstIndex
-    for i = 1, self.visibleRows do
-        local dataIndex = first + i - 1
+    local last = self:LastFitting(first)
+    local y = 0
+    local slot = 0
+    for dataIndex = first, last do
         local data = self.entries[dataIndex]
         if data then
-            local row = self:EnsureRow(i)
+            slot = slot + 1
+            local row = self:EnsureRow(slot)
+            local h = self:HeightOf(dataIndex)
+            row:ClearAnchors()
+            row:SetAnchor(TOPLEFT, self.control, TOPLEFT, 0, y)
+            row:SetHeight(h)
             row:SetHidden(false)
             setup(row, data, dataIndex == self.selectedIndex, false, true, self.active)
-        else
-            local row = self.rows[i]
-            if row then row:SetHidden(true) end
+            y = y + h + self.rowGap
         end
     end
-    if self.upArrow then self.upArrow:SetHidden(first <= 1) end
-    if self.downArrow then self.downArrow:SetHidden(first + self.visibleRows - 1 >= #self.entries) end
-    self:RefreshPointer()
+    for i = slot + 1, #self.rows do
+        self.rows[i]:SetHidden(true)
+    end
+    self.shownRows = slot
+    self:RefreshScrollBar()
+end
+
+function FixedList:RefreshPointer()
 end
 
 function FixedList:Release(releaseRow)
@@ -251,9 +306,8 @@ function FixedList:Release(releaseRow)
         row:SetHidden(true)
         if releaseRow then releaseRow(row) end
     end
-    if self.upArrow then self.upArrow:SetHidden(true) end
-    if self.downArrow then self.downArrow:SetHidden(true) end
-    if self.pointer then self.pointer:SetHidden(true) end
+    if self.scrollTrack then self.scrollTrack:SetHidden(true) end
+    if self.scrollThumb then self.scrollThumb:SetHidden(true) end
 end
 
 --------------------------------------------------

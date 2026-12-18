@@ -29,6 +29,14 @@ local muted = ZO_ColorDef:New(0.75, 0.70, 0.64)
 local warning = ZO_ColorDef:New(1, 0.63, 0.51)
 local active = { 0.24, 0.18, 0.11, 1 }
 local idle = { 0.11, 0.10, 0.08, 1 }
+local stationFill = { 0.10, 0.087, 0.073, 1 }
+local tabTop, contentTop = 80, 122
+local tabEdge = { 0.58, 0.43, 0.25, 1 }
+local tabFills = {
+    active = stationFill,
+    idle = { 0.064, 0.055, 0.046, 1 },
+    hover = { 0.17, 0.135, 0.09, 1 },
+}
 
 local function Place(control, parent, x, y, width, height)
     control:SetAnchor(TOPLEFT, parent, TOPLEFT, x, y)
@@ -77,8 +85,28 @@ local function UpdateButtonFill(button)
     button.backdrop:SetCenterColor(unpack(fill))
 end
 
+-- Raise the selected face without moving the hit area under the pointer.
+local function SetTabSelected(tab, selected)
+    local inset = selected and 0 or 6
+    local face = tab.backdrop
+
+    face:ClearAnchors()
+    face:SetAnchor(TOPLEFT, tab, TOPLEFT, 0, inset)
+    face:SetHeight(contentTop - tabTop - inset)
+    if selected then
+        face:SetEdgeColor(unpack(tabEdge))
+    else
+        face:SetEdgeColor(0.25, 0.21, 0.16, 1)
+    end
+
+    tab.label:ClearAnchors()
+    tab.label:SetAnchor(CENTER, tab, CENTER, 0, inset / 2)
+    tab.tabJoin:SetHidden(not selected)
+end
+
 local function SetButton(button, isActive, isEnabled)
     if button.craft then return ui.SetCraftEnabled(button, isEnabled) end
+    if button.tabJoin and button.selected ~= isActive then SetTabSelected(button, isActive) end
     button.selected = isActive
 
     if isEnabled == false then
@@ -134,7 +162,7 @@ local function Button(parent, x, y, width, height, text, onClick, texture, toolt
         -- captions so the text stays centred on the whole button.
         local inset, size, gap = 4, 18, 2
 
-        Icon(control, inset, (height - size) / 2, size, texture)
+        control.captionIcon = Icon(control, inset, (height - size) / 2, size, texture)
         CentreCaption(control)
         FitCaption(control.label, text, width - 2 * (inset + size + gap))
     else
@@ -290,14 +318,14 @@ function ui.StationFrame(options)
         SavePosition()
     end)
 
-    local background = Panel(root, 0, 0, width, height, { 0.10, 0.087, 0.073, 1 })
+    local background = Panel(root, 0, 0, width, height, stationFill)
 
     background:ClearAnchors()
     background:SetAnchorFill(root)
 
     -- Share the outer frame's right and bottom edges. Only the top and
     -- left edges of the detail pane draw dividers inside the window.
-    local x, y = 504, 122
+    local x, y = 504, contentTop
     local detail = Panel(root, x, y, width - x, height - y, { 0.069, 0.062, 0.055, 1 })
 
     detail:SetAnchor(BOTTOMLEFT, root, BOTTOMLEFT, x, 0)
@@ -310,19 +338,62 @@ function ui.StationFrame(options)
     -- Gear stations set a longer, localised skill name on each visit.
     local skill = Label(header, 24, 23, 600, 38, options.title, "ZoFontWinH2")
 
-    -- Do not forward the clicked button as the host's enteringStation flag.
+    -- Keep the station-entry argument nil for older hosts. The second
+    -- argument distinguishes a manual return from an input mode change.
     local stock = options.stock
     local back = Button(stock.control, 0, 0, options.backWidth, 32, "Use " .. name, function()
-        options.onReturn()
+        options.onReturn(nil, true)
     end)
 
     back:ClearAnchors()
-    back:SetAnchor(RIGHT, options.backAnchor or stock.modeBarLabel, LEFT, -16, 0)
+
+    -- Provisioning calls its mode bar "tabs". Its right edge stays put as
+    -- the title changes. Leave room for quest pins above the mode icons.
+    local bar = stock.modeBar or stock.tabs
+    if bar and (not options.backAnchor or options.backAnchor == stock.activeTab) then
+        back:SetAnchor(BOTTOMRIGHT, bar, TOPRIGHT, 0, -16)
+        back:SetClampedToScreen(true)
+    else
+        back:SetAnchor(RIGHT, options.backAnchor or stock.modeBarLabel, LEFT, -16, 0)
+    end
+
     back:SetHidden(true)
 
     local default = Button(root, 827, 26, 149, 32, "Use default UI", function() options.onDefault() end)
 
     return { root = root, tabs = {}, fit = Fit, skill = skill, back = back, default = default }
+end
+
+-- Call once after adding all station buttons to view.tabs. Draw the divider
+-- over both panes and cover it only inside the selected tab's side edges.
+function ui.StyleTabs(view)
+    local width = view.root:GetDimensions()
+    local divider = Panel(view.root, 1, contentTop - 1, width - 2, 2, tabEdge)
+
+    divider:SetEdgeColor(unpack(tabEdge))
+    divider:SetDrawLevel(2)
+
+    for _, tab in pairs(view.tabs) do
+        local tabWidth = tab:GetDimensions()
+        local height = contentTop - tabTop
+
+        tab:SetHeight(height)
+        tab.fills = tabFills
+        tab.backdrop:SetDrawLevel(1)
+        tab.tabJoin = Panel(tab, 1, height - 2, tabWidth - 2, 4, stationFill)
+        tab.tabJoin:SetEdgeColor(unpack(stationFill))
+        tab.tabJoin:SetDrawLevel(3)
+
+        if tab.captionIcon then
+            -- The raised backdrop can cover textures on the background layer.
+            tab.captionIcon:SetDrawLayer(DL_CONTROLS)
+            tab.captionIcon:ClearAnchors()
+            tab.captionIcon:SetAnchor(LEFT, tab.backdrop, LEFT, 4, 0)
+        end
+
+        SetTabSelected(tab, tab.selected)
+        UpdateButtonFill(tab)
+    end
 end
 
 -- Override only the factories or colours a particular host needs.

@@ -62,7 +62,6 @@
 --   TakeUp.Take(deadlineMs) -> finished   takes that page into it beside its own pages, and keeps the read again
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Events = GM.Events
 local Digits = GM.Digits
 local Saved = GM.Saved
@@ -91,7 +90,7 @@ local SLACK_H = 1
 -- A page turned to by record whose newest listing ends ANCHOR_H past the oldest shown has every listing ending at or
 -- before oldest + SLACK_H after its first: the pages before it hold none the first go did not cover.
 local ANCHOR_H = SLACK_H + 2
-local MISSED_MOST = 100        -- 27 + 100 x 17 bytes: one text under Digits.LONGEST
+local MISSED_MOST = 100        -- 27 + 100 x 17 bytes: one text under Text.LONGEST
 local HEAD, MISS = 27, 17
 local UNBROKEN, OVER, DISORDERED = 1, 2, 4
 -- Scan.WHY's word for a take-up by its record that found a page out of the order asked: it concludes nothing.
@@ -324,20 +323,17 @@ end
 -- A take-up by its record holds only where the store lists by end, latest first, as the add-on asks it to
 -- (TradingHouse.SearchStore; James: "We want to keep all the data but not use it in the places where we don't know
 -- if it applies"). A page of it where a listing ends after the one before it: the scan ends there not whole (c.why),
--- its read covers nothing (c.disordered), its record says so, and one line names the page and the two listings.
+-- its read covers nothing (c.disordered), and its record says so.
 local function Disordered(c)
-  local before, at, name0 = nil, 0, nil
+  local before = nil
   for slot = 1, TradingHouse.Slots() do
-    local link, _, _, _, name, _, left = TradingHouse.Listing(slot)
+    local link, _, _, _, _, _, left = TradingHouse.Listing(slot)
     if link then
       if before and left > before then
         c.why, c.disordered = TakeUp.DISORDERED, true
-        Log.Add("scan S03", "%s: page %s came out of the order asked (by end, latest first): listing %s (%s, %s s left) "
-          .. "after listing %s (%s, %s s left); taken up by its record, it concludes nothing: not whole, the next "
-          .. "scan begins at page 1", c.guildName or "a trader", c.page + 1, slot, name, left, at, name0, before)
         return true
       end
-      before, at, name0 = left, slot, name
+      before = left
     end
   end
   return false

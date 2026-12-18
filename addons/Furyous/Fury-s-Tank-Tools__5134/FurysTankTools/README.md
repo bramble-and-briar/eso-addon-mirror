@@ -2,7 +2,7 @@
 
 This addon's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game on my own characters before it goes up, and I maintain it. Please report any problem in the comments.
 
-**Keyboard and mouse:** made for the keyboard and mouse interface. It is not built or tested for gamepad mode. The Major and Minor buff lines of fight details and the set cooldowns of the Qualification test and the mundus line on page 2 of its card read English names, so they need the English game client.
+**Keyboard and mouse:** made for the keyboard and mouse interface. It is not built or tested for gamepad mode. The Major and Minor buff lines of fight details, the set cooldowns of the Timers box and the set cooldowns of the Qualification test and the mundus line on page 2 of its card read English names, so they need the English game client.
 
 Requires: LibAddonMenu-2.0. In Minion, search for LibAddonMenu-2.0 (Minion 3 does not install libraries for you).
 
@@ -29,8 +29,10 @@ Tools for tanks. Everything starts turned off.
 - Fight details on the tank page: a fight graph, hits split by kind, damage by attack and by enemy, big hits, deaths, who healed you, resources, taunts a minute and casts, times you were stunned and broke free, synergies taken, kill or wipe, your sets' effects (read from your gear) and Major/Minor buffs on your group. Name a saved fight, or post a summary to chat.
 - Saving fights: save a fight by hand from the tank page (up to 50, kept until you delete them), with every number, the boss, zone and date. Optional: hold your last boss fight until the next one, and keep your last few fights (boss fights only or all).
 - Taunt drops: your last fight lists every time your taunt fell off a mob before you taunted it again, with the fight time, the mob and how long it stayed down. The fight graph has a taunt strip under it.
+- Timers box: time left on the debuffs you put on the boss (a red "off" when one dropped), Off Balance with its immunity on one bar, and your proc sets' cooldowns ("ready" or seconds).
+- Combat warning: a big Block, Dodge or Interrupt word when the game gives that combat tip, in place of the game's small one. Your pick of size, place, sound and how many times it plays. Needs the game's Active Combat Tips setting on.
 - Missed blocks: counts the big hits you took without blocking in a fight. You pick what counts as big, as a % of your max health.
-- Taunt list: one row per mob you taunted, with time left, taunt counter and immunity, and an optional sound (your pick of the game's sounds) when a taunt has 5 seconds left.
+- Taunt list: one row per mob you taunted, with time left, taunt counter and immunity, an optional count of mobs ready for an Update 52 area taunt, and an optional sound (your pick of the game's sounds) when a taunt has 5 seconds left.
 - Tank meter: physical and spell resistance against the cap, block mitigation and cost, and stamina and magicka regen with a red "Stopped" when a regen is at 0.
 - Settings for all your characters or one: each character can use the shared settings or its own (starting as a copy of the shared ones).
 

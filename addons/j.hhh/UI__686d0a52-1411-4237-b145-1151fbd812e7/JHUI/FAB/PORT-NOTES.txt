@@ -1,0 +1,16 @@
+JH UI 1.0.57 - Embedded Fancy Action Bar+ 2.19.9
+Original authors: Incanus, dack_janiels, nogetrandom, andy.s.
+Source: user-supplied FancyActionBarPlus-main.zip; original runtime, ability config, templates and textures.
+Personal test port: no extra LAM panel, no new SavedVariables, no GCD display, no global texture redirections; JH owns root anchor.
+Do not enable the standalone Fancy Action Bar+ simultaneously.
+JH square slot frames on the native controls; fixed compact two-row layout, neutral active arrow, hidden input glyphs, both rows kept when swap locked. Original ability artwork only; rectangular ultimate progress and native readiness retained.
+
+Validation: all packaged Lua files compile; XML parses; all manifest and texture paths resolve.
+Mock tests execute original initialization, ability configuration, native effect event, quickslot, ultimate, geometry and swap handlers, including rapid swaps and native anchor reset.
+Native controls and game events are mocks, not a PlayStation runtime. Real PS5 testing required.
+Original FAB mechanics and JH mover preserved. Only presentation settings and icon policy adjusted.
+
+1.0.54: scope all ActionButton styling and method overrides to physical JH HUD controls, leave non-HUD calls to ESO, and remove unused global texture redirects. Mail attachment issue is not reproducible in mocked UI; console verification is required.
+1.0.55: refine JH console layout: 76-unit icons, 3-unit black HUD-only frames, centered five-skill rows, symmetric 85-unit side-slot gaps, default y=-88, subdued inactive row, clearer active row and white ultimate count. Synchronize native bounce sizes without altering timings. Saved mover anchors and ability/event logic unchanged.
+1.0.56: fixed 62-unit slots and 59-unit animated art; all text sizes preserved from 1.0.55. Anchor seven full-size HUD layers to the same flipcard, replace padded abilityInset with flat local tile, match backdrop tier and inset to inactive icons. Dynamic cooldown geometry unchanged. The mail display remains unverified; read-only /jhfab mailcheck reports selected-row texture paths once, without changing mail controls.
+1.0.57: five-unit black HUD frame, 8-unit horizontal gap to prevent frame overlap, 69-unit highlight matching the frame; ultimate value and companion value use native Quickslot bottom-right inset when available, otherwise -4/0. No changed fonts, skills, timers, or mail behavior.

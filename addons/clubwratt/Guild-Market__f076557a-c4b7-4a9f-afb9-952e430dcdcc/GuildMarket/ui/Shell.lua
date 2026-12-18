@@ -21,10 +21,16 @@
 --                                  whichever declared host's scene is on show, else as the add-on's own scene.
 --                                  options.cursor is a word for the reading (ask.cursor).
 --                                  False where it could not open
---   Shell.Host(name, { scene = sceneName, cover = function(take) end })   declares a game scene the screen may
---                                  sit inside. cover puts the scene's own controls out of sight and records
---                                  what puts each back with take(undo, value); the shell runs those as the
---                                  screen goes, before the scene's own fragments begin to hide
+--   Shell.Host(name, { scene = sceneName, cover = function(take) end, first = true })   declares a game scene
+--                                  the screen may sit inside. cover puts the scene's own controls out of sight
+--                                  and records what puts each back with take(undo, value), of the shared
+--                                  pieces (ui/Cover) and the screen's own; the shell runs those as the screen
+--                                  goes, before the scene's own fragments begin to hide. While the screen is up
+--                                  inside, the host's scene is watched for its hiding: with `first`, ahead of
+--                                  the game's own listeners (Scenes.Watch's `first`, at a cost to every other
+--                                  listener of that scene), so the host's screen is given back before the game
+--                                  hears the hiding; without it after them, and the cover's pieces of input
+--                                  find the scene hiding and leave them to the game
 --   Shell.Back()                   one place back; from the first place inside a host, closes the screen
 --   Shell.Close()                  inside a host: takes the screen off, and the host's own screen is back
 --   Shell.Place()                  the opening on show ({ name, view, given, host }); nil with no screen up
@@ -51,6 +57,9 @@
 --                                  brings it back. Nil and why where it cannot: no screen up, the screen aside
 --                                  already, or the strip's buttons set aside by another now (Input.Layers: its pop
 --                                  would take the layer)
+--   Shell.Warn(text)               a standing warning (markup, or nil for none) at the right end of the tabs' line
+--                                  on the tabs (the Market, the Scans, the Trades), where a place's note stands on
+--                                  its own pages; drawn at once where a tab is on show, and at each tab shown
 --
 -- Where the cursor stands as a place comes (James, 2026-12-09: "As far as the cursor rule, just do whatever you think
 -- is reasonable"; the rule recommended to him): Back from a place he opened returns him to the row he pressed (the
@@ -112,6 +121,7 @@ local mark = nil                -- Input's mark as the showing began: what was t
 local told = false              -- a press that reached the screen out of sight was written, this UI load
 local down = nil                -- how it went down at its host's scene hiding, until Shell.Down reads it
 local aside = nil               -- the screen out of sight for what stands in its place: { undo, ended }
+local warning = nil             -- Shell.Warn's text, nil with none
 
 local EnterPlace
 
@@ -233,18 +243,20 @@ local function TabWords(names, word, place)
   return text
 end
 
--- The line above the table: the tabs with the one he is on lit; in an overlay, its pages as tabs, and the place's
+-- The line above the table: the tabs with the one he is on lit, and Shell.Warn's warning at its right end; in an overlay, its pages as tabs, and the place's
 -- note at the line's right end (James, 2026-12-11: "the guild name in the title is on the right side"); else the
--- title of a place that is no tab. The bar's words, which stand at that end too, move left of the note by its width
+-- title of a place that is no tab, with its note where it has one (the district a Stalls page is of). The bar's words, which stand at that end too, move left of the note by its width
 -- and a gap, and back to the end where there is none.
 local NOTE_GAP = 40
 local function DrawTabs(place, entry)
   local text, note = place.title or "", nil
   local lenses = place.overlay and Nav.Lenses(place.overlay)
   if depth == 1 and place.tab then
-    text = TabWords(Nav.Tabs(), "tab", place)
+    text, note = TabWords(Nav.Tabs(), "tab", place), warning
   elseif lenses then
     text, note = TabWords(lenses, "lens", place), Nav.Note(place, entry.given)
+  else
+    note = Nav.Note(place, entry.given)
   end
   tabsLabel:SetText(text)
   noteLabel:SetText(note or "")
@@ -338,7 +350,7 @@ local function TakeStep(started)
       if state == "hiding" then
         OnHiding(SceneHiding(whose), true)
       end
-    end, true)    -- (first: the host's screen is given back before the game's own listeners hear the hiding)
+    end, host.first)
     if unwatch then
       Flow.Took(started, unwatch)
     end
@@ -411,7 +423,7 @@ function Shell.Host(name, description)
   if type(description) ~= "table" or type(description.scene) ~= "string" or type(description.cover) ~= "function" then
     error("Shell.Host takes a name and { scene = text, cover = function(take) }", 2)
   end
-  hosts[name] = { name = name, scene = description.scene, cover = description.cover }
+  hosts[name] = { name = name, scene = description.scene, cover = description.cover, first = description.first == true }
 end
 
 function Shell.Open(name, given, options)
@@ -538,6 +550,14 @@ end
 
 function Shell.Beside()
   Page.Relay()
+end
+
+function Shell.Warn(text)
+  warning = text
+  local entry = flow and stack[depth]
+  if entry and tabsLabel then
+    DrawTabs(Nav.Place(entry.name), entry)
+  end
 end
 
 Signal.Declare(HIDING)

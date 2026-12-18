@@ -15,7 +15,14 @@
 
 local ZenModeGameEntryActions = {}
 
+-- Each call is watched by an update under a name of its own, as each zo_callLater of the game's has one
+-- (globalapi.lua). A call is often asked for from inside the watch of the one before (the read, then the write):
+-- under one shared name that is an update unregistered and registered again inside its own run. The engine holds
+-- a registration made inside an update back to the end of the frame (ZeniMax, esoui.com forums, thread 10280),
+-- and nothing says the unregistration beside it leaves the new one standing. Where it does not, the call is made
+-- and nobody hears of it: the nameplates go with the UI and never come back.
 local WATCH_NAME = ZenMode.name .. "_GameEntry"
+local watches = 0
 -- The call is made on the next frame, or the one after where the listing had to queue. One that threw is thrown
 -- again every frame, and holds up the objects listed behind it, until the table is taken out: so the wait is a
 -- few frames and no longer. Frames are counted, not time: the game's update and the add-on's run once a frame
@@ -68,12 +75,14 @@ function ZenModeGameEntryActions.CallOnNextFrame(gameFunction, argumentLists, on
     }
     DIRECTIONAL_INPUT:Activate(caller, GuiRoot)
 
+    watches = watches + 1
+    local watchName = WATCH_NAME .. watches
     local frames = 0
-    EVENT_MANAGER:RegisterForUpdate(WATCH_NAME, 0, function()
+    EVENT_MANAGER:RegisterForUpdate(watchName, 0, function()
         local ran = #caller.events == 0
         frames = frames + 1
         if ran or frames > FRAMES_TO_WAIT then
-            EVENT_MANAGER:UnregisterForUpdate(WATCH_NAME)
+            EVENT_MANAGER:UnregisterForUpdate(watchName)
             Pull(caller)
             onDone(ran)
         end

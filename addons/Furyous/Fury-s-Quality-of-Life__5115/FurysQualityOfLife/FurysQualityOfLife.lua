@@ -46,7 +46,7 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "2026.12.16.04"
+QOL.version = "2026.12.17.06"
 
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
@@ -100,8 +100,8 @@ local defaults = {
     skipBound = false,         -- bound gear
     skipRetraited = false,     -- gear whose trait was changed
     skipReconstructed = false, -- gear made at a reconstruction station
-    skipIntricate = false,     -- intricate trait
-    skipOrnate = false,        -- ornate trait
+    -- 2026.12.17.01: keepTraits = { [key] = true } (Traits to keep; nil = none), took over
+    -- skipIntricate and skipOrnate
 
     -- Fishing
     fishAlert = false,         -- sound and flash when a fish bites
@@ -335,6 +335,9 @@ local defaults = {
     rapportLines = false,      -- a chat line when companion rapport changes
     rapportTotal = true,       -- ...with the new total and level
     tomeClaim = false,         -- 2026.12.16.03: claim Tome challenge points at once
+    skipArmory = false,        -- 2026.12.17.04: Skip the first dialog, one switch per service
+    skipBank = false, skipDecon = false, skipMerchant = false, skipStable = false,   -- .05: Deconstruct in, guild bank/store out
+    skipFence = false, skipLaunder = false,   -- .06
     gearCheck = false,         -- gear check on arriving in a group dungeon, trial or arena
     gearOnQueue = true,        -- ...and when the queue pops (chat and a flash)
     gearEmpty = true,          -- what it checks: empty slots
@@ -399,7 +402,7 @@ local START_SECTIONS = {
       lines = {
           "Always: items you locked in the game, and items your item saver addon protects from deconstruction (if you use one).",
           "Unless you allow it in the settings: gear that belongs to a set, set pieces you have not collected yet, gear with a trait this character can still research, gear made by a player, gear saved in an Armory build, and anything better than the quality you choose (Superior, blue, to begin with; armor and weapons, jewelry and glyphs each have their own).",
-          "If you turn them on: gear you can still trade with your group, bound, retraited, reconstructed, intricate or ornate gear.",
+          "If you turn them on: gear you can still trade with your group, bound, retraited or reconstructed gear, and gear with any trait you tick in Traits to keep (Ornate, Nirnhoned or any other).",
           "After each click a chat line says how many items were selected and why the others were left out. You can still add any of them by hand.",
       } },
     { box = "Deconstruct", title = "Auto deconstruct",
@@ -553,6 +556,7 @@ local START_SECTIONS = {
       } },
     { box = "Armory style",
       lines = {
+          "Moving to Fury's Armory: with Fury's Armory on, this runs there instead (Fury's Armory settings > Armory style), with your settings and saved looks brought over by themselves. Quality of Life keeps its own copy as it was.",
           "The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving an armory build also saves what you have out: costume, hat, hair, skin, polymorph, markings, adornments, personality, mount and pet, and with their own switches your title, group finder role and the skill styles on your slotted skills.",
           "Loading the build puts them back one at a time, waiting until the game confirms each one, and never in combat. A pet or mount you can't use where you are (a house, Cyrodiil) goes back when you next arrive where you can.",
           "Its own switch shows \"Current build\" with the build's icon and name at the top of the armory screen: the build whose skills (both bars) and gear match what you have on now. If none matches, for example after you changed a skill or a piece of gear by hand, it says UNK.",
@@ -670,7 +674,7 @@ local START_SECTIONS = {
     { box = "Containers",
       lines = {
           "A button on the inventory screen, under your weapons (and under the lock buttons if those are on). Open all opens every container in your bag, one after another, and takes what is inside. The number on the button says how many are in your bag.",
-          "Press it again to stop. It stops by itself in combat, when your bag has 5 free slots or fewer (you pick the number), or when an item doesn't open. Locked items are skipped. One chat line at the end says what was done.",
+          "Press it again to stop. It stops by itself in combat or when your bag has 5 free slots or fewer (you pick the number). Locked items are skipped, and so are runeboxes for collectibles you already have. An item that doesn't open is skipped too and the rest still open. One chat line at the end says what was done and names anything skipped.",
           "Also /fqol openall and a key you can bind. Addons can only use items outside combat. Fillet all and Auto fillet are in the Fishing box.",
       } },
     { box = "Containers", title = "Bonus containers",
@@ -686,6 +690,11 @@ local START_SECTIONS = {
     { box = "Companion rapport",
       lines = {
           "One chat line each time your companion likes or dislikes something you did, for example \"Mirri liked that: rapport up 45 (1,250, Friendly).\" The new total and level are their own tick.",
+      } },
+    { box = "Skip the first dialog",
+      lines = {
+          "Talking to a banker, merchant, stable master and so on opens what they offer at once, without their greeting and list of choices. Each service has its own switch: Armory, Bank, Deconstruct, Fence, Launder, Merchant, Stables. Assistants count too.",
+          "Hold Shift as you start talking to see the full dialog as usual. Someone with a quest for you always shows the dialog. When a person offers more than one service you switched on, Bank comes first, then Merchant, Fence, Launder, Armory, Deconstruct and Stables. At a fence the Merchant switch does nothing. If you have an addon that does this, turn it off so they don't conflict.",
       } },
     { box = "Tome challenges",
       lines = {
@@ -823,6 +832,9 @@ local function Slash(args)
         QOL.BindForCollection()
     elseif cmd == "binddebug" then
         QOL.BindDebug()
+    elseif (cmd == "styles" or cmd == "armorycheck") and QOL.ArmoryMoved() then
+        -- 2026.12.16.05: Armory style runs in Fury's Armory while that is on
+        QOL.Msg("Armory style has moved to Fury's Armory: type /farmory " .. cmd .. ".")
     elseif cmd == "styles" then
         QOL.ShowArmoryLooks()
     elseif cmd == "armorycheck" then
@@ -895,6 +907,16 @@ local function OnAddOnLoaded(_, name)
     ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_SURVEYS", "Show/hide the Survey maps list")
     ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEADS", "Open/close the Leads window")
 
+    -- 2026.12.17.01: the Intricate gear and Ornate gear switches became Traits to keep; one that
+    -- was on starts ticked there
+    local saved = QOL.SV()
+    if saved.skipIntricate or saved.skipOrnate then
+        local keep = saved.keepTraits or {}
+        if saved.skipIntricate then keep.Intricate = true end
+        if saved.skipOrnate then keep.Ornate = true end
+        saved.keepTraits = keep
+    end
+    saved.skipIntricate, saved.skipOrnate = nil, nil
     QOL.InitSelectAll()
     QOL.RefreshAutoRefine()   -- 2026.12.13.04
     QOL.RefreshAutoDecon()    -- 2026.12.13.05

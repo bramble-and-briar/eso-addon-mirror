@@ -267,9 +267,13 @@ function SaleScreen:BuildDetailsText(sale)
         string.format("%s: %s", GetString(TRADEQR_LABEL_ITEM), sale.itemLink),
         string.format("%s: %d", GetString(TRADEQR_LABEL_QUANTITY), sale.quantity),
         string.format("%s: %s |t32:32:EsoUI/Art/currency/currency_gold.dds|t", GetString(TRADEQR_LABEL_PRICE), ZO_CommaDelimitNumber(sale.price)),
-        string.format("%s: %s", GetString(TRADEQR_LABEL_BUYER), sale.buyer),
-        string.format("%s: %s", GetString(TRADEQR_LABEL_DATE), GetDateStringFromTimestamp(sale.timestamp)),
     }
+    -- Net = what reaches the mail: price minus the store tax (guild + house cut). Records queued before tax was read have none.
+    if sale.tax then
+        table.insert(lines, string.format("%s: %s |t32:32:EsoUI/Art/currency/currency_gold.dds|t", GetString(TRADEQR_LABEL_NET), ZO_CommaDelimitNumber(sale.price - sale.tax)))
+    end
+    table.insert(lines, string.format("%s: %s", GetString(TRADEQR_LABEL_BUYER), sale.buyer))
+    table.insert(lines, string.format("%s: %s", GetString(TRADEQR_LABEL_DATE), GetDateStringFromTimestamp(sale.timestamp)))
     return table.concat(lines, "\n")
 end
 

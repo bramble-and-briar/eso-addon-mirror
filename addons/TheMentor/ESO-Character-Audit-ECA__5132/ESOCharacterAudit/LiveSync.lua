@@ -1,7 +1,9 @@
 -- V8.0.4: transactional status refresh over existing catalog; no game calls except injected reader.
-ESOCharacterAudit_Live={}
-local L=ESOCharacterAudit_Live
-L.VERSION="8.1.0"
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.Live={}
+local L=ECA.Live
+L.VERSION="8.1.1"
 function L.Clone(t) local o={};for k,v in pairs(t or {}) do o[k]=v end;return o end
 function L.IsMap(name)
  local n=type(name)=='string' and name:lower() or ''

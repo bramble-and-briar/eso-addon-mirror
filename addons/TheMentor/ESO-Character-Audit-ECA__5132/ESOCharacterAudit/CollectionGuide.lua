@@ -1,6 +1,8 @@
 -- Read-only catalog integration. No game actions or external network requests.
-ESOCharacterAudit_Guide = {}
-local G=ESOCharacterAudit_Guide
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.Guide = {}
+local G=ECA.Guide
 local function clean(s) return type(s)=='string' and s:gsub('%^%a+','') or '' end
 local function status(l,v)
     if l.KNOWLEDGE_KNOWN~=nil and v==l.KNOWLEDGE_KNOWN then return true end

@@ -40,7 +40,7 @@ L.MY_ADDONS = {
     {
         name        = "AllinOne",
         title       = "|cD65AD6All In One|r",
-        description = "Extra features in one place, like your action bar, trackers, gear tools, trial timer and more.",
+        description = "Your action bar, HUD, gear, builds, group tools, quickslot wheel, games and more, all in one add-on.",
     },
     {
         name        = "PvPUA",

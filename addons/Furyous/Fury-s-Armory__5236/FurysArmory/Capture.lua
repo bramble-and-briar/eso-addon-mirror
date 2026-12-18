@@ -572,6 +572,21 @@ function A.HasAllSkills(target, live)
     return true
 end
 
+-- 2026.12.17.19: the variation's skills you don't have as saved (names), for the note after a load
+function A.SkillsMissing(target, live)
+    local have, out = {}, {}
+    for _, e in ipairs(A.Skills(live)) do have[e.l .. ":" .. e.i] = e end
+    for _, e in ipairs(A.Skills(target)) do
+        local h = have[e.l .. ":" .. e.i]
+        local ok = h and ((e.p and (h.k or 0) >= (e.k or 0)) or (not e.p and (h.k or 0) == (e.k or 0)))
+        if not ok then
+            local why = not h and "not bought" or (e.p and ("rank " .. (h.k or 0) .. " of " .. (e.k or 0)) or "other morph")
+            out[#out + 1] = A.SkillLabel(e) .. " (" .. why .. ")"
+        end
+    end
+    return out
+end
+
 -- A skill respec is needed only when the variation uses something you haven't bought.
 function A.NeedsRespec(target, live)
     if target.partial then return not HasBarSkills(target, live) end
@@ -617,7 +632,7 @@ function A.GearMatch(target, live)
 end
 
 function A.Same(a, b)
-    return A.SkillsMatch(a, b) and A.BarsMatch(a, b) and A.AttrKey(a) == A.AttrKey(b)
+    return A.SkillsMatch(a, b) and A.BarsMatch(a, b) and (a.noAttr or b.noAttr or A.AttrKey(a) == A.AttrKey(b))
        and A.GearMatch(a, b) and A.CpKey(a) == A.CpKey(b)
 end
 
@@ -760,7 +775,7 @@ function A.Describe(s, where)
     lines[#lines + 1] = ""
     local attr = {}
     for i, n in ipairs(ATTR_NAMES) do attr[i] = n .. " " .. ((s.attr or {})[i] or 0) end
-    lines[#lines + 1] = "Attributes: " .. table.concat(attr, ", ")
+    lines[#lines + 1] = "Attributes: " .. (s.noAttr and "not saved (yours stay as they are)" or table.concat(attr, ", "))
     lines[#lines + 1] = ""
     lines[#lines + 1] = "Champion bar:"
     for _, c in ipairs(s.cp or {}) do

@@ -1,5 +1,5 @@
--- GuildSales: the player's guilds' sales added up by guild over every item kept (Your Guilds, and the Scans' Sold/Day
--- of his own guilds), and with them each guild's real rate: what its own history shows sold a day. The sums are
+-- GuildSales: the player's guilds' sales added up by guild over every item kept (the words of his guilds' sales
+-- beside their rows, features/scans/Guilds.lua, and the Scans' Sold/Day of his own guilds), and with them each guild's real rate: what its own history shows sold a day. The sums are
 -- kept between showings and changed by what changes them, so a showing copies a few numbers and walks no item.
 --
 --   GuildSales.Reading(caller, changed) -> R
@@ -32,8 +32,9 @@
 -- The figure of the stall is its sales in given hours: beside the sums each guild's sales are kept by the hour, his
 -- own left out, over the last HOURS hours before a making and those since, made and changed as the sums are. They
 -- are handed to the traders' table as its Known (TraderTable.Known: a guild's sales from one time to another, an
--- hour cut counting its share), where a district's estimates are read against them; a making ends by telling it
--- (TraderTable.Rescale), before MADE. Beside them each guild's newest sale kept is handed to the table as its Newest:
+-- hour cut counting its share, and whether the sums are whole), where a district's estimates are read against
+-- them; a making ends by telling it (TraderTable.Rescale), before MADE. Beside them each guild's newest sale kept is
+-- handed to the table as its Newest:
 -- for a guild he has left, the cut after which its trader is another's (TraderTable.Cut). Known answers only for
 -- hours its history holds whole:
 --   GuildSales.Covers(fn)       hands in fn(guildId, from, to) -> true where the days read hold every sale of the
@@ -410,7 +411,13 @@ local function Newest(guildId)
   return p and K.newest[p] or 0
 end
 
-TraderTable.Known(Between)
+-- Whether the sums Between reads are made whole, of the facts open: until then the traders' table's figures are
+-- about to be scaled anew, so no busy line is made of them.
+local function Whole()
+  return kept.whole and kept.store == Sales.Store()
+end
+
+TraderTable.Known(Between, Whole)
 TraderTable.Newest(Newest)
 
 GM.GuildSales = GuildSales

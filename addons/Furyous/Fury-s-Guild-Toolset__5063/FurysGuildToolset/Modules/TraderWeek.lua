@@ -1175,13 +1175,13 @@ local VIEWS = {
     { id = "items", label = "Top items", tip = "What sells at your trader, by sales, items and gold." },
     { id = "buyers", label = "Top buyers", tip = "Who buys the most at your trader." },
     { id = "hours", label = "Sales by hour", tip = "When your trader sells, by hour of the day on your PC's clock. Handy for timing listings." },
+    -- 2026.12.17.11 (Albert): trader bidding. Your own list next to the game's weekly bids, and
+    -- your guild's own bid history. Bids also replaces the planned "This week's bids" view.
+    { id = "bids", label = "Bids", tip = "Your own list of traders to bid on, with your planned amounts, next to the bids the game says are in this week. You pick the traders and amounts; the list only checks that they went in as planned." },
+    { id = "history", label = "Bid history", tip = "Every trader your guild bid on in the kept trader weeks: how often the bid won, lost (that trader went for more) or was never opened (a higher bid of yours won first)." },
 }
--- 2026.12.11.08 (Albert: A to Z): Weeks stays first, the other views follow A to Z.
-do
-    local first = table.remove(VIEWS, 1)
-    table.sort(VIEWS, function(a, b) return a.label < b.label end)
-    table.insert(VIEWS, 1, first)
-end
+-- 2026.12.11.08 (Albert: A to Z). 2026.12.17.12 (Albert): fully A to Z, Weeks included.
+table.sort(VIEWS, function(a, b) return a.label < b.label end)
 local VIEW_BY_ID = {}
 for _, v in ipairs(VIEWS) do VIEW_BY_ID[v.id] = v end
 
@@ -1600,6 +1600,270 @@ V.hours = {
     tip = function(e) return string.format("%s: %d sales for %s.", e.label, e.n, U.FormatGold(e.v)) end,
 }
 
+-- Trader bidding (2026.12.17.11) ------------------------------------------------------------
+-- Bids: your list (Modules/TraderBids.lua) next to the game's weekly bids. Bid history: what your
+-- guild's own bids did, from the bids and refunds the Weeks view already reads. Plain facts only.
+
+local NOTE_COLOR = { ok = "|c5EE6A0", warn = "|cFFC857", wait = "|cB4B0D8" }
+
+-- The one guild the Bids buttons act on: the one picked, else the only guild shown where you may bid.
+function TraderWeek:BidGuild()
+    local picked = self:GetGuildFilter()
+    if picked then return picked end
+    local found
+    for _, guildId in ipairs(self:GetGuildsShown()) do
+        if GT.TraderBids.CanBid(guildId) then
+            if found then return nil end
+            found = guildId
+        end
+    end
+    return found
+end
+
+local function BidMenu(self, control, e)
+    local TB = GT.TraderBids
+    ClearMenu()
+    local items = {}
+    if e.rank then
+        items[#items + 1] = { "Edit planned amount", function() TB:AskAmount(e.g, e.name) end }
+        if e.rank < #TB:Plan(e.g) then items[#items + 1] = { "Move down", function() TB:MovePlan(e.g, e.name, 1) end } end
+        if e.rank > 1 then items[#items + 1] = { "Move up", function() TB:MovePlan(e.g, e.name, -1) end } end
+    else
+        items[#items + 1] = { "Add to my list", function() TB:AddToPlan(e.g, e.name, e.placed) end }
+    end
+    items[#items + 1] = { "Port to trader", function() TB:Port(e.name) end }
+    if e.rank then items[#items + 1] = { "Remove from my list", function() TB:RemoveFromPlan(e.g, e.name) end } end
+    for _, item in ipairs(items) do AddCustomMenuItem(item[1], item[2]) end
+    ShowMenu(control)
+end
+
+local function TraderTip(name, lines)
+    local TB = GT.TraderBids
+    local info = TB:Info(name)
+    local head
+    if info then
+        head = string.format("%s: %s, %s.", name, info.spot, info.zone)
+        if info.meters then head = head .. string.format(" About %d m from the wayshrine you arrived at.", info.meters) end
+    else
+        head = name .. ": where it stands isn't known yet. Talk to it once and it is remembered."
+    end
+    table.insert(lines, 1, head)
+    return table.concat(lines, "\n")
+end
+
+V.bids = {
+    sort = "rank",
+    columns = {
+        { title = "#", width = 40, sort = "rank", tip = "Its place on your list. Your list's order is yours: the game opens the highest bid first, so put your amounts in the order you want." },
+        { title = "Trader", width = 210, sort = "label" },
+        { title = "Zone", width = 150, sort = "zone" },
+        { title = "Planned", width = 120, sort = "planned", tip = "Your own amount. Right-click a row to type it." },
+        { title = "Placed", width = 120, sort = "placed", tip = "The bid that is in, from the game's weekly bids list (the same list as the game's View weekly bids)." },
+        { title = "Placed by", width = 150, sort = "who" },
+        { title = "When", width = 110, sort = "at" },
+        { title = "Note", width = 220, sort = "state", tip = "Checks only that the bids went in as you planned: not in yet, under or over your plan, two bids at the same amount, a bid that's in but not on your list." },
+    },
+    values = {
+        rank = function(e) return -(e.rank or 999) end,
+        zone = function(e) return zo_strlower(e.key) end,
+        planned = function(e) return e.planned end,
+        placed = function(e) return e.placed or 0 end,
+        who = function(e) return zo_strlower(e.who or "") end,
+        at = function(e) return e.at or 0 end,
+        state = function(e) return e.state end,
+    },
+    build = function(self)
+        local TB = GT.TraderBids
+        local list = {}
+        local guilds = self:GetGuildsShown()
+        local showGuild = #guilds > 1
+        for _, guildId in ipairs(guilds) do
+            if TB.CanBid(guildId) then
+                TB:AskBids(guildId)
+                if not TB:IsAsking(guildId) then
+                    for _, row in ipairs((TB:Compare(guildId))) do
+                        row.g = guildId
+                        row.label = WithGuild(row.name, row, showGuild)
+                        row.key = TB:Place(row.name)
+                        list[#list + 1] = row
+                    end
+                end
+            elseif #TB:Plan(guildId) > 0 then
+                for i, p in ipairs(TB:Plan(guildId)) do
+                    list[#list + 1] = { g = guildId, rank = i, name = p.n, label = WithGuild(p.n, { g = guildId }, showGuild),
+                        key = TB:Place(p.n), planned = p.a, note = "your rank can't see bids here", state = "wait" }
+                end
+            end
+        end
+        return list
+    end,
+    cells = function(e)
+        return { e.rank and tostring(e.rank) or "", e.label, e.key ~= "" and e.key or "|c8A86B0unknown|r",
+            e.planned > 0 and GoldCell(e.planned) or "|c8A86B0-|r", e.placed and GoldCell(e.placed) or "|c8A86B0-|r",
+            e.who or "", e.at and os.date("%a %H:%M", e.at) or "", (NOTE_COLOR[e.state] or "") .. e.note .. "|r" }
+    end,
+    tip = function(e)
+        local lines = {}
+        if e.rank then lines[#lines + 1] = string.format("#%d on your %s list.", e.rank, U.GuildName(e.g)) end
+        if e.placed then lines[#lines + 1] = string.format("Bid in: %s by %s, %s.", U.FormatGold(e.placed), e.who or "?", U.FormatDate(e.at)) end
+        local h = TraderWeek:TraderHistory(e.g, e.name)
+        if h then lines[#lines + 1] = h.summary end
+        lines[#lines + 1] = "|cB4B0D8Right-click for options.|r"
+        return TraderTip(e.name, lines)
+    end,
+    menu = BidMenu,
+    note = function(self)
+        local TB = GT.TraderBids
+        local parts = {}
+        for _, guildId in ipairs(self:GetGuildsShown()) do
+            if TB.CanBid(guildId) or #TB:Plan(guildId) > 0 then parts[#parts + 1] = TB:StatusText(guildId) end
+        end
+        if #parts == 0 then return "Your rank can't see trader bids in the guilds shown." end
+        return table.concat(parts, " ")
+    end,
+}
+
+-- Bid history -----------------------------------------------------------------------------------
+-- Per trader week, a refunded bid either lost (it went for more) or was never opened: the game
+-- opens the highest bid first, so every refunded bid under the one that won was never in play.
+
+local HISTORY_SHOW = {
+    { id = "all", label = "All" },
+    { id = "lost", label = "Lost" },
+    { id = "notopened", label = "Not opened" },
+    { id = "won", label = "Won" },
+}
+local RESULT_WORD = { won = "won", lost = "lost (it went for more)", notopened = "not opened (a higher bid of yours won)", pending = "bidding open" }
+
+-- { [trader key] = { name, g, bids, won, lost, notopened, wonAt, wonWhen, lostAt, last = { start, result }, weeks = { lines } } }
+function TraderWeek:BidHistory(guildId)
+    local out = {}
+    local starts = {}
+    for start in pairs(self.data.weeks[guildId] or {}) do starts[#starts + 1] = start end
+    table.sort(starts, function(a, b) return a > b end)
+    for _, start in ipairs(starts) do
+        local w = self.data.weeks[guildId][start]
+        if w.bidList and #w.bidList > 0 then
+            local o = self:GetTraderOutcome(start, w)
+            local top = 0
+            for _, b in ipairs(o.bids) do
+                if b.result == "won" and b.a > top then top = b.a end
+            end
+            for _, b in ipairs(o.bids) do
+                local result = b.result
+                if result == "lost" and top > 0 and b.a < top then result = "notopened" end
+                local name = GT.TraderBids.Name(b.k) or "?"
+                local key = zo_strlower(name)
+                local h = out[key]
+                if not h then
+                    h = { name = name, g = guildId, bids = 0, won = 0, lost = 0, notopened = 0, pending = 0, weeks = {} }
+                    out[key] = h
+                end
+                h.bids = h.bids + 1
+                h[result] = h[result] + 1
+                if result == "won" and not h.wonAt then h.wonAt, h.wonWhen = b.a, start end
+                if result == "lost" and (not h.lostAt or b.a > h.lostAt) then h.lostAt, h.lostWhen = b.a, start end
+                h.last = h.last or { start = start, result = result }
+                h.weeks[#h.weeks + 1] = string.format("%s: %s, %s.", ShortDate(start), U.FormatGold(b.a), RESULT_WORD[result])
+            end
+        end
+    end
+    return out
+end
+
+-- A trader's history in one guild, with a one-line summary, or nil when the guild never bid there.
+function TraderWeek:TraderHistory(guildId, name)
+    if not guildId then return nil end
+    local h = self:BidHistory(guildId)[zo_strlower(name or "")]
+    if not h then return nil end
+    local parts = {}
+    if h.wonAt then parts[#parts + 1] = string.format("won here at %s (%s)", U.FormatGold(h.wonAt), ShortDate(h.wonWhen)) end
+    if h.lostAt then parts[#parts + 1] = string.format("lost here at %s (%s)", U.FormatGold(h.lostAt), ShortDate(h.lostWhen)) end
+    h.summary = #parts > 0 and ("Your guild's bids: " .. table.concat(parts, ", ") .. ".") or "Your guild's bids here were never opened."
+    return h
+end
+
+V.history = {
+    sort = "label",
+    columns = {
+        { title = "Trader", width = 210, sort = "label" },
+        { title = "Zone", width = 150, sort = "zone" },
+        { title = "Bids", width = 60, sort = "bids", tip = "Bids your guild placed there in the kept trader weeks." },
+        { title = "Won", width = 60, sort = "won" },
+        { title = "Lost", width = 60, sort = "lost", tip = "Opened and lost: that trader went for more than the bid." },
+        { title = "Not opened", width = 100, sort = "notopened", tip = "Refunded without being opened: a higher bid of yours won first." },
+        { title = "Won here at", width = 130, sort = "wonAt", tip = "The latest amount that won there." },
+        { title = "Lost here at", width = 130, sort = "lostAt", tip = "The highest amount that lost there (it went for more)." },
+        { title = "Last bid", width = 200, sort = "lastAt" },
+    },
+    values = {
+        zone = function(e) return zo_strlower(e.key) end,
+        wonAt = function(e) return e.wonAt or 0 end,
+        lostAt = function(e) return e.lostAt or 0 end,
+        lastAt = function(e) return e.last and e.last.start or 0 end,
+    },
+    build = function(self)
+        local TB = GT.TraderBids
+        local show = self.sv.filter.historyShow or "all"
+        local list = {}
+        local guilds = self:GetGuildsShown()
+        local showGuild = #guilds > 1
+        for _, guildId in ipairs(guilds) do
+            for _, h in pairs(self:BidHistory(guildId)) do
+                if show == "all" or h[show] > 0 then
+                    h.label = WithGuild(h.name, h, showGuild)
+                    h.key = TB:Place(h.name)
+                    list[#list + 1] = h
+                end
+            end
+        end
+        return list
+    end,
+    cells = function(e)
+        local function Dim(n) return n > 0 and tostring(n) or "|c8A86B00|r" end
+        return { e.label, e.key ~= "" and e.key or "|c8A86B0unknown|r", tostring(e.bids), Dim(e.won), Dim(e.lost), Dim(e.notopened),
+            e.wonAt and GoldCell(e.wonAt) or "|c8A86B0never|r", e.lostAt and GoldCell(e.lostAt) or "|c8A86B0-|r",
+            e.last and string.format("%s, %s", ShortDate(e.last.start), e.last.result == "notopened" and "not opened" or e.last.result) or "" }
+    end,
+    tip = function(e)
+        local lines = {}
+        for i = 1, math.min(#e.weeks, 12) do lines[#lines + 1] = e.weeks[i] end
+        lines[#lines + 1] = "|cB4B0D8Right-click for options.|r"
+        return TraderTip(e.name, lines)
+    end,
+    menu = function(self, control, e)
+        local TB = GT.TraderBids
+        ClearMenu()
+        if not TB:PlanIndex(e.g, e.name) then AddCustomMenuItem("Add to my list", function() TB:AddToPlan(e.g, e.name) end) end
+        AddCustomMenuItem("Port to trader", function() TB:Port(e.name) end)
+        ShowMenu(control)
+    end,
+}
+
+-- Add trader: every trader the addon knows, in a menu per zone.
+function TraderWeek:AddTraderMenu(button)
+    local TB = GT.TraderBids
+    local guildId = self:BidGuild()
+    if not guildId then
+        U.Print("Pick one guild in the Guild drop-down first, so Guild Toolset knows whose list to add to.")
+        return
+    end
+    local zones, names = TB:ByZone()
+    ClearMenu()
+    for _, zone in ipairs(names) do
+        local entries = {}
+        for _, info in ipairs(zones[zone]) do
+            local name = info.name
+            local onList = TB:PlanIndex(guildId, name) ~= nil
+            local text = string.format("%s, %s%s", name, info.spot, info.meters and string.format(" (%d m)", info.meters) or "")
+            entries[#entries + 1] = { label = onList and (text .. " (on your list)") or text, disabled = onList,
+                callback = function() TB:AddToPlan(guildId, name) end }
+        end
+        AddCustomSubMenuItem(zone, entries)
+    end
+    ShowMenu(button)
+end
+
 -- The rows of a view: built, filtered by the search box, sorted by the picked column.
 function TraderWeek:ViewList(id)
     local view = self.views[id]
@@ -1666,6 +1930,10 @@ function TraderWeek:ViewNote(id)
         parts[#parts + 1] = string.format("Kept for the last %d trader weeks, for the guilds ticked in the guild settings.", DETAIL_WEEKS)
     elseif id == "days" or id == "hours" then
         parts[#parts + 1] = "For the guilds ticked in the guild settings."
+    end
+    if view.note then
+        local extra = view.note(self)
+        if extra ~= "" then parts[#parts + 1] = extra end
     end
     if search ~= "" then parts[#parts + 1] = string.format("|cFFC857Only rows matching \"%s\" (the search box).|r", search) end
     return table.concat(parts, " ")
@@ -1817,7 +2085,7 @@ function TraderWeek:RegisterTab()
             local buttons = {
                 GuildButton(self, f),
                 { label = "View: " .. VIEW_BY_ID[f.view].label, filter = true,
-                  tip = "Pick what to show: weeks, member sales, traders, sales per day, this week against last, the projected week, average sale and sellers, top sellers, top items, top buyers or sales by hour.",
+                  tip = "Pick what to show: weeks, member sales, traders, sales per day, this week against last, the projected week, average sale and sellers, top sellers, top items, top buyers, sales by hour, your bids or your bid history.",
                   fn = function(button)
                     ClearMenu()
                     for _, v in ipairs(VIEWS) do
@@ -1846,8 +2114,30 @@ function TraderWeek:RegisterTab()
                     ShowMenu(button)
                 end }
             end
+            -- 2026.12.17.11: Bid history's Show drop-down (All first, then A to Z)
+            if f.view == "history" then
+                buttons[#buttons + 1] = GT.Report.ChoiceButton("Show: ", HISTORY_SHOW, f.historyShow or "all",
+                    "Pick which bids to show: all, or only traders where a bid lost, was never opened, or won.",
+                    function(value) f.historyShow = value end)
+            end
             -- Guild goes last of the drop-downs.
             table.insert(buttons, table.remove(buttons, 1))
+            -- 2026.12.17.11: the Bids view's actions, after the drop-downs (A to Z)
+            if f.view == "bids" then
+                buttons[#buttons + 1] = { label = "Add trader",
+                    tip = "Adds a trader to your list, picked from every guild trader by zone. It goes to the bottom with no amount: right-click it to type yours. Needs one guild picked in the Guild drop-down.",
+                    fn = function(button) self:AddTraderMenu(button) end }
+                buttons[#buttons + 1] = { label = "Check bids",
+                    tip = "Asks the game for this week's bids again and says in chat how they stand against your list.",
+                    fn = function()
+                        local guildId = self:BidGuild()
+                        if not guildId then U.Print("Pick one guild in the Guild drop-down first.") return end
+                        GT.TraderBids:CheckNow(guildId)
+                    end }
+                buttons[#buttons + 1] = { label = "Next trader",
+                    tip = "Takes you to the first trader on your list with no bid in yet, or with a bid under your plan, top of the list first. You still walk to the trader and press Bid. Also on a key: Controls > Fury's Guild Toolset.",
+                    fn = function() GT.TraderBids:NextTrader(self:BidGuild()) end }
+            end
             return buttons
         end,
         GetExportLines = function() return Members() and self:GetMemberExportLines() or self:GetExportLines() end,

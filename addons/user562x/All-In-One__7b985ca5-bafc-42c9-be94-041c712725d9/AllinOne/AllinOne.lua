@@ -1,6 +1,6 @@
 AllinOne = {}
 AllinOne.name = "AllinOne"
-AllinOne.version = "23.5"
+AllinOne.version = "23.9"
 AllinOne.savedVariables = nil
 AllinOne.charVariables = nil
 AllinOne.defaults = {
@@ -63,7 +63,7 @@ end
 
 local SOCIAL_MENU  = "Social"
 local HUD_MENU     = "HUD"
-local MENU_ORDER   = { "ActionBar", HUD_MENU, "Gear", "Builds", "Items", "DungeonsTrials", "QualityOfLife", SOCIAL_MENU, "Antiquity", "Games", "Commands" }
+local MENU_ORDER   = { "ActionBar", HUD_MENU, "Gear", "Builds", "Items", "DungeonsTrials", "QualityOfLife", SOCIAL_MENU, "Antiquity", "Games", "Wheel", "Commands" }
 local HUD_ORDER    = { "Trackers", "BuffsDebuffs", "Streamer" }
 local SOCIAL_ORDER = { "FriendsStatus", "ChatTravel", "TitleLoop", "GuildLoop" }
 local NESTED       = { "Performance", "Meter", "GroupFrames", "GroupShare", "AutoConsume", "FlappyAlliance" }
@@ -258,9 +258,10 @@ function AllinOne:CreateSettings()
         end
     end
     AddFeatures(extra)
-    local settingsPage = self:SettingsMenu(ICON_SETTINGS, { "Your saved builds", "Your Flappy Alliance best score", "Your game records", "Your saved game Options and backup from Account Settings", "Your blocked antiquities" })
+    local settingsPage = self:SettingsMenu(ICON_SETTINGS, { "Your saved builds", "Your wheel slots", "Your Flappy Alliance best score", "Your game records", "Your saved game Options and backup from Account Settings", "Your blocked antiquities" })
     options[#options + 1] = settingsPage
     options[#options + 1] = self:InfoMenu(nil, true)
+    self:ApplyPageIcons(options)
 
     self:RegisterAddonSettings({
         name          = "AllinOne",

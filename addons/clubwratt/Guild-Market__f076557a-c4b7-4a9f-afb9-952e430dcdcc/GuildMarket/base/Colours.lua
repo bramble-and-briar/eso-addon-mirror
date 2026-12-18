@@ -21,9 +21,18 @@
 --   Colours.Danger(text)             the text in the loss red: a press that drops his data for good (the settings
 --                                    page's two forgets), TSC's prices two weeks old or more
 --   Colours.Warning(text)            the text in the warning orange (the Scans' orange age): TSC's prices a week old
---   Colours.Still(text, fresh)       a listing's Seen by whether it is likely still there (facts/Still: Still.Fresh
---                                    of its measure): as it is where fresh, dim where not; the scan bar's segments
---                                    by the same rule (Colours.STILL, Colours.DIM as RRGGBB)
+--   Colours.Seen(text, seconds, faded)   how long ago a thing was last seen, the one rule of every age the add-on
+--                                    shows of a thing it read: a trader's store (the Scans' Full, Updated, a
+--                                    trader's name, its tooltip) and a listing (its Seen, the card's and Create
+--                                    Listing's "seen ... ago", base/Cells): the fresh green under 6 hours, the
+--                                    warning orange under 3 days, the loss red from 3 days; that colour faded
+--                                    where `faded` (a listing more likely gone than not): the colour and the dim
+--                                    grey in equal parts (FADE), the grey that alone meant "more likely gone"
+--                                    before, so a faded age says both its age and that doubt, neither over the
+--                                    other: green 64AF53, orange CC9D6D, red CC6D6D
+--   Colours.SEEN_S                   those two edges, in seconds: the Scans' own as they have shown since they
+--                                    were built (the specification's section 2), one rule for every sighting's age
+--   Colours.STILL, Colours.DIM       the still-there white and the dim, as RRGGBB
 --   Colours.Up(text, seconds)        how long a listing has been up, by how long the market has passed it over: the
 --                                    fresh green under a day, as it is to a week, the warning orange from a week
 --                                    (getting old, as the Scans' ages), the loss red from two weeks
@@ -38,8 +47,8 @@
 --   Colours.Age(text, seconds)       how long ago a sale was made: as it is under a week, dim from a week (WEEK_S:
 --                                    evidence a week old)
 --   Colours.BUSY                     the busy colour, as RRGGBB: a trader among the busiest (TraderTable.Busy)
---   Colours.GREEN, Colours.ORANGE    the fine quality's green and the warning orange, as RRGGBB, for a text joined
---                                    in one step (the Scans' ages: recent, getting old)
+--   Colours.GREEN, Colours.ORANGE    the fine quality's green and the warning orange, as RRGGBB: the recent and the
+--                                    getting old of Up's and Seen's ages
 --   Colours.Busy(text, on)           the text in the busy colour where on (a busy trader's Sold/Day, its guild's
 --                                    name on a listing or a sale)
 --   Colours.Conf(text, conf)         a confidence by its band: purple from 90, blue from 70, green from 40, else as
@@ -75,10 +84,27 @@ local BOTH = STAR .. LISTED
 local GOLD = "|cDBC14D"
 local WEEK_S = 7 * 86400                    -- a week: a sale that old reads dim (D3 "dimmer as it grows")
 Colours.UP_S = { 86400, WEEK_S, 14 * 86400 }
+Colours.SEEN_S = { 6 * 3600, 3 * 86400 }
 Colours.STILL, Colours.DIM = "FFFFFF", "999999"
 Colours.BUSY = "3FD8C0"
 Colours.GREEN, Colours.ORANGE = "2EC40D", "FFA040"
 local BUSY = "|c" .. Colours.BUSY
+-- The share of the dim grey in a faded colour: equal parts, so a listing more likely gone than not reads as its age
+-- and as that doubt alike (James, 2026-12-16: "colored, but it's faded out a little bit"); a definition, not a fit.
+local FADE = 0.5
+
+local function Fade(rrggbb)
+  local out = ""
+  for at = 1, 5, 2 do
+    local own, dim = tonumber(string.sub(rrggbb, at, at + 1), 16), tonumber(string.sub(Colours.DIM, at, at + 1), 16)
+    out = out .. string.format("%02X", math.floor(own + (dim - own) * FADE + 0.5))
+  end
+  return out
+end
+
+-- Seen's three bands, as they are and faded: made once here, so a cell joins one prefix and makes nothing more.
+local SEEN = { GREEN, WARNING, LOSS }
+local FADED = { "|c" .. Fade(Colours.GREEN), "|c" .. Fade(Colours.ORANGE), "|c" .. Fade(Colours.LOSS) }
 
 -- The state of his trade's money, each with the colour of its state's word and of its figures, gain and loss: the
 -- one rule of both, so a row's word and figures cannot drift apart. Listed takes the fresh green (the Scans' fresh
@@ -134,8 +160,10 @@ function Colours.Warning(text)
   return WARNING .. text .. OFF
 end
 
-function Colours.Still(text, fresh)
-  return fresh and text or DIM .. text .. OFF
+function Colours.Seen(text, seconds, faded)
+  local edges = Colours.SEEN_S
+  local band = seconds < edges[1] and 1 or seconds < edges[2] and 2 or 3
+  return (faded and FADED or SEEN)[band] .. text .. OFF
 end
 
 function Colours.Up(text, seconds)

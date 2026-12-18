@@ -3,10 +3,11 @@
 ## Title: LFRuneCrafter
 ## Description: Craft glyphs, daily and master writs and enchanting furniture, and extract glyphs in batches.
 ## Author: @flyingparchment
-## Version: 0.2.0
-## AddOnVersion: 16
+## Version: 0.3.0
+## AddOnVersion: 17
 ## APIVersion: 101051 101052
 ## SavedVariables: LFRuneCrafterSavedVariables
+## DependsOn: LibLFCrafting>=1
 ## OptionalDependsOn: FCOItemSaver LibAddonMenu-2.0 LibLazyCrafting
 
 Catalogue.lua

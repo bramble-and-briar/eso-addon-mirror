@@ -1,11 +1,12 @@
-## Title: |cA08CFFFury's Armory|r |c8A86B0v2026.12.16.09|r
+## Title: |cA08CFFFury's Armory|r |c8A86B0v2026.12.17.23|r
 ## Description: More builds than the armory has slots: your armory keeps curse and mundus, Fury's Armory keeps the rest (skills, bars, attributes, gear, champion bar) as variations you load with one click.
 ## Author: Furyous
-## Version: 2026.12.16.09
-## AddOnVersion: 2026121609
+## Version: 2026.12.17.23
+## AddOnVersion: 2026121723
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysArmory_SV
 ## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026121501
+## OptionalDependsOn: FurysQualityOfLife
 
 FurysArmory.lua
 Fury.lua
@@ -38,5 +39,6 @@ Wait.lua
 Marks.lua
 Look.lua
 Quick.lua
+ArmoryStyle.lua
 Settings.lua
 Walkthrough.lua

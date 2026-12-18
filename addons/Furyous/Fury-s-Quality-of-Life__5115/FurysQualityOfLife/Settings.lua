@@ -15,7 +15,7 @@ QOL.GROUPS = {
     { name = "Gear and bags", "Armor lock", "Armory style", "Auto confirm", "Containers", "Deconstruct", "Gear check", "Refine all", "Stickerbook bind" },
     { name = "Groups and dungeons", "Auto invite", "Chest and heavy sack", "Cloudrest bar swap", "Dismiss pets and companions", "Dungeon A to Z", "Group @names", "Group companions", "Group frames", "Group notifications", "Queue alert", "Quest tracker in trials", "Stickerbook queue", "Travel to group leader" },
     { name = "Upkeep", "Auto charge weapons", "Auto repair", "Food", "Research reminder", "Riding reminder" },
-    { name = "World and game", "Boss timer", "Chat windows", "Close books", "Close motif books", "Companion rapport", "Fishing", "Friends notification", "Hidden game settings", "Leads", "Mail notifications", "Side panel", "Sneak auto loot", "Survey maps", "Tome challenges", "Wayshrine confirmation" },
+    { name = "World and game", "Boss timer", "Chat windows", "Close books", "Close motif books", "Companion rapport", "Fishing", "Friends notification", "Hidden game settings", "Leads", "Mail notifications", "Side panel", "Skip the first dialog", "Sneak auto loot", "Survey maps", "Tome challenges", "Wayshrine confirmation" },
 }
 
 -- Puts the features under their group headings. What comes before the first feature stays on top;
@@ -116,6 +116,19 @@ local function BackToTopLinks()
 end
 
 -- One on/off switch bound to a saved field.
+-- 2026.12.16.05: an Armory style switch is greyed out while Fury's Armory has taken it over
+local function Moved(option)
+    option.disabled = function() return QOL.ArmoryMoved() end
+    return option
+end
+
+-- 2026.12.17.01: the trait names for Traits to keep, A-Z in the game's language
+local function TraitChoices()
+    local names = {}
+    for i, key in ipairs(QOL.TraitKeys()) do names[i] = QOL.TraitName(key) end
+    return names
+end
+
 local function Switch(field, name, tooltip, refresh)
     local function Get() return QOL.SV()[field] end
     local function Set(value)
@@ -325,10 +338,24 @@ function QOL.InitSettings()
             "On: gear whose trait was changed at a retrait station is left out."),
         Switch("skipReconstructed", "Reconstructed gear",
             "On: gear made at a reconstruction station is left out."),
-        Switch("skipIntricate", "Intricate gear",
-            "On: gear with the intricate trait is left out. Deconstructing it gives more crafting inspiration, so you may want to keep it for a character that is still leveling a craft."),
-        Switch("skipOrnate", "Ornate gear",
-            "On: gear with the ornate trait is left out. It sells to a merchant for more."),
+        -- 2026.12.17.01: Traits to keep (took over the Intricate gear and Ornate gear switches)
+        { type = "dropdown", name = "Traits to keep", multiSelect = true,
+          multiSelectTextFormatter = "<<1[$d trait/$d traits]>>", multiSelectNoSelectionText = "None",
+          tooltip = "Tick every trait you want to keep: gear with a ticked trait is left out, by Select all and by auto deconstruct. Click a trait to tick or untick it. Right-click the list to tick all or clear all. Armor, weapons and jewelry with the same trait name count as one. Glyphs have no trait. Nothing is ticked to begin with.",
+          choices = TraitChoices(), choicesValues = QOL.TraitKeys(),
+          getFunc = function()
+              local picked = {}
+              for _, key in ipairs(QOL.TraitKeys()) do
+                  if QOL.SV().keepTraits and QOL.SV().keepTraits[key] then picked[#picked + 1] = key end
+              end
+              return picked
+          end,
+          setFunc = function(picked)
+              local keep = {}
+              for _, key in ipairs(picked or {}) do keep[key] = true end
+              QOL.SV().keepTraits = keep
+          end,
+          default = {} },
 
         { type = "description", title = "Best quality to pick up",
           text = "Anything better is left out. Jewelry and glyphs follow armor and weapons until you set them." },
@@ -696,34 +723,42 @@ function QOL.InitSettings()
           setFunc = function(value) QOL.SV().stackScale = value; QOL.RefreshStacks() end,
           default = 100 },
 
-        { type = "header", name = "Armory style", state = On("armoryStyle", "armoryLoaded", "armoryShowLook", "armoryLock", "armorySort", "armoryNames") },
+        { type = "header", name = "Armory style", state = function() return not QOL.ArmoryMoved() and On("armoryStyle", "armoryLoaded", "armoryShowLook", "armoryLock", "armorySort", "armoryNames")() end },
+        -- 2026.12.16.05: moving to Fury's Armory; while that is on, the switches here are greyed out
+        { type = "description",
+          text = function()
+              if QOL.ArmoryMoved() then
+                  return "|cFFC857Moved to Fury's Armory.|r It is on, so Armory style now runs there, with your settings and saved looks brought over (Fury's Armory settings > Armory style). The switches here are greyed out and do nothing while Fury's Armory is on. Your settings and saved looks stay in Quality of Life's saved file as they were."
+              end
+              return "|cFFC857Moving to Fury's Armory.|r Armory style now also lives in its own addon, Fury's Armory, which does a lot more with builds. Once Fury's Armory is on, it brings these settings and saved looks over by itself and takes over. In Minion, search for Fury's Armory."
+          end },
         { type = "description",
           text = "The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving a build also saves what you have out " ..
                  "(costume, hat, hair, skin, polymorph, markings, adornments, personality, mount, pet), and loading the build puts it back, one piece at a time and never in combat. " ..
                  "A chat line says what was saved or put back, and two switches below can show the saved look and a lock on the armory screen. Builds saved before you turn this on need saving once more." },
-        Switch("armoryStyle", "Save my look with armory builds",
-            "Saving an armory build also saves, for this character, what you have out. Loading the build puts it back.", QOL.RefreshArmory),
+        Moved(Switch("armoryStyle", "Save my look with armory builds",
+            "Saving an armory build also saves, for this character, what you have out. Loading the build puts it back.", QOL.RefreshArmory)),
         { type = "header", name = "What it saves", sub = true },
-        Switch("armoryTitle", "The title too",
-            "Only matters when Save my look is on. Also saves and puts back your title. It is saved by its name, so unlocking a new title can't change it."),
-        Switch("armoryRole", "The group finder role too",
-            "Only matters when Save my look is on. Also saves and puts back your group finder role (tank, healer or damage)."),
-        Switch("armorySkillStyles", "Skill styles too",
-            "Only matters when Save my look is on. Also saves the skill style (or no style) on each skill slotted on both bars, and puts them back when you load the build. Builds saved before you turn this on need saving once more."),
+        Moved(Switch("armoryTitle", "The title too",
+            "Only matters when Save my look is on. Also saves and puts back your title. It is saved by its name, so unlocking a new title can't change it.")),
+        Moved(Switch("armoryRole", "The group finder role too",
+            "Only matters when Save my look is on. Also saves and puts back your group finder role (tank, healer or damage).")),
+        Moved(Switch("armorySkillStyles", "Skill styles too",
+            "Only matters when Save my look is on. Also saves the skill style (or no style) on each skill slotted on both bars, and puts them back when you load the build. Builds saved before you turn this on need saving once more.")),
         { type = "header", name = "On the armory screen", sub = true },
-        Switch("armoryLoaded", "Current build on the armory screen",
-            "Shows \"Current build:\" with the icon and name of the build you have on now, at the top of the armory screen. It compares your skills on both bars and your gear (the very same items) with each build; champion points are not compared. If none matches, for example after you changed a skill or a piece of gear by hand, it says UNK. Keyboard mode only. Works without Save my look.", QOL.RefreshArmory),
-        Switch("armoryShowLook", "Show the saved look on the armory screen",
-            "Small icons at the right of the open build's header show what it keeps: costume, hat, mount, pet, personality and the rest, plus the group finder role and skill styles. Hover an icon for its name and the saved title. Keyboard mode only. Needs Save my look to have something to show.", QOL.RefreshArmory),
-        Switch("armoryLock", "Lock button for armory builds",
-            "Adds a lock next to the open build's arrow on the armory screen. Click it to lock that build: Save is greyed out for it so you can't overwrite it by accident; loading still works. Locks are per character. Turning this switch off lifts every lock (they come back if you turn it on again). Works without Save my look.", QOL.RefreshArmory),
-        Switch("armorySort", "Sort the armory builds",
-            "Adds \"Sort:\" at the top right of the armory screen. Click it to list your builds in the game's order, by name, by first saved, last saved, last loaded or group role. Only the order of the list changes: build numbers and what each build holds stay the same. The game keeps no dates for builds, so the times start counting from the first save or load with this on. Keyboard mode only. Works without Save my look.", QOL.RefreshArmory),
-        Switch("armoryNames", "Suggest build names",
-            "Adds \"Suggest a name\" to the armory's build settings window (where you rename a build and pick its icon). Click it to fill in a short name made from what the build holds: role (Tank, Heal or DPS), the classes its slotted skills come from (Arc, DK, NB, Sorc, Plar, Den, Necro), then up to three gear sets by their common nicknames. Example: Tank Arc/DK/NB Null/Spat/Slime. Parts are dropped to fit the game's name limit, and you can edit the name before closing. Keyboard mode only.", QOL.RefreshArmory),
+        Moved(Switch("armoryLoaded", "Current build on the armory screen",
+            "Shows \"Current build:\" with the icon and name of the build you have on now, at the top of the armory screen. It compares your skills on both bars and your gear (the very same items) with each build; champion points are not compared. If none matches, for example after you changed a skill or a piece of gear by hand, it says UNK. Keyboard mode only. Works without Save my look.", QOL.RefreshArmory)),
+        Moved(Switch("armoryShowLook", "Show the saved look on the armory screen",
+            "Small icons at the right of the open build's header show what it keeps: costume, hat, mount, pet, personality and the rest, plus the group finder role and skill styles. Hover an icon for its name and the saved title. Keyboard mode only. Needs Save my look to have something to show.", QOL.RefreshArmory)),
+        Moved(Switch("armoryLock", "Lock button for armory builds",
+            "Adds a lock next to the open build's arrow on the armory screen. Click it to lock that build: Save is greyed out for it so you can't overwrite it by accident; loading still works. Locks are per character. Turning this switch off lifts every lock (they come back if you turn it on again). Works without Save my look.", QOL.RefreshArmory)),
+        Moved(Switch("armorySort", "Sort the armory builds",
+            "Adds \"Sort:\" at the top right of the armory screen. Click it to list your builds in the game's order, by name, by first saved, last saved, last loaded or group role. Only the order of the list changes: build numbers and what each build holds stay the same. The game keeps no dates for builds, so the times start counting from the first save or load with this on. Keyboard mode only. Works without Save my look.", QOL.RefreshArmory)),
+        Moved(Switch("armoryNames", "Suggest build names",
+            "Adds \"Suggest a name\" to the armory's build settings window (where you rename a build and pick its icon). Click it to fill in a short name made from what the build holds: role (Tank, Heal or DPS), the classes its slotted skills come from (Arc, DK, NB, Sorc, Plar, Den, Necro), then up to three gear sets by their common nicknames. Example: Tank Arc/DK/NB Null/Spat/Slime. Parts are dropped to fit the game's name limit, and you can edit the name before closing. Keyboard mode only.", QOL.RefreshArmory)),
         { type = "button", name = "Show saved styles",
           tooltip = "Lists in your chat window what each armory build of this character keeps (also /fqol styles).",
-          func = function() QOL.ShowArmoryLooks() end },
+          func = function() QOL.ShowArmoryLooks() end, disabled = function() return QOL.ArmoryMoved() end },
         QOL.Theme.ChatLines("armory"),
 
         { type = "header", name = "Stickerbook bind", state = On("bindOnLoot", "bindAtVendor") },
@@ -1195,7 +1230,7 @@ function QOL.InitSettings()
         { type = "header", name = "Containers", state = On("openAll", "bonusOpen") },
         { type = "description",
           text = "A button on the inventory screen, under your weapons: Open all opens every container in your bag, one after another, and takes what is inside. Press again to stop. " ..
-                 "It stops by itself in combat, when your bag is nearly full, or when an item doesn't open. Locked items are skipped. One chat line at the end says what was done. Also /fqol openall and a key you can bind. " ..
+                 "It stops by itself in combat or when your bag is nearly full. Locked items are skipped, and so are runeboxes for collectibles you already have. An item that doesn't open is skipped too and the rest still open. One chat line at the end says what was done and names anything skipped. Also /fqol openall and a key you can bind. " ..
                  "Fillet all and Auto fillet are in the Fishing box." },
         Switch("openAll", "Open all button",
             "Shows Open all under your weapons, on the left of the inventory screen. The number on it says how many containers are in your bag.", QOL.RefreshOpenAllButtons),
@@ -1289,6 +1324,19 @@ function QOL.InitSettings()
           disabled = function() return not QOL.SV().rapportLines end,
           getFunc = function() return QOL.SV().rapportTotal end,
           setFunc = function(value) QOL.SV().rapportTotal = value end },
+
+        -- 2026.12.17.04: one switch per service, A to Z
+        { type = "header", name = "Skip the first dialog",
+          state = On("skipArmory", "skipBank", "skipDecon", "skipFence", "skipLaunder", "skipMerchant", "skipStable") },
+        { type = "description",
+          text = "Opens what a person offers at once, without their greeting. Hold Shift as you start talking to see the full dialog. Someone with a quest for you always shows it. If you have an addon that does this, turn it off so they don't conflict." },
+        Switch("skipArmory", "Armory", "Armory assistants and armory stations open the Armory at once.", QOL.RefreshSkipDialog),
+        Switch("skipBank", "Bank", "Bankers (and banker assistants) open your bank at once.", QOL.RefreshSkipDialog),
+        Switch("skipDecon", "Deconstruct", "Deconstruction assistants open deconstruction at once.", QOL.RefreshSkipDialog),
+        Switch("skipFence", "Fence", "Fences open their store at once, to sell stolen items. With Launder on too, Fence comes first.", QOL.RefreshSkipDialog),
+        Switch("skipLaunder", "Launder", "Fences open the launder window at once.", QOL.RefreshSkipDialog),
+        Switch("skipMerchant", "Merchant", "Merchants (and merchant assistants) open their shop at once. Fences have their own switches.", QOL.RefreshSkipDialog),
+        Switch("skipStable", "Stables", "Stable masters open the stable at once.", QOL.RefreshSkipDialog),
 
         { type = "header", name = "Tome challenges", state = On("tomeClaim") },
         Switch("tomeClaim", "Claim Tome points at once",

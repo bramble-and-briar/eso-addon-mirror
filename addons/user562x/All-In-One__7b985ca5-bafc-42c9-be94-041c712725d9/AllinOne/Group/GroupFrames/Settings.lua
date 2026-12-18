@@ -289,10 +289,10 @@ function GF:GetOptions()
                             type     = "dropdown",
                             name     = "Number Shown",
                             tooltip  = "The number on the right of each name:\n" .. ME:Bullets({
-                                        "Ultimate Percent: how full their front and back bar ults are, like 80/45%. Goes past 100% when they have more than enough, and shows Maxed at 500 points",
-                                        "Ultimate Points: their ult points",
+                                        "Ult %: how full their front and back bar ults are, like 80/45%. Goes past 100% when they have more than enough, and shows Maxed at 500 points",
+                                        "Ult Points: their ult points",
                                         "Health: their health",
-                                    }) .. "\n\n" .. ME:DefaultTip("Ultimate Percent"),
+                                    }) .. "\n\n" .. ME:DefaultTip("Ult %"),
                             choices  = self.textChoices,
                             default  = Shared.SCOPED.gfText,
                             getFunc  = function() return Shared.SV().gfText end,
@@ -395,7 +395,7 @@ function GF:GetOptions()
                             tooltip  = "Whose bars pulse or go rainbow:\n" .. ME:Bullets({
                                         "Only Me: just your bar",
                                         "Everyone: anyone whose ults are ready, handy for raid leads calling ults",
-                                        "Watched Ultimates: your bar, plus anyone with an ult you picked in " .. ME:TipName("Watched Ultimates") .. ", like warhorns",
+                                        "Watched Ults: your bar, plus anyone with an ult you picked in " .. ME:TipName("Watched Ults") .. ", like warhorns",
                                     }) .. "\n\nOther members only show with Group Sharing on.\n\n" .. ME:DefaultTip("Only Me"),
                             disabled = function() return Shared.SV().gfUltEffect == "none" end,
                             getFunc  = function() return Shared.SV().gfEffectOn end,
@@ -406,10 +406,10 @@ function GF:GetOptions()
                         },
                         {
                             type     = "checklist",
-                            name     = "Watched Ultimates",
+                            name     = "Watched Ults",
                             choices  = function() return GF:UltChoices() end,
                             default  = {},
-                            details  = "Which ults make a member's bar pulse or go rainbow, when " .. ME:TipName("Effect Shows On") .. " is Watched Ultimates.\n\n"
+                            details  = "Which ults make a member's bar pulse or go rainbow, when " .. ME:TipName("Effect Shows On") .. " is Watched Ults.\n\n"
                                     .. "Lists the ults your group has slotted right now, plus any you already picked.\n"
                                     .. ME:Bullets({
                                         "Pick each morph you want, like Aggressive Horn and Sturdy Horn",

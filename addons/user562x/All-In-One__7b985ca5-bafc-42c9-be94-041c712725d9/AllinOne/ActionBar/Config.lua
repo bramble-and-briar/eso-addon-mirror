@@ -176,7 +176,7 @@ Shared.POTION_RING_KEYS = {
 }
 
 AB.readyOnChoices = {
-    { name = "Ultimate", value = "Ultimate" },
+    { name = "Ult", value = "Ultimate" },
     { name = "Potion",   value = "Potion"   },
 }
 

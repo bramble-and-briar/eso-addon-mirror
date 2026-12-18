@@ -1,10 +1,10 @@
 ## Title: LibUser562
 ## Author: user562
-## Version: 4.7
-## AddOnVersion: 38
+## Version: 5.1
+## AddOnVersion: 42
 ## APIVersion: 101048 101049 101050 101051
 ## IsLibrary: true
-## OptionalDependsOn: LibGroupBroadcast
+## OptionalDependsOn: LibGroupBroadcast LibRadialMenu
 
 LibUser562.lua
 Kit/Config.lua
@@ -27,6 +27,7 @@ Window/Boxes.lua
 Window/Lists.lua
 Window/Pages.lua
 Window/Rows.lua
+Window/Tabs.lua
 Window/Visuals.lua
 Window/Details.lua
 Window/Input.lua
@@ -34,4 +35,5 @@ Window/Dialogs.lua
 Window/Scene.lua
 Window/Notice.lua
 Window/API.lua
+Wheel/Wheel.lua
 MainMenu/MainMenu.lua

@@ -67,7 +67,8 @@
 -- never its control: a minimap add-on keeps the map's control in sight in the world); else moving in the world
 -- while a scene of WORLD is the one shown, or while he watches
 -- the world through a preview (Scenes.Watching: the 3D view is the frame's, as when he moves, and a full collection
--- of the menu's share would stall it); at a menu while any other is (a menu, the add-on's own scene, a trader's).
+-- of a trader's share would stall it); else trading while a trader's screen or a screen of the add-on's is up (where
+-- he is at the add-on, below); else at a menu, any other of the game's.
 -- A sign only: the shares are the scheduler's.
 --
 -- Showing a scene (SCENE_MANAGER:Push and :Show) is ui/Shell.lua's alone. Every way out is the game's own
@@ -104,7 +105,8 @@ local function Tell()
   if not Parts.background then
     Work.Away(not near)
   end
-  Work.Doing(inCombat and Work.COMBAT or inMap and Work.MAP or (inWorld or watching > 0) and Work.WORLD or Work.MENU)
+  Work.Doing(inCombat and Work.COMBAT or inMap and Work.MAP or (inWorld or watching > 0) and Work.WORLD
+    or near and Work.TRADING or Work.MENU)
 end
 
 local function Hears(label, heard)
@@ -301,7 +303,7 @@ end)
 -- The parts, placed as they are decided at the load (game/Parts): before it no scene of the game's has shown and no
 -- trader has opened, since both come after the player's arrival, which follows every add-on's load event.
 Signal.On(Parts.DECIDED, function()
-  -- (With the part off the scheduler takes him for at a menu at a trader's screen and at a screen of the add-on's,
+  -- (With the part off the scheduler takes him for trading at a trader's screen and at a screen of the add-on's,
   -- as Tell knows them, and for moving in the world everywhere else.)
   if Parts.scenes then
     SCENE_MANAGER:RegisterCallback("SceneStateChanged", Guard.Wrap("what he does", function(scene, _, new)
@@ -312,17 +314,20 @@ Signal.On(Parts.DECIDED, function()
       end
     end))
   end
-  -- (Heard only where it is needed: with the listener of the game's scenes and the work away both on, neither asks.)
-  if not (Parts.scenes and Parts.background) then
-    Events.On(EVENT_OPEN_TRADING_HOUSE, "what he does: a trader opened", function()
-      trading = true
-      Tell()
-    end)
-    Events.On(EVENT_CLOSE_TRADING_HOUSE, "what he does: a trader left", function()
-      trading = false
-      Tell()
-    end)
-  end
+  Events.On(EVENT_OPEN_TRADING_HOUSE, "what he does: a trader opened", function()
+    trading = true
+    Tell()
+  end)
+  Events.On(EVENT_CLOSE_TRADING_HOUSE, "what he does: a trader left", function()
+    trading = false
+    Tell()
+  end)
+  -- (A loading screen ends any trader's screen, whether or not the game tells its closing first: a trader taken for
+  -- open after it would give the work the whole frame at every menu, or everywhere with the scenes' part off.)
+  Events.On(EVENT_PLAYER_DEACTIVATED, "what he does: the world left", function()
+    trading = false
+    Tell()
+  end)
   if not Parts.background then
     Work.Away(true)             -- (away until a trader's screen or a screen of the add-on's is up)
   end

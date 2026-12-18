@@ -1500,6 +1500,11 @@ function Events:TabFooter()
         { label = "Find people", width = 150, menu = true,
           tip = "Advertise in guilds: puts an ad in the chat box of each guild ticked in the Events settings, one after another (you press Enter for each). Copy for Discord: a message to copy into Discord, with names as @mentions. Group Finder: a listing for the open slots to check before it's created.",
           fn = function(control) self:FindPeopleMenu(control) end },
+        -- 2026-12-17 (Albert: "clunky to move between them"): Auto invite on/off from here too,
+        -- the same switch as the Auto invite tab's Turn on / Turn off.
+        { label = Invite:IsOn() and "Turn off auto invite" or "Turn on auto invite", width = 190,
+          tip = "Turns Auto invite on (as Fill to says) or off, like the Auto invite tab. Code, Fill to and the rest are set on that tab.",
+          fn = function() Invite:Toggle() end },
         { label = "Clear", width = 90, tip = "Clears the event shown now, for when it's over. The accounts you matched to Discord names are kept for the next event.", fn = function() self:ClearEvent() end },
     }
 end

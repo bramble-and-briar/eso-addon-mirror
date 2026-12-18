@@ -5,8 +5,7 @@ L.parts.window = L.parts.window or {}
 local P = L.parts.window
 local S = P.S
 local PANE_CENTER = P.PANE_CENTER
-local ROW_CENTER = P.ROW_CENTER
-local ROW_EDGE = P.ROW_EDGE
+local SELECT_BASE = P.SELECT_BASE
 
 --------------------------------------------------
 -- Round Boxes
@@ -20,10 +19,19 @@ local ROUND_COORDS = {
 }
 local PANE_CORNER  = 20
 local ROW_CORNER   = 12
+local TAB_CORNER   = 14
+local VALUE_CORNER = 16
 local STRIP_CORNER = 2
 local PANE_LEVEL   = 0
 local ROW_LEVEL    = 1
-local CONTENT_LIFT = 2
+local VALUE_LEVEL  = 2
+local CONTENT_LIFT = 3
+
+local CORNER_LEVELS = {
+    [ROW_CORNER]   = ROW_LEVEL,
+    [TAB_CORNER]   = ROW_LEVEL,
+    [VALUE_CORNER] = VALUE_LEVEL,
+}
 
 local rounds = setmetatable({}, { __mode = "k" })
 local roundPieces = setmetatable({}, { __mode = "k" })
@@ -100,7 +108,7 @@ local function RoundFor(bg, corner)
         rounds[bg] = false
         return nil
     end
-    local level = corner == ROW_CORNER and ROW_LEVEL or PANE_LEVEL
+    local level = CORNER_LEVELS[corner] or PANE_LEVEL
     box = { fill = RoundPieces(holder, ROUND_FILL, level), edge = RoundPieces(holder, ROUND_EDGE, level) }
     PlaceRound(box.fill, holder, corner)
     PlaceRound(box.edge, holder, corner)
@@ -121,15 +129,17 @@ local function SetBoxColors(bg, corner, cr, cg, cb, ca, er, eg, eb, ea)
     end
 end
 
+local SELECT_MIX = 0.16
+
 local function ApplyRowBackdrop(bg, selected, active, color)
-    if selected then
+    if selected and active then
         SetBoxColors(bg, ROW_CORNER,
-            color[1] * 0.3, color[2] * 0.3, color[3] * 0.3, active and 0.85 or 0.6,
-            color[1], color[2], color[3], active and 1 or 0.55)
+            SELECT_BASE[1] * (1 - SELECT_MIX) + color[1] * SELECT_MIX,
+            SELECT_BASE[2] * (1 - SELECT_MIX) + color[2] * SELECT_MIX,
+            SELECT_BASE[3] * (1 - SELECT_MIX) + color[3] * SELECT_MIX, 0.95,
+            0, 0, 0, 0)
     else
-        SetBoxColors(bg, ROW_CORNER,
-            ROW_CENTER[1], ROW_CENTER[2], ROW_CENTER[3], S.rowAlpha,
-            ROW_EDGE[1], ROW_EDGE[2], ROW_EDGE[3], ROW_EDGE[4])
+        SetBoxColors(bg, ROW_CORNER, 0, 0, 0, 0, 0, 0, 0, 0)
     end
 end
 
@@ -156,6 +166,8 @@ end
 --------------------------------------------------
 P.PANE_CORNER = PANE_CORNER
 P.ROW_CORNER = ROW_CORNER
+P.TAB_CORNER = TAB_CORNER
+P.VALUE_CORNER = VALUE_CORNER
 P.STRIP_CORNER = STRIP_CORNER
 P.LiftContent = LiftContent
 P.LiftWindow = LiftWindow

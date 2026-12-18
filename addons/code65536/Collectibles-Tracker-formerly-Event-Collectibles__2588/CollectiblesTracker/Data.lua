@@ -154,7 +154,7 @@ function DataGen.ct() return {
 			11010, 11011, -- Roksa the Warped
 		--	12014, 12015, -- Anthelmir's Construct
 			12021, 12022, -- The Blind
-		--	12874, 12875, -- Squall of Retribution
+			12874, 12875, -- Squall of Retribution
 		--	12876, 12877, -- Orpheon the Tactician
 		--	13425, 13426, -- Black Gem Monstrosity
 		--	13427, 13428, -- Bar-Sakka
@@ -440,7 +440,7 @@ function DataGen.ec() return {
 
 	----------------------------------------------------------------------------
 	{
-		zo_strformat(SI_EVENTCOLLECTIBLES_SOURCE_MORPHS, 2026),
+		zo_strformat(SI_EVENTCOLLECTIBLES_SOURCE_MORPHS, "2026-2027"),
 		{
 			{ 13739, 14059, -14061, true }, -- Roseblood Bat
 			{ 14050, 14062, -14064 }, -- Roseblood Wings Recall

@@ -1,14 +1,15 @@
 ## Title: Guild Market
 ## Author: clubwratt
-## Version: 1.0.27
-## AddOnVersion: 246
+## Version: 1.0.62
+## AddOnVersion: 281
 ## APIVersion: 101051 101052
 ## Description: Guild trader prices for gamepad: scans traders, reads your guilds' sales, prices every item.
 ## SavedVariables: GuildMarketSavedVars
+## DevId: 982ca695-d9e5-4825-84f3-5ff2f5de785a
 ## ProdId: f076557a-c4b7-4a9f-afb9-952e430dcdcc
-## DependsOn: SmartTrader ShoppingList
+## DependsOn: SmartTrader ShoppingList LibSalesHistory>=2
 ## ConsoleDependsOn: LibHarvensAddonSettings
-## OptionalDependsOn: LibConsoleLogger TSCPriceFetcher2
+## OptionalDependsOn: LibConsoleLogger TSCPriceFetcher2 LibRadialMenu
 
 ## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
 
@@ -33,10 +34,11 @@ work/Collector.lua
 work/Flow.lua
 work/Room.lua
 work/Work.lua
+game/Chat.lua
 game/Controls.lua
+game/Dialogs.lua
 game/Events.lua
 game/History.lua
-game/HistoryLane.lua
 game/Input.lua
 game/ItemInfo.lua
 game/Logger.lua
@@ -44,6 +46,8 @@ game/Memory.lua
 game/Parts.lua
 game/Loop.lua
 game/Place.lua
+game/RadialMenu.lua
+game/SalesHistory.lua
 game/Scenes.lua
 game/Preview.lua
 game/SettingsLib.lua
@@ -83,6 +87,7 @@ facts/TraderTell.lua
 facts/TraderScale.lua
 facts/TraderTable.lua
 facts/Forget.lua
+facts/SellRate.lua
 facts/Upkeep.lua
 engine/ItemFates.lua
 engine/NameOrder.lua
@@ -103,17 +108,17 @@ engine/GuildItems.lua
 engine/GuildSales.lua
 engine/ItemReadings.lua
 capture/Answers.lua
-capture/HistoryReach.lua
 capture/Outside.lua
 capture/Own.lua
 capture/Journal.lua
 capture/History.lua
 capture/HistoryHeld.lua
+capture/HistoryHost.lua
 capture/HistoryReader.lua
-capture/HistoryFill.lua
 capture/HistoryWake.lua
 capture/Purchases.lua
 capture/Rule.lua
+capture/SaveError.lua
 capture/Standing.lua
 capture/Stands.lua
 capture/Start.lua
@@ -125,6 +130,7 @@ capture/Search.lua
 capture/Upkeep.lua
 ui/Alert.lua
 ui/Choices.lua
+ui/Cover.lua
 ui/FocusBox.lua
 ui/Filters.lua
 ui/Gauge.lua
@@ -148,6 +154,7 @@ features/buy/Buy.lua
 features/buylist/BuyRound.lua
 features/diag/Census.lua
 features/diag/Meter.lua
+features/diag/Hitches.lua
 features/diag/SaleChecks.lua
 features/diag/SaveFrame.lua
 features/diag/Trail.lua
@@ -163,6 +170,8 @@ features/journal/Fair.lua
 features/journal/Matching.lua
 features/journal/Reading.lua
 features/journal/View.lua
+features/lookup/Bank.lua
+features/lookup/Inventory.lua
 features/lookup/Lookup.lua
 features/market/ByName.lua
 features/market/Join.lua
@@ -173,8 +182,7 @@ features/market/Words.lua
 features/market/View.lua
 features/menu/Menu.lua
 features/preview/ItemPreview.lua
-features/probe/Dump.lua
-features/probe/Export.lua
+features/savewatch/SaveWatch.lua
 features/scans/EstimateHours.lua
 features/scans/GuildListings.lua
 features/scans/GuildSold.lua
@@ -182,6 +190,7 @@ features/scans/Guilds.lua
 features/scans/Here.lua
 features/scans/TraderWords.lua
 features/scans/TraderRows.lua
+features/scans/Districts.lua
 features/scans/Scans.lua
 features/sell/Layout.lua
 features/sell/CreateListing.lua

@@ -161,11 +161,15 @@ local function Getter(row, place)
   return nil
 end
 
--- Whether the row's listing can be bought where the player stands.
+-- Whether the row's listing can be bought where the player stands: the screen up inside the trader's own scene (the
+-- shell's host "trader", features/trader/Host), where the trader's pages stand that the purchase finds its listing
+-- on; inside another scene of the visit (Create Listing's) the Buy List's button stands instead.
+local TRADER = "trader"
+
 local function Here(row, place)
   local get = Getter(row, place)
   local open = TradingHouse.Open()
-  return get ~= nil and open ~= nil and place.host ~= nil and get(row, "guild") == open and not Flow.Running("findDeals")
+  return get ~= nil and open ~= nil and place.host == TRADER and get(row, "guild") == open and not Flow.Running("findDeals")
 end
 
 local function Pressed(row, place)

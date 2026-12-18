@@ -4,8 +4,9 @@ L.parts = L.parts or {}
 L.parts.window = L.parts.window or {}
 local P = L.parts.window
 local S = P.S
-local PANE_CATEGORIES = P.PANE_CATEGORIES
 local PANE_SETTINGS = P.PANE_SETTINGS
+local VALUE_ON = P.VALUE_ON
+local VALUE_OFF = P.VALUE_OFF
 local CHECKED_ICON = P.CHECKED_ICON
 local UNCHECKED_ICON = P.UNCHECKED_ICON
 local DETAILS_WIDTH = P.DETAILS_WIDTH
@@ -58,7 +59,7 @@ local function BodyScroll()
     return control
 end
 
-local function AnchorBody(anchorTo)
+local function AnchorBody(anchorTo, hasDefault)
     local scroll = BodyScroll()
     local body = LibUser562_WindowRootFrameDetailsBody
     if not scroll then
@@ -69,12 +70,70 @@ local function AnchorBody(anchorTo)
         end
         return
     end
-    if scroll.libAnchor ~= anchorTo then
+    if scroll.libAnchor ~= anchorTo or scroll.libDefault ~= hasDefault then
         scroll.libAnchor = anchorTo
+        scroll.libDefault = hasDefault
         scroll:ClearAnchors()
         scroll:SetAnchor(TOP, anchorTo, BOTTOM, 0, 18)
-        scroll:SetAnchor(BOTTOM, LibUser562_WindowRootFrameDetails, BOTTOM, 0, -20)
+        if hasDefault then
+            scroll:SetAnchor(BOTTOM, LibUser562_WindowRootFrameDetailsDefaultLine, TOP, 0, -14)
+        else
+            scroll:SetAnchor(BOTTOM, LibUser562_WindowRootFrameDetails, BOTTOM, 0, -20)
+        end
     end
+end
+
+local DEFAULT_PATTERN = "|c" .. tostring(L.TIP_GOOD_HEX or "7FD16B") .. "(Default[^|]*)|r"
+
+local function SplitDefault(text)
+    local found
+    local rest = text:gsub(DEFAULT_PATTERN, function(line)
+        if found then return nil end
+        found = line
+        return ""
+    end, 1)
+    if not found then
+        rest = text:gsub("|c" .. string.lower(tostring(L.TIP_GOOD_HEX or "7FD16B")) .. "(Default[^|]*)|r", function(line)
+            found = line
+            return ""
+        end, 1)
+    end
+    if not found then return text, nil end
+    rest = rest:gsub("\n[ \t]*\n[ \t]*\n+", "\n\n")
+    rest = rest:gsub("^%s+", ""):gsub("%s+$", "")
+    return rest, found
+end
+
+local function ShowDefault(line)
+    local label = LibUser562_WindowRootFrameDetailsDefault
+    local divider = LibUser562_WindowRootFrameDetailsDefaultLine
+    if line then
+        label:SetText(line)
+        label:SetHidden(false)
+        divider:SetHidden(false)
+    else
+        label:SetText("")
+        label:SetHidden(true)
+        divider:SetHidden(true)
+    end
+end
+
+local NOW_KINDS = { toggle = true, slider = true, dropdown = true, selector = true, editbox = true, stylecolor = true }
+
+local function ShowNow(data, opt)
+    local label = LibUser562_WindowRootFrameDetailsNow
+    local text = data and data.libText
+    if not (opt and NOW_KINDS[opt.type] and type(text) == "string" and text ~= "") then
+        label:SetText("")
+        label:SetHidden(true)
+        return false
+    end
+    local color
+    if data.libOnOff == true then color = VALUE_ON elseif data.libOnOff == false then color = VALUE_OFF end
+    if color then text = "|c" .. ColorHex(color) .. text .. "|r" end
+    label:SetText("Now: " .. text)
+    label:SetHidden(false)
+    return true
 end
 
 local function SetBodyScrollHidden(hidden)
@@ -281,6 +340,106 @@ end
 local function HideSampleBar()
     if S.barParts then S.barParts.bar:SetHidden(true) end
     if S.vbarParts then S.vbarParts.holder:SetHidden(true) end
+    if S.wheelParts then S.wheelParts.holder:SetHidden(true) end
+end
+
+--------------------------------------------------
+-- Sample Wheel
+--------------------------------------------------
+local WHEEL_SIZE     = 230
+local WHEEL_RADIUS   = 86
+local WHEEL_CENTER   = 96
+local WHEEL_MAX      = 16
+local WHEEL_FONT     = "EsoUI/Common/Fonts/FTN57.otf|20|outline"
+local WHEEL_LEVEL    = 3
+local WHEEL_NAME     = "LibUser562_WindowRootFrameDetailsWheel"
+
+local function WheelLabel(parent, anchor)
+    local label = WINDOW_MANAGER:CreateControl(nil, parent, CT_LABEL)
+    label:SetFont(WHEEL_FONT)
+    label:SetColor(1, 1, 1, 1)
+    label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    label:SetAnchor(CENTER, anchor, CENTER, 0, 0)
+    label:SetDrawLevel(WHEEL_LEVEL + 6)
+    return label
+end
+
+local function WheelParts()
+    local parts = S.wheelParts
+    if parts then return parts end
+    local holder = WINDOW_MANAGER:CreateControl(WHEEL_NAME, LibUser562_WindowRootFrameDetails, CT_CONTROL)
+    holder:SetDimensions(WHEEL_SIZE, WHEEL_SIZE)
+    holder:SetHidden(true)
+    parts = { holder = holder, slots = {} }
+
+    local ring = L:CreateRoundBox(WHEEL_NAME .. "Ring", holder, WHEEL_LEVEL)
+    ring.control:SetAnchorFill(holder)
+    ring:SetCorner(WHEEL_SIZE / 2)
+    ring:SetFillColor(0.04, 0.04, 0.05, 0.9)
+    ring:SetEdgeColor(0.35, 0.36, 0.4, 1)
+
+    local center = L:CreateRoundBox(WHEEL_NAME .. "Center", holder, WHEEL_LEVEL + 2)
+    center.control:SetDimensions(WHEEL_CENTER, WHEEL_CENTER)
+    center.control:SetAnchor(CENTER, holder, CENTER, 0, 0)
+    center:SetCorner(WHEEL_CENTER / 2)
+    center:SetFillColor(0.08, 0.09, 0.1, 1)
+    center:SetEdgeColor(0.35, 0.36, 0.4, 1)
+    parts.center = WheelLabel(holder, center.control)
+
+    for i = 1, WHEEL_MAX do
+        local box = L:CreateRoundBox(WHEEL_NAME .. "Slot" .. i, holder, WHEEL_LEVEL + 4)
+        parts.slots[i] = { box = box, label = WheelLabel(holder, box.control) }
+    end
+    S.wheelParts = parts
+    return parts
+end
+
+local function ShowSampleWheel(anchorTo, count, selected)
+    count = math.floor(tonumber(count) or 0)
+    if count < 1 then return anchorTo end
+    if count > WHEEL_MAX then count = WHEEL_MAX end
+    selected = tonumber(selected)
+    local parts = WheelParts()
+    local holder = parts.holder
+    local arc = 2 * math.pi / count
+    local start = (count == 2 and math.pi / 2 or 0) + arc
+    local size = count > 12 and 26 or (count > 8 and 30 or 36)
+    for i = 1, WHEEL_MAX do
+        local slot = parts.slots[i]
+        local control = slot.box.control
+        if i <= count then
+            local angle = start + (i - 1) * arc
+            control:ClearAnchors()
+            control:SetAnchor(CENTER, holder, CENTER, math.sin(angle) * WHEEL_RADIUS, math.cos(angle) * WHEEL_RADIUS)
+            control:SetDimensions(size, size)
+            slot.box:SetCorner(size / 2)
+            if i == selected then
+                slot.box:SetFillColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
+                slot.box:SetEdgeColor(1, 1, 1, 1)
+            else
+                slot.box:SetFillColor(0.17, 0.18, 0.2, 1)
+                slot.box:SetEdgeColor(0.35, 0.36, 0.4, 1)
+            end
+            slot.label:SetText(i)
+            slot.box:SetHidden(false)
+            slot.label:SetHidden(false)
+        else
+            slot.box:SetHidden(true)
+            slot.label:SetHidden(true)
+        end
+    end
+    if selected and selected >= 1 and selected <= count then
+        parts.center:SetText("Slot " .. selected)
+        parts.center:SetColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
+    else
+        parts.center:SetText(count .. (count == 1 and " Slot" or " Slots"))
+        parts.center:SetColor(1, 1, 1, 1)
+    end
+    holder:ClearAnchors()
+    holder:SetAnchor(TOP, anchorTo, BOTTOM, 0, 18)
+    holder:SetHidden(false)
+    return holder
 end
 
 local function ShowSample(label, anchorTo, text, font, r, g, b)
@@ -300,12 +459,7 @@ local function ShowSample(label, anchorTo, text, font, r, g, b)
 end
 
 function S.RefreshDetails()
-    local data
-    if S.pane == PANE_CATEGORIES then
-        data = S.categoryList and S.categoryList:GetSelectedData()
-    else
-        data = S.settingsList and S.settingsList:GetSelectedData()
-    end
+    local data = S.settingsList and S.settingsList:GetSelectedData()
     local opt = data and data.libOption
     if opt == S.detailsOption and opt ~= nil then return end
     S.detailsOption = opt
@@ -315,110 +469,116 @@ function S.RefreshDetails()
     local preview = LibUser562_WindowRootFrameDetailsPreview
     local swatch = LibUser562_WindowRootFrameDetailsSwatch
     local sample = LibUser562_WindowRootFrameDetailsSample
+    local number = LibUser562_WindowRootFrameDetailsNumber
 
     preview:SetHidden(true)
     swatch:SetHidden(true)
     sample:SetHidden(true)
     HideSampleBar()
+    nameLabel:SetColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
 
     if not opt then
         HideItemTip()
         nameLabel:SetText("")
         body:SetText("")
-        LibUser562_WindowRootFrameDetailsNumber:SetHidden(true)
+        number:SetHidden(true)
+        ShowNow(nil, nil)
+        ShowDefault(nil)
         return
     end
 
-    if S.pane == PANE_SETTINGS then
-        RowCache(data)
-        local itemLink = Resolve(opt.itemLink, opt)
-        if type(itemLink) == "string" and itemLink ~= "" then
-            SetBodyScrollHidden(true)
-            if ShowItemTip(itemLink, ResolveText(Resolve(opt.itemHeader, opt))) then
-                nameLabel:SetText("")
-                body:SetText("")
-                LibUser562_WindowRootFrameDetailsNumber:SetHidden(true)
-                S.bodyScrollOption = nil
-                return
-            end
+    RowCache(data)
+    local itemLink = Resolve(opt.itemLink, opt)
+    if type(itemLink) == "string" and itemLink ~= "" then
+        SetBodyScrollHidden(true)
+        if ShowItemTip(itemLink, ResolveText(Resolve(opt.itemHeader, opt))) then
+            nameLabel:SetText("")
+            body:SetText("")
+            number:SetHidden(true)
+            ShowNow(nil, nil)
+            ShowDefault(nil)
+            S.bodyScrollOption = nil
+            return
         end
     end
     HideItemTip()
     SetBodyScrollHidden(false)
 
-    local number = LibUser562_WindowRootFrameDetailsNumber
-    local numbered = S.pane == PANE_SETTINGS and opt.detailsNumber ~= nil
-    if numbered then
-        nameLabel:SetText(ResolveText(opt.detailsTitle or opt.name))
-        number:SetText(ResolveText(opt.detailsNumber))
-        number:SetHidden(false)
+    number:SetHidden(true)
+    if opt.detailsNumber ~= nil then
+        nameLabel:SetText("|cFFFFFF" .. ResolveText(opt.detailsNumber) .. "|r  " .. ResolveText(opt.detailsTitle or opt.name))
     else
         nameLabel:SetText(data.libName or ResolveText(opt.name))
-        number:SetHidden(true)
-    end
-    if nameLabel.libNumbered ~= numbered then
-        nameLabel.libNumbered = numbered
-        nameLabel:ClearAnchors()
-        if numbered then
-            nameLabel:SetAnchor(TOPLEFT, number, BOTTOMLEFT, 0, 6)
-        else
-            nameLabel:SetAnchor(TOPLEFT, LibUser562_WindowRootFrameDetailsTitle, BOTTOMLEFT, 0, 22)
-        end
     end
 
-    local inSettings = S.pane == PANE_SETTINGS
-    local text = inSettings and data.libDetails or nil
+    local text = data.libDetails
     local anchorTo = nameLabel
+    if ShowNow(data, opt) then anchorTo = LibUser562_WindowRootFrameDetailsNow end
+    local textAnchor = anchorTo
 
-    if inSettings then
-        if opt.type == "iconpicker" then
-            if ShowSampleIcon(preview, data.libTexture, DETAILS_ICON_SIZE, 1) then
-                anchorTo = preview
-            end
-        elseif opt.type == "colorpicker" or (opt.type == "stylecolor" and data.libCustom) then
-            swatch:SetCenterColor(data.libR or 1, data.libG or 1, data.libB or 1, 1)
-            swatch:SetEdgeColor(1, 1, 1, 0.9)
-            swatch:SetHidden(false)
-            anchorTo = swatch
+    if opt.type == "iconpicker" then
+        if ShowSampleIcon(preview, data.libTexture, DETAILS_ICON_SIZE, 1) then
+            preview:ClearAnchors()
+            preview:SetAnchor(TOP, textAnchor, BOTTOM, 0, 18)
+            anchorTo = preview
         end
+    elseif opt.type == "colorpicker" or (opt.type == "stylecolor" and data.libCustom) then
+        swatch:SetCenterColor(data.libR or 1, data.libG or 1, data.libB or 1, 1)
+        swatch:SetEdgeColor(1, 1, 1, 0.9)
+        swatch:ClearAnchors()
+        swatch:SetAnchor(TOP, textAnchor, BOTTOM, 0, 18)
+        swatch:SetHidden(false)
+        anchorTo = swatch
+    end
 
-        if type(opt.sampleBar) == "function" and anchorTo == nameLabel then
-            anchorTo = ShowSampleBar(Resolve(opt.sampleVertical) == true, opt.sampleBar())
+    if type(opt.sampleBar) == "function" and anchorTo == textAnchor then
+        local bar = ShowSampleBar(Resolve(opt.sampleVertical) == true, opt.sampleBar())
+        bar:ClearAnchors()
+        bar:SetAnchor(TOP, textAnchor, BOTTOM, 0, 18)
+        anchorTo = bar
+    end
+
+    if type(opt.sampleWheel) == "function" and anchorTo == textAnchor then
+        anchorTo = ShowSampleWheel(anchorTo, opt.sampleWheel())
+    end
+
+    if type(opt.sampleIcon) == "function" and anchorTo == textAnchor then
+        if ShowSampleIcon(preview, opt.sampleIcon()) then
+            preview:ClearAnchors()
+            preview:SetAnchor(TOP, textAnchor, BOTTOM, 0, 18)
+            anchorTo = preview
         end
+    end
 
-        if type(opt.sampleIcon) == "function" and anchorTo == nameLabel then
-            if ShowSampleIcon(preview, opt.sampleIcon()) then
-                anchorTo = preview
-            end
-        end
-
-        if type(opt.sample) == "function" then
-            if ShowSample(sample, anchorTo, opt.sample()) then
-                anchorTo = sample
-            end
+    if type(opt.sample) == "function" then
+        if ShowSample(sample, anchorTo, opt.sample()) then
+            anchorTo = sample
         end
     end
 
     if not text then
         text = ""
-        if opt.type == "checklist" and inSettings then
+        if opt.type == "checklist" then
             text = ChecklistDetails(opt)
         end
         local tooltip = ResolveText(opt.tooltip)
         if tooltip ~= "" then
             if text ~= "" then text = text .. "\n\n" .. tooltip else text = tooltip end
         end
-        if inSettings then data.libDetails = text end
+        data.libDetails = text
     end
 
-    if inSettings and opt.details ~= nil then
+    if opt.details ~= nil then
         local extra = ResolveText(opt.details)
         if extra ~= "" then
             if text ~= "" then text = extra .. "\n\n" .. text else text = extra end
         end
     end
 
-    AnchorBody(anchorTo)
+    local defaultLine
+    text, defaultLine = SplitDefault(text)
+    ShowDefault(defaultLine)
+    AnchorBody(anchorTo, defaultLine ~= nil)
     body:SetText((text:gsub(L.ACCENT_TOKEN, "|c" .. ColorHex(ACCENT))))
     ResetBodyScroll(opt)
 end
@@ -456,24 +616,11 @@ function S.RefreshKeybinds()
     KEYBIND_STRIP:UpdateKeybindButtonGroup(S.activeKeybinds)
 end
 
-function S.QueuePointerRefresh()
-    if S.pointerQueued then return end
-    S.pointerQueued = true
-    zo_callLater(function()
-        S.pointerQueued = false
-        if not S.IsShowing() then return end
-        if S.categoryList then S.categoryList:RefreshPointer() end
-        if S.settingsList then S.settingsList:RefreshPointer() end
-    end, 50)
-end
-
 function S.RefreshAll()
     if not S.IsShowing() then return end
     S.lastRefreshMs = GetFrameTimeMilliseconds()
     S.RefreshPageTitle()
     if S.settingsList then S.settingsList:RefreshVisible() end
-    if S.categoryList then S.categoryList:RefreshVisible() end
-    S.QueuePointerRefresh()
     S.detailsOption = nil
     S.RefreshDetails()
     S.RefreshKeybinds()

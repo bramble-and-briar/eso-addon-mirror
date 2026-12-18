@@ -28,9 +28,8 @@ Shared.RETRY_MS       = 1000
 Shared.ATTR_WAIT_S    = 10
 Shared.GIVE_UP_MS     = 30000
 Shared.CLEAN_NAME     = "Clean"
-local RADIAL_ID      = "myextrasbuilds"
-local RADIAL_NAME    = "All In One Builds"
-local RADIAL_ICON    = "EsoUI/Art/Armory/buildItem_icon.dds"
+local WHEEL_GROUP    = "allinone_builds"
+local WHEEL_ICON     = "EsoUI/Art/Armory/buildItem_icon.dds"
 Shared.MAX_NUMBER     = 20
 Shared.NAME_COLOR     = "FFFFFF"
 Shared.EMPTY_COLOR    = "8C8C8C"
@@ -145,18 +144,10 @@ function Shared.EnsureNumbers()
 end
 
 function Shared.NumberIcon(build)
-    if build.clean then return RADIAL_ICON end
+    if build.clean then return WHEEL_ICON end
     local n = build.num
-    if type(n) ~= "number" or n < 1 or n > Shared.MAX_NUMBER then return RADIAL_ICON end
+    if type(n) ~= "number" or n < 1 or n > Shared.MAX_NUMBER then return WHEEL_ICON end
     return "AllinOne/Textures/build" .. n .. ".dds"
-end
-
-local function RadialLib()
-    local lib = rawget(_G, "LibRadialMenu")
-    if type(lib) == "table" and type(lib.RegisterAddon) == "function" and type(lib.RegisterEntry) == "function" then
-        return lib
-    end
-    return nil
 end
 
 local function BuildKey(build)
@@ -174,84 +165,53 @@ local function FindByKey(key)
     return nil
 end
 
-local radialAdded = false
-
-local function NumberEntry(n)
-    return "build" .. n
-end
-
-local function FindByNumber(n)
-    local builds = Shared.List()
-    for i = 1, #builds do
-        if builds[i].num == n then return builds[i] end
-    end
-    return nil
-end
-
-local function MoveWheelSlots(lib)
-    local slots = type(lib.vars) == "table" and lib.vars.slots
-    if type(slots) ~= "table" then return end
-    for _, slot in pairs(slots) do
-        if type(slot) == "table" and slot.addon == RADIAL_ID and type(slot.entry) == "string"
-            and slot.entry ~= "clean" and not slot.entry:match("^build%d+$") then
-            local build = FindByKey(slot.entry)
-            if build and build.num then slot.entry = NumberEntry(build.num) end
-        end
-    end
-end
-
-function Builds:SyncRadial()
-    local lib = RadialLib()
-    if not lib then return end
-    if not radialAdded then
-        lib:RegisterAddon(RADIAL_ID, RADIAL_NAME)
-        radialAdded = true
-    end
-    local entries = type(lib.registeredEntries) == "table" and lib.registeredEntries[RADIAL_ID]
-    if type(entries) == "table" then
-        for key in pairs(entries) do entries[key] = nil end
-    end
+function Builds:SyncWheel()
+    local lib = LibUser562
+    if not (lib and lib.WheelGroup) then return end
+    lib:WheelGroup(WHEEL_GROUP, "Builds", WHEEL_ICON, 10)
+    lib:WheelClearGroup(WHEEL_GROUP)
     if not Shared.IsOn() then return end
     Shared.EnsureNumbers()
-    MoveWheelSlots(lib)
-    lib:RegisterEntry(RADIAL_ID, Shared.CLEAN_NAME, "clean", RADIAL_ICON,
-        function() Builds:Load(Builds.clean) end,
-        "Loads your " .. Shared.CLEAN_NAME .. " build.")
+    lib:WheelEntry(WHEEL_GROUP, "clean", {
+        name         = Shared.CLEAN_NAME,
+        icon         = WHEEL_ICON,
+        perCharacter = true,
+        callback     = function() Builds:Load(Builds.clean) end,
+        description  = "Loads your " .. Shared.CLEAN_NAME .. " build.",
+    })
     local builds = Shared.List()
     for i = 1, #builds do
-        local build = builds[i]
-        local n = build.num
-        if n then
-            lib:RegisterEntry(RADIAL_ID, build.name, NumberEntry(n), Shared.NumberIcon(build),
-                function()
-                    local current = FindByNumber(n)
-                    if current then
-                        Builds:Load(current)
-                    else
-                        Shared.Say("No build " .. n .. " on this character.")
-                    end
-                end,
-                "Loads build " .. n .. " on any character. On this character, that's " .. build.name .. ".")
-        else
-            local key = BuildKey(build)
-            lib:RegisterEntry(RADIAL_ID, build.name, key, Shared.NumberIcon(build),
-                function()
-                    local current = FindByKey(key)
-                    if current then
-                        Builds:Load(current)
-                    else
-                        Shared.Say("That build is on a different character.")
-                    end
-                end,
-                "Loads your " .. build.name .. " build.")
-        end
+        local key = BuildKey(builds[i])
+        lib:WheelEntry(WHEEL_GROUP, "b" .. key, {
+            name         = function()
+                local build = FindByKey(key)
+                return build and build.name or ""
+            end,
+            icon         = function()
+                local build = FindByKey(key)
+                return build and Shared.NumberIcon(build) or WHEEL_ICON
+            end,
+            perCharacter = true,
+            callback     = function()
+                local build = FindByKey(key)
+                if build then
+                    Builds:Load(build)
+                else
+                    Shared.Say("That build was deleted.")
+                end
+            end,
+            description  = function()
+                local build = FindByKey(key)
+                return "Loads your " .. (build and build.name or "") .. " build."
+            end,
+        })
     end
 end
 
 function Shared.RefreshPanel()
     local panel = ME.settingsPanel
     if panel and panel.RefreshPages then panel:RefreshPages() end
-    Builds:SyncRadial()
+    Builds:SyncWheel()
 end
 
 --------------------------------------------------
@@ -291,7 +251,7 @@ local function BuildPage(build)
         return {
             type     = "submenu",
             name     = Shared.CLEAN_NAME,
-            icon     = RADIAL_ICON,
+            icon     = WHEEL_ICON,
             disabled = IsOff,
             tooltip  = function() return Shared.BuildDetails(build) end,
             options  = {
@@ -352,7 +312,7 @@ local function BuildPage(build)
                 buttonText = "Share",
                 disabled   = IsOff,
                 tooltip    = "Sends this build to everyone in your group who has " .. ME:Brand("All In One") .. ".\n\n"
-                    .. "They find it in " .. ME:TipName("Builds → Shared Builds") .. ".",
+                    .. "They find it in " .. ME:TipName("Builds > Shared Builds") .. ".",
                 func       = function() if ME.SharedBuilds then ME.SharedBuilds:ShareBuild(build) end end,
             },
         },
@@ -397,7 +357,7 @@ local function OtherBuildPage(character, build)
     return {
         type     = "submenu",
         name     = function() return tostring(build.name) end,
-        icon     = RADIAL_ICON,
+        icon     = WHEEL_ICON,
         disabled = IsOff,
         tooltip  = Details,
         options  = {
@@ -415,7 +375,7 @@ local function OtherBuildPage(character, build)
                 buttonText = "Share",
                 disabled   = IsOff,
                 tooltip    = "Sends this build to everyone in your group who has " .. ME:Brand("All In One") .. ".\n\n"
-                    .. "They find it in " .. ME:TipName("Builds → Shared Builds") .. ".",
+                    .. "They find it in " .. ME:TipName("Builds > Shared Builds") .. ".",
                 func       = function() if ME.SharedBuilds then ME.SharedBuilds:ShareBuild(build) end end,
             },
         },
@@ -515,7 +475,7 @@ function Builds:GetOptions()
                         "Gear",
                         "Quickslots",
                     }) .. "\n\nYou can also:\n" .. ME:Bullets({
-                        "Load builds from the quickslot wheel, if you have LibRadialMenu",
+                        "Load builds from the quickslot wheel, see " .. ME:TipName("Wheel"),
                         "Save a build from the Armory",
                         "Share builds with your group, and see theirs in " .. ME:TipName("Shared Builds"),
                         "See your other characters' builds in " .. ME:TipName("Other Characters"),
@@ -533,12 +493,12 @@ end
 function Builds:Init()
     Shared.CompactAll()
     self.clean = Shared.CleanBuild()
-    self:SyncRadial()
+    self:SyncWheel()
     Shared.WatchArmory()
 end
 
 function Builds:OnPlayerActivated()
-    self:SyncRadial()
+    self:SyncWheel()
 end
 
 function Builds:OnReset()

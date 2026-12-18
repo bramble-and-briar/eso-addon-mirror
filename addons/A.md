@@ -136,7 +136,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Aetherius Badge Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/Aetherius-Badge-Filter__1354) | sirinsidiator | PC / Mac | 1.11.0 |
 | [Aetherius GuildHalls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MecHaN1ck/Aetherius-GuildHalls__2813) | MecHaN1ck | PC / Mac | V0.0.6 |
 | [Aethluna Antiquarian's Eye Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/luocangli/Aethluna-Antiquarian-s-Eye-Helper__4646) | luocangli | PC / Mac | 1.1.1 |
-| [Aethluna Antiquities Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/luocangli/Aethluna-Antiquities-Assistant__5208) | luocangli | PC / Mac | 1.1.0 |
+| [Aethluna Antiquities Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/luocangli/Aethluna-Antiquities-Assistant__5208) | luocangli | PC / Mac | 1.1.2 |
 | [AffectionMaxxing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheGodDrums/AffectionMaxxing__4834) | TheGodDrums | PC / Mac | 1.0.4 |
 | [AgonyWarning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Citats/AgonyWarning__4028) | Citats | PC / Mac | 1.0 |
 | [Ags Invididual Item Price Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/be.ste/Ags-Invididual-Item-Price-Filter__2928) | be.ste | PC / Mac | 1.0.1 |
@@ -304,7 +304,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Ardy's Tether](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/giga-chad/Ardy-s-Tether__5210) | giga'chad | PC / Mac | 1.1.0 |
 | [Are We Mounted](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DaWeedle/Are-We-Mounted__4134) | DaWeedle | PC / Mac | 1.0.0 |
 | [Are we there yet?](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mitaa/Are-we-there-yet__2682) | Mitaa | PC / Mac | 0.6.4 |
-| [Arena - 1v1 Ranked & Unranked Duels](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HeyJensen/Arena---1v1-Ranked-Unranked-Duels__5246) | HeyJensen | PC / Mac | 0.2.0 |
+| [Arena - 1v1 Ranked & Unranked Duels](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HeyJensen/Arena---1v1-Ranked-Unranked-Duels__5246) | HeyJensen | PC / Mac | 0.3.0 |
+| [Arena - 1v1 Ranked and Unranked Duels](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hey-Jensen/Arena---1v1-Ranked-and-Unranked-Duels__8d586c14-a6bd-4b95-8693-82e79cb64129) | Hey-Jensen | Console | — |
 | [AreYouSlow? (Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Th3rtythr33/AreYouSlow-Beta__11615176-cc74-452d-a5b3-cd3fe5272a2a) | Th3rtythr33 | Console | — |
 | [Aries Logs Encounter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aries13th/Aries-Logs-Encounter__4633) | Aries13th | PC / Mac | 1.0.1 |
 | [ArkaCruX - pour Arcaniste](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Takadol/ArkaCruX---pour-Arcaniste__4467) | Takadol | PC / Mac | 1.6 |
@@ -448,6 +449,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [AutoTrans](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Petomatick/AutoTrans__2919) | Petomatick | PC / Mac | 0.3.3 |
 | [AutoWrit & MasterSaver](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Noobanidus/AutoWrit-MasterSaver__1584) | Noobanidus | PC / Mac | 3.0.0 |
 | [Avalon Guild Hall](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EagleMoor/Avalon-Guild-Hall__2978) | EagleMoor | PC / Mac | 0.0.1 |
+| [AW Test](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rogue0rbit/AW-Test__c4de2daa-9d9b-4dbb-acd7-08ba095db57e) | Rogue0rbit | Console | — |
 | [Awesome Events](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ze_Mi/Awesome-Events__1739) | Ze_Mi | PC / Mac | 1.7 build-22 |
 | [Awesome Events - Pack Rat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thyreos/Awesome-Events---Pack-Rat__2049) | Thyreos | PC / Mac | 1.1 |
 | [Awesome Events Example Mod: Merchant Balancing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ze_Mi/Awesome-Events-Example-Mod-Merchant-Balancing__3811) | Ze_Mi | PC / Mac | 1.7 build-22 |

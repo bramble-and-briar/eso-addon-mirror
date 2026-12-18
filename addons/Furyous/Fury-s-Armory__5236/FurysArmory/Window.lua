@@ -20,14 +20,36 @@ local live            -- what you have on, read when the list is drawn
 local TidyClassSkills -- below, with Update
 
 local COLUMNS = {
-    { key = "name",  text = "Variation", x = 6,   w = 214, tip = "The variation's name. The worn-gear mark in front: you have it on now. Shared builds sit at the top, with their variations under them." },
+    { key = "name",  text = "Variation", x = 6,   w = 214, tip = "The variation's name. The star in front: click it to make the variation a favorite (gold, at the top of its group). The worn-gear mark: you have it on now. Shared builds sit at the top, with their variations under them." },
     { key = "class", text = "Class",     x = 224, w = 100, tip = "The class it was made on. Dimmed: another class (it still loads; class skills you can't use are left off)." },
-    { key = "base",  text = "Base",      x = 328, w = 168, tip = "The curse and mundus it was saved on. The list is grouped by base: yours first, then Clean, then the rest A to Z. Dimmed: not the base you are on now. Shared builds go on any base." },
+    { key = "base",  text = "Base",      x = 328, w = 168, tip = "The curse and mundus it was saved on. The list is grouped by base: yours first, then Clean, then the rest A to Z. Dimmed: not the base you are on now. Shared builds load on the base they were made on; the load checklist can skip it." },
     { key = "saved", text = "Saved",     x = 500, w = 84,  tip = "When it was saved.", right = true },
 }
 
 local function T() return A.Theme end
 local function Vars() return A.Char().vars end
+
+-- 2026.12.17.04: shared builds load on the base they were made on (the checklist can skip it);
+-- only one saved with no base goes on any base
+local function AnyBase(snap) return snap.anyBase and snap.curse == nil end
+local function OnItsBase(snap, now)
+    if AnyBase(snap) then return true end
+    return snap.curse == now.curse and A.MundusText(snap.mundus) == A.MundusText(now.mundus)
+end
+
+-- 2026.12.17.01 (Albert: "a way to favorite builds, make them highlighted so they are easy to
+-- pick out in the list"): a favorite keeps var.fav = true on the variation itself (a shared
+-- build's star shows on every character). Gold, so it can't be mixed up with the violet marks.
+local FAV = ZO_ColorDef:New("F2C94C")
+function A.IsFav(id)
+    local var = A.Var(id)
+    return var ~= nil and var.fav == true
+end
+
+function A.SetFav(id, on)
+    local var = A.Var(id)
+    if var then var.fav = on or nil end
+end
 
 ------------------------------------------------------------------------------
 -- Rows
@@ -43,6 +65,8 @@ local function SortRows(rows)
     local sv = A.SV()
     local key, up = sv.sort or "name", sv.sortUp ~= false
     table.sort(rows, function(a, b)
+        -- favorites first, whatever the sort
+        if (a.var.fav == true) ~= (b.var.fav == true) then return a.var.fav == true end
         local va, vb
         if key == "saved" then va, vb = a.var.at or 0, b.var.at or 0
         elseif key == "class" then va, vb = A.ClassName(A.VarClass(a.var)), A.ClassName(A.VarClass(b.var))
@@ -76,10 +100,15 @@ local function SetupRow(row, data)
         .. (data.shared and not data.kid and " |cA08CFF(Shared)|r" or "")
         .. (data.changed and " |cFFC857(changed)|r" or ""))
     local dim = not data.sameBase or data.otherClass
-    nameLabel:SetColor((dim and T().MUTED or T().TEXT):UnpackRGBA())
+    local fav = var.fav == true
+    nameLabel:SetColor((fav and FAV or (dim and T().MUTED or T().TEXT)):UnpackRGBA())
+    local star = row:GetNamedChild("Star")
+    if fav then star:SetColor(1, 1, 1, 1) else star:SetColor(T().MUTED:UnpackRGBA()) end   -- the game's star is gold already
+    star:SetAlpha(fav and 1 or 0.35)
+    row:GetNamedChild("Fav"):SetHidden(not fav)
     row:GetNamedChild("Class"):SetText(A.ClassName(A.VarClass(var)))
     row:GetNamedChild("Class"):SetColor((dim and T().MUTED or T().SUB):UnpackRGBA())
-    row:GetNamedChild("Base"):SetText(var.snap.anyBase and "any base" or A.BaseText(var.snap))
+    row:GetNamedChild("Base"):SetText(AnyBase(var.snap) and "any base" or A.BaseText(var.snap))
     row:GetNamedChild("Base"):SetColor((dim and T().MUTED or T().SUB):UnpackRGBA())
     row:GetNamedChild("Saved"):SetText(T().Ago(var.at))
     row:GetNamedChild("Pick"):SetHidden(data.id ~= picked)
@@ -106,9 +135,31 @@ local ROLE_CHOICES = {
     { id = LFG_ROLE_TANK, label = zo_strformat("<<1>>", GetString("SI_LFGROLE", LFG_ROLE_TANK)) },
 }
 
+-- 2026.12.16.15 (AO1): where the picked variation's gear stays when you load another one.
+-- Only with Gear storage and its put back on (nothing is put back otherwise).
+local keepDrop
+local KEEP_CHOICES = { { id = "bank", label = "Bank" }, { id = "bag", label = "Bag" } }
+
+local function ShowKeep(var, show)
+    local on = show and A.StorageOn() and A.Storage().putBack
+    keepDrop:SetHidden(not on)
+    if not on then return end
+    local id = picked
+    T().SetDrop(keepDrop, { prefix = "Keep in: ", choices = KEEP_CHOICES, value = A.KeepBag(id) and "bag" or "bank", min = 140,
+        tip = "Where this variation's gear stays when you load another variation.\n\nBank: it goes back into your bank (now, or the next time you open it).\nBag: it stays in your bag for fast swaps.\n\nA piece another variation set to Bag also uses stays in your bag.",
+        onPick = function(where)
+            local v = A.Var(id)
+            if not v then return end
+            A.SetKeepBag(id, where == "bag")
+            A.Msg(v.name .. ": gear stays in your " .. (where == "bag" and "bag" or "bank") .. " when you load another variation.")
+            if picked == id then A.SidePicked() end
+        end })
+end
+
 local function ShowRole(var)
     local show = var ~= nil and not A.SetsPageOn()
     roleDrop:SetHidden(not show)
+    ShowKeep(var, show)
     local scroll = win:GetNamedChild("SideScroll")
     local side = win:GetNamedChild("Side")
     scroll:ClearAnchors()
@@ -116,7 +167,7 @@ local function ShowRole(var)
     scroll:SetAnchor(BOTTOMRIGHT, side, BOTTOMRIGHT, -4, show and -44 or -8)
     if not show then return end
     local id = picked
-    T().SetDrop(roleDrop, { prefix = "Role: ", choices = ROLE_CHOICES, value = var.snap.role or "none", min = 200,
+    T().SetDrop(roleDrop, { prefix = "Role: ", choices = ROLE_CHOICES, value = var.snap.role or "none", min = 160,
         tip = "The group finder role this variation sets when it loads. Pick it here without loading the variation. Save new and Update take the role you have selected.",
         onPick = function(role)
             local v = A.Var(id)
@@ -149,7 +200,7 @@ local function ShowPicked()
         -- 2026.12.14.11: picking a variation checks the base you are on
         local warn = ""
         local now = live or A.Capture()
-        if not A.SameBase(var.snap, now) then
+        if not OnItsBase(var.snap, now) then
             warn = "|cFFC857Not your base now: you are on " .. A.BaseText(now) .. ". " .. A.BaseHint(var.snap) .. "|r\n\n"
         end
         -- 2026.12.15.35: with Gear storage on, each piece says where it is now
@@ -177,7 +228,7 @@ end
 
 -- 2026.12.15.36: what the Gear sets page hides while it shows, and the way back
 function A.PageControls()
-    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer"), roleDrop }
+    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer"), roleDrop, keepDrop }
     for _, b in pairs(buttons) do out[#out + 1] = b end
     return out
 end
@@ -211,7 +262,7 @@ function A.RefreshWindow()
     local shared = {}
     for id, var in pairs(A.SharedVars()) do
         local same = A.Same(var.snap, live)
-        shared[#shared + 1] = { id = id, var = var, same = same, sameBase = true, shared = true,
+        shared[#shared + 1] = { id = id, var = var, same = same, sameBase = OnItsBase(var.snap, live), shared = true,
                                 otherClass = A.VarClass(var) ~= myClass, changed = not same and id == A.Char().current }
     end
     shared = T().SearchRows(shared, search:GetSearch(), RowText)
@@ -235,7 +286,7 @@ function A.RefreshWindow()
     local data = ZO_ScrollList_GetDataList(list)
     ZO_ScrollList_Clear(list)
     if #shared > 0 then
-        data[#data + 1] = ZO_ScrollList_CreateDataEntry(GROUP_TYPE, { text = "Shared with all characters", hint = "any base: loads on the base you are on", current = false })
+        data[#data + 1] = ZO_ScrollList_CreateDataEntry(GROUP_TYPE, { text = "Shared with all characters", hint = "each on its own base; the checklist can skip it", current = false })
         local tops, kids, shown = {}, {}, {}
         for _, r in ipairs(shared) do shown[r.id] = true end
         for _, r in ipairs(shared) do
@@ -279,7 +330,7 @@ function A.RowEnter(row)
     ZO_ScrollList_MouseEnter(list, row)
     local data = row.data
     if not data then return end
-    local lines = { "Base: " .. (data.var.snap.anyBase and "any base (shared builds go on the base you are on)" or A.BaseText(data.var.snap)), "Saved: " .. T().DateTime(data.var.at) }
+    local lines = { "Base: " .. (AnyBase(data.var.snap) and "any base (it goes on the base you are on)" or A.BaseText(data.var.snap)), "Saved: " .. T().DateTime(data.var.at) }
     if data.shared then lines[#lines + 1] = "Shared with all characters. Made on " .. A.ClassName(A.VarClass(data.var)) .. "." end
     if data.otherClass then lines[#lines + 1] = "Another class: it still loads; class skills you can't use are left off." end
     if data.same then lines[#lines + 1] = "You have this on now." end
@@ -288,6 +339,7 @@ function A.RowEnter(row)
         lines[#lines + 1] = "Saved on another base. Loading it changes everything else. " .. A.BaseHint(data.var.snap)
     end
     lines[#lines + 1] = "Double-click to load it. Right-click puts its name in the name box."
+    lines[#lines + 1] = data.var.fav and "Favorite: click the star to take it off." or "Click the star in front to make it a favorite (gold, at the top of its group)."
     T().ShowTip(row, { title = data.var.name, text = table.concat(lines, "\n") })
 end
 
@@ -296,9 +348,20 @@ function A.RowExit(row)
     T().HideTip()
 end
 
+-- 2026.12.17.03: a click on the star (the first 28 pixels of the row) favorites or unfavorites
+local function OnStar(row)
+    local x = GetUIMousePosition()
+    return x - row:GetLeft() < 28
+end
+
 function A.RowClick(row, button)
     local data = row.data
     if not data then return end
+    if button == MOUSE_BUTTON_INDEX_LEFT and OnStar(row) then
+        A.SetFav(data.id, not data.var.fav)
+        A.RefreshWindow()
+        return
+    end
     picked = data.id
     if button == MOUSE_BUTTON_INDEX_RIGHT then nameBox.edit:SetText(data.var.name) end
     ShowPicked()
@@ -308,12 +371,13 @@ end
 
 function A.RowDoubleClick(row)
     local data = row.data
-    if not data then return end
+    if not data or OnStar(row) then return end
     picked = data.id
     A.TryLoad(data.id)
 end
 
 function A.HideTip() T().HideTip() end
+
 
 ------------------------------------------------------------------------------
 -- Buttons
@@ -561,7 +625,7 @@ local BUTTONS = {
           if picked and A.IsSharedId(picked) then
               return "Moves the picked shared build into the list of the character you are on. Your other characters stop seeing it. Variations saved under it stay shared. Asks first."
           end
-          return "Moves the picked variation to \"Shared with all characters\": every character on every account on this PC can load it, on whatever base they are on. Its gear is found by description, so each character uses its own copies. Asks first."
+          return "Moves the picked variation to \"Shared with all characters\": every character on every account on this PC can load it, on the base it was made on (the load checklist can skip that). Its gear is found by description, so each character uses its own copies. Asks first."
       end },
     { key = "Rename", text = "Rename", fn = Rename,
       tip = "Gives the picked variation the name in the box. Right-click a row to put its name in the box." },
@@ -765,6 +829,10 @@ local function Build()
     roleDrop:SetHeight(30)
     roleDrop:SetAnchor(BOTTOMLEFT, win:GetNamedChild("Side"), BOTTOMLEFT, 8, -7)
     roleDrop:SetHidden(true)
+    keepDrop = T().DropDown("FurysArmoryWindowKeep", win)
+    keepDrop:SetHeight(30)
+    keepDrop:SetAnchor(LEFT, roleDrop, RIGHT, 8, 0)
+    keepDrop:SetHidden(true)
 
     MakeHeads()
     MakeNameBox()

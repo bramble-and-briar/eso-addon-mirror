@@ -35,30 +35,6 @@ function ScanUtils.BuildSearchQueue()
     return queue
 end
 
----Build size string for logging
----@param sizes SizeType[]
----@return string
-function ScanUtils.BuildSizeString(sizes)
-    if #sizes == 4 then
-        return "All Sizes"
-    elseif #sizes > 1 then
-        local sizeNames = {}
-        for _, size in ipairs(sizes) do
-            table.insert(sizeNames, size.name)
-        end
-        return table.concat(sizeNames, "+")
-    else
-        return sizes[1].name
-    end
-end
-
----Build alliance string for logging
----@param alliance AllianceType|nil
----@return string
-function ScanUtils.BuildAllianceString(alliance)
-    return alliance and (" [" .. alliance.name .. "]") or ""
-end
-
 ---Get member range string for a size
 ---@param size SizeType
 ---@return string

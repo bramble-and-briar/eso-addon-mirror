@@ -1,9 +1,12 @@
 ## Title: GoA_UA Patch for Dolgubon's Lazy Writ Creator
-## Description: UA Patch for Dolgubon's Lazy Writ Creator. Written with AI assistance (Claude).
-## Author: GoA
-## Version: 1.1ua
-## AddOnVersion: 110
-## APIVersion: 101049 101050
-## DependsOn: ESO_UA_GoA>=107 DolgubonsLazyWritCreator>=4057
+## Description: Український переклад для Dolgubon's Lazy Writ Creator. Працює з будь-якою версією аддона.
+## Author: GoA (Guards of Amber)
+## Version: 2.0
+## AddOnVersion: 200
+## APIVersion: 101051 101052
+## DependsOn: DolgubonsLazyWritCreator
+## OptionalDependsOn: ESO_UA_GoA
 
-Languages/$(language).lua
+Strings.lua
+Vital.lua
+Patch.lua

@@ -114,6 +114,8 @@ function TT.InitSettings()
         TT.PlayTauntSound(value)
     end
 
+    local warnNames, warnKeys = TT.WarnSoundChoices()
+
     local shapeNames, shapeKeys = {}, {}
     for index, shape in ipairs(TT.CROSS_SHAPES) do
         shapeKeys[index], shapeNames[index] = shape.key, shape.name
@@ -222,12 +224,12 @@ function TT.InitSettings()
                 getFunc = GetColor, setFunc = SetColor, default = { r = 1, g = 0.25, b = 0.3, a = 1 } } },
         }, "crossOn"),
 
-        Box("Place on screen", "Move the crosshair icon, the meter, the Battle Box and the taunt list.", {
+        Box("Place on screen", "Move the crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning.", {
             { { type = "button", name = "Move my windows", width = "half",
-              tooltip = "Closes the settings and shows the crosshair icon, the meter, the Battle Box and the taunt list, unlocked, so you can drag them where you want them. Windows of your other Fury addons unlock with them. Click Done or press Esc when you are done: they lock where they are and these settings open again. Also /ftank move.",
+              tooltip = "Closes the settings and shows the crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning, unlocked, so you can drag them where you want them. Windows of your other Fury addons unlock with them. Click Done or press Esc when you are done: they lock where they are and these settings open again. Also /ftank move.",
               func = function() TT.StartMoving(TT.OpenSettings) end },
             { type = "button", name = "Reset places", width = "half",
-              tooltip = "Puts the crosshair icon, the meter, the Battle Box and the taunt list back where they first were.",
+              tooltip = "Puts the crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning back where they first were.",
               func = TT.ResetPlaces } },
         }),
 
@@ -254,6 +256,8 @@ function TT.InitSettings()
                 "One row per mob you taunted: a bar with the time left on your taunt (orange in the last 5 seconds), its taunt counter, and Immune with the time when it can't be taunted. A dropped taunt flashes red for 3 seconds. Starts turned off.", TT.RefreshTaunts),
               Switch("tauntStolenBlue", "Flash blue when my taunt is taken",
                 "When another tank (or anyone) taunts a mob off you, its row flashes blue and says Taken instead of flashing red and saying Lost, so you can tell a stolen taunt from one that ran out or a mechanic removed. It is read from the mob's taunt counter going up as your taunt ends. Starts turned off.", TT.RefreshTaunts),
+              Switch("listAreaReady", "Count mobs ready for an area taunt",
+                "Update 52 area taunts (Unstoppable and its morphs, Tormentor) take up to 6 mobs that have no taunt or 5 seconds or less left. With this on, the list's title says how many of your mobs that is right now, for example \"Taunts   4 ready for area taunt\". Mobs that are taunt immune are not counted. The game doesn't tell addons about mobs nobody has taunted yet, so only the mobs on your list count. Starts turned off.", TT.RefreshTaunts),
               Slider("listMax", "Most rows", "How many mobs the list shows at once, most urgent first.", 1, 12, 1, TT.RefreshTaunts, 6) },
             { heading = "Which mobs", tip = "Which mobs the list and the sound care about.",
               Switch("listPriority", "Only bosses and big adds",
@@ -270,6 +274,60 @@ function TT.InitSettings()
                 tooltip = "Plays the chosen sound once, so you can hear it.",
                 func = function() TT.PlayTauntSound() end, width = "half" } },
         }, "listOn"),
+
+        -- 2026.12.17.01: the Timers box (idea from Hyper Tanking Tools) and the combat warning
+        -- (idea from TankHelper).
+        Box("Timers", "Time left on your debuffs on the boss, and your proc sets' cooldowns.", {
+            { heading = "What it shows", tip = "Turn the box on and pick its parts.",
+              Switch("timersOn", "Show the Timers box",
+                "A small box with live timers. Pick its parts below. Place it with Move my windows, size it below. Starts turned off.", TT.RefreshTimers),
+              Switch("timersBoss", "      On the boss",
+                "One bar per debuff you put on the boss (Major and Minor debuffs, Crusher, and the debuffs of the sets you wear) with the time left; it turns orange in the last 3 seconds. A debuff you put up earlier in this fight that has dropped shows a red \"off\". Off Balance (from anyone) and its immunity share one bar: violet while it is up, grey while the boss is immune. The boss is the first boss, or your target when there is no boss.", TT.RefreshTimers, true),
+              Switch("timersSets", "      Your sets",
+                "One row per proc set you wear: \"ready\" in green, or the seconds until it can proc again. The cooldown comes from the set's own text (\"once every 10 seconds\"); a set whose text gives none shows up once it has procced twice, with the shortest gap seen.", TT.RefreshTimers, true) },
+            { heading = "When it shows", tip = "When the Timers box shows.",
+              Switch("timersCombatOnly", "Only in combat",
+                "Hides the Timers box outside combat. Ticked to begin with.", TT.RefreshTimers, true),
+              Switch("timersTankOnly", "Only when my group role is Tank",
+                "Shows the Timers box only while the role you picked in the group finder is Tank. Starts turned off.", TT.RefreshTimers) },
+            { heading = "Look", tip = "Place and size of the Timers box.",
+              Slider("timersScale", "Size (%)", "How big the Timers box is.", 60, 250, 5, TT.RefreshTimers, 100),
+              { type = "button", name = "Move my windows", width = "half",
+                tooltip = "Closes the settings and unlocks your Tank Tools windows (this box too) so you can drag them. Click Done or press Esc when you are done. Also /ftank move.",
+                func = function() TT.StartMoving(TT.OpenSettings) end } },
+        }, "timersOn"),
+
+        Box("Combat warning", "A big Block, Dodge or Interrupt word when the game gives that combat tip.", {
+            { heading = "What it shows", tip = "Turn the warning on.",
+              { type = "description",
+                text = function()
+                    local text = "A big word in the middle of the screen (Block, Dodge, Interrupt and the like) whenever the game gives that combat tip. While it is on, the game's own small tip is not shown, so you see only this one. The game sends tips only with its own setting on: Settings > Combat > Active Combat Tips (Always is best)."
+                    if not TT.GameTipsOn() then
+                        text = text .. "\n|cFF6B86The game's Active Combat Tips setting is Off right now, so no warning can show.|r"
+                    end
+                    return text
+                end },
+              Switch("warnOn", "Show the combat warning",
+                "Shows a big word when the game gives a combat tip, in place of the game's own small tip. Needs the game's Active Combat Tips setting (Settings > Combat) on. Starts turned off.", TT.RefreshWarn) },
+            { heading = "Look", tip = "How big the warning is, and where.",
+              Slider("warnSize", "Size (%)", "How big the warning word is. Click Test to see it.", 50, 300, 10, TT.RefreshWarn, 100),
+              { type = "button", name = "Move my windows", width = "half",
+                tooltip = "Closes the settings and unlocks your Tank Tools windows (this warning too) so you can drag them. Click Done or press Esc when you are done. Also /ftank move.",
+                func = function() TT.StartMoving(TT.OpenSettings) end } },
+            { heading = "Sound", tip = "The sound that plays with the warning.",
+              { type = "dropdown", name = "Sound",
+                tooltip = "Which sound plays with the warning. The game's tip sound is the one the game's own tip plays. Picking one plays it so you can hear it.",
+                choices = warnNames, choicesValues = warnKeys,
+                getFunc = function() return TT.SV().warnSound end,
+                setFunc = function(value) TT.SV().warnSound = value; TT.PlayWarnSound() end,
+                default = TT.WARN_GAME_SOUND },
+              Slider("warnTimes", "Times it plays (louder)",
+                "Addons can't set the volume (it is the game's Interface volume, Settings > Audio). Playing the sound 2 or 3 times in a row makes it stand out more.",
+                1, 3, 1, function() TT.PlayWarnSound() end, 1),
+              { type = "button", name = "Test", width = "half",
+                tooltip = "Closes the settings and shows the warning with its sound for a moment, as a combat tip would.",
+                func = function() TT.TestWarn() end } },
+        }, "warnOn"),
 
         { type = "header", name = "Numbers about the fight", group = true },
 

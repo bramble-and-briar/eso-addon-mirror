@@ -383,7 +383,9 @@ local function BuildPop()
     local T = QOL.Theme
     local name = "FurysQualityOfLife_DeconPop"
     local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
-    win:SetDrawTier(DT_HIGH)
+    -- 2026.12.17.01: the game's pop-up layer (LibFury), not DT_HIGH, so game pop-ups show over it
+    win:SetDrawTier(T.POPUP_TIER)
+    win:SetDrawLevel(T.POPUP_LEVEL)
     win:SetDrawLayer(DL_OVERLAY)
     win:SetMouseEnabled(true)
     win:SetMovable(true)

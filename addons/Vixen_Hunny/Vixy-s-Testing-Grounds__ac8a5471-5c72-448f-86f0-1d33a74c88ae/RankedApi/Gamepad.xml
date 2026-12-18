@@ -1,0 +1,5 @@
+<GuiXml>
+    <Controls>
+        <TopLevelControl name="RankedApi_GamepadTopLevel" inherits="ZO_Gamepad_ParametricList_Screen" hidden="true" />
+    </Controls>
+</GuiXml>

@@ -73,7 +73,7 @@ end
 local function TravelHome()
     local houseId = GetHousingPrimaryHouse()
     if not houseId or houseId == 0 then
-        Say("You don't have a primary home. Set one in Collections → Housing.")
+        Say("You don't have a primary home. Set one in Collections > Housing.")
         return
     end
     if IsUnitInCombat("player") then

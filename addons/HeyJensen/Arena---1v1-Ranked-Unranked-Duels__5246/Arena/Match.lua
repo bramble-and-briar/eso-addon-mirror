@@ -152,9 +152,16 @@ function Match.Start(data)
         round = 1,
         phase = GATHER,
         startedAt = GetTimeStamp(),
+        zoneId = 0,                         -- filled in below; part of the signed sync payload
         dueled = false,                     -- true once the first duel has started
         ratingBefore = A.sv.rating,
     }
+    -- The zone the match started in, read from the game here so both clients sign
+    -- the same zone id into their sync payload at the end of the match.
+    if type(GetUnitWorldPosition) == "function" then
+        local zoneId = GetUnitWorldPosition("player")
+        m.zoneId = tonumber(zoneId) or 0
+    end
     Match.m = m
     Match.lastResult = nil
     A.sv.activeMatch = m
@@ -581,6 +588,20 @@ function Match.Finish(won, how)
     })
     while #sv.history > 200 do
         table.remove(sv.history)
+    end
+
+    -- Sync (optional, see Sync.lua): sign this result in game and queue it for the
+    -- companion. This runs for ranked and unranked matches alike, and it is wrapped
+    -- so a sync problem can never break or delay the match flow: the result above
+    -- already counts locally exactly as it always has.
+    if A.Sync then
+        local ok, payload, code = pcall(A.Sync.RecordMatch, m, won, how)
+        if ok and payload then
+            sv.history[1].syncPayload = payload
+            sv.history[1].syncCode = code
+        elseif not ok then
+            A.Debug("Sync RecordMatch failed: " .. tostring(payload))
+        end
     end
 
     sv.activeMatch = nil

@@ -38,7 +38,7 @@ local MAX_UNIQUE_IDS_PER_PART = 80
 local MAX_UNIQUE_IDS_PER_PART_VKA = 100
 local MAX_EVENT_LINES_PER_PART_VKA = 500
 
--- "normal" for /dc start, "vka" for /dc vka (runtime only; each saved segment also stores its own mode)
+-- "normal" for /dc start, "vka" for /dc vka, "vse" for /dc vse.
 local recordingMode = "normal"
 
 -- /dc vka watch list: in vka mode ONLY events matching this list are recorded.
@@ -159,6 +159,172 @@ local VKA_WATCHLIST = {
         ["Banishment"] = true,
     },
 }
+
+-- /dc vse watch list: ability IDs and ability/effect-name fragments from abilityIdsSanitysEdge.txt.
+-- Name matching is case-insensitive and checks ONLY ability names and effect names.
+local VSE_WATCHLIST = {
+    ids = {
+        [139581] = true,
+        [162783] = true,
+        [165972] = true,
+        [183778] = true,
+        [183784] = true,
+        [186000] = true,
+        [186685] = true,
+        [186898] = true,
+        [186969] = true,
+        [187090] = true,
+        [187091] = true,
+        [187118] = true,
+        [187427] = true,
+        [187540] = true,
+        [192651] = true,
+        [199179] = true,
+        [183660] = true,
+        [188188] = true,
+        [183768] = true,
+        [185392] = true,
+        [185403] = true,
+        [183790] = true,
+        [183783] = true,
+        [192304] = true,
+        [191049] = true,
+        [188065] = true,
+        [199254] = true,
+        [185406] = true,
+        [190538] = true,
+        [192303] = true,
+        [184823] = true,
+        [199131] = true,
+        [183803] = true,
+        [183804] = true,
+        [184540] = true,
+        [184633] = true,
+        [185071] = true,
+        [184041] = true,
+        [184802] = true,
+        [184999] = true,
+        [185002] = true,
+        [185000] = true,
+        [191133] = true,
+        [191139] = true,
+        [191134] = true,
+        [200544] = true,
+        [200558] = true,
+        [200559] = true,
+        [183598] = true,
+        [198510] = true,
+        [183599] = true,
+        [186884] = true,
+        [183858] = true,
+        [183898] = true,
+        [183911] = true,
+        [183913] = true,
+        [184033] = true,
+        [184028] = true,
+        [184036] = true,
+        [184032] = true,
+        [184029] = true,
+        [184030] = true,
+        [183915] = true,
+        [183917] = true,
+        [183885] = true,
+        [184063] = true,
+        [184068] = true,
+        [184066] = true,
+        [184067] = true,
+        [199235] = true,
+        [183640] = true,
+        [184983] = true,
+        [184984] = true,
+        [198176] = true,
+        [198177] = true,
+        [198178] = true,
+        [186937] = true,
+        [184275] = true,
+        [187002] = true,
+        [199132] = true,
+        [186948] = true,
+        [186953] = true,
+        [186952] = true,
+        [198613] = true,
+        [198619] = true,
+        [186960] = true,
+        [199119] = true,
+        [186995] = true,
+        [185041] = true,
+        [185038] = true,
+        [185039] = true,
+        [187059] = true,
+        [199344] = true,
+        [199346] = true,
+        [187246] = true,
+        [187248] = true,
+        [185117] = true,
+        [185123] = true,
+        [185171] = true,
+        [185251] = true,
+        [184707] = true,
+        [184709] = true,
+        [184710] = true,
+        [184711] = true,
+        [199644] = true,
+        [189163] = true,
+        [198759] = true,
+        [189167] = true,
+        [184621] = true,
+        [186728] = true,
+        [198482] = true,
+        [198797] = true,
+        [183855] = true,
+        [188760] = true,
+        [188766] = true,
+        [188768] = true,
+        [188769] = true,
+        [187186] = true,
+    },
+    names = {
+        { text = "Agony" },
+        { text = "Vanton's Clarity" },
+        { text = "Deflect" },
+        { text = "Hemorrhage" },
+        { text = "Armor Shred" },
+        { text = "Coruscating" },
+        { text = "Blizzard" },
+        { text = "Circle of Immolation" },
+        { text = "Fiery Consumption" },
+        { text = "Simulacrum" },
+        { text = "Explosion" },
+        -- These generic puzzle terms are intentionally limited to the encounter ability-ID range.
+        { text = "Crystal", minId = 183000, maxId = 201000 },
+        { text = "Astral", minId = 183000, maxId = 201000 },
+        { text = "Overload", minId = 183000, maxId = 201000 },
+        { text = "Attuned", minId = 183000, maxId = 201000 },
+        { text = "Attun", minId = 183000, maxId = 201000 },
+        { text = "Attunement", minId = 183000, maxId = 201000 },
+        { text = "Split", minId = 183000, maxId = 201000 },
+    },
+}
+
+local function MatchesVSEWatchlist(abilityId, ...)
+    if abilityId and VSE_WATCHLIST.ids[abilityId] then return true end
+
+    local numericId = tonumber(abilityId)
+    for i = 1, select("#", ...) do
+        local name = select(i, ...)
+        if name and name ~= "" then
+            local lowered = tostring(name):lower()
+            for _, entry in ipairs(VSE_WATCHLIST.names) do
+                local idInRange = not entry.minId
+                    or (numericId and numericId >= entry.minId and numericId <= entry.maxId)
+                if idInRange and lowered:find(entry.text:lower(), 1, true) then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
 
 -- Player skill / buff / effect blacklist (kept in file, unreferenced during recording).
 local DataCollectionPlayerAbilityBlacklist = {
@@ -1312,16 +1478,24 @@ local function OnCombatEvent(
     sourceUnitId, targetUnitId, abilityId, overflow
 )
     if not DataCollection.active then return end
-    if ShouldSkipEvent(abilityId, abilityName, sourceName, true, sourceType, targetName) then return end
-    if recordingMode == "vka"
-        and not MatchesWatchlist(abilityId, GetAbilityName(abilityId, abilityName), sourceName, targetName) then
-        return
+    if recordingMode == "vse" then
+        if not MatchesVSEWatchlist(abilityId, abilityName, GetAbilityName(abilityId, abilityName)) then
+            return
+        end
+    else
+        if ShouldSkipEvent(abilityId, abilityName, sourceName, true, sourceType, targetName) then return end
+        if recordingMode == "vka"
+            and not MatchesWatchlist(abilityId, GetAbilityName(abilityId, abilityName), sourceName, targetName) then
+            return
+        end
     end
     if IsDuplicateCombatEvent(abilityId, result, sourceName, hitValue, powerType) then return end
 
     local segment = DataCollection.currentSegment
     if not segment then return end
-    CaptureBossNames(segment, true)
+    if recordingMode ~= "vse" then
+        CaptureBossNames(segment, true)
+    end
 
     local part = GetCurrentPart(segment, abilityId, true)
     segment.totalCombatEvents = segment.totalCombatEvents + 1
@@ -1362,10 +1536,16 @@ local function OnEffectChanged(
     unitId, abilityId, sourceType
 )
     if not DataCollection.active then return end
-    if ShouldSkipEvent(abilityId, effectName, nil, false, nil, unitName) then return end
-    if recordingMode == "vka"
-        and not MatchesWatchlist(abilityId, GetAbilityName(abilityId, effectName), unitName) then
-        return
+    if recordingMode == "vse" then
+        if not MatchesVSEWatchlist(abilityId, effectName, GetAbilityName(abilityId, effectName)) then
+            return
+        end
+    else
+        if ShouldSkipEvent(abilityId, effectName, nil, false, nil, unitName) then return end
+        if recordingMode == "vka"
+            and not MatchesWatchlist(abilityId, GetAbilityName(abilityId, effectName), unitName) then
+            return
+        end
     end
     if IsDuplicateEffectEvent(abilityId, changeType, beginTime, endTime, stackCount, effectType) then return end
 
@@ -1457,7 +1637,7 @@ local function PrintLine(message)
 end
 
 local function StartCollection(mode)
-    mode = (mode == "vka") and "vka" or "normal"
+    if mode ~= "vka" and mode ~= "vse" then mode = "normal" end
     if DataCollection.active then
         PrintLine("Recording is already active. Use /dc stop to save this section.")
         return
@@ -1480,17 +1660,23 @@ local function StartCollection(mode)
         DataCollection.currentSegment.maxEventLines = MAX_EVENT_LINES_PER_PART_VKA
     end
 
-    CaptureBossNames(DataCollection.currentSegment, false)
+    if mode ~= "vse" then
+        CaptureBossNames(DataCollection.currentSegment, false)
+    end
     DataCollection.active = true
     EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_Combat", EVENT_COMBAT_EVENT, OnCombatEvent)
     EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_Effects", EVENT_EFFECT_CHANGED, OnEffectChanged)
-    EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_BossHealth", EVENT_UNIT_ATTRIBUTE_UPDATE, OnUnitAttributeUpdate)
-    EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_BossesChanged", EVENT_BOSSES_CHANGED, OnBossesChanged)
+    if mode ~= "vse" then
+        EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_BossHealth", EVENT_UNIT_ATTRIBUTE_UPDATE, OnUnitAttributeUpdate)
+        EVENT_MANAGER:RegisterForEvent(DataCollection.name .. "_BossesChanged", EVENT_BOSSES_CHANGED, OnBossesChanged)
+    end
     if mode == "vka" then
         PrintLine("VKA recording Section " .. sectionNumber .. ".1 started. Only watch list events are recorded. Use /dc stop to save it.")
         if next(VKA_WATCHLIST.ids) == nil and next(VKA_WATCHLIST.names) == nil then
             PrintLine("Warning: the VKA watch list is empty, so nothing will be recorded.")
         end
+    elseif mode == "vse" then
+        PrintLine("VSE recording Section " .. sectionNumber .. ".1 started. Only Sanity's Edge ability IDs and ability/effect names are recorded. Use /dc stop to save it.")
     else
         PrintLine("Recording Section " .. sectionNumber .. ".1 started. Use /dc stop to save it.")
     end
@@ -1883,6 +2069,8 @@ SLASH_COMMANDS["/dc"] = function(argument)
         StartCollection("normal")
     elseif argument == "vka" then
         StartCollection("vka")
+    elseif argument == "vse" then
+        StartCollection("vse")
     elseif argument == "stop" then
         StopCollection()
     elseif argument == "sections" then
@@ -1890,7 +2078,7 @@ SLASH_COMMANDS["/dc"] = function(argument)
     elseif argument == "delete" then
         DeleteAllData()
     else
-        PrintLine("Commands: /dc start | vka | stop | sections | delete")
+        PrintLine("Commands: /dc start | vka | vse | stop | sections | delete")
     end
 end
 

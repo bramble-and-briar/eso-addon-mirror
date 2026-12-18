@@ -266,7 +266,7 @@ function Weave(S)
   S.touchedCount, S.placing = 0, false
   if whole then
     S.weaving = true
-    Readings.Market(S.callers[3 - S.side], S.spec, S.taker)
+    Readings.Market(S.callers[3 - S.side], S.spec, S.taker, true)
   end
 end
 

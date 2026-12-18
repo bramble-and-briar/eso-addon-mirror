@@ -17,7 +17,7 @@
 - License: free to use and share for noncommercial purposes under the **PolyForm Noncommercial License 1.0.0** (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.
 
 *Bank, roster, trader, recruiting, raffles and events. One window, your rules.*  
-FURY'S ADDONS   **Guild Toolset**   |   [Character Tracker](https://www.esoui.com/downloads/info5078.html)   |   [Inventory Ledger](https://www.esoui.com/downloads/info5099.html)   |   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   [Tank Tools](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
+FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Tracker](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Ledger](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Tools](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
 
 **Video tutorial:** new to the toolset? See how everything works in my video. [Watch it on YouTube](https://www.youtube.com/live/IoDgDIp34fA).  
 
@@ -89,7 +89,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 **The report window**
 
-- The tabs are grouped by job: the top row is your people and your trader (Members, Inactive, Recruit, Events, Raffle, Trader), the bottom row is the bank and the Crier (Bank, Bad Guys, History, Crier).
+- The tabs are grouped by job: the top row is the guild, your people and your trader (Guild, Members, Inactive, Recruit, Events, Raffle, Trader), the bottom row is the bank and communications (Bank, Bad Guys, History, Communications).
 - A tab whose feature is turned off has a dimmed name. Open it for what it does and a **Set up** button that opens that feature's settings.
 - **Right-click any row** for what you can do with it: whisper, mail, set rank, kick, dismiss and more. The line at the top of each tab reminds you.
 - On every tab, a member's right-click menu ends with **Kick** and **Kick and blacklist** when they are in your guild, you are allowed to remove members and their rank is below yours. Where they are not a member, you get **Blacklist in (guild)** for each guild whose blacklist you can change. Both ask first. If they are in more than one of your guilds, each guild gets its own line.
@@ -115,7 +115,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 - `/fgt`: open or close the report window.
 - `/fgt start`: open the Start here guide.
-- `/fgt bank, badguys, history, members, inactive, trader, sales, auto, recruit, raffle, events, crier`: open that tab.
+- `/fgt guild, bank, badguys, history, members, inactive, trader, sales, auto, recruit, raffle, events, crier`: open that tab.
 - `/fgtsettings` (or `/fgt settings`): open the settings.
 - `/fgt report @name`: open the Bank report for that member.
 - `/fgt tour`: start or stop the recruiting zone tour.
@@ -128,6 +128,17 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 **Keybinds**
 
 - Controls > Keybindings > Fury's Guild Toolset: open or close the report window, open or close the Crier menu, post the next Crier message, put the zone ad in chat, start or stop the zone tour, and travel to the next ready zone.
+
+## Guild tab
+
+*The guild as a whole, like the game's Guild home, Guild listing and Ranks screens. One guild at a time (Guild drop-down).*
+
+- **View: About us and MOTD:** read and edit the message of the day and About us. **Save** asks first. **Post MOTD in guild chat** puts it in the chat box for you to send. A line shows members, trader, claimed keep and pending applications. With a keep claimed, **Release keep ownership** opens the game's own confirm.
+- **View: Guild finder listing:** every field of the game's Guild listing screen (listed or not, focus, activities, roles, personality, language, minimum CP, play hours, headline, recruitment message). **Save listing** asks first and saves everything at once. **Copy listing from** fills the form from another of your guilds. **Put guild link in chat** adds the game's clickable guild finder link.
+- **View: Ranks and permissions:** pick a rank in the **Rank** drop-down to see every permission it has, each with a check box. Click a permission to turn it on or off for that rank. **Edit rank** renames the rank, changes its icon, moves it, adds a rank below it or deletes it if nobody holds it. Every change asks first, then saves all ranks at once, like the game. **Export / copy** gives every rank against every permission.
+- Each part needs the same rank permission as in the game (Edit Message of the Day, Edit About Us, Edit Recruitment, Edit Guild Permissions, Release AvA Resource). Without it, the boxes are read-only.
+- Also new on other tabs: Bad Guys rows have **Edit blacklist note** and **Remove from blacklist**; Recruit > Applications has **Cancel invite** on invites not answered yet; Members has **Make guild master** for the guild master, on someone one rank below (asks twice).
+- Communications > Guild mail has a **View** drop-down: **Active mails** (every guild mail still out, with right-click Read, Copy into a new message and Delete), **Create a new message** (write and send any guild mail to the ranks you pick) and **Weekly events** (the sesh calendar mail).
 
 ## Bank alerts
 
@@ -330,6 +341,15 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - **View** picks the list: Weeks, Traders (did each trader's revenue pay for it), Sales per day, This week vs last, Projected week, Average sale and sellers, Top sellers, Top items, Top buyers and Sales by hour. Click a column header to sort, use the search box to filter, and **When** to pick the weeks. Items and buyers are kept for the last 4 weeks, only for the guilds ticked in the guild settings.
 - The top line shows your current trader, today's sales and tax, the bank gold and when traders change next.
 
+**Trader bidding (Trader > View: Bids and Bid history)**
+
+- **View: Bids** is your own list of traders to bid on, next to the bids the game says are in this week (the same list as the game's View weekly bids). You pick the traders, their order and your amounts; Guild Toolset never suggests any of them. **Add trader** picks from every guild trader by zone; right-click a row to type your planned amount, move it up or down, port there or take it off.
+- The **Note** column only checks that the bids went in as planned: not in yet, under or over your plan, two bids at the same amount, or a bid that's in but not on your list. The top line says when bidding closes, how many planned bids are in, the gold they hold and whether the bank (as last counted) covers the rest.
+- **Check bids** asks the game again and says in chat how the bids stand. **Next trader** (also on a key) takes you to the first trader on your list with no bid in yet or a bid under your plan: free ports first (group, guild, friends), and it asks before a port that costs gold.
+- **View: Bid history** shows every trader your guild bid on in the kept weeks: how often the bid won, lost (that trader went for more) or was never opened (a higher bid of yours won first), the latest amount that won there and the highest that lost. **Show** picks all, lost, not opened or won.
+- **Trader bidding** settings (all off at first): say your planned amount in chat when you talk to a trader, fill it in the game's bid box (you still press Bid), and a small alert when bidding closes within 24 hours and planned bids are missing.
+- The trader list was written by hand from public game knowledge; a trader in a newer zone is learned the first time you talk to it. Port also notes how far each trader stands from the wayshrine you arrived at.
+
 **Member sales (Trader > View)**
 
 - `/fgt sales`: what each member sold in the guild store and the tax it earned, for one week or all stored weeks.
@@ -524,10 +544,11 @@ The menus do what the game lets your rank do. If your rank can't demote, kick or
 
 ## More from Fury
 
-- [**Fury's Command Center**](https://www.esoui.com/downloads/info5131.html): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
-- [**Fury's Character Tracker**](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
-- [**Fury's Inventory Ledger**](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
 - [**Fury's Account Sync**](https://www.esoui.com/downloads/info5106.html): make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.
+- [**Fury's Armory**](https://www.esoui.com/downloads/info5236-FurysArmory.html): more builds than the armory has slots: unlimited variations of skills, bars, attributes, gear and champion points, loaded with a step-by-step checklist.
+- [**Fury's Character Tracker**](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
+- [**Fury's Command Center**](https://www.esoui.com/downloads/info5131.html): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
+- [**Fury's Inventory Ledger**](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
 - [**Fury's Quality of Life**](https://www.esoui.com/downloads/info5115.html): small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.
 - [**Fury's Tank Tools**](https://www.esoui.com/downloads/info5134-FurysTankTools.html): for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter, a page with your mitigation against the caps, and a full breakdown of every fight you can save.
 

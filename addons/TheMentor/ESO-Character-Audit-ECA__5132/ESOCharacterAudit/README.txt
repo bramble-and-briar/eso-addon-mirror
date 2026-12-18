@@ -1,4 +1,4 @@
-ESO CHARACTER AUDIT (ECA) 8.1.0
+ESO CHARACTER AUDIT (ECA) 8.1.1
 Personal Progress Control Tower | PC keyboard/mouse
 
 PURPOSE
@@ -26,8 +26,8 @@ INSTALL / UPGRADE
    /reloadui saves the data. Use /eca live on to resume general live refresh.
 
 INTEGRATIONS
-Required: LibCharacterKnowledge (AddOnVersion >=301000),
-LibSets and LibGPS (AddOnVersion >=30). Install their own dependencies separately.
+Required: LibCharacterKnowledge (AddOnVersion >=301050),
+LibSets (AddOnVersion >=9040) and LibGPS (AddOnVersion >=73). Install their own dependencies separately.
 Optional providers extend coverage as described below. Use current compatible
 versions and their own required dependencies:
 - LibCharacterKnowledge: motifs, learning items and research matching. A full

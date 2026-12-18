@@ -49,7 +49,9 @@
 --   a hold of one button are two keybinds of the game's (UI_SHORTCUT_SECONDARY, UI_SHORTCUT_QUATERNARY:
 --   ingame/globals/bindings.xml:585-596), the game's own screens put both on one strip
 --   (tradinghouse_browseresults_gamepad.lua:373-389: Preview pressed, Search From Item held), and on the console
---   a hold fires the held keybind and not the pressed one (Triangle's, eso-console-debugging, 2026-12-05)
+--   a hold fires the held keybind and not the pressed one (Triangle's, eso-console-debugging, 2026-12-05);
+--   quinary, Triangle held, "Market" with an item on the screen: the Market on that item, as Triangle held is on
+--   the Sell tab under it, by the lookup's action Actions.Get("marketOf"), inside this screen's scene as well
 local GM = GuildMarket
 local Text = GM.Text
 local Clock = GM.Clock
@@ -80,6 +82,7 @@ local CreateListing = {}
 local HOST = "createListing"    -- the game's Create Listing scene as a host of the shell's (Shell.Host)
 local SCENE = "gamepad_trading_house_create_listing"
 local LISTINGS = "listingsOf"   -- the item feature's action: Square held on an item of the game's screens
+local MARKET = "marketOf"       -- the lookup's action: Triangle held on an item of the game's screens
 
 local TEMPLATE = "ZO_TradingHouse_CreateListing_PriceTemplate"
 local ROWS = { "Mode", "Each", "Flip", "Listed", "Tsc", "Guild", "Wait", "Ahead", "Trend" }
@@ -434,10 +437,13 @@ local function Listed()
   return link ~= "" and link or nil
 end
 
-local function ViewListings()
-  local link = Listed()
-  if link then
-    Actions.Get(LISTINGS).run(link, { name = "Create Listing", host = HOST })
+-- A held button's press on the item on the screen: the action run by its id, inside this screen's scene.
+local function Open(action)
+  return function()
+    local link = Listed()
+    if link then
+      Actions.Get(action).run(link, { name = "Create Listing", host = HOST })
+    end
   end
 end
 
@@ -456,7 +462,9 @@ local function Append(screen)
     { name = "+1 Each", keybind = "UI_SHORTCUT_RIGHT_STICK", visible = CanStep,
       callback = Guard.Wrap("sell: a gold more for one", function() Step(1) end) },
     { name = "View Listings", keybind = "UI_SHORTCUT_QUATERNARY", visible = function() return Listed() ~= nil end,
-      callback = Guard.Wrap("sell: View Listings", ViewListings) },
+      callback = Guard.Wrap("sell: View Listings", Open(LISTINGS)) },
+    { name = "Market", keybind = "UI_SHORTCUT_QUINARY", visible = function() return Listed() ~= nil end,
+      callback = Guard.Wrap("sell: Market", Open(MARKET)) },
   }
   -- The shoulders only where TSC Price Fetcher's own bumpers are not: its group holds both, and a second button on
   -- a key pushes the first off the strip (zo_keybindstrip.lua:322-344) whether it is shown or not.

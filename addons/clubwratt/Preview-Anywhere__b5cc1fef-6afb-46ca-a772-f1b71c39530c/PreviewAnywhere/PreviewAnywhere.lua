@@ -3,7 +3,7 @@
 PreviewAnywhere = {
     name = "PreviewAnywhere",
     displayName = "Preview Anywhere",
-    version = "1.4.3",
+    version = "1.5.0",
     savedVarsName = "PreviewAnywhereSavedVars",
     savedVarsVersion = 3,
     state = {

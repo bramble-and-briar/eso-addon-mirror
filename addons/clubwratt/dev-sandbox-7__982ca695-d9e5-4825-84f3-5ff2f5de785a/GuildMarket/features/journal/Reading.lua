@@ -20,9 +20,10 @@
 --                                   Purchases Matching.LOT.THING (the purchase's thing), else nil (a record)
 --   TradesReading.State(M, row), When(M, row), Guild(M, row)
 --                                   what the row's cells say, as numbers: its state (Matching.STATE), and the
---                                   time and guild of the row's own step: a sale's, a listing's, a held lot's
---                                   purchase; of a thing in one row (one never bought; a purchase in Purchases) its
---                                   latest record's
+--                                   time and guild of the row's own step: a sale's, a listing's (when it went up;
+--                                   once he was seen taking it down, or it ran out, then: Matching.Stepped), a
+--                                   held lot's purchase; of a thing in one row (one never bought; a purchase in
+--                                   Purchases) its latest step's
 --   TradesReading.Figures(M, row) -> each, units, cost, profit, money
 --                                   the row's price for one (the price its state speaks of: what he paid, what it
 --                                   is or was listed at, what it sold for; in Purchases what he paid, in the other
@@ -116,12 +117,13 @@ function TradesReading.Money(M, row)
   return MONEY[TradesReading.State(M, row)]
 end
 
--- A thing in one row (one he never bought; a purchase in Purchases): its latest record's time. Every other row its
+-- A thing in one row (one he never bought; a purchase in Purchases): its latest step's time. Every other row its
 -- own record's: a sale's, a listing's, and a held lot's purchase, so a lot keeps its place when another lot of its
 -- purchase is listed or sold after it (LOG 100940, 100962: a stack of 10 he bought, 9 sold over the week; the last
--- one's listing dated all ten rows "now").
+-- one's listing dated all ten rows "now"). A listing off the market is dated by its end where that is known (LOG
+-- 110067 to 110336: the listings he took down that hour stood in Cancelled at the days they had gone up).
 function TradesReading.When(M, row)
-  return TradesReading.Lot(M, row) == LOT.THING and M.last[row] or M.time[row]
+  return TradesReading.Lot(M, row) == LOT.THING and M.last[row] or Matching.Stepped(M, row)
 end
 
 function TradesReading.Guild(M, row)

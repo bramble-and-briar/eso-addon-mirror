@@ -26,7 +26,8 @@
 -- <span> left", "Listed <ago>", "Guild avg: <each> (<n> sales)", then where the listing can be bought (Where: the
 -- zone, district and guild of its guild's trader this week), his own for his guild.
 -- The rows are read again when the item's facts or his list change while the page shows ("item touched", "own
--- listings read", "own listing posted", "read ended": a read of a trader hands his listings it shows to his list).
+-- listings read", "own listing posted", "own listing sold", "read ended": a read of a trader hands his listings it
+-- shows to his list).
 --
 -- Given `guild` as well (opened from a guild's page, Nav): the rows are the listings at that guild's trader and his
 -- own in that guild, for that visit; the reading and every figure are the same, the narrowing is in the hand-over.
@@ -472,6 +473,7 @@ local function HisChanged()
 end
 Signal.On("own listings read", HisChanged)
 Signal.On("own listing posted", HisChanged)
+Signal.On("own listing sold", HisChanged)
 Signal.On("read ended", HisChanged)
 
 GM.ItemListings = ItemListings

@@ -625,7 +625,10 @@ function Trackers:GetOptions()
             name    = "Trackers",
             icon    = SUBMENU_ICON,
             tooltip = function()
-                return "Shows timers on screen for:\n" .. ME:Bullets({ "Your Crux, for Arcanists", "Your Huntsman's Warmask mark" })
+                ResolveIcons()
+                local crux = ValidIcon(icons.crux) and ME:Icon(icons.crux) or ""
+                local warmask = ValidIcon(icons.warmask) and ME:Icon(icons.warmask) or ""
+                return "Shows timers on screen for:\n" .. ME:Bullets({ crux .. "Your Crux, for Arcanists", warmask .. "Your Huntsman's Warmask mark" })
                     .. "\n\n" .. LayoutTip()
             end,
             options = {

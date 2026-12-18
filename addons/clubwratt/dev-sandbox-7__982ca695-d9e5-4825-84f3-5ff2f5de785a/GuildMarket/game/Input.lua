@@ -15,6 +15,11 @@
 --                                        run      the press
 --                                        silent   true: no button is drawn, the press still runs (the tabs'
 --                                                 shoulders, the triggers)
+--                                        among    true: the button goes among the game's own on one of its
+--                                                 screens, and stands where the game's order puts its keybind
+--                                                 (Input.ORDER is the add-on's pages' order: its Square held
+--                                                 ties with the game's Triangle, and a tie stands in the order
+--                                                 the buttons were added, which a cover's giving back changes)
 --                                      Every name, shown and run is entered through Guard. Two buttons on one
 --                                      keybind is a fault of the caller: the strip keeps the later one
 --   Input.Join(group, label, spec)     puts one button (a spec as above) into a group of the game's own, once and
@@ -23,6 +28,19 @@
 --                                      what says whether the strip's button on that keybind is this one now
 --                                      (another's added after the group takes the keybind: the strip keeps the
 --                                      later of two, zo_keybindstrip.lua:342-343)
+--   Input.Share(group, label, spec)    puts one button (a spec as above) into a group of the game's own, once and
+--                                      for good (a second call for the same group and button changes nothing), on
+--                                      the left in the game's order (`among`). Where no button of the group sits on its
+--                                      keybind it joins the group, as Input.Join's does (the group taken off the
+--                                      strip and put back round the change where it is on it). Where one of the
+--                                      game's does, the strip having room for one button a keybind, that button
+--                                      doubles as the add-on's: wherever the game's own is in sight (its `visible`;
+--                                      always, where it names none) every field answers as the game's and the press
+--                                      is the game's own callback; elsewhere the button is the spec's: its name, its
+--                                      `shown`, its `run`. So a hold the game keeps for one kind of row (the
+--                                      Inventory's Preview on an item that can be previewed, the furnishing vault's
+--                                      Stow All) is the add-on's on every other, and nothing of the game's is lost.
+--                                      Returns what refreshes the button where it is on the strip now
 --   Input.BackLeaves(layer)            puts the game's own Back on the strip, alone: its press hides the scene on
 --                                      show from the game's own code. Returns what takes it off. This is every
 --                                      screen's way out that changes the scene; the add-on never hides a scene
@@ -178,7 +196,7 @@ local function Descriptor(label, spec)
   end
   local descriptor = {
     keybind = keybind,
-    gamepadOrder = Input.ORDER[spec.button],
+    gamepadOrder = not spec.among and Input.ORDER[spec.button] or nil,
     ethereal = spec.silent == true,
     callback = Guard.Wrap(label .. " button, " .. spec.button, function()
       spec.run()
@@ -207,6 +225,12 @@ local function Descriptor(label, spec)
     end
   end
   return descriptor
+end
+
+-- Whether the strip's button on the descriptor's keybind is that descriptor's now.
+local function OnStrip(descriptor)
+  local held = KEYBIND_STRIP.keybinds[descriptor.keybind]
+  return held ~= nil and (held == descriptor or held.keybindButtonDescriptor == descriptor)
 end
 
 function Input.Buttons(label, specs, layer)
@@ -238,9 +262,99 @@ function Input.Join(group, label, spec)
   local descriptor = Descriptor(label, spec)
   group[#group + 1] = descriptor
   return function()
-    local held = KEYBIND_STRIP.keybinds[descriptor.keybind]
-    return held ~= nil and (held == descriptor or held.keybindButtonDescriptor == descriptor)
+    return OnStrip(descriptor)
   end
+end
+
+local placed = {}               -- by group of the game's, by keybind: what refreshes the button put there (Input.Share)
+
+-- A field of a descriptor as the strip reads it (GetValueFromRawOrFunction, zo_keybindstrip.lua:242-253): the
+-- descriptor's own, else its group's; a function is asked with the descriptor and its group.
+local function Theirs(own, key, descriptor)
+  local group = descriptor.keybindButtonGroupDescriptor
+  local value = own
+  if value == nil and group then
+    value = group[key]
+  end
+  if type(value) == "function" then
+    return value(descriptor, group)
+  end
+  return value
+end
+
+-- A button of the game's made to double as the add-on's `mine`: each field the strip reads answers as the game's
+-- own wherever the game's button is in sight, and as mine's elsewhere.
+local function Double(descriptor, mine)
+  local name, visible, enabled, callback = descriptor.name, descriptor.visible, descriptor.enabled, descriptor.callback
+  local alignment = descriptor.alignment
+  local function Game()
+    return visible == nil or Theirs(visible, "visible", descriptor) == true
+  end
+  descriptor.name = function()
+    if Game() then
+      return Theirs(name, "name", descriptor)
+    end
+    return Theirs(mine.name, "name", mine)
+  end
+  descriptor.visible = function()
+    return Game() or mine.visible == nil or mine.visible()
+  end
+  if enabled ~= nil then
+    descriptor.enabled = function()
+      if Game() then
+        return Theirs(enabled, "enabled", descriptor)
+      end
+      return true
+    end
+  end
+  descriptor.callback = function(...)
+    if Game() then
+      return callback(...)
+    end
+    return mine.callback()
+  end
+  descriptor.alignment = function()
+    if Game() then
+      return Theirs(alignment, "alignment", descriptor)
+    end
+    return KEYBIND_STRIP_ALIGN_LEFT
+  end
+end
+
+function Input.Share(group, label, spec)
+  local keybind = Input.BUTTONS[spec.button]
+  placed[group] = placed[group] or {}
+  if placed[group][keybind] then
+    return placed[group][keybind]
+  end
+  local mine = Descriptor(label, spec)
+  mine.gamepadOrder = nil
+  local descriptor = nil
+  for i = 1, #group do
+    if group[i].keybind == keybind then
+      descriptor = group[i]
+    end
+  end
+  if descriptor then
+    Double(descriptor, mine)
+  else
+    descriptor = mine
+    descriptor.alignment = KEYBIND_STRIP_ALIGN_LEFT
+    local on = KEYBIND_STRIP:HasKeybindButtonGroup(group)
+    if on then
+      KEYBIND_STRIP:RemoveKeybindButtonGroup(group)
+    end
+    group[#group + 1] = descriptor
+    if on then
+      KEYBIND_STRIP:AddKeybindButtonGroup(group)
+    end
+  end
+  placed[group][keybind] = function()
+    if OnStrip(descriptor) then
+      KEYBIND_STRIP:UpdateKeybindButton(descriptor)
+    end
+  end
+  return placed[group][keybind]
 end
 
 function Input.BackLeaves(layer)

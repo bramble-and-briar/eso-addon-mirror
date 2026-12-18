@@ -1,9 +1,11 @@
 -- V7.3: offline planning only. No game/library API calls or transactions.
-ESOCharacterAudit_Shopping={}
-local S=ESOCharacterAudit_Shopping
-local G=ESOCharacterAudit_Goals
-local Guide=ESOCharacterAudit_Guide
-local I=ESOCharacterAudit_Integrations
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.Shopping={}
+local S=ECA.Shopping
+local G=ECA.Goals
+local Guide=ECA.Guide
+local I=ECA.Integrations
 local function text(x) return type(x)=='string' and x or '' end
 local function positive(x) return type(x)=='number' and x>0 and x<1e12 end
 local function id(x) return type(x)=='number' and x>0 and tostring(x) or nil end
@@ -49,7 +51,7 @@ function S.Remove(st,k) if type(k)=='string' then S.Settings(st).saved[k]=nil en
 function S.IsSaved(st,x) local k=S.Key(x); return k and S.Settings(st).saved[k]~=nil or false end
 function S.Recommend(x,st)
  if S.Owned(x) then
-  for _,v in ipairs(x.loc or {}) do if ESOCharacterAudit_Presentation.IsEquipped(v) then return 'VERIFY EQUIPPED','amber' end end
+  for _,v in ipairs(x.loc or {}) do if ECA.Presentation.IsEquipped(v) then return 'VERIFY EQUIPPED','amber' end end
   return 'CHECK STORAGE','green'
  end
  if S.Shared(x) then return 'VERIFY ACCESS','amber' end

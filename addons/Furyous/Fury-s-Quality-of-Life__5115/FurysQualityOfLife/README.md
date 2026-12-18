@@ -58,8 +58,7 @@ If you turn them on (all start off):
 - bound gear
 - retraited gear
 - reconstructed gear
-- intricate gear
-- ornate gear
+- gear with a trait you tick in **Traits to keep** (pick as many as you like: Ornate, Nirnhoned, Intricate or any other; nothing is ticked to begin with)
 
 After each click a chat line says how many items were selected and why the others were left out. You can still add any of them by hand.
 
@@ -172,6 +171,8 @@ A small row for each class stack you turn on: Arcanist crux, Sorcerer Bound Arma
 
 ## Armory style
 
+**Moving to [Fury's Armory](https://www.esoui.com/downloads/info5236-FurysArmory.html):** with Fury's Armory on, Armory style runs there instead, with your settings and saved looks brought over by themselves. Quality of Life keeps its own copy as it was.
+
 The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving an armory build also saves what you have out: costume, hat, hair, skin, polymorph, markings, adornments, personality, mount and pet, and with their own switches your title, group finder role and the skill styles on the skills slotted on both bars. Loading the build puts them back one at a time, waiting until the game confirms each one, and never in combat. A pet or mount you can't use where you are (a house, Cyrodiil) goes back when you next arrive where you can. A build saved where the game hides your pet still keeps that pet. The title is saved by its name, so unlocking a new title can't change it. A chat line says what was saved or put back, and `/fqol styles` lists what each build keeps. "Show the saved look on the armory screen" puts small icons of what the open build keeps at the right of its header (hover one for its name and the saved title). "Lock button for armory builds" adds a lock next to the build's arrow: a locked build can't be saved over by accident, but still loads. "Sort the armory builds" adds "Sort:" at the top right of the armory screen to list builds in the game's order, by name, first saved, last saved, last loaded or group role (the game keeps no dates for builds, so times count from the first save or load with it on). "Suggest build names" adds "Suggest a name" to the armory's build settings window: a short name from the build's role (Tank, Heal, DPS), the classes its skills come from (Arc, DK, NB, Sorc, Plar, Den, Necro) and up to three gear sets by their common nicknames, for example "Tank Arc/DK/NB Null/Spat/Slime", cut down to fit the game's name limit. All four keyboard mode only, each with its own switch. Its own switch shows "Current build:" with the build's icon and name at the top of the armory screen (keyboard mode): the build whose skills on both bars and gear match what you have on now, or UNK when none does (`/fqol armorycheck` says what differs for each build). Starts turned off.
 
 ## Stickerbook bind
@@ -250,7 +251,7 @@ When you learn a crafting motif from your bag, its book page closes at once and 
 
 ## Containers
 
-A button on the inventory screen, under your weapons: Open all opens every container in your bag, one after another, and takes what is inside. The number on it says how many are in your bag. Press again to stop. It stops by itself in combat, when your bag has 5 free slots or fewer (you pick the number), or when an item doesn't open. Locked items are skipped. One chat line at the end says what was done. Also /fqol openall and a key you can bind. Fillet all and Auto fillet are in Fishing. If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
+A button on the inventory screen, under your weapons: Open all opens every container in your bag, one after another, and takes what is inside. The number on it says how many are in your bag. Press again to stop. It stops by itself in combat or when your bag has 5 free slots or fewer (you pick the number). Locked items are skipped, and so are runeboxes for collectibles you already have. An item that doesn't open is skipped too and the rest still open. One chat line at the end says what was done and names anything skipped. Also /fqol openall and a key you can bind. Fillet all and Auto fillet are in Fishing. If any other addons have this turned on, turn it off there so only one of them does it. Starts turned off.
 
 **Open bonus containers as they land** (its own switch, starts off): Crow-Touched Clockwork Coffers, Mirri's Hidden Treasure Bags, Pelinal's Boon Boxes, Toxin Satchels, Wet Gunny Sacks, Zenithar's Bounty and Zenithar's Delightful Parcels are opened about a second after they land in your bag, each with its own tick. Only out of combat, when you are not talking to anyone or using a station, and while your bag has more free slots than the number above. Locked ones are skipped. A chat line says what was opened. Needs the game in English.
 
@@ -277,6 +278,10 @@ One chat line each time your companion likes or dislikes something you did, for 
 ## Tome challenges
 
 When a Tamriel Tomes challenge (weekly or seasonal) is done, its Tome Points are claimed at once, so the "claim your reward" prompt doesn't stay on screen. Anything left to claim when you log in is claimed too. One chat line says what was claimed, for example "Claimed 2 Tome challenges: 300 Tome Points." Starts turned off.
+
+## Skip the first dialog
+
+Talking to a banker, merchant, stable master and so on opens what they offer at once, without their greeting. Each service has its own switch: Armory, Bank, Deconstruct, Fence, Launder, Merchant, Stables. Assistants count too. Hold Shift as you start talking to see the full dialog. Someone with a quest for you always shows the dialog. When a person offers more than one service you switched on, Bank comes first, then Merchant, Fence, Launder, Armory, Deconstruct and Stables. At a fence the Merchant switch does nothing. If you have an addon that does this, turn it off so they don't conflict. All start turned off.
 
 ## Auto invite
 
@@ -329,12 +334,13 @@ The Select all buttons are part of the keyboard and mouse interface. In gamepad 
 
 ## More from Fury
 
+- [Fury's Account Sync](https://www.esoui.com/downloads/info5106.html): make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.
+- [Fury's Armory](https://www.esoui.com/downloads/info5236-FurysArmory.html): more builds than the armory has slots: unlimited variations of skills, bars, attributes, gear and champion points, loaded with a step-by-step checklist.
+- [Fury's Character Tracker](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
 - [Fury's Command Center](https://www.esoui.com/downloads/info5131.html): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
 - [Fury's Guild Toolset](https://www.esoui.com/downloads/info5063.html): an officer's toolkit: bank alerts, member and inactivity reports, trader week totals, raffles, event sign-ups and recruiting.
-- [Fury's Character Tracker](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
 - [Fury's Inventory Ledger](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
-- [Fury's Account Sync](https://www.esoui.com/downloads/info5106.html): make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.
-- [Fury's Tank Tools](https://www.esoui.com/downloads/info5134-FurysTankTools.html): for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter and a page with your mitigation against the caps.
+- [Fury's Tank Tools](https://www.esoui.com/downloads/info5134-FurysTankTools.html): for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter, a page with your mitigation against the caps, and a full breakdown of every fight you can save.
 
 All free on ESOUI and in Minion.
 

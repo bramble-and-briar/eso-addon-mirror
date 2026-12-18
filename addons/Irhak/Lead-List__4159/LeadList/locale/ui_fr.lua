@@ -139,5 +139,5 @@ ILL.TOOLTIP_INKLING = {
 
 ILL.TOOLTIP_MAPPINS = "Inclus dans MapPins Addon de Hoft"
 
-ILL.FREERUNNER_INFO = "!!! Any older lead have a chance to drop from Frerunners favor, Nowhere Vault's chests or High Seas event bosses on top of the regular drop spot listed below !!!"
+ILL.FREERUNNER_INFO = "!!! Any older lead have a chance to drop from Freerunners favor, Nowhere Vault's chests or certain events on top of the regular drop spot listed below !!!"
 

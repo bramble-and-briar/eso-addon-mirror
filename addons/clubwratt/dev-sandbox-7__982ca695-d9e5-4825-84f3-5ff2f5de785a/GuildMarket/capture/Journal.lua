@@ -2,7 +2,8 @@
 -- live at the trader (capture/Purchases' "purchase booked") and, where the trader is of one of his guilds, read
 -- again later from that guild's history with him as the buyer: the two are one trade. An own sale comes from the
 -- history alone. A listing of his is written as he posts it (capture/Own's "own listing posted", booked live at
--- that minute) and from each list of his listings facts/Own keeps ("own listings read"; "read ended", since a read
+-- that minute: its own record unless the list's sighting of this very posting, within MATCH_S of now, wrote it
+-- already; an earlier alike listing's record is another listing's, whatever became of it) and from each list of his listings facts/Own keeps ("own listings read"; "read ended", since a read
 -- of a trader gives facts/Own the listings of his it shows; and once at "settled" for the lists kept before, as a
 -- background job, a few listings a frame: in one frame the walk took 301 ms, console.log 61867): a listing a list holds is the record of that guild, item, units and price put up within
 -- LIST_MATCH_S of its end less Listed.RUN_S (the end is kept to the hour), one record a listing. A listing he takes
@@ -110,20 +111,20 @@ local function Twin(i, time, guildId, item, units, price, booked)
   return Gap(t, time)
 end
 
--- A listing of his of the same guild, item, units and price put up within LIST_MATCH_S.
-local function SameListing(i, put, guildId, item, units, price)
+-- A listing of his of the same guild, item, units and price put up within `within` (LIST_MATCH_S).
+local function SameListing(i, put, guildId, item, units, price, within)
   local s, g, it, _, u, p, t = Journal.Read(i)
   if s ~= LISTED or g ~= guildId or u ~= units or p ~= price or Items.Into(it) ~= Items.Into(item) then
     return nil
   end
   local gap = abs(t - put)
-  return gap <= LIST_MATCH_S and gap or nil
+  return gap <= (within or LIST_MATCH_S) and gap or nil
 end
 
--- A listing of his of the same guild, item, units and price put up within LIST_MATCH_S, not marked taken down.
-local function OpenListing(i, put, guildId, item, units, price)
+-- A listing of his of the same guild, item, units and price put up within `within`, not marked taken down.
+local function OpenListing(i, put, guildId, item, units, price, within)
   local _, _, _, _, _, _, _, taken = Journal.Read(i)
-  return taken == 0 and SameListing(i, put, guildId, item, units, price) or nil
+  return taken == 0 and SameListing(i, put, guildId, item, units, price, within) or nil
 end
 
 local function Tell(i)
@@ -207,19 +208,21 @@ local function RunS()
   return GM.Listed.RUN_S
 end
 
--- Writes a listing's record unless `k` records of it stand already (the k-th alike listing of one list).
-local function Ensure(guildId, item, kind, units, price, put, k, live)
-  local _, _, n = Seek(put, OpenListing, guildId, item, units, price, nil, LIST_MATCH_S)
+-- Writes a listing's record unless `k` records of it stand already (the k-th alike listing of one list), alike
+-- within `within` (LIST_MATCH_S).
+local function Ensure(guildId, item, kind, units, price, put, k, live, within)
+  local _, _, n = Seek(put, OpenListing, guildId, item, units, price, within, LIST_MATCH_S)
   return n < k and Written(LISTED, guildId, item, kind, units, price, put, 0, live) == "written"
 end
 
 -- How many listings of the guild's kept list up to the j-th are alike the j-th: its guild, item, units, price and
--- an end within LIST_MATCH_S.
-local function Alike(j, item, stack, price, ends)
+-- an end within `within` (LIST_MATCH_S).
+local function Alike(j, item, stack, price, ends, within)
+  within = within or LIST_MATCH_S
   local k = 0
   for at = 1, j do
     local it, _, st, pr, en = Own.Read(at)
-    if st == stack and pr == price and abs(en - ends) <= LIST_MATCH_S and Items.Into(it) == Items.Into(item) then
+    if st == stack and pr == price and abs(en - ends) <= within and Items.Into(it) == Items.Into(item) then
       k = k + 1
     end
   end
@@ -262,10 +265,20 @@ local function RememberStep(job, deadline)
   return true
 end
 
+-- An open listing record alike, as a list's sighting saw it: one booked live is another posting's, since each
+-- posting is booked once, as it goes through.
+local function Sighted(i, put, guildId, item, units, price, within)
+  local _, _, _, _, _, _, _, _, _, live = Journal.Read(i)
+  return not live and OpenListing(i, put, guildId, item, units, price, within) or nil
+end
+
+-- A posting that went through: its record written unless a list read since it went up has written it already.
 local function Posted(guildId, item, kind, stack, price)
   local now = Clock.Seconds()
-  local n = Own.Open(guildId)
-  Ensure(guildId, item, kind, stack, price, now, Alike(n, item, stack, price, now + RunS()), true)
+  local _, _, n = Seek(now, Sighted, guildId, item, stack, price, MATCH_S, LIST_MATCH_S)
+  if n == 0 then
+    Written(LISTED, guildId, item, kind, stack, price, now, 0, true)
+  end
   Saved.Flush()
 end
 

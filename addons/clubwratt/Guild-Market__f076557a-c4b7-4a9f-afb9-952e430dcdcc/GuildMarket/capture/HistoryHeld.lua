@@ -10,12 +10,6 @@
 --   HistoryHeld.Whole(guildId)    the newest stretch held reaches the present and goes back 28 days; or the game
 --                                 answered an ask of the guild holding no sale of it, less than 28 days ago, and
 --                                 holds none now (below)
---   HistoryHeld.Joined(guildId)   the days read run down from the present with no gap among them: the newest
---                                 stretch held reaches the present, and no other stretch of the days kept lies
---                                 below it (what is asked of a guild that rests, where the game is asked). A
---                                 guild he was away from is not joined: its newest sales stand apart from the
---                                 days he held, those made meanwhile missing between. A guild with no sale
---                                 (below) is joined once the game has answered so in this UI load
 --
 -- Whether the newest stretch held reaches the present (Present) is the game's word each time it is asked, never a
 -- flag kept: the guild is his, the game says it holds the guild's sales up to date
@@ -23,11 +17,10 @@
 -- guildhistory_shared.lua:270) and its stretch up to date meets the newest stretch held. So a guild he leaves, a
 -- reset of its history by the game, a restart of the game, or a sale the server has that the client was never sent
 -- make it whole no more at once.
--- A guild with no sale. Where the game answers an ask of a guild (any ask: the fill's, the game's own screen's) and
+-- A guild with no sale. Where the game answers an ask of a guild (any ask: LibSalesHistory's, the game's own screen's) and
 -- holds no sale of it, the add-on keeps that as the guild's days read: a stretch of no sale up to that answer's time
 -- (newest id 0, saved like any stretch), its last full scan. The guild is whole while the game holds no sale of it,
--- across UI loads and restarts, for 28 days from that time; it is joined to the present (Joined: what is asked
--- again is only what is newer, its newest) once the game has answered so again in this UI load. James, 2026-12-12,
+-- across UI loads and restarts, for 28 days from that time. James, 2026-12-12,
 -- of Sons Of Mer: "that guild has no trader history and should be considered fully scanned like the rest", and "Its
 -- fine to re-ask but should only be scanning to the last verified full scan time. Even for an empty guild we should
 -- know the last time we determined empty: full scan success." The game's word that it has no more of a guild (its
@@ -76,7 +69,6 @@ Signal.Declare(HistoryHeld.WHOLE)
 local KEPT_S = 28 * 86400
 -- What WHOLE last told of each guild (told[id], false where nothing was told).
 local told = {}
-local answeredNone = {}          -- by guild: the game answered an ask of it holding no sale of it, this UI load
 local guilds = {}               -- scratch: the guild list
 
 Saved.Part("history held", function(w)
@@ -221,14 +213,6 @@ local function None(guildId)
     and Mine(guildId)
 end
 
--- Joined: the newest stretch held reaches the present, and the next stretch, where one is held, is older than the
--- days kept (no gap among the days that count).
-local function Joined(guildId)
-  local s = heldOf[guildId]
-  return Present(guildId) and (s[5] == nil or s[6] < Clock.Seconds() - KEPT_S)
-    or answeredNone[guildId] == true and None(guildId)
-end
-
 -- Whole: the newest stretch held reaches the present and goes back 28 days; or the guild has no sale (None).
 local function Whole(guildId)
   local s = heldOf[guildId]
@@ -297,10 +281,9 @@ local function Telling(take)
 end
 
 HistoryHeld.Grow, HistoryHeld.Days, HistoryHeld.Whole = Telling(Grow), Days, Whole
-HistoryHeld.Joined = Joined
 
 -- The game was asked for every sale of the guild from the oldest it holds down to `time`, and what it holds now is
--- all there is (the history fill says so, after asking by those times): the newest stretch held reads down to
+-- all there is (LibSalesHistory says so, after asking by those times: capture/HistoryHost): the newest stretch held reads down to
 -- `time` with no sale missing,
 -- kept as an oldest id of 0 at that time, which every later stretch joined to it keeps (Hold: the smaller id). Only
 -- where what the game holds is one stretch from the present down, all of it read; false else, and nothing is kept.
@@ -318,14 +301,10 @@ function HistoryHeld.Floor(guildId, time)
 end
 
 -- The game's history of a guild changed: an answer that leaves it holding no sale of the guild is kept as its days
--- read (a stretch of none up to now, in place of any before: the game has none of them), and joins it to the present
--- for this UI load; a sale held, or the game letting go of what it held (reset), takes the join off. Then its mark
--- is told again where it changed.
+-- read (a stretch of none up to now, in place of any before: the game has none of them). Then its mark is told again
+-- where it changed.
 local function Heard(guildId, answered, _, reset)
-  if reset or GuildHistory.Count(guildId) > 0 then
-    answeredNone[guildId] = nil
-  elseif answered and Mine(guildId) then
-    answeredNone[guildId] = true
+  if answered and not reset and GuildHistory.Count(guildId) == 0 and Mine(guildId) then
     heldOf[guildId] = { 0, Clock.Seconds(), 0, 0 }
   end
   Tell(guildId)

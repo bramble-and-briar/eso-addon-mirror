@@ -10,14 +10,9 @@ function SmartTraderState.Create()
             guildDataById = {},
             guildDataByTraderName = {},
             nextFlipTime = nil,
-            logExport = {
-                url = "",
-                maxUrlLength = 8191,
-            },
         },
         scanState = {
             active = false,
-            cancelled = false,
             searchQueue = {},
             currentSearchId = nil,
             currentSearchParams = nil,
@@ -25,20 +20,11 @@ function SmartTraderState.Create()
             totalSearches = 0,
             overflowWarnings = {}
         },
+        stoppedSearchIds = {},
         reticleState = {
             lastCheckedGuildId = nil,
             lastCheckedTraderName = nil,
             lastFormattedText = nil
-        },
-        ---@type MapState
-        mapState = {
-            -- Hover logging state (transient, not saved)
-            hoverLogEnabled = false,
-            hoverLogSessionId = 0,
-            hoverLogSeenKeys = {}, -- dedupe set: key -> true
-            hoverLogLines = {},    -- buffered log lines
-            hoverLogKeys = {},     -- parallel array of keys for hoverLogLines (to allow bounded memory)
-            hoverLogBytes = 0,     -- approx byte size of hoverLogLines payload (bounded)
         }
     }
 end

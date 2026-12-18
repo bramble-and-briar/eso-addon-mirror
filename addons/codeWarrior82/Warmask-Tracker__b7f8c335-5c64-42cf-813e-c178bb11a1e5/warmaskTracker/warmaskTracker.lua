@@ -1,6 +1,6 @@
 local appName = "warmaskTracker"
 local appVersion = 1 -- bump this on each update
-local name = "apps screen name"
+local name = "Warmask Tracker"
 local info = "What's New:\nFixed UI error that appeared when targeting certain enemies."
 local alreadyChecked = false
 local notFoundAlreadyChecked = false

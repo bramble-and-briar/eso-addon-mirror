@@ -18,7 +18,7 @@
     "TDAddon"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4194/",
-  "fingerprint": "02ec9c63216f7fae40959a25a52c2650fd24283120898d9e746ab8672ddb09f9",
+  "fingerprint": "42904b42399c7db2a5fae5b3e48144a10544c7be668d1c3d38154684ebb82d7c",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw14343.jpg"
   ],
@@ -28,11 +28,11 @@
   "source_id": "4194",
   "source_url": "https://www.esoui.com/downloads/info4194-TDAddon.html",
   "stats": {
-    "downloads": 3112,
+    "downloads": 3162,
     "favorites": 2,
-    "monthly_downloads": 152
+    "monthly_downloads": 194
   },
   "title": "TDAddon",
-  "updated_at": 1797404524000,
-  "version": "2026.12.16"
+  "updated_at": 1797549177000,
+  "version": "2026.12.18"
 }

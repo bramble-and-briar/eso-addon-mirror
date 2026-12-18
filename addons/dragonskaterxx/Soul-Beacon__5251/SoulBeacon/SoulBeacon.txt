@@ -1,0 +1,16 @@
+## Title: |c33F2FFSoul Beacon|r
+## Description: Shows where your Sul-Xan's Torment soul dropped: a thin line with a circle or a holographic beacon, and an arrow when it is off screen.
+## Author: Soul Beacon
+## Version: 1.6.0
+## AddOnVersion: 160
+## APIVersion: 101050 101051
+## SavedVariables: SoulBeacon_SV
+## OptionalDependsOn: LibAddonMenu-2.0 GroundHealMarkers
+
+Core.lua
+Tracker.lua
+Map.lua
+Soul.lua
+Display.lua
+Settings.lua
+Main.lua

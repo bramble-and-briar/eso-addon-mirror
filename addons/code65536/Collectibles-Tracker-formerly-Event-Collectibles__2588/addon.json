@@ -78,7 +78,7 @@
     "CollectiblesTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl2588/",
-  "fingerprint": "df75eddc680764f743900c2f228158c5580bfc6bfe967052110260233bd38117",
+  "fingerprint": "0eb2b9b461db547cbbff1feecbc1d87a9937346b8250b0516d3c090b87c7da1a",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw13243.png",
     "https://cdn-eso.mmoui.com/preview/pvw13244.png",
@@ -93,11 +93,11 @@
   "source_id": "2588",
   "source_url": "https://www.esoui.com/downloads/info2588-CollectiblesTrackerformerlyEventCollectibles.html",
   "stats": {
-    "downloads": 327014,
+    "downloads": 327909,
     "favorites": 245,
-    "monthly_downloads": 5565
+    "monthly_downloads": 6335
   },
   "title": "Collectibles Tracker (formerly Event Collectibles)",
-  "updated_at": 1797440428000,
-  "version": "3.6.7"
+  "updated_at": 1797541331000,
+  "version": "3.6.8"
 }

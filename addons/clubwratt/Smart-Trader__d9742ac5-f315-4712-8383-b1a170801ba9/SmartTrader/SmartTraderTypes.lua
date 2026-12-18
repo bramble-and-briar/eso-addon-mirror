@@ -4,18 +4,13 @@
 ---@class SmartTraderState
 ---@field savedVars SavedVars
 ---@field scanState ScanState
+---@field stoppedSearchIds table<number, true> searches out when their scan ended, whose answers are still to come (ScanActions)
 ---@field reticleState ReticleState
----@field mapState MapState
 
 ---@class SavedVars
 ---@field guildDataById table<number, CachedGuildData>
 ---@field guildDataByTraderName table<string, CachedGuildData>
 ---@field nextFlipTime number|nil
----@field logExport LogExportConfig
-
----@class LogExportConfig
----@field url string
----@field maxUrlLength number
 
 ---@class CachedGuildData
 ---@field guildId number
@@ -30,7 +25,6 @@
 
 ---@class ScanState
 ---@field active boolean
----@field cancelled boolean
 ---@field searchQueue SearchParams[]
 ---@field currentSearchId number|nil
 ---@field currentSearchParams SearchParams|nil
@@ -65,11 +59,3 @@
 ---@field name string|nil
 ---@field groupingId integer|nil
 ---@field categoryName string|nil
-
----@class MapState
----@field hoverLogEnabled boolean
----@field hoverLogSessionId number
----@field hoverLogSeenKeys table<string, boolean>
----@field hoverLogLines string[]
----@field hoverLogKeys string[]
----@field hoverLogBytes number

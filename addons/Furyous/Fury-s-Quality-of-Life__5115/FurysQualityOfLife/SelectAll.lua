@@ -27,8 +27,62 @@ local GLYPH_TYPES = {
 }
 
 -- Why an item is left out, in the order the chat line lists them.
+-- 2026.12.17.01: "intricate" and "ornate" became part of Traits to keep ("trait:<key>" reasons,
+-- listed after these with the names of the traits).
 local REASONS = { "locked", "saver", "uncollected", "set", "research", "crafted", "armory",
-    "tradeable", "bound", "retraited", "reconstructed", "intricate", "ornate", "extraction", "quality" }
+    "tradeable", "bound", "retraited", "reconstructed", "extraction", "quality" }
+
+-- 2026.12.17.01: Traits to keep. One entry per trait name; armor, weapon and jewelry traits that
+-- share a name (Nirnhoned, Infused, Training, Intricate, Ornate) are one. 2026.12.17.02: no companion
+-- traits (Albert: companion gear can't be deconstructed).
+-- The key is what is saved (sv.keepTraits[key] = true), so it never depends on the game's language.
+local TRAITS = {
+    Arcane = { ITEM_TRAIT_TYPE_JEWELRY_ARCANE },
+    Bloodthirsty = { ITEM_TRAIT_TYPE_JEWELRY_BLOODTHIRSTY },
+    Charged = { ITEM_TRAIT_TYPE_WEAPON_CHARGED },
+    Decisive = { ITEM_TRAIT_TYPE_WEAPON_DECISIVE },
+    Defending = { ITEM_TRAIT_TYPE_WEAPON_DEFENDING },
+    Divines = { ITEM_TRAIT_TYPE_ARMOR_DIVINES },
+    Harmony = { ITEM_TRAIT_TYPE_JEWELRY_HARMONY },
+    Healthy = { ITEM_TRAIT_TYPE_JEWELRY_HEALTHY },
+    Impenetrable = { ITEM_TRAIT_TYPE_ARMOR_IMPENETRABLE },
+    Infused = { ITEM_TRAIT_TYPE_ARMOR_INFUSED, ITEM_TRAIT_TYPE_WEAPON_INFUSED, ITEM_TRAIT_TYPE_JEWELRY_INFUSED },
+    Intricate = { ITEM_TRAIT_TYPE_ARMOR_INTRICATE, ITEM_TRAIT_TYPE_WEAPON_INTRICATE, ITEM_TRAIT_TYPE_JEWELRY_INTRICATE },
+    Invigorating = { ITEM_TRAIT_TYPE_ARMOR_PROSPEROUS },   -- the game's old name for it
+    Nirnhoned = { ITEM_TRAIT_TYPE_ARMOR_NIRNHONED, ITEM_TRAIT_TYPE_WEAPON_NIRNHONED },
+    Ornate = { ITEM_TRAIT_TYPE_ARMOR_ORNATE, ITEM_TRAIT_TYPE_WEAPON_ORNATE, ITEM_TRAIT_TYPE_JEWELRY_ORNATE },
+    Powered = { ITEM_TRAIT_TYPE_WEAPON_POWERED },
+    Precise = { ITEM_TRAIT_TYPE_WEAPON_PRECISE },
+    Protective = { ITEM_TRAIT_TYPE_JEWELRY_PROTECTIVE },
+    Reinforced = { ITEM_TRAIT_TYPE_ARMOR_REINFORCED },
+    Robust = { ITEM_TRAIT_TYPE_JEWELRY_ROBUST },
+    Sharpened = { ITEM_TRAIT_TYPE_WEAPON_SHARPENED },
+    Sturdy = { ITEM_TRAIT_TYPE_ARMOR_STURDY },
+    Swift = { ITEM_TRAIT_TYPE_JEWELRY_SWIFT },
+    Training = { ITEM_TRAIT_TYPE_ARMOR_TRAINING, ITEM_TRAIT_TYPE_WEAPON_TRAINING },
+    Triune = { ITEM_TRAIT_TYPE_JEWELRY_TRIUNE },
+    ["Well-fitted"] = { ITEM_TRAIT_TYPE_ARMOR_WELL_FITTED },
+}
+local TRAIT_KEY = {}    -- the game's trait type -> key
+for key, types in pairs(TRAITS) do
+    for _, traitType in ipairs(types) do TRAIT_KEY[traitType] = key end
+end
+
+-- the name the game shows for a key's trait, in the game's language
+local function TraitName(key)
+    local name = GetString("SI_ITEMTRAITTYPE", TRAITS[key][1])
+    if name == "" then return key end
+    return zo_strformat("<<1>>", name)
+end
+QOL.TraitName = TraitName
+
+-- the keys A-Z by the name the game shows, for the settings list
+function QOL.TraitKeys()
+    local keys = {}
+    for key in pairs(TRAITS) do keys[#keys + 1] = key end
+    table.sort(keys, function(a, b) return TraitName(a) < TraitName(b) end)
+    return keys
+end
 
 local JEWELRY_SLOTS = {
     [EQUIP_TYPE_NECK] = true,
@@ -61,8 +115,6 @@ local function ReasonText(reason, n)
     if reason == "bound" then return Count(n, "bound item", "bound items") end
     if reason == "retraited" then return n .. " retraited" end
     if reason == "reconstructed" then return n .. " reconstructed" end
-    if reason == "intricate" then return n .. " intricate" end
-    if reason == "ornate" then return n .. " ornate" end
     if reason == "extraction" then return n .. " whose craft's extraction passive isn't maxed" end
     return n .. " better than your best quality"
 end
@@ -108,8 +160,12 @@ local function LeftOutBecause(bag, slot)
         local info = GetItemTraitInformation(bag, slot)
         if sv.skipRetraited and info == ITEM_TRAIT_INFORMATION_RETRAITED then return "retraited" end
         if sv.skipReconstructed and info == ITEM_TRAIT_INFORMATION_RECONSTRUCTED then return "reconstructed" end
-        if sv.skipIntricate and info == ITEM_TRAIT_INFORMATION_INTRICATE then return "intricate" end
-        if sv.skipOrnate and info == ITEM_TRAIT_INFORMATION_ORNATE then return "ornate" end
+        -- 2026.12.17.01: Traits to keep (nothing ticked = nothing left out, as before)
+        local keep = sv.keepTraits
+        if keep then
+            local key = TRAIT_KEY[GetItemTrait(bag, slot)]
+            if key and keep[key] then return "trait:" .. key end
+        end
     end
 
     local kind = "gear"
@@ -134,6 +190,20 @@ function QOL.LeftOutText(left)
     local parts = {}
     for _, reason in ipairs(REASONS) do
         if left[reason] then parts[#parts + 1] = ReasonText(reason, left[reason]) end
+    end
+    -- 2026.12.17.01: Traits to keep, one count per trait, A-Z: "2 Ornate, 1 Nirnhoned (traits you keep)"
+    local traits = {}
+    for reason, n in pairs(left) do
+        local key = reason:match("^trait:(.+)$")
+        if key then traits[#traits + 1] = { name = TraitName(key), n = n } end
+    end
+    if #traits > 0 then
+        table.sort(traits, function(a, b) return a.name < b.name end)
+        local words = {}
+        for i, t in ipairs(traits) do words[i] = t.n .. " " .. t.name end
+        local tail = " (trait you keep)"
+        if #traits > 1 then tail = " (traits you keep)" end
+        parts[#parts + 1] = table.concat(words, ", ") .. tail
     end
     return table.concat(parts, ", ")
 end
@@ -269,11 +339,7 @@ local function SelectAll(place, refill)
         end
     end
     if leftTotal > 0 then
-        local parts = {}
-        for _, reason in ipairs(REASONS) do
-            if left[reason] then parts[#parts + 1] = ReasonText(reason, left[reason]) end
-        end
-        text = text .. " Left out " .. leftTotal .. ": " .. table.concat(parts, ", ") .. "."
+        text = text .. " Left out " .. leftTotal .. ": " .. QOL.LeftOutText(left) .. "."
     end
     if waiting > 0 then
         text = text .. " " .. Count(waiting, "more is", "more are") .. " waiting: the game takes up to "
@@ -346,8 +412,11 @@ local function TipText()
     if sv.skipBound then skips[#skips + 1] = "bound gear" end
     if sv.skipRetraited then skips[#skips + 1] = "retraited gear" end
     if sv.skipReconstructed then skips[#skips + 1] = "reconstructed gear" end
-    if sv.skipIntricate then skips[#skips + 1] = "intricate gear" end
-    if sv.skipOrnate then skips[#skips + 1] = "ornate gear" end
+    local kept = {}
+    for _, key in ipairs(QOL.TraitKeys()) do
+        if sv.keepTraits and sv.keepTraits[key] then kept[#kept + 1] = TraitName(key) end
+    end
+    if #kept > 0 then skips[#skips + 1] = "gear with a trait you keep (" .. table.concat(kept, ", ") .. ")" end
     local kinds = { { "gear", "armor and weapons" }, { "jewelry", "jewelry" }, { "glyph", "glyphs" } }
     for _, k in ipairs(kinds) do
         local best = QOL.BestQuality(k[1])

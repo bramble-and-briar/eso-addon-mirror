@@ -18,6 +18,13 @@
 --                       and without case (A to Z as a to z), since the game's names for one account do not always
 --                       agree on either (capture/History.lua met both in the guild history). No name is no one's.
 --                       Makes no text: a scan asks it of every listing
+--   Text.LONGEST        1,799: the most bytes one saved text may have, counted as the saved file writes it (the
+--                       rule of every store, docs/ARCHITECTURE.md section 4)
+--   Text.Written(text) -> bytes
+--                       the bytes the saved file writes for text: each quote and backslash two. Makes no text
+--   Text.Cut(text, most) -> text
+--                       text cut to at most `most` bytes at a whole character (UTF-8): a character is never split.
+--                       The text itself where it is no longer
 --
 -- A missing or unreadable number reads as 0 (Percent: as nothing). Formats here use "%.0f" for whole numbers.
 local GM = GuildMarket
@@ -26,9 +33,16 @@ local Text = {}
 
 local floor = math.floor
 local format = string.format
-local byte = string.byte
+local byte, sub, find = string.byte, string.sub, string.find
 
 local AT, UPPER_A, UPPER_Z, TO_LOWER = 64, 65, 90, 32     -- "@", "A", "Z", and "a" - "A"
+
+-- The console fails the whole save, every add-on's, on one saved text of 2,000 bytes or more (the corrupt-save
+-- prompt; eso-addon-dev docs/console/console-facts.md, Saved variables). Whether it counts the bytes held or the
+-- bytes the file writes (a quote or a backslash as two) is not known, so a text is counted as written, the longer.
+-- 201 bytes are left under 2,000 for what the console's count may hold beside the text that is not known (the
+-- quotes around it, a line's end); a text of 1,794 bytes saved and loaded back on his console (D04, 2026-12-16).
+Text.LONGEST = 1799
 
 -- The same as string.format, for a line that must not be lost to its format: with no values the format is the
 -- text; where the values do not fit the format, the format and the values are joined with spaces.
@@ -75,6 +89,27 @@ function Text.SameAccount(name, account)
     end
   end
   return true
+end
+
+function Text.Written(text)
+  local n, at = #text, find(text, "[\"\\]")
+  while at do
+    n, at = n + 1, find(text, "[\"\\]", at + 1)
+  end
+  return n
+end
+
+-- The cut goes before the character that the byte past `most` belongs to: back over UTF-8's continuation bytes
+-- (128 to 191) to the byte that begins it.
+function Text.Cut(text, most)
+  if #text <= most then
+    return text
+  end
+  local at = most + 1
+  while at > 1 and byte(text, at) >= 128 and byte(text, at) < 192 do
+    at = at - 1
+  end
+  return sub(text, 1, at - 1)
 end
 
 function Text.Round(n)

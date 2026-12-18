@@ -26,8 +26,8 @@
 --                        whole before, never read whole
 --   TraderRows.Cell(id)  the cell function of a column: name (after a guild of his, the mark of how far its
 --                        sales history is: a gold star where its last 28 days are held whole, HistoryHeld.Whole,
---                        the timer while they are still read; a guild he has left, the game's Leave Guild icon,
---                        name and mark grey), listings, where, items, sellers, full (how long
+--                        the timer while they are still read; a guild he has left, the game's Leave Guild icon
+--                        in grey, its name in its scan's colour as every guild's), listings, where, items, sellers, full (how long
 --                        ago the last whole scan ended, "never" where none: no other word), updated, soldPerDay (what
 --                        the trader sells a day: "~<sold>", the estimate TraderTable.Sold gives (its traffic, from
 --                        its scans of the stall it stands at, scaled by its district), for every trader with one, his
@@ -92,7 +92,9 @@ local READING_MARK = " |t24:24:EsoUI/Art/Miscellaneous/Gamepad/gp_icon_timer32.d
 -- A guild he has left whose sales are still held (James, 2026-12-13: "it just shows the hourglass icon ... but
 -- because I'm no longer in that guild, it's never going to fully fill again ... I'm thinking this should be some
 -- sort of other indicator"): the game's own gamepad Leave Guild icon (ingame/guild/gamepad/zo_guildhub_gamepad.lua,
--- ICON_LEAVE) in the grey of a row never read, its name in the same grey.
+-- ICON_LEAVE) in the grey of a row never read. Its name keeps the colour of its scan's age, as every guild's
+-- (James, 2026-12-17: "It's good to have the gray exit icon, but the actual text for the guild should show the same
+-- scan status colors that everything else shows").
 local LEFT_MARK = " |c999999|t24:24:EsoUI/Art/Guild/Gamepad/gp_guild_menuIcon_leaveGuild.dds:inheritColor|t|r"
 local LEFT_WORDS = "You have left this guild: its sales already read are kept until they are 28 days old, and no new ones will come."
 local WEEKS_SHOWN = 4
@@ -258,9 +260,7 @@ end
 local CELLS = {}
 
 function CELLS.name(trader)
-  local mark = Mark(trader)
-  local name = NameText(trader)
-  return (mark == LEFT_MARK and Paint(GREY, name) or Toned(name, (Traders.Info(trader)), Clock.Seconds())) .. mark
+  return Toned(NameText(trader), (Traders.Info(trader)), Clock.Seconds()) .. Mark(trader)
 end
 
 -- A count of the trader's last whole read; while its first whole read runs, the count so far, marked "+" (it can

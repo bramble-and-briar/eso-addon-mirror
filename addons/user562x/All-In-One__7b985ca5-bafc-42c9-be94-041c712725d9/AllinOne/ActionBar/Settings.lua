@@ -13,6 +13,12 @@ end
 function AB:GetOptions()
     local defaults = self.defaults
 
+    local function RingIcon(value)
+        local ok, icon = pcall(Shared.PotionRingIcon, value)
+        if ok then return ME:Icon(icon) end
+        return ""
+    end
+
     local function IsOff() return not Shared.IsEnabled() end
 
     return {
@@ -21,7 +27,7 @@ function AB:GetOptions()
             name    = "Action Bar",
             icon    = Shared.SUBMENU_ICON,
             tooltip = function()
-                return "Shows your front bar and back bar at the same time, with your ultimate and potion on the sides.\n\n" .. ME:TipWarn("Turn off any other action bar add-on, or they'll overlap.")
+                return "Shows your front bar and back bar at the same time, with your ult and potion on the sides.\n\n" .. ME:TipWarn("Turn off any other action bar add-on, or they'll overlap.")
                     .. "\n\n" .. Shared.SavedTip()
             end,
             options = {
@@ -152,24 +158,24 @@ function AB:GetOptions()
                 },
                 {
                     type     = "submenu",
-                    name     = "Ultimate & Potion",
+                    name     = "Ult & Potion",
                     disabled = IsOff,
                     tooltip  = function()
                         return "Changes:\n" .. ME:Bullets({
-                            ME:GameIcon("ultimate") .. "The number on your ultimate",
+                            ME:GameIcon("ultimate") .. "The number on your ult",
                             ME:GameIcon("potion") .. "The timers around your potion",
                             "How your rings show they're ready",
                         })
                     end,
                     options  = {
-                        { type = "header", name = "Ultimate" },
+                        { type = "header", name = "Ult" },
                         {
                             type     = "dropdown",
-                            name     = "Ultimate Number",
+                            name     = "Ult Number",
                             choices  = AB.ultChoices,
                             default  = defaults.actionBarUltNumber,
                             tooltip  = function()
-                                return "What the number on your " .. ME:GameIcon("ultimate") .. "ultimate shows:\n" .. ME:Bullets({
+                                return "What the number on your " .. ME:GameIcon("ultimate") .. "ult shows:\n" .. ME:Bullets({
                                     "Points: your ult points",
                                     "Percent: how full your ult is, like 150% when you have more than enough",
                                 }) .. "\n\nWith Percent, the small ring shows your back bar ult % too, since each ult costs a different amount.\n\n"
@@ -201,9 +207,9 @@ function AB:GetOptions()
                             end,
                             tooltip  = function()
                                 return "Timers in the small rings around your " .. ME:GameIcon("potion") .. "potion:\n" .. ME:Bullets({
-                                    ME:GameIcon("food") .. "Food: your food or drink buff",
-                                    "Delve Buff: the Cyrodiil delve buff, PvP only",
-                                    "Continuous Attack: the Continuous Attack buff, PvP only",
+                                    RingIcon("Food") .. "Food: your food or drink buff",
+                                    RingIcon("Delve") .. "Delve Buff: the Cyrodiil delve buff, PvP only",
+                                    RingIcon("Attack") .. "Continuous Attack: the Continuous Attack buff, PvP only",
                                 }) .. "\n\n" .. ME:DefaultTip("Food")
                             end,
                             disabled = IsOff,
@@ -268,9 +274,9 @@ function AB:GetOptions()
                             default  = { "Ultimate" },
                             tooltip  = function()
                                 return "Which rings use your " .. ME:TipName("When Ready") .. " effects:\n" .. ME:Bullets({
-                                    ME:GameIcon("ultimate") .. "Ultimate",
+                                    ME:GameIcon("ultimate") .. "Ult",
                                     ME:GameIcon("potion") .. "Potion",
-                                }) .. "\n\n" .. ME:DefaultTip("Ultimate")
+                                }) .. "\n\n" .. ME:DefaultTip("Ult")
                             end,
                             disabled = function() return IsOff() or not Shared.AnyReady() end,
                             getFunc  = function()

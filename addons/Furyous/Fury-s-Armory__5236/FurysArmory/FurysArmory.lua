@@ -1,4 +1,4 @@
--- Fury's Armory (alpha 1, 2026.12.16.09)
+-- Fury's Armory (alpha 1, 2026.12.16.16)
 --   The game's armory keeps only what nothing else can change: your curse and your mundus (the
 --   "base"). Everything else is a "variation" kept by this addon: skills and morphs, both bars,
 --   attributes, gear and the champion bar. Loading a variation uses the game's own free respec.
@@ -9,7 +9,7 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.16.09",
+    version = "2026.12.17.23",
 }
 local A = FurysArmory
 local sv
@@ -62,6 +62,10 @@ local function Slash(args)
         A.ShowCopy("first")
     elseif word == "undo" then
         A.Undo()
+    elseif word == "styles" then
+        A.ShowStyleLooks()        -- 2026.12.16.10: Armory style, moved from Quality of Life
+    elseif word == "armorycheck" then
+        A.StyleCheck()
     else
         A.ToggleWindow()
     end
@@ -94,8 +98,27 @@ function A.Listen(on)
     end
     A.StorageListen()   -- Gear storage watches the bank only while both are on
     A.BagSideListen()   -- and the inventory only while its side window is on
+    A.AutoBaseListen()  -- 2026.12.17.02: Auto load the base at the armory, only while it is on
     A.MarksListen()     -- the mark on saved gear, only once that is turned on
     if on then zo_callLater(function() A.LockSaved(true) end, 10000) end
+    -- 2026.12.16.10: Armory style (moved from Quality of Life) runs only while this is on, and
+    -- Quality of Life's own copy steps aside while it is
+    A.RefreshStyle()
+    if FurysQualityOfLife and FurysQualityOfLife.RefreshArmory then FurysQualityOfLife.RefreshArmory() end
+    -- the first time on: bring over Quality of Life's Armory style, once the game is ready for a pop-up
+    local importName = A.name .. "StyleImport"
+    EVENT_MANAGER:UnregisterForEvent(importName, EVENT_PLAYER_ACTIVATED)
+    -- 2026.12.16.13: always after login has finished (at addon load the game can already answer
+    -- "activated" after /reloadui, and Quality of Life's settings may not be there yet). Turning it
+    -- on in the settings imports right away (A.SetOn).
+    -- 2026.12.16.14: then each character moves its armory looks to its variations, once
+    if on then
+        EVENT_MANAGER:RegisterForEvent(importName, EVENT_PLAYER_ACTIVATED, function()
+            EVENT_MANAGER:UnregisterForEvent(importName, EVENT_PLAYER_ACTIVATED)
+            -- 2026.12.17.23: then Account Sync's builds, once (one pop-up per login at most)
+            if not A.AutoImportStyle() and not A.MoveLooks() then A.AutoImportAs() end
+        end)
+    end
 end
 
 -- Right after you load an armory build (see A.Listen): the variation made from it gets every

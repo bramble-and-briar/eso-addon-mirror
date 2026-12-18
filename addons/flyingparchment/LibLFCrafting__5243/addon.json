@@ -22,7 +22,7 @@
     "LibLFCrafting"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5243/",
-  "fingerprint": "2e61ef8459a40c0d2734633183bd45c6121bf6aea7cd38b53d95c62fbfe29d9b",
+  "fingerprint": "a00d199114293005cd5ad08299583f2e14af156256d8635aa35a5ff14ee79f03",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "5243",
   "source_url": "https://www.esoui.com/downloads/info5243-LibLFCrafting.html",
   "stats": {
-    "downloads": 14,
+    "downloads": 61,
     "favorites": 0,
-    "monthly_downloads": 5
+    "monthly_downloads": 34
   },
   "title": "LibLFCrafting",
-  "updated_at": 1797457293000,
-  "version": "0.1.0"
+  "updated_at": 1797534418000,
+  "version": "0.2.0"
 }

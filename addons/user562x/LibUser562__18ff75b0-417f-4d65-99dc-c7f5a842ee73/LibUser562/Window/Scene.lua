@@ -4,21 +4,16 @@ L.parts = L.parts or {}
 L.parts.window = L.parts.window or {}
 local P = L.parts.window
 local S = P.S
-local CATEGORY_TEMPLATE = P.CATEGORY_TEMPLATE
 local ROW_TEMPLATE = P.ROW_TEMPLATE
-local PANE_CATEGORIES = P.PANE_CATEGORIES
 local PANE_SETTINGS = P.PANE_SETTINGS
-local CATEGORY_ROW_HEIGHT = P.CATEGORY_ROW_HEIGHT
-local SETTING_ROW_HEIGHT = P.SETTING_ROW_HEIGHT
 local ROW_GAP = P.ROW_GAP
 local REFRESH_UPDATE_NAME = P.REFRESH_UPDATE_NAME
 local FRAME_WIDTH = P.FRAME_WIDTH
 local FRAME_TOP = P.FRAME_TOP
 local FRAME_SIDE_MARGIN = P.FRAME_SIDE_MARGIN
-local FRAME_FOOTER_GAP = P.FRAME_FOOTER_GAP
-local PANE_TOP = P.PANE_TOP
-local PANE_MIN_HEIGHT = P.PANE_MIN_HEIGHT
-local LIST_INSET = P.LIST_INSET
+local WIN_FOOTER_GAP = P.WIN_FOOTER_GAP
+local WIN_PANE_TOP = P.WIN_PANE_TOP
+local WIN_MIN_HEIGHT = P.WIN_MIN_HEIGHT
 local SUPPORTED = P.SUPPORTED
 local RefreshAccent = P.RefreshAccent
 local Resolve = P.Resolve
@@ -28,8 +23,6 @@ local ReleaseTexture = P.ReleaseTexture
 local FixedList = P.FixedList
 local RowParts = P.RowParts
 local SettingRowSetup = P.SettingRowSetup
-local CategoryParts = P.CategoryParts
-local CategoryRowSetup = P.CategoryRowSetup
 local HideItemTip = P.HideItemTip
 local RegisterSelectDialog = P.RegisterSelectDialog
 local RegisterChecklistDialog = P.RegisterChecklistDialog
@@ -52,7 +45,7 @@ function S.SaveLastPage()
     local store = LastPageStore()
     if not store or not S.settingsList then return end
     store.cat = S.categoryIndex
-    store.pane = S.pane
+    store.pane = PANE_SETTINGS
     local rows = store.rows
     if type(rows) ~= "table" then
         rows = {}
@@ -77,6 +70,7 @@ function S.RestoreLastPage()
         S.categoryIndex = cat
         S.BuildCategories()
     end
+    if #S.stack == 0 then return false end
     local rows = type(store.rows) == "table" and store.rows or {}
     local depth = #rows
     for level = 1, depth - 1 do
@@ -92,7 +86,7 @@ function S.RestoreLastPage()
         top.index = tonumber(rows[depth]) or 1
     end
     S.BuildSettings()
-    return store.pane == PANE_SETTINGS and S.settingsList:GetNumItems() > 0
+    return true
 end
 
 --------------------------------------------------
@@ -111,45 +105,27 @@ function S.Activate(panel)
 end
 
 function S.BuildCategories()
-    local list = S.categoryList
-    list:Clear()
-    for i = 1, #S.categories do
-        local data = S.categoryEntries[i]
-        if not data then
-            data = { libOption = S.categories[i], libIndex = i }
-            S.categoryEntries[i] = data
-        end
-        list:AddEntry(data)
-    end
     local wanted = S.categoryIndex
-    list:Commit()
     if wanted < 1 or wanted > #S.categories then wanted = 1 end
-    if #S.categories > 0 then
-        list:SetSelectedIndexWithoutAnimation(wanted)
-    end
     S.ResetToCategory(wanted)
+    S.RefreshTabs()
 end
 
 function S.OnShowing()
     RefreshAccent()
-    S.pane = PANE_CATEGORIES
+    S.pane = PANE_SETTINGS
     S.waitRelease = false
     S.InvalidateAll()
     S.UpdateFonts()
     S.UpdateOpacity()
-    S.ApplyLayout()
     S.RefreshHeader()
+    S.ApplyLayout()
     S.RefreshPaneVisuals()
     S.RaisePreviews(true)
-    S.settingsList:Deactivate()
     S.BuildCategories()
-    if S.RestoreLastPage() then
-        S.pane = PANE_SETTINGS
-        S.RefreshPaneVisuals()
-        S.settingsList:Activate()
-    else
-        S.categoryList:Activate()
-    end
+    S.RestoreLastPage()
+    S.RefreshTabs()
+    S.settingsList:Activate()
     S.ActivateInput()
     if not S.keybindsAdded then
         S.activeKeybinds = S.PanelKeybinds(S.panel)
@@ -163,7 +139,6 @@ end
 function S.OnHidden()
     S.SaveLastPage()
     if S.panel then S.panel.categoryIndex = S.categoryIndex end
-    if S.categoryList then S.categoryList:Deactivate() end
     if S.settingsList then S.settingsList:Deactivate() end
     S.DeactivateInput()
     if S.keybindsAdded then
@@ -186,15 +161,11 @@ local function ReleaseSettingRow(row)
     row.libIconShown = nil
 end
 
-local function ReleaseCategoryRow(row)
-    ReleaseTexture(CategoryParts(row).icon)
-end
-
 function S.ReleaseData()
     S.detailsOption = nil
     HideItemTip()
-    if S.categoryList then S.categoryList:Release(ReleaseCategoryRow) end
     if S.settingsList then S.settingsList:Release(ReleaseSettingRow) end
+    S.ReleaseTabs()
     ReleaseTexture(LibUser562_WindowRootFrameDetailsPreview)
     LibUser562_WindowRootFrameDetailsSample:SetText("")
     LibUser562_WindowRootFrameDetailsSample:SetHidden(true)
@@ -208,11 +179,12 @@ function S.ReleaseData()
     LibUser562_WindowRootFrameDetailsNumber:SetText("")
     LibUser562_WindowRootFrameDetailsNumber:SetHidden(true)
     LibUser562_WindowRootFrameDetailsBody:SetText("")
+    LibUser562_WindowRootFrameDetailsNow:SetText("")
+    LibUser562_WindowRootFrameDetailsDefault:SetText("")
     S.bodyScrollOption = nil
     for i = #S.stack, 1, -1 do S.stack[i] = nil end
     ZO_ClearTable(S.pageEntries)
     ZO_ClearTable(S.rootPages)
-    ZO_ClearTable(S.categoryEntries)
     ZO_ClearTable(S.keybindState)
 end
 
@@ -223,42 +195,31 @@ function S.ApplyLayout()
     if type(rootH) ~= "number" or rootH <= 0 then rootH = 1080 end
 
     local availW = rootW - FRAME_SIDE_MARGIN * 2
-    local footer = (tonumber(ZO_KEYBIND_STRIP_GAMEPAD_VISUAL_HEIGHT) or 125) + FRAME_FOOTER_GAP
+    local footer = (tonumber(ZO_KEYBIND_STRIP_GAMEPAD_VISUAL_HEIGHT) or 125) + WIN_FOOTER_GAP
     local availH = rootH - FRAME_TOP - footer
 
     local scale = 1
     if availW < FRAME_WIDTH then scale = availW / FRAME_WIDTH end
-    if availH < (PANE_TOP + PANE_MIN_HEIGHT) * scale then
-        scale = availH / (PANE_TOP + PANE_MIN_HEIGHT)
+    if availH < (WIN_PANE_TOP + WIN_MIN_HEIGHT) * scale then
+        scale = availH / (WIN_PANE_TOP + WIN_MIN_HEIGHT)
     end
 
     local frameH = availH / scale
-    local paneH = frameH - PANE_TOP
-    local listH = paneH - LIST_INSET
+    local paneH = frameH - WIN_PANE_TOP
 
     frame:SetScale(scale)
     frame:SetDimensions(FRAME_WIDTH, frameH)
 
-    LibUser562_WindowRootFrameCategories:SetHeight(paneH)
     LibUser562_WindowRootFrameSettings:SetHeight(paneH)
     LibUser562_WindowRootFrameDetails:SetHeight(paneH)
-    S.categoryList:SetHeight(listH)
-    S.settingsList:SetHeight(listH)
+    S.paneHeight = paneH
+    S.listTop = nil
+    S.LayoutList()
 end
 
 local function CreateLists()
-    S.categoryList = FixedList.New(LibUser562_WindowRootFrameCategoriesList, CATEGORY_TEMPLATE,
-        CATEGORY_ROW_HEIGHT, ROW_GAP, LibUser562_WindowRootFrameCategoriesUpArrow, LibUser562_WindowRootFrameCategoriesDownArrow)
-    S.categoryList:SetSetup(CategoryRowSetup)
-    S.categoryList:SetOnRowCreated(function(row)
-        SetReleasable(CategoryParts(row).icon)
-    end)
-    S.categoryList:SetOnSelectedDataChangedCallback(function(_, data)
-        S.OnCategorySelected(data)
-    end)
-
     S.settingsList = FixedList.New(LibUser562_WindowRootFrameSettingsList, ROW_TEMPLATE,
-        SETTING_ROW_HEIGHT, ROW_GAP, LibUser562_WindowRootFrameSettingsUpArrow, LibUser562_WindowRootFrameSettingsDownArrow)
+        S.rowHeight or 58, ROW_GAP, LibUser562_WindowRootFrameSettingsScrollTrack, LibUser562_WindowRootFrameSettingsScrollThumb)
     S.settingsList:SetSetup(SettingRowSetup)
     S.settingsList:SetCanSelect(function(data)
         return data.libOption == nil or data.libOption.type ~= "header"
@@ -277,7 +238,6 @@ local function CreateLists()
 
     SetReleasable(LibUser562_WindowRootFrameDetailsPreview)
 end
-
 
 local function EnsureShared()
     if S.registered then return end

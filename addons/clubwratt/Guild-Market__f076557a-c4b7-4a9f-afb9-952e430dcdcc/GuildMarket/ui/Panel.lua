@@ -26,11 +26,7 @@
 -- aside (Input.Layer), and the pad's steps end at the panel, so the table under it does not move. One flow,
 -- "panel", runs from the panel's showing to its hiding and holds what it took (Flow.Took): the layer, the
 -- buttons, the pad. It ends at the fragment's hiding, however that comes about, and gives everything back.
---
--- In the log, "ui:" lines: the panel up, where, with the strip's layers and whether its buttons are on the strip;
--- each change of either while it is up (looked at every WATCH_MS); the panel down, with why.
 local GM = GuildMarket
-local Log = GM.Log
 local Guard = GM.Guard
 local Signal = GM.Signal
 local Flow = GM.Flow
@@ -52,7 +48,6 @@ local PLACES = {             -- by place's name: its control, its lines, its nam
 }
 local HIDING = "panel hiding"
 local UP_MS = 600000
-local WATCH_MS = 250
 local BACK = { 0, 0, 0, 0.92 }
 
 local places = {}           -- by place's name: { name (the log's), control, title, text, lines, fragment }
@@ -104,28 +99,13 @@ local function Draw(place, options)
   end
 end
 
--- Says, while the panel is up, each change of the strip's layers and of whether its buttons are on the strip.
-local function Watch(layer, on)
-  local layers, there = Input.Layers(), on()
-  Log.Add("ui U16", "the %s \"%s\" is up: the strip's layers %s (its own is %s), its buttons on the strip: %s",
-    at.name, tostring(asked.title), layers, layer - 1, tostring(there))
-  return Events.Every("the panel's watch", WATCH_MS, function()
-    local nowLayers, nowThere = Input.Layers(), on()
-    if nowLayers ~= layers or nowThere ~= there then
-      layers, there = nowLayers, nowThere
-      Log.Add("ui U16", "the %s: the strip's layers are now %s, its buttons on the strip: %s", at.name, layers, tostring(there))
-    end
-  end)
-end
-
 local function TakeStep(started)
   flow = started
   local layer, close = Input.Layer()
   Flow.Took(started, close)
-  local off, refresh, on = Input.Buttons("panel", asked.buttons or {}, layer)
+  local off, refresh = Input.Buttons("panel", asked.buttons or {}, layer)
   Flow.Took(started, off)
   buttons = refresh
-  Flow.Took(started, Watch(layer, on))
   local pick = asked.pick and #asked.lines > 0
   Flow.Took(started, Input.Pad(at.control, "vertical", "the panel", pick and function() return Pick(1) end or Still,
     pick and function() return Pick(-1) end or Still))
@@ -150,7 +130,7 @@ local function OnFragment(state)
       flow = nil
     end
   elseif state == "hiding" and asked then
-    local was, options, reason, name = flow, asked, why or "dropped", at.name
+    local was, options, reason = flow, asked, why or "dropped"
     flow, asked, at, why, off, picked, buttons = nil, nil, nil, nil, nil, nil, nil
     if was then
       Signal.Emit(HIDING)
@@ -158,7 +138,6 @@ local function OnFragment(state)
         Flow.Cancel(was, "hidden")
       end
     end
-    Log.Add("ui U16", "the %s is down (%s): the strip's layers %s", name, reason, Input.Layers())
     if options.closed then
       Guard.Call("a panel's closing", options.closed, reason)
     end
@@ -170,8 +149,6 @@ function Panel.Open(options)
     return false
   end
   if Input.Layers() > 0 then
-    Log.Add("ui U16", "the panel \"%s\" is not put up: the strip's buttons are set aside by another (%s layer(s))",
-      tostring(options.title), Input.Layers())
     return false
   end
   asked, at, why = options, places[options.side and "side" or "box"], nil

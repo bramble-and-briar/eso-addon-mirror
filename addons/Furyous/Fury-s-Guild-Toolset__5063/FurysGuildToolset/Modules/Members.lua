@@ -117,6 +117,9 @@ function Members:Initialize(sv)
     EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Members", EVENT_GUILD_MEMBER_REMOVED, RosterChanged)
     EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Members", EVENT_GUILD_MEMBER_ADDED, RosterChanged)
     EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Members", EVENT_GUILD_MEMBER_RANK_CHANGED, RosterChanged)
+    -- 2026.12.17.09: pending invites show at the bottom of the list, like the game roster.
+    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Members", EVENT_GUILD_INVITE_PLAYER_SUCCESSFUL, RosterChanged)
+    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Members", EVENT_GUILD_INVITE_REMOVED, RosterChanged)
 end
 
 function Members:GetHistoryCategories()
@@ -768,6 +771,21 @@ local function StepItems(m, done)
         items[#items + 1] = { label = "Demote (asks first)", tip = "Down one rank, to " .. GetFinalGuildRankName(m.guildId, cur + 1) .. ".",
             fn = function() A.SetRank(m.guildId, m.name, cur + 1, done) end }
     end
+    -- 2026.12.17.05 (Albert, G9): the guild master hands the guild over, as on the game's roster
+    -- (Promote on someone one rank below). Asks twice: ours first, then the game's own warning.
+    if IsGuildRankGuildMaster(m.guildId, mine) and cur == mine + 1 then
+        items[#items + 1] = { label = "Make guild master (asks twice)",
+            tip = "Makes " .. m.name .. " the guild master of " .. U.GuildName(m.guildId) .. ". You drop to " .. GetFinalGuildRankName(m.guildId, cur) .. ".",
+            fn = function()
+                GT.Theme.Confirm("Make guild master?", string.format("Make %s the guild master of %s?\n\nYou drop to %s and can't take it back yourself. The game asks once more.",
+                    m.name, U.GuildName(m.guildId), GetFinalGuildRankName(m.guildId, cur)), "Continue", function()
+                    if U.GetMemberRank(m.guildId, m.name) ~= cur then U.Print("%s's rank changed. Nothing was done.", m.name) return end
+                    local icon = zo_iconFormat(ZO_GetAllianceSymbolIcon(GetGuildAlliance(m.guildId)), 24, 24)
+                    ZO_Dialogs_ShowDialog("PROMOTE_TO_GUILDMASTER", { guildId = m.guildId, displayName = m.name },
+                        { mainTextParams = { m.name, icon, U.GuildName(m.guildId), GetFinalGuildRankName(m.guildId, cur) } })
+                end)
+            end }
+    end
     return items
 end
 
@@ -864,6 +882,50 @@ end
 function Members:MembersTabRows(tab)
     local rows = {}
     for _, m in ipairs(self:GetVisibleMembers(tab.searchText)) do rows[#rows + 1] = self:GetMemberRow(m) end
+    for _, row in ipairs(self:InviteeRows(tab.searchText)) do rows[#rows + 1] = row end
+    return rows
+end
+
+-- 2026.12.17.09 (Albert): invites they haven't answered yet, greyed at the bottom like the game
+-- roster's "Pending Invite" rows. Hidden with Show: Online, and when a rank filter leaves out the
+-- rank they were invited at. Not counted as members anywhere.
+function Members:GetInvitees(searchText)
+    local list = {}
+    if self:ShowFilter() == "online" then return list end
+    local search = zo_strlower(searchText or "")
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        if self:GuildShown(guildId) then
+            for i = 1, GetNumGuildInvitees(guildId) do
+                local name, rankIndex = GetGuildInviteeInfo(guildId, i)
+                local m = { guildId = guildId, name = name, rankIndex = rankIndex, rankName = GetFinalGuildRankName(guildId, rankIndex) }
+                if self:RankMatches(self.sv.filter, m) and (search == "" or zo_strlower(name):find(search, 1, true)
+                    or ("pending invite"):find(search, 1, true)) then
+                    list[#list + 1] = m
+                end
+            end
+        end
+    end
+    table.sort(list, function(a, b) return zo_strlower(a.name) < zo_strlower(b.name) end)
+    return list
+end
+
+function Members:InviteeRows(searchText)
+    local rows = {}
+    local all = not self:GetGuildFilter()
+    for _, m in ipairs(self:GetInvitees(searchText)) do
+        local cells = { "", "", "|c8A86B0" .. m.name .. "|r", "|c8A86B0Pending invite|r", "", "", "", "", "", "" }
+        if all then cells[#cells + 1] = "|cB4B0D8" .. U.GuildName(m.guildId) .. "|r" end
+        cells[#cells + 1] = ""
+        local row = { cells = cells, faded = true,
+            tooltip = string.format("%s - %s\nInvited, hasn't answered yet. Joins as %s.\nRight-click to take the invite back.", m.name, U.GuildName(m.guildId), m.rankName) }
+        local items = {}
+        if U.HasPermission(m.guildId, GUILD_PERMISSION_REMOVE) then
+            items[1] = { label = "Cancel invite (asks first)", tip = "Takes back the invite to " .. U.GuildName(m.guildId) .. ", like the game roster's Uninvite from Guild.",
+                fn = function() GT.Recruit:AppUninvite(m.guildId, m.name) end }
+        end
+        for _, item in ipairs(GT.Report.ContactItems(m.name, { guildId = m.guildId, noRemove = true })) do items[#items + 1] = item end
+        rows[#rows + 1] = GT.Report.AddMenu(row, items)
+    end
     return rows
 end
 
@@ -967,10 +1029,22 @@ function Members:BulkKick(guildId, list)
         return
     end
     local skipped = #list - #targets
+    -- 2026.12.17.02: members with a guild note are listed with it, so nobody on vacation gets kicked by mistake.
+    local notes = {}
+    for _, entry in ipairs(targets) do
+        local note = GT.Actions.MemberNote(guildId, entry.name)
+        if note ~= "" then notes[#notes + 1] = entry.name .. ": " .. note end
+    end
+    if #notes > 8 then
+        local more = #notes - 8
+        for i = #notes, 9, -1 do notes[i] = nil end
+        notes[9] = string.format("and %d more with a note", more)
+    end
+    local noteText = (#notes > 0) and ("\n\n|cFFC040These have a member note. Read them before you kick:|r\n" .. table.concat(notes, "\n")) or ""
     GT.Theme.Confirm("Kick from " .. U.GuildName(guildId),
-        string.format("Kick %d %s from %s?\n\n%s%s\n\nNo mail is sent and nobody is blacklisted: use a row's own menu for that. They are removed one at a time, about %d seconds in all.",
+        string.format("Kick %d %s from %s?\n\n%s%s%s\n\nNo mail is sent and nobody is blacklisted: use a row's own menu for that. They are removed one at a time, about %d seconds in all.",
             #targets, #targets == 1 and "member" or "members", U.GuildName(guildId), GT.Report.NameList(targets),
-            skipped > 0 and string.format("\n\n%d left out (at or above your rank).", skipped) or "",
+            skipped > 0 and string.format("\n\n%d left out (at or above your rank).", skipped) or "", noteText,
             math.ceil(#targets * GT.Report.BULK_GAP_MS / 1000)),
         "Kick " .. #targets, function()
             GT.Report:RunBulk(GT.Report:GetTab("members"), "Kick from " .. U.GuildName(guildId), targets, function(entry)
@@ -1022,8 +1096,10 @@ function Members:InactiveTabExportLines()
 end
 
 function Members:MembersTabSummary(membersTab)
-    return string.format("%s: %d members. Click a column header to sort. Join and rank dates come from roster history; hover a row for the character, dates and full note.",
-        GT.Report.GuildsText(self.sv.filter.guildId), #self:GetVisibleMembers(membersTab.searchText))
+    local invites = #self:GetInvitees(membersTab.searchText)
+    local pending = invites > 0 and string.format(" %d pending %s at the bottom.", invites, invites == 1 and "invite" or "invites") or ""
+    return string.format("%s: %d members.%s Click a column header to sort. Join and rank dates come from roster history; hover a row for the character, dates and full note.",
+        GT.Report.GuildsText(self.sv.filter.guildId), #self:GetVisibleMembers(membersTab.searchText), pending)
 end
 
 function Members:InactiveTabSummary()

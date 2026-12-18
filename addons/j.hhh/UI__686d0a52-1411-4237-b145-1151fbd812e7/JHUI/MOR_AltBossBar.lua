@@ -272,7 +272,7 @@ local function getBossPercentagesByName(name, isTotalBar)
 end
 
 local function getWidth()
-    return zo_clamp(GuiRoot:GetWidth() * .35, 400, 800) * 1.50
+    return zo_clamp(GuiRoot:GetWidth() * .35, 400, 800) * 1.25
 end
 
 local PercentLineManager = ZO_ControlPool:Subclass()
@@ -716,6 +716,14 @@ local function ApplyBossStackLayout()
     if container then anchorOnce(container, anchor, TOP, 0) end
     local width=getWidth()
     if math.abs(anchor:GetWidth()-width)>0.1 then anchor:SetWidth(width) end
+    -- Align the custom compass visual's top with the boss stack's top while
+    -- keeping the native pin container at its original height.
+    local compassHeight=math.max(1,compass:GetHeight())
+    local visualHeight,compassOffset=compassHeight,0
+    if MyUIMover.GetCompassLayout then
+        visualHeight,compassOffset=MyUIMover.GetCompassLayout(compassHeight)
+    end
+    if math.abs(anchor:GetHeight()-visualHeight)>0.1 then anchor:SetHeight(visualHeight) end
     local last=nil
     local function append(bar)
         if not bar or not bar.control or bar.control:IsHidden() then return end
@@ -730,7 +738,7 @@ local function ApplyBossStackLayout()
         COMPASS_FRAME_FRAGMENT:SetHiddenForReason("ABBar", active)
         compassHidden=active
     end
-    anchorOnce(compass,anchor,TOP,0)
+    anchorOnce(compass,anchor,TOP,compassOffset)
     if not COMPASS_FRAME_FRAGMENT then compass:SetHidden(active) end
     local target=ZO_TargetUnitFramereticleover
     if not target and UNIT_FRAMES then

@@ -76,6 +76,11 @@
 -- the sweep ran in it (every item was looked at, and made anew where due), false where it only made what a
 -- trader's move had queued.
 --
+-- Where the work has only a light share of the frame (the world, a menu of the game's: Work's LIGHT) the two jobs
+-- go on with the items whose making fits it and set the others aside (Work.Fits, by the item's units at the rate
+-- its makings have shown), each marked stale; they are made at the next trader's screen or screen of the add-on's
+-- (Work.DOING), where a long frame is his own choice. The BACKGROUND job's line says how many were set aside.
+--
 -- A read (a scan's, a search's) is counted while it is open: the items its pages and its end queued, those the FRESH
 -- job priced, of these the deals, and the most still waiting as a burst of touches (a page) came. The BACKGROUND
 -- job's next line carries the last read's counts once, so an export says whether the pricing kept up with the pages.
@@ -152,6 +157,17 @@ local goneAt = {}
 local listedRun, run = {}, 0
 local scratch = {}
 local freshJob, backJob
+-- The items set aside in a light place, each once, in the order they were met.
+local aside, isAside, asideCount, asideSaid = {}, {}, 0, 0
+-- What a making costs a unit, in ms: learned from the makings alone, in samples of SAMPLE_MS or more (the console's
+-- clock counts whole milliseconds), upward by RATE_UP times at the most a sample and by RATE_DOWN downward; nil
+-- until the first sample, and then every making fits. The scheduler's own rate of a job is of all its pieces, and a
+-- look of the sweep costs next to nothing: by that rate an hourly round's looks made the longest item seem to fit
+-- a light frame. One sample may hold a stall that is no making's (the collector, another add-on's work in the
+-- frame): taken whole it taught a rate at which nothing fit, and in a light place only what fits is made, so no
+-- later sample brought it down. So a sample raises the rate by so much and no more.
+local SAMPLE_MS, RATE_DOWN, RATE_UP = 4, 0.25, 2
+local makeRate, tookMs, tookUnits = nil, 0, 0
 local backMade = 0
 local backMost = 0          -- the most the BACKGROUND job had left to look at since it was added
 -- Why the sweep made items anew since the BACKGROUND job was added, counted by reason, for its line.
@@ -534,14 +550,53 @@ end
 freshJob = { name = "index: items an event touched", rank = Work.FRESH, pending = nil }
 -- An item's units are counted once while it waits to be made (counting a never-made item's opens its runs).
 local function Weight(job, item)
-  if item ~= job.weighed then
-    job.weighed, job.units = item, item and Units(item) or 1
+  if not item then
+    return 1                                 -- (a piece of looking)
+  elseif item ~= job.weighed then
+    job.weighed, job.units = item, Units(item)
   end
   return job.units
 end
 
+-- A making of `units` took `ms`: the rate moves once a sample is whole.
+local function Took(units, ms)
+  tookMs, tookUnits = tookMs + ms, tookUnits + units
+  if tookMs >= SAMPLE_MS then
+    local saw = tookMs / tookUnits
+    if not makeRate then
+      makeRate = saw
+    elseif saw > makeRate then
+      makeRate = saw < makeRate * RATE_UP and saw or makeRate * RATE_UP
+    else
+      makeRate = makeRate + (saw - makeRate) * RATE_DOWN
+    end
+    tookMs, tookUnits = 0, 0
+  end
+end
+
+-- Whether the item's making fits where he is; one that does not is set aside, marked stale.
+local function Fits(job, item)
+  local units = Weight(job, item)
+  if Work.Fits(makeRate and units * makeRate or 0) then
+    return true
+  end
+  job.weighed = nil
+  local n1 = Pages.Get(P1, item) or 0
+  if n1 % 2 == 1 and n1 % 4 < STALE then
+    Pages.Set(P1, item, n1 + STALE)
+  end
+  if not isAside[item] then
+    asideCount, asideSaid = asideCount + 1, asideSaid + 1
+    aside[asideCount], isAside[item] = item, true
+  end
+  return false
+end
+
+-- An item is judged as it is about to be made, at every weighing: one weighed at a trader's screen and left for the
+-- next frame is judged again where he is then (he may have left for the world).
 function freshJob.weigh(job)
-  job.pending = job.pending or Take(fresh, FRESH)
+  local item = job.pending or Take(fresh, FRESH)
+  job.pending = item and Fits(job, item) and item or nil   -- (one set aside is a piece of looking)
   return Weight(job, job.pending)
 end
 function freshJob.each(job)
@@ -549,12 +604,15 @@ function freshJob.each(job)
   local item = job.pending                   -- (what its weighing took: a piece is never other than weighed)
   job.pending, job.weighed = nil, nil
   if item then
-    local made, dealt = derived, deals
+    local made, dealt, began = derived, deals, Clock.Ms()
     Make(item, Clock.Seconds())
+    Took(job.units, Clock.Ms() - began)
     if Reads.Open() then
       readPriced, readDeals = readPriced + derived - made, readDeals + deals - dealt
     end
     return false
+  elseif fresh.head <= fresh.tail then
+    return false                             -- (the item taken was set aside: a piece of looking)
   end
   fresh.head, fresh.tail = 1, 0
   return true
@@ -569,19 +627,26 @@ local function Next(job)
     return job.pending
   end
   job.pending, job.why = Take(back, BACK), nil
-  if not job.pending and sweepAsked then
+  if job.pending then
+    return job.pending
+  end
+  if sweepAsked then
     job.swept = true
     sweepAsked, sweepLeft = false, Items.Count()
     sweepAt = sweepAt <= sweepLeft and sweepAt or 1
     sweepHour = floor(Clock.Seconds() / 3600)
   end
-  if not job.pending and sweepLeft > 0 then
+  if sweepLeft > 0 then
     job.pending, job.why = Look()
   end
   return job.pending
 end
-function backJob.weigh(job)
-  return Weight(job, Next(job))
+function backJob.weigh(job)          -- (judged at every weighing, as the FRESH job's)
+  local item = Next(job)
+  if item and not Fits(job, item) then
+    job.pending, job.why, item = nil, nil, nil       -- (one set aside is a piece of looking)
+  end
+  return Weight(job, item)
 end
 function backJob.each(job)
   local item, why = job.pending, job.why     -- (what its weighing found: a piece is never other than weighed)
@@ -590,7 +655,9 @@ function backJob.each(job)
     if why then
       dueWhy[why] = dueWhy[why] + 1
     end
+    local began = Clock.Ms()
     Make(item, Clock.Seconds())
+    Took(job.units, Clock.Ms() - began)
     backMade = backMade + 1
   end
   -- How far it is: what is left to look at, of the most there was to look at since the job began.
@@ -607,12 +674,14 @@ function backJob.each(job)
     Log.Add("engine N01", "index: %.0f item(s) made anew in the background, %.1f s after the first was asked for; %.0f " ..
       "item(s) in all; the sweep made %.0f never made since the UI loaded, %.0f kept from before it, %.0f marked, " ..
       "%.0f made under other settings or another outside table, %.0f made a day ago or more, %.0f with a listing " ..
-      "run out%s", backMade, (Clock.Ms() - job.life.addedMs) / 1000, Items.Count(), dueWhy[DUE_NEVER],
-      dueWhy[DUE_KEPT], dueWhy[DUE_MARKED], dueWhy[DUE_VERSIONS], dueWhy[DUE_OLD], dueWhy[DUE_ENDED], lastQueued and string.format(
+      "run out; %.0f too long for a light frame set aside since the last such line, %.0f waiting now for a trader's " ..
+      "screen or the add-on's%s", backMade, (Clock.Ms() - job.life.addedMs) / 1000, Items.Count(), dueWhy[DUE_NEVER],
+      dueWhy[DUE_KEPT], dueWhy[DUE_MARKED], dueWhy[DUE_VERSIONS], dueWhy[DUE_OLD], dueWhy[DUE_ENDED], asideSaid, asideCount,
+      lastQueued and string.format(
       "; the last read, of %s, asked %.0f pricing(s): %.0f made while it ran (%.0f of a deal), at most %.0f " ..
       "still waiting as a page's came", lastTrader > 0 and select(2, Traders.Guild(lastTrader)) or "?", lastQueued, lastPriced,
       lastDeals, lastWaiting) or "")
-    lastQueued = nil
+    lastQueued, asideSaid = nil, 0
   end
   Signal.Emit("index settled", job.swept)
   return true
@@ -625,6 +694,8 @@ function Index.Reset(now)
   freshJob.pending, backJob.pending = nil, nil
   sweepAsked, sweepDue, needed, sweepHour = false, false, false, -1
   readQueued, readPriced, readDeals, readWaiting, burst, lastQueued = 0, 0, 0, 0, false, nil
+  aside, isAside, asideCount, asideSaid = {}, {}, 0, 0
+  makeRate, tookMs, tookUnits = nil, 0, 0
   for trader in pairs(goneAt) do
     goneAt[trader] = nil
   end
@@ -634,6 +705,25 @@ function Index.Reset(now)
 end
 
 Signal.On("item touched", Index.Touch)
+
+-- At a trader's screen or a screen of the add-on's the items set aside are queued for the BACKGROUND job.
+Signal.On(Work.DOING, function(what)
+  if what ~= Work.TRADING or asideCount == 0 then
+    return
+  end
+  for i = 1, asideCount do
+    local item = aside[i]
+    local n1 = Pages.Get(P1, item) or 0
+    aside[i], isAside[item] = nil, nil
+    if n1 % 16 < BACK then
+      Flag(item, n1, BACK)
+      back.tail = back.tail + 1
+      back[back.tail] = item
+    end
+  end
+  asideCount = 0
+  AddJobs()
+end)
 
 Signal.On("item folded", function(from, into)
   Index.Touch(from)

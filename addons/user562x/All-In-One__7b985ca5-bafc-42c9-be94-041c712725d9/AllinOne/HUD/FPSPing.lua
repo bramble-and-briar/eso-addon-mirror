@@ -510,6 +510,15 @@ function PF:OnPlayerActivated()
     self:Refresh()
 end
 
+function PF:IsShown()
+    return SV().perfShow == true
+end
+
+function PF:SetShown(value)
+    SV().perfShow = value == true
+    self:Refresh()
+end
+
 function PF:ResetSkipKeys()
     return scope:ResetSkipKeys()
 end

@@ -1,6 +1,8 @@
 -- Read-only progress projections; live Antiquities adapter, no new SavedVariables.
-ESOCharacterAudit_Progress={}
-local P=ESOCharacterAudit_Progress
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.Progress={}
+local P=ECA.Progress
 local function text(x) return type(x)=='string' and x:gsub('%^%a+','') or '' end
 local function label(x,fallback) local s=text(x);return s~='' and s or fallback end
 local function integer(x) return type(x)=='number' and x>=0 and x%1==0 end
@@ -11,7 +13,7 @@ local function sortName(a,b) return a.name<b.name end
 -- Session-only index: no copied library catalog and no SavedVariables duplication.
 local function positive(v) return integer(v) and v>0 end
 local function api(name,...) if type(P.ReadAntiquity)=='function' then return P.ReadAntiquity(name,...) end end
-local function library(name,...) local l=LibLeadDrop;local f=type(l)=='table' and l[name];if type(f)~='function' then return nil end;local ok,v=pcall(f,...);if ok then return v end end
+local function library(name,...) local l=LibLeadDrop;local f=type(l)=='table' and l[name];if type(f)~='function' then return nil end;local ok,v=pcall(f,...);if ok then return v end; if ECA.ReportReadFailure then ECA.ReportReadFailure("LibLeadDrop."..name,v) end end
 local function available() return api('IsUnitInCombat','player')==false end
 local index
 local function catalog()
@@ -74,7 +76,7 @@ function P.Mythics(r)
  local out={items={},guideCount=0};local seen={}
  local idx=catalog()
  for _,s in ipairs((r.stickerBook or {}).sets or {}) do
-  local a=ESOCharacterAudit_Guide.SetSource(s);local id=s.id
+  local a=ECA.Guide.SetSource(s);local id=s.id
   if a.kind=='Mythic' and id~=nil and not seen[id] then
    seen[id]=true;local name=label(s.name,'Set '..tostring(id));local c=count(s.pieces or {});local known
    if c.missing>0 then known=false elseif c.known>0 and c.unknown==0 then known=true end
@@ -130,7 +132,7 @@ function P.SkillGroupName(g)
 end
 function P.SkillQuests(r,g)
  local items={};local seen={};local indexed={}
- for _,q in ipairs(ESOCharacterAudit_Quests.All(r.questNavigator or {})) do indexed[q.id]=q end
+ for _,q in ipairs(ECA.Quests.All(r.questNavigator or {})) do indexed[q.id]=q end
  for _,id in ipairs(type(g.questIds)=='table' and g.questIds or {}) do if positive(id) and not seen[id] then
   seen[id]=true;local q=indexed[id];local completed=skillRead('GetCompletedQuestInfo',id);local known
   if type(completed)=='string' then known=completed~='' end
@@ -183,7 +185,7 @@ function P.Scribing(r)
  for _,list in ipairs({out.abilities,out.scripts}) do for _,v in ipairs(list) do
   if conflicts[v.itemId] then v.itemId=nil end
   v.loc,v.shared={},{}
-  if v.itemId then out.mappedItems[v.itemId]=true;v.loc,v.shared=ESOCharacterAudit_Storage.Locations(r,v.itemId) end
+  if v.itemId then out.mappedItems[v.itemId]=true;v.loc,v.shared=ECA.Storage.Locations(r,v.itemId) end
  end end
  out.grimoireCounts=count(out.abilities);out.scriptCounts=count(out.scripts);return out
 end
@@ -213,10 +215,10 @@ local researchSnapshot,researchIndex
 function P.ResearchMatches(r,c,l,t)
  if researchSnapshot~=r then
   researchSnapshot=r;researchIndex={}
-  local S=ESOCharacterAudit_Storage
+  local S=ECA.Storage
   for _,x in ipairs(S.Build(r).all) do
    local a=x.link and (r.researchLinks or {})[x.link];local p=x.location
-   if a and not p.key:match(':worn$') and not ESOCharacterAudit_Presentation.IsEquipped(p.name) and p.category~='craft' then
+   if a and not p.key:match(':worn$') and not ECA.Presentation.IsEquipped(p.name) and p.category~='craft' then
     local key=researchKey(a[1],a[2],a[3]);local b=researchIndex[key] or {own={},shared={},items={}};researchIndex[key]=b
     local lab=S.Label(p);local dest=(p.category=='guild' or p.category=='unknown') and b.shared or b.own
     local found=false;for _,v in ipairs(dest) do if v==lab then found=true;break end end;if not found then dest[#dest+1]=lab end

@@ -19,14 +19,10 @@
 --                                "the scene's framing" else (the add-on's own scene): the framing and fragments of
 --                                the game's own preview scenes (gamepadingamescenes.lua:435-443). nil where the
 --                                preview's fragment did not show (no scene shown)
---   Preview.Showing() -> previews, available   whether the game previews an item now (IsCurrentlyPreviewing: about
---                                400 ms after a preview that rendered, on the console), and whether it says a preview
---                                may be shown (IsCharacterPreviewingAvailable: the game's own gate before it applies
---                                one, itempreview_shared.lua:728)
 --   Preview.Held() -> words      what the game still holds of what the add-on took for a preview, read from the
 --                                game's own state, as short words; empty where all was given back. Whether the game
 --                                previews is no part of it: it may say so a moment after the end, as it says so
---                                only a moment after the start (Preview.Showing)
+--                                only a moment after the start (IsCurrentlyPreviewing)
 --
 -- What it takes, each with its undo, newest given back first:
 --   the preview type             one object of the add-on's in ITEM_PREVIEW_GAMEPAD.previewTypeObjects under KEY
@@ -173,10 +169,6 @@ function Preview.Show(link, take)
   end
   preview:SharedPreviewSetup(KEY, link)
   return how
-end
-
-function Preview.Showing()
-  return IsCurrentlyPreviewing() == true, IsCharacterPreviewingAvailable() == true
 end
 
 function Preview.Held()

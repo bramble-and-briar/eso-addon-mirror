@@ -62,6 +62,11 @@
 -- at once when the box is left, or when one change adds or takes off JUMP letters or more (James: "a
 -- multi-character jump means search now"), as the PlayStation's keyboard hands the whole text over in one change
 -- as it closes, where a key typed adds or takes off one. The text alone tells which: no platform call. A wait still pending as the row is given back (the page hidden) is dropped, told to no one.
+-- The box shows its text from the start whenever it is not typed in, however the text came (set by the page, as the
+-- lookup's item name, or typed and the keyboard closed): the engine leaves an edit box's cursor at the end of a text
+-- and draws the stretch that keeps the cursor in sight, so a text wider than the box showed its tail (his console,
+-- 2026-12-16: "used Necklace" for Exemplary Infused Necklace), which the game's own keyboard search mends the same
+-- way (tradinghousenamesearchautocomplete_keyboard.lua:102-104). While it is typed in, the cursor is the game's.
 local GM = GuildMarket
 local Guard = GM.Guard
 local Controls = GM.Controls
@@ -336,9 +341,17 @@ function Told(self)
   end
 end
 
+-- The box's cursor to the start of its text, where it is not typed in (the header's rule).
+local function FromStart(self)
+  if not self.edit:HasFocus() then
+    self.edit:SetCursorPosition(0)
+  end
+end
+
 -- A change of the box's text: told at once where it adds or takes off JUMP letters or more, else once the pause
 -- has passed.
 local function Changed(self)
+  FromStart(self)
   local text = self.edit:GetText() or ""
   local moved = math.abs(#text - #self.typed)
   self.typed = text
@@ -430,11 +443,13 @@ function Filters:Show(list, values)
   self.edit:SetDefaultText(words.label)
   self.typed = self.values[words.id]
   self.edit:SetText(self.typed)
+  FromStart(self)
   local offChanged = Controls.On(self.edit, "OnTextChanged", "the search box", function()
     Changed(self)
   end)
   local offLost = Controls.On(self.edit, "OnFocusLost", "the search box", function()
     Told(self)
+    FromStart(self)
   end)
   return function()
     offChanged()
@@ -522,6 +537,7 @@ function Filters:Reset()
       self.edit:SetText(value)
       self.unwait()
       self.edit:LoseFocus()
+      FromStart(self)
     end
   end
   Aside(self)

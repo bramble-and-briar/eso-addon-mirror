@@ -7,17 +7,40 @@
 --   Choices.Get(screen, name, default)   the choice, or default where none was made
 --   Choices.Set(screen, name, value)     keeps it at once; nil takes it back
 --
--- screen is a place's name ("market") or a part's ("shell"); value is text, a number or a boolean. Until a
--- table is bound the choices live for the session only.
+-- screen is a place's name ("market") or a part's ("shell"); value is text, a number or a boolean. A text is
+-- kept to TEXT_MOST bytes, cut at a whole character (Text.Cut), as it is set and as the saved choices are bound.
+-- Until a table is bound the choices live for the session only.
 local GM = GuildMarket
+local Text = GM.Text
 
 local Choices = {}
 
+-- The most bytes of a text choice: what the Market's search box, the longest text a player gives here, can make:
+-- 60 characters (its maxInputCharacters, ui/Screen.xml) of at most 4 bytes each in UTF-8; 480 as the saved file
+-- writes them at most, under Text.LONGEST. The code's own texts (a tab, a sort, the ids of a set left out: under 100
+-- bytes with every category but one) are shorter.
+local TEXT_MOST = 240
+
 local kept = {}
+
+-- A choice's value as it is kept.
+local function Kept(value)
+  if type(value) == "string" then
+    return Text.Cut(value, TEXT_MOST)
+  end
+  return value
+end
 
 function Choices.Bind(saved)
   if type(saved) ~= "table" then
     error("Choices.Bind takes the saved table of choices", 2)
+  end
+  for _, names in pairs(saved) do
+    if type(names) == "table" then
+      for name, value in pairs(names) do
+        names[name] = Kept(value)
+      end
+    end
   end
   for screen, names in pairs(kept) do
     local into = saved[screen]
@@ -46,7 +69,7 @@ function Choices.Set(screen, name, value)
     names = {}
     kept[screen] = names
   end
-  names[name] = value
+  names[name] = Kept(value)
 end
 
 GM.Choices = Choices

@@ -42,6 +42,8 @@
 -- whole:
 --   Meter.Hear(frame, call)   frame(ms) as each frame's update returns, with its milliseconds; call(label) as each
 --                             call made directly inside a door returns
+--   Meter.Doors(door)         door(label, ms, at) as each outermost door returns: its milliseconds and the clock as
+--                             it was entered (diag's Hitches)
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
@@ -64,6 +66,7 @@ local WITHIN_NAMED = 8      -- calls within the doors named on a line
 
 local FRAME = "frame"       -- the door of the frame's update (Loop's Events.Every)
 local onFrame, onCall = nil, nil   -- Meter.Hear's
+local onDoor = nil                 -- Meter.Doors'
 local abs = math.abs
 
 -- A change as a line words it: what rounds to nothing is 0, never "-0.00".
@@ -252,6 +255,9 @@ local function Leave(label)
   if onFrame and label == FRAME then
     onFrame(ms)
   end
+  if onDoor then
+    onDoor(label, ms, atMs)
+  end
   if markPool then
     Look(pool)
   end
@@ -337,6 +343,10 @@ end
 
 function Meter.Hear(frame, call)
   onFrame, onCall = frame, call
+end
+
+function Meter.Doors(door)
+  onDoor = door
 end
 
 GM.Meter = Meter

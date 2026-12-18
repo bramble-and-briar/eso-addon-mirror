@@ -128,7 +128,7 @@ local SELLERS = Column("sellers", "Sellers", "down", "figure",
 local UPDATED = Column("updated", "Updated", "down", "figure",
   "How long ago new listings were last read there, by a full scan or one that stopped early.")
 local SOLD = Column("soldPerDay", "Sold/Day", "down", "figure",
-  "About how many listings sell there a day. \"~\" marks an estimate from two full scans of this trader week more than 2 hours apart; on your own guild, its real figure from its sales history follows in parentheses, or stands alone where there is no estimate yet. Gold where the trader is busy.")
+  "About how many listings sell there a day. \"~\" marks an estimate from two full scans of this trader week more than 2 hours apart; on your own guild, its real figure from its sales history follows in parentheses, or stands alone where there is no estimate yet. Teal where the trader is busy.")
 -- What every sell rate's sentence begins with: the one place that says what the figure is.
 local RATE = "Of every 100 listings standing there, about how many sell a day. "
 

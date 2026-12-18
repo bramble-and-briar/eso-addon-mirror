@@ -13,6 +13,12 @@
 local TT = FurysTankTools
 
 local TAUNT_IDS   = { 38254, 38541 }
+-- 2026.12.17.02: area taunts (Update 52: Unstoppable, Goading Smash and Vault, Tormentor) may put
+-- a taunt effect with an id of its own on the mobs. Any effect of yours on a mob that the game
+-- marks as a taunt (ability type "set target", the same test as the crosshair warning) and whose
+-- id is not known yet is learned: kept in the saved settings and listened for like the others.
+local knownTaunt = { [38254] = true, [38541] = true }
+local extraIds = {}          -- learned ids in use now (listened for while the list tracks)
 local COUNTER_ID  = 52790
 local IMMUNE_ID   = 52788
 local LOST_SHOW   = 3000      -- ms a dropped taunt stays on the list, flashing red
@@ -210,7 +216,7 @@ end
 local function BossTaunted(tag)
     for index = 1, GetNumBuffs(tag) do
         local _, _, _, _, _, _, _, _, _, _, abilityId = GetUnitBuffInfo(tag, index)
-        if abilityId == TAUNT_IDS[1] or abilityId == TAUNT_IDS[2] then return true end
+        if knownTaunt[abilityId] then return true end
     end
     return false
 end
@@ -780,6 +786,8 @@ local function CheckSound(sv, now)
     if play then TT.PlayTauntSound() end
 end
 
+local shownTitle = "Taunts"
+
 local function Update()
     local sv = TT.SV()
     local T = TT.Theme
@@ -832,6 +840,23 @@ local function Update()
         end
     end
     HideRows(count + 1)
+    -- 2026.12.17.02: how many of your mobs an area taunt would take now (Update 52: a mob with no
+    -- taunt or 5 seconds or less left on it, and not taunt immune). Their rows are the orange,
+    -- red and blue ones.
+    local titleText = "Taunts"
+    if sv.listAreaReady then
+        local ready = 0
+        for _, mob in pairs(mobs) do
+            if mob.mine and mob.immuneEnd <= now and (mob.lostAt or mob.fadedAt or mob.endMs - now <= WARN_AT) then
+                ready = ready + 1
+            end
+        end
+        if ready > 0 then titleText = string.format("Taunts   %d ready for area taunt", ready) end
+    end
+    if titleText ~= shownTitle then
+        shownTitle = titleText
+        title:SetText(titleText)
+    end
     title:SetHidden(count == 0)
     win:SetHeight(PAD * 2 + 22 + math.max(count, 1) * ROW_H)
     box:SetHidden(count == 0)
@@ -852,10 +877,51 @@ end
 ------------------------------------------------------------------------------
 -- Switching on and off
 ------------------------------------------------------------------------------
+local registered = false
+
+local function ListenTaunt(id)
+    local name = NAME .. "Taunt" .. id
+    EVENT_MANAGER:RegisterForEvent(name, EVENT_EFFECT_CHANGED, OnTaunt)
+    EVENT_MANAGER:AddFilterForEvent(name, EVENT_EFFECT_CHANGED,
+        REGISTER_FILTER_ABILITY_ID, id,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    -- Another player's taunt with this id (the first id has its own listener below).
+    if id ~= TAUNT_IDS[1] and id ~= TAUNT_IDS[2] then
+        EVENT_MANAGER:RegisterForEvent(NAME .. "Other" .. id, EVENT_EFFECT_CHANGED, OnOtherTaunt)
+        EVENT_MANAGER:AddFilterForEvent(NAME .. "Other" .. id, EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, id)
+    end
+end
+
+local PLAYER_TAGS = { player = true, group = true, companion = true }
+
+-- An effect of yours that the game marks as a taunt, with an id not known yet: learn it.
+local function OnFindTaunt(_, changeType, slot, effectName, unitTag, beginTime, endTime, stackCount, iconName,
+        buffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType)
+    if abilityType ~= ABILITY_TYPE_SETTARGET or knownTaunt[abilityId] then return end
+    if abilityId == COUNTER_ID or abilityId == IMMUNE_ID then return end
+    local prefix = string.match(unitTag, "^%a+")
+    if prefix and PLAYER_TAGS[prefix] then return end
+    knownTaunt[abilityId] = true
+    extraIds[#extraIds + 1] = abilityId
+    TT.SV().tauntIdsLearned[abilityId] = true
+    if registered then ListenTaunt(abilityId) end
+    if debugOn then
+        TT.Msg(string.format("New taunt effect learned: %s (id %d) on %s", TT.PlainName(effectName), abilityId, TT.PlainName(unitName)))
+    end
+    OnTaunt(nil, changeType, slot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType,
+        effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType)
+end
+
 local function Unregister()
+    registered = false
     for _, id in ipairs(TAUNT_IDS) do
         EVENT_MANAGER:UnregisterForEvent(NAME .. "Taunt" .. id, EVENT_EFFECT_CHANGED)
     end
+    for _, id in ipairs(extraIds) do
+        EVENT_MANAGER:UnregisterForEvent(NAME .. "Taunt" .. id, EVENT_EFFECT_CHANGED)
+        EVENT_MANAGER:UnregisterForEvent(NAME .. "Other" .. id, EVENT_EFFECT_CHANGED)
+    end
+    EVENT_MANAGER:UnregisterForEvent(NAME .. "Find", EVENT_EFFECT_CHANGED)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Other", EVENT_EFFECT_CHANGED)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Slot", EVENT_ACTION_SLOT_ABILITY_USED)
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Hit", EVENT_COMBAT_EVENT)
@@ -871,13 +937,19 @@ local function Unregister()
 end
 
 local function Register()
-    for _, id in ipairs(TAUNT_IDS) do
-        local name = NAME .. "Taunt" .. id
-        EVENT_MANAGER:RegisterForEvent(name, EVENT_EFFECT_CHANGED, OnTaunt)
-        EVENT_MANAGER:AddFilterForEvent(name, EVENT_EFFECT_CHANGED,
-            REGISTER_FILTER_ABILITY_ID, id,
-            REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    registered = true
+    for _, id in ipairs(TAUNT_IDS) do ListenTaunt(id) end
+    -- Learned taunt ids, saved from earlier sessions.
+    for id in pairs(TT.SV().tauntIdsLearned) do
+        if not knownTaunt[id] then
+            knownTaunt[id] = true
+            extraIds[#extraIds + 1] = id
+        end
     end
+    for _, id in ipairs(extraIds) do ListenTaunt(id) end
+    EVENT_MANAGER:RegisterForEvent(NAME .. "Find", EVENT_EFFECT_CHANGED, OnFindTaunt)
+    EVENT_MANAGER:AddFilterForEvent(NAME .. "Find", EVENT_EFFECT_CHANGED,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
     -- 1.0.37: the Taunt effect from anyone (OnOtherTaunt skips your own), and your own skill
     -- presses and direct hits for "taunt didn't land".
     -- Only the first Taunt id: it is the one on the mob (the second sits on the tank).

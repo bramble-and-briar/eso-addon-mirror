@@ -1,12 +1,14 @@
 -- Read-only dashboard: presentation of the last completed character snapshot.
-ESOCharacterAudit_UI = {}
-local U=ESOCharacterAudit_UI
-local VERSION=ESOCharacterAudit_Live.VERSION
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.UI = {}
+local U=ECA.UI
+local VERSION=ECA.Live.VERSION
 local C={gold={.91,.75,.39,1},green={.39,.81,.64,1},amber={.98,.66,.34,1},blue={.43,.73,.94,1},muted={.59,.65,.73,1},white={.91,.94,.97,1},bg={.035,.052,.078,.98},card={.075,.105,.145,1},edge={.19,.24,.32,1}}
 local tabs={'Goals','Overview','Character','Sets','Traits','Recipes','Motifs','Collectibles','Progress','Quests','Inventory','Shopping','Zones'}
 local function n(v) return type(v)=='number' and v or 0 end
 local function str(v) return v==nil and '?' or tostring(v) end
-local P=ESOCharacterAudit_Presentation
+local P=ECA.Presentation
 local function title(v) return tostring(v or 'Unnamed'):gsub('%^%a+','') end
 local function sum(k,m,u) return {known=n(k),missing=n(m),unknown=n(u)} end
 local function add(t,name,detail,known,action,k,m,u)
@@ -56,15 +58,15 @@ local function metrics(r)
     for _,c1 in pairs((r.lore or {}).categories or {}) do for _,b in pairs(c1.collections or {}) do if not b.hidden then combine(v.Progress,counts(b.books,'known')) end end end
     return v
 end
-local Storage=ESOCharacterAudit_Storage
+local Storage=ECA.Storage
 local function owned(r,id) return Storage.AllLabels(r,id) end
 local function rows(r,tab,detail,now,query)
     local t={}
-    local guide=ESOCharacterAudit_Guide
-    local I=ESOCharacterAudit_Integrations
+    local guide=ECA.Guide
+    local I=ECA.Integrations
     local function price(p) return p and (' | '..I.PriceText(p)) or '' end
     if tab=='Zones' then
-        local Z=ESOCharacterAudit_Zones; local Q=ESOCharacterAudit_Quests; local G=ESOCharacterAudit_Goals; local b=Z.Build(r)
+        local Z=ECA.Zones; local Q=ECA.Quests; local G=ECA.Goals; local b=Z.Build(r)
         local function region(a,label) if a then add(t,label or a.name,Z.Summary(a),nil,{key='zoneRegion',name=a.name,zoneKey=a.key,parent=detail}) end end
         if not detail then
             add(t,'Smart Farming Planner','Plan one visit using recorded quests, exploration and collection targets.',nil,{key='farmHome',name='Smart Farming Planner'})
@@ -73,7 +75,7 @@ local function rows(r,tab,detail,now,query)
             add(t,'All regions and locations',#b.zones..' named regions / acquisition locations in saved data',nil,{key='zoneList',name='All regions and locations'})
             local scan=r.zoneExplorer or {}; local attempt=r.zoneExplorerAttempt or {}; add(t,'Data coverage & limitations',(scan.reason or 'Exploration not scanned. Quest and set sources use existing saved data.')..' | Zone Guide counts are game-reported; indexed quests are incomplete. DLC access and special sources not verified.'); if attempt.status=='unavailable' and scan.status~='unavailable' then add(t,'Last refresh unavailable',attempt.reason or 'Previous saved progress retained.') end
         elseif detail.key:sub(1,4)=='farm' then
-            local F=ESOCharacterAudit_Farming; local S=ESOCharacterAudit_Shopping; local plan=F.Filter(r);local st=F.Settings(r.farming)
+            local F=ECA.Farming; local S=ECA.Shopping; local plan=F.Filter(r);local st=F.Settings(r.farming)
             local function view(k,name,zoneKey,parent) return {key=k,name=name,zoneKey=zoneKey,parent=parent} end
             local function pick(p,label) if p then add(t,label or p.zone.name,F.Summary(p),nil,view('farmRegion',p.zone.name,p.zone.key,detail)) end end
             local function change(field,value) return {key='farmSetting',field=field,value=value} end
@@ -159,7 +161,7 @@ local function rows(r,tab,detail,now,query)
         end
         return t
     elseif tab=='Goals' then
-        local G=ESOCharacterAudit_Goals
+        local G=ECA.Goals
         if detail and detail.key=='questCard' or detail and detail.key=='questLocations' then return rows(r,'Quests',detail,now,query) end
         if detail and detail.key:sub(1,4)=='farm' then return rows(r,'Zones',detail,now,query) end
         if detail and ({mythics=true,mythicCard=true,skillPoints=true,skillSources=true,skillZones=true,skillSourceGroup=true,skillQuestList=true,skillQuestCard=true,scribing=true,scribeScript=true,scribeGrimoire=true,scribeScripts=true,scribeGrimoires=true})[detail.key] then return rows(r,'Progress',detail,now,query) end
@@ -174,7 +176,7 @@ local function rows(r,tab,detail,now,query)
                 add(t,g.name,g.detail,nil,action);t[#t].goalStatus=count and tostring(count) or 'GUIDE';t[#t].goalColor=g.color
             end
         elseif detail.key=='goalTodayItems' then
-            local S=ESOCharacterAudit_Shopping;local Q=ESOCharacterAudit_Quests
+            local S=ECA.Shopping;local Q=ECA.Quests
             for _,g in ipairs(G.Today(r,detail.category)) do if g.key==detail.category then
                 for _,x in ipairs(g.items) do
                     if g.key=='turnin' or g.key=='active' or g.key=='saved' then
@@ -193,24 +195,24 @@ local function rows(r,tab,detail,now,query)
                 for _,key in ipairs(G.StorageGroupNames) do local a=coverage[key];local count=groups[key] or 0;add(t,key,count..' candidates | '..a.locations..' recorded locations | '..a.slots..' recorded slots'..(a.locations==0 and ' | Not observed' or ' | Verify availability'),nil,{key='goalStorageGroup',name=key,category='storage',storageGroup=key,parent=detail});t[#t].goalStatus=tostring(count);t[#t].goalColor=count>0 and 'green' or 'muted';t[#t].summary=true end
                 if #items==0 then add(t,'No recorded missing items in storage','0 candidates in the recorded snapshot. This does not prove that unobserved or stale storage has no missing items. Inventory shows coverage.');t[#t].summary=true end
             else
-                for _,g in ipairs(items) do add(t,g.name,G.Summary(g),false,{key='goalCard',name=g.name,goal=g,parent=detail});local S=ESOCharacterAudit_Shopping;t[#t].goalStatus,t[#t].goalColor=S.Recommend(g,r.shopping or {}) end
+                for _,g in ipairs(items) do add(t,g.name,G.Summary(g),false,{key='goalCard',name=g.name,goal=g,parent=detail});local S=ECA.Shopping;t[#t].goalStatus,t[#t].goalColor=S.Recommend(g,r.shopping or {}) end
             end
         elseif detail.key=='goalCategory' or detail.key=='goalGroup' or detail.key=='goalStorageGroup' then
             local items=detail.key=='goalGroup' and detail.goal.items or G.Category(r,detail.category);if detail.key=='goalStorageGroup' then local selected={};for _,g in ipairs(items or {}) do for _,key in ipairs(G.StorageGroups(g,r)) do if key==detail.storageGroup then selected[#selected+1]=g;break end end end;items=selected end
             for _,g in ipairs(items or {}) do
-                local S=ESOCharacterAudit_Shopping;local Q=ESOCharacterAudit_Quests
+                local S=ECA.Shopping;local Q=ECA.Quests
                 if g.kind=='quest' then local q=g.piece;add(t,q.name,Q.Summary(q),nil,{key='questCard',name=q.name,quest=q,parent=detail});t[#t].quest=q;t[#t].goalStatus=Q.Status(q);t[#t].goalColor=Q.Color(q)
                 else add(t,g.name,G.Summary(g),false,{key=g.items and 'goalGroup' or 'goalCard',name=g.name,goal=g,parent=detail});if g.items then t[#t].goalStatus=g.missing..' missing';t[#t].goalColor='gold' else t[#t].goalStatus,t[#t].goalColor=S.Recommend(g,r.shopping or {}) end end
             end
         elseif detail.key=='goalCard' then
-            local current=ESOCharacterAudit_Shopping.Current(r,detail.goal) or detail.goal
+            local current=ECA.Shopping.Current(r,detail.goal) or detail.goal
             for _,g in ipairs(G.Card(current)) do
                 add(t,g.name,g.detail)
             end
         end
         return t
     elseif tab=='Shopping' then
-        local S=ESOCharacterAudit_Shopping; local st=S.Settings(r.shopping); local b=S.Build(r,st)
+        local S=ECA.Shopping; local st=S.Settings(r.shopping); local b=S.Build(r,st)
         local function entry(x,parent)
             local status,color=S.Recommend(x,st); local q=S.Price(x)
             add(t,x.name,S.Summary(x,st),false,{key='shopCard',name=x.name,goal=x,parent=parent}); t[#t].goalStatus=status; t[#t].goalColor=color; if S.Eligibility(x) then t[#t].shopGoal=x end
@@ -252,7 +254,7 @@ local function rows(r,tab,detail,now,query)
         end
         return t
     elseif tab=='Quests' then
-        local Q=ESOCharacterAudit_Quests; local c=r.questNavigator or {}; local latest=c.latest or {}; local journal=c.journal or r.quests or {}
+        local Q=ECA.Quests; local c=r.questNavigator or {}; local latest=c.latest or {}; local journal=c.journal or r.quests or {}
         local function questRow(q,parent)
             add(t,q.name,Q.Summary(q),nil,{key='questCard',name=q.name,quest=q,parent=parent}); t[#t].goalStatus=Q.Status(q); t[#t].goalColor=Q.Color(q); t[#t].quest=q
         end
@@ -342,7 +344,7 @@ local function rows(r,tab,detail,now,query)
     elseif tab=='Sets' then
         if detail and detail.key=='piece' then
             local s,p=detail.set,detail.piece; local a=guide.SetSource(s)
-            add(t,'01. Set',s.name); add(t,'02. Location',table.concat(a.zones,', ')); add(t,'03. Acquisition',guide.PieceHint(s,p)); add(t,'04. Inventory',detail.loc~='' and detail.loc or 'No match in scanned storage or cache'); add(t,'05. Collection',p.unlocked==true and 'Collected' or p.unlocked==false and 'Missing' or 'Unknown'); add(t,'06. Source quality',a.status); if (s.libSource or {}).dlcName and s.libSource.dlcName~='' then add(t,'Set release / DLC (LibSets)',s.libSource.dlcName..' | Not proof of access') end; for _,ref in ipairs((s.libSource or {}).zoneRefs or {}) do add(t,'Source access: '..ref.name,ESOCharacterAudit_Zones.AccessLabel(ESOCharacterAudit_Zones.Access(ref))) end; if p.ttc then add(t,'07. Market estimate',I.PriceText(p.ttc)..' | Representative link, not a guaranteed sale') end; for i,v in ipairs((s.libSource or {}).details or {}) do add(t,'LibSets source '..i,v) end
+            add(t,'01. Set',s.name); add(t,'02. Location',table.concat(a.zones,', ')); add(t,'03. Acquisition',guide.PieceHint(s,p)); add(t,'04. Inventory',detail.loc~='' and detail.loc or 'No match in scanned storage or cache'); add(t,'05. Collection',p.unlocked==true and 'Collected' or p.unlocked==false and 'Missing' or 'Unknown'); add(t,'06. Source quality',a.status); if (s.libSource or {}).dlcName and s.libSource.dlcName~='' then add(t,'Set release / DLC (LibSets)',s.libSource.dlcName..' | Not proof of access') end; for _,ref in ipairs((s.libSource or {}).zoneRefs or {}) do add(t,'Source access: '..ref.name,ECA.Zones.AccessLabel(ECA.Zones.Access(ref))) end; if p.ttc then add(t,'07. Market estimate',I.PriceText(p.ttc)..' | Representative link, not a guaranteed sale') end; for i,v in ipairs((s.libSource or {}).details or {}) do add(t,'LibSets source '..i,v) end
             return t
         end
         for _,s in ipairs((r.stickerBook or {}).sets or {}) do
@@ -355,7 +357,7 @@ local function rows(r,tab,detail,now,query)
     elseif tab=='Traits' then
         for key,c in pairs(r.crafting or {}) do for i,l in ipairs(c.research or {}) do
             local k,m,u=counts(l.traits,'known'); local id=key..i
-            if detail and detail.key==id then for ti,p in ipairs(l.traits or {}) do local a=ESOCharacterAudit_Progress.ResearchMatches(r,c.id,i,ti);local hint=n(p.remaining)>0 and ('Research in progress: '..math.ceil(p.remaining/60)..' min at scan') or title(l.name);if p.known==false and n(p.remaining)<=0 then if #a.items>0 then hint=hint..' | Candidate: '..table.concat(a.items,'; ') elseif not r.researchLinks then hint=hint..' | Research matches not refreshed' end end;add(t,p.name or ('Trait '..str(p.type)),hint,p.known);if p.known==false and n(p.remaining)>0 then t[#t].goalStatus='RESEARCHING';t[#t].goalColor='blue' end end
+            if detail and detail.key==id then for ti,p in ipairs(l.traits or {}) do local a=ECA.Progress.ResearchMatches(r,c.id,i,ti);local hint=n(p.remaining)>0 and ('Research in progress: '..math.ceil(p.remaining/60)..' min at scan') or title(l.name);if p.known==false and n(p.remaining)<=0 then if #a.items>0 then hint=hint..' | Candidate: '..table.concat(a.items,'; ') elseif not r.researchLinks then hint=hint..' | Research matches not refreshed' end end;add(t,p.name or ('Trait '..str(p.type)),hint,p.known);if p.known==false and n(p.remaining)>0 then t[#t].goalStatus='RESEARCHING';t[#t].goalColor='blue' end end
             elseif not detail then add(t,l.name,key:gsub('CRAFTING_TYPE_','')..'  |  '..k..' / '..(k+m+u)..' known',state(sum(k,m,u)),{key=id,name=l.name},k,m,u) end
         end end
     elseif tab=='Recipes' then
@@ -389,7 +391,7 @@ local function rows(r,tab,detail,now,query)
         end
     elseif tab=='Progress' then
         if detail and detail.key=='dataStatus' then
-            for _,v in ipairs(ESOCharacterAudit_State.Coverage(r,now)) do add(t,v.name,v.detail) end
+            for _,v in ipairs(ECA.State.Coverage(r,now)) do add(t,v.name,v.detail) end
         elseif not detail then
             add(t,'Skill points','Unspent points, skyshards and USPF reward sources',nil,{key='skillPoints',name='Skill points'})
             add(t,'Mythics','Sticker Book, live Antiquities and LibLeadDrop hints',nil,{key='mythics',name='Mythics'})
@@ -407,14 +409,14 @@ local function rows(r,tab,detail,now,query)
         elseif detail.key=='goals' then
             add(t,'What should I do today?','Open the unified daily plan in Goals.',nil,{key='openToday',name='What should I do today?'})
         elseif detail.key=='budget' then
-            local g=r.integrations or {};local pp=g.prices or {};local budget=ESOCharacterAudit_Shopping.CollectionBudget(r)
+            local g=r.integrations or {};local pp=g.prices or {};local budget=ECA.Shopping.CollectionBudget(r)
             for _,k in ipairs({'missingSets','missingMotifs','missingRecipes'}) do local b=budget[k];add(t,k,(b.suggestedCount>0 and string.format('%.0fg suggested subtotal',b.totalSuggested) or 'No suggested quotes')..string.format(' | %d suggested / %d quoted / %d unpriced',b.suggestedCount,b.priced,b.unpriced)) end
             add(t,'Data coverage & limitations','Personal and shared storage matches excluded pending verification; guild matches are not owned. TTC quotes from last full scan; unknown quotes excluded from totals. Overland pieces, non-Crown motif chapters, mapped recipes only.')
             if pp.recipeMappingAvailable==false then add(t,'Recipe mapping','LCK recipe mapping unavailable; subtotal incomplete') end
             local a=g.sources or {};add(t,'LibSets',a.available and (str(a.sets)..' sets with library data / '..str(a.dropDetails)..' with location details') or 'LibSets unavailable or scan required')
         elseif detail.key=='achievements' then for _,c in ipairs((r.achievements or {}).categories or {}) do for _,a in ipairs(c.items or {}) do add(t,P.AchievementName(a.name),c.name,a.complete) end; for _,s in ipairs(c.subcategories or {}) do for _,a in ipairs(s.items or {}) do add(t,P.AchievementName(a.name),s.name,a.complete) end end end
         elseif detail.key=='mythics' or detail.key=='mythicCard' or detail.key=='skillPoints' or detail.key=='skillZones' or detail.key=='skillSources' or detail.key=='skillSourceGroup' or detail.key=='skillQuestList' or detail.key=='skillQuestCard' or detail.key=='scribing' or detail.key=='scribeGrimoires' or detail.key=='scribeGrimoire' or detail.key=='scribeScripts' or detail.key=='scribeScript' then
-            local D=ESOCharacterAudit_Progress; local key=detail.key
+            local D=ECA.Progress; local key=detail.key
             local function view(k,name,id,slot) return {key=k,name=name,id=id,slot=slot,parent=detail} end
             local function summary(c) return c.known..' known / '..c.missing..' missing / '..c.unknown..' unknown' end
             local function entry(name,description,c,action) add(t,name,description,state(c),action,c.known,c.missing,c.unknown) end
@@ -470,7 +472,7 @@ local function rows(r,tab,detail,now,query)
                         local c=us.by[detail.id];if not c then return t end
                         for _,g in ipairs(c.groups) do if g.key==detail.groupKey then for _,q in ipairs(D.SkillQuests(r,g)) do add(t,q.name,q.known==true and 'Completed before' or q.known==false and 'Not completed | Access and prerequisites unverified' or 'Completion unknown',q.known,q.quest and q.known==false and {key='skillQuestCard',name=q.name,quest=q.quest,parent=detail} or nil) end end end
                     elseif key=='skillQuestCard' then
-                        local Q=ESOCharacterAudit_Quests;local q=Q.Resolve(detail.quest,r.questNavigator or {});local completed=D.ReadSkill and D.ReadSkill('GetCompletedQuestInfo',q.id)
+                        local Q=ECA.Quests;local q=Q.Resolve(detail.quest,r.questNavigator or {});local completed=D.ReadSkill and D.ReadSkill('GetCompletedQuestInfo',q.id)
                         if type(completed)~='string' or completed~='' then info('Quest reward status',type(completed)=='string' and 'Already completed' or 'Unknown; reopen when scan / combat ends');return t end
                         if not Q.IsActive(q) then q.status='NOT COMPLETED' end
                         for _,a in ipairs(Q.Card(q)) do add(t,a.name,a.detail,nil,a.location and {key='questWaypoint',name=a.name,location=a.location} or nil) end
@@ -576,12 +578,12 @@ local function statusText(a,tab)
     return a and 'COMPLETE' or 'MISSING'
 end
 local function goGiver(q,parent)
-    local loc=ESOCharacterAudit_Quests.NavigationChoices(q)
+    local loc=ECA.Quests.NavigationChoices(q)
     if #loc==1 and not loc[1].ambiguous then if U.questMap then U.questMap(loc[1]) end
     elseif #loc>0 then ui.detail={key='questLocations',name='Choose quest giver',quest=q,parent=parent}; clearQuery(); U.Render() end
 end
 local function goMap(q,parent)
-    if ESOCharacterAudit_Quests.IsActive(q) and U.questObjective then U.questObjective(q) else goGiver(q,parent) end
+    if ECA.Quests.IsActive(q) and U.questObjective then U.questObjective(q) else goGiver(q,parent) end
 end
 local function fullScanAge(r,now)
     local t=r.finished or r.time
@@ -591,7 +593,7 @@ end
 local function build()
     if ui.built then return end
     if ui.window then ui.window:SetHidden(true); error('UI initialization previously failed; /reloadui before retry') end
-    local w,h=1000,682; local p=W:CreateTopLevelWindow('ECADashboardWindow'); ui.window=p; p:SetDimensions(w,h); p:SetAnchor(CENTER,GuiRoot,CENTER,0,0); p:SetMovable(false); p:SetMouseEnabled(true); p:SetClampedToScreen(true); p:SetHidden(true); if DT_HIGH then p:SetDrawTier(DT_HIGH) end
+    local w,h=1000,682; local p=W:CreateTopLevelWindow('ECADashboardWindow'); ui.window=p; p:SetDimensions(w,h); p:SetAnchor(CENTER,GuiRoot,CENTER,0,0); p:SetMovable(false); p:SetMouseEnabled(true); p:SetClampedToScreen(true); p:SetHidden(true); p:SetDrawTier(DT_HIGH)
     if p.SetScale then p:SetScale(math.max(.3,math.min(1,(GuiRoot:GetWidth()-30)/w,(GuiRoot:GetHeight()-30)/h))) end
     rect(p,0,0,w,h,C.bg,C.edge); rect(p,0,0,w,3,C.gold); ui.header=label(p,24,14,660,36,'CHARACTER AUDIT','ZoFontWinH1',C.gold); ui.sub=label(p,25,52,760,25,'','ZoFontGame',C.muted)
     button(p,704,20,100,32,'Stop',function() if U.stop then U.stop() end end); button(p,814,20,105,32,'Scan',function() if U.scan then U.scan() end end); button(p,931,20,45,32,'X',close)
@@ -610,7 +612,7 @@ local function build()
     ui.giver=button(ui.list,392,0,175,30,'Show giver on map',function() if ui.detail and ui.detail.quest then goGiver(ui.detail.quest,ui.detail) end end)
     ui.objective=button(ui.list,573,0,185,30,'Show objective',function() if ui.detail and ui.detail.quest and U.questObjective then U.questObjective(ui.detail.quest) end end)
     ui.saveGoal=button(ui.list,764,0,188,30,'Add to My Goals',function() if ui.detail and ui.detail.quest and U.questGoal then U.questGoal(ui.detail.quest); U.Render() end end)
-    ui.shopSave=button(ui.list,764,0,188,30,'Add to shopping',function() local r=U.snapshot and U.snapshot(); if r and r.shopping and ui.detail and ui.detail.goal then local S=ESOCharacterAudit_Shopping; local x=S.Current(r,ui.detail.goal); if x then S.Toggle(r.shopping,x) end; U.Render() end end)
+    ui.shopSave=button(ui.list,764,0,188,30,'Add to shopping',function() local r=U.snapshot and U.snapshot(); if r and r.shopping and ui.detail and ui.detail.goal then local S=ECA.Shopping; local x=S.Current(r,ui.detail.goal); if x then S.Toggle(r.shopping,x) end; U.Render() end end)
     local fb,fl=button(ui.list,90,35,130,32,'Missing',function() ui.filterMode=(ui.filterMode+1)%3; ui.page=1; U.Render() end); ui.filter=fl; ui.filterButton=fb
     -- Native keyboard edit template: explicit focus, descriptive hint, live filter, clear.
     ui.searchBG=rect(ui.list,230,35,630,32,C.card,C.edge)
@@ -623,28 +625,29 @@ local function build()
     ui.search:SetHandler('OnEscape',function(self) self:LoseFocus() end)
     ui.search:SetHandler('OnEnter',function(self) self:LoseFocus() end)
     ui.clearSearch=button(ui.list,866,35,86,32,'Clear',function() clearQuery();ui.search:LoseFocus();U.Render() end)
-    ui.rows={}; for i=1,8 do local row=pos(control(ui.list,CT_CONTROL),ui.list,0,75+(i-1)*44,952,40); local bg=rect(row,0,0,952,40,C.card,C.edge); local a={row=row,bg=bg}; a.name=label(row,12,0,680,22,'','ZoFontGameBold'); a.detail=label(row,12,20,680,18,'','ZoFontGameSmall',C.muted); a.status=label(row,690,0,160,40,'','ZoFontGameBold',C.muted); a.status:SetHorizontalAlignment(TEXT_ALIGN_RIGHT); a.progressBG=rect(row,710,32,140,4,C.edge);a.progressBar=rect(row,710,32,1,4,C.green); a.open=button(row,859,5,85,30,'Open',function() if a.data and a.data.action then local act=a.data.action; if act.key=='openToday' then selectTab('Goals'); ui.detail={key='goalToday',name='What should I do today?'}; U.Render(); return elseif act.key=='farmSetting' then local r=U.snapshot and U.snapshot(); if r then ESOCharacterAudit_Farming.Change(r,act); U.Render() end; return elseif act.key=='shopSetting' or act.key=='shopRemove' then local r=U.snapshot and U.snapshot(); if r and r.shopping then if act.key=='shopRemove' then ESOCharacterAudit_Shopping.Remove(r.shopping,act.savedKey) elseif act.field=='budget' or act.field=='ceiling' or act.field=='tolerance' then r.shopping[act.field]=act.value end; U.Render() end; return elseif act.key=='zoneTrack' then if U.zoneTrack then U.zoneTrack(act.zoneId,act.completionType) end; return elseif act.key=='storageRefresh' then if U.storageScan then U.storageScan() end; return elseif act.key=='zoneScan' then if U.zoneScan then U.zoneScan() end; return elseif act.key=='questScan' then if U.questScan then U.questScan() end; return elseif act.key=='questLocal' then if U.questLocal then U.questLocal() end; return elseif act.key=='questPins' then if U.questPins then U.questPins(act.mapId,nil,act.mapKey) end; return elseif act.key=='farmWaypoint' then if U.farmMap then U.farmMap(act.location) end; return elseif act.key=='questWaypoint' then if U.questMap then U.questMap(act.location) end; return end; ui.search:LoseFocus(); ui.detail=act; clearQuery(); U.Render() end end); a.map=button(row,785,5,69,30,'Map',function() if a.data and a.data.quest then goMap(a.data.quest,a.data.action) elseif a.data and a.data.shopGoal then local r=U.snapshot and U.snapshot(); if r and r.shopping then local S=ESOCharacterAudit_Shopping; local x=S.Current(r,a.data.shopGoal); if x then S.Toggle(r.shopping,x) end; U.Render() end end end); ui.rows[i]=a end
+    ui.rows={}; for i=1,8 do local row=pos(control(ui.list,CT_CONTROL),ui.list,0,75+(i-1)*44,952,40); local bg=rect(row,0,0,952,40,C.card,C.edge); local a={row=row,bg=bg}; a.name=label(row,12,0,680,22,'','ZoFontGameBold'); a.detail=label(row,12,20,680,18,'','ZoFontGameSmall',C.muted); a.status=label(row,690,0,160,40,'','ZoFontGameBold',C.muted); a.status:SetHorizontalAlignment(TEXT_ALIGN_RIGHT); a.progressBG=rect(row,710,32,140,4,C.edge);a.progressBar=rect(row,710,32,1,4,C.green); a.open=button(row,859,5,85,30,'Open',function() if a.data and a.data.action then local act=a.data.action; if act.key=='openToday' then selectTab('Goals'); ui.detail={key='goalToday',name='What should I do today?'}; U.Render(); return elseif act.key=='farmSetting' then local r=U.snapshot and U.snapshot(); if r then ECA.Farming.Change(r,act); U.Render() end; return elseif act.key=='shopSetting' or act.key=='shopRemove' then local r=U.snapshot and U.snapshot(); if r and r.shopping then if act.key=='shopRemove' then ECA.Shopping.Remove(r.shopping,act.savedKey) elseif act.field=='budget' or act.field=='ceiling' or act.field=='tolerance' then r.shopping[act.field]=act.value end; U.Render() end; return elseif act.key=='zoneTrack' then if U.zoneTrack then U.zoneTrack(act.zoneId,act.completionType) end; return elseif act.key=='storageRefresh' then if U.storageScan then U.storageScan() end; return elseif act.key=='zoneScan' then if U.zoneScan then U.zoneScan() end; return elseif act.key=='questScan' then if U.questScan then U.questScan() end; return elseif act.key=='questLocal' then if U.questLocal then U.questLocal() end; return elseif act.key=='questPins' then if U.questPins then U.questPins(act.mapId,nil,act.mapKey) end; return elseif act.key=='farmWaypoint' then if U.farmMap then U.farmMap(act.location) end; return elseif act.key=='questWaypoint' then if U.questMap then U.questMap(act.location) end; return end; ui.search:LoseFocus(); ui.detail=act; clearQuery(); U.Render() end end); a.map=button(row,785,5,69,30,'Map',function() if a.data and a.data.quest then goMap(a.data.quest,a.data.action) elseif a.data and a.data.shopGoal then local r=U.snapshot and U.snapshot(); if r and r.shopping then local S=ECA.Shopping; local x=S.Current(r,a.data.shopGoal); if x then S.Toggle(r.shopping,x) end; U.Render() end end end); ui.rows[i]=a end
     ui.prev=button(ui.list,0,435,85,28,'Prev',function() ui.page=math.max(1,ui.page-1); U.Render() end); ui.pages=label(ui.list,100,435,750,28,'','ZoFontGameSmall',C.muted); ui.next=button(ui.list,867,435,85,28,'Next',function() ui.page=math.min(ui.maxPage or 1,ui.page+1); U.Render() end)
     ui.foot=label(p,24,615,952,20,'','ZoFontGameSmall',C.muted); ui.support=label(p,24,638,952,18,'ECA is free. Voluntary Crown Store DLC gifts help expand testing.','ZoFontGameSmall',C.muted); ui.wishlist=label(p,24,658,824,18,'DLC wishlist: Summerset, Elsweyr, Dragonhold, Clockwork City, Necrom, Gold Road.','ZoFontGameSmall',C.muted); ui.version=label(p,860,658,116,18,'v'..VERSION,'ZoFontGameSmall',C.muted); ui.version:SetHorizontalAlignment(TEXT_ALIGN_RIGHT); ui.support:SetHidden(true); ui.wishlist:SetHidden(true); ui.tab='Goals'; ui.page=1; ui.filterMode=0; ui.query=''
     if SCENE_MANAGER and SCENE_MANAGER.RegisterTopLevel and SCENE_MANAGER.ShowTopLevel and SCENE_MANAGER.HideTopLevel then SCENE_MANAGER:RegisterTopLevel(p,true); ui.registered=true end
     ui.built=true
 end
 local function render()
+    local now=GetTimeStamp()
     local r=U.snapshot and U.snapshot() or nil
     ui.over:SetHidden(ui.tab~='Overview'); ui.support:SetHidden(ui.tab~='Overview'); ui.wishlist:SetHidden(ui.tab~='Overview'); ui.list:SetHidden(ui.tab=='Overview'); for t,marker in pairs(ui.tabMarkers) do marker:SetHidden(t~=ui.tab) end
     ui.header:SetText(r and title((r.profile or {}).name or r.character) or 'CHARACTER AUDIT')
     local p=r and r.profile or {}; ui.sub:SetText(r and (str(p.class)..'  /  '..str(p.race)..'  /  Level '..str(p.level)..'  /  CP '..str(p.champion)) or 'No character snapshot yet. Select Scan.')
-    ui.foot:SetText((U.busy and 'SCAN RUNNING | showing last saved snapshot' or r and ESOCharacterAudit_State.Valid(r) and ((r.fullAttempt and r.fullAttempt.retainedPrevious and 'PREVIOUS SNAPSHOT | ' or r.status~='finished' and 'PARTIAL | ' or '')..'Full scan age: '..fullScanAge(r,type(GetTimeStamp)=='function' and GetTimeStamp() or nil)..'  |  API warnings: '..str(r.apiErrorFunctions)..'  |  Section errors: '..str(r.sectionErrorCount)..'  |  /eca errors') or 'No full character scan | Individual sections may contain data')..'  |  Read-only')
-    r=r or {}; if ui.tab=='Overview' then local v=metrics(r); for t,a in pairs(ui.cards) do local x=v[t]; if t=='Data status' then a.value:SetText(r.fullAttempt and r.fullAttempt.retainedPrevious and 'Retained' or ESOCharacterAudit_State.Valid(r) and (r.status=='finished' and 'Scan finished' or 'Partial scan') or 'No full scan'); a.note:SetText('Open for data freshness & coverage');a.bar:SetHidden(true) elseif x then local total=x.known+x.missing+x.unknown; a.value:SetText(total>0 and (x.known..' / '..total) or 'No data'); a.note:SetText((t=='Collectibles' and (x.missing..' locked (availability varies)'..(x.unknown>0 and (' / '..x.unknown..' unknown') or '')) or badge(x))..(t=='Progress' and ' (lore books)' or '')); a.bar:SetWidth(math.max(1,total>0 and 438*x.known/total or 1)); a.bar:SetHidden(total==0 or x.known==0); else local b=(r.bags or {}).BAG_BACKPACK or {}; a.value:SetText(b.occupied and (b.occupied..' / '..str(b.capacity)) or 'No data'); a.note:SetText('Backpack slots | open Inventory for details'); a.bar:SetWidth(math.max(1,n(b.capacity)>0 and math.min(438,438*n(b.occupied)/b.capacity) or 1)); a.bar:SetHidden(not b.occupied or b.occupied==0) end end
+    ui.foot:SetText((U.busy and 'SCAN RUNNING | showing last saved snapshot' or r and ECA.State.Valid(r) and ((r.fullAttempt and r.fullAttempt.retainedPrevious and 'PREVIOUS SNAPSHOT | ' or r.status~='finished' and 'PARTIAL | ' or '')..'Full scan age: '..fullScanAge(r,now)..'  |  API warnings: '..str(r.apiErrorFunctions)..'  |  Section errors: '..str(r.sectionErrorCount)..'  |  /eca errors') or 'No full character scan | Individual sections may contain data')..'  |  Read-only')
+    r=r or {}; if ui.tab=='Overview' then local v=metrics(r); for t,a in pairs(ui.cards) do local x=v[t]; if t=='Data status' then a.value:SetText(r.fullAttempt and r.fullAttempt.retainedPrevious and 'Retained' or ECA.State.Valid(r) and (r.status=='finished' and 'Scan finished' or 'Partial scan') or 'No full scan'); a.note:SetText('Open for data freshness & coverage');a.bar:SetHidden(true) elseif x then local total=x.known+x.missing+x.unknown; a.value:SetText(total>0 and (x.known..' / '..total) or 'No data'); a.note:SetText((t=='Collectibles' and (x.missing..' locked (availability varies)'..(x.unknown>0 and (' / '..x.unknown..' unknown') or '')) or badge(x))..(t=='Progress' and ' (lore books)' or '')); a.bar:SetWidth(math.max(1,total>0 and 438*x.known/total or 1)); a.bar:SetHidden(total==0 or x.known==0); else local b=(r.bags or {}).BAG_BACKPACK or {}; a.value:SetText(b.occupied and (b.occupied..' / '..str(b.capacity)) or 'No data'); a.note:SetText('Backpack slots | open Inventory for details'); a.bar:SetWidth(math.max(1,n(b.capacity)>0 and math.min(438,438*n(b.occupied)/b.capacity) or 1)); a.bar:SetHidden(not b.occupied or b.occupied==0) end end
     else
         local q=(ui.tab=='Quests' or ui.tab=='Zones' or ui.tab=='Goals') and ui.detail and ui.detail.key=='questCard' and ui.detail.quest or nil
-        local Q=ESOCharacterAudit_Quests; local c=r.questNavigator or {}; if q then q=Q.Resolve(q,c); ui.detail.quest=q end
+        local Q=ECA.Quests; local c=r.questNavigator or {}; if q then q=Q.Resolve(q,c); ui.detail.quest=q end
         ui.giver:SetHidden(not q); ui.objective:SetHidden(not q); ui.saveGoal:SetHidden(not q); if q then ui.giver:SetEnabled(#Q.NavigationChoices(q)>0);ui.giver:SetHidden(#Q.NavigationChoices(q)==0); ui.objective:SetEnabled(Q.IsActive(q));ui.objective:SetHidden(not Q.IsActive(q)); ui.saveGoal:SetEnabled(type(q.id)=='number' and q.id>0); ui.saveGoal:SetText(Q.IsSaved(c,q) and 'Remove from Goals' or 'Add to My Goals') end
-        local sx=(ui.tab=='Shopping' and ui.detail and ui.detail.key=='shopCard' or (ui.tab=='Goals' or ui.tab=='Zones') and ui.detail and ui.detail.key=='goalCard') and ui.detail.goal or nil; local S=ESOCharacterAudit_Shopping; sx=sx and S.Current(r,sx); local canSave=sx and r.shopping and S.Key(sx) and S.Eligibility(sx); ui.shopSave:SetHidden(not canSave); if canSave then ui.shopSave:SetText(S.IsSaved(r.shopping,sx) and 'Remove from shopping' or 'Add to shopping') end
+        local sx=(ui.tab=='Shopping' and ui.detail and ui.detail.key=='shopCard' or (ui.tab=='Goals' or ui.tab=='Zones') and ui.detail and ui.detail.key=='goalCard') and ui.detail.goal or nil; local S=ECA.Shopping; sx=sx and S.Current(r,sx); local canSave=sx and r.shopping and S.Key(sx) and S.Eligibility(sx); ui.shopSave:SetHidden(not canSave); if canSave then ui.shopSave:SetText(S.IsSaved(r.shopping,sx) and 'Remove from shopping' or 'Add to shopping') end
         ui.listTitle:SetWidth(q and 380 or canSave and 750 or 952); ui.listTitle:SetText(ui.detail and (ui.tab..' / '..P.Text(title(ui.detail.name),p.name or r.character)) or ui.tab); ui.back:SetHidden(not ui.detail); ui.filter:SetText(({[0]='All items',[1]=ui.tab=='Collectibles' and 'Locked only' or 'Missing only',[2]='Unknown only'})[ui.filterMode]); local list={}; local forceAll=ui.tab=='Zones' or ui.tab=='Shopping' or ui.tab=='Quests' or ui.tab=='Goals' or ui.tab=='Inventory' or ui.tab=='Character' or ui.tab=='Progress' and (not ui.detail or ui.detail.key=='dataStatus' or ui.detail.key=='loreRoot' or ui.detail.key=='goals' or ui.detail.key=='budget' or ui.detail.key=='skillPoints' or ui.detail.key=='skillSources' or ui.detail.key=='skillSourceGroup' or ui.detail.key=='skillQuestCard' or ui.detail.key=='mythicCard' or ui.detail.key=='scribing' or ui.detail.key=='scribeScript' or ui.detail.key=='scribeGrimoire') or ui.tab=='Sets' and ui.detail and ui.detail.key=='piece' or ui.tab=='Collectibles' and ui.detail and (ui.detail.key=='combinations' or ui.detail.key=='combination'); ui.filterButton:SetHidden(not not forceAll)
-        for _,a in ipairs(rows(r,ui.tab,ui.detail,type(GetTimeStamp)=='function' and GetTimeStamp() or nil,ui.query)) do a.name=P.Text(a.name,p.name or r.character):gsub('^%d+%.%s+',''); a.detail=P.Text(a.detail,p.name or r.character); if (forceAll or filterMatch(a,ui.filterMode,hasCollectionStatus(ui.tab,ui.detail,a))) and ((ui.query or '')=='' or (a.name..' '..a.detail):lower():find(ui.query,1,true)) then list[#list+1]=a end end
+        for _,a in ipairs(rows(r,ui.tab,ui.detail,now,ui.query)) do a.name=P.Text(a.name,p.name or r.character):gsub('^%d+%.%s+',''); a.detail=P.Text(a.detail,p.name or r.character); if (forceAll or filterMatch(a,ui.filterMode,hasCollectionStatus(ui.tab,ui.detail,a))) and ((ui.query or '')=='' or (a.name..' '..a.detail):lower():find(ui.query,1,true)) then list[#list+1]=a end end
         local matchingCount=0;for _,a in ipairs(list) do if not a.summary then matchingCount=matchingCount+1 end end
-        if ui.tab=='Goals' and ui.detail and ui.detail.key=='goalCategory' and ui.detail.category=='storage' and (ui.query or '')=='' then matchingCount=#ESOCharacterAudit_Goals.Category(r,'storage') end
+        if ui.tab=='Goals' and ui.detail and ui.detail.key=='goalCategory' and ui.detail.category=='storage' and (ui.query or '')=='' then matchingCount=#ECA.Goals.Category(r,'storage') end
         local pages,pg,used={}, {},0
         local function push(d,h) if #pg>0 and (#pg>=8 or used+h+4>352) then pages[#pages+1]=pg;pg={};used=0 end;d.height=h;pg[#pg+1]=d;used=used+h+4 end
         local function wrap(txt,width)

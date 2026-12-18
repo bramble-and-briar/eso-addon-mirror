@@ -1,11 +1,11 @@
 ## Title: ESO Character Audit
 ## Description: Read-only character progress, collections, inventory and goal planning
-## Version: 8.1.0
-## AddOnVersion: 80100
+## Version: 8.1.1
+## AddOnVersion: 80101
 ## APIVersion: 101050 101051
 ## SavedVariables: ESOCharacterAudit_Data
-## DependsOn: LibCharacterKnowledge>=301000 LibSets LibGPS>=30
-## OptionalDependsOn: IIfA InventoryInsight TamrielTradeCentre LibQuestData LibMapData LibLeadDrop>=010000 LibTreasure USPF>=70504
+## DependsOn: LibCharacterKnowledge>=301050 LibSets>=9040 LibGPS>=73
+## OptionalDependsOn: IIfA InventoryInsight TamrielTradeCentre LibQuestData LibMapData LibLeadDrop LibTreasure USPF
 LiveSync.lua
 IntegrationState.lua
 Presentation.lua

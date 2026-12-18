@@ -31,7 +31,7 @@ local SE = Sensitivity
 
 SE.name        = ADDON_NAME
 SE.displayName = "Sensitivity"
-SE.version     = "1.0.6"
+SE.version     = "1.2.0"
 
 local SV_VERSION = 1
 

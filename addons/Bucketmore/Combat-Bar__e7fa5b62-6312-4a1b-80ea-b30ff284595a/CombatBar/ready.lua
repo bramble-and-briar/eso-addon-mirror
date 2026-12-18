@@ -65,14 +65,14 @@ local function Tick()
 
     for k in pairs(KINDS) do
         local r = SV.skill and stacks[k] >= SV[k]
-        if r and not ready[k] and SV.skillSound then CombatBar.PlayResourceWarning(SV.skillSoundName) end
+        if r and not ready[k] and SV.skillSound then CombatBar.PlayResourceWarning(SV.skillSoundName, "skillSoundName") end
         ready[k] = r
     end
     for _, e in pairs(labels) do e.label:SetHidden(not (e.kind and ready[e.kind])) end
     if sample then sample:SetHidden(not (preview and SV.skill)) end
 
     local r = SV.set and gStacks >= 10
-    if r and not setReady and SV.setSound then CombatBar.PlayResourceWarning(SV.setSoundName) end
+    if r and not setReady and SV.setSound then CombatBar.PlayResourceWarning(SV.setSoundName, "setSoundName") end
     setReady = r
 
     local text, left = "", gEnd - now
@@ -147,7 +147,7 @@ local function Color(name, key)
 end
 
 local function Test(key)
-    return { type = "button", name = "音を試聴", func = function() CombatBar.PlayResourceWarning(SV[key]) end }
+    return { type = "button", name = "音を試聴", func = function() CombatBar.PlayResourceWarning(SV[key], key) end }
 end
 
 function CombatBar.GetReadyMenu()
@@ -167,6 +167,7 @@ function CombatBar.GetReadyMenu()
             Color("文字の色", "color"),
             Opt("checkbox", "READY時に音を鳴らす", "skillSound"),
             Opt("dropdown", "音", "skillSoundName", { choices = sounds }),
+            CombatBar.RhythmOption("skillSoundName"),
             Test("skillSoundName"),
             { type = "divider" },
             Opt("checkbox", "流血の盗賊のREADY", "set"),
@@ -177,6 +178,7 @@ function CombatBar.GetReadyMenu()
             Color("文字の色", "setColor"),
             Opt("checkbox", "READY時に音を鳴らす", "setSound"),
             Opt("dropdown", "音", "setSoundName", { choices = sounds }),
+            CombatBar.RhythmOption("setSoundName"),
             Test("setSoundName"),
         },
     }

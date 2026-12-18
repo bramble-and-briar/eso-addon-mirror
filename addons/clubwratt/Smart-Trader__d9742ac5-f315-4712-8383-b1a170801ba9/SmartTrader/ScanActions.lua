@@ -1,19 +1,43 @@
 -- ScanActions.lua: Imperative actions for guild scanning
 -- These functions have side effects (mutate scanState, call APIs)
-
-local CL = SmartTrader.GetLogger()
+--
+-- A scan is one ScanState table, made by StartFullScan and held at SmartTrader.state.scanState until the
+-- next scan replaces it. It runs while `active`; EndScan is the one place it stops, whatever stopped it.
+-- Its timers carry their own scan and do nothing once it has ended. The game has no call to take back a
+-- search, so a search out when its scan ends is answered later: EndScan notes its id and OnSearchComplete
+-- swallows that answer (it can predate a clearing, and must not put last week's places back).
 
 local ScanActions = {}
 local ipairs = ipairs -- LuaLS: mark standard iterator as defined
 
+---End a scan, whatever ended it: its last search answered, /st stop, a clearing, or a search the game
+---refused (MUTATES scan, state.stoppedSearchIds). A scan ends once; `"scan"` fires then.
+---@param scan ScanState
+local function EndScan(scan)
+    if not scan.active then
+        return
+    end
+    scan.active = false
+    scan.searchQueue = {}
+    if scan.currentSearchId then
+        SmartTrader.state.stoppedSearchIds[scan.currentSearchId] = true -- its answer is still to come
+        scan.currentSearchId = nil
+        scan.currentSearchParams = nil
+    end
+    if SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("scan") end -- SmartTrader.API: the scan has ended
+end
+
 ---Execute a single search from the queue
+---@param scan ScanState the scan the search belongs to
 ---@param searchParams SearchParams
-local function ExecuteSearch(searchParams)
-    local ScanUtils = SmartTrader.ScanUtils
+local function ExecuteSearch(scan, searchParams)
+    if not scan.active then
+        return -- the scan ended while this waited
+    end
+
     if GuildFinderIsSearchOnCooldown() then
-        CL:Log("[SmartTrader] Search is on cooldown. Trying in one second.")
         zo_callLater(function()
-            ExecuteSearch(searchParams)
+            ExecuteSearch(scan, searchParams)
         end, 1000)
         return
     end
@@ -52,95 +76,41 @@ local function ExecuteSearch(searchParams)
         SetGuildFinderAllianceFilterValue(ALLIANCE_EBONHEART_PACT, false)
     end
 
-    -- Build logging strings
-    local sizeStr = ScanUtils.BuildSizeString(searchParams.sizes)
-    local allianceStr = ScanUtils.BuildAllianceString(searchParams.alliance)
-    local scanState = SmartTrader.state.scanState
-
-    CL:Log(string.format("[SmartTrader] Search %d/%d: %s %s%s",
-        scanState.searchesCompleted + 1,
-        scanState.totalSearches,
-        searchParams.focus.name,
-        sizeStr,
-        allianceStr))
-
     -- Start the search
     local searchId = GuildFinderRequestSearch()
 
     if searchId then
-        scanState.currentSearchId = searchId
-        scanState.currentSearchParams = searchParams
+        scan.currentSearchId = searchId
+        scan.currentSearchParams = searchParams
     else
-        CL:Log("[SmartTrader] ERROR: Search request failed! This may be a rate limit violation.")
-        CL:Log("[SmartTrader] Stopping scan. Try increasing the delay between searches.")
-        scanState.active = false
-        scanState.cancelled = true
-        scanState.searchQueue = {}
-        if SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("scan") end -- SmartTrader.API: a scan the game refused has ended too
+        EndScan(scan) -- the game refused the search
     end
 end
 
----Process the next search in the queue (MUTATES scanState)
-local function ProcessNextSearch()
-    local GuildUtils = SmartTrader.GuildUtils
-    local scanState = SmartTrader.state.scanState
-
-    if scanState.cancelled then
-        CL:Log(string.format("[SmartTrader] --- SCAN CANCELLED ---"))
-        CL:Log(string.format("[SmartTrader] Completed %d/%d searches before cancelling",
-            scanState.searchesCompleted,
-            scanState.totalSearches))
-
-        -- Reset scan state
-        SmartTrader.state.scanState = {
-            active = false,
-            cancelled = false,
-            searchQueue = {},
-            currentSearchId = nil,
-            currentSearchParams = nil,
-            searchesCompleted = 0,
-            totalSearches = 0,
-            overflowWarnings = {}
-        }
+---Process the next search in the queue (MUTATES scan)
+---@param scan ScanState
+local function ProcessNextSearch(scan)
+    if #scan.searchQueue == 0 then
+        EndScan(scan)
         return
     end
 
-    if #scanState.searchQueue == 0 then
-        local guildDataById = SmartTrader.state.savedVars.guildDataById
-        local totalCached = GuildUtils.GetCachedCount(guildDataById)
-
-        CL:Log(string.format("[SmartTrader] Completed %d searches", scanState.searchesCompleted))
-        CL:Log(string.format("[SmartTrader] Total guilds cached: %d", totalCached))
-
-        if #scanState.overflowWarnings > 0 then
-            CL:Log("[SmartTrader] Manual searches needed for:")
-            for _, warning in ipairs(scanState.overflowWarnings) do
-                CL:Log(string.format("  %s", warning))
-            end
-        end
-
-        scanState.active = false
-        if SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("scan") end -- SmartTrader.API: the scan has ended
-        return
-    end
-
-    local searchParams = table.remove(scanState.searchQueue, 1)
+    local searchParams = table.remove(scan.searchQueue, 1)
 
     zo_callLater(function()
-        ExecuteSearch(searchParams)
+        ExecuteSearch(scan, searchParams)
     end, 3000)
 end
 
----Handle search overflow by splitting the search (MUTATES scanState)
+---Handle search overflow by splitting the search (MUTATES scan)
+---@param scanState ScanState
 ---@param searchParams SearchParams
-local function HandleSearchOverflow(searchParams)
+local function HandleSearchOverflow(scanState, searchParams)
     local ScanUtils = SmartTrader.ScanUtils
-    local scanState = SmartTrader.state.scanState
     local splits, warning = ScanUtils.SplitSearchParams(searchParams)
 
     if warning then
         table.insert(scanState.overflowWarnings, warning)
-        CL:Log(warning)
     end
 
     -- Insert splits at the front of the queue
@@ -157,7 +127,6 @@ function ScanActions.StartFullScan()
     local scanState = SmartTrader.state.scanState
 
     if scanState.active then
-        CL:Log("[SmartTrader] Scan already in progress! Use /st stop to cancel.")
         return
     end
 
@@ -183,11 +152,10 @@ function ScanActions.StartFullScan()
         savedVars.nextFlipTime = baseFlip + grace
     end
 
-    -- Reset and initialize scan state
+    -- A new scan: its own state
     ---@type ScanState
-    SmartTrader.state.scanState = {
+    local scan = {
         active = true,
-        cancelled = false,
         searchQueue = ScanUtils.BuildSearchQueue(),
         currentSearchId = nil,
         currentSearchParams = nil,
@@ -195,29 +163,15 @@ function ScanActions.StartFullScan()
         totalSearches = 0,
         overflowWarnings = {}
     }
+    scan.totalSearches = #scan.searchQueue
+    SmartTrader.state.scanState = scan
 
-    scanState = SmartTrader.state.scanState
-    scanState.totalSearches = #scanState.searchQueue
-
-    CL:Log(string.format("[SmartTrader] --- BEGINNING SCAN ---"))
-    CL:Log(string.format("[SmartTrader] Total searches queued: %d", scanState.totalSearches))
-    CL:Log(string.format("[SmartTrader] This will take 3s per search. Use /st stop to cancel."))
-
-    ProcessNextSearch()
+    ProcessNextSearch(scan)
 end
 
----Cancel ongoing scan (MUTATES scanState)
+---Cancel ongoing scan (MUTATES scanState): it ends at once
 function ScanActions.CancelScan()
-    local scanState = SmartTrader.state.scanState
-
-    if scanState.active then
-        CL:Log("[SmartTrader] Cancelling scan...")
-        local alreadyStopped = scanState.cancelled -- a stopped scan stays `active`, and a clearing stops it again
-        scanState.cancelled = true
-        if not alreadyStopped and SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("scan") end -- SmartTrader.API: stopped is ended too
-    else
-        CL:Log("[SmartTrader] No scan is currently running.")
-    end
+    EndScan(SmartTrader.state.scanState)
 end
 
 ---Called when Guild Finder search completes (MUTATES scanState, guildCache)
@@ -227,8 +181,10 @@ function ScanActions.OnSearchComplete(searchId)
     local numResults = GuildFinderGetNumSearchResults()
     local scanState = SmartTrader.state.scanState
 
-    -- Ignore results if scan was cancelled (prevents late caching after clear)
-    if scanState.cancelled then
+    -- The answer to a search of a scan that has ended: swallowed (prevents late caching after clear)
+    local stoppedSearchIds = SmartTrader.state.stoppedSearchIds
+    if stoppedSearchIds[searchId] then
+        stoppedSearchIds[searchId] = nil
         return
     end
 
@@ -236,7 +192,7 @@ function ScanActions.OnSearchComplete(searchId)
         if searchId == scanState.currentSearchId then
             scanState.currentSearchId = nil
             scanState.searchesCompleted = scanState.searchesCompleted + 1
-            ProcessNextSearch()
+            ProcessNextSearch(scanState)
         end
         return
     end
@@ -249,10 +205,8 @@ function ScanActions.OnSearchComplete(searchId)
         scanState.searchesCompleted = scanState.searchesCompleted + 1
 
         if numResults >= 100 then
-            HandleSearchOverflow(searchParams)
+            HandleSearchOverflow(scanState, searchParams)
         end
-    else
-        CL:Log(string.format("[SmartTrader] Caching %d guilds from user search", numResults))
     end
 
     -- Cache all results
@@ -267,10 +221,9 @@ function ScanActions.OnSearchComplete(searchId)
     end
 
     if isOurSearch then
-        ProcessNextSearch()
+        ProcessNextSearch(scanState)
     else
         if cached > 0 then
-            CL:Log(string.format("[SmartTrader] Cached %d guild%s", cached, cached == 1 and "" or "s"))
             if SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("scan") end -- SmartTrader.API: a search of the player's own
         end
     end

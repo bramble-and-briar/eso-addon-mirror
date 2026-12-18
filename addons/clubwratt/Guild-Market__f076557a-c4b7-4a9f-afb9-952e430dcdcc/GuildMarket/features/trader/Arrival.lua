@@ -4,14 +4,7 @@
 -- context.asked, so a scan he asks for by hand is watched from the Market as one begun by itself is. Where he opened the store decides it, by capture's
 -- one rule (Scan's, as each trader opens): at a guild trader's stall he walked up to (of a guild he is in or not) the flow "arrival"
 -- runs; at a guild store opened from a banker nothing begins by itself (no Market, no Buy List round, no search, no
--- scan), and a scan begins when he presses Scan Trader on his own search's results (TraderScan). One line a store
--- opened says which, with the game's two signs as they read (TradingHouse.Where: kiosk, whether the one he talks to
--- is a guild trader; stores, how many stores he may choose between), and what began by itself:
---   "trader: arrival: <guild>: a trader's stall (signs: kiosk yes, stores 1): the Market, the Buy List's round and
---    the scan begin by itself" (with Scan on arrival off: "the Market and the Buy List's round begin by itself; Scan
---    on arrival is off")
---   "trader: arrival: <guild>: a guild store opened from the banker (signs: kiosk no, stores 5): nothing begins by
---    itself"
+-- scan), and a scan begins when he presses Scan Trader on his own search's results (TraderScan).
 -- The flow (not while Scan.ByItself is off):
 --
 --   "arrival: begin"             looks whether to go on at all (below)
@@ -63,20 +56,17 @@
 -- the trader's scene changed (Scenes.Watch, taken with the flow), the add-on's screen taken down by his Back
 -- ("screen hiding"), the trader left. Where the answer is no, the flow is cancelled at once, by that press's
 -- word, and gives back what it put up through its own undo list: the Buy List's question (BuyRound) and the
--- Market. One line says so: "trader: arrival cancelled by <press> <where it stood>: nothing up" (or "still up:
--- <what>"). Its presses: "Back", "a tab switch", "his search", "a scene over the trader", "leaving the trader".
+-- Market. Its presses: "Back", "a tab switch", "his search", "a scene over the trader", "leaving the trader".
 --
 --   Arrival.FLOW       "arrival"
 --   Arrival.UP, Arrival.SCAN   the names of the two steps above that put the Market up and start the scan; a flow
 --                      of a scan asked for by hand lists them with context { guildId, asked = true }: neither the
 --                      setting nor a search of his own then holds the scan back, and Scan.Start is told he asked
---   Arrival.PLACES     the words for where a store was opened, by TradingHouse.Where's word, for every line that
---                      names it
+--   Arrival.PLACES     the words for where a store was opened, by TradingHouse.Where's word
 --   "arrival up"       the signal as the Market went up inside the trader's scene (the step UP), for the trail
 --   The setting "scanOnArrival" (true) is declared here; the settings page shows it.
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Signal = GM.Signal
 local Flow = GM.Flow
 local TradingHouse = GM.TradingHouse
@@ -85,7 +75,6 @@ local Reads = GM.Reads
 local Scan = GM.Scan
 local Shell = GM.Shell
 local Scenes = GM.Scenes
-local Panel = GM.Panel
 local Stock = GM.TraderStock
 local TraderHost = GM.TraderHost
 local Alert = GM.Alert
@@ -113,12 +102,7 @@ local function PutUp(context)
   if not show then
     return Shell.Home(TraderHost.NAME) == true
   end
-  local up = Shell.Open(show.place, show.given, { host = TraderHost.NAME, cursor = show.cursor }) == true
-  if up then
-    Log.Add("trader T02", "the place %s is put up inside the trader's scene on %s, for the Buy List's round", show.place,
-      tostring(show.words))
-  end
-  return up
+  return Shell.Open(show.place, show.given, { host = TraderHost.NAME, cursor = show.cursor }) == true
 end
 
 local function Away(guildId)
@@ -145,14 +129,11 @@ local function Barred(context)
   local away = Away(context.guildId)
   if away == "his search" and context.openedOn == "search" then
     TradingHouse.ToBrowse()
-    Log.Add("trader T02", "the game reopened the trader on a search list of the last visit's: turned to Browse, the arrival begins")
     away = Away(context.guildId)
   end
   if away == "leaving the trader" then
     return "left"
   elseif away == "a tab switch" or away == "his search" then
-    Log.Add("trader T02", "the arrival ends on another tab: the trader opened on %s and shows %s now", tostring(context.openedOn),
-      tostring(TradingHouse.Tab()))
     return "another tab"
   elseif TradingHouse.Searched() > 0 then
     return "his search"
@@ -205,9 +186,7 @@ Flow.Step(UP, function(flow, context)
     return Flow.End("the screen is up")
   end
   context.up = Stock.Attach() and PutUp(context)
-  if not context.up then
-    Log.Add("trader T02", "the Market could not go up inside the trader's scene")
-  else
+  if context.up then
     context.shown = Shell.Place()
     Flow.Took(flow, TakeDown, flow)
     Signal.Emit("arrival up")
@@ -244,7 +223,7 @@ Flow.Step(SCAN, function(flow, context, signal)
   end
   why = whose and (why .. ": " .. whose) or why
   if why == "filters" and not context.asked then
-    Alert.Tell("trader T02", NO_CLEAR)
+    Alert.Tell(nil, NO_CLEAR)
   end
   return Flow.End(why or "no scan")
 end)
@@ -252,37 +231,11 @@ end)
 Flow.Define(Arrival.FLOW, { BEGIN, "buylist: begin the round", UP, "buylist: take the next", "buylist: await its end",
   SCAN }, { whileRunning = "replace" })
 
--- The arrival's one line: where he is, the game's two signs as they read, and what begins by itself there.
-local function Say(here)
-  local guildId, guildName = TradingHouse.Open()
-  local where, kiosk, stores = TradingHouse.Where()
-  local sign = "signs: kiosk " .. (kiosk and "yes" or "no") .. ", stores " .. stores
-  local began = "nothing begins by itself"
-  if here then
-    began = Settings.Get("scanOnArrival") == true and "the Market, the Buy List's round and the scan begin by itself"
-      or "the Market and the Buy List's round begin by itself; Scan on arrival is off"
-  end
-  Log.Add("trader T02", "arrival: %s: %s (%s): %s", guildName or tostring(guildId), Arrival.PLACES[where], sign, began)
-end
-
 Scan.Arrival(function(guildId, here)
-  Say(here)
   if here then
     Flow.Start(Arrival.FLOW, { guildId = guildId, openedOn = TradingHouse.Tab() })
   end
 end)
-
--- Where the arrival stood as his press came, in words.
-local function Stage(context)
-  if not context.up then
-    return "before the Market was up"
-  elseif Panel.Up() then
-    return "with the Buy List's question up"
-  elseif context.round then
-    return "during the Buy List's round"
-  end
-  return "before the scan began"
-end
 
 -- Asks the one question of the arrival running, as one of the game's signs came; cancels it where the answer is
 -- no. `press` names a press the question cannot see (his Back on the Market).
@@ -294,7 +247,7 @@ function Cancel(press)
   local context = flow.context
   local why = Away(context.guildId) or press
   if why then
-    context.cancelledBy, context.stage = why, Stage(context)
+    context.cancelledBy = why
     Flow.Cancel(flow, why == "leaving the trader" and "left" or why)
   end
 end
@@ -302,22 +255,5 @@ end
 Signal.On("trader tab", function() Cancel() end)
 Signal.On("trader left", function() Cancel("leaving the trader") end)
 Signal.On("screen hiding", function() Cancel("Back") end)
-
-Signal.On("flow ended", function(name, why, context)
-  if name ~= Arrival.FLOW then
-    return
-  elseif why == "left" and not context.cancelledBy then
-    -- (The trader left ends the round's purchase, and with it the round and the arrival, ahead of the question
-    -- asked here: still his leaving.)
-    context.cancelledBy, context.stage = "leaving the trader", Stage(context)
-  elseif not context.cancelledBy then
-    return
-  end
-  local up = {}
-  if Shell.Place() then up[#up + 1] = "the place " .. Shell.Place().name end
-  if Panel.Up() then up[#up + 1] = "a question" end
-  Log.Add("trader T02", "arrival cancelled by %s %s: %s", context.cancelledBy, context.stage,
-    #up == 0 and "nothing up" or "still up: " .. table.concat(up, ", "))
-end)
 
 GM.Arrival = Arrival

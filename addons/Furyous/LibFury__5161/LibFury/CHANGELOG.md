@@ -1,5 +1,23 @@
 # LibFury changelog
 
+## 2026.12.17.06
+- **Info pop-ups with one button.** A Fury pop-up that only tells you something now shows just its button (like "Got it"), with no Cancel next to it. Esc still closes it. Fury's Armory uses it. For addon authors: kind = "info" on T.Confirm (only added; nothing that was here changed).
+
+## 2026.12.17.05
+- **"More from Fury" in A-Z order.** The buttons and lines at the end of every Fury addon's settings and Start here pages now go A to Z.
+
+## 2026.12.17.04
+- **Fury's Armory in "More from Fury".** The list at the end of every Fury addon's settings page and Start here page, and the Command Center's "not installed yet" cards, now name Fury's Armory too.
+
+## 2026.12.17.03
+- **A list that keeps several picks stays open while you tick.** Each tick used to close it, so you had to open it again for every pick.
+
+## 2026.12.17.02
+- **Fix: several picks stay picked.** In a list that keeps several picks, ticking a second one unticked the first. Every pick now stays until you untick it.
+
+## 2026.12.17.01
+- **Pick several in one list.** Settings pages can now show the game's own drop-down that keeps several picks (each one ticked). Right-click it to tick all or clear all. Fury's Quality of Life uses it for Traits to keep. For addon authors: multiSelect = true on a dropdown, as in LibAddonMenu (only added; nothing that was here changed).
+
 ## 2026.12.16.01
 - **Game pop-ups show in front.** Fury windows now sit on the same layer as the game's own windows (inventory, guild roster, mail), so the game's pop-ups (like Edit note, or the "open this website?" question), the chat box, menus and tooltips show over them and can be clicked. Clicking a Fury window still brings it in front of the other Fury windows.
 - **Fury yes/no pop-ups** sit on the same layer as the game's pop-ups.

@@ -3,7 +3,7 @@
 -- A reading answers a screen: "the first 300 items by this sort under these filters". It is a job of rank SCREEN
 -- whose rows the caller takes through a `Rows` holder (engine/Rows.lua states the holder and the taker).
 --
---   Readings.Market(caller, spec, changed) -> R
+--   Readings.Market(caller, spec, changed, quiet) -> R
 --       caller    any value that names who asks (a view): its reading still under way is cancelled, and its
 --                 holder R is the same table at every ask, so the rows of the last reading stand until the next
 --       spec      sort        conf, count, age, lo, margin, return, sales, seen (sales where none is named) or
@@ -21,6 +21,9 @@
 --                             pass the ticks, the time and the words and whose category the game was never
 --                             asked (whatever the categories named): what a screen may ask about
 --       changed   the taker, changed(R, from, to) (Rows)
+--       quiet     true: the reading's job has no label, so it never takes the bar (a place read again behind the
+--                 rows it shows; James, 2026-12-17: "it kind of flashes and overwrites the blue bar temporarily for
+--                 like a split second and happens every 2 seconds")
 --     R's columns, by slot: item, kind, level, quality, each, stack, total, trader, ends, seller (the listing that
 --     stands for the item: its kind, level and quality, price for one, stack, price, trader number, end and
 --     seller's place), price, conf, how (the Fair Price of that level), margin, percent, deal, why, frame, tier,
@@ -413,7 +416,7 @@ end
 local function New(caller)
   local M = { R = Rows.New(COLUMNS), hKey = {}, hItem = {}, stale = {}, ok = {}, cats = {}, slots = {}, doneRun = {}, run = 0,
     w1 = {}, w2 = {}, w3 = {}, w4 = {}, wordItems = {} }
-  M.job = { name = "reading: the market", label = "Reading the Market", rank = Work.SCREEN, step = Step, done = Ended, reading = M }
+  M.job = { name = "reading: the market", rank = Work.SCREEN, step = Step, done = Ended, reading = M }
   M.R.job = M.job
   held[caller] = M
   return M
@@ -452,8 +455,9 @@ local function Filters(M, spec, now)
   M.seenFrom = spec.seenWithin and Saved.Minutes(now - spec.seenWithin) or 0
 end
 
-function Readings.Market(caller, spec, changed)
+function Readings.Market(caller, spec, changed, quiet)
   local M = held[caller] or New(caller)
+  M.job.label = not quiet and "Reading the Market" or nil
   local sort = spec.sort or "sales"
   local code = sort == "name" and NAME or Index.SORTS[sort]
   if not code then

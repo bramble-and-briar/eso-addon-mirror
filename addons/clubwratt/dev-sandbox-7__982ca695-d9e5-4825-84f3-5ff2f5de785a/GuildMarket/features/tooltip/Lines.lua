@@ -1,6 +1,6 @@
 -- TooltipLines: the add-on's lines on every item tooltip the game lays out, after the game's own (the inventory,
 -- the craft bag, the bank, a trader's results, the add-on's table beside a row, a chat link). In order:
---   "Fair Price: <gold>" with " (<gold>)" for the stack hovered, then the confidence mark: a space, the game's
+--   "Fair Price: <gold>" with " (<gold>)" for the stack priced, then the confidence mark: a space, the game's
 --       check mark and the figure, painted by its band (under 40 as it stands, 40 to 69 green, 70 to 89 blue, 90 and
 --       over purple). Only where the level of the link's own kind has a Fair Price
 --   "Low Price: <gold>" (" (<gold>)"): the cheapest standing listing's price for one. Only where one stands
@@ -9,8 +9,12 @@
 --   "Listings: <count>" in gold. Only where one stands
 --   "Sells: <word>" of the level's Sells tier ("minutes", "hours", "day", "week", "2 wk", "month"), in the deals'
 --       gold at a day or faster. Left out where no pace is known
--- Gold figures are Text.Gold's, in the gold TSC Price Fetcher writes its prices in (|cDBC14D). The stack hovered is
--- the count the game wrote into the title's name ("Rosin (200)"); one where there is none.
+-- Gold figures are Text.Gold's, in the gold TSC Price Fetcher writes its prices in (|cDBC14D). The stack priced is
+-- the one hovered (James, 2026-12-17: "Pretty much anywhere where I hover at just a stack, it should only show the
+-- price for that stack"): the count in the bag slot the tooltip is of where the game says which (game/Tooltips),
+-- else the count the game wrote into the title's name ("Rosin (200)"), else one. The title's count is the item's in
+-- the whole of a bag, so where the slot's differs from it the bracket says which stack, " (<gold> for 200)", on each
+-- price line, and the figure is not read against the title. The craft bag's row is all of the item, as its title.
 --
 -- What a tooltip costs: Items.Find(link) (writes nothing) and the numbers the lines word, kept for the last
 -- MEMO tooltips by item and kind in arrays by place; the lines' few short texts. Where they are not kept,
@@ -21,8 +25,8 @@
 -- alone, read by the link's item id (Links.Parse) at the first quality: its quality is not known without asking
 -- the game, so a figure TSC keeps by quality reads as a mismatch unless it is the first quality's.
 --
---   TooltipLines.Add(link, add, name)   the lines of one tooltip, handed to add(text) one by one (the function
---                                       registered with Tooltips.Lines as \"prices\")
+--   TooltipLines.Add(link, add, name, held)   the lines of one tooltip, handed to add(text) one by one (the function
+--                                             registered with Tooltips.Lines as "prices"); held the slot's count
 local GM = GuildMarket
 local Clock = GM.Clock
 local Cells = GM.Cells
@@ -115,10 +119,12 @@ local function Stack(name)
   return count > 1 and count or 1
 end
 
--- One line of a price: each text is made by one joining, so the line is the only text left behind.
-local function Price(head, each, stack, note)
-  if stack > 1 then
-    return head .. Colours.Gold(Text.Gold(each)) .. " (" .. Colours.Gold(Text.Gold(each * stack)) .. ")" .. (note or "")
+-- One line of a price: each text is made by one joining, so the line is the only text left behind. which is the
+-- bracket's " for <stack>", where the stack priced is not the title's.
+local function Price(head, each, stack, which, note)
+  if stack > 1 or which then
+    return head .. Colours.Gold(Text.Gold(each)) .. " (" .. Colours.Gold(Text.Gold(each * stack)) .. (which or "") .. ")"
+      .. (note or "")
   end
   return head .. Colours.Gold(Text.Gold(each)) .. (note or "")
 end
@@ -133,34 +139,36 @@ local function Mark(conf)
   return marks[Text.Round(conf)] or ""
 end
 
-local function Outsider(link, add, stack)
+local function Outsider(link, add, stack, which)
   if not Links.Parse(link) then
     return
   end
   local each, fits = Outside.Figure(Links.id, nil)
   if each > 0 then
-    add(Price("TSC Price: ", each, stack, fits == 0 and " (mismatch)" or nil))
+    add(Price("TSC Price: ", each, stack, which, fits == 0 and " (mismatch)" or nil))
   end
 end
 
-function TooltipLines.Add(link, add, name)
-  local stack = Stack(name)
+function TooltipLines.Add(link, add, name, held)
+  local shown = Stack(name)
+  local stack = held or shown
+  local which = stack ~= shown and (" for " .. Text.Count(stack)) or nil
   local item, kind = Items.Find(link)
   if not item then
-    Outsider(link, add, stack)
+    Outsider(link, add, stack, which)
     return
   end
   local i = Kept(item, kind, Clock.Seconds())
   local count, low = memoCount[i], memoLow[i]
   local price, conf, tier, outside, fits = memoPrice[i], memoConf[i], memoTier[i], memoOutside[i], memoFits[i]
   if price > 0 then
-    add(Price("Fair Price: ", price, stack, Mark(conf)))
+    add(Price("Fair Price: ", price, stack, which, Mark(conf)))
   end
   if count > 0 then
-    add(Price("Low Price: ", low, stack, nil))
+    add(Price("Low Price: ", low, stack, which, nil))
   end
   if outside > 0 and (price > 0 or fits == 0 or count == 0) then
-    add(Price("TSC Price: ", outside, stack, fits == 0 and " (mismatch)" or nil))
+    add(Price("TSC Price: ", outside, stack, which, fits == 0 and " (mismatch)" or nil))
   end
   if count > 0 then
     add("Listings: " .. Colours.Gold(Text.Count(count)))

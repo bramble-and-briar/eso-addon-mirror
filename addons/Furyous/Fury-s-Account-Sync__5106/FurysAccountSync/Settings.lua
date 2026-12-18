@@ -252,10 +252,15 @@ function AS.InitSettings()
     }
 
     controls[#controls + 1] = { type = "header", name = "Character builds", tip = "Save a character's skill bars, champion stars, quickslots and gear, and load them onto any character.",
-        state = function() return sv.builds_on == true end }
+        state = function() return AS.BuildsShown() end }
+    controls[#controls + 1] = {
+        type = "description",
+        text = "|cFFC857Character builds are moving to Fury's Armory, which has better build features (full skills, attributes and champion points, gear from the bank, more builds than armory slots).|r With Fury's Armory on, your builds are brought over to it as shared builds and this section steps aside. Your saved builds stay here as they are.",
+    }
     controls[#controls + 1] = {
         type = "checkbox", name = "Character builds",
         tooltip = "Adds a builds section to the /fas window: save a character's skill bars, champion stars, quickslots and gear, then load them onto any character on any account. What doesn't fit is skipped.",
+        disabled = function() return AS.BuildsMoved() end,
         getFunc = function() return sv.builds_on end,
         setFunc = function(v) sv.builds_on = v; AS.RefreshWindow() end,
     }
@@ -266,28 +271,28 @@ function AS.InitSettings()
     controls[#controls + 1] = {
         type = "checkbox", name = "Load skill bars",
         tooltip = "The five skills and the ultimate of the build's front bar and back bar.",
-        disabled = function() return not sv.builds_on end,
+        disabled = function() return not AS.BuildsShown() end,
         getFunc = function() return sv.buildParts.skills end,
         setFunc = function(v) sv.buildParts.skills = v; AS.RefreshWindow() end,
     }
     controls[#controls + 1] = {
         type = "checkbox", name = "Load champion stars",
         tooltip = "Slots the saved stars the character has unlocked. Points spent in each tree are not changed.",
-        disabled = function() return not sv.builds_on end,
+        disabled = function() return not AS.BuildsShown() end,
         getFunc = function() return sv.buildParts.cp end,
         setFunc = function(v) sv.buildParts.cp = v; AS.RefreshWindow() end,
     }
     controls[#controls + 1] = {
         type = "checkbox", name = "Load quickslots",
         tooltip = "Slots the saved potions, food and collectibles that this character carries or owns.",
-        disabled = function() return not sv.builds_on end,
+        disabled = function() return not AS.BuildsShown() end,
         getFunc = function() return sv.buildParts.quick end,
         setFunc = function(v) sv.buildParts.quick = v; AS.RefreshWindow() end,
     }
     controls[#controls + 1] = {
         type = "checkbox", name = "Load gear",
         tooltip = "Puts on the build's armor, jewelry and weapons that are in this character's bag. A piece of the same item, trait and quality counts. Starts turned off.",
-        disabled = function() return not sv.builds_on end,
+        disabled = function() return not AS.BuildsShown() end,
         getFunc = function() return sv.buildParts.gear end,
         setFunc = function(v) sv.buildParts.gear = v; AS.RefreshWindow() end,
     }

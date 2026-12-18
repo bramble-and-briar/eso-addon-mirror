@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.17.02
+- **Builds: a moving notice.** The builds section in /fas and its settings box say that character builds are moving to Fury's Armory, which has better build features (full skills, attributes and champion points, gear from the bank, more builds than armory slots). Shown to everyone, with or without Fury's Armory.
+
+## 2026.12.17.01
+- **Character builds move to Fury's Armory.** With Fury's Armory installed and turned on, it brings your Account Sync builds over by itself (as shared builds every character can load), and the builds section here steps aside. Your saved builds are never changed or deleted, so turning Fury's Armory off brings the section back. Without Fury's Armory nothing changes.
+
 ## 2026.12.13.01
 - **Review fixes (ESOUI addon check):** the window icon is now a compressed texture (DXT5, 4 KB instead of 16 KB; looks the same). The champion star answer is only listened for while a build load waits for it, instead of from the moment the addon loads. One needless fallback in reading champion stars is gone, and a variable in the keybind copy has a clearer name. Nothing changes in what the addon does.
 - **Needs LibFury 2026.12.12.08** (the current one). In Minion, update LibFury too.

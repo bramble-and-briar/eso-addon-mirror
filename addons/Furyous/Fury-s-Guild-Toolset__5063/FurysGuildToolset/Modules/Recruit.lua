@@ -49,6 +49,7 @@ Recruit.defaults = {
     adInUse = {},             -- 1.34.0: [guildId] = number of the saved ad that goes in chat
     adRotate = "off",         -- 1.34.0: "off", "post" (next saved ad after every post) or "tour" (next ad each tour)
     score = false,            -- 1.34.0: recruit scoreboard: which zones and ads bring in new members
+    view = "zones",           -- 2026.12.17.01: last view picked on the Recruit tab ("zones", "score" or "apps"), kept between logins
     scoreMinutes = 30,        -- a join counts for an ad posted in the new member's zone this many minutes before
     scoreDays = 30,           -- the scoreboard covers this many days
     adPosts = {},             -- packed "ts:zoneId:adKey", one per ad post, kept 90 days
@@ -95,6 +96,7 @@ function Recruit:Initialize(sv)
     self.view = "zones"    -- 1.34.0: or "score" (the scoreboard)
     self:Prune()
     self:RegisterTab()
+    self:SetView(sv.view or "zones")   -- 2026.12.17.01: open on the view you used last
     self:Listen()
     -- The chat links serve the raffle and member anniversaries too, and only run when you click one.
     LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_MOUSE_UP_EVENT, self.OnLink, self)
@@ -985,7 +987,7 @@ function Recruit:Invite(guildId, name, text)
         U.Print("%s is already in %s.", name, U.GuildName(guildId))
         return
     end
-    GuildInvite(guildId, name)
+    GuildInvite(guildId, name)   -- 2026.12.17.03: the hook in Applications.lua logs it as a plain invite
     self.sv.invited[guildId .. ":" .. name] = GetTimeStamp()
     self:NoteContact(guildId, name)
     -- 2026.12.14.06 (Albert): invites to people who whispered a keyword go in the Applications log.
@@ -1693,23 +1695,38 @@ function Recruit:ViewButton()
     return button
 end
 
+-- 2026.12.17.04 (Albert: "add an invite button to the recruit tab"): opens the game's own
+-- guild invite box (name box with friend / recent-name suggestions). Its OK calls GuildInvite,
+-- which the Applications log hook records as Invited.
+function Recruit:InviteButton(guildId)
+    return { label = "Invite", tip = function()
+            return string.format("Opens the game's guild invite box for %s. Type an @account or character name and click OK.", U.GuildName(guildId or self:GuildId()))
+        end,
+        fn = function()
+            local g = guildId or self:GuildId()
+            ZO_Dialogs_ShowDialog("GUILD_INVITE", g, { mainTextParams = { GetGuildName(g) } })
+        end }
+end
+
 function Recruit:TabFooter()
     if self.view == "apps" and self.sv.appLog then return self:AppFooter() end
     local viewButton = self:ViewButton()
     if self.view == "score" and self.sv.score then
         return {
             viewButton,
+            self:InviteButton(),
             { label = "Switch ad", tip = "Puts the next saved ad in use (you can save up to five in /fgtsettings under Recruiting). Right-click an ad above to pick one.",
               fn = function() self:SwitchAd() end },
             { label = "Clear scoreboard", tip = "Forgets every ad post and join counted so far. Asks first.", fn = function() self:ConfirmClearScore() end },
         }
     end
     if not self.sv.enabled then
-        local footer = { { label = "Clear leads", tip = "Removes every lead from the list.", fn = function() self:ClearLeads() end } }
+        local footer = { self:InviteButton(), { label = "Clear leads", tip = "Removes every lead from the list.", fn = function() self:ClearLeads() end } }
         if viewButton then table.insert(footer, 1, viewButton) end
         return footer
     end
     local footer = {
+        self:InviteButton(),
         { label = self.touring and "Stop tour" or "Start tour",
           tip = "Zone tour: the ad goes in the chat box, and each time you press Enter to post it you travel to the next ready zone. Click again to stop.",
           fn = function() self:ToggleTour() end },
@@ -1725,7 +1742,7 @@ function Recruit:TabFooter()
         footer[#footer + 1] = { label = "Clear leads", tip = "Removes every lead from the list.", fn = function() self:ClearLeads() end }
     end
     if self:CountAds(self:GuildId()) > 1 then
-        table.insert(footer, 3, { label = "Switch ad", tip = function() return string.format("Ad %d is in use. Click to use the next saved ad instead.", self:AdInUse()) end,
+        table.insert(footer, 4, { label = "Switch ad", tip = function() return string.format("Ad %d is in use. Click to use the next saved ad instead.", self:AdInUse()) end,
             fn = function() self:SwitchAd() end })
     end
     if viewButton then table.insert(footer, 1, viewButton) end

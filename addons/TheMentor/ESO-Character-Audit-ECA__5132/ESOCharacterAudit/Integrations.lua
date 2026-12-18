@@ -1,6 +1,8 @@
 -- Optional read-only enrichment. Invoked only inside the existing manually started scan.
-ESOCharacterAudit_Integrations={}
-local I=ESOCharacterAudit_Integrations
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.Integrations={}
+local I=ECA.Integrations
 local function validLink(v) return type(v)=='string' and v:match('^|H%d*:item:%d+:')~=nil end
 local function text(v) return type(v)=='string' and v:gsub('%^%a+',''):sub(1,800) or nil end
 local function num(v) if type(v)=='number' and v>0 and v<1e12 then return v end end
@@ -67,7 +69,7 @@ function I.Enrich(r,api,lib,tick,has)
             out.storage.entries=out.storage.entries+1; tick()
         end end
     end end
-    local Storage=ESOCharacterAudit_Storage
+    local Storage=ECA.Storage
     local costSeen={}
     local function accountCost(bucket,p,key)
         costSeen[bucket]=costSeen[bucket] or {}; if key and costSeen[bucket][key] then return end; if key then costSeen[bucket][key]=true end
@@ -85,7 +87,7 @@ function I.Enrich(r,api,lib,tick,has)
         if has('LibSets.DLCId') then local id=lib('LibSets.DLCId',s.id);if type(id)=='number' and id>=0 and id%1==0 then dlcId=id;if has('LibSets.DLCName') then dlcName=text(lib('LibSets.DLCName',id)) end end end
         table.sort(zones); table.sort(drop)
         if #zones>0 or #drop>0 or dlcId~=nil then s.libSource={zones=zones,zoneRefs=zoneRefs,details=drop,dlcId=dlcId,dlcName=dlcName,provider='LibSets (set-level locations)'}; out.sources.sets=out.sources.sets+1; if #zones>0 then out.sources.zones=out.sources.zones+1 end; if #drop>0 then out.sources.dropDetails=out.sources.dropDetails+1 end end
-        local kind=ESOCharacterAudit_Guide.SetSource(s).kind
+        local kind=ECA.Guide.SetSource(s).kind
         local ownedMissing=0
         for _,p in ipairs(s.pieces or {}) do
             local loc=Storage.PieceLocations(r,s,p); p.cachedLocations=#loc>0 and loc or nil
@@ -97,7 +99,7 @@ function I.Enrich(r,api,lib,tick,has)
             end
             tick()
         end
-        if s.unlocked>0 and s.missing>0 and s.missing<=3 and (s.unknown or 0)==0 then goal(2,s.name,s.missing..' missing | '..ownedMissing..' cache matches | '..table.concat(ESOCharacterAudit_Guide.SetSource(s).zones,', ')) end
+        if s.unlocked>0 and s.missing>0 and s.missing<=3 and (s.unknown or 0)==0 then goal(2,s.name,s.missing..' missing | '..ownedMissing..' cache matches | '..table.concat(ECA.Guide.SetSource(s).zones,', ')) end
     end
     for _,s in ipairs((r.motifs or {}).styles or {}) do
         local full={}; for _,id in ipairs(s.books or {}) do for _,loc in ipairs(Storage.Locations(r,id)) do addUnique(full,loc) end end
@@ -106,7 +108,7 @@ function I.Enrich(r,api,lib,tick,has)
             if p.cachedLocations or p.fullBookLocations then goal(1,(s.name or 'Motif')..': '..p.name,table.concat(p.cachedLocations or p.fullBookLocations,', ')..' | Verify before learning')
             end; if not s.crown then p.ttc=price(lib('LCK.Link',p.id)); if not p.cachedLocations and not p.fullBookLocations then accountCost(out.prices.missingMotifs,p.ttc,p.id) end end
         end; tick() end
-        if s.known>0 and s.missing>0 and s.missing<=3 and (s.unknown or 0)==0 then goal(2,s.name,s.missing..' motif chapters missing | '..ESOCharacterAudit_Guide.MotifSource(s)) end
+        if s.known>0 and s.missing>0 and s.missing<=3 and (s.unknown or 0)==0 then goal(2,s.name,s.missing..' motif chapters missing | '..ECA.Guide.MotifSource(s)) end
     end
     -- Map actual craftable result IDs to the recipe item IDs via LCK; skip unknown mappings.
     if has('LCK.RecipeId') then for _,l in ipairs((r.recipes or {}).lists or {}) do for _,p in ipairs(l.recipes or {}) do if p.known==false and type(p.resultId)=='number' and p.resultId>0 then

@@ -3,9 +3,10 @@
 --
 --   TraderTell.Scales(count, place, trafficSum, realSum, real, measured, scaled, pooled)
 --                        scan S05: each district scaled, its scale, the traders of his it rests on
---   TraderTell.Sources(count, source, traffic, measured, busy)
+--   TraderTell.Sources(count, source, traffic, measured, line, busy, voters)
 --                        scan S08: how many traders hold each kind of figure (TraderTable.Source), how many
---                        measured ones scans stopped early raised, and the busy line (nil: none)
+--                        measured ones scans stopped early raised, and the busy line (TraderScale.Line: the line,
+--                        nil for none; how many are busy of how many vote), written once the figures are settled
 --   TraderTell.Reset()   a world opened: the next of each is written whatever it says
 local GM = GuildMarket
 local Log = GM.Log
@@ -54,7 +55,16 @@ function TraderTell.Scales(count, place, trafficSum, realSum, real, measured, sc
   end
 end
 
-function TraderTell.Sources(count, source, traffic, measured, busy)
+-- The busy line's words: the line and how many of the voters are busy, or how many vote where none stands (too
+-- few to split, or all selling the same: TraderScale says when).
+local function Busy(line, busy, voters)
+  if line then
+    return Text.Format("busy from %s a day: %.0f of %.0f", Text.Gold(line), busy, voters)
+  end
+  return Text.Format("no busy line: %.0f with a figure scans saw", voters)
+end
+
+function TraderTell.Sources(count, source, traffic, measured, line, busy, voters)
   if not Log.On() then
     return
   end
@@ -69,7 +79,7 @@ function TraderTell.Sources(count, source, traffic, measured, busy)
   end
   local text = Text.Format("%.0f measured (%.0f raised by scans stopped early), %.0f at least from scans stopped "
     .. "early, %.0f a guess from their town, %.0f ranked by size alone, %.0f none; %s", counts[1], raised, counts[2],
-    counts[3], counts[4], counts[0], busy and ("busy from " .. Text.Gold(busy) .. " a day") or "no busy line")
+    counts[3], counts[4], counts[0], Busy(line, busy, voters))
   if text ~= toldSources then
     toldSources = text
     Log.Add("scan S08", "traders' figures: %s", text)

@@ -1,7 +1,6 @@
 -- GuildActions.lua: Imperative actions that mutate guild cache state
 -- These functions have side effects (mutate SmartTrader.state.savedVars.guildDataById)
 
-local CL = SmartTrader.GetLogger()
 
 local GuildActions = {}
 
@@ -159,7 +158,6 @@ function GuildActions.ClearTraderLocationsPreserveGuilds()
         ScanActions.CancelScan()
     end
 
-    CL:Log("[SmartTrader] Trader locations cleared (guild sizes preserved)")
     if SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("flip") end
 end
 
@@ -187,7 +185,6 @@ function GuildActions.ClearAllCache()
         ScanActions.CancelScan()
     end
 
-    CL:Log("[SmartTrader] Cache cleared")
     if SmartTrader.FireAPICallbacks then SmartTrader.FireAPICallbacks("clear") end
 end
 

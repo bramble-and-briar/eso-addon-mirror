@@ -2,7 +2,7 @@ local Addon = {}
 Addon.Name = "LeadList"
 Addon.DisplayName = "Lead List"
 Addon.Author = "Irhak"
-Addon.Version = "51.0.1"
+Addon.Version = "51.0.2"
 
 ILeadList = ILeadList or {}
 local ILL = ILeadList
@@ -10,14 +10,14 @@ local ILL = ILeadList
 
 -- Unitlist stuff adapted from Scroll List Example Addon
 
-ILLUnitList = ZO_SortFilterList:Subclass()
-ILLUnitList.defaults = {}
+ILL.ILeadList = ZO_SortFilterList:Subclass()
+ILL.ILeadList.defaults = {}
 
 
 ILL.UnitList = nil
 ILL.units = {}
 
-ILLUnitList.SORT_KEYS = {
+ILL.ILeadList.SORT_KEYS = {
 		["Lead"] = {},
 		["Zone"] = {tiebreaker="Lead"},
 		["Location"] = {tiebreaker="Lead"},
@@ -27,12 +27,12 @@ ILLUnitList.SORT_KEYS = {
 		["Expiration"] = {tiebreaker="Lead"}
 }
 
-function ILLUnitList:New()
+function ILL.ILeadList:New()
 	local units = ZO_SortFilterList.New(self, ILLMainWindow)
 	return units
 end
 
-function ILLUnitList:Initialize(control)
+function ILL.ILeadList:Initialize(control)
 	ZO_SortFilterList.Initialize(self, control)
 
 	self.sortHeaderGroup:SelectHeaderByKey("Lead")
@@ -41,11 +41,11 @@ function ILLUnitList:Initialize(control)
 	self.masterList = {}
 	ZO_ScrollList_AddDataType(self.list, 1, "ILLUnitRow", 30, function(control, data) self:SetupUnitRow(control, data) end)
 	ZO_ScrollList_EnableHighlight(self.list, "ZO_ThinListHighlight")
-	self.sortFunction = function(listEntry1, listEntry2) return ZO_TableOrderingFunction(listEntry1.data, listEntry2.data, self.currentSortKey, ILLUnitList.SORT_KEYS, self.currentSortOrder) end
+	self.sortFunction = function(listEntry1, listEntry2) return ZO_TableOrderingFunction(listEntry1.data, listEntry2.data, self.currentSortKey, ILL.ILeadList.SORT_KEYS, self.currentSortOrder) end
 	self:RefreshData()
 end
 
-function ILLUnitList:BuildMasterList()
+function ILL.ILeadList:BuildMasterList()
 	self.masterList = {}
 	local units = ILL.units
 	for k, v in pairs(units) do
@@ -57,31 +57,31 @@ end
 
 
 
-function ILLUnitList:FilterScrollList()
+function ILL.ILeadList:FilterScrollList()
 
 	local function passesMajor(data)
 	
 
 	
-		if ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL_DROPDOWN_MAJOR_ALL] then 
+		if ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL.DROPDOWN_MAJOR_ALL] then 
 			return true
-		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL_DROPDOWN_MAJOR_ACTIONABLE] then
+		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL.DROPDOWN_MAJOR_ACTIONABLE] then
 			return  not (  ( not data.Repeatable and  data.Dug == 1 ) or ( data.SetId > 0 and data.Dug > ILL.setsminfound[data.SetId] ) )
-		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL_DROPDOWN_MAJOR_CANSCRY] then
+		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL.DROPDOWN_MAJOR_CANSCRY] then
 			return data.HaveLead
-		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL_DROPDOWN_MAJOR_CANFIND] then
+		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL.DROPDOWN_MAJOR_CANFIND] then
 			if ( not data.HaveLead and  not ( not data.Repeatable and ( data.Dug == 1 ) ) and not ( data.SetId > 0 and data.Dug > ILL.setsminfound[data.SetId] ) ) then
 				return true
 			else
 				return false
 			end
-		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL_DROPDOWN_MAJOR_MISSINGCODEX] then
+		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL.DROPDOWN_MAJOR_MISSINGCODEX] then
 			return ( data.Lore > 0 ) 
-		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL_DROPDOWN_MAJOR_NEVERDUGOUT] then
+		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL.DROPDOWN_MAJOR_NEVERDUGOUT] then
 			return ( data.Dug == 0 ) 
-		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL_DROPDOWN_MAJOR_GROUPDUNGEONS] then
+		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL.DROPDOWN_MAJOR_GROUPDUNGEONS] then
 			return ( ILL.isGroupDungeon[data.Aid] ~= nil )
-		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL_DROPDOWN_MAJOR_LATESTDLC] then
+		elseif ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL.DROPDOWN_MAJOR_LATESTDLC] then
 			return ( data.Aid >= ILL.LATESTDLC_FIRSTANTIQUITY and not  ( not data.Repeatable and ( data.Dug == 1 ) ) )
 		end
 	end
@@ -102,9 +102,9 @@ function ILLUnitList:FilterScrollList()
 		if currentZoneId == ILL.ZONEID_THEREACHCAVERN then currentZoneId = ILL.ZONEID_THEREACH end
 	
 		local currentZoneName = ZO_CachedStrFormat("<<C:1>>",GetZoneNameById(currentZoneId))
-		if ILL.savedVars.DropdownChoice["Zone"] == ILL.DropdownData["ChoicesZone"][ILL_DROPDOWN_ZONE_ALL] then 
+		if ILL.savedVars.DropdownChoice["Zone"] == ILL.DropdownData["ChoicesZone"][ILL.DROPDOWN_ZONE_ALL] then 
 			return true
-		elseif ILL.savedVars.DropdownChoice["Zone"] == ILL.DropdownData["ChoicesZone"][ILL_DROPDOWN_ZONE_CURRENT] then 
+		elseif ILL.savedVars.DropdownChoice["Zone"] == ILL.DropdownData["ChoicesZone"][ILL.DROPDOWN_ZONE_CURRENT] then 
 			if data.ZoneId < ILL.ZONEID_ALLZONES then 
 				return ( data.ZoneId == currentZoneId )
 			else
@@ -122,16 +122,16 @@ function ILLUnitList:FilterScrollList()
 					return ( ( ILL.savedVars.DropdownChoice["Zone"] == ZO_CachedStrFormat("<<C:1>>", GetZoneNameById(ILL.ZONEID_GALEN)) ) or ( ILL.savedVars.DropdownChoice["Zone"] == ZO_CachedStrFormat("<<C:1>>", GetZoneNameById(ILL.ZONEID_HIGHISLE)) ))
 				end
 			end
-		elseif ILL.savedVars.DropdownChoice["Zone"] == ILL.DropdownData["ChoicesZone"][ILL_DROPDOWN_ZONE_NODLC] then 
+		elseif ILL.savedVars.DropdownChoice["Zone"] == ILL.DropdownData["ChoicesZone"][ILL.DROPDOWN_ZONE_NODLC] then 
 			local test =  ILL.zoneType[data.ZoneId] 
 			if test == nil or test == ILL.ZONETYPE_CHAPTER or data.ZoneId >= ILL.ZONEID_ALLZONES then
 				return true
 			else
 				return false
 			end
-		elseif ILL.savedVars.DropdownChoice["Zone"] == ILL.DropdownData["ChoicesZone"][ILL_DROPDOWN_ZONE_LATESTDLC] then
+		elseif ILL.savedVars.DropdownChoice["Zone"] == ILL.DropdownData["ChoicesZone"][ILL.DROPDOWN_ZONE_LATESTDLC] then
 			return ( data.Aid >= ILL.LATESTDLC_FIRSTANTIQUITY and not  ( not data.Repeatable and ( data.Dug == 1 ) ) )
-		elseif ILL.savedVars.DropdownChoice["Zone"] == ILL.DropdownData["ChoicesZone"][ILL_DROPDOWN_ZONE_EVENT] then 
+		elseif ILL.savedVars.DropdownChoice["Zone"] == ILL.DropdownData["ChoicesZone"][ILL.DROPDOWN_ZONE_EVENT] then 
 			local test =  ILL.zoneType[data.ZoneId] 
 			if test == ILL.ZONETYPE_EVENT then
 				return true
@@ -162,16 +162,16 @@ function ILLUnitList:FilterScrollList()
 
 	local function passesSetType(data)
 	
-		if ILL.savedVars.DropdownChoice["SetType"] == ILL.DropdownData["ChoicesSetType"][ILL_DROPDOWN_SETTYPE_ALL] then 
+		if ILL.savedVars.DropdownChoice["SetType"] == ILL.DropdownData["ChoicesSetType"][ILL.DROPDOWN_SETTYPE_ALL] then 
 			return true
-		elseif ILL.savedVars.DropdownChoice["SetType"] == ILL.DropdownData["ChoicesSetType"][ILL_DROPDOWN_SETTYPE_MULTIPART] then  
+		elseif ILL.savedVars.DropdownChoice["SetType"] == ILL.DropdownData["ChoicesSetType"][ILL.DROPDOWN_SETTYPE_MULTIPART] then  
 			local test = ILL.isSet[data.Set]
 			if test == nil then
 				return true
 			else 
 				return false
 			end
-		elseif ILL.savedVars.DropdownChoice["SetType"] == ILL.DropdownData["ChoicesSetType"][ILL_DROPDOWN_SETTYPE_MYTHIC] 
+		elseif ILL.savedVars.DropdownChoice["SetType"] == ILL.DropdownData["ChoicesSetType"][ILL.DROPDOWN_SETTYPE_MYTHIC] 
 		then  
 			--local test = ILL.isMythic[data.SetId]
 			if ILL.SETID_2_ITEMID[data.SetId] ~= nil then
@@ -179,8 +179,8 @@ function ILLUnitList:FilterScrollList()
 			else 
 				return false
 			end
-		elseif ILL.savedVars.DropdownChoice["SetType"] == ILL.DropdownData["ChoicesSetType"][ILL_DROPDOWN_SETTYPE_NOOBVIOUS] then
-			if ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL_DROPDOWN_MAJOR_CANSCRY] then
+		elseif ILL.savedVars.DropdownChoice["SetType"] == ILL.DropdownData["ChoicesSetType"][ILL.DROPDOWN_SETTYPE_NOOBVIOUS] then
+			if ILL.savedVars.DropdownChoice["Major"] == ILL.DropdownData["ChoicesMajor"][ILL.DROPDOWN_MAJOR_CANSCRY] then
 				return not ( data.Diff == 1 and data.Set == ILL.TREASURE )
 			else
 				return not ( ( data.Set == ILL.MOTIF_CHAPTER ) or ( data.Diff < 4 and data.Set == ILL.TREASURE ) or ( data.Diff < 2 and data.Set == ILL.FURNISHING ) )
@@ -202,7 +202,7 @@ function ILLUnitList:FilterScrollList()
 	end
 end
 
-function ILLUnitList:SortScrollList()
+function ILL.ILeadList:SortScrollList()
 	local scrollData = ZO_ScrollList_GetDataList(self.list)
 	table.sort(scrollData, self.sortFunction)
 end
@@ -253,7 +253,7 @@ local function colorizeExpiration(leadtimeleft)
 end
 
 
-function ILLUnitList:SetupUnitRow(control, data)
+function ILL.ILeadList:SetupUnitRow(control, data)
 
 	control.data = data
 	control.Lead = GetControl(control, "Lead")
@@ -294,7 +294,7 @@ function ILLUnitList:SetupUnitRow(control, data)
 end
 
 
-function ILLUnitList:Refresh()
+function ILL.ILeadList:Refresh()
 	self:RefreshData()
 end
 
@@ -388,7 +388,7 @@ function ILL.AlertsMouseEnter(control)
 end
 
 function ILL.debug_get_zone_by_name(search_name)
-	temp_i = 0;
+	local temp_i = 0;
 	for zoneId = 1, 5000 do
         local name = GetZoneNameById(zoneId)
 
@@ -429,7 +429,7 @@ end
 
 
 local function createInventoryDropdown(dropdownName)
-	local controlName     = string.format("%s%s", "ILL_Dropdown", dropdownName)
+	local controlName     = string.format("%s%s", "ILL.Dropdown", dropdownName)
 	local control       = _G[controlName]
 	local dropdownData     = ILL.DropdownData
 	local validChoices     = dropdownData[string.format("%s%s", "Choices", dropdownName)]
@@ -490,7 +490,7 @@ local function createInventoryDropdown(dropdownName)
 	end
 
 	function OnItemSelect(control, choiceText, somethingElse)
-	  local dropdownName = tostring(control.m_name):gsub("ILL_Dropdown", "")
+	  local dropdownName = tostring(control.m_name):gsub("ILL.Dropdown", "")
 	  ILL.savedVars.DropdownChoice[dropdownName] = choiceText
 	  HideTooltip(control)
 	  PlaySound(SOUNDS.POSITIVE_CLICK)
@@ -679,7 +679,7 @@ function ILL.onLoad(eventCode, name)
 		ILL.savedVars.DropdownChoice["SetType"] = ILL.DropdownData["ChoicesSetType"][1]
 	end
 
-	ILL.UnitList = ILLUnitList:New()
+	ILL.UnitList = ILL.ILeadList:New()
 
 	ILL.toggleILL()
 	ILLMainWindow:SetHidden(true)
@@ -687,13 +687,17 @@ function ILL.onLoad(eventCode, name)
 	createInventoryDropdown("Major")
 	createInventoryDropdown("Zone")
 	createInventoryDropdown("SetType")
+	
+	
+	SLASH_COMMANDS["/leadlist"] = ILL.toggleILL
+	SLASH_COMMANDS["/leads"] = ILL.toggleILL
+	ZO_CreateStringId("SI_BINDING_NAME_TOGGLE_LEAD_LIST", ILL.KEYBINDINGTEXT)
+	
 	SCENE_MANAGER:RegisterTopLevel(ILLMainWindow, false)
 	EVENT_MANAGER:UnregisterForEvent(Addon.Name, EVENT_ADD_ON_LOADED)
+	
 end
 
-SLASH_COMMANDS["/leadlist"] = ILL.toggleILL
-SLASH_COMMANDS["/leads"] = ILL.toggleILL
-ZO_CreateStringId("SI_BINDING_NAME_TOGGLE_LEAD_LIST", ILL.KEYBINDINGTEXT)
 EVENT_MANAGER:RegisterForEvent(Addon.Name, EVENT_ADD_ON_LOADED, ILL.onLoad)
 
 

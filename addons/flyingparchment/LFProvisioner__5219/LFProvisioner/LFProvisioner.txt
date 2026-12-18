@@ -1,15 +1,16 @@
 ## License: BSD Zero Clause License
 ## Copyright: 2026 flyingparchment
 ## Title: LFProvisioner
-## Description: Find food and drinks by effect and craft recipes at a cooking fire.
+## Description: Browse and craft food, drinks and furniture, and automate provisioning writs.
 ## Author: @flyingparchment
-## Version: 0.1.1
-## AddOnVersion: 2
+## Version: 0.2.0
+## AddOnVersion: 3
 ## APIVersion: 101051 101052
 ## SavedVariables: LFProvisionerSavedVariables
-## DependsOn: LibFoodDrinkBuff>=19
-## OptionalDependsOn: CraftStoreFixedAndImproved
+## DependsOn: LibFoodDrinkBuff>=19 LibLFCrafting>=1
+## OptionalDependsOn: CraftStoreFixedAndImproved LibAddonMenu-2.0
 
 Catalogue.lua
+MasterWrits.lua
 LFProvisioner.xml
 LFProvisioner.lua

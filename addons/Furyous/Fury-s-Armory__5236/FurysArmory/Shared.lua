@@ -88,11 +88,11 @@ function A.ShareVar(id, done)
     local var = c.vars[id]
     if not var then return end
     T().Confirm("Share " .. var.name,
-        "Move " .. var.name .. " to \"Shared with all characters\"? Every character on every account on this PC will see it and can load it, on whatever base they are on. It leaves this character's list, so there is still only one.\n\nIts gear is found by description, so each character uses its own copies.",
+        "Move " .. var.name .. " to \"Shared with all characters\"? Every character on every account on this PC will see it and can load it, on the base it was made on (the load checklist can skip that). It leaves this character's list, so there is still only one.\n\nIts gear is found by description, so each character uses its own copies.",
         "Share", function()
             local n = NewSharedId()
             A.Shared().vars[n] = { name = var.name, snap = A.ToShared(var.snap), at = os.time(), class = GetUnitClassId("player"),
-                                   who = GetUnitName("player") }
+                                   who = GetUnitName("player"), fav = var.fav }
             c.vars[id] = nil
             if c.current == id then c.current = "s" .. n end
             A.Msg(var.name .. " is shared with all your characters now.")
@@ -112,7 +112,7 @@ function A.UnshareVar(id, done)
         if other.parent == n then kids[#kids + 1] = other.name end
     end
     table.sort(kids)
-    local text = "Move " .. var.name .. " to " .. Clean(GetUnitName("player")) .. "'s own list? Your other characters won't see it any more. It still loads on any base, with its gear found by description."
+    local text = "Move " .. var.name .. " to " .. Clean(GetUnitName("player")) .. "'s own list? Your other characters won't see it any more. It still loads on the base it was made on, with its gear found by description."
     if #kids > 0 then text = text .. "\n\nIts variations stay shared and move up a level: " .. table.concat(kids, ", ") .. "." end
     T().Confirm("Unshare " .. var.name, text, "Unshare", function()
         local c = A.Char()
@@ -121,7 +121,7 @@ function A.UnshareVar(id, done)
         end
         local own = c.nextId
         c.nextId = own + 1
-        c.vars[own] = { name = var.name, snap = var.snap, at = var.at or os.time(), class = var.class }
+        c.vars[own] = { name = var.name, snap = var.snap, at = var.at or os.time(), class = var.class, fav = var.fav }
         A.Shared().vars[n] = nil
         if c.current == id then c.current = own end
         A.Msg(var.name .. " is in " .. Clean(GetUnitName("player")) .. "'s own list now.")
@@ -222,4 +222,153 @@ function A.SharedCheck(id, go)
     T().Confirm("Load " .. var.name,
         zo_strformat("<<1>> was saved on a <<2>>. On this <<3>>:\n\n", var.name, A.ClassName(A.VarClass(var)), A.ClassName(GetUnitClassId("player"))) .. table.concat(lines, "\n"),
         "Load", go)
+end
+
+------------------------------------------------------------------------------
+-- 2026.12.17.22 (Albert: handle Account Sync's character builds "the same way we are doing QoL"):
+-- the first time Fury's Armory is on with Account Sync's saved builds found, each one is brought
+-- over as a shared build, once. Account Sync's copy is only read. Its builds section steps aside
+-- while Fury's Armory is on. Account Sync kept only the bars, the champion bar, the quickslots and
+-- the gear, so the imported builds are partial (like a build made from an armory slot: loading one
+-- buys and slots the bar skills and leaves your other skills alone), go on any base, and keep the
+-- attributes you have (snap.noAttr).
+------------------------------------------------------------------------------
+local AS_TAG = " (Account Sync)"
+
+-- Account Sync's saved builds: { [name] = build }, or nil when it isn't on at this login or has none.
+local function AsBuilds()
+    local AS = FurysAccountSync
+    if not (AS and AS.SV and AS.SV()) then return nil end
+    local builds = AS.SV().builds
+    if type(builds) ~= "table" or next(builds) == nil then return nil end
+    return builds
+end
+
+local function BarFrom(saved)
+    local bar, classes = {}, {}
+    for slot = A.FIRST_SLOT, A.LAST_SLOT do
+        local id = saved and saved[slot] or 0
+        local progression = id ~= 0 and SKILLS_DATA_MANAGER:GetProgressionDataByAbilityId(id) or nil
+        local skill = progression and progression:GetSkillData()
+        if skill then
+            local line = skill:GetSkillLineData()
+            bar[#bar + 1] = { s = slot, l = line:GetId(), i = skill:GetSkillIndex(), n = Clean(progression:GetName()),
+                              k = progression:GetSkillProgressionKey() or 0 }
+            if line:IsClassSkillLine() then
+                local classId = line:GetClassId()
+                classes[classId] = (classes[classId] or 0) + 1
+            end
+        elseif id ~= 0 then
+            bar[#bar + 1] = { s = slot, keep = true, n = Clean(GetAbilityName(id)) }   -- scribed or unknown: left as it is
+        else
+            bar[#bar + 1] = { s = slot }
+        end
+    end
+    return bar, classes
+end
+
+-- One Account Sync build as a Fury's Armory snap (before A.ToShared).
+function A.SnapFromAs(b)
+    local snap = { at = b.time or os.time(), partial = true, noAttr = true, mundus = {},
+                   skills = {}, lines = {}, bars = {}, attr = {}, gear = {}, cp = {} }
+    local seen, classes = {}, {}
+    for _, cat in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
+        local bar, found = BarFrom(b.bars and b.bars[cat])
+        for classId, n in pairs(found) do classes[classId] = (classes[classId] or 0) + n end
+        for _, e in ipairs(bar) do
+            if e.l and not seen[e.l .. ":" .. e.i] then
+                seen[e.l .. ":" .. e.i] = true
+                snap.skills[#snap.skills + 1] = { l = e.l, i = e.i, k = e.k, n = e.n }
+            end
+            e.k = nil
+        end
+        snap.bars[cat] = bar
+    end
+    for slot = 1, 12 do
+        snap.cp[#snap.cp + 1] = { s = slot, id = (b.cp and b.cp[slot]) or 0 }
+    end
+    for equipSlot, link in pairs(b.gear or {}) do
+        if type(link) == "string" and link ~= "" then snap.gear[#snap.gear + 1] = { e = equipSlot, u = "0", link = link } end
+    end
+    if b.quick and next(b.quick) then
+        snap.quick = {}
+        for slot, q in pairs(b.quick) do
+            if q.kind == "item" then
+                snap.quick[slot] = { t = ACTION_TYPE_ITEM, id = q.id, link = q.link, n = Clean(GetItemLinkName(q.link or "")) }
+            elseif q.kind == "collectible" then
+                snap.quick[slot] = { t = ACTION_TYPE_COLLECTIBLE, id = q.id, n = Clean(GetCollectibleName(q.id)) }
+            elseif q.type then
+                snap.quick[slot] = { t = q.type, id = q.id, n = "?" }
+            end
+        end
+    end
+    -- the class most of its class skills came from
+    local best, most = nil, 0
+    for classId, n in pairs(classes) do
+        if n > most then best, most = classId, n end
+    end
+    return snap, best
+end
+
+-- Copies every Account Sync build in as a shared build. Ones brought over before are replaced.
+-- Returns the number brought over (0 when there was nothing).
+local function CopyAs()
+    local builds = AsBuilds()
+    if not builds then return 0 end
+    local sh = A.Shared()
+    for n, var in pairs(sh.vars) do
+        if var.fromAs then
+            sh.vars[n] = nil
+            if A.Char().current == "s" .. n then A.Char().current = nil end
+        end
+    end
+    local names = {}
+    for name in pairs(builds) do names[#names + 1] = name end
+    table.sort(names)
+    for _, name in ipairs(names) do
+        local snap, classId = A.SnapFromAs(builds[name])
+        local show = A.NameTaken(name) and (name .. AS_TAG) or name
+        local n = NewSharedId()
+        sh.vars[n] = { name = show, snap = A.ToShared(snap), at = snap.at, class = classId,
+                       who = builds[name].char, fromAs = name }
+    end
+    A.SV().asFrom = os.time()
+    if FurysAccountSync and FurysAccountSync.RefreshWindow then FurysAccountSync.RefreshWindow() end
+    A.RefreshWindow()
+    A.RefreshSettings()
+    return #names
+end
+
+local function AsImported(count)
+    T().Confirm("Brought over from Account Sync",
+        zo_strformat("<<1>> from Account Sync <<2>> now in \"Shared with all characters\", so every character on every account on this PC can load <<3>>.\n\nAccount Sync only kept the skill bars, champion bar, quickslots and gear: loading one buys and slots its bar skills, leaves your other skills and attributes as they are, and goes on any base.\n\nAccount Sync's builds section steps aside while Fury's Armory is on. Its copy is left as it was: Fury's Armory settings > Account Sync builds > Import from Account Sync runs this again.",
+            count == 1 and "1 build" or (count .. " builds"), count == 1 and "is" or "are", count == 1 and "it" or "them"),
+        "Got it", function() end, nil, "info")
+end
+
+-- The first time Fury's Armory is on with Account Sync builds found: by itself. Returns true when
+-- it showed its pop-up.
+function A.AutoImportAs()
+    if A.SV().asFrom or not A.IsOn() or not AsBuilds() then return false end
+    local count = CopyAs()
+    if count > 0 then AsImported(count) return true end
+    return false
+end
+
+-- The settings button: asks first, since it replaces the builds brought over before.
+function A.ImportAs()
+    if not AsBuilds() then
+        T().Confirm("Import from Account Sync", "Nothing to bring over: Account Sync has no saved builds, or it isn't turned on in your AddOns list at this login.", "Got it", function() end, nil, "info")
+        return
+    end
+    T().Confirm("Import from Account Sync", "Bring Account Sync's builds over again? Builds brought over before are replaced, with any changes you made to them here. Account Sync's copy is not changed.", "Import", function()
+        local count = CopyAs()
+        if count > 0 then AsImported(count) end
+    end)
+end
+
+function A.AsImportedText()
+    local at = A.SV().asFrom
+    if not at then return "Not brought over from Account Sync yet." end
+    return "Brought over from Account Sync on " .. T().Date(at) .. "."
 end

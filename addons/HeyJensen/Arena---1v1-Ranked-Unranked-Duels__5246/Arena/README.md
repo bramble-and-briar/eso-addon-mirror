@@ -71,6 +71,44 @@ ESO addons can't use the internet, so Arena uses two systems that are already in
 - `Data/LeaderboardData.lua` is a placeholder for a future global snapshot. A companion
   app could fill it from a website.
 
+### Official ladder sync (new in 0.3.0)
+
+The website ladder is separate from the in-game community ladder above, and it is
+**authenticated**: a result only counts there if it carries a code that was created
+inside the game, by the addon, after a real duel.
+
+- **Auto-registration, no manual keys.** The first time Arena 0.3.0 runs, the addon
+  generates a secret identity key for your account, in game, from local randomness.
+  Nobody adds you by hand, nobody issues you a key, and there is nothing to type in.
+  The key lives only in your SavedVariables; `/arena sync` shows your sync status
+  (it never shows the key itself).
+- **Duel codes.** When a match finishes, the addon builds one short record of the
+  match (both accounts, winner, round score, zone) and signs it with your key. That
+  signature is the duel code, and the same code is stored on the match in your
+  History. Your opponent's addon signs the same record with *their* key. The server
+  only counts a match when both players' reports arrive with matching records and
+  valid codes from both sides.
+- **The companion just carries the file.** ESO addons can't use the internet, so
+  Arena Companion reads your SavedVariables after a `/reloadui`, a logout or a zone
+  change (that's when the game writes the file to disk) and uploads the queued
+  records. Playing without the companion is completely fine (see below); your
+  matches simply stay local until a companion uploads them.
+- **Hand-posted results are not accepted.** A result typed into a form, posted in
+  chat or sent to the website by hand carries no in-game code, so the server rejects
+  it. That is deliberate: it is what stops someone who never opened the game from
+  inventing players and matches.
+- **Farming the same opponent stops paying.** On the official ladder the server
+  pays full rating for your first match against the same opponent each day, half
+  for the second, a quarter for the third, and nothing after that, and a rolling
+  7-day cap stops a pair of accounts from trading rating all week. Queueing the
+  same person for fun or practice still works exactly as before; it just stops
+  moving the official rating.
+
+**The addon is fully playable without the companion.** Queueing, matchmaking,
+duels, your local rating, history and the in-game leaderboard all work exactly as
+they did in 0.2.0 with no companion installed. The companion only matters if you
+want your results on the official website ladder.
+
 ---
 
 ## Using it
@@ -86,6 +124,7 @@ ESO addons can't use the internet, so Arena uses two systems that are already in
 | `/arena ranked` / `/arena unranked` | Join a queue |
 | `/arena leave` | Leave the queue, or forfeit/cancel the current match |
 | `/arena status` | Your rating and what Arena is doing |
+| `/arena sync` | Sync identity and outbox status (informational only; never shows your key) |
 | `/arena travel` / `/arena duel` | Travel to, or challenge, your opponent manually |
 | `/arena hud` | Show / hide the HUD |
 | `/arena demo` | Preview the HUD and announcements (nothing is queued or recorded) |
@@ -156,6 +195,7 @@ If something misbehaves, the `/arena debug` lines tell me exactly which step it 
 | `Arena.xml` | Arena page container and list row template |
 | `Core.lua` | Settings, helpers, slash commands, start-up |
 | `Protocol.lua` | The `[AR1:...]` tag in listings and applications |
+| `Sync.lua` | Optional authenticated sync: in-game identity, duel codes, upload outbox |
 | `Rating.lua` | Elo and tiers |
 | `Ladder.lua` | Community leaderboard |
 | `Matchmaker.lua` | Queueing through the Group Finder |

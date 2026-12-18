@@ -18,7 +18,7 @@
     "ESOCharacterAudit"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5132/",
-  "fingerprint": "e713b0dcb3cb7ef0f574fdd363c40610c3b593dc847f17a1cfb090739dec3976",
+  "fingerprint": "6718d405512eda77131f937a21edd5ecaf30d341d4395f8b555a036b872552a5",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18887.png",
     "https://cdn-eso.mmoui.com/preview/pvw18888.png",
@@ -37,11 +37,11 @@
   "source_id": "5132",
   "source_url": "https://www.esoui.com/downloads/info5132-ESOCharacterAuditECA.html",
   "stats": {
-    "downloads": 20,
+    "downloads": 93,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 90
   },
   "title": "ESO Character Audit (ECA)",
-  "updated_at": 1795888342000,
-  "version": "8.1.0"
+  "updated_at": 1797548487000,
+  "version": "8.1.1"
 }

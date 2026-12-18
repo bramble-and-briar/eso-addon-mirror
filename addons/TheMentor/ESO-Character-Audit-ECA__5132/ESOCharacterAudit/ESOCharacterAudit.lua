@@ -1,4 +1,18 @@
 -- Read-only export. No inventory, binding, research, combat or trading actions.
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+local AuditFarming = ECA.Farming
+local AuditGuide = ECA.Guide
+local AuditIntegrations = ECA.Integrations
+local AuditLive = ECA.Live
+local AuditProgress = ECA.Progress
+local AuditQuests = ECA.Quests
+local AuditQuickAccess = ECA.QuickAccess
+local AuditShopping = ECA.Shopping
+local AuditState = ECA.State
+local AuditStorage = ECA.Storage
+local AuditUI = ECA.UI
+local AuditZones = ECA.Zones
 local NAME = "ESOCharacterAudit"
 local root, world, charId, running, bankOpen, guildOpen = nil, nil, nil, false, false, false
 local guildDataReady=false
@@ -8,7 +22,7 @@ local diagnostic
 local liveQueue, liveSettings
 local setTargets, fullSetsPending={},false
 local housingBag, bankRevision= nil,0
-local L=ESOCharacterAudit_Live
+local L=AuditLive
 local VERSION=L.VERSION
 local syncBags={syncpack="BAG_BACKPACK",syncworn="BAG_WORN",synccraft="BAG_VIRTUAL"}
 local function isSync(mode) return mode=="syncwallet" or mode=="syncsets" or mode=="syncrecipes" or mode=="syncmotifs" or mode=="synclearnables" or mode=="synctraits" or mode=="synccollectibles" or syncBags[mode]~=nil end
@@ -49,23 +63,32 @@ local antiquityReaders={
     GetAntiquityName=function() return GetAntiquityName end,
     GetItemLinkSetInfo=function() return GetItemLinkSetInfo end,
 }
-function ESOCharacterAudit_Progress.ReadAntiquity(name,...)
+function AuditProgress.ReadAntiquity(name,...)
     if running then return nil,false end
     local actual=name=='EquipmentSetId' and 'GetItemLinkSetInfo' or name
     local resolver=antiquityReaders[actual];if not resolver then return nil,false end
     if name=='EquipmentSetId' then
         local link=...;local ok,has,setName,numBonuses,numEquipped,maxEquipped,id=pcall(publicCall,actual,resolver,link,false)
-        if ok and has==true then return id,true end;return nil,false
+        if ok and has==true then return id,true end
+        if not ok and ECA.ReportReadFailure then ECA.ReportReadFailure(actual,has) end
+        return nil,false
     end
-    local ok,v=pcall(publicCall,actual,resolver,...);if ok then return v,true end;return nil,false
+    local ok,v=pcall(publicCall,actual,resolver,...)
+    if ok then return v,true end
+    if ECA.ReportReadFailure then ECA.ReportReadFailure(actual,v) end
+    return nil,false
 end
 -- Fixed allowlist for user-opened USPF detail views; no private/protected functions.
 local skillReaders={GetCurrentCharacterId=function() return GetCurrentCharacterId end,GetZoneNameById=function() return GetZoneNameById end,GetCompletedQuestInfo=function() return GetCompletedQuestInfo end,GetQuestName=function() return GetQuestName end,GetAvailableSkillPoints=function() return GetAvailableSkillPoints end}
-function ESOCharacterAudit_Progress.ReadSkill(name,...)
+function AuditProgress.ReadSkill(name,...)
     if running or type(IsUnitInCombat)~='function' then return nil end
-    local ok,combat=pcall(publicCall,'IsUnitInCombat',function() return IsUnitInCombat end,'player');if not ok or combat~=false then return nil end
+    local ok,combat=pcall(publicCall,'IsUnitInCombat',function() return IsUnitInCombat end,'player')
+    if not ok then if ECA.ReportReadFailure then ECA.ReportReadFailure('IsUnitInCombat',combat) end; return nil end
+    if combat~=false then return nil end
     local resolver=skillReaders[name];if not resolver then return nil end
-    local a,v=pcall(publicCall,name,resolver,...);if a then return v end
+    local a,v=pcall(publicCall,name,resolver,...)
+    if a then return v end
+    if ECA.ReportReadFailure then ECA.ReportReadFailure(name,v) end
 end
 local function log(kind, message)
     if not diagnostic then return end
@@ -345,15 +368,21 @@ local function budget()
     if apiCalls>MAX_CALLS then abort("API call budget reached") end
     if sliced and apiCalls%CALLS_PER_SLICE==0 then coroutine.yield() end
 end
+local resolvedReaders, resolvedLCK, resolvedExternal = {}, {}, {}
 local function call(name,...)
     budget()
     local resolver=readers[name]
     if not resolver then note(name,"not in read-only allowlist; not called"); return nil end
     local public,why=publicOnly(name)
     if not public then note(name,why); abort("Security stop: "..why) end
-    local lookup,f=pcall(resolver)
-    if not lookup then note(name,f); abort("API access blocked: "..name..": "..tostring(f)) end
-    if type(f)~="function" then note(name,"unavailable"); return nil end
+    local f=resolvedReaders[name]
+    if not f then
+        local lookup
+        lookup,f=pcall(resolver)
+        if not lookup then note(name,f); abort("API access blocked: "..name..": "..tostring(f)) end
+        if type(f)~="function" then note(name,"unavailable"); return nil end
+        resolvedReaders[name]=f
+    end
     local ok,a,b,c,e,f1,g,h,i,j,k,l,m,n,o,p=pcall(f,...)
     if not ok then note(name,a); if securityError(a) then abort("Security stop: "..name..": "..tostring(a)) end; return nil end
     return a,b,c,e,f1,g,h,i,j,k,l,m,n,o,p
@@ -363,9 +392,14 @@ local libraryReaders={GetMotifStyles=true,GetMotifChapterNames=true,GetMotifItem
 local function libraryCall(name,...)
     budget()
     if not libraryReaders[name] then note("LCK."..name,"blocked by allowlist"); return nil end
-    local ok,f=pcall(function() local l=LibCharacterKnowledge; return type(l)=="table" and l[name] end)
-    if not ok then abort("Library access blocked: "..tostring(f)) end
-    if type(f)~="function" then note("LCK."..name,"unavailable"); return nil end
+    local f=resolvedLCK[name]
+    if not f then
+        local ok
+        ok,f=pcall(function() local l=LibCharacterKnowledge; return type(l)=="table" and l[name] end)
+        if not ok then abort("Library access blocked: "..tostring(f)) end
+        if type(f)~="function" then note("LCK."..name,"unavailable"); return nil end
+        resolvedLCK[name]=f
+    end
     local good,a,b,c=pcall(f,...)
     if not good then note("LCK."..name,a); if securityError(a) then abort("Security stop: LCK."..name..": "..tostring(a)) end; return nil end
     return a,b,c
@@ -381,7 +415,7 @@ local externalReaders={
         if type(gps)~="table" or type(gps.GlobalToLocal)~="function" or type(gps.IsMeasuring)~="function" or type(gps.IsReady)~="function" then return nil end
         return function(gx,gy,id,key)
             local function context()
-                local l=LibMapData; local Q=ESOCharacterAudit_Quests
+                local l=LibMapData; local Q=AuditQuests
                 return type(l)=="table" and l.mapId==id and not l.isWorld and type(key)=="string" and Q.TextureKey(l.mapTexture)==Q.TextureKey(key) and publicCall("GetCurrentMapId",function() return GetCurrentMapId end)==id
             end
             if not context() or not gps:IsReady() or gps:IsMeasuring() then return nil end
@@ -401,10 +435,11 @@ local externalReaders={
     ["LCK.RecipeId"]=function() return LibCharacterKnowledge and LibCharacterKnowledge.GetSourceItemIdFromResultItem end,
 }
 local function externalResolve(name)
+    if resolvedExternal[name] then return resolvedExternal[name] end
     local resolver=externalReaders[name]; if not resolver then return nil end
     local ok,f=pcall(resolver)
     if not ok then if securityError(f) then abort("Security stop: "..name..": "..tostring(f)) end; note(name,f); return nil end
-    return type(f)=="function" and f or nil
+    if type(f)=="function" then resolvedExternal[name]=f; return f end
 end
 local function externalHas(name) return externalResolve(name)~=nil end
 local externalDisabled={}
@@ -600,7 +635,7 @@ local function sticker()
     while type(id)=="number" and id>0 and not seen[id] do
         seen[id]=true; local cat=call("GetItemSetCollectionCategoryId",id); local s={id=id,name=call("GetItemSetName",id),categoryId=cat,pieces={},unlocked=0,missing=0,unknown=0}
         if cat then s.category=call("GetItemSetCollectionCategoryName",cat) end
-        s.acquisition=ESOCharacterAudit_Guide.SetSource(s)
+        s.acquisition=AuditGuide.SetSource(s)
         local transmute=CURT_TRANSMUTE_CRYSTALS or CURT_CHAOTIC_CREATIA; if transmute then s.reconstructionCost=call("GetItemReconstructionCurrencyOptionCost",id,transmute) end
         for i=1,count("GetNumItemSetCollectionPieces",id) do
             local piece,slot=call("GetItemSetCollectionPieceInfo",id,i); local p={id=piece,slot=scalar(slot)}
@@ -613,7 +648,7 @@ local function sticker()
             s.pieces[i]=p; out.pieces=out.pieces+1
             if p.unlocked==true then s.unlocked=s.unlocked+1; out.unlocked=out.unlocked+1 elseif p.unlocked==false then s.missing=s.missing+1; out.missing=out.missing+1 else s.unknown=s.unknown+1; out.unknown=out.unknown+1 end; tick()
         end
-        s.acquisition=ESOCharacterAudit_Guide.SetSource(s); for _,p in ipairs(s.pieces) do p.acquisitionHint=ESOCharacterAudit_Guide.PieceHint(s,p) end
+        s.acquisition=AuditGuide.SetSource(s); for _,p in ipairs(s.pieces) do p.acquisitionHint=AuditGuide.PieceHint(s,p) end
         out.sets[#out.sets+1]=s; id=call("GetNextItemSetCollectionId",id); tick()
     end
     if #out.sets==0 or out.pieces==0 then out.status="No collection data returned; inspect diagnostics"; log("coverage",out.status)
@@ -633,7 +668,7 @@ local function collectibles()
         scan(c,nil,n or 0,x.items)
         for s=1,(subs or 0) do local nm,nn,u,tt=call("GetCollectibleSubCategoryInfo",c,s); local y={name=nm,reportedUnlocked=u,reportedTotal=tt,items={}}; x.subcategories[s]=y; scan(c,s,nn or 0,y.items) end
     end
-    out.combinations=ESOCharacterAudit_Progress.Combinations(out,call,tick,COLLECTIBLE_CATEGORY_TYPE_COMBINATION_FRAGMENT)
+    out.combinations=AuditProgress.Combinations(out,call,tick,COLLECTIBLE_CATEGORY_TYPE_COMBINATION_FRAGMENT)
     return out
 end
 local function achievements()
@@ -747,11 +782,11 @@ local function questNavigator(mode)
         -- Never request a map change. One attempt per map per session.
         if c.auto and type(zone)=="string" and zone~="" and type(lmd)=="table" and type(id)=="number" and id>0 and lmd.mapId==id and (lmd.zoneName==zone or lmd.mapName==zone) and not autoMapAttempts[id] then
             local found=false; for _,m in pairs(c.maps or {}) do if m.mapId==id and #(m.items or {})>0 then found=true; break end end
-            if not found then out.autoMapAttempt=id;out.localMap=ESOCharacterAudit_Quests.Scan(j,call,tick,externalCall) end
+            if not found then out.autoMapAttempt=id;out.localMap=AuditQuests.Scan(j,call,tick,externalCall) end
         end
         return out
     end
-    local q=mode=="questall" and ESOCharacterAudit_Quests.ScanAll(j,call,tick,externalCall) or ESOCharacterAudit_Quests.Scan(j,call,tick,externalCall)
+    local q=mode=="questall" and AuditQuests.ScanAll(j,call,tick,externalCall) or AuditQuests.Scan(j,call,tick,externalCall)
     q.zone=zone; return q
 end
 local function fullJobs()
@@ -763,26 +798,26 @@ local function fullJobs()
         local key=k; jobs[#jobs+1]={name=key,fn=function() report.bags[key]=bag(key,constant(key)) end}
     end
     job("quests",quests); job("stickerBook",sticker)
-    job("motifs",function() return ESOCharacterAudit_Guide.Motifs(tick,libraryCall,call) end)
-    job("collectibles",collectibles); job("achievements",achievements); job("lore",lore); job("scribing",scribing); job("iifa",function() local c=iifa();local S=ESOCharacterAudit_Storage;local previous=S.SelectCache(world.characters[charId] or {},world.storage);S.TrackCache(c,previous,GetTimeStamp(),tick);S.EnrichCache(c,call,tick,previous);return c end)
+    job("motifs",function() return AuditGuide.Motifs(tick,libraryCall,call) end)
+    job("collectibles",collectibles); job("achievements",achievements); job("lore",lore); job("scribing",scribing); job("iifa",function() local c=iifa();local S=AuditStorage;local previous=S.SelectCache(world.characters[charId] or {},world.storage);S.TrackCache(c,previous,GetTimeStamp(),tick);S.EnrichCache(c,call,tick,previous);return c end)
     jobs[#jobs+1]={name="cachedLearnables",fn=cachedLearnables}
-    job("integrations",function() return ESOCharacterAudit_Integrations.Enrich(report,call,externalCall,tick,externalHas) end)
+    job("integrations",function() return AuditIntegrations.Enrich(report,call,externalCall,tick,externalHas) end)
     return jobs
 end
-local function isHousing(b)
-    if type(b)~='number' then return false end
-    for _,v in pairs({BAG_HOUSE_BANK_ONE,BAG_HOUSE_BANK_TWO,BAG_HOUSE_BANK_THREE,BAG_HOUSE_BANK_FOUR,BAG_HOUSE_BANK_FIVE,BAG_HOUSE_BANK_SIX,BAG_HOUSE_BANK_SEVEN,BAG_HOUSE_BANK_EIGHT,BAG_HOUSE_BANK_NINE,BAG_HOUSE_BANK_TEN}) do if b==v then return true end end
-    return false
+local housingBags={}
+for _,bagId in pairs({BAG_HOUSE_BANK_ONE,BAG_HOUSE_BANK_TWO,BAG_HOUSE_BANK_THREE,BAG_HOUSE_BANK_FOUR,BAG_HOUSE_BANK_FIVE,BAG_HOUSE_BANK_SIX,BAG_HOUSE_BANK_SEVEN,BAG_HOUSE_BANK_EIGHT,BAG_HOUSE_BANK_NINE,BAG_HOUSE_BANK_TEN}) do
+    housingBags[bagId]=true
 end
+local function isHousing(b) return housingBags[b]==true end
 -- Evaluate knowledge once against the reconciled view; cache reads are not bank observations.
 local function refreshStorageLearnables(view,cache,stamp,includeScribing)
-    local S,D=ESOCharacterAudit_Storage,ESOCharacterAudit_State
+    local S,D=AuditStorage,AuditState
     view.bags=D.MergeBags(view,world.storage)
     if cache then view.iifa,view.storageCacheTime=cache,stamp else view.iifa,view.storageCacheTime=S.SelectCache(view,world.storage) end
     local ix=S.Build(view)
     report.storageLearnables=L.StorageLearnables(ix,call,tick)
     if type(LibCharacterKnowledge)=="table" and type(LibCharacterKnowledge.GetSmithingResearchFromItemLink)=="function" then
-        report.researchLinks=ESOCharacterAudit_Progress.ScanResearchLinks(ix,libraryCall,tick)
+        report.researchLinks=AuditProgress.ScanResearchLinks(ix,libraryCall,tick)
     end
     if includeScribing and view.scribing then report.scribing=L.Scribing(view.scribing,call,scribingRead,tick,raw) end
 end
@@ -795,11 +830,11 @@ local function storageJob(mode)
             if not housingBag or housingBag~=report.housingBag or report.bags.housing.status~="scanned" then report.accessInterrupted=true end
         elseif mode=="storage" then
             report.iifa=iifa(); report.note="Cache import only; observation times unknown."
-            if ESOCharacterAudit_Storage.HasCache(report.iifa) then
-                local S=ESOCharacterAudit_Storage;local previous=S.SelectCache(world.characters[charId] or {},world.storage)
+            if AuditStorage.HasCache(report.iifa) then
+                local S=AuditStorage;local previous=S.SelectCache(world.characters[charId] or {},world.storage)
                 S.TrackCache(report.iifa,previous,GetTimeStamp(),tick); S.EnrichCache(report.iifa,call,tick,previous)
                 local old=world.characters[charId]
-                if ESOCharacterAudit_State.Valid(old) then refreshStorageLearnables(L.Clone(old),report.iifa,GetTimeStamp(),false) else cachedLearnables() end
+                if AuditState.Valid(old) then refreshStorageLearnables(L.Clone(old),report.iifa,GetTimeStamp(),false) else cachedLearnables() end
             else report.accessInterrupted=true; say("Cache unavailable or incomplete; previous cache retained.") end
         end
     end
@@ -855,11 +890,14 @@ local function syncJob(mode)
         refreshStorageLearnables(L.Clone(old),nil,nil,false)
     end
 end
-local function setBusy(v) if ESOCharacterAudit_UI then pcall(ESOCharacterAudit_UI.SetBusy,v) end end
+local function setBusy(v)
+    local ok,err=pcall(AuditUI.SetBusy,v)
+    if not ok and ECA.ReportReadFailure then ECA.ReportReadFailure("UI.SetBusy",err) end
+end
 local function fail(err)
     runToken=runToken+1
     if diagnostic and diagnostic.mode=="syncsets" then fullSetsPending=true end
-    log("fatal",err); if diagnostic then diagnostic.status="stopped"; diagnostic.retainedPrevious=diagnostic.mode=="full" and world and ESOCharacterAudit_State.Valid(world.characters[charId]) or nil; diagnostic.finished=GetTimeStamp(); diagnostic.apiCalls=apiCalls; diagnostic.stopReason=tostring(err); diagnostic.apiErrorFunctions=0; for _ in pairs(errors or {}) do diagnostic.apiErrorFunctions=diagnostic.apiErrorFunctions+1 end; diagnostic.sectionErrorCount=0; for _ in pairs(diagnostic.sectionErrors or {}) do diagnostic.sectionErrorCount=diagnostic.sectionErrorCount+1 end end
+    log("fatal",err); if diagnostic then diagnostic.status="stopped"; diagnostic.retainedPrevious=diagnostic.mode=="full" and world and AuditState.Valid(world.characters[charId]) or nil; diagnostic.finished=GetTimeStamp(); diagnostic.apiCalls=apiCalls; diagnostic.stopReason=tostring(err); diagnostic.apiErrorFunctions=0; for _ in pairs(errors or {}) do diagnostic.apiErrorFunctions=diagnostic.apiErrorFunctions+1 end; diagnostic.sectionErrorCount=0; for _ in pairs(diagnostic.sectionErrors or {}) do diagnostic.sectionErrorCount=diagnostic.sectionErrorCount+1 end end
     if securityError(err) and liveSettings then
         liveSettings.enabled=false; if liveQueue then liveQueue:Clear() end
         local q=world.questNavigator and world.questNavigator[charId];if q then q.auto=false end
@@ -892,14 +930,14 @@ local function start(mode,automatic)
     if mode=="housing" and (not isHousing(housingBag) or publicCall("IsBankOpen",function() return IsBankOpen end)~=true or publicCall("GetBankingBag",function() return GetBankingBag end)~=housingBag) then return end
     local revisionAtStart=bankRevision;local housingAtStart=housingBag
     if not world then say("V8 not initialized; /reloadui"); return end
-    if isSync(mode) and not ESOCharacterAudit_State.Valid(world.characters[charId]) then say("Refresh requires an existing full scan."); return end
-    errors={}; externalDisabled={}; calls=0; apiCalls=0; slices=0; fatalReason=nil; startedAt=GetTimeStamp(); runToken=runToken+1; local token=runToken; report={schema=6,mode=mode,time=GetTimeStamp(),api=GetAPIVersion(),characterId=charId,character=GetUnitName("player"),world=GetWorldName(),apiErrors=errors,sectionErrors={},limitations={"TTC cached quotes only; no trading-house queries", "Housing data from IIfA cache only", "Furniture vault and companion bags not scanned live", "LibCharacterKnowledge motif catalog required for complete coverage", "LibSets set-level sources may not identify exact piece/boss"}}
+    if isSync(mode) and not AuditState.Valid(world.characters[charId]) then say("Refresh requires an existing full scan."); return end
+    errors={}; externalDisabled={}; resolvedReaders={}; resolvedLCK={}; resolvedExternal={}; calls=0; apiCalls=0; slices=0; fatalReason=nil; startedAt=GetTimeStamp(); runToken=runToken+1; local token=runToken; report={schema=6,mode=mode,time=GetTimeStamp(),api=GetAPIVersion(),characterId=charId,character=GetUnitName("player"),world=GetWorldName(),apiErrors=errors,sectionErrors={},limitations={"TTC cached quotes only; no trading-house queries", "Housing data from IIfA cache only", "Furniture vault and companion bags not scanned live", "LibCharacterKnowledge motif catalog required for complete coverage", "LibSets set-level sources may not identify exact piece/boss"}}
     world.diagnostics=world.diagnostics or {}
     world.diagnostics[charId]=world.diagnostics[charId] or {}
     diagnostic={version=VERSION,automatic=automatic==true,mode=mode,started=GetTimeStamp(),api=GetAPIVersion(),characterId=charId,status="running",entries={},apiErrors=errors,sectionErrors=report.sectionErrors}
     world.diagnostics[charId][mode]=diagnostic
     log("start",mode)
-    local jobs=mode=="full" and fullJobs() or isQuestMode(mode) and {{name="questNavigator",fn=function() report.questNavigator=questNavigator(mode) end}} or mode=="zones" and {{name="zoneExplorer",fn=function() report.zoneExplorer=ESOCharacterAudit_Zones.Scan(call,tick,externalCall,externalHas);report.zoneExplorer.availableSkillPoints=call("GetAvailableSkillPoints");report.zoneExplorer.skyshards=call("GetNumSkyShards") end}} or isSync(mode) and {{name=mode,fn=function() syncJob(mode) end}} or {{name=mode,fn=storageJob(mode)}}
+    local jobs=mode=="full" and fullJobs() or isQuestMode(mode) and {{name="questNavigator",fn=function() report.questNavigator=questNavigator(mode) end}} or mode=="zones" and {{name="zoneExplorer",fn=function() report.zoneExplorer=AuditZones.Scan(call,tick,externalCall,externalHas);report.zoneExplorer.availableSkillPoints=call("GetAvailableSkillPoints");report.zoneExplorer.skyshards=call("GetNumSkyShards") end}} or isSync(mode) and {{name=mode,fn=function() syncJob(mode) end}} or {{name=mode,fn=storageJob(mode)}}
     local index,co=1,nil
     local useCo=true
     local function finish()
@@ -912,7 +950,7 @@ local function start(mode,automatic)
         report.sectionErrorCount=0; for _ in pairs(report.sectionErrors) do report.sectionErrorCount=report.sectionErrorCount+1 end
         local bagCoverage=true
         if mode=="full" then
-            local missingBag;bagCoverage,missingBag=ESOCharacterAudit_State.FullBagCoverage(report)
+            local missingBag;bagCoverage,missingBag=AuditState.FullBagCoverage(report)
             if not bagCoverage then log("coverage","Direct bag observation unavailable: "..missingBag) end
         end
         local coverageMissing=mode=="full" and (not bagCoverage or not report.stickerBook or (report.stickerBook.pieces or 0)==0 or report.stickerBook.status=="iterator stopped" or (report.stickerBook.unknown or 0)>0 or not report.motifs or #(report.motifs.styles or {})==0 or (report.motifs.omittedStyles or 0)>0)
@@ -954,7 +992,7 @@ local function start(mode,automatic)
             world.zoneExplorer=world.zoneExplorer or {}; world.zoneExplorerAttempt=world.zoneExplorerAttempt or {}; local z=report.zoneExplorer; if z then z.time=report.finished; world.zoneExplorerAttempt[charId]={status=z.status,time=z.time,reason=z.reason}; if z.status=="indexed" and report.status=="finished" or not world.zoneExplorer[charId] or world.zoneExplorer[charId].status~="indexed" and z.status~="unavailable" then world.zoneExplorer[charId]=z end; if not automatic or report.status~="finished" then say("Zone Explorer: "..z.status.." | "..tostring(z.reason)) end end; world.storageRevision=(world.storageRevision or 0)+1
         elseif isSync(mode) then
             local old=world.characters[charId]
-            if report.status=="finished" and ESOCharacterAudit_State.Valid(old) then
+            if report.status=="finished" and AuditState.Valid(old) then
                 local updated=L.Clone(old);updated.liveFreshness=L.Clone(old.liveFreshness)
                 for _,key in ipairs({"stickerBook","recipes","motifs","scribing","crafting","collectibles","researchLinks","profile"}) do if report[key] then updated[key]=report[key] end end
                 if report.bags then updated.bags=L.Clone(old.bags);for key,b in pairs(report.bags) do updated.bags[key]=b end end
@@ -964,9 +1002,9 @@ local function start(mode,automatic)
             else diagnostic.retainedPrevious=true;if mode=="syncsets" then fullSetsPending=true end end
             world.storageRevision=(world.storageRevision or 0)+1
         elseif mode=="full" then
-            diagnostic.retainedPrevious=ESOCharacterAudit_State.KeepPrevious(world.characters[charId],report)
+            diagnostic.retainedPrevious=AuditState.KeepPrevious(world.characters[charId],report)
             if not diagnostic.retainedPrevious then
-                local S=ESOCharacterAudit_Storage
+                local S=AuditStorage
                 if S.HasCache(report.iifa) then
                     report.storageCacheTime=report.finished
                     S.CommitFullCache(world,report)
@@ -986,9 +1024,9 @@ local function start(mode,automatic)
             world.storageRevision=(world.storageRevision or 0)+1
         else
             local key=mode; if mode=="guild" then key="guild:"..tostring(report.guildId or "unknown") elseif mode=="housing" then key="housing:"..tostring(report.housingBag or "unknown") end
-            diagnostic.retainedPrevious=ESOCharacterAudit_State.KeepPrevious(world.storage[key],report)
+            diagnostic.retainedPrevious=AuditState.KeepPrevious(world.storage[key],report)
             if report.status=="finished" then
-                if mode=="storage" and report.storageLearnables and ESOCharacterAudit_State.Valid(world.characters[charId]) then
+                if mode=="storage" and report.storageLearnables and AuditState.Valid(world.characters[charId]) then
                     local updated=L.Clone(world.characters[charId]);updated.liveFreshness=L.Clone(updated.liveFreshness)
                     updated.storageLearnables={rows=report.storageLearnables,time=report.finished};updated.liveFreshness.synclearnables=report.finished
                     -- Knowledge belongs to the current character, not the shared world cache.
@@ -1002,7 +1040,7 @@ local function start(mode,automatic)
             world.storageRevision=(world.storageRevision or 0)+1
         end
         if report.status=="finished" and liveSettings and liveSettings.enabled and liveQueue and (mode=="full" or mode=="bank" or mode=="guild" or mode=="housing") then liveQueue:Add("synclearnables",true) end
-        running=false; sliced=false; stage="idle"; if report.status=="finished" and ESOCharacterAudit_UI and ESOCharacterAudit_UI.InvalidateDetails then ESOCharacterAudit_UI.InvalidateDetails() end; setBusy(false); if not automatic or report.status~="finished" then say("Export "..report.status.." (API warnings: "..report.apiErrorFunctions..", section errors: "..report.sectionErrorCount.."). /reloadui to save.") end
+        running=false; sliced=false; stage="idle"; if report.status=="finished" and AuditUI and AuditUI.InvalidateDetails then AuditUI.InvalidateDetails() end; setBusy(false); if not automatic or report.status~="finished" then say("Export "..report.status.." (API warnings: "..report.apiErrorFunctions..", section errors: "..report.sectionErrorCount.."). /reloadui to save.") end
     end
     local step
     local function schedule() zo_callLater(function() if not running or token~=runToken then return end; local ok,err=pcall(step); if not ok then fail(err) end end,25) end
@@ -1041,10 +1079,10 @@ local function dashboardSnapshot()
     v.farming=world.farming and world.farming[charId] or nil
     v.zoneExplorer=world.zoneExplorer and world.zoneExplorer[charId] or nil
     v.zoneExplorerAttempt=world.zoneExplorerAttempt and world.zoneExplorerAttempt[charId] or nil
-    if v.zoneExplorer and ESOCharacterAudit_State.Time(v.zoneExplorer)>=ESOCharacterAudit_State.Time(r) and type(v.zoneExplorer.availableSkillPoints)=="number" then v.profile=L.Clone(r.profile);v.profile.availableSkillPoints=v.zoneExplorer.availableSkillPoints;v.profile.skyshards=v.zoneExplorer.skyshards end
+    if v.zoneExplorer and AuditState.Time(v.zoneExplorer)>=AuditState.Time(r) and type(v.zoneExplorer.availableSkillPoints)=="number" then v.profile=L.Clone(r.profile);v.profile.availableSkillPoints=v.zoneExplorer.availableSkillPoints;v.profile.skyshards=v.zoneExplorer.skyshards end
     local ds=world.diagnostics and world.diagnostics[charId]; v.fullAttempt=ds and ds.full or nil
-    v.bags=ESOCharacterAudit_State.MergeBags(r,world.storage)
-    v.iifa,v.storageCacheTime,v.cachedLearnables=ESOCharacterAudit_Storage.SelectCache(r,world.storage)
+    v.bags=AuditState.MergeBags(r,world.storage)
+    v.iifa,v.storageCacheTime,v.cachedLearnables=AuditStorage.SelectCache(r,world.storage)
     if r.storageLearnables then v.cachedLearnables=r.storageLearnables.rows end
     v.storageAttempt=ds and ds.storage or nil
     v.liveSettings=liveSettings; v.liveDiagnostics=ds; v.livePending=liveQueue and #liveQueue.items or 0
@@ -1061,27 +1099,28 @@ local function showQuestMap(loc)
         for _,name in ipairs({"SetMapToMapId","GetCurrentMapId","PingMap"}) do local allowed,why=publicOnly(name); if not allowed then error(why,0) end end
         if loc.verifyTexture then
             local texture=publicCall("GetMapTileTextureForMapId",function() return GetMapTileTextureForMapId end,loc.mapId,1)
-            if ESOCharacterAudit_Quests.TextureKey(texture)~=ESOCharacterAudit_Quests.TextureKey(loc.mapKey) or type(loc.mapKey)~="string" then error("Map texture no longer matches; waypoint not set",0) end
+            if AuditQuests.TextureKey(texture)~=AuditQuests.TextureKey(loc.mapKey) or type(loc.mapKey)~="string" then error("Map texture no longer matches; waypoint not set",0) end
         end
         if type(MAP_PIN_TYPE_PLAYER_WAYPOINT)~="number" or type(MAP_TYPE_LOCATION_CENTERED)~="number" then error("Waypoint constants unavailable",0) end
-        ESOCharacterAudit_UI.Close(); SCENE_MANAGER:Show("worldMap")
+        AuditUI.Close(); SCENE_MANAGER:Show("worldMap")
         publicCall("SetMapToMapId",function() return SetMapToMapId end,loc.mapId)
-        if CALLBACK_MANAGER then CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged") end
+        CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged")
         if publicCall("GetCurrentMapId",function() return GetCurrentMapId end)~=loc.mapId then error("Map did not match; waypoint not set",0) end
         publicCall("PingMap",function() return PingMap end,MAP_PIN_TYPE_PLAYER_WAYPOINT,MAP_TYPE_LOCATION_CENTERED,loc.x,loc.y)
         say("Personal waypoint requested on recorded map.")
     end)
-    if not ok then say("Map action stopped: "..tostring(err)); if ESOCharacterAudit_UI.logger then pcall(ESOCharacterAudit_UI.logger,"map_error",err) end end
+    if not ok then say("Map action stopped: "..tostring(err)); if AuditUI.logger then pcall(AuditUI.logger,"map_error",err) end end
 end
 -- Read-only map name resolution: reuse the existing public API gate.
-function ESOCharacterAudit_Farming.ReadMapName(id)
+function AuditFarming.ReadMapName(id)
     local ok,v=pcall(publicCall,'GetMapNameById',function() return GetMapNameById end,id)
     if ok and type(v)=='string' then return v end
+    if not ok and ECA.ReportReadFailure then ECA.ReportReadFailure('GetMapNameById',v) end
 end
 local function showFarmMap(loc)
     if running then say('Stop scan before opening a map waypoint.');return end
     if type(loc)~='table' then return end
-    local fresh=ESOCharacterAudit_Farming.LookupMap(loc.itemId)
+    local fresh=AuditFarming.LookupMap(loc.itemId)
     if not fresh or fresh.mapId~=loc.mapId or fresh.x~=loc.x or fresh.y~=loc.y then say('Map source changed or unavailable; waypoint not set.');return end
     showQuestMap(fresh)
 end
@@ -1094,7 +1133,7 @@ local function questNavGate()
     if publicCall("IsUnitInCombat",function() return IsUnitInCombat end,"player")~=false then error("Unavailable in combat",0) end
 end
 local function navAction(fn)
-    local ok,err=pcall(fn); if not ok then say("Quest navigation stopped: "..tostring(err)); if ESOCharacterAudit_UI.logger then pcall(ESOCharacterAudit_UI.logger,"map_error",err) end end
+    local ok,err=pcall(fn); if not ok then say("Quest navigation stopped: "..tostring(err)); if AuditUI.logger then pcall(AuditUI.logger,"map_error",err) end end
     return ok
 end
 local function showObjective(q)
@@ -1104,7 +1143,7 @@ local function showObjective(q)
         if not idx then error("Quest no longer in live journal; refresh quests",0) end
         local allowed,why=publicOnly("ZO_WorldMap_ShowQuestOnMap"); if not allowed then error(why,0) end
         if type(ZO_WorldMap_ShowQuestOnMap)~="function" then error("Native quest navigation unavailable",0) end
-        ESOCharacterAudit_UI.Close(); ZO_WorldMap_ShowQuestOnMap(idx); say("Requested native quest objective map.")
+        AuditUI.Close(); ZO_WorldMap_ShowQuestOnMap(idx); say("Requested native quest objective map.")
     end)
 end
 local function showZoneActivity(id,kind)
@@ -1120,12 +1159,12 @@ local function showZoneActivity(id,kind)
         local ok
         if version==101051 then ok=TrackNextActivityForZoneStory(id,kind,nil,true) else ok=TrackNextActivityForZoneStory(id,kind,true) end
         if ok~=true then say("Zone Guide did not find an available next activity. Check requirements or refresh Zones.");return end
-        ESOCharacterAudit_UI.Close();say("Native Zone Guide navigation requested; may change tracked objective.")
+        AuditUI.Close();say("Native Zone Guide navigation requested; may change tracked objective.")
     end)
 end
 local function saveQuestGoal(q)
     world.questNavigator=world.questNavigator or {}; local c=world.questNavigator[charId] or {maps={}}; world.questNavigator[charId]=c
-    local saved=ESOCharacterAudit_Quests.ToggleGoal(c,q); if saved==nil then say("Cannot save goal (invalid quest or 500-goal limit)."); return end
+    local saved=AuditQuests.ToggleGoal(c,q); if saved==nil then say("Cannot save goal (invalid quest or 500-goal limit)."); return end
     world.storageRevision=(world.storageRevision or 0)+1; say(saved and "Quest added to My Goals." or "Quest removed from My Goals.")
 end
 -- Optional, session-local custom world-map pin layer; only exact indexed map coordinates.
@@ -1138,7 +1177,7 @@ local function drawQuestPins(manager)
     if not pinsEnabled or running then return end
     navAction(function()
         questNavGate(); local id=publicCall("GetCurrentMapId",function() return GetCurrentMapId end)
-        local Q=ESOCharacterAudit_Quests; local lmd,lqd=LibMapData,LibQuestData
+        local Q=AuditQuests; local lmd,lqd=LibMapData,LibQuestData
         if type(ECA_MISSING_QUEST_STARTS)~="number" or type(manager.CreatePin)~="function" then error("Pin registration unavailable",0) end
         local pins
         if type(lmd)=="table" and type(lqd)=="table" then
@@ -1186,28 +1225,28 @@ local function toggleQuestPins(mapId,off,expectedKey)
                 local allowed,why=publicOnly("SetMapToMapId"); if not allowed then error(why,0) end
                 if expectedKey then
                     local tex=publicCall("GetMapTileTextureForMapId",function() return GetMapTileTextureForMapId end,mapId,1)
-                    if ESOCharacterAudit_Quests.TextureKey(tex)~=ESOCharacterAudit_Quests.TextureKey(expectedKey) then error("Map texture no longer matches; pins not enabled",0) end
+                    if AuditQuests.TextureKey(tex)~=AuditQuests.TextureKey(expectedKey) then error("Map texture no longer matches; pins not enabled",0) end
                 end
             end
-            ESOCharacterAudit_UI.Close(); SCENE_MANAGER:Show("worldMap")
-            if mapId then publicCall("SetMapToMapId",function() return SetMapToMapId end,mapId); if publicCall("GetCurrentMapId",function() return GetCurrentMapId end)~=mapId then error("Map did not match; pins not enabled",0) end; if CALLBACK_MANAGER then CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged") end end
+            AuditUI.Close(); SCENE_MANAGER:Show("worldMap")
+            if mapId then publicCall("SetMapToMapId",function() return SetMapToMapId end,mapId); if publicCall("GetCurrentMapId",function() return GetCurrentMapId end)~=mapId then error("Map did not match; pins not enabled",0) end; CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged") end
         end
         pinsEnabled=enable; ZO_WorldMap_SetCustomPinEnabled(ECA_MISSING_QUEST_STARTS,enable); ZO_WorldMap_RefreshCustomPinsOfType(ECA_MISSING_QUEST_STARTS)
         say(enable and "ECA missing quest start pins ON (current map catalog; availability not verified). /eca quests pins off to hide." or "ECA missing quest pins OFF.")
     end)
 end
 local function showDashboard(force)
-    ESOCharacterAudit_UI.storageScan=function() safeStart("storage") end
-    ESOCharacterAudit_UI.zoneScan=function() safeStart("zones") end
-    ESOCharacterAudit_UI.zoneTrack=showZoneActivity
-    ESOCharacterAudit_UI.questScan=function() safeStart("questall") end
-    ESOCharacterAudit_UI.questLocal=function() safeStart("quests") end
-    ESOCharacterAudit_UI.questMap=showQuestMap
-    ESOCharacterAudit_UI.farmMap=showFarmMap
-    ESOCharacterAudit_UI.questObjective=showObjective
-    ESOCharacterAudit_UI.questGoal=saveQuestGoal
-    ESOCharacterAudit_UI.questPins=toggleQuestPins
-    ESOCharacterAudit_UI.Show(dashboardSnapshot,function() safeStart("full") end,force,function() if liveQueue then liveQueue:Clear() end;setTargets={};fullSetsPending=true;if liveSettings then liveSettings.enabled=false end;if running then fail("Cancelled by user") else say("No scan running") end end)
+    AuditUI.storageScan=function() safeStart("storage") end
+    AuditUI.zoneScan=function() safeStart("zones") end
+    AuditUI.zoneTrack=showZoneActivity
+    AuditUI.questScan=function() safeStart("questall") end
+    AuditUI.questLocal=function() safeStart("quests") end
+    AuditUI.questMap=showQuestMap
+    AuditUI.farmMap=showFarmMap
+    AuditUI.questObjective=showObjective
+    AuditUI.questGoal=saveQuestGoal
+    AuditUI.questPins=toggleQuestPins
+    AuditUI.Show(dashboardSnapshot,function() safeStart("full") end,force,function() if liveQueue then liveQueue:Clear() end;setTargets={};fullSetsPending=true;if liveSettings then liveSettings.enabled=false end;if running then fail("Cancelled by user") else say("No scan running") end end)
 end
 local function onLoaded(_,name)
     if name~=NAME then return end
@@ -1217,23 +1256,31 @@ local function onLoaded(_,name)
         local ok,why=publicOnly(fn); if not ok then say("Initialization refused: "..why); return end
     end
     root=ESOCharacterAudit_Data; root.accounts=root.accounts or {}; local account=GetDisplayName(); root.accounts[account]=root.accounts[account] or {}; local worlds=root.accounts[account]; local w=GetWorldName(); worlds[w]=worlds[w] or {characters={},storage={}}; world=worlds[w]; world.characters=world.characters or {}; world.storage=world.storage or {}; charId=tostring(GetCurrentCharacterId())
-    ESOCharacterAudit_Storage.Migrate(world)
-    world.shopping=world.shopping or {}; world.shopping[charId]=ESOCharacterAudit_Shopping.Settings(world.shopping[charId])
-    world.farming=world.farming or {}; world.farming[charId]=ESOCharacterAudit_Farming.Settings(world.farming[charId])
+    AuditStorage.Migrate(world)
+    world.shopping=world.shopping or {}; world.shopping[charId]=AuditShopping.Settings(world.shopping[charId])
+    world.farming=world.farming or {}; world.farming[charId]=AuditFarming.Settings(world.farming[charId])
     -- Persist bounded UI events separately from scan results; no gameplay API added.
     world.uiDiagnostics=world.uiDiagnostics or {}; local uiLog=world.uiDiagnostics[charId] or {entries={}}; uiLog.version=VERSION; uiLog.entries=uiLog.entries or {}; world.uiDiagnostics[charId]=uiLog
-    ESOCharacterAudit_UI.SetLogger(function(kind,message)
+    local function uiDiagnostic(kind,message)
         local entries=uiLog.entries
         if #entries>=200 then table.remove(entries,1) end
         entries[#entries+1]={kind=kind,message=tostring(message):sub(1,1500)}
-    end)
-    if EVENT_OPEN_BANK then EVENT_MANAGER:RegisterForEvent(NAME,EVENT_OPEN_BANK,function(_,bagId) bankOpen=bagId==BAG_BANK;housingBag=isHousing(bagId) and bagId or nil;bankRevision=bankRevision+1 end) end
-    if EVENT_CLOSE_BANK then EVENT_MANAGER:RegisterForEvent(NAME,EVENT_CLOSE_BANK,function() bankOpen=false;housingBag=nil;bankRevision=bankRevision+1 end) end
-    if EVENT_OPEN_GUILD_BANK then EVENT_MANAGER:RegisterForEvent(NAME,EVENT_OPEN_GUILD_BANK,function() guildOpen=true; guildDataReady=false;bankRevision=bankRevision+1 end) end
-    if EVENT_CLOSE_GUILD_BANK then EVENT_MANAGER:RegisterForEvent(NAME,EVENT_CLOSE_GUILD_BANK,function() guildOpen=false; guildDataReady=false;bankRevision=bankRevision+1 end) end
-    if EVENT_GUILD_BANK_SELECTED then EVENT_MANAGER:RegisterForEvent(NAME,EVENT_GUILD_BANK_SELECTED,function() guildDataReady=false;bankRevision=bankRevision+1 end) end
-    if EVENT_GUILD_BANK_DESELECTED then EVENT_MANAGER:RegisterForEvent(NAME,EVENT_GUILD_BANK_DESELECTED,function() guildDataReady=false;bankRevision=bankRevision+1 end) end
-    if EVENT_GUILD_BANK_ITEMS_READY then EVENT_MANAGER:RegisterForEvent(NAME,EVENT_GUILD_BANK_ITEMS_READY,function() if guildOpen then guildDataReady=true end end) end
+    end
+    AuditUI.SetLogger(uiDiagnostic)
+    local reportedReads, reportedCount = {}, 0
+    ECA.ReportReadFailure=function(name,err)
+        local message=(tostring(name)..": "..tostring(err)):sub(1,1500)
+        if reportedReads[message] or reportedCount>=200 then return end
+        reportedReads[message]=true; reportedCount=reportedCount+1
+        uiDiagnostic("read_error",message)
+    end
+    EVENT_MANAGER:RegisterForEvent(NAME,EVENT_OPEN_BANK,function(_,bagId) bankOpen=bagId==BAG_BANK;housingBag=isHousing(bagId) and bagId or nil;bankRevision=bankRevision+1 end)
+    EVENT_MANAGER:RegisterForEvent(NAME,EVENT_CLOSE_BANK,function() bankOpen=false;housingBag=nil;bankRevision=bankRevision+1 end)
+    EVENT_MANAGER:RegisterForEvent(NAME,EVENT_OPEN_GUILD_BANK,function() guildOpen=true; guildDataReady=false;bankRevision=bankRevision+1 end)
+    EVENT_MANAGER:RegisterForEvent(NAME,EVENT_CLOSE_GUILD_BANK,function() guildOpen=false; guildDataReady=false;bankRevision=bankRevision+1 end)
+    EVENT_MANAGER:RegisterForEvent(NAME,EVENT_GUILD_BANK_SELECTED,function() guildDataReady=false;bankRevision=bankRevision+1 end)
+    EVENT_MANAGER:RegisterForEvent(NAME,EVENT_GUILD_BANK_DESELECTED,function() guildDataReady=false;bankRevision=bankRevision+1 end)
+    EVENT_MANAGER:RegisterForEvent(NAME,EVENT_GUILD_BANK_ITEMS_READY,function() if guildOpen then guildDataReady=true end end)
     -- All automatic scans share one coalesced queue and one start-rate limit.
     -- Quest auto has a separate opt-in; it does not depend on inventory live settings.
     world.liveSettings=world.liveSettings or {};liveSettings=world.liveSettings[charId] or {enabled=true};world.liveSettings[charId]=liveSettings
@@ -1255,7 +1302,7 @@ local function onLoaded(_,name)
     for _,e in pairs({EVENT_PLAYER_ACTIVATED,EVENT_ZONE_CHANGED,EVENT_QUEST_ADDED,EVENT_QUEST_REMOVED,EVENT_QUEST_ADVANCED,EVENT_QUEST_COMPLETE}) do
         if type(e)=="number" then EVENT_MANAGER:RegisterForEvent(NAME.."QuestAuto",e,queueQuestUpdate) end
     end
-    local function queue(mode) if liveSettings.enabled and ESOCharacterAudit_State.Valid(world.characters[charId]) then liveQueue:Add(mode,mode=="bank" or mode=="guild" or mode=="housing" or mode=="syncpack" or mode=="synclearnables") end end
+    local function queue(mode) if liveSettings.enabled and AuditState.Valid(world.characters[charId]) then liveQueue:Add(mode,mode=="bank" or mode=="guild" or mode=="housing" or mode=="syncpack" or mode=="synclearnables") end end
     local function queueCache() if type(IIFA_DATABASE)=="table" then queue("storage") end end
     local function subscribe(event,suffix,fn) if type(event)=="number" then EVENT_MANAGER:RegisterForEvent(NAME.."Live"..suffix,event,fn) end end
     subscribe(EVENT_CURRENCY_UPDATE,"Wallet",function() queue("syncwallet") end)
@@ -1269,11 +1316,46 @@ local function onLoaded(_,name)
     subscribe(EVENT_CRAFTED_ABILITY_SCRIPT_LOCK_STATE_CHANGED,"ScriptKnowledge",function() queue("synclearnables") end)
     subscribe(EVENT_RECIPE_LEARNED,"Recipes",function() queue("syncrecipes");queue("syncpack") end)
     subscribe(EVENT_STYLE_LEARNED,"Motifs",function() queue("syncmotifs");queue("syncpack") end)
-    subscribe(EVENT_INVENTORY_SINGLE_SLOT_UPDATE,"Inventory",function(_,bagId)
+    local function inventoryBank() bankRevision=bankRevision+1;queue("bank");queueCache() end
+    local function inventoryHousing() bankRevision=bankRevision+1;queue("housing");queueCache() end
+    local function inventoryFallback(_,bagId)
         if bagId==BAG_BACKPACK then queue("syncpack") elseif bagId==BAG_WORN then queue("syncworn") elseif bagId==BAG_VIRTUAL then queue("synccraft")
-        elseif bagId==BAG_BANK or bagId==BAG_SUBSCRIBER_BANK then bankRevision=bankRevision+1;queue("bank");queueCache()
-        elseif isHousing(bagId) then bankRevision=bankRevision+1;queue("housing");queueCache() end
-    end)
+        elseif bagId==BAG_BANK or bagId==BAG_SUBSCRIBER_BANK then inventoryBank()
+        elseif isHousing(bagId) then inventoryHousing() end
+    end
+    -- A separate registration per bag: multiple bag filters in one registration
+    -- would not reliably express OR. Preserve all slot-update reasons (including
+    -- quantity, equipment and stack changes), not only new items.
+    local event=EVENT_INVENTORY_SINGLE_SLOT_UPDATE
+    if type(event)=="number" then
+        local registrations={}
+        local function filtered()
+            local added={}
+            local function add(bagId,callback)
+                if type(bagId)~="number" or added[bagId] then return end
+                local id=NAME.."LiveInventoryBag"..bagId
+                registrations[#registrations+1]=id
+                if EVENT_MANAGER:RegisterForEvent(id,event,callback)==false then error("inventory registration failed") end
+                if EVENT_MANAGER:AddFilterForEvent(id,event,REGISTER_FILTER_BAG_ID,bagId)==false then error("bag filter rejected") end
+                added[bagId]=true
+            end
+            add(BAG_BACKPACK,function() queue("syncpack") end)
+            add(BAG_WORN,function() queue("syncworn") end)
+            add(BAG_VIRTUAL,function() queue("synccraft") end)
+            add(BAG_BANK,inventoryBank)
+            add(BAG_SUBSCRIBER_BANK,inventoryBank)
+            for bagId in pairs(housingBags) do add(bagId,inventoryHousing) end
+        end
+        local ok,err=false,"native bag filter unavailable"
+        if type(REGISTER_FILTER_BAG_ID)=="number" and type(EVENT_MANAGER.AddFilterForEvent)=="function" then
+            ok,err=pcall(filtered)
+        end
+        if not ok or #registrations==0 then
+            for _,id in ipairs(registrations) do EVENT_MANAGER:UnregisterForEvent(id,event) end
+            subscribe(event,"Inventory",inventoryFallback)
+            ECA.ReportReadFailure("Inventory event filter",err or "no bags registered")
+        end
+    end
     subscribe(EVENT_INVENTORY_FULL_UPDATE,"InventoryFull",function() queue("syncpack");queue("syncworn");queue("synccraft");if bankOpen then bankRevision=bankRevision+1;queue("bank") elseif housingBag then bankRevision=bankRevision+1;queue("housing") end end)
     subscribe(EVENT_ZONE_CHANGED,"Zone",function() if world.zoneExplorer and world.zoneExplorer[charId] then queue("zones") end end)
     subscribe(EVENT_SKILL_POINTS_CHANGED,"SkillPoints",function() if world.zoneExplorer and world.zoneExplorer[charId] then queue("zones") end end)
@@ -1313,7 +1395,7 @@ local function onLoaded(_,name)
             elseif arg=="refresh traits" then safeStart("synctraits")
             elseif arg=="refresh collectibles" then safeStart("synccollectibles")
             elseif arg=="refresh inventory" then for _,m in ipairs({"syncpack","syncworn","synccraft"}) do liveQueue:Add(m,m=="syncpack") end; say("Inventory refresh queued.")
-            elseif arg=="live on" then liveSettings.enabled=true; if ESOCharacterAudit_State.Valid(world.characters[charId]) then liveQueue:Add("syncpack",true);if type(EVENT_CURRENCY_UPDATE)=="number" then liveQueue:Add("syncwallet") end end; world.storageRevision=(world.storageRevision or 0)+1; say("Live refresh enabled.")
+            elseif arg=="live on" then liveSettings.enabled=true; if AuditState.Valid(world.characters[charId]) then liveQueue:Add("syncpack",true);if type(EVENT_CURRENCY_UPDATE)=="number" then liveQueue:Add("syncwallet") end end; world.storageRevision=(world.storageRevision or 0)+1; say("Live refresh enabled.")
             elseif arg=="live off" then liveSettings.enabled=false;for i=#liveQueue.items,1,-1 do local m=liveQueue.items[i];if m~="queststatus" then liveQueue:Remove(m) end end;setTargets={};fullSetsPending=true;world.storageRevision=(world.storageRevision or 0)+1;if running and diagnostic and (isSync(diagnostic.mode) or diagnostic.mode=="zones" or diagnostic.automatic and diagnostic.mode~="queststatus") then fail("Cancelled by user") end;say("Live refresh disabled.")
             elseif arg=="zones" then safeStart("zones")
             elseif arg=="quests" or arg=="quests all" then safeStart("questall")
@@ -1324,16 +1406,16 @@ local function onLoaded(_,name)
             elseif arg=="quests auto on" or arg=="quests auto off" then
                 world.questNavigator=world.questNavigator or {}; local c=world.questNavigator[charId] or {maps={}}; world.questNavigator[charId]=c; c.auto=arg=="quests auto on"; liveQueue:Remove("queststatus");if not c.auto and running and diagnostic and diagnostic.mode=="queststatus" and diagnostic.automatic then fail("Cancelled by user") end; world.storageRevision=(world.storageRevision or 0)+1; say("Quest auto refresh: "..tostring(c.auto)); if c.auto then queueQuestUpdate() end
             elseif arg=="stop" then liveSettings.enabled=false;liveQueue:Clear();setTargets={};fullSetsPending=true; if running then fail("Cancelled by user") else say("No scan running") end
-            elseif arg=="launcher on" then ESOCharacterAudit_QuickAccess.SetEnabled(true)
-            elseif arg=="launcher off" then ESOCharacterAudit_QuickAccess.SetEnabled(false)
-            elseif arg=="launcher reset" then ESOCharacterAudit_QuickAccess.Reset()
+            elseif arg=="launcher on" then AuditQuickAccess.SetEnabled(true)
+            elseif arg=="launcher off" then AuditQuickAccess.SetEnabled(false)
+            elseif arg=="launcher reset" then AuditQuickAccess.Reset()
             elseif arg=="ui" then showDashboard()
-            elseif arg=="hide" then ESOCharacterAudit_UI.Close()
+            elseif arg=="hide" then AuditUI.Close()
             elseif arg=="status" or arg=="errors" then
                 say("V"..VERSION.." ready; running="..tostring(running).."; stage="..stage);say("Live refresh: "..tostring(liveSettings.enabled).."; queued: "..#liveQueue.items)
                 local ds=world and world.diagnostics and world.diagnostics[charId]; local last=diagnostic or (ds and ds.full)
                 if last then say("Last scan: "..tostring(last.status).."; section errors: "..tostring(last.sectionErrorCount or "pending")..(last.retainedPrevious and "; previous snapshot retained" or "").."; see SavedVariables/ESOCharacterAudit.lua") end
-            elseif arg:match("^tab ") then showDashboard(true); if not ESOCharacterAudit_UI.Select(arg:sub(5)) then say("Unknown tab") end
+            elseif arg:match("^tab ") then showDashboard(true); if not AuditUI.Select(arg:sub(5)) then say("Unknown tab") end
             elseif arg=="bank" or arg=="guild" or arg=="storage" or arg=="housing" then safeStart(arg)
             else say("/eca scan | /eca stop | /eca ui | /eca status | /eca tab Goals | /eca quests | /eca quests map | /eca quests refresh | /eca hide | /eca bank | /eca guild | /eca housing | /eca storage | /eca refresh sets | /eca refresh recipes | /eca refresh motifs | /eca refresh inventory | /eca refresh learnables | /eca refresh wallet | /eca refresh traits | /eca refresh collectibles | /eca live on/off") end
         end); if not ok then say("V8 command error: "..tostring(err)) end
@@ -1341,20 +1423,17 @@ local function onLoaded(_,name)
     -- Quick Access is optional: a UI initialization failure cannot break the scanner or slash commands.
     world.quickAccess=type(world.quickAccess)=="table" and world.quickAccess or {}
     local quickOK,quickError=pcall(function()
-        ESOCharacterAudit_QuickAccess.Init(world.quickAccess,{
+        AuditQuickAccess.Init(world.quickAccess,{
             dashboard=function() showDashboard() end,
-            goals=function() showDashboard(true);ESOCharacterAudit_UI.Select("Goals") end,
-            quests=function() showDashboard(true);ESOCharacterAudit_UI.Select("Quests") end,
-            zone=function() showDashboard(true);ESOCharacterAudit_UI.OpenQuestView("questZone") end,
-            saved=function() showDashboard(true);ESOCharacterAudit_UI.OpenQuestView("questSaved") end,
+            goals=function() showDashboard(true);AuditUI.Select("Goals") end,
+            quests=function() showDashboard(true);AuditUI.Select("Quests") end,
+            zone=function() showDashboard(true);AuditUI.OpenQuestView("questZone") end,
+            saved=function() showDashboard(true);AuditUI.OpenQuestView("questSaved") end,
             scan=function() safeStart("full") end
         },function()
             local ok,value=pcall(publicCall,"IsUnitInCombat",function() return IsUnitInCombat end,"player");return ok and value==false
-        end,function(kind,msg)
-            if #uiLog.entries>=200 then table.remove(uiLog.entries,1) end
-            uiLog.entries[#uiLog.entries+1]={kind=kind,message=tostring(msg):sub(1,1500)}
-        end)
+        end,uiDiagnostic)
     end)
-    if not quickOK then say("Quick Access unavailable: "..tostring(quickError));uiLog.entries[#uiLog.entries+1]={kind="launcher_error",message=tostring(quickError):sub(1,1500)} end
+    if not quickOK then say("Quick Access unavailable: "..tostring(quickError));uiDiagnostic("launcher_error",quickError) end
 end
 EVENT_MANAGER:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,onLoaded)

@@ -1,6 +1,8 @@
 -- V7.2: bounded, user-requested quest index. Only documented library fields.
-ESOCharacterAudit_Quests={}
-local Q=ESOCharacterAudit_Quests
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.Quests={}
+local Q=ECA.Quests
 local function validId(x) return type(x)=='number' and x>0 and x%1==0 end
 local function coord(x) return type(x)=='number' and x>=0 and x<=1 end
 local function txt(s) return type(s)=='string' and s~='' and s:gsub('%^%a+','') or nil end

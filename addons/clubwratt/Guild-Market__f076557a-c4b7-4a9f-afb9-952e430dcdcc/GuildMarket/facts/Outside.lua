@@ -92,7 +92,7 @@ local function Sound(copy)
   local before = -1
   for k = 1, #copy.blocks do
     local block = copy.blocks[k]
-    if type(block) ~= "string" or #block == 0 or #block > Digits.LONGEST then
+    if type(block) ~= "string" or #block == 0 or #block > GM.Text.LONGEST then
       return false
     end
     local first = GetNumber(block, 1)

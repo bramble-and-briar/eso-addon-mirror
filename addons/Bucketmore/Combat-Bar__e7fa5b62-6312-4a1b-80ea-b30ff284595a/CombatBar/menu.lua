@@ -5733,14 +5733,15 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                         getFunc = function () return SV.warnSoundMagicka end,
                         setFunc = function (value)
                             SV.warnSoundMagicka = value
-                            CombatBar.PlayResourceWarning(value)
+                            CombatBar.PlayResourceWarning(value, "warnSoundMagicka")
                         end,
                         width = "half",
                     },
+                    CombatBar.RhythmOption("warnSoundMagicka"),
                     {
                         type = "button",
                         name = "テスト再生",
-                        func = function () CombatBar.PlayResourceWarning(SV.warnSoundMagicka) end,
+                        func = function () CombatBar.PlayResourceWarning(SV.warnSoundMagicka, "warnSoundMagicka") end,
                         width = "half",
                     },
                     {
@@ -5775,14 +5776,15 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                         getFunc = function () return SV.warnSoundStamina end,
                         setFunc = function (value)
                             SV.warnSoundStamina = value
-                            CombatBar.PlayResourceWarning(value)
+                            CombatBar.PlayResourceWarning(value, "warnSoundStamina")
                         end,
                         width = "half",
                     },
+                    CombatBar.RhythmOption("warnSoundStamina"),
                     {
                         type = "button",
                         name = "テスト再生",
-                        func = function () CombatBar.PlayResourceWarning(SV.warnSoundStamina) end,
+                        func = function () CombatBar.PlayResourceWarning(SV.warnSoundStamina, "warnSoundStamina") end,
                         width = "half",
                     },
                     {
@@ -5817,14 +5819,15 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                         getFunc = function () return SV.warnSoundHealth end,
                         setFunc = function (value)
                             SV.warnSoundHealth = value
-                            CombatBar.PlayResourceWarning(value)
+                            CombatBar.PlayResourceWarning(value, "warnSoundHealth")
                         end,
                         width = "half",
                     },
+                    CombatBar.RhythmOption("warnSoundHealth"),
                     {
                         type = "button",
                         name = "テスト再生",
-                        func = function () CombatBar.PlayResourceWarning(SV.warnSoundHealth) end,
+                        func = function () CombatBar.PlayResourceWarning(SV.warnSoundHealth, "warnSoundHealth") end,
                         width = "half",
                     },
                     {
@@ -5859,14 +5862,15 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                         getFunc = function () return SV.swapSoundFront end,
                         setFunc = function (value)
                             SV.swapSoundFront = value
-                            CombatBar.PlayResourceWarning(value)
+                            CombatBar.PlayResourceWarning(value, "swapSoundFront")
                         end,
                         width = "half",
                     },
+                    CombatBar.RhythmOption("swapSoundFront"),
                     {
                         type = "button",
                         name = "テスト再生",
-                        func = function () CombatBar.PlayResourceWarning(SV.swapSoundFront) end,
+                        func = function () CombatBar.PlayResourceWarning(SV.swapSoundFront, "swapSoundFront") end,
                         width = "half",
                     },
                     {
@@ -5878,14 +5882,15 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                         getFunc = function () return SV.swapSoundBack end,
                         setFunc = function (value)
                             SV.swapSoundBack = value
-                            CombatBar.PlayResourceWarning(value)
+                            CombatBar.PlayResourceWarning(value, "swapSoundBack")
                         end,
                         width = "half",
                     },
+                    CombatBar.RhythmOption("swapSoundBack"),
                     {
                         type = "button",
                         name = "テスト再生",
-                        func = function () CombatBar.PlayResourceWarning(SV.swapSoundBack) end,
+                        func = function () CombatBar.PlayResourceWarning(SV.swapSoundBack, "swapSoundBack") end,
                         width = "half",
                     },
                 },
@@ -5941,6 +5946,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
     local options = BuildOptions()
     table.insert(options, 1, { type = "description", text = "バージョン " .. CombatBar.GetVersion(), width = "full" })
     table.insert(options, CombatBar.GetReadyMenu())
+    table.insert(options, CombatBar.GetPoisonMenu())
     LAM:RegisterOptionControls(name, options)
 
     --- @diagnostic disable-next-line: redefined-local

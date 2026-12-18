@@ -308,7 +308,7 @@ local function OnOpenStore()
     if cost > GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER) then return end
     if ME:CallGame("RepairAll") then
         CareLog("repair", "Repaired all for " .. ZO_CommaDelimitNumber(cost) .. " "
-            .. ZO_Currency_GetPlatformFormattedCurrencyIcon(CURT_MONEY) .. ".")
+            .. (ME:GameIcon("gold"):gsub("%s+$", "")) .. ".")
     end
 end
 

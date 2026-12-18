@@ -57,6 +57,11 @@ end
 
 function Shared.CurrencyIcon(currency)
     if not currency then return "" end
+    local data = rawget(_G, "ZO_CURRENCIES_DATA")
+    local entry = type(data) == "table" and data[currency]
+    if type(entry) == "table" and type(entry.keyboardTexture) == "string" and entry.keyboardTexture ~= "" then
+        return ME:Icon(entry.keyboardTexture)
+    end
     local ok, icon = pcall(ZO_Currency_GetPlatformFormattedCurrencyIcon, currency)
     if ok and type(icon) == "string" and icon ~= "" then return icon .. " " end
     return ""

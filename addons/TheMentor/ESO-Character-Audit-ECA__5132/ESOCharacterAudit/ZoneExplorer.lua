@@ -1,9 +1,11 @@
 -- V7.4: exact-name joins of reported zone data. No map changes during scans.
-ESOCharacterAudit_Zones={}
-local Z=ESOCharacterAudit_Zones
-local Q=ESOCharacterAudit_Quests
-local G=ESOCharacterAudit_Goals
-local Guide=ESOCharacterAudit_Guide
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.Zones={}
+local Z=ECA.Zones
+local Q=ECA.Quests
+local G=ECA.Goals
+local Guide=ECA.Guide
 local function text(v) return type(v)=='string' and v:gsub('%^%a+',''):gsub('^%s+',''):gsub('%s+$','') or '' end
 local function key(v) return text(v):lower() end
 local function positive(v) return type(v)=='number' and v>0 and v%1==0 end
@@ -16,9 +18,18 @@ local function accessRead(name,...)
  local resolver=accessReaders[name]
  if not resolver or type(IsPrivateFunction)~='function' or type(IsProtectedFunction)~='function' then return nil end
  local a,private=pcall(IsPrivateFunction,name);local b,protected=pcall(IsProtectedFunction,name)
- if not a or not b or private~=false or protected~=false then return nil end
- local resolved,fn=pcall(resolver);if not resolved or type(fn)~='function' then return nil end
- local ok,v=pcall(fn,...);if ok then return v end
+ if not a or not b or private~=false or protected~=false then
+  if ECA.ReportReadFailure then ECA.ReportReadFailure(name,not a and private or not b and protected or "not positively classified as public") end
+  return nil
+ end
+ local resolved,fn=pcall(resolver)
+ if not resolved or type(fn)~='function' then
+  if ECA.ReportReadFailure then ECA.ReportReadFailure(name,resolved and "unavailable" or fn) end
+  return nil
+ end
+ local ok,v=pcall(fn,...)
+ if ok then return v end
+ if ECA.ReportReadFailure then ECA.ReportReadFailure(name,v) end
 end
 function Z.Access(a)
  if type(a)~='table' or a.idConflict or not positive(a.id) then return 'unknown' end
@@ -91,7 +102,7 @@ function Z.Build(r)
    for _,nm in ipairs(names) do local a=get(nm);local k=a and (a.key..':'..x.kind..':'..tostring(x.group.id or x.group.number or x.name));if a and not seen[k] then seen[k]=true;local list=x.kind=='setgroup' and a.sets or a.motifs;list[#list+1]=x end end
   end
  end end
- local current=text(ESOCharacterAudit_State.CurrentZone(r)); b.current=get(current)
+ local current=text(ECA.State.CurrentZone(r)); b.current=get(current)
  table.sort(b.zones,function(a,d)return a.name<d.name end)
  for _,a in ipairs(b.zones) do table.sort(a.quests,function(x,y)return x.name<y.name end);table.sort(a.sets,function(x,y)return x.name<y.name end);table.sort(a.motifs,function(x,y)return x.name<y.name end) end
  cachedR,cached=r,b;return b

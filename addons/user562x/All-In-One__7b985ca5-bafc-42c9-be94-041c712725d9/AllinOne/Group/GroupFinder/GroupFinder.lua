@@ -150,7 +150,7 @@ local SOUNDS_LIST = {
     { name = "Quest Complete",       value = "questComplete",       sound = "QUEST_COMPLETED" },
     { name = "Tel Var Gained",       value = "telVarGained",        sound = "TELVAR_GAINED" },
     { name = "Trial Completed",      value = "trialCompleted",      sound = "RAID_TRIAL_COMPLETED" },
-    { name = "Ultimate Ready",       value = "ultimateReady",       sound = "ABILITY_ULTIMATE_READY" },
+    { name = "Ult Ready",            value = "ultimateReady",       sound = "ABILITY_ULTIMATE_READY" },
 }
 GF.soundChoices = {}
 for i = 1, #SOUNDS_LIST do
@@ -786,6 +786,10 @@ function GF:Activate(on, immediate)
             EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_GROUP_FINDER_STATUS_UPDATED)
         end
     end
+end
+
+function GF:IsEnabled()
+    return Shared.SV().groupFinderShow == true
 end
 
 function GF:SetEnabled(value)

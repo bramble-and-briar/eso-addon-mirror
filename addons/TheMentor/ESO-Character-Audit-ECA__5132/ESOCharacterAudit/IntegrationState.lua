@@ -1,6 +1,8 @@
 -- V8.0: snapshot integrity and coverage. Pure functions; no game API calls.
-ESOCharacterAudit_State={}
-local D=ESOCharacterAudit_State
+ESOCharacterAudit = ESOCharacterAudit or {}
+local ECA = ESOCharacterAudit
+ECA.State={}
+local D=ECA.State
 local function number(v) return type(v)=='number' and v==v and v or 0 end
 function D.Time(r) return type(r)=='table' and math.max(number(r.finished),number(r.time)) or 0 end
 function D.Valid(r) return type(r)=='table' and r.schema==6 end

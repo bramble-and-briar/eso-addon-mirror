@@ -29,7 +29,7 @@ local KD = KDCounter
 
 KD.name        = ADDON_NAME
 KD.displayName = "K:D Counter"
-KD.version     = "1.0.6"
+KD.version     = "1.2.0"
 
 local SV_VERSION = 1
 

@@ -21,6 +21,7 @@ local ROW_HEIGHT = 48
 -- switches the assistant back to All. The host owns result events.
 function catalogue.Create(host)
     local window, name = host.parent, host.name
+    local protection = LibLFCrafting.FCOIS(name)
     local ui = LibLFCrafting.UI.PanelStyle(host.ui)
     local wm = WINDOW_MANAGER
     local NAME = name .. "Deconstruct"
@@ -415,7 +416,7 @@ function catalogue.Create(host)
     -- Replace any pending scan and build the looted subset for the crafted toggle.
     local function Scan()
         host.cancelRefresh()
-        items, looted = catalogue.Scan(host.bank(), station), {}
+        items, looted = catalogue.Scan(host.bank(), station, protection), {}
 
         for _, item in ipairs(items) do
             local kind
@@ -547,7 +548,7 @@ function catalogue.Create(host)
     local function Deconstruct(confirm)
         if not Editable() or #plan == 0 or ZO_CraftingUtils_IsPerformingCraftProcess() or confirm ~= review then return end
 
-        if not catalogue.Validate(plan, host.bank(), station) then
+        if not catalogue.Validate(plan, host.bank(), station, protection) then
             panel:Finish("Inventory or protection changed. Select the items again.")
             return
         end
@@ -568,7 +569,7 @@ function catalogue.Create(host)
         host.begin()
         RefreshSelection()
 
-        if not catalogue.Send(plan, host.bank(), station) and host.pending() then
+        if not catalogue.Send(plan, host.bank(), station, protection) and host.pending() then
             host.failed("Could not submit the selection. Nothing else will be sent.")
         end
     end
@@ -742,6 +743,13 @@ function catalogue.Create(host)
         ListData(view.list, {}, true)
         ListData(view.selection, {}, true)
     end
+
+    protection:Watch(window, function()
+        if not shown or host.pending() then return end
+
+        review, selected, plan = false, {}, {}
+        panel:Refresh()
+    end)
 
     return panel
 end
